@@ -65,9 +65,14 @@ namespace host
 
 		ShapesTriggerHooks Hooks();
 
+		// The last scan in memory of an opened map not by Rebellion, for the log: how long the scan and the hashing of shape_rifs took ("" when none since the
+		// last call; each call lets go of the words)
+		std::string LastScanWords();
+
 	private:
 		std::string shapeFolder;
 		std::string heldPath;
 		std::vector<char> held;
+		std::string lastScanWords;
 	};
 }

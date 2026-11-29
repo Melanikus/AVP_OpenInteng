@@ -58,6 +58,9 @@ struct Fakes
 	std::set<std::string> notRebellions;              // SHA-256s of maps not by Rebellion (every other map is Rebellion's, as the older checks below have it)
 	std::map<std::string, size_t> fresh;              // an opened map not by Rebellion: how many of its shapes shape_rifs lacks
 	std::map<std::string, std::string> unscannable;   // ... or why it can't be scanned
+	std::set<std::string> shortOfMemory;              // ... or its scan failed for want of the editor's memory (a passing reason: again)
+	bool holding = false;                             // the bytes of the map just read are held (read holds them; the search and letGo let them go)
+	size_t letGoes = 0;
 
 	ShapesTriggerHooks Hooks()
 	{
@@ -68,24 +71,42 @@ struct Fakes
 			read.push_back(path);
 			FakeMap const &map = maps.at(path);
 			*sha256 = map.sha256;
+			holding = map.unreadable.empty();
 			return map.unreadable;
 		};
 		hooks.search = [this](std::string const &path)
 		{
 			searched.push_back(path);
+			holding = false;   // (the real search lets them go itself)
 			return maps.at(path).search;
 		};
 		hooks.rebellions = [this](std::string const &sha256)
 		{
 			return notRebellions.count(sha256) == 0;
 		};
-		hooks.newShapes = [this](std::string const &path, std::string *why)
+		hooks.newShapes = [this](std::string const &path)
 		{
-			scanned.push_back(path);
+			ShapesMapScan scan;
 			auto const cannot = unscannable.find(path);
-			*why = cannot == unscannable.end() ? std::string() : cannot->second;
 			auto const counted = fresh.find(path);
-			return counted == fresh.end() ? (size_t)0 : counted->second;
+
+			scanned.push_back(path);
+			scan.why = cannot == unscannable.end() ? std::string() : cannot->second;
+			scan.fresh = counted == fresh.end() ? (size_t)0 : counted->second;
+
+			if (shortOfMemory.count(path))
+			{
+				scan.fresh = 0;
+				scan.why = "there is not the memory to scan it in the editor";
+				scan.again = true;
+			}
+
+			return scan;
+		};
+		hooks.letGo = [this]()
+		{
+			letGoes++;
+			holding = false;
 		};
 		return hooks;
 	}
@@ -389,6 +410,81 @@ static void TheDisclaimer()
 	}
 }
 
+// VASQUEZ'S NITs ON 5fcbb844 (Drake 2026-11-29): (1) a scan that fails for want of the editor's memory is NOT listed, so the map is scanned again when it is
+// next opened (a map whose bytes can't be scanned still is listed); (2) the bytes of the map just read are let go whenever its turn ends without a question,
+// and after every answer: never left held until the next read, which may be the next open
+static void TheBytesAndAgain()
+{
+	std::string const rifs = "C:\\Games\\AvP\\avp_rifs\\";
+	std::string const genshd1 = rifs + "Genshd1.RIF", mine = rifs + "Custom\\Mine.rif", same = rifs + "Custom\\Same.rif", big = rifs + "Custom\\Big.rif",
+		broken = rifs + "Custom\\Broken.rif", unread = rifs + "Custom\\Unread.rif";
+	Fakes fakes;
+
+	fakes.maps[genshd1] = { Sha(1), "", { 2, false, "" } };
+	fakes.maps[mine] = { Sha(5), "", { 3, false, "" } };
+	fakes.maps[same] = { Sha(6), "", { 0, false, "" } };
+	fakes.maps[big] = { Sha(7), "", { 0, false, "" } };
+	fakes.maps[broken] = { Sha(9), "", { 0, false, "" } };
+	fakes.maps[unread] = { "", "it isn't a plain file", { 0, false, "" } };
+	fakes.notRebellions = { Sha(5), Sha(6), Sha(7), Sha(9) };
+	fakes.fresh[mine] = 3;
+	fakes.fresh[same] = 0;
+	fakes.fresh[big] = 4;
+	fakes.shortOfMemory = { big };
+	fakes.unscannable[broken] = "a chunk runs past its parent";
+
+	ShapesTrigger trigger;
+	ShapesTriggerHooks const hooks = fakes.Hooks();
+
+	puts("The bytes let go, and a scan short of memory (Vasquez's NITs on 5fcbb844):");
+	trigger.Begin(ListOf({}), ListOf({}), { genshd1, mine });
+	trigger.Step(hooks);
+	Check(!fakes.holding && fakes.searched.size() == 1, "Rebellion's map searched: its bytes gone with the search");
+	trigger.Step(hooks);
+	Check(!fakes.holding && trigger.LeftForOpening() == 1, "a map not by Rebellion found at the start, left until opened: its bytes let go at once");
+
+	trigger.Add(same);
+	trigger.Step(hooks);
+	Check(!fakes.holding && !trigger.Asking() && trigger.List().size() == 2, "opened, nothing new: listed, no question, its bytes let go");
+
+	trigger.Add(mine);
+	trigger.Step(hooks);
+	Check(trigger.Asking() && fakes.holding, "opened with new shapes: it asks, and its bytes stay held while it asks (Continue searches exactly those)");
+	trigger.Answer(kDialogEscape, hooks);
+	Check(!fakes.holding, "Escape: its bytes let go");
+
+	trigger.Add(mine);
+	trigger.Step(hooks);
+	trigger.Answer(kShapesDisclaimerDontLoad, hooks);
+	Check(!fakes.holding && trigger.Declined().size() == 1, "Don't load: its bytes let go");
+
+	trigger.Add(broken);
+	trigger.Step(hooks);
+	Check(!fakes.holding && trigger.List().size() == 3 && trigger.List()[2].name == "Broken.rif", "a map whose bytes can't be scanned: listed, as before, and its bytes let go (listed " + std::to_string(trigger.List().size()) + ", the last " + (trigger.List().empty() ? std::string("none") : trigger.List().back().name) +", held " + (fakes.holding ? "yes" : "no") + ")");
+
+	// (1) SHORT OF MEMORY: named, not listed, not known, so the next open scans it again (and asks, if the memory is there then)
+	trigger.Add(big);
+	trigger.Step(hooks);
+	Check(!fakes.holding && !trigger.Asking() && trigger.List().size() == 3 && trigger.Declined().size() == 1,
+		"Big.rif, scanned short of memory: no question, on neither list, its bytes let go");
+	Check(trigger.Words().find("Big.rif: there is not the memory to scan it in the editor (it is scanned again when next opened)") != std::string::npos,
+		"... and named, saying it is scanned again when next opened");
+
+	fakes.shortOfMemory.clear();
+	trigger.Add(big);
+	trigger.Step(hooks);
+	Check(trigger.Asking() && trigger.AskedFile() == "Big.rif" && trigger.AskedNew() == 4, "opened again with the memory there: scanned again, and it asks (4 new shapes): asks " + std::string(trigger.Asking() ? "yes " : "no ") + trigger.AskedFile() + " " + std::to_string(trigger.AskedNew()) + "; " + trigger.Words());
+	trigger.Answer(kShapesDisclaimerContinue, hooks);
+	Check(!fakes.holding && fakes.searched.back() == big && trigger.List().size() == 4, "Continue: searched and listed, its bytes gone with the search");
+
+	// a map that can't be read holds nothing; the turn still ends with a let-go (harmless)
+	size_t const letGoesBefore = fakes.letGoes;
+
+	trigger.Add(unread);
+	trigger.Step(hooks);
+	Check(!fakes.holding && fakes.letGoes == letGoesBefore + 1 && trigger.Done(), "an unreadable map: nothing held, the turn over");
+}
+
 int main()
 {
 	TheNewMaps();
@@ -397,6 +493,7 @@ int main()
 	TheWordsAndNames();
 	TheLevelsOpenedLater();
 	TheDisclaimer();
+	TheBytesAndAgain();
 
 	printf("checks %d; failed %d\n", checksRun, checksFailed);
 	return checksFailed ? 1 : 0;

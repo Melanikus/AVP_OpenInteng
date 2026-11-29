@@ -39,6 +39,16 @@ namespace host
 		std::string why;
 	};
 
+	// What one map's scan in memory gave (a map not by Rebellion, opened: before anything is asked or copied)
+	struct ShapesMapScan
+	{
+		size_t fresh = 0;          // its shapes that no file in shape_rifs holds
+		std::string why;           // empty when it was scanned, else why it couldn't be
+		// the scan failed for a passing reason, not for the map's bytes (the editor short of memory; Vasquez's NIT 1 on 5fcbb844): it is NOT put on the list,
+		// so it is scanned again when it is next opened. A map whose bytes can't be scanned (again false) is listed, as a failed search is
+		bool again = false;
+	};
+
 	struct ShapesTriggerHooks
 	{
 		// (const FIRST in these template arguments: Snyk Code's parser can't read "std::string const &" there and leaves the whole file out)
@@ -47,9 +57,11 @@ namespace host
 		// THE OWNER'S DISCLAIMER (2026-11-28): whether the map just read is Rebellion's own, its bytes Steam's (the size and SHA-256 of a stock file of the
 		// identity table, whatever its folder or name). None given: no map is Rebellion's (each one asks)
 		std::function<bool(const std::string &sha256)> rebellions;
-		// how many of the map just read's shapes would be new (no file in shape_rifs holds their bytes): the map scanned in memory, nothing written; *why
-		// empty when it was scanned, else why it couldn't be
-		std::function<size_t(const std::string &path, std::string *why)> newShapes;
+		// how many of the map just read's shapes would be new (no file in shape_rifs holds their bytes): the map scanned in memory, nothing written
+		std::function<ShapesMapScan(const std::string &path)> newShapes;
+		// the bytes of the map just read let go (up to 16 MB): called whenever a map's turn ends without a search, which lets them go itself (Vasquez's NIT 2
+		// on 5fcbb844: after Don't load, Escape or nothing new they stayed until the next read, which may be the next open)
+		std::function<void()> letGo;
 	};
 
 	class ShapesTrigger
@@ -93,6 +105,7 @@ namespace host
 			bool opened = false;
 		};
 
+		void Take(Waiting const taken, ShapesTriggerHooks const &hooks);   // one map's turn (Step's): judged, searched, left, listed or asked
 		void Search(std::string const &path, std::string const &key, std::string const &file, ShapesTriggerHooks const &hooks);
 
 		std::vector<ShapesScannedEntry> list;

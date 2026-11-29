@@ -62,6 +62,8 @@ wait 3000
 expect-field-has picker count 317 drawn 317 failed 0
 # with the live panes (Frost, 2026-11-24) each drawing's pictures are asked again as the store puts the drawing on the card: 299 + those same 409 = 708, every
 # one given from the kept ones, still 110 decoded (674 since the fold: 15 fewer tiles; 670 since the level's own tiles fold too: 2 fewer)
+# (106 decoded, 650 given from the kept ones, 106 kept in 6,946,816 bytes since the shapes disclaimer, Drake 2026-11-29: 6 tiles fewer, 4 distinct pictures
+# fewer, as the maps not by Rebellion are no longer searched at start-up; measured on 5fcbb844)
 expect-field-has pickerpictures decoded 106 fromkept 650 kept 106 bytes 6946816 most 67108864 letgo 0
 expect-field-has pickershown shown 23 pictured 23 waiting 0 words 0
 # BACK TO THE FIRST PAGE (Frost, 2026-11-23, found writing this): 325 tiles (340 before the fold) are more than the picker keeps drawings of (kShapePickerMostKept, 256), so the

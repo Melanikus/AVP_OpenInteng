@@ -342,6 +342,14 @@ void host::ShapesStartScreen_Frame()
 		run.taken++;
 	}
 
+	// an opened map's scan in memory, timed, in the log (Vasquez's NIT 3 on 5fcbb844: is hashing every shape_rifs file at each open worth keeping per run?)
+	std::string const scanWords = run.search ? run.search->LastScanWords() : std::string();
+
+	if (!scanWords.empty())
+	{
+		LogString("shapes: " + scanWords);
+	}
+
 	// a map not by Rebellion, opened, with new shapes: the disclaimer, at the first frame no other dialog is open (the search waits for its answer)
 	if (run.trigger.Asking())
 	{

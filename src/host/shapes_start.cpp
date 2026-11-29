@@ -388,44 +388,66 @@ namespace host
 
 		// HOW MANY OF ITS SHAPES ARE NEW: the bytes just read scanned in memory (ShapeExtract_ScanMap: nothing written), each shape new when no file in shape_rifs
 		// has its bytes (the spec's 3). Out of memory (a 32-bit editor, a map at the limits) is said in words, never the editor's end
-		hooks.newShapes = [this](const std::string &path, std::string *why)
+		hooks.newShapes = [this](const std::string &path)
 		{
-			why->clear();
+			ShapesMapScan scan;
 
 			if (path != heldPath)
 			{
-				*why = "it wasn't the map just read, so it isn't scanned";
-				return (size_t)0;
+				scan.why = "it wasn't the map just read, so it isn't scanned";
+				scan.again = true;   // (the editor's own order of things, not the map's bytes)
+				return scan;
 			}
 
 			try
 			{
+				ULONGLONG const began = GetTickCount64();
 				ShapeExtractMap const map = ShapeExtract_ScanMap(FileOf(path), held);
 
 				if (!map.scanned)
 				{
-					*why = map.why.empty() ? "it can't be read as a map" : map.why;
-					return (size_t)0;
+					scan.why = map.why.empty() ? "it can't be read as a map" : map.why;
+					return scan;
 				}
 
+				ULONGLONG const scannedAt = GetTickCount64();
 				std::set<std::string> sums;
 				bool const known = ShapeFileSums(shapeFolder, &sums);
-				size_t fresh = 0;
 
 				for (ShapeExtractShape const &shape : map.shapes)
 				{
-					fresh += (!known || !sums.count(Lower(shape.sha256))) ? 1 : 0;
+					scan.fresh += (!known || !sums.count(Lower(shape.sha256))) ? 1 : 0;
 				}
 
-				return fresh;
+				// how long it took, for the log (Vasquez's NIT 3 on 5fcbb844: every shape_rifs file is read and hashed at each map opened; kept per run if it shows)
+				lastScanWords = FileOf(path) + " scanned in memory in " + std::to_string((unsigned long long)(scannedAt - began)) + " ms, " +
+					(known ? std::to_string((unsigned long long)sums.size()) : std::string("too many")) + " shape_rifs files hashed in " +
+					std::to_string((unsigned long long)(GetTickCount64() - scannedAt)) + " ms, " + std::to_string((unsigned long long)scan.fresh) + " shapes new";
+				return scan;
 			}
 			catch (std::exception const &)
 			{
-				*why = "there is not the memory to scan it in the editor";
-				return (size_t)0;
+				scan.fresh = 0;
+				scan.why = "there is not the memory to scan it in the editor";
+				scan.again = true;   // (the editor short of memory, not the map: it is scanned again when next opened; Vasquez's NIT 1 on 5fcbb844)
+				return scan;
 			}
 		};
 
+		hooks.letGo = [this]()
+		{
+			std::vector<char>().swap(held);   // (a map can be 16 MB)
+			heldPath.clear();
+		};
+
 		return hooks;
+	}
+
+	std::string ShapesStartSearch::LastScanWords()
+	{
+		std::string words;
+
+		words.swap(lastScanWords);
+		return words;
 	}
 }

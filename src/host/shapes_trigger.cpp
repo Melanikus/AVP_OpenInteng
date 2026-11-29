@@ -107,7 +107,19 @@ namespace host
 			return false;
 		}
 
-		Waiting const taken = paths[next++];
+		Take(paths[next++], hooks);
+
+		// the map's bytes let go unless it now waits for the answer (Continue searches exactly those bytes); after a search this lets go of nothing
+		if (!asking && hooks.letGo)
+		{
+			hooks.letGo();
+		}
+
+		return true;
+	}
+
+	void ShapesTrigger::Take(Waiting const taken, ShapesTriggerHooks const &hooks)
+	{
 		std::string const file = FileOf(taken.path);
 		std::string sha256;
 		std::string const why = hooks.read ? hooks.read(taken.path, &sha256) : std::string("nothing reads it");
@@ -115,64 +127,75 @@ namespace host
 		if (!why.empty() || !IsSha256(sha256))
 		{
 			named.push_back(file + ": " + PanelPaint_SafeText(why.empty() ? "no SHA-256" : why));
-			return true;
+			return;
 		}
 
 		std::string const key = Lower(sha256);
 
 		if (known.count(key))
 		{
-			return true;   // searched or declined before (on a list), or a copy of a map met earlier in this run
+			return;   // searched or declined before (on a list), or a copy of a map met earlier in this run
 		}
 
 		if (list.size() >= kShapesScannedMost || declined.size() >= kShapesScannedMost)
 		{
 			named.push_back(file + ": the list of maps searched is full (" + std::to_string(kShapesScannedMost) + ")");
-			return true;
+			return;
 		}
 
 		if (hooks.rebellions && hooks.rebellions(key))
 		{
 			Search(taken.path, key, file, hooks);
-			return true;
+			return;
 		}
 
 		// NOT BY REBELLION: at the start it waits until the player opens it (the owner: "Only when I open it")
 		if (!taken.opened)
 		{
 			leftForOpening++;
-			return true;
+			return;
 		}
 
 		// opened: scanned in memory first; nothing new, no question (it goes on the list, as a search that wrote nothing would)
-		std::string scanWhy;
-		size_t const fresh = hooks.newShapes ? hooks.newShapes(taken.path, &scanWhy) : 0;
-
-		if (!hooks.newShapes || !scanWhy.empty())
+		if (!hooks.newShapes)
 		{
-			// a map that can't be scanned gives no shape to copy: it is listed as a failed search is, so it isn't scanned again until its bytes change
+			named.push_back(file + ": nothing scans it");
+			return;   // (not listed: a host that gives no scan has decided nothing about the map)
+		}
+
+		ShapesMapScan const scan = hooks.newShapes(taken.path);
+
+		if (!scan.why.empty() && scan.again)
+		{
+			// a passing failure (the editor short of memory): named, NOT listed, so the map is scanned again when it is next opened (Vasquez's NIT 1 on 5fcbb844)
+			named.push_back(file + ": " + PanelPaint_SafeText(scan.why) + " (it is scanned again when next opened)");
+			return;
+		}
+
+		if (!scan.why.empty())
+		{
+			// a map whose bytes can't be scanned gives no shape to copy: it is listed as a failed search is, so it isn't scanned again until its bytes change
 			known.insert(key);
 			list.push_back({ key, file });
 			changed = true;
-			named.push_back(file + ": " + PanelPaint_SafeText(!hooks.newShapes ? "nothing scans it" : scanWhy));
-			return true;
+			named.push_back(file + ": " + PanelPaint_SafeText(scan.why));
+			return;
 		}
 
-		if (fresh == 0)
+		if (scan.fresh == 0)
 		{
 			known.insert(key);
 			list.push_back({ key, file });
 			changed = true;
 			scanned++;
-			return true;
+			return;
 		}
 
 		asking = true;
 		askedPath = taken.path;
 		askedKey = key;
 		askedFile = file;
-		askedNew = fresh;
-		return true;
+		askedNew = scan.fresh;
 	}
 
 	bool ShapesTrigger::Asking() const
@@ -212,6 +235,12 @@ namespace host
 		}
 
 		// Escape: nothing copied and nothing remembered, so the map asks again when it is next opened (it isn't known in this run either)
+		// Every answer: the map's bytes let go (a search let them go already: then this is nothing)
+		if (hooks.letGo)
+		{
+			hooks.letGo();
+		}
+
 		askedPath.clear();
 		askedKey.clear();
 		askedFile.clear();
