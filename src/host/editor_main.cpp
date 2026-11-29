@@ -4566,6 +4566,17 @@ static int snapPointerX = -1, snapPointerY = -1;
 static int32_t snapViewHeight = 0;
 static bool snapForTrack = false;   // T-3b: the live snap is Track Editing's, on the flying end marker (the marker's pose, not the object's record, is what it keeps)
 static bool snapForSurface = false; // P3 placement mode (the owner's addition): the live loop puts the object on the surface under the pointer (surface_place.h), not on a vertex
+// THE SLIDE ON A PLAYER START (Frost 2026-11-29; the owner: "the middle diamond does not work on player start (and because of it I cannot use G/F)"): a start isn't a placed object, so
+// its slide reads and writes it through Movable (movable_special.cpp, SpecialObject_Write) and draws it where the slide has it as the gizmo's drag does (MovableLive_Show)
+static bool snapSpecial = false;
+static host::MovableRef snapRef;
+
+// Whether the start the slide stands for is still the current object. Keys still work while a slide is held (Backspace lets the current object go, Delete takes it away, Find
+// picks another), and a start's number is its place among the level's starts, so a slide whose start is no longer current is given up, never written onto another start
+static bool SlidStartStillCurrent()
+{
+	return specialMode.haveCurrent && specialMode.kind == host::SpecialKind::PlayerStart && specialMode.ask == host::SpecialAsk::None && (int32_t)specialMode.number == snapRef.number;
+}
 static int32_t surfaceBoxMinWorld[3] = {}, surfaceBoxMaxWorld[3] = {};  // the object's box about its place, in the game's units, read at the start (its box less its place; Bishop 11-19)
 static bool surfaceReleaseWaiting = false;   // P3 step 3: the centre ball was let go; the next frame casts at the release's pointer, then keeps (the pick needs a drawn frame)
 static std::string surfaceLast;              // the harness's: what the last cast met (state line surfacelast)
@@ -5718,6 +5729,17 @@ static void PlacementFlyStop()
 // the pose drawn: the live copy at the place (file units times the level's scale, as the fly's) and turn
 static void SnapLiveShow(int32_t const place[3], float const turn[4])
 {
+	if (snapSpecial)
+	{
+		// a player start: drawn where the slide has it, as the gizmo's drag draws it (its icon's live pose)
+		host::MovablePose pose;
+
+		memcpy(pose.place, place, sizeof(pose.place));
+		memcpy(pose.turn, turn, sizeof(pose.turn));
+		host::MovableLive_Show(snapRef, pose);
+		return;
+	}
+
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 	int32_t const world[3] = { (int32_t)floor((double)place[0] * scale + 0.5), (int32_t)floor((double)place[1] * scale + 0.5), (int32_t)floor((double)place[2] * scale + 0.5) };
 
@@ -5828,6 +5850,42 @@ static bool SnapLiveEndOfTheSlide(bool keep)
 		return false;
 	}
 
+	// a player start's slide: its live pose let go of; kept, the pose shown is written through Movable (its place and its turn: a crooked start is his to make)
+	if (snapSpecial)
+	{
+		snapSpecial = false;
+		host::MovableLive_Clear();
+
+		if (keep && !SlidStartStillCurrent())
+		{
+			statusWords = "Placement: given up, the player start is no longer the current object (nothing written)";
+			return false;
+		}
+
+		if (!keep || (memcmp(snapNowPlace, snapSavedPlace, sizeof(snapNowPlace)) == 0 && memcmp(snapNowTurn, snapSavedTurn, sizeof(snapNowTurn)) == 0))
+		{
+			statusWords = keep ? "Placement: not moved (no wall or floor was under the pointer)" : "Placement: given up, the object is where it was";
+			return false;
+		}
+
+		host::MovablePose pose;
+
+		memcpy(pose.place, snapNowPlace, sizeof(pose.place));
+		memcpy(pose.turn, snapNowTurn, sizeof(pose.turn));
+
+		host::MovableResult const written = host::Movable_Set(LevelObjects_OpenForEdit(), snapRef, pose);
+
+		if (written != host::MovableResult::Done)
+		{
+			Answer(std::string("Placement: not moved: ") + host::Movable_ResultWords(written));
+			return false;
+		}
+
+		LoadTheObjectListAgain();
+		statusWords = "Placement: the object stands on the surface (the state line's surfacelast has the place)";
+		return true;
+	}
+
 	LevelView_FlyEnd();
 
 	if (!keep || (memcmp(snapNowPlace, snapSavedPlace, sizeof(snapNowPlace)) == 0 && memcmp(snapNowTurn, snapSavedTurn, sizeof(snapNowTurn)) == 0))
@@ -5894,6 +5952,52 @@ static bool SnapLiveStart()
 	memcpy(snapId, id, sizeof(snapId));
 	memcpy(snapNowPlace, snapSavedPlace, sizeof(snapNowPlace));
 	memcpy(snapNowTurn, snapSavedTurn, sizeof(snapNowTurn));
+	snapLive = true;
+	SnapLiveShow(snapNowPlace, snapNowTurn);
+	return true;
+}
+
+// The start for the CURRENT PLAYER START (the owner, 2026-11-29: "the middle diamond does not work on player start (and because of it I cannot use G/F)"; Bishop: the start
+// ONLY, the other special objects on a card): false when the current thing is no player start, or a question of Find's or Edit's holds the screen. Its pose is read through
+// Movable (movable_special.cpp: AVPSTART's place, and its matrix as a turn); nothing flies, as nothing does for the gizmo's own drag of a start: its icon is drawn where the
+// slide has it (SnapLiveShow, MovableLive_Show). snapId stays all zero: the pick's "the object itself" is never asked for a start (SurfaceLiveFrame).
+static bool SnapLiveStartSpecial()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!open || !open->Level() || !specialMode.haveCurrent || specialMode.kind != host::SpecialKind::PlayerStart || specialMode.ask != host::SpecialAsk::None)
+	{
+		return false;
+	}
+
+	SnapLiveEnd(false);
+
+	if (flyOn)
+	{
+		PlacementFlyStop();
+	}
+
+	host::MovableRef ref;
+	host::MovablePose pose;
+
+	ref.kind = host::MovableKind::PlayerStart;
+	ref.number = (int32_t)specialMode.number;
+
+	host::MovableResult const read = host::Movable_Get(open, ref, &pose);
+
+	if (read != host::MovableResult::Done)
+	{
+		Answer(std::string("Placement: the player start's place and turn couldn't be read: ") + host::Movable_ResultWords(read));
+		return true;   // (as SnapLiveStart's own: started and over at once, nothing slides)
+	}
+
+	memset(snapId, 0, sizeof(snapId));
+	memcpy(snapSavedPlace, pose.place, sizeof(snapSavedPlace));
+	memcpy(snapSavedTurn, pose.turn, sizeof(snapSavedTurn));
+	memcpy(snapNowPlace, snapSavedPlace, sizeof(snapNowPlace));
+	memcpy(snapNowTurn, snapSavedTurn, sizeof(snapNowTurn));
+	snapRef = ref;
+	snapSpecial = true;
 	snapLive = true;
 	SnapLiveShow(snapNowPlace, snapNowTurn);
 	return true;
@@ -5978,31 +6082,48 @@ static std::string surfaceFlipWords;
 
 // P3 PLACEMENT MODE (the owner's addition 11-18, Hicks's plan section 5; inteng had none): the selected placed object slides over walls and floors under the pointer, its base on
 // the surface, on Snap To Vertex's live loop: its live copy shows the pose, Esc puts the saved pose back, the left press keeps what is shown (step 3: the gizmo's centre ball starts it and
-// its release keeps it). The pointer is in the editor's own pixels. False when no placed object is selected (SnapLiveStart's own refusal).
+// its release keeps it). The pointer is in the editor's own pixels. False when neither a placed object nor a player start is current (SnapLiveStart's and
+// SnapLiveStartSpecial's own refusals).
 static bool SurfaceLiveStart(int pointerX, int pointerY)
 {
-	if (!SnapLiveStart() || !snapLive)
+	// the current start first, as the gizmo takes the current special object before the selection (gizmo_sources.cpp PlacementSource)
+	if (!(SnapLiveStartSpecial() || SnapLiveStart()) || !snapLive)
 	{
 		return false;
 	}
 
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
-	int32_t mins[3], maxs[3];
 
-	if (!LevelView_ObjectBox(snapId, mins, maxs))
+	if (snapSpecial)
 	{
-		SnapLiveEnd(false);
-		Answer("Placement: the object's box couldn't be read");
-		return true;
+		// a player start's box is its ICON's (editor_icons.h EditorIcon_WorldBox, in the start's own frame as the box below is in the object's): a figure about 2 m tall whose feet
+		// are 150 below the start's place, so a start slid onto a floor stands on it as its icon shows
+		if (!host::EditorIcon_WorldBox(host::kPlayerStartIconShape, surfaceBoxMinWorld, surfaceBoxMaxWorld))
+		{
+			SnapLiveEnd(false);
+			Answer("Placement: the player start's icon has no box");
+			return true;
+		}
 	}
-
-	// the whole box, not only its base: with the closest axis the side that meets the surface pushes it out (Bishop's order 11-19)
-	for (int i = 0; i < 3; i++)
+	else
 	{
-		int32_t const placeWorld = (int32_t)floor((double)snapSavedPlace[i] * scale + 0.5);
+		int32_t mins[3], maxs[3];
 
-		surfaceBoxMinWorld[i] = mins[i] - placeWorld;
-		surfaceBoxMaxWorld[i] = maxs[i] - placeWorld;
+		if (!LevelView_ObjectBox(snapId, mins, maxs))
+		{
+			SnapLiveEnd(false);
+			Answer("Placement: the object's box couldn't be read");
+			return true;
+		}
+
+		// the whole box, not only its base: with the closest axis the side that meets the surface pushes it out (Bishop's order 11-19)
+		for (int i = 0; i < 3; i++)
+		{
+			int32_t const placeWorld = (int32_t)floor((double)snapSavedPlace[i] * scale + 0.5);
+
+			surfaceBoxMinWorld[i] = mins[i] - placeWorld;
+			surfaceBoxMaxWorld[i] = maxs[i] - placeWorld;
+		}
 	}
 
 	snapForSurface = true;
@@ -6155,7 +6276,7 @@ static void SurfaceLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, in
 		return;
 	}
 
-	if (pick.found == host::PickFound::Object && memcmp(pick.objectId, snapId, sizeof(snapId)) == 0)
+	if (!snapSpecial && pick.found == host::PickFound::Object && memcmp(pick.objectId, snapId, sizeof(snapId)) == 0)   // (a start is no game object: its icon isn't picked)
 	{
 		surfaceLast = "the object itself";
 		return;
@@ -6227,6 +6348,14 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 	if (snapForTrack && (!OnTheTrackScreen() || trackEd.state != host::TrackState::EndEdit || !trackFly))
 	{
 		SnapLiveEnd(false);
+		return;
+	}
+
+	// a player start's slide ends, the start where it was, as soon as that start is no longer the current object (SlidStartStillCurrent)
+	if (snapSpecial && !SlidStartStillCurrent())
+	{
+		SnapLiveEnd(false);
+		statusWords = "Placement: given up, the player start is no longer the current object (nothing written)";
 		return;
 	}
 
@@ -17221,7 +17350,28 @@ int main(int, char **)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
 			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)
 			StateLine_Add("tracksounds", host::TrackPlay_HeldSoundsWords());   // track_play_game.h: the sounds the track player keeps, and whether the game freed them with the level (the reload audit, Frost 2026-11-24)
-			std::string const surfaceCopy = GizmoScreen_LiveCopyWords();
+			std::string surfaceCopy = GizmoScreen_LiveCopyWords();
+
+			if (snapLive && snapForSurface && snapSpecial)
+			{
+				// a player start has no live copy: the same words of the slide's pose in the world's units, "drawn 1" when this frame drew its icon there (to a unit; movable_live.h)
+				double const scale = local_scale > 0.0 ? local_scale : 1.0;
+				double drawnAt[3];
+				bool drawnThere = host::MovableLive_DrawnAt(drawnAt);
+
+				surfaceCopy.clear();
+
+				for (int i = 0; i < 3; i++)
+				{
+					double const world = (double)snapNowPlace[i] * scale;
+
+					drawnThere = drawnThere && fabs(drawnAt[i] - world) <= 1.0;
+					surfaceCopy += std::to_string((long long)floor(world + 0.5)) + " ";
+				}
+
+				surfaceCopy += drawnThere ? "drawn 1" : "drawn 0";
+			}
+
 			StateLine_Add("surfaceflip", !(snapLive && snapForSurface) ? std::string() : std::to_string(surfaceFlip) + " " + host::SurfaceFlip_Words(surfaceFlip) + (surfaceAlignUp ? " up" : " closest"));   // F: the flip's index, its words and the align (CLOSEST once F is pressed)
 			StateLine_Add("surfacelive", !(snapLive && snapForSurface) ? std::string() : (surfaceCopy.empty() ? std::string("on") : surfaceCopy));   // P3: while the object follows the surface (SurfaceLiveStart), its live copy: "x y z drawn 0|1" (as gizmolive)
 			StateLine_Add("pickerattach", attachedNew && snapLive ? attachedName + " following" : std::string("off"));   // the picker's new object following the mouse (PlacementAttachStart)

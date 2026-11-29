@@ -1581,8 +1581,9 @@ namespace host
 
 		// A PLAYER START REPLACES THE LEVEL'S START (the owner, 2026-11-29: "This works in regular inteng and deletes the other player 'official' start position"). The game
 		// starts the player at the level's FIRST AVPSTART (projload.cpp setup_start_position), so a second one beside it would do nothing, and deleting the first would leave
-		// only the new one. So the view's place and turn go into that first start, through the start's own writer (it keeps the chunk's other bytes, the module ID among
-		// them); no chunk is added, and any other start chunk stays as it is. A level with no start gets one, below, as before.
+		// only the new one. So the new start is written over that first one, through the start's own writer, which makes the chunk whole again (MakeStart): the view's
+		// place, the world's turn (SpecialObject_Fresh: aligned to the world) and the module ID of the view's module (Drake's NIT on 30ee332d: this said the old one was kept).
+		// No chunk is added, and any other start chunk stays as it is. A level with no start gets one, below, as before.
 		if (kind == SpecialKind::PlayerStart && same > 0)
 		{
 			made.number = 0;

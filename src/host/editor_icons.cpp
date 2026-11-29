@@ -93,6 +93,24 @@ namespace host
 		return true;
 	}
 
+	bool EditorIcon_WorldBox(int shape, int32_t least[3], int32_t most[3])
+	{
+		int32_t low[3], high[3];
+
+		if (!least || !most || !EditorIcon_Extents(shape, low, high))
+		{
+			return false;
+		}
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			least[axis] = (int32_t)floor((double)low[axis] / 100.0);   // outward: down for the least, up for the most
+			most[axis] = (int32_t)ceil((double)high[axis] / 100.0);
+		}
+
+		return true;
+	}
+
 	double EditorIcon_Radius(int shape)
 	{
 		Shape const *const found = Find(shape);

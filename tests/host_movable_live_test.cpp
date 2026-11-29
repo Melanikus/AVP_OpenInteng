@@ -136,6 +136,23 @@ int main()
 		Check(turned.find("currenticon \"player start 10 -21 31 facing 600 0 800\"") != std::string::npos, "drawn turned: and its third axis (the way it faces) in thousandths: " + turned);
 	}
 
+	// MovableLive_DrawnAt (Frost 2026-11-29): where the frame drew the current thing, as placement mode's slide of a player start reports it (surfacelive "x y z drawn 1")
+	printf("WHERE IT WAS DRAWN\n");
+	{
+		double const at[3] = { 10.4, -20.6, 30.5 };
+		double got[3] = { 0.0, 0.0, 0.0 };
+
+		host::MovableLive_ForgetDrawn();
+		Check(!host::MovableLive_DrawnAt(got), "nothing drawn this frame: no place");
+
+		host::MovableLive_NoteDrawn("player start", at);
+		Check(host::MovableLive_DrawnAt(got) && got[0] == 10.4 && got[1] == -20.6 && got[2] == 30.5, "drawn: the very place it was drawn at, not rounded");
+		Check(!host::MovableLive_DrawnAt(nullptr), "no room to say it: false");
+
+		host::MovableLive_ForgetDrawn();
+		Check(!host::MovableLive_DrawnAt(got), "forgotten as the next frame's drawing starts: no place again");
+	}
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

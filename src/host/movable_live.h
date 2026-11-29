@@ -31,6 +31,8 @@ namespace host
 	void MovableLive_ForgetDrawn();
 	// axes: the drawn icon's three axes (EditorIcon_Add's: rows of the game's matrix), or null when it is drawn unturned
 	void MovableLive_NoteDrawn(char const *what, double const world[3], double const *axes = nullptr);
+	// Where the last frame drew the screen's current thing (the world's units): false when it drew none (the placement slide's surfacelive, for a player start)
+	bool MovableLive_DrawnAt(double world[3]);
 
 	// The state line's field: currenticon "<what> x y z" (the world's units, to the nearest), then " facing a b c" when it was drawn turned (its third axis, the way it faces, in
 	// thousandths), empty when none was drawn
