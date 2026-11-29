@@ -216,7 +216,19 @@ static void TestFile(std::string const & path, std::string const & folder)
 		std::vector<SpecialObject> now;
 
 		SpecialObjects_Read(&file, &now);
-		Check(now.size() == before.size() + 1 && Count(now, kind) == Count(before, kind) + 1 && number == Count(before, kind), "one object more of that kind, numbered after the others");
+
+		// A PLAYER START REPLACES the level's first start, when it has one (the owner, 2026-11-29: "This works in regular inteng and deletes the other player 'official'
+		// start position"): no object more, and it is start number 0. Every other kind, and a start in a level with none, is one object more, numbered after the others
+		bool const replaces = kind == SpecialKind::PlayerStart && Count(before, kind) > 0;
+
+		if (replaces)
+		{
+			Check(now.size() == before.size() && Count(now, kind) == Count(before, kind) && number == 0, "a player start replaces the level's first one (no object more, number 0)");
+		}
+		else
+		{
+			Check(now.size() == before.size() + 1 && Count(now, kind) == Count(before, kind) + 1 && number == Count(before, kind), "one object more of that kind, numbered after the others");
+		}
 
 		SpecialObject mine;
 		bool found = false;
@@ -294,7 +306,16 @@ static void TestFile(std::string const & path, std::string const & folder)
 
 		Check(SpecialObject_Delete(&file, kind, number) == SpecialResult::Done, "Delete takes it away");
 		SpecialObjects_Read(&file, &now);
-		Check(now.size() == before.size() && Count(now, kind) == Count(before, kind), "and the level holds the objects it held before");
+
+		if (replaces)
+		{
+			// the start deleted was the level's own (replaced above): the level has one start fewer than before
+			Check(now.size() + 1 == before.size() && Count(now, kind) + 1 == Count(before, kind), "and the level holds one start fewer (its own was replaced, then deleted)");
+		}
+		else
+		{
+			Check(now.size() == before.size() && Count(now, kind) == Count(before, kind), "and the level holds the objects it held before");
+		}
 		Check(SpecialObject_Delete(&file, kind, 99999) == SpecialResult::NotFound, "an object that is not there is refused");
 	}
 
