@@ -18,9 +18,13 @@
 // duck), a newer version, a record of the wrong size, numbers that are no surface, a 65th surface. Each is named in WaterRead::kept. The surfaces it reads are
 // written back in their places (avpx_data.h, AvpxData_Swap), so writing back what was read changes no byte.
 //
-// HOSTILE BYTES (Tao 3): what WaterSurface_Usable holds is AvPx's own rule for a surface it draws, and nothing else, so the editor shows every surface AvPx
-// draws, and writes none that AvPx would leave out. The texture's name is printable letters only (it is shown, never made into a path, here); whether it is one
-// of the level's own textures is the level's to say (the form picks from its list, and AvPx checks it again when the level is loaded).
+// HOSTILE BYTES (Tao 3): what WaterSurface_Usable holds is AvPx's own rule for a record, and nothing else, so the editor writes no surface AvPx would leave
+// out for its bytes, and shows every surface whose bytes AvPx takes, with two exceptions where the editor and AvPx part (Frost's review, 11-29):
+//   - a DAMAGED block (a record's size can't be real): AvPx still draws the records before the damage; the editor reads none, and won't change the block;
+//   - past 64 surfaces: the editor reads the first 64 that its rule takes; AvPx counts only the ones it draws, so one it leaves out when the level loads (its
+//     texture not in the level's list, its box outside the level, no module under it) lets a later, 65th surface in.
+// The texture's name is printable letters only (it is shown, never made into a path, here); whether it is one of the level's own textures is the level's to
+// say (the form picks from its list, and AvPx checks it again when the level is loaded).
 #pragma once
 
 #include <stddef.h>
