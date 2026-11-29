@@ -19,6 +19,7 @@
 #include "level_file.h"
 #include "level_chunks.h"       // FindEnvironmentChildren
 #include "level_objects.h"
+#include "level_view.h"         // LevelView_LevelBox: the level's box, as AvPx works it out
 #include "menu_bar.h"
 #include "panel_paint.h"        // PanelPaint_SafeText: a texture's name is the level's, hostile text
 #include "pick_game.h"
@@ -73,6 +74,12 @@ namespace
 	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterdrawn: whether the overlay still holds them)
 	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaterGizmo_Frame was given, for WaterGizmo_AfterEyes
 	bool frameCalled = false;
+	// THE LEVEL'S BOX (the owner, 11-29: "have the check in Open Inteng too"; "So I can open and save map and it'll fix it/auto-resize/auto trim"): AvPx cuts a
+	// surface's x and z to the box round every module (Drake's trim, AvPx), so the editor keeps every surface inside it: Create trims a new one, a side's drag stops
+	// at the edge, a move that would cross it stays where it was, every surface is drawn as AvPx draws it, and a level read with one past the edge has it trimmed IN
+	// THE RECORD (a Save keeps it). trimmedFor: the level and its swap last checked for that
+	OpenLevelFile *trimmedFor = nullptr;
+	unsigned trimmedGeneration = 0;
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // waterlast: the last edit written
 
@@ -188,6 +195,41 @@ namespace
 		{
 			current = -1;
 		}
+	}
+
+	// The surface as AvPx draws it: its x and z cut to the level's box. Itself when the game holds no box yet, or when nothing of it lies inside (AvPx then leaves it
+	// out; the editor leaves it as it is). true in *cut when it was cut
+	host::WaterSurface Trimmed(host::WaterSurface const &s, bool *cut = nullptr)
+	{
+		int32_t lo[3], hi[3];
+		host::WaterSurface t = s;
+
+		if (cut)
+		{
+			*cut = false;
+		}
+
+		if (!LevelView_LevelBox(lo, hi))
+		{
+			return s;
+		}
+
+		t.xMin = s.xMin < lo[0] ? lo[0] : s.xMin;
+		t.xMax = s.xMax > hi[0] ? hi[0] : s.xMax;
+		t.zMin = s.zMin < lo[2] ? lo[2] : s.zMin;
+		t.zMax = s.zMax > hi[2] ? hi[2] : s.zMax;
+
+		if (!(t.xMin < t.xMax && t.zMin < t.zMax))
+		{
+			return s;
+		}
+
+		if (cut)
+		{
+			*cut = t.xMin != s.xMin || t.xMax != s.xMax || t.zMin != s.zMin || t.zMax != s.zMax;
+		}
+
+		return t;
 	}
 
 	bool OnPlacement()
@@ -387,6 +429,7 @@ void WaterGizmo_Create()
 	made.textureRepeat = 16000;
 	made.stockWater = 4;
 	made.texture.clear();
+	made = Trimmed(made);   // inside the level's box, as AvPx draws it
 
 	if (!host::WaterSurface_Usable(made))
 	{
@@ -710,7 +753,7 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 	for (size_t i = 0; i < surfaces.size(); i++)
 	{
 		bool const isCurrent = (int32_t)i == current;
-		host::WaterSurface const &s = dragging && (int32_t)i == dragIndex ? now : surfaces[i];
+		host::WaterSurface const s = dragging && (int32_t)i == dragIndex ? now : Trimmed(surfaces[i]);   // as AvPx draws it
 
 		host::WaterGizmo_Outline(view, s, Scale(), isCurrent ? host::kWaterColourCurrent : host::kWaterColour, lines);
 	}
@@ -722,6 +765,41 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 	frameHeight = viewHeight;
 	frameCalled = true;
 	shown = false;
+	Refresh();
+
+	// a level read with a surface past its box: trimmed IN THE RECORD, as AvPx cuts it (the owner: "open and save map and it'll fix it"), once for each read, on
+	// EVERY screen (he may open it and Save from the hub); a Save then keeps it
+	OpenLevelFile *const level = LevelObjects_OpenForEdit();
+
+	if (!dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !surfaces.empty())
+	{
+		int32_t lo[3], hi[3];
+
+		if (LevelView_LevelBox(lo, hi))
+		{
+			trimmedFor = level;
+			trimmedGeneration = level->Generation();
+
+			std::vector<host::WaterSurface> all = surfaces;
+			std::string which;
+
+			for (size_t i = 0; i < all.size(); i++)
+			{
+				bool cut = false;
+
+				all[i] = Trimmed(all[i], &cut);
+				which += cut ? (which.empty() ? "" : ", ") + std::to_string((long long)i + 1) : std::string();
+			}
+
+			if (!which.empty() && WriteAll(all, "Trimming the water to the level's edge"))
+			{
+				trimmedGeneration = level->Generation();   // its own swap: checked already
+				last = "trimmed";
+				Say("Water surface " + which + " trimmed to the level's edge (x " + std::to_string((long long)lo[0]) + ".." + std::to_string((long long)hi[0]) + ", z " +
+					std::to_string((long long)lo[2]) + ".." + std::to_string((long long)hi[2]) + "), as AvPx draws it: Save keeps it");
+			}
+		}
+	}
 
 	if (!OnPlacement())
 	{
@@ -751,7 +829,7 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		return;
 	}
 
-	surface = dragging ? now : surfaces[(size_t)current];
+	surface = dragging ? now : Trimmed(surfaces[(size_t)current]);
 
 	double middle[3];
 
@@ -917,12 +995,23 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 		usable = edge >= 0 ? host::WaterSurface_EdgeMoved(start, edge, by, shift, &made) : host::WaterSurface_Moved(start, axis, by, shift, &made);
 	}
 
+	bool atEdge = false;
+
 	if (usable)
 	{
-		now = made;   // the 3D view draws it as it goes (WaterGizmo_AddOutlines, the gizmo's frame): nothing written yet
+		bool cut = false;
+		host::WaterSurface const inside = Trimmed(made, &cut);
+
+		// a side or a corner stops at the level's edge; a whole move that would cross it stays where it last was inside (its size kept)
+		if (!cut || edge >= 0 || corner >= 0)
+		{
+			now = inside;   // the 3D view draws it as it goes (WaterGizmo_AddOutlines, the gizmo's frame): nothing written yet
+		}
+
+		atEdge = cut;
 	}
 
-	Say(Name(dragIndex) + ": " + WhatWasDone(handle, start, now) + " (let go to keep it, Esc puts it back)");
+	Say(Name(dragIndex) + ": " + WhatWasDone(handle, start, now) + (atEdge ? ", stopped at the level's edge" : "") + " (let go to keep it, Esc puts it back)");
 	return true;
 }
 
@@ -1047,6 +1136,12 @@ void WaterGizmo_StateLine()
 		std::string());
 	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
 	StateLine_Add("waterlast", last);
+	{
+		int32_t lo[3], hi[3];
+
+		StateLine_Add("waterbox", LevelView_LevelBox(lo, hi) ? "x " + std::to_string((long long)lo[0]) + ".." + std::to_string((long long)hi[0]) + " z " +
+			std::to_string((long long)lo[2]) + ".." + std::to_string((long long)hi[2]) : std::string("none"));   // the level's box, as AvPx works it out
+	}
 	// waterdrawn: what the 3D view really holds of the gizmo, not what this file thinks it sent: "yes" while the overlay's extra lines are the gizmo's, "no" when
 	// something sent other lines after them, "off" while no gizmo shows
 	StateLine_Add("waterdrawn", !shown ? "off" : (!sent.empty() && host::WorldOverlay_ExtraIs(sent) ? "yes" : "no"));

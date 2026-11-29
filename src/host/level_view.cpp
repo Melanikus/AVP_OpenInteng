@@ -2986,6 +2986,54 @@ bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3])
 	return true;
 }
 
+bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3])
+{
+	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
+
+	if (!mins || !maxs || !scene || !scene->sm_marray)
+	{
+		return false;
+	}
+
+	bool first = true;
+	long long lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 };
+
+	for (int32_t i = 0; i < ModuleArraySize; i++)
+	{
+		MODULE const *const m = scene->sm_marray[i];
+
+		if (!m || m->m_type != mtype_module || (m->m_flags & m_flag_infinite))
+		{
+			continue;
+		}
+
+		// in 64 bits: a place plus an extreme can pass 32 (a level is hostile input)
+		long long const a[3] = { (long long)m->m_world.vx + m->m_minx, (long long)m->m_world.vy + m->m_miny, (long long)m->m_world.vz + m->m_minz };
+		long long const b[3] = { (long long)m->m_world.vx + m->m_maxx, (long long)m->m_world.vy + m->m_maxy, (long long)m->m_world.vz + m->m_maxz };
+
+		for (int k = 0; k < 3; k++)
+		{
+			lo[k] = first || a[k] < lo[k] ? a[k] : lo[k];
+			hi[k] = first || b[k] > hi[k] ? b[k] : hi[k];
+		}
+
+		first = false;
+	}
+
+	if (first)
+	{
+		return false;
+	}
+
+	for (int k = 0; k < 3; k++)
+	{
+		mins[k] = (int32_t)(lo[k] < INT32_MIN ? INT32_MIN : (lo[k] > INT32_MAX ? INT32_MAX : lo[k]));
+		maxs[k] = (int32_t)(hi[k] < INT32_MIN ? INT32_MIN : (hi[k] > INT32_MAX ? INT32_MAX : hi[k]));
+	}
+
+	return true;
+}
+
 bool LevelView_ObjectBox(const uint8_t id[8], int32_t mins[3], int32_t maxs[3])
 {
 	if (!id || !mins || !maxs)

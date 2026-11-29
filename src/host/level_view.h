@@ -550,6 +550,10 @@ bool LevelView_ModuleSite(int32_t moduleIndex, std::string *name, int32_t world[
 // The box round a module's shape in the game's world units (its place plus the shape's extremes: SHAPEHEADER shapeminx .. shapemaxz), for Stability flags' box (FUN_00447f10 makes it from those six numbers). False for a module with no shape.
 bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3]);
 
+// THE LEVEL'S BOX as AvPx works it out for its water (avpx be4506a8 projload.cpp:3936): round every MODULE of type mtype_module that is not m_flag_infinite, its
+// m_world plus m_minx .. m_maxz, in the game's units. False when the game holds no such module. (Added 2026-11-29 by Melanikus (Dietrich), water_gizmo.h.)
+bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3]);
+
 // An object's box in the world (its place plus its shape's extents), found among the active blocks by its ID; false when it is not in play
 bool LevelView_ObjectBox(const uint8_t id[8], int32_t mins[3], int32_t maxs[3]);
 
