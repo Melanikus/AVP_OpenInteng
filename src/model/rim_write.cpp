@@ -65,7 +65,7 @@ namespace model
 		uint32_t const width = picture.width, height = picture.height;
 
 		// ---- the picture is held to the limits first: nothing is made of one that isn't
-		if (width < kRimLeastSide || height < kRimLeastSide || width > kRimMostSide || height > kRimMostSide || width % 16 != 0)
+		if (!RimWrite_SizeIsTaken(width, height))
 		{
 			return Refuse(RimWriteResult::BadSize, std::to_string(width) + " x " + std::to_string(height) + ": each side 16 to 512, the width a multiple of 16",
 				bytes, why);

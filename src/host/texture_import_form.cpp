@@ -3,6 +3,8 @@
 // see License.txt, "AVP_OpenInteng's own code".
 #include "texture_import_screen.h"
 
+#include "rim_write.h"   // model::RimWrite_SizeIsTaken: the size a RIM takes, which a locked form's size must be
+
 namespace
 {
 	// THE FORM'S PARTS, by their place in the spec (TextureImportScreen_Form makes them in this order; TextureImportScreen_Read reads them back so)
@@ -19,6 +21,12 @@ namespace
 		w.box = box;
 		w.text = text;
 		return w;
+	}
+
+	// A lock of a size (texture_import_screen.h TextureImportLock): 0 x 0 is none, the import's own form
+	bool Locked(host::TextureImportLock const &lock)
+	{
+		return lock.width != 0 || lock.height != 0;
 	}
 }
 
@@ -43,12 +51,22 @@ bool host::TextureImportScreen_IsPicture(std::wstring const &path)
 	return ending == L".png" || ending == L".bmp" || ending == L".jpg" || ending == L".jpeg";
 }
 
-host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWords, std::string const &name, std::function<int32_t(std::string const &)> const &lineWidth)
+std::string host::TextureImportScreen_LockWords(TextureImportLock const &lock)
+{
+	return "the texture's own size, " + std::to_string(lock.width) + " x " + std::to_string(lock.height);
+}
+
+host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWords, std::string const &name, std::function<int32_t(std::string const &)> const &lineWidth,
+	TextureImportLock const &lock)
 {
 	// inteng's TEXT dialog's look (400 wide; a label 0x12 in, its edits 0x1e in at 0x12 a row; Ok and Cancel a quarter and a half across, 0x32 x 0x10),
 	// widened to 460 for the three ways' words
 	DialogFormSpec spec;
-	std::string const words = "A texture for the open level, made from " + pictureWords + "\nand saved under graphics\\Custom: it is offered in Texture Map at once";
+	bool const locked = Locked(lock);
+	// REPLACE TEXTURE's words (a locked form): what is replaced, by what, and that the size is the replaced texture's own, so every polygon keeps its mapping
+	std::string const words = locked ?
+		"A texture to replace " + lock.replacing + ", made from " + pictureWords + "\nat that texture's own size and saved under graphics\\Custom: every polygon keeps its mapping" :
+		"A texture for the open level, made from " + pictureWords + "\nand saved under graphics\\Custom: it is offered in Texture Map at once";
 
 	// AS WIDE AS ITS WORDS (Drake 2026-11-24, as the Save video form, video_mode.cpp): the label's words start 0x12 + 1 in (Dialogs_Draw draws a label from its
 	// box's x + 1), and its longest line must end inside the window with the same 0x12 to spare: so the width is that line's, in the font in use, plus 0x24 + 1,
@@ -65,7 +83,7 @@ host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWo
 		start = end == std::string::npos ? words.size() + 1 : end + 1;
 	}
 
-	spec.title = "Import texture";
+	spec.title = locked ? "Replace texture" : "Import texture";
 	spec.width = width;
 	spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x12, 0x12, width - 0x24, 0x24 }, words));
 
@@ -84,10 +102,22 @@ host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWo
 		DialogWidget box = Part(DialogWidgetType::Check, { 0x1e + s * 0x80, y, 12, 12 }, std::string());
 
 		box.group = 0;
-		box.checked = s == 0;   // 128, the default: the stock levels' habit (1,376 of the 1,377 textures their lists name); the retail game draws 256 and 512 at
-		                        // their size too (plan R1, settled from its code 2026-11-23: BMHD's width and height taken as they are)
+		box.checked = !locked && s == 0;   // 128, the default: the stock levels' habit (1,376 of the 1,377 textures their lists name); the retail game draws 256 and
+		                                   // 512 at their size too (plan R1, settled from its code 2026-11-23: BMHD's width and height taken as they are)
+		box.visible = !locked;             // LOCKED: no size to pick (dialog_box.h: a part not visible is not drawn, pressed or given to the harness)
 		spec.widgets.push_back(box);
-		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x1e + s * 0x80 + 0x10, y, 0x6c, 0x12 }, kSideWords[s]));
+
+		DialogWidget label = Part(DialogWidgetType::Label, { 0x1e + s * 0x80 + 0x10, y, 0x6c, 0x12 }, kSideWords[s]);
+
+		if (locked)
+		{
+			// the first label says the size in words, the whole row wide (where the three boxes were); the other two are hidden
+			label.visible = s == 0;
+			label.box = s == 0 ? DialogRect{ 0x1e, y, width - 0x3c, 0x12 } : label.box;
+			label.text = s == 0 ? TextureImportScreen_LockWords(lock) : label.text;
+		}
+
+		spec.widgets.push_back(label);
 	}
 
 	y += 0x1e;
@@ -121,10 +151,18 @@ host::DialogFormSpec host::TextureImportScreen_Form(std::string const &pictureWo
 	return spec;
 }
 
-bool host::TextureImportScreen_Read(std::vector<DialogWidget> const &widgets, TextureImportAnswers *answers)
+bool host::TextureImportScreen_Read(std::vector<DialogWidget> const &widgets, TextureImportAnswers *answers, TextureImportLock const &lock)
 {
+	bool const locked = Locked(lock);
+
 	if (!answers || widgets.size() != kParts || widgets[kWords].type != DialogWidgetType::Label || widgets[kNameEdit].type != DialogWidgetType::Edit ||
 		widgets[kSeeThrough].type != DialogWidgetType::Check)
+	{
+		return false;
+	}
+
+	// a lock of a size no RIM takes is no form's: nothing could be made at it (each side 16 to 512, the width a multiple of 16)
+	if (locked && !model::RimWrite_SizeIsTaken(lock.width, lock.height))
 	{
 		return false;
 	}
@@ -133,11 +171,35 @@ bool host::TextureImportScreen_Read(std::vector<DialogWidget> const &widgets, Te
 	answers->side = 0;
 	answers->mode = -1;
 
+	bool sizeTicked = false;
+
 	for (int s = 0; s < 3; s++)
 	{
 		DialogWidget const &box = widgets[kSideFirst + (size_t)s * 2];
+		bool const ticked = box.type == DialogWidgetType::Check && box.checked;
 
-		answers->side = box.type == DialogWidgetType::Check && box.checked ? kSides[s] : answers->side;
+		sizeTicked = sizeTicked || ticked;
+		answers->side = ticked ? kSides[s] : answers->side;
+	}
+
+	if (locked)
+	{
+		// THE LOCKED FORM ONLY: no size ticked, and its size words this lock's own (a form made for another size is refused, never read at this one's)
+		DialogWidget const &sizeWords = widgets[kSideFirst + 1];
+
+		if (sizeTicked || sizeWords.type != DialogWidgetType::Label || sizeWords.text != TextureImportScreen_LockWords(lock))
+		{
+			return false;
+		}
+
+		answers->side = 0;
+		answers->width = lock.width;
+		answers->height = lock.height;
+	}
+	else
+	{
+		answers->width = answers->side;
+		answers->height = answers->side;
 	}
 
 	for (int m = 0; m < 3; m++)
@@ -148,5 +210,5 @@ bool host::TextureImportScreen_Read(std::vector<DialogWidget> const &widgets, Te
 	}
 
 	answers->transparentBars = widgets[kSeeThrough].checked;
-	return answers->side != 0 && answers->mode >= 0;
+	return (locked || answers->side != 0) && answers->mode >= 0;
 }

@@ -1,4 +1,5 @@
-// image_fit.cpp: a picture made a square texture's size (image_fit.h says the ways and the resample). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng.
+// image_fit.cpp: a picture made a texture's size, a square or any rectangle (image_fit.h says the ways and the resample). Written 2026-11-23 by Melanikus (Vasquez)
+// for AVP_OpenInteng; the rectangle 2026-11-27.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "image_fit.h"
 
@@ -165,15 +166,41 @@ namespace model
 
 		out->clear();
 
+		if (!ImageFit_SideTaken(side))
+		{
+			*why = "a texture is 128, 256 or 512 on a side, not " + std::to_string(side);
+			return false;
+		}
+
+		// the square is the rectangle side x side (ImageFit_Rect checks the picture)
+		return ImageFit_Rect(bgra, width, height, side, side, mode, transparentBars, out, why);
+	}
+
+	bool ImageFit_Rect(uint8_t const *bgra, uint32_t width, uint32_t height, uint32_t outWidth, uint32_t outHeight, ImageFitMode mode, bool transparentBars,
+		std::vector<uint8_t> *out, std::string *why)
+	{
+		std::string notSaid;
+
+		why = why ? why : &notSaid;
+		why->clear();
+
+		if (!out)
+		{
+			*why = "no place for the texture";
+			return false;
+		}
+
+		out->clear();
+
 		if (!bgra || width == 0 || height == 0 || width > kMostSide || height > kMostSide || (uint64_t)width * height > kMostPixels)
 		{
 			*why = "the picture is " + std::to_string(width) + " x " + std::to_string(height) + ": each side 1 to 4096, at most 16777216 pixels";
 			return false;
 		}
 
-		if (!ImageFit_SideTaken(side))
+		if (outWidth == 0 || outHeight == 0 || outWidth > kMostSide || outHeight > kMostSide)
 		{
-			*why = "a texture is 128, 256 or 512 on a side, not " + std::to_string(side);
+			*why = "a texture of " + std::to_string(outWidth) + " x " + std::to_string(outHeight) + ": each side 1 to 4096";
 			return false;
 		}
 
@@ -196,49 +223,52 @@ namespace model
 			in.px[i * 4 + 3] = alpha;
 		}
 
-		// where the picture goes in the square, and which part of it
-		uint32_t placeX = 0, placeY = 0, placeW = side, placeH = side;
+		// where the picture goes in the texture, and which part of it. For a square texture these are the square's own sums (2026-11-23), unchanged: the
+		// picture's longer side fills it (Fit) or its shorter side does (Crop); for any other shape (Vasquez 2026-11-27, Replace texture at an entry's own size)
+		// the same rule by the two ratios: Fit takes the smaller, so the whole picture shows; Crop the larger, so the texture is filled and the middle is kept
+		uint32_t placeX = 0, placeY = 0, placeW = outWidth, placeH = outHeight;
 		double fromX = 0, fromY = 0, spanX = width, spanY = height;
+		bool const widthRules = (uint64_t)width * outHeight >= (uint64_t)height * outWidth;   // the picture is wider for its height than the texture is
 
 		if (mode == ImageFitMode::Fit)
 		{
-			// the longer side fills the square; the other keeps the shape, at least one pixel, in the middle
-			if (width >= height)
+			// the side that rules fills the texture; the other keeps the shape, at least one pixel, in the middle
+			if (widthRules)
 			{
-				placeH = (uint32_t)floor((double)side * height / width + 0.5);
-				placeH = placeH < 1 ? 1 : placeH;
-				placeY = (side - placeH) / 2;
+				placeH = (uint32_t)floor((double)outWidth * height / width + 0.5);
+				placeH = placeH < 1 ? 1 : (placeH > outHeight ? outHeight : placeH);
+				placeY = (outHeight - placeH) / 2;
 			}
 			else
 			{
-				placeW = (uint32_t)floor((double)side * width / height + 0.5);
-				placeW = placeW < 1 ? 1 : placeW;
-				placeX = (side - placeW) / 2;
+				placeW = (uint32_t)floor((double)outHeight * width / height + 0.5);
+				placeW = placeW < 1 ? 1 : (placeW > outWidth ? outWidth : placeW);
+				placeX = (outWidth - placeW) / 2;
 			}
 		}
 		else if (mode == ImageFitMode::Crop)
 		{
-			// the shorter side fills the square; the longer one's middle is kept
-			if (width >= height)
+			// the other side fills the texture; the ruling side's middle is kept
+			if (widthRules)
 			{
-				spanX = height;
-				fromX = (width - (double)height) / 2;
+				spanX = (double)height * outWidth / outHeight;
+				fromX = (width - spanX) / 2;
 			}
 			else
 			{
-				spanY = width;
-				fromY = (height - (double)width) / 2;
+				spanY = (double)width * outHeight / outWidth;
+				fromY = (height - spanY) / 2;
 			}
 		}
 
 		Plane const placed = Resample(in, fromX, spanX, fromY, spanY, placeW, placeH);
 
-		// the square: the bars (black and opaque, or see-through), then the picture over them
-		out->assign((size_t)side * side * 4, 0);
+		// the texture: the bars (black and opaque, or see-through), then the picture over them
+		out->assign((size_t)outWidth * outHeight * 4, 0);
 
 		if (!transparentBars)
 		{
-			for (size_t i = 0; i < (size_t)side * side; i++)
+			for (size_t i = 0; i < (size_t)outWidth * outHeight; i++)
 			{
 				(*out)[i * 4 + 3] = 255;
 			}
@@ -249,7 +279,7 @@ namespace model
 			for (uint32_t x = 0; x < placeW; x++)
 			{
 				double const *const p = &placed.px[((size_t)y * placeW + x) * 4];
-				uint8_t *const to = &(*out)[((size_t)(placeY + y) * side + placeX + x) * 4];
+				uint8_t *const to = &(*out)[((size_t)(placeY + y) * outWidth + placeX + x) * 4];
 				double const alpha = p[3];
 
 				for (int c = 0; c < 3; c++)

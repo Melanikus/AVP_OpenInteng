@@ -863,6 +863,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::TextureImport:
 			host->textureImport = true;
 			break;
+		case host::IntengWork::TextureRename:
+			host->textureRename = true;
+			break;
+		case host::IntengWork::TextureReplace:
+			host->textureReplace = true;
+			break;
 		case host::IntengWork::SoundLoad:
 			host->soundLoad = true;
 			break;

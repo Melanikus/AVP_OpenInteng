@@ -147,6 +147,7 @@
 #include "export_map.h"              // ExportMap_Run: Construction's File > Export map...
 #include "sound_import.h"            // SoundImport_Browse: Object Placement's Create > Load sound...
 #include "texture_import_screen.h"   // TextureImportScreen_Browse: Texture Map's Import > Import texture...
+#include "bitmap_edit_screen.h"      // BitmapEditScreen_Rename / _Replace: Texture Map's Import > Rename texture... and Replace texture...
 #include "all_stock_maps_screen.h"   // Waypoint > Alien auto waypoint > All stock maps: its menu waits, its Esc
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form at the start, the player's maps searched for object shapes, one a frame
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
@@ -4732,6 +4733,7 @@ void OnScreenChanged(size_t was, size_t now)
 	}
 
 	host::VideoModeScreen_ScreenChanged(was, now);   // the Video screen entered (its preview's place) or left by any way (its video let go: video_mode_screen.h)
+	host::BitmapEditScreen_ScreenChanged(was, now);  // Replace texture waiting for a dropped picture gives the wait up (bitmap_edit_screen.h)
 
 	// Object Placement left (its Track Editing and Acoustic pages are its own): every flown object's glide is let go of, as inteng's are when the hub loads the level again (THE FLOWN OBJECT'S GLIDE),
 	// and Gravity's places are written and its blocks given back. The Shape Chooser is the mode's own too: inteng comes back from it through its entry with DAT_008f4f38 = 1, which keeps Gravity
@@ -7181,6 +7183,16 @@ void RunAction(int32_t id)
 		host::TextureImportScreen_Browse();   // Texture Map's Import > Import texture...: Windows' own Open dialog, the picture taken as a drop of one (texture_import_screen.h)
 	}
 
+	if (host.textureRename)
+	{
+		host::BitmapEditScreen_Rename();    // Texture Map's Import > Rename texture...: the current texture's new name asked (bitmap_edit_screen.h)
+	}
+
+	if (host.textureReplace)
+	{
+		host::BitmapEditScreen_Replace();   // Texture Map's Import > Replace texture...: a picture picked, then the import's form locked to its size (bitmap_edit_screen.h)
+	}
+
 	if (host.fixTears != 0)
 	{
 		FixTearsStart(host.fixTears == 2);
@@ -8661,6 +8673,11 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			{
 				// A command was waiting for a click (P4): Esc gives it up, and does nothing else
 				statusWords = "Cancelled: nothing was done";
+			}
+			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)) && host::BitmapEditScreen_CancelWait())
+			{
+				// Replace texture was waiting for a dropped picture (bitmap_edit_screen.h): Esc gives it up, and does nothing else
+				statusWords = "Replace texture: given up, nothing replaced";
 			}
 			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)))
 			{

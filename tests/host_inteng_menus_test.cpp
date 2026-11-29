@@ -523,10 +523,16 @@ static void TestTheBuiltScreens()
 		imported = strcmp(textureMap->menus[m].title, inteng[m]) == 0;
 	}
 
-	imported = imported && strcmp(textureMap->menus[6].title, "Import") == 0 && textureMap->menus[6].count == 1 &&
+	// (and since 2026-11-29, Vasquez: its Rename texture... and Replace texture..., ccamain's Edit Bitmaps as the owner accepted it, bitmap_edit_screen.h, each working)
+	imported = imported && strcmp(textureMap->menus[6].title, "Import") == 0 && textureMap->menus[6].count == 3 &&
 		strcmp(textureMap->menus[6].items[0].name, "Import texture...") == 0 && textureMap->menus[6].items[0].work == IntengWork::TextureImport &&
-		textureMap->menus[6].items[0].tag == IntengTag::None;
-	Check(imported, "Texture Map's first bar: inteng's Mode, Options, Misc, Anim, Copy Texturing and Selection, then the named addition \"Import\" (Import texture..., working)");
+		textureMap->menus[6].items[0].tag == IntengTag::None &&
+		strcmp(textureMap->menus[6].items[1].name, "Rename texture...") == 0 && textureMap->menus[6].items[1].work == IntengWork::TextureRename &&
+		textureMap->menus[6].items[1].tag == IntengTag::None &&
+		strcmp(textureMap->menus[6].items[2].name, "Replace texture...") == 0 && textureMap->menus[6].items[2].work == IntengWork::TextureReplace &&
+		textureMap->menus[6].items[2].tag == IntengTag::None;
+	Check(imported, "Texture Map's first bar: inteng's Mode, Options, Misc, Anim, Copy Texturing and Selection, then the named addition \"Import\" (Import texture..., "
+		"Rename texture... and Replace texture..., working)");
 
 	// THE NAMED ADDITION on Strategy Data's first bar (Vasquez 2026-11-27; the owner's answer Q1: the level's own settings in Strategy mode's menu; menu-status.json extras):
 	// inteng's own four titles first and unchanged, then ONE menu of ours, "Level", whose two items are the old editor's (cencon's) two dialogs, each a Strategy command of ours
