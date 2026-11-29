@@ -1530,7 +1530,18 @@ namespace host
 			break;
 
 		case SpecialKind::PlayerStart:
+		{
+			// ALIGNED TO THE WORLD, whatever the view's turn (the owner, 2026-11-29: "it should always spawn aligned to the world regardless of camera position"): the game takes
+			// a start's matrix as the player's whole frame, so the view's turn written here turned, or tilted, his whole world. Its place is still the view's. Turning it
+			// afterwards stays his choice, with the gizmo's rings: a tilted start is allowed ("crooked maps")
+			static int32_t const kWorld[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+			static float const kNoTurn[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+			memcpy(o.matrix, kWorld, sizeof(o.matrix));
+			memcpy(o.turn, kNoTurn, sizeof(o.turn));
+			o.heading = 0;
 			break;
+		}
 		}
 
 		return o;
@@ -1566,6 +1577,24 @@ namespace host
 		for (Span const &one : w.special)
 		{
 			same += IsKindChunk(w.image, one, kind, nullptr) ? 1 : 0;
+		}
+
+		// A PLAYER START REPLACES THE LEVEL'S START (the owner, 2026-11-29: "This works in regular inteng and deletes the other player 'official' start position"). The game
+		// starts the player at the level's FIRST AVPSTART (projload.cpp setup_start_position), so a second one beside it would do nothing, and deleting the first would leave
+		// only the new one. So the new start is written over that first one, through the start's own writer, which makes the chunk whole again (MakeStart): the view's
+		// place, the world's turn (SpecialObject_Fresh: aligned to the world) and the module ID of the view's module (Drake's NIT on 30ee332d: this said the old one was kept).
+		// No chunk is added, and any other start chunk stays as it is. A level with no start gets one, below, as before.
+		if (kind == SpecialKind::PlayerStart && same > 0)
+		{
+			made.number = 0;
+			SpecialResult const replaced = SpecialObject_Write(file, made);
+
+			if (replaced == SpecialResult::Done && number)
+			{
+				*number = 0;
+			}
+
+			return replaced;
 		}
 
 		std::vector<Bytes> chunks = Copies(w);

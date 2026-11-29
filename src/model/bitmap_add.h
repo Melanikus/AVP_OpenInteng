@@ -46,4 +46,47 @@ namespace model
 		int32_t *index, std::string *why);
 
 	char const *BitmapAddResultWords(BitmapAddResult result);
+
+	// A PICTURE'S NAME CHANGED in the list (Texture Map's Rename texture... and Replace texture...; AvP-docs director/design-vasquez-bitmaps-rename-replace.md,
+	// Vasquez 2026-11-27): the entry that names oldName (the first, in any capitals, as the game looks one up) gets newName, its zero and zeros to a multiple of 4;
+	// its five numbers (flags, INDEX, version, priority, size word) are not touched, so every polygon that picks the picture by its index shows the picture the
+	// new name names, mapped as before. The sizes of BMPNAMES, REBENVDT and the file are made right; every other byte is the same. BMNAMVER doesn't move.
+	// REFUSED, nothing given back, *why saying why: no room for the answer, or a new name the game's rule refuses (BadCall); bytes that can't be walked; no
+	// list, or an unusual one (as the add refuses them); oldName not in the list (NotInList); newName in it already, the entry itself included (NameInList)
+	enum class BitmapRenameResult
+	{
+		Renamed,
+		BadCall,
+		CantWalk,
+		NoPictureList,
+		Unusual,
+		NotInList,
+		NameInList,
+	};
+
+	BitmapRenameResult BitmapRename_InImage(std::vector<char> const &image, std::string const &oldName, std::string const &newName, std::vector<char> *out,
+		std::string *why);
+
+	char const *BitmapRenameResultWords(BitmapRenameResult result);
+
+	// THE LIST'S ENTRIES as the game walks them (the same walk and checks as the add and the rename), in the list's order: each one's name, index and size
+	// word (height << 16 | width for an IFF picture). False, *entries empty, when the bytes can't be walked or the list is missing or unusual
+	struct BitmapListEntry
+	{
+		std::string name;
+		int32_t index;
+		int32_t sizeWord;
+	};
+
+	bool BitmapList_Entries(std::vector<char> const &image, std::vector<BitmapListEntry> *entries);
+
+	// THE ENTRY WITH AN INDEX (Texture Map's Rename / Replace texture...: the current texture's picture number, as the level's polygons hold it): true, *entry
+	// that entry, when exactly ONE entry holds `index`; false for none, and for two or more (the polygons can't say which they mean, so neither is guessed)
+	bool BitmapList_EntryAt(std::vector<BitmapListEntry> const &entries, int32_t index, BitmapListEntry *entry);
+
+	// An entry's size from its size word (height << 16 | width), each side 0 to 65535 as the word holds it (whether a RIM can be that size is rim_write.h's)
+	void BitmapList_SizeOf(int32_t sizeWord, uint32_t *width, uint32_t *height);
+
+	// The short name an entry goes by, for Rename texture's box: its last part (after the last '\' or '/') without its ending ("Custom\lvl\Wall.RIM": "Wall")
+	std::string BitmapList_ShortName(std::string const &entry);
 }

@@ -24,6 +24,7 @@
 #include "shape_identity.h"
 #include "shape_import.h"
 #include "shape_extract_fixtures.h"   // PackageFile, LevelOf
+#include "shapes_disclaimer_ui.h"   // kShapesDisclaimerContinue: the disclaimer's answer
 #include "shapes_start.h"
 #include "shapes_trigger.h"
 
@@ -302,16 +303,17 @@ int main()
 		RemoveDirectoryA((data + "\\shape_rifs\\folder.rif").c_str());
 	}
 
-	// THE FACTS and WHETHER TO ASK: none of these maps is Steam's own, so each is something to search
+	// THE FACTS and WHETHER TO ASK: none of these maps is Steam's own, and since the owner's disclaimer (2026-11-28) such a map is never searched at the start (it
+	// asks when it is opened): only the stock shapes missing are something to search
 	{
 		std::vector<std::string> refused;
 		std::vector<std::string> const maps = ShapesStart_MapsFound(data, &refused);
-		FirstLaunchFacts const facts = ShapesStart_Facts("C:\\Tools", data, true, maps);
+		FirstLaunchFacts const facts = ShapesStart_Facts("C:\\Tools", data, true);
 		Check(facts.found && facts.fromIni && facts.gameFolder == data && facts.programFolder == "C:\\Tools" && facts.levels == 2 && facts.huds == 1,
 			"the facts: found, from DataFolder=, the game's folder, 2 levels and 1 HUD file at the folders' tops (" + std::to_string(facts.levels) + ", " +
 			std::to_string(facts.huds) + ")");
-		Check(facts.shapesToWrite == kShapeIdentityRowCount + maps.size(), "something to search: every stock shape missing plus the " + std::to_string(maps.size()) +
-			" maps that aren't Steam's own (" + std::to_string(facts.shapesToWrite) + ")");
+		Check(facts.shapesToWrite == kShapeIdentityRowCount && !maps.empty(), "something to search: every stock shape missing, and none of the " +
+			std::to_string(maps.size()) + " maps that aren't Steam's own (each searched only when opened: " + std::to_string(facts.shapesToWrite) + ")");
 		Check(ShapesStart_ShouldAsk(false, facts) && !ShapesStart_ShouldAsk(true, facts), "no list kept yet: the form asks; a list kept: never");
 
 		FirstLaunchFacts nothing = facts;
@@ -344,14 +346,16 @@ int main()
 		Check(!missing.empty() && unread.empty() && hooks.search(data + "\\avp_rifs\\Gone.rif").failed, "a map that can't be read: why given, no SHA-256, and no search");
 	}
 
-	// THE WHOLE OF IT with Drake's trigger: every map found searched once (Mine.rif holds b.RIF's very bytes: a copy, met once), the shapes written, the list
+	// THE WHOLE OF IT with Drake's trigger, by the owner's disclaimer (2026-11-28, director/spec-shapes-disclaimer.md): none of these maps is Rebellion's, so the
+	// start searches none (each waits until it is opened). Opened, b.RIF holds a shape shape_rifs lacks and asks; Continue writes it; Mine.rif (b.RIF's very
+	// bytes) asks no more; A.rif (no shape) asks nothing; and a map of other bytes placing only medbox01, whose bytes shape_rifs now has, asks nothing either
 	{
 		std::string const shapeFolder = data + "\\shape_rifs";
 		std::vector<std::string> refused;
 		std::vector<std::string> const maps = ShapesStart_MapsFound(data, &refused);
 		ShapesStartSearch search(shapeFolder);
 		ShapesTrigger trigger;
-		trigger.Begin(ShapesScannedList(), maps);
+		trigger.Begin(ShapesScannedList(), ShapesScannedList(), maps);
 		ShapesTriggerHooks const hooks = search.Hooks();
 		size_t steps = 0;
 
@@ -360,10 +364,30 @@ int main()
 			steps++;
 		}
 
-		Check(steps == maps.size() && trigger.Done() && trigger.Changed(), "one Step a map: " + std::to_string(steps) + " of " + std::to_string(maps.size()));
-		Check(trigger.List().size() == 2 && trigger.Scanned() == 2 && trigger.Written() == 1 && Exists(shapeFolder + "\\medbox01.rif") &&
-			Exists(shapeFolder + "\\shapes.txt"), "two maps searched (the empty level's bytes and b.RIF's: every copy met once), medbox01.rif written with its "
-			"shapes.txt, both SHA-256s on the list (" + trigger.Words() + ")");
+		Check(steps == maps.size() && trigger.Done() && !trigger.Changed() && trigger.List().empty() && trigger.Written() == 0 && trigger.LeftForOpening() == maps.size() &&
+			!Exists(shapeFolder + "\\medbox01.rif"), "at the start: " + std::to_string(steps) + " maps read, none searched (none is Rebellion's), nothing written");
+
+		trigger.Add(data + "\\avp_rifs\\b.RIF");
+		trigger.Step(hooks);
+		Check(trigger.Asking() && trigger.AskedFile() == "b.RIF" && trigger.AskedNew() == 1 && !Exists(shapeFolder + "\\medbox01.rif"),
+			"b.RIF opened: scanned in memory, 1 shape shape_rifs lacks (medbox01), so it asks, nothing written yet");
+		trigger.Answer(kShapesDisclaimerContinue, hooks);
+		Check(!trigger.Asking() && trigger.Written() == 1 && Exists(shapeFolder + "\\medbox01.rif") && Exists(shapeFolder + "\\shapes.txt") && trigger.List().size() == 1,
+			"Continue: medbox01.rif written with its shapes.txt, b.RIF on the list (" + trigger.Words() + ")");
+
+		trigger.Add(data + "\\avp_rifs\\Custom\\Mine.rif");
+		trigger.Step(hooks);
+		trigger.Add(data + "\\avp_rifs\\A.rif");
+		trigger.Step(hooks);
+		Check(!trigger.Asking() && trigger.Done() && trigger.List().size() == 2 && trigger.Written() == 1,
+			"Mine.rif (b.RIF's very bytes) opened: no question; A.rif (no shape) opened: no question, listed, nothing more written");
+
+		std::string const other = data + "\\avp_rifs\\Custom\\Other.rif";
+		Write(other, LevelOf({ placed, placed }));
+		trigger.Add(other);
+		trigger.Step(hooks);
+		Check(!trigger.Asking() && trigger.Done() && trigger.List().size() == 3 && trigger.Written() == 1,
+			"Other.rif, other bytes placing only medbox01, whose bytes shape_rifs now has: no question, listed, nothing written");
 	}
 
 	TakeAway(root);

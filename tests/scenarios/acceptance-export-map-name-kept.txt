@@ -1,0 +1,15 @@
+# ACCEPTANCE (red first; Dietrich 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP KEEPS THE LEVEL'S OWN NAME when the
+# game's custom maps take it (custom_map_name.h: 1-39 letters, digits, spaces, _ - ( ), no space at either end, not a device name), and REFUSES one they
+# don't, saying why. This one: "Kens Co-Op v2", kept letter for letter: a space and a '-' are the game's own letters. A copy of stock Invasion under that
+# name is opened by a double-click (start-args), then exported.
+# RED on exe-cache/d73b6153.exe (bishop-int: Export map cut a name to 25 letters and made every letter but A-Z a-z 0-9 _ into _: "Kens_Co_Op_v2").
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF "{exedir}maps" "Kens Co-Op v2"
+start-args "{exedir}maps\Kens Co-Op v2.rif"
+pictures off
+state
+expect-field-has level Kens Co-Op v2
+verify node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" "{exedir}AVP_OpenInteng\Export"
+click-bar File > Export map...
+wait 2000
+expect-status Exported Kens Co-Op v2 to AVP_OpenInteng\Export\Kens Co-Op v2
+verify node -e "process.exit(require('fs').statSync(process.argv[1]).size>0?0:1)" "{exedir}AVP_OpenInteng\Export\Kens Co-Op v2\avp_rifs\Custom\Kens Co-Op v2.RIF"

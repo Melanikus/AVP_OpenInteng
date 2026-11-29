@@ -15,9 +15,12 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
+#include <atomic>
 #include <functional>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -89,13 +92,48 @@ bool host::FmvPreview_Ended()
 	return false;
 }
 
-// THE ENCODER compiled into the editor (libsmackerenc, SMK_ENCODER_BUILT_IN), stood in: this test makes no film (every question is answered No), and counts the
-// calls, so a film made where none should be is seen
-static int encodes = 0;
+// THE MEMORY MADE SHORT, for "A film made with the memory short" below (Vasquez's MEDIUM on b6956a3d): while refuseOver is above 0, every C++ block over that many
+// bytes, asked for on any thread, is refused as Windows refuses one when a 32-bit editor's 2 GB are used up (std::bad_alloc); refusedBlocks counts them. At 0 (the
+// rest of the test) a block is malloc's, as the library's own operator new gives it
+static std::atomic<size_t> refuseOver{ 0 };
+static std::atomic<int> refusedBlocks{ 0 };
 
-extern "C" int Smacker_Encode(const SmackerEncodeInput *, uint8_t **smk, size_t *smkBytes)
+static void *Allocate(size_t size)
+{
+	size_t const most = refuseOver.load();
+
+	if (most != 0 && size > most)
+	{
+		refusedBlocks++;
+		throw std::bad_alloc();
+	}
+
+	if (void *const block = malloc(size != 0 ? size : 1))
+	{
+		return block;
+	}
+
+	throw std::bad_alloc();
+}
+
+// Only the two plain forms are replaced: the library's own array and sized forms (new[], delete[], delete with its size) call these two, so every block of the
+// program passes through them, and each block is freed by the one call that frees it
+void *operator new(size_t size) { return Allocate(size); }
+void operator delete(void *block) noexcept { free(block); }
+
+// THE ENCODER compiled into the editor (libsmackerenc, SMK_ENCODER_BUILT_IN), stood in: this test makes no film (every question is answered No), and counts the
+// calls, so a film made where none should be is seen; it keeps what it was handed last
+static int encodes = 0;
+static SmackerEncodeInput givenIn = {};
+
+extern "C" int Smacker_Encode(const SmackerEncodeInput *in, uint8_t **smk, size_t *smkBytes)
 {
 	encodes++;
+
+	if (in)
+	{
+		givenIn = *in;
+	}
 
 	if (smk)
 	{
@@ -367,6 +405,60 @@ int main()
 	}
 
 	Check(encodes == 0, "no film was made: every No made nothing");
+
+	// ---- A FILM MADE WITH THE MEMORY SHORT (Vasquez's MEDIUM on b6956a3d): Save and Preview made their film from a whole copy of the held clip, asked for on the
+	// editor's own thread outside every catch, so in a 32-bit editor a video near 600 s (370 MB of it) could end the editor. Here, while Preview is pressed and its film
+	// made, no block over 512 KB can be had, and the held clip's pictures are 1.1 MB (30 frames): a copy of them can't be had. No exception may leave the press, no
+	// block may be refused at all (nothing the size of the pictures is asked for, on any thread), and the encoder must be handed the cut's own 30 frames and their
+	// sound. Then with no block over 16 KB (the cut's sound alone is 44 KB) the job ends in words, the clip still held. RED before: std::bad_alloc left the press.
+	puts("A film made with the memory short:");
+	int const encodesBefore = encodes;
+	std::string const heldWords = host::VideoMode_View().sourceWords;
+	bool escaped = false;
+	bool pressed = false;
+
+	refusedBlocks = 0;
+	refuseOver = 512 * 1024;
+
+	try
+	{
+		pressed = host::VideoMode_Press("Preview");
+	}
+	catch (std::bad_alloc const &)
+	{
+		escaped = true;
+	}
+
+	bool const madeIt = pressed && WaitFor(host::VideoModePhase::Loaded, 30000);
+
+	refuseOver = 0;
+	Check(!escaped && pressed, "Preview with no block over 512 KB to be had: no std::bad_alloc leaves the press (a copy of the clip's 1.1 MB of pictures did)");
+	Check(madeIt && refusedBlocks == 0, "and no block was refused, on any thread: nothing the size of the clip's pictures is asked for (" + std::to_string(refusedBlocks.load()) + " refused)");
+	Check(encodes == encodesBefore + 1 && givenIn.frameCount == 30 && givenIn.rgbBytes == (size_t)30 * host::kVideoImportFrameBytes &&
+		givenIn.pcmBytes == (size_t)30 * host::kVideoImportSamplesPerFrame && givenIn.rgb != nullptr && givenIn.pcm != nullptr,
+		"the encoder is handed the cut's own 30 frames and their sound, read where the clip holds them");
+	Check(Said() == "Not made: the encoder refused it: the encoder says: the test makes no film (-1)", "and its refusal (the test's stand-in) is said: \"" + Said() + "\"");
+	Check(host::VideoMode_View().phase == host::VideoModePhase::Loaded && host::VideoMode_View().sourceWords == heldWords, "the clip still held, as it was");
+
+	escaped = false;
+	pressed = false;
+	refuseOver = 16 * 1024;
+
+	try
+	{
+		pressed = host::VideoMode_Press("Preview");
+	}
+	catch (std::bad_alloc const &)
+	{
+		escaped = true;
+	}
+
+	bool const endedShort = pressed && WaitFor(host::VideoModePhase::Loaded, 30000);
+
+	refuseOver = 0;
+	Check(!escaped && endedShort && encodes == encodesBefore + 1, "with no block over 16 KB, too little for the cut's sound: the press returns, the encoder never reached");
+	Check(Said() == "there is not the memory for this video in the editor (a shorter video may fit)", "and the job ends in words: \"" + Said() + "\"");
+	Check(host::VideoMode_View().phase == host::VideoModePhase::Loaded && host::VideoMode_View().sourceWords == heldWords, "the clip still held, as it was");
 
 	// ---- ONE PREVIEW FILM PER EDITOR (card 2d, cards-after-alpha5.md; Dietrich 2026-11-23, Bishop 2: in alpha.6). Two editors previewing at once (run-shards'
 	// shards, or the owner's two windows) shared one %TEMP%\AVP_OpenInteng-video-preview\preview.smk: the one playing it held it open, so the other's preview was

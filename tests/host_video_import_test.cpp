@@ -312,23 +312,28 @@ static void TestStream()
 	Check(host::VideoImport_CheckStream(0, 100, second, &why) == host::VideoImportResult::TooLarge, "0 wide: refused");
 	Check(host::VideoImport_CheckStream(100, 100, host::kVideoImportMostSeconds * second + 1, &why) == host::VideoImportResult::TooLong && !why.empty(), "100 ns over the most seconds: refused, with words");
 	Check(host::VideoImport_CheckStream(100, 100, -1, &why) == host::VideoImportResult::Done, "a length the file doesn't give (-1): taken (the read holds the bound itself)");
+	// THE DEFAULT, 600 s since 2026-11-29 (the owner: "remove the 180s limit now"): the 32-bit editor's own ceiling, so the owner's longer test of 242.5 s, refused
+	// under the old 180, is taken now; a video past 600 s is still refused, in words saying the bound and naming no program's switch
+	Check(host::kVideoImportMostSeconds == 600 && host::kVideoImportMostSeconds <= host::kVideoImportLongestSeconds, "the default is 600 s, never more than any read may take");
+	Check(host::VideoImport_CheckStream(1294, 940, 2425000000ll, &why) == host::VideoImportResult::Done, "242.5 s (the owner's longer test) under the default 600: taken");
+	Check(host::VideoImport_CheckStream(100, 100, 181 * second, &why) == host::VideoImportResult::Done, "181 s, one past the old 180: taken");
 	// (called first, then checked: in one call the words might be read before the refusal writes them, as C++ leaves the order of a call's arguments open)
-	bool const longRefused = host::VideoImport_CheckStream(1294, 940, 2425000000ll, &why) == host::VideoImportResult::TooLong;
+	bool const longRefused = host::VideoImport_CheckStream(1294, 940, 6015000000ll, &why) == host::VideoImportResult::TooLong;
 
-	Check(longRefused && why == "Import video: it is 242.5 s long; at most 180 s is taken",
-		"242.5 s (the owner's longer test) under the default 180: refused, the words saying the bound and naming no program's switch (" + why + ")");
+	Check(longRefused && why == "Import video: it is 601.5 s long; at most 600 s is taken",
+		"601.5 s under the default 600: refused, the words saying the bound and naming no program's switch (" + why + ")");
 
 	// a moment past the bound reads past it, never as the bound itself (the length's tenths rounded up); a whole length has no decimal; the biggest length a file
 	// can claim is said, not overflowed
 	bool const justPast = host::VideoImport_CheckStream(100, 100, host::kVideoImportMostSeconds * second + 1, &why) == host::VideoImportResult::TooLong;
 	std::string const justPastWords = why;
-	bool const wholePast = host::VideoImport_CheckStream(100, 100, 182 * second, &why) == host::VideoImportResult::TooLong;
+	bool const wholePast = host::VideoImport_CheckStream(100, 100, 602 * second, &why) == host::VideoImportResult::TooLong;
 	std::string const wholePastWords = why;
 	bool const biggest = host::VideoImport_CheckStream(100, 100, INT64_MAX, &why) == host::VideoImportResult::TooLong;
 
-	Check(justPast && justPastWords == "Import video: it is 180.1 s long; at most 180 s is taken", "180 s and 100 ns: \"180.1 s long\" (" + justPastWords + ")");
-	Check(wholePast && wholePastWords == "Import video: it is 182 s long; at most 180 s is taken", "182 s: \"182 s long\" (" + wholePastWords + ")");
-	Check(biggest && why == "Import video: it is 922337203685.5 s long; at most 180 s is taken", "the biggest length there is: said, not overflowed (" + why + ")");
+	Check(justPast && justPastWords == "Import video: it is 600.1 s long; at most 600 s is taken", "600 s and 100 ns: \"600.1 s long\" (" + justPastWords + ")");
+	Check(wholePast && wholePastWords == "Import video: it is 602 s long; at most 600 s is taken", "602 s: \"602 s long\" (" + wholePastWords + ")");
+	Check(biggest && why == "Import video: it is 922337203685.5 s long; at most 600 s is taken", "the biggest length there is: said, not overflowed (" + why + ")");
 	Check(host::VideoImport_CheckStream(1294, 940, 2425000000ll, &why, 300) == host::VideoImportResult::Done, "the same with the most seconds raised to 300: taken");
 	Check(host::VideoImport_CheckStream(100, 100, host::kVideoImportLongestSeconds * second, &why, host::kVideoImportLongestSeconds) == host::VideoImportResult::Done &&
 		host::VideoImport_CheckStream(100, 100, host::kVideoImportLongestSeconds * second + 1, &why, host::kVideoImportLongestSeconds) == host::VideoImportResult::TooLong, "raised to the most (600 s): exactly 600 s taken, 100 ns more refused");

@@ -24,28 +24,63 @@ namespace
 
 		return slash == std::string::npos ? path : path.substr(slash + 1);
 	}
+
+	// THE PICTURE'S CHECKS, a drop's and a pick's alike: the path rules a dropped film is checked by, then its ending. True and *path its whole path; false, the
+	// reason on the status line
+	bool CheckPicture(std::vector<std::wstring> const &paths, size_t listed, std::wstring *path)
+	{
+		std::string why;
+
+		if (!host::VideoDrop_CheckPath(paths, listed, "picture", path, &why))
+		{
+			statusWords = why.c_str();
+			return false;
+		}
+
+		if (!host::TextureImportScreen_IsPicture(*path))
+		{
+			std::string const words = "Not taken: " + host::TextureImportScreen_Shown(*path) +
+				" is not a picture the editor takes (.png, .bmp, .jpg, .jpeg); a video goes in Video mode (Mode > Video)";
+
+			statusWords = words.c_str();
+			return false;
+		}
+
+		return true;
+	}
+}
+
+bool host::TextureImportScreen_TakePicture(std::vector<std::wstring> const &paths, size_t listed, std::wstring *picture)
+{
+	return picture && CheckPicture(paths, listed, picture);
+}
+
+std::string host::TextureImportScreen_Shown(std::wstring const &picture)
+{
+	return LastPart(VideoDrop_Words(picture));
+}
+
+int32_t host::TextureImportScreen_LineWidth(std::string const &line)
+{
+	// as dialogs.cpp measures a line (PastTheWindow: each letter's PanelPass_MenuWidth)
+	int32_t width = 0;
+
+	for (char const letter : line)
+	{
+		width += PanelPass_MenuWidth((unsigned char)letter);
+	}
+
+	return width;
 }
 
 void host::TextureImportScreen_Dropped(std::vector<std::wstring> const &paths, size_t listed)
 {
 	std::wstring path;
-	std::string why;
 
-	if (!VideoDrop_CheckPath(paths, listed, "picture", &path, &why))
+	if (CheckPicture(paths, listed, &path))
 	{
-		statusWords = why.c_str();
-		return;
+		TextureImportScreen_Open(path);
 	}
-
-	if (!TextureImportScreen_IsPicture(path))
-	{
-		std::string const words = "Not taken: " + LastPart(VideoDrop_Words(path)) + " is not a picture the editor takes (.png, .bmp, .jpg, .jpeg); a video goes in Video mode (Mode > Video)";
-
-		statusWords = words.c_str();
-		return;
-	}
-
-	TextureImportScreen_Open(path);
 }
 
 void host::TextureImportScreen_Open(std::wstring const &picture)
@@ -58,22 +93,10 @@ void host::TextureImportScreen_Open(std::wstring const &picture)
 
 	pending = picture;
 
-	std::string const shown = LastPart(VideoDrop_Words(picture));
+	std::string const shown = TextureImportScreen_Shown(picture);
 
-	// the form as wide as its words in the font in use, as dialogs.cpp measures them (PastTheWindow: each letter's PanelPass_MenuWidth)
-	auto const lineWidth = [](std::string const &line)
-	{
-		int32_t width = 0;
-
-		for (char const letter : line)
-		{
-			width += PanelPass_MenuWidth((unsigned char)letter);
-		}
-
-		return width;
-	};
-
-	Dialogs_Form(TextureImportScreen_Form(shown, RimSave_SuggestedName(shown), lineWidth), [](int32_t answer, std::vector<DialogWidget> const &widgets)
+	// the form as wide as its words in the font in use (TextureImportScreen_LineWidth)
+	Dialogs_Form(TextureImportScreen_Form(shown, RimSave_SuggestedName(shown), TextureImportScreen_LineWidth), [](int32_t answer, std::vector<DialogWidget> const &widgets)
 	{
 		TextureImportAnswers answers;
 
@@ -139,6 +162,18 @@ void host::TextureImportScreen_Open(std::wstring const &picture)
 
 void host::TextureImportScreen_Browse()
 {
+	std::wstring picture;
+
+	if (TextureImportScreen_Pick("Import texture", &picture))
+	{
+		TextureImportScreen_Open(picture);
+	}
+}
+
+bool host::TextureImportScreen_Pick(char const *title, std::wstring *picture)
+{
+	std::string const name = title ? title : "Pick a picture";
+	std::wstring const wideTitle(name.begin(), name.end());   // the callers' titles are plain letters
 	wchar_t picked[32768] = {};
 	OPENFILENAMEW open = {};
 	wchar_t const filter[] = L"Pictures (*.png;*.bmp;*.jpg;*.jpeg)\0*.png;*.bmp;*.jpg;*.jpeg\0\0";
@@ -148,16 +183,18 @@ void host::TextureImportScreen_Browse()
 	open.lpstrFilter = filter;
 	open.lpstrFile = picked;
 	open.nMaxFile = (DWORD)(sizeof(picked) / sizeof(picked[0]));
-	open.lpstrTitle = L"Import texture";
+	open.lpstrTitle = wideTitle.c_str();
 	// as Video mode's Load: a shortcut comes back as itself (never its target), and no network button
 	open.Flags = OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR | OFN_DONTADDTORECENT | OFN_NONETWORKBUTTON | OFN_HIDEREADONLY | OFN_EXPLORER | OFN_NODEREFERENCELINKS;
 
-	if (!GetOpenFileNameW(&open))
+	if (!picture || !GetOpenFileNameW(&open))
 	{
-		statusWords = "Import texture: nothing picked";
-		return;
+		std::string const words = name + ": nothing picked";
+
+		statusWords = words.c_str();
+		return false;
 	}
 
-	// the picked file is hostile all the same (a name can be typed in that box): the drop's own check
-	TextureImportScreen_Dropped({ std::wstring(picked) }, 1);
+	// the picked file is hostile all the same (a name can be typed in that box): the drop's own checks
+	return CheckPicture({ std::wstring(picked) }, 1, picture);
 }

@@ -1,4 +1,4 @@
-// image_fit.h: a picture of any size made a square texture's size (the RIM import's step 3: AvP-docs director/plan-rim-import.md). Written 2026-11-23 by Melanikus
+// image_fit.h: a picture of any size made a square texture's size, or any rectangle's (the RIM import's step 3: AvP-docs director/plan-rim-import.md). Written 2026-11-23 by Melanikus
 // (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // THE SIDES a texture is made: 128, 256 or 512, the stock level textures' own squares (Stage 1; the width a multiple of 16, as rim_write.h needs).
@@ -32,4 +32,10 @@ namespace model
 	// *why saying why, for no picture, a side of 0 or over 4096, more than 16 M pixels, or a square side not taken
 	bool ImageFit_Square(uint8_t const *bgra, uint32_t width, uint32_t height, uint32_t side, ImageFitMode mode, bool transparentBars, std::vector<uint8_t> *out,
 		std::string *why);
+
+	// The same into a texture of any shape, outWidth x outHeight (Texture Map's Replace texture, at an entry's own size: 2026-11-27). The three ways by the two
+	// shapes: Fit fills the texture along the side where the picture is the longer for its shape, Crop along the other. A side of the texture 1 to 4096 here;
+	// the sides a RIM takes are rim_write.h's to say. ImageFit_Square is this with side x side
+	bool ImageFit_Rect(uint8_t const *bgra, uint32_t width, uint32_t height, uint32_t outWidth, uint32_t outHeight, ImageFitMode mode, bool transparentBars,
+		std::vector<uint8_t> *out, std::string *why);
 }

@@ -122,6 +122,21 @@ namespace host
 		}
 	}
 
+	bool MovableLive_DrawnAt(double world[3])
+	{
+		if (drawnWhat.empty() || !world)
+		{
+			return false;
+		}
+
+		for (int i = 0; i < 3; i++)
+		{
+			world[i] = drawnAt[i];
+		}
+
+		return true;
+	}
+
 	void MovableLive_StateLine()
 	{
 		std::string value;

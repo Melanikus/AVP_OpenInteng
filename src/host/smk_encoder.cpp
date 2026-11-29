@@ -83,10 +83,13 @@ namespace host
 	}
 #endif
 
-	bool SmkEncoder_Encode(SmkEncoder const &encoder, VideoImportClip const &clip, std::vector<uint8_t> *smk, std::string *why)
+	bool SmkEncoder_EncodeFrames(SmkEncoder const &encoder, uint8_t const *rgb, size_t rgbHeld, int32_t frameCount, uint8_t const *pcm, size_t pcmBytes,
+		std::vector<uint8_t> *smk, std::string *why)
 	{
-		if (!encoder.encode || !encoder.freeEncoded || !encoder.words || !smk || clip.frameCount <= 0 ||
-			clip.frames.size() != (size_t)clip.frameCount * kVideoImportFrameBytes)
+		// the frames' bytes, checked before they are multiplied (so the product can't wrap), then held to what the buffer has
+		if (!encoder.encode || !encoder.freeEncoded || !encoder.words || !smk || !rgb || frameCount <= 0 ||
+			(size_t)frameCount > SIZE_MAX / (size_t)kVideoImportFrameBytes || (size_t)frameCount * (size_t)kVideoImportFrameBytes > rgbHeld ||
+			(pcm == nullptr) != (pcmBytes == 0))
 		{
 			*why = "nothing to encode";
 			return false;
@@ -96,13 +99,13 @@ namespace host
 
 		in.width = (uint32_t)kVideoImportWidth;
 		in.height = (uint32_t)kVideoImportHeight;
-		in.frameCount = (uint32_t)clip.frameCount;
+		in.frameCount = (uint32_t)frameCount;
 		in.fps = (uint32_t)kVideoImportFramesPerSecond;
-		in.rgb = clip.frames.data();
-		in.rgbBytes = clip.frames.size();
+		in.rgb = rgb;
+		in.rgbBytes = (size_t)frameCount * (size_t)kVideoImportFrameBytes;
 		in.sampleRate = (uint32_t)kVideoImportSoundRate;
-		in.pcm = clip.sound.empty() ? nullptr : clip.sound.data();
-		in.pcmBytes = clip.sound.size();
+		in.pcm = pcm;
+		in.pcmBytes = pcmBytes;
 
 		uint8_t *encoded = nullptr;
 		size_t encodedBytes = 0;

@@ -8,8 +8,8 @@
 //       file is refused, so a run never writes over anything; with --again (a run done twice, or run-shards' two sides on one data folder) a file that
 //       is itself an MP4 (its first box "ftyp") is made again in its place, and any other file there is still refused.
 //       Other clips, for the edges (acceptance-video-mode-edges; Frost 2026-11-22, Dietrich's list): --size another picture (two even numbers, 16 to
-//       1920 each: a 4:3 320x240, a tall 180x320); --fps another rate (1 to 30), so a clip past the editor's 180 s stays small (182 s at 2 a second
-//       is 364 frames); --no-sound no sound track at all. The seconds are 1 to 600, and at most 9000 frames in all.
+//       1920 each: a 4:3 320x240, a tall 180x320); --fps another rate (1 to 30), so a clip past the editor's 600 s stays small (601 s at 2 a second
+//       is 1202 frames); --no-sound no sound track at all. The seconds are 1 to 3600, and at most 9000 frames in all.
 //   verify_videomake.exe check <film.smk> <width> <height> <frames a second> <frames> [--no-sound]
 //       reads the made film back as the game would find it: its header, read as hostile input by the editor's own reader (model::SmkHeader_Read),
 //       must say SMK2, that size, that rate and that many frames, with sound track 0 at 22050 Hz 8-bit mono (AvP's message format); with
@@ -119,12 +119,14 @@ static int Make(wchar_t const *out, wchar_t const *secondsText, MakeOptions cons
 {
 	long seconds = 0;
 
-	// With sound or without, 1 to 600 s. (Until 2026-11-22 a clip with sound was at most 8 s: tests/video_test_clip.cpp wrote every picture first and the
-	// sound after, and Media Foundation's writer, waiting for the sound to catch up, never ended a clip of 9 s or more, as Frost measured: 9, 10, 20, 30,
-	// 45 and 60 s at 30 a second each stayed a 79-byte file until stopped. It now writes the two in time order.)
-	if (!WholeNumber(secondsText, 1, 600, &seconds) || (uint64_t)seconds * options.fps > 9000)
+	// With sound or without, 1 to 3600 s: past the editor's own bound (600 s since 2026-11-29), so a scenario can make the clip one second too long that it
+	// must refuse; the 9000 frames keep every clip small (601 s at 2 a second is 1202). (Until 2026-11-22 a clip with sound was at most 8 s:
+	// tests/video_test_clip.cpp wrote every picture first and the sound after, and Media Foundation's writer, waiting for the sound to catch up, never ended a
+	// clip of 9 s or more, as Frost measured: 9, 10, 20, 30, 45 and 60 s at 30 a second each stayed a 79-byte file until stopped. It now writes the two in
+	// time order.)
+	if (!WholeNumber(secondsText, 1, 3600, &seconds) || (uint64_t)seconds * options.fps > 9000)
 	{
-		printf("verify_videomake: the seconds are a whole number from 1 to 600, at most 9000 frames in all\n");
+		printf("verify_videomake: the seconds are a whole number from 1 to 3600, at most 9000 frames in all\n");
 		return 2;
 	}
 

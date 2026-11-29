@@ -576,6 +576,8 @@
 		{ "table": "built:Waypoint", "row": 2, "page": 0, "menu": "Delete Waypoints", "title": "Delete Waypoints", "command": "0x7336", "does": "waypoint" },
 		{ "table": "built:Waypoint", "row": 2, "page": 0, "menu": "Delete All Waypoints", "title": "Delete All Waypoints", "command": "0x7337", "does": "waypoint" },
 		{ "table": "built:Texture Map", "row": 1, "page": 0, "menu": "Import", "title": "Import texture...", "command": "0x0", "does": "textureimport" },
+		{ "table": "built:Texture Map", "row": 1, "page": 0, "menu": "Import", "title": "Rename texture...", "command": "0x0", "does": "texturerename" },
+		{ "table": "built:Texture Map", "row": 1, "page": 0, "menu": "Import", "title": "Replace texture...", "command": "0x0", "does": "texturereplace" },
 		{ "table": "built:Strategy Data", "row": 1, "page": 0, "menu": "Level", "title": "AvP Environment Settings...", "command": "0x7340", "does": "strategy" },
 		{ "table": "built:Strategy Data", "row": 1, "page": 0, "menu": "Level", "title": "AvP Generator Properties...", "command": "0x7341", "does": "strategy" }
 	],

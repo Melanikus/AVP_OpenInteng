@@ -39,12 +39,16 @@ namespace host
 	// The bounds on a user's file (the owner's or Bishop's to change): its size, its length, its picture's sides as the file has them
 	uint64_t const kVideoImportMostBytes = 256ull * 1024 * 1024;     // the default; a read may be given more, up to:
 	uint64_t const kVideoImportLongestBytes = 2048ull * 1024 * 1024;  // the most any read takes (a 32-bit program may still not find the memory: refused, not a crash)
-	int64_t const kVideoImportMostSeconds = 180;          // the default; a read may be given more, up to:
+	// The default length, 10 minutes: the 32-bit editor's own ceiling below (the owner, 2026-11-29: "remove the 180s limit now"; it was 180 s). A length is still
+	// held to a bound (Tao 1): a longer video is refused in words, and is never read without one. It is written out, not taken from the ceiling, so a 64-bit
+	// build's hour would not become every read's default without anyone saying so.
+	int64_t const kVideoImportMostSeconds = 600;
 #if defined(_WIN64)
 	int64_t const kVideoImportLongestSeconds = 3600;      // the most any read takes in a 64-bit program: an hour of frames is 2 GB
 #else
 	int64_t const kVideoImportLongestSeconds = 600;       // the most any read takes: 600 s of frames is 332 MB in a 32-bit program, and the encoder takes them whole
 #endif
+	static_assert(kVideoImportMostSeconds <= kVideoImportLongestSeconds, "the default length is never more than any read may take");
 	uint32_t const kVideoImportMostSide = 4096;
 
 	// Media Foundation's time: 100 ns
@@ -143,7 +147,7 @@ namespace host
 
 	// A DECODED PICTURE PLACED (card 2c, Vasquez's review of 18a55a36, SHOULD 1): its ticks (VideoImport_TicksBefore) in *count, or TooLong when its own time is past
 	// the read's bound (mostSeconds; *count 0, *next unmoved). The decoder gives each picture its time, and a time past the bound would otherwise fill frames up to
-	// TicksBefore's hard ceiling (kVideoImportLongestSeconds + 1 s) instead of the read's own (180 s by default). BadCall for a bound not 1 to kVideoImportLongestSeconds
+	// TicksBefore's hard ceiling (kVideoImportLongestSeconds + 1 s) instead of the read's own (kVideoImportMostSeconds by default). BadCall for a bound not 1 to kVideoImportLongestSeconds
 	VideoImportResult VideoImport_PlacePicture(int64_t *next, int64_t time, int64_t mostSeconds, int64_t *count);
 
 	// THE SOUND: signed 16-bit samples to unsigned 8-bit ones (128 silence), each the nearest, appended to *out

@@ -1,0 +1,94 @@
+# ACCEPTANCE (red first; Vasquez 2026-11-29): TEXTURE MAP'S "RENAME TEXTURE..." AND "REPLACE TEXTURE..." (its Import menu; ccamain's Edit Bitmaps as the owner
+# accepted it on 11-27; AvP-docs director/design-vasquez-bitmaps-rename-replace.md; bitmap_edit_screen.h). Both act on Texture Map's current texture, and change
+# only its BMPNAMES entry's NAME: a NEW file under graphics\Custom\Statue in the run's own data copy, the entry's index (which the polygons pick by), flags,
+# version and enum number kept, never a file overwritten or one deleted.
+#   (1) Replace texture... on the texture Texture Map starts on, one of Rebellion's: with nobody at the screen no dialog may appear, so the command waits for a
+#       dropped picture; the import's form opens LOCKED to the texture's own size, titled Replace texture; Ok makes the RIM and points the entry at it, and the
+#       status says it was Rebellion's picture (modding: said, never blocked). Saved and read by the game's own chunk library (verify_texmap bitmap): exactly one
+#       entry renamed, to Custom\Statue\wallnew.RIM, its numbers kept, every other entry and every polygon as they were.
+#   (2) Rename texture... on the same texture, the level's own picture now: inteng's TEXT dialog takes the new name; the file is COPIED to the new name, the old
+#       one left, the two byte for byte the same; the saved level's entry names Custom\Statue\wallren.RIM where it named wallnew.
+#   (3) Rename texture... on the next texture, one of Rebellion's: refused, in words pointing to Replace texture.
+#   (4) Esc gives up a Replace waiting for its picture: the next picture dropped goes to the import as before.
+# THE PICTURE: a 64 x 64 PNG made fresh by the run (acceptance-texture-import's, Node's own zlib; the repository holds no picture).
+# RED on exe-cache/9dd25eb4.exe (bishop-int, before the commands): Texture Map's Import menu has no "Replace texture...", so its click fails.
+# (The two items are reached by their menu, click-bar Import > ...: like Import texture..., their command number is 0, so "item" can't name them.)
+# changes-data
+make-level node -e "const z=require('zlib'),fs=require('fs'),p=require('path');const f=process.argv[1];fs.mkdirSync(p.dirname(f),{recursive:true});const w=64,h=64,raw=Buffer.alloc((w*3+1)*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=y*(w*3+1)+1+x*3;raw[o]=0;raw[o+1]=x*4;raw[o+2]=y*4;}const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}const crc=(b)=>{let c=0xffffffff;for(const x of b)c=t[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0;};const ch=(ty,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(ty),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c]);};const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;fs.writeFileSync(f,Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',ih),ch('IDAT',z.deflateSync(raw)),ch('IEND',Buffer.alloc(0))]));" {datadir}/import/wall.png
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Statue.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+# two saves with no edit between them: the baseline of what a save alone changes (verify_texmap's --baseline)
+save-copy
+save-copy
+
+# ---- (1) Replace texture... on a stock texture: the wait, the dropped picture, the import's form locked to its size
+click-bar Import > Replace texture...
+expect-status Replace texture: drop a picture on the window for
+drop-file {datadir}/import/wall.png
+wait 400
+expect-dialog-kind form
+expect-dialog Replace texture
+expect-field dialogpast none
+expect-field-has dialogbuttons Ok
+picture 1
+form-field 1 wallnew
+click-button Ok
+wait 1500
+expect-status Replaced
+expect-status with Custom\Statue\wallnew.RIM
+expect-status is Rebellion's picture
+expect-status at the next mode change
+verify node -e "const fs=require('fs');const b=fs.readFileSync(process.argv[1]);process.exit(b.length>800&&b.toString('latin1',0,4)==='LIST'&&b.toString('latin1').includes('BODY')?0:1)" {datadir}/graphics/Custom/Statue/wallnew.RIM
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} bitmap Custom\Statue\wallnew.RIM --baseline {save1} {save2}
+
+# ---- (2) Rename texture... on the same texture, now the level's own: inteng's TEXT dialog, a copy under the new name, the old file left
+click-bar Import > Rename texture...
+wait 400
+expect-dialog-kind text
+# the box starts with the texture's short name (wallnew): erased, then the new one typed, as a text dialog is typed into
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type wallren
+click-button Ok
+wait 800
+expect-status Renamed Custom\Statue\wallnew.RIM to Custom\Statue\wallren.RIM
+expect-status the old file is left
+verify node -e "const fs=require('fs');const [a,b]=process.argv.slice(1).map(f=>fs.readFileSync(f));process.exit(a.length>800&&a.equals(b)?0:1)" {datadir}/graphics/Custom/Statue/wallnew.RIM {datadir}/graphics/Custom/Statue/wallren.RIM
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_texmap/verify_texmap.exe {prev} {copy} bitmap Custom\Statue\wallren.RIM Custom\Statue\wallnew.RIM --baseline {save1} {save2}
+
+# ---- (3) Rename texture... on the next texture, one of Rebellion's: refused in words
+key PageDown
+wait 400
+click-bar Import > Rename texture...
+wait 300
+expect-status is one of Rebellion's pictures, and they keep their names
+expect-status Replace texture gives this level a picture of its own
+
+# ---- (4) Esc gives up a Replace waiting for its picture; the next drop is the import's again
+click-bar Import > Replace texture...
+expect-status Replace texture: drop a picture on the window for
+key Esc
+wait 300
+expect-status Replace texture: given up, nothing replaced
+drop-file {datadir}/import/wall.png
+wait 400
+expect-dialog-kind form
+expect-dialog Import texture
+click-button Cancel
+wait 300
+expect-status Import texture: nothing imported
+picture 2

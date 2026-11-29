@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-#include "level_file_name.h"
+#include "level_own_name.h"   // LevelOwnName_WhyRefused: the rule for the level's own name (the game's custom-map rule in OpenedByEditor/)
 #include "save_folder.h"   // SaveFolder_WhyNotUsable: the editor's own OpenedByEditor folder is held to the data folder's rule
 
 namespace
@@ -108,7 +108,9 @@ bool OpenWith_TakeLevel(const wchar_t *path, const char *dataFolder, char *level
 		name += (char)letter;
 	}
 
-	const char *const refused = LevelFileName_WhyRefused((std::string(kOpenedFolder) + "/" + name).c_str());
+	// the level's own name (level_own_name.h): what the game lists and plays as a custom map opens, base(night) too (the owner, 2026-11-28: "Let Open Inteng
+	// open ( )"); kOpenedFolder is the "OpenedByEditor/" that rule names
+	const char *const refused = LevelOwnName_WhyRefused((std::string(kOpenedFolder) + "/" + name).c_str());
 	if (refused)
 	{
 		Say(why, whySize, (std::string("the file's name can't be a level's name (") + refused + "): rename it").c_str());

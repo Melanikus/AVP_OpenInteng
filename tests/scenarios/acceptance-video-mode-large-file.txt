@@ -1,0 +1,55 @@
+# ACCEPTANCE (Drake 2026-11-29, Bishop's order after Vasquez's MEDIUM on b6956a3d): THE WORST CASE THE 600 s BOUND LETS IN, on his path, in the 32-bit editor (2 GB,
+# no /LARGEADDRESSAWARE): a video file of 250 MiB (the read takes at most 256 MiB, kVideoImportMostBytes), 599 s long, with sound. The editor keeps the file's bytes
+# while it holds the clip (another fit reads them again), and the clip is 8,985 frames of 128 x 96 (331 MB) and its sound in 16 and 8 bits (39 MB). Preview and Save
+# then make the film from that clip where it is held (d86b3bf4: before, each made it from a whole copy, 370 MB more, asked for on the editor's own thread outside
+# every catch). The clip is made fresh by the run (verify_videomake make: the repository holds no video): 640 x 360 at 15 a second with its 440 Hz tone, 10 MB,
+# then grown to 250 MiB with an MP4 "free" box (a box every reader passes over: the same pictures and sound, the file as big as the bound lets one be).
+# Checked: it is taken whole, Preview makes and plays its film, Save writes it and says its header (SMK2 128 x 96 at 15 a second, 22050 Hz 8-bit mono).
+# HIS PATH: his own Genshd1 (as acceptance-video-mode), his FMVs in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
+# NOT RUN RED, on purpose: on bishop-int 2158ed5f a 599 s file is refused at once by the old 180 s bound, the red acceptance-video-mode-ten-minutes and -edges already
+# show, and its first wait would then hold for 15 minutes. This file is the new bound's worst case, proven green.
+# COST: about 260 MB written into the shard's data copy and read back; the shard's data is made afresh after it.
+# timeout 1800
+# changes-data
+make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
+make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message419.smk
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/large599.mp4 599 --again --fps 15 --size 640x360
+make-level node -e "const fs = require('fs'); const [from, to] = process.argv.slice(1); const clip = fs.readFileSync(from); if (clip.toString('latin1', 4, 8) !== 'ftyp') process.exit(2); const pad = 250 * 1024 * 1024 - clip.length; const head = Buffer.alloc(8); head.writeUInt32BE(pad, 0); head.write('free', 4, 'latin1'); const fd = fs.openSync(to, 'w'); fs.writeSync(fd, clip); fs.writeSync(fd, head); const zeros = Buffer.alloc(1 << 20); for (let left = pad - 8; left > 0; left -= zeros.length) fs.writeSync(fd, zeros, 0, Math.min(left, zeros.length)); fs.closeSync(fd);" {datadir}/large599.mp4 {datadir}/large599-250MiB.mp4
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+pictures on
+state
+expect-field levelbytes 1781232
+
+click-bar Mode > Video
+wait 400
+expect-screen Video
+expect-field-has videostate empty; loadedclips 0
+
+# ---- the 250 MiB file, 599 s with sound: taken whole
+drop-file {datadir}/large599-250MiB.mp4
+wait-field videostate loadedclips 1 600000
+expect-field-has videostate large599-250MiB.mp4: 640 x 360, 599
+expect-field-has videostate with sound
+expect-status-not Not loaded
+expect-field-has videocontrols Save
+picture 1
+
+# ---- Preview: its film made from the held clip and played
+click-video Preview
+wait-status 600000 Previewing
+expect-status 22050 Hz 8-bit mono
+
+# ---- Save: FMVs\message419.smk
+click-video Save
+wait 300
+expect-dialog-kind form
+click-combo 1
+click-combo-row 419: free
+click-button Ok
+wait-status 600000 Saved FMVs\message419.smk
+expect-status SMK2 128 x 96
+expect-status 22050 Hz 8-bit mono
+expect-field-has videostate large599-250MiB.mp4: 640 x 360
+picture 2

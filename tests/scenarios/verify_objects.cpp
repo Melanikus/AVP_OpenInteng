@@ -18,7 +18,7 @@
 // For "nostrategy <name>" the copy has a holder of that exact name (a module or placed object, a virtual object, an enemy or generator, or a placed hierarchy: the first in that order, as the
 // strategy lookup finds them) and it holds no strategy: Delete Strategy took its AVPSTRAT and kept the holder (added 2026-11-17 by Bishop, S-39 on virtual objects and placed hierarchies).
 // For "starts <count>" the copy holds that many player starts; for "startnear <n>|<x>|<y>|<z>|<within>" the n-th (from 1, the file's order) is within <within> of (x y z) (added 2026-11-18 by
-// Drake, OP-29).
+// Drake, OP-29); for "startmatrix <n>|<m11>|...|<m33>" the n-th holds exactly that 3 x 3 of 16.16 numbers, row by row (added 2026-11-29 by Frost).
 // For "modflags <name>|<mask>|<word>" (two hex numbers, 1 to 8 digits) the module of that exact name has a MODFLAGS (in its MODULEDT) whose flag word, ANDed with the mask, is the word: what Strategy
 // Data's flag page sets (Airduct 80000000, Stair 40000000, Sky Visible 20000000, Fogged 10000000) reached the save (added 2026-11-18 by Bishop, strategy-data.md S-28 / S-29 / S-30).
 // For "sameshape <a>|<b>" both objects are in the copy and the game's loader gives them the SAME shape (Object_Chunk::get_assoc_shape: one shape chunk, its SHPHEAD1 number said in the
@@ -890,6 +890,50 @@ int main(int argc, char **argv)
 				Check(close, std::string("the copy's player start ") + (good ? std::to_string(n) : "(a startnear check as <n>|<x>|<y>|<z>|<within>)") + " is within " + (good ? fields[4] : "?") + " of " +
 					(good ? fields[1] + " " + fields[2] + " " + fields[3] : std::string("?")) + " (it is at: " + held + "; " + std::to_string((unsigned long long)starts.size()) + " starts)");
 			}
+		}
+		else if (what == "startmatrix")
+		{
+			// "startmatrix <n>|<m11>|<m12>|...|<m33>": the n-th player start (from 1, the file's order) holds exactly that 3 x 3 of 16.16 numbers, row by row, the matrix the game
+			// takes as the player's whole frame (movable_special.cpp). Added 2026-11-29 by Frost: the owner's "it should always spawn aligned to the world regardless of camera position"
+			std::vector<host::SpecialObject> specials;
+			std::vector<host::SpecialObject> starts;
+			bool const read = host::SpecialObjects_Read(&copy, &specials) == host::SpecialResult::Done;
+
+			for (host::SpecialObject const &one : specials)
+			{
+				if (one.kind == host::SpecialKind::PlayerStart)
+				{
+					starts.push_back(one);
+				}
+			}
+
+			std::vector<std::string> const fields = BarFields(argv[a + 1], 10);
+			long long n = 0, want[9] = {};
+			bool good = fields.size() == 10 && WholeNumber(fields[0], 1, INT_MAX, &n);
+
+			for (int i = 0; good && i < 9; i++)
+			{
+				good = WholeNumber(fields[(size_t)i + 1], INT_MIN, INT_MAX, &want[i]);
+			}
+
+			bool same = good && read && (size_t)n <= starts.size();
+			std::string held = "no such start";
+
+			if (same)
+			{
+				host::SpecialObject const &one = starts[(size_t)n - 1];
+
+				held.clear();
+
+				for (int i = 0; i < 9; i++)
+				{
+					same = same && (long long)one.matrix[i] == want[i];
+					held += (i ? " " : "") + std::to_string(one.matrix[i]);
+				}
+			}
+
+			Check(same, std::string("the copy's player start ") + (good ? std::to_string(n) : "(a startmatrix check as <n>|<m11>|...|<m33>)") + " holds the matrix " +
+				(good ? argv[a + 1] : "?") + " (it holds: " + held + ")");
 		}
 		else if (what == "tracksound")
 		{

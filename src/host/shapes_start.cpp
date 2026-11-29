@@ -148,6 +148,36 @@ namespace host
 
 			return cut == std::string::npos ? path : path.substr(cut + 1);
 		}
+
+		size_t const kShapeFilesMostHashed = 8192;   // shape_rifs' files read to judge a map's shapes new: well above the ~900 the stock maps give
+
+		// THE SHAPES SHAPE_RIFS HOLDS, BY THEIR BYTES (the owner's disclaimer, 2026-11-28: a shape is new when no file there has its bytes): each plain .rif's
+		// SHA-256, read as the maps are (ShapeExtract_ReadMapFile: a plain file, hashed on the handle it is read from). False when the folder can't be listed or
+		// holds more than kShapeFilesMostHashed: then nothing is known, and every shape of the map counts as new (so the player is asked: a copy waits for Continue)
+		bool ShapeFileSums(std::string const &folder, std::set<std::string> *sums)
+		{
+			std::vector<std::string> names;
+			size_t more = 0, unsaid = 0;
+			std::string why;
+
+			if (!PlainFiles(folder, EndsWithRif, kShapeFilesMostHashed, &names, &more, &unsaid, &why) || more > 0)
+			{
+				return false;
+			}
+
+			for (std::string const &name : names)
+			{
+				std::vector<char> bytes;
+				std::string sum;
+
+				if (ShapeExtract_ReadMapFile(folder + "\\" + name, &bytes, &sum).empty())
+				{
+					sums->insert(Lower(sum));
+				}
+			}
+
+			return true;
+		}
 	}
 
 	std::vector<std::string> ShapesStart_MapsFound(std::string const &dataFolderAsGiven, std::vector<std::string> *refused)
@@ -261,7 +291,7 @@ namespace host
 		return !names.empty() || more > 0;
 	}
 
-	FirstLaunchFacts ShapesStart_Facts(std::string const &programFolder, std::string const &dataFolderAsGiven, bool fromIni, std::vector<std::string> const &maps)
+	FirstLaunchFacts ShapesStart_Facts(std::string const &programFolder, std::string const &dataFolderAsGiven, bool fromIni)
 	{
 		std::string const dataFolder = WithoutLastSlash(dataFolderAsGiven);
 		ShapeStockCheck const check = ShapeExtract_StockCheck(dataFolder);
@@ -276,10 +306,9 @@ namespace host
 		facts.notOwn = check.notOwn;
 		facts.missing = check.missing;
 
-		size_t const own = check.levelsOwn + check.hudsOwn;
-		size_t const notSteams = maps.size() > own ? maps.size() - own : 0;   // every map found but Steam's own bytes: its shapes are known once it is searched
-
-		facts.shapesToWrite = ShapesStart_StockShapesMissing(dataFolder) + notSteams;
+		// only Rebellion's maps are searched at the start (the owner's disclaimer, 2026-11-28): a map not by Rebellion waits until it is opened, and asks then,
+		// so what is to write at the start is the stock shapes missing alone (before it, one more was counted for each map found that isn't Steam's own)
+		facts.shapesToWrite = ShapesStart_StockShapesMissing(dataFolder);
 		return facts;
 	}
 
@@ -338,6 +367,87 @@ namespace host
 			return result;
 		};
 
+		// REBELLION'S OWN (the owner's disclaimer, 2026-11-28: "All maps not rebellion" ask): the bytes just read are Steam's, the size and SHA-256 of a stock
+		// file of the identity table, whatever folder or name they are found under here (a stock level's copy in OpenedByEditor is still Rebellion's)
+		hooks.rebellions = [this](const std::string &sha256)
+		{
+			std::string const wanted = Lower(sha256);
+
+			for (size_t k = 0; k < kShapeIdentityStockFileCount; k++)
+			{
+				ShapeIdentityStockFile const &stock = kShapeIdentityStockFiles[k];
+
+				if (stock.sha256 && stock.size == (uint64_t)held.size() && Lower(stock.sha256) == wanted)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		};
+
+		// HOW MANY OF ITS SHAPES ARE NEW: the bytes just read scanned in memory (ShapeExtract_ScanMap: nothing written), each shape new when no file in shape_rifs
+		// has its bytes (the spec's 3). Out of memory (a 32-bit editor, a map at the limits) is said in words, never the editor's end
+		hooks.newShapes = [this](const std::string &path)
+		{
+			ShapesMapScan scan;
+
+			if (path != heldPath)
+			{
+				scan.why = "it wasn't the map just read, so it isn't scanned";
+				scan.again = true;   // (the editor's own order of things, not the map's bytes)
+				return scan;
+			}
+
+			try
+			{
+				ULONGLONG const began = GetTickCount64();
+				ShapeExtractMap const map = ShapeExtract_ScanMap(FileOf(path), held);
+
+				if (!map.scanned)
+				{
+					scan.why = map.why.empty() ? "it can't be read as a map" : map.why;
+					return scan;
+				}
+
+				ULONGLONG const scannedAt = GetTickCount64();
+				std::set<std::string> sums;
+				bool const known = ShapeFileSums(shapeFolder, &sums);
+
+				for (ShapeExtractShape const &shape : map.shapes)
+				{
+					scan.fresh += (!known || !sums.count(Lower(shape.sha256))) ? 1 : 0;
+				}
+
+				// how long it took, for the log (Vasquez's NIT 3 on 5fcbb844: every shape_rifs file is read and hashed at each map opened; kept per run if it shows)
+				lastScanWords = FileOf(path) + " scanned in memory in " + std::to_string((unsigned long long)(scannedAt - began)) + " ms, " +
+					(known ? std::to_string((unsigned long long)sums.size()) : std::string("too many")) + " shape_rifs files hashed in " +
+					std::to_string((unsigned long long)(GetTickCount64() - scannedAt)) + " ms, " + std::to_string((unsigned long long)scan.fresh) + " shapes new";
+				return scan;
+			}
+			catch (std::exception const &)
+			{
+				scan.fresh = 0;
+				scan.why = "there is not the memory to scan it in the editor";
+				scan.again = true;   // (the editor short of memory, not the map: it is scanned again when next opened; Vasquez's NIT 1 on 5fcbb844)
+				return scan;
+			}
+		};
+
+		hooks.letGo = [this]()
+		{
+			std::vector<char>().swap(held);   // (a map can be 16 MB)
+			heldPath.clear();
+		};
+
 		return hooks;
+	}
+
+	std::string ShapesStartSearch::LastScanWords()
+	{
+		std::string words;
+
+		words.swap(lastScanWords);
+		return words;
 	}
 }

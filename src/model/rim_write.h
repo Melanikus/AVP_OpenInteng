@@ -53,6 +53,14 @@ namespace model
 	uint32_t const kRimLeastSide = 16;
 	uint32_t const kRimMostSide = 512;
 
+	// THE SIZE A RIM TAKES, the limits above as one rule: each side kRimLeastSide to kRimMostSide, the width a multiple of 16. RimWrite_Stock holds every picture
+	// to it, and so does whatever fixes a size before a picture is made (texture_import.cpp's steps; texture_import_screen.h's size lock for Replace texture), so
+	// they can never disagree. The sides are compared one by one, never multiplied, so no size can wrap
+	inline bool RimWrite_SizeIsTaken(uint32_t width, uint32_t height)
+	{
+		return width >= kRimLeastSide && width <= kRimMostSide && height >= kRimLeastSide && height <= kRimMostSide && width % 16 == 0;
+	}
+
 	// The RIM's bytes, in the form above, in *bytes (emptied first); Written, or why not (*why says which pixel or colour, when one is to blame)
 	RimWriteResult RimWrite_Stock(RimPicture const &picture, std::vector<uint8_t> *bytes, std::string *why);
 

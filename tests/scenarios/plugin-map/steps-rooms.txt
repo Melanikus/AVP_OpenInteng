@@ -1,0 +1,37 @@
+# THE EDITOR'S HALF OF A PLUGIN-MADE MAP OF SEVERAL ROOMS (acceptance-plugin-map.sh writes this into its work folder for a map of two modules or more, {map},
+# {name}, {docs} and {modules} filled in; in a folder of its own, so a full sweep never runs it alone). Dietrich 2026-11-28, milestone 2's M2-5
+# (design-dietrich-blendavp-m2.md): a mapper's steps after Blender, in Open Inteng, on his path: the double-click open; Module Linking > AutoLink >
+# Environment (delete old), inteng's own visibility pass, so every room can see the next (it gives a door, a SHPMORPH module, its stand-in box); Waypoint >
+# Alien auto waypoint > Environment with its defaults; the level saved (a hidden run's save goes to the run's own Documents); then File > Export map...
+start-args "{map}" -documents "{docs}"
+pictures off
+state
+expect-field-has level {name}
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+click-bar AutoLink > Environment (delete old)
+wait 3000
+expect-status AutoLink: {modules} modules run
+expect-status-not cancelled
+# a map whose rooms can't see each other (no doorway) links nothing: inteng's pass needs an opening, so 0 links is a failed map, not a quiet pass
+expect-status-not , 0 links added
+item 0x64
+expect-screen Construction
+click-bar Mode > Waypoint
+expect-screen Waypoint
+click-bar Alien auto waypoint > Environment
+expect-dialog Alien auto waypoint
+click-button Ok
+expect-no-dialog
+wait 3000
+expect-status Auto-plot:
+# with its comma: the test is a substring, and "10 refused" holds "0 refused" (Drake's SHOULD, 11-29; the words: "Auto-plot: 4 AI modules written, 0 refused, ...")
+expect-status , 0 refused
+save-copy
+click-bar Mode > Exit
+wait 600
+expect-screen Construction
+click-bar File > Export map...
+wait 2000
+expect-status Exported {name} to AVP_OpenInteng\Export\{name}

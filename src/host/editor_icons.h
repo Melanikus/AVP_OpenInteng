@@ -54,6 +54,13 @@ namespace host
 	// the editor draws for that index (EditorIcon_Add).
 	bool EditorIcon_Extents(int shape, int32_t least[3], int32_t most[3]);
 
+	// The same box in the WORLD's units (millimetres), in the shape's own frame: its extents divided by 100, rounded outward, so it is never smaller than the shape drawn. Placement
+	// mode's slide of a player start keeps this box out of the surface (editor_main.cpp SurfaceLiveStart), so a start slid onto a floor stands on it as its icon shows (the icon of
+	// shape 9 is a figure about 2 m tall whose feet are 150 below the start's place). False for an unknown shape.
+	bool EditorIcon_WorldBox(int shape, int32_t least[3], int32_t most[3]);
+
+	int const kPlayerStartIconShape = 9;   // the player starting position's icon (the table above)
+
 	// The shape's radius in millimetres: the farthest of its points from its centre (0 for an unknown one). Object Placement's view distance takes it away from the icon's distance, as FUN_004dd2f0 takes the
 	// block's radius (+0x100). NAMED: computed from the points; the radius word of inteng's built-in shape header is not read.
 	double EditorIcon_Radius(int shape);

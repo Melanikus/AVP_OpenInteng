@@ -5,7 +5,7 @@
 // THE STEPS, each the module that does it, in this order:
 //   1. the name the list will hold, Custom\<level>\<texture>.RIM, held to the game's rule      rim_save.h       RimSave_EntryName
 //   2. the picture read as hostile input and decoded by Windows' own WIC (PNG, BMP)            image_import.h   ImageImport_Read
-//   3. made a square of 128, 256 or 512 (Fit, Crop or Stretch)                                 image_fit.h      ImageFit_Square
+//   3. made a square of 128, 256 or 512 (Fit, Crop or Stretch); Replace: the entry's own size  image_fit.h      ImageFit_Rect
 //   4. its colours made a palette of at most 256                                               palette_quantize.h PaletteQuantize
 //   5. written as a RIM of the stock levels' own form                                          rim_write.h      RimWrite_Stock
 //   6. the level's bytes made with the new list entry, BEFORE anything is saved, so a level   bitmap_add.h     BitmapAdd_ToImage
@@ -22,6 +22,7 @@
 #include <stdint.h>
 
 #include <string>
+#include <vector>
 
 #include "image_fit.h"   // model::ImageFitMode
 
@@ -57,8 +58,9 @@ namespace host
 		int32_t index = -1;          // the list's new index, the one a polygon picks it by
 		uint32_t pictureWidth = 0;   // the picture as it came
 		uint32_t pictureHeight = 0;
-		uint32_t side = 0;
-		size_t coloursIn = 0;        // the picture's colours, and whether they had to be reduced to the palette
+		uint32_t width = 0;          // the texture made (an import's is a square: both its side)
+		uint32_t height = 0;
+		size_t coloursIn = 0;       // the picture's colours, and whether they had to be reduced to the palette
 		size_t coloursOut = 0;
 		bool reduced = false;
 		bool transparent = false;    // a colour of the palette is see-through
@@ -69,6 +71,15 @@ namespace host
 	// (theGameFolder). Imported, with *done filled; else why not in *why, and the level and the folders as they were
 	TextureImportResult TextureImport_Make(OpenLevelFile *level, std::string const &levelFile, std::string const &dataFolder, TextureImportChoice const &choice,
 		TextureImportDone *done, std::string *why);
+
+	// STEPS 2 TO 5 ON THEIR OWN: the picture made the bytes of a RIM of width x height in *rim, nothing saved and no level touched (Texture Map's Replace texture,
+	// at the replaced entry's own size, so every polygon's mapping stays: bitmap_edit.h; added 2026-11-27). The size: rim_write.h's limits, each side 16 to 512
+	// and the width a multiple of 16, checked before anything is read (every stock texture's size is one: 1,376 are 128 x 128 and one is 128 x 121, the ccamain
+	// survey 2026-11-27). The picture is read as the import's is (hostile input, its work bounded at twice each side, squared), and fitted by ImageFit_Rect.
+	// what: the words' first part, "Replace texture" (none: "Import texture"). Imported means made: *rim filled, and in *done the picture's size, the texture's and
+	// the colours (its entry, path and index left empty); else BadPicture, *rim empty and why in *why
+	TextureImportResult TextureImport_MakeRim(std::wstring const &picture, uint32_t width, uint32_t height, model::ImageFitMode mode, bool transparentBars,
+		char const *what, std::vector<uint8_t> *rim, TextureImportDone *done, std::string *why);
 
 	// The status line's words for a done import: the name, the index, the size, the colours
 	std::string TextureImport_DoneWords(TextureImportDone const &done);

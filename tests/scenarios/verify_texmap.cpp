@@ -3,6 +3,9 @@
 // Usage: verify_texmap.exe <the level before the step> <the level after it (a saved copy)> <step> [numbers]
 //   texture <picture file name> [one]   Set Texture: the polygons whose picture changed (the selection) all hold ONE picture index, and that index is the BMPNAMES entry of the named
 //                                   file; two polygons or more changed, or with "one" exactly one (the RIM import page's acceptance puts its new texture on one polygon)
+//   bitmap <new name> [<old name>]  Texture Map's Rename / Replace texture... (Vasquez 2026-11-29, bitmap_edit.h): exactly ONE BMPNAMES entry's file name changed, to <new> (and
+//                                   from <old> when given; any capitals), its index, flags, version and enum number kept; every other entry as it was; no polygon's picture
+//                                   or coordinates changed
 //   flipx <W> <H> | flipy <W> <H>   X-Flip / Y-Flip: every polygon whose coordinates changed holds exactly FlipU / FlipV (uv_model.h) of what it held before, over the window 0,0,W,H (the lowest picture's size)
 //   uv <u1> <v1> <u2> <v2> <u3> <v3> [<u4> <v4>]   the one changed polygon's corners are exactly these
 //   order                           the texture window's O: the one changed polygon's corner k holds what corner k - 1 held, corner 1 the last one's
@@ -188,7 +191,7 @@ int main(int argc, char **argv)
 
 	if (argc < 4)
 	{
-		printf("usage: verify_texmap <before> <after> <texture NAME | flipx W H | flipy W H | wrap W H [scale] | tile W H [scale]>\n");
+		printf("usage: verify_texmap <before> <after> <texture NAME | bitmap NEW [OLD] | flipx W H | flipy W H | wrap W H [scale] | tile W H [scale]>\n");
 		return 2;
 	}
 
@@ -540,6 +543,69 @@ int main(int argc, char **argv)
 
 		printf("  index %d is the BMPNAMES entry \"%s\"\n", index, found.c_str());
 		Check(lowerBase(found) == lowerBase(wanted), "that picture is the one named \"" + wanted + "\"");
+	}
+	else if (step == "bitmap" && argc >= 5)
+	{
+		// TEXTURE MAP'S RENAME / REPLACE TEXTURE... (Vasquez 2026-11-29, bitmap_edit.h): only an entry's NAME changes; its index (which the polygons pick by), flags,
+		// version and enum number are kept, so no polygon or other entry changes
+		std::string const newName = argv[4];
+		std::string const oldName = argc >= 6 ? argv[5] : std::string();
+		auto const lower = [](std::string text)
+		{
+			std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return (char)tolower(c); });
+			return text;
+		};
+		auto const entriesOf = [](OpenLevelFile &level, std::vector<BMP_Name const *> *entries)
+		{
+			Chunk *names = nullptr;
+
+			if (host::FindEnvironmentChild(level.Level(), "BMPNAMES", &names) != host::LevelChunkFound::Found || !names)
+			{
+				return false;
+			}
+
+			for (LIF<BMP_Name> each(&static_cast<Chunk_With_BMPs *>(names)->bmps); !each.done(); each.next())
+			{
+				entries->push_back(&each());
+			}
+
+			return true;
+		};
+
+		std::vector<BMP_Name const *> was, now;
+		bool const read = entriesOf(before, &was) && entriesOf(after, &now);
+
+		Check(read && was.size() == now.size(), "both levels' lists of pictures read, " + std::to_string(was.size()) + " and " + std::to_string(now.size()) + " entries");
+
+		size_t renamed = 0, differ = 0;
+
+		for (size_t i = 0; read && i < was.size() && i < now.size(); i++)
+		{
+			std::string const a = was[i]->filename ? was[i]->filename : "", b = now[i]->filename ? now[i]->filename : "";
+			bool const numbersKept = was[i]->index == now[i]->index && was[i]->flags == now[i]->flags && was[i]->version_num == now[i]->version_num &&
+				was[i]->enum_id == now[i]->enum_id;
+
+			if (a == b && numbersKept)
+			{
+				continue;
+			}
+
+			if (numbersKept && lower(b) == lower(newName) && (oldName.empty() || lower(a) == lower(oldName)))
+			{
+				renamed++;
+				printf("  entry %zu, index %d: \"%s\" -> \"%s\"\n", i, now[i]->index, a.c_str(), b.c_str());
+				continue;
+			}
+
+			differ++;
+			printf("  entry %zu differs: \"%s\" index %d -> \"%s\" index %d\n", i, a.c_str(), was[i]->index, b.c_str(), now[i]->index);
+		}
+
+		Check(renamed == 1, "exactly one entry now names \"" + newName + "\"" + (oldName.empty() ? std::string() : " where it named \"" + oldName + "\"") +
+			", its index, flags, version and enum number kept (" + std::to_string(renamed) + ")");
+		Check(differ == 0, "every other entry exactly as it was (" + std::to_string(differ) + " differ)");
+		Check(pictureChanged.empty() && uvChanged.empty(), "no polygon's picture or coordinates changed (" + std::to_string(pictureChanged.size()) + " and " +
+			std::to_string(uvChanged.size()) + ")");
 	}
 	else if ((step == "flipx" || step == "flipy") && argc >= 6)
 	{

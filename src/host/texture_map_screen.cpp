@@ -3476,6 +3476,30 @@ int32_t TextureCurrentPictureFor(OpenLevelFile *open, uint8_t const *id)
 	return PictureIndexForShape(open, id, textureCurrent);
 }
 
+// THE CURRENT TEXTURE'S NUMBER IN THE LEVEL'S OWN LIST (Texture Map's Rename / Replace texture..., bitmap_edit_screen.h; Vasquez 2026-11-29): the picture number the
+// level's polygons give the current texture (pictureIndexOf: colour & 0xfff, the pictures imported since the level opened too), which is its BMPNAMES entry's
+// index; -1 when there is no current texture, or only a model's own picture list numbers it (that list isn't the level's)
+int32_t TextureCurrentListIndex(OpenLevelFile *open)
+{
+	if (!open)
+	{
+		return -1;
+	}
+
+	TextureCurrentEnsure(open);
+
+	if (textureCurrent < 0)
+	{
+		return -1;
+	}
+
+	BuildThePictureIndex(open);
+
+	auto const index = pictureIndexOf.find(textureCurrent);
+
+	return index != pictureIndexOf.end() && index->second >= 0 && index->second <= 0xfff ? index->second : -1;
+}
+
 // The window's corner nodes (state +0xa4, textureNodes) and their count (+0x9c: Select As, 3 or 4)
 void TextureWindowCornerNodes(model::UvCorner corners[4], int *count)
 {

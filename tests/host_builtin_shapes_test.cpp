@@ -123,6 +123,34 @@ static void TestTheShapes()
 	Check(!host::EditorIcon_Known(5) && host::EditorIcon_TriangleCount(5) == 0, "a shape the editor doesn't draw (5) has nothing");
 }
 
+// (1b) EditorIcon_WorldBox: the extents in millimetres, rounded outward, which placement mode's slide of a player start keeps out of the surface (Frost 2026-11-29)
+static void TestTheWorldBoxes()
+{
+	int32_t least[3], most[3];
+
+	// the player start's icon: from its 102 points (x -49000..49000, y -187800..15000, z -9600..9600 memory units), a figure 1,878 mm up from its place (y is down) to 150 below
+	Check(host::EditorIcon_WorldBox(host::kPlayerStartIconShape, least, most) && least[0] == -490 && least[1] == -1878 && least[2] == -96 && most[0] == 490 && most[1] == 150 &&
+		most[2] == 96, "the player start's icon box in millimetres: -490 -1878 -96 to 490 150 96 (its feet 150 below its place)");
+
+	// every icon: the box holds all of its extents and is no more than a millimetre bigger on any side (rounded outward, never inward)
+	for (ShapeWant const &want : kShapes)
+	{
+		int32_t low[3], high[3];
+		bool good = host::EditorIcon_Extents(want.shape, low, high) && host::EditorIcon_WorldBox(want.shape, least, most);
+
+		for (int axis = 0; good && axis < 3; axis++)
+		{
+			good = (int64_t)least[axis] * 100 <= low[axis] && (int64_t)least[axis] * 100 > (int64_t)low[axis] - 100 && (int64_t)most[axis] * 100 >= high[axis] &&
+				(int64_t)most[axis] * 100 < (int64_t)high[axis] + 100;
+		}
+
+		Check(good, "shape " + std::to_string(want.shape) + "'s box in millimetres holds its whole shape, rounded outward by less than a millimetre");
+	}
+
+	Check(!host::EditorIcon_WorldBox(5, least, most), "a shape the editor doesn't draw (5) has no box");
+	Check(!host::EditorIcon_WorldBox(host::kPlayerStartIconShape, nullptr, most) && !host::EditorIcon_WorldBox(host::kPlayerStartIconShape, least, nullptr), "no room to say it: no box");
+}
+
 // (2) inteng's shape-name table (0x5e7b58, 29 rows): the type and extra data a placed shape's outside file name gives it
 static void TestTheNames()
 {
@@ -167,6 +195,7 @@ int main()
 	printf("inteng's built-in shapes and shape names, in our source:\n");
 
 	TestTheShapes();
+	TestTheWorldBoxes();
 	TestTheNames();
 	TestTheFile();
 

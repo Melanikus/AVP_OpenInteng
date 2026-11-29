@@ -515,8 +515,8 @@ namespace host
 
 		if (length > mostSeconds * kVideoImportTimeUnitsPerSecond)
 		{
-			// its length in tenths of a second, rounded UP, so a video a moment past the bound never reads as the bound itself ("180.1 s long; at most 180 s", not "180 s
-			// long; at most 180 s"); one decimal at most, none on a whole number, as every length the editor says (model::SmkHeader_SecondsWords). Here the length is
+			// its length in tenths of a second, rounded UP, so a video a moment past the bound never reads as the bound itself ("600.1 s long; at most 600 s", not "600 s
+			// long; at most 600 s"); one decimal at most, none on a whole number, as every length the editor says (model::SmkHeader_SecondsWords). Here the length is
 			// past the bound, so above 0, and is never added to (a hostile file's length can be the biggest number there is)
 			int64_t const tenth = kVideoImportTimeUnitsPerSecond / 10;
 			int64_t const tenths = length / tenth + (length % tenth != 0 ? 1 : 0);

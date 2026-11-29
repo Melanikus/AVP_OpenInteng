@@ -19,6 +19,7 @@
 #include "special_objects_edit.h"
 #include "chunk_sound.hpp"
 #include "crash_guard.h"
+#include "level_image.h"   // the chunk walk the editor's edits share: the second start below is put in with it
 
 static int checksFailed = 0;
 static int checksRun = 0;
@@ -216,7 +217,19 @@ static void TestFile(std::string const & path, std::string const & folder)
 		std::vector<SpecialObject> now;
 
 		SpecialObjects_Read(&file, &now);
-		Check(now.size() == before.size() + 1 && Count(now, kind) == Count(before, kind) + 1 && number == Count(before, kind), "one object more of that kind, numbered after the others");
+
+		// A PLAYER START REPLACES the level's first start, when it has one (the owner, 2026-11-29: "This works in regular inteng and deletes the other player 'official'
+		// start position"): no object more, and it is start number 0. Every other kind, and a start in a level with none, is one object more, numbered after the others
+		bool const replaces = kind == SpecialKind::PlayerStart && Count(before, kind) > 0;
+
+		if (replaces)
+		{
+			Check(now.size() == before.size() && Count(now, kind) == Count(before, kind) && number == 0, "a player start replaces the level's first one (no object more, number 0)");
+		}
+		else
+		{
+			Check(now.size() == before.size() + 1 && Count(now, kind) == Count(before, kind) + 1 && number == Count(before, kind), "one object more of that kind, numbered after the others");
+		}
 
 		SpecialObject mine;
 		bool found = false;
@@ -294,7 +307,16 @@ static void TestFile(std::string const & path, std::string const & folder)
 
 		Check(SpecialObject_Delete(&file, kind, number) == SpecialResult::Done, "Delete takes it away");
 		SpecialObjects_Read(&file, &now);
-		Check(now.size() == before.size() && Count(now, kind) == Count(before, kind), "and the level holds the objects it held before");
+
+		if (replaces)
+		{
+			// the start deleted was the level's own (replaced above): the level has one start fewer than before
+			Check(now.size() + 1 == before.size() && Count(now, kind) + 1 == Count(before, kind), "and the level holds one start fewer (its own was replaced, then deleted)");
+		}
+		else
+		{
+			Check(now.size() == before.size() && Count(now, kind) == Count(before, kind), "and the level holds the objects it held before");
+		}
 		Check(SpecialObject_Delete(&file, kind, 99999) == SpecialResult::NotFound, "an object that is not there is refused");
 	}
 
@@ -764,6 +786,153 @@ static void TestTimingRules()
 	}
 }
 
+// A SECOND PLAYER START put into the level, right after its first, for the replace test below: no stock level has two (measured 2026-11-29: of the 63, 25 have one and
+// 38 none), but a hand-made level can. It is put in as the editor's own rebuild puts chunks in (special_objects_edit.cpp Rebuilt): REBENVDT, its SPECLOBJ, the first
+// AVPSTART in it copied with its place changed, inserted after it, and the sizes of SPECLOBJ, REBENVDT and the file made bigger by it. False when the level has no start
+// or its chunks can't be walked (level_image.h checks every size).
+static bool AddASecondStart(OpenLevelFile *file, int32_t const place[3])
+{
+	namespace img = host::image;
+
+	img::Bytes image;
+	std::vector<img::Span> top, inside, special;
+
+	if (!img::Walk(file, &image, &top))
+	{
+		return false;
+	}
+
+	size_t const env = img::FirstNamed(image, top, "REBENVDT");
+
+	if (env == top.size() || !img::Children(image, top[env].at + img::kHeadingBytes, top[env].at + top[env].size, &inside))
+	{
+		return false;
+	}
+
+	size_t const spec = img::FirstNamed(image, inside, "SPECLOBJ");
+
+	if (spec == inside.size() || !img::Children(image, inside[spec].at + img::kHeadingBytes, inside[spec].at + inside[spec].size, &special))
+	{
+		return false;
+	}
+
+	size_t const first = img::FirstNamed(image, special, "AVPSTART");
+
+	if (first == special.size() || special[first].size < img::kHeadingBytes + 12)
+	{
+		return false;
+	}
+
+	img::Bytes second(image.begin() + (std::ptrdiff_t)special[first].at, image.begin() + (std::ptrdiff_t)(special[first].at + special[first].size));
+
+	for (int i = 0; i < 3; i++)
+	{
+		img::PutIntAt(&second, img::kHeadingBytes + 4 * (size_t)i, place[i]);   // AVPSTART's payload begins with its place
+	}
+
+	int32_t const grown = (int32_t)second.size();
+
+	image.insert(image.begin() + (std::ptrdiff_t)(special[first].at + special[first].size), second.begin(), second.end());   // (after both headings it grows: they keep their places)
+	img::PutIntAt(&image, inside[spec].at + 8, img::IntAt(image, inside[spec].at + 8) + grown);
+	img::PutIntAt(&image, top[env].at + 8, img::IntAt(image, top[env].at + 8) + grown);
+	img::PutIntAt(&image, 8, (int32_t)image.size());
+	return file->ReplaceLevel(image) == LevelOpenResult::Opened;
+}
+
+// A NEW PLAYER START AND THE LEVEL'S OWN (the owner, 2026-11-29: "deletes the other player 'official' start position"; Drake's NIT on 30ee332d: the two cases the test
+// above leaves out). The game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position), so:
+//   - a level with NO start: the new one is added, start 0, the only one;
+//   - a level with TWO: the new one is written over the FIRST, and the second stays exactly as it was.
+// Either way the new start is at the view's place, aligned to the world (SpecialObject_Fresh), and holds the view's module ID (MakeStart writes the chunk whole).
+static void TestPlayerStartReplace(std::string const & path)
+{
+	OpenLevelFile file;
+
+	if (file.Open(path.c_str()) != LevelOpenResult::Opened)
+	{
+		return;
+	}
+
+	std::vector<SpecialObject> before;
+
+	if (SpecialObjects_Read(&file, &before) != SpecialResult::Done)
+	{
+		Check(false, "the special objects are read for the start's replace: " + path);
+		return;
+	}
+
+	size_t const startsBefore = Count(before, SpecialKind::PlayerStart);
+	SpecialObject second;
+
+	if (startsBefore == 1)
+	{
+		int32_t const secondPlace[3] = { 7777, -888, 9999 };
+
+		Check(AddASecondStart(&file, secondPlace), "a second start is put into the level (as a hand-made level can hold), and the game's loader takes it");
+		before.clear();
+		SpecialObjects_Read(&file, &before);
+		Check(Count(before, SpecialKind::PlayerStart) == 2, "the level now holds two starts");
+
+		for (SpecialObject const & each : before)
+		{
+			if (each.kind == SpecialKind::PlayerStart && each.number == 1)
+			{
+				second = each;
+			}
+		}
+
+		Check(memcmp(second.place, secondPlace, sizeof(secondPlace)) == 0, "the second start reads back at its place");
+	}
+	else if (startsBefore != 0)
+	{
+		return;   // (a level with two already, never seen: the case above makes one)
+	}
+
+	SpecialPlace where;
+	int32_t const view[9] = { 0, 0, 65536, 0, 65536, 0, -65536, 0, 0 };   // the view turned a quarter about up: the new start must NOT take it
+
+	where.place[0] = 1234;
+	where.place[1] = -567;
+	where.place[2] = 8910;
+	memcpy(where.matrix, view, sizeof(where.matrix));
+	memcpy(where.module, "MODVIEW1", 8);
+
+	size_t number = 99999;
+	SpecialResult const made = SpecialObject_Create(&file, SpecialKind::PlayerStart, where, 1.0, "Default name", &number);
+
+	Check(made == SpecialResult::Done && number == 0, std::string("a new start is made as start 0: ") + SpecialWords(made));
+
+	std::vector<SpecialObject> now;
+
+	SpecialObjects_Read(&file, &now);
+
+	size_t const startsNow = Count(now, SpecialKind::PlayerStart);
+	SpecialObject newStart, otherStart;
+	bool haveNew = false, haveOther = false;
+
+	for (SpecialObject const & each : now)
+	{
+		if (each.kind == SpecialKind::PlayerStart && each.number == 0) { newStart = each; haveNew = true; }
+		if (each.kind == SpecialKind::PlayerStart && each.number == 1) { otherStart = each; haveOther = true; }
+	}
+
+	int32_t const world[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+
+	Check(haveNew && memcmp(newStart.place, where.place, sizeof(where.place)) == 0 && memcmp(newStart.matrix, world, sizeof(world)) == 0 && memcmp(newStart.module, "MODVIEW1", 8) == 0,
+		"the new start is start 0: the view's place, aligned to the world (not the view's turn), the view's module ID");
+
+	if (startsBefore == 0)
+	{
+		Check(startsNow == 1 && now.size() == before.size() + 1, "a level with no start: the new one is added, the only start");
+	}
+	else
+	{
+		Check(startsNow == 2 && now.size() == before.size(), "a level with two starts: still two, nothing added (the first was written over)");
+		Check(haveOther && memcmp(otherStart.place, second.place, sizeof(second.place)) == 0 && memcmp(otherStart.matrix, second.matrix, sizeof(second.matrix)) == 0 &&
+			memcmp(otherStart.module, second.module, sizeof(second.module)) == 0, "and the second start stays exactly as it was (its place, its matrix, its module ID)");
+	}
+}
+
 int main(int argc, char ** argv)
 {
 	setvbuf(stdout, 0, _IONBF, 0);
@@ -790,6 +959,7 @@ int main(int argc, char ** argv)
 		TestPlacedHierarchySequences(argv[i], folder);
 		TestPlacedHierarchyData(argv[i], folder);
 		TestParticleSound(argv[i], folder);
+		TestPlayerStartReplace(argv[i]);
 	}
 
 	RemoveDirectoryA(folder.c_str());

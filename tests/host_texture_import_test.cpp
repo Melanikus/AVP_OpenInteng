@@ -11,8 +11,13 @@
 //   (6) refused before anything is made: a text file named .png, a device's name, a side not 128, 256 or 512 (0, 100, 2^31 and 2^32 - 1: before the picture is
 //       read, since 4 x side x side is its bound and 2^31 wraps that to 0, "no bound"), no level open
 //   (7) the words for the status line name the texture and its index
+//   (8) TextureImport_MakeRim (Replace texture's steps 2 to 5, 2026-11-27): the BMP made a RIM of 128 x 121, Stretch: no entry, no level touched, and the game's
+//       RimLoader reads it 128 x 121, red on the left and blue on the right in its top row and its last
+//   (9) MakeRim refused, nothing made: sizes rim_write.h won't take (100 x 64, 128 x 8, 1024 x 128, 128 x 1024, 0 x 0, 2^31 x 2^31) before the picture is read;
+//       a text file named .png, in Replace texture's words; no place for the RIM
 // RED FIRST: on a stand-in that refuses every import (as no level open), 12 of the 16 checks fail: all but the setup's and "no level open". The four sides: red
-// on 246a4502, where the side was checked only after the picture was read (all four show the picture's words, or none).
+// on 246a4502, where the side was checked only after the picture was read (all four show the picture's words, or none). (8) and (9): before MakeRim, they
+// don't build.
 
 #include <windows.h>
 
@@ -386,13 +391,87 @@ int main(int argc, char **argv)
 	words.index = 18;
 	words.pictureWidth = 64;
 	words.pictureHeight = 32;
-	words.side = 128;
+	words.width = 128;
+	words.height = 128;
 	words.coloursIn = 3;
 	words.coloursOut = 3;
 
 	std::string const said = TextureImport_DoneWords(words);
 
-	Check(said.find(entry) != std::string::npos && said.find("texture 18") != std::string::npos && said.find("Save the level") != std::string::npos, "(7) the words: " + said);
+	Check(said.find(entry) != std::string::npos && said.find("texture 18") != std::string::npos && said.find("Save the level") != std::string::npos &&
+		said.find("made 128 x 128") != std::string::npos, "(7) the words: " + said);
+
+	// ---- (8) TextureImport_MakeRim, Replace texture's steps 2 to 5: the BMP made a RIM of 128 x 121 (the one stock size that isn't square), Stretch
+	puts("Made at an entry's own size:");
+	std::vector<uint8_t> madeRim;
+	TextureImportDone madeFacts;
+	unsigned const generationNow = open.Generation();
+	TextureImportResult const madeOdd = TextureImport_MakeRim(std::wstring(picture.begin(), picture.end()), 128, 121, model::ImageFitMode::Stretch, false,
+		"Replace texture", &madeRim, &madeFacts, &why);
+
+	Check(madeOdd == TextureImportResult::Imported && !madeRim.empty() && madeFacts.width == 128 && madeFacts.height == 121 && madeFacts.pictureWidth == 64 &&
+		madeFacts.pictureHeight == 32 && madeFacts.entry.empty() && madeFacts.index == -1 && open.Generation() == generationNow,
+		std::string("(8) made, 128 x 121 from 64 x 32, no entry and no level touched (") + TextureImportResultWords(madeOdd) + ": " + why + ")");
+
+	// the game's own RimLoader reads it (from a file of the test's own in the scratch folder: RimLoader reads files), in its own block as (3)
+	std::string const madeFile = scratch + "\\made121.rim";
+
+	Check(WriteAll(madeFile, madeRim), "(8) its bytes are put in a file for the game's reader");
+	{
+		RimLoader_NewLevel();
+		RimLoader loader;
+		uint32_t width = 0, height = 0;
+		std::vector<uint8_t> pixels(128 * 121 * 4, 0xcd);
+		bool const opened = loader.Open(madeFile);
+
+		if (opened)
+		{
+			loader.GetDimensions(width, height);
+		}
+
+		bool const decoded = opened && width == 128 && height == 121 && loader.Decode(pixels.data(), 128 * 4);
+		auto pixel = [&](uint32_t x, uint32_t y, uint8_t b, uint8_t g, uint8_t r)
+		{
+			size_t const at = ((size_t)y * 128 + x) * 4;
+
+			return pixels[at] == b && pixels[at + 1] == g && pixels[at + 2] == r && pixels[at + 3] == 255;
+		};
+
+		Check(decoded, "(8) RimLoader opens and decodes it, 128 x 121 (" + std::to_string(width) + " x " + std::to_string(height) + ")");
+		Check(decoded && pixel(10, 0, 0, 0, 255) && pixel(10, 120, 0, 0, 255) && pixel(117, 0, 255, 0, 0) && pixel(117, 120, 255, 0, 0),
+			"(8) stretched over every row, the top one to the last (120): red on the left, blue on the right");
+	}
+	DeleteFileA(madeFile.c_str());
+
+	// ---- (9) MakeRim refused, nothing made. The size before the picture is read: the picture given is the text file, so a size checked late would show the
+	// picture's words. 2^31 x 2^31 would wrap 4 x width x height to 0, "no bound"
+	puts("Made at an entry's own size, refused:");
+	std::wstring const notPictureWide(notPicture.begin(), notPicture.end());
+
+	uint32_t const sizes[][2] = { { 100, 64 }, { 128, 8 }, { 1024, 128 }, { 128, 1024 }, { 0, 0 }, { 0x80000000u, 0x80000000u } };
+
+	for (auto const &size : sizes)
+	{
+		madeRim.assign(3, 1);
+
+		TextureImportResult const badSize = TextureImport_MakeRim(notPictureWide, size[0], size[1], model::ImageFitMode::Fit, false, "Replace texture", &madeRim,
+			&madeFacts, &why);
+		std::string const wanted = "Replace texture: a texture is 16 to 512 on a side, its width a multiple of 16, not " + std::to_string(size[0]) + " x " +
+			std::to_string(size[1]);
+
+		Check(badSize == TextureImportResult::BadPicture && madeRim.empty() && why == wanted, "(9) " + std::to_string(size[0]) + " x " + std::to_string(size[1]) +
+			": refused for its size before the picture is read (" + why + ")");
+	}
+
+	madeRim.assign(3, 1);
+
+	TextureImportResult const badPicture = TextureImport_MakeRim(notPictureWide, 128, 128, model::ImageFitMode::Fit, false, "Replace texture", &madeRim, &madeFacts,
+		&why);
+
+	Check(badPicture == TextureImportResult::BadPicture && madeRim.empty() && why.compare(0, 16, "Replace texture:") == 0,
+		"(9) a text file named .png: refused, in Replace texture's words (" + why + ")");
+	Check(TextureImport_MakeRim(std::wstring(picture.begin(), picture.end()), 128, 128, model::ImageFitMode::Fit, false, "Replace texture", nullptr, &madeFacts, &why) ==
+		TextureImportResult::BadPicture, "(9) no place for the RIM: refused");
 
 	// ---- our own files away (the level was never saved)
 	DeleteFileA(file.c_str());

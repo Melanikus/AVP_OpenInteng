@@ -26,6 +26,7 @@
 #include "text_scale.h"     // the editor's own pixels to the window's
 #include "sound_import.h"            // a WAV dropped off the Video screen: the sound import (Object Placement's)
 #include "texture_import_screen.h"   // a picture dropped off the Video screen: the RIM import page
+#include "bitmap_edit_screen.h"      // ... or Texture Map's Replace texture..., when it waits for one
 #include "video_drop.h"
 #include "video_mode.h"
 #include "video_mode_layout.h"
@@ -448,6 +449,13 @@ static void Dropped(std::vector<std::wstring> const &paths, size_t listed, size_
 	if (host::SoundImport_AnySound(paths))
 	{
 		host::SoundImport_DroppedMixed();
+		return;
+	}
+
+	// Texture Map's Replace texture... waiting for its picture (a hidden run's: bitmap_edit_screen.h) takes the drop, so it never opens the import's form instead
+	if (host::BitmapEditScreen_Waiting())
+	{
+		host::BitmapEditScreen_Dropped(paths, listed);
 		return;
 	}
 

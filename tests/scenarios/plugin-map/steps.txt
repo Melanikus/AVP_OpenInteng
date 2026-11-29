@@ -1,0 +1,12 @@
+# THE EDITOR'S HALF OF A PLUGIN-MADE MAP'S CHECK (acceptance-plugin-map.sh writes this into its work folder for each map, {map}, {name} and {docs} filled in; in a folder
+# of its own, so a full sweep of tests/scenarios/*.txt never runs it alone). Dietrich 2026-11-28, Bishop's order for the owner's goal "I need to make a map from zero to
+# fully test": the map is opened as a mapper opens the file Blender wrote, by a double-click (start-args), from outside the game; the hardened loader takes it (the
+# level is held, named as the game will load it, its bytes counted); then File > Export map... writes the tree a player pastes into their AvP folder.
+start-args "{map}" -documents "{docs}"
+pictures off
+state
+expect-field-has level {name}
+expect-screen Construction
+click-bar File > Export map...
+wait 2000
+expect-status Exported {name} to AVP_OpenInteng\Export\{name}

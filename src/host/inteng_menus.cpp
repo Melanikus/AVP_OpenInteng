@@ -1817,6 +1817,8 @@ namespace host
 		IntengItem const kItems22_1_0_6[] =
 		{
 			{ "Import texture...", 0x1703ff, 0x0, IntengTag::None, IntengWork::TextureImport, -1, -1 },
+			{ "Rename texture...", 0x1703fe, 0x0, IntengTag::None, IntengWork::TextureRename, -1, -1 },
+			{ "Replace texture...", 0x1703fd, 0x0, IntengTag::None, IntengWork::TextureReplace, -1, -1 },
 		};
 		IntengMenu const kMenus22_1_0[] =
 		{
@@ -1826,7 +1828,7 @@ namespace host
 			{ "Anim", kItems22_1_0_3, 19, 0 },
 			{ "Copy Texturing", kItems22_1_0_4, 4, 0 },
 			{ "Selection", kItems22_1_0_5, 9, 0 },
-			{ "Import", kItems22_1_0_6, 1, -1 },
+			{ "Import", kItems22_1_0_6, 3, -1 },
 		};
 		IntengItem const kItems22_1_1_0[] =
 		{
