@@ -34,6 +34,9 @@ $B/blendavp-hello/hello_sp.rif}"
 game="$work/fake game"
 tools="$game/Tools"
 zipini="$tree/dist/AVP_OpenInteng.ini"
+# THE GAME'S CUSTOM MAP NAME RULE (custom_map_name.h), as whole-string patterns: 1-39 of these letters, and not a device name (tested upper-cased)
+NAME_RULE='^[ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 _()-]{1,39}$'
+DEVICE_NAME='^(CON|PRN|AUX|NUL|COM[123456789]|LPT[123456789])$'
 steps="$tree/tests/scenarios/plugin-map/steps.txt"
 steps_rooms="$tree/tests/scenarios/plugin-map/steps-rooms.txt"
 # THE CHUNKS AutoLink AND THE PLOT WRITE, which the plugin's level and the saved one may differ in, and nothing else (verify_level_same). Measured on testbase_sp
@@ -97,12 +100,14 @@ while IFS= read -r map; do
 	file=$(basename "$map")
 	name=${file%.*}
 	case "$file" in *.rif|*.RIF|*.Rif) ;; *) bad "its name doesn't end in .rif: $file"; continue ;; esac
-	if ! printf '%s' "$name" | LC_ALL=C grep -qE '^[A-Za-z0-9 _()-]{1,39}$'; then
+	# the WHOLE name is tested ([[ =~ ]]), never line by line as a grep does (a name with a newline in it would pass a grep on its first line; Frost's NIT
+	# 11-28), and each allowed letter is written out, so no language setting can widen a range
+	if ! [[ "$name" =~ $NAME_RULE ]]; then
 		bad "its name \"$name\" (${#name} letters) isn't 1 to 39 letters, digits, spaces, _ - ( ): the game's custom maps wouldn't list it, and Export map refuses it"
 		continue
 	fi
 	case "$name" in " "*|*" ") bad "its name \"$name\" starts or ends with a space, which the game's custom maps don't take"; continue ;; esac
-	if printf '%s' "$name" | grep -qiE '^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$'; then bad "its name \"$name\" is one Windows keeps for a device"; continue; fi
+	if [[ "${name^^}" =~ $DEVICE_NAME ]]; then bad "its name \"$name\" is one Windows keeps for a device"; continue; fi
 	# The game takes ( ) in a custom map's name and loads it (measured 11-28: base(night) reached its level), but Open Inteng opens no level whose name holds
 	# one: its open takes letters, digits, space and _ - . + & @ only (avpx 3dc/level_file_name.h:50-53). Said so here, plainly, rather than as a failed start
 	case "$name" in *"("*|*")"*) bad "its name \"$name\" holds ( or ): the game takes it, but Open Inteng can't open it (level_file_name.h:50-53), so it can't be exported"; continue ;; esac
@@ -170,7 +175,11 @@ while IFS= read -r map; do
 			bad "the exported level isn't the plugin's (verify_level_same exit $code): $(printf '%s\n' "$cmpout" | head -6 | tr '\n' ' ' | cut -c1-300)"
 	else
 		# SEVERAL ROOMS: AutoLink and the plot change the level, so the export is held to the SAVED level, and the saved level to the plugin's but for
-		# the chunks those two write (ROOMS_CHANGE, below)
+		# the chunks those two write (ROOMS_CHANGE, below). WHICH SAVE (Drake's question, 11-29): <name>-edited.rif is the one file the editor's saves
+		# write (SaveTheCopy), and it saves at inteng's own points too (editor_main.cpp's SaveAtIntengsPoint: the end of AutoLink, every mode's Exit).
+		# In steps-rooms.txt it is written at AutoLink's end ("Saved a copy: <name>-edited.rif"), at Module Linking's Exit, by save-copy after the plot
+		# (the harness copies that one on to <name>-edited-stage1.rif), and last by the Waypoint mode's Exit before Export map: the file read here
+		# holds the links and the plot
 		saved="$docs/AVP_OpenInteng/edited/$name-edited.rif"
 
 		if [ ! -s "$saved" ]; then bad "no saved level at $saved"; continue; fi

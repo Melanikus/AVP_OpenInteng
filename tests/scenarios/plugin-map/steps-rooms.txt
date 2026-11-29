@@ -26,7 +26,8 @@ click-button Ok
 expect-no-dialog
 wait 3000
 expect-status Auto-plot:
-expect-status 0 refused
+# with its comma: the test is a substring, and "10 refused" holds "0 refused" (Drake's SHOULD, 11-29; the words: "Auto-plot: 4 AI modules written, 0 refused, ...")
+expect-status , 0 refused
 save-copy
 click-bar Mode > Exit
 wait 600
