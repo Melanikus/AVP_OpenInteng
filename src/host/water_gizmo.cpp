@@ -70,6 +70,9 @@ namespace
 	int32_t undoIndex = -1;
 	host::WaterSurface undoBefore = {}, undoAfter = {};
 
+	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterdrawn: whether the overlay still holds them)
+	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaterGizmo_Frame was given, for WaterGizmo_AfterEyes
+	bool frameCalled = false;
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // waterlast: the last edit written
 
@@ -501,7 +504,8 @@ namespace
 
 		int32_t const made = (int32_t)floor(metres * 1000.0 + 0.5);
 
-		if (made != 0 && (made < host::kWaterShortestRepeat || made > host::kWaterMostPlace))
+		// a repeat typed above 0 that rounds to 0 millimetres (below 0.0005 m) is no "stretched once": it is refused, as any other too short (Vasquez's NIT A on 80dd443e)
+		if ((metres > 0.0 && made == 0) || (made != 0 && (made < host::kWaterShortestRepeat || made > host::kWaterMostPlace)))
 		{
 			return false;
 		}
@@ -540,9 +544,16 @@ namespace
 		bool const own = before.stockWater == 0;
 		size_t at = names.size();
 
+		// found in any capitals, as AvPx finds it (_stricmp, AvP c830151f projload.cpp:3773) and as LevelPictures keeps one of each; the row then holds the surface's
+		// own spelling, so OK with the picture untouched writes its name back as it was (Vasquez's NIT B on 80dd443e)
 		for (size_t k = 0; own && k < names.size() && at == names.size(); k++)
 		{
-			at = names[k] == before.texture ? k : at;
+			at = _stricmp(names[k].c_str(), before.texture.c_str()) == 0 ? k : at;
+		}
+
+		if (own && at < names.size())
+		{
+			names[at] = before.texture;
 		}
 
 		bool const notListed = own && at == names.size();
@@ -707,6 +718,9 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 {
+	frameWidth = viewWidth;
+	frameHeight = viewHeight;
+	frameCalled = true;
 	shown = false;
 
 	if (!OnPlacement())
@@ -759,6 +773,18 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 	host::WaterGizmo_Lines(camera, frame, surface, Scale(), hover, &lines);
 	host::WorldOverlay_Extra(lines);
+	sent = lines;
+}
+
+void WaterGizmo_AfterEyes()
+{
+	// the frame's camera is in now (level_view.h LevelView_SetAfterEyes): Drake's gizmo has just been made again from it (GizmoScreen_AfterEyes), and with
+	// nothing of its own current it sent no lines, which took this gizmo's away (the owner on Derelict, 11-29: "the corner diamonds don't show"). So this one is
+	// made again after it, from the same camera, as Drake's is (and so drawn with the camera the frame is drawn from)
+	if (frameCalled)
+	{
+		WaterGizmo_Frame(frameWidth, frameHeight);
+	}
 }
 
 bool WaterGizmo_Press(int32_t x, int32_t y)
@@ -1021,6 +1047,9 @@ void WaterGizmo_StateLine()
 		std::string());
 	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
 	StateLine_Add("waterlast", last);
+	// waterdrawn: what the 3D view really holds of the gizmo, not what this file thinks it sent: "yes" while the overlay's extra lines are the gizmo's, "no" when
+	// something sent other lines after them, "off" while no gizmo shows
+	StateLine_Add("waterdrawn", !shown ? "off" : (!sent.empty() && host::WorldOverlay_ExtraIs(sent) ? "yes" : "no"));
 
 	std::string points;
 

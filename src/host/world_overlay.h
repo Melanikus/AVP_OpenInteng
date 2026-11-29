@@ -32,6 +32,10 @@ namespace host
 	// The extra lines (the gizmo's) for now; sent again only when they are not the ones sent last
 	void WorldOverlay_Extra(std::vector<TrackLine> const &lines);
 
+	// Whether the extra lines the engine is given now are exactly these (every line, in order): for an owner's state line, that what it sent is what is drawn
+	// (Dietrich 2026-11-29: the water gizmo's lines were sent and then replaced in the same frame, unseen by any check that read its own state)
+	bool WorldOverlay_ExtraIs(std::vector<TrackLine> const &lines);
+
 	// THE PLOT PREVIEW'S INSET'S OWN LINES (the live plot, the owner 11-21: the module being planned): drawn in the inset only (level_view.h LevelView_InsetLines, the
 	// renderer's second slot), never mixed with the owners' list, which the main view draws. Sent again only when they are not the ones sent last; count 0: none
 	void WorldOverlay_InsetLines(TrackLine const *lines, size_t count);

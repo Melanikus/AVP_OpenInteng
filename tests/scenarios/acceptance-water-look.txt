@@ -39,6 +39,32 @@ expect-status Water surface 1: stock water 2 (Invasion's pool), every 8 m
 expect-field-same water
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 stock 2 8000
+# his PC writes 4,5: the comma is the decimal point; then Ctrl+Z takes that look edit back, read back from a save (Vasquez's NIT C on 80dd443e)
+click-bar Object > Edit
+expect-dialog Water surface 1
+form-field 1 4,5
+click-button OK
+wait 200
+state
+expect-status Water surface 1: stock water 2 (Invasion's pool), every 4.5 m
+key Z ctrl
+wait 200
+state
+expect-status the last edit taken back
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 stock 2 8000
+# a repeat above 0 that rounds to 0 mm (below 0.0005 m) is refused, never taken as "stretched once" (Vasquez's NIT A): the window opens again; Cancel
+click-bar Object > Edit
+expect-dialog Water surface 1
+form-field 1 0,0004
+click-button OK
+wait 200
+state
+expect-status not changed: the repeat is 0 (stretched once) or from 0.064 to 16777.216 m
+click-button Cancel
+wait 200
+state
+expect-no-dialog
 # one of the level's own pictures, stretched once
 click-bar Object > Edit
 expect-dialog Water surface 1
