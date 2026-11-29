@@ -47,40 +47,40 @@ int32_t host::VideoMake_FrameAt(double seconds, int32_t frameCount)
 	return frame >= (double)frameCount ? frameCount : (int32_t)frame;
 }
 
-bool host::VideoMake_Cut(VideoImportClip *clip, int32_t fromFrame, int32_t toFrame)
+bool host::VideoMake_Cut(VideoImportClip const &clip, int32_t fromFrame, int32_t toFrame, uint8_t const **firstFrame, VideoImportClip *sound)
 {
-	if (!clip || fromFrame < 0 || toFrame <= fromFrame || toFrame > clip->frameCount ||
-		clip->frames.size() < (size_t)clip->frameCount * kVideoImportFrameBytes)
+	if (!firstFrame || !sound || fromFrame < 0 || toFrame <= fromFrame || toFrame > clip.frameCount ||
+		clip.frames.size() < (size_t)clip.frameCount * kVideoImportFrameBytes)
 	{
 		return false;
 	}
 
-	size_t const frameBytes = (size_t)kVideoImportFrameBytes;
 	size_t const samples = (size_t)kVideoImportSamplesPerFrame;
-
-	clip->frames.erase(clip->frames.begin() + (ptrdiff_t)((size_t)toFrame * frameBytes), clip->frames.end());
-	clip->frames.erase(clip->frames.begin(), clip->frames.begin() + (ptrdiff_t)((size_t)fromFrame * frameBytes));
+	VideoImportClip made;
 
 	// the sound: exactly the kept frames' samples (a sound shorter than its frames, which the read never gives, is cut to what is there)
-	for (std::vector<uint8_t> *sound8 : { &clip->sound })
 	{
-		size_t const end = (size_t)toFrame * samples < sound8->size() ? (size_t)toFrame * samples : sound8->size();
+		size_t const end = (size_t)toFrame * samples < clip.sound.size() ? (size_t)toFrame * samples : clip.sound.size();
 		size_t const start = (size_t)fromFrame * samples < end ? (size_t)fromFrame * samples : end;
 
-		sound8->erase(sound8->begin() + (ptrdiff_t)end, sound8->end());
-		sound8->erase(sound8->begin(), sound8->begin() + (ptrdiff_t)start);
+		made.sound.assign(clip.sound.begin() + (ptrdiff_t)start, clip.sound.begin() + (ptrdiff_t)end);
 	}
 
 	{
-		std::vector<int16_t> &sound16 = clip->sound16;
-		size_t const end = (size_t)toFrame * samples < sound16.size() ? (size_t)toFrame * samples : sound16.size();
+		size_t const end = (size_t)toFrame * samples < clip.sound16.size() ? (size_t)toFrame * samples : clip.sound16.size();
 		size_t const start = (size_t)fromFrame * samples < end ? (size_t)fromFrame * samples : end;
 
-		sound16.erase(sound16.begin() + (ptrdiff_t)end, sound16.end());
-		sound16.erase(sound16.begin(), sound16.begin() + (ptrdiff_t)start);
+		made.sound16.assign(clip.sound16.begin() + (ptrdiff_t)start, clip.sound16.begin() + (ptrdiff_t)end);
 	}
 
-	clip->frameCount = toFrame - fromFrame;
+	made.frameCount = toFrame - fromFrame;
+	made.sourceWidth = clip.sourceWidth;
+	made.sourceHeight = clip.sourceHeight;
+	made.length = clip.length;
+	made.soundLeftOut = clip.soundLeftOut;
+	// given only once all of it is made, so a refusal of the memory (std::bad_alloc, for the caller's catch) leaves both as they were
+	*sound = std::move(made);
+	*firstFrame = clip.frames.data() + (size_t)fromFrame * (size_t)kVideoImportFrameBytes;
 	return true;
 }
 

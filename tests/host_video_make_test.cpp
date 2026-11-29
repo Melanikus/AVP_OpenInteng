@@ -96,30 +96,41 @@ static void TestCut()
 {
 	puts("The cut:");
 
-	host::VideoImportClip clip = MadeClip(90, 8000);
+	// THE CUT READS THE CLIP WHERE IT IS (Vasquez's MEDIUM on b6956a3d: a film was made from a whole copy of it): the cut's first picture is a pointer into the
+	// clip's own frames, its sound alone is copied, and the clip is left exactly as it was
+	host::VideoImportClip const clip = MadeClip(90, 8000);
+	host::VideoImportClip const whole = MadeClip(90, 8000);
+	uint8_t const *first = nullptr;
+	host::VideoImportClip sound;
 
-	Check(host::VideoMake_Cut(&clip, 15, 60), "the cut from frame 15 to 60 is made");
-	Check(clip.frameCount == 45 && clip.frames.size() == (size_t)45 * host::kVideoImportFrameBytes, "45 frames are left");
-	Check(clip.frames[0] == 15 && clip.frames.back() == 59, "they are frames 15 to 59, the first and the last in their places");
-	Check(clip.sound.size() == (size_t)45 * host::kVideoImportSamplesPerFrame && clip.sound16.size() == clip.sound.size(), "and exactly their sound, 1470 samples a frame, in 8 and 16 bits");
-
-	host::VideoImportClip whole = MadeClip(90, 8000);
-
-	Check(clip.sound16.front() == whole.sound16[(size_t)15 * host::kVideoImportSamplesPerFrame] && clip.sound.back() == whole.sound[(size_t)60 * host::kVideoImportSamplesPerFrame - 1],
+	Check(host::VideoMake_Cut(clip, 15, 60, &first, &sound), "the cut from frame 15 to 60 is made");
+	Check(first == clip.frames.data() + (size_t)15 * host::kVideoImportFrameBytes && sound.frameCount == 45 && sound.frames.empty(),
+		"its 45 frames are read where the clip holds them: the first is frame 15's place in the clip, and no picture is copied");
+	Check(first[0] == 15 && first[(size_t)45 * host::kVideoImportFrameBytes - 1] == 59, "they are frames 15 to 59, the first and the last in their places");
+	Check(sound.sound.size() == (size_t)45 * host::kVideoImportSamplesPerFrame && sound.sound16.size() == sound.sound.size(), "and exactly their sound, 1470 samples a frame, in 8 and 16 bits");
+	Check(sound.sound16.front() == whole.sound16[(size_t)15 * host::kVideoImportSamplesPerFrame] && sound.sound.back() == whole.sound[(size_t)60 * host::kVideoImportSamplesPerFrame - 1],
 		"its sound is frame 15's first sample to frame 59's last: in step with its picture");
+	Check(clip.frameCount == 90 && clip.frames == whole.frames && clip.sound == whole.sound && clip.sound16 == whole.sound16, "the clip is left exactly as it was");
 
-	host::VideoImportClip const before = MadeClip(90, 8000);
-	host::VideoImportClip refused = before;
+	uint8_t const *untouched = reinterpret_cast<uint8_t const *>(&sound);
+	host::VideoImportClip kept;
 
-	Check(!host::VideoMake_Cut(&refused, 60, 60) && !host::VideoMake_Cut(&refused, 61, 60) && !host::VideoMake_Cut(&refused, -1, 10) && !host::VideoMake_Cut(&refused, 0, 91) &&
-		!host::VideoMake_Cut(nullptr, 0, 10), "an empty, backward or outside cut is refused");
-	Check(refused.frameCount == 90 && refused.frames == before.frames && refused.sound == before.sound && refused.sound16 == before.sound16, "and leaves the clip as it was");
+	kept.frameCount = 7;
+	Check(!host::VideoMake_Cut(clip, 60, 60, &untouched, &kept) && !host::VideoMake_Cut(clip, 61, 60, &untouched, &kept) && !host::VideoMake_Cut(clip, -1, 10, &untouched, &kept) &&
+		!host::VideoMake_Cut(clip, 0, 91, &untouched, &kept) && !host::VideoMake_Cut(clip, 0, 10, nullptr, &kept) && !host::VideoMake_Cut(clip, 0, 10, &untouched, nullptr),
+		"an empty, backward or outside cut, or nowhere to put it, is refused");
+	Check(untouched == reinterpret_cast<uint8_t const *>(&sound) && kept.frameCount == 7, "and gives nothing: what it was handed is as it was");
+
+	host::VideoImportClip short_ = MadeClip(90, 8000);
+
+	short_.frames.pop_back();
+	Check(!host::VideoMake_Cut(short_, 0, 10, &first, &sound), "a clip whose frames are a byte short of its count is refused, so no picture is read past its end");
 
 	host::VideoImportClip silent = MadeClip(30, 0);
 
 	silent.sound.clear();
 	silent.sound16.clear();
-	Check(host::VideoMake_Cut(&silent, 5, 20) && silent.frameCount == 15 && silent.sound.empty(), "a clip with no sound is cut with no sound");
+	Check(host::VideoMake_Cut(silent, 5, 20, &first, &sound) && sound.frameCount == 15 && sound.sound.empty() && sound.sound16.empty(), "a clip with no sound is cut with no sound");
 }
 
 static void TestLevel()

@@ -29,9 +29,12 @@ namespace host
 	// The frame nearest `seconds` into the clip (15 a second), held to 0 .. frameCount
 	int32_t VideoMake_FrameAt(double seconds, int32_t frameCount);
 
-	// THE CUT: only frames fromFrame .. toFrame - 1 kept, with exactly their sound (8-bit and 16-bit alike). False, the clip untouched, unless
-	// 0 <= fromFrame < toFrame <= frameCount
-	bool VideoMake_Cut(VideoImportClip *clip, int32_t fromFrame, int32_t toFrame);
+	// THE CUT, as a film is made from it: frames fromFrame .. toFrame - 1 of `clip`, READ WHERE THEY ARE HELD (*firstFrame points at the first of them in
+	// clip.frames; nothing of the pictures is copied), and exactly their sound COPIED into *sound (8-bit and 16-bit alike; its frames left empty, its frameCount
+	// the cut's). Vasquez's MEDIUM on b6956a3d: the film was made from a whole copy of the held clip, asked for on the editor's own thread outside every catch, 370 MB
+	// at 600 s in a 32-bit editor, so a failed allocation ended the editor; the sound alone is at most 13 + 26 MB, and is copied in the job's thread, inside its
+	// catch. False, nothing given, unless 0 <= fromFrame < toFrame <= clip.frameCount and the clip holds all its frames
+	bool VideoMake_Cut(VideoImportClip const &clip, int32_t fromFrame, int32_t toFrame, uint8_t const **firstFrame, VideoImportClip *sound);
 
 	// THE LEVEL: the sound brought to `level` (RMS in 8-bit steps, 1 .. 128; 0 or less keeps the source's own), then volumeDb more or less (held to
 	// +-kVideoMakeMostVolumeDb), never so loud that its loudest sample leaves 8 bits; *words (when given) says what was done, as the Video mode says it

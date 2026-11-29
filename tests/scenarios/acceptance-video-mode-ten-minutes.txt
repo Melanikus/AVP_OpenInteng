@@ -1,0 +1,67 @@
+# ACCEPTANCE (red first; Drake 2026-11-29): THE OWNER'S "Also remove the 180s limit now". Bishop's plan, Tao 1: the length keeps a bound, raised to the 32-bit
+# editor's own ceiling (video_import.h kVideoImportLongestSeconds, 600 s: 9000 frames of 128 x 96, 332 MB, that the encoder takes whole), so a longer video is
+# still refused in words (acceptance-video-mode-edges, case 3: 601 s). Here, on his path (Mode > Video, a video dropped, Save as a message film), two clips made
+# fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no video), at 2 pictures a second so the clips stay small
+# while the film is full length (the editor makes 15 a second from them), and with NO SOUND, so each is exactly as long as asked: at 2 a second the maker's tone
+# runs a little past the picture (its 181 s clip with sound read 181.1 s, measured 11-29), so a 600 s one with sound would be 600.1 s, and rightly refused. The
+# pictures are what take the memory (9000 frames, 332 MB); a film's sound is acceptance-video-mode's.
+#   just181.mp4  181 s: one second past the old bound, taken; its film 2715 frames
+#   ten.mp4      600 s: the new bound itself, taken, read whole and encoded in the 32-bit editor; its film 9000 frames
+# Each film is read back as the game finds it (verify_videomake check: SMK2, 128 x 96, 15 a second, that many frames, and no sound track).
+# HIS PATH: his own Genshd1 (as acceptance-video-mode), his FMVs in the run's own {datadir}\FMVs (message-fmv\make-fmvs.cmd).
+# RED on bishop-int 2158ed5f (exe-cache/2158ed5f.exe), measured 11-29 with the first version's tone: "Not loaded: Import video: it is 181.1 s long; at most 180 s
+# is taken".
+# THE SHARD MADE AFRESH AFTER IT (as acceptance-video-mode): its FMVs maker and the two saves write into the shard's data copy ({datadir}/FMVs).
+# changes-data
+make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
+# no message417.smk or message418.smk before the run saves them: run-shards runs a red file again in the same copy of the data
+make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message417.smk
+make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message418.smk
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/ten.mp4 600 --again --fps 2 --no-sound
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+pictures on
+state
+expect-field levelbytes 1781232
+
+click-bar Mode > Video
+wait 400
+expect-screen Video
+expect-field-has videostate empty; loadedclips 0
+
+# ---- 181 s: one second past the old 180 s, taken whole
+drop-file {datadir}/just181.mp4
+wait-field videostate loadedclips 1 300000
+expect-field-has videostate just181.mp4: 320 x 180, 181 s, no sound
+expect-status-not Not loaded
+expect-field-has videocontrols Save
+picture 1
+click-video Save
+wait 300
+expect-dialog-kind form
+click-combo 1
+click-combo-row 417: free
+click-button Ok
+wait-status 600000 Saved FMVs\message417.smk
+expect-status SMK2 128 x 96, 2715 frames at 15 fps (181 s), no sound
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message417.smk 128 96 15 2715 --no-sound
+
+# ---- 600 s, the bound itself: read whole and encoded in the 32-bit editor (9000 frames held at once), then saved; the second drop replaces the first
+drop-file {datadir}/ten.mp4
+wait-field videostate loadedclips 2 600000
+expect-field-has videostate ten.mp4: 320 x 180, 600 s, no sound
+expect-status-not Not loaded
+picture 2
+click-video Save
+wait 300
+expect-dialog-kind form
+click-combo 1
+click-combo-row 418: free
+click-button Ok
+wait-status 900000 Saved FMVs\message418.smk
+expect-status SMK2 128 x 96, 9000 frames at 15 fps
+expect-status , no sound
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 9000 --no-sound
+picture 3

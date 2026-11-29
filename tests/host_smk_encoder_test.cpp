@@ -101,36 +101,48 @@ static void TestEncode()
 
 	host::VideoImportClip const clip = Clip(30, true);
 	std::vector<uint8_t> smk;
+	size_t const frameBytes = (size_t)host::kVideoImportFrameBytes;
 
-	Check(host::SmkEncoder_Encode(encoder, clip, &smk, &why), "a 30-frame clip with sound is encoded (" + why + ")");
+	Check(host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), clip.frameCount, clip.sound.data(), clip.sound.size(), &smk, &why), "a 30-frame clip with sound is encoded (" + why + ")");
 	Check(given.width == 128 && given.height == 96 && given.frameCount == 30 && given.fps == 15, "the encoder is given 128 x 96, 30 frames, 15 a second");
-	Check(given.rgb == clip.frames.data() && given.rgbBytes == (size_t)30 * 128 * 96 * 3, "the frames, all 30 x 128 x 96 x 3 bytes of them, as the clip holds them");
+	Check(given.rgb == clip.frames.data() && given.rgbBytes == (size_t)30 * 128 * 96 * 3, "the frames, all 30 x 128 x 96 x 3 bytes of them, where the clip holds them");
 	Check(given.sampleRate == 22050 && given.pcm == clip.sound.data() && given.pcmBytes == (size_t)30 * 1470, "the sound: 22050 Hz, all 30 x 1470 samples");
 	Check(smk.size() == 6 && smk[0] == 'S' && smk[5] == 9, "its answer is kept, byte for byte");
 	Check(freedCount == 1 && freedLast == handedOut, "the encoder's bytes freed once, by its own call");
 
+	// A CUT'S FRAMES, READ WHERE THEY ARE (Vasquez's MEDIUM on b6956a3d: the Video mode no longer copies the clip to make its film): frames 10 .. 14 handed as a
+	// pointer into the clip's own, and only their bytes counted
+	Check(host::SmkEncoder_EncodeFrames(encoder, clip.frames.data() + 10 * frameBytes, 5, clip.sound.data() + 10 * 1470, (size_t)5 * 1470, &smk, &why) &&
+		given.rgb == clip.frames.data() + 10 * frameBytes && given.rgbBytes == 5 * frameBytes && given.frameCount == 5 && given.pcm == clip.sound.data() + 10 * 1470,
+		"a cut's five frames from frame 10: handed where the clip holds them, no copy, their bytes alone counted");
+
 	host::VideoImportClip const silent = Clip(15, false);
 
-	Check(host::SmkEncoder_Encode(encoder, silent, &smk, &why) && given.pcm == nullptr && given.pcmBytes == 0, "a clip with no sound: no sound handed (null, 0 bytes)");
+	Check(host::SmkEncoder_EncodeFrames(encoder, silent.frames.data(), 15, nullptr, 0, &smk, &why) && given.pcm == nullptr && given.pcmBytes == 0,
+		"a clip with no sound: no sound handed (null, 0 bytes)");
 
 	answerWith = 3;
 	freedCount = 0;
 	why.clear();
 	smk.assign(2, 1);
-	Check(!host::SmkEncoder_Encode(encoder, clip, &smk, &why) && why == "the encoder says: the frame count is wrong (3)" && smk.size() == 2,
-		"the encoder's refusal passed on in its own words, the bytes untouched (" + why + ")");
+	Check(!host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), clip.frameCount, clip.sound.data(), clip.sound.size(), &smk, &why) &&
+		why == "the encoder says: the frame count is wrong (3)" && smk.size() == 2, "the encoder's refusal passed on in its own words, the bytes untouched (" + why + ")");
 	answerWith = 0;
 
 	int const before = givenCount;
-	host::VideoImportClip broken = Clip(2, true);
 
-	broken.frames.pop_back();
-	Check(!host::SmkEncoder_Encode(encoder, broken, &smk, &why) && givenCount == before, "frames a byte short of their count: refused before the encoder is called");
-	Check(!host::SmkEncoder_Encode(encoder, host::VideoImportClip(), &smk, &why) && givenCount == before, "no frames: refused before the encoder is called");
+	Check(!host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), 0, nullptr, 0, &smk, &why) && givenCount == before, "no frames: refused before the encoder is called");
+	Check(!host::SmkEncoder_EncodeFrames(encoder, nullptr, 30, nullptr, 0, &smk, &why) && givenCount == before, "no pictures given: refused before the encoder is called");
+	Check(!host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), 30, clip.sound.data(), 0, &smk, &why) && givenCount == before &&
+		!host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), 30, nullptr, 1470, &smk, &why) && givenCount == before,
+		"a sound pointer with no bytes, or bytes with no pointer: refused before the encoder is called");
+	// (the tests are built 32-bit, as the editor is: there INT32_MAX x 36,864 bytes is past what a size_t holds)
+	Check(sizeof(size_t) == 4 && !host::SmkEncoder_EncodeFrames(encoder, clip.frames.data(), INT32_MAX, nullptr, 0, &smk, &why) && givenCount == before,
+		"a frame count whose bytes don't fit a 32-bit size_t (INT32_MAX x 36,864): refused before the encoder is called, never wrapped");
 
 	host::SmkEncoder empty;
 
-	Check(!host::SmkEncoder_Encode(empty, clip, &smk, &why), "no encoder: refused");
+	Check(!host::SmkEncoder_EncodeFrames(empty, clip.frames.data(), clip.frameCount, clip.sound.data(), clip.sound.size(), &smk, &why), "no encoder: refused");
 
 }
 

@@ -104,7 +104,7 @@ AvP plays its in-game videos (the messages on a level's monitors) as Smacker `.s
 - **Load one:** drop a video on the editor's window, or Load > Browse. A big "Loading N%" shows while it's read.
 - **In:** `.mp4`, `.m4v`, `.mov`, `.mkv`, `.webm`, `.avi`, `.wmv`, `.mpg`, `.mpeg`, `.vob`, `.ts`, `.m2ts` or `.3gp`, read by Windows' own Media Foundation. Whether a
   video decodes depends on the codecs your Windows has: one it can't decode is named in words, with the Microsoft extension that adds it
-  (for example "HEVC picture: Microsoft's HEVC Video Extension adds it"). At most 256 MB and 180 seconds, and 4096 pixels a side. A video too
+  (for example "HEVC picture: Microsoft's HEVC Video Extension adds it"). At most 256 MB and 600 seconds (10 minutes), and 4096 pixels a side. A video too
   big for the editor's memory is refused in words.
 - **Out, always:** 128 x 96 at 15 frames a second, sound at 22,050 Hz, 8-bit, mono: the format of AvP's own message videos.
 - **On screen:** fit it (the whole picture, with black bars), crop it to fill, or expand it; cut its start and end; turn its volume up or down.

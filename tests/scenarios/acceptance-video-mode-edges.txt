@@ -3,11 +3,12 @@
 #   a43.mp4    320 x 240, 4:3 like AvP's 128 x 96, 6 s, with sound: Fit fills the whole 128 x 96, no black bars
 #   tall.mp4   180 x 320, standing up, 6 s, with sound: Fit puts it in 54 x 96 (96 x 180 / 320), black bars at the sides
 #   quiet.mp4  320 x 180, 6 s, no sound track at all: its words say "no sound", and the film saved from it has no sound track
-#   long.mp4   182 s at 2 pictures a second, no sound: past the editor's 180 s, refused, nothing held
+#   long.mp4   601 s at 2 pictures a second, no sound: past the editor's 600 s, refused, nothing held (182 s past 180 s until the owner's "remove the 180s
+#              limit now", 2026-11-29: the bound is the 32-bit editor's own 600 s; acceptance-video-mode-ten-minutes takes 181 s and 600 s)
 #   slow.mp4   120 s at 30 a second, no sound: long enough to read that it can be stopped half way, and a drop made while it is read refused
 # (long.mp4 and slow.mp4 were made without sound when the verifier's maker could not end a clip with sound past 8 s; it can since Dietrich's fix, 11-22, and
 # they stay as they are, as measured.)
-# THE CASES (Dietrich's list): (1) a 4:3 clip fills, a tall one has bars at the sides; (2) no sound: said, and the film has no sound track; (3) past 180 s:
+# THE CASES (Dietrich's list): (1) a 4:3 clip fills, a tall one has bars at the sides; (2) no sound: said, and the film has no sound track; (3) past 600 s:
 # refused, videostate stays empty; (4) a drop while one is read: not taken; (5) Cancel while one is read: "Not loaded: stopped", back to empty, and videostate said
 # "loading N%" while it read; (6) no press without a video: with no video the screen offers NO control, and Cancel only while one is read or made (so the engine's
 # own "Drop a video first" and "Nothing is being read or made" guards can't be reached from the screen); (7) a number typed past the game's 1 to 450 (451, and 0):
@@ -24,7 +25,7 @@ make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {dat
 make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/a43.mp4 6 --again --size 320x240
 make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/tall.mp4 6 --again --size 180x320
 make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/quiet.mp4 6 --again --no-sound
-make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/long.mp4 182 --again --fps 2 --no-sound
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/long.mp4 601 --again --fps 2 --no-sound
 make-level C:/Users/Melanikus/source/AvP-builds-excluded/frost-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/slow.mp4 120 --again --no-sound
 screen Construction
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
@@ -42,9 +43,9 @@ expect-field-has videowords Drag and drop a video (.mp4, .mkv, .mov, ...) or use
 expect-field-empty videocontrols
 picture 1
 
-# ---- (3) past 180 s: refused in words, nothing held, still the black screen
+# ---- (3) past 600 s: refused in words, nothing held, still the black screen
 drop-file {datadir}/long.mp4
-wait-status 20000 Not loaded: Import video: it is 182 s long; at most 180 s is taken
+wait-status 20000 Not loaded: Import video: it is 601 s long; at most 600 s is taken
 # the editor's words name no retired program (mp4-to-smk, which the owner took out on 2026-11-27) and none of its switches
 expect-status-not mp4-to-smk
 expect-field-has videostate empty; loadedclips 0

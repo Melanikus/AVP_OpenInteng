@@ -47,7 +47,9 @@ namespace
 		std::shared_ptr<std::vector<uint8_t> const> bytes;   // Refit, and Load's out
 		wchar_t const *contentType = nullptr;
 		host::VideoImportFit fit = host::VideoImportFit::Fit;
-		host::VideoImportClip clip;               // Make: a copy of the frames to make (already cut)
+		// Make: the held clip itself, shared and never changed (no copy of it: Vasquez's MEDIUM on b6956a3d), and the cut's frames fromFrame .. toFrame - 1
+		std::shared_ptr<host::VideoImportClip const> source;
+		int32_t fromFrame = 0, toFrame = 0;
 		double volumeDb = 0.0;
 		int32_t saveNumber = -1;                  // Make: -1 Preview, else the message number to save as
 		bool stockFilm = false;                   // Make: that number is one of Rebellion's own films no level uses (its words say so)
@@ -69,7 +71,17 @@ namespace
 	std::shared_ptr<std::vector<uint8_t> const> heldBytes;
 	wchar_t const *heldType = nullptr;
 	host::VideoImportInfo heldInfo;
-	host::VideoImportClip heldClip;
+	// THE CLIP HELD, owned by a shared pointer to a clip no one changes (a new read replaces it whole), so a Make job reads its pictures where they are, with no
+	// copy: Vasquez's MEDIUM on b6956a3d, a whole copy of it (370 MB at 600 s) asked for on the editor's own thread, outside every catch, ended a 32-bit editor
+	// that couldn't find the memory. Held() reads it: an empty clip when none is held
+	std::shared_ptr<host::VideoImportClip const> heldClip;
+
+	host::VideoImportClip const &Held()
+	{
+		static host::VideoImportClip const none;
+
+		return heldClip ? *heldClip : none;
+	}
 
 	std::unique_ptr<Job> job;
 	std::thread worker;
@@ -108,7 +120,7 @@ namespace
 
 	double LengthSeconds()
 	{
-		return (double)heldClip.frameCount / host::kVideoImportFramesPerSecond;
+		return (double)Held().frameCount / host::kVideoImportFramesPerSecond;
 	}
 
 	// The view's words from what is held: the rectangle, the cut, the volume
@@ -121,8 +133,8 @@ namespace
 			view.sourceRect[0] = view.sourceRect[1] = view.sourceRect[2] = view.sourceRect[3] = 0.0;
 		}
 
-		int32_t const from = host::VideoMake_FrameAt(view.fromSeconds, heldClip.frameCount);
-		int32_t const to = host::VideoMake_FrameAt(view.toSeconds, heldClip.frameCount);
+		int32_t const from = host::VideoMake_FrameAt(view.fromSeconds, Held().frameCount);
+		int32_t const to = host::VideoMake_FrameAt(view.toSeconds, Held().frameCount);
 
 		view.cutWords = "from " + Seconds(view.fromSeconds) + " to " + Seconds(view.toSeconds) + ": " + Seconds((double)(to - from) / host::kVideoImportFramesPerSecond) + ", " +
 			std::to_string((long long)(to - from)) + " frames";
@@ -166,18 +178,29 @@ namespace
 		}
 		else
 		{
-			// the film: the level and volume, then the encoder linked in (one call: half way when it starts, all when it ends)
+			// the film: the cut's sound (copied here, inside Work's catch) brought to the level and volume, then the encoder linked in, given the cut's pictures where
+			// the held clip has them (one call: half way when it starts, all when it ends)
 			std::string levelWords;
 			host::SmkEncoder encoder;
+			uint8_t const *firstFrame = nullptr;
+			host::VideoImportClip sound;
 
-			host::VideoMake_Level(&j->clip, host::kVideoMakeStockLevel, j->volumeDb, &levelWords);
+			if (!j->source || !host::VideoMake_Cut(*j->source, j->fromFrame, j->toFrame, &firstFrame, &sound))
+			{
+				j->result = host::VideoImportResult::BadCall;
+				j->why = "Not made: the cut holds no frame";
+				return;
+			}
+
+			host::VideoMake_Level(&sound, host::kVideoMakeStockLevel, j->volumeDb, &levelWords);
 			j->percent = 50;
 
 			if (j->stop)
 			{
 				j->result = host::VideoImportResult::Stopped;
 			}
-			else if (!host::SmkEncoder_BuiltIn(&encoder) || !host::SmkEncoder_Encode(encoder, j->clip, &j->smk, &j->why))
+			else if (!host::SmkEncoder_BuiltIn(&encoder) || !host::SmkEncoder_EncodeFrames(encoder, firstFrame, sound.frameCount, sound.sound.empty() ? nullptr :
+				sound.sound.data(), sound.sound.size(), &j->smk, &j->why))
 			{
 				j->result = host::VideoImportResult::BadCall;
 				j->why = "Not made: the encoder refused it" + (j->why.empty() ? std::string() : ": " + j->why);
@@ -202,7 +225,7 @@ namespace
 		catch (std::exception const &)
 		{
 			j->read = host::VideoImportClip();
-			j->clip = host::VideoImportClip();
+			j->source.reset();
 			j->smk.clear();
 			j->still.clear();
 			j->result = host::VideoImportResult::CantRead;
@@ -290,7 +313,7 @@ namespace
 		{
 			if (ended->result != host::VideoImportResult::Done)
 			{
-				view.phase = heldClip.frameCount > 0 ? host::VideoModePhase::Loaded : host::VideoModePhase::Empty;
+				view.phase = Held().frameCount > 0 ? host::VideoModePhase::Loaded : host::VideoModePhase::Empty;
 				Say(ended->result == host::VideoImportResult::Stopped ? "Not loaded: stopped" :
 					"Not loaded: " + (ended->why.empty() ? std::string(host::VideoImport_Words(ended->result)) : ended->why));
 				return;
@@ -301,7 +324,7 @@ namespace
 			heldBytes = ended->bytes;
 			heldType = ended->contentType;
 			heldInfo = ended->info;
-			heldClip = std::move(ended->read);
+			heldClip = std::make_shared<host::VideoImportClip>(std::move(ended->read));   // (made as a plain clip, held as a const one: Snyk Code can't parse make_shared of a const type)
 			view.name = host::VideoDrop_Words(slash == std::wstring::npos ? ended->path : ended->path.substr(slash + 1));
 			view.sourceWidth = heldInfo.width;
 			view.sourceHeight = heldInfo.height;
@@ -332,7 +355,7 @@ namespace
 				return;
 			}
 
-			heldClip = std::move(ended->read);
+			heldClip = std::make_shared<host::VideoImportClip>(std::move(ended->read));   // (made as a plain clip, held as a const one: Snyk Code can't parse make_shared of a const type)
 			view.fit = ended->fit;
 			Describe();
 			Say(view.fitWords);
@@ -393,30 +416,28 @@ namespace
 			(ended->stockFilm ? "; it took the place of Rebellion's own film, which Steam's \"Verify integrity of game files\" puts back over it" : std::string()));
 	}
 
-	// The clip as the cut says, copied for a job (the held clip stays whole)
-	bool CutCopy(host::VideoImportClip *out)
-	{
-		int32_t const from = host::VideoMake_FrameAt(view.fromSeconds, heldClip.frameCount);
-		int32_t const to = host::VideoMake_FrameAt(view.toSeconds, heldClip.frameCount);
-
-		*out = heldClip;
-		return host::VideoMake_Cut(out, from, to);
-	}
-
+	// A film made from the held clip as the cut says. NOTHING OF THE CLIP IS COPIED HERE, on the editor's own thread (Vasquez's MEDIUM on b6956a3d): the job shares
+	// the held clip and is told the cut's frames; the cut's sound is copied in the job, inside its catch, and its pictures are read where they are held
 	void MakeFilm(int32_t saveNumber, bool stockFilm = false)
 	{
+		int32_t const from = host::VideoMake_FrameAt(view.fromSeconds, Held().frameCount);
+		int32_t const to = host::VideoMake_FrameAt(view.toSeconds, Held().frameCount);
+
+		if (!heldClip || from < 0 || to <= from || to > Held().frameCount)
+		{
+			Say("Not made: the cut holds no frame");
+			return;
+		}
+
 		std::unique_ptr<Job> next(new Job);
 
 		next->kind = JobKind::Make;
 		next->volumeDb = view.volumeDb;
 		next->saveNumber = saveNumber;
 		next->stockFilm = stockFilm;
-
-		if (!CutCopy(&next->clip))
-		{
-			Say("Not made: the cut holds no frame");
-			return;
-		}
+		next->source = heldClip;
+		next->fromFrame = from;
+		next->toFrame = to;
 
 		host::FmvPreview_Stop();
 		Start(std::move(next));
@@ -663,7 +684,7 @@ bool host::VideoMode_Press(char const *control)
 		return false;
 	}
 
-	if (heldClip.frameCount <= 0)
+	if (Held().frameCount <= 0)
 	{
 		Say("Drop a video first (or use Load -> Browse)");   // the empty screen's own words for the menu (kVideoModeEmptyWords, the owner's "Load -> Browse")
 		return false;
@@ -880,7 +901,7 @@ void host::VideoMode_Leave()
 	heldBytes.reset();
 	heldType = nullptr;
 	heldInfo = VideoImportInfo();
-	heldClip = VideoImportClip();
+	heldClip.reset();
 
 	size_t const loaded = view.loadedClips, drawn = view.loadingFrames;
 
@@ -902,7 +923,7 @@ std::string host::VideoMode_StateWords()
 
 	words += "; loadedclips " + std::to_string((unsigned long long)view.loadedClips) + "; loadingframes " + std::to_string((unsigned long long)view.loadingFrames);
 
-	if (heldClip.frameCount > 0)
+	if (Held().frameCount > 0)
 	{
 		words += "; " + view.sourceWords + "; " + view.cutWords + "; volume " + view.volumeWords;
 	}

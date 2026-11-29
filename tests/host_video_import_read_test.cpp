@@ -6,7 +6,7 @@
 // Foundation's sink writer, in its own folder, and reads them back:
 //   an MP4 (H.264 + AAC), 320 x 180 at 30 a second for 2 s: the first second red, the second blue above green; a 440 Hz tone, stereo, 44100 Hz;
 //   a WMV (WMV 9), 160 x 160 at 25 a second for 1 s, green, no sound;
-//   a 64 x 64 MP4 at 5 a second for 182 s (past the most seconds).
+//   a 64 x 64 MP4 at 5 a second for 182 s (past the old default of 180 s: read under the default 600, refused with the most given as 180).
 // It checks the frame count (15 a second over the length), the size and the bars (exactly black), the colours where they belong (the top above the bottom), cropping, the sound's
 // sample count (exactly 1470 a frame) and its pitch (440 Hz still: the resampler kept the speed), the probe's numbers, and refusals: no sound where there is none, a file that is
 // noise, half a file, and a file too long.
@@ -264,13 +264,15 @@ static void TestRefused(std::wstring const &mp4, std::wstring const &longPath)
 		Check(result != host::VideoImportResult::Done || clip.frameCount == 30, std::string("the MP4 named .wmv: refused, or read as what it is (") + host::VideoImport_Words(result) + ")");
 	}
 
-	result = host::VideoImport_Read(longPath, host::VideoImportFit::Fit, &clip, &why);
-	Check(result == host::VideoImportResult::TooLong && !why.empty(), std::string("182 s: refused as too long under the default 180 (") + host::VideoImport_Words(result) + "; " + why + ")");
+	// 182 s: past the old default of 180 s (refused by it until 2026-11-29, the owner's "remove the 180s limit now"), under the default 600 now. With the most
+	// given as 180 it is still refused as too long, so the refusal is proven through a real file's read; a file past 600 s is acceptance-video-mode-edges' (601 s)
+	result = host::VideoImport_Read(longPath, host::VideoImportFit::Fit, &clip, &why, 180);
+	Check(result == host::VideoImportResult::TooLong && !why.empty(), std::string("182 s with the most given as 180: refused as too long (") + host::VideoImport_Words(result) + "; " + why + ")");
 
 	host::VideoImportClip longer;
 
-	result = host::VideoImport_Read(longPath, host::VideoImportFit::Fit, &longer, &why, 200);
-	Check(result == host::VideoImportResult::Done && longer.frameCount == 182 * 15, std::string("the same with the most raised to 200 s: read, 2730 frames (") + host::VideoImport_Words(result) + ", " +
+	result = host::VideoImport_Read(longPath, host::VideoImportFit::Fit, &longer, &why);
+	Check(result == host::VideoImportResult::Done && longer.frameCount == 182 * 15, std::string("the same under the default 600 s: read, 2730 frames (") + host::VideoImport_Words(result) + ", " +
 		std::to_string(longer.frameCount) + ")");
 
 	Check(host::VideoImport_ReadBytes(std::vector<uint8_t>(), L"video/mp4", host::VideoImportFit::Fit, &clip, &why) == host::VideoImportResult::BadCall, "no bytes: BadCall");
