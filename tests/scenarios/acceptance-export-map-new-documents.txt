@@ -1,0 +1,16 @@
+# ACCEPTANCE (red first; Dietrich 2026-11-28, a bug of mine in published alpha.8, found by acceptance-plugin-map): EXPORT MAP ON A NEW PLAYER'S PC. Export map writes into
+# the folder for copies, <Documents>\AVP_OpenInteng\Export\<level>. A new player who has never used Save a copy, a screenshot or Write C File has no
+# Documents\AVP_OpenInteng yet, and Export map never made it: NewFile_Save makes only the folders below it, so every export was refused, "Not exported:
+# couldn't make the folder Export (Windows error 3)". Now Export map makes the folder for copies first, as every other writer into it does (MakeTheCopiesFolder).
+# THE RUN: a Documents folder of its own, made EMPTY first (-documents, taken only by a hidden run), Invasion opened, File > Export map...: the export is made, the
+# level in its avp_rifs\Custom. (acceptance-export-map never saw the bug: a test run's folder for copies is its own program folder, which is always there.)
+# RED on exe-cache/dbfb9a19.exe (bishop-int = alpha.8's export code): "Not exported: couldn't make the folder Export (Windows error 3)".
+make-level node -e "const fs=require('fs');fs.rmSync(process.argv[1],{recursive:true,force:true});fs.mkdirSync(process.argv[1])" "{exedir}new-documents"
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -documents "{exedir}new-documents"
+pictures off
+state
+verify node -e "const fs=require('fs');process.exit(fs.readdirSync(process.argv[1]).length===0?0:1)" "{exedir}new-documents"
+click-bar File > Export map...
+wait 2000
+expect-status Exported Invasion to AVP_OpenInteng\Export\Invasion
+verify node -e "process.exit(require('fs').statSync(process.argv[1]).size>0?0:1)" "{exedir}new-documents/AVP_OpenInteng/Export/Invasion/avp_rifs/Custom/Invasion.RIF"

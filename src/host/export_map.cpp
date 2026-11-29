@@ -10,6 +10,7 @@
 
 #include "editor_shared.h"       // statusWords, editedLevel, openLevelName, theGameFolder, theCopiesFolder
 #include "export_films.h"        // ExportFilms_Gather: the level's own message films (Vasquez)
+#include "export_map_name.h"     // ExportMap_LevelName: the level's own name, by the game's custom maps rule
 #include "level_chunks.h"        // FindEnvironmentChildren, FindChildren: the level's chunks by name
 #include "level_file.h"          // OpenLevelFile: Level, BuildLevel
 #include "level_file_name.h"     // LevelFileName_WhyRefused: the game's rule for a name from a level
@@ -277,33 +278,6 @@ namespace host
 
 	}
 
-	std::string ExportMap_LevelPart(std::string const &levelFile)
-	{
-		size_t const slash = levelFile.find_last_of("\\/");
-		std::string name = slash == std::string::npos ? levelFile : levelFile.substr(slash + 1);
-
-		if (name.size() >= 4 && _stricmp(name.c_str() + name.size() - 4, ".rif") == 0)
-		{
-			name.resize(name.size() - 4);
-		}
-
-		std::string part;
-
-		for (char c : name)
-		{
-			if (part.size() == 25)
-			{
-				break;
-			}
-
-			bool const plain = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
-
-			part += plain ? c : '_';
-		}
-
-		return part;
-	}
-
 	void ExportMap_Run()
 	{
 		if (!editedLevel || !editedLevel->Level() || openLevelName.empty())
@@ -325,11 +299,23 @@ namespace host
 			return;
 		}
 
-		std::string const level = ExportMap_LevelPart(openLevelName);
+		// THE FOLDER FOR COPIES ITSELF, made when it isn't there yet and held to be a plain folder, as every other writer into it makes it first (MakeTheCopiesFolder:
+		// Save a copy, Write C File, the lights' and strategies' writes). NewFile_Save below makes only the folders BELOW it, so on a new player's PC, with no
+		// Documents\AVP_OpenInteng yet, every export was refused: "couldn't make the folder Export (Windows error 3)" (alpha.8; found 11-28 by acceptance-plugin-map)
+		std::string const copiesWhy = MakeTheCopiesFolder();
 
-		if (level.empty())
+		if (!copiesWhy.empty())
 		{
-			statusWords = "Export map: the level's file name leaves nothing to name its folder by";
+			statusWords = ("Not exported: " + copiesWhy).c_str();
+			return;
+		}
+
+		// THE LEVEL'S OWN NAME, as the game's custom maps will list it, or nothing written (the owner 11-28: "The game's rule, never rename"; export_map_name.h)
+		std::string level, nameWhy;
+
+		if (!ExportMap_LevelName(openLevelName, &level, &nameWhy))
+		{
+			statusWords = ("Not exported: " + nameWhy).c_str();
 			return;
 		}
 

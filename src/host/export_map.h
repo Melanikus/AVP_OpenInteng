@@ -48,7 +48,6 @@ namespace host
 	// File > Export map...: the open level's tree (above). The status line says where it went and what it holds, or why not
 	void ExportMap_Run();
 
-	// The level's part of the tree's names: its file's last part without ".rif" (any capitals), each letter but A-Z a-z 0-9 '_' made '_', at most 25 of them;
-	// empty when nothing is left
-	std::string ExportMap_LevelPart(std::string const &levelFile);
+	// The level's name for the tree's names is the level's own, by the game's custom maps rule, or the export is refused: export_map_name.h ExportMap_LevelName
+	// (it was cut to 25 letters, each but A-Z a-z 0-9 '_' made '_', until 11-28)
 }

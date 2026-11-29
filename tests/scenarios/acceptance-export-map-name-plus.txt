@@ -1,0 +1,14 @@
+# ACCEPTANCE (red first; Dietrich 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP REFUSES A NAME THE GAME'S CUSTOM
+# MAPS WOULDN'T TAKE, saying why, and writes nothing (custom_map_name.h: only letters, digits, spaces, _ - ( )). This one: "tom+jerry", a '+', which Open
+# Inteng opens (level_file_name.h takes + & @ too) but the game's custom maps leave out. A copy of stock Invasion under that name is opened by a double-click.
+# RED on exe-cache/d73b6153.exe (bishop-int: Export map made the '+' into '_' and exported it as "tom_jerry").
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF "{exedir}maps" "tom+jerry"
+start-args "{exedir}maps\tom+jerry.rif"
+pictures off
+state
+expect-field-has level tom+jerry
+verify node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" "{exedir}AVP_OpenInteng\Export"
+click-bar File > Export map...
+wait 2000
+expect-status Not exported: the level's name, tom+jerry, holds '+'
+verify node -e "process.exit(require('fs').existsSync(process.argv[1])?1:0)" "{exedir}AVP_OpenInteng\Export"

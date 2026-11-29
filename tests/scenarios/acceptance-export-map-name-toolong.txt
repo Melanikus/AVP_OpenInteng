@@ -1,0 +1,15 @@
+# ACCEPTANCE (red first; Dietrich 2026-11-28, the owner's ruling through Bishop: "The game's rule, never rename"): EXPORT MAP REFUSES A NAME THE GAME'S CUSTOM
+# MAPS WOULDN'T TAKE, saying why, and writes nothing (custom_map_name.h: at most 39 letters). This one: 40 letters, one past the game's 39. Open Inteng
+# opens it (its own rule takes up to 199, level_file_name.h); a copy of stock Invasion under that name is opened by a double-click (start-args).
+# RED on exe-cache/d73b6153.exe (bishop-int: Export map cut the name to its first 25 letters and exported it under that other name).
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF "{exedir}maps" "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+start-args "{exedir}maps\kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.rif"
+pictures off
+state
+expect-field-has level kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+verify node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" "{exedir}AVP_OpenInteng\Export"
+click-bar File > Export map...
+wait 2000
+expect-status Not exported: the level's name
+expect-status is 40 letters, more than the 39 the game's custom maps take
+verify node -e "process.exit(require('fs').existsSync(process.argv[1])?1:0)" "{exedir}AVP_OpenInteng\Export"
