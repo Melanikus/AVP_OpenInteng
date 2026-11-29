@@ -17013,7 +17013,7 @@ int main(int, char **)
 		FlyCamera const drawCamera = PlotPreviewView_Frame(camera, 0, 0, windowWidth, windowHeight);   // THE PLOT'S PREVIEW (plot_preview_view.h): its camera while the plot runs
 		PlotPreviewState_Line();
 		// the gizmo made again once this frame's camera is in, so it is drawn with the camera it was made from (gizmo_screen.h GizmoScreen_AfterEyes; the owner: it "flickers alot")
-		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaterGizmo_AfterEyes(); }, nullptr);   // the water gizmo after Drake's: his sends none of his own (water_gizmo.h)
+		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
 		KeepTheShownLocationsInPlay();   // an object the game's loader rolled onto another of its alternate locations is drawn where the level shows it (Alt Locations, above)
 		SayTheViewsPlacedObjects();      // the harness's viewobjects field (ViewObjectsProbe=1): every placed object's block in the view, after the keeper above
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);

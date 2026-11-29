@@ -17,5 +17,6 @@ bool WaypointGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOW
 bool WaypointGizmo_Pointer(int32_t x, int32_t y, bool shift);   // WM_MOUSEMOVE on the view: true while a drag has the pointer
 bool WaypointGizmo_Release();                                   // WM_LBUTTONUP: true when a drag ended (and was written), or the centre ball was clicked
 bool WaypointGizmo_Key(unsigned key, bool shift, bool ctrl);    // a key's first press: true when the gizmo took it (Esc while dragging, Ctrl+Z)
+void WaypointGizmo_AfterEyes();   // once the frame's camera is in, AFTER GizmoScreen_AfterEyes: its lines again, which that one's empty list took away
 void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, AFTER GizmoScreen_Frame: its lines (only while it shows, so Drake's are never wiped)
 void WaypointGizmo_StateLine();                                 // the harness's fields: boxgizmo, boxgizmopoints, boxgizmolast, waypointbox
