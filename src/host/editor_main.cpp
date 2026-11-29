@@ -9730,6 +9730,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (ShapePickerScreen_IsOpen()) { POINT const at = InThePanels(window, lParam); ShapePickerScreen_Hover(at.x, at.y); }   // the placement picker's tile under the pointer says what it is (typed placement)
 			if ((wParam & MK_LBUTTON) && ShapePickerScreen_IsOpen() && ShapePickerScreen_Drag(InThePanels(window, lParam).y)) { return 0; }   // the placement picker's scroll thumb held: the rows follow it
 			if (!(wParam & MK_LBUTTON)) { ShapePickerScreen_Release(); }   // the left button is up: a thumb still held (let go outside the window) is let go (Frost's SHOULD 1)
+			if (!(wParam & MK_LBUTTON)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
 
 			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
 			if (window == hWndMain && WaypointGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waypoint-box drag has the pointer
@@ -17381,7 +17382,7 @@ int main(int, char **)
 			GizmoScreen_StateLine();   // gizmo, gizmospace, gizmolast, gizmopoints
 			host::MovableLive_StateLine();   // currenticon: where the current thing was drawn (movable_live.h)
 			WaypointGizmo_StateLine();   // boxgizmo, boxgizmopoints, boxgizmolast, waypointbox
-			WaterGizmo_StateLine();   // water, watercurrent, watergizmo, waterlast, waterpoints, waterpicks (water_gizmo.h)
+			WaterGizmo_StateLine();   // water, watercurrent, watergizmo, waterlast, waterpoints (water_gizmo.h)
 			host::AutoPlotGrid_ProbeStateLine();   // autoplotgrid, autoplotways (only with AutoPlotProbe=1)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
 			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)

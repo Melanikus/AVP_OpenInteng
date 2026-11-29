@@ -110,9 +110,12 @@ function chunks(data, start, end, what, four) {
 	return list;
 }
 
+// <how many surfaces> [stock <1..5> <repeat> | texture <name> <repeat>]: the last two say what surface 1 must show (acceptance-water-look.txt); a name is
+// given exactly as the level holds it (one word: no spaces). None of them is a path.
 const countText = process.argv[2];
-if (process.argv.length !== 3 || !/^\d{1,2}$/.test(countText || '')) {
-	console.log('usage: check-water.js <how many surfaces, 0 to 64>, in a folder holding saved.rif');
+const wanted = process.argv.slice(3);
+if (!/^\d{1,2}$/.test(countText || '') || Number(countText) > 64 || !(wanted.length === 0 || (wanted.length === 3 && (wanted[0] === 'stock' || wanted[0] === 'texture') && /^\d{1,8}$/.test(wanted[2])))) {
+	console.log('usage: check-water.js <how many surfaces, 0 to 64> [stock <1..5> <repeat> | texture <name> <repeat>], in a folder holding saved.rif');
 	process.exit(2);
 }
 const saved = level('saved.rif');
@@ -150,6 +153,10 @@ records.forEach((r, i) => {
 		refuse('record ' + (i + 1) + ': stock_water ' + stock + ' is not 0 to ' + kWaterStockPictures);
 	}
 	console.log('check-water: surface ' + (i + 1) + ': x ' + n[0] + ' to ' + n[2] + ', z ' + n[1] + ' to ' + n[3] + ', height ' + n[4] + ', repeat ' + n[5] + ', ' + look);
+	if (i === 0 && wanted.length === 3) {
+		const wantLook = wanted[0] === 'stock' ? 'stock water ' + wanted[1] : 'texture ' + wanted[1];
+		if (look !== wantLook || n[5] !== Number(wanted[2])) refuse('surface 1 shows ' + look + ' every ' + n[5] + ', not ' + wantLook + ' every ' + wanted[2]);
+	}
 });
 
 console.log('check-water: PASSED: ' + top.length + ' top chunks, AVPXDATA the last and the only one, with ' + records.length + ' water surface(s)');

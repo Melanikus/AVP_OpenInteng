@@ -3,10 +3,13 @@
 
 #include <windows.h>
 
+#include <ctype.h>
 #include <math.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
+#include <set>
 #include <string>
 #include <vector>
 
@@ -14,6 +17,7 @@
 #include "gizmo.h"
 #include "inteng_menus.h"      // kIntengScreens: which screen is shown
 #include "level_file.h"
+#include "level_chunks.h"       // FindEnvironmentChildren
 #include "level_objects.h"
 #include "menu_bar.h"
 #include "panel_paint.h"        // PanelPaint_SafeText: a texture's name is the level's, hostile text
@@ -25,6 +29,8 @@
 #include "text_scale.h"
 #include "water_gizmo.h"
 #include "avpx_water.h"
+#include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
+#include "dialogs.h"            // Dialogs_Form: the surface's own window
 #include "water_surface_gizmo.h"
 #include "world_overlay.h"
 
@@ -38,6 +44,7 @@ namespace
 	unsigned readChanges = ~0u, readGeneration = 0;
 
 	int32_t current = -1;    // the current surface's number in the list, -1 for none
+	bool ownWrite = false;   // the level was swapped by this file's own write (WriteAll): the current surface stays current through it
 
 	// what the last frame drew: the hits and the drags use exactly that
 	bool shown = false;
@@ -98,6 +105,37 @@ namespace
 		return "texture " + host::PanelPaint_SafeText(s.texture);
 	}
 
+	// A repeat in metres, as the window shows it and takes it: 16000 is "16", 4500 "4.5", 64 "0.064"
+	std::string Metres(int32_t mm)
+	{
+		std::string whole = std::to_string((long long)(mm / 1000));
+		int32_t const part = mm % 1000;
+
+		if (part == 0)
+		{
+			return whole;
+		}
+
+		char three[8];
+
+		_snprintf_s(three, sizeof(three), _TRUNCATE, "%03d", (int)part);
+
+		std::string decimals = three;
+
+		while (!decimals.empty() && decimals.back() == '0')
+		{
+			decimals.pop_back();
+		}
+
+		return whole + "." + decimals;
+	}
+
+	// The look and its repeat, for the status line: "stock water 4 (Derelict's), every 16 m", "texture <name>, stretched once"
+	std::string LookWords(host::WaterSurface const &s)
+	{
+		return Look(s) + ", " + (s.textureRepeat == 0 ? std::string("stretched once") : "every " + Metres(s.textureRepeat) + " m");
+	}
+
 	std::string Words(host::WaterSurface const &s)
 	{
 		return "x " + std::to_string((long long)s.xMin) + " to " + std::to_string((long long)s.xMax) + ", z " + std::to_string((long long)s.zMin) + " to " +
@@ -127,6 +165,13 @@ namespace
 		if (readFor == open && readChanges == open->Changes() && readGeneration == open->Generation())
 		{
 			return;
+		}
+
+		// another level, or a level swapped by any edit but this file's own (Vasquez's NIT 1 on 5c1b5865): the number would name another surface, so none is current
+		if (!ownWrite && (readFor != open || readGeneration != open->Generation()))
+		{
+			current = -1;
+			undoReady = false;
 		}
 
 		lastRead = host::WaterRead();
@@ -188,7 +233,9 @@ namespace
 		}
 
 		LoadTheObjectListAgain();
+		ownWrite = true;
 		Refresh();
+		ownWrite = false;
 		return true;
 	}
 
@@ -332,8 +379,10 @@ void WaterGizmo_Create()
 	made.zMin = z - half;
 	made.zMax = z + half;
 	made.y = y;
-	made.textureRepeat = 0;   // stretched once over the surface, as stock water is (Frost's table)
-	made.stockWater = 1;      // AvPx's own stock water picture 1, the fall's stream: it draws on any level, with no texture of the level's needed
+	// what the owner played and liked (11-29: "Just awesome"; Bishop's order for alpha.10, "default 16 m, Derelict's scale"): AvPx's own stock water 4, Derelict's,
+	// every 16 m. A stock picture draws on any level, with no texture of the level's needed; Object > Edit picks another
+	made.textureRepeat = 16000;
+	made.stockWater = 4;
 	made.texture.clear();
 
 	if (!host::WaterSurface_Usable(made))
@@ -354,8 +403,266 @@ void WaterGizmo_Create()
 	MakeCurrent((int32_t)all.size() - 1);
 	undoReady = false;
 	last = "made";
-	Say(Name(current) + " made ahead of the view (" + Words(made) + ", " + Look(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
-		"height), its centre ball to slide it; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
+	Say(Name(current) + " made ahead of the view (" + Words(made) + ", " + LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
+		"height), its centre ball to slide it; Object > Edit picks its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
+}
+
+namespace
+{
+	char const *const kStockWords[] = { "the fall's stream", "Invasion's pool", "Invasion's shaft", "Derelict's", "Colony's" };   // stock_water 1 to 5 (Frost's table)
+	int32_t const kStockRows = (int32_t)(sizeof(kStockWords) / sizeof(kStockWords[0]));
+	static_assert(sizeof(kStockWords) / sizeof(kStockWords[0]) == (size_t)host::kWaterStockPictures, "a name for each of AvPx's stock water pictures");
+
+	// The level's own pictures for the window: every name of REBENVDT > BMPNAMES that AVPXWATR can hold (AvPx's rule, avpx_water.h: 1 to 127 printable
+	// letters), once each (any capitals), in the level's order, as Export map lists them. AvPx checks the name again at load.
+	std::vector<std::string> LevelPictures(File_Chunk *level)
+	{
+		std::vector<std::string> names;
+		std::set<std::string> seen;
+		std::vector<Chunk *> lists;
+
+		if (!level)
+		{
+			return names;
+		}
+
+		host::FindEnvironmentChildren(level, "BMPNAMES", &lists);
+
+		for (Chunk *c : lists)
+		{
+			Chunk_With_BMPs *const list = dynamic_cast<Chunk_With_BMPs *>(c);
+
+			if (!list)
+			{
+				continue;
+			}
+
+			for (LIF<BMP_Name> i(&list->bmps); !i.done(); i.next())
+			{
+				char const *const name = i().filename;
+				host::WaterSurface probe;
+
+				probe.xMax = probe.zMax = 1;
+				probe.texture = name ? std::string(name, strnlen(name, host::kWaterTextureBytes)) : std::string();
+
+				std::string lower = probe.texture;
+
+				for (char &ch : lower)
+				{
+					ch = (char)tolower((unsigned char)ch);
+				}
+
+				if (host::WaterSurface_Usable(probe) && seen.insert(lower).second)
+				{
+					names.push_back(probe.texture);
+				}
+			}
+		}
+
+		return names;
+	}
+
+	// The repeat typed in metres (a comma taken as the decimal point, as this PC writes numbers): false when it is no number, or no repeat AVPXWATR holds (0, or
+	// kWaterShortestRepeat to kWaterMostPlace millimetres: Drake's avpx_water.h)
+	bool ReadRepeat(std::string typed, int32_t *mm)
+	{
+		for (char &ch : typed)
+		{
+			ch = ch == ',' ? '.' : ch;
+		}
+
+		size_t a = 0, b = typed.size();
+
+		while (a < b && isspace((unsigned char)typed[a]))
+		{
+			a++;
+		}
+
+		while (b > a && isspace((unsigned char)typed[b - 1]))
+		{
+			b--;
+		}
+
+		std::string const text = typed.substr(a, b - a);
+
+		if (text.empty() || text.size() > 20)
+		{
+			return false;
+		}
+
+		char *end = nullptr;
+		double const metres = strtod(text.c_str(), &end);
+
+		// a number, whole, not below 0 and not past the bound (judged before the multiplication, so nothing overflows; /fp:fast: NaN fails every compare here too)
+		if (!end || *end != 0 || !(metres >= 0.0 && metres <= (double)host::kWaterMostPlace / 1000.0))
+		{
+			return false;
+		}
+
+		int32_t const made = (int32_t)floor(metres * 1000.0 + 0.5);
+
+		if (made != 0 && (made < host::kWaterShortestRepeat || made > host::kWaterMostPlace))
+		{
+			return false;
+		}
+
+		*mm = made;
+		return true;
+	}
+
+	// THE SURFACE'S OWN WINDOW (Object > Edit; Bishop's order for alpha.10): its picture, one of AvPx's five stock waters by name or one of the level's own
+	// pictures, and its repeat in metres (0: stretched once). OK writes it (the game's loader checking it), with one step of Ctrl+Z; a repeat AVPXWATR can't
+	// hold is refused in words and the window opens again as it was typed; Cancel changes nothing. picked and typed: the window as it is opened again (-1, "":
+	// the surface's own)
+	void OpenLook(int32_t index, int32_t picked, std::string const &typed)
+	{
+		Refresh();
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		if (!open || index < 0 || index >= (int32_t)surfaces.size())
+		{
+			return;
+		}
+
+		host::WaterSurface const before = surfaces[(size_t)index];
+		std::vector<std::string> names = LevelPictures(open->Level());
+		host::DialogWidget picture;
+
+		picture.type = host::DialogWidgetType::Combo;
+
+		for (int32_t k = 0; k < kStockRows; k++)
+		{
+			picture.items.push_back("Stock " + std::to_string((long long)k + 1) + ": " + kStockWords[k]);
+		}
+
+		// a texture the level's list doesn't hold (written by another tool) keeps its own row, so OK never changes it unasked
+		bool const own = before.stockWater == 0;
+		size_t at = names.size();
+
+		for (size_t k = 0; own && k < names.size() && at == names.size(); k++)
+		{
+			at = names[k] == before.texture ? k : at;
+		}
+
+		bool const notListed = own && at == names.size();
+
+		if (notListed)
+		{
+			names.push_back(before.texture);
+		}
+
+		for (size_t k = 0; k < names.size(); k++)
+		{
+			picture.items.push_back("Level: " + host::PanelPaint_SafeText(names[k]) + (notListed && k + 1 == names.size() ? " (not in the level's list)" : ""));
+		}
+
+		picture.selected = picked >= 0 && picked < (int32_t)picture.items.size() ? picked : (own ? kStockRows + (int32_t)at : before.stockWater - 1);
+		picture.text = picture.selected >= 0 && picture.selected < (int32_t)picture.items.size() ? picture.items[(size_t)picture.selected] : std::string();   // the box shows its words
+		picture.listRows = 12;
+		picture.box = { 170, 12, 330, 18 };
+
+		host::DialogWidget pictureLabel, repeatLabel, repeat, ok, cancel;
+		host::DialogFormSpec spec;
+
+		pictureLabel.type = host::DialogWidgetType::Label;
+		pictureLabel.text = "Water picture";
+		pictureLabel.box = { 12, 12, 150, 18 };
+		repeatLabel.type = host::DialogWidgetType::Label;
+		repeatLabel.text = "Repeat every (m, 0: stretched once)";
+		repeatLabel.box = { 12, 40, 250, 18 };
+		repeat.type = host::DialogWidgetType::Edit;
+		repeat.text = picked >= 0 ? typed : Metres(before.textureRepeat);
+		repeat.most = 20;
+		repeat.box = { 270, 40, 100, 18 };
+		ok.type = host::DialogWidgetType::Button;
+		ok.text = "OK";
+		ok.answer = host::kDialogOk;
+		ok.box = { 150, 76, 100, 22 };
+		cancel.type = host::DialogWidgetType::Button;
+		cancel.text = "Cancel";
+		cancel.answer = host::kDialogEscape;
+		cancel.box = { 270, 76, 100, 22 };
+		spec.title = Name(index);
+		spec.width = 520;
+		spec.height = 116;
+		spec.widgets = { pictureLabel, picture, repeatLabel, repeat, ok, cancel };
+
+		host::Dialogs_Form(spec, [index, before, names](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		{
+			if (answer != host::kDialogOk)
+			{
+				Say(Name(index) + ": not changed");
+				return;
+			}
+
+			int32_t row = -1;
+			std::string typed;
+
+			for (host::DialogWidget const &w : widgets)
+			{
+				row = w.type == host::DialogWidgetType::Combo && row < 0 ? w.selected : row;
+				typed = w.type == host::DialogWidgetType::Edit ? w.text : typed;
+			}
+
+			Refresh();
+
+			if (index >= (int32_t)surfaces.size() || !Same(surfaces[(size_t)index], before))
+			{
+				Say(Name(index) + ": not changed: the level's water changed while its window was open");
+				return;
+			}
+
+			int32_t mm = 0;
+
+			if (row < 0 || row >= kStockRows + (int32_t)names.size() || !ReadRepeat(typed, &mm))
+			{
+				Say(Name(index) + ": not changed: the repeat is 0 (stretched once) or from 0.064 to 16777.216 m, and a picture is picked");
+				OpenLook(index, row, typed);
+				return;
+			}
+
+			host::WaterSurface made = before;
+
+			made.stockWater = row < kStockRows ? row + 1 : 0;
+			made.texture = row < kStockRows ? std::string() : names[(size_t)(row - kStockRows)];
+			made.textureRepeat = mm;
+
+			if (Same(made, before))
+			{
+				Say(Name(index) + ": not changed (" + LookWords(made) + ")");
+				return;
+			}
+
+			std::vector<host::WaterSurface> all = surfaces;
+
+			all[(size_t)index] = made;
+
+			if (WriteAll(all, Name(index)))
+			{
+				undoReady = true;
+				undoIndex = index;
+				undoBefore = before;
+				undoAfter = made;
+				last = "look";
+				Say(Name(index) + ": " + LookWords(made) + " (Ctrl+Z takes it back)");
+			}
+		});
+	}
+}
+
+bool WaterGizmo_Edit()
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	GiveUp();
+	OpenLook(current, -1, std::string());
+	return true;
 }
 
 bool WaterGizmo_Delete()
@@ -634,6 +941,14 @@ bool WaterGizmo_Release()
 	return true;
 }
 
+void WaterGizmo_ButtonUp()
+{
+	if (dragging)
+	{
+		WaterGizmo_Release();   // as a release: written where it was last shown
+	}
+}
+
 bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
@@ -726,12 +1041,8 @@ void WaterGizmo_StateLine()
 		}
 	}
 
-	StateLine_Add("waterpoints", points);
-
-	// each surface's cross, where a click makes it current: "number x y" in the window's pixels, for those on the view
-	std::string picks;
-
-	if (haveCamera && OnPlacement())
+	// and each OTHER surface's cross, where a click makes it current: "pick <n> x y" in the window's pixels (Vasquez's SHOULD 2: drag-gizmo pick <n> 0 0 presses it)
+	if (haveCamera && OnPlacement() && !dragging)
 	{
 		for (size_t i = 0; i < surfaces.size(); i++)
 		{
@@ -740,12 +1051,14 @@ void WaterGizmo_StateLine()
 
 			host::WaterGizmo_Middle(surfaces[i], Scale(), middle);
 
-			if (WindowPixel(middle, &wx, &wy, &px, &py))
+			if ((int32_t)i != current && WindowPixel(middle, &wx, &wy, &px, &py))
 			{
-				picks += (picks.empty() ? "" : "|") + std::to_string((long long)i + 1) + " " + std::to_string((long long)wx) + " " + std::to_string((long long)wy);
+				points += (points.empty() ? "" : "|") + std::string("pick ") + std::to_string((long long)i + 1) + " " + std::to_string((long long)wx) + " " +
+					std::to_string((long long)wy);
 			}
 		}
 	}
 
-	StateLine_Add("waterpicks", picks);
+	StateLine_Add("waterpoints", points);
+
 }

@@ -8,7 +8,9 @@
 //   pick then), and a pick of anything else (an object, a module, a special object) makes none current.
 // - The current surface gets its gizmo (water_surface_gizmo.h): the arrows, the centre ball, four edge and four corner handles. A drag shows the surface live as it
 //   goes (nothing written yet); the release WRITES it; Esc while dragging puts it back; Ctrl+Z takes the last written edit back (one step); Shift snaps.
-// - Object > Delete takes the current surface away (editor_main.cpp DeleteTheSelectedObject asks WaterGizmo_Delete first).
+// - Object > Edit opens the current surface's own window: its picture (AvPx's five stock waters by name, or one of the level's own pictures) and its repeat in
+//   metres (special_windows.cpp SpecialRunCommand asks WaterGizmo_Edit first). Object > Delete takes it away (editor_main.cpp DeleteTheSelectedObject asks
+//   WaterGizmo_Delete first).
 // Nothing shows while the split screen, the placement picker, a dialog, prompt, menu or pop-up is open, the three views are up, F flies an object, or one of the
 // modal waits holds the frame (Insert's zoom, Scroll Lock's pick, Move rel. to poly's), as Drake's gizmo (gizmo_screen.h).
 // Each function is one line in editor_main.cpp, BEFORE Frost's WaypointGizmo_ one of the same kind (on its own screen each takes nothing). The pointer is in the
@@ -24,11 +26,13 @@
 #include "track_view.h"
 
 void WaterGizmo_Create();                                    // Object Placement's Create > Water Surface (AvPx)
+bool WaterGizmo_Edit();                                      // Object > Edit: true when a current surface took it (its own window: its picture and repeat)
 bool WaterGizmo_Delete();                                    // Object > Delete: true when a current surface took it (taken away, or the words say why not)
 bool WaterGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a surface's cross took the press (nothing else picks)
 bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift);   // WM_MOUSEMOVE on the view: true while a drag has the pointer
 bool WaterGizmo_Release();                                   // WM_LBUTTONUP: true when a drag ended (and was written)
+void WaterGizmo_ButtonUp();                                  // WM_MOUSEMOVE with the left button up: a drag let go outside the window ends there (Vasquez's SHOULD 1)
 bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl);    // a key's first press: true when the gizmo took it (Esc while dragging, Ctrl+Z)
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, AFTER GizmoScreen_Frame: the gizmo's lines (only while a surface is current)
 void WaterGizmo_AddOutlines(host::PickCamera const &camera, std::vector<host::TrackLine> *lines);   // Object Placement's world lines (editor_main.cpp AddSpecialMarkers)
-void WaterGizmo_StateLine();                                 // the harness's fields: water, watercurrent, watergizmo, waterlast, waterpoints, waterpicks
+void WaterGizmo_StateLine();                                 // the harness's fields: water, watercurrent, watergizmo, waterlast, waterpoints (handles, and "pick <n>" crosses)
