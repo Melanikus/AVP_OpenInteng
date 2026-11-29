@@ -12,6 +12,7 @@
 namespace host
 {
 	char const kShapesScannedSection[] = "ShapesScanned";
+	char const kShapesDeclinedSection[] = "ShapesDeclined";
 
 	namespace
 	{
@@ -70,8 +71,9 @@ namespace host
 		return safe.size() > kShapesScannedMostName ? safe.substr(0, kShapesScannedMostName) : safe;
 	}
 
-	ShapesScannedList ShapesScanned_Read(std::string const &ini)
+	ShapesScannedList ShapesScanned_Read(std::string const &ini, char const *section)
 	{
+		std::string const wanted = Lower(section ? section : kShapesScannedSection);
 		ShapesScannedList list;
 		std::set<std::string> seen;
 		bool inSection = false;
@@ -90,12 +92,12 @@ namespace host
 			{
 				if (inSection)
 				{
-					break;   // the first [ShapesScanned] is the one read, as Windows reads the first
+					break;   // the first [ShapesScanned] (or the section asked) is the one read, as Windows reads the first
 				}
 
 				size_t const close = words.find(']');
 
-				inSection = close != std::string::npos && Lower(Trimmed(words.substr(1, close - 1))) == Lower(kShapesScannedSection);
+				inSection = close != std::string::npos && Lower(Trimmed(words.substr(1, close - 1))) == wanted;
 				list.present = list.present || inSection;
 				continue;
 			}
@@ -145,16 +147,18 @@ namespace host
 		return false;
 	}
 
-	bool ShapesScanned_Write(std::string const &ini, std::vector<ShapesScannedEntry> const &entries, std::string *out)
+	bool ShapesScanned_Write(std::string const &ini, std::vector<ShapesScannedEntry> const &entries, std::string *out, char const *section)
 	{
 		if (!out || entries.size() > kShapesScannedMost)
 		{
 			return false;
 		}
 
+		bool const declined = section && Lower(section) == Lower(kShapesDeclinedSection);
 		std::vector<std::string> lines;
 
-		lines.push_back("; the maps Open Inteng has searched for object shapes (it writes this list; a map not on it is searched at the next start)");
+		lines.push_back(declined ? "; the maps whose shapes you chose not to load (Open Inteng never copies them; delete a line to be asked again)" :
+			"; the maps Open Inteng has searched for object shapes (it writes this list; a map of Rebellion's not on it is searched at the next start)");
 
 		for (ShapesScannedEntry const &entry : entries)
 		{
@@ -166,6 +170,6 @@ namespace host
 			lines.push_back(Lower(entry.sha256) + "=" + ShapesScanned_Name(entry.name));
 		}
 
-		return FirstLaunch_IniWithSection(ini, kShapesScannedSection, lines, out);
+		return FirstLaunch_IniWithSection(ini, declined ? kShapesDeclinedSection : kShapesScannedSection, lines, out);
 	}
 }

@@ -1,0 +1,24 @@
+# PROOF (Drake 2026-11-29; the owner's disclaimer, director/spec-shapes-disclaimer.md): a map NOT BY REBELLION (its bytes aren't Steam's own), opened,
+# asks before its new shape is copied: "Open Inteng will index this map's shapes ...", Continue / Don't load this map's shapes. Here Don't load: nothing
+# is copied from it, and the answer is remembered by the map's SHA-256 in the ini's [ShapesDeclined] list (part 2, #ini-keep: the reopen asks nothing).
+# The map is made fresh by make_shape_maps from the data copy's Statue.RIF (one shape's first point moved 1 mm: exactly one shape stock has nowhere), so
+# the repository holds no map. The shard's data copy has no shape_rifs, so the FOUND form opens first: Yes searches Rebellion's maps only.
+# changes-data
+#ini ShapesInTests=1
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shapes-maker/make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 20000 shapes (the form is open)
+expect-dialog Open Inteng
+click-button Yes
+# the disclaimer, when the search reaches the map opened (one map a frame)
+wait-moving 120000 shapes disclaimer open
+expect-field-has shapes Statue-onenew.rif, 1 new shape
+expect-dialog Open Inteng
+expect-field-has dialogbuttons Continue
+expect-field-has dialogbuttons Don't_load_this_map's_shapes
+picture 1
+click-button Don't_load_this_map's_shapes
+wait-moving 120000 shapes done;
+expect-no-dialog
+expect-field-has status 1 map's shapes not loaded, as you chose

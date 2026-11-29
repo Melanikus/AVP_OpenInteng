@@ -1,0 +1,9 @@
+# PROOF (Drake 2026-11-29), part 2 of acceptance-shapes-disclaimer-1 (#ini-keep: right after it, in the same shard, on the same data copy and the ini part 1
+# wrote): the same map opened again. Part 1's Don't load put its SHA-256 on [ShapesDeclined], so it asks nothing and copies nothing (the owner: remembered
+# per map; deleting its line asks again).
+#ini-keep
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 60000 shapes done;
+expect-field shapes done; 0 new maps scanned, 0 new shapes in shape_rifs
+expect-no-dialog

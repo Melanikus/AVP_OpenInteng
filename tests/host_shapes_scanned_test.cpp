@@ -93,8 +93,8 @@ static void TheWriting()
 	std::string out;
 
 	Check(ShapesScanned_Write(shipped, entries, &out) && out.compare(0, shipped.size(), shipped) == 0 &&
-		out.substr(shipped.size()) == "[ShapesScanned]\r\n; the maps Open Inteng has searched for object shapes (it writes this list; a map not on it is searched at the "
-		"next start)\r\n" + Sha(1) + "=Genshd1.RIF\r\n" + std::string(64, 'b') + "=Derelict.RIF\r\n", "the zip's ini: the section added at its end, every byte before "
+		out.substr(shipped.size()) == "[ShapesScanned]\r\n; the maps Open Inteng has searched for object shapes (it writes this list; a map of Rebellion's not on it is searched "
+		"at the next start)\r\n" + Sha(1) + "=Genshd1.RIF\r\n" + std::string(64, 'b') + "=Derelict.RIF\r\n", "the zip's ini: the section added at its end, every byte before "
 		"it kept, CRLF, the key in small letters");
 
 	ShapesScannedList back = ShapesScanned_Read(out);
@@ -102,7 +102,7 @@ static void TheWriting()
 
 	std::string const between = "[Editor]\nAutoPlot=1\n\n[ShapesScanned]\n; mine\n" + Sha(9) + "=old.rif\n\n\n[Other]\nX=1\n";
 	Check(ShapesScanned_Write(between, entries, &out) && out == "[Editor]\nAutoPlot=1\n\n[ShapesScanned]\n; the maps Open Inteng has searched for object shapes (it writes "
-		"this list; a map not on it is searched at the next start)\n" + Sha(1) + "=Genshd1.RIF\n" + std::string(64, 'b') + "=Derelict.RIF\n\n\n[Other]\nX=1\n",
+		"this list; a map of Rebellion's not on it is searched at the next start)\n" + Sha(1) + "=Genshd1.RIF\n" + std::string(64, 'b') + "=Derelict.RIF\n\n\n[Other]\nX=1\n",
 		"a section between others: its lines replaced, the empty lines after it and the next section kept, LF kept");
 
 	Check(FirstLaunch_IniWithSection("[ShapesScanned]", "ShapesScanned", { "a=1" }, &out) && out == "[ShapesScanned]\r\na=1\r\n",
@@ -163,11 +163,32 @@ static void TheBounds()
 		"section's header; a '[' later in a line is fine");
 }
 
+// THE MAPS DECLINED (the owner's disclaimer, 2026-11-28: "Remember per map"): a section of its own, read and written by the same rules, never mixed with the other
+static void TheDeclined()
+{
+	std::string const both = "[ShapesScanned]\n" + Sha(1) + "=Genshd1.RIF\n[ShapesDeclined]\n" + Sha(2) + "=Mine.rif\nnot a key\n";
+	ShapesScannedList const scanned = ShapesScanned_Read(both);
+	ShapesScannedList const declined = ShapesScanned_Read(both, kShapesDeclinedSection);
+
+	Check(scanned.entries.size() == 1 && scanned.entries[0].sha256 == Sha(1) && scanned.refused.empty(), "[ShapesScanned] read alone: Genshd1, nothing of the other section");
+	Check(declined.present && declined.entries.size() == 1 && declined.entries[0].sha256 == Sha(2) && declined.entries[0].name == "Mine.rif" &&
+		declined.refused.size() == 1, "[ShapesDeclined] read alone: Mine.rif, and its line that isn't a key not taken (hostile, as the other's)");
+	Check(!ShapesScanned_Read("[ShapesScanned]\n" + Sha(1) + "=a\n", kShapesDeclinedSection).present, "no [ShapesDeclined]: not present");
+
+	std::string out;
+
+	Check(ShapesScanned_Write(both, { { Sha(2), "Mine.rif" }, { Sha(3), "Theirs.rif" } }, &out, kShapesDeclinedSection) &&
+		out == "[ShapesScanned]\n" + Sha(1) + "=Genshd1.RIF\n[ShapesDeclined]\n; the maps whose shapes you chose not to load (Open Inteng never copies them; delete a line "
+		"to be asked again)\n" + Sha(2) + "=Mine.rif\n" + Sha(3) + "=Theirs.rif\n", "written: its own comment, its lines replaced, [ShapesScanned] kept byte for byte");
+	Check(ShapesScanned_Read(out).entries.size() == 1 && ShapesScanned_Read(out, kShapesDeclinedSection).entries.size() == 2, "and read back: one searched, two declined");
+}
+
 int main()
 {
 	TheReading();
 	TheWriting();
 	TheBounds();
+	TheDeclined();
 
 	printf("checks %d; failed %d\n", checksRun, checksFailed);
 	return checksFailed ? 1 : 0;

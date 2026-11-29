@@ -5,7 +5,8 @@
 //
 // THE LIST is a section of its own, [ShapesScanned], one map a line: "<its SHA-256, 64 small hex letters>=<the file it was found as>" (the name is for people
 // reading the ini; the SHA-256 is what counts: a changed map has another one, so it is searched again). Its being there at all means the player said Yes to
-// the first search (the setup form): from then on a map not on it is searched without asking. "Not now" writes nothing (the owner: "Ask again next start").
+// the first search (the setup form): from then on a map of Rebellion's not on it is searched without asking (any other map asks first, when it is opened:
+// shapes_trigger.h, the owner's disclaimer of 2026-11-28). "Not now" writes nothing (the owner: "Ask again next start").
 // HOSTILE: anyone can write the ini. A line that isn't a 64-hex key, a repeat, or one past kShapesScannedMost is not taken (and named once, so the editor can
 // say it); a name is kept to the editor's safe text rule when written. The section is the editor's own: writing it replaces its lines, every other byte of
 // the file kept (first_launch_ui.h FirstLaunch_IniWithSection).
@@ -22,6 +23,11 @@ namespace host
 	size_t const kShapesScannedMostName = 64;      // a name kept on the list: at most 64 bytes, after the safe text rule (Vasquez's review)
 	size_t const kShapesScannedMostRefused = 16;   // the section's lines not taken that are named; any more are only counted (refusedMore)
 	extern char const kShapesScannedSection[];   // "ShapesScanned"
+	// THE MAPS WHOSE SHAPES THE PLAYER DECLINED (the owner, 2026-11-28, director/spec-shapes-disclaimer.md: a map not by Rebellion asks before its shapes are copied,
+	// "Continue" or "Don't load this map's shapes", remembered per map): a section of its own, [ShapesDeclined], kept by the same rules as [ShapesScanned] (the
+	// Read and Write below, given this section). A map on it is never searched and never asked again; a changed map has another SHA-256, so it asks again.
+	// Deleting its line asks again (there is no menu to undo a "Don't load" yet)
+	extern char const kShapesDeclinedSection[];  // "ShapesDeclined"
 
 	struct ShapesScannedEntry
 	{
@@ -38,8 +44,8 @@ namespace host
 		size_t refusedMore = 0;                     // lines not taken past those
 	};
 
-	// The list, read from the ini's text (its first [ShapesScanned] section, any case; ';' lines are comments)
-	ShapesScannedList ShapesScanned_Read(std::string const &ini);
+	// The list, read from the ini's text (its first [ShapesScanned] section, or the section given: kShapesDeclinedSection; any case; ';' lines are comments)
+	ShapesScannedList ShapesScanned_Read(std::string const &ini, char const *section = kShapesScannedSection);
 
 	// A file's name as the list keeps it: the safe text rule, then at most kShapesScannedMostName bytes (the trigger and the reader both keep names by it)
 	std::string ShapesScanned_Name(std::string const &name);
@@ -47,7 +53,8 @@ namespace host
 	// Whether a map's SHA-256 (any case) is on the list
 	bool ShapesScanned_Has(ShapesScannedList const &list, std::string const &sha256);
 
-	// The ini's text with its [ShapesScanned] section holding exactly these entries (a comment line first, then one line each), every other byte of the file
-	// kept. False, with *out untouched, for more than kShapesScannedMost entries or one whose SHA-256 isn't 64 hex letters
-	bool ShapesScanned_Write(std::string const &ini, std::vector<ShapesScannedEntry> const &entries, std::string *out);
+	// The ini's text with its [ShapesScanned] section (or the section given: kShapesDeclinedSection) holding exactly these entries (a comment line first, then
+	// one line each), every other byte of the file kept. False, with *out untouched, for more than kShapesScannedMost entries or one whose SHA-256 isn't 64 hex
+	// letters
+	bool ShapesScanned_Write(std::string const &ini, std::vector<ShapesScannedEntry> const &entries, std::string *out, char const *section = kShapesScannedSection);
 }

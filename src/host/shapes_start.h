@@ -44,9 +44,10 @@ namespace host
 	bool ShapesStart_ShapeFilesThere(std::string const &dataFolder, std::string *whyNotListed = nullptr);
 
 	// THE FOUND FORM'S FACTS (first_launch_ui.h FirstLaunchFacts): the stock check of the data folder (shape_extract_files.h ShapeExtract_StockCheck: its counts,
-	// the stock files not Steam's own, the ones missing), and shapesToWrite: the stock shapes missing, plus one for each map found that isn't Steam's own (a
-	// custom map, a stock name with other bytes: what shapes it holds is known only once it is searched). Nonzero: there is something to search.
-	FirstLaunchFacts ShapesStart_Facts(std::string const &programFolder, std::string const &dataFolder, bool fromIni, std::vector<std::string> const &maps);
+	// the stock files not Steam's own, the ones missing), and shapesToWrite: the stock shapes missing. Nonzero: there is something to search. (Until the
+	// owner's disclaimer of 2026-11-28 it also counted one for each map found that isn't Steam's own; such a map is no longer searched at the start, only
+	// when it is opened, and then only after it asks: shapes_trigger.h.)
+	FirstLaunchFacts ShapesStart_Facts(std::string const &programFolder, std::string const &dataFolder, bool fromIni);
 
 	// WHETHER THE FORM ASKS (Drake's spec; the owner: "Ask again next start"): only when no list is kept yet (the player never said Yes) and there is something
 	// to search (shapesToWrite above). Once a list is kept, no form: a map not on it is searched without asking

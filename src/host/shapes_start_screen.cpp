@@ -10,6 +10,7 @@
 #include "first_launch_ui.h"       // the FOUND form
 #include "logString.h"             // LogString: the editor's log (settings\avp_log.txt)
 #include "panel_pass.h"            // the letters the dialogs draw with
+#include "shapes_disclaimer_ui.h"  // the disclaimer before a map not by Rebellion has its shapes copied (the owner's, 2026-11-28)
 #include "shapes_scanned.h"
 #include "shapes_start.h"
 #include "shapes_trigger.h"
@@ -24,6 +25,7 @@ namespace
 		FormOpen,    // it is open
 		NotNow,      // the player said Not now: nothing is searched in this run
 		Searching,   // one map a frame
+		Disclaimer,  // a map not by Rebellion, opened, with new shapes: the disclaimer is open, and the search waits for its answer
 		Done         // every map taken (a level opened later starts it again)
 	};
 
@@ -36,6 +38,8 @@ namespace
 		bool reopened = false;
 		host::FirstLaunchFacts facts;
 		host::ShapesScannedList kept;                    // the list as the ini held it at the start
+		host::ShapesScannedList declined;                // the maps whose shapes the player declined, as the ini held them ([ShapesDeclined])
+		size_t declinedWritten = 0;                      // that list's length when it was last written (or as read)
 		std::vector<std::string> maps;                   // the maps found at the start
 		std::vector<std::string> waiting;                // levels opened while the form waited, searched after Yes
 		std::unique_ptr<host::ShapesStartSearch> search;
@@ -79,20 +83,73 @@ namespace
 			return false;
 		}
 
+		// the declined list beside it, once there is one (a player who never declined a map gets no empty section)
+		if (run.declined.present || !run.trigger.Declined().empty())
+		{
+			std::string const scanned = written;
+
+			if (!host::ShapesScanned_Write(scanned, run.trigger.Declined(), &written, host::kShapesDeclinedSection))
+			{
+				*why = "the list of maps declined couldn't be made into the ini's lines";
+				return false;
+			}
+		}
+
 		if (!host::FirstLaunch_WriteIni(run.setting.settingsFile.c_str(), written, there, why))
 		{
 			return false;
 		}
 
 		run.writtenSize = run.trigger.List().size();
+		run.declinedWritten = run.trigger.Declined().size();
 		return true;
+	}
+
+	bool ListsChanged()
+	{
+		return run.trigger.List().size() != run.writtenSize || run.trigger.Declined().size() != run.declinedWritten;
+	}
+
+	// THE DISCLAIMER (the owner's, 2026-11-28): a map not by Rebellion, opened, holds shapes shape_rifs lacks. The map is open either way; the answer says only
+	// whether its shapes are copied, and is kept (Continue or Don't load; Escape decides nothing)
+	void OpenTheDisclaimer()
+	{
+		bool const inteng = PanelPass_HasMenuFont();
+		int32_t const fontHeight = inteng ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
+		std::string const file = run.trigger.AskedFile();
+		size_t const fresh = run.trigger.AskedNew();
+		host::DialogFormSpec const spec = host::ShapesDisclaimer_Form(file, [](unsigned char letter)
+		{
+			return (int32_t)PanelPass_MenuWidth(letter);
+		}, fontHeight, host::Dialogs_ScreenWidth());
+
+		run.stage = Stage::Disclaimer;
+		LogString("shapes: " + file + " is not by Rebellion and holds " + std::to_string((unsigned long long)fresh) + " shapes shape_rifs lacks: the disclaimer asks");
+		host::Dialogs_Form(spec, [file](int32_t answer, std::vector<host::DialogWidget> const &)
+		{
+			run.trigger.Answer(answer, run.hooks);
+			run.stage = Stage::Searching;
+
+			if (answer == host::kShapesDisclaimerContinue)
+			{
+				Say("Shapes: " + file + ": copying its shapes, as you chose");
+			}
+			else if (answer == host::kShapesDisclaimerDontLoad)
+			{
+				Say("Shapes: " + file + ": its shapes are not loaded, as you chose (kept in AVP_OpenInteng.ini, [ShapesDeclined])");
+			}
+			else
+			{
+				Say("Shapes: " + file + ": its shapes are not loaded this time; it asks again when it is next opened");
+			}
+		});
 	}
 
 	void BeginSearch()
 	{
 		run.search.reset(new host::ShapesStartSearch(run.setting.dataFolder + "\\shape_rifs"));
 		run.hooks = run.search->Hooks();
-		run.trigger.Begin(run.kept, run.maps);
+		run.trigger.Begin(run.kept, run.declined, run.maps);
 
 		for (std::string const &path : run.waiting)
 		{
@@ -111,7 +168,13 @@ namespace
 		run.stage = Stage::Done;
 		std::string why;
 
-		if (run.trigger.List().size() != run.writtenSize && !WriteList(&why))
+		if (run.trigger.LeftForOpening())
+		{
+			LogString("shapes: " + std::to_string((unsigned long long)run.trigger.LeftForOpening()) + " maps found are not by Rebellion: none is searched at the start, "
+				"each asks when it is opened (the owner's disclaimer, 2026-11-28)");
+		}
+
+		if (ListsChanged() && !WriteList(&why))
 		{
 			Say("Shapes: the list of maps searched couldn't be written into AVP_OpenInteng.ini (" + why + "), so they are searched again at the next start");
 		}
@@ -190,6 +253,13 @@ void host::ShapesStartScreen_Begin(ShapesStartSetting const &setting)
 
 	run.kept = ShapesScanned_Read(text);
 	run.writtenSize = run.kept.entries.size();
+	run.declined = ShapesScanned_Read(text, kShapesDeclinedSection);
+	run.declinedWritten = run.declined.entries.size();
+
+	for (std::string const &line : run.declined.refused)
+	{
+		LogString("shapes: a line of [ShapesDeclined] in AVP_OpenInteng.ini not taken: " + line);
+	}
 
 	// the list's lines not taken (anyone can write the ini), and the folders not looked in: each in the log, the first on the status line, once
 	std::vector<std::string> notTaken = run.kept.refused;
@@ -250,7 +320,7 @@ void host::ShapesStartScreen_Begin(ShapesStartSetting const &setting)
 		return;
 	}
 
-	run.facts = ShapesStart_Facts(setting.programFolder, setting.dataFolder, setting.fromIni, run.maps);
+	run.facts = ShapesStart_Facts(setting.programFolder, setting.dataFolder, setting.fromIni);
 	run.stage = ShapesStart_ShouldAsk(false, run.facts) ? Stage::Asking : Stage::Nothing;
 }
 
@@ -272,6 +342,17 @@ void host::ShapesStartScreen_Frame()
 		run.taken++;
 	}
 
+	// a map not by Rebellion, opened, with new shapes: the disclaimer, at the first frame no other dialog is open (the search waits for its answer)
+	if (run.trigger.Asking())
+	{
+		if (!Dialogs_IsOpen() && Dialogs_ScreenWidth() > 0)
+		{
+			OpenTheDisclaimer();
+		}
+
+		return;
+	}
+
 	if (run.trigger.Done())
 	{
 		Finish();
@@ -291,19 +372,24 @@ void host::ShapesStartScreen_LevelOpened(std::string const &path)
 		return;
 	}
 
-	if (!run.consented || (run.stage != Stage::Searching && run.stage != Stage::Done))
+	if (!run.consented || (run.stage != Stage::Searching && run.stage != Stage::Done && run.stage != Stage::Disclaimer))
 	{
 		return;   // never searched without the player's Yes (now or kept)
 	}
 
+	// a map opened: taken as OPENED (a map not by Rebellion asks then); while the disclaimer is open it waits behind the map asked about
 	run.trigger.Add(path);
 	run.found++;
-	run.stage = Stage::Searching;
+
+	if (run.stage != Stage::Disclaimer)
+	{
+		run.stage = Stage::Searching;
+	}
 }
 
 void host::ShapesStartScreen_AtClose()
 {
-	if (!run.consented || run.trigger.List().size() == run.writtenSize)
+	if (!run.consented || !ListsChanged())
 	{
 		return;
 	}
@@ -329,8 +415,10 @@ std::string host::ShapesStartScreen_StateWords()
 		case Stage::FormOpen: return "asking (the form is open)";
 		case Stage::NotNow: return "not now";
 		case Stage::Searching: return "searching " + std::to_string((unsigned long long)run.taken) + " of " + std::to_string((unsigned long long)run.found) + again;
+		case Stage::Disclaimer: return "disclaimer open: " + run.trigger.AskedFile() + ", " + std::to_string((unsigned long long)run.trigger.AskedNew()) +
+			(run.trigger.AskedNew() == 1 ? " new shape" : " new shapes");
 		case Stage::Done: return "done; " + std::to_string((unsigned long long)run.trigger.Scanned()) + " new maps scanned, " +
-			std::to_string((unsigned long long)run.trigger.Written()) + " new shapes in shape_rifs" + again;   // (this run's counts; the status line has the words, any map not searched named)
+			std::to_string((unsigned long long)run.trigger.Written()) + " new shapes in shape_rifs" + again;   // (this run's counts; the status line has the words, any map not searched named; the maps not by Rebellion left until opened are in the log)
 	}
 
 	return "off";

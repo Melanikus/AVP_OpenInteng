@@ -1,0 +1,17 @@
+# PROOF (Drake 2026-11-29; the owner's disclaimer, director/spec-shapes-disclaimer.md), Continue: the map not by Rebellion asks, Continue copies its one new
+# shape into shape_rifs (Rebellion's 86 maps and this one: 87 maps, 344 shapes on this data copy, one more than acceptance-shapes-disclaimer-1's Don't load),
+# and its SHA-256 goes on [ShapesScanned]. Part 2 (#ini-keep): the map CHANGED (another 1 mm: another SHA-256) asks again. Part 3: a map not by Rebellion
+# that holds only stock shapes asks nothing. The maps are made fresh by make_shape_maps from the data copy's Statue.RIF: the repository holds no map.
+# changes-data
+#ini ShapesInTests=1
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shapes-maker/make_shape_maps.exe {datadir} Statue.RIF {datadir}-shapemaps
+start-args {datadir}-shapemaps/Statue-onenew.rif
+state
+wait-moving 20000 shapes (the form is open)
+click-button Yes
+wait-moving 120000 shapes disclaimer open
+expect-field shapes disclaimer open: Statue-onenew.rif, 1 new shape
+click-button Continue
+wait-moving 120000 shapes done;
+expect-no-dialog
+expect-field shapes done; 87 new maps scanned, 344 new shapes in shape_rifs
