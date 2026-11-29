@@ -869,6 +869,42 @@ void WaterGizmo_AfterEyes()
 	}
 }
 
+namespace
+{
+	// The surface a click at (x, y) makes current: the nearest within kWaterPickPixels of its cross (outline false), or within kWaterEdgePickPixels of any part of
+	// its OUTLINE, its four sides
+	// and corners (outline true: the owner, "selecting a large water volume is impossible, I can't even see the center"), each as AvPx draws it. Made current, with
+	// its words, and true; false when no surface is that near
+	bool PickSurface(int32_t x, int32_t y, bool outline)
+	{
+		int32_t best = -1;
+		double bestPixels = (outline ? host::kWaterEdgePickPixels : host::kWaterPickPixels) + 1e-9;   // the owner's 2 px for an edge; the cross's 10
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			double px = 0.0, py = 0.0;
+			host::WaterSurface const drawnAs = Trimmed(surfaces[i]);   // as AvPx draws it
+			double const pixels = outline ? host::WaterGizmo_OutlineDistance(camera, drawnAs, Scale(), x, y) :
+				(host::WaterGizmo_MiddlePixel(camera, drawnAs, Scale(), &px, &py) ? sqrt((px - x) * (px - x) + (py - y) * (py - y)) : 1e30);
+
+			if (pixels < bestPixels)
+			{
+				bestPixels = pixels;
+				best = (int32_t)i;
+			}
+		}
+
+		if (best < 0)
+		{
+			return false;
+		}
+
+		MakeCurrent(best);
+		Say(Name(best) + " selected (" + Words(surfaces[(size_t)best]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
+		return true;
+	}
+}
+
 bool WaterGizmo_Press(int32_t x, int32_t y)
 {
 	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
@@ -918,37 +954,19 @@ bool WaterGizmo_Press(int32_t x, int32_t y)
 		}
 	}
 
-	// a click on a surface's cross, or on any part of its OUTLINE (its four sides and corners: the owner, "selecting a large water volume is impossible, I can't
-	// even see the center"), makes it the current one: the nearest within kWaterPickPixels, each surface as AvPx draws it
-	int32_t best = -1;
-	double bestPixels = host::kWaterPickPixels + 1e-9;
+	// a click on a surface's cross makes it the current one (its outline is WaterGizmo_PressOutline's, after every gizmo)
+	return PickSurface(x, y, false);
+}
 
-	for (size_t i = 0; i < surfaces.size(); i++)
-	{
-		double px = 0.0, py = 0.0;
-		host::WaterSurface const drawnAs = Trimmed(surfaces[i]);   // as AvPx draws it
-		double const outline = host::WaterGizmo_OutlineDistance(camera, drawnAs, Scale(), x, y);
-		double const cross = host::WaterGizmo_MiddlePixel(camera, drawnAs, Scale(), &px, &py) ? sqrt((px - x) * (px - x) + (py - y) * (py - y)) : 1e30;
-
-		{
-			double const pixels = outline < cross ? outline : cross;
-
-			if (pixels < bestPixels)
-			{
-				bestPixels = pixels;
-				best = (int32_t)i;
-			}
-		}
-	}
-
-	if (best < 0)
+bool WaterGizmo_PressOutline(int32_t x, int32_t y)
+{
+	// AFTER the gizmos (Vasquez's MUST on b4cdb20f): a handle of what is selected always wins over a water line that passes within reach of it
+	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
 	{
 		return false;
 	}
 
-	MakeCurrent(best);
-	Say(Name(best) + " selected (" + Words(surfaces[(size_t)best]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
-	return true;
+	return PickSurface(x, y, true);
 }
 
 bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
@@ -1182,13 +1200,23 @@ void WaterGizmo_StateLine()
 
 			host::WaterGizmo_Middle(Trimmed(surfaces[i]), Scale(), middle);
 
-			double ex = 0.0, ey = 0.0;
+			double ex = 0.0, ey = 0.0, dx = 1.0, dy = 0.0;
 
-			// the outline too, where a click makes it current: "edge <n> x y" (a big surface's middle is often off the view)
-			if ((int32_t)i != current && host::WaterGizmo_OutlinePixel(camera, Trimmed(surfaces[i]), Scale(), &ex, &ey))
+			// the outline too, where a click makes it current: "edge <n> x y" (a big surface's middle is often off the view), and the points 1 and 5 pixels off it,
+			// across the side ("edge1 <n>", "edge5 <n>": the owner's 2 px band, one inside it and one past it)
+			if ((int32_t)i != current && host::WaterGizmo_OutlinePixel(camera, Trimmed(surfaces[i]), Scale(), &ex, &ey, &dx, &dy))
 			{
-				points += (points.empty() ? "" : "|") + std::string("edge ") + std::to_string((long long)i + 1) + " " +
-					std::to_string((long long)host::TextScale_ToWindow((int32_t)floor(ex))) + " " + std::to_string((long long)host::TextScale_ToWindow((int32_t)floor(ey)));
+				char const *const names[3] = { "edge ", "edge1 ", "edge5 " };
+				double const off[3] = { 0.0, 1.0, 5.0 };
+
+				for (int k = 0; k < 3; k++)
+				{
+					// the view's pixel off the side, as a whole pixel the press is given (floor), turned into the window's
+					int32_t const ox = (int32_t)floor(ex - dy * off[k] + 0.5), oy = (int32_t)floor(ey + dx * off[k] + 0.5);
+
+					points += (points.empty() ? "" : "|") + std::string(names[k]) + std::to_string((long long)i + 1) + " " +
+						std::to_string((long long)host::TextScale_ToWindow(ox)) + " " + std::to_string((long long)host::TextScale_ToWindow(oy));
+				}
 			}
 
 			if ((int32_t)i != current && WindowPixel(middle, &wx, &wy, &px, &py))

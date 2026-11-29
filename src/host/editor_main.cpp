@@ -9388,6 +9388,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain && GizmoScreen_CentreAt(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam))) &&
 					SurfaceLiveStart(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // P3: the gizmo's centre ball: placement mode (no pick)
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain && GizmoScreen_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a gizmo handle took it: no pick
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterGizmo_PressOutline(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a water surface's outline: after every gizmo, so a selected thing's handle wins (water_gizmo.h)
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain)
 				{
 					pickAsked = true;

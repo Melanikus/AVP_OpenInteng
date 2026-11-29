@@ -49,6 +49,8 @@ namespace host
 	double const kWaterEdgePixels = 7.0;      // an edge handle's diamond on the screen, and how near the pointer must be to its middle
 	double const kWaterCornerPixels = 8.0;    // a corner handle's square, the same
 	double const kWaterPickPixels = 10.0;     // how near a click must be to a surface's middle to make it the current one
+	double const kWaterEdgePickPixels = 2.0;  // how near to its OUTLINE (the owner, 11-29, of a click on an object and a water edge both: "within 2 pixels"; farther,
+	                                          // the click is the normal picks')
 	int32_t const kWaterSnap = 100;           // Shift's step (the surface's units)
 	uint32_t const kWaterColour = 0xFF40C0FFu;           // a surface's outline (ours: light blue)
 	uint32_t const kWaterColourCurrent = 0xFFA0F0FFu;    // the current surface's, brighter
@@ -90,8 +92,9 @@ namespace host
 	int const kWaterOutlineSteps = 64;
 	double WaterGizmo_OutlineDistance(PickCamera const &camera, WaterSurface const &surface, double scale, double x, double y);
 
-	// A pixel of the view on the outline, for the harness: the middle of the longest stretch of a side seen inside the view; false when none is
-	bool WaterGizmo_OutlinePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y);
+	// A pixel of the view on the outline, for the harness: the middle of the longest stretch of a side seen inside the view, and (dx, dy) the side's way across the
+	// view there, 1 long (so a pixel k off the side is x - dy * k, y + dx * k); false when none is
+	bool WaterGizmo_OutlinePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y, double *dx = nullptr, double *dy = nullptr);
 
 	// WHERE THE GIZMO STANDS (its arrows and centre ball), in the world: the surface's middle while that is on the view; else, for a surface too big to see whole
 	// (its middle off the view or behind the camera), the first line down the view's middle column (from its centre out) that meets the surface's plane, held inside the rectangle, when that is

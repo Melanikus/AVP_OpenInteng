@@ -3,7 +3,8 @@
 # 78 m by 146 m (trimmed on opening to Derelict's box: acceptance-water-trim). The camera 5.7 m inside its z edge, looking along +z, 1.5 m above it: the edge is
 # across the view, the middle 67 m behind the camera (no cross to click: no "pick 1" in waterpoints). A click on the edge ("edge 1", water_gizmo.cpp: the outline's
 # point on the view) makes it the current surface, its gizmo drawn.
-# RED on fb4f829d's exe (7b33c912's): only the middle's cross selects; no "edge 1" to press.
+# RED on fb4f829d's exe (7b33c912's): only the middle's cross selects; no "edge 1" to press. RED for the 2 px band: the same with a band of 10 px (a
+# mutation of kWaterEdgePickPixels, restored from its copy): 5 px off the edge selected the water.
 screen Object Placement
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/his/Derelict.RIF
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/his/Derelict.RIF
@@ -15,8 +16,13 @@ state
 expect-field-empty watercurrent
 expect-field-not-has waterpoints pick 1
 expect-field-has waterpoints edge 1
+expect-field-has waterpoints edge5 1
 picture 1
-drag-gizmo edge 1 0 0
+# THE OWNER'S 2 PX (Bishop 11-29: of a click on an object and a water edge both, "within 2 pixels"): 5 px off the edge, across it, the click is the normal pick's
+drag-gizmo edge5 1 0 0
+expect-field-empty watercurrent
+# 1 px off it, the water is picked
+drag-gizmo edge1 1 0 0
 expect-status Water surface 1 selected
 expect-field-has watercurrent 1:
 wait 200

@@ -475,7 +475,7 @@ namespace host
 		return best;
 	}
 
-	bool WaterGizmo_OutlinePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y)
+	bool WaterGizmo_OutlinePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y, double *dx, double *dy)
 	{
 		int bestRun = 0;
 
@@ -508,11 +508,31 @@ namespace host
 
 						OutlineWorld(surface, scale, side, runStart + (run - 1) / 2, middle);
 
-						if (Projected(camera, middle, &mx, &my, &ahead2))
+						// the side's way across the view: to a neighbouring step of the side (the next one, else the one before), which need only be ahead of the camera,
+						// not on the view (a stretch seen may be one step long)
+						int const at = runStart + (run - 1) / 2;
+						int const next = at + 1 <= kWaterOutlineSteps ? at + 1 : at - 1;
+						double near[3], nx = 0.0, ny = 0.0, ahead3 = 0.0;
+
+						OutlineWorld(surface, scale, side, next, near);
+
+						if (Projected(camera, middle, &mx, &my, &ahead2) && Projected(camera, near, &nx, &ny, &ahead3))
 						{
-							bestRun = run;
-							*x = mx;
-							*y = my;
+							double const sx = (nx - mx) * (next > at ? 1.0 : -1.0), sy = (ny - my) * (next > at ? 1.0 : -1.0);
+							double const length = sqrt(sx * sx + sy * sy);
+
+							if (length > 1e-6)
+							{
+								bestRun = run;
+								*x = mx;
+								*y = my;
+
+								if (dx && dy)
+								{
+									*dx = sx / length;
+									*dy = sy / length;
+								}
+							}
 						}
 					}
 
