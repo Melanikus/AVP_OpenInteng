@@ -195,11 +195,15 @@ namespace
 			host::VideoMake_Level(&sound, host::kVideoMakeStockLevel, j->volumeDb, &levelWords);
 			j->percent = 50;
 
+			// the bytes the held clip has from the cut's first picture to its end, so the encoder holds the cut to them itself
+			std::vector<uint8_t> const &pictures = j->source->frames;
+			size_t const held = pictures.size() - (size_t)(firstFrame - pictures.data());
+
 			if (j->stop)
 			{
 				j->result = host::VideoImportResult::Stopped;
 			}
-			else if (!host::SmkEncoder_BuiltIn(&encoder) || !host::SmkEncoder_EncodeFrames(encoder, firstFrame, sound.frameCount, sound.sound.empty() ? nullptr :
+			else if (!host::SmkEncoder_BuiltIn(&encoder) || !host::SmkEncoder_EncodeFrames(encoder, firstFrame, held, sound.frameCount, sound.sound.empty() ? nullptr :
 				sound.sound.data(), sound.sound.size(), &j->smk, &j->why))
 			{
 				j->result = host::VideoImportResult::BadCall;

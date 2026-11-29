@@ -83,11 +83,13 @@ namespace host
 	}
 #endif
 
-	bool SmkEncoder_EncodeFrames(SmkEncoder const &encoder, uint8_t const *rgb, int32_t frameCount, uint8_t const *pcm, size_t pcmBytes, std::vector<uint8_t> *smk,
-		std::string *why)
+	bool SmkEncoder_EncodeFrames(SmkEncoder const &encoder, uint8_t const *rgb, size_t rgbHeld, int32_t frameCount, uint8_t const *pcm, size_t pcmBytes,
+		std::vector<uint8_t> *smk, std::string *why)
 	{
+		// the frames' bytes, checked before they are multiplied (so the product can't wrap), then held to what the buffer has
 		if (!encoder.encode || !encoder.freeEncoded || !encoder.words || !smk || !rgb || frameCount <= 0 ||
-			(size_t)frameCount > SIZE_MAX / (size_t)kVideoImportFrameBytes || (pcm == nullptr) != (pcmBytes == 0))
+			(size_t)frameCount > SIZE_MAX / (size_t)kVideoImportFrameBytes || (size_t)frameCount * (size_t)kVideoImportFrameBytes > rgbHeld ||
+			(pcm == nullptr) != (pcmBytes == 0))
 		{
 			*why = "nothing to encode";
 			return false;
