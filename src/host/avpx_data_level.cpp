@@ -1,0 +1,92 @@
+// See avpx_data.h: AvPx's own block of the OPEN level, read and written through the game's own loader (OpenLevelFile), apart from avpx_data.cpp's bytes so
+// its unit test needs no level and no chunk library. Written 2026-11-29 by Melanikus (Drake), from Melanikus (Dietrich)'s water_surface_level.cpp of the
+// same day, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+
+#include "avpx_data.h"
+
+#include "level_file.h"
+
+namespace host
+{
+	AvpxDataResult AvpxData_LevelImage(OpenLevelFile *file, std::vector<char> *image)
+	{
+		if (!file || !file->Level())
+		{
+			return AvpxDataResult::NothingOpen;
+		}
+
+		return file->BuildLevel(*image) ? AvpxDataResult::Done : AvpxDataResult::CantRead;
+	}
+
+	AvpxDataResult AvpxData_PutLevel(OpenLevelFile *file, std::vector<char> const &before, std::vector<char> const &made)
+	{
+		if (!file || !file->Level())
+		{
+			return AvpxDataResult::NothingOpen;
+		}
+
+		if (made == before)
+		{
+			return AvpxDataResult::Done;
+		}
+
+		LevelOpenResult const result = file->ReplaceLevel(made);
+
+		if (result == LevelOpenResult::Opened)
+		{
+			return AvpxDataResult::Done;
+		}
+
+		return result == LevelOpenResult::CantRead ? AvpxDataResult::CantRead : AvpxDataResult::LoaderRefused;
+	}
+
+	AvpxDataResult AvpxData_Read(OpenLevelFile *file, AvpxBlock *out)
+	{
+		std::vector<char> image;
+		AvpxDataResult const got = AvpxData_LevelImage(file, &image);
+
+		if (got != AvpxDataResult::Done)
+		{
+			return got;
+		}
+
+		if (!AvpxData_FromImage(image, out))
+		{
+			return AvpxDataResult::CantRead;
+		}
+
+		// two AVPXDATA still read (the first one's records, as AvPx reads them; out->containers says so): only a write refuses them
+		return out->damaged ? AvpxDataResult::Damaged : AvpxDataResult::Done;
+	}
+
+	AvpxDataResult AvpxData_Write(OpenLevelFile *file, std::vector<AvpxRecord> const &records, std::string *why)
+	{
+		std::vector<char> image, made;
+
+		why->clear();
+
+		AvpxDataResult const got = AvpxData_LevelImage(file, &image);
+
+		if (got != AvpxDataResult::Done)
+		{
+			*why = AvpxDataWords(got);
+			return got;
+		}
+
+		AvpxDataResult const built = AvpxData_ToImage(image, records, &made, why);
+
+		if (built != AvpxDataResult::Done)
+		{
+			return built;
+		}
+
+		AvpxDataResult const put = AvpxData_PutLevel(file, image, made);
+
+		if (put != AvpxDataResult::Done)
+		{
+			*why = AvpxDataWords(put);
+		}
+
+		return put;
+	}
+}

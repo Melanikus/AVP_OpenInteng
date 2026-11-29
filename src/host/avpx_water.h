@@ -1,0 +1,94 @@
+// avpx_water.h: THE WATER SURFACES (AvPx) as a level holds them, the owner's addition (2026-11-29, through Bishop: "In open inteng I want to be able to place
+// water in Object Placement mode (Create) add 'Water Surface (AvPx)'"; "as big as I want"). The names and their meaning are Melanikus (Dietrich)'s
+// water_surface.h of the same day, which his Create, drawing and handles call; the record is Frost's AVPXWATR version 1. Written 2026-11-29 by Melanikus
+// (Drake), from Melanikus (Dietrich)'s water_surface.cpp, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+// WHERE THEY LIVE: one AVPXWATR record for each surface, in AvPx's own block, AVPXDATA (avpx_data.h). Only AvPx reads it; Steam's AvP never looks inside.
+//   AVPXWATR version 1 (Frost, AvP-docs director/design-frost-ghost-chunk.md; written byte for byte as AvP-docs tools/frost/ghost/ghost-append.js writes it):
+//   172 bytes, its 12-byte heading included; eight whole numbers (32 bits, little-endian), then the texture's name:
+//     version (1), x min, z min, x max, z max, y (the surface's height), texture repeat, stock water, then 128 bytes: the texture's name, a NUL, and zeros
+//   The numbers are the file's own units on the game's own axes (y is down), exactly as given: no scale. The surface is flat and turned with the world, never
+//   on its own (the owner: "world-aligned only"). A texture repeat of 0 stretches the texture once over the whole surface, as the game's own water does; any
+//   other repeat is the length, in the same units, after which the texture starts again.
+//   THE PICTURE (the owner, 11-29: "Level's own + stock water"): stock water 0 is the texture named in the last 128 bytes, a name from the level's own list;
+//   stock water 1 to 5 is one of AvPx's built-in stock water pictures, by number (1 fall's stream, 2 Invasion's pool, 3 Invasion's shaft, 4 Derelict's, 5
+//   Colony's; the paths are AvPx's own, never in the file), and then the 128 bytes are all zeros.
+//
+// WHAT THE EDITOR KEEPS: every record it can't read is kept byte for byte, in its place, and never written again in its own way: another kind (the rain, a
+// duck), a newer version, a record of the wrong size, numbers that are no surface, a 65th surface. Each is named in WaterRead::kept. The surfaces it reads are
+// written back in their places (avpx_data.h, AvpxData_Swap), so writing back what was read changes no byte.
+//
+// HOSTILE BYTES (Tao 3): what WaterSurface_Usable holds is AvPx's own rule for a surface it draws, and nothing else, so the editor shows every surface AvPx
+// draws, and writes none that AvPx would leave out. The texture's name is printable letters only (it is shown, never made into a path, here); whether it is one
+// of the level's own textures is the level's to say (the form picks from its list, and AvPx checks it again when the level is loaded).
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include <string>
+#include <vector>
+
+class OpenLevelFile;   // src/io/level_file.h
+
+namespace host
+{
+	int32_t const kWaterVersion = 1;
+	size_t const kWaterTextureBytes = 128;                        // the texture's field: its name (at most 127 letters), a NUL, then zeros
+	size_t const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;   // AVPXWATR version 1, its heading included: 172
+	int32_t const kWaterStockPictures = 5;                        // AvPx's built-in stock water pictures, 1 to 5 (0: the level's own texture)
+	size_t const kWaterMostSurfaces = 64;                         // a level's water surfaces, as AvPx reads them: the 65th is kept, not read
+	int32_t const kWaterMostPlace = 1 << 24;                      // the farthest a number may be from the world's middle, as AvPx holds it (movable.h's kMovableMostPlace)
+	int32_t const kWaterShortestRepeat = 64;                      // a texture repeat other than 0 is from this to kWaterMostPlace
+
+	struct WaterSurface
+	{
+		int32_t xMin = 0, zMin = 0, xMax = 0, zMax = 0;
+		int32_t y = 0;               // its height (the game's y, down)
+		int32_t textureRepeat = 0;   // 0: the texture stretched once over the surface; else kWaterShortestRepeat to kWaterMostPlace
+		int32_t stockWater = 0;      // 0: `texture` names the level's own texture; 1 to kWaterStockPictures: AvPx's stock water picture, and `texture` is empty
+		std::string texture;         // with stockWater 0: 1 to 127 printable letters (32 to 126); otherwise empty
+	};
+
+	enum class WaterResult
+	{
+		Done,
+		NothingOpen,      // no level is open
+		CantRead,         // the level's bytes can't be walked, or its AvPx data can't (WaterRead::damage says where)
+		TwoContainers,    // the level holds more than one AVPXDATA: nothing is changed
+		NotUsable,        // a surface the write was given is no surface (WaterSurface_Usable): nothing is changed
+		TooMany,          // more than kWaterMostSurfaces
+		NotFound,         // no surface has that number
+		LoaderRefused,    // the game's own loader wouldn't take the changed level: nothing is changed
+	};
+
+	char const *WaterWords(WaterResult result);
+
+	// What the level holds: its surfaces in the file's order, and the words for every AvPx record the editor keeps without reading it as a surface
+	struct WaterRead
+	{
+		std::vector<WaterSurface> surfaces;
+		std::vector<std::string> kept;      // e.g. "AVPXWATR record 3: version 2 is newer than this editor reads (1); kept as it is"
+		size_t containers = 0;              // AVPXDATA chunks at the top of the level
+		bool damaged = false;               // AVPXDATA's insides can't be walked
+		std::string damage;                 // where, when damaged
+	};
+
+	// AvPx's rule for a surface: x min below x max and z min below z max, every number within kWaterMostPlace, a texture repeat of 0 or from
+	// kWaterShortestRepeat to kWaterMostPlace, and either stock water 0 with a texture name of 1 to 127 printable letters, or stock water 1 to
+	// kWaterStockPictures with no name. (The shortest side the mouse leaves is the handles' own rule.)
+	bool WaterSurface_Usable(WaterSurface const &surface);
+
+	// THE BYTES, on their own (the unit tests use these): a whole unpacked level (REBINFF2 and its chunks, as OpenLevelFile::BuildLevel gives it)
+	// Reads its AvPx water; false only when the level itself can't be walked (then *out holds nothing)
+	bool WaterSurfaces_FromImage(std::vector<char> const &image, WaterRead *out);
+
+	// The level with its water replaced by these surfaces, in their places (avpx_data.h): every top chunk but AVPXDATA as it was, then AVPXDATA, last, holding
+	// every record it kept, as it was and in its place, and the surfaces; no AVPXDATA when it would hold nothing. The file's size is put right. Refused (and
+	// *out untouched) as WaterResult says.
+	WaterResult WaterSurfaces_ToImage(std::vector<char> const &image, std::vector<WaterSurface> const &surfaces, std::vector<char> *out, std::string *why);
+
+	// THE OPEN LEVEL (avpx_water_level.cpp): read, and written through the game's own loader (OpenLevelFile::ReplaceLevel), as the special objects' edits are
+	WaterResult WaterSurfaces_Read(OpenLevelFile *file, WaterRead *out);
+	WaterResult WaterSurfaces_Write(OpenLevelFile *file, std::vector<WaterSurface> const &surfaces, std::string *why);
+}

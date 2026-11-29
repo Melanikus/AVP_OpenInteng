@@ -1,0 +1,507 @@
+// host_avpx_data_test.cpp: AvPx's own block (avpx_data.h) and its water surfaces (avpx_water.h) as BYTES, with no level open and no window: levels made here, byte
+// by byte. The owner, 11-29, through Bishop: "code only and necessary unit tests so we can validate" and, for this block, "the reader on bad bytes". It holds:
+//   THE BLOCK: a level with no AvPx data reads none and is written back byte for byte; a block is read record by record and written back byte for byte; it moves
+//   to the end of the level and the file's size is put right; an empty one goes away; every size that can't be real (0, 11, not a multiple of 4, past AVPXDATA's
+//   end) and two AVPXDATA make the editor refuse to change it; a record to be written that isn't whole is refused; a swap fills the places in order.
+//   THE WATER: Frost's AVPXWATR version 1 read and written exactly as his ghost-append.js writes it; every record that is no surface (version 0, a newer one, the
+//   wrong size, min not below max, a number past 2^24, a texture repeat of 1 or 63 or past 2^24, a texture field with no name, no NUL, letters after the NUL or
+//   a letter that can't be printed, a stock water past 5 or below 0 or with a name too, a 65th surface, another kind) is kept as it is, in its place, with
+//   words; the stock pictures 1 to 5 read with no name; writing back what was read changes no byte; the writes refuse what AvPx would leave out.
+// Written 2026-11-29 by Melanikus (Drake), with Melanikus (Dietrich)'s host_water_surface_test.cpp of the same day as its pattern, for AVP_OpenInteng.
+// AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+#include <stdio.h>
+#include <string.h>
+
+#include <string>
+#include <vector>
+
+#include "avpx_data.h"
+#include "avpx_water.h"
+
+typedef std::vector<char> Bytes;
+
+static int checks = 0, checksFailed = 0;
+
+static void Check(bool ok, std::string const &what)
+{
+	checks++;
+
+	if (!ok)
+	{
+		checksFailed++;
+	}
+
+	printf("  %s  %s\n", ok ? "ok" : "FAILED", what.c_str());
+}
+
+static void AddInt(Bytes *b, int32_t v)
+{
+	char raw[4];
+
+	memcpy(raw, &v, 4);
+	b->insert(b->end(), raw, raw + 4);
+}
+
+static int32_t IntAt(Bytes const &b, size_t at)
+{
+	int32_t v;
+
+	memcpy(&v, b.data() + at, 4);
+	return v;
+}
+
+// A chunk of that name holding payload, its size right (or `size` when it is given: a size that lies)
+static Bytes Chunk(char const *name, Bytes const &payload, int32_t size = -1)
+{
+	Bytes c(name, name + 8);
+
+	AddInt(&c, size >= 0 ? size : (int32_t)(12 + payload.size()));
+	c.insert(c.end(), payload.begin(), payload.end());
+	return c;
+}
+
+static Bytes Join(std::vector<Bytes> const &parts)
+{
+	Bytes all;
+
+	for (Bytes const &p : parts)
+	{
+		all.insert(all.end(), p.begin(), p.end());
+	}
+
+	return all;
+}
+
+// A level: REBINFF2 holding these top chunks, its own size right
+static Bytes Level(std::vector<Bytes> const &top)
+{
+	return Chunk("REBINFF2", Join(top));
+}
+
+// Two plain chunks a level holds before AvPx's block, standing in for a real level's
+static Bytes Header()
+{
+	Bytes p;
+
+	AddInt(&p, 7);
+	AddInt(&p, 0);
+	return Chunk("REBENVDT", p);
+}
+
+static Bytes Object()
+{
+	Bytes p(16, 'o');
+
+	return Chunk("RBOBJECT", p);
+}
+
+// An AVPXWATR version 1 body exactly as ghost-append.js writes it: version, x min, z min, x max, z max, y, texture repeat, stock water, then the name in 128
+// zeroed bytes (the texture field starts at byte 44 of the whole record)
+static Bytes WaterBody(int32_t version, int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t repeat, char const *texture, int32_t stock = 0)
+{
+	Bytes b;
+	int32_t const numbers[8] = { version, xMin, zMin, xMax, zMax, y, repeat, stock };
+
+	for (int32_t const n : numbers)
+	{
+		AddInt(&b, n);
+	}
+
+	Bytes field(128, 0);
+
+	memcpy(field.data(), texture, strlen(texture));
+	b.insert(b.end(), field.begin(), field.end());
+	return b;
+}
+
+static Bytes GoodWater()
+{
+	return Chunk("AVPXWATR", WaterBody(1, -1000, 2000, 3000, 6000, 1500, 0, "Envrnmts\\Testbase\\water.RIM"));
+}
+
+// An AVPXRAIN version 1 as ghost-append.js writes it: version, the module's index, its name in 64 zeroed bytes
+static Bytes Rain(int32_t index, char const *name)
+{
+	Bytes b;
+
+	AddInt(&b, 1);
+	AddInt(&b, index);
+
+	Bytes field(64, 0);
+
+	memcpy(field.data(), name, strlen(name));
+	b.insert(b.end(), field.begin(), field.end());
+	return Chunk("AVPXRAIN", b);
+}
+
+static host::WaterSurface Surface(int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t repeat, char const *texture, int32_t stock = 0)
+{
+	host::WaterSurface s;
+
+	s.xMin = xMin;
+	s.zMin = zMin;
+	s.xMax = xMax;
+	s.zMax = zMax;
+	s.y = y;
+	s.textureRepeat = repeat;
+	s.stockWater = stock;
+	s.texture = texture;
+	return s;
+}
+
+static bool Has(std::vector<std::string> const &lines, char const *words)
+{
+	for (std::string const &line : lines)
+	{
+		if (line.find(words) != std::string::npos)
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static void TheBlock()
+{
+	printf("THE BLOCK\n");
+
+	// no AvPx data: none read, written back byte for byte, and an empty write leaves it as it was
+	Bytes const plain = Level({ Header(), Object() });
+	host::AvpxBlock block;
+	Bytes made;
+	std::string why;
+
+	Check(host::AvpxData_FromImage(plain, &block) && block.containers == 0 && block.records.empty() && !block.damaged, "a level with no AvPx data reads none");
+	Check(host::AvpxData_ToImage(plain, {}, &made, &why) == host::AvpxDataResult::Done && made == plain, "and with no records is written back byte for byte");
+
+	// a block of three kinds, last: read record by record, as the file holds them, and written back byte for byte
+	Bytes const rainA = Rain(2, "c_room"), rainB = Rain(4, "e_room"), duck = Chunk("AVPXDUCK", Bytes(20, 'd'));
+	Bytes const withBlock = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ GoodWater(), rainA, duck, rainB })) });
+
+	Check(host::AvpxData_FromImage(withBlock, &block) && block.containers == 1 && block.records.size() == 4, "a block of four records reads four");
+	Check(block.records.size() == 4 && block.records[0].kind == "AVPXWATR" && block.records[1].kind == "AVPXRAIN" && block.records[2].kind == "AVPXDUCK" &&
+		block.records[3].kind == "AVPXRAIN", "each with its kind, in the file's order");
+	Check(block.records.size() == 4 && block.records[0].bytes == GoodWater() && block.records[2].bytes == duck && block.records[3].bytes == rainB,
+		"each as the very bytes the file holds");
+	Check(host::AvpxData_ToImage(withBlock, block.records, &made, &why) == host::AvpxDataResult::Done && made == withBlock,
+		"the same records write the level back byte for byte");
+
+	// a block that isn't last moves to the end; the other chunks keep their order; the file's size is put right
+	Bytes const blockFirst = Level({ Chunk("AVPXDATA", rainA), Header(), Object() });
+	Bytes const blockLast = Level({ Header(), Object(), Chunk("AVPXDATA", rainA) });
+
+	Check(host::AvpxData_FromImage(blockFirst, &block) && host::AvpxData_ToImage(blockFirst, block.records, &made, &why) == host::AvpxDataResult::Done &&
+		made == blockLast, "a block that isn't the last chunk is written last, the other chunks as they were");
+
+	// no records left: AVPXDATA goes, and the level is the one without it, byte for byte
+	Check(host::AvpxData_ToImage(withBlock, {}, &made, &why) == host::AvpxDataResult::Done && made == plain, "with no records left, AVPXDATA goes");
+	Check(IntAt(made, 8) == (int32_t)made.size(), "and the file's own size is its bytes'");
+
+	// added records: AVPXDATA is made, last, with an honest size
+	host::AvpxRecord const added = host::AvpxData_Record("AVPXRAIN", Bytes(rainA.begin() + 12, rainA.end()));
+
+	Check(added.bytes == rainA, "AvpxData_Record makes the very bytes ghost-append.js makes");
+	Check(host::AvpxData_ToImage(plain, { added }, &made, &why) == host::AvpxDataResult::Done && made == blockLast, "a record added to a level with none makes AVPXDATA, last");
+
+	// sizes that can't be real: the block is damaged, says where, and a write is refused with the level untouched
+	struct Lie
+	{
+		char const *what;
+		Bytes inside;
+	};
+
+	Lie const lies[] =
+	{
+		{ "a record whose size is 0", Join({ rainA, Chunk("AVPXRAIN", Bytes(72, 0), 0) }) },
+		{ "a record whose size is 11", Join({ rainA, Chunk("AVPXRAIN", Bytes(72, 0), 11) }) },
+		{ "a record whose size isn't a multiple of 4", Join({ Chunk("AVPXDUCK", Bytes(5, 'd')), rainA }) },
+		{ "a record whose size runs past AVPXDATA's end", Join({ rainA, Chunk("AVPXRAIN", Bytes(72, 0), 84 + 4) }) },
+		{ "a record's heading cut short", Join({ rainA, Bytes(8, 'x') }) },
+	};
+
+	for (Lie const &lie : lies)
+	{
+		Bytes const level = Level({ Header(), Chunk("AVPXDATA", lie.inside) });
+		Bytes untouched(3, 'u');
+
+		bool const read = host::AvpxData_FromImage(level, &block);
+
+		Check(read && block.damaged && block.records.empty() && block.damage.find("can't be real") != std::string::npos,
+			std::string(lie.what) + ": the block is damaged, in words (\"" + block.damage + "\")");
+		Check(host::AvpxData_ToImage(level, { added }, &untouched, &why) == host::AvpxDataResult::Damaged && untouched == Bytes(3, 'u'),
+			std::string(lie.what) + ": a write is refused and nothing is made");
+	}
+
+	// two AVPXDATA: the first one's records read (as AvPx reads them), a write is refused
+	Bytes const two = Level({ Chunk("AVPXDATA", rainA), Header(), Chunk("AVPXDATA", rainB) });
+
+	Check(host::AvpxData_FromImage(two, &block) && block.containers == 2 && block.records.size() == 1 && block.records[0].bytes == rainA,
+		"two AVPXDATA: the first one's records read");
+	Check(host::AvpxData_ToImage(two, block.records, &made, &why) == host::AvpxDataResult::TwoContainers, "two AVPXDATA: a write is refused (\"" + why + "\")");
+
+	// a level that can't be walked: not REBINFF2, its own size not its bytes', a top chunk past the end
+	Bytes wrongSize = plain;
+
+	wrongSize[8]++;
+
+	Bytes notALevel = plain;
+
+	memcpy(notALevel.data(), "REBINFF3", 8);
+
+	Bytes const pastEnd = Level({ Header(), Chunk("RBOBJECT", Bytes(4, 'o'), 400) });
+
+	Check(!host::AvpxData_FromImage(wrongSize, &block) && host::AvpxData_ToImage(wrongSize, {}, &made, &why) == host::AvpxDataResult::CantRead,
+		"a level whose own size isn't its bytes' can't be read or written");
+	Check(!host::AvpxData_FromImage(notALevel, &block), "a file that isn't REBINFF2 can't be read");
+	Check(!host::AvpxData_FromImage(pastEnd, &block), "a top chunk whose size runs past the file can't be read");
+
+	// a record handed in to be written that isn't whole: refused
+	host::AvpxRecord lying = added;
+
+	lying.bytes[8] = 99;   // its size field says 99 for 84 bytes
+
+	host::AvpxRecord misnamed = added;
+
+	misnamed.kind = "AVPXWATR";   // its bytes say AVPXRAIN
+
+	host::AvpxRecord odd = host::AvpxData_Record("AVPXDUCK", Bytes(4, 'd'));
+
+	odd.bytes.push_back('x');
+	odd.bytes[8] = 17;
+
+	Check(host::AvpxData_ToImage(plain, { lying }, &made, &why) == host::AvpxDataResult::BadRecord, "a record whose size field lies is refused (\"" + why + "\")");
+	Check(host::AvpxData_ToImage(plain, { misnamed }, &made, &why) == host::AvpxDataResult::BadRecord, "a record whose kind isn't its bytes' name is refused");
+	Check(host::AvpxData_ToImage(plain, { odd }, &made, &why) == host::AvpxDataResult::BadRecord, "a record whose size isn't a multiple of 4 is refused");
+
+	// the swap: the places filled in order, left-over places dropped, left-over records at the end, the others kept where they are
+	host::AvpxRecord const w1 = host::AvpxData_Record("AVPXWATR", Bytes(4, '1')), w2 = host::AvpxData_Record("AVPXWATR", Bytes(4, '2'));
+	host::AvpxRecord const w3 = host::AvpxData_Record("AVPXWATR", Bytes(4, '3')), r = host::AvpxData_Record("AVPXRAIN", Bytes(4, 'r'));
+	std::vector<host::AvpxRecord> const before = { w1, r, w2 };
+	std::vector<bool> const places = { true, false, true };
+
+	auto same = [](std::vector<host::AvpxRecord> const &a, std::vector<host::AvpxRecord> const &b)
+	{
+		if (a.size() != b.size())
+		{
+			return false;
+		}
+
+		for (size_t i = 0; i < a.size(); i++)
+		{
+			if (a[i].bytes != b[i].bytes)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	};
+
+	Check(same(host::AvpxData_Swap(before, places, { w1, w2 }), before), "a swap with the same records changes nothing");
+	Check(same(host::AvpxData_Swap(before, places, { w3 }), { w3, r }), "a swap with fewer drops the places left over");
+	Check(same(host::AvpxData_Swap(before, places, { w2, w3, w1 }), { w2, r, w3, w1 }), "a swap with more puts the ones left over at the end");
+}
+
+static void TheWater()
+{
+	printf("THE WATER\n");
+
+	Bytes const rainA = Rain(2, "c_room"), rainB = Rain(4, "e_room");
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ GoodWater(), rainA, rainB })) });
+	host::WaterRead read;
+	Bytes made;
+	std::string why;
+
+	// Frost's layout: 172 bytes, read as he writes them
+	Check(GoodWater().size() == host::kWaterRecordBytes && host::kWaterRecordBytes == 172, "AVPXWATR version 1 is 172 bytes, as ghost-append.js writes it");
+	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.kept.size() == 2, "a level of one surface and two rain records reads one");
+
+	if (read.surfaces.size() == 1)
+	{
+		host::WaterSurface const &s = read.surfaces[0];
+
+		Check(s.xMin == -1000 && s.zMin == 2000 && s.xMax == 3000 && s.zMax == 6000 && s.y == 1500 && s.textureRepeat == 0 &&
+			s.texture == "Envrnmts\\Testbase\\water.RIM", "its numbers and texture, exactly as written (no scale)");
+	}
+
+	Check(Has(read.kept, "a record named AVPXRAIN that this editor doesn't read; kept as it is"), "the rain is kept, in words");
+	Check(host::WaterSurfaces_ToImage(level, read.surfaces, &made, &why) == host::WaterResult::Done && made == level,
+		"writing back what was read changes no byte");
+
+	// a changed surface is written in its place: the rain records stay where they were
+	host::WaterSurface moved = Surface(-1000, 2000, 3500, 6000, 1400, 2048, "Envrnmts\\Testbase\\water.RIM");
+	Bytes const expected = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ Chunk("AVPXWATR", WaterBody(1, -1000, 2000, 3500, 6000, 1400, 2048,
+		"Envrnmts\\Testbase\\water.RIM")), rainA, rainB })) });
+
+	Check(host::WaterSurfaces_ToImage(level, { moved }, &made, &why) == host::WaterResult::Done && made == expected,
+		"a changed surface is written in its place, the rain as it was");
+
+	// a second surface goes after the rest; taking every surface away keeps the rain
+	host::WaterSurface const second = Surface(10, 20, 30, 40, 50, 64, "b");
+	Bytes const withSecond = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ GoodWater(), rainA, rainB, Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50,
+		64, "b")) })) });
+	Bytes const noWater = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, rainB })) });
+
+	Check(host::WaterSurfaces_ToImage(level, { read.surfaces[0], second }, &made, &why) == host::WaterResult::Done && made == withSecond,
+		"an added surface goes after the records there were");
+	Check(host::WaterSurfaces_ToImage(level, {}, &made, &why) == host::WaterResult::Done && made == noWater, "taking the surfaces away keeps the rain");
+
+	// a level with nothing at all: the first surface makes AVPXDATA; none leaves it with none
+	Bytes const plain = Level({ Header(), Object() });
+	Bytes const firstWater = Level({ Header(), Object(), Chunk("AVPXDATA", GoodWater()) });
+
+	Check(host::WaterSurfaces_ToImage(plain, { read.surfaces[0] }, &made, &why) == host::WaterResult::Done && made == firstWater,
+		"the first surface of a level makes AVPXDATA, last");
+	Check(host::WaterSurfaces_ToImage(plain, {}, &made, &why) == host::WaterResult::Done && made == plain, "no surfaces leave a level with none as it was");
+
+	// records that are no surface: kept as they are, in their places, with words; written back as they were
+	Bytes const good = GoodWater();   // one copy, so the placeholder below is cut from one vector
+	Bytes newer = GoodWater();
+
+	newer[12] = 2;
+
+	Bytes long172 = Chunk("AVPXWATR", Join({ WaterBody(1, 0, 0, 10, 10, 0, 0, "t"), Bytes(4, 0) }));
+	Bytes noName = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, ""));
+	Bytes noNul = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, ""));
+
+	memset(noNul.data() + 44, 'a', 128);
+
+	Bytes afterNul = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "t"));
+
+	afterNul[44 + 100] = 'z';
+
+	Bytes stockAndName = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "t", 1));
+	Bytes stockAfterZero = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "", 2));
+
+	stockAfterZero[44 + 5] = 'z';   // a stock picture's field must be all zeros
+
+	Bytes unprintable = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "t\x01"));
+
+	struct Bad
+	{
+		char const *what;
+		Bytes record;
+		char const *words;
+	};
+
+	Bad const bad[] =
+	{
+		{ "version 0", Chunk("AVPXWATR", WaterBody(0, 0, 0, 10, 10, 0, 0, "t")), "version 0 is no version" },
+		{ "a newer version", newer, "version 2 is newer than this editor reads (1)" },
+		{ "the old 40-byte placeholder", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 40)), "40 bytes, where version 1 is 172" },
+		{ "176 bytes", long172, "176 bytes, where version 1 is 172" },
+		{ "the 168-byte layout before stock water", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 168)), "168 bytes, where version 1 is 172" },
+		{ "stock water 6", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "", 6)), "stock water 6 is no stock picture this editor knows" },
+		{ "stock water -1", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "", -1)), "stock water -1 is no stock picture this editor knows" },
+		{ "a stock picture that also names a texture", stockAndName, "it picks stock water 1 and also names a texture" },
+		{ "a stock picture's field with a letter in it", stockAfterZero, "its texture's field isn't" },
+		{ "too short to hold a version", Chunk("AVPXWATR", Bytes()), "too short to hold its version" },
+		{ "x min not below x max", Chunk("AVPXWATR", WaterBody(1, 10, 0, 10, 10, 0, 0, "t")), "is no surface AvPx draws" },
+		{ "z min above z max", Chunk("AVPXWATR", WaterBody(1, 0, 11, 10, 10, 0, 0, "t")), "is no surface AvPx draws" },
+		{ "a number past 2^24", Chunk("AVPXWATR", WaterBody(1, 0, 0, (1 << 24) + 1, 10, 0, 0, "t")), "is no surface AvPx draws" },
+		{ "a height past -2^24", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, -(1 << 24) - 1, 0, "t")), "is no surface AvPx draws" },
+		{ "a texture repeat of 1", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 1, "t")), "texture repeat 1 is no surface" },
+		{ "a texture repeat of 63", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 63, "t")), "texture repeat 63 is no surface" },
+		{ "a texture repeat past 2^24", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, (1 << 24) + 1, "t")), "is no surface AvPx draws" },
+		{ "a negative texture repeat", Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, -64, "t")), "is no surface AvPx draws" },
+		{ "a texture field with no name and no stock picture", noName, "its texture name is empty" },
+		{ "a texture field with no NUL", noNul, "its texture's field isn't" },
+		{ "a letter after the texture's NUL", afterNul, "its texture's field isn't" },
+		{ "a texture name with a letter that can't be printed", unprintable, "its texture's field isn't" },
+	};
+
+	for (Bad const &b : bad)
+	{
+		Bytes const withBad = Level({ Header(), Chunk("AVPXDATA", Join({ rainA, b.record, GoodWater() })) });
+
+		bool const ok = host::WaterSurfaces_FromImage(withBad, &read) && read.surfaces.size() == 1 && Has(read.kept, b.words) && Has(read.kept, "kept as it is");
+
+		Check(ok, std::string(b.what) + ": kept as it is, in words (\"" + (read.kept.size() > 1 ? read.kept[1] : std::string()) + "\")");
+		Check(host::WaterSurfaces_ToImage(withBad, read.surfaces, &made, &why) == host::WaterResult::Done && made == withBad,
+			std::string(b.what) + ": written back as it was, in its place");
+	}
+
+	// the edge values AvPx takes are read: a side of 1, 2^24 exactly, a repeat of 64 and of 2^24, a 127-letter name
+	std::string const longest(127, 'n');
+	Bytes const edges = Level({ Header(), Chunk("AVPXDATA", Join({ Chunk("AVPXWATR", WaterBody(1, -(1 << 24), 0, (1 << 24), 1, (1 << 24), 64, "t")),
+		Chunk("AVPXWATR", WaterBody(1, 0, 0, 1, 1, 0, 1 << 24, longest.c_str())) })) });
+
+	Check(host::WaterSurfaces_FromImage(edges, &read) && read.surfaces.size() == 2 && read.kept.empty() && read.surfaces.size() == 2 &&
+		read.surfaces[1].texture == longest, "the edges AvPx takes are read (a side of 1, 2^24 exactly, repeats of 64 and 2^24, a 127-letter name)");
+
+	// the stock pictures: 1 to 5, the field all zeros, read with no name and written back byte for byte; a surface made with one is the bytes ghost-append writes
+	std::vector<Bytes> stocks;
+
+	for (int32_t n = 1; n <= 5; n++)
+	{
+		stocks.push_back(Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, "", n)));
+	}
+
+	Bytes const stockLevel = Level({ Header(), Chunk("AVPXDATA", Join(stocks)) });
+
+	Check(host::WaterSurfaces_FromImage(stockLevel, &read) && read.surfaces.size() == 5 && read.kept.empty() && read.surfaces[4].stockWater == 5 &&
+		read.surfaces[4].texture.empty(), "stock water 1 to 5 read, each with no texture name");
+	Check(host::WaterSurfaces_ToImage(stockLevel, read.surfaces, &made, &why) == host::WaterResult::Done && made == stockLevel,
+		"and written back byte for byte");
+	Check(host::WaterSurfaces_ToImage(plain, { Surface(0, 0, 10, 10, 0, 0, "", 3) }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", stocks[2]) }), "a surface of stock water 3 is written as ghost-append.js writes it");
+
+	// 65 surfaces: the 65th is kept; a write of 65 is refused
+	std::vector<Bytes> many;
+
+	for (int i = 0; i < 65; i++)
+	{
+		many.push_back(Chunk("AVPXWATR", WaterBody(1, i, 0, i + 1, 1, 0, 0, "t")));
+	}
+
+	Bytes const manyLevel = Level({ Header(), Chunk("AVPXDATA", Join(many)) });
+
+	Check(host::WaterSurfaces_FromImage(manyLevel, &read) && read.surfaces.size() == 64 && Has(read.kept, "AVPXWATR record 65: past the 64 surfaces"),
+		"65 surfaces: 64 read, the 65th kept, in words");
+	Check(host::WaterSurfaces_ToImage(manyLevel, read.surfaces, &made, &why) == host::WaterResult::Done && made == manyLevel,
+		"and written back as they were");
+
+	std::vector<host::WaterSurface> sixtyFive(65, Surface(0, 0, 1, 1, 0, 0, "t"));
+
+	Check(host::WaterSurfaces_ToImage(plain, sixtyFive, &made, &why) == host::WaterResult::TooMany, "a write of 65 surfaces is refused");
+
+	// a write of a surface AvPx wouldn't draw is refused, and nothing is made
+	host::WaterSurface const unusable[] =
+	{
+		Surface(10, 0, 10, 10, 0, 0, "t"), Surface(0, 0, 10, 10, 0, 32, "t"), Surface(0, 0, 10, 10, (1 << 24) + 1, 0, "t"),
+		Surface(0, 0, 10, 10, 0, 0, ""), Surface(0, 0, 10, 10, 0, 0, "t\x7f"), Surface(0, 0, 10, 10, 0, 0, std::string(128, 'n').c_str()),
+		Surface(0, 0, 10, 10, 0, 0, "t", 2), Surface(0, 0, 10, 10, 0, 0, "", 6), Surface(0, 0, 10, 10, 0, 0, "", -1),
+	};
+	char const *const unusableWhat[] =
+	{
+		"min not below max", "a repeat of 32", "a height past 2^24", "no texture name", "a texture name with DEL", "a 128-letter texture name",
+		"a stock picture with a texture name", "stock water 6", "stock water -1",
+	};
+
+	for (size_t i = 0; i < sizeof(unusable) / sizeof(unusable[0]); i++)
+	{
+		Bytes untouched(2, 'u');
+
+		Check(!host::WaterSurface_Usable(unusable[i]) && host::WaterSurfaces_ToImage(plain, { unusable[i] }, &untouched, &why) == host::WaterResult::NotUsable &&
+			untouched == Bytes(2, 'u'), std::string("a write of ") + unusableWhat[i] + " is refused");
+	}
+
+	// the block's refusals reach the water: damaged and two AVPXDATA
+	Bytes const damaged = Level({ Header(), Chunk("AVPXDATA", Join({ GoodWater(), Bytes(8, 'x') })) });
+	Bytes const two = Level({ Chunk("AVPXDATA", GoodWater()), Chunk("AVPXDATA", rainA) });
+
+	Check(host::WaterSurfaces_FromImage(damaged, &read) && read.damaged && read.surfaces.empty() &&
+		host::WaterSurfaces_ToImage(damaged, {}, &made, &why) == host::WaterResult::CantRead, "damaged AvPx data: no surfaces, and a write is refused");
+	Check(host::WaterSurfaces_FromImage(two, &read) && read.containers == 2 && read.surfaces.size() == 1 && Has(read.kept, "2 AVPXDATA chunks") &&
+		host::WaterSurfaces_ToImage(two, read.surfaces, &made, &why) == host::WaterResult::TwoContainers, "two AVPXDATA: the first's surface shown, a write refused");
+}
+
+int main()
+{
+	TheBlock();
+	TheWater();
+
+	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
+	return checksFailed == 0 ? 0 : 1;
+}
