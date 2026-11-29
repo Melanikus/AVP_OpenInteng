@@ -1,0 +1,219 @@
+// host_water_surface_gizmo_test.cpp: the water surface's handle sums (water_surface_gizmo.h), with no level and no window (the owner, 11-29, through Bishop: "Unit
+// tests only for the handle maths and the reader on bad bytes"; the reader on bad bytes is Drake's tests/host_avpx_data_test.cpp, avpx_water.h's): the names, the
+// points, the hit test, the mouse's line on the surface's plane, the edits (held, snapped, refused) and the lines. A camera at the world's middle looking along +z
+// at a 1024 x 768 view (as host_waypoint_box_gizmo_test's); the expected pixels come from PickRay_Project, the game's own drawing. Written 2026-11-29 by Melanikus
+// (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <algorithm>
+#include <limits>
+#include <string>
+#include <vector>
+
+#include "avpx_water.h"
+#include "water_surface_gizmo.h"
+
+static int checks = 0, checksFailed = 0;
+
+static void Check(bool ok, std::string const &what)
+{
+	checks++;
+
+	if (!ok)
+	{
+		checksFailed++;
+	}
+
+	printf("  %s  %s\n", ok ? "ok" : "FAILED", what.c_str());
+}
+
+static host::WaterSurface Surface(int32_t x0, int32_t z0, int32_t x1, int32_t z1, int32_t y)
+{
+	host::WaterSurface s;
+
+	s.xMin = x0;
+	s.zMin = z0;
+	s.xMax = x1;
+	s.zMax = z1;
+	s.y = y;
+	s.textureRepeat = 0;
+	s.texture = "Envrnmts\\Area52\\medCEIL.RIM";   // Frost's golden file's
+	return s;
+}
+
+static bool Same(host::WaterSurface const &a, host::WaterSurface const &b)
+{
+	return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture;
+}
+
+static host::PickCamera Camera()
+{
+	host::PickCamera c = {};
+
+	c.turn[0][0] = c.turn[1][1] = c.turn[2][2] = host::kPickOne;
+	c.xScale = 1.0f;
+	c.yScale = 1.3333333f;
+	c.viewWidth = 1024;
+	c.viewHeight = 768;
+	return c;
+}
+
+static bool Pixel(host::PickCamera const &camera, double const p[3], double *px, double *py)
+{
+	int32_t const world[3] = { (int32_t)floor(p[0] + 0.5), (int32_t)floor(p[1] + 0.5), (int32_t)floor(p[2] + 0.5) };
+	double ahead = 0.0;
+
+	return host::PickRay_Project(camera, world, px, py, &ahead);
+}
+
+int main()
+{
+	printf("THE HANDLES\n");
+	{
+		host::WaterHandle const all[] = { host::WaterHandle::None, host::WaterHandle::MoveX, host::WaterHandle::MoveY, host::WaterHandle::MoveZ, host::WaterHandle::Ball,
+			host::WaterHandle::MinX, host::WaterHandle::MaxX, host::WaterHandle::MinZ, host::WaterHandle::MaxZ, host::WaterHandle::CornerLowXLowZ,
+			host::WaterHandle::CornerHighXLowZ, host::WaterHandle::CornerLowXHighZ, host::WaterHandle::CornerHighXHighZ };
+		char const *const names[] = { "none", "move x", "move y", "move z", "centre ball", "min x", "max x", "min z", "max z", "corner lowx-lowz", "corner highx-lowz",
+			"corner lowx-highz", "corner highx-highz" };
+		bool named = true, twoWords = true;
+
+		for (size_t h = 0; h < sizeof(all) / sizeof(all[0]); h++)
+		{
+			std::string const name = host::WaterGizmo_HandleName(all[h]);
+
+			named = named && name == names[h];
+			twoWords = twoWords && (h == 0 || std::count(name.begin(), name.end(), ' ') == 1);
+		}
+
+		Check(named && twoWords && strcmp(host::WaterGizmo_HandleName((host::WaterHandle)200), "none") == 0, "each handle's name, two words each (drag-gizmo's), none past the list");
+		Check(host::WaterGizmo_EdgeOf(host::WaterHandle::MinX) == 0 && host::WaterGizmo_EdgeOf(host::WaterHandle::MaxZ) == 3 && host::WaterGizmo_EdgeOf(host::WaterHandle::Ball) == -1 &&
+			host::WaterGizmo_CornerOf(host::WaterHandle::CornerLowXLowZ) == 0 && host::WaterGizmo_CornerOf(host::WaterHandle::CornerHighXHighZ) == 3 &&
+			host::WaterGizmo_CornerOf(host::WaterHandle::MaxZ) == -1 && host::WaterGizmo_ArrowAxis(host::WaterHandle::MoveY) == 1 &&
+			host::WaterGizmo_ArrowAxis(host::WaterHandle::CornerLowXLowZ) == -1, "edges 0..3, corners 0..3, arrows 0..2, -1 for the others");
+	}
+
+	host::PickCamera const camera = Camera();
+	host::WaterSurface const pool = Surface(-2000, 6000, 2000, 10000, 1000);   // 4 m by 4 m, 6 to 10 m ahead, a metre below the eye
+
+	printf("THE POINTS\n");
+	{
+		double m[3], e[3], c[3];
+
+		host::WaterGizmo_Middle(pool, 1.0, m);
+		host::WaterGizmo_EdgePoint(pool, 1.0, 1, e);
+		host::WaterGizmo_CornerPoint(pool, 1.0, 2, c);
+		Check(m[0] == 0.0 && m[1] == 1000.0 && m[2] == 8000.0, "the middle, at its height");
+		Check(e[0] == 2000.0 && e[1] == 1000.0 && e[2] == 8000.0, "max x's middle");
+		Check(c[0] == -2000.0 && c[1] == 1000.0 && c[2] == 10000.0, "corner 2: the lowest x, the highest z");
+		host::WaterGizmo_Middle(pool, 2.0, m);
+		Check(m[0] == 0.0 && m[1] == 2000.0 && m[2] == 16000.0, "at the level's scale 2, twice as far");
+	}
+
+	printf("THE HIT\n");
+	{
+		double middle[3];
+
+		host::WaterGizmo_Middle(pool, 1.0, middle);
+
+		int32_t const place[3] = { 0, 1000, 8000 };
+		host::GizmoFrame frame;
+
+		Check(host::Gizmo_Frame(camera, place, nullptr, false, &frame), "a frame at the middle");
+
+		double corner[3], edge[3], cx = 0, cy = 0, ex = 0, ey = 0, mx = 0, my = 0;
+
+		host::WaterGizmo_CornerPoint(pool, 1.0, 1, corner);
+		host::WaterGizmo_EdgePoint(pool, 1.0, 0, edge);
+		Check(Pixel(camera, corner, &cx, &cy) && Pixel(camera, edge, &ex, &ey) && Pixel(camera, middle, &mx, &my), "the handles are on the view");
+		Check(host::WaterGizmo_Hit(camera, frame, pool, 1.0, cx + 3, cy - 3) == host::WaterHandle::CornerHighXLowZ, "a press by corner 1 takes it");
+		Check(host::WaterGizmo_Hit(camera, frame, pool, 1.0, ex, ey + 4) == host::WaterHandle::MinX, "a press by min x's middle takes that edge");
+		Check(host::WaterGizmo_Hit(camera, frame, pool, 1.0, mx, my) == host::WaterHandle::Ball, "a press on the middle takes the centre ball");
+		Check(host::WaterGizmo_Hit(camera, frame, pool, 1.0, mx, my + host::kGizmoArrowPixels * 0.6) == host::WaterHandle::MoveY, "a press on the down arrow (y is down) moves its height");
+		Check(host::WaterGizmo_Hit(camera, frame, pool, 1.0, 5, 5) == host::WaterHandle::None, "a press far off takes nothing");
+
+		std::vector<host::TrackLine> gizmo, lines;
+
+		host::Gizmo_Lines(camera, frame, false, host::GizmoHandle::None, &gizmo);
+		host::WaterGizmo_Lines(camera, frame, pool, 1.0, host::WaterHandle::MaxZ, &lines);
+
+		size_t hot = 0;
+
+		for (size_t i = gizmo.size(); i < lines.size(); i++)
+		{
+			hot += lines[i].colour == host::kGizmoColourHot ? 1 : 0;
+		}
+
+		Check(!gizmo.empty() && lines.size() == gizmo.size() + 8 * 4 && hot == 4, "the gizmo's lines, then 8 handles of 4 lines each, the hot one yellow");
+
+		lines.clear();
+		host::WaterGizmo_Outline(camera, pool, 1.0, host::kWaterColour, &lines);
+		Check(lines.size() == 8 && lines[0].from[1] == 1000 && lines[0].to[1] == 1000 && lines[0].colour == host::kWaterColour, "the outline: 4 sides at its height, and the cross");
+
+		double px = 0, py = 0;
+
+		Check(host::WaterGizmo_MiddlePixel(camera, pool, 1.0, &px, &py) && fabs(px - mx) < 1e-6 && fabs(py - my) < 1e-6, "the middle's pixel, where a click selects it");
+	}
+
+	printf("THE MOUSE ON THE PLANE\n");
+	{
+		double at[3], mx = 0, my = 0, middle[3];
+
+		host::WaterGizmo_Middle(pool, 1.0, middle);
+		Pixel(camera, middle, &mx, &my);
+		// the line goes through the middle of the pixel it is given (pick_ray.h), which PickRay_Project draws at the whole numbers: the place it meets, drawn again, is on that
+		// very pixel; near the surface's middle (at this grazing look half a pixel is about 130 mm of z)
+		int32_t const x = (int32_t)floor(mx), y = (int32_t)floor(my);
+		bool const met = host::WaterGizmo_OnPlane(camera, 1000.0, x, y, at);
+		double bx = 0.0, by = 0.0;
+		bool const drawn = met && Pixel(camera, at, &bx, &by);
+
+		Check(met && at[1] == 1000.0 && drawn && fabs(bx - x) < 0.01 && fabs(by - y) < 0.01 && fabs(at[0]) < 40.0 && fabs(at[2] - 8000.0) < 260.0,
+			"the line through the middle's pixel (" + std::to_string(x) + ", " + std::to_string(y) + ") meets the plane where that pixel's middle is drawn (met " +
+			(met ? "at " + std::to_string(at[0]) + " " + std::to_string(at[1]) + " " + std::to_string(at[2]) + ", drawn at " + std::to_string(bx) + " " + std::to_string(by) :
+			std::string("nowhere")) + ")");
+		Check(!host::WaterGizmo_OnPlane(camera, 1000.0, 512, 384, at), "the line straight ahead is flat to the plane: no place");
+		Check(!host::WaterGizmo_OnPlane(camera, 1000.0, 512, 10, at), "a line looking up meets the plane behind the camera: no place");
+		Check(!host::WaterGizmo_OnPlane(camera, std::numeric_limits<double>::quiet_NaN(), 512, 700, at), "a height that is no number: no place");
+	}
+
+	printf("THE EDITS\n");
+	{
+		host::WaterSurface s;
+
+		Check(host::WaterSurface_Moved(pool, 0, 500, false, &s) && Same(s, Surface(-1500, 6000, 2500, 10000, 1000)), "moved 500 along x: both sides");
+		Check(host::WaterSurface_Moved(pool, 1, -250, false, &s) && Same(s, Surface(-2000, 6000, 2000, 10000, 750)), "moved -250 along y: its height");
+		Check(host::WaterSurface_Moved(pool, 2, 149, true, &s) && Same(s, Surface(-2000, 6100, 2000, 10100, 1000)), "Shift: 149 along z snaps to 100");
+		Check(host::WaterSurface_Moved(pool, 0, host::kWaterMostPlace, false, &s) && s.xMax == host::kWaterMostPlace && s.xMax - s.xMin == 4000,
+			"moved past the world's limit: held there, its size kept");
+		Check(host::WaterSurface_EdgeMoved(pool, 1, 3000, false, &s) && Same(s, Surface(-2000, 6000, 5000, 10000, 1000)), "max x moved out 3000: wider");
+		Check(host::WaterSurface_EdgeMoved(pool, 1, -9000, false, &s) && s.xMax == s.xMin + host::kWaterSmallestSide, "max x pushed past min x: held 100 from it");
+		Check(host::WaterSurface_EdgeMoved(pool, 2, 99999, false, &s) && s.zMin == s.zMax - host::kWaterSmallestSide, "min z pushed past max z: held 100 from it");
+		Check(host::WaterSurface_EdgeMoved(pool, 0, -1234, true, &s) && s.xMin == -3200, "Shift: min x moved to -3234 snaps to -3200");
+		Check(host::WaterSurface_EdgeMoved(pool, 3, 2 * host::kWaterMostPlace, false, &s) && s.zMax == host::kWaterMostPlace, "as big as a level reaches: max z held at the limit");
+		Check(host::WaterSurface_CornerMoved(pool, 3, 1000, 2000, false, &s) && Same(s, Surface(-2000, 6000, 3000, 12000, 1000)), "corner 3 moved: its x and its z side");
+		Check(host::WaterSurface_CornerMoved(pool, 0, -500, -500, false, &s) && Same(s, Surface(-2500, 5500, 2000, 10000, 1000)), "corner 0 moved: the low sides");
+
+		host::WaterSurface const bad = Surface(10, 0, 10, 10, 0);   // x min not below x max: no surface (AvPx's rule, avpx_water.h)
+		host::WaterSurface nameless = pool;
+		host::WaterSurface untouched = pool;
+
+		nameless.texture.clear();
+		Check(!host::WaterSurface_Moved(bad, 0, 5, false, &untouched) && !host::WaterSurface_EdgeMoved(bad, 1, 5, false, &untouched) &&
+			!host::WaterSurface_Moved(nameless, 2, 5, false, &untouched) && !host::WaterSurface_EdgeMoved(pool, 4, 5, false, &untouched) &&
+			!host::WaterSurface_CornerMoved(pool, 7, 1, 1, false, &untouched) && !host::WaterSurface_Moved(pool, 3, 1, false, &untouched) && Same(untouched, pool),
+			"no edit of a surface that is no surface (x min not below x max, no texture), nor of an edge, corner or axis past the list");
+
+		host::WaterSurface const small = Surface(0, 0, 10, 10, 0);   // a surface AvPx takes, smaller than the mouse leaves one (made by another tool)
+
+		Check(host::WaterSurface_EdgeMoved(small, 1, 5, false, &s) && s.xMax == host::kWaterSmallestSide && s.xMin == 0 && host::WaterSurface_Moved(small, 0, 50, false, &s) &&
+			s.xMin == 50 && s.xMax == 60, "a 10 mm surface from another tool: a side moved grows it to the mouse's 100 mm; a move keeps its size");
+		Check(host::WaterGizmo_FileStep(100.0, 2.0) == 50 && host::WaterGizmo_FileStep(-99.0, 1.0) == -99 && host::WaterGizmo_FileStep(10.0, 0.0) == 0 &&
+			host::WaterGizmo_FileStep(std::numeric_limits<double>::quiet_NaN(), 1.0) == 0 && host::WaterGizmo_FileStep(1e300, 1.0) == host::kWaterMostPlace,
+			"a drag's millimetres as the file's units: over the scale; 0 for no scale or no number; held at the most");
+	}
+
+	printf("%d checks, %d failed\n", checks, checksFailed);
+	return checksFailed == 0 ? 0 : 1;
+}

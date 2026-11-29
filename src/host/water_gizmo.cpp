@@ -1,0 +1,751 @@
+// water_gizmo.cpp: see water_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after Frost's waypoint_gizmo.cpp. AVP_OpenInteng's own code: see
+// License.txt, "AVP_OpenInteng's own code". The includes are waypoint_gizmo.cpp's (editor_shared.h needs them).
+
+#include <windows.h>
+
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <string>
+#include <vector>
+
+#include "editor_shared.h"
+#include "gizmo.h"
+#include "inteng_menus.h"      // kIntengScreens: which screen is shown
+#include "level_file.h"
+#include "level_objects.h"
+#include "menu_bar.h"
+#include "panel_paint.h"        // PanelPaint_SafeText: a texture's name is the level's, hostile text
+#include "pick_game.h"
+#include "selection.h"
+#include "shape_picker_screen.h"
+#include "special_mode.h"
+#include "state_line.h"
+#include "text_scale.h"
+#include "water_gizmo.h"
+#include "avpx_water.h"
+#include "water_surface_gizmo.h"
+#include "world_overlay.h"
+
+namespace
+{
+	// THE LEVEL'S SURFACES as last read (again on every change of the level: Changes() and Generation(), as the special markers are)
+	std::vector<host::WaterSurface> surfaces;
+	host::WaterRead lastRead;
+	host::WaterResult lastReadResult = host::WaterResult::NothingOpen;
+	OpenLevelFile *readFor = nullptr;
+	unsigned readChanges = ~0u, readGeneration = 0;
+
+	int32_t current = -1;    // the current surface's number in the list, -1 for none
+
+	// what the last frame drew: the hits and the drags use exactly that
+	bool shown = false;
+	bool haveCamera = false;          // the last frame on Object Placement had a camera (Create makes the surface ahead of it)
+	host::PickCamera camera = {};
+	host::GizmoFrame frame;
+	host::WaterSurface surface = {};  // the current surface as shown (during a drag: as dragged)
+	host::WaterHandle hover = host::WaterHandle::None;
+	int32_t pointerX = -1, pointerY = -1;
+
+	// the drag
+	bool dragging = false;
+	host::WaterHandle handle = host::WaterHandle::None;
+	host::PickCamera dragCamera = {};
+	host::GizmoFrame dragFrame;
+	host::WaterSurface start = {}, now = {};
+	int32_t dragIndex = -1;
+	double startAlong = 0.0;
+	double startPlane[3] = { 0.0, 0.0, 0.0 };   // where the mouse's line met the surface's plane at the press (the ball, a corner)
+
+	// one step of undo: the surface before the last written edit, and after it (taken back only while the surface is still as it was written)
+	bool undoReady = false;
+	int32_t undoIndex = -1;
+	host::WaterSurface undoBefore = {}, undoAfter = {};
+
+	std::string words;            // the status line's words (statusWords copies them)
+	std::string last = "none";    // waterlast: the last edit written
+
+	// A water surface's numbers are the WORLD's millimetres, not the file's units (Frost's AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
+	// game's own water has them), so they are drawn and dragged as they are, whatever the level's scale (local_scale): the sums' scale is 1
+	double Scale()
+	{
+		return 1.0;
+	}
+
+	void Say(std::string const &text)
+	{
+		words = text;
+		statusWords = words.c_str();
+	}
+
+	bool Same(host::WaterSurface const &a, host::WaterSurface const &b)
+	{
+		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture;
+	}
+
+	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
+	// text: PanelPaint_SafeText)
+	std::string Look(host::WaterSurface const &s)
+	{
+		char const *const stock[] = { "", "the fall's stream", "Invasion's pool", "Invasion's shaft", "Derelict's", "Colony's" };
+
+		if (s.stockWater >= 1 && s.stockWater <= host::kWaterStockPictures && s.stockWater < (int32_t)(sizeof(stock) / sizeof(stock[0])))
+		{
+			return "stock water " + std::to_string((long long)s.stockWater) + " (" + stock[s.stockWater] + ")";
+		}
+
+		return "texture " + host::PanelPaint_SafeText(s.texture);
+	}
+
+	std::string Words(host::WaterSurface const &s)
+	{
+		return "x " + std::to_string((long long)s.xMin) + " to " + std::to_string((long long)s.xMax) + ", z " + std::to_string((long long)s.zMin) + " to " +
+			std::to_string((long long)s.zMax) + ", height " + std::to_string((long long)s.y);
+	}
+
+	std::string Name(int32_t index)
+	{
+		return "Water surface " + std::to_string((long long)index + 1);
+	}
+
+	// The level's surfaces again when it has changed since they were read
+	void Refresh()
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		if (!open || !open->Level())
+		{
+			surfaces.clear();
+			lastRead = host::WaterRead();
+			lastReadResult = host::WaterResult::NothingOpen;
+			readFor = nullptr;
+			current = -1;
+			return;
+		}
+
+		if (readFor == open && readChanges == open->Changes() && readGeneration == open->Generation())
+		{
+			return;
+		}
+
+		lastRead = host::WaterRead();
+		lastReadResult = host::WaterSurfaces_Read(open, &lastRead);
+		surfaces = lastRead.surfaces;
+		readFor = open;
+		readChanges = open->Changes();
+		readGeneration = open->Generation();
+
+		if (current >= (int32_t)surfaces.size())
+		{
+			current = -1;
+		}
+	}
+
+	bool OnPlacement()
+	{
+		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
+	}
+
+	// Object Placement, its 3D view alone, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
+	bool Usable()
+	{
+		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
+			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting;
+	}
+
+	// Anything else made current since (a special object, a placed hierarchy, a picked object or module): then no surface is
+	bool SomethingElseIsCurrent()
+	{
+		return specialMode.haveCurrent || placedHierarchyCurrent >= 0 || host::Selection_Get().kind != host::SelectedKind::Nothing;
+	}
+
+	// The surface made the current one: nothing else is (the special object, the placed hierarchy, the selection), as a special object made current clears them
+	void MakeCurrent(int32_t index)
+	{
+		current = index;
+		specialMode.haveCurrent = false;
+		placedHierarchyCurrent = -1;
+		host::Selection_Clear();
+	}
+
+	void GiveUp()
+	{
+		dragging = false;
+	}
+
+	// The level's surfaces with one changed (or taken away, or added): written through the game's loader. False, with the words said, when it wasn't.
+	bool WriteAll(std::vector<host::WaterSurface> const &made, std::string const &what)
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		std::string why;
+		host::WaterResult const result = host::WaterSurfaces_Write(open, made, &why);
+
+		if (result != host::WaterResult::Done)
+		{
+			Say(what + ": not done: " + host::WaterWords(result) + (why.empty() ? "" : " (" + why + ")"));
+			return false;
+		}
+
+		LoadTheObjectListAgain();
+		Refresh();
+		return true;
+	}
+
+	// The edit's words, from the surface before and after it
+	std::string WhatWasDone(host::WaterHandle h, host::WaterSurface const &before, host::WaterSurface const &after)
+	{
+		int const edge = host::WaterGizmo_EdgeOf(h), corner = host::WaterGizmo_CornerOf(h), axis = host::WaterGizmo_ArrowAxis(h);
+
+		if (edge >= 0 || corner >= 0)
+		{
+			return "sized to " + Words(after) + " (" + std::to_string((long long)after.xMax - after.xMin) + " by " + std::to_string((long long)after.zMax - after.zMin) + ")";
+		}
+
+		if (axis == 1)
+		{
+			return "its height moved " + std::to_string((long long)after.y - before.y) + " to " + std::to_string((long long)after.y);
+		}
+
+		return "moved to " + Words(after);
+	}
+
+	// The window's pixel (for the harness) of a world place; false when it is not ahead of the camera, or off the view
+	bool WindowPixel(double const point[3], int32_t *x, int32_t *y, double *viewX, double *viewY)
+	{
+		int32_t world[3];
+		double ahead = 0.0;
+
+		for (int i = 0; i < 3; i++)
+		{
+			if (!(fabs(point[i]) < (double)host::kPickMostPlace))
+			{
+				return false;
+			}
+
+			world[i] = (int32_t)floor(point[i] + 0.5);
+		}
+
+		if (!host::PickRay_Project(camera, world, viewX, viewY, &ahead) || !(ahead > 0.0) || *viewX < 0.0 || *viewY < 0.0 || *viewX >= (double)camera.viewWidth ||
+			*viewY >= (double)camera.viewHeight)
+		{
+			return false;
+		}
+
+		*x = host::TextScale_ToWindow((int32_t)floor(*viewX));
+		*y = host::TextScale_ToWindow((int32_t)floor(*viewY));
+		return true;
+	}
+
+	// A pixel the hit test gives this handle for, as "name x y" in the window's pixels; empty when none is found
+	std::string GrabPoint(host::WaterHandle wanted)
+	{
+		int const edge = host::WaterGizmo_EdgeOf(wanted), corner = host::WaterGizmo_CornerOf(wanted), axis = host::WaterGizmo_ArrowAxis(wanted);
+		std::vector<std::vector<double> > tries;
+
+		if (wanted == host::WaterHandle::Ball)
+		{
+			tries.push_back({ frame.centre[0], frame.centre[1], frame.centre[2] });
+		}
+		else if (edge >= 0 || corner >= 0)
+		{
+			double point[3];
+
+			if (edge >= 0)
+			{
+				host::WaterGizmo_EdgePoint(surface, Scale(), edge, point);
+			}
+			else
+			{
+				host::WaterGizmo_CornerPoint(surface, Scale(), corner, point);
+			}
+
+			tries.push_back({ point[0], point[1], point[2] });
+		}
+		else if (axis >= 0)
+		{
+			for (int k = 0; k < 24; k++)
+			{
+				double const along = 0.5 + 0.4 * (double)(k % 2 == 0 ? k / 2 : -(k + 1) / 2) / 24.0;   // the arrow's middle, then either side of it
+
+				tries.push_back({ frame.centre[0] + frame.axis[axis][0] * frame.length * along, frame.centre[1] + frame.axis[axis][1] * frame.length * along,
+					frame.centre[2] + frame.axis[axis][2] * frame.length * along });
+			}
+		}
+
+		for (std::vector<double> const &p : tries)
+		{
+			double const point[3] = { p[0], p[1], p[2] };
+			int32_t wx = 0, wy = 0;
+			double px = 0.0, py = 0.0;
+
+			if (WindowPixel(point, &wx, &wy, &px, &py) && host::WaterGizmo_Hit(camera, frame, surface, Scale(), floor(px), floor(py)) == wanted)
+			{
+				return std::string(host::WaterGizmo_HandleName(wanted)) + " " + std::to_string((long long)wx) + " " + std::to_string((long long)wy);
+			}
+		}
+
+		return std::string();
+	}
+}
+
+void WaterGizmo_Create()
+{
+	Refresh();
+
+	char const *const what = "Water Surface (AvPx)";
+
+	if (!OnPlacement() || !haveCamera)
+	{
+		Say(std::string(what) + ": open a level on Object Placement first");
+		return;
+	}
+
+	if (surfaces.size() >= host::kWaterMostSurfaces)
+	{
+		Say(std::string(what) + ": not made: " + host::WaterWords(host::WaterResult::TooMany));
+		return;
+	}
+
+	// ahead of the view: 4 m along the view's middle line, laid flat, and a metre below the eye (y is down); 4 m by 4 m
+	host::PickRay ray;
+	double ahead[2] = { 0.0, 0.0 };
+
+	if (host::PickRay_FromClick(camera, camera.viewWidth / 2, camera.viewHeight / 2, &ray) == host::PickRayMade::Made)
+	{
+		double const flat = sqrt((double)ray.direction[0] * ray.direction[0] + (double)ray.direction[2] * ray.direction[2]);
+
+		if (flat > 655.36)   // more than a hundredth of the line lies flat: it points somewhere across the floor
+		{
+			ahead[0] = (double)ray.direction[0] / flat;
+			ahead[1] = (double)ray.direction[2] / flat;
+		}
+	}
+
+	double const middle[3] = { (double)camera.place[0] + ahead[0] * 4000.0, (double)camera.place[1] + 1000.0, (double)camera.place[2] + ahead[1] * 4000.0 };
+	int32_t const half = host::WaterGizmo_FileStep(2000.0, Scale());
+	int32_t const x = host::WaterGizmo_FileStep(middle[0], Scale()), y = host::WaterGizmo_FileStep(middle[1], Scale()), z = host::WaterGizmo_FileStep(middle[2], Scale());
+	host::WaterSurface made;
+
+	made.xMin = x - half;
+	made.xMax = x + half;
+	made.zMin = z - half;
+	made.zMax = z + half;
+	made.y = y;
+	made.textureRepeat = 0;   // stretched once over the surface, as stock water is (Frost's table)
+	made.stockWater = 1;      // AvPx's own stock water picture 1, the fall's stream: it draws on any level, with no texture of the level's needed
+	made.texture.clear();
+
+	if (!host::WaterSurface_Usable(made))
+	{
+		Say(std::string(what) + ": not made: " + host::WaterWords(host::WaterResult::NotUsable) + " (the view is too far out)");
+		return;
+	}
+
+	std::vector<host::WaterSurface> all = surfaces;
+
+	all.push_back(made);
+
+	if (!WriteAll(all, what))
+	{
+		return;
+	}
+
+	MakeCurrent((int32_t)all.size() - 1);
+	undoReady = false;
+	last = "made";
+	Say(Name(current) + " made ahead of the view (" + Words(made) + ", " + Look(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
+		"height), its centre ball to slide it; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
+}
+
+bool WaterGizmo_Delete()
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	GiveUp();
+
+	int32_t const gone = current;
+	std::vector<host::WaterSurface> all = surfaces;
+
+	all.erase(all.begin() + gone);
+
+	if (WriteAll(all, "Delete " + Name(gone)))
+	{
+		current = -1;
+		undoReady = false;
+		last = "deleted";
+		Say(Name(gone) + " taken away");
+	}
+
+	return true;
+}
+
+void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::TrackLine> *lines)
+{
+	Refresh();
+
+	for (size_t i = 0; i < surfaces.size(); i++)
+	{
+		bool const isCurrent = (int32_t)i == current;
+		host::WaterSurface const &s = dragging && (int32_t)i == dragIndex ? now : surfaces[i];
+
+		host::WaterGizmo_Outline(view, s, Scale(), isCurrent ? host::kWaterColourCurrent : host::kWaterColour, lines);
+	}
+}
+
+void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
+{
+	shown = false;
+
+	if (!OnPlacement())
+	{
+		GiveUp();
+		haveCamera = false;
+		hover = host::WaterHandle::None;
+		return;   // Drake's frame, before this one, has set the overlay's lines
+	}
+
+	Refresh();
+	haveCamera = PickGame_Camera(viewWidth, viewHeight, &camera);
+
+	if (current >= 0 && SomethingElseIsCurrent())
+	{
+		GiveUp();
+		current = -1;   // a pick of something else, or a special object made current: no surface is
+	}
+
+	if (!Usable() || !haveCamera || current < 0 || current >= (int32_t)surfaces.size())
+	{
+		if (!Usable())
+		{
+			GiveUp();
+		}
+
+		hover = host::WaterHandle::None;
+		return;
+	}
+
+	surface = dragging ? now : surfaces[(size_t)current];
+
+	double middle[3];
+
+	host::WaterGizmo_Middle(surface, Scale(), middle);
+
+	int32_t const place[3] = { (int32_t)floor(middle[0] + 0.5), (int32_t)floor(middle[1] + 0.5), (int32_t)floor(middle[2] + 0.5) };
+
+	shown = host::Gizmo_Frame(camera, place, nullptr, false, &frame);
+
+	if (!shown)
+	{
+		hover = host::WaterHandle::None;
+		return;
+	}
+
+	hover = dragging ? handle : (pointerX >= 0 ? host::WaterGizmo_Hit(camera, frame, surface, Scale(), pointerX, pointerY) : host::WaterHandle::None);
+
+	std::vector<host::TrackLine> lines;
+
+	host::WaterGizmo_Lines(camera, frame, surface, Scale(), hover, &lines);
+	host::WorldOverlay_Extra(lines);
+}
+
+bool WaterGizmo_Press(int32_t x, int32_t y)
+{
+	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	{
+		return false;
+	}
+
+	if (shown)
+	{
+		host::WaterHandle const hit = host::WaterGizmo_Hit(camera, frame, surface, Scale(), x, y);
+
+		if (hit != host::WaterHandle::None)
+		{
+			int const edge = host::WaterGizmo_EdgeOf(hit), corner = host::WaterGizmo_CornerOf(hit), axis = host::WaterGizmo_ArrowAxis(hit);
+			host::GizmoFrame along = frame;
+			bool started = false;
+
+			if (hit == host::WaterHandle::Ball || corner >= 0)
+			{
+				started = host::WaterGizmo_OnPlane(camera, (double)surface.y * Scale(), x, y, startPlane);   // across the plane
+			}
+			else
+			{
+				int const on = edge >= 0 ? (edge < 2 ? 0 : 2) : axis;
+
+				if (edge >= 0)
+				{
+					host::WaterGizmo_EdgePoint(surface, Scale(), edge, along.centre);   // an edge is dragged along its axis through its own middle
+				}
+
+				started = on >= 0 && host::Gizmo_AlongAxis(camera, along, on, x, y, &startAlong);
+			}
+
+			if (!started)
+			{
+				return false;   // the mouse's line meets that axis or plane at no usable place: the press goes on as a pick
+			}
+
+			handle = hit;
+			dragCamera = camera;
+			dragFrame = along;
+			start = now = surface;
+			dragIndex = current;
+			dragging = true;
+			Say(Name(dragIndex) + ": dragging its " + host::WaterGizmo_HandleName(handle) + " (let go to keep it, Esc puts it back, Shift snaps to 100)");
+			return true;
+		}
+	}
+
+	// a click on a surface's cross makes it the current one: the nearest within kWaterPickPixels
+	int32_t best = -1;
+	double bestPixels = host::kWaterPickPixels + 1e-9;
+
+	for (size_t i = 0; i < surfaces.size(); i++)
+	{
+		double px = 0.0, py = 0.0;
+
+		if (host::WaterGizmo_MiddlePixel(camera, surfaces[i], Scale(), &px, &py))
+		{
+			double const pixels = sqrt((px - x) * (px - x) + (py - y) * (py - y));
+
+			if (pixels < bestPixels)
+			{
+				bestPixels = pixels;
+				best = (int32_t)i;
+			}
+		}
+	}
+
+	if (best < 0)
+	{
+		return false;
+	}
+
+	MakeCurrent(best);
+	Say(Name(best) + " selected (" + Words(surfaces[(size_t)best]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
+	return true;
+}
+
+bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
+{
+	pointerX = x;
+	pointerY = y;
+
+	if (!dragging)
+	{
+		return false;
+	}
+
+	int const edge = host::WaterGizmo_EdgeOf(handle), corner = host::WaterGizmo_CornerOf(handle), axis = host::WaterGizmo_ArrowAxis(handle);
+	host::WaterSurface made;
+	bool usable = false;
+
+	if (handle == host::WaterHandle::Ball || corner >= 0)
+	{
+		double point[3];
+
+		if (!host::WaterGizmo_OnPlane(dragCamera, (double)start.y * Scale(), x, y, point))
+		{
+			return true;   // nowhere on the plane: the surface stays as it is
+		}
+
+		int32_t const byX = host::WaterGizmo_FileStep(point[0] - startPlane[0], Scale()), byZ = host::WaterGizmo_FileStep(point[2] - startPlane[2], Scale());
+
+		if (corner >= 0)
+		{
+			usable = host::WaterSurface_CornerMoved(start, corner, byX, byZ, shift, &made);
+		}
+		else
+		{
+			host::WaterSurface across;
+
+			usable = host::WaterSurface_Moved(start, 0, byX, shift, &across) && host::WaterSurface_Moved(across, 2, byZ, shift, &made);
+		}
+	}
+	else
+	{
+		int const on = edge >= 0 ? (edge < 2 ? 0 : 2) : axis;
+		double along = 0.0;
+
+		if (on < 0 || !host::Gizmo_AlongAxis(dragCamera, dragFrame, on, x, y, &along))
+		{
+			return true;   // nowhere on the axis: the surface stays as it is
+		}
+
+		int32_t const by = host::WaterGizmo_FileStep(along - startAlong, Scale());
+
+		usable = edge >= 0 ? host::WaterSurface_EdgeMoved(start, edge, by, shift, &made) : host::WaterSurface_Moved(start, axis, by, shift, &made);
+	}
+
+	if (usable)
+	{
+		now = made;   // the 3D view draws it as it goes (WaterGizmo_AddOutlines, the gizmo's frame): nothing written yet
+	}
+
+	Say(Name(dragIndex) + ": " + WhatWasDone(handle, start, now) + " (let go to keep it, Esc puts it back)");
+	return true;
+}
+
+bool WaterGizmo_Release()
+{
+	if (!dragging)
+	{
+		return false;
+	}
+
+	dragging = false;
+
+	if (Same(start, now))
+	{
+		Say(Name(dragIndex) + ": not changed");
+		return true;
+	}
+
+	Refresh();
+
+	if (dragIndex < 0 || dragIndex >= (int32_t)surfaces.size() || !Same(surfaces[(size_t)dragIndex], start))
+	{
+		Say(Name(dragIndex) + ": not written: the level's water changed during the drag");
+		return true;
+	}
+
+	std::vector<host::WaterSurface> all = surfaces;
+	std::string const what = WhatWasDone(handle, start, now);
+
+	all[(size_t)dragIndex] = now;
+
+	if (WriteAll(all, Name(dragIndex)))
+	{
+		undoReady = true;
+		undoIndex = dragIndex;
+		undoBefore = start;
+		undoAfter = now;
+		last = host::WaterGizmo_HandleName(handle);
+		Say(Name(dragIndex) + ": " + what + " (Ctrl+Z takes it back)");
+	}
+
+	return true;
+}
+
+bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
+{
+	(void)shift;
+
+	if (key == VK_ESCAPE && dragging)
+	{
+		GiveUp();
+		Say(Name(dragIndex) + ": the drag was given up; the surface is where it was");
+		return true;
+	}
+
+	if (key == 'Z' && ctrl && undoReady && shown && !dragging && current == undoIndex)
+	{
+		Refresh();
+
+		if (undoIndex < 0 || undoIndex >= (int32_t)surfaces.size() || !Same(surfaces[(size_t)undoIndex], undoAfter))
+		{
+			undoReady = false;
+			Say(Name(undoIndex) + ": the last edit was not taken back: the surface has changed since");
+			return true;
+		}
+
+		std::vector<host::WaterSurface> all = surfaces;
+
+		all[(size_t)undoIndex] = undoBefore;
+
+		if (WriteAll(all, Name(undoIndex) + ": taking the last edit back"))
+		{
+			undoReady = false;
+			last = "undone";
+			Say(Name(undoIndex) + ": the last edit taken back (" + Words(undoBefore) + ")");
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+void WaterGizmo_StateLine()
+{
+	Refresh();
+
+	// water: how many surfaces and each one's numbers as the level holds them ("2 | x0 z0 x1 z1 y | ..."), then the words of the read (each record kept as it is, or why
+	// the water can't be changed): a scenario remembers it before a save and finds it the same after the level is opened again
+	auto const numbers = [](host::WaterSurface const &s)
+	{
+		return std::to_string((long long)s.xMin) + " " + std::to_string((long long)s.zMin) + " " + std::to_string((long long)s.xMax) + " " + std::to_string((long long)s.zMax) +
+			" " + std::to_string((long long)s.y);
+	};
+	std::string read = std::to_string((long long)surfaces.size());
+
+	for (host::WaterSurface const &s : surfaces)
+	{
+		read += " | " + numbers(s);
+	}
+
+	if (lastReadResult != host::WaterResult::Done && lastReadResult != host::WaterResult::NothingOpen)
+	{
+		read += " (" + std::string(host::WaterWords(lastReadResult)) + (lastRead.damage.empty() ? "" : ": " + lastRead.damage) + ")";
+	}
+
+	for (std::string const &kept : lastRead.kept)
+	{
+		read += "; " + kept;
+	}
+
+	StateLine_Add("water", read);
+	StateLine_Add("watercurrent", current >= 0 && current < (int32_t)surfaces.size() ? std::to_string((long long)current + 1) + ": " + numbers(surfaces[(size_t)current]) :
+		std::string());
+	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
+	StateLine_Add("waterlast", last);
+
+	std::string points;
+
+	if (shown && !dragging)
+	{
+		host::WaterHandle const handles[12] = { host::WaterHandle::Ball, host::WaterHandle::MoveX, host::WaterHandle::MoveY, host::WaterHandle::MoveZ, host::WaterHandle::MinX,
+			host::WaterHandle::MaxX, host::WaterHandle::MinZ, host::WaterHandle::MaxZ, host::WaterHandle::CornerLowXLowZ, host::WaterHandle::CornerHighXLowZ,
+			host::WaterHandle::CornerLowXHighZ, host::WaterHandle::CornerHighXHighZ };
+
+		for (host::WaterHandle const h : handles)
+		{
+			std::string const one = GrabPoint(h);
+
+			if (!one.empty())
+			{
+				points += (points.empty() ? "" : "|") + one;
+			}
+		}
+	}
+
+	StateLine_Add("waterpoints", points);
+
+	// each surface's cross, where a click makes it current: "number x y" in the window's pixels, for those on the view
+	std::string picks;
+
+	if (haveCamera && OnPlacement())
+	{
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			double middle[3], px = 0.0, py = 0.0;
+			int32_t wx = 0, wy = 0;
+
+			host::WaterGizmo_Middle(surfaces[i], Scale(), middle);
+
+			if (WindowPixel(middle, &wx, &wy, &px, &py))
+			{
+				picks += (picks.empty() ? "" : "|") + std::to_string((long long)i + 1) + " " + std::to_string((long long)wx) + " " + std::to_string((long long)wy);
+			}
+		}
+	}
+
+	StateLine_Add("waterpicks", picks);
+}

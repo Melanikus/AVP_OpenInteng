@@ -2972,7 +2972,9 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		std::string const name = w[1] + " " + w[2] + " ";
 		// the waypoint-box gizmo's handles first (Frost 11-18, waypoint_gizmo.h: "min x" .. "max z" and its own "move x" / "centre ball"; it takes the press before Drake's gizmo on
 		// its screen), then Drake's
-		std::string const all = Field(s->last, "boxgizmopoints") + "|" + Field(s->last, "gizmopoints");
+		// and the water surface's (Dietrich 2026-11-29, water_gizmo.h: "min x" .. "max z", "corner lowx-lowz" .., its own "move x" / "centre ball"; it takes the press first on Object
+		// Placement)
+		std::string const all = Field(s->last, "waterpoints") + "|" + Field(s->last, "boxgizmopoints") + "|" + Field(s->last, "gizmopoints");
 		int x = 0, y = 0;
 		bool found = false;
 
