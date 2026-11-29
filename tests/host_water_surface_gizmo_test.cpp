@@ -156,6 +156,36 @@ int main()
 		Check(host::WaterGizmo_MiddlePixel(camera, pool, 1.0, &px, &py) && fabs(px - mx) < 1e-6 && fabs(py - my) < 1e-6, "the middle's pixel, where a click selects it");
 	}
 
+	printf("THE OUTLINE, FOR A CLICK\n");
+	{
+		// the owner: "selecting a large water volume is impossible, I can't even see the center": a click by any side selects it
+		double edge[3], ex = 0, ey = 0, mx = 0, my = 0, middle[3];
+
+		host::WaterGizmo_EdgePoint(pool, 1.0, 1, edge);   // max x's middle
+		host::WaterGizmo_Middle(pool, 1.0, middle);
+		Check(Pixel(camera, edge, &ex, &ey) && Pixel(camera, middle, &mx, &my), "a side and the middle are on the view");
+		Check(host::WaterGizmo_OutlineDistance(camera, pool, 1.0, ex, ey + 3) < 3.5, "a click 3 pixels from a side is within 3.5 of the outline");
+		Check(host::WaterGizmo_OutlineDistance(camera, pool, 1.0, mx, my) > host::kWaterPickPixels, "the middle is no part of the outline");
+
+		// a surface far bigger than the view, its middle behind the camera: a side ahead still counts where it is seen
+		host::WaterSurface const big = Surface(-100000, -100000, 100000, 3000, 1000);   // its max z side 3 m ahead, its middle 48.5 m behind
+		double ox = 0, oy = 0, bx = 0, by = 0;
+
+		Check(!host::WaterGizmo_MiddlePixel(camera, big, 1.0, &bx, &by), "the big surface's middle is not on the view (behind the camera)");
+		Check(host::WaterGizmo_OutlinePixel(camera, big, 1.0, &ox, &oy) && ox >= 0 && oy >= 0 && ox < camera.viewWidth && oy < camera.viewHeight,
+			"its outline has a pixel on the view (" + std::to_string(ox) + ", " + std::to_string(oy) + ")");
+		Check(host::WaterGizmo_OutlineDistance(camera, big, 1.0, ox, oy) < 1.0, "and a click there is on its outline");
+		Check(host::WaterGizmo_OutlineDistance(camera, big, 1.0, 5, 5) > host::kWaterPickPixels, "a click in the view's corner, far from every side, is not");
+
+		// its gizmo stands where it is seen: not at its middle (behind the camera), but on its plane, inside it, ahead
+		double anchor[3], ax = 0, ay = 0, pm[3];
+
+		host::WaterGizmo_Middle(pool, 1.0, pm);
+		Check(host::WaterGizmo_Anchor(camera, pool, 1.0, anchor) && anchor[0] == pm[0] && anchor[1] == pm[1] && anchor[2] == pm[2], "a surface seen whole: its gizmo at its middle");
+		Check(host::WaterGizmo_Anchor(camera, big, 1.0, anchor) && anchor[1] == 1000.0 && anchor[2] > 0.0 && anchor[2] <= 3000.0 && Pixel(camera, anchor, &ax, &ay),
+			"the big one: its gizmo on its plane, inside it, ahead of the camera (z " + std::to_string(anchor[2]) + ")");
+	}
+
 	printf("THE MOUSE ON THE PLANE\n");
 	{
 		double at[3], mx = 0, my = 0, middle[3];

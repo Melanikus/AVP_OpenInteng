@@ -833,7 +833,11 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 	double middle[3];
 
-	host::WaterGizmo_Middle(surface, Scale(), middle);
+	// at its middle, or, for a surface too big to see whole, where the view's centre line meets it (water_surface_gizmo.h WaterGizmo_Anchor)
+	if (!host::WaterGizmo_Anchor(camera, surface, Scale(), middle))
+	{
+		host::WaterGizmo_Middle(surface, Scale(), middle);
+	}
 
 	int32_t const place[3] = { (int32_t)floor(middle[0] + 0.5), (int32_t)floor(middle[1] + 0.5), (int32_t)floor(middle[2] + 0.5) };
 
@@ -914,17 +918,20 @@ bool WaterGizmo_Press(int32_t x, int32_t y)
 		}
 	}
 
-	// a click on a surface's cross makes it the current one: the nearest within kWaterPickPixels
+	// a click on a surface's cross, or on any part of its OUTLINE (its four sides and corners: the owner, "selecting a large water volume is impossible, I can't
+	// even see the center"), makes it the current one: the nearest within kWaterPickPixels, each surface as AvPx draws it
 	int32_t best = -1;
 	double bestPixels = host::kWaterPickPixels + 1e-9;
 
 	for (size_t i = 0; i < surfaces.size(); i++)
 	{
 		double px = 0.0, py = 0.0;
+		host::WaterSurface const drawnAs = Trimmed(surfaces[i]);   // as AvPx draws it
+		double const outline = host::WaterGizmo_OutlineDistance(camera, drawnAs, Scale(), x, y);
+		double const cross = host::WaterGizmo_MiddlePixel(camera, drawnAs, Scale(), &px, &py) ? sqrt((px - x) * (px - x) + (py - y) * (py - y)) : 1e30;
 
-		if (host::WaterGizmo_MiddlePixel(camera, surfaces[i], Scale(), &px, &py))
 		{
-			double const pixels = sqrt((px - x) * (px - x) + (py - y) * (py - y));
+			double const pixels = outline < cross ? outline : cross;
 
 			if (pixels < bestPixels)
 			{
@@ -1173,7 +1180,16 @@ void WaterGizmo_StateLine()
 			double middle[3], px = 0.0, py = 0.0;
 			int32_t wx = 0, wy = 0;
 
-			host::WaterGizmo_Middle(surfaces[i], Scale(), middle);
+			host::WaterGizmo_Middle(Trimmed(surfaces[i]), Scale(), middle);
+
+			double ex = 0.0, ey = 0.0;
+
+			// the outline too, where a click makes it current: "edge <n> x y" (a big surface's middle is often off the view)
+			if ((int32_t)i != current && host::WaterGizmo_OutlinePixel(camera, Trimmed(surfaces[i]), Scale(), &ex, &ey))
+			{
+				points += (points.empty() ? "" : "|") + std::string("edge ") + std::to_string((long long)i + 1) + " " +
+					std::to_string((long long)host::TextScale_ToWindow((int32_t)floor(ex))) + " " + std::to_string((long long)host::TextScale_ToWindow((int32_t)floor(ey)));
+			}
 
 			if ((int32_t)i != current && WindowPixel(middle, &wx, &wy, &px, &py))
 			{

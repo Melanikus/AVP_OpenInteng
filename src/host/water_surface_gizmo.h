@@ -84,6 +84,20 @@ namespace host
 	// The view's pixel of a surface's middle; false when it is not ahead of the camera
 	bool WaterGizmo_MiddlePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y);
 
+	// THE OUTLINE, for a click (the owner, 11-29: "selecting a large water volume is impossible, I can't even see the center, make it so selecting an edge or vertex
+	// selects it"): each of the four sides is followed in the world in kWaterOutlineSteps steps, so a side that runs past the view or behind the camera still counts
+	// where it is seen. The view's pixels from (x, y) to the nearest seen part of it (corners included); a huge number when no part of it is seen
+	int const kWaterOutlineSteps = 64;
+	double WaterGizmo_OutlineDistance(PickCamera const &camera, WaterSurface const &surface, double scale, double x, double y);
+
+	// A pixel of the view on the outline, for the harness: the middle of the longest stretch of a side seen inside the view; false when none is
+	bool WaterGizmo_OutlinePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y);
+
+	// WHERE THE GIZMO STANDS (its arrows and centre ball), in the world: the surface's middle while that is on the view; else, for a surface too big to see whole
+	// (its middle off the view or behind the camera), the first line down the view's middle column (from its centre out) that meets the surface's plane, held inside the rectangle, when that is
+	// ahead of the camera. False when neither is (then the gizmo stands at the middle, and shows only if that is ahead)
+	bool WaterGizmo_Anchor(PickCamera const &camera, WaterSurface const &surface, double scale, double out[3]);
+
 	// Where the mouse's line at (x, y) meets the flat plane at the world's height planeY; false when there is no line, it is nearly flat to the plane, or it
 	// meets it behind the camera or past kWaterMostPlace
 	bool WaterGizmo_OnPlane(PickCamera const &camera, double planeY, int32_t x, int32_t y, double out[3]);

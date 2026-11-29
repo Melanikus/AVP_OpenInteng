@@ -410,6 +410,167 @@ namespace host
 		return Projected(camera, middle, x, y, &ahead);
 	}
 
+	namespace
+	{
+		// The outline's points in the world, side by side round the rectangle: kWaterOutlineSteps + 1 a side (a side's last is the next side's first)
+		void OutlineWorld(WaterSurface const &surface, double scale, int side, int step, double out[3])
+		{
+			int const round[5] = { 0, 1, 3, 2, 0 };   // the corners in order round the rectangle
+			double a[3], b[3];
+			double const t = (double)step / (double)kWaterOutlineSteps;
+
+			WaterGizmo_CornerPoint(surface, scale, round[side], a);
+			WaterGizmo_CornerPoint(surface, scale, round[side + 1], b);
+
+			for (int i = 0; i < 3; i++)
+			{
+				out[i] = a[i] + (b[i] - a[i]) * t;
+			}
+		}
+
+		// The pixels from (x, y) to the piece of the screen from a to b
+		double ToPiece(double x, double y, double ax, double ay, double bx, double by)
+		{
+			double const dx = bx - ax, dy = by - ay, length2 = dx * dx + dy * dy;
+			double t = length2 > 1e-12 ? ((x - ax) * dx + (y - ay) * dy) / length2 : 0.0;
+
+			t = t < 0.0 ? 0.0 : (t > 1.0 ? 1.0 : t);
+
+			double const px = ax + dx * t - x, py = ay + dy * t - y;
+
+			return sqrt(px * px + py * py);
+		}
+	}
+
+	double WaterGizmo_OutlineDistance(PickCamera const &camera, WaterSurface const &surface, double scale, double x, double y)
+	{
+		double best = 1e30;
+
+		for (int side = 0; side < 4; side++)
+		{
+			bool havePrevious = false;
+			double previousX = 0.0, previousY = 0.0;
+
+			for (int step = 0; step <= kWaterOutlineSteps; step++)
+			{
+				double point[3], px = 0.0, py = 0.0, ahead = 0.0;
+
+				OutlineWorld(surface, scale, side, step, point);
+
+				if (!Projected(camera, point, &px, &py, &ahead))
+				{
+					havePrevious = false;   // behind the camera: the pieces either side of it are not drawn as one
+					continue;
+				}
+
+				double const here = havePrevious ? ToPiece(x, y, previousX, previousY, px, py) : sqrt((px - x) * (px - x) + (py - y) * (py - y));
+
+				best = here < best ? here : best;
+				havePrevious = true;
+				previousX = px;
+				previousY = py;
+			}
+		}
+
+		return best;
+	}
+
+	bool WaterGizmo_OutlinePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y)
+	{
+		int bestRun = 0;
+
+		for (int side = 0; side < 4; side++)
+		{
+			int runStart = -1;
+
+			for (int step = 0; step <= kWaterOutlineSteps + 1; step++)
+			{
+				double point[3], px = 0.0, py = 0.0, ahead = 0.0;
+				bool seen = false;
+
+				if (step <= kWaterOutlineSteps)
+				{
+					OutlineWorld(surface, scale, side, step, point);
+					seen = Projected(camera, point, &px, &py, &ahead) && px >= 1.0 && py >= 1.0 && px < (double)camera.viewWidth - 1.0 && py < (double)camera.viewHeight - 1.0;
+				}
+
+				if (seen && runStart < 0)
+				{
+					runStart = step;
+				}
+				else if (!seen && runStart >= 0)
+				{
+					int const run = step - runStart;
+
+					if (run > bestRun)
+					{
+						double middle[3], mx = 0.0, my = 0.0, ahead2 = 0.0;
+
+						OutlineWorld(surface, scale, side, runStart + (run - 1) / 2, middle);
+
+						if (Projected(camera, middle, &mx, &my, &ahead2))
+						{
+							bestRun = run;
+							*x = mx;
+							*y = my;
+						}
+					}
+
+					runStart = -1;
+				}
+			}
+		}
+
+		return bestRun > 0;
+	}
+
+	bool WaterGizmo_Anchor(PickCamera const &camera, WaterSurface const &surface, double scale, double out[3])
+	{
+		double middle[3], px = 0.0, py = 0.0, ahead = 0.0;
+
+		WaterGizmo_Middle(surface, scale, middle);
+
+		if (Projected(camera, middle, &px, &py, &ahead) && px >= 0.0 && py >= 0.0 && px < (double)camera.viewWidth && py < (double)camera.viewHeight)
+		{
+			memcpy(out, middle, sizeof(middle));
+			return true;
+		}
+
+		// the view's middle column, from its centre outward a row at a time (8 pixels apart): the first line that meets the plane ahead, its point held inside the
+		// rectangle and still ahead (a view looking flat meets water below it only under its centre)
+		double x0, x1, z0, z1, y;
+
+		World(surface, scale, &x0, &x1, &z0, &z1, &y);
+
+		int32_t const half = camera.viewHeight / 2;
+
+		for (int32_t k = 0; k <= half; k += 8)
+		{
+			for (int sign = 1; sign >= -1; sign -= 2)
+			{
+				int32_t const row = half + sign * k;
+				double on[3];
+
+				if ((sign < 0 && k == 0) || row < 0 || row >= camera.viewHeight || !WaterGizmo_OnPlane(camera, middle[1], camera.viewWidth / 2, row, on))
+				{
+					continue;
+				}
+
+				on[0] = on[0] < x0 ? x0 : (on[0] > x1 ? x1 : on[0]);
+				on[2] = on[2] < z0 ? z0 : (on[2] > z1 ? z1 : on[2]);
+				on[1] = y;
+
+				if (Projected(camera, on, &px, &py, &ahead))
+				{
+					memcpy(out, on, sizeof(on));
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
 	bool WaterGizmo_OnPlane(PickCamera const &camera, double planeY, int32_t x, int32_t y, double out[3])
 	{
 		PickRay ray;
