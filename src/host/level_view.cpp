@@ -20,7 +20,7 @@
 #include "FastFile.h"
 #include "console.h"
 #include "language.h"
-#include "level_file_name.h"
+#include "level_own_name.h"   // LevelOwnName_WhyRefused: the rule for the level's own name
 #include "logstring.h"
 #include "TextureManager.h"
 #include "renderer.h"
@@ -169,8 +169,10 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 	// keeps the first open's count, and says nothing more
 	R_SetEditorCountMissingPictures(!showingAFile);
 
-	// The game's own rule for a level file's name (level_file_name.h), the one its -n switch is held to
-	const char *refused = LevelFileName_WhyRefused(levelName);
+	// The rule for the level's own name (level_own_name.h): the game's rule for a name from a level (level_file_name.h), or, in the editor's own folders
+	// OpenedByEditor/ and OpenedByEditor/View/, the game's rule for a custom map's name (custom_map_name.h, the one its -n switch holds a name to:
+	// level_switch.h), so base(night) opens (the owner, 2026-11-28: "Let Open Inteng open ( )")
+	const char *refused = LevelOwnName_WhyRefused(levelName);
 	if (refused)
 	{
 		Say(why, whySize, refused);

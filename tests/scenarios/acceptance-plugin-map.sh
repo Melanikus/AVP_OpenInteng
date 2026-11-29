@@ -108,9 +108,9 @@ while IFS= read -r map; do
 	fi
 	case "$name" in " "*|*" ") bad "its name \"$name\" starts or ends with a space, which the game's custom maps don't take"; continue ;; esac
 	if [[ "${name^^}" =~ $DEVICE_NAME ]]; then bad "its name \"$name\" is one Windows keeps for a device"; continue; fi
-	# The game takes ( ) in a custom map's name and loads it (measured 11-28: base(night) reached its level), but Open Inteng opens no level whose name holds
-	# one: its open takes letters, digits, space and _ - . + & @ only (avpx 3dc/level_file_name.h:50-53). Said so here, plainly, rather than as a failed start
-	case "$name" in *"("*|*")"*) bad "its name \"$name\" holds ( or ): the game takes it, but Open Inteng can't open it (level_file_name.h:50-53), so it can't be exported"; continue ;; esac
+	# ( ) in the name goes on to the open like any other letter: the game takes it and loads it (measured 11-28: base(night) reached its level), and since
+	# 11-29 Open Inteng opens it too (src/host/level_own_name.h: the game's custom-map rule for the level's own name; the owner, 11-28: "Let Open Inteng open
+	# ( )"). Until then this step refused it here, in words, because the open held the name to level_file_name.h:50-53 (920401a2)
 	if [ ! -f "$map" ] || [ -L "$map" ]; then bad "not a regular file: $map"; continue; fi
 	bytes=$(stat -c %s "$map")
 	[ "$bytes" -gt 0 ] && [ "$bytes" -le 16777216 ] || { bad "$bytes bytes: not 1 to 16 MB"; continue; }
