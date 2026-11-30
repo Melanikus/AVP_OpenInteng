@@ -59,7 +59,7 @@ verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/veri
 # the menu's own Add Flag > Stair, > Sky Visible, > Fogged (0x11, 0x14, 0x17): all three on the room, Airduct not
 click-win 504 364 right
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
 click-popup 2
 expect-status Module flags: 1 of 1
 click-win 504 364 right

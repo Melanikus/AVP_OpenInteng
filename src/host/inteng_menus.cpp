@@ -1635,6 +1635,7 @@ namespace host
 			{ "Stair", 0x144402, 0x11, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x144403, 0x14, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144404, 0x17, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx)", 0x1447ff, 0x7342, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_1[] =
 		{
@@ -1642,6 +1643,7 @@ namespace host
 			{ "Stair", 0x144407, 0x12, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x144408, 0x15, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144409, 0x18, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx)", 0x1447fe, 0x7343, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_2[] =
 		{
@@ -1657,8 +1659,8 @@ namespace host
 		};
 		IntengMenu const kMenus19_2_1[] =
 		{
-			{ "Add Flag", kItems19_2_1_0, 4, -1 },
-			{ "Remove Flag", kItems19_2_1_1, 4, -1 },
+			{ "Add Flag", kItems19_2_1_0, 5, -1 },
+			{ "Remove Flag", kItems19_2_1_1, 5, -1 },
 			{ "View Flag", kItems19_2_1_2, 5, -1 },
 			{ "Save", kItems19_2_1_3, 1, 0 },
 		};

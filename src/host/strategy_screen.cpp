@@ -54,6 +54,7 @@
 #include "object_base.h"
 #include "object_type_edit.h"
 #include "strategy_mode.h"
+#include "avpx_rain.h"
 #include "strategy_views.h"
 #include "strategy_forms.h"
 #include "state_line.h"   // the harness's strategyform field (EDIT STRATEGY AS A FORM)
@@ -4564,6 +4565,42 @@ void StrategyModeCommand(int32_t command)
 		}
 
 		OpenAPrompt(kPromptStrategyMessage);
+		return;
+	}
+
+	// RAIN (AvPx), the owner's fifth module flag (11-29: "So rain would be really a module flag", "Yes, a fifth module flag"): Add Flag / Remove Flag, Rain (AvPx)
+	// tick the picked modules' rain, kept as AVPXRAIN records in the level's AVPXDATA (avpx_rain.h), never in the module's own flags. As every flag, it marks the
+	// level changed whatever was picked (S-19), and does nothing with nothing picked
+	if (command == host::kRainAddCommand || command == host::kRainRemoveCommand)
+	{
+		std::vector<uint8_t> const ids = PickedModuleIdBytes();
+
+		strategyMarkedChanged = true;
+
+		if (!open || ids.empty())
+		{
+			return;
+		}
+
+		size_t changed = 0;
+		std::string why;
+		host::RainResult const result = host::RainModules_SetPicked(open, ids.data(), ids.size() / host::kSelectionIdBytes, command == host::kRainAddCommand, &changed, &why);
+
+		if (result != host::RainResult::Done)
+		{
+			strategyWords = std::string("Module flags, Rain (AvPx): ") + host::RainWords(result) + (why.empty() ? "" : " (" + why + ")");
+			statusWords = strategyWords.c_str();
+			return;
+		}
+
+		if (changed > 0)
+		{
+			LoadTheObjectListAgain();
+		}
+
+		strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) +
+			" picked module(s) changed (kept in the editor's bytes until Save a copy)";
+		statusWords = strategyWords.c_str();
 		return;
 	}
 

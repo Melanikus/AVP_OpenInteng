@@ -1,0 +1,53 @@
+# RAIN (AvPx), THE FIFTH MODULE FLAG (the owner, 2026-11-29, through Bishop: "So rain would be really a module flag, not a global flag like stars", "In the module's own
+# properties", "Inside each ticked module", "Yes, a fifth module flag"). On HIS path: his own Stranded (a private, read-only copy of his Custom\Stranded.rif, 52e925b8),
+# Strategy Data, Module flags, a module clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx). The tick is an AVPXRAIN record in the level's
+# AVPXDATA (avpx_rain.h), never a bit of MODFLAGS; it is saved and read back from the saved copy itself (rain/check-rain.js). A second Add changes nothing; Remove Flag
+# > Rain (AvPx) takes it away, and the save then holds no rain. The panel's "Flags for <name> :" shows a "Rain (AvPx)" row while it is ticked (pictures 2 and 3).
+# PROOF FIRST (Bishop's order, 11-29): the owner looks, then the proper code. Written 2026-11-29 by Melanikus (Drake).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+# inside the bunker where he starts (Hudson's standat for Stranded, -4841 205 -2361), looking a little down, so the middle of the view is the module's floor
+camera -4841 -800 -2361 0
+camera-look 400 0
+wait 400
+picture 1
+click-win 640 400
+expect-selected 1
+# Add Flag > Rain (AvPx): the fifth item, after inteng's four
+click-win 640 400 right
+expect-popup-rows Add Flag|Remove Flag|View Flag|Save
+click-popup 1
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
+click-popup 5
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
+wait 400
+picture 2
+# the panel: "Flags for <name> :", then the module's flags, Rain (AvPx) among them
+expect-screen-text Flags for
+expect-screen-text Rain (AvPx)
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1
+# a second Add: it is ticked already, so nothing changes
+click-win 640 400 right
+click-popup 1
+click-popup 5
+expect-status Module flags, Rain (AvPx): 0 of 1 picked module(s) changed
+picture 3
+# Remove Flag > Rain (AvPx): the record goes; the save holds no rain
+click-win 640 400 right
+click-popup 2
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
+click-popup 5
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
+wait 400
+picture 4
+expect-screen-text Flags for
+expect-screen-text-not Rain (AvPx)
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 0

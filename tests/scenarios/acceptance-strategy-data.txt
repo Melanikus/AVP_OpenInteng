@@ -198,7 +198,7 @@ expect-selected 1
 click-win 640 130 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
 click-popup 1
 expect-status Module flags: 1 of 1
 # View Flag > Airduct (0x10): every module that holds the flag is drawn in the flag colour (FUN_00522680: +0x64 |= 0x4000000, orange 0xff7f00)

@@ -55,6 +55,7 @@
 #include "object_base.h"
 #include "object_type_edit.h"
 #include "strategy_mode.h"
+#include "avpx_rain.h"
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -906,6 +907,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				one.y = layout.view.y + 16 * row;
 				lines[lineCount++] = one;
 				row++;
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + words;   // the state line's screentext: a test reads the page's rows (Drake 11-29, the Rain (AvPx) row)
 			};
 
 			char const *viewed = nullptr;
@@ -955,6 +957,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				if (flags & 0x40000000u) put("Stair");
 				if (flags & 0x20000000u) put("Sky Visible");
 				if (flags & 0x10000000u) put("Fogged");
+				if (host::RainModules_Ticked(flagOpen, lastId)) put("Rain (AvPx)");   // the owner's fifth flag (11-29), from the level's AVPXDATA, not MODFLAGS (avpx_rain.h)
 			}
 		}
 

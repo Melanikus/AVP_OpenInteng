@@ -391,10 +391,16 @@ function readStatus(bytes, menus) {
 			const at = `status extra ${i}`;
 
 			// "menu" is optional (Vasquez 11-20, the owner's "Alien auto waypoint" drop-down): extras with the same menu on one page are the items of ONE menu of that title
-			exactKeys(extra, ['table', 'row', 'page', 'title', 'command', 'does'].concat('menu' in extra ? ['menu'] : []), at);
+			// "into" is optional too (Drake 11-29, the owner's "Rain (AvPx)", a fifth module flag): the extra is an item of INTENG's own menu of that title on the
+			// page (Add Flag), after inteng's items, not a menu of its own. It can't be given with "menu"
+			exactKeys(extra, ['table', 'row', 'page', 'title', 'command', 'does'].concat('menu' in extra ? ['menu'] : [], 'into' in extra ? ['into'] : []), at);
 
 			if ('menu' in extra && (typeof extra.menu !== 'string' || extra.menu.length < 1 || extra.menu.length > kNameMost || !/^[ -~]+$/.test(extra.menu))) {
 				refuse(`${at}: its menu`);
+			}
+
+			if ('into' in extra && ('menu' in extra || typeof extra.into !== 'string' || extra.into.length < 1 || extra.into.length > kNameMost || !/^[ -~]+$/.test(extra.into))) {
+				refuse(`${at}: its into`);
 			}
 
 			if (typeof extra.table !== 'string' || !extra.table.startsWith('built:') || !kBuiltScreens.includes(extra.table.slice(6))) {
@@ -630,7 +636,11 @@ function builtPageMenus(screen, page, s, status, screenOf, tag) {
 	// menu where its first item is, its items in the order given
 	(status.extras || []).filter((e) => e.table === tableKey && e.row === page.row && e.page === page.page).forEach((extra, k) => {
 		const item = { name: extra.title, action: (s + 1) * 0x10000 + (page.row - 1) * 0x4000 + page.page * 0x400 + 0x3ff - k, command: parseInt(extra.command, 16), tag: 'none', work: extra.does, toScreen: -1 };
-		const into = 'menu' in extra ? menus.find((m) => m.extraMenu === extra.menu) : undefined;
+		const into = 'menu' in extra ? menus.find((m) => m.extraMenu === extra.menu) : 'into' in extra ? menus.find((m) => !('extraMenu' in m) && m.title === extra.into) : undefined;
+
+		if ('into' in extra && !into) {
+			refuse(`${tableKey}: extra ${extra.title}'s into: no menu ${extra.into} of inteng's on row ${page.row} page ${page.page}`);
+		}
 
 		if (into) {
 			into.items.push(item);
