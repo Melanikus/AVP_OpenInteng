@@ -4,7 +4,9 @@
 //
 // - CREATE > Waterfall (AvPx): a sheet 4 m wide and 4 m high is made 6 m ahead of the view, its lip across the view (along x or z, whichever is nearer) 2 m above
 //   the eye and its foot 2 m below it, pouring toward the camera, with AvPx's stock picture 1 (the fall's stream) and its spray on; written into the level (the
-//   game's loader checking it) and made the CURRENT waterfall.
+//   game's loader checking it) and made the CURRENT waterfall. A small window then opens at once to pick its picture (the owner, 2026-11-30): AvPx's stock
+//   pictures 1 to 5 by name, then the level's own pictures. OK writes the pick (Ctrl+Z takes it back, one step); Cancel keeps stock 1. The sheet stays placed
+//   either way.
 // - Every waterfall shows as its outline, the arrow of the side it pours to, and the cross at its middle (blue; the current one brighter). A click on its cross, or
 //   within 2 pixels of its outline (the owner's rule for the water, be436146: after every gizmo, so a selected thing's handle wins), makes it the current one.
 // - The current one gets its gizmo (waterfall_sheet_gizmo.h): the arrows, the centre ball, the two lip ends, top, bottom and pours. A drag shows it live; the

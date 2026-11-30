@@ -25,6 +25,12 @@ click-bar Create > Waterfall (AvPx)
 wait 400
 state
 expect-status Waterfall 1 made ahead of the view
+# Create's picture window opens at once (the owner, 11-30): Cancel keeps the picture Create gave
+expect-dialog Waterfall 1: its picture
+click-button Cancel
+wait 200
+state
+expect-no-dialog
 expect-field-has waterfall 1 |
 expect-field-has waterfallcurrent 1:
 expect-field-empty watercurrent
