@@ -97,6 +97,35 @@ static bool RoomAll(host::WaypointRec const &box, double scale)
 	return true;
 }
 
+// Every line end inside the world's +-2^24 (kPickMostPlace), and none empty. A handle pulled toward the eye from far to one side and a few
+// millimetres ahead went past what 32 bits hold, and the cast that made it a whole number was undefined; MSVC gives INT32_MIN, the far left
+// (Vasquez's review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
+static bool AllInWorld(std::vector<host::TrackLine> const &lines, bool *right = nullptr)
+{
+	bool held = !lines.empty();
+
+	if (right)
+	{
+		*right = false;
+	}
+
+	for (host::TrackLine const &line : lines)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			held = held && line.from[i] >= -host::kPickMostPlace && line.from[i] <= host::kPickMostPlace && line.to[i] >= -host::kPickMostPlace &&
+			       line.to[i] <= host::kPickMostPlace;
+		}
+
+		if (right)
+		{
+			*right = *right || line.from[0] >= 16000000 || line.to[0] >= 16000000;
+		}
+	}
+
+	return held;
+}
+
 int main()
 {
 	host::PickCamera const camera = Camera();
@@ -329,6 +358,21 @@ int main()
 		Check(host::WaypointBox_FileStep(100.0, 2.0) == 50 && host::WaypointBox_FileStep(-99.0, 1.0) == -99 && host::WaypointBox_FileStep(10.0, 0.0) == 0 &&
 			host::WaypointBox_FileStep(std::numeric_limits<double>::quiet_NaN(), 1.0) == 0 && host::WaypointBox_FileStep(1e300, 1.0) == host::kWaypointBoxMostPlace &&
 			host::WaypointBox_FileStep(-1e300, 1.0) == -host::kWaypointBoxMostPlace, "a drag's millimetres as the file's units: over the scale; 0 for no scale or no number; held at the most");
+	}
+
+	printf("FAR TO ONE SIDE, MILLIMETRES AHEAD (Tao 1)\n");
+	{
+		// A crafted level kilometres wide: a box from 15 to 16 km to one side, its near face 2 mm ahead of the eye. That face's handle pulled to
+		// 600 mm ahead, 300 times nearer, would be 4,650 km to the side: past what a 32-bit number holds
+		host::WaypointRec const wide = Box(15000000, -100, 2, 16000000, 100, 100000);
+		int32_t const place[3] = { 0, 0, 3000 };
+		host::GizmoFrame frame;
+		std::vector<host::TrackLine> lines;
+		bool right = false;
+
+		Check(host::Gizmo_Frame(camera, place, nullptr, false, &frame), "a frame ahead");
+		host::WaypointBoxGizmo_Lines(camera, frame, wide, 1.0, host::WaypointBoxHandle::None, &lines);
+		Check(AllInWorld(lines, &right) && right, "a box face 15.5 km to the side and 2 mm ahead: every line within +-2^24, the far marker still on the right");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);

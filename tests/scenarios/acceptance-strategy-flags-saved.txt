@@ -19,7 +19,7 @@ expect-selected 1
 click-win 504 364 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 3
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Stop Flag View
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
 click-popup 2
 key F
 expect-status Module flags: 1 of 1
@@ -59,7 +59,7 @@ verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/veri
 # the menu's own Add Flag > Stair, > Sky Visible, > Fogged (0x11, 0x14, 0x17): all three on the room, Airduct not
 click-win 504 364 right
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
 click-popup 2
 expect-status Module flags: 1 of 1
 click-win 504 364 right

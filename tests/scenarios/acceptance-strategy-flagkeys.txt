@@ -46,7 +46,7 @@ expect-colour-at-most picture 0 100 800 600 d08030 0.002 40
 # with no flag viewed, F does nothing: Stop Flag View, then F: the picture stays
 click-win 640 130 right
 click-popup 3
-click-popup 5
+click-popup 6
 wait 400
 picture 5
 key F

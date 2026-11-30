@@ -30,6 +30,8 @@ expect-status Waypoint 14 is the current one
 expect-hierarchy-text Waypoint :14
 expect-field-has waypointbox 14: -15591 -4635 3102 -11537 -28 14862 -15637 -4378 9042 0x80000001
 expect-field-has boxgizmo box
+# and DRAWN (Bishop 11-29: from 11-25 its lines were taken away every frame by Drake's after-eyes frame; boxgizmo still said box)
+expect-field-has boxgizmodrawn yes
 expect-field-has boxgizmopoints move x
 expect-field-has boxgizmopoints min x
 expect-field-not-has boxgizmopoints turn
@@ -39,6 +41,7 @@ picture 1
 key G
 expect-status the arrows move its aim point
 expect-field-has boxgizmo aim
+expect-field-has boxgizmodrawn yes
 remember-field waypointbox
 picture 2
 # its x arrow: the aim point moved, held inside its box, written; the checker's report for the AI module now finds nothing

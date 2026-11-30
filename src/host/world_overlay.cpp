@@ -105,6 +105,11 @@ namespace host
 		Send();
 	}
 
+	bool WorldOverlay_ExtraIs(std::vector<TrackLine> const &lines)
+	{
+		return Same(lines, extraLines);
+	}
+
 	void WorldOverlay_Background(TrackLine const *lines, size_t count, uint64_t generation)
 	{
 		size_t const n = lines ? count : 0;

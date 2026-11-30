@@ -1,0 +1,25 @@
+# THE WATER TRIMMED TO THE LEVEL'S EDGE (the owner, 11-29: "have the check in Open Inteng too"; "So I can open and save map and it'll fix it/auto-resize/auto
+# trim"; his pick for AvPx: it trims, Drake). HIS OWN FILE: a private copy of his Steam avp_rifs\Derelict.RIF as he saved it at 19:08 (85fd185d), whose surface
+# reaches z 3708, past Derelict's box (z ..3680, as his AvPx log of 19:15 says: "is outside the level (... z -367629..3680); left out"). OPENED AS HE OPENS IT, on
+# the hub (no screen line: Vasquez's SHOULD 2 on fb4f829d), the editor trims it IN THE RECORD to the box (water_gizmo.cpp, LevelView_LevelBox: AvPx's sums) there,
+# before Object Placement is ever shown; Object Placement's Mode > Save writes it (a hidden run's stand-in for the opened file, edited\Derelict-edited.rif), and the
+# saved file itself is read back for the trimmed numbers (check-water.js ... at: Vasquez's SHOULD 1).
+# RED on 6191ccd2 (the trim only while Object Placement shows): no trim on the hub.
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/his/Derelict.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/his/Derelict.RIF
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0
+wait 1500
+state
+expect-screen Construction
+expect-field-has waterbox ..3680
+expect-status trimmed to the level's edge
+expect-field water 1 | -7750 -142670 70672 3680 1014
+picture 1
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Mode > Save
+wait 1500
+state
+expect-status Derelict-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 stock 4 16000 at -7750 -142670 70672 3680 1014

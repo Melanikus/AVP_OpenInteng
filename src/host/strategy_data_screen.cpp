@@ -55,6 +55,8 @@
 #include "object_base.h"
 #include "object_type_edit.h"
 #include "strategy_mode.h"
+#include "avpx_rain.h"
+#include "avpx_rain_preview.h"   // the rain's roof preview on the flag page (Drake 11-29)
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -1678,6 +1680,7 @@ static void FlagViewTints(OpenLevelFile *open)
 		auto const remakeFrom = std::chrono::steady_clock::now();
 		std::vector<host::LevelObject> rows;
 		host::LevelStore store(open);
+		size_t orange = 0;
 
 		modules.clear();
 		colours.clear();
@@ -1723,18 +1726,25 @@ static void FlagViewTints(OpenLevelFile *open)
 			Chunk *flags = nullptr;
 			std::vector<unsigned char> bytes;
 
-			if (game >= 0 && host::FindModuleFlags(LevelObjects_Level(), rows[i].id, &flags) == host::LevelChunkFound::Found && flags && store.PayloadOf(flags, &bytes) && bytes.size() >= 4 &&
-				(*(uint32_t const *)bytes.data() & strategyViewBit) != 0)
+			// View Flag > Rain (AvPx) (the owner's fifth flag, 11-29): the modules a rain record ticks, read from the level's AVPXDATA (avpx_rain.h); its view
+			// value is no bit, so it is never tested against the module's own word
+			bool const viewed = strategyViewBit == host::kRainViewBit ? game >= 0 && host::RainModules_Ticked(open, rows[i].id) :
+				game >= 0 && host::FindModuleFlags(LevelObjects_Level(), rows[i].id, &flags) == host::LevelChunkFound::Found && flags && store.PayloadOf(flags, &bytes) &&
+				bytes.size() >= 4 && (*(uint32_t const *)bytes.data() & strategyViewBit) != 0;
+
+			if (viewed)
 			{
 				modules.push_back(game);
 				colours.push_back(0xFFFF7F00u);   // the flag view's colour: item flag 0x200, FUN_004980f0: 0xff7f00
+				orange++;
 			}
 		}
 
 		tintsFor = open->Generation();
 		tintsBit = strategyViewBit;
 		remadeWords = std::to_string((unsigned long long)rows.size()) + " rows, " +
-			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms";
+			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms, " +
+			std::to_string((unsigned long long)orange) + " orange";   // the flag view's modules (Drake 11-29: a test reads how many the rain's view tints)
 	}
 
 	StateLine_Add("flagtints", remadeWords);
@@ -2315,4 +2325,48 @@ void WriteTheAsc(std::string const &typed, bool doorsClosed)
 	savedWords = "Written " + path + " (" + std::to_string(objects.size()) + " objects)";
 	statusWords = savedWords.c_str();
 	LogString("write asc: " + path);
+}
+
+// RAIN (AvPx)'S ROOF PREVIEW (avpx_rain_preview.h; the owner, 11-29: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"): on the
+// Module flags page, while View Flag > Rain (AvPx) is on, the 3D view's owner lines are where each ticked module's rain lands. Made again only when the level changes
+// (its loaded level or its Generation), and sent under a change number so an unchanged list isn't read again (world_overlay.h). The state line's rainpreview: its words,
+// or "off". Added 2026-11-29 by Melanikus (Drake)
+bool RainPreviewWanted()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	return strategyFlagPage && strategyViewBit == host::kRainViewBit && OnStrategyScreen() && open && open->Level();
+}
+
+bool RainPreviewPass()
+{
+	static std::vector<host::TrackLine> lines;
+	static unsigned madeAt = 0;
+	static File_Chunk const *madeFor = nullptr;
+	static std::string words = "off";
+	static uint64_t made = 0;   // the list's change number (0 is none)
+
+	if (!RainPreviewWanted())
+	{
+		if (OnStrategyScreen())
+		{
+			StateLine_Add("rainpreview", "off");
+		}
+
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (made == 0 || open->Level() != madeFor || open->Generation() != madeAt)
+	{
+		host::RainPreview_Lines(open, &lines, &words);
+		madeFor = open->Level();
+		madeAt = open->Generation();
+		made++;
+	}
+
+	host::WorldOverlay_Lines(lines.empty() ? nullptr : lines.data(), lines.size(), made);
+	StateLine_Add("rainpreview", words);
+	return true;
 }

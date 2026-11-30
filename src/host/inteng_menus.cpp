@@ -379,6 +379,10 @@ namespace host
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-27, through Bishop: "On sound, we need a import drag drop/load in the sound mode (under object placement?)"): Windows' own Open dialog for WAVs, each checked and copied into the level's sound folder as a dropped one is (sound_import.h). It sits under inteng's Sound. Its number is ours; it has no inteng command
 			{ "Load sound...", 0x7ff01, 0x0, IntengTag::None, IntengWork::SoundLoad, -1, 0 },
 			{ "Particle Generator", 0x70017, 0x39, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop: "add 'Water Surface (AvPx)'", "editable with mouse/easy to resize"): a flat water surface made ahead of the view and sized with the mouse (water_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_water.h). Its number is ours; it has no inteng command
+			{ "Water Surface (AvPx)", 0x7ff02, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop, after the waterfall study: "a curtain with spray at the foot", "placed and sized with mouse handles like Water Surface"): a waterfall made ahead of the view and sized with the mouse (waterfall_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_waterfall.h). Its number is ours; it has no inteng command
+			{ "Waterfall (AvPx)", 0x7ff03, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
 		};
 		IntengItem const kItems6_3[] =
 		{
@@ -403,7 +407,7 @@ namespace host
 		{
 			{ "Mode", kItems6_0, 3, 0 },
 			{ "Object", kItems6_1, 10, 0 },
-			{ "Create", kItems6_2, 9, 0 },
+			{ "Create", kItems6_2, 11, 0 },
 			{ "Alt Locations", kItems6_3, 6, 0 },
 			{ "Misc", kItems6_4, 7, 1 },
 		};
@@ -1631,6 +1635,7 @@ namespace host
 			{ "Stair", 0x144402, 0x11, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x144403, 0x14, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144404, 0x17, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx)", 0x1447ff, 0x7342, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_1[] =
 		{
@@ -1638,6 +1643,7 @@ namespace host
 			{ "Stair", 0x144407, 0x12, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x144408, 0x15, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144409, 0x18, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx)", 0x1447fe, 0x7343, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_2[] =
 		{
@@ -1645,6 +1651,7 @@ namespace host
 			{ "Stair", 0x14440c, 0x13, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Sky Visible", 0x14440d, 0x16, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x14440e, 0x19, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx)", 0x1447fd, 0x7344, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Stop Flag View", 0x14440f, 0x35, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_3[] =
@@ -1653,9 +1660,9 @@ namespace host
 		};
 		IntengMenu const kMenus19_2_1[] =
 		{
-			{ "Add Flag", kItems19_2_1_0, 4, -1 },
-			{ "Remove Flag", kItems19_2_1_1, 4, -1 },
-			{ "View Flag", kItems19_2_1_2, 5, -1 },
+			{ "Add Flag", kItems19_2_1_0, 5, -1 },
+			{ "Remove Flag", kItems19_2_1_1, 5, -1 },
+			{ "View Flag", kItems19_2_1_2, 6, -1 },
 			{ "Save", kItems19_2_1_3, 1, 0 },
 		};
 		IntengItem const kItems19_2_2_0[] =

@@ -107,7 +107,14 @@ namespace host
 
 			// FUN_004fd830: the length as a float, made a whole number (FUN_004fd740); the strictly smaller wins (0x48544d), the first on a tie
 			double const dx = x - (double)clickX, dy = y - (double)clickY;
-			int64_t const length = (int64_t)llround((double)sqrtf((float)(dx * dx + dy * dy)));
+			double held = 0.0;   // the one rule (Tao 1): a point millions of pixels off the view is held to the world's range before llround makes it whole
+
+			if (!PickRay_Held((double)sqrtf((float)(dx * dx + dy * dy)), &held))
+			{
+				continue;
+			}
+
+			int64_t const length = (int64_t)llround(held);
 
 			if (length < best)
 			{

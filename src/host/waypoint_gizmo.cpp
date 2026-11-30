@@ -28,6 +28,9 @@ namespace
 {
 	// what the last frame drew: the hits and the drags use exactly that
 	bool shown = false;
+	std::vector<host::TrackLine> sent;   // the lines this gizmo last gave the overlay: boxgizmodrawn says whether they are still the ones it draws
+	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaypointGizmo_Frame was given, for WaypointGizmo_AfterEyes
+	bool frameCalled = false;
 	host::PickCamera camera = {};
 	host::GizmoFrame frame;
 	host::WaypointRec box = {};
@@ -160,19 +163,26 @@ namespace
 	{
 		int32_t world[3];
 		double px = 0.0, py = 0.0, ahead = 0.0;
+		bool ok = true;
 
 		for (int i = 0; i < 3; i++)
 		{
-			world[i] = (int32_t)floor(point[i] + 0.5);
+			if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))   // the one rule (Tao 1)
+			{
+				world[i] = 0;
+				ok = false;
+			}
 		}
 
-		if (!host::PickRay_Project(camera, world, &px, &py, &ahead) || !(ahead > 0.0))
+		int32_t wholeX = 0, wholeY = 0;
+
+		if (!ok || !host::PickRay_Project(camera, world, &px, &py, &ahead) || !(ahead > 0.0) || !host::PickRay_Whole(px, &wholeX) || !host::PickRay_Whole(py, &wholeY))
 		{
 			return false;
 		}
 
-		*x = host::TextScale_ToWindow((int32_t)floor(px));
-		*y = host::TextScale_ToWindow((int32_t)floor(py));
+		*x = host::TextScale_ToWindow(wholeX);
+		*y = host::TextScale_ToWindow(wholeY);
 		return true;
 	}
 
@@ -209,14 +219,19 @@ namespace
 			double const point[3] = { p[0], p[1], p[2] };
 			int32_t world[3], wx = 0, wy = 0;
 			double px = 0.0, py = 0.0, ahead = 0.0;
+			bool ok = true;
 
 			for (int i = 0; i < 3; i++)
 			{
-				world[i] = (int32_t)floor(point[i] + 0.5);
+				if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))   // the one rule (Tao 1)
+				{
+					world[i] = 0;
+					ok = false;
+				}
 			}
 
 			// only a pixel inside the view: a handle off it can't be pressed (a face of a big box often lies off the view)
-			if (!WindowPixel(point, &wx, &wy) || !host::PickRay_Project(camera, world, &px, &py, &ahead) || px < 0.0 || py < 0.0 || px >= (double)camera.viewWidth ||
+			if (!ok || !WindowPixel(point, &wx, &wy) || !host::PickRay_Project(camera, world, &px, &py, &ahead) || px < 0.0 || py < 0.0 || px >= (double)camera.viewWidth ||
 				py >= (double)camera.viewHeight)
 			{
 				continue;
@@ -234,6 +249,10 @@ namespace
 
 void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 {
+	frameWidth = viewWidth;
+	frameHeight = viewHeight;
+	frameCalled = true;
+
 	if (!OnIt())
 	{
 		GiveUp();
@@ -265,9 +284,10 @@ void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		host::WaypointBoxGizmo_Middle(box, Scale(), centre);
 	}
 
-	int32_t const place[3] = { (int32_t)floor(centre[0] + 0.5), (int32_t)floor(centre[1] + 0.5), (int32_t)floor(centre[2] + 0.5) };
+	int32_t place[3] = { 0, 0, 0 };
+	bool const placed = host::PickRay_Whole(centre[0] + 0.5, &place[0]) && host::PickRay_Whole(centre[1] + 0.5, &place[1]) && host::PickRay_Whole(centre[2] + 0.5, &place[2]);   // the one rule (Tao 1)
 
-	shown = PickGame_Camera(viewWidth, viewHeight, &camera) && host::Gizmo_Frame(camera, place, nullptr, false, &frame);
+	shown = placed && PickGame_Camera(viewWidth, viewHeight, &camera) && host::Gizmo_Frame(camera, place, nullptr, false, &frame);
 
 	if (!shown)
 	{
@@ -282,6 +302,19 @@ void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 	host::WaypointBoxGizmo_Lines(camera, frame, box, Scale(), hover, &lines);
 	host::WorldOverlay_Extra(lines);
+	sent = lines;
+}
+
+void WaypointGizmo_AfterEyes()
+{
+	// The frame's camera is in now (level_view.h LevelView_SetAfterEyes): Drake's gizmo has just been made again from it (GizmoScreen_AfterEyes), and
+	// with nothing of its own current it sent the overlay no lines, which took this gizmo's away, every frame from 11-25 (90543174) until this
+	// (Dietrich's lead, Bishop 11-29). So this one is made again after it, from the same camera, as the water gizmo is (water_gizmo.cpp
+	// WaterGizmo_AfterEyes), and drawn with the camera the frame is drawn from. Off its screen it sends nothing, so it takes no one's lines.
+	if (frameCalled)
+	{
+		WaypointGizmo_Frame(frameWidth, frameHeight);
+	}
 }
 
 bool WaypointGizmo_Press(int32_t x, int32_t y)
@@ -448,6 +481,9 @@ void WaypointGizmo_StateLine()
 {
 	StateLine_Add("boxgizmo", !shown ? "off" : (dragging ? std::string("dragging ") + (dragAim ? "aim " : "") + host::WaypointBoxGizmo_HandleName(handle) :
 		std::string(aim ? "aim " : "box ") + host::WaypointBoxGizmo_HandleName(hover)));
+	// DRAWN, not only shown (Dietrich's lead, Bishop 11-29: from 11-25 Drake's after-eyes frame sent the overlay no lines, so this gizmo's were never drawn,
+	// while boxgizmo still said shown): yes when the overlay still holds the lines this gizmo last sent, as water_gizmo's waterdrawn
+	StateLine_Add("boxgizmodrawn", !shown ? "off" : (!sent.empty() && host::WorldOverlay_ExtraIs(sent) ? "yes" : "no"));
 	StateLine_Add("boxgizmolast", last);
 
 	// the current waypoint's box as the editor holds it: its number, lowest, highest, aim point and flags (the file's units)

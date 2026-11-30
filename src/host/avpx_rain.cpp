@@ -1,0 +1,311 @@
+// See avpx_rain.h: the rain modules as BYTES, with no level open (the open level's read and write are avpx_rain_level.cpp). Written 2026-11-29 by Melanikus
+// (Drake), on avpx_water.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+
+#include "avpx_rain.h"
+
+#include <string.h>
+
+#include "avpx_data.h"
+
+namespace host
+{
+	namespace
+	{
+		char const kRain[] = "AVPXRAIN";
+		size_t const kRainHeading = 12;
+		size_t const kRainNameAt = kRainHeading + 2 * 4;   // the name's field, after the heading, the version and the number
+
+		std::string RainNumberWords(long long value)
+		{
+			return std::to_string(value);
+		}
+
+		int32_t RainIntAt(std::vector<char> const &bytes, size_t at)
+		{
+			int32_t value;
+
+			memcpy(&value, bytes.data() + at, sizeof(value));
+			return value;
+		}
+
+		void RainAddInt(std::vector<char> *bytes, int32_t value)
+		{
+			char raw[sizeof(value)];
+
+			memcpy(raw, &value, sizeof(value));
+			bytes->insert(bytes->end(), raw, raw + sizeof(raw));
+		}
+
+		bool RainNamePrintable(std::string const &text)
+		{
+			for (char const c : text)
+			{
+				if ((unsigned char)c < 32 || (unsigned char)c > 126)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// The name's field as a name: the letters before its first NUL, all printable, and every byte after that NUL a zero. False when it isn't
+		bool RainFieldName(std::vector<char> const &bytes, std::string *name)
+		{
+			char const *const field = bytes.data() + kRainNameAt;
+			char const *const nul = (char const *)memchr(field, 0, kRainNameBytes);
+
+			if (!nul)
+			{
+				return false;
+			}
+
+			for (char const *p = nul; p < field + kRainNameBytes; p++)
+			{
+				if (*p != 0)
+				{
+					return false;
+				}
+			}
+
+			name->assign(field, (size_t)(nul - field));
+			return RainNamePrintable(*name);
+		}
+
+		// One AVPXRAIN record as a module, or the words for why the editor keeps it as it is
+		bool RainRecordRead(AvpxRecord const &record, size_t number, RainModule *out, std::string *why)
+		{
+			std::vector<char> const &b = record.bytes;
+			std::string const name = "AVPXRAIN record " + RainNumberWords((long long)number);
+
+			if (b.size() < kRainHeading + 4)
+			{
+				*why = name + ": too short to hold its version; kept as it is";
+				return false;
+			}
+
+			int32_t const version = RainIntAt(b, kRainHeading);
+
+			if (version < 1)
+			{
+				*why = name + ": version " + RainNumberWords(version) + " is no version; kept as it is";
+				return false;
+			}
+
+			if (version > kRainVersion)
+			{
+				*why = name + ": version " + RainNumberWords(version) + " is newer than this editor reads (" + RainNumberWords(kRainVersion) + "); kept as it is";
+				return false;
+			}
+
+			if (b.size() != kRainRecordBytes)
+			{
+				*why = name + ": " + RainNumberWords((long long)b.size()) + " bytes, where version 1 is " + RainNumberWords((long long)kRainRecordBytes) + "; kept as it is";
+				return false;
+			}
+
+			RainModule m;
+
+			m.index = RainIntAt(b, kRainHeading + 4);
+
+			if (!RainFieldName(b, &m.name))
+			{
+				*why = name + ": its name's field isn't printable letters ended by zeros; kept as it is";
+				return false;
+			}
+
+			if (!RainModule_Usable(m))
+			{
+				*why = name + ": module number " + RainNumberWords(m.index) + (m.name.empty() ? " with no name" : "") + " is no module a record can name; kept as it is";
+				return false;
+			}
+
+			*out = m;
+			return true;
+		}
+
+		AvpxRecord RainRecordMade(RainModule const &m)
+		{
+			std::vector<char> body;
+
+			RainAddInt(&body, kRainVersion);
+			RainAddInt(&body, m.index);
+
+			std::vector<char> field(kRainNameBytes, 0);   // the name, then its NUL and the zeros (Usable held it to 63 letters)
+
+			memcpy(field.data(), m.name.data(), m.name.size());
+			body.insert(body.end(), field.begin(), field.end());
+			return AvpxData_Record(kRain, body);
+		}
+
+		// The level's block, read as rain: which of its records are rain modules (the places AvpxData_Swap fills), and the RainRead
+		struct RainFound
+		{
+			AvpxBlock block;
+			std::vector<bool> isRain;
+			RainRead read;
+		};
+
+		bool RainFoundInLevel(std::vector<char> const &image, RainFound *f)
+		{
+			if (!AvpxData_FromImage(image, &f->block))
+			{
+				return false;
+			}
+
+			f->read.containers = f->block.containers;
+			f->read.damaged = f->block.damaged;
+			f->read.damage = f->block.damage;
+
+			size_t rains = 0;
+
+			for (AvpxRecord const &record : f->block.records)
+			{
+				bool rain = false;
+
+				if (record.kind == kRain)
+				{
+					rains++;
+
+					RainModule m;
+					std::string words;
+
+					if (rains > kRainMostRecords)
+					{
+						f->read.kept.push_back("AVPXRAIN record " + RainNumberWords((long long)rains) + ": past the " + RainNumberWords((long long)kRainMostRecords) +
+							" records AvPx reads; kept as it is");
+					}
+					else if (RainRecordRead(record, rains, &m, &words))
+					{
+						// Every record that reads, a second one for a number already read too: AvPx takes, for each number, the first whose name is its
+						// module's (Vasquez's NIT 2 on 95d5c33a: a stale name first, the live one second, rains in the live module), and only the open level
+						// knows the names, so RainModules_SetPicked keeps that one when it writes, and the others of that number go
+						f->read.modules.push_back(m);
+						rain = true;
+					}
+					else
+					{
+						f->read.kept.push_back(words);
+					}
+				}
+
+				f->isRain.push_back(rain);
+			}
+
+			if (f->block.containers > 1)
+			{
+				f->read.kept.push_back(RainNumberWords((long long)f->block.containers) + " AVPXDATA chunks: AvPx reads only the first");
+			}
+
+			return true;
+		}
+	}
+
+	char const *RainWords(RainResult result)
+	{
+		switch (result)
+		{
+			case RainResult::Done: return "done";
+			case RainResult::NothingOpen: return "no level is open";
+			case RainResult::CantRead: return "the level's AvPx data can't be read, so the editor won't change it";
+			case RainResult::TwoContainers: return "the level holds more than one AVPXDATA, so the editor won't change its rain";
+			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, one record a module)";
+			case RainResult::TooMany: return "a level holds at most 1024 rain modules";
+			case RainResult::LoaderRefused: return "the game's loader wouldn't take the changed level, so nothing was changed";
+		}
+
+		return "an unknown answer";
+	}
+
+	bool RainModule_Usable(RainModule const &m)
+	{
+		return m.index >= 0 && m.index <= kRainMostIndex && !m.name.empty() && m.name.size() < kRainNameBytes && RainNamePrintable(m.name);
+	}
+
+	bool RainModules_Has(std::vector<RainModule> const &modules, RainModule const &module)
+	{
+		for (RainModule const &m : modules)
+		{
+			if (m.index == module.index && m.name == module.name)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	bool RainModules_FromImage(std::vector<char> const &image, RainRead *out)
+	{
+		RainFound f;
+
+		*out = RainRead();
+
+		if (!RainFoundInLevel(image, &f))
+		{
+			return false;
+		}
+
+		*out = f.read;
+		return true;
+	}
+
+	RainResult RainModules_ToImage(std::vector<char> const &image, std::vector<RainModule> const &modules, std::vector<char> *out, std::string *why)
+	{
+		RainFound f;
+
+		why->clear();
+
+		if (!RainFoundInLevel(image, &f))
+		{
+			*why = AvpxDataWords(AvpxDataResult::CantRead);
+			return RainResult::CantRead;
+		}
+
+		if (f.read.damaged)
+		{
+			*why = f.read.damage;
+			return RainResult::CantRead;
+		}
+
+		if (f.read.containers > 1)
+		{
+			return RainResult::TwoContainers;
+		}
+
+		if (modules.size() > kRainMostRecords)
+		{
+			return RainResult::TooMany;
+		}
+
+		std::vector<AvpxRecord> fresh;
+
+		for (size_t i = 0; i < modules.size(); i++)
+		{
+			if (!RainModule_Usable(modules[i]))
+			{
+				return RainResult::NotUsable;
+			}
+
+			for (size_t j = 0; j < i; j++)
+			{
+				if (modules[j].index == modules[i].index)
+				{
+					return RainResult::NotUsable;   // one record a module: AvPx would leave the second out
+				}
+			}
+
+			fresh.push_back(RainRecordMade(modules[i]));
+		}
+
+		std::vector<AvpxRecord> const records = AvpxData_Swap(f.block.records, f.isRain, fresh);
+		AvpxDataResult const built = AvpxData_ToImage(image, records, out, why);
+
+		switch (built)
+		{
+			case AvpxDataResult::Done: return RainResult::Done;
+			case AvpxDataResult::TwoContainers: return RainResult::TwoContainers;
+			default: return RainResult::CantRead;
+		}
+	}
+}

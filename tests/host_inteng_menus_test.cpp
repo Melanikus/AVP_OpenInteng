@@ -167,9 +167,9 @@ static void TestTheTablesAreInteng()
 		"its rows do what they did (Strategy Data's screen, with and without textures); the cascade's own item does nothing (BAR-12)");
 
 	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc" };
-	size_t const placementCounts[] = { 3, 10, 9, 6, 7 };
+	size_t const placementCounts[] = { 3, 10, 11, 6, 7 };
 
-	Check(MenusAre(6, placementTitles, placementCounts, 5), "object placement's bar is inteng's with the owner's Load sound...: Mode 3, Object 10, Create 9 (inteng's 8 and Load sound...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one)");
+	Check(MenusAre(6, placementTitles, placementCounts, 5), "object placement's bar is inteng's with the owner's Load sound..., Water Surface (AvPx) and Waterfall (AvPx): Mode 3, Object 10, Create 11 (inteng's 8, Load sound..., Water Surface (AvPx) and Waterfall (AvPx)), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one)");
 
 	// THE OWNER'S ADDITION (2026-11-27, the sound import): Load sound..., right under inteng's Sound, ours (its number past inteng's records), and it loads sounds
 	IntengMenu const *const create = kIntengScreens[6].count > 2 ? &kIntengScreens[6].menus[2] : nullptr;
@@ -182,6 +182,14 @@ static void TestTheTablesAreInteng()
 
 	Check(create && sound + 1 < create->count && strcmp(create->items[sound + 1].name, "Load sound...") == 0 && create->items[sound + 1].work == IntengWork::SoundLoad &&
 		(create->items[sound + 1].action & 0xffff) >= 0xff00, "Create's Load sound... sits right under Sound, is ours (its number past inteng's records) and loads sounds");
+	// THE OWNER'S ADDITIONS (2026-11-29, the AvPx water): Water Surface (AvPx), then Waterfall (AvPx), Create's last two items, ours, making a water surface and a
+	// waterfall (water_gizmo.h, waterfall_gizmo.h)
+	Check(create && create->count > 1 && strcmp(create->items[create->count - 2].name, "Water Surface (AvPx)") == 0 &&
+		create->items[create->count - 2].work == IntengWork::WaterSurface && (create->items[create->count - 2].action & 0xffff) >= 0xff00,
+		"Create's Water Surface (AvPx) is its last item but one, is ours (its number past inteng's records) and makes a water surface");
+	Check(create && create->count > 0 && strcmp(create->items[create->count - 1].name, "Waterfall (AvPx)") == 0 &&
+		create->items[create->count - 1].work == IntengWork::Waterfall && (create->items[create->count - 1].action & 0xffff) >= 0xff00,
+		"Create's Waterfall (AvPx) is its last item, is ours (its number past inteng's records) and makes a waterfall");
 	Check(kIntengScreens[4].count == 9, "module linking's bar has its 9 titles");
 
 	bool blankGone = ItemNamed(4, "") == nullptr;

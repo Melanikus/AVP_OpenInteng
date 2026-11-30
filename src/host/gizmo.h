@@ -98,4 +98,10 @@ namespace host
 	// The lines that draw the gizmo (three arrows, the rings when canRotate, then the centre ball: two diamonds facing the camera), the hot handle yellow, scaled toward the
 	// camera to kGizmoNear ahead (see the top)
 	void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, GizmoHandle hot, std::vector<TrackLine> *lines);
+
+	// A world point pulled toward the eye to kGizmoNear ahead along its own line of sight: the copy every gizmo draws, nearer than any wall.
+	// The one rule for it (Tao 1; Vasquez's review of 33fbce2a): false, and nothing written, when the point isn't in front of the view (ahead
+	// not above 1 mm, as the gizmos' Projected asks) or a number isn't one; else each number held to the world's range and made whole by
+	// PickRay_Whole, rounded to the nearest
+	bool Gizmo_Pull(double const eye[3], double const point[3], double ahead, int32_t out[3]);
 }

@@ -52,6 +52,36 @@ namespace host
 		return true;
 	}
 
+	bool PickRay_Held(double value, double *held)
+	{
+		uint64_t bits = 0;
+		memcpy(&bits, &value, sizeof(bits));
+
+		// the exponent all ones with any of the fraction set: not a number (all ones with none of it: endless, which the hold takes)
+		if (((bits >> 52) & 0x7FF) == 0x7FF && (bits & 0xFFFFFFFFFFFFFull) != 0)
+		{
+			return false;
+		}
+
+		double const most = (double)kPickMostPlace;
+
+		*held = value > most ? most : (value < -most ? -most : value);
+		return true;
+	}
+
+	bool PickRay_Whole(double value, int32_t *whole)
+	{
+		double held = 0.0;
+
+		if (!PickRay_Held(value, &held))
+		{
+			return false;
+		}
+
+		*whole = (int32_t)floor(held);   // within +-2^24: always an int32
+		return true;
+	}
+
 	PickRayMade PickRay_FromClick(const PickCamera &camera, int32_t clickX, int32_t clickY, PickRay *ray)
 	{
 		if (camera.viewWidth < 1 || camera.viewWidth > kPickMostSide || camera.viewHeight < 1 || camera.viewHeight > kPickMostSide)

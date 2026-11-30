@@ -550,6 +550,16 @@ bool LevelView_ModuleSite(int32_t moduleIndex, std::string *name, int32_t world[
 // The box round a module's shape in the game's world units (its place plus the shape's extremes: SHAPEHEADER shapeminx .. shapemaxz), for Stability flags' box (FUN_00447f10 makes it from those six numbers). False for a module with no shape.
 bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3]);
 
+// THE LEVEL'S BOX as AvPx works it out for its water (avpx be4506a8 projload.cpp:3936): round every MODULE of type mtype_module that is not m_flag_infinite, its
+// m_world plus m_minx .. m_maxz, in the game's units. False when the game holds no such module. (Added 2026-11-29 by Melanikus (Dietrich), water_gizmo.h.)
+bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3]);
+
+// AVPX'S MODULE RULE FOR A WATERFALL (Frost's, for AVPXFALL, 2026-11-29: the editor holds it too, avpx_waterfall.h): true when at least one of those same modules
+// has its box (m_world plus m_minx .. m_maxz) overlapping the sheet: on the lip's own axis (along 0: x, 1: z) lipFrom below the module's max and lipTo above its
+// min; on the other axis lipAt from its min to its max, both included; in y topY below its max and bottomY above its min. AvPx draws a waterfall while one of
+// those modules is on screen, and leaves out one that touches none. False too when the game holds no module. (Added 2026-11-29 by Melanikus (Dietrich).)
+bool LevelView_AModuleHoldsSheet(int32_t along, int32_t lipFrom, int32_t lipTo, int32_t lipAt, int32_t topY, int32_t bottomY);
+
 // An object's box in the world (its place plus its shape's extents), found among the active blocks by its ID; false when it is not in play
 bool LevelView_ObjectBox(const uint8_t id[8], int32_t mins[3], int32_t maxs[3]);
 

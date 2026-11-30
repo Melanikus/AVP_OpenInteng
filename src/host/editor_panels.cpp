@@ -55,6 +55,7 @@
 #include "object_base.h"
 #include "object_type_edit.h"
 #include "strategy_mode.h"
+#include "avpx_rain.h"
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -906,6 +907,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				one.y = layout.view.y + 16 * row;
 				lines[lineCount++] = one;
 				row++;
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + words;   // the state line's screentext: a test reads the page's rows (Drake 11-29, the Rain (AvPx) row)
 			};
 
 			char const *viewed = nullptr;
@@ -916,6 +918,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			case 0x40000000u: viewed = "Flag View - Stair"; break;
 			case 0x20000000u: viewed = "Flag View - Sky Visible"; break;
 			case 0x10000000u: viewed = "Flag View - Fogged"; break;
+			case host::kRainViewBit: viewed = "Flag View - Rain (AvPx)"; break;   // the owner's fifth flag (avpx_rain.h): no bit, a value of its own
 			default: break;
 			}
 
@@ -955,6 +958,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				if (flags & 0x40000000u) put("Stair");
 				if (flags & 0x20000000u) put("Sky Visible");
 				if (flags & 0x10000000u) put("Fogged");
+				if (host::RainModules_Ticked(flagOpen, lastId)) put("Rain (AvPx)");   // the owner's fifth flag (11-29), from the level's AVPXDATA, not MODFLAGS (avpx_rain.h)
 			}
 		}
 
@@ -2060,14 +2064,17 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				int32_t const world[3] = { polyShapeWorld[point * 3], polyShapeWorld[point * 3 + 1], polyShapeWorld[point * 3 + 2] };
 				double px = 0, py = 0, ahead = 0;
 
-				if (host::PickRay_Project(camera, world, &px, &py, &ahead))
+				int32_t wholeX = 0, wholeY = 0;
+
+				// the one rule (Tao 1): a point far off the view is held to the world's range before it is a whole pixel
+				if (host::PickRay_Project(camera, world, &px, &py, &ahead) && host::PickRay_Whole(px, &wholeX) && host::PickRay_Whole(py, &wholeY))
 				{
-					host::PaintBox mark = { (int32_t)px - 4, (int32_t)py - 4, 9, 9, host::kMenuLitColour };
+					host::PaintBox mark = { wholeX - 4, wholeY - 4, 9, 9, host::kMenuLitColour };
 					host::PaintText number;
 
 					number.text = std::to_string(i + 1);
-					number.x = (int32_t)px + 6;
-					number.y = (int32_t)py - 6;
+					number.x = wholeX + 6;
+					number.y = wholeY - 6;
 					boxes[boxCount++] = mark;
 					lines[lineCount++] = number;
 				}

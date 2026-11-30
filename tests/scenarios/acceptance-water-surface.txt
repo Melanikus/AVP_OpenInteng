@@ -1,0 +1,72 @@
+# THE WATER SURFACE (AvPx), the owner's 11-29 ask through Bishop: "In open inteng I want to be able to place water in Object Placement mode (Create) add 'Water Surface
+# (AvPx)'"; "the flat volume editable with mouse/easy to resize so people can place them in pools"; "world-aligned only" (water_gizmo.h). A proof for him to look at,
+# run by us: Create makes one ahead of the view and selects it; a CORNER dragged sizes it on two sides; an EDGE on one; the down ARROW sets its height; Ctrl+Z takes the
+# last edit back; Esc gives a drag up; the CENTRE BALL slides it across its plane; Save a copy writes it into the level's AVPXDATA, LAST, with every other chunk of the
+# level byte for byte (check-water.js reads the copy itself); Delete takes it away. On a private copy of Genshd1, the camera of acceptance-gizmo-live-sound looking down.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Genshd1.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+expect-field water 0
+# the level saved untouched first: {save1}, for the compare at the end
+save-copy
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+expect-field-has water 1 |
+expect-field-has watercurrent 1:
+expect-field-has waterpoints corner highx-highz
+picture 1
+remember-field water
+# a CORNER: its two sides follow the mouse on the surface's plane (held: the surface drawn as it goes)
+drag-gizmo corner highx-highz 60 40 hold
+expect-field-has watergizmo dragging corner highx-highz
+picture 2
+release-gizmo
+expect-status sized to
+expect-field-changed water
+remember-field water
+# an EDGE: one side along its axis
+drag-gizmo max x 40 0
+expect-status sized to
+expect-field-changed water
+remember-field water
+# the down ARROW (y is down): its height
+drag-gizmo move y 0 30
+expect-status its height moved
+expect-field-changed water
+# Ctrl+Z: the height back
+key Z ctrl
+wait 200
+state
+expect-status the last edit taken back
+expect-field-same water
+# Esc: a drag given up leaves it as it was
+drag-gizmo min z 0 -30 esc
+expect-status the drag was given up
+expect-field-same water
+# the CENTRE BALL: slid across its plane
+drag-gizmo centre ball 50 0
+expect-status moved to
+expect-field-changed water
+picture 3
+# saved: AVPXDATA last, holding the one surface, every other chunk as it was
+save-copy
+# every chunk but AVPXDATA as it was (the two saves, a save's version counters left out: tests/level_same.h), and AVPXDATA, last, holding the one surface
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save2} --drop AVPXDATA
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1
+# Delete takes the current surface away
+click-bar Object > Delete
+wait 400
+state
+expect-status Water surface 1 taken away
+expect-field water 0
+expect-field-empty watercurrent
+picture 4

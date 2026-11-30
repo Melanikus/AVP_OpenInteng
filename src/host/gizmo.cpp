@@ -70,7 +70,10 @@ namespace host
 					return false;
 				}
 
-				world[i] = (int32_t)floor(point[i] + 0.5);
+				if (!PickRay_Whole(point[i] + 0.5, &world[i]))
+				{
+					return false;
+				}
 			}
 
 			double ahead = 0.0;
@@ -417,6 +420,32 @@ namespace host
 		}
 	}
 
+	bool Gizmo_Pull(double const eye[3], double const point[3], double ahead, int32_t out[3])
+	{
+		double heldAhead = 0.0;
+
+		if (!PickRay_Held(ahead, &heldAhead) || !(ahead > 1.0))
+		{
+			return false;
+		}
+
+		double const pull = kGizmoNear / ahead;
+		int32_t made[3];
+
+		for (int i = 0; i < 3; i++)
+		{
+			if (!PickRay_Whole(eye[i] + (point[i] - eye[i]) * pull + 0.5, &made[i]))
+			{
+				return false;
+			}
+		}
+
+		out[0] = made[0];
+		out[1] = made[1];
+		out[2] = made[2];
+		return true;
+	}
+
 	void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, GizmoHandle hot, std::vector<TrackLine> *lines)
 	{
 		lines->clear();
@@ -426,18 +455,16 @@ namespace host
 			return;
 		}
 
-		double const pull = kGizmoNear / frame.ahead;   // every point along its own line of sight: the same picture, nearer than any wall
+		double const eye[3] = { (double)camera.place[0], (double)camera.place[1], (double)camera.place[2] };   // every point pulled by Gizmo_Pull, along its own line of sight
 		uint32_t const colours[3] = { kGizmoColourX, kGizmoColourY, kGizmoColourZ };
 		auto add = [&](double const p[3], double const q[3], uint32_t colour)
 		{
 			TrackLine line;
 
-			for (int i = 0; i < 3; i++)
+			// a line with an end that can't be pulled (not in front of the view, or not a number) is left out
+			if (!Gizmo_Pull(eye, p, frame.ahead, line.from) || !Gizmo_Pull(eye, q, frame.ahead, line.to))
 			{
-				double const eye = (double)camera.place[i];
-
-				line.from[i] = (int32_t)floor(eye + (p[i] - eye) * pull + 0.5);
-				line.to[i] = (int32_t)floor(eye + (q[i] - eye) * pull + 0.5);
+				return;
 			}
 
 			line.colour = colour;
@@ -501,7 +528,6 @@ namespace host
 		}
 
 		// the centre ball: two diamonds square to the line of sight (kGizmoCentrePixels and half that), white, yellow when hot
-		double const eye[3] = { (double)camera.place[0], (double)camera.place[1], (double)camera.place[2] };
 		double sight[3] = { frame.centre[0] - eye[0], frame.centre[1] - eye[1], frame.centre[2] - eye[2] };
 		double u[3], v[3];
 

@@ -179,6 +179,8 @@
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
 #include "placement_special_alt.h"   // Alt Locations on the current special object (OP-34..38, OP-91; V-28)
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
+#include "water_gizmo.h"   // Edit on a current water surface: its own window (the owner's Water Surface (AvPx))
+#include "waterfall_gizmo.h"   // Edit on a current waterfall: its own window (the owner's Waterfall (AvPx))
 
 // Object Placement's special objects (special_mode.h; the dialogs are edobtype.dll's, read in AvP-docs/engine/inteng/edobtype-dialogs.md): Create AVP generator / Bad Guy / Player starting position /
 // Sound / Particle Generator at the view (the view's place and turn, as inteng's FUN_004d9af0 cases take them), Edit, Delete, and Find on the sounds screen. (Added 2026-11-15 by Melanikus (Vasquez).)
@@ -1283,6 +1285,18 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 
 	// OP-12 / OP-47 (V-8, V-21): Edit (0x18, key E) and Delete (0x16) need Gravity off (0x4dc1fe); Delete does nothing while an object flies (0x4dc343): nothing happens, as in inteng
 	if ((command == 0x18 || command == 0x16) && (PlacementGravityOn() || (command == 0x16 && PlacementIsFlying())))
+	{
+		return;
+	}
+
+	// Edit on a current WATER SURFACE opens the surface's own window (water_gizmo.h: the owner's Water Surface (AvPx); its picture and repeat)
+	if (command == 0x18 && !soundsScreen && WaterGizmo_Edit())
+	{
+		return;
+	}
+
+	// and on a current WATERFALL, the waterfall's own window (waterfall_gizmo.h: the owner's Waterfall (AvPx); its picture, lip, repeat, scroll, solid, spray)
+	if (command == 0x18 && !soundsScreen && WaterfallGizmo_Edit())
 	{
 		return;
 	}

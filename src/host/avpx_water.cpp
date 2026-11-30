@@ -1,0 +1,341 @@
+// See avpx_water.h: the water surfaces as BYTES, with no level open (the open level's read and write are avpx_water_level.cpp). Written 2026-11-29 by
+// Melanikus (Drake), from Melanikus (Dietrich)'s water_surface.cpp of the same day (its reader's words and checks), for AVP_OpenInteng. AVP_OpenInteng's own
+// code: see License.txt, "AVP_OpenInteng's own code".
+
+#include "avpx_water.h"
+
+#include <string.h>
+
+#include "avpx_data.h"
+
+namespace host
+{
+	namespace
+	{
+		char const kWater[] = "AVPXWATR";
+		size_t const kHeading = 12;
+		size_t const kTextureAt = kHeading + 8 * 4;   // the texture's field, after the heading and the eight numbers
+
+		std::string WaterNumberWords(long long value)
+		{
+			return std::to_string(value);
+		}
+
+		int32_t WaterIntAt(std::vector<char> const &bytes, size_t at)
+		{
+			int32_t value;
+
+			memcpy(&value, bytes.data() + at, sizeof(value));
+			return value;
+		}
+
+		void WaterAddInt(std::vector<char> *bytes, int32_t value)
+		{
+			char raw[sizeof(value)];
+
+			memcpy(raw, &value, sizeof(value));
+			bytes->insert(bytes->end(), raw, raw + sizeof(raw));
+		}
+
+		bool WaterNamePrintable(std::string const &text)
+		{
+			for (char const c : text)
+			{
+				if ((unsigned char)c < 32 || (unsigned char)c > 126)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// The texture's field as a name: the letters before its first NUL, 0 to 127 of them, all printable, and every byte after that NUL a zero (a field of
+		// zeros is the empty name a stock picture has). False when it isn't
+		bool WaterTextureName(std::vector<char> const &bytes, std::string *name)
+		{
+			char const *const field = bytes.data() + kTextureAt;
+			char const *const nul = (char const *)memchr(field, 0, kWaterTextureBytes);
+
+			if (!nul)
+			{
+				return false;
+			}
+
+			for (char const *p = nul; p < field + kWaterTextureBytes; p++)
+			{
+				if (*p != 0)
+				{
+					return false;
+				}
+			}
+
+			name->assign(field, (size_t)(nul - field));
+			return WaterNamePrintable(*name);
+		}
+
+		// One AVPXWATR record as a surface, or the words for why the editor keeps it as it is
+		bool WaterRecordRead(AvpxRecord const &record, size_t number, WaterSurface *out, std::string *why)
+		{
+			std::vector<char> const &b = record.bytes;
+			std::string const name = "AVPXWATR record " + WaterNumberWords((long long)number);
+
+			if (b.size() < kHeading + 4)
+			{
+				*why = name + ": too short to hold its version; kept as it is";
+				return false;
+			}
+
+			int32_t const version = WaterIntAt(b, kHeading);
+
+			if (version < 1)
+			{
+				*why = name + ": version " + WaterNumberWords(version) + " is no version; kept as it is";
+				return false;
+			}
+
+			if (version > kWaterVersion)
+			{
+				*why = name + ": version " + WaterNumberWords(version) + " is newer than this editor reads (" + WaterNumberWords(kWaterVersion) + "); kept as it is";
+				return false;
+			}
+
+			if (b.size() != kWaterRecordBytes)
+			{
+				*why = name + ": " + WaterNumberWords((long long)b.size()) + " bytes, where version 1 is " + WaterNumberWords((long long)kWaterRecordBytes) + "; kept as it is";
+				return false;
+			}
+
+			WaterSurface s;
+
+			s.xMin = WaterIntAt(b, kHeading + 4);
+			s.zMin = WaterIntAt(b, kHeading + 8);
+			s.xMax = WaterIntAt(b, kHeading + 12);
+			s.zMax = WaterIntAt(b, kHeading + 16);
+			s.y = WaterIntAt(b, kHeading + 20);
+			s.textureRepeat = WaterIntAt(b, kHeading + 24);
+			s.stockWater = WaterIntAt(b, kHeading + 28);
+
+			if (!WaterTextureName(b, &s.texture))
+			{
+				*why = name + ": its texture's field isn't printable letters ended by zeros; kept as it is";
+				return false;
+			}
+
+			if (s.stockWater < 0 || s.stockWater > kWaterStockPictures)
+			{
+				*why = name + ": stock water " + WaterNumberWords(s.stockWater) + " is no stock picture this editor knows (1 to " + WaterNumberWords(kWaterStockPictures) +
+					", or 0 for the level's own texture); kept as it is";
+				return false;
+			}
+
+			if (s.stockWater != 0 && !s.texture.empty())
+			{
+				*why = name + ": it picks stock water " + WaterNumberWords(s.stockWater) + " and also names a texture; kept as it is";
+				return false;
+			}
+
+			if (s.stockWater == 0 && s.texture.empty())
+			{
+				*why = name + ": its texture name is empty; kept as it is";
+				return false;
+			}
+
+			if (!WaterSurface_Usable(s))
+			{
+				*why = name + ": x " + WaterNumberWords(s.xMin) + " to " + WaterNumberWords(s.xMax) + ", z " + WaterNumberWords(s.zMin) + " to " + WaterNumberWords(s.zMax) + ", y " + WaterNumberWords(s.y) +
+					", texture repeat " + WaterNumberWords(s.textureRepeat) + " is no surface AvPx draws; kept as it is";
+				return false;
+			}
+
+			*out = s;
+			return true;
+		}
+
+		AvpxRecord WaterRecordMade(WaterSurface const &s)
+		{
+			std::vector<char> body;
+
+			WaterAddInt(&body, kWaterVersion);
+			WaterAddInt(&body, s.xMin);
+			WaterAddInt(&body, s.zMin);
+			WaterAddInt(&body, s.xMax);
+			WaterAddInt(&body, s.zMax);
+			WaterAddInt(&body, s.y);
+			WaterAddInt(&body, s.textureRepeat);
+			WaterAddInt(&body, s.stockWater);
+
+			std::vector<char> field(kWaterTextureBytes, 0);   // the name, then its NUL and the zeros (Usable held it to 127 letters; a stock picture has none)
+
+			memcpy(field.data(), s.texture.data(), s.texture.size());
+			body.insert(body.end(), field.begin(), field.end());
+			return AvpxData_Record(kWater, body);
+		}
+
+		// The level's block, read as water: which of its records are surfaces (the places AvpxData_Swap fills), and the WaterRead
+		struct Found
+		{
+			AvpxBlock block;
+			std::vector<bool> isSurface;
+			WaterRead read;
+		};
+
+		bool WaterFoundInLevel(std::vector<char> const &image, Found *f)
+		{
+			if (!AvpxData_FromImage(image, &f->block))
+			{
+				return false;
+			}
+
+			f->read.containers = f->block.containers;
+			f->read.damaged = f->block.damaged;
+			f->read.damage = f->block.damage;
+
+			size_t waters = 0;
+
+			for (AvpxRecord const &record : f->block.records)
+			{
+				bool surface = false;
+
+				if (record.kind == kWater)
+				{
+					waters++;
+
+					WaterSurface s;
+					std::string words;
+
+					if (f->read.surfaces.size() >= kWaterMostSurfaces)
+					{
+						f->read.kept.push_back("AVPXWATR record " + WaterNumberWords((long long)waters) + ": past the " + WaterNumberWords((long long)kWaterMostSurfaces) +
+							" surfaces a level holds; kept as it is");
+					}
+					else if (WaterRecordRead(record, waters, &s, &words))
+					{
+						f->read.surfaces.push_back(s);
+						surface = true;
+					}
+					else
+					{
+						f->read.kept.push_back(words);
+					}
+				}
+				else
+				{
+					f->read.kept.push_back("a record named " + AvpxData_ShownKind(record.kind.c_str()) + " that this editor doesn't read; kept as it is");
+				}
+
+				f->isSurface.push_back(surface);
+			}
+
+			if (f->block.containers > 1)
+			{
+				f->read.kept.push_back(WaterNumberWords((long long)f->block.containers) + " AVPXDATA chunks: AvPx reads only the first");
+			}
+
+			return true;
+		}
+	}
+
+	char const *WaterWords(WaterResult result)
+	{
+		switch (result)
+		{
+			case WaterResult::Done: return "done";
+			case WaterResult::NothingOpen: return "no level is open";
+			case WaterResult::CantRead: return "the level's AvPx data can't be read, so the editor won't change it";
+			case WaterResult::TwoContainers: return "the level holds more than one AVPXDATA, so the editor won't change its water";
+			case WaterResult::NotUsable: return "that is no surface AvPx draws (min below max, every number within 16,777,216, a texture repeat of 0 or 64 or more, a texture name or a stock water 1 to 5)";
+			case WaterResult::TooMany: return "a level holds at most 64 water surfaces";
+			case WaterResult::NotFound: return "there is no such water surface";
+			case WaterResult::LoaderRefused: return "the game's loader wouldn't take the changed level, so nothing was changed";
+		}
+
+		return "an unknown answer";
+	}
+
+	bool WaterSurface_Usable(WaterSurface const &s)
+	{
+		int32_t const numbers[5] = { s.xMin, s.zMin, s.xMax, s.zMax, s.y };
+
+		for (int32_t const n : numbers)
+		{
+			if (n < -kWaterMostPlace || n > kWaterMostPlace)
+			{
+				return false;
+			}
+		}
+
+		bool const repeatOk = s.textureRepeat == 0 || (s.textureRepeat >= kWaterShortestRepeat && s.textureRepeat <= kWaterMostPlace);
+		bool const stockOk = s.stockWater >= 1 && s.stockWater <= kWaterStockPictures && s.texture.empty();
+		bool const textureOk = s.stockWater == 0 && !s.texture.empty() && s.texture.size() < kWaterTextureBytes && WaterNamePrintable(s.texture);
+		bool const pictureOk = stockOk || textureOk;
+
+		return s.xMin < s.xMax && s.zMin < s.zMax && repeatOk && pictureOk;
+	}
+
+	bool WaterSurfaces_FromImage(std::vector<char> const &image, WaterRead *out)
+	{
+		Found f;
+
+		*out = WaterRead();
+
+		if (!WaterFoundInLevel(image, &f))
+		{
+			return false;
+		}
+
+		*out = f.read;
+		return true;
+	}
+
+	WaterResult WaterSurfaces_ToImage(std::vector<char> const &image, std::vector<WaterSurface> const &surfaces, std::vector<char> *out, std::string *why)
+	{
+		Found f;
+
+		why->clear();
+
+		if (!WaterFoundInLevel(image, &f))
+		{
+			*why = AvpxDataWords(AvpxDataResult::CantRead);
+			return WaterResult::CantRead;
+		}
+
+		if (f.read.damaged)
+		{
+			*why = f.read.damage;
+			return WaterResult::CantRead;
+		}
+
+		if (f.read.containers > 1)
+		{
+			return WaterResult::TwoContainers;
+		}
+
+		if (surfaces.size() > kWaterMostSurfaces)
+		{
+			return WaterResult::TooMany;
+		}
+
+		std::vector<AvpxRecord> fresh;
+
+		for (WaterSurface const &s : surfaces)
+		{
+			if (!WaterSurface_Usable(s))
+			{
+				return WaterResult::NotUsable;
+			}
+
+			fresh.push_back(WaterRecordMade(s));
+		}
+
+		std::vector<AvpxRecord> const records = AvpxData_Swap(f.block.records, f.isSurface, fresh);
+		AvpxDataResult const built = AvpxData_ToImage(image, records, out, why);
+
+		switch (built)
+		{
+			case AvpxDataResult::Done: return WaterResult::Done;
+			case AvpxDataResult::TwoContainers: return WaterResult::TwoContainers;
+			default: return WaterResult::CantRead;
+		}
+	}
+}

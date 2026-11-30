@@ -1,0 +1,29 @@
+# A SELECTED THING'S GIZMO WINS OVER A WATER LINE (Vasquez's MUST on b4cdb20f): with an object selected, a press on one of Drake's arrows within 10 px of a water
+# surface's outline took the press for the water (WaterGizmo_Press ran first, and its outline pick then made the water current and cleared the selection). Seen from
+# inside a big surface, its edge runs across the view. Here a private Genshd1 (the one acceptance-gizmo-live-sound uses, unpacked) with ONE water surface made by
+# ghost-append.js whose z-min edge runs THROUGH the sound shftrn2 (at -37755 -16758 108424: x -57755..-17755, z 108424..128424, y -16758), so Drake's "move x" arrow lies
+# on the water's line. The sound selected (Object > Find), its x arrow dragged: Drake's drag moves the sound, and no water surface becomes current.
+# RED on b4cdb20f: the press made Water surface 1 current; the sound did not move.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is shftrn2
+expect-no-dialog
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+expect-field-has currenticon sound
+expect-field-has gizmopoints move x
+expect-field-empty watercurrent
+expect-field-has water 1 |
+picture 1
+drag-gizmo move x 60 0
+expect-status the sound moved
+expect-field-empty watercurrent
+picture 2

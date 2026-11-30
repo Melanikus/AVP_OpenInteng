@@ -171,6 +171,8 @@ namespace host
 		TextureReplace,   // Texture Map's Import, Replace texture...: the current texture given a new picture at its own size (bitmap_edit_screen.h)
 		SoundLoad,        // Object Placement's Create, Load sound... (the owner's addition 11-27, the sound import): Windows' own Open dialog for WAVs (sound_import.h)
 		ExportMap,        // Construction's File, Export map... (the owner's addition 11-27): the open level's tree, to paste at the AvP root (export_map.h)
+		WaterSurface,     // Object Placement's Create, Water Surface (AvPx) (the owner's addition 11-29): a water surface made ahead of the view, sized with the mouse (water_gizmo.h)
+		Waterfall,        // Object Placement's Create, Waterfall (AvPx) (the owner's addition 11-29): a waterfall made ahead of the view, sized with the mouse (waterfall_gizmo.h)
 	};
 
 	struct IntengItem

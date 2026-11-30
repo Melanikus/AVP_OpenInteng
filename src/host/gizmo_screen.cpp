@@ -230,19 +230,26 @@ namespace
 	{
 		int32_t world[3];
 		double px = 0.0, py = 0.0, ahead = 0.0;
+		bool ok = true;
 
 		for (int i = 0; i < 3; i++)
 		{
-			world[i] = (int32_t)floor(point[i] + 0.5);
+			if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))   // the one rule (Tao 1)
+			{
+				world[i] = 0;
+				ok = false;
+			}
 		}
 
-		if (!PickRay_Project(camera, world, &px, &py, &ahead) || !(ahead > 0.0))
+		int32_t wholeX = 0, wholeY = 0;
+
+		if (!ok || !PickRay_Project(camera, world, &px, &py, &ahead) || !(ahead > 0.0) || !host::PickRay_Whole(px, &wholeX) || !host::PickRay_Whole(py, &wholeY))
 		{
 			return false;
 		}
 
-		*x = host::TextScale_ToWindow((int32_t)floor(px) + viewX);
-		*y = host::TextScale_ToWindow((int32_t)floor(py) + viewY);
+		*x = host::TextScale_ToWindow(wholeX + viewX);   // +-2^24 and the view's place: no overflow
+		*y = host::TextScale_ToWindow(wholeY + viewY);
 		return true;
 	}
 
@@ -300,19 +307,21 @@ namespace
 
 			int32_t wx = 0, wy = 0, ox = 0, oy = 0, world[3];
 			double px = 0.0, py = 0.0, ahead = 0.0;
+			bool ok = true;
 
 			for (int i = 0; i < 3; i++)
 			{
-				world[i] = (int32_t)floor(point[i] + 0.5);
+				if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))   // the one rule (Tao 1)
+				{
+					world[i] = 0;
+					ok = false;
+				}
 			}
 
-			if (!WindowPixel(point, &wx, &wy) || !PickRay_Project(camera, world, &px, &py, &ahead))
+			if (!ok || !WindowPixel(point, &wx, &wy) || !PickRay_Project(camera, world, &px, &py, &ahead) || !host::PickRay_Whole(px, &ox) || !host::PickRay_Whole(py, &oy))
 			{
 				continue;
 			}
-
-			ox = (int32_t)floor(px);
-			oy = (int32_t)floor(py);
 
 			if (host::Gizmo_Hit(camera, frame, canRotate, ox, oy) == wanted)
 			{
@@ -366,7 +375,10 @@ void GizmoScreen_AfterDraw()
 
 	for (int i = 0; i < 3; i++)
 	{
-		centre[i] = (int32_t)frame.centre[i];
+		if (!host::PickRay_Whole(frame.centre[i], &centre[i]))   // the one rule (Tao 1); the frame's centre is a whole place already
+		{
+			return;
+		}
 	}
 
 	double x = 0.0, y = 0.0, ahead = 0.0;
