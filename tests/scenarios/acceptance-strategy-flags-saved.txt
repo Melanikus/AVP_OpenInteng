@@ -19,7 +19,7 @@ expect-selected 1
 click-win 504 364 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 3
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Stop Flag View
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
 click-popup 2
 key F
 expect-status Module flags: 1 of 1

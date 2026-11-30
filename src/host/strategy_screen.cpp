@@ -4544,6 +4544,16 @@ void StrategyModeCommand(int32_t command)
 		return;
 	}
 
+	// View Flag > Rain (AvPx), the owner's fifth flag (11-29): as inteng's own views, the ticked modules orange, and F / Shift+F (Add / Remove, Rain (AvPx)) on the
+	// picked modules. The view holds kRainViewBit, which is no flag's bit (avpx_rain.h)
+	if (command == host::kRainViewCommand)
+	{
+		strategyViewBit = host::kRainViewBit;
+		strategyViewAdd = host::kRainAddCommand;   // Shift+F gives kRainAddCommand + 1, kRainRemoveCommand
+		statusWords = "View Flag: the modules that rain (AvPx) are drawn orange (F ticks Rain (AvPx) on the picked modules, Shift+F takes it off)";
+		return;
+	}
+
 	if (uint32_t const viewBit = host::StrategyMode_ViewFlagBit(command))
 	{
 		strategyViewBit = viewBit;

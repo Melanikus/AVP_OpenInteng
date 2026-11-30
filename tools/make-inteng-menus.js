@@ -392,8 +392,10 @@ function readStatus(bytes, menus) {
 
 			// "menu" is optional (Vasquez 11-20, the owner's "Alien auto waypoint" drop-down): extras with the same menu on one page are the items of ONE menu of that title
 			// "into" is optional too (Drake 11-29, the owner's "Rain (AvPx)", a fifth module flag): the extra is an item of INTENG's own menu of that title on the
-			// page (Add Flag), after inteng's items, not a menu of its own. It can't be given with "menu"
-			exactKeys(extra, ['table', 'row', 'page', 'title', 'command', 'does'].concat('menu' in extra ? ['menu'] : [], 'into' in extra ? ['into'] : []), at);
+			// page (Add Flag), after inteng's items, not a menu of its own. It can't be given with "menu". With "into", "before" (optional) puts it just before
+			// that menu's item of that name (View Flag's Stop Flag View) instead of after them all
+			exactKeys(extra, ['table', 'row', 'page', 'title', 'command', 'does'].concat('menu' in extra ? ['menu'] : [], 'into' in extra ? ['into'] : [],
+				'before' in extra ? ['before'] : []), at);
 
 			if ('menu' in extra && (typeof extra.menu !== 'string' || extra.menu.length < 1 || extra.menu.length > kNameMost || !/^[ -~]+$/.test(extra.menu))) {
 				refuse(`${at}: its menu`);
@@ -401,6 +403,10 @@ function readStatus(bytes, menus) {
 
 			if ('into' in extra && ('menu' in extra || typeof extra.into !== 'string' || extra.into.length < 1 || extra.into.length > kNameMost || !/^[ -~]+$/.test(extra.into))) {
 				refuse(`${at}: its into`);
+			}
+
+			if ('before' in extra && (!('into' in extra) || typeof extra.before !== 'string' || extra.before.length < 1 || extra.before.length > kNameMost || !/^[ -~]+$/.test(extra.before))) {
+				refuse(`${at}: its before (only with into)`);
 			}
 
 			if (typeof extra.table !== 'string' || !extra.table.startsWith('built:') || !kBuiltScreens.includes(extra.table.slice(6))) {
@@ -642,7 +648,15 @@ function builtPageMenus(screen, page, s, status, screenOf, tag) {
 			refuse(`${tableKey}: extra ${extra.title}'s into: no menu ${extra.into} of inteng's on row ${page.row} page ${page.page}`);
 		}
 
-		if (into) {
+		const before = into && 'before' in extra ? into.items.findIndex((it) => it.name === extra.before) : -1;
+
+		if ('before' in extra && before < 0) {
+			refuse(`${tableKey}: extra ${extra.title}'s before: no item ${extra.before} in ${extra.into}`);
+		}
+
+		if (into && before >= 0) {
+			into.items.splice(before, 0, item);
+		} else if (into) {
 			into.items.push(item);
 		} else {
 			menus.push('menu' in extra ? { title: extra.menu, extraMenu: extra.menu, items: [item] } : { title: extra.title, items: [item] });

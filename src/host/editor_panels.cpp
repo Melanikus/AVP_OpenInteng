@@ -918,6 +918,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			case 0x40000000u: viewed = "Flag View - Stair"; break;
 			case 0x20000000u: viewed = "Flag View - Sky Visible"; break;
 			case 0x10000000u: viewed = "Flag View - Fogged"; break;
+			case host::kRainViewBit: viewed = "Flag View - Rain (AvPx)"; break;   // the owner's fifth flag (avpx_rain.h): no bit, a value of its own
 			default: break;
 			}
 

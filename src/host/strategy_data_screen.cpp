@@ -55,6 +55,7 @@
 #include "object_base.h"
 #include "object_type_edit.h"
 #include "strategy_mode.h"
+#include "avpx_rain.h"
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -1678,6 +1679,7 @@ static void FlagViewTints(OpenLevelFile *open)
 		auto const remakeFrom = std::chrono::steady_clock::now();
 		std::vector<host::LevelObject> rows;
 		host::LevelStore store(open);
+		size_t orange = 0;
 
 		modules.clear();
 		colours.clear();
@@ -1723,18 +1725,25 @@ static void FlagViewTints(OpenLevelFile *open)
 			Chunk *flags = nullptr;
 			std::vector<unsigned char> bytes;
 
-			if (game >= 0 && host::FindModuleFlags(LevelObjects_Level(), rows[i].id, &flags) == host::LevelChunkFound::Found && flags && store.PayloadOf(flags, &bytes) && bytes.size() >= 4 &&
-				(*(uint32_t const *)bytes.data() & strategyViewBit) != 0)
+			// View Flag > Rain (AvPx) (the owner's fifth flag, 11-29): the modules a rain record ticks, read from the level's AVPXDATA (avpx_rain.h); its view
+			// value is no bit, so it is never tested against the module's own word
+			bool const viewed = strategyViewBit == host::kRainViewBit ? game >= 0 && host::RainModules_Ticked(open, rows[i].id) :
+				game >= 0 && host::FindModuleFlags(LevelObjects_Level(), rows[i].id, &flags) == host::LevelChunkFound::Found && flags && store.PayloadOf(flags, &bytes) &&
+				bytes.size() >= 4 && (*(uint32_t const *)bytes.data() & strategyViewBit) != 0;
+
+			if (viewed)
 			{
 				modules.push_back(game);
 				colours.push_back(0xFFFF7F00u);   // the flag view's colour: item flag 0x200, FUN_004980f0: 0xff7f00
+				orange++;
 			}
 		}
 
 		tintsFor = open->Generation();
 		tintsBit = strategyViewBit;
 		remadeWords = std::to_string((unsigned long long)rows.size()) + " rows, " +
-			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms";
+			std::to_string((long long)std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - remakeFrom).count()) + " ms, " +
+			std::to_string((unsigned long long)orange) + " orange";   // the flag view's modules (Drake 11-29: a test reads how many the rain's view tints)
 	}
 
 	StateLine_Add("flagtints", remadeWords);

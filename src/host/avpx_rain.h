@@ -13,8 +13,9 @@
 //   number is a module and its name is the record's, byte for byte; a renamed or deleted module's rain is left out, in words.
 //
 // WHAT THE EDITOR KEEPS: every AVPXRAIN record it can't read (a newer version, the wrong size, a number or a name AvPx would refuse, past 1024) is kept byte for
-// byte, in its place, as every record of another kind is (the water's, a duck's): the editor never writes it again in its own way. A second record for a number
-// already read says nothing AvPx would use, so it is read and goes at the next write. The modules it reads are written back in their places (AvpxData_Swap).
+// byte, in its place, as every record of another kind is (the water's, a duck's): the editor never writes it again in its own way. Every record that reads is
+// in RainRead::modules, two for one number included: AvPx takes, for each number, the first whose name is its module's, and so does the editor when it writes
+// (RainModules_SetPicked), dropping the others of that number. The modules it writes go back in their places (AvpxData_Swap).
 #pragma once
 
 #include <stddef.h>
@@ -34,6 +35,11 @@ namespace host
 	int32_t const kRainMostIndex = 65535;                        // an object number's most (chunk_object.hpp Max_Index_Num)
 	int32_t const kRainAddCommand = 0x7342;                      // Module flags' Add Flag, Rain (AvPx): ours (docs/inteng/menu-status.json "extras"), inteng has no such command
 	int32_t const kRainRemoveCommand = 0x7343;                   // Remove Flag, Rain (AvPx)
+	int32_t const kRainViewCommand = 0x7344;                     // View Flag, Rain (AvPx): the ticked modules drawn orange, F / Shift+F tick and untick
+	// What the flag page's view (strategyViewBit) holds while View Flag > Rain (AvPx) is on. It is no flag: the rain is no bit of MODFLAGS. The value is
+	// the word's lowest bit, which no flag page views and AvPx refuses in a module's flags, and it is only ever compared whole (the tints, the panel's
+	// words), never tested as a bit of a module's word
+	uint32_t const kRainViewBit = 0x1u;
 
 	// A ticked module, as the record names it
 	struct RainModule

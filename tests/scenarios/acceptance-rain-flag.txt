@@ -1,5 +1,5 @@
 # RAIN (AvPx), THE FIFTH MODULE FLAG (the owner, 2026-11-29, through Bishop: "So rain would be really a module flag, not a global flag like stars", "In the module's own
-# properties", "Inside each ticked module", "Yes, a fifth module flag"). On HIS path: his own Stranded (a private, read-only copy of his Custom\Stranded.rif, 52e925b8),
+# properties", "Inside each ticked module", "Yes, a fifth module flag"). On HIS path: his own Stranded (a private copy of his Custom\Stranded.rif, 52e925b8),
 # Strategy Data, Module flags, a module clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx). The tick is an AVPXRAIN record in the level's
 # AVPXDATA (avpx_rain.h), never a bit of MODFLAGS; it is saved and read back from the saved copy itself (rain/check-rain.js). A second Add changes nothing; Remove Flag
 # > Rain (AvPx) takes it away, and the save then holds no rain. The panel's "Flags for <name> :" shows a "Rain (AvPx)" row while it is ticked (pictures 2 and 3).
@@ -32,13 +32,38 @@ picture 2
 expect-screen-text Flags for
 expect-screen-text Rain (AvPx)
 save-copy
-verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 base1b
 # a second Add: it is ticked already, so nothing changes
 click-win 640 400 right
 click-popup 1
 click-popup 5
 expect-status Module flags, Rain (AvPx): 0 of 1 picked module(s) changed
 picture 3
+# View Flag > Rain (AvPx), before Stop Flag View: the ticked module is drawn orange, the one module of the level that rains (flagtints counts the view's modules)
+click-win 640 400 right
+click-popup 3
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
+click-popup 5
+expect-status View Flag: the modules that rain (AvPx) are drawn orange
+wait 400
+expect-screen-text Flag View - Rain (AvPx)
+expect-number flagtints ms,_ 1 1
+# Shift+F, the module still picked, takes its rain off: nothing orange; F ticks it again: one
+key F shift
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
+wait 400
+expect-number flagtints ms,_ 0 0
+key F
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
+wait 400
+expect-number flagtints ms,_ 1 1
+# Stop Flag View: no view, nothing orange
+click-win 640 400 right
+click-popup 3
+click-popup 6
+wait 400
+expect-screen-text Flag View - None
+expect-number flagtints ms,_ 0 0
 # Remove Flag > Rain (AvPx): the record goes; the save holds no rain
 click-win 640 400 right
 click-popup 2

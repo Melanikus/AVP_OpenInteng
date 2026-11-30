@@ -107,10 +107,14 @@ function chunks(data, start, end, what, four) {
 	return list;
 }
 
-// <how many rain modules>: 0 to 1024
+// <how many rain modules>: 0 to 1024 [<number> <name>]: and the first rain module must be that one (Vasquez's NIT 1 on 95d5c33a: the module saved is
+// checked, not only printed); the name is the rest of the words, joined by single spaces (a module's name may hold one: "canyon 18")
 const countText = process.argv[2];
-if (!/^\d{1,4}$/.test(countText || '') || Number(countText) > 1024 || process.argv.length !== 3) {
-	console.log('usage: check-rain.js <how many rain modules, 0 to 1024>, in a folder holding saved.rif');
+const firstText = process.argv[3];
+const firstName = process.argv.slice(4).join(' ');
+if (!/^\d{1,4}$/.test(countText || '') || Number(countText) > 1024 || (process.argv.length !== 3 && (process.argv.length < 5 || !/^\d{1,5}$/.test(firstText) ||
+	!/^[ -~]{1,63}$/.test(firstName)))) {
+	console.log('usage: check-rain.js <how many rain modules, 0 to 1024> [<the first one\'s number> <its name>], in a folder holding saved.rif');
 	process.exit(2);
 }
 const wanted = Number(countText);
@@ -148,7 +152,11 @@ rain.forEach((r, i) => {
 		refuse('rain record ' + (i + 1) + ': its name field is not 1 to 63 printable letters, a NUL and zeros');
 	}
 	console.log('check-rain: rain module ' + (i + 1) + ': number ' + index + ', "' + field.toString('latin1', 0, end) + '"');
+	if (i === 0 && firstName && (index !== Number(firstText) || field.toString('latin1', 0, end) !== firstName)) {
+		refuse('the first rain module is number ' + index + ' "' + field.toString('latin1', 0, end) + '", not ' + firstText + ' "' + firstName + '"');
+	}
 });
+if (firstName && rain.length === 0) refuse('no rain module, so not ' + firstText + ' "' + firstName + '"');
 
 console.log('check-rain: PASSED: ' + top.length + ' top chunks, ' + rain.length + ' rain module(s)' + (others.length ? ', and ' + others.length + ' record(s) of other kinds (' +
 	[...new Set(others.map((r) => r.name.replace(/[^ -~]/g, '?')))].join(', ') + ')' : ''));

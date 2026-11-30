@@ -177,19 +177,10 @@ namespace host
 					}
 					else if (RainRecordRead(record, rains, &m, &words))
 					{
-						bool already = false;
-
-						for (RainModule const &had : f->read.modules)
-						{
-							already = already || had.index == m.index;
-						}
-
-						// a second record for a number already read: AvPx leaves it out, so it adds nothing; it is a rain place, and goes at the next write
-						if (!already)
-						{
-							f->read.modules.push_back(m);
-						}
-
+						// Every record that reads, a second one for a number already read too: AvPx takes, for each number, the first whose name is its
+						// module's (Vasquez's NIT 2 on 95d5c33a: a stale name first, the live one second, rains in the live module), and only the open level
+						// knows the names, so RainModules_SetPicked keeps that one when it writes, and the others of that number go
+						f->read.modules.push_back(m);
 						rain = true;
 					}
 					else

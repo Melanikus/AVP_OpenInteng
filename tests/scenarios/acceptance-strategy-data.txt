@@ -213,8 +213,8 @@ expect-colour picture 0 100 800 600 d08030 0.02 40
 # Stop Flag View (0x35) puts the colours back
 click-win 640 130 right
 click-popup 3
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Stop Flag View
-click-popup 5
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
+click-popup 6
 wait 400
 picture 18
 # Remove Flag > Airduct takes it off again (the room back in the list first)

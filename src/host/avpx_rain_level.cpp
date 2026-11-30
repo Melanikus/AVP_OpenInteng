@@ -6,6 +6,8 @@
 
 #include <string.h>
 
+#include <map>
+
 #include "avpx_data.h"
 #include "chunk_object.hpp"   // Object_Chunk
 #include "level_file.h"       // OpenLevelFile: BuildLevel, ReplaceLevel
@@ -150,7 +152,55 @@ namespace host
 			return RainResult::TwoContainers;
 		}
 
-		std::vector<RainModule> modules = read.modules;
+		// ONE RECORD A NUMBER, as AvPx takes them (Vasquez's NIT 2 on 95d5c33a): of a number's records, the first whose name is its module's name now, else
+		// the first of them. The others of that number go with this write
+		std::map<int32_t, std::string> liveNames;
+		List<Object_Chunk *> objects;
+
+		file->Level()->list_objects(&objects);
+
+		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+		{
+			Object_Chunk *const object = each();
+
+			if (object && !liveNames.count(object->object_data.index_num))
+			{
+				liveNames[object->object_data.index_num].assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
+			}
+		}
+
+		std::vector<RainModule> modules;
+
+		for (size_t a = 0; a < read.modules.size(); a++)
+		{
+			bool taken = false;
+
+			for (RainModule const &k : modules)
+			{
+				taken = taken || k.index == read.modules[a].index;
+			}
+
+			if (taken)
+			{
+				continue;
+			}
+
+			size_t keep = a;
+			// auto, not the map's const_iterator spelled out: Snyk Code's parser (CLI v1.1308.3) refuses that whole file (FAILED_PARSING), as it did
+			// npc_grid_rooms.h's (memory: the same family)
+			auto const live = liveNames.find(read.modules[a].index);
+
+			for (size_t b = a; live != liveNames.end() && b < read.modules.size(); b++)
+			{
+				if (read.modules[b].index == read.modules[a].index && read.modules[b].name == live->second)
+				{
+					keep = b;
+					break;
+				}
+			}
+
+			modules.push_back(read.modules[keep]);
+		}
 
 		for (size_t i = 0; i < count; i++)
 		{
