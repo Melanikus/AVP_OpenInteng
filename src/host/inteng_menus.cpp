@@ -1636,6 +1636,7 @@ namespace host
 			{ "Sky Visible", 0x144403, 0x14, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144404, 0x17, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Rain (AvPx)", 0x1447ff, 0x7342, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx), every Sky Visible room...", 0x1447fc, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_1[] =
 		{
@@ -1660,7 +1661,7 @@ namespace host
 		};
 		IntengMenu const kMenus19_2_1[] =
 		{
-			{ "Add Flag", kItems19_2_1_0, 5, -1 },
+			{ "Add Flag", kItems19_2_1_0, 6, -1 },
 			{ "Remove Flag", kItems19_2_1_1, 5, -1 },
 			{ "View Flag", kItems19_2_1_2, 6, -1 },
 			{ "Save", kItems19_2_1_3, 1, 0 },

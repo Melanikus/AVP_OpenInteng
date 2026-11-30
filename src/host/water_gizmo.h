@@ -3,7 +3,8 @@
 // (waypoint_gizmo.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // - CREATE > Water Surface (AvPx): a surface 4 m by 4 m is made ahead of the view and a metre below it, written into the level (the game's loader checking it), and made
-//   the CURRENT surface.
+//   the CURRENT surface. A small window then opens at once to pick its picture (the owner, 2026-11-30): AvPx's stock waters 1 to 5 by name, then the level's own
+//   pictures. OK writes the pick (Ctrl+Z takes it back, one step); Cancel keeps Create's picture. The surface stays where it was placed either way.
 // - Every surface shows as its outline and the cross at its middle (light blue; the current one brighter). A click on a surface's cross makes it the current one (no
 //   pick then), and a pick of anything else (an object, a module, a special object) makes none current.
 // - The current surface gets its gizmo (water_surface_gizmo.h): the arrows, the centre ball, four edge and four corner handles. A drag shows the surface live as it

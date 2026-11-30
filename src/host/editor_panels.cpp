@@ -958,7 +958,9 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				if (flags & 0x40000000u) put("Stair");
 				if (flags & 0x20000000u) put("Sky Visible");
 				if (flags & 0x10000000u) put("Fogged");
-				if (host::RainModules_Ticked(flagOpen, lastId)) put("Rain (AvPx)");   // the owner's fifth flag (11-29), from the level's AVPXDATA, not MODFLAGS (avpx_rain.h)
+				int32_t rainIntensity = 0;
+
+				if (host::RainModules_Ticked(flagOpen, lastId, &rainIntensity)) put("Rain (AvPx), " + host::RainIntensity_Words(rainIntensity) + " drops per 100 square metres");   // the owner's fifth flag (11-29), from the level's AVPXDATA, not MODFLAGS (avpx_rain.h)
 			}
 		}
 

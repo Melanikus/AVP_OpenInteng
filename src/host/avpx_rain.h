@@ -11,6 +11,14 @@
 //     version (1), the module's object number (its OBJHEAD1 index_num, 0 to 65535), then 64 bytes: the module's name (1 to 63 printable letters), a NUL, zeros
 //   The number alone could point at another module once a module is deleted and its number used again, so AvPx takes a record only when the object with that
 //   number is a module and its name is the record's, byte for byte; a renamed or deleted module's rain is left out, in words.
+//   AVPXRAIN version 2 (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per raining room";
+//   agreed with Frost and Dietrich): 88 bytes, version 1's fields at their places, then the module's INTENSITY:
+//     version (2), the object number, the 64-byte name, then intensity: drops per 100 square metres, in hundredths (a whole number, no float in the file),
+//     from kRainLeastIntensity (0.01) to kRainMostIntensity (100); kRainDefaultIntensity (2.44) is the light rain AvPx has always made, Colony's 1 drop per
+//     41 square metres (2.439), to the nearest hundredth.
+//   The editor writes version 2 only. A version 1 record reads as kRainDefaultIntensity (AvPx gives it exactly the rain it always had) and is written back as
+//   version 2 the next time the level's rain is written. AvPx leaves out a version 2 intensity below 1 and holds one above kRainMostIntensity to it; so the
+//   editor keeps the first as it is (it is no rain AvPx makes), and shows the second held.
 //
 // WHAT THE EDITOR KEEPS: every AVPXRAIN record it can't read (a newer version, the wrong size, a number or a name AvPx would refuse, past 1024) is kept byte for
 // byte, in its place, as every record of another kind is (the water's, a duck's): the editor never writes it again in its own way. Every record that reads is
@@ -28,14 +36,20 @@ class OpenLevelFile;   // src/io/level_file.h
 
 namespace host
 {
-	int32_t const kRainVersion = 1;
+	int32_t const kRainVersion = 2;                              // the version the editor writes (and the newest it reads)
 	size_t const kRainNameBytes = 64;                            // the name's field: the name (at most 63 letters), a NUL, then zeros
-	size_t const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes;  // AVPXRAIN version 1, its heading included: 84
+	size_t const kRainV1RecordBytes = 12 + 2 * 4 + kRainNameBytes;  // AVPXRAIN version 1, its heading included: 84
+	size_t const kRainRecordBytes = kRainV1RecordBytes + 4;      // AVPXRAIN version 2, the intensity after the name: 88
+	int32_t const kRainLeastIntensity = 1;                       // 0.01 drops per 100 square metres: AvPx leaves out less
+	int32_t const kRainMostIntensity = 10000;                    // 100 drops per 100 square metres: AvPx holds more to it
+	int32_t const kRainDefaultIntensity = 244;                   // 2.44 per 100 square metres: today's light rain (1 drop per 41 m2), a version 1 record's
 	size_t const kRainMostRecords = 1024;                        // AvPx reads no more (a stock level has at most 608 modules)
 	int32_t const kRainMostIndex = 65535;                        // an object number's most (chunk_object.hpp Max_Index_Num)
 	int32_t const kRainAddCommand = 0x7342;                      // Module flags' Add Flag, Rain (AvPx): ours (docs/inteng/menu-status.json "extras"), inteng has no such command
 	int32_t const kRainRemoveCommand = 0x7343;                   // Remove Flag, Rain (AvPx)
 	int32_t const kRainViewCommand = 0x7344;                     // View Flag, Rain (AvPx): the ticked modules drawn orange, F / Shift+F tick and untick
+	int32_t const kRainSkyCommand = 0x7345;                      // Add Flag, Rain (AvPx), every Sky Visible room... (the owner, 2026-11-30: "tick every Sky Visible room")
+	uint32_t const kRainSkyVisibleBit = 0x20000000u;             // inteng's Sky Visible, in a module's MODFLAGS word (strategy_mode.cpp's flag rows)
 	// What the flag page's view (strategyViewBit) holds while View Flag > Rain (AvPx) is on. It is no flag: the rain is no bit of MODFLAGS. The value is
 	// the word's lowest bit, which no flag page views and AvPx refuses in a module's flags, and it is only ever compared whole (the tints, the panel's
 	// words), never tested as a bit of a module's word
@@ -46,7 +60,13 @@ namespace host
 	{
 		int32_t index = 0;   // its object number (OBJHEAD1 index_num)
 		std::string name;    // its object name, 1 to 63 printable letters (32 to 126)
+		int32_t intensity = kRainDefaultIntensity;   // drops per 100 square metres, in hundredths: kRainLeastIntensity to kRainMostIntensity
 	};
+
+	// The intensity as a person types it, in drops per 100 square metres: up to 3 whole digits and up to 2 decimals, a point or a comma between (his PC writes
+	// 2,44), and nothing else; true and *hundredths when it is from 0.01 to 100. Its words, for the window and the panel: "2.44"
+	bool RainIntensity_Read(std::string const &typed, int32_t *hundredths);
+	std::string RainIntensity_Words(int32_t hundredths);
 
 	enum class RainResult
 	{
@@ -90,14 +110,16 @@ namespace host
 	RainResult RainModules_Read(OpenLevelFile *file, RainRead *out);
 	RainResult RainModules_Write(OpenLevelFile *file, std::vector<RainModule> const &modules, std::string *why);
 
-	// Module flags' Add Flag / Remove Flag, Rain (AvPx): the picked modules (their 8-byte object ids, as Selection holds them) ticked or not. *changed
-	// is how many of them changed (a module already as asked is not counted). A picked id that is no object of the level is passed over
-	RainResult RainModules_SetPicked(OpenLevelFile *file, uint8_t const *ids, size_t count, bool add, size_t *changed, std::string *why);
+	// Module flags' Add Flag / Remove Flag, Rain (AvPx): the picked modules (their 8-byte object ids, as Selection holds them) ticked, at this intensity, or
+	// not. *changed is how many of them changed (a module already as asked, its intensity too, is not counted). A picked id that is no object of the level is
+	// passed over; an intensity past kRainLeastIntensity..kRainMostIntensity is refused (NotUsable) and nothing changes
+	RainResult RainModules_SetPicked(OpenLevelFile *file, uint8_t const *ids, size_t count, bool add, int32_t intensity, size_t *changed, std::string *why);
 
 	// The module with this 8-byte object id as a record names it; false when the level has no such object, or its number or name can't be a record's
 	bool RainModule_OfObject(OpenLevelFile *file, uint8_t const *id, RainModule *out);
 
-	// Whether the module with this object id is ticked: a record with its number and its name (the rule AvPx keeps a record by). For the flag page's
-	// "Flags for <name> :" rows, each frame: the level's rain is read again only when the level changed (its loaded level or its Generation)
-	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id);
+	// Whether the module with this object id is ticked: a record with its number and its name (the rule AvPx keeps a record by), and if intensity is given,
+	// that record's intensity (the first such record's, as AvPx takes it). For the flag page's "Flags for <name> :" rows, each frame: the level's rain is read
+	// again only when the level changed (its loaded level or its Generation)
+	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id, int32_t *intensity = nullptr);
 }

@@ -1,4 +1,4 @@
-// check-waterfall.js <water records> <waterfall records> [<the first waterfall's 12 numbers>], run IN a folder holding saved.rif (the copy the editor saved): what
+// check-waterfall.js <water records> <waterfall records> [<the first waterfall's 12 numbers> [<its texture's name>]], run IN a folder holding saved.rif (the copy the editor saved): what
 // acceptance-waterfall-save.txt wrote of the waterfalls (the owner's Waterfall (AvPx), 2026-11-29), read from the file itself, BESIDE the water (Dietrich, 2026-11-29).
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as check-water.js): the scenario copies the file into the editor's edited folder and runs it there.
 // It passes (exit 0) when:
@@ -7,7 +7,9 @@
 //   - AVPXDATA holds that many AVPXWATR records and that many AVPXFALL records (no other kind), every size honest and a multiple of 4;
 //   - each AVPXFALL is version 1 of 192 bytes (agreed with Frost, 11-29; src/host/avpx_waterfall.h), its picture field as AVPXWATR's (1 to 127 printable letters, a
 //     NUL and zeros with stock 0; all zeros with stock 1 to 5);
-//   - given the 12 numbers (along, lip from, lip to, lip at, top y, bottom y, pours, scroll, alpha, spray, texture repeat, stock), the first waterfall holds exactly them.
+//   - given the 12 numbers (along, lip from, lip to, lip at, top y, bottom y, pours, scroll, alpha, spray, texture repeat, stock), the first waterfall holds exactly them;
+//   - given a name after them (stock 0: the level's own picture, picked in the window Create opens, acceptance-waterfall-pick.txt), its texture is exactly that name, as
+//     the level holds it (one word: no spaces; not a path).
 // It prints each waterfall's numbers. Read only: it writes nothing.
 // THE FILES ARE HOSTILE (Tao 3): read within a size limit, the unpack bounded and exactly the size its header says, every chunk inside its parent (check-water.js's
 // reader, copied here so the check travels with its scenario).
@@ -112,9 +114,10 @@ function chunks(data, start, end, what, four) {
 }
 
 const args = process.argv.slice(2);
-const numbersGiven = args.length === 14 && args.slice(2).every((w) => /^-?\d{1,9}$/.test(w));
-if (!/^\d{1,2}$/.test(args[0] || '') || !/^\d{1,2}$/.test(args[1] || '') || !(args.length === 2 || numbersGiven)) {
-	console.log('usage: check-waterfall.js <water records> <waterfall records> [along from to at top bottom pours scroll alpha spray repeat stock], in a folder holding saved.rif');
+const numbersGiven = (args.length === 14 || args.length === 15) && args.slice(2, 14).every((w) => /^-?\d{1,9}$/.test(w));
+const textureGiven = numbersGiven && args.length === 15 && /^[\x21-\x7e]{1,127}$/.test(args[14]);
+if (!/^\d{1,2}$/.test(args[0] || '') || !/^\d{1,2}$/.test(args[1] || '') || !(args.length === 2 || (numbersGiven && (args.length === 14 || textureGiven)))) {
+	console.log('usage: check-waterfall.js <water records> <waterfall records> [along from to at top bottom pours scroll alpha spray repeat stock [texture name]], in a folder holding saved.rif');
 	process.exit(2);
 }
 const saved = level('saved.rif');
@@ -155,6 +158,7 @@ falls.forEach((r, i) => {
 		refuse('waterfall ' + (i + 1) + ': stock ' + stock + ' is not 0 to ' + kStockPictures);
 	}
 	console.log('check-waterfall: waterfall ' + (i + 1) + ': ' + n.join(' ') + ' (along, lip from, to, at, top, bottom, pours, scroll, alpha, spray, repeat, stock), ' + look);
-	if (i === 0 && numbersGiven && n.join(' ') !== args.slice(2).map(Number).join(' ')) refuse('waterfall 1 holds ' + n.join(' ') + ', not ' + args.slice(2).join(' '));
+	if (i === 0 && numbersGiven && n.join(' ') !== args.slice(2, 14).map(Number).join(' ')) refuse('waterfall 1 holds ' + n.join(' ') + ', not ' + args.slice(2, 14).join(' '));
+	if (i === 0 && textureGiven && look !== 'texture ' + args[14]) refuse('waterfall 1 shows ' + look + ', not texture ' + args[14]);
 });
 console.log('check-waterfall: OK');

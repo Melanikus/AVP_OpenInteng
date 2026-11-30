@@ -1,0 +1,54 @@
+# THE WATER'S PICTURE, PICKED AS IT IS PLACED (the owner, 11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
+# window should popup to select texture"). His path, on a private copy of stock Derelict (c4866feb, acceptance-water-save's): Create > Water Surface (AvPx) makes the
+# surface and opens its picture window at once (AvPx's five stock waters by name, then the level's own pictures); one of the level's own is picked, OK; Object
+# Placement's Mode > Save; the saved file read back (check-water.js) with that picture. Then Ctrl+Z takes the pick back, one step, to Create's stock water 4, saved
+# and read back too. (Cancel, which keeps Create's picture: the five scenarios that Create, acceptance-water-save reading it back.)
+# RED FIRST on bishop-int 107d9260's exe: Create opens no window.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+pictures on
+# no file from an earlier run may be read in place of this one's
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Object Placement
+hold Numpad8 400
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+# its picture window, open at once, showing Create's picture
+expect-dialog Water surface 1: its picture
+expect-field-has dialogcombos Stock_4:_Derelict's
+picture 1
+# one of Derelict's own pictures (one word, as the level holds it: Envrnmts\Derelict\Hive01.RIM)
+click-combo 1
+click-combo-row Level: Envrnmts\Derelict\Hive01.RIM
+click-button OK
+wait 200
+state
+expect-no-dialog
+expect-status Water surface 1: texture Envrnmts\Derelict\Hive01.RIM (Ctrl+Z takes it back to stock water 4 (Derelict's))
+expect-field waterlast picked
+expect-field-has watercurrent 1:
+picture 2
+# Object Placement's own Save: over the file the level stands for; read back from that file itself
+click-bar Mode > Save
+wait 1500
+state
+expect-status Derelict-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 texture Envrnmts\Derelict\Hive01.RIM 16000
+# Ctrl+Z: the pick taken back, one step, to Create's stock water 4; saved and read back
+key Z ctrl
+wait 200
+state
+expect-status Water surface 1: the last edit taken back
+expect-field waterlast undone
+click-bar Mode > Save
+wait 1500
+state
+expect-status Derelict-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 stock 4 16000
+picture 3

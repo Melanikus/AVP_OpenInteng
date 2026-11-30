@@ -104,7 +104,7 @@ namespace host
 		return false;
 	}
 
-	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id)
+	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id, int32_t *intensity)
 	{
 		// The rain last read, and from what: the open level, its loaded level and its Generation (a write through ReplaceLevel changes both)
 		static OpenLevelFile const *readFile = nullptr;
@@ -130,13 +130,37 @@ namespace host
 
 		RainModule m;
 
-		return RainModule_OfObject(file, id, &m) && RainModules_Has(ticked, m);
+		if (!RainModule_OfObject(file, id, &m))
+		{
+			return false;
+		}
+
+		// the first record with its number and its name, as AvPx takes it
+		for (RainModule const &k : ticked)
+		{
+			if (k.index == m.index && k.name == m.name)
+			{
+				if (intensity)
+				{
+					*intensity = k.intensity;
+				}
+
+				return true;
+			}
+		}
+
+		return false;
 	}
 
-	RainResult RainModules_SetPicked(OpenLevelFile *file, uint8_t const *ids, size_t count, bool add, size_t *changed, std::string *why)
+	RainResult RainModules_SetPicked(OpenLevelFile *file, uint8_t const *ids, size_t count, bool add, int32_t intensity, size_t *changed, std::string *why)
 	{
 		*changed = 0;
 		why->clear();
+
+		if (add && (intensity < kRainLeastIntensity || intensity > kRainMostIntensity))
+		{
+			return RainResult::NotUsable;   // an intensity AvPx would leave out or hold: nothing is changed
+		}
 
 		RainRead read;
 		RainResult const got = RainModules_Read(file, &read);
@@ -227,9 +251,10 @@ namespace host
 					modules.erase(modules.begin() + (long)k);   // its number's record goes, whatever name it held
 					(*changed)++;
 				}
-				else if (modules[k].name != picked.name)
+				else if (modules[k].name != picked.name || modules[k].intensity != intensity)
 				{
 					modules[k].name = picked.name;   // a record of this number naming another module (renamed, or the number used again): it names this one now
+					modules[k].intensity = intensity;   // and rains at the intensity asked
 					(*changed)++;
 				}
 
@@ -238,6 +263,7 @@ namespace host
 
 			if (add && !had)
 			{
+				picked.intensity = intensity;
 				modules.push_back(picked);
 				(*changed)++;
 			}

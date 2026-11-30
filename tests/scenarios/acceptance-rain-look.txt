@@ -1,0 +1,62 @@
+# THE RAIN'S LOOK IN OPEN INTENG, for the owner before alpha.10 (Bishop, 2026-11-30: "How is the look of placing waterfall? and rain?"). Pictures only, on his
+# own StrandedRain (a private copy of his Custom\StrandedRain.rif, becd1d4b: 27 modules ticked): Module flags, a module clicked in his bunker, right-click > Add
+# Flag > Rain (AvPx) (the pop-up, then the status); View Flag > Rain (AvPx) from 45 degrees round and up (the orange ticked modules and the blue outlines of where
+# their rain lands); the same over base, where the outlines sit on its roof. Written 2026-11-30 by Melanikus (Drake).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+# 1. Add Flag > Rain (AvPx) on the module under his bunker's start (base1b, not ticked in this file)
+camera -4841 -800 -2361 0
+camera-look 400 0
+wait 400
+click-win 640 400
+expect-selected 1
+click-win 640 400 right
+expect-popup-rows Add Flag|Remove Flag|View Flag|Save
+click-popup 1
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every Sky Visible room...
+wait 300
+picture 1
+click-popup 5
+wait 400
+expect-dialog Rain (AvPx): how hard it rains
+click-button Ok
+wait 400
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
+wait 400
+picture 2
+# 2. View Flag > Rain (AvPx): from 45 degrees round and 45 degrees up, over the middle of the ticked ground
+click-win 640 400 right
+click-popup 3
+click-popup 5
+expect-status View Flag: the modules that rain (AvPx) are drawn orange
+# base1b out of the list (Shift + click): the list's red no longer hides its orange
+click-win 640 400 shift
+expect-selected 0
+wait 400
+picture 5
+camera -30000 -30000 -30000 3584
+camera-look 512 0
+wait 800
+expect-number rainpreview modules_ 28 28
+picture 3
+# 3. The same over base: its outlines sit on its roof (y -3726), 3.9 m above the ground round it
+camera -7000 -13600 -7000 3584
+camera-look 512 0
+wait 800
+picture 4
+# 4. Close over the ground of grd4, 45 degrees down, looking along -x: its orange and the outline of where its rain lands
+camera -18000 -6000 0 1024
+camera-look 512 0
+wait 800
+picture 6
+# 5. base again from nearer, 45 degrees round and up
+camera -6000 -9000 -6000 3584
+camera-look 512 0
+wait 800
+picture 7

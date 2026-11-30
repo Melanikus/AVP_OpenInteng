@@ -4155,6 +4155,126 @@ static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
 	LevelSettingsFormShow(form);
 }
 
+// RAIN (AvPx)'S INTENSITY (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per raining room"):
+// the picked modules ticked, or not, at this intensity, in hundredths of a drop per 100 square metres (avpx_rain.h), and the status says how many changed
+static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, int32_t intensity, bool skyRooms = false)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!open || ids.empty())
+	{
+		return;
+	}
+
+	size_t changed = 0;
+	std::string why;
+	host::RainResult const result = host::RainModules_SetPicked(open, ids.data(), ids.size() / host::kSelectionIdBytes, add, intensity, &changed, &why);
+
+	if (result != host::RainResult::Done)
+	{
+		strategyWords = std::string("Module flags, Rain (AvPx): ") + host::RainWords(result) + (why.empty() ? "" : " (" + why + ")");
+		statusWords = strategyWords.c_str();
+		return;
+	}
+
+	if (changed > 0)
+	{
+		LoadTheObjectListAgain();
+	}
+
+	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) +
+		(skyRooms ? " Sky Visible room(s) changed" : " picked module(s) changed") + (add ? ", " + host::RainIntensity_Words(intensity) + " drops per 100 square metres" : std::string()) + " (kept in the editor's bytes until Save a copy)";
+	statusWords = strategyWords.c_str();
+}
+
+// Add Flag > Rain (AvPx)'s window: the intensity, from the first picked module that rains already (so a second Add changes it), else today's light rain; OK
+// ticks every picked module at it, a number outside 0.01 to 100 is refused in words and the window opens again as typed, and Cancel changes nothing
+static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::string const &typedAgain, bool skyRooms = false)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	int32_t shown = host::kRainDefaultIntensity;
+
+	// every Sky Visible room starts at the light rain; picked modules, at the first one's own if it rains
+	for (size_t i = 0; open && !skyRooms && i + host::kSelectionIdBytes <= ids.size(); i += host::kSelectionIdBytes)
+	{
+		int32_t had = 0;
+
+		if (host::RainModules_Ticked(open, ids.data() + i, &had))
+		{
+			shown = had;
+			break;
+		}
+	}
+
+	host::DialogField field;
+
+	field.text = typedAgain.empty() ? host::RainIntensity_Words(shown) : typedAgain;
+	field.label = "drops per 100 square metres (0.01 to 100)";
+	std::string const title = std::string(skyRooms ? "Rain (AvPx) on every Sky Visible room (" + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + "): " :
+		"Rain (AvPx): ") + "how hard it rains (2.44 is the light rain AvPx has always made)";
+
+	host::Dialogs_Text(title, { field }, [ids, skyRooms](int32_t answer, std::vector<std::string> const &texts)
+	{
+		if (answer != host::kDialogOk || texts.empty())
+		{
+			strategyWords = "Module flags, Rain (AvPx): nothing changed";
+			statusWords = strategyWords.c_str();
+			return;
+		}
+
+		int32_t intensity = 0;
+
+		if (!host::RainIntensity_Read(texts[0], &intensity))
+		{
+			strategyWords = "Module flags, Rain (AvPx): " + host::PanelPaint_SafeText(texts[0]) + " is no intensity: 0.01 to 100 drops per 100 square metres, at most 2 decimals";
+			statusWords = strategyWords.c_str();
+			RainIntensityAsk(ids, texts[0], skyRooms);
+			return;
+		}
+
+		RainFlagSet(ids, true, intensity, skyRooms);
+	});
+}
+
+// EVERY SKY VISIBLE ROOM (the owner, 2026-11-30: "tick every Sky Visible room"): the 8-byte ids of the level's modules whose own flags (MODFLAGS) say Sky
+// Visible, in the object list's order, each once
+static std::vector<uint8_t> SkyVisibleModuleIds()
+{
+	std::vector<uint8_t> ids;
+	std::vector<host::LevelObject> rows;
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!open || !LevelObjects_Read(&rows))
+	{
+		return ids;
+	}
+
+	host::LevelStore store(open);
+
+	for (host::LevelObject const &row : rows)
+	{
+		int32_t number = 0;
+		Chunk *flags = nullptr;
+		std::vector<unsigned char> bytes;
+		uint32_t word = 0;
+
+		if (!host::ModuleIndexOfId(LevelObjects_Level(), row.id, &number) || host::FindModuleFlags(LevelObjects_Level(), row.id, &flags) != host::LevelChunkFound::Found ||
+			!flags || !store.PayloadOf(flags, &bytes) || bytes.size() < 4)
+		{
+			continue;
+		}
+
+		memcpy(&word, bytes.data(), 4);
+
+		if ((word & host::kRainSkyVisibleBit) != 0)
+		{
+			ids.insert(ids.end(), row.id, row.id + host::kSelectionIdBytes);
+		}
+	}
+
+	return ids;
+}
+
 void StrategyModeCommand(int32_t command)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -4581,6 +4701,30 @@ void StrategyModeCommand(int32_t command)
 	// RAIN (AvPx), the owner's fifth module flag (11-29: "So rain would be really a module flag", "Yes, a fifth module flag"): Add Flag / Remove Flag, Rain (AvPx)
 	// tick the picked modules' rain, kept as AVPXRAIN records in the level's AVPXDATA (avpx_rain.h), never in the module's own flags. As every flag, it marks the
 	// level changed whatever was picked (S-19), and does nothing with nothing picked
+	// Add Flag > Rain (AvPx), every Sky Visible room...: the intensity asked once, then every module inteng marks Sky Visible ticked at it, as its own record (each
+	// room stays editable one by one); with none, said so
+	if (command == host::kRainSkyCommand)
+	{
+		strategyMarkedChanged = true;
+
+		if (!open)
+		{
+			return;
+		}
+
+		std::vector<uint8_t> const sky = SkyVisibleModuleIds();
+
+		if (sky.empty())
+		{
+			strategyWords = "Module flags, Rain (AvPx): no room of this level is Sky Visible";
+			statusWords = strategyWords.c_str();
+			return;
+		}
+
+		RainIntensityAsk(sky, std::string(), true);
+		return;
+	}
+
 	if (command == host::kRainAddCommand || command == host::kRainRemoveCommand)
 	{
 		std::vector<uint8_t> const ids = PickedModuleIdBytes();
@@ -4592,25 +4736,14 @@ void StrategyModeCommand(int32_t command)
 			return;
 		}
 
-		size_t changed = 0;
-		std::string why;
-		host::RainResult const result = host::RainModules_SetPicked(open, ids.data(), ids.size() / host::kSelectionIdBytes, command == host::kRainAddCommand, &changed, &why);
-
-		if (result != host::RainResult::Done)
+		// Add asks the intensity first (its own window: RainIntensityAsk); Remove takes the rain off at once
+		if (command == host::kRainAddCommand)
 		{
-			strategyWords = std::string("Module flags, Rain (AvPx): ") + host::RainWords(result) + (why.empty() ? "" : " (" + why + ")");
-			statusWords = strategyWords.c_str();
+			RainIntensityAsk(ids, std::string());
 			return;
 		}
 
-		if (changed > 0)
-		{
-			LoadTheObjectListAgain();
-		}
-
-		strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) +
-			" picked module(s) changed (kept in the editor's bytes until Save a copy)";
-		statusWords = strategyWords.c_str();
+		RainFlagSet(ids, false, 0);
 		return;
 	}
 

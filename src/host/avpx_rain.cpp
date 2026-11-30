@@ -98,9 +98,12 @@ namespace host
 				return false;
 			}
 
-			if (b.size() != kRainRecordBytes)
+			size_t const size = version == 1 ? kRainV1RecordBytes : kRainRecordBytes;
+
+			if (b.size() != size)
 			{
-				*why = name + ": " + RainNumberWords((long long)b.size()) + " bytes, where version 1 is " + RainNumberWords((long long)kRainRecordBytes) + "; kept as it is";
+				*why = name + ": " + RainNumberWords((long long)b.size()) + " bytes, where version " + RainNumberWords(version) + " is " + RainNumberWords((long long)size) +
+					"; kept as it is";
 				return false;
 			}
 
@@ -112,6 +115,21 @@ namespace host
 			{
 				*why = name + ": its name's field isn't printable letters ended by zeros; kept as it is";
 				return false;
+			}
+
+			// THE INTENSITY: version 1 has none, and AvPx gives it today's light rain; version 2's, after the name. Below the least AvPx leaves the record out, so it
+			// is kept as it is; above the most AvPx holds it to the most, and so is it shown here
+			if (version >= 2)
+			{
+				int32_t const intensity = RainIntAt(b, kRainNameAt + kRainNameBytes);
+
+				if (intensity < kRainLeastIntensity)
+				{
+					*why = name + ": an intensity of " + RainNumberWords(intensity) + " hundredths of a drop per 100 square metres is no rain; kept as it is";
+					return false;
+				}
+
+				m.intensity = intensity > kRainMostIntensity ? kRainMostIntensity : intensity;
 			}
 
 			if (!RainModule_Usable(m))
@@ -135,6 +153,7 @@ namespace host
 
 			memcpy(field.data(), m.name.data(), m.name.size());
 			body.insert(body.end(), field.begin(), field.end());
+			RainAddInt(&body, m.intensity);   // version 2: the intensity, after the name (Usable held it to its range)
 			return AvpxData_Record(kRain, body);
 		}
 
@@ -209,7 +228,7 @@ namespace host
 			case RainResult::NothingOpen: return "no level is open";
 			case RainResult::CantRead: return "the level's AvPx data can't be read, so the editor won't change it";
 			case RainResult::TwoContainers: return "the level holds more than one AVPXDATA, so the editor won't change its rain";
-			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, one record a module)";
+			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, an intensity of 0.01 to 100 drops per 100 square metres, one record a module)";
 			case RainResult::TooMany: return "a level holds at most 1024 rain modules";
 			case RainResult::LoaderRefused: return "the game's loader wouldn't take the changed level, so nothing was changed";
 		}
@@ -219,7 +238,8 @@ namespace host
 
 	bool RainModule_Usable(RainModule const &m)
 	{
-		return m.index >= 0 && m.index <= kRainMostIndex && !m.name.empty() && m.name.size() < kRainNameBytes && RainNamePrintable(m.name);
+		return m.index >= 0 && m.index <= kRainMostIndex && !m.name.empty() && m.name.size() < kRainNameBytes && RainNamePrintable(m.name) &&
+			m.intensity >= kRainLeastIntensity && m.intensity <= kRainMostIntensity;
 	}
 
 	bool RainModules_Has(std::vector<RainModule> const &modules, RainModule const &module)
@@ -233,6 +253,60 @@ namespace host
 		}
 
 		return false;
+	}
+
+	bool RainIntensity_Read(std::string const &typed, int32_t *hundredths)
+	{
+		// whole digits (1 to 3), then a point or a comma and 1 or 2 decimals, or none: read as digits only, never through a float, so 2.44 is 244 exactly
+		size_t at = 0;
+		int32_t whole = 0, decimals = 0, wholeDigits = 0, decimalDigits = 0;
+
+		while (at < typed.size() && typed[at] >= '0' && typed[at] <= '9' && wholeDigits < 4)
+		{
+			whole = whole * 10 + (typed[at] - '0');
+			wholeDigits++;
+			at++;
+		}
+
+		if (at < typed.size() && (typed[at] == '.' || typed[at] == ','))
+		{
+			at++;
+
+			while (at < typed.size() && typed[at] >= '0' && typed[at] <= '9' && decimalDigits < 3)
+			{
+				decimals = decimals * 10 + (typed[at] - '0');
+				decimalDigits++;
+				at++;
+			}
+
+			if (decimalDigits == 0)
+			{
+				return false;   // "2." with nothing after the point
+			}
+		}
+
+		if (at != typed.size() || wholeDigits + decimalDigits == 0 || wholeDigits > 3 || decimalDigits > 2)
+		{
+			return false;   // anything else in it, nothing at all, a 4th whole digit, or a 3rd decimal
+		}
+
+		int32_t const value = whole * 100 + (decimalDigits == 1 ? decimals * 10 : decimals);
+
+		if (value < kRainLeastIntensity || value > kRainMostIntensity)
+		{
+			return false;
+		}
+
+		*hundredths = value;
+		return true;
+	}
+
+	std::string RainIntensity_Words(int32_t hundredths)
+	{
+		int32_t const held = hundredths < 0 ? 0 : hundredths;
+		int32_t const cents = held % 100;
+
+		return std::to_string((long long)(held / 100)) + "." + (cents < 10 ? "0" : "") + std::to_string((long long)cents);
 	}
 
 	bool RainModules_FromImage(std::vector<char> const &image, RainRead *out)
