@@ -19,10 +19,14 @@ expect-selected 1
 click-win 640 400 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every Sky Visible room...
 wait 300
 picture 1
 click-popup 5
+wait 400
+expect-dialog Rain (AvPx): how hard it rains
+click-button Ok
+wait 400
 expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
 wait 400
 picture 2

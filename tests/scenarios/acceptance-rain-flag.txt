@@ -1,9 +1,11 @@
 # RAIN (AvPx), THE FIFTH MODULE FLAG (the owner, 2026-11-29, through Bishop: "So rain would be really a module flag, not a global flag like stars", "In the module's own
-# properties", "Inside each ticked module", "Yes, a fifth module flag"). On HIS path: his own Stranded (a private copy of his Custom\Stranded.rif, 52e925b8),
-# Strategy Data, Module flags, a module clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx). The tick is an AVPXRAIN record in the level's
-# AVPXDATA (avpx_rain.h), never a bit of MODFLAGS; it is saved and read back from the saved copy itself (rain/check-rain.js). A second Add changes nothing; Remove Flag
-# > Rain (AvPx) takes it away, and the save then holds no rain. The panel's "Flags for <name> :" shows a "Rain (AvPx)" row while it is ticked (pictures 2 and 3).
-# PROOF FIRST (Bishop's order, 11-29): the owner looks, then the proper code. Written 2026-11-29 by Melanikus (Drake).
+# properties", "Inside each ticked module", "Yes, a fifth module flag"), AND ITS INTENSITY (the owner, 2026-11-30: "Rain intensity (how many drops per square meter,
+# default to the light rain it is now)", "Per raining room"). On HIS path: his own Stranded (a private copy of his Custom\Stranded.rif, 52e925b8), Strategy Data,
+# Module flags, a module clicked in the view, then the right-click pop-up: Add Flag > Rain (AvPx), whose window asks how hard it rains (2.44 drops per 100 square
+# metres, the light rain AvPx has always made). The tick is an AVPXRAIN version 2 record in the level's AVPXDATA (avpx_rain.h), never a bit of MODFLAGS; it is saved
+# and read back from the saved copy itself (rain/check-rain.js). A second Add opens the window at the module's own intensity, and changes it; a number outside 0.01
+# to 100 is refused in words and the window opens again; Cancel changes nothing. Remove Flag > Rain (AvPx) takes it away, and the save then holds no rain. The
+# panel's "Flags for <name> :" shows the intensity while it is ticked. Written 2026-11-29 by Melanikus (Drake); the intensity added 2026-11-30.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level/Stranded.rif
 pictures on
 state
@@ -19,26 +21,73 @@ wait 400
 picture 1
 click-win 640 400
 expect-selected 1
-# Add Flag > Rain (AvPx): the fifth item, after inteng's four
+# Add Flag > Rain (AvPx): the fifth item, after inteng's four; its window at today's light rain, OK
 click-win 640 400 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every Sky Visible room...
 click-popup 5
-expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
 wait 400
+expect-dialog-kind text
+expect-dialog Rain (AvPx): how hard it rains
 picture 2
-# the panel: "Flags for <name> :", then the module's flags, Rain (AvPx) among them
+click-button Ok
+wait 400
+expect-no-dialog
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed, 2.44 drops per 100 square metres
+# the panel: "Flags for <name> :", then the module's flags, its rain and how hard
 expect-screen-text Flags for
-expect-screen-text Rain (AvPx)
+expect-screen-text Rain (AvPx), 2.44 drops per 100 square metres
 save-copy
-verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 base1b
-# a second Add: it is ticked already, so nothing changes
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=244 base1b
+# a second Add: the window starts at its own 2.44; OK as it is changes nothing
 click-win 640 400 right
 click-popup 1
 click-popup 5
+wait 400
+expect-dialog Rain (AvPx): how hard it rains
+click-button Ok
+wait 400
 expect-status Module flags, Rain (AvPx): 0 of 1 picked module(s) changed
+# a third: heavy rain, 50 drops per 100 square metres, typed as his PC writes it (a comma)
+click-win 640 400 right
+click-popup 1
+click-popup 5
+wait 400
+key Back
+key Back
+key Back
+key Back
+key Back
+type 50,00
+click-button Ok
+wait 400
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed, 50.00 drops per 100 square metres
+expect-screen-text Rain (AvPx), 50.00 drops per 100 square metres
 picture 3
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=5000 base1b
+# a fourth: 200 is past 100, refused in words, and the window opens again as typed; Cancel there changes nothing
+click-win 640 400 right
+click-popup 1
+click-popup 5
+wait 400
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 200
+click-button Ok
+wait 400
+expect-status 200 is no intensity: 0.01 to 100 drops per 100 square metres
+expect-dialog Rain (AvPx): how hard it rains
+key Esc
+wait 400
+expect-no-dialog
+expect-status Module flags, Rain (AvPx): nothing changed
+expect-screen-text Rain (AvPx), 50.00 drops per 100 square metres
 # View Flag > Rain (AvPx), before Stop Flag View: the ticked module is drawn orange, the one module of the level that rains (flagtints counts the view's modules)
 click-win 640 400 right
 click-popup 3
@@ -48,14 +97,17 @@ expect-status View Flag: the modules that rain (AvPx) are drawn orange
 wait 400
 expect-screen-text Flag View - Rain (AvPx)
 expect-number flagtints ms,_ 1 1
-# Shift+F, the module still picked, takes its rain off: nothing orange; F ticks it again: one
+# Shift+F, the module still picked, takes its rain off: nothing orange; F asks how hard (the window, at the light rain again), OK: one
 key F shift
 expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
 wait 400
 expect-number flagtints ms,_ 0 0
 key F
-expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed
 wait 400
+expect-dialog Rain (AvPx): how hard it rains
+click-button Ok
+wait 400
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed, 2.44 drops per 100 square metres
 expect-number flagtints ms,_ 1 1
 # Stop Flag View: no view, nothing orange
 click-win 640 400 right

@@ -2,7 +2,7 @@
 // read from the file itself (Drake, 2026-11-29, the owner's fifth module flag, Rain (AvPx); avpx_rain.h). IT TAKES NO PATH (Snyk Code's path rule, as
 // water-surface/check-water.js): the scenario copies the file into the editor's edited folder and runs it there. It passes (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
-//   - with rain modules: exactly ONE top chunk is AVPXDATA, it is the LAST, and it holds that many AVPXRAIN records, each version 1 of its exact size (84), a
+//   - with rain modules: exactly ONE top chunk is AVPXDATA, it is the LAST, and it holds that many AVPXRAIN records, each version 1 (84) or 2 (88, with an intensity of 1 to 10000), a
 //     module number from 0 to 65535 and a name of 1 to 63 printable letters, a NUL, then zeros; with none: no AVPXRAIN record at all.
 // Records of other kinds (the water's) are counted and named, not checked. It prints each rain module. Read only: it writes nothing.
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
@@ -107,14 +107,29 @@ function chunks(data, start, end, what, four) {
 	return list;
 }
 
-// <how many rain modules>: 0 to 1024 [<number> <name>]: and the first rain module must be that one (Vasquez's NIT 1 on 95d5c33a: the module saved is
-// checked, not only printed); the name is the rest of the words, joined by single spaces (a module's name may hold one: "canyon 18")
+// check-rain.js <how many rain modules, 0 to 1024> [i=<hundredths>] [rest=<hundredths>] [numbers=<n,n,...>] [<number> <name>]: with a number, a rain module of
+// that number and that name must be there (Vasquez's NIT 1 on 95d5c33a: checked, not only printed); the name is the rest of the words, joined by single
+// spaces (a module's name may hold one: "canyon 18"). i= its intensity, rest= every other rain module's, in hundredths of a drop per 100 square metres,
+// each of them then version 2 (the owner's rain intensity, 2026-11-30: what the editor writes). numbers= the rain modules' numbers, every one and no other
+// (the owner's "tick every Sky Visible room": the rooms one click ticked)
 const countText = process.argv[2];
-const firstText = process.argv[3];
-const firstName = process.argv.slice(4).join(' ');
-if (!/^\d{1,4}$/.test(countText || '') || Number(countText) > 1024 || (process.argv.length !== 3 && (process.argv.length < 5 || !/^\d{1,5}$/.test(firstText) ||
-	!/^[ -~]{1,63}$/.test(firstName)))) {
-	console.log('usage: check-rain.js <how many rain modules, 0 to 1024> [<the first one\'s number> <its name>], in a folder holding saved.rif');
+let wantI = null, wantRest = null, wantNumbers = null;
+const plain = [];
+for (const word of process.argv.slice(3)) {
+	if (/^(i|rest)=[0-9]{1,5}$/.test(word)) {
+		const [key, value] = word.split('=');
+		if (key === 'i') wantI = Number(value); else wantRest = Number(value);
+	} else if (/^numbers=[0-9]{1,5}(,[0-9]{1,5}){0,1023}$/.test(word)) {
+		wantNumbers = word.slice(8).split(',').map(Number);
+	} else {
+		plain.push(word);
+	}
+}
+const firstText = plain[0];
+const firstName = plain.slice(1).join(' ');
+if (!/^[0-9]{1,4}$/.test(countText || '') || Number(countText) > 1024 || (plain.length > 0 && (!/^[0-9]{1,5}$/.test(firstText) || !/^[ -~]{1,63}$/.test(firstName))) ||
+	(wantI !== null && plain.length === 0)) {
+	console.log('usage: check-rain.js <how many rain modules, 0 to 1024> [i=<hundredths>] [rest=<hundredths>] [numbers=<n,n,...>] [<number> <its name>], in a folder holding saved.rif');
 	process.exit(2);
 }
 const wanted = Number(countText);
@@ -139,24 +154,40 @@ const others = records.filter((r) => r.name !== 'AVPXRAIN');
 if (rain.length !== wanted) refuse('AVPXDATA holds ' + rain.length + ' AVPXRAIN records, not ' + wanted);
 
 const numbers = new Set();
+let named = false;
 rain.forEach((r, i) => {
 	const version = r.size >= 16 ? saved.readInt32LE(r.at + 12) : null;
-	if (r.size !== kRainRecordBytes || version !== 1) refuse('rain record ' + (i + 1) + ' is ' + r.size + ' bytes, version ' + version + ': not version 1 of ' + kRainRecordBytes);
+	// version 1: 84 bytes, no intensity; version 2: 88, the intensity after the name (src/host/avpx_rain.h)
+	if (!((version === 1 && r.size === kRainRecordBytes) || (version === 2 && r.size === kRainRecordBytes + 4))) {
+		refuse('rain record ' + (i + 1) + ' is ' + r.size + ' bytes, version ' + version + ': not version 1 of ' + kRainRecordBytes + ' or version 2 of ' + (kRainRecordBytes + 4));
+	}
 	const index = saved.readInt32LE(r.at + 16);
 	if (index < 0 || index > 65535) refuse('rain record ' + (i + 1) + ': module number ' + index + ' is not 0 to 65535');
 	if (numbers.has(index)) refuse('rain record ' + (i + 1) + ': module number ' + index + ' is named twice');
 	numbers.add(index);
-	const field = saved.subarray(r.at + 20, r.at + r.size);
+	const field = saved.subarray(r.at + 20, r.at + 20 + kRainNameBytes);
 	const end = field.indexOf(0);
 	if (end < 1 || end > kRainNameBytes - 1 || field.subarray(end).some((b) => b !== 0) || field.subarray(0, end).some((b) => b < 32 || b > 126)) {
 		refuse('rain record ' + (i + 1) + ': its name field is not 1 to 63 printable letters, a NUL and zeros');
 	}
-	console.log('check-rain: rain module ' + (i + 1) + ': number ' + index + ', "' + field.toString('latin1', 0, end) + '"');
-	if (i === 0 && firstName && (index !== Number(firstText) || field.toString('latin1', 0, end) !== firstName)) {
-		refuse('the first rain module is number ' + index + ' "' + field.toString('latin1', 0, end) + '", not ' + firstText + ' "' + firstName + '"');
+	const intensity = version === 2 ? saved.readInt32LE(r.at + 84) : null;
+	if (version === 2 && (intensity < 1 || intensity > 10000)) refuse('rain record ' + (i + 1) + ': an intensity of ' + intensity + ' is not 1 to 10000 (0.01 to 100 per 100 square metres)');
+	const name = field.toString('latin1', 0, end);
+	console.log('check-rain: rain module ' + (i + 1) + ': number ' + index + ', "' + name + '", version ' + version + (version === 2 ? ', intensity ' + intensity : ''));
+	const isNamed = firstName && index === Number(firstText);
+	if (isNamed) {
+		if (name !== firstName) refuse('rain module number ' + index + ' is "' + name + '", not "' + firstName + '"');
+		if (wantI !== null && (version !== 2 || intensity !== wantI)) refuse('rain module number ' + index + ': version ' + version + ', intensity ' + intensity + ', not version 2 at ' + wantI);
+		named = true;
+	} else if (wantRest !== null && (version !== 2 || intensity !== wantRest)) {
+		refuse('rain module number ' + index + ': version ' + version + ', intensity ' + intensity + ', not version 2 at ' + wantRest);
 	}
 });
-if (firstName && rain.length === 0) refuse('no rain module, so not ' + firstText + ' "' + firstName + '"');
+if (firstName && !named) refuse('no rain module number ' + firstText + ' "' + firstName + '"');
+if (wantNumbers !== null) {
+	const have = [...numbers].sort((x, y) => x - y).join(','), want = [...new Set(wantNumbers)].sort((x, y) => x - y).join(',');
+	if (have !== want) refuse('the rain modules are numbers ' + have + ', not ' + want);
+}
 
 console.log('check-rain: PASSED: ' + top.length + ' top chunks, ' + rain.length + ' rain module(s)' + (others.length ? ', and ' + others.length + ' record(s) of other kinds (' +
 	[...new Set(others.map((r) => r.name.replace(/[^ -~]/g, '?')))].join(', ') + ')' : ''));

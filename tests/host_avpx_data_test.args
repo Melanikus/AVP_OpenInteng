@@ -4,3 +4,4 @@
 tests/host_avpx_data_test.cpp
 src/host/avpx_data.cpp
 src/host/avpx_water.cpp
+src/host/avpx_rain.cpp

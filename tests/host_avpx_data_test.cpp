@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "avpx_data.h"
+#include "avpx_rain.h"
 #include "avpx_water.h"
 
 typedef std::vector<char> Bytes;
@@ -497,10 +498,110 @@ static void TheWater()
 		host::WaterSurfaces_ToImage(two, read.surfaces, &made, &why) == host::WaterResult::TwoContainers, "two AVPXDATA: the first's surface shown, a write refused");
 }
 
+// An AVPXRAIN version 2 (the owner's rain intensity, 11-30; agreed with Frost and Dietrich): version 1's fields at their places, then the intensity in hundredths
+// of a drop per 100 square metres. size: the body's own, or another to make a record of the wrong size
+static Bytes RainV2(int32_t index, char const *name, int32_t intensity, int32_t version = 2)
+{
+	Bytes b;
+
+	AddInt(&b, version);
+	AddInt(&b, index);
+
+	Bytes field(64, 0);
+
+	memcpy(field.data(), name, strlen(name));
+	b.insert(b.end(), field.begin(), field.end());
+	AddInt(&b, intensity);
+	return Chunk("AVPXRAIN", b);
+}
+
+// RAIN, AS BYTES (avpx_rain.h): versions 1 and 2, the intensity's hold, what the editor keeps, and what it writes, byte for byte. Added 2026-11-30 by Melanikus
+// (Drake): the owner's "Rain intensity ... default to the light rain it is now"
+static void TheRain()
+{
+	printf("THE RAIN: AVPXRAIN versions 1 and 2, as bytes\n");
+
+	host::RainRead read;
+	Bytes const water = GoodWater();
+
+	Check(host::RainModules_FromImage(Level({ Header(), Chunk("AVPXDATA", Join({ water, Rain(2, "c_room"), RainV2(4, "e_room", 500) })) }), &read) &&
+		read.modules.size() == 2 && read.kept.empty(), "a level with water, a version 1 rain and a version 2 rain: both rains read, nothing kept");
+	Check(read.modules.size() == 2 && read.modules[0].index == 2 && read.modules[0].name == "c_room" && read.modules[0].intensity == host::kRainDefaultIntensity,
+		"version 1 reads at today's light rain, 2.44 (244)");
+	Check(read.modules.size() == 2 && read.modules[1].index == 4 && read.modules[1].name == "e_room" && read.modules[1].intensity == 500, "version 2 reads its own intensity, 5.00 (500)");
+
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 0) })) }), &read) && read.modules.empty() && read.kept.size() == 1 &&
+		Has(read.kept, "is no rain; kept as it is"), "version 2 at 0: no rain AvPx makes, kept as it is");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", -5) })) }), &read) && read.modules.empty() && read.kept.size() == 1,
+		"version 2 below 0: kept as it is");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 20000) })) }), &read) && read.modules.size() == 1 &&
+		read.modules[0].intensity == host::kRainMostIntensity, "version 2 at 200 per 100 square metres: held at 100 (10000), as AvPx holds it");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 500, 3) })) }), &read) && read.modules.empty() &&
+		Has(read.kept, "is newer than this editor reads (2)"), "version 3: newer than this editor reads (2), kept");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ Rain(4, "e_room") })) }), &read) && read.modules.size() == 1, "a version 1 of 84 bytes reads");
+
+	Bytes v2Short = RainV2(4, "e_room", 500);
+
+	v2Short.resize(84);
+	memcpy(v2Short.data() + 8, "\x54\x00\x00\x00", 4);   // its size: 84, a version 2 with no room for the intensity
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ v2Short })) }), &read) && read.modules.empty() && Has(read.kept, "where version 2 is 88"),
+		"a version 2 of version 1's 84 bytes: the wrong size, kept");
+
+	// WHAT IS WRITTEN: version 2, byte for byte, beside the water, which stays as it was
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ water, Rain(2, "c_room") })) });
+	host::RainModule m;
+	Bytes out;
+	std::string why;
+
+	m.index = 2;
+	m.name = "c_room";
+	m.intensity = 730;
+	Check(host::RainModules_ToImage(level, { m }, &out, &why) == host::RainResult::Done, "the version 1 rain written again at 7.30");
+
+	host::AvpxBlock block;
+
+	Check(host::AvpxData_FromImage(out, &block) && block.records.size() == 2 && block.records[0].bytes == water, "the water is kept byte for byte, in its place");
+
+	Bytes const &r = block.records.size() == 2 ? block.records[1].bytes : Bytes();
+	Bytes field(64, 0);
+
+	memcpy(field.data(), "c_room", 6);
+	Check(r.size() == host::kRainRecordBytes && host::kRainRecordBytes == 88 && memcmp(r.data(), "AVPXRAIN", 8) == 0 && IntAt(r, 8) == 88 && IntAt(r, 12) == 2 &&
+		IntAt(r, 16) == 2 && memcmp(r.data() + 20, field.data(), 64) == 0 && IntAt(r, 84) == 730,
+		"the rain is version 2, 88 bytes: AVPXRAIN, 88, 2, its number, its name in 64 zeroed bytes, then 730");
+
+	host::RainModule none = m, past = m;
+
+	none.intensity = 0;
+	past.intensity = host::kRainMostIntensity + 1;
+	Check(host::RainModules_ToImage(level, { none }, &out, &why) == host::RainResult::NotUsable && host::RainModules_ToImage(level, { past }, &out, &why) ==
+		host::RainResult::NotUsable, "an intensity of 0, or past 100, is never written");
+
+	// THE INTENSITY AS TYPED (the window): digits only, a point or a comma, at most 2 decimals, 0.01 to 100
+	int32_t h = 0;
+	struct Typed
+	{
+		char const *text;
+		int32_t hundredths;   // -1: refused
+	};
+	Typed const typed[] = { { "2.44", 244 }, { "2,44", 244 }, { "2.4", 240 }, { "100", 10000 }, { "0.01", 1 }, { ".5", 50 }, { "007", 700 }, { "0", -1 },
+		{ "0.00", -1 }, { "100.01", -1 }, { "2.444", -1 }, { "1000", -1 }, { "2.", -1 }, { "", -1 }, { "-1", -1 }, { "2 4", -1 }, { "abc", -1 }, { "1e2", -1 } };
+
+	for (Typed const &t : typed)
+	{
+		bool const took = host::RainIntensity_Read(t.text, &h);
+
+		Check(t.hundredths < 0 ? !took : (took && h == t.hundredths), std::string("\"") + t.text + "\" " + (t.hundredths < 0 ? "is refused" : "reads as " + std::to_string(t.hundredths)));
+	}
+
+	Check(host::RainIntensity_Words(244) == "2.44" && host::RainIntensity_Words(5) == "0.05" && host::RainIntensity_Words(10000) == "100.00", "its words: 2.44, 0.05, 100.00");
+}
+
 int main()
 {
 	TheBlock();
 	TheWater();
+	TheRain();
 
 	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
 	return checksFailed == 0 ? 0 : 1;
