@@ -76,6 +76,17 @@ namespace host
 	// not ahead of the camera (its distance ahead, the view's third number, is not above 0) or the camera is refused; *ahead is that distance in the game's units.
 	bool PickRay_Project(const PickCamera &camera, const int32_t world[3], double *pixelX, double *pixelY, double *ahead);
 
+	// THE ONE RULE FOR A NUMBER WORKED OUT IN DOUBLES FOR A PLACE IN THE WORLD OR A PIXEL OF THE VIEW (Tao 1; Vasquez's review of 33fbce2a,
+	// 2026-11-29). A point projected onto the view, or pulled toward the eye, can come out any size: a handle kilometres to one side and a hair
+	// ahead of the eye (a crafted level kilometres wide: hostile input) lands millions of pixels off the view, or past what an int32 holds once
+	// pulled, and a cast to a whole number of a number past it is undefined. So every such number goes through here before anything makes it
+	// whole: held inside the world's own range, -kPickMostPlace to kPickMostPlace (2^24), endless ones too. A number that isn't a number gives
+	// false, and nothing is written. Its bits are read, not compared, so /fp:fast can't take the test away
+	bool PickRay_Held(double value, double *held);
+
+	// The same, then made a whole number rounding down, as the callers' floor() did (add 0.5 first to round to the nearest)
+	bool PickRay_Whole(double value, int32_t *whole);
+
 	// Whether a float is a real number above 0 and not too small to divide by (the smallest ones, below about 1.2e-38, are refused
 	// too), judged by its bits alone, so it holds under /fp:fast
 	bool PickRay_ScaleUsable(float scale);

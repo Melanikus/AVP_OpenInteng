@@ -7,3 +7,5 @@ src/host/avpx_data.cpp
 src/host/water_surface_gizmo.cpp
 src/host/gizmo.cpp
 src/host/pick_ray.cpp
+src/host/waterfall_sheet_gizmo.cpp
+src/host/avpx_waterfall.cpp

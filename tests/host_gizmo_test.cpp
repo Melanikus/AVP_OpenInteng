@@ -177,6 +177,35 @@ static double Margin(host::PickCamera const &camera, host::GizmoFrame const &fra
 	return margin;
 }
 
+// Every line end inside the world's +-2^24 (kPickMostPlace), and none empty. A handle pulled toward the eye from far to one side and a few
+// millimetres ahead went past what 32 bits hold, and the cast that made it a whole number was undefined; MSVC gives INT32_MIN, the far left
+// (Vasquez's review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
+static bool AllInWorld(std::vector<host::TrackLine> const &lines, bool *right = nullptr)
+{
+	bool held = !lines.empty();
+
+	if (right)
+	{
+		*right = false;
+	}
+
+	for (host::TrackLine const &line : lines)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			held = held && line.from[i] >= -host::kPickMostPlace && line.from[i] <= host::kPickMostPlace && line.to[i] >= -host::kPickMostPlace &&
+			       line.to[i] <= host::kPickMostPlace;
+		}
+
+		if (right)
+		{
+			*right = *right || line.from[0] >= 16000000 || line.to[0] >= 16000000;
+		}
+	}
+
+	return held;
+}
+
 int main()
 {
 	host::PickCamera const camera = Camera();
@@ -402,6 +431,47 @@ int main()
 	Check(strcmp(host::Gizmo_HandleName(host::GizmoHandle::TurnY), "turn y") == 0 && strcmp(host::Gizmo_HandleName(host::GizmoHandle::None), "none") == 0 &&
 		host::Gizmo_AxisOf(host::GizmoHandle::MoveZ) == 2 && host::Gizmo_AxisOf(host::GizmoHandle::None) == -1 && host::Gizmo_IsTurn(host::GizmoHandle::TurnX) &&
 		!host::Gizmo_IsTurn(host::GizmoHandle::MoveX), "the handles' names and axes");
+
+	printf("FAR TO ONE SIDE, MILLIMETRES AHEAD (Tao 1)\n");
+	{
+		// A crafted level kilometres wide: the gizmo's object 16 km to one side and 1.5 mm ahead of the eye. Its lines are pulled to 600 mm
+		// ahead, 400 times nearer, which would put them 6,400 km to the side: past what a 32-bit number holds
+		host::GizmoFrame far;
+		bool right = false;
+
+		far.centre[0] = 16000000.0;
+		far.centre[1] = 0.0;
+		far.centre[2] = 1.5;
+		far.ahead = 1.5;
+		far.length = 100.0;
+		far.radius = 80.0;
+
+		std::vector<host::TrackLine> lines;
+
+		host::Gizmo_Lines(camera, far, true, host::GizmoHandle::None, &lines);
+		Check(AllInWorld(lines, &right) && right, "every line end within the world's +-2^24, on the object's own side (" + std::to_string(lines.size()) + " lines)");
+	}
+
+	printf("THE ONE RULE (PickRay_Whole, Gizmo_Pull; Tao 1)\n");
+	{
+		double const nan = std::numeric_limits<double>::quiet_NaN(), endless = std::numeric_limits<double>::infinity();
+		int32_t w = 7;
+
+		Check(host::PickRay_Whole(12.7, &w) && w == 12 && host::PickRay_Whole(-12.2, &w) && w == -13, "a number made whole rounding down, as floor");
+		Check(host::PickRay_Whole(1e300, &w) && w == host::kPickMostPlace && host::PickRay_Whole(-endless, &w) && w == -host::kPickMostPlace,
+			"a number past the world, endless too, held at +-2^24");
+		w = 7;
+		Check(!host::PickRay_Whole(nan, &w) && w == 7, "not a number: refused, nothing written");
+
+		double const eye[3] = { 0.0, 0.0, 0.0 }, point[3] = { 100.0, 200.0, 1200.0 }, far[3] = { 16000000.0, 0.0, 2.0 };
+		int32_t out[3] = { 9, 9, 9 };
+
+		Check(host::Gizmo_Pull(eye, point, 1200.0, out) && out[0] == 50 && out[1] == 100 && out[2] == 600, "a point 1.2 m ahead pulled to 600 mm: half as far");
+		Check(host::Gizmo_Pull(eye, far, 2.0, out) && out[0] == host::kPickMostPlace && out[2] == 600, "16 km aside, 2 mm ahead: held at the world's edge, on its own side");
+		out[0] = 9;
+		Check(!host::Gizmo_Pull(eye, point, 1.0, out) && !host::Gizmo_Pull(eye, point, 0.5, out) && !host::Gizmo_Pull(eye, point, nan, out) && out[0] == 9,
+			"a point not in front of the view (1 mm ahead or less, or no number): not pulled, nothing written");
+	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;

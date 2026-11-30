@@ -14,6 +14,7 @@
 
 #include "avpx_water.h"
 #include "water_surface_gizmo.h"
+#include "waterfall_sheet_gizmo.h"   // the waterfall's pull, the same sum (Dietrich's test, Vasquez's note 2 on 33fbce2a)
 
 static int checks = 0, checksFailed = 0;
 
@@ -66,6 +67,35 @@ static bool Pixel(host::PickCamera const &camera, double const p[3], double *px,
 	double ahead = 0.0;
 
 	return host::PickRay_Project(camera, world, px, py, &ahead);
+}
+
+// Every line end inside the world's +-2^24 (kPickMostPlace), and none empty. A handle pulled toward the eye from far to one side and a few
+// millimetres ahead went past what 32 bits hold, and the cast that made it a whole number was undefined; MSVC gives INT32_MIN, the far left
+// (Vasquez's review of 33fbce2a, 2026-11-29). right, when asked: some line end lies at x 16,000,000 or more, the far handle's own side
+static bool AllInWorld(std::vector<host::TrackLine> const &lines, bool *right = nullptr)
+{
+	bool held = !lines.empty();
+
+	if (right)
+	{
+		*right = false;
+	}
+
+	for (host::TrackLine const &line : lines)
+	{
+		for (int i = 0; i < 3; i++)
+		{
+			held = held && line.from[i] >= -host::kPickMostPlace && line.from[i] <= host::kPickMostPlace && line.to[i] >= -host::kPickMostPlace &&
+			       line.to[i] <= host::kPickMostPlace;
+		}
+
+		if (right)
+		{
+			*right = *right || line.from[0] >= 16000000 || line.to[0] >= 16000000;
+		}
+	}
+
+	return held;
 }
 
 int main()
@@ -242,6 +272,38 @@ int main()
 		Check(host::WaterGizmo_FileStep(100.0, 2.0) == 50 && host::WaterGizmo_FileStep(-99.0, 1.0) == -99 && host::WaterGizmo_FileStep(10.0, 0.0) == 0 &&
 			host::WaterGizmo_FileStep(std::numeric_limits<double>::quiet_NaN(), 1.0) == 0 && host::WaterGizmo_FileStep(1e300, 1.0) == host::kWaterMostPlace,
 			"a drag's millimetres as the file's units: over the scale; 0 for no scale or no number; held at the most");
+	}
+
+	printf("THE PULL HOLDS (Tao 1)\n");
+	{
+		// Dietrich's red test (his d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side
+		// and only 2 mm ahead is pulled to 600 mm ahead: 16,000,000 x 300 is past what an int32 holds. A level is hostile (Tao 3): every line stays
+		// within +-2^24, on its own side
+		int32_t const place[3] = { 0, 0, 3000 };
+		host::GizmoFrame frame;
+		bool right = false;
+
+		Check(host::Gizmo_Frame(camera, place, nullptr, false, &frame), "a frame ahead");
+
+		// the water: its corner at x 16,000,000, z 2 (2 mm ahead of the eye)
+		host::WaterSurface const wide = Surface(15000000, 2, 16000000, 4000, 0);
+		std::vector<host::TrackLine> water;
+
+		host::WaterGizmo_Lines(camera, frame, wide, 1.0, host::WaterHandle::None, &water);
+		Check(AllInWorld(water, &right) && right, "a water corner 16 km to the side and 2 mm ahead: every line within +-2^24, the far marker still on the right");
+
+		// the waterfall: its lip's end at x 16,000,000, 2 mm ahead
+		host::Waterfall fall;
+		std::vector<host::TrackLine> sheet;
+
+		fall.along = 0;
+		fall.lipFrom = 15000000;
+		fall.lipTo = 16000000;
+		fall.lipAt = 2;
+		fall.topY = -1000;
+		fall.bottomY = 1000;
+		host::Fall_Lines(camera, frame, fall, host::FallHandle::None, &sheet);
+		Check(AllInWorld(sheet, &right) && right, "a waterfall's lip end 16 km to the side and 2 mm ahead: every line within +-2^24, the far marker still on the right");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);

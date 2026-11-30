@@ -2064,14 +2064,17 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				int32_t const world[3] = { polyShapeWorld[point * 3], polyShapeWorld[point * 3 + 1], polyShapeWorld[point * 3 + 2] };
 				double px = 0, py = 0, ahead = 0;
 
-				if (host::PickRay_Project(camera, world, &px, &py, &ahead))
+				int32_t wholeX = 0, wholeY = 0;
+
+				// the one rule (Tao 1): a point far off the view is held to the world's range before it is a whole pixel
+				if (host::PickRay_Project(camera, world, &px, &py, &ahead) && host::PickRay_Whole(px, &wholeX) && host::PickRay_Whole(py, &wholeY))
 				{
-					host::PaintBox mark = { (int32_t)px - 4, (int32_t)py - 4, 9, 9, host::kMenuLitColour };
+					host::PaintBox mark = { wholeX - 4, wholeY - 4, 9, 9, host::kMenuLitColour };
 					host::PaintText number;
 
 					number.text = std::to_string(i + 1);
-					number.x = (int32_t)px + 6;
-					number.y = (int32_t)py - 6;
+					number.x = wholeX + 6;
+					number.y = wholeY - 6;
 					boxes[boxCount++] = mark;
 					lines[lineCount++] = number;
 				}

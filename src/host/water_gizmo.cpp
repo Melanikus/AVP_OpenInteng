@@ -317,7 +317,10 @@ namespace
 				return false;
 			}
 
-			world[i] = (int32_t)floor(point[i] + 0.5);
+			if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))
+			{
+				return false;
+			}
 		}
 
 		if (!host::PickRay_Project(camera, world, viewX, viewY, &ahead) || !(ahead > 0.0) || *viewX < 0.0 || *viewY < 0.0 || *viewX >= (double)camera.viewWidth ||
@@ -326,8 +329,15 @@ namespace
 			return false;
 		}
 
-		*x = host::TextScale_ToWindow((int32_t)floor(*viewX));
-		*y = host::TextScale_ToWindow((int32_t)floor(*viewY));
+		int32_t wholeX = 0, wholeY = 0;
+
+		if (!host::PickRay_Whole(*viewX, &wholeX) || !host::PickRay_Whole(*viewY, &wholeY))   // the one rule (Tao 1)
+		{
+			return false;
+		}
+
+		*x = host::TextScale_ToWindow(wholeX);
+		*y = host::TextScale_ToWindow(wholeY);
 		return true;
 	}
 
@@ -847,9 +857,10 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		host::WaterGizmo_Middle(surface, Scale(), middle);
 	}
 
-	int32_t const place[3] = { (int32_t)floor(middle[0] + 0.5), (int32_t)floor(middle[1] + 0.5), (int32_t)floor(middle[2] + 0.5) };
+	int32_t place[3] = { 0, 0, 0 };
+	bool const placed = host::PickRay_Whole(middle[0] + 0.5, &place[0]) && host::PickRay_Whole(middle[1] + 0.5, &place[1]) && host::PickRay_Whole(middle[2] + 0.5, &place[2]);   // the one rule (Tao 1)
 
-	shown = host::Gizmo_Frame(camera, place, nullptr, false, &frame);
+	shown = placed && host::Gizmo_Frame(camera, place, nullptr, false, &frame);
 
 	if (!shown)
 	{
@@ -1220,7 +1231,12 @@ void WaterGizmo_StateLine()
 				for (int k = 0; k < 3; k++)
 				{
 					// the view's pixel off the side, as a whole pixel the press is given (floor), turned into the window's
-					int32_t const ox = (int32_t)floor(ex - dy * off[k] + 0.5), oy = (int32_t)floor(ey + dx * off[k] + 0.5);
+					int32_t ox = 0, oy = 0;
+
+					if (!host::PickRay_Whole(ex - dy * off[k] + 0.5, &ox) || !host::PickRay_Whole(ey + dx * off[k] + 0.5, &oy))   // the one rule (Tao 1)
+					{
+						continue;
+					}
 
 					points += (points.empty() ? "" : "|") + std::string(names[k]) + std::to_string((long long)i + 1) + " " +
 						std::to_string((long long)host::TextScale_ToWindow(ox)) + " " + std::to_string((long long)host::TextScale_ToWindow(oy));

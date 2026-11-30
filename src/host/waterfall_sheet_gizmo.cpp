@@ -34,16 +34,11 @@ namespace host
 		}
 
 		// a world point pulled toward the eye to kGizmoNear ahead, along its own line of sight (Gizmo_Lines' pull)
-		void Pulled(PickCamera const &camera, double const point[3], double ahead, int32_t out[3])
+		bool Pulled(PickCamera const &camera, double const point[3], double ahead, int32_t out[3])
 		{
-			double const pull = kGizmoNear / ahead;
+			double const eye[3] = { (double)camera.place[0], (double)camera.place[1], (double)camera.place[2] };
 
-			for (int i = 0; i < 3; i++)
-			{
-				double const eye = (double)camera.place[i];
-
-				out[i] = (int32_t)floor(eye + (point[i] - eye) * pull + 0.5);
-			}
+			return Gizmo_Pull(eye, point, ahead, out);   // the one rule (Tao 1): false when it can't be pulled
 		}
 
 		bool Projected(PickCamera const &camera, double const point[3], double *x, double *y, double *ahead)
@@ -57,7 +52,10 @@ namespace host
 					return false;
 				}
 
-				world[i] = (int32_t)floor(point[i] + 0.5);
+				if (!PickRay_Whole(point[i] + 0.5, &world[i]))
+				{
+					return false;
+				}
 			}
 
 			return PickRay_Project(camera, world, x, y, ahead) && *ahead > 1.0;
@@ -147,18 +145,24 @@ namespace host
 			{
 				TrackLine line;
 
+				// an end that can't be made (not in front of the view, or not a number: the one rule) leaves the line out
+				bool made = true;
+
 				if (pull)
 				{
-					Pulled(camera, corner[c], ahead, line.from);
-					Pulled(camera, corner[(c + 1) % 4], ahead, line.to);
+					made = Pulled(camera, corner[c], ahead, line.from) && Pulled(camera, corner[(c + 1) % 4], ahead, line.to);
 				}
 				else
 				{
-					for (int i = 0; i < 3; i++)
+					for (int i = 0; i < 3 && made; i++)
 					{
-						line.from[i] = (int32_t)floor(corner[c][i] + 0.5);
-						line.to[i] = (int32_t)floor(corner[(c + 1) % 4][i] + 0.5);
+						made = PickRay_Whole(corner[c][i] + 0.5, &line.from[i]) && PickRay_Whole(corner[(c + 1) % 4][i] + 0.5, &line.to[i]);
 					}
+				}
+
+				if (!made)
+				{
+					continue;
 				}
 
 				line.colour = colour;
@@ -183,10 +187,16 @@ namespace host
 		{
 			TrackLine line;
 
-			for (int i = 0; i < 3; i++)
+			bool made = true;
+
+			for (int i = 0; i < 3 && made; i++)
 			{
-				line.from[i] = (int32_t)floor(a[i] + 0.5);
-				line.to[i] = (int32_t)floor(b[i] + 0.5);
+				made = PickRay_Whole(a[i] + 0.5, &line.from[i]) && PickRay_Whole(b[i] + 0.5, &line.to[i]);
+			}
+
+			if (!made)
+			{
+				return;   // an end that isn't a number: the one rule (PickRay_Whole)
 			}
 
 			line.colour = colour;

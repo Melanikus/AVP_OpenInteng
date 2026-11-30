@@ -17506,8 +17506,11 @@ int main(int, char **)
 
 					char box[160];
 
-					_snprintf_s(box, sizeof(box), _TRUNCATE, "%d %d %d %d %d %d", (int)x0, (int)y0, (int)x1, (int)y1, (int)layout.view.width, (int)layout.view.height);
-					modelBox = behind ? "behind" : box;
+					int32_t wx0 = 0, wy0 = 0, wx1 = 0, wy1 = 0;   // the one rule (Tao 1): each side held to the world's range before it is whole (none drawn: 1e18 held too)
+					bool const whole = host::PickRay_Whole(x0, &wx0) && host::PickRay_Whole(y0, &wy0) && host::PickRay_Whole(x1, &wx1) && host::PickRay_Whole(y1, &wy1);
+
+					_snprintf_s(box, sizeof(box), _TRUNCATE, "%d %d %d %d %d %d", (int)wx0, (int)wy0, (int)wx1, (int)wy1, (int)layout.view.width, (int)layout.view.height);
+					modelBox = behind || !whole ? "behind" : box;
 				}
 			}
 

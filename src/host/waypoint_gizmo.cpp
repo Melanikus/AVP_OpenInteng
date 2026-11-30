@@ -163,19 +163,26 @@ namespace
 	{
 		int32_t world[3];
 		double px = 0.0, py = 0.0, ahead = 0.0;
+		bool ok = true;
 
 		for (int i = 0; i < 3; i++)
 		{
-			world[i] = (int32_t)floor(point[i] + 0.5);
+			if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))   // the one rule (Tao 1)
+			{
+				world[i] = 0;
+				ok = false;
+			}
 		}
 
-		if (!host::PickRay_Project(camera, world, &px, &py, &ahead) || !(ahead > 0.0))
+		int32_t wholeX = 0, wholeY = 0;
+
+		if (!ok || !host::PickRay_Project(camera, world, &px, &py, &ahead) || !(ahead > 0.0) || !host::PickRay_Whole(px, &wholeX) || !host::PickRay_Whole(py, &wholeY))
 		{
 			return false;
 		}
 
-		*x = host::TextScale_ToWindow((int32_t)floor(px));
-		*y = host::TextScale_ToWindow((int32_t)floor(py));
+		*x = host::TextScale_ToWindow(wholeX);
+		*y = host::TextScale_ToWindow(wholeY);
 		return true;
 	}
 
@@ -212,14 +219,19 @@ namespace
 			double const point[3] = { p[0], p[1], p[2] };
 			int32_t world[3], wx = 0, wy = 0;
 			double px = 0.0, py = 0.0, ahead = 0.0;
+			bool ok = true;
 
 			for (int i = 0; i < 3; i++)
 			{
-				world[i] = (int32_t)floor(point[i] + 0.5);
+				if (!host::PickRay_Whole(point[i] + 0.5, &world[i]))   // the one rule (Tao 1)
+				{
+					world[i] = 0;
+					ok = false;
+				}
 			}
 
 			// only a pixel inside the view: a handle off it can't be pressed (a face of a big box often lies off the view)
-			if (!WindowPixel(point, &wx, &wy) || !host::PickRay_Project(camera, world, &px, &py, &ahead) || px < 0.0 || py < 0.0 || px >= (double)camera.viewWidth ||
+			if (!ok || !WindowPixel(point, &wx, &wy) || !host::PickRay_Project(camera, world, &px, &py, &ahead) || px < 0.0 || py < 0.0 || px >= (double)camera.viewWidth ||
 				py >= (double)camera.viewHeight)
 			{
 				continue;
@@ -272,9 +284,10 @@ void WaypointGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		host::WaypointBoxGizmo_Middle(box, Scale(), centre);
 	}
 
-	int32_t const place[3] = { (int32_t)floor(centre[0] + 0.5), (int32_t)floor(centre[1] + 0.5), (int32_t)floor(centre[2] + 0.5) };
+	int32_t place[3] = { 0, 0, 0 };
+	bool const placed = host::PickRay_Whole(centre[0] + 0.5, &place[0]) && host::PickRay_Whole(centre[1] + 0.5, &place[1]) && host::PickRay_Whole(centre[2] + 0.5, &place[2]);   // the one rule (Tao 1)
 
-	shown = PickGame_Camera(viewWidth, viewHeight, &camera) && host::Gizmo_Frame(camera, place, nullptr, false, &frame);
+	shown = placed && PickGame_Camera(viewWidth, viewHeight, &camera) && host::Gizmo_Frame(camera, place, nullptr, false, &frame);
 
 	if (!shown)
 	{
