@@ -1004,6 +1004,8 @@ void ModuleOverlapsAll();                        // TB-C11: L on the hub while M
 void UpdateDummyObject();
 void WaypointHidePass();
 bool WaypointAllPass();   // THE WAYPOINT DISPLAY (Vasquez 11-19): mode 0 sends every AI module's alien network with the markers; true when it sent them (strategy_data_screen.cpp)
+bool RainPreviewWanted();   // RAIN (AvPx)'S ROOF PREVIEW (Drake 11-29): on the Module flags page with View Flag > Rain (AvPx) on (strategy_data_screen.cpp)
+bool RainPreviewPass();     // and then sends where each ticked module's rain lands as the owner's lines; true when it sent them
 void WriteTheAsc(std::string const &typed, bool doorsClosed);
 
 // made in path_screen.cpp

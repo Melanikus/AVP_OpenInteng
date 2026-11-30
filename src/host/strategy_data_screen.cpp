@@ -56,6 +56,7 @@
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "avpx_rain.h"
+#include "avpx_rain_preview.h"   // the rain's roof preview on the flag page (Drake 11-29)
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -2324,4 +2325,48 @@ void WriteTheAsc(std::string const &typed, bool doorsClosed)
 	savedWords = "Written " + path + " (" + std::to_string(objects.size()) + " objects)";
 	statusWords = savedWords.c_str();
 	LogString("write asc: " + path);
+}
+
+// RAIN (AvPx)'S ROOF PREVIEW (avpx_rain_preview.h; the owner, 11-29: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"): on the
+// Module flags page, while View Flag > Rain (AvPx) is on, the 3D view's owner lines are where each ticked module's rain lands. Made again only when the level changes
+// (its loaded level or its Generation), and sent under a change number so an unchanged list isn't read again (world_overlay.h). The state line's rainpreview: its words,
+// or "off". Added 2026-11-29 by Melanikus (Drake)
+bool RainPreviewWanted()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	return strategyFlagPage && strategyViewBit == host::kRainViewBit && OnStrategyScreen() && open && open->Level();
+}
+
+bool RainPreviewPass()
+{
+	static std::vector<host::TrackLine> lines;
+	static unsigned madeAt = 0;
+	static File_Chunk const *madeFor = nullptr;
+	static std::string words = "off";
+	static uint64_t made = 0;   // the list's change number (0 is none)
+
+	if (!RainPreviewWanted())
+	{
+		if (OnStrategyScreen())
+		{
+			StateLine_Add("rainpreview", "off");
+		}
+
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (made == 0 || open->Level() != madeFor || open->Generation() != madeAt)
+	{
+		host::RainPreview_Lines(open, &lines, &words);
+		madeFor = open->Level();
+		madeAt = open->Generation();
+		made++;
+	}
+
+	host::WorldOverlay_Lines(lines.empty() ? nullptr : lines.data(), lines.size(), made);
+	StateLine_Add("rainpreview", words);
+	return true;
 }

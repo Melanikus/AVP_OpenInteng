@@ -16673,7 +16673,7 @@ int main(int, char **)
 				worldLinesShown = true;
 				host::WorldOverlay_Lines(markerLines.data(), markerLines.size());
 			}
-			else if (worldLinesShown && !WaypointWorldOn() && !OnWaypointModules())   // (mode 0: WaypointAllPass)
+			else if (worldLinesShown && !WaypointWorldOn() && !OnWaypointModules() && !RainPreviewWanted())   // (mode 0: WaypointAllPass; the rain's view: RainPreviewPass)
 			{
 				host::WorldOverlay_Lines(nullptr, 0);
 				worldLinesShown = false;
@@ -16800,6 +16800,7 @@ int main(int, char **)
 				host::WorldOverlay_Lines(worldWaypoints.data(), worldWaypoints.size());
 			}
 			else if (!PlotPreviewView_Shown().on && WaypointAllPass()) worldLinesShown = true;   // THE WAYPOINT DISPLAY (Vasquez 11-19): mode 0 draws every AI module's alien network (strategy_data_screen.cpp); not while THE PLOT'S PREVIEW sends its own lines (plot_preview_view.h)
+			else if (RainPreviewPass()) worldLinesShown = true;   // RAIN (AvPx)'S ROOF PREVIEW (Drake 11-29): View Flag > Rain (AvPx) shows where each ticked module's rain lands (strategy_data_screen.cpp)
 
 			// The current module of the module screens is drawn purple, as inteng draws the picked module there (Construction, Adjacent Modules, Module Linking)
 			{

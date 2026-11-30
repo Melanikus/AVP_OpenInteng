@@ -1,0 +1,38 @@
+# RAIN (AvPx)'S ROOF PREVIEW (the owner, 2026-11-29, through Bishop: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"). On his
+# own StrandedRain (a private copy of his Custom\StrandedRain.rif, becd1d4b: 27 modules ticked), Strategy Data, Module flags, then View Flag > Rain (AvPx): the view
+# shows where each ticked module's rain lands (avpx_rain_preview.h). THE SAME RULE: AvPx's own roof maps of this file (drake-roofmap 4965842c, its run 2026-11-29-211811
+# in drake-roof-game: 27 modules, 12732 cells, 12584 open) are exactly what the editor's preview reads (the state line's rainpreview). Stop Flag View takes it away.
+# PROOF FIRST (Bishop's order, 11-29): the owner looks, then the proper code. Written 2026-11-29 by Melanikus (Drake).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+expect-field rainpreview off
+# View Flag > Rain (AvPx): the 27 ticked modules orange, and where their rain lands drawn in blue: AvPx's own numbers
+camera -4841 -6000 -2361 0
+camera-look 600 0
+wait 400
+click-win 640 400 right
+click-popup 3
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
+click-popup 5
+wait 600
+expect-screen-text Flag View - Rain (AvPx)
+# 26 orange: of the 27, base holds a strategy (an AVPSTRAT under its object, read from this file), and a strategy's green wins over the flag view's orange, as in inteng
+expect-number flagtints ms,_ 26 26
+expect-number rainpreview modules_ 27 27
+expect-number rainpreview cells_ 12732 12732
+expect-number rainpreview open_ 12584 12584
+expect-number rainpreview lines_ 1 200000
+picture 1
+# Stop Flag View: no view, no preview
+click-win 640 400 right
+click-popup 3
+click-popup 6
+wait 400
+expect-field rainpreview off
+expect-number flagtints ms,_ 0 0
