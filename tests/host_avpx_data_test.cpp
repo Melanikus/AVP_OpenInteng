@@ -534,8 +534,8 @@ static void TheRain()
 		Has(read.kept, "is no rain; kept as it is"), "version 2 at 0: no rain AvPx makes, kept as it is");
 	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", -5) })) }), &read) && read.modules.empty() && read.kept.size() == 1,
 		"version 2 below 0: kept as it is");
-	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 20000) })) }), &read) && read.modules.size() == 1 &&
-		read.modules[0].intensity == host::kRainMostIntensity, "version 2 at 200 per 100 square metres: held at 100 (10000), as AvPx holds it");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 200000) })) }), &read) && read.modules.size() == 1 &&
+		read.modules[0].intensity == host::kRainMostIntensity, "version 2 at 2000 per 100 square metres: held at 1000 (100000), as AvPx holds it");
 	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 500, 3) })) }), &read) && read.modules.empty() &&
 		Has(read.kept, "is newer than this editor reads (2)"), "version 3: newer than this editor reads (2), kept");
 	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ Rain(4, "e_room") })) }), &read) && read.modules.size() == 1, "a version 1 of 84 bytes reads");
@@ -575,9 +575,9 @@ static void TheRain()
 	none.intensity = 0;
 	past.intensity = host::kRainMostIntensity + 1;
 	Check(host::RainModules_ToImage(level, { none }, &out, &why) == host::RainResult::NotUsable && host::RainModules_ToImage(level, { past }, &out, &why) ==
-		host::RainResult::NotUsable, "an intensity of 0, or past 100, is never written");
+		host::RainResult::NotUsable, "an intensity of 0, or past 1000, is never written");
 
-	// THE INTENSITY AS TYPED (the window): digits only, a point or a comma, at most 2 decimals, 0.01 to 100
+	// THE INTENSITY AS TYPED (the window): digits only, a point or a comma, at most 2 decimals, 0.01 to 1000 (the owner, 2026-11-30, tropical rain: "I meant 1000")
 	int32_t h = 0;
 	struct Typed
 	{
@@ -585,7 +585,8 @@ static void TheRain()
 		int32_t hundredths;   // -1: refused
 	};
 	Typed const typed[] = { { "2.44", 244 }, { "2,44", 244 }, { "2.4", 240 }, { "100", 10000 }, { "0.01", 1 }, { ".5", 50 }, { "007", 700 }, { "0", -1 },
-		{ "0.00", -1 }, { "100.01", -1 }, { "2.444", -1 }, { "1000", -1 }, { "2.", -1 }, { "", -1 }, { "-1", -1 }, { "2 4", -1 }, { "abc", -1 }, { "1e2", -1 } };
+		{ "0.00", -1 }, { "100.01", 10001 }, { "1000", 100000 }, { "1000,00", 100000 }, { "999.99", 99999 }, { "1000.01", -1 }, { "1000,01", -1 },
+		{ "1001", -1 }, { "9999", -1 }, { "10000", -1 }, { "2.444", -1 }, { "2.", -1 }, { "", -1 }, { "-1", -1 }, { "2 4", -1 }, { "abc", -1 }, { "1e2", -1 } };
 
 	for (Typed const &t : typed)
 	{
@@ -594,7 +595,8 @@ static void TheRain()
 		Check(t.hundredths < 0 ? !took : (took && h == t.hundredths), std::string("\"") + t.text + "\" " + (t.hundredths < 0 ? "is refused" : "reads as " + std::to_string(t.hundredths)));
 	}
 
-	Check(host::RainIntensity_Words(244) == "2.44" && host::RainIntensity_Words(5) == "0.05" && host::RainIntensity_Words(10000) == "100.00", "its words: 2.44, 0.05, 100.00");
+	Check(host::RainIntensity_Words(244) == "2.44" && host::RainIntensity_Words(5) == "0.05" && host::RainIntensity_Words(10000) == "100.00" &&
+		host::RainIntensity_Words(100000) == "1000.00", "its words: 2.44, 0.05, 100.00, 1000.00");
 }
 
 int main()

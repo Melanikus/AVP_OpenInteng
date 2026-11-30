@@ -1566,10 +1566,15 @@ namespace host
 		{
 			{ "Help", 0x140402, 0x36, IntengTag::None, IntengWork::Strategy, -1, 0 },
 		};
+		IntengItem const kItems19_1_1_2[] =
+		{
+			{ "Every Sky Visible room...", 0x1407ff, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
+		};
 		IntengMenu const kMenus19_1_1[] =
 		{
 			{ "Mode", kItems19_1_1_0, 1, 0 },
 			{ "Help", kItems19_1_1_1, 1, 0 },
+			{ "Rain (AvPx)", kItems19_1_1_2, 1, -1 },
 		};
 		IntengItem const kItems19_1_2_0[] =
 		{
@@ -1687,7 +1692,7 @@ namespace host
 		IntengPage const kPages19[] =
 		{
 			{ 1, 0, kMenus19_1_0, 5 },
-			{ 1, 1, kMenus19_1_1, 2 },
+			{ 1, 1, kMenus19_1_1, 3 },
 			{ 1, 2, kMenus19_1_2, 1 },
 			{ 2, 0, kMenus19_2_0, 8 },
 			{ 2, 1, kMenus19_2_1, 4 },
