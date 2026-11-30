@@ -29,6 +29,7 @@
 #include "state_line.h"
 #include "text_scale.h"
 #include "water_gizmo.h"
+#include "waterfall_gizmo.h"    // WaterfallGizmo_Forget: a water surface made current, no waterfall is
 #include "avpx_water.h"
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
 #include "dialogs.h"            // Dialogs_Form: the surface's own window
@@ -257,6 +258,7 @@ namespace
 		specialMode.haveCurrent = false;
 		placedHierarchyCurrent = -1;
 		host::Selection_Clear();
+		WaterfallGizmo_Forget();   // and no waterfall (waterfall_gizmo.h: a water surface and a waterfall are never current together)
 	}
 
 	void GiveUp()
@@ -379,6 +381,12 @@ namespace
 
 		return std::string();
 	}
+}
+
+void WaterGizmo_Forget()
+{
+	GiveUp();
+	current = -1;
 }
 
 void WaterGizmo_Create()

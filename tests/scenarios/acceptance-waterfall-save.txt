@@ -1,0 +1,69 @@
+# WATERFALL (AvPx), A PROOF (the owner, 11-29, through Bishop, after the waterfall study: "Object Placement > Create > 'Waterfall (AvPx)', placed and sized with mouse
+# handles like Water Surface: the lip (start, end, height), the side it pours to, the bottom"; "Object > Edit: its picture, scroll speed, see-through, spray on or
+# off"; "written as its own record in AVPXDATA, beside water and rain, never dropping them"; "PROOF FIRST: place one on a private copy of his Stranded or Derelict,
+# Save, and read the record back"). HIS OWN Derelict: a private copy of his 19:08 Derelict.RIF (85fd185d), which holds his water surface. Create > Waterfall (AvPx)
+# makes one ahead of the view, current, its gizmo drawn; its foot is dragged, its pours square pressed (it pours the other way), its window sets the scroll to 3 m
+# a second, solid 160 and the spray off; Mode > Save; the saved file read back (check-waterfall.js): AVPXDATA the last top chunk, holding his water surface (1
+# AVPXWATR) AND the waterfall (1 AVPXFALL, version 1, 192 bytes).
+# RED on bishop-int 8d8e9a88's exe: Create has no Waterfall (AvPx).
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
+pictures on
+# no file from an earlier run may be read in place of this one's
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Object Placement
+expect-field-has water 1 |
+# IN A ROOM: the middle of module JOCKEY-01 (the space jockey's, x -55747..-6275, y 5512..20491, z -223910..-174490, read from this file), so the sheet made 4 m
+# ahead lies in it. Create rightly refuses elsewhere: the editor's first camera here is outside the level's box (run 1, 11-29 20:57: "outside the level's box"), and
+# acceptance-water-edge's camera, inside the box, stands over no module at all (run 2: "in none of the level's modules"; the file has none at x 31461, z -2000..3000)
+camera -31000 14000 -200000 0
+wait 400
+state
+click-bar Create > Waterfall (AvPx)
+wait 400
+state
+expect-status Waterfall 1 made ahead of the view
+expect-field-has waterfall 1 |
+expect-field-has waterfallcurrent 1:
+expect-field-empty watercurrent
+wait 200
+state
+expect-field waterfalldrawn yes
+expect-field-has waterfallpoints foot height
+expect-field-has waterfallpoints pours side
+picture 1
+# its foot dragged (a height handle: up and down through itself)
+drag-gizmo foot height 0 40
+expect-status its foot's height now
+expect-field waterfalllast foot height
+# its pours square pressed: it pours the other way, written at once
+drag-gizmo pours side 0 0
+expect-status pouring the other way
+expect-field waterfalllast pours side
+# its own window: the scroll 3 m a second, solid 160, the spray off
+click-bar Object > Edit
+expect-dialog Waterfall 1
+picture 2
+form-field 2 3
+form-field 3 160
+click-check 1
+click-button OK
+wait 200
+state
+expect-no-dialog
+expect-status scrolling 3 m a second, solid 160 of 255, spray off
+expect-field waterfalllast look
+# Object Placement's own Save: over the file the level stands for; read back from that file itself, beside his water
+click-bar Mode > Save
+wait 1500
+state
+expect-status Derelict-edited.rif
+# the waterfall's twelve numbers, CHECKED (Vasquez's NIT on 33fbce2a): its lip along x -33000..-29000 at z -194000 (Create, 6 m ahead of the camera), y 12000
+# down to 16505 (the foot dragged 40 pixels), pouring to +z (the square pressed), scroll 3000, alpha 160, spray 0 (the window), repeat 4000, stock 1
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}waterfall\check-waterfall.js" 1 1 0 -33000 -29000 -194000 12000 16505 1 3000 160 0 4000 1
+wait 200
+state
+expect-field waterfalldrawn yes
+picture 3

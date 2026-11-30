@@ -875,6 +875,9 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::WaterSurface:
 			host->waterSurface = true;
 			break;
+		case host::IntengWork::Waterfall:
+			host->waterfall = true;
+			break;
 		case host::IntengWork::ExportMap:
 			host->exportMap = true;
 			break;

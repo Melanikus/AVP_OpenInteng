@@ -38,3 +38,4 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, A
 void WaterGizmo_AfterEyes();                                 // the frame's camera is in: the lines made again, AFTER GizmoScreen_AfterEyes (which sends none of its own)
 void WaterGizmo_AddOutlines(host::PickCamera const &camera, std::vector<host::TrackLine> *lines);   // Object Placement's world lines (editor_main.cpp AddSpecialMarkers)
 void WaterGizmo_StateLine();                                 // the harness's fields: water, watercurrent, watergizmo, waterlast, waterpoints (handles, and "pick <n>" crosses)
+void WaterGizmo_Forget();                                    // no surface current (a waterfall was made current: waterfall_gizmo.h, never both)

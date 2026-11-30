@@ -381,6 +381,8 @@ namespace host
 			{ "Particle Generator", 0x70017, 0x39, IntengTag::None, IntengWork::SpecialCommand, -1, 0 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop: "add 'Water Surface (AvPx)'", "editable with mouse/easy to resize"): a flat water surface made ahead of the view and sized with the mouse (water_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_water.h). Its number is ours; it has no inteng command
 			{ "Water Surface (AvPx)", 0x7ff02, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop, after the waterfall study: "a curtain with spray at the foot", "placed and sized with mouse handles like Water Surface"): a waterfall made ahead of the view and sized with the mouse (waterfall_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_waterfall.h). Its number is ours; it has no inteng command
+			{ "Waterfall (AvPx)", 0x7ff03, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
 		};
 		IntengItem const kItems6_3[] =
 		{
@@ -405,7 +407,7 @@ namespace host
 		{
 			{ "Mode", kItems6_0, 3, 0 },
 			{ "Object", kItems6_1, 10, 0 },
-			{ "Create", kItems6_2, 10, 0 },
+			{ "Create", kItems6_2, 11, 0 },
 			{ "Alt Locations", kItems6_3, 6, 0 },
 			{ "Misc", kItems6_4, 7, 1 },
 		};

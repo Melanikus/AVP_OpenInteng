@@ -1,0 +1,1407 @@
+// waterfall_gizmo.cpp: see waterfall_gizmo.h. Written 2026-11-29 by Melanikus (Dietrich) for AVP_OpenInteng, after his own water_gizmo.cpp of the same day. AVP_OpenInteng's
+// own code: see License.txt, "AVP_OpenInteng's own code". The includes are water_gizmo.cpp's (editor_shared.h needs them).
+
+#include <windows.h>
+
+#include <ctype.h>
+#include <math.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <set>
+#include <string>
+#include <vector>
+
+#include "editor_shared.h"
+#include "gizmo.h"
+#include "inteng_menus.h"      // kIntengScreens: which screen is shown
+#include "level_file.h"
+#include "level_chunks.h"       // FindEnvironmentChildren
+#include "level_objects.h"
+#include "level_view.h"         // LevelView_LevelBox, LevelView_AModuleHoldsSheet: the level's box and modules, as AvPx works them out
+#include "menu_bar.h"
+#include "panel_paint.h"        // PanelPaint_SafeText: a texture's name is the level's, hostile text
+#include "pick_game.h"
+#include "selection.h"
+#include "shape_picker_screen.h"
+#include "special_mode.h"
+#include "state_line.h"
+#include "text_scale.h"
+#include "water_gizmo.h"        // WaterGizmo_Forget: a waterfall made current, no water surface is
+#include "waterfall_gizmo.h"
+#include "avpx_waterfall.h"
+#include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
+#include "dialogs.h"            // Dialogs_Form: the waterfall's own window
+#include "waterfall_sheet_gizmo.h"
+#include "world_overlay.h"
+
+namespace
+{
+	// THE LEVEL'S WATERFALLS as last read (again on every change of the level: Changes() and Generation())
+	std::vector<host::Waterfall> falls;
+	host::WaterfallRead lastRead;
+	host::WaterfallResult lastReadResult = host::WaterfallResult::NothingOpen;
+	OpenLevelFile *readFor = nullptr;
+	unsigned readChanges = ~0u, readGeneration = 0;
+
+	int32_t current = -1;    // the current waterfall's number in the list, -1 for none
+	bool ownWrite = false;   // the level was swapped by this file's own write (WriteAll): the current waterfall stays current through it
+
+	// what the last frame drew: the hits and the drags use exactly that
+	bool shown = false;
+	bool haveCamera = false;
+	host::PickCamera camera = {};
+	host::GizmoFrame frame;
+	host::Waterfall fall = {};       // the current waterfall as shown (during a drag: as dragged)
+	host::FallHandle hover = host::FallHandle::None;
+	int32_t pointerX = -1, pointerY = -1;
+
+	// the drag
+	bool dragging = false;
+	host::FallHandle handle = host::FallHandle::None;
+	host::PickCamera dragCamera = {};
+	host::GizmoFrame dragFrame;
+	host::Waterfall start = {}, now = {};
+	int32_t dragIndex = -1;
+	double startAlong = 0.0;
+	double startPlane[3] = { 0.0, 0.0, 0.0 };   // where the mouse's line met the flat plane at the press (the ball)
+
+	// one step of undo: the waterfall before the last written edit, and after it (taken back only while it is still as it was written)
+	bool undoReady = false;
+	int32_t undoIndex = -1;
+	host::Waterfall undoBefore = {}, undoAfter = {};
+
+	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterfalldrawn)
+	int32_t frameWidth = 0, frameHeight = 0;
+	bool frameCalled = false;
+	OpenLevelFile *trimmedFor = nullptr;   // the level and its swap last checked for a waterfall past the box
+	unsigned trimmedGeneration = 0;
+	std::string words;
+	std::string last = "none";    // waterfalllast: the last edit written
+
+	char const *const kWhat = "Waterfall (AvPx)";
+	char const *const kStockWords[] = { "the fall's stream", "Invasion's pool", "Invasion's shaft", "Derelict's", "Colony's" };   // stock 1 to 5 (AVPXWATR's table)
+	int32_t const kStockRows = (int32_t)(sizeof(kStockWords) / sizeof(kStockWords[0]));
+	static_assert(sizeof(kStockWords) / sizeof(kStockWords[0]) == (size_t)host::kWaterfallStockPictures, "a name for each of AvPx's stock pictures");
+
+	void Say(std::string const &text)
+	{
+		words = text;
+		statusWords = words.c_str();
+	}
+
+	bool Same(host::Waterfall const &a, host::Waterfall const &b)
+	{
+		return a.along == b.along && a.lipFrom == b.lipFrom && a.lipTo == b.lipTo && a.lipAt == b.lipAt && a.topY == b.topY && a.bottomY == b.bottomY && a.pours == b.pours &&
+			a.scroll == b.scroll && a.alpha == b.alpha && a.spray == b.spray && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture;
+	}
+
+	std::string N(long long v)
+	{
+		return std::to_string(v);
+	}
+
+	// A length in metres, as the window shows it and takes it: 4000 is "4", 4500 "4.5", 64 "0.064"
+	std::string Metres(int32_t mm)
+	{
+		std::string whole = N(mm / 1000);
+		int32_t const part = mm % 1000;
+
+		if (part == 0)
+		{
+			return whole;
+		}
+
+		char three[8];
+
+		_snprintf_s(three, sizeof(three), _TRUNCATE, "%03d", (int)part);
+
+		std::string decimals = three;
+
+		while (!decimals.empty() && decimals.back() == '0')
+		{
+			decimals.pop_back();
+		}
+
+		return whole + "." + decimals;
+	}
+
+	std::string Look(host::Waterfall const &f)
+	{
+		std::string const picture = f.stockWater >= 1 && f.stockWater <= kStockRows ? "stock " + N(f.stockWater) + " (" + kStockWords[f.stockWater - 1] + ")" :
+			"texture " + host::PanelPaint_SafeText(f.texture);
+
+		return picture + ", " + (f.textureRepeat == 0 ? std::string("stretched once") : "every " + Metres(f.textureRepeat) + " m") + ", scrolling " + Metres(f.scroll) +
+			" m a second, solid " + N(f.alpha) + " of 255, spray " + (f.spray ? "on" : "off");
+	}
+
+	std::string Words(host::Waterfall const &f)
+	{
+		char const lip = f.along == 0 ? 'x' : 'z', other = f.along == 0 ? 'z' : 'x';
+
+		return std::string("lip along ") + lip + " " + N(f.lipFrom) + " to " + N(f.lipTo) + " at " + other + " " + N(f.lipAt) + ", from height " + N(f.topY) + " down to " +
+			N(f.bottomY) + ", pouring to " + (f.pours > 0 ? "+" : "-") + other;
+	}
+
+	std::string Name(int32_t index)
+	{
+		return "Waterfall " + N((long long)index + 1);
+	}
+
+	void Refresh()
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		if (!open || !open->Level())
+		{
+			falls.clear();
+			lastRead = host::WaterfallRead();
+			lastReadResult = host::WaterfallResult::NothingOpen;
+			readFor = nullptr;
+			current = -1;
+			return;
+		}
+
+		if (readFor == open && readChanges == open->Changes() && readGeneration == open->Generation())
+		{
+			return;
+		}
+
+		// another level, or a level swapped by any edit but this file's own: the number would name another waterfall, so none is current
+		if (!ownWrite && (readFor != open || readGeneration != open->Generation()))
+		{
+			current = -1;
+			undoReady = false;
+		}
+
+		lastRead = host::WaterfallRead();
+		lastReadResult = host::Waterfalls_Read(open, &lastRead);
+		falls = lastRead.falls;
+		readFor = open;
+		readChanges = open->Changes();
+		readGeneration = open->Generation();
+
+		if (current >= (int32_t)falls.size())
+		{
+			current = -1;
+		}
+	}
+
+	// THE WATERFALL AS AVPX TAKES IT (Frost's reader, 11-29): the lip cut to the level's box on its own axis and the heights to the box's y. *leftOut when AvPx leaves it out
+	// at the box (its lip's place outside the box on the other axis, or nothing left after the cut); then, and when the game holds no box yet, it is returned as it is.
+	// *cut when it was cut
+	host::Waterfall Trimmed(host::Waterfall const &f, bool *cut = nullptr, bool *leftOut = nullptr)
+	{
+		int32_t lo[3], hi[3];
+		host::Waterfall t = f;
+
+		if (cut)
+		{
+			*cut = false;
+		}
+
+		if (leftOut)
+		{
+			*leftOut = false;
+		}
+
+		if (!LevelView_LevelBox(lo, hi))
+		{
+			return f;
+		}
+
+		int const la = host::Fall_LipAxis(f), aa = host::Fall_AtAxis(f);
+
+		t.lipFrom = f.lipFrom < lo[la] ? lo[la] : f.lipFrom;
+		t.lipTo = f.lipTo > hi[la] ? hi[la] : f.lipTo;
+		t.topY = f.topY < lo[1] ? lo[1] : f.topY;
+		t.bottomY = f.bottomY > hi[1] ? hi[1] : f.bottomY;
+
+		if (f.lipAt < lo[aa] || f.lipAt > hi[aa] || !(t.lipFrom < t.lipTo) || !(t.topY < t.bottomY))
+		{
+			if (leftOut)
+			{
+				*leftOut = true;
+			}
+
+			return f;
+		}
+
+		if (cut)
+		{
+			*cut = t.lipFrom != f.lipFrom || t.lipTo != f.lipTo || t.topY != f.topY || t.bottomY != f.bottomY;
+		}
+
+		return t;
+	}
+
+	// AvPx's module rule (Frost's): the sheet touches a module, so AvPx draws it
+	bool InAModule(host::Waterfall const &f)
+	{
+		return LevelView_AModuleHoldsSheet(f.along, f.lipFrom, f.lipTo, f.lipAt, f.topY, f.bottomY);
+	}
+
+	// Why AvPx would leave this waterfall out, as it is in the level (empty when it takes it)
+	std::string LeftOutWords(host::Waterfall const &f)
+	{
+		bool leftOut = false;
+		host::Waterfall const t = Trimmed(f, nullptr, &leftOut);
+
+		if (leftOut)
+		{
+			return "outside the level's box";
+		}
+
+		int32_t lo[3], hi[3];
+
+		return LevelView_LevelBox(lo, hi) && !InAModule(t) ? "in none of the level's modules" : std::string();
+	}
+
+	bool OnPlacement()
+	{
+		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
+	}
+
+	// Object Placement, its 3D view alone, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
+	bool Usable()
+	{
+		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
+			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting;
+	}
+
+	bool SomethingElseIsCurrent()
+	{
+		return specialMode.haveCurrent || placedHierarchyCurrent >= 0 || host::Selection_Get().kind != host::SelectedKind::Nothing;
+	}
+
+	// The waterfall made the current one: nothing else is (the special object, the placed hierarchy, the selection, a water surface)
+	void MakeCurrent(int32_t index)
+	{
+		current = index;
+		specialMode.haveCurrent = false;
+		placedHierarchyCurrent = -1;
+		host::Selection_Clear();
+		WaterGizmo_Forget();
+	}
+
+	void GiveUp()
+	{
+		dragging = false;
+	}
+
+	bool WriteAll(std::vector<host::Waterfall> const &made, std::string const &what)
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		std::string why;
+		host::WaterfallResult const result = host::Waterfalls_Write(open, made, &why);
+
+		if (result != host::WaterfallResult::Done)
+		{
+			Say(what + ": not done: " + host::WaterfallWords(result) + (why.empty() ? "" : " (" + why + ")"));
+			return false;
+		}
+
+		LoadTheObjectListAgain();
+		ownWrite = true;
+		Refresh();
+		ownWrite = false;
+		return true;
+	}
+
+	std::string WhatWasDone(host::FallHandle h, host::Waterfall const &after)
+	{
+		switch (h)
+		{
+			case host::FallHandle::LipFrom:
+			case host::FallHandle::LipTo: return "its lip now " + N(after.lipFrom) + " to " + N(after.lipTo) + " (" + N((long long)after.lipTo - after.lipFrom) + " long)";
+			case host::FallHandle::Top: return "its lip's height now " + N(after.topY) + " (" + N((long long)after.bottomY - after.topY) + " high)";
+			case host::FallHandle::Bottom: return "its foot's height now " + N(after.bottomY) + " (" + N((long long)after.bottomY - after.topY) + " high)";
+			case host::FallHandle::Pours: return std::string("pouring the other way, to ") + (after.pours > 0 ? "+" : "-") + (after.along == 0 ? "z" : "x");
+			default: return "moved to " + Words(after);
+		}
+	}
+
+	bool WindowPixel(double const point[3], int32_t *x, int32_t *y, double *viewX, double *viewY)
+	{
+		int32_t world[3];
+		double ahead = 0.0;
+
+		for (int i = 0; i < 3; i++)
+		{
+			if (!(fabs(point[i]) < (double)host::kPickMostPlace))
+			{
+				return false;
+			}
+
+			world[i] = (int32_t)floor(point[i] + 0.5);
+		}
+
+		if (!host::PickRay_Project(camera, world, viewX, viewY, &ahead) || !(ahead > 0.0) || *viewX < 0.0 || *viewY < 0.0 || *viewX >= (double)camera.viewWidth ||
+			*viewY >= (double)camera.viewHeight)
+		{
+			return false;
+		}
+
+		*x = host::TextScale_ToWindow((int32_t)floor(*viewX));
+		*y = host::TextScale_ToWindow((int32_t)floor(*viewY));
+		return true;
+	}
+
+	// A pixel the hit test gives this handle for, as "name x y" in the window's pixels; empty when none is found
+	std::string GrabPoint(host::FallHandle wanted)
+	{
+		int const axis = host::Fall_ArrowAxis(wanted);
+		std::vector<std::vector<double> > tries;
+		double point[3];
+
+		switch (wanted)
+		{
+			case host::FallHandle::Ball: tries.push_back({ frame.centre[0], frame.centre[1], frame.centre[2] }); break;
+			case host::FallHandle::LipFrom: host::Fall_EndPoint(fall, 0, point); tries.push_back({ point[0], point[1], point[2] }); break;
+			case host::FallHandle::LipTo: host::Fall_EndPoint(fall, 1, point); tries.push_back({ point[0], point[1], point[2] }); break;
+			case host::FallHandle::Top: host::Fall_TopPoint(fall, point); tries.push_back({ point[0], point[1], point[2] }); break;
+			case host::FallHandle::Bottom: host::Fall_BottomPoint(fall, point); tries.push_back({ point[0], point[1], point[2] }); break;
+			case host::FallHandle::Pours: host::Fall_PoursTip(fall, point); tries.push_back({ point[0], point[1], point[2] }); break;
+			default: break;
+		}
+
+		if (axis >= 0)
+		{
+			for (int k = 0; k < 24; k++)
+			{
+				double const along = 0.5 + 0.4 * (double)(k % 2 == 0 ? k / 2 : -(k + 1) / 2) / 24.0;
+
+				tries.push_back({ frame.centre[0] + frame.axis[axis][0] * frame.length * along, frame.centre[1] + frame.axis[axis][1] * frame.length * along,
+					frame.centre[2] + frame.axis[axis][2] * frame.length * along });
+			}
+		}
+
+		for (std::vector<double> const &p : tries)
+		{
+			double const at[3] = { p[0], p[1], p[2] };
+			int32_t wx = 0, wy = 0;
+			double px = 0.0, py = 0.0;
+
+			if (WindowPixel(at, &wx, &wy, &px, &py) && host::Fall_Hit(camera, frame, fall, floor(px), floor(py)) == wanted)
+			{
+				return std::string(host::Fall_HandleName(wanted)) + " " + N(wx) + " " + N(wy);
+			}
+		}
+
+		return std::string();
+	}
+
+	// THE LEVEL'S OWN PICTURES for the window: every name of REBENVDT > BMPNAMES that AVPXFALL can hold (1 to 127 printable letters), once each (any capitals), in the
+	// level's order (water_gizmo.cpp's LevelPictures). AvPx checks the name again at load.
+	std::vector<std::string> LevelPictures(File_Chunk *level)
+	{
+		std::vector<std::string> names;
+		std::set<std::string> seen;
+		std::vector<Chunk *> lists;
+
+		if (!level)
+		{
+			return names;
+		}
+
+		host::FindEnvironmentChildren(level, "BMPNAMES", &lists);
+
+		for (Chunk *c : lists)
+		{
+			Chunk_With_BMPs *const list = dynamic_cast<Chunk_With_BMPs *>(c);
+
+			if (!list)
+			{
+				continue;
+			}
+
+			for (LIF<BMP_Name> i(&list->bmps); !i.done(); i.next())
+			{
+				char const *const name = i().filename;
+				host::Waterfall probe;
+
+				probe.lipTo = 1;
+				probe.bottomY = 1;
+				probe.stockWater = 0;
+				probe.texture = name ? std::string(name, strnlen(name, host::kWaterfallTextureBytes)) : std::string();
+
+				std::string lower = probe.texture;
+
+				for (char &ch : lower)
+				{
+					ch = (char)tolower((unsigned char)ch);
+				}
+
+				if (host::Waterfall_Usable(probe) && seen.insert(lower).second)
+				{
+					names.push_back(probe.texture);
+				}
+			}
+		}
+
+		return names;
+	}
+
+	// A number of metres typed (a comma taken as the decimal point, as this PC writes numbers), as millimetres from 0 to most: false when it is no such number. One
+	// typed above 0 that rounds to 0 millimetres is refused, not taken as 0
+	bool ReadMetres(std::string typed, int32_t most, int32_t *mm)
+	{
+		for (char &ch : typed)
+		{
+			ch = ch == ',' ? '.' : ch;
+		}
+
+		size_t a = 0, b = typed.size();
+
+		while (a < b && isspace((unsigned char)typed[a]))
+		{
+			a++;
+		}
+
+		while (b > a && isspace((unsigned char)typed[b - 1]))
+		{
+			b--;
+		}
+
+		std::string const text = typed.substr(a, b - a);
+
+		if (text.empty() || text.size() > 20)
+		{
+			return false;
+		}
+
+		char *end = nullptr;
+		double const metres = strtod(text.c_str(), &end);
+
+		// a number, not below 0 and not past the bound (judged before the multiplication, so nothing overflows; NaN fails every compare here)
+		if (!end || *end != 0 || !(metres >= 0.0 && metres <= (double)most / 1000.0))
+		{
+			return false;
+		}
+
+		int32_t const made = (int32_t)floor(metres * 1000.0 + 0.5);
+
+		if ((metres > 0.0 && made == 0) || made > most)
+		{
+			return false;
+		}
+
+		*mm = made;
+		return true;
+	}
+
+	// A whole number typed, from 0 to most
+	bool ReadWhole(std::string const &typed, int32_t most, int32_t *out)
+	{
+		size_t a = 0, b = typed.size();
+
+		while (a < b && isspace((unsigned char)typed[a]))
+		{
+			a++;
+		}
+
+		while (b > a && isspace((unsigned char)typed[b - 1]))
+		{
+			b--;
+		}
+
+		if (b == a || b - a > 6)
+		{
+			return false;
+		}
+
+		long value = 0;
+
+		for (size_t k = a; k < b; k++)
+		{
+			if (typed[k] < '0' || typed[k] > '9')
+			{
+				return false;
+			}
+
+			value = value * 10 + (typed[k] - '0');
+		}
+
+		if (value > most)
+		{
+			return false;
+		}
+
+		*out = (int32_t)value;
+		return true;
+	}
+
+	// The window as it is opened again after a refusal: the rows picked and the words typed (have false: the waterfall's own)
+	struct Typed
+	{
+		bool have = false;
+		int32_t picture = -1, along = -1, pours = -1;   // pours: row 0 the + side, 1 the - side
+		std::string repeat, scroll, solid;
+		bool spray = true;
+	};
+
+	enum : size_t { kPictureAt = 1, kAlongAt = 3, kPoursAt = 5, kRepeatAt = 7, kScrollAt = 9, kSolidAt = 11, kSprayAt = 12, kWidgets = 15 };   // the window's parts, in order
+
+	// THE WATERFALL'S OWN WINDOW (Object > Edit): its picture, the lip along x or z, the side it pours to (+ or - along the other axis: the rows name the axis it has as
+	// the window opens; a lip turned in the same OK keeps the sign on its new other axis), the repeat (m), the scroll (m a second), how solid (0 to 255), the spray. OK writes it
+	// (the game's loader checking it), with one step of Ctrl+Z; what AVPXFALL can't hold is refused in words and the window opens again as it was typed
+	void OpenLook(int32_t index, Typed const &typed)
+	{
+		Refresh();
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		if (!open || index < 0 || index >= (int32_t)falls.size())
+		{
+			return;
+		}
+
+		host::Waterfall const before = falls[(size_t)index];
+		std::vector<std::string> names = LevelPictures(open->Level());
+		host::DialogWidget picture;
+
+		picture.type = host::DialogWidgetType::Combo;
+
+		for (int32_t k = 0; k < kStockRows; k++)
+		{
+			picture.items.push_back("Stock " + N((long long)k + 1) + ": " + kStockWords[k]);
+		}
+
+		// a texture the level's list doesn't hold keeps its own row, so OK never changes it unasked; found in any capitals, the row holding its own spelling
+		bool const own = before.stockWater == 0;
+		size_t at = names.size();
+
+		for (size_t k = 0; own && k < names.size() && at == names.size(); k++)
+		{
+			at = _stricmp(names[k].c_str(), before.texture.c_str()) == 0 ? k : at;
+		}
+
+		if (own && at < names.size())
+		{
+			names[at] = before.texture;
+		}
+
+		bool const notListed = own && at == names.size();
+
+		if (notListed)
+		{
+			names.push_back(before.texture);
+		}
+
+		for (size_t k = 0; k < names.size(); k++)
+		{
+			picture.items.push_back("Level: " + host::PanelPaint_SafeText(names[k]) + (notListed && k + 1 == names.size() ? " (not in the level's list)" : ""));
+		}
+
+		picture.selected = typed.have && typed.picture >= 0 && typed.picture < (int32_t)picture.items.size() ? typed.picture :
+			(own ? kStockRows + (int32_t)at : before.stockWater - 1);
+		picture.text = picture.selected >= 0 && picture.selected < (int32_t)picture.items.size() ? picture.items[(size_t)picture.selected] : std::string();
+		picture.listRows = 12;
+		picture.box = { 200, 12, 300, 18 };
+
+		host::DialogWidget along;
+
+		along.type = host::DialogWidgetType::Combo;
+		along.items = { "x", "z" };
+		along.selected = typed.have && typed.along >= 0 && typed.along < 2 ? typed.along : before.along;
+		along.text = along.items[(size_t)along.selected];
+		along.box = { 200, 40, 80, 18 };
+
+		host::DialogWidget pours;
+		std::string const other = before.along == 0 ? "z" : "x";
+
+		pours.type = host::DialogWidgetType::Combo;
+		pours.items = { "+" + other, "-" + other };
+		pours.selected = typed.have && typed.pours >= 0 && typed.pours < 2 ? typed.pours : (before.pours > 0 ? 0 : 1);
+		pours.text = pours.items[(size_t)pours.selected];
+		pours.box = { 200, 68, 80, 18 };
+
+		auto label = [](char const *text, int32_t y)
+		{
+			host::DialogWidget w;
+
+			w.type = host::DialogWidgetType::Label;
+			w.text = text;
+			w.box = { 12, y, 180, 18 };
+			return w;
+		};
+		auto edit = [](std::string const &text, int32_t y)
+		{
+			host::DialogWidget w;
+
+			w.type = host::DialogWidgetType::Edit;
+			w.text = text;
+			w.most = 20;
+			w.box = { 200, y, 100, 18 };
+			return w;
+		};
+
+		host::DialogWidget spray, ok, cancel;
+
+		spray.type = host::DialogWidgetType::Check;
+		spray.text = "Spray at its foot";
+		spray.checked = typed.have ? typed.spray : before.spray != 0;
+		spray.box = { 12, 180, 250, 18 };
+		ok.type = host::DialogWidgetType::Button;
+		ok.text = "OK";
+		ok.answer = host::kDialogOk;
+		ok.box = { 150, 216, 100, 22 };
+		cancel.type = host::DialogWidgetType::Button;
+		cancel.text = "Cancel";
+		cancel.answer = host::kDialogEscape;
+		cancel.box = { 270, 216, 100, 22 };
+
+		host::DialogFormSpec spec;
+
+		spec.title = Name(index);
+		spec.width = 520;
+		spec.height = 256;
+		spec.widgets = { label("Picture", 12), picture, label("Lip along", 40), along, label("Pours to", 68), pours, label("Repeat every (m, 0: once)", 96),
+			edit(typed.have ? typed.repeat : Metres(before.textureRepeat), 96), label("Scroll down (m a second)", 124), edit(typed.have ? typed.scroll : Metres(before.scroll), 124),
+			label("Solid (0 clear, 255 solid)", 152), edit(typed.have ? typed.solid : N(before.alpha), 152), spray, ok, cancel };
+
+		host::Dialogs_Form(spec, [index, before, names](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		{
+			if (answer != host::kDialogOk)
+			{
+				Say(Name(index) + ": not changed");
+				return;
+			}
+
+			if (widgets.size() != kWidgets)
+			{
+				Say(Name(index) + ": not changed: its window came back with " + N((long long)widgets.size()) + " parts");
+				return;
+			}
+
+			Typed got;
+
+			got.have = true;
+			got.picture = widgets[kPictureAt].selected;
+			got.along = widgets[kAlongAt].selected;
+			got.pours = widgets[kPoursAt].selected;
+			got.repeat = widgets[kRepeatAt].text;
+			got.scroll = widgets[kScrollAt].text;
+			got.solid = widgets[kSolidAt].text;
+			got.spray = widgets[kSprayAt].checked;
+
+			Refresh();
+
+			if (index >= (int32_t)falls.size() || !Same(falls[(size_t)index], before))
+			{
+				Say(Name(index) + ": not changed: the level's waterfalls changed while its window was open");
+				return;
+			}
+
+			int32_t repeat = 0, scroll = 0, solid = 0;
+			bool const repeatOk = ReadMetres(got.repeat, host::kWaterfallMostPlace, &repeat) && (repeat == 0 || repeat >= host::kWaterfallShortestRepeat);
+
+			if (got.picture < 0 || got.picture >= kStockRows + (int32_t)names.size() || got.along < 0 || got.along > 1 || got.pours < 0 || got.pours > 1 || !repeatOk ||
+				!ReadMetres(got.scroll, host::kWaterfallMostScroll, &scroll) || !ReadWhole(got.solid, 255, &solid))
+			{
+				Say(Name(index) + ": not changed: a picture is picked, the repeat is 0 (once) or 0.064 to 16777.216 m, the scroll 0 to 100 m a second, solid a whole 0 to 255");
+				OpenLook(index, got);
+				return;
+			}
+
+			host::Waterfall made = before;
+
+			if (got.along != before.along && !host::Fall_AlongSwapped(before, &made))
+			{
+				Say(Name(index) + ": not changed: its lip can't be turned there");
+				return;
+			}
+
+			made.pours = got.pours == 0 ? 1 : -1;
+			made.stockWater = got.picture < kStockRows ? got.picture + 1 : 0;
+			made.texture = got.picture < kStockRows ? std::string() : names[(size_t)(got.picture - kStockRows)];
+			made.textureRepeat = repeat;
+			made.scroll = scroll;
+			made.alpha = solid;
+			made.spray = got.spray ? 1 : 0;
+
+			bool leftOut = false;
+
+			made = Trimmed(made, nullptr, &leftOut);
+
+			if (leftOut || !InAModule(made))
+			{
+				Say(Name(index) + ": not changed: turned, it would be " + (leftOut ? "outside the level's box" : "in none of the level's modules") + ", and AvPx would leave it out");
+				return;
+			}
+
+			if (Same(made, before))
+			{
+				Say(Name(index) + ": not changed (" + Look(made) + ")");
+				return;
+			}
+
+			std::vector<host::Waterfall> all = falls;
+
+			all[(size_t)index] = made;
+
+			if (WriteAll(all, Name(index)))
+			{
+				undoReady = true;
+				undoIndex = index;
+				undoBefore = before;
+				undoAfter = made;
+				last = "look";
+				Say(Name(index) + ": " + Look(made) + (made.along != before.along ? ", " + Words(made) : std::string()) + " (Ctrl+Z takes it back)");
+			}
+		});
+	}
+
+	// The waterfall a click at (x, y) makes current: the nearest within kFallPickPixels of its cross (outline false), or within kFallEdgePickPixels of its outline
+	bool PickFall(int32_t x, int32_t y, bool outline)
+	{
+		int32_t best = -1;
+		double bestPixels = (outline ? host::kFallEdgePickPixels : host::kFallPickPixels) + 1e-9;
+
+		for (size_t i = 0; i < falls.size(); i++)
+		{
+			double px = 0.0, py = 0.0;
+			host::Waterfall const drawnAs = Trimmed(falls[i]);
+			double const pixels = outline ? host::Fall_OutlineDistance(camera, drawnAs, x, y) :
+				(host::Fall_MiddlePixel(camera, drawnAs, &px, &py) ? sqrt((px - x) * (px - x) + (py - y) * (py - y)) : 1e30);
+
+			if (pixels < bestPixels)
+			{
+				bestPixels = pixels;
+				best = (int32_t)i;
+			}
+		}
+
+		if (best < 0)
+		{
+			return false;
+		}
+
+		MakeCurrent(best);
+		Say(Name(best) + " selected (" + Words(falls[(size_t)best]) + "): drag its lip ends, heights and arrows; press its white square to pour the other way; AvPx only");
+		return true;
+	}
+
+	// Usable as AvPx takes it: inside the level's box (cut to it), and touching a module. *made is it as cut; *cut when the cut changed it
+	bool Placeable(host::Waterfall const &f, host::Waterfall *made, bool *cut)
+	{
+		bool leftOut = false;
+		host::Waterfall const t = Trimmed(f, cut, &leftOut);
+
+		if (!host::Waterfall_Usable(t) || leftOut || !InAModule(t))
+		{
+			return false;
+		}
+
+		*made = t;
+		return true;
+	}
+}
+
+void WaterfallGizmo_Forget()
+{
+	GiveUp();
+	current = -1;
+}
+
+void WaterfallGizmo_Create()
+{
+	Refresh();
+
+	if (!OnPlacement() || !haveCamera)
+	{
+		Say(std::string(kWhat) + ": open a level on Object Placement first");
+		return;
+	}
+
+	if (falls.size() >= host::kWaterfallMost)
+	{
+		Say(std::string(kWhat) + ": not made: " + host::WaterfallWords(host::WaterfallResult::TooMany));
+		return;
+	}
+
+	// 6 m ahead along the view's middle line, laid flat; the lip across the view on the nearer world axis, pouring toward the camera; 4 m high, its middle at the
+	// eye, so its lip, foot and both ends are well inside the view (the first proof's, 4 m ahead and all below the eye, had its foot under the view's last pixels)
+	host::PickRay ray;
+	double ahead[2] = { 0.0, 0.0 };
+
+	if (host::PickRay_FromClick(camera, camera.viewWidth / 2, camera.viewHeight / 2, &ray) == host::PickRayMade::Made)
+	{
+		double const flat = sqrt((double)ray.direction[0] * ray.direction[0] + (double)ray.direction[2] * ray.direction[2]);
+
+		if (flat > 655.36)
+		{
+			ahead[0] = (double)ray.direction[0] / flat;
+			ahead[1] = (double)ray.direction[2] / flat;
+		}
+	}
+
+	double const middle[3] = { (double)camera.place[0] + ahead[0] * 6000.0, (double)camera.place[1], (double)camera.place[2] + ahead[1] * 6000.0 };
+	bool const lookingAlongX = fabs(ahead[0]) > fabs(ahead[1]);
+	host::Waterfall made;
+
+	made.along = lookingAlongX ? 1 : 0;   // looking along x, the lip runs along z
+	made.lipAt = host::Fall_Step(lookingAlongX ? middle[0] : middle[2]);
+
+	int32_t const lipMiddle = host::Fall_Step(lookingAlongX ? middle[2] : middle[0]);
+
+	made.lipFrom = lipMiddle - 2000;
+	made.lipTo = lipMiddle + 2000;
+	made.pours = (lookingAlongX ? ahead[0] : ahead[1]) > 0.0 ? -1 : 1;   // back toward the camera
+	made.topY = host::Fall_Step(middle[1] - 2000.0);                     // 2 m above the eye (y is down) to 2 m below it
+	made.bottomY = made.topY + 4000;
+	// the look the owner picked (11-29, through Bishop: a curtain with spray at its foot): AvPx's stock picture 1, the fall's own stream, every 4 m, running down at
+	// 2 m a second, three quarters solid; Object > Edit picks another
+	made.scroll = 2000;
+	made.alpha = 192;
+	made.spray = 1;
+	made.textureRepeat = 4000;
+	made.stockWater = 1;
+	made.texture.clear();
+
+	host::Waterfall inside;
+	bool cut = false;
+
+	if (!Placeable(made, &inside, &cut))
+	{
+		Say(std::string(kWhat) + ": not made: ahead of the view it would be " + (LeftOutWords(made).empty() ? std::string("no waterfall AvPx reads") : LeftOutWords(made)) +
+			" (face into the level and try again)");
+		return;
+	}
+
+	std::vector<host::Waterfall> all = falls;
+
+	all.push_back(inside);
+
+	if (!WriteAll(all, kWhat))
+	{
+		return;
+	}
+
+	MakeCurrent((int32_t)all.size() - 1);
+	undoReady = false;
+	last = "made";
+	Say(Name(current) + " made ahead of the view (" + Words(inside) + "; " + Look(inside) + ") and selected: drag its lip ends, its lip and foot heights, its arrows; press "
+		"its white square to pour the other way; Object > Edit for its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
+}
+
+bool WaterfallGizmo_Edit()
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	GiveUp();
+	OpenLook(current, Typed());
+	return true;
+}
+
+bool WaterfallGizmo_Delete()
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	GiveUp();
+
+	int32_t const gone = current;
+	std::vector<host::Waterfall> all = falls;
+
+	all.erase(all.begin() + gone);
+
+	if (WriteAll(all, "Delete " + Name(gone)))
+	{
+		current = -1;
+		undoReady = false;
+		last = "deleted";
+		Say(Name(gone) + " taken away");
+	}
+
+	return true;
+}
+
+void WaterfallGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::TrackLine> *lines)
+{
+	Refresh();
+
+	for (size_t i = 0; i < falls.size(); i++)
+	{
+		bool const isCurrent = (int32_t)i == current;
+		host::Waterfall const f = dragging && (int32_t)i == dragIndex ? now : Trimmed(falls[i]);
+
+		host::Fall_Outline(view, f, isCurrent ? host::kFallColourCurrent : host::kFallColour, lines);
+	}
+}
+
+void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
+{
+	frameWidth = viewWidth;
+	frameHeight = viewHeight;
+	frameCalled = true;
+	shown = false;
+	Refresh();
+
+	// a level read with a waterfall past its box: trimmed IN THE RECORD, as AvPx cuts it, once for each read, on every screen; a Save then keeps it
+	OpenLevelFile *const level = LevelObjects_OpenForEdit();
+
+	if (!dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !falls.empty())
+	{
+		int32_t lo[3], hi[3];
+
+		if (LevelView_LevelBox(lo, hi))
+		{
+			trimmedFor = level;
+			trimmedGeneration = level->Generation();
+
+			std::vector<host::Waterfall> all = falls;
+			std::string which;
+
+			for (size_t i = 0; i < all.size(); i++)
+			{
+				bool cut = false;
+
+				all[i] = Trimmed(all[i], &cut);
+				which += cut ? (which.empty() ? "" : ", ") + N((long long)i + 1) : std::string();
+			}
+
+			if (!which.empty() && WriteAll(all, "Trimming the waterfalls to the level's edge"))
+			{
+				trimmedGeneration = level->Generation();
+				last = "trimmed";
+				Say("Waterfall " + which + " trimmed to the level's edge, as AvPx takes it: Save keeps it");
+			}
+		}
+	}
+
+	if (!OnPlacement())
+	{
+		GiveUp();
+		haveCamera = false;
+		hover = host::FallHandle::None;
+		return;
+	}
+
+	Refresh();
+	haveCamera = PickGame_Camera(viewWidth, viewHeight, &camera);
+
+	if (current >= 0 && SomethingElseIsCurrent())
+	{
+		GiveUp();
+		current = -1;
+	}
+
+	if (!Usable() || !haveCamera || current < 0 || current >= (int32_t)falls.size())
+	{
+		if (!Usable())
+		{
+			GiveUp();
+		}
+
+		hover = host::FallHandle::None;
+		return;
+	}
+
+	fall = dragging ? now : Trimmed(falls[(size_t)current]);
+
+	double middle[3];
+
+	if (!host::Fall_Anchor(camera, fall, middle))
+	{
+		host::Fall_Middle(fall, middle);
+	}
+
+	int32_t const place[3] = { (int32_t)floor(middle[0] + 0.5), (int32_t)floor(middle[1] + 0.5), (int32_t)floor(middle[2] + 0.5) };
+
+	shown = host::Gizmo_Frame(camera, place, nullptr, false, &frame);
+
+	if (!shown)
+	{
+		hover = host::FallHandle::None;
+		return;
+	}
+
+	hover = dragging ? handle : (pointerX >= 0 ? host::Fall_Hit(camera, frame, fall, pointerX, pointerY) : host::FallHandle::None);
+
+	std::vector<host::TrackLine> lines;
+
+	host::Fall_Lines(camera, frame, fall, hover, &lines);
+	host::WorldOverlay_Extra(lines);
+	sent = lines;
+}
+
+void WaterfallGizmo_AfterEyes()
+{
+	// the frame's camera is in now: Drake's gizmo and the water's have just been made again from it, and with nothing of their own current they sent no lines (or
+	// none of this one's), so this one is made again after them, from the same camera
+	if (frameCalled)
+	{
+		WaterfallGizmo_Frame(frameWidth, frameHeight);
+	}
+}
+
+bool WaterfallGizmo_Press(int32_t x, int32_t y)
+{
+	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	{
+		return false;
+	}
+
+	if (shown)
+	{
+		host::FallHandle const hit = host::Fall_Hit(camera, frame, fall, x, y);
+
+		if (hit == host::FallHandle::Pours)
+		{
+			// a press turns it, written at once (no drag)
+			host::Waterfall turned;
+			Refresh();
+
+			if (current < 0 || current >= (int32_t)falls.size() || !host::Fall_Turned(falls[(size_t)current], &turned))
+			{
+				return true;
+			}
+
+			host::Waterfall const before = falls[(size_t)current];
+			std::vector<host::Waterfall> all = falls;
+
+			all[(size_t)current] = turned;
+
+			if (WriteAll(all, Name(current)))
+			{
+				undoReady = true;
+				undoIndex = current;
+				undoBefore = before;
+				undoAfter = turned;
+				last = host::Fall_HandleName(hit);
+				Say(Name(current) + ": " + WhatWasDone(hit, turned) + " (Ctrl+Z takes it back)");
+			}
+
+			return true;
+		}
+
+		if (hit != host::FallHandle::None)
+		{
+			int const axis = host::Fall_ArrowAxis(hit);
+			host::GizmoFrame along = frame;
+			bool started = false;
+
+			if (hit == host::FallHandle::Ball)
+			{
+				started = host::Fall_OnPlane(camera, frame.centre[1], x, y, startPlane);   // across the flat plane at the gizmo's height
+			}
+			else
+			{
+				int on = axis;
+
+				if (hit == host::FallHandle::LipFrom || hit == host::FallHandle::LipTo)
+				{
+					host::Fall_EndPoint(fall, hit == host::FallHandle::LipTo ? 1 : 0, along.centre);   // an end is dragged along the lip through itself
+					on = host::Fall_LipAxis(fall);
+				}
+				else if (hit == host::FallHandle::Top || hit == host::FallHandle::Bottom)
+				{
+					if (hit == host::FallHandle::Top)
+					{
+						host::Fall_TopPoint(fall, along.centre);
+					}
+					else
+					{
+						host::Fall_BottomPoint(fall, along.centre);
+					}
+
+					on = 1;   // a height is dragged up and down through itself
+				}
+
+				started = on >= 0 && host::Gizmo_AlongAxis(camera, along, on, x, y, &startAlong);
+			}
+
+			if (!started)
+			{
+				return false;   // the mouse's line meets that axis or plane at no usable place: the press goes on as a pick
+			}
+
+			handle = hit;
+			dragCamera = camera;
+			dragFrame = along;
+			start = now = fall;
+			dragIndex = current;
+			dragging = true;
+			Say(Name(dragIndex) + ": dragging its " + host::Fall_HandleName(handle) + " (let go to keep it, Esc puts it back, Shift snaps to 100)");
+			return true;
+		}
+	}
+
+	return PickFall(x, y, false);
+}
+
+bool WaterfallGizmo_PressOutline(int32_t x, int32_t y)
+{
+	// AFTER the gizmos (the water's rule, Vasquez's MUST on b4cdb20f): a handle of what is selected always wins over a waterfall's line that passes within reach of it
+	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	{
+		return false;
+	}
+
+	return PickFall(x, y, true);
+}
+
+bool WaterfallGizmo_Pointer(int32_t x, int32_t y, bool shift)
+{
+	pointerX = x;
+	pointerY = y;
+
+	if (!dragging)
+	{
+		return false;
+	}
+
+	int const axis = host::Fall_ArrowAxis(handle);
+	host::Waterfall made;
+	bool usable = false;
+
+	if (handle == host::FallHandle::Ball)
+	{
+		double point[3];
+
+		if (!host::Fall_OnPlane(dragCamera, dragFrame.centre[1], x, y, point))
+		{
+			return true;
+		}
+
+		host::Waterfall across;
+
+		usable = host::Fall_Moved(start, 0, host::Fall_Step(point[0] - startPlane[0]), shift, &across) &&
+			host::Fall_Moved(across, 2, host::Fall_Step(point[2] - startPlane[2]), shift, &made);
+	}
+	else
+	{
+		bool const isEnd = handle == host::FallHandle::LipFrom || handle == host::FallHandle::LipTo;
+		bool const isHeight = handle == host::FallHandle::Top || handle == host::FallHandle::Bottom;
+		int const on = isEnd ? host::Fall_LipAxis(start) : (isHeight ? 1 : axis);
+		double along = 0.0;
+
+		if (on < 0 || !host::Gizmo_AlongAxis(dragCamera, dragFrame, on, x, y, &along))
+		{
+			return true;
+		}
+
+		int32_t const by = host::Fall_Step(along - startAlong);
+
+		usable = isEnd ? host::Fall_EndMoved(start, handle == host::FallHandle::LipTo ? 1 : 0, by, shift, &made) :
+			(isHeight ? host::Fall_HeightMoved(start, handle == host::FallHandle::Top, by, shift, &made) : host::Fall_Moved(start, axis, by, shift, &made));
+	}
+
+	std::string stop;
+
+	if (usable)
+	{
+		host::Waterfall inside;
+		bool cut = false;
+		bool const whole = handle == host::FallHandle::Ball || axis >= 0;
+
+		if (!Placeable(made, &inside, &cut))
+		{
+			stop = ", stopped: there AvPx would leave it out (" + (LeftOutWords(made).empty() ? std::string("no waterfall") : LeftOutWords(made)) + ")";
+		}
+		else if (cut && whole)
+		{
+			stop = ", stopped at the level's edge";   // a whole move that would cross it stays where it last was inside (its size kept)
+		}
+		else
+		{
+			now = inside;
+			stop = cut ? ", stopped at the level's edge" : "";
+		}
+	}
+
+	Say(Name(dragIndex) + ": " + WhatWasDone(handle, now) + stop + " (let go to keep it, Esc puts it back)");
+	return true;
+}
+
+bool WaterfallGizmo_Release()
+{
+	if (!dragging)
+	{
+		return false;
+	}
+
+	dragging = false;
+
+	if (Same(start, now))
+	{
+		Say(Name(dragIndex) + ": not changed");
+		return true;
+	}
+
+	Refresh();
+
+	if (dragIndex < 0 || dragIndex >= (int32_t)falls.size() || !Same(Trimmed(falls[(size_t)dragIndex]), start))
+	{
+		Say(Name(dragIndex) + ": not written: the level's waterfalls changed during the drag");
+		return true;
+	}
+
+	std::vector<host::Waterfall> all = falls;
+
+	all[(size_t)dragIndex] = now;
+
+	if (WriteAll(all, Name(dragIndex)))
+	{
+		undoReady = true;
+		undoIndex = dragIndex;
+		undoBefore = start;
+		undoAfter = now;
+		last = host::Fall_HandleName(handle);
+		Say(Name(dragIndex) + ": " + WhatWasDone(handle, now) + " (Ctrl+Z takes it back)");
+	}
+
+	return true;
+}
+
+void WaterfallGizmo_ButtonUp()
+{
+	if (dragging)
+	{
+		WaterfallGizmo_Release();
+	}
+}
+
+bool WaterfallGizmo_Key(unsigned key, bool shift, bool ctrl)
+{
+	(void)shift;
+
+	if (key == VK_ESCAPE && dragging)
+	{
+		GiveUp();
+		Say(Name(dragIndex) + ": the drag was given up; the waterfall is where it was");
+		return true;
+	}
+
+	if (key == 'Z' && ctrl && undoReady && shown && !dragging && current == undoIndex)
+	{
+		Refresh();
+
+		if (undoIndex < 0 || undoIndex >= (int32_t)falls.size() || !Same(falls[(size_t)undoIndex], undoAfter))
+		{
+			undoReady = false;
+			Say(Name(undoIndex) + ": the last edit was not taken back: the waterfall has changed since");
+			return true;
+		}
+
+		std::vector<host::Waterfall> all = falls;
+
+		all[(size_t)undoIndex] = undoBefore;
+
+		if (WriteAll(all, Name(undoIndex) + ": taking the last edit back"))
+		{
+			undoReady = false;
+			last = "undone";
+			Say(Name(undoIndex) + ": the last edit taken back (" + Words(undoBefore) + ")");
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+void WaterfallGizmo_StateLine()
+{
+	Refresh();
+
+	// waterfall: how many and each one's numbers as the level holds them ("1 | along from to at top bottom pours scroll alpha spray repeat stock[ texture]"), why AvPx
+	// would leave one out, then the words of the read (each record kept as it is)
+	auto const numbers = [](host::Waterfall const &f)
+	{
+		return N(f.along) + " " + N(f.lipFrom) + " " + N(f.lipTo) + " " + N(f.lipAt) + " " + N(f.topY) + " " + N(f.bottomY) + " " + N(f.pours) + " " + N(f.scroll) + " " +
+			N(f.alpha) + " " + N(f.spray) + " " + N(f.textureRepeat) + " " + N(f.stockWater) + (f.texture.empty() ? "" : " " + host::PanelPaint_SafeText(f.texture));
+	};
+	std::string read = N((long long)falls.size());
+
+	for (host::Waterfall const &f : falls)
+	{
+		std::string const out = LeftOutWords(f);
+
+		read += " | " + numbers(f) + (out.empty() ? "" : " (AvPx leaves it out: " + out + ")");
+	}
+
+	if (lastReadResult != host::WaterfallResult::Done && lastReadResult != host::WaterfallResult::NothingOpen)
+	{
+		read += " (" + std::string(host::WaterfallWords(lastReadResult)) + (lastRead.damage.empty() ? "" : ": " + lastRead.damage) + ")";
+	}
+
+	for (std::string const &kept : lastRead.kept)
+	{
+		read += "; " + kept;
+	}
+
+	StateLine_Add("waterfall", read);
+	StateLine_Add("waterfallcurrent", current >= 0 && current < (int32_t)falls.size() ? N((long long)current + 1) + ": " + numbers(falls[(size_t)current]) : std::string());
+	StateLine_Add("waterfallgizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::Fall_HandleName(handle) : std::string(host::Fall_HandleName(hover))));
+	StateLine_Add("waterfalllast", last);
+	StateLine_Add("waterfalldrawn", !shown ? "off" : (!sent.empty() && host::WorldOverlay_ExtraIs(sent) ? "yes" : "no"));
+
+	// the current one's handles ("lip from x y" ..., window pixels), and each OTHER waterfall's cross and outline, where a click makes it current: "fallpick <n> x y",
+	// "falledge <n> x y" and the points 1 and 5 pixels off the outline, across it ("falledge1 <n>", "falledge5 <n>": the 2 px band, one inside and one past)
+	std::string points;
+
+	if (shown && !dragging)
+	{
+		host::FallHandle const handles[10] = { host::FallHandle::Ball, host::FallHandle::MoveX, host::FallHandle::MoveY, host::FallHandle::MoveZ, host::FallHandle::LipFrom,
+			host::FallHandle::LipTo, host::FallHandle::Top, host::FallHandle::Bottom, host::FallHandle::Pours, host::FallHandle::None };
+
+		for (host::FallHandle const h : handles)
+		{
+			std::string const one = h == host::FallHandle::None ? std::string() : GrabPoint(h);
+
+			if (!one.empty())
+			{
+				points += (points.empty() ? "" : "|") + one;
+			}
+		}
+	}
+
+	if (haveCamera && OnPlacement() && !dragging)
+	{
+		for (size_t i = 0; i < falls.size(); i++)
+		{
+			if ((int32_t)i == current)
+			{
+				continue;
+			}
+
+			host::Waterfall const drawnAs = Trimmed(falls[i]);
+			double middle[3], px = 0.0, py = 0.0, ex = 0.0, ey = 0.0, dx = 1.0, dy = 0.0;
+			int32_t wx = 0, wy = 0;
+
+			if (host::Fall_OutlinePixel(camera, drawnAs, &ex, &ey, &dx, &dy))
+			{
+				char const *const names[3] = { "falledge ", "falledge1 ", "falledge5 " };
+				double const off[3] = { 0.0, 1.0, 5.0 };
+
+				for (int k = 0; k < 3; k++)
+				{
+					int32_t const ox = (int32_t)floor(ex - dy * off[k] + 0.5), oy = (int32_t)floor(ey + dx * off[k] + 0.5);
+
+					points += (points.empty() ? "" : "|") + std::string(names[k]) + N((long long)i + 1) + " " + N(host::TextScale_ToWindow(ox)) + " " + N(host::TextScale_ToWindow(oy));
+				}
+			}
+
+			host::Fall_Middle(drawnAs, middle);
+
+			if (WindowPixel(middle, &wx, &wy, &px, &py))
+			{
+				points += (points.empty() ? "" : "|") + std::string("fallpick ") + N((long long)i + 1) + " " + N(wx) + " " + N(wy);
+			}
+		}
+	}
+
+	StateLine_Add("waterfallpoints", points);
+}
