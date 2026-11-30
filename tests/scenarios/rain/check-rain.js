@@ -111,7 +111,7 @@ function chunks(data, start, end, what, four) {
 // that number and that name must be there (Vasquez's NIT 1 on 95d5c33a: checked, not only printed); the name is the rest of the words, joined by single
 // spaces (a module's name may hold one: "canyon 18"). i= its intensity, rest= every other rain module's, in hundredths of a drop per 100 square metres,
 // each of them then version 2 (the owner's rain intensity, 2026-11-30: what the editor writes). numbers= the rain modules' numbers, every one and no other
-// (the owner's "tick every Sky Visible room": the rooms one click ticked)
+// (the owner's one-click auto rain, on every room since 2026-11-30: the rooms one click ticked)
 const countText = process.argv[2];
 let wantI = null, wantRest = null, wantNumbers = null;
 const plain = [];

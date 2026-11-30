@@ -48,8 +48,8 @@ namespace host
 	int32_t const kRainAddCommand = 0x7342;                      // Module flags' Add Flag, Rain (AvPx): ours (docs/inteng/menu-status.json "extras"), inteng has no such command
 	int32_t const kRainRemoveCommand = 0x7343;                   // Remove Flag, Rain (AvPx)
 	int32_t const kRainViewCommand = 0x7344;                     // View Flag, Rain (AvPx): the ticked modules drawn orange, F / Shift+F tick and untick
-	int32_t const kRainSkyCommand = 0x7345;                      // Add Flag, Rain (AvPx), every Sky Visible room... (the owner, 2026-11-30: "tick every Sky Visible room")
-	uint32_t const kRainSkyVisibleBit = 0x20000000u;             // inteng's Sky Visible, in a module's MODFLAGS word (strategy_mode.cpp's flag rows)
+	int32_t const kRainEveryRoomCommand = 0x7345;                // Rain (AvPx) > Every room... on Module flags' bar, and Add Flag, Rain (AvPx), every room... (the
+	                                                             // owner, 2026-11-30: "I want the auto rain to work on all modules!"; until then every Sky Visible room)
 	// What the flag page's view (strategyViewBit) holds while View Flag > Rain (AvPx) is on. It is no flag: the rain is no bit of MODFLAGS. The value is
 	// the word's lowest bit, which no flag page views and AvPx refuses in a module's flags, and it is only ever compared whole (the tints, the panel's
 	// words), never tested as a bit of a module's word
