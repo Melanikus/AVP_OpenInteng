@@ -20,7 +20,10 @@
 #include "polygon_items.h"
 #include "track_view.h"
 
+#include <map>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 extern double local_scale;   // editor_main.cpp: the level's scale (editor_shared.h)
@@ -30,8 +33,6 @@ namespace host
 {
 	namespace
 	{
-		int32_t const kRainPreviewFarthest = 1 << 24;   // AvPx's kFarthest: a box past this is left out, as AvPx leaves it out
-
 		void RainPreviewAdd(std::vector<TrackLine> *lines, double x0, double z0, double x1, double z1, int32_t y)
 		{
 			TrackLine line;
@@ -71,7 +72,10 @@ namespace host
 			return false;
 		}
 
-		size_t modules = 0, cells = 0, open_ = 0, leftOut = 0;
+		// THE TICKED MODULES IN AvPx'S ORDER (Vasquez's SHOULD on ccb5193d: the every-module cap gives its cells in the records' order, so the preview goes in it too):
+		// every module of the game's scene by the object it is (its own name and place, as the Path screen's tints find it), then the rain records in the file's
+		// order, each taking the module whose object has its number and its name, the first record of a number only, as AvPx's TakeRain takes them
+		std::map<std::pair<int32_t, std::string>, int32_t> sceneOf;
 
 		for (int32_t m = 0; m < ModuleArraySize; m++)
 		{
@@ -83,35 +87,50 @@ namespace host
 				continue;
 			}
 
-			// which object of the level file it is: by its own name and place, as the Path screen's tints find it (path_screen.cpp ModuleObjectInPlayOrNot)
 			std::string name;
 			int32_t world[3];
 			uint8_t id[8];
+			RainModule object;
 
-			if (!LevelView_ModuleOwnName(m, &name) || !LevelView_ModuleWorld(m, world) ||
-				!PolygonItems_ModuleObject(open->Level(), name.c_str(), world, local_scale > 0.0 ? local_scale : 1.0, id) || !RainModules_Ticked(open, id))
+			if (LevelView_ModuleOwnName(m, &name) && LevelView_ModuleWorld(m, world) &&
+				PolygonItems_ModuleObject(open->Level(), name.c_str(), world, local_scale > 0.0 ? local_scale : 1.0, id) && RainModule_OfObject(open, id, &object))
 			{
-				continue;
+				sceneOf.emplace(std::make_pair(object.index, object.name), m);   // the first module of an object only
+			}
+		}
+
+		RainRead read;
+
+		RainModules_Read(open, &read);   // a level whose AvPx data can't be read has no rain the editor knows of: no records
+
+		size_t modules = 0, boxOnly = 0, cells = 0, open_ = 0, leftOut = 0;
+		long long cellsAll = 0;
+		std::set<int32_t> numbers;
+
+		for (RainModule const &record : read.modules)
+		{
+			auto const found = sceneOf.find(std::make_pair(record.index, record.name));   // auto: Snyk Code can't parse a map iterator spelled out (ca2239be)
+
+			if (numbers.count(record.index) || found == sceneOf.end())
+			{
+				continue;   // a second record of a number, or one no module of the scene answers: AvPx leaves it out
 			}
 
+			numbers.insert(record.index);
+
+			MODULE const *const room = scene->sm_marray[found->second];
 			long long const box64[6] = { (long long)room->m_world.vx + room->m_minx, (long long)room->m_world.vy + room->m_miny, (long long)room->m_world.vz + room->m_minz,
 			                             (long long)room->m_world.vx + room->m_maxx, (long long)room->m_world.vy + room->m_maxy, (long long)room->m_world.vz + room->m_maxz };
 			bool inside = true;
 
 			for (long long const b : box64)
 			{
-				inside = inside && b >= -kRainPreviewFarthest && b <= kRainPreviewFarthest;
+				inside = inside && b >= -kRainRoofFarthest && b <= kRainRoofFarthest;
 			}
 
-			if (!inside)
+			if (!inside || box64[3] <= box64[0] || box64[4] <= box64[1] || box64[5] <= box64[2])
 			{
-				continue;   // AvPx leaves such a module out ("its box goes past +-2^24")
-			}
-
-			if (lines->size() >= kRainPreviewMostLines)
-			{
-				leftOut++;
-				continue;
+				continue;   // AvPx's TakeRain leaves such a module out: it doesn't rain at all
 			}
 
 			int32_t const box[6] = { (int32_t)box64[0], (int32_t)box64[1], (int32_t)box64[2], (int32_t)box64[3], (int32_t)box64[4], (int32_t)box64[5] };
@@ -119,23 +138,48 @@ namespace host
 
 			RainRoofs_Make(polygons, box, kRainRoofCell, &map);
 
-			if (map.cellsX <= 0)
+			long long const mapCells = (long long)map.cellsX * map.cellsZ;
+
+			// EVERY MODULE'S CAP, AvPxRoofs_MakeAll's: a module whose map would pass it rains in its whole box there, so its whole box is outlined, at its bottom
+			if (map.cellsX <= 0 || cellsAll + mapCells > kRainRoofMostCellsAll)
 			{
+				if (lines->size() + 4 > kRainPreviewMostLines)
+				{
+					leftOut++;
+					continue;
+				}
+
+				boxOnly++;
+				RainPreviewAdd(lines, box[0], box[2], box[3], box[2], box[4]);
+				RainPreviewAdd(lines, box[3], box[2], box[3], box[5], box[4]);
+				RainPreviewAdd(lines, box[3], box[5], box[0], box[5], box[4]);
+				RainPreviewAdd(lines, box[0], box[5], box[0], box[2], box[4]);
 				continue;
 			}
 
+			cellsAll += mapCells;
 			modules++;
 			cells += map.stop.size();
 
-			for (int32_t j = 0; j < map.cellsZ; j++)
+			bool full = false;
+
+			for (int32_t j = 0; j < map.cellsZ && !full; j++)
 			{
-				for (int32_t i = 0; i < map.cellsX; i++)
+				for (int32_t i = 0; i < map.cellsX && !full; i++)
 				{
 					size_t const k = (size_t)j * (size_t)map.cellsX + (size_t)i;
 
 					if (!map.open[k])
 					{
 						continue;
+					}
+
+					// THE LINES' CAP, held inside a module too (Vasquez's NIT on ccb5193d): a cell adds at most 4, so it stops before one could pass it
+					if (lines->size() + 4 > kRainPreviewMostLines)
+					{
+						full = true;
+						leftOut++;
+						break;
 					}
 
 					open_++;
@@ -168,7 +212,8 @@ namespace host
 
 		*words = "modules " + std::to_string((unsigned long long)modules) + ", cells " + std::to_string((unsigned long long)cells) + ", open " +
 			std::to_string((unsigned long long)open_) + ", lines " + std::to_string((unsigned long long)lines->size()) +
-			(leftOut ? ", " + std::to_string((unsigned long long)leftOut) + " left out past " + std::to_string((unsigned long long)kRainPreviewMostLines) + " lines" : "");
+			(boxOnly ? ", " + std::to_string((unsigned long long)boxOnly) + " past every module's cap (their whole box)" : "") +
+			(leftOut ? ", " + std::to_string((unsigned long long)leftOut) + " cut at " + std::to_string((unsigned long long)kRainPreviewMostLines) + " lines" : "");
 		return true;
 	}
 }

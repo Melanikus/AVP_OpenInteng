@@ -57,6 +57,15 @@ namespace host
 	{
 		*out = RainRoofMap();
 
+		// HOSTILE NUMBERS (Tao 3): every place of the box within AvPx's own bound, as its readers hold one
+		for (int k = 0; k < 6; k++)
+		{
+			if (box[k] < -kRainRoofFarthest || box[k] > kRainRoofFarthest)
+			{
+				return;   // no map: past the world AvPx reads
+			}
+		}
+
 		long long const width = (long long)box[3] - box[0], height = (long long)box[4] - box[1], depth = (long long)box[5] - box[2];
 
 		if (width <= 0 || height <= 0 || depth <= 0 || cell <= 0)
@@ -64,15 +73,18 @@ namespace host
 			return;
 		}
 
-		long long cellsX = (width + cell - 1) / cell, cellsZ = (depth + cell - 1) / cell;
+		// cells growing, each twice as wide, until the module's fit: at most 2^25 across (the bound above), so the side stays far inside an int
+		long long side = cell;
+		long long cellsX = (width + side - 1) / side, cellsZ = (depth + side - 1) / side;
 
 		while (cellsX * cellsZ > kRainRoofMostCells)
 		{
-			cell *= 2;
-			cellsX = (width + cell - 1) / cell;
-			cellsZ = (depth + cell - 1) / cell;
+			side *= 2;
+			cellsX = (width + side - 1) / side;
+			cellsZ = (depth + side - 1) / side;
 		}
 
+		cell = (int32_t)side;
 		out->cell = cell;
 		out->cellsX = (int32_t)cellsX;
 		out->cellsZ = (int32_t)cellsZ;
@@ -81,6 +93,12 @@ namespace host
 
 		for (AlienWaysPolygon const &p : polygons)
 		{
+			// HOSTILE NUMBERS (Tao 3): only the corners its record holds; a polygon of fewer than 3 or more than 8 is passed over, nothing past them read
+			if (p.corners < 3 || p.corners > kAlienWaysMostCorners)
+			{
+				continue;
+			}
+
 			AlienWaysKind const kind = AlienWays_KindOf(p.up);
 			bool const up = kind == kAlienWaysFloor, down = kind == kAlienWaysCeiling;
 
@@ -129,12 +147,22 @@ namespace host
 
 					size_t const k = (size_t)(j * cellsX + i);
 
-					if (y < (double)box[1] - 2.0 || y >= (double)out->stop[k])
+					if (y < (double)box[1] - 2.0 || y > (double)out->stop[k])
 					{
 						continue;
 					}
 
-					out->stop[k] = (int32_t)(y < (double)box[1] ? (double)box[1] : y);
+					// held inside the box, from its top to its bottom, so the cast can't overflow
+					int32_t const at = (int32_t)(y < (double)box[1] ? (double)box[1] : y);
+
+					// A SLAB'S TWO FACES: at a height met already, only a face up takes a face down's place (a drop from above lands on the top), so the
+					// list's order never decides
+					if (at > out->stop[k] || (at == out->stop[k] && !(up && facing[k] < 0)))
+					{
+						continue;
+					}
+
+					out->stop[k] = at;
 					facing[k] = up ? 1 : -1;
 				}
 			}
