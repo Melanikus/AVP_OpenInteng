@@ -4188,7 +4188,7 @@ static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, int32_t inten
 }
 
 // Add Flag > Rain (AvPx)'s window: the intensity, from the first picked module that rains already (so a second Add changes it), else today's light rain; OK
-// ticks every picked module at it, a number outside 0.01 to 100 is refused in words and the window opens again as typed, and Cancel changes nothing
+// ticks every picked module at it, a number outside 0.01 to 1000 is refused in words and the window opens again as typed, and Cancel changes nothing
 static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::string const &typedAgain, bool skyRooms = false)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -4209,7 +4209,7 @@ static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::string const 
 	host::DialogField field;
 
 	field.text = typedAgain.empty() ? host::RainIntensity_Words(shown) : typedAgain;
-	field.label = "drops per 100 square metres (0.01 to 100)";
+	field.label = "drops per 100 square metres (0.01 to 1000)";
 	std::string const title = std::string(skyRooms ? "Rain (AvPx) on every Sky Visible room (" + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + "): " :
 		"Rain (AvPx): ") + "how hard it rains (2.44 is the light rain AvPx has always made)";
 
@@ -4226,7 +4226,7 @@ static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::string const 
 
 		if (!host::RainIntensity_Read(texts[0], &intensity))
 		{
-			strategyWords = "Module flags, Rain (AvPx): " + host::PanelPaint_SafeText(texts[0]) + " is no intensity: 0.01 to 100 drops per 100 square metres, at most 2 decimals";
+			strategyWords = "Module flags, Rain (AvPx): " + host::PanelPaint_SafeText(texts[0]) + " is no intensity: 0.01 to 1000 drops per 100 square metres, at most 2 decimals";
 			statusWords = strategyWords.c_str();
 			RainIntensityAsk(ids, texts[0], skyRooms);
 			return;

@@ -228,7 +228,7 @@ namespace host
 			case RainResult::NothingOpen: return "no level is open";
 			case RainResult::CantRead: return "the level's AvPx data can't be read, so the editor won't change it";
 			case RainResult::TwoContainers: return "the level holds more than one AVPXDATA, so the editor won't change its rain";
-			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, an intensity of 0.01 to 100 drops per 100 square metres, one record a module)";
+			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, an intensity of 0.01 to 1000 drops per 100 square metres, one record a module)";
 			case RainResult::TooMany: return "a level holds at most 1024 rain modules";
 			case RainResult::LoaderRefused: return "the game's loader wouldn't take the changed level, so nothing was changed";
 		}
@@ -257,11 +257,11 @@ namespace host
 
 	bool RainIntensity_Read(std::string const &typed, int32_t *hundredths)
 	{
-		// whole digits (1 to 3), then a point or a comma and 1 or 2 decimals, or none: read as digits only, never through a float, so 2.44 is 244 exactly
+		// whole digits (1 to 4), then a point or a comma and 1 or 2 decimals, or none: read as digits only, never through a float, so 2.44 is 244 exactly
 		size_t at = 0;
 		int32_t whole = 0, decimals = 0, wholeDigits = 0, decimalDigits = 0;
 
-		while (at < typed.size() && typed[at] >= '0' && typed[at] <= '9' && wholeDigits < 4)
+		while (at < typed.size() && typed[at] >= '0' && typed[at] <= '9' && wholeDigits < 5)
 		{
 			whole = whole * 10 + (typed[at] - '0');
 			wholeDigits++;
@@ -285,9 +285,9 @@ namespace host
 			}
 		}
 
-		if (at != typed.size() || wholeDigits + decimalDigits == 0 || wholeDigits > 3 || decimalDigits > 2)
+		if (at != typed.size() || wholeDigits + decimalDigits == 0 || wholeDigits > 4 || decimalDigits > 2)
 		{
-			return false;   // anything else in it, nothing at all, a 4th whole digit, or a 3rd decimal
+			return false;   // anything else in it, nothing at all, a 5th whole digit, or a 3rd decimal
 		}
 
 		int32_t const value = whole * 100 + (decimalDigits == 1 ? decimals * 10 : decimals);

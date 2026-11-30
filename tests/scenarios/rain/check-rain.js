@@ -171,7 +171,7 @@ rain.forEach((r, i) => {
 		refuse('rain record ' + (i + 1) + ': its name field is not 1 to 63 printable letters, a NUL and zeros');
 	}
 	const intensity = version === 2 ? saved.readInt32LE(r.at + 84) : null;
-	if (version === 2 && (intensity < 1 || intensity > 10000)) refuse('rain record ' + (i + 1) + ': an intensity of ' + intensity + ' is not 1 to 10000 (0.01 to 100 per 100 square metres)');
+	if (version === 2 && (intensity < 1 || intensity > 100000)) refuse('rain record ' + (i + 1) + ': an intensity of ' + intensity + ' is not 1 to 100000 (0.01 to 1000 per 100 square metres)');
 	const name = field.toString('latin1', 0, end);
 	console.log('check-rain: rain module ' + (i + 1) + ': number ' + index + ', "' + name + '", version ' + version + (version === 2 ? ', intensity ' + intensity : ''));
 	const isNamed = firstName && index === Number(firstText);

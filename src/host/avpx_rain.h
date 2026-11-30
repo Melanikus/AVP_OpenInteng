@@ -14,7 +14,7 @@
 //   AVPXRAIN version 2 (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per raining room";
 //   agreed with Frost and Dietrich): 88 bytes, version 1's fields at their places, then the module's INTENSITY:
 //     version (2), the object number, the 64-byte name, then intensity: drops per 100 square metres, in hundredths (a whole number, no float in the file),
-//     from kRainLeastIntensity (0.01) to kRainMostIntensity (100); kRainDefaultIntensity (2.44) is the light rain AvPx has always made, Colony's 1 drop per
+//     from kRainLeastIntensity (0.01) to kRainMostIntensity (1000); kRainDefaultIntensity (2.44) is the light rain AvPx has always made, Colony's 1 drop per
 //     41 square metres (2.439), to the nearest hundredth.
 //   The editor writes version 2 only. A version 1 record reads as kRainDefaultIntensity (AvPx gives it exactly the rain it always had) and is written back as
 //   version 2 the next time the level's rain is written. AvPx leaves out a version 2 intensity below 1 and holds one above kRainMostIntensity to it; so the
@@ -41,7 +41,7 @@ namespace host
 	size_t const kRainV1RecordBytes = 12 + 2 * 4 + kRainNameBytes;  // AVPXRAIN version 1, its heading included: 84
 	size_t const kRainRecordBytes = kRainV1RecordBytes + 4;      // AVPXRAIN version 2, the intensity after the name: 88
 	int32_t const kRainLeastIntensity = 1;                       // 0.01 drops per 100 square metres: AvPx leaves out less
-	int32_t const kRainMostIntensity = 10000;                    // 100 drops per 100 square metres: AvPx holds more to it
+	int32_t const kRainMostIntensity = 100000;                   // 1000 drops per 100 square metres (the owner, 2026-11-30, tropical rain: "I meant 1000"): AvPx holds more to it
 	int32_t const kRainDefaultIntensity = 244;                   // 2.44 per 100 square metres: today's light rain (1 drop per 41 m2), a version 1 record's
 	size_t const kRainMostRecords = 1024;                        // AvPx reads no more (a stock level has at most 608 modules)
 	int32_t const kRainMostIndex = 65535;                        // an object number's most (chunk_object.hpp Max_Index_Num)
@@ -63,8 +63,8 @@ namespace host
 		int32_t intensity = kRainDefaultIntensity;   // drops per 100 square metres, in hundredths: kRainLeastIntensity to kRainMostIntensity
 	};
 
-	// The intensity as a person types it, in drops per 100 square metres: up to 3 whole digits and up to 2 decimals, a point or a comma between (his PC writes
-	// 2,44), and nothing else; true and *hundredths when it is from 0.01 to 100. Its words, for the window and the panel: "2.44"
+	// The intensity as a person types it, in drops per 100 square metres: up to 4 whole digits and up to 2 decimals, a point or a comma between (his PC writes
+	// 2,44), and nothing else; true and *hundredths when it is from 0.01 to 1000. Its words, for the window and the panel: "2.44"
 	bool RainIntensity_Read(std::string const &typed, int32_t *hundredths);
 	std::string RainIntensity_Words(int32_t hundredths);
 

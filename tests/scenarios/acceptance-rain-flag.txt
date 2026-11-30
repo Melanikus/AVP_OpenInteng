@@ -67,7 +67,7 @@ expect-screen-text Rain (AvPx), 50.00 drops per 100 square metres
 picture 3
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 74 i=5000 base1b
-# a fourth: 200 is past 100, refused in words, and the window opens again as typed; Cancel there changes nothing
+# a fourth: 1000,01 is past 1000 (the owner's tropical rain, 2026-11-30: "I meant 1000"), refused in words, and the window opens again as typed; Cancel there changes nothing
 click-win 640 400 right
 click-popup 1
 click-popup 5
@@ -78,10 +78,10 @@ key Back
 key Back
 key Back
 key Back
-type 200
+type 1000,01
 click-button Ok
 wait 400
-expect-status 200 is no intensity: 0.01 to 100 drops per 100 square metres
+expect-status 1000,01 is no intensity: 0.01 to 1000 drops per 100 square metres
 expect-dialog Rain (AvPx): how hard it rains
 key Esc
 wait 400
