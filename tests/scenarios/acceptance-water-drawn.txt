@@ -11,7 +11,10 @@ start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/De
 pictures on
 state
 expect-screen Object Placement
-hold Numpad8 400
+# THE VIEW TILTED 232 (4096ths, down), the same every run: "hold Numpad8 400" tilted it by how long the key was held, 252 to 306, and at 306 the first
+# surface's cross was above the view (FLAKY, Vasquez 2026-12-01). Measured on d7e884a1's exe: at 232 that cross is 69 pixels below the view's top and
+# the second surface's lowest edge point is at 475 (at 200: 100 and 499; at 256: 44 and 457; at 306: no cross). Modified 2026-12-01 by Melanikus (Dietrich)
+camera-look 232 0
 wait 400
 state
 click-bar Create > Water Surface (AvPx)
