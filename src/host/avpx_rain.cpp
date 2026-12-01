@@ -1,9 +1,13 @@
 // See avpx_rain.h: the rain modules as BYTES, with no level open (the open level's read and write are avpx_rain_level.cpp). Written 2026-11-29 by Melanikus
 // (Drake), on avpx_water.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (avpx_rain.h); a version 3 wind AvPx rains
+// straight down is kept unread and its module left as it is (RainRead::newer, Frost's answer of 12-01).
 
 #include "avpx_rain.h"
 
 #include <string.h>
+
+#include <map>
 
 #include "avpx_data.h"
 
@@ -72,9 +76,18 @@ namespace host
 			return RainNamePrintable(*name);
 		}
 
-		// One AVPXRAIN record as a module, or the words for why the editor keeps it as it is
-		bool RainRecordRead(AvpxRecord const &record, size_t number, RainModule *out, std::string *why)
+		// Whether a wind is one AvPx rains as it is: a direction of 0 to 359 and a lean of 0 to 30
+		bool RainWindReal(int32_t direction, int32_t lean)
 		{
+			return direction >= 0 && direction <= kRainMostDirection && lean >= 0 && lean <= kRainMostLean;
+		}
+
+		// One AVPXRAIN record as a module, or the words for why the editor keeps it as it is. *heldBack (with the module in *out): a record kept unread whose
+		// module it names all the same (a version 3 wind AvPx rains straight down), so the editor leaves that module's rain as it is
+		bool RainRecordRead(AvpxRecord const &record, size_t number, RainModule *out, std::string *why, bool *heldBack)
+		{
+			*heldBack = false;
+
 			std::vector<char> const &b = record.bytes;
 			std::string const name = "AVPXRAIN record " + RainNumberWords((long long)number);
 
@@ -98,7 +111,7 @@ namespace host
 				return false;
 			}
 
-			size_t const size = version == 1 ? kRainV1RecordBytes : kRainRecordBytes;
+			size_t const size = version == 1 ? kRainV1RecordBytes : (version == 2 ? kRainRecordBytes : kRainV3RecordBytes);
 
 			if (b.size() != size)
 			{
@@ -138,6 +151,52 @@ namespace host
 				return false;
 			}
 
+			// THE WIND: versions 1 and 2 have none of their own (m keeps kRainNoWind: AvPx's own drift); version 3's, after the intensity. A direction or a
+			// lean past 0-359 and 0-30 AvPx rains straight down (Tao 3): the editor keeps that record unread, as it is, and leaves its module's rain as it is,
+			// so it never writes it again another way without a word
+			if (version >= 3)
+			{
+				int32_t const direction = RainIntAt(b, kRainRecordBytes), lean = RainIntAt(b, kRainRecordBytes + 4);
+
+				if (!RainWindReal(direction, lean))
+				{
+					*why = name + ": a wind toward " + RainNumberWords(direction) + " degrees, leaning " + RainNumberWords(lean) + ", isn't 0 to " +
+						RainNumberWords(kRainMostDirection) + " and 0 to " + RainNumberWords(kRainMostLean) + " (AvPx rains it straight down); kept as it is, " +
+						"its module's rain left as it is";
+					*out = m;
+					*heldBack = true;
+					return false;
+				}
+
+				m.windDirection = direction;
+				m.windLean = lean;
+			}
+
+			*out = m;
+			return true;
+		}
+
+		// A NEWER RECORD'S MODULE (version 3, AvP #329's wind per room, or later): its number and its name, at version 1's places, when it holds them
+		// (at least version 1's 84 bytes; HOSTILE BYTES, Tao 3: nothing is read past the record) and they can name a module. The record itself is kept
+		// byte for byte, as every record the editor can't read
+		bool RainRecordNewerModule(AvpxRecord const &record, RainModule *out)
+		{
+			std::vector<char> const &b = record.bytes;
+
+			if (b.size() < kRainV1RecordBytes || RainIntAt(b, kRainHeading) <= kRainVersion)
+			{
+				return false;
+			}
+
+			RainModule m;
+
+			m.index = RainIntAt(b, kRainHeading + 4);
+
+			if (!RainFieldName(b, &m.name) || !RainModule_Usable(m))
+			{
+				return false;
+			}
+
 			*out = m;
 			return true;
 		}
@@ -145,8 +204,9 @@ namespace host
 		AvpxRecord RainRecordMade(RainModule const &m)
 		{
 			std::vector<char> body;
+			bool const windOfItsOwn = m.windLean != kRainNoWind;   // a room with none stays version 2, so AvPx gives it its own drift as it always did
 
-			RainAddInt(&body, kRainVersion);
+			RainAddInt(&body, windOfItsOwn ? kRainVersion : kRainNoWindVersion);
 			RainAddInt(&body, m.index);
 
 			std::vector<char> field(kRainNameBytes, 0);   // the name, then its NUL and the zeros (Usable held it to 63 letters)
@@ -154,6 +214,13 @@ namespace host
 			memcpy(field.data(), m.name.data(), m.name.size());
 			body.insert(body.end(), field.begin(), field.end());
 			RainAddInt(&body, m.intensity);   // version 2: the intensity, after the name (Usable held it to its range)
+
+			if (windOfItsOwn)
+			{
+				RainAddInt(&body, m.windDirection);   // version 3: the way it blows toward, then its lean (Usable held them to 0-359 and 0-30)
+				RainAddInt(&body, m.windLean);
+			}
+
 			return AvpxData_Record(kRain, body);
 		}
 
@@ -188,13 +255,14 @@ namespace host
 
 					RainModule m;
 					std::string words;
+					bool heldBack = false;
 
 					if (rains > kRainMostRecords)
 					{
 						f->read.kept.push_back("AVPXRAIN record " + RainNumberWords((long long)rains) + ": past the " + RainNumberWords((long long)kRainMostRecords) +
 							" records AvPx reads; kept as it is");
 					}
-					else if (RainRecordRead(record, rains, &m, &words))
+					else if (RainRecordRead(record, rains, &m, &words, &heldBack))
 					{
 						// Every record that reads, a second one for a number already read too: AvPx takes, for each number, the first whose name is its
 						// module's (Vasquez's NIT 2 on 95d5c33a: a stale name first, the live one second, rains in the live module), and only the open level
@@ -205,6 +273,17 @@ namespace host
 					else
 					{
 						f->read.kept.push_back(words);
+
+						RainModule newer;
+
+						if (heldBack)
+						{
+							f->read.newer.push_back(m);   // a version 3 wind AvPx rains straight down: the editor leaves this module's rain as it is (RainModules_Pick)
+						}
+						else if (RainRecordNewerModule(record, &newer))
+						{
+							f->read.newer.push_back(newer);   // a newer version than the editor reads: it leaves this module's rain as it is (RainModules_Pick)
+						}
 					}
 				}
 
@@ -228,7 +307,7 @@ namespace host
 			case RainResult::NothingOpen: return "no level is open";
 			case RainResult::CantRead: return "the level's AvPx data can't be read, so the editor won't change it";
 			case RainResult::TwoContainers: return "the level holds more than one AVPXDATA, so the editor won't change its rain";
-			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, an intensity of 0.01 to 1000 drops per 100 square metres, one record a module)";
+			case RainResult::NotUsable: return "a module's number or name can't be put in a rain record (a number from 0 to 65535, a name of 1 to 63 printable letters, an intensity of 0.01 to 1000 drops per 100 square metres, a wind toward 0 to 359 degrees leaning 0 to 30 or none of its own, one record a module)";
 			case RainResult::TooMany: return "a level holds at most 1024 rain modules";
 			case RainResult::LoaderRefused: return "the game's loader wouldn't take the changed level, so nothing was changed";
 		}
@@ -238,8 +317,11 @@ namespace host
 
 	bool RainModule_Usable(RainModule const &m)
 	{
+		// the wind: one AvPx rains as it is, or none of its own said one way (direction 0), so two rooms the same are written the same
+		bool const wind = RainWindReal(m.windDirection, m.windLean) || (m.windLean == kRainNoWind && m.windDirection == 0);
+
 		return m.index >= 0 && m.index <= kRainMostIndex && !m.name.empty() && m.name.size() < kRainNameBytes && RainNamePrintable(m.name) &&
-			m.intensity >= kRainLeastIntensity && m.intensity <= kRainMostIntensity;
+			m.intensity >= kRainLeastIntensity && m.intensity <= kRainMostIntensity && wind;
 	}
 
 	bool RainModules_Has(std::vector<RainModule> const &modules, RainModule const &module)
@@ -253,6 +335,177 @@ namespace host
 		}
 
 		return false;
+	}
+
+	std::vector<RainModule> RainModules_Pick(RainRead const &read, std::map<int32_t, std::string> const &liveNames, std::vector<RainModule> const &picked, bool add,
+	                                         RainAsk const &asked, size_t *changed, size_t *leftAsTheyAre)
+	{
+		*changed = 0;
+		*leftAsTheyAre = 0;
+
+		// ONE RECORD A NUMBER, as AvPx takes them (Vasquez's NIT 2 on 95d5c33a): of a number's records, the first whose name is its module's name now, else
+		// the first of them. The others of that number go with this write
+		std::vector<RainModule> modules;
+
+		for (size_t a = 0; a < read.modules.size(); a++)
+		{
+			bool taken = false;
+
+			for (RainModule const &k : modules)
+			{
+				taken = taken || k.index == read.modules[a].index;
+			}
+
+			if (taken)
+			{
+				continue;
+			}
+
+			size_t keep = a;
+			// auto, not the map's const_iterator spelled out: Snyk Code's parser (CLI v1.1308.3) refuses that whole file (FAILED_PARSING), as it did
+			// npc_grid_rooms.h's (memory: the same family)
+			auto const live = liveNames.find(read.modules[a].index);
+
+			for (size_t b = a; live != liveNames.end() && b < read.modules.size(); b++)
+			{
+				if (read.modules[b].index == read.modules[a].index && read.modules[b].name == live->second)
+				{
+					keep = b;
+					break;
+				}
+			}
+
+			modules.push_back(read.modules[keep]);
+		}
+
+		for (RainModule const &one : picked)
+		{
+			// A RECORD THE EDITOR DOESN'T READ names this number (RainRead::newer): left as it is, neither ticked nor unticked, and counted for the words
+			bool newer = false;
+
+			for (RainModule const &w : read.newer)
+			{
+				newer = newer || w.index == one.index;
+			}
+
+			if (newer)
+			{
+				(*leftAsTheyAre)++;
+				continue;
+			}
+
+			bool had = false;
+
+			for (size_t k = 0; k < modules.size(); k++)
+			{
+				if (modules[k].index != one.index)
+				{
+					continue;
+				}
+
+				had = true;
+
+				if (!add)
+				{
+					modules.erase(modules.begin() + (long)k);   // its number's record goes, whatever name it held
+					(*changed)++;
+				}
+				else if (modules[k].name != one.name || modules[k].intensity != asked.intensity || modules[k].windDirection != asked.windDirection ||
+				         modules[k].windLean != asked.windLean)
+				{
+					modules[k].name = one.name;   // a record of this number naming another module (renamed, or the number used again): it names this one now
+					modules[k].intensity = asked.intensity;   // and rains as asked: the intensity and the wind (the same intensity with another wind is a change)
+					modules[k].windDirection = asked.windDirection;
+					modules[k].windLean = asked.windLean;
+					(*changed)++;
+				}
+
+				break;
+			}
+
+			if (add && !had)
+			{
+				RainModule ticked = one;
+
+				ticked.intensity = asked.intensity;
+				ticked.windDirection = asked.windDirection;
+				ticked.windLean = asked.windLean;
+				modules.push_back(ticked);
+				(*changed)++;
+			}
+		}
+
+		return modules;
+	}
+
+	namespace
+	{
+		// A field of the wind's window as whole degrees: 1 to 3 digits and nothing else (no sign, no space, no point), read as digits only
+		bool RainDegreesRead(std::string const &typed, int32_t most, int32_t *degrees)
+		{
+			if (typed.empty() || typed.size() > 3)
+			{
+				return false;
+			}
+
+			int32_t value = 0;
+
+			for (char const c : typed)
+			{
+				if (c < '0' || c > '9')
+				{
+					return false;
+				}
+
+				value = value * 10 + (c - '0');
+			}
+
+			if (value > most)
+			{
+				return false;
+			}
+
+			*degrees = value;
+			return true;
+		}
+	}
+
+	bool RainWind_Read(std::string const &typedDirection, std::string const &typedLean, int32_t *direction, int32_t *lean)
+	{
+		// both empty: no wind of its own (AvPx's own drift)
+		if (typedDirection.empty() && typedLean.empty())
+		{
+			*direction = 0;
+			*lean = kRainNoWind;
+			return true;
+		}
+
+		int32_t d = 0, l = 0;
+
+		// one empty and not the other, or either past its range: refused, and nothing is given back
+		if (!RainDegreesRead(typedDirection, kRainMostDirection, &d) || !RainDegreesRead(typedLean, kRainMostLean, &l))
+		{
+			return false;
+		}
+
+		*direction = d;
+		*lean = l;
+		return true;
+	}
+
+	std::string RainWind_Words(int32_t direction, int32_t lean)
+	{
+		if (lean == kRainNoWind)
+		{
+			return "AvPx's own drift";
+		}
+
+		if (lean == 0)
+		{
+			return "straight down";
+		}
+
+		return "toward " + std::to_string((long long)direction) + " degrees, leaning " + std::to_string((long long)lean);
 	}
 
 	bool RainIntensity_Read(std::string const &typed, int32_t *hundredths)

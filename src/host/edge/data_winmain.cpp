@@ -7,6 +7,7 @@
 #include "alien_ways.h"
 #include "window_slot.h"
 #include "build_identity.h"
+#include "game_folder.h"
 #include "mark_key.h"
 #include "hudson.h"
 #include "hudson_saymarks.h"

@@ -1,8 +1,11 @@
 # RAIN (AvPx)'S ROOF PREVIEW (the owner, 2026-11-29, through Bishop: AvPx works out where its rain falls at load, "and Open Inteng previews with the same rule"). On his
 # own StrandedRain (a private copy of his Custom\StrandedRain.rif, becd1d4b: 27 modules ticked), Strategy Data, Module flags, then View Flag > Rain (AvPx): the view
-# shows where each ticked module's rain lands (avpx_rain_preview.h). THE SAME RULE: AvPx's own roof maps of this file (drake-roofmap 4965842c, its run 2026-11-29-211811
-# in drake-roof-game: 27 modules, 12732 cells, 12584 open) are exactly what the editor's preview reads (the state line's rainpreview). Stop Flag View takes it away.
-# PROOF FIRST (Bishop's order, 11-29): the owner looks, then the proper code. Written 2026-11-29 by Melanikus (Drake).
+# shows where each ticked module's rain lands (avpx_rain_preview.h). THE SAME RULE: AvPx's own roof maps of this file are exactly what the editor's preview reads (the
+# state line's rainpreview). AvPx at the editor's pin, dffb2c3c (AvP #329's merge: lines from the sky, a face down met first is a landing, the overlap rule), on
+# this file (frost-ghost-game run 2026-12-01, exe AvPx-dffb2c3c d7616d65): 27 modules, 12732 cells, 12732 open, 0 left to another room. Before, from each box's
+# top (drake-roofmap 4965842c, its run 2026-11-29-211811): 12584 open. Stop Flag View takes it away.
+# PROOF FIRST (Bishop's order, 11-29): the owner looks, then the proper code. Written 2026-11-29 by Melanikus (Drake); AvPx's numbers at the pin move, 2026-12-01
+# (Frost).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif
 pictures on
 state
@@ -26,7 +29,7 @@ expect-screen-text Flag View - Rain (AvPx)
 expect-number flagtints ms,_ 26 26
 expect-number rainpreview modules_ 27 27
 expect-number rainpreview cells_ 12732 12732
-expect-number rainpreview open_ 12584 12584
+expect-number rainpreview open_ 12732 12732
 expect-number rainpreview lines_ 1 200000
 picture 1
 # Stop Flag View: no view, no preview

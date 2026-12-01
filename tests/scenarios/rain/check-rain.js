@@ -4,6 +4,8 @@
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
 //   - with rain modules: exactly ONE top chunk is AVPXDATA, it is the LAST, and it holds that many AVPXRAIN records, each version 1 (84) or 2 (88, with an intensity of 1 to 10000), a
 //     module number from 0 to 65535 and a name of 1 to 63 printable letters, a NUL, then zeros; with none: no AVPXRAIN record at all.
+//   - version 3 (96: version 2's, then the wind's direction and lean; AvP #329's wind per room, which the editor keeps byte for byte unread) is taken too,
+//     its intensity checked as version 2's and its wind printed (Frost, 2026-12-01, acceptance-rain-wind-kept).
 // Records of other kinds (the water's) are counted and named, not checked. It prints each rain module. Read only: it writes nothing.
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
 // must lie inside its parent. The unpacker and the chunk walk are Dietrich's check-water.js's (the game's own huffman.cpp, Vasquez's port), copied here so
@@ -113,14 +115,33 @@ function chunks(data, start, end, what, four) {
 // each of them then version 2 (the owner's rain intensity, 2026-11-30: what the editor writes). numbers= the rain modules' numbers, every one and no other
 // (the owner's one-click auto rain, on every room since 2026-11-30: the rooms one click ticked)
 const countText = process.argv[2];
-let wantI = null, wantRest = null, wantNumbers = null;
+// w= the named module's wind, restw= every other rain module's, as the editor wrote them (Vasquez, 2026-12-01, each room's wind): <toward>/<lean> in whole
+// degrees (then version 3, exactly that wind), or none (no wind of its own: version 1 or 2, AvPx's own drift). With them, i= and rest= take version 3 too.
+// Only these hold a wind to 0-359 and 0-30: a record read from a file may hold anything (Frost: AvPx rains it straight down), so v3= and wind= don't
+let wantI = null, wantRest = null, wantNumbers = null, wantV3 = null, wantW = null, wantRestW = null;
+const wantWind = [];
 const plain = [];
 for (const word of process.argv.slice(3)) {
-	if (/^(i|rest)=[0-9]{1,5}$/.test(word)) {
+	// an intensity is 1 to 100000 hundredths (1000 drops per 100 square metres, avpx_rain.h kRainMostIntensity): up to 6 digits (Vasquez 12-01: it took 5, and
+	// i=100000 read as a module's number, so the call was refused as a wrong one)
+	if (/^(i|rest)=[0-9]{1,6}$/.test(word)) {
 		const [key, value] = word.split('=');
 		if (key === 'i') wantI = Number(value); else wantRest = Number(value);
 	} else if (/^numbers=[0-9]{1,5}(,[0-9]{1,5}){0,1023}$/.test(word)) {
 		wantNumbers = word.slice(8).split(',').map(Number);
+	} else if (/^(w|restw)=(none|[0-9]{1,3}\/[0-9]{1,2})$/.test(word)) {
+		const [key, value] = word.split('=');
+		const wind = value === 'none' ? 'none' : value.split('/').map(Number);
+		if (wind !== 'none' && (wind[0] > 359 || wind[1] > 30)) {
+			console.log('check-rain: a wind the editor writes is 0 to 359 toward and 0 to 30 of lean');
+			process.exit(2);
+		}
+		if (key === 'w') wantW = wind; else wantRestW = wind;
+	} else if (/^v3=[0-9]{1,4}$/.test(word)) {
+		wantV3 = Number(word.slice(3));   // exactly this many version 3 records (AvPx's wind), the editor having kept them
+	} else if (/^wind=[0-9]{1,5}:[0-9]{1,3}:[0-9]{1,2}$/.test(word)) {
+		const [n, direction, lean] = word.slice(5).split(':').map(Number);
+		wantWind.push({ n, direction, lean });   // this module's record is version 3 with this wind, as it was
 	} else {
 		plain.push(word);
 	}
@@ -128,8 +149,8 @@ for (const word of process.argv.slice(3)) {
 const firstText = plain[0];
 const firstName = plain.slice(1).join(' ');
 if (!/^[0-9]{1,4}$/.test(countText || '') || Number(countText) > 1024 || (plain.length > 0 && (!/^[0-9]{1,5}$/.test(firstText) || !/^[ -~]{1,63}$/.test(firstName))) ||
-	(wantI !== null && plain.length === 0)) {
-	console.log('usage: check-rain.js <how many rain modules, 0 to 1024> [i=<hundredths>] [rest=<hundredths>] [numbers=<n,n,...>] [<number> <its name>], in a folder holding saved.rif');
+	((wantI !== null || wantW !== null) && plain.length === 0)) {
+	console.log('usage: check-rain.js <how many rain modules, 0 to 1024> [i=<hundredths>] [rest=<hundredths>] [numbers=<n,n,...>] [v3=<how many>] [wind=<number>:<toward>:<lean>]... [w=<toward>/<lean>|none] [restw=<toward>/<lean>|none] [<number> <its name>], in a folder holding saved.rif');
 	process.exit(2);
 }
 const wanted = Number(countText);
@@ -154,12 +175,13 @@ const others = records.filter((r) => r.name !== 'AVPXRAIN');
 if (rain.length !== wanted) refuse('AVPXDATA holds ' + rain.length + ' AVPXRAIN records, not ' + wanted);
 
 const numbers = new Set();
-let named = false;
+let named = false, v3Seen = 0;
 rain.forEach((r, i) => {
 	const version = r.size >= 16 ? saved.readInt32LE(r.at + 12) : null;
-	// version 1: 84 bytes, no intensity; version 2: 88, the intensity after the name (src/host/avpx_rain.h)
-	if (!((version === 1 && r.size === kRainRecordBytes) || (version === 2 && r.size === kRainRecordBytes + 4))) {
-		refuse('rain record ' + (i + 1) + ' is ' + r.size + ' bytes, version ' + version + ': not version 1 of ' + kRainRecordBytes + ' or version 2 of ' + (kRainRecordBytes + 4));
+	// version 1: 84 bytes, no intensity; version 2: 88, the intensity after the name (src/host/avpx_rain.h); version 3: 96, then the wind (AvPx's)
+	if (!((version === 1 && r.size === kRainRecordBytes) || (version === 2 && r.size === kRainRecordBytes + 4) || (version === 3 && r.size === kRainRecordBytes + 12))) {
+		refuse('rain record ' + (i + 1) + ' is ' + r.size + ' bytes, version ' + version + ': not version 1 of ' + kRainRecordBytes + ', version 2 of ' + (kRainRecordBytes + 4) +
+			' or version 3 of ' + (kRainRecordBytes + 12));
 	}
 	const index = saved.readInt32LE(r.at + 16);
 	if (index < 0 || index > 65535) refuse('rain record ' + (i + 1) + ': module number ' + index + ' is not 0 to 65535');
@@ -170,20 +192,40 @@ rain.forEach((r, i) => {
 	if (end < 1 || end > kRainNameBytes - 1 || field.subarray(end).some((b) => b !== 0) || field.subarray(0, end).some((b) => b < 32 || b > 126)) {
 		refuse('rain record ' + (i + 1) + ': its name field is not 1 to 63 printable letters, a NUL and zeros');
 	}
-	const intensity = version === 2 ? saved.readInt32LE(r.at + 84) : null;
-	if (version === 2 && (intensity < 1 || intensity > 100000)) refuse('rain record ' + (i + 1) + ': an intensity of ' + intensity + ' is not 1 to 100000 (0.01 to 1000 per 100 square metres)');
+	const intensity = version >= 2 ? saved.readInt32LE(r.at + 84) : null;
+	if (version >= 2 && (intensity < 1 || intensity > 100000)) refuse('rain record ' + (i + 1) + ': an intensity of ' + intensity + ' is not 1 to 100000 (0.01 to 1000 per 100 square metres)');
+	const direction = version === 3 ? saved.readInt32LE(r.at + 88) : null, lean = version === 3 ? saved.readInt32LE(r.at + 92) : null;
+	if (version === 3) v3Seen++;
 	const name = field.toString('latin1', 0, end);
-	console.log('check-rain: rain module ' + (i + 1) + ': number ' + index + ', "' + name + '", version ' + version + (version === 2 ? ', intensity ' + intensity : ''));
+	console.log('check-rain: rain module ' + (i + 1) + ': number ' + index + ', "' + name + '", version ' + version + (version >= 2 ? ', intensity ' + intensity : '') +
+		(version === 3 ? ', wind toward ' + direction + ' leaning ' + lean : ''));
+	for (const w of wantWind) {
+		if (w.n === index && (version !== 3 || direction !== w.direction || lean !== w.lean)) {
+			refuse('rain module number ' + index + ': version ' + version + ', wind ' + direction + ':' + lean + ', not version 3 with its wind ' + w.direction + ':' + w.lean + ' as it was');
+		}
+	}
+	// an intensity asked is version 2's, or version 3's when a wind of its own is asked too; a wind asked is exactly the record's (none: version 1 or 2)
+	const windWords = version === 3 ? direction + '/' + lean : 'none';
+	const intensityAsked = (want, w) => want === null || (intensity === want && (version === 2 || (version === 3 && w !== null && w !== 'none')));
+	const windAsked = (w) => w === null || (w === 'none' ? version !== 3 : windWords === w[0] + '/' + w[1]);
 	const isNamed = firstName && index === Number(firstText);
 	if (isNamed) {
 		if (name !== firstName) refuse('rain module number ' + index + ' is "' + name + '", not "' + firstName + '"');
-		if (wantI !== null && (version !== 2 || intensity !== wantI)) refuse('rain module number ' + index + ': version ' + version + ', intensity ' + intensity + ', not version 2 at ' + wantI);
+		if (!intensityAsked(wantI, wantW) || !windAsked(wantW)) {
+			refuse('rain module number ' + index + ': version ' + version + ', intensity ' + intensity + ', wind ' + windWords + ', not ' + (wantI === null ? '' : 'intensity ' + wantI + ' ') +
+				(wantW === null ? '' : 'wind ' + (wantW === 'none' ? 'none' : wantW.join('/'))));
+		}
 		named = true;
-	} else if (wantRest !== null && (version !== 2 || intensity !== wantRest)) {
-		refuse('rain module number ' + index + ': version ' + version + ', intensity ' + intensity + ', not version 2 at ' + wantRest);
+	} else if (!intensityAsked(wantRest, wantRestW) || !windAsked(wantRestW)) {
+		refuse('rain module number ' + index + ': version ' + version + ', intensity ' + intensity + ', wind ' + windWords + ', not ' + (wantRest === null ? '' : 'intensity ' + wantRest + ' ') +
+			(wantRestW === null ? '' : 'wind ' + (wantRestW === 'none' ? 'none' : wantRestW.join('/'))));
 	}
 });
 if (firstName && !named) refuse('no rain module number ' + firstText + ' "' + firstName + '"');
+if (wantV3 !== null && v3Seen !== wantV3) refuse(v3Seen + ' version 3 records (AvPx\'s wind), not ' + wantV3);
+for (const w of wantWind) {
+	if (!numbers.has(w.n)) refuse('no rain module number ' + w.n + ', so its wind (' + w.direction + ':' + w.lean + ') is gone');
+}
 if (wantNumbers !== null) {
 	const have = [...numbers].sort((x, y) => x - y).join(','), want = [...new Set(wantNumbers)].sort((x, y) => x - y).join(',');
 	if (have !== want) refuse('the rain modules are numbers ' + have + ', not ' + want);

@@ -1,0 +1,96 @@
+# THE RAIN PREVIEW SHOWS THE DROPS' LEAN (Bishop's order 12-01, the owner's wind per room: "the preview draws the drops' lean"). On his own StrandedRain (the private
+# copy acceptance-rain-preview.txt uses, of his Custom\StrandedRain.rif, becd1d4b: 27 modules ticked, none with a wind of its own), Strategy Data, Module flags, then
+# View Flag > Rain (AvPx): besides the edges of where the rain lands, every 3rd cell that rains (across and along) gets a line along a drop's last 3 m of fall, by
+# AvPx's own Drift at its mean slant (avpx_rain_preview.h). The state line's rainpreview gives how many and the first one's lean: how far a drop moves in x (dx)
+# and z (dz) over those 3000 units. With no wind of its own, AvPx's old drift: toward +x, 0.2685 a unit, so dx 805 or 806 and dz 0. Then the bar's Rain (AvPx) >
+# Wind on every rain room...: toward 90 (+x) leaning 30, tan 30 x 3000 = 1732 in x; toward 0 (+z) leaning 30, 1732 in z; toward 270 (-x) leaning 10, -529 in x;
+# both fields empty, AvPx's own drift again. The cells that rain don't change with the wind, so neither does the count. Written 2026-12-01 by Melanikus (Vasquez).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-rain-level2/StrandedRain.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+expect-field rainpreview off
+# View Flag > Rain (AvPx), as acceptance-rain-preview.txt opens it
+camera -4841 -6000 -2361 0
+camera-look 600 0
+wait 400
+click-win 640 400 right
+click-popup 3
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Stop Flag View
+click-popup 5
+wait 600
+expect-screen-text Flag View - Rain (AvPx)
+expect-number rainpreview modules_ 27 27
+expect-number rainpreview open_ 12732 12732
+# no wind of its own: AvPx's own drift, toward +x
+expect-number rainpreview lean_lines_ 1 12732
+remember-number rainpreview lean_lines_
+expect-number rainpreview dx_ 805 806
+expect-number rainpreview dz_ 0 0
+picture 1
+# Wind on every rain room...: toward 90 (+x), leaning 30
+click-bar Rain (AvPx) > Wind on every rain room...
+wait 400
+expect-dialog Wind on every room that rains
+type 90
+key Tab
+type 30
+click-button Ok
+wait 600
+expect-status Module flags, Rain (AvPx): 27 of 27 rain room(s) changed, wind: toward 90 degrees, leaning 30
+expect-number-moved rainpreview lean_lines_ 0 0
+expect-number rainpreview dx_ 1732 1732
+expect-number rainpreview dz_ 0 0
+picture 2
+# toward 0 (+z), leaning 30
+click-bar Rain (AvPx) > Wind on every rain room...
+wait 400
+expect-field dialogtext 90|30
+key Back
+key Back
+type 0
+click-button Ok
+wait 600
+expect-status Module flags, Rain (AvPx): 27 of 27 rain room(s) changed, wind: toward 0 degrees, leaning 30
+expect-number rainpreview dx_ 0 0
+expect-number rainpreview dz_ 1732 1732
+# toward 270 (-x), leaning 10
+click-bar Rain (AvPx) > Wind on every rain room...
+wait 400
+key Back
+type 270
+key Tab
+key Back
+key Back
+type 10
+click-button Ok
+wait 600
+expect-status Module flags, Rain (AvPx): 27 of 27 rain room(s) changed, wind: toward 270 degrees, leaning 10
+expect-number rainpreview dx_ -529 -529
+expect-number rainpreview dz_ 0 0
+picture 3
+# both fields empty: AvPx's own drift again
+click-bar Rain (AvPx) > Wind on every rain room...
+wait 400
+key Back
+key Back
+key Back
+key Tab
+key Back
+key Back
+click-button Ok
+wait 600
+expect-status Module flags, Rain (AvPx): 27 of 27 rain room(s) changed, wind: AvPx's own drift
+expect-number-moved rainpreview lean_lines_ 0 0
+expect-number rainpreview dx_ 805 806
+expect-number rainpreview dz_ 0 0
+# Stop Flag View: no view, no preview
+click-win 640 400 right
+click-popup 3
+click-popup 6
+wait 400
+expect-field rainpreview off

@@ -9,9 +9,14 @@
 //   words; the stock pictures 1 to 5 read with no name; writing back what was read changes no byte; the writes refuse what AvPx would leave out.
 // Written 2026-11-29 by Melanikus (Drake), with Melanikus (Dietrich)'s host_water_surface_test.cpp of the same day as its pattern, for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: THE WIND, AVPXRAIN version 3 (TheWind): read at its edges, a wind AvPx rains straight down kept
+// unread and its module left as it is, written as version 3 only for a room given a wind (a room with none as version 2, byte for byte), the pick asked a
+// wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask).
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -536,8 +541,8 @@ static void TheRain()
 		"version 2 below 0: kept as it is");
 	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 200000) })) }), &read) && read.modules.size() == 1 &&
 		read.modules[0].intensity == host::kRainMostIntensity, "version 2 at 2000 per 100 square metres: held at 1000 (100000), as AvPx holds it");
-	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 500, 3) })) }), &read) && read.modules.empty() &&
-		Has(read.kept, "is newer than this editor reads (2)"), "version 3: newer than this editor reads (2), kept");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ RainV2(4, "e_room", 500, 4) })) }), &read) && read.modules.empty() &&
+		Has(read.kept, "is newer than this editor reads (3)"), "version 4: newer than this editor reads (3), kept");
 	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ Rain(4, "e_room") })) }), &read) && read.modules.size() == 1, "a version 1 of 84 bytes reads");
 
 	Bytes v2Short = RainV2(4, "e_room", 500);
@@ -599,11 +604,269 @@ static void TheRain()
 		host::RainIntensity_Words(100000) == "1000.00", "its words: 2.44, 0.05, 100.00, 1000.00");
 }
 
+// AvPx's AVPXRAIN version 3 (AvP #329, the owner's wind per room; avpx_data_rules.h kRainBodyBytesV3): version 2's 88 bytes, then the wind's direction (the compass
+// way it blows toward, 0 to 359) and its lean (0 to 30 degrees from straight down): 96
+static Bytes RainV3(int32_t index, char const *name, int32_t intensity, int32_t direction, int32_t lean)
+{
+	Bytes b;
+
+	AddInt(&b, 3);
+	AddInt(&b, index);
+
+	Bytes field(64, 0);
+
+	memcpy(field.data(), name, strlen(name));
+	b.insert(b.end(), field.begin(), field.end());
+	AddInt(&b, intensity);
+	AddInt(&b, direction);
+	AddInt(&b, lean);
+	return Chunk("AVPXRAIN", b);
+}
+
+// A RECORD THE EDITOR DOESN'T READ (Frost's TheRainsWind of 12-01, written when version 3 was such a record; Vasquez, 12-01: version 3 is read now, so a
+// version 4, newer than this editor reads, stands for it, as Frost asked): the editor never writes a second record for its module, nor drops or changes it
+// without a word. The reader notes the module such a record names (RainRead::newer); the pick (Every room..., Add Flag, Remove Flag) leaves that module as it is
+static Bytes RainV4(int32_t index, char const *name)
+{
+	// version 3's fields at their places, then 4 bytes this editor doesn't know: 100
+	Bytes b = RainV3(index, name, 100000, 135, 30);
+
+	AddInt(&b, 7);
+	memcpy(b.data() + 8, "\x64\x00\x00\x00", 4);    // its size: 100
+	memcpy(b.data() + 12, "\x04\x00\x00\x00", 4);   // its version: 4
+	return b;
+}
+
+static void TheRainsWind()
+{
+	printf("A RECORD THE EDITOR DOESN'T READ: AVPXRAIN version 4, left as it is\n");
+
+	host::RainRead read;
+	Bytes const v4 = RainV4(74, "base1b");
+
+	Check(v4.size() == 100, "a version 4 record of 100 bytes, its heading included");
+	Check(host::RainModules_FromImage(Level({ Header(), Chunk("AVPXDATA", Join({ v4, Rain(2, "c_room") })) }), &read) && read.modules.size() == 1 &&
+		read.modules[0].index == 2 && read.kept.size() == 1 && Has(read.kept, "is newer than this editor reads (3)"), "version 4 is kept unread, the version 1 beside it read");
+	Check(read.newer.size() == 1 && read.newer[0].index == 74 && read.newer[0].name == "base1b", "the module the version 4 record names is noted: 74, base1b");
+
+	// the pick, with the level's objects named as the records name them
+	std::map<int32_t, std::string> const live = { { 2, "c_room" }, { 74, "base1b" }, { 9, "d_room" } };
+	host::RainModule newer, plain, fresh;
+	host::RainAsk light, five;
+
+	newer.index = 74;
+	newer.name = "base1b";
+	plain.index = 2;
+	plain.name = "c_room";
+	fresh.index = 9;
+	fresh.name = "d_room";
+	five.intensity = 500;
+
+	size_t changed = 99, left = 99;
+	std::vector<host::RainModule> after = host::RainModules_Pick(read, live, { newer }, true, light, &changed, &left);
+
+	Check(changed == 0 && left == 1 && after.size() == 1 && after[0].index == 2, "Add Flag on its module: no second record for it, left as it is (1), the rest as it was");
+	after = host::RainModules_Pick(read, live, { newer }, false, light, &changed, &left);
+	Check(changed == 0 && left == 1 && after.size() == 1, "Remove Flag on it: its rain isn't taken away without a word: left as it is (1)");
+	after = host::RainModules_Pick(read, live, { plain, newer, fresh }, true, five, &changed, &left);
+	Check(changed == 2 && left == 1 && after.size() == 2 && after[0].index == 2 && after[0].intensity == 500 && after[1].index == 9,
+	      "Every room... (three picked): the two the editor reads ticked at 5.00, the version 4's module left as it is, no number twice");
+
+	// SAVED WITHOUT TOUCHING ITS RAIN: what the editor writes keeps the version 4 record byte for byte, in its place
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ v4, Rain(2, "c_room") })) });
+	Bytes out;
+	std::string why;
+
+	Check(host::RainModules_ToImage(level, after, &out, &why) == host::RainResult::Done && std::search(out.begin(), out.end(), v4.begin(), v4.end()) != out.end(),
+	      "the rain written again: the version 4 record is still there, byte for byte");
+}
+
+// THE WIND, AS BYTES (avpx_rain.h): AVPXRAIN version 3 read as AvPx reads it, a room with no wind of its own kept as version 2 byte for byte (AvPx gives it its own
+// old drift, which version 3 can't say), a room given a wind written as version 3, the pick asked a wind, and the wind as typed in the window. Added 2026-12-01 by
+// Melanikus (Vasquez)
+static void TheWind()
+{
+	printf("THE WIND: AVPXRAIN version 3, as bytes\n");
+
+	host::RainRead read;
+	Bytes const water = GoodWater();
+
+	// READ: version 3 at its own wind; versions 1 and 2 have none of their own
+	Check(host::RainModules_FromImage(Level({ Header(), Chunk("AVPXDATA", Join({ water, Rain(2, "c_room"), RainV2(4, "e_room", 500), RainV3(6, "g_room", 730, 90,
+		15) })) }), &read) && read.modules.size() == 3 && read.kept.empty() && read.newer.empty(), "versions 1, 2 and 3 side by side: all three read, nothing kept");
+	Check(read.modules.size() == 3 && read.modules[2].index == 6 && read.modules[2].name == "g_room" && read.modules[2].intensity == 730 &&
+		read.modules[2].windDirection == 90 && read.modules[2].windLean == 15, "version 3 reads its intensity and its wind: 7.30, toward 90 degrees, leaning 15");
+	Check(read.modules.size() == 3 && read.modules[0].windLean == host::kRainNoWind && read.modules[0].windDirection == 0 &&
+		read.modules[1].windLean == host::kRainNoWind && read.modules[1].windDirection == 0, "versions 1 and 2 read with no wind of their own (AvPx's own drift)");
+
+	// its edges read as they are; past them AvPx rains it straight down, so the editor keeps the record unread and leaves its module as it is, in words
+	struct Wind
+	{
+		int32_t direction, lean;
+		bool real;   // false: kept unread, its module in newer
+	};
+	Wind const winds[] = { { 0, 0, true }, { 359, 30, true }, { 0, 30, true }, { 359, 0, true }, { 180, 1, true }, { 360, 10, false }, { -1, 10, false },
+		{ 90, 31, false }, { 90, -1, false }, { 2147483647, 5, false }, { 90, -2147483647 - 1, false } };
+
+	for (Wind const &w : winds)
+	{
+		bool const took = host::RainModules_FromImage(Level({ Chunk("AVPXDATA", RainV3(4, "e_room", 500, w.direction, w.lean)) }), &read);
+		std::string const what = "version 3 toward " + std::to_string(w.direction) + ", leaning " + std::to_string(w.lean);
+
+		if (w.real)
+		{
+			Check(took && read.modules.size() == 1 && read.kept.empty() && read.newer.empty() && read.modules[0].intensity == 500 &&
+				read.modules[0].windDirection == w.direction && read.modules[0].windLean == w.lean, what + ": read as it is");
+		}
+		else
+		{
+			Check(took && read.modules.empty() && read.kept.size() == 1 && Has(read.kept, "rains it straight down") && read.newer.size() == 1 &&
+				read.newer[0].index == 4 && read.newer[0].name == "e_room", what + ": AvPx rains it straight down: kept unread, its module left as it is, in words");
+		}
+	}
+
+	// the wrong size for version 3, and version 3 cut to version 2's size
+	Bytes v3Long = RainV3(4, "e_room", 500, 90, 15);
+
+	AddInt(&v3Long, 0);
+	memcpy(v3Long.data() + 8, "\x64\x00\x00\x00", 4);   // its size: 100
+	Bytes v3Short = RainV3(4, "e_room", 500, 90, 15);
+
+	v3Short.resize(88);
+	memcpy(v3Short.data() + 8, "\x58\x00\x00\x00", 4);   // its size: 88, a version 3 with no room for its wind
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ v3Long })) }), &read) && read.modules.empty() && Has(read.kept, "where version 3 is 96"),
+		"a version 3 of 100 bytes: the wrong size, kept");
+	Check(host::RainModules_FromImage(Level({ Chunk("AVPXDATA", Join({ v3Short })) }), &read) && read.modules.empty() && Has(read.kept, "where version 3 is 96"),
+		"a version 3 of version 2's 88 bytes: the wrong size, kept");
+
+	// WRITTEN BACK AS READ, NO BYTE CHANGED: a version 2 rain (no wind of its own), a version 3 rain, and a version 3 whose wind AvPx rains straight down
+	Bytes const both = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ water, RainV2(4, "e_room", 500), RainV3(6, "g_room", 730, 270, 30),
+		RainV3(8, "h_room", 244, 400, 10) })) });
+	Bytes out;
+	std::string why;
+
+	Check(host::RainModules_FromImage(both, &read) && read.modules.size() == 2 && read.newer.size() == 1 && host::RainModules_ToImage(both, read.modules, &out, &why) ==
+		host::RainResult::Done && out == both, "version 2, version 3 and a held-back version 3 written back as read: not a byte changed (version 2 stays version 2)");
+
+	// WHAT IS WRITTEN: a room given a wind is version 3, 96 bytes; the same room with none is version 2, 88, as it always was
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ water, Rain(2, "c_room") })) });
+	host::RainModule m;
+
+	m.index = 2;
+	m.name = "c_room";
+	m.intensity = 730;
+	m.windDirection = 270;
+	m.windLean = 30;
+
+	host::AvpxBlock block;
+	Bytes field(64, 0);
+
+	memcpy(field.data(), "c_room", 6);
+	Check(host::RainModules_ToImage(level, { m }, &out, &why) == host::RainResult::Done && host::AvpxData_FromImage(out, &block) && block.records.size() == 2 &&
+		block.records[0].bytes == water, "the rain given a wind is written, the water kept byte for byte in its place");
+
+	Bytes const r3 = block.records.size() == 2 ? block.records[1].bytes : Bytes();
+
+	Check(r3.size() == host::kRainV3RecordBytes && host::kRainV3RecordBytes == 96 && memcmp(r3.data(), "AVPXRAIN", 8) == 0 && IntAt(r3, 8) == 96 &&
+		IntAt(r3, 12) == 3 && IntAt(r3, 16) == 2 && memcmp(r3.data() + 20, field.data(), 64) == 0 && IntAt(r3, 84) == 730 && IntAt(r3, 88) == 270 &&
+		IntAt(r3, 92) == 30, "a room given a wind is version 3, 96 bytes: AVPXRAIN, 96, 3, its number, its name, 730, then 270 and 30");
+
+	host::RainModule still = m;
+
+	still.windLean = 0;
+	still.windDirection = 45;
+
+	Check(host::RainModules_ToImage(level, { still }, &out, &why) == host::RainResult::Done && host::AvpxData_FromImage(out, &block) &&
+		block.records.size() == 2 && block.records[1].bytes.size() == 96 && IntAt(block.records[1].bytes, 12) == 3 && IntAt(block.records[1].bytes, 88) == 45 &&
+		IntAt(block.records[1].bytes, 92) == 0, "a lean of 0 is a wind too (straight down): version 3, toward 45, leaning 0");
+
+	host::RainModule none = m;
+
+	none.windDirection = 0;
+	none.windLean = host::kRainNoWind;
+	Check(host::RainModules_ToImage(level, { none }, &out, &why) == host::RainResult::Done && host::AvpxData_FromImage(out, &block) &&
+		block.records.size() == 2 && block.records[1].bytes == RainV2(2, "c_room", 730), "the room with no wind of its own is version 2, 88 bytes, as it always was");
+
+	// NEVER WRITTEN: a wind AvPx would rain straight down, and "no wind" said two ways
+	Wind const refused[] = { { 360, 10, false }, { -1, 10, false }, { 90, 31, false }, { 90, -2, false }, { 90, host::kRainNoWind, false } };
+
+	for (Wind const &w : refused)
+	{
+		host::RainModule bad = m;
+
+		bad.windDirection = w.direction;
+		bad.windLean = w.lean;
+		Check(!host::RainModule_Usable(bad) && host::RainModules_ToImage(level, { bad }, &out, &why) == host::RainResult::NotUsable,
+			"a wind toward " + std::to_string(w.direction) + ", leaning " + std::to_string(w.lean) + " is never written");
+	}
+
+	// THE PICK ASKED A WIND (RainModules_Pick on RainAsk, Frost's ask of 12-01): a room read from version 3 ticked again as it is changes nothing; the same
+	// intensity with another wind is a change; no wind asked takes its wind away (version 2 again); Remove Flag takes the room's rain, its wind with it
+	host::RainRead windRead;
+	std::map<int32_t, std::string> const live = { { 74, "base1b" } };
+	host::RainModule base;
+	host::RainAsk same;
+
+	base.index = 74;
+	base.name = "base1b";
+	same.intensity = 100000;
+	same.windDirection = 135;
+	same.windLean = 30;
+	Check(host::RainModules_FromImage(Level({ Header(), Chunk("AVPXDATA", RainV3(74, "base1b", 100000, 135, 30)) }), &windRead) && windRead.modules.size() == 1,
+		"his StrandedWeather's base1b, version 3 at 1000 toward 135 leaning 30, is read");
+
+	size_t changed = 99, left = 99;
+	std::vector<host::RainModule> after = host::RainModules_Pick(windRead, live, { base }, true, same, &changed, &left);
+
+	Check(changed == 0 && left == 0 && after.size() == 1 && after[0].windDirection == 135 && after[0].windLean == 30, "ticked again as it is: nothing changes");
+
+	host::RainAsk turned = same;
+
+	turned.windDirection = 90;
+	after = host::RainModules_Pick(windRead, live, { base }, true, turned, &changed, &left);
+	Check(changed == 1 && after.size() == 1 && after[0].intensity == 100000 && after[0].windDirection == 90 && after[0].windLean == 30,
+		"the same intensity with another wind: a change, the wind as asked");
+
+	host::RainAsk calm = same;
+
+	calm.windDirection = 0;
+	calm.windLean = host::kRainNoWind;
+	after = host::RainModules_Pick(windRead, live, { base }, true, calm, &changed, &left);
+	Check(changed == 1 && after.size() == 1 && after[0].windLean == host::kRainNoWind && after[0].windDirection == 0, "no wind asked: its wind taken away, AvPx's own drift");
+	after = host::RainModules_Pick(windRead, live, { base }, false, same, &changed, &left);
+	Check(changed == 1 && after.empty(), "Remove Flag: its rain goes, its wind with it");
+
+	// THE WIND AS TYPED (the window): both empty is no wind of its own; else whole degrees, digits only, 0 to 359 and 0 to 30
+	struct Typed
+	{
+		char const *direction, *lean;
+		int32_t readDirection, readLean;   // readLean -2: refused
+	};
+	Typed const typed[] = { { "", "", 0, host::kRainNoWind }, { "90", "15", 90, 15 }, { "0", "0", 0, 0 }, { "359", "30", 359, 30 }, { "007", "05", 7, 5 },
+		{ "360", "10", 0, -2 }, { "90", "31", 0, -2 }, { "90", "", 0, -2 }, { "", "15", 0, -2 }, { "-1", "5", 0, -2 }, { "90", "-5", 0, -2 }, { "9 0", "5", 0, -2 },
+		{ "90.5", "5", 0, -2 }, { "90", "1,5", 0, -2 }, { "0090", "5", 0, -2 }, { "abc", "1", 0, -2 }, { " 90", "5", 0, -2 }, { "90", "5 ", 0, -2 } };
+
+	for (Typed const &t : typed)
+	{
+		int32_t direction = 123, lean = 123;
+		bool const took = host::RainWind_Read(t.direction, t.lean, &direction, &lean);
+		std::string const what = std::string("\"") + t.direction + "\", \"" + t.lean + "\" ";
+
+		Check(t.readLean == -2 ? !took : (took && direction == t.readDirection && lean == t.readLean),
+			what + (t.readLean == -2 ? "is refused" : "reads as " + std::to_string(t.readDirection) + ", " + std::to_string(t.readLean)));
+	}
+
+	Check(host::RainWind_Words(0, host::kRainNoWind) == "AvPx's own drift" && host::RainWind_Words(45, 0) == "straight down" &&
+		host::RainWind_Words(90, 15) == "toward 90 degrees, leaning 15", "its words: AvPx's own drift, straight down, toward 90 degrees, leaning 15");
+}
+
 int main()
 {
 	TheBlock();
 	TheWater();
 	TheRain();
+	TheRainsWind();
+	TheWind();
 
 	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
 	return checksFailed == 0 ? 0 : 1;
