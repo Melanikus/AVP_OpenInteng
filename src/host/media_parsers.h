@@ -78,6 +78,12 @@ namespace host
 		std::wstring module;
 	};
 
+	// THE ORDER ChooseDecoder tries the offered decoders in (the AC-3 refusal of 2026-12-01: Dietrich's option, Bishop's ruling, Tao 1): moduleKnown[i] when decoder
+	// i's module can be judged by its file before it is made (its CLSID's registered module). Every such one first, in Windows' order, then the rest, in Windows'
+	// order (a Store decoder has no CLSID, so it can be judged only once made, its code loaded). Once one is kept, every other is let go unmade, so a Store decoder's
+	// code is loaded only when no decoder judged by its file was kept. Indexes into the offered list
+	std::vector<size_t> MediaParsers_DecoderOrder(std::vector<bool> const &moduleKnown);
+
 	// THE DECODER, chosen by the editor, never by Media Foundation (Bishop 2, 11-22: a codec pack's decoder of higher merit would otherwise parse the codec's
 	// headers in SetInputType before any check): every decoder Windows offers for `native` (MFTEnumEx: synchronous, sorted, no hardware, no process-local ones),
 	// in that order; one whose registered module isn't Microsoft's is passed over unmade; one made is kept only if its code and everything its making and its

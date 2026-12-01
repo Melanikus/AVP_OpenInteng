@@ -21,6 +21,7 @@ typedef std::function<void(uint32_t index, uint8_t *pixels)> TestClipPainter;
 void TestClip_Fill(uint8_t *pixels, uint32_t width, uint32_t fromRow, uint32_t toRow, uint8_t r, uint8_t g, uint8_t b);
 
 // A video made with Media Foundation's sink writer (the container from the name's ending: .mp4 or .wmv), `frames` frames at `fps` a second, painted by `paint`;
-// with `tone`, a 440 Hz tone, stereo, 44100 Hz, as AAC, over the whole length. Media Foundation must be started (MFStartup). False with the step that failed in *why
+// with `tone`, a 440 Hz tone, stereo, over the whole length, in `soundFormat`: AAC at 44100 Hz, or Dolby AC-3 (MFAudioFormat_Dolby_AC3) at 48000 Hz, the rate Windows'
+// AC-3 encoder takes. Media Foundation must be started (MFStartup). False with the step that failed in *why (a Windows with no encoder for the format fails there)
 bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t width, uint32_t height, uint32_t fps, uint32_t frames, bool tone, TestClipPainter const &paint,
-	std::string *why);
+	std::string *why, GUID const &soundFormat = MFAudioFormat_AAC);

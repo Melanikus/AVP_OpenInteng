@@ -298,6 +298,19 @@ int main()
 			Check(registeredCounts && !host::MediaParsers_CountsAsParser(driver, false), "a registered parser's file counts; a graphics driver's, registered as none, doesn't");
 		}
 
+		// THE ORDER DECODERS ARE TRIED IN (the AC-3 refusal of 12-01: Dietrich's option, Bishop's ruling): every one whose module is judged by its file first, in Windows'
+		// order, then the ones judged only once made (a Store decoder: no CLSID), so where a registered Microsoft decoder takes the stream no Store decoder's code is
+		// ever loaded. Windows offers Dolby's unsigned Store decoder first for AC-3 on the team's PC, then two registered ones (roots-2026-11-22.txt): no, yes, yes
+		{
+			std::vector<size_t> const ac3 = host::MediaParsers_DecoderOrder({ false, true, true });
+			std::vector<size_t> const allKnown = host::MediaParsers_DecoderOrder({ true, true }), noneKnown = host::MediaParsers_DecoderOrder({ false, false });
+			bool const noneOffered = host::MediaParsers_DecoderOrder({}).empty();
+
+			Check(ac3 == std::vector<size_t>({ 1, 2, 0 }), "a Store decoder offered first, then two registered ones: the registered ones tried first, the Store one last");
+			Check(allKnown == std::vector<size_t>({ 0, 1 }) && noneKnown == std::vector<size_t>({ 0, 1 }) && noneOffered,
+				"all registered, or all Store ones (HEVC, AV1, VP9 come only from the Store): Windows' own order; none offered: none tried");
+		}
+
 		// (Dietrich's M1 of 11-22, MediaParsers_OfferIsChosen, is gone with the reader's decoder factory it held: card 2c, the editor drives the decoder itself,
 		// so no decoder is registered for the reader to make.)
 

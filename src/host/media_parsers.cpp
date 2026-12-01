@@ -1088,6 +1088,29 @@ namespace
 	}
 }
 
+// TWO PASSES OVER WINDOWS' ORDER (the AC-3 refusal of 2026-12-01: Dietrich's option, Bishop's ruling, Tao 1): first every decoder whose module is judged by its
+// file before it is made, then the ones that can be judged only once made. On the team's PC that order changes for 4 of the 32 formats the editor takes (measured
+// 12-01): AC-3 and Dolby Digital Plus (Dolby's own unsigned Store decoder was offered first; Microsoft's registered DolbyDecMFT.dll, which was chosen after it
+// anyway, is now tried first, so Dolby's code is never loaded), and MPEG-2 and MPEG-1 (Windows' own registered msmpeg2vdec.dll is tried before Microsoft's Store
+// extension)
+std::vector<size_t> host::MediaParsers_DecoderOrder(std::vector<bool> const &moduleKnown)
+{
+	std::vector<size_t> order;
+
+	for (int pass = 0; pass < 2; pass++)
+	{
+		for (size_t i = 0; i < moduleKnown.size(); i++)
+		{
+			if (moduleKnown[i] == (pass == 0))
+			{
+				order.push_back(i);
+			}
+		}
+	}
+
+	return order;
+}
+
 bool host::MediaParsers_ChooseDecoder(IMFMediaType *native, IMFTransform **decoder, std::string *why, std::string *said, MediaParsersDecoderName *chosen)
 {
 	*decoder = nullptr;
@@ -1120,7 +1143,29 @@ bool host::MediaParsers_ChooseDecoder(IMFMediaType *native, IMFTransform **decod
 	std::map<std::wstring, Judged> seen;
 	bool kept = false;
 
-	for (UINT32 i = 0; SUCCEEDED(listed) && i < count; i++)
+	// each offered decoder's module when it can be judged by its file before it is made (its CLSID's registered module); "" when it can't (a Store decoder: no CLSID)
+	std::vector<std::wstring> modules((size_t)(SUCCEEDED(listed) ? count : 0));
+	std::vector<bool> moduleKnown(modules.size(), false);
+
+	for (size_t i = 0; i < modules.size(); i++)
+	{
+		GUID clsid = GUID_NULL;
+
+		offered[i]->GetGUID(MFT_TRANSFORM_CLSID_Attribute, &clsid);
+
+		if (clsid != GUID_NULL)
+		{
+			wchar_t text[64] = {};
+
+			StringFromGUID2(clsid, text, 64);
+			modules[i] = ModuleOfClsid(text);
+		}
+
+		moduleKnown[i] = !modules[i].empty();
+	}
+
+	// in MediaParsers_DecoderOrder's order; once one is kept, every other is let go unmade
+	for (size_t const i : MediaParsers_DecoderOrder(moduleKnown))
 	{
 		IMFActivate *const one = offered[i];
 
@@ -1138,30 +1183,21 @@ bool host::MediaParsers_ChooseDecoder(IMFMediaType *native, IMFTransform **decod
 		std::string const shown = friendly.empty() ? std::string("a decoder") : Narrow(friendly);
 
 		// a registered module is judged on its file BEFORE the decoder is made; a Store decoder has none to look up (no CLSID), and is judged once made
-		if (clsid != GUID_NULL)
+		if (moduleKnown[i])
 		{
-			wchar_t text[64] = {};
+			Judged const judged = Judge(modules[i], &seen);
 
-			StringFromGUID2(clsid, text, 64);
-
-			std::wstring const module = ModuleOfClsid(text);
-
-			if (!module.empty())
+			if (!judged.microsoft)
 			{
-				Judged const judged = Judge(module, &seen);
+				passedOver += (passedOver.empty() ? "" : "; ") + shown + ": " + judged.why;
 
-				if (!judged.microsoft)
+				if (said)
 				{
-					passedOver += (passedOver.empty() ? "" : "; ") + shown + ": " + judged.why;
-
-					if (said)
-					{
-						*said += "passed over, never made: " + shown + " " + Line(module, judged) + "\n";
-					}
-
-					one->Release();
-					continue;
+					*said += "passed over, never made: " + shown + " " + Line(modules[i], judged) + "\n";
 				}
+
+				one->Release();
+				continue;
 			}
 		}
 
