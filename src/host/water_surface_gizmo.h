@@ -118,4 +118,15 @@ namespace host
 
 	// A drag of worldMm millimetres in the surface's units (over the scale, to the nearest), held within kWaterMostPlace; 0 for a scale or a number that is no use
 	int32_t WaterGizmo_FileStep(double worldMm, double scale);
+
+	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry, right now
+	// the diamond only moves the plane horizontally never vertically"). The height a dragged surface takes from what the mouse is over, in the world's millimetres:
+	// a MODULE's face (level geometry: moduleHit; an object or nothing gives none) that is a FLOOR, its normal turned toward the camera and within 45 degrees of up
+	// (y grows downwards; the editor's own floor rule, Waypoint mode's waypoint_pick.cpp WaypointPick_IsFloor), gives the height of the point under the mouse on it,
+	// kWaterSnapAbove above it. A wall's or a steep slope's point slides up and down it as the mouse moves, and a ceiling is no place for water: those give none.
+	// The height is held inside the level's box in y (levelTop..levelBottom, when haveBox: the reader leaves out a surface whose height is outside the level), and
+	// *held says so. False (*y untouched) when nothing gives a height: the surface keeps the height it has. Every sum in 64 bits or doubles
+	int32_t const kWaterSnapAbove = 500;   // 0.5 m
+	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, bool *held);
 }

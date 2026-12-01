@@ -210,4 +210,137 @@ namespace model
 	{
 		return "message" + std::to_string((long long)number) + ".smk";
 	}
+
+	bool SmkFile_Check(uint8_t const *bytes, size_t size, SmkContents *out, std::string *why, SmkCheckProgress const &progress)
+	{
+		SmkHeader header;
+		SmkRead const read = SmkHeader_Read(bytes, size, &header);
+
+		auto const refused = [&](std::string const &words) {
+			if (why)
+			{
+				*why = words;
+			}
+
+			return false;
+		};
+
+		if (read != SmkRead::Read)
+		{
+			return refused(read == SmkRead::TooShort ? "too short for a Smacker header (" + std::to_string((unsigned long long)size) + " bytes)" :
+				read == SmkRead::NotSmacker ? "not a Smacker film (it starts with no SMK2 or SMK4)" : "its header gives a size or a frame count no film has");
+		}
+
+		// THE TABLES: a size and a type for each frame (one more with a ring frame, flag 1), then the trees; each lies inside the file
+		uint64_t const frames = header.frames;
+		uint64_t const listed = frames + ((header.flags & 1u) ? 1u : 0u);
+		uint64_t const treeBytes = U32(bytes + 52);
+		uint64_t at = kSmkHeaderBytes + listed * 5u + treeBytes;
+
+		if (at > size)
+		{
+			return refused("its frame table and trees (" + std::to_string((unsigned long long)at) + " bytes) run past the file's end (" + std::to_string((unsigned long long)size) +
+				" bytes): the film is cut short");
+		}
+
+		uint8_t const *const sizes = bytes + kSmkHeaderBytes;
+		uint8_t const *const types = sizes + listed * 4u;
+		SmkContents seen;
+
+		for (uint64_t f = 0; f < listed; f++)
+		{
+			uint64_t const frameBytes = U32(sizes + f * 4u) & ~(uint32_t)3;   // the low two bits are the frame's own flags
+			uint64_t const end = at + frameBytes;
+			std::string const which = "frame " + std::to_string((unsigned long long)(f + 1)) + " of " + std::to_string((unsigned long long)listed);
+
+			if (end > size)
+			{
+				return refused(which + " runs past the file's end (" + std::to_string((unsigned long long)end) + " of " + std::to_string((unsigned long long)size) +
+					" bytes): the film is cut short");
+			}
+
+			uint8_t const type = types[f];
+			uint64_t inside = at;
+
+			// the palette: its first byte times 4 is its length, that byte included; 0 is no length a palette can have
+			if (type & 1u)
+			{
+				uint64_t const paletteBytes = inside < end ? (uint64_t)bytes[inside] * 4u : 0u;
+
+				if (paletteBytes == 0 || inside + paletteBytes > end)
+				{
+					return refused(which + ": its palette runs past the frame");
+				}
+
+				inside += paletteBytes;
+			}
+
+			// the sound packets, one for each track its type names (bits 1 to 7): a length that counts its own 4 bytes, then, compressed, the bytes it unpacks to
+			for (int t = 0; t < kSmkTracks; t++)
+			{
+				if (!(type & (2u << t)))
+				{
+					continue;
+				}
+
+				if (!header.tracks[t].present)
+				{
+					return refused(which + ": a sound packet for track " + std::to_string(t) + ", which the header has none of");
+				}
+
+				uint64_t const least = header.tracks[t].compressed ? 8u : 4u;
+
+				if (inside + 4u > end)
+				{
+					return refused(which + ": its sound packet of track " + std::to_string(t) + " runs past the frame");
+				}
+
+				uint64_t const packetBytes = U32(bytes + inside);
+
+				if (packetBytes < least || inside + packetBytes > end)
+				{
+					return refused(which + ": its sound packet of track " + std::to_string(t) + " says " + std::to_string((unsigned long long)packetBytes) +
+						" bytes, which its frame can't hold");
+				}
+
+				uint64_t const unpacked = header.tracks[t].compressed ? U32(bytes + inside + 4u) : packetBytes - 4u;
+				uint64_t const largest = U32(bytes + 24u + 4u * (uint32_t)t);
+
+				if (unpacked > largest)
+				{
+					return refused(which + ": its sound packet of track " + std::to_string(t) + " unpacks to " + std::to_string((unsigned long long)unpacked) +
+						" bytes, more than the film's largest (" + std::to_string((unsigned long long)largest) + "): the header says less than the film holds");
+				}
+
+				if (t == 0)
+				{
+					seen.soundPackets++;
+					seen.soundBytes += unpacked;
+				}
+
+				inside += packetBytes;
+			}
+
+			at = end;
+
+			if (f < frames && progress && !progress((uint32_t)(f + 1), (uint32_t)frames, seen.soundBytes))
+			{
+				return refused("stopped");
+			}
+		}
+
+		if (at != size)
+		{
+			return refused(std::to_string((unsigned long long)(size - at)) + (size - at == 1 ? " byte" : " bytes") + " past its last frame: the header says less than the file holds");
+		}
+
+		seen.frames = (uint32_t)frames;
+
+		if (out)
+		{
+			*out = seen;
+		}
+
+		return true;
+	}
 }

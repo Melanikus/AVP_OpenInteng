@@ -3710,6 +3710,11 @@ void ExitTheMode()
 	// the video: OnScreenChanged)
 	if (host::VideoModeScreen_Is(barScreen))
 	{
+		if (host::VideoModeScreen_HoldTheLeave([]() { ExitTheMode(); }))
+		{
+			return;   // a film being saved: asked first, and the exit goes ahead once it has ended (video_mode_screen.h)
+		}
+
 		LeaveTheMode("", false);
 		return;
 	}
@@ -10069,6 +10074,13 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			}
 			return 0;
 		case WM_CLOSE:
+			// A film being saved on the Video screen holds the close: asked first, and the editor closes once the save has ended (video_mode_screen.h; the owner's
+			// Blind Melon film, 2026-11-30)
+			if (host::VideoModeScreen_Is(barScreen) && host::VideoModeScreen_HoldTheLeave([]() { running = false; bRunning = false; }))
+			{
+				return 0;
+			}
+
 			// The game's own wait for a lost device (R_BeginScene, d3_func.cpp:352) pumps the messages and ends only on !bRunning, so
 			// closing the window has to say so to the game as well, or the editor would never close while the device was lost.
 			// (Modified 2026-11-14 by Melanikus (Dietrich), F3.)
@@ -15118,8 +15130,13 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 // their loops played whatever sample took those numbers (MEASURED on Derelict: its SIREN.WAV x 2 and BrokenLight02.wav became wil_pulse_rifle_ready.wav x 2
 // and Ed_Sadar_reload.wav at the first placement), their OpenAL sources left on freed buffers (the owner's log: about 320 AL_INVALID_OPERATION a sitting),
 // and their next let-go (LoseSound) worked on freed sound data: a memory-safety bug (Tao 1). In every published alpha too (0 to 5)
+// THE FILM PREVIEW FIRST (Dietrich 2026-11-30, Bishop's order on the owner's "the audio just died and video kept going"): Video mode's or a Message window's
+// preview plays its sound from an OpenAL source of its own, made in the game's sound system, which TrackPlay_EndSounds ends below. Left playing, its picture
+// went on with its source and buffers gone with that sound system: silent (acceptance-film-preview-reopen). A screen change already stopped it first; a
+// close (the level opened again, the program's end) didn't.
 void LetGoOfTheLevelsSounds()
 {
+	host::FmvPreview_Stop();
 	host::SoundGame_PreviewStop();
 	host::PlacedSounds_LetGo();
 	host::HierarchySounds_LetGo();   // (they play only while the hierarchy view is shown, when the view never reloads, and are synced each frame then)
@@ -15750,6 +15767,7 @@ int main(int, char **)
 	FloorIsLavaAsked = 0;
 	host::AutoPlotGrid_ProbeLoad(layoutSettingsFile);   // the harness's AutoPlotProbe=1
 	viewObjectsProbe = GetPrivateProfileIntA("Editor", "ViewObjectsProbe", 0, layoutSettingsFile) == 1;   // the harness's viewobjects field (SayTheViewsPlacedObjects)
+	host::VideoMode_SetSaveHoldMs((int64_t)(int32_t)GetPrivateProfileIntA("Editor", "FilmSaveHoldMs", 0, layoutSettingsFile));   // the harness's FilmSaveHoldMs (video_mode.h)
 	host::AutoPlotClosers_Load(layoutSettingsFile);   // the gap closers' switch (autoplot_closers.h): AutoPlotClosers=1, a scored candidate, off unless asked
 	host::AutoPlot_SetShown(GetPrivateProfileIntA("Editor", "AutoPlot", 0, layoutSettingsFile) == 1);   // the owner's "hide auto pilot" (11-19): Waypoint's Auto-plot items only with AutoPlot=1 (autoplot_switch.h)
 	host::PlotPreview_SetOn(GetPrivateProfileIntA("Editor", "PlotPreview", 1, layoutSettingsFile) != 0);   // THE PLOT'S PREVIEW: on unless the ini says 0 (Frost's timing)
@@ -16123,6 +16141,7 @@ int main(int, char **)
 			TranslateMessage(&message);
 			DispatchMessageA(&message);
 		}
+		host::VideoModeScreen_TakeTheLeave();   // a leave that waited for a film being saved goes ahead once it has ended (video_mode_screen.h)
 		if (!running)
 		{
 			break;

@@ -3,11 +3,13 @@
 //
 // ONE WORKER, ONE JOB AT A TIME. A job (a load, a read again for another fit, or a film made for Preview or Save) runs on its own thread with copies of what it needs, and
 // says how far it is in an atomic; the editor's thread takes its end in VideoMode_Frame and only then touches what it made. The editor's thread never waits on a job but
-// when the mode is left (the job is told to stop first: the read's progress answers false, VideoImportResult::Stopped). The encoder is called by one job at a time.
+// when the mode is left: a load or a preview is told to stop first (the read's progress answers false, VideoImportResult::Stopped); a SAVE is waited for whole and put
+// in place (modified 2026-11-30 by Melanikus (Vasquez), the owner's Blind Melon film: the save's safeguard, video_mode.h). The encoder is called by one job at a time.
 #include "video_mode.h"
 
 #include <stdio.h>
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <stdexcept>
@@ -62,7 +64,32 @@ namespace
 		std::vector<uint8_t> still;               // Load
 		uint32_t stillWidth = 0, stillHeight = 0;
 		std::vector<uint8_t> smk;                 // Make
+
+		// SAVE (video_mode.h, THE SAVE'S SAFEGUARD): where the film goes, the part written beside it, and the backup folder, set before the job starts; what the part
+		// was read back to hold, set by the job; the part is put in place by the editor's thread (Finish), or taken away by the job when it ends any other way
+		std::string filmName;                     // "message277.smk"
+		std::wstring filmPath, partPath, backupFolder;
+		model::SmkContents checked;
+		// how far a save is, for the % view's words: written by the job, read by the editor's thread each frame (SaveStep, the frames and the sound read back)
+		std::atomic<int32_t> step{ 0 };
+		std::atomic<uint32_t> checkedFrames{ 0 }, allFrames{ 0 };
+		std::atomic<uint64_t> checkedSound{ 0 }, allSound{ 0 };
 	};
+
+	// A save's steps, as its % view says them (SaveProgressWords)
+	enum class SaveStep : int32_t
+	{
+		Encoding = 0,   // the encoder at work (it gives no count of its own: one call)
+		Writing,        // the film written beside its place
+		Checking,       // read back from the disk, frame by frame
+		Placing,        // checked: waiting for the editor's thread to put it in place
+	};
+
+	// FOR THE UNIT TEST ONLY (VideoMode_SetSaveStepWatch): set only while no job runs, read by the job's worker
+	std::function<void(char const *step)> saveStepWatch;
+
+	// FOR THE HARNESS ONLY (VideoMode_SetSaveHoldMs): set once at the editor's start, read by the job's worker
+	std::atomic<int32_t> saveHoldMs{ 0 };
 
 	host::VideoModeView view;
 	std::string sayWords;   // the status line's words (statusWords copies them)
@@ -103,6 +130,12 @@ namespace
 			{
 				worker.join();
 			}
+
+			// a save that ended here was never put in place (VideoMode_Leave puts one there): its part is taken away, so no half of a film is left beside it
+			if (job && !job->partPath.empty())
+			{
+				DeleteFileW(job->partPath.c_str());
+			}
 		}
 	} workerEnd;
 
@@ -139,6 +172,177 @@ namespace
 		view.cutWords = "from " + Seconds(view.fromSeconds) + " to " + Seconds(view.toSeconds) + ": " + Seconds((double)(to - from) / host::kVideoImportFramesPerSecond) + ", " +
 			std::to_string((long long)(to - from)) + " frames";
 		view.volumeWords = host::VideoMake_VolumeWords(false, view.volumeDb);
+	}
+
+	// A file's bytes, read whole (a film the job wrote, read back); false with words
+	bool ReadBack(std::wstring const &path, std::vector<uint8_t> *bytes, std::string *why)
+	{
+		HANDLE const file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		LARGE_INTEGER size = {};
+
+		if (file == INVALID_HANDLE_VALUE)
+		{
+			*why = "Windows won't open it (error " + std::to_string((unsigned long)GetLastError()) + ")";
+			return false;
+		}
+
+		// a film this editor made is at most what its encoder can write in memory: far under 2 GB in a 32-bit editor, so the size fits a size_t
+		bool good = GetFileSizeEx(file, &size) && size.QuadPart >= 0 && (unsigned long long)size.QuadPart <= (unsigned long long)INT32_MAX;
+
+		if (good)
+		{
+			bytes->assign((size_t)size.QuadPart, 0);
+		}
+
+		size_t done = 0;
+
+		while (good && done < bytes->size())
+		{
+			DWORD const ask = (DWORD)(bytes->size() - done > (1u << 24) ? (1u << 24) : bytes->size() - done);
+			DWORD got = 0;
+
+			good = ReadFile(file, bytes->data() + done, ask, &got, nullptr) && got == ask;
+			done += got;
+		}
+
+		CloseHandle(file);
+
+		if (!good)
+		{
+			*why = "Windows didn't read it whole";
+		}
+
+		return good;
+	}
+
+	// The save's % view, in words (VideoModeView::progressWords)
+	std::string SaveProgressWords(Job const &j)
+	{
+		switch ((SaveStep)j.step.load())
+		{
+			case SaveStep::Encoding:
+				return "encoding the film (the encoder gives no count of its own)";
+			case SaveStep::Writing:
+				return "writing it beside FMVs\\" + j.filmName;
+			case SaveStep::Checking:
+				return "checking it: frame " + std::to_string((unsigned long long)j.checkedFrames.load()) + " of " + std::to_string((unsigned long long)j.allFrames.load()) +
+					", sound " + model::SmkHeader_SecondsWords((double)j.checkedSound.load() / host::kVideoImportSoundRate) + " of " +
+					model::SmkHeader_SecondsWords((double)j.allSound.load() / host::kVideoImportSoundRate);
+			case SaveStep::Placing:
+				return "checked: putting it in place";
+		}
+
+		return std::string();
+	}
+
+	// THE SAVE'S SAFEGUARD, on the worker (video_mode.h): the film made, written beside its place, read back and checked against what was made: `frames` frames, and
+	// exactly the sound the encoder keeps of `pcmBytes`. Done leaves the checked part for the editor's thread to put in place (Finish); any other end takes the part
+	// away, so the film there stays as it was. The step watch (the unit test's) is told each step
+	void SaveBeside(Job *j, uint32_t frames, uint64_t pcmBytes)
+	{
+		auto const step = [j](SaveStep now, char const *name) {
+			j->step = (int32_t)now;
+
+			if (saveStepWatch)
+			{
+				saveStepWatch(name);
+			}
+		};
+		auto const refused = [j](host::VideoImportResult result, std::string const &words) {
+			DeleteFileW(j->partPath.c_str());
+			j->result = result;
+			j->why = words;
+		};
+
+		j->allFrames = frames;
+		j->allSound = host::VideoMake_FilmSoundBytes(frames, pcmBytes);
+		j->percent = 55;
+		step(SaveStep::Writing, "encoded");
+
+		if (j->stop)
+		{
+			j->result = host::VideoImportResult::Stopped;
+			return;
+		}
+
+		// a part of this editor's own left by a crash is taken away first (its name holds this editor's process id: never another editor's)
+		std::string why;
+
+		DeleteFileW(j->partPath.c_str());
+
+		if (!host::Smk_WriteNew(j->partPath, j->smk, &why))
+		{
+			refused(host::VideoImportResult::BadCall, "Not saved: the film couldn't be written beside FMVs\\" + j->filmName + ": " + why);
+			return;
+		}
+
+		j->percent = 60;
+		step(SaveStep::Checking, "written");
+
+		// the harness's hold (VideoMode_SetSaveHoldMs: 0 for the editor's own), ended at once by a stop
+		for (int32_t waited = 0; waited < saveHoldMs.load() && !j->stop.load(); waited += 10)
+		{
+			Sleep(10);
+		}
+
+		// read back as the game will find it: every frame, then exactly the frames and the sound that were made
+		std::vector<uint8_t> back;
+		model::SmkContents got;
+
+		if (!ReadBack(j->partPath, &back, &why))
+		{
+			refused(host::VideoImportResult::BadCall, "Not saved: the film written beside FMVs\\" + j->filmName + " can't be read back: " + why);
+			return;
+		}
+
+		bool const whole = model::SmkFile_Check(back.data(), back.size(), &got, &why, [j](uint32_t done, uint32_t all, uint64_t sound) {
+			j->checkedFrames = done;
+			j->checkedSound = sound;
+			j->percent = 60 + (int32_t)(39ull * done / (all ? all : 1u));
+			return !j->stop.load();
+		});
+
+		if (!whole)
+		{
+			refused(j->stop ? host::VideoImportResult::Stopped : host::VideoImportResult::BadCall, "Not saved: the film written beside FMVs\\" + j->filmName +
+				" was refused on reading it back: " + why);
+			return;
+		}
+
+		if (got.frames != frames || got.soundBytes != j->allSound.load())
+		{
+			refused(host::VideoImportResult::BadCall, "Not saved: the film read back holds " + std::to_string((unsigned long long)got.frames) + " frames and " +
+				std::to_string((unsigned long long)got.soundBytes) + " bytes of sound, where " + std::to_string((unsigned long long)frames) + " frames and " +
+				std::to_string((unsigned long long)j->allSound.load()) + " were made");
+			return;
+		}
+
+		// and byte for byte the film that was made (Drake's question on 912294c2: the walk and the counts alone don't prove every byte)
+		if (back.size() != j->smk.size() || !std::equal(back.begin(), back.end(), j->smk.begin()))
+		{
+			size_t at = 0;
+
+			while (at < back.size() && at < j->smk.size() && back[at] == j->smk[at])
+			{
+				at++;
+			}
+
+			refused(host::VideoImportResult::BadCall, "Not saved: the film read back differs from the one made from byte " + std::to_string((unsigned long long)at) + " (" +
+				std::to_string((unsigned long long)back.size()) + " bytes read, " + std::to_string((unsigned long long)j->smk.size()) + " made)");
+			return;
+		}
+
+		j->checked = got;
+		j->percent = 99;
+		step(SaveStep::Placing, "checked");
+
+		if (j->stop)
+		{
+			refused(host::VideoImportResult::Stopped, std::string());
+			return;
+		}
+
+		j->result = host::VideoImportResult::Done;
 	}
 
 	// THE JOB'S WORK, on the worker (WorkSafely below runs it)
@@ -209,6 +413,10 @@ namespace
 				j->result = host::VideoImportResult::BadCall;
 				j->why = "Not made: the encoder refused it" + (j->why.empty() ? std::string() : ": " + j->why);
 			}
+			else if (j->saveNumber >= 0)
+			{
+				SaveBeside(j, (uint32_t)sound.frameCount, sound.sound.size());
+			}
 			else
 			{
 				j->result = host::VideoImportResult::Done;
@@ -228,6 +436,12 @@ namespace
 		}
 		catch (std::exception const &)
 		{
+			// a save's part, if it was written, never outlives a job that ended this way (the film there stays as it was)
+			if (!j->partPath.empty())
+			{
+				DeleteFileW(j->partPath.c_str());
+			}
+
 			j->read = host::VideoImportClip();
 			j->source.reset();
 			j->smk.clear();
@@ -367,6 +581,26 @@ namespace
 		}
 
 		view.phase = host::VideoModePhase::Loaded;
+		view.saving = false;
+		view.progressWords.clear();
+
+		// A SAVE STOPPED AFTER ITS LAST STOP CHECK (Stop the save, or Cancel, pressed once it was checked): taken away here, so "the film there stays as it was" always
+		// holds (Drake's NIT 1 on 912294c2: it was put in place, saying Saved). The stop is set on this thread only, so this reads it as it stands
+		if (ended->saveNumber >= 0 && ended->result == host::VideoImportResult::Done && ended->stop.load())
+		{
+			DeleteFileW(ended->partPath.c_str());
+			ended->result = host::VideoImportResult::Stopped;
+		}
+
+		// A SAVE that ended any other way than checked: its part is taken away (by the job, or just above), so the film there is as it was, and said so
+		if (ended->saveNumber >= 0 && ended->result != host::VideoImportResult::Done)
+		{
+			bool const there = GetFileAttributesW(ended->filmPath.c_str()) != INVALID_FILE_ATTRIBUTES;
+			std::string const kept = there ? "FMVs\\" + ended->filmName + " kept as it was" : "no FMVs\\" + ended->filmName + " made";
+
+			Say(ended->result == host::VideoImportResult::Stopped ? "Not saved: stopped; " + kept : (ended->why.empty() ? "Not saved" : ended->why) + "; " + kept);
+			return;
+		}
 
 		if (ended->result != host::VideoImportResult::Done)
 		{
@@ -405,18 +639,23 @@ namespace
 			return;
 		}
 
-		// SAVE: FMVs\message<n>.smk, a film there kept in FMVs\backup\ first (the user said Yes before this job started)
-		std::string const name = model::MessageFmvName(ended->saveNumber);
+		// SAVE: the film the job wrote beside FMVs\message<n>.smk and checked, put in place now (VideoMake_PutInPlace: a film there kept in FMVs\backup\ first; the user
+		// said Yes before this job started), and only then the % at 100
+		std::string const &name = ended->filmName;
 		std::wstring kept;
 		std::string why;
 
-		if (folder.empty() || !host::VideoMake_Save(Wide(folder + name), ended->smk, Wide(folder + "backup"), Stamp(), &kept, &why))
+		if (!host::VideoMake_PutInPlace(ended->partPath, ended->filmPath, ended->backupFolder, Stamp(), &kept, &why))
 		{
 			Say("Not saved: FMVs\\" + name + (why.empty() ? std::string() : ": " + why));
 			return;
 		}
 
-		Say("Saved FMVs\\" + name + ": " + FilmWords(ended->smk) + (kept.empty() ? std::string() : "; the film it replaced is kept in FMVs\\backup") +
+		view.percent = 100;
+		Say("Saved FMVs\\" + name + ", checked: " + std::to_string((unsigned long long)ended->checked.frames) + " frames and " +
+			(ended->checked.soundBytes > 0 ? Seconds((double)ended->checked.soundBytes / host::kVideoImportSoundRate) + " of sound" : std::string("no sound")) +
+			" read back whole: " + FilmWords(ended->smk) +
+			(kept.empty() ? std::string() : "; the film it replaced is kept in FMVs\\backup") +
 			(ended->stockFilm ? "; it took the place of Rebellion's own film, which Steam's \"Verify integrity of game files\" puts back over it" : std::string()));
 	}
 
@@ -442,6 +681,24 @@ namespace
 		next->source = heldClip;
 		next->fromFrame = from;
 		next->toFrame = to;
+
+		// a save's places, fixed before it starts: the film, the part beside it (this editor's own, by its process id) and the backup folder
+		if (saveNumber >= 0)
+		{
+			std::string const folder = FmvsFolder();
+
+			next->filmName = model::MessageFmvName(saveNumber);
+
+			if (folder.empty())
+			{
+				Say("Not saved: FMVs\\" + next->filmName + ": the editor knows no game folder to save it in");
+				return;
+			}
+
+			next->filmPath = Wide(folder + next->filmName);
+			next->partPath = next->filmPath + L".part-" + std::to_wstring((unsigned long long)GetCurrentProcessId());
+			next->backupFolder = Wide(folder + "backup");
+		}
 
 		host::FmvPreview_Stop();
 		Start(std::move(next));
@@ -579,6 +836,8 @@ void host::VideoMode_Frame()
 	if (job)
 	{
 		view.percent = job->percent.load();
+		view.saving = job->kind == JobKind::Make && job->saveNumber >= 0;
+		view.progressWords = view.saving ? SaveProgressWords(*job) : std::string();
 
 		if (job->done)
 		{
@@ -884,7 +1143,14 @@ bool host::VideoMode_PreviewPlayerPath(std::string *folder, std::string *name, s
 
 void host::VideoMode_Leave()
 {
-	if (job)
+	// A FILM BEING SAVED is waited for and taken in as at any other end (Finish: put in place once checked, or its part taken away), so leaving never loses it and
+	// never leaves half of one (the owner's Blind Melon film, 2026-11-30: "Open inteng allows you go quit video mode without all data being written"). Before, the
+	// job was told to stop and thrown away: a film made whole was never written, and nothing said so. A load or a preview is still stopped and let go
+	if (job && job->kind == JobKind::Make && job->saveNumber >= 0)
+	{
+		Finish();
+	}
+	else if (job)
 	{
 		job->stop = true;
 		worker.join();
@@ -933,4 +1199,38 @@ std::string host::VideoMode_StateWords()
 	}
 
 	return words;
+}
+
+bool host::VideoMode_Saving()
+{
+	return job && job->kind == JobKind::Make && job->saveNumber >= 0;
+}
+
+std::string host::VideoMode_SavingWords()
+{
+	if (!VideoMode_Saving())
+	{
+		return std::string();
+	}
+
+	return "FMVs\\" + job->filmName + " (" + std::to_string((long long)job->percent.load()) + "%: " + SaveProgressWords(*job) + ")";
+}
+
+void host::VideoMode_StopTheSave()
+{
+	if (VideoMode_Saving())
+	{
+		job->stop = true;
+		Say("Stopping the save of FMVs\\" + job->filmName);
+	}
+}
+
+void host::VideoMode_SetSaveStepWatch(std::function<void(char const *step)> const &watch)
+{
+	saveStepWatch = watch;
+}
+
+void host::VideoMode_SetSaveHoldMs(int64_t ms)
+{
+	saveHoldMs = (int32_t)(ms < 0 ? 0 : (ms > kVideoModeMostSaveHoldMs ? kVideoModeMostSaveHoldMs : ms));
 }

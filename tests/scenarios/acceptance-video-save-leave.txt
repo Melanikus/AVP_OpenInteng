@@ -1,0 +1,79 @@
+# ACCEPTANCE (red first; Vasquez 2026-11-30): THE OWNER'S BLIND MELON FILM, his words through Bishop: "Open inteng allows you go quit video mode without all data
+# being written", "make a safeguard for it a % screen", "Write tests to prevent this". On his path (Mode > Video, a video dropped, Save as a message film), Mode > Exit
+# pressed WHILE THE FILM IS SAVED: a window asks first. "Wait" keeps the Video screen and its "Saving N%" until the film is in place and checked, then the exit goes
+# ahead; "Stop the save" takes away what was written and leaves the film there as it was. The clip is 181 s at 2 pictures a second, no sound (2715 frames, as
+# acceptance-video-mode-ten-minutes makes it). Even so its save takes under a second (measured on the RED run, 2026-11-30 18:58: the status said "Saved" in the very
+# step that pressed Ok), so the harness's FilmSaveHoldMs (video_mode.h; the editor's own is 0) holds each save 8 s once its film is written beside its place, and
+# wait-field waits for the save to have started (videostate "making N%"). The worst moment, forced in the engine itself, is tests/host_video_mode_save_test's; this is
+# the owner's own way out, on screen.
+# RED on bishop-int 7ba4404b (exe-cache/7ba4404b.exe), 2026-11-30: 27 ok, 6 failed. That editor has no hold and no window: its save ends inside the Ok step (no
+# "making" in 60 s), Mode > Exit leaves at once with no window, and nothing waits.
+#ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools
+#ini FilmSaveHoldMs=8000
+# THE SHARD MADE AFRESH AFTER IT (as acceptance-video-mode): its FMVs maker and the saves write into the shard's data copy ({datadir}/FMVs).
+# changes-data
+make-level cmd /c {scenariodir}message-fmv\make-fmvs.cmd {datadir} "C:\Program Files (x86)\Fox\Aliens versus Predator\FMVs"
+# no message418.smk before the run saves it: run-shards runs a red file again in the same copy of the data
+make-level node -e "require('fs').rmSync(process.argv[1], { force: true })" {datadir}/FMVs/message418.smk
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/just181.mp4 181 --again --fps 2 --no-sound
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+pictures on
+state
+expect-field levelbytes 1781232
+
+click-bar Mode > Video
+wait 400
+expect-screen Video
+drop-file {datadir}/just181.mp4
+wait-field videostate loadedclips 1 300000
+expect-field-has videostate just181.mp4: 320 x 180, 181 s, no sound
+
+# ---- WAIT: Mode > Exit while it is saved asks first; Wait keeps the screen and the save, and the exit goes ahead once the film is in place and checked
+click-video Save
+wait 300
+expect-dialog-kind form
+click-combo 1
+click-combo-row 418: free
+click-button Ok
+wait-field videostate making 1 60000
+picture 1
+click-bar Mode > Exit
+wait 300
+expect-dialog-kind form
+expect-dialog Leave while the film is saved?
+picture 2
+click-button Wait
+wait 300
+expect-screen Video
+wait-status 600000 Saved FMVs\message418.smk, checked: 2715 frames
+wait 1000
+expect-screen Construction
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 2715 --no-sound
+verify cmd /c if exist "{datadir}\FMVs\message418.smk.part-*" (exit 1) else (exit 0)
+
+# ---- STOP THE SAVE: the same, over the film just saved; it stays as it was, and no part of the stopped one is left
+click-bar Mode > Video
+wait 400
+expect-screen Video
+drop-file {datadir}/just181.mp4
+wait-field videostate loadedclips 2 300000
+click-video Save
+wait 300
+form-field 1 418
+click-button Ok
+wait 300
+expect-dialog-kind confirm
+click-button Yes
+wait-field videostate making 1 60000
+click-bar Mode > Exit
+wait 300
+expect-dialog Leave while the film is saved?
+picture 3
+click-button Stop_the_save
+wait-status 600000 Not saved: stopped; FMVs\message418.smk kept as it was
+wait 1000
+expect-screen Construction
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers-videomake/verify_videomake.exe check {datadir}/FMVs/message418.smk 128 96 15 2715 --no-sound
+verify cmd /c if exist "{datadir}\FMVs\message418.smk.part-*" (exit 1) else (exit 0)

@@ -1116,11 +1116,37 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 	host::WaterSurface made;
 	bool usable = false;
 
+	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01; water_surface_gizmo.h WaterGizmo_SnapHeight): over a module's floor the surface takes that floor's
+	// height under the mouse + 0.5 m, its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
+	// height it has now (the last one snapped), moving flat, following the mouse on the plane at that height. (Over a floor the plane isn't used: with the eye
+	// less than 0.5 m above the floor the plane is above the eye, which the mouse's line meets behind it, and the drag moved nothing: acceptance-water-look's
+	// first run on this change, on his Stranded)
+	int32_t height = now.y;
+	bool snapped = false, heldInLevel = false;
+	double spot[3] = { 0.0, 0.0, 0.0 };
+
+	if (handle == host::WaterHandle::Ball)
+	{
+		host::PickReport const under = PickGame_AtClick(x, y, frameWidth, frameHeight);
+		int32_t lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 };
+		bool const haveBox = LevelView_LevelBox(lo, hi);
+		double const eye[3] = { (double)dragCamera.place[0], (double)dragCamera.place[1], (double)dragCamera.place[2] };
+
+		snapped = under.hasHit && host::WaterGizmo_SnapHeight(under.found == host::PickFound::Module, under.hitPoint, under.hitNormal, eye, haveBox, lo[1], hi[1],
+			&height, &heldInLevel);
+
+		for (int i = 0; i < 3; i++)
+		{
+			spot[i] = (double)under.hitPoint[i];
+		}
+	}
+
 	if (handle == host::WaterHandle::Ball || corner >= 0)
 	{
-		double point[3];
+		double point[3] = { spot[0], spot[1], spot[2] };
+		double const planeY = (double)(handle == host::WaterHandle::Ball ? height : start.y) * Scale();
 
-		if (!host::WaterGizmo_OnPlane(dragCamera, (double)start.y * Scale(), x, y, point))
+		if (!snapped && !host::WaterGizmo_OnPlane(dragCamera, planeY, x, y, point))
 		{
 			return true;   // nowhere on the plane: the surface stays as it is
 		}
@@ -1136,6 +1162,11 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 			host::WaterSurface across;
 
 			usable = host::WaterSurface_Moved(start, 0, byX, shift, &across) && host::WaterSurface_Moved(across, 2, byZ, shift, &made);
+
+			if (usable)
+			{
+				made.y = height;   // the floor's + 0.5 m, or the height it had
+			}
 		}
 	}
 	else
@@ -1169,7 +1200,9 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 		atEdge = cut;
 	}
 
-	Say(Name(dragIndex) + ": " + WhatWasDone(handle, start, now) + (atEdge ? ", stopped at the level's edge" : "") + " (let go to keep it, Esc puts it back)");
+	Say(Name(dragIndex) + ": " + WhatWasDone(handle, start, now) + (atEdge ? ", stopped at the level's edge" : "") +
+		(snapped ? (heldInLevel ? ", on the floor under the mouse + 0.5 m, held inside the level" : ", on the floor under the mouse + 0.5 m") : std::string()) +
+		" (let go to keep it, Esc puts it back)");
 	return true;
 }
 
