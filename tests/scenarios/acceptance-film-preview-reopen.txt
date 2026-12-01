@@ -1,0 +1,51 @@
+# ACCEPTANCE (red first; Dietrich 2026-11-30, Bishop's order on the owner's "the audio just died and video kept going"): A FILM PREVIEW NEVER OUTLIVES THE
+# SOUND SYSTEM IT PLAYS IN. The preview's sound plays from an OpenAL source of its own, made in the game's sound system (fmv_preview.cpp). Closing the level
+# (CloseTheLevel: opening a level again, the program's end) lets go of the level's sounds and ends that sound system (editor_main.cpp LetGoOfTheLevelsSounds:
+# TrackPlay_EndSounds), and the next level's load starts a new one. A preview left playing kept its picture going on a source and buffers that went with the
+# old sound system: silent, "sound ended" while its frames went on. Every screen change already stops it first (OnScreenChanged -> VideoModeScreen_ScreenChanged),
+# so the hole was a close while it plays: here, Video mode's Preview playing, and the level opened again (the harness's reopen, the editor's own LevelReopen_Open).
+# Now LetGoOfTheLevelsSounds stops the preview first: after the reopen it is off, and Preview plays it again with its sound.
+# THE STATUS LINE SAYS SO (Drake's NIT on fb9dd458, Bishop's order 2026-12-01): a stop from outside Video mode (here the reopen) left the line saying "Previewing what
+# the game will play: ..." while nothing played; the open only adds its level memory after it. Video mode's frame now sees its preview stopped and says "Preview
+# stopped", the words its own Stop says, keeping what was said after them. RED (bishop-int c11d81eb): after the reopen the status still says "Previewing".
+# The clip is made by the run (verify_videomake: 120 s, a 440 Hz tone); his own Genshd1, as acceptance-video-mode.
+# RED (the editor before the fix): after the reopen, fmvpreview still says a frame, with "sound ended".
+# timeout 600
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/verifiers-videomake/verify_videomake.exe make {datadir}/clip120.mp4 120 --again
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+pictures off
+state
+click-bar Mode > Video
+wait 400
+expect-screen Video
+drop-file {datadir}/clip120.mp4
+wait-field videostate loadedclips 1 120000
+
+# ---- Preview plays, with its sound
+click-video Preview
+wait-status 180000 Previewing
+wait 2000
+state
+expect-field-has fmvpreview sound playing
+
+# ---- the level opened again while it plays: the preview is stopped before the sound system ends, not left on a dead source
+reopen-level
+wait 1500
+state
+expect-field-empty fmvpreview
+expect-field-not-has fmvpreview sound ended
+# the status line no longer says it previews: it says the preview stopped, and the open's level memory is still there after it
+expect-status-not Previewing
+expect-status Preview stopped
+expect-status Level memory
+
+# ---- and Preview plays it again, with its sound, in the new sound system
+expect-screen Video
+click-video Preview
+wait-status 180000 Previewing
+wait 2000
+state
+expect-field-has fmvpreview sound playing

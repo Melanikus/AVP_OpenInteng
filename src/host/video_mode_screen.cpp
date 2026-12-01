@@ -50,6 +50,11 @@ namespace
 	host::VideoModeLayout plan;              // this frame's places (VideoModeScreen_Panels), read by the draw and the press
 	std::vector<std::string> shownControls;  // the controls shown this frame, in plan.controls' order
 
+	// A leave that waits for the film being saved (VideoModeScreen_HoldTheLeave), whether its window is open, and the newest leave asked while it is
+	std::function<void()> pendingLeave;
+	bool holdAsked = false;
+	std::function<void()> askedLeave;
+
 	// The source's picture as a texture, made again when the engine's picture changes
 	texID_t picture = MISSING_TEXTURE;
 	std::vector<uint8_t> pictureBytes;
@@ -206,6 +211,7 @@ void host::VideoModeScreen_Panels(bool on, ui::Box const &view, PaintBox *boxes,
 		StateLine_Add("videocontrols", "");
 		StateLine_Add("videostate", VideoMode_StateWords());
 		StateLine_Add("videofit", VideoMode_View().fitWords);
+		StateLine_Add("videosave", "");
 		return;
 	}
 
@@ -301,7 +307,7 @@ void host::VideoModeScreen_Panels(bool on, ui::Box const &view, PaintBox *boxes,
 	// While a video is read or a film made: "Loading N%" / "Making N%", big, on a black box as wide as its longest form (100%), so it stays still as the % moves
 	if (busy)
 	{
-		std::string const doing = now.phase == VideoModePhase::Loading ? "Loading" : "Making";
+		std::string const doing = now.phase == VideoModePhase::Loading ? "Loading" : (now.saving ? "Saving" : "Making");
 		std::string const words = doing + " " + std::to_string(now.percent < 0 ? 0 : (now.percent > 100 ? 100 : now.percent)) + "%";
 		int32_t const widest = WidthOf(doing + " 100%");
 		int32_t const boxWidth = widest * big + 2 * kBigMargin;
@@ -314,12 +320,27 @@ void host::VideoModeScreen_Panels(bool on, ui::Box const &view, PaintBox *boxes,
 		{
 			VideoMode_LoadingDrawn();
 		}
+
+		// A SAVE says what its % is at, under the box, in the editor's own letters on black (the frames and the sound read back of all: the owner's "% screen")
+		if (now.saving && !now.progressWords.empty())
+		{
+			std::string const step = PanelPaint_SafeText(now.progressWords);
+			int32_t const stepWidth = WidthOf(step) + 2 * kBigMargin;
+			int32_t const stepX = view.x + (view.width - stepWidth) / 2;
+			int32_t const stepY = boxY + boxHeight + kBigMargin;
+
+			if (AddBox(boxes, boxCount, most, stepX, stepY, stepWidth, fontHeight + kBigMargin, kBlack))
+			{
+				AddLine(lines, lineCount, most, step, stepX + kBigMargin, stepY + kBigMargin / 2, 1);
+			}
+		}
 	}
 
 	StateLine_Add("videowords", emptyWords);
 	StateLine_Add("videocontrols", controlWords);
 	StateLine_Add("videostate", VideoMode_StateWords());
 	StateLine_Add("videofit", now.fitWords);
+	StateLine_Add("videosave", now.saving ? VideoMode_SavingWords() : std::string());
 }
 
 void host::VideoModeScreen_DrawUnder()
@@ -514,4 +535,90 @@ void host::VideoModeScreen_Close()
 	VideoMode_Leave();
 	ReleasePicture();
 	onScreen = false;
+}
+
+// THE LEAVE HELD while a film is saved (video_mode_screen.h): one window, in inteng's look, asking Wait or Stop the save; the leave goes ahead from the main
+// loop (VideoModeScreen_TakeTheLeave) once the save has ended (in place and checked, or stopped and taken away)
+bool host::VideoModeScreen_HoldTheLeave(std::function<void()> const &leave)
+{
+	if (!VideoMode_Saving())
+	{
+		return false;
+	}
+
+	// asked already: that window, or its answer, decides; the newest leave takes the place of the one before, so a window closed after Wait closes the editor
+	// (Drake's NIT 2 on 912294c2: it was dropped, with no words)
+	if (holdAsked)
+	{
+		askedLeave = leave;
+		return true;
+	}
+
+	if (pendingLeave)
+	{
+		pendingLeave = leave;
+		return true;
+	}
+
+	int32_t const kStop = 2;   // the window's third answer, beside Ok (kDialogOk, Wait) and Escape (kDialogEscape, stay)
+	DialogFormSpec spec;
+	DialogWidget words, more, wait, stop;
+
+	spec.title = "Leave while the film is saved?";
+	spec.width = 560;
+	spec.height = 118;
+	words.type = DialogWidgetType::Label;
+	words.text = PanelPaint_SafeText(VideoMode_SavingWords());
+	words.box = { 12, 14, 536, 16 };
+	more.type = DialogWidgetType::Label;
+	more.text = "Wait: it is checked and put in place, then this goes. Stop the save: the film there stays as it was.";
+	more.box = { 12, 38, 536, 16 };
+	wait.type = DialogWidgetType::Button;
+	wait.text = "Wait";
+	wait.box = { 300, 86, 100, 18 };
+	wait.answer = kDialogOk;
+	stop = wait;
+	stop.text = "Stop the save";
+	stop.box = { 420, 86, 128, 18 };
+	stop.answer = kStop;
+	spec.widgets = { words, more, wait, stop };
+	holdAsked = true;
+	askedLeave = leave;
+
+	Dialogs_Form(spec, [kStop](int32_t answer, std::vector<DialogWidget> const &)
+	{
+		std::function<void()> const asked = askedLeave;
+
+		holdAsked = false;
+		askedLeave = nullptr;
+
+		if (answer == kDialogOk)
+		{
+			pendingLeave = asked;
+			statusWords = "Waiting: the film is checked and put in place first, then the Video screen is left";
+		}
+		else if (answer == kStop)
+		{
+			VideoMode_StopTheSave();
+			pendingLeave = asked;
+		}
+		// Escape: nothing; the save goes on, and the Video screen stays
+	});
+	return true;
+}
+
+void host::VideoModeScreen_TakeTheLeave()
+{
+	if (pendingLeave && !VideoMode_Saving())
+	{
+		// the save's own words ("Saved FMVs\message418.smk, checked: ..." or "Not saved: stopped; ...") stay on the status line after the leave, which would
+		// otherwise say only the screen it went to (the first run of acceptance-video-save-leave: the words were gone a frame after they were said)
+		char const *const now = statusWords;
+		std::string const said = now ? now : "";   // a copy: the status line copies what it is given too (status_words.h)
+		std::function<void()> const leave = pendingLeave;
+
+		pendingLeave = nullptr;
+		leave();
+		statusWords = said.c_str();
+	}
 }

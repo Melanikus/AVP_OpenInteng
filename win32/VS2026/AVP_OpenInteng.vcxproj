@@ -322,10 +322,6 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
-    <ClCompile Include="..\..\src\host\avpx_rain_roofrule.cpp" Condition="'$(StockProof)' != 'true'">
-      <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
-    </ClCompile>
     <ClCompile Include="..\..\src\host\avpx_water.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -1651,6 +1647,13 @@
     <ClCompile Include="..\..\avpx\3dc\avp\alien_ways_guide.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\alien_ways_level.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\alien_ways_map.cpp" />
+    <!-- AvPx's level data rules (AvPxRules: its AVPXDATA records' checks, the rain's, the water's, the falls'), its rain's doors (the morph doors' moving
+         faces) and its rain's roof maps (the rule, and the level's maps made at its start: AvPxRainRoofs, the sky): d3d_render.cpp's rain reads them, and
+         the rain preview calls the rule (the avpx pin move to AvPx #329's merge, Frost 2026-12-01) -->
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_data_rules.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_doors.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_roofs.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_roofs_level.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\npc_grid.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\bh_agun.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\bh_ais.cpp" />

@@ -49,4 +49,17 @@ namespace host
 	// replace. stamp: the time in the name, e.g. "20261122-131500". False with the reason in *why; *keptAs (when given) the backup's full name, empty when none was made.
 	bool VideoMake_Save(std::wstring const &path, std::vector<uint8_t> const &smk, std::wstring const &backupFolder, std::wstring const &stamp, std::wstring *keptAs,
 		std::string *why);
+
+	// HOW MUCH SOUND A FILM KEEPS, the encoder's own rule (avpx dependencies/libsmackerenc/src/SmackerEncoder.cpp, Encode, step 4): the sound filled out to a whole 4
+	// samples, but never past the frames' time and the one second frame 0 carries ahead ((frames + 15) x 22050 / 15, cut down to a whole 4). In bytes, one a sample
+	// (8-bit mono); 0 for no sound. A saved film read back must hold exactly this (the owner's Blind Melon film, 2026-11-30: the sound is checked, not taken on trust)
+	uint64_t VideoMake_FilmSoundBytes(uint32_t frames, uint64_t pcmBytes);
+
+	// A SAVED FILM PUT IN PLACE once it is written and checked (the owner's Blind Melon film, 2026-11-30, through Bishop: "write to a temporary file, then put it in
+	// place ... only once it's complete and verified"): `written` (a file of the editor's own beside `path`) becomes `path`. A film already at path is kept first as
+	// VideoMake_Save keeps one (backupFolder\<its name>.<stamp>, never written over), then `written` is moved over it in one step (MoveFileEx, replace, through to the
+	// disk), so the game finds either the old film or the new one whole, never part of one. False with the reason in *why, `written` taken away and the film there
+	// left as it was; *keptAs (when given) the backup's full name, empty when none was made
+	bool VideoMake_PutInPlace(std::wstring const &written, std::wstring const &path, std::wstring const &backupFolder, std::wstring const &stamp, std::wstring *keptAs,
+		std::string *why);
 }

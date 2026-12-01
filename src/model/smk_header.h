@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <functional>
 #include <string>
 
 namespace model
@@ -70,4 +71,24 @@ namespace model
 	int32_t const kMostMessageNumber = 450;
 	bool MessageFmvNumber(std::string const &name, int32_t *number);
 	std::string MessageFmvName(int32_t number);   // "message<n>.smk"
+
+	// THE WHOLE FILM READ BACK (the owner's Blind Melon film, 2026-11-30, through Bishop: "Write tests to prevent this", "make a safeguard for it"): every frame of a
+	// Smacker file read as hostile input, as the game's player walks it (Barry Duncan's SmackerDecoder: the frame sizes, the frame types, the trees, then each frame's
+	// palette, its sound packets and its picture), so a film that is cut short, or whose header says more than it holds, is found before it is put where the game
+	// plays it. The Video mode checks each film it saves with it, read back from the disk (video_mode.cpp).
+	struct SmkContents
+	{
+		uint32_t frames = 0;           // the frames the header says, each one read whole inside the file
+		uint32_t soundPackets = 0;     // track 0's sound packets
+		uint64_t soundBytes = 0;       // track 0's sound, in the bytes its packets say they unpack to (8-bit mono: one a sample)
+	};
+
+	// After each frame read: the frames read so far, the frames in all, track 0's sound bytes so far. False back stops the read
+	typedef std::function<bool(uint32_t framesRead, uint32_t frames, uint64_t soundBytesRead)> SmkCheckProgress;
+
+	// True when the header is one SmkHeader_Read takes, the frame table and the trees lie inside the file, every frame lies inside it, every palette and sound packet
+	// inside its frame, no packet unpacks to more than its track's largest (the header's own, +24) or belongs to a track the header has none of, and the last frame
+	// ends at the file's last byte; *out then holds what was read. False with the reason in *why, naming the frame ("frame 2101 of 3509 runs past the file's end:
+	// the film is cut short"); progress may stop it ("stopped"). Every sum is in 64 bits, so no number in the file can wrap one
+	bool SmkFile_Check(uint8_t const *bytes, size_t size, SmkContents *out, std::string *why, SmkCheckProgress const &progress = nullptr);
 }

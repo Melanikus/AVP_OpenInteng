@@ -1,6 +1,8 @@
 // See avpx_rain.h: the rain of the OPEN level, read and written through the game's own loader (OpenLevelFile), apart from avpx_rain.cpp's bytes so its unit
 // test needs no level and no chunk library; and the picked modules as records name them. Written 2026-11-29 by Melanikus (Drake), on avpx_water_level.cpp's
 // pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: each room's wind (AVPXRAIN version 3): SetPicked ticks as asked (RainAsk: the intensity and the
+// wind), SetWind sets every rain room's wind at once, Ticked gives back the whole record; the read both writes start from shared (RainLevelForAWrite).
 
 #include "avpx_rain.h"
 
@@ -104,7 +106,7 @@ namespace host
 		return false;
 	}
 
-	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id, int32_t *intensity)
+	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id, RainModule *record)
 	{
 		// The rain last read, and from what: the open level, its loaded level and its Generation (a write through ReplaceLevel changes both)
 		static OpenLevelFile const *readFile = nullptr;
@@ -140,9 +142,9 @@ namespace host
 		{
 			if (k.index == m.index && k.name == m.name)
 			{
-				if (intensity)
+				if (record)
 				{
-					*intensity = k.intensity;
+					*record = k;
 				}
 
 				return true;
@@ -152,126 +154,142 @@ namespace host
 		return false;
 	}
 
-	RainResult RainModules_SetPicked(OpenLevelFile *file, uint8_t const *ids, size_t count, bool add, int32_t intensity, size_t *changed, std::string *why)
+	namespace
+	{
+		// The level's rain as both writes start from: read (refused when it can't be, or when it holds two AVPXDATA), and the names the level's objects have
+		// now, for the pick's one record a number (RainModules_Pick)
+		RainResult RainLevelForAWrite(OpenLevelFile *file, RainRead *read, std::map<int32_t, std::string> *liveNames, std::string *why)
+		{
+			RainResult const got = RainModules_Read(file, read);
+
+			if (got != RainResult::Done)
+			{
+				*why = read->damage;
+				return got;
+			}
+
+			if (read->containers > 1)
+			{
+				return RainResult::TwoContainers;
+			}
+
+			List<Object_Chunk *> objects;
+
+			file->Level()->list_objects(&objects);
+
+			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			{
+				Object_Chunk *const object = each();
+
+				if (object && !liveNames->count(object->object_data.index_num))
+				{
+					(*liveNames)[object->object_data.index_num].assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
+				}
+			}
+
+			return RainResult::Done;
+		}
+
+		// Whether a record can hold what's asked (RainModule_Usable on a stand-in module of number 0, named "a")
+		bool RainAskUsable(RainAsk const &asked)
+		{
+			RainModule standIn;
+
+			standIn.name = "a";
+			standIn.intensity = asked.intensity;
+			standIn.windDirection = asked.windDirection;
+			standIn.windLean = asked.windLean;
+			return RainModule_Usable(standIn);
+		}
+	}
+
+	RainResult RainModules_SetPicked(OpenLevelFile *file, uint8_t const *ids, size_t count, bool add, RainAsk const &asked, size_t *changed, std::string *why,
+	                                 size_t *leftAsTheyAre)
 	{
 		*changed = 0;
 		why->clear();
 
-		if (add && (intensity < kRainLeastIntensity || intensity > kRainMostIntensity))
+		if (leftAsTheyAre)
 		{
-			return RainResult::NotUsable;   // an intensity AvPx would leave out or hold: nothing is changed
+			*leftAsTheyAre = 0;
+		}
+
+		if (add && !RainAskUsable(asked))
+		{
+			return RainResult::NotUsable;   // an intensity AvPx would leave out or hold, or a wind it would rain straight down: nothing is changed
 		}
 
 		RainRead read;
-		RainResult const got = RainModules_Read(file, &read);
+		std::map<int32_t, std::string> liveNames;
+		RainResult const got = RainLevelForAWrite(file, &read, &liveNames, why);
 
 		if (got != RainResult::Done)
 		{
-			*why = read.damage;
 			return got;
 		}
 
-		if (read.containers > 1)
-		{
-			return RainResult::TwoContainers;
-		}
-
-		// ONE RECORD A NUMBER, as AvPx takes them (Vasquez's NIT 2 on 95d5c33a): of a number's records, the first whose name is its module's name now, else
-		// the first of them. The others of that number go with this write
-		std::map<int32_t, std::string> liveNames;
-		List<Object_Chunk *> objects;
-
-		file->Level()->list_objects(&objects);
-
-		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
-		{
-			Object_Chunk *const object = each();
-
-			if (object && !liveNames.count(object->object_data.index_num))
-			{
-				liveNames[object->object_data.index_num].assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
-			}
-		}
-
-		std::vector<RainModule> modules;
-
-		for (size_t a = 0; a < read.modules.size(); a++)
-		{
-			bool taken = false;
-
-			for (RainModule const &k : modules)
-			{
-				taken = taken || k.index == read.modules[a].index;
-			}
-
-			if (taken)
-			{
-				continue;
-			}
-
-			size_t keep = a;
-			// auto, not the map's const_iterator spelled out: Snyk Code's parser (CLI v1.1308.3) refuses that whole file (FAILED_PARSING), as it did
-			// npc_grid_rooms.h's (memory: the same family)
-			auto const live = liveNames.find(read.modules[a].index);
-
-			for (size_t b = a; live != liveNames.end() && b < read.modules.size(); b++)
-			{
-				if (read.modules[b].index == read.modules[a].index && read.modules[b].name == live->second)
-				{
-					keep = b;
-					break;
-				}
-			}
-
-			modules.push_back(read.modules[keep]);
-		}
+		// the picked ids as the modules a record names; an id that is no object of the level is passed over
+		std::vector<RainModule> picked;
 
 		for (size_t i = 0; i < count; i++)
 		{
-			RainModule picked;
+			RainModule one;
 
-			if (!RainModule_OfObject(file, ids + 8 * i, &picked))
+			if (RainModule_OfObject(file, ids + 8 * i, &one))
 			{
-				continue;
+				picked.push_back(one);
 			}
+		}
 
-			bool had = false;
+		size_t left = 0;
+		std::vector<RainModule> const modules = RainModules_Pick(read, liveNames, picked, add, asked, changed, &left);
 
-			for (size_t k = 0; k < modules.size(); k++)
-			{
-				if (modules[k].index != picked.index)
-				{
-					continue;
-				}
-
-				had = true;
-
-				if (!add)
-				{
-					modules.erase(modules.begin() + (long)k);   // its number's record goes, whatever name it held
-					(*changed)++;
-				}
-				else if (modules[k].name != picked.name || modules[k].intensity != intensity)
-				{
-					modules[k].name = picked.name;   // a record of this number naming another module (renamed, or the number used again): it names this one now
-					modules[k].intensity = intensity;   // and rains at the intensity asked
-					(*changed)++;
-				}
-
-				break;
-			}
-
-			if (add && !had)
-			{
-				picked.intensity = intensity;
-				modules.push_back(picked);
-				(*changed)++;
-			}
+		if (leftAsTheyAre)
+		{
+			*leftAsTheyAre = left;
 		}
 
 		if (*changed == 0)
 		{
 			return RainResult::Done;   // nothing to change: the level is left as it is
+		}
+
+		return RainModules_Write(file, modules, why);
+	}
+
+	RainResult RainModules_SetWind(OpenLevelFile *file, int32_t windDirection, int32_t windLean, size_t *changed, size_t *rooms, size_t *leftAsTheyAre,
+	                               std::string *why)
+	{
+		RainAsk wind;
+
+		*changed = 0;
+		*rooms = 0;
+		*leftAsTheyAre = 0;
+		why->clear();
+		wind.windDirection = windDirection;
+		wind.windLean = windLean;
+
+		if (!RainAskUsable(wind))
+		{
+			return RainResult::NotUsable;   // a wind AvPx would rain straight down, or "no wind" said with a direction: nothing is changed
+		}
+
+		RainRead read;
+		std::map<int32_t, std::string> liveNames;
+		RainResult const got = RainLevelForAWrite(file, &read, &liveNames, why);
+
+		if (got != RainResult::Done)
+		{
+			return got;
+		}
+
+		// the rooms that rain, each given the wind but a room whose record the game takes is one the editor holds back (RainModules_Wind: Frost's NIT 1 on
+		// acce9e99), each room left as it is counted once
+		std::vector<RainModule> const modules = RainModules_Wind(read, liveNames, windDirection, windLean, changed, rooms, leftAsTheyAre);
+
+		if (*changed == 0)
+		{
+			return RainResult::Done;   // every room already has this wind: the level is left as it is
 		}
 
 		return RainModules_Write(file, modules, why);

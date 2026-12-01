@@ -160,6 +160,7 @@
 #include "object_list.h"
 #include "panel_layout.h"
 #include "panel_pass.h"
+#include "panel_rows.h"   // PanelRows_Put: a row never past the panel's lines (the flag page)
 #include "autolink_show.h"
 #include "autolink_show_draw.h"   // AutoLink's display: the counter, "Right click to cancel", the owner's grid (reassess/autolink-display-frost.md)
 #include "inteng_text.h"          // FUN_0057be40's new lines, tabs and wrapping (view-state-table.md H-1f)
@@ -898,6 +899,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		if (strategyFlagPage && !strategyEditFan && lineCount + 10 <= kPanelPassMostExtras)
 		{
 			int32_t row = 3;
+			size_t rowsLeftOut = 0;   // rows with no room left in the panel's lines (panel_rows.h): said in the state line, never written past the array
 			auto put = [&](std::string const &words)
 			{
 				host::PaintText one;
@@ -905,7 +907,13 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				one.text = words;
 				one.x = 16;
 				one.y = layout.view.y + 16 * row;
-				lines[lineCount++] = one;
+
+				// each row asks for its own room (Frost's NIT 2 on acce9e99, Tao 1): the page's 10 rows filled the room it asked for exactly
+				if (!host::PanelRows_Put(lines, &lineCount, kPanelPassMostExtras, one, &rowsLeftOut))
+				{
+					return;
+				}
+
 				row++;
 				screenTextNow += (screenTextNow.empty() ? "" : "|") + words;   // the state line's screentext: a test reads the page's rows (Drake 11-29, the Rain (AvPx) row)
 			};
@@ -958,10 +966,17 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				if (flags & 0x40000000u) put("Stair");
 				if (flags & 0x20000000u) put("Sky Visible");
 				if (flags & 0x10000000u) put("Fogged");
-				int32_t rainIntensity = 0;
+				host::RainModule rain;
 
-				if (host::RainModules_Ticked(flagOpen, lastId, &rainIntensity)) put("Rain (AvPx), " + host::RainIntensity_Words(rainIntensity) + " drops per 100 square metres");   // the owner's fifth flag (11-29), from the level's AVPXDATA, not MODFLAGS (avpx_rain.h)
+				// the owner's fifth flag (11-29), from the level's AVPXDATA, not MODFLAGS (avpx_rain.h): how hard it rains, then its wind on a row of its own (12-01)
+				if (host::RainModules_Ticked(flagOpen, lastId, &rain))
+				{
+					put("Rain (AvPx), " + host::RainIntensity_Words(rain.intensity) + " drops per 100 square metres");
+					put("Rain (AvPx) wind: " + host::RainWind_Words(rain.windDirection, rain.windLean));
+				}
 			}
+
+			StateLine_Add("flagrowsleftout", std::to_string((unsigned long long)rowsLeftOut));   // 0, or how many rows had no room (panel_rows.h)
 		}
 
 		// THE CURRENT OBJECT'S TWO LINES (FUN_00524e90 0x52525a-0x5252bf, drawn every frame the screen's own loop runs while an object is current): its wrapper's name (method +4) and "ID - 0x%x %x" (005edddc, the two words

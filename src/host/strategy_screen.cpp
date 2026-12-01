@@ -4156,8 +4156,18 @@ static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
 }
 
 // RAIN (AvPx)'S INTENSITY (the owner, 2026-11-30: "Rain intensity (how many drops per square meter, default to the light rain it is now)", "Per raining room"):
-// the picked modules ticked, or not, at this intensity, in hundredths of a drop per 100 square metres (avpx_rain.h), and the status says how many changed
-static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, int32_t intensity, bool skyRooms = false)
+// the picked modules ticked, or not, at this intensity, in hundredths of a drop per 100 square metres (avpx_rain.h), and the status says how many changed.
+// AND ITS WIND (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; Vasquez 12-01): the way it
+// blows toward and its lean, set with the intensity (windLean kRainNoWind: none of its own, AvPx's own drift)
+// THE ROOMS LEFT AS THEY ARE (Frost's words of 12-01, Bishop's order: never a second record beside one the editor can't read, nor one changed without a
+// word): a room whose rain's record is one this editor doesn't read (a newer version, or a version 3 wind AvPx rains straight down, avpx_rain.h newer)
+static std::string RainLeftWords(size_t notRead)
+{
+	return notRead == 1 ? "; 1 room left as it is: its rain's record is one this editor doesn't read" :
+		notRead > 1 ? "; " + std::to_string((unsigned long long)notRead) + " rooms left as they are: their rain's records are ones this editor doesn't read" : std::string();
+}
+
+static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom = false)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -4166,9 +4176,9 @@ static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, int32_t inten
 		return;
 	}
 
-	size_t changed = 0;
+	size_t changed = 0, notRead = 0;
 	std::string why;
-	host::RainResult const result = host::RainModules_SetPicked(open, ids.data(), ids.size() / host::kSelectionIdBytes, add, intensity, &changed, &why);
+	host::RainResult const result = host::RainModules_SetPicked(open, ids.data(), ids.size() / host::kSelectionIdBytes, add, asked, &changed, &why, &notRead);
 
 	if (result != host::RainResult::Done)
 	{
@@ -4183,21 +4193,49 @@ static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, int32_t inten
 	}
 
 	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) +
-		(skyRooms ? " Sky Visible room(s) changed" : " picked module(s) changed") + (add ? ", " + host::RainIntensity_Words(intensity) + " drops per 100 square metres" : std::string()) + " (kept in the editor's bytes until Save a copy)";
+		(everyRoom ? " room(s) changed" : " picked module(s) changed") + (add ? ", " + host::RainIntensity_Words(asked.intensity) + " drops per 100 square metres, wind: " +
+		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + " (kept in the editor's bytes until Save a copy)";
 	statusWords = strategyWords.c_str();
 }
 
-// Add Flag > Rain (AvPx)'s window: the intensity, from the first picked module that rains already (so a second Add changes it), else today's light rain; OK
-// ticks every picked module at it, a number outside 0.01 to 1000 is refused in words and the window opens again as typed, and Cancel changes nothing
-static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::string const &typedAgain, bool skyRooms = false)
+// The words for a wind the window refused, as typed (no double quote: the status goes into the harness's quoted state line), an empty field said so
+static std::string RainWindRefused(std::string const &typedDirection, std::string const &typedLean)
+{
+	auto const shown = [](std::string const &typed) { return typed.empty() ? std::string("(empty)") : host::PanelPaint_SafeText(typed); };
+
+	return "Module flags, Rain (AvPx): toward " + shown(typedDirection) + ", leaning " + shown(typedLean) +
+		" is no wind: whole degrees, 0 to 359 toward and 0 to 30 of lean, or both empty for AvPx's own drift";
+}
+
+// The wind's two fields as the window shows them: empty for no wind of its own, else its degrees
+static std::string RainWindField(int32_t degrees, int32_t lean)
+{
+	return lean == host::kRainNoWind ? std::string() : std::to_string((long long)degrees);
+}
+
+// The words under the rain's windows, for the wind's two fields (avpx_rain.h: 0 is +z, 90 is +x; AvPx's own drift is about 15 degrees toward +x)
+static char const kRainWindHelp[] = "Wind: the way it blows toward (0 is +z, 90 is +x) and its lean from straight down; both empty: AvPx's own drift";
+
+// Add Flag > Rain (AvPx)'s window: the intensity and the wind, from the first picked module that rains already (so a second Add changes them), else today's
+// light rain and no wind of its own; OK ticks every picked module at them, an intensity outside 0.01 to 1000 or a wind outside 0-359 and 0-30 is refused in words
+// and the window opens again as typed, and Cancel changes nothing. typedAgain: the three fields as typed, or empty
+static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> const &typedAgain, bool everyRoom = false)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	int32_t shown = host::kRainDefaultIntensity;
+	host::RainModule shown;   // today's light rain, no wind of its own
 
-	// every Sky Visible room starts at the light rain; picked modules, at the first one's own if it rains
-	for (size_t i = 0; open && !skyRooms && i + host::kSelectionIdBytes <= ids.size(); i += host::kSelectionIdBytes)
+	// EVERY ROOM starts at the first raining room's rain and wind (Vasquez 12-01: on his StrandedWeather, 66 rooms with wind, a window at 2.44 and no wind
+	// took the wind off every room with one OK), else at the light rain and no wind; PICKED modules at the first one's own if it rains
+	host::RainRead levelRain;
+
+	if (open && everyRoom && host::RainModules_Read(open, &levelRain) == host::RainResult::Done && !levelRain.modules.empty())
 	{
-		int32_t had = 0;
+		shown = levelRain.modules[0];
+	}
+
+	for (size_t i = 0; open && !everyRoom && i + host::kSelectionIdBytes <= ids.size(); i += host::kSelectionIdBytes)
+	{
+		host::RainModule had;
 
 		if (host::RainModules_Ticked(open, ids.data() + i, &had))
 		{
@@ -4206,39 +4244,125 @@ static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::string const 
 		}
 	}
 
-	host::DialogField field;
+	bool const again = typedAgain.size() == 3;
+	host::DialogField hard, toward, lean;
 
-	field.text = typedAgain.empty() ? host::RainIntensity_Words(shown) : typedAgain;
-	field.label = "drops per 100 square metres (0.01 to 1000)";
-	std::string const title = std::string(skyRooms ? "Rain (AvPx) on every Sky Visible room (" + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + "): " :
-		"Rain (AvPx): ") + "how hard it rains (2.44 is the light rain AvPx has always made)";
+	hard.text = again ? typedAgain[0] : host::RainIntensity_Words(shown.intensity);
+	hard.label = "drops per 100 square metres (0.01 to 1000)";
+	toward.text = again ? typedAgain[1] : RainWindField(shown.windDirection, shown.windLean);
+	toward.label = "wind toward, degrees (0 to 359)";
+	lean.text = again ? typedAgain[2] : RainWindField(shown.windLean, shown.windLean);
+	lean.label = "wind's lean, degrees (0 to 30)";
+	std::string const title = std::string(everyRoom ? "Rain (AvPx) on every room (" + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + "): " :
+		"Rain (AvPx): ") + "how hard it rains (2.44 is the light rain AvPx has always made). " + kRainWindHelp;
 
-	host::Dialogs_Text(title, { field }, [ids, skyRooms](int32_t answer, std::vector<std::string> const &texts)
+	host::Dialogs_Text(title, { hard, toward, lean }, [ids, everyRoom](int32_t answer, std::vector<std::string> const &texts)
 	{
-		if (answer != host::kDialogOk || texts.empty())
+		if (answer != host::kDialogOk || texts.size() != 3)
 		{
 			strategyWords = "Module flags, Rain (AvPx): nothing changed";
 			statusWords = strategyWords.c_str();
 			return;
 		}
 
-		int32_t intensity = 0;
+		int32_t intensity = 0, windDirection = 0, windLean = host::kRainNoWind;
 
 		if (!host::RainIntensity_Read(texts[0], &intensity))
 		{
 			strategyWords = "Module flags, Rain (AvPx): " + host::PanelPaint_SafeText(texts[0]) + " is no intensity: 0.01 to 1000 drops per 100 square metres, at most 2 decimals";
 			statusWords = strategyWords.c_str();
-			RainIntensityAsk(ids, texts[0], skyRooms);
+			RainIntensityAsk(ids, texts, everyRoom);
 			return;
 		}
 
-		RainFlagSet(ids, true, intensity, skyRooms);
+		if (!host::RainWind_Read(texts[1], texts[2], &windDirection, &windLean))
+		{
+			strategyWords = RainWindRefused(texts[1], texts[2]);
+			statusWords = strategyWords.c_str();
+			RainIntensityAsk(ids, texts, everyRoom);
+			return;
+		}
+
+		host::RainAsk asked;
+
+		asked.intensity = intensity;
+		asked.windDirection = windDirection;
+		asked.windLean = windLean;
+		RainFlagSet(ids, true, asked, everyRoom);
 	});
 }
 
-// EVERY SKY VISIBLE ROOM (the owner, 2026-11-30: "tick every Sky Visible room"): the 8-byte ids of the level's modules whose own flags (MODFLAGS) say Sky
-// Visible, in the object list's order, each once
-static std::vector<uint8_t> SkyVisibleModuleIds()
+// Rain (AvPx) > Wind on every rain room...'s window (the owner, 11-30: "apply to all option"): the wind of the first room that rains, OK gives it to every room
+// that rains, each keeping how hard it rains; a wind outside 0-359 and 0-30 is refused in words and the window opens again as typed; Cancel changes nothing.
+// typedAgain: the two fields as typed, or empty
+static void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::RainRead read;
+
+	if (!open || host::RainModules_Read(open, &read) != host::RainResult::Done || read.modules.empty())
+	{
+		strategyWords = "Module flags, Rain (AvPx): no room rains yet, so no wind is set (tick Rain (AvPx) on a room first, or Every room...)";
+		statusWords = strategyWords.c_str();
+		return;
+	}
+
+	bool const again = typedAgain.size() == 2;
+	host::RainModule const &first = read.modules[0];
+	host::DialogField toward, lean;
+
+	toward.text = again ? typedAgain[0] : RainWindField(first.windDirection, first.windLean);
+	toward.label = "wind toward, degrees (0 to 359)";
+	lean.text = again ? typedAgain[1] : RainWindField(first.windLean, first.windLean);
+	lean.label = "wind's lean, degrees (0 to 30)";
+	std::string const title = std::string("Wind on every room that rains, each keeping how hard it rains. ") + kRainWindHelp;
+
+	host::Dialogs_Text(title, { toward, lean }, [](int32_t answer, std::vector<std::string> const &texts)
+	{
+		if (answer != host::kDialogOk || texts.size() != 2)
+		{
+			strategyWords = "Module flags, Rain (AvPx): nothing changed";
+			statusWords = strategyWords.c_str();
+			return;
+		}
+
+		int32_t windDirection = 0, windLean = host::kRainNoWind;
+
+		if (!host::RainWind_Read(texts[0], texts[1], &windDirection, &windLean))
+		{
+			strategyWords = RainWindRefused(texts[0], texts[1]);
+			statusWords = strategyWords.c_str();
+			RainWindEveryRoomAsk(texts);
+			return;
+		}
+
+		OpenLevelFile *const level = LevelObjects_OpenForEdit();
+		size_t changed = 0, rooms = 0, notRead = 0;
+		std::string why;
+		host::RainResult const result = level ? host::RainModules_SetWind(level, windDirection, windLean, &changed, &rooms, &notRead, &why) : host::RainResult::NothingOpen;
+
+		if (result != host::RainResult::Done)
+		{
+			strategyWords = std::string("Module flags, Rain (AvPx): ") + host::RainWords(result) + (why.empty() ? "" : " (" + why + ")");
+			statusWords = strategyWords.c_str();
+			return;
+		}
+
+		if (changed > 0)
+		{
+			LoadTheObjectListAgain();
+		}
+
+		strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)rooms) +
+			" rain room(s) changed, wind: " + host::RainWind_Words(windDirection, windLean) + RainLeftWords(notRead) + " (kept in the editor's bytes until Save a copy)";
+		statusWords = strategyWords.c_str();
+	});
+}
+
+// EVERY ROOM (the owner, 2026-11-30: "I want the auto rain to work on all modules!"; until then, every Sky Visible room): the 8-byte ids of every one of the
+// level's modules, in the object list's order, each once. Where a ticked room is covered, the roof map keeps its cells dry (AvPx's, avpx_rain_roofs.h), so a room
+// indoors rains nowhere inside it
+static std::vector<uint8_t> EveryModuleIds()
 {
 	std::vector<uint8_t> ids;
 	std::vector<host::LevelObject> rows;
@@ -4249,24 +4373,11 @@ static std::vector<uint8_t> SkyVisibleModuleIds()
 		return ids;
 	}
 
-	host::LevelStore store(open);
-
 	for (host::LevelObject const &row : rows)
 	{
 		int32_t number = 0;
-		Chunk *flags = nullptr;
-		std::vector<unsigned char> bytes;
-		uint32_t word = 0;
 
-		if (!host::ModuleIndexOfId(LevelObjects_Level(), row.id, &number) || host::FindModuleFlags(LevelObjects_Level(), row.id, &flags) != host::LevelChunkFound::Found ||
-			!flags || !store.PayloadOf(flags, &bytes) || bytes.size() < 4)
-		{
-			continue;
-		}
-
-		memcpy(&word, bytes.data(), 4);
-
-		if ((word & host::kRainSkyVisibleBit) != 0)
+		if (host::ModuleIndexOfId(LevelObjects_Level(), row.id, &number))
 		{
 			ids.insert(ids.end(), row.id, row.id + host::kSelectionIdBytes);
 		}
@@ -4701,9 +4812,9 @@ void StrategyModeCommand(int32_t command)
 	// RAIN (AvPx), the owner's fifth module flag (11-29: "So rain would be really a module flag", "Yes, a fifth module flag"): Add Flag / Remove Flag, Rain (AvPx)
 	// tick the picked modules' rain, kept as AVPXRAIN records in the level's AVPXDATA (avpx_rain.h), never in the module's own flags. As every flag, it marks the
 	// level changed whatever was picked (S-19), and does nothing with nothing picked
-	// Add Flag > Rain (AvPx), every Sky Visible room...: the intensity asked once, then every module inteng marks Sky Visible ticked at it, as its own record (each
-	// room stays editable one by one); with none, said so
-	if (command == host::kRainSkyCommand)
+	// Rain (AvPx) > Every room... (the bar) and Add Flag > Rain (AvPx), every room...: the intensity asked once, then every module of the level ticked at it, as its
+	// own record (each room stays editable one by one); with none, said so
+	if (command == host::kRainEveryRoomCommand)
 	{
 		strategyMarkedChanged = true;
 
@@ -4712,16 +4823,31 @@ void StrategyModeCommand(int32_t command)
 			return;
 		}
 
-		std::vector<uint8_t> const sky = SkyVisibleModuleIds();
+		std::vector<uint8_t> const rooms = EveryModuleIds();
 
-		if (sky.empty())
+		if (rooms.empty())
 		{
-			strategyWords = "Module flags, Rain (AvPx): no room of this level is Sky Visible";
+			strategyWords = "Module flags, Rain (AvPx): this level has no module";
 			statusWords = strategyWords.c_str();
 			return;
 		}
 
-		RainIntensityAsk(sky, std::string(), true);
+		RainIntensityAsk(rooms, std::vector<std::string>(), true);
+		return;
+	}
+
+	// Rain (AvPx) > Wind on every rain room... (the bar): the wind asked once, then given to every room that rains, each keeping how hard it rains (Vasquez 12-01,
+	// the owner's "apply to all option" for the wind); with none raining, said so
+	if (command == host::kRainWindEveryRoomCommand)
+	{
+		strategyMarkedChanged = true;
+
+		if (!open)
+		{
+			return;
+		}
+
+		RainWindEveryRoomAsk(std::vector<std::string>());
 		return;
 	}
 
@@ -4739,11 +4865,11 @@ void StrategyModeCommand(int32_t command)
 		// Add asks the intensity first (its own window: RainIntensityAsk); Remove takes the rain off at once
 		if (command == host::kRainAddCommand)
 		{
-			RainIntensityAsk(ids, std::string());
+			RainIntensityAsk(ids, std::vector<std::string>());
 			return;
 		}
 
-		RainFlagSet(ids, false, 0);
+		RainFlagSet(ids, false, host::RainAsk());
 		return;
 	}
 

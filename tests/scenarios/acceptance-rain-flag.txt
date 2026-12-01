@@ -25,7 +25,7 @@ expect-selected 1
 click-win 640 400 right
 expect-popup-rows Add Flag|Remove Flag|View Flag|Save
 click-popup 1
-expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every Sky Visible room...
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every room...
 click-popup 5
 wait 400
 expect-dialog-kind text

@@ -306,6 +306,50 @@ int main()
 		Check(AllInWorld(sheet, &right) && right, "a waterfall's lip end 16 km to the side and 2 mm ahead: every line within +-2^24, the far marker still on the right");
 	}
 
+	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry"; added by
+	// Melanikus (Vasquez)): WaterGizmo_SnapHeight, the height a dragged surface takes from what the mouse is over. y grows downwards; the camera stands at y -2000 over
+	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor since the owner's look
+	// (12-01, on 0.5 m: "Would make it a bit higher", his pick 1 m): the surface goes to y 0
+	printf("The centre ball over the level:\n");
+	{
+		double const above[3] = { 0.0, -2000.0, 0.0 }, below[3] = { 0.0, 4000.0, 0.0 };
+		int32_t const hit[3] = { 4000, 1000, 0 };
+		int32_t const up[3] = { 0, -65536, 0 }, down[3] = { 0, 65536, 0 }, wall[3] = { 65536, 0, 0 }, none[3] = { 0, 0, 0 };
+		int32_t const slope30[3] = { 0, -56756, 32768 }, slope44[3] = { 0, -47143, 45525 }, slope46[3] = { 0, -45525, 47143 };
+		int32_t y = 12345;
+		bool held = true;
+
+		Check(host::kWaterSnapAbove == 1000, "the snap is 1 m above the floor (the owner's pick, 12-01)");
+		Check(host::WaterGizmo_SnapHeight(true, hit, up, above, false, 0, 0, &y, &held) && y == 0 && !held,
+			"a module's floor straight up at y 1000: the surface goes to 0, 1 m above it (" + std::to_string(y) + ")");
+		y = 12345;
+		Check(host::WaterGizmo_SnapHeight(true, hit, down, above, false, 0, 0, &y, &held) && y == 0,
+			"the same floor with its normal given the other way round (the game's line of sight gives either): turned toward the camera, still a floor");
+		y = 12345;
+		Check(host::WaterGizmo_SnapHeight(true, hit, slope30, above, false, 0, 0, &y, &held) && y == 0, "a slope of 30 degrees: a floor, the point under the mouse + 1 m");
+		y = 12345;
+		Check(host::WaterGizmo_SnapHeight(true, hit, slope44, above, false, 0, 0, &y, &held) && y == 0, "a slope of 44 degrees: still a floor (within 45, Waypoint mode's rule)");
+		y = 12345;
+		Check(!host::WaterGizmo_SnapHeight(true, hit, slope46, above, false, 0, 0, &y, &held) && y == 12345, "a slope of 46 degrees: no floor, the height left as it was");
+		Check(!host::WaterGizmo_SnapHeight(true, hit, wall, above, false, 0, 0, &y, &held) && y == 12345, "a wall: no floor (its point slides up and down it with the mouse)");
+		Check(!host::WaterGizmo_SnapHeight(true, hit, down, below, false, 0, 0, &y, &held) && !host::WaterGizmo_SnapHeight(true, hit, up, below, false, 0, 0, &y, &held) &&
+			y == 12345, "a ceiling seen from below, its normal given either way round: turned toward the camera it points down, no floor");
+		Check(!host::WaterGizmo_SnapHeight(false, hit, up, above, false, 0, 0, &y, &held) && y == 12345, "an object's floor (not the level's geometry): nothing");
+		Check(!host::WaterGizmo_SnapHeight(true, hit, none, above, false, 0, 0, &y, &held) && !host::WaterGizmo_SnapHeight(true, nullptr, up, above, false, 0, 0, &y, &held) &&
+			!host::WaterGizmo_SnapHeight(true, hit, up, above, false, 0, 0, nullptr, &held) && y == 12345, "a normal of no length, or nothing given: nothing");
+
+		Check(host::WaterGizmo_SnapHeight(true, hit, up, above, true, 800, 20000, &y, &held) && y == 800 && held,
+			"the level's top at 800, under 1 m above the floor: held at the top, and said (" + std::to_string(y) + ")");
+		Check(host::WaterGizmo_SnapHeight(true, hit, up, above, true, -20000, -300, &y, &held) && y == -300 && held,
+			"a level box whose bottom (-300) is above the floor's 1 m (0): held at that bottom");
+		Check(host::WaterGizmo_SnapHeight(true, hit, up, above, true, -20000, 20000, &y, &held) && y == 0 && !held, "inside the level's box: not held");
+
+		int32_t const deep[3] = { 0, host::kWaterMostPlace, 0 };
+
+		Check(host::WaterGizmo_SnapHeight(true, deep, up, above, false, 0, 0, &y, &held) && y == host::kWaterMostPlace - 1000,
+			"a floor at the farthest a number may be: 1 m above it, within kWaterMostPlace");
+	}
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

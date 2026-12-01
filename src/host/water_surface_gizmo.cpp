@@ -738,4 +738,54 @@ namespace host
 
 		return file > (double)kWaterMostPlace ? kWaterMostPlace : (file < -(double)kWaterMostPlace ? -kWaterMostPlace : (int32_t)file);
 	}
+
+	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01 by Melanikus (Vasquez), the owner's ask through Bishop
+	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, bool *held)
+	{
+		if (held)
+		{
+			*held = false;
+		}
+
+		if (!moduleHit || !hitPoint || !hitNormal || !cameraPlace || !y)
+		{
+			return false;
+		}
+
+		// the face's normal turned toward the camera that saw it (the game's line of sight gives it either way round: surface_place.cpp does the same), in doubles
+		double n[3], facing = 0.0;
+
+		for (int i = 0; i < 3; i++)
+		{
+			n[i] = (double)hitNormal[i];
+			facing += n[i] * ((double)hitPoint[i] - cameraPlace[i]);
+		}
+
+		double const length = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+		double const up = facing > 0.0 ? n[1] : -n[1];   // up is -y: the part of the turned normal that points up
+
+		// a FLOOR: within 45 degrees of up, as Waypoint mode's WaypointPick_IsFloor (waypoint_pick.cpp) says it, the same sum
+		if (!(length > 0.0) || !(up / length >= 0.70710678))
+		{
+			return false;
+		}
+
+		long long height = (long long)hitPoint[1] - kWaterSnapAbove;
+
+		if (haveBox && levelTop <= levelBottom)
+		{
+			long long const kept = height < levelTop ? levelTop : (height > levelBottom ? levelBottom : height);
+
+			if (held)
+			{
+				*held = kept != height;
+			}
+
+			height = kept;
+		}
+
+		*y = (int32_t)(height > kWaterMostPlace ? kWaterMostPlace : (height < -(long long)kWaterMostPlace ? -kWaterMostPlace : height));
+		return true;
+	}
 }

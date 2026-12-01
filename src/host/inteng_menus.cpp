@@ -1568,13 +1568,14 @@ namespace host
 		};
 		IntengItem const kItems19_1_1_2[] =
 		{
-			{ "Every Sky Visible room...", 0x1407ff, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Every room...", 0x1407ff, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Wind on every rain room...", 0x1407fe, 0x7346, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_1[] =
 		{
 			{ "Mode", kItems19_1_1_0, 1, 0 },
 			{ "Help", kItems19_1_1_1, 1, 0 },
-			{ "Rain (AvPx)", kItems19_1_1_2, 1, -1 },
+			{ "Rain (AvPx)", kItems19_1_1_2, 2, -1 },
 		};
 		IntengItem const kItems19_1_2_0[] =
 		{
@@ -1641,7 +1642,7 @@ namespace host
 			{ "Sky Visible", 0x144403, 0x14, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Fogged", 0x144404, 0x17, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Rain (AvPx)", 0x1447ff, 0x7342, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "Rain (AvPx), every Sky Visible room...", 0x1447fc, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Rain (AvPx), every room...", 0x1447fc, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengItem const kItems19_2_1_1[] =
 		{

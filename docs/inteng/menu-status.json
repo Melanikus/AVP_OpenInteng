@@ -583,8 +583,9 @@
 		{ "table": "built:Strategy Data", "row": 2, "page": 1, "into": "Add Flag", "title": "Rain (AvPx)", "command": "0x7342", "does": "strategy" },
 		{ "table": "built:Strategy Data", "row": 2, "page": 1, "into": "Remove Flag", "title": "Rain (AvPx)", "command": "0x7343", "does": "strategy" },
 		{ "table": "built:Strategy Data", "row": 2, "page": 1, "into": "View Flag", "before": "Stop Flag View", "title": "Rain (AvPx)", "command": "0x7344", "does": "strategy" },
-		{ "table": "built:Strategy Data", "row": 2, "page": 1, "into": "Add Flag", "title": "Rain (AvPx), every Sky Visible room...", "command": "0x7345", "does": "strategy" },
-		{ "table": "built:Strategy Data", "row": 1, "page": 1, "menu": "Rain (AvPx)", "title": "Every Sky Visible room...", "command": "0x7345", "does": "strategy" }
+		{ "table": "built:Strategy Data", "row": 2, "page": 1, "into": "Add Flag", "title": "Rain (AvPx), every room...", "command": "0x7345", "does": "strategy" },
+		{ "table": "built:Strategy Data", "row": 1, "page": 1, "menu": "Rain (AvPx)", "title": "Every room...", "command": "0x7345", "does": "strategy" },
+		{ "table": "built:Strategy Data", "row": 1, "page": 1, "menu": "Rain (AvPx)", "title": "Wind on every rain room...", "command": "0x7346", "does": "strategy" }
 	],
 	"additions": [
 		{ "table": "0x5ced30", "title": "File", "after": "Quit", "words": "&Save", "action": "0x1ff01", "does": "savecopy", "note": "THE OWNER'S ADDITION (Melanikus 2026-11-16, through Bishop: \"Let's put a save on the hub\"): inteng's hub File has no Save. It sits second, after Quit, where every other screen keeps its Save, and does what Object Placement's Save does (SaveCopy). Its number is ours; it has no inteng command" },

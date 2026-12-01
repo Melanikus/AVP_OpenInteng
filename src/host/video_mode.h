@@ -74,6 +74,11 @@ namespace host
 		// for the state line (acceptance-video-mode): videos loaded so far, and how many frames the screen drew "Loading N%" (VideoMode_LoadingDrawn)
 		size_t loadedClips = 0;
 		size_t loadingFrames = 0;
+
+		// A FILM BEING SAVED (Making, for Save; the owner's Blind Melon film, 2026-11-30: "make a safeguard for it a % screen"): what the % is at, in words under it:
+		// "encoding the film", "writing it beside FMVs\message277.smk", "checking it: frame 2100 of 3509, sound 140 s of 233.9 s", "putting it in place". Empty otherwise
+		bool saving = false;
+		std::string progressWords;
 	};
 
 	int32_t const kVideoModeMostStillSide = 512;
@@ -122,8 +127,33 @@ namespace host
 	// double-byte code page, and the conversion's result was never looked at)
 	bool VideoMode_PreviewPlayerPath(std::string *folder, std::string *name, std::string *why);
 
-	// Mode > Exit, or the editor closing: the worker stopped and waited for, the preview stopped, the video let go (the next entry starts Empty)
+	// Mode > Exit, or the editor closing: the worker stopped and waited for, the preview stopped, the video let go (the next entry starts Empty). A FILM BEING SAVED is
+	// never stopped or thrown away here (the owner's Blind Melon film, 2026-11-30: "Open inteng allows you go quit video mode without all data being written"): it is
+	// waited for, checked and put in place first, and the status line says so; the screen asks before it gets here (VideoMode_Saving)
 	void VideoMode_Leave();
+
+	// THE SAVE'S SAFEGUARD (the owner's Blind Melon film, 2026-11-30). A Save writes its film beside FMVs\message<n>.smk (that name and ".part-<the editor's process
+	// id>"), reads it back from the disk whole and checks it against what was made (model::SmkFile_Check: every frame, and exactly the frames and the sound made), and
+	// only then puts it in place (VideoMake_PutInPlace: the film there kept in FMVs\backup\ first, then replaced in one step). The % reaches 100 only then. A stop (Cancel)
+	// takes the part away and leaves the film there as it was.
+	// True while a film is being saved (its job not yet taken in): leaving the Video screen or closing the editor then asks first (video_mode_screen.h)
+	bool VideoMode_Saving();
+
+	// The film being saved and how far it is, for that question: "FMVs\message277.smk (63%: checking it, frame 2100 of 3509)"; empty when none is
+	std::string VideoMode_SavingWords();
+
+	// The save told to stop, as Cancel tells it (the part taken away, the film there kept); its end is taken by VideoMode_Frame as any other. Nothing when none is saved
+	void VideoMode_StopTheSave();
+
+	// FOR THE UNIT TEST ONLY (tests/host_video_mode_save_test.cpp: the worst moment forced, never by chance): called on the worker at each step of a save, with the step's
+	// name, "encoded", "written" (the part on the disk, not yet checked) and "checked" (not yet in place). Null (the editor's own) calls nothing
+	void VideoMode_SetSaveStepWatch(const std::function<void(const char *step)> &watch);
+
+	// FOR THE HARNESS ONLY (FilmSaveHoldMs in the editor's settings file, [Editor], read once at the start; acceptance-video-save-leave): a save waits this long once its
+	// film is written beside its place, before it is checked, so a scenario's Mode > Exit surely lands while a film is saved (a short film saves in under a second).
+	// Held to 0 .. kVideoModeMostSaveHoldMs (the settings file is hostile input, Tao 3); 0, the editor's own, waits not at all; a stop ends the wait at once
+	int32_t const kVideoModeMostSaveHoldMs = 30000;
+	void VideoMode_SetSaveHoldMs(int64_t ms);
 
 	// The state line's fields (StateLine_Add): videostate "<phase>; loadedclips <n>; loadingframes <n>; <sourceWords>; <cutWords>; volume <volumeWords>" and videofit
 	// (fitWords); the screen adds videowords and videocontrols

@@ -11,7 +11,9 @@
 //   while a video is read or a film made, a big "Loading N%" / "Making N%" on a black box (item 1's big letters, the owner's pick 11-22) with Cancel; with a video,
 //   the source's picture with THE RECTANGLE over it (the part that becomes the game's 128 x 96), its words at the top, and the controls in a frame at the foot.
 // - A DROP of files on the window goes to the engine only while on this screen; on any other it is refused in words, never read (video_drop.h checks every path).
-// - LEAVING the screen by any way (Exit, another screen): the engine's VideoMode_Leave, so its worker is stopped and the video let go.
+// - LEAVING the screen by any way (Exit, another screen): the engine's VideoMode_Leave, so its worker is stopped and the video let go. While a film is SAVED, every way
+//   out asks first (VideoModeScreen_HoldTheLeave) and the big box reads "Saving N%" with what it is at under it, also on the state line as videosave (the owner's
+//   Blind Melon film, 2026-11-30; added by Melanikus (Vasquez)).
 // The places are video_mode_layout.h's, so a test can check them. The state line's fields: videowords (the black screen's words while it has no video, else ""),
 // videocontrols ("<name> <x> <y> <w> <h>|..." in the editor's pixels, for the harness's click-video), videostate (VideoMode_StateWords) and videofit (the fit's words).
 #pragma once
@@ -20,6 +22,7 @@
 #include <stdint.h>
 #include <string.h>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -78,6 +81,19 @@ namespace host
 	void VideoModeScreen_DropHandle(void *drop, size_t screen);
 	void VideoModeScreen_DropText(char const *text, size_t bytes, size_t screen);
 
-	// The editor is closing: the engine's worker stopped and waited for, the picture let go
+	// The editor is closing: the engine's worker stopped and waited for, the picture let go (a film being saved is waited for and put in place: VideoMode_Leave)
 	void VideoModeScreen_Close();
+
+	// LEAVING WHILE A FILM IS SAVED (the owner's Blind Melon film, 2026-11-30, through Bishop: "leaving Video mode waits in the % window until the last byte is written
+	// and checked, or cancels cleanly if he says so"). Asked by the Video screen's ways out before they go: Mode > Exit and the window closed (editor_main.cpp; its bar
+	// holds only Load > Browse... and Mode > Exit, so no other screen is picked from it: Drake's SHOULD 2 on 912294c2, the hold on a picked screen taken out). Any other
+	// way out waits for the save itself (VideoMode_Leave). False when no film is being saved: the caller leaves at once. True when one is: the caller doesn't leave now,
+	// and a window asks "Wait" (the Video screen stays, its % going on, and the leave goes once the film is in place and checked) or "Stop the save" (the part taken away,
+	// the film there kept as it was, then the leave), and Escape stays with the save going on and leaves nothing. An ask while that window is open, or while a leave
+	// waits, is held unasked, and its leave takes the place of the one before (a close after Wait closes the editor: Drake's NIT 2)
+	bool VideoModeScreen_HoldTheLeave(std::function<void()> const &leave);
+
+	// Each frame, from the editor's main loop after its messages (editor_main.cpp): a leave that waited goes ahead once the film is in place and checked, or stopped.
+	// Here, not inside the screen's own drawing, so a screen change never runs in the middle of drawing the Video screen
+	void VideoModeScreen_TakeTheLeave();
 }

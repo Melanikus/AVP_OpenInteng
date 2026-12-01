@@ -33,6 +33,31 @@ namespace
 
 		return narrow;
 	}
+
+	// The film at path kept first, as backupFolder\<its name>.<stamp>, under a name never used before (CopyFile fails rather than write over a backup); false with
+	// words, the film there left as it was. Both saves keep one this way (VideoMake_Save, VideoMake_PutInPlace)
+	bool KeepTheFilmThere(std::wstring const &path, std::wstring const &backupFolder, std::wstring const &stamp, std::wstring *backup, std::string *why)
+	{
+		size_t const slash = path.find_last_of(L"\\/");
+		std::wstring const name = slash == std::wstring::npos ? path : path.substr(slash + 1);
+
+		*backup = backupFolder + L"\\" + name + L"." + stamp;
+
+		if (!CreateDirectoryW(backupFolder.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS)
+		{
+			*why = "the backup folder " + Narrow(backupFolder) + " can't be made, so the film there is left as it was";
+			return false;
+		}
+
+		if (!CopyFileW(path.c_str(), backup->c_str(), TRUE))
+		{
+			*why = GetLastError() == ERROR_FILE_EXISTS ? "a backup named " + Narrow(*backup) + " is there already: it is never written over, so the film there is left as it was" :
+				"the film there can't be kept as " + Narrow(*backup) + ", so it is left as it was";
+			return false;
+		}
+
+		return true;
+	}
 }
 
 int32_t host::VideoMake_FrameAt(double seconds, int32_t frameCount)
@@ -159,26 +184,64 @@ bool host::VideoMake_Save(std::wstring const &path, std::vector<uint8_t> const &
 		return Smk_WriteNew(path, smk, why);
 	}
 
-	// a film there: kept first, under a name never used before (CopyFile fails rather than write over a backup)
-	size_t const slash = path.find_last_of(L"\\/");
-	std::wstring const name = slash == std::wstring::npos ? path : path.substr(slash + 1);
-	std::wstring const backup = backupFolder + L"\\" + name + L"." + stamp;
+	// a film there: kept first (KeepTheFilmThere)
+	std::wstring backup;
 
-	if (!CreateDirectoryW(backupFolder.c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS)
+	if (!KeepTheFilmThere(path, backupFolder, stamp, &backup, why))
 	{
-		*why = "the backup folder " + Narrow(backupFolder) + " can't be made, so the film there is left as it was";
-		return false;
-	}
-
-	if (!CopyFileW(path.c_str(), backup.c_str(), TRUE))
-	{
-		*why = GetLastError() == ERROR_FILE_EXISTS ? "a backup named " + Narrow(backup) + " is there already: it is never written over, so the film there is left as it was" :
-			"the film there can't be kept as " + Narrow(backup) + ", so it is left as it was";
 		return false;
 	}
 
 	if (!Smk_Replace(path, smk, why))
 	{
+		return false;
+	}
+
+	if (keptAs)
+	{
+		*keptAs = backup;
+	}
+
+	return true;
+}
+
+// The encoder's step 4, the same sums (video_make.h): the sound filled out to a whole 4 samples, held to the frames' time and frame 0's second ahead
+uint64_t host::VideoMake_FilmSoundBytes(uint32_t frames, uint64_t pcmBytes)
+{
+	if (pcmBytes == 0)
+	{
+		return 0;
+	}
+
+	uint64_t const filled = pcmBytes > UINT64_MAX - 3 ? UINT64_MAX & ~(uint64_t)3 : (pcmBytes + 3) & ~(uint64_t)3;
+	uint64_t const reach = (((uint64_t)frames + (uint64_t)kVideoImportFramesPerSecond) * (uint64_t)kVideoImportSoundRate / (uint64_t)kVideoImportFramesPerSecond) &
+		~(uint64_t)3;
+
+	return filled < reach ? filled : reach;
+}
+
+bool host::VideoMake_PutInPlace(std::wstring const &written, std::wstring const &path, std::wstring const &backupFolder, std::wstring const &stamp, std::wstring *keptAs,
+	std::string *why)
+{
+	if (keptAs)
+	{
+		keptAs->clear();
+	}
+
+	std::wstring backup;
+
+	// the film there kept first; if it can't be, nothing is replaced
+	if (GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES && !KeepTheFilmThere(path, backupFolder, stamp, &backup, why))
+	{
+		DeleteFileW(written.c_str());
+		return false;
+	}
+
+	// then the checked film moved over it in one step, through to the disk: the game finds the old film or the new one, whole
+	if (!MoveFileExW(written.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+	{
+		*why = "Windows won't put the checked film in place of " + Narrow(path) + " (error " + std::to_string((unsigned long)GetLastError()) + "), so the film there is left as it was";
+		DeleteFileW(written.c_str());
 		return false;
 	}
 
