@@ -114,6 +114,7 @@ namespace
 	std::thread worker;
 	host::FmvPreviewPlace previewPlace;
 	bool previewStarted = false;   // the preview that is on is this mode's own (started by Preview's end; FmvPreview_On says whether it still is)
+	std::string previewSaid;       // the status line's words as that preview's start left them ("Previewing what the game will play: ..."): VideoMode_Frame reads them
 
 	// AT THE PROGRAM'S END a job still going is told to stop and waited for: a std::thread still running when it is destroyed ends the program (std::terminate).
 	// Declared after the worker and the job, so it goes first
@@ -636,6 +637,10 @@ namespace
 
 			previewStarted = playing;
 			Say(playing ? "Previewing what the game will play: " + FilmWords(ended->smk) : "Not previewed: " + playWords);
+
+			char const *const said = statusWords;   // as the status line holds them (its copy: a full path cut to its name)
+
+			previewSaid = playing && said ? said : "";
 			return;
 		}
 
@@ -843,6 +848,27 @@ void host::VideoMode_Frame()
 		{
 			Finish();
 		}
+	}
+
+	// A PREVIEW STOPPED FROM OUTSIDE THIS MODE (Drake's NIT on fb9dd458, Bishop's order 2026-12-01). Something else can stop the preview: the level opened again or
+	// the view reloaded (editor_main.cpp LetGoOfTheLevelsSounds stops it before the sound system ends), or the preview losing its place (fmv_preview.cpp). Its
+	// button already read Preview again (VideoMode_Previewing), but the status line still said "Previewing what the game will play: ..." with nothing playing; a
+	// reopen only adds its level memory after those words. So the first frame that finds this mode's preview no longer on says "Preview stopped", the words Stop
+	// says, in the place of the preview's own words, and keeps whatever was said after them (the open's "; Level memory: ..."). If the line says something else
+	// by then, someone spoke since, and it is left as it is. A preview that reaches its own end is still on (FmvPreview_Ended), so this doesn't touch it
+	if (previewStarted && !FmvPreview_On())
+	{
+		previewStarted = false;
+
+		char const *const now = statusWords;
+		std::string const words = now ? now : "";
+
+		if (!previewSaid.empty() && words.compare(0, previewSaid.size(), previewSaid) == 0)
+		{
+			Say("Preview stopped" + words.substr(previewSaid.size()));
+		}
+
+		previewSaid.clear();
 	}
 }
 

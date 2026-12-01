@@ -5,6 +5,9 @@
 # old sound system: silent, "sound ended" while its frames went on. Every screen change already stops it first (OnScreenChanged -> VideoModeScreen_ScreenChanged),
 # so the hole was a close while it plays: here, Video mode's Preview playing, and the level opened again (the harness's reopen, the editor's own LevelReopen_Open).
 # Now LetGoOfTheLevelsSounds stops the preview first: after the reopen it is off, and Preview plays it again with its sound.
+# THE STATUS LINE SAYS SO (Drake's NIT on fb9dd458, Bishop's order 2026-12-01): a stop from outside Video mode (here the reopen) left the line saying "Previewing what
+# the game will play: ..." while nothing played; the open only adds its level memory after it. Video mode's frame now sees its preview stopped and says "Preview
+# stopped", the words its own Stop says, keeping what was said after them. RED (bishop-int c11d81eb): after the reopen the status still says "Previewing".
 # The clip is made by the run (verify_videomake: 120 s, a 440 Hz tone); his own Genshd1, as acceptance-video-mode.
 # RED (the editor before the fix): after the reopen, fmvpreview still says a frame, with "sound ended".
 # timeout 600
@@ -34,6 +37,10 @@ wait 1500
 state
 expect-field-empty fmvpreview
 expect-field-not-has fmvpreview sound ended
+# the status line no longer says it previews: it says the preview stopped, and the open's level memory is still there after it
+expect-status-not Previewing
+expect-status Preview stopped
+expect-status Level memory
 
 # ---- and Preview plays it again, with its sound, in the new sound system
 expect-screen Video
