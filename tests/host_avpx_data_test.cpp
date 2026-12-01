@@ -11,7 +11,8 @@
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: THE WIND, AVPXRAIN version 3 (TheWind): read at its edges, a wind AvPx rains straight down kept
 // unread and its module left as it is, written as version 3 only for a room given a wind (a room with none as version 2, byte for byte), the pick asked a
-// wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask).
+// wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask). TheRecordTheGameTakes: the record the game takes for
+// each room, and Wind on every rain room... given only to it (Frost's NIT 1 on acce9e99, Bishop's order 12-01).
 #include <stdio.h>
 #include <string.h>
 
@@ -860,6 +861,94 @@ static void TheWind()
 		host::RainWind_Words(90, 15) == "toward 90 degrees, leaning 15", "its words: AvPx's own drift, straight down, toward 90 degrees, leaning 15");
 }
 
+// THE RECORD THE GAME TAKES, AND THE WIND GIVEN ONLY TO IT (Frost's NIT 1 on acce9e99, Bishop's order 12-01: "make it change the record the game reads (the
+// first), and leave the other as it is, with words"). AvPx takes, for each number, the first record in file order that passes every check, its name its
+// module's included (Frost, from the pin fb1e9f4a: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
+// wind AvPx rains straight down is such a record (held back by the editor), a version 4 isn't. Two records for one module are hand-made or hostile (Tao 3).
+// Added 2026-12-01 by Melanikus (Vasquez)
+static void TheRecordTheGameTakes()
+{
+	printf("THE RECORD THE GAME TAKES, and Wind on every rain room... given only to it\n");
+
+	std::map<int32_t, std::string> const live = { { 2, "c_room" }, { 8, "h_room" }, { 9, "i_room" } };
+	Bytes const held = RainV3(8, "h_room", 244, 400, 10), second = RainV2(8, "h_room", 500), other = RainV2(2, "c_room", 244);
+	host::RainRead read;
+	size_t changed = 99, rooms = 99, left = 99;
+
+	// A. HELD-BACK FIRST: the game takes the held-back version 3 (straight down); the version 2 after it is one it never reads
+	Bytes const heldFirst = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ held, second, other })) });
+
+	Check(host::RainModules_FromImage(heldFirst, &read) && read.modules.size() == 2 && read.newer.size() == 1 && read.asAvPx.size() == 3,
+		"a held-back version 3 for h_room, then a version 2 for it, then c_room's: two read, one held back, three AvPx keeps");
+
+	std::vector<host::RainAsAvPx> taken = host::RainModules_Taken(read, live);
+
+	Check(taken.size() == 2 && taken[0].module.index == 8 && taken[0].heldBack && taken[0].module.windDirection == 0 && taken[0].module.windLean == 0 &&
+		taken[0].module.intensity == 244 && taken[1].module.index == 2 && !taken[1].heldBack,
+		"the game takes h_room's held-back record (as it rains it: straight down, 2.44) and c_room's; h_room's version 2 is never read");
+
+	std::vector<host::RainModule> after = host::RainModules_Wind(read, live, 90, 15, &changed, &rooms, &left);
+	bool hKept = false, cWindy = false;
+
+	for (host::RainModule const &m : after)
+	{
+		hKept = hKept || (m.index == 8 && m.windLean == host::kRainNoWind && m.intensity == 500);
+		cWindy = cWindy || (m.index == 2 && m.windDirection == 90 && m.windLean == 15);
+	}
+
+	Check(changed == 1 && rooms == 1 && left == 1 && hKept && cWindy, "the wind to every rain room: c_room's changed (1 of 1), h_room left as it is (1), its "
+		"version 2 not changed, as the game never reads it (" + std::to_string(changed) + " of " + std::to_string(rooms) + ", " + std::to_string(left) + " left)");
+
+	Bytes out;
+	std::string why;
+
+	Check(host::RainModules_ToImage(heldFirst, after, &out, &why) == host::RainResult::Done && std::search(out.begin(), out.end(), held.begin(), held.end()) != out.end() &&
+		std::search(out.begin(), out.end(), second.begin(), second.end()) != out.end(), "written: h_room's held-back record and its version 2, both byte for byte as they were");
+
+	// B. VERSION 2 FIRST: the game takes it; the held-back record after it is the one it never reads, and stays as it is
+	Bytes const readFirst = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ second, held, other })) });
+
+	Check(host::RainModules_FromImage(readFirst, &read), "a version 2 for h_room, then a held-back version 3 for it, then c_room's: read");
+	taken = host::RainModules_Taken(read, live);
+	Check(taken.size() == 2 && taken[0].module.index == 8 && !taken[0].heldBack && taken[0].module.intensity == 500, "the game takes h_room's version 2, the first");
+	after = host::RainModules_Wind(read, live, 90, 15, &changed, &rooms, &left);
+	Check(changed == 2 && rooms == 2 && left == 0, "the wind to every rain room: both rooms changed (2 of 2), none left (" + std::to_string(changed) + " of " +
+		std::to_string(rooms) + ", " + std::to_string(left) + " left)");
+
+	// C. A NAME THAT ISN'T ITS MODULE'S FIRST: the game leaves that record out and takes the next of its number (Frost: only a record that passed every
+	// check counts as its number's)
+	Bytes const staleHeld = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ RainV3(8, "old_room", 244, 400, 10), second })) });
+
+	Check(host::RainModules_FromImage(staleHeld, &read), "a held-back version 3 naming old_room for number 8, then h_room's version 2: read");
+	taken = host::RainModules_Taken(read, live);
+	Check(taken.size() == 1 && !taken[0].heldBack && taken[0].module.name == "h_room", "the game takes h_room's version 2: the stale name is left out");
+	after = host::RainModules_Wind(read, live, 90, 15, &changed, &rooms, &left);
+	Check(changed == 1 && rooms == 1 && left == 0, "the wind: h_room changed, none left");
+
+	Bytes const staleRead = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ RainV2(8, "old_room", 500), held })) });
+
+	Check(host::RainModules_FromImage(staleRead, &read), "a version 2 naming old_room for number 8, then h_room's held-back version 3: read");
+	taken = host::RainModules_Taken(read, live);
+	Check(taken.size() == 1 && taken[0].heldBack && taken[0].module.name == "h_room", "the game takes h_room's held-back record: the stale version 2 is left out");
+	after = host::RainModules_Wind(read, live, 90, 15, &changed, &rooms, &left);
+	Check(changed == 0 && rooms == 0 && left == 1, "the wind: nothing changed, h_room left as it is (1)");
+
+	// D. TWO RECORDS THE EDITOR DOESN'T READ FOR ONE ROOM: one room left as it is, not two
+	Check(host::RainModules_FromImage(Level({ Header(), Object(), Chunk("AVPXDATA", Join({ RainV4(9, "i_room"), RainV3(9, "i_room", 244, 400, 10) })) }), &read) &&
+		read.newer.size() == 2, "a version 4 and a held-back version 3, both for i_room: two the editor doesn't read");
+	after = host::RainModules_Wind(read, live, 90, 15, &changed, &rooms, &left);
+	Check(changed == 0 && rooms == 0 && left == 1, "the wind: nothing changed, one room left as it is, counted once (" + std::to_string(left) + ")");
+	taken = host::RainModules_Taken(read, live);
+	Check(taken.size() == 1 && taken[0].heldBack, "the game takes the held-back version 3, not the version 4 before it (AvPx refuses that: newer than it reads)");
+
+	// E. A VERSION 4 ALONE: AvPx refuses it, so that room rains nothing in the game; the editor leaves it as it is, counted
+	Check(host::RainModules_FromImage(Level({ Header(), Object(), Chunk("AVPXDATA", RainV4(9, "i_room")) }), &read) && read.asAvPx.empty(),
+		"a version 4 alone: no record AvPx keeps");
+	Check(host::RainModules_Taken(read, live).empty(), "so the game takes none");
+	after = host::RainModules_Wind(read, live, 90, 15, &changed, &rooms, &left);
+	Check(changed == 0 && rooms == 0 && left == 1, "the wind: nothing changed, i_room left as it is (1)");
+}
+
 int main()
 {
 	TheBlock();
@@ -867,6 +956,7 @@ int main()
 	TheRain();
 	TheRainsWind();
 	TheWind();
+	TheRecordTheGameTakes();
 
 	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
 	return checksFailed == 0 ? 0 : 1;

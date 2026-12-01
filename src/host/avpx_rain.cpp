@@ -1,13 +1,15 @@
 // See avpx_rain.h: the rain modules as BYTES, with no level open (the open level's read and write are avpx_rain_level.cpp). Written 2026-11-29 by Melanikus
 // (Drake), on avpx_water.cpp's pattern, for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: AVPXRAIN version 3, each room's wind, read and written (avpx_rain.h); a version 3 wind AvPx rains
-// straight down is kept unread and its module left as it is (RainRead::newer, Frost's answer of 12-01).
+// straight down is kept unread and its module left as it is (RainRead::newer, Frost's answer of 12-01). The record the game takes for each room (RainModules_Taken)
+// and Wind on every rain room... on the records alone (RainModules_Wind): Frost's NIT 1 on acce9e99, Bishop's order of 12-01.
 
 #include "avpx_rain.h"
 
 #include <string.h>
 
 #include <map>
+#include <set>
 
 #include "avpx_data.h"
 
@@ -268,6 +270,11 @@ namespace host
 						// module's (Vasquez's NIT 2 on 95d5c33a: a stale name first, the live one second, rains in the live module), and only the open level
 						// knows the names, so RainModules_SetPicked keeps that one when it writes, and the others of that number go
 						f->read.modules.push_back(m);
+
+						RainAsAvPx kept;
+
+						kept.module = m;
+						f->read.asAvPx.push_back(kept);   // a record AvPx keeps, as read
 						rain = true;
 					}
 					else
@@ -278,6 +285,13 @@ namespace host
 
 						if (heldBack)
 						{
+							RainAsAvPx straightDown;
+
+							straightDown.module = m;
+							straightDown.module.windDirection = 0;   // as AvPx rains it (avpx_data_rules.cpp RainRecordWhy: its wind held, straight down)
+							straightDown.module.windLean = 0;
+							straightDown.heldBack = true;
+							f->read.asAvPx.push_back(straightDown);
 							f->read.newer.push_back(m);   // a version 3 wind AvPx rains straight down: the editor leaves this module's rain as it is (RainModules_Pick)
 						}
 						else if (RainRecordNewerModule(record, &newer))
@@ -468,6 +482,86 @@ namespace host
 			*degrees = value;
 			return true;
 		}
+	}
+
+	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames)
+	{
+		std::vector<RainAsAvPx> taken;
+		std::set<int32_t> numbers;
+
+		for (RainAsAvPx const &one : read.asAvPx)
+		{
+			// auto: Snyk Code can't parse a map iterator spelled out (ca2239be)
+			auto const live = liveNames.find(one.module.index);
+
+			// the game leaves out a record whose name isn't its module's now (TakeRain's RainObjectWhy), and a number it already took (RainRecordWhy's earlier)
+			if (live == liveNames.end() || live->second != one.module.name || numbers.count(one.module.index))
+			{
+				continue;
+			}
+
+			numbers.insert(one.module.index);
+			taken.push_back(one);
+		}
+
+		return taken;
+	}
+
+	std::vector<RainModule> RainModules_Wind(RainRead const &read, std::map<int32_t, std::string> const &liveNames, int32_t windDirection, int32_t windLean,
+	                                         size_t *changed, size_t *rooms, size_t *leftAsTheyAre)
+	{
+		size_t none = 0, notRead = 0;
+		std::vector<RainModule> modules = RainModules_Pick(read, liveNames, std::vector<RainModule>(), true, RainAsk(), &none, &notRead);
+		std::set<int32_t> held, left;
+
+		// THE ROOMS WHOSE RECORD THE GAME TAKES IS ONE THE EDITOR HOLDS BACK: left as they are, every record of theirs (the one the editor could write is
+		// one AvPx never reads, so changing it would change nothing in the game and say it did: Frost's NIT 1)
+		for (RainAsAvPx const &one : RainModules_Taken(read, liveNames))
+		{
+			if (one.heldBack)
+			{
+				held.insert(one.module.index);
+			}
+		}
+
+		// each room left as it is, once: a held-back record the game takes, or only records the editor doesn't read
+		for (RainModule const &n : read.newer)
+		{
+			bool readable = false;
+
+			for (RainModule const &m : modules)
+			{
+				readable = readable || m.index == n.index;
+			}
+
+			if (!readable || held.count(n.index))
+			{
+				left.insert(n.index);
+			}
+		}
+
+		*changed = 0;
+		*rooms = 0;
+		*leftAsTheyAre = left.size();
+
+		for (RainModule &m : modules)
+		{
+			if (held.count(m.index))
+			{
+				continue;   // written back as it was
+			}
+
+			(*rooms)++;
+
+			if (m.windDirection != windDirection || m.windLean != windLean)
+			{
+				m.windDirection = windDirection;
+				m.windLean = windLean;
+				(*changed)++;
+			}
+		}
+
+		return modules;
 	}
 
 	bool RainWind_Read(std::string const &typedDirection, std::string const &typedLean, int32_t *direction, int32_t *lean)

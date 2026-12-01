@@ -118,6 +118,15 @@ namespace host
 
 	char const *RainWords(RainResult result);
 
+	// A RECORD AvPx KEEPS (Frost's reading of the pin, fb1e9f4a, 12-01: RainRecordWhy, then TakeRain's object and box checks, projload.cpp 3788-3885; a record
+	// counts as its number's only once it passed them all, so a later record of that number can still be the one): every record the editor reads, as read,
+	// and every version 3 it holds back, as AvPx rains it (straight down: windDirection 0, windLean 0). A version newer than AvPx reads is no such record
+	struct RainAsAvPx
+	{
+		RainModule module;
+		bool heldBack = false;   // a version 3 the editor keeps unread (its wind AvPx rains straight down): the editor never writes it again
+	};
+
 	// What the level holds: its rain modules in the file's order, and the words for every AVPXRAIN record the editor keeps without reading it
 	struct RainRead
 	{
@@ -128,6 +137,8 @@ namespace host
 		// places. The editor leaves their rain as it is (RainModules_Pick): a record of its own beside one it can't read would be a second record AvPx never
 		// reads (it takes the first), so the editor would show one rain while the game makes another (Bishop's order, 2026-12-01)
 		std::vector<RainModule> newer;
+		// the records AvPx keeps, in file order (RainAsAvPx): what the game takes rain from, the room's first one whose name is its module's (RainModules_Taken)
+		std::vector<RainAsAvPx> asAvPx;
 		size_t containers = 0;              // AVPXDATA chunks at the top of the level
 		bool damaged = false;               // AVPXDATA's insides can't be walked
 		std::string damage;                 // where, when damaged
@@ -173,6 +184,18 @@ namespace host
 	// wind dropped or changed without a word)
 	std::vector<RainModule> RainModules_Pick(RainRead const &read, std::map<int32_t, std::string> const &liveNames, std::vector<RainModule> const &picked, bool add,
 	                                         RainAsk const &asked, size_t *changed, size_t *leftAsTheyAre);
+
+	// THE RECORD THE GAME TAKES, for each room (Frost's rule from the pin, 12-01; Bishop: "the preview shows exactly what the game rains"): of the records AvPx
+	// keeps (RainRead::asAvPx), in file order, the first of each number whose name is its module's now (liveNames: object number to name). A room with no such
+	// record rains nothing. In the order the game takes them; a held-back one is as AvPx rains it, straight down
+	std::vector<RainAsAvPx> RainModules_Taken(RainRead const &read, std::map<int32_t, std::string> const &liveNames);
+
+	// Rain (AvPx) > Wind on every rain room... ON THE RECORDS ALONE (RainModules_SetWind's rule; the unit tests reach it; Frost's NIT 1 on acce9e99, Bishop's
+	// order 12-01): the rooms that rain, one record a number as the pick keeps them, each given this wind but a room whose record the game takes
+	// (RainModules_Taken) is one the editor holds back: that room is left as it is, its other records too. *changed counts the rooms changed, *rooms the rooms
+	// the wind was given to, *leftAsTheyAre the rooms left as they are, each room once (a held-back record the game takes, or only records the editor doesn't read)
+	std::vector<RainModule> RainModules_Wind(RainRead const &read, std::map<int32_t, std::string> const &liveNames, int32_t windDirection, int32_t windLean,
+	                                         size_t *changed, size_t *rooms, size_t *leftAsTheyAre);
 
 	// The module with this 8-byte object id as a record names it; false when the level has no such object, or its number or name can't be a record's
 	bool RainModule_OfObject(OpenLevelFile *file, uint8_t const *id, RainModule *out);

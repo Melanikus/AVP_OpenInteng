@@ -3,7 +3,8 @@
 // "AVP_OpenInteng's own code".
 // Modified 2026-12-01 by Melanikus (Frost) for AVP_OpenInteng, at the avpx pin move to AvP #329's merge (dffb2c3c): AvPx's own rule, from the sky, and its overlap
 // rule, through the pin, in place of the editor's copy of the old rule (Bishop's Q2 (a): "the preview shows exactly what the game rains")
-// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: the drops' lean (avpx_rain_preview.h), each room's wind through AvPx's own Drift.
+// Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: the drops' lean (avpx_rain_preview.h), each room's wind through AvPx's own Drift; each room's
+// record as the game takes it (RainModules_Taken: a held-back version 3 drawn straight down; Frost's NIT 1 on acce9e99, Bishop 12-01).
 
 #include "3dc.h"
 #include "module.h"
@@ -156,8 +157,18 @@ namespace host
 		std::vector<std::pair<int32_t, int32_t> > winds;   // each box's room's wind: its direction and its lean (kRainNoWind: AvPx's own drift)
 		std::set<int32_t> numbers;
 
-		for (RainModule const &record : read.modules)
+		// THE RECORD THE GAME TAKES for each room (RainModules_Taken, Frost's rule from the pin; Bishop 12-01: "the preview shows exactly what the game rains"):
+		// the first record AvPx keeps whose name is its module's, a held-back version 3 among them, drawn as AvPx rains it, straight down
+		std::map<int32_t, std::string> sceneNames;
+
+		for (auto const &one : sceneOf)   // auto: Snyk Code can't parse a map iterator spelled out (ca2239be)
 		{
+			sceneNames.emplace(one.first.first, one.first.second);
+		}
+
+		for (RainAsAvPx const &takenRecord : RainModules_Taken(read, sceneNames))
+		{
+			RainModule const &record = takenRecord.module;
 			auto const found = sceneOf.find(std::make_pair(record.index, record.name));   // auto: Snyk Code can't parse a map iterator spelled out (ca2239be)
 
 			if (numbers.count(record.index) || found == sceneOf.end())

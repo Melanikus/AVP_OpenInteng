@@ -283,24 +283,9 @@ namespace host
 			return got;
 		}
 
-		// the rooms that rain, one record a number, as the pick keeps them (nothing picked: the pick only keeps them so); a room whose record the editor
-		// doesn't read isn't among them, and stays as it is (counted for the words)
-		size_t none = 0, notRead = 0;
-		std::vector<RainModule> modules = RainModules_Pick(read, liveNames, std::vector<RainModule>(), true, wind, &none, &notRead);
-
-		*rooms = modules.size();
-		*leftAsTheyAre = read.newer.size();
-
-		// each room that rains takes the wind; how hard it rains, its number and its name stay as they are
-		for (RainModule &m : modules)
-		{
-			if (m.windDirection != windDirection || m.windLean != windLean)
-			{
-				m.windDirection = windDirection;
-				m.windLean = windLean;
-				(*changed)++;
-			}
-		}
+		// the rooms that rain, each given the wind but a room whose record the game takes is one the editor holds back (RainModules_Wind: Frost's NIT 1 on
+		// acce9e99), each room left as it is counted once
+		std::vector<RainModule> const modules = RainModules_Wind(read, liveNames, windDirection, windLean, changed, rooms, leftAsTheyAre);
 
 		if (*changed == 0)
 		{
