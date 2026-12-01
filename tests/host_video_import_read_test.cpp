@@ -373,6 +373,20 @@ int main()
 		DeleteFileW(ac3.c_str());
 	}
 
+	// THE HEVC FILM (Dietrich's NIT 2 on 04b18255): HEVC with an AAC tone, made with Windows' HEVC encoder where this Windows has one (it comes with Microsoft's HEVC Video
+	// Extensions from the Store). HEVC has no decoder registered on the PC, only that Store package's, so it is the one kind of film whose decoder is made before it
+	// can be judged: the decoder order (MediaParsers_DecoderOrder) must still reach it. Where Windows has no HEVC encoder, that's said, not failed
+	std::wstring const hevc = folderOfTest + L"\\made-hevc.mp4";
+	std::string hevcNotMade;
+	bool const madeHevc = on && TestClip_Make(hevc, MFVideoFormat_HEVC, 160, 120, 15, 15, true, [](uint32_t, uint8_t *pixels) { TestClip_Fill(pixels, 160, 0, 120, 255, 0, 255); },
+		&hevcNotMade);
+
+	if (!madeHevc)
+	{
+		printf("  note  no HEVC film is made here (%s): the HEVC read isn't checked on this Windows\n", hevcNotMade.c_str());
+		DeleteFileW(hevc.c_str());
+	}
+
 	if (on)
 	{
 		MFShutdown();
@@ -388,10 +402,30 @@ int main()
 
 		Check(probed && info.hasSound, "the AC-3 film is opened, its sound taken (" + probeWhy + ")");
 
+		// (THE OPEN ABOVE IS THE CHECK THAT GOES RED, Dietrich's NIT 1 on 04b18255: this read passes even where that open was refused, because the open had already
+		// loaded what the read's own check would see, and that check counts only what loads after the read starts)
 		host::VideoImportResult const read = host::VideoImport_Read(ac3, host::VideoImportFit::Fit, &clip, &readWhy);
 
 		Check(read == host::VideoImportResult::Done && clip.frameCount >= 14 && clip.frameCount <= 16 && !clip.sound.empty(),
 			"the AC-3 film reads back: " + std::to_string((long long)clip.frameCount) + " frames, with sound (" + readWhy + ")");
+	}
+
+	if (madeHevc)
+	{
+		std::vector<uint8_t> bytes;
+		std::string probeWhy, readWhy;
+		host::VideoImportInfo info;
+		host::VideoImportClip clip;
+		bool const probed = ReadAll(hevc, &bytes) && host::VideoImport_Probe(bytes, L"video/mp4", &info, &probeWhy) == host::VideoImportResult::Done;
+
+		// (its size isn't checked here: the open says 160 x 128 on the team's PC, the read below 160 x 120: a card of its own, Vasquez 12-01)
+		Check(probed && info.hasSound, "the HEVC film is opened, its sound taken (" + std::to_string(info.width) + " x " + std::to_string(info.height) + "; " + probeWhy + ")");
+
+		host::VideoImportResult const read = host::VideoImport_Read(hevc, host::VideoImportFit::Fit, &clip, &readWhy);
+
+		Check(read == host::VideoImportResult::Done && clip.frameCount >= 14 && clip.frameCount <= 16 && clip.sourceWidth == 160 && clip.sourceHeight == 120 && !clip.sound.empty(),
+			"the HEVC film reads back: " + std::to_string((long long)clip.frameCount) + " frames of 160 x 120, with sound (" + std::to_string(clip.sourceWidth) + " x " +
+			std::to_string(clip.sourceHeight) + "; " + readWhy + ")");
 	}
 
 	for (size_t i = 0; i < madeOthers.size(); i++)
