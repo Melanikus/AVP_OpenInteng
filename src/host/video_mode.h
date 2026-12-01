@@ -147,7 +147,7 @@ namespace host
 
 	// FOR THE UNIT TEST ONLY (tests/host_video_mode_save_test.cpp: the worst moment forced, never by chance): called on the worker at each step of a save, with the step's
 	// name, "encoded", "written" (the part on the disk, not yet checked) and "checked" (not yet in place). Null (the editor's own) calls nothing
-	void VideoMode_SetSaveStepWatch(std::function<void(char const *step)> const &watch);
+	void VideoMode_SetSaveStepWatch(const std::function<void(const char *step)> &watch);
 
 	// FOR THE HARNESS ONLY (FilmSaveHoldMs in the editor's settings file, [Editor], read once at the start; acceptance-video-save-leave): a save waits this long once its
 	// film is written beside its place, before it is checked, so a scenario's Mode > Exit surely lands while a film is saved (a short film saves in under a second).

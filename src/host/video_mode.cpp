@@ -86,7 +86,7 @@ namespace
 	};
 
 	// FOR THE UNIT TEST ONLY (VideoMode_SetSaveStepWatch): set only while no job runs, read by the job's worker
-	std::function<void(char const *step)> saveStepWatch;
+	std::function<void(const char *step)> saveStepWatch;   // const-first inside std::function: Snyk Code skips a header written east-const there (checks.yml)
 
 	// FOR THE HARNESS ONLY (VideoMode_SetSaveHoldMs): set once at the editor's start, read by the job's worker
 	std::atomic<int32_t> saveHoldMs{ 0 };
@@ -1251,7 +1251,7 @@ void host::VideoMode_StopTheSave()
 	}
 }
 
-void host::VideoMode_SetSaveStepWatch(std::function<void(char const *step)> const &watch)
+void host::VideoMode_SetSaveStepWatch(const std::function<void(const char *step)> &watch)
 {
 	saveStepWatch = watch;
 }
