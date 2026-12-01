@@ -82,7 +82,6 @@ gm=$(cygpath -m "$game"); dm=$(cygpath -m "$docs")
 reopen="$tree/tests/scenarios/fresh-journey/reopen.txt"
 [ -f "$reopen" ] || { echo "FAIL: no second start's steps at $reopen"; exit 1; }
 sed -e "s|{game}|$gm|g" -e "s|{docs}|$dm|g" "$steps" > "$work/steps.txt"
-sed -e "s|{game}|$gm|g" -e "s|{docs}|$dm|g" "$reopen" > "$work/reopen.txt"
 
 # drive <steps> <record name> <what>: the shard's harness drives the editor in <game>\Tools through those steps, hidden; its whole output kept as <record name>.log
 drive() {
@@ -108,6 +107,19 @@ n=$(ls "$game/shape_rifs"/*.rif 2>/dev/null | wc -l)
 grep -q '^\[ShapesScanned\]' "$tools/AVP_OpenInteng.ini" && ok "the ini now holds the list of maps searched ([ShapesScanned])" || bad "no [ShapesScanned] list in the ini"
 saved="$docs/AVP_OpenInteng/edited/Genshd1-edited.rif"
 [ -s "$saved" ] && ok "the level was saved (a hidden run's stand-in: $saved)" || bad "no saved level at $saved"
+
+# THE STATIC OBJECT AS THE FIRST START PLACED IT (Vasquez 12-01): the picker's last tile depends on the maps the search took, so its shape and its
+# automatic name are read from the first start's own log, never written in reopen.txt: the shape from the "expect-field-has picker selected" step's
+# line (the picker's field ends "selected <shape>"), the name from the second "pickerattach is "<name> following"". Before, reopen.txt named staffpickup0;
+# since the shapes disclaimer (0d7fb691: only Steam's own maps searched at the start) the last tile is smart3, and the check failed on a level saved whole.
+# Both are read from a file, so each must be a plain name (letters, digits, _), or the second start isn't run (they go into sed and the verifier's words)
+staticshape=$(grep 'expect-field-has picker selected' "$work/journey.log" | grep -o 'selected [A-Za-z0-9_]*")' | head -n 1 | sed 's/^selected //; s/")$//')
+static=$(grep -o 'pickerattach is "[A-Za-z0-9_]* following"' "$work/journey.log" | sed -n 2p | sed 's/^pickerattach is "//; s/ following"$//')
+case "$static|$staticshape" in
+	*[!A-Za-z0-9_\|]*|"|"*|*"|") bad "the static object's name and shape couldn't be read from the first start (name \"$static\", shape \"$staticshape\")"; saved="" ;;
+	*) ok "the first start placed the static object $static, of the shape $staticshape" ;;
+esac
+sed -e "s|{game}|$gm|g" -e "s|{docs}|$dm|g" -e "s|{static}|$static|g" -e "s|{staticshape}|$staticshape|g" "$reopen" > "$work/reopen.txt"
 
 # the player starts the editor again on what was saved: both objects there (no form now: the list says the map was searched)
 [ -s "$saved" ] && drive "$work/reopen.txt" reopen "the second start, on the saved level"

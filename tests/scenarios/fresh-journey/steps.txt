@@ -39,10 +39,13 @@ expect-field pickerattach off
 expect-status placed
 expect-field picker closed
 
-# ---- a static shape: the picker's last tile, whatever the search named it, placed (its automatic name, put down by a click)
+# ---- a static shape: the picker's last tile, whatever the search named it, placed (its automatic name, put down by a click). Which tile is last depends on
+# the maps the search took: since the shapes disclaimer (0d7fb691, the owner's spec of 11-28) only Steam's own maps are searched at the start, so it is smart3
+# where it was staffpickup0. The script reads the shape from the next step's line ("selected <shape>") and the object's name from pickerattach, never from here
 item 0x32
 expect-field-has picker open
 key End
+expect-field-has picker selected
 key Enter
 expect-field-has pickerattach following
 click-win 504 420
