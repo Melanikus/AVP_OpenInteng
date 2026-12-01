@@ -90,8 +90,60 @@ namespace
 		return name;
 	}
 
-	// One signature check, from what is on this PC only (no revocation list fetched, no address followed), and its signer when it holds
-	LONG Verify(WINTRUST_DATA *data, std::wstring *signer)
+	// WHOSE ROOT a checked signature's chain ends at (Dietrich's S1, 11-22): a name alone could come from any root this PC trusts, one the user added among them,
+	// so a certificate named "Microsoft Corporation" could be anyone's. The chain must end at one of Microsoft's own roots, as Windows' own policy reads them
+	// (CERT_CHAIN_POLICY_MICROSOFT_ROOT, from the certificates on this PC): its product root (Windows' files) or its root for applications (its Store packages).
+	// Never a Microsoft test root, and never the flight root (Insider builds' signing)
+	struct Root
+	{
+		std::wstring name;        // the last certificate's simple name ("Microsoft Root Certificate Authority 2010")
+		bool microsoft = false;   // one of Microsoft's own roots, as above
+	};
+
+	Root RootOf(HANDLE state)
+	{
+		Root root;
+		CRYPT_PROVIDER_DATA *const provider = WTHelperProvDataFromStateData(state);
+		CRYPT_PROVIDER_SGNR *const signer = provider ? WTHelperGetProvSignerFromChain(provider, 0, FALSE, 0) : nullptr;
+		PCCERT_CHAIN_CONTEXT const chain = signer ? signer->pChainContext : nullptr;
+
+		if (!chain || chain->cChain < 1 || !chain->rgpChain || !chain->rgpChain[0] || chain->rgpChain[0]->cElement < 1 || !chain->rgpChain[0]->rgpElement)
+		{
+			return root;
+		}
+
+		CERT_SIMPLE_CHAIN const *const first = chain->rgpChain[0];
+		CERT_CHAIN_ELEMENT const *const last = first->rgpElement[first->cElement - 1];
+		wchar_t name[256] = {};
+
+		if (last && last->pCertContext)
+		{
+			CertGetNameStringW(last->pCertContext, CERT_NAME_SIMPLE_DISPLAY_TYPE, 0, nullptr, name, (DWORD)(sizeof(name) / sizeof(name[0])));
+		}
+
+		root.name = name;
+
+		// the product root with the flight root left out; then the root for applications (that flag asks for it alone)
+		for (DWORD const flags : { (DWORD)MICROSOFT_ROOT_CERT_CHAIN_POLICY_DISABLE_FLIGHT_ROOT_FLAG, (DWORD)MICROSOFT_ROOT_CERT_CHAIN_POLICY_CHECK_APPLICATION_ROOT_FLAG })
+		{
+			CERT_CHAIN_POLICY_PARA para = {};
+			CERT_CHAIN_POLICY_STATUS status = {};
+
+			para.cbSize = sizeof(para);
+			para.dwFlags = flags;
+			status.cbSize = sizeof(status);
+
+			if (CertVerifyCertificateChainPolicy(CERT_CHAIN_POLICY_MICROSOFT_ROOT, chain, &para, &status) && status.dwError == ERROR_SUCCESS)
+			{
+				root.microsoft = true;
+			}
+		}
+
+		return root;
+	}
+
+	// One signature check, from what is on this PC only (no revocation list fetched, no address followed), and its signer and root when it holds
+	LONG Verify(WINTRUST_DATA *data, std::wstring *signer, Root *root)
 	{
 		GUID action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
 
@@ -106,6 +158,7 @@ namespace
 		if (result == ERROR_SUCCESS)
 		{
 			*signer = SignerOf(data->hWVTStateData);
+			*root = RootOf(data->hWVTStateData);
 		}
 
 		data->dwStateAction = WTD_STATEACTION_CLOSE;
@@ -114,7 +167,7 @@ namespace
 	}
 
 	// A file signed in Windows' own catalogs (as System32's files are): its hash looked up in them, SHA-256 first, then SHA-1, and that catalog's signature checked
-	bool CatalogSigned(std::wstring const &path, HANDLE file, std::wstring *signer)
+	bool CatalogSigned(std::wstring const &path, HANDLE file, std::wstring *signer, Root *root)
 	{
 		for (wchar_t const *algorithm : { BCRYPT_SHA256_ALGORITHM, BCRYPT_SHA1_ALGORITHM })
 		{
@@ -167,7 +220,7 @@ namespace
 
 						data.dwUnionChoice = WTD_CHOICE_CATALOG;
 						data.pCatalog = &member;
-						good = Verify(&data, signer) == ERROR_SUCCESS;
+						good = Verify(&data, signer, root) == ERROR_SUCCESS;
 					}
 
 					CryptCATAdminReleaseCatalogContext(admin, catalog, 0);
@@ -312,6 +365,7 @@ namespace
 	{
 		bool microsoft = false;
 		std::wstring signer;
+		std::wstring root;
 		std::string why;
 	};
 
@@ -328,14 +382,15 @@ namespace
 
 		Judged judged;
 
-		judged.microsoft = host::MediaParsers_FileIsMicrosoft(path, &judged.signer, &judged.why);
+		judged.microsoft = host::MediaParsers_FileIsMicrosoft(path, &judged.signer, &judged.why, &judged.root);
 		(*seen)[key] = judged;
 		return judged;
 	}
 
 	std::string Line(std::wstring const &path, Judged const &judged)
 	{
-		return Narrow(path) + " (" + (judged.signer.empty() ? std::string("no signature") : "signed by " + Narrow(judged.signer)) + ")";
+		return Narrow(path) + " (" + (judged.signer.empty() ? std::string("no signature") : "signed by " + Narrow(judged.signer) + ", root " +
+			(judged.root.empty() ? std::string("none named") : Narrow(judged.root))) + ")";
 	}
 }
 
@@ -344,9 +399,14 @@ bool host::MediaParsers_SignerIsMicrosoft(std::wstring const &signer)
 	return signer == L"Microsoft Windows" || signer == L"Microsoft Windows Publisher" || signer == L"Microsoft Corporation";
 }
 
-bool host::MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *signer, std::string *why)
+bool host::MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *signer, std::string *why, std::wstring *rootName)
 {
 	signer->clear();
+
+	if (rootName)
+	{
+		rootName->clear();
+	}
 
 	if (!IsPlainDrivePath(path))
 	{
@@ -374,8 +434,9 @@ bool host::MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *
 	data.dwUnionChoice = WTD_CHOICE_FILE;
 	data.pFile = &info;
 
-	LONG const own = Verify(&data, signer);
-	bool const signedAtAll = own == ERROR_SUCCESS || (own == TRUST_E_NOSIGNATURE && CatalogSigned(path, file, signer));
+	Root root;
+	LONG const own = Verify(&data, signer, &root);
+	bool const signedAtAll = own == ERROR_SUCCESS || (own == TRUST_E_NOSIGNATURE && CatalogSigned(path, file, signer, &root));
 
 	CloseHandle(file);
 
@@ -400,6 +461,21 @@ bool host::MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *
 		std::string const package = StorePackageOf(path);
 
 		*why = Narrow(path) + (package.empty() ? "" : " is from the Store package " + package + ", and") + " is signed by " + Narrow(*signer) + ", not by Microsoft";
+		return false;
+	}
+
+	if (rootName)
+	{
+		*rootName = root.name;
+	}
+
+	// Microsoft's name, and Microsoft's own root behind it (Dietrich's S1)
+	if (!root.microsoft)
+	{
+		std::string const package = StorePackageOf(path);
+
+		*why = Narrow(path) + (package.empty() ? "" : " is from the Store package " + package + ", and") + " is signed in the name " + Narrow(*signer) +
+			", but its certificate doesn't come from Microsoft's own root (it comes from " + (root.name.empty() ? std::string("a root not named") : Narrow(root.name)) + ")";
 		return false;
 	}
 
@@ -520,6 +596,15 @@ bool host::MediaParsers_CheckObject(void const *object, char const *what, std::s
 	}
 
 	return true;
+}
+
+// A PARSER, for step 3 of MediaParsers_CheckReader (Dietrich's S4, 11-22): a file registered as a handler, a transform or a DirectX media object, AND any file of
+// a Store package. The Store's codec extensions (HEVC, VP9, AV1, MPEG-2, Dolby's) are registered under none of those keys and have no class, so a name check on
+// the registry alone would let one that loaded inside a Microsoft wrapper pass as "only said". Counting a Store package's file as a parser can only add to what
+// must be Microsoft's: a file there that isn't a codec is checked too, never let through
+bool host::MediaParsers_CountsAsParser(std::wstring const &module, bool registered)
+{
+	return registered || !StorePackageOf(module).empty();
 }
 
 bool host::MediaParsers_CheckReader(IMFSourceReader *reader, std::vector<DWORD> const &streams, std::vector<std::wstring> const &before, std::string *why,
@@ -656,7 +741,7 @@ bool host::MediaParsers_CheckReader(IMFSourceReader *reader, std::vector<DWORD> 
 		}
 
 		std::pair<uint64_t, uint64_t> id;
-		bool const isParser = FileId(now, &id) && parsers.count(id) > 0;
+		bool const isParser = MediaParsers_CountsAsParser(now, FileId(now, &id) && parsers.count(id) > 0);
 
 		judged = Judge(now, &seen);
 		note(std::string(isParser ? "loaded, a parser: " : "loaded: ") + Line(now, judged));

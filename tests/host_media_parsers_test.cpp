@@ -241,6 +241,13 @@ int main()
 		std::wstring signer;
 		std::string why;
 		Check(host::MediaParsers_FileIsMicrosoft(mfplat, &signer, &why) && signer == L"Microsoft Windows", "Windows' own mfplat.dll: Microsoft's (signed in Windows' catalogs)");
+		// ITS ROOT (Dietrich's S1, 11-22): the chain ends at one of Microsoft's own roots, and the root is named. (A Microsoft name over another root is refused, in
+		// words; that can't be shown here without adding a root to this PC's trust store, which a test never does)
+		std::wstring root;
+		bool const rooted = host::MediaParsers_FileIsMicrosoft(mfplat, &signer, &why, &root);
+		std::string rootWords;
+		for (wchar_t c : root) rootWords.push_back(c < 128 ? (char)c : '?');
+		Check(rooted && root.find(L"Microsoft Root") == 0, "Windows' own mfplat.dll: its chain ends at Microsoft's own root (" + rootWords + ")");
 		// (each answer taken before its words are made: the words of a Check are built in no set order with its test)
 		bool const self = host::MediaParsers_FileIsMicrosoft(ThisProgram(), &signer, &why);
 		Check(!self && why.find("not signed") != std::string::npos, "this test program: not signed, not taken (" + why + ")");
@@ -279,6 +286,17 @@ int main()
 		Check(!host::MediaParsers_FormatTaken(MFMediaType_Audio, vorbis) && host::MediaParsers_FormatWords(vorbis) == "Vorbis" && !host::MediaParsers_FormatTaken(MFMediaType_Video, xxxx) &&
 			host::MediaParsers_FormatWords(xxxx) == "\"XXXX\"" && !host::MediaParsers_FormatTaken(MFMediaType_Audio, MFVideoFormat_H264),
 			"Vorbis, a FOURCC no decoder knows, and a picture's format given as a sound are not, each named");
+
+		// DIETRICH'S S4 (11-22): a module that loads while the reader is set up is a parser when its file is registered as one, and ALSO when it is a Store package's:
+		// a Store codec extension (HEVC, VP9, AV1, MPEG-2, Dolby's here) is registered under none of the parsers' keys and has no class. A graphics driver is
+		// neither, and is only said. Names only: nothing is opened
+		{
+			std::wstring const store = L"C:\\Program Files\\WindowsApps\\DolbyLaboratories.DolbyDigitalPlusDecoderOEM_1.2.591.0_x64__rz1tebttyb220\\MFT\\x86\\DolbyDDPDecMft.dll";
+			std::wstring const driver = std::wstring(system) + L"\\DriverStore\\FileRepository\\display.inf_x86\\display32.dll";
+			bool const storeCounts = host::MediaParsers_CountsAsParser(store, false), registeredCounts = host::MediaParsers_CountsAsParser(driver, true);
+			Check(storeCounts, "a Store package's file that loaded, registered under no parser's key: counted a parser, so it must be Microsoft's");
+			Check(registeredCounts && !host::MediaParsers_CountsAsParser(driver, false), "a registered parser's file counts; a graphics driver's, registered as none, doesn't");
+		}
 
 		// (Dietrich's M1 of 11-22, MediaParsers_OfferIsChosen, is gone with the reader's decoder factory it held: card 2c, the editor drives the decoder itself,
 		// so no decoder is registered for the reader to make.)
