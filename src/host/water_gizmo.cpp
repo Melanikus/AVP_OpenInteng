@@ -97,6 +97,15 @@ namespace
 		statusWords = words.c_str();
 	}
 
+	// How far above a floor the centre ball's snap puts the water, in words from kWaterSnapAbove itself, so the status line can never say another height:
+	// metres, and a tenth when there is one ("1 m", "0.5 m")
+	std::string SnapWords()
+	{
+		int32_t const tenths = host::kWaterSnapAbove / 100;
+
+		return std::to_string((long long)(tenths / 10)) + (tenths % 10 ? "." + std::to_string((long long)(tenths % 10)) : std::string()) + " m";
+	}
+
 	bool Same(host::WaterSurface const &a, host::WaterSurface const &b)
 	{
 		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture;
@@ -1117,9 +1126,9 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 	bool usable = false;
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01; water_surface_gizmo.h WaterGizmo_SnapHeight): over a module's floor the surface takes that floor's
-	// height under the mouse + 0.5 m, its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
+	// height under the mouse + kWaterSnapAbove (1 m), its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
 	// height it has now (the last one snapped), moving flat, following the mouse on the plane at that height. (Over a floor the plane isn't used: with the eye
-	// less than 0.5 m above the floor the plane is above the eye, which the mouse's line meets behind it, and the drag moved nothing: acceptance-water-look's
+	// less than kWaterSnapAbove above the floor the plane is above the eye, which the mouse's line meets behind it, and the drag moved nothing: acceptance-water-look's
 	// first run on this change, on his Stranded)
 	int32_t height = now.y;
 	bool snapped = false, heldInLevel = false;
@@ -1165,7 +1174,7 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 
 			if (usable)
 			{
-				made.y = height;   // the floor's + 0.5 m, or the height it had
+				made.y = height;   // the floor's + kWaterSnapAbove, or the height it had
 			}
 		}
 	}
@@ -1201,7 +1210,7 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 	}
 
 	Say(Name(dragIndex) + ": " + WhatWasDone(handle, start, now) + (atEdge ? ", stopped at the level's edge" : "") +
-		(snapped ? (heldInLevel ? ", on the floor under the mouse + 0.5 m, held inside the level" : ", on the floor under the mouse + 0.5 m") : std::string()) +
+		(snapped ? ", on the floor under the mouse + " + SnapWords() + (heldInLevel ? ", held inside the level" : "") : std::string()) +
 		" (let go to keep it, Esc puts it back)");
 	return true;
 }
