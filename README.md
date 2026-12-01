@@ -183,8 +183,18 @@ An animation baked in Blender becomes a set of **track objects** that move toget
 - Each part is a rigid object. There's no bending skin, so a model is as many objects as it has parts.
 - The shapes are copies of objects already in the level, rescaled. Blender's own models don't come in yet.
 - The parts loop from the level's start. Nothing starts or stops them yet, but a switch could, as with any track object.
-- A track's sections are one piece of the level's memory, so a track fits in one of its 1 MB blocks, and all the import's tracks must
-  fit the level's free memory (`--pool-free-mib`, above). The tool refuses more, because the game's loader would trust the count.
+- **How long an animation can be.** These are the game's own limits, from its code, and they hold in Rebellion's Steam AvP, which is
+  what the editor writes for.
+  - **Each section takes 180 bytes.** A section is the move between two keys. The game keeps a level's data in its level memory: 40
+    blocks of 1 MB each (`mempool.cpp`), which the level's own shapes, objects and strategies use too.
+  - **One track: at most 5,825 sections.** A track's sections are one piece of that memory, and a piece has to fit in one 1 MB block.
+    At 15 keys a second that's about 6.5 minutes of one part. The tool checks this before it writes.
+  - **All the tracks: the level's free memory.** A piece that doesn't fit what's left of the block in use takes the next block whole,
+    so how the parts pack matters, not only their total. The tool fits the tracks the way the game packs them (`--pool-free-mib`,
+    above, or 4 MB without it) and refuses more, because the game's loader would trust the counts.
+  - **What a figure costs.** 40 parts at 15 keys a second need about 105 KB a second. Each free MB holds at most about 10 seconds of
+    such a figure, and less once each part's track is over half a block (0.5 MB, about 3.2 minutes of that part at 15 keys a second):
+    then no two share a block, so 40 such parts need 40 free blocks. `--pool-free-mib` gives the exact answer.
 - `anim.json` is read as hostile input: its size, depth, strings and counts all have bounds, and every number is checked before use.
 
 ## Where to read next

@@ -26,9 +26,11 @@ namespace host
 	// The signer names taken as Microsoft's own, exactly (any capitals other than these, or any other name, is not)
 	bool MediaParsers_SignerIsMicrosoft(std::wstring const &signer);
 
-	// Whether the file at `path` is signed by Microsoft (MediaParsers_SignerIsMicrosoft), its signature checked in the file or in Windows' catalogs; *signer is the
-	// signer's name ("" when none), *why says what refused it
-	bool MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *signer, std::string *why);
+	// Whether the file at `path` is signed by Microsoft (MediaParsers_SignerIsMicrosoft), its signature checked in the file or in Windows' catalogs, and its chain
+	// ending at one of Microsoft's own roots (its product root or its root for applications, never a test or flight root: Dietrich, 11-22, as a root the user added
+	// could make a certificate of Microsoft's name for anyone); *signer is the signer's name ("" when none), *why says what refused it, *root (when given) names
+	// the root its chain ends at
+	bool MediaParsers_FileIsMicrosoft(std::wstring const &path, std::wstring *signer, std::string *why, std::wstring *root = nullptr);
 
 	// The module the code of a COM object lives in (its first pointer, the interface's table of calls, and the module that holds that table), as a full path.
 	// False when that table is in no module (code made at run time, which is never taken)
@@ -41,6 +43,11 @@ namespace host
 	// Media Foundation transform and DirectX media object, by its InprocServer32 (lower case, %variables% filled in). For the setup check: a module loaded while a
 	// reader was set up that is one of these is a parser, and is refused unless Microsoft's; any other module is only said
 	std::vector<std::wstring> MediaParsers_RegisteredModules();
+
+	// Whether a module that loaded while a reader was set up counts as a parser, and so must be Microsoft's (MediaParsers_CheckReader): `registered` when its file
+	// is one of MediaParsers_RegisteredModules' (a handler, a transform or a DirectX media object), and any file of a Store package (Dietrich's S4: the Store's codec
+	// extensions are registered under none of those keys). Any other module is only said
+	bool MediaParsers_CountsAsParser(std::wstring const &module, bool registered);
 
 	// THE CHECK, before the first ReadSample: the reader's media source and every transform on each of `streams`, each traced to its module, and every module that
 	// loaded since `before` (MediaParsers_LoadedModules, taken just before the reader was made) that is a registered parser, must be Microsoft's. True when all are;
@@ -70,6 +77,12 @@ namespace host
 		std::wstring friendly;
 		std::wstring module;
 	};
+
+	// THE ORDER ChooseDecoder tries the offered decoders in (the AC-3 refusal of 2026-12-01: Dietrich's option, Bishop's ruling, Tao 1): moduleKnown[i] when decoder
+	// i's module can be judged by its file before it is made (its CLSID's registered module). Every such one first, in Windows' order, then the rest, in Windows'
+	// order (a Store decoder has no CLSID, so it can be judged only once made, its code loaded). Once one is kept, every other is let go unmade, so a Store decoder's
+	// code is loaded only when no decoder judged by its file was kept. Indexes into the offered list
+	std::vector<size_t> MediaParsers_DecoderOrder(std::vector<bool> const &moduleKnown);
 
 	// THE DECODER, chosen by the editor, never by Media Foundation (Bishop 2, 11-22: a codec pack's decoder of higher merit would otherwise parse the codec's
 	// headers in SetInputType before any check): every decoder Windows offers for `native` (MFTEnumEx: synchronous, sorted, no hardware, no process-local ones),

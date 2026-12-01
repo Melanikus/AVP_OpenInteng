@@ -1,5 +1,6 @@
 // video_test_clip.cpp: the test video maker (video_test_clip.h). Moved 2026-11-22 by Melanikus (Dietrich) from tests/host_video_import_read_test.cpp (Vasquez's, 11-18),
 // unchanged but for its names, and (later that day, Frost's find) for writing the pictures and the sound in time order. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-01 by Melanikus (Vasquez): the sound's format, AAC or Dolby AC-3 (the AC-3 film of host_video_import_read_test).
 #include "video_test_clip.h"
 
 #include <math.h>
@@ -27,11 +28,14 @@ void TestClip_Fill(uint8_t *pixels, uint32_t width, uint32_t fromRow, uint32_t t
 	}
 }
 
-bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t width, uint32_t height, uint32_t fps, uint32_t frames, bool tone, TestClipPainter const &paint, std::string *why)
+bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t width, uint32_t height, uint32_t fps, uint32_t frames, bool tone, TestClipPainter const &paint, std::string *why,
+	GUID const &soundFormat)
 {
 	ComPtr<IMFSinkWriter> writer;
 	ComPtr<IMFMediaType> out, in;
 	DWORD video = 0, sound = 0;
+	bool const ac3 = soundFormat == MFAudioFormat_Dolby_AC3;
+	uint32_t const rate = ac3 ? 48000 : 44100;   // the sound's samples a second: AC-3 at 48000 (the rate Windows' AC-3 encoder takes), AAC at 44100
 	HRESULT hr = MFCreateSinkWriterFromURL(path.c_str(), nullptr, nullptr, &writer);
 
 	auto step = [&](char const *name) {
@@ -91,19 +95,19 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 
 	if (tone)
 	{
-		ComPtr<IMFMediaType> aac, pcm;
+		ComPtr<IMFMediaType> coded, pcm;
 
-		hr = MFCreateMediaType(&aac);
+		hr = MFCreateMediaType(&coded);
 
 		if (SUCCEEDED(hr))
 		{
-			aac->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
-			aac->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_AAC);
-			aac->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
-			aac->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, 44100);
-			aac->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
-			aac->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 16000);
-			hr = writer->AddStream(aac.Get(), &sound);
+			coded->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+			coded->SetGUID(MF_MT_SUBTYPE, soundFormat);
+			coded->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+			coded->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, rate);
+			coded->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
+			coded->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, ac3 ? 24000 : 16000);   // 192 or 128 kbit/s
+			hr = writer->AddStream(coded.Get(), &sound);
 		}
 
 		if (SUCCEEDED(hr))
@@ -116,10 +120,10 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 			pcm->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
 			pcm->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
 			pcm->SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
-			pcm->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, 44100);
+			pcm->SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, rate);
 			pcm->SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
 			pcm->SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT, 4);
-			pcm->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, 44100 * 4);
+			pcm->SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND, rate * 4);
 			hr = writer->SetInputMediaType(sound, pcm.Get(), nullptr);
 		}
 
@@ -140,8 +144,8 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 	// stops and waits for a stream that falls far behind (Frost measured it 2026-11-22: with every picture written first, a clip with sound of 9 s or more never
 	// ended), as a real recorder never does
 	LONGLONG const frameTime = 10000000LL / fps;
-	uint32_t const soundTotal = tone ? (uint32_t)((uint64_t)frames * 44100 / fps) : 0;   // the sound's samples, 44100 a second
-	uint32_t const soundStep = 4410;                                                      // a tenth of a second of sound per write
+	uint32_t const soundTotal = tone ? (uint32_t)((uint64_t)frames * rate / fps) : 0;   // the sound's samples, rate a second
+	uint32_t const soundStep = rate / 10;                                               // a tenth of a second of sound per write
 	double const pi = 3.14159265358979323846;
 	uint32_t picture = 0, soundAt = 0;
 	char const *writing = "a picture's WriteSample";
@@ -149,7 +153,7 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 	while (SUCCEEDED(hr) && (picture < frames || soundAt < soundTotal))
 	{
 		LONGLONG const pictureTime = (LONGLONG)picture * frameTime;
-		LONGLONG const soundTime = (LONGLONG)soundAt * 10000000LL / 44100;
+		LONGLONG const soundTime = (LONGLONG)soundAt * 10000000LL / rate;
 		bool const soundNext = soundAt < soundTotal && (picture >= frames || soundTime < pictureTime);
 		ComPtr<IMFMediaBuffer> buffer;
 		ComPtr<IMFSample> sample;
@@ -192,7 +196,7 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 
 			for (uint32_t i = 0; i < count; i++)
 			{
-				int16_t const value = (int16_t)(12000.0 * sin(2.0 * pi * 440.0 * (double)(soundAt + i) / 44100.0));
+				int16_t const value = (int16_t)(12000.0 * sin(2.0 * pi * 440.0 * (double)(soundAt + i) / (double)rate));
 
 				samples[i * 2] = value;
 				samples[i * 2 + 1] = value;
@@ -207,7 +211,7 @@ bool TestClip_Make(std::wstring const &path, GUID const &videoFormat, uint32_t w
 		{
 			sample->AddBuffer(buffer.Get());
 			sample->SetSampleTime(soundTime);
-			sample->SetSampleDuration((LONGLONG)count * 10000000LL / 44100);
+			sample->SetSampleDuration((LONGLONG)count * 10000000LL / rate);
 			hr = writer->WriteSample(sound, sample.Get());
 		}
 

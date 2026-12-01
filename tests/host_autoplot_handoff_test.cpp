@@ -313,6 +313,64 @@ int main()
 			std::to_string((unsigned long long)(copy ? copy->run : 0)) + ")");
 	}
 
+	// 7. THE WINDOW STOPS DRAWING (Bishop 11-21, the code read for the one-room plot's 309 s: a frame that can't be drawn, a minimised window or a lost device, skips
+	// the preview's frame altogether, editor_main's "continue", so the window's "watching" is never taken back): no frame says it watches for kAutoPlotHandOffStaleMs,
+	// so nobody is taken to watch any more, and the worker goes on as with the preview off. Here the window watches once, then nothing: no Drawn, no Watching
+	{
+		host::AutoPlotHandOff handOff;
+		std::atomic<bool> stop(false);
+		std::atomic<bool> went(false);
+		std::atomic<double> waitedFor(0.0);
+
+		handOff.Start();
+		handOff.Watching(true);
+
+		std::thread worker([&]()
+		{
+			auto const from = std::chrono::steady_clock::now();
+
+			went = handOff.Finished(Copy(7, 1, true), stop);
+			waitedFor = MsSince(from);
+		});
+
+		// three times the staleness: long enough for the rule to have let it go, then the test's own Stop, so it never hangs
+		std::this_thread::sleep_for(std::chrono::milliseconds(3 * host::kAutoPlotHandOffStaleMs));
+
+		bool const wentByItself = went;
+
+		handOff.Stop();
+		worker.join();
+		Check(wentByItself, "no frame for " + std::to_string(3 * host::kAutoPlotHandOffStaleMs) + " ms: the worker went on by itself, without a Stop (after " +
+			std::to_string(waitedFor.load()) + " ms)");
+		Check(!wentByItself || waitedFor.load() >= host::kAutoPlotHandOffStaleMs - 10.0, "and not before the window had been quiet for " +
+			std::to_string(host::kAutoPlotHandOffStaleMs) + " ms");
+	}
+
+	// 8. A WINDOW THAT KEEPS DRAWING never has its copy dropped by that rule, however long the frames: it says it watches every frame (here every 300 ms, slower
+	// than any frame seen), never draws this copy, and the worker is still waiting after three times the staleness
+	{
+		host::AutoPlotHandOff handOff;
+		std::atomic<bool> stop(false);
+		std::atomic<bool> went(false);
+
+		handOff.Start();
+		handOff.Watching(true);
+
+		std::thread worker([&]() { went = handOff.Finished(Copy(8, 1, true), stop); });
+
+		for (int frame = 0; frame < 3 * host::kAutoPlotHandOffStaleMs / 300; frame++)
+		{
+			std::this_thread::sleep_for(std::chrono::milliseconds(300));
+			handOff.Watching(true);
+		}
+
+		bool const stillWaiting = !went;
+
+		handOff.Stop();
+		worker.join();
+		Check(stillWaiting, "a window that keeps watching, slow frames and all, keeps the worker waiting for its copy (in step)");
+	}
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

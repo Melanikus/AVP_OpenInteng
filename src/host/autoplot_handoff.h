@@ -23,6 +23,7 @@
 #include <stdint.h>
 
 #include <atomic>
+#include <chrono>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
@@ -96,6 +97,9 @@ namespace host
 		double WaitedMs();
 		size_t Waits();
 
+		// and how many of those waits ended because the window had stopped drawing (kAutoPlotHandOffStaleMs with no frame watching): those modules went unseen
+		size_t StaleWaits();
+
 	private:
 		std::mutex lock;                              // guards everything below, held only to read or set it
 		std::condition_variable woken;                // the worker's wait in Finished
@@ -104,11 +108,17 @@ namespace host
 		uint64_t runs = 0;                            // the runs Start has begun
 		uint64_t drawn = 0;                           // the last number the window drew
 		bool watching = false;
+		std::chrono::steady_clock::time_point lastWatched;   // the last time a frame said it watches (Watching)
 		bool stopped = false;
 		double waitedMs = 0.0;
 		size_t waits = 0;
+		size_t staleWaits = 0;
 	};
 
 	// How often a waiting worker looks at the plot's own stop flag (ms)
 	int const kAutoPlotHandOffLookMs = 50;
+
+	// A window that hasn't said it watches for this long (ms) has stopped drawing (a frame that can't be drawn, a minimised window or a lost device, skips the
+	// preview's frame altogether): the worker stops waiting for it
+	int const kAutoPlotHandOffStaleMs = 1000;
 }

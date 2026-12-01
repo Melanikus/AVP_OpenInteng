@@ -1748,7 +1748,9 @@ namespace
 			plotFrames, host::PlotPreview_On() ? "on" : "off", previewDrawMs);
 
 		// IN STEP (autoplot_handoff.h): what waiting for the window cost the plot (the owner's lockstep, measured: Bishop 11-21)
-		printf("AVP_OpenInteng: auto-plot: in step with the preview: the plot waited for the window %zu times, %.0f ms in all\n", handOff.Waits(), handOff.WaitedMs());
+		// (and how many waits ended because the window had stopped drawing, kAutoPlotHandOffStaleMs with no frame: those modules went on unseen)
+		printf("AVP_OpenInteng: auto-plot: in step with the preview: the plot waited for the window %zu times, %.0f ms in all; %zu ended on a window that had stopped "
+			"drawing\n", handOff.Waits(), handOff.WaitedMs(), handOff.StaleWaits());
 
 		Say(everyOne ? "Auto-plot: " + Number((long long)written) + " AI modules written, " + Number((long long)refused) + " refused" + host::AutoPlot_KeptWords(kept) + host::AlienAutoWaypoint_LinkedKeptWords(runLinkedKept) + (notShaped ? ", " + Number((long long)notShaped) +
 			" not shaped (no network written: " + notShapedNames + ")" : std::string()) + (noExits ? ", " + Number((long long)noExits) +

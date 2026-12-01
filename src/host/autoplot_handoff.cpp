@@ -17,6 +17,7 @@ namespace host
 		stopped = false;
 		waitedMs = 0.0;
 		waits = 0;
+		staleWaits = 0;
 	}
 
 	uint64_t AutoPlotHandOff::Progress(std::shared_ptr<AutoPlotShown> copy)
@@ -55,12 +56,17 @@ namespace host
 		auto const from = std::chrono::steady_clock::now();
 
 		// the wait: until the window has drawn this copy, stops watching, or the plot stops. The lock is let go while waiting (the window's calls take it), and the
-		// plot's own stop flag is looked at every kAutoPlotHandOffLookMs, so a flag set without a Stop call still ends the wait soon
-		while (drawn < number && watching && !stopped && !stop)
+		// plot's own stop flag is looked at every kAutoPlotHandOffLookMs, so a flag set without a Stop call still ends the wait soon. A window that hasn't said it
+		// watches for kAutoPlotHandOffStaleMs has stopped drawing (a minimised window or a lost device skips its frame whole, so it can't take its watching back):
+		// the wait ends then too, and the plot goes on as with the preview off
+		auto const quiet = [&]() { return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - lastWatched).count() >= kAutoPlotHandOffStaleMs; };
+
+		while (drawn < number && watching && !stopped && !stop && !quiet())
 		{
 			woken.wait_for(held, std::chrono::milliseconds(kAutoPlotHandOffLookMs));
 		}
 
+		staleWaits += drawn < number && watching && !stopped && !stop ? 1 : 0;   // (ended by the quiet window alone)
 		waitedMs += std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - from).count();
 		return !stopped && !stop;
 	}
@@ -96,9 +102,17 @@ namespace host
 			std::lock_guard<std::mutex> held(lock);
 
 			watching = on;
+			lastWatched = std::chrono::steady_clock::now();   // (each frame that watches says so: the time the worker's wait measures its quiet from)
 		}
 
 		woken.notify_all();
+	}
+
+	size_t AutoPlotHandOff::StaleWaits()
+	{
+		std::lock_guard<std::mutex> held(lock);
+
+		return staleWaits;
 	}
 
 	void AutoPlotHandOff::Stop()

@@ -1,0 +1,34 @@
+# ACCEPTANCE (red first; Frost 2026-11-24, Vasquez's NIT on ee706f38, Bishop's order; after beta.0): THE START SEARCH'S REOPEN WITH THE SHAPE CHOOSER UP gives back the view
+# the player had, not the chooser's. The start search (SHAPES PART 3) runs one map a frame on every screen, and when it has written new shapes it opens the level again so
+# they are drawn (editor_main.cpp ShapesReopenTheLevel), putting the player's view back after the open (Drake's SHOULD 1 on 6fda3ba5). It took that view BEFORE the open; with
+# the Shape Chooser up (Object > Replace shape) the camera then was the chooser's own, looking at its preview, so after the reopen the player was left at the chooser's view.
+# (The reopen leaves the chooser, as its Esc does, before the game's level goes: ShapeChooser_LevelGoes in CloseTheLevel, ee706f38.) Now the chooser is left first, before
+# the view is taken, so the view put back is the player's.
+# His path: the FOUND form's Yes on Invasion (ShapesInTests=1), Object Placement's first object selected, Object > Replace shape while the search runs, and the search's end.
+#ini ShapesInTests=1
+# changes-data
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+wait-moving 20000 shapes (the form is open)
+expect-dialog Open Inteng
+click-button Yes
+expect-no-dialog
+expect-field-has shapes searching
+
+# ---- the player's view, then the chooser up on the selected object while the search runs: the camera is the chooser's
+remember-field camera
+select-row 0
+expect-selected 1
+item 0x1d
+expect-screen Shape Chooser
+expect-field-changed camera
+picture 1
+
+# ---- the search ends and opens the level again: the chooser is left, and the view is the player's, as it was before the chooser
+wait-moving 180000 shapes done;
+expect-field-has shapes new shapes in shape_rifs
+expect-screen Object Placement
+expect-field-same camera
+picture 2
