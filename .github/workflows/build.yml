@@ -1,12 +1,16 @@
 # Builds the editor and runs its unit tests on a clean machine, and scans its code with Snyk, for every pull request into main and every
 # push to it. A failing job stops the merge, for everyone (Tao 1: security is paramount).
 #
-# Six jobs, side by side:
+# Ten jobs, side by side:
 #   - Build the editor: AvPx's libraries by vcpkg, at the commit AvPx's vcpkg.json names (as AvPx's own build does), then the editor
-#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries.
+#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries; then those libraries again,
+#     built with the address sanitizer, and those unit tests again under it.
 #   - Unit tests (1 of 4 .. 4 of 4): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
 #     needs the game's own levels or models can't run here (Rebellion's files never go on a public machine): it is listed by name and never
 #     counted as passed, and the team runs it where the game is installed.
+#   - Unit tests under the address sanitizer (1 of 4 .. 4 of 4): the same tests, each built and run with the sanitizer (run-unit-tests.ps1
+#     -Sanitize), which stops a test at its first read or write outside what it was given, a report that fails it (Vasquez 2026-11-24: the
+#     owner's looping "gun reload" was a heap-use-after-free that every test passed). OI #133.
 #   - Snyk Code (SAST): this repository's own code. avpx/ is scanned in AvPx itself, and so are the libraries (its "Snyk on the vcpkg
 #     libraries"). The editor has no package list of its own, so there is nothing for Snyk Open Source here.
 # Take-outs aren't here: they run by hand before a release (the owner's ruling R-BLD-11).
@@ -130,6 +134,37 @@ jobs:
         shell: pwsh
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries with
 
+      # THE SAME LIBRARIES BUILT WITH THE ADDRESS SANITIZER, for the sanitizer's run of the tests that use them (next step), so the libraries'
+      # code is watched too: AvPx's own x86-windows-asan triplet (x86-windows plus the sanitizer: avpx/vcpkg-overlay-triplets says how), with
+      # AvPx's patched ports, at the same baseline, as AvPx's sanitizer job builds its tests' libraries (avpx/.github/actions/fetch-test-libraries).
+      # The ports are the ones those tests' headers come from (measured with /showIncludes, 2026-11-24 and again 2026-12-01 at bishop-int
+      # 474a0df3, where edge_asleep_test is the only unit test that uses them: dxsdk-d3dx, enet, libogg, libvorbis, openal-soft, pthreads).
+      # They go into an install folder of their own, so the one the editor was built from is never touched, and their folder is then moved beside it as vcpkg_installed/x86-windows-asan, where run-unit-tests.ps1 -Sanitize looks. Nothing that
+      # ships is built with them. vcpkg's kept builds are shared with the step above (each build is named by a hash that includes its triplet).
+      - name: Build the libraries the unit tests use again, with the address sanitizer
+        shell: pwsh
+        env:
+          VCPKG_BINARY_SOURCES: clear;files,${{ runner.temp }}\vcpkg-archives,readwrite
+          VCPKG_DOWNLOADS: ${{ runner.temp }}\vcpkg-downloads
+        run: |
+          $vcpkg = Join-Path $env:RUNNER_TEMP 'vcpkg\vcpkg.exe'
+          if (-not (Test-Path -LiteralPath $vcpkg)) { throw 'vcpkg is not set up (the libraries step sets it up at the baseline)' }
+          $own = Join-Path $env:RUNNER_TEMP 'vcpkg_installed_asan'
+          $wanted = @('dxsdk-d3dx', 'enet', 'libogg', 'libvorbis', 'openal-soft', 'pthreads' | ForEach-Object { "$($_):x86-windows-asan" })
+          & $vcpkg install @wanted --classic --overlay-ports=avpx/vcpkg-overlay-ports --overlay-triplets=avpx/vcpkg-overlay-triplets `
+            --x-install-root="$own" --x-wait-for-lock --disable-metrics
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg could not build the libraries with the sanitizer (exit $LASTEXITCODE)" }
+          $made = Join-Path $own 'x86-windows-asan'
+          foreach ($file in 'lib\OpenAL32.lib', 'bin\OpenAL32.dll', 'include\AL\al.h') {
+            if (-not (Test-Path -LiteralPath (Join-Path $made $file) -PathType Leaf)) { throw "vcpkg gave back 0 but made no $made\$file" }
+          }
+          Move-Item -LiteralPath $made -Destination (Join-Path $env:GITHUB_WORKSPACE 'vcpkg_installed\x86-windows-asan')
+          "The libraries built with the sanitizer are in vcpkg_installed\x86-windows-asan"
+
+      - name: The unit tests that need the libraries, under the address sanitizer
+        shell: pwsh
+        run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests-asan" -Libraries with -Sanitize
+
   unit-tests:
     name: Unit tests (${{ matrix.part }} of 4)
     runs-on: windows-2025-vs2026   # pinned, as above
@@ -152,6 +187,31 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4
+
+  # The same quarters of the unit tests, each built and run with the address sanitizer (run-unit-tests.ps1 -Sanitize says how). A report from
+  # it fails the test, with its summary in the job's words. The tests that need vcpkg's libraries run under it in the build job, with their
+  # copy built with the sanitizer.
+  unit-tests-sanitizer:
+    name: Unit tests under the address sanitizer (${{ matrix.part }} of 4)
+    runs-on: windows-2025-vs2026   # pinned, as above
+    timeout-minutes: 45            # MEASURED (2026-11-24, the team's PC): 52 of these tests under the sanitizer, one after another, in 10.7 min, so a quarter (about 57 at 12-01) is about 12
+    strategy:
+      fail-fast: false             # every part reports, so one red part doesn't hide another
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Check out the repository and AvPx at its pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      # The part's number comes in as a value the script reads, never as text written into the script
+      - name: Build and run this part's unit tests under the address sanitizer
+        shell: pwsh
+        env:
+          PART: ${{ matrix.part }}
+        run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4 -Sanitize
 
   snyk-code:
     name: Snyk Code (SAST)
