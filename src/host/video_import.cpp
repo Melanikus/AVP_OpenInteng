@@ -1047,8 +1047,8 @@ namespace host
 		};
 
 		// The part of the frame that is the picture: the type's minimum display aperture, else its geometric aperture, else all of it; an aperture that doesn't lie inside the frame is
-		// taken as none
-		void ReadShownPart(IMFMediaType *type, PictureShape *shape)
+		// taken as none. True when the type named one that lies inside it
+		bool ReadShownPart(IMFMediaType *type, PictureShape *shape)
 		{
 			GUID const kinds[2] = { MF_MT_MINIMUM_DISPLAY_APERTURE, MF_MT_GEOMETRIC_APERTURE };
 
@@ -1075,9 +1075,11 @@ namespace host
 					shape->top = (uint32_t)top;
 					shape->shownWidth = (uint32_t)width;
 					shape->shownHeight = (uint32_t)height;
-					return;
+					return true;
 				}
 			}
+
+			return false;
 		}
 
 		// The shown part of a frame whose top row is at `top`, rows `pitch` bytes apart, fitted into out
@@ -1640,7 +1642,14 @@ namespace host
 
 				area.width = frameWidth;
 				area.height = frameHeight;
-				ReadShownPart(decoded.Get(), &area);
+
+				// the decoded type's own picture part; where it names none yet, the film's own type's (Bishop's order of 12-01, measured on the team's PC: Microsoft's
+				// HEVC and H.264 decoders name the picture's part of their frame only once they have decoded a picture, while an HEVC film's own type names it from the
+				// start: 160 x 120 of a 160 x 128 frame). Before, the shape read at the open, the one Video mode's question shows, was then the padded frame
+				if (!ReadShownPart(decoded.Get(), &area) && native)
+				{
+					ReadShownPart(native.Get(), &area);
+				}
 
 				ComPtr<IMFMediaType> rgb;
 				UINT32 parWidth = 1, parHeight = 1, rateUp = 0, rateDown = 0;

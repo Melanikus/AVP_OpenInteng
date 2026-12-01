@@ -418,8 +418,10 @@ int main()
 		host::VideoImportClip clip;
 		bool const probed = ReadAll(hevc, &bytes) && host::VideoImport_Probe(bytes, L"video/mp4", &info, &probeWhy) == host::VideoImportResult::Done;
 
-		// (its size isn't checked here: the open says 160 x 128 on the team's PC, the read below 160 x 120: a card of its own, Vasquez 12-01)
-		Check(probed && info.hasSound, "the HEVC film is opened, its sound taken (" + std::to_string(info.width) + " x " + std::to_string(info.height) + "; " + probeWhy + ")");
+		// ITS SIZE AT THE OPEN, THE ONE VIDEO MODE'S QUESTION SHOWS (Bishop's order of 12-01): the film's own 160 x 120, never the decoder's padded frame (160 x 128 here;
+		// Microsoft's HEVC decoder names the picture's part of its frame only once it has decoded a picture, while the film's own type names it from the start)
+		Check(probed && info.width == 160 && info.height == 120 && info.hasSound, "the HEVC film is opened: 160 x 120, its sound taken (" + std::to_string(info.width) + " x " +
+			std::to_string(info.height) + "; " + probeWhy + ")");
 
 		host::VideoImportResult const read = host::VideoImport_Read(hevc, host::VideoImportFit::Fit, &clip, &readWhy);
 
