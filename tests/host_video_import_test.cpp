@@ -416,6 +416,29 @@ static void TestLetterboxArea()
 	Check(host::VideoImport_LetterboxArea(10, 10, 16, 1, area), "pixels of exactly 16:1: taken");
 }
 
+// THE PICTURE'S PART OF A FRAME, as a film names it (Dietrich's SHOULD 1 on 9632b9e4): only wholly inside the frame. The rows: a 160 x 120 picture in a 160 x 128
+// frame, as an HEVC film names it; exactly at the edge; one past it on each side; a negative offset; a side of 0; a frame of 0; numbers too big to add up
+static void TestShownPart()
+{
+	puts("A film's named picture part, kept inside its decoded frame:");
+
+	int64_t const most = INT64_MAX;
+
+	Check(host::VideoImport_ShownPartFits(0, 0, 160, 120, 160, 128), "0,0 160 x 120 in a 160 x 128 frame (an HEVC film's): taken");
+	Check(host::VideoImport_ShownPartFits(0, 8, 160, 120, 160, 128) && host::VideoImport_ShownPartFits(0, 0, 160, 128, 160, 128),
+		"exactly at the frame's edge (its bottom row, all of it): taken");
+	Check(!host::VideoImport_ShownPartFits(0, 9, 160, 120, 160, 128) && !host::VideoImport_ShownPartFits(1, 0, 160, 120, 160, 128) &&
+		!host::VideoImport_ShownPartFits(0, 0, 161, 120, 160, 128) && !host::VideoImport_ShownPartFits(0, 0, 160, 129, 160, 128),
+		"one past an edge, at the bottom, at the right, a side one too long: refused");
+	Check(!host::VideoImport_ShownPartFits(-1, 0, 10, 10, 160, 128) && !host::VideoImport_ShownPartFits(0, -1, 10, 10, 160, 128),
+		"a negative offset, across or down: refused");
+	Check(!host::VideoImport_ShownPartFits(0, 0, 0, 120, 160, 128) && !host::VideoImport_ShownPartFits(0, 0, 160, 0, 160, 128) &&
+		!host::VideoImport_ShownPartFits(0, 0, -5, 120, 160, 128), "a side of 0, or below it: refused");
+	Check(!host::VideoImport_ShownPartFits(0, 0, 1, 1, 0, 0), "a frame of 0 x 0 holds no part: refused");
+	Check(!host::VideoImport_ShownPartFits(most, 0, most, 120, 160, 128) && !host::VideoImport_ShownPartFits(10, 0, most, 120, 160, 128) &&
+		!host::VideoImport_ShownPartFits(0, most, 160, most, 160, 128), "numbers too big to add up (INT64_MAX): refused, never wrapped round into the frame");
+}
+
 static void TestLetterboxPixels()
 {
 	puts("The letterbox's pixels:");
@@ -783,6 +806,7 @@ int main()
 	TestFiles();
 	TestStream();
 	TestLetterboxArea();
+	TestShownPart();
 	TestLetterboxPixels();
 	TestCrop();
 	TestExpand();

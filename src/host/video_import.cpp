@@ -529,6 +529,14 @@ namespace host
 		return VideoImportResult::Done;
 	}
 
+	bool VideoImport_ShownPartFits(int64_t left, int64_t top, int64_t width, int64_t height, uint32_t frameWidth, uint32_t frameHeight)
+	{
+		// each step only subtracts from numbers already known to be in range, so nothing here can wrap: the offset inside the frame first, then each side no
+		// longer than what is left of the frame past it
+		return left >= 0 && top >= 0 && width > 0 && height > 0 && left <= (int64_t)frameWidth && top <= (int64_t)frameHeight && width <= (int64_t)frameWidth - left &&
+			height <= (int64_t)frameHeight - top;
+	}
+
 	bool VideoImport_LetterboxArea(uint32_t width, uint32_t height, uint32_t parWidth, uint32_t parHeight, int32_t area[4])
 	{
 		if (!area || width == 0 || height == 0 || width > kVideoImportMostSide || height > kVideoImportMostSide)
@@ -1069,7 +1077,7 @@ namespace host
 
 				int64_t const left = area.OffsetX.value, top = area.OffsetY.value, width = area.Area.cx, height = area.Area.cy;
 
-				if (left >= 0 && top >= 0 && width > 0 && height > 0 && left + width <= (int64_t)shape->width && top + height <= (int64_t)shape->height)
+				if (VideoImport_ShownPartFits(left, top, width, height, shape->width, shape->height))
 				{
 					shape->left = (uint32_t)left;
 					shape->top = (uint32_t)top;

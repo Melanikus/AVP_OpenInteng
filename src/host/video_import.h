@@ -129,6 +129,12 @@ namespace host
 	// Fit's place in 128 x 96 (the rest is black): left, top, width, height. False as VideoImport_Letterbox's.
 	bool VideoImport_LetterboxArea(uint32_t width, uint32_t height, uint32_t parWidth, uint32_t parHeight, int32_t area[4]);
 
+	// THE PICTURE'S PART OF A DECODED FRAME, as a film or its decoder names it (its minimum display aperture or geometric aperture: left, top, width, height),
+	// taken only when it lies wholly inside the frame (frameWidth x frameHeight): no offset below 0, no side of 0, no part past an edge (exactly at one is inside).
+	// The numbers come from the user's file (Tao 3: hostile input; the open reads a film's own since 12-01), and the frame's rows are read through them. Any
+	// int64_t is taken without wrapping (Dietrich's SHOULD 1 on 9632b9e4: the rule as a function of its own, with its rows)
+	bool VideoImport_ShownPartFits(int64_t left, int64_t top, int64_t width, int64_t height, uint32_t frameWidth, uint32_t frameHeight);
+
 	// Crop's part of the picture, in its own pixels (left, top, width, height; parts of a pixel at its edges): the largest middle part of 128 : 96's shape as seen. False as above.
 	bool VideoImport_CropWindow(uint32_t width, uint32_t height, uint32_t parWidth, uint32_t parHeight, double window[4]);
 
