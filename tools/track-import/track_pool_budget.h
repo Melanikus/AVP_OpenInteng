@@ -4,7 +4,7 @@
 //
 // THE GAME'S RULE (avpx 3dc/avp/mempool.cpp): a level's memory is 40 blocks of 1 MiB, handed out in order. Each track's sections are ONE allocation (object_setup.cpp:280,
 // PoolAllocateMem). One that doesn't fit what is left of the block in use takes the next block whole, and the rest of the old block is never used again (mempool.cpp:92-118).
-// Past the 40th block, AvPx carries on in memory of its own, but Rebellion's 1999 game writes past its memory: the import must never need more than the level has free.
+// The import must never need more than the level has free.
 //
 // WHERE THE NUMBER COMES FROM: open the level in the editor; its state line's "levelmemory" says "taken N of 40 left X ..." (level_view.cpp, LevelView_MemoryWords). The
 // level's free memory is (40 - N) + X MiB: whole free blocks, and X left in the block in use. Stock Colony: taken 6, left 0.63, so 34.63.

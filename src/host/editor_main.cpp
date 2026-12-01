@@ -15280,6 +15280,11 @@ static void ShapesReopenTheLevel()
 		return;
 	}
 
+	// THE SHAPE CHOOSER is left FIRST (Vasquez's NIT on ee706f38, Frost 2026-11-24, acceptance-shape-chooser-search-reopen): while it is up the camera is its own,
+	// looking at its preview, so the view taken below would be the chooser's and the player would be left there after the open. Left as its Esc leaves it, the
+	// camera is the player's again (CloseTheLevel would leave it too, but only after the view below is taken). Nothing when it isn't up.
+	ShapeChooser_LevelGoes();
+
 	// THE PLAYER'S VIEW KEPT (Drake's review of 6fda3ba5, SHOULD 1): the open sets the camera, its slots and the Gouraud switch as inteng's first frame has
 	// them (OpenTheLevel: all at the origin, Gouraud off). This reopen is the editor's own, not the player's, so the view they had is put back after it, as
 	// All stock maps puts its camera back (all_stock_maps_host.cpp PutTheCameraBack); the slots and the switch too, which a Yes must never wipe.
