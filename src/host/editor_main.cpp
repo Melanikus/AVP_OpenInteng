@@ -102,7 +102,10 @@
 #include "movable_live.h"    // the dragged thing drawn live; where the current thing was drawn (the harness's currenticon)
 #include "movable_matrix.h"  // a player start's icon turned by its AVPSTART matrix
 #include "water_gizmo.h"     // the water surfaces on Object Placement (the owner's Water Surface (AvPx), 11-29)
+#include "water_look.h"      // the water's look in the editor: shown or hidden, flat, and the selected surface's dip and ripples (the owner, 12-01)
 #include "waterfall_gizmo.h" // the waterfalls on Object Placement (the owner's Waterfall (AvPx), 11-29)
+#include "water_options.h"    // Object Placement's Water Options (AvPx) window (the owner's, 12-01)
+#include "water_picture_grid.h" // the water's pictures to pick by (the owner's "I want to see the textures", 12-01)
 #include "waypoint_gizmo.h"  // the waypoint-box gizmo on Waypoint mode 1 (P4 item 4)
 #include "autoplot_closers.h"   // the auto-plot's gap closers: their switch (AutoPlotClosers=1)
 #include "autoplot_grid.h"   // the alien auto-plot's pathfinder service (the harness's probe)
@@ -7195,6 +7198,11 @@ void RunAction(int32_t id)
 		WaterGizmo_Create();   // Object Placement's Create > Water Surface (AvPx): a surface made ahead of the view (water_gizmo.h)
 	}
 
+	if (host.waterOptions)
+	{
+		WaterOptions_Open();   // Object Placement's Water Options (AvPx) > Water Options...: the water's window (water_options.h)
+	}
+
 	if (host.waterfall)
 	{
 		WaterfallGizmo_Create();   // Object Placement's Create > Waterfall (AvPx): a sheet made ahead of the view (waterfall_gizmo.h)
@@ -8687,6 +8695,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			// moves, ',' and '.' edit its alternate locations, the gizmo's Ctrl+Z undoes a move, and none of them goes through RunAction
 			if (message == WM_KEYDOWN && attachedNew && snapLive && !IsAMoveKey(wParam) && wParam != VK_INSERT && wParam != VK_HOME && wParam != VK_SHIFT && wParam != VK_CONTROL &&
 				wParam != VK_MENU && PlacementAttachRefuses()) { return 0; }
+			if (message == WM_KEYDOWN && WaterPictureGrid_IsOpen()) { if (wParam == VK_ESCAPE) { WaterPictureGrid_Escape(); } return 0; }   // the water's picture grid keeps the keys: Esc keeps the picture (water_picture_grid.h)
 			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the water surface's Esc / Ctrl+Z (water_gizmo.h)
 			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterfallGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waterfall's Esc / Ctrl+Z (waterfall_gizmo.h)
 			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaypointGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waypoint-box gizmo's Esc / Ctrl+Z first (waypoint_gizmo.h)
@@ -9137,6 +9146,19 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
+			// THE WATER'S DIP (water_look.h; the owner, 2026-12-01: "any click that falls within water plane deforms it"): a press in the 3D view whose line meets a
+			// drawn water surface dips it there. Only watched: the press goes on below exactly as before. Not a press on a panel, a menu, a dialog, the picture grid,
+			// the placement picker, Strategy Data's Edit view, or the split screen's views (not the 3D view, or not its camera)
+			{
+				POINT const pressedAt = InThePanels(window, lParam);
+
+				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && !ADialogIsOpen() && !AMenuIsOpen() && !popupBar.IsOpen() && !WaterPictureGrid_IsOpen() &&
+					!ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
+				{
+					host::WaterLook_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
+				}
+			}
+
 			// the picker's object following the mouse: a press in the view puts it down where the pointer is (the next frame casts there and keeps it, as the centre ball's
 			// release does), before the gizmo or a pick could take the press. A press on a panel (a menu bar, the card) opens nothing: the words say how to finish
 			// (PlacementAttachRefuses). Its release is swallowed with every other while it follows (WM_LBUTTONUP).
@@ -9162,6 +9184,15 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (showAllHeld && OnModuleLinkingScreen())
 			{
 				ShowAllRelease();
+			}
+
+			// the water's picture grid takes every press while it is open: a cell picks (water_picture_grid.h)
+			if (WaterPictureGrid_IsOpen())
+			{
+				POINT const chosen = InThePanels(window, lParam);
+
+				WaterPictureGrid_Press(chosen.x, chosen.y);
+				return 0;
 			}
 
 			// the texture chooser takes a press: the cell under it is the texture
@@ -9431,6 +9462,8 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		}
 		case WM_LBUTTONUP:
 		{
+			host::WaterLook_Release();   // the water's drag ends (water_look.h: only watched; the release goes on below as before)
+
 			// Scroll Lock's pick waiting: the release is the wait's own (its press was), and a miss now waits for a new press (0x472119)
 			if (rotationPickWaiting)
 			{
@@ -9445,6 +9478,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (snapLive && snapForSurface && window == hWndMain) { snapPointerX = host::TextScale_ToOwn(GET_X_LPARAM(lParam)); snapPointerY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam)); surfaceReleaseWaiting = true; return 0; }
 
 			if (ShapePickerScreen_Release()) { return 0; }   // the placement picker's scroll thumb let go (shape_picker_screen.h)
+			if (WaterPictureGrid_Release()) { return 0; }   // the picture grid's scroll thumb let go (water_picture_grid.h)
 			if (WaterGizmo_Release()) { return 0; }   // a water surface's drag let go: written (water_gizmo.h)
 			if (WaterfallGizmo_Release()) { return 0; }   // a waterfall's drag let go: written (waterfall_gizmo.h)
 			if (WaypointGizmo_Release()) { return 0; }   // a waypoint-box drag let go: written (waypoint_gizmo.h)
@@ -9734,6 +9768,12 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
+			if (WaterPictureGrid_IsOpen() && !ADialogIsOpen())
+			{
+				WaterPictureGrid_Wheel((int32_t)GET_WHEEL_DELTA_WPARAM(wParam));   // the picture grid's rows (water_picture_grid.h)
+				return 0;
+			}
+
 			break;
 		case WM_MOUSEMOVE:
 			// Scroll Lock's pick waiting with the left or middle button still held: a press that hit nothing picks again where the pointer is now (FUN_004720c0 0x472166 jumps back with the button
@@ -9751,20 +9791,23 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (ShapePickerScreen_IsOpen()) { POINT const at = InThePanels(window, lParam); ShapePickerScreen_Hover(at.x, at.y); }   // the placement picker's tile under the pointer says what it is (typed placement)
 			if ((wParam & MK_LBUTTON) && ShapePickerScreen_IsOpen() && ShapePickerScreen_Drag(InThePanels(window, lParam).y)) { return 0; }   // the placement picker's scroll thumb held: the rows follow it
 			if (!(wParam & MK_LBUTTON)) { ShapePickerScreen_Release(); }   // the left button is up: a thumb still held (let go outside the window) is let go (Frost's SHOULD 1)
+			if ((wParam & MK_LBUTTON) && WaterPictureGrid_IsOpen() && WaterPictureGrid_Drag(InThePanels(window, lParam).y)) { return 0; }   // the picture grid's thumb held: the rows follow it
+			if (!(wParam & MK_LBUTTON)) { WaterPictureGrid_Release(); }   // and the picture grid's, let go outside the window
 			if (!(wParam & MK_LBUTTON)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
 			if (!(wParam & MK_LBUTTON)) { WaterfallGizmo_ButtonUp(); }   // and a waterfall's (waterfall_gizmo.h)
+			if (!(wParam & MK_LBUTTON)) { host::WaterLook_Release(); }   // and the water's drag let go outside the window (water_look.h)
 
 			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
 			if (window == hWndMain && WaterfallGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waterfall's drag has the pointer (waterfall_gizmo.h)
 			if (window == hWndMain && WaypointGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waypoint-box drag has the pointer
 			if (window == hWndMain && GizmoScreen_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a gizmo drag has the pointer
+			if (window == hWndMain && (wParam & MK_LBUTTON)) { host::WaterLook_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam))); }   // no gizmo's drag: the water's drag follows the pointer (water_look.h: only watched)
 
-			if (onTextureMap && textureChooserOn)
+			if (WaterPictureGrid_IsOpen())
 			{
 				POINT const over = InThePanels(window, lParam);
 
-				textureChooserMouseX = over.x;
-				textureChooserMouseY = over.y;
+				WaterPictureGrid_Pointer(over.x, over.y);
 			}
 
 			if (snapLive && window == hWndMain)
@@ -14860,6 +14903,8 @@ static void AddThePanels(void *context)
 			TextureChooserDraw(frame->width, frame->height);
 		}
 
+		WaterPictureGrid_Draw(frame->width, frame->height, (int32_t)barScreen);   // a water's or waterfall's pictures to pick by, while the grid is open (water_picture_grid.h)
+
 		ShapePickerScreen_Frame(frame->width, frame->height);   // the placement picker's grid, while it is open (shape_picker_screen.h): its paint is in the panels' pass below
 
 		if (onTextureMap && textureFlagList && !textureFlagLines.empty())
@@ -15178,6 +15223,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	// THE PLACEMENT PICKER closes before its level goes (Frost's lead, Bishop's order, 2026-11-23): its list and its tiles' shape numbers are this level's, and
 	// left open across a reopen a tile could draw and place another shape than the one it names. (Its check of the level's generation catches any other way.)
 	ShapePickerScreen_Close(false);
+	WaterPictureGrid_Close();   // the picture grid too: its choices are this level's (water_picture_grid.h)
 
 	// THE SHAPE CHOOSER is left before its level goes, as its Esc leaves it (Bishop's order 2026-11-24, acceptance-shape-chooser-reopen): its preview is a block of the
 	// game's list, and its list holds the level's shape numbers. Not at the program's end: nothing is drawn after it, and leaving loads another screen's menus.
@@ -17061,6 +17107,9 @@ int main(int, char **)
 		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
 		KeepTheShownLocationsInPlay();   // an object the game's loader rolled onto another of its alternate locations is drawn where the level shows it (Alt Locations, above)
 		SayTheViewsPlacedObjects();      // the harness's viewobjects field (ViewObjectsProbe=1): every placed object's block in the view, after the keeper above
+		host::WaterLook_Frame(barScreen < host::kIntengScreenCount && (strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 ||
+			strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement and Strategy Data only,
+			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
@@ -17428,7 +17477,9 @@ int main(int, char **)
 			host::MovableLive_StateLine();   // currenticon: where the current thing was drawn (movable_live.h)
 			WaypointGizmo_StateLine();   // boxgizmo, boxgizmopoints, boxgizmolast, waypointbox
 			WaterGizmo_StateLine();   // water, watercurrent, watergizmo, waterlast, waterpoints (water_gizmo.h)
+			WaterPictureGrid_StateLine();   // waterpictures, waterpicturecells (water_picture_grid.h)
 			WaterfallGizmo_StateLine();   // waterfall, waterfallcurrent, waterfallgizmo, waterfalllast, waterfalldrawn, waterfallpoints (waterfall_gizmo.h)
+			host::WaterLook_StateLine();   // waterlook, watertiles, waterripples, waterrippled (water_look.h)
 			host::AutoPlotGrid_ProbeStateLine();   // autoplotgrid, autoplotways (only with AutoPlotProbe=1)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
 			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)

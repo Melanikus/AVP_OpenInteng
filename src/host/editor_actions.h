@@ -95,6 +95,7 @@ struct EditorHostState
 	bool soundLoad;            // true: Object Placement's Create, Load sound... (sound_import.h SoundImport_Browse: the Open dialog, each WAV taken as a drop)
 	bool waterSurface;         // true: Object Placement's Create, Water Surface (AvPx) (water_gizmo.h WaterGizmo_Create: a surface made ahead of the view)
 	bool waterfall;           // true: Object Placement's Create, Waterfall (AvPx) (waterfall_gizmo.h WaterfallGizmo_Create: a sheet made ahead of the view)
+	bool waterOptions;        // true: Object Placement's Water Options (AvPx), Water Options... (water_options.h WaterOptions_Open: the water's window)
 	bool exportMap;            // true: Construction's File, Export map... (export_map.h ExportMap_Run: the open level's tree, to paste at the AvP root)
 	int32_t fixTears;          // Construction, Miscellaneous, Fix tears: 1 = the two selected objects (0x5a), 2 = all (0x5b)
 	bool recentrePolygon;      // Texture Map, Recentre Shape (0xd6): wait for the click on a polygon

@@ -1,0 +1,60 @@
+# AVPX'S WATER FOLLOWS EACH EDIT (Bishop's order, 2026-12-01, from Frost's proof 2: "AvPx's water tables are filled only when the level is read
+# (AvPxData_ReadLevel), so water made by Create, or a picture picked, isn't drawn until the next mode change (measured: the created surface draws 0
+# tiles)"). The private Genshd1 with ONE water surface (acceptance-water-ripples'), seen from 2 m above it, inside the module it lies in, so a surface
+# Create makes (a metre below the view) lies in a module too (AvPx leaves out one that lies in none: from 8 m above, Create's surface was in open air,
+# and AvPx's log said so: "at y -23758 it lies in none of the level's modules"). After each edit, with no mode change:
+# - watergame is what AvPx itself holds (its water surfaces as it draws them, and its waterfalls); watersame "yes" when that is the level's water,
+#   surface for surface;
+# - Create > Water Surface (AvPx) makes a second surface ahead of the view: AvPx holds 2 and draws both (watertiles 2);
+# - its arrow dragged moves it: AvPx's numbers move with it;
+# - Ctrl+Z takes the move back, and AvPx's numbers with it.
+# RED on ecb6b9c9's exe: watertiles stays 1 after Create (AvPx read the level's water only when it was loaded), and there is no watergame or watersame.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field-has water 1 |
+expect-number watertiles tiles 1 100000
+expect-field-has watergame 1 | -57755 108424 -17755 128424 -16758
+expect-field watersame yes
+picture 1
+# CREATE: a second surface ahead of the view, drawn at once
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 2 made ahead of the view
+# Create shows the pictures themselves at once (the owner, 11-30 and 12-01): Esc keeps the picture Create gave
+expect-field-has waterpictures open | Water surface 2's picture |
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+expect-no-dialog
+expect-field-has water 2 |
+expect-field-has watergame 2 |
+expect-field watersame yes
+expect-number watertiles tiles 2 100000
+picture 2
+# A MOVE: its x arrow dragged; AvPx's numbers move with it
+remember-field water
+remember-field watergame
+drag-gizmo move x 60 0
+wait 200
+state
+expect-field-changed water
+expect-field-changed watergame
+expect-field watersame yes
+picture 3
+# Ctrl+Z: the move taken back, and AvPx's numbers with it
+key Z ctrl
+wait 200
+state
+expect-status the last edit taken back
+expect-field-same watergame
+expect-field watersame yes

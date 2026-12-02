@@ -173,6 +173,7 @@ namespace host
 		ExportMap,        // Construction's File, Export map... (the owner's addition 11-27): the open level's tree, to paste at the AvP root (export_map.h)
 		WaterSurface,     // Object Placement's Create, Water Surface (AvPx) (the owner's addition 11-29): a water surface made ahead of the view, sized with the mouse (water_gizmo.h)
 		Waterfall,        // Object Placement's Create, Waterfall (AvPx) (the owner's addition 11-29): a waterfall made ahead of the view, sized with the mouse (waterfall_gizmo.h)
+		WaterOptions,     // Object Placement's Water Options (AvPx), Water Options... (the owner's addition 12-01): the water's window (water_options.h)
 	};
 
 	struct IntengItem

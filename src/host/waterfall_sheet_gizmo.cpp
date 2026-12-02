@@ -745,4 +745,63 @@ namespace host
 
 		return mm > (double)kWaterfallMostPlace ? kWaterfallMostPlace : (mm < -(double)kWaterfallMostPlace ? -kWaterfallMostPlace : (int32_t)mm);
 	}
+
+	bool Fall_SnapToFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
+		int32_t levelBottom, int32_t topY, int32_t bottomY, int32_t *newTop, int32_t *newBottom, bool *held)
+	{
+		if (held)
+		{
+			*held = false;
+		}
+
+		if (!newTop || !newBottom || !WaterGizmo_IsFloor(moduleHit, hitPoint, hitNormal, cameraPlace))
+		{
+			return false;
+		}
+
+		if (haveBox && levelTop >= levelBottom)
+		{
+			return false;   // a level's box with no height, or upside down, holds no fall: it keeps its heights (Dietrich's NIT 1 on b958176a: it made one 0 high)
+		}
+
+		// the foot on the floor's point, the lip the fall's own height above it (y is down: the lip is the smaller number). Every sum in 64 bits
+		long long const length = (long long)bottomY - (long long)topY;
+		long long bottom = hitPoint[1], top = bottom - length;
+
+		if (haveBox)
+		{
+			long long b = bottom, t = top;
+
+			if (b > levelBottom)   // the foot under the level: up to its bottom, the length kept
+			{
+				b = levelBottom;
+				t = b - length;
+			}
+
+			if (t < levelTop)   // the lip over the level: down to its top, the length kept
+			{
+				t = levelTop;
+				b = t + length;
+			}
+
+			if (b > levelBottom)   // a fall longer than the level is high: as much of it as the box holds, from its top
+			{
+				b = levelBottom;
+			}
+
+			if (held)
+			{
+				*held = b != bottom || t != top;
+			}
+
+			bottom = b;
+			top = t;
+		}
+
+		long long const most = kWaterfallMostPlace;
+
+		*newTop = (int32_t)(top > most ? most : (top < -most ? -most : top));
+		*newBottom = (int32_t)(bottom > most ? most : (bottom < -most ? -most : bottom));
+		return true;
+	}
 }

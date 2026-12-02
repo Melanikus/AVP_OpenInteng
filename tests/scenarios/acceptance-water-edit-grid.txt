@@ -1,0 +1,61 @@
+# THE WATER SURFACE'S EDIT WINDOW PICKS ITS PICTURE FROM THE ONE GRID (plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md: "The water's
+# Object > Edit list becomes the grid too, so there's one way to pick a water's picture"; the owner, 2026-12-01: "Every texture picker on open inteng should show
+# every texture we have availible"). On his Stranded, as acceptance-water-look: Create > Water Surface (AvPx), Esc on Create's grid, then Object > Edit:
+# - the window shows the surface's picture in words, with a Pick picture... button, and no drop-down list of pictures;
+# - Pick picture... opens the grid (the same as Create's and Water Options'), the repeat typed so far kept; a pick of one of the game's pictures is added to
+#   the level's list and written at once, as every pick from the grid is (one step of Ctrl+Z), and the window opens again with it and the repeat as typed;
+# - OK writes the repeat; the saved copy holds the picture and the repeat (check-water.js), and AvPx draws it (watersame).
+# RED on vasquez-wateroptions f5b35ceb's exe: the window's picture is a drop-down list of the stock waters and the level's own pictures (no button).
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
+pictures on
+state
+expect-screen Object Placement
+camera 0 -1500 -12000 0
+hold Numpad8 400
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+expect-field-has waterpictures open | Water surface 1's picture |
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+remember-field water
+# Edit: the picture in words and its button; the repeat typed first, then Pick picture...
+click-bar Object > Edit
+expect-dialog Water surface 1
+expect-field-has dialoglabels stock water 4 (Derelict's)
+expect-field-has dialogbuttons Pick_picture...
+expect-field-not-has dialogcombos Stock_
+picture 1
+form-field 1 8
+click-button Pick_picture...
+wait 400
+state
+expect-no-dialog
+expect-field-has waterpictures open | Water surface 1's picture |
+click-in waterpicturecells Game:_envrnmts\als-dm\4_metal_textures.rim page waterpicturebar
+wait 600
+state
+expect-field waterpictures closed
+expect-status Water surface 1: texture envrnmts\als-dm\4 metal textures.rim
+# the window again: the new picture, the repeat as typed
+expect-dialog Water surface 1
+expect-field-has dialoglabels texture envrnmts\als-dm\4 metal textures.rim
+expect-field-has dialogfields 8
+picture 2
+click-button OK
+wait 200
+state
+expect-no-dialog
+expect-status every 8 m
+expect-field-same water
+expect-field watersame yes
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 texture "envrnmts\als-dm\4 metal textures.rim" 8000
+picture 3

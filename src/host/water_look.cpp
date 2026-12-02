@@ -1,0 +1,272 @@
+// See water_look.h. Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+
+#include <windows.h>
+
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include <string>
+
+#include "avpx_data.h"         // AvpxData_Read: the level's AVPXDATA records, as the editor holds them
+#include "avpx_water.h"        // WaterSurfaces_Read: the level's water, for watersame
+#include "level_file.h"
+#include "level_objects.h"     // LevelObjects_OpenForEdit
+#include "level_view.h"        // LevelView_SetAvPxWater: AvPx's water drawn this frame or not
+#include "pick_game.h"         // PickGame_Camera: the camera the frame was drawn with, for the press's line
+#include "state_line.h"
+#include "text_scale.h"
+#include "water_surface_gizmo.h"   // WaterGizmo_OnPlane: where the mouse's line meets a flat plane
+#include "water_look.h"
+#include "water_look_game.h"
+
+namespace
+{
+	// THE GAME'S OWN RIPPLE: every ripple the game makes is this high, a splash (a particle landing in water) and something moving through water alike
+	// (particle.cpp: AddRipple(..., 100) where a drop of HandleRainShaft lands, and in CheckForObjectsInWater; d3d_render.cpp's waterfall foot too)
+	int32_t const kRippleHeight = 100;
+
+	bool shown = true;   // every AvPx water surface and waterfall; shown each time the editor starts, nothing saves it
+	bool drawn = false;  // drawn this frame: shown, and on a screen it is drawn on (WaterLook_Frame)
+	int32_t viewWidth = 0, viewHeight = 0;   // the 3D view's size this frame, the pixels a press is in
+
+	// THE LEFT BUTTON, held since a press in the view (water_look.h: WaterLook_Press only watches it)
+	bool held = false;
+	bool dragging = false;                // the pointer left Windows' drag box round the press: from then on a ripple each frame it moved over water
+	int32_t pressX = 0, pressY = 0;       // the press, in the editor's own pixels
+	int32_t pointerX = 0, pointerY = 0;   // the pointer now
+	int32_t rippledX = 0, rippledY = 0;   // the pointer at the drag's last look for water (at first: the press)
+	int32_t dragRipples = 0;              // the ripples this drag made
+
+	std::string made = "none";   // waterrippled: the last ripple, or ripples, the editor made
+
+	// AVPX'S WATER FOLLOWS THE EDITS (Bishop's order, 2026-12-01, from Frost's proof: a surface made by Create drew 0 tiles until a mode change). AvPx reads
+	// a level's water surfaces and waterfalls when the level is loaded; the editor changes them in its own copy (Create, a drag, a picture, Ctrl+Z), and
+	// loads the level again only at a mode change. So once a change of the open level is seen (another level, a swap, or any edit: its Changes()), its
+	// AVPXDATA records are handed to AvPx to read again (AvPxData_ReadWaterAgain), only when they differ from the last handed: an edit of anything else
+	// reads nothing. Not when the level's block is damaged or doubled: the editor can't change the water then, so AvPx keeps what the load read
+	OpenLevelFile *seenFor = nullptr;
+	unsigned seenChanges = ~0u, seenGeneration = ~0u;
+	std::vector<char> handed;   // the records last handed to AvPx (empty: none yet, or a level without AVPXDATA)
+
+	void FollowTheEdits()
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		if (!open || !open->Level())
+		{
+			seenFor = nullptr;
+			return;
+		}
+
+		if (open == seenFor && open->Changes() == seenChanges && open->Generation() == seenGeneration)
+		{
+			return;
+		}
+
+		seenFor = open;
+		seenChanges = open->Changes();
+		seenGeneration = open->Generation();
+
+		host::AvpxBlock block;
+
+		if (host::AvpxData_Read(open, &block) != host::AvpxDataResult::Done || block.damaged || block.containers > 1)
+		{
+			return;
+		}
+
+		std::vector<char> records;
+
+		for (host::AvpxRecord const &record : block.records)
+		{
+			records.insert(records.end(), record.bytes.begin(), record.bytes.end());
+		}
+
+		if (records != handed && host::WaterLookGame_ReadAgain(records))
+		{
+			handed = records;
+		}
+	}
+
+	// Windows' own drag box, in the editor's own pixels as the pointer is (Control Panel's mouse settings): a press that moves no further is a click
+	int32_t OwnPixels(int metric)
+	{
+		return host::TextScale_ToOwn((int32_t)GetSystemMetrics(metric));
+	}
+
+	// WHERE A PRESS AT (x, y) MEETS THE WATER: the line from the camera the frame was drawn with (PickGame_Camera) through that pixel, met with each water
+	// surface AvPx holds (what is drawn, as it draws it: WaterLookGame_Held), at its height; the nearest meeting inside a surface's box, its edges included.
+	// False when no water is drawn now, the line meets none, or it meets one only nearly flat, behind the eye or past the farthest place (WaterGizmo_OnPlane)
+	bool WaterAt(int32_t x, int32_t y, int32_t *worldX, int32_t *worldZ)
+	{
+		host::PickCamera camera;
+
+		if (!drawn || viewWidth <= 0 || viewHeight <= 0 || !PickGame_Camera(viewWidth, viewHeight, &camera))
+		{
+			return false;
+		}
+
+		std::vector<host::WaterLookGameSurface> surfaces;
+		int32_t falls = 0;
+		double nearest = -1.0;
+
+		host::WaterLookGame_Held(&surfaces, &falls);
+
+		for (host::WaterLookGameSurface const &s : surfaces)
+		{
+			double at[3];
+
+			if (!host::WaterGizmo_OnPlane(camera, (double)s.y, x, y, at) || !(at[0] >= (double)s.xMin && at[0] <= (double)s.xMax &&
+				at[2] >= (double)s.zMin && at[2] <= (double)s.zMax))
+			{
+				continue;
+			}
+
+			double const dx = at[0] - camera.place[0], dy = at[1] - camera.place[1], dz = at[2] - camera.place[2];
+			double const away = dx * dx + dy * dy + dz * dz;
+
+			if (nearest < 0.0 || away < nearest)
+			{
+				nearest = away;
+				*worldX = (int32_t)floor(at[0]);   // inside the surface's box, so between two of its own whole numbers
+				*worldZ = (int32_t)floor(at[2]);
+			}
+		}
+
+		return nearest >= 0.0;
+	}
+}
+
+void host::WaterLook_SetShown(bool on)
+{
+	shown = on;
+}
+
+bool host::WaterLook_Shown()
+{
+	return shown;
+}
+
+void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
+{
+	drawn = shown && waterScreen;
+	viewWidth = width;
+	viewHeight = height;
+	LevelView_SetAvPxWater(drawn);   // Object Placement and Strategy Data only: the hub and every other mode draw none of it (the owner, 2026-12-01)
+	FollowTheEdits();                  // AvPx's water as the level now holds it, before it is drawn
+	WaterLookGame_Give(shown, true);   // flat, always, in the editor (water_look.h)
+
+	// A DRAG ACROSS THE WATER: one ripple this frame where the pointer is, when it moved since the last (the game's rule for something moving through water: one
+	// ripple each frame it moved), and only while the pointer is over a drawn surface. A gizmo's drag never reaches here: its moves are its own (editor_main.cpp)
+	if (held && dragging && (pointerX != rippledX || pointerY != rippledY))
+	{
+		int32_t worldX = 0, worldZ = 0;
+
+		if (WaterAt(pointerX, pointerY, &worldX, &worldZ))
+		{
+			WaterLookGame_Ripple(worldX, worldZ, kRippleHeight);
+			dragRipples++;
+			made = "drag " + std::to_string((long long)dragRipples);
+		}
+
+		rippledX = pointerX;
+		rippledY = pointerY;
+	}
+
+	WaterLookGame_MoveRipples();   // the game's own frame does it (HandleParticleSystem); the editor's runs none of the game's HUD, so it is done here
+}
+
+void host::WaterLook_Press(int32_t x, int32_t y)
+{
+	int32_t worldX = 0, worldZ = 0;
+
+	held = true;
+	dragging = false;
+	pressX = pointerX = rippledX = x;
+	pressY = pointerY = rippledY = y;
+	dragRipples = 0;
+
+	// THE DIP: the game's own ripple, as when something lands in the water. Only watched: the press goes on as it always did (it picks, it starts a drag)
+	if (WaterAt(x, y, &worldX, &worldZ))
+	{
+		WaterLookGame_Ripple(worldX, worldZ, kRippleHeight);
+		made = "dip " + std::to_string((long long)worldX) + " " + std::to_string((long long)worldZ);
+	}
+}
+
+void host::WaterLook_Pointer(int32_t x, int32_t y)
+{
+	if (!held)
+	{
+		return;
+	}
+
+	pointerX = x;
+	pointerY = y;
+
+	// Past Windows' drag box (its size on either side of the press): a drag
+	if (!dragging && (abs(x - pressX) > OwnPixels(SM_CXDRAG) || abs(y - pressY) > OwnPixels(SM_CYDRAG)))
+	{
+		dragging = true;
+
+		if (drawn)
+		{
+			made = "drag 0";   // the editor's last: this drag over the drawn water, its ripples counted as they are made (WaterLook_Frame)
+		}
+	}
+}
+
+void host::WaterLook_Release()
+{
+	held = false;
+	dragging = false;
+}
+
+void host::WaterLook_StateLine()
+{
+	int32_t tiles = 0, sheets = 0;
+
+	WaterLookGame_Drawn(&tiles, &sheets);
+	StateLine_Add("waterlook", shown ? "shown" : "hidden");
+	StateLine_Add("watertiles", "tiles " + std::to_string((long long)tiles) + " sheets " + std::to_string((long long)sheets));   // what AvPx drew, counted by its draws themselves
+	StateLine_Add("waterripples", "moving " + std::to_string((long long)WaterLookGame_RipplesMoving()));
+	StateLine_Add("waterrippled", made);
+
+	// watergame: what AvPx holds, as the "water" field gives the level's ("<n> | x0 z0 x1 z1 y | ..."), then its waterfalls; watersame: "yes" when AvPx
+	// holds the level's water surfaces, each with the same numbers in the same order, else "no" and the two counts (AvPx leaves out a surface its rules
+	// refuse: no module under it, a picture the level hasn't got)
+	std::vector<WaterLookGameSurface> held;
+	int32_t falls = 0;
+
+	WaterLookGame_Held(&held, &falls);
+
+	std::string game = std::to_string((long long)held.size());
+
+	for (WaterLookGameSurface const &s : held)
+	{
+		game += " | " + std::to_string((long long)s.xMin) + " " + std::to_string((long long)s.zMin) + " " + std::to_string((long long)s.xMax) + " " +
+			std::to_string((long long)s.zMax) + " " + std::to_string((long long)s.y);
+	}
+
+	StateLine_Add("watergame", game + "; falls " + std::to_string((long long)falls));
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::WaterRead read;
+	bool same = false;
+
+	if (open && host::WaterSurfaces_Read(open, &read) == host::WaterResult::Done && read.surfaces.size() == held.size())
+	{
+		same = true;
+
+		for (size_t i = 0; i < held.size() && same; i++)
+		{
+			host::WaterSurface const &a = read.surfaces[i];
+			WaterLookGameSurface const &b = held[i];
+
+			same = a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y;
+		}
+	}
+
+	StateLine_Add("watersame", same ? std::string("yes") : "no (the level " + std::to_string((long long)read.surfaces.size()) + ", AvPx " +
+		std::to_string((long long)held.size()) + ")");
+}

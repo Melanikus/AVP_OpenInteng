@@ -117,4 +117,14 @@ namespace host
 
 	// A drag of worldMm millimetres as a whole number, held within kWaterfallMostPlace; 0 for a number that is no use
 	int32_t Fall_Step(double worldMm);
+
+	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from floor it should
+	// take the bottom diamond/lenght of the waterfall"; added by Melanikus (Vasquez)): the heights a dragged fall takes from what the mouse is over. A MODULE's
+	// FLOOR, by the water's own rule (water_surface_gizmo.h WaterGizmo_IsFloor: level geometry, its normal turned toward the camera within 45 degrees of up), puts
+	// the fall's FOOT (its bottom diamond) at the height of the point under the mouse on it, and its lip the fall's own height above it: the fall keeps its length.
+	// Both are held inside the level's box in y (levelTop..levelBottom, when haveBox: the reader leaves out a fall outside the level), its height kept, and
+	// *held says so. False (*newTop, *newBottom untouched) when nothing gives a height, or the box has none (levelTop not above levelBottom): the fall keeps
+	// its heights. topY, bottomY: the fall's now (y is down)
+	bool Fall_SnapToFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
+		int32_t levelBottom, int32_t topY, int32_t bottomY, int32_t *newTop, int32_t *newBottom, bool *held);
 }

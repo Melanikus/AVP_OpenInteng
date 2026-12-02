@@ -1,0 +1,41 @@
+# THE WATERFALL'S CENTRE BALL OVER THE LEVEL PUTS ITS FOOT ON THE FLOOR (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but
+# instead of fixed 1m from floor it should take the bottom diamond/lenght of the waterfall"). His Stranded (a private copy, acceptance-water-look's), the eye 1.5 m
+# over its floor: Create > Waterfall (AvPx) makes a fall 6 m ahead, 4 m high, its middle at the eye. Then the view looks a little down, and its centre
+# ball is dragged down the screen, over the floor: its foot goes onto the floor under the pointer (the status says the height), its lip 4 m above it (the
+# length kept), and the release writes it.
+# RED on vasquez-wateroptions 1f4828dd's exe: the centre ball moved the fall flat; the status said no floor, and its heights stayed.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Stranded.rif
+pictures on
+state
+expect-screen Object Placement
+camera 0 -1500 -12000 0
+camera-look 0 0
+wait 400
+state
+click-bar Create > Waterfall (AvPx)
+wait 400
+state
+expect-status Waterfall 1 made ahead of the view
+key Esc
+wait 400
+state
+expect-field-has waterfallcurrent 1:
+# a look a little down, so the floor in front of the fall is under the view's lower half
+camera-look 300 0
+wait 400
+state
+expect-field-has waterfallpoints centre ball
+remember-field waterfallcurrent
+picture 1
+# THE CENTRE BALL dragged down the screen, held there: over the floor, the foot goes onto it
+drag-gizmo centre ball 0 120 hold
+expect-status its foot on the floor at height
+picture 2
+release-gizmo
+wait 300
+state
+expect-field-changed waterfallcurrent
+expect-field-has waterfallcurrent 1:
+picture 3

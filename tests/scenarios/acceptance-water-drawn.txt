@@ -21,12 +21,12 @@ click-bar Create > Water Surface (AvPx)
 wait 400
 state
 expect-status Water surface 1 made ahead of the view
-# Create's picture window opens at once (the owner, 11-30): Cancel keeps the picture Create gave
-expect-dialog Water surface 1: its picture
-click-button Cancel
+# Create shows the pictures themselves at once (the owner, 11-30 and 12-01): Esc keeps the picture Create gave
+expect-field-has waterpictures open | Water surface 1's picture |
+key Esc
 wait 200
 state
-expect-no-dialog
+expect-field waterpictures closed
 expect-field-has waterpoints move y
 expect-field waterdrawn yes
 picture 1
@@ -44,12 +44,12 @@ expect-status moved to
 click-bar Create > Water Surface (AvPx)
 wait 400
 state
-# Create's picture window opens at once (the owner, 11-30): Cancel keeps the picture Create gave
-expect-dialog Water surface 2: its picture
-click-button Cancel
+# Create shows the pictures themselves at once (the owner, 11-30 and 12-01): Esc keeps the picture Create gave
+expect-field-has waterpictures open | Water surface 2's picture |
+key Esc
 wait 200
 state
-expect-no-dialog
+expect-field waterpictures closed
 expect-field-has watercurrent 2:
 expect-field waterdrawn yes
 remember-field water

@@ -3,14 +3,15 @@
 // (waypoint_gizmo.h). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // - CREATE > Water Surface (AvPx): a surface 4 m by 4 m is made ahead of the view and a metre below it, written into the level (the game's loader checking it), and made
-//   the CURRENT surface. A small window then opens at once to pick its picture (the owner, 2026-11-30): AvPx's stock waters 1 to 5 by name, then the level's own
-//   pictures. OK writes the pick (Ctrl+Z takes it back, one step); Cancel keeps Create's picture. The surface stays where it was placed either way.
+//   the CURRENT surface. The picture grid then opens at once to pick its picture (the owner, 2026-11-30 and 2026-12-01; water_picture_grid.h): AvPx's five
+//   stock waters, then the level's own pictures, then every other environment picture of the game's. A pick is written at once (Ctrl+Z takes it back, one step);
+//   Esc keeps Create's picture. The surface stays where it was placed either way.
 // - Every surface shows as its outline and the cross at its middle (light blue; the current one brighter). A click on a surface's cross makes it the current one (no
 //   pick then), and a pick of anything else (an object, a module, a special object) makes none current.
 // - The current surface gets its gizmo (water_surface_gizmo.h): the arrows, the centre ball, four edge and four corner handles. A drag shows the surface live as it
 //   goes (nothing written yet); the release WRITES it; Esc while dragging puts it back; Ctrl+Z takes the last written edit back (one step); Shift snaps.
-// - Object > Edit opens the current surface's own window: its picture (AvPx's five stock waters by name, or one of the level's own pictures) and its repeat in
-//   metres (special_windows.cpp SpecialRunCommand asks WaterGizmo_Edit first). Object > Delete takes it away (editor_main.cpp DeleteTheSelectedObject asks
+// - Object > Edit opens the current surface's own window: its picture in words with Pick picture... (the same grid; plan step 4), and its repeat in metres
+//   (special_windows.cpp SpecialRunCommand asks WaterGizmo_Edit first). Object > Delete takes it away (editor_main.cpp DeleteTheSelectedObject asks
 //   WaterGizmo_Delete first).
 // Nothing shows while the split screen, the placement picker, a dialog, prompt, menu or pop-up is open, the three views are up, F flies an object, or one of the
 // modal waits holds the frame (Insert's zoom, Scroll Lock's pick, Move rel. to poly's), as Drake's gizmo (gizmo_screen.h).
@@ -21,12 +22,16 @@
 
 #include <stdint.h>
 
+#include <functional>
+#include <string>
 #include <vector>
 
 #include "pick_ray.h"
 #include "track_view.h"
 
 void WaterGizmo_Create();                                    // Object Placement's Create > Water Surface (AvPx)
+bool WaterGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current surface's picture, by the pictures themselves; false when none is current
+std::string WaterGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its look>" of the current surface, "" when none is
 bool WaterGizmo_Edit();                                      // Object > Edit: true when a current surface took it (its own window: its picture and repeat)
 bool WaterGizmo_Delete();                                    // Object > Delete: true when a current surface took it (taken away, or the words say why not)
 bool WaterGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a surface's cross took the press (nothing else picks)

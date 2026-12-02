@@ -403,6 +403,11 @@ namespace host
 			{ "Toggle Gravity", 0x70025, 0x58, IntengTag::None, IntengWork::GravityToggle, -1, -1 },
 			{ "Show Polygon Counts", 0x70026, 0x5a, IntengTag::None, IntengWork::PlacementPolyCounts, -1, -1 },
 		};
+		IntengItem const kItems6_5[] =
+		{
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-12-01, through Bishop: "in object placement put 'Water Options' (AVPx)", "With texture only for now", the show and hide "Put it in Water Options too"): a menu of its own after Misc, opening the water's window (water_options.h): the selected one's picture, by seeing them, and the water shown or hidden. Its number is ours
+			{ "Water Options...", 0x7ff04, 0x0, IntengTag::None, IntengWork::WaterOptions, -1, 0 },
+		};
 		IntengMenu const kMenus6[] =
 		{
 			{ "Mode", kItems6_0, 3, 0 },
@@ -410,6 +415,7 @@ namespace host
 			{ "Create", kItems6_2, 11, 0 },
 			{ "Alt Locations", kItems6_3, 6, 0 },
 			{ "Misc", kItems6_4, 7, 1 },
+			{ "Water Options (AvPx)", kItems6_5, 1, -1 },
 		};
 
 		// 7: Object Placement (the other game), inteng's table at 0x5e5938
@@ -2126,7 +2132,7 @@ namespace host
 		{ "Light Sourcing (with Hierarchy)", "0x5e1750", kMenus3, 7, nullptr, 0, nullptr, 0 },
 		{ "Module Linking", "0x5e2e38", kMenus4, 9, nullptr, 0, nullptr, 0 },
 		{ "Module Linking: links", "0x5e2c88", kMenus5, 8, nullptr, 0, nullptr, 0 },
-		{ "Object Placement", "0x5e51b8", kMenus6, 5, nullptr, 0, nullptr, 0 },
+		{ "Object Placement", "0x5e51b8", kMenus6, 6, nullptr, 0, nullptr, 0 },
 		{ "Object Placement (the other game)", "0x5e5938", kMenus7, 4, nullptr, 0, nullptr, 0 },
 		{ "Placement mode 1 (sounds)", "0x5e5f98", kMenus8, 4, nullptr, 0, nullptr, 0 },
 		{ "Placement mode 2 (camera tracks)", "0x5e6328", kMenus9, 7, nullptr, 0, nullptr, 0 },

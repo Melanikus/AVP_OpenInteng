@@ -1,8 +1,8 @@
 # THE WATER SURFACE'S LOOK, in its own Edit window (the owner, 11-29, after playing the water in AvPx, "Just awesome": "let's get the itnerface to place it up in Open
 # Inteng"; Bishop's order for alpha.10: "In the surface's own form (Edit), pick AvPx's stock water 1..5 or a texture from the level's own list, and the repeat (default 16
 # m, Derelict's scale, which he liked)"). On HIS path: his own Stranded (a private copy of his Custom\Stranded.rif, 52e925b8), Object Placement, Create > Water Surface
-# (AvPx), then Object > Edit. Create gives what he played: stock water 4 (Derelict's) every 16 m. Edit's window: the picture (AvPx's five stock waters by name, then each
-# of the level's own pictures) and the repeat in metres (0: stretched once). Each pick is saved and read back from the saved copy itself (check-water.js). A repeat that
+# (AvPx), then Object > Edit. Create gives what he played: stock water 4 (Derelict's) every 16 m. Edit's window: the picture (since plan step 4, 2026-12-01, picked
+# with Pick picture... from the one grid, written at once, the window coming back) and the repeat in metres (0: stretched once). Each pick is saved and read back from the saved copy itself (check-water.js). A repeat that
 # AVPXWATR can't hold is refused in words and changes nothing; Cancel changes nothing.
 # RED FIRST on 5c1b5865 (the UI before the window): Create gave stock water 1, stretched once, and Edit opened nothing.
 screen Object Placement
@@ -20,23 +20,26 @@ wait 400
 state
 expect-status Water surface 1 made ahead of the view
 expect-status stock water 4 (Derelict's), every 16 m
-# Create's picture window opens at once (the owner, 11-30): Cancel keeps the picture Create gave
-expect-dialog Water surface 1: its picture
-click-button Cancel
+# Create shows the pictures themselves at once (the owner, 11-30 and 12-01): Esc keeps the picture Create gave
+expect-field-has waterpictures open | Water surface 1's picture |
+key Esc
 wait 200
 state
-expect-no-dialog
+expect-field waterpictures closed
 remember-field water
 picture 1
 # Edit: the surface's own window, its picture and repeat as they are
 click-bar Object > Edit
 expect-dialog Water surface 1
-expect-field-has dialogcombos Stock_4:_Derelict's
+expect-field-has dialoglabels stock water 4 (Derelict's)
 picture 2
-# a stock water by name, every 8 m
-click-combo 1
-click-combo-row Stock 2: Invasion's pool
+# a stock water, every 8 m: the repeat typed, then Pick picture... (the grid's pick is written at once and the window comes back), then OK
 form-field 1 8
+click-button Pick_picture...
+wait 400
+click-in waterpicturecells Stock_2:_Invasion's_pool
+wait 400
+expect-dialog Water surface 1
 click-button OK
 wait 200
 state
@@ -74,10 +77,13 @@ expect-no-dialog
 # one of the level's own pictures, stretched once
 click-bar Object > Edit
 expect-dialog Water surface 1
-click-combo 1
-# (the harness reads a "_" in a row's words as a space, so the row kens_co_op is written as it reads it)
-click-combo-row Level: Envrnmts\kens co op\Earthhive.RIM
 form-field 1 0
+click-button Pick_picture...
+wait 400
+# (a tile's name in waterpicturecells has "_" for each space: kens co op is kens_co_op there)
+click-in waterpicturecells Level:_Envrnmts\kens_co_op\Earthhive.RIM page waterpicturebar
+wait 400
+expect-dialog Water surface 1
 click-button OK
 wait 200
 state
@@ -107,12 +113,12 @@ expect-status moved to
 click-bar Create > Water Surface (AvPx)
 wait 400
 state
-# Create's picture window opens at once (the owner, 11-30): Cancel keeps the picture Create gave
-expect-dialog Water surface 2: its picture
-click-button Cancel
+# Create shows the pictures themselves at once (the owner, 11-30 and 12-01): Esc keeps the picture Create gave
+expect-field-has waterpictures open | Water surface 2's picture |
+key Esc
 wait 200
 state
-expect-no-dialog
+expect-field waterpictures closed
 expect-field-has watercurrent 2:
 # the eye up to surface 1's new height: its slide over the floor snapped it 1 m above the floor (water_surface_gizmo.h kWaterSnapAbove, the owner's 12-01 pick),
 # above the eye at y -1500, so its middle, 1.5 m ahead, had left the view and its cross wasn't offered (at 0.5 m it was 13 cm above the eye, still in view)

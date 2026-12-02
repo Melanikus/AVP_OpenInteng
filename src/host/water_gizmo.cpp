@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <functional>
 #include <set>
 #include <string>
 #include <vector>
@@ -29,6 +30,8 @@
 #include "state_line.h"
 #include "text_scale.h"
 #include "water_gizmo.h"
+#include "texture_add.h"       // TextureAdd_GamePicture: a picture of the game's added to the level's list, picked from the grid
+#include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
 #include "waterfall_gizmo.h"    // WaterfallGizmo_Forget: a water surface made current, no waterfall is
 #include "avpx_water.h"
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
@@ -404,7 +407,7 @@ namespace
 
 namespace
 {
-	void OpenPicturePick(int32_t index);   // right after Create: the new surface's picture (below, beside the Edit window)
+	void OpenPicturePick(int32_t index, std::function<void()> const &after);   // the surface's picture, by the pictures themselves (below, beside the Edit window)
 }
 
 void WaterGizmo_Forget()
@@ -483,7 +486,7 @@ void WaterGizmo_Create()
 	last = "made";
 	Say(Name(current) + " made ahead of the view (" + Words(made) + ", " + LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
 		"height), its centre ball to slide it; Object > Edit picks its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
-	OpenPicturePick(current);   // and its picture, picked at once (the owner, 2026-11-30)
+	OpenPicturePick(current, nullptr);   // and its picture, picked at once by seeing the pictures (the owner, 2026-11-30 and 2026-12-01)
 }
 
 namespace
@@ -590,11 +593,15 @@ namespace
 		return true;
 	}
 
-	// THE SURFACE'S OWN WINDOW (Object > Edit; Bishop's order for alpha.10): its picture, one of AvPx's five stock waters by name or one of the level's own
-	// pictures, and its repeat in metres (0: stretched once). OK writes it (the game's loader checking it), with one step of Ctrl+Z; a repeat AVPXWATR can't
-	// hold is refused in words and the window opens again as it was typed; Cancel changes nothing. picked and typed: the window as it is opened again (-1, "":
-	// the surface's own)
-	void OpenLook(int32_t index, int32_t picked, std::string const &typed)
+	// THE SURFACE'S OWN WINDOW (Object > Edit; Bishop's order for alpha.10): its picture in words, with Pick picture..., and its repeat in metres (0: stretched
+	// once). PICK PICTURE... opens the one grid, as Create's and Water Options' do (plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md:
+	// "so there's one way to pick a water's picture"): a pick is written at once, as every pick from the grid is (one step of Ctrl+Z), and the window opens
+	// again with it and the repeat as it was typed. OK writes the repeat (the game's loader checking it), with one step of Ctrl+Z; a repeat AVPXWATR can't hold
+	// is refused in words and the window opens again as it was typed; Cancel changes nothing more. typed: the repeat as typed, when the window opens again
+	// (nullptr: the surface's own)
+	int32_t const kAnswerPickPicture = 4;   // the window's answer for Pick picture... (dialog_box.h's own are 1 to 3)
+
+	void OpenLook(int32_t index, std::string const *typed)
 	{
 		Refresh();
 
@@ -606,90 +613,61 @@ namespace
 		}
 
 		host::WaterSurface const before = surfaces[(size_t)index];
-		std::vector<std::string> names = LevelPictures(open->Level());
-		host::DialogWidget picture;
-
-		picture.type = host::DialogWidgetType::Combo;
-
-		for (int32_t k = 0; k < kStockRows; k++)
-		{
-			picture.items.push_back("Stock " + std::to_string((long long)k + 1) + ": " + kStockWords[k]);
-		}
-
-		// a texture the level's list doesn't hold (written by another tool) keeps its own row, so OK never changes it unasked
-		bool const own = before.stockWater == 0;
-		size_t at = names.size();
-
-		// found in any capitals, as AvPx finds it (_stricmp, AvP c830151f projload.cpp:3773) and as LevelPictures keeps one of each; the row then holds the surface's
-		// own spelling, so OK with the picture untouched writes its name back as it was (Vasquez's NIT B on 80dd443e)
-		for (size_t k = 0; own && k < names.size() && at == names.size(); k++)
-		{
-			at = _stricmp(names[k].c_str(), before.texture.c_str()) == 0 ? k : at;
-		}
-
-		if (own && at < names.size())
-		{
-			names[at] = before.texture;
-		}
-
-		bool const notListed = own && at == names.size();
-
-		if (notListed)
-		{
-			names.push_back(before.texture);
-		}
-
-		for (size_t k = 0; k < names.size(); k++)
-		{
-			picture.items.push_back("Level: " + host::PanelPaint_SafeText(names[k]) + (notListed && k + 1 == names.size() ? " (not in the level's list)" : ""));
-		}
-
-		picture.selected = picked >= 0 && picked < (int32_t)picture.items.size() ? picked : (own ? kStockRows + (int32_t)at : before.stockWater - 1);
-		picture.text = picture.selected >= 0 && picture.selected < (int32_t)picture.items.size() ? picture.items[(size_t)picture.selected] : std::string();   // the box shows its words
-		picture.listRows = 12;
-		picture.box = { 170, 12, 330, 18 };
-
-		host::DialogWidget pictureLabel, repeatLabel, repeat, ok, cancel;
+		host::DialogWidget pictureLabel, picture, pick, repeatLabel, repeat, ok, cancel;
 		host::DialogFormSpec spec;
 
 		pictureLabel.type = host::DialogWidgetType::Label;
 		pictureLabel.text = "Water picture";
 		pictureLabel.box = { 12, 12, 150, 18 };
+		picture.type = host::DialogWidgetType::Label;
+		picture.text = Look(before);   // its name is the level's (hostile text): Look makes it safe
+		picture.box = { 170, 12, 420, 18 };   // a long name has the whole line
+		pick.type = host::DialogWidgetType::Button;
+		pick.text = "Pick picture...";
+		pick.answer = kAnswerPickPicture;
+		pick.box = { 170, 38, 120, 22 };   // a row of its own, under the name
 		repeatLabel.type = host::DialogWidgetType::Label;
 		repeatLabel.text = "Repeat every (m, 0: stretched once)";
-		repeatLabel.box = { 12, 40, 250, 18 };
+		repeatLabel.box = { 12, 72, 250, 18 };
 		repeat.type = host::DialogWidgetType::Edit;
-		repeat.text = picked >= 0 ? typed : Metres(before.textureRepeat);
+		repeat.text = typed ? *typed : Metres(before.textureRepeat);
 		repeat.most = 20;
-		repeat.box = { 270, 40, 100, 18 };
+		repeat.box = { 270, 72, 100, 18 };
 		ok.type = host::DialogWidgetType::Button;
 		ok.text = "OK";
 		ok.answer = host::kDialogOk;
-		ok.box = { 150, 76, 100, 22 };
+		ok.box = { 150, 108, 100, 22 };
 		cancel.type = host::DialogWidgetType::Button;
 		cancel.text = "Cancel";
 		cancel.answer = host::kDialogEscape;
-		cancel.box = { 270, 76, 100, 22 };
+		cancel.box = { 270, 108, 100, 22 };
 		spec.title = Name(index);
-		spec.width = 520;
-		spec.height = 116;
-		spec.widgets = { pictureLabel, picture, repeatLabel, repeat, ok, cancel };
+		spec.width = 600;
+		spec.height = 148;
+		spec.widgets = { pictureLabel, picture, pick, repeatLabel, repeat, ok, cancel };
 
-		host::Dialogs_Form(spec, [index, before, names](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		host::Dialogs_Form(spec, [index, before](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 		{
+			std::string typedNow;
+
+			for (host::DialogWidget const &w : widgets)
+			{
+				typedNow = w.type == host::DialogWidgetType::Edit ? w.text : typedNow;
+			}
+
+			if (answer == kAnswerPickPicture)
+			{
+				OpenPicturePick(index, [index, typedNow]()
+				{
+					OpenLook(index, &typedNow);   // the window again, the picture as it is now and the repeat as typed
+				});
+				return;
+			}
+
 			if (answer != host::kDialogOk)
 			{
 				Say(Name(index) + ": not changed");
 				return;
-			}
-
-			int32_t row = -1;
-			std::string typed;
-
-			for (host::DialogWidget const &w : widgets)
-			{
-				row = w.type == host::DialogWidgetType::Combo && row < 0 ? w.selected : row;
-				typed = w.type == host::DialogWidgetType::Edit ? w.text : typed;
 			}
 
 			Refresh();
@@ -702,17 +680,15 @@ namespace
 
 			int32_t mm = 0;
 
-			if (row < 0 || row >= kStockRows + (int32_t)names.size() || !ReadRepeat(typed, &mm))
+			if (!ReadRepeat(typedNow, &mm))
 			{
-				Say(Name(index) + ": not changed: the repeat is 0 (stretched once) or from 0.064 to 16777.216 m, and a picture is picked");
-				OpenLook(index, row, typed);
+				Say(Name(index) + ": not changed: the repeat is 0 (stretched once) or from 0.064 to 16777.216 m");
+				OpenLook(index, &typedNow);
 				return;
 			}
 
 			host::WaterSurface made = before;
 
-			made.stockWater = row < kStockRows ? row + 1 : 0;
-			made.texture = row < kStockRows ? std::string() : names[(size_t)(row - kStockRows)];
 			made.textureRepeat = mm;
 
 			if (Same(made, before))
@@ -737,11 +713,97 @@ namespace
 		});
 	}
 
-	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing
-	// it down a small window should popup to select texture"): one list, AvPx's five stock waters by name and then the level's own pictures, as
-	// the Edit window has them. OK writes the pick, and Ctrl+Z takes it back, one step, to the picture Create gave; Cancel keeps that picture, and
-	// the surface stays where it was placed either way
-	void OpenPicturePick(int32_t index)
+	// The grid's answer for surface index (OpenPicturePick, below): row is its choice, AvPx's stock pictures first and then the level's own names; -1 for Esc. A
+	// pick is written as the old window's OK wrote it, with one step of Ctrl+Z back to the picture before
+	bool TakePicture(int32_t index, host::WaterSurface const &before, int32_t row, WaterPictureChoice const &choice)
+	{
+		if (row < 0)
+		{
+			Say(Name(index) + ": kept " + Look(before) + " (Water Options (AvPx) picks another)");
+			return false;
+		}
+
+		Refresh();
+
+		if (index >= (int32_t)surfaces.size() || !Same(surfaces[(size_t)index], before))
+		{
+			Say(Name(index) + ": its picture not changed: the level's water changed while the pictures were shown");
+			return false;
+		}
+
+		host::WaterSurface made = before;
+		bool kept = false;   // a picture of the game's added to the level's list: the grid's texture is the level's now
+
+		if (choice.picture.group == model::GamePictureGroup::Water && choice.picture.stock >= 1 && choice.picture.stock <= kStockRows)
+		{
+			made.stockWater = choice.picture.stock;
+			made.texture.clear();
+		}
+		else if (choice.picture.group == model::GamePictureGroup::ThisLevel)
+		{
+			made.stockWater = 0;
+			made.texture = choice.picture.name;
+		}
+		else if (choice.picture.group == model::GamePictureGroup::Game)
+		{
+			// ONE OF THE GAME'S PICTURES, not in the level's list yet: added to it first (texture_add.h), as AvPx's rule asks, then taken (the owner, 2026-12-01:
+			// "Every texture picker on open inteng should show every texture we have availible")
+			std::string why;
+			host::TextureAddResult const added = host::TextureAdd_GamePicture(LevelObjects_OpenForEdit(), choice.picture.name, choice.width, choice.height,
+				choice.texture, &why);
+
+			if (added != host::TextureAddResult::Added && added != host::TextureAddResult::InListAlready)
+			{
+				Say(Name(index) + ": kept " + Look(before) + " (" + host::PanelPaint_SafeText(choice.picture.name) + " couldn't be added to the level's list: " + why + ")");
+				return false;
+			}
+
+			kept = added == host::TextureAddResult::Added;
+			ownWrite = true;   // the level was swapped by this pick's own add: the current one stays current
+			Refresh();
+			ownWrite = false;
+
+			if (index >= (int32_t)surfaces.size() || !Same(surfaces[(size_t)index], before))
+			{
+				Say(Name(index) + ": its picture not changed: the level changed while the picture was added");
+				return kept;
+			}
+
+			made.stockWater = 0;
+			made.texture = choice.picture.name;
+		}
+		else
+		{
+			Say(Name(index) + ": kept " + Look(before) + " (no picture was picked)");
+			return false;
+		}
+
+		if (Same(made, before))
+		{
+			Say(Name(index) + ": kept " + Look(before));
+			return kept;
+		}
+
+		std::vector<host::WaterSurface> all = surfaces;
+
+		all[(size_t)index] = made;
+
+		if (WriteAll(all, Name(index)))
+		{
+			undoReady = true;
+			undoIndex = index;
+			undoBefore = before;
+			undoAfter = made;
+			last = "picked";
+			Say(Name(index) + ": " + Look(made) + " (Ctrl+Z takes it back to " + Look(before) + ")");
+		}
+	}
+
+	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
+	// window should popup to select texture"), and from Water Options (AvPx): THE PICTURES THEMSELVES (the owner, 2026-12-01: "I want to see the textures"),
+	// AvPx's five stock waters and then the level's own pictures, in water_picture_grid.h's grid, the picture the surface has now framed. A click writes the pick
+	// (TakePicture, above); Esc keeps the picture, and the surface stays where it was placed either way. after, when given, runs once the grid is done
+	void OpenPicturePick(int32_t index, std::function<void()> const &after)
 	{
 		Refresh();
 
@@ -753,97 +815,58 @@ namespace
 		}
 
 		host::WaterSurface const before = surfaces[(size_t)index];
-		std::vector<std::string> const names = LevelPictures(open->Level());
-		host::DialogWidget label, picture, ok, cancel;
-		host::DialogFormSpec spec;
+		std::vector<WaterPictureChoice> const choices = WaterPictureGrid_Choices(kStockWords, kStockRows, LevelPictures(open->Level()));
+		int32_t picked = -1;
 
-		label.type = host::DialogWidgetType::Label;
-		label.text = "Its picture";
-		label.box = { 12, 12, 100, 18 };
-		picture.type = host::DialogWidgetType::Combo;
-
-		for (int32_t k = 0; k < kStockRows; k++)
+		// the picture it has now, framed: its stock number, or its texture's name among the level's own
+		for (size_t k = 0; picked < 0 && k < choices.size(); k++)
 		{
-			picture.items.push_back("Stock " + std::to_string((long long)k + 1) + ": " + kStockWords[k]);
+			model::GamePicture const &p = choices[k].picture;
+			bool const same = before.stockWater ? (p.group == model::GamePictureGroup::Water && p.stock == before.stockWater) :
+				(p.group == model::GamePictureGroup::ThisLevel && _stricmp(p.name.c_str(), before.texture.c_str()) == 0);
+
+			picked = same ? (int32_t)k : -1;
 		}
 
-		for (std::string const &name : names)
+		// the answer's choice written const-first: Snyk Code skipped this whole file with "WaterPictureChoice const &choice" here (bisected 2026-12-01)
+		WaterPictureGrid_Open(Name(index) + "'s picture", choices, picked, [index, before, after](int32_t row, const WaterPictureChoice &choice)
 		{
-			picture.items.push_back("Level: " + host::PanelPaint_SafeText(name));
-		}
+			bool const kept = TakePicture(index, before, row, choice);
 
-		picture.selected = before.stockWater >= 1 && before.stockWater <= kStockRows ? before.stockWater - 1 : 0;
-		picture.text = picture.items[(size_t)picture.selected];   // the box shows its words
-		picture.listRows = 12;
-		picture.box = { 120, 12, 330, 18 };
-		ok.type = host::DialogWidgetType::Button;
-		ok.text = "OK";
-		ok.answer = host::kDialogOk;
-		ok.box = { 120, 44, 100, 22 };
-		cancel.type = host::DialogWidgetType::Button;
-		cancel.text = "Cancel";
-		cancel.answer = host::kDialogEscape;
-		cancel.box = { 240, 44, 100, 22 };
-		spec.title = Name(index) + ": its picture";
-		spec.width = 470;
-		spec.height = 84;
-		spec.widgets = { label, picture, ok, cancel };
-
-		host::Dialogs_Form(spec, [index, before, names](int32_t answer, std::vector<host::DialogWidget> const &widgets)
-		{
-			if (answer != host::kDialogOk)
+			if (after)
 			{
-				Say(Name(index) + ": kept " + Look(before) + " (Object > Edit picks another)");
-				return;
+				after();
 			}
 
-			int32_t row = -1;
-
-			for (host::DialogWidget const &w : widgets)
-			{
-				row = w.type == host::DialogWidgetType::Combo && row < 0 ? w.selected : row;
-			}
-
-			Refresh();
-
-			if (index >= (int32_t)surfaces.size() || !Same(surfaces[(size_t)index], before))
-			{
-				Say(Name(index) + ": its picture not changed: the level's water changed while its window was open");
-				return;
-			}
-
-			if (row < 0 || row >= kStockRows + (int32_t)names.size())
-			{
-				Say(Name(index) + ": kept " + Look(before) + " (no picture was picked)");
-				return;
-			}
-
-			host::WaterSurface made = before;
-
-			made.stockWater = row < kStockRows ? row + 1 : 0;
-			made.texture = row < kStockRows ? std::string() : names[(size_t)(row - kStockRows)];
-
-			if (Same(made, before))
-			{
-				Say(Name(index) + ": kept " + Look(before));
-				return;
-			}
-
-			std::vector<host::WaterSurface> all = surfaces;
-
-			all[(size_t)index] = made;
-
-			if (WriteAll(all, Name(index)))
-			{
-				undoReady = true;
-				undoIndex = index;
-				undoBefore = before;
-				undoAfter = made;
-				last = "picked";
-				Say(Name(index) + ": " + Look(made) + " (Ctrl+Z takes it back to " + Look(before) + ")");
-			}
+			return kept;
 		});
 	}
+}
+
+bool WaterGizmo_PickPicture(std::function<void()> const &after)
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	GiveUp();
+	OpenPicturePick(current, after);
+	return true;
+}
+
+std::string WaterGizmo_CurrentWords()
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		return std::string();
+	}
+
+	return Name(current) + ": " + Look(surfaces[(size_t)current]);
 }
 
 bool WaterGizmo_Edit()
@@ -856,7 +879,7 @@ bool WaterGizmo_Edit()
 	}
 
 	GiveUp();
-	OpenLook(current, -1, std::string());
+	OpenLook(current, nullptr);
 	return true;
 }
 

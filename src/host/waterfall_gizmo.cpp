@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <functional>
 #include <set>
 #include <string>
 #include <vector>
@@ -30,6 +31,8 @@
 #include "text_scale.h"
 #include "water_gizmo.h"        // WaterGizmo_Forget: a waterfall made current, no water surface is
 #include "waterfall_gizmo.h"
+#include "texture_add.h"       // TextureAdd_GamePicture: a picture of the game's added to the level's list, picked from the grid
+#include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
 #include "avpx_waterfall.h"
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
 #include "dialogs.h"            // Dialogs_Form: the waterfall's own window
@@ -550,16 +553,20 @@ namespace
 	struct Typed
 	{
 		bool have = false;
-		int32_t picture = -1, along = -1, pours = -1;   // pours: row 0 the + side, 1 the - side
+		int32_t along = -1, pours = -1;   // pours: row 0 the + side, 1 the - side
 		std::string repeat, scroll, solid;
 		bool spray = true;
 	};
 
-	enum : size_t { kPictureAt = 1, kAlongAt = 3, kPoursAt = 5, kRepeatAt = 7, kScrollAt = 9, kSolidAt = 11, kSprayAt = 12, kWidgets = 15 };   // the window's parts, in order
+	enum : size_t { kAlongAt = 4, kPoursAt = 6, kRepeatAt = 8, kScrollAt = 10, kSolidAt = 12, kSprayAt = 13, kWidgets = 17 };   // the window's parts, in order
+	int32_t const kAnswerPickPicture = 4;   // the window's answer for Pick picture... (dialog_box.h's own are 1 to 3)
+	void OpenPicturePick(int32_t index, std::function<void()> const &after);   // the waterfall's picture, by the pictures themselves (below)
 
-	// THE WATERFALL'S OWN WINDOW (Object > Edit): its picture, the lip along x or z, the side it pours to (+ or - along the other axis: the rows name the axis it has as
-	// the window opens; a lip turned in the same OK keeps the sign on its new other axis), the repeat (m), the scroll (m a second), how solid (0 to 255), the spray. OK writes it
-	// (the game's loader checking it), with one step of Ctrl+Z; what AVPXFALL can't hold is refused in words and the window opens again as it was typed
+	// THE WATERFALL'S OWN WINDOW (Object > Edit): its picture in words, with Pick picture..., the lip along x or z, the side it pours to (+ or - along the other axis:
+	// the rows name the axis it has as the window opens; a lip turned in the same OK keeps the sign on its new other axis), the repeat (m), the scroll (m a second), how
+	// solid (0 to 255), the spray. PICK PICTURE... opens the one grid, as Create's and Water Options' do (plan step 4, AvP-docs director/plan-texture-pickers-every-
+	// texture-vasquez.md): a pick is written at once, as every pick from the grid is (one step of Ctrl+Z), and the window opens again with it and the rest as typed.
+	// OK writes the rest (the game's loader checking it), with one step of Ctrl+Z; what AVPXFALL can't hold is refused in words and the window opens again as typed
 	void OpenLook(int32_t index, Typed const &typed)
 	{
 		Refresh();
@@ -572,47 +579,15 @@ namespace
 		}
 
 		host::Waterfall const before = falls[(size_t)index];
-		std::vector<std::string> names = LevelPictures(open->Level());
-		host::DialogWidget picture;
+		host::DialogWidget picture, pick;
 
-		picture.type = host::DialogWidgetType::Combo;
-
-		for (int32_t k = 0; k < kStockRows; k++)
-		{
-			picture.items.push_back("Stock " + N((long long)k + 1) + ": " + kStockWords[k]);
-		}
-
-		// a texture the level's list doesn't hold keeps its own row, so OK never changes it unasked; found in any capitals, the row holding its own spelling
-		bool const own = before.stockWater == 0;
-		size_t at = names.size();
-
-		for (size_t k = 0; own && k < names.size() && at == names.size(); k++)
-		{
-			at = _stricmp(names[k].c_str(), before.texture.c_str()) == 0 ? k : at;
-		}
-
-		if (own && at < names.size())
-		{
-			names[at] = before.texture;
-		}
-
-		bool const notListed = own && at == names.size();
-
-		if (notListed)
-		{
-			names.push_back(before.texture);
-		}
-
-		for (size_t k = 0; k < names.size(); k++)
-		{
-			picture.items.push_back("Level: " + host::PanelPaint_SafeText(names[k]) + (notListed && k + 1 == names.size() ? " (not in the level's list)" : ""));
-		}
-
-		picture.selected = typed.have && typed.picture >= 0 && typed.picture < (int32_t)picture.items.size() ? typed.picture :
-			(own ? kStockRows + (int32_t)at : before.stockWater - 1);
-		picture.text = picture.selected >= 0 && picture.selected < (int32_t)picture.items.size() ? picture.items[(size_t)picture.selected] : std::string();
-		picture.listRows = 12;
-		picture.box = { 200, 12, 300, 18 };
+		picture.type = host::DialogWidgetType::Label;
+		picture.text = PictureWords(before);   // its name is the level's (hostile text): PictureWords makes it safe
+		picture.box = { 200, 12, 390, 18 };   // a long name has the whole line
+		pick.type = host::DialogWidgetType::Button;
+		pick.text = "Pick picture...";
+		pick.answer = kAnswerPickPicture;
+		pick.box = { 200, 38, 120, 22 };   // a row of its own, under the name
 
 		host::DialogWidget along;
 
@@ -620,7 +595,7 @@ namespace
 		along.items = { "x", "z" };
 		along.selected = typed.have && typed.along >= 0 && typed.along < 2 ? typed.along : before.along;
 		along.text = along.items[(size_t)along.selected];
-		along.box = { 200, 40, 80, 18 };
+		along.box = { 200, 72, 80, 18 };
 
 		host::DialogWidget pours;
 		std::string const other = before.along == 0 ? "z" : "x";
@@ -629,7 +604,7 @@ namespace
 		pours.items = { "+" + other, "-" + other };
 		pours.selected = typed.have && typed.pours >= 0 && typed.pours < 2 ? typed.pours : (before.pours > 0 ? 0 : 1);
 		pours.text = pours.items[(size_t)pours.selected];
-		pours.box = { 200, 68, 80, 18 };
+		pours.box = { 200, 100, 80, 18 };
 
 		auto label = [](char const *text, int32_t y)
 		{
@@ -651,38 +626,36 @@ namespace
 			return w;
 		};
 
-		host::DialogWidget spray, ok, cancel;
+		host::DialogWidget spray, sprayLabel, ok, cancel;
 
+		// a tick box draws only its box and its X (dialogs.cpp): its words are a label beside it, as inteng's windows have them (the box was given the words, never
+		// drawn, and drawn as a long empty frame: Bishop's order, 2026-12-01)
 		spray.type = host::DialogWidgetType::Check;
-		spray.text = "Spray at its foot";
 		spray.checked = typed.have ? typed.spray : before.spray != 0;
-		spray.box = { 12, 180, 250, 18 };
+		spray.box = { 12, 212, 12, 12 };
+		sprayLabel.type = host::DialogWidgetType::Label;
+		sprayLabel.text = "Spray at its foot";
+		sprayLabel.box = { 28, 212, 230, 18 };
 		ok.type = host::DialogWidgetType::Button;
 		ok.text = "OK";
 		ok.answer = host::kDialogOk;
-		ok.box = { 150, 216, 100, 22 };
+		ok.box = { 150, 248, 100, 22 };
 		cancel.type = host::DialogWidgetType::Button;
 		cancel.text = "Cancel";
 		cancel.answer = host::kDialogEscape;
-		cancel.box = { 270, 216, 100, 22 };
+		cancel.box = { 270, 248, 100, 22 };
 
 		host::DialogFormSpec spec;
 
 		spec.title = Name(index);
-		spec.width = 520;
-		spec.height = 256;
-		spec.widgets = { label("Picture", 12), picture, label("Lip along", 40), along, label("Pours to", 68), pours, label("Repeat every (m, 0: once)", 96),
-			edit(typed.have ? typed.repeat : Metres(before.textureRepeat), 96), label("Scroll down (m a second)", 124), edit(typed.have ? typed.scroll : Metres(before.scroll), 124),
-			label("Solid (0 clear, 255 solid)", 152), edit(typed.have ? typed.solid : N(before.alpha), 152), spray, ok, cancel };
+		spec.width = 600;
+		spec.height = 288;
+		spec.widgets = { label("Picture", 12), picture, pick, label("Lip along", 72), along, label("Pours to", 100), pours, label("Repeat every (m, 0: once)", 128),
+			edit(typed.have ? typed.repeat : Metres(before.textureRepeat), 128), label("Scroll down (m a second)", 156), edit(typed.have ? typed.scroll : Metres(before.scroll), 156),
+			label("Solid (0 clear, 255 solid)", 184), edit(typed.have ? typed.solid : N(before.alpha), 184), spray, sprayLabel, ok, cancel };
 
-		host::Dialogs_Form(spec, [index, before, names](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		host::Dialogs_Form(spec, [index, before](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 		{
-			if (answer != host::kDialogOk)
-			{
-				Say(Name(index) + ": not changed");
-				return;
-			}
-
 			if (widgets.size() != kWidgets)
 			{
 				Say(Name(index) + ": not changed: its window came back with " + N((long long)widgets.size()) + " parts");
@@ -692,13 +665,27 @@ namespace
 			Typed got;
 
 			got.have = true;
-			got.picture = widgets[kPictureAt].selected;
 			got.along = widgets[kAlongAt].selected;
 			got.pours = widgets[kPoursAt].selected;
 			got.repeat = widgets[kRepeatAt].text;
 			got.scroll = widgets[kScrollAt].text;
 			got.solid = widgets[kSolidAt].text;
 			got.spray = widgets[kSprayAt].checked;
+
+			if (answer == kAnswerPickPicture)
+			{
+				OpenPicturePick(index, [index, got]()
+				{
+					OpenLook(index, got);   // the window again, the picture as it is now and the rest as typed
+				});
+				return;
+			}
+
+			if (answer != host::kDialogOk)
+			{
+				Say(Name(index) + ": not changed");
+				return;
+			}
 
 			Refresh();
 
@@ -711,10 +698,10 @@ namespace
 			int32_t repeat = 0, scroll = 0, solid = 0;
 			bool const repeatOk = ReadMetres(got.repeat, host::kWaterfallMostPlace, &repeat) && (repeat == 0 || repeat >= host::kWaterfallShortestRepeat);
 
-			if (got.picture < 0 || got.picture >= kStockRows + (int32_t)names.size() || got.along < 0 || got.along > 1 || got.pours < 0 || got.pours > 1 || !repeatOk ||
-				!ReadMetres(got.scroll, host::kWaterfallMostScroll, &scroll) || !ReadWhole(got.solid, 255, &solid))
+			if (got.along < 0 || got.along > 1 || got.pours < 0 || got.pours > 1 || !repeatOk || !ReadMetres(got.scroll, host::kWaterfallMostScroll, &scroll) ||
+				!ReadWhole(got.solid, 255, &solid))
 			{
-				Say(Name(index) + ": not changed: a picture is picked, the repeat is 0 (once) or 0.064 to 16777.216 m, the scroll 0 to 100 m a second, solid a whole 0 to 255");
+				Say(Name(index) + ": not changed: the repeat is 0 (once) or 0.064 to 16777.216 m, the scroll 0 to 100 m a second, solid a whole 0 to 255");
 				OpenLook(index, got);
 				return;
 			}
@@ -728,8 +715,6 @@ namespace
 			}
 
 			made.pours = got.pours == 0 ? 1 : -1;
-			made.stockWater = got.picture < kStockRows ? got.picture + 1 : 0;
-			made.texture = got.picture < kStockRows ? std::string() : names[(size_t)(got.picture - kStockRows)];
 			made.textureRepeat = repeat;
 			made.scroll = scroll;
 			made.alpha = solid;
@@ -767,11 +752,97 @@ namespace
 		});
 	}
 
-	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing
-	// it down a small window should popup to select texture"): one list, AvPx's five stock pictures by name and then the level's own, as its
-	// Edit window has them. OK writes the pick, and Ctrl+Z takes it back, one step, to the picture Create gave; Cancel keeps that picture, and the
-	// waterfall stays where it was placed either way
-	void OpenPicturePick(int32_t index)
+	// The grid's answer for waterfall index (OpenPicturePick, below): row is its choice, AvPx's stock pictures first and then the level's own names; -1 for Esc. A
+	// pick is written as the old window's OK wrote it, with one step of Ctrl+Z back to the picture before
+	bool TakePicture(int32_t index, host::Waterfall const &before, int32_t row, WaterPictureChoice const &choice)
+	{
+		if (row < 0)
+		{
+			Say(Name(index) + ": kept " + PictureWords(before) + " (Water Options (AvPx) picks another)");
+			return false;
+		}
+
+		Refresh();
+
+		if (index >= (int32_t)falls.size() || !Same(falls[(size_t)index], before))
+		{
+			Say(Name(index) + ": its picture not changed: the level's waterfalls changed while the pictures were shown");
+			return false;
+		}
+
+		host::Waterfall made = before;
+		bool kept = false;   // a picture of the game's added to the level's list: the grid's texture is the level's now
+
+		if (choice.picture.group == model::GamePictureGroup::Water && choice.picture.stock >= 1 && choice.picture.stock <= kStockRows)
+		{
+			made.stockWater = choice.picture.stock;
+			made.texture.clear();
+		}
+		else if (choice.picture.group == model::GamePictureGroup::ThisLevel)
+		{
+			made.stockWater = 0;
+			made.texture = choice.picture.name;
+		}
+		else if (choice.picture.group == model::GamePictureGroup::Game)
+		{
+			// ONE OF THE GAME'S PICTURES, not in the level's list yet: added to it first (texture_add.h), as AvPx's rule asks, then taken (the owner, 2026-12-01:
+			// "Every texture picker on open inteng should show every texture we have availible")
+			std::string why;
+			host::TextureAddResult const added = host::TextureAdd_GamePicture(LevelObjects_OpenForEdit(), choice.picture.name, choice.width, choice.height,
+				choice.texture, &why);
+
+			if (added != host::TextureAddResult::Added && added != host::TextureAddResult::InListAlready)
+			{
+				Say(Name(index) + ": kept " + PictureWords(before) + " (" + host::PanelPaint_SafeText(choice.picture.name) + " couldn't be added to the level's list: " + why + ")");
+				return false;
+			}
+
+			kept = added == host::TextureAddResult::Added;
+			ownWrite = true;   // the level was swapped by this pick's own add: the current one stays current
+			Refresh();
+			ownWrite = false;
+
+			if (index >= (int32_t)falls.size() || !Same(falls[(size_t)index], before))
+			{
+				Say(Name(index) + ": its picture not changed: the level changed while the picture was added");
+				return kept;
+			}
+
+			made.stockWater = 0;
+			made.texture = choice.picture.name;
+		}
+		else
+		{
+			Say(Name(index) + ": kept " + PictureWords(before) + " (no picture was picked)");
+			return false;
+		}
+
+		if (Same(made, before))
+		{
+			Say(Name(index) + ": kept " + PictureWords(before));
+			return kept;
+		}
+
+		std::vector<host::Waterfall> all = falls;
+
+		all[(size_t)index] = made;
+
+		if (WriteAll(all, Name(index)))
+		{
+			undoReady = true;
+			undoIndex = index;
+			undoBefore = before;
+			undoAfter = made;
+			last = "picked";
+			Say(Name(index) + ": " + PictureWords(made) + " (Ctrl+Z takes it back to " + PictureWords(before) + ")");
+		}
+	}
+
+	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
+	// window should popup to select texture"), and from Water Options (AvPx): THE PICTURES THEMSELVES (the owner, 2026-12-01: "I want to see the textures"),
+	// AvPx's five stock pictures and then the level's own, in water_picture_grid.h's grid, the picture the waterfall has now framed. A click writes the pick
+	// (TakePicture, above); Esc keeps the picture, and the waterfall stays where it was placed either way. after, when given, runs once the grid is done
+	void OpenPicturePick(int32_t index, std::function<void()> const &after)
 	{
 		Refresh();
 
@@ -783,95 +854,30 @@ namespace
 		}
 
 		host::Waterfall const before = falls[(size_t)index];
-		std::vector<std::string> const names = LevelPictures(open->Level());
-		host::DialogWidget label, picture, ok, cancel;
-		host::DialogFormSpec spec;
+		std::vector<WaterPictureChoice> const choices = WaterPictureGrid_Choices(kStockWords, kStockRows, LevelPictures(open->Level()));
+		int32_t picked = -1;
 
-		label.type = host::DialogWidgetType::Label;
-		label.text = "Its picture";
-		label.box = { 12, 12, 100, 18 };
-		picture.type = host::DialogWidgetType::Combo;
-
-		for (int32_t k = 0; k < kStockRows; k++)
+		// the picture it has now, framed: its stock number, or its texture's name among the level's own
+		for (size_t k = 0; picked < 0 && k < choices.size(); k++)
 		{
-			picture.items.push_back("Stock " + N((long long)k + 1) + ": " + kStockWords[k]);
+			model::GamePicture const &p = choices[k].picture;
+			bool const same = before.stockWater ? (p.group == model::GamePictureGroup::Water && p.stock == before.stockWater) :
+				(p.group == model::GamePictureGroup::ThisLevel && _stricmp(p.name.c_str(), before.texture.c_str()) == 0);
+
+			picked = same ? (int32_t)k : -1;
 		}
 
-		for (std::string const &name : names)
+		// the answer's choice written const-first: Snyk Code skipped this whole file with "WaterPictureChoice const &choice" here (bisected 2026-12-01)
+		WaterPictureGrid_Open(Name(index) + "'s picture", choices, picked, [index, before, after](int32_t row, const WaterPictureChoice &choice)
 		{
-			picture.items.push_back("Level: " + host::PanelPaint_SafeText(name));
-		}
+			bool const kept = TakePicture(index, before, row, choice);
 
-		picture.selected = before.stockWater >= 1 && before.stockWater <= kStockRows ? before.stockWater - 1 : 0;
-		picture.text = picture.items[(size_t)picture.selected];
-		picture.listRows = 12;
-		picture.box = { 120, 12, 330, 18 };
-		ok.type = host::DialogWidgetType::Button;
-		ok.text = "OK";
-		ok.answer = host::kDialogOk;
-		ok.box = { 120, 44, 100, 22 };
-		cancel.type = host::DialogWidgetType::Button;
-		cancel.text = "Cancel";
-		cancel.answer = host::kDialogEscape;
-		cancel.box = { 240, 44, 100, 22 };
-		spec.title = Name(index) + ": its picture";
-		spec.width = 470;
-		spec.height = 84;
-		spec.widgets = { label, picture, ok, cancel };
-
-		host::Dialogs_Form(spec, [index, before, names](int32_t answer, std::vector<host::DialogWidget> const &widgets)
-		{
-			if (answer != host::kDialogOk)
+			if (after)
 			{
-				Say(Name(index) + ": kept " + PictureWords(before) + " (Object > Edit picks another)");
-				return;
+				after();
 			}
 
-			int32_t row = -1;
-
-			for (host::DialogWidget const &w : widgets)
-			{
-				row = w.type == host::DialogWidgetType::Combo && row < 0 ? w.selected : row;
-			}
-
-			Refresh();
-
-			if (index >= (int32_t)falls.size() || !Same(falls[(size_t)index], before))
-			{
-				Say(Name(index) + ": its picture not changed: the level's waterfalls changed while its window was open");
-				return;
-			}
-
-			if (row < 0 || row >= kStockRows + (int32_t)names.size())
-			{
-				Say(Name(index) + ": kept " + PictureWords(before) + " (no picture was picked)");
-				return;
-			}
-
-			host::Waterfall made = before;
-
-			made.stockWater = row < kStockRows ? row + 1 : 0;
-			made.texture = row < kStockRows ? std::string() : names[(size_t)(row - kStockRows)];
-
-			if (Same(made, before))
-			{
-				Say(Name(index) + ": kept " + PictureWords(before));
-				return;
-			}
-
-			std::vector<host::Waterfall> all = falls;
-
-			all[(size_t)index] = made;
-
-			if (WriteAll(all, Name(index)))
-			{
-				undoReady = true;
-				undoIndex = index;
-				undoBefore = before;
-				undoAfter = made;
-				last = "picked";
-				Say(Name(index) + ": " + PictureWords(made) + " (Ctrl+Z takes it back to " + PictureWords(before) + ")");
-			}
+			return kept;
 		});
 	}
 
@@ -1006,7 +1012,33 @@ void WaterfallGizmo_Create()
 	last = "made";
 	Say(Name(current) + " made ahead of the view (" + Words(inside) + "; " + Look(inside) + ") and selected: drag its lip ends, its lip and foot heights, its arrows; press "
 		"its white square to pour the other way; Object > Edit for its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
-	OpenPicturePick(current);   // and its picture, picked at once (the owner, 2026-11-30)
+	OpenPicturePick(current, nullptr);   // and its picture, picked at once by seeing the pictures (the owner, 2026-11-30 and 2026-12-01)
+}
+
+bool WaterfallGizmo_PickPicture(std::function<void()> const &after)
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	GiveUp();
+	OpenPicturePick(current, after);
+	return true;
+}
+
+std::string WaterfallGizmo_CurrentWords()
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)falls.size() || SomethingElseIsCurrent())
+	{
+		return std::string();
+	}
+
+	return Name(current) + ": " + PictureWords(falls[(size_t)current]);
 }
 
 bool WaterfallGizmo_Edit()
@@ -1219,6 +1251,18 @@ bool WaterfallGizmo_Press(int32_t x, int32_t y)
 			if (hit == host::FallHandle::Ball)
 			{
 				started = host::Fall_OnPlane(camera, frame.centre[1], x, y, startPlane);   // across the flat plane at the gizmo's height
+
+				// A plane through the eye (Create puts the sheet's middle at the eye's height) meets no line from it: the ball is grabbed at its own middle then, so it
+				// can still be dragged over a floor (the foot goes onto it: Fall_SnapToFloor); away from a floor such a plane still moves it nowhere
+				if (!started)
+				{
+					for (int i = 0; i < 3; i++)
+					{
+						startPlane[i] = frame.centre[i];
+					}
+
+					started = true;
+				}
 			}
 			else
 			{
@@ -1289,12 +1333,25 @@ bool WaterfallGizmo_Pointer(int32_t x, int32_t y, bool shift)
 	int const axis = host::Fall_ArrowAxis(handle);
 	host::Waterfall made;
 	bool usable = false;
+	std::string snapWords;   // the centre ball's words when it put the foot on a floor
 
 	if (handle == host::FallHandle::Ball)
 	{
-		double point[3];
+		// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from floor it
+		// should take the bottom diamond/lenght of the waterfall"; waterfall_sheet_gizmo.h Fall_SnapToFloor): over a module's floor the fall's FOOT goes onto the
+		// point under the mouse and its lip its own height above, and its middle follows that spot (the grab's offset kept); over anything else it moves flat
+		// at its heights, following the mouse on the plane at the sheet's middle, as before
+		host::PickReport const under = PickGame_AtClick(x, y, frameWidth, frameHeight);
+		int32_t lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 };
+		bool const haveBox = LevelView_LevelBox(lo, hi);
+		double const eye[3] = { (double)dragCamera.place[0], (double)dragCamera.place[1], (double)dragCamera.place[2] };
+		int32_t top = start.topY, bottom = start.bottomY;
+		bool heldInLevel = false;
+		bool const snapped = under.hasHit && host::Fall_SnapToFloor(under.found == host::PickFound::Module, under.hitPoint, under.hitNormal, eye, haveBox, lo[1],
+			hi[1], start.topY, start.bottomY, &top, &bottom, &heldInLevel);
+		double point[3] = { (double)under.hitPoint[0], (double)under.hitPoint[1], (double)under.hitPoint[2] };
 
-		if (!host::Fall_OnPlane(dragCamera, dragFrame.centre[1], x, y, point))
+		if (!snapped && !host::Fall_OnPlane(dragCamera, dragFrame.centre[1], x, y, point))
 		{
 			return true;
 		}
@@ -1303,6 +1360,13 @@ bool WaterfallGizmo_Pointer(int32_t x, int32_t y, bool shift)
 
 		usable = host::Fall_Moved(start, 0, host::Fall_Step(point[0] - startPlane[0]), shift, &across) &&
 			host::Fall_Moved(across, 2, host::Fall_Step(point[2] - startPlane[2]), shift, &made);
+
+		if (usable && snapped)
+		{
+			made.topY = top;
+			made.bottomY = bottom;
+			snapWords = ", its foot on the floor at height " + std::to_string((long long)bottom) + (heldInLevel ? " (held inside the level)" : "");
+		}
 	}
 	else
 	{
@@ -1345,7 +1409,7 @@ bool WaterfallGizmo_Pointer(int32_t x, int32_t y, bool shift)
 		}
 	}
 
-	Say(Name(dragIndex) + ": " + WhatWasDone(handle, now) + stop + " (let go to keep it, Esc puts it back)");
+	Say(Name(dragIndex) + ": " + WhatWasDone(handle, now) + (stop.empty() ? snapWords : std::string()) + stop + " (let go to keep it, Esc puts it back)");
 	return true;
 }
 

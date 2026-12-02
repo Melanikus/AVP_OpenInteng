@@ -13,6 +13,7 @@
 #include "rim_save.h"         // RimSave_SuggestedName
 #include "texture_import.h"   // Vasquez's engine: TextureImport_Make
 #include "video_drop.h"       // the path rules a dropped film is checked by
+#include "water_look_game.h"  // WaterLookGame_KeepPicture: AvPx's water knows the new picture too
 
 namespace
 {
@@ -153,6 +154,12 @@ void host::TextureImportScreen_Open(std::wstring const &picture)
 
 		texID_t const texture = Tex_CreateFromRIM(rim);
 		bool const offered = texture != MISSING_TEXTURE && LevelView_AddImportedPicture((int32_t)texture, done.index);
+
+		if (offered)
+		{
+			WaterLookGame_KeepPicture(done.entry, (int32_t)texture);   // a water or a waterfall that takes it is drawn at once, with no reload (Frost's NIT 3)
+		}
+
 		std::string const words = TextureImport_DoneWords(done) + (offered ? "; in Texture Map now (Next / Prev Texture, or the chooser)" :
 			"; Texture Map offers it once the level is saved and opened again");
 

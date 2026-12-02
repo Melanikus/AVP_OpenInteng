@@ -1,0 +1,81 @@
+# WATER OPTIONS (AvPx)'S SHOW SWITCH HIDES THE WATER, AND SHOWS IT AGAIN (the owner, 2026-12-01, through Bishop: the show and hide "Put it in Water Options too").
+# Vasquez's private Genshd1 with ONE water surface, seen as acceptance-water-ripples sees it (8 m above it and 8 m short of its middle, looking down at 45 degrees).
+# watertiles is what AvPx's own draw put on the card this frame (Vasquez's water_look.h): above 0 with the surface in view and the switch ticked (the positive
+# control: the 0 below then means hidden, not never drawn); "tiles 0 sheets 0" unticked; above 0 again ticked.
+# RED on frost-water-pictures 77480722's exe alone (Vasquez's water drawing not in it): watertiles isn't there.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -24758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field-has water 1 |
+expect-field waterlook shown
+expect-number watertiles tiles 1 100000
+picture 1
+# selected by its cross, then the window
+drag-gizmo pick 1 0 0
+expect-status Water surface 1 selected
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-dialog-checks on
+# ITS TICK BOX'S WORDS ARE DRAWN (a tick box draws only its box and its X, dialogs.cpp: its words are a label beside it, as every inteng window has them), and the
+# box is a tick box's own 12 x 12 (red: the words given to the box itself, never drawn, and the box drawn as a long empty frame; Bishop's order, 2026-12-01)
+expect-field-has dialoglabels Show every water surface and waterfall
+expect-field-has dialogchecks 12 12
+picture 2
+# UNTICKED: none drawn, in the window's own words on the status line
+click-check 1
+wait 300
+state
+expect-status Water Options (AvPx): every water surface and waterfall is hidden
+# where it is hidden: the modes that draw it, named (not "in every mode": the water is drawn on Object Placement and Strategy Data only)
+expect-status hidden on Object Placement and Strategy Data
+expect-field waterlook hidden
+expect-field watertiles tiles 0 sheets 0
+picture 3
+click-button Close
+wait 200
+state
+expect-no-dialog
+expect-field waterlook hidden
+# HIDDEN, THE WATER TAKES NO RIPPLE (Dietrich's NIT on Vasquez's ecb6b9c9, on this half: only this window hides it; the owner's 12-01 rule: any click on the
+# water dips it, but only while it is shown). A click on it makes no dip, and a drag across it no ripple (the cross's click above, while it was shown, dipped it)
+remember-field waterrippled
+click-view 0.5 0.75
+expect-field-same waterrippled
+drag-gizmo pick 1 0 0
+expect-status Water surface 1 selected
+drag-view 0.35 0.8 0.65 0.7
+expect-field-same waterrippled
+wait 3000
+state
+expect-number waterripples moving 0 0
+expect-field watertiles tiles 0 sheets 0
+# TICKED AGAIN: drawn again, and a click on it dips it again
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-dialog-checks off
+click-check 1
+wait 300
+state
+expect-status Water Options (AvPx): every water surface and waterfall is shown
+expect-field waterlook shown
+expect-number watertiles tiles 1 100000
+click-button Close
+wait 200
+state
+expect-no-dialog
+expect-number watertiles tiles 1 100000
+click-view 0.5 0.75
+expect-field-has waterrippled dip
+expect-number waterripples moving 1 1
+picture 4

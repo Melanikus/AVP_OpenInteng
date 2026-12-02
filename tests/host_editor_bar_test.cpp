@@ -188,7 +188,7 @@ static void TestAScreen()
 {
 	puts("Another screen's bar:");
 
-	Check(EditorBar_Make(6, &room) && room.menuCount == 5, "object placement has inteng's 5 menus and nothing of ours");
+	Check(EditorBar_Make(6, &room) && room.menuCount == 6, "object placement has inteng's 5 menus and the owner's Water Options (AvPx) (2026-12-01), and nothing else of ours");
 	Check(ItemFor(kActionBackToHub) == nullptr, "and no Back to Construction: inteng's Exit is the way back");
 }
 
