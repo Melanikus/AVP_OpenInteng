@@ -43,7 +43,7 @@ const kMostBuiltRecords = 400;   // records on one page (Texture Map's biggest h
 
 const kTagWords = { none: '', wip: ' [wip]', blender: ' [Blender]', noavp: ' [no AvP]', unfinished: ' [unfinished in inteng]' };
 const kTagCpp = { none: 'None', wip: 'Wip', blender: 'Blender', noavp: 'NoAvp', unfinished: 'Unfinished' };
-const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub', keys: 'Keys', find: 'Find', moverel: 'MoveRelative', delete: 'DeleteObject', createlike: 'CreateLikeSelected', setbase: 'SetBaseModule', findsmall: 'FindSmallModules', keysmode: 'ConstructionKeys', screenshot: 'Screenshot', copytrack: 'CopyTrack', pastetrackabs: 'PasteTrackAbsolute', findnotdone: 'FindNotDone', writeasc: 'WriteAsc', writeascdoors: 'WriteAscDoorsClosed', writec: 'WriteC', linkcurrent: 'LinkSetCurrent', linknormal: 'LinkNormal', linkbranch: 'LinkBranch', linkdelete: 'LinkDelete', linkclose: 'LinkClose', selectlight: 'SelectLights', selectobject: 'SelectObjects', lighthelp: 'LightHelp', hideall: 'HideAllLights', unhideall: 'UnhideAllLights', quickcreate: 'QuickCreate', altloc: 'AltLocation', screenwhite: 'ToScreenNoTextures', recalcentry: 'RecalcEntryPoints', recalcnormals: 'RecalculateNormals', moverelpoly: 'MoveRelToPoly', replaceshape: 'ReplaceShape', adjadd: 'AdjacentAdd', adjdelete: 'AdjacentDelete', adjsetcurrent: 'AdjacentSetCurrent', deletemoduledata: 'DeleteModuleData', mergeobjects: 'MergeObjects', linkexit: 'LinkExit', viewpolygon: 'ViewPolygon', viewpolyline: 'ViewPolyline', viewfilledpolyline: 'ViewFilledPolyline', linkview: 'LinkView', linkhide: 'LinkHide', deletelinks: 'DeleteLinksPicked', deletelinksall: 'DeleteLinksAll', typemodule: 'ChangeToModule', typeplaced: 'ChangeToPlaced', rescale: 'Rescale', centretop: 'MoveCentreTop', centrebottom: 'MoveCentreBottom', reverselinks: 'ReverseLinksPicked', reverselinksall: 'ReverseLinksAll', linkopen: 'LinkOpen', chooserstart: 'ChooserStart', chooserwith: 'ChooserWith', chooserwithout: 'ChooserWithout', choosercreate: 'ChooserStartCreate', autolinkmodule: 'AutoLinkModule', autolinkenv: 'AutoLinkEnvironment', autolinkmodulenew: 'AutoLinkModuleNew', autolinkenvnew: 'AutoLinkEnvironmentNew', setvisibility: 'SetVisibility', autolinkload: 'AutoLinkLoadFile', linkexitnew: 'LinkExitNew', linkexitall: 'LinkExitAll', linkhelp: 'LinkHelp', linkwithavp: 'LinkWithAvp', viewdistance: 'ViewDistanceToggle', onlylinked: 'OnlyLinkedToggle', selectpoly: 'SelectByPolygons', preferbmp: 'PreferBmp', polyviewdist: 'PolygonViewDistance', showall: 'ShowAllModules', objhide: 'HideObjects', objunhidelast: 'UnhideLastObject', objunhideall: 'UnhideAllObjects', strategy: 'Strategy', findobject: 'FindObject', mixed: 'MixedView', polycounts: 'ShowPolyCounts', selectcentres: 'SelectWithCentres', path: 'PathCommand', hierarchy: 'HierarchyCommand', savecopy: 'SaveCopy', waypoint: 'WaypointCommand', doorsclose: 'DoorsClose', doorsopen: 'DoorsOpen', lighttoggle: 'LightToggle', lightswitchallon: 'LightSwitchAllOn', saveintgame: 'SaveIntensitiesGame', saveinttools: 'SaveIntensitiesTools', special: 'SpecialCommand', soften: 'SoftEdge', lighthier: 'LightHierarchy', lightseq: 'LightSequence', trackedit: 'TrackEdit', texturemap: 'TextureMapCommand', viewlighting: 'ViewLighting', opcounts: 'PlacementPolyCounts', snapvertex: 'SnapToVertex', gravity: 'GravityToggle', splitscreen: 'SplitScreenToggle', moverelmodule: 'MoveRelativeToModule', fixtears: 'FixTearsSelected', fixtearsall: 'FixTearsEvery', recentrepoly: 'RecentrePolygon', pastetrackrel: 'PasteTrackRelative', exitmode: 'ExitMode', adjexit: 'AdjacentExit', adjshowall: 'AdjacentShowAll', adjviewdistance: 'AdjacentViewDistance', moduleoverlaps: 'ModuleOverlaps', placementkeys: 'PlacementKeys', placedhier: 'PlacedHierarchy', acoustic: 'AcousticCommand', textscale: 'TextScale', videomode: 'VideoModeEnter', videobrowse: 'VideoBrowse', textureimport: 'TextureImport', texturerename: 'TextureRename', texturereplace: 'TextureReplace', soundload: 'SoundLoad', watersurface: 'WaterSurface', waterfall: 'Waterfall', exportmap: 'ExportMap' };
+const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub', keys: 'Keys', find: 'Find', moverel: 'MoveRelative', delete: 'DeleteObject', createlike: 'CreateLikeSelected', setbase: 'SetBaseModule', findsmall: 'FindSmallModules', keysmode: 'ConstructionKeys', screenshot: 'Screenshot', copytrack: 'CopyTrack', pastetrackabs: 'PasteTrackAbsolute', findnotdone: 'FindNotDone', writeasc: 'WriteAsc', writeascdoors: 'WriteAscDoorsClosed', writec: 'WriteC', linkcurrent: 'LinkSetCurrent', linknormal: 'LinkNormal', linkbranch: 'LinkBranch', linkdelete: 'LinkDelete', linkclose: 'LinkClose', selectlight: 'SelectLights', selectobject: 'SelectObjects', lighthelp: 'LightHelp', hideall: 'HideAllLights', unhideall: 'UnhideAllLights', quickcreate: 'QuickCreate', altloc: 'AltLocation', screenwhite: 'ToScreenNoTextures', recalcentry: 'RecalcEntryPoints', recalcnormals: 'RecalculateNormals', moverelpoly: 'MoveRelToPoly', replaceshape: 'ReplaceShape', adjadd: 'AdjacentAdd', adjdelete: 'AdjacentDelete', adjsetcurrent: 'AdjacentSetCurrent', deletemoduledata: 'DeleteModuleData', mergeobjects: 'MergeObjects', linkexit: 'LinkExit', viewpolygon: 'ViewPolygon', viewpolyline: 'ViewPolyline', viewfilledpolyline: 'ViewFilledPolyline', linkview: 'LinkView', linkhide: 'LinkHide', deletelinks: 'DeleteLinksPicked', deletelinksall: 'DeleteLinksAll', typemodule: 'ChangeToModule', typeplaced: 'ChangeToPlaced', rescale: 'Rescale', centretop: 'MoveCentreTop', centrebottom: 'MoveCentreBottom', reverselinks: 'ReverseLinksPicked', reverselinksall: 'ReverseLinksAll', linkopen: 'LinkOpen', chooserstart: 'ChooserStart', chooserwith: 'ChooserWith', chooserwithout: 'ChooserWithout', choosercreate: 'ChooserStartCreate', autolinkmodule: 'AutoLinkModule', autolinkenv: 'AutoLinkEnvironment', autolinkmodulenew: 'AutoLinkModuleNew', autolinkenvnew: 'AutoLinkEnvironmentNew', setvisibility: 'SetVisibility', autolinkload: 'AutoLinkLoadFile', linkexitnew: 'LinkExitNew', linkexitall: 'LinkExitAll', linkhelp: 'LinkHelp', linkwithavp: 'LinkWithAvp', viewdistance: 'ViewDistanceToggle', onlylinked: 'OnlyLinkedToggle', selectpoly: 'SelectByPolygons', preferbmp: 'PreferBmp', polyviewdist: 'PolygonViewDistance', showall: 'ShowAllModules', objhide: 'HideObjects', objunhidelast: 'UnhideLastObject', objunhideall: 'UnhideAllObjects', strategy: 'Strategy', findobject: 'FindObject', mixed: 'MixedView', polycounts: 'ShowPolyCounts', selectcentres: 'SelectWithCentres', path: 'PathCommand', hierarchy: 'HierarchyCommand', savecopy: 'SaveCopy', waypoint: 'WaypointCommand', doorsclose: 'DoorsClose', doorsopen: 'DoorsOpen', lighttoggle: 'LightToggle', lightswitchallon: 'LightSwitchAllOn', saveintgame: 'SaveIntensitiesGame', saveinttools: 'SaveIntensitiesTools', special: 'SpecialCommand', soften: 'SoftEdge', lighthier: 'LightHierarchy', lightseq: 'LightSequence', trackedit: 'TrackEdit', texturemap: 'TextureMapCommand', viewlighting: 'ViewLighting', opcounts: 'PlacementPolyCounts', snapvertex: 'SnapToVertex', gravity: 'GravityToggle', splitscreen: 'SplitScreenToggle', moverelmodule: 'MoveRelativeToModule', fixtears: 'FixTearsSelected', fixtearsall: 'FixTearsEvery', recentrepoly: 'RecentrePolygon', pastetrackrel: 'PasteTrackRelative', exitmode: 'ExitMode', adjexit: 'AdjacentExit', adjshowall: 'AdjacentShowAll', adjviewdistance: 'AdjacentViewDistance', moduleoverlaps: 'ModuleOverlaps', placementkeys: 'PlacementKeys', placedhier: 'PlacedHierarchy', acoustic: 'AcousticCommand', textscale: 'TextScale', videomode: 'VideoModeEnter', videobrowse: 'VideoBrowse', textureimport: 'TextureImport', texturerename: 'TextureRename', texturereplace: 'TextureReplace', soundload: 'SoundLoad', watersurface: 'WaterSurface', wateroptions: 'WaterOptions', waterfall: 'Waterfall', exportmap: 'ExportMap' };
 
 
 // What an item of a stand-in's own menus may do (the ones of the tables' items that need no table, and the strategy mode's)
@@ -346,7 +346,13 @@ function readStatus(bytes, menus) {
 		status.additions.forEach((addition, i) => {
 			const at = `status addition ${i}`;
 
-			exactKeys(addition, ['table', 'title', 'after', 'words', 'action', 'does', 'note'], at);
+			// "newMenu": true is optional (Frost 2026-12-01, the owner's "Water Options (AvPx)" on Object Placement's bar): the addition is then a NEW MENU of its own,
+			// titled "title", put on the bar after inteng's menu "after", holding the one item "words"
+			exactKeys(addition, ['table', 'title', 'after', 'words', 'action', 'does', 'note'].concat('newMenu' in addition ? ['newMenu'] : []), at);
+
+			if ('newMenu' in addition && addition.newMenu !== true) {
+				refuse(`${at}: its newMenu is true, or it has none`);
+			}
 
 			const s = menus.tables.findIndex((t) => t.address === addition.table);
 
@@ -831,6 +837,31 @@ function build(menus, status, built) {
 			}
 
 			const at = `status addition ${i}`;
+
+			// a new menu of its own ("newMenu"): after inteng's menu "after", never one the bar has already
+			if (addition.newMenu) {
+				const afterMenu = screen.menus.findIndex((m) => m.title === addition.after);
+				const newAction = parseInt(addition.action, 16);
+
+				if (afterMenu < 0) {
+					refuse(`${at}: table ${table.address} has no menu "${addition.after}" for its new menu to follow`);
+				}
+
+				if (screen.menus.some((m) => m.title === addition.title)) {
+					refuse(`${at}: table ${table.address} has a menu "${addition.title}" already`);
+				}
+
+				if (screen.menus.some((m) => m.items.some((item) => item.action === newAction))) {
+					refuse(`${at}: its action ${addition.action} is already an item's`);
+				}
+
+				const newName = shown(addition.words);
+
+				screen.menus.splice(afterMenu + 1, 0, { title: addition.title, access: -1, items: [{ name: newName, action: newAction, command: 0, tag: 'none',
+					work: addition.does, toScreen: -1, access: accessIn(newName, addition.words), note: addition.note }] });
+				return;
+			}
+
 			const menu = screen.menus.find((m) => m.title === addition.title);
 			const after = menu ? menu.items.findIndex((item) => item.name === addition.after && !item.level) : -1;
 			const action = parseInt(addition.action, 16);

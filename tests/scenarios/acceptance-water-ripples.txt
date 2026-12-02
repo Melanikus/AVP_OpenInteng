@@ -1,0 +1,68 @@
+# THE WATER'S DIP AND RIPPLES, FROM ANY CLICK ON IT (the owner, 2026-12-01, through Bishop: "double clicking anywhere in the water surface in inteng makes a
+# dip/starts ripples like a marine had jumped into the water"; "And if you drag it should deform too"; then, after trying proof 4: "let's make the water
+# effect work without it water being selected (but only if visible, visibility in water options) any click that falls within water plane deforms it"). A
+# private Genshd1 with ONE water surface (x -57755..-17755, z 108424..128424, y -16758), seen from 8 m above it and 8 m short of its middle, looking down at 45
+# degrees: the view's lower half is water.
+# - NOT SELECTED: one click on the pool makes a dip there, the game's own ripple (waterripples: the game's pool), and the click still does what it always did:
+#   here it picks the object behind the water (hum3c), as before. The game's ripples move on in the editor: gone again in about 2 s.
+# - A DRAG across it (the button held while the pointer moves) makes ripples along the way, one a frame while the pointer moves.
+# - HIDDEN (Water Options (AvPx)'s switch unticked): a click makes no dip and a drag no ripple.
+# - THE WATER IS DRAWN (the positive control): watertiles counts the tiles AvPx's own draw put on the card this frame, above 0 with the surface in view.
+# RED on vasquez-wateroptions 1f4828dd's exe (the selected surface's double-click): the unselected pool's click made no dip.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -24758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field-has water 1 |
+expect-field-empty watercurrent
+expect-field waterlook shown
+expect-number watertiles tiles 1 100000
+expect-field waterrippled none
+expect-number waterripples moving 0 0
+picture 1
+# NOT SELECTED: one click makes a dip, and still picks what it always picked
+click-view 0.5 0.75
+expect-field-has waterrippled dip
+expect-number waterripples moving 1 1
+expect-status Selected: hum3c
+expect-field-empty watercurrent
+expect-number watertiles tiles 1 100000
+picture 2
+# the game's ripples move on in the editor: wider and lower, gone in about 2 s (100 high, 50 a second lower)
+wait 3000
+state
+expect-number waterripples moving 0 0
+# A DRAG across it: its press dips, and ripples follow the pointer, one a frame while it moves (8 moves, 80 ms apart: about one a move)
+drag-view 0.35 0.8 0.65 0.7
+expect-number waterrippled drag 4 8
+expect-number waterripples moving 5 9
+picture 3
+wait 3000
+state
+expect-number waterripples moving 0 0
+# HIDDEN: no dip and no ripple
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+click-check 1
+wait 300
+state
+expect-field waterlook hidden
+click-button Close
+wait 200
+state
+expect-no-dialog
+remember-field waterrippled
+click-view 0.5 0.75
+expect-field-same waterrippled
+drag-view 0.35 0.8 0.65 0.7
+expect-field-same waterrippled
+expect-number waterripples moving 0 0
+expect-field watertiles tiles 0 sheets 0

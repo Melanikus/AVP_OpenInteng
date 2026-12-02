@@ -19,16 +19,15 @@ click-bar Create > Water Surface (AvPx)
 wait 400
 state
 expect-status Water surface 1 made ahead of the view
-# its picture window, open at once, showing Create's picture
-expect-dialog Water surface 1: its picture
-expect-field-has dialogcombos Stock_4:_Derelict's
+# its pictures, shown at once (the owner, 11-30 and 12-01: "I want to see the textures"), Create's stock water 4 framed
+expect-field-has waterpictures open | Water surface 1's picture |
+expect-field-has waterpictures picked 3
 picture 1
-# one of Derelict's own pictures (one word, as the level holds it: Envrnmts\Derelict\Hive01.RIM)
-click-combo 1
-click-combo-row Level: Envrnmts\Derelict\Hive01.RIM
-click-button OK
+# one of Derelict's own pictures (one word, as the level holds it: Envrnmts\Derelict\Hive01.RIM), paged to by the grid's bar (only the tiles on the screen are in its field)
+click-in waterpicturecells Level:_Envrnmts\Derelict\Hive01.RIM page waterpicturebar
 wait 200
 state
+expect-field waterpictures closed
 expect-no-dialog
 expect-status Water surface 1: texture Envrnmts\Derelict\Hive01.RIM (Ctrl+Z takes it back to stock water 4 (Derelict's))
 expect-field waterlast picked

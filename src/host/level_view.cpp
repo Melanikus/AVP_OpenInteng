@@ -2392,6 +2392,15 @@ void LevelView_SetAfterEyes(void (*eyes)(void *context), void *context)
 	afterEyesContext = eyes ? context : nullptr;
 }
 
+// AvPx's water surfaces and waterfalls drawn this frame or not (level_view.h). None until the editor says so: the stock proof, which has no water_look,
+// draws none, as before the editor drew AvPx's water at all
+static bool avpxWaterDrawn = false;
+
+void LevelView_SetAvPxWater(bool drawn)
+{
+	avpxWaterDrawn = drawn;
+}
+
 bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*addToFrame)(void *context), void *context)
 {
 	if (!levelIsOpen)
@@ -2537,6 +2546,12 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 	// (slot 1: the module being planned), over the main view (its backdrop fills only its own box: FillTheBackdrop, a later view of the frame). No inset: the frame's
 	// last drawing draws slot 0, as before the live plot
 	bool const inset = insetOn && Global_VDB_Ptr;
+
+	// AvPx's WATER SURFACES AND WATERFALLS, once a frame, now that the main view's world is in (renderer.h R_EditorWaterFrame): the game makes them in its HUD pass,
+	// which the editor doesn't run, so without this none was ever drawn here (Vasquez, 2026-12-01, measured: 0 tiles on every frame). None in a frame with the
+	// plot preview's inset, which draws its own camera last (the frame's last drawing would put the water there: Drake's grey square, 11-23). And none but
+	// on Object Placement or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; the owner, 2026-12-01)
+	R_EditorWaterFrame(!inset && avpxWaterDrawn);
 	VECTORCH mainWorld = {};
 	MATRIXCH mainMat = {}, mainHorizon = {};
 	EULER mainEuler = {};
@@ -2607,6 +2622,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 bool LevelView_DrawNoLevel(const char *savePictureTo, void (*addToFrame)(void *context), void *context)
 {
 	ThisFramesRenderingHasBegun();
+	R_EditorWaterFrame(false);   // no level: no AvPx water left from the last one drawn (renderer.h)
 
 	if (addToFrame)
 	{

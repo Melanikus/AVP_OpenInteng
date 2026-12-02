@@ -39,6 +39,7 @@
 //   click-tile <name> [twice]   a click in the middle of the placement picker's tile of that shape (the state line's pickerboxes); twice: again after 400 ms (select, then place);
 //                               a tile not on the screen is paged to first by the picker's scroll bar (pickerscroll's "below")
 //   click-in <field> <name>   a click in the middle of the box <name> in a state field of "<name>~<x> <y> <w> <h>|..." (pickerboxes, pickerscroll)
+//   click-in <field> <name> page <bar field>   the same, a box not on the screen paged to first by that scroll bar's "below" (waterpicturebar)
 //   move-in <field> <name>    the pointer moved to the middle of that box, no button (a hover)
 //   drag-in <field> <name> <to name>   a drag from the middle of <name> to the middle of <to name> in that field (the picker's scroll thumb)
 //   press-in <field> <name>   the left button pressed at the middle of that box and held (not let go)
@@ -1984,8 +1985,25 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	{
 		AskState(s);
 
-		std::string const boxes = Field(s->last, w[1]);
+		std::string boxes = Field(s->last, w[1]);
 		int from[4] = {}, to[4] = {};
+
+		// click-in <field> <name> page <bar field> (Vasquez 2026-12-01, the water's long picture grid: only the tiles on the screen are in its field): a box not
+		// on the screen now is paged to by that bar's "below" part, as click-tile pages the placement picker, until it is, or the last page is reached
+		for (int pages = 0; verb == "click-in" && w.size() >= 5 && w[3] == "page" && pages < 200 && !TileBox(boxes, w[2], from); pages++)
+		{
+			int below[4] = {};
+
+			if (!TileBox(Field(s->last, w[4]), "below", below))
+			{
+				break;   // the last page: it isn't in the grid
+			}
+
+			ClickWindow(s, below[0] + below[2] / 2, below[1] + below[3] / 2, false, false, 300);
+			AskState(s);
+			boxes = Field(s->last, w[1]);
+		}
+
 		bool const drag = verb == "drag-in";
 		bool const haveFrom = TileBox(boxes, w[2], from);
 		bool const haveTo = !drag || TileBox(boxes, w[3], to);
@@ -2793,6 +2811,63 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		AskState(s);
 		Check(true, label + " at " + std::to_string(x) + "," + std::to_string(y));
+		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
+		PictureAfter(s, line);
+		return true;
+	}
+
+	// double-view <fx> <fy> [slow]: a double-click of the left button at that place in the 3D view (fractions of its width and height, as click-view): press, release,
+	// press, release, well inside Windows' double-click time (GetDoubleClickTime). slow: the second click comes 200 ms AFTER that time, so it is two single clicks.
+	// drag-view <fx0> <fy0> <fx1> <fy1>: the left button pressed at the first place in the 3D view and moved to the second in 8 steps, then let go (as drag-win, from
+	// view fractions). Added 2026-12-01 by Melanikus (Vasquez), for the selected water's dip and ripples (water_look.h)
+	if ((verb == "double-view" && w.size() >= 3) || (verb == "drag-view" && w.size() >= 5))
+	{
+		AskState(s);   // the view's place now
+
+		if (s->view[2] < 8 || s->view[3] < 8)
+		{
+			Check(false, label + " (the editor has no view shown)");
+			return false;
+		}
+
+		auto const placeX = [&](std::string const &f) { return s->view[0] + (int)(atof(f.c_str()) * s->view[2]); };
+		auto const placeY = [&](std::string const &f) { return s->view[1] + (int)(atof(f.c_str()) * s->view[3]); };
+		int const x0 = placeX(w[1]), y0 = placeY(w[2]);
+
+		if (verb == "drag-view")
+		{
+			int const x1 = placeX(w[3]), y1 = placeY(w[4]);
+
+			DragWindow(s, x0, y0, x1, y1);
+			AskState(s);
+			Check(true, label + " from " + std::to_string(x0) + "," + std::to_string(y0) + " to " + std::to_string(x1) + "," + std::to_string(y1));
+		}
+		else
+		{
+			bool const slow = std::find(w.begin() + 3, w.end(), "slow") != w.end();
+			int x = x0, y = y0;
+			HWND const target = TargetOf(s, &x, &y);
+			LPARAM const at = MAKELPARAM(x, y);
+
+			PostMessageW(target, WM_MOUSEMOVE, 0, at);
+
+			for (int click = 0; click < 2; click++)
+			{
+				if (click == 1)
+				{
+					Sleep(slow ? GetDoubleClickTime() + 200 : 60);
+				}
+
+				PostMessageW(target, WM_LBUTTONDOWN, MK_LBUTTON, at);
+				Sleep(30);
+				PostMessageW(target, WM_LBUTTONUP, 0, at);
+			}
+
+			Sleep(600);   // the frame that answers the second click is drawn after it, so the state is asked after it
+			AskState(s);
+			Check(true, label + " at " + std::to_string(x0) + "," + std::to_string(y0) + (slow ? " (slow: two single clicks)" : ""));
+		}
+
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
 		PictureAfter(s, line);
 		return true;

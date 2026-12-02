@@ -4,14 +4,14 @@
 //
 // - CREATE > Waterfall (AvPx): a sheet 4 m wide and 4 m high is made 6 m ahead of the view, its lip across the view (along x or z, whichever is nearer) 2 m above
 //   the eye and its foot 2 m below it, pouring toward the camera, with AvPx's stock picture 1 (the fall's stream) and its spray on; written into the level (the
-//   game's loader checking it) and made the CURRENT waterfall. A small window then opens at once to pick its picture (the owner, 2026-11-30): AvPx's stock
-//   pictures 1 to 5 by name, then the level's own pictures. OK writes the pick (Ctrl+Z takes it back, one step); Cancel keeps stock 1. The sheet stays placed
-//   either way.
+//   game's loader checking it) and made the CURRENT waterfall. The picture grid then opens at once to pick its picture (the owner, 2026-11-30 and 2026-12-01;
+//   water_picture_grid.h): AvPx's five stock pictures, then the level's own, then every other environment picture of the game's. A pick is written at once
+//   (Ctrl+Z takes it back, one step); Esc keeps stock 1. The sheet stays placed either way.
 // - Every waterfall shows as its outline, the arrow of the side it pours to, and the cross at its middle (blue; the current one brighter). A click on its cross, or
 //   within 2 pixels of its outline (the owner's rule for the water, be436146: after every gizmo, so a selected thing's handle wins), makes it the current one.
 // - The current one gets its gizmo (waterfall_sheet_gizmo.h): the arrows, the centre ball, the two lip ends, top, bottom and pours. A drag shows it live; the
 //   release WRITES it; Esc while dragging puts it back; Ctrl+Z takes the last written edit back (one step); Shift snaps.
-// - Object > Edit opens its own window: its picture (AvPx's five stock pictures or one of the level's own), the lip along x or z, the side it pours to, the repeat
+// - Object > Edit opens its own window: its picture in words with Pick picture... (the same grid; plan step 4), the lip along x or z, the side it pours to, the repeat
 //   (m), the scroll (m a second), how solid it is (0 to 255) and its spray. Object > Delete takes it away.
 // - THE LEVEL'S RULES, as AvPx holds them (Frost's reader, 2026-11-29): the lip is cut to the level's box on its axis and the heights to its y, and a waterfall must
 //   touch a module (level_view.h LevelView_AModuleHoldsSheet). The editor keeps every waterfall so: Create makes none outside, a drag stops at the box's edge and
@@ -23,13 +23,17 @@
 
 #include <stdint.h>
 
+#include <functional>
+#include <string>
 #include <vector>
 
 #include "pick_ray.h"
 #include "track_view.h"
 
 void WaterfallGizmo_Create();                                    // Object Placement's Create > Waterfall (AvPx)
-bool WaterfallGizmo_Edit();                                      // Object > Edit: true when a current waterfall took it (its own window)
+bool WaterfallGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current waterfall's picture, by the pictures themselves; false when none is current
+std::string WaterfallGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its picture>" of the current waterfall, "" when none is
+bool WaterfallGizmo_Edit();                                     // Object > Edit: true when a current waterfall took it (its own window)
 bool WaterfallGizmo_Delete();                                    // Object > Delete: true when a current waterfall took it
 bool WaterfallGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a waterfall's cross took the press
 bool WaterfallGizmo_PressOutline(int32_t x, int32_t y);          // the same press AFTER every gizmo, just before the pick: true when a waterfall's outline took it

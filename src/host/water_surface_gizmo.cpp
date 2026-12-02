@@ -740,15 +740,9 @@ namespace host
 	}
 
 	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01 by Melanikus (Vasquez), the owner's ask through Bishop
-	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
-		int32_t levelBottom, int32_t *y, bool *held)
+	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3])
 	{
-		if (held)
-		{
-			*held = false;
-		}
-
-		if (!moduleHit || !hitPoint || !hitNormal || !cameraPlace || !y)
+		if (!moduleHit || !hitPoint || !hitNormal || !cameraPlace)
 		{
 			return false;
 		}
@@ -766,7 +760,18 @@ namespace host
 		double const up = facing > 0.0 ? n[1] : -n[1];   // up is -y: the part of the turned normal that points up
 
 		// a FLOOR: within 45 degrees of up, as Waypoint mode's WaypointPick_IsFloor (waypoint_pick.cpp) says it, the same sum
-		if (!(length > 0.0) || !(up / length >= 0.70710678))
+		return length > 0.0 && up / length >= 0.70710678;
+	}
+
+	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, bool *held)
+	{
+		if (held)
+		{
+			*held = false;
+		}
+
+		if (!y || !WaterGizmo_IsFloor(moduleHit, hitPoint, hitNormal, cameraPlace))
 		{
 			return false;
 		}

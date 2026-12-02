@@ -435,7 +435,6 @@ void TextureWindowDraw(int32_t windowWidth, int32_t windowHeight);
 void TextureFlagListMake(host::PickReport const &report);
 void TextureArrowSelect(int direction, int steps, int viewW, int viewH);
 extern bool textureChooserOn;
-extern int textureChooserMouseX, textureChooserMouseY;
 void TextureChooserDraw(int32_t windowWidth, int32_t windowHeight);
 void TextureChooserClick(int x, int y);
 

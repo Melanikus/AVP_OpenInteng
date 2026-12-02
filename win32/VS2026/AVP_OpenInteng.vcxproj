@@ -402,6 +402,10 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="..\..\src\host\loose_pictures.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <!-- Link with AVP's editor side (module_link_avp.h): the switch, the focus, the harness's fields; editor_main, editor_panels and editor_screen_keys call it -->
     <ClCompile Include="..\..\src\host\module_link_avp_editor.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -415,11 +419,31 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="..\..\src\host\texture_add.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\host\track_edit_screen.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\host\water_gizmo.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\water_look.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\water_look_game.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\water_options.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\water_picture_grid.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -482,6 +506,10 @@
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\model\bitmap_add.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\model\game_pictures.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -1834,7 +1862,6 @@
     <ClCompile Include="..\..\avpx\3dc\FileStream.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FmvCutscenes.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FmvPlayback.cpp" />
-    <ClCompile Include="..\..\avpx\3dc\Fmv_stubbed.cpp" />
     <ClCompile Include="..\..\avpx\3dc\Fonts.cpp" />
     <ClCompile Include="..\..\avpx\3dc\frustum.cpp" />
     <ClCompile Include="..\..\avpx\3dc\IndexBuffer.cpp" />
@@ -1851,6 +1878,7 @@
     <ClCompile Include="..\..\avpx\3dc\morph.cpp" />
     <ClCompile Include="..\..\avpx\3dc\mslhand.cpp" />
     <ClCompile Include="..\..\avpx\3dc\MurmurHash3.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\music_tracks.cpp" />
     <ClCompile Include="..\..\avpx\3dc\MusicPlayer.cpp" />
     <ClCompile Include="..\..\avpx\3dc\window_slot_game.cpp" />
     <ClCompile Include="..\..\avpx\3dc\window_slot.cpp" />
@@ -1896,8 +1924,6 @@
     <ClCompile Include="..\..\avpx\3dc\VertexDeclaration.cpp" />
     <ClCompile Include="..\..\avpx\3dc\video\BinkPlayback.cpp" />
     <ClCompile Include="..\..\avpx\3dc\video\SmackerPlayback.cpp" />
-    <ClCompile Include="..\..\avpx\3dc\video\TheoraPlayback.cpp" />
-    <ClCompile Include="..\..\avpx\3dc\VorbisPlayer.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\animation_chunk.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\animation_objects.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\avp_string.cpp" />

@@ -1,0 +1,73 @@
+# THE WATER'S PICTURES, SEEN AS THEY ARE PICKED, AND WATER OPTIONS (AvPx) (the owner, 2026-12-01, through Bishop: "When you create the water there is a dropdown texture
+# picker yes? I want to see the textures", "in object placement put 'Water Options' (AVPx)", "With texture only for now, but show texture also when creating it", the show
+# and hide "Put it in Water Options too"). On a private copy of stock Derelict (acceptance-water-pick's): Create > Water Surface (AvPx) shows the pictures themselves,
+# AvPx's five stock waters and then the level's own, as Texture Map's chooser grid; the pointer over one says its words and size; a click picks stock water 2. Then Object
+# Placement's Water Options (AvPx) > Water Options... says the surface and its picture; its Pick texture... shows the same grid, a click picks one of the level's own,
+# and the window comes back; its Show switch unticked and ticked again; Close.
+# RED on bishop-int d7e884a1's exe: Create opens the dropdown window ("Water surface 1: its picture"), not the pictures.
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Object Placement
+hold Numpad8 400
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+expect-no-dialog
+# THE PICTURES THEMSELVES, at once: five stock waters, then Derelict's own, Create's stock water 4 framed
+expect-field-has waterpictures open | Water surface 1's picture |
+expect-field-has waterpictures picked 3
+expect-field-has waterpicturecells Stock_2:_Invasion's_pool~
+picture 1
+move-in waterpicturecells Stock_2:_Invasion's_pool
+wait 200
+picture 2
+click-in waterpicturecells Stock_2:_Invasion's_pool
+wait 200
+state
+expect-field waterpictures closed
+expect-status Water surface 1: stock water 2 (Invasion's pool) (Ctrl+Z takes it back to stock water 4 (Derelict's))
+expect-field waterlast picked
+picture 3
+# WATER OPTIONS (AvPx): the selected surface and its picture
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+picture 4
+click-button Pick_texture...
+wait 300
+state
+expect-no-dialog
+expect-field-has waterpictures open | Water surface 1's picture |
+expect-field-has waterpictures picked 1
+picture 5
+# one of Derelict's own pictures (Envrnmts\Derelict\Hive01.RIM, as the level holds it), paged to by the grid's bar (only the tiles on the screen are in its field)
+click-in waterpicturecells Level:_Envrnmts\Derelict\Hive01.RIM page waterpicturebar
+wait 300
+state
+expect-status Water surface 1: texture Envrnmts\Derelict\Hive01.RIM (Ctrl+Z takes it back to stock water 2 (Invasion's pool))
+expect-dialog Water Options (AvPx)
+picture 6
+# THE SHOW SWITCH's words (what it hides, with its positive control, is acceptance-water-options-show: a surface made here isn't in AvPx's own water until the
+# level is read again, so this level draws none to hide)
+click-check 1
+wait 300
+state
+expect-status Water Options (AvPx): every water surface and waterfall is hidden
+picture 7
+click-check 1
+wait 300
+state
+expect-status Water Options (AvPx): every water surface and waterfall is shown
+click-button Close
+wait 200
+state
+expect-no-dialog
+picture 8

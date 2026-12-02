@@ -1,0 +1,60 @@
+# THE WATERFALL'S EDIT WINDOW PICKS ITS PICTURE FROM THE ONE GRID (plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md: the water and
+# waterfall Edit windows on the same grid, so there's one way to pick a picture; the owner, 2026-12-01: "Every texture picker on open inteng should show every
+# texture we have availible"). On his Derelict, as acceptance-waterfall-save: Create > Waterfall (AvPx), Esc on Create's grid, then Object > Edit:
+# - the window shows the fall's picture in words, with a Pick picture... button, and no drop-down list of pictures;
+# - Pick picture... opens the grid, the scroll typed so far kept; a pick of one of the game's pictures is added to the level's list and written at once (one
+#   step of Ctrl+Z), and the window opens again with it and the rest as typed; OK writes the rest.
+# RED on vasquez-wateroptions f5b35ceb's exe: the window's picture is a drop-down list of the stock waters and the level's own pictures (no button).
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -31000 14000 -200000 0
+wait 400
+state
+click-bar Create > Waterfall (AvPx)
+wait 400
+state
+expect-status Waterfall 1 made ahead of the view
+expect-field-has waterpictures open | Waterfall 1's picture |
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+# Edit: the picture in words and its button; the scroll typed first, then Pick picture...
+click-bar Object > Edit
+expect-dialog Waterfall 1
+expect-field-has dialoglabels stock 1 (the fall's stream)
+expect-field-has dialogbuttons Pick_picture...
+expect-field-not-has dialogcombos Stock_
+# ITS TICK BOX'S WORDS ARE DRAWN (a tick box draws only its box and its X, dialogs.cpp: its words are a label beside it, as every inteng window has them), and the
+# box is a tick box's own 12 x 12 (red: the words given to the box itself, never drawn, and the box drawn as a long empty frame; Bishop's order, 2026-12-01)
+expect-field-has dialoglabels Spray at its foot
+expect-field-has dialogchecks 12 12
+picture 1
+form-field 2 3
+click-button Pick_picture...
+wait 400
+state
+expect-no-dialog
+expect-field-has waterpictures open | Waterfall 1's picture |
+click-in waterpicturecells Game:_envrnmts\als-dm\4_metal_textures.rim page waterpicturebar
+wait 600
+state
+expect-field waterpictures closed
+expect-status Waterfall 1: texture envrnmts\als-dm\4 metal textures.rim
+# the window again: the new picture, the scroll as typed
+expect-dialog Waterfall 1
+expect-field-has dialoglabels texture envrnmts\als-dm\4 metal textures.rim
+expect-field-has dialogfields 3
+picture 2
+click-button OK
+wait 200
+state
+expect-no-dialog
+expect-status texture envrnmts\als-dm\4 metal textures.rim
+expect-status scrolling 3 m a second
+expect-field waterfalldrawn yes
+picture 3

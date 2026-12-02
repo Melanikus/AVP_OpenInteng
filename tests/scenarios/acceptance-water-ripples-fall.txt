@@ -1,0 +1,43 @@
+# THE DIP AND THE DRAG WITH A WATERFALL POURING INTO THE POOL (the owner, 2026-12-01, on proof 4: "Click deformwater/drag doesn't seem to work when there is a
+# waterfall deforming water"; then "I had the waterfall selected", and his rule: any click on the water dips it, no selection needed). The private Genshd1
+# with ONE water surface (acceptance-water-ripples'), the eye 1.5 m above it: Create > Waterfall (AvPx) makes a fall 6 m ahead whose foot (2 m below the
+# eye) is in the pool, so its foot ripples the pool (8 ripples a second, AvPx's FallRipplesNow). Then, with the FALL still selected, a click and a drag on
+# the pool, as acceptance-water-ripples does with no fall: the fall's ripples leave room for the dip (20 or so of the game's 256).
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -18258 110424 0
+camera-look 0 0
+wait 400
+state
+expect-field-has water 1 |
+# THE FALL: made ahead, its picture grid shown at once; Esc keeps Create's stock picture
+click-bar Create > Waterfall (AvPx)
+wait 400
+state
+expect-status Waterfall 1 made ahead of the view
+key Esc
+wait 400
+state
+expect-field-has watergame ; falls 1
+# its foot ripples the pool: about 16 at a time (8 a second, each 2 s)
+wait 2000
+state
+expect-number waterripples moving 4 256
+picture 1
+# A look down, so the pool is under the view's lower middle; the fall is still the one selected
+expect-field-has waterfallcurrent 1:
+camera-look 400 0
+wait 400
+state
+# A CLICK on the pool: a dip, with the fall still pouring
+click-view 0.5 0.8
+expect-field-has waterrippled dip
+picture 2
+# A DRAG across it: ripples along the way
+drag-view 0.35 0.85 0.65 0.75
+expect-number waterrippled drag 4 8
+picture 3

@@ -23,16 +23,15 @@ wait 400
 state
 expect-status Waterfall 1 made ahead of the view
 expect-field-has waterfallcurrent 1:
-# its picture window, open at once, showing Create's picture
-expect-dialog Waterfall 1: its picture
-expect-field-has dialogcombos Stock_1:_the_fall's_stream
+# its pictures, shown at once (the owner, 11-30 and 12-01: "I want to see the textures"), Create's stock 1 framed
+expect-field-has waterpictures open | Waterfall 1's picture |
+expect-field-has waterpictures picked 0
 picture 1
 # one of Derelict's own pictures (one word, as the level holds it: Envrnmts\Derelict\Hive02.RIM)
-click-combo 1
-click-combo-row Level: Envrnmts\Derelict\Hive02.RIM
-click-button OK
+click-in waterpicturecells Level:_Envrnmts\Derelict\Hive02.RIM
 wait 200
 state
+expect-field waterpictures closed
 expect-no-dialog
 expect-status Waterfall 1: texture Envrnmts\Derelict\Hive02.RIM (Ctrl+Z takes it back to stock 1 (the fall's stream))
 expect-field waterfalllast picked

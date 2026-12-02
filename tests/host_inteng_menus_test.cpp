@@ -166,10 +166,11 @@ static void TestTheTablesAreInteng()
 	      kIntengScreens[0].menus[1].items[9].work == IntengWork::None,
 		"its rows do what they did (Strategy Data's screen, with and without textures); the cascade's own item does nothing (BAR-12)");
 
-	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc" };
-	size_t const placementCounts[] = { 3, 10, 11, 6, 7 };
+	// the owner's Water Options (AvPx) is a menu of its own after inteng's five (2026-12-01, "Put it in Water Options too"; make-inteng-menus.js newMenu)
+	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)" };
+	size_t const placementCounts[] = { 3, 10, 11, 6, 7, 1 };
 
-	Check(MenusAre(6, placementTitles, placementCounts, 5), "object placement's bar is inteng's with the owner's Load sound..., Water Surface (AvPx) and Waterfall (AvPx): Mode 3, Object 10, Create 11 (inteng's 8, Load sound..., Water Surface (AvPx) and Waterfall (AvPx)), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one)");
+	Check(MenusAre(6, placementTitles, placementCounts, 6), "object placement's bar is inteng's with the owner's Load sound..., Water Surface (AvPx) and Waterfall (AvPx): Mode 3, Object 10, Create 11 (inteng's 8, Load sound..., Water Surface (AvPx) and Waterfall (AvPx)), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then the owner's Water Options (AvPx), 1");
 
 	// THE OWNER'S ADDITION (2026-11-27, the sound import): Load sound..., right under inteng's Sound, ours (its number past inteng's records), and it loads sounds
 	IntengMenu const *const create = kIntengScreens[6].count > 2 ? &kIntengScreens[6].menus[2] : nullptr;

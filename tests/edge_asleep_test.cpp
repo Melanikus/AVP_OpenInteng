@@ -29,7 +29,6 @@
 #include "hudson_play_ribbon.h"
 #include "hudson_saymarks.h"
 #include "BinkDecoder.h"
-#include <vorbis/vorbisfile.h>
 #include "nobody_watching.h"
 #include "ConfigFile.h"
 
@@ -203,20 +202,7 @@ static void TestQuietMedia()
 
 	// (No Smacker stand-ins since 2026-11-21: the editor links Barry's real decoder, libsmackerdec_static, so there is no quiet answer of ours to check.)
 
-	// A struct full of something other than 0, so the test sees it emptied
-	OggVorbis_File vorbis;
-	memset(&vorbis, 0xAB, sizeof(vorbis));
-	ov_callbacks callbacks;
-	memset(&callbacks, 0, sizeof(callbacks));
-	int datasource = 0;
-	int const opened = ov_open_callbacks(&datasource, &vorbis, nullptr, 0, callbacks);
-
-	OggVorbis_File empty;
-	memset(&empty, 0, sizeof(empty));
-	Check(opened < 0 && memcmp(&vorbis, &empty, sizeof(vorbis)) == 0,
-		"ov_open_callbacks answers below 0 and leaves the whole OggVorbis_File empty, as libvorbis does for a file that isn't Ogg Vorbis");
-	Check(ov_clear(&vorbis) == 0 && memcmp(&vorbis, &empty, sizeof(vorbis)) == 0, "ov_clear answers 0 for an empty OggVorbis_File and leaves it empty");
-	Check(ov_clear(nullptr) == 0, "ov_clear answers 0 for no struct at all, as libvorbis does");
+	// (No libvorbis stand-ins since 2026-12-02: AvPx #348 took the game's Ogg Vorbis player out, and its level music opens Bink files, above.)
 }
 
 // The one Hudson hook the editor answers by hand (edge_own.cpp): with someone at the screen, the game's own asleep answer, no; with

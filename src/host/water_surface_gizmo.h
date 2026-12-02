@@ -128,6 +128,11 @@ namespace host
 	// *held says so. False (*y untouched) when nothing gives a height: the surface keeps the height it has. Every sum in 64 bits or doubles
 	// 1 m (the owner, 2026-12-01, through Bishop, on 0.5 m in his Tools: "Would make it a bit higher, is it 0.5m?", his pick 1 m; it was 0.5 m)
 	int32_t const kWaterSnapAbove = 1000;
+
+	// The floor test above, on its own (the waterfall's centre ball takes it too: waterfall_sheet_gizmo.h Fall_SnapToFloor): a MODULE's face whose normal, turned
+	// toward the camera, is within 45 degrees of up. Moved out of WaterGizmo_SnapHeight unchanged, 2026-12-01, by Melanikus (Vasquez)
+	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3]);
+
 	bool WaterGizmo_SnapHeight(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3], bool haveBox, int32_t levelTop,
 		int32_t levelBottom, int32_t *y, bool *held);
 }

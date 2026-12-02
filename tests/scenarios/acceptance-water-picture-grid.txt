@@ -1,0 +1,47 @@
+# THE PICTURE GRID HOLDS EVERY PICTURE OF THE GAME'S, IN ONE LONG SCROLLED GRID (the owner, 2026-12-01, through Bishop: "I wanted all textures in the game
+# (with the ones used on water/waterfalls at the top)"; "Every texture picker on open inteng should show every texture we have availible"; "One long scroll
+# grid, for water, starting with all water texture"; all three sources; environments only). The private Genshd1 with one water surface, the eye inside the
+# module above it: Create > Water Surface (AvPx) opens the grid at once.
+# - It offers every picture of the game's environments (902 in the fast files, 2026-12-01), after AvPx's 5 stock waters and the level's own: count.
+# - Only the tiles on the screen are loaded, a few a frame; scrolled (the wheel), the rest come into view and load, and the ones scrolled away are let go.
+# - A pick of one of the rest is ADDED to the level's list (as Texture Map's import adds one, with no file made: it is the game's own), and the water takes
+#   it: AvPx draws it at once. watersame yes and 2 tiles say so: AvPx leaves out a surface whose picture it can't find in the level's list (avpx projload.cpp
+#   RecordImage), so it holds the new surface only when the added picture was handed to it too. (Checked: with that hand-over taken out of texture_add.cpp,
+#   this file goes red there, "no (the level 2, AvPx 1)" and 1 tile, 2026-12-01.)
+# RED on vasquez-wateroptions 6899c333's exe: the grid offers the 5 stock waters and the level's own only (no count, no Game: cell).
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -18758 110424 0
+camera-look 300 0
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 600
+state
+expect-status Water surface 2 made ahead of the view
+expect-field-has waterpictures open | Water surface 2's picture |
+expect-number waterpictures count 900 9000
+expect-field-has waterpicturecells Stock_1:
+expect-number waterpictures loaded 1 80
+picture 1
+# SCROLLED by the wheel: the rest come into view and load; still only what is on the screen is held
+wheel down 3
+wait 1000
+state
+expect-number waterpictures first 1 100000
+expect-field-has waterpicturecells Game:_
+expect-number waterpictures loaded 1 80
+picture 2
+# A PICK of one of the rest: added to the level's list, and the water draws with it at once
+click-in waterpicturecells Game:_envrnmts\als-dm\4_metal_textures.rim
+wait 600
+state
+expect-field waterpictures closed
+expect-status Water surface 2: texture envrnmts\als-dm\4 metal textures.rim
+expect-field watersame yes
+expect-number watertiles tiles 2 100000
+picture 3

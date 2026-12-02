@@ -1,0 +1,54 @@
+// water_look.h: THE LEVEL EDITOR'S WATER, AS IT LOOKS AND AS IT MOVES (the owner, 2026-12-01, through Bishop: "how hard is it to toggle water visibility in object
+// mode? We don't want deformable water, just animated smoothly, same for waterfall"; "make it so the water is not deformable by map, but double clicking anywhere in
+// the water surface in inteng makes a dip/starts ripples like a marine had jumped into the water"; "And if you drag it should deform too"; "Anywhere in the volume,
+// when it's selected, right, not all the time"). Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code".
+//
+// - ON OBJECT PLACEMENT AND STRATEGY DATA ONLY, AND SHOWN OR HIDDEN THERE: AvPx's water surfaces and waterfalls (their sheets, spray and foot ripples) are
+//   drawn only on Object Placement's screen and on Strategy Data's, never on the hub or in any other mode (the owner, 2026-12-01: "water only draws in
+//   object mode right? =)", then "Water should also be visible in strategy mode"), and there only while they're shown. Shown starts true each time the editor starts, and nothing saves it. Frost's Water Options (AvPx) window ticks and unticks it
+//   (WaterLook_SetShown).
+// - FLAT, ALWAYS, IN THE EDITOR: a water surface's corners stay at its height; neither the waves nor anything in the level ripple it, and its picture still moves
+//   with the waves as it does in the game (AvPx's R_SetEditorWater and water.vsh).
+// - THE DIP AND THE RIPPLES, FROM ANY CLICK ON THE WATER (the owner, 2026-12-01: "let's make the water effect work without it water being selected (but only if
+//   visible, visibility in water options) any click that falls within water plane deforms it"): a left press in the 3D view whose line meets a drawn water
+//   surface, inside its box, starts a dip there (the nearest surface along the line): the game's own ripple when something lands in water (AddRipple, 100).
+//   Holding the button and moving (past Windows' drag box) makes one ripple a frame where the pointer is over the water, while it moves: the game's own rule
+//   for something moving through water (CheckForObjectsInWater: one ripple of 100 each frame it moved). No selection is needed, and nothing is taken: the press
+//   goes on exactly as it always did (it picks, a handle starts its drag), and a gizmo's drag makes no ripples along its way (its moves are its own). Where the
+//   water isn't drawn (hidden, or another screen), no dip and no ripple. No dip from a press on a panel, a menu, a dialog, the picture grid, Strategy Data's
+//   Edit view or the split screen's views (editor_main.cpp: they aren't the 3D view, or not its camera).
+// - THE GAME'S RIPPLES MOVE ON each frame (HandleRipples: wider and lower until they are gone, about two seconds), as the game's own frame does.
+// - AVPX'S WATER FOLLOWS THE EDITS: AvPx reads a level's water surfaces and waterfalls when it loads it; after each edit of the open level (Create, a
+//   drag, a picture, Ctrl+Z, anything) its AVPXDATA records are handed to AvPx to read again when they changed (AvPxData_ReadWaterAgain), so what is
+//   drawn is the level as it is now, with no mode change (Bishop's order, 2026-12-01, from Frost's proof: a surface made by Create drew 0 tiles).
+//
+// The pointer is in the editor's own pixels from the view's top left (text_scale.h ToOwn), as the pick takes it.
+
+#pragma once
+
+#include <stdint.h>
+
+namespace host
+{
+	void WaterLook_SetShown(bool shown);   // every AvPx water surface and waterfall shown (true) or hidden (false) where it is drawn (Frost's Water Options window)
+	bool WaterLook_Shown();                // what the window shows ticked
+
+	// Each frame, BEFORE the level view draws (editor_main.cpp, before LevelView_Draw): the look given to AvPx (shown or hidden, and flat), a drag's ripple for this
+	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's or Strategy Data's): the level view is told
+	// whether to draw it this frame (LevelView_SetAvPxWater: on such a screen and shown). width, height: the 3D view's size, the pixels a press is in
+	void WaterLook_Frame(bool waterScreen, int32_t width, int32_t height);
+
+
+	// The left button in the 3D view, ONLY WATCHED (nothing is taken: the editor goes on with each as before). WaterLook_Press: a press in the view (editor_main.cpp
+	// calls it first, where the press is the view's): its dip, and the button held. WaterLook_Pointer: a move not taken by a gizmo's drag. WaterLook_Release: the
+	// button up (WM_LBUTTONUP, or a move with it up: let go outside the window)
+	void WaterLook_Press(int32_t x, int32_t y);
+	void WaterLook_Pointer(int32_t x, int32_t y);
+	void WaterLook_Release();
+
+	// The harness's fields: waterlook (shown or hidden), watertiles ("tiles <n> sheets <n>": the water tiles and waterfall sheets AvPx drew this frame),
+	// waterripples ("moving <n>": the game's ripples still moving), waterrippled (the last the editor made: none, "dip <x> <z>", or "drag <n>"),
+	// watergame (what AvPx holds: "<n> | x0 z0 x1 z1 y | ...; falls <n>"), watersame ("yes" when AvPx holds the level's water surfaces as they are)
+	void WaterLook_StateLine();
+}

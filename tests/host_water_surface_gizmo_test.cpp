@@ -350,6 +350,51 @@ int main()
 			"a floor at the farthest a number may be: 1 m above it, within kWaterMostPlace");
 	}
 
+	// THE WATERFALL'S CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle waterfall diamond should work like the water but instead of fixed 1m from
+	// floor it should take the bottom diamond/lenght of the waterfall"; added by Melanikus (Vasquez)): Fall_SnapToFloor. The same floor at y 1000 and camera as
+	// above; a fall 4 m high, its lip at -5000 and its foot at -1000 (y down): over the floor its foot goes to 1000 and its lip to -3000, 4 m above it
+	printf("The waterfall's centre ball over the level:\n");
+	{
+		double const above[3] = { 0.0, -2000.0, 0.0 }, below[3] = { 0.0, 4000.0, 0.0 };
+		int32_t const hit[3] = { 4000, 1000, 0 };
+		int32_t const up[3] = { 0, -65536, 0 }, down[3] = { 0, 65536, 0 }, wall[3] = { 65536, 0, 0 }, none[3] = { 0, 0, 0 };
+		int32_t const slope44[3] = { 0, -47143, 45525 }, slope46[3] = { 0, -45525, 47143 };
+		int32_t top = 12345, bottom = 12345;
+		bool held = true;
+
+		Check(host::Fall_SnapToFloor(true, hit, up, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) && bottom == 1000 && top == -3000 && !held,
+			"a module's floor at y 1000: the foot on it, the lip 4 m above (" + std::to_string(top) + " .. " + std::to_string(bottom) + ")");
+		top = bottom = 12345;
+		Check(host::Fall_SnapToFloor(true, hit, down, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) && bottom == 1000 && top == -3000,
+			"its normal given the other way round: turned toward the camera, still a floor");
+		top = bottom = 12345;
+		Check(host::Fall_SnapToFloor(true, hit, slope44, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) && bottom == 1000, "a slope of 44 degrees: a floor");
+		top = bottom = 12345;
+		Check(!host::Fall_SnapToFloor(true, hit, slope46, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) && top == 12345 && bottom == 12345,
+			"a slope of 46 degrees: no floor, the heights left as they were");
+		Check(!host::Fall_SnapToFloor(true, hit, wall, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) && top == 12345, "a wall: no floor");
+		Check(!host::Fall_SnapToFloor(true, hit, up, below, false, 0, 0, -5000, -1000, &top, &bottom, &held) && top == 12345, "a ceiling seen from below: no floor");
+		Check(!host::Fall_SnapToFloor(false, hit, up, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) && top == 12345, "an object's floor: nothing");
+		Check(!host::Fall_SnapToFloor(true, hit, none, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) &&
+			!host::Fall_SnapToFloor(true, nullptr, up, above, false, 0, 0, -5000, -1000, &top, &bottom, &held) &&
+			!host::Fall_SnapToFloor(true, hit, up, above, false, 0, 0, -5000, -1000, nullptr, &bottom, &held) && top == 12345, "no normal, or nothing given: nothing");
+		Check(host::Fall_SnapToFloor(true, hit, up, above, true, -20000, 20000, -5000, -1000, &top, &bottom, &held) && bottom == 1000 && top == -3000 && !held,
+			"inside the level's box: not held");
+		Check(host::Fall_SnapToFloor(true, hit, up, above, true, -20000, 600, -5000, -1000, &top, &bottom, &held) && bottom == 600 && top == -3400 && held,
+			"the level's bottom at 600, above the floor: the foot held there, the length kept (" + std::to_string(top) + " .. " + std::to_string(bottom) + ")");
+		Check(host::Fall_SnapToFloor(true, hit, up, above, true, -2000, 20000, -5000, -1000, &top, &bottom, &held) && top == -2000 && bottom == 2000 && held,
+			"the level's top at -2000, under the lip's -3000: the lip held at the top, the foot 4 m under it (" + std::to_string(top) + " .. " +
+			std::to_string(bottom) + ")");
+		Check(host::Fall_SnapToFloor(true, hit, up, above, true, -1000, 1000, -5000, -1000, &top, &bottom, &held) && top == -1000 && bottom == 1000 && held,
+			"a level only 2 m high, the fall 4 m: as much of it inside as the box holds, from its top (" + std::to_string(top) + " .. " + std::to_string(bottom) + ")");
+		top = bottom = 12345;
+		Check(!host::Fall_SnapToFloor(true, hit, up, above, true, 1000, 1000, -5000, -1000, &top, &bottom, &held) && top == 12345 && bottom == 12345,
+			"a level's box with no height (its top and bottom both at 1000): nothing, the heights left as they were (Dietrich's NIT 1: it made a fall 0 high)");
+		top = bottom = 12345;
+		Check(!host::Fall_SnapToFloor(true, hit, up, above, true, 1000, -1000, -5000, -1000, &top, &bottom, &held) && top == 12345 && bottom == 12345,
+			"a level's box upside down (its top under its bottom): nothing");
+	}
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

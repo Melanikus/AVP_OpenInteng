@@ -173,6 +173,10 @@
 #include "texture_shared.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
 #include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
+#include "bitmap_add.h"          // BitmapList_Entries: the level's own pictures, by the names its list gives them
+#include "panel_paint.h"         // PanelPaint_SafeText: a picture's name is hostile text
+#include "texture_add.h"         // TextureAdd_GamePicture: a picked picture of the game's added to the level's list
+#include "water_picture_grid.h"  // the long scrolled picture grid every texture picker uses (Select Texture's since plan step 4)
 
 #include "editor_shared.h"
 
@@ -6877,85 +6881,111 @@ static void TextureCopyObjectClicked(uint8_t const *target)
 	promptText.clear();
 }
 
-// THE TEXTURE CHOOSER (Select Texture 0x2a, also the texture window's Texture > Select; FUN_005575a0): a grid of every texture of the level over the view, each picture in its cell; the hovered one is framed and its size and name are told; a left click picks it (the same "set this texture" as Next and Prev:
-// every selected polygon takes it and it becomes the current one); Esc cancels. NAMED: only the level's own pictures are offered (those a polygon's number can name, as Next Texture offers them); inteng's used-only switch, the sets and the keys (K: Keys, U, ...) are not built.
-bool textureChooserOn = false;
-static bool textureRepeatsChooser = false;   // the chooser on the screen is Select Number of Repeats' grid (TextureRepeatsChooserOpen, below)
-static std::vector<LevelViewPicture> textureChooserList;
-int textureChooserMouseX = -1, textureChooserMouseY = -1;
-static int32_t textureChooserFrameW = 0, textureChooserFrameH = 0;
+// THE TEXTURE CHOOSER (Select Texture 0x2a, also the texture window's Texture > Select; FUN_005575a0): inteng's grid of the level's textures over the view; a
+// left click picks one (the same "set this texture" as Next and Prev: every selected polygon takes it and it becomes the current one); Esc cancels.
+// EVERY PICTURE OF THE GAME'S since 2026-12-01 (the owner, through Bishop: "Every texture picker on open inteng should show every texture we have availible";
+// "for other texture pickers, starting with map textures followed by the rest"; plan step 4, AvP-docs director/plan-texture-pickers-every-texture-vasquez.md):
+// the long scrolled picture grid the water pickers use (water_picture_grid.h), this level's own list first, then every environment picture of the game's. A
+// pick of one the level hasn't got is added to its list first (texture_add.h), as Texture Map's import adds one; what a pick does to the polygons is inteng's.
+// NAMED: inteng's used-only switch, the sets and the keys (K: Keys, U, ...) are not built.
+bool textureChooserOn = false;   // a chooser of Texture Map's own on the screen: since step 4 only Select Number of Repeats' grid (below)
+static bool textureRepeatsChooser = false;   // that chooser is Select Number of Repeats' grid (TextureRepeatsChooserOpen, below)
 
-static void TextureChooserCells(int32_t windowWidth, int32_t windowHeight, std::vector<TextureChooserCell> *cells)
+// The grid's answer (TextureChooserOpen): row -1 for Esc. The picture is put on the selected polygons as a pick always was, after TextureAdd_GamePicture has
+// made it the level's: one of the game's is added to the list; one of the list's own is offered under its entry, so a picture no polygon uses yet can be put
+// on one too. Gives back true once the picture is put on the polygons: they hold it now, so the grid must never let it go (Dietrich's SHOULD 1 on f5b35ceb)
+static bool TextureChooserTake(int32_t row, const WaterPictureChoice &choice)
 {
-	cells->clear();
-
-	int32_t const top = 66, bottom = windowHeight - 36 - 48;   // under the bars, over the status line and the words
-	int32_t const width = windowWidth - 16, height = bottom - top - 4;
-	size_t const count = textureChooserList.size();
-
-	if (count == 0 || width < 64 || height < 64)
+	if (row < 0)
 	{
-		return;
+		statusWords = "Texture Map: the texture chooser was cancelled";
+		return false;
 	}
 
-	int32_t columns = 1;
-
-	while ((size_t)columns * (size_t)columns * (size_t)height < count * (size_t)width)
+	if (choice.texture < 0)
 	{
-		columns++;
+		textureWords = "Texture Map: " + host::PanelPaint_SafeText(choice.picture.name) + " isn't loaded (a picture the game can't show): nothing changed";
+		statusWords = textureWords.c_str();
+		return false;
 	}
 
-	int32_t const rows = (int32_t)((count + (size_t)columns - 1) / (size_t)columns);
-	int32_t const cell = (width / columns < height / rows ? width / columns : height / rows);
+	std::string why;
+	host::TextureAddResult const added = host::TextureAdd_GamePicture(LevelObjects_OpenForEdit(), choice.picture.name, choice.width, choice.height, choice.texture,
+		&why);
 
-	if (cell < 8)
+	if (added != host::TextureAddResult::Added && added != host::TextureAddResult::InListAlready)
 	{
-		return;
+		textureWords = "Texture Map: " + host::PanelPaint_SafeText(choice.picture.name) + " couldn't be added to the level's list: " + why + "; nothing changed";
+		statusWords = textureWords.c_str();
+		return false;
 	}
 
-	for (size_t i = 0; i < count; i++)
+	if (!texturePolygons.empty())
 	{
-		TextureChooserCell one;
-
-		one.texture = textureChooserList[i].texture;
-		one.x = 8 + (int32_t)(i % (size_t)columns) * cell + 2;
-		one.y = top + 2 + (int32_t)(i / (size_t)columns) * cell + 2;
-		one.width = cell - 4;
-		one.height = cell - 4;
-		cells->push_back(one);
-	}
-}
-
-static int TextureChooserCellAt(std::vector<TextureChooserCell> const &cells, int x, int y)
-{
-	for (size_t i = 0; i < cells.size(); i++)
-	{
-		if (x >= cells[i].x && x < cells[i].x + cells[i].width && y >= cells[i].y && y < cells[i].y + cells[i].height)
-		{
-			return (int)i;
-		}
+		TextureUndo_RecordSelection();   // FUN_005575a0 0x557bce: before the selection takes the picture
 	}
 
-	return -1;
+	TextureMapSetPicture(choice.texture);
+	textureCurrent = choice.texture;
+	textureWinStart = true;   // FUN_00555dd0 (0x557bdd): the start view
+	return true;   // the polygons hold it now (an added one is the level's list's too); a texture the grid didn't load itself is never let go anyway
 }
 
 static void TextureChooserOpen()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	std::vector<char> image;
+	std::vector<model::BitmapListEntry> entries;
 
-	textureChooserList.clear();
-
-	if (!open || !open->Level() || !LevelView_Pictures(&textureChooserList, 4096))
+	if (!open || !open->Level() || !open->BuildLevel(image))
 	{
-		statusWords = "Texture Map: the game has no picture loaded";
+		statusWords = "Texture Map: no level is open";
 		return;
 	}
 
-	BuildThePictureIndex(open);
-	textureChooserList.erase(std::remove_if(textureChooserList.begin(), textureChooserList.end(), [](LevelViewPicture const &picture) { return pictureIndexOf.find(picture.texture) == pictureIndexOf.end(); }), textureChooserList.end());
-	textureChooserOn = !textureChooserList.empty();
+	// this level's own pictures, by the names its list gives them (no list: none of its own, the game's are still offered); the current one framed
+	std::vector<std::string> own;
+	std::string current;
+
+	model::BitmapList_Entries(image, &entries);
+
+	for (model::BitmapListEntry const &entry : entries)
+	{
+		own.push_back(entry.name);
+	}
+
+	std::vector<LevelViewPicture> loaded;
+
+	LevelView_Pictures(&loaded, 4096);
+
+	for (LevelViewPicture const &picture : loaded)
+	{
+		// the view's name is the game's loader's: "graphics/" + the list's name with its '\' made '/' (projload.cpp)
+		if (picture.texture == textureCurrent && picture.name.size() > 9 && _strnicmp(picture.name.c_str(), "graphics/", 9) == 0)
+		{
+			current = picture.name.substr(9);
+		}
+	}
+
+	std::vector<WaterPictureChoice> const choices = WaterPictureGrid_Choices(nullptr, 0, own);
+	int32_t picked = -1;
+
+	for (size_t k = 0; picked < 0 && !current.empty() && k < choices.size(); k++)
+	{
+		std::string name = choices[k].picture.name;
+
+		for (char &letter : name)
+		{
+			letter = letter == '\\' ? '/' : letter;
+		}
+
+		picked = choices[k].picture.group == model::GamePictureGroup::ThisLevel && _stricmp(name.c_str(), current.c_str()) == 0 ? (int32_t)k : -1;
+	}
+
+	textureChooserOn = false;
 	textureRepeatsChooser = false;
-	statusWords = textureChooserOn ? "Texture Map: the texture chooser (a left click picks the texture, Esc cancels)" : "Texture Map: no picture of the level's list is in use";
+	WaterPictureGrid_Open("Select Texture", choices, picked, TextureChooserTake);
+	statusWords = "Texture Map: the texture chooser (a left click picks the texture, the wheel or the bar scrolls, Esc cancels)";
 }
 
 // SELECT NUMBER OF REPEATS (0x10f, Shift+N; sub-modes 0, 1 and 3: FUN_0054d260 0x54fc39, FUN_00551f80 0x552412, FUN_00552bb0 0x55304d; FUN_00557c00, TM-B): the screen cleared, "Select number
@@ -7029,61 +7059,15 @@ void TextureChooserDraw(int32_t windowWidth, int32_t windowHeight)
 	if (textureRepeatsChooser)
 	{
 		TextureRepeatsChooserDraw(windowWidth, windowHeight);
-		return;
 	}
-
-	textureChooserFrameW = windowWidth;
-	textureChooserFrameH = windowHeight;
-
-	std::vector<TextureChooserCell> cells;
-
-	TextureChooserCells(windowWidth, windowHeight, &cells);
-
-	int const hovered = TextureChooserCellAt(cells, textureChooserMouseX, textureChooserMouseY);
-	std::vector<std::string> lines;
-
-	if (hovered >= 0)
-	{
-		LevelViewPicture const &picture = textureChooserList[(size_t)hovered];
-
-		lines.push_back(std::to_string(picture.width) + " X " + std::to_string(picture.height));
-		lines.push_back(picture.name);
-	}
-	else
-	{
-		lines.push_back("Select a texture: a left click picks it, Esc cancels");
-	}
-
-	TextureChooserPaint_Draw(windowWidth, windowHeight, 56, windowHeight - 56 - 36, cells, hovered, lines, 16, windowHeight - 36 - 40);
 }
 
-// A left click in the chooser: the cell under it is the texture
+// A left click in the chooser: the repeats grid's cell under it
 void TextureChooserClick(int x, int y)
 {
 	if (textureRepeatsChooser)
 	{
 		TextureRepeatsChooserClick(x, y);
-		return;
-	}
-
-	std::vector<TextureChooserCell> cells;
-
-	TextureChooserCells(textureChooserFrameW, textureChooserFrameH, &cells);
-
-	int const at = TextureChooserCellAt(cells, x, y);
-
-	if (at >= 0)
-	{
-		textureChooserOn = false;
-
-		if (!texturePolygons.empty())
-		{
-			TextureUndo_RecordSelection();   // FUN_005575a0 0x557bce: before the selection takes the picture
-		}
-
-		TextureMapSetPicture(textureChooserList[(size_t)at].texture);
-		textureCurrent = textureChooserList[(size_t)at].texture;
-		textureWinStart = true;   // FUN_00555dd0 (0x557bdd): the start view
 	}
 }
 

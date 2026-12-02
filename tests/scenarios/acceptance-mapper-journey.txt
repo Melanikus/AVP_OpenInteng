@@ -76,7 +76,8 @@ expect-status 1 selected
 expect-bar2 Select Texture
 key C
 expect-status the texture chooser
-click-view 0.30 0.30
+# (since plan step 4, 2026-12-01, Select Texture is the long scrolled picture grid, this level's own list first: the same picture picked by its name, paged to)
+click-in waterpicturecells Level:_Envrnmts\Invasion\07_128.RIM page waterpicturebar
 wait 600
 expect-status picture graphics/Envrnmts/Invasion/07 128.RIM put on 1 polygon
 save-copy

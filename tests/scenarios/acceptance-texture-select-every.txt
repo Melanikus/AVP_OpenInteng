@@ -1,0 +1,59 @@
+# SELECT TEXTURE OFFERS EVERY PICTURE OF THE GAME'S, IN THE ONE LONG SCROLLED GRID (the owner, 2026-12-01, through Bishop: "Every texture picker on open inteng
+# should show every texture we have availible"; "for other texture pickers, starting with map textures followed by the rest"; environments only; plan step 4,
+# AvP-docs director/plan-texture-pickers-every-texture-vasquez.md). Invasion (stock), one polygon selected; Select Texture (0x2a):
+# - opens the picture grid (water_picture_grid.h, the water pickers' own): this map's own pictures first, then every environment picture of the game's; no
+#   stock waters (those are the water pickers'): count, a Level: cell, no Stock cell;
+# - a pick of one the level hasn't got ADDS it to the level's list (texture_add.h, as Texture Map's import adds one, with no file made: it is the game's own)
+#   and puts it on the selected polygon, as a pick always did (inteng's behaviour for everything else is kept: the owner's change is the list only);
+# - SAVED with the level: the mode left with Yes (the level saved, then opened again from its file), the picture is one of the level's own now, and still
+#   put on a polygon from the grid.
+# RED on vasquez-wateroptions 565e2f43's exe (1c3d4697 moves one project item only): 4 failed, Select Texture opening Texture Map's own one-screen
+# chooser of the level's pictures (no waterpictures grid).
+# changes-data
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x2a
+wait 600
+state
+expect-status the texture chooser
+expect-field-has waterpictures open | Select Texture |
+expect-number waterpictures count 900 9000
+expect-field-has waterpicturecells Level:_
+expect-field-not-has waterpicturecells Stock_
+picture 1
+# ONE OF THE GAME'S, not in Invasion's list: paged to by the grid's bar, picked
+click-in waterpicturecells Game:_envrnmts\als-dm\4_metal_textures.rim page waterpicturebar
+wait 600
+state
+expect-field waterpictures closed
+expect-status 4 metal textures.rim put on 1 polygon
+picture 2
+# SAVED: the mode left with Yes, the level opened again from its file; the picture is the level's own now
+click-bar Mode > Exit
+wait 400
+expect-dialog-kind confirm
+expect-dialog Would you like to save the changes
+click-button Yes
+wait 1500
+expect-no-dialog
+item 0x46
+expect-screen Texture Map
+wait 400
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x2a
+wait 600
+state
+expect-field-has waterpictures open | Select Texture |
+click-in waterpicturecells Level:_envrnmts\als-dm\4_metal_textures.rim page waterpicturebar
+wait 600
+state
+expect-field waterpictures closed
+expect-status 4 metal textures.rim put on 1 polygon
+picture 3

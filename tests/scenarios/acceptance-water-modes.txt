@@ -1,0 +1,68 @@
+# AVPX'S WATER IS DRAWN IN OBJECT PLACEMENT AND STRATEGY DATA ONLY (the owner, 2026-12-01, trying Frost's proof 3 c396b100: "cute... but water only draws
+# in object mode right? =)", "It's drawing on the hub/all modes"; then "Water should also be visible in strategy mode"). So AvPx's water surfaces and
+# waterfalls are drawn on Object Placement's screen and on Strategy Data's, and there only while Water Options' Show box is ticked: never on the hub
+# (Construction), never in Waypoint or any other mode. The private Genshd1 with ONE water surface (acceptance-water-reread's), 2 m above it, looking down
+# at 45 degrees, the same camera put back on each screen. watertiles is what AvPx's own draws put on the card this frame.
+# RED on 6fcd8431's exe: the hub and Waypoint drew the pool too (watertiles above 0 there).
+# RED on 12e0e9f1's exe (Object Placement only): Strategy Data drew none ("tiles 0 sheets 0").
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field-has water 1 |
+expect-number watertiles tiles 1 100000
+picture 1
+# THE HUB: the same pool in view, none of it drawn
+click-bar Mode > Exit
+expect-screen Construction
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field watertiles tiles 0 sheets 0
+picture 2
+# STRATEGY DATA: drawn (the owner: "Water should also be visible in strategy mode"), and a click on it dips it there too (his any-click rule)
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-number watertiles tiles 1 100000
+remember-field waterrippled
+click-view 0.5 0.75
+expect-field-changed waterrippled
+expect-field-has waterrippled dip
+picture 3
+# WAYPOINT: none drawn
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Waypoint
+expect-screen Waypoint
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field watertiles tiles 0 sheets 0
+# not drawn here, so a click on it makes no dip
+remember-field waterrippled
+click-view 0.5 0.75
+expect-field-same waterrippled
+picture 4
+# BACK ON OBJECT PLACEMENT: drawn again
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-number watertiles tiles 1 100000
+picture 5

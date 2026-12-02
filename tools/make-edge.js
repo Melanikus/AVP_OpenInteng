@@ -493,11 +493,11 @@ for (const [rel, items] of asleepBySource) {
 }
 
 // 8. The whole list, each name answered exactly once. Every missing name is now a network stand-in (step 5), the game's data (step 6),
-//    or a Hudson hook asleep (step 7). The rest must be answered by hand: in src/host/edge_media.cpp, the film decoders' and the music
-//    libraries' calls, because each one's answer needs a person to read the real library; in src/host/edge_own.cpp, the few functions
+//    or a Hudson hook asleep (step 7). The rest must be answered by hand: in src/host/edge_media.cpp, the Bink decoder's (films, and
+//    since AvPx #348 the level music) and pthreads' calls, because each one's answer needs a person to read the real library; in src/host/edge_own.cpp, the few functions
 //    the game keeps in its network files but calls in a game played alone. Each file says why for each name. Together they must define
 //    exactly the names left: one missing fails this, and so does one there that the game no longer calls, so the edge can't keep a
-//    stand-in nothing needs. The C names (vorbisfile's and pthreads') come in the log without quotes, as the
+//    stand-in nothing needs. The C names (pthreads') come in the log without quotes, as the
 //    linker's own name with the "_" Win32 puts in front of every C name.
 //    A name that starts with "__imp_" is a call into a DLL, which the game's headers mark as imported (OpenAL's are). It means the link
 //    is missing that DLL's library, and the answer is to link it (R-INT-15 links OpenAL), never a stand-in. So it's refused, with that
