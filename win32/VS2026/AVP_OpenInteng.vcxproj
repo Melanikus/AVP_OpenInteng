@@ -1834,7 +1834,6 @@
     <ClCompile Include="..\..\avpx\3dc\FileStream.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FmvCutscenes.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FmvPlayback.cpp" />
-    <ClCompile Include="..\..\avpx\3dc\Fmv_stubbed.cpp" />
     <ClCompile Include="..\..\avpx\3dc\Fonts.cpp" />
     <ClCompile Include="..\..\avpx\3dc\frustum.cpp" />
     <ClCompile Include="..\..\avpx\3dc\IndexBuffer.cpp" />
@@ -1851,6 +1850,7 @@
     <ClCompile Include="..\..\avpx\3dc\morph.cpp" />
     <ClCompile Include="..\..\avpx\3dc\mslhand.cpp" />
     <ClCompile Include="..\..\avpx\3dc\MurmurHash3.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\music_tracks.cpp" />
     <ClCompile Include="..\..\avpx\3dc\MusicPlayer.cpp" />
     <ClCompile Include="..\..\avpx\3dc\window_slot_game.cpp" />
     <ClCompile Include="..\..\avpx\3dc\window_slot.cpp" />
@@ -1896,8 +1896,6 @@
     <ClCompile Include="..\..\avpx\3dc\VertexDeclaration.cpp" />
     <ClCompile Include="..\..\avpx\3dc\video\BinkPlayback.cpp" />
     <ClCompile Include="..\..\avpx\3dc\video\SmackerPlayback.cpp" />
-    <ClCompile Include="..\..\avpx\3dc\video\TheoraPlayback.cpp" />
-    <ClCompile Include="..\..\avpx\3dc\VorbisPlayer.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\animation_chunk.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\animation_objects.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\avp_string.cpp" />

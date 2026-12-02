@@ -81,36 +81,6 @@
 			]
 		},
 		{
-			"name": "a Smacker film opens",
-			"changes": [
-				{
-					"file": "src/host/edge_media.cpp",
-					"from": "SmackerHandle handle;",
-					"to": "SmackerHandle handle = { true, 0 }; if (handle.isValid) return handle;"
-				}
-			]
-		},
-		{
-			"name": "a piece of music opens",
-			"changes": [
-				{
-					"file": "src/host/edge_media.cpp",
-					"from": "return OV_ENOTVORBIS;",
-					"to": "return 0;"
-				}
-			]
-		},
-		{
-			"name": "emptying a piece of music says it failed",
-			"changes": [
-				{
-					"file": "src/host/edge_media.cpp",
-					"from": "return 0;",
-					"to": "return -1;"
-				}
-			]
-		},
-		{
 			"name": "the editor takes the keyboard even with nobody at the screen",
 			"changes": [
 				{

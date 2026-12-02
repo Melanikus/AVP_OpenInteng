@@ -1,9 +1,11 @@
-// edge_media.cpp: the editor's stand-ins for the Bink film decoder and the music libraries (vorbisfile, pthreads).
+// edge_media.cpp: the editor's stand-ins for the Bink decoder (films, and since AvPx #348 the level music) and pthreads.
 // Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng (R-INT-15). The Smacker decoder's stand-ins went on 2026-11-21 (Drake): the editor links
 // Barry's real decoder now (win32/VS2026/libsmackerdec_static.vcxproj), for its FMV preview, so the game's Smacker player calls the real one.
+// The libvorbis stand-ins went on 2026-12-02 (Frost, the alpha.11 pin): AvPx #348 took its Ogg Vorbis music player out, and make-edge.js
+// named them as ones the game no longer calls. The level music now plays Bink files through BinkPlayback, so the Bink stand-ins cover it.
 //
 // WHY: the editor compiles the game's own film and music players (avpx/3dc/video/BinkPlayback.cpp and SmackerPlayback.cpp,
-// avpx/3dc/VorbisPlayer.cpp, avpx/3dc/avp/win95/openal_stream.cpp), because the rest of the game calls into them. But the editor never
+// avpx/3dc/MusicPlayer.cpp, which plays the level music through BinkPlayback, avpx/3dc/avp/win95/openal_stream.cpp), because the rest of the game calls into them. But the editor never
 // plays a film or a piece of music through the game's players, so it doesn't link the libraries that decode them (but the Smacker
 // decoder, linked for the FMV preview, which never goes through the game's players): none of their code ever runs on a file in the
 // editor. These stand-ins take the libraries' place, and each one does one of two things:
@@ -17,7 +19,6 @@
 // one missing here fails it, and so does one here that the game no longer calls.
 
 #include "BinkDecoder.h"
-#include <vorbis/vorbisfile.h>
 #include <pthread.h>
 #include <string.h>
 #include "edge_stop.h"
@@ -25,7 +26,7 @@
 // Bink (avpx/dependencies/libbinkdec)
 
 // QUIET. The real one starts its handle as { not valid, place -1 } and hands back exactly that when the file doesn't open
-// (libbinkdec/src/BinkDecoder.cpp:86-88). BinkPlayback::Open stops at once on it (avpx/3dc/video/BinkPlayback.cpp:73-77).
+// (libbinkdec/src/BinkDecoder.cpp:86-88). BinkPlayback::Open stops at once on it (avpx/3dc/video/BinkPlayback.cpp:78-83).
 BinkHandle Bink_Open(const char *)
 {
 	BinkHandle handle;
@@ -36,7 +37,7 @@ BinkHandle Bink_Open(const char *)
 }
 
 // QUIET. The real one does nothing at all for a handle that never opened (BinkDecoder.cpp:135-141), and BinkPlayback's destructor
-// calls it even then (BinkPlayback.cpp:246).
+// calls it even then (BinkPlayback.cpp:272).
 void Bink_Close(BinkHandle &)
 {
 }
@@ -86,47 +87,9 @@ void Bink_GotoFrame(BinkHandle &, uint32_t)
 	EdgeStop("Bink_GotoFrame");
 }
 
-// vorbisfile (libvorbis). These two keep the C names vorbisfile.h gives them, inside its own extern "C".
-
-// QUIET. When a file isn't Ogg Vorbis, the real one empties the whole OggVorbis_File (libvorbis's vorbisfile.c: _ov_open1 sets its
-// datasource to NULL and calls ov_clear, which ends with a memset of the whole struct) and answers below 0. This one does the same
-// for every file, without reading a byte of it. VorbisPlayback::Open closes the file and stops on any answer below 0
-// (avpx/3dc/VorbisPlayer.cpp:89-95).
-int ov_open_callbacks(void *, OggVorbis_File *vf, const char *, long, ov_callbacks)
-{
-	if (vf)
-	{
-		memset(vf, 0, sizeof(*vf));
-	}
-	return OV_ENOTVORBIS;
-}
-
-// QUIET. VorbisPlayback's destructor calls it for every player (VorbisPlayer.cpp:153), and here the struct it gets is always an empty
-// one: the player's constructor empties it (avpx/3dc/VorbisPlayer.h:86), and so does a failed open. The real one, given an empty struct,
-// has nothing to free and no file to close (its datasource is NULL), empties it again and answers 0.
-int ov_clear(OggVorbis_File *vf)
-{
-	if (vf)
-	{
-		memset(vf, 0, sizeof(*vf));
-	}
-	return 0;
-}
-
-// ov_info and ov_read are only called after an open worked (VorbisPlayer.cpp:98, :166).
-vorbis_info *ov_info(OggVorbis_File *, int)
-{
-	EdgeStop("ov_info");
-}
-
-long ov_read(OggVorbis_File *, char *, int, int, int, int, int *)
-{
-	EdgeStop("ov_read");
-}
-
 // pthreads (pthreads4w). The game's only thread user here is its streamed sound (avpx/3dc/avp/win95/openal_stream.cpp), and a stream is
-// only made after a film or a piece of music opened (BinkPlayback.cpp:103, SmackerPlayback.cpp:120, VorbisPlayer.cpp after :98), which
-// never happens here: Bink and vorbisfile never open (above), and the game's Smacker player, though its decoder is real now, is never
+// only made after a film or a piece of music opened (BinkPlayback.cpp:115, SmackerPlayback.cpp:231), which
+// never happens here: Bink never opens (above), and the game's Smacker player, though its decoder is real now, is never
 // started by the editor (none of its ways in, the intro, the menus or a level's film screens, is called; the FMV preview has its own). So every one of them is LOUD. They keep pthread.h's own C names and its __cdecl.
 
 int __cdecl pthread_create(pthread_t *, const pthread_attr_t *, void *(__cdecl *)(void *), void *)

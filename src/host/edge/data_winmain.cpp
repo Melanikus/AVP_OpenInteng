@@ -46,7 +46,6 @@
 #include "user_profile.h"
 #include "menus.h"
 #include "configFile.h"
-#include "VorbisPlayer.h"
 #include "networking.h"
 #include "relay_auto.h"
 #include "relay_list.h"

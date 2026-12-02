@@ -35,20 +35,20 @@
 #include <string>
 #include <vector>
 
-// 3dc/avp/hudson_play.cpp:3530: if (!HudsonRunIsOn)
+// 3dc/avp/hudson_play.cpp:3438: if (!HudsonRunIsOn)
 void HudsonPlay_RibbonCorners(std::vector<HudsonPlayRibbonCorner> &corners)
 {
 	corners.clear();
 	return;
 }
 
-// 3dc/avp/hudson_play.cpp:3525: return HudsonRunIsOn && ribbonIsOn;
+// 3dc/avp/hudson_play.cpp:3433: return HudsonRunIsOn && ribbonIsOn;
 bool HudsonPlay_RibbonIsOn()
 {
 	return false;
 }
 
-// 3dc/avp/hudson_play.cpp:4224: if (!HudsonRunIsOn || !showingStatus || (steps.empty() && !following))
+// 3dc/avp/hudson_play.cpp:4132: if (!HudsonRunIsOn || !showingStatus || (steps.empty() && !following))
 char const *HudsonPlay_StatusLine()
 {
 	return "";
