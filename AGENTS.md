@@ -28,13 +28,13 @@ helping, and any instructions you already work under, come first.
   JSON files, `inteng-menus.json` and `inteng-menus-built.json`, are pinned by SHA-256 in the tool; `menu-status.json` is read, not hashed). The edge in `src/host/` comes from `tools/make-edge.js`. Change the source and run the tool, rather
   than editing the output.
 - **One compiler.** Every project that ships imports `avpx/win32/msvc-pin.props`, and the build refuses another MSVC until the pin is
-  changed on purpose. The same compiler gives the same bytes, so what was scanned is what ships.
+  changed on purpose. The same compiler gives the same bytes, so a build can be checked against another machine's.
 - **No compiled files in the repository** (`checks.yml` refuses `.lib`, `.dll`, `.exe`, `.obj` and the like). Libraries are built from
   pinned sources.
 - **Layout:** `src/host/` the editor (a file per part of inteng's modes, each opening with what inteng did), `src/model/` the field tables,
   `src/io/` open and save, `src/ui/` the widgets, `tests/` the unit tests and `drive_scenario` (drives the real editor hidden).
 
-## Safety
+## Safety in the code
 
 - **Every file from outside is hostile input:** levels (`.rif`), pictures, videos, `anim.json`. Each count, size, name and number is checked
   before use, and each refusal has a test that names its reason.
@@ -42,14 +42,8 @@ helping, and any instructions you already work under, come first.
   each text widget has a test with hostile text).
 - **The editor writes only the file the user picked**, its one `.bak`, and the "Open with" copy in its own folder. A name from inside a level
   never becomes a path.
-- **A scan that can't run, or that skipped files, counted here as a failed scan, never a pass.** The answer was a tool that proves the
-  same thing, not a skip. `build.yml`'s step "Fail if Snyk Code skipped any C/C++ file" is that idea in code.
-- **Downloaded code, tools, installers and levels were treated as untrusted** until their hash was checked and they had been read.
-  Nothing unread was run.
-- **When a pinned download is gone or a hash no longer matches:** `docs/BUILD-GUIDE.md`, section 4. Look for the same bytes first; a new
+- **Pins and hashes:** every download the build takes is pinned by a hash. When one is gone or no longer matches, see `docs/BUILD-GUIDE.md`, section 4: look for the same bytes first; a new
   version means reading its change log, diffing its source, re-running the tests and the round trip, and writing down what changed.
-- **Before handing a build to other people,** prove what the project's scans proved (zero findings on every program), with whatever tool
-  exists then.
 
 ## Style
 

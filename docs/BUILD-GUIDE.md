@@ -59,8 +59,8 @@ scripts), and Node.js (for the checks and the generated files in `tools/`, not f
    `git clone https://github.com/Melanikus/AVP_OpenInteng.git`, then `git submodule update --init` inside it. Check that `avpx` is at
    the commit `git ls-tree HEAD avpx` names.
 2. **Install the pinned compiler.** `avpx/tools/install-msvc-pin.ps1` installs the exact MSVC that `msvc-pin.props` names. The build
-   stops, saying why, if a different compiler is used. That's on purpose: the same compiler makes the same bytes, so what you scan is what
-   you ship.
+   stops, saying why, if a different compiler is used. That's on purpose: the same compiler makes the same bytes, so two builds of one commit
+   can be compared.
 3. **Build the libraries with vcpkg at its pinned commit:**
    - `git clone https://github.com/microsoft/vcpkg.git`, then check out the `builtin-baseline` commit from `avpx/vcpkg.json`.
    - `bootstrap-vcpkg.bat -disableMetrics`
@@ -114,9 +114,6 @@ answering rather than a step to skip. How you answer it is up to you and the per
 **A scanning service is gone** (we used Snyk to check our code and libraries, and VirusTotal for our released programs):
 - What they proved: no known flaw pattern in our code, no known-vulnerable library on release day, and zero antivirus findings on what we
   shipped. Whatever does the same in your time will serve.
-- For a build you run yourself, building everything from source is a fair answer when no such service exists.
-- A build you hand to other people is different: they'll run it trusting you. Before handing one out, we'd find something that proves
-  what our scans proved (zero findings was our bar), and if nothing can, we wouldn't hand it out.
 
 **Direct3D 9 is gone** (it's Microsoft's, and already old in 2026):
 - The editor draws only through the game's own renderer. A translation layer from Direct3D 9 to a newer graphics API is the likely road;
@@ -137,21 +134,15 @@ answering rather than a step to skip. How you answer it is up to you and the per
 | `rebuild-check.yml`: Rebuild a commit's release programs | It rebuilds a release's programs on a fresh machine, with the release's own steps, and records each one's SHA-256. It scans and compares nothing itself: the byte-for-byte comparison with the release's own programs is then run by hand (`node tools/check-binaries.js same`). Its one allowed exception (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
 | `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's full library scan of the pin passed less than 24 hours before (`tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
 
-## 5. Staying safe while you work on it
+## 5. Safety in the code
 
-These are the habits that kept our players safe. Use them as you see fit.
+How the code protects its users, so a change can keep it that way.
 
 - **Level files are the editor's way in from outside.** A `.rif` from anyone can be crafted. The editor checks every count, size and name
   before use, and refuses what breaks the rules, saying why. If you change the reader, those checks are worth keeping, each tested with a
   hostile file.
 - **The editor writes only the file you saved**, its one `.bak`, and a copy of a level you opened from elsewhere, in its own folder. No name
   read from inside a level ever becomes a path on disk. That's what stops a bad level from writing anywhere else.
-- **We built everything from source.** No library in this build is a downloaded program. Microsoft's own system parts (Windows, DirectX)
-  were the only exception.
-- **We treated downloaded code as untrusted until we'd looked at it:** a library, a tool, a script, a level. Check its hash, read what it
-  does, then run it.
-- **Antivirus programs may flag programs you build yourself** (test programs and small tools especially). Building in a folder you've told
-  the antivirus about helps, and a flag is worth a look before you shrug it off.
 
 ## 6. How it's laid out
 
@@ -177,6 +168,8 @@ These are the habits that kept our players safe. Use them as you see fit.
 - **One Direct3D 9 program at full screen takes the device.** The editor can't start its renderer while the game runs full-screen.
 - **Pictures in tests.** A camera looking straight down an axis makes exact ties that the processor's rounding decides. Look from a corner, at 45 degrees.
 - **The game's log is overwritten at every start.** Copy it before you start the game again.
+- **Antivirus programs may flag programs you build yourself** (test programs and small tools especially). Building in a folder the
+  antivirus is told about helps.
 
 ## 8. Words we used
 

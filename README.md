@@ -56,6 +56,8 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
   - A pin moves only to an AvPx commit that passed all of AvPx's checks.
 - **Everything else is ours:** the editor's window and loop, its UI (our own, no outside UI library), its modes and its save path.
 - **No precompiled code** is in this repository. The libraries it uses are built from pinned sources.
+- **What it writes:** only the level file you save, one backup of it, and a copy of a level you open with "Open with", in its own
+  folder. A level file from anyone is checked before it's trusted, and no name from inside a level ever becomes a path.
 
 ## Where to read next
 
@@ -66,11 +68,3 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
   and what each check proves.
 - `CODING-STANDARD.md`: the rules every change follows.
 - `License.txt`: Rebellion's terms, the notices of the code that came after, and ours (MIT).
-
-## How this project was kept
-
-1. **Security first.** Nothing merged without passing every scan, and a finding was fixed, never hidden.
-2. **Built to be picked up decades from now.** Plain-language comments, everything pinned, rebuildable on a clean machine.
-3. **Input is hostile.** A level file from anyone is checked before it's trusted. The editor writes only the file you pick, plus one
-   backup of it, and a copy of a level file you open with it in its own data folder ("Open with", in the user guide). It never uses a name from
-   inside a level as a path.
