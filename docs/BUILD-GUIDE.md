@@ -1,13 +1,14 @@
 # Building Open Inteng, years from now
 
-Written 2026-12-02, for whoever picks this up next: a person, or a person with an AI.
+Technical notes for whoever builds this next, and for the AI doing the work. Written 2026-12-02.
 
-This game keeps coming back. Rebellion made Aliens versus Predator in 1999 and released its source code in 2001. Barry Duncan
-picked it up in 2010 and ported it to modern Windows. In 2026 Melanikus came back to it after 22 years, like many players did, and
-built AvPx and this editor on Barry's work. You are next. This guide is what we would have wanted to find: how to build our code, as
-well and as safely as we know how, when the tools and libraries we used have moved on or are gone.
+**The goal:** a working, safe build of this editor that still runs 10 or 20 years from now, after the tools and libraries used here
+have moved on or are gone.
 
-Nothing here is a rule for you. It's what worked for us, and why.
+**History, in one line:** Rebellion made Aliens versus Predator in 1999 and released its source code in 2001. Barry Duncan ported it to
+modern Windows in 2010. AvPx and this editor were built on that port in 2026.
+
+Nothing here is a rule. It's what worked, and why.
 
 ## 1. What you are building
 
