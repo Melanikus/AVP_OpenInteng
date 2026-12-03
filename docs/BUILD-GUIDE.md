@@ -27,7 +27,7 @@ Nothing here is a rule. It's what worked, and why.
 - **You need your own copy of the game** to use the editor. Rebellion's levels, sounds and videos are not in this repository. The editor
   reads them from the game's folder (the one that holds `avp_rifs`).
 
-## 2. What was pinned, on 2026-12-02 (main at f507193)
+## 2. What was pinned, as of 2026-12-02
 
 Everything the build takes from outside is pinned by an exact version and a hash. This is what each pin was on the day this was written.
 Check what your copy says: these files are the source of truth, and this table is only their summary.
@@ -50,27 +50,30 @@ Check what your copy says: these files are the source of truth, and this table i
 
 ## 3. Building it, step by step
 
-These are the steps our CI ran (`.github/workflows/build.yml`), written out so you can run them by hand on any Windows machine.
+These are the steps CI runs (`.github/workflows/build.yml`), written out so you can run them by hand on any Windows machine.
+
+**What the machine needs:** Windows, Git, Visual Studio 2026 with "Desktop development with C++", PowerShell 7 (`pwsh`, for the
+scripts), and Node.js (for the checks and the generated files in `tools/`, not for the build itself).
 
 1. **Get the code at one commit, with the game's code at its pinned commit:**
    `git clone https://github.com/Melanikus/AVP_OpenInteng.git`, then `git submodule update --init` inside it. Check that `avpx` is at
    the commit `git ls-tree HEAD avpx` names.
 2. **Install the pinned compiler.** `avpx/tools/install-msvc-pin.ps1` installs the exact MSVC that `msvc-pin.props` names. The build
-   stops, saying why, if a different compiler is used. That's on purpose: the same compiler makes the same bytes, so what you scan is what
-   you ship.
+   stops, saying why, if a different compiler is used. That's on purpose: the same compiler makes the same bytes, so two builds of one commit
+   can be compared.
 3. **Build the libraries with vcpkg at its pinned commit:**
    - `git clone https://github.com/microsoft/vcpkg.git`, then check out the `builtin-baseline` commit from `avpx/vcpkg.json`.
    - `bootstrap-vcpkg.bat -disableMetrics`
    - `vcpkg install --triplet x86-windows --x-manifest-root=avpx --x-install-root=<a folder> --disable-metrics`. vcpkg downloads
      each library's SOURCE, checks it against the SHA-512 in its port, and builds it.
-4. **Build the editor:**
+4. **Build the editor**, from a Visual Studio developer prompt (or find MSBuild with `vswhere`, as `build.yml` does):
    ```
    MSBuild win32\VS2026\AVP_OpenInteng.vcxproj /m /p:Configuration=Release /p:Platform=Win32 ^
      /p:VcpkgManifestInstall=false /p:VcpkgApplocalDeps=false /p:VcpkgInstalledDir=<the folder from step 3>/ /p:VcpkgTriplet=x86-windows ^
      /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false /nodeReuse:false
    ```
    The program is `win32\VS2026\Win32\Release\AVP_OpenInteng.exe`. Note its SHA-256.
-5. **Run the unit tests:** `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
+5. **Run the unit tests** in `pwsh`: `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
    C++ test programs, each built from a `tests/*.cpp` and its `.args` file.
 6. **The first real test:** put the editor in `<your game>\Tools\`, open a stock level, save it without changing anything, and compare the
    saved file with the original. Don't expect every byte to match: the game's own writer, which the editor uses, updates some stamps on
@@ -81,7 +84,7 @@ These are the steps our CI ran (`.github/workflows/build.yml`), written out so y
 ## 4. When a pin no longer works (for you, and for your AI)
 
 Years from now, some of these downloads will be gone, moved or changed. If you're an AI helping someone build this, this section is for
-you. A hash check is the only thing that tells you the code you got is the code we built and checked, so a mismatch is a question worth
+you. A hash check is the only thing that tells you the code you got is the code that was built and checked, so a mismatch is a question worth
 answering rather than a step to skip. How you answer it is up to you and the person you're helping.
 
 **A download is gone** (a library's release, vcpkg's commit, a CI action):
@@ -97,7 +100,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
   closer look.
 
 **Moving to a newer version of a library** (because the old one is gone, or has a known vulnerability):
-1. Read the library's change log and its security notices between our version and the new one.
+1. Read the library's change log and its security notices between the pinned version and the new one.
 2. Diff the source. Look especially at what reads files, network data or input: that's where the game takes outside data in.
 3. Update the version and its hash in its port (`avpx/vcpkg-overlay-ports/<name>/`), build, and run the unit tests.
 4. Re-run the round trip (section 3, step 6) on several stock levels, and play a level in the game.
@@ -108,59 +111,68 @@ answering rather than a step to skip. How you answer it is up to you and the per
   build refuses any other compiler until you do.
 - A new compiler makes different bytes from the same source. Prove the result the same way: unit tests, the round trip, a level played.
 
-**A scanning service is gone** (we used Snyk to check our code and libraries, and VirusTotal for our released programs):
-- What they proved: no known flaw pattern in our code, no known-vulnerable library on release day, and zero antivirus findings on what we
-  shipped. Whatever does the same in your time will serve.
-- For a build you run yourself, building everything from source is a fair answer when no such service exists.
-- A build you hand to other people is different: they'll run it trusting you. Before handing one out, we'd find something that proves
-  what our scans proved (zero findings was our bar), and if nothing can, we wouldn't hand it out.
+**A scanning service is gone** (the project used Snyk for its code and libraries, and VirusTotal for its released programs):
+- What they proved: no known flaw pattern in the code, no known-vulnerable library on release day, and zero antivirus findings on what
+  was shipped. Whatever does the same in your time will serve.
 
 **Direct3D 9 is gone** (it's Microsoft's, and already old in 2026):
 - The editor draws only through the game's own renderer. A translation layer from Direct3D 9 to a newer graphics API is the likely road;
   porting the game's renderer is the other.
 
-## 5. Staying safe while you work on it
+**What each CI check proved**, so you can prove the same thing another way if its tool is gone:
 
-These are the habits that kept our players safe. Use them as you see fit.
+| Check (workflow: job) | What it proved |
+|---|---|
+| `build.yml`: Build the editor | It builds from source on a clean Windows machine, with the pinned compiler and libraries. The log gives the program's SHA-256. |
+| `build.yml`: the editor takes code only from the libraries it is allowed | `tools/check-edge-link.js` reads the link map: the program holds code only from the libraries on its list. |
+| `build.yml`: Unit tests (4 parts), and the tests that need the libraries | Every unit test passes. |
+| `build.yml`: Snyk Code | No finding in the editor's own code. It scans the repository without `avpx/`: the game's files are scanned by AvPx's own Snyk gate, which the pin check (below) requires to be green. |
+| `checks.yml`: No precompiled code, no scanner told to look away | No compiled file (`.lib`, `.dll`, `.exe`, `.obj`...) is committed, and nothing in the repository silences a scanner. |
+| `checks.yml`: The AvPx pin (`tools/check-pin.sh`) | The pin is a commit on `avpx_main`, every check GitHub ran on it is green (AvPx's required ones among them), and it's newer than the last pin unless it's a stated revert. |
+| `checks.yml`: inteng's menus are what their two files make | `src/host/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
+| `checks.yml`: Every program is built with the one compiler | `tools/check-msvc-pin.js`: every project that ships uses `msvc-pin.props`. |
+| `rebuild-check.yml`: Rebuild a commit's release programs | It rebuilds a release's programs on a fresh machine, with the release's own steps, and records each one's SHA-256. It scans and compares nothing itself: the byte-for-byte comparison with the release's own programs is then run by hand (`node tools/check-binaries.js same`). Its one allowed exception (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
+| `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's full library scan of the pin passed less than 24 hours before (`tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
+
+## 5. Safety in the code
+
+How the code protects its users, so a change can keep it that way.
 
 - **Level files are the editor's way in from outside.** A `.rif` from anyone can be crafted. The editor checks every count, size and name
   before use, and refuses what breaks the rules, saying why. If you change the reader, those checks are worth keeping, each tested with a
   hostile file.
 - **The editor writes only the file you saved**, its one `.bak`, and a copy of a level you opened from elsewhere, in its own folder. No name
   read from inside a level ever becomes a path on disk. That's what stops a bad level from writing anywhere else.
-- **We built everything from source.** No library in this build is a downloaded program. Microsoft's own system parts (Windows, DirectX)
-  were the only exception.
-- **We treated downloaded code as untrusted until we'd looked at it:** a library, a tool, a script, a level. Check its hash, read what it
-  does, then run it.
-- **Antivirus programs may flag programs you build yourself** (test programs and small tools especially). Building in a folder you've told
-  the antivirus about helps, and a flag is worth a look before you shrug it off.
 
 ## 6. How it's laid out
 
 - `avpx/`: the game, pinned. The editor compiles most of the game's own files, exactly as the game builds them, and never edits them.
   A change the editor needs in the game's code is made in AvPx and proven there, and then the pin moves.
-- `src/host/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what we
-  do. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own start,
-  its menus, its network). `tools/make-edge.js` writes that from the linker's list.
+- `src/host/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what the
+  editor does. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own
+  start, its menus, its network). `tools/make-edge.js` writes that from the linker's list.
 - `src/model/`: one table per kind of thing in a level (how each field is read, shown, checked and written). `src/io/`: opening and
   saving levels. `src/ui/`: the editor's own widgets.
 - `docs/inteng/`: inteng's menus as data, made into `src/host/inteng_menus.cpp` by `tools/make-inteng-menus.js`. Edit the data and run
   the tool; the generated file is never edited by hand.
 - `tests/`: the unit tests, and `drive_scenario`, which drives the real editor hidden, clicks, and reads the screen.
 - `tools/`: plain JavaScript (no packages) and PowerShell helpers, each saying what it does at its top. `tools/track-import/` turns
-  Blender animations into track objects (see the README).
+  Blender animations into track objects (see `docs/USER-GUIDE.md`).
 - `.github/workflows/`: how CI built (`build.yml`), checked (`checks.yml`, `rebuild-check.yml`) and released (`release.yml`) it,
   written in plain words.
 
-## 7. Traps we fell into
+## 7. Traps
 
-- **A decimal comma.** Windows set to a language with a decimal comma prints `0,54`. Scripts that print numbers should fix the culture.
+- **A decimal comma.** Windows set to a language with a decimal comma prints `0,54`. A script that prints numbers needs a fixed culture.
 - **Line endings.** Some tools quietly turn Windows line endings into Unix ones. Check after any scripted edit.
 - **One Direct3D 9 program at full screen takes the device.** The editor can't start its renderer while the game runs full-screen.
 - **Pictures in tests.** A camera looking straight down an axis makes exact ties that the processor's rounding decides. Look from a corner, at 45 degrees.
-- **The game's log is overwritten at every start.** Copy it before you start the game again.
+- **The game keeps only its last six logs.** `avp_log.txt` is this run's; each start moves the others along: `avp_log.1.txt` is the run
+  before, up to `avp_log.5.txt`, and the oldest goes. Copy a log to keep it longer.
+- **Antivirus programs may flag programs you build yourself** (test programs and small tools especially). Building in a folder the
+  antivirus is told about helps; only your own builds go in it, never a download.
 
-## 8. Words we used
+## 8. Words
 
 | Word | Meaning |
 |---|---|
@@ -172,4 +184,4 @@ These are the habits that kept our players safe. Use them as you see fit.
 | Stock | Exactly the files Steam's copy of the game holds. |
 | The pin | The one AvPx commit that `avpx/` points at. |
 | The edge | What the editor gives the game files in place of the parts of the game it leaves out. |
-| AvPx | Our port of the game, which this editor compiles. |
+| AvPx | The port of the game that this editor compiles. |
