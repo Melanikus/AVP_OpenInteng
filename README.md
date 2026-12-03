@@ -66,5 +66,8 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
   from Blender (the track import).
 - `docs/BUILD-GUIDE.md`: how to build this years from now, as safely as we know how, when the tools and libraries we used have moved on,
   and what each check proves.
+- `docs/avpx-files.md`: every AvPx source file the editor compiles, the ones it leaves out, and why.
+- `docs/host-symbols.md`: what the game files the editor compiles expect from the rest of the game, and what the editor gives them.
+- `docs/inteng/README.md`: the old editor's menus, kept as data, and how they are checked.
 - `CODING-STANDARD.md`: the rules every change follows.
 - `License.txt`: Rebellion's terms, the notices of the code that came after, and ours (MIT).

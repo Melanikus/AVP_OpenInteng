@@ -16,5 +16,5 @@ moves with it. It's not copied here, so the two can never drift apart.
    else is ever made from the path it came from.
 3. **Every check the editor makes has a test that names its reason,** so a later safety net can't hide a missing check.
 4. **Nothing in `avpx/` is edited.** What the editor gives the game files in place of the parts of the game it leaves out lives in
-   `src/host/`, and `tools/make-edge.js` writes it (see "How it's laid out" in `docs/BUILD-GUIDE.md`).
+   `src/host/`, and `tools/make-edge.js` writes it (see `docs/host-symbols.md`, and "How it's laid out" in `docs/BUILD-GUIDE.md`).
 5. **Plain-language comments,** as AvPx's standard says: a stranger reading it decades from now should be able to follow it.
