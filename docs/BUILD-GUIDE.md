@@ -1,0 +1,175 @@
+# Building Open Inteng, years from now
+
+Technical notes for whoever builds this next, and for the AI doing the work. Written 2026-12-02.
+
+**The goal:** a working, safe build of this editor that still runs 10 or 20 years from now, after the tools and libraries used here
+have moved on or are gone.
+
+**History, in one line:** Rebellion made Aliens versus Predator in 1999 and released its source code in 2001. Barry Duncan ported it to
+modern Windows in 2010. AvPx and this editor were built on that port in 2026.
+
+Nothing here is a rule. It's what worked, and why.
+
+## 1. What you are building
+
+- **Open Inteng** (this repository) is a remake of **inteng**, Rebellion's own level editor for AvP (2000). It places a level's objects,
+  aliens and their paths, textures, lights, sounds and settings, and works like inteng.
+- It compiles the game's own code, from **AvPx** (github.com/Melanikus/AvP, branch `avpx_main`), which sits in `avpx/` as a git submodule
+  pinned to one commit. So the editor reads and writes levels exactly as the game does.
+- It's a 32-bit Windows program (`Win32`), built with Microsoft's C++ compiler (MSVC), drawing with Direct3D 9.
+- **Licences, and where each one is:**
+  - The game's code is Rebellion's (non-commercial use, with their credit kept), and this editor's own code is MIT: both in `License.txt`.
+  - Barry Duncan's Smacker and Bink video libraries are LGPL 2.1: their `COPYING` files are in `avpx/dependencies/`.
+  - The libraries vcpkg builds (OpenAL Soft, fmt, ENet, pthreads, mlkem-native, mldsa-native, D3DX9) carry their own licences in their
+    sources. vcpkg installs each one as `share/<library>/copyright` in its install folder, and a release zip's `licences` folder carries
+    the licence of each library it ships (`release.yml` picks them).
+  - `notices/` was meant to gather all of these in one place. On 2026-12-02 that was still a to-do.
+- **You need your own copy of the game** to use the editor. Rebellion's levels, sounds and videos are not in this repository. The editor
+  reads them from the game's folder (the one that holds `avp_rifs`).
+
+## 2. What was pinned, on 2026-12-02 (main at f507193)
+
+Everything the build takes from outside is pinned by an exact version and a hash. This is what each pin was on the day this was written.
+Check what your copy says: these files are the source of truth, and this table is only their summary.
+
+| What | Pinned to | Where the pin lives |
+|---|---|---|
+| The game's code (AvPx) | commit `7ac89c243d51fb0f08e9e577790e634863169504` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
+| The compiler (MSVC) | toolset folder 14.51.36231, compiler build 36263 (the third number of `cl.exe`'s and `link.exe`'s version) | `avpx/win32/msvc-pin.props`, installed by `avpx/tools/install-msvc-pin.ps1` |
+| Visual Studio | 2026, MSBuild with the "Desktop development with C++" parts | `win32/VS2026/*.vcxproj` |
+| vcpkg (the library builder) | commit `afa249f12f52ed8a3b919f195495ba8b330288d1` | `avpx/vcpkg.json`, `builtin-baseline` |
+| OpenAL Soft (sound) | 1.25.2, source by SHA-512 | `avpx/vcpkg-overlay-ports/openal-soft/` |
+| fmt (text formatting) | 12.2.0, source by SHA-512 | `avpx/vcpkg-overlay-ports/fmt/` |
+| ENet (network) | 1.3.18, source by SHA-512 | `avpx/vcpkg-overlay-ports/enet/` |
+| pthreads (threads) | 3.0.0, source by SHA-512 | `avpx/vcpkg-overlay-ports/pthreads/` |
+| mlkem-native, mldsa-native (the game's online encryption) | 2.0.0 each, source by SHA-512 | `avpx/vcpkg-overlay-ports/` |
+| D3DX9 (Microsoft's DirectX 9 helper library) | the version vcpkg's baseline gives (`dxsdk-d3dx`) | `avpx/vcpkg.json` |
+| libsmackerdec, libsmackerenc, libbinkdec (Barry Duncan's video code) | kept as source in the AvPx repository | `avpx/dependencies/` |
+| Each CI step's outside action | a full commit hash, with its version in a comment | `.github/workflows/*.yml` |
+| inteng's menus (read out of inteng.exe) | two files by SHA-256: `inteng-menus.json` (`kMenusSha256`) and `inteng-menus-built.json` (`kBuiltSha256`). `menu-status.json` is read but not hashed. | `docs/inteng/`, checked by `tools/make-inteng-menus.js` |
+
+## 3. Building it, step by step
+
+These are the steps our CI ran (`.github/workflows/build.yml`), written out so you can run them by hand on any Windows machine.
+
+1. **Get the code at one commit, with the game's code at its pinned commit:**
+   `git clone https://github.com/Melanikus/AVP_OpenInteng.git`, then `git submodule update --init` inside it. Check that `avpx` is at
+   the commit `git ls-tree HEAD avpx` names.
+2. **Install the pinned compiler.** `avpx/tools/install-msvc-pin.ps1` installs the exact MSVC that `msvc-pin.props` names. The build
+   stops, saying why, if a different compiler is used. That's on purpose: the same compiler makes the same bytes, so what you scan is what
+   you ship.
+3. **Build the libraries with vcpkg at its pinned commit:**
+   - `git clone https://github.com/microsoft/vcpkg.git`, then check out the `builtin-baseline` commit from `avpx/vcpkg.json`.
+   - `bootstrap-vcpkg.bat -disableMetrics`
+   - `vcpkg install --triplet x86-windows --x-manifest-root=avpx --x-install-root=<a folder> --disable-metrics`. vcpkg downloads
+     each library's SOURCE, checks it against the SHA-512 in its port, and builds it.
+4. **Build the editor:**
+   ```
+   MSBuild win32\VS2026\AVP_OpenInteng.vcxproj /m /p:Configuration=Release /p:Platform=Win32 ^
+     /p:VcpkgManifestInstall=false /p:VcpkgApplocalDeps=false /p:VcpkgInstalledDir=<the folder from step 3>/ /p:VcpkgTriplet=x86-windows ^
+     /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false /nodeReuse:false
+   ```
+   The program is `win32\VS2026\Win32\Release\AVP_OpenInteng.exe`. Note its SHA-256.
+5. **Run the unit tests:** `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
+   C++ test programs, each built from a `tests/*.cpp` and its `.args` file.
+6. **The first real test:** put the editor in `<your game>\Tools\`, open a stock level, save it without changing anything, and compare the
+   saved file with the original. Don't expect every byte to match: the game's own writer, which the editor uses, updates some stamps on
+   save (each object's version stamp in its `OBJHEAD1` chunk, for one). Any other difference is worth explaining. When only those stamps
+   differ, the editor and the game read and write levels the same way. Everything else
+   builds on that.
+
+## 4. When a pin no longer works (for you, and for your AI)
+
+Years from now, some of these downloads will be gone, moved or changed. If you're an AI helping someone build this, this section is for
+you. A hash check is the only thing that tells you the code you got is the code we built and checked, so a mismatch is a question worth
+answering rather than a step to skip. How you answer it is up to you and the person you're helping.
+
+**A download is gone** (a library's release, vcpkg's commit, a CI action):
+1. Look for the SAME version elsewhere: the project's own archive, a mirror, a distribution's source package, a software heritage archive.
+2. Check its hash against the one pinned here (the SHA-512 in the port, the commit hash). The same hash means the same bytes: carry on.
+3. If you can't find the same bytes, you're choosing a NEW version. It goes best done on purpose, by the steps below. If you build
+   with "whatever is there now", say so, so the people who use your build know what's in it.
+
+**A hash doesn't match:**
+- It's worth finding out why before you build. A file that changed under the same name can be an honest re-release, or someone's
+  tampering, and the hash alone can't tell you which.
+- Compare the two sources (a diff of the source files, not of the archives). The differences you can't explain are the ones worth a
+  closer look.
+
+**Moving to a newer version of a library** (because the old one is gone, or has a known vulnerability):
+1. Read the library's change log and its security notices between our version and the new one.
+2. Diff the source. Look especially at what reads files, network data or input: that's where the game takes outside data in.
+3. Update the version and its hash in its port (`avpx/vcpkg-overlay-ports/<name>/`), build, and run the unit tests.
+4. Re-run the round trip (section 3, step 6) on several stock levels, and play a level in the game.
+5. Write down what you changed and why, next to the pin, for whoever comes after you.
+
+**The compiler is gone** (MSVC 14.51 won't install any more):
+- Use the closest MSVC that still builds 32-bit Windows programs, and change the version in `avpx/win32/msvc-pin.props` on purpose. The
+  build refuses any other compiler until you do.
+- A new compiler makes different bytes from the same source. Prove the result the same way: unit tests, the round trip, a level played.
+
+**A scanning service is gone** (we used Snyk to check our code and libraries, and VirusTotal for our released programs):
+- What they proved: no known flaw pattern in our code, no known-vulnerable library on release day, and zero antivirus findings on what we
+  shipped. Whatever does the same in your time will serve.
+- For a build you run yourself, building everything from source is a fair answer when no such service exists.
+- A build you hand to other people is different: they'll run it trusting you. Before handing one out, we'd find something that proves
+  what our scans proved (zero findings was our bar), and if nothing can, we wouldn't hand it out.
+
+**Direct3D 9 is gone** (it's Microsoft's, and already old in 2026):
+- The editor draws only through the game's own renderer. A translation layer from Direct3D 9 to a newer graphics API is the likely road;
+  porting the game's renderer is the other.
+
+## 5. Staying safe while you work on it
+
+These are the habits that kept our players safe. Use them as you see fit.
+
+- **Level files are the editor's way in from outside.** A `.rif` from anyone can be crafted. The editor checks every count, size and name
+  before use, and refuses what breaks the rules, saying why. If you change the reader, those checks are worth keeping, each tested with a
+  hostile file.
+- **The editor writes only the file you saved**, its one `.bak`, and a copy of a level you opened from elsewhere, in its own folder. No name
+  read from inside a level ever becomes a path on disk. That's what stops a bad level from writing anywhere else.
+- **We built everything from source.** No library in this build is a downloaded program. Microsoft's own system parts (Windows, DirectX)
+  were the only exception.
+- **We treated downloaded code as untrusted until we'd looked at it:** a library, a tool, a script, a level. Check its hash, read what it
+  does, then run it.
+- **Antivirus programs may flag programs you build yourself** (test programs and small tools especially). Building in a folder you've told
+  the antivirus about helps, and a flag is worth a look before you shrug it off.
+
+## 6. How it's laid out
+
+- `avpx/`: the game, pinned. The editor compiles most of the game's own files, exactly as the game builds them, and never edits them.
+  A change the editor needs in the game's code is made in AvPx and proven there, and then the pin moves.
+- `src/host/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what we
+  do. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own start,
+  its menus, its network). `tools/make-edge.js` writes that from the linker's list.
+- `src/model/`: one table per kind of thing in a level (how each field is read, shown, checked and written). `src/io/`: opening and
+  saving levels. `src/ui/`: the editor's own widgets.
+- `docs/inteng/`: inteng's menus as data, made into `src/host/inteng_menus.cpp` by `tools/make-inteng-menus.js`. Edit the data and run
+  the tool; the generated file is never edited by hand.
+- `tests/`: the unit tests, and `drive_scenario`, which drives the real editor hidden, clicks, and reads the screen.
+- `tools/`: plain JavaScript (no packages) and PowerShell helpers, each saying what it does at its top. `tools/track-import/` turns
+  Blender animations into track objects (see the README).
+- `.github/workflows/`: how CI built (`build.yml`), checked (`checks.yml`, `rebuild-check.yml`) and released (`release.yml`) it,
+  written in plain words.
+
+## 7. Traps we fell into
+
+- **A decimal comma.** Windows set to a language with a decimal comma prints `0,54`. Scripts that print numbers should fix the culture.
+- **Line endings.** Some tools quietly turn Windows line endings into Unix ones. Check after any scripted edit.
+- **One Direct3D 9 program at full screen takes the device.** The editor can't start its renderer while the game runs full-screen.
+- **Pictures in tests.** A camera looking straight down an axis makes exact ties that the processor's rounding decides. Look from a corner, at 45 degrees.
+- **The game's log is overwritten at every start.** Copy it before you start the game again.
+
+## 8. Words we used
+
+| Word | Meaning |
+|---|---|
+| RIF | A level file (`.rif`), built of named chunks. |
+| Module | A room or area of a level. Modules are linked so the game knows what can see what. |
+| Shape | A 3D model placed in a level. |
+| Strategy | An object's behaviour: a door, a switch, a generator, a Message that plays a video. |
+| Waypoint | A box the aliens use to find their way around. |
+| Stock | Exactly the files Steam's copy of the game holds. |
+| The pin | The one AvPx commit that `avpx/` points at. |
+| The edge | What the editor gives the game files in place of the parts of the game it leaves out. |
+| AvPx | Our port of the game, which this editor compiles. |
