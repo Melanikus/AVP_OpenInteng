@@ -106,6 +106,7 @@
 #include "waterfall_gizmo.h" // the waterfalls on Object Placement (the owner's Waterfall (AvPx), 11-29)
 #include "water_options.h"    // Object Placement's Water Options (AvPx) window (the owner's, 12-01)
 #include "water_picture_grid.h" // the water's pictures to pick by (the owner's "I want to see the textures", 12-01)
+#include "avpx_riders.h"     // a track object that carries its riders (AvPx): Track Properties' fifth box and the object's info line (the owner's, 12-02)
 #include "waypoint_gizmo.h"  // the waypoint-box gizmo on Waypoint mode 1 (P4 item 4)
 #include "autoplot_closers.h"   // the auto-plot's gap closers: their switch (AutoPlotClosers=1)
 #include "autoplot_grid.h"   // the alien auto-plot's pathfinder service (the harness's probe)
@@ -2108,6 +2109,8 @@ static void DeleteTheSelectedObject()
 		return;
 	}
 
+	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record goes with it (Drake's MUST 1); no other changes, as no object is renumbered
+	bool const rideKnown = host::RideObject_Of(open, selected.objectId, &rideBefore);
 	host::ObjectEditResult const result = host::DeleteObject(open, selected.objectId);
 
 	if (result != host::ObjectEditResult::Done)
@@ -2116,13 +2119,25 @@ static void DeleteTheSelectedObject()
 		return;
 	}
 
+	static std::string deletedWords;   // the status line holds a pointer to its words: they must outlive this call
+
+	deletedWords = "Object deleted";
+
+	if (rideKnown)
+	{
+		std::string rideWords;
+
+		host::Ride_AfterDelete(open, rideBefore, &rideWords);
+		deletedWords += rideWords;
+	}
+
 	host::Selection_Clear();
 	LoadTheObjectListAgain();
 	// THE VIEW (the owner on alpha.7: "it goes away but the shape remains until I switch/go back to the mode"; in every alpha): what is drawn is the game's own copy of
 	// the level, loaded from the working bytes when the level was last shown, and the delete above changed only the editor's copy. So the deleted object stayed drawn
 	// until the next screen change. The view loads the working bytes again now, as a placing does (not while a live copy flies or a ghost shows): the object goes from it.
 	PutTheNewObjectInPlay();
-	statusWords = "Object deleted";
+	statusWords = deletedWords.c_str();
 }
 
 // Object Placement's Quick-create items (inteng's FUN_004d9af0 cases calling FUN_004de260, P3): the shape the item names is made into a placed object AT
@@ -2373,6 +2388,19 @@ static void PlacementDuplicateNamed(std::string const &typed)
 		host::TrackSetObjectPose(open, madeId, place, turn);
 		LoadTheObjectListAgain();
 		duplicateWords = "Object " + typed + " made at the view (a copy of the whole object: its shape has no outside file name)";
+	}
+
+	// AvPx's riders (avpx_riders.h): the copy of an object that carries carries too, its own record, while AvPx's 32 allow (Drake's MUST 1, Bishop's call)
+	{
+		std::string rideWords;
+
+		host::Ride_AfterCopy(open, duplicateFrom, madeId, &rideWords);
+
+		if (!rideWords.empty())
+		{
+			duplicateWords += rideWords;
+			LoadTheObjectListAgain();
+		}
 	}
 
 	PutTheNewObjectInPlay();
@@ -5343,6 +5371,22 @@ static void CurrentObjectTextLines(std::function<void(std::string const &)> cons
 			if (host::TrackExists(open, one.id))
 			{
 				put("Has Track");
+			}
+
+			// AVPX'S RIDERS (avpx_riders.h; the owner's, 2026-12-02), after inteng's "Has Track": "Carries riders (AvPx)" when it does (while its track is edited, the
+			// Track Properties tick as it stands, written at Stop Track Edit), or why AvPx leaves out a record it has (renamed since, no track, past the 32)
+			{
+				bool const edited = trackEditing && trackEd.working && memcmp(trackEd.id, one.id, 8) == 0;
+				host::RideState const riders = edited ? host::RideState() : host::Ride_StateOf(open, one.id);
+
+				if (edited ? trackEd.working->ridersOffered && trackEd.working->carriesRiders : riders.carries)
+				{
+					put("Carries riders (AvPx)");
+				}
+				else if (!riders.note.empty())
+				{
+					put("Riders (AvPx) left out: " + riders.note);
+				}
 			}
 
 			// OP-102 (FUN_004e3600 0x4e3783-0x4e39f6), after the common lines (FUN_004df3c0): when the object's OWN shape has an SHPEXTFL holding an SHPEXTFN (the first of each;
@@ -13735,11 +13779,20 @@ void RunThePrompt()
 	}
 
 	uint8_t newId[8];
+	host::RideObject rideBefore;   // AvPx's riders (avpx_riders.h): its record follows the new name (Frost's rule, Drake's MUST 1)
+	bool const rideKnown = host::RideObject_Of(editedLevel, id, &rideBefore);
 
 	if (host::ObjectEdit_Rename(editedLevel, LevelObjects_Level(), id, typed.c_str(), newId, &why) != host::ObjectEditAnswer::Done)
 	{
 		Answer("Not renamed: " + why);
 		return;
+	}
+
+	std::string rideWords;
+
+	if (rideKnown)
+	{
+		host::Ride_AfterRename(editedLevel, rideBefore, newId, &rideWords);
 	}
 
 	// The rename made the level again (RenameObject, a structural edit, 11-17): the list is made again and the field panel lets go of the old level, and the selection
@@ -13751,7 +13804,7 @@ void RunThePrompt()
 	renamed.kind = host::SelectedKind::Object;
 	memcpy(renamed.objectId, newId, host::kSelectionIdBytes);
 	host::Selection_Set(renamed);
-	Answer("Named " + typed + " (its ID is now " + HexOf(newId) + ")");
+	Answer("Named " + typed + " (its ID is now " + HexOf(newId) + ")" + rideWords);
 }
 
 static void PromptKey(UINT message, WPARAM key)
@@ -15381,6 +15434,7 @@ static void ShapesReopenTheLevel()
 int main(int, char **)
 {
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
+	host::TrackEdit_UseRiders(host::Ride_TrackRead, host::Ride_TrackWrite);   // AvPx's riders: Track Properties' fifth box, written at Stop Track Edit (avpx_ride.h)
 	host::TrackEdit_UseRebase(host::TrackPlay_Rebase);   // Paste Track Relative turns and moves the pasted track with the game's maths (track_play_game.h)
 	host::TrackEdit_UseTurn(host::TrackPlay_TurnedBy);
 	host::TrackEdit_UseObjectPlace(host::TrackPlay_ObjectPlace);   // the object's place at an end of a section is the game's own (track_play_game.h)

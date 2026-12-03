@@ -67,6 +67,12 @@ namespace host
 	// The same pose with the turn as a file turn (x y z w), for the object's record: inteng's FUN_004f0870 puts this pose into the object when its track is let go
 	bool TrackPlay_PoseAtStartAsFile(TrackData const &track, int32_t place[3], float quat[4]);
 
+	// AVPX'S RIDERS (avpx_riders.h; Drake's MUST 2 on 0aa73796: one rule set): the game's own phase-3 rule (AvPxRules::RideTrackWhy) on this track as the game
+	// makes it, at the level's scale (Build: setup_track_controller's copy): each section's travel, its time, and its turn (none when the track never turns), as
+	// AvPx's TakeRide gives them (projload.cpp), with no speed multiplier (the game sets none when it makes a track, object_setup.cpp:277). *made false when the
+	// track can't be set up (the game's add_trackobject drops such an object); *why the game's own words, empty when the track may carry.
+	void TrackPlay_RideTrack(TrackData const &track, double levelScale, bool *made, std::string *why);
+
 	// PASTE TRACK RELATIVE (inteng FUN_004f0490 with FUN_004f0870): the whole track is turned and moved so that its pose at the timer start is the object's own place and turn:
 	// R = (the object's matrix) x (the pose's matrix, transposed), every pivot becomes R (pivot - P0) + objectPlace (P0 = the pose's place), every turn is R x turn. objectQuat is the
 	// object's orientation as the file has it (x y z w).

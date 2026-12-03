@@ -1,0 +1,41 @@
+# ACCEPTANCE (Vasquez 2026-12-02), PART 2 of acceptance-track-riders-1 (#ini-keep: it runs right after it, in the same shard, on the same run folder): the file
+# part 1's Save wrote (edited\Riders52-edited.rif), OPENED AGAIN in a new editor. VIDEO obs01 (row 774) still carries its riders: the info lines say "Carries riders
+# (AvPx)", and Track Properties opens with its fifth box ticked beside the track's own L and P. Unticked, Ok, Stop Track Edit, Mode > Save: the info line goes,
+# and the file Save writes holds no AVPXRIDE record (riders/check-riders.js 0).
+# RED (bishop-int 53533fca): part 1 wrote no record, so nothing here carries riders, and Track Properties has four boxes.
+#ini-keep
+# timeout 900
+screen Object Placement
+start-args "{exedir}AVP_OpenInteng\edited\Riders52-edited.rif"
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Riders52-edited-edited.rif" "{exedir}AVP_OpenInteng\edited\Riders52-edited-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Object Placement
+expect-field-has level Riders52-edited
+
+# ---- read back from the saved file
+select-row 774
+wait 400
+expect-field-has hierarchylines VIDEO obs01
+expect-field-has hierarchylines Carries riders (AvPx)
+picture 1
+item 0x36
+expect-screen Track Editing
+item 0x527
+expect-dialog-kind form
+expect-dialog Track Properties
+expect-dialog-checks on,off,on,off,on
+picture 2
+
+# ---- untick it, Ok, Stop, Save: no record
+click-check 5
+expect-dialog-checks on,off,on,off,off
+click-button Ok
+expect-no-dialog
+item 0x51c
+expect-screen Object Placement
+expect-field-not-has hierarchylines Carries riders (AvPx)
+click-bar Mode > Save
+wait 3000
+expect-status Riders52-edited-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Riders52-edited-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}riders\check-riders.js" 0

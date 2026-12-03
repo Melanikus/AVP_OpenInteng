@@ -97,6 +97,7 @@ namespace host
 		int32_t cursor[3] = { 0, 0, 0 };
 		TrackPrompt prompt = TrackPrompt::None;
 		int soundIndex = 0;
+		bool ridersOffered = false;   // Track Properties: the object can carry AvPx's riders, so the window has its fifth box, "Carries riders (AvPx)" (letter R)
 		std::string promptDefault;    // what the prompt starts with
 		TrackSound sound;             // a sound's Edit: the sound as the track holds it (the file's units), for edobtype's Sound Edit window (FUN_004f2bf0)
 		bool soundNew = false;        // the track had no such sound: inteng made one (FUN_004f2a60), its ranges in inteng's own units (500000 / 1000000)
@@ -111,6 +112,14 @@ namespace host
 	// puts it into the object's record, as inteng's FUN_004eff90 does when it lets the track go (0x4effba: FUN_004f0870)
 	typedef bool (*TrackPoseFn)(TrackData const &track, int32_t place[3], float quat[4]);
 	void TrackEdit_UsePose(TrackPoseFn poseFn);
+
+	// AVPX'S RIDERS (avpx_riders.h; the owner's, 2026-12-02): the functions that read whether the object can carry riders and does, and write it (the editor passes
+	// avpx_riders.h's, through editor_main.cpp; with none, Track Properties has inteng's four boxes only). The read runs when the editing starts; the write when the
+	// track is let go, right after the track itself (a track object AvPx carries riders on must hold one), only when the tick changed. The write's false (with
+	// words) keeps the editing on, as a track's refused write does.
+	typedef void (*TrackRidersReadFn)(OpenLevelFile *file, uint8_t const *id, bool *offered, bool *carries);
+	typedef bool (*TrackRidersWriteFn)(OpenLevelFile *file, uint8_t const *id, bool carries, std::string *why);
+	void TrackEdit_UseRiders(TrackRidersReadFn readFn, TrackRidersWriteFn writeFn);
 
 	// The function that turns a section's start turn by yaw, pitch and roll degrees (the editor passes the game's: track_play_game.h TrackPlay_TurnedBy)
 	typedef bool (*TrackTurnFn)(float const startQuat[4], double yaw, double pitch, double roll, float outQuat[4]);
