@@ -42,7 +42,7 @@ helping, and any instructions you already work under, come first.
   each text widget has a test with hostile text).
 - **The editor writes only the file the user picked**, its one `.bak`, and the "Open with" copy in its own folder. A name from inside a level
   never becomes a path.
-- **Pins and hashes:** every download the build takes is pinned by a hash. When one is gone or no longer matches, see `docs/BUILD-GUIDE.md`, section 4: look for the same bytes first; a new
+- **Pins and hashes:** every download the build takes is pinned by a hash, and the compiler by its exact version. When one is gone or no longer matches, see `docs/BUILD-GUIDE.md`, section 4: look for the same bytes first; a new
   version means reading its change log, diffing its source, re-running the tests and the round trip, and writing down what changed.
 
 ## Style
