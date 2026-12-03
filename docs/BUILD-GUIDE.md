@@ -126,12 +126,12 @@ answering rather than a step to skip. How you answer it is up to you and the per
 | `build.yml`: Build the editor | It builds from source on a clean Windows machine, with the pinned compiler and libraries. The log gives the program's SHA-256. |
 | `build.yml`: the editor takes code only from the libraries it is allowed | `tools/check-edge-link.js` reads the link map: the program holds code only from the libraries on its list. |
 | `build.yml`: Unit tests (4 parts), and the tests that need the libraries | Every unit test passes. |
-| `build.yml`: Snyk Code | No finding in our code, nor in the game files the editor compiles. |
+| `build.yml`: Snyk Code | No finding in the editor's own code. It scans the repository without `avpx/`: the game's files are scanned by AvPx's own Snyk gate, which the pin check (below) requires to be green. |
 | `checks.yml`: No precompiled code, no scanner told to look away | No compiled file (`.lib`, `.dll`, `.exe`, `.obj`...) is committed, and nothing in the repository silences a scanner. |
 | `checks.yml`: The AvPx pin (`tools/check-pin.sh`) | The pin is a commit on `avpx_main`, every check GitHub ran on it is green (AvPx's required ones among them), and it's newer than the last pin unless it's a stated revert. |
 | `checks.yml`: inteng's menus are what their two files make | `src/host/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
 | `checks.yml`: Every program is built with the one compiler | `tools/check-msvc-pin.js`: every project that ships uses `msvc-pin.props`. |
-| `rebuild-check.yml`: Rebuild a commit's release programs | A release's programs, built again on a fresh machine, compared byte for byte with the release's own (`tools/check-binaries.js`). |
+| `rebuild-check.yml`: Rebuild a commit's release programs | A release's programs, built again on a fresh machine, compared byte for byte with the release's own (`tools/check-binaries.js`). The one exception it allows (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
 | `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's full library scan of the pin passed less than 24 hours before (`tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
 
 ## 5. Staying safe while you work on it
