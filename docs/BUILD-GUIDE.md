@@ -50,7 +50,7 @@ Check what your copy says: these files are the source of truth, and this table i
 
 ## 3. Building it, step by step
 
-These are the steps our CI ran (`.github/workflows/build.yml`), written out so you can run them by hand on any Windows machine.
+These are the steps CI runs (`.github/workflows/build.yml`), written out so you can run them by hand on any Windows machine.
 
 **What the machine needs:** Windows, Git, Visual Studio 2026 with "Desktop development with C++", PowerShell 7 (`pwsh`, for the
 scripts), and Node.js (for the checks and the generated files in `tools/`, not for the build itself).
@@ -84,7 +84,7 @@ scripts), and Node.js (for the checks and the generated files in `tools/`, not f
 ## 4. When a pin no longer works (for you, and for your AI)
 
 Years from now, some of these downloads will be gone, moved or changed. If you're an AI helping someone build this, this section is for
-you. A hash check is the only thing that tells you the code you got is the code we built and checked, so a mismatch is a question worth
+you. A hash check is the only thing that tells you the code you got is the code that was built and checked, so a mismatch is a question worth
 answering rather than a step to skip. How you answer it is up to you and the person you're helping.
 
 **A download is gone** (a library's release, vcpkg's commit, a CI action):
@@ -100,7 +100,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
   closer look.
 
 **Moving to a newer version of a library** (because the old one is gone, or has a known vulnerability):
-1. Read the library's change log and its security notices between our version and the new one.
+1. Read the library's change log and its security notices between the pinned version and the new one.
 2. Diff the source. Look especially at what reads files, network data or input: that's where the game takes outside data in.
 3. Update the version and its hash in its port (`avpx/vcpkg-overlay-ports/<name>/`), build, and run the unit tests.
 4. Re-run the round trip (section 3, step 6) on several stock levels, and play a level in the game.
@@ -111,9 +111,9 @@ answering rather than a step to skip. How you answer it is up to you and the per
   build refuses any other compiler until you do.
 - A new compiler makes different bytes from the same source. Prove the result the same way: unit tests, the round trip, a level played.
 
-**A scanning service is gone** (we used Snyk to check our code and libraries, and VirusTotal for our released programs):
-- What they proved: no known flaw pattern in our code, no known-vulnerable library on release day, and zero antivirus findings on what we
-  shipped. Whatever does the same in your time will serve.
+**A scanning service is gone** (the project used Snyk for its code and libraries, and VirusTotal for its released programs):
+- What they proved: no known flaw pattern in the code, no known-vulnerable library on release day, and zero antivirus findings on what
+  was shipped. Whatever does the same in your time will serve.
 
 **Direct3D 9 is gone** (it's Microsoft's, and already old in 2026):
 - The editor draws only through the game's own renderer. A translation layer from Direct3D 9 to a newer graphics API is the likely road;
@@ -148,9 +148,9 @@ How the code protects its users, so a change can keep it that way.
 
 - `avpx/`: the game, pinned. The editor compiles most of the game's own files, exactly as the game builds them, and never edits them.
   A change the editor needs in the game's code is made in AvPx and proven there, and then the pin moves.
-- `src/host/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what we
-  do. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own start,
-  its menus, its network). `tools/make-edge.js` writes that from the linker's list.
+- `src/host/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what the
+  editor does. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own
+  start, its menus, its network). `tools/make-edge.js` writes that from the linker's list.
 - `src/model/`: one table per kind of thing in a level (how each field is read, shown, checked and written). `src/io/`: opening and
   saving levels. `src/ui/`: the editor's own widgets.
 - `docs/inteng/`: inteng's menus as data, made into `src/host/inteng_menus.cpp` by `tools/make-inteng-menus.js`. Edit the data and run
@@ -161,17 +161,18 @@ How the code protects its users, so a change can keep it that way.
 - `.github/workflows/`: how CI built (`build.yml`), checked (`checks.yml`, `rebuild-check.yml`) and released (`release.yml`) it,
   written in plain words.
 
-## 7. Traps we fell into
+## 7. Traps
 
-- **A decimal comma.** Windows set to a language with a decimal comma prints `0,54`. Scripts that print numbers should fix the culture.
+- **A decimal comma.** Windows set to a language with a decimal comma prints `0,54`. A script that prints numbers needs a fixed culture.
 - **Line endings.** Some tools quietly turn Windows line endings into Unix ones. Check after any scripted edit.
 - **One Direct3D 9 program at full screen takes the device.** The editor can't start its renderer while the game runs full-screen.
 - **Pictures in tests.** A camera looking straight down an axis makes exact ties that the processor's rounding decides. Look from a corner, at 45 degrees.
-- **The game's log is overwritten at every start.** Copy it before you start the game again.
+- **The game keeps only its last six logs.** `avp_log.txt` is this run's; each start moves the others along: `avp_log.1.txt` is the run
+  before, up to `avp_log.5.txt`, and the oldest goes. Copy a log to keep it longer.
 - **Antivirus programs may flag programs you build yourself** (test programs and small tools especially). Building in a folder the
-  antivirus is told about helps.
+  antivirus is told about helps; only your own builds go in it, never a download.
 
-## 8. Words we used
+## 8. Words
 
 | Word | Meaning |
 |---|---|
@@ -183,4 +184,4 @@ How the code protects its users, so a change can keep it that way.
 | Stock | Exactly the files Steam's copy of the game holds. |
 | The pin | The one AvPx commit that `avpx/` points at. |
 | The edge | What the editor gives the game files in place of the parts of the game it leaves out. |
-| AvPx | Our port of the game, which this editor compiles. |
+| AvPx | The port of the game that this editor compiles. |
