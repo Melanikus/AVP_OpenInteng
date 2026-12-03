@@ -10,6 +10,7 @@
 #include "jsndsup.h"
 #include "psnd.h"
 #include "list_tem.hpp"   // the game's List, for its list of loaded sounds below
+#include "avpx_data_rules.h"   // AvPxRules::RideTrackWhy: the game's own rule on a track that carries its riders (TrackPlay_RideTrack)
 
 #include <math.h>
 #include <stdlib.h>
@@ -445,6 +446,45 @@ namespace host
 		free(tc->sections);
 		free(tc);
 		return true;
+	}
+
+	void TrackPlay_RideTrack(TrackData const &track, double levelScale, bool *made, std::string *why)
+	{
+		bool rotates = false;
+		TRACK_CONTROLLER *const tc = Build(track, levelScale > 0.0 ? levelScale : 1.0, &rotates);
+
+		*made = tc != nullptr;
+		why->clear();
+
+		if (!tc)
+		{
+			return;
+		}
+
+		// each section as AvPx's TakeRide reads the game's made track: its travel, its time, and its turn in 4096ths of a turn, the angle between its two
+		// orientations (TakeRide's SectionTurn, projload.cpp, copied as it is: the game keeps it to that file), none when the track never turns
+		std::vector<AvPxRules::RideSection> sections;
+
+		for (int s = 0; s < tc->num_sections; s++)
+		{
+			TRACK_SECTION_DATA const &data = tc->sections[s];
+			AvPxRules::RideSection section;
+			QUAT const &a = data.quat_start;
+			QUAT const &b = data.quat_end;
+			double const dot = ((double)a.quatw * b.quatw + (double)a.quatx * b.quatx + (double)a.quaty * b.quaty + (double)a.quatz * b.quatz) / (65536.0 * 65536.0);
+			double const c = dot < 0 ? -dot : dot;
+
+			section.travel[0] = data.pivot_travel.vx;
+			section.travel[1] = data.pivot_travel.vy;
+			section.travel[2] = data.pivot_travel.vz;
+			section.time = data.time_for_section;
+			section.turn = tc->no_rotation ? 0 : (int)(2.0 * acos(c > 1.0 ? 1.0 : c) * 4096.0 / (2.0 * 3.14159265358979323846) + 0.5);
+			sections.push_back(section);
+		}
+
+		*why = AvPxRules::RideTrackWhy(sections, 65536);
+		free(tc->sections);
+		free(tc);
 	}
 
 	bool TrackPlay_PoseAtStartAsFile(TrackData const &track, int32_t place[3], float quat[4])

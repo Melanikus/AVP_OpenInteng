@@ -146,6 +146,7 @@ Check ((Gate (World -pinAnswer @("submodule${T}${pin}${T}https://github.com/Mela
 
 Write-Host 'No run that proves a full scan of the pin'
 Refused (Gate (World -runs @())) 'never been started by hand on the pin' 'no run at all: refused'
+Refused (Gate (World -runs @())) "put a tag editor-pin/$pin on it in Melanikus/AvP and start the workflow there (gh workflow run snyk.yml --repo Melanikus/AvP --ref editor-pin/$pin)".Replace('put', 'Put') 'and it says how to start that run, the command with the pin in it, as nothing else in the repository does'
 Refused (Gate (World -runs @((Run '111' 2 -sha $otherSha)))) 'never been started by hand' 'a run on another commit (GitHub ignored the question): refused'
 Refused (Gate (World -runs @((Run '111' 2 -event 'push')))) 'never been started by hand' 'a run started by a push, which scans the libraries only when one changed: refused'
 Refused (Gate (World -runs @((Run '111' 2 -event 'schedule')))) 'never been started by hand' 'the nightly run, which never scans the libraries: refused'
@@ -161,6 +162,7 @@ Write-Host 'Its jobs'
 Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)'), (Job 'Did the libraries change?'), (Job 'Build the vcpkg libraries' 'skipped'), (Job 'Snyk on the vcpkg libraries')) })) "'Build the vcpkg libraries' of run 111 is completed, skipped" 'the library build SKIPPED (no full scan): refused'
 Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)' 'failure'), (Job 'Did the libraries change?'), (Job 'Build the vcpkg libraries'), (Job 'Snyk on the vcpkg libraries')) })) "'Snyk Open Source (SCA)' of run 111 is completed, failure" 'the SCA job failed under a run that says success: refused'
 Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)'), (Job 'Snyk on the vcpkg libraries')) })) "has no job 'Build the vcpkg libraries'" 'no library build job at all (an older snyk.yml): refused'
+Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)'), (Job 'Snyk on the vcpkg libraries')) })) 'move the pin to an AvPx commit whose snyk.yml has it' 'and it says what to do: move the pin, as no other commit''s scan stands in'
 Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Build the vcpkg libraries'), (Job 'Snyk on the vcpkg libraries')) })) "has no job 'Snyk Open Source (SCA)'" 'no SCA job: refused'
 Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)'), (Job 'Build the vcpkg libraries')) })) "has no job 'Snyk on the vcpkg libraries'" 'no library scan job: refused'
 Refused (Gate (World -jobs @{ '111' = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)'), (Job 'Build the vcpkg libraries' '' 'in_progress'), (Job 'Snyk on the vcpkg libraries')) })) 'is in_progress' 'a job still going: refused'
@@ -169,6 +171,7 @@ Refused (Gate (World -jobs @{ '111' = @() })) 'has no jobs' 'a run with no jobs:
 Write-Host 'Its age'
 Refused (Gate (World -runs @((Run '111' 24.5)))) 'started 24.5 hours ago' 'a run 24.5 hours old: refused'
 Refused (Gate (World -runs @((Run '111' 200)))) 'needs one under 24 hours old' 'a run 200 hours old: refused'
+Refused (Gate (World -runs @((Run '111' 200)))) "(gh workflow run snyk.yml --repo Melanikus/AvP --ref editor-pin/$pin), then release within 24 hours of its start" 'and it says how to start it again, and how long the release then has'
 Refused (Gate (World -runs @((Run '111' -1)))) 'in the future' 'a run that starts an hour in the future: refused'
 Check ((Gate (World -runs @((Run '111' -0.05)))).Ok) 'a run three minutes ahead of this clock (the two clocks): let through'
 $badTime = (Run '111' 2) -replace '\t[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z\t', "${T}22/11/2026 10:00${T}"

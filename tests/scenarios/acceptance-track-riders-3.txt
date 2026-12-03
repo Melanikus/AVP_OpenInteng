@@ -1,0 +1,77 @@
+# ACCEPTANCE (red first; Vasquez 2026-12-02, Drake's MUST 1 on 0aa73796 and Bishop's order), PART 3: THE RECORD FOLLOWS ITS OBJECT (avpx_riders.h). On a private
+# copy of Area52: VIDEO obs01 (#638, row 774) ticked "Carries riders (AvPx)"; then
+#   - DELETING AN OBJECT BEFORE IT (VIDEO ent01, #581, row 766; Bishop's ask) changes nothing of its flag: the game's library never renumbers an object (its number is in
+#     its own header, chunk_object.cpp:438), so VIDEO obs01, now row 773, still carries;
+#   - ITS DUPLICATE (P, Name Object "VIDEO train2") carries only when it comes out a track object with its track (Bishop's call): this one is made from its
+#     shape, as inteng's Create Duplicate makes every object whose shape has an outside file (only a shape with none copies the whole object, its track too:
+#     editor_main.cpp PlacementDuplicateNamed), so it has no track and carries nothing, and the status says why (measured 2026-12-02); the save holds one record,
+#     #638's, byte for byte the golden writer's. A copy that carries is host_avpx_ride_test's (RideObjects_Copied);
+#   - DELETING IT takes its record out with it ("its riders record (AvPx) went with it"): the next save holds none.
+# (A rename has one way in the editor, View's "Name object..." prompt, which the harness can't open: its record's rename is host_avpx_ride_test's.)
+# RED (exe-cache/5d75bf93.exe, the proof build, run 2026-12-02 21:3x): the deleted object's record STAYS (the second save still holds #638 "VIDEO obs01", a stale
+# record the next object given that number and name would inherit: Drake's MUST 1), and neither status says a word about the riders.
+# timeout 900
+# changes-data
+screen Object Placement
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF "{exedir}maps" "Riders52c"
+start-args "{exedir}maps\Riders52c.rif"
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Riders52c-edited.rif" "{exedir}AVP_OpenInteng\edited\Riders52c-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Object Placement
+
+# ---- VIDEO obs01 ticked
+select-row 774
+wait 400
+expect-field-has hierarchylines VIDEO obs01
+item 0x36
+expect-screen Track Editing
+item 0x527
+expect-dialog-kind form
+click-check 5
+click-button Ok
+expect-no-dialog
+item 0x51c
+expect-screen Object Placement
+expect-field-has hierarchylines Carries riders (AvPx)
+
+# ---- an object BEFORE it deleted: VIDEO ent01, no record of its own
+select-row 766
+wait 400
+expect-field-has hierarchylines VIDEO ent01
+click-bar Object > Delete
+wait 600
+expect-status Object deleted
+expect-status-not riders
+select-row 773
+wait 400
+expect-field-has hierarchylines VIDEO obs01
+expect-field-has hierarchylines Carries riders (AvPx)
+picture 1
+
+# ---- its duplicate: made from its shape, no track, so it carries nothing, said
+key P
+expect-dialog Name Object
+form-field 1 VIDEO train2
+click-button OK
+wait 600
+expect-status the copy carries no riders (AvPx): it isn't a track object with its track
+expect-field-has hierarchylines VIDEO train2
+expect-field-not-has hierarchylines Carries riders (AvPx)
+picture 2
+click-bar Mode > Save
+wait 3000
+expect-status Riders52c-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Riders52c-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}riders\check-riders.js" 1 638 VIDEO obs01
+
+# ---- VIDEO obs01 deleted: its record goes with it
+select-row 773
+wait 400
+expect-field-has hierarchylines VIDEO obs01
+click-bar Object > Delete
+wait 600
+expect-status its riders record (AvPx) went with it
+click-bar Mode > Save
+wait 3000
+expect-status Riders52c-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Riders52c-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}riders\check-riders.js" 0

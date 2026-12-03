@@ -14,7 +14,8 @@
 #     what had been scanned. (Added 2026-11-22 by Melanikus (Frost), Bishop's order.)
 #     The AvPx pin job also runs the test of the release's gate on the pin's library scan (tools/sca-gate-test.ps1). (Added 2026-11-22
 #     by Melanikus (Vasquez), Bishop 2's order.)
-# A check that can't run (GitHub's API down, say) fails, and nothing merges. TAKING-OVER.md says what to do if a tool is gone.
+# A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
+# and what to do if its tool is gone.
 # The build, tests, take-out rows, Snyk, same-flags and coding-standard gates come with the editor's first code (the phase 2 plan, F1-F2).
 # Written 2026-11-14 by Melanikus for AVP_OpenInteng.
 name: Checks

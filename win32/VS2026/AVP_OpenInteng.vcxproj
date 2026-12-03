@@ -322,6 +322,15 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <!-- A track object that carries its riders (avpx_riders.h: Frost's AVPXRIDE version 1, Track Properties' fifth box) (Vasquez, the owner's, 2026-12-02) -->
+    <ClCompile Include="..\..\src\host\avpx_riders.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\avpx_riders_level.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\host\avpx_water.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -1682,6 +1691,9 @@
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_doors.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_roofs.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_roofs_level.cpp" />
+    <!-- AvPx's riders (the avpx pin moved to Dietrich's riders head, 2026-12-02): the carry's sub-steps (avpx_ride.cpp) and its rules (track_carry.cpp), which
+         the game's dynamics.cpp calls; the editor never carries anyone, it only builds what the game's files it compiles call -->
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_ride.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\npc_grid.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\bh_agun.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\bh_ais.cpp" />
@@ -1789,6 +1801,7 @@
     <ClCompile Include="..\..\avpx\3dc\avp\support\wrap_string.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\targeting.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\track.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\track_carry.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\triggers.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\view.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\weapons.cpp" />

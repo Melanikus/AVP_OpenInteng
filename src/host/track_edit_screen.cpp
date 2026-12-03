@@ -496,16 +496,19 @@ static void TrackEditApply(host::TrackAction const &a)
 
 	if (a.prompt == host::TrackPrompt::TrackFlags)
 	{
-		// Track Properties (FUN_004f4090): a 400 x 200 form, four check boxes at (0x10, 0x28 + 0x14 x n) with their words at (0x20, ...), Ok at (100, 0xa0) and Cancel at (200, 0xa0), ticked as the track's flags are
-		static char const *const labels[4] = { "Loop Track", "Loop back and forth", "Playing at start", "Use Track Smoothing" };
-		static char const letters[4] = { 'L', 'B', 'P', 'S' };
+		// Track Properties (FUN_004f4090): a 400 x 200 form, four check boxes at (0x10, 0x28 + 0x14 x n) with their words at (0x20, ...), Ok at (100, 0xa0) and Cancel at (200, 0xa0), ticked as the track's flags are.
+		// AVPX'S FIFTH BOX (the owner's, 2026-12-02; avpx_riders.h): on a track object AvPx can carry riders on, "Carries riders (AvPx)" under inteng's four, in the next row (0x78, clear of
+		// Ok at 0xa0); letter R in the answer. Every other object gets inteng's four only.
+		static char const *const labels[5] = { "Loop Track", "Loop back and forth", "Playing at start", "Use Track Smoothing", "Carries riders (AvPx)" };
+		static char const letters[5] = { 'L', 'B', 'P', 'S', 'R' };
+		int const boxes = a.ridersOffered ? 5 : 4;
 		host::DialogFormSpec spec;
 
 		spec.title = "Track Properties";
 		spec.width = 400;
 		spec.height = 200;
 
-		for (int i = 0; i < 4; i++)
+		for (int i = 0; i < boxes; i++)
 		{
 			host::DialogWidget check, words;
 
@@ -547,9 +550,9 @@ static void TrackEditApply(host::TrackAction const &a)
 
 			for (host::DialogWidget const &w : widgets)
 			{
-				if (w.type == host::DialogWidgetType::Check)
+				if (w.type == host::DialogWidgetType::Check && box < 5)
 				{
-					typed += w.checked ? std::string(1, "LBPS"[box]) : std::string();
+					typed += w.checked ? std::string(1, "LBPSR"[box]) : std::string();   // R: Carries riders (AvPx), the fifth box when it is there
 					box++;
 				}
 			}

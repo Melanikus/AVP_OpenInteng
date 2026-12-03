@@ -18,6 +18,8 @@ namespace host
 		TrackObjectPlaceFn placeFn = nullptr;
 		TrackPoseFn poseFn = nullptr;
 		TrackTurnFn turnFn = nullptr;
+		TrackRidersReadFn ridersReadFn = nullptr;     // AvPx's riders (TrackEdit_UseRiders): none, and Track Properties has inteng's four boxes only
+		TrackRidersWriteFn ridersWriteFn = nullptr;
 
 		std::string Number(size_t n)
 		{
@@ -283,6 +285,12 @@ namespace host
 		poseFn = fn;
 	}
 
+	void TrackEdit_UseRiders(TrackRidersReadFn readFn, TrackRidersWriteFn writeFn)
+	{
+		ridersReadFn = readFn;
+		ridersWriteFn = writeFn;
+	}
+
 	void TrackEdit_UseTurn(TrackTurnFn fn)
 	{
 		turnFn = fn;
@@ -408,6 +416,21 @@ namespace host
 			action->changed = true;
 		}
 
+		// AVPX'S RIDERS (avpx_riders.h): the Track Properties tick, written now that the object holds its track (a track object AvPx carries riders on must have one),
+		// only when it changed. Refused: the editing goes on, as for the track
+		if (ridersWriteFn && loaded.ridersOffered && loaded.carriesRiders != loaded.ridersInLevel)
+		{
+			std::string why;
+
+			if (!ridersWriteFn(file, ed->id, loaded.carriesRiders, &why))
+			{
+				action->words = "Stop Track Edit: Carries riders (AvPx) could not be written, the editing goes on: " + why;
+				return false;
+			}
+
+			action->changed = true;
+		}
+
 		// ... and the object takes the pose the track has at its timer start (FUN_004eff90 0x4effba, FUN_004f0870 writing the object's matrix and place): its record in the level now says so
 		if (poseFn && !loaded.track.sections.empty())
 		{
@@ -456,6 +479,13 @@ namespace host
 		if (!Load(file, &now, &loaded, action))
 		{
 			return false;
+		}
+
+		// AvPx's riders, as the level holds them now (avpx_riders.h): kept with the track from here on, and written when it is let go
+		if (ridersReadFn)
+		{
+			ridersReadFn(file, objectId, &loaded.ridersOffered, &loaded.ridersInLevel);
+			loaded.carriesRiders = loaded.ridersInLevel;
 		}
 
 		// inteng loads the track with FUN_004f0490 run on it (FUN_004eff90 0x4f01d2, its third argument 0 for Edit Track): the track is turned and moved so that it starts at the object's place and turn,
@@ -599,7 +629,8 @@ namespace host
 
 		case 0x527:   // Properties > Track
 			action->prompt = TrackPrompt::TrackFlags;
-			action->promptDefault = FlagLetters(loaded.track.flags);
+			action->promptDefault = FlagLetters(loaded.track.flags) + (loaded.ridersOffered && loaded.carriesRiders ? "R" : "");   // R: Carries riders (AvPx)
+			action->ridersOffered = loaded.ridersOffered;
 			action->words = "Track Properties: type the letters of the flags that are on";
 			return;
 
@@ -820,6 +851,7 @@ namespace host
 		}
 
 		uint32_t bits = 0;
+		bool riders = false;   // R: Carries riders (AvPx), not a bit of the track's flags (Steam's game never sees it: avpx_ride.h)
 
 		for (char ch : typed)
 		{
@@ -829,18 +861,29 @@ namespace host
 			case 'P': bits |= 2; break;
 			case 'B': bits |= 4; break;
 			case 'S': bits |= 8; break;
+			case 'R':
+				if (!loaded.ridersOffered)
+				{
+					action->words = "Track Properties: only a track object carries riders (AvPx): a placed object whose strategy is a Track Object (kind 72 or 80)";
+					return;
+				}
+
+				riders = true;
+				break;
 			case '0': case ' ': case 'N': break;
 			default:
-				action->words = "Track Properties: the letters are L (Loop Track), B (Loop back and forth), P (Playing at start), S (Use Track Smoothing), or 0 for none";
+				action->words = std::string("Track Properties: the letters are L (Loop Track), B (Loop back and forth), P (Playing at start), S (Use Track Smoothing)") +
+					(loaded.ridersOffered ? ", R (Carries riders (AvPx))" : "") + ", or 0 for none";
 				return;
 			}
 		}
 
 		TrackData_SetFlags(&loaded.track, bits);
+		loaded.carriesRiders = loaded.ridersOffered && riders;
 
 		if (Store(file, ed, loaded, action))
 		{
-			action->words = "Track Properties: flags " + FlagLetters(bits);
+			action->words = "Track Properties: flags " + FlagLetters(bits) + (loaded.carriesRiders ? ", Carries riders (AvPx): written at Stop Track Edit" : "");
 		}
 	}
 

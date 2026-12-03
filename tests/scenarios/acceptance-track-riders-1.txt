@@ -1,0 +1,54 @@
+# ACCEPTANCE (Vasquez 2026-12-02, Bishop's order on the owner's goal: "a dropship or APC arriving with AvPx players aboard, carried by a track object, while AvP
+# players walk"; his ruling: only track objects a mapper flags in Open Inteng carry riders, AvPx only), PART 1 of 2. TRACK PROPERTIES' FIFTH BOX, "Carries
+# riders (AvPx)" (avpx_ride.h): on a track object (a placed object whose strategy is a Track Object, kind 72 or 80) Track Properties has it under inteng's four;
+# ticked, Ok, and Stop Track Edit writes one AVPXRIDE record (Frost's version 1, AvP-docs review/avpxride-record-frost.md) in the level's AVPXDATA. The object's
+# info lines say "Carries riders (AvPx)" after "Has Track". Mode > Save writes the level (here, a level the harness opened, as a copy: the editor's
+# edited\Riders52-edited.rif), and that file holds the record, byte for byte the one Frost's golden writer makes (riders/check-riders.js). Part 2 opens that
+# file again. On a private copy of Area52, whose 38 track objects are all strategy 80 (Frost's count): VIDEO obs01, object #638, row 774 of the object list
+# (from 0, the level's own order).
+# RED (bishop-int 53533fca, before the box): Track Properties has four boxes, so click-check 5 fails, and no record is written.
+# timeout 900
+# changes-data
+screen Object Placement
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Area52.RIF "{exedir}maps" "Riders52"
+start-args "{exedir}maps\Riders52.rif"
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Riders52-edited.rif" "{exedir}AVP_OpenInteng\edited\Riders52-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Object Placement
+expect-field-has level Riders52
+
+# ---- the track object, and its track
+select-row 774
+wait 400
+expect-field-has hierarchylines VIDEO obs01
+expect-field-has hierarchylines Has Track
+expect-field-not-has hierarchylines Carries riders (AvPx)
+item 0x36
+expect-screen Track Editing
+
+# ---- Track Properties: inteng's four boxes as its track's flags (L and P), and the fifth, not ticked; tick it, Ok
+item 0x527
+expect-dialog-kind form
+expect-dialog Track Properties
+expect-dialog-checks on,off,on,off,off
+picture 1
+click-check 5
+expect-dialog-checks on,off,on,off,on
+picture 2
+click-button Ok
+expect-no-dialog
+expect-status Carries riders (AvPx)
+expect-field-has hierarchylines Carries riders (AvPx)
+
+# ---- Stop Track Edit writes it; Object Placement's own Save (its Mode menu: Exit, Save, Acoustic Mode)
+item 0x51c
+expect-screen Object Placement
+expect-field-has hierarchylines Carries riders (AvPx)
+click-bar Mode > Save
+wait 3000
+expect-status Riders52-edited.rif
+picture 3
+
+# ---- the bytes of the file Save wrote: one AVPXRIDE record, the golden writer's for #638 "VIDEO obs01"
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Riders52-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}riders\check-riders.js" 1 638 VIDEO obs01

@@ -59,6 +59,13 @@ namespace host
 		TrackData track;
 		std::vector<TrackSound> sounds;
 		bool had = false;
+
+		// AvPx's riders (avpx_riders.h), read when the editing starts (track_editor.h TrackEdit_UseRiders): ridersOffered when the object is a track object AvPx can
+		// carry riders on, carriesRiders the Track Properties tick as edited, ridersInLevel as the level holds it. Kept in memory with the track, and written when
+		// the track is let go (Stop Track Edit), as the track's own flags are.
+		bool ridersOffered = false;
+		bool carriesRiders = false;
+		bool ridersInLevel = false;
 	};
 
 	TrackEditResult TrackLoad(OpenLevelFile *file, uint8_t const *id, TrackLoaded *loaded);
