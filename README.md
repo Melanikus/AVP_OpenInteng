@@ -199,6 +199,7 @@ An animation baked in Blender becomes a set of **track objects** that move toget
 
 ## Where to read next
 
+- `docs/BUILD-GUIDE.md`: how to build this years from now, as safely as we know how, when the tools and libraries we used have moved on.
 - `docs/TAKING-OVER.md`: how to pick this up with nobody to ask. What each check proves, and what to do when a tool is gone.
 - `CODING-STANDARD.md`: the rules every change follows.
 - `docs/avpx-files.md`: every AvPx file the editor compiles, and why.
