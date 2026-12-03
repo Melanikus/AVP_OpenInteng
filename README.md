@@ -62,8 +62,8 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
 ## Where to read next
 
 - `AGENTS.md`: notes for an AI working in this repository: how it builds, the design facts that keep it working, and safety.
-- `docs/USER-GUIDE.md`: using the editor: its settings, opening a level with "Open with", your own videos and textures, and animated objects
-  from Blender (the track import).
+- `docs/USER-GUIDE.md`: using the editor: its settings, opening a level with "Open with", your own videos and textures, animated objects
+  from Blender (the track import), and the AvPx-only tools (water, waterfalls, rain, riders).
 - `docs/BUILD-GUIDE.md`: how to build this years from now, as safely as we know how, when the tools and libraries we used have moved on,
   and what each check proves.
 - `docs/avpx-files.md`: every AvPx source file the editor compiles, the ones it leaves out, and why.

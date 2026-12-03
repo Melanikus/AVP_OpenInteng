@@ -142,3 +142,18 @@ An animation baked in Blender becomes a set of **track objects** that move toget
     such a figure, and less once each part's track is over half a block (0.5 MB, about 3.2 minutes of that part at 15 keys a second):
     then no two share a block, so 40 such parts need 40 free blocks. `--pool-free-mib` gives the exact answer.
 - `anim.json` is read as hostile input: its size, depth, strings and counts all have bounds, and every number is checked before use.
+
+## AvPx-only tools
+
+Some tools write things that only AvPx, the modern port of the game, uses. Their menu items end in "(AvPx)". What they make is kept in a
+block of the level file that is AvPx's own (`AVPXDATA`): Steam's AvP keeps that block as plain bytes and never reads it, so the level still
+plays there, only without these.
+
+| Tool | Where | What it does |
+|---|---|---|
+| Water surface | Object Placement: **Create > Water Surface (AvPx)** | Makes a 4 m by 4 m water surface ahead of the view, a metre below it, and opens the picture grid to choose its look (AvPx's five stock waters first, then the level's own pictures, then the game's other ones). Esc keeps the first picture; Ctrl+Z undoes a pick. Its handles move and resize it. |
+| Waterfall | Object Placement: **Create > Waterfall (AvPx)** | Makes a falling curtain of water. |
+| Water options | Object Placement: **Water Options (AvPx) > Water Options...** | The selected water surface's or waterfall's picture and settings, and whether the water shows while editing. |
+| Rain | Strategy Data, the module flags page: **Add Flag > Rain (AvPx)** | Rain falls inside each ticked module (room). Its window sets the rain's intensity and its wind. **Remove Flag > Rain (AvPx)** takes it off, and **View Flag > Rain (AvPx)** shows in the 3D view where the drops land. |
+| Rain everywhere, one wind | Strategy Data: **Rain (AvPx) > Every room...** and **Wind on every rain room...** | Rain in every room at once, and the first raining room's wind given to every room that rains. |
+| Riders | Track Editing: **Properties > Track**, the fifth box, **Carries riders (AvPx)** | Players standing on that moving track object ride it: carried along and turned with it. |
