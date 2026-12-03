@@ -27,7 +27,7 @@ Nothing here is a rule. It's what worked, and why.
 - **You need your own copy of the game** to use the editor. Rebellion's levels, sounds and videos are not in this repository. The editor
   reads them from the game's folder (the one that holds `avp_rifs`).
 
-## 2. What was pinned, on 2026-12-02 (main at f507193)
+## 2. What was pinned, as of 2026-12-02
 
 Everything the build takes from outside is pinned by an exact version and a hash. This is what each pin was on the day this was written.
 Check what your copy says: these files are the source of truth, and this table is only their summary.
@@ -52,6 +52,9 @@ Check what your copy says: these files are the source of truth, and this table i
 
 These are the steps our CI ran (`.github/workflows/build.yml`), written out so you can run them by hand on any Windows machine.
 
+**What the machine needs:** Windows, Git, Visual Studio 2026 with "Desktop development with C++", PowerShell 7 (`pwsh`, for the
+scripts), and Node.js (for the checks and the generated files in `tools/`, not for the build itself).
+
 1. **Get the code at one commit, with the game's code at its pinned commit:**
    `git clone https://github.com/Melanikus/AVP_OpenInteng.git`, then `git submodule update --init` inside it. Check that `avpx` is at
    the commit `git ls-tree HEAD avpx` names.
@@ -63,14 +66,14 @@ These are the steps our CI ran (`.github/workflows/build.yml`), written out so y
    - `bootstrap-vcpkg.bat -disableMetrics`
    - `vcpkg install --triplet x86-windows --x-manifest-root=avpx --x-install-root=<a folder> --disable-metrics`. vcpkg downloads
      each library's SOURCE, checks it against the SHA-512 in its port, and builds it.
-4. **Build the editor:**
+4. **Build the editor**, from a Visual Studio developer prompt (or find MSBuild with `vswhere`, as `build.yml` does):
    ```
    MSBuild win32\VS2026\AVP_OpenInteng.vcxproj /m /p:Configuration=Release /p:Platform=Win32 ^
      /p:VcpkgManifestInstall=false /p:VcpkgApplocalDeps=false /p:VcpkgInstalledDir=<the folder from step 3>/ /p:VcpkgTriplet=x86-windows ^
      /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false /nodeReuse:false
    ```
    The program is `win32\VS2026\Win32\Release\AVP_OpenInteng.exe`. Note its SHA-256.
-5. **Run the unit tests:** `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
+5. **Run the unit tests** in `pwsh`: `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
    C++ test programs, each built from a `tests/*.cpp` and its `.args` file.
 6. **The first real test:** put the editor in `<your game>\Tools\`, open a stock level, save it without changing anything, and compare the
    saved file with the original. Don't expect every byte to match: the game's own writer, which the editor uses, updates some stamps on
@@ -131,7 +134,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
 | `checks.yml`: The AvPx pin (`tools/check-pin.sh`) | The pin is a commit on `avpx_main`, every check GitHub ran on it is green (AvPx's required ones among them), and it's newer than the last pin unless it's a stated revert. |
 | `checks.yml`: inteng's menus are what their two files make | `src/host/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
 | `checks.yml`: Every program is built with the one compiler | `tools/check-msvc-pin.js`: every project that ships uses `msvc-pin.props`. |
-| `rebuild-check.yml`: Rebuild a commit's release programs | A release's programs, built again on a fresh machine, compared byte for byte with the release's own (`tools/check-binaries.js`). The one exception it allows (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
+| `rebuild-check.yml`: Rebuild a commit's release programs | It rebuilds a release's programs on a fresh machine, with the release's own steps, and records each one's SHA-256. It scans and compares nothing itself: the byte-for-byte comparison with the release's own programs is then run by hand (`node tools/check-binaries.js same`). Its one allowed exception (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
 | `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's full library scan of the pin passed less than 24 hours before (`tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
 
 ## 5. Staying safe while you work on it
@@ -163,7 +166,7 @@ These are the habits that kept our players safe. Use them as you see fit.
   the tool; the generated file is never edited by hand.
 - `tests/`: the unit tests, and `drive_scenario`, which drives the real editor hidden, clicks, and reads the screen.
 - `tools/`: plain JavaScript (no packages) and PowerShell helpers, each saying what it does at its top. `tools/track-import/` turns
-  Blender animations into track objects (see the README).
+  Blender animations into track objects (see `docs/USER-GUIDE.md`).
 - `.github/workflows/`: how CI built (`build.yml`), checked (`checks.yml`, `rebuild-check.yml`) and released (`release.yml`) it,
   written in plain words.
 

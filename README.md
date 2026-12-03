@@ -14,8 +14,8 @@ inteng's quoted words stay Rebellion's. See `License.txt`.
 
 ## Status
 
-**Pre-release.** Its home is https://github.com/Melanikus/AVP_OpenInteng, a public repository. The first release is `v1.0.0-alpha.0`
-(2026-11-18).
+**Pre-release.** Its home is https://github.com/Melanikus/AVP_OpenInteng, a public repository. Every release, newest first, with what
+it changed: https://github.com/Melanikus/AVP_OpenInteng/releases (the first was `v1.0.0-alpha.0`, 2026-11-18).
 
 ## Setting up
 
@@ -59,6 +59,7 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
 
 ## Where to read next
 
+- `AGENTS.md`: notes for an AI working in this repository: how it builds, the design facts that keep it working, and safety.
 - `docs/USER-GUIDE.md`: using the editor: its settings, opening a level with "Open with", your own videos and textures, and animated objects
   from Blender (the track import).
 - `docs/BUILD-GUIDE.md`: how to build this years from now, as safely as we know how, when the tools and libraries we used have moved on,
@@ -66,9 +67,9 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
 - `CODING-STANDARD.md`: the rules every change follows.
 - `License.txt`: Rebellion's terms, the notices of the code that came after, and ours (MIT).
 
-## Rules this project keeps
+## How this project was kept
 
-1. **Security first.** Nothing merges without passing every scan. A finding is fixed, never hidden.
+1. **Security first.** Nothing merged without passing every scan, and a finding was fixed, never hidden.
 2. **Built to be picked up decades from now.** Plain-language comments, everything pinned, rebuildable on a clean machine.
 3. **Input is hostile.** A level file from anyone is checked before it's trusted. The editor writes only the file you pick, plus one
    backup of it, and a copy of a level file you open with it in its own data folder ("Open with", in the user guide). It never uses a name from
