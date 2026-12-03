@@ -21,10 +21,21 @@ GitHub's API, and refuses the release unless all of these hold:
   take hours (Bishop 2, 2026-11-22).
 There is no severity threshold here because there is none in AvPx's run: ANY finding fails its job. Anything GitHub won't answer is a refusal.
 
-HOW A RUN GETS ONTO THE PIN (docs/TAKING-OVER.md, "Before a release"): a hand-started workflow runs on a branch's or a tag's newest commit, and
-the pin is often older than avpx_main, so the one making the release puts a tag editor-pin/<the pin> on the pin in Melanikus/AvP and starts
-AvPx's Snyk workflow on that tag (gh workflow run snyk.yml --repo Melanikus/AvP --ref editor-pin/<the pin>). The tag's name isn't checked:
-head_sha is the proof, and a run started on avpx_main when its newest commit is the pin proves the same. The run uses the pin's own snyk.yml.
+HOW A RUN GETS ONTO THE PIN. A pull request or a push into avpx_main scans AvPx's libraries only when a library file changed, so the pin's
+own record usually shows that job skipped. So before every release a full scan is started by hand on the pin itself:
+  1. The pin: git ls-tree <the commit to release> avpx, its third field.
+  2. A tag on it in Melanikus/AvP, because a hand-started workflow runs on a branch's or a tag's newest commit, and the pin is often older
+     than avpx_main: git tag editor-pin/<the pin> <the pin> in an AvPx clone, then git push origin editor-pin/<the pin>. The tag starts
+     nothing (AvPx's workflows run on pushes to avpx_main only). If an earlier release already put that tag there, use it again.
+  3. Start AvPx's Snyk workflow on it, and wait for it to pass: gh workflow run snyk.yml --repo Melanikus/AvP --ref editor-pin/<the pin>.
+     The tag's name isn't checked: head_sha is the proof, and a run started on avpx_main when its newest commit is the pin proves the same.
+     The run uses the pin's own snyk.yml.
+  4. Then the release, within 24 hours of that run's start. The draft's job asks again, so if the release's approvals take it past 24
+     hours, start the workflow on the pin again, and the release again.
+If AvPx's run is red, a library at the pin has a known vulnerability, or its scan couldn't run: fix it in AvPx and move the pin to the fixed
+commit; never release around it. If the pin's own snyk.yml can't scan the libraries in full when started by hand (an older one with no
+"Build the vcpkg libraries" job, or no workflow_dispatch), no run can pass this gate and the release stops: that is the right failure. Move
+the pin to an AvPx commit whose snyk.yml does. Never weaken this gate, and never accept a scan of another commit in place of the pin's.
 
 Use: . ./tools/sca-gate.ps1; Assert-AvpxLibraryScan -Repository <owner/name of this repository> -Commit <the 40-letter commit being released>
 It writes what it found and gives back the run it took; any refusal is thrown, as "REFUSED: <why>". tools/sca-gate-test.ps1 is its test.
@@ -133,7 +144,7 @@ function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
 
     if ($runs.Count -eq 0)
     {
-        Stop-ScaGate "AvPx's Snyk workflow has never been started by hand on the pin $pin, so its libraries have no full scan. Start it there (docs/TAKING-OVER.md, Before a release), wait for it to pass, then release"
+        Stop-ScaGate "AvPx's Snyk workflow has never been started by hand on the pin $pin, so its libraries have no full scan. Put a tag editor-pin/$pin on it in $($script:AvpxRepository) and start the workflow there (gh workflow run snyk.yml --repo $($script:AvpxRepository) --ref editor-pin/$pin), wait for it to pass, then release"
     }
 
     foreach ($run in $runs)
@@ -190,7 +201,7 @@ function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
     {
         if (@($jobs | Where-Object { $_[0] -ceq $needed }).Count -eq 0)
         {
-            Stop-ScaGate "run $id of AvPx's Snyk workflow has no job '$needed', so it isn't a full scan of the libraries (the pin's snyk.yml may be older than that job: docs/TAKING-OVER.md says what to do): $link"
+            Stop-ScaGate "run $id of AvPx's Snyk workflow has no job '$needed', so it isn't a full scan of the libraries (the pin's snyk.yml may be older than that job: move the pin to an AvPx commit whose snyk.yml has it, as no other commit's scan stands in for the pin's): $link"
         }
     }
 
@@ -208,7 +219,7 @@ function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
 
     if ($age.TotalHours -ge $script:ScanMostHours)
     {
-        Stop-ScaGate "the newest full scan of the pin's libraries (run $id) started $hours hours ago, at $started; a release needs one under $($script:ScanMostHours) hours old. Start AvPx's Snyk workflow on the pin again (docs/TAKING-OVER.md, Before a release): $link"
+        Stop-ScaGate "the newest full scan of the pin's libraries (run $id) started $hours hours ago, at $started; a release needs one under $($script:ScanMostHours) hours old. Start AvPx's Snyk workflow on the pin again (gh workflow run snyk.yml --repo $($script:AvpxRepository) --ref editor-pin/$pin), then release within $($script:ScanMostHours) hours of its start: $link"
     }
 
     Write-Host "AvPx's libraries at the pin $pin were scanned in full by run $id, started at $started ($hours hours ago), and every one of its $($jobs.Count) jobs passed: $link"

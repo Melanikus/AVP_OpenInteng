@@ -94,7 +94,7 @@ jobs:
 
   # AvPx'S LIBRARY SCAN OF THE PIN (Vasquez 2026-11-22, Bishop 2's order; Tao 1). The zip ships the libraries AvPx builds at the commit avpx/
   # is pinned to, so nothing is built until AvPx's own Snyk workflow has scanned that very commit in full, passed, and started less than 24
-  # hours ago. tools/sca-gate.ps1 says what it proves, and docs/TAKING-OVER.md ("Before a release") how that run is started. The draft's job
+  # hours ago. tools/sca-gate.ps1 says what it proves, and how that run is started (its header, "HOW A RUN GETS ONTO THE PIN"). The draft's job
   # asks the same gate again, just before the draft is made.
   sca:
     name: Check AvPx's library scan of the pin
@@ -704,7 +704,7 @@ jobs:
 
       # The job sca's gate, asked again here, after the owner's approvals, which can take hours (Bishop 2, 2026-11-22): the draft is made only
       # while the full scan of the pin's libraries is under 24 hours old, as the step above re-checks main's tip. If it has aged, start AvPx's
-      # Snyk workflow on the pin again (docs/TAKING-OVER.md, Before a release) and run the release again. The token only reads here too.
+      # Snyk workflow on the pin again (tools/sca-gate.ps1 says how) and run the release again. The token only reads here too.
       - name: Refuse unless AvPx's libraries at the pin were scanned in full, passed, under 24 hours ago (asked again)
         shell: pwsh
         env:
