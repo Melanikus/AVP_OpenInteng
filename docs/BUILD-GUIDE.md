@@ -17,8 +17,13 @@ Nothing here is a rule. It's what worked, and why.
 - It compiles the game's own code, from **AvPx** (github.com/Melanikus/AvP, branch `avpx_main`), which sits in `avpx/` as a git submodule
   pinned to one commit. So the editor reads and writes levels exactly as the game does.
 - It's a 32-bit Windows program (`Win32`), built with Microsoft's C++ compiler (MSVC), drawing with Direct3D 9.
-- **Licences:** the game's code is Rebellion's (non-commercial use, with their credit kept). This editor's own code is MIT. Barry Duncan's
-  Smacker video libraries are LGPL 2.1. Every licence is in `License.txt` and `notices/`.
+- **Licences, and where each one is:**
+  - The game's code is Rebellion's (non-commercial use, with their credit kept), and this editor's own code is MIT: both in `License.txt`.
+  - Barry Duncan's Smacker and Bink video libraries are LGPL 2.1: their `COPYING` files are in `avpx/dependencies/`.
+  - The libraries vcpkg builds (OpenAL Soft, fmt, ENet, pthreads, mlkem-native, mldsa-native, D3DX9) carry their own licences in their
+    sources. vcpkg installs each one as `share/<library>/copyright` in its install folder, and a release zip's `licences` folder carries
+    the licence of each library it ships (`release.yml` picks them).
+  - `notices/` was meant to gather all of these in one place. On 2026-12-02 that was still a to-do.
 - **You need your own copy of the game** to use the editor. Rebellion's levels, sounds and videos are not in this repository. The editor
   reads them from the game's folder (the one that holds `avp_rifs`).
 
@@ -41,7 +46,7 @@ Check what your copy says: these files are the source of truth, and this table i
 | D3DX9 (Microsoft's DirectX 9 helper library) | the version vcpkg's baseline gives (`dxsdk-d3dx`) | `avpx/vcpkg.json` |
 | libsmackerdec, libsmackerenc, libbinkdec (Barry Duncan's video code) | kept as source in the AvPx repository | `avpx/dependencies/` |
 | Each CI step's outside action | a full commit hash, with its version in a comment | `.github/workflows/*.yml` |
-| inteng's menus (read out of inteng.exe) | each data file by SHA-256 | `docs/inteng/*.json`, checked by `tools/make-inteng-menus.js` |
+| inteng's menus (read out of inteng.exe) | two files by SHA-256: `inteng-menus.json` (`kMenusSha256`) and `inteng-menus-built.json` (`kBuiltSha256`). `menu-status.json` is read but not hashed. | `docs/inteng/`, checked by `tools/make-inteng-menus.js` |
 
 ## 3. Building it, step by step
 
@@ -68,7 +73,9 @@ These are the steps our CI ran (`.github/workflows/build.yml`), written out so y
 5. **Run the unit tests:** `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
    C++ test programs, each built from a `tests/*.cpp` and its `.args` file.
 6. **The first real test:** put the editor in `<your game>\Tools\`, open a stock level, save it without changing anything, and compare the
-   saved file with the original, byte for byte. If they match, the editor and the game read and write levels the same way. Everything else
+   saved file with the original. Don't expect every byte to match: the game's own writer, which the editor uses, updates some stamps on
+   save (each object's version stamp in its `OBJHEAD1` chunk, for one). Any other difference is worth explaining. When only those stamps
+   differ, the editor and the game read and write levels the same way. Everything else
    builds on that.
 
 ## 4. When a pin no longer works (for you, and for your AI)
@@ -103,8 +110,10 @@ answering rather than a step to skip. How you answer it is up to you and the per
 
 **A scanning service is gone** (we used Snyk to check our code and libraries, and VirusTotal for our released programs):
 - What they proved: no known flaw pattern in our code, no known-vulnerable library on release day, and zero antivirus findings on what we
-  shipped. Whatever does the same in your time will serve. If nothing does, building everything from source yourself is the next best
-  thing.
+  shipped. Whatever does the same in your time will serve.
+- For a build you run yourself, building everything from source is a fair answer when no such service exists.
+- A build you hand to other people is different: they'll run it trusting you. Before handing one out, we'd find something that proves
+  what our scans proved (zero findings was our bar), and if nothing can, we wouldn't hand it out.
 
 **Direct3D 9 is gone** (it's Microsoft's, and already old in 2026):
 - The editor draws only through the game's own renderer. A translation layer from Direct3D 9 to a newer graphics API is the likely road;
