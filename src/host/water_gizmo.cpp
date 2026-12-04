@@ -37,6 +37,7 @@
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
 #include "dialogs.h"            // Dialogs_Form: the surface's own window
 #include "water_surface_gizmo.h"
+#include "water_look_game.h"    // WaterLookGame_Held: the water as AvPx holds and draws it (added 2026-12-04 for the AvP port)
 #include "world_overlay.h"
 
 namespace
@@ -256,6 +257,34 @@ namespace
 		}
 
 		return t;
+	}
+
+	// The surface at index AS AvPx DRAWS IT (added 2026-12-04 for the AvP port): what AvPx holds with the box and height of the level's record once trimmed.
+	// AvPx leaves out a surface its rules refuse, so its list and the level's can differ in length and order: it is found by its place, not its number.
+	// False when AvPx holds none there
+	bool HeldFor(int32_t index, host::WaterLookGameSurface *out)
+	{
+		if (index < 0 || index >= (int32_t)surfaces.size())
+		{
+			return false;
+		}
+
+		host::WaterSurface const t = Trimmed(surfaces[(size_t)index]);
+		std::vector<host::WaterLookGameSurface> held;
+		int32_t falls = 0;
+
+		host::WaterLookGame_Held(&held, &falls);
+
+		for (host::WaterLookGameSurface const &h : held)
+		{
+			if (h.xMin == t.xMin && h.zMin == t.zMin && h.xMax == t.xMax && h.zMax == t.zMax && h.y == t.y)
+			{
+				*out = h;
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	bool OnPlacement()
@@ -943,6 +972,32 @@ bool WaterGizmo_SetFour(int32_t const four[4])
 	undoAfter = made;
 	last = "four";
 	Say(Name(index) + ": " + FourWords(made) + " (Ctrl+Z takes it back)");
+	return true;
+}
+
+std::string WaterGizmo_CurrentName()
+{
+	Refresh();
+	return OnPlacement() && current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent() ? Name(current) : std::string();
+}
+
+bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade)
+{
+	Refresh();
+
+	host::WaterLookGameSurface held = {};
+
+	if (!OnPlacement() || SomethingElseIsCurrent() || !HeldFor(current, &held))
+	{
+		return false;
+	}
+
+	*square = held.square;
+	*tilesX = held.tilesX;
+	*tilesZ = held.tilesZ;
+	*swell = held.swellSpeed;
+	*spread = held.rippleSpread;
+	*fade = held.rippleFade;
 	return true;
 }
 

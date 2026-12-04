@@ -7,14 +7,19 @@
 // - "Pick texture...": the selected one's picture, picked by seeing the pictures (water_picture_grid.h, the grid Create shows too); the window comes back after;
 // - "Show every water surface and waterfall": ticked, they are drawn; unticked, none is (on Object Placement and Strategy Data, the modes that draw it) until it
 //   is ticked again or the editor is opened again (Vasquez's water_look.h does the drawing side; nothing here saves it);
-// - Close. Esc closes it too; a tick or an untick has already taken effect by then.
+// - Apply and Close (below). Esc closes it too; a tick or an untick has already taken effect by then.
 // - THE SELECTED WATER SURFACE'S FOUR (added 2026-12-04 for the AvP port; AVPXWATR version 2, avpx_water.h): its quad size (how far apart its corners are
-//   on the card, 100 to 1000 units), its ripple spread and ripple fade (how fast its rings spread and fade), and its swell speed (how fast its two waves
-//   run), each of the last three 25 to 400 percent of stock water's. 0 in a box is stock water's own. A box still showing what the surface holds keeps it
-//   as it is, even a number past those bounds (AvPx holds it within them); anything else typed must be 0 or within them, or nothing is written and the
-//   window opens again as typed. CLOSE writes them when one changed (through the game's loader, one step of Ctrl+Z, the words on the status line); Esc
-//   writes none. With a waterfall selected, or nothing, the boxes are off. All four 0 makes the surface's record version 1 again, the one an AvPx from
-//   before version 2 draws; any other is version 2, which such an AvPx leaves out.
+//   on the card, 100 to 1000 mm), its ripple spread and ripple fade (how fast its rings spread and fade), and its swell speed (how fast its two waves
+//   run), each of the last three 25 to 400 percent of stock water's. The boxes show the numbers IN USE (stock's 500, 100, 100, 100 for what the record
+//   keeps as 0; never 0 or blank: asked for on 2026-12-04, "set the defaults"), each box's range beside it. A box still showing what the surface holds keeps
+//   it as it is, even a number past those bounds (AvPx holds it within them); anything else typed must be within them (0 is taken as stock's too), or
+//   nothing is written and the window opens again as typed. Stock's number is kept as 0 in the record, so all four at stock's make it version 1 again,
+//   byte for byte the record an AvPx from before version 2 draws; any other is version 2, which such an AvPx leaves out.
+//   APPLY (its button, or Return; asked for on 2026-12-04: "let's add an apply button and make sure it's actually changing") writes them when a number in
+//   use changed, through the game's loader, one step of Ctrl+Z, and AvPx reads the level's water again at once (water_look.h WaterLook_FollowNow): the
+//   window stays open, showing the numbers now in use and, under the boxes, what AvPx draws ("AvPx draws it at squares of 250 mm: 1 x 1 tiles",
+//   then its waves' and its rings' pace), and the status line says the same. CLOSE is Apply and then closes; Esc writes none.
+//   With a waterfall selected, or nothing, the boxes and Apply are off.
 #pragma once
 
 void WaterOptions_Open();

@@ -1,9 +1,11 @@
 # WATER OPTIONS (AvPx)'S FOUR BOXES (added 2026-12-04 for the AvP port): the selected water surface's quad size, ripple spread, ripple fade and swell speed
 # (AVPXWATR version 2, src/host/avpx_water.h), typed in the window and written when Close is pressed. On stock Genshd1, opened from the run's own data copy
 # ({datadir}), at acceptance-water-surface's camera:
-# - a surface Create makes has its four at 0 (stock water's own) and is written as version 1; the window's four boxes show 0, and every part fits the window;
+# - a surface Create makes has its four at 0 (stock water's own) and is written as version 1; the window's four boxes show the numbers in use, stock's
+#   500 / 100 / 100 / 100 (changed 2026-12-04: never 0), each with its range beside it, and every part fits the window;
 # - a quad size past AvPx's bounds (50) is refused in words: nothing is written, and the window opens again as typed;
-# - the four typed (250, 150, 50, 200) and Close: written at once (one step of Ctrl+Z), and the saved copy holds them in a version 2 record (check-water.js);
+# - the four typed (250, 150, 50, 200) and Close (Apply, then closed): written at once (one step of Ctrl+Z), the status line says what AvPx draws, and the
+#   saved copy holds them in a version 2 record (check-water.js);
 # - Ctrl+Z takes them back: all four 0, and the saved copy's record is version 1 again, the one an AvPx from before version 2 draws;
 # - Esc writes none of the four.
 # RED on the editor before this change: the window has no boxes (dialogtext empty), and the state line has no waterfour.
@@ -31,9 +33,9 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field-has dialoglabels Quad size (units; 0: stock's 500, or 100 to 1000)
-expect-field-has dialoglabels Swell speed (%; 0: stock's, or 25 to 400)
-expect-field dialogtext 0|0|0|0
+expect-field-has dialoglabels Quad size (mm)|100 to 1000, stock 500
+expect-field-has dialoglabels Swell speed (%)|25 to 400, stock 100
+expect-field dialogtext 500|100|100|100
 expect-field dialogpast none
 picture 1
 # A QUAD SIZE PAST THE BOUNDS: refused in words, nothing written, the window again as typed
@@ -42,9 +44,9 @@ form-field 1 50
 click-button Close
 wait 300
 state
-expect-status Water Options (AvPx): not changed: the quad size is 0 (stock's) or 100 to 1000
+expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, stock 500
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 50|0|0|0
+expect-field dialogtext 50|100|100|100
 expect-field-same water
 expect-field waterfour 0 0 0 0 version 1
 # THE FOUR, TYPED, AND CLOSE: written as version 2, and saved so
@@ -56,7 +58,7 @@ click-button Close
 wait 300
 state
 expect-no-dialog
-expect-status Water surface 1: quad size 250 units, ripple spread 150%, ripple fade 50%, swell speed 200% (Ctrl+Z takes it back)
+expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 250 mm, 1 x 1 tiles; its waves at 200%, its rings spreading at 150% and fading at 50%
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterlast four
 picture 2
@@ -75,7 +77,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 0|0|0|0
+expect-field dialogtext 500|100|100|100
 form-field 2 400
 key Esc
 wait 300

@@ -13,11 +13,14 @@
 namespace host
 {
 	// A water surface as AvPx holds it (its tables, avpx_data.h): its box in the world's x and z, and its height; and how fast its rings spread and fade,
-	// in percent of stock's, as AvPx holds them (100 by default, 25 to 400: AVPXWATR version 2's; added 2026-12-04 for the AvP port)
+	// in percent of stock's, as AvPx holds them (100 by default, 25 to 400: AVPXWATR version 2's; added 2026-12-04 for the AvP port). Added the same day: the
+	// squares it is drawn in (its quad size, or bigger where the level's water together needed fewer tiles), its tiles across and along on the card, and how
+	// fast its waves run, in percent of stock's, as AvPx draws them
 	struct WaterLookGameSurface
 	{
 		int32_t xMin, zMin, xMax, zMax, y;
 		int32_t rippleSpread, rippleFade;
+		int32_t square, tilesX, tilesZ, swellSpeed;
 	};
 
 	void WaterLookGame_Give(bool shown, bool flat);                        // AvPx's R_SetEditorWater (renderer.h): the editor's water shown or hidden, and flat
@@ -34,4 +37,13 @@ namespace host
 	// AvPx's AvPxData_KeepLevelPicture: a picture the editor has just added to the level's list (its name as the list names it, the texture it was loaded as),
 	// known to AvPx's water from now on, so a water or a fall that takes it is drawn at once
 	void WaterLookGame_KeepPicture(std::string const &name, int32_t texture);
+
+	// THE GAME'S CLOCKS, READ ONLY, for the state line's measures of what AvPx draws (added 2026-12-04 for the AvP port): its waves' clock (CloakingPhase,
+	// 2048 steps a second as the game moves it), and the last frame's length (NormalFrameTime: 65536 is a second), the time the rings were last moved by
+	int32_t WaterLookGame_WaveClock();
+	int32_t WaterLookGame_FrameTime();
+	// Where a surface's waves stand at that clock, at its own pace in percent of stock's (AvPx's own sum, avpx_water_card.h SwellPhase, as its draw takes it)
+	long long WaterLookGame_SwellPhase(int32_t clock, int32_t percent);
+	// The newest ring still moving at the world's x, z (the game's pool): its radius and height; false when none is
+	bool WaterLookGame_RingAt(int32_t x, int32_t z, int32_t *radius, int32_t *height);
 }

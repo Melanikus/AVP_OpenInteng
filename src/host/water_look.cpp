@@ -40,6 +40,21 @@ namespace
 
 	std::string made = "none";   // waterrippled: the last ripple, or ripples, the editor made
 
+	// WHAT AvPx DRAWS, MEASURED (added 2026-12-04 for the AvP port: the four of Water Options were written and read again, and nothing was seen to change; the
+	// state line now says how the drawn water itself goes, so a check sees the view change, not only the record):
+	// - THE LAST DIP'S RING: where it is, and the game's own time it has been moved by since it was made (each frame's NormalFrameTime, added as the game's
+	//   HandleRipples moves it: 65536 is a second), so how fast it spreads and fades comes out of the ring itself at any frame rate;
+	int32_t const kRingStartRadius = 200;   // particle.cpp AddRippleAt: every ring starts this wide
+	bool dipFollowed = false;
+	int32_t dipX = 0, dipZ = 0;
+	long long dipTime = 0;
+	std::string dipLastSeen;   // the ring's pace the last frame it was seen ("; last seen after T ms, spreads S a second, fades F a second"), said once it's gone
+	// - THE WAVES' CLOCK, read at least a second of the wall clock apart: the last such stretch, from which each surface's waves are worked out at its own pace
+	//   as AvPx draws them (SwellPhase), in steps a second
+	bool clockSampled = false, clockStretch = false;
+	ULONGLONG sampleMs = 0, stretchMs = 0;
+	int32_t sampleClock = 0, stretchFrom = 0, stretchTo = 0;
+
 	// AVPX'S WATER FOLLOWS THE EDITS (Bishop's order, 2026-12-01, from Frost's proof: a surface made by Create drew 0 tiles until a mode change). AvPx reads
 	// a level's water surfaces and waterfalls when the level is loaded; the editor changes them in its own copy (Create, a drag, a picture, Ctrl+Z), and
 	// loads the level again only at a mode change. So once a change of the open level is seen (another level, a swap, or any edit: its Changes()), its
@@ -177,6 +192,36 @@ void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 	}
 
 	WaterLookGame_MoveRipples();   // the game's own frame does it (HandleParticleSystem); the editor's runs none of the game's HUD, so it is done here
+
+	// the time the rings have just been moved by, for the last dip's (waterdip); and the waves' clock, a stretch of at least a second at a time (waterswell)
+	if (dipFollowed)
+	{
+		dipTime += WaterLookGame_FrameTime();
+	}
+
+	ULONGLONG const nowMs = GetTickCount64();
+	int32_t const clock = WaterLookGame_WaveClock();
+
+	if (!clockSampled)
+	{
+		clockSampled = true;
+		sampleMs = nowMs;
+		sampleClock = clock;
+	}
+	else if (nowMs - sampleMs >= 1000)
+	{
+		clockStretch = true;
+		stretchMs = nowMs - sampleMs;
+		stretchFrom = sampleClock;
+		stretchTo = clock;
+		sampleMs = nowMs;
+		sampleClock = clock;
+	}
+}
+
+void host::WaterLook_FollowNow()
+{
+	FollowTheEdits();
 }
 
 void host::WaterLook_Press(int32_t x, int32_t y)
@@ -194,6 +239,11 @@ void host::WaterLook_Press(int32_t x, int32_t y)
 	{
 		WaterLookGame_Ripple(worldX, worldZ, kRippleHeight, spread, fade);
 		made = "dip " + std::to_string((long long)worldX) + " " + std::to_string((long long)worldZ);
+		dipFollowed = true;
+		dipX = worldX;
+		dipZ = worldZ;
+		dipTime = 0;
+		dipLastSeen.clear();
 	}
 }
 
@@ -272,4 +322,65 @@ void host::WaterLook_StateLine()
 
 	StateLine_Add("watersame", same ? std::string("yes") : "no (the level " + std::to_string((long long)read.surfaces.size()) + ", AvPx " +
 		std::to_string((long long)held.size()) + ")");
+
+	// WHAT AvPx DRAWS, MEASURED (added 2026-12-04 for the AvP port). waterheld: each surface AvPx holds, in its order, as it draws it ("<n> | square S tiles X
+	// by Z swell W spread P fade F | ...": its squares, its tiles on the card, its waves' and its rings' pace in percent of stock's)
+	std::string drawnAs = std::to_string((long long)held.size());
+
+	for (WaterLookGameSurface const &s : held)
+	{
+		drawnAs += " | square " + std::to_string((long long)s.square) + " tiles " + std::to_string((long long)s.tilesX) + " by " + std::to_string((long long)s.tilesZ) +
+			" swell " + std::to_string((long long)s.swellSpeed) + " spread " + std::to_string((long long)s.rippleSpread) + " fade " + std::to_string((long long)s.rippleFade);
+	}
+
+	StateLine_Add("waterheld", drawnAs);
+
+	// waterswell: the waves' clock over the last stretch of at least a second ("clock C a second", 2048 as the game moves it), then each surface's waves over
+	// that same stretch, at its own pace as AvPx draws them ("| 1: S a second | ..."); "not yet" before the first stretch
+	std::string swell = "not yet";
+
+	if (clockStretch && stretchMs > 0)
+	{
+		swell = "clock " + std::to_string(((long long)stretchTo - stretchFrom) * 1000 / (long long)stretchMs) + " a second";
+
+		for (size_t i = 0; i < held.size(); i++)
+		{
+			long long const steps = WaterLookGame_SwellPhase(stretchTo, held[i].swellSpeed) - WaterLookGame_SwellPhase(stretchFrom, held[i].swellSpeed);
+
+			swell += " | " + std::to_string((long long)i + 1) + ": " + std::to_string(steps * 1000 / (long long)stretchMs) + " a second";
+		}
+	}
+
+	StateLine_Add("waterswell", swell);
+
+	// waterdip: the last dip's ring, by the game's own time it has been moved by ("after T ms: radius R height H, spreads S a second, fades F a second"), "gone
+	// after T ms" once it has faded (or its place in the pool was taken), with its pace the last frame it was seen (a stock ring lives 2 s: a check that
+	// comes later still reads it), "none" before the first dip
+	std::string dip = "none";
+
+	if (dipFollowed)
+	{
+		int32_t radius = 0, height = 0;
+		long long const ms = dipTime * 1000 / 65536;
+
+		if (!WaterLookGame_RingAt(dipX, dipZ, &radius, &height))
+		{
+			dip = "gone after " + std::to_string(ms) + " ms" + dipLastSeen;
+		}
+		else
+		{
+			dip = "after " + std::to_string(ms) + " ms: radius " + std::to_string((long long)radius) + " height " + std::to_string((long long)height);
+
+			if (dipTime > 0)
+			{
+				std::string const pace = ", spreads " + std::to_string(((long long)radius - kRingStartRadius) * 65536 / dipTime) + " a second, fades " +
+					std::to_string(((long long)kRippleHeight - height) * 65536 / dipTime) + " a second";
+
+				dip += pace;
+				dipLastSeen = "; last seen after " + std::to_string(ms) + " ms" + pace;
+			}
+		}
+	}
+
+	StateLine_Add("waterdip", dip);
 }

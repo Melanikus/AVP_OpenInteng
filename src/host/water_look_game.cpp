@@ -7,6 +7,7 @@
 #include "dynblock.h"
 #include "particle.h"       // RIPPLE: the game's ripple, as its pool holds it
 #include "avp/avpx_data.h"  // AvPx's water tables and AvPxData_ReadWaterAgain (by its folder: src/host has an avpx_data.h of its own, the editor's)
+#include "avp/avpx_water_card.h"   // SwellPhase: a surface's waves at its own pace, AvPx's own sum (added 2026-12-04 for the AvP port)
 
 #include <limits.h>
 
@@ -19,6 +20,8 @@ extern void HandleRipples(void);
 extern void AddRippleAt(int x, int z, int amplitude, int spreadPercent, int fadePercent);   // particle.h, AvPx's ring on its own surfaces (2026-12-04)
 extern void R_SetEditorWater(bool shown, bool flat);       // avpx renderer.h (d3d_render.cpp)
 extern void R_EditorWaterDrawn(int *tiles, int *sheets);   // avpx renderer.h (d3d_render.cpp)
+extern int CloakingPhase;     // win95/io.cpp: the waves' clock, moved each frame by the frame's length (FrameCounterHandler)
+extern int NormalFrameTime;   // win95/io.cpp: the last frame's length, 65536 a second
 
 void host::WaterLookGame_Give(bool shown, bool flat)
 {
@@ -75,7 +78,8 @@ void host::WaterLookGame_Held(std::vector<WaterLookGameSurface> *surfaces, int32
 	{
 		AvPxWaterSurface const &surface = AvPxWaterSurfaces[s];
 
-		surfaces->push_back(WaterLookGameSurface{ surface.xMin, surface.zMin, surface.xMax, surface.zMax, surface.y, surface.rippleSpread, surface.rippleFade });
+		surfaces->push_back(WaterLookGameSurface{ surface.xMin, surface.zMin, surface.xMax, surface.zMax, surface.y, surface.rippleSpread, surface.rippleFade,
+			surface.square, surface.tilesX, surface.tilesZ, surface.swellSpeed });
 	}
 
 	*falls = AvPxFallCount;
@@ -84,4 +88,39 @@ void host::WaterLookGame_Held(std::vector<WaterLookGameSurface> *surfaces, int32
 void host::WaterLookGame_KeepPicture(std::string const &name, int32_t texture)
 {
 	AvPxData_KeepLevelPicture(name.c_str(), (int)texture);
+}
+
+int32_t host::WaterLookGame_WaveClock()
+{
+	return (int32_t)CloakingPhase;
+}
+
+int32_t host::WaterLookGame_FrameTime()
+{
+	return (int32_t)NormalFrameTime;
+}
+
+long long host::WaterLookGame_SwellPhase(int32_t clock, int32_t percent)
+{
+	return AvPxWaterCard::SwellPhase((int)clock, (int)percent);
+}
+
+bool host::WaterLookGame_RingAt(int32_t x, int32_t z, int32_t *radius, int32_t *height)
+{
+	bool found = false;
+
+	for (int i = 0; i < RippleStorageSize; i++)
+	{
+		RIPPLE const &ring = RippleStorage[i];
+
+		// the newest: a ring's radius only grows, so the one with the smallest radius at that place was made last
+		if (ring.Active && ring.X == x && ring.Z == z && (!found || ring.Radius < *radius))
+		{
+			*radius = (int32_t)ring.Radius;
+			*height = (int32_t)ring.Amplitude;
+			found = true;
+		}
+	}
+
+	return found;
 }

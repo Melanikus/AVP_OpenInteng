@@ -38,6 +38,12 @@ bool WaterGizmo_CurrentFour(int32_t four[4]);
 // and written: the current surface given these four, through the game's loader, with one step of Ctrl+Z; all four 0 makes its record version 1 again. The
 // words go to the status line. False when nothing was written (none current, the same four, or the write refused)
 bool WaterGizmo_SetFour(int32_t const four[4]);
+// Added 2026-12-04 for the AvP port, for Water Options' Apply: the current surface's name ("Water surface <n>", "" when none is current), and the current
+// surface AS AvPx DRAWS IT (water_look_game.h: what AvPx holds, found by the box and height the level's record has once trimmed to the level, as AvPx cuts
+// it): its squares, its tiles across and along, and its waves', rings' spread and rings' fade pace in percent of stock's; false when none is current or AvPx
+// doesn't draw it
+std::string WaterGizmo_CurrentName();
+bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade);
 bool WaterGizmo_Edit();                                      // Object > Edit: true when a current surface took it (its own window: its picture and repeat)
 bool WaterGizmo_Delete();                                    // Object > Delete: true when a current surface took it (taken away, or the words say why not)
 bool WaterGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a surface's cross took the press (nothing else picks)

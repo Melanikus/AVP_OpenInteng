@@ -12,6 +12,7 @@ namespace host
 		InDialog box;
 		std::function<void(int32_t, std::vector<std::string> const &)> boxDone;     // message, confirm, text
 		std::function<void(int32_t, std::vector<DialogWidget> const &)> formDone;   // form
+		int32_t formReturn = kDialogOk;   // the open form's answer for Return (its spec's returnAnswer)
 		ListPicker list;
 		std::function<void(int32_t)> listDone;
 		std::function<void(int32_t)> listRight;   // the list's right-click handler (inteng's list +0x6c, FUN_00476f70; FUN_00476d10 calls it with the row): the row's place in the rows given
@@ -233,6 +234,7 @@ namespace host
 		box.OpenForm(spec, screen, TextWidth);
 		boxDone = nullptr;
 		formDone = then;
+		formReturn = spec.returnAnswer;
 	}
 
 	// FUN_00475bf0 0x476403-0x476670: the rows are put in an ascending list by FUN_0053ed50 (a byte-by-byte comparison), each after the ones that are not above it. The same order,
@@ -372,7 +374,7 @@ namespace host
 			}
 			else if (key == kReturn)
 			{
-				Answered(kDialogOk);
+				Answered(box.Kind() == DialogKind::Form ? formReturn : kDialogOk);   // a form's own answer for it (its spec's returnAnswer: Ok unless it says)
 			}
 			else if (key == kEscape)
 			{

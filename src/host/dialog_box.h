@@ -81,6 +81,10 @@ namespace host
 		int32_t height = 200;
 		std::vector<DialogWidget> widgets;
 
+		// The answer the Return key gives: 3, Ok (kDialogOk, below), as every window has it, or one of its buttons' own (Water Options' Apply, which keeps the window
+		// open: on 2026-12-04 numbers were typed and Enter pressed, to see them). Added 2026-12-04 for the AvP port
+		int32_t returnAnswer = 3;
+
 		// Called after a combo's pick CHANGED, with the form's parts and the number of the combo (as the DLL's CBN_SELCHANGE handlers do): the parts may be changed in place (items, visibility, texts)
 		std::function<void(std::vector<DialogWidget> &, size_t)> onChange;
 
