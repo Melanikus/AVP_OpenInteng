@@ -624,6 +624,36 @@ static std::vector<std::string> Words(std::string const &line)
 	return words;
 }
 
+// The middle of an open form's n-th edit (from 1), from the state line's dialogfields ("field <x> <y> <w> <h>|...", in the form's order); false when there is no
+// such edit. form-field and click-field press there (moved here from form-field 2026-12-04 for the AvP port, when click-field came)
+static bool FieldMiddle(std::string const &fields, int wanted, int *x, int *y)
+{
+	size_t from = 0;
+	int index = 0;
+
+	while (from <= fields.size() && !fields.empty())
+	{
+		size_t const bar = fields.find('|', from);
+		std::vector<std::string> const parts = Words(fields.substr(from, bar == std::string::npos ? std::string::npos : bar - from));
+
+		if (++index == wanted && parts.size() >= 5)
+		{
+			*x = atoi(parts[1].c_str()) + atoi(parts[3].c_str()) / 2;
+			*y = atoi(parts[2].c_str()) + atoi(parts[4].c_str()) / 2;
+			return true;
+		}
+
+		if (bar == std::string::npos)
+		{
+			break;
+		}
+
+		from = bar + 1;
+	}
+
+	return false;
+}
+
 // The line from these words on, or the whole line when they are not in it (the substr of a find that fails throws std::out_of_range; Bishop 11-18)
 static std::string From(std::string const &line, char const *words)
 {
@@ -3200,47 +3230,52 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		AskState(s);
 
 		std::string const fields = Field(s->last, "dialogfields");
-		size_t from = 0;
-		int index = 0;
-		bool done = false;
-		int const wanted = atoi(w[1].c_str());
+		int x = 0, y = 0;
+		bool const done = FieldMiddle(fields, atoi(w[1].c_str()), &x, &y);
 
-		while (!done && from <= fields.size() && !fields.empty())
+		if (done)
 		{
-			size_t const bar = fields.find('|', from);
-			std::vector<std::string> const parts = Words(fields.substr(from, bar == std::string::npos ? std::string::npos : bar - from));
+			ClickWindow(s, x, y, false, false);
 
-			if (++index == wanted && parts.size() >= 5)
+			for (int i = 0; i < 70; i++)
 			{
-				ClickWindow(s, atoi(parts[1].c_str()) + atoi(parts[3].c_str()) / 2, atoi(parts[2].c_str()) + atoi(parts[4].c_str()) / 2, false, false);
-
-				for (int i = 0; i < 70; i++)
-				{
-					PostMessageW(s->editor.window, WM_KEYDOWN, VK_BACK, 1);
-					Sleep(8);
-				}
-
-				std::string const text = Rest(line, 2);
-
-				for (wchar_t const letter : Widen(text))
-				{
-					PostChar(s, letter);
-				}
-
-				done = true;
+				PostMessageW(s->editor.window, WM_KEYDOWN, VK_BACK, 1);
+				Sleep(8);
 			}
 
-			if (bar == std::string::npos)
-			{
-				break;
-			}
+			std::string const text = Rest(line, 2);
 
-			from = bar + 1;
+			for (wchar_t const letter : Widen(text))
+			{
+				PostChar(s, letter);
+			}
 		}
 
 		Sleep(150);
 		AskState(s);
 		Check(done, label + (done ? "" : " (no such edit in \"" + fields + "\")"));
+		return done;
+	}
+
+	// click-field <n>: in an open FORM, a click on the n-th edit (from 1, as form-field counts them) and nothing else: no Backspace, nothing typed (added
+	// 2026-12-04 for the AvP port: what a click in a box does to the number in it, before anything is typed)
+	if (verb == "click-field" && w.size() >= 2)
+	{
+		AskState(s);
+
+		std::string const fields = Field(s->last, "dialogfields");
+		int x = 0, y = 0;
+		bool const done = FieldMiddle(fields, atoi(w[1].c_str()), &x, &y);
+
+		if (done)
+		{
+			ClickWindow(s, x, y, false, false);
+		}
+
+		Sleep(150);
+		AskState(s);
+		Check(done, label + (done ? "" : " (no such edit in \"" + fields + "\")"));
+		PictureAfter(s, line);
 		return done;
 	}
 

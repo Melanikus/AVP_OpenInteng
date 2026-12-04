@@ -1,0 +1,81 @@
+# WATER OPTIONS (AvPx): A CLICK IN A BOX, AND A NUMBER TYPED THERE (added 2026-12-04 for the AvP port; asked after trying the window: "you can click in the
+# value boxes you have to use tab which sucks"). A click in a box gave it the focus, but the number in it stayed and what was typed went on after it: 250
+# typed in a box showing 100 made 100250, which Apply refuses. Now the focus coming to a box, by a click or by Tab, takes its number WHOLE (drawn lit): the
+# first letter typed replaces it, and Backspace empties it. On stock Genshd1, opened from the run's own data copy ({datadir}), at
+# acceptance-water-options-four's camera, a surface Create makes (the window opens on 500 / 100 / 100 / 100):
+# - opened, the first box has the focus, its number taken whole (dialogfocus "1 whole");
+# - a click in the third box: the focus there, whole; 250 typed is 250;
+# - Tab: the fourth box, whole; 50 typed is 50;
+# - a click in the second box and Backspace: empty; 75 typed is 75;
+# - a click in the first box: 39 typed, then Backspace takes one letter (3), and 00 more is 300 (only the first letter replaces);
+# - Apply writes 300 / 75 / 250 / 50 and closes the window.
+# RED on the editor before this change (c1b51fe7): the state line has no dialogfocus, and 250 typed after a click in the third box is 100250.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+expect-field waterfour 0 0 0 0 version 1
+# OPENED: THE FIRST BOX HAS THE FOCUS, ITS NUMBER WHOLE
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100
+expect-field dialogfocus 1 whole
+picture 1
+# A CLICK IN THE THIRD BOX: THE FOCUS THERE, WHOLE; 250 TYPED IS 250
+click-field 3
+expect-field dialogfocus 3 whole
+expect-field dialogtext 500|100|100|100
+type 250
+expect-field dialogfocus 3
+expect-field dialogtext 500|100|250|100
+# TAB: THE FOURTH BOX, WHOLE; 50 TYPED IS 50
+key Tab
+wait 200
+state
+expect-field dialogfocus 4 whole
+type 50
+expect-field dialogtext 500|100|250|50
+# A CLICK IN THE SECOND BOX AND BACKSPACE: EMPTY; 75 TYPED IS 75
+click-field 2
+expect-field dialogfocus 2 whole
+key Back
+wait 200
+state
+expect-field dialogfocus 2
+expect-field dialogtext 500||250|50
+type 75
+expect-field dialogtext 500|75|250|50
+# A CLICK IN THE FIRST BOX: ONLY THE FIRST LETTER REPLACES; BACKSPACE AFTER IT TAKES ONE LETTER
+click-field 1
+expect-field dialogfocus 1 whole
+type 39
+expect-field dialogtext 39|75|250|50
+key Back
+wait 200
+state
+expect-field dialogtext 3|75|250|50
+type 00
+expect-field dialogtext 300|75|250|50
+picture 2
+# APPLY WRITES THEM, AND THE WINDOW CLOSES
+click-button Apply
+wait 300
+state
+expect-no-dialog
+expect-field waterfour 300 75 250 50 version 2
