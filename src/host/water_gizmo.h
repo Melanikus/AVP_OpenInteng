@@ -32,6 +32,12 @@
 void WaterGizmo_Create();                                    // Object Placement's Create > Water Surface (AvPx)
 bool WaterGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current surface's picture, by the pictures themselves; false when none is current
 std::string WaterGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its look>" of the current surface, "" when none is
+// Water Options (AvPx), added 2026-12-04 for the AvP port: the current surface's four (AVPXWATR version 2, avpx_water.h: quad size, ripple spread, ripple
+// fade, swell speed; 0 is stock water's own) into four[], as the level holds them; false when no surface is current
+bool WaterGizmo_CurrentFour(int32_t four[4]);
+// and written: the current surface given these four, through the game's loader, with one step of Ctrl+Z; all four 0 makes its record version 1 again. The
+// words go to the status line. False when nothing was written (none current, the same four, or the write refused)
+bool WaterGizmo_SetFour(int32_t const four[4]);
 bool WaterGizmo_Edit();                                      // Object > Edit: true when a current surface took it (its own window: its picture and repeat)
 bool WaterGizmo_Delete();                                    // Object > Delete: true when a current surface took it (taken away, or the words say why not)
 bool WaterGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a surface's cross took the press (nothing else picks)
@@ -43,5 +49,5 @@ bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl);    // a key's first pr
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, AFTER GizmoScreen_Frame: the gizmo's lines (only while a surface is current)
 void WaterGizmo_AfterEyes();                                 // the frame's camera is in: the lines made again, AFTER GizmoScreen_AfterEyes (which sends none of its own)
 void WaterGizmo_AddOutlines(host::PickCamera const &camera, std::vector<host::TrackLine> *lines);   // Object Placement's world lines (editor_main.cpp AddSpecialMarkers)
-void WaterGizmo_StateLine();                                 // the harness's fields: water, watercurrent, watergizmo, waterlast, waterpoints (handles, and "pick <n>" crosses)
+void WaterGizmo_StateLine();                                 // the harness's fields: water, watercurrent, watergizmo, waterlast, waterpoints (handles, and "pick <n>" crosses), waterfour
 void WaterGizmo_Forget();                                    // no surface current (a waterfall was made current: waterfall_gizmo.h, never both)

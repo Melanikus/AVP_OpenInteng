@@ -1,0 +1,84 @@
+# WATER OPTIONS (AvPx)'S FOUR BOXES (added 2026-12-04 for the AvP port): the selected water surface's quad size, ripple spread, ripple fade and swell speed
+# (AVPXWATR version 2, src/host/avpx_water.h), typed in the window and written when Close is pressed. On stock Genshd1, opened from the run's own data copy
+# ({datadir}), at acceptance-water-surface's camera:
+# - a surface Create makes has its four at 0 (stock water's own) and is written as version 1; the window's four boxes show 0, and every part fits the window;
+# - a quad size past AvPx's bounds (50) is refused in words: nothing is written, and the window opens again as typed;
+# - the four typed (250, 150, 50, 200) and Close: written at once (one step of Ctrl+Z), and the saved copy holds them in a version 2 record (check-water.js);
+# - Ctrl+Z takes them back: all four 0, and the saved copy's record is version 1 again, the one an AvPx from before version 2 draws;
+# - Esc writes none of the four.
+# RED on the editor before this change: the window has no boxes (dialogtext empty), and the state line has no waterfour.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+expect-field waterfour 0 0 0 0 version 1
+# THE WINDOW: four boxes, each the surface's own 0, and every part inside the window
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels Quad size (units; 0: stock's 500, or 100 to 1000)
+expect-field-has dialoglabels Swell speed (%; 0: stock's, or 25 to 400)
+expect-field dialogtext 0|0|0|0
+expect-field dialogpast none
+picture 1
+# A QUAD SIZE PAST THE BOUNDS: refused in words, nothing written, the window again as typed
+remember-field water
+form-field 1 50
+click-button Close
+wait 300
+state
+expect-status Water Options (AvPx): not changed: the quad size is 0 (stock's) or 100 to 1000
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 50|0|0|0
+expect-field-same water
+expect-field waterfour 0 0 0 0 version 1
+# THE FOUR, TYPED, AND CLOSE: written as version 2, and saved so
+form-field 1 250
+form-field 2 150
+form-field 3 50
+form-field 4 200
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-status Water surface 1: quad size 250 units, ripple spread 150%, ripple fade 50%, swell speed 200% (Ctrl+Z takes it back)
+expect-field waterfour 250 150 50 200 version 2
+expect-field waterlast four
+picture 2
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 250 150 50 200
+# CTRL+Z TAKES THEM BACK: all four 0, version 1 again, and saved so
+key Z ctrl
+wait 300
+state
+expect-status Water surface 1: the last edit taken back
+expect-field waterfour 0 0 0 0 version 1
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 0 0 0 0
+# ESC WRITES NONE OF THE FOUR
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 0|0|0|0
+form-field 2 400
+key Esc
+wait 300
+state
+expect-no-dialog
+expect-field waterfour 0 0 0 0 version 1

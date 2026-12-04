@@ -97,7 +97,8 @@ namespace
 	// WHERE A PRESS AT (x, y) MEETS THE WATER: the line from the camera the frame was drawn with (PickGame_Camera) through that pixel, met with each water
 	// surface AvPx holds (what is drawn, as it draws it: WaterLookGame_Held), at its height; the nearest meeting inside a surface's box, its edges included.
 	// False when no water is drawn now, the line meets none, or it meets one only nearly flat, behind the eye or past the farthest place (WaterGizmo_OnPlane)
-	bool WaterAt(int32_t x, int32_t y, int32_t *worldX, int32_t *worldZ)
+	// spread, fade: that surface's own, in percent of stock's (added 2026-12-04 for the AvP port), so the ripple spreads and fades as the game's own there
+	bool WaterAt(int32_t x, int32_t y, int32_t *worldX, int32_t *worldZ, int32_t *spread, int32_t *fade)
 	{
 		host::PickCamera camera;
 
@@ -130,6 +131,8 @@ namespace
 				nearest = away;
 				*worldX = (int32_t)floor(at[0]);   // inside the surface's box, so between two of its own whole numbers
 				*worldZ = (int32_t)floor(at[2]);
+				*spread = s.rippleSpread;
+				*fade = s.rippleFade;
 			}
 		}
 
@@ -160,11 +163,11 @@ void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 	// ripple each frame it moved), and only while the pointer is over a drawn surface. A gizmo's drag never reaches here: its moves are its own (editor_main.cpp)
 	if (held && dragging && (pointerX != rippledX || pointerY != rippledY))
 	{
-		int32_t worldX = 0, worldZ = 0;
+		int32_t worldX = 0, worldZ = 0, spread = 0, fade = 0;
 
-		if (WaterAt(pointerX, pointerY, &worldX, &worldZ))
+		if (WaterAt(pointerX, pointerY, &worldX, &worldZ, &spread, &fade))
 		{
-			WaterLookGame_Ripple(worldX, worldZ, kRippleHeight);
+			WaterLookGame_Ripple(worldX, worldZ, kRippleHeight, spread, fade);
 			dragRipples++;
 			made = "drag " + std::to_string((long long)dragRipples);
 		}
@@ -178,7 +181,7 @@ void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 
 void host::WaterLook_Press(int32_t x, int32_t y)
 {
-	int32_t worldX = 0, worldZ = 0;
+	int32_t worldX = 0, worldZ = 0, spread = 0, fade = 0;
 
 	held = true;
 	dragging = false;
@@ -187,9 +190,9 @@ void host::WaterLook_Press(int32_t x, int32_t y)
 	dragRipples = 0;
 
 	// THE DIP: the game's own ripple, as when something lands in the water. Only watched: the press goes on as it always did (it picks, it starts a drag)
-	if (WaterAt(x, y, &worldX, &worldZ))
+	if (WaterAt(x, y, &worldX, &worldZ, &spread, &fade))
 	{
-		WaterLookGame_Ripple(worldX, worldZ, kRippleHeight);
+		WaterLookGame_Ripple(worldX, worldZ, kRippleHeight, spread, fade);
 		made = "dip " + std::to_string((long long)worldX) + " " + std::to_string((long long)worldZ);
 	}
 }

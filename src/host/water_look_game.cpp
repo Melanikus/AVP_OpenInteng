@@ -16,7 +16,7 @@
 extern RIPPLE RippleStorage[];
 extern int const RippleStorageSize;   // particle.cpp's MAX_NO_OF_RIPPLES
 extern void HandleRipples(void);
-extern void AddRipple(int x, int z, int amplitude);
+extern void AddRippleAt(int x, int z, int amplitude, int spreadPercent, int fadePercent);   // particle.h, AvPx's ring on its own surfaces (2026-12-04)
 extern void R_SetEditorWater(bool shown, bool flat);       // avpx renderer.h (d3d_render.cpp)
 extern void R_EditorWaterDrawn(int *tiles, int *sheets);   // avpx renderer.h (d3d_render.cpp)
 
@@ -30,9 +30,9 @@ void host::WaterLookGame_MoveRipples()
 	HandleRipples();
 }
 
-void host::WaterLookGame_Ripple(int32_t x, int32_t z, int32_t amplitude)
+void host::WaterLookGame_Ripple(int32_t x, int32_t z, int32_t amplitude, int32_t spreadPercent, int32_t fadePercent)
 {
-	AddRipple((int)x, (int)z, (int)amplitude);
+	AddRippleAt((int)x, (int)z, (int)amplitude, (int)spreadPercent, (int)fadePercent);
 }
 
 int32_t host::WaterLookGame_RipplesMoving()
@@ -75,7 +75,7 @@ void host::WaterLookGame_Held(std::vector<WaterLookGameSurface> *surfaces, int32
 	{
 		AvPxWaterSurface const &surface = AvPxWaterSurfaces[s];
 
-		surfaces->push_back(WaterLookGameSurface{ surface.xMin, surface.zMin, surface.xMax, surface.zMax, surface.y });
+		surfaces->push_back(WaterLookGameSurface{ surface.xMin, surface.zMin, surface.xMax, surface.zMax, surface.y, surface.rippleSpread, surface.rippleFade });
 	}
 
 	*falls = AvPxFallCount;

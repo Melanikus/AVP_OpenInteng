@@ -8,7 +8,13 @@
 // - "Show every water surface and waterfall": ticked, they are drawn; unticked, none is (on Object Placement and Strategy Data, the modes that draw it) until it
 //   is ticked again or the editor is opened again (Vasquez's water_look.h does the drawing side; nothing here saves it);
 // - Close. Esc closes it too; a tick or an untick has already taken effect by then.
-// Later, the water's own options (the owner: "multiple options soon") go in this window.
+// - THE SELECTED WATER SURFACE'S FOUR (added 2026-12-04 for the AvP port; AVPXWATR version 2, avpx_water.h): its quad size (how far apart its corners are
+//   on the card, 100 to 1000 units), its ripple spread and ripple fade (how fast its rings spread and fade), and its swell speed (how fast its two waves
+//   run), each of the last three 25 to 400 percent of stock water's. 0 in a box is stock water's own. A box still showing what the surface holds keeps it
+//   as it is, even a number past those bounds (AvPx holds it within them); anything else typed must be 0 or within them, or nothing is written and the
+//   window opens again as typed. CLOSE writes them when one changed (through the game's loader, one step of Ctrl+Z, the words on the status line); Esc
+//   writes none. With a waterfall selected, or nothing, the boxes are off. All four 0 makes the surface's record version 1 again, the one an AvPx from
+//   before version 2 draws; any other is version 2, which such an AvPx leaves out.
 #pragma once
 
 void WaterOptions_Open();

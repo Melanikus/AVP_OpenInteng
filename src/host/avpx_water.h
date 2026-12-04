@@ -45,7 +45,7 @@ class OpenLevelFile;   // src/io/level_file.h
 
 namespace host
 {
-	int32_t const kWaterVersion = 1;
+	int32_t const kWaterVersion = 2;   // the newest AVPXWATR this editor reads and writes (version 1 too: WHICH VERSION IS WRITTEN, above)
 	size_t const kWaterTextureBytes = 128;                        // the texture's field: its name (at most 127 letters), a NUL, then zeros
 	size_t const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;   // AVPXWATR version 1, its heading included: 172
 	int32_t const kWaterStockPictures = 5;                        // AvPx's built-in stock water pictures, 1 to 5 (0: the level's own texture)
@@ -92,7 +92,7 @@ namespace host
 	struct WaterRead
 	{
 		std::vector<WaterSurface> surfaces;
-		std::vector<std::string> kept;      // e.g. "AVPXWATR record 3: version 2 is newer than this editor reads (1); kept as it is"
+		std::vector<std::string> kept;      // e.g. "AVPXWATR record 3: version 3 is newer than this editor reads (2); kept as it is"
 		size_t containers = 0;              // AVPXDATA chunks at the top of the level
 		bool damaged = false;               // AVPXDATA's insides can't be walked
 		std::string damage;                 // where, when damaged
@@ -102,6 +102,10 @@ namespace host
 	// kWaterShortestRepeat to kWaterMostPlace, and either stock water 0 with a texture name of 1 to 127 printable letters, or stock water 1 to
 	// kWaterStockPictures with no name. (The shortest side the mouse leaves is the handles' own rule.)
 	bool WaterSurface_Usable(WaterSurface const &surface);
+
+	// Whether a surface is written as AVPXWATR version 2: when it was read from one (version2), or any of its four isn't 0. Otherwise version 1, the record an
+	// AvPx from before version 2 still draws (added 2026-12-04 for the AvP port)
+	bool WaterSurface_WrittenAsVersion2(WaterSurface const &surface);
 
 	// THE BYTES, on their own (the unit tests use these): a whole unpacked level (REBINFF2 and its chunks, as OpenLevelFile::BuildLevel gives it)
 	// Reads its AvPx water; false only when the level itself can't be walked (then *out holds nothing)

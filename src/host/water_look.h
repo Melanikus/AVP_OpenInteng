@@ -13,6 +13,8 @@
 // - THE DIP AND THE RIPPLES, FROM ANY CLICK ON THE WATER (the owner, 2026-12-01: "let's make the water effect work without it water being selected (but only if
 //   visible, visibility in water options) any click that falls within water plane deforms it"): a left press in the 3D view whose line meets a drawn water
 //   surface, inside its box, starts a dip there (the nearest surface along the line): the game's own ripple when something lands in water (AddRipple, 100).
+//   Since 2026-12-04 (for the AvP port) a ripple spreads and fades at its surface's own percents (AVPXWATR version 2's), as the game's own on that
+//   surface does (AddRippleAt; 100 percent when the surface sets none).
 //   Holding the button and moving (past Windows' drag box) makes one ripple a frame where the pointer is over the water, while it moves: the game's own rule
 //   for something moving through water (CheckForObjectsInWater: one ripple of 100 each frame it moved). No selection is needed, and nothing is taken: the press
 //   goes on exactly as it always did (it picks, a handle starts its drag), and a gizmo's drag makes no ripples along its way (its moves are its own). Where the

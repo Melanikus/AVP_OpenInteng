@@ -5,8 +5,10 @@
 // no byte compare of two saves can be done here). It passes (exit 0) when:
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
 //   - exactly ONE top chunk is AVPXDATA, and it is the LAST (Frost's rule: design-frost-ghost-chunk.md section 2);
-//   - AVPXDATA holds that many AVPXWATR records, each version 1 of its exact size, every size honest and a multiple of 4.
+//   - AVPXDATA holds that many AVPXWATR records, each version 1 or 2 of its version's exact size (172 or 188), every size honest and a multiple of 4.
 // It prints each surface's numbers. Read only: it writes nothing.
+// Added 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (src/host/avpx_water.h) is read too, and "four <quad> <spread> <fade> <swell>" checks surface 1's
+// four as the record holds them: all four 0 means its record must be version 1 (the one an AvPx from before version 2 draws), any other version 2.
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
 // must lie inside its parent. The unpacker is the game's own (3dc/win95/huffman.cpp), as tools/make-message-numbers.js has it (Vasquez's port), copied here so the
 // check travels with its scenario ({scenariodir}).
@@ -18,6 +20,7 @@ const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
 const kWaterTextureBytes = 128;                            // AVPXWATR's texture field: the name, a NUL, then zeros
 const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;  // AVPXWATR version 1, 172 bytes (Frost's design table; src/host/avpx_water.h)
+const kWaterRecordBytesV2 = kWaterRecordBytes + 4 * 4;      // version 2: version 1's, then quad size, ripple spread, ripple fade, swell speed (188)
 const kWaterStockPictures = 5;                             // stock_water 1 to 5: AvPx's built-in stock water pictures (0: the level's own texture, named)
 
 function refuse(why) {
@@ -117,8 +120,9 @@ const countText = process.argv[2];
 const wanted = process.argv.slice(3);
 const lookGiven = wanted.length >= 3 && (wanted[0] === 'stock' || wanted[0] === 'texture') && /^\d{1,8}$/.test(wanted[2]);
 const placeGiven = wanted.length === 9 && wanted[3] === 'at' && wanted.slice(4).every((w) => /^-?\d{1,8}$/.test(w));
-if (!/^\d{1,2}$/.test(countText || '') || Number(countText) > 64 || !(wanted.length === 0 || (lookGiven && (wanted.length === 3 || placeGiven)))) {
-	console.log('usage: check-water.js <how many surfaces, 0 to 64> [stock <1..5> <repeat> | texture <name> <repeat> [at <x_min> <z_min> <x_max> <z_max> <y>]], in a folder holding saved.rif');
+const fourGiven = wanted.length === 5 && wanted[0] === 'four' && wanted.slice(1).every((w) => /^-?\d{1,10}$/.test(w));
+if (!/^\d{1,2}$/.test(countText || '') || Number(countText) > 64 || !(wanted.length === 0 || fourGiven || (lookGiven && (wanted.length === 3 || placeGiven)))) {
+	console.log('usage: check-water.js <how many surfaces, 0 to 64> [stock <1..5> <repeat> | texture <name> <repeat> [at <x_min> <z_min> <x_max> <z_max> <y>] | four <quad> <spread> <fade> <swell>], in a folder holding saved.rif');
 	process.exit(2);
 }
 const saved = level('saved.rif');
@@ -135,12 +139,16 @@ if (records.length !== Number(countText)) refuse('AVPXDATA holds ' + records.len
 
 records.forEach((r, i) => {
 	const version = r.size >= 16 ? saved.readInt32LE(r.at + 12) : null;
-	if (r.name !== 'AVPXWATR' || r.size !== kWaterRecordBytes || version !== 1) {
-		refuse('record ' + (i + 1) + ' is ' + r.name + ' of ' + r.size + ' bytes, version ' + version + ': not AVPXWATR version 1 of ' + kWaterRecordBytes);
+	if (r.name !== 'AVPXWATR' || !((version === 1 && r.size === kWaterRecordBytes) || (version === 2 && r.size === kWaterRecordBytesV2))) {
+		refuse('record ' + (i + 1) + ' is ' + r.name + ' of ' + r.size + ' bytes, version ' + version + ': not AVPXWATR version 1 of ' + kWaterRecordBytes +
+			' or version 2 of ' + kWaterRecordBytesV2);
 	}
 	const n = []; for (let k = 0; k < 7; k++) n.push(saved.readInt32LE(r.at + 16 + 4 * k));   // x min, z min, x max, z max, y, repeat, stock_water
 	// the texture field (Frost's table): with stock_water 0, 1 to 127 printable letters, a NUL, then zeros; with stock_water 1 to 5, all zeros
-	const field = saved.subarray(r.at + 12 + 8 * 4, r.at + r.size);
+	const field = saved.subarray(r.at + 12 + 8 * 4, r.at + kWaterRecordBytes);
+	// version 2's four, after the texture field (none in version 1)
+	const four = [];
+	if (version === 2) for (let k = 0; k < 4; k++) four.push(saved.readInt32LE(r.at + kWaterRecordBytes + 4 * k));
 	const stock = n[6];
 	let look;
 	if (stock >= 1 && stock <= kWaterStockPictures) {
@@ -155,7 +163,16 @@ records.forEach((r, i) => {
 	} else {
 		refuse('record ' + (i + 1) + ': stock_water ' + stock + ' is not 0 to ' + kWaterStockPictures);
 	}
-	console.log('check-water: surface ' + (i + 1) + ': x ' + n[0] + ' to ' + n[2] + ', z ' + n[1] + ' to ' + n[3] + ', height ' + n[4] + ', repeat ' + n[5] + ', ' + look);
+	console.log('check-water: surface ' + (i + 1) + ': x ' + n[0] + ' to ' + n[2] + ', z ' + n[1] + ' to ' + n[3] + ', height ' + n[4] + ', repeat ' + n[5] + ', ' + look +
+		', version ' + version + (version === 2 ? ' (quad size ' + four[0] + ', ripple spread ' + four[1] + ', ripple fade ' + four[2] + ', swell speed ' + four[3] + ')' : ''));
+	if (i === 0 && fourGiven) {
+		const want = wanted.slice(1).map(Number);
+		const wantVersion = want.every((v) => v === 0) ? 1 : 2;
+		const has = version === 2 ? four : [0, 0, 0, 0];
+		if (version !== wantVersion || want.some((v, k) => v !== has[k])) {
+			refuse('surface 1 is version ' + version + ' with ' + has.join(' ') + ', not version ' + wantVersion + ' with ' + want.join(' '));
+		}
+	}
 	if (i === 0 && lookGiven) {
 		const wantLook = wanted[0] === 'stock' ? 'stock water ' + wanted[1] : 'texture ' + wanted[1];
 		if (look !== wantLook || n[5] !== Number(wanted[2])) refuse('surface 1 shows ' + look + ' every ' + n[5] + ', not ' + wantLook + ' every ' + wanted[2]);
