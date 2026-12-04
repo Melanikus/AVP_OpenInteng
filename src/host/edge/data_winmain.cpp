@@ -60,6 +60,8 @@
 #include "FastFile.h"
 #include "console.h"
 #include "new_dynamic_collisions.h"
+#include "fast_random.h"
+#include "echo_sense.h"
 
 // 3dc/avp/win95/winmain.cpp
 BOOL KeepMainRifFile = FALSE;
