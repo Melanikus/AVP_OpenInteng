@@ -21,6 +21,7 @@ namespace
 {
 	int32_t const kPickAnswer = 10;    // the window's "Pick texture..." (inteng's answers are 1 to 3: dialog_box.h)
 	int32_t const kApplyAnswer = 11;   // its "Apply", and Return's (added 2026-12-04 for the AvP port): written, and the window closes; a refusal keeps it open, saying why in it
+	int32_t const kDefaultsAnswer = 12; // its "Defaults" (added 2026-12-04 for the AvP port): the defaults typed into the boxes, nothing written; the window opens again
 
 	std::string said;
 
@@ -59,10 +60,11 @@ namespace
 		{ "the swell speed", "Swell speed (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 	};
 
-	// A box's range, as the window shows it beside the box: "100 to 1000, stock 500"
+	// A box's range, as the window shows it beside the box: "100 to 1000, default 500" (the default is stock water's own number: asked 2026-12-04, "I don't see the
+	// defaults", the window's words say "default")
 	std::string RangeWords(FourBox const &box)
 	{
-		return std::to_string((long long)box.least) + " to " + std::to_string((long long)box.most) + ", stock " + std::to_string((long long)box.stock);
+		return std::to_string((long long)box.least) + " to " + std::to_string((long long)box.most) + ", default " + std::to_string((long long)box.stock);
 	}
 
 	// The number in use for one the record holds: stock's for its 0, else its own (one past the bounds too: AvPx holds that within them, and its log says so)
@@ -189,7 +191,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		DrawnWords(&drawnStatus, &drawnFirst, &drawnSecond);
 	}
 
-	host::DialogWidget about, pick, shown, shownLabel, fourLabel, drawn1, drawn2, toldLabel, hint, apply, cancel;
+	host::DialogWidget about, pick, shown, shownLabel, fourLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, cancel;
 	host::DialogFormSpec spec;
 
 	about.type = host::DialogWidgetType::Label;
@@ -211,6 +213,13 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	fourLabel.text = haveFour ? "The selected surface's own, in use now (its grid is drawn while this is open):" :
 		"A water surface's own (select one to set them):";
 	fourLabel.box = { 12, 104, 576, 18 };
+	// DEFAULTS, beside the first box: the defaults typed into the four boxes (each range says its own), for Apply to write or Cancel to leave (asked 2026-12-04:
+	// "I don't see the defaults")
+	defaults.type = host::DialogWidgetType::Button;
+	defaults.text = "Defaults";
+	defaults.answer = kDefaultsAnswer;
+	defaults.box = { 496, 128, 92, 22 };
+	defaults.enabled = haveFour;
 	// what AvPx draws for it now, two lines under the boxes (empty for a waterfall, or nothing, selected)
 	drawn1.type = host::DialogWidgetType::Label;
 	drawn1.text = drawnFirst;
@@ -240,7 +249,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	spec.width = 600;
 	spec.height = 340;
 	spec.returnAnswer = haveFour ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Cancel
-	spec.widgets = { about, pick, shown, shownLabel, fourLabel };
+	spec.widgets = { about, pick, shown, shownLabel, fourLabel, defaults };
 
 	// the four boxes, a row each: its words, the box, its range (off with no water surface selected)
 	for (size_t k = 0; k < 4; k++)
@@ -315,6 +324,20 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			return;
 		}
 
+		// DEFAULTS: the window again with the defaults typed in, and saying so; nothing is written until Apply
+		if (answer == kDefaultsAnswer && haveFour)
+		{
+			std::vector<std::string> typedDefaults(4);
+
+			for (size_t k = 0; k < 4; k++)
+			{
+				typedDefaults[k] = std::to_string((long long)kFour[k].stock);
+			}
+
+			OpenWindow(&typedDefaults, "Defaults typed in: Apply writes them, Cancel leaves the numbers in use");
+			return;
+		}
+
 		// APPLY (its button, or Return) writes and closes the window; a refusal opens it again as typed, saying why in it. Cancel, Esc, or no water surface selected
 		// (Return is Ok then) write nothing of the four (the show tick has taken effect already)
 		if (answer != kApplyAnswer || !haveFour || typedNow.size() != 4)
@@ -329,7 +352,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			if (!ReadBox(typedNow[k], shownText[k], own[k], kFour[k], &four[k]))
 			{
 				std::string const why = std::string(kFour[k].name) + " is " + std::to_string((long long)kFour[k].least) + " to " + std::to_string((long long)kFour[k].most) +
-					kFour[k].unit + ", stock " + std::to_string((long long)kFour[k].stock);
+					kFour[k].unit + ", default " + std::to_string((long long)kFour[k].stock);
 
 				Say("Water Options (AvPx): not changed: " + why);
 				OpenWindow(&typedNow, "Not changed: " + why);   // the window again, as typed
