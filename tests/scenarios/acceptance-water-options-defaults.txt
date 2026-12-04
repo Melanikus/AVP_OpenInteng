@@ -1,0 +1,87 @@
+# WATER OPTIONS (AvPx): THE DEFAULTS, SEEN AND TYPED IN (added 2026-12-04 for the AvP port; asked after trying the window: "I don't see the defaults"). On
+# stock Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera, a surface Create makes:
+# - each box's range says its default ("100 to 1000, default 500"), and the window has a Defaults button;
+# - with the surface's own numbers not the defaults (250 / 150 / 50 / 200, applied first), Defaults types the defaults into the boxes, 500 / 100 / 100 / 100,
+#   and says so in the window, writing nothing yet: the window stays open;
+# - Cancel then writes nothing; Defaults and Apply write them: all four the defaults, kept as 0, so version 1 again (check-water.js), and the window closes.
+# RED on the editor before this change (c1b51fe7): the ranges say "stock", and there is no Defaults button.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+expect-field waterfour 0 0 0 0 version 1
+# THE RANGES SAY THEIR DEFAULTS, AND THE WINDOW HAS A DEFAULTS BUTTON
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100
+expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
+expect-field-has dialoglabels Ripple spread (%)|25 to 400, default 100
+expect-field-has dialoglabels Ripple fade (%)|25 to 400, default 100
+expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
+expect-field-has dialogbuttons Defaults
+expect-field dialogpast none
+picture 1
+# NOT THE DEFAULTS FIRST: 250 / 150 / 50 / 200 applied
+form-field 1 250
+form-field 2 150
+form-field 3 50
+form-field 4 200
+click-button Apply
+wait 300
+state
+expect-no-dialog
+expect-field waterfour 250 150 50 200 version 2
+# DEFAULTS TYPES THEM IN AND SAYS SO; NOTHING IS WRITTEN YET, AND THE WINDOW STAYS
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 250|150|50|200
+click-button Defaults
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100
+expect-field-has dialoglabels Defaults typed in: Apply writes them
+expect-field waterfour 250 150 50 200 version 2
+picture 2
+# CANCEL WRITES NOTHING
+click-button Cancel
+wait 300
+state
+expect-no-dialog
+expect-field waterfour 250 150 50 200 version 2
+# DEFAULTS AND APPLY WRITE THEM: kept as 0, so version 1 again, and saved so
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+click-button Defaults
+wait 300
+state
+expect-field dialogtext 500|100|100|100
+click-button Apply
+wait 300
+state
+expect-no-dialog
+expect-field waterfour 0 0 0 0 version 1
+expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
+expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 500 mm, 1 x 1 tiles; its waves at 100%, its rings spreading at 100% and fading at 100%
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 0 0 0 0

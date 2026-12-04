@@ -33,8 +33,8 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field-has dialoglabels Quad size (mm)|100 to 1000, stock 500
-expect-field-has dialoglabels Swell speed (%)|25 to 400, stock 100
+expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
+expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
 expect-field dialogtext 500|100|100|100
 expect-field dialogpast none
 picture 1
@@ -44,7 +44,7 @@ form-field 1 50
 click-button Apply
 wait 300
 state
-expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, stock 500
+expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, default 500
 expect-dialog Water Options (AvPx)
 expect-field dialogtext 50|100|100|100
 expect-field-same water

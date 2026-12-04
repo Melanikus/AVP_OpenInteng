@@ -53,8 +53,8 @@ wait 1500
 state
 expect-dialog Water Options (AvPx)
 expect-field dialogtext 500|100|100|100
-expect-field-has dialoglabels Quad size (mm)|100 to 1000, stock 500
-expect-field-has dialoglabels Swell speed (%)|25 to 400, stock 100
+expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
+expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
 expect-field-has dialoglabels AvPx draws it at squares of 500 mm: 1 x 1 tiles, the grid 9 x 9 lines
 expect-field-has dialogbuttons Apply
 expect-field-has dialogbuttons Cancel
@@ -110,8 +110,8 @@ wait 300
 state
 expect-dialog Water Options (AvPx)
 expect-field dialogtext 50|150|50|200
-expect-field-has dialoglabels Not changed: the quad size is 100 to 1000 mm, stock 500
-expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, stock 500
+expect-field-has dialoglabels Not changed: the quad size is 100 to 1000 mm, default 500
+expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, default 500
 expect-field waterfour 250 150 50 200 version 2
 # ENTER IS APPLY: stock's numbers typed back are stock (version 1 again, the record an AvPx from before version 2 draws), and the window closes
 form-field 1 500
