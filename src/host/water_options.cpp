@@ -20,7 +20,7 @@
 namespace
 {
 	int32_t const kPickAnswer = 10;    // the window's "Pick texture..." (inteng's answers are 1 to 3: dialog_box.h)
-	int32_t const kApplyAnswer = 11;   // its "Apply", and Return's (added 2026-12-04 for the AvP port): written, and the window stays open
+	int32_t const kApplyAnswer = 11;   // its "Apply", and Return's (added 2026-12-04 for the AvP port): written, and the window closes; a refusal keeps it open, saying why in it
 
 	std::string said;
 
@@ -157,15 +157,16 @@ namespace
 	}
 }
 
-// The window; typed: the four boxes as typed, when it opens again after Pick texture... or a box it refused (nullptr: the surface's own)
-static void OpenWindow(std::vector<std::string> const *typed);
+// The window; typed: the four boxes as typed, when it opens again after Pick texture... or a refusal (nullptr: the surface's own); told: why it opened again,
+// one line in the window under what AvPx draws (a refusal: nothing changed, a number past its bounds, or the write itself; "" for none)
+static void OpenWindow(std::vector<std::string> const *typed, std::string const &told);
 
 void WaterOptions_Open()
 {
-	OpenWindow(nullptr);
+	OpenWindow(nullptr, std::string());
 }
 
-static void OpenWindow(std::vector<std::string> const *typed)
+static void OpenWindow(std::vector<std::string> const *typed, std::string const &told)
 {
 	std::string const water = WaterGizmo_CurrentWords();
 	std::string const fall = WaterfallGizmo_CurrentWords();
@@ -188,7 +189,7 @@ static void OpenWindow(std::vector<std::string> const *typed)
 		DrawnWords(&drawnStatus, &drawnFirst, &drawnSecond);
 	}
 
-	host::DialogWidget about, pick, shown, shownLabel, fourLabel, drawn1, drawn2, hint, apply, close;
+	host::DialogWidget about, pick, shown, shownLabel, fourLabel, drawn1, drawn2, toldLabel, hint, apply, cancel;
 	host::DialogFormSpec spec;
 
 	about.type = host::DialogWidgetType::Label;
@@ -217,22 +218,28 @@ static void OpenWindow(std::vector<std::string> const *typed)
 	drawn2.type = host::DialogWidgetType::Label;
 	drawn2.text = drawnSecond;
 	drawn2.box = { 12, 252, 576, 18 };
+	// why the window opened again (a refusal), under them: the window stays open and says it, not the status line alone (asked 2026-12-04: a second Apply that
+	// wrote nothing, its refusal said only on the status line, was taken for Apply not working)
+	toldLabel.type = host::DialogWidgetType::Label;
+	toldLabel.text = told;
+	toldLabel.box = { 12, 276, 576, 18 };
+	// Apply writes and closes; Cancel closes, writing nothing typed (asked 2026-12-04: "Apply water mode should apply and close"; Close, which wrote too, is gone)
 	hint.type = host::DialogWidgetType::Label;
-	hint.text = "Enter: Apply. Esc: close, nothing written.";
-	hint.box = { 12, 286, 340, 18 };
+	hint.text = "Enter: Apply. Esc: Cancel, nothing written.";
+	hint.box = { 12, 310, 340, 18 };
 	apply.type = host::DialogWidgetType::Button;
 	apply.text = "Apply";
 	apply.answer = kApplyAnswer;
-	apply.box = { 380, 282, 100, 22 };
+	apply.box = { 380, 306, 100, 22 };
 	apply.enabled = haveFour;
-	close.type = host::DialogWidgetType::Button;
-	close.text = "Close";
-	close.answer = host::kDialogOk;
-	close.box = { 488, 282, 100, 22 };
+	cancel.type = host::DialogWidgetType::Button;
+	cancel.text = "Cancel";
+	cancel.answer = host::kDialogEscape;
+	cancel.box = { 488, 306, 100, 22 };
 	spec.title = "Water Options (AvPx)";
 	spec.width = 600;
-	spec.height = 320;
-	spec.returnAnswer = haveFour ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok (Close)
+	spec.height = 340;
+	spec.returnAnswer = haveFour ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Cancel
 	spec.widgets = { about, pick, shown, shownLabel, fourLabel };
 
 	// the four boxes, a row each: its words, the box, its range (off with no water surface selected)
@@ -261,9 +268,10 @@ static void OpenWindow(std::vector<std::string> const *typed)
 
 	spec.widgets.push_back(drawn1);
 	spec.widgets.push_back(drawn2);
+	spec.widgets.push_back(toldLabel);
 	spec.widgets.push_back(hint);
 	spec.widgets.push_back(apply);
-	spec.widgets.push_back(close);
+	spec.widgets.push_back(cancel);
 
 	// a tick or an untick takes effect at once, so the water is seen to go and come back with the window still open
 	spec.onCheck = [](std::vector<host::DialogWidget> &widgets, size_t box)
@@ -296,7 +304,7 @@ static void OpenWindow(std::vector<std::string> const *typed)
 			// the selected one's picture, by the pictures themselves; this window comes back once the grid is done, the four as typed
 			const std::function<void()> again = [typedNow]()
 			{
-				OpenWindow(&typedNow);
+				OpenWindow(&typedNow, std::string());
 			};
 
 			if (!WaterGizmo_PickPicture(again) && !WaterfallGizmo_PickPicture(again))
@@ -307,11 +315,9 @@ static void OpenWindow(std::vector<std::string> const *typed)
 			return;
 		}
 
-		// APPLY (its button, or Return) writes and keeps the window open; CLOSE writes and closes; Esc, or no water surface selected, writes nothing of the four (the
-		// show tick has taken effect already)
-		bool const applying = answer == kApplyAnswer;
-
-		if ((answer != host::kDialogOk && !applying) || !haveFour || typedNow.size() != 4)
+		// APPLY (its button, or Return) writes and closes the window; a refusal opens it again as typed, saying why in it. Cancel, Esc, or no water surface selected
+		// (Return is Ok then) write nothing of the four (the show tick has taken effect already)
+		if (answer != kApplyAnswer || !haveFour || typedNow.size() != 4)
 		{
 			return;
 		}
@@ -322,9 +328,11 @@ static void OpenWindow(std::vector<std::string> const *typed)
 		{
 			if (!ReadBox(typedNow[k], shownText[k], own[k], kFour[k], &four[k]))
 			{
-				Say("Water Options (AvPx): not changed: " + std::string(kFour[k].name) + " is " + std::to_string((long long)kFour[k].least) + " to " +
-					std::to_string((long long)kFour[k].most) + kFour[k].unit + ", stock " + std::to_string((long long)kFour[k].stock));
-				OpenWindow(&typedNow);   // the window again, as typed
+				std::string const why = std::string(kFour[k].name) + " is " + std::to_string((long long)kFour[k].least) + " to " + std::to_string((long long)kFour[k].most) +
+					kFour[k].unit + ", stock " + std::to_string((long long)kFour[k].stock);
+
+				Say("Water Options (AvPx): not changed: " + why);
+				OpenWindow(&typedNow, "Not changed: " + why);   // the window again, as typed
 				return;
 			}
 		}
@@ -341,32 +349,25 @@ static void OpenWindow(std::vector<std::string> const *typed)
 		std::string const name = WaterGizmo_CurrentName();
 		std::string status, first, second;
 
-		if (changed)
-		{
-			// WaterGizmo_SetFour writes it (one step of Ctrl+Z), or says why not on the status line
-			if (!WaterGizmo_SetFour(four))
-			{
-				if (applying)
-				{
-					OpenWindow(&typedNow);
-				}
-
-				return;
-			}
-
-			host::WaterLook_FollowNow();   // AvPx reads the level's water again now, so the words and the window say what it draws
-			DrawnWords(&status, &first, &second);
-			Say(name + " applied (Ctrl+Z takes it back): " + status);
-		}
-		else if (applying)
+		if (!changed)
 		{
 			DrawnWords(&status, &first, &second);
 			Say(name + ": nothing to apply: " + status);
+			OpenWindow(&typedNow, "Nothing to apply: these are the numbers in use");
+			return;
 		}
 
-		if (applying)
+		// WaterGizmo_SetFour writes it (one step of Ctrl+Z), or says why not on the status line: the window again as typed, with those words
+		if (!WaterGizmo_SetFour(four))
 		{
-			OpenWindow(nullptr);   // the window again, with the numbers now in use
+			char const *const said = statusWords;
+
+			OpenWindow(&typedNow, "Not written: " + std::string(said ? said : "the level wasn't changed"));
+			return;
 		}
+
+		host::WaterLook_FollowNow();   // AvPx reads the level's water again now, so the words say what it draws
+		DrawnWords(&status, &first, &second);
+		Say(name + " applied (Ctrl+Z takes it back): " + status);   // and the window stays closed
 	});
 }
