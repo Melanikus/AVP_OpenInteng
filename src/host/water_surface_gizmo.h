@@ -83,6 +83,20 @@ namespace host
 	// kWaterPickPixels across on the screen, where a click makes it the current one
 	void WaterGizmo_Outline(PickCamera const &camera, WaterSurface const &surface, double scale, uint32_t colour, std::vector<TrackLine> *lines);
 
+	// THE GRID AvPx DRAWS A SURFACE IN (added 2026-12-04 for the AvP port, asked for as: "When the window for water config is up I would like to see wireframe
+	// water (with textures)"): the card's corners stand one square apart from the surface's low x and low z edges, and the last ones at its far edges
+	// (avpx_water_card.h TileAt: each tile starts 127 squares further on, and reaches no further than the surface). So a side from low to high has a line at
+	// low, low + square, ... below high, and one at high: GridLineCount says how many, 0 when the square isn't above 0 or the side is empty.
+	// WaterGizmo_Grid: those lines over a surface drawn from xMin..xMax, zMin..zMax at height y (the world's units, y down) in squares of square: each line
+	// along z at an x place, then each along x at a z place, kWaterGridLift above the water so its picture shows under them. *across, *along: the lines at
+	// x places and at z places. False, and no line added, when both together would be more than kWaterGridMostLines (or none)
+	int32_t const kWaterGridLift = 10;                     // the lines' height over the water: over its flat picture, not in it
+	int32_t const kWaterGridMostLines = 20000;             // more is no grid anyone reads (and the view's lines are shared: level_view.h)
+	uint32_t const kWaterGridColour = 0xFFE0F8FFu;         // nearly white, over any water picture
+	int32_t WaterGizmo_GridLineCount(int32_t low, int32_t high, int32_t square);
+	bool WaterGizmo_Grid(int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t square, double scale, uint32_t colour,
+		std::vector<TrackLine> *lines, int32_t *across, int32_t *along);
+
 	// The view's pixel of a surface's middle; false when it is not ahead of the camera
 	bool WaterGizmo_MiddlePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y);
 

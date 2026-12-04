@@ -44,6 +44,13 @@ bool WaterGizmo_SetFour(int32_t const four[4]);
 // doesn't draw it
 std::string WaterGizmo_CurrentName();
 bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade);
+// THE GRID WHILE WATER OPTIONS IS OPEN (added 2026-12-04 for the AvP port, asked for as: "When the window for water config is up I would like to see wireframe
+// water (with textures)"): on, the current surface's grid is drawn over its textured water, one line every square AvPx draws it in, with its outline
+// (WaterGizmo_AddOutlines); the state line's watergrid says what was drawn. Water Options turns it on while its window is open, and off when it closes.
+// WaterGizmo_CurrentGridLines: the current surface's grid as AvPx draws it, its lines at x places and at z places (water_surface_gizmo.h
+// WaterGizmo_GridLineCount); false when none is current or AvPx doesn't draw it
+void WaterGizmo_ShowGrid(bool on);
+bool WaterGizmo_CurrentGridLines(int32_t *across, int32_t *along);
 bool WaterGizmo_Edit();                                      // Object > Edit: true when a current surface took it (its own window: its picture and repeat)
 bool WaterGizmo_Delete();                                    // Object > Delete: true when a current surface took it (taken away, or the words say why not)
 bool WaterGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a surface's cross took the press (nothing else picks)
@@ -54,6 +61,6 @@ void WaterGizmo_ButtonUp();                                  // WM_MOUSEMOVE wit
 bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl);    // a key's first press: true when the gizmo took it (Esc while dragging, Ctrl+Z)
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, AFTER GizmoScreen_Frame: the gizmo's lines (only while a surface is current)
 void WaterGizmo_AfterEyes();                                 // the frame's camera is in: the lines made again, AFTER GizmoScreen_AfterEyes (which sends none of its own)
-void WaterGizmo_AddOutlines(host::PickCamera const &camera, std::vector<host::TrackLine> *lines);   // Object Placement's world lines (editor_main.cpp AddSpecialMarkers)
+void WaterGizmo_AddOutlines(host::PickCamera const &camera, std::vector<host::TrackLine> *lines);   // Object Placement's world lines (editor_main.cpp AddSpecialMarkers); says watergrid
 void WaterGizmo_StateLine();                                 // the harness's fields: water, watercurrent, watergizmo, waterlast, waterpoints (handles, and "pick <n>" crosses), waterfour
 void WaterGizmo_Forget();                                    // no surface current (a waterfall was made current: waterfall_gizmo.h, never both)

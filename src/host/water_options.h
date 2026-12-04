@@ -17,9 +17,11 @@
 //   byte for byte the record an AvPx from before version 2 draws; any other is version 2, which such an AvPx leaves out.
 //   APPLY (its button, or Return; asked for on 2026-12-04: "let's add an apply button and make sure it's actually changing") writes them when a number in
 //   use changed, through the game's loader, one step of Ctrl+Z, and AvPx reads the level's water again at once (water_look.h WaterLook_FollowNow): the
-//   window stays open, showing the numbers now in use and, under the boxes, what AvPx draws ("AvPx draws it at squares of 250 mm: 1 x 1 tiles",
-//   then its waves' and its rings' pace), and the status line says the same. CLOSE is Apply and then closes; Esc writes none.
-//   With a waterfall selected, or nothing, the boxes and Apply are off.
+//   window stays open, showing the numbers now in use and, under the boxes, what AvPx draws ("AvPx draws it at squares of 250 mm: 1 x 1 tiles, the grid
+//   17 x 17 lines", then its waves' and its rings' pace), and the status line says the same. CLOSE is Apply and then closes; Esc writes none. While the
+//   window is open the selected surface's GRID is drawn over its textured water, a line every square AvPx draws it in (water_gizmo.h WaterGizmo_ShowGrid;
+//   asked for as: "When the window for water config is up I would like to see wireframe water (with textures)"): the editor draws its water flat, so the
+//   grid is how the quad size is seen. With a waterfall selected, or nothing, the boxes, Apply and the grid are off.
 #pragma once
 
 void WaterOptions_Open();

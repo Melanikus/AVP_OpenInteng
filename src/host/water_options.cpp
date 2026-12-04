@@ -129,7 +129,7 @@ namespace
 	// lines: its squares and tiles, then its waves and rings). False when AvPx doesn't draw it
 	bool DrawnWords(std::string *status, std::string *first, std::string *second)
 	{
-		int32_t square = 0, tilesX = 0, tilesZ = 0, swell = 0, spread = 0, fade = 0;
+		int32_t square = 0, tilesX = 0, tilesZ = 0, swell = 0, spread = 0, fade = 0, across = 0, along = 0;
 
 		if (!WaterGizmo_CurrentDrawn(&square, &tilesX, &tilesZ, &swell, &spread, &fade))
 		{
@@ -146,6 +146,11 @@ namespace
 
 		*status = "AvPx draws it at " + squares + ", " + tiles + "; " + pace;
 		*first = "AvPx draws it at " + squares + ": " + tiles;
+
+		if (WaterGizmo_CurrentGridLines(&across, &along))
+		{
+			*first += ", the grid " + std::to_string((long long)across) + " x " + std::to_string((long long)along) + " lines";   // as drawn while the window is open
+		}
 
 		*second = pace;
 		return true;
@@ -202,7 +207,7 @@ static void OpenWindow(std::vector<std::string> const *typed)
 	shownLabel.text = "Show every water surface and waterfall";
 	shownLabel.box = { 28, 76, 360, 18 };
 	fourLabel.type = host::DialogWidgetType::Label;
-	fourLabel.text = haveFour ? "The selected surface's own, in use now:" :
+	fourLabel.text = haveFour ? "The selected surface's own, in use now (its grid is drawn while this is open):" :
 		"A water surface's own (select one to set them):";
 	fourLabel.box = { 12, 104, 576, 18 };
 	// what AvPx draws for it now, two lines under the boxes (empty for a waterfall, or nothing, selected)
@@ -270,8 +275,12 @@ static void OpenWindow(std::vector<std::string> const *typed)
 		}
 	};
 
+	WaterGizmo_ShowGrid(haveFour);   // the selected surface's grid over its water while the window is open (water_gizmo.h)
+
 	host::Dialogs_Form(spec, [haveFour, own, shownText](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 	{
+		WaterGizmo_ShowGrid(false);   // the window has closed; it is on again if the window opens again below
+
 		std::vector<std::string> typedNow;
 
 		for (host::DialogWidget const &w : widgets)

@@ -87,6 +87,9 @@ namespace
 	unsigned trimmedGeneration = 0;
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // waterlast: the last edit written
+	// THE GRID WHILE WATER OPTIONS IS OPEN (WaterGizmo_ShowGrid; added 2026-12-04 for the AvP port): asked for or not. What a frame drew of it, the state
+	// line's watergrid, is said by WaterGizmo_AddOutlines, where it is drawn
+	bool gridAsked = false;
 
 	// A water surface's numbers are the WORLD's millimetres, not the file's units (Frost's AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
 	// game's own water has them), so they are drawn and dragged as they are, whatever the level's scale (local_scale): the sums' scale is 1
@@ -1001,6 +1004,27 @@ bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, 
 	return true;
 }
 
+void WaterGizmo_ShowGrid(bool on)
+{
+	gridAsked = on;
+}
+
+bool WaterGizmo_CurrentGridLines(int32_t *across, int32_t *along)
+{
+	Refresh();
+
+	host::WaterLookGameSurface held = {};
+
+	if (!OnPlacement() || SomethingElseIsCurrent() || !HeldFor(current, &held))
+	{
+		return false;
+	}
+
+	*across = host::WaterGizmo_GridLineCount(held.xMin, held.xMax, held.square);
+	*along = host::WaterGizmo_GridLineCount(held.zMin, held.zMax, held.square);
+	return true;
+}
+
 bool WaterGizmo_Edit()
 {
 	Refresh();
@@ -1053,6 +1077,38 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 
 		host::WaterGizmo_Outline(view, s, Scale(), isCurrent ? host::kWaterColourCurrent : host::kWaterColour, lines);
 	}
+
+	// THE CURRENT SURFACE'S GRID while Water Options is open (WaterGizmo_ShowGrid, and its window still the one open): drawn as AvPx draws it, in the squares
+	// AvPx holds for it (bigger than the record's quad size where the level's water together needed fewer tiles), over its textured water.
+	// watergrid (added 2026-12-04 for the AvP port), said here as it is drawn: "square S lines X by Z" (the squares AvPx draws it in, its lines at x places
+	// and at z places), "off" when it isn't asked for or there is no surface to draw it on, or why none was drawn ("none: ..."). It is said here, not with
+	// the other fields (WaterGizmo_StateLine), because the editor plans these outlines with its panels BEFORE WaterGizmo_Frame in each frame: a word kept
+	// for later would be the frame's before. A frame that doesn't come here (another screen) has no watergrid.
+	if (!gridAsked || !host::Dialogs_IsOpen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		StateLine_Add("watergrid", "off");
+		return;
+	}
+
+	host::WaterLookGameSurface held = {};
+	int32_t across = 0, along = 0;
+	std::string gridWords;
+
+	if (!HeldFor(current, &held))
+	{
+		gridWords = "none: AvPx doesn't draw it";
+	}
+	else if (!host::WaterGizmo_Grid(held.xMin, held.zMin, held.xMax, held.zMax, held.y, held.square, Scale(), host::kWaterGridColour, lines, &across, &along))
+	{
+		gridWords = "none: squares of " + std::to_string((long long)held.square) + " give no line, or more than " +
+			std::to_string((long long)host::kWaterGridMostLines) + " lines";
+	}
+	else
+	{
+		gridWords = "square " + std::to_string((long long)held.square) + " lines " + std::to_string((long long)across) + " by " + std::to_string((long long)along);
+	}
+
+	StateLine_Add("watergrid", gridWords);
 }
 
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)

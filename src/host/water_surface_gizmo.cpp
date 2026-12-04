@@ -412,6 +412,62 @@ namespace host
 		Marker(camera, middle, kWaterPickPixels / 2.0, false, colour, false, lines);
 	}
 
+	int32_t WaterGizmo_GridLineCount(int32_t low, int32_t high, int32_t square)
+	{
+		if (square <= 0 || high <= low)
+		{
+			return 0;
+		}
+
+		int64_t const side = (int64_t)high - low;
+		int64_t const count = (side + square - 1) / square + 1;   // the squares a side, rounded up (the last one may be short), and one line more
+
+		return count > (int64_t)kWaterGridMostLines ? kWaterGridMostLines + 1 : (int32_t)count;
+	}
+
+	bool WaterGizmo_Grid(int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t square, double scale, uint32_t colour,
+		std::vector<TrackLine> *lines, int32_t *across, int32_t *along)
+	{
+		*across = WaterGizmo_GridLineCount(xMin, xMax, square);
+		*along = WaterGizmo_GridLineCount(zMin, zMax, square);
+
+		if (*across == 0 || *along == 0 || (int64_t)*across + *along > (int64_t)kWaterGridMostLines)
+		{
+			return false;
+		}
+
+		double const lifted = ((double)y - kWaterGridLift) * scale;   // y is down: above the water is less
+
+		// a line from (x0, z0) to (x1, z1) at the lifted height, each end a whole number (PickRay_Whole: the one rule)
+		auto const add = [&](double x0, double z0, double x1, double z1)
+		{
+			TrackLine line;
+
+			if (PickRay_Whole(x0 * scale + 0.5, &line.from[0]) && PickRay_Whole(lifted + 0.5, &line.from[1]) && PickRay_Whole(z0 * scale + 0.5, &line.from[2]) &&
+				PickRay_Whole(x1 * scale + 0.5, &line.to[0]) && PickRay_Whole(lifted + 0.5, &line.to[1]) && PickRay_Whole(z1 * scale + 0.5, &line.to[2]))
+			{
+				line.colour = colour;
+				lines->push_back(line);
+			}
+		};
+
+		for (int32_t k = 0; k < *across; k++)
+		{
+			double const x = k + 1 < *across ? (double)xMin + (double)k * square : (double)xMax;   // the last at the far edge
+
+			add(x, (double)zMin, x, (double)zMax);
+		}
+
+		for (int32_t k = 0; k < *along; k++)
+		{
+			double const z = k + 1 < *along ? (double)zMin + (double)k * square : (double)zMax;
+
+			add((double)xMin, z, (double)xMax, z);
+		}
+
+		return true;
+	}
+
 	bool WaterGizmo_MiddlePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y)
 	{
 		double middle[3], ahead = 0.0;
