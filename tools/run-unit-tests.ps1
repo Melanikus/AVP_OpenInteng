@@ -14,12 +14,24 @@ only for {OUT}: a scratch folder of the test's own, made afresh; any other word 
 A test whose tests/<name>.args includes the libraries vcpkg builds (vcpkg_installed/) needs them built first. -Libraries says which
 tests run: all (the default), without (only those that don't need them; the others are listed by name, for a run that has them) or
 with (only those that do). GitHub runs "without" in its Unit tests job, beside the build, and "with" in the build job, after vcpkg.
+Such a test runs with the libraries' own DLL folder (vcpkg_installed\x86-windows\bin) first on its path, so a library built as a DLL
+(OpenAL Soft's OpenAL32.dll) is found when the program starts.
+
+-Sanitize builds and runs every test with the ADDRESS SANITIZER (Vasquez 2026-11-24, after the owner's looping "gun reload" sound, a
+heap-use-after-free that no test saw; AvPx runs its own tests the same way). The sanitizer watches every read and write of the code it
+was compiled into, and stops the program at the first one outside what that code was given: a test fails when it stops one, with its
+report's summary in this run's words, as when the test itself fails. As AvPx's tests/takeouts/sanitize.ps1 does, a test that uses
+vcpkg's libraries is built from a copy of its settings that takes them from their copy built with the sanitizer
+(vcpkg_installed/x86-windows-asan, which GitHub's build job makes), so their code is watched too, and a test that would link any other
+library or object of the repository's, which this can't know was compiled with the sanitizer, fails, naming it.
 
 -Part <n> -Parts <count> runs only every count-th test of the sorted list, starting at the n-th, so several machines can share the tests
 (GitHub runs 4 parts side by side). Every test is in exactly one part.
 
-Usage: tools/run-unit-tests.ps1 [-OutFolder <folder>] [-Only <test name>] [-Libraries all|without|with] [-Part <n> -Parts <count>]
+Usage: tools/run-unit-tests.ps1 [-OutFolder <folder>] [-Only <test name>] [-Libraries all|without|with] [-Part <n> -Parts <count>] [-Sanitize]
 Written 2026-11-17 by Melanikus for AVP_OpenInteng.
+Modified 2026-11-24 by Melanikus (Vasquez): -Sanitize, and the libraries' DLL folder on a test's path.
+Modified 2026-12-01 by Melanikus (Vasquez), OI #133: under -Sanitize, three times each test's seconds, and /LARGEADDRESSAWARE.
 #>
 param(
     [string]$OutFolder = (Join-Path ([IO.Path]::GetTempPath()) 'avp-openinteng-tests'),
@@ -29,7 +41,8 @@ param(
     [ValidateRange(1, 16)]
     [int]$Part = 1,
     [ValidateRange(1, 16)]
-    [int]$Parts = 1
+    [int]$Parts = 1,
+    [switch]$Sanitize
 )
 if ($Part -gt $Parts) { throw "-Part $Part is more than -Parts $Parts" }
 $ErrorActionPreference = 'Stop'
@@ -56,6 +69,17 @@ Get-MsvcPinFolder $visualStudio $msvcPin | Out-Null
 Enter-VsDevShell -VsInstallPath $visualStudio -SkipAutomaticLocation -DevCmdArguments "-arch=x86 -host_arch=amd64 -no_logo -vcvars_ver=$msvcPin" | Out-Null
 Set-Location -LiteralPath $repository
 
+# THE SANITIZER'S OWN DLL (-Sanitize): a program built with /fsanitize=address needs clang_rt.asan_dynamic-i386.dll when it starts. It comes with
+# this same MSVC, in the folder of the 32-bit tools a 64-bit machine runs, which goes first on each test's path. Without it nothing runs, so
+# that stops the run here, saying so.
+$sanitizerFolder = ''
+if ($Sanitize) {
+    $sanitizerFolder = Join-Path "$env:VCToolsInstallDir" 'bin\Hostx64\x86'
+    if (-not $env:VCToolsInstallDir -or -not (Test-Path -LiteralPath (Join-Path $sanitizerFolder 'clang_rt.asan_dynamic-i386.dll') -PathType Leaf)) {
+        throw "-Sanitize: the address sanitizer's DLL isn't with MSVC $msvcPin (looked for clang_rt.asan_dynamic-i386.dll in '$sanitizerFolder')"
+    }
+}
+
 New-Item -ItemType Directory -Force $OutFolder | Out-Null
 $noInput = Join-Path $OutFolder 'no-input.txt'
 Set-Content -LiteralPath $noInput -Value '' -NoNewline
@@ -67,7 +91,7 @@ $elsewhere = New-Object System.Collections.Generic.List[string]
 $tests = @(Get-ChildItem -LiteralPath (Join-Path $repository 'tests') -Filter '*.args' | Where-Object { -not $Only -or $_.BaseName -ceq $Only } | Sort-Object Name)
 if ($tests.Count -eq 0) { throw "No test found in tests/ (named '$Only')" }
 $tests = @(for ($i = 0; $i -lt $tests.Count; $i++) { if ($i % $Parts -eq $Part - 1) { $tests[$i] } })
-"Part $Part of ${Parts}: $($tests.Count) tests"
+"Part $Part of ${Parts}: $($tests.Count) tests$(if ($Sanitize) { ', each built and run with the address sanitizer' })"
 
 foreach ($test in $tests) {
     $name = $test.BaseName
@@ -100,6 +124,10 @@ foreach ($test in $tests) {
         if ($timeout.Count -gt 0) { $seconds = [int]($timeout[0] -replace '^# timeout ([0-9]+)\s*$', '$1') }
     }
 
+    # Under the sanitizer a test runs slower (it checks every read and write), so it gets three times its seconds: a test that ran out of time
+    # would fail for the wrong reason (as the team's run-units-asan.sh gives it, Drake 2026-11-27)
+    if ($Sanitize) { $seconds *= 3 }
+
     $folder = Join-Path $OutFolder $name
     New-Item -ItemType Directory -Force $folder | Out-Null
     $program = Join-Path $folder "$name.exe"
@@ -123,10 +151,46 @@ foreach ($test in $tests) {
         for ($k = 0; $k -lt $outs; $k++) { $arguments += '"' + $scratch.TrimEnd('\') + '"' }
     }
 
+    # UNDER THE SANITIZER (-Sanitize): its settings copied into its folder, vcpkg's libraries taken from their copy built with the sanitizer (the
+    # trailing / tells vcpkg_installed/x86-windows/ from vcpkg_installed/x86-windows-asan/, as AvPx's sanitize.ps1 says), and the copy built from.
+    # Any other library or object named with a folder is one of the repository's, which this can't know was compiled with the sanitizer: its
+    # code would run unwatched, so the test fails, naming it. One named without a folder is one of Windows' own (user32.lib), found on LIB.
+    $settingsFile = "tests\$name.args"
+    if ($Sanitize) {
+        $settings = [System.IO.File]::ReadAllText($test.FullName)
+        if ($settings.Contains('vcpkg_installed/x86-windows/')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $repository 'vcpkg_installed\x86-windows-asan') -PathType Container)) {
+                $failed.Add("$name (it uses vcpkg's libraries, and under the sanitizer it needs their copy built with it, in vcpkg_installed/x86-windows-asan, which isn't here: GitHub's build job makes it)")
+                "FAILED        $name (no vcpkg_installed/x86-windows-asan)"
+                continue
+            }
+            $settings = $settings.Replace('vcpkg_installed/x86-windows/', 'vcpkg_installed/x86-windows-asan/')
+        }
+        $unwatched = @($settings -split '\s+' | Where-Object { $_ -imatch '\.(obj|lib)\z' -and $_.Contains('/') -and -not $_.StartsWith('vcpkg_installed/x86-windows-asan/') })
+        if ($unwatched.Count -gt 0) {
+            $failed.Add("$name (under the sanitizer it would link code not known to be built with it: $($unwatched -join ' '))")
+            "FAILED        $name (it would link $($unwatched -join ' '), not known to be built with the sanitizer)"
+            continue
+        }
+        $settingsFile = Join-Path $folder 'settings.args'
+        [System.IO.File]::WriteAllText($settingsFile, $settings)
+    }
+
     # The objects go to the test's own folder. A forward slash ends the folder's name, so no backslash sits before a closing quote
-    # (which Windows would read as a quote).
+    # (which Windows would read as a quote). Under the sanitizer its options come first, ahead of the settings, which can end with /link:
+    # everything after that goes to the linker. /Zi gives the reports their file and line; its .pdb goes to the test's folder too.
     $buildLog = Join-Path $folder 'build.txt'
-    & cl /nologo "@tests\$name.args" "/Fe:$program" "/Fo:$folder/" > $buildLog 2>&1
+    # /LARGEADDRESSAWARE, given to the linker through its LINK variable for this build only: the sanitizer keeps a shadow of the program's memory
+    # and needs room for it, and a 32-bit sanitizer build ran out of room on the team's PC (Dietrich, 2026-11-24). With it, Windows gives a 32-bit
+    # program 4 GB of addresses instead of 2 (as the team's run-units-asan.sh links them)
+    if ($Sanitize) {
+        $keptLink = $env:LINK
+        $env:LINK = '/LARGEADDRESSAWARE'
+        & cl /nologo /fsanitize=address /Zi "/Fd:$folder/" "@$settingsFile" "/Fe:$program" "/Fo:$folder/" > $buildLog 2>&1
+        $env:LINK = $keptLink
+    } else {
+        & cl /nologo "@$settingsFile" "/Fe:$program" "/Fo:$folder/" > $buildLog 2>&1
+    }
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $program)) {
         $failed.Add("$name (it didn't build)")
         "BUILD FAILED  $name"
@@ -136,6 +200,20 @@ foreach ($test in $tests) {
 
     $says = Join-Path $folder 'run.txt'
     $saysAsError = Join-Path $folder 'run-errors.txt'
+
+    # ITS PATH AND THE SANITIZER'S OPTIONS, for this program only (it takes a copy of them when it starts, and they are put back at once after):
+    # the libraries' DLL folder for a test that uses them, and under the sanitizer its own DLL's folder, and its report written to the test's
+    # folder (asan.<process number>), where it is looked for below; any report from an earlier run is taken away first. halt_on_error: stop at the first.
+    $keptPath = $env:PATH
+    $keptSanitizerOptions = $env:ASAN_OPTIONS
+    $firstOnPath = @()
+    if ($needsLibraries) { $firstOnPath += Join-Path $repository $(if ($Sanitize) { 'vcpkg_installed\x86-windows-asan\bin' } else { 'vcpkg_installed\x86-windows\bin' }) }
+    if ($Sanitize) {
+        $firstOnPath += $sanitizerFolder
+        Get-ChildItem -LiteralPath $folder -Filter 'asan.*' -File | Remove-Item -Force
+        $env:ASAN_OPTIONS = "log_path=`"$($folder.Replace('\', '/'))/asan`":halt_on_error=1"
+    }
+    if ($firstOnPath.Count -gt 0) { $env:PATH = (@($firstOnPath) + $keptPath) -join ';' }
     if ($arguments.Count -gt 0) {
         $process = Start-Process -FilePath $program -ArgumentList $arguments -WorkingDirectory $repository -NoNewWindow -PassThru `
             -RedirectStandardInput $noInput -RedirectStandardOutput $says -RedirectStandardError $saysAsError
@@ -143,6 +221,8 @@ foreach ($test in $tests) {
         $process = Start-Process -FilePath $program -WorkingDirectory $repository -NoNewWindow -PassThru `
             -RedirectStandardInput $noInput -RedirectStandardOutput $says -RedirectStandardError $saysAsError
     }
+    $env:PATH = $keptPath
+    $env:ASAN_OPTIONS = $keptSanitizerOptions
     $null = $process.Handle    # without asking for this, Windows PowerShell can't read the exit code afterwards
     if (-not $process.WaitForExit($seconds * 1000)) {
         & taskkill /T /F /PID $process.Id | Out-Null
@@ -152,6 +232,20 @@ foreach ($test in $tests) {
     }
     $process.WaitForExit()
     $code = $process.ExitCode
+
+    # A report from the sanitizer fails the test whatever else it said: its summary, and the lines that say where, go into this run's words
+    if ($Sanitize) {
+        $reports = @(Get-ChildItem -LiteralPath $folder -Filter 'asan.*' -File)
+        if ($reports.Count -gt 0) {
+            $report = @(Get-Content -LiteralPath $reports[0].FullName)
+            $summary = @($report | Where-Object { $_ -match '^SUMMARY: AddressSanitizer' } | Select-Object -First 1)
+            $failed.Add("$name (the address sanitizer stopped it: $(if ($summary.Count -gt 0) { $summary[0] } else { 'its report has no summary line' }))")
+            "FAILED        $name (the address sanitizer stopped it, exit $code)"
+            $report | Select-Object -First 24 | ForEach-Object { "    $_" }
+            continue
+        }
+    }
+
     $output = @(Get-Content -LiteralPath $says)
     $oks = @($output | Where-Object { $_ -match '^\s*ok\s' }).Count
     $bads = @($output | Where-Object { $_ -match '^\s*FAILED\s' })
@@ -173,7 +267,7 @@ foreach ($test in $tests) {
 ''
 "Run on a machine with the game's own files ($($needsGame.Count), not counted as passed): $($needsGame -join ', ')"
 if ($Libraries -ceq 'without') { "Run where the libraries are built (-Libraries with; $($elsewhere.Count), not counted here): $($elsewhere -join ', ')" }
-"$($passed.Count) passed, $($failed.Count) failed"
+"$($passed.Count) passed, $($failed.Count) failed$(if ($Sanitize) { ', under the address sanitizer' })"
 foreach ($line in $failed) { "::error::$line" }
 if ($failed.Count -gt 0 -or $passed.Count -eq 0) { exit 1 }
 exit 0
