@@ -13,6 +13,14 @@
 //   THE PICTURE (the owner, 11-29: "Level's own + stock water"): stock water 0 is the texture named in the last 128 bytes, a name from the level's own list;
 //   stock water 1 to 5 is one of AvPx's built-in stock water pictures, by number (1 fall's stream, 2 Invasion's pool, 3 Invasion's shaft, 4 Derelict's, 5
 //   Colony's; the paths are AvPx's own, never in the file), and then the 128 bytes are all zeros.
+//   AVPXWATR VERSION 2 (added 2026-12-04 for the AvP port; the game's avpx/3dc/avp/avpx_data_rules.h, kWaterBodyBytesV2): 188 bytes, version 1's
+//   and then four more whole numbers: the quad size (how far apart the water's corners are on the card, in the file's units), the ripple spread and the
+//   ripple fade (how fast its rings spread and fade), and the swell speed (how fast its two waves run), the last three in percent of stock water's own.
+//   0 is stock water's own for each (500 units, 100 percent). AvPx holds any other number within its bounds (quad size 100 to 1000, the percents 25 to
+//   400) and says so in its log; it never leaves a surface out for them.
+//   WHICH VERSION IS WRITTEN: version 1 when the four are 0 (a surface nobody set them for), so an AvPx from before version 2 still draws it; such an
+//   AvPx leaves a version 2 surface out whole ("version 2 is newer than this AvPx reads (1)"). A surface read from a version 2 record is written back
+//   as version 2, its four as the record held them, so writing back what was read changes no byte.
 //
 // WHAT THE EDITOR KEEPS: every record it can't read is kept byte for byte, in its place, and never written again in its own way: another kind (the rain, a
 // duck), a newer version, a record of the wrong size, numbers that are no surface, a 65th surface. Each is named in WaterRead::kept. The surfaces it reads are
@@ -44,6 +52,12 @@ namespace host
 	size_t const kWaterMostSurfaces = 64;                         // a level's water surfaces, as AvPx reads them: the 65th is kept, not read
 	int32_t const kWaterMostPlace = 1 << 24;                      // the farthest a number may be from the world's middle, as AvPx holds it (movable.h's kMovableMostPlace)
 	int32_t const kWaterShortestRepeat = 64;                      // a texture repeat other than 0 is from this to kWaterMostPlace
+	size_t const kWaterRecordBytesV2 = kWaterRecordBytes + 4 * 4;  // AVPXWATR version 2, its heading included: 188 (version 1's, then the four below)
+	int32_t const kWaterStockQuad = 500;                          // quad size 0: stock water's own 500 units
+	int32_t const kWaterLeastQuad = 100;                          // any other quad size AvPx holds from this to kWaterMostQuad
+	int32_t const kWaterMostQuad = 1000;
+	int32_t const kWaterLeastPercent = 25;                        // ripple spread, ripple fade, swell speed: 0 is stock's 100 percent, and AvPx holds
+	int32_t const kWaterMostPercent = 400;                        // any other from 25 to 400
 
 	struct WaterSurface
 	{
@@ -52,6 +66,12 @@ namespace host
 		int32_t textureRepeat = 0;   // 0: the texture stretched once over the surface; else kWaterShortestRepeat to kWaterMostPlace
 		int32_t stockWater = 0;      // 0: `texture` names the level's own texture; 1 to kWaterStockPictures: AvPx's stock water picture, and `texture` is empty
 		std::string texture;         // with stockWater 0: 1 to 127 printable letters (32 to 126); otherwise empty
+		// Version 2's four, as the record holds them (0: stock water's own). Any number is kept as it is; the window takes 0 or one within AvPx's bounds
+		int32_t quadSize = 0;        // 0, or kWaterLeastQuad to kWaterMostQuad units
+		int32_t rippleSpread = 0;    // 0, or kWaterLeastPercent to kWaterMostPercent percent
+		int32_t rippleFade = 0;      // the same
+		int32_t swellSpeed = 0;      // the same
+		bool version2 = false;       // written as version 2 even with the four at 0 (it was read from a version 2 record); any of the four not 0 is too
 	};
 
 	enum class WaterResult

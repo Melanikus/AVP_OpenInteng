@@ -13,6 +13,9 @@
 // unread and its module left as it is, written as version 3 only for a room given a wind (a room with none as version 2, byte for byte), the pick asked a
 // wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask). TheRecordTheGameTakes: the record the game takes for
 // each room, and Wind on every rain room... given only to it (Frost's NIT 1 on acce9e99, Bishop's order 12-01).
+// Modified 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (TheWaterVersion2): its four numbers read and written back as the record holds them, any number
+// kept (AvPx holds them, never leaving the surface out); a surface whose four are 0 written as version 1, as before, and one read as version 2 written back
+// as version 2; the wrong size for each version and a version 3 kept as they are, in words; the window's own edits (the four set, then all put back to 0).
 #include <stdio.h>
 #include <string.h>
 
@@ -118,6 +121,22 @@ static Bytes WaterBody(int32_t version, int32_t xMin, int32_t zMin, int32_t xMax
 
 	memcpy(field.data(), texture, strlen(texture));
 	b.insert(b.end(), field.begin(), field.end());
+	return b;
+}
+
+// An AVPXWATR version 2 body as the game reads it (added 2026-12-04 for the AvP port; the game's avpx/3dc/avp/avpx_data_rules.h, kWaterBodyBytesV2):
+// version 1's numbers and name with the version 2, then the quad size, ripple spread, ripple fade and swell speed (the four start at byte 172 of the record)
+static Bytes WaterBodyV2(int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t repeat, char const *texture, int32_t stock, int32_t quad,
+	int32_t spread, int32_t fade, int32_t swell)
+{
+	Bytes b = WaterBody(2, xMin, zMin, xMax, zMax, y, repeat, texture, stock);
+	int32_t const four[4] = { quad, spread, fade, swell };
+
+	for (int32_t const n : four)
+	{
+		AddInt(&b, n);
+	}
+
 	return b;
 }
 
@@ -366,7 +385,7 @@ static void TheWater()
 	Bytes const good = GoodWater();   // one copy, so the placeholder below is cut from one vector
 	Bytes newer = GoodWater();
 
-	newer[12] = 2;
+	newer[12] = 3;   // version 2 is read since 2026-12-04 (TheWaterVersion2)
 
 	Bytes long172 = Chunk("AVPXWATR", Join({ WaterBody(1, 0, 0, 10, 10, 0, 0, "t"), Bytes(4, 0) }));
 	Bytes noName = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, ""));
@@ -395,7 +414,7 @@ static void TheWater()
 	Bad const bad[] =
 	{
 		{ "version 0", Chunk("AVPXWATR", WaterBody(0, 0, 0, 10, 10, 0, 0, "t")), "version 0 is no version" },
-		{ "a newer version", newer, "version 2 is newer than this editor reads (1)" },
+		{ "a newer version", newer, "version 3 is newer than this editor reads (2)" },
 		{ "the old 40-byte placeholder", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 40)), "40 bytes, where version 1 is 172" },
 		{ "176 bytes", long172, "176 bytes, where version 1 is 172" },
 		{ "the 168-byte layout before stock water", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 168)), "168 bytes, where version 1 is 172" },
@@ -949,10 +968,129 @@ static void TheRecordTheGameTakes()
 	Check(changed == 0 && rooms == 0 && left == 1, "the wind: nothing changed, i_room left as it is (1)");
 }
 
+// AVPXWATR VERSION 2 (added 2026-12-04 for the AvP port): see the heading
+static void TheWaterVersion2()
+{
+	printf("AVPXWATR VERSION 2\n");
+
+	Bytes const rainA = Rain(2, "c_room");
+	char const *const name = "Envrnmts\\Testbase\\water.RIM";
+	Bytes const v1 = Chunk("AVPXWATR", WaterBody(1, -1000, 2000, 3000, 6000, 1500, 0, name));
+	Bytes const v2 = Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200));
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ v1, rainA, v2 })) });
+	host::WaterRead read;
+	Bytes made;
+	std::string why;
+
+	Check(v2.size() == host::kWaterRecordBytesV2 && host::kWaterRecordBytesV2 == 188, "AVPXWATR version 2 is 188 bytes: version 1's 172, then four numbers");
+
+	// A: a version 1 and a version 2 in one level: both read, each with its own four; written back byte for byte, each in its own version
+	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 2 && read.kept.size() == 1, "a version 1 and a version 2 surface: both read");
+
+	if (read.surfaces.size() == 2)
+	{
+		host::WaterSurface const &a = read.surfaces[0], &b = read.surfaces[1];
+
+		Check(a.quadSize == 0 && a.rippleSpread == 0 && a.rippleFade == 0 && a.swellSpeed == 0 && !a.version2, "the version 1 surface: its four are 0, version 1");
+		Check(b.xMin == 10 && b.zMax == 40 && b.y == 50 && b.textureRepeat == 64 && b.stockWater == 2 && b.texture.empty() && b.quadSize == 250 &&
+			b.rippleSpread == 150 && b.rippleFade == 50 && b.swellSpeed == 200 && b.version2, "the version 2 surface: version 1's numbers, then its four, as written");
+	}
+
+	Check(host::WaterSurfaces_ToImage(level, read.surfaces, &made, &why) == host::WaterResult::Done && made == level,
+		"writing back what was read changes no byte (version 1 stays version 1, version 2 stays version 2)");
+
+	// B: a version 2 whose four are 0 is written back as version 2 (no byte changes), and one put back to version 1 by the window is version 1 again
+	Bytes const v2zero = Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 0, 0, 0, 0));
+	Bytes const zeroLevel = Level({ Header(), Chunk("AVPXDATA", v2zero) });
+
+	Check(host::WaterSurfaces_FromImage(zeroLevel, &read) && read.surfaces.size() == 1 && read.surfaces[0].version2 && read.surfaces[0].quadSize == 0,
+		"a version 2 with its four at 0 is read, as version 2");
+	Check(host::WaterSurfaces_ToImage(zeroLevel, read.surfaces, &made, &why) == host::WaterResult::Done && made == zeroLevel,
+		"and written back as version 2, byte for byte");
+
+	if (read.surfaces.size() == 1)
+	{
+		host::WaterSurface stock = read.surfaces[0];
+
+		stock.version2 = false;
+		Check(host::WaterSurfaces_ToImage(zeroLevel, { stock }, &made, &why) == host::WaterResult::Done &&
+			made == Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "", 2))) }),
+			"its four at 0 and no longer version 2: written as version 1, the bytes an AvPx from before version 2 draws");
+	}
+
+	// C: the window's edit: a version 1 surface given four numbers is written as version 2; a surface with its four at 0 is version 1, as before
+	host::WaterSurface set = Surface(10, 20, 30, 40, 50, 64, "t");
+	Bytes const plain = Level({ Header(), Object() });
+
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "t"))) }),
+		"a surface whose four are 0 is written as version 1");
+	set.quadSize = 1000;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 1000, 0, 0, 0))) }),
+		"one of the four set (a quad size of 1000): written as version 2, the rest 0");
+	set.quadSize = 0;
+	set.swellSpeed = 25;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 0, 0, 0, 25))) }),
+		"the last of the four set alone (a swell speed of 25): version 2");
+
+	// D: numbers past AvPx's bounds: AvPx holds them and draws the surface, so the editor reads it too, keeps each number as it is and writes it back so
+	Bytes const wild = Chunk("AVPXWATR", WaterBodyV2(0, 0, 10, 10, 0, 0, "t", 0, 50, 1000, -5, 2147483647));
+	Bytes const wildLevel = Level({ Header(), Chunk("AVPXDATA", Join({ rainA, wild })) });
+
+	Check(host::WaterSurfaces_FromImage(wildLevel, &read) && read.surfaces.size() == 1 && read.surfaces[0].quadSize == 50 &&
+		read.surfaces[0].rippleSpread == 1000 && read.surfaces[0].rippleFade == -5 && read.surfaces[0].swellSpeed == 2147483647,
+		"numbers past AvPx's bounds (50, 1000, -5, 2^31 - 1): read as a surface, each as the record holds it");
+	Check(host::WaterSurfaces_ToImage(wildLevel, read.surfaces, &made, &why) == host::WaterResult::Done && made == wildLevel, "and written back byte for byte");
+
+	host::WaterSurface held = Surface(0, 0, 10, 10, 0, 0, "t");
+
+	held.quadSize = 50;
+	held.swellSpeed = -1;
+	Check(host::WaterSurface_Usable(held), "such numbers never make a surface one AvPx leaves out");
+
+	// E: version 2 records that are no surface: kept as they are, in their places, with words; written back as they were
+	Bytes const short2 = Chunk("AVPXWATR", WaterBody(2, 0, 0, 10, 10, 0, 0, "t"));
+	Bytes const long2 = Chunk("AVPXWATR", Join({ WaterBodyV2(0, 0, 10, 10, 0, 0, "t", 0, 0, 0, 0, 0), Bytes(4, 0) }));
+	Bytes const nameless2 = Chunk("AVPXWATR", WaterBodyV2(0, 0, 10, 10, 0, 0, "", 0, 250, 0, 0, 0));
+	Bytes const flat2 = Chunk("AVPXWATR", WaterBodyV2(10, 0, 10, 10, 0, 0, "t", 0, 250, 0, 0, 0));
+	Bytes three = v2;
+
+	three[12] = 3;
+
+	struct Bad
+	{
+		char const *what;
+		Bytes record;
+		char const *words;
+	};
+
+	Bad const bad[] =
+	{
+		{ "a version 2 of version 1's size", short2, "172 bytes, where version 2 is 188" },
+		{ "a version 2 four bytes too long", long2, "192 bytes, where version 2 is 188" },
+		{ "a version 3 of version 2's size", three, "version 3 is newer than this editor reads (2)" },
+		{ "a version 2 with no name and no stock picture", nameless2, "its texture name is empty" },
+		{ "a version 2 whose x min is not below its x max", flat2, "is no surface AvPx draws" },
+	};
+
+	for (Bad const &b : bad)
+	{
+		Bytes const withBad = Level({ Header(), Chunk("AVPXDATA", Join({ rainA, b.record, v1 })) });
+		bool const ok = host::WaterSurfaces_FromImage(withBad, &read) && read.surfaces.size() == 1 && Has(read.kept, b.words) && Has(read.kept, "kept as it is");
+
+		Check(ok, std::string(b.what) + ": kept as it is, in words (\"" + (read.kept.size() > 1 ? read.kept[1] : std::string()) + "\")");
+		Check(host::WaterSurfaces_ToImage(withBad, read.surfaces, &made, &why) == host::WaterResult::Done && made == withBad,
+			std::string(b.what) + ": written back as it was, in its place");
+	}
+}
+
 int main()
 {
 	TheBlock();
 	TheWater();
+	TheWaterVersion2();
 	TheRain();
 	TheRainsWind();
 	TheWind();
