@@ -1,0 +1,135 @@
+# WATER OPTIONS (AvPx): APPLY, AND THE VIEW CHANGING WITH IT (added 2026-12-04 for the AvP port; asked after a test of the four boxes where nothing was seen to
+# change: "let's add an apply button and make sure it's actually changing", and "when the window for water config is up I would like to see wireframe water
+# (with textures)"). On stock Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera, a surface Create makes
+# (4000 x 4000 units, so one tile of AvPx's at any quad size: a tile is 127 squares a side). What is read is what AvPx itself holds and draws, not the record:
+# - the window opens with the numbers in use, stock's 500 / 100 / 100 / 100, never 0, each box's range beside it;
+# - while it is open the selected surface's grid is drawn over its textured water, one line every quad size: 9 by 9 lines at 500 (watergrid), and AvPx's
+#   own numbers for it (waterheld), its waves' pace (waterswell: steps of the game's clock a second) and the last ring (waterdip: how fast it spreads and
+#   fades, by the game's own clock), each measured, before the change;
+# - Apply writes 250 / 150 / 50 / 200 and AvPx reads it at once, the window still open: the grid 17 by 17 lines at 250, the waves twice as fast, a new
+#   ring spreading 1.5 times as fast and fading half as fast; the status line and the window say what AvPx draws;
+# - Enter is Apply: stock's numbers typed back are stock, written as version 1 again (check-water.js), the window still open; Close closes it, the grid
+#   goes; Ctrl+Z takes back the one step Enter made.
+# RED on the editor before this change: no Apply button, the boxes open at 0, and the state line has no watergrid, waterheld, waterswell or waterdip.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+expect-field waterfour 0 0 0 0 version 1
+expect-field watergrid off
+expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
+# A RING AT STOCK'S PACE: the surface picked again by its cross (a click away from it first, so it isn't the current one), the press a ring at its middle
+click-view 0.5 0.15
+wait 200
+state
+expect-field-has waterpoints pick 1
+drag-gizmo pick 1 0 0
+expect-status Water surface 1 selected
+wait 1000
+state
+expect-number waterdip spreads 2160 2640
+expect-number waterdip fades 44 56
+# THE WINDOW: the numbers in use, the ranges, the grid at 500, the waves at stock's pace
+click-bar Water Options (AvPx) > Water Options...
+wait 1500
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100
+expect-field-has dialoglabels Quad size (mm)|100 to 1000, stock 500
+expect-field-has dialoglabels Swell speed (%)|25 to 400, stock 100
+expect-field-has dialoglabels AvPx draws it at squares of 500 mm: 1 x 1 tiles, the grid 9 x 9 lines
+expect-field dialogpast none
+expect-field watergrid square 500 lines 9 by 9
+expect-number watertiles tiles 1 100000
+expect-number waterswell 1: 1640 2460
+# APPLY: written, read by AvPx at once, the window still open with the new numbers
+form-field 1 250
+form-field 2 150
+form-field 3 50
+form-field 4 200
+click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 250|150|50|200
+expect-field waterfour 250 150 50 200 version 2
+expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
+expect-field watergrid square 250 lines 17 by 17
+expect-field-has dialoglabels AvPx draws it at squares of 250 mm: 1 x 1 tiles, the grid 17 x 17 lines
+expect-field-has dialoglabels its waves at 200%, its rings spreading at 150% and fading at 50%
+expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 250 mm, 1 x 1 tiles; its waves at 200%, its rings spreading at 150% and fading at 50%
+expect-number watertiles tiles 1 100000
+wait 1500
+state
+expect-number waterswell 1: 3280 4920
+# CLOSE: nothing more written, the grid goes; a new ring spreads and fades at the surface's own pace now
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-field watergrid off
+expect-field waterfour 250 150 50 200 version 2
+click-view 0.5 0.15
+wait 200
+state
+expect-field-has waterpoints pick 1
+drag-gizmo pick 1 0 0
+expect-status Water surface 1 selected
+wait 1000
+state
+expect-number waterdip spreads 3240 3960
+expect-number waterdip fades 22 28
+# ENTER IS APPLY: stock's numbers typed back are stock (version 1 again, the record an AvPx from before version 2 draws), and the window stays
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 250|150|50|200
+form-field 1 500
+form-field 2 100
+form-field 3 100
+form-field 4 100
+key Enter
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100
+expect-field waterfour 0 0 0 0 version 1
+expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
+expect-field watergrid square 500 lines 9 by 9
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 0 0 0 0
+# APPLY WITH NOTHING CHANGED writes nothing; ESC closes, writing nothing typed
+click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-status Water surface 1: nothing to apply: AvPx draws it at squares of 500 mm, 1 x 1 tiles; its waves at 100%, its rings spreading at 100% and fading at 100%
+form-field 2 400
+key Esc
+wait 300
+state
+expect-no-dialog
+expect-field watergrid off
+expect-field waterfour 0 0 0 0 version 1
+# CTRL+Z TAKES BACK THE ONE STEP ENTER MADE
+key Z ctrl
+wait 300
+state
+expect-status Water surface 1: the last edit taken back
+expect-field waterfour 250 150 50 200 version 2
+expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
