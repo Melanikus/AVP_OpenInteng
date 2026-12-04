@@ -3,7 +3,7 @@
 # and hide "Put it in Water Options too"). On a private copy of stock Derelict (acceptance-water-pick's): Create > Water Surface (AvPx) shows the pictures themselves,
 # AvPx's five stock waters and then the level's own, as Texture Map's chooser grid; the pointer over one says its words and size; a click picks stock water 2. Then Object
 # Placement's Water Options (AvPx) > Water Options... says the surface and its picture; its Pick texture... shows the same grid, a click picks one of the level's own,
-# and the window comes back; its Show switch unticked and ticked again; Close.
+# and the window comes back; its Show switch unticked and ticked again; Cancel.
 # RED on bishop-int d7e884a1's exe: Create opens the dropdown window ("Water surface 1: its picture"), not the pictures.
 screen Object Placement
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
@@ -66,7 +66,7 @@ click-check 1
 wait 300
 state
 expect-status Water Options (AvPx): every water surface and waterfall is shown
-click-button Close
+click-button Cancel
 wait 200
 state
 expect-no-dialog

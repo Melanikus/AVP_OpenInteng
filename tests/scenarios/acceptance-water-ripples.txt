@@ -55,7 +55,7 @@ click-check 1
 wait 300
 state
 expect-field waterlook hidden
-click-button Close
+click-button Cancel
 wait 200
 state
 expect-no-dialog

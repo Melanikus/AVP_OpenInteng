@@ -40,7 +40,7 @@ expect-status hidden on Object Placement and Strategy Data
 expect-field waterlook hidden
 expect-field watertiles tiles 0 sheets 0
 picture 3
-click-button Close
+click-button Cancel
 wait 200
 state
 expect-no-dialog
@@ -70,7 +70,7 @@ state
 expect-status Water Options (AvPx): every water surface and waterfall is shown
 expect-field waterlook shown
 expect-number watertiles tiles 1 100000
-click-button Close
+click-button Cancel
 wait 200
 state
 expect-no-dialog

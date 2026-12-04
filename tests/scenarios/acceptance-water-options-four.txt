@@ -1,10 +1,10 @@
 # WATER OPTIONS (AvPx)'S FOUR BOXES (added 2026-12-04 for the AvP port): the selected water surface's quad size, ripple spread, ripple fade and swell speed
-# (AVPXWATR version 2, src/host/avpx_water.h), typed in the window and written when Close is pressed. On stock Genshd1, opened from the run's own data copy
+# (AVPXWATR version 2, src/host/avpx_water.h), typed in the window and written when Apply is pressed. On stock Genshd1, opened from the run's own data copy
 # ({datadir}), at acceptance-water-surface's camera:
 # - a surface Create makes has its four at 0 (stock water's own) and is written as version 1; the window's four boxes show the numbers in use, stock's
 #   500 / 100 / 100 / 100 (changed 2026-12-04: never 0), each with its range beside it, and every part fits the window;
 # - a quad size past AvPx's bounds (50) is refused in words: nothing is written, and the window opens again as typed;
-# - the four typed (250, 150, 50, 200) and Close (Apply, then closed): written at once (one step of Ctrl+Z), the status line says what AvPx draws, and the
+# - the four typed (250, 150, 50, 200) and Apply: written at once and the window closed (one step of Ctrl+Z), the status line says what AvPx draws, and the
 #   saved copy holds them in a version 2 record (check-water.js);
 # - Ctrl+Z takes them back: all four 0, and the saved copy's record is version 1 again, the one an AvPx from before version 2 draws;
 # - Esc writes none of the four.
@@ -41,7 +41,7 @@ picture 1
 # A QUAD SIZE PAST THE BOUNDS: refused in words, nothing written, the window again as typed
 remember-field water
 form-field 1 50
-click-button Close
+click-button Apply
 wait 300
 state
 expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, stock 500
@@ -49,12 +49,12 @@ expect-dialog Water Options (AvPx)
 expect-field dialogtext 50|100|100|100
 expect-field-same water
 expect-field waterfour 0 0 0 0 version 1
-# THE FOUR, TYPED, AND CLOSE: written as version 2, and saved so
+# THE FOUR, TYPED, AND APPLY: written as version 2, the window closed, and saved so
 form-field 1 250
 form-field 2 150
 form-field 3 50
 form-field 4 200
-click-button Close
+click-button Apply
 wait 300
 state
 expect-no-dialog
