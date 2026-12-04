@@ -61,6 +61,7 @@
 #include "platform.h"
 #include "renderer.h"
 #include "shader_text.h"   // the renderer's shaders, built into the editor (the owner's "baked in", 11-19)
+#include "echo_sense.h"    // the game's echo sense, kept off in the editor (below)
 #include "d3_func.h"
 
 #include <windows.h>
@@ -16105,6 +16106,11 @@ int main(int, char **)
 	WindowMode = WindowModeSubWindow;
 
 	R_SetShaderTextSource(&host::ShaderText_Find);   // the renderer's shaders from the editor itself, never a shaders folder (shader_text.h): set before Direct3D starts
+	// The Alien's echo sense (avpx echo_sense.h) is a way a player sees, and the editor has no player who sees that way. It is on by default
+	// in the game, and the game reads its setting at start; the editor reads no game settings. So it is turned off here, before Direct3D
+	// starts: no echo shader is compiled, no sound's samples are read for it, and nothing is drawn differently. Added 2026-12-03 for the
+	// AvP port, with the avpx pin that brought it.
+	EchoSense_On = false;
 
 	// Direct3D couldn't start: the box says why, with the last error the game's own start noted (logString.h), as plain text. The game
 	// writes the same line into its log, avp_log.txt.

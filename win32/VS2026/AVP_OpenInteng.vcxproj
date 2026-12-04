@@ -1871,6 +1871,7 @@
     <ClCompile Include="..\..\avpx\3dc\d3d_render.cpp" />
     <ClCompile Include="..\..\avpx\3dc\debug_view.cpp" />
     <ClCompile Include="..\..\avpx\3dc\device_reset_hooks.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\echo_sense.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FastFile.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FileStream.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FmvCutscenes.cpp" />
@@ -1896,6 +1897,7 @@
     <ClCompile Include="..\..\avpx\3dc\window_slot_game.cpp" />
     <ClCompile Include="..\..\avpx\3dc\window_slot.cpp" />
     <ClCompile Include="..\..\avpx\3dc\object.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\one_pixel_picture.cpp" />
     <ClCompile Include="..\..\avpx\3dc\OnScreenKeyboard.cpp" />
     <ClCompile Include="..\..\avpx\3dc\RenderList.cpp" />
     <ClCompile Include="..\..\avpx\3dc\surface_normals.cpp" />
