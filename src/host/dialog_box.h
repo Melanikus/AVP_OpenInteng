@@ -72,6 +72,9 @@ namespace host
 		bool enabled = true;            // a part that is off (a greyed MFC control, EnableWindow FALSE) is drawn darker and a press on it does nothing
 		bool wholePaths = false;        // a label whose full paths are shown WHOLE, not cut to their last part as every other dialog's words are: only the
 		                                // first-start form's words set it (the owner, 2026-11-23: "Full paths here", whole paths on that screen only)
+		bool takeWhole = false;         // an edit whose words the focus TAKES WHOLE as it comes to it (the form opening on it, a press on it, Tab): drawn lit, the
+		                                // first letter typed replaces them and Backspace empties it, as a Windows box selects its words on Tab. Water Options'
+		                                // number boxes set it (added 2026-12-04 for the AvP port: a number typed after a click went on after the one there, 100250)
 	};
 
 	struct DialogFormSpec
@@ -164,6 +167,7 @@ namespace host
 		std::vector<DialogWidget> const &Widgets() const { return widgets; }   // a form's parts, in the screen's pixels
 		std::string const &Title() const { return title; }
 		size_t Focus() const { return focus; }
+		bool FocusWhole() const { return focusWhole; }   // the form's edit in focus has its words taken whole (DialogWidget::takeWhole), none typed since
 
 		// A press at (x, y): true when it ended the dialog, with the answer in *answer. A press on a field only gives it the focus.
 		bool Press(int32_t x, int32_t y, int32_t *answer);
@@ -172,7 +176,8 @@ namespace host
 		int32_t Return() { return kDialogOk; }
 		int32_t EscapeKey() { return kDialogEscape; }
 
-		// Letters for the field in focus, Backspace, and the focus moved to the next field
+		// Letters for the field in focus, Backspace, and the focus moved to the next field (a form's edit that takes its words whole: the first letter replaces
+		// them, Backspace empties it; DialogWidget::takeWhole)
 		void Type(char letter);
 		void Backspace();
 		void NextField();
@@ -215,5 +220,8 @@ namespace host
 		std::function<void(std::vector<DialogWidget> &, size_t)> changeHook;
 		std::function<void(std::vector<DialogWidget> &, size_t)> checkHook;
 		size_t focus = 0;   // a text dialog's field, or a form's widget (an edit)
+		bool focusWhole = false;   // the form's edit in focus has its words taken whole: set as the focus comes to an edit that takes them (takeWhole), cleared by a letter
+		                           // or a Backspace
+		void FocusOn(size_t index);   // a form's focus to that part, its words taken whole when it is an edit that takes them
 	};
 }

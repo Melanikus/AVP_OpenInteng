@@ -249,6 +249,14 @@ namespace host
 				widgets[i].listFit = below / widgets[i].box.height > 1 ? below / widgets[i].box.height : 1;
 			}
 		}
+
+		FocusOn(focus);   // the first edit's words taken whole when it takes them (none: no focus, nothing taken)
+	}
+
+	void InDialog::FocusOn(size_t index)
+	{
+		focus = index;
+		focusWhole = index < widgets.size() && widgets[index].type == DialogWidgetType::Edit && widgets[index].takeWhole;
 	}
 
 	int32_t DialogBox_ComboListRows(int32_t resourceHeight)
@@ -496,6 +504,7 @@ namespace host
 		changeHook = nullptr;
 		checkHook = nullptr;
 		wheelLeft = 0;
+		focusWhole = false;
 		open = false;
 		buttons.clear();
 		fields.clear();
@@ -589,7 +598,7 @@ namespace host
 				// an editable combo's box (left of its arrow) takes the letters; its arrow, or a plain combo anywhere, opens the list
 				if (w.editable && x < w.box.x + w.box.width - 16)
 				{
-					focus = i;
+					FocusOn(i);
 					continue;
 				}
 
@@ -611,7 +620,7 @@ namespace host
 
 			if (w.type == DialogWidgetType::Edit)
 			{
-				focus = i;
+				FocusOn(i);   // a box that takes its words whole takes them again at every press on it
 			}
 			else if (w.type == DialogWidgetType::Check)
 			{
@@ -653,6 +662,14 @@ namespace host
 
 	void InDialog::Type(char letter)
 	{
+		// a form's edit whose words are taken whole: the first letter replaces them (it is put in below)
+		if (open && kind == DialogKind::Form && focusWhole && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit && (unsigned char)letter >= 32 &&
+			(unsigned char)letter <= 126)
+		{
+			widgets[focus].text.clear();
+			focusWhole = false;
+		}
+
 		if (open && kind == DialogKind::Form && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit && (unsigned char)letter >= 32 && (unsigned char)letter <= 126 && widgets[focus].text.size() < widgets[focus].most)
 		{
 			widgets[focus].text += letter;
@@ -675,6 +692,14 @@ namespace host
 
 	void InDialog::Backspace()
 	{
+		// a form's edit whose words are taken whole: Backspace empties it
+		if (open && kind == DialogKind::Form && focusWhole && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit)
+		{
+			widgets[focus].text.clear();
+			focusWhole = false;
+			return;
+		}
+
 		if (open && kind == DialogKind::Form && focus < widgets.size() && (widgets[focus].type == DialogWidgetType::Edit || (widgets[focus].type == DialogWidgetType::Combo && widgets[focus].editable)) &&
 			!widgets[focus].text.empty())
 		{
@@ -704,7 +729,7 @@ namespace host
 
 				if (widgets[at].type == DialogWidgetType::Edit)
 				{
-					focus = at;
+					FocusOn(at);
 					return;
 				}
 			}

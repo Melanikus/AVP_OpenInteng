@@ -266,6 +266,9 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		box.most = 11;   // the longest whole number a record can hold, -2147483648, shown whole
 		box.box = { 186, y, 70, 18 };
 		box.enabled = haveFour;
+		// a click in the box, or Tab to it, takes its number whole: what is typed then replaces it (asked 2026-12-04: "you can click in the value boxes you
+		// have to use tab which sucks"; 250 typed after a click in a box showing 100 made 100250, which Apply refuses)
+		box.takeWhole = true;
 		range.type = host::DialogWidgetType::Label;
 		range.text = RangeWords(kFour[k]);
 		range.box = { 266, y, 220, 18 };

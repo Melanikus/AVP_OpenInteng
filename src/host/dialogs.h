@@ -68,6 +68,9 @@ namespace host
 		// a FORM's labels' words as drawn, in its order, separated by | (Dietrich 11-27: a form's words can be read by a scenario, the generator form's hive warning first), "" for none
 		std::string labels;
 		std::string window;   // the open form's own window box, "<x> <y> <width> <height>" in the screen's pixels; "" for none
+		// the open form's box in focus (added 2026-12-04 for the AvP port): its number among dialogfields (from 1, as form-field and click-field count them), and
+		// " whole" while its words are taken whole (dialog_box.h DialogWidget::takeWhole: the first letter typed replaces them); "" for none
+		std::string focus;
 	};
 
 	DialogsState Dialogs_State();

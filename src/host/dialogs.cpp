@@ -469,9 +469,22 @@ namespace host
 			text(words, r.x + 1, r.y - 1);
 		};
 
-		auto const field = [&](DialogRect const &r, std::string const &words, bool focus)
+		auto const field = [&](DialogRect const &r, std::string const &words, bool focus, bool whole)
 		{
 			framed(r, focus ? kDialogWhite : kDialogBlue, kDialogBlack);
+
+			// words the focus took whole (dialog_box.h DialogWidget::takeWhole; added 2026-12-04 for the AvP port): drawn on a blue band, as a Windows box shows
+			// its words selected, and no cursor: the first letter typed replaces them
+			if (whole && !words.empty())
+			{
+				int32_t const wide = TextWidth(words) + 2;
+				DialogRect const band = { r.x + 1, r.y + 1, wide < r.width - 2 ? wide : r.width - 2, r.height - 2 };
+
+				fill(band, kDialogBlue);
+				text(words, r.x + 1, r.y - 1);
+				return;
+			}
+
 			text(words + (focus ? "_" : ""), r.x + 1, r.y - 1);   // the "_" is ours (DL-6: inteng's cursor not read)
 		};
 
@@ -506,7 +519,7 @@ namespace host
 					if (w.type == DialogWidgetType::Combo)
 					{
 						// not one of inteng's own controls (edobtype's MFC windows have them): drawn as a text field with its arrow
-						field(w.box, w.text, false);
+						field(w.box, w.text, false, false);
 
 						DialogRect arrow = { w.box.x + w.box.width - 16, w.box.y, 16, w.box.height };
 
@@ -535,7 +548,7 @@ namespace host
 					}
 					else if (w.type == DialogWidgetType::Edit)
 					{
-						field(w.box, w.text, i == box.Focus());
+						field(w.box, w.text, i == box.Focus(), i == box.Focus() && box.FocusWhole());
 					}
 					else if (w.type == DialogWidgetType::Group)
 					{
@@ -636,7 +649,7 @@ namespace host
 			{
 				DialogField const &f = box.Fields()[i];
 
-				field(f.edit, f.text, i == box.Focus());
+				field(f.edit, f.text, i == box.Focus(), false);
 
 				if (!f.label.empty())
 				{
@@ -680,7 +693,7 @@ namespace host
 
 			if (tf.width > 0 && tf.height > 0)
 			{
-				field(DialogRect{ tf.x, tf.y, tf.width, tf.height }, std::string(), false);
+				field(DialogRect{ tf.x, tf.y, tf.width, tf.height }, std::string(), false, false);
 			}
 
 			if (list.Pages() > 1)
@@ -793,9 +806,13 @@ namespace host
 				s.window = Word("w", box.Window()).substr(2);
 
 				size_t edits = 0;
+				size_t at = 0;        // the part's number in the form, as box.Focus() counts them
+				size_t typedIn = 0;   // the dialogfields so far (edits, and combos that take letters), as form-field and click-field count them
 
 				for (DialogWidget const &w : box.Widgets())
 				{
+					size_t const index = at++;
+
 					if (!w.visible)
 					{
 						continue;
@@ -818,6 +835,12 @@ namespace host
 
 							typedPart.width = w.box.width > 16 ? w.box.width - 16 : w.box.width;
 							s.fields += (s.fields.empty() ? "" : "|") + Word("field", typedPart);
+							typedIn++;
+
+							if (index == box.Focus())
+							{
+								s.focus = std::to_string((unsigned long long)typedIn);
+							}
 						}
 
 						if (w.listOpen)
@@ -840,6 +863,12 @@ namespace host
 					{
 						s.fields += (s.fields.empty() ? "" : "|") + Word("field", w.box);
 						s.text += (edits++ ? "|" : "") + w.text;
+						typedIn++;
+
+						if (index == box.Focus())
+						{
+							s.focus = std::to_string((unsigned long long)typedIn) + (box.FocusWhole() ? " whole" : "");
+						}
 					}
 				}
 			}
