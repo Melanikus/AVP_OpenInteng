@@ -117,6 +117,18 @@ namespace host
 	// meets it behind the camera or past kWaterMostPlace
 	bool WaterGizmo_OnPlane(PickCamera const &camera, double planeY, int32_t x, int32_t y, double out[3]);
 
+	// A CLICK ON THE WATER (added 2026-12-05 for the AvP port, asked for as "clicking the water surface selects it and displays the wireframe"). A click
+	// on Object Placement (no drag) selects the water surface its line meets only when that water is the nearest thing on the line. So true when the water
+	// is no farther from the eye than either of these:
+	//   - what the editor's own pick met along the line (the level, or a placed shape). pickMet is false when it met nothing; pickAway is its distance.
+	//   - the object Object Placement's click would take (placed and special objects and placed hierarchies, by their centres on the screen), when
+	//     that centre is within kWaterPickPixels of the click. A special object's marker isn't on the pick's line, so its centre stands for it here.
+	//     haveObject is false when the click would take none; objectPixels is its centre's distance from the click on the screen; objectAway is its
+	//     distance from the eye.
+	// So something under the water, or behind it, never wins over it. Every distance is in the world's millimetres from the eye: waterAway the water's,
+	// below 0 (or not a number) when the line meets none. A distance that isn't a number never lets the water win.
+	bool WaterGizmo_ClickIsTheWaters(double waterAway, bool pickMet, double pickAway, bool haveObject, double objectPixels, double objectAway);
+
 	// THE EDITS, each from the surface as it was when the drag began, by `by` of the surface's units; false (and *out untouched) when the surface made would not be
 	// usable. snap: Shift's step (see the top).
 	// The whole surface along an axis (0 x, 1 y, 2 z): held so that every number stays within kWaterMostPlace

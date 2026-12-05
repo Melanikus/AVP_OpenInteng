@@ -9216,6 +9216,13 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
+			// every left press on the editor's window, where and when, so that the next can tell whether it is a double click's second (water_gizmo.h: a double
+			// click on the water selects it; added 2026-12-05 for the AvP port)
+			if (window == hWndMain)
+			{
+				WaterGizmo_ViewPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (uint32_t)GetMessageTime());
+			}
+
 			// THE WATER'S DIP (water_look.h; the owner, 2026-12-01: "any click that falls within water plane deforms it"): a press in the 3D view whose line meets a
 			// drawn water surface dips it there. Only watched: the press goes on below exactly as before. Not a press on a panel, a menu, a dialog, the picture grid,
 			// the placement picker, Strategy Data's Edit view, or the split screen's views (not the 3D view, or not its camera)
@@ -9534,6 +9541,10 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 						pickX = at.x - threeMainBox.x;
 						pickY = at.y - threeMainBox.y;
 					}
+
+					// and whether this press is a double click's second: on Object Placement a double click on the water selects it (water_gizmo.h; added
+					// 2026-12-05 for the AvP port)
+					WaterGizmo_PickPressed();
 				}
 			}
 			return 0;
@@ -17416,7 +17427,17 @@ int main(int, char **)
 				if (onPlacement)
 				{
 					// OP-120: one current object, the nearest projected centre among the placed and the special objects, Shift not read (PlacementClickPick)
-					PlacementClickUse(PlacementClickPick(pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top));
+					// unless it is a double click's second press and the water is the nearest thing on its line: then that water surface is selected instead
+					// (water_gizmo.h WaterGizmo_DoubleClickTakesWater; added 2026-12-05 for the AvP port)
+					int32_t const placementW = pickInBox ? threeMainBox.width : view.right - view.left;
+					int32_t const placementH = pickInBox ? threeMainBox.height : view.bottom - view.top;
+					PlacementPick const placementPick = PlacementClickPick(pickX, pickY, placementW, placementH);
+
+					if (!WaterGizmo_DoubleClickTakesWater(pickX, pickY, placementW, placementH, picked.hasHit, picked.hitPoint, placementPick.what != 0, placementPick.centre,
+						placementPick.pixels))
+					{
+						PlacementClickUse(placementPick);
+					}
 				}
 				else
 				{

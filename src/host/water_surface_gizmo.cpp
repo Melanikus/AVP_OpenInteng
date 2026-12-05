@@ -652,6 +652,29 @@ namespace host
 		return true;
 	}
 
+	bool WaterGizmo_ClickIsTheWaters(double waterAway, bool pickMet, double pickAway, bool haveObject, double objectPixels, double objectAway)
+	{
+		// no water on the line (each test is written so that a number that isn't one fails it)
+		if (!(waterAway >= 0.0))
+		{
+			return false;
+		}
+
+		// the level or a placed shape is met first along the line
+		if (pickMet && !(pickAway >= waterAway))
+		{
+			return false;
+		}
+
+		// the object the click would take is under the pointer (its centre near enough) and nearer the eye
+		if (haveObject && objectPixels >= 0.0 && objectPixels <= kWaterPickPixels && !(objectAway >= waterAway))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
 	bool WaterSurface_Moved(WaterSurface const &start, int axis, int32_t by, bool snap, WaterSurface *out)
 	{
 		if (!WaterSurface_Usable(start) || axis < 0 || axis > 2)

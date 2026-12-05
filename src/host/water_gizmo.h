@@ -70,6 +70,24 @@ bool WaterGizmo_PressOutline(int32_t x, int32_t y);          // the same press A
 bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift);   // WM_MOUSEMOVE on the view: true while a drag has the pointer
 bool WaterGizmo_Release();                                   // WM_LBUTTONUP: true when a drag ended (and was written)
 void WaterGizmo_ButtonUp();                                  // WM_MOUSEMOVE with the left button up: a drag let go outside the window ends there (Vasquez's SHOULD 1)
+
+// A DOUBLE CLICK ON THE WATER SELECTS IT (added 2026-12-05 for the AvP port; asked for as "clicking the water surface selects it and displays the
+// wireframe", then "Make it double click to select water surface"). On Object Placement, with the water shown, a double click whose line meets a water
+// surface before anything else makes that surface current, and its wire shows. A single click and a drag do what they always did (the dip and the ripples,
+// water_look.h, and the editor's pick); so does a double click when something else is nearer on its line. A double click is Windows' own: the second press
+// within GetDoubleClickTime of the first and inside the SM_CXDOUBLECLK by SM_CYDOUBLECLK box around it. The three steps:
+//   WaterGizmo_ViewPress: every left press on the editor's window (editor_main.cpp WM_LBUTTONDOWN), where (the window's own pixels) and when (its
+//     message time, milliseconds): whether it is the second press of a double click.
+//   WaterGizmo_PickPressed: that press asked for the editor's pick (the pick is made the next frame).
+//   WaterGizmo_DoubleClickTakesWater: that frame, when the pick has looked: true when the press was a double click's and the water is the nearest thing
+//     on its line (the surface is then made current, and Object Placement's own choice is NOT used). pickHit is where the level or a placed shape was met
+//     (pickMet), objectCentre and objectPixels the nearest placed thing's centre and how far its picture is from the click (haveObject);
+//     water_surface_gizmo.h WaterGizmo_ClickIsTheWaters weighs them.
+// The state line's waterclick says what the last click did about the water.
+void WaterGizmo_ViewPress(int32_t x, int32_t y, uint32_t time);
+void WaterGizmo_PickPressed();
+bool WaterGizmo_DoubleClickTakesWater(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight, bool pickMet, int32_t const pickHit[3], bool haveObject,
+	int32_t const objectCentre[3], double objectPixels);
 bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl);    // a key's first press: true when the gizmo took it (Esc while dragging, Ctrl+Z)
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, AFTER GizmoScreen_Frame: the gizmo's lines (only while a surface is current)
 void WaterGizmo_AfterEyes();                                 // the frame's camera is in: the lines made again, AFTER GizmoScreen_AfterEyes (which sends none of its own)

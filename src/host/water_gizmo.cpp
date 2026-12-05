@@ -103,6 +103,17 @@ namespace
 	// THE SELECTED SURFACE'S WIRE with the window closed (added 2026-12-05 for the AvP port): asked for by WaterGizmo_AddOutlines this frame, so that leaving
 	// Object Placement takes it back (WaterGizmo_Frame)
 	bool wireForSelection = false;
+	// A DOUBLE CLICK ON THE WATER (WaterGizmo_ViewPress, WaterGizmo_PickPressed, WaterGizmo_DoubleClickTakesWater; added 2026-12-05 for the AvP port). The
+	// left button's last press on the editor's window: where (the window's own pixels) and when (Windows' message time, in milliseconds), so the next press
+	// can tell whether it is the second of a double click; lastWasDouble says whether the latest press was; pickIsDouble whether the press that asked the
+	// editor's pick was, until that pick's frame has looked at the water. clickWords is the state line's waterclick: what the last click on Object
+	// Placement did about the water.
+	bool havePress = false;
+	int32_t pressX = 0, pressY = 0;
+	uint32_t pressTime = 0;
+	bool lastWasDouble = false;
+	bool pickIsDouble = false;
+	std::string clickWords = "none";
 
 	// A water surface's numbers are the WORLD's millimetres, not the file's units (Frost's AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
 	// game's own water has them), so they are drawn and dragged as they are, whatever the level's scale (local_scale): the sums' scale is 1
@@ -1484,6 +1495,14 @@ void WaterGizmo_AfterEyes()
 
 namespace
 {
+	// The surface at index made the current one by a click, and the status line says so (a click on its cross or outline, PickSurface; or a double click
+	// on the water itself, WaterGizmo_DoubleClickTakesWater). Its wire then shows (WaterGizmo_AddOutlines). (Made one place 2026-12-05 for the AvP port.)
+	void Select(int32_t index)
+	{
+		MakeCurrent(index);
+		Say(Name(index) + " selected (" + Words(surfaces[(size_t)index]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
+	}
+
 	// The surface a click at (x, y) makes current: the nearest within kWaterPickPixels of its cross (outline false), or within kWaterEdgePickPixels of any part of
 	// its OUTLINE, its four sides
 	// and corners (outline true: the owner, "selecting a large water volume is impossible, I can't even see the center"), each as AvPx draws it. Made current, with
@@ -1512,9 +1531,40 @@ namespace
 			return false;
 		}
 
-		MakeCurrent(best);
-		Say(Name(best) + " selected (" + Words(surfaces[(size_t)best]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
+		Select(best);
 		return true;
+	}
+
+	// The water a click at (x, y) meets (added 2026-12-05 for the AvP port): of the surfaces AvPx draws, the one whose flat plane the line from the eye
+	// through that pixel meets nearest, inside its box as AvPx draws it (Trimmed). Its number, with *away its distance from the eye in millimetres; -1 when
+	// the line meets none (WaterGizmo_OnPlane says when a line meets no plane: nearly flat to it, behind the eye, or past the level's reach).
+	int32_t WaterUnder(host::PickCamera const &view, int32_t x, int32_t y, double *away)
+	{
+		int32_t best = -1;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			host::WaterLookGameSurface held = {};
+			host::WaterSurface const t = Trimmed(surfaces[i]);
+			double at[3] = { 0.0, 0.0, 0.0 };
+
+			if (!HeldFor((int32_t)i, &held) || !host::WaterGizmo_OnPlane(view, (double)t.y * Scale(), x, y, at) ||
+				!(at[0] >= (double)t.xMin * Scale() && at[0] <= (double)t.xMax * Scale() && at[2] >= (double)t.zMin * Scale() && at[2] <= (double)t.zMax * Scale()))
+			{
+				continue;
+			}
+
+			double const dx = at[0] - (double)view.place[0], dy = at[1] - (double)view.place[1], dz = at[2] - (double)view.place[2];
+			double const d = sqrt(dx * dx + dy * dy + dz * dz);
+
+			if (best < 0 || d < *away)
+			{
+				best = (int32_t)i;
+				*away = d;
+			}
+		}
+
+		return best;
 	}
 }
 
@@ -1737,6 +1787,77 @@ void WaterGizmo_ButtonUp()
 	}
 }
 
+void WaterGizmo_ViewPress(int32_t x, int32_t y, uint32_t time)
+{
+	// Windows' own double click: the second press within its double-click time of the first, and inside its double-click box (that size, centred on the
+	// first press), in the editor's own pixels as the presses are. A third press starts again, as in Windows
+	int32_t const boxX = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CXDOUBLECLK)) / 2;
+	int32_t const boxY = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CYDOUBLECLK)) / 2;
+
+	lastWasDouble = havePress && (uint32_t)(time - pressTime) <= (uint32_t)GetDoubleClickTime() && abs(x - pressX) <= boxX && abs(y - pressY) <= boxY;
+	havePress = !lastWasDouble;
+	pressX = x;
+	pressY = y;
+	pressTime = time;
+}
+
+void WaterGizmo_PickPressed()
+{
+	pickIsDouble = lastWasDouble;
+}
+
+bool WaterGizmo_DoubleClickTakesWater(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight, bool pickMet, int32_t const pickHit[3], bool haveObject,
+	int32_t const objectCentre[3], double objectPixels)
+{
+	host::PickCamera view = {};
+	double waterAway = -1.0;
+	bool const isDouble = pickIsDouble;
+
+	pickIsDouble = false;
+
+	// a single click is the pick's, as it always was (and the water's dip, water_look.h)
+	if (!isDouble)
+	{
+		clickWords = "single click: the pick's";
+		return false;
+	}
+
+	// Object Placement's own 3D view, in none of its modal states, with no window open over it, and the water shown: with it hidden, nothing changes
+	if (!OnPlacement() || !Usable() || ADialogIsOpen() || !host::WaterLook_Shown() || !PickGame_Camera(viewWidth, viewHeight, &view))
+	{
+		clickWords = "double click: the pick's: the water can't be selected here now";
+		return false;
+	}
+
+	Refresh();
+
+	int32_t const water = WaterUnder(view, x, y, &waterAway);
+
+	if (water < 0)
+	{
+		clickWords = "double click: the pick's: no water under it";
+		return false;
+	}
+
+	// how far a place is from the eye, in millimetres
+	auto const away = [&view](int32_t const p[3])
+	{
+		double const dx = (double)p[0] - (double)view.place[0], dy = (double)p[1] - (double)view.place[1], dz = (double)p[2] - (double)view.place[2];
+
+		return sqrt(dx * dx + dy * dy + dz * dz);
+	};
+
+	if (!host::WaterGizmo_ClickIsTheWaters(waterAway, pickMet, pickMet ? away(pickHit) : 0.0, haveObject, objectPixels, haveObject ? away(objectCentre) : 0.0))
+	{
+		clickWords = "double click: the pick's: something is nearer than water " + std::to_string((long long)water + 1);
+		return false;
+	}
+
+	Select(water);
+	clickWords = "double click: selected " + std::to_string((long long)water + 1);
+	return true;
+}
+
 bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
@@ -1848,6 +1969,7 @@ void WaterGizmo_StateLine()
 		std::string());
 	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
 	StateLine_Add("waterlast", last);
+	StateLine_Add("waterclick", clickWords);   // what the last click on Object Placement did about the water (added 2026-12-05 for the AvP port)
 	// waterfours (added 2026-12-04 for the AvP port): EVERY surface's four as the level holds them, in its order, "|" between surfaces ("" for none)
 	{
 		std::string fours;
