@@ -50,7 +50,7 @@ click-button Pick_texture...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-status Water Options (AvPx): Pick texture... is a selected water surface's or waterfall's: none is selected
+expect-status Water Options (AvPx): Pick texture... is a selected water surface's or waterfall's, or every water surface's with none selected: this level has no water surface
 expect-field water 0
 # CLOSE (on: drawn blue) closes it
 picture 2

@@ -31,6 +31,13 @@
 
 void WaterGizmo_Create();                                    // Object Placement's Create > Water Surface (AvPx)
 bool WaterGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current surface's picture, by the pictures themselves; false when none is current
+// EVERY SURFACE'S PICTURE (added 2026-12-05 for the AvP port), for Water Options (AvPx) with none selected: WaterGizmo_PickEveryPicture opens the pictures
+// (the one they all have framed, none when they differ); a pick is written to every water surface, one step of Ctrl+Z back to each one's own. Waterfalls
+// keep theirs. after runs once the grid is done, written saying whether it wrote. False (nothing opened) when not on Object Placement, no level is open,
+// it has no water surface, or a handle is being dragged. The caller asks first, as for every write to all of them. WaterGizmo_EveryLook: the picture they
+// all have, in words, "mixed" where they differ, "" with none (or not on Object Placement)
+bool WaterGizmo_PickEveryPicture(std::function<void(bool written)> const &after);
+std::string WaterGizmo_EveryLook();
 std::string WaterGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its look>" of the current surface, "" when none is
 // Water Options (AvPx), added 2026-12-04 for the AvP port: the current surface's numbers (avpx_water.h: AVPXWATR version 2's quad size, ripple spread, ripple
 // fade, swell speed, version 3's height, layout 4's floor depth and layout 5's sharpness and ring edge (added 2026-12-05); 0 is stock water's own) into

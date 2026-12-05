@@ -63,7 +63,7 @@ namespace
 		// version 3's (added 2026-12-04 for the AvP port): how high its waves and rings stand, from shallow to huge, 100 as stock's
 		{ "the height", "Height (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 		// layout 4's (added 2026-12-05 for the AvP port): how far below the surface a trough may go, the game's own default and bounds
-		{ "the floor", "Floor (mm below the surface)", " mm", AvPxRules::kWaterLeastFloor, AvPxRules::kWaterMostFloor, AvPxRules::kWaterFloorDepth },
+		{ "the floor", "Floor depth (mm)", " mm", AvPxRules::kWaterLeastFloor, AvPxRules::kWaterMostFloor, AvPxRules::kWaterFloorDepth },
 		// layout 5's (added 2026-12-05 for the AvP port): its waves' and rings' shape, the game's own bounds. Sharpness: their sine to this power, in percent
 		// (100 the sine itself, below rounder, above sharper); ring edge: how much each ring eases to nothing at its rim (0 none, 100 fully)
 		{ "the sharpness", "Sharpness (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
@@ -344,19 +344,25 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		drawnFirst = "Waterfalls have none of these: they are left as they are";
 	}
 
-	host::DialogWidget about, pick, shown, shownLabel, boxesLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, close;
+	host::DialogWidget about, pick, pictureLabel, shown, shownLabel, boxesLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, close;
 	host::DialogFormSpec spec;
 
 	about.type = host::DialogWidgetType::Label;
 	about.text = sets == Sets::Every ? EveryWords(count) + " (none selected)" :
 		!selected.empty() ? "Selected: " + selected : std::string("This level has no water surface: Create > Water Surface (AvPx) makes one");
 	about.box = { 12, 12, 576, 18 };
-	// Pick texture... is a selected one's (a water surface's or a waterfall's): off with none selected, saying why when pressed
+	// Pick texture... is a selected one's (a water surface's or a waterfall's); with none selected, every water surface's (asked first; added 2026-12-05 for
+	// the AvP port, asked for as "we want to be able to pick the texture (and apply to all water volumes on map)"). Off with no water surface, saying why
+	// when pressed
 	pick.type = host::DialogWidgetType::Button;
 	pick.text = "Pick texture...";
 	pick.answer = kPickAnswer;
 	pick.box = { 12, 40, 140, 22 };
-	pick.enabled = !selected.empty();
+	pick.enabled = !selected.empty() || sets == Sets::Every;
+	// beside it, for every surface: the picture they all have, or mixed (a selected one's is in the words above)
+	pictureLabel.type = host::DialogWidgetType::Label;
+	pictureLabel.text = sets == Sets::Every ? "Picture: " + WaterGizmo_EveryLook() : std::string();
+	pictureLabel.box = { 160, 42, 428, 18 };
 	// a tick box draws only its box and its X (dialogs.cpp): its words are a label beside it, as inteng's windows have them (the box was given the words, never drawn,
 	// and drawn as a long empty frame: Bishop's order, 2026-12-01)
 	shown.type = host::DialogWidgetType::Check;
@@ -414,7 +420,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	// a press in the view outside the window dips the water, and drags the selected surface's handles; nothing else there is pressed (editor_main.cpp
 	// PressForTheLiveView says why)
 	spec.viewStaysLive = true;
-	spec.widgets = { about, pick, shown, shownLabel, boxesLabel, defaults };
+	spec.widgets = { about, pick, pictureLabel, shown, shownLabel, boxesLabel, defaults };
 
 	// the eight boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart: the fifth is the height (added 2026-12-04
 	// for the AvP port), the sixth the floor, the seventh and eighth the sharpness and the ring edge (added 2026-12-05), which ends above what AvPx draws (292)
@@ -466,7 +472,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	{
 		if (part < widgets.size() && widgets[part].type == host::DialogWidgetType::Button && widgets[part].answer == kPickAnswer)
 		{
-			Say("Water Options (AvPx): Pick texture... is a selected water surface's or waterfall's: none is selected");
+			Say("Water Options (AvPx): Pick texture... is a selected water surface's or waterfall's, or every water surface's with none selected: this level has no water surface");
 			return;
 		}
 
@@ -487,6 +493,34 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			{
 				typedNow.push_back(w.text);
 			}
+		}
+
+		if (answer == kPickAnswer && sets == Sets::Every)
+		{
+			// EVERY SURFACE'S PICTURE, asked first as Apply to all is (a pool is often set apart on purpose); the window comes back once the pictures are
+			// done, the boxes as typed, saying whether it was written (added 2026-12-05 for the AvP port)
+			host::Dialogs_Confirm("No specific water module is selected. Pick a texture for all water modules?", [typedNow, count](bool yes)
+			{
+				if (!yes)
+				{
+					Say("Water Options (AvPx): no texture picked for all: nothing written");
+					OpenWindow(&typedNow, "Not picked: nothing written");
+					return;
+				}
+
+				const std::function<void(bool)> again = [typedNow, count](bool written)
+				{
+					OpenWindow(&typedNow, !written ? std::string() :
+						std::string(count == 1 ? "Applied to it" : "Applied to all " + std::to_string((long long)count)) + ": Close keeps it; Ctrl+Z, once it is closed, takes it back");
+				};
+
+				if (!WaterGizmo_PickEveryPicture(again))
+				{
+					Say("Water Options (AvPx): the pictures can't be shown now: nothing written");
+					OpenWindow(&typedNow, "Not picked: nothing written");
+				}
+			});
+			return;
 		}
 
 		if (answer == kPickAnswer)

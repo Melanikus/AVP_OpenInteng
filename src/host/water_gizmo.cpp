@@ -962,6 +962,196 @@ bool WaterGizmo_PickPicture(std::function<void()> const &after)
 	return true;
 }
 
+namespace
+{
+	// EVERY SURFACE'S PICTURE (added 2026-12-05 for the AvP port; asked for as "we want to be able to pick the texture (and apply to all water volumes on
+	// map)"). The picture they all show, in words (Look), or "mixed" where any differs; "" with no surface
+	std::string EveryLook(std::vector<host::WaterSurface> const &all)
+	{
+		if (all.empty())
+		{
+			return std::string();
+		}
+
+		for (size_t i = 1; i < all.size(); i++)
+		{
+			if (all[i].stockWater != all[0].stockWater || all[i].texture != all[0].texture)
+			{
+				return "mixed";
+			}
+		}
+
+		return Look(all[0]);
+	}
+
+	// The grid's answer for every surface (WaterGizmo_PickEveryPicture, below): the picked picture written to every surface at once, one step of Ctrl+Z
+	// back to each one's own, as Water Options' Apply to all writes its numbers (WaterGizmo_SetEveryNumbers). before: the surfaces as the grid opened; a
+	// change to the level's water since writes nothing. *written: whether it was written. The answer is the grid's: true when a picture of the game's was
+	// added to the level's list (it stays the level's, written or not), as TakePicture's
+	bool TakeEveryPicture(std::vector<host::WaterSurface> const &before, int32_t row, WaterPictureChoice const &choice, bool *written)
+	{
+		std::string const all = EveryWords(before.size());
+		auto const unchanged = [&before]()
+		{
+			bool same = surfaces.size() == before.size();
+
+			for (size_t i = 0; same && i < before.size(); i++)
+			{
+				same = Same(surfaces[i], before[i]);
+			}
+
+			return same;
+		};
+
+		*written = false;
+
+		if (row < 0)
+		{
+			Say(all + ": kept their pictures (" + EveryLook(before) + ")");
+			return false;
+		}
+
+		Refresh();
+
+		if (!unchanged())
+		{
+			Say(all + ": the pictures not changed: the level's water changed while the pictures were shown");
+			return false;
+		}
+
+		int32_t stock = 0;
+		std::string texture;
+		bool kept = false;
+
+		if (choice.picture.group == model::GamePictureGroup::Water && choice.picture.stock >= 1 && choice.picture.stock <= kStockRows)
+		{
+			stock = choice.picture.stock;
+		}
+		else if (choice.picture.group == model::GamePictureGroup::ThisLevel)
+		{
+			texture = choice.picture.name;
+		}
+		else if (choice.picture.group == model::GamePictureGroup::Game)
+		{
+			// one of the game's pictures, not in the level's list yet: added to it first, as TakePicture does (texture_add.h)
+			std::string why;
+			host::TextureAddResult const added = host::TextureAdd_GamePicture(LevelObjects_OpenForEdit(), choice.picture.name, choice.width, choice.height,
+				choice.texture, &why);
+
+			if (added != host::TextureAddResult::Added && added != host::TextureAddResult::InListAlready)
+			{
+				Say(all + ": kept their pictures (" + host::PanelPaint_SafeText(choice.picture.name) + " couldn't be added to the level's list: " + why + ")");
+				return false;
+			}
+
+			kept = added == host::TextureAddResult::Added;
+			ownWrite = true;   // the level was swapped by this pick's own add
+			Refresh();
+			ownWrite = false;
+
+			if (!unchanged())
+			{
+				Say(all + ": the pictures not changed: the level changed while the picture was added");
+				return kept;
+			}
+
+			texture = choice.picture.name;
+		}
+		else
+		{
+			Say(all + ": kept their pictures (no picture was picked)");
+			return false;
+		}
+
+		std::vector<host::WaterSurface> made = before;
+		bool changed = false;
+
+		for (host::WaterSurface &s : made)
+		{
+			if (s.stockWater != stock || s.texture != texture)
+			{
+				s.stockWater = stock;
+				s.texture = texture;
+				changed = true;
+			}
+		}
+
+		if (!changed)
+		{
+			Say(all + ": not changed (each has " + Look(made[0]) + " already)");
+			return kept;
+		}
+
+		if (!WriteAll(made, all))
+		{
+			return kept;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		undoReady = open != nullptr;
+		undoIndex = kUndoEvery;
+		undoEveryBefore = before;
+		undoEveryAfter = made;
+		undoEveryFor = open;
+		undoEveryChanges = open ? open->Changes() : 0;
+		undoEveryGeneration = open ? open->Generation() : 0;
+		last = "every picture";
+		*written = true;
+		Say(all + ": " + Look(made[0]) + " (Ctrl+Z takes it back to each one's own)");
+		return kept;
+	}
+}
+
+bool WaterGizmo_PickEveryPicture(std::function<void(bool written)> const &after)
+{
+	Refresh();
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!OnPlacement() || !open || surfaces.empty() || dragging)
+	{
+		return false;
+	}
+
+	std::vector<host::WaterSurface> const before = surfaces;
+	std::vector<WaterPictureChoice> const choices = WaterPictureGrid_Choices(kStockWords, kStockRows, LevelPictures(open->Level()));
+	int32_t picked = -1;
+
+	// the picture they all have, framed (as OpenPicturePick frames one surface's); none when they differ
+	for (size_t k = 0; EveryLook(before) != "mixed" && picked < 0 && k < choices.size(); k++)
+	{
+		model::GamePicture const &p = choices[k].picture;
+		bool const same = before[0].stockWater ? (p.group == model::GamePictureGroup::Water && p.stock == before[0].stockWater) :
+			(p.group == model::GamePictureGroup::ThisLevel && _stricmp(p.name.c_str(), before[0].texture.c_str()) == 0);
+
+		picked = same ? (int32_t)k : -1;
+	}
+
+	std::string const title = before.size() == 1 ? std::string("The one water surface's picture") : EveryWords(before.size()) + "' picture";
+
+	// the answer's choice written const-first, as OpenPicturePick's (Snyk Code skipped a whole file with "WaterPictureChoice const &choice" there)
+	WaterPictureGrid_Open(title, choices, picked, [before, after](int32_t row, const WaterPictureChoice &choice)
+	{
+		bool written = false;
+		bool const kept = TakeEveryPicture(before, row, choice, &written);
+
+		if (after)
+		{
+			after(written);
+		}
+
+		return kept;
+	});
+	return true;
+}
+
+std::string WaterGizmo_EveryLook()
+{
+	Refresh();
+	return OnPlacement() ? EveryLook(surfaces) : std::string();
+}
+
 std::string WaterGizmo_CurrentWords()
 {
 	Refresh();

@@ -4,7 +4,7 @@
 # opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera: surface 1 made and given 250 / 100 / 50 / 100 (moved aside
 # along x), surface 2 made beside it at stock's, then a sound picked (Object > Find), so no water surface is selected:
 # - the window says "All 2 water surfaces (none selected)"; each box shows the number they share, or "mixed" where they differ (mixed|100|mixed|100), and
-#   says that waterfalls have none of these and are left as they are; Pick texture... is off (a selected one's); every surface's grid is drawn;
+#   says that waterfalls have none of these and are left as they are; Pick texture... is on (every surface's picture, asked first: since 2026-12-05); every surface's grid is drawn;
 # - Enter (Apply) asks first: "No specific water module is selected. Apply to all water modules?"; NO writes nothing, and the window comes back with the
 #   numbers as typed (300 in the first box, the others as shown);
 # - Apply asks again; YES writes the typed box to every surface (quad size 300 in both), a box left "mixed" is not written (the ripple fade stays 50 and
@@ -78,7 +78,7 @@ expect-dialog Water Options (AvPx)
 expect-field-has dialoglabels All 2 water surfaces (none selected)
 expect-field-has dialoglabels Waterfalls have none of these: they are left as they are
 expect-field dialogtext mixed|100|mixed|100|100
-expect-field dialogbuttonsoff Pick_texture...
+expect-field-empty dialogbuttonsoff
 expect-field dialogpast none
 expect-field-has watergrid all: 1 square 250
 expect-field-has watergrid 2 square 500 lines 9 by 9
