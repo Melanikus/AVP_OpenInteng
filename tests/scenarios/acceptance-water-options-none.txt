@@ -89,4 +89,5 @@ key Esc
 wait 300
 state
 expect-no-dialog
-expect-field water 0
+# still no water surface; the water line now also says the waterfall's own record (AVPXFALL) is kept as it is
+expect-field-has water 0; a record named AVPXFALL that this editor doesn't read; kept as it is
