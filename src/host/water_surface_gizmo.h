@@ -150,8 +150,10 @@ namespace host
 	// kWaterSnapAbove above it. A wall's or a steep slope's point slides up and down it as the mouse moves, and a ceiling is no place for water: those give none.
 	// The height is held inside the level's box in y (levelTop..levelBottom, when haveBox: the reader leaves out a surface whose height is outside the level), and
 	// *held says so. False (*y untouched) when nothing gives a height: the surface keeps the height it has. Every sum in 64 bits or doubles
-	// 1 m (the owner, 2026-12-01, through Bishop, on 0.5 m in his Tools: "Would make it a bit higher, is it 0.5m?", his pick 1 m; it was 0.5 m)
-	int32_t const kWaterSnapAbove = 1000;
+	// 1.2 m: a crouched marine's eye (the game's CE_MARINE crouched top, 1200), so a surface dropped on a floor reaches his eye when he ducks and is below it when he
+	// stands, with no tuning (asked 2026-12-05: "set 1200 units with 1meter of 'bootom' as the default when we place it in inteng so someone testing can duck
+	// and see the effect without tunning the water, just draggin and dropping and ducking in game"). It was 1 m (12-01), and 0.5 m before that
+	int32_t const kWaterSnapAbove = 1200;
 
 	// The floor test above, on its own (the waterfall's centre ball takes it too: waterfall_sheet_gizmo.h Fall_SnapToFloor): a MODULE's face whose normal, turned
 	// toward the camera, is within 45 degrees of up. Moved out of WaterGizmo_SnapHeight unchanged, 2026-12-01, by Melanikus (Vasquez)

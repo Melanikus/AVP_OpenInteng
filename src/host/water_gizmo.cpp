@@ -565,6 +565,9 @@ void WaterGizmo_Create()
 	made.textureRepeat = 16000;
 	made.stockWater = 4;
 	made.texture.clear();
+	// a metre of floor under it: its troughs may go 1000 below its surface, not AvPx's 800 (asked 2026-12-05: "1meter of 'bootom' as the default"; added
+	// 2026-12-05 for the AvP port). Its surfaces read from a file keep their own
+	made.floorDepth = 1000;
 	made = Trimmed(made);   // inside the level's box, as AvPx draws it
 
 	if (!host::WaterSurface_Usable(made))
@@ -1839,7 +1842,7 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 	bool usable = false;
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01; water_surface_gizmo.h WaterGizmo_SnapHeight): over a module's floor the surface takes that floor's
-	// height under the mouse + kWaterSnapAbove (1 m), its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
+	// height under the mouse + kWaterSnapAbove (1.2 m since 2026-12-05), its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
 	// height it has now (the last one snapped), moving flat, following the mouse on the plane at that height. (Over a floor the plane isn't used: with the eye
 	// less than kWaterSnapAbove above the floor the plane is above the eye, which the mouse's line meets behind it, and the drag moved nothing: acceptance-water-look's
 	// first run on this change, on his Stranded)
