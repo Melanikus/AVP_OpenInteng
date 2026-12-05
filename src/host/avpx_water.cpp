@@ -101,8 +101,9 @@ namespace host
 				return false;
 			}
 
-			// each version is exactly its own size: version 1 is 172 bytes, version 2 is 188 (version 1's, then its four)
-			size_t const exact = version == 1 ? kWaterRecordBytes : kWaterRecordBytesV2;
+			// each version is exactly its own size: version 1 is 172 bytes, version 2 is 188 (version 1's, then its four), version 3 is 192 (version 2's, then its
+			// height)
+			size_t const exact = version == 1 ? kWaterRecordBytes : (version == 2 ? kWaterRecordBytesV2 : kWaterRecordBytesV3);
 
 			if (b.size() != exact)
 			{
@@ -122,13 +123,20 @@ namespace host
 			s.stockWater = WaterIntAt(b, kHeading + 28);
 
 			// version 2's four, as the record holds them: AvPx holds a number past its bounds and still draws the surface, so the editor keeps it as it is
-			if (version == 2)
+			if (version >= 2)
 			{
 				s.quadSize = WaterIntAt(b, kFourAt);
 				s.rippleSpread = WaterIntAt(b, kFourAt + 4);
 				s.rippleFade = WaterIntAt(b, kFourAt + 8);
 				s.swellSpeed = WaterIntAt(b, kFourAt + 12);
-				s.version2 = true;
+				s.version2 = version == 2;
+			}
+
+			// version 3's height, kept as it is the same way (added 2026-12-04 for the AvP port)
+			if (version == 3)
+			{
+				s.height = WaterIntAt(b, kFourAt + 16);
+				s.version3 = true;
 			}
 
 			if (!WaterTextureName(b, &s.texture))
@@ -170,9 +178,9 @@ namespace host
 		AvpxRecord WaterRecordMade(WaterSurface const &s)
 		{
 			std::vector<char> body;
-			bool const version2 = WaterSurface_WrittenAsVersion2(s);
+			int32_t const version = WaterSurface_WrittenVersion(s);
 
-			WaterAddInt(&body, version2 ? 2 : 1);
+			WaterAddInt(&body, version);
 			WaterAddInt(&body, s.xMin);
 			WaterAddInt(&body, s.zMin);
 			WaterAddInt(&body, s.xMax);
@@ -186,12 +194,17 @@ namespace host
 			memcpy(field.data(), s.texture.data(), s.texture.size());
 			body.insert(body.end(), field.begin(), field.end());
 
-			if (version2)
+			if (version >= 2)
 			{
 				WaterAddInt(&body, s.quadSize);
 				WaterAddInt(&body, s.rippleSpread);
 				WaterAddInt(&body, s.rippleFade);
 				WaterAddInt(&body, s.swellSpeed);
+			}
+
+			if (version == 3)
+			{
+				WaterAddInt(&body, s.height);
 			}
 
 			return AvpxData_Record(kWater, body);
@@ -298,9 +311,14 @@ namespace host
 		return s.xMin < s.xMax && s.zMin < s.zMax && repeatOk && pictureOk;
 	}
 
-	bool WaterSurface_WrittenAsVersion2(WaterSurface const &s)
+	int32_t WaterSurface_WrittenVersion(WaterSurface const &s)
 	{
-		return s.version2 || s.quadSize != 0 || s.rippleSpread != 0 || s.rippleFade != 0 || s.swellSpeed != 0;
+		if (s.version3 || s.height != 0)
+		{
+			return 3;
+		}
+
+		return s.version2 || s.quadSize != 0 || s.rippleSpread != 0 || s.rippleFade != 0 || s.swellSpeed != 0 ? 2 : 1;
 	}
 
 	bool WaterSurfaces_FromImage(std::vector<char> const &image, WaterRead *out)

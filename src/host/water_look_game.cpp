@@ -47,7 +47,8 @@ int32_t host::WaterLookGame_RipplesMoving()
 		moving += RippleStorage[i].Active ? 1 : 0;
 	}
 
-	return moving;
+	// and AvPx's surfaces' rings, in their own pool since 2026-12-04 (particle.h AvPxRingStorage): every one there is in use
+	return moving + (int32_t)AvPxRingsInUse;
 }
 
 void host::WaterLookGame_Drawn(int32_t *tiles, int32_t *sheets)
@@ -109,16 +110,23 @@ bool host::WaterLookGame_RingAt(int32_t x, int32_t z, int32_t *radius, int32_t *
 {
 	bool found = false;
 
-	for (int i = 0; i < RippleStorageSize; i++)
+	// the stock pool's, then AvPx's surfaces' own (particle.h AvPxRingStorage, since 2026-12-04: the editor's dip is a ring on an AvPx surface)
+	for (int pool = 0; pool < 2; pool++)
 	{
-		RIPPLE const &ring = RippleStorage[i];
+		RIPPLE const *const rings = pool == 0 ? RippleStorage : AvPxRingStorage;
+		int const count = pool == 0 ? RippleStorageSize : AvPxRingsInUse;
 
-		// the newest: a ring's radius only grows, so the one with the smallest radius at that place was made last
-		if (ring.Active && ring.X == x && ring.Z == z && (!found || ring.Radius < *radius))
+		for (int i = 0; i < count; i++)
 		{
-			*radius = (int32_t)ring.Radius;
-			*height = (int32_t)ring.Amplitude;
-			found = true;
+			RIPPLE const &ring = rings[i];
+
+			// the newest: a ring's radius only grows, so the one with the smallest radius at that place was made last
+			if (ring.Active && ring.X == x && ring.Z == z && (!found || ring.Radius < *radius))
+			{
+				*radius = (int32_t)ring.Radius;
+				*height = (int32_t)ring.Amplitude;
+				found = true;
+			}
 		}
 	}
 

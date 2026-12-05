@@ -29,7 +29,7 @@ expect-field-has dialoglabels This level has no water surface: Create > Water Su
 expect-field-has dialoglabels Off: no water surface here. Esc: Close
 expect-field dialogbuttonsoff Pick_texture...|Defaults|Apply
 expect-field-has dialogbuttons Close
-expect-field dialogtext |||
+expect-field dialogtext ||||
 expect-field dialogpast none
 expect-field watergrid off
 picture 1

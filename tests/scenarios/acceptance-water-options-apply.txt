@@ -55,7 +55,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 1500
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
 expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
 expect-field-has dialoglabels AvPx draws it at squares of 500 mm: 1 x 1 tiles, the grid 9 x 9 lines
@@ -75,7 +75,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 400|100|100|400
+expect-field dialogtext 400|100|100|400|100
 expect-field waterfour 400 0 0 400 version 2
 expect-field waterheld 1 | square 400 tiles 1 by 1 swell 400 spread 100 fade 100
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 400 mm, 1 x 1 tiles; its waves at 400%, its rings spreading at 100% and fading at 100%
@@ -90,7 +90,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200
+expect-field dialogtext 250|150|50|200|100
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 250 mm, 1 x 1 tiles; its waves at 200%, its rings spreading at 150% and fading at 50%
@@ -128,7 +128,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 50|150|50|200
+expect-field dialogtext 50|150|50|200|100
 expect-field-has dialoglabels Not changed: the quad size is 100 to 1000 mm, default 500
 expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, default 500
 expect-field waterfour 250 150 50 200 version 2
@@ -146,7 +146,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200
+expect-field dialogtext 250|150|50|200|100
 form-field 1 500
 form-field 2 100
 form-field 3 100
@@ -155,7 +155,7 @@ key Enter
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 expect-field waterfour 0 0 0 0 version 1
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 # ESC IS CLOSE

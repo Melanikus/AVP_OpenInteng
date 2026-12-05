@@ -30,7 +30,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
 expect-field-has dialoglabels Ripple spread (%)|25 to 400, default 100
 expect-field-has dialoglabels Ripple fade (%)|25 to 400, default 100
@@ -57,12 +57,12 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200
+expect-field dialogtext 250|150|50|200|100
 click-button Defaults
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 expect-field-has dialoglabels Defaults typed in: Apply writes them, Close leaves the numbers in use
 expect-field waterfour 250 150 50 200 version 2
 picture 2
@@ -80,7 +80,7 @@ expect-dialog Water Options (AvPx)
 click-button Defaults
 wait 300
 state
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 click-button Apply
 wait 300
 state

@@ -21,6 +21,10 @@
 //   WHICH VERSION IS WRITTEN: version 1 when the four are 0 (a surface nobody set them for), so an AvPx from before version 2 still draws it; such an
 //   AvPx leaves a version 2 surface out whole ("version 2 is newer than this AvPx reads (1)"). A surface read from a version 2 record is written back
 //   as version 2, its four as the record held them, so writing back what was read changes no byte.
+//   AVPXWATR VERSION 3 (added 2026-12-04 for the AvP port; the game's kWaterBodyBytesV3): 192 bytes, version 2's and then one more whole number, the
+//   height: how high its two waves and its rings stand, in percent of stock water's own (0 is stock's 100; AvPx holds any other from 25 to 400). Written
+//   when the height isn't 0, or the surface was read from a version 3 record; an AvPx from before version 3 leaves such a surface out whole ("version 3
+//   is newer than this AvPx reads (2)"), so a surface at stock's height is still written as version 2 or 1, as above.
 //
 // WHAT THE EDITOR KEEPS: every record it can't read is kept byte for byte, in its place, and never written again in its own way: another kind (the rain, a
 // duck), a newer version, a record of the wrong size, numbers that are no surface, a 65th surface. Each is named in WaterRead::kept. The surfaces it reads are
@@ -45,7 +49,7 @@ class OpenLevelFile;   // src/io/level_file.h
 
 namespace host
 {
-	int32_t const kWaterVersion = 2;   // the newest AVPXWATR this editor reads and writes (version 1 too: WHICH VERSION IS WRITTEN, above)
+	int32_t const kWaterVersion = 3;   // the newest AVPXWATR this editor reads and writes (versions 1 and 2 too: WHICH VERSION IS WRITTEN, above)
 	size_t const kWaterTextureBytes = 128;                        // the texture's field: its name (at most 127 letters), a NUL, then zeros
 	size_t const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;   // AVPXWATR version 1, its heading included: 172
 	int32_t const kWaterStockPictures = 5;                        // AvPx's built-in stock water pictures, 1 to 5 (0: the level's own texture)
@@ -53,6 +57,7 @@ namespace host
 	int32_t const kWaterMostPlace = 1 << 24;                      // the farthest a number may be from the world's middle, as AvPx holds it (movable.h's kMovableMostPlace)
 	int32_t const kWaterShortestRepeat = 64;                      // a texture repeat other than 0 is from this to kWaterMostPlace
 	size_t const kWaterRecordBytesV2 = kWaterRecordBytes + 4 * 4;  // AVPXWATR version 2, its heading included: 188 (version 1's, then the four below)
+	size_t const kWaterRecordBytesV3 = kWaterRecordBytesV2 + 4;    // AVPXWATR version 3, its heading included: 192 (version 2's, then the height)
 	int32_t const kWaterStockQuad = 500;                          // quad size 0: stock water's own 500 units
 	int32_t const kWaterLeastQuad = 100;                          // any other quad size AvPx holds from this to kWaterMostQuad
 	int32_t const kWaterMostQuad = 1000;
@@ -72,6 +77,9 @@ namespace host
 		int32_t rippleFade = 0;      // the same
 		int32_t swellSpeed = 0;      // the same
 		bool version2 = false;       // written as version 2 even with the four at 0 (it was read from a version 2 record); any of the four not 0 is too
+		// Version 3's height, as the record holds it (0: stock's 100 percent; else kWaterLeastPercent to kWaterMostPercent). Added 2026-12-04 for the AvP port
+		int32_t height = 0;
+		bool version3 = false;       // written as version 3 even with the height at 0 (it was read from a version 3 record); a height not 0 is too
 	};
 
 	enum class WaterResult
@@ -103,9 +111,9 @@ namespace host
 	// kWaterStockPictures with no name. (The shortest side the mouse leaves is the handles' own rule.)
 	bool WaterSurface_Usable(WaterSurface const &surface);
 
-	// Whether a surface is written as AVPXWATR version 2: when it was read from one (version2), or any of its four isn't 0. Otherwise version 1, the record an
-	// AvPx from before version 2 still draws (added 2026-12-04 for the AvP port)
-	bool WaterSurface_WrittenAsVersion2(WaterSurface const &surface);
+	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 3 when it was read from one (version3) or its height isn't 0; else
+	// 2 when it was read from one (version2) or any of its four isn't 0; else 1, the record an AvPx from before version 2 still draws
+	int32_t WaterSurface_WrittenVersion(WaterSurface const &surface);
 
 	// THE BYTES, on their own (the unit tests use these): a whole unpacked level (REBINFF2 and its chunks, as OpenLevelFile::BuildLevel gives it)
 	// Reads its AvPx water; false only when the level itself can't be walked (then *out holds nothing)

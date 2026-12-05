@@ -123,7 +123,8 @@ namespace
 	bool Same(host::WaterSurface const &a, host::WaterSurface const &b)
 	{
 		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture &&
-			a.quadSize == b.quadSize && a.rippleSpread == b.rippleSpread && a.rippleFade == b.rippleFade && a.swellSpeed == b.swellSpeed && a.version2 == b.version2;
+			a.quadSize == b.quadSize && a.rippleSpread == b.rippleSpread && a.rippleFade == b.rippleFade && a.swellSpeed == b.swellSpeed && a.version2 == b.version2 &&
+			a.height == b.height && a.version3 == b.version3;
 	}
 
 	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
@@ -180,7 +181,16 @@ namespace
 		};
 
 		return one("quad size", s.quadSize, " units") + ", " + one("ripple spread", s.rippleSpread, "%") + ", " + one("ripple fade", s.rippleFade, "%") + ", " +
-			one("swell speed", s.swellSpeed, "%");
+			one("swell speed", s.swellSpeed, "%") + ", " + one("height", s.height, "%");   // and version 3's height (added 2026-12-04 for the AvP port)
+	}
+
+	// The record's version flags as the level reads them back once written (avpx_water.h WaterSurface_WrittenVersion): version 3 when the height isn't 0;
+	// else version 2 when any of the four isn't 0; else version 1, the record an AvPx from before version 2 draws. Kept the same as that read, so Ctrl+Z's
+	// check that a surface is still as an edit left it (Same) holds (added 2026-12-04 for the AvP port)
+	void VersionAsReadBack(host::WaterSurface *s)
+	{
+		s->version3 = s->height != 0;
+		s->version2 = !s->version3 && (s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
 	}
 
 	std::string Words(host::WaterSurface const &s)
@@ -929,7 +939,7 @@ std::string WaterGizmo_CurrentWords()
 	return Name(current) + ": " + Look(surfaces[(size_t)current]);
 }
 
-bool WaterGizmo_CurrentFour(int32_t four[4])
+bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers])
 {
 	Refresh();
 
@@ -940,14 +950,15 @@ bool WaterGizmo_CurrentFour(int32_t four[4])
 
 	host::WaterSurface const &s = surfaces[(size_t)current];
 
-	four[0] = s.quadSize;
-	four[1] = s.rippleSpread;
-	four[2] = s.rippleFade;
-	four[3] = s.swellSpeed;
+	numbers[0] = s.quadSize;
+	numbers[1] = s.rippleSpread;
+	numbers[2] = s.rippleFade;
+	numbers[3] = s.swellSpeed;
+	numbers[4] = s.height;
 	return true;
 }
 
-bool WaterGizmo_SetFour(int32_t const four[4])
+bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 {
 	Refresh();
 
@@ -959,7 +970,8 @@ bool WaterGizmo_SetFour(int32_t const four[4])
 	int32_t const index = current;
 	host::WaterSurface const before = surfaces[(size_t)index];
 
-	if (four[0] == before.quadSize && four[1] == before.rippleSpread && four[2] == before.rippleFade && four[3] == before.swellSpeed)
+	if (numbers[0] == before.quadSize && numbers[1] == before.rippleSpread && numbers[2] == before.rippleFade && numbers[3] == before.swellSpeed &&
+	    numbers[4] == before.height)
 	{
 		Say(Name(index) + ": not changed (" + FourWords(before) + ")");
 		return false;
@@ -967,13 +979,12 @@ bool WaterGizmo_SetFour(int32_t const four[4])
 
 	host::WaterSurface made = before;
 
-	made.quadSize = four[0];
-	made.rippleSpread = four[1];
-	made.rippleFade = four[2];
-	made.swellSpeed = four[3];
-	// as the level reads it back once written: version 2 when any of the four isn't 0, else version 1 again, the record an AvPx from before version 2 draws
-	// (avpx_water.h). Kept the same as that read, so Ctrl+Z's check that the surface is still as this edit left it (Same) holds
-	made.version2 = four[0] != 0 || four[1] != 0 || four[2] != 0 || four[3] != 0;
+	made.quadSize = numbers[0];
+	made.rippleSpread = numbers[1];
+	made.rippleFade = numbers[2];
+	made.swellSpeed = numbers[3];
+	made.height = numbers[4];
+	VersionAsReadBack(&made);
 
 	std::vector<host::WaterSurface> all = surfaces;
 
@@ -993,10 +1004,10 @@ bool WaterGizmo_SetFour(int32_t const four[4])
 	return true;
 }
 
-bool WaterGizmo_EveryFour(std::vector<int32_t> *fours)
+bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers)
 {
 	Refresh();
-	fours->clear();
+	numbers->clear();
 
 	if (!OnPlacement() || !LevelObjects_OpenForEdit())
 	{
@@ -1005,16 +1016,17 @@ bool WaterGizmo_EveryFour(std::vector<int32_t> *fours)
 
 	for (host::WaterSurface const &s : surfaces)
 	{
-		fours->push_back(s.quadSize);
-		fours->push_back(s.rippleSpread);
-		fours->push_back(s.rippleFade);
-		fours->push_back(s.swellSpeed);
+		numbers->push_back(s.quadSize);
+		numbers->push_back(s.rippleSpread);
+		numbers->push_back(s.rippleFade);
+		numbers->push_back(s.swellSpeed);
+		numbers->push_back(s.height);
 	}
 
 	return true;
 }
 
-bool WaterGizmo_SetEveryFour(int32_t const four[4], bool const write[4])
+bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const write[kWaterNumbers])
 {
 	Refresh();
 
@@ -1029,19 +1041,18 @@ bool WaterGizmo_SetEveryFour(int32_t const four[4], bool const write[4])
 
 	for (host::WaterSurface &s : made)
 	{
-		int32_t *const fields[4] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed };
+		int32_t *const fields[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height };
 
-		for (size_t k = 0; k < 4; k++)
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
-			if (write[k] && *fields[k] != four[k])
+			if (write[k] && *fields[k] != numbers[k])
 			{
-				*fields[k] = four[k];
+				*fields[k] = numbers[k];
 				changed = true;
 			}
 		}
 
-		// as the level reads it back once written (WaterGizmo_SetFour says why): version 2 when any of the four isn't 0, else version 1 again
-		s.version2 = s.quadSize != 0 || s.rippleSpread != 0 || s.rippleFade != 0 || s.swellSpeed != 0;
+		VersionAsReadBack(&s);   // as the level reads it back once written
 	}
 
 	if (!changed)
@@ -1709,10 +1720,21 @@ void WaterGizmo_StateLine()
 
 		StateLine_Add("waterfours", fours);
 	}
+	// waterheights (added 2026-12-04 for the AvP port): EVERY surface's height (AVPXWATR version 3's) as the level holds it, 0 for stock's, "|" between
+	{
+		std::string heights;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			heights += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].height);
+		}
+
+		StateLine_Add("waterheights", heights);
+	}
 	// waterfour (added 2026-12-04 for the AvP port): the current surface's four as the level holds them, and the version its record is written as
 	StateLine_Add("waterfour", current >= 0 && current < (int32_t)surfaces.size() ? std::to_string((long long)surfaces[(size_t)current].quadSize) + " " +
 		std::to_string((long long)surfaces[(size_t)current].rippleSpread) + " " + std::to_string((long long)surfaces[(size_t)current].rippleFade) + " " +
-		std::to_string((long long)surfaces[(size_t)current].swellSpeed) + (host::WaterSurface_WrittenAsVersion2(surfaces[(size_t)current]) ? " version 2" : " version 1") :
+		std::to_string((long long)surfaces[(size_t)current].swellSpeed) + " version " + std::to_string((long long)host::WaterSurface_WrittenVersion(surfaces[(size_t)current])) :
 		std::string());
 	{
 		int32_t lo[3], hi[3];

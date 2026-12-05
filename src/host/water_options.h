@@ -18,6 +18,9 @@
 //   it as it is, even a number past those bounds (AvPx holds it within them); anything else typed must be within them (0 is taken as stock's too), or
 //   nothing is written and the window opens again as typed, saying why in it. Stock's number is kept as 0 in the record, so all four at stock's make it
 //   version 1 again, byte for byte the record an AvPx from before version 2 draws; any other is version 2, which such an AvPx leaves out.
+//   A FIFTH BOX, THE HEIGHT (added 2026-12-04 for the AvP port; AVPXWATR version 3): how high its two waves and its rings stand, 25 to 400 percent of stock
+//   water's (100), from shallow (molten metal) to huge waves, read and written the same way. At 100 the surface's record stays version 2 or 1, as above;
+//   any other height makes it version 3, which an AvPx from before version 3 leaves out. AvPx's flat look in this editor follows it too (water.vsh).
 //   Under the boxes the window says what AvPx draws ("AvPx draws it at squares of 250 mm: 1 x 1 tiles, the grid 17 x 17 lines", then its waves' and its
 //   rings' pace). APPLY (its button, or Return; asked for on 2026-12-04: "let's add an apply button and make sure it's actually changing", then "apply
 //   updates but doesn't close the window") writes them when a number in use changed, through the game's loader, one step of Ctrl+Z, and AvPx reads the

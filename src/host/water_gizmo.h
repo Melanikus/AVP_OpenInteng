@@ -32,24 +32,26 @@
 void WaterGizmo_Create();                                    // Object Placement's Create > Water Surface (AvPx)
 bool WaterGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current surface's picture, by the pictures themselves; false when none is current
 std::string WaterGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its look>" of the current surface, "" when none is
-// Water Options (AvPx), added 2026-12-04 for the AvP port: the current surface's four (AVPXWATR version 2, avpx_water.h: quad size, ripple spread, ripple
-// fade, swell speed; 0 is stock water's own) into four[], as the level holds them; false when no surface is current
-bool WaterGizmo_CurrentFour(int32_t four[4]);
-// and written: the current surface given these four, through the game's loader, with one step of Ctrl+Z; all four 0 makes its record version 1 again. The
-// words go to the status line. False when nothing was written (none current, the same four, or the write refused)
-bool WaterGizmo_SetFour(int32_t const four[4]);
+// Water Options (AvPx), added 2026-12-04 for the AvP port: the current surface's numbers (avpx_water.h: AVPXWATR version 2's quad size, ripple spread, ripple
+// fade, swell speed, and version 3's height; 0 is stock water's own) into numbers[], as the level holds them; false when no surface is current
+int const kWaterNumbers = 5;
+bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers]);
+// and written: the current surface given these numbers, through the game's loader, with one step of Ctrl+Z; all of them 0 makes its record version 1 again
+// (the height 0, version 2 or 1: avpx_water.h). The words go to the status line. False when nothing was written (none current, the same numbers, or the
+// write refused)
+bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers]);
 // Added 2026-12-04 for the AvP port, for Water Options' Apply: the current surface's name ("Water surface <n>", "" when none is current), and the current
 // surface AS AvPx DRAWS IT (water_look_game.h: what AvPx holds, found by the box and height the level's record has once trimmed to the level, as AvPx cuts
 // it): its squares, its tiles across and along, and its waves', rings' spread and rings' fade pace in percent of stock's; false when none is current or AvPx
 // doesn't draw it
 std::string WaterGizmo_CurrentName();
 // EVERY WATER SURFACE AT ONCE (Water Options with no surface selected; added 2026-12-04 for the AvP port, asked as "if none is selected we mean all"):
-// WaterGizmo_EveryFour: every surface's four as the level holds them (0 is stock's), four numbers a surface in the level's order (none: no water); false when
-// not on Object Placement or no level is open. WaterGizmo_SetEveryFour: the boxes asked for (write[k]) set to four[k] on EVERY surface, each other number
-// kept as each surface has it; one write through the game's loader, and one Ctrl+Z takes it all back while it is the level's last edit. False when nothing
-// was written (the words then on the status line). Water Options asks the level maker first: one pool is often set apart on purpose
-bool WaterGizmo_EveryFour(std::vector<int32_t> *fours);
-bool WaterGizmo_SetEveryFour(int32_t const four[4], bool const write[4]);
+// WaterGizmo_EveryNumbers: every surface's numbers as the level holds them (0 is stock's), kWaterNumbers a surface in the level's order (none: no water); false
+// when not on Object Placement or no level is open. WaterGizmo_SetEveryNumbers: the boxes asked for (write[k]) set to numbers[k] on EVERY surface, each other
+// number kept as each surface has it; one write through the game's loader, and one Ctrl+Z takes it all back while it is the level's last edit. False when
+// nothing was written (the words then on the status line). Water Options asks the level maker first: one pool is often set apart on purpose
+bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers);
+bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const write[kWaterNumbers]);
 bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade);
 // THE GRID WHILE WATER OPTIONS IS OPEN (added 2026-12-04 for the AvP port, asked for as: "When the window for water config is up I would like to see wireframe
 // water (with textures)"): on, the current surface's grid is drawn over its textured water, one line every square AvPx draws it in, with its outline

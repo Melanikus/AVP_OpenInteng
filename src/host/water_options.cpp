@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "avpx_water.h"        // the bounds of AVPXWATR version 2's four
+#include "avpx_water.h"        // the bounds of AVPXWATR's numbers: version 2's four, version 3's height
 #include "editor_shared.h"     // statusWords: the status line
 #include "dialogs.h"           // Dialogs_Form: the window
 #include "water_gizmo.h"       // the selected water surface, and its picture's grid
@@ -39,12 +39,13 @@ namespace
 			"the editor is opened again";
 	}
 
-	// THE SELECTED WATER SURFACE'S FOUR (AVPXWATR version 2, avpx_water.h; added 2026-12-04 for the AvP port): each box's name, its words, its unit, the bounds a
+	// THE SELECTED WATER SURFACE'S NUMBERS (AVPXWATR version 2's four and version 3's height, avpx_water.h; added 2026-12-04 for the AvP port): each box's
+	// name, its words, its unit, the bounds a
 	// number is taken within (AvPx's own: it holds any other number within them when it reads the level), and stock water's own number, which the record keeps
 	// as 0. The boxes show the numbers IN USE, stock's for a 0 (asked for on 2026-12-04: "set the defaults", never 0 or blank), each box's range beside it
-	int32_t const kStockPercent = 100;   // ripple spread, ripple fade, swell speed: a 0 in the record is stock water's own pace, 100 percent
+	int32_t const kStockPercent = 100;   // ripple spread, ripple fade, swell speed, height: a 0 in the record is stock water's own pace, 100 percent
 
-	struct FourBox
+	struct NumberBox
 	{
 		char const *name;
 		char const *words;
@@ -52,36 +53,38 @@ namespace
 		int32_t least, most, stock;
 	};
 
-	FourBox const kFour[4] =
+	NumberBox const kBoxes[kWaterNumbers] =
 	{
 		{ "the quad size", "Quad size (mm)", " mm", host::kWaterLeastQuad, host::kWaterMostQuad, host::kWaterStockQuad },
 		{ "the ripple spread", "Ripple spread (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 		{ "the ripple fade", "Ripple fade (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 		{ "the swell speed", "Swell speed (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
+		// version 3's (added 2026-12-04 for the AvP port): how high its waves and rings stand, from shallow to huge, 100 as stock's
+		{ "the height", "Height (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 	};
 
 	// A box's range, as the window shows it beside the box: "100 to 1000, default 500" (the default is stock water's own number: asked 2026-12-04, "I don't see the
 	// defaults", the window's words say "default")
-	std::string RangeWords(FourBox const &box)
+	std::string RangeWords(NumberBox const &box)
 	{
 		return std::to_string((long long)box.least) + " to " + std::to_string((long long)box.most) + ", default " + std::to_string((long long)box.stock);
 	}
 
 	// The number in use for one the record holds: stock's for its 0, else its own (one past the bounds too: AvPx holds that within them, and its log says so)
-	int32_t InUse(int32_t held, FourBox const &box)
+	int32_t InUse(int32_t held, NumberBox const &box)
 	{
 		return held == 0 ? box.stock : held;
 	}
 
-	// The number the record keeps for one in use: 0 for stock's (all four 0 is version 1 again, byte for byte the record an AvPx from before version 2 draws)
-	int32_t Kept(int32_t value, FourBox const &box)
+	// The number the record keeps for one in use: 0 for stock's (all of them 0 is version 1 again, byte for byte the record an AvPx from before version 2 draws)
+	int32_t Kept(int32_t value, NumberBox const &box)
 	{
 		return value == box.stock ? 0 : value;
 	}
 
 	// A box's number: the surface's own while the box still shows it as it opened (kept as it is, even one past the bounds, which AvPx holds), else a whole
 	// number from least to most (0 is taken as stock's too), spaces around it allowed. False for anything else: the box is refused in words
-	bool ReadBox(std::string const &typed, std::string const &shown, int32_t own, FourBox const &box, int32_t *value)
+	bool ReadBox(std::string const &typed, std::string const &shown, int32_t own, NumberBox const &box, int32_t *value)
 	{
 		if (typed == shown)
 		{
@@ -159,7 +162,7 @@ namespace
 	}
 }
 
-// The window; typed: the four boxes as typed, when it opens again after Pick texture..., Defaults, Apply or a refusal (nullptr: the numbers in use); told:
+// The window; typed: the boxes as typed, when it opens again after Pick texture..., Defaults, Apply or a refusal (nullptr: the numbers in use); told:
 // why it opened again, one line in the window under what AvPx draws (applied, a refusal, the defaults typed in; "" for none)
 static void OpenWindow(std::vector<std::string> const *typed, std::string const &told);
 
@@ -173,9 +176,9 @@ namespace
 	// WHAT THE WINDOW SETS (added 2026-12-04 for the AvP port)
 	enum class Sets
 	{
-		One,     // the selected water surface's four
-		Every,   // NO water surface selected, and the level has some: every surface's four at once, asked first (asked: "if none is selected we mean all")
-		None,    // a waterfall selected (it has none of the four), or no water surface in the level: the boxes, Defaults and Apply off, the window saying why
+		One,     // the selected water surface's numbers
+		Every,   // NO water surface selected, and the level has some: every surface's numbers at once, asked first (asked: "if none is selected we mean all")
+		None,    // a waterfall selected (it has none of these), or no water surface in the level: the boxes, Defaults and Apply off, the window saying why
 	};
 
 	// A box of the window for every surface whose surfaces differ: shown so, and not written while it still says so
@@ -194,15 +197,15 @@ namespace
 	}
 
 	// The boxes written to every surface, in words for the status line: "the quad size 300 mm, the ripple fade 50%"
-	std::string WrittenWords(std::vector<int32_t> const &four, std::vector<int32_t> const &write)
+	std::string WrittenWords(std::vector<int32_t> const &numbers, std::vector<int32_t> const &write)
 	{
 		std::string words;
 
-		for (size_t k = 0; k < 4; k++)
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
 			if (write[k])
 			{
-				words += (words.empty() ? "" : ", ") + std::string(kFour[k].name) + " " + std::to_string((long long)InUse(four[k], kFour[k])) + kFour[k].unit;
+				words += (words.empty() ? "" : ", ") + std::string(kBoxes[k].name) + " " + std::to_string((long long)InUse(numbers[k], kBoxes[k])) + kBoxes[k].unit;
 			}
 		}
 
@@ -211,13 +214,20 @@ namespace
 
 	// APPLY TO EVERY SURFACE, once the level maker has said Yes: the boxes asked for (write[k]) written to every surface, one step of Ctrl+Z; the window again,
 	// open, showing the numbers in use. A refusal opens it as typed, saying why
-	void ApplyToEvery(std::vector<int32_t> const &four, std::vector<int32_t> const &write, std::vector<std::string> const &typedNow, size_t count)
+	void ApplyToEvery(std::vector<int32_t> const &numbers, std::vector<int32_t> const &write, std::vector<std::string> const &typedNow, size_t count)
 	{
-		int32_t const asked[4] = { four[0], four[1], four[2], four[3] };
-		bool const which[4] = { write[0] != 0, write[1] != 0, write[2] != 0, write[3] != 0 };
+		int32_t asked[kWaterNumbers];
+		bool which[kWaterNumbers];
+
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		{
+			asked[k] = numbers[k];
+			which[k] = write[k] != 0;
+		}
+
 		std::string const all = EveryWords(count);
 
-		if (!WaterGizmo_SetEveryFour(asked, which))
+		if (!WaterGizmo_SetEveryNumbers(asked, which))
 		{
 			char const *const why = statusWords;
 
@@ -226,7 +236,7 @@ namespace
 		}
 
 		host::WaterLook_FollowNow();   // AvPx reads the level's water again now
-		Say(all + " applied (Ctrl+Z takes it back): " + WrittenWords(four, write));
+		Say(all + " applied (Ctrl+Z takes it back): " + WrittenWords(numbers, write));
 		OpenWindow(nullptr, std::string(count == 1 ? "Applied to it" : "Applied to all " + std::to_string((long long)count)) + ": Close keeps it; Ctrl+Z, once it is closed, takes it back");
 	}
 }
@@ -237,34 +247,34 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	std::string const fall = WaterfallGizmo_CurrentWords();
 	std::string const selected = !water.empty() ? water : fall;   // never both: making one current forgets the other (water_gizmo.h)
 
-	// what it sets: the selected surface's four; with none selected (and no waterfall), every surface's; else nothing (the parts off, saying why)
-	std::vector<int32_t> own(4, 0);
+	// what it sets: the selected surface's numbers; with none selected (and no waterfall), every surface's; else nothing (the parts off, saying why)
+	std::vector<int32_t> own(kWaterNumbers, 0);
 	std::vector<int32_t> every;
-	bool const haveOne = WaterGizmo_CurrentFour(own.data());
-	bool const haveEvery = !haveOne && fall.empty() && WaterGizmo_EveryFour(&every) && every.size() >= 4;
+	bool const haveOne = WaterGizmo_CurrentNumbers(own.data());
+	bool const haveEvery = !haveOne && fall.empty() && WaterGizmo_EveryNumbers(&every) && every.size() >= (size_t)kWaterNumbers;
 	Sets const sets = haveOne ? Sets::One : haveEvery ? Sets::Every : Sets::None;
-	bool const haveFour = sets != Sets::None;
+	bool const haveBoxes = sets != Sets::None;
 	bool const waterfall = !fall.empty();
-	size_t const count = every.size() / 4;
+	size_t const count = every.size() / kWaterNumbers;
 	std::string const countWords = std::to_string((long long)count);
 
 	// the boxes as they open: the numbers in use (stock's for a 0); for every surface, the number they all use, or "mixed" where they differ
-	std::vector<std::string> shownText(4);
+	std::vector<std::string> shownText(kWaterNumbers);
 
-	for (size_t k = 0; k < 4; k++)
+	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 	{
 		if (sets == Sets::One)
 		{
-			shownText[k] = std::to_string((long long)InUse(own[k], kFour[k]));
+			shownText[k] = std::to_string((long long)InUse(own[k], kBoxes[k]));
 		}
 		else if (sets == Sets::Every)
 		{
-			int32_t const first = InUse(every[k], kFour[k]);
+			int32_t const first = InUse(every[k], kBoxes[k]);
 			bool same = true;
 
 			for (size_t i = 1; i < count; i++)
 			{
-				same = same && InUse(every[4 * i + k], kFour[k]) == first;
+				same = same && InUse(every[kWaterNumbers * i + k], kBoxes[k]) == first;
 			}
 
 			shownText[k] = same ? std::to_string((long long)first) : std::string(kMixed);
@@ -282,7 +292,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		drawnFirst = "Waterfalls have none of these: they are left as they are";
 	}
 
-	host::DialogWidget about, pick, shown, shownLabel, fourLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, close;
+	host::DialogWidget about, pick, shown, shownLabel, boxesLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, close;
 	host::DialogFormSpec spec;
 
 	about.type = host::DialogWidgetType::Label;
@@ -304,18 +314,18 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	shownLabel.text = "Show every water surface and waterfall";
 	shownLabel.box = { 28, 76, 360, 18 };
 	// what the boxes set, above them; for nothing, why (asked 2026-12-04: off buttons drawn as on ones, which said nothing when pressed, were taken for broken ones)
-	fourLabel.type = host::DialogWidgetType::Label;
-	fourLabel.text = sets == Sets::One ? "The selected surface's own, in use now (its grid is drawn while this is open):" :
+	boxesLabel.type = host::DialogWidgetType::Label;
+	boxesLabel.text = sets == Sets::One ? "The selected surface's own, in use now (its grid is drawn while this is open):" :
 		sets == Sets::Every ? "Every surface's, in use now; mixed where they differ (left mixed: not written):" :
 		waterfall ? "A waterfall has none of these: they are a water surface's own" : "A water surface's own: there is none here to set";
-	fourLabel.box = { 12, 104, 576, 18 };
-	// DEFAULTS, beside the first box: the defaults typed into the four boxes (each range says its own), for Apply to write or Close to leave (asked 2026-12-04:
+	boxesLabel.box = { 12, 104, 576, 18 };
+	// DEFAULTS, beside the first box: the defaults typed into the boxes (each range says its own), for Apply to write or Close to leave (asked 2026-12-04:
 	// "I don't see the defaults")
 	defaults.type = host::DialogWidgetType::Button;
 	defaults.text = "Defaults";
 	defaults.answer = kDefaultsAnswer;
 	defaults.box = { 496, 128, 92, 22 };
-	defaults.enabled = haveFour;
+	defaults.enabled = haveBoxes;
 	// what AvPx draws for the selected surface now, two lines under the boxes; for every surface, that waterfalls are left as they are; else empty
 	drawn1.type = host::DialogWidgetType::Label;
 	drawn1.text = drawnFirst;
@@ -339,7 +349,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	apply.text = "Apply";
 	apply.answer = kApplyAnswer;
 	apply.box = { 380, 306, 100, 22 };
-	apply.enabled = haveFour;
+	apply.enabled = haveBoxes;
 	close.type = host::DialogWidgetType::Button;
 	close.text = "Close";
 	close.answer = host::kDialogEscape;
@@ -347,35 +357,36 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	spec.title = "Water Options (AvPx)";
 	spec.width = 600;
 	spec.height = 340;
-	spec.returnAnswer = haveFour ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Close
+	spec.returnAnswer = haveBoxes ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Close
 	// THE VIEW STAYS LIVE under it (asked 2026-12-04: "allow mouse to still deform water if window is up (it's small we can see real time effect on the sides)"):
 	// a press in the view outside the window dips the water, and drags the selected surface's handles; nothing else there is pressed (editor_main.cpp
 	// PressForTheLiveView says why)
 	spec.viewStaysLive = true;
-	spec.widgets = { about, pick, shown, shownLabel, fourLabel, defaults };
+	spec.widgets = { about, pick, shown, shownLabel, boxesLabel, defaults };
 
-	// the four boxes, a row each: its words, the box, its range (off when there is nothing to set)
-	for (size_t k = 0; k < 4; k++)
+	// the five boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart, so the fifth (the height, added 2026-12-04
+	// for the AvP port) ends above what AvPx draws (232), and nothing under them moves
+	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 	{
 		host::DialogWidget label, box, range;
-		int32_t const y = 128 + 24 * (int32_t)k;
+		int32_t const y = 128 + 20 * (int32_t)k;
 
 		label.type = host::DialogWidgetType::Label;
-		label.text = kFour[k].words;
+		label.text = kBoxes[k].words;
 		label.box = { 28, y, 150, 18 };
-		label.enabled = haveFour;
+		label.enabled = haveBoxes;
 		box.type = host::DialogWidgetType::Edit;
-		box.text = typed && typed->size() == 4 ? (*typed)[k] : shownText[k];
+		box.text = typed && typed->size() == (size_t)kWaterNumbers ? (*typed)[k] : shownText[k];
 		box.most = 11;   // the longest whole number a record can hold, -2147483648, shown whole
 		box.box = { 186, y, 70, 18 };
-		box.enabled = haveFour;
+		box.enabled = haveBoxes;
 		// a click in the box, or Tab to it, takes its number whole: what is typed then replaces it (asked 2026-12-04: "you can click in the value boxes you
 		// have to use tab which sucks"; 250 typed after a click in a box showing 100 made 100250, which Apply refuses)
 		box.takeWhole = true;
 		range.type = host::DialogWidgetType::Label;
-		range.text = RangeWords(kFour[k]);
+		range.text = RangeWords(kBoxes[k]);
 		range.box = { 266, y, 220, 18 };
-		range.enabled = haveFour;
+		range.enabled = haveBoxes;
 		spec.widgets.push_back(label);
 		spec.widgets.push_back(box);
 		spec.widgets.push_back(range);
@@ -410,7 +421,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		Say("Water Options (AvPx): " + OffWhy(waterfall));
 	};
 
-	WaterGizmo_ShowGrid(haveFour);   // the grid over the selected surface's water, or every surface's, while the window is open (water_gizmo.h)
+	WaterGizmo_ShowGrid(haveBoxes);   // the grid over the selected surface's water, or every surface's, while the window is open (water_gizmo.h)
 
 	host::Dialogs_Form(spec, [sets, own, shownText, every, count](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 	{
@@ -428,7 +439,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 		if (answer == kPickAnswer)
 		{
-			// the selected one's picture, by the pictures themselves; this window comes back once the grid is done, the four as typed
+			// the selected one's picture, by the pictures themselves; this window comes back once the grid is done, the boxes as typed
 			const std::function<void()> again = [typedNow]()
 			{
 				OpenWindow(&typedNow, std::string());
@@ -445,11 +456,11 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		// DEFAULTS: the window again with the defaults typed in, and saying so; nothing is written until Apply
 		if (answer == kDefaultsAnswer && sets != Sets::None)
 		{
-			std::vector<std::string> typedDefaults(4);
+			std::vector<std::string> typedDefaults(kWaterNumbers);
 
-			for (size_t k = 0; k < 4; k++)
+			for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 			{
-				typedDefaults[k] = std::to_string((long long)kFour[k].stock);
+				typedDefaults[k] = std::to_string((long long)kBoxes[k].stock);
 			}
 
 			OpenWindow(&typedDefaults, "Defaults typed in: Apply writes them, Close leaves the numbers in use");
@@ -458,14 +469,14 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 		// APPLY (its button, or Return) writes, and the window opens again at once, showing the numbers in use; a refusal opens it as typed, saying why in it.
 		// CLOSE, Esc, or nothing to set (Return is Ok then) write nothing more: what was applied stays applied (the show tick has taken effect already)
-		if (answer != kApplyAnswer || sets == Sets::None || typedNow.size() != 4)
+		if (answer != kApplyAnswer || sets == Sets::None || typedNow.size() != (size_t)kWaterNumbers)
 		{
 			return;
 		}
 
-		std::vector<int32_t> four(4, 0), write(4, 1);
+		std::vector<int32_t> numbers(kWaterNumbers, 0), write(kWaterNumbers, 1);
 
-		for (size_t k = 0; k < 4; k++)
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
 			// for every surface, a box still as it opened (a number they all use, or "mixed") is not written: each keeps its own
 			if (sets == Sets::Every && typedNow[k] == shownText[k])
@@ -474,10 +485,10 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 				continue;
 			}
 
-			if (!ReadBox(typedNow[k], shownText[k], own[k], kFour[k], &four[k]))
+			if (!ReadBox(typedNow[k], shownText[k], own[k], kBoxes[k], &numbers[k]))
 			{
-				std::string const why = std::string(kFour[k].name) + " is " + std::to_string((long long)kFour[k].least) + " to " + std::to_string((long long)kFour[k].most) +
-					kFour[k].unit + ", default " + std::to_string((long long)kFour[k].stock);
+				std::string const why = std::string(kBoxes[k].name) + " is " + std::to_string((long long)kBoxes[k].least) + " to " + std::to_string((long long)kBoxes[k].most) +
+					kBoxes[k].unit + ", default " + std::to_string((long long)kBoxes[k].stock);
 
 				Say("Water Options (AvPx): not changed: " + why);
 				OpenWindow(&typedNow, "Not changed: " + why);   // the window again, as typed
@@ -485,10 +496,10 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			}
 		}
 
-		// written only when a number IN USE changed (stock's typed for a 0 is no change); stock's is kept as 0, so all four at stock's is version 1 again
+		// written only when a number IN USE changed (stock's typed for a 0 is no change); stock's is kept as 0, so all of them at stock's is version 1 again
 		bool changed = false;
 
-		for (size_t k = 0; k < 4; k++)
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
 			if (!write[k])
 			{
@@ -497,15 +508,15 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 			if (sets == Sets::One)
 			{
-				changed = changed || InUse(four[k], kFour[k]) != InUse(own[k], kFour[k]);
+				changed = changed || InUse(numbers[k], kBoxes[k]) != InUse(own[k], kBoxes[k]);
 			}
 
 			for (size_t i = 0; sets == Sets::Every && i < count; i++)
 			{
-				changed = changed || InUse(four[k], kFour[k]) != InUse(every[4 * i + k], kFour[k]);
+				changed = changed || InUse(numbers[k], kBoxes[k]) != InUse(every[kWaterNumbers * i + k], kBoxes[k]);
 			}
 
-			four[k] = Kept(four[k], kFour[k]);
+			numbers[k] = Kept(numbers[k], kBoxes[k]);
 		}
 
 		if (sets == Sets::Every)
@@ -522,7 +533,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			// ASKED FIRST, never a silent write to every pool (asked 2026-12-04: "If no water module is selected then dialog 'no specific module is selected, apply to
 			// all water modules?' I can see people making green water with death volumes": one pool is often set apart on purpose). No writes nothing, and the window
 			// comes back as typed
-			host::Dialogs_Confirm("No specific water module is selected. Apply to all water modules?", [four, write, typedNow, count](bool yes)
+			host::Dialogs_Confirm("No specific water module is selected. Apply to all water modules?", [numbers, write, typedNow, count](bool yes)
 			{
 				if (!yes)
 				{
@@ -531,7 +542,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 					return;
 				}
 
-				ApplyToEvery(four, write, typedNow, count);
+				ApplyToEvery(numbers, write, typedNow, count);
 			});
 			return;
 		}
@@ -547,10 +558,8 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			return;
 		}
 
-		// WaterGizmo_SetFour writes it (one step of Ctrl+Z), or says why not on the status line: the window again as typed, with those words
-		int32_t const asked[4] = { four[0], four[1], four[2], four[3] };
-
-		if (!WaterGizmo_SetFour(asked))
+		// WaterGizmo_SetNumbers writes it (one step of Ctrl+Z), or says why not on the status line: the window again as typed, with those words
+		if (!WaterGizmo_SetNumbers(numbers.data()))
 		{
 			char const *const why = statusWords;
 

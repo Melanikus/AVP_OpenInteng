@@ -35,7 +35,7 @@ state
 expect-dialog Water Options (AvPx)
 expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
 expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 expect-field dialogpast none
 picture 1
 # A QUAD SIZE PAST THE BOUNDS: refused in words, nothing written, the window again as typed
@@ -46,7 +46,7 @@ wait 300
 state
 expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, default 500
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 50|100|100|100
+expect-field dialogtext 50|100|100|100|100
 expect-field-same water
 expect-field waterfour 0 0 0 0 version 1
 # THE FOUR, TYPED, AND APPLY: written as version 2, the window staying open; Close closes it; saved so
@@ -58,7 +58,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200
+expect-field dialogtext 250|150|50|200|100
 click-button Close
 wait 300
 state
@@ -82,7 +82,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
+expect-field dialogtext 500|100|100|100|100
 form-field 2 400
 key Esc
 wait 300
