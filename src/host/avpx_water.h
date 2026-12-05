@@ -21,10 +21,15 @@
 //   WHICH VERSION IS WRITTEN: version 1 when the four are 0 (a surface nobody set them for), so an AvPx from before version 2 still draws it; such an
 //   AvPx leaves a version 2 surface out whole ("version 2 is newer than this AvPx reads (1)"). A surface read from a version 2 record is written back
 //   as version 2, its four as the record held them, so writing back what was read changes no byte.
-//   AVPXWATR VERSION 3 (added 2026-12-04 for the AvP port; the game's kWaterBodyBytesV3): 192 bytes, version 2's and then one more whole number, the
-//   height: how high its two waves and its rings stand, in percent of stock water's own (0 is stock's 100; AvPx holds any other from 25 to 400). Written
-//   when the height isn't 0, or the surface was read from a version 3 record; an AvPx from before version 3 leaves such a surface out whole ("version 3
-//   is newer than this AvPx reads (2)"), so a surface at stock's height is still written as version 2 or 1, as above.
+//   AVPXWATR VERSION 3 (added 2026-12-04 for the AvP port; the game's kWaterBodyBytesV3): 224 bytes, version 2's, then one more whole number, the
+//   height: how high its two waves and its rings stand, in percent of stock water's own (0 is stock's 100; AvPx holds any other from 25 to 400), then
+//   kWaterReservedInts whole numbers RESERVED (2026-12-05): no AvPx reads them yet, and its next settings go there without a new size. A new surface
+//   writes them as 0; one read from a record keeps them as read. Written when the height isn't 0, or the surface was read from a version 3 record; an
+//   AvPx from before version 3 leaves such a surface out whole ("version 3 is newer than this AvPx reads (2)"), so a surface at stock's height is still
+//   written as version 2 or 1, as above: the OLDEST version that holds what the level uses.
+//   THE RECORDS' FUTURE (2026-12-05; the game's avpx_data_rules.h says it whole): an AvPx from then on reads a newer layout for the fields it knows, and
+//   refuses only a breaking number (the version's high 16 bits) it doesn't know. This editor writes only the versions above, so it keeps any other (a
+//   newer layout, any breaking number) as it is: nothing it can't write is lost.
 //
 // WHAT THE EDITOR KEEPS: every record it can't read is kept byte for byte, in its place, and never written again in its own way: another kind (the rain, a
 // duck), a newer version, a record of the wrong size, numbers that are no surface, a 65th surface. Each is named in WaterRead::kept. The surfaces it reads are
@@ -57,7 +62,11 @@ namespace host
 	int32_t const kWaterMostPlace = 1 << 24;                      // the farthest a number may be from the world's middle, as AvPx holds it (movable.h's kMovableMostPlace)
 	int32_t const kWaterShortestRepeat = 64;                      // a texture repeat other than 0 is from this to kWaterMostPlace
 	size_t const kWaterRecordBytesV2 = kWaterRecordBytes + 4 * 4;  // AVPXWATR version 2, its heading included: 188 (version 1's, then the four below)
-	size_t const kWaterRecordBytesV3 = kWaterRecordBytesV2 + 4;    // AVPXWATR version 3, its heading included: 192 (version 2's, then the height)
+	size_t const kWaterReservedInts = 8;                          // AVPXWATR version 3's reserved numbers, after the height (the game's kWaterReservedInts)
+	size_t const kWaterRecordBytesV3 = kWaterRecordBytesV2 + 4 + 4 * kWaterReservedInts;   // AVPXWATR version 3, its heading included: 224 (version 2's,
+	                                                                                        // then the height, then the reserved numbers)
+	size_t const kWaterRecordBytesV3Early = kWaterRecordBytesV2 + 4;   // 192: version 3 as the test editor of 2026-12-04 wrote it (the height, no reserved
+	                                                                    // numbers). Read the same, its reserved numbers 0, and written as 224
 	int32_t const kWaterStockQuad = 500;                          // quad size 0: stock water's own 500 units
 	int32_t const kWaterLeastQuad = 100;                          // any other quad size AvPx holds from this to kWaterMostQuad
 	int32_t const kWaterMostQuad = 1000;
@@ -80,6 +89,7 @@ namespace host
 		// Version 3's height, as the record holds it (0: stock's 100 percent; else kWaterLeastPercent to kWaterMostPercent). Added 2026-12-04 for the AvP port
 		int32_t height = 0;
 		bool version3 = false;       // written as version 3 even with the height at 0 (it was read from a version 3 record); a height not 0 is too
+		int32_t reserved[kWaterReservedInts] = {};   // version 3's reserved numbers: 0 for a new surface, as read for one read (added 2026-12-05)
 	};
 
 	enum class WaterResult

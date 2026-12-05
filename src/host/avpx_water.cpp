@@ -95,17 +95,20 @@ namespace host
 				return false;
 			}
 
+			// a newer layout, or any breaking number (the version's high 16 bits, which make it larger than any layout this editor writes), is kept as it is
 			if (version > kWaterVersion)
 			{
 				*why = name + ": version " + WaterNumberWords(version) + " is newer than this editor reads (" + WaterNumberWords(kWaterVersion) + "); kept as it is";
 				return false;
 			}
 
-			// each version is exactly its own size: version 1 is 172 bytes, version 2 is 188 (version 1's, then its four), version 3 is 192 (version 2's, then its
-			// height)
+			// each version is exactly its own size: version 1 is 172 bytes, version 2 is 188 (version 1's, then its four), version 3 is 224 (version 2's, then its
+			// height, then its reserved numbers). A version 3 of 192 bytes, its height and no reserved numbers, is the one the test editor of 2026-12-04 wrote:
+			// read the same (its reserved numbers 0) and written as 224, so a level saved with it keeps its water (AvPx reads both)
 			size_t const exact = version == 1 ? kWaterRecordBytes : (version == 2 ? kWaterRecordBytesV2 : kWaterRecordBytesV3);
+			bool const early3 = version == 3 && b.size() == kWaterRecordBytesV3Early;
 
-			if (b.size() != exact)
+			if (b.size() != exact && !early3)
 			{
 				*why = name + ": " + WaterNumberWords((long long)b.size()) + " bytes, where version " + WaterNumberWords(version) + " is " + WaterNumberWords((long long)exact) +
 					"; kept as it is";
@@ -132,11 +135,16 @@ namespace host
 				s.version2 = version == 2;
 			}
 
-			// version 3's height, kept as it is the same way (added 2026-12-04 for the AvP port)
+			// version 3's height, kept as it is the same way (added 2026-12-04 for the AvP port), and its reserved numbers as read (2026-12-05)
 			if (version == 3)
 			{
 				s.height = WaterIntAt(b, kFourAt + 16);
 				s.version3 = true;
+
+				for (size_t i = 0; i < kWaterReservedInts && !early3; i++)
+				{
+					s.reserved[i] = WaterIntAt(b, kFourAt + 20 + 4 * i);
+				}
 			}
 
 			if (!WaterTextureName(b, &s.texture))
@@ -205,6 +213,11 @@ namespace host
 			if (version == 3)
 			{
 				WaterAddInt(&body, s.height);
+
+				for (size_t i = 0; i < kWaterReservedInts; i++)
+				{
+					WaterAddInt(&body, s.reserved[i]);
+				}
 			}
 
 			return AvpxData_Record(kWater, body);

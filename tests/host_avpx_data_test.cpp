@@ -1055,9 +1055,10 @@ static void TheWaterVersion2()
 	Bytes const long2 = Chunk("AVPXWATR", Join({ WaterBodyV2(0, 0, 10, 10, 0, 0, "t", 0, 0, 0, 0, 0), Bytes(4, 0) }));
 	Bytes const nameless2 = Chunk("AVPXWATR", WaterBodyV2(0, 0, 10, 10, 0, 0, "", 0, 250, 0, 0, 0));
 	Bytes const flat2 = Chunk("AVPXWATR", WaterBodyV2(10, 0, 10, 10, 0, 0, "t", 0, 250, 0, 0, 0));
-	Bytes three = v2;
+	Bytes three = v2, breaking = v2;
 
 	three[12] = 3;
+	breaking[14] = 1;   // the version's high 16 bits, its breaking number (THE RECORDS' FUTURE, 2026-12-05): 1, so the version reads 65538
 
 	struct Bad
 	{
@@ -1070,7 +1071,8 @@ static void TheWaterVersion2()
 	{
 		{ "a version 2 of version 1's size", short2, "172 bytes, where version 2 is 188" },
 		{ "a version 2 four bytes too long", long2, "192 bytes, where version 2 is 188" },
-		{ "a version 3 of version 2's size", three, "188 bytes, where version 3 is 192" },
+		{ "a version 3 of version 2's size", three, "188 bytes, where version 3 is 224" },
+		{ "a version 2 with breaking number 1", breaking, "version 65538 is newer than this editor reads (3)" },
 		{ "a version 2 with no name and no stock picture", nameless2, "its texture name is empty" },
 		{ "a version 2 whose x min is not below its x max", flat2, "is no surface AvPx draws" },
 	};
@@ -1086,16 +1088,25 @@ static void TheWaterVersion2()
 	}
 }
 
-// AVPXWATR VERSION 3 (added 2026-12-04 for the AvP port): version 2's 188 bytes and then the height. Read with it, written back byte for byte; a surface given
-// a height is written as version 3, and one at stock's height (0) as version 2 or 1, as before
+// AVPXWATR VERSION 3 (added 2026-12-04 for the AvP port): version 2's 188 bytes, then the height, then 8 reserved numbers (2026-12-05). Read with them,
+// written back byte for byte; a surface given a height is written as version 3, its reserved numbers 0, and one at stock's height (0) as version 2 or 1:
+// the oldest version that holds what it uses
 static void TheWaterVersion3()
 {
-	printf("AVPXWATR VERSION 3: THE HEIGHT\n");
+	printf("AVPXWATR VERSION 3: THE HEIGHT, THE RESERVED NUMBERS\n");
 
 	Bytes v3body = WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200);
 
 	v3body[0] = 3;   // its version, the body's first number
 	AddInt(&v3body, 300);
+
+	Bytes oddBody = v3body;   // the same, its reserved numbers 1 to 8 (no editor writes them: one from a newer one, read and kept as it is)
+
+	for (int32_t i = 0; i < 8; i++)
+	{
+		AddInt(&v3body, 0);
+		AddInt(&oddBody, i + 1);
+	}
 
 	Bytes const v3 = Chunk("AVPXWATR", v3body);
 	Bytes const level = Level({ Header(), Chunk("AVPXDATA", v3) });
@@ -1103,7 +1114,15 @@ static void TheWaterVersion3()
 	Bytes made;
 	std::string why;
 
-	Check(v3.size() == host::kWaterRecordBytesV3 && host::kWaterRecordBytesV3 == 192, "AVPXWATR version 3 is 192 bytes: version 2's 188, then the height");
+	Check(v3.size() == host::kWaterRecordBytesV3 && host::kWaterRecordBytesV3 == 224,
+		"AVPXWATR version 3 is 224 bytes: version 2's 188, then the height, then 8 reserved numbers");
+
+	Bytes const odd = Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", oddBody)) });
+
+	Check(host::WaterSurfaces_FromImage(odd, &read) && read.surfaces.size() == 1 && read.surfaces[0].height == 300 && read.kept.empty(),
+		"a version 3 whose reserved numbers aren't 0: read as a surface, its height 300");
+	Check(host::WaterSurfaces_ToImage(odd, read.surfaces, &made, &why) == host::WaterResult::Done && made == odd,
+		"and written back byte for byte: its reserved numbers kept as read");
 	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.surfaces[0].height == 300 && read.surfaces[0].version3 &&
 		read.surfaces[0].quadSize == 250 && read.surfaces[0].swellSpeed == 200, "a version 3 surface: version 2's four, then its height 300, as written");
 	Check(host::WaterSurfaces_ToImage(level, read.surfaces, &made, &why) == host::WaterResult::Done && made == level, "written back byte for byte, as version 3");
@@ -1114,18 +1133,38 @@ static void TheWaterVersion3()
 
 	setBody[0] = 3;
 	AddInt(&setBody, 25);
+	setBody.insert(setBody.end(), 32, 0);   // its 8 reserved numbers, 0
 	set.height = 25;
 	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
-		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", setBody)) }), "a version 1 surface given a height of 25: written as version 3");
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", setBody)) }), "a version 1 surface given a height of 25: written as version 3, its reserved numbers 0");
 	set.height = 0;
 	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
 		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "t"))) }),
 		"its height back at 0 (stock's): version 1 again, the bytes an AvPx from before version 2 draws");
+	set.rippleSpread = 150;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 0, 150, 0, 0))) }),
+		"THE OLDEST VERSION (2026-12-05): its spread at 150% and its height stock's: version 2, 188 bytes, the version an AvPx from before version 3 draws");
+
+	// THE TEST EDITOR'S VERSION 3 (2026-12-04): 192 bytes, its height and no reserved numbers. A level saved with it keeps its water: read with its height,
+	// and written as today's 224 bytes, its reserved numbers 0
+	Bytes earlyBody = WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200);
+
+	earlyBody[0] = 3;
+	AddInt(&earlyBody, 300);
+
+	Bytes const early = Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", earlyBody)) });
+
+	Check(host::WaterSurfaces_FromImage(early, &read) && read.surfaces.size() == 1 && read.kept.empty() && read.surfaces[0].height == 300 &&
+		read.surfaces[0].quadSize == 250 && read.surfaces[0].rippleSpread == 150 && read.surfaces[0].swellSpeed == 200,
+		"the 2026-12-04 test editor's version 3 (192 bytes): read, its four and its height 300 as it saved them");
+	Check(host::WaterSurfaces_ToImage(early, read.surfaces, &made, &why) == host::WaterResult::Done && made == level,
+		"and written as today's version 3, 224 bytes, its reserved numbers 0: the same water");
 
 	Bytes const long3 = Chunk("AVPXWATR", Join({ v3body, Bytes(4, 0) }));
 
 	Check(host::WaterSurfaces_FromImage(Level({ Header(), Chunk("AVPXDATA", long3) }), &read) && read.surfaces.empty() &&
-		Has(read.kept, "196 bytes, where version 3 is 192"), "a version 3 four bytes too long: kept as it is, in words");
+		Has(read.kept, "228 bytes, where version 3 is 224"), "a version 3 four bytes too long: kept as it is, in words");
 }
 
 int main()
