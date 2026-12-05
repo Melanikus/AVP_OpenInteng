@@ -867,6 +867,10 @@ namespace
 			last = "picked";
 			Say(Name(index) + ": " + Look(made) + " (Ctrl+Z takes it back to " + Look(before) + ")");
 		}
+
+		// a picture added to the level's list stays the level's, written or not, so the grid keeps it (this end gave back no answer at all until
+		// 2026-12-04: the grid then kept or let go of a picture at random)
+		return kept;
 	}
 
 	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
