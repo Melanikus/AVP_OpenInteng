@@ -38,6 +38,11 @@ namespace host
 		uint32_t const kDialogBlack = 0xFF000000u;
 		uint32_t const kDialogBlue = 0xFF0000FFu;
 		uint32_t const kDialogRed = 0xFFFF0000u;
+		// AN OFF BUTTON (enabled false; added 2026-12-04 for the AvP port): a grey frame, dark grey inside, grey words, so it is seen to be off (one drawn as an
+		// on one, which did nothing when pressed, was taken for a broken one). Not inteng's: its dialogs had no off button
+		uint32_t const kDialogOffEdge = 0xFF808080u;
+		uint32_t const kDialogOffInside = 0xFF404040u;
+		uint32_t const kDialogOffWords = 0xFF909090u;
 
 		std::string Word(std::string const &label, DialogRect const &r)
 		{
@@ -270,6 +275,18 @@ namespace host
 		return box.IsOpen() || list.IsOpen();
 	}
 
+	bool Dialogs_ViewLive()
+	{
+		return box.ViewLive() && !list.IsOpen();
+	}
+
+	bool Dialogs_InWindow(int32_t x, int32_t y)
+	{
+		DialogRect const r = box.Window();
+
+		return box.IsOpen() && x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
+	}
+
 	void Dialogs_SetScreen(int32_t x, int32_t y, int32_t width, int32_t height)
 	{
 		screen.x = x;
@@ -427,14 +444,14 @@ namespace host
 		int32_t const fontHeight = inteng ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
 		bool onTop = false;   // the open drop-down list's boxes and words: the panel pass's top layer, over every word of the window (PanelPaint_LayerOf)
 
-		auto const text = [&](std::string const &words, int32_t x, int32_t y)
+		auto const text = [&](std::string const &words, int32_t x, int32_t y, uint32_t colour = kDialogWhite)
 		{
 			PaintText t;
 
 			t.text = words;
 			t.x = x;
 			t.y = y;
-			t.colour = kDialogWhite;
+			t.colour = colour;
 			t.menuFont = inteng;
 			t.top = onTop;
 			lines->push_back(t);
@@ -463,10 +480,10 @@ namespace host
 			fill(in, inside);
 		};
 
-		auto const button = [&](DialogRect const &r, std::string const &words)
+		auto const button = [&](DialogRect const &r, std::string const &words, bool on)
 		{
-			framed(r, kDialogWhite, kDialogBlue);
-			text(words, r.x + 1, r.y - 1);
+			framed(r, on ? kDialogWhite : kDialogOffEdge, on ? kDialogBlue : kDialogOffInside);
+			text(words, r.x + 1, r.y - 1, on ? kDialogWhite : kDialogOffWords);
 		};
 
 		auto const field = [&](DialogRect const &r, std::string const &words, bool focus, bool whole)
@@ -523,7 +540,7 @@ namespace host
 
 						DialogRect arrow = { w.box.x + w.box.width - 16, w.box.y, 16, w.box.height };
 
-						button(arrow, "v");
+						button(arrow, "v", true);
 					}
 					else if (w.type == DialogWidgetType::Label)
 					{
@@ -581,7 +598,7 @@ namespace host
 					}
 					else
 					{
-						button(w.box, w.text);
+						button(w.box, w.text, w.enabled);
 					}
 				}
 
@@ -659,7 +676,7 @@ namespace host
 
 			for (DialogButton const &b : box.Buttons())
 			{
-				button(b.box, b.label);
+				button(b.box, b.label, true);
 			}
 
 			return;
@@ -684,7 +701,7 @@ namespace host
 				}
 				else
 				{
-					button(b, list.Choice(cell.choice));
+					button(b, list.Choice(cell.choice), true);
 				}
 			}
 
@@ -700,8 +717,8 @@ namespace host
 			{
 				ListPickerBox const pb = list.PrevButton(), nb = list.NextButton();
 
-				button(DialogRect{ pb.x, pb.y, pb.width, pb.height }, "Prev");
-				button(DialogRect{ nb.x, nb.y, nb.width, nb.height }, "Next");
+				button(DialogRect{ pb.x, pb.y, pb.width, pb.height }, "Prev", true);
+				button(DialogRect{ nb.x, nb.y, nb.width, nb.height }, "Next", true);
 			}
 		}
 	}
@@ -854,6 +871,13 @@ namespace host
 					else if (w.type == DialogWidgetType::Button)
 					{
 						s.buttons += (s.buttons.empty() ? "" : "|") + Word(w.text, w.box);
+
+						if (!w.enabled)
+						{
+							std::string const word = Word(w.text, w.box);
+
+							s.buttonsOff += (s.buttonsOff.empty() ? "" : "|") + word.substr(0, word.find(' '));   // its name alone
+						}
 					}
 					else if (w.type == DialogWidgetType::Check)
 					{

@@ -75,6 +75,13 @@ namespace
 	bool undoReady = false;
 	int32_t undoIndex = -1;
 	host::WaterSurface undoBefore = {}, undoAfter = {};
+	// or EVERY surface, when the last edit was Water Options' write to all of them (undoIndex kUndoEvery; added 2026-12-04 for the AvP port): every surface
+	// before it and after it, and the level as that write left it (its file, its change count and its swap), so Ctrl+Z takes it back only while it is
+	// still the level's last edit, whatever is selected then
+	int32_t const kUndoEvery = -2;
+	std::vector<host::WaterSurface> undoEveryBefore, undoEveryAfter;
+	OpenLevelFile *undoEveryFor = nullptr;
+	unsigned undoEveryChanges = 0, undoEveryGeneration = 0;
 
 	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterdrawn: whether the overlay still holds them)
 	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaterGizmo_Frame was given, for WaterGizmo_AfterEyes
@@ -298,7 +305,9 @@ namespace
 	// Object Placement, its 3D view alone, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
 	bool Usable()
 	{
-		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
+		// a window open hides it, but for one whose view stays live (Water Options: its surface's handles are dragged while its numbers are watched; added
+		// 2026-12-04 for the AvP port)
+		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogHoldsTheView() &&
 			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting;
 	}
 
@@ -321,6 +330,12 @@ namespace
 	void GiveUp()
 	{
 		dragging = false;
+	}
+
+	// Every surface, in words: "All 2 water surfaces", or "The one water surface"
+	std::string EveryWords(size_t count)
+	{
+		return count == 1 ? std::string("The one water surface") : "All " + std::to_string((long long)count) + " water surfaces";
 	}
 
 	// The level's surfaces with one changed (or taken away, or added): written through the game's loader. False, with the words said, when it wasn't.
@@ -978,6 +993,83 @@ bool WaterGizmo_SetFour(int32_t const four[4])
 	return true;
 }
 
+bool WaterGizmo_EveryFour(std::vector<int32_t> *fours)
+{
+	Refresh();
+	fours->clear();
+
+	if (!OnPlacement() || !LevelObjects_OpenForEdit())
+	{
+		return false;
+	}
+
+	for (host::WaterSurface const &s : surfaces)
+	{
+		fours->push_back(s.quadSize);
+		fours->push_back(s.rippleSpread);
+		fours->push_back(s.rippleFade);
+		fours->push_back(s.swellSpeed);
+	}
+
+	return true;
+}
+
+bool WaterGizmo_SetEveryFour(int32_t const four[4], bool const write[4])
+{
+	Refresh();
+
+	if (!OnPlacement() || surfaces.empty() || dragging)
+	{
+		return false;
+	}
+
+	std::string const all = EveryWords(surfaces.size());
+	std::vector<host::WaterSurface> made = surfaces;
+	bool changed = false;
+
+	for (host::WaterSurface &s : made)
+	{
+		int32_t *const fields[4] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed };
+
+		for (size_t k = 0; k < 4; k++)
+		{
+			if (write[k] && *fields[k] != four[k])
+			{
+				*fields[k] = four[k];
+				changed = true;
+			}
+		}
+
+		// as the level reads it back once written (WaterGizmo_SetFour says why): version 2 when any of the four isn't 0, else version 1 again
+		s.version2 = s.quadSize != 0 || s.rippleSpread != 0 || s.rippleFade != 0 || s.swellSpeed != 0;
+	}
+
+	if (!changed)
+	{
+		Say(all + ": not changed (each has those numbers already)");
+		return false;
+	}
+
+	std::vector<host::WaterSurface> const before = surfaces;
+
+	if (!WriteAll(made, all))
+	{
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	undoReady = open != nullptr;
+	undoIndex = kUndoEvery;
+	undoEveryBefore = before;
+	undoEveryAfter = made;
+	undoEveryFor = open;
+	undoEveryChanges = open ? open->Changes() : 0;
+	undoEveryGeneration = open ? open->Generation() : 0;
+	last = "every four";
+	return true;
+}
+
 std::string WaterGizmo_CurrentName()
 {
 	Refresh();
@@ -1084,31 +1176,48 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 	// and at z places), "off" when it isn't asked for or there is no surface to draw it on, or why none was drawn ("none: ..."). It is said here, not with
 	// the other fields (WaterGizmo_StateLine), because the editor plans these outlines with its panels BEFORE WaterGizmo_Frame in each frame: a word kept
 	// for later would be the frame's before. A frame that doesn't come here (another screen) has no watergrid.
-	if (!gridAsked || !host::Dialogs_IsOpen() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	// With NO surface selected (Water Options then sets every surface: added 2026-12-04 for the AvP port), EVERY surface's grid is drawn, and watergrid says each:
+	// "all: 1 square S lines X by Z | 2 ...".
+	if (!gridAsked || !host::Dialogs_IsOpen() || surfaces.empty())
 	{
 		StateLine_Add("watergrid", "off");
 		return;
 	}
 
-	host::WaterLookGameSurface held = {};
-	int32_t across = 0, along = 0;
-	std::string gridWords;
+	// one surface's grid, drawn, in words
+	auto const grid = [&](int32_t index)
+	{
+		host::WaterLookGameSurface held = {};
+		int32_t across = 0, along = 0;
 
-	if (!HeldFor(current, &held))
+		if (!HeldFor(index, &held))
+		{
+			return std::string("none: AvPx doesn't draw it");
+		}
+
+		if (!host::WaterGizmo_Grid(held.xMin, held.zMin, held.xMax, held.zMax, held.y, held.square, Scale(), host::kWaterGridColour, lines, &across, &along))
+		{
+			return "none: squares of " + std::to_string((long long)held.square) + " give no line, or more than " +
+				std::to_string((long long)host::kWaterGridMostLines) + " lines";
+		}
+
+		return "square " + std::to_string((long long)held.square) + " lines " + std::to_string((long long)across) + " by " + std::to_string((long long)along);
+	};
+
+	if (current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent())
 	{
-		gridWords = "none: AvPx doesn't draw it";
-	}
-	else if (!host::WaterGizmo_Grid(held.xMin, held.zMin, held.xMax, held.zMax, held.y, held.square, Scale(), host::kWaterGridColour, lines, &across, &along))
-	{
-		gridWords = "none: squares of " + std::to_string((long long)held.square) + " give no line, or more than " +
-			std::to_string((long long)host::kWaterGridMostLines) + " lines";
-	}
-	else
-	{
-		gridWords = "square " + std::to_string((long long)held.square) + " lines " + std::to_string((long long)across) + " by " + std::to_string((long long)along);
+		StateLine_Add("watergrid", grid(current));
+		return;
 	}
 
-	StateLine_Add("watergrid", gridWords);
+	std::string every = "all:";
+
+	for (size_t i = 0; i < surfaces.size(); i++)
+	{
+		every += (i == 0 ? " " : " | ") + std::to_string((long long)i + 1) + " " + grid((int32_t)i);
+	}
+
+	StateLine_Add("watergrid", every);
 }
 
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
@@ -1307,14 +1416,16 @@ bool WaterGizmo_Press(int32_t x, int32_t y)
 		}
 	}
 
-	// a click on a surface's cross makes it the current one (its outline is WaterGizmo_PressOutline's, after every gizmo)
-	return PickSurface(x, y, false);
+	// a click on a surface's cross makes it the current one (its outline is WaterGizmo_PressOutline's, after every gizmo); never while a window is open over
+	// the view (Water Options writes the surface it was opened for: a pick would change which one)
+	return !ADialogIsOpen() && PickSurface(x, y, false);
 }
 
 bool WaterGizmo_PressOutline(int32_t x, int32_t y)
 {
 	// AFTER the gizmos (Vasquez's MUST on b4cdb20f): a handle of what is selected always wins over a water line that passes within reach of it
-	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	// (and no pick while a window is open over the view: WaterGizmo_Press says why)
+	if (!OnPlacement() || !Usable() || !haveCamera || dragging || ADialogIsOpen())
 	{
 		return false;
 	}
@@ -1486,6 +1597,45 @@ bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 		return true;
 	}
 
+	// Ctrl+Z after Water Options' write to every surface: taken back whole while it is still the level's last edit (another edit since has its own Ctrl+Z:
+	// the key goes on to it)
+	if (key == 'Z' && ctrl && undoReady && undoIndex == kUndoEvery && !dragging && Usable())
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		std::string const all = EveryWords(undoEveryBefore.size());
+
+		if (!open || open != undoEveryFor || open->Changes() != undoEveryChanges || open->Generation() != undoEveryGeneration)
+		{
+			undoReady = false;
+			return false;
+		}
+
+		Refresh();
+
+		bool still = surfaces.size() == undoEveryAfter.size();
+
+		for (size_t i = 0; still && i < surfaces.size(); i++)
+		{
+			still = Same(surfaces[i], undoEveryAfter[i]);
+		}
+
+		if (!still)
+		{
+			undoReady = false;
+			Say(all + ": the last edit was not taken back: the water has changed since");
+			return true;
+		}
+
+		if (WriteAll(undoEveryBefore, all + ": taking the last edit back"))
+		{
+			undoReady = false;
+			last = "undone";
+			Say(all + ": the last edit taken back");
+		}
+
+		return true;
+	}
+
 	if (key == 'Z' && ctrl && undoReady && shown && !dragging && current == undoIndex)
 	{
 		Refresh();
@@ -1547,6 +1697,18 @@ void WaterGizmo_StateLine()
 		std::string());
 	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
 	StateLine_Add("waterlast", last);
+	// waterfours (added 2026-12-04 for the AvP port): EVERY surface's four as the level holds them, in its order, "|" between surfaces ("" for none)
+	{
+		std::string fours;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			fours += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].quadSize) + " " + std::to_string((long long)surfaces[i].rippleSpread) + " " +
+				std::to_string((long long)surfaces[i].rippleFade) + " " + std::to_string((long long)surfaces[i].swellSpeed);
+		}
+
+		StateLine_Add("waterfours", fours);
+	}
 	// waterfour (added 2026-12-04 for the AvP port): the current surface's four as the level holds them, and the version its record is written as
 	StateLine_Add("waterfour", current >= 0 && current < (int32_t)surfaces.size() ? std::to_string((long long)surfaces[(size_t)current].quadSize) + " " +
 		std::to_string((long long)surfaces[(size_t)current].rippleSpread) + " " + std::to_string((long long)surfaces[(size_t)current].rippleFade) + " " +

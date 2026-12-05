@@ -43,6 +43,13 @@ bool WaterGizmo_SetFour(int32_t const four[4]);
 // it): its squares, its tiles across and along, and its waves', rings' spread and rings' fade pace in percent of stock's; false when none is current or AvPx
 // doesn't draw it
 std::string WaterGizmo_CurrentName();
+// EVERY WATER SURFACE AT ONCE (Water Options with no surface selected; added 2026-12-04 for the AvP port, asked as "if none is selected we mean all"):
+// WaterGizmo_EveryFour: every surface's four as the level holds them (0 is stock's), four numbers a surface in the level's order (none: no water); false when
+// not on Object Placement or no level is open. WaterGizmo_SetEveryFour: the boxes asked for (write[k]) set to four[k] on EVERY surface, each other number
+// kept as each surface has it; one write through the game's loader, and one Ctrl+Z takes it all back while it is the level's last edit. False when nothing
+// was written (the words then on the status line). Water Options asks the level maker first: one pool is often set apart on purpose
+bool WaterGizmo_EveryFour(std::vector<int32_t> *fours);
+bool WaterGizmo_SetEveryFour(int32_t const four[4], bool const write[4]);
 bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade);
 // THE GRID WHILE WATER OPTIONS IS OPEN (added 2026-12-04 for the AvP port, asked for as: "When the window for water config is up I would like to see wireframe
 // water (with textures)"): on, the current surface's grid is drawn over its textured water, one line every square AvPx draws it in, with its outline

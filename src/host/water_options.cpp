@@ -159,13 +159,76 @@ namespace
 	}
 }
 
-// The window; typed: the four boxes as typed, when it opens again after Pick texture... or a refusal (nullptr: the surface's own); told: why it opened again,
-// one line in the window under what AvPx draws (a refusal: nothing changed, a number past its bounds, or the write itself; "" for none)
+// The window; typed: the four boxes as typed, when it opens again after Pick texture..., Defaults, Apply or a refusal (nullptr: the numbers in use); told:
+// why it opened again, one line in the window under what AvPx draws (applied, a refusal, the defaults typed in; "" for none)
 static void OpenWindow(std::vector<std::string> const *typed, std::string const &told);
 
 void WaterOptions_Open()
 {
 	OpenWindow(nullptr, std::string());
+}
+
+namespace
+{
+	// WHAT THE WINDOW SETS (added 2026-12-04 for the AvP port)
+	enum class Sets
+	{
+		One,     // the selected water surface's four
+		Every,   // NO water surface selected, and the level has some: every surface's four at once, asked first (asked: "if none is selected we mean all")
+		None,    // a waterfall selected (it has none of the four), or no water surface in the level: the boxes, Defaults and Apply off, the window saying why
+	};
+
+	// A box of the window for every surface whose surfaces differ: shown so, and not written while it still says so
+	char const *const kMixed = "mixed";
+
+	// Why the boxes, Defaults and Apply are off (Sets::None), for the status line when one is pressed
+	std::string OffWhy(bool waterfall)
+	{
+		return waterfall ? "a waterfall has none of these: they are a water surface's own" : "this level has no water surface: Create > Water Surface (AvPx) makes one";
+	}
+
+	// Every surface, in words: "All 2 water surfaces", or "The one water surface"
+	std::string EveryWords(size_t count)
+	{
+		return count == 1 ? std::string("The one water surface") : "All " + std::to_string((long long)count) + " water surfaces";
+	}
+
+	// The boxes written to every surface, in words for the status line: "the quad size 300 mm, the ripple fade 50%"
+	std::string WrittenWords(std::vector<int32_t> const &four, std::vector<int32_t> const &write)
+	{
+		std::string words;
+
+		for (size_t k = 0; k < 4; k++)
+		{
+			if (write[k])
+			{
+				words += (words.empty() ? "" : ", ") + std::string(kFour[k].name) + " " + std::to_string((long long)InUse(four[k], kFour[k])) + kFour[k].unit;
+			}
+		}
+
+		return words;
+	}
+
+	// APPLY TO EVERY SURFACE, once the level maker has said Yes: the boxes asked for (write[k]) written to every surface, one step of Ctrl+Z; the window again,
+	// open, showing the numbers in use. A refusal opens it as typed, saying why
+	void ApplyToEvery(std::vector<int32_t> const &four, std::vector<int32_t> const &write, std::vector<std::string> const &typedNow, size_t count)
+	{
+		int32_t const asked[4] = { four[0], four[1], four[2], four[3] };
+		bool const which[4] = { write[0] != 0, write[1] != 0, write[2] != 0, write[3] != 0 };
+		std::string const all = EveryWords(count);
+
+		if (!WaterGizmo_SetEveryFour(asked, which))
+		{
+			char const *const why = statusWords;
+
+			OpenWindow(&typedNow, "Not written: " + std::string(why ? why : "the level wasn't changed"));
+			return;
+		}
+
+		host::WaterLook_FollowNow();   // AvPx reads the level's water again now
+		Say(all + " applied (Ctrl+Z takes it back): " + WrittenWords(four, write));
+		OpenWindow(nullptr, std::string(count == 1 ? "Applied to it" : "Applied to all " + std::to_string((long long)count)) + ": Close keeps it; Ctrl+Z, once it is closed, takes it back");
+	}
 }
 
 static void OpenWindow(std::vector<std::string> const *typed, std::string const &told)
@@ -174,33 +237,64 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	std::string const fall = WaterfallGizmo_CurrentWords();
 	std::string const selected = !water.empty() ? water : fall;   // never both: making one current forgets the other (water_gizmo.h)
 
-	// the selected water surface's four, as the level holds them (a waterfall has none: its boxes are off), shown as the numbers in use
+	// what it sets: the selected surface's four; with none selected (and no waterfall), every surface's; else nothing (the parts off, saying why)
 	std::vector<int32_t> own(4, 0);
-	bool const haveFour = WaterGizmo_CurrentFour(own.data());
+	std::vector<int32_t> every;
+	bool const haveOne = WaterGizmo_CurrentFour(own.data());
+	bool const haveEvery = !haveOne && fall.empty() && WaterGizmo_EveryFour(&every) && every.size() >= 4;
+	Sets const sets = haveOne ? Sets::One : haveEvery ? Sets::Every : Sets::None;
+	bool const haveFour = sets != Sets::None;
+	bool const waterfall = !fall.empty();
+	size_t const count = every.size() / 4;
+	std::string const countWords = std::to_string((long long)count);
+
+	// the boxes as they open: the numbers in use (stock's for a 0); for every surface, the number they all use, or "mixed" where they differ
 	std::vector<std::string> shownText(4);
 
 	for (size_t k = 0; k < 4; k++)
 	{
-		shownText[k] = haveFour ? std::to_string((long long)InUse(own[k], kFour[k])) : std::string();
+		if (sets == Sets::One)
+		{
+			shownText[k] = std::to_string((long long)InUse(own[k], kFour[k]));
+		}
+		else if (sets == Sets::Every)
+		{
+			int32_t const first = InUse(every[k], kFour[k]);
+			bool same = true;
+
+			for (size_t i = 1; i < count; i++)
+			{
+				same = same && InUse(every[4 * i + k], kFour[k]) == first;
+			}
+
+			shownText[k] = same ? std::to_string((long long)first) : std::string(kMixed);
+		}
 	}
 
 	std::string drawnStatus, drawnFirst, drawnSecond;
 
-	if (haveFour)
+	if (sets == Sets::One)
 	{
 		DrawnWords(&drawnStatus, &drawnFirst, &drawnSecond);
 	}
+	else if (sets == Sets::Every)
+	{
+		drawnFirst = "Waterfalls have none of these: they are left as they are";
+	}
 
-	host::DialogWidget about, pick, shown, shownLabel, fourLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, cancel;
+	host::DialogWidget about, pick, shown, shownLabel, fourLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, close;
 	host::DialogFormSpec spec;
 
 	about.type = host::DialogWidgetType::Label;
-	about.text = selected.empty() ? "No water surface or waterfall is selected: click one in the view first" : "Selected: " + selected;
+	about.text = sets == Sets::Every ? EveryWords(count) + " (none selected)" :
+		!selected.empty() ? "Selected: " + selected : std::string("This level has no water surface: Create > Water Surface (AvPx) makes one");
 	about.box = { 12, 12, 576, 18 };
+	// Pick texture... is a selected one's (a water surface's or a waterfall's): off with none selected, saying why when pressed
 	pick.type = host::DialogWidgetType::Button;
 	pick.text = "Pick texture...";
 	pick.answer = kPickAnswer;
 	pick.box = { 12, 40, 140, 22 };
+	pick.enabled = !selected.empty();
 	// a tick box draws only its box and its X (dialogs.cpp): its words are a label beside it, as inteng's windows have them (the box was given the words, never drawn,
 	// and drawn as a long empty frame: Bishop's order, 2026-12-01)
 	shown.type = host::DialogWidgetType::Check;
@@ -209,49 +303,58 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	shownLabel.type = host::DialogWidgetType::Label;
 	shownLabel.text = "Show every water surface and waterfall";
 	shownLabel.box = { 28, 76, 360, 18 };
+	// what the boxes set, above them; for nothing, why (asked 2026-12-04: off buttons drawn as on ones, which said nothing when pressed, were taken for broken ones)
 	fourLabel.type = host::DialogWidgetType::Label;
-	fourLabel.text = haveFour ? "The selected surface's own, in use now (its grid is drawn while this is open):" :
-		"A water surface's own (select one to set them):";
+	fourLabel.text = sets == Sets::One ? "The selected surface's own, in use now (its grid is drawn while this is open):" :
+		sets == Sets::Every ? "Every surface's, in use now; mixed where they differ (left mixed: not written):" :
+		waterfall ? "A waterfall has none of these: they are a water surface's own" : "A water surface's own: there is none here to set";
 	fourLabel.box = { 12, 104, 576, 18 };
-	// DEFAULTS, beside the first box: the defaults typed into the four boxes (each range says its own), for Apply to write or Cancel to leave (asked 2026-12-04:
+	// DEFAULTS, beside the first box: the defaults typed into the four boxes (each range says its own), for Apply to write or Close to leave (asked 2026-12-04:
 	// "I don't see the defaults")
 	defaults.type = host::DialogWidgetType::Button;
 	defaults.text = "Defaults";
 	defaults.answer = kDefaultsAnswer;
 	defaults.box = { 496, 128, 92, 22 };
 	defaults.enabled = haveFour;
-	// what AvPx draws for it now, two lines under the boxes (empty for a waterfall, or nothing, selected)
+	// what AvPx draws for the selected surface now, two lines under the boxes; for every surface, that waterfalls are left as they are; else empty
 	drawn1.type = host::DialogWidgetType::Label;
 	drawn1.text = drawnFirst;
 	drawn1.box = { 12, 232, 576, 18 };
 	drawn2.type = host::DialogWidgetType::Label;
 	drawn2.text = drawnSecond;
 	drawn2.box = { 12, 252, 576, 18 };
-	// why the window opened again (a refusal), under them: the window stays open and says it, not the status line alone (asked 2026-12-04: a second Apply that
-	// wrote nothing, its refusal said only on the status line, was taken for Apply not working)
+	// why the window opened again (applied, a refusal, the defaults typed in), under them: the window says it, not the status line alone (asked 2026-12-04: a
+	// second Apply that wrote nothing, its refusal said only on the status line, was taken for Apply not working)
 	toldLabel.type = host::DialogWidgetType::Label;
 	toldLabel.text = told;
 	toldLabel.box = { 12, 276, 576, 18 };
-	// Apply writes and closes; Cancel closes, writing nothing typed (asked 2026-12-04: "Apply water mode should apply and close"; Close, which wrote too, is gone)
+	// APPLY writes, and the window stays open; CLOSE only closes it: what was applied stays applied, a number typed and not applied is dropped (asked 2026-12-04:
+	// "apply updates but doesn't close the window ... the other button is "close" not cancel, if applied it's applied"). Beside them, the keys, or why Apply is off
 	hint.type = host::DialogWidgetType::Label;
-	hint.text = "Enter: Apply. Esc: Cancel, nothing written.";
-	hint.box = { 12, 310, 340, 18 };
+	hint.text = sets == Sets::One ? "Enter: Apply (the window stays open). Esc: Close." :
+		sets == Sets::Every ? (count == 1 ? std::string("Enter: Apply to it (asked first). Esc: Close.") : "Enter: Apply to all " + countWords + " (asked first). Esc: Close.") :
+		waterfall ? "Off for a waterfall. Esc: Close." : "Off: no water surface here. Esc: Close.";
+	hint.box = { 12, 310, 360, 18 };
 	apply.type = host::DialogWidgetType::Button;
 	apply.text = "Apply";
 	apply.answer = kApplyAnswer;
 	apply.box = { 380, 306, 100, 22 };
 	apply.enabled = haveFour;
-	cancel.type = host::DialogWidgetType::Button;
-	cancel.text = "Cancel";
-	cancel.answer = host::kDialogEscape;
-	cancel.box = { 488, 306, 100, 22 };
+	close.type = host::DialogWidgetType::Button;
+	close.text = "Close";
+	close.answer = host::kDialogEscape;
+	close.box = { 488, 306, 100, 22 };
 	spec.title = "Water Options (AvPx)";
 	spec.width = 600;
 	spec.height = 340;
-	spec.returnAnswer = haveFour ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Cancel
+	spec.returnAnswer = haveFour ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Close
+	// THE VIEW STAYS LIVE under it (asked 2026-12-04: "allow mouse to still deform water if window is up (it's small we can see real time effect on the sides)"):
+	// a press in the view outside the window dips the water, and drags the selected surface's handles; nothing else there is pressed (editor_main.cpp
+	// PressForTheLiveView says why)
+	spec.viewStaysLive = true;
 	spec.widgets = { about, pick, shown, shownLabel, fourLabel, defaults };
 
-	// the four boxes, a row each: its words, the box, its range (off with no water surface selected)
+	// the four boxes, a row each: its words, the box, its range (off when there is nothing to set)
 	for (size_t k = 0; k < 4; k++)
 	{
 		host::DialogWidget label, box, range;
@@ -283,7 +386,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	spec.widgets.push_back(toldLabel);
 	spec.widgets.push_back(hint);
 	spec.widgets.push_back(apply);
-	spec.widgets.push_back(cancel);
+	spec.widgets.push_back(close);
 
 	// a tick or an untick takes effect at once, so the water is seen to go and come back with the window still open
 	spec.onCheck = [](std::vector<host::DialogWidget> &widgets, size_t box)
@@ -295,9 +398,21 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		}
 	};
 
-	WaterGizmo_ShowGrid(haveFour);   // the selected surface's grid over its water while the window is open (water_gizmo.h)
+	// a press on an off part says why, and the window stays open
+	spec.onOffPress = [waterfall](std::vector<host::DialogWidget> &widgets, size_t part)
+	{
+		if (part < widgets.size() && widgets[part].type == host::DialogWidgetType::Button && widgets[part].answer == kPickAnswer)
+		{
+			Say("Water Options (AvPx): Pick texture... is a selected water surface's or waterfall's: none is selected");
+			return;
+		}
 
-	host::Dialogs_Form(spec, [haveFour, own, shownText](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		Say("Water Options (AvPx): " + OffWhy(waterfall));
+	};
+
+	WaterGizmo_ShowGrid(haveFour);   // the grid over the selected surface's water, or every surface's, while the window is open (water_gizmo.h)
+
+	host::Dialogs_Form(spec, [sets, own, shownText, every, count](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 	{
 		WaterGizmo_ShowGrid(false);   // the window has closed; it is on again if the window opens again below
 
@@ -328,7 +443,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		}
 
 		// DEFAULTS: the window again with the defaults typed in, and saying so; nothing is written until Apply
-		if (answer == kDefaultsAnswer && haveFour)
+		if (answer == kDefaultsAnswer && sets != Sets::None)
 		{
 			std::vector<std::string> typedDefaults(4);
 
@@ -337,21 +452,28 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 				typedDefaults[k] = std::to_string((long long)kFour[k].stock);
 			}
 
-			OpenWindow(&typedDefaults, "Defaults typed in: Apply writes them, Cancel leaves the numbers in use");
+			OpenWindow(&typedDefaults, "Defaults typed in: Apply writes them, Close leaves the numbers in use");
 			return;
 		}
 
-		// APPLY (its button, or Return) writes and closes the window; a refusal opens it again as typed, saying why in it. Cancel, Esc, or no water surface selected
-		// (Return is Ok then) write nothing of the four (the show tick has taken effect already)
-		if (answer != kApplyAnswer || !haveFour || typedNow.size() != 4)
+		// APPLY (its button, or Return) writes, and the window opens again at once, showing the numbers in use; a refusal opens it as typed, saying why in it.
+		// CLOSE, Esc, or nothing to set (Return is Ok then) write nothing more: what was applied stays applied (the show tick has taken effect already)
+		if (answer != kApplyAnswer || sets == Sets::None || typedNow.size() != 4)
 		{
 			return;
 		}
 
-		int32_t four[4] = { 0, 0, 0, 0 };
+		std::vector<int32_t> four(4, 0), write(4, 1);
 
 		for (size_t k = 0; k < 4; k++)
 		{
+			// for every surface, a box still as it opened (a number they all use, or "mixed") is not written: each keeps its own
+			if (sets == Sets::Every && typedNow[k] == shownText[k])
+			{
+				write[k] = 0;
+				continue;
+			}
+
 			if (!ReadBox(typedNow[k], shownText[k], own[k], kFour[k], &four[k]))
 			{
 				std::string const why = std::string(kFour[k].name) + " is " + std::to_string((long long)kFour[k].least) + " to " + std::to_string((long long)kFour[k].most) +
@@ -368,8 +490,50 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 		for (size_t k = 0; k < 4; k++)
 		{
-			changed = changed || InUse(four[k], kFour[k]) != InUse(own[k], kFour[k]);
+			if (!write[k])
+			{
+				continue;
+			}
+
+			if (sets == Sets::One)
+			{
+				changed = changed || InUse(four[k], kFour[k]) != InUse(own[k], kFour[k]);
+			}
+
+			for (size_t i = 0; sets == Sets::Every && i < count; i++)
+			{
+				changed = changed || InUse(four[k], kFour[k]) != InUse(every[4 * i + k], kFour[k]);
+			}
+
 			four[k] = Kept(four[k], kFour[k]);
+		}
+
+		if (sets == Sets::Every)
+		{
+			std::string const all = EveryWords(count);
+
+			if (!changed)
+			{
+				Say(all + ": nothing to apply: each has those numbers already");
+				OpenWindow(&typedNow, "Nothing to apply: these are the numbers in use");
+				return;
+			}
+
+			// ASKED FIRST, never a silent write to every pool (asked 2026-12-04: "If no water module is selected then dialog 'no specific module is selected, apply to
+			// all water modules?' I can see people making green water with death volumes": one pool is often set apart on purpose). No writes nothing, and the window
+			// comes back as typed
+			host::Dialogs_Confirm("No specific water module is selected. Apply to all water modules?", [four, write, typedNow, count](bool yes)
+			{
+				if (!yes)
+				{
+					Say("Water Options (AvPx): not applied to all: nothing written");
+					OpenWindow(&typedNow, "Not applied: nothing written");
+					return;
+				}
+
+				ApplyToEvery(four, write, typedNow, count);
+			});
+			return;
 		}
 
 		std::string const name = WaterGizmo_CurrentName();
@@ -384,16 +548,19 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		}
 
 		// WaterGizmo_SetFour writes it (one step of Ctrl+Z), or says why not on the status line: the window again as typed, with those words
-		if (!WaterGizmo_SetFour(four))
-		{
-			char const *const said = statusWords;
+		int32_t const asked[4] = { four[0], four[1], four[2], four[3] };
 
-			OpenWindow(&typedNow, "Not written: " + std::string(said ? said : "the level wasn't changed"));
+		if (!WaterGizmo_SetFour(asked))
+		{
+			char const *const why = statusWords;
+
+			OpenWindow(&typedNow, "Not written: " + std::string(why ? why : "the level wasn't changed"));
 			return;
 		}
 
 		host::WaterLook_FollowNow();   // AvPx reads the level's water again now, so the words say what it draws
 		DrawnWords(&status, &first, &second);
-		Say(name + " applied (Ctrl+Z takes it back): " + status);   // and the window stays closed
+		Say(name + " applied (Ctrl+Z takes it back): " + status);
+		OpenWindow(nullptr, "Applied: Close keeps it; Ctrl+Z, once it is closed, takes it back");   // the window stays open, showing the numbers in use
 	});
 }

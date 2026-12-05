@@ -3,11 +3,13 @@
 // the water algorithm now... I want multiple options soon, for now just build the window and the picker when creating"). Written 2026-12-01 by Melanikus (Frost)
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// The window (Object Placement's bar, Water Options (AvPx) > Water Options...) says which water surface or waterfall is selected and its picture, and holds:
-// - "Pick texture...": the selected one's picture, picked by seeing the pictures (water_picture_grid.h, the grid Create shows too); the window comes back after;
+// The window (Object Placement's bar, Water Options (AvPx) > Water Options...) says which water surface or waterfall is selected and its picture (or, with
+// none selected, how many water surfaces the level has), and holds:
+// - "Pick texture...": the selected one's picture, picked by seeing the pictures (water_picture_grid.h, the grid Create shows too); the window comes back after.
+//   Off (grey) with none selected;
 // - "Show every water surface and waterfall": ticked, they are drawn; unticked, none is (on Object Placement and Strategy Data, the modes that draw it) until it
 //   is ticked again or the editor is opened again (Vasquez's water_look.h does the drawing side; nothing here saves it);
-// - Apply and Cancel (below). Esc is Cancel; a tick or an untick has already taken effect by then.
+// - Apply and Close (below). Esc is Close; a tick or an untick has already taken effect by then.
 // - THE SELECTED WATER SURFACE'S FOUR (added 2026-12-04 for the AvP port; AVPXWATR version 2, avpx_water.h): its quad size (how far apart its corners are
 //   on the card, 100 to 1000 mm), its ripple spread and ripple fade (how fast its rings spread and fade), and its swell speed (how fast its two waves
 //   run), each of the last three 25 to 400 percent of stock water's. The boxes show the numbers IN USE (stock's 500, 100, 100, 100 for what the record
@@ -17,13 +19,26 @@
 //   nothing is written and the window opens again as typed, saying why in it. Stock's number is kept as 0 in the record, so all four at stock's make it
 //   version 1 again, byte for byte the record an AvPx from before version 2 draws; any other is version 2, which such an AvPx leaves out.
 //   Under the boxes the window says what AvPx draws ("AvPx draws it at squares of 250 mm: 1 x 1 tiles, the grid 17 x 17 lines", then its waves' and its
-//   rings' pace). APPLY (its button, or Return; asked for on 2026-12-04: "let's add an apply button and make sure it's actually changing", then "Apply water
-//   mode should apply and close") writes them when a number in use changed, through the game's loader, one step of Ctrl+Z, and AvPx reads the level's water
-//   again at once (water_look.h WaterLook_FollowNow); the window closes and the status line says what AvPx draws now. Nothing changed, or a write refused,
-//   and the window opens again as typed, saying why on its own line. CANCEL (or Esc) closes it, writing nothing typed. While the
-//   window is open the selected surface's GRID is drawn over its textured water, a line every square AvPx draws it in (water_gizmo.h WaterGizmo_ShowGrid;
-//   asked for as: "When the window for water config is up I would like to see wireframe water (with textures)"): the editor draws its water flat, so the
-//   grid is how the quad size is seen. With a waterfall selected, or nothing, the boxes, Apply and the grid are off.
+//   rings' pace). APPLY (its button, or Return; asked for on 2026-12-04: "let's add an apply button and make sure it's actually changing", then "apply
+//   updates but doesn't close the window") writes them when a number in use changed, through the game's loader, one step of Ctrl+Z, and AvPx reads the
+//   level's water again at once (water_look.h WaterLook_FollowNow); the window STAYS OPEN, showing the numbers in use, and the status line says what AvPx
+//   draws now. Nothing changed, or a write refused, and the window opens again as typed, saying why on its own line. CLOSE (or Esc; "the other button is
+//   "close" not cancel, if applied it's applied") only closes it: what was applied stays applied, a number typed and not applied is dropped, without a
+//   question. While the window is open the selected surface's GRID is drawn over its textured water, a line every square AvPx draws it in (water_gizmo.h
+//   WaterGizmo_ShowGrid; asked for as: "When the window for water config is up I would like to see wireframe water (with textures)"): the editor draws its
+//   water flat, so the grid is how the quad size is seen.
+// - WITH NO WATER SURFACE SELECTED, EVERY ONE AT ONCE (asked 2026-12-04: "if none is selected we mean all"): the window says "All <n> water surfaces (none
+//   selected)", each box shows the number they all use, or "mixed" where they differ (a box left "mixed" is not written: each keeps its own), every
+//   surface's grid is drawn, and waterfalls (which have none of these) are left as they are. Apply ASKS FIRST, "No specific water module is selected. Apply
+//   to all water modules?" (asked: "I can see people making green water with death volumes": one pool is often set apart on purpose, so changing every one
+//   is a choice): Yes writes the typed boxes to every surface, one step of Ctrl+Z, and the window stays open; No writes nothing, and the window comes back as
+//   typed. Defaults only types the defaults in, and asks nothing.
+// - NOTHING TO SET (a waterfall selected, or no water surface in the level): the boxes, Defaults and Apply are OFF, drawn grey, and the window says why
+//   above the boxes and beside Apply; a press on an off part says why on the status line, and the window stays open.
+// - THE VIEW STAYS LIVE under the window (asked 2026-12-04: "allow mouse to still deform water if window is up (it's small we can see real time effect on the
+//   sides)"): a press in the view outside it dips the water and drags the selected surface's handles, so the numbers are watched at work. Nothing else in
+//   the view is pressed while it is open (editor_main.cpp PressForTheLiveView says why), and every key is the window's: Esc during a drag puts the surface
+//   back, and the window stays open.
 #pragma once
 
 void WaterOptions_Open();

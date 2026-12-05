@@ -7,7 +7,7 @@
 //   host::Dialogs_Text("Visible distance in metres :", { field }, [](int answer, std::vector<std::string> const &texts) { ... });   // FUN_00474350: up to three edits with labels, Ok / Cancel; answer is kDialogOk or kDialogEscape
 //   host::Dialogs_List("Select Sequence", rows, [](int place) { ... });                               // FUN_00475bf0: the rows shown sorted; place is the row's place in the rows given, -1 for Escape
 //   host::Dialogs_Form(spec, [](int answer, std::vector<host::DialogWidget> const &widgets) { ... }); // the toolkit: window, title, labels, edits (10 letters), check boxes (radio by group), buttons; answer 3 = Ok / Return, 1 = Escape, a button's own answer
-// While one is open nothing else takes a press or a key (it is modal, FUN_0057c800), and the editor's prompt stays 0. The editor calls Dialogs_SetScreen each frame, Dialogs_Press / Dialogs_Key for the window's messages, Dialogs_Draw for the panel pass and
+// While one is open nothing else takes a press or a key (it is modal, FUN_0057c800; but for a form whose view stays live, Dialogs_ViewLive below), and the editor's prompt stays 0. The editor calls Dialogs_SetScreen each frame, Dialogs_Press / Dialogs_Key for the window's messages, Dialogs_Draw for the panel pass and
 // Dialogs_State for the state line (Bishop's harness contract: dialog, dialogkind, dialogrows, dialogrow1, dialogbuttons, dialogtext, and for forms dialogchecks and dialogfields).
 #pragma once
 
@@ -32,6 +32,12 @@ namespace host
 	void Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then);
 
 	bool Dialogs_IsOpen();
+
+	// AN OPEN FORM WHOSE VIEW STAYS LIVE (dialog_box.h DialogFormSpec::viewStaysLive; added 2026-12-04 for the AvP port): Dialogs_ViewLive is true while one is
+	// open, and Dialogs_InWindow says whether a point of the screen's pixels (as Dialogs_Press takes them) is inside its window. A press outside it is the
+	// view's (editor_main.cpp); every key is still the window's
+	bool Dialogs_ViewLive();
+	bool Dialogs_InWindow(int32_t x, int32_t y);
 
 	// The open list dialog is taken away WITHOUT its answer being given (for code that answers what the list asks in its own way: the Hierarchy hand-off of a picked object)
 	void Dialogs_DismissList();
@@ -71,6 +77,9 @@ namespace host
 		// the open form's box in focus (added 2026-12-04 for the AvP port): its number among dialogfields (from 1, as form-field and click-field count them), and
 		// " whole" while its words are taken whole (dialog_box.h DialogWidget::takeWhole: the first letter typed replaces them); "" for none
 		std::string focus;
+		// the open form's buttons that are OFF (drawn grey, a press says why: dialog_box.h onOffPress), their names as in buttons, separated by |; "" for none
+		// (added 2026-12-04 for the AvP port)
+		std::string buttonsOff;
 	};
 
 	DialogsState Dialogs_State();

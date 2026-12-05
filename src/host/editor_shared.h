@@ -1031,6 +1031,7 @@ int main(int, char **);
 extern int32_t trackSection;
 const char *NotHeldWords(LevelOpenResult result);
 bool ADialogIsOpen();
+bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but one whose view stays live (Water Options; added 2026-12-04 for the AvP port)
 extern OpenLevelFile hierarchyModelFile;
 extern unsigned hierarchyModelSavedGeneration;
 extern DWORD hierarchyAnswerUntil;

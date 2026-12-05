@@ -94,6 +94,17 @@ namespace host
 		// Called after a check box was ticked or unticked, with the form's parts and the box's number: the parts may be changed in place (inteng's windows tick one box from another's, as the
 		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16 by Melanikus (Vasquez).
 		std::function<void(std::vector<DialogWidget> &, size_t)> onCheck;
+
+		// Called when a press lands on a part that is OFF (enabled false: a button, a box, a tick box or a drop-down list; not a label), with the form's parts
+		// and the part's number, so the window can say why it is off (Water Options says it on the status line). Nothing else happens: the window stays open,
+		// and the hook must not open or close a window itself. Added 2026-12-04 for the AvP port: an off button looked the same as an on one and did nothing
+		// when pressed, and was taken for a broken one
+		std::function<void(std::vector<DialogWidget> &, size_t)> onOffPress;
+
+		// THE VIEW STAYS LIVE while the window is open (Water Options; added 2026-12-04 for the AvP port, asked so the water can be dipped and dragged while its
+		// numbers are watched): a press OUTSIDE the window is not the window's, and the editor gives it to the view (editor_main.cpp says what the view still
+		// does then). Every key stays the window's
+		bool viewStaysLive = false;
 	};
 
 	// A COMBO'S OPEN LIST THAT SCROLLS (Vasquez 2026-11-21, the owner's "We can't scroll down to see message 1001..."). The DLL dialogs' combos are Windows' own drop-down lists. One
@@ -168,6 +179,7 @@ namespace host
 		std::string const &Title() const { return title; }
 		size_t Focus() const { return focus; }
 		bool FocusWhole() const { return focusWhole; }   // the form's edit in focus has its words taken whole (DialogWidget::takeWhole), none typed since
+		bool ViewLive() const { return open && kind == DialogKind::Form && viewLive; }   // an open form whose view stays live (DialogFormSpec::viewStaysLive)
 
 		// A press at (x, y): true when it ended the dialog, with the answer in *answer. A press on a field only gives it the focus.
 		bool Press(int32_t x, int32_t y, int32_t *answer);
@@ -219,6 +231,8 @@ namespace host
 		std::string title;
 		std::function<void(std::vector<DialogWidget> &, size_t)> changeHook;
 		std::function<void(std::vector<DialogWidget> &, size_t)> checkHook;
+		std::function<void(std::vector<DialogWidget> &, size_t)> offPressHook;   // DialogFormSpec::onOffPress
+		bool viewLive = false;                                                  // DialogFormSpec::viewStaysLive
 		size_t focus = 0;   // a text dialog's field, or a form's widget (an edit)
 		bool focusWhole = false;   // the form's edit in focus has its words taken whole: set as the focus comes to an edit that takes them (takeWhole), cleared by a letter
 		                           // or a Backspace

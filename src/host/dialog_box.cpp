@@ -226,6 +226,8 @@ namespace host
 		CutPathsShown(&widgets);
 		changeHook = spec.onChange;
 		checkHook = spec.onCheck;
+		offPressHook = spec.onOffPress;
+		viewLive = spec.viewStaysLive;
 		Layout(screen, spec.width, spec.height, textWidth);
 		lines.clear();
 		focus = widgets.size();
@@ -503,6 +505,8 @@ namespace host
 	{
 		changeHook = nullptr;
 		checkHook = nullptr;
+		offPressHook = nullptr;
+		viewLive = false;
 		wheelLeft = 0;
 		focusWhole = false;
 		open = false;
@@ -588,8 +592,19 @@ namespace host
 		{
 			DialogWidget &w = widgets[i];
 
-			if (!w.visible || !w.enabled || !Holds(w.box, x, y))
+			if (!w.visible || !Holds(w.box, x, y))
 			{
+				continue;
+			}
+
+			// a part that is off does nothing, but the window may say why (DialogFormSpec::onOffPress); a label is never pressed
+			if (!w.enabled)
+			{
+				if (offPressHook && w.type != DialogWidgetType::Label && w.type != DialogWidgetType::Group)
+				{
+					offPressHook(widgets, i);
+				}
+
 				continue;
 			}
 
