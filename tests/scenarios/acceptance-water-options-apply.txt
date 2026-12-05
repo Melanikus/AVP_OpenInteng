@@ -2,7 +2,7 @@
 # where nothing was seen to change: "let's add an apply button and make sure it's actually changing", and "when the window for water config is up I would
 # like to see wireframe water (with textures)"; then, after trying it: "apply updates but doesn't close the window, allow mouse to still deform water if
 # window is up (it's small we can see real time effect on the sides) and the other button is "close" not cancel, if applied it's applied"). On stock
-# Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera, a surface Create makes (4000 x 4000 units, so one tile
+# Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's place and turn, a surface Create makes (4000 x 4000 units, so one tile
 # of AvPx's at any quad size: a tile is 127 squares a side). What is read is what AvPx itself holds and draws, not the record:
 # - the window opens with the numbers in use, stock's 500 / 100 / 100 / 100, never 0, each box's range beside it, and two buttons: Apply and Close, none off;
 # - while it is open AvPx draws the selected surface's own squares again as lines over its textured water, one every quad size: 9 by 9 lines at 500
@@ -18,8 +18,11 @@
 # - Enter is Apply, and the window stays open: stock's numbers typed back are stock, written as version 1 again (check-water.js); Esc is Close;
 # - Ctrl+Z, once the window is closed, takes back the one step Enter made.
 # The rings are made by a press on the surface's centre ball: the surface stays the current one, and the press meets the water at its middle (a click in the
-# view to leave it first landed on its far corner, at this camera: the surface stayed current and the dip came or not). At this camera the ball is above the
-# window (the window's top is 194 pixels down, the ball about 165).
+# view to leave it first landed on its far corner, at this camera: the surface stayed current and the dip came or not). The ball must be above the window,
+# which is 400 high and centred: its top is 164 pixels down. THE LOOK IS SET EXACTLY (camera-look; changed 2026-12-05 for the AvP port): it was a timed
+# hold of Numpad8, which left the look anywhere from 378 to 432 from run to run, and at 420 the ball sat at 164, on the window's top edge: the press
+# went to the window, no ring was made, and the last ring's numbers (waterdip, the first ring's) were read as the second's. At look 456 the ball
+# is at 132, 32 pixels above it. Each press is checked to make a NEW ring (waterripples: none moving before it, one after) before its pace is read.
 # RED on the editor before this change (6cf1f372): Apply closes the window, its second button is Cancel, the state line has no dialogbuttonsoff, and while
 # the window is open the surface's handles are hidden (no centre ball to press).
 # EIGHT BOXES since 2026-12-05 (the floor, the sharpness and the ring edge after the first five): dialogtext ends with their numbers, |800|100|0 at
@@ -31,7 +34,7 @@ pictures on
 state
 expect-screen Object Placement
 camera -39755 -18758 106424 3584
-hold Numpad8 580
+camera-look 456 0
 wait 400
 state
 click-bar Create > Water Surface (AvPx)
@@ -52,7 +55,9 @@ expect-field watershapes 0/0
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 # A RING AT STOCK'S PACE: a press on the surface's centre ball, a ring at its middle
 expect-field-has watercurrent 1:
+expect-field waterripples moving 0
 drag-gizmo centre ball 0 0
+expect-field waterripples moving 1
 wait 1000
 state
 expect-field-has watercurrent 1:
@@ -116,7 +121,10 @@ picture 1
 # THE VIEW LIVE UNDER THE OPEN WINDOW: the surface's handles are there, and a press on its centre ball (outside the window) dips the water at the numbers
 # applied; the window stays open
 expect-field-has waterpoints centre ball
+# the first ring is long gone: none is moving, so the ring after the press is the press's own
+expect-field waterripples moving 0
 drag-gizmo centre ball 0 0
+expect-field waterripples moving 1
 wait 1000
 state
 expect-dialog Water Options (AvPx)
