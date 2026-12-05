@@ -5,7 +5,8 @@
 # Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera, a surface Create makes (4000 x 4000 units, so one tile
 # of AvPx's at any quad size: a tile is 127 squares a side). What is read is what AvPx itself holds and draws, not the record:
 # - the window opens with the numbers in use, stock's 500 / 100 / 100 / 100, never 0, each box's range beside it, and two buttons: Apply and Close, none off;
-# - while it is open the selected surface's grid is drawn over its textured water, one line every quad size: 9 by 9 lines at 500 (watergrid), and AvPx's
+# - while it is open AvPx draws the selected surface's own squares again as lines over its textured water, one every quad size: 9 by 9 lines at 500
+#   (watergrid), drawn by AvPx's wire (waterwire: its tiles, draws and squares, counted by its draws; changed 2026-12-05 for the AvP port), and AvPx's
 #   own numbers for it (waterheld), its waves' pace (waterswell: steps of the game's clock a second) and the last ring (waterdip: how fast it spreads and
 #   fades, by the game's own clock), each measured, before the change;
 # - APPLY TWICE, THE WINDOW OPEN: 400 / 100 / 100 / 400 applied, then 250 / 150 / 50 / 200; each written, AvPx reads it at once, the status line says what
@@ -41,6 +42,7 @@ state
 expect-field waterpictures closed
 expect-field waterfour 0 0 0 0 version 1
 expect-field watergrid off
+expect-field waterwire off
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 # A RING AT STOCK'S PACE: a press on the surface's centre ball, a ring at its middle
 expect-field-has watercurrent 1:
@@ -66,6 +68,9 @@ expect-field-not-has dialogbuttons Cancel
 expect-field-empty dialogbuttonsoff
 expect-field dialogpast none
 expect-field watergrid square 500 lines 9 by 9
+expect-field-has waterwire surface 1 tiles
+expect-number waterwire tiles 1 100000
+expect-number waterwire squares 1 1000000000
 expect-number watertiles tiles 1 100000
 expect-number waterswell 1: 1640 2460
 # APPLY, ONCE: written, and the window stays open showing them; AvPx reads it at once
@@ -139,6 +144,7 @@ wait 300
 state
 expect-no-dialog
 expect-field watergrid off
+expect-field waterwire off
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
 # ENTER IS APPLY, AND THE WINDOW STAYS OPEN: stock's numbers typed back are stock (version 1 again, the record an AvPx from before version 2 draws)

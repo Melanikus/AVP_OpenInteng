@@ -82,6 +82,8 @@ expect-field dialogbuttonsoff Pick_texture...
 expect-field dialogpast none
 expect-field-has watergrid all: 1 square 250
 expect-field-has watergrid 2 square 500 lines 9 by 9
+expect-field-has waterwire all tiles
+expect-number waterwire tiles 1 100000
 picture 1
 # ENTER ASKS FIRST; NO WRITES NOTHING, AND THE WINDOW COMES BACK AS TYPED
 form-field 1 300
@@ -120,6 +122,7 @@ wait 300
 state
 expect-no-dialog
 expect-field watergrid off
+expect-field waterwire off
 key Z ctrl
 wait 300
 state

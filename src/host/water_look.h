@@ -58,6 +58,7 @@ namespace host
 	// Added 2026-12-04 for the AvP port, what AvPx draws, measured: waterheld (each surface as AvPx draws it: "<n> | square S tiles X by Z swell W spread P
 	// fade F | ..."), waterswell (the waves' clock and each surface's waves, in steps a second over the last stretch of at least a second: "clock C a second |
 	// 1: S a second | ..."), waterdip (the last dip's ring by the game's own time: "after T ms: radius R height H, spreads S a second, fades F a second",
-	// "gone after T ms", or "none")
+	// "gone after T ms", or "none"). Added 2026-12-05 for the AvP port: waterwire (the water's own squares AvPx drew again as lines while Water Options is
+	// open: "surface N tiles T draws D squares S" or "all tiles ...", N being AvPx's own number; "off" when none is asked for)
 	void WaterLook_StateLine();
 }

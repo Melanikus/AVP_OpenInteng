@@ -54,8 +54,10 @@ bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers);
 bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const write[kWaterNumbers]);
 bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade);
 // THE GRID WHILE WATER OPTIONS IS OPEN (added 2026-12-04 for the AvP port, asked for as: "When the window for water config is up I would like to see wireframe
-// water (with textures)"): on, the current surface's grid is drawn over its textured water, one line every square AvPx draws it in, with its outline
-// (WaterGizmo_AddOutlines); the state line's watergrid says what was drawn. Water Options turns it on while its window is open, and off when it closes.
+// water (with textures)"): on, AvPx draws the current surface's own squares again as lines over its textured water, moving with its waves and rings (the
+// editor's wire, water_look_game.h WaterLookGame_Wire; changed 2026-12-05 for the AvP port, from flat lines over it), asked for with its outline
+// (WaterGizmo_AddOutlines); the state line's watergrid says its squares, and waterwire what AvPx drew. Water Options turns it on while its window is open,
+// and off when it closes.
 // WaterGizmo_CurrentGridLines: the current surface's grid as AvPx draws it, its lines at x places and at z places (water_surface_gizmo.h
 // WaterGizmo_GridLineCount); false when none is current or AvPx doesn't draw it
 void WaterGizmo_ShowGrid(bool on);

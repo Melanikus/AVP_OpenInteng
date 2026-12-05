@@ -30,6 +30,17 @@ namespace host
 	void WaterLookGame_Ripple(int32_t x, int32_t z, int32_t amplitude, int32_t spreadPercent, int32_t fadePercent);
 	int32_t WaterLookGame_RipplesMoving();                                 // how many of the game's ripples are still moving (its pool, RippleStorage)
 	void WaterLookGame_Drawn(int32_t *tiles, int32_t *sheets);             // AvPx's R_EditorWaterDrawn: the water tiles and waterfall sheets it drew this frame
+
+	// THE WATER'S WIRE (AvPx's R_SetEditorWaterWire, renderer.h; added 2026-12-05 for the AvP port): a surface's own squares drawn again by AvPx as lines over
+	// it, moving with its corners; while one is asked for, AvPx's flat look is off, so the waves move them too. surface: AvPx's own index of it (its order,
+	// as WaterLookGame_Held gives them), kWaterWireEvery for every surface, kWaterWireNone for none (renderer.h's kEditorWaterWireNone and Every, the same
+	// numbers). WaterLookGame_WireAsked: what was last asked. WaterLookGame_WireDrawn: what AvPx's draws counted this frame: the tiles, the draws (a tile, or
+	// its quarters) and the squares drawn as lines (a tile always draws 127 x 127, those past the surface's far edge folded flat onto it)
+	int32_t const kWaterWireNone = -2;
+	int32_t const kWaterWireEvery = -1;
+	void WaterLookGame_Wire(int32_t surface);
+	int32_t WaterLookGame_WireAsked();
+	void WaterLookGame_WireDrawn(int32_t *tiles, int32_t *draws, int32_t *squares);
 	// AvPx's AvPxData_ReadWaterAgain: its water surfaces and waterfalls made again from these AVPXDATA records (whole chunks, in the file's order);
 	// false, and nothing done, when there are more bytes than AvPx's reader takes (an int)
 	bool WaterLookGame_ReadAgain(std::vector<char> const &records);

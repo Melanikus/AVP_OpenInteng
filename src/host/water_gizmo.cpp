@@ -281,8 +281,8 @@ namespace
 
 	// The surface at index AS AvPx DRAWS IT (added 2026-12-04 for the AvP port): what AvPx holds with the box and height of the level's record once trimmed.
 	// AvPx leaves out a surface its rules refuse, so its list and the level's can differ in length and order: it is found by its place, not its number.
-	// False when AvPx holds none there
-	bool HeldFor(int32_t index, host::WaterLookGameSurface *out)
+	// False when AvPx holds none there. at: AvPx's own index of it, when asked (its wire, WaterLookGame_Wire; added 2026-12-05 for the AvP port)
+	bool HeldFor(int32_t index, host::WaterLookGameSurface *out, int32_t *at = nullptr)
 	{
 		if (index < 0 || index >= (int32_t)surfaces.size())
 		{
@@ -295,11 +295,19 @@ namespace
 
 		host::WaterLookGame_Held(&held, &falls);
 
-		for (host::WaterLookGameSurface const &h : held)
+		for (size_t i = 0; i < held.size(); i++)
 		{
+			host::WaterLookGameSurface const &h = held[i];
+
 			if (h.xMin == t.xMin && h.zMin == t.zMin && h.xMax == t.xMax && h.zMax == t.zMax && h.y == t.y)
 			{
 				*out = h;
+
+				if (at)
+				{
+					*at = (int32_t)i;   // AvPx holds at most 64 (kAvPxWaterMostSurfaces)
+				}
+
 				return true;
 			}
 		}
@@ -1114,6 +1122,11 @@ bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, 
 void WaterGizmo_ShowGrid(bool on)
 {
 	gridAsked = on;
+
+	if (!on)
+	{
+		host::WaterLookGame_Wire(host::kWaterWireNone);   // at once: the next frame may not plan the outlines (WaterGizmo_AddOutlines)
+	}
 }
 
 bool WaterGizmo_CurrentGridLines(int32_t *across, int32_t *along)
@@ -1185,32 +1198,41 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 		host::WaterGizmo_Outline(view, s, Scale(), isCurrent ? host::kWaterColourCurrent : host::kWaterColour, lines);
 	}
 
-	// THE CURRENT SURFACE'S GRID while Water Options is open (WaterGizmo_ShowGrid, and its window still the one open): drawn as AvPx draws it, in the squares
-	// AvPx holds for it (bigger than the record's quad size where the level's water together needed fewer tiles), over its textured water.
-	// watergrid (added 2026-12-04 for the AvP port), said here as it is drawn: "square S lines X by Z" (the squares AvPx draws it in, its lines at x places
-	// and at z places), "off" when it isn't asked for or there is no surface to draw it on, or why none was drawn ("none: ..."). It is said here, not with
-	// the other fields (WaterGizmo_StateLine), because the editor plans these outlines with its panels BEFORE WaterGizmo_Frame in each frame: a word kept
-	// for later would be the frame's before. A frame that doesn't come here (another screen) has no watergrid.
-	// With NO surface selected (Water Options then sets every surface: added 2026-12-04 for the AvP port), EVERY surface's grid is drawn, and watergrid says each:
-	// "all: 1 square S lines X by Z | 2 ...".
+	// THE CURRENT SURFACE'S GRID while Water Options is open (WaterGizmo_ShowGrid, and its window still the one open): AvPx draws the water's own squares
+	// again as lines over it (its editor's wire, WaterLookGame_Wire; changed 2026-12-05 for the AvP port, from flat lines drawn here: "I meant the water
+	// geometry textured with wireframe lines, not just a grid drawn on top of the water"), in the squares AvPx holds for it (bigger than the record's quad
+	// size where the level's water together needed fewer tiles), so its lines move with the waves and rings. Asked for here, each frame the outlines are
+	// planned, and taken back here, or at once when the window closes (WaterGizmo_ShowGrid).
+	// watergrid (added 2026-12-04 for the AvP port): "square S lines X by Z" (the squares AvPx draws it in: its lines at x places and at z places, where the
+	// water is flat), "off" when it isn't asked for or there is no surface, or why there is none ("none: ..."). The state line's waterwire says what AvPx's
+	// wire drew (water_look.cpp). It is said here, not with the other fields (WaterGizmo_StateLine), because the editor plans these outlines with its panels
+	// BEFORE WaterGizmo_Frame in each frame: a word kept for later would be the frame's before. A frame that doesn't come here (another screen) has no
+	// watergrid.
+	// With NO surface selected (Water Options then sets every surface: added 2026-12-04 for the AvP port), EVERY surface's wire is drawn, and watergrid says
+	// each: "all: 1 square S lines X by Z | 2 ...".
 	if (!gridAsked || !host::Dialogs_IsOpen() || surfaces.empty())
 	{
+		host::WaterLookGame_Wire(host::kWaterWireNone);
 		StateLine_Add("watergrid", "off");
 		return;
 	}
 
-	// one surface's grid, drawn, in words
-	auto const grid = [&](int32_t index)
+	// one surface's grid, in words; at: AvPx's own index of it, or kWaterWireNone when it doesn't draw it
+	auto const grid = [&](int32_t index, int32_t *at)
 	{
 		host::WaterLookGameSurface held = {};
-		int32_t across = 0, along = 0;
 
-		if (!HeldFor(index, &held))
+		*at = host::kWaterWireNone;
+
+		if (!HeldFor(index, &held, at))
 		{
 			return std::string("none: AvPx doesn't draw it");
 		}
 
-		if (!host::WaterGizmo_Grid(held.xMin, held.zMin, held.xMax, held.zMax, held.y, held.square, Scale(), host::kWaterGridColour, lines, &across, &along))
+		int32_t const across = host::WaterGizmo_GridLineCount(held.xMin, held.xMax, held.square);
+		int32_t const along = host::WaterGizmo_GridLineCount(held.zMin, held.zMax, held.square);
+
+		if (across == 0 || along == 0 || (int64_t)across + along > (int64_t)host::kWaterGridMostLines)
 		{
 			return "none: squares of " + std::to_string((long long)held.square) + " give no line, or more than " +
 				std::to_string((long long)host::kWaterGridMostLines) + " lines";
@@ -1221,15 +1243,23 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 
 	if (current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent())
 	{
-		StateLine_Add("watergrid", grid(current));
+		int32_t at = host::kWaterWireNone;
+		std::string const words = grid(current, &at);
+
+		host::WaterLookGame_Wire(at);   // AvPx's wire on it alone (none when AvPx doesn't draw it)
+		StateLine_Add("watergrid", words);
 		return;
 	}
+
+	host::WaterLookGame_Wire(host::kWaterWireEvery);
 
 	std::string every = "all:";
 
 	for (size_t i = 0; i < surfaces.size(); i++)
 	{
-		every += (i == 0 ? " " : " | ") + std::to_string((long long)i + 1) + " " + grid((int32_t)i);
+		int32_t at = host::kWaterWireNone;
+
+		every += (i == 0 ? " " : " | ") + std::to_string((long long)i + 1) + " " + grid((int32_t)i, &at);
 	}
 
 	StateLine_Add("watergrid", every);

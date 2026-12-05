@@ -282,6 +282,17 @@ void host::WaterLook_StateLine()
 	WaterLookGame_Drawn(&tiles, &sheets);
 	StateLine_Add("waterlook", shown ? "shown" : "hidden");
 	StateLine_Add("watertiles", "tiles " + std::to_string((long long)tiles) + " sheets " + std::to_string((long long)sheets));   // what AvPx drew, counted by its draws themselves
+
+	// waterwire (added 2026-12-05 for the AvP port): the water's own squares AvPx drew again as lines (WaterLookGame_Wire, asked for while Water Options is
+	// open), counted by its draws themselves: "surface N" (AvPx's own number, as watergame lists them) or "all", then "tiles T draws D squares S"; "off"
+	// when none is asked for
+	int32_t const wire = WaterLookGame_WireAsked();
+	int32_t wireTiles = 0, wireDraws = 0, wireSquares = 0;
+
+	WaterLookGame_WireDrawn(&wireTiles, &wireDraws, &wireSquares);
+	StateLine_Add("waterwire", wire == kWaterWireNone ? std::string("off") :
+		(wire == kWaterWireEvery ? std::string("all") : "surface " + std::to_string((long long)wire + 1)) + " tiles " + std::to_string((long long)wireTiles) +
+		" draws " + std::to_string((long long)wireDraws) + " squares " + std::to_string((long long)wireSquares));
 	StateLine_Add("waterripples", "moving " + std::to_string((long long)WaterLookGame_RipplesMoving()));
 	StateLine_Add("waterrippled", made);
 

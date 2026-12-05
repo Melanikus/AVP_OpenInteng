@@ -20,6 +20,8 @@ extern void HandleRipples(void);
 extern void AddRippleAt(int x, int z, int amplitude, int spreadPercent, int fadePercent);   // particle.h, AvPx's ring on its own surfaces (2026-12-04)
 extern void R_SetEditorWater(bool shown, bool flat);       // avpx renderer.h (d3d_render.cpp)
 extern void R_EditorWaterDrawn(int *tiles, int *sheets);   // avpx renderer.h (d3d_render.cpp)
+extern void R_SetEditorWaterWire(int surface);             // avpx renderer.h (d3d_render.cpp; added 2026-12-05 for the AvP port)
+extern void R_EditorWaterWireDrawn(int *tiles, int *draws, int *squares);
 extern int CloakingPhase;     // win95/io.cpp: the waves' clock, moved each frame by the frame's length (FrameCounterHandler)
 extern int NormalFrameTime;   // win95/io.cpp: the last frame's length, 65536 a second
 
@@ -58,6 +60,32 @@ void host::WaterLookGame_Drawn(int32_t *tiles, int32_t *sheets)
 	R_EditorWaterDrawn(&t, &s);
 	*tiles = (int32_t)t;
 	*sheets = (int32_t)s;
+}
+
+namespace
+{
+	int32_t wireAsked = host::kWaterWireNone;   // what WaterLookGame_Wire last asked AvPx for (added 2026-12-05 for the AvP port)
+}
+
+void host::WaterLookGame_Wire(int32_t surface)
+{
+	wireAsked = surface >= kWaterWireEvery ? surface : kWaterWireNone;
+	R_SetEditorWaterWire((int)wireAsked);
+}
+
+int32_t host::WaterLookGame_WireAsked()
+{
+	return wireAsked;
+}
+
+void host::WaterLookGame_WireDrawn(int32_t *tiles, int32_t *draws, int32_t *squares)
+{
+	int t = 0, d = 0, s = 0;
+
+	R_EditorWaterWireDrawn(&t, &d, &s);
+	*tiles = (int32_t)t;
+	*draws = (int32_t)d;
+	*squares = (int32_t)s;
 }
 
 bool host::WaterLookGame_ReadAgain(std::vector<char> const &records)
