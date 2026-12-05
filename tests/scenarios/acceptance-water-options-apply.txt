@@ -22,6 +22,8 @@
 # window (the window's top is 194 pixels down, the ball about 165).
 # RED on the editor before this change (6cf1f372): Apply closes the window, its second button is Cancel, the state line has no dialogbuttonsoff, and while
 # the window is open the surface's handles are hidden (no centre ball to press).
+# EIGHT BOXES since 2026-12-05 (the floor, the sharpness and the ring edge after the first five): dialogtext ends with their numbers, |800|100|0 at
+# the defaults. Updated 2026-12-05 for the AvP port.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -41,8 +43,12 @@ wait 200
 state
 expect-field waterpictures closed
 expect-field waterfour 0 0 0 0 version 1
-expect-field watergrid off
-expect-field waterwire off
+# the surface selected and the window closed: its wire is drawn all the same (since 2026-12-05, asked for as "clicking the water surface selects it
+# and displays the wireframe"), its floor plane at the floor's default under it; its shape numbers none (0/0: 100% sharpness, no ring edge)
+expect-field watergrid square 500 lines 9 by 9
+expect-field-has waterwire surface 1 tiles 1 draws 1 squares
+expect-field waterfloorplane 1@800 mm
+expect-field watershapes 0/0
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 # A RING AT STOCK'S PACE: a press on the surface's centre ball, a ring at its middle
 expect-field-has watercurrent 1:
@@ -57,7 +63,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 1500
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100|100
+expect-field dialogtext 500|100|100|100|100|800|100|0
 expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
 expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
 expect-field-has dialoglabels AvPx draws it at squares of 500 mm: 1 x 1 tiles, the grid 9 x 9 lines
@@ -80,7 +86,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 400|100|100|400|100
+expect-field dialogtext 400|100|100|400|100|800|100|0
 expect-field waterfour 400 0 0 400 version 2
 expect-field waterheld 1 | square 400 tiles 1 by 1 swell 400 spread 100 fade 100
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 400 mm, 1 x 1 tiles; its waves at 400%, its rings spreading at 100% and fading at 100%
@@ -95,7 +101,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200|100
+expect-field dialogtext 250|150|50|200|100|800|100|0
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 250 mm, 1 x 1 tiles; its waves at 200%, its rings spreading at 150% and fading at 50%
@@ -133,18 +139,25 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 50|150|50|200|100
+expect-field dialogtext 50|150|50|200|100|800|100|0
 expect-field-has dialoglabels Not changed: the quad size is 100 to 1000 mm, default 500
 expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, default 500
 expect-field waterfour 250 150 50 200 version 2
 # CLOSE: what was applied stays applied; the numbers typed and not applied (50, and 400 here) are dropped, without a question; the grid goes with it
 form-field 2 400
+# the Floor box typed and not applied: the floor plane follows it while the window is open ("typed"), and goes back with Close
+form-field 6 1200
+wait 300
+state
+expect-field waterfloorplane typed 1@1200 mm
 click-button Close
 wait 300
 state
 expect-no-dialog
-expect-field watergrid off
-expect-field waterwire off
+# the window closed, the surface still selected: its own wire at the applied quad size (250), and the floor plane at the floor as the level holds it
+expect-field watergrid square 250 lines 17 by 17
+expect-field-has waterwire surface 1 tiles 1 draws 1 squares
+expect-field waterfloorplane 1@800 mm
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
 # ENTER IS APPLY, AND THE WINDOW STAYS OPEN: stock's numbers typed back are stock (version 1 again, the record an AvPx from before version 2 draws)
@@ -152,7 +165,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200|100
+expect-field dialogtext 250|150|50|200|100|800|100|0
 form-field 1 500
 form-field 2 100
 form-field 3 100
@@ -161,7 +174,7 @@ key Enter
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100|100
+expect-field dialogtext 500|100|100|100|100|800|100|0
 expect-field waterfour 0 0 0 0 version 1
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 # ESC IS CLOSE

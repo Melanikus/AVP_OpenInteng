@@ -6,6 +6,8 @@
 # - Close then writes nothing; Defaults and Apply write them: all four the defaults, kept as 0, so version 1 again (check-water.js), the window staying
 #   open until Close.
 # RED on the editor before this change (c1b51fe7): the ranges say "stock", and there is no Defaults button.
+# EIGHT BOXES since 2026-12-05 (the floor, the sharpness and the ring edge after the first five): dialogtext ends with their numbers, |800|100|0 at
+# the defaults. Updated 2026-12-05 for the AvP port.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -30,7 +32,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100|100
+expect-field dialogtext 500|100|100|100|100|800|100|0
 expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
 expect-field-has dialoglabels Ripple spread (%)|25 to 400, default 100
 expect-field-has dialoglabels Ripple fade (%)|25 to 400, default 100
@@ -57,12 +59,12 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200|100
+expect-field dialogtext 250|150|50|200|100|800|100|0
 click-button Defaults
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100|100
+expect-field dialogtext 500|100|100|100|100|800|100|0
 expect-field-has dialoglabels Defaults typed in: Apply writes them, Close leaves the numbers in use
 expect-field waterfour 250 150 50 200 version 2
 picture 2
@@ -80,7 +82,7 @@ expect-dialog Water Options (AvPx)
 click-button Defaults
 wait 300
 state
-expect-field dialogtext 500|100|100|100|100
+expect-field dialogtext 500|100|100|100|100|800|100|0
 click-button Apply
 wait 300
 state

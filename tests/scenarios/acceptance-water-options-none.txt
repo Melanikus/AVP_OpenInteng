@@ -9,6 +9,9 @@
 # The Apply button's box at the harness's 1008 x 729: the window at 204 194, the button 380 306 inside it, 100 x 22.
 # RED on the editor before this change (6cf1f372): the state line has no dialogbuttonsoff, the off buttons are drawn blue as on ones, the window doesn't say
 # why, and a press on an off button says nothing.
+# EIGHT BOXES since 2026-12-05 (the floor, the sharpness and the ring edge after the first five): dialogtext ends with their numbers, |800|100|0 at
+# the defaults. Updated 2026-12-05 for the AvP port.
+# The window is 400 high since then (it was 340), and centred: Apply and Close are 30 lower on the screen, so their colours are read at 535.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -29,12 +32,12 @@ expect-field-has dialoglabels This level has no water surface: Create > Water Su
 expect-field-has dialoglabels Off: no water surface here. Esc: Close
 expect-field dialogbuttonsoff Pick_texture...|Defaults|Apply
 expect-field-has dialogbuttons Close
-expect-field dialogtext ||||
+expect-field dialogtext |||||||
 expect-field dialogpast none
 expect-field watergrid off
 picture 1
-expect-colour picture 590 505 80 12 404040 0.5 16
-expect-colour-at-most picture 590 505 80 12 0000ff 0.01 40
+expect-colour picture 590 535 80 12 404040 0.5 16
+expect-colour-at-most picture 590 535 80 12 0000ff 0.01 40
 # a press on an off button: why, on the status line; the window stays open
 click-button Apply
 wait 300
@@ -54,7 +57,7 @@ expect-status Water Options (AvPx): Pick texture... is a selected water surface'
 expect-field water 0
 # CLOSE (on: drawn blue) closes it
 picture 2
-expect-colour picture 700 505 80 12 0000ff 0.5 40
+expect-colour picture 700 535 80 12 0000ff 0.5 40
 click-button Close
 wait 300
 state
@@ -79,7 +82,7 @@ expect-field-has dialoglabels A waterfall has none of these: they are a water su
 expect-field-has dialoglabels Off for a waterfall. Esc: Close
 expect-field dialogbuttonsoff Defaults|Apply
 picture 3
-expect-colour picture 590 505 80 12 404040 0.5 16
+expect-colour picture 590 535 80 12 404040 0.5 16
 click-button Apply
 wait 300
 state
