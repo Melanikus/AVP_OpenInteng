@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "avpx_water.h"        // the bounds of AVPXWATR's numbers: version 2's four, version 3's height
+#include "avpx_data_rules.h"   // the game's own floor depth: its default and bounds, one place for both programs (AvPxRules::kWaterFloorDepth; added 2026-12-05)
 #include "editor_shared.h"     // statusWords: the status line
 #include "dialogs.h"           // Dialogs_Form: the window
 #include "water_gizmo.h"       // the selected water surface, and its picture's grid
@@ -61,6 +62,8 @@ namespace
 		{ "the swell speed", "Swell speed (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 		// version 3's (added 2026-12-04 for the AvP port): how high its waves and rings stand, from shallow to huge, 100 as stock's
 		{ "the height", "Height (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
+		// layout 4's (added 2026-12-05 for the AvP port): how far below the surface a trough may go, the game's own default and bounds
+		{ "the floor", "Floor (mm below the surface)", " mm", AvPxRules::kWaterLeastFloor, AvPxRules::kWaterMostFloor, AvPxRules::kWaterFloorDepth },
 	};
 
 	// A box's range, as the window shows it beside the box: "100 to 1000, default 500" (the default is stock water's own number: asked 2026-12-04, "I don't see the
@@ -104,7 +107,7 @@ namespace
 			b--;
 		}
 
-		if (b == a || b - a > 4)   // at most 4 digits: 1000 is the largest any box takes, so nothing below can overflow
+		if (b == a || b - a > 8)   // at most 8 digits: the floor's 16777216 is the largest any box takes, so nothing below can overflow 32 bits
 		{
 			return false;
 		}
@@ -329,34 +332,34 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	// what AvPx draws for the selected surface now, two lines under the boxes; for every surface, that waterfalls are left as they are; else empty
 	drawn1.type = host::DialogWidgetType::Label;
 	drawn1.text = drawnFirst;
-	drawn1.box = { 12, 232, 576, 18 };
+	drawn1.box = { 12, 252, 576, 18 };   // 20 lower since the sixth box (the floor, 2026-12-05), as everything under it
 	drawn2.type = host::DialogWidgetType::Label;
 	drawn2.text = drawnSecond;
-	drawn2.box = { 12, 252, 576, 18 };
+	drawn2.box = { 12, 272, 576, 18 };
 	// why the window opened again (applied, a refusal, the defaults typed in), under them: the window says it, not the status line alone (asked 2026-12-04: a
 	// second Apply that wrote nothing, its refusal said only on the status line, was taken for Apply not working)
 	toldLabel.type = host::DialogWidgetType::Label;
 	toldLabel.text = told;
-	toldLabel.box = { 12, 276, 576, 18 };
+	toldLabel.box = { 12, 296, 576, 18 };
 	// APPLY writes, and the window stays open; CLOSE only closes it: what was applied stays applied, a number typed and not applied is dropped (asked 2026-12-04:
 	// "apply updates but doesn't close the window ... the other button is "close" not cancel, if applied it's applied"). Beside them, the keys, or why Apply is off
 	hint.type = host::DialogWidgetType::Label;
 	hint.text = sets == Sets::One ? "Enter: Apply (the window stays open). Esc: Close." :
 		sets == Sets::Every ? (count == 1 ? std::string("Enter: Apply to it (asked first). Esc: Close.") : "Enter: Apply to all " + countWords + " (asked first). Esc: Close.") :
 		waterfall ? "Off for a waterfall. Esc: Close." : "Off: no water surface here. Esc: Close.";
-	hint.box = { 12, 310, 360, 18 };
+	hint.box = { 12, 330, 360, 18 };
 	apply.type = host::DialogWidgetType::Button;
 	apply.text = "Apply";
 	apply.answer = kApplyAnswer;
-	apply.box = { 380, 306, 100, 22 };
+	apply.box = { 380, 326, 100, 22 };
 	apply.enabled = haveBoxes;
 	close.type = host::DialogWidgetType::Button;
 	close.text = "Close";
 	close.answer = host::kDialogEscape;
-	close.box = { 488, 306, 100, 22 };
+	close.box = { 488, 326, 100, 22 };
 	spec.title = "Water Options (AvPx)";
 	spec.width = 600;
-	spec.height = 340;
+	spec.height = 360;
 	spec.returnAnswer = haveBoxes ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Close
 	// THE VIEW STAYS LIVE under it (asked 2026-12-04: "allow mouse to still deform water if window is up (it's small we can see real time effect on the sides)"):
 	// a press in the view outside the window dips the water, and drags the selected surface's handles; nothing else there is pressed (editor_main.cpp
@@ -364,8 +367,8 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	spec.viewStaysLive = true;
 	spec.widgets = { about, pick, shown, shownLabel, boxesLabel, defaults };
 
-	// the five boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart, so the fifth (the height, added 2026-12-04
-	// for the AvP port) ends above what AvPx draws (232), and nothing under them moves
+	// the six boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart: the fifth is the height (added 2026-12-04
+	// for the AvP port), the sixth the floor (added 2026-12-05), which ends above what AvPx draws (252)
 	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 	{
 		host::DialogWidget label, box, range;

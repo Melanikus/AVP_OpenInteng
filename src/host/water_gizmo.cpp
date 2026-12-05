@@ -124,7 +124,7 @@ namespace
 	{
 		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture &&
 			a.quadSize == b.quadSize && a.rippleSpread == b.rippleSpread && a.rippleFade == b.rippleFade && a.swellSpeed == b.swellSpeed && a.version2 == b.version2 &&
-			a.height == b.height && a.version3 == b.version3;
+			a.height == b.height && a.version3 == b.version3 && a.floorDepth == b.floorDepth && a.version4 == b.version4;
 	}
 
 	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
@@ -181,7 +181,8 @@ namespace
 		};
 
 		return one("quad size", s.quadSize, " units") + ", " + one("ripple spread", s.rippleSpread, "%") + ", " + one("ripple fade", s.rippleFade, "%") + ", " +
-			one("swell speed", s.swellSpeed, "%") + ", " + one("height", s.height, "%");   // and version 3's height (added 2026-12-04 for the AvP port)
+			one("swell speed", s.swellSpeed, "%") + ", " + one("height", s.height, "%") +   // and version 3's height (added 2026-12-04 for the AvP port)
+			", " + one("floor", s.floorDepth, " mm below");                                // and layout 4's floor (added 2026-12-05 for the AvP port)
 	}
 
 	// The record's version flags as the level reads them back once written (avpx_water.h WaterSurface_WrittenVersion): version 3 when the height isn't 0;
@@ -189,8 +190,9 @@ namespace
 	// check that a surface is still as an edit left it (Same) holds (added 2026-12-04 for the AvP port)
 	void VersionAsReadBack(host::WaterSurface *s)
 	{
-		s->version3 = s->height != 0;
-		s->version2 = !s->version3 && (s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
+		s->version4 = s->floorDepth != 0;   // layout 4 when the floor isn't 0 (added 2026-12-05 for the AvP port)
+		s->version3 = !s->version4 && s->height != 0;
+		s->version2 = !s->version4 && !s->version3 && (s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
 	}
 
 	std::string Words(host::WaterSurface const &s)
@@ -967,6 +969,7 @@ bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers])
 	numbers[2] = s.rippleFade;
 	numbers[3] = s.swellSpeed;
 	numbers[4] = s.height;
+	numbers[5] = s.floorDepth;   // added 2026-12-05 for the AvP port
 	return true;
 }
 
@@ -983,7 +986,7 @@ bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 	host::WaterSurface const before = surfaces[(size_t)index];
 
 	if (numbers[0] == before.quadSize && numbers[1] == before.rippleSpread && numbers[2] == before.rippleFade && numbers[3] == before.swellSpeed &&
-	    numbers[4] == before.height)
+	    numbers[4] == before.height && numbers[5] == before.floorDepth)
 	{
 		Say(Name(index) + ": not changed (" + FourWords(before) + ")");
 		return false;
@@ -996,6 +999,7 @@ bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 	made.rippleFade = numbers[2];
 	made.swellSpeed = numbers[3];
 	made.height = numbers[4];
+	made.floorDepth = numbers[5];
 	VersionAsReadBack(&made);
 
 	std::vector<host::WaterSurface> all = surfaces;
@@ -1033,6 +1037,7 @@ bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers)
 		numbers->push_back(s.rippleFade);
 		numbers->push_back(s.swellSpeed);
 		numbers->push_back(s.height);
+		numbers->push_back(s.floorDepth);
 	}
 
 	return true;
@@ -1053,7 +1058,7 @@ bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const
 
 	for (host::WaterSurface &s : made)
 	{
-		int32_t *const fields[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height };
+		int32_t *const fields[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height, &s.floorDepth };
 
 		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
@@ -1764,6 +1769,17 @@ void WaterGizmo_StateLine()
 		}
 
 		StateLine_Add("waterheights", heights);
+	}
+	// waterfloors (added 2026-12-05 for the AvP port): EVERY surface's floor depth (AVPXWATR layout 4's) as the level holds it, 0 for AvPx's 800, "|" between
+	{
+		std::string floors;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			floors += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].floorDepth);
+		}
+
+		StateLine_Add("waterfloors", floors);
 	}
 	// waterfour (added 2026-12-04 for the AvP port): the current surface's four as the level holds them, and the version its record is written as
 	StateLine_Add("waterfour", current >= 0 && current < (int32_t)surfaces.size() ? std::to_string((long long)surfaces[(size_t)current].quadSize) + " " +

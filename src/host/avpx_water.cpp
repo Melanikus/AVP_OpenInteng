@@ -135,15 +135,23 @@ namespace host
 				s.version2 = version == 2;
 			}
 
-			// version 3's height, kept as it is the same way (added 2026-12-04 for the AvP port), and its reserved numbers as read (2026-12-05)
-			if (version == 3)
+			// version 3's height, kept as it is the same way (added 2026-12-04 for the AvP port), and its reserved numbers as read (2026-12-05). Layout 4
+			// (added 2026-12-05 for the AvP port) is version 3's 224 bytes with the first reserved number its floor depth, kept as it is too
+			if (version >= 3)
 			{
 				s.height = WaterIntAt(b, kFourAt + 16);
-				s.version3 = true;
+				s.version3 = version == 3;
+				s.version4 = version == 4;
 
 				for (size_t i = 0; i < kWaterReservedInts && !early3; i++)
 				{
 					s.reserved[i] = WaterIntAt(b, kFourAt + 20 + 4 * i);
+				}
+
+				if (version == 4)
+				{
+					s.floorDepth = s.reserved[0];
+					s.reserved[0] = 0;
 				}
 			}
 
@@ -210,13 +218,14 @@ namespace host
 				WaterAddInt(&body, s.swellSpeed);
 			}
 
-			if (version == 3)
+			if (version >= 3)
 			{
 				WaterAddInt(&body, s.height);
 
+				// layout 4: the floor depth in the first reserved number's place (added 2026-12-05 for the AvP port)
 				for (size_t i = 0; i < kWaterReservedInts; i++)
 				{
-					WaterAddInt(&body, s.reserved[i]);
+					WaterAddInt(&body, version == 4 && i == 0 ? s.floorDepth : s.reserved[i]);
 				}
 			}
 
@@ -326,6 +335,11 @@ namespace host
 
 	int32_t WaterSurface_WrittenVersion(WaterSurface const &s)
 	{
+		if (s.version4 || s.floorDepth != 0)
+		{
+			return 4;
+		}
+
 		if (s.version3 || s.height != 0)
 		{
 			return 3;

@@ -27,6 +27,10 @@
 //   writes them as 0; one read from a record keeps them as read. Written when the height isn't 0, or the surface was read from a version 3 record; an
 //   AvPx from before version 3 leaves such a surface out whole ("version 3 is newer than this AvPx reads (2)"), so a surface at stock's height is still
 //   written as version 2 or 1, as above: the OLDEST version that holds what the level uses.
+//   AVPXWATR LAYOUT 4 (added 2026-12-05 for the AvP port; the game's kWaterFloorAt): version 3's 224 bytes, with the first reserved number now the FLOOR
+//   DEPTH: how far below the surface a trough may go, in the file's units (0 is AvPx's 800; AvPx holds any other from 1 to 2^24). The other 7 stay reserved.
+//   Written when the floor isn't 0, or the surface was read from a layout 4 record; else as version 3, 2 or 1, as above. An AvPx that reads newer layouts
+//   for the fields it knows (THE RECORDS' FUTURE, below) draws a layout 4 surface with no floor; one from before that leaves it out whole.
 //   THE RECORDS' FUTURE (2026-12-05; the game's avpx_data_rules.h says it whole): an AvPx from then on reads a newer layout for the fields it knows, and
 //   refuses only a breaking number (the version's high 16 bits) it doesn't know. This editor writes only the versions above, so it keeps any other (a
 //   newer layout, any breaking number) as it is: nothing it can't write is lost.
@@ -54,7 +58,7 @@ class OpenLevelFile;   // src/io/level_file.h
 
 namespace host
 {
-	int32_t const kWaterVersion = 3;   // the newest AVPXWATR this editor reads and writes (versions 1 and 2 too: WHICH VERSION IS WRITTEN, above)
+	int32_t const kWaterVersion = 4;   // the newest AVPXWATR this editor reads and writes (versions 1 to 3 too: WHICH VERSION IS WRITTEN, above)
 	size_t const kWaterTextureBytes = 128;                        // the texture's field: its name (at most 127 letters), a NUL, then zeros
 	size_t const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;   // AVPXWATR version 1, its heading included: 172
 	int32_t const kWaterStockPictures = 5;                        // AvPx's built-in stock water pictures, 1 to 5 (0: the level's own texture)
@@ -89,7 +93,11 @@ namespace host
 		// Version 3's height, as the record holds it (0: stock's 100 percent; else kWaterLeastPercent to kWaterMostPercent). Added 2026-12-04 for the AvP port
 		int32_t height = 0;
 		bool version3 = false;       // written as version 3 even with the height at 0 (it was read from a version 3 record); a height not 0 is too
-		int32_t reserved[kWaterReservedInts] = {};   // version 3's reserved numbers: 0 for a new surface, as read for one read (added 2026-12-05)
+		int32_t reserved[kWaterReservedInts] = {};   // version 3's reserved numbers: 0 for a new surface, as read for one read (added 2026-12-05). In a
+		                                             // layout 4 record the first is the floor below, so reserved[0] is then 0 and never written
+		// Layout 4's floor depth, as the record holds it (0: AvPx's 800 units; else 1 to 2^24). Added 2026-12-05 for the AvP port
+		int32_t floorDepth = 0;
+		bool version4 = false;       // written as layout 4 even with the floor at 0 (it was read from a layout 4 record); a floor not 0 is too
 	};
 
 	enum class WaterResult
@@ -121,7 +129,8 @@ namespace host
 	// kWaterStockPictures with no name. (The shortest side the mouse leaves is the handles' own rule.)
 	bool WaterSurface_Usable(WaterSurface const &surface);
 
-	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 3 when it was read from one (version3) or its height isn't 0; else
+	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 4 when it was read from one (version4) or its floor isn't 0 (added
+	// 2026-12-05); else 3 when it was read from one (version3) or its height isn't 0; else
 	// 2 when it was read from one (version2) or any of its four isn't 0; else 1, the record an AvPx from before version 2 still draws
 	int32_t WaterSurface_WrittenVersion(WaterSurface const &surface);
 
