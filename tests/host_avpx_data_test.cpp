@@ -385,7 +385,7 @@ static void TheWater()
 	Bytes const good = GoodWater();   // one copy, so the placeholder below is cut from one vector
 	Bytes newer = GoodWater();
 
-	newer[12] = 4;   // version 2 is read since 2026-12-04 (TheWaterVersion2), version 3 since later that day (TheWaterVersion3)
+	newer[12] = 6;   // version 2 is read since 2026-12-04 (TheWaterVersion2), version 3 since later that day (TheWaterVersion3), layouts 4 and 5 since 2026-12-05
 
 	Bytes long172 = Chunk("AVPXWATR", Join({ WaterBody(1, 0, 0, 10, 10, 0, 0, "t"), Bytes(4, 0) }));
 	Bytes noName = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, ""));
@@ -414,7 +414,7 @@ static void TheWater()
 	Bad const bad[] =
 	{
 		{ "version 0", Chunk("AVPXWATR", WaterBody(0, 0, 0, 10, 10, 0, 0, "t")), "version 0 is no version" },
-		{ "a newer version", newer, "version 4 is newer than this editor reads (3)" },
+		{ "a newer version", newer, "version 6 is newer than this editor reads (5)" },
 		{ "the old 40-byte placeholder", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 40)), "40 bytes, where version 1 is 172" },
 		{ "176 bytes", long172, "176 bytes, where version 1 is 172" },
 		{ "the 168-byte layout before stock water", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 168)), "168 bytes, where version 1 is 172" },
@@ -1072,7 +1072,7 @@ static void TheWaterVersion2()
 		{ "a version 2 of version 1's size", short2, "172 bytes, where version 2 is 188" },
 		{ "a version 2 four bytes too long", long2, "192 bytes, where version 2 is 188" },
 		{ "a version 3 of version 2's size", three, "188 bytes, where version 3 is 224" },
-		{ "a version 2 with breaking number 1", breaking, "version 65538 is newer than this editor reads (3)" },
+		{ "a version 2 with breaking number 1", breaking, "version 65538 is newer than this editor reads (5)" },
 		{ "a version 2 with no name and no stock picture", nameless2, "its texture name is empty" },
 		{ "a version 2 whose x min is not below its x max", flat2, "is no surface AvPx draws" },
 	};
