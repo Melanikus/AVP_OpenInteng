@@ -4,8 +4,8 @@
 # - a surface Create makes has its four at 0 (stock water's own) and is written as version 1; the window's four boxes show the numbers in use, stock's
 #   500 / 100 / 100 / 100 (changed 2026-12-04: never 0), each with its range beside it, and every part fits the window;
 # - a quad size past AvPx's bounds (50) is refused in words: nothing is written, and the window opens again as typed;
-# - the four typed (250, 150, 50, 200) and Apply: written at once and the window closed (one step of Ctrl+Z), the status line says what AvPx draws, and the
-#   saved copy holds them in a version 2 record (check-water.js);
+# - the four typed (250, 150, 50, 200) and Apply: written at once, the window staying open (one step of Ctrl+Z once Close has closed it), the status line
+#   says what AvPx draws, and the saved copy holds them in a version 2 record (check-water.js);
 # - Ctrl+Z takes them back: all four 0, and the saved copy's record is version 1 again, the one an AvPx from before version 2 draws;
 # - Esc writes none of the four.
 # RED on the editor before this change: the window has no boxes (dialogtext empty), and the state line has no waterfour.
@@ -49,12 +49,17 @@ expect-dialog Water Options (AvPx)
 expect-field dialogtext 50|100|100|100
 expect-field-same water
 expect-field waterfour 0 0 0 0 version 1
-# THE FOUR, TYPED, AND APPLY: written as version 2, the window closed, and saved so
+# THE FOUR, TYPED, AND APPLY: written as version 2, the window staying open; Close closes it; saved so
 form-field 1 250
 form-field 2 150
 form-field 3 50
 form-field 4 200
 click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 250|150|50|200
+click-button Close
 wait 300
 state
 expect-no-dialog

@@ -8,7 +8,7 @@
 # - Tab: the fourth box, whole; 50 typed is 50;
 # - a click in the second box and Backspace: empty; 75 typed is 75;
 # - a click in the first box: 39 typed, then Backspace takes one letter (3), and 00 more is 300 (only the first letter replaces);
-# - Apply writes 300 / 75 / 250 / 50 and closes the window.
+# - Apply writes 300 / 75 / 250 / 50, and the window stays open (Close closes it).
 # RED on the editor before this change (c1b51fe7): the state line has no dialogfocus, and 250 typed after a click in the third box is 100250.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
@@ -73,8 +73,14 @@ expect-field dialogtext 3|75|250|50
 type 00
 expect-field dialogtext 300|75|250|50
 picture 2
-# APPLY WRITES THEM, AND THE WINDOW CLOSES
+# APPLY WRITES THEM, AND THE WINDOW STAYS OPEN; CLOSE CLOSES IT
 click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field waterfour 300 75 250 50 version 2
+expect-field dialogtext 300|75|250|50
+click-button Close
 wait 300
 state
 expect-no-dialog

@@ -3,7 +3,8 @@
 # - each box's range says its default ("100 to 1000, default 500"), and the window has a Defaults button;
 # - with the surface's own numbers not the defaults (250 / 150 / 50 / 200, applied first), Defaults types the defaults into the boxes, 500 / 100 / 100 / 100,
 #   and says so in the window, writing nothing yet: the window stays open;
-# - Cancel then writes nothing; Defaults and Apply write them: all four the defaults, kept as 0, so version 1 again (check-water.js), and the window closes.
+# - Close then writes nothing; Defaults and Apply write them: all four the defaults, kept as 0, so version 1 again (check-water.js), the window staying
+#   open until Close.
 # RED on the editor before this change (c1b51fe7): the ranges say "stock", and there is no Defaults button.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
@@ -45,8 +46,12 @@ form-field 4 200
 click-button Apply
 wait 300
 state
-expect-no-dialog
+expect-dialog Water Options (AvPx)
 expect-field waterfour 250 150 50 200 version 2
+click-button Close
+wait 300
+state
+expect-no-dialog
 # DEFAULTS TYPES THEM IN AND SAYS SO; NOTHING IS WRITTEN YET, AND THE WINDOW STAYS
 click-bar Water Options (AvPx) > Water Options...
 wait 300
@@ -58,11 +63,11 @@ wait 300
 state
 expect-dialog Water Options (AvPx)
 expect-field dialogtext 500|100|100|100
-expect-field-has dialoglabels Defaults typed in: Apply writes them
+expect-field-has dialoglabels Defaults typed in: Apply writes them, Close leaves the numbers in use
 expect-field waterfour 250 150 50 200 version 2
 picture 2
-# CANCEL WRITES NOTHING
-click-button Cancel
+# CLOSE WRITES NOTHING
+click-button Close
 wait 300
 state
 expect-no-dialog
@@ -79,9 +84,13 @@ expect-field dialogtext 500|100|100|100
 click-button Apply
 wait 300
 state
-expect-no-dialog
+expect-dialog Water Options (AvPx)
 expect-field waterfour 0 0 0 0 version 1
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 500 mm, 1 x 1 tiles; its waves at 100%, its rings spreading at 100% and fading at 100%
+click-button Close
+wait 300
+state
+expect-no-dialog
 save-copy
 verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 0 0 0 0

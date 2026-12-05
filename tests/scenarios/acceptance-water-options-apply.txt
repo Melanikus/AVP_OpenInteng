@@ -1,23 +1,26 @@
-# WATER OPTIONS (AvPx): APPLY, AND THE VIEW CHANGING WITH IT (added 2026-12-04 for the AvP port; asked after a test of the four boxes where nothing was seen to
-# change: "let's add an apply button and make sure it's actually changing", and "when the window for water config is up I would like to see wireframe water
-# (with textures)"; then, after trying it: "Apply water mode should apply and close"). On stock Genshd1, opened from the run's own data copy ({datadir}), at
-# acceptance-water-options-four's camera, a surface Create makes (4000 x 4000 units, so one tile of AvPx's at any quad size: a tile is 127 squares a side).
-# What is read is what AvPx itself holds and draws, not the record:
-# - the window opens with the numbers in use, stock's 500 / 100 / 100 / 100, never 0, each box's range beside it, and two buttons: Apply and Cancel;
+# WATER OPTIONS (AvPx): APPLY, THE WINDOW STAYING OPEN, AND THE VIEW LIVE UNDER IT (added 2026-12-04 for the AvP port; asked after a test of the four boxes
+# where nothing was seen to change: "let's add an apply button and make sure it's actually changing", and "when the window for water config is up I would
+# like to see wireframe water (with textures)"; then, after trying it: "apply updates but doesn't close the window, allow mouse to still deform water if
+# window is up (it's small we can see real time effect on the sides) and the other button is "close" not cancel, if applied it's applied"). On stock
+# Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera, a surface Create makes (4000 x 4000 units, so one tile
+# of AvPx's at any quad size: a tile is 127 squares a side). What is read is what AvPx itself holds and draws, not the record:
+# - the window opens with the numbers in use, stock's 500 / 100 / 100 / 100, never 0, each box's range beside it, and two buttons: Apply and Close, none off;
 # - while it is open the selected surface's grid is drawn over its textured water, one line every quad size: 9 by 9 lines at 500 (watergrid), and AvPx's
 #   own numbers for it (waterheld), its waves' pace (waterswell: steps of the game's clock a second) and the last ring (waterdip: how fast it spreads and
 #   fades, by the game's own clock), each measured, before the change;
-# - Apply writes 250 / 150 / 50 / 200 and closes the window, and AvPx reads it at once: the waves twice as fast, a new ring spreading 1.5 times as fast and
-#   fading half as fast; the status line says what AvPx draws; opened again, the window shows them and the grid is 17 by 17 lines at 250;
+# - APPLY TWICE, THE WINDOW OPEN: 400 / 100 / 100 / 400 applied, then 250 / 150 / 50 / 200; each written, AvPx reads it at once, the status line says what
+#   it draws, and the window stays open showing the numbers in use and the grid at the new quad size (11 by 11 lines at 400, 17 by 17 at 250);
+# - THE VIEW LIVE UNDER IT: with the window still open, the surface's own handles are there (waterpoints), and a press on its centre ball, outside the
+#   window, dips the water: the ring spreads 1.5 times as fast and fades half as fast as stock's (the numbers applied), and the window stays open;
 # - Apply refuses in the window itself, which stays open: with nothing changed ("Nothing to apply"), and with a number past its bounds (kept as typed);
-# - Enter is Apply: stock's numbers typed back are stock, written as version 1 again (check-water.js), and the window closes;
-# - Cancel and Esc close the window, writing nothing typed; Ctrl+Z takes back the one step Enter made;
-# - AGAIN AND AGAIN on the same surface, never picked again (asked after a test where a second write seemed to fail): opened, Apply; opened, Enter; each
-#   written and read by AvPx at once, and the window once more showing the last.
+# - CLOSE closes it: what was applied stays applied, and a number typed but not applied is dropped, without a question; the grid goes with it;
+# - Enter is Apply, and the window stays open: stock's numbers typed back are stock, written as version 1 again (check-water.js); Esc is Close;
+# - Ctrl+Z, once the window is closed, takes back the one step Enter made.
 # The rings are made by a press on the surface's centre ball: the surface stays the current one, and the press meets the water at its middle (a click in the
-# view to leave it first landed on its far corner, at this camera: the surface stayed current and the dip came or not).
-# RED on the editor before this change (c1b51fe7): Apply writes and the window stays open, it has a Close button that writes and no Cancel, and a refusal is
-# said only on the status line.
+# view to leave it first landed on its far corner, at this camera: the surface stayed current and the dip came or not). At this camera the ball is above the
+# window (the window's top is 194 pixels down, the ball about 165).
+# RED on the editor before this change (6cf1f372): Apply closes the window, its second button is Cancel, the state line has no dialogbuttonsoff, and while
+# the window is open the surface's handles are hidden (no centre ball to press).
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -47,7 +50,7 @@ state
 expect-field-has watercurrent 1:
 expect-number waterdip spreads 2160 2640
 expect-number waterdip fades 44 56
-# THE WINDOW: the numbers in use, the ranges, the grid at 500, the waves at stock's pace; Apply and Cancel
+# THE WINDOW: the numbers in use, the ranges, the grid at 500, the waves at stock's pace; Apply and Close, none off
 click-bar Water Options (AvPx) > Water Options...
 wait 1500
 state
@@ -56,14 +59,29 @@ expect-field dialogtext 500|100|100|100
 expect-field-has dialoglabels Quad size (mm)|100 to 1000, default 500
 expect-field-has dialoglabels Swell speed (%)|25 to 400, default 100
 expect-field-has dialoglabels AvPx draws it at squares of 500 mm: 1 x 1 tiles, the grid 9 x 9 lines
+expect-field-has dialoglabels Enter: Apply (the window stays open). Esc: Close
 expect-field-has dialogbuttons Apply
-expect-field-has dialogbuttons Cancel
-expect-field-not-has dialogbuttons Close
+expect-field-has dialogbuttons Close
+expect-field-not-has dialogbuttons Cancel
+expect-field-empty dialogbuttonsoff
 expect-field dialogpast none
 expect-field watergrid square 500 lines 9 by 9
 expect-number watertiles tiles 1 100000
 expect-number waterswell 1: 1640 2460
-# APPLY: written, and the window closed; AvPx reads it at once
+# APPLY, ONCE: written, and the window stays open showing them; AvPx reads it at once
+form-field 1 400
+form-field 4 400
+click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 400|100|100|400
+expect-field waterfour 400 0 0 400 version 2
+expect-field waterheld 1 | square 400 tiles 1 by 1 swell 400 spread 100 fade 100
+expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 400 mm, 1 x 1 tiles; its waves at 400%, its rings spreading at 100% and fading at 100%
+expect-field-has dialoglabels Applied: Close keeps it
+expect-field watergrid square 400 lines 11 by 11
+# APPLY, TWICE, THE WINDOW STILL OPEN
 form-field 1 250
 form-field 2 150
 form-field 3 50
@@ -71,30 +89,31 @@ form-field 4 200
 click-button Apply
 wait 300
 state
-expect-no-dialog
-expect-field watergrid off
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 250|150|50|200
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 250 mm, 1 x 1 tiles; its waves at 200%, its rings spreading at 150% and fading at 50%
+expect-field-has dialoglabels AvPx draws it at squares of 250 mm: 1 x 1 tiles, the grid 17 x 17 lines
+expect-field-has dialoglabels its waves at 200%, its rings spreading at 150% and fading at 50%
+expect-field watergrid square 250 lines 17 by 17
 expect-number watertiles tiles 1 100000
 wait 1500
 state
 expect-number waterswell 1: 3280 4920
-# a new ring spreads and fades at the surface's own pace now
+picture 1
+# THE VIEW LIVE UNDER THE OPEN WINDOW: the surface's handles are there, and a press on its centre ball (outside the window) dips the water at the numbers
+# applied; the window stays open
+expect-field-has waterpoints centre ball
 drag-gizmo centre ball 0 0
 wait 1000
 state
+expect-dialog Water Options (AvPx)
+expect-field-has watercurrent 1:
 expect-number waterdip spreads 3240 3960
 expect-number waterdip fades 22 28
-# OPENED AGAIN: the numbers written, the grid at 250
-click-bar Water Options (AvPx) > Water Options...
-wait 300
-state
-expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200
-expect-field watergrid square 250 lines 17 by 17
-expect-field-has dialoglabels AvPx draws it at squares of 250 mm: 1 x 1 tiles, the grid 17 x 17 lines
-expect-field-has dialoglabels its waves at 200%, its rings spreading at 150% and fading at 50%
+expect-field waterfour 250 150 50 200 version 2
+picture 2
 # APPLY WITH NOTHING CHANGED: refused in the window, which stays open; nothing written
 click-button Apply
 wait 300
@@ -113,7 +132,21 @@ expect-field dialogtext 50|150|50|200
 expect-field-has dialoglabels Not changed: the quad size is 100 to 1000 mm, default 500
 expect-status Water Options (AvPx): not changed: the quad size is 100 to 1000 mm, default 500
 expect-field waterfour 250 150 50 200 version 2
-# ENTER IS APPLY: stock's numbers typed back are stock (version 1 again, the record an AvPx from before version 2 draws), and the window closes
+# CLOSE: what was applied stays applied; the numbers typed and not applied (50, and 400 here) are dropped, without a question; the grid goes with it
+form-field 2 400
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-field watergrid off
+expect-field waterfour 250 150 50 200 version 2
+expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
+# ENTER IS APPLY, AND THE WINDOW STAYS OPEN: stock's numbers typed back are stock (version 1 again, the record an AvPx from before version 2 draws)
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 250|150|50|200
 form-field 1 500
 form-field 2 100
 form-field 3 100
@@ -121,82 +154,22 @@ form-field 4 100
 key Enter
 wait 300
 state
-expect-no-dialog
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100
 expect-field waterfour 0 0 0 0 version 1
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
-save-copy
-verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 0 0 0 0
-# CANCEL AND ESC CLOSE IT, WRITING NOTHING TYPED; the grid goes with it
-click-bar Water Options (AvPx) > Water Options...
-wait 300
-state
-expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
-expect-field watergrid square 500 lines 9 by 9
-form-field 2 400
-click-button Cancel
-wait 300
-state
-expect-no-dialog
-expect-field watergrid off
-expect-field waterfour 0 0 0 0 version 1
-click-bar Water Options (AvPx) > Water Options...
-wait 300
-state
-expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100
-form-field 3 400
+# ESC IS CLOSE
 key Esc
 wait 300
 state
 expect-no-dialog
 expect-field waterfour 0 0 0 0 version 1
-# CTRL+Z TAKES BACK THE ONE STEP ENTER MADE
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 four 0 0 0 0
+# CTRL+Z, THE WINDOW CLOSED, TAKES BACK THE ONE STEP ENTER MADE
 key Z ctrl
 wait 300
 state
 expect-status Water surface 1: the last edit taken back
 expect-field waterfour 250 150 50 200 version 2
 expect-field waterheld 1 | square 250 tiles 1 by 1 swell 200 spread 150 fade 50
-# AGAIN AND AGAIN, THE SURFACE NEVER PICKED AGAIN: opened, Apply; opened, Enter; each written and read by AvPx at once, and the window once more shows the last
-click-bar Water Options (AvPx) > Water Options...
-wait 300
-state
-expect-dialog Water Options (AvPx)
-expect-field dialogtext 250|150|50|200
-form-field 1 400
-form-field 3 400
-form-field 4 400
-click-button Apply
-wait 300
-state
-expect-no-dialog
-expect-field waterfour 400 150 400 400 version 2
-expect-field waterheld 1 | square 400 tiles 1 by 1 swell 400 spread 150 fade 400
-expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 400 mm
-click-bar Water Options (AvPx) > Water Options...
-wait 300
-state
-expect-dialog Water Options (AvPx)
-expect-field dialogtext 400|150|400|400
-expect-field watergrid square 400 lines 11 by 11
-form-field 2 25
-form-field 1 1000
-key Enter
-wait 300
-state
-expect-no-dialog
-expect-field waterfour 1000 25 400 400 version 2
-expect-field waterheld 1 | square 1000 tiles 1 by 1 swell 400 spread 25 fade 400
-expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 1000 mm, 1 x 1 tiles; its waves at 400%, its rings spreading at 25% and fading at 400%
-click-bar Water Options (AvPx) > Water Options...
-wait 300
-state
-expect-dialog Water Options (AvPx)
-expect-field dialogtext 1000|25|400|400
-expect-field watergrid square 1000 lines 5 by 5
-key Esc
-wait 300
-state
-expect-no-dialog
-expect-field waterfour 1000 25 400 400 version 2

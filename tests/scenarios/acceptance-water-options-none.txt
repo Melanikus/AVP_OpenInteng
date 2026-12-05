@@ -1,0 +1,92 @@
+# WATER OPTIONS (AvPx) WITH NOTHING TO SET: ITS OFF BUTTONS GREY, AND WHY, IN THE WINDOW (added 2026-12-04 for the AvP port; asked after trying the window on a
+# level where nothing was selected: "Defaults dont show... no wireframe": its buttons were off, but drawn the same as on ones, and a press on one did nothing
+# and said nothing). On stock Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-four's camera:
+# - NO WATER AT ALL: the window says the level has none, and how one is made, above the boxes and beside Apply; Pick texture..., Defaults and Apply are off
+#   (dialogbuttonsoff), drawn grey (a dark grey inside, not the blue of an on button); a press on an off one says why on the status line, and the window
+#   stays open; Close (an on button, blue) closes it;
+# - A WATERFALL SELECTED (Create > Waterfall (AvPx), no water surface): a waterfall has none of the four, so Defaults and Apply are off and say so; Pick
+#   texture... is on (the waterfall's picture); Esc closes it.
+# The Apply button's box at the harness's 1008 x 729: the window at 204 194, the button 380 306 inside it, 100 x 22.
+# RED on the editor before this change (6cf1f372): the state line has no dialogbuttonsoff, the off buttons are drawn blue as on ones, the window doesn't say
+# why, and a press on an off button says nothing.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+expect-field water 0
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+# NO WATER AT ALL
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels This level has no water surface: Create > Water Surface (AvPx) makes one
+expect-field-has dialoglabels Off: no water surface here. Esc: Close
+expect-field dialogbuttonsoff Pick_texture...|Defaults|Apply
+expect-field-has dialogbuttons Close
+expect-field dialogtext |||
+expect-field dialogpast none
+expect-field watergrid off
+picture 1
+expect-colour picture 590 505 80 12 404040 0.5 16
+expect-colour-at-most picture 590 505 80 12 0000ff 0.01 40
+# a press on an off button: why, on the status line; the window stays open
+click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-status Water Options (AvPx): this level has no water surface: Create > Water Surface (AvPx) makes one
+click-button Defaults
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-status Water Options (AvPx): this level has no water surface: Create > Water Surface (AvPx) makes one
+click-button Pick_texture...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-status Water Options (AvPx): Pick texture... is a selected water surface's or waterfall's: none is selected
+expect-field water 0
+# CLOSE (on: drawn blue) closes it
+picture 2
+expect-colour picture 700 505 80 12 0000ff 0.5 40
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-field water 0
+# A WATERFALL SELECTED: none of the four; Defaults and Apply off and saying so, Pick texture... on
+click-bar Create > Waterfall (AvPx)
+wait 400
+state
+expect-status Waterfall 1 made ahead of the view
+expect-field-has waterfallcurrent 1:
+key Esc
+wait 200
+state
+expect-field waterpictures closed
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels Selected: Waterfall 1
+expect-field-has dialoglabels A waterfall has none of these: they are a water surface's own
+expect-field-has dialoglabels Off for a waterfall. Esc: Close
+expect-field dialogbuttonsoff Defaults|Apply
+picture 3
+expect-colour picture 590 505 80 12 404040 0.5 16
+click-button Apply
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-status Water Options (AvPx): a waterfall has none of these: they are a water surface's own
+key Esc
+wait 300
+state
+expect-no-dialog
+expect-field water 0
