@@ -64,7 +64,14 @@ namespace
 		{ "the height", "Height (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
 		// layout 4's (added 2026-12-05 for the AvP port): how far below the surface a trough may go, the game's own default and bounds
 		{ "the floor", "Floor (mm below the surface)", " mm", AvPxRules::kWaterLeastFloor, AvPxRules::kWaterMostFloor, AvPxRules::kWaterFloorDepth },
+		// layout 5's (added 2026-12-05 for the AvP port): its waves' and rings' shape, the game's own bounds. Sharpness: their sine to this power, in percent
+		// (100 the sine itself, below rounder, above sharper); ring edge: how much each ring eases to nothing at its rim (0 none, 100 fully)
+		{ "the sharpness", "Sharpness (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
+		{ "the ring edge", "Ring edge (%)", "%", 0, AvPxRules::kWaterMostRingEdge, 0 },
 	};
+
+	char const kTitle[] = "Water Options (AvPx)";   // the window's title, by which WaterOptions_TypedFloor knows it is the one open (added 2026-12-05)
+	size_t const kFloorBox = 5;                      // the Floor box's place among the boxes (added 2026-12-05 for the AvP port)
 
 	// A box's range, as the window shows it beside the box: "100 to 1000, default 500" (the default is stock water's own number: asked 2026-12-04, "I don't see the
 	// defaults", the window's words say "default")
@@ -85,16 +92,10 @@ namespace
 		return value == box.stock ? 0 : value;
 	}
 
-	// A box's number: the surface's own while the box still shows it as it opened (kept as it is, even one past the bounds, which AvPx holds), else a whole
-	// number from least to most (0 is taken as stock's too), spaces around it allowed. False for anything else: the box is refused in words
-	bool ReadBox(std::string const &typed, std::string const &shown, int32_t own, NumberBox const &box, int32_t *value)
+	// A box's words as a whole number from the box's least to its most, or 0 (stock's), spaces around it allowed; false for anything else. Apart from ReadBox
+	// (2026-12-05 for the AvP port) so that the floor plane reads the Floor box as typed the same way Apply does (WaterOptions_TypedFloor)
+	bool WholeNumber(std::string const &typed, NumberBox const &box, int32_t *value)
 	{
-		if (typed == shown)
-		{
-			*value = own;
-			return true;
-		}
-
 		size_t a = 0, b = typed.size();
 
 		while (a < b && typed[a] == ' ')
@@ -133,6 +134,19 @@ namespace
 		return true;
 	}
 
+	// A box's number: the surface's own while the box still shows it as it opened (kept as it is, even one past the bounds, which AvPx holds), else a whole
+	// number from least to most (0 is taken as stock's too), spaces around it allowed (WholeNumber). False for anything else: the box is refused in words
+	bool ReadBox(std::string const &typed, std::string const &shown, int32_t own, NumberBox const &box, int32_t *value)
+	{
+		if (typed == shown)
+		{
+			*value = own;
+			return true;
+		}
+
+		return WholeNumber(typed, box, value);
+	}
+
 	// WHAT AvPx DRAWS for the selected surface now (water_gizmo.h WaterGizmo_CurrentDrawn), in words: for the status line (one line), or for the window (its two
 	// lines: its squares and tiles, then its waves and rings). False when AvPx doesn't draw it
 	bool DrawnWords(std::string *status, std::string *first, std::string *second)
@@ -168,6 +182,41 @@ namespace
 // The window; typed: the boxes as typed, when it opens again after Pick texture..., Defaults, Apply or a refusal (nullptr: the numbers in use); told:
 // why it opened again, one line in the window under what AvPx draws (applied, a refusal, the defaults typed in; "" for none)
 static void OpenWindow(std::vector<std::string> const *typed, std::string const &told);
+
+// THE FLOOR AS TYPED (water_options.h; added 2026-12-05 for the AvP port): the open window's Floor box, from what the dialogs say of the open form (its
+// boxes' words, "|" between, in their order). The words are what was typed, so they are read as hostile input: a window that isn't this one, any number of
+// boxes but this window's, or anything in the Floor box but a whole number Apply would take (WholeNumber: "mixed", a letter, a "|" typed, too many digits),
+// and it is false: the plane then stays at the floor the level holds
+bool WaterOptions_TypedFloor(int32_t *floor)
+{
+	host::DialogsState const open = host::Dialogs_State();
+
+	if (open.title != kTitle)
+	{
+		return false;
+	}
+
+	std::vector<std::string> words(1);
+
+	for (char const c : open.text)
+	{
+		if (c == '|')
+		{
+			if (words.size() > (size_t)kWaterNumbers)
+			{
+				return false;   // more boxes than this window has: not read further
+			}
+
+			words.push_back(std::string());
+		}
+		else
+		{
+			words.back() += c;
+		}
+	}
+
+	return words.size() == (size_t)kWaterNumbers && WholeNumber(words[kFloorBox], kBoxes[kFloorBox], floor);
+}
 
 void WaterOptions_Open()
 {
@@ -332,34 +381,34 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	// what AvPx draws for the selected surface now, two lines under the boxes; for every surface, that waterfalls are left as they are; else empty
 	drawn1.type = host::DialogWidgetType::Label;
 	drawn1.text = drawnFirst;
-	drawn1.box = { 12, 252, 576, 18 };   // 20 lower since the sixth box (the floor, 2026-12-05), as everything under it
+	drawn1.box = { 12, 292, 576, 18 };   // 20 lower for each box since the sixth (the floor, then the sharpness and the ring edge, 2026-12-05), as everything under it
 	drawn2.type = host::DialogWidgetType::Label;
 	drawn2.text = drawnSecond;
-	drawn2.box = { 12, 272, 576, 18 };
+	drawn2.box = { 12, 312, 576, 18 };
 	// why the window opened again (applied, a refusal, the defaults typed in), under them: the window says it, not the status line alone (asked 2026-12-04: a
 	// second Apply that wrote nothing, its refusal said only on the status line, was taken for Apply not working)
 	toldLabel.type = host::DialogWidgetType::Label;
 	toldLabel.text = told;
-	toldLabel.box = { 12, 296, 576, 18 };
+	toldLabel.box = { 12, 336, 576, 18 };
 	// APPLY writes, and the window stays open; CLOSE only closes it: what was applied stays applied, a number typed and not applied is dropped (asked 2026-12-04:
 	// "apply updates but doesn't close the window ... the other button is "close" not cancel, if applied it's applied"). Beside them, the keys, or why Apply is off
 	hint.type = host::DialogWidgetType::Label;
 	hint.text = sets == Sets::One ? "Enter: Apply (the window stays open). Esc: Close." :
 		sets == Sets::Every ? (count == 1 ? std::string("Enter: Apply to it (asked first). Esc: Close.") : "Enter: Apply to all " + countWords + " (asked first). Esc: Close.") :
 		waterfall ? "Off for a waterfall. Esc: Close." : "Off: no water surface here. Esc: Close.";
-	hint.box = { 12, 330, 360, 18 };
+	hint.box = { 12, 370, 360, 18 };
 	apply.type = host::DialogWidgetType::Button;
 	apply.text = "Apply";
 	apply.answer = kApplyAnswer;
-	apply.box = { 380, 326, 100, 22 };
+	apply.box = { 380, 366, 100, 22 };
 	apply.enabled = haveBoxes;
 	close.type = host::DialogWidgetType::Button;
 	close.text = "Close";
 	close.answer = host::kDialogEscape;
-	close.box = { 488, 326, 100, 22 };
-	spec.title = "Water Options (AvPx)";
+	close.box = { 488, 366, 100, 22 };
+	spec.title = kTitle;
 	spec.width = 600;
-	spec.height = 360;
+	spec.height = 400;
 	spec.returnAnswer = haveBoxes ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Close
 	// THE VIEW STAYS LIVE under it (asked 2026-12-04: "allow mouse to still deform water if window is up (it's small we can see real time effect on the sides)"):
 	// a press in the view outside the window dips the water, and drags the selected surface's handles; nothing else there is pressed (editor_main.cpp
@@ -367,8 +416,8 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	spec.viewStaysLive = true;
 	spec.widgets = { about, pick, shown, shownLabel, boxesLabel, defaults };
 
-	// the six boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart: the fifth is the height (added 2026-12-04
-	// for the AvP port), the sixth the floor (added 2026-12-05), which ends above what AvPx draws (252)
+	// the eight boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart: the fifth is the height (added 2026-12-04
+	// for the AvP port), the sixth the floor, the seventh and eighth the sharpness and the ring edge (added 2026-12-05), which ends above what AvPx draws (292)
 	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 	{
 		host::DialogWidget label, box, range;

@@ -33,9 +33,9 @@ void WaterGizmo_Create();                                    // Object Placement
 bool WaterGizmo_PickPicture(std::function<void()> const &after);   // Water Options (AvPx): the current surface's picture, by the pictures themselves; false when none is current
 std::string WaterGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its look>" of the current surface, "" when none is
 // Water Options (AvPx), added 2026-12-04 for the AvP port: the current surface's numbers (avpx_water.h: AVPXWATR version 2's quad size, ripple spread, ripple
-// fade, swell speed, version 3's height, and layout 4's floor depth (added 2026-12-05); 0 is stock water's own) into numbers[], as the level holds them;
-// false when no surface is current
-int const kWaterNumbers = 6;
+// fade, swell speed, version 3's height, layout 4's floor depth and layout 5's sharpness and ring edge (added 2026-12-05); 0 is stock water's own) into
+// numbers[], as the level holds them; false when no surface is current
+int const kWaterNumbers = 8;
 bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers]);
 // and written: the current surface given these numbers, through the game's loader, with one step of Ctrl+Z; all of them 0 makes its record version 1 again
 // (the height 0, version 2 or 1: avpx_water.h). The words go to the status line. False when nothing was written (none current, the same numbers, or the

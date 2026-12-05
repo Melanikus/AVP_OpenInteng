@@ -54,6 +54,8 @@ namespace host
 	int32_t const kWaterSnap = 100;           // Shift's step (the surface's units)
 	uint32_t const kWaterColour = 0xFF40C0FFu;           // a surface's outline (ours: light blue)
 	uint32_t const kWaterColourCurrent = 0xFFA0F0FFu;    // the current surface's, brighter
+	uint32_t const kWaterColourFloor = 0xFFE09040u;      // a surface's FLOOR plane under it (ours: amber, apart from the water's blues and AvPx's black wire;
+	                                                     // added 2026-12-05 for the AvP port)
 	uint32_t const kWaterColourCorner = 0xFFFFFFFFu;     // a corner handle
 
 	// "none", "move x", "move y", "move z", "centre ball", "min x", "max x", "min z", "max z", "corner lowx-lowz", "corner highx-lowz", "corner lowx-highz",

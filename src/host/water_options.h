@@ -42,6 +42,18 @@
 //   sides)"): a press in the view outside it dips the water and drags the selected surface's handles, so the numbers are watched at work. Nothing else in
 //   the view is pressed while it is open (editor_main.cpp PressForTheLiveView says why), and every key is the window's: Esc during a drag puts the surface
 //   back, and the window stays open.
+//   THE SIXTH TO EIGHTH BOXES (added 2026-12-05 for the AvP port): the FLOOR (AVPXWATR layout 4), how far below the surface a trough stops, 1 to 2^24 mm,
+//   default 800, drawn under the surface as a plane while its wire is drawn (water_gizmo.cpp), following the box as it is typed; the SHARPNESS (layout 5),
+//   its waves' and rings' sine to this power, 25 to 400 percent (100 the sine itself, below rounder and fuller, above narrow peaked crests); and the RING
+//   EDGE (layout 5), how much each ring eases to nothing at its rim, 0 (none: today's crease) to 100 (fully). A layout 4 or 5 surface is left as plain
+//   water (no floor, today's shape) by an AvPx from before it that reads newer layouts.
 #pragma once
 
+#include <stdint.h>
+
 void WaterOptions_Open();
+
+// THE FLOOR AS TYPED (added 2026-12-05 for the AvP port; the floor plane under the water follows it before Apply, water_gizmo.cpp): while Water Options is
+// open, its Floor box's whole number, the record's way (0 for AvPx's 800); false when the window isn't open, or the box holds no whole number from 0 to
+// 2^24 ("mixed", a letter, half typed)
+bool WaterOptions_TypedFloor(int32_t *floor);

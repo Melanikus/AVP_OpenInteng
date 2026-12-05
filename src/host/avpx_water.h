@@ -31,6 +31,11 @@
 //   DEPTH: how far below the surface a trough may go, in the file's units (0 is AvPx's 800; AvPx holds any other from 1 to 2^24). The other 7 stay reserved.
 //   Written when the floor isn't 0, or the surface was read from a layout 4 record; else as version 3, 2 or 1, as above. An AvPx that reads newer layouts
 //   for the fields it knows (THE RECORDS' FUTURE, below) draws a layout 4 surface with no floor; one from before that leaves it out whole.
+//   AVPXWATR LAYOUT 5 (added 2026-12-05 for the AvP port; the game's kWaterSharpnessAt, kWaterRingEdgeAt): layout 4's 224 bytes, with the second and third
+//   reserved numbers now the SHAPE: sharpness, the waves' and rings' sine to this power in percent (0 is 100, the sine itself; AvPx holds any other from 25
+//   to 400), and ring_edge, how much each ring eases to nothing at its rim in percent (0 is none; AvPx holds any other from 1 to 100). The other 5 stay
+//   reserved. Written when either isn't 0, or the surface was read from a layout 5 record; else as layout 4, version 3, 2 or 1, as above. An AvPx from
+//   before layout 5 that reads newer layouts draws it with today's shape.
 //   THE RECORDS' FUTURE (2026-12-05; the game's avpx_data_rules.h says it whole): an AvPx from then on reads a newer layout for the fields it knows, and
 //   refuses only a breaking number (the version's high 16 bits) it doesn't know. This editor writes only the versions above, so it keeps any other (a
 //   newer layout, any breaking number) as it is: nothing it can't write is lost.
@@ -58,7 +63,7 @@ class OpenLevelFile;   // src/io/level_file.h
 
 namespace host
 {
-	int32_t const kWaterVersion = 4;   // the newest AVPXWATR this editor reads and writes (versions 1 to 3 too: WHICH VERSION IS WRITTEN, above)
+	int32_t const kWaterVersion = 5;   // the newest AVPXWATR this editor reads and writes (versions 1 to 4 too: WHICH VERSION IS WRITTEN, above)
 	size_t const kWaterTextureBytes = 128;                        // the texture's field: its name (at most 127 letters), a NUL, then zeros
 	size_t const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;   // AVPXWATR version 1, its heading included: 172
 	int32_t const kWaterStockPictures = 5;                        // AvPx's built-in stock water pictures, 1 to 5 (0: the level's own texture)
@@ -98,6 +103,11 @@ namespace host
 		// Layout 4's floor depth, as the record holds it (0: AvPx's 800 units; else 1 to 2^24). Added 2026-12-05 for the AvP port
 		int32_t floorDepth = 0;
 		bool version4 = false;       // written as layout 4 even with the floor at 0 (it was read from a layout 4 record); a floor not 0 is too
+		// Layout 5's shape, as the record holds it (in reserved[1] and reserved[2]'s places, which are then 0 and never written): sharpness (0: 100 percent,
+		// the sine itself; else 25 to 400) and the rings' eased edge (0: none; else 1 to 100). Added 2026-12-05 for the AvP port
+		int32_t sharpness = 0;
+		int32_t ringEdge = 0;
+		bool version5 = false;       // written as layout 5 even with both at 0 (it was read from a layout 5 record); either not 0 is too
 	};
 
 	enum class WaterResult
@@ -129,8 +139,9 @@ namespace host
 	// kWaterStockPictures with no name. (The shortest side the mouse leaves is the handles' own rule.)
 	bool WaterSurface_Usable(WaterSurface const &surface);
 
-	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 4 when it was read from one (version4) or its floor isn't 0 (added
-	// 2026-12-05); else 3 when it was read from one (version3) or its height isn't 0; else
+	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 5 when it was read from one (version5) or its sharpness or ring
+	// edge isn't 0 (added 2026-12-05); else 4 when it was read from one (version4) or its floor isn't 0 (added 2026-12-05); else 3 when it was read from one
+	// (version3) or its height isn't 0; else
 	// 2 when it was read from one (version2) or any of its four isn't 0; else 1, the record an AvPx from before version 2 still draws
 	int32_t WaterSurface_WrittenVersion(WaterSurface const &surface);
 

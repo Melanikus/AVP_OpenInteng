@@ -142,16 +142,26 @@ namespace host
 				s.height = WaterIntAt(b, kFourAt + 16);
 				s.version3 = version == 3;
 				s.version4 = version == 4;
+				s.version5 = version == 5;   // added 2026-12-05 for the AvP port
 
 				for (size_t i = 0; i < kWaterReservedInts && !early3; i++)
 				{
 					s.reserved[i] = WaterIntAt(b, kFourAt + 20 + 4 * i);
 				}
 
-				if (version == 4)
+				if (version >= 4)
 				{
 					s.floorDepth = s.reserved[0];
 					s.reserved[0] = 0;
+				}
+
+				// layout 5 (added 2026-12-05 for the AvP port): its shape in the next two, kept as they are too
+				if (version >= 5)
+				{
+					s.sharpness = s.reserved[1];
+					s.ringEdge = s.reserved[2];
+					s.reserved[1] = 0;
+					s.reserved[2] = 0;
 				}
 			}
 
@@ -222,10 +232,14 @@ namespace host
 			{
 				WaterAddInt(&body, s.height);
 
-				// layout 4: the floor depth in the first reserved number's place (added 2026-12-05 for the AvP port)
+				// layout 4: the floor depth in the first reserved number's place; layout 5: the sharpness and the ring edge in the next two (added
+				// 2026-12-05 for the AvP port)
 				for (size_t i = 0; i < kWaterReservedInts; i++)
 				{
-					WaterAddInt(&body, version == 4 && i == 0 ? s.floorDepth : s.reserved[i]);
+					int32_t const own = version >= 4 && i == 0 ? s.floorDepth :
+						(version >= 5 && i == 1 ? s.sharpness : (version >= 5 && i == 2 ? s.ringEdge : s.reserved[i]));
+
+					WaterAddInt(&body, own);
 				}
 			}
 
@@ -335,6 +349,11 @@ namespace host
 
 	int32_t WaterSurface_WrittenVersion(WaterSurface const &s)
 	{
+		if (s.version5 || s.sharpness != 0 || s.ringEdge != 0)   // added 2026-12-05 for the AvP port
+		{
+			return 5;
+		}
+
 		if (s.version4 || s.floorDepth != 0)
 		{
 			return 4;

@@ -38,6 +38,9 @@
 #include "dialogs.h"            // Dialogs_Form: the surface's own window
 #include "water_surface_gizmo.h"
 #include "water_look_game.h"    // WaterLookGame_Held: the water as AvPx holds and draws it (added 2026-12-04 for the AvP port)
+#include "water_look.h"         // WaterLook_Shown: the water shown, for the selected surface's wire (added 2026-12-05 for the AvP port)
+#include "water_options.h"      // WaterOptions_TypedFloor: the floor plane follows the Floor box as it is typed (added 2026-12-05 for the AvP port)
+#include "avpx_data_rules.h"    // the game's floor depth, its default and bounds, as AvPx holds it (added 2026-12-05 for the AvP port)
 #include "world_overlay.h"
 
 namespace
@@ -97,6 +100,9 @@ namespace
 	// THE GRID WHILE WATER OPTIONS IS OPEN (WaterGizmo_ShowGrid; added 2026-12-04 for the AvP port): asked for or not. What a frame drew of it, the state
 	// line's watergrid, is said by WaterGizmo_AddOutlines, where it is drawn
 	bool gridAsked = false;
+	// THE SELECTED SURFACE'S WIRE with the window closed (added 2026-12-05 for the AvP port): asked for by WaterGizmo_AddOutlines this frame, so that leaving
+	// Object Placement takes it back (WaterGizmo_Frame)
+	bool wireForSelection = false;
 
 	// A water surface's numbers are the WORLD's millimetres, not the file's units (Frost's AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
 	// game's own water has them), so they are drawn and dragged as they are, whatever the level's scale (local_scale): the sums' scale is 1
@@ -124,7 +130,8 @@ namespace
 	{
 		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture &&
 			a.quadSize == b.quadSize && a.rippleSpread == b.rippleSpread && a.rippleFade == b.rippleFade && a.swellSpeed == b.swellSpeed && a.version2 == b.version2 &&
-			a.height == b.height && a.version3 == b.version3 && a.floorDepth == b.floorDepth && a.version4 == b.version4;
+			a.height == b.height && a.version3 == b.version3 && a.floorDepth == b.floorDepth && a.version4 == b.version4 && a.sharpness == b.sharpness &&
+			a.ringEdge == b.ringEdge && a.version5 == b.version5;
 	}
 
 	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
@@ -182,7 +189,8 @@ namespace
 
 		return one("quad size", s.quadSize, " units") + ", " + one("ripple spread", s.rippleSpread, "%") + ", " + one("ripple fade", s.rippleFade, "%") + ", " +
 			one("swell speed", s.swellSpeed, "%") + ", " + one("height", s.height, "%") +   // and version 3's height (added 2026-12-04 for the AvP port)
-			", " + one("floor", s.floorDepth, " mm below");                                // and layout 4's floor (added 2026-12-05 for the AvP port)
+			", " + one("floor", s.floorDepth, " mm below") +                               // and layout 4's floor (added 2026-12-05 for the AvP port)
+			", " + one("sharpness", s.sharpness, "%") + ", " + one("ring edge", s.ringEdge, "%");   // and layout 5's shape (added 2026-12-05 for the AvP port)
 	}
 
 	// The record's version flags as the level reads them back once written (avpx_water.h WaterSurface_WrittenVersion): version 3 when the height isn't 0;
@@ -190,9 +198,11 @@ namespace
 	// check that a surface is still as an edit left it (Same) holds (added 2026-12-04 for the AvP port)
 	void VersionAsReadBack(host::WaterSurface *s)
 	{
-		s->version4 = s->floorDepth != 0;   // layout 4 when the floor isn't 0 (added 2026-12-05 for the AvP port)
-		s->version3 = !s->version4 && s->height != 0;
-		s->version2 = !s->version4 && !s->version3 && (s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
+		s->version5 = s->sharpness != 0 || s->ringEdge != 0;   // layout 5 when either shape number isn't 0 (added 2026-12-05 for the AvP port)
+		s->version4 = !s->version5 && s->floorDepth != 0;    // layout 4 when the floor isn't 0 (added 2026-12-05 for the AvP port)
+		s->version3 = !s->version5 && !s->version4 && s->height != 0;
+		s->version2 = !s->version5 && !s->version4 && !s->version3 &&
+			(s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
 	}
 
 	std::string Words(host::WaterSurface const &s)
@@ -970,6 +980,8 @@ bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers])
 	numbers[3] = s.swellSpeed;
 	numbers[4] = s.height;
 	numbers[5] = s.floorDepth;   // added 2026-12-05 for the AvP port
+	numbers[6] = s.sharpness;    // and layout 5's shape (added 2026-12-05 for the AvP port)
+	numbers[7] = s.ringEdge;
 	return true;
 }
 
@@ -986,7 +998,7 @@ bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 	host::WaterSurface const before = surfaces[(size_t)index];
 
 	if (numbers[0] == before.quadSize && numbers[1] == before.rippleSpread && numbers[2] == before.rippleFade && numbers[3] == before.swellSpeed &&
-	    numbers[4] == before.height && numbers[5] == before.floorDepth)
+	    numbers[4] == before.height && numbers[5] == before.floorDepth && numbers[6] == before.sharpness && numbers[7] == before.ringEdge)
 	{
 		Say(Name(index) + ": not changed (" + FourWords(before) + ")");
 		return false;
@@ -1000,6 +1012,8 @@ bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 	made.swellSpeed = numbers[3];
 	made.height = numbers[4];
 	made.floorDepth = numbers[5];
+	made.sharpness = numbers[6];
+	made.ringEdge = numbers[7];
 	VersionAsReadBack(&made);
 
 	std::vector<host::WaterSurface> all = surfaces;
@@ -1038,6 +1052,8 @@ bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers)
 		numbers->push_back(s.swellSpeed);
 		numbers->push_back(s.height);
 		numbers->push_back(s.floorDepth);
+		numbers->push_back(s.sharpness);
+		numbers->push_back(s.ringEdge);
 	}
 
 	return true;
@@ -1058,7 +1074,7 @@ bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const
 
 	for (host::WaterSurface &s : made)
 	{
-		int32_t *const fields[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height, &s.floorDepth };
+		int32_t *const fields[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height, &s.floorDepth, &s.sharpness, &s.ringEdge };
 
 		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
@@ -1191,6 +1207,43 @@ bool WaterGizmo_Delete()
 	return true;
 }
 
+namespace
+{
+	// THE FLOOR PLANE (added 2026-12-05 for the AvP port; asked for as "a plane bellow the water one (not selectable) showing the water max depth for
+	// waves"): the surface's rectangle as AvPx draws it, its floor depth below it (y is down), where AvPx stops a trough. Drawn as its outline and
+	// kFloorPlaneCells - 1 lines each way across it, in kWaterColourFloor: lines only, like the outlines, so it is never picked, and the game never draws
+	// it. floor is the record's way (0: AvPx's 800), held as AvPx holds it (1 to 2^24)
+	int32_t const kFloorPlaneCells = 8;
+
+	// The depth it is drawn at (the floor as AvPx holds it), or 0 when it isn't drawn
+	long long AddFloorPlane(host::WaterSurface const &drawnAs, int32_t floor, std::vector<host::TrackLine> *lines)
+	{
+		long long const depth = floor == 0 ? AvPxRules::kWaterFloorDepth :
+			(floor < AvPxRules::kWaterLeastFloor ? AvPxRules::kWaterLeastFloor : (floor > AvPxRules::kWaterMostFloor ? AvPxRules::kWaterMostFloor : floor));
+		long long const y = (long long)drawnAs.y + depth;
+		long long const x0 = drawnAs.xMin, x1 = drawnAs.xMax, z0 = drawnAs.zMin, z1 = drawnAs.zMax;
+
+		// a line's ends are whole numbers of 32 bits: a plane that would reach past them isn't drawn (a surface's own numbers are held within 2^24)
+		if (y > 2147483647LL || y < -2147483647LL - 1 || x1 <= x0 || z1 <= z0)
+		{
+			return 0;
+		}
+
+		for (int32_t k = 0; k <= kFloorPlaneCells; k++)
+		{
+			int32_t const x = (int32_t)(x0 + (x1 - x0) * k / kFloorPlaneCells);
+			int32_t const z = (int32_t)(z0 + (z1 - z0) * k / kFloorPlaneCells);
+			host::TrackLine const across = { { (int32_t)x0, (int32_t)y, z }, { (int32_t)x1, (int32_t)y, z }, host::kWaterColourFloor };
+			host::TrackLine const along = { { x, (int32_t)y, (int32_t)z0 }, { x, (int32_t)y, (int32_t)z1 }, host::kWaterColourFloor };
+
+			lines->push_back(across);
+			lines->push_back(along);
+		}
+
+		return depth;
+	}
+}
+
 void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::TrackLine> *lines)
 {
 	Refresh();
@@ -1215,12 +1268,43 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 	// watergrid.
 	// With NO surface selected (Water Options then sets every surface: added 2026-12-04 for the AvP port), EVERY surface's wire is drawn, and watergrid says
 	// each: "all: 1 square S lines X by Z | 2 ...".
-	if (!gridAsked || !host::Dialogs_IsOpen() || surfaces.empty())
+	// THE SELECTED SURFACE'S WIRE with the window closed too (added 2026-12-05 for the AvP port; asked for as "clicking the water surface selects it and
+	// displays the wireframe"): a surface selected on Object Placement, with the water shown, has AvPx's wire drawn on it, however it was selected (a
+	// click on its water, its outline or its cross). Leaving Object Placement takes it back (WaterGizmo_Frame)
+	bool const windowGrid = gridAsked && host::Dialogs_IsOpen();
+	bool const oneCurrent = current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent();
+	bool const selectionWire = !windowGrid && oneCurrent && host::WaterLook_Shown() && OnPlacement();
+
+	wireForSelection = selectionWire;
+
+	if ((!windowGrid && !selectionWire) || surfaces.empty())
 	{
 		host::WaterLookGame_Wire(host::kWaterWireNone);
 		StateLine_Add("watergrid", "off");
+		StateLine_Add("waterfloorplane", "off");
 		return;
 	}
+
+	// THE FLOOR PLANE under each surface whose wire is drawn (AddFloorPlane): its floor as the level holds it, or, while Water Options is open, as its Floor
+	// box holds it (WaterOptions_TypedFloor: the plane follows the number as it is typed, before Apply). Added 2026-12-05 for the AvP port.
+	// waterfloorplane: each plane drawn, "<surface from 1>@<depth> mm" ("typed " first while it follows the box), "|" between; "off" with none
+	int32_t typedFloor = 0;
+	bool const typed = windowGrid && WaterOptions_TypedFloor(&typedFloor);
+	std::string planes;
+	auto const floorOf = [&](size_t i)
+	{
+		host::WaterSurface const drawnAs = dragging && (int32_t)i == dragIndex ? now : Trimmed(surfaces[i]);   // as AvPx draws it, as its outline is
+		long long const depth = AddFloorPlane(drawnAs, typed ? typedFloor : surfaces[i].floorDepth, lines);
+
+		if (depth != 0)
+		{
+			planes += (planes.empty() ? "" : "|") + std::to_string((long long)i + 1) + "@" + std::to_string(depth) + " mm";
+		}
+	};
+	auto const sayPlanes = [&]()
+	{
+		StateLine_Add("waterfloorplane", planes.empty() ? std::string("off") : (typed ? "typed " : "") + planes);
+	};
 
 	// one surface's grid, in words; at: AvPx's own index of it, or kWaterWireNone when it doesn't draw it
 	auto const grid = [&](int32_t index, int32_t *at)
@@ -1246,17 +1330,26 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 		return "square " + std::to_string((long long)held.square) + " lines " + std::to_string((long long)across) + " by " + std::to_string((long long)along);
 	};
 
-	if (current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent())
+	if (oneCurrent)
 	{
 		int32_t at = host::kWaterWireNone;
 		std::string const words = grid(current, &at);
 
 		host::WaterLookGame_Wire(at);   // AvPx's wire on it alone (none when AvPx doesn't draw it)
 		StateLine_Add("watergrid", words);
+		floorOf((size_t)current);
+		sayPlanes();
 		return;
 	}
 
 	host::WaterLookGame_Wire(host::kWaterWireEvery);
+
+	for (size_t i = 0; i < surfaces.size(); i++)
+	{
+		floorOf(i);
+	}
+
+	sayPlanes();
 
 	std::string every = "all:";
 
@@ -1317,6 +1410,14 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		GiveUp();
 		haveCamera = false;
 		hover = host::WaterHandle::None;
+
+		// the selected surface's wire is Object Placement's (WaterGizmo_AddOutlines): taken back on any other screen (added 2026-12-05 for the AvP port)
+		if (wireForSelection)
+		{
+			host::WaterLookGame_Wire(host::kWaterWireNone);
+			wireForSelection = false;
+		}
+
 		return;   // Drake's frame, before this one, has set the overlay's lines
 	}
 
@@ -1780,6 +1881,18 @@ void WaterGizmo_StateLine()
 		}
 
 		StateLine_Add("waterfloors", floors);
+	}
+	// watershapes (added 2026-12-05 for the AvP port): EVERY surface's sharpness and ring edge (AVPXWATR layout 5's) as the level holds them, "S/E" (0 for
+	// 100% and none), "|" between
+	{
+		std::string shapes;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			shapes += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].sharpness) + "/" + std::to_string((long long)surfaces[i].ringEdge);
+		}
+
+		StateLine_Add("watershapes", shapes);
 	}
 	// waterfour (added 2026-12-04 for the AvP port): the current surface's four as the level holds them, and the version its record is written as
 	StateLine_Add("waterfour", current >= 0 && current < (int32_t)surfaces.size() ? std::to_string((long long)surfaces[(size_t)current].quadSize) + " " +
