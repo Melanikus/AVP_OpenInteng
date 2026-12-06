@@ -572,7 +572,11 @@ void WaterGizmo_Create()
 		return;
 	}
 
-	// ahead of the view: 4 m along the view's middle line, laid flat, and a metre below the eye (y is down); 4 m by 4 m
+	// ahead of the view: 4 m along the view's middle line, laid flat; 4 m by 4 m. Its height: a crouched marine's eye over the floor there, as the centre
+	// ball drops it (water_surface_gizmo.h WaterGizmo_SnapHeight: kWaterSnapAbove over a floor of the level's own, held in the level's box), the floor being
+	// the first thing a line straight down from the view's height at that place meets within 20 m; so he sees under it when he ducks there and over it when
+	// he stands (asked 2026-12-05: "make it eye level from placement", "When ducking right"; added that day for the AvP port). With no floor there, a
+	// metre below the eye, as before (y is down)
 	host::PickRay ray;
 	double ahead[2] = { 0.0, 0.0 };
 
@@ -587,7 +591,20 @@ void WaterGizmo_Create()
 		}
 	}
 
-	double const middle[3] = { (double)camera.place[0] + ahead[0] * 4000.0, (double)camera.place[1] + 1000.0, (double)camera.place[2] + ahead[1] * 4000.0 };
+	double middle[3] = { (double)camera.place[0] + ahead[0] * 4000.0, (double)camera.place[1] + 1000.0, (double)camera.place[2] + ahead[1] * 4000.0 };
+	int32_t const lookFrom[3] = { (int32_t)middle[0], camera.place[1], (int32_t)middle[2] };
+	double const lookFromAt[3] = { (double)lookFrom[0], (double)lookFrom[1], (double)lookFrom[2] };
+	bool moduleHit = false;
+	int32_t floorPoint[3] = { 0, 0, 0 }, floorNormal[3] = { 0, 0, 0 }, lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 }, overFloor = 0;
+	bool const haveBox = LevelView_LevelBox(lo, hi);
+	bool const onAFloor = PickGame_Down(lookFrom, 20000, &moduleHit, floorPoint, floorNormal)
+		&& host::WaterGizmo_SnapHeight(moduleHit, floorPoint, floorNormal, lookFromAt, haveBox, lo[1], hi[1], &overFloor, nullptr);
+
+	if (onAFloor)
+	{
+		middle[1] = (double)overFloor;
+	}
+
 	int32_t const half = host::WaterGizmo_FileStep(2000.0, Scale());
 	int32_t const x = host::WaterGizmo_FileStep(middle[0], Scale()), y = host::WaterGizmo_FileStep(middle[1], Scale()), z = host::WaterGizmo_FileStep(middle[2], Scale());
 	host::WaterSurface made;
@@ -602,9 +619,9 @@ void WaterGizmo_Create()
 	made.textureRepeat = 16000;
 	made.stockWater = 4;
 	made.texture.clear();
-	// a metre of floor under it: its troughs may go 1000 below its surface, not AvPx's 800 (asked 2026-12-05: "1meter of 'bootom' as the default"; added
-	// 2026-12-05 for the AvP port). Its surfaces read from a file keep their own
-	made.floorDepth = 1000;
+	// its floor: its troughs may go 600 below its surface, not AvPx's 800 (added 2026-12-05 for the AvP port: a metre at first that day, "1meter of
+	// 'bootom' as the default", then 600 asked the same evening). Its surfaces read from a file keep their own
+	made.floorDepth = 600;
 	made = Trimmed(made);   // inside the level's box, as AvPx draws it
 
 	if (!host::WaterSurface_Usable(made))
@@ -625,7 +642,8 @@ void WaterGizmo_Create()
 	MakeCurrent((int32_t)all.size() - 1);
 	undoReady = false;
 	last = "made";
-	Say(Name(current) + " made ahead of the view (" + Words(made) + ", " + LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
+	Say(Name(current) + " made ahead of the view" + (onAFloor ? std::string(", a crouched eye's height over the floor there") : std::string()) + " (" + Words(made) + ", "
+		+ LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
 		"height), its centre ball to slide it; Object > Edit picks its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
 	OpenPicturePick(current, nullptr);   // and its picture, picked at once by seeing the pictures (the owner, 2026-11-30 and 2026-12-01)
 }
