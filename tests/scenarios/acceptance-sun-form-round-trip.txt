@@ -49,7 +49,7 @@ click-button Cancel
 expect-no-dialog
 # the copy saved here, in the same mode as the first, so the two saves differ by the sun alone
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/sun-proofs/verify_sun/verify_sun.exe {prev} {copy} BLACK_HOLE day_seconds 120 strength 90 hole_turns 8 start 300 latitude 32
+verify verify_sun.exe {prev} {copy} BLACK_HOLE day_seconds 120 strength 90 hole_turns 8 start 300 latitude 32
 # the view: Object Placement shows the level through the game's own code (its log says the level's own sun is on). The save above was the mode's
 # own Save, so Exit asks nothing
 click-bar Mode > Exit
