@@ -16,6 +16,7 @@
 # colour's three ticks after the show switch): dialogtext ends |0|0|0|120 170 255|15|6000 at the defaults. Updated 2026-12-05 for the AvP port.
 # VERSION 4 since 2026-12-05 (a surface Create makes has a floor, AVPXWATR layout 4, so the editor writes it as layout 4, the oldest that holds it,
 # where it wrote version 1, or 2 with one of the four): every waterfour says version 4. Updated 2026-12-05 for the AvP port.
+# A surface Create makes has a floor of 600 since 2026-12-05 (|600|100|0 for it); Defaults still types AvPx's 800 in. Updated 2026-12-05 for the AvP port.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -40,23 +41,23 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 500|100|100|100|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 500|100|100|100|100|600|100|0|0|0|0|120 170 255|15|6000
 expect-field dialogfocus 1 whole
 picture 1
 # A CLICK IN THE THIRD BOX: THE FOCUS THERE, WHOLE; 250 TYPED IS 250
 click-field 3
 expect-field dialogfocus 3 whole
-expect-field dialogtext 500|100|100|100|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 500|100|100|100|100|600|100|0|0|0|0|120 170 255|15|6000
 type 250
 expect-field dialogfocus 3
-expect-field dialogtext 500|100|250|100|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 500|100|250|100|100|600|100|0|0|0|0|120 170 255|15|6000
 # TAB: THE FOURTH BOX, WHOLE; 50 TYPED IS 50
 key Tab
 wait 200
 state
 expect-field dialogfocus 4 whole
 type 50
-expect-field dialogtext 500|100|250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 500|100|250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 # A CLICK IN THE SECOND BOX AND BACKSPACE: EMPTY; 75 TYPED IS 75
 click-field 2
 expect-field dialogfocus 2 whole
@@ -64,20 +65,20 @@ key Back
 wait 200
 state
 expect-field dialogfocus 2
-expect-field dialogtext 500||250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 500||250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 type 75
-expect-field dialogtext 500|75|250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 500|75|250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 # A CLICK IN THE FIRST BOX: ONLY THE FIRST LETTER REPLACES; BACKSPACE AFTER IT TAKES ONE LETTER
 click-field 1
 expect-field dialogfocus 1 whole
 type 39
-expect-field dialogtext 39|75|250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 39|75|250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 key Back
 wait 200
 state
-expect-field dialogtext 3|75|250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 3|75|250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 type 00
-expect-field dialogtext 300|75|250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 300|75|250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 picture 2
 # APPLY WRITES THEM, AND THE WINDOW STAYS OPEN; CLOSE CLOSES IT
 click-button Apply
@@ -85,7 +86,7 @@ wait 300
 state
 expect-dialog Water Options (AvPx)
 expect-field waterfour 300 75 250 50 version 4
-expect-field dialogtext 300|75|250|50|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-field dialogtext 300|75|250|50|100|600|100|0|0|0|0|120 170 255|15|6000
 click-button Close
 wait 300
 state
