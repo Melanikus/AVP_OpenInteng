@@ -8,6 +8,7 @@
 #include "gammacontrol.h"   // InitialiseGammaSettings
 
 #include "view_toggles_game.h"
+#include "view_switches.h"   // LightingCommand, ShadowsCommand, kLightingPerPixel: the game's own LIGHTING and SHADOWS (avpx/3dc)
 
 // The game's own switches and lists, declared as the game's files declare them for themselves: no header has them (DrawFullBright at
 // kshape.cpp:147, WireFrameMode at d3d_render.cpp:183, and the list of every block in play at object.cpp, which bh_death_volume.cpp
@@ -113,6 +114,36 @@ void ViewToggles_SetScreenNoTextures(bool on)
 	screenNoTextures = on;
 }
 
+static bool strategyData = false;
+
+void ViewToggles_SetStrategyData(bool on)
+{
+	strategyData = on;
+}
+
+// AVPX LIGHTING (view_toggles.h): what the game was last asked for, lit per pixel with shadows (true) or its Gouraud with none (false).
+// The game starts in Gouraud with no shadows (d3d_render.cpp: LightingNow, ShadowVolumesOn), and the editor never asks it otherwise
+// until this does, so false is what it holds before the first ask.
+static bool askedLit = false;
+
+// Asks the game, through its own commands, as its console would: LIGHTING 2 (per pixel) and SHADOWS 1, or LIGHTING 1 (Gouraud) and SHADOWS 0.
+// The game takes them between two frames (ViewSwitches_ApplyAsked), and its own check of the card has the last word. Only on a change.
+static void AskForTheLighting(bool lit)
+{
+	if (lit == askedLit)
+	{
+		return;
+	}
+
+	// The commands take words a console typed, which they may cut up in place, so each gets its own copy
+	char lighting[2] = { lit ? '2' : '1', 0 };
+	char shadows[2] = { lit ? '1' : '0', 0 };
+
+	LightingCommand(lighting);
+	ShadowsCommand(shadows);
+	askedLit = lit;
+}
+
 void ViewToggles_Apply()
 {
 	// A screen whose start loaded no textures (load flag 0x80: the hub, Module Linking, Adjacent Modules, Path, Waypoint) draws without them whatever the Textured switch says: its
@@ -140,7 +171,11 @@ void ViewToggles_Apply()
 	bool const wire = moduleWire || paintWhite;
 	bool const fillUntextured = paintWhite && !moduleWire;
 
-	DrawFullBright = wire ? (fillUntextured ? 0 : 1) : switches.drawFullBright;
+	// AVPX LIGHTING (view_toggles.h): on Strategy Data > Normal the level is lit, whatever the Gouraud switch says
+	bool const avpxLit = host::ViewToggles_AvPxLit(now, strategyData && !paintWhite && !moduleWire && !screenNoTextures);
+
+	DrawFullBright = wire ? (fillUntextured ? 0 : 1) : (avpxLit ? 0 : switches.drawFullBright);
+	AskForTheLighting(avpxLit);
 	R_SetEditorUntextured(switches.untextured != 0 || wire, wire ? host::kUntexturedColour : switches.untexturedColour);
 	R_SetEditorFillUntextured(fillUntextured, host::kUntexturedColour);
 	WireFrameMode = wire ? host::kWireFrameEverything : switches.wireFrameMode;

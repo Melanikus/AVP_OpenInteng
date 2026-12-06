@@ -1149,6 +1149,7 @@ static void ScreenLookPass()
 	drawModeSeen = drawModeNow;
 	ViewToggles_SetModuleWire(screenWire);
 	ViewToggles_SetScreenNoTextures(wireScreen);
+	ViewToggles_SetStrategyData(group == "Strategy Data");   // where AvPx lighting works (view_toggles.h, AVPX LIGHTING)
 }
 
 static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)

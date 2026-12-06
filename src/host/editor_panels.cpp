@@ -315,6 +315,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			bar.SetChecked(kActionViewGouraud, now.gouraud == host::Gouraud::On);
 			bar.SetChecked(kActionViewTextures, now.textured);
 			bar.SetChecked(kActionViewHeadlight, now.headlight);
+			bar.SetChecked(BarActionOfCommand(host::kAvPxLightingCommand), now.avpxLighting);   // Strategy Data's Level > AvPx lighting (view_toggles.h)
 			bar.SetChecked(kActionViewBackFaces, now.backFaces);
 
 			// The Options switches: ticked while on (Construction's Options and Adjacent Modules' Select by polygons)

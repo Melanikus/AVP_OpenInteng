@@ -3,6 +3,7 @@
 // them, and the proof runs' -viewmode words. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): reshaped to inteng's. Apone's
 // view_toggles_order_test checks every move from every state against the table; this one checks each rule plainly, one at a time.)
+// (Modified 2026-12-06 for AVP_OpenInteng: AvPx lighting and its rules.)
 //
 // It needs no window and none of the game: the toggles are plain data, and the switches they'd give the game are plain numbers. Each
 // check's words say what it proves. The program gives back a non-zero result if any check failed. tests/takeouts/view_toggles_test.json
@@ -273,6 +274,66 @@ static void TestBrightness()
 		"and it's held to 0 to 255 whatever it's asked");
 }
 
+// AvPx lighting (view_toggles.h, AVPX LIGHTING): on as built, its own item turns it over and nothing else, and it lights the level only on
+// Strategy Data > Normal, in the Polygon draw mode with the textures on, whatever the Gouraud switch says
+static void TestAvPxLighting()
+{
+	puts("AvPx lighting:");
+
+	ViewToggles const start = ViewToggles_AsBuilt();
+	Check(start.avpxLighting, "the editor starts with AvPx lighting on");
+
+	ViewToggles const off = ViewToggles_Use(start, ViewToggle::AvPxLighting, kBoth);
+	Check(!off.avpxLighting && off.drawMode == start.drawMode && off.gouraud == start.gouraud && off.backFaces == start.backFaces
+		&& off.headlight == start.headlight && off.brightness == start.brightness && off.textured == start.textured,
+		"its item turns it off and changes nothing else");
+	Check(ViewToggles_Use(off, ViewToggle::AvPxLighting, kBoth).avpxLighting, "and turns it on again");
+
+	// The game's view switches stay the table's: AvPx lighting asks the game for its lighting through the game's own commands instead
+	GameViewSwitches const lit = ViewToggles_GameSwitches(start, kBoth);
+	GameViewSwitches const unlit = ViewToggles_GameSwitches(off, kBoth);
+	Check(lit.wireFrameMode == unlit.wireFrameMode && lit.drawFullBright == unlit.drawFullBright && lit.drawBackFaces == unlit.drawBackFaces
+		&& lit.filledOutlines == unlit.filledOutlines && lit.outlineColour == unlit.outlineColour && lit.outlinesLit == unlit.outlinesLit
+		&& lit.headlight == unlit.headlight && lit.gamma == unlit.gamma && lit.untextured == unlit.untextured
+		&& lit.outlineDepthBias == unlit.outlineDepthBias && lit.untexturedColour == unlit.untexturedColour,
+		"and the game's view switches are the same with it on or off");
+
+	Check(ViewToggles_AvPxLit(start, true), "on Strategy Data > Normal, in Polygon with the textures on, the level is lit as AvPx lights it");
+	Check(ViewToggles_AvPxLit(As(DrawMode::Polygon, Gouraud::Off), true),
+		"with the Gouraud switch off too, as the editor starts, so ticking it always shows a change");
+	Check(!ViewToggles_AvPxLit(start, false), "on any other screen, and on Strategy Data's No Textures, it lights nothing");
+	Check(!ViewToggles_AvPxLit(off, true), "turned off, it lights nothing");
+
+	DrawMode const others[] = { DrawMode::Polyline, DrawMode::FilledPolyline, DrawMode::WireTextured };
+	bool noWire = true;
+
+	for (DrawMode mode : others)
+	{
+		noWire = noWire && !ViewToggles_AvPxLit(As(mode, Gouraud::On), true) && !ViewToggles_AvPxLit(As(mode, Gouraud::Off), true);
+	}
+
+	Check(noWire, "nor in Polyline, Filled polyline or Wireframe, textured");
+	ViewToggles plain = start;
+	plain.textured = false;
+	Check(!ViewToggles_AvPxLit(plain, true), "nor with the textures off");
+
+	Check(strcmp(ViewToggles_Words(start, ViewToggle::AvPxLighting, kBoth),
+		"AvPx lighting: on, Strategy Data > Normal is lit as AvPx lights it, the level's sun and its shadows too") == 0
+		&& strcmp(ViewToggles_Words(off, ViewToggle::AvPxLighting, kBoth), "AvPx lighting: off, Strategy Data > Normal is drawn as before") == 0,
+		"the status line says whether it is on, and where it works");
+
+	// The editor's own toggles, as Strategy Data's Level > AvPx lighting uses them (strategy_screen.cpp), and back as they were
+	ViewToggles const before = ViewToggles_Now();
+	const char *const offWords = ViewToggles_UseNow(ViewToggle::AvPxLighting);
+	ViewToggles const after = ViewToggles_Now();
+	Check(before.avpxLighting && !after.avpxLighting && after.drawMode == before.drawMode && after.gouraud == before.gouraud
+		&& after.brightness == before.brightness && after.textured == before.textured && offWords
+		&& strcmp(offWords, "AvPx lighting: off, Strategy Data > Normal is drawn as before") == 0,
+		"the editor's toggles start with it on; the item turns it off, keeps the rest, and the status line says so");
+	ViewToggles_UseNow(ViewToggle::AvPxLighting);
+	Check(ViewToggles_Now().avpxLighting, "and the same item turns it on again");
+}
+
 static void TestWords()
 {
 	puts("What the status line says:");
@@ -396,6 +457,7 @@ int main()
 	TestTextures();
 	TestGameSwitches();
 	TestBrightness();
+	TestAvPxLighting();
 	TestWords();
 	TestTheEditorsToggles();
 	TestCommandWord();

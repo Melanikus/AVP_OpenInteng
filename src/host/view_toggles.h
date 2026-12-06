@@ -28,6 +28,16 @@
 //   Gouraud switch Off there's nothing for it to light: everything is at 100% already.
 // - BRIGHTNESS (ours, unproven): the game's gamma (InitialiseGammaSettings, gammacontrol.cpp), 0 to 255 as its own slider allows
 //   (menu_data.cpp:337), 128 to start with as a new player's (user_profile.cpp:435), in steps of kBrightnessStep.
+// - AVPX LIGHTING (ours, asked for 2026-12-06: "we would need to show a shaded Open Inteng view on Strategy > Normal to see the effects"):
+//   Strategy Data > Normal drawn as AvPx draws a level, lit per pixel, with its shadows and the level's own sun: its light, its shadows,
+//   and the star and its beams in the sky. Without it the editor draws every screen with the game's Gouraud lighting, the classic look,
+//   where the sun's pass never runs (d3d_render.cpp, SunIsDrawnThisFrame), so a level's sun showed only as its sky's colour. On as built,
+//   and never saved; turned off, Strategy Data > Normal is drawn as before, one click away: Strategy Data's Level > AvPx lighting, ticked
+//   while on (kAvPxLightingCommand below). It works on that screen alone, in the Polygon
+//   draw mode with the textures on (ViewToggles_AvPxLit), and there it lights the level whatever the Gouraud switch says: the editor starts
+//   with that switch Off (editor_main.cpp, THE FIRST FRAME), and a tick that changed nothing would tell him nothing. The game is asked
+//   through its own LIGHTING and SHADOWS commands (view_toggles_game.cpp), so its own check of the card has the last word: a card that
+//   can't draw per pixel keeps Gouraud, and the game's log says why.
 // Every value set is held to the range the game allows, whatever the data says, so nothing out of range ever reaches the game.
 
 #pragma once
@@ -57,6 +67,10 @@ namespace host
 	// "White, as inteng"), its only line colour
 	int32_t const kWireWhite = 0xFFFFFF;
 
+	// AVPX LIGHTING's item (above), Strategy Data's Level > AvPx lighting: the Strategy command it sends (strategy_screen.cpp). Ours, as
+	// docs/inteng/menu-status.json's extras say; inteng has no such command
+	int32_t const kAvPxLightingCommand = 0x7347;
+
 	enum class DrawMode
 	{
 		Polygon,          // inteng's 7
@@ -84,6 +98,7 @@ namespace host
 		Brighter,
 		Darker,
 		Textures,         // turns the textures on or off for every draw mode (inteng's Textured / Untextured switch, DAT_005fd6b4: run 25)
+		AvPxLighting,     // turns AvPx's lighting on Strategy Data > Normal on or off (ours: AVPX LIGHTING above)
 	};
 
 	struct ViewToggles
@@ -94,6 +109,7 @@ namespace host
 		bool headlight;
 		int32_t brightness;
 		bool textured;    // inteng's Textured (true, its start value: set to 1 at 0x54d3a4) or Untextured; works with every draw mode
+		bool avpxLighting;   // ours: Strategy Data > Normal lit as AvPx lights it (AVPX LIGHTING above); on as built, never saved
 	};
 
 	// What the editor's copy of the game can show: what its avpx carries
@@ -155,6 +171,10 @@ namespace host
 
 	// What the status line says after an item is used, the editor's own words: what's on or off now, or why nothing changed
 	const char *ViewToggles_Words(const ViewToggles &after, ViewToggle which, const GameCanShow &can);
+
+	// Whether the level is drawn lit as AvPx lights it this frame (AVPX LIGHTING above): the toggle on, the screen Strategy Data > Normal
+	// (strategyNormal: Strategy Data, not its No Textures), the Polygon draw mode and the textures on. The Gouraud switch doesn't count.
+	bool ViewToggles_AvPxLit(const ViewToggles &toggles, bool strategyNormal);
 }
 
 // THE EDITOR'S ONE SET OF TOGGLES. Kept here, with nothing of the game, so the View menu's items (editor_actions.cpp) and their test need

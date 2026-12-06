@@ -10,7 +10,7 @@ namespace host
 {
 	ViewToggles ViewToggles_AsBuilt()
 	{
-		ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true };
+		ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true, true };
 		return toggles;
 	}
 
@@ -60,6 +60,9 @@ namespace host
 				break;
 			case ViewToggle::Textures:
 				after.textured = !now.textured;
+				break;
+			case ViewToggle::AvPxLighting:
+				after.avpxLighting = !now.avpxLighting;
 				break;
 		}
 
@@ -140,9 +143,17 @@ namespace host
 				return ViewToggles_HeldBrightness(after.brightness) <= kBrightnessLeast ? "Brightness: as dark as it goes" : "Brightness: darker";
 			case ViewToggle::Textures:
 				return after.textured ? "Textures: on" : "Textures: off, the polygons plain";
+			case ViewToggle::AvPxLighting:
+				return after.avpxLighting ? "AvPx lighting: on, Strategy Data > Normal is lit as AvPx lights it, the level's sun and its shadows too"
+				                          : "AvPx lighting: off, Strategy Data > Normal is drawn as before";
 		}
 
 		return "";
+	}
+
+	bool ViewToggles_AvPxLit(const ViewToggles &toggles, bool strategyNormal)
+	{
+		return toggles.avpxLighting && strategyNormal && toggles.drawMode == DrawMode::Polygon && toggles.textured;
 	}
 }
 

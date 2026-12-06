@@ -4614,6 +4614,13 @@ void StrategyModeCommand(int32_t command)
 		return;
 	}
 
+	// Level > AvPx lighting (ours, asked 2026-12-06; view_toggles.h, AVPX LIGHTING): this screen lit as AvPx lights it, or drawn as before
+	if (command == host::kAvPxLightingCommand)
+	{
+		statusWords = ViewToggles_UseNow(host::ViewToggle::AvPxLighting);
+		return;
+	}
+
 	// Mode > Object selection (0x4): FUN_00524e90's switch sends command 4 to its common tail (0x525242) and nothing else: it does NOTHING. The page that holds the item (set 6, page 2 of bar A) is never shown either: the only calls that switch a page
 	// (+0x18) are at 0x524bc3 (start, page 0), 0x525725 (page 1) and 0x5267e3 (page 0). So the item exists on a page no key or click reaches, and does nothing; there is no mode to build (strategy-menu-structure.md).
 	if (command == 0x4)
