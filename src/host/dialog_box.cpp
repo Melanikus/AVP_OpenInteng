@@ -238,7 +238,8 @@ namespace host
 
 			widgets[i].box = Placed(window, given.x, given.y, given.width, given.height);
 
-			if (widgets[i].type == DialogWidgetType::Edit && focus == widgets.size())
+			// the first box SHOWN: a window may open on a page whose boxes come after hidden ones (2026-12-06 for the AvP port)
+			if (widgets[i].type == DialogWidgetType::Edit && widgets[i].visible && focus == widgets.size())
 			{
 				focus = i;
 			}
@@ -713,6 +714,12 @@ namespace host
 
 	void InDialog::Type(char letter)
 	{
+		// a form's box not shown takes no letter: a hook may hide the box in focus, and a number no one can see would be changed (2026-12-06 for the AvP port)
+		if (open && kind == DialogKind::Form && focus < widgets.size() && !widgets[focus].visible)
+		{
+			return;
+		}
+
 		// a form's edit whose words are taken whole: the first letter replaces them (it is put in below)
 		if (open && kind == DialogKind::Form && focusWhole && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit && (unsigned char)letter >= 32 &&
 			(unsigned char)letter <= 126)
@@ -743,6 +750,12 @@ namespace host
 
 	void InDialog::Backspace()
 	{
+		// nor a Backspace (Type, above)
+		if (open && kind == DialogKind::Form && focus < widgets.size() && !widgets[focus].visible)
+		{
+			return;
+		}
+
 		// a form's edit whose words are taken whole: Backspace empties it
 		if (open && kind == DialogKind::Form && focusWhole && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit)
 		{

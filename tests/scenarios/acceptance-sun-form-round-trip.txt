@@ -5,7 +5,8 @@
 # Temple holds no AvPx data: the window's own tab shows what it always did (50|50|60|30, its ticks), and the sun's tabs start at NO SUN. A copy is saved
 # before the sun is chosen, so the one after is checked against the editor's own save, byte for byte outside AvPx's block ({prev}).
 # RED on any editor before the tabs: the window has no STAR tab to press.
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF
+# the level by its name, from the editor's data folder (avp_rifs), the camera at 0 0 0 (a path would name a user's folder)
+start-args Temple -at 0 0 0 0 0
 pictures on
 state
 click-bar Mode > Strategy Data: Normal
