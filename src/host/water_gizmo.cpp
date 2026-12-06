@@ -624,6 +624,46 @@ void WaterGizmo_Create()
 	made.floorDepth = 600;
 	made = Trimmed(made);   // inside the level's box, as AvPx draws it
 
+	// never on another one (added 2026-12-05 for the AvP port): two made from one view came out the same, and two over one floor at one height, one on the
+	// other, so a click couldn't tell them apart and the game drew both in one place. While a surface whose box, as AvPx draws it, overlaps this one's lies
+	// within 100 of its height, this one goes 100 under it (y is down). Each move only takes it lower, and never twice under the same one, so it ends within
+	// as many rounds as there are surfaces. Worked in 64 bits: a surface read from a file may hold any height, and 100 under it must not wrap round
+	int64_t const apart = host::WaterGizmo_FileStep(100.0, Scale());
+	int64_t const madeAt = made.y;
+	int64_t madeY = made.y;
+	int32_t under = -1;
+
+	for (size_t round = 0; round <= surfaces.size(); round++)
+	{
+		bool moved = false;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			host::WaterSurface const other = Trimmed(surfaces[i]);
+			int64_t const off = (int64_t)other.y - madeY;
+
+			if (other.xMin < made.xMax && other.xMax > made.xMin && other.zMin < made.zMax && other.zMax > made.zMin && off > -apart && off < apart)
+			{
+				madeY = (int64_t)other.y + apart;
+				under = (int32_t)i;
+				moved = true;
+			}
+		}
+
+		if (!moved)
+		{
+			break;
+		}
+	}
+
+	if (madeY > (int64_t)host::kWaterMostPlace)
+	{
+		Say(std::string(what) + ": not made: 100 under " + Name(under) + ", which it would overlap, is past the farthest place AvPx holds");
+		return;
+	}
+
+	made.y = (int32_t)madeY;
+
 	if (!host::WaterSurface_Usable(made))
 	{
 		Say(std::string(what) + ": not made: " + host::WaterWords(host::WaterResult::NotUsable) + " (the view is too far out)");
@@ -642,7 +682,8 @@ void WaterGizmo_Create()
 	MakeCurrent((int32_t)all.size() - 1);
 	undoReady = false;
 	last = "made";
-	Say(Name(current) + " made ahead of the view" + (onAFloor ? std::string(", a crouched eye's height over the floor there") : std::string()) + " (" + Words(made) + ", "
+	Say(Name(current) + " made ahead of the view" + (onAFloor ? std::string(", a crouched eye's height over the floor there") : std::string())
+		+ (under >= 0 ? ", " + std::to_string(madeY - madeAt) + " under " + Name(under) + ", which it overlaps," : std::string()) + " (" + Words(made) + ", "
 		+ LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
 		"height), its centre ball to slide it; Object > Edit picks its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
 	OpenPicturePick(current, nullptr);   // and its picture, picked at once by seeing the pictures (the owner, 2026-11-30 and 2026-12-01)
