@@ -36,3 +36,9 @@ host::PickReport PickGame_AtClickLeavingOut(int32_t clickX, int32_t clickY, int3
 // The same with a second block left out too (placement mode, P3: the flying copy AND the real block, which is not drawn while its copy flies but is still on the frame's list:
 // LevelView_FlyOriginalBlock). Either may be null. (Added 2026-11-18 by Vasquez.)
 host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, int32_t viewWidth, int32_t viewHeight, void const *leaveOut, void const *leaveOutToo);
+
+// THE LINE STRAIGHT DOWN (added 2026-12-05 for the AvP port, for Water Surface's Create): what the game's line of sight meets first going straight down
+// from point (the game's world: y grows downwards) within most units, over every block the game has active, not only those drawn last frame. True with
+// the point it meets, that face's normal (either way round, as the game gives it) and whether the face is the level's own (a module's block); false, with
+// the three untouched, when nothing is met that near
+bool PickGame_Down(int32_t const point[3], int32_t most, bool *moduleHit, int32_t hitPoint[3], int32_t hitNormal[3]);
