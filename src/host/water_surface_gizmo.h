@@ -143,6 +143,13 @@ namespace host
 	// A drag of worldMm millimetres in the surface's units (over the scale, to the nearest), held within kWaterMostPlace; 0 for a scale or a number that is no use
 	int32_t WaterGizmo_FileStep(double worldMm, double scale);
 
+	// WHERE A NEW SURFACE LOOKS DOWN FOR ITS FLOOR (Create; added 2026-12-06 for the AvP port, Tao 1). middle is the new surface's middle, 4 m ahead of the
+	// view; lookFrom is where a line straight down starts from: middle's x and z made whole numbers, at the view's own height eyeY. The view can stand
+	// anywhere a whole number holds (where a level starts the view is hostile input), and 4 m on from that can be past it, where making the number whole
+	// is undefined. So both go through the one rule (PickRay_Held), and a middle the rule had to hold back, out past the world's own range
+	// (kPickMostPlace), or no number at all, gives false and writes nothing: no surface is made out there
+	bool WaterGizmo_LookDownFrom(double const middle[3], int32_t eyeY, int32_t lookFrom[3]);
+
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry, right now
 	// the diamond only moves the plane horizontally never vertically"; 1 m above it since his look, below). The height a dragged surface takes from what the mouse is over, in the world's millimetres:
 	// a MODULE's face (level geometry: moduleHit; an object or nothing gives none) that is a FLOOR, its normal turned toward the camera and within 45 degrees of up

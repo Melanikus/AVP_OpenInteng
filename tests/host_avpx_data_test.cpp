@@ -1298,9 +1298,41 @@ static void TheWaterLayout6()
 		Has(read.kept, "224 bytes, where version 6 is 232"), "a layout 6 at layout 5's 224 bytes: kept as it is, in words");
 }
 
+// EVERY NUMBER IS READ INSIDE ITS RECORD (added 2026-12-06 for the AvP port, Tao 3): host::WaterIntAt gives 0 where the record has no four bytes. The record
+// here is cut from 16 bytes to 6, and a cut keeps the cut bytes (0x7F each) in the record's memory past its end, so a read that went past the end would find
+// them there and not 0. The empty record is last: read past its end, there is no memory at all
+static void TheBoundedRead()
+{
+	printf("EVERY NUMBER IS READ INSIDE ITS RECORD\n");
+
+	std::vector<char> record(16, (char)0x7F);
+
+	record[0] = 1;
+	record[1] = 0;
+	record[2] = 0;
+	record[3] = 0;
+	record[4] = 2;
+	record[5] = 0;
+	record.resize(6);
+
+	Check(host::WaterIntAt(record, 0) == 1, "the first four bytes: read");
+	Check(host::WaterIntAt(record, 2) == 0x20000, "the last four bytes, to the record's end: read");
+	Check(host::WaterIntAt(record, 3) == 0, "four bytes from one before the end, one of them past it: 0");
+	Check(host::WaterIntAt(record, 6) == 0, "four bytes from the end: 0");
+
+	// the two reads below go to no memory at all if the bound is ever lost: what is said so far is put out first, so a crash there doesn't lose it
+	fflush(stdout);
+	Check(host::WaterIntAt(record, (size_t)-1) == 0, "from the largest place a size holds, where adding 4 would wrap round: 0");
+
+	std::vector<char> const empty;
+
+	Check(host::WaterIntAt(empty, 0) == 0, "an empty record: 0");
+}
+
 int main()
 {
 	TheBlock();
+	TheBoundedRead();
 	TheWater();
 	TheWaterVersion2();
 	TheWaterVersion3();

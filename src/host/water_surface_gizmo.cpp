@@ -775,6 +775,24 @@ namespace host
 		return file > (double)kWaterMostPlace ? kWaterMostPlace : (file < -(double)kWaterMostPlace ? -kWaterMostPlace : (int32_t)file);
 	}
 
+	// WHERE A NEW SURFACE LOOKS DOWN FOR ITS FLOOR (water_surface_gizmo.h). Added 2026-12-06 for the AvP port
+	bool WaterGizmo_LookDownFrom(double const middle[3], int32_t eyeY, int32_t lookFrom[3])
+	{
+		double held[2] = { 0.0, 0.0 };
+
+		// the one rule holds each inside the world's own range; one it had to hold back was out past it, and is refused
+		if (!middle || !lookFrom || !PickRay_Held(middle[0], &held[0]) || !PickRay_Held(middle[2], &held[1]) || held[0] != middle[0] || held[1] != middle[2])
+		{
+			return false;
+		}
+
+		// within +-2^24 now, so always a whole number an int32 holds: made whole toward 0, as Create always made it
+		lookFrom[0] = (int32_t)held[0];
+		lookFrom[1] = eyeY;
+		lookFrom[2] = (int32_t)held[1];
+		return true;
+	}
+
 	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01 by Melanikus (Vasquez), the owner's ask through Bishop
 	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3])
 	{

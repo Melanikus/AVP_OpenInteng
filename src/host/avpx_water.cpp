@@ -10,6 +10,21 @@
 
 namespace host
 {
+	// One four-byte number of a record (avpx_water.h). Out of the reader's own helpers since 2026-12-06, so the unit tests can read it on its own
+	int32_t WaterIntAt(std::vector<char> const &bytes, size_t at)
+	{
+		int32_t value = 0;
+
+		// four bytes from at, all inside the record: worked out without adding to at, so a place near the largest a size holds can't wrap round
+		if (at > bytes.size() || bytes.size() - at < sizeof(value))
+		{
+			return 0;
+		}
+
+		memcpy(&value, bytes.data() + at, sizeof(value));
+		return value;
+	}
+
 	namespace
 	{
 		char const kWater[] = "AVPXWATR";
@@ -20,14 +35,6 @@ namespace host
 		std::string WaterNumberWords(long long value)
 		{
 			return std::to_string(value);
-		}
-
-		int32_t WaterIntAt(std::vector<char> const &bytes, size_t at)
-		{
-			int32_t value;
-
-			memcpy(&value, bytes.data() + at, sizeof(value));
-			return value;
 		}
 
 		void WaterAddInt(std::vector<char> *bytes, int32_t value)

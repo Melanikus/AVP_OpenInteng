@@ -274,6 +274,37 @@ int main()
 			"a drag's millimetres as the file's units: over the scale; 0 for no scale or no number; held at the most");
 	}
 
+	printf("WHERE A NEW SURFACE LOOKS DOWN FOR ITS FLOOR (Tao 1)\n");
+	{
+		// Create's middle, 4 m ahead of the view, made whole as the place a line straight down starts from (WaterGizmo_LookDownFrom). Added 2026-12-06 for
+		// the AvP port. A view at the edge of what a whole number holds puts it 4 m past that, where making it whole is undefined: refused, nothing written
+		double const inWorld[3] = { 1000.7, 0.0, -2500.2 };
+		double const atTheEdge[3] = { (double)host::kPickMostPlace, 0.0, -(double)host::kPickMostPlace };
+		double const pastTheEdgeX[3] = { 2147483647.0 + 4000.0, 0.0, 0.0 };
+		double const pastTheEdgeZ[3] = { 0.0, 0.0, -2147483648.0 - 4000.0 };
+		double const pastTheWorld[3] = { (double)host::kPickMostPlace + 1.0, 0.0, 0.0 };
+		double const noNumber[3] = { std::numeric_limits<double>::quiet_NaN(), 0.0, 0.0 };
+		double const endless[3] = { 0.0, 0.0, std::numeric_limits<double>::infinity() };
+		int32_t at[3] = { 0, 0, 0 };
+
+		Check(host::WaterGizmo_LookDownFrom(inWorld, -2000, at) && at[0] == 1000 && at[1] == -2000 && at[2] == -2500,
+			"a middle in the world: its x and z made whole toward 0, at the view's height");
+		Check(host::WaterGizmo_LookDownFrom(atTheEdge, 7, at) && at[0] == host::kPickMostPlace && at[1] == 7 && at[2] == -host::kPickMostPlace,
+			"a middle at the edge of the world's own range: taken");
+
+		double const *const refused[] = { pastTheEdgeX, pastTheEdgeZ, pastTheWorld, noNumber, endless };
+		char const *const refusedWhy[] = { "4 m past the largest whole number, in x", "4 m past the smallest, in z", "a millimetre past the world's own range",
+			"no number at all", "endless" };
+
+		for (size_t i = 0; i < sizeof(refused) / sizeof(refused[0]); i++)
+		{
+			int32_t untouched[3] = { 11, 22, 33 };
+
+			Check(!host::WaterGizmo_LookDownFrom(refused[i], -2000, untouched) && untouched[0] == 11 && untouched[1] == 22 && untouched[2] == 33,
+				std::string("a middle ") + refusedWhy[i] + ": refused, and nothing written");
+		}
+	}
+
 	printf("THE PULL HOLDS (Tao 1)\n");
 	{
 		// Dietrich's red test (his d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side

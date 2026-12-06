@@ -187,6 +187,11 @@ namespace host
 	// 2 when it was read from one (version2) or any of its four isn't 0; else 1, the record an AvPx from before version 2 still draws
 	int32_t WaterSurface_WrittenVersion(WaterSurface const &surface);
 
+	// One four-byte number of a record at byte at, as the file holds it, or 0 where the record has no four bytes there (added 2026-12-06 for the AvP port, Tao
+	// 3): every read of a record is held inside the record by itself, so a size check gone wrong above it can't make it read past the record's end. The reader
+	// reads every number with it; the unit tests read it on its own
+	int32_t WaterIntAt(std::vector<char> const &bytes, size_t at);
+
 	// THE BYTES, on their own (the unit tests use these): a whole unpacked level (REBINFF2 and its chunks, as OpenLevelFile::BuildLevel gives it)
 	// Reads its AvPx water; false only when the level itself can't be walked (then *out holds nothing)
 	bool WaterSurfaces_FromImage(std::vector<char> const &image, WaterRead *out);

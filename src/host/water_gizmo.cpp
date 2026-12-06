@@ -592,7 +592,16 @@ void WaterGizmo_Create()
 	}
 
 	double middle[3] = { (double)camera.place[0] + ahead[0] * 4000.0, (double)camera.place[1] + 1000.0, (double)camera.place[2] + ahead[1] * 4000.0 };
-	int32_t const lookFrom[3] = { (int32_t)middle[0], camera.place[1], (int32_t)middle[2] };
+	int32_t lookFrom[3] = { 0, 0, 0 };
+
+	// where a line straight down looks for the floor, made whole through the one rule (Tao 1, water_surface_gizmo.h WaterGizmo_LookDownFrom): a view so far
+	// out that 4 m ahead of it is past what a whole number holds is refused here, before anything is made whole
+	if (!host::WaterGizmo_LookDownFrom(middle, camera.place[1], lookFrom))
+	{
+		Say(std::string(what) + ": not made: " + host::WaterWords(host::WaterResult::NotUsable) + " (the view is too far out)");
+		return;
+	}
+
 	double const lookFromAt[3] = { (double)lookFrom[0], (double)lookFrom[1], (double)lookFrom[2] };
 	bool moduleHit = false;
 	int32_t floorPoint[3] = { 0, 0, 0 }, floorNormal[3] = { 0, 0, 0 }, lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 }, overFloor = 0;
