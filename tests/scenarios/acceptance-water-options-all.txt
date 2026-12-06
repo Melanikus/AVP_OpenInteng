@@ -14,6 +14,8 @@
 # RED on the editor before this change (6cf1f372): with no surface selected the boxes are off and empty, and nothing is written.
 # EIGHT BOXES since 2026-12-05 (the floor, the sharpness and the ring edge after the first five): dialogtext ends with their numbers, |800|100|0 at
 # the defaults. Updated 2026-12-05 for the AvP port.
+# FOURTEEN BOXES AND FOUR TICKS since later that day (AVPXWATR layout 6: the wind's three, then the tint, its amount and the view distance; the
+# colour's three ticks after the show switch): dialogtext ends |0|0|0|120 170 255|15|6000 at the defaults. Updated 2026-12-05 for the AvP port.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -79,7 +81,7 @@ state
 expect-dialog Water Options (AvPx)
 expect-field-has dialoglabels All 2 water surfaces (none selected)
 expect-field-has dialoglabels Waterfalls have none of these: they are left as they are
-expect-field dialogtext mixed|100|mixed|100|100|800|100|0
+expect-field dialogtext mixed|100|mixed|100|100|800|100|0|0|0|0|120 170 255|15|6000
 expect-field-empty dialogbuttonsoff
 expect-field dialogpast none
 expect-field-has watergrid all: 1 square 250
@@ -99,7 +101,7 @@ click-button No
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field dialogtext 300|100|mixed|100|100|800|100|0
+expect-field dialogtext 300|100|mixed|100|100|800|100|0|0|0|0|120 170 255|15|6000
 expect-field-has dialoglabels Not applied: nothing written
 expect-field waterfours 250 0 50 0|0 0 0 0
 # APPLY ASKS AGAIN; YES WRITES THE TYPED BOX TO EVERY SURFACE, A MIXED ONE LEFT AS IT IS; THE WINDOW STAYS OPEN
@@ -112,7 +114,7 @@ wait 300
 state
 expect-dialog Water Options (AvPx)
 expect-field waterfours 300 0 50 0|300 0 0 0
-expect-field dialogtext 300|100|mixed|100|100|800|100|0
+expect-field dialogtext 300|100|mixed|100|100|800|100|0|0|0|0|120 170 255|15|6000
 expect-status All 2 water surfaces applied (Ctrl+Z takes it back): the quad size 300 mm
 expect-field-has dialoglabels Applied to all 2: Close keeps it
 expect-field-has watergrid all: 1 square 300

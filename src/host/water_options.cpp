@@ -2,6 +2,7 @@
 // "AVP_OpenInteng's own code".
 
 #include <windows.h>
+#include <commdlg.h>   // ChooseColorW: the tint's Pick... (added 2026-12-05 for the AvP port)
 
 #include <stdint.h>
 
@@ -23,6 +24,7 @@ namespace
 	int32_t const kPickAnswer = 10;    // the window's "Pick texture..." (inteng's answers are 1 to 3: dialog_box.h)
 	int32_t const kApplyAnswer = 11;   // its "Apply", and Return's (added 2026-12-04 for the AvP port): written, and the window closes; a refusal keeps it open, saying why in it
 	int32_t const kDefaultsAnswer = 12; // its "Defaults" (added 2026-12-04 for the AvP port): the defaults typed into the boxes, nothing written; the window opens again
+	int32_t const kPickTintAnswer = 13; // the tint's "Pick..." (added 2026-12-05 for the AvP port): Windows' own colour picker, into the tint's box; the window opens again
 
 	std::string said;
 
@@ -52,26 +54,54 @@ namespace
 		char const *words;
 		char const *unit;
 		int32_t least, most, stock;
+		size_t at;   // its place among the surface's numbers (water_gizmo.h kWaterNumbers; added 2026-12-05 for the AvP port)
 	};
 
-	NumberBox const kBoxes[kWaterNumbers] =
+	// THE NUMBER BOXES, in the window's order (added 2026-12-05 for the AvP port: the wind's three after the first eight, and the view distance last, in the
+	// Water colour group). kWindBoxesEnd is where the colour's own two boxes (its tint and its amount) come, among the window's typed boxes
+	size_t const kNumberBoxes = 12;
+	size_t const kWindBoxesEnd = 11;
+
+	NumberBox const kBoxes[kNumberBoxes] =
 	{
-		{ "the quad size", "Quad size (mm)", " mm", host::kWaterLeastQuad, host::kWaterMostQuad, host::kWaterStockQuad },
-		{ "the ripple spread", "Ripple spread (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
-		{ "the ripple fade", "Ripple fade (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
-		{ "the swell speed", "Swell speed (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
+		{ "the quad size", "Quad size (mm)", " mm", host::kWaterLeastQuad, host::kWaterMostQuad, host::kWaterStockQuad, 0 },
+		{ "the ripple spread", "Ripple spread (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent, 1 },
+		{ "the ripple fade", "Ripple fade (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent, 2 },
+		{ "the swell speed", "Swell speed (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent, 3 },
 		// version 3's (added 2026-12-04 for the AvP port): how high its waves and rings stand, from shallow to huge, 100 as stock's
-		{ "the height", "Height (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
+		{ "the height", "Height (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent, 4 },
 		// layout 4's (added 2026-12-05 for the AvP port): how far below the surface a trough may go, the game's own default and bounds
-		{ "the floor", "Floor depth (mm)", " mm", AvPxRules::kWaterLeastFloor, AvPxRules::kWaterMostFloor, AvPxRules::kWaterFloorDepth },
+		{ "the floor", "Floor depth (mm)", " mm", AvPxRules::kWaterLeastFloor, AvPxRules::kWaterMostFloor, AvPxRules::kWaterFloorDepth, 5 },
 		// layout 5's (added 2026-12-05 for the AvP port): its waves' and rings' shape, the game's own bounds. Sharpness: their sine to this power, in percent
 		// (100 the sine itself, below rounder, above sharper); ring edge: how much each ring eases to nothing at its rim (0 none, 100 fully)
-		{ "the sharpness", "Sharpness (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent },
-		{ "the ring edge", "Ring edge (%)", "%", 0, AvPxRules::kWaterMostRingEdge, 0 },
+		{ "the sharpness", "Sharpness (%)", "%", host::kWaterLeastPercent, host::kWaterMostPercent, kStockPercent, 6 },
+		{ "the ring edge", "Ring edge (%)", "%", 0, AvPxRules::kWaterMostRingEdge, 0, 7 },
+		// layout 6's WIND (added 2026-12-05 for the AvP port), the game's own bounds: the way it blows toward, in degrees from +z toward +x; its strength,
+		// 0 for the game's own wind (none of its own); its sea's size (its rise in tens of mm at strength 100; 0 the sea as it was)
+		{ "the wind's direction", "Wind toward (deg)", " degrees", 0, AvPxRules::kWaterMostWindDirection, 0, 8 },
+		{ "the wind's strength", "Wind strength", "", 0, AvPxRules::kWaterMostWindStrength, 0, 9 },
+		{ "the sea's size", "Sea size", "", 0, AvPxRules::kWaterMostWindSize, 0, 10 },
+		// layout 6's VIEW DISTANCE (added 2026-12-05 for the AvP port): how far one sees under it, in mm, the game's own default and bounds
+		{ "the view distance", "View distance (mm)", " mm", AvPxRules::kWaterLeastViewDistance, AvPxRules::kWaterMostViewDistance, AvPxRules::kWaterViewDistance, 14 },
 	};
 
 	char const kTitle[] = "Water Options (AvPx)";   // the window's title, by which WaterOptions_TypedFloor knows it is the one open (added 2026-12-05)
 	size_t const kFloorBox = 5;                      // the Floor box's place among the boxes (added 2026-12-05 for the AvP port)
+
+	// THE WATER'S COLOUR (AVPXWATR layout 6, avpx_water.h WaterColour; added 2026-12-05 for the AvP port): its three numbers' places among the surface's,
+	// and the window's TYPED BOXES in their order: the first 11 number boxes, the tint (R G B), its amount, then the view distance. When the window opens
+	// again it keeps those, then the colour's three ticks, "1" or "0"
+	size_t const kColourFlagsAt = 11, kTintColourAt = 12, kTintAmountAt = 13;
+	size_t const kTintEdit = kWindBoxesEnd, kAmountEdit = kWindBoxesEnd + 1;
+	size_t const kEdits = kNumberBoxes + 2;
+	size_t const kTicks = 3;
+	size_t const kTyped = kEdits + kTicks;
+
+	// A number box's place among the typed boxes: the colour's two come before the last
+	size_t BoxEdit(size_t box)
+	{
+		return box < kWindBoxesEnd ? box : box + 2;
+	}
 
 	// A box's range, as the window shows it beside the box: "100 to 1000, default 500" (the default is stock water's own number: asked 2026-12-04, "I don't see the
 	// defaults", the window's words say "default")
@@ -147,6 +177,124 @@ namespace
 		return WholeNumber(typed, box, value);
 	}
 
+	// THE TINT AS THE WINDOW SHOWS IT (added 2026-12-05 for the AvP port): red, green and blue, "120 170 255"
+	std::string TintWords(host::WaterColour const &c)
+	{
+		return std::to_string((long long)c.red) + " " + std::to_string((long long)c.green) + " " + std::to_string((long long)c.blue);
+	}
+
+	// The tint box's words as a colour: three whole numbers, red, green and blue, each 0 to 255, spaces or commas between and around them; false for
+	// anything else, and c untouched (what is typed is hostile input, Tao 3: at most 32 letters, at most 3 digits a number)
+	bool TintNumbers(std::string const &typed, host::WaterColour *c)
+	{
+		int32_t n[3] = {};
+		size_t count = 0;
+		size_t i = 0;
+
+		if (typed.size() > 32)
+		{
+			return false;
+		}
+
+		while (i < typed.size())
+		{
+			if (typed[i] == ' ' || typed[i] == ',')
+			{
+				i++;
+				continue;
+			}
+
+			if (typed[i] < '0' || typed[i] > '9' || count == 3)
+			{
+				return false;
+			}
+
+			int32_t value = 0;
+			size_t digits = 0;
+
+			while (i < typed.size() && typed[i] >= '0' && typed[i] <= '9')
+			{
+				if (++digits > 3)
+				{
+					return false;
+				}
+
+				value = value * 10 + (typed[i] - '0');
+				i++;
+			}
+
+			if (value > 255)
+			{
+				return false;
+			}
+
+			n[count++] = value;
+		}
+
+		if (count != 3)
+		{
+			return false;
+		}
+
+		c->red = n[0];
+		c->green = n[1];
+		c->blue = n[2];
+		return true;
+	}
+
+	// The amount box's words as a whole number of 0 to 100 percent, spaces around it allowed (here 0 is an amount, not stock's: a tint that doesn't show);
+	// false for anything else
+	bool AmountNumber(std::string const &typed, int32_t *amount)
+	{
+		NumberBox const box = { "the tint amount", "", "%", 0, AvPxRules::kWaterMostTintAmount, AvPxRules::kWaterTintAmount, kTintAmountAt };
+
+		return WholeNumber(typed, box, amount);
+	}
+
+	// THE TINT BY WINDOWS' OWN COLOUR PICKER (ChooseColorW, from the comdlg32 the editor's file pickers use; asked for as "a colour picker", 2026-12-05):
+	// opened on the colour given, and true with the one picked; false when it is closed without one. What comes back is held to 0 to 255 each all the
+	// same (Tao 3)
+	bool PickTint(host::WaterColour *c)
+	{
+		static COLORREF custom[16] = {};   // the picker's own 16 custom colours, kept while the editor runs
+		auto const held = [](int32_t value)
+		{
+			return value < 0 ? 0 : (value > 255 ? 255 : value);
+		};
+		CHOOSECOLORW choose = {};
+
+		choose.lStructSize = sizeof(choose);
+		choose.hwndOwner = editorWindow;
+		choose.rgbResult = RGB(held(c->red), held(c->green), held(c->blue));
+		choose.lpCustColors = custom;
+		choose.Flags = CC_RGBINIT | CC_FULLOPEN;
+
+		if (!ChooseColorW(&choose))
+		{
+			return false;
+		}
+
+		c->red = held((int32_t)GetRValue(choose.rgbResult));
+		c->green = held((int32_t)GetGValue(choose.rgbResult));
+		c->blue = held((int32_t)GetBValue(choose.rgbResult));
+		return true;
+	}
+
+	// A colour in words, for the status line: "the light + its picture + the tint, tint 120 170 255 at 15%"
+	std::string ColourWords(host::WaterColour const &c)
+	{
+		return std::string("the light") + (c.picture ? " + its picture" : "") + (c.behind ? " + what is behind it" : "") + (c.tint ? " + the tint" : "") + ", tint " +
+			TintWords(c) + " at " + std::to_string((long long)c.amount) + "%";
+	}
+
+	// The colour in use of one surface among every surface's numbers (kWaterNumbers a surface)
+	host::WaterColour ColourOf(std::vector<int32_t> const &numbers, size_t surface)
+	{
+		size_t const at = kWaterNumbers * surface;
+
+		return host::WaterColour_InUse(numbers[at + kColourFlagsAt], numbers[at + kTintColourAt], numbers[at + kTintAmountAt]);
+	}
+
 	// WHAT AvPx DRAWS for the selected surface now (water_gizmo.h WaterGizmo_CurrentDrawn), in words: for the status line (one line), or for the window (its two
 	// lines: its squares and tiles, then its waves and rings). False when AvPx doesn't draw it
 	bool DrawnWords(std::string *status, std::string *first, std::string *second)
@@ -202,7 +350,7 @@ bool WaterOptions_TypedFloor(int32_t *floor)
 	{
 		if (c == '|')
 		{
-			if (words.size() > (size_t)kWaterNumbers)
+			if (words.size() > kEdits)
 			{
 				return false;   // more boxes than this window has: not read further
 			}
@@ -215,7 +363,7 @@ bool WaterOptions_TypedFloor(int32_t *floor)
 		}
 	}
 
-	return words.size() == (size_t)kWaterNumbers && WholeNumber(words[kFloorBox], kBoxes[kFloorBox], floor);
+	return words.size() == kEdits && WholeNumber(words[BoxEdit(kFloorBox)], kBoxes[kFloorBox], floor);   // the window's typed boxes (modified 2026-12-05 for the AvP port)
 }
 
 void WaterOptions_Open()
@@ -253,12 +401,21 @@ namespace
 	{
 		std::string words;
 
-		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		for (size_t b = 0; b < kNumberBoxes; b++)
 		{
+			size_t const k = kBoxes[b].at;   // each box by its place among the numbers (modified 2026-12-05 for the AvP port)
+
 			if (write[k])
 			{
-				words += (words.empty() ? "" : ", ") + std::string(kBoxes[k].name) + " " + std::to_string((long long)InUse(numbers[k], kBoxes[k])) + kBoxes[k].unit;
+				words += (words.empty() ? "" : ", ") + std::string(kBoxes[b].name) + " " + std::to_string((long long)InUse(numbers[k], kBoxes[b])) + kBoxes[b].unit;
 			}
+		}
+
+		// and the colour (added 2026-12-05 for the AvP port)
+		if (write[kColourFlagsAt])
+		{
+			words += (words.empty() ? "" : ", ") + std::string("the colour ") +
+				ColourWords(host::WaterColour_InUse(numbers[kColourFlagsAt], numbers[kTintColourAt], numbers[kTintAmountAt]));
 		}
 
 		return words;
@@ -309,29 +466,68 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	bool const waterfall = !fall.empty();
 	size_t const count = every.size() / kWaterNumbers;
 	std::string const countWords = std::to_string((long long)count);
+	// what was typed, when the window opens again: kept only when it is this window's whole set (the typed boxes, then the colour's ticks)
+	bool const keepTyped = typed && typed->size() == kTyped;
 
-	// the boxes as they open: the numbers in use (stock's for a 0); for every surface, the number they all use, or "mixed" where they differ
-	std::vector<std::string> shownText(kWaterNumbers);
+	// the boxes as they open, in the typed boxes' order: the numbers in use (stock's for a 0); for every surface, the number they all use, or "mixed"
+	// where they differ
+	std::vector<std::string> shownText(kEdits);
 
-	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+	for (size_t b = 0; b < kNumberBoxes; b++)
 	{
+		size_t const k = kBoxes[b].at;
+
 		if (sets == Sets::One)
 		{
-			shownText[k] = std::to_string((long long)InUse(own[k], kBoxes[k]));
+			shownText[BoxEdit(b)] = std::to_string((long long)InUse(own[k], kBoxes[b]));
 		}
 		else if (sets == Sets::Every)
 		{
-			int32_t const first = InUse(every[k], kBoxes[k]);
+			int32_t const first = InUse(every[k], kBoxes[b]);
 			bool same = true;
 
 			for (size_t i = 1; i < count; i++)
 			{
-				same = same && InUse(every[kWaterNumbers * i + k], kBoxes[k]) == first;
+				same = same && InUse(every[kWaterNumbers * i + k], kBoxes[b]) == first;
 			}
 
-			shownText[k] = same ? std::to_string((long long)first) : std::string(kMixed);
+			shownText[BoxEdit(b)] = same ? std::to_string((long long)first) : std::string(kMixed);
 		}
 	}
+
+	// THE COLOUR as it opens (added 2026-12-05 for the AvP port): the one AvPx makes of the record's three numbers (avpx_water.h WaterColour_InUse). For
+	// every surface: the one they all have; where they differ, the first one's ticks, and "mixed" in the tint's and the amount's boxes that differ (a colour
+	// changed while one still says so is refused: the whole colour is written to every surface, so each of its parts must be given)
+	host::WaterColour shownColour;
+	bool sameColour = true;
+
+	if (sets == Sets::One)
+	{
+		shownColour = host::WaterColour_InUse(own[kColourFlagsAt], own[kTintColourAt], own[kTintAmountAt]);
+	}
+	else if (sets == Sets::Every)
+	{
+		shownColour = ColourOf(every, 0);
+	}
+
+	if (haveBoxes)
+	{
+		bool sameTint = true, sameAmount = true;
+
+		for (size_t i = 1; sets == Sets::Every && i < count; i++)
+		{
+			host::WaterColour const c = ColourOf(every, i);
+
+			sameTint = sameTint && c.red == shownColour.red && c.green == shownColour.green && c.blue == shownColour.blue;
+			sameAmount = sameAmount && c.amount == shownColour.amount;
+			sameColour = sameColour && host::WaterColour_Same(c, shownColour);
+		}
+
+		shownText[kTintEdit] = sameTint ? TintWords(shownColour) : std::string(kMixed);
+		shownText[kAmountEdit] = sameAmount ? std::to_string((long long)shownColour.amount) : std::string(kMixed);
+	}
+
+	bool const shownTicks[kTicks] = { shownColour.picture, shownColour.behind, shownColour.tint };
 
 	std::string drawnStatus, drawnFirst, drawnSecond;
 
@@ -344,7 +540,7 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		drawnFirst = "Waterfalls have none of these: they are left as they are";
 	}
 
-	host::DialogWidget about, pick, pictureLabel, shown, shownLabel, boxesLabel, defaults, drawn1, drawn2, toldLabel, hint, apply, close;
+	host::DialogWidget about, pick, pictureLabel, shown, shownLabel, boxesLabel, defaults, windGroup, colourGroup, drawn1, drawn2, toldLabel, hint, apply, close;
 	host::DialogFormSpec spec;
 
 	about.type = host::DialogWidgetType::Label;
@@ -384,57 +580,75 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	defaults.answer = kDefaultsAnswer;
 	defaults.box = { 496, 128, 92, 22 };
 	defaults.enabled = haveBoxes;
+	// THE WIND and THE WATER COLOUR, each a group (added 2026-12-05 for the AvP port, asked for as a "Water colour" group of three tick boxes, a colour
+	// picker plus amount for the tint, and a View distance box, and the wind's rows: direction, strength, size)
+	windGroup.type = host::DialogWidgetType::Group;
+	windGroup.text = "Wind on it (strength 0: the game's own wind)";
+	windGroup.box = { 12, 290, 576, 78 };
+	windGroup.enabled = haveBoxes;
+	colourGroup.type = host::DialogWidgetType::Group;
+	colourGroup.text = sets == Sets::Every && !sameColour ? "Water colour (they differ: the first one's shown; a change is written to all)" :
+		"Water colour (the light on it always counts)";
+	colourGroup.box = { 12, 374, 576, 102 };
+	colourGroup.enabled = haveBoxes;
 	// what AvPx draws for the selected surface now, two lines under the boxes; for every surface, that waterfalls are left as they are; else empty
 	drawn1.type = host::DialogWidgetType::Label;
 	drawn1.text = drawnFirst;
-	drawn1.box = { 12, 292, 576, 18 };   // 20 lower for each box since the sixth (the floor, then the sharpness and the ring edge, 2026-12-05), as everything under it
+	drawn1.box = { 12, 484, 576, 18 };   // under the colour group since 2026-12-05 (the wind's rows and the colour's), as everything under it
 	drawn2.type = host::DialogWidgetType::Label;
 	drawn2.text = drawnSecond;
-	drawn2.box = { 12, 312, 576, 18 };
+	drawn2.box = { 12, 504, 576, 18 };
 	// why the window opened again (applied, a refusal, the defaults typed in), under them: the window says it, not the status line alone (asked 2026-12-04: a
 	// second Apply that wrote nothing, its refusal said only on the status line, was taken for Apply not working)
 	toldLabel.type = host::DialogWidgetType::Label;
 	toldLabel.text = told;
-	toldLabel.box = { 12, 336, 576, 18 };
+	toldLabel.box = { 12, 528, 576, 18 };
 	// APPLY writes, and the window stays open; CLOSE only closes it: what was applied stays applied, a number typed and not applied is dropped (asked 2026-12-04:
 	// "apply updates but doesn't close the window ... the other button is "close" not cancel, if applied it's applied"). Beside them, the keys, or why Apply is off
 	hint.type = host::DialogWidgetType::Label;
 	hint.text = sets == Sets::One ? "Enter: Apply (the window stays open). Esc: Close." :
 		sets == Sets::Every ? (count == 1 ? std::string("Enter: Apply to it (asked first). Esc: Close.") : "Enter: Apply to all " + countWords + " (asked first). Esc: Close.") :
 		waterfall ? "Off for a waterfall. Esc: Close." : "Off: no water surface here. Esc: Close.";
-	hint.box = { 12, 370, 360, 18 };
+	hint.box = { 12, 562, 360, 18 };
 	apply.type = host::DialogWidgetType::Button;
 	apply.text = "Apply";
 	apply.answer = kApplyAnswer;
-	apply.box = { 380, 366, 100, 22 };
+	apply.box = { 380, 558, 100, 22 };
 	apply.enabled = haveBoxes;
 	close.type = host::DialogWidgetType::Button;
 	close.text = "Close";
 	close.answer = host::kDialogEscape;
-	close.box = { 488, 366, 100, 22 };
+	close.box = { 488, 558, 100, 22 };
 	spec.title = kTitle;
 	spec.width = 600;
-	spec.height = 400;
+	spec.height = 592;   // 400 until 2026-12-05, when the wind's rows and the colour group came
 	spec.returnAnswer = haveBoxes ? kApplyAnswer : host::kDialogOk;   // Return is Apply while there are boxes to apply, else Ok: the window closes, as Close
 	// THE VIEW STAYS LIVE under it (asked 2026-12-04: "allow mouse to still deform water if window is up (it's small we can see real time effect on the sides)"):
 	// a press in the view outside the window dips the water, and drags the selected surface's handles; nothing else there is pressed (editor_main.cpp
 	// PressForTheLiveView says why)
 	spec.viewStaysLive = true;
-	spec.widgets = { about, pick, pictureLabel, shown, shownLabel, boxesLabel, defaults };
+	spec.widgets = { about, pick, pictureLabel };
 
-	// the eight boxes, a row each: its words, the box, its range (off when there is nothing to set). 20 apart: the fifth is the height (added 2026-12-04
-	// for the AvP port), the sixth the floor, the seventh and eighth the sharpness and the ring edge (added 2026-12-05), which ends above what AvPx draws (292)
-	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+	size_t const shownAt = spec.widgets.size();   // the show switch's place: the only tick that takes effect at once (added 2026-12-05 for the AvP port)
+
+	spec.widgets.push_back(shown);
+	spec.widgets.push_back(shownLabel);
+	spec.widgets.push_back(boxesLabel);
+	spec.widgets.push_back(defaults);
+	spec.widgets.push_back(windGroup);
+	spec.widgets.push_back(colourGroup);
+
+	// one number row: its words, the box, its range (off when there is nothing to set)
+	auto const numberRow = [&spec, typed, keepTyped, &shownText, haveBoxes](size_t b, int32_t y)
 	{
 		host::DialogWidget label, box, range;
-		int32_t const y = 128 + 20 * (int32_t)k;
 
 		label.type = host::DialogWidgetType::Label;
-		label.text = kBoxes[k].words;
+		label.text = kBoxes[b].words;
 		label.box = { 28, y, 150, 18 };
 		label.enabled = haveBoxes;
 		box.type = host::DialogWidgetType::Edit;
-		box.text = typed && typed->size() == (size_t)kWaterNumbers ? (*typed)[k] : shownText[k];
+		box.text = keepTyped ? (*typed)[BoxEdit(b)] : shownText[BoxEdit(b)];
 		box.most = 11;   // the longest whole number a record can hold, -2147483648, shown whole
 		box.box = { 186, y, 70, 18 };
 		box.enabled = haveBoxes;
@@ -442,13 +656,87 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		// have to use tab which sucks"; 250 typed after a click in a box showing 100 made 100250, which Apply refuses)
 		box.takeWhole = true;
 		range.type = host::DialogWidgetType::Label;
-		range.text = RangeWords(kBoxes[k]);
+		range.text = RangeWords(kBoxes[b]);
 		range.box = { 266, y, 220, 18 };
 		range.enabled = haveBoxes;
 		spec.widgets.push_back(label);
 		spec.widgets.push_back(box);
 		spec.widgets.push_back(range);
+	};
+
+	// the first eight, 20 apart: the fifth is the height (added 2026-12-04 for the AvP port), the sixth the floor, the seventh and eighth the sharpness and
+	// the ring edge (added 2026-12-05); then the wind's three in their group (added 2026-12-05)
+	for (size_t b = 0; b < kWindBoxesEnd; b++)
+	{
+		numberRow(b, b < 8 ? 128 + 20 * (int32_t)b : 306 + 20 * (int32_t)(b - 8));
 	}
+
+	// THE COLOUR GROUP (added 2026-12-05 for the AvP port): its three ticks, each with its words beside it; the tint's R G B box, Pick... (Windows' own
+	// colour picker) and its default; the tint's amount; the view distance
+	char const *const tickWords[kTicks] = { "Its picture", "What is behind it", "The tint" };
+	int32_t const tickX[kTicks] = { 28, 188, 368 };
+	size_t tickAt[kTicks] = {};
+
+	for (size_t t = 0; t < kTicks; t++)
+	{
+		host::DialogWidget tick, words;
+
+		tick.type = host::DialogWidgetType::Check;
+		tick.checked = keepTyped ? (*typed)[kEdits + t] == "1" : shownTicks[t];
+		tick.box = { tickX[t], 392, 12, 12 };
+		tick.enabled = haveBoxes;
+		words.type = host::DialogWidgetType::Label;
+		words.text = tickWords[t];
+		words.box = { tickX[t] + 16, 390, 150, 18 };
+		words.enabled = haveBoxes;
+		tickAt[t] = spec.widgets.size();
+		spec.widgets.push_back(tick);
+		spec.widgets.push_back(words);
+	}
+
+	host::DialogWidget tintLabel, tintBox, tintPick, tintRange, amountLabel, amountBox, amountRange;
+
+	tintLabel.type = host::DialogWidgetType::Label;
+	tintLabel.text = "Tint (R G B)";
+	tintLabel.box = { 28, 412, 150, 18 };
+	tintLabel.enabled = haveBoxes;
+	tintBox.type = host::DialogWidgetType::Edit;
+	tintBox.text = keepTyped ? (*typed)[kTintEdit] : shownText[kTintEdit];
+	tintBox.most = 11;   // "255 255 255"
+	tintBox.box = { 186, 412, 90, 18 };
+	tintBox.enabled = haveBoxes;
+	tintBox.takeWhole = true;
+	tintPick.type = host::DialogWidgetType::Button;
+	tintPick.text = "Pick...";
+	tintPick.answer = kPickTintAnswer;
+	tintPick.box = { 284, 410, 70, 22 };
+	tintPick.enabled = haveBoxes;
+	tintRange.type = host::DialogWidgetType::Label;
+	tintRange.text = "default " + TintWords(host::WaterColour());
+	tintRange.box = { 362, 412, 220, 18 };
+	tintRange.enabled = haveBoxes;
+	amountLabel.type = host::DialogWidgetType::Label;
+	amountLabel.text = "Tint amount (%)";
+	amountLabel.box = { 28, 434, 150, 18 };
+	amountLabel.enabled = haveBoxes;
+	amountBox.type = host::DialogWidgetType::Edit;
+	amountBox.text = keepTyped ? (*typed)[kAmountEdit] : shownText[kAmountEdit];
+	amountBox.most = 11;
+	amountBox.box = { 186, 434, 70, 18 };
+	amountBox.enabled = haveBoxes;
+	amountBox.takeWhole = true;
+	amountRange.type = host::DialogWidgetType::Label;
+	amountRange.text = "0 to 100, default " + std::to_string((long long)AvPxRules::kWaterTintAmount);
+	amountRange.box = { 266, 434, 220, 18 };
+	amountRange.enabled = haveBoxes;
+	spec.widgets.push_back(tintLabel);
+	spec.widgets.push_back(tintBox);
+	spec.widgets.push_back(tintPick);
+	spec.widgets.push_back(tintRange);
+	spec.widgets.push_back(amountLabel);
+	spec.widgets.push_back(amountBox);
+	spec.widgets.push_back(amountRange);
+	numberRow(kNumberBoxes - 1, 456);   // the view distance, the group's last
 
 	spec.widgets.push_back(drawn1);
 	spec.widgets.push_back(drawn2);
@@ -457,10 +745,11 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 	spec.widgets.push_back(apply);
 	spec.widgets.push_back(close);
 
-	// a tick or an untick takes effect at once, so the water is seen to go and come back with the window still open
-	spec.onCheck = [](std::vector<host::DialogWidget> &widgets, size_t box)
+	// the show switch's tick or untick takes effect at once, so the water is seen to go and come back with the window still open; the colour's ticks wait for
+	// Apply, as its boxes do (modified 2026-12-05 for the AvP port: only the show switch's place)
+	spec.onCheck = [shownAt](std::vector<host::DialogWidget> &widgets, size_t box)
 	{
-		if (box < widgets.size() && widgets[box].type == host::DialogWidgetType::Check && widgets[box].checked != host::WaterLook_Shown())
+		if (box == shownAt && box < widgets.size() && widgets[box].type == host::DialogWidgetType::Check && widgets[box].checked != host::WaterLook_Shown())
 		{
 			host::WaterLook_SetShown(widgets[box].checked);
 			Say(ShownWords(widgets[box].checked));
@@ -481,10 +770,13 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 	WaterGizmo_ShowGrid(haveBoxes);   // the grid over the selected surface's water, or every surface's, while the window is open (water_gizmo.h)
 
-	host::Dialogs_Form(spec, [sets, own, shownText, every, count](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+	std::vector<size_t> const ticks(tickAt, tickAt + kTicks);
+
+	host::Dialogs_Form(spec, [sets, own, shownText, shownColour, every, count, ticks](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 	{
 		WaterGizmo_ShowGrid(false);   // the window has closed; it is on again if the window opens again below
 
+		// what was typed: the typed boxes in their order, then the colour's three ticks, "1" or "0" (added 2026-12-05 for the AvP port)
 		std::vector<std::string> typedNow;
 
 		for (host::DialogWidget const &w : widgets)
@@ -493,6 +785,11 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			{
 				typedNow.push_back(w.text);
 			}
+		}
+
+		for (size_t const at : ticks)
+		{
+			typedNow.push_back(at < widgets.size() && widgets[at].checked ? "1" : "0");
 		}
 
 		if (answer == kPickAnswer && sets == Sets::Every)
@@ -539,14 +836,44 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			return;
 		}
 
+		// THE TINT'S PICK... (added 2026-12-05 for the AvP port): Windows' own colour picker, opened on the tint as typed (the default when the box holds no
+		// colour); the one picked goes into the box, nothing written until Apply; the window again, the rest as typed
+		if (answer == kPickTintAnswer && sets != Sets::None && typedNow.size() == kTyped)
+		{
+			host::WaterColour c;
+			std::vector<std::string> picked = typedNow;
+
+			TintNumbers(typedNow[kTintEdit], &c);   // c stays the default when the box holds no colour
+
+			if (!PickTint(&c))
+			{
+				OpenWindow(&picked, "No tint picked: the tint is as it was");
+				return;
+			}
+
+			picked[kTintEdit] = TintWords(c);
+			Say("Water Options (AvPx): the tint " + TintWords(c) + " picked: Apply writes it");
+			OpenWindow(&picked, "Tint " + TintWords(c) + " picked: Apply writes it, Close leaves the colour in use");
+			return;
+		}
+
 		// DEFAULTS: the window again with the defaults typed in, and saying so; nothing is written until Apply
 		if (answer == kDefaultsAnswer && sets != Sets::None)
 		{
-			std::vector<std::string> typedDefaults(kWaterNumbers);
+			std::vector<std::string> typedDefaults(kTyped);
+			host::WaterColour const stock;
 
-			for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+			for (size_t b = 0; b < kNumberBoxes; b++)
 			{
-				typedDefaults[k] = std::to_string((long long)kBoxes[k].stock);
+				typedDefaults[BoxEdit(b)] = std::to_string((long long)kBoxes[b].stock);
+			}
+
+			typedDefaults[kTintEdit] = TintWords(stock);   // and the colour's (added 2026-12-05 for the AvP port): all three ticks, the tint 120 170 255 at 15%
+			typedDefaults[kAmountEdit] = std::to_string((long long)stock.amount);
+
+			for (size_t t = 0; t < kTicks; t++)
+			{
+				typedDefaults[kEdits + t] = "1";
 			}
 
 			OpenWindow(&typedDefaults, "Defaults typed in: Apply writes them, Close leaves the numbers in use");
@@ -555,38 +882,86 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 		// APPLY (its button, or Return) writes, and the window opens again at once, showing the numbers in use; a refusal opens it as typed, saying why in it.
 		// CLOSE, Esc, or nothing to set (Return is Ok then) write nothing more: what was applied stays applied (the show tick has taken effect already)
-		if (answer != kApplyAnswer || sets == Sets::None || typedNow.size() != (size_t)kWaterNumbers)
+		if (answer != kApplyAnswer || sets == Sets::None || typedNow.size() != kTyped)
 		{
 			return;
 		}
 
-		std::vector<int32_t> numbers(kWaterNumbers, 0), write(kWaterNumbers, 1);
+		// the numbers to write: the selected surface's own to start with, so a number with no box (or the colour left as it opened) is kept as the record
+		// holds it; write says which are written (for every surface, only those)
+		std::vector<int32_t> numbers = sets == Sets::One ? own : std::vector<int32_t>(kWaterNumbers, 0);
+		std::vector<int32_t> write(kWaterNumbers, 0);
 
-		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		for (size_t b = 0; b < kNumberBoxes; b++)
 		{
+			size_t const e = BoxEdit(b);
+			size_t const k = kBoxes[b].at;
+
 			// for every surface, a box still as it opened (a number they all use, or "mixed") is not written: each keeps its own
-			if (sets == Sets::Every && typedNow[k] == shownText[k])
+			if (sets == Sets::Every && typedNow[e] == shownText[e])
 			{
-				write[k] = 0;
 				continue;
 			}
 
-			if (!ReadBox(typedNow[k], shownText[k], own[k], kBoxes[k], &numbers[k]))
+			if (!ReadBox(typedNow[e], shownText[e], own[k], kBoxes[b], &numbers[k]))
 			{
-				std::string const why = std::string(kBoxes[k].name) + " is " + std::to_string((long long)kBoxes[k].least) + " to " + std::to_string((long long)kBoxes[k].most) +
-					kBoxes[k].unit + ", default " + std::to_string((long long)kBoxes[k].stock);
+				std::string const why = std::string(kBoxes[b].name) + " is " + std::to_string((long long)kBoxes[b].least) + " to " + std::to_string((long long)kBoxes[b].most) +
+					kBoxes[b].unit + ", default " + std::to_string((long long)kBoxes[b].stock);
 
 				Say("Water Options (AvPx): not changed: " + why);
 				OpenWindow(&typedNow, "Not changed: " + why);   // the window again, as typed
 				return;
 			}
+
+			write[k] = 1;
+		}
+
+		// THE COLOUR (added 2026-12-05 for the AvP port): left as it opened (its ticks, its tint's box and its amount's), it is not written, and the record
+		// keeps its three numbers as they are. Changed, the whole colour is read from the window (the tint three numbers of 0 to 255, the amount 0 to 100;
+		// anything else refused in words, as a number box is) and kept as the editor writes it (WaterColour_Kept: SET with its ticks, or 0s for the defaults)
+		bool colourAsOpened = typedNow[kTintEdit] == shownText[kTintEdit] && typedNow[kAmountEdit] == shownText[kAmountEdit];
+		bool const shownTicks[kTicks] = { shownColour.picture, shownColour.behind, shownColour.tint };
+		host::WaterColour typedColour;
+
+		for (size_t t = 0; t < kTicks; t++)
+		{
+			colourAsOpened = colourAsOpened && (typedNow[kEdits + t] == "1") == shownTicks[t];
+		}
+
+		if (!colourAsOpened)
+		{
+			std::string why;
+
+			if (!TintNumbers(typedNow[kTintEdit], &typedColour))
+			{
+				why = "the tint is three numbers, red, green and blue, each 0 to 255, default " + TintWords(host::WaterColour());
+			}
+			else if (!AmountNumber(typedNow[kAmountEdit], &typedColour.amount))
+			{
+				why = "the tint amount is 0 to 100%, default " + std::to_string((long long)AvPxRules::kWaterTintAmount);
+			}
+
+			if (!why.empty())
+			{
+				Say("Water Options (AvPx): not changed: " + why);
+				OpenWindow(&typedNow, "Not changed: " + why);   // the window again, as typed
+				return;
+			}
+
+			typedColour.picture = typedNow[kEdits + 0] == "1";
+			typedColour.behind = typedNow[kEdits + 1] == "1";
+			typedColour.tint = typedNow[kEdits + 2] == "1";
+			host::WaterColour_Kept(typedColour, &numbers[kColourFlagsAt], &numbers[kTintColourAt], &numbers[kTintAmountAt]);
+			write[kColourFlagsAt] = write[kTintColourAt] = write[kTintAmountAt] = 1;
 		}
 
 		// written only when a number IN USE changed (stock's typed for a 0 is no change); stock's is kept as 0, so all of them at stock's is version 1 again
 		bool changed = false;
 
-		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		for (size_t b = 0; b < kNumberBoxes; b++)
 		{
+			size_t const k = kBoxes[b].at;
+
 			if (!write[k])
 			{
 				continue;
@@ -594,15 +969,31 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 			if (sets == Sets::One)
 			{
-				changed = changed || InUse(numbers[k], kBoxes[k]) != InUse(own[k], kBoxes[k]);
+				changed = changed || InUse(numbers[k], kBoxes[b]) != InUse(own[k], kBoxes[b]);
 			}
 
 			for (size_t i = 0; sets == Sets::Every && i < count; i++)
 			{
-				changed = changed || InUse(numbers[k], kBoxes[k]) != InUse(every[kWaterNumbers * i + k], kBoxes[k]);
+				changed = changed || InUse(numbers[k], kBoxes[b]) != InUse(every[kWaterNumbers * i + k], kBoxes[b]);
 			}
 
-			numbers[k] = Kept(numbers[k], kBoxes[k]);
+			numbers[k] = Kept(numbers[k], kBoxes[b]);
+		}
+
+		// and the colour IN USE (added 2026-12-05 for the AvP port)
+		if (write[kColourFlagsAt])
+		{
+			host::WaterColour const now = host::WaterColour_InUse(numbers[kColourFlagsAt], numbers[kTintColourAt], numbers[kTintAmountAt]);
+
+			if (sets == Sets::One)
+			{
+				changed = changed || !host::WaterColour_Same(now, host::WaterColour_InUse(own[kColourFlagsAt], own[kTintColourAt], own[kTintAmountAt]));
+			}
+
+			for (size_t i = 0; sets == Sets::Every && i < count; i++)
+			{
+				changed = changed || !host::WaterColour_Same(now, ColourOf(every, i));
+			}
 		}
 
 		if (sets == Sets::Every)

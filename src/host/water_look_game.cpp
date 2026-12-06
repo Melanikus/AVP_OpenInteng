@@ -108,7 +108,10 @@ void host::WaterLookGame_Held(std::vector<WaterLookGameSurface> *surfaces, int32
 		AvPxWaterSurface const &surface = AvPxWaterSurfaces[s];
 
 		surfaces->push_back(WaterLookGameSurface{ surface.xMin, surface.zMin, surface.xMax, surface.zMax, surface.y, surface.rippleSpread, surface.rippleFade,
-			surface.square, surface.tilesX, surface.tilesZ, surface.swellSpeed });
+			surface.square, surface.tilesX, surface.tilesZ, surface.swellSpeed,
+			// and layout 6's, as AvPx holds them (added 2026-12-05 for the AvP port)
+			surface.windDirection, surface.windStrength, surface.windSize, surface.colourFromPicture, surface.colourFromBehind, surface.colourFromTint,
+			surface.tintRed, surface.tintGreen, surface.tintBlue, surface.tintAmount, surface.viewDistance });
 	}
 
 	*falls = AvPxFallCount;

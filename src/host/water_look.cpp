@@ -346,6 +346,21 @@ void host::WaterLook_StateLine()
 
 	StateLine_Add("waterheld", drawnAs);
 
+	// watersix (added 2026-12-05 for the AvP port): AVPXWATR layout 6 as AvPx holds it for each surface, in its order, so a scenario sees what the game itself
+	// read of what the editor wrote: "<n> | wind T S Z colour P B C tint R G B at A view V | ..." (its wind toward T at strength S, its sea's size Z; 1 or 0
+	// for its picture, what is behind it and the tint; the tint and its amount in percent; the view distance in millimetres)
+	std::string six = std::to_string((long long)held.size());
+
+	for (WaterLookGameSurface const &s : held)
+	{
+		six += " | wind " + std::to_string((long long)s.windDirection) + " " + std::to_string((long long)s.windStrength) + " " + std::to_string((long long)s.windSize) +
+			" colour " + (s.colourFromPicture ? "1" : "0") + " " + (s.colourFromBehind ? "1" : "0") + " " + (s.colourFromTint ? "1" : "0") + " tint " +
+			std::to_string((long long)s.tintRed) + " " + std::to_string((long long)s.tintGreen) + " " + std::to_string((long long)s.tintBlue) + " at " +
+			std::to_string((long long)s.tintAmount) + " view " + std::to_string((long long)s.viewDistance);
+	}
+
+	StateLine_Add("watersix", six);
+
 	// waterswell: the waves' clock over the last stretch of at least a second ("clock C a second", 2048 as the game moves it), then each surface's waves over
 	// that same stretch, at its own pace as AvPx draws them ("| 1: S a second | ..."); "not yet" before the first stretch
 	std::string swell = "not yet";

@@ -47,6 +47,13 @@
 //   its waves' and rings' sine to this power, 25 to 400 percent (100 the sine itself, below rounder and fuller, above narrow peaked crests); and the RING
 //   EDGE (layout 5), how much each ring eases to nothing at its rim, 0 (none: today's crease) to 100 (fully). A layout 4 or 5 surface is left as plain
 //   water (no floor, today's shape) by an AvPx from before it that reads newer layouts.
+//   LAYOUT 6 (added 2026-12-05 for the AvP port; asked for as "a Water colour group with three tick boxes, a colour picker plus amount, and a View
+//   distance box", and the wind's rows): a group WIND ON IT, the surface's own wind toward 0 to 359 degrees, its strength 0 to 100 (0: the game's own
+//   wind) and its sea's size 0 to 1000; and a group WATER COLOUR, three ticks that add up (its picture, what is behind it, the tint; the light on it always
+//   counts), the tint as R G B (each 0 to 255, typed or picked with Windows' own colour picker, Pick...), its amount 0 to 100 percent, and the view
+//   distance under it, 500 to 100000 mm (default 6000). The defaults (every tick, 120 170 255 at 15 percent) are written as 0s, so a surface left at
+//   them keeps the oldest layout that holds the rest. What is typed and what the picker gives are held to their bounds (Tao 3). The window is 592
+//   high since then (400 before): the press tests put the centre ball above it (acceptance-water-options-apply's look).
 #pragma once
 
 #include <stdint.h>

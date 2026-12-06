@@ -16,11 +16,16 @@ namespace host
 	// in percent of stock's, as AvPx holds them (100 by default, 25 to 400: AVPXWATR version 2's; added 2026-12-04 for the AvP port). Added the same day: the
 	// squares it is drawn in (its quad size, or bigger where the level's water together needed fewer tiles), its tiles across and along on the card, and how
 	// fast its waves run, in percent of stock's, as AvPx draws them
+	// Added 2026-12-05 for the AvP port, AVPXWATR layout 6 as AvPx holds it: its own wind (toward, strength, its sea's size; strength 0 is the game's own
+	// wind), what its colour is made of (its picture, what is behind it, the tint), the tint and its amount, and how far one sees under it
 	struct WaterLookGameSurface
 	{
 		int32_t xMin, zMin, xMax, zMax, y;
 		int32_t rippleSpread, rippleFade;
 		int32_t square, tilesX, tilesZ, swellSpeed;
+		int32_t windDirection, windStrength, windSize;
+		bool colourFromPicture, colourFromBehind, colourFromTint;
+		int32_t tintRed, tintGreen, tintBlue, tintAmount, viewDistance;
 	};
 
 	void WaterLookGame_Give(bool shown, bool flat);                        // AvPx's R_SetEditorWater (renderer.h): the editor's water shown or hidden, and flat

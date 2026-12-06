@@ -36,6 +36,14 @@
 //   to 400), and ring_edge, how much each ring eases to nothing at its rim in percent (0 is none; AvPx holds any other from 1 to 100). The other 5 stay
 //   reserved. Written when either isn't 0, or the surface was read from a layout 5 record; else as layout 4, version 3, 2 or 1, as above. An AvPx from
 //   before layout 5 that reads newer layouts draws it with today's shape.
+//   AVPXWATR LAYOUT 6 (added 2026-12-05 for the AvP port; the game's kWaterWindDirectionAt to kWaterViewDistanceAt, avpx_data_rules.h): 232 bytes, layout 5's
+//   224 with its last five reserved numbers now the WIND and the COLOUR, then 8 more bytes. In the body's order: wind_direction (the way it blows toward,
+//   0 to 359 degrees from +z toward +x), wind_strength (0 is no wind of its own: the game's; else 1 to 100), wind_size (its sea's size, 0 to 1000; 0 the sea
+//   as it was), colour_flags (what its colour is made of: 1 its picture, 2 what is behind it, 4 a tint, and 8 SET, always written with the other three; 0 is
+//   all three), tint_colour (0x00RRGGBB), then the 8 more: tint_amount (0 to 100 percent) and view_distance (how far one sees under it, in mm; 0 is
+//   6000; AvPx holds any other from 500 to 100,000). AvPx reads the tint and its amount only with SET, and holds every number within its bounds. Written
+//   when any of them isn't 0, or the surface was read from a layout 6 record; else as layout 5 or older, as above. An AvPx from before layout 6 that reads
+//   newer layouts draws it with the game's wind and today's colour.
 //   THE RECORDS' FUTURE (2026-12-05; the game's avpx_data_rules.h says it whole): an AvPx from then on reads a newer layout for the fields it knows, and
 //   refuses only a breaking number (the version's high 16 bits) it doesn't know. This editor writes only the versions above, so it keeps any other (a
 //   newer layout, any breaking number) as it is: nothing it can't write is lost.
@@ -59,11 +67,13 @@
 #include <string>
 #include <vector>
 
+#include "avpx_data_rules.h"   // the game's own colour defaults and bounds (AvPxRules::kWaterTintRed and the rest), one place for both programs (added 2026-12-05)
+
 class OpenLevelFile;   // src/io/level_file.h
 
 namespace host
 {
-	int32_t const kWaterVersion = 5;   // the newest AVPXWATR this editor reads and writes (versions 1 to 4 too: WHICH VERSION IS WRITTEN, above)
+	int32_t const kWaterVersion = 6;   // the newest AVPXWATR this editor reads and writes (versions 1 to 5 too: WHICH VERSION IS WRITTEN, above; 6 since 2026-12-05)
 	size_t const kWaterTextureBytes = 128;                        // the texture's field: its name (at most 127 letters), a NUL, then zeros
 	size_t const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;   // AVPXWATR version 1, its heading included: 172
 	int32_t const kWaterStockPictures = 5;                        // AvPx's built-in stock water pictures, 1 to 5 (0: the level's own texture)
@@ -76,6 +86,8 @@ namespace host
 	                                                                                        // then the height, then the reserved numbers)
 	size_t const kWaterRecordBytesV3Early = kWaterRecordBytesV2 + 4;   // 192: version 3 as the test editor of 2026-12-04 wrote it (the height, no reserved
 	                                                                    // numbers). Read the same, its reserved numbers 0, and written as 224
+	size_t const kWaterRecordBytesL6 = kWaterRecordBytesV3 + 8;   // AVPXWATR layout 6, its heading included: 232 (layout 5's, then the tint's amount and the
+	                                                              // view distance; added 2026-12-05 for the AvP port)
 	int32_t const kWaterStockQuad = 500;                          // quad size 0: stock water's own 500 units
 	int32_t const kWaterLeastQuad = 100;                          // any other quad size AvPx holds from this to kWaterMostQuad
 	int32_t const kWaterMostQuad = 1000;
@@ -108,7 +120,36 @@ namespace host
 		int32_t sharpness = 0;
 		int32_t ringEdge = 0;
 		bool version5 = false;       // written as layout 5 even with both at 0 (it was read from a layout 5 record); either not 0 is too
+		// Layout 6's wind, colour and view, as the record holds them (in reserved[3] to reserved[7]'s places, which are then 0 and never written, and the 8
+		// bytes after them): 0 for each is the game's own (no wind of its own, the default colour, a 6000 mm view). Added 2026-12-05 for the AvP port
+		int32_t windDirection = 0;   // 0 to 359 degrees, read by AvPx only while the strength isn't 0
+		int32_t windStrength = 0;    // 0: the game's wind; else 1 to 100
+		int32_t windSize = 0;        // its sea's size, 0 to 1000
+		int32_t colourFlags = 0;     // 0: the default colour; else AvPxRules::kWaterColourSet with its boxes (WaterColour_InUse says what AvPx makes of it)
+		int32_t tintColour = 0;      // 0x00RRGGBB, read by AvPx only with SET
+		int32_t tintAmount = 0;      // 0 to 100 percent, read by AvPx only with SET
+		int32_t viewDistance = 0;    // 0: 6000 mm; else 500 to 100,000 mm
+		bool version6 = false;       // written as layout 6 even with all of them at 0 (it was read from a layout 6 record); any not 0 is too
 	};
+
+	// THE WATER'S COLOUR IN USE (layout 6; added 2026-12-05 for the AvP port): what AvPx makes of a record's colour_flags, tint_colour and tint_amount, by the
+	// game's own rule (avpx_data_rules.cpp WaterRecordWhy): 0 is the defaults, all three boxes and the tint 120 170 255 at 15%; boxes without SET can't be
+	// real, so the defaults too; a box past SET is left out; the tint and its amount are read only with SET; a tint whose top byte isn't 0 is the default
+	// tint; an amount past 0 to 100 is held at the bound
+	struct WaterColour
+	{
+		bool picture = true, behind = true, tint = true;   // its own picture, what is behind it as lit, and a tint over it (the light always counts)
+		int32_t red = AvPxRules::kWaterTintRed, green = AvPxRules::kWaterTintGreen, blue = AvPxRules::kWaterTintBlue;   // 0 to 255 each
+		int32_t amount = AvPxRules::kWaterTintAmount;      // 0 to 100 percent
+	};
+
+	WaterColour WaterColour_InUse(int32_t flags, int32_t tint, int32_t amount);
+
+	// The record's three numbers for a colour in use, the way the editor writes them: all three 0 for the defaults (so a surface at them is written as the
+	// oldest layout that holds the rest), else SET with its boxes, its tint as 0x00RRGGBB and its amount. Each number is held to its bounds first (Tao 3)
+	void WaterColour_Kept(WaterColour const &colour, int32_t *flags, int32_t *tint, int32_t *amount);
+
+	bool WaterColour_Same(WaterColour const &a, WaterColour const &b);
 
 	enum class WaterResult
 	{
@@ -139,7 +180,8 @@ namespace host
 	// kWaterStockPictures with no name. (The shortest side the mouse leaves is the handles' own rule.)
 	bool WaterSurface_Usable(WaterSurface const &surface);
 
-	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 5 when it was read from one (version5) or its sharpness or ring
+	// The AVPXWATR version a surface is written as (added 2026-12-04 for the AvP port): 6 when it was read from one (version6) or any of its wind, colour and
+	// view numbers isn't 0 (added 2026-12-05); else 5 when it was read from one (version5) or its sharpness or ring
 	// edge isn't 0 (added 2026-12-05); else 4 when it was read from one (version4) or its floor isn't 0 (added 2026-12-05); else 3 when it was read from one
 	// (version3) or its height isn't 0; else
 	// 2 when it was read from one (version2) or any of its four isn't 0; else 1, the record an AvPx from before version 2 still draws

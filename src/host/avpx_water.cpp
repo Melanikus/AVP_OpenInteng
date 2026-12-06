@@ -104,8 +104,9 @@ namespace host
 
 			// each version is exactly its own size: version 1 is 172 bytes, version 2 is 188 (version 1's, then its four), version 3 is 224 (version 2's, then its
 			// height, then its reserved numbers). A version 3 of 192 bytes, its height and no reserved numbers, is the one the test editor of 2026-12-04 wrote:
-			// read the same (its reserved numbers 0) and written as 224, so a level saved with it keeps its water (AvPx reads both)
-			size_t const exact = version == 1 ? kWaterRecordBytes : (version == 2 ? kWaterRecordBytesV2 : kWaterRecordBytesV3);
+			// read the same (its reserved numbers 0) and written as 224, so a level saved with it keeps its water (AvPx reads both). Layout 6 is 232, layout 5's
+			// and then its 8 more bytes (added 2026-12-05 for the AvP port)
+			size_t const exact = version == 1 ? kWaterRecordBytes : (version == 2 ? kWaterRecordBytesV2 : (version >= 6 ? kWaterRecordBytesL6 : kWaterRecordBytesV3));
 			bool const early3 = version == 3 && b.size() == kWaterRecordBytesV3Early;
 
 			if (b.size() != exact && !early3)
@@ -162,6 +163,25 @@ namespace host
 					s.ringEdge = s.reserved[2];
 					s.reserved[1] = 0;
 					s.reserved[2] = 0;
+				}
+
+				// layout 6 (added 2026-12-05 for the AvP port): its wind and colour in the last five, then the tint's amount and the view distance in its 8 more
+				// bytes, all kept as they are too (AvPx holds each within its bounds)
+				if (version >= 6)
+				{
+					s.windDirection = s.reserved[3];
+					s.windStrength = s.reserved[4];
+					s.windSize = s.reserved[5];
+					s.colourFlags = s.reserved[6];
+					s.tintColour = s.reserved[7];
+					s.tintAmount = WaterIntAt(b, kFourAt + 20 + 4 * kWaterReservedInts);
+					s.viewDistance = WaterIntAt(b, kFourAt + 24 + 4 * kWaterReservedInts);
+					s.version6 = true;
+
+					for (size_t i = 3; i < kWaterReservedInts; i++)
+					{
+						s.reserved[i] = 0;
+					}
 				}
 			}
 
@@ -232,15 +252,24 @@ namespace host
 			{
 				WaterAddInt(&body, s.height);
 
-				// layout 4: the floor depth in the first reserved number's place; layout 5: the sharpness and the ring edge in the next two (added
-				// 2026-12-05 for the AvP port)
+				// layout 4: the floor depth in the first reserved number's place; layout 5: the sharpness and the ring edge in the next two; layout 6: the
+				// wind and the colour in the last five (added 2026-12-05 for the AvP port)
+				int32_t const layout6[kWaterReservedInts] = { 0, 0, 0, s.windDirection, s.windStrength, s.windSize, s.colourFlags, s.tintColour };
+
 				for (size_t i = 0; i < kWaterReservedInts; i++)
 				{
 					int32_t const own = version >= 4 && i == 0 ? s.floorDepth :
-						(version >= 5 && i == 1 ? s.sharpness : (version >= 5 && i == 2 ? s.ringEdge : s.reserved[i]));
+						(version >= 5 && i == 1 ? s.sharpness : (version >= 5 && i == 2 ? s.ringEdge : (version >= 6 && i >= 3 ? layout6[i] : s.reserved[i])));
 
 					WaterAddInt(&body, own);
 				}
+			}
+
+			// layout 6's 8 more bytes: the tint's amount and the view distance (added 2026-12-05 for the AvP port)
+			if (version >= 6)
+			{
+				WaterAddInt(&body, s.tintAmount);
+				WaterAddInt(&body, s.viewDistance);
 			}
 
 			return AvpxData_Record(kWater, body);
@@ -349,6 +378,12 @@ namespace host
 
 	int32_t WaterSurface_WrittenVersion(WaterSurface const &s)
 	{
+		if (s.version6 || s.windDirection != 0 || s.windStrength != 0 || s.windSize != 0 || s.colourFlags != 0 || s.tintColour != 0 || s.tintAmount != 0 ||
+		    s.viewDistance != 0)   // added 2026-12-05 for the AvP port
+		{
+			return 6;
+		}
+
 		if (s.version5 || s.sharpness != 0 || s.ringEdge != 0)   // added 2026-12-05 for the AvP port
 		{
 			return 5;
@@ -365,6 +400,68 @@ namespace host
 		}
 
 		return s.version2 || s.quadSize != 0 || s.rippleSpread != 0 || s.rippleFade != 0 || s.swellSpeed != 0 ? 2 : 1;
+	}
+
+	// THE WATER'S COLOUR IN USE (avpx_water.h; added 2026-12-05 for the AvP port), the game's rule step by step
+	WaterColour WaterColour_InUse(int32_t flags, int32_t tint, int32_t amount)
+	{
+		WaterColour c;
+
+		// 0, or boxes without SET: the defaults, the tint and its amount not read
+		if ((flags & AvPxRules::kWaterColourSet) == 0)
+		{
+			return c;
+		}
+
+		// the three boxes (a box past SET is left out)
+		c.picture = (flags & AvPxRules::kWaterColourFromPicture) != 0;
+		c.behind = (flags & AvPxRules::kWaterColourFromBehind) != 0;
+		c.tint = (flags & AvPxRules::kWaterColourFromTint) != 0;
+
+		// the tint, 0x00RRGGBB; a top byte that isn't 0 is the default tint
+		if (((uint32_t)tint >> 24) == 0)
+		{
+			c.red = (tint >> 16) & 0xFF;
+			c.green = (tint >> 8) & 0xFF;
+			c.blue = tint & 0xFF;
+		}
+
+		// its amount, held from 0 to 100
+		c.amount = amount < 0 ? 0 : (amount > AvPxRules::kWaterMostTintAmount ? AvPxRules::kWaterMostTintAmount : amount);
+		return c;
+	}
+
+	void WaterColour_Kept(WaterColour const &colour, int32_t *flags, int32_t *tint, int32_t *amount)
+	{
+		auto const held = [](int32_t value, int32_t most)
+		{
+			return value < 0 ? 0 : (value > most ? most : value);
+		};
+		WaterColour c = colour;
+
+		c.red = held(c.red, 255);
+		c.green = held(c.green, 255);
+		c.blue = held(c.blue, 255);
+		c.amount = held(c.amount, AvPxRules::kWaterMostTintAmount);
+
+		// the defaults are kept as 0, so a surface at them is written as the oldest layout that holds the rest
+		if (WaterColour_Same(c, WaterColour()))
+		{
+			*flags = 0;
+			*tint = 0;
+			*amount = 0;
+			return;
+		}
+
+		*flags = AvPxRules::kWaterColourSet | (c.picture ? AvPxRules::kWaterColourFromPicture : 0) | (c.behind ? AvPxRules::kWaterColourFromBehind : 0) |
+			(c.tint ? AvPxRules::kWaterColourFromTint : 0);
+		*tint = (c.red << 16) | (c.green << 8) | c.blue;
+		*amount = c.amount;
+	}
+
+	bool WaterColour_Same(WaterColour const &a, WaterColour const &b)
+	{
+		return a.picture == b.picture && a.behind == b.behind && a.tint == b.tint && a.red == b.red && a.green == b.green && a.blue == b.blue && a.amount == b.amount;
 	}
 
 	bool WaterSurfaces_FromImage(std::vector<char> const &image, WaterRead *out)

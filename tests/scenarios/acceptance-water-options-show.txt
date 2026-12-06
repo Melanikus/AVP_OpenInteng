@@ -3,6 +3,8 @@
 # watertiles is what AvPx's own draw put on the card this frame (Vasquez's water_look.h): above 0 with the surface in view and the switch ticked (the positive
 # control: the 0 below then means hidden, not never drawn); "tiles 0 sheets 0" unticked; above 0 again ticked.
 # RED on frost-water-pictures 77480722's exe alone (Vasquez's water drawing not in it): watertiles isn't there.
+# FOUR TICKS since 2026-12-05 (AVPXWATR layout 6's colour after the show switch: its picture, what is behind it, the tint, all ticked at
+# the defaults): the show switch is still the first (click-check 1). Updated 2026-12-05 for the AvP port.
 screen Object Placement
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
@@ -24,7 +26,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-dialog-checks on
+expect-dialog-checks on,on,on,on
 # ITS TICK BOX'S WORDS ARE DRAWN (a tick box draws only its box and its X, dialogs.cpp: its words are a label beside it, as every inteng window has them), and the
 # box is a tick box's own 12 x 12 (red: the words given to the box itself, never drawn, and the box drawn as a long empty frame; Bishop's order, 2026-12-01)
 expect-field-has dialoglabels Show every water surface and waterfall
@@ -63,7 +65,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-dialog-checks off
+expect-dialog-checks off,on,on,on
 click-check 1
 wait 300
 state

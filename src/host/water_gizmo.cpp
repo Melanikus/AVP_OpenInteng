@@ -142,7 +142,22 @@ namespace
 		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture &&
 			a.quadSize == b.quadSize && a.rippleSpread == b.rippleSpread && a.rippleFade == b.rippleFade && a.swellSpeed == b.swellSpeed && a.version2 == b.version2 &&
 			a.height == b.height && a.version3 == b.version3 && a.floorDepth == b.floorDepth && a.version4 == b.version4 && a.sharpness == b.sharpness &&
-			a.ringEdge == b.ringEdge && a.version5 == b.version5;
+			a.ringEdge == b.ringEdge && a.version5 == b.version5 &&
+			a.windDirection == b.windDirection && a.windStrength == b.windStrength && a.windSize == b.windSize && a.colourFlags == b.colourFlags &&   // layout 6's
+			a.tintColour == b.tintColour && a.tintAmount == b.tintAmount && a.viewDistance == b.viewDistance && a.version6 == b.version6;   // (added 2026-12-05)
+	}
+
+	// THE NUMBERS' PLACES (water_gizmo.h kWaterNumbers; added 2026-12-05 for the AvP port): each of a surface's numbers, in the window's order, so every
+	// reader and writer of them goes through this one list
+	void NumberFields(host::WaterSurface &s, int32_t *fields[kWaterNumbers])
+	{
+		int32_t *const all[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height, &s.floorDepth, &s.sharpness, &s.ringEdge,
+			&s.windDirection, &s.windStrength, &s.windSize, &s.colourFlags, &s.tintColour, &s.tintAmount, &s.viewDistance };
+
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		{
+			fields[k] = all[k];
+		}
 	}
 
 	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
@@ -190,6 +205,21 @@ namespace
 		return Look(s) + ", " + (s.textureRepeat == 0 ? std::string("stretched once") : "every " + Metres(s.textureRepeat) + " m");
 	}
 
+	// Layout 6's colour in words, as AvPx takes it (avpx_water.h WaterColour_InUse; added 2026-12-05 for the AvP port): "stock's" for the defaults, else
+	// "the light + its picture + the tint 120 170 255 at 15%"
+	std::string ColourWords(host::WaterSurface const &s)
+	{
+		host::WaterColour const c = host::WaterColour_InUse(s.colourFlags, s.tintColour, s.tintAmount);
+
+		if (host::WaterColour_Same(c, host::WaterColour()))
+		{
+			return "stock's";
+		}
+
+		return std::string("the light") + (c.picture ? " + its picture" : "") + (c.behind ? " + what is behind it" : "") + (c.tint ? " + the tint" : "") + ", tint " +
+			std::to_string((long long)c.red) + " " + std::to_string((long long)c.green) + " " + std::to_string((long long)c.blue) + " at " + std::to_string((long long)c.amount) + "%";
+	}
+
 	// AVPXWATR version 2's four in words, as the status line says them (added 2026-12-04 for the AvP port): 0 is stock water's own
 	std::string FourWords(host::WaterSurface const &s)
 	{
@@ -201,7 +231,11 @@ namespace
 		return one("quad size", s.quadSize, " units") + ", " + one("ripple spread", s.rippleSpread, "%") + ", " + one("ripple fade", s.rippleFade, "%") + ", " +
 			one("swell speed", s.swellSpeed, "%") + ", " + one("height", s.height, "%") +   // and version 3's height (added 2026-12-04 for the AvP port)
 			", " + one("floor", s.floorDepth, " mm below") +                               // and layout 4's floor (added 2026-12-05 for the AvP port)
-			", " + one("sharpness", s.sharpness, "%") + ", " + one("ring edge", s.ringEdge, "%");   // and layout 5's shape (added 2026-12-05 for the AvP port)
+			", " + one("sharpness", s.sharpness, "%") + ", " + one("ring edge", s.ringEdge, "%") +   // and layout 5's shape (added 2026-12-05 for the AvP port)
+			// and layout 6's wind, colour and view, as AvPx takes them (added 2026-12-05 for the AvP port)
+			", wind " + (s.windStrength == 0 ? std::string("the game's") : "toward " + std::to_string((long long)s.windDirection) + " at " +
+				std::to_string((long long)s.windStrength) + ", sea size " + std::to_string((long long)s.windSize)) +
+			", colour " + ColourWords(s) + ", " + one("view", s.viewDistance, " mm");
 	}
 
 	// The record's version flags as the level reads them back once written (avpx_water.h WaterSurface_WrittenVersion): version 3 when the height isn't 0;
@@ -209,10 +243,13 @@ namespace
 	// check that a surface is still as an edit left it (Same) holds (added 2026-12-04 for the AvP port)
 	void VersionAsReadBack(host::WaterSurface *s)
 	{
-		s->version5 = s->sharpness != 0 || s->ringEdge != 0;   // layout 5 when either shape number isn't 0 (added 2026-12-05 for the AvP port)
-		s->version4 = !s->version5 && s->floorDepth != 0;    // layout 4 when the floor isn't 0 (added 2026-12-05 for the AvP port)
-		s->version3 = !s->version5 && !s->version4 && s->height != 0;
-		s->version2 = !s->version5 && !s->version4 && !s->version3 &&
+		// layout 6 when any of its wind, colour and view numbers isn't 0 (added 2026-12-05 for the AvP port)
+		s->version6 = s->windDirection != 0 || s->windStrength != 0 || s->windSize != 0 || s->colourFlags != 0 || s->tintColour != 0 || s->tintAmount != 0 ||
+			s->viewDistance != 0;
+		s->version5 = !s->version6 && (s->sharpness != 0 || s->ringEdge != 0);   // layout 5 when either shape number isn't 0 (added 2026-12-05 for the AvP port)
+		s->version4 = !s->version6 && !s->version5 && s->floorDepth != 0;    // layout 4 when the floor isn't 0 (added 2026-12-05 for the AvP port)
+		s->version3 = !s->version6 && !s->version5 && !s->version4 && s->height != 0;
+		s->version2 = !s->version6 && !s->version5 && !s->version4 && !s->version3 &&
 			(s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
 	}
 
@@ -1176,16 +1213,16 @@ bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers])
 		return false;
 	}
 
-	host::WaterSurface const &s = surfaces[(size_t)current];
+	host::WaterSurface s = surfaces[(size_t)current];   // a copy, read through the one list of places (modified 2026-12-05 for the AvP port)
+	int32_t *fields[kWaterNumbers];
 
-	numbers[0] = s.quadSize;
-	numbers[1] = s.rippleSpread;
-	numbers[2] = s.rippleFade;
-	numbers[3] = s.swellSpeed;
-	numbers[4] = s.height;
-	numbers[5] = s.floorDepth;   // added 2026-12-05 for the AvP port
-	numbers[6] = s.sharpness;    // and layout 5's shape (added 2026-12-05 for the AvP port)
-	numbers[7] = s.ringEdge;
+	NumberFields(s, fields);
+
+	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+	{
+		numbers[k] = *fields[k];
+	}
+
 	return true;
 }
 
@@ -1201,23 +1238,25 @@ bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
 	int32_t const index = current;
 	host::WaterSurface const before = surfaces[(size_t)index];
 
-	if (numbers[0] == before.quadSize && numbers[1] == before.rippleSpread && numbers[2] == before.rippleFade && numbers[3] == before.swellSpeed &&
-	    numbers[4] == before.height && numbers[5] == before.floorDepth && numbers[6] == before.sharpness && numbers[7] == before.ringEdge)
+	// each number set through the one list of places (modified 2026-12-05 for the AvP port)
+	host::WaterSurface made = before;
+	int32_t *fields[kWaterNumbers];
+	bool changed = false;
+
+	NumberFields(made, fields);
+
+	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+	{
+		changed = changed || *fields[k] != numbers[k];
+		*fields[k] = numbers[k];
+	}
+
+	if (!changed)
 	{
 		Say(Name(index) + ": not changed (" + FourWords(before) + ")");
 		return false;
 	}
 
-	host::WaterSurface made = before;
-
-	made.quadSize = numbers[0];
-	made.rippleSpread = numbers[1];
-	made.rippleFade = numbers[2];
-	made.swellSpeed = numbers[3];
-	made.height = numbers[4];
-	made.floorDepth = numbers[5];
-	made.sharpness = numbers[6];
-	made.ringEdge = numbers[7];
 	VersionAsReadBack(&made);
 
 	std::vector<host::WaterSurface> all = surfaces;
@@ -1248,16 +1287,16 @@ bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers)
 		return false;
 	}
 
-	for (host::WaterSurface const &s : surfaces)
+	for (host::WaterSurface s : surfaces)   // a copy, read through the one list of places (modified 2026-12-05 for the AvP port)
 	{
-		numbers->push_back(s.quadSize);
-		numbers->push_back(s.rippleSpread);
-		numbers->push_back(s.rippleFade);
-		numbers->push_back(s.swellSpeed);
-		numbers->push_back(s.height);
-		numbers->push_back(s.floorDepth);
-		numbers->push_back(s.sharpness);
-		numbers->push_back(s.ringEdge);
+		int32_t *fields[kWaterNumbers];
+
+		NumberFields(s, fields);
+
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		{
+			numbers->push_back(*fields[k]);
+		}
 	}
 
 	return true;
@@ -1278,7 +1317,9 @@ bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const
 
 	for (host::WaterSurface &s : made)
 	{
-		int32_t *const fields[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height, &s.floorDepth, &s.sharpness, &s.ringEdge };
+		int32_t *fields[kWaterNumbers];
+
+		NumberFields(s, fields);   // the one list of places (modified 2026-12-05 for the AvP port)
 
 		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
 		{
