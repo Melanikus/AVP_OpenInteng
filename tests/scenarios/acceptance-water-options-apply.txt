@@ -36,6 +36,11 @@
 # VERSION 4 since 2026-12-05 (a surface Create makes has a floor, AVPXWATR layout 4, so the editor writes it as layout 4, the oldest that holds it,
 # where it wrote version 1, or 2 with one of the four): every waterfour says version 4. Updated 2026-12-05 for the AvP port.
 # A surface Create makes has a floor of 600 since 2026-12-05 (|600|100|0 for it); Defaults still types AvPx's 800 in. Updated 2026-12-05 for the AvP port.
+# THE FIRST PRESS IS CHECKED BY ITS DIP (changed 2026-12-05 for the AvP port): the last dip the editor made (waterrippled) is none before it and
+# a dip after it. It was read as a ring still moving, and that was a race: a ring at stock's pace lives about 2 seconds (height 100, fading 49 a
+# second), the press itself takes about 1.5 and the picture after it about 0.4, so the read came 1.91 to 1.99 seconds after the press in four
+# runs (the ring 1 to 5 high) and at 2.02 in the fifth, which found it gone (waterdip "gone after 2023 ms; last seen after 1574 ms"). The
+# second press keeps the moving check: at the numbers applied the ring fades half as fast and lives about 4 seconds.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -65,8 +70,9 @@ expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 # A RING AT STOCK'S PACE: a press on the surface's centre ball, a ring at its middle
 expect-field-has watercurrent 1:
 expect-field waterripples moving 0
+expect-field waterrippled none
 drag-gizmo centre ball 0 0
-expect-field waterripples moving 1
+expect-field-has waterrippled dip
 wait 1000
 state
 expect-field-has watercurrent 1:
