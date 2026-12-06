@@ -65,6 +65,7 @@
 #include "fast_random.h"
 #include "echo_sense.h"
 #include "sun_light.h"
+#include "level_sky.h"
 
 // 3dc/avp/win95/winmain.cpp
 BOOL KeepMainRifFile = FALSE;
