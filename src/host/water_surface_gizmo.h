@@ -150,6 +150,23 @@ namespace host
 	// (kPickMostPlace), or no number at all, gives false and writes nothing: no surface is made out there
 	bool WaterGizmo_LookDownFrom(double const middle[3], int32_t eyeY, int32_t lookFrom[3]);
 
+	// NEVER ON ANOTHER ONE (Create; added 2026-12-05 for the AvP port, a sum of its own since 2026-12-06 so a test can reach it). Two surfaces made from one view
+	// came out the same, and two over one floor at one height, one on the other, so a click couldn't tell them apart and the game drew both in one place. So
+	// while a surface whose box overlaps the new one's lies within apart of its height, the new one goes apart under it (y is down). Each move only takes it
+	// lower, and never twice under the same one, so it ends within as many rounds as there are surfaces. Worked in 64 bits: a surface read from a file may
+	// hold any height, and apart under it must not wrap round. made and others are as AvPx draws them, inside the level's box; *under is an index of others.
+	// With haveLevel, levelTop and levelBottom are the whole level's highest and lowest y: AvPx draws no surface above or below them (its own rule for a
+	// record), so a height there isn't made either
+	enum class WaterUnder : uint8_t
+	{
+		Made,               // *y is its height, and *under the last surface it went under, or -1 for none
+		PastTheFarthest,    // apart under *under is past the farthest place AvPx holds (kWaterMostPlace): *y is left as made's
+		OutsideTheLevel,    // its height *y is above or below the whole level; *under as for Made
+	};
+
+	WaterUnder WaterGizmo_UnderTheOthers(WaterSurface const &made, std::vector<WaterSurface> const &others, int32_t apart, bool haveLevel, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, int32_t *under);
+
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry, right now
 	// the diamond only moves the plane horizontally never vertically"; 1 m above it since his look, below). The height a dragged surface takes from what the mouse is over, in the world's millimetres:
 	// a MODULE's face (level geometry: moduleHit; an object or nothing gives none) that is a FLOOR, its normal turned toward the camera and within 45 degrees of up

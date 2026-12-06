@@ -793,6 +793,55 @@ namespace host
 		return true;
 	}
 
+	// NEVER ON ANOTHER ONE (water_surface_gizmo.h). Added 2026-12-05 for the AvP port, in Create; a sum of its own since 2026-12-06
+	WaterUnder WaterGizmo_UnderTheOthers(WaterSurface const &made, std::vector<WaterSurface> const &others, int32_t apart, bool haveLevel, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, int32_t *under)
+	{
+		int64_t madeY = made.y;
+		int32_t last = -1;
+
+		for (size_t round = 0; round <= others.size(); round++)
+		{
+			bool moved = false;
+
+			for (size_t i = 0; i < others.size(); i++)
+			{
+				WaterSurface const &other = others[i];
+				int64_t const off = (int64_t)other.y - madeY;
+
+				if (other.xMin < made.xMax && other.xMax > made.xMin && other.zMin < made.zMax && other.zMax > made.zMin && off > -(int64_t)apart && off < (int64_t)apart)
+				{
+					madeY = (int64_t)other.y + apart;
+					last = (int32_t)i;
+					moved = true;
+				}
+			}
+
+			if (!moved)
+			{
+				break;
+			}
+		}
+
+		*under = last;
+		*y = made.y;
+
+		if (madeY > (int64_t)kWaterMostPlace)
+		{
+			return WaterUnder::PastTheFarthest;
+		}
+
+		*y = (int32_t)madeY;
+
+		// AvPx's own rule for a record: a surface above the level's top or below its bottom isn't drawn (y is down)
+		if (haveLevel && (madeY < (int64_t)levelTop || madeY > (int64_t)levelBottom))
+		{
+			return WaterUnder::OutsideTheLevel;
+		}
+
+		return WaterUnder::Made;
+	}
+
 	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01 by Melanikus (Vasquez), the owner's ask through Bishop
 	bool WaterGizmo_IsFloor(bool moduleHit, int32_t const hitPoint[3], int32_t const hitNormal[3], double const cameraPlace[3])
 	{

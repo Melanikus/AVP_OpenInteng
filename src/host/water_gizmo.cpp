@@ -633,45 +633,33 @@ void WaterGizmo_Create()
 	made.floorDepth = 600;
 	made = Trimmed(made);   // inside the level's box, as AvPx draws it
 
-	// never on another one (added 2026-12-05 for the AvP port): two made from one view came out the same, and two over one floor at one height, one on the
-	// other, so a click couldn't tell them apart and the game drew both in one place. While a surface whose box, as AvPx draws it, overlaps this one's lies
-	// within 100 of its height, this one goes 100 under it (y is down). Each move only takes it lower, and never twice under the same one, so it ends within
-	// as many rounds as there are surfaces. Worked in 64 bits: a surface read from a file may hold any height, and 100 under it must not wrap round
-	int64_t const apart = host::WaterGizmo_FileStep(100.0, Scale());
-	int64_t const madeAt = made.y;
-	int64_t madeY = made.y;
-	int32_t under = -1;
+	// never on another one, 100 under one it would lie on, and never above or below the whole level (water_surface_gizmo.h WaterGizmo_UnderTheOthers): the
+	// others as AvPx draws them, inside the level's box, in the file's order, so an index of them is an index of surfaces
+	std::vector<host::WaterSurface> others;
 
-	for (size_t round = 0; round <= surfaces.size(); round++)
+	for (host::WaterSurface const &s : surfaces)
 	{
-		bool moved = false;
-
-		for (size_t i = 0; i < surfaces.size(); i++)
-		{
-			host::WaterSurface const other = Trimmed(surfaces[i]);
-			int64_t const off = (int64_t)other.y - madeY;
-
-			if (other.xMin < made.xMax && other.xMax > made.xMin && other.zMin < made.zMax && other.zMax > made.zMin && off > -apart && off < apart)
-			{
-				madeY = (int64_t)other.y + apart;
-				under = (int32_t)i;
-				moved = true;
-			}
-		}
-
-		if (!moved)
-		{
-			break;
-		}
+		others.push_back(Trimmed(s));
 	}
 
-	if (madeY > (int64_t)host::kWaterMostPlace)
+	int32_t const madeAt = made.y;
+	int32_t madeY = made.y, under = -1;
+	host::WaterUnder const placed = host::WaterGizmo_UnderTheOthers(made, others, host::WaterGizmo_FileStep(100.0, Scale()), haveBox, lo[1], hi[1], &madeY, &under);
+
+	if (placed == host::WaterUnder::PastTheFarthest)
 	{
 		Say(std::string(what) + ": not made: 100 under " + Name(under) + ", which it would overlap, is past the farthest place AvPx holds");
 		return;
 	}
 
-	made.y = (int32_t)madeY;
+	if (placed == host::WaterUnder::OutsideTheLevel)
+	{
+		Say(std::string(what) + ": not made: at y " + std::to_string(madeY) + (under >= 0 ? ", 100 under " + Name(under) + ", which it would overlap," : std::string()) +
+			" it is above or below the whole level (y " + std::to_string(lo[1]) + " to " + std::to_string(hi[1]) + "), where AvPx draws no surface");
+		return;
+	}
+
+	made.y = madeY;
 
 	if (!host::WaterSurface_Usable(made))
 	{
@@ -692,7 +680,7 @@ void WaterGizmo_Create()
 	undoReady = false;
 	last = "made";
 	Say(Name(current) + " made ahead of the view" + (onAFloor ? std::string(", a crouched eye's height over the floor there") : std::string())
-		+ (under >= 0 ? ", " + std::to_string(madeY - madeAt) + " under " + Name(under) + ", which it overlaps," : std::string()) + " (" + Words(made) + ", "
+		+ (under >= 0 ? ", " + std::to_string((int64_t)madeY - madeAt) + " under " + Name(under) + ", which it overlaps," : std::string()) + " (" + Words(made) + ", "
 		+ LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
 		"height), its centre ball to slide it; Object > Edit picks its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
 	OpenPicturePick(current, nullptr);   // and its picture, picked at once by seeing the pictures (the owner, 2026-11-30 and 2026-12-01)
