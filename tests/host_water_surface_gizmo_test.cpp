@@ -321,7 +321,7 @@ int main()
 		Check(host::WaterGizmo_UnderTheOthers(made, { Surface(2000, -1000, 3000, 1000, 0) }, 100, true, -5000, 5000, &y, &under) == host::WaterUnder::Made &&
 			y == 0 && under == -1, "one beside it, only touching its side, at its height: left where it is");
 		Check(host::WaterGizmo_UnderTheOthers(made, { Surface(-1000, -1000, 1000, 1000, 150), Surface(-1000, -1000, 1000, 1000, 50) }, 100, true, -5000, 5000, &y,
-			&under) == host::WaterUnder::Made && y == 250 && under == 0, "two, 50 and 150 under it: under the first, then under the second, 100 under that");
+			&under) == host::WaterUnder::Made && y == 250 && under == 0, "two, 150 then 50 under it: under the 50 one first (to 150), then under the 150 one, 100 under that");
 		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, host::kWaterMostPlace - 50), { Surface(-1000, -1000, 1000, 1000, host::kWaterMostPlace -
 			40) }, 100, false, 0, 0, &y, &under) == host::WaterUnder::PastTheFarthest && y == host::kWaterMostPlace - 50 && under == 0,
 			"100 under one at the farthest place AvPx holds: refused, its height left");

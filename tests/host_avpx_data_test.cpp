@@ -1176,12 +1176,13 @@ static void TheWaterLayout6()
 	printf("AVPXWATR LAYOUT 6: THE WIND, THE COLOUR, THE VIEW\n");
 
 	// layout 6 as AvPx reads it: version 2's 188 bytes and its four, then the height 300, the floor 900, the sharpness 200 and the ring edge 40, then the
-	// wind toward 135 at strength 40 with its sea's size 500, the colour (SET, its picture and the tint), the tint 0x00102030, its amount 60 and the view 9000
+	// wind toward 135 at strength 45 with its sea's size 500, the colour (SET, its picture and the tint), the tint 0x00102030, its amount 60 and the view 9000.
+	// Each of those numbers is one of its own, so two numbers in each other's place can't pass
 	Bytes body = WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200);
 
 	body[0] = 6;   // its version, the body's first number
 
-	for (int32_t const v : { 300, 900, 200, 40, 135, 40, 500, 8 | 1 | 4, 0x00102030, 60, 9000 })
+	for (int32_t const v : { 300, 900, 200, 40, 135, 45, 500, 8 | 1 | 4, 0x00102030, 60, 9000 })
 	{
 		AddInt(&body, v);
 	}
@@ -1194,14 +1195,41 @@ static void TheWaterLayout6()
 
 	Check(l6.size() == host::kWaterRecordBytesL6 && host::kWaterRecordBytesL6 == 232 && (size_t)AvPxRules::kWaterBodyBytesL6 + 12 == host::kWaterRecordBytesL6,
 		"AVPXWATR layout 6 is 232 bytes: layout 5's 224, then the tint's amount and the view distance; the game's 220-byte body and its 12-byte heading");
+
+	// Each number where the game reads it (avpx_data_rules.h, kWaterFloorAt to kWaterViewDistanceAt: places in the body, after the record's 12-byte
+	// heading). The bytes above are laid out by hand, in the order this editor reads and writes them; this ties that order to the game's own, so
+	// two fields swapped in the editor and in this test alike can't pass (added 2026-12-06 for the AvP port, from a review)
+	struct GamePlace
+	{
+		int at;
+		int32_t value;
+		char const *name;
+	};
+
+	GamePlace const places[] = { { AvPxRules::kWaterFloorAt, 900, "floor_depth" }, { AvPxRules::kWaterSharpnessAt, 200, "sharpness" },
+		{ AvPxRules::kWaterRingEdgeAt, 40, "ring_edge" }, { AvPxRules::kWaterWindDirectionAt, 135, "wind_direction" },
+		{ AvPxRules::kWaterWindStrengthAt, 45, "wind_strength" }, { AvPxRules::kWaterWindSizeAt, 500, "wind_size" },
+		{ AvPxRules::kWaterColourFlagsAt, 8 | 1 | 4, "colour_flags" }, { AvPxRules::kWaterTintColourAt, 0x00102030, "tint_colour" },
+		{ AvPxRules::kWaterTintAmountAt, 60, "tint_amount" }, { AvPxRules::kWaterViewDistanceAt, 9000, "view_distance" } };
+	size_t const heading = host::kWaterRecordBytesL6 - (size_t)AvPxRules::kWaterBodyBytesL6;
+
+	Check(heading == 12, "the record's heading is 12 bytes, its name and its size, before the body the game's places count in");
+
+	for (GamePlace const &place : places)
+	{
+		Check(host::WaterIntAt(l6, heading + (size_t)place.at) == place.value, std::string(place.name) + " where the game reads it, byte " +
+			std::to_string(heading + (size_t)place.at) + " of the record");
+	}
+
+	Check((size_t)AvPxRules::kWaterViewDistanceAt + 4 == (size_t)AvPxRules::kWaterBodyBytesL6, "and the view distance is the body's last number");
 	Check(host::kWaterVersion == 6, "the newest this editor reads and writes is layout 6");
 	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.kept.empty(), "a layout 6 surface: read");
 
 	host::WaterSurface const s = read.surfaces.empty() ? host::WaterSurface() : read.surfaces[0];
 
 	Check(s.quadSize == 250 && s.height == 300 && s.floorDepth == 900 && s.sharpness == 200 && s.ringEdge == 40, "the fields before it as written");
-	Check(s.windDirection == 135 && s.windStrength == 40 && s.windSize == 500 && s.colourFlags == (8 | 1 | 4) && s.tintColour == 0x00102030 && s.tintAmount == 60 &&
-		s.viewDistance == 9000 && s.version6, "its wind toward 135 at 40, sea size 500; its colour 13, tint 0x00102030 at 60; its view 9000");
+	Check(s.windDirection == 135 && s.windStrength == 45 && s.windSize == 500 && s.colourFlags == (8 | 1 | 4) && s.tintColour == 0x00102030 && s.tintAmount == 60 &&
+		s.viewDistance == 9000 && s.version6, "its wind toward 135 at 45, sea size 500; its colour 13, tint 0x00102030 at 60; its view 9000");
 
 	bool reservedZero = true;
 
