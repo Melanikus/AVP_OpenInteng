@@ -11,7 +11,8 @@
 # FOURTEEN BOXES AND FOUR TICKS since later that day (AVPXWATR layout 6: the wind's three, then the tint, its amount and the view distance; the
 # colour's three ticks after the show switch): dialogtext ends |0|0|0|120 170 255|15|6000 at the defaults. Updated 2026-12-05 for the AvP port.
 # VERSION 4 since 2026-12-05 (a surface Create makes has a floor, AVPXWATR layout 4, so the editor writes it as layout 4, the oldest that holds it,
-# where it wrote version 1, or 2 with one of the four): every waterfour says version 4. Updated 2026-12-05 for the AvP port.
+# where it wrote version 1, or 2 with one of the four): every waterfour says version 4, but the last: Defaults then Apply writes the floor's default,
+# AvPx's 800, kept as 0 like the rest, so the record is version 1 again. Updated 2026-12-05 for the AvP port.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF
 start-args {datadir}/avp_rifs/Genshd1.RIF
@@ -91,7 +92,7 @@ click-button Apply
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-field waterfour 0 0 0 0 version 4
+expect-field waterfour 0 0 0 0 version 1
 expect-field waterheld 1 | square 500 tiles 1 by 1 swell 100 spread 100 fade 100
 expect-status Water surface 1 applied (Ctrl+Z takes it back): AvPx draws it at squares of 500 mm, 1 x 1 tiles; its waves at 100%, its rings spreading at 100% and fading at 100%
 click-button Close
