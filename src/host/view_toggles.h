@@ -31,9 +31,9 @@
 // - AVPX LIGHTING (ours, asked for 2026-12-06: "we would need to show a shaded Open Inteng view on Strategy > Normal to see the effects"):
 //   Strategy Data > Normal drawn as AvPx draws a level, lit per pixel, with its shadows and the level's own sun: its light, its shadows,
 //   and the star and its beams in the sky. Without it the editor draws every screen with the game's Gouraud lighting, the classic look,
-//   where the sun's pass never runs (d3d_render.cpp, SunIsDrawnThisFrame), so a level's sun showed only as its sky's colour. On as built,
-//   and never saved; turned off, Strategy Data > Normal is drawn as before, one click away: Strategy Data's Level > AvPx lighting, ticked
-//   while on (kAvPxLightingCommand below). It works on that screen alone, in the Polygon
+//   where the sun's pass never runs (d3d_render.cpp, SunIsDrawnThisFrame), so a level's sun showed only as its sky's colour. Off as built
+//   (asked 2026-12-06: "Off at start, tick to see"), and never saved: Strategy Data > Normal opens drawn as before, and one click turns it
+//   on: Strategy Data's Level > AvPx lighting, ticked while on (kAvPxLightingCommand below). It works on that screen alone, in the Polygon
 //   draw mode with the textures on (ViewToggles_AvPxLit), and there it lights the level whatever the Gouraud switch says: the editor starts
 //   with that switch Off (editor_main.cpp, THE FIRST FRAME), and a tick that changed nothing would tell him nothing. The game is asked
 //   through its own LIGHTING and SHADOWS commands (view_toggles_game.cpp), so its own check of the card has the last word: a card that
@@ -109,7 +109,7 @@ namespace host
 		bool headlight;
 		int32_t brightness;
 		bool textured;    // inteng's Textured (true, its start value: set to 1 at 0x54d3a4) or Untextured; works with every draw mode
-		bool avpxLighting;   // ours: Strategy Data > Normal lit as AvPx lights it (AVPX LIGHTING above); on as built, never saved
+		bool avpxLighting;   // ours: Strategy Data > Normal lit as AvPx lights it (AVPX LIGHTING above); off as built, never saved
 	};
 
 	// What the editor's copy of the game can show: what its avpx carries

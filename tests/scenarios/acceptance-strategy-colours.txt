@@ -7,9 +7,6 @@ pictures on
 state
 click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
-# the present view, AvPx lighting off (view_toggles.h, AVPX LIGHTING): these are inteng's own colours, which AvPx lighting shades with the level's light
-click-bar Level > AvPx lighting
-expect-status AvPx lighting: off
 camera -27851 -14055 85500 0 0
 wait 500
 picture 1

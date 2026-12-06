@@ -10,7 +10,7 @@ namespace host
 {
 	ViewToggles ViewToggles_AsBuilt()
 	{
-		ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true, true };
+		ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true, false };
 		return toggles;
 	}
 
