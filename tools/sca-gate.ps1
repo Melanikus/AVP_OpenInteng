@@ -37,8 +37,18 @@ commit; never release around it. If the pin's own snyk.yml can't scan the librar
 "Build the vcpkg libraries" job, or no workflow_dispatch), no run can pass this gate and the release stops: that is the right failure. Move
 the pin to an AvPx commit whose snyk.yml does. Never weaken this gate, and never accept a scan of another commit in place of the pin's.
 
+AND WHAT'S IN THE WAY AT THE PIN (modified 2026-12-06 for the AvP port). AvPx keeps one list of what stops a release, RELEASE-BLOCKERS.md,
+and its own release refuses while anything is on it (AvPx's tools/check-release.ps1, "What's still in the way"). The editor ships AvPx's code
+at the pin, its level reader among it, so the editor's release reads the same list, at the pin: Assert-AvpxNothingInTheWay refuses unless
+the lines under the heading "## What's in the way" are the one line "Nothing.". The rule is AvPx's, word for word: every line under the
+heading that isn't blank counts, to the end of the file; the word is written one way; and a file with no such heading, nothing under it, or
+not there at all is refused, because a file cut short by a mistake would look the same. One list, and the pin decides which version of it.
+So a pin whose list names a hole holds the editor's release back, and the fix is to move the pin to an AvPx commit whose list says Nothing.,
+never to release around it. It is asked once, before anything is built: a commit's files never change, so the draft's job would read the same.
+
 Use: . ./tools/sca-gate.ps1; Assert-AvpxLibraryScan -Repository <owner/name of this repository> -Commit <the 40-letter commit being released>
 It writes what it found and gives back the run it took; any refusal is thrown, as "REFUSED: <why>". tools/sca-gate-test.ps1 is its test.
+Assert-AvpxNothingInTheWay takes the same two, and gives back the pin.
 Works in Windows PowerShell 5.1 and PowerShell 7.
 #>
 
@@ -98,7 +108,8 @@ function ConvertFrom-ScaGateTime([string]$text, [string]$what)
     return $time
 }
 
-function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
+# THE PIN: what avpx/ points at in the commit being released, and that it is AvPx's own repository. Both gates ask it this one way.
+function Get-AvpxPin([string]$Repository, [string]$Commit)
 {
     # What's being released. Both come from GitHub's own settings for the run, but they go into the questions below, so they're checked first
     if ($Repository -cnotmatch '^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}\z')
@@ -135,6 +146,14 @@ function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
     {
         Stop-ScaGate "avpx/ in $Commit is not AvPx's own repository (https://github.com/$($script:AvpxRepository)): $url"
     }
+
+    return $pin
+}
+
+function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
+{
+    # 1. THE PIN
+    $pin = Get-AvpxPin $Repository $Commit
 
     # 2. THE RUNS of AvPx's Snyk workflow on the pin that were started by hand. GitHub is asked for only those, and each one is checked again
     # here all the same: an answer is believed only as far as it is checked
@@ -225,4 +244,90 @@ function Assert-AvpxLibraryScan([string]$Repository, [string]$Commit)
     Write-Host "AvPx's libraries at the pin $pin were scanned in full by run $id, started at $started ($hours hours ago), and every one of its $($jobs.Count) jobs passed: $link"
 
     return [pscustomobject]@{ Pin = $pin; Run = $id; Started = $started; Link = $link }
+}
+
+# What AvPx's RELEASE-BLOCKERS.md says is in the way, by AvPx's own rule (tools/check-release.ps1, "What's still in the way"): every line under
+# the heading "## What's in the way" that isn't blank, to the end of the file. The one line "Nothing." says the way is clear, and gives back no
+# line. A file with no such heading, or nothing under it, is refused.
+function Get-AvpxBlockers([string]$text, [string]$pin)
+{
+    $lines = [string[]]@($text -split "`r?`n")
+    $heading = [array]::IndexOf($lines, "## What's in the way")
+
+    if ($heading -lt 0)
+    {
+        Stop-ScaGate "AvPx's RELEASE-BLOCKERS.md at the pin $pin has no heading called What's in the way, so it can't be read"
+    }
+
+    $underIt = @($lines | Select-Object -Skip ($heading + 1) | Where-Object { $_.Trim() -ne '' })
+
+    if ($underIt.Count -eq 0)
+    {
+        Stop-ScaGate "AvPx's RELEASE-BLOCKERS.md at the pin $pin has nothing under its heading, so nothing says the way is clear"
+    }
+
+    if ($underIt.Count -eq 1 -and $underIt[0].Trim() -ceq 'Nothing.')
+    {
+        return , @()
+    }
+
+    return , $underIt
+}
+
+function Assert-AvpxNothingInTheWay([string]$Repository, [string]$Commit)
+{
+    $pin = Get-AvpxPin $Repository $Commit
+
+    # The file at the pin, from AvPx's own repository: its kind, its encoding, and its text in base64 with the line ends GitHub puts in it
+    # taken out. A file that isn't there is a question GitHub won't answer, so a refusal, as AvPx's own release refuses a missing file.
+    $rows = Get-ScaGateAnswer "what AvPx's RELEASE-BLOCKERS.md says at the pin $pin" "repos/$($script:AvpxRepository)/contents/RELEASE-BLOCKERS.md?ref=$pin" '[.type, .encoding, (.content | gsub("\\s"; ""))] | @tsv' 3
+
+    if ($rows.Count -ne 1)
+    {
+        Stop-ScaGate "GitHub gave $($rows.Count) answers for RELEASE-BLOCKERS.md at the pin $pin, not one"
+    }
+
+    $kind, $encoding, $content = $rows[0]
+
+    if ($kind -cne 'file')
+    {
+        Stop-ScaGate "RELEASE-BLOCKERS.md at the pin $pin is a $kind, not a file"
+    }
+
+    # (GitHub gives a file over 1 MB with no text, encoding none: that is refused here too)
+    if ($encoding -cne 'base64')
+    {
+        Stop-ScaGate "RELEASE-BLOCKERS.md at the pin $pin is not given as base64 (it is $encoding), so it can't be read"
+    }
+
+    if ($content -cnotmatch '^[A-Za-z0-9+/]*={0,2}\z' -or $content.Length % 4 -ne 0)
+    {
+        Stop-ScaGate "RELEASE-BLOCKERS.md at the pin $pin is not base64"
+    }
+
+    # UTF-8, read strictly: a byte that isn't UTF-8 is a refusal, never a character made up in its place. A mark at the start is no text.
+    try
+    {
+        $text = (New-Object System.Text.UTF8Encoding $false, $true).GetString([Convert]::FromBase64String($content)).TrimStart([char]0xFEFF)
+    }
+    catch
+    {
+        Stop-ScaGate "RELEASE-BLOCKERS.md at the pin $pin is not UTF-8 text"
+    }
+
+    $blockers = Get-AvpxBlockers $text $pin
+
+    if ($blockers.Count -gt 0)
+    {
+        foreach ($blocker in $blockers)
+        {
+            Write-Host "In the way at the pin $($pin): $blocker"
+        }
+
+        Stop-ScaGate "AvPx's RELEASE-BLOCKERS.md at the pin $pin still lists something in the way, and the editor ships AvPx's code at the pin. Never release around it: move the pin to an AvPx commit whose list says Nothing."
+    }
+
+    Write-Host "AvPx's RELEASE-BLOCKERS.md at the pin $pin says Nothing. is in the way"
+
+    return $pin
 }
