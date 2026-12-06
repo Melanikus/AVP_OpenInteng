@@ -97,37 +97,37 @@
 #include "echo_sense.h"
 #include "vision.h"
 
-// 3dc/avp/hudson.cpp:5475: return HudsonRunIsOn ? plan.accessPress : kHudsonAccessNone;
+// 3dc/avp/hudson.cpp:5545: return HudsonRunIsOn ? plan.accessPress : kHudsonAccessNone;
 int Hudson_AccessPress()
 {
 	return kHudsonAccessNone;
 }
 
-// 3dc/avp/hudson.cpp:5550: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5620: if (!HudsonRunIsOn)
 void Hudson_AccessRunEnds(const char *howItEnded, bool asAsked)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5480: return HudsonRunIsOn ? plan.accessWaitSeconds : 0;
+// 3dc/avp/hudson.cpp:5550: return HudsonRunIsOn ? plan.accessWaitSeconds : 0;
 int Hudson_AccessWaitSeconds()
 {
 	return 0;
 }
 
-// 3dc/avp/hudson.cpp:4382: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:4452: if (!HudsonRunIsOn)
 void Hudson_AlienStrikes(const STRATEGYBLOCK *alien)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5490: return HudsonRunIsOn ? plan.answerAfterSeconds : 0;
+// 3dc/avp/hudson.cpp:5560: return HudsonRunIsOn ? plan.answerAfterSeconds : 0;
 int Hudson_AnswerAfterSeconds()
 {
 	return 0;
 }
 
-// 3dc/avp/hudson.cpp:5485: return HudsonRunIsOn ? plan.answerPress : kHudsonAnswerNone;
+// 3dc/avp/hudson.cpp:5555: return HudsonRunIsOn ? plan.answerPress : kHudsonAnswerNone;
 int Hudson_AnswerPress()
 {
 	return kHudsonAnswerNone;
@@ -139,276 +139,282 @@ void Hudson_BringTheWindowForward()
 	return;
 }
 
-// 3dc/avp/hudson.cpp:1500: return HudsonRunIsOn ? plan.classSlider : 0;
+// 3dc/avp/hudson.cpp:1537: return HudsonRunIsOn ? plan.classSlider : 0;
 int Hudson_ClassSlider()
 {
 	return 0;
 }
 
-// 3dc/avp/hudson.cpp:5416: return HudsonRunIsOn && plan.customMap[0] && AvP.LevelCompleted;
+// 3dc/avp/hudson.cpp:2177: if (!HudsonRunIsOn || plan.crouchAtSeconds == 0 || levelHasEnded || !playerStatus)
+void Hudson_CrouchInput(void *playerStatus)
+{
+	return;
+}
+
+// 3dc/avp/hudson.cpp:5486: return HudsonRunIsOn && plan.customMap[0] && AvP.LevelCompleted;
 bool Hudson_CustomMapHasEnded()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1429: return HudsonRunIsOn ? customMapPlace : -1;
+// 3dc/avp/hudson.cpp:1466: return HudsonRunIsOn ? customMapPlace : -1;
 int Hudson_CustomMapPlace()
 {
 	return -1;
 }
 
-// 3dc/avp/hudson.cpp:5947: return HudsonRunIsOn ? plan.difficulty : 0;
+// 3dc/avp/hudson.cpp:6017: return HudsonRunIsOn ? plan.difficulty : 0;
 int Hudson_Difficulty()
 {
 	return 0;
 }
 
-// 3dc/avp/hudson.cpp:1424: return HudsonRunIsOn ? environment : -1;
+// 3dc/avp/hudson.cpp:1461: return HudsonRunIsOn ? environment : -1;
 int Hudson_Environment()
 {
 	return -1;
 }
 
-// 3dc/avp/hudson.cpp:5923: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5993: if (!HudsonRunIsOn)
 void Hudson_FilmEnded()
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5904: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5974: if (!HudsonRunIsOn)
 bool Hudson_FilmGoesOn()
 {
 	return true;
 }
 
-// 3dc/avp/hudson.cpp:5892: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5962: if (!HudsonRunIsOn)
 void Hudson_FilmStarts(const char *film)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:2137: if (!HudsonRunIsOn || plan.gunSlot == 0 || levelHasEnded)
+// 3dc/avp/hudson.cpp:2207: if (!HudsonRunIsOn || plan.gunSlot == 0 || levelHasEnded)
 void Hudson_GunInput(void *playerStatus)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:4392: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:4462: if (!HudsonRunIsOn)
 void Hudson_HeWasHit(STRATEGYBLOCK *block, int kind)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5524: return HudsonRunIsOn ? plan.hostOn : "";
+// 3dc/avp/hudson.cpp:5594: return HudsonRunIsOn ? plan.hostOn : "";
 const char *Hudson_HostOnName()
 {
 	return "";
 }
 
-// 3dc/avp/hudson.cpp:5517: return HudsonRunIsOn ? plan.hostRow : kHudsonHostRowNone;
+// 3dc/avp/hudson.cpp:5587: return HudsonRunIsOn ? plan.hostRow : kHudsonHostRowNone;
 int Hudson_HostRow()
 {
 	return kHudsonHostRowNone;
 }
 
-// 3dc/avp/hudson.cpp:5937: return HudsonRunIsOn && plan.siegeRoom[0] != 0;
+// 3dc/avp/hudson.cpp:6007: return HudsonRunIsOn && plan.siegeRoom[0] != 0;
 bool Hudson_IsASiege()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:5529: return HudsonRunIsOn ? plan.joinOn : "";
+// 3dc/avp/hudson.cpp:5599: return HudsonRunIsOn ? plan.joinOn : "";
 const char *Hudson_JoinOnName()
 {
 	return "";
 }
 
-// 3dc/avp/hudson.cpp:5501: return HudsonRunIsOn ? plan.findGames : false;
+// 3dc/avp/hudson.cpp:5571: return HudsonRunIsOn ? plan.findGames : false;
 bool Hudson_JoinsThroughFindGames()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:5720: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5790: if (!HudsonRunIsOn)
 bool Hudson_KeepsStill(STRATEGYBLOCK *block)
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1522: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:1559: if (!HudsonRunIsOn)
 bool Hudson_LampCompareIsDue()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1475: if (!HudsonRunIsOn || customMapPlace < 0)
+// 3dc/avp/hudson.cpp:1512: if (!HudsonRunIsOn || customMapPlace < 0)
 void Hudson_LevelIsStarting()
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:1490: return (HudsonRunIsOn && plan.listPlaceAsked) ? plan.listPlace : -1;
+// 3dc/avp/hudson.cpp:1527: return (HudsonRunIsOn && plan.listPlaceAsked) ? plan.listPlace : -1;
 int Hudson_ListPlace()
 {
 	return -1;
 }
 
-// 3dc/avp/hudson.cpp:5421: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5491: if (!HudsonRunIsOn)
 void Hudson_LooksForThePageAfterAMap(bool thePageIsBack)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:1419: return HudsonRunIsOn ? episode : -1;
+// 3dc/avp/hudson.cpp:1456: return HudsonRunIsOn ? episode : -1;
 int Hudson_MarineEpisode()
 {
 	return -1;
 }
 
-// 3dc/avp/hudson.cpp:2615: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:2685: if (!HudsonRunIsOn)
 void Hudson_MarineLanded(const STRATEGYBLOCK *marine, int fallingSpeed, bool wouldKillHim)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5506: return HudsonRunIsOn ? plan.menuPictures : false;
+// 3dc/avp/hudson.cpp:5576: return HudsonRunIsOn ? plan.menuPictures : false;
 bool Hudson_MenuPictures()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:11547: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:11617: if (!HudsonRunIsOn)
 void Hudson_NetInput(void *playerStatus)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:8574: return HudsonRunIsOn && plan.coop;
+// 3dc/avp/hudson.cpp:8644: return HudsonRunIsOn && plan.coop;
 bool Hudson_NetIsCampaign()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:8810: return HudsonRunIsOn && plan.netMode == kHudsonNetHost;
+// 3dc/avp/hudson.cpp:8880: return HudsonRunIsOn && plan.netMode == kHudsonNetHost;
 bool Hudson_NetIsHost()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:8579: return HudsonRunIsOn && plan.hostile;
+// 3dc/avp/hudson.cpp:8649: return HudsonRunIsOn && plan.hostile;
 bool Hudson_NetIsHostile()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:7242: return HudsonRunIsOn && plan.netMode != kHudsonNetNone;
+// 3dc/avp/hudson.cpp:7312: return HudsonRunIsOn && plan.netMode != kHudsonNetNone;
 bool Hudson_NetIsOn()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:8609: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:8679: if (!HudsonRunIsOn)
 bool Hudson_NetPictureIsDue()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:8596: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:8666: if (!HudsonRunIsOn)
 const char *Hudson_NetPictureKind()
 {
 	return "net";
 }
 
-// 3dc/avp/hudson.cpp:8815: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:8885: if (!HudsonRunIsOn)
 void Hudson_NetSay(const char *stage)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:8630: if (HudsonRunIsOn && plan.netMode != kHudsonNetNone && said < 40)
+// 3dc/avp/hudson.cpp:8700: if (HudsonRunIsOn && plan.netMode != kHudsonNetNone && said < 40)
 void Hudson_NetSayARefusedGhost(int kind, int subtype)
 {
 }
 
-// 3dc/avp/hudson.cpp:11867: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:11937: if (!HudsonRunIsOn)
 void Hudson_NetStopBecause(const char *why)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:8727: if (!HudsonRunIsOn || plan.netMode == kHudsonNetNone)
+// 3dc/avp/hudson.cpp:8797: if (!HudsonRunIsOn || plan.netMode == kHudsonNetNone)
 void Hudson_NetWhileDead(void *playerStatus)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5942: return HudsonRunIsOn && plan.noFriendlyFire;
+// 3dc/avp/hudson.cpp:6012: return HudsonRunIsOn && plan.noFriendlyFire;
 bool Hudson_NoFriendlyFire()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:10769: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:10839: if (!HudsonRunIsOn)
 void Hudson_NoteDamage(STRATEGYBLOCK *target, int ammunition)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5496: return (HudsonRunIsOn && plan.filmMenus) ? plan.pageHoldSeconds : 0;
+// 3dc/avp/hudson.cpp:5566: return (HudsonRunIsOn && plan.filmMenus) ? plan.pageHoldSeconds : 0;
 int Hudson_PageHoldSeconds()
 {
 	return 0;
 }
 
-// 3dc/avp/hudson.cpp:5534: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5604: if (!HudsonRunIsOn)
 void Hudson_PictureThisFrame(const char *name)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:1343: if (!HudsonRunIsOn || plan.windowOnMainScreen)
+// 3dc/avp/hudson.cpp:1362: if (!HudsonRunIsOn || plan.windowOnMainScreen)
 bool Hudson_PlaceTheWindow(int *left, int *top, int *width, int *height)
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1485: return HudsonRunIsOn && plan.playAsAlien;
+// 3dc/avp/hudson.cpp:1522: return HudsonRunIsOn && plan.playAsAlien;
 bool Hudson_PlayAsAlien()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1495: return HudsonRunIsOn && plan.playAsPredator;
+// 3dc/avp/hudson.cpp:1532: return HudsonRunIsOn && plan.playAsPredator;
 bool Hudson_PlayAsPredator()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:7144: if (!HudsonRunIsOn || !plan.play || levelHasEnded)
+// 3dc/avp/hudson.cpp:7214: if (!HudsonRunIsOn || !plan.play || levelHasEnded)
 void Hudson_PlayInput(void *playerStatus)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5882: return HudsonRunIsOn && plan.levelFilms;
+// 3dc/avp/hudson.cpp:5952: return HudsonRunIsOn && plan.levelFilms;
 bool Hudson_PlaysLevelFilms()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:5679: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5749: if (!HudsonRunIsOn)
 void Hudson_PointTheCamera(VECTORCH *place, MATRIXCH *turn)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5959: if (!HudsonRunIsOn || plan.dieAtSeconds == 0)
+// 3dc/avp/hudson.cpp:6029: if (!HudsonRunIsOn || plan.dieAtSeconds == 0)
 bool Hudson_PressesAKeyAfterHeDied()
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1438: if (!HudsonRunIsOn || customMapPlace < 0)
+// 3dc/avp/hudson.cpp:1475: if (!HudsonRunIsOn || customMapPlace < 0)
 void Hudson_ReadTheCustomMapsPage()
 {
 	return;
@@ -420,25 +426,25 @@ bool Hudson_RunFolder(char *folder, size_t size)
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:1536: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:1573: if (!HudsonRunIsOn)
 void Hudson_SaveLampCompareScreen(const char *stage)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:1573: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:1610: if (!HudsonRunIsOn)
 void Hudson_SaveLampCompareSurface(struct IDirect3DTexture9 *surface)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5439: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5509: if (!HudsonRunIsOn)
 void Hudson_SaveThePage(const char *name)
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:1371: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:1408: if (!HudsonRunIsOn)
 void Hudson_SayWhereTheWindowWent()
 {
 	return;
@@ -450,31 +456,31 @@ void Hudson_SayWhichShaderWasCompiled(const char *path)
 	return;
 }
 
-// 3dc/avp/hudson.cpp:4733: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:4803: if (!HudsonRunIsOn)
 void Hudson_SetTheMode()
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:10723: if (!HudsonRunIsOn || !HudsonPlan_PlayersCannotDie(plan) || !player || !damage)
+// 3dc/avp/hudson.cpp:10793: if (!HudsonRunIsOn || !HudsonPlan_PlayersCannotDie(plan) || !player || !damage)
 bool Hudson_SiegeTurnsAwayHit(STRATEGYBLOCK const *player, DAMAGE_PROFILE const *damage, int multiple)
 {
 	return false;
 }
 
-// 3dc/avp/hudson.cpp:5560: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5630: if (!HudsonRunIsOn)
 void Hudson_TakePictureIfDue()
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5866: if (!HudsonRunIsOn)
+// 3dc/avp/hudson.cpp:5936: if (!HudsonRunIsOn)
 void Hudson_TheLevelStartedAgain()
 {
 	return;
 }
 
-// 3dc/avp/hudson.cpp:5512: return HudsonRunIsOn ? plan.yesPage : kHudsonYesPageNone;
+// 3dc/avp/hudson.cpp:5582: return HudsonRunIsOn ? plan.yesPage : kHudsonYesPageNone;
 int Hudson_YesPagePress()
 {
 	return kHudsonYesPageNone;
