@@ -9,9 +9,13 @@
 # - its arrow dragged moves it: AvPx's numbers move with it;
 # - Ctrl+Z takes the move back, and AvPx's numbers with it.
 # RED on ecb6b9c9's exe: watertiles stays 1 after Create (AvPx read the level's water only when it was loaded), and there is no watergame or watersame.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-genshd1): the game's Genshd1 unpacked, plus one water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
 pictures on
 state
 expect-screen Object Placement

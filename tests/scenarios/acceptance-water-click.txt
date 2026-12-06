@@ -11,9 +11,13 @@
 #   tiles and squares from AvPx's own draws: the positive control that the wire is drawn, not only asked for). Its second click dips too.
 # - HIDDEN (Water Options (AvPx)'s switch unticked): the same double click is the pick's, as before: hum3c, and no wire.
 # EXPECTED RED on the base (d3af85f9's exe): the double click gives "Selected: hum3c" and no waterclick field.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-genshd1): the game's Genshd1 unpacked, plus one water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
 pictures on
 state
 expect-screen Object Placement
