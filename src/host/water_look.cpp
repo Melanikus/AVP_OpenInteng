@@ -15,6 +15,7 @@
 #include "level_view.h"        // LevelView_SetAvPxWater: AvPx's water drawn this frame or not
 #include "pick_game.h"         // PickGame_Camera: the camera the frame was drawn with, for the press's line
 #include "state_line.h"
+#include "sun_settings.h"      // SunSettings::kRecordName: the level's own sun's record, AVPXSUNS (avpx/3dc)
 #include "text_scale.h"
 #include "water_surface_gizmo.h"   // WaterGizmo_OnPlane: where the mouse's line meets a flat plane
 #include "water_look.h"
@@ -63,6 +64,10 @@ namespace
 	OpenLevelFile *seenFor = nullptr;
 	unsigned seenChanges = ~0u, seenGeneration = ~0u;
 	std::vector<char> handed;   // the records last handed to AvPx (empty: none yet, or a level without AVPXDATA)
+	// THE LEVEL'S OWN SUN FOLLOWS TOO (added 2026-12-06 for the AvP port; avpx_sun.h): when the level's AVPXSUNS records change, every record is handed
+	// to AvPx's sun to read again (AvPxData_ReadSkyAgain), so a sun chosen in Environment Settings shows at once. Only then: an edit of the water, or
+	// of anything else, leaves the sun as it is, its day running on
+	std::vector<char> handedSun;   // the AVPXSUNS records the sun last read again from (empty: none yet, or a level with no sun of its own)
 
 	void FollowTheEdits()
 	{
@@ -91,10 +96,21 @@ namespace
 		}
 
 		std::vector<char> records;
+		std::vector<char> sun;
 
 		for (host::AvpxRecord const &record : block.records)
 		{
 			records.insert(records.end(), record.bytes.begin(), record.bytes.end());
+
+			if (record.kind == SunSettings::kRecordName)
+			{
+				sun.insert(sun.end(), record.bytes.begin(), record.bytes.end());
+			}
+		}
+
+		if (sun != handedSun && host::WaterLookGame_ReadSkyAgain(records))
+		{
+			handedSun = sun;
 		}
 
 		if (records != handed && host::WaterLookGame_ReadAgain(records))

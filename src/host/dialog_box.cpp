@@ -633,6 +633,42 @@ namespace host
 				return true;
 			}
 
+			// a tab's head: picked among its group's tabs, and the window shows its page (onCheck). A press lands on one part: the page's parts it shows may
+			// lie under the press, and are not pressed by it
+			if (w.type == DialogWidgetType::Tab)
+			{
+				for (DialogWidget &other : widgets)
+				{
+					if (other.type == DialogWidgetType::Tab && other.group == w.group)
+					{
+						other.checked = false;
+					}
+				}
+
+				w.checked = true;
+
+				if (checkHook)
+				{
+					checkHook(widgets, i);
+					CutPathsShown(&widgets);
+				}
+
+				// the box in focus on the page just hidden gives the focus to the first box shown, or to none
+				if (focus < widgets.size() && !widgets[focus].visible)
+				{
+					size_t first = widgets.size();
+
+					for (size_t at = 0; at < widgets.size() && first == widgets.size(); at++)
+					{
+						first = (widgets[at].type == DialogWidgetType::Edit && widgets[at].visible) ? at : first;
+					}
+
+					FocusOn(first);
+				}
+
+				return false;
+			}
+
 			if (w.type == DialogWidgetType::Edit)
 			{
 				FocusOn(i);   // a box that takes its words whole takes them again at every press on it
@@ -742,7 +778,8 @@ namespace host
 			{
 				size_t const at = (focus + step) % widgets.size();
 
-				if (widgets[at].type == DialogWidgetType::Edit)
+				// a box not shown (on a tab not shown) never takes the focus (2026-12-06 for the AvP port)
+				if (widgets[at].type == DialogWidgetType::Edit && widgets[at].visible)
 				{
 					FocusOn(at);
 					return;

@@ -148,6 +148,10 @@ namespace host
 				{
 					measure(Word("button " + w.text, w.box).substr(0, 7 + w.text.size()), w.box.x, w.box.y, w.box.width, w.box.height);
 				}
+				else if (w.type == DialogWidgetType::Tab)
+				{
+					measure(Word("tab " + w.text, w.box).substr(0, 4 + w.text.size()), w.box.x, w.box.y, w.box.width, w.box.height);
+				}
 				else if (w.type == DialogWidgetType::Edit)
 				{
 					measure("field " + std::to_string((unsigned long long)++fields), w.box.x, w.box.y, w.box.width, w.box.height);
@@ -596,6 +600,13 @@ namespace host
 							text(inteng ? std::string(1, (char)3) : std::string("X"), w.box.x, w.box.y);   // glyph 3: an X across the box (DL-8)
 						}
 					}
+					else if (w.type == DialogWidgetType::Tab)
+					{
+						// a tab's head (ours, added 2026-12-06 for the AvP port): the page shown lit as a button is, the others dark with a blue edge, all with white
+						// words, so none looks off
+						framed(w.box, w.checked ? kDialogWhite : kDialogBlue, w.checked ? kDialogBlue : kDialogBlack);
+						text(w.text, w.box.x + 4, w.box.y - 1);
+					}
 					else
 					{
 						button(w.box, w.text, w.enabled);
@@ -882,6 +893,11 @@ namespace host
 					else if (w.type == DialogWidgetType::Check)
 					{
 						s.checks += (s.checks.empty() ? "" : "|") + Word(std::string(w.checked ? "on" : "off"), w.box);
+					}
+					else if (w.type == DialogWidgetType::Tab)
+					{
+						// a tab's head among the buttons, so the harness presses it by its words as it presses one (dialogs.h DialogsState::buttons)
+						s.buttons += (s.buttons.empty() ? "" : "|") + Word(w.text, w.box);
 					}
 					else if (w.type == DialogWidgetType::Edit)
 					{

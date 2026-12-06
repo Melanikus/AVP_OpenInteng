@@ -48,6 +48,8 @@ namespace host
 		Button,
 		Combo,   // a drop-down list (a combo box of the DLL's dialogs): the box shows the picked item's words; a press opens the list under it, a press on a row picks it
 		Group,   // a group box of the DLL's dialogs (BS_GROUPBOX): a 1-pixel frame with its words over its top edge; it takes no press (Vasquez 11-16, "Generator Settings")
+		Tab,     // a tab's head, a box with its words (added 2026-12-06 for the AvP port: the pages of Environment Settings). checked: its page is the one shown. A press
+		         // picks it among the tabs of its group, as a check box of a radio group is picked, and the window's onCheck shows its page; the window stays open
 	};
 
 	struct DialogWidget

@@ -94,6 +94,7 @@
 #endif
 #include "echo_sense.h"
 #include "vision.h"
+#include "sun_light.h"
 
 // 3dc/avp/hudson.cpp
 bool HudsonBreaksPrisms = false;
@@ -112,6 +113,9 @@ bool HudsonPeopleStandStill = false;
 
 // 3dc/avp/hudson.cpp
 bool HudsonRunIsOn = false;
+
+// 3dc/avp/hudson.cpp
+bool HudsonWalkKeepsStill = false;
 
 // 3dc/avp/hudson.cpp
 int HudsonWayOfDying = -1;

@@ -49,6 +49,9 @@ namespace host
 	// AvPx's AvPxData_ReadWaterAgain: its water surfaces and waterfalls made again from these AVPXDATA records (whole chunks, in the file's order);
 	// false, and nothing done, when there are more bytes than AvPx's reader takes (an int)
 	bool WaterLookGame_ReadAgain(std::vector<char> const &records);
+	// AvPx's AvPxData_ReadSkyAgain (added 2026-12-06 for the AvP port): the level's own sun taken off, and put on again from the AVPXSUNS record among
+	// these AVPXDATA records (all of them, whole chunks, in the file's order), as the load puts it on; false, and nothing done, past an int's bytes
+	bool WaterLookGame_ReadSkyAgain(std::vector<char> const &records);
 	void WaterLookGame_Held(std::vector<WaterLookGameSurface> *surfaces, int32_t *falls);   // what AvPx holds now: its surfaces, in its order, and its waterfalls
 	// AvPx's AvPxData_KeepLevelPicture: a picture the editor has just added to the level's list (its name as the list names it, the texture it was loaded as),
 	// known to AvPx's water from now on, so a water or a fall that takes it is drawn at once

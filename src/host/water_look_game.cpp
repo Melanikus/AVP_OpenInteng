@@ -99,6 +99,17 @@ bool host::WaterLookGame_ReadAgain(std::vector<char> const &records)
 	return true;
 }
 
+bool host::WaterLookGame_ReadSkyAgain(std::vector<char> const &records)
+{
+	if (records.size() > (size_t)INT_MAX)
+	{
+		return false;
+	}
+
+	AvPxData_ReadSkyAgain(records.empty() ? nullptr : records.data(), (int)records.size());
+	return true;
+}
+
 void host::WaterLookGame_Held(std::vector<WaterLookGameSurface> *surfaces, int32_t *falls)
 {
 	surfaces->clear();

@@ -55,6 +55,7 @@
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "avpx_rain.h"
+#include "avpx_sun.h"   // the level's own sun (AvPx), on the Environment Settings window's tabs (added 2026-12-06 for the AvP port)
 #include "strategy_views.h"
 #include "strategy_forms.h"
 #include "state_line.h"   // the harness's strategyform field (EDIT STRATEGY AS A FORM)
@@ -3753,6 +3754,19 @@ namespace
 	size_t const kLevelSettingsBoxes = 4;    // each form has four number boxes
 	size_t const kLevelSettingsTicks = sizeof(kEnvironmentTicks) / sizeof(kEnvironmentTicks[0]);
 
+	// THE TABS (added 2026-12-06 for the AvP port): where each part of the Environment window is, so a tab's press can show its page. A box is given
+	// in the window, but the toolkit moves it onto the screen as the window opens (dialog_box.cpp Placed), so a page shown later is put where the first
+	// tab's head now is, plus the page's own distance from it
+	struct LevelSettingsTabs
+	{
+		size_t first = 0;      // the first tab's head (the window's own); the game's pages' heads follow it
+		size_t ownFirst = 0;   // the window's own parts, from here
+		size_t ownEnd = 0;     // up to here
+		size_t sunFirst = 0;   // the sun's parts (avpx_sun.h)
+		int32_t headTop = 0;   // where the heads were given, in the window
+		int32_t pageTop = 0;   // where a page's first row was given, in the window
+	};
+
 	// What a form was opened with, kept for its OK and for showing it again after a refusal
 	struct LevelSettingsForm
 	{
@@ -3763,7 +3777,49 @@ namespace
 		std::vector<std::string> typed;     // each box's words now
 		std::vector<bool> ticks;            // each check box now (the environment's)
 		int32_t enemy = 0;                  // the choice now (the generators': 0 Aliens, 1 Marines)
+
+		// THE LEVEL'S OWN SUN (AvPx; added 2026-12-06 for the AvP port), on the Environment window's tabs after its own (avpx_sun.h)
+		bool sunShown = false;              // the sun's tabs are shown: the level's sun was read and the editor may change it
+		std::string sunWhy;                 // else why not, in words, for the window's note ("" for the generators' window)
+		host::SunRead sun;                  // the level's sun as read when the form first opened: what "changed" is measured against
+		SunSettings::Settings sunNow = {};  // the sun's choices now, to show them again after a refusal
+		int32_t page = 0;                   // the tab shown: 0 the window's own, then the game's pages (1 + kSunStarPage, ...)
+		LevelSettingsTabs tabs;             // where the window's parts are, as LevelSettingsFormShow made them
 	};
+
+	// The tab picked now: 0 the window's own, then the game's pages
+	int32_t TabPicked(std::vector<host::DialogWidget> const &parts, LevelSettingsTabs const &tabs)
+	{
+		for (int32_t page = 0; page <= host::kSunPages && tabs.first + (size_t)page < parts.size(); page++)
+		{
+			if (parts[tabs.first + (size_t)page].checked)
+			{
+				return page;
+			}
+		}
+
+		return 0;
+	}
+
+	// Shows the tab picked now: the window's own parts on its own, a page of the sun's choices on the others (each shown row that applies to the
+	// picks now, avpx_sun.h)
+	void ShowTab(std::vector<host::DialogWidget> &parts, LevelSettingsTabs const &tabs)
+	{
+		if (tabs.first + (size_t)host::kSunPages >= parts.size() || tabs.ownEnd > parts.size())
+		{
+			return;
+		}
+
+		int32_t const page = TabPicked(parts, tabs);
+		int32_t const shift = parts[tabs.first].box.y - tabs.headTop;   // 0 before the window opens; the window's top on the screen after
+
+		for (size_t at = tabs.ownFirst; at < tabs.ownEnd; at++)
+		{
+			parts[at].visible = page == 0;
+		}
+
+		host::SunForm_Show(parts, tabs.sunFirst, page - 1, shift + tabs.pageTop);
+	}
 
 	LevelSettingsBox const *BoxesOf(host::LevelSettingsKind kind)
 	{
@@ -3853,6 +3909,28 @@ static void LevelSettingsFormLeft(LevelSettingsForm form, int32_t answer, std::v
 		}
 	}
 
+	// the level's own sun (added 2026-12-06 for the AvP port): its choices and the tab shown kept, so a refusal shows the window again as left (a box
+	// that can't be read shows its last good value), then read; one that can't be read is said, and the window shown again
+	SunSettings::Settings sunWanted = form.sun.settings;
+	bool sunChanged = false;
+
+	if (form.sunShown)
+	{
+		std::string wrong;
+
+		form.sunNow = host::SunForm_Picked(widgets, form.tabs.sunFirst, form.sunNow);
+		form.page = TabPicked(widgets, form.tabs);
+
+		if (!host::SunForm_Read(widgets, form.tabs.sunFirst, form.sun.settings, &sunWanted, &wrong))
+		{
+			LevelSettingsSay(std::string(TitleOf(form.kind)) + ": " + wrong);
+			DialogMessage(wrong, [form]() { LevelSettingsFormShow(form); });
+			return;
+		}
+
+		sunChanged = !host::Sun_Same(sunWanted, form.sun.settings);
+	}
+
 	host::LevelSettingsKind const kind = form.kind;
 	LevelSettingsBox const *const boxes = BoxesOf(kind);
 	std::string const title = TitleOf(kind);
@@ -3916,27 +3994,59 @@ static void LevelSettingsFormLeft(LevelSettingsForm form, int32_t answer, std::v
 		}
 	}
 
-	if (!changed)
+	if (!changed && !sunChanged)
 	{
 		LevelSettingsSay(title + ": nothing changed, so nothing was written");
 		return;
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	char const *why = "";
-	host::LevelSettingsResult const result = host::LevelSettings_Write(open, kind, wanted, &why);
+	std::string said = title;
 
-	if (result != host::LevelSettingsResult::Done)
+	if (changed)
 	{
-		std::string const words = title + ": " + host::LevelSettingsWords(result) + (why && why[0] ? std::string(" (") + why + ")" : std::string());
+		char const *why = "";
+		host::LevelSettingsResult const result = host::LevelSettings_Write(open, kind, wanted, &why);
 
-		LevelSettingsSay(words);
-		DialogMessage(words);
-		return;
+		if (result != host::LevelSettingsResult::Done)
+		{
+			std::string const words = title + ": " + host::LevelSettingsWords(result) + (why && why[0] ? std::string(" (") + why + ")" : std::string());
+
+			LevelSettingsSay(words);
+			DialogMessage(words);
+			return;
+		}
+
+		said += form.had ? ": written" : ": written (made, with the game's defaults for the rest)";
+	}
+
+	// the sun after the window's own: each write swaps the level in whole, so the sun's is made from the level as the first left it
+	if (sunChanged)
+	{
+		std::string why;
+		host::SunResult const result = host::Sun_Write(open, sunWanted, &why);
+
+		if (result != host::SunResult::Done)
+		{
+			std::string const words = said + (changed ? "; " : ": ") + "the sun: " + host::SunWords(result) + (why.empty() ? std::string() : " (" + why + ")");
+
+			if (changed)
+			{
+				LoadTheObjectListAgain();   // the window's own was written: the level was swapped
+			}
+
+			LevelSettingsSay(words);
+			DialogMessage(words);
+			return;
+		}
+
+		SunSettings::Row const &star = SunSettings::RowOf(0);   // the table's first row is the star (sun_settings.h)
+
+		said += std::string(changed ? "; " : ": ") + "the sun written: " + (star.pickWords ? star.pickWords(sunWanted.star) : "");
 	}
 
 	LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone
-	LevelSettingsSay(title + (form.had ? ": written" : ": written (made, with the game's defaults for the rest)"));
+	LevelSettingsSay(said);
 }
 
 static void LevelSettingsFormShow(LevelSettingsForm const &form)
@@ -3983,6 +4093,38 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		beside.box = { x + 22, top, 280, 18 };
 		spec.widgets.push_back(beside);
 	};
+
+	// THE TABS (added 2026-12-06 for the AvP port): the window's own first, as it always was, then one for each of the game's pages of the level's
+	// own sun; the window is opened with `shown`, which knows where its parts are
+	LevelSettingsForm shown = form;
+
+	shown.tabs = LevelSettingsTabs();
+
+	if (environment && form.sunShown)
+	{
+		int32_t x = 12;
+
+		shown.tabs.first = spec.widgets.size();
+		shown.tabs.headTop = y;
+
+		for (int32_t page = 0; page <= host::kSunPages; page++)
+		{
+			host::DialogWidget head;
+
+			head.type = host::DialogWidgetType::Tab;
+			head.text = page == 0 ? "Environment" : host::SunForm_PageWords(page - 1);
+			head.group = 1;
+			head.checked = page == form.page;
+			head.box = { x, y, FormWordsWidth(head.text) + 16, 20 };
+			x += head.box.width + 4;
+			spec.widgets.push_back(head);
+		}
+
+		y += 30;
+		shown.tabs.pageTop = y;
+	}
+
+	shown.tabs.ownFirst = spec.widgets.size();
 
 	if (environment)
 	{
@@ -4085,6 +4227,56 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		y += 26;
 	}
 
+	// the level's own sun (added 2026-12-06 for the AvP port): with no tabs, the window's own says why
+	if (environment && !form.sunShown && !form.sunWhy.empty())
+	{
+		label("This level's own sun (AvPx) can't be changed here:", 12, y, 576);
+		label(form.sunWhy + ".", 12, y + 18, 576);
+		y += 44;
+	}
+
+	shown.tabs.ownEnd = spec.widgets.size();
+
+	// the sun's pages: the window as wide as their rows and as tall as the tallest tab, the window's own tab shown first (or the one left)
+	if (environment && form.sunShown)
+	{
+		int32_t right = 0;
+
+		shown.tabs.sunFirst = host::SunForm_Add(&spec.widgets, form.sunNow, 12, [](std::string const &words) { return FormWordsWidth(words); }, &right);
+		spec.width = right + 12 > spec.width ? right + 12 : spec.width;
+
+		for (int32_t page = 0; page < host::kSunPages; page++)
+		{
+			int32_t const foot = host::SunForm_Foot(page, shown.tabs.pageTop);
+
+			y = foot > y ? foot : y;
+		}
+
+		LevelSettingsTabs const tabs = shown.tabs;
+		std::string const title = spec.title;
+
+		ShowTab(spec.widgets, tabs);
+
+		// a tab pressed (or a tick box: no page changes) shows its page; a pick changed shows the rows that apply to it, and a preset fills every choice
+		spec.onCheck = [tabs](std::vector<host::DialogWidget> &parts, size_t) { ShowTab(parts, tabs); };
+		spec.onChange = [tabs, title](std::vector<host::DialogWidget> &parts, size_t index)
+		{
+			std::string why;
+
+			if (index == tabs.sunFirst + 1)
+			{
+				host::SunForm_UsePreset(parts, tabs.sunFirst);
+			}
+
+			if (host::SunForm_HoldToDrawn(parts, tabs.sunFirst, &why))
+			{
+				LevelSettingsSay(title + ": " + why);
+			}
+
+			ShowTab(parts, tabs);
+		};
+	}
+
 	host::DialogWidget ok, cancel;
 
 	ok.type = host::DialogWidgetType::Button;
@@ -4099,7 +4291,7 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 	spec.widgets.push_back(cancel);
 	spec.height = y + 70;
 
-	host::Dialogs_Form(spec, [form](int32_t answer, std::vector<host::DialogWidget> const &widgets) { LevelSettingsFormLeft(form, answer, widgets); });
+	host::Dialogs_Form(spec, [shown](int32_t answer, std::vector<host::DialogWidget> const &widgets) { LevelSettingsFormLeft(shown, answer, widgets); });
 }
 
 static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
@@ -4145,6 +4337,30 @@ static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
 		for (size_t t = 0; t < kLevelSettingsTicks; t++)
 		{
 			form.ticks.push_back((kit & (int32_t)kEnvironmentTicks[t].bit) != 0);
+		}
+
+		// the level's own sun (added 2026-12-06 for the AvP port): its tabs only when the editor may change it (avpx_sun.h says why it may not)
+		host::SunResult const sunRead = host::Sun_Read(open, &form.sun);
+
+		form.sunShown = sunRead == host::SunResult::Done && !form.sun.refusedWhole;
+		form.sunNow = form.sun.settings;
+
+		if (sunRead == host::SunResult::CantRead)
+		{
+			form.sunWhy = "its AvPx data can't be read" + (form.sun.damage.empty() ? std::string() : " (" + form.sun.damage + ")");
+		}
+		else if (sunRead == host::SunResult::TwoContainers)
+		{
+			form.sunWhy = "it holds two AVPXDATA blocks (avpx_data.h)";
+		}
+		else if (sunRead != host::SunResult::Done || form.sun.refusedWhole)
+		{
+			form.sunWhy = sunRead != host::SunResult::Done ? host::SunWords(sunRead) : "it holds a sun record this Open Inteng can't read";
+		}
+		else if (form.sun.fellBack > 0)
+		{
+			LevelSettingsSay(title + ": the level's sun record had " + std::to_string(form.sun.fellBack) + " choice(s) the game takes as their default (the first: " +
+			                 form.sun.firstBad + "); they are shown so");
 		}
 	}
 	else
