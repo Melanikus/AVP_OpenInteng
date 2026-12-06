@@ -113,18 +113,21 @@ expect-status moved to
 click-bar Create > Water Surface (AvPx)
 wait 400
 state
+# surface 2 lands at surface 1's height (the same floor below, the same rule) and across it: one on the other couldn't be told apart, so it goes 100
+# under it, and the status says so (Create's rule, added 2026-12-05 for the AvP port; RED on 857ed66e: -2219, and no such words)
+expect-status 100 under Water surface 1, which it overlaps
 # Create shows the pictures themselves at once (the owner, 11-30 and 12-01): Esc keeps the picture Create gave
 expect-field-has waterpictures open | Water surface 2's picture |
 key Esc
 wait 200
 state
 expect-field waterpictures closed
-expect-field-has watercurrent 2:
+expect-field-has watercurrent 2: -2000 -10000 2000 -6000 -2119
 # the eye up to surface 1's new height: its slide over the floor snapped it 1 m above the floor (water_surface_gizmo.h kWaterSnapAbove, the owner's 12-01 pick),
 # above the eye at y -1500, so its middle, 1.5 m ahead, had left the view and its cross wasn't offered (at 0.5 m it was 13 cm above the eye, still in view).
-# Since 2026-12-05 Create puts surface 2 at that same height (a crouched eye over the floor, y -2219) across surface 1: with the eye level with both (at
-# y -2200, 19 above them) the two lay in one 4-pixel row, and a click on surface 1's cross once took surface 2's outline. So the eye 781 above them, at
-# y -3000, looking down on both. Updated 2026-12-05 for the AvP port
+# Since 2026-12-05 Create puts surface 2 at that same height (a crouched eye over the floor, y -2219) across surface 1, or 100 under it (-2119), as it
+# does now: with the eye level with both (at y -2200, 19 above them) the two lay in one 4-pixel row, and a click on surface 1's cross once took surface 2's
+# outline. So the eye 781 above them, at y -3000, looking down on both. Updated 2026-12-05 for the AvP port
 camera 0 -3000 -12000 0
 wait 200
 expect-field-has waterpoints pick 1
