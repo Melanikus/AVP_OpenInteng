@@ -31,9 +31,13 @@
 //        bytes of PutPlacedLight alone. Also in 1: a light for an object neither placed nor a module is refused as PutPlacedLight refuses it.
 //     e. A level with no name (no RIFFNAME, or no REBENVDT), where every object would have the all-0 ID: the game's loader refuses it today; if it takes one, the
 //        save must refuse (CantBuild), as before, and change nothing.
-//     f. The lights' step refused (added 2026-12-07): one lamp of b also made a module (an empty MODULEDT), which only PutPlacedLightMany refuses. The save answers
-//        NotPlaced after every write, puts no light in, doesn't make the level again, and doesn't count as saved the objects listed for a light. RED (the count before
-//        the fix of 2026-12-07): every object written counted as saved.
+//     f. The lights' step refused (added 2026-12-07): one lamp of b also made a module (an empty MODULEDT), which only PutPlacedLightMany refuses. The save stops
+//        after every write, puts no light in, doesn't make the level again, and doesn't count as saved the objects listed for a light; its words give the light's own
+//        reason (the object is also a module), as the write of that lamp alone does. RED (the count before the fix of 2026-12-07): every object written counted as
+//        saved. RED (the words before the Light answers): the strategy's reason, "a module has no simple object data".
+//     g. The game's loader refuses the lights' rebuild (added 2026-12-07), the refusal a real level meets past about 42,900 objects: b's level with as many copies
+//        of a placed object that asks for no light as the loader takes (2^18 chunks), so only the lights pass the limit. The save stops after every write and
+//        counts as in f; its words say no light was changed. RED (the words before): "nothing was changed", which the writes that stayed make untrue.
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
 //     two shapes of one number (the number is read from the file, so a made one can repeat it): the name of the first of them in the level's list, as before.
 //  7. TWO NAMES OF ONE ID, on the model hnpcmarine.rif (added 2026-12-07). An object's ID is the first 7 bytes of md5(the level's RIFFNAME + the object's
@@ -903,6 +907,16 @@ static bool SaveTimed(OpenLevelFile &f, unsigned *steps, size_t *saved, size_t *
 	return done;
 }
 
+// Whether a refused light's words give the light's own reason: they name the light, say why (`why`), and say no light was changed; never the strategy's words, and never
+// that nothing was changed (in the save the writes before the lights' step stay)
+static bool LightsOwnWords(host::SimpleObjectResult result, char const *why)
+{
+	std::string const words = host::SimpleObjectWords(result);
+
+	return words.find(why) != std::string::npos && words.find("no light was changed") != std::string::npos && words.find("simple object") == std::string::npos &&
+		words.find("strategy") == std::string::npos && words.find("nothing was changed") == std::string::npos;
+}
+
 static void TestMany(char const *path)
 {
 	std::string const name = BaseName(path);
@@ -1141,11 +1155,102 @@ static void TestMany(char const *path)
 	Expect(r, &moduleStrategies, &lightsAfter);
 	printf("%s with the lamp %s also a module: result %d, %u light changes before and %u after, saved %u of the %u written, %u rebuilds\n", name.c_str(), moduleName.c_str(),
 		(int)moduleResult, (unsigned)moduleLights, (unsigned)lightsAfter, (unsigned)moduleSaved, (unsigned)lampsSaved, r.Generation() - moduleKept);
-	Check(moduleResult == host::SimpleObjectResult::NotPlaced && moduleLights >= kLamps,
-		name + " with a lamp that is also a module: the save stops at the lights' step, refused (NotPlaced: a light goes on a placed object only)");
+	Check(moduleResult != host::SimpleObjectResult::Done && moduleLights >= kLamps, name + " with a lamp that is also a module: the save stops at the lights' step, refused");
+	Check(LightsOwnWords(moduleResult, "module"), name + " with a lamp that is also a module: the refusal gives the light's own reason, not the strategy's (\"" +
+		host::SimpleObjectWords(moduleResult) + "\")");
 	Check(lampsSaved > moduleLights && moduleSaved == lampsSaved - moduleLights, name + " with a lamp that is also a module: the " + std::to_string(moduleLights) +
 		" objects listed for a light aren't counted as saved (" + std::to_string(moduleSaved) + " of the " + std::to_string(lampsSaved) + " written)");
 	Check(lightsAfter == moduleLights && r.Generation() == moduleKept, name + " with a lamp that is also a module: no light put in, and the level not made again");
+
+	// and the write of that lamp alone (SimpleObject_Write, which puts its light in at once): refused at its light, with the same reason
+	OpenLevelFile s;
+	host::SimpleObjectDraft lampDraft;
+	bool const lampRead = s.Open(path) == LevelOpenResult::Opened && s.ReplaceLevel(moduleLamp) == LevelOpenResult::Opened &&
+		host::SimpleObject_Read(&s, s.Level(), noStrategy[kLamps - 1].data(), &lampDraft) == host::SimpleObjectResult::Done;
+	host::SimpleObjectResult const lampAlone = lampRead ? host::SimpleObject_Write(&s, s.Level(), noStrategy[kLamps - 1].data(), lampDraft) : host::SimpleObjectResult::Done;
+
+	Check(lampRead && lampDraft.type == 16 && lampAlone != host::SimpleObjectResult::Done && LightsOwnWords(lampAlone, "module"),
+		name + ": the write of that lamp alone is refused at its light, with the light's own reason (\"" + host::SimpleObjectWords(lampAlone) + "\")");
+
+	// 5g. THE GAME'S LOADER REFUSES THE LIGHTS' REBUILD, the refusal a real level meets past about 42,900 objects: the level would pass the 2^18 chunks the editor takes
+	// (level_file.cpp MostChunks). 5b's level with as many renamed copies of a placed object that has its strategy and asks for no light as the loader still takes (found
+	// by halving), so only the lights' new chunks pass the limit. The save stops after every write; its words must say no light was changed, never that nothing was.
+	OpenLevelFile u, v;
+	std::string padName;
+	size_t lampStrategies = 0, lampLights = 0;
+
+	if (u.Open(path) == LevelOpenResult::Opened && u.ReplaceLevel(lamps) == LevelOpenResult::Opened && v.Open(path) == LevelOpenResult::Opened)
+	{
+		Expect(u, &lampStrategies, &lampLights);
+
+		for (size_t i = kLamps; i < noStrategy.size() && padName.empty(); i++)
+		{
+			Object_Chunk *const object = WithId(u, noStrategy[i]);
+			std::string const own = object && object->object_data.o_name ? object->object_data.o_name : "";
+			host::SimpleObjectDraft draft;
+			bool has = false;
+
+			KindOf(u, noStrategy[i], &has);
+
+			if (has && own.size() >= 7 && object->lookup_single_child("PLOBJLIT") == nullptr &&
+				host::SimpleObject_Read(&u, u.Level(), noStrategy[i].data(), &draft) == host::SimpleObjectResult::Done && draft.type != 16)
+			{
+				padName = own;
+			}
+		}
+	}
+
+	std::vector<char> one, padded;
+	bool onlyChunks = true;   // every level the loader refused, refused for its chunks (not its size)
+	auto const opens = [&](size_t copies)
+	{
+		LevelOpenResult const read = WithCopiesOf(u, padName.c_str(), copies, true, &padded) ? v.ReplaceLevel(padded) : LevelOpenResult::CantRead;
+
+		onlyChunks = onlyChunks && (read == LevelOpenResult::Opened || read == LevelOpenResult::TooManyChunks);
+		return read == LevelOpenResult::Opened;
+	};
+
+	// at most 31 MiB of level (the loader reads up to 32), and at most 65,536 copies (each has at least 2 chunks, so that many pass 2^18)
+	size_t takes = 0, refuses = 0;
+
+	if (!padName.empty() && lampStrategies == 0 && WithCopiesOf(u, padName.c_str(), 1, true, &one) && u.BuildLevel(padded) && one.size() > padded.size())
+	{
+		size_t const each = one.size() - padded.size();
+
+		refuses = std::min<size_t>(65536, ((size_t)31 << 20) > padded.size() ? (((size_t)31 << 20) - padded.size()) / each : 0);
+
+		bool const mostRefused = refuses > 1 && !opens(refuses);
+
+		while (mostRefused && refuses - takes > 1)
+		{
+			size_t const middle = takes + (refuses - takes) / 2;
+
+			if (opens(middle))
+			{
+				takes = middle;
+			}
+			else
+			{
+				refuses = middle;
+			}
+		}
+	}
+
+	bool const padOpen = takes > 0 && refuses == takes + 1 && opens(takes);
+	size_t const padPlaced = PlacedIds(v).size();
+	unsigned const padKept = v.Generation();
+	size_t padSaved = 0, padChanged = 0;
+	host::SimpleObjectResult const padResult = padOpen ? host::SimpleObject_SaveAll(&v, &padSaved, &padChanged) : host::SimpleObjectResult::Done;
+
+	printf("%s with %u copies of %s (the most the loader takes): %u placed, %u light changes, result %d, saved %u, %u rebuilds\n", name.c_str(), (unsigned)takes, padName.c_str(),
+		(unsigned)padPlaced, (unsigned)lampLights, (int)padResult, (unsigned)padSaved, v.Generation() - padKept);
+	Check(padOpen && onlyChunks, name + ": 5b's level with " + std::to_string(takes) + " copies of " + padName + " is the most the loader takes; one more has too many chunks");
+	Check(padResult != host::SimpleObjectResult::Done && v.Generation() == padKept && lampLights >= kLamps,
+		name + " at the loader's limit: the save stops at the lights' step, and the level isn't made again (no light put in)");
+	Check(padPlaced > lampLights && padSaved == padPlaced - lampLights, name + " at the loader's limit: the " + std::to_string(lampLights) + " objects listed for a light aren't counted as saved (" +
+		std::to_string(padSaved) + " of the " + std::to_string(padPlaced) + " written)");
+	Check(LightsOwnWords(padResult, "the game would not take"), name + " at the loader's limit: the refusal says no light was changed, never that nothing was (\"" +
+		host::SimpleObjectWords(padResult) + "\")");
 }
 
 // 6. The guess the save makes from an object's shape's file name (simple_object_edit.cpp Guess), on a level whose save makes some (Area52: simple objects of Type 0 and no

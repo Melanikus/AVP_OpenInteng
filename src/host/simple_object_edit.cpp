@@ -440,6 +440,9 @@ namespace host
 		case SimpleObjectResult::NotPlaced: return "a module has no simple object data, so none is made on it";
 		case SimpleObjectResult::CantBuild: return "the object's strategy could not be put together";
 		case SimpleObjectResult::LoaderRefused: return "the game would not take the level that way, so nothing was changed";
+		case SimpleObjectResult::LightNotPlaced: return "the object is also a module, and a placed light goes in or out only on a placed object, so no light was changed";
+		case SimpleObjectResult::LightRefused: return "the placed light its Type asks for could not be put in or taken out, so no light was changed";
+		case SimpleObjectResult::LightLoaderRefused: return "the game would not take the level with the placed lights put in or taken out, so no light was changed";
 		}
 
 		return "the object could not be changed";
@@ -625,10 +628,16 @@ namespace host
 			return WritesStrategy(have, kind) && (!have || (kind != kKindSimple && kind != kKindR6Simple));
 		}
 
-		// AssignStrategy's answer as the save gives it (PutPlacedLight's too)
+		// AssignStrategy's answer as the save gives it
 		SimpleObjectResult FromAssign(ObjectEditResult made)
 		{
 			return made == ObjectEditResult::LoaderRefused ? SimpleObjectResult::LoaderRefused : made == ObjectEditResult::NotPlaced ? SimpleObjectResult::NotPlaced : SimpleObjectResult::CantBuild;
+		}
+
+		// PutPlacedLight's and PutPlacedLightMany's answer as the save gives it: the light's own reason (the three Light answers of simple_object_edit.h)
+		SimpleObjectResult FromLight(ObjectEditResult put)
+		{
+			return put == ObjectEditResult::LoaderRefused ? SimpleObjectResult::LightLoaderRefused : put == ObjectEditResult::NotPlaced ? SimpleObjectResult::LightNotPlaced : SimpleObjectResult::LightRefused;
 		}
 
 		// The lights the save's writes put in or take out, each ID once, for ONE rebuild at the save's end (SimpleObject_SaveAll, PutPlacedLightMany)
@@ -794,7 +803,7 @@ namespace host
 					*saved = *saved > lights.changes.size() ? *saved - lights.changes.size() : 0;
 				}
 
-				return FromAssign(put);
+				return FromLight(put);
 			}
 		}
 
@@ -946,7 +955,7 @@ namespace host
 
 			if (put != ObjectEditResult::Done)
 			{
-				return put == ObjectEditResult::LoaderRefused ? SimpleObjectResult::LoaderRefused : put == ObjectEditResult::NotPlaced ? SimpleObjectResult::NotPlaced : SimpleObjectResult::CantBuild;
+				return FromLight(put);
 			}
 
 			if (changed)

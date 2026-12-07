@@ -83,6 +83,11 @@ namespace host
 		NotPlaced,       // the object is a module: a simple object is not made on it (NAMED: AssignStrategy refuses it; inteng would)
 		CantBuild,       // the strategy could not be put together
 		LoaderRefused,   // the game's loader would not take the changed level: nothing changed
+		// THE LIGHT THE TYPE PUTS IN OR TAKES OUT (object_edit.h PutPlacedLight, PutPlacedLightMany), refused: the light's own reason, never the strategy's. In the save it
+		// comes after the writes, which stay, so "nothing changed" would be wrong there.
+		LightNotPlaced,       // the object is also a module, and a placed light goes in or out only on a placed object
+		LightRefused,         // the light could not be put in or taken out (PutPlacedLight's other refusals)
+		LightLoaderRefused,   // the game's loader would not take the level with the light put in or taken out: no light changed
 	};
 
 	// What an answer means, plain words: static text, never null
@@ -98,7 +103,7 @@ namespace host
 	// many of those had a byte changed. Every draft is read first, then every object that gets a new simple object gets it in ONE rebuild of the level (object_edit.h AssignStrategyMany),
 	// and then each object is written in place, and then every light its Type puts in or takes out goes in or out in ONE more rebuild (object_edit.h PutPlacedLightMany); the bytes are
 	// the same as the save of one object at a time. A refusal of the new strategies changes nothing; the first refusal of a write stops it there (the objects before it are saved);
-	// a refusal of the lights puts no light in or out, and the objects listed for one are not counted as saved.
+	// a refusal of the lights puts no light in or out, and the objects listed for one are not counted as saved (its answer is one of the three Light ones).
 	SimpleObjectResult SimpleObject_SaveAll(OpenLevelFile *store, size_t *saved, size_t *changed);
 
 	// ---- the window
