@@ -42,6 +42,10 @@
 //     h. The game's loader refuses the new strategies partway (added 2026-12-07): the model with 9/10 of the most copies of a's object the loader takes, so the
 //        level opens but not all its new strategies fit. The save keeps the objects before the first one refused, in the level's order, and stops where the save of
 //        one object at a time stops (that object's strategy alone is refused). RED (the code before): every object left unsaved, and "nothing was changed".
+//     i. The lights of the objects saved before that stop (added 2026-12-07, a review of h): h's level with an object before every copy that has a light its Type 1
+//        takes out. The save stops where h's does, counts it as saved, and takes its light out, as its own write does. RED (the code before): the stop skipped the
+//        lights. And with a lamp there instead (Type 16, no light): the strategies before the stop leave no room for its light, so the save says the lights were
+//        refused and puts none in (the save of one object at a time lit it first and stopped one object sooner).
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
 //     two shapes of one number (the number is read from the file, so a made one can repeat it): the name of the first of them in the level's list, as before.
 //  7. TWO NAMES OF ONE ID, on the model hnpcmarine.rif (added 2026-12-07). An object's ID is the first 7 bytes of md5(the level's RIFFNAME + the object's
@@ -933,9 +937,10 @@ static double Now()
 
 // The most renamed copies of the first object of f's level with this name (WithCopiesOf) the game's loader still takes, found by halving, with `into` left holding
 // that level; 0 when it can't be told (no such object, or even the largest try was taken). The largest try: 31 MiB of level (the loader reads up to 32) or 65,536
-// copies: with 4 to 8 chunks a copy that passes the editor's 2^18 (level_file.cpp MostChunks) and stays under the game's library's own 524,288 (chunk.hpp
+// copies. With the copies made here that passes the editor's 2^18 (level_file.cpp MostChunks) and stays under the game's library's own 524,288 (chunk.hpp
 // MostChunksInALevel), which refuses for another reason (LoaderRefused). Measured 2026-12-07 on hnpcmarine.rif: a copy of an object with no strategy, about 4.1
-// chunks (64,241 copies taken); with its simple object, about 6.1. *onlyChunks: false when the loader refused a try for anything but the editor's 2^18.
+// chunks (64,241 copies taken); with its simple object, about 6.1. A copy of 8 chunks or more would reach the 524,288 first: *onlyChunks then says so (false when
+// the loader refused a try for anything but the editor's 2^18), and the tests that use it check it.
 static size_t MostCopiesTaken(OpenLevelFile &f, std::string const &name, OpenLevelFile &into, bool *onlyChunks)
 {
 	std::vector<char> one, image;
@@ -1391,6 +1396,75 @@ static void TestMany(char const *path)
 	Check(nextRefused, name + " with the new strategies refused partway: the save stops at the object the save of one object at a time stops at (its strategy alone is refused)");
 	Check(partwayWords.find("would not take") != std::string::npos && partwayWords.find("nothing was changed") == std::string::npos,
 		name + " with the new strategies refused partway: the words say the game refused that object's strategy, never that nothing was changed (\"" + partwayWords + "\")");
+
+	// 5i. THE LIGHTS OF THE OBJECTS SAVED BEFORE THAT STOP (added 2026-12-07, a review of h). The save of one object at a time put an object's light in or took it out at
+	// that object's own write. h's level with the model's first placed object with no strategy (before every copy) given its simple object, a Type, and a light or none:
+	// - Type 1 with a light, which its Type takes out: the save stops where h's does, counts it as saved, and its light is out, as its own write takes it out. RED (the
+	//   code before): the stop returned before the lights' step, so it kept its light.
+	// - Type 16 ("Placed light") with no light, which its Type puts in (the review's case): the strategies made before the stop fill the level to the loader's limit, so
+	//   the light no longer fits. The save of one object at a time lit it first and stopped one object sooner; this save says the lights were refused (no light was
+	//   changed) and doesn't count it as saved (12,849 counted, measured 2026-12-07, against h's 12,850).
+	struct LampSave
+	{
+		bool ready = false, before = false, alone = false, after = false;   // the level made; the light as set; its write alone changes it; the light after the save
+		host::SimpleObjectResult result = host::SimpleObjectResult::BadCall;
+		size_t saved = 0, at = 0, placed = 0;
+	};
+	Id const lampId = noStrategy.empty() ? Id() : noStrategy[0];
+	auto const lampFirst = [&](int32_t type, bool lit) -> LampSave
+	{
+		LampSave got;
+		OpenLevelFile f, alone;
+		std::vector<unsigned char> const light = DefaultLight();
+		std::vector<char> level;
+
+		got.ready = partwayOpen && !noStrategy.empty() && f.Open(path) == LevelOpenResult::Opened && f.ReplaceLevel(partway) == LevelOpenResult::Opened &&
+			host::AssignStrategy(&f, lampId.data(), 62) == host::ObjectEditResult::Done && SetType(f, lampId, type) &&
+			(!lit || host::PutPlacedLight(&f, lampId.data(), light.data(), light.size()) == host::ObjectEditResult::Done) && f.BuildLevel(level) &&
+			f.ReplaceLevel(level) == LevelOpenResult::Opened && alone.Open(path) == LevelOpenResult::Opened && alone.ReplaceLevel(level) == LevelOpenResult::Opened;
+
+		Object_Chunk *const before = got.ready ? WithId(f, lampId) : nullptr;
+
+		got.before = before && (before->lookup_single_child("PLOBJLIT") != nullptr) == lit;
+
+		// the control: its write alone, the first write of the save of one object at a time, puts its light in or takes it out
+		host::SimpleObjectDraft draft;
+		bool const read = got.ready && host::SimpleObject_Read(&alone, alone.Level(), lampId.data(), &draft) == host::SimpleObjectResult::Done && draft.type == type;
+		Object_Chunk *const written = read && host::SimpleObject_Write(&alone, alone.Level(), lampId.data(), draft) == host::SimpleObjectResult::Done ? WithId(alone, lampId) : nullptr;
+
+		got.alone = written && (written->lookup_single_child("PLOBJLIT") != nullptr) != lit;
+
+		// the save
+		size_t changed = 0;
+
+		got.result = got.ready ? host::SimpleObject_SaveAll(&f, &got.saved, &changed) : host::SimpleObjectResult::BadCall;
+
+		std::vector<Id> const ids = got.ready ? PlacedIds(f) : std::vector<Id>();
+		Object_Chunk *const after = got.ready ? WithId(f, lampId) : nullptr;
+
+		got.placed = ids.size();
+		got.at = (size_t)(std::find(ids.begin(), ids.end(), lampId) - ids.begin());
+		got.after = after && after->lookup_single_child("PLOBJLIT") != nullptr;
+		return got;
+	};
+
+	LampSave const lampOut = lampFirst(1, true);
+
+	printf("%s with h's level and a lit object of Type 1 first: at place %u of %u, result %d, saved %u, lit after %d\n", name.c_str(), (unsigned)lampOut.at, (unsigned)lampOut.placed,
+		(int)lampOut.result, (unsigned)lampOut.saved, (int)lampOut.after);
+	Check(lampOut.ready && lampOut.before && lampOut.alone, name + " with h's level and a lit object of Type 1 first: it has a light, and its write alone (the save of one object at a "
+		"time) takes it out");
+	Check(lampOut.result == host::SimpleObjectResult::LoaderRefused && lampOut.at < lampOut.placed && lampOut.saved > lampOut.at, name + " with h's level and a lit object of Type 1 first: "
+		"the save is refused partway at a strategy, and that object (place " + std::to_string(lampOut.at) + ") is among the " + std::to_string(lampOut.saved) + " counted as saved");
+	Check(lampOut.ready && !lampOut.after, name + " with h's level and a lit object of Type 1 first: saved before the stop, its light is taken out");
+
+	LampSave const lampIn = lampFirst(16, false);
+
+	printf("%s with h's level and an unlit lamp first: at place %u of %u, result %d, saved %u, lit after %d\n", name.c_str(), (unsigned)lampIn.at, (unsigned)lampIn.placed,
+		(int)lampIn.result, (unsigned)lampIn.saved, (int)lampIn.after);
+	Check(lampIn.ready && lampIn.before && lampIn.alone, name + " with h's level and an unlit lamp first: it has no light, and its write alone (the save of one object at a time) puts it in");
+	Check(lampIn.result == host::SimpleObjectResult::LightLoaderRefused && !lampIn.after && lampIn.saved > 0, name + " with h's level and an unlit lamp first: the strategies made before "
+		"the stop leave no room for its light, so the save says the lights were refused, puts none in, and keeps the objects written (" + std::to_string(lampIn.saved) + " counted)");
 }
 
 // 6. The guess the save makes from an object's shape's file name (simple_object_edit.cpp Guess), on a level whose save makes some (Area52: simple objects of Type 0 and no

@@ -757,8 +757,8 @@ namespace host
 		// made at once, until a part of one object is refused. The writes then stop at that object. Everything taken: one rebuild, as before.
 		// THE COST OF A REFUSAL (in practice only past the loader's limit: the level passing the 2^18 chunks the editor takes, past about 42,900 objects): about twice
 		// log2 of the list's length tries, each one read of the level by the loader. Measured 2026-12-07 (host_placement_exit_test 5h, 58,073 objects): 13.4 s, 6 parts
-		// made, 12,850 objects kept, against 0.8 s for one refused try that kept none. Kept so (the lead's ruling, 2026-12-07): it does what the released editor's save
-		// did, which saved up to the refused object, and the time is paid only on a save the loader refuses.
+		// made, 12,850 objects kept, against 0.8 s for one refused try that kept none. Kept so (2026-12-07): it does what the released editor's save did, which saved
+		// up to the refused object, and the time is paid only on a save the loader refuses.
 		size_t given = 0;                                     // needs[0, given) have their new strategy
 		ObjectEditResult refused = ObjectEditResult::Done;    // the answer for needs[given] alone, when the loop stopped there
 		size_t part = needs.size();
@@ -789,21 +789,25 @@ namespace host
 		// the writes: each object now has its simple object, so WriteObject changes its numbers and its header in place, as before, and lists the light its Type puts in or
 		// takes out (each ID once: an ID met again is its first object again, whose light its first meeting has listed)
 		LightsToPut lights;
+		SimpleObjectResult stop = SimpleObjectResult::Done;   // why the writes stopped early, if they did: the save's answer once the lights below are put in
 
 		for (Pending const &one : pending)
 		{
-			// the first object whose new strategy was refused (above): the save stops there, before its write and before any light, and the objects before it are saved
+			// the first object whose new strategy was refused (above): the writes stop there, before its write, and the objects before it are saved
 			if (notGiven.count(one.id) != 0)
 			{
-				return FromAssign(refused);
+				stop = FromAssign(refused);
+				break;
 			}
 
 			bool wrote = one.madeHere;
 			SimpleObjectResult const result = WriteObject(store, store->Level(), one.id.data(), one.draft, &wrote, &index, &lights);
 
+			// a write refused: the writes stop at that object (a refused write lists no light), and the objects before it are saved
 			if (result != SimpleObjectResult::Done)
 			{
-				return result;
+				stop = result;
+				break;
 			}
 
 			if (saved)
@@ -820,6 +824,8 @@ namespace host
 		// the lights, all in one image and one read by the game's loader, each the default light (DefaultPlacedLight) as the write of one object puts in. A refusal changes
 		// no light (the writes above stay, as a refused light left the objects written before it in the save of one object at a time), and the objects listed for a
 		// light are not counted as saved: their save isn't whole (the editor's words say "stopped after" that many).
+		// ALSO WHEN THE WRITES STOPPED EARLY (above): the objects written before the stop are saved, and the save of one object at a time had put each one's light in or
+		// taken it out at its own write, before the object it stopped at. (Until 2026-12-07 a stop returned here first, and those objects kept no light change.)
 		if (!lights.changes.empty())
 		{
 			std::vector<unsigned char> const light = DefaultPlacedLight(store->Level());
@@ -836,7 +842,7 @@ namespace host
 			}
 		}
 
-		return SimpleObjectResult::Done;
+		return stop;
 	}
 
 	namespace

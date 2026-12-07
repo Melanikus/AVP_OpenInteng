@@ -103,8 +103,9 @@ namespace host
 	// many of those had a byte changed. Every draft is read first, then every object that gets a new simple object gets it in ONE rebuild of the level (object_edit.h AssignStrategyMany),
 	// and then each object is written in place, and then every light its Type puts in or takes out goes in or out in ONE more rebuild (object_edit.h PutPlacedLightMany); the bytes are
 	// the same as the save of one object at a time. A refusal of the new strategies keeps the objects before the one refused (the list is made in parts, halved, until one
-	// object alone is refused) and stops at that object, as the save of one object at a time did; the first refusal of a write stops it there (the objects before it are saved);
-	// a refusal of the lights puts no light in or out, and the objects listed for one are not counted as saved (its answer is one of the three Light ones).
+	// object alone is refused) and stops at that object, as the save of one object at a time did; the first refusal of a write stops it there (the objects before it are saved).
+	// After either stop the lights of the objects saved before it still go in or out, as their own writes put them in that save, and the answer is the stop's. A refusal of
+	// the lights puts no light in or out, and the objects listed for one are not counted as saved (its answer is then one of the three Light ones).
 	SimpleObjectResult SimpleObject_SaveAll(OpenLevelFile *store, size_t *saved, size_t *changed);
 
 	// ---- the window
