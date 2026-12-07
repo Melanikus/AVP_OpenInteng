@@ -1,0 +1,17 @@
+# ACCEPTANCE (red first): Object Placement's EXIT on the stock HUD model hnpcmarine.rif, whose 257 placed objects have no strategy. The Exit saves every placed shape
+# (simple_object_edit.h SimpleObject_SaveAll), which gives each of them a simple object. It made the whole level again once per object, so the editor froze for 42 s here
+# (2026-12-06, the editor's own log: one frame of 42,418 ms). Now every new strategy is made in one rebuild (object_edit.h AssignStrategyMany). No edit is made: Object
+# Placement, then Exit, and the Exit saves a copy (hnpcmarine-edited.rif). levelbytes is the size of the file as it is packed on disk (2,630,360 for this one).
+# RED before (f56abbee): the Exit's frame took 21,404 ms here, so the editor answered no state ask in its 10 s (the last answer came 10,032 ms after its ask).
+start-args {datadir}/avp_huds/hnpcmarine.RIF
+state
+expect-field-has levelbytes 2630360
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 600
+click-bar Mode > Exit
+expect-last-answer-within 5000
+wait 2500
+state
+expect-screen Construction
+expect-field-has status Saved a copy: hnpcmarine-edited.rif

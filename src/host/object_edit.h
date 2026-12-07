@@ -22,6 +22,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <array>
 #include <vector>
 
 class OpenLevelFile;
@@ -83,6 +84,14 @@ namespace host
 	// Gives the object a new strategy of that kind (a kind the old editor offered: model::MakeNewStrategy, with its creation values), in
 	// place of the one it has, if any.
 	ObjectEditResult AssignStrategy(OpenLevelFile *file, uint8_t const *id, int32_t kind);
+
+	// The same for many objects in ONE new image and ONE read by the game's loader. (Added 2026-12-06: Object Placement's Exit gave each placed object with no strategy
+	// its own AssignStrategy, and each one makes the whole level again: the 257 objects of the HUD model hnpcmarine.rif took 25 s, and the editor froze for 42 s.)
+	// Each object, named by its 8-byte ID, is found and judged as AssignStrategy finds and judges it and gets the same bytes, so the level comes out exactly as
+	// AssignStrategy one object at a time leaves it. A second ID of an object already in the list is skipped. *assigned (when not null) says per ID whether its
+	// object was given the strategy here. Any ID AssignStrategy would refuse refuses the whole list with the same answer, and nothing is changed unless the game's
+	// loader takes the whole image. An empty list is Done with nothing changed.
+	ObjectEditResult AssignStrategyMany(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &ids, int32_t kind, std::vector<bool> *assigned);
 
 	// Gives the object `to` a copy of the strategy of the object `from`, in place of its own.
 	ObjectEditResult CopyStrategy(OpenLevelFile *file, uint8_t const *from, uint8_t const *to);

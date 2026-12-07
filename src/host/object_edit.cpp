@@ -873,6 +873,117 @@ namespace host
 			return FromLoader(file->ReplaceLevel(image));
 		}
 
+		// Assign for many objects in ONE image (object_edit.h AssignStrategyMany). Each object is found as Prepare finds it (its ID gives its name, and its name the
+		// first object of the image with that name) and judged as EditStrategy judges it, and each gets the same AVPSTRAT chunk through the same PutStrategy. The chunks
+		// are put in from the object that comes LAST in the file to the first, so the places the one read found stay right for the objects before (as EditLinksMany
+		// does), and each object's bytes come out as one Assign of it would leave them.
+		ObjectEditResult AssignMany(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &ids, int32_t kind, std::vector<bool> *assigned)
+		{
+			assigned->assign(ids.size(), false);
+
+			if (!file || !file->Level())
+			{
+				return ObjectEditResult::NothingOpen;
+			}
+
+			if (ids.empty())
+			{
+				return ObjectEditResult::Done;
+			}
+
+			// each ID's name, as Prepare asks for it: an all-0 ID, or one no object of the level has, refuses the list
+			std::vector<std::string> names(ids.size());
+
+			for (size_t i = 0; i < ids.size(); i++)
+			{
+				if (IdIsAllZero(ids[i].data()))
+				{
+					return ObjectEditResult::NoName;
+				}
+
+				if (!NameOfObject(file, ids[i].data(), &names[i]))
+				{
+					return ObjectEditResult::NoSuchObject;
+				}
+			}
+
+			Bytes image;
+			std::vector<ObjectInfo> objects;
+
+			if (!file->BuildLevel(image) || !ReadObjects(image, &objects))
+			{
+				return ObjectEditResult::CantBuild;
+			}
+
+			// which object of the image each ID is, once each: a second ID of the same object is skipped
+			struct Place { size_t id; size_t object; };
+
+			std::vector<Place> places;
+			std::set<size_t> usedObjects;
+
+			for (size_t i = 0; i < ids.size(); i++)
+			{
+				size_t found = objects.size();
+
+				for (size_t o = 0; o < objects.size(); o++)
+				{
+					if (objects[o].name == names[i])
+					{
+						found = o;
+						break;
+					}
+				}
+
+				if (found == objects.size())
+				{
+					return ObjectEditResult::NoSuchObject;
+				}
+
+				// as EditStrategy: a placed object or a module, nothing else
+				if (!objects[found].module && !(objects[found].flags & PlacedObjectFlag))
+				{
+					return ObjectEditResult::NotPlaced;
+				}
+
+				if (usedObjects.insert(found).second)
+				{
+					Place const place = { i, found };
+
+					places.push_back(place);
+				}
+			}
+
+			// the one chunk every object gets, as EditStrategy makes it for Assign
+			uint8_t payload[1024];
+			size_t length = 0;
+
+			if (!model::MakeNewStrategy(kind, payload, sizeof(payload), &length))
+			{
+				return ObjectEditResult::BadStrategy;
+			}
+
+			Bytes const chunk = StrategyChunk(payload, length);
+
+			std::sort(places.begin(), places.end(), [&objects](Place const &a, Place const &b) { return objects[a.object].whole.at > objects[b.object].whole.at; });
+
+			for (Place const &place : places)
+			{
+				PutStrategy(image, objects[place.object], &chunk);
+			}
+
+			ObjectEditResult const result = FromLoader(file->ReplaceLevel(image));
+
+			if (result == ObjectEditResult::Done)
+			{
+				for (Place const &place : places)
+				{
+					(*assigned)[place.id] = true;
+				}
+			}
+
+			return result;
+		}
+
 		// Puts a whole VMDARRAY chunk in place of the module's, or in at the end of its MODULEDT when it has none, and makes the sizes around it again
 		void PutLinks(Bytes &image, ObjectInfo const &object, Bytes const &chunk)
 		{
@@ -1787,6 +1898,20 @@ namespace host
 		try
 		{
 			return EditStrategy(file, id, StrategyWhat::Assign, kind, 0);
+		}
+		catch (std::exception const &)
+		{
+			return ObjectEditResult::CantBuild;
+		}
+	}
+
+	ObjectEditResult AssignStrategyMany(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &ids, int32_t kind, std::vector<bool> *assigned)
+	{
+		std::vector<bool> none;
+
+		try
+		{
+			return AssignMany(file, ids, kind, assigned ? assigned : &none);
 		}
 		catch (std::exception const &)
 		{
