@@ -33,6 +33,19 @@
 //        save must refuse (CantBuild), as before, and change nothing.
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
 //     two shapes of one number (the number is read from the file, so a made one can repeat it): the name of the first of them in the level's list, as before.
+//  7. TWO NAMES OF ONE ID, on the model hnpcmarine.rif (added 2026-12-07). An object's ID is the first 7 bytes of md5(the level's RIFFNAME + the object's
+//     name) (avpx chunk_object.cpp, Object_Chunk::CalculateID), so two different names can share one. The calls that edit many objects find each object's name
+//     by its ID in one map, made once (object_edit.cpp NamesById); the calls for one object take the FIRST object of the level with that ID (NameOfObject). The
+//     map must keep the first too. Two objects of one NAME can't tell the first from the last (both give the same name); two names of one ID can. kTwinNames is
+//     such a pair for this model's RIFFNAME, "hnpcmarine", found once by an offline search: a birthday search over the 56 bits, about 2^28 md5s, done as a
+//     parallel collision search (van Oorschot and Wiener, 1999), which keeps almost nothing in memory. Any md5 shows it: md5("hnpcmarine" + each name) starts
+//     7c bc 5e 95 b0 3a 25 both times, and 7a checks it with the game's own loader. Both are 10 letters, as long as the name of the model's first placed object
+//     with no strategy, so a copy of that object takes either name in place.
+//     a. A copy of that object named kTwinNames[0], then one named kTwinNames[1], put at the end: the loader gives the two one ID, [0] first in the level's list,
+//        and neither has a strategy or a light yet.
+//     b. AssignStrategyMany of that ID: the simple object goes to [0], not to [1], with the bytes of AssignStrategy alone.
+//     c. PutPlacedLightMany of that ID: the light goes to [0], not to [1], with the bytes of PutPlacedLight alone.
+//     RED (the map keeping the LAST object of an ID): [1] is given both, and the bytes differ from the calls for one object.
 //
 // USE: host_placement_exit_test.exe <Genshd1> <Area52> <the HUD models ...>. With fewer it says so and passes. The files are only read; nothing is written.
 
@@ -274,67 +287,37 @@ static bool SameBytes(OpenLevelFile &a, OpenLevelFile &b)
 	return a.BuildLevel(one) && b.BuildLevel(two) && one == two;
 }
 
-// The level's bytes with `copies` copies of the first object that has this name put at the end, and the file's size made again. Not renamed: each copy has the object's
-// name (two objects of one name, so of one ID). Renamed: the last 6 letters of each copy's name are made its number in base 36 (000000, 000001, ...), the same length,
-// so each copy has a name and an ID of its own (false for a name shorter than 7 letters).
-static bool WithCopiesOf(OpenLevelFile &f, char const *name, size_t copies, bool renamed, std::vector<char> *image)
+// The first RBOBJECT among the level's top chunks whose OBJHEAD1 holds this name: where that object's chunk starts, its size, and where its name starts. False
+// when there is none, or when a chunk's size doesn't fit before it is found. The whole name must fit inside the OBJHEAD1 (a level's chunk can be shorter than
+// the name), so a caller that writes a name of that length over it stays inside the object's bytes
+static bool FindObjectNamed(std::vector<char> const &image, char const *name, size_t *at, size_t *size, size_t *nameAt)
 {
-	size_t const length = strlen(name);
-
-	if (renamed && length < 7)
+	for (size_t top = 12; top + 12 <= image.size(); )
 	{
-		return false;
-	}
+		int32_t const topSize = Read32(image, top + 8);
 
-	if (!f.BuildLevel(*image) || image->size() < 12)
-	{
-		return false;
-	}
-
-	for (size_t at = 12; at + 12 <= image->size(); )
-	{
-		int32_t const size = Read32(*image, at + 8);
-
-		if (size < 12 || (size_t)size > image->size() - at)
+		if (topSize < 12 || (size_t)topSize > image.size() - top)
 		{
 			return false;
 		}
 
-		if (memcmp(image->data() + at, "RBOBJECT", 8) == 0)
+		if (memcmp(image.data() + top, "RBOBJECT", 8) == 0)
 		{
-			for (size_t child = at + 12; child + 12 <= at + (size_t)size; )
+			for (size_t child = top + 12; child + 12 <= top + (size_t)topSize; )
 			{
-				int32_t const childSize = Read32(*image, child + 8);
+				int32_t const childSize = Read32(image, child + 8);
 
-				if (childSize < 12 || (size_t)childSize > at + (size_t)size - child)
+				if (childSize < 12 || (size_t)childSize > top + (size_t)topSize - child)
 				{
 					return false;
 				}
 
-				if (memcmp(image->data() + child, "OBJHEAD1", 8) == 0 && (size_t)childSize > 12 + 60 && strncmp(image->data() + child + 12 + 60, name, (size_t)childSize - 72) == 0)
+				if (memcmp(image.data() + child, "OBJHEAD1", 8) == 0 && (size_t)childSize > 12 + 60 && strlen(name) <= (size_t)childSize - 72 &&
+					strncmp(image.data() + child + 12 + 60, name, (size_t)childSize - 72) == 0)
 				{
-					std::vector<char> copy(image->begin() + (std::ptrdiff_t)at, image->begin() + (std::ptrdiff_t)(at + (size_t)size));
-					size_t const nameEnd = child + 72 - at + length;   // in the copy, just past the name's last letter
-					int32_t total = 0;
-
-					image->reserve(image->size() + copy.size() * copies);
-
-					for (size_t c = 0; c < copies; c++)
-					{
-						static char const digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
-						size_t count = c;
-
-						for (size_t d = 1; renamed && d <= 6; d++)
-						{
-							copy[nameEnd - d] = digits[count % 36];
-							count /= 36;
-						}
-
-						image->insert(image->end(), copy.begin(), copy.end());
-					}
-
-					total = (int32_t)image->size();
-					memcpy(image->data() + 8, &total, 4);
+					*at = top;
+					*size = (size_t)topSize;
+					*nameAt = child + 72;
 					return true;
 				}
 
@@ -342,15 +325,171 @@ static bool WithCopiesOf(OpenLevelFile &f, char const *name, size_t copies, bool
 			}
 		}
 
-		at += (size_t)size;
+		top += (size_t)topSize;
 	}
 
 	return false;
 }
 
+// The level's bytes with `copies` copies of the first object that has this name put at the end, and the file's size made again. Not renamed: each copy has the object's
+// name (two objects of one name, so of one ID). Renamed: the last 6 letters of each copy's name are made its number in base 36 (000000, 000001, ...), the same length,
+// so each copy has a name and an ID of its own (false for a name shorter than 7 letters).
+static bool WithCopiesOf(OpenLevelFile &f, char const *name, size_t copies, bool renamed, std::vector<char> *image)
+{
+	size_t const length = strlen(name);
+	size_t at = 0, size = 0, nameAt = 0;
+
+	if (renamed && length < 7)
+	{
+		return false;
+	}
+
+	if (!f.BuildLevel(*image) || image->size() < 12 || !FindObjectNamed(*image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	std::vector<char> copy(image->begin() + (std::ptrdiff_t)at, image->begin() + (std::ptrdiff_t)(at + size));
+	size_t const nameEnd = nameAt - at + length;   // in the copy, just past the name's last letter
+	int32_t total = 0;
+
+	image->reserve(image->size() + copy.size() * copies);
+
+	for (size_t c = 0; c < copies; c++)
+	{
+		static char const digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+		size_t count = c;
+
+		for (size_t d = 1; renamed && d <= 6; d++)
+		{
+			copy[nameEnd - d] = digits[count % 36];
+			count /= 36;
+		}
+
+		image->insert(image->end(), copy.begin(), copy.end());
+	}
+
+	total = (int32_t)image->size();
+	memcpy(image->data() + 8, &total, 4);
+	return true;
+}
+
 static bool WithCopyOf(OpenLevelFile &f, char const *name, std::vector<char> *image)
 {
 	return WithCopiesOf(f, name, 1, false, image);
+}
+
+// The level's bytes with one copy of the first object that has this name put at the end for each of `names`, each copy given that name in place of the object's
+// own, and the file's size made again. Each name must be exactly as long as the object's (it is written over it, so no size changes): false otherwise
+static bool WithCopiesNamed(OpenLevelFile &f, char const *name, std::vector<std::string> const &names, std::vector<char> *image)
+{
+	size_t const length = strlen(name);
+	size_t at = 0, size = 0, nameAt = 0;
+
+	for (std::string const &each : names)
+	{
+		if (each.size() != length || each.find('\0') != std::string::npos)
+		{
+			return false;
+		}
+	}
+
+	if (!f.BuildLevel(*image) || image->size() < 12 || !FindObjectNamed(*image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	std::vector<char> copy(image->begin() + (std::ptrdiff_t)at, image->begin() + (std::ptrdiff_t)(at + size));
+
+	for (std::string const &each : names)
+	{
+		memcpy(copy.data() + (nameAt - at), each.data(), length);
+		image->insert(image->end(), copy.begin(), copy.end());
+	}
+
+	int32_t const total = (int32_t)image->size();
+
+	memcpy(image->data() + 8, &total, 4);
+	return true;
+}
+
+// Whether the first object of the level's bytes with this name has a chunk with this tag among its own (PLOBJLIT, a placed light) or among its OBJPRJDT's
+// (AVPSTRAT, a strategy). False when no object has the name
+static bool ObjectHolds(OpenLevelFile &f, char const *name, char const *tag)
+{
+	std::vector<char> image;
+	size_t at = 0, size = 0, nameAt = 0;
+
+	if (!f.BuildLevel(image) || !FindObjectNamed(image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	// the object's own chunks, then those of its OBJPRJDT, each walked by its size
+	std::vector<std::pair<size_t, size_t>> spans(1, std::make_pair(at + 12, at + size));
+
+	for (size_t s = 0; s < spans.size(); s++)
+	{
+		size_t const end = spans[s].second;
+
+		for (size_t child = spans[s].first; child + 12 <= end; )
+		{
+			int32_t const childSize = Read32(image, child + 8);
+
+			if (childSize < 12 || (size_t)childSize > end - child)
+			{
+				return false;
+			}
+
+			if (memcmp(image.data() + child, tag, 8) == 0)
+			{
+				return true;
+			}
+
+			if (s == 0 && memcmp(image.data() + child, "OBJPRJDT", 8) == 0)
+			{
+				spans.push_back(std::make_pair(child + 12, child + (size_t)childSize));
+			}
+
+			child += (size_t)childSize;
+		}
+	}
+
+	return false;
+}
+
+// An object's name as the editor reads it (object_edit.cpp NameOfObject): up to its first 0, and never past the end of its field
+static std::string NameOf(Object_Chunk const *object)
+{
+	size_t length = 0;
+
+	while (length < sizeof(object->object_data.o_name) && object->object_data.o_name[length] != 0)
+	{
+		length++;
+	}
+
+	return std::string(object->object_data.o_name, length);
+}
+
+// The ID the loader gave the first object of the level with this name, and its place in the level's list; false when no object has the name
+static bool IdOfName(OpenLevelFile &f, std::string const &name, Id *id, size_t *place)
+{
+	List<Object_Chunk *> objects;
+	size_t n = 0;
+
+	f.Level()->list_objects(&objects);
+
+	for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next(), n++)
+	{
+		if (each() && NameOf(each()) == name)
+		{
+			memcpy(id->data(), &each()->object_data.ID, 8);
+			*place = n;
+			return true;
+		}
+	}
+
+	return false;
 }
 
 // A placed light as the save makes one (simple_object_edit.cpp DefaultPlacedLight, at the scale 1): the 15 numbers and no extra words
@@ -1173,6 +1312,102 @@ static void TestAssignMany(char const *path)
 	Check(f.Generation() == kept && f.BuildLevel(now) && now == was, "the refusals changed nothing");
 }
 
+// 7. TWO NAMES OF ONE ID (see the top of this file). md5("hnpcmarine" + either) starts 7c bc 5e 95 b0 3a 25, and the ID keeps those 7 bytes
+static char const *const kTwinNames[2] = { "ibaJ6F4zG4", "LWFth2JH63" };
+
+static void TestTwinNames(char const *path)
+{
+	std::string const name = BaseName(path);
+	std::string const first = kTwinNames[0], second = kTwinNames[1];
+	std::string const both = first + " and " + second;
+	OpenLevelFile f;
+
+	if (f.Open(path) != LevelOpenResult::Opened || !f.Level())
+	{
+		Check(false, name + ": the model opens for two names of one ID");
+		return;
+	}
+
+	// 7a. a copy of the model's first placed object with no strategy and a name as long as the pair's, for each of the pair
+	std::string copied;
+
+	for (Id const &id : PlacedIds(f))
+	{
+		bool has = false;
+		Object_Chunk *const object = WithId(f, id);
+
+		KindOf(f, id, &has);
+
+		if (!has && object && NameOf(object).size() == first.size())
+		{
+			copied = NameOf(object);
+			break;
+		}
+	}
+
+	std::vector<char> image;
+
+	if (copied.empty() || !WithCopiesNamed(f, copied.c_str(), { first, second }, &image) || f.ReplaceLevel(image) != LevelOpenResult::Opened)
+	{
+		Check(false, name + ": copies of " + copied + " named " + both + " are made and read (" + std::to_string(image.size()) + " bytes)");
+		return;
+	}
+
+	Id idFirst = {}, idSecond = {};
+	size_t placeFirst = 0, placeSecond = 0;
+	bool const found = IdOfName(f, first, &idFirst, &placeFirst) && IdOfName(f, second, &idSecond, &placeSecond);
+	std::string shown;
+
+	for (uint8_t const byte : idFirst)
+	{
+		static char const hex[] = "0123456789abcdef";
+
+		shown += hex[byte >> 4];
+		shown += hex[byte & 15];
+	}
+
+	printf("%s with copies of %s named %s: IDs %s (places %u and %u)\n", name.c_str(), copied.c_str(), both.c_str(), idFirst == idSecond ? shown.c_str() : "not the same",
+		(unsigned)placeFirst, (unsigned)placeSecond);
+	Check(found && idFirst == idSecond && idFirst != Id{} && placeFirst < placeSecond, name + ": the loader gives " + both + " one ID, " + first +
+		" first in the level's list (the pair is one only under the RIFFNAME hnpcmarine)");
+
+	if (!found || idFirst != idSecond)
+	{
+		return;
+	}
+
+	Check(!ObjectHolds(f, first.c_str(), "AVPSTRAT") && !ObjectHolds(f, second.c_str(), "AVPSTRAT") && !ObjectHolds(f, first.c_str(), "PLOBJLIT") &&
+		!ObjectHolds(f, second.c_str(), "PLOBJLIT"), name + ": " + both + " start with no strategy and no light");
+
+	Id const id = idFirst;
+	OpenLevelFile g, h, k;
+
+	if (g.Open(path) != LevelOpenResult::Opened || g.ReplaceLevel(image) != LevelOpenResult::Opened || h.Open(path) != LevelOpenResult::Opened ||
+		h.ReplaceLevel(image) != LevelOpenResult::Opened || k.Open(path) != LevelOpenResult::Opened || k.ReplaceLevel(image) != LevelOpenResult::Opened)
+	{
+		Check(false, name + ": the level with " + both + " is read three more times");
+		return;
+	}
+
+	// 7b. the simple object for that ID: AssignStrategyMany against AssignStrategy alone
+	bool const many = host::AssignStrategyMany(&f, std::vector<Id>(1, id), 62, nullptr) == host::ObjectEditResult::Done;
+	bool const alone = host::AssignStrategy(&g, id.data(), 62) == host::ObjectEditResult::Done;
+
+	Check(many && alone && SameBytes(f, g), name + ": AssignStrategyMany of the ID that " + both + " share gives the bytes of AssignStrategy alone");
+	Check(ObjectHolds(f, first.c_str(), "AVPSTRAT") && !ObjectHolds(f, second.c_str(), "AVPSTRAT"), name + ": AssignStrategyMany gives the simple object to " + first +
+		", the first object of the ID, and not to " + second);
+
+	// 7c. a placed light for that ID: PutPlacedLightMany against PutPlacedLight alone
+	std::vector<unsigned char> const light = DefaultLight();
+	std::vector<host::PlacedLightChange> const put(1, host::PlacedLightChange{ id, true });
+	bool const lightMany = host::PutPlacedLightMany(&h, put, light.data(), light.size()) == host::ObjectEditResult::Done;
+	bool const lightAlone = host::PutPlacedLight(&k, id.data(), light.data(), light.size()) == host::ObjectEditResult::Done;
+
+	Check(lightMany && lightAlone && SameBytes(h, k), name + ": PutPlacedLightMany of the ID that " + both + " share gives the bytes of PutPlacedLight alone");
+	Check(ObjectHolds(h, first.c_str(), "PLOBJLIT") && !ObjectHolds(h, second.c_str(), "PLOBJLIT"), name + ": PutPlacedLightMany puts the light in " + first +
+		", the first object of the ID, and not in " + second);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 4)
@@ -1194,6 +1429,7 @@ int main(int argc, char **argv)
 		if (_stricmp(BaseName(argv[a]).c_str(), kManyModel) == 0)
 		{
 			TestMany(argv[a]);
+			TestTwinNames(argv[a]);
 			manyTested = true;
 		}
 	}
