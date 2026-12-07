@@ -986,6 +986,10 @@ struct PlacementPick
 	host::SpecialKind kind = host::SpecialKind::Generator;
 	size_t number = 0;
 	std::string name;
+	// the taken object's centre in the world (millimetres) and its distance from the click on the screen (pixels), for a click on the water, which wins
+	// only when it's nearer than an object under the pointer (water_surface_gizmo.h WaterGizmo_ClickIsTheWaters; added 2026-12-05 for the AvP port)
+	int32_t centre[3] = { 0, 0, 0 };
+	double pixels = -1.0;
 };
 
 // made in strategy_data_screen.cpp
@@ -1031,6 +1035,7 @@ int main(int, char **);
 extern int32_t trackSection;
 const char *NotHeldWords(LevelOpenResult result);
 bool ADialogIsOpen();
+bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but one whose view stays live (Water Options; added 2026-12-04 for the AvP port)
 extern OpenLevelFile hierarchyModelFile;
 extern unsigned hierarchyModelSavedGeneration;
 extern DWORD hierarchyAnswerUntil;

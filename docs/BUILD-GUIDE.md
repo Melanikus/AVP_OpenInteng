@@ -132,7 +132,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
 | `checks.yml`: inteng's menus are what their two files make | `src/host/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
 | `checks.yml`: Every program is built with the one compiler | `tools/check-msvc-pin.js`: every project that ships uses `msvc-pin.props`. |
 | `rebuild-check.yml`: Rebuild a commit's release programs | It rebuilds a release's programs on a fresh machine, with the release's own steps, and records each one's SHA-256. It scans and compares nothing itself: the byte-for-byte comparison with the release's own programs is then run by hand (`node tools/check-binaries.js same`). Its one allowed exception (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
-| `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's full library scan of the pin passed less than 24 hours before (`tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
+| `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's own `RELEASE-BLOCKERS.md` at the pin says `Nothing.`, as AvPx's release needs, and AvPx's full library scan of the pin passed less than 24 hours before (both `tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
 
 ## 5. Safety in the code
 

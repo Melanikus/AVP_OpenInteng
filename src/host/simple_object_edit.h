@@ -47,7 +47,8 @@
 //  - inteng's "Enter type" box takes typed letters, but OK reads only a PICKED row (FUN_10005a50: CB_GETCURSEL); here it is a drop-down list, so the extra data changes the same ways.
 //  - inteng keeps what the window was given in the object for the sitting even when its save will not write it (an object with another strategy); here such an object's window opens on
 //    the file's values again (nothing of it reaches the file in either).
-//  - The object's own chunks are changed in the editor's bytes (OpenLevelFile::SetPayload) and a replaced strategy is made by AssignStrategy (the loader reads the result first).
+//  - The object's own chunks are changed in the editor's bytes (OpenLevelFile::SetPayload) and a replaced strategy is made by AssignStrategy (the loader reads the result first); the save
+//    of every placed shape makes all of them in one rebuild (AssignStrategyMany).
 #pragma once
 
 #include <stddef.h>
@@ -94,7 +95,10 @@ namespace host
 	SimpleObjectResult SimpleObject_Write(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft const &draft);
 
 	// Object Placement's Exit and Save (OP-130a, above): every placed object (header flag 0x400) read as its load reads it and written by the save. *saved: how many were saved; *changed: how
-	// many of those had a byte changed. The first refusal stops it (the objects before it are saved).
+	// many of those had a byte changed. Every draft is read first, then every object that gets a new simple object gets it in ONE rebuild of the level (object_edit.h AssignStrategyMany),
+	// and then each object is written in place, and then every light its Type puts in or takes out goes in or out in ONE more rebuild (object_edit.h PutPlacedLightMany); the bytes are
+	// the same as the save of one object at a time. A refusal of the new strategies changes nothing; the first refusal of a write stops it there (the objects before it are saved);
+	// a refusal of the lights puts no light in or out, and the objects listed for one are not counted as saved.
 	SimpleObjectResult SimpleObject_SaveAll(OpenLevelFile *store, size_t *saved, size_t *changed);
 
 	// ---- the window

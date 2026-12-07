@@ -1035,6 +1035,10 @@ PlacementPick PlacementClickPick(int32_t clickX, int32_t clickY, int32_t viewWid
 		return out;
 	}
 
+	// where the taken one is, for a click on the water (editor_shared.h; added 2026-12-05 for the AvP port)
+	memcpy(out.centre, centres[(size_t)taken].place, sizeof(out.centre));
+	out.pixels = host::PickCentre_Distance(camera, clickX, clickY, centres[(size_t)taken]);
+
 	if ((size_t)taken >= beforeHierarchies)
 	{
 		host::PlacedHierarchyInfo const &hierarchy = hierarchies[(size_t)taken - beforeHierarchies];

@@ -1,12 +1,16 @@
 # A SELECTED THING'S GIZMO WINS OVER A WATER LINE (Vasquez's MUST on b4cdb20f): with an object selected, a press on one of Drake's arrows within 10 px of a water
 # surface's outline took the press for the water (WaterGizmo_Press ran first, and its outline pick then made the water current and cleared the selection). Seen from
-# inside a big surface, its edge runs across the view. Here a private Genshd1 (the one acceptance-gizmo-live-sound uses, unpacked) with ONE water surface made by
-# ghost-append.js whose z-min edge runs THROUGH the sound shftrn2 (at -37755 -16758 108424: x -57755..-17755, z 108424..128424, y -16758), so Drake's "move x" arrow lies
+# inside a big surface, its edge runs across the view. Here a private Genshd1 (the game's own, unpacked: make-water-level.js pool-genshd1) with ONE water surface
+# whose z-min edge runs THROUGH the sound shftrn2 (at -37755 -16758 108424: x -57755..-17755, z 108424..128424, y -16758), so the gizmo's "move x" arrow lies
 # on the water's line. The sound selected (Object > Find), its x arrow dragged: Drake's drag moves the sound, and no water surface becomes current.
 # RED on b4cdb20f: the press made Water surface 1 current; the sound did not move.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-genshd1): the game's Genshd1 unpacked, plus one water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
 pictures on
 state
 expect-screen Object Placement

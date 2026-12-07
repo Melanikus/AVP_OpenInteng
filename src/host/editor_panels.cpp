@@ -315,6 +315,10 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			bar.SetChecked(kActionViewGouraud, now.gouraud == host::Gouraud::On);
 			bar.SetChecked(kActionViewTextures, now.textured);
 			bar.SetChecked(kActionViewHeadlight, now.headlight);
+			// Strategy Data's Level > Lighting: its three looks, the one on ticked (view_toggles.h, AVPX LIGHTING)
+			bar.SetChecked(BarActionOfCommand(host::kLightingAsBeforeCommand), now.litLook == host::LitLook::AsBefore);
+			bar.SetChecked(BarActionOfCommand(host::kLightingAllLitCommand), now.litLook == host::LitLook::AllLit);
+			bar.SetChecked(BarActionOfCommand(host::kLightingMarksUnlitCommand), now.litLook == host::LitLook::MarksUnlit);
 			bar.SetChecked(kActionViewBackFaces, now.backFaces);
 
 			// The Options switches: ticked while on (Construction's Options and Adjacent Modules' Select by polygons)

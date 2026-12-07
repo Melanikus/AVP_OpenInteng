@@ -1,0 +1,118 @@
+# WATER OPTIONS (AvPx) WITH NO WATER SURFACE SELECTED: EVERY SURFACE'S PICTURE AT ONCE, ASKED FIRST (asked for as "we want to be able to pick the texture
+# (and apply to all water volumes on map)"; asked first as Apply to all is, since one pool is often set apart on purpose). Written 2026-12-05 for the AvP port.
+# On stock Genshd1, opened from the run's own data copy ({datadir}), at acceptance-water-options-all's camera: surface 1 made and given stock water 2
+# (Invasion's pool), moved aside along x; surface 2 made and given stock water 1 (the fall's stream); then a sound picked (Object > Find), so no water
+# surface is selected:
+# - the window says "Picture: mixed", and Pick texture... is on (no part of it is off);
+# - Pick texture... asks first: "No specific water module is selected. Pick a texture for all water modules?"; NO writes nothing, and the window comes back
+#   saying so;
+# - Pick texture... asks again; YES shows the pictures with none framed (they differ), titled for all of them; stock water 3 (Invasion's shaft) clicked:
+#   every surface has it, and the window comes back saying "Applied to all 2" and "Picture: stock water 3 (Invasion's shaft)";
+# - Close, then ONE Ctrl+Z takes the whole write back: the window says "Picture: mixed" again.
+# EXPECTED RED on the base (6005ab2d's exe): Pick texture... is off with none selected.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+# SURFACE 1: Invasion's pool, then moved aside along x
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+click-in waterpicturecells Stock_2:_Invasion's_pool
+wait 200
+state
+expect-field waterpictures closed
+expect-status Water surface 1: stock water 2 (Invasion's pool)
+drag-gizmo move x 150 0
+expect-status moved to
+# SURFACE 2: the fall's stream
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 2 made ahead of the view
+click-in waterpicturecells Stock_1:_the_fall's_stream
+wait 200
+state
+expect-field waterpictures closed
+expect-status Water surface 2: stock water 1 (the fall's stream)
+# NO WATER SURFACE SELECTED: a sound picked instead
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is shftrn2
+expect-no-dialog
+camera -39755 -18758 106424 3584
+hold Numpad8 580
+wait 400
+state
+expect-field-has currenticon sound
+expect-field-empty watercurrent
+expect-field-has water 2 |
+# THE WINDOW FOR ALL OF THEM: the pictures mixed, Pick texture... on
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels All 2 water surfaces (none selected)
+expect-field-has dialoglabels Picture: mixed
+expect-field-empty dialogbuttonsoff
+expect-field dialogpast none
+picture 1
+# PICK TEXTURE ASKS FIRST; NO WRITES NOTHING, AND THE WINDOW COMES BACK SAYING SO
+click-button Pick_texture...
+wait 300
+state
+expect-dialog-kind confirm
+expect-dialog No specific water module is selected. Pick a texture for all water modules?
+click-button No
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels Not picked: nothing written
+expect-field-has dialoglabels Picture: mixed
+expect-field waterpictures closed
+# ASKED AGAIN; YES: the pictures, none framed, titled for all of them; Invasion's shaft written to every surface, the window back saying so
+click-button Pick_texture...
+wait 300
+state
+expect-dialog-kind confirm
+click-button Yes
+wait 300
+state
+expect-field-has waterpictures open | All 2 water surfaces' picture |
+expect-field-has waterpictures picked -1
+picture 2
+click-in waterpicturecells Stock_3:_Invasion's_shaft
+wait 300
+state
+expect-field waterpictures closed
+expect-status All 2 water surfaces: stock water 3 (Invasion's shaft) (Ctrl+Z takes it back to each one's own)
+expect-field waterlast every picture
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels Applied to all 2: Close keeps it
+expect-field-has dialoglabels Picture: stock water 3 (Invasion's shaft)
+picture 3
+# CLOSE, THEN ONE CTRL+Z TAKES THE WHOLE WRITE BACK
+click-button Close
+wait 300
+state
+expect-no-dialog
+key Z ctrl
+wait 300
+state
+expect-status All 2 water surfaces: the last edit taken back
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels Picture: mixed
+click-button Close
+wait 300
+state
+expect-no-dialog

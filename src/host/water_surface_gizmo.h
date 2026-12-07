@@ -54,6 +54,8 @@ namespace host
 	int32_t const kWaterSnap = 100;           // Shift's step (the surface's units)
 	uint32_t const kWaterColour = 0xFF40C0FFu;           // a surface's outline (ours: light blue)
 	uint32_t const kWaterColourCurrent = 0xFFA0F0FFu;    // the current surface's, brighter
+	uint32_t const kWaterColourFloor = 0xFFE09040u;      // a surface's FLOOR plane under it (ours: amber, apart from the water's blues and AvPx's black wire;
+	                                                     // added 2026-12-05 for the AvP port)
 	uint32_t const kWaterColourCorner = 0xFFFFFFFFu;     // a corner handle
 
 	// "none", "move x", "move y", "move z", "centre ball", "min x", "max x", "min z", "max z", "corner lowx-lowz", "corner highx-lowz", "corner lowx-highz",
@@ -83,6 +85,16 @@ namespace host
 	// kWaterPickPixels across on the screen, where a click makes it the current one
 	void WaterGizmo_Outline(PickCamera const &camera, WaterSurface const &surface, double scale, uint32_t colour, std::vector<TrackLine> *lines);
 
+	// THE GRID AvPx DRAWS A SURFACE IN (added 2026-12-04 for the AvP port, asked for as: "When the window for water config is up I would like to see wireframe
+	// water (with textures)"): the card's corners stand one square apart from the surface's low x and low z edges, and the last ones at its far edges
+	// (avpx_water_card.h TileAt: each tile starts 127 squares further on, and reaches no further than the surface). So a side from low to high has a line at
+	// low, low + square, ... below high, and one at high: GridLineCount says how many, 0 when the square isn't above 0 or the side is empty (at most
+	// kWaterGridMostLines + 1). The grid itself is drawn by AvPx: the water's own squares drawn again as lines (the editor's wire, water_look_game.h
+	// WaterLookGame_Wire; changed 2026-12-05 for the AvP port, from flat lines over the water: "I meant the water geometry textured with wireframe lines, not
+	// just a grid drawn on top of the water")
+	int32_t const kWaterGridMostLines = 20000;             // more is no grid anyone reads: the state line says none (water_gizmo.cpp watergrid)
+	int32_t WaterGizmo_GridLineCount(int32_t low, int32_t high, int32_t square);
+
 	// The view's pixel of a surface's middle; false when it is not ahead of the camera
 	bool WaterGizmo_MiddlePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y);
 
@@ -105,6 +117,18 @@ namespace host
 	// meets it behind the camera or past kWaterMostPlace
 	bool WaterGizmo_OnPlane(PickCamera const &camera, double planeY, int32_t x, int32_t y, double out[3]);
 
+	// A CLICK ON THE WATER (added 2026-12-05 for the AvP port, asked for as "clicking the water surface selects it and displays the wireframe"). A click
+	// on Object Placement (no drag) selects the water surface its line meets only when that water is the nearest thing on the line. So true when the water
+	// is no farther from the eye than either of these:
+	//   - what the editor's own pick met along the line (the level, or a placed shape). pickMet is false when it met nothing; pickAway is its distance.
+	//   - the object Object Placement's click would take (placed and special objects and placed hierarchies, by their centres on the screen), when
+	//     that centre is within kWaterPickPixels of the click. A special object's marker isn't on the pick's line, so its centre stands for it here.
+	//     haveObject is false when the click would take none; objectPixels is its centre's distance from the click on the screen; objectAway is its
+	//     distance from the eye.
+	// So something under the water, or behind it, never wins over it. Every distance is in the world's millimetres from the eye: waterAway the water's,
+	// below 0 (or not a number) when the line meets none. A distance that isn't a number never lets the water win.
+	bool WaterGizmo_ClickIsTheWaters(double waterAway, bool pickMet, double pickAway, bool haveObject, double objectPixels, double objectAway);
+
 	// THE EDITS, each from the surface as it was when the drag began, by `by` of the surface's units; false (and *out untouched) when the surface made would not be
 	// usable. snap: Shift's step (see the top).
 	// The whole surface along an axis (0 x, 1 y, 2 z): held so that every number stays within kWaterMostPlace
@@ -119,6 +143,30 @@ namespace host
 	// A drag of worldMm millimetres in the surface's units (over the scale, to the nearest), held within kWaterMostPlace; 0 for a scale or a number that is no use
 	int32_t WaterGizmo_FileStep(double worldMm, double scale);
 
+	// WHERE A NEW SURFACE LOOKS DOWN FOR ITS FLOOR (Create; added 2026-12-06 for the AvP port, Tao 1). middle is the new surface's middle, 4 m ahead of the
+	// view; lookFrom is where a line straight down starts from: middle's x and z made whole numbers, at the view's own height eyeY. The view can stand
+	// anywhere a whole number holds (where a level starts the view is hostile input), and 4 m on from that can be past it, where making the number whole
+	// is undefined. So both go through the one rule (PickRay_Held), and a middle the rule had to hold back, out past the world's own range
+	// (kPickMostPlace), or no number at all, gives false and writes nothing: no surface is made out there
+	bool WaterGizmo_LookDownFrom(double const middle[3], int32_t eyeY, int32_t lookFrom[3]);
+
+	// NEVER ON ANOTHER ONE (Create; added 2026-12-05 for the AvP port, a sum of its own since 2026-12-06 so a test can reach it). Two surfaces made from one view
+	// came out the same, and two over one floor at one height, one on the other, so a click couldn't tell them apart and the game drew both in one place. So
+	// while a surface whose box overlaps the new one's lies within apart of its height, the new one goes apart under it (y is down). Each move only takes it
+	// lower, and never twice under the same one, so it ends within as many rounds as there are surfaces. Worked in 64 bits: a surface read from a file may
+	// hold any height, and apart under it must not wrap round. made and others are as AvPx draws them, inside the level's box; *under is an index of others.
+	// With haveLevel, levelTop and levelBottom are the whole level's highest and lowest y: AvPx draws no surface above or below them (its own rule for a
+	// record), so a height there isn't made either
+	enum class WaterUnder : uint8_t
+	{
+		Made,               // *y is its height, and *under the last surface it went under, or -1 for none
+		PastTheFarthest,    // apart under *under is past the farthest place AvPx holds (kWaterMostPlace): *y is left as made's
+		OutsideTheLevel,    // its height *y is above or below the whole level; *under as for Made
+	};
+
+	WaterUnder WaterGizmo_UnderTheOthers(WaterSurface const &made, std::vector<WaterSurface> const &others, int32_t apart, bool haveLevel, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, int32_t *under);
+
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry, right now
 	// the diamond only moves the plane horizontally never vertically"; 1 m above it since his look, below). The height a dragged surface takes from what the mouse is over, in the world's millimetres:
 	// a MODULE's face (level geometry: moduleHit; an object or nothing gives none) that is a FLOOR, its normal turned toward the camera and within 45 degrees of up
@@ -126,7 +174,10 @@ namespace host
 	// kWaterSnapAbove above it. A wall's or a steep slope's point slides up and down it as the mouse moves, and a ceiling is no place for water: those give none.
 	// The height is held inside the level's box in y (levelTop..levelBottom, when haveBox: the reader leaves out a surface whose height is outside the level), and
 	// *held says so. False (*y untouched) when nothing gives a height: the surface keeps the height it has. Every sum in 64 bits or doubles
-	// 1 m (the owner, 2026-12-01, through Bishop, on 0.5 m in his Tools: "Would make it a bit higher, is it 0.5m?", his pick 1 m; it was 0.5 m)
+	// 1 m: a crouched marine's eye, so a surface dropped on a floor is at his eye when he ducks there and below it when he stands, with no tuning (the
+	// game puts the eye 200 below the top of his shape, view.cpp: CE_MARINE's crouched 1200 less 200 is 1000 above his feet, standing 1750). It was 0.5 m
+	// before 2026-12-01, and 1.2 m for a few minutes on 2026-12-05, from a wrong reading of the eye's height (asked that day: "duck and see the effect
+	// without tunning the water, just draggin and dropping and ducking in game")
 	int32_t const kWaterSnapAbove = 1000;
 
 	// The floor test above, on its own (the waterfall's centre ball takes it too: waterfall_sheet_gizmo.h Fall_SnapToFloor): a MODULE's face whose normal, turned

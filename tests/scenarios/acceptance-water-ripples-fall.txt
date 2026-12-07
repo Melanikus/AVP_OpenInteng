@@ -3,9 +3,13 @@
 # with ONE water surface (acceptance-water-ripples'), the eye 1.5 m above it: Create > Waterfall (AvPx) makes a fall 6 m ahead whose foot (2 m below the
 # eye) is in the pool, so its foot ripples the pool (8 ripples a second, AvPx's FallRipplesNow). Then, with the FALL still selected, a click and a drag on
 # the pool, as acceptance-water-ripples does with no fall: the fall's ripples leave room for the dip (20 or so of the game's 256).
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-genshd1): the game's Genshd1 unpacked, plus one water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
 pictures on
 state
 expect-screen Object Placement

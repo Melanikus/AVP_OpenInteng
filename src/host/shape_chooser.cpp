@@ -211,7 +211,23 @@ namespace host
 
 		try
 		{
-			Object_Chunk *const object = FindObject(level, id);
+			return ShapeChooser_ShapeOfThisObject(FindObject(level, id), store, number);
+		}
+		catch (std::exception const &)
+		{
+			return false;
+		}
+	}
+
+	bool ShapeChooser_ShapeOfThisObject(Object_Chunk *object, OpenLevelFile const *store, int32_t *number)
+	{
+		if (!store || !number)
+		{
+			return false;
+		}
+
+		try
+		{
 			Shape_Chunk *const shape = object ? object->get_assoc_shape() : nullptr;
 			Chunk *const header = shape ? shape->lookup_single_child("SHPHEAD1") : nullptr;
 			std::vector<unsigned char> bytes;

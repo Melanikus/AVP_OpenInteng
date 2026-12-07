@@ -137,6 +137,7 @@ jobs:
 
       # The release's gate on AvPx's library scan of this pin (tools/sca-gate.ps1, release.yml's jobs sca and publish): its own test, on every
       # pull request, so a gate that went wrong is caught here and not on release day. It asks GitHub nothing and has no token in reach.
+      # The same test covers the gate on AvPx's RELEASE-BLOCKERS.md at the pin (release.yml's job sca), added 2026-12-06.
       - name: The release's gate on the pin's library scan refuses every run that does not prove it
         shell: pwsh
         run: ./tools/sca-gate-test.ps1

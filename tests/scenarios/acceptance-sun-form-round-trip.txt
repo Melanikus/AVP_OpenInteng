@@ -1,0 +1,61 @@
+# ACCEPTANCE (2026-12-06, the rulings of 06:55: the star is a setting, chosen on the AvP Environment Settings window's tabs; nothing is placed in the map):
+# the level's own sun picked on the STAR tab (a black hole), its day on the DAY tab (a day of 120 seconds), OK; the window opened again shows them; the copy
+# saved and read back through the game's own loader, its own walk of AVPXDATA and its own hostile reader (verify_sun), every other byte the original's; and
+# the game's own code in the editor's view says "the level's own sun is on" (the editor's output, read after the run).
+# Temple holds no AvPx data: the window's own tab shows what it always did (50|50|60|30, its ticks), and the sun's tabs start at NO SUN. A copy is saved
+# before the sun is chosen, so the one after is checked against the editor's own save, byte for byte outside AvPx's block ({prev}).
+# RED on any editor before the tabs: the window has no STAR tab to press.
+# the level by its name, from the editor's data folder (avp_rifs), the camera at 0 0 0 (a path would name a user's folder)
+start-args Temple -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+save-copy
+click-bar Level > AvP Environment Settings...
+expect-dialog AvP Environment Settings
+expect-dialog-text 50|50|60|30
+expect-dialog-checks on,on,on,on,off,on,off
+picture 1
+click-button STAR
+expect-dialog-text (PICK ONE)|NO SUN
+picture 2
+click-combo 2
+click-combo-row BLACK HOLE
+expect-dialog-text (PICK ONE)|BLACK HOLE|90|100|12|8|100
+picture 3
+click-button DAY
+expect-dialog-text A DAY THAT RUNS|UPRIGHT, NO SEASONS|24|05:00|32
+form-field 1 120
+expect-dialog-text A DAY THAT RUNS|UPRIGHT, NO SEASONS|120|05:00|32
+picture 4
+click-button AIR
+picture 5
+click-button OK
+expect-no-dialog
+wait 300
+expect-status the sun written: BLACK HOLE
+expect-screen Strategy Data
+# opened again: the window's own tab first, as it was; the sun as written
+click-bar Level > AvP Environment Settings...
+expect-dialog AvP Environment Settings
+expect-dialog-text 50|50|60|30
+click-button STAR
+expect-dialog-text (PICK ONE)|BLACK HOLE|90|100|12|8|100
+click-button DAY
+expect-dialog-text A DAY THAT RUNS|UPRIGHT, NO SEASONS|120|05:00|32
+click-button Cancel
+expect-no-dialog
+# the copy saved here, in the same mode as the first, so the two saves differ by the sun alone
+save-copy
+verify verify_sun.exe {prev} {copy} BLACK_HOLE day_seconds 120 strength 90 hole_turns 8 start 300 latitude 32
+# the view: Object Placement shows the level through the game's own code (its log says the level's own sun is on). The save above was the mode's
+# own Save, so Exit asks nothing
+click-bar Mode > Exit
+expect-no-dialog
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 1500
+picture 6

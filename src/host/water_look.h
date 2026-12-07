@@ -13,6 +13,8 @@
 // - THE DIP AND THE RIPPLES, FROM ANY CLICK ON THE WATER (the owner, 2026-12-01: "let's make the water effect work without it water being selected (but only if
 //   visible, visibility in water options) any click that falls within water plane deforms it"): a left press in the 3D view whose line meets a drawn water
 //   surface, inside its box, starts a dip there (the nearest surface along the line): the game's own ripple when something lands in water (AddRipple, 100).
+//   Since 2026-12-04 (for the AvP port) a ripple spreads and fades at its surface's own percents (AVPXWATR version 2's), as the game's own on that
+//   surface does (AddRippleAt; 100 percent when the surface sets none).
 //   Holding the button and moving (past Windows' drag box) makes one ripple a frame where the pointer is over the water, while it moves: the game's own rule
 //   for something moving through water (CheckForObjectsInWater: one ripple of 100 each frame it moved). No selection is needed, and nothing is taken: the press
 //   goes on exactly as it always did (it picks, a handle starts its drag), and a gizmo's drag makes no ripples along its way (its moves are its own). Where the
@@ -39,6 +41,9 @@ namespace host
 	// whether to draw it this frame (LevelView_SetAvPxWater: on such a screen and shown). width, height: the 3D view's size, the pixels a press is in
 	void WaterLook_Frame(bool waterScreen, int32_t width, int32_t height);
 
+	// AvPx's water read again NOW from the open level, when its records changed, as each frame does before drawing: for Water Options' Apply, so the window
+	// says at once what AvPx draws (added 2026-12-04 for the AvP port)
+	void WaterLook_FollowNow();
 
 	// The left button in the 3D view, ONLY WATCHED (nothing is taken: the editor goes on with each as before). WaterLook_Press: a press in the view (editor_main.cpp
 	// calls it first, where the press is the view's): its dip, and the button held. WaterLook_Pointer: a move not taken by a gizmo's drag. WaterLook_Release: the
@@ -49,6 +54,11 @@ namespace host
 
 	// The harness's fields: waterlook (shown or hidden), watertiles ("tiles <n> sheets <n>": the water tiles and waterfall sheets AvPx drew this frame),
 	// waterripples ("moving <n>": the game's ripples still moving), waterrippled (the last the editor made: none, "dip <x> <z>", or "drag <n>"),
-	// watergame (what AvPx holds: "<n> | x0 z0 x1 z1 y | ...; falls <n>"), watersame ("yes" when AvPx holds the level's water surfaces as they are)
+	// watergame (what AvPx holds: "<n> | x0 z0 x1 z1 y | ...; falls <n>"), watersame ("yes" when AvPx holds the level's water surfaces as they are).
+	// Added 2026-12-04 for the AvP port, what AvPx draws, measured: waterheld (each surface as AvPx draws it: "<n> | square S tiles X by Z swell W spread P
+	// fade F | ..."), waterswell (the waves' clock and each surface's waves, in steps a second over the last stretch of at least a second: "clock C a second |
+	// 1: S a second | ..."), waterdip (the last dip's ring by the game's own time: "after T ms: radius R height H, spreads S a second, fades F a second",
+	// "gone after T ms", or "none"). Added 2026-12-05 for the AvP port: waterwire (the water's own squares AvPx drew again as lines while Water Options is
+	// open: "surface N tiles T draws D squares S" or "all tiles ...", N being AvPx's own number; "off" when none is asked for)
 	void WaterLook_StateLine();
 }

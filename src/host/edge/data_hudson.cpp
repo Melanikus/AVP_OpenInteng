@@ -48,6 +48,7 @@
 #include "alien_ways.h"
 #include "floor_is_lava.h"
 #include "stock_flags.h"
+#include "savegame.h"
 #include "debug_view.h"
 #include "hudson_vision.h"
 #include "hudson_video.h"
@@ -91,6 +92,9 @@
 #include "build_commit.h"
 #else
 #endif
+#include "echo_sense.h"
+#include "vision.h"
+#include "sun_light.h"
 
 // 3dc/avp/hudson.cpp
 bool HudsonBreaksPrisms = false;
@@ -109,6 +113,9 @@ bool HudsonPeopleStandStill = false;
 
 // 3dc/avp/hudson.cpp
 bool HudsonRunIsOn = false;
+
+// 3dc/avp/hudson.cpp
+bool HudsonWalkKeepsStill = false;
 
 // 3dc/avp/hudson.cpp
 int HudsonWayOfDying = -1;

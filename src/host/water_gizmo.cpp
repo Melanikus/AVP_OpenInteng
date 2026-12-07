@@ -37,6 +37,10 @@
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
 #include "dialogs.h"            // Dialogs_Form: the surface's own window
 #include "water_surface_gizmo.h"
+#include "water_look_game.h"    // WaterLookGame_Held: the water as AvPx holds and draws it (added 2026-12-04 for the AvP port)
+#include "water_look.h"         // WaterLook_Shown: the water shown, for the selected surface's wire (added 2026-12-05 for the AvP port)
+#include "water_options.h"      // WaterOptions_TypedFloor: the floor plane follows the Floor box as it is typed (added 2026-12-05 for the AvP port)
+#include "avpx_data_rules.h"    // the game's floor depth, its default and bounds, as AvPx holds it (added 2026-12-05 for the AvP port)
 #include "world_overlay.h"
 
 namespace
@@ -74,6 +78,13 @@ namespace
 	bool undoReady = false;
 	int32_t undoIndex = -1;
 	host::WaterSurface undoBefore = {}, undoAfter = {};
+	// or EVERY surface, when the last edit was Water Options' write to all of them (undoIndex kUndoEvery; added 2026-12-04 for the AvP port): every surface
+	// before it and after it, and the level as that write left it (its file, its change count and its swap), so Ctrl+Z takes it back only while it is
+	// still the level's last edit, whatever is selected then
+	int32_t const kUndoEvery = -2;
+	std::vector<host::WaterSurface> undoEveryBefore, undoEveryAfter;
+	OpenLevelFile *undoEveryFor = nullptr;
+	unsigned undoEveryChanges = 0, undoEveryGeneration = 0;
 
 	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterdrawn: whether the overlay still holds them)
 	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaterGizmo_Frame was given, for WaterGizmo_AfterEyes
@@ -86,6 +97,23 @@ namespace
 	unsigned trimmedGeneration = 0;
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // waterlast: the last edit written
+	// THE GRID WHILE WATER OPTIONS IS OPEN (WaterGizmo_ShowGrid; added 2026-12-04 for the AvP port): asked for or not. What a frame drew of it, the state
+	// line's watergrid, is said by WaterGizmo_AddOutlines, where it is drawn
+	bool gridAsked = false;
+	// THE SELECTED SURFACE'S WIRE with the window closed (added 2026-12-05 for the AvP port): asked for by WaterGizmo_AddOutlines this frame, so that leaving
+	// Object Placement takes it back (WaterGizmo_Frame)
+	bool wireForSelection = false;
+	// A DOUBLE CLICK ON THE WATER (WaterGizmo_ViewPress, WaterGizmo_PickPressed, WaterGizmo_DoubleClickTakesWater; added 2026-12-05 for the AvP port). The
+	// left button's last press on the editor's window: where (the window's own pixels) and when (Windows' message time, in milliseconds), so the next press
+	// can tell whether it is the second of a double click; lastWasDouble says whether the latest press was; pickIsDouble whether the press that asked the
+	// editor's pick was, until that pick's frame has looked at the water. clickWords is the state line's waterclick: what the last click on Object
+	// Placement did about the water.
+	bool havePress = false;
+	int32_t pressX = 0, pressY = 0;
+	uint32_t pressTime = 0;
+	bool lastWasDouble = false;
+	bool pickIsDouble = false;
+	std::string clickWords = "none";
 
 	// A water surface's numbers are the WORLD's millimetres, not the file's units (Frost's AVPXWATR table, design-frost-ghost-chunk.md :73-74: "world units", as the
 	// game's own water has them), so they are drawn and dragged as they are, whatever the level's scale (local_scale): the sums' scale is 1
@@ -111,7 +139,25 @@ namespace
 
 	bool Same(host::WaterSurface const &a, host::WaterSurface const &b)
 	{
-		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture;
+		return a.xMin == b.xMin && a.zMin == b.zMin && a.xMax == b.xMax && a.zMax == b.zMax && a.y == b.y && a.textureRepeat == b.textureRepeat && a.stockWater == b.stockWater && a.texture == b.texture &&
+			a.quadSize == b.quadSize && a.rippleSpread == b.rippleSpread && a.rippleFade == b.rippleFade && a.swellSpeed == b.swellSpeed && a.version2 == b.version2 &&
+			a.height == b.height && a.version3 == b.version3 && a.floorDepth == b.floorDepth && a.version4 == b.version4 && a.sharpness == b.sharpness &&
+			a.ringEdge == b.ringEdge && a.version5 == b.version5 &&
+			a.windDirection == b.windDirection && a.windStrength == b.windStrength && a.windSize == b.windSize && a.colourFlags == b.colourFlags &&   // layout 6's
+			a.tintColour == b.tintColour && a.tintAmount == b.tintAmount && a.viewDistance == b.viewDistance && a.version6 == b.version6;   // (added 2026-12-05)
+	}
+
+	// THE NUMBERS' PLACES (water_gizmo.h kWaterNumbers; added 2026-12-05 for the AvP port): each of a surface's numbers, in the window's order, so every
+	// reader and writer of them goes through this one list
+	void NumberFields(host::WaterSurface &s, int32_t *fields[kWaterNumbers])
+	{
+		int32_t *const all[kWaterNumbers] = { &s.quadSize, &s.rippleSpread, &s.rippleFade, &s.swellSpeed, &s.height, &s.floorDepth, &s.sharpness, &s.ringEdge,
+			&s.windDirection, &s.windStrength, &s.windSize, &s.colourFlags, &s.tintColour, &s.tintAmount, &s.viewDistance };
+
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		{
+			fields[k] = all[k];
+		}
 	}
 
 	// What a surface shows: AvPx's stock water picture by its number (Frost's table, Drake's avpx_water.h), or the level's own texture by its name (hostile
@@ -157,6 +203,54 @@ namespace
 	std::string LookWords(host::WaterSurface const &s)
 	{
 		return Look(s) + ", " + (s.textureRepeat == 0 ? std::string("stretched once") : "every " + Metres(s.textureRepeat) + " m");
+	}
+
+	// Layout 6's colour in words, as AvPx takes it (avpx_water.h WaterColour_InUse; added 2026-12-05 for the AvP port): "stock's" for the defaults, else
+	// "the light + its picture + the tint 120 170 255 at 15%"
+	std::string ColourWords(host::WaterSurface const &s)
+	{
+		host::WaterColour const c = host::WaterColour_InUse(s.colourFlags, s.tintColour, s.tintAmount);
+
+		if (host::WaterColour_Same(c, host::WaterColour()))
+		{
+			return "stock's";
+		}
+
+		return std::string("the light") + (c.picture ? " + its picture" : "") + (c.behind ? " + what is behind it" : "") + (c.tint ? " + the tint" : "") + ", tint " +
+			std::to_string((long long)c.red) + " " + std::to_string((long long)c.green) + " " + std::to_string((long long)c.blue) + " at " + std::to_string((long long)c.amount) + "%";
+	}
+
+	// AVPXWATR version 2's four in words, as the status line says them (added 2026-12-04 for the AvP port): 0 is stock water's own
+	std::string FourWords(host::WaterSurface const &s)
+	{
+		auto const one = [](char const *name, int32_t value, char const *unit)
+		{
+			return std::string(name) + " " + (value == 0 ? std::string("stock's") : std::to_string((long long)value) + unit);
+		};
+
+		return one("quad size", s.quadSize, " units") + ", " + one("ripple spread", s.rippleSpread, "%") + ", " + one("ripple fade", s.rippleFade, "%") + ", " +
+			one("swell speed", s.swellSpeed, "%") + ", " + one("height", s.height, "%") +   // and version 3's height (added 2026-12-04 for the AvP port)
+			", " + one("floor", s.floorDepth, " mm below") +                               // and layout 4's floor (added 2026-12-05 for the AvP port)
+			", " + one("sharpness", s.sharpness, "%") + ", " + one("ring edge", s.ringEdge, "%") +   // and layout 5's shape (added 2026-12-05 for the AvP port)
+			// and layout 6's wind, colour and view, as AvPx takes them (added 2026-12-05 for the AvP port)
+			", wind " + (s.windStrength == 0 ? std::string("the game's") : "toward " + std::to_string((long long)s.windDirection) + " at " +
+				std::to_string((long long)s.windStrength) + ", sea size " + std::to_string((long long)s.windSize)) +
+			", colour " + ColourWords(s) + ", " + one("view", s.viewDistance, " mm");
+	}
+
+	// The record's version flags as the level reads them back once written (avpx_water.h WaterSurface_WrittenVersion): version 3 when the height isn't 0;
+	// else version 2 when any of the four isn't 0; else version 1, the record an AvPx from before version 2 draws. Kept the same as that read, so Ctrl+Z's
+	// check that a surface is still as an edit left it (Same) holds (added 2026-12-04 for the AvP port)
+	void VersionAsReadBack(host::WaterSurface *s)
+	{
+		// layout 6 when any of its wind, colour and view numbers isn't 0 (added 2026-12-05 for the AvP port)
+		s->version6 = s->windDirection != 0 || s->windStrength != 0 || s->windSize != 0 || s->colourFlags != 0 || s->tintColour != 0 || s->tintAmount != 0 ||
+			s->viewDistance != 0;
+		s->version5 = !s->version6 && (s->sharpness != 0 || s->ringEdge != 0);   // layout 5 when either shape number isn't 0 (added 2026-12-05 for the AvP port)
+		s->version4 = !s->version6 && !s->version5 && s->floorDepth != 0;    // layout 4 when the floor isn't 0 (added 2026-12-05 for the AvP port)
+		s->version3 = !s->version6 && !s->version5 && !s->version4 && s->height != 0;
+		s->version2 = !s->version6 && !s->version5 && !s->version4 && !s->version3 &&
+			(s->quadSize != 0 || s->rippleSpread != 0 || s->rippleFade != 0 || s->swellSpeed != 0);
 	}
 
 	std::string Words(host::WaterSurface const &s)
@@ -245,6 +339,42 @@ namespace
 		return t;
 	}
 
+	// The surface at index AS AvPx DRAWS IT (added 2026-12-04 for the AvP port): what AvPx holds with the box and height of the level's record once trimmed.
+	// AvPx leaves out a surface its rules refuse, so its list and the level's can differ in length and order: it is found by its place, not its number.
+	// False when AvPx holds none there. at: AvPx's own index of it, when asked (its wire, WaterLookGame_Wire; added 2026-12-05 for the AvP port)
+	bool HeldFor(int32_t index, host::WaterLookGameSurface *out, int32_t *at = nullptr)
+	{
+		if (index < 0 || index >= (int32_t)surfaces.size())
+		{
+			return false;
+		}
+
+		host::WaterSurface const t = Trimmed(surfaces[(size_t)index]);
+		std::vector<host::WaterLookGameSurface> held;
+		int32_t falls = 0;
+
+		host::WaterLookGame_Held(&held, &falls);
+
+		for (size_t i = 0; i < held.size(); i++)
+		{
+			host::WaterLookGameSurface const &h = held[i];
+
+			if (h.xMin == t.xMin && h.zMin == t.zMin && h.xMax == t.xMax && h.zMax == t.zMax && h.y == t.y)
+			{
+				*out = h;
+
+				if (at)
+				{
+					*at = (int32_t)i;   // AvPx holds at most 64 (kAvPxWaterMostSurfaces)
+				}
+
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	bool OnPlacement()
 	{
 		return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
@@ -253,7 +383,9 @@ namespace
 	// Object Placement, its 3D view alone, and none of the modal states Drake's gizmo hides in (gizmo_screen.cpp Usable)
 	bool Usable()
 	{
-		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
+		// a window open hides it, but for one whose view stays live (Water Options: its surface's handles are dragged while its numbers are watched; added
+		// 2026-12-04 for the AvP port)
+		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogHoldsTheView() &&
 			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting;
 	}
 
@@ -276,6 +408,12 @@ namespace
 	void GiveUp()
 	{
 		dragging = false;
+	}
+
+	// Every surface, in words: "All 2 water surfaces", or "The one water surface"
+	std::string EveryWords(size_t count)
+	{
+		return count == 1 ? std::string("The one water surface") : "All " + std::to_string((long long)count) + " water surfaces";
 	}
 
 	// The level's surfaces with one changed (or taken away, or added): written through the game's loader. False, with the words said, when it wasn't.
@@ -434,7 +572,11 @@ void WaterGizmo_Create()
 		return;
 	}
 
-	// ahead of the view: 4 m along the view's middle line, laid flat, and a metre below the eye (y is down); 4 m by 4 m
+	// ahead of the view: 4 m along the view's middle line, laid flat; 4 m by 4 m. Its height: a crouched marine's eye over the floor there, as the centre
+	// ball drops it (water_surface_gizmo.h WaterGizmo_SnapHeight: kWaterSnapAbove over a floor of the level's own, held in the level's box), the floor being
+	// the first thing a line straight down from the view's height at that place meets within 20 m; so he sees under it when he ducks there and over it when
+	// he stands (asked 2026-12-05: "make it eye level from placement", "When ducking right"; added that day for the AvP port). With no floor there, a
+	// metre below the eye, as before (y is down)
 	host::PickRay ray;
 	double ahead[2] = { 0.0, 0.0 };
 
@@ -449,7 +591,29 @@ void WaterGizmo_Create()
 		}
 	}
 
-	double const middle[3] = { (double)camera.place[0] + ahead[0] * 4000.0, (double)camera.place[1] + 1000.0, (double)camera.place[2] + ahead[1] * 4000.0 };
+	double middle[3] = { (double)camera.place[0] + ahead[0] * 4000.0, (double)camera.place[1] + 1000.0, (double)camera.place[2] + ahead[1] * 4000.0 };
+	int32_t lookFrom[3] = { 0, 0, 0 };
+
+	// where a line straight down looks for the floor, made whole through the one rule (Tao 1, water_surface_gizmo.h WaterGizmo_LookDownFrom): a view so far
+	// out that 4 m ahead of it is past what a whole number holds is refused here, before anything is made whole
+	if (!host::WaterGizmo_LookDownFrom(middle, camera.place[1], lookFrom))
+	{
+		Say(std::string(what) + ": not made: " + host::WaterWords(host::WaterResult::NotUsable) + " (the view is too far out)");
+		return;
+	}
+
+	double const lookFromAt[3] = { (double)lookFrom[0], (double)lookFrom[1], (double)lookFrom[2] };
+	bool moduleHit = false;
+	int32_t floorPoint[3] = { 0, 0, 0 }, floorNormal[3] = { 0, 0, 0 }, lo[3] = { 0, 0, 0 }, hi[3] = { 0, 0, 0 }, overFloor = 0;
+	bool const haveBox = LevelView_LevelBox(lo, hi);
+	bool const onAFloor = PickGame_Down(lookFrom, 20000, &moduleHit, floorPoint, floorNormal)
+		&& host::WaterGizmo_SnapHeight(moduleHit, floorPoint, floorNormal, lookFromAt, haveBox, lo[1], hi[1], &overFloor, nullptr);
+
+	if (onAFloor)
+	{
+		middle[1] = (double)overFloor;
+	}
+
 	int32_t const half = host::WaterGizmo_FileStep(2000.0, Scale());
 	int32_t const x = host::WaterGizmo_FileStep(middle[0], Scale()), y = host::WaterGizmo_FileStep(middle[1], Scale()), z = host::WaterGizmo_FileStep(middle[2], Scale());
 	host::WaterSurface made;
@@ -464,7 +628,38 @@ void WaterGizmo_Create()
 	made.textureRepeat = 16000;
 	made.stockWater = 4;
 	made.texture.clear();
+	// its floor: its troughs may go 600 below its surface, not AvPx's 800 (added 2026-12-05 for the AvP port: a metre at first that day, "1meter of
+	// 'bootom' as the default", then 600 asked the same evening). Its surfaces read from a file keep their own
+	made.floorDepth = 600;
 	made = Trimmed(made);   // inside the level's box, as AvPx draws it
+
+	// never on another one, 100 under one it would lie on, and never above or below the whole level (water_surface_gizmo.h WaterGizmo_UnderTheOthers): the
+	// others as AvPx draws them, inside the level's box, in the file's order, so an index of them is an index of surfaces
+	std::vector<host::WaterSurface> others;
+
+	for (host::WaterSurface const &s : surfaces)
+	{
+		others.push_back(Trimmed(s));
+	}
+
+	int32_t const madeAt = made.y;
+	int32_t madeY = made.y, under = -1;
+	host::WaterUnder const placed = host::WaterGizmo_UnderTheOthers(made, others, host::WaterGizmo_FileStep(100.0, Scale()), haveBox, lo[1], hi[1], &madeY, &under);
+
+	if (placed == host::WaterUnder::PastTheFarthest)
+	{
+		Say(std::string(what) + ": not made: 100 under " + Name(under) + ", which it would overlap, is past the farthest place AvPx holds");
+		return;
+	}
+
+	if (placed == host::WaterUnder::OutsideTheLevel)
+	{
+		Say(std::string(what) + ": not made: at y " + std::to_string(madeY) + (under >= 0 ? ", 100 under " + Name(under) + ", which it would overlap," : std::string()) +
+			" it is above or below the whole level (y " + std::to_string(lo[1]) + " to " + std::to_string(hi[1]) + "), where AvPx draws no surface");
+		return;
+	}
+
+	made.y = madeY;
 
 	if (!host::WaterSurface_Usable(made))
 	{
@@ -484,7 +679,9 @@ void WaterGizmo_Create()
 	MakeCurrent((int32_t)all.size() - 1);
 	undoReady = false;
 	last = "made";
-	Say(Name(current) + " made ahead of the view (" + Words(made) + ", " + LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
+	Say(Name(current) + " made ahead of the view" + (onAFloor ? std::string(", a crouched eye's height over the floor there") : std::string())
+		+ (under >= 0 ? ", " + std::to_string((int64_t)madeY - madeAt) + " under " + Name(under) + ", which it overlaps," : std::string()) + " (" + Words(made) + ", "
+		+ LookWords(made) + ") and selected: drag its corners and sides to size it, its arrows to move it (the up one sets its "
 		"height), its centre ball to slide it; Object > Edit picks its look; Object > Delete takes it away. AvPx only: Steam's AvP ignores it");
 	OpenPicturePick(current, nullptr);   // and its picture, picked at once by seeing the pictures (the owner, 2026-11-30 and 2026-12-01)
 }
@@ -797,6 +994,10 @@ namespace
 			last = "picked";
 			Say(Name(index) + ": " + Look(made) + " (Ctrl+Z takes it back to " + Look(before) + ")");
 		}
+
+		// a picture added to the level's list stays the level's, written or not, so the grid keeps it (this end gave back no answer at all until
+		// 2026-12-04: the grid then kept or let go of a picture at random)
+		return kept;
 	}
 
 	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small
@@ -857,6 +1058,196 @@ bool WaterGizmo_PickPicture(std::function<void()> const &after)
 	return true;
 }
 
+namespace
+{
+	// EVERY SURFACE'S PICTURE (added 2026-12-05 for the AvP port; asked for as "we want to be able to pick the texture (and apply to all water volumes on
+	// map)"). The picture they all show, in words (Look), or "mixed" where any differs; "" with no surface
+	std::string EveryLook(std::vector<host::WaterSurface> const &all)
+	{
+		if (all.empty())
+		{
+			return std::string();
+		}
+
+		for (size_t i = 1; i < all.size(); i++)
+		{
+			if (all[i].stockWater != all[0].stockWater || all[i].texture != all[0].texture)
+			{
+				return "mixed";
+			}
+		}
+
+		return Look(all[0]);
+	}
+
+	// The grid's answer for every surface (WaterGizmo_PickEveryPicture, below): the picked picture written to every surface at once, one step of Ctrl+Z
+	// back to each one's own, as Water Options' Apply to all writes its numbers (WaterGizmo_SetEveryNumbers). before: the surfaces as the grid opened; a
+	// change to the level's water since writes nothing. *written: whether it was written. The answer is the grid's: true when a picture of the game's was
+	// added to the level's list (it stays the level's, written or not), as TakePicture's
+	bool TakeEveryPicture(std::vector<host::WaterSurface> const &before, int32_t row, WaterPictureChoice const &choice, bool *written)
+	{
+		std::string const all = EveryWords(before.size());
+		auto const unchanged = [&before]()
+		{
+			bool same = surfaces.size() == before.size();
+
+			for (size_t i = 0; same && i < before.size(); i++)
+			{
+				same = Same(surfaces[i], before[i]);
+			}
+
+			return same;
+		};
+
+		*written = false;
+
+		if (row < 0)
+		{
+			Say(all + ": kept their pictures (" + EveryLook(before) + ")");
+			return false;
+		}
+
+		Refresh();
+
+		if (!unchanged())
+		{
+			Say(all + ": the pictures not changed: the level's water changed while the pictures were shown");
+			return false;
+		}
+
+		int32_t stock = 0;
+		std::string texture;
+		bool kept = false;
+
+		if (choice.picture.group == model::GamePictureGroup::Water && choice.picture.stock >= 1 && choice.picture.stock <= kStockRows)
+		{
+			stock = choice.picture.stock;
+		}
+		else if (choice.picture.group == model::GamePictureGroup::ThisLevel)
+		{
+			texture = choice.picture.name;
+		}
+		else if (choice.picture.group == model::GamePictureGroup::Game)
+		{
+			// one of the game's pictures, not in the level's list yet: added to it first, as TakePicture does (texture_add.h)
+			std::string why;
+			host::TextureAddResult const added = host::TextureAdd_GamePicture(LevelObjects_OpenForEdit(), choice.picture.name, choice.width, choice.height,
+				choice.texture, &why);
+
+			if (added != host::TextureAddResult::Added && added != host::TextureAddResult::InListAlready)
+			{
+				Say(all + ": kept their pictures (" + host::PanelPaint_SafeText(choice.picture.name) + " couldn't be added to the level's list: " + why + ")");
+				return false;
+			}
+
+			kept = added == host::TextureAddResult::Added;
+			ownWrite = true;   // the level was swapped by this pick's own add
+			Refresh();
+			ownWrite = false;
+
+			if (!unchanged())
+			{
+				Say(all + ": the pictures not changed: the level changed while the picture was added");
+				return kept;
+			}
+
+			texture = choice.picture.name;
+		}
+		else
+		{
+			Say(all + ": kept their pictures (no picture was picked)");
+			return false;
+		}
+
+		std::vector<host::WaterSurface> made = before;
+		bool changed = false;
+
+		for (host::WaterSurface &s : made)
+		{
+			if (s.stockWater != stock || s.texture != texture)
+			{
+				s.stockWater = stock;
+				s.texture = texture;
+				changed = true;
+			}
+		}
+
+		if (!changed)
+		{
+			Say(all + ": not changed (each has " + Look(made[0]) + " already)");
+			return kept;
+		}
+
+		if (!WriteAll(made, all))
+		{
+			return kept;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		undoReady = open != nullptr;
+		undoIndex = kUndoEvery;
+		undoEveryBefore = before;
+		undoEveryAfter = made;
+		undoEveryFor = open;
+		undoEveryChanges = open ? open->Changes() : 0;
+		undoEveryGeneration = open ? open->Generation() : 0;
+		last = "every picture";
+		*written = true;
+		Say(all + ": " + Look(made[0]) + " (Ctrl+Z takes it back to each one's own)");
+		return kept;
+	}
+}
+
+bool WaterGizmo_PickEveryPicture(std::function<void(bool written)> const &after)
+{
+	Refresh();
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!OnPlacement() || !open || surfaces.empty() || dragging)
+	{
+		return false;
+	}
+
+	std::vector<host::WaterSurface> const before = surfaces;
+	std::vector<WaterPictureChoice> const choices = WaterPictureGrid_Choices(kStockWords, kStockRows, LevelPictures(open->Level()));
+	int32_t picked = -1;
+
+	// the picture they all have, framed (as OpenPicturePick frames one surface's); none when they differ
+	for (size_t k = 0; EveryLook(before) != "mixed" && picked < 0 && k < choices.size(); k++)
+	{
+		model::GamePicture const &p = choices[k].picture;
+		bool const same = before[0].stockWater ? (p.group == model::GamePictureGroup::Water && p.stock == before[0].stockWater) :
+			(p.group == model::GamePictureGroup::ThisLevel && _stricmp(p.name.c_str(), before[0].texture.c_str()) == 0);
+
+		picked = same ? (int32_t)k : -1;
+	}
+
+	std::string const title = before.size() == 1 ? std::string("The one water surface's picture") : EveryWords(before.size()) + "' picture";
+
+	// the answer's choice written const-first, as OpenPicturePick's (Snyk Code skipped a whole file with "WaterPictureChoice const &choice" there)
+	WaterPictureGrid_Open(title, choices, picked, [before, after](int32_t row, const WaterPictureChoice &choice)
+	{
+		bool written = false;
+		bool const kept = TakeEveryPicture(before, row, choice, &written);
+
+		if (after)
+		{
+			after(written);
+		}
+
+		return kept;
+	});
+	return true;
+}
+
+std::string WaterGizmo_EveryLook()
+{
+	Refresh();
+	return OnPlacement() ? EveryLook(surfaces) : std::string();
+}
+
 std::string WaterGizmo_CurrentWords()
 {
 	Refresh();
@@ -867,6 +1258,213 @@ std::string WaterGizmo_CurrentWords()
 	}
 
 	return Name(current) + ": " + Look(surfaces[(size_t)current]);
+}
+
+bool WaterGizmo_CurrentNumbers(int32_t numbers[kWaterNumbers])
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	host::WaterSurface s = surfaces[(size_t)current];   // a copy, read through the one list of places (modified 2026-12-05 for the AvP port)
+	int32_t *fields[kWaterNumbers];
+
+	NumberFields(s, fields);
+
+	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+	{
+		numbers[k] = *fields[k];
+	}
+
+	return true;
+}
+
+bool WaterGizmo_SetNumbers(int32_t const numbers[kWaterNumbers])
+{
+	Refresh();
+
+	if (!OnPlacement() || current < 0 || current >= (int32_t)surfaces.size() || SomethingElseIsCurrent())
+	{
+		return false;
+	}
+
+	int32_t const index = current;
+	host::WaterSurface const before = surfaces[(size_t)index];
+
+	// each number set through the one list of places (modified 2026-12-05 for the AvP port)
+	host::WaterSurface made = before;
+	int32_t *fields[kWaterNumbers];
+	bool changed = false;
+
+	NumberFields(made, fields);
+
+	for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+	{
+		changed = changed || *fields[k] != numbers[k];
+		*fields[k] = numbers[k];
+	}
+
+	if (!changed)
+	{
+		Say(Name(index) + ": not changed (" + FourWords(before) + ")");
+		return false;
+	}
+
+	VersionAsReadBack(&made);
+
+	std::vector<host::WaterSurface> all = surfaces;
+
+	all[(size_t)index] = made;
+
+	if (!WriteAll(all, Name(index)))
+	{
+		return false;
+	}
+
+	undoReady = true;
+	undoIndex = index;
+	undoBefore = before;
+	undoAfter = made;
+	last = "four";
+	Say(Name(index) + ": " + FourWords(made) + " (Ctrl+Z takes it back)");
+	return true;
+}
+
+bool WaterGizmo_EveryNumbers(std::vector<int32_t> *numbers)
+{
+	Refresh();
+	numbers->clear();
+
+	if (!OnPlacement() || !LevelObjects_OpenForEdit())
+	{
+		return false;
+	}
+
+	for (host::WaterSurface s : surfaces)   // a copy, read through the one list of places (modified 2026-12-05 for the AvP port)
+	{
+		int32_t *fields[kWaterNumbers];
+
+		NumberFields(s, fields);
+
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		{
+			numbers->push_back(*fields[k]);
+		}
+	}
+
+	return true;
+}
+
+bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const write[kWaterNumbers])
+{
+	Refresh();
+
+	if (!OnPlacement() || surfaces.empty() || dragging)
+	{
+		return false;
+	}
+
+	std::string const all = EveryWords(surfaces.size());
+	std::vector<host::WaterSurface> made = surfaces;
+	bool changed = false;
+
+	for (host::WaterSurface &s : made)
+	{
+		int32_t *fields[kWaterNumbers];
+
+		NumberFields(s, fields);   // the one list of places (modified 2026-12-05 for the AvP port)
+
+		for (size_t k = 0; k < (size_t)kWaterNumbers; k++)
+		{
+			if (write[k] && *fields[k] != numbers[k])
+			{
+				*fields[k] = numbers[k];
+				changed = true;
+			}
+		}
+
+		VersionAsReadBack(&s);   // as the level reads it back once written
+	}
+
+	if (!changed)
+	{
+		Say(all + ": not changed (each has those numbers already)");
+		return false;
+	}
+
+	std::vector<host::WaterSurface> const before = surfaces;
+
+	if (!WriteAll(made, all))
+	{
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	undoReady = open != nullptr;
+	undoIndex = kUndoEvery;
+	undoEveryBefore = before;
+	undoEveryAfter = made;
+	undoEveryFor = open;
+	undoEveryChanges = open ? open->Changes() : 0;
+	undoEveryGeneration = open ? open->Generation() : 0;
+	last = "every four";
+	return true;
+}
+
+std::string WaterGizmo_CurrentName()
+{
+	Refresh();
+	return OnPlacement() && current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent() ? Name(current) : std::string();
+}
+
+bool WaterGizmo_CurrentDrawn(int32_t *square, int32_t *tilesX, int32_t *tilesZ, int32_t *swell, int32_t *spread, int32_t *fade)
+{
+	Refresh();
+
+	host::WaterLookGameSurface held = {};
+
+	if (!OnPlacement() || SomethingElseIsCurrent() || !HeldFor(current, &held))
+	{
+		return false;
+	}
+
+	*square = held.square;
+	*tilesX = held.tilesX;
+	*tilesZ = held.tilesZ;
+	*swell = held.swellSpeed;
+	*spread = held.rippleSpread;
+	*fade = held.rippleFade;
+	return true;
+}
+
+void WaterGizmo_ShowGrid(bool on)
+{
+	gridAsked = on;
+
+	if (!on)
+	{
+		host::WaterLookGame_Wire(host::kWaterWireNone);   // at once: the next frame may not plan the outlines (WaterGizmo_AddOutlines)
+	}
+}
+
+bool WaterGizmo_CurrentGridLines(int32_t *across, int32_t *along)
+{
+	Refresh();
+
+	host::WaterLookGameSurface held = {};
+
+	if (!OnPlacement() || SomethingElseIsCurrent() || !HeldFor(current, &held))
+	{
+		return false;
+	}
+
+	*across = host::WaterGizmo_GridLineCount(held.xMin, held.xMax, held.square);
+	*along = host::WaterGizmo_GridLineCount(held.zMin, held.zMax, held.square);
+	return true;
 }
 
 bool WaterGizmo_Edit()
@@ -910,6 +1508,43 @@ bool WaterGizmo_Delete()
 	return true;
 }
 
+namespace
+{
+	// THE FLOOR PLANE (added 2026-12-05 for the AvP port; asked for as "a plane bellow the water one (not selectable) showing the water max depth for
+	// waves"): the surface's rectangle as AvPx draws it, its floor depth below it (y is down), where AvPx stops a trough. Drawn as its outline and
+	// kFloorPlaneCells - 1 lines each way across it, in kWaterColourFloor: lines only, like the outlines, so it is never picked, and the game never draws
+	// it. floor is the record's way (0: AvPx's 800), held as AvPx holds it (1 to 2^24)
+	int32_t const kFloorPlaneCells = 8;
+
+	// The depth it is drawn at (the floor as AvPx holds it), or 0 when it isn't drawn
+	long long AddFloorPlane(host::WaterSurface const &drawnAs, int32_t floor, std::vector<host::TrackLine> *lines)
+	{
+		long long const depth = floor == 0 ? AvPxRules::kWaterFloorDepth :
+			(floor < AvPxRules::kWaterLeastFloor ? AvPxRules::kWaterLeastFloor : (floor > AvPxRules::kWaterMostFloor ? AvPxRules::kWaterMostFloor : floor));
+		long long const y = (long long)drawnAs.y + depth;
+		long long const x0 = drawnAs.xMin, x1 = drawnAs.xMax, z0 = drawnAs.zMin, z1 = drawnAs.zMax;
+
+		// a line's ends are whole numbers of 32 bits: a plane that would reach past them isn't drawn (a surface's own numbers are held within 2^24)
+		if (y > 2147483647LL || y < -2147483647LL - 1 || x1 <= x0 || z1 <= z0)
+		{
+			return 0;
+		}
+
+		for (int32_t k = 0; k <= kFloorPlaneCells; k++)
+		{
+			int32_t const x = (int32_t)(x0 + (x1 - x0) * k / kFloorPlaneCells);
+			int32_t const z = (int32_t)(z0 + (z1 - z0) * k / kFloorPlaneCells);
+			host::TrackLine const across = { { (int32_t)x0, (int32_t)y, z }, { (int32_t)x1, (int32_t)y, z }, host::kWaterColourFloor };
+			host::TrackLine const along = { { x, (int32_t)y, (int32_t)z0 }, { x, (int32_t)y, (int32_t)z1 }, host::kWaterColourFloor };
+
+			lines->push_back(across);
+			lines->push_back(along);
+		}
+
+		return depth;
+	}
+}
+
 void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::TrackLine> *lines)
 {
 	Refresh();
@@ -921,6 +1556,112 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 
 		host::WaterGizmo_Outline(view, s, Scale(), isCurrent ? host::kWaterColourCurrent : host::kWaterColour, lines);
 	}
+
+	// THE CURRENT SURFACE'S GRID while Water Options is open (WaterGizmo_ShowGrid, and its window still the one open): AvPx draws the water's own squares
+	// again as lines over it (its editor's wire, WaterLookGame_Wire; changed 2026-12-05 for the AvP port, from flat lines drawn here: "I meant the water
+	// geometry textured with wireframe lines, not just a grid drawn on top of the water"), in the squares AvPx holds for it (bigger than the record's quad
+	// size where the level's water together needed fewer tiles), so its lines move with the waves and rings. Asked for here, each frame the outlines are
+	// planned, and taken back here, or at once when the window closes (WaterGizmo_ShowGrid).
+	// watergrid (added 2026-12-04 for the AvP port): "square S lines X by Z" (the squares AvPx draws it in: its lines at x places and at z places, where the
+	// water is flat), "off" when it isn't asked for or there is no surface, or why there is none ("none: ..."). The state line's waterwire says what AvPx's
+	// wire drew (water_look.cpp). It is said here, not with the other fields (WaterGizmo_StateLine), because the editor plans these outlines with its panels
+	// BEFORE WaterGizmo_Frame in each frame: a word kept for later would be the frame's before. A frame that doesn't come here (another screen) has no
+	// watergrid.
+	// With NO surface selected (Water Options then sets every surface: added 2026-12-04 for the AvP port), EVERY surface's wire is drawn, and watergrid says
+	// each: "all: 1 square S lines X by Z | 2 ...".
+	// THE SELECTED SURFACE'S WIRE with the window closed too (added 2026-12-05 for the AvP port; asked for as "clicking the water surface selects it and
+	// displays the wireframe"): a surface selected on Object Placement, with the water shown, has AvPx's wire drawn on it, however it was selected (a
+	// click on its water, its outline or its cross). Leaving Object Placement takes it back (WaterGizmo_Frame)
+	bool const windowGrid = gridAsked && host::Dialogs_IsOpen();
+	bool const oneCurrent = current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent();
+	bool const selectionWire = !windowGrid && oneCurrent && host::WaterLook_Shown() && OnPlacement();
+
+	wireForSelection = selectionWire;
+
+	if ((!windowGrid && !selectionWire) || surfaces.empty())
+	{
+		host::WaterLookGame_Wire(host::kWaterWireNone);
+		StateLine_Add("watergrid", "off");
+		StateLine_Add("waterfloorplane", "off");
+		return;
+	}
+
+	// THE FLOOR PLANE under each surface whose wire is drawn (AddFloorPlane): its floor as the level holds it, or, while Water Options is open, as its Floor
+	// box holds it (WaterOptions_TypedFloor: the plane follows the number as it is typed, before Apply). Added 2026-12-05 for the AvP port.
+	// waterfloorplane: each plane drawn, "<surface from 1>@<depth> mm" ("typed " first while it follows the box), "|" between; "off" with none
+	int32_t typedFloor = 0;
+	bool const typed = windowGrid && WaterOptions_TypedFloor(&typedFloor);
+	std::string planes;
+	auto const floorOf = [&](size_t i)
+	{
+		host::WaterSurface const drawnAs = dragging && (int32_t)i == dragIndex ? now : Trimmed(surfaces[i]);   // as AvPx draws it, as its outline is
+		long long const depth = AddFloorPlane(drawnAs, typed ? typedFloor : surfaces[i].floorDepth, lines);
+
+		if (depth != 0)
+		{
+			planes += (planes.empty() ? "" : "|") + std::to_string((long long)i + 1) + "@" + std::to_string(depth) + " mm";
+		}
+	};
+	auto const sayPlanes = [&]()
+	{
+		StateLine_Add("waterfloorplane", planes.empty() ? std::string("off") : (typed ? "typed " : "") + planes);
+	};
+
+	// one surface's grid, in words; at: AvPx's own index of it, or kWaterWireNone when it doesn't draw it
+	auto const grid = [&](int32_t index, int32_t *at)
+	{
+		host::WaterLookGameSurface held = {};
+
+		*at = host::kWaterWireNone;
+
+		if (!HeldFor(index, &held, at))
+		{
+			return std::string("none: AvPx doesn't draw it");
+		}
+
+		int32_t const across = host::WaterGizmo_GridLineCount(held.xMin, held.xMax, held.square);
+		int32_t const along = host::WaterGizmo_GridLineCount(held.zMin, held.zMax, held.square);
+
+		if (across == 0 || along == 0 || (int64_t)across + along > (int64_t)host::kWaterGridMostLines)
+		{
+			return "none: squares of " + std::to_string((long long)held.square) + " give no line, or more than " +
+				std::to_string((long long)host::kWaterGridMostLines) + " lines";
+		}
+
+		return "square " + std::to_string((long long)held.square) + " lines " + std::to_string((long long)across) + " by " + std::to_string((long long)along);
+	};
+
+	if (oneCurrent)
+	{
+		int32_t at = host::kWaterWireNone;
+		std::string const words = grid(current, &at);
+
+		host::WaterLookGame_Wire(at);   // AvPx's wire on it alone (none when AvPx doesn't draw it)
+		StateLine_Add("watergrid", words);
+		floorOf((size_t)current);
+		sayPlanes();
+		return;
+	}
+
+	host::WaterLookGame_Wire(host::kWaterWireEvery);
+
+	for (size_t i = 0; i < surfaces.size(); i++)
+	{
+		floorOf(i);
+	}
+
+	sayPlanes();
+
+	std::string every = "all:";
+
+	for (size_t i = 0; i < surfaces.size(); i++)
+	{
+		int32_t at = host::kWaterWireNone;
+
+		every += (i == 0 ? " " : " | ") + std::to_string((long long)i + 1) + " " + grid((int32_t)i, &at);
+	}
+
+	StateLine_Add("watergrid", every);
 }
 
 void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
@@ -970,6 +1711,14 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		GiveUp();
 		haveCamera = false;
 		hover = host::WaterHandle::None;
+
+		// the selected surface's wire is Object Placement's (WaterGizmo_AddOutlines): taken back on any other screen (added 2026-12-05 for the AvP port)
+		if (wireForSelection)
+		{
+			host::WaterLookGame_Wire(host::kWaterWireNone);
+			wireForSelection = false;
+		}
+
 		return;   // Drake's frame, before this one, has set the overlay's lines
 	}
 
@@ -1036,6 +1785,14 @@ void WaterGizmo_AfterEyes()
 
 namespace
 {
+	// The surface at index made the current one by a click, and the status line says so (a click on its cross or outline, PickSurface; or a double click
+	// on the water itself, WaterGizmo_DoubleClickTakesWater). Its wire then shows (WaterGizmo_AddOutlines). (Made one place 2026-12-05 for the AvP port.)
+	void Select(int32_t index)
+	{
+		MakeCurrent(index);
+		Say(Name(index) + " selected (" + Words(surfaces[(size_t)index]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
+	}
+
 	// The surface a click at (x, y) makes current: the nearest within kWaterPickPixels of its cross (outline false), or within kWaterEdgePickPixels of any part of
 	// its OUTLINE, its four sides
 	// and corners (outline true: the owner, "selecting a large water volume is impossible, I can't even see the center"), each as AvPx draws it. Made current, with
@@ -1064,9 +1821,40 @@ namespace
 			return false;
 		}
 
-		MakeCurrent(best);
-		Say(Name(best) + " selected (" + Words(surfaces[(size_t)best]) + "): drag its corners and sides to size it, its arrows to move it; AvPx only");
+		Select(best);
 		return true;
+	}
+
+	// The water a click at (x, y) meets (added 2026-12-05 for the AvP port): of the surfaces AvPx draws, the one whose flat plane the line from the eye
+	// through that pixel meets nearest, inside its box as AvPx draws it (Trimmed). Its number, with *away its distance from the eye in millimetres; -1 when
+	// the line meets none (WaterGizmo_OnPlane says when a line meets no plane: nearly flat to it, behind the eye, or past the level's reach).
+	int32_t WaterUnder(host::PickCamera const &view, int32_t x, int32_t y, double *away)
+	{
+		int32_t best = -1;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			host::WaterLookGameSurface held = {};
+			host::WaterSurface const t = Trimmed(surfaces[i]);
+			double at[3] = { 0.0, 0.0, 0.0 };
+
+			if (!HeldFor((int32_t)i, &held) || !host::WaterGizmo_OnPlane(view, (double)t.y * Scale(), x, y, at) ||
+				!(at[0] >= (double)t.xMin * Scale() && at[0] <= (double)t.xMax * Scale() && at[2] >= (double)t.zMin * Scale() && at[2] <= (double)t.zMax * Scale()))
+			{
+				continue;
+			}
+
+			double const dx = at[0] - (double)view.place[0], dy = at[1] - (double)view.place[1], dz = at[2] - (double)view.place[2];
+			double const d = sqrt(dx * dx + dy * dy + dz * dz);
+
+			if (best < 0 || d < *away)
+			{
+				best = (int32_t)i;
+				*away = d;
+			}
+		}
+
+		return best;
 	}
 }
 
@@ -1119,14 +1907,16 @@ bool WaterGizmo_Press(int32_t x, int32_t y)
 		}
 	}
 
-	// a click on a surface's cross makes it the current one (its outline is WaterGizmo_PressOutline's, after every gizmo)
-	return PickSurface(x, y, false);
+	// a click on a surface's cross makes it the current one (its outline is WaterGizmo_PressOutline's, after every gizmo); never while a window is open over
+	// the view (Water Options writes the surface it was opened for: a pick would change which one)
+	return !ADialogIsOpen() && PickSurface(x, y, false);
 }
 
 bool WaterGizmo_PressOutline(int32_t x, int32_t y)
 {
 	// AFTER the gizmos (Vasquez's MUST on b4cdb20f): a handle of what is selected always wins over a water line that passes within reach of it
-	if (!OnPlacement() || !Usable() || !haveCamera || dragging)
+	// (and no pick while a window is open over the view: WaterGizmo_Press says why)
+	if (!OnPlacement() || !Usable() || !haveCamera || dragging || ADialogIsOpen())
 	{
 		return false;
 	}
@@ -1149,7 +1939,7 @@ bool WaterGizmo_Pointer(int32_t x, int32_t y, bool shift)
 	bool usable = false;
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01; water_surface_gizmo.h WaterGizmo_SnapHeight): over a module's floor the surface takes that floor's
-	// height under the mouse + kWaterSnapAbove (1 m), its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
+	// height under the mouse + kWaterSnapAbove (1 m, a crouched marine's eye), its middle over the spot the mouse is on (that spot's x and z, the grab's own offset kept); over anything else it keeps the
 	// height it has now (the last one snapped), moving flat, following the mouse on the plane at that height. (Over a floor the plane isn't used: with the eye
 	// less than kWaterSnapAbove above the floor the plane is above the eye, which the mouse's line meets behind it, and the drag moved nothing: acceptance-water-look's
 	// first run on this change, on his Stranded)
@@ -1287,6 +2077,77 @@ void WaterGizmo_ButtonUp()
 	}
 }
 
+void WaterGizmo_ViewPress(int32_t x, int32_t y, uint32_t time)
+{
+	// Windows' own double click: the second press within its double-click time of the first, and inside its double-click box (that size, centred on the
+	// first press), in the editor's own pixels as the presses are. A third press starts again, as in Windows
+	int32_t const boxX = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CXDOUBLECLK)) / 2;
+	int32_t const boxY = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CYDOUBLECLK)) / 2;
+
+	lastWasDouble = havePress && (uint32_t)(time - pressTime) <= (uint32_t)GetDoubleClickTime() && abs(x - pressX) <= boxX && abs(y - pressY) <= boxY;
+	havePress = !lastWasDouble;
+	pressX = x;
+	pressY = y;
+	pressTime = time;
+}
+
+void WaterGizmo_PickPressed()
+{
+	pickIsDouble = lastWasDouble;
+}
+
+bool WaterGizmo_DoubleClickTakesWater(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight, bool pickMet, int32_t const pickHit[3], bool haveObject,
+	int32_t const objectCentre[3], double objectPixels)
+{
+	host::PickCamera view = {};
+	double waterAway = -1.0;
+	bool const isDouble = pickIsDouble;
+
+	pickIsDouble = false;
+
+	// a single click is the pick's, as it always was (and the water's dip, water_look.h)
+	if (!isDouble)
+	{
+		clickWords = "single click: the pick's";
+		return false;
+	}
+
+	// Object Placement's own 3D view, in none of its modal states, with no window open over it, and the water shown: with it hidden, nothing changes
+	if (!OnPlacement() || !Usable() || ADialogIsOpen() || !host::WaterLook_Shown() || !PickGame_Camera(viewWidth, viewHeight, &view))
+	{
+		clickWords = "double click: the pick's: the water can't be selected here now";
+		return false;
+	}
+
+	Refresh();
+
+	int32_t const water = WaterUnder(view, x, y, &waterAway);
+
+	if (water < 0)
+	{
+		clickWords = "double click: the pick's: no water under it";
+		return false;
+	}
+
+	// how far a place is from the eye, in millimetres
+	auto const away = [&view](int32_t const p[3])
+	{
+		double const dx = (double)p[0] - (double)view.place[0], dy = (double)p[1] - (double)view.place[1], dz = (double)p[2] - (double)view.place[2];
+
+		return sqrt(dx * dx + dy * dy + dz * dz);
+	};
+
+	if (!host::WaterGizmo_ClickIsTheWaters(waterAway, pickMet, pickMet ? away(pickHit) : 0.0, haveObject, objectPixels, haveObject ? away(objectCentre) : 0.0))
+	{
+		clickWords = "double click: the pick's: something is nearer than water " + std::to_string((long long)water + 1);
+		return false;
+	}
+
+	Select(water);
+	clickWords = "double click: selected " + std::to_string((long long)water + 1);
+	return true;
+}
+
 bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
@@ -1295,6 +2156,45 @@ bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 	{
 		GiveUp();
 		Say(Name(dragIndex) + ": the drag was given up; the surface is where it was");
+		return true;
+	}
+
+	// Ctrl+Z after Water Options' write to every surface: taken back whole while it is still the level's last edit (another edit since has its own Ctrl+Z:
+	// the key goes on to it)
+	if (key == 'Z' && ctrl && undoReady && undoIndex == kUndoEvery && !dragging && Usable())
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		std::string const all = EveryWords(undoEveryBefore.size());
+
+		if (!open || open != undoEveryFor || open->Changes() != undoEveryChanges || open->Generation() != undoEveryGeneration)
+		{
+			undoReady = false;
+			return false;
+		}
+
+		Refresh();
+
+		bool still = surfaces.size() == undoEveryAfter.size();
+
+		for (size_t i = 0; still && i < surfaces.size(); i++)
+		{
+			still = Same(surfaces[i], undoEveryAfter[i]);
+		}
+
+		if (!still)
+		{
+			undoReady = false;
+			Say(all + ": the last edit was not taken back: the water has changed since");
+			return true;
+		}
+
+		if (WriteAll(undoEveryBefore, all + ": taking the last edit back"))
+		{
+			undoReady = false;
+			last = "undone";
+			Say(all + ": the last edit taken back");
+		}
+
 		return true;
 	}
 
@@ -1359,6 +2259,58 @@ void WaterGizmo_StateLine()
 		std::string());
 	StateLine_Add("watergizmo", !shown ? "off" : (dragging ? std::string("dragging ") + host::WaterGizmo_HandleName(handle) : std::string(host::WaterGizmo_HandleName(hover))));
 	StateLine_Add("waterlast", last);
+	StateLine_Add("waterclick", clickWords);   // what the last click on Object Placement did about the water (added 2026-12-05 for the AvP port)
+	// waterfours (added 2026-12-04 for the AvP port): EVERY surface's four as the level holds them, in its order, "|" between surfaces ("" for none)
+	{
+		std::string fours;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			fours += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].quadSize) + " " + std::to_string((long long)surfaces[i].rippleSpread) + " " +
+				std::to_string((long long)surfaces[i].rippleFade) + " " + std::to_string((long long)surfaces[i].swellSpeed);
+		}
+
+		StateLine_Add("waterfours", fours);
+	}
+	// waterheights (added 2026-12-04 for the AvP port): EVERY surface's height (AVPXWATR version 3's) as the level holds it, 0 for stock's, "|" between
+	{
+		std::string heights;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			heights += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].height);
+		}
+
+		StateLine_Add("waterheights", heights);
+	}
+	// waterfloors (added 2026-12-05 for the AvP port): EVERY surface's floor depth (AVPXWATR layout 4's) as the level holds it, 0 for AvPx's 800, "|" between
+	{
+		std::string floors;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			floors += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].floorDepth);
+		}
+
+		StateLine_Add("waterfloors", floors);
+	}
+	// watershapes (added 2026-12-05 for the AvP port): EVERY surface's sharpness and ring edge (AVPXWATR layout 5's) as the level holds them, "S/E" (0 for
+	// 100% and none), "|" between
+	{
+		std::string shapes;
+
+		for (size_t i = 0; i < surfaces.size(); i++)
+		{
+			shapes += (i == 0 ? "" : "|") + std::to_string((long long)surfaces[i].sharpness) + "/" + std::to_string((long long)surfaces[i].ringEdge);
+		}
+
+		StateLine_Add("watershapes", shapes);
+	}
+	// waterfour (added 2026-12-04 for the AvP port): the current surface's four as the level holds them, and the version its record is written as
+	StateLine_Add("waterfour", current >= 0 && current < (int32_t)surfaces.size() ? std::to_string((long long)surfaces[(size_t)current].quadSize) + " " +
+		std::to_string((long long)surfaces[(size_t)current].rippleSpread) + " " + std::to_string((long long)surfaces[(size_t)current].rippleFade) + " " +
+		std::to_string((long long)surfaces[(size_t)current].swellSpeed) + " version " + std::to_string((long long)host::WaterSurface_WrittenVersion(surfaces[(size_t)current])) :
+		std::string());
 	{
 		int32_t lo[3], hi[3];
 

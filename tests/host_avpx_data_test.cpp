@@ -13,6 +13,9 @@
 // unread and its module left as it is, written as version 3 only for a room given a wind (a room with none as version 2, byte for byte), the pick asked a
 // wind, the wind as typed; TheRainsWind's record the editor doesn't read is a version 4 now (Frost's ask). TheRecordTheGameTakes: the record the game takes for
 // each room, and Wind on every rain room... given only to it (Frost's NIT 1 on acce9e99, Bishop's order 12-01).
+// Modified 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (TheWaterVersion2): its four numbers read and written back as the record holds them, any number
+// kept (AvPx holds them, never leaving the surface out); a surface whose four are 0 written as version 1, as before, and one read as version 2 written back
+// as version 2; the wrong size for each version and a version 3 kept as they are, in words; the window's own edits (the four set, then all put back to 0).
 #include <stdio.h>
 #include <string.h>
 
@@ -118,6 +121,22 @@ static Bytes WaterBody(int32_t version, int32_t xMin, int32_t zMin, int32_t xMax
 
 	memcpy(field.data(), texture, strlen(texture));
 	b.insert(b.end(), field.begin(), field.end());
+	return b;
+}
+
+// An AVPXWATR version 2 body as the game reads it (added 2026-12-04 for the AvP port; the game's avpx/3dc/avp/avpx_data_rules.h, kWaterBodyBytesV2):
+// version 1's numbers and name with the version 2, then the quad size, ripple spread, ripple fade and swell speed (the four start at byte 172 of the record)
+static Bytes WaterBodyV2(int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t repeat, char const *texture, int32_t stock, int32_t quad,
+	int32_t spread, int32_t fade, int32_t swell)
+{
+	Bytes b = WaterBody(2, xMin, zMin, xMax, zMax, y, repeat, texture, stock);
+	int32_t const four[4] = { quad, spread, fade, swell };
+
+	for (int32_t const n : four)
+	{
+		AddInt(&b, n);
+	}
+
 	return b;
 }
 
@@ -366,7 +385,8 @@ static void TheWater()
 	Bytes const good = GoodWater();   // one copy, so the placeholder below is cut from one vector
 	Bytes newer = GoodWater();
 
-	newer[12] = 2;
+	newer[12] = 7;   // version 2 is read since 2026-12-04 (TheWaterVersion2), version 3 since later that day (TheWaterVersion3), layouts 4 and 5 since 2026-12-05,
+	                 // layout 6 since later that day (TheWaterLayout6)
 
 	Bytes long172 = Chunk("AVPXWATR", Join({ WaterBody(1, 0, 0, 10, 10, 0, 0, "t"), Bytes(4, 0) }));
 	Bytes noName = Chunk("AVPXWATR", WaterBody(1, 0, 0, 10, 10, 0, 0, ""));
@@ -395,7 +415,7 @@ static void TheWater()
 	Bad const bad[] =
 	{
 		{ "version 0", Chunk("AVPXWATR", WaterBody(0, 0, 0, 10, 10, 0, 0, "t")), "version 0 is no version" },
-		{ "a newer version", newer, "version 2 is newer than this editor reads (1)" },
+		{ "a newer version", newer, "version 7 is newer than this editor reads (6)" },
 		{ "the old 40-byte placeholder", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 40)), "40 bytes, where version 1 is 172" },
 		{ "176 bytes", long172, "176 bytes, where version 1 is 172" },
 		{ "the 168-byte layout before stock water", Chunk("AVPXWATR", Bytes(good.begin() + 12, good.begin() + 168)), "168 bytes, where version 1 is 172" },
@@ -949,10 +969,402 @@ static void TheRecordTheGameTakes()
 	Check(changed == 0 && rooms == 0 && left == 1, "the wind: nothing changed, i_room left as it is (1)");
 }
 
+// AVPXWATR VERSION 2 (added 2026-12-04 for the AvP port): see the heading
+static void TheWaterVersion2()
+{
+	printf("AVPXWATR VERSION 2\n");
+
+	Bytes const rainA = Rain(2, "c_room");
+	char const *const name = "Envrnmts\\Testbase\\water.RIM";
+	Bytes const v1 = Chunk("AVPXWATR", WaterBody(1, -1000, 2000, 3000, 6000, 1500, 0, name));
+	Bytes const v2 = Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200));
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ v1, rainA, v2 })) });
+	host::WaterRead read;
+	Bytes made;
+	std::string why;
+
+	Check(v2.size() == host::kWaterRecordBytesV2 && host::kWaterRecordBytesV2 == 188, "AVPXWATR version 2 is 188 bytes: version 1's 172, then four numbers");
+
+	// A: a version 1 and a version 2 in one level: both read, each with its own four; written back byte for byte, each in its own version
+	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 2 && read.kept.size() == 1, "a version 1 and a version 2 surface: both read");
+
+	if (read.surfaces.size() == 2)
+	{
+		host::WaterSurface const &a = read.surfaces[0], &b = read.surfaces[1];
+
+		Check(a.quadSize == 0 && a.rippleSpread == 0 && a.rippleFade == 0 && a.swellSpeed == 0 && !a.version2, "the version 1 surface: its four are 0, version 1");
+		Check(b.xMin == 10 && b.zMax == 40 && b.y == 50 && b.textureRepeat == 64 && b.stockWater == 2 && b.texture.empty() && b.quadSize == 250 &&
+			b.rippleSpread == 150 && b.rippleFade == 50 && b.swellSpeed == 200 && b.version2, "the version 2 surface: version 1's numbers, then its four, as written");
+	}
+
+	Check(host::WaterSurfaces_ToImage(level, read.surfaces, &made, &why) == host::WaterResult::Done && made == level,
+		"writing back what was read changes no byte (version 1 stays version 1, version 2 stays version 2)");
+
+	// B: a version 2 whose four are 0 is written back as version 2 (no byte changes), and one put back to version 1 by the window is version 1 again
+	Bytes const v2zero = Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 0, 0, 0, 0));
+	Bytes const zeroLevel = Level({ Header(), Chunk("AVPXDATA", v2zero) });
+
+	Check(host::WaterSurfaces_FromImage(zeroLevel, &read) && read.surfaces.size() == 1 && read.surfaces[0].version2 && read.surfaces[0].quadSize == 0,
+		"a version 2 with its four at 0 is read, as version 2");
+	Check(host::WaterSurfaces_ToImage(zeroLevel, read.surfaces, &made, &why) == host::WaterResult::Done && made == zeroLevel,
+		"and written back as version 2, byte for byte");
+
+	if (read.surfaces.size() == 1)
+	{
+		host::WaterSurface stock = read.surfaces[0];
+
+		stock.version2 = false;
+		Check(host::WaterSurfaces_ToImage(zeroLevel, { stock }, &made, &why) == host::WaterResult::Done &&
+			made == Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "", 2))) }),
+			"its four at 0 and no longer version 2: written as version 1, the bytes an AvPx from before version 2 draws");
+	}
+
+	// C: the window's edit: a version 1 surface given four numbers is written as version 2; a surface with its four at 0 is version 1, as before
+	host::WaterSurface set = Surface(10, 20, 30, 40, 50, 64, "t");
+	Bytes const plain = Level({ Header(), Object() });
+
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "t"))) }),
+		"a surface whose four are 0 is written as version 1");
+	set.quadSize = 1000;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 1000, 0, 0, 0))) }),
+		"one of the four set (a quad size of 1000): written as version 2, the rest 0");
+	set.quadSize = 0;
+	set.swellSpeed = 25;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 0, 0, 0, 25))) }),
+		"the last of the four set alone (a swell speed of 25): version 2");
+
+	// D: numbers past AvPx's bounds: AvPx holds them and draws the surface, so the editor reads it too, keeps each number as it is and writes it back so
+	Bytes const wild = Chunk("AVPXWATR", WaterBodyV2(0, 0, 10, 10, 0, 0, "t", 0, 50, 1000, -5, 2147483647));
+	Bytes const wildLevel = Level({ Header(), Chunk("AVPXDATA", Join({ rainA, wild })) });
+
+	Check(host::WaterSurfaces_FromImage(wildLevel, &read) && read.surfaces.size() == 1 && read.surfaces[0].quadSize == 50 &&
+		read.surfaces[0].rippleSpread == 1000 && read.surfaces[0].rippleFade == -5 && read.surfaces[0].swellSpeed == 2147483647,
+		"numbers past AvPx's bounds (50, 1000, -5, 2^31 - 1): read as a surface, each as the record holds it");
+	Check(host::WaterSurfaces_ToImage(wildLevel, read.surfaces, &made, &why) == host::WaterResult::Done && made == wildLevel, "and written back byte for byte");
+
+	host::WaterSurface held = Surface(0, 0, 10, 10, 0, 0, "t");
+
+	held.quadSize = 50;
+	held.swellSpeed = -1;
+	Check(host::WaterSurface_Usable(held), "such numbers never make a surface one AvPx leaves out");
+
+	// E: version 2 records that are no surface: kept as they are, in their places, with words; written back as they were
+	Bytes const short2 = Chunk("AVPXWATR", WaterBody(2, 0, 0, 10, 10, 0, 0, "t"));
+	Bytes const long2 = Chunk("AVPXWATR", Join({ WaterBodyV2(0, 0, 10, 10, 0, 0, "t", 0, 0, 0, 0, 0), Bytes(4, 0) }));
+	Bytes const nameless2 = Chunk("AVPXWATR", WaterBodyV2(0, 0, 10, 10, 0, 0, "", 0, 250, 0, 0, 0));
+	Bytes const flat2 = Chunk("AVPXWATR", WaterBodyV2(10, 0, 10, 10, 0, 0, "t", 0, 250, 0, 0, 0));
+	Bytes three = v2, breaking = v2;
+
+	three[12] = 3;
+	breaking[14] = 1;   // the version's high 16 bits, its breaking number (THE RECORDS' FUTURE, 2026-12-05): 1, so the version reads 65538
+
+	struct Bad
+	{
+		char const *what;
+		Bytes record;
+		char const *words;
+	};
+
+	Bad const bad[] =
+	{
+		{ "a version 2 of version 1's size", short2, "172 bytes, where version 2 is 188" },
+		{ "a version 2 four bytes too long", long2, "192 bytes, where version 2 is 188" },
+		{ "a version 3 of version 2's size", three, "188 bytes, where version 3 is 224" },
+		{ "a version 2 with breaking number 1", breaking, "version 65538 is newer than this editor reads (6)" },
+		{ "a version 2 with no name and no stock picture", nameless2, "its texture name is empty" },
+		{ "a version 2 whose x min is not below its x max", flat2, "is no surface AvPx draws" },
+	};
+
+	for (Bad const &b : bad)
+	{
+		Bytes const withBad = Level({ Header(), Chunk("AVPXDATA", Join({ rainA, b.record, v1 })) });
+		bool const ok = host::WaterSurfaces_FromImage(withBad, &read) && read.surfaces.size() == 1 && Has(read.kept, b.words) && Has(read.kept, "kept as it is");
+
+		Check(ok, std::string(b.what) + ": kept as it is, in words (\"" + (read.kept.size() > 1 ? read.kept[1] : std::string()) + "\")");
+		Check(host::WaterSurfaces_ToImage(withBad, read.surfaces, &made, &why) == host::WaterResult::Done && made == withBad,
+			std::string(b.what) + ": written back as it was, in its place");
+	}
+}
+
+// AVPXWATR VERSION 3 (added 2026-12-04 for the AvP port): version 2's 188 bytes, then the height, then 8 reserved numbers (2026-12-05). Read with them,
+// written back byte for byte; a surface given a height is written as version 3, its reserved numbers 0, and one at stock's height (0) as version 2 or 1:
+// the oldest version that holds what it uses
+static void TheWaterVersion3()
+{
+	printf("AVPXWATR VERSION 3: THE HEIGHT, THE RESERVED NUMBERS\n");
+
+	Bytes v3body = WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200);
+
+	v3body[0] = 3;   // its version, the body's first number
+	AddInt(&v3body, 300);
+
+	Bytes oddBody = v3body;   // the same, its reserved numbers 1 to 8 (no editor writes them: one from a newer one, read and kept as it is)
+
+	for (int32_t i = 0; i < 8; i++)
+	{
+		AddInt(&v3body, 0);
+		AddInt(&oddBody, i + 1);
+	}
+
+	Bytes const v3 = Chunk("AVPXWATR", v3body);
+	Bytes const level = Level({ Header(), Chunk("AVPXDATA", v3) });
+	host::WaterRead read;
+	Bytes made;
+	std::string why;
+
+	Check(v3.size() == host::kWaterRecordBytesV3 && host::kWaterRecordBytesV3 == 224,
+		"AVPXWATR version 3 is 224 bytes: version 2's 188, then the height, then 8 reserved numbers");
+
+	Bytes const odd = Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", oddBody)) });
+
+	Check(host::WaterSurfaces_FromImage(odd, &read) && read.surfaces.size() == 1 && read.surfaces[0].height == 300 && read.kept.empty(),
+		"a version 3 whose reserved numbers aren't 0: read as a surface, its height 300");
+	Check(host::WaterSurfaces_ToImage(odd, read.surfaces, &made, &why) == host::WaterResult::Done && made == odd,
+		"and written back byte for byte: its reserved numbers kept as read");
+	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.surfaces[0].height == 300 && read.surfaces[0].version3 &&
+		read.surfaces[0].quadSize == 250 && read.surfaces[0].swellSpeed == 200, "a version 3 surface: version 2's four, then its height 300, as written");
+	Check(host::WaterSurfaces_ToImage(level, read.surfaces, &made, &why) == host::WaterResult::Done && made == level, "written back byte for byte, as version 3");
+
+	host::WaterSurface set = Surface(10, 20, 30, 40, 50, 64, "t");
+	Bytes const plain = Level({ Header(), Object() });
+	Bytes setBody = WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 0, 0, 0, 0);
+
+	setBody[0] = 3;
+	AddInt(&setBody, 25);
+	setBody.insert(setBody.end(), 32, 0);   // its 8 reserved numbers, 0
+	set.height = 25;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", setBody)) }), "a version 1 surface given a height of 25: written as version 3, its reserved numbers 0");
+	set.height = 0;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "t"))) }),
+		"its height back at 0 (stock's): version 1 again, the bytes an AvPx from before version 2 draws");
+	set.rippleSpread = 150;
+	Check(host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 0, 150, 0, 0))) }),
+		"THE OLDEST VERSION (2026-12-05): its spread at 150% and its height stock's: version 2, 188 bytes, the version an AvPx from before version 3 draws");
+
+	// THE TEST EDITOR'S VERSION 3 (2026-12-04): 192 bytes, its height and no reserved numbers. A level saved with it keeps its water: read with its height,
+	// and written as today's 224 bytes, its reserved numbers 0
+	Bytes earlyBody = WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200);
+
+	earlyBody[0] = 3;
+	AddInt(&earlyBody, 300);
+
+	Bytes const early = Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", earlyBody)) });
+
+	Check(host::WaterSurfaces_FromImage(early, &read) && read.surfaces.size() == 1 && read.kept.empty() && read.surfaces[0].height == 300 &&
+		read.surfaces[0].quadSize == 250 && read.surfaces[0].rippleSpread == 150 && read.surfaces[0].swellSpeed == 200,
+		"the 2026-12-04 test editor's version 3 (192 bytes): read, its four and its height 300 as it saved them");
+	Check(host::WaterSurfaces_ToImage(early, read.surfaces, &made, &why) == host::WaterResult::Done && made == level,
+		"and written as today's version 3, 224 bytes, its reserved numbers 0: the same water");
+
+	Bytes const long3 = Chunk("AVPXWATR", Join({ v3body, Bytes(4, 0) }));
+
+	Check(host::WaterSurfaces_FromImage(Level({ Header(), Chunk("AVPXDATA", long3) }), &read) && read.surfaces.empty() &&
+		Has(read.kept, "228 bytes, where version 3 is 224"), "a version 3 four bytes too long: kept as it is, in words");
+}
+
+// AVPXWATR LAYOUT 6 (added 2026-12-05 for the AvP port): the wind, the colour and the view distance, read and written at the game's own places (avpx_data_rules.h,
+// kWaterWindDirectionAt to kWaterViewDistanceAt), the record 232 bytes; the colour in use by the game's own rule (WaterColour_InUse) and kept the way the editor
+// writes it (WaterColour_Kept); a surface at the defaults still written as the oldest layout that holds the rest
+static void TheWaterLayout6()
+{
+	printf("AVPXWATR LAYOUT 6: THE WIND, THE COLOUR, THE VIEW\n");
+
+	// layout 6 as AvPx reads it: version 2's 188 bytes and its four, then the height 300, the floor 900, the sharpness 200 and the ring edge 40, then the
+	// wind toward 135 at strength 45 with its sea's size 500, the colour (SET, its picture and the tint), the tint 0x00102030, its amount 60 and the view 9000.
+	// Each of those numbers is one of its own, so two numbers in each other's place can't pass
+	Bytes body = WaterBodyV2(10, 20, 30, 40, 50, 64, "", 2, 250, 150, 50, 200);
+
+	body[0] = 6;   // its version, the body's first number
+
+	for (int32_t const v : { 300, 900, 200, 40, 135, 45, 500, 8 | 1 | 4, 0x00102030, 60, 9000 })
+	{
+		AddInt(&body, v);
+	}
+
+	Bytes const l6 = Chunk("AVPXWATR", body);
+	Bytes const level = Level({ Header(), Chunk("AVPXDATA", l6) });
+	host::WaterRead read;
+	Bytes made;
+	std::string why;
+
+	Check(l6.size() == host::kWaterRecordBytesL6 && host::kWaterRecordBytesL6 == 232 && (size_t)AvPxRules::kWaterBodyBytesL6 + 12 == host::kWaterRecordBytesL6,
+		"AVPXWATR layout 6 is 232 bytes: layout 5's 224, then the tint's amount and the view distance; the game's 220-byte body and its 12-byte heading");
+
+	// Each number where the game reads it (avpx_data_rules.h, kWaterFloorAt to kWaterViewDistanceAt: places in the body, after the record's 12-byte
+	// heading). The bytes above are laid out by hand, in the order this editor reads and writes them; this ties that order to the game's own, so
+	// two fields swapped in the editor and in this test alike can't pass (added 2026-12-06 for the AvP port, from a review)
+	struct GamePlace
+	{
+		int at;
+		int32_t value;
+		char const *name;
+	};
+
+	GamePlace const places[] = { { AvPxRules::kWaterFloorAt, 900, "floor_depth" }, { AvPxRules::kWaterSharpnessAt, 200, "sharpness" },
+		{ AvPxRules::kWaterRingEdgeAt, 40, "ring_edge" }, { AvPxRules::kWaterWindDirectionAt, 135, "wind_direction" },
+		{ AvPxRules::kWaterWindStrengthAt, 45, "wind_strength" }, { AvPxRules::kWaterWindSizeAt, 500, "wind_size" },
+		{ AvPxRules::kWaterColourFlagsAt, 8 | 1 | 4, "colour_flags" }, { AvPxRules::kWaterTintColourAt, 0x00102030, "tint_colour" },
+		{ AvPxRules::kWaterTintAmountAt, 60, "tint_amount" }, { AvPxRules::kWaterViewDistanceAt, 9000, "view_distance" } };
+	size_t const heading = host::kWaterRecordBytesL6 - (size_t)AvPxRules::kWaterBodyBytesL6;
+
+	Check(heading == 12, "the record's heading is 12 bytes, its name and its size, before the body the game's places count in");
+
+	for (GamePlace const &place : places)
+	{
+		Check(host::WaterIntAt(l6, heading + (size_t)place.at) == place.value, std::string(place.name) + " where the game reads it, byte " +
+			std::to_string(heading + (size_t)place.at) + " of the record");
+	}
+
+	Check((size_t)AvPxRules::kWaterViewDistanceAt + 4 == (size_t)AvPxRules::kWaterBodyBytesL6, "and the view distance is the body's last number");
+	Check(host::kWaterVersion == 6, "the newest this editor reads and writes is layout 6");
+	Check(host::WaterSurfaces_FromImage(level, &read) && read.surfaces.size() == 1 && read.kept.empty(), "a layout 6 surface: read");
+
+	host::WaterSurface const s = read.surfaces.empty() ? host::WaterSurface() : read.surfaces[0];
+
+	Check(s.quadSize == 250 && s.height == 300 && s.floorDepth == 900 && s.sharpness == 200 && s.ringEdge == 40, "the fields before it as written");
+	Check(s.windDirection == 135 && s.windStrength == 45 && s.windSize == 500 && s.colourFlags == (8 | 1 | 4) && s.tintColour == 0x00102030 && s.tintAmount == 60 &&
+		s.viewDistance == 9000 && s.version6, "its wind toward 135 at 45, sea size 500; its colour 13, tint 0x00102030 at 60; its view 9000");
+
+	bool reservedZero = true;
+
+	for (size_t i = 0; i < host::kWaterReservedInts; i++)
+	{
+		reservedZero = reservedZero && s.reserved[i] == 0;
+	}
+
+	Check(reservedZero, "every reserved number taken by a field: none left reserved");
+	Check(host::WaterSurfaces_ToImage(level, read.surfaces, &made, &why) == host::WaterResult::Done && made == level, "written back byte for byte, as layout 6");
+
+	host::WaterColour const inUse = host::WaterColour_InUse(s.colourFlags, s.tintColour, s.tintAmount);
+
+	Check(inUse.picture && !inUse.behind && inUse.tint && inUse.red == 0x10 && inUse.green == 0x20 && inUse.blue == 0x30 && inUse.amount == 60,
+		"its colour in use: its picture and the tint, not what is behind it; the tint 16 32 48 at 60%");
+
+	// A SURFACE GIVEN ONLY A WIND: layout 6, every other number 0; back at 0, version 1 again
+	host::WaterSurface set = Surface(10, 20, 30, 40, 50, 64, "t");
+	Bytes const plain = Level({ Header(), Object() });
+	Bytes setBody = WaterBodyV2(10, 20, 30, 40, 50, 64, "t", 0, 0, 0, 0, 0);
+
+	setBody[0] = 6;
+
+	for (int32_t const v : { 0, 0, 0, 0, 90, 50, 0, 0, 0, 0, 0 })
+	{
+		AddInt(&setBody, v);
+	}
+
+	set.windDirection = 90;
+	set.windStrength = 50;
+	Check(host::WaterSurface_WrittenVersion(set) == 6 && host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", setBody)) }), "a version 1 surface given a wind toward 90 at 50: layout 6, 232 bytes, the rest 0");
+	set.windDirection = 0;
+	set.windStrength = 0;
+	set.viewDistance = 9000;
+	Check(host::WaterSurface_WrittenVersion(set) == 6, "a view distance alone: layout 6");
+	set.viewDistance = 0;
+	set.tintAmount = 1;
+	Check(host::WaterSurface_WrittenVersion(set) == 6, "a tint amount alone (the 8 bytes layout 6 adds): layout 6");
+	set.tintAmount = 0;
+	Check(host::WaterSurface_WrittenVersion(set) == 1 && host::WaterSurfaces_ToImage(plain, { set }, &made, &why) == host::WaterResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Chunk("AVPXWATR", WaterBody(1, 10, 20, 30, 40, 50, 64, "t"))) }),
+		"all of them back at 0: version 1 again, the bytes an AvPx from before version 2 draws");
+	set.sharpness = 200;
+	Check(host::WaterSurface_WrittenVersion(set) == 5, "THE OLDEST LAYOUT: a sharpness and no layout 6 number: still layout 5");
+
+	// THE COLOUR IN USE, by the game's rule (its unit test's cases: avpx_data_rules_test.cpp, AVPXWATR LAYOUT 6)
+	host::WaterColour const stock;
+	auto const same = [](host::WaterColour const &c, bool picture, bool behind, bool tint, int32_t red, int32_t green, int32_t blue, int32_t amount)
+	{
+		return c.picture == picture && c.behind == behind && c.tint == tint && c.red == red && c.green == green && c.blue == blue && c.amount == amount;
+	};
+
+	Check(same(stock, true, true, true, 120, 170, 255, 15), "the defaults: all three, the tint 120 170 255 at 15%");
+	Check(host::WaterColour_Same(host::WaterColour_InUse(0, 0x7F000000, 999), stock), "0: the defaults, its tint and amount not read");
+	Check(host::WaterColour_Same(host::WaterColour_InUse(7, 0x00102030, 40), stock), "the three without SET: can't be real, the defaults");
+	Check(host::WaterColour_Same(host::WaterColour_InUse(INT32_MIN, 0, 0), stock), "INT_MIN, no SET: the defaults");
+	Check(same(host::WaterColour_InUse(8, 0, 0), false, false, false, 0, 0, 0, 0), "SET alone: the light alone, the tint black at 0% as written");
+	Check(same(host::WaterColour_InUse(8 | 16 | 1, 0x00102030, 40), true, false, false, 16, 32, 48, 40), "a box past SET: left out");
+	Check(same(host::WaterColour_InUse(-1, 0x00102030, 40), true, true, true, 16, 32, 48, 40), "every bit: SET and all three, the rest left out");
+	Check(same(host::WaterColour_InUse(15, 0x01102030, 40), true, true, true, 120, 170, 255, 40), "a tint with a top byte: the default tint, its amount read");
+	Check(host::WaterColour_InUse(15, 0, 101).amount == 100 && host::WaterColour_InUse(15, 0, -1).amount == 0 && host::WaterColour_InUse(15, 0, INT32_MAX).amount == 100,
+		"an amount past 0 to 100: held at the bound");
+
+	// THE COLOUR KEPT, the way the editor writes it: SET always with its boxes, or three 0s for the defaults
+	int32_t flags = -1, tint = -1, amount = -1;
+	host::WaterColour lightAlone;
+
+	lightAlone.picture = lightAlone.behind = lightAlone.tint = false;
+	host::WaterColour_Kept(stock, &flags, &tint, &amount);
+	Check(flags == 0 && tint == 0 && amount == 0, "the defaults kept as three 0s, so the oldest layout that holds the rest is written");
+	host::WaterColour_Kept(lightAlone, &flags, &tint, &amount);
+	Check(flags == 8 && tint == (120 << 16 | 170 << 8 | 255) && amount == 15, "all three unticked: SET alone (never 0, which would read as the defaults)");
+	Check(host::WaterColour_Same(host::WaterColour_InUse(flags, tint, amount), lightAlone), "and read back as the light alone");
+
+	host::WaterColour wild;
+
+	wild.red = 300;
+	wild.green = -5;
+	wild.blue = 7;
+	wild.amount = 101;
+	host::WaterColour_Kept(wild, &flags, &tint, &amount);
+	Check(flags == 15 && tint == (255 << 16 | 0 << 8 | 7) && amount == 100, "a colour past its bounds (Tao 3): each number held, red 255, green 0, the amount 100%");
+
+	// THE WRONG SIZE: kept as it is, in words
+	Bytes const long6 = Chunk("AVPXWATR", Join({ body, Bytes(4, 0) }));
+	Bytes short6body = body;
+
+	short6body.resize(body.size() - 8);   // layout 5's size, its last 8 bytes missing
+
+	Check(host::WaterSurfaces_FromImage(Level({ Header(), Chunk("AVPXDATA", long6) }), &read) && read.surfaces.empty() &&
+		Has(read.kept, "236 bytes, where version 6 is 232"), "a layout 6 four bytes too long: kept as it is, in words");
+	Check(host::WaterSurfaces_FromImage(Level({ Header(), Chunk("AVPXDATA", Chunk("AVPXWATR", short6body)) }), &read) && read.surfaces.empty() &&
+		Has(read.kept, "224 bytes, where version 6 is 232"), "a layout 6 at layout 5's 224 bytes: kept as it is, in words");
+}
+
+// EVERY NUMBER IS READ INSIDE ITS RECORD (added 2026-12-06 for the AvP port, Tao 3): host::WaterIntAt gives 0 where the record has no four bytes. The record
+// here is cut from 16 bytes to 6, and a cut keeps the cut bytes (0x7F each) in the record's memory past its end, so a read that went past the end would find
+// them there and not 0. The empty record is last: read past its end, there is no memory at all
+static void TheBoundedRead()
+{
+	printf("EVERY NUMBER IS READ INSIDE ITS RECORD\n");
+
+	std::vector<char> record(16, (char)0x7F);
+
+	record[0] = 1;
+	record[1] = 0;
+	record[2] = 0;
+	record[3] = 0;
+	record[4] = 2;
+	record[5] = 0;
+	record.resize(6);
+
+	Check(host::WaterIntAt(record, 0) == 1, "the first four bytes: read");
+	Check(host::WaterIntAt(record, 2) == 0x20000, "the last four bytes, to the record's end: read");
+	Check(host::WaterIntAt(record, 3) == 0, "four bytes from one before the end, one of them past it: 0");
+	Check(host::WaterIntAt(record, 6) == 0, "four bytes from the end: 0");
+
+	// the two reads below go to no memory at all if the bound is ever lost: what is said so far is put out first, so a crash there doesn't lose it
+	fflush(stdout);
+	Check(host::WaterIntAt(record, (size_t)-1) == 0, "from the largest place a size holds, where adding 4 would wrap round: 0");
+
+	std::vector<char> const empty;
+
+	Check(host::WaterIntAt(empty, 0) == 0, "an empty record: 0");
+}
+
 int main()
 {
 	TheBlock();
+	TheBoundedRead();
 	TheWater();
+	TheWaterVersion2();
+	TheWaterVersion3();
+	TheWaterLayout6();
 	TheRain();
 	TheRainsWind();
 	TheWind();

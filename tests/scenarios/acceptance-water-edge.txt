@@ -1,13 +1,18 @@
 # A WATER SURFACE SELECTED BY ITS OUTLINE (the owner, 11-29: "Ok it's awesome and working but selecting a large water volume is impossible, I can't even see the
-# center, make it so selecting an edge or vertex selects it in open inteng"). HIS OWN surface: a private copy of his 19:08 Derelict.RIF (85fd185d), whose surface is
-# 78 m by 146 m (trimmed on opening to Derelict's box: acceptance-water-trim). The camera 5.7 m inside its z edge, looking along +z, 1.5 m above it: the edge is
+# center, make it so selecting an edge or vertex selects it in open inteng"). HIS OWN surface: the game's Derelict with the surface of his 19:08 Derelict.RIF (85fd185d)
+# added (make-water-level.js pool-derelict), 78 m by 146 m (trimmed on opening to Derelict's box: acceptance-water-trim). The camera 5.7 m inside its z edge, looking
+# along +z, 1.5 m above it: the edge is
 # across the view, the middle 67 m behind the camera (no cross to click: no "pick 1" in waterpoints). A click on the edge ("edge 1", water_gizmo.cpp: the outline's
 # point on the view) makes it the current surface, its gizmo drawn.
 # RED on fb4f829d's exe (7b33c912's): only the middle's cross selects; no "edge 1" to press. RED for the 2 px band: the same with a band of 10 px (a
 # mutation of kWaterEdgePickPixels, restored from its copy): 5 px off the edge selected the water.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus his water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/his/Derelict.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/his/Derelict.RIF
+level {datadir}/water-made/pool/Derelict.RIF
+start-args {datadir}/water-made/pool/Derelict.RIF
 pictures on
 camera 31461 -500 -2000 0
 hold Numpad8 400

@@ -12,6 +12,7 @@ namespace host
 		InDialog box;
 		std::function<void(int32_t, std::vector<std::string> const &)> boxDone;     // message, confirm, text
 		std::function<void(int32_t, std::vector<DialogWidget> const &)> formDone;   // form
+		int32_t formReturn = kDialogOk;   // the open form's answer for Return (its spec's returnAnswer)
 		ListPicker list;
 		std::function<void(int32_t)> listDone;
 		std::function<void(int32_t)> listRight;   // the list's right-click handler (inteng's list +0x6c, FUN_00476f70; FUN_00476d10 calls it with the row): the row's place in the rows given
@@ -37,6 +38,11 @@ namespace host
 		uint32_t const kDialogBlack = 0xFF000000u;
 		uint32_t const kDialogBlue = 0xFF0000FFu;
 		uint32_t const kDialogRed = 0xFFFF0000u;
+		// AN OFF BUTTON (enabled false; added 2026-12-04 for the AvP port): a grey frame, dark grey inside, grey words, so it is seen to be off (one drawn as an
+		// on one, which did nothing when pressed, was taken for a broken one). Not inteng's: its dialogs had no off button
+		uint32_t const kDialogOffEdge = 0xFF808080u;
+		uint32_t const kDialogOffInside = 0xFF404040u;
+		uint32_t const kDialogOffWords = 0xFF909090u;
 
 		std::string Word(std::string const &label, DialogRect const &r)
 		{
@@ -142,6 +148,10 @@ namespace host
 				{
 					measure(Word("button " + w.text, w.box).substr(0, 7 + w.text.size()), w.box.x, w.box.y, w.box.width, w.box.height);
 				}
+				else if (w.type == DialogWidgetType::Tab)
+				{
+					measure(Word("tab " + w.text, w.box).substr(0, 4 + w.text.size()), w.box.x, w.box.y, w.box.width, w.box.height);
+				}
 				else if (w.type == DialogWidgetType::Edit)
 				{
 					measure("field " + std::to_string((unsigned long long)++fields), w.box.x, w.box.y, w.box.width, w.box.height);
@@ -233,6 +243,7 @@ namespace host
 		box.OpenForm(spec, screen, TextWidth);
 		boxDone = nullptr;
 		formDone = then;
+		formReturn = spec.returnAnswer;
 	}
 
 	// FUN_00475bf0 0x476403-0x476670: the rows are put in an ascending list by FUN_0053ed50 (a byte-by-byte comparison), each after the ones that are not above it. The same order,
@@ -266,6 +277,18 @@ namespace host
 	bool Dialogs_IsOpen()
 	{
 		return box.IsOpen() || list.IsOpen();
+	}
+
+	bool Dialogs_ViewLive()
+	{
+		return box.ViewLive() && !list.IsOpen();
+	}
+
+	bool Dialogs_InWindow(int32_t x, int32_t y)
+	{
+		DialogRect const r = box.Window();
+
+		return box.IsOpen() && x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height;
 	}
 
 	void Dialogs_SetScreen(int32_t x, int32_t y, int32_t width, int32_t height)
@@ -372,7 +395,7 @@ namespace host
 			}
 			else if (key == kReturn)
 			{
-				Answered(kDialogOk);
+				Answered(box.Kind() == DialogKind::Form ? formReturn : kDialogOk);   // a form's own answer for it (its spec's returnAnswer: Ok unless it says)
 			}
 			else if (key == kEscape)
 			{
@@ -425,14 +448,14 @@ namespace host
 		int32_t const fontHeight = inteng ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
 		bool onTop = false;   // the open drop-down list's boxes and words: the panel pass's top layer, over every word of the window (PanelPaint_LayerOf)
 
-		auto const text = [&](std::string const &words, int32_t x, int32_t y)
+		auto const text = [&](std::string const &words, int32_t x, int32_t y, uint32_t colour = kDialogWhite)
 		{
 			PaintText t;
 
 			t.text = words;
 			t.x = x;
 			t.y = y;
-			t.colour = kDialogWhite;
+			t.colour = colour;
 			t.menuFont = inteng;
 			t.top = onTop;
 			lines->push_back(t);
@@ -461,15 +484,28 @@ namespace host
 			fill(in, inside);
 		};
 
-		auto const button = [&](DialogRect const &r, std::string const &words)
+		auto const button = [&](DialogRect const &r, std::string const &words, bool on)
 		{
-			framed(r, kDialogWhite, kDialogBlue);
-			text(words, r.x + 1, r.y - 1);
+			framed(r, on ? kDialogWhite : kDialogOffEdge, on ? kDialogBlue : kDialogOffInside);
+			text(words, r.x + 1, r.y - 1, on ? kDialogWhite : kDialogOffWords);
 		};
 
-		auto const field = [&](DialogRect const &r, std::string const &words, bool focus)
+		auto const field = [&](DialogRect const &r, std::string const &words, bool focus, bool whole)
 		{
 			framed(r, focus ? kDialogWhite : kDialogBlue, kDialogBlack);
+
+			// words the focus took whole (dialog_box.h DialogWidget::takeWhole; added 2026-12-04 for the AvP port): drawn on a blue band, as a Windows box shows
+			// its words selected, and no cursor: the first letter typed replaces them
+			if (whole && !words.empty())
+			{
+				int32_t const wide = TextWidth(words) + 2;
+				DialogRect const band = { r.x + 1, r.y + 1, wide < r.width - 2 ? wide : r.width - 2, r.height - 2 };
+
+				fill(band, kDialogBlue);
+				text(words, r.x + 1, r.y - 1);
+				return;
+			}
+
 			text(words + (focus ? "_" : ""), r.x + 1, r.y - 1);   // the "_" is ours (DL-6: inteng's cursor not read)
 		};
 
@@ -504,11 +540,11 @@ namespace host
 					if (w.type == DialogWidgetType::Combo)
 					{
 						// not one of inteng's own controls (edobtype's MFC windows have them): drawn as a text field with its arrow
-						field(w.box, w.text, false);
+						field(w.box, w.text, false, false);
 
 						DialogRect arrow = { w.box.x + w.box.width - 16, w.box.y, 16, w.box.height };
 
-						button(arrow, "v");
+						button(arrow, "v", true);
 					}
 					else if (w.type == DialogWidgetType::Label)
 					{
@@ -533,7 +569,7 @@ namespace host
 					}
 					else if (w.type == DialogWidgetType::Edit)
 					{
-						field(w.box, w.text, i == box.Focus());
+						field(w.box, w.text, i == box.Focus(), i == box.Focus() && box.FocusWhole());
 					}
 					else if (w.type == DialogWidgetType::Group)
 					{
@@ -564,9 +600,16 @@ namespace host
 							text(inteng ? std::string(1, (char)3) : std::string("X"), w.box.x, w.box.y);   // glyph 3: an X across the box (DL-8)
 						}
 					}
+					else if (w.type == DialogWidgetType::Tab)
+					{
+						// a tab's head (ours, added 2026-12-06 for the AvP port): the page shown lit as a button is, the others dark with a blue edge, all with white
+						// words, so none looks off
+						framed(w.box, w.checked ? kDialogWhite : kDialogBlue, w.checked ? kDialogBlue : kDialogBlack);
+						text(w.text, w.box.x + 4, w.box.y - 1);
+					}
 					else
 					{
-						button(w.box, w.text);
+						button(w.box, w.text, w.enabled);
 					}
 				}
 
@@ -634,7 +677,7 @@ namespace host
 			{
 				DialogField const &f = box.Fields()[i];
 
-				field(f.edit, f.text, i == box.Focus());
+				field(f.edit, f.text, i == box.Focus(), false);
 
 				if (!f.label.empty())
 				{
@@ -644,7 +687,7 @@ namespace host
 
 			for (DialogButton const &b : box.Buttons())
 			{
-				button(b.box, b.label);
+				button(b.box, b.label, true);
 			}
 
 			return;
@@ -669,7 +712,7 @@ namespace host
 				}
 				else
 				{
-					button(b, list.Choice(cell.choice));
+					button(b, list.Choice(cell.choice), true);
 				}
 			}
 
@@ -678,15 +721,15 @@ namespace host
 
 			if (tf.width > 0 && tf.height > 0)
 			{
-				field(DialogRect{ tf.x, tf.y, tf.width, tf.height }, std::string(), false);
+				field(DialogRect{ tf.x, tf.y, tf.width, tf.height }, std::string(), false, false);
 			}
 
 			if (list.Pages() > 1)
 			{
 				ListPickerBox const pb = list.PrevButton(), nb = list.NextButton();
 
-				button(DialogRect{ pb.x, pb.y, pb.width, pb.height }, "Prev");
-				button(DialogRect{ nb.x, nb.y, nb.width, nb.height }, "Next");
+				button(DialogRect{ pb.x, pb.y, pb.width, pb.height }, "Prev", true);
+				button(DialogRect{ nb.x, nb.y, nb.width, nb.height }, "Next", true);
 			}
 		}
 	}
@@ -791,9 +834,13 @@ namespace host
 				s.window = Word("w", box.Window()).substr(2);
 
 				size_t edits = 0;
+				size_t at = 0;        // the part's number in the form, as box.Focus() counts them
+				size_t typedIn = 0;   // the dialogfields so far (edits, and combos that take letters), as form-field and click-field count them
 
 				for (DialogWidget const &w : box.Widgets())
 				{
+					size_t const index = at++;
+
 					if (!w.visible)
 					{
 						continue;
@@ -816,6 +863,12 @@ namespace host
 
 							typedPart.width = w.box.width > 16 ? w.box.width - 16 : w.box.width;
 							s.fields += (s.fields.empty() ? "" : "|") + Word("field", typedPart);
+							typedIn++;
+
+							if (index == box.Focus())
+							{
+								s.focus = std::to_string((unsigned long long)typedIn);
+							}
 						}
 
 						if (w.listOpen)
@@ -829,15 +882,33 @@ namespace host
 					else if (w.type == DialogWidgetType::Button)
 					{
 						s.buttons += (s.buttons.empty() ? "" : "|") + Word(w.text, w.box);
+
+						if (!w.enabled)
+						{
+							std::string const word = Word(w.text, w.box);
+
+							s.buttonsOff += (s.buttonsOff.empty() ? "" : "|") + word.substr(0, word.find(' '));   // its name alone
+						}
 					}
 					else if (w.type == DialogWidgetType::Check)
 					{
 						s.checks += (s.checks.empty() ? "" : "|") + Word(std::string(w.checked ? "on" : "off"), w.box);
 					}
+					else if (w.type == DialogWidgetType::Tab)
+					{
+						// a tab's head among the buttons, so the harness presses it by its words as it presses one (dialogs.h DialogsState::buttons)
+						s.buttons += (s.buttons.empty() ? "" : "|") + Word(w.text, w.box);
+					}
 					else if (w.type == DialogWidgetType::Edit)
 					{
 						s.fields += (s.fields.empty() ? "" : "|") + Word("field", w.box);
 						s.text += (edits++ ? "|" : "") + w.text;
+						typedIn++;
+
+						if (index == box.Focus())
+						{
+							s.focus = std::to_string((unsigned long long)typedIn) + (box.FocusWhole() ? " whole" : "");
+						}
 					}
 				}
 			}

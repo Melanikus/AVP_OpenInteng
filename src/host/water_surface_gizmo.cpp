@@ -412,6 +412,19 @@ namespace host
 		Marker(camera, middle, kWaterPickPixels / 2.0, false, colour, false, lines);
 	}
 
+	int32_t WaterGizmo_GridLineCount(int32_t low, int32_t high, int32_t square)
+	{
+		if (square <= 0 || high <= low)
+		{
+			return 0;
+		}
+
+		int64_t const side = (int64_t)high - low;
+		int64_t const count = (side + square - 1) / square + 1;   // the squares a side, rounded up (the last one may be short), and one line more
+
+		return count > (int64_t)kWaterGridMostLines ? kWaterGridMostLines + 1 : (int32_t)count;
+	}
+
 	bool WaterGizmo_MiddlePixel(PickCamera const &camera, WaterSurface const &surface, double scale, double *x, double *y)
 	{
 		double middle[3], ahead = 0.0;
@@ -639,6 +652,29 @@ namespace host
 		return true;
 	}
 
+	bool WaterGizmo_ClickIsTheWaters(double waterAway, bool pickMet, double pickAway, bool haveObject, double objectPixels, double objectAway)
+	{
+		// no water on the line (each test is written so that a number that isn't one fails it)
+		if (!(waterAway >= 0.0))
+		{
+			return false;
+		}
+
+		// the level or a placed shape is met first along the line
+		if (pickMet && !(pickAway >= waterAway))
+		{
+			return false;
+		}
+
+		// the object the click would take is under the pointer (its centre near enough) and nearer the eye
+		if (haveObject && objectPixels >= 0.0 && objectPixels <= kWaterPickPixels && !(objectAway >= waterAway))
+		{
+			return false;
+		}
+
+		return true;
+	}
+
 	bool WaterSurface_Moved(WaterSurface const &start, int axis, int32_t by, bool snap, WaterSurface *out)
 	{
 		if (!WaterSurface_Usable(start) || axis < 0 || axis > 2)
@@ -737,6 +773,73 @@ namespace host
 		double const file = floor(worldMm / scale + 0.5);
 
 		return file > (double)kWaterMostPlace ? kWaterMostPlace : (file < -(double)kWaterMostPlace ? -kWaterMostPlace : (int32_t)file);
+	}
+
+	// WHERE A NEW SURFACE LOOKS DOWN FOR ITS FLOOR (water_surface_gizmo.h). Added 2026-12-06 for the AvP port
+	bool WaterGizmo_LookDownFrom(double const middle[3], int32_t eyeY, int32_t lookFrom[3])
+	{
+		double held[2] = { 0.0, 0.0 };
+
+		// the one rule holds each inside the world's own range; one it had to hold back was out past it, and is refused
+		if (!middle || !lookFrom || !PickRay_Held(middle[0], &held[0]) || !PickRay_Held(middle[2], &held[1]) || held[0] != middle[0] || held[1] != middle[2])
+		{
+			return false;
+		}
+
+		// within +-2^24 now, so always a whole number an int32 holds: made whole toward 0, as Create always made it
+		lookFrom[0] = (int32_t)held[0];
+		lookFrom[1] = eyeY;
+		lookFrom[2] = (int32_t)held[1];
+		return true;
+	}
+
+	// NEVER ON ANOTHER ONE (water_surface_gizmo.h). Added 2026-12-05 for the AvP port, in Create; a sum of its own since 2026-12-06
+	WaterUnder WaterGizmo_UnderTheOthers(WaterSurface const &made, std::vector<WaterSurface> const &others, int32_t apart, bool haveLevel, int32_t levelTop,
+		int32_t levelBottom, int32_t *y, int32_t *under)
+	{
+		int64_t madeY = made.y;
+		int32_t last = -1;
+
+		for (size_t round = 0; round <= others.size(); round++)
+		{
+			bool moved = false;
+
+			for (size_t i = 0; i < others.size(); i++)
+			{
+				WaterSurface const &other = others[i];
+				int64_t const off = (int64_t)other.y - madeY;
+
+				if (other.xMin < made.xMax && other.xMax > made.xMin && other.zMin < made.zMax && other.zMax > made.zMin && off > -(int64_t)apart && off < (int64_t)apart)
+				{
+					madeY = (int64_t)other.y + apart;
+					last = (int32_t)i;
+					moved = true;
+				}
+			}
+
+			if (!moved)
+			{
+				break;
+			}
+		}
+
+		*under = last;
+		*y = made.y;
+
+		if (madeY > (int64_t)kWaterMostPlace)
+		{
+			return WaterUnder::PastTheFarthest;
+		}
+
+		*y = (int32_t)madeY;
+
+		// AvPx's own rule for a record: a surface above the level's top or below its bottom isn't drawn (y is down)
+		if (haveLevel && (madeY < (int64_t)levelTop || madeY > (int64_t)levelBottom))
+		{
+			return WaterUnder::OutsideTheLevel;
+		}
+
+		return WaterUnder::Made;
 	}
 
 	// THE CENTRE BALL OVER THE LEVEL (water_surface_gizmo.h). Added 2026-12-01 by Melanikus (Vasquez), the owner's ask through Bishop

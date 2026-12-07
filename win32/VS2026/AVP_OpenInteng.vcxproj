@@ -331,6 +331,15 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <!-- The level's own sun (avpx_sun.h: the game's AVPXSUNS record, chosen on the Environment Settings window's tabs) (added 2026-12-06 for the AvP port) -->
+    <ClCompile Include="..\..\src\host\avpx_sun.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\avpx_sun_level.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\host\avpx_water.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -716,6 +725,14 @@
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\host\shader_text_data.cpp">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\shader_text_data_1.cpp">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\shader_text_data_2.cpp">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -1694,6 +1711,13 @@
     <!-- AvPx's riders (the avpx pin moved to Dietrich's riders head, 2026-12-02): the carry's sub-steps (avpx_ride.cpp) and its rules (track_carry.cpp), which
          the game's dynamics.cpp calls; the editor never carries anyone, it only builds what the game's files it compiles call -->
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_ride.cpp" />
+    <!-- AvPx's water edges (where each surface meets the level: its wall lines, its calm under roofs, its rooms; the level's made as it starts) and
+         its stream (four numbers a corner, read by the water's shaders): d3d_render.cpp's water card reads them (the avpx pin move of
+         2026-12-05). water_rings.cpp, below: stock's rule for when a thing makes rings, moved there; particle.cpp and the switches' and fans' behaviours
+         call it -->
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_water_edges.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_water_edges_level.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_water_stream.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\npc_grid.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\bh_agun.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\bh_ais.cpp" />
@@ -1804,6 +1828,7 @@
     <ClCompile Include="..\..\avpx\3dc\avp\track_carry.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\triggers.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\view.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\avp\water_rings.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\weapons.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\weapon_hooks.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\weapon_shotgun.cpp" />
@@ -1899,6 +1924,8 @@
     <ClCompile Include="..\..\avpx\3dc\object.cpp" />
     <ClCompile Include="..\..\avpx\3dc\one_pixel_picture.cpp" />
     <ClCompile Include="..\..\avpx\3dc\OnScreenKeyboard.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\render_compare.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\render_seam.cpp" />
     <ClCompile Include="..\..\avpx\3dc\RenderList.cpp" />
     <ClCompile Include="..\..\avpx\3dc\surface_normals.cpp" />
     <ClCompile Include="..\..\avpx\3dc\shoulder_lamp.cpp" />
@@ -1930,8 +1957,11 @@
     <ClCompile Include="..\..\avpx\3dc\ShaderManager.cpp" />
     <ClCompile Include="..\..\avpx\3dc\shpanim.cpp" />
     <ClCompile Include="..\..\avpx\3dc\sphere.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\sun_casters.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\sun_light.cpp" />
     <ClCompile Include="..\..\avpx\3dc\tables.cpp" />
     <ClCompile Include="..\..\avpx\3dc\TextureManager.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\underwater_view.cpp" />
     <ClCompile Include="..\..\avpx\3dc\utilities.cpp" />
     <ClCompile Include="..\..\avpx\3dc\vdb.cpp" />
     <ClCompile Include="..\..\avpx\3dc\version.cpp" />

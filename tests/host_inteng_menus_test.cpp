@@ -545,7 +545,8 @@ static void TestTheBuiltScreens()
 
 	// THE NAMED ADDITION on Strategy Data's first bar (Vasquez 2026-11-27; the owner's answer Q1: the level's own settings in Strategy mode's menu; menu-status.json extras):
 	// inteng's own four titles first and unchanged, then ONE menu of ours, "Level", whose two items are the old editor's (cencon's) two dialogs, each a Strategy command of ours
-	// (level_settings.h: 0x7340 and 0x7341, which inteng doesn't have), working (no tag)
+	// (level_settings.h: 0x7340 and 0x7341, which inteng doesn't have), working (no tag); and three of ours after them, AvPx lighting's three looks (view_toggles.h:
+	// 0x7347, 0x7348 and 0x7349; added 2026-12-06 for AVP_OpenInteng), in the order L steps through them
 	const IntengScreen *const strategyBar = Built("Strategy Data");
 	char const *const strategyInteng[4] = { "Mode", "Find Object", "Find Errors", "Misc" };
 	bool level = strategyBar && strategyBar->count == 5;
@@ -555,13 +556,23 @@ static void TestTheBuiltScreens()
 		level = strcmp(strategyBar->menus[m].title, strategyInteng[m]) == 0;
 	}
 
-	level = level && strcmp(strategyBar->menus[4].title, "Level") == 0 && strategyBar->menus[4].count == 2 &&
+	level = level && strcmp(strategyBar->menus[4].title, "Level") == 0 && strategyBar->menus[4].count == 5 &&
 		strcmp(strategyBar->menus[4].items[0].name, "AvP Environment Settings...") == 0 && strategyBar->menus[4].items[0].command == 0x7340 &&
 		strcmp(strategyBar->menus[4].items[1].name, "AvP Generator Properties...") == 0 && strategyBar->menus[4].items[1].command == 0x7341 &&
 		strategyBar->menus[4].items[0].work == IntengWork::Strategy && strategyBar->menus[4].items[1].work == IntengWork::Strategy &&
 		strategyBar->menus[4].items[0].tag == IntengTag::None && strategyBar->menus[4].items[1].tag == IntengTag::None;
-	Check(level, "Strategy Data's first bar: inteng's Mode, Find Object, Find Errors and Misc, then the named addition \"Level\" (AvP Environment Settings... 0x7340 and "
-	      "AvP Generator Properties... 0x7341, Strategy commands, working)");
+	struct Look { const char *name; int32_t command; };
+	Look const looks[3] = { { "Lighting: as before (unlit)", 0x7347 }, { "Lighting: AvPx, all lit", 0x7348 }, { "Lighting: AvPx, marks unlit", 0x7349 } };
+
+	for (size_t l = 0; level && l < 3; l++)
+	{
+		const IntengItem &item = strategyBar->menus[4].items[2 + l];
+		level = strcmp(item.name, looks[l].name) == 0 && item.command == looks[l].command && item.work == IntengWork::Strategy && item.tag == IntengTag::None;
+	}
+
+	Check(level, "Strategy Data's first bar: inteng's Mode, Find Object, Find Errors and Misc, then the named addition \"Level\" (AvP Environment Settings... 0x7340, "
+	      "AvP Generator Properties... 0x7341, then Lighting: as before (unlit) 0x7347, AvPx, all lit 0x7348 and AvPx, marks unlit 0x7349, "
+	      "Strategy commands, working)");
 
 	// THE NAMED ADDITIONS on Waypoint's second bar (the owner 11-21, through Bishop: "be able to select and delete Waypoint mapping by module, group of modules or envronment",
 	// "Waypoint mode's bar"; waypoint_delete.h, menu-status.json extras): inteng's own three first and unchanged (Edit Module 0x19, Add Module 0x1a, Remove Module 0x1b), then

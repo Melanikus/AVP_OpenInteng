@@ -226,6 +226,8 @@ namespace host
 		CutPathsShown(&widgets);
 		changeHook = spec.onChange;
 		checkHook = spec.onCheck;
+		offPressHook = spec.onOffPress;
+		viewLive = spec.viewStaysLive;
 		Layout(screen, spec.width, spec.height, textWidth);
 		lines.clear();
 		focus = widgets.size();
@@ -236,7 +238,8 @@ namespace host
 
 			widgets[i].box = Placed(window, given.x, given.y, given.width, given.height);
 
-			if (widgets[i].type == DialogWidgetType::Edit && focus == widgets.size())
+			// the first box SHOWN: a window may open on a page whose boxes come after hidden ones (2026-12-06 for the AvP port)
+			if (widgets[i].type == DialogWidgetType::Edit && widgets[i].visible && focus == widgets.size())
 			{
 				focus = i;
 			}
@@ -249,6 +252,14 @@ namespace host
 				widgets[i].listFit = below / widgets[i].box.height > 1 ? below / widgets[i].box.height : 1;
 			}
 		}
+
+		FocusOn(focus);   // the first edit's words taken whole when it takes them (none: no focus, nothing taken)
+	}
+
+	void InDialog::FocusOn(size_t index)
+	{
+		focus = index;
+		focusWhole = index < widgets.size() && widgets[index].type == DialogWidgetType::Edit && widgets[index].takeWhole;
 	}
 
 	int32_t DialogBox_ComboListRows(int32_t resourceHeight)
@@ -495,7 +506,10 @@ namespace host
 	{
 		changeHook = nullptr;
 		checkHook = nullptr;
+		offPressHook = nullptr;
+		viewLive = false;
 		wheelLeft = 0;
+		focusWhole = false;
 		open = false;
 		buttons.clear();
 		fields.clear();
@@ -579,8 +593,19 @@ namespace host
 		{
 			DialogWidget &w = widgets[i];
 
-			if (!w.visible || !w.enabled || !Holds(w.box, x, y))
+			if (!w.visible || !Holds(w.box, x, y))
 			{
+				continue;
+			}
+
+			// a part that is off does nothing, but the window may say why (DialogFormSpec::onOffPress); a label is never pressed
+			if (!w.enabled)
+			{
+				if (offPressHook && w.type != DialogWidgetType::Label && w.type != DialogWidgetType::Group)
+				{
+					offPressHook(widgets, i);
+				}
+
 				continue;
 			}
 
@@ -589,7 +614,7 @@ namespace host
 				// an editable combo's box (left of its arrow) takes the letters; its arrow, or a plain combo anywhere, opens the list
 				if (w.editable && x < w.box.x + w.box.width - 16)
 				{
-					focus = i;
+					FocusOn(i);
 					continue;
 				}
 
@@ -609,9 +634,45 @@ namespace host
 				return true;
 			}
 
+			// a tab's head: picked among its group's tabs, and the window shows its page (onCheck). A press lands on one part: the page's parts it shows may
+			// lie under the press, and are not pressed by it
+			if (w.type == DialogWidgetType::Tab)
+			{
+				for (DialogWidget &other : widgets)
+				{
+					if (other.type == DialogWidgetType::Tab && other.group == w.group)
+					{
+						other.checked = false;
+					}
+				}
+
+				w.checked = true;
+
+				if (checkHook)
+				{
+					checkHook(widgets, i);
+					CutPathsShown(&widgets);
+				}
+
+				// the box in focus on the page just hidden gives the focus to the first box shown, or to none
+				if (focus < widgets.size() && !widgets[focus].visible)
+				{
+					size_t first = widgets.size();
+
+					for (size_t at = 0; at < widgets.size() && first == widgets.size(); at++)
+					{
+						first = (widgets[at].type == DialogWidgetType::Edit && widgets[at].visible) ? at : first;
+					}
+
+					FocusOn(first);
+				}
+
+				return false;
+			}
+
 			if (w.type == DialogWidgetType::Edit)
 			{
-				focus = i;
+				FocusOn(i);   // a box that takes its words whole takes them again at every press on it
 			}
 			else if (w.type == DialogWidgetType::Check)
 			{
@@ -653,6 +714,20 @@ namespace host
 
 	void InDialog::Type(char letter)
 	{
+		// a form's box not shown takes no letter: a hook may hide the box in focus, and a number no one can see would be changed (2026-12-06 for the AvP port)
+		if (open && kind == DialogKind::Form && focus < widgets.size() && !widgets[focus].visible)
+		{
+			return;
+		}
+
+		// a form's edit whose words are taken whole: the first letter replaces them (it is put in below)
+		if (open && kind == DialogKind::Form && focusWhole && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit && (unsigned char)letter >= 32 &&
+			(unsigned char)letter <= 126)
+		{
+			widgets[focus].text.clear();
+			focusWhole = false;
+		}
+
 		if (open && kind == DialogKind::Form && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit && (unsigned char)letter >= 32 && (unsigned char)letter <= 126 && widgets[focus].text.size() < widgets[focus].most)
 		{
 			widgets[focus].text += letter;
@@ -675,6 +750,20 @@ namespace host
 
 	void InDialog::Backspace()
 	{
+		// nor a Backspace (Type, above)
+		if (open && kind == DialogKind::Form && focus < widgets.size() && !widgets[focus].visible)
+		{
+			return;
+		}
+
+		// a form's edit whose words are taken whole: Backspace empties it
+		if (open && kind == DialogKind::Form && focusWhole && focus < widgets.size() && widgets[focus].type == DialogWidgetType::Edit)
+		{
+			widgets[focus].text.clear();
+			focusWhole = false;
+			return;
+		}
+
 		if (open && kind == DialogKind::Form && focus < widgets.size() && (widgets[focus].type == DialogWidgetType::Edit || (widgets[focus].type == DialogWidgetType::Combo && widgets[focus].editable)) &&
 			!widgets[focus].text.empty())
 		{
@@ -702,9 +791,10 @@ namespace host
 			{
 				size_t const at = (focus + step) % widgets.size();
 
-				if (widgets[at].type == DialogWidgetType::Edit)
+				// a box not shown (on a tab not shown) never takes the focus (2026-12-06 for the AvP port)
+				if (widgets[at].type == DialogWidgetType::Edit && widgets[at].visible)
 				{
-					focus = at;
+					FocusOn(at);
 					return;
 				}
 			}

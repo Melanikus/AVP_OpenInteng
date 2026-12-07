@@ -11,12 +11,13 @@
 #include "networking.h"
 #include "coop_lobby.h"
 #include "relay_list.h"
+#include "net_relay.h"
 #include "net_relay_keys.h"
 #include "net_server_fingerprint.h"
 #include "net_server_key.h"
 #include "servers_cfg_file.h"
 #include "servers_trust.h"
-#include "net_identity_store.h"
+#include "servers_yes_store.h"
 #include <winsock2.h>
 #include <winhttp.h>
 #include <wincrypt.h>
@@ -26,9 +27,9 @@
 #include <new>
 #include "edge_stop.h"
 
-int __cdecl RelayList_ApprovedLines(int *,int)
+int __cdecl RelayList_AnsweredLines(int *,int)
 {
-	EdgeStop("RelayList_ApprovedLines");
+	EdgeStop("RelayList_AnsweredLines");
 }
 
 void __cdecl RelayList_FindGames()

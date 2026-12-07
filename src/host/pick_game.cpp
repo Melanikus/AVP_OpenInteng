@@ -275,3 +275,34 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 	report.found = host::PickFound::NotInTheFile;
 	return report;
 }
+
+bool PickGame_Down(int32_t const point[3], int32_t most, bool *moduleHit, int32_t hitPoint[3], int32_t hitNormal[3])
+{
+	if (!point || !moduleHit || !hitPoint || !hitNormal || most <= 0)
+	{
+		return false;
+	}
+
+	// handed copies, as in the pick above: the game's line of sight may change what it is given. Its 0: every active block, as the game's own
+	// shots look, since what lies under the view's middle need not have been on screen. Its own rule takes every face from both sides
+	VECTORCH from = { point[0], point[1], point[2] };
+	VECTORCH down = { 0, ONE_FIXED, 0 };
+
+	FindPolygonInLineOfSight(&down, &from, 0, Player);
+
+	DISPLAYBLOCK const *const hit = LOS_ObjectHitPtr;
+
+	if (!hit || LOS_Lambda < 0 || LOS_Lambda > most)
+	{
+		return false;
+	}
+
+	*moduleHit = hit->ObMyModule != nullptr;
+	hitPoint[0] = LOS_Point.vx;
+	hitPoint[1] = LOS_Point.vy;
+	hitPoint[2] = LOS_Point.vz;
+	hitNormal[0] = LOS_ObjectNormal.vx;
+	hitNormal[1] = LOS_ObjectNormal.vy;
+	hitNormal[2] = LOS_ObjectNormal.vz;
+	return true;
+}

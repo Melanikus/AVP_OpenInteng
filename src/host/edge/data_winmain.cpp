@@ -15,6 +15,8 @@
 #include "texture_relief.h"
 #include "view_settings.h"
 #include "view_switches.h"
+#include "underwater_view.h"
+#include "avpx_water_edges.h"
 #include "light_choice.h"
 #include "static_level.h"
 #include "module.h"
@@ -60,6 +62,10 @@
 #include "FastFile.h"
 #include "console.h"
 #include "new_dynamic_collisions.h"
+#include "fast_random.h"
+#include "echo_sense.h"
+#include "sun_light.h"
+#include "level_sky.h"
 
 // 3dc/avp/win95/winmain.cpp
 BOOL KeepMainRifFile = FALSE;

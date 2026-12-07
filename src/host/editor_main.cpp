@@ -886,6 +886,12 @@ bool ADialogIsOpen()
 	return host::Dialogs_IsOpen();
 }
 
+// A window open that holds the 3D view: any but a form whose view stays live (Water Options, dialogs.h Dialogs_ViewLive; added 2026-12-04 for the AvP port)
+bool ADialogHoldsTheView()
+{
+	return host::Dialogs_IsOpen() && !host::Dialogs_ViewLive();
+}
+
 void DialogMessage(std::string const &text, std::function<void()> const &then)
 {
 	host::Dialogs_Message(text, then);
@@ -1143,6 +1149,7 @@ static void ScreenLookPass()
 	drawModeSeen = drawModeNow;
 	ViewToggles_SetModuleWire(screenWire);
 	ViewToggles_SetScreenNoTextures(wireScreen);
+	ViewToggles_SetStrategyData(group == "Strategy Data");   // where AvPx lighting works (view_toggles.h, AVPX LIGHTING)
 }
 
 static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)
@@ -8095,6 +8102,19 @@ static void ZoomReset()
 	zoomStage = 0;
 }
 
+static POINT InThePanels(HWND window, LPARAM lParam);
+
+// A PRESS FOR THE VIEW UNDER A LIVE WINDOW (added 2026-12-04 for the AvP port, asked: "allow mouse to still deform water if window is up (it's small we can see
+// real time effect on the sides)"): a press in the 3D view, outside the open window of a form whose view stays live (Water Options: dialogs.h
+// Dialogs_ViewLive), at pressedAt (InThePanels' pixels, as the window's own). It goes to the water alone: its dip, and the selected water surface's handles.
+// Everything else in the view stays still while the window is open: no pick (another surface, an object, a module: the window writes the surface it was
+// opened for, and in its all-surfaces mode a pick would make it one), no other gizmo, no menu or panel (they open another window or change the level under
+// this one); every key is the window's, so Delete, Ctrl+Z and the camera keys wait for Close
+static bool PressForTheLiveView(HWND window, POINT pressedAt)
+{
+	return window == hWndMain && host::Dialogs_ViewLive() && !host::Dialogs_InWindow(pressedAt.x, pressedAt.y) && !OnAPanel(pressedAt.x, pressedAt.y);
+}
+
 static POINT InThePanels(HWND window, LPARAM lParam)
 {
 	POINT at = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
@@ -8644,7 +8664,13 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				}
 			}
 
-			// a dialog of inteng's (dialog_box.h, list_picker.h) takes every key
+			// a dialog of inteng's (dialog_box.h, list_picker.h) takes every key; but under a form whose view stays live (Water Options), Esc during a water surface's
+			// drag puts the surface back, as the drag's own words say, and the window stays open
+			if (ADialogIsOpen() && host::Dialogs_ViewLive() && message == WM_KEYDOWN && wParam == VK_ESCAPE && WaterGizmo_Key(VK_ESCAPE, false, false))
+			{
+				return 0;
+			}
+
 			if (ADialogIsOpen() && message != WM_SYSKEYDOWN)
 			{
 				DialogKey(message, wParam);
@@ -9133,7 +9159,9 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 					}
 					else if (wParam == 'L' && !shiftHeld && OnStrategyScreen() && !strategyFlagPage)
 					{
-						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58): nothing
+						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58), so ours is free here: the next of AvPx
+						// lighting's three looks (view_toggles.h, AVPX LIGHTING; asked 2026-12-06). Copy Strategy's collector keeps its own L above
+						statusWords = ViewToggles_UseNow(host::ViewToggle::LightingNext);
 					}
 					else if (wParam == 'L' && OnAcousticScreen())
 					{
@@ -9191,14 +9219,21 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
+			// every left press on the editor's window, where and when, so that the next can tell whether it is a double click's second (water_gizmo.h: a double
+			// click on the water selects it; added 2026-12-05 for the AvP port)
+			if (window == hWndMain)
+			{
+				WaterGizmo_ViewPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (uint32_t)GetMessageTime());
+			}
+
 			// THE WATER'S DIP (water_look.h; the owner, 2026-12-01: "any click that falls within water plane deforms it"): a press in the 3D view whose line meets a
 			// drawn water surface dips it there. Only watched: the press goes on below exactly as before. Not a press on a panel, a menu, a dialog, the picture grid,
 			// the placement picker, Strategy Data's Edit view, or the split screen's views (not the 3D view, or not its camera)
 			{
 				POINT const pressedAt = InThePanels(window, lParam);
 
-				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && !ADialogIsOpen() && !AMenuIsOpen() && !popupBar.IsOpen() && !WaterPictureGrid_IsOpen() &&
-					!ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
+				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() &&
+					!popupBar.IsOpen() && !WaterPictureGrid_IsOpen() && !ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
 				{
 					host::WaterLook_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
 				}
@@ -9272,10 +9307,18 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
-			// inteng's message / confirm / text / list dialogs (dialog_box.h, list_picker.h) take every press
+			// inteng's message / confirm / text / list dialogs (dialog_box.h, list_picker.h) take every press; under a form whose view stays live (Water Options), a
+			// press in the view outside its window is the selected water surface's handles' (the water's dip took it above), and nothing else's
+			// (PressForTheLiveView says why)
 			if (ADialogIsOpen())
 			{
 				POINT const press = InThePanels(window, lParam);
+
+				if (PressForTheLiveView(window, press))
+				{
+					WaterGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
+					return 0;
+				}
 
 				DialogPress(press.x, press.y);
 				return 0;
@@ -9501,6 +9544,10 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 						pickX = at.x - threeMainBox.x;
 						pickY = at.y - threeMainBox.y;
 					}
+
+					// and whether this press is a double click's second: on Object Placement a double click on the water selects it (water_gizmo.h; added
+					// 2026-12-05 for the AvP port)
+					WaterGizmo_PickPressed();
 				}
 			}
 			return 0;
@@ -17383,7 +17430,17 @@ int main(int, char **)
 				if (onPlacement)
 				{
 					// OP-120: one current object, the nearest projected centre among the placed and the special objects, Shift not read (PlacementClickPick)
-					PlacementClickUse(PlacementClickPick(pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top));
+					// unless it is a double click's second press and the water is the nearest thing on its line: then that water surface is selected instead
+					// (water_gizmo.h WaterGizmo_DoubleClickTakesWater; added 2026-12-05 for the AvP port)
+					int32_t const placementW = pickInBox ? threeMainBox.width : view.right - view.left;
+					int32_t const placementH = pickInBox ? threeMainBox.height : view.bottom - view.top;
+					PlacementPick const placementPick = PlacementClickPick(pickX, pickY, placementW, placementH);
+
+					if (!WaterGizmo_DoubleClickTakesWater(pickX, pickY, placementW, placementH, picked.hasHit, picked.hitPoint, placementPick.what != 0, placementPick.centre,
+						placementPick.pixels))
+					{
+						PlacementClickUse(placementPick);
+					}
 				}
 				else
 				{
@@ -17723,6 +17780,8 @@ int main(int, char **)
 			StateLine_Add("dialogpast", dialogNow.past);           // a form's parts reaching past its window (dialogs.cpp PastTheWindow), "none" when all fit
 			StateLine_Add("dialogwindow", dialogNow.window);       // a form's own window box, "<x> <y> <width> <height>"
 			StateLine_Add("dialoglabels", dialogNow.labels);       // a form's labels' words, in its order (Dietrich 11-27)
+			StateLine_Add("dialogfocus", dialogNow.focus);         // a form's box in focus, "<n>" or "<n> whole" (dialogs.h; added 2026-12-04 for the AvP port)
+			StateLine_Add("dialogbuttonsoff", dialogNow.buttonsOff);   // a form's off buttons, drawn grey (dialogs.h; added 2026-12-04 for the AvP port)
 
 			if (!dialogNow.kind.empty())
 			{

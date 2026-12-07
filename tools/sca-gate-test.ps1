@@ -7,6 +7,9 @@ questions get made-up answers: a good run, and each way a run can fail to prove 
 each refused for its own reason, named. It also checks that release.yml asks the gate twice: before anything is built, and in the draft's job
 before the draft is made. Run it from anywhere: powershell -NoProfile -File tools/sca-gate-test.ps1 (or pwsh). It answers 0 when every check
 passed.
+Modified 2026-12-06 for the AvP port: it also tests the gate on AvPx's RELEASE-BLOCKERS.md at the pin (Assert-AvpxNothingInTheWay): the one
+line Nothing. lets the release through, and anything else under the heading, a file without the heading or with nothing under it, or one
+GitHub won't give, refuses it. And release.yml's job sca asks that gate once, after this test.
 #>
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'sca-gate.ps1')
@@ -43,10 +46,30 @@ function Job([string]$name, [string]$conclusion = 'success', [string]$status = '
 # The jobs of a full scan, as AvPx's snyk.yml has them at the pin
 $fullJobs = @((Job 'Snyk Code (SAST)'), (Job 'Snyk Open Source (SCA)'), (Job 'Did the libraries change?'), (Job 'Build the vcpkg libraries'), (Job 'Snyk on the vcpkg libraries'))
 
+# RELEASE-BLOCKERS.md as GitHub's contents question gets it back: its kind, its encoding, and its text in base64 with no line ends (the
+# gate's jq takes them out). $lines are the file's lines, joined with $end
+function BlockersFile([string[]]$lines, [string]$end = "`n", [string]$kind = 'file', [string]$encoding = 'base64')
+{
+    $bytes = (New-Object System.Text.UTF8Encoding $false).GetBytes(($lines -join $end) + $end)
+    return (@($kind, $encoding, [Convert]::ToBase64String($bytes)) -join $T)
+}
+
+# The top of AvPx's own file, as it is at every pin, and the list under its heading
+$blockersTop = @("# What's stopping a release", '', 'The release workflow reads this file.', '', "## What's in the way", '')
+$nothing = BlockersFile ($blockersTop + 'Nothing.')
+
 # A made-up GitHub: each question the gate may ask, and its answer (lines; $null: GitHub won't answer). $script:Asked keeps each question asked
 function World([object]$pinAnswer = @("submodule${T}${pin}${T}https://github.com/Melanikus/AvP.git"), [object]$runs = @((Run '111' 2)), [hashtable]$jobs = @{ '111' = $fullJobs })
 {
     return @{ Pin = $pinAnswer; Runs = $runs; Jobs = $jobs }
+}
+
+# The same made-up GitHub, with an answer for AvPx's RELEASE-BLOCKERS.md at the pin too (lines; $null: GitHub won't answer)
+function WorldWith([object]$blockers = @($nothing), [object]$pinAnswer = $null)
+{
+    $world = if ($null -eq $pinAnswer) { World } else { World -pinAnswer $pinAnswer }
+    $world.Blockers = $blockers
+    return $world
 }
 
 # ONLY READS (Dietrich, 11-22: in the draft's job the gate holds a token that can write). A question is let through only in the one form a
@@ -93,6 +116,7 @@ function gh
         if ($path -ceq "repos/$repository/contents/avpx?ref=$commit") { $answer = $script:World.Pin; $known = $true }
         elseif ($path -ceq "repos/Melanikus/AvP/actions/workflows/snyk.yml/runs?head_sha=$pin&event=workflow_dispatch&per_page=100") { $answer = $script:World.Runs; $known = $true }
         elseif ($path -cmatch '^repos/Melanikus/AvP/actions/runs/([0-9]+)/jobs\?filter=latest&per_page=100\z') { $answer = $script:World.Jobs[$Matches[1]]; $known = $true }
+        elseif ($path -ceq "repos/$($script:AvpxRepository)/contents/RELEASE-BLOCKERS.md?ref=$pin") { $answer = $script:World.Blockers; $known = $true }
     }
 
     if (-not $known) { $script:Unexpected += , ($words -join ' ') }
@@ -117,6 +141,24 @@ function Gate([hashtable]$world, [string]$repo = $repository, [string]$at = $com
     try
     {
         $result = Assert-AvpxLibraryScan -Repository $repo -Commit $at 6> $null
+        return @{ Ok = $true; Why = ''; Result = $result }
+    }
+    catch
+    {
+        return @{ Ok = $false; Why = $_.Exception.Message; Result = $null }
+    }
+}
+
+# The gate on AvPx's RELEASE-BLOCKERS.md at the pin, on one made-up GitHub, answered as Gate's
+function Blockers([hashtable]$world, [string]$repo = $repository, [string]$at = $commit)
+{
+    $script:World = $world
+    $script:Asked = @()
+    $script:Unexpected = @()
+
+    try
+    {
+        $result = Assert-AvpxNothingInTheWay -Repository $repo -Commit $at 6> $null
         return @{ Ok = $true; Why = ''; Result = $result }
     }
     catch
@@ -212,6 +254,32 @@ finally
     [System.Threading.Thread]::CurrentThread.CurrentCulture = $culture
 }
 
+Write-Host "What AvPx's RELEASE-BLOCKERS.md says at the pin"
+$clear = Blockers (WorldWith)
+Check ($clear.Ok -and $clear.Result -ceq $pin -and $script:Unexpected.Count -eq 0) "the one line Nothing. under the heading: let through, and it names the pin ($($clear.Why))"
+Check ($script:Asked.Count -eq 2 -and @($script:Asked | Where-Object { $_.Contains("repos/$($script:AvpxRepository)/contents/RELEASE-BLOCKERS.md?ref=$pin") }).Count -eq 1) "it asks GitHub two questions: the pin, then the file at the pin, in AvPx's own repository ($($script:Asked.Count))"
+Check ((Blockers (WorldWith @((BlockersFile ($blockersTop + '  Nothing.  ', '', '') "`r`n")))).Ok) 'Nothing. with spaces round it, blank lines after it and Windows line ends: let through, as AvPx reads it'
+$levelLine = '- A level file that is damaged, or built to do harm, can make the game or the editor write outside its own memory while it loads. The fix is being written.'
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + $levelLine))))) 'still lists something in the way' "a line in the way (AvPx's own, at 91fddb8e): refused"
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + $levelLine))))) 'move the pin to an AvPx commit whose list says Nothing.' 'and it says what to do: move the pin'
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'Nothing.' + $levelLine))))) 'still lists something in the way' 'Nothing. and a line after it: refused'
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'nothing.'))))) 'still lists something in the way' 'nothing. in small letters: refused (the one word is written one way)'
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'Nothing'))))) 'still lists something in the way' 'Nothing with no full stop: refused'
+Refused (Blockers (WorldWith @((BlockersFile $blockersTop)))) 'has nothing under its heading' 'nothing at all under the heading (a file cut short): refused'
+Refused (Blockers (WorldWith @((BlockersFile @("# What's stopping a release", '', 'Nothing.'))))) "has no heading called What's in the way" 'no heading: refused'
+Refused (Blockers (WorldWith @((BlockersFile @("# What's stopping a release", "## What's In The Way", 'Nothing.'))))) "has no heading called What's in the way" 'the heading in other capitals: refused (it is written one way)'
+Refused (Blockers (WorldWith $null)) "GitHub would not say what AvPx's RELEASE-BLOCKERS.md says at the pin" 'no file at the pin (GitHub won''t answer): refused'
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'Nothing.') -kind 'dir')))) 'is a dir, not a file' 'a folder where the file should be: refused'
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'Nothing.') -encoding 'none')))) 'is not given as base64' 'a file GitHub gives with no text (one over 1 MB): refused'
+Refused (Blockers (WorldWith @("file${T}base64${T}not base64!"))) 'is not base64' 'text that is not base64: refused'
+Refused (Blockers (WorldWith @("file${T}base64${T}" + [Convert]::ToBase64String([byte[]](0xFF, 0xFE, 0x41))))) 'is not UTF-8 text' 'bytes that are not UTF-8 text: refused'
+Refused (Blockers (WorldWith @($nothing, $nothing))) 'answers for RELEASE-BLOCKERS.md' 'two answers for the file: refused'
+Refused (Blockers (WorldWith @("file${T}base64"))) 'is not in the form asked for' 'an answer with too few fields: refused'
+$noPin = Blockers (WorldWith -pinAnswer @("dir${T}${pin}${T}"))
+Check ((-not $noPin.Ok) -and $noPin.Why.Contains('is a dir, not a pinned submodule') -and $script:Asked.Count -eq 1) "avpx/ not a pin: refused before the file is asked for ($($noPin.Why))"
+$early = Blockers (WorldWith) -at 'main'
+Check ((-not $early.Ok) -and $early.Why.Contains('not a 40-letter commit id') -and $script:Asked.Count -eq 0) "a commit that isn't 40 letters: refused before GitHub is asked anything ($($early.Why))"
+
 Write-Host 'It only reads'
 Check ($script:NotReads.Count -eq 0) "in every case above, each question the gate asked was a plain read: gh api, one path, --paginate, --jq ($($script:NotReads.Count) were not$(if ($script:NotReads.Count) { ': ' + ($script:NotReads -join ' | ') }))"
 $writes = @(
@@ -251,6 +319,9 @@ $sca = JobLines 'sca'
 $testAt = [array]::FindIndex([string[]]$sca, [Predicate[string]] { param($l) $l -cmatch '^\s+run: \./tools/sca-gate-test\.ps1\s*$' })
 $gateAt = [array]::FindIndex([string[]]$sca, [Predicate[string]] { param($l) $l -cmatch 'Assert-AvpxLibraryScan' })
 Check (@($sca | Where-Object { $_ -cmatch 'Assert-AvpxLibraryScan' }).Count -eq 1 -and $testAt -ge 0 -and $gateAt -gt $testAt) "the job sca runs this test, then the gate (lines $testAt, $gateAt of the job)"
+$nothingCalls = @($workflow | Where-Object { $_ -cmatch 'Assert-AvpxNothingInTheWay -Repository \$env:GITHUB_REPOSITORY -Commit \$env:GITHUB_SHA' })
+$blockersAt = [array]::FindIndex([string[]]$sca, [Predicate[string]] { param($l) $l -cmatch 'Assert-AvpxNothingInTheWay' })
+Check ($nothingCalls.Count -eq 1 -and $testAt -ge 0 -and $blockersAt -gt $testAt) "release.yml asks the gate on RELEASE-BLOCKERS.md once, about this repository and this commit, in the job sca after this test ($($nothingCalls.Count); lines $testAt, $blockersAt of the job)"
 $build = JobLines 'build'
 Check (@($build | Where-Object { $_ -cmatch '^    needs: \[check, sca\]\s*$' }).Count -eq 1) 'the build needs sca: nothing is built before the gate passes'
 $publish = JobLines 'publish'

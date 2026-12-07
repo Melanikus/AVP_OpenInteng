@@ -48,6 +48,8 @@ namespace host
 		Button,
 		Combo,   // a drop-down list (a combo box of the DLL's dialogs): the box shows the picked item's words; a press opens the list under it, a press on a row picks it
 		Group,   // a group box of the DLL's dialogs (BS_GROUPBOX): a 1-pixel frame with its words over its top edge; it takes no press (Vasquez 11-16, "Generator Settings")
+		Tab,     // a tab's head, a box with its words (added 2026-12-06 for the AvP port: the pages of Environment Settings). checked: its page is the one shown. A press
+		         // picks it among the tabs of its group, as a check box of a radio group is picked, and the window's onCheck shows its page; the window stays open
 	};
 
 	struct DialogWidget
@@ -72,6 +74,9 @@ namespace host
 		bool enabled = true;            // a part that is off (a greyed MFC control, EnableWindow FALSE) is drawn darker and a press on it does nothing
 		bool wholePaths = false;        // a label whose full paths are shown WHOLE, not cut to their last part as every other dialog's words are: only the
 		                                // first-start form's words set it (the owner, 2026-11-23: "Full paths here", whole paths on that screen only)
+		bool takeWhole = false;         // an edit whose words the focus TAKES WHOLE as it comes to it (the form opening on it, a press on it, Tab): drawn lit, the
+		                                // first letter typed replaces them and Backspace empties it, as a Windows box selects its words on Tab. Water Options'
+		                                // number boxes set it (added 2026-12-04 for the AvP port: a number typed after a click went on after the one there, 100250)
 	};
 
 	struct DialogFormSpec
@@ -81,12 +86,27 @@ namespace host
 		int32_t height = 200;
 		std::vector<DialogWidget> widgets;
 
+		// The answer the Return key gives: 3, Ok (kDialogOk, below), as every window has it, or one of its buttons' own (Water Options' Apply, which keeps the window
+		// open: on 2026-12-04 numbers were typed and Enter pressed, to see them). Added 2026-12-04 for the AvP port
+		int32_t returnAnswer = 3;
+
 		// Called after a combo's pick CHANGED, with the form's parts and the number of the combo (as the DLL's CBN_SELCHANGE handlers do): the parts may be changed in place (items, visibility, texts)
 		std::function<void(std::vector<DialogWidget> &, size_t)> onChange;
 
 		// Called after a check box was ticked or unticked, with the form's parts and the box's number: the parts may be changed in place (inteng's windows tick one box from another's, as the
 		// placed hierarchy's Edit sequence window FUN_004ec6e0 ticks Initial sequence when Playing at start is ticked). Added 2026-11-16 by Melanikus (Vasquez).
 		std::function<void(std::vector<DialogWidget> &, size_t)> onCheck;
+
+		// Called when a press lands on a part that is OFF (enabled false: a button, a box, a tick box or a drop-down list; not a label), with the form's parts
+		// and the part's number, so the window can say why it is off (Water Options says it on the status line). Nothing else happens: the window stays open,
+		// and the hook must not open or close a window itself. Added 2026-12-04 for the AvP port: an off button looked the same as an on one and did nothing
+		// when pressed, and was taken for a broken one
+		std::function<void(std::vector<DialogWidget> &, size_t)> onOffPress;
+
+		// THE VIEW STAYS LIVE while the window is open (Water Options; added 2026-12-04 for the AvP port, asked so the water can be dipped and dragged while its
+		// numbers are watched): a press OUTSIDE the window is not the window's, and the editor gives it to the view (editor_main.cpp says what the view still
+		// does then). Every key stays the window's
+		bool viewStaysLive = false;
 	};
 
 	// A COMBO'S OPEN LIST THAT SCROLLS (Vasquez 2026-11-21, the owner's "We can't scroll down to see message 1001..."). The DLL dialogs' combos are Windows' own drop-down lists. One
@@ -160,6 +180,8 @@ namespace host
 		std::vector<DialogWidget> const &Widgets() const { return widgets; }   // a form's parts, in the screen's pixels
 		std::string const &Title() const { return title; }
 		size_t Focus() const { return focus; }
+		bool FocusWhole() const { return focusWhole; }   // the form's edit in focus has its words taken whole (DialogWidget::takeWhole), none typed since
+		bool ViewLive() const { return open && kind == DialogKind::Form && viewLive; }   // an open form whose view stays live (DialogFormSpec::viewStaysLive)
 
 		// A press at (x, y): true when it ended the dialog, with the answer in *answer. A press on a field only gives it the focus.
 		bool Press(int32_t x, int32_t y, int32_t *answer);
@@ -168,7 +190,8 @@ namespace host
 		int32_t Return() { return kDialogOk; }
 		int32_t EscapeKey() { return kDialogEscape; }
 
-		// Letters for the field in focus, Backspace, and the focus moved to the next field
+		// Letters for the field in focus, Backspace, and the focus moved to the next field (a form's edit that takes its words whole: the first letter replaces
+		// them, Backspace empties it; DialogWidget::takeWhole)
 		void Type(char letter);
 		void Backspace();
 		void NextField();
@@ -210,6 +233,11 @@ namespace host
 		std::string title;
 		std::function<void(std::vector<DialogWidget> &, size_t)> changeHook;
 		std::function<void(std::vector<DialogWidget> &, size_t)> checkHook;
+		std::function<void(std::vector<DialogWidget> &, size_t)> offPressHook;   // DialogFormSpec::onOffPress
+		bool viewLive = false;                                                  // DialogFormSpec::viewStaysLive
 		size_t focus = 0;   // a text dialog's field, or a form's widget (an edit)
+		bool focusWhole = false;   // the form's edit in focus has its words taken whole: set as the focus comes to an edit that takes them (takeWhole), cleared by a letter
+		                           // or a Backspace
+		void FocusOn(size_t index);   // a form's focus to that part, its words taken whole when it is an edit that takes them
 	};
 }

@@ -8,6 +8,8 @@
 
 #include <algorithm>
 #include <array>
+#include <map>
+#include <set>
 
 #include "chunk_object.hpp"   // Object_Chunk, Object_Header_Chunk
 #include "environment_chunk.hpp"   // Environment_Scale_Chunk (ENVSDSCL): the default placed light's range
@@ -133,10 +135,135 @@ namespace host
 			return text;
 		}
 
+		bool IdIsAllZero(uint8_t const *id)
+		{
+			for (size_t i = 0; i < 8; i++)
+			{
+				if (id[i] != 0)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// THE SAVE'S INDEX (SimpleObject_SaveAll; added 2026-12-06). The save asks about each placed object several times: for its draft, its strategy's kind and its write.
+		// Each ask walked the level's whole list of objects, and each guess of a type from the shape listed every shape of the level, so N objects cost N x N steps: 20,000
+		// made objects took 208 s at Object Placement's Exit, and 40,000 took 1,118 s. This holds, for each ID, the first object of the level with it (as ObjectWithId finds it),
+		// and for each shape number the file name ShapeFileName gives (the first shape of the list with that number). They are made at the first ask, and made again only when
+		// the level is made again: a rebuild lets go of every chunk, and the store's Generation() counts the rebuilds.
+		class SaveIndex
+		{
+		public:
+			explicit SaveIndex(OpenLevelFile *store) : store(store) {}
+
+			// the first object of the level with this ID, null for none
+			Object_Chunk *Object(uint8_t const *id)
+			{
+				MakeAgainIfOld();
+
+				std::array<uint8_t, 8> key;
+
+				memcpy(key.data(), id, 8);
+
+				auto const found = objects.find(key);
+
+				return found == objects.end() ? nullptr : found->second;
+			}
+
+			// the outside file name of the shape with this number, lower case; empty for none
+			std::string ShapeFile(int32_t number)
+			{
+				MakeAgainIfOld();
+
+				if (!shapesListed)
+				{
+					std::vector<ShapeChoice> shapes;
+
+					ShapeChooser_List(store->Level(), store, &shapes);
+
+					for (ShapeChoice const &one : shapes)
+					{
+						shapeFiles.emplace(one.number, Lower(one.name));   // emplace keeps the first of a number
+					}
+
+					shapesListed = true;
+				}
+
+				auto const found = shapeFiles.find(number);
+
+				return found == shapeFiles.end() ? std::string() : found->second;
+			}
+
+		private:
+			void MakeAgainIfOld()
+			{
+				if (made && generation == store->Generation() && level == store->Level())
+				{
+					return;
+				}
+
+				objects.clear();
+				shapeFiles.clear();
+				shapesListed = false;
+				level = store->Level();
+				generation = store->Generation();
+				made = true;
+
+				if (!level)
+				{
+					return;
+				}
+
+				List<Object_Chunk *> all;
+
+				level->list_objects(&all);
+
+				for (LIF<Object_Chunk *> each(&all); !each.done(); each.next())
+				{
+					if (each())
+					{
+						std::array<uint8_t, 8> key;
+
+						memcpy(key.data(), &each()->object_data.ID, 8);
+						objects.emplace(key, each());   // emplace keeps the first of an ID
+					}
+				}
+			}
+
+			OpenLevelFile *store;
+			File_Chunk *level = nullptr;
+			unsigned generation = 0;
+			bool made = false;
+			bool shapesListed = false;
+			std::map<std::array<uint8_t, 8>, Object_Chunk *> objects;
+			std::map<int32_t, std::string> shapeFiles;
+		};
+
+		// The first object with this ID: from the save's index when there is one, else by a walk of the level's objects
+		Object_Chunk *FindObject(File_Chunk *level, uint8_t const *id, SaveIndex *index)
+		{
+			return index && id ? index->Object(id) : ObjectWithId(level, id);
+		}
+
+		// The object's first strategy, as FindObjectStrategy gives it: through the save's index when there is one (an all-0 ID is left to FindObjectStrategy, which refuses it)
+		StrategyFound StrategyOf(File_Chunk *level, uint8_t const *id, SaveIndex *index, ObjectStrategy *out)
+		{
+			Object_Chunk *const object = index && id && !IdIsAllZero(id) ? index->Object(id) : nullptr;
+
+			return object ? FindStrategyOfObject(object, out) : FindObjectStrategy(level, id, out);
+		}
+
 		// the name of the object's shape's outside file as FUN_004e44c0 makes it: lower case, the extension and folder taken off. Empty when the object's shape has no outside file.
-		std::string ShapeFileName(OpenLevelFile *store, File_Chunk *level, uint8_t const *id)
+		std::string ShapeFileName(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SaveIndex *index)
 		{
 			int32_t number = 0;
+
+			if (index)
+			{
+				return ShapeChooser_ShapeOfThisObject(index->Object(id), store, &number) ? index->ShapeFile(number) : std::string();
+			}
 
 			if (!ShapeChooser_ShapeOfObject(level, store, id, &number))
 			{
@@ -158,9 +285,9 @@ namespace host
 			return std::string();
 		}
 
-		void Guess(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft *draft)
+		void Guess(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft *draft, SaveIndex *index)
 		{
-			std::string const name = ShapeFileName(store, level, id);
+			std::string const name = ShapeFileName(store, level, id, index);
 
 			if (name.empty())
 			{
@@ -318,7 +445,8 @@ namespace host
 		return "the object could not be changed";
 	}
 
-	SimpleObjectResult SimpleObject_Read(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft *out)
+	// SimpleObject_Read, through the save's index when there is one (SaveIndex, SimpleObject_SaveAll's)
+	static SimpleObjectResult ReadDraft(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft *out, SaveIndex *index)
 	{
 		if (!out)
 		{
@@ -332,7 +460,7 @@ namespace host
 			return SimpleObjectResult::BadCall;
 		}
 
-		Object_Chunk *const object = ObjectWithId(level, id);
+		Object_Chunk *const object = FindObject(level, id, index);
 
 		if (!object)
 		{
@@ -360,7 +488,7 @@ namespace host
 		ObjectStrategy strategy;
 		bool guess = false;
 
-		if (FindObjectStrategy(level, id, &strategy) == StrategyFound::Found)
+		if (StrategyOf(level, id, index, &strategy) == StrategyFound::Found)
 		{
 			std::vector<unsigned char> bytes;
 
@@ -395,10 +523,15 @@ namespace host
 
 		if (guess)
 		{
-			Guess(store, level, id, out);
+			Guess(store, level, id, out, index);
 		}
 
 		return SimpleObjectResult::Done;
+	}
+
+	SimpleObjectResult SimpleObject_Read(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft *out)
+	{
+		return ReadDraft(store, level, id, out, nullptr);
 	}
 
 	namespace
@@ -457,12 +590,61 @@ namespace host
 			return bytes;
 		}
 
-		SimpleObjectResult WriteObject(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft const &draft, bool *changed);
+		// Whether the object has a strategy, and its kind (the first AVPSTRAT's, from the store's bytes when an edit changed them; 0 when it is too short to hold one)
+		bool StrategyKindNow(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, int32_t *kind, SaveIndex *index)
+		{
+			ObjectStrategy strategy;
+
+			*kind = 0;
+
+			if (StrategyOf(level, id, index, &strategy) != StrategyFound::Found)
+			{
+				return false;
+			}
+
+			std::vector<unsigned char> bytes;
+
+			if (!BytesOf(store, strategy.chunk, &bytes))
+			{
+				bytes.assign(strategy.payload.begin(), strategy.payload.end());
+			}
+
+			*kind = bytes.size() >= kKindAt + 4 ? Read32(bytes.data() + kKindAt) : 0;
+			return true;
+		}
+
+		// Whether the save writes the object's strategy: WriteObject's "WHICH OBJECTS' STRATEGY THE EDIT WRITES" says which kinds and why
+		bool WritesStrategy(bool have, int32_t kind)
+		{
+			return !have || kind == kKindSimple || kind == kKindR6Simple || kind == kKindLegacySimple || kind == 2000 || kind == 2001 || kind == 2002;
+		}
+
+		// Of those, the ones given a NEW simple object in place of what they have (none, a 53, a 2000 to 2002): the step that makes the whole level again (AssignStrategy)
+		bool MakesNewStrategy(bool have, int32_t kind)
+		{
+			return WritesStrategy(have, kind) && (!have || (kind != kKindSimple && kind != kKindR6Simple));
+		}
+
+		// AssignStrategy's answer as the save gives it (PutPlacedLight's too)
+		SimpleObjectResult FromAssign(ObjectEditResult made)
+		{
+			return made == ObjectEditResult::LoaderRefused ? SimpleObjectResult::LoaderRefused : made == ObjectEditResult::NotPlaced ? SimpleObjectResult::NotPlaced : SimpleObjectResult::CantBuild;
+		}
+
+		// The lights the save's writes put in or take out, each ID once, for ONE rebuild at the save's end (SimpleObject_SaveAll, PutPlacedLightMany)
+		struct LightsToPut
+		{
+			std::vector<PlacedLightChange> changes;
+			std::set<std::array<uint8_t, 8>> ids;
+		};
+
+		// index and lights: the save's (SimpleObject_SaveAll); both null for the write of one object (SimpleObject_Write), which puts its light in or out at once
+		SimpleObjectResult WriteObject(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft const &draft, bool *changed, SaveIndex *index, LightsToPut *lights);
 	}
 
 	SimpleObjectResult SimpleObject_Write(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft const &draft)
 	{
-		return WriteObject(store, level, id, draft, nullptr);
+		return WriteObject(store, level, id, draft, nullptr, nullptr, nullptr);
 	}
 
 	SimpleObjectResult SimpleObject_SaveAll(OpenLevelFile *store, size_t *saved, size_t *changed)
@@ -503,12 +685,32 @@ namespace host
 			}
 		}
 
+		// EVERY DRAFT FIRST, then every new strategy in ONE rebuild, then the writes in place, then every light put in or taken out in ONE rebuild. (Changed 2026-12-06:
+		// each object with no strategy made the whole level again in its own write, 257 times on the HUD model hnpcmarine.rif, 25 s, and the editor froze for 42 s at
+		// Object Placement's Exit; each object whose Type put in or took out a light did the same, 1,257 of them took 138 s.) The bytes are those of the save one
+		// object at a time: each draft is still read before its own object's strategy is made (a write changes no other object's draft), AssignStrategyMany gives
+		// each object the bytes AssignStrategy gives it, and PutPlacedLightMany the bytes PutPlacedLight gives it. Every object is found through the save's index
+		// (SaveIndex), never by a walk of the whole level for each one.
+		SaveIndex index(store);
+		struct Pending
+		{
+			std::array<uint8_t, 8> id;
+			SimpleObjectDraft draft;
+			// the first of its ID to be given a new simple object: counted as changed, as its own AssignStrategy was. Its write changes the new strategy's integrity word
+			// anyway (made as 2, written with its top bit on), so today this never changes the count; it keeps the count right if the new strategy's values change.
+			bool madeHere;
+		};
+
+		std::vector<Pending> pending;
+		std::vector<std::array<uint8_t, 8>> needs;   // the IDs given a new simple object, each once, in the objects' order
+		std::set<std::array<uint8_t, 8>> needed;     // the same, to find one fast (a level may hold many thousands of objects)
+
 		for (std::array<uint8_t, 8> const &id : ids)
 		{
 			SimpleObjectDraft draft;
 
 			// the fields its load gives it (FUN_004e0ed0); an object the load can't read is passed over, as it would not be in inteng's list
-			if (SimpleObject_Read(store, store->Level(), id.data(), &draft) != SimpleObjectResult::Done)
+			if (ReadDraft(store, store->Level(), id.data(), &draft, &index) != SimpleObjectResult::Done)
 			{
 				continue;
 			}
@@ -518,7 +720,7 @@ namespace host
 			if (draft.strategyKind == 0)
 			{
 				// the header's flags as the store holds them (an edit's bytes; the library's class is not made again after a payload is set)
-				Object_Chunk *const object = ObjectWithId(store->Level(), id.data());
+				Object_Chunk *const object = index.Object(id.data());
 				std::vector<unsigned char> head;
 				uint32_t const own = object && BytesOf(store, object->get_header(), &head) && head.size() >= 4 ? (uint32_t)Read32(head.data()) : 0;
 				uint32_t const kept = kMarine | kAlien | kPredator | kDifficultyBits;
@@ -526,8 +728,40 @@ namespace host
 				draft.flags = (draft.flags & ~kept) | (own & kept);
 			}
 
-			bool one = false;
-			SimpleObjectResult const result = WriteObject(store, store->Level(), id.data(), draft, &one);
+			// whether its write would make it a new simple object, by WriteObject's own test; an ID met again (two objects of one name) is its first object again, which
+			// the first meeting already gives one, so the one-at-a-time save made it only once too
+			Pending one = { id, draft, false };
+			int32_t kind = 0;
+			bool const have = StrategyKindNow(store, store->Level(), id.data(), &kind, &index);
+
+			if (MakesNewStrategy(have, kind) && needed.insert(id).second)
+			{
+				needs.push_back(id);
+				one.madeHere = true;
+			}
+
+			pending.push_back(one);
+		}
+
+		// the new strategies, all in one image and one read by the game's loader; a refusal changes nothing
+		if (!needs.empty())
+		{
+			ObjectEditResult const made = AssignStrategyMany(store, needs, kKindSimple, nullptr);
+
+			if (made != ObjectEditResult::Done)
+			{
+				return FromAssign(made);
+			}
+		}
+
+		// the writes: each object now has its simple object, so WriteObject changes its numbers and its header in place, as before, and lists the light its Type puts in or
+		// takes out (each ID once: an ID met again is its first object again, whose light its first meeting has listed)
+		LightsToPut lights;
+
+		for (Pending const &one : pending)
+		{
+			bool wrote = one.madeHere;
+			SimpleObjectResult const result = WriteObject(store, store->Level(), one.id.data(), one.draft, &wrote, &index, &lights);
 
 			if (result != SimpleObjectResult::Done)
 			{
@@ -539,9 +773,28 @@ namespace host
 				(*saved)++;
 			}
 
-			if (one && changed)
+			if (wrote && changed)
 			{
 				(*changed)++;
+			}
+		}
+
+		// the lights, all in one image and one read by the game's loader, each the default light (DefaultPlacedLight) as the write of one object puts in. A refusal changes
+		// no light (the writes above stay, as a refused light left the objects written before it in the save of one object at a time), and the objects listed for a
+		// light are not counted as saved: their save isn't whole (the editor's words say "stopped after" that many).
+		if (!lights.changes.empty())
+		{
+			std::vector<unsigned char> const light = DefaultPlacedLight(store->Level());
+			ObjectEditResult const put = PutPlacedLightMany(store, lights.changes, light.data(), light.size());
+
+			if (put != ObjectEditResult::Done)
+			{
+				if (saved)
+				{
+					*saved = *saved > lights.changes.size() ? *saved - lights.changes.size() : 0;
+				}
+
+				return FromAssign(put);
 			}
 		}
 
@@ -550,14 +803,14 @@ namespace host
 
 	namespace
 	{
-	SimpleObjectResult WriteObject(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft const &draft, bool *changed)
+	SimpleObjectResult WriteObject(OpenLevelFile *store, File_Chunk *level, uint8_t const *id, SimpleObjectDraft const &draft, bool *changed, SaveIndex *index, LightsToPut *lights)
 	{
 		if (!store || !level || !id)
 		{
 			return SimpleObjectResult::BadCall;
 		}
 
-		Object_Chunk *const object = ObjectWithId(level, id);
+		Object_Chunk *const object = FindObject(level, id, index);
 
 		if (!object)
 		{
@@ -573,37 +826,23 @@ namespace host
 		}
 
 		// the strategy first (it may rebuild the level), so a refusal leaves everything as it was
-		ObjectStrategy strategy;
-		bool const have = FindObjectStrategy(level, id, &strategy) == StrategyFound::Found;
 		int32_t kind = 0;
-
-		if (have)
-		{
-			std::vector<unsigned char> bytes;
-
-			if (!BytesOf(store, strategy.chunk, &bytes))
-			{
-				bytes.assign(strategy.payload.begin(), strategy.payload.end());
-			}
-
-			kind = bytes.size() >= kKindAt + 4 ? Read32(bytes.data() + kKindAt) : 0;
-		}
+		bool const have = StrategyKindNow(store, level, id, &kind, index);
 
 		// WHICH OBJECTS' STRATEGY THE EDIT WRITES. inteng's load (FUN_004e0ed0 0x4e0aaf-0x4e0bc0) sets the object's +0x5c, and its save (FUN_004e1f90 0x4e2521 / 0x4e2808) writes the
 		// strategy only when it is set: no strategy, a legacy 53, a simple object (62, 1003) and the other game's 2000 / 2001 / 2002 are given (or keep) a simple object; ANY OTHER strategy (a
 		// door, a switch, a lift ...) is left as it is, and only the header's flags are written. OUR BUG, FIXED 2026-11-17 (Drake): it was replaced by a simple object, so Edit and OK on a door
 		// made it stop being a door.
-		bool const writesStrategy = !have || kind == kKindSimple || kind == kKindR6Simple || kind == kKindLegacySimple || kind == 2000 || kind == 2001 || kind == 2002;
-
-		if (writesStrategy)
+		// (WritesStrategy and MakesNewStrategy, above, hold the kinds, so SimpleObject_SaveAll picks the objects this gives a new strategy by the same test)
+		if (WritesStrategy(have, kind))
 		{
-			if (!have || (kind != kKindSimple && kind != kKindR6Simple))
+			if (MakesNewStrategy(have, kind))
 			{
 				ObjectEditResult const made = AssignStrategy(store, id, kKindSimple);
 
 				if (made != ObjectEditResult::Done)
 				{
-					return made == ObjectEditResult::LoaderRefused ? SimpleObjectResult::LoaderRefused : made == ObjectEditResult::NotPlaced ? SimpleObjectResult::NotPlaced : SimpleObjectResult::CantBuild;
+					return FromAssign(made);
 				}
 
 				level = store->Level();
@@ -615,7 +854,9 @@ namespace host
 			}
 
 			// the simple object's numbers, in place (a 1003 too: inteng's save changes both in place, 0x4e2914)
-			if (FindObjectStrategy(level, id, &strategy) != StrategyFound::Found)
+			ObjectStrategy strategy;
+
+			if (StrategyOf(level, id, index, &strategy) != StrategyFound::Found)
 			{
 				return SimpleObjectResult::CantBuild;
 			}
@@ -655,7 +896,7 @@ namespace host
 		}
 
 		// the header's flags: the window's six bits and the three platform bits, and "platform load set" on
-		Object_Chunk *const again = ObjectWithId(level, id);
+		Object_Chunk *const again = FindObject(level, id, index);
 		Object_Header_Chunk *const header2 = again ? again->get_header() : nullptr;
 
 		if (!header2 || !BytesOf(store, header2, &head) || head.size() < 4)
@@ -676,10 +917,29 @@ namespace host
 		// THE PLACED LIGHT BY THE TYPE (FUN_004e1f90 0x4e2cd5-0x4e2dd8, after the header, whatever the strategy is; AvP only: FUN_0057aa00(0)): Type 16 ("Placed light", the object's +0x44) and no
 		// PLOBJLIT: the default one is made (DefaultPlacedLight), the object's last child; any other Type and a PLOBJLIT: it is deleted. (light-closeout-frost.md TB-L2: the second way inteng
 		// makes a light; Edit > Type "Placed light", then Exit or Save.)
-		Object_Chunk *const lit = ObjectWithId(store->Level(), id);
+		// In the save (lights not null) the change is listed for its one rebuild at the end, and counted here as the write of one object counts it.
+		Object_Chunk *const lit = FindObject(store->Level(), id, index);
 		bool const hasLight = lit && lit->lookup_single_child("PLOBJLIT") != nullptr;
 
-		if ((draft.type == kTypePlacedLight) != hasLight)
+		if ((draft.type == kTypePlacedLight) != hasLight && lights)
+		{
+			std::array<uint8_t, 8> key;
+
+			memcpy(key.data(), id, 8);
+
+			if (lights->ids.insert(key).second)
+			{
+				PlacedLightChange const change = { key, draft.type == kTypePlacedLight };
+
+				lights->changes.push_back(change);
+
+				if (changed)
+				{
+					*changed = true;
+				}
+			}
+		}
+		else if ((draft.type == kTypePlacedLight) != hasLight)
 		{
 			std::vector<unsigned char> const light = DefaultPlacedLight(store->Level());
 			ObjectEditResult const put = draft.type == kTypePlacedLight ? PutPlacedLight(store, id, light.data(), light.size()) : PutPlacedLight(store, id, nullptr, 0);
