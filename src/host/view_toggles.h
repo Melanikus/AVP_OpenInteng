@@ -37,8 +37,9 @@
 //   - As before: unlit, as the editor has always drawn it. The look it starts in (asked 2026-12-06: "Off at start, tick to see"), and it is
 //     never saved.
 //   - AvPx, all lit: the level lit, and the editor's marks (green for a strategy, the current object's red, the flag page's orange, the
-//     selection) drawn after the lights and the sun, half over the lit block, so a green mark is the same green under a lamp. The editor's
-//     icons (generators, virtual objects, sounds) were never lit: they are drawn after the lights already (DrawEditorWorldTriangles).
+//     selection) drawn after the lights and the sun, half over the lit block: the lights no longer add over the mark, and only the block
+//     under it shows them, through its half (so a mark under a lamp is still a little lighter than one in shade). The editor's icons
+//     (generators, virtual objects, sounds) were never lit: they are drawn after the lights already (DrawEditorWorldTriangles).
 //   - AvPx, marks unlit: the level lit, and every marked block drawn exactly as the unlit look draws it, its mark over it.
 //   Three items on Strategy Data's Level menu choose one each, the one on ticked (kLightingAsBeforeCommand and the two after it below), and L
 //   on Strategy Data's page 0, where inteng reads no L (strategy-data.md S-58), steps through them in that order and back to the first. The
