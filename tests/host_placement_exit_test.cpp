@@ -63,7 +63,8 @@
 //     RED (the map keeping the LAST object of an ID): [1] is given both, and the bytes differ from the calls for one object.
 //  8. A refused save of the placed objects is said on the screen (added 2026-12-07; editor_main.cpp said it only in the editor's log), read from the code: every call
 //     of SaveEveryPlacedShape keeps the refusal's words, and Object Placement's Exit and Save put them on the status line, before the save's own words. RED: the
-//     code before, whose calls dropped them.
+//     code before, whose calls dropped them. And the test harness's save (kHarnessSave, added 2026-12-07) is the same save: on Object Placement every placed shape's
+//     save before its copy, as the bar's Save, and its refusal on the status line. RED: the harness's save before, a copy with no placed save.
 //
 // USE: host_placement_exit_test.exe <Genshd1> <Area52> <the HUD models ...>. With fewer it says so and passes. The files are only read; nothing is written.
 
@@ -1607,12 +1608,24 @@ static void TestSaidOnTheScreen()
 
 	Check(editor.find("\tLogString(refused.c_str());\n\treturn refused;\n}") != std::string::npos,
 		"the placed objects' save gives its refusal's words back as well as logging them (editor_main.cpp SaveEveryPlacedShape)");
-	Check(calls == 2 && kept == 2, "Object Placement's Exit and Save both keep those words (" + std::to_string(kept) + " of " + std::to_string(calls) + " calls)");
+	Check(calls == 3 && kept == 3, "Object Placement's Exit and Save, and the test harness's save, all keep those words (" + std::to_string(kept) + " of " + std::to_string(calls) +
+		" calls)");
 	Check(editor.find("LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), ") != std::string::npos &&
 		editor.find("LeaveTheMode(placedRefused.c_str(), ") != std::string::npos,
 		"the Exit says them on the status line, with the save's words or alone when there was nothing to save (editor_main.cpp ExitTheMode)");
 	Check(editor.find("SaveTheCopy();\n\n\t\t\tif (!placedRefused.empty())\n\t\t\t{\n\t\t\t\tstatusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();") !=
 		std::string::npos, "the Save says them on the status line after its save (editor_main.cpp, the bar's Save)");
+
+	// the test harness's save (kHarnessSave, added 2026-12-07): the scenarios' save on Object Placement is the mapper's, every placed shape's save first and its refusal on
+	// the status line, both inside the harness's own case (before the next one)
+	size_t const harness = editor.find("\t\tcase kHarnessSave:\n");
+	size_t const harnessEnd = harness == std::string::npos ? std::string::npos : editor.find("\t\tcase ", harness + 1);
+	size_t const harnessCall = harness == std::string::npos ? std::string::npos : editor.find(keep + call, harness);
+	size_t const harnessCopy = harnessCall == std::string::npos ? std::string::npos : editor.find("SaveTheCopy();", harnessCall);
+	size_t const harnessSaid = harnessCopy == std::string::npos ? std::string::npos : editor.find("statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();", harnessCopy);
+
+	Check(harnessEnd != std::string::npos && harnessSaid != std::string::npos && harnessSaid < harnessEnd,
+		"the test harness's save runs the placed objects' save before its copy, and says a refusal on the status line (editor_main.cpp, case kHarnessSave)");
 	Check(editor.find("return refused.empty() || saved.empty() ? refused + saved : refused + \"; \" + saved;") != std::string::npos,
 		"the refusal comes first, so a line cut at the window's edge still shows it (editor_main.cpp AfterThePlacedSave)");
 }

@@ -591,7 +591,8 @@ static UINT const kHarnessSelectRow = WM_APP + 3;
 // answered only in a -picture run (nobody_watching.h) and ignored otherwise:
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
-// - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went);
+// - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went); on Object Placement every placed shape's save
+//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it);
 // - kHarnessScenarioState: one line, on the next frame drawn: the screen, the titles of the bars, the open prompt (its kPrompt number, 0 for none) and the status words. Every item and every save asks for it too.
 static UINT const kHarnessItem = WM_APP + 4;
 static UINT const kHarnessSave = WM_APP + 5;
@@ -10050,7 +10051,17 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		case kHarnessSave:
 			if (NobodyWatching())
 			{
+				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
+				// refusal goes on the status line as theirs does
+				std::string const placedRefused = SaveEveryPlacedShape();
+
 				SaveTheCopy();
+
+				if (!placedRefused.empty())
+				{
+					statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+				}
+
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
 				// copy's full path ({copy}, {save1}, ...); the status line's copy of them has its path cut to the name (screen_names.h)
 				printf("AVP_OpenInteng: copy: %s\n", savedWords.c_str());
