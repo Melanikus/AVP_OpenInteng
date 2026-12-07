@@ -1906,6 +1906,7 @@ namespace host
 		case ObjectEditResult::NotAModule: return "the object is not a module";
 		case ObjectEditResult::BadLinks: return "there are no links to write, or too many";
 		case ObjectEditResult::BadLight: return "those are not a placed light's numbers";
+		case ObjectEditResult::ObjectNamedTwice: return "the list names one object twice";
 		}
 
 		return "the object could not be changed";
@@ -2180,7 +2181,7 @@ namespace host
 
 			std::map<std::string, size_t> const firstByName = FirstObjectByName(objects);
 			std::vector<ObjectToEdit> places;
-			std::set<size_t> usedObjects;
+			std::set<size_t> namedObjects;
 
 			for (size_t c = 0; c < changes.size(); c++)
 			{
@@ -2189,6 +2190,12 @@ namespace host
 				if (first == firstByName.end())
 				{
 					return ObjectEditResult::NoSuchObject;
+				}
+
+				// one change per object: each is judged against the level as it was (see object_edit.h)
+				if (!namedObjects.insert(first->second).second)
+				{
+					return ObjectEditResult::ObjectNamedTwice;
 				}
 
 				ObjectInfo const &object = objects[first->second];
@@ -2201,8 +2208,8 @@ namespace host
 				Piece light = { 0, 0 };
 				bool const has = FirstLight(image, object, &light);
 
-				// nothing to do for it (it has one already / it has none to take out), or a second change of an object already in the list: skipped
-				if ((changes[c].put ? !has : has) && usedObjects.insert(first->second).second)
+				// nothing to do for it (it has one already / it has none to take out): skipped
+				if (changes[c].put ? !has : has)
 				{
 					ObjectToEdit const place = { first->second, c };
 

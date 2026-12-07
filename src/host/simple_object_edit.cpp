@@ -780,7 +780,8 @@ namespace host
 		}
 
 		// the lights, all in one image and one read by the game's loader, each the default light (DefaultPlacedLight) as the write of one object puts in. A refusal changes
-		// no light (the writes above stay, as a refused light left the objects written before it in the save of one object at a time).
+		// no light (the writes above stay, as a refused light left the objects written before it in the save of one object at a time), and the objects listed for a
+		// light are not counted as saved: their save isn't whole (the editor's words say "stopped after" that many).
 		if (!lights.changes.empty())
 		{
 			std::vector<unsigned char> const light = DefaultPlacedLight(store->Level());
@@ -788,6 +789,11 @@ namespace host
 
 			if (put != ObjectEditResult::Done)
 			{
+				if (saved)
+				{
+					*saved = *saved > lights.changes.size() ? *saved - lights.changes.size() : 0;
+				}
+
 				return FromAssign(put);
 			}
 		}

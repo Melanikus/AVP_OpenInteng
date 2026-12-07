@@ -27,8 +27,8 @@
 //        the same number changed (the light goes into the first of the two once), the bytes of one object at a time.
 //     c. 10 of them then given another Type: the save takes their lights out with ONE rebuild, again with the bytes of one object at a time. RED: one rebuild each.
 //     d. PutPlacedLightMany itself: its refusals (an all-0 ID, an ID no object has, a put with no light or a light too short, no level) and a change with nothing to do
-//        change nothing; a second change of an object in the list is skipped, and the one rebuild gives the bytes of PutPlacedLight alone. Also in 1: a light for an
-//        object neither placed nor a module is refused as PutPlacedLight refuses it.
+//        change nothing; a list that names one object twice (two puts, or a take and then a put) is refused and changes nothing; one put's one rebuild gives the
+//        bytes of PutPlacedLight alone. Also in 1: a light for an object neither placed nor a module is refused as PutPlacedLight refuses it.
 //     e. A level with no name (no RIFFNAME, or no REBENVDT), where every object would have the all-0 ID: the game's loader refuses it today; if it takes one, the
 //        save must refuse (CantBuild), as before, and change nothing.
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
@@ -870,7 +870,7 @@ static void TestMany(char const *path)
 	Check(retyped && outDone && lightChanges == kLampsOut && steps == 1, name + ": the save takes " + std::to_string(kLampsOut) + " lights out with ONE rebuild (" + std::to_string(steps) + ")");
 	Check(outLoopDone && SameBytes(m, n) && outLoopSaved == saved, name + ": the lights taken out: the same bytes as the save of one object at a time");
 
-	// 5d. PutPlacedLightMany itself: its refusals change nothing; a change with nothing to do is Done with no rebuild; a second change of an object in the list is skipped
+	// 5d. PutPlacedLightMany itself: its refusals change nothing; a change with nothing to do is Done with no rebuild; a list that names one object twice is refused
 	std::vector<unsigned char> const light = DefaultLight();
 	Id const zero = {};
 	Id const nobody = { 0xde, 0xad, 0xbe, 0xef, 1, 2, 3, 0 };
@@ -893,15 +893,25 @@ static void TestMany(char const *path)
 		"PutPlacedLightMany: a light put into an object that has one: done, nothing to do");
 	Check(m.Generation() == kept && m.BuildLevel(now) && now == was, "PutPlacedLightMany: the refusals, and the change with nothing to do, changed nothing");
 
-	Changes twice;
+	// One object named twice: each change is judged against the level as it was, so a second one can't be judged as one at a time would. A take and then a put on a lit
+	// object leaves the default light one at a time, and would leave none here: refused, nothing changed.
+	Changes twice, takeThenPut;
 
 	twice.push_back(host::PlacedLightChange{ unlit, true });
 	twice.push_back(host::PlacedLightChange{ unlit, true });
+	takeThenPut.push_back(host::PlacedLightChange{ lit, false });
+	takeThenPut.push_back(host::PlacedLightChange{ lit, true });
 
-	bool const many = host::PutPlacedLightMany(&m, twice, light.data(), light.size()) == host::ObjectEditResult::Done;
+	bool const twiceRefused = host::PutPlacedLightMany(&m, twice, light.data(), light.size()) == host::ObjectEditResult::ObjectNamedTwice;
+	bool const takePutRefused = host::PutPlacedLightMany(&m, takeThenPut, light.data(), light.size()) == host::ObjectEditResult::ObjectNamedTwice;
+
+	Check(twiceRefused && takePutRefused && m.Generation() == kept && m.BuildLevel(now) && now == was,
+		"PutPlacedLightMany: a list that names one object twice (two puts; a take, then a put) is refused (ObjectNamedTwice), and nothing changes");
+
+	bool const many = host::PutPlacedLightMany(&m, Changes(1, host::PlacedLightChange{ unlit, true }), light.data(), light.size()) == host::ObjectEditResult::Done;
 	bool const alone = host::PutPlacedLight(&n, unlit.data(), light.data(), light.size()) == host::ObjectEditResult::Done;
 
-	Check(many && alone && m.Generation() == kept + 1 && SameBytes(m, n), "PutPlacedLightMany: a second change of an object in the list is skipped: one rebuild, the bytes of PutPlacedLight alone");
+	Check(many && alone && m.Generation() == kept + 1 && SameBytes(m, n), "PutPlacedLightMany: one put: one rebuild, the bytes of PutPlacedLight alone");
 
 	// 5e. A level with no name, no RIFFNAME or no REBENVDT at all: the game would give every object the all-0 ID (chunk_object.cpp CalculateID), which the strategy look-up
 	// refuses (NoName). Measured 2026-12-06: the game's loader refuses such a level (LoaderRefused), so the editor never holds one; checked here both ways. Should it ever take

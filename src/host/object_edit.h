@@ -49,6 +49,7 @@ namespace host
 		NotAModule,        // the object has no MODULEDT (links are a module's)
 		BadLinks,          // the links given are more than a VMDARRAY holds, or none
 		BadLight,          // the placed light's bytes are not 15 numbers and a count of extra words
+		ObjectNamedTwice,  // a list of changes names one object twice (PutPlacedLightMany)
 	};
 
 	// What an answer means, in plain words for the editor's status line: static text, never null
@@ -109,7 +110,10 @@ namespace host
 	// The same for many objects in ONE new image and ONE read by the game's loader: each change puts a light holding `payload` into its object (put) or takes its first
 	// one out (not put). (Added 2026-12-06: Object Placement's save made the whole level again for each object whose Type put in or took out a light, so a level of 1,257
 	// such objects took 138 s.) Each object is found and judged as PutPlacedLight finds and judges it and gets the same bytes, so the level comes out exactly as
-	// PutPlacedLight one object at a time leaves it. A change with nothing to do, or a second change of an object already in the list, is skipped. Any change
+	// PutPlacedLight one object at a time leaves it. A change with nothing to do is skipped. A list that names one object twice (one ID twice, or two IDs whose names
+	// find one object) is refused with ObjectNamedTwice, nothing changed: each change is judged against the level as it was, so a second change of one object can't be
+	// judged as one at a time would (a take and then a put on a lit object leaves the default light one at a time, and would leave no light here). Object Placement's
+	// save lists each ID once, and an ID is made from the object's name (chunk_object.cpp CalculateID), so its lists never name an object twice. Any change
 	// PutPlacedLight would refuse refuses the whole list with the same answer (a put with no payload: BadLight), and nothing is changed unless the game's loader takes the
 	// whole image. An empty list, or one with nothing to do, is Done with nothing changed.
 	struct PlacedLightChange

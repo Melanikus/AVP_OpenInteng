@@ -96,8 +96,9 @@ namespace host
 
 	// Object Placement's Exit and Save (OP-130a, above): every placed object (header flag 0x400) read as its load reads it and written by the save. *saved: how many were saved; *changed: how
 	// many of those had a byte changed. Every draft is read first, then every object that gets a new simple object gets it in ONE rebuild of the level (object_edit.h AssignStrategyMany),
-	// and then each object is written in place; the bytes are the same as the save of one object at a time. A refusal of the new strategies changes nothing; the first refusal of a write
-	// stops it there (the objects before it are saved).
+	// and then each object is written in place, and then every light its Type puts in or takes out goes in or out in ONE more rebuild (object_edit.h PutPlacedLightMany); the bytes are
+	// the same as the save of one object at a time. A refusal of the new strategies changes nothing; the first refusal of a write stops it there (the objects before it are saved);
+	// a refusal of the lights puts no light in or out, and the objects listed for one are not counted as saved.
 	SimpleObjectResult SimpleObject_SaveAll(OpenLevelFile *store, size_t *saved, size_t *changed);
 
 	// ---- the window
