@@ -31,6 +31,9 @@
 //        bytes of PutPlacedLight alone. Also in 1: a light for an object neither placed nor a module is refused as PutPlacedLight refuses it.
 //     e. A level with no name (no RIFFNAME, or no REBENVDT), where every object would have the all-0 ID: the game's loader refuses it today; if it takes one, the
 //        save must refuse (CantBuild), as before, and change nothing.
+//     f. The lights' step refused (added 2026-12-07): one lamp of b also made a module (an empty MODULEDT), which only PutPlacedLightMany refuses. The save answers
+//        NotPlaced after every write, puts no light in, doesn't make the level again, and doesn't count as saved the objects listed for a light. RED (the count before
+//        the fix of 2026-12-07): every object written counted as saved.
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
 //     two shapes of one number (the number is read from the file, so a made one can repeat it): the name of the first of them in the level's list, as before.
 //  7. TWO NAMES OF ONE ID, on the model hnpcmarine.rif (added 2026-12-07). An object's ID is the first 7 bytes of md5(the level's RIFFNAME + the object's
@@ -490,6 +493,27 @@ static bool IdOfName(OpenLevelFile &f, std::string const &name, Id *id, size_t *
 	}
 
 	return false;
+}
+
+// The level's bytes with an empty MODULEDT (the chunk that makes an object a module) put at the end of the first object that has this name (FindObjectNamed), and the
+// sizes around it made again: a placed object that is also a module, which no stock level has. False when no object has the name.
+static bool WithModuleDataIn(OpenLevelFile &f, char const *name, std::vector<char> *image)
+{
+	size_t at = 0, size = 0, nameAt = 0;
+
+	if (!f.BuildLevel(*image) || image->size() < 12 || !FindObjectNamed(*image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	char const empty[12] = { 'M', 'O', 'D', 'U', 'L', 'E', 'D', 'T', 12, 0, 0, 0 };   // its name and its size (12: the heading alone, no chunk inside)
+	int32_t const objectSize = (int32_t)size + 12;
+	int32_t const total = (int32_t)image->size() + 12;
+
+	image->insert(image->begin() + (std::ptrdiff_t)(at + size), empty, empty + 12);
+	memcpy(image->data() + at + 8, &objectSize, 4);
+	memcpy(image->data() + 8, &total, 4);
+	return true;
 }
 
 // A placed light as the save makes one (simple_object_edit.cpp DefaultPlacedLight, at the scale 1): the 15 numbers and no extra words
@@ -968,6 +992,8 @@ static void TestMany(char const *path)
 		std::to_string(steps) + ")");
 	Check(loopDone && SameBytes(m, n) && loopSaved == saved, name + ": the lights put in: the same bytes as the save of one object at a time");
 
+	size_t const lampsSaved = saved;   // every object written (5f)
+
 	// a lamp's twin (a copy of its chunk with its name, so of its ID): the light goes into the first of the two once and is counted once, with the bytes of one object at a time
 	OpenLevelFile p, q;
 	Object_Chunk *const lamp = p.Open(path) == LevelOpenResult::Opened && p.ReplaceLevel(lamps) == LevelOpenResult::Opened ? WithId(p, noStrategy[0]) : nullptr;
@@ -1084,6 +1110,37 @@ static void TestMany(char const *path)
 		Check(allZero && !PlacedIds(z).empty(), how + ": the loader takes it, and every placed object has the all-0 ID");
 		Check(refused && z.Generation() == zeroKept && z.BuildLevel(after) && after == nameless, how + ": the save refuses (CantBuild), as before, and nothing changes");
 	}
+
+	// 5f. THE LIGHT STEP REFUSED: the last lamp of 5b also made a module (an empty MODULEDT put into its chunk). Its draft, its strategy and its write in place go as
+	// before (none of them asks whether an object is a module), and only the lights' step refuses it: PutPlacedLightMany puts a light on a placed object, never on a
+	// module (NotPlaced). So the save stops after every write, and the objects listed for a light must not be counted as saved.
+	OpenLevelFile r;
+	Object_Chunk *const toModule = r.Open(path) == LevelOpenResult::Opened && r.ReplaceLevel(lamps) == LevelOpenResult::Opened ? WithId(r, noStrategy[kLamps - 1]) : nullptr;
+	std::string const moduleName = toModule && toModule->object_data.o_name ? toModule->object_data.o_name : "";
+	std::vector<char> moduleLamp;
+
+	if (moduleName.empty() || !WithModuleDataIn(r, moduleName.c_str(), &moduleLamp) || r.ReplaceLevel(moduleLamp) != LevelOpenResult::Opened)
+	{
+		Check(false, name + ": the lamp " + moduleName + " is also made a module, and the game's loader reads the level");
+		return;
+	}
+
+	size_t moduleStrategies = 0, moduleLights = 0, lightsAfter = 0;
+
+	Expect(r, &moduleStrategies, &moduleLights);
+
+	unsigned const moduleKept = r.Generation();
+	size_t moduleSaved = 0, moduleChanged = 0;
+	host::SimpleObjectResult const moduleResult = host::SimpleObject_SaveAll(&r, &moduleSaved, &moduleChanged);
+
+	Expect(r, &moduleStrategies, &lightsAfter);
+	printf("%s with the lamp %s also a module: result %d, %u light changes before and %u after, saved %u of the %u written, %u rebuilds\n", name.c_str(), moduleName.c_str(),
+		(int)moduleResult, (unsigned)moduleLights, (unsigned)lightsAfter, (unsigned)moduleSaved, (unsigned)lampsSaved, r.Generation() - moduleKept);
+	Check(moduleResult == host::SimpleObjectResult::NotPlaced && moduleLights >= kLamps,
+		name + " with a lamp that is also a module: the save stops at the lights' step, refused (NotPlaced: a light goes on a placed object only)");
+	Check(lampsSaved > moduleLights && moduleSaved == lampsSaved - moduleLights, name + " with a lamp that is also a module: the " + std::to_string(moduleLights) +
+		" objects listed for a light aren't counted as saved (" + std::to_string(moduleSaved) + " of the " + std::to_string(lampsSaved) + " written)");
+	Check(lightsAfter == moduleLights && r.Generation() == moduleKept, name + " with a lamp that is also a module: no light put in, and the level not made again");
 }
 
 // 6. The guess the save makes from an object's shape's file name (simple_object_edit.cpp Guess), on a level whose save makes some (Area52: simple objects of Type 0 and no
