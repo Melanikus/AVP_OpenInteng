@@ -439,7 +439,7 @@ namespace host
 		case SimpleObjectResult::NoHeader: return "the object has no header the editor can change";
 		case SimpleObjectResult::NotPlaced: return "a module has no simple object data, so none is made on it";
 		case SimpleObjectResult::CantBuild: return "the object's strategy could not be put together";
-		case SimpleObjectResult::LoaderRefused: return "the game would not take the level that way, so nothing was changed";
+		case SimpleObjectResult::LoaderRefused: return "the game would not take the level with that object's new strategy, so that object was not changed";
 		case SimpleObjectResult::LightNotPlaced: return "the object is also a module, and a placed light goes in or out only on a placed object, so no light was changed";
 		case SimpleObjectResult::LightRefused: return "the placed light its Type asks for could not be put in or taken out, so no light was changed";
 		case SimpleObjectResult::LightLoaderRefused: return "the game would not take the level with the placed lights put in or taken out, so no light was changed";
@@ -752,16 +752,39 @@ namespace host
 			pending.push_back(one);
 		}
 
-		// the new strategies, all in one image and one read by the game's loader; a refusal changes nothing
-		if (!needs.empty())
-		{
-			ObjectEditResult const made = AssignStrategyMany(store, needs, kKindSimple, nullptr);
+		// the new strategies, all in one image and one read by the game's loader. A REFUSAL OF THEM KEEPS THE OBJECTS BEFORE THE ONE REFUSED, as the save of one object
+		// at a time did (it stopped at that object): the list is tried again in parts, each half the size of the last part refused, and every part the loader takes is
+		// made at once, until a part of one object is refused. The writes then stop at that object. Everything taken: one rebuild, as before.
+		// THE COST OF A REFUSAL (in practice only past the loader's limit: the level passing the 2^18 chunks the editor takes, past about 42,900 objects): about twice
+		// log2 of the list's length tries, each one read of the level by the loader. Measured 2026-12-07 (host_placement_exit_test 5h, 58,073 objects): 13.4 s, 6 parts
+		// made, 12,850 objects kept, against 0.8 s for one refused try that kept none. Kept so (the lead's ruling, 2026-12-07): it does what the released editor's save
+		// did, which saved up to the refused object, and the time is paid only on a save the loader refuses.
+		size_t given = 0;                                     // needs[0, given) have their new strategy
+		ObjectEditResult refused = ObjectEditResult::Done;    // the answer for needs[given] alone, when the loop stopped there
+		size_t part = needs.size();
 
-			if (made != ObjectEditResult::Done)
+		while (given < needs.size())
+		{
+			size_t const count = part < needs.size() - given ? part : needs.size() - given;   // (min is a macro of windows.h here)
+			std::vector<std::array<uint8_t, 8>> const these(needs.begin() + (std::ptrdiff_t)given, needs.begin() + (std::ptrdiff_t)(given + count));
+			ObjectEditResult const made = AssignStrategyMany(store, these, kKindSimple, nullptr);
+
+			if (made == ObjectEditResult::Done)
 			{
-				return FromAssign(made);
+				given += count;
+			}
+			else if (count == 1)
+			{
+				refused = made;
+				break;
+			}
+			else
+			{
+				part = count / 2;
 			}
 		}
+
+		std::set<std::array<uint8_t, 8>> const notGiven(needs.begin() + (std::ptrdiff_t)given, needs.end());
 
 		// the writes: each object now has its simple object, so WriteObject changes its numbers and its header in place, as before, and lists the light its Type puts in or
 		// takes out (each ID once: an ID met again is its first object again, whose light its first meeting has listed)
@@ -769,6 +792,12 @@ namespace host
 
 		for (Pending const &one : pending)
 		{
+			// the first object whose new strategy was refused (above): the save stops there, before its write and before any light, and the objects before it are saved
+			if (notGiven.count(one.id) != 0)
+			{
+				return FromAssign(refused);
+			}
+
 			bool wrote = one.madeHere;
 			SimpleObjectResult const result = WriteObject(store, store->Level(), one.id.data(), one.draft, &wrote, &index, &lights);
 

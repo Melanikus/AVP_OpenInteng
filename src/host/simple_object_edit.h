@@ -82,7 +82,7 @@ namespace host
 		NoHeader,        // the object has no header, or the store has no bytes for it
 		NotPlaced,       // the object is a module: a simple object is not made on it (NAMED: AssignStrategy refuses it; inteng would)
 		CantBuild,       // the strategy could not be put together
-		LoaderRefused,   // the game's loader would not take the changed level: nothing changed
+		LoaderRefused,   // the game's loader would not take the level with the object's new strategy: that object not changed (in the save, the ones before it stay)
 		// THE LIGHT THE TYPE PUTS IN OR TAKES OUT (object_edit.h PutPlacedLight, PutPlacedLightMany), refused: the light's own reason, never the strategy's. In the save it
 		// comes after the writes, which stay, so "nothing changed" would be wrong there.
 		LightNotPlaced,       // the object is also a module, and a placed light goes in or out only on a placed object
@@ -102,7 +102,8 @@ namespace host
 	// Object Placement's Exit and Save (OP-130a, above): every placed object (header flag 0x400) read as its load reads it and written by the save. *saved: how many were saved; *changed: how
 	// many of those had a byte changed. Every draft is read first, then every object that gets a new simple object gets it in ONE rebuild of the level (object_edit.h AssignStrategyMany),
 	// and then each object is written in place, and then every light its Type puts in or takes out goes in or out in ONE more rebuild (object_edit.h PutPlacedLightMany); the bytes are
-	// the same as the save of one object at a time. A refusal of the new strategies changes nothing; the first refusal of a write stops it there (the objects before it are saved);
+	// the same as the save of one object at a time. A refusal of the new strategies keeps the objects before the one refused (the list is made in parts, halved, until one
+	// object alone is refused) and stops at that object, as the save of one object at a time did; the first refusal of a write stops it there (the objects before it are saved);
 	// a refusal of the lights puts no light in or out, and the objects listed for one are not counted as saved (its answer is one of the three Light ones).
 	SimpleObjectResult SimpleObject_SaveAll(OpenLevelFile *store, size_t *saved, size_t *changed);
 

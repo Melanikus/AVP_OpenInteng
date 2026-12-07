@@ -37,7 +37,11 @@
 //        saved. RED (the words before the Light answers): the strategy's reason, "a module has no simple object data".
 //     g. The game's loader refuses the lights' rebuild (added 2026-12-07), the refusal a real level meets past about 42,900 objects: b's level with as many copies
 //        of a placed object that asks for no light as the loader takes (2^18 chunks), so only the lights pass the limit. The save stops after every write and
-//        counts as in f; its words say no light was changed. RED (the words before): "nothing was changed", which the writes that stayed make untrue.
+//        counts as in f; its words say no light was changed. RED (the words before): "nothing was changed", which the writes that stayed make untrue. Its save is
+//        timed: the largest level the loader takes, every object written.
+//     h. The game's loader refuses the new strategies partway (added 2026-12-07): the model with 9/10 of the most copies of a's object the loader takes, so the
+//        level opens but not all its new strategies fit. The save keeps the objects before the first one refused, in the level's order, and stops where the save of
+//        one object at a time stops (that object's strategy alone is refused). RED (the code before): every object left unsaved, and "nothing was changed".
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
 //     two shapes of one number (the number is read from the file, so a made one can repeat it): the name of the first of them in the level's list, as before.
 //  7. TWO NAMES OF ONE ID, on the model hnpcmarine.rif (added 2026-12-07). An object's ID is the first 7 bytes of md5(the level's RIFFNAME + the object's
@@ -917,6 +921,133 @@ static bool LightsOwnWords(host::SimpleObjectResult result, char const *why)
 		words.find("strategy") == std::string::npos && words.find("nothing was changed") == std::string::npos;
 }
 
+// The time now, in seconds from some fixed moment (only differences mean anything)
+static double Now()
+{
+	LARGE_INTEGER frequency, now;
+
+	QueryPerformanceFrequency(&frequency);
+	QueryPerformanceCounter(&now);
+	return (double)now.QuadPart / (double)frequency.QuadPart;
+}
+
+// The most renamed copies of the first object of f's level with this name (WithCopiesOf) the game's loader still takes, found by halving, with `into` left holding
+// that level; 0 when it can't be told (no such object, or even the largest try was taken). The largest try: 31 MiB of level (the loader reads up to 32) or 65,536
+// copies: with 4 to 8 chunks a copy that passes the editor's 2^18 (level_file.cpp MostChunks) and stays under the game's library's own 524,288 (chunk.hpp
+// MostChunksInALevel), which refuses for another reason (LoaderRefused). Measured 2026-12-07 on hnpcmarine.rif: a copy of an object with no strategy, about 4.1
+// chunks (64,241 copies taken); with its simple object, about 6.1. *onlyChunks: false when the loader refused a try for anything but the editor's 2^18.
+static size_t MostCopiesTaken(OpenLevelFile &f, std::string const &name, OpenLevelFile &into, bool *onlyChunks)
+{
+	std::vector<char> one, image;
+
+	*onlyChunks = true;
+
+	auto const opens = [&](size_t copies)
+	{
+		LevelOpenResult const read = WithCopiesOf(f, name.c_str(), copies, true, &image) ? into.ReplaceLevel(image) : LevelOpenResult::CantRead;
+
+		*onlyChunks = *onlyChunks && (read == LevelOpenResult::Opened || read == LevelOpenResult::TooManyChunks);
+		return read == LevelOpenResult::Opened;
+	};
+
+	if (name.empty() || !WithCopiesOf(f, name.c_str(), 1, true, &one) || !f.BuildLevel(image) || one.size() <= image.size())
+	{
+		return 0;
+	}
+
+	size_t const each = one.size() - image.size();
+	size_t takes = 0;
+	size_t refuses = std::min<size_t>(65536, ((size_t)31 << 20) > image.size() ? (((size_t)31 << 20) - image.size()) / each : 0);
+
+	if (refuses < 2 || opens(refuses))
+	{
+		return 0;
+	}
+
+	while (refuses - takes > 1)
+	{
+		size_t const middle = takes + (refuses - takes) / 2;
+
+		if (opens(middle))
+		{
+			takes = middle;
+		}
+		else
+		{
+			refuses = middle;
+		}
+	}
+
+	return takes > 0 && opens(takes) ? takes : 0;
+}
+
+// For each placed object of the level (header flag 0x400), in the file's order: whether it has a strategy, an AVPSTRAT among its own chunks or its OBJPRJDT's. One
+// walk of the bytes, so it costs no more on a level of many thousand objects; empty when a chunk's size doesn't fit.
+static std::vector<bool> StrategiesOfPlaced(OpenLevelFile &f)
+{
+	std::vector<char> image;
+	std::vector<bool> out;
+
+	if (!f.BuildLevel(image))
+	{
+		return out;
+	}
+
+	for (size_t top = 12; top + 12 <= image.size(); )
+	{
+		int32_t const topSize = Read32(image, top + 8);
+
+		if (topSize < 12 || (size_t)topSize > image.size() - top)
+		{
+			return std::vector<bool>();
+		}
+
+		if (memcmp(image.data() + top, "RBOBJECT", 8) == 0)
+		{
+			bool placed = false, has = false;
+			std::vector<std::pair<size_t, size_t>> spans(1, std::make_pair(top + 12, top + (size_t)topSize));
+
+			for (size_t s = 0; s < spans.size(); s++)
+			{
+				size_t const end = spans[s].second;
+
+				for (size_t child = spans[s].first; child + 12 <= end; )
+				{
+					int32_t const childSize = Read32(image, child + 8);
+
+					if (childSize < 12 || (size_t)childSize > end - child)
+					{
+						return std::vector<bool>();
+					}
+
+					if (s == 0 && memcmp(image.data() + child, "OBJHEAD1", 8) == 0 && childSize >= 16)
+					{
+						placed = (Read32(image, child + 12) & 0x400) != 0;
+					}
+
+					has = has || memcmp(image.data() + child, "AVPSTRAT", 8) == 0;
+
+					if (s == 0 && memcmp(image.data() + child, "OBJPRJDT", 8) == 0)
+					{
+						spans.push_back(std::make_pair(child + 12, child + (size_t)childSize));
+					}
+
+					child += (size_t)childSize;
+				}
+			}
+
+			if (placed)
+			{
+				out.push_back(has);
+			}
+		}
+
+		top += (size_t)topSize;
+	}
+
+	return out;
+}
+
 static void TestMany(char const *path)
 {
 	std::string const name = BaseName(path);
@@ -1200,50 +1331,18 @@ static void TestMany(char const *path)
 		}
 	}
 
-	std::vector<char> one, padded;
-	bool onlyChunks = true;   // every level the loader refused, refused for its chunks (not its size)
-	auto const opens = [&](size_t copies)
-	{
-		LevelOpenResult const read = WithCopiesOf(u, padName.c_str(), copies, true, &padded) ? v.ReplaceLevel(padded) : LevelOpenResult::CantRead;
-
-		onlyChunks = onlyChunks && (read == LevelOpenResult::Opened || read == LevelOpenResult::TooManyChunks);
-		return read == LevelOpenResult::Opened;
-	};
-
-	// at most 31 MiB of level (the loader reads up to 32), and at most 65,536 copies (each has at least 2 chunks, so that many pass 2^18)
-	size_t takes = 0, refuses = 0;
-
-	if (!padName.empty() && lampStrategies == 0 && WithCopiesOf(u, padName.c_str(), 1, true, &one) && u.BuildLevel(padded) && one.size() > padded.size())
-	{
-		size_t const each = one.size() - padded.size();
-
-		refuses = std::min<size_t>(65536, ((size_t)31 << 20) > padded.size() ? (((size_t)31 << 20) - padded.size()) / each : 0);
-
-		bool const mostRefused = refuses > 1 && !opens(refuses);
-
-		while (mostRefused && refuses - takes > 1)
-		{
-			size_t const middle = takes + (refuses - takes) / 2;
-
-			if (opens(middle))
-			{
-				takes = middle;
-			}
-			else
-			{
-				refuses = middle;
-			}
-		}
-	}
-
-	bool const padOpen = takes > 0 && refuses == takes + 1 && opens(takes);
+	bool onlyChunks = true;
+	size_t const takes = !padName.empty() && lampStrategies == 0 ? MostCopiesTaken(u, padName, v, &onlyChunks) : 0;
+	bool const padOpen = takes > 0;
 	size_t const padPlaced = PlacedIds(v).size();
 	unsigned const padKept = v.Generation();
 	size_t padSaved = 0, padChanged = 0;
+	double const padStart = Now();
 	host::SimpleObjectResult const padResult = padOpen ? host::SimpleObject_SaveAll(&v, &padSaved, &padChanged) : host::SimpleObjectResult::Done;
+	double const padSeconds = Now() - padStart;
 
-	printf("%s with %u copies of %s (the most the loader takes): %u placed, %u light changes, result %d, saved %u, %u rebuilds\n", name.c_str(), (unsigned)takes, padName.c_str(),
-		(unsigned)padPlaced, (unsigned)lampLights, (int)padResult, (unsigned)padSaved, v.Generation() - padKept);
+	printf("%s with %u copies of %s (the most the loader takes): %u placed, %u light changes, result %d, saved %u, %u rebuilds, %.2f s\n", name.c_str(), (unsigned)takes,
+		padName.c_str(), (unsigned)padPlaced, (unsigned)lampLights, (int)padResult, (unsigned)padSaved, v.Generation() - padKept, padSeconds);
 	Check(padOpen && onlyChunks, name + ": 5b's level with " + std::to_string(takes) + " copies of " + padName + " is the most the loader takes; one more has too many chunks");
 	Check(padResult != host::SimpleObjectResult::Done && v.Generation() == padKept && lampLights >= kLamps,
 		name + " at the loader's limit: the save stops at the lights' step, and the level isn't made again (no light put in)");
@@ -1251,6 +1350,47 @@ static void TestMany(char const *path)
 		std::to_string(padSaved) + " of the " + std::to_string(padPlaced) + " written)");
 	Check(LightsOwnWords(padResult, "the game would not take"), name + " at the loader's limit: the refusal says no light was changed, never that nothing was (\"" +
 		host::SimpleObjectWords(padResult) + "\")");
+
+	// 5h. THE GAME'S LOADER REFUSES THE NEW STRATEGIES' REBUILD PARTWAY (added 2026-12-07; a review of the first batch save: one refused object left every object
+	// unsaved, where the save of one object at a time kept those before it). The model with 9/10 of the most copies of 5a's object (no strategy) the loader takes: the
+	// level opens, but its new strategies pass the 2^18 chunks partway through the list. The save must keep the objects before the first one refused, in the level's
+	// order, and stop at exactly the object the save of one object at a time stops at: the one whose strategy alone the loader refuses.
+	OpenLevelFile w, x;
+	bool chunksOnly = true;
+	size_t const most = w.Open(path) == LevelOpenResult::Opened && x.Open(path) == LevelOpenResult::Opened ? MostCopiesTaken(w, copied, x, &chunksOnly) : 0;
+	size_t const nineTenths = most / 10 * 9;
+	std::vector<char> partway;
+	bool const partwayOpen = most > 0 && WithCopiesOf(w, copied.c_str(), nineTenths, true, &partway) && x.ReplaceLevel(partway) == LevelOpenResult::Opened;
+	std::vector<Id> const partwayIds = partwayOpen ? PlacedIds(x) : std::vector<Id>();
+	unsigned const partwayKept = x.Generation();
+	size_t partwaySaved = 0, partwayChanged = 0;
+	double const partwayStart = Now();
+	host::SimpleObjectResult const partwayResult = partwayOpen ? host::SimpleObject_SaveAll(&x, &partwaySaved, &partwayChanged) : host::SimpleObjectResult::Done;
+	double const partwaySeconds = Now() - partwayStart;
+	unsigned const partwayParts = x.Generation() - partwayKept;
+	std::vector<bool> const withStrategy = StrategiesOfPlaced(x);
+	size_t firstWithout = 0;
+
+	while (firstWithout < withStrategy.size() && withStrategy[firstWithout])
+	{
+		firstWithout++;
+	}
+
+	bool const inOrder = withStrategy.size() == partwayIds.size() && std::find(withStrategy.begin() + (std::ptrdiff_t)firstWithout, withStrategy.end(), true) == withStrategy.end();
+	// the next object, as the save of one object at a time would try it next (this changes the level when it is taken: nothing is checked on it after)
+	bool const nextRefused = partwaySaved < partwayIds.size() && host::AssignStrategy(&x, partwayIds[partwaySaved].data(), 62) == host::ObjectEditResult::LoaderRefused;
+	std::string const partwayWords = host::SimpleObjectWords(partwayResult);
+
+	printf("%s with %u copies of %s (9/10 of the %u the loader takes): %u placed, result %d, saved %u, %u parts made, %.2f s\n", name.c_str(), (unsigned)nineTenths, copied.c_str(),
+		(unsigned)most, (unsigned)partwayIds.size(), (int)partwayResult, (unsigned)partwaySaved, partwayParts, partwaySeconds);
+	Check(partwayOpen && chunksOnly, name + ": the model with " + std::to_string(nineTenths) + " copies of " + copied + " (9/10 of the " + std::to_string(most) + " the loader takes) is read");
+	Check(partwaySaved > 0 && partwaySaved < partwayIds.size(), name + " with the new strategies refused partway: the objects before the first one refused are saved (" +
+		std::to_string(partwaySaved) + " of " + std::to_string(partwayIds.size()) + ")");
+	Check(inOrder && firstWithout == partwaySaved, name + " with the new strategies refused partway: the ones saved are the first in the level's order, each with its simple object, "
+		"and none after them has one (" + std::to_string(firstWithout) + " with one)");
+	Check(nextRefused, name + " with the new strategies refused partway: the save stops at the object the save of one object at a time stops at (its strategy alone is refused)");
+	Check(partwayWords.find("would not take") != std::string::npos && partwayWords.find("nothing was changed") == std::string::npos,
+		name + " with the new strategies refused partway: the words say the game refused that object's strategy, never that nothing was changed (\"" + partwayWords + "\")");
 }
 
 // 6. The guess the save makes from an object's shape's file name (simple_object_edit.cpp Guess), on a level whose save makes some (Area52: simple objects of Type 0 and no
