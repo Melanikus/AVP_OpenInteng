@@ -49,6 +49,9 @@
 //     b. AssignStrategyMany of that ID: the simple object goes to [0], not to [1], with the bytes of AssignStrategy alone.
 //     c. PutPlacedLightMany of that ID: the light goes to [0], not to [1], with the bytes of PutPlacedLight alone.
 //     RED (the map keeping the LAST object of an ID): [1] is given both, and the bytes differ from the calls for one object.
+//  8. A refused save of the placed objects is said on the screen (added 2026-12-07; editor_main.cpp said it only in the editor's log), read from the code: every call
+//     of SaveEveryPlacedShape keeps the refusal's words, and Object Placement's Exit and Save put them on the status line, before the save's own words. RED: the
+//     code before, whose calls dropped them.
 //
 // USE: host_placement_exit_test.exe <Genshd1> <Area52> <the HUD models ...>. With fewer it says so and passes. The files are only read; nothing is written.
 
@@ -58,7 +61,9 @@
 
 #include <algorithm>
 #include <array>
+#include <fstream>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -1256,6 +1261,43 @@ static void TestGuess(char const *path)
 		name + ": two shapes of one number (" + pair + "): the first's name, the bytes of the save of one object at a time");
 }
 
+// A whole file as text, or "" if it can't be read (every check on it then fails)
+static std::string FileText(char const *path)
+{
+	std::ifstream file(path, std::ios::binary);
+	std::ostringstream text;
+
+	text << file.rdbuf();
+	return text.str();
+}
+
+// 8. A REFUSED SAVE OF THE PLACED OBJECTS IS SAID ON THE SCREEN (see the top of this file). The refusal needs a level the editor can't be given from its menus (one
+// past about 42,900 objects, or 5f's made one), so the words are followed through the code, from the save to the status line.
+static void TestSaidOnTheScreen()
+{
+	std::string const editor = FileText("src/host/editor_main.cpp");
+	std::string const call = "SaveEveryPlacedShape();";
+	std::string const keep = "std::string const placedRefused = ";
+	size_t calls = 0, kept = 0;
+
+	for (size_t at = editor.find(call); at != std::string::npos; at = editor.find(call, at + 1))
+	{
+		calls++;
+		kept += at >= keep.size() && editor.compare(at - keep.size(), keep.size(), keep) == 0 ? 1 : 0;
+	}
+
+	Check(editor.find("\tLogString(refused.c_str());\n\treturn refused;\n}") != std::string::npos,
+		"the placed objects' save gives its refusal's words back as well as logging them (editor_main.cpp SaveEveryPlacedShape)");
+	Check(calls == 2 && kept == 2, "Object Placement's Exit and Save both keep those words (" + std::to_string(kept) + " of " + std::to_string(calls) + " calls)");
+	Check(editor.find("LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), ") != std::string::npos &&
+		editor.find("LeaveTheMode(placedRefused.c_str(), ") != std::string::npos,
+		"the Exit says them on the status line, with the save's words or alone when there was nothing to save (editor_main.cpp ExitTheMode)");
+	Check(editor.find("SaveTheCopy();\n\n\t\t\tif (!placedRefused.empty())\n\t\t\t{\n\t\t\t\tstatusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();") !=
+		std::string::npos, "the Save says them on the status line after its save (editor_main.cpp, the bar's Save)");
+	Check(editor.find("return refused.empty() || saved.empty() ? refused + saved : refused + \"; \" + saved;") != std::string::npos,
+		"the refusal comes first, so a line cut at the window's edge still shows it (editor_main.cpp AfterThePlacedSave)");
+}
+
 // 4. AssignStrategyMany on a level
 static void TestAssignMany(char const *path)
 {
@@ -1475,6 +1517,7 @@ int main(int argc, char **argv)
 
 	TestAssignMany(argv[1]);
 	TestGuess(argv[2]);
+	TestSaidOnTheScreen();
 
 	bool usedForCopy = false;
 	bool manyTested = false;
