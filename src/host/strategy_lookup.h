@@ -29,6 +29,7 @@
 #include "selection.h"
 
 class File_Chunk;   // the game's chunk library (mishchnk.hpp)
+class Object_Chunk; // one object of it (chunk_object.hpp)
 class Chunk;        // one chunk of it (chunk.hpp)
 class Chunk;        // the game's chunk library (chunk.hpp)
 
@@ -123,6 +124,11 @@ namespace host
 
 	// Looks for the object whose ID is the 8 bytes at id, in level, and gives its strategy in *out (emptied first, whatever happens).
 	StrategyFound FindObjectStrategy(File_Chunk *level, uint8_t const *id, ObjectStrategy *out);
+
+	// The same answer for an object the caller has found already. It must be the FIRST object of the level with its ID, as FindObjectStrategy takes it,
+	// and its ID must not be all 0 (FindObjectStrategy gives NoName for that without a search). It is for a caller that asks about many objects and keeps
+	// them by ID (the save's index, simple_object_edit.cpp), so the level's objects aren't walked again for each one. A null object is BadCall. (Added 2026-12-06.)
+	StrategyFound FindStrategyOfObject(Object_Chunk *object, ObjectStrategy *out);
 
 	// The same for what's selected: only an Object is looked for (selected.objectId); Nothing and a Module give NotAnObject.
 	StrategyFound FindSelectedStrategy(File_Chunk *level, Selected const &selected, ObjectStrategy *out);

@@ -81,6 +81,27 @@ namespace host
 			return StrategyFound::Found;
 		}
 
+		// The strategy of one object: its OBJPRJDT, and the AVPSTRAT in that. If it has no strategy, that's the answer. A chunk the library kept
+		// as plain bytes (too small for what its kind reads) holds no children and isn't looked into.
+		StrategyFound OnObject(Object_Chunk *object, ObjectStrategy *out)
+		{
+			Chunk *const data = object->lookup_single_child("OBJPRJDT");
+
+			if (!data || data->r_u_miscellaneous())
+			{
+				return StrategyFound::NoStrategy;
+			}
+
+			Chunk *const found = ((Object_Project_Data_Chunk *)data)->lookup_single_child("AVPSTRAT");
+
+			if (!found || found->r_u_miscellaneous())
+			{
+				return StrategyFound::NoStrategy;
+			}
+
+			return CopyPayload((AVP_Strategy_Chunk *)found, out);
+		}
+
 		StrategyFound FindOnObject(File_Chunk *level, uint8_t const *id, ObjectStrategy *out)
 		{
 			if (!level)
@@ -101,31 +122,42 @@ namespace host
 			{
 				Object_Chunk *const object = each();
 
-				if (!object || memcmp(&object->object_data.ID, id, kSelectionIdBytes) != 0)
+				// The first object with this ID is the one
+				if (object && memcmp(&object->object_data.ID, id, kSelectionIdBytes) == 0)
 				{
-					continue;
+					return OnObject(object, out);
 				}
-
-				// The first object with this ID is the one: if it has no strategy, that's the answer. A chunk the library kept as plain
-				// bytes (too small for what its kind reads) holds no children and isn't looked into.
-				Chunk *const data = object->lookup_single_child("OBJPRJDT");
-
-				if (!data || data->r_u_miscellaneous())
-				{
-					return StrategyFound::NoStrategy;
-				}
-
-				Chunk *const found = ((Object_Project_Data_Chunk *)data)->lookup_single_child("AVPSTRAT");
-
-				if (!found || found->r_u_miscellaneous())
-				{
-					return StrategyFound::NoStrategy;
-				}
-
-				return CopyPayload((AVP_Strategy_Chunk *)found, out);
 			}
 
 			return StrategyFound::NoSuchObject;
+		}
+
+		// The answer through `find`, with *out emptied first and again whenever it isn't Found; running out of memory refuses the answer, with
+		// nothing in *out, as any other mistake does
+		template <typename Find>
+		StrategyFound Guarded(ObjectStrategy *out, Find const &find)
+		{
+			out->chunk = 0;
+			out->payload.clear();
+
+			try
+			{
+				StrategyFound const found = find();
+
+				if (found != StrategyFound::Found)
+				{
+					out->chunk = 0;
+					out->payload.clear();
+				}
+
+				return found;
+			}
+			catch (std::exception const &)
+			{
+				out->chunk = 0;
+				out->payload.clear();
+				return StrategyFound::NoMemory;
+			}
 		}
 
 		// An ID that no object has may be a virtual object's: its strategy is the AVPSTRAT in its VIOBJECT
@@ -522,33 +554,31 @@ namespace host
 			return StrategyFound::BadCall;
 		}
 
-		out->chunk = 0;
-		out->payload.clear();
-
 		if (!id)
+		{
+			out->chunk = 0;
+			out->payload.clear();
+			return StrategyFound::BadCall;
+		}
+
+		return Guarded(out, [&]() { return Find(level, id, out); });
+	}
+
+	StrategyFound FindStrategyOfObject(Object_Chunk *object, ObjectStrategy *out)
+	{
+		if (!out)
 		{
 			return StrategyFound::BadCall;
 		}
 
-		// Running out of memory refuses the answer, with nothing in *out, as any other mistake does
-		try
-		{
-			StrategyFound const found = Find(level, id, out);
-
-			if (found != StrategyFound::Found)
-			{
-				out->chunk = 0;
-				out->payload.clear();
-			}
-
-			return found;
-		}
-		catch (std::exception const &)
+		if (!object)
 		{
 			out->chunk = 0;
 			out->payload.clear();
-			return StrategyFound::NoMemory;
+			return StrategyFound::BadCall;
 		}
+
+		return Guarded(out, [&]() { return OnObject(object, out); });
 	}
 
 	StrategyFound FindSelectedStrategy(File_Chunk *level, Selected const &selected, ObjectStrategy *out)

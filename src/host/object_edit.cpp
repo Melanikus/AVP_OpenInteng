@@ -776,6 +776,151 @@ namespace host
 			return chunk;
 		}
 
+		// One object to change in EditObjectsInOnePass: its place in the list of objects, and which change it is (the caller's own number for it)
+		struct ObjectToEdit
+		{
+			size_t object;
+			size_t change;
+		};
+
+		// THE IMAGE MADE AGAIN IN ONE PASS, for an edit of many objects at once (AssignMany, PutPlacedLightMany). Each object listed (each at most once) is copied out alone,
+		// its own RBOBJECT chunk, read again from that copy (so its places start at 0) and given to `edit` with its change's number; every other byte is copied as it is, and
+		// the level's size at +8 is made again at the end. An edit made for the whole image (PutStrategy, PutLight) does the same to the copy: it writes the copy's size at
+		// +8 last, which in a copy of one object is the object's own size, written there already.
+		// WHY (2026-12-06): each change used to be put into the whole image in place, and each insert moved every byte after it. On a level of 40,000 objects (10 MB) that
+		// moved about 200 GB. The bytes come out the same: each change touches only its own object.
+		// False, with the image unchanged, when a copy can't be read again (it was read once already from the same bytes, so this doesn't happen).
+		template <typename Edit>
+		bool EditObjectsInOnePass(Bytes &image, std::vector<ObjectInfo> const &objects, std::vector<ObjectToEdit> list, Edit const &edit)
+		{
+			std::sort(list.begin(), list.end(), [&objects](ObjectToEdit const &a, ObjectToEdit const &b) { return objects[a.object].whole.at < objects[b.object].whole.at; });
+
+			Bytes made;
+			size_t from = 0;
+
+			made.reserve(image.size());
+
+			for (ObjectToEdit const &one : list)
+			{
+				Piece const whole = objects[one.object].whole;
+				Bytes alone(image.begin() + (std::ptrdiff_t)whole.at, image.begin() + (std::ptrdiff_t)(whole.at + whole.size));
+				ObjectInfo again;
+				Piece const all = { 0, alone.size() };
+
+				if (!ReadObject(alone, all, &again))
+				{
+					return false;
+				}
+
+				edit(alone, again, one.change);
+				made.insert(made.end(), image.begin() + (std::ptrdiff_t)from, image.begin() + (std::ptrdiff_t)whole.at);
+				made.insert(made.end(), alone.begin(), alone.end());
+				from = whole.at + whole.size;
+			}
+
+			made.insert(made.end(), image.begin() + (std::ptrdiff_t)from, image.end());
+			PutIntAt(made, 8, (int32_t)made.size());
+			image.swap(made);
+			return true;
+		}
+
+		// THE FIRST OBJECT OF EACH ID, AND OF EACH NAME, made once for an edit of many objects (AssignMany, PutPlacedLightMany). Each of those finds an object as Prepare
+		// finds one: its ID gives its name (NameOfObject: the first object of the library's level with that ID), and its name the first object of the image with that name.
+		// Asking that once per object walked every object each time, so N objects cost N x N steps (40,000 made objects: 1,118 s at Object Placement's Exit). (2026-12-06)
+		std::map<std::array<uint8_t, 8>, std::string> NamesById(OpenLevelFile *file)
+		{
+			std::map<std::array<uint8_t, 8>, std::string> names;
+			List<Object_Chunk *> objects;
+
+			file->Level()->list_objects(&objects);
+
+			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			{
+				Object_Chunk *const object = each();
+
+				if (object)
+				{
+					std::array<uint8_t, 8> id;
+					size_t length = 0;
+
+					// the name as NameOfObject takes it
+					while (length < sizeof(object->object_data.o_name) && object->object_data.o_name[length] != 0)
+					{
+						length++;
+					}
+
+					memcpy(id.data(), &object->object_data.ID, 8);
+					names.emplace(id, std::string(object->object_data.o_name, length));   // emplace keeps the first of an ID
+				}
+			}
+
+			return names;
+		}
+
+		std::map<std::string, size_t> FirstObjectByName(std::vector<ObjectInfo> const &objects)
+		{
+			std::map<std::string, size_t> first;
+
+			for (size_t o = 0; o < objects.size(); o++)
+			{
+				first.emplace(objects[o].name, o);   // emplace keeps the first of a name
+			}
+
+			return first;
+		}
+
+		// A PLACED OBJECT'S LIGHT (PutPlacedLight, PutPlacedLightMany). A light's payload the library reads whole: the 15 numbers and the count of extra words at least
+		// (Placed_Object_Light_Chunk, chunk_light.cpp), whole words, and as many extra words as the count says
+		bool LightPayloadIsWhole(uint8_t const *payload, size_t length)
+		{
+			int32_t extra = -1;
+
+			if (length >= 64)
+			{
+				memcpy(&extra, payload + 60, 4);
+			}
+
+			return !(length < 64 || length > 65536 || length % 4 != 0 || extra < 0 || (size_t)extra != (length - 64) / 4);
+		}
+
+		// The object's first PLOBJLIT, directly inside it: false when it has none
+		bool FirstLight(Bytes const &image, ObjectInfo const &object, Piece *light)
+		{
+			for (Piece const &child : object.children)
+			{
+				if (child.size >= HeadingBytes && memcmp(image.data() + child.at, "PLOBJLIT", 8) == 0)
+				{
+					*light = child;
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// With a payload: a PLOBJLIT holding it put in as the object's last child. With none: the object's first PLOBJLIT (`light`, as FirstLight found it) taken out.
+		// The object's size and the level's at +8 are made again.
+		void PutLight(Bytes &image, ObjectInfo const &object, Piece light, uint8_t const *payload, size_t length)
+		{
+			if (payload)
+			{
+				Bytes chunk(HeadingBytes, 0);
+
+				memcpy(chunk.data(), "PLOBJLIT", 8);
+				chunk.insert(chunk.end(), payload, payload + length);
+				PutIntAt(chunk, 8, (int32_t)chunk.size());
+				image.insert(image.begin() + (std::ptrdiff_t)(object.whole.at + object.whole.size), chunk.begin(), chunk.end());
+				PutIntAt(image, object.whole.at + 8, (int32_t)(object.whole.size + chunk.size()));
+			}
+			else
+			{
+				image.erase(image.begin() + (std::ptrdiff_t)light.at, image.begin() + (std::ptrdiff_t)(light.at + light.size));
+				PutIntAt(image, object.whole.at + 8, (int32_t)(object.whole.size - light.size));
+			}
+
+			PutIntAt(image, 8, (int32_t)image.size());
+		}
+
 		enum class StrategyWhat
 		{
 			Delete,
@@ -874,9 +1019,8 @@ namespace host
 		}
 
 		// Assign for many objects in ONE image (object_edit.h AssignStrategyMany). Each object is found as Prepare finds it (its ID gives its name, and its name the
-		// first object of the image with that name) and judged as EditStrategy judges it, and each gets the same AVPSTRAT chunk through the same PutStrategy. The chunks
-		// are put in from the object that comes LAST in the file to the first, so the places the one read found stay right for the objects before (as EditLinksMany
-		// does), and each object's bytes come out as one Assign of it would leave them.
+		// first object of the image with that name: NamesById, FirstObjectByName) and judged as EditStrategy judges it, and each gets the same AVPSTRAT chunk through the
+		// same PutStrategy, on its own bytes, in one pass over the image (EditObjectsInOnePass), so each object's bytes come out as one Assign of it would leave them.
 		ObjectEditResult AssignMany(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &ids, int32_t kind, std::vector<bool> *assigned)
 		{
 			assigned->assign(ids.size(), false);
@@ -892,6 +1036,7 @@ namespace host
 			}
 
 			// each ID's name, as Prepare asks for it: an all-0 ID, or one no object of the level has, refuses the list
+			std::map<std::array<uint8_t, 8>, std::string> const namesById = NamesById(file);
 			std::vector<std::string> names(ids.size());
 
 			for (size_t i = 0; i < ids.size(); i++)
@@ -901,10 +1046,14 @@ namespace host
 					return ObjectEditResult::NoName;
 				}
 
-				if (!NameOfObject(file, ids[i].data(), &names[i]))
+				auto const name = namesById.find(ids[i]);
+
+				if (name == namesById.end())
 				{
 					return ObjectEditResult::NoSuchObject;
 				}
+
+				names[i] = name->second;
 			}
 
 			Bytes image;
@@ -916,28 +1065,20 @@ namespace host
 			}
 
 			// which object of the image each ID is, once each: a second ID of the same object is skipped
-			struct Place { size_t id; size_t object; };
-
-			std::vector<Place> places;
+			std::map<std::string, size_t> const firstByName = FirstObjectByName(objects);
+			std::vector<ObjectToEdit> places;
 			std::set<size_t> usedObjects;
 
 			for (size_t i = 0; i < ids.size(); i++)
 			{
-				size_t found = objects.size();
+				auto const first = firstByName.find(names[i]);
 
-				for (size_t o = 0; o < objects.size(); o++)
-				{
-					if (objects[o].name == names[i])
-					{
-						found = o;
-						break;
-					}
-				}
-
-				if (found == objects.size())
+				if (first == firstByName.end())
 				{
 					return ObjectEditResult::NoSuchObject;
 				}
+
+				size_t const found = first->second;
 
 				// as EditStrategy: a placed object or a module, nothing else
 				if (!objects[found].module && !(objects[found].flags & PlacedObjectFlag))
@@ -947,7 +1088,7 @@ namespace host
 
 				if (usedObjects.insert(found).second)
 				{
-					Place const place = { i, found };
+					ObjectToEdit const place = { found, i };
 
 					places.push_back(place);
 				}
@@ -964,20 +1105,18 @@ namespace host
 
 			Bytes const chunk = StrategyChunk(payload, length);
 
-			std::sort(places.begin(), places.end(), [&objects](Place const &a, Place const &b) { return objects[a.object].whole.at > objects[b.object].whole.at; });
-
-			for (Place const &place : places)
+			if (!EditObjectsInOnePass(image, objects, places, [&chunk](Bytes &alone, ObjectInfo const &object, size_t) { PutStrategy(alone, object, &chunk); }))
 			{
-				PutStrategy(image, objects[place.object], &chunk);
+				return ObjectEditResult::CantBuild;
 			}
 
 			ObjectEditResult const result = FromLoader(file->ReplaceLevel(image));
 
 			if (result == ObjectEditResult::Done)
 			{
-				for (Place const &place : places)
+				for (ObjectToEdit const &place : places)
 				{
-					(*assigned)[place.id] = true;
+					(*assigned)[place.change] = true;
 				}
 			}
 
@@ -1945,20 +2084,9 @@ namespace host
 
 	ObjectEditResult PutPlacedLight(OpenLevelFile *file, uint8_t const *id, uint8_t const *payload, size_t length)
 	{
-		// the 15 numbers and the count of extra words at least (Placed_Object_Light_Chunk, chunk_light.cpp), whole words, and as many extra words as the count says
-		if (payload)
+		if (payload && !LightPayloadIsWhole(payload, length))
 		{
-			int32_t extra = -1;
-
-			if (length >= 64)
-			{
-				memcpy(&extra, payload + 60, 4);
-			}
-
-			if (length < 64 || length > 65536 || length % 4 != 0 || extra < 0 || (size_t)extra != (length - 64) / 4)
-			{
-				return ObjectEditResult::BadLight;
-			}
+			return ObjectEditResult::BadLight;
 		}
 
 		try
@@ -1980,42 +2108,126 @@ namespace host
 				return ObjectEditResult::NotPlaced;
 			}
 
-			// its first PLOBJLIT, directly inside it
 			Piece light = { 0, 0 };
-			bool has = false;
-
-			for (Piece const &child : object.children)
-			{
-				if (child.size >= HeadingBytes && memcmp(image.data() + child.at, "PLOBJLIT", 8) == 0)
-				{
-					light = child;
-					has = true;
-					break;
-				}
-			}
+			bool const has = FirstLight(image, object, &light);
 
 			if (payload ? has : !has)
 			{
 				return ObjectEditResult::Done;   // it has one already / it has none to take out
 			}
 
-			if (payload)
-			{
-				Bytes chunk(HeadingBytes, 0);
+			PutLight(image, object, light, payload, length);
+			return FromLoader(file->ReplaceLevel(image));
+		}
+		catch (std::exception const &)
+		{
+			return ObjectEditResult::CantBuild;
+		}
+	}
 
-				memcpy(chunk.data(), "PLOBJLIT", 8);
-				chunk.insert(chunk.end(), payload, payload + length);
-				PutIntAt(chunk, 8, (int32_t)chunk.size());
-				image.insert(image.begin() + (std::ptrdiff_t)(object.whole.at + object.whole.size), chunk.begin(), chunk.end());
-				PutIntAt(image, object.whole.at + 8, (int32_t)(object.whole.size + chunk.size()));
-			}
-			else
+	ObjectEditResult PutPlacedLightMany(OpenLevelFile *file, std::vector<PlacedLightChange> const &changes, uint8_t const *payload, size_t length)
+	{
+		if (payload && !LightPayloadIsWhole(payload, length))
+		{
+			return ObjectEditResult::BadLight;
+		}
+
+		try
+		{
+			if (!file || !file->Level())
 			{
-				image.erase(image.begin() + (std::ptrdiff_t)light.at, image.begin() + (std::ptrdiff_t)(light.at + light.size));
-				PutIntAt(image, object.whole.at + 8, (int32_t)(object.whole.size - light.size));
+				return ObjectEditResult::NothingOpen;
 			}
 
-			PutIntAt(image, 8, (int32_t)image.size());
+			if (changes.empty())
+			{
+				return ObjectEditResult::Done;
+			}
+
+			// each object found as PutPlacedLight finds it (Prepare): its ID gives its name, its name the first object of the image with that name
+			std::map<std::array<uint8_t, 8>, std::string> const namesById = NamesById(file);
+			std::vector<std::string> names(changes.size());
+
+			for (size_t c = 0; c < changes.size(); c++)
+			{
+				if (changes[c].put && !payload)
+				{
+					return ObjectEditResult::BadLight;
+				}
+
+				if (IdIsAllZero(changes[c].id.data()))
+				{
+					return ObjectEditResult::NoName;
+				}
+
+				auto const name = namesById.find(changes[c].id);
+
+				if (name == namesById.end())
+				{
+					return ObjectEditResult::NoSuchObject;
+				}
+
+				names[c] = name->second;
+			}
+
+			Bytes image;
+			std::vector<ObjectInfo> objects;
+
+			if (!file->BuildLevel(image) || !ReadObjects(image, &objects))
+			{
+				return ObjectEditResult::CantBuild;
+			}
+
+			std::map<std::string, size_t> const firstByName = FirstObjectByName(objects);
+			std::vector<ObjectToEdit> places;
+			std::set<size_t> usedObjects;
+
+			for (size_t c = 0; c < changes.size(); c++)
+			{
+				auto const first = firstByName.find(names[c]);
+
+				if (first == firstByName.end())
+				{
+					return ObjectEditResult::NoSuchObject;
+				}
+
+				ObjectInfo const &object = objects[first->second];
+
+				if (object.module || !(object.flags & PlacedObjectFlag))
+				{
+					return ObjectEditResult::NotPlaced;
+				}
+
+				Piece light = { 0, 0 };
+				bool const has = FirstLight(image, object, &light);
+
+				// nothing to do for it (it has one already / it has none to take out), or a second change of an object already in the list: skipped
+				if ((changes[c].put ? !has : has) && usedObjects.insert(first->second).second)
+				{
+					ObjectToEdit const place = { first->second, c };
+
+					places.push_back(place);
+				}
+			}
+
+			if (places.empty())
+			{
+				return ObjectEditResult::Done;
+			}
+
+			auto const edit = [&](Bytes &alone, ObjectInfo const &object, size_t c)
+			{
+				Piece light = { 0, 0 };
+
+				FirstLight(alone, object, &light);
+				PutLight(alone, object, light, changes[c].put ? payload : nullptr, length);
+			};
+
+			if (!EditObjectsInOnePass(image, objects, places, edit))
+			{
+				return ObjectEditResult::CantBuild;
+			}
+
 			return FromLoader(file->ReplaceLevel(image));
 		}
 		catch (std::exception const &)

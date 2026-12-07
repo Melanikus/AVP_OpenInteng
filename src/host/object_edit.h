@@ -106,6 +106,20 @@ namespace host
 	// taken out. Nothing to do is Done with nothing changed. A placed object only (NotPlaced for a module). As for the strategy, the game's loader reads the result before it is swapped in.
 	ObjectEditResult PutPlacedLight(OpenLevelFile *file, uint8_t const *id, uint8_t const *payload, size_t length);
 
+	// The same for many objects in ONE new image and ONE read by the game's loader: each change puts a light holding `payload` into its object (put) or takes its first
+	// one out (not put). (Added 2026-12-06: Object Placement's save made the whole level again for each object whose Type put in or took out a light, so a level of 1,257
+	// such objects took 138 s.) Each object is found and judged as PutPlacedLight finds and judges it and gets the same bytes, so the level comes out exactly as
+	// PutPlacedLight one object at a time leaves it. A change with nothing to do, or a second change of an object already in the list, is skipped. Any change
+	// PutPlacedLight would refuse refuses the whole list with the same answer (a put with no payload: BadLight), and nothing is changed unless the game's loader takes the
+	// whole image. An empty list, or one with nothing to do, is Done with nothing changed.
+	struct PlacedLightChange
+	{
+		std::array<uint8_t, 8> id;
+		bool put;
+	};
+
+	ObjectEditResult PutPlacedLightMany(OpenLevelFile *file, std::vector<PlacedLightChange> const &changes, uint8_t const *payload, size_t length);
+
 	// THE LINKS OF A MODULE (Module Linking; P5): the module's VMDARRAY, inside its MODULEDT, is replaced by one holding these items (the file's order:
 	// object index, branch number, flags, spare), or put in when the module has none. As inteng writes it (FUN_004c10c0, menu-reads-4.txt): only
 	// when there is at least one item, so no items is refused (BadLinks). The sizes of the chunks around it are made again and the game's loader reads

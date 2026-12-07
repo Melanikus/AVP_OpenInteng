@@ -1,2 +1,2 @@
-# timeout 300
-{LEVEL:Genshd1} {MODELS}
+# timeout 600
+{LEVEL:Genshd1} {LEVEL:Area52} {MODELS}
