@@ -23,7 +23,7 @@ function Check([bool]$good, [string]$what)
 
 $repository = 'Melanikus/AVP_OpenInteng'
 $commit = '1234567890abcdef1234567890abcdef12345678'
-$pin = '0de2af869a20100857978649fec7fabe28b2c015'
+$pin = 'e5c5aeb2b638cf8d65826d95ceae71e2797104c9'
 $otherSha = 'ffffffffffffffffffffffffffffffffffffffff'
 $T = "`t"
 
@@ -223,7 +223,7 @@ Write-Host 'The pin'
 Refused (Gate (World -pinAnswer @("dir${T}${pin}${T}"))) 'is a dir, not a pinned submodule' 'avpx/ a folder, not a pin: refused'
 Refused (Gate (World -pinAnswer @("submodule${T}${pin}${T}https://github.com/someone/AvP.git"))) "is not AvPx's own repository" 'avpx/ pointed at another repository: refused'
 Refused (Gate (World -pinAnswer @("submodule${T}${pin}${T}https://github.com/melanikus/avp.git"))) "is not AvPx's own repository" "avpx/'s address in other capitals: refused (it's written one way)"
-Refused (Gate (World -pinAnswer @("submodule${T}0de2af8${T}https://github.com/Melanikus/AvP.git"))) 'is not a 40-letter commit id' 'a short pin: refused'
+Refused (Gate (World -pinAnswer @("submodule${T}e5c5aeb${T}https://github.com/Melanikus/AvP.git"))) 'is not a 40-letter commit id' 'a short pin: refused'
 Refused (Gate (World -pinAnswer @("submodule${T}${pin}${T}https://github.com/Melanikus/AvP.git", "submodule${T}${pin}${T}https://github.com/Melanikus/AvP.git"))) 'answers for avpx/' 'two answers for avpx/: refused'
 
 Write-Host 'GitHub not answering, or answering wrongly'
@@ -260,7 +260,7 @@ Check ($clear.Ok -and $clear.Result -ceq $pin -and $script:Unexpected.Count -eq 
 Check ($script:Asked.Count -eq 2 -and @($script:Asked | Where-Object { $_.Contains("repos/$($script:AvpxRepository)/contents/RELEASE-BLOCKERS.md?ref=$pin") }).Count -eq 1) "it asks GitHub two questions: the pin, then the file at the pin, in AvPx's own repository ($($script:Asked.Count))"
 Check ((Blockers (WorldWith @((BlockersFile ($blockersTop + '  Nothing.  ', '', '') "`r`n")))).Ok) 'Nothing. with spaces round it, blank lines after it and Windows line ends: let through, as AvPx reads it'
 $levelLine = '- A level file that is damaged, or built to do harm, can make the game or the editor write outside its own memory while it loads. The fix is being written.'
-Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + $levelLine))))) 'still lists something in the way' "a line in the way (AvPx's own, at 91fddb8e): refused"
+Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + $levelLine))))) 'still lists something in the way' "a line in the way (AvPx's own, at b6c66634): refused"
 Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + $levelLine))))) 'move the pin to an AvPx commit whose list says Nothing.' 'and it says what to do: move the pin'
 Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'Nothing.' + $levelLine))))) 'still lists something in the way' 'Nothing. and a line after it: refused'
 Refused (Blockers (WorldWith @((BlockersFile ($blockersTop + 'nothing.'))))) 'still lists something in the way' 'nothing. in small letters: refused (the one word is written one way)'

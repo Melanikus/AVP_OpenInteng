@@ -8,7 +8,7 @@
      it does. /p:NoEdge=true builds without the edge, for that list.
 
      THE COMPILE SETTINGS ARE THE GAME'S OWN, copied from avpx\win32\VS2026\AvP.vcxproj's Release|Win32 block at the pinned commit
-     (85704f7a), so the editor's game files are the game's: the same defines, the same /fp:fast, /J (a plain char is unsigned) and
+     (c8a5fc16), so the editor's game files are the game's: the same defines, the same /fp:fast, /J (a plain char is unsigned) and
      /we4834, the same /sdl, Control Flow Guard and /MD, the same optimisation and whole-program optimisation. A same-flags gate is to
      prove that they stay the same when the pin moves (the phase 2 plan, section 2). Only the include folders point into avpx\, and the
      editor is a Windows program, with no console (the Link settings below); the F4 stock proof is a console one. The editor's own files are C++17.
@@ -2005,7 +2005,7 @@
     <ClCompile Include="..\..\avpx\3dc\win95\plspecfn.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\videomodes.cpp" />
     <ClCompile Include="..\..\avpx\3dc\win95\win_func.cpp" />
-    <!-- New in AvPx after 85704f7a (D3D-ENUM-1): the try build's local avpx has it, so it's compiled as the game compiles it -->
+    <!-- New in AvPx after c8a5fc16 (D3D-ENUM-1): the try build's local avpx has it, so it's compiled as the game compiles it -->
     <ClCompile Include="..\..\avpx\win32\d3_enumerate.cpp" />
     <ClCompile Include="..\..\avpx\win32\d3_func.cpp" />
     <ClCompile Include="..\..\avpx\win32\di_func.cpp" />

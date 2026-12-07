@@ -34,7 +34,7 @@ Check what your copy says: these files are the source of truth, and this table i
 
 | What | Pinned to | Where the pin lives |
 |---|---|---|
-| The game's code (AvPx) | commit `7ac89c243d51fb0f08e9e577790e634863169504` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
+| The game's code (AvPx) | commit `b26bf244c724fbfff0fef43d4cff77eafcedaf04` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
 | The compiler (MSVC) | toolset folder 14.51.36231, compiler build 36263 (the third number of `cl.exe`'s and `link.exe`'s version) | `avpx/win32/msvc-pin.props`, installed by `avpx/tools/install-msvc-pin.ps1` |
 | Visual Studio | 2026, MSBuild with the "Desktop development with C++" parts | `win32/VS2026/*.vcxproj` |
 | vcpkg (the library builder) | commit `afa249f12f52ed8a3b919f195495ba8b330288d1` | `avpx/vcpkg.json`, `builtin-baseline` |

@@ -1,7 +1,7 @@
 // See avpx_rain_preview.h: the rain's roof preview, the part that reads the GAME (its modules, as AvPx's TakeRain finds their boxes, and the level's polygons as the
 // alien ways list them). Written 2026-11-29 by Melanikus (Drake) for AVP_OpenInteng, on autoplot_grid_game.cpp's pattern. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
-// Modified 2026-12-01 by Melanikus (Frost) for AVP_OpenInteng, at the avpx pin move to AvP #329's merge (dffb2c3c): AvPx's own rule, from the sky, and its overlap
+// Modified 2026-12-01 by Melanikus (Frost) for AVP_OpenInteng, at the avpx pin move to AvP #329's merge (426c092c): AvPx's own rule, from the sky, and its overlap
 // rule, through the pin, in place of the editor's copy of the old rule (Bishop's Q2 (a): "the preview shows exactly what the game rains")
 // Modified 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng: the drops' lean (avpx_rain_preview.h), each room's wind through AvPx's own Drift; each room's
 // record as the game takes it (RainModules_Taken: a held-back version 3 drawn straight down; Frost's NIT 1 on acce9e99, Bishop 12-01).

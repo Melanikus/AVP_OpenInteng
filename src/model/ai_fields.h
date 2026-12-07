@@ -41,7 +41,7 @@ namespace model
 		unsigned bytes;         // how far its numbers reach from the origin, with a count that comes straight after them included
 		Field const *fields;
 		size_t fieldCount;
-		char const *reader;     // where the game reads it, at the editor's pin (AvPx 491deb22)
+		char const *reader;     // where the game reads it, at the editor's pin (AvPx a26621c7)
 	};
 
 	// One of the AI chunks.
@@ -51,7 +51,7 @@ namespace model
 		char const *label;      // what it is, in words
 		char const *parent;     // the chunk it has to be inside for the game to read it, or "" when the game reads it anywhere
 		unsigned leastBytes;    // the smallest payload the game reads, from its registration (0 when it has none)
-		char const *reader;     // where the game reads it, at the editor's pin (AvPx 491deb22)
+		char const *reader;     // where the game reads it, at the editor's pin (AvPx a26621c7)
 	};
 
 	// A name for one bit of an AI field whose unit is Flags.

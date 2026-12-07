@@ -1,7 +1,7 @@
 // level_view.cpp: opening a level and drawing it, the game's own way (level_view.h says why each part is as it is). Written 2026-11-14
 // by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Every call below is the game's own, in the game's own order, from avpx/3dc/avp/win95/winmain.cpp at the pin (85704f7a). Each step
+// Every call below is the game's own, in the game's own order, from avpx/3dc/avp/win95/winmain.cpp at the pin (c8a5fc16). Each step
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
