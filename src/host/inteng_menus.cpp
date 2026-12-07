@@ -1555,7 +1555,9 @@ namespace host
 		{
 			{ "AvP Environment Settings...", 0x1403ff, 0x7340, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "AvP Generator Properties...", 0x1403fe, 0x7341, IntengTag::None, IntengWork::Strategy, -1, -1 },
-			{ "AvPx lighting", 0x1403fd, 0x7347, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Lighting: as before (unlit)", 0x1403fd, 0x7347, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Lighting: AvPx, all lit", 0x1403fc, 0x7348, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Lighting: AvPx, marks unlit", 0x1403fb, 0x7349, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_0[] =
 		{
@@ -1563,7 +1565,7 @@ namespace host
 			{ "Find Object", kItems19_1_0_1, 1, 0 },
 			{ "Find Errors", kItems19_1_0_2, 1, 5 },
 			{ "Misc", kItems19_1_0_3, 1, 2 },
-			{ "Level", kItems19_1_0_4, 3, -1 },
+			{ "Level", kItems19_1_0_4, 5, -1 },
 		};
 		IntengItem const kItems19_1_1_0[] =
 		{

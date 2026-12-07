@@ -4614,10 +4614,14 @@ void StrategyModeCommand(int32_t command)
 		return;
 	}
 
-	// Level > AvPx lighting (ours, asked 2026-12-06; view_toggles.h, AVPX LIGHTING): this screen lit as AvPx lights it, or drawn as before
-	if (command == host::kAvPxLightingCommand)
+	// Level > Lighting's three looks (ours, asked 2026-12-06; view_toggles.h, AVPX LIGHTING): this screen as before, lit, or lit with every
+	// marked block as before
+	host::LitLook look = host::LitLook::AsBefore;
+
+	if (host::ViewToggles_CommandLook(command, &look))
 	{
-		statusWords = ViewToggles_UseNow(host::ViewToggle::AvPxLighting);
+		statusWords = ViewToggles_UseNow(look == host::LitLook::AllLit ? host::ViewToggle::LightingAllLit
+		                                 : look == host::LitLook::MarksUnlit ? host::ViewToggle::LightingMarksUnlit : host::ViewToggle::LightingAsBefore);
 		return;
 	}
 

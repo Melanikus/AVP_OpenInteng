@@ -2,6 +2,7 @@
 # The screen's frame FUN_00522980 and its dispatcher FUN_00524e90 read none of Insert (0xd87a54), Home (0xd87a57), L (0xd87a8c), M (0xd87a8d), S (0xd87a93): only the loops whose frame is FUN_00529370
 # (0x5293a2 / 0x5293b0) zoom, and L / M / S + click belong to the flag page (FUN_00525700 0x52616b / 0x526052 / 0x525dbf) and L to the collector (FUN_00526bf0 0x526f16).
 # NAMED: S + click is not driven here (the harness cannot hold a key through a click); its code takes it as a plain click on page 0.
+# OURS (2026-12-06): with inteng reading no L here, L steps AvPx lighting's look (view_toggles.h, AVPX LIGHTING); three presses are back at the first.
 # By his path: open the file, bar to Strategy Data, click a module, L, M, Insert then a click, Home.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
@@ -12,10 +13,15 @@ expect-screen Strategy Data
 click-win 120 500
 expect-selected 1
 
-# L: not "Deselect all objects" here: the current object stays
+# L: not "Deselect all objects" here: the current object stays, and ours steps the lighting's look; two more presses are back as before
 key L
 expect-selected 1
 expect-status-not Deselected all objects
+expect-status Lighting: AvPx, all lit
+key L
+key L
+expect-status Lighting: as before (unlit)
+expect-selected 1
 
 # M: not "Select all modules" here: still the one current object
 key M

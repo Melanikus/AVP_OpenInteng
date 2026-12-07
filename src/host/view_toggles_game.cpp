@@ -1,11 +1,13 @@
 // See view_toggles_game.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): the headlight; R-DRAWMODES-1's three outline switches; the
 // flat shade mode taken out again, as inteng's own modes have none (view-state-table.md).)
+// Modified 2026-12-06 for the AvP port: the marks' look under AvPx's lighting is asked of the game each frame (R_SetEditorTintLook).
 
 #include "3dc.h"
 #include "inline.h"
 #include "gamedef.h"        // Player
 #include "gammacontrol.h"   // InitialiseGammaSettings
+#include "renderer.h"       // R_SetEditorTintLook
 
 #include "view_toggles_game.h"
 #include "view_switches.h"   // LightingCommand, ShadowsCommand, kLightingPerPixel: the game's own LIGHTING and SHADOWS (avpx/3dc)
@@ -171,11 +173,14 @@ void ViewToggles_Apply()
 	bool const wire = moduleWire || paintWhite;
 	bool const fillUntextured = paintWhite && !moduleWire;
 
-	// AVPX LIGHTING (view_toggles.h): on Strategy Data > Normal the level is lit, whatever the Gouraud switch says
-	bool const avpxLit = host::ViewToggles_AvPxLit(now, strategyData && !paintWhite && !moduleWire && !screenNoTextures);
+	// AVPX LIGHTING (view_toggles.h): on Strategy Data > Normal the level is lit in a lit look, whatever the Gouraud switch says, and the
+	// game is told how to draw the marks over it (R_SetEditorTintLook: 0, as before, whenever the level isn't lit)
+	bool const strategyNormal = strategyData && !paintWhite && !moduleWire && !screenNoTextures;
+	bool const avpxLit = host::ViewToggles_AvPxLit(now, strategyNormal);
 
 	DrawFullBright = wire ? (fillUntextured ? 0 : 1) : (avpxLit ? 0 : switches.drawFullBright);
 	AskForTheLighting(avpxLit);
+	R_SetEditorTintLook(host::ViewToggles_TintLook(now, strategyNormal));
 	R_SetEditorUntextured(switches.untextured != 0 || wire, wire ? host::kUntexturedColour : switches.untexturedColour);
 	R_SetEditorFillUntextured(fillUntextured, host::kUntexturedColour);
 	WireFrameMode = wire ? host::kWireFrameEverything : switches.wireFrameMode;

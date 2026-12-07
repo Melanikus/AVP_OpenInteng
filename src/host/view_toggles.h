@@ -31,13 +31,22 @@
 // - AVPX LIGHTING (ours, asked for 2026-12-06: "we would need to show a shaded Open Inteng view on Strategy > Normal to see the effects"):
 //   Strategy Data > Normal drawn as AvPx draws a level, lit per pixel, with its shadows and the level's own sun: its light, its shadows,
 //   and the star and its beams in the sky. Without it the editor draws every screen with the game's Gouraud lighting, the classic look,
-//   where the sun's pass never runs (d3d_render.cpp, SunIsDrawnThisFrame), so a level's sun showed only as its sky's colour. Off as built
-//   (asked 2026-12-06: "Off at start, tick to see"), and never saved: Strategy Data > Normal opens drawn as before, and one click turns it
-//   on: Strategy Data's Level > AvPx lighting, ticked while on (kAvPxLightingCommand below). It works on that screen alone, in the Polygon
-//   draw mode with the textures on (ViewToggles_AvPxLit), and there it lights the level whatever the Gouraud switch says: the editor starts
-//   with that switch Off (editor_main.cpp, THE FIRST FRAME), and a tick that changed nothing would tell him nothing. The game is asked
-//   through its own LIGHTING and SHADOWS commands (view_toggles_game.cpp), so its own check of the card has the last word: a card that
-//   can't draw per pixel keeps Gouraud, and the game's log says why.
+//   where the sun's pass never runs (d3d_render.cpp, SunIsDrawnThisFrame), so a level's sun showed only as its sky's colour. It has three
+//   looks (asked 2026-12-06: "Toggle it, pick us a key. Fully lit (except virtual objects), fully lit except for modules that have a
+//   strategy, or fully unlit"; the third as "every tinted block"), the LitLook below:
+//   - As before: unlit, as the editor has always drawn it. The look it starts in (asked 2026-12-06: "Off at start, tick to see"), and it is
+//     never saved.
+//   - AvPx, all lit: the level lit, and the editor's marks (green for a strategy, the current object's red, the flag page's orange, the
+//     selection) drawn after the lights and the sun, half over the lit block, so a green mark is the same green under a lamp. The editor's
+//     icons (generators, virtual objects, sounds) were never lit: they are drawn after the lights already (DrawEditorWorldTriangles).
+//   - AvPx, marks unlit: the level lit, and every marked block drawn exactly as the unlit look draws it, its mark over it.
+//   Three items on Strategy Data's Level menu choose one each, the one on ticked (kLightingAsBeforeCommand and the two after it below), and L
+//   on Strategy Data's page 0, where inteng reads no L (strategy-data.md S-58), steps through them in that order and back to the first. The
+//   lit looks work on that screen alone, in the Polygon draw mode with the textures on (ViewToggles_AvPxLit), and there they light the level
+//   whatever the Gouraud switch says: the editor starts with that switch Off (editor_main.cpp, THE FIRST FRAME), and a look that changed
+//   nothing would tell him nothing. The game is asked through its own LIGHTING and SHADOWS commands (view_toggles_game.cpp), so its own
+//   check of the card has the last word: a card that can't draw per pixel keeps Gouraud, and the game's log says why. The marks are asked
+//   of the game with R_SetEditorTintLook (avpx renderer.h, ViewToggles_TintLook below).
 // Every value set is held to the range the game allows, whatever the data says, so nothing out of range ever reaches the game.
 
 #pragma once
@@ -67,9 +76,20 @@ namespace host
 	// "White, as inteng"), its only line colour
 	int32_t const kWireWhite = 0xFFFFFF;
 
-	// AVPX LIGHTING's item (above), Strategy Data's Level > AvPx lighting: the Strategy command it sends (strategy_screen.cpp). Ours, as
-	// docs/inteng/menu-status.json's extras say; inteng has no such command
-	int32_t const kAvPxLightingCommand = 0x7347;
+	// AVPX LIGHTING's three items (above), on Strategy Data's Level menu: the Strategy commands they send (strategy_screen.cpp), one a look.
+	// Ours, as docs/inteng/menu-status.json's extras say; inteng has no such commands
+	int32_t const kLightingAsBeforeCommand = 0x7347;
+	int32_t const kLightingAllLitCommand = 0x7348;
+	int32_t const kLightingMarksUnlitCommand = 0x7349;
+
+	// AVPX LIGHTING's three looks (above), in the order L steps through them. The numbers are the game's own for the marks
+	// (R_SetEditorTintLook): 0 the marks as before, 1 after the lights, 2 after the lights over the block drawn unlit.
+	enum class LitLook
+	{
+		AsBefore = 0,
+		AllLit = 1,
+		MarksUnlit = 2,
+	};
 
 	enum class DrawMode
 	{
@@ -98,7 +118,10 @@ namespace host
 		Brighter,
 		Darker,
 		Textures,         // turns the textures on or off for every draw mode (inteng's Textured / Untextured switch, DAT_005fd6b4: run 25)
-		AvPxLighting,     // turns AvPx's lighting on Strategy Data > Normal on or off (ours: AVPX LIGHTING above)
+		LightingAsBefore,     // AVPX LIGHTING's looks (above): Strategy Data > Normal drawn as before, unlit
+		LightingAllLit,       // lit as AvPx lights it, the marks after the lights
+		LightingMarksUnlit,   // lit as AvPx lights it, every marked block drawn as before
+		LightingNext,         // the next look, after the last the first again (L on Strategy Data's page 0)
 	};
 
 	struct ViewToggles
@@ -109,7 +132,7 @@ namespace host
 		bool headlight;
 		int32_t brightness;
 		bool textured;    // inteng's Textured (true, its start value: set to 1 at 0x54d3a4) or Untextured; works with every draw mode
-		bool avpxLighting;   // ours: Strategy Data > Normal lit as AvPx lights it (AVPX LIGHTING above); off as built, never saved
+		LitLook litLook;  // ours: Strategy Data > Normal's look (AVPX LIGHTING above); As before as built, never saved
 	};
 
 	// What the editor's copy of the game can show: what its avpx carries
@@ -172,9 +195,17 @@ namespace host
 	// What the status line says after an item is used, the editor's own words: what's on or off now, or why nothing changed
 	const char *ViewToggles_Words(const ViewToggles &after, ViewToggle which, const GameCanShow &can);
 
-	// Whether the level is drawn lit as AvPx lights it this frame (AVPX LIGHTING above): the toggle on, the screen Strategy Data > Normal
+	// Whether the level is drawn lit as AvPx lights it this frame (AVPX LIGHTING above): a lit look, the screen Strategy Data > Normal
 	// (strategyNormal: Strategy Data, not its No Textures), the Polygon draw mode and the textures on. The Gouraud switch doesn't count.
 	bool ViewToggles_AvPxLit(const ViewToggles &toggles, bool strategyNormal);
+
+	// The game's number for the marks this frame (R_SetEditorTintLook): the look's own while the level is lit (ViewToggles_AvPxLit), and 0,
+	// the marks as before, whenever it isn't. Always 0, 1 or 2, whatever the toggles hold.
+	int ViewToggles_TintLook(const ViewToggles &toggles, bool strategyNormal);
+
+	// The command of a look's item, and the look of a command: false for a command that isn't one of the three
+	int32_t ViewToggles_LookCommand(LitLook look);
+	bool ViewToggles_CommandLook(int32_t command, LitLook *look);
 }
 
 // THE EDITOR'S ONE SET OF TOGGLES. Kept here, with nothing of the game, so the View menu's items (editor_actions.cpp) and their test need

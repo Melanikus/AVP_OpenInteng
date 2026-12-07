@@ -3,7 +3,7 @@
 // them, and the proof runs' -viewmode words. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): reshaped to inteng's. Apone's
 // view_toggles_order_test checks every move from every state against the table; this one checks each rule plainly, one at a time.)
-// (Modified 2026-12-06 for AVP_OpenInteng: AvPx lighting and its rules.)
+// (Modified 2026-12-06 for AVP_OpenInteng: AvPx lighting and its rules; then its three looks, L stepping through them.)
 //
 // It needs no window and none of the game: the toggles are plain data, and the switches they'd give the game are plain numbers. Each
 // check's words say what it proves. The program gives back a non-zero result if any check failed. tests/takeouts/view_toggles_test.json
@@ -274,36 +274,53 @@ static void TestBrightness()
 		"and it's held to 0 to 255 whatever it's asked");
 }
 
-// AvPx lighting (view_toggles.h, AVPX LIGHTING): off as built, its own item turns it over and nothing else, and it lights the level only on
-// Strategy Data > Normal, in the Polygon draw mode with the textures on, whatever the Gouraud switch says
+// AvPx lighting's three looks (view_toggles.h, AVPX LIGHTING): As before as built; each item picks its look and nothing else; L's step goes
+// As before, AvPx all lit, AvPx marks unlit, and back to the first; a lit look lights the level only on Strategy Data > Normal, in the
+// Polygon draw mode with the textures on, whatever the Gouraud switch says; and the game's number for the marks is the look's own there,
+// 0 everywhere else
 static void TestAvPxLighting()
 {
-	puts("AvPx lighting:");
+	puts("AvPx lighting's three looks:");
 
 	ViewToggles const off = ViewToggles_AsBuilt();
-	Check(!off.avpxLighting, "the editor starts with AvPx lighting off: Strategy Data > Normal opens drawn as before");
+	Check(off.litLook == LitLook::AsBefore, "the editor starts in the look As before: Strategy Data > Normal opens drawn as before");
 
-	ViewToggles const start = ViewToggles_Use(off, ViewToggle::AvPxLighting, kBoth);
-	Check(start.avpxLighting && start.drawMode == off.drawMode && start.gouraud == off.gouraud && start.backFaces == off.backFaces
+	ViewToggles const start = ViewToggles_Use(off, ViewToggle::LightingAllLit, kBoth);
+	Check(start.litLook == LitLook::AllLit && start.drawMode == off.drawMode && start.gouraud == off.gouraud && start.backFaces == off.backFaces
 		&& start.headlight == off.headlight && start.brightness == off.brightness && start.textured == off.textured,
-		"its item turns it on and changes nothing else");
-	Check(!ViewToggles_Use(start, ViewToggle::AvPxLighting, kBoth).avpxLighting, "and turns it off again");
+		"the item AvPx, all lit picks that look and changes nothing else");
+	ViewToggles const marks = ViewToggles_Use(start, ViewToggle::LightingMarksUnlit, kBoth);
+	Check(marks.litLook == LitLook::MarksUnlit && ViewToggles_Use(marks, ViewToggle::LightingAsBefore, kBoth).litLook == LitLook::AsBefore
+		&& ViewToggles_Use(start, ViewToggle::LightingAllLit, kBoth).litLook == LitLook::AllLit,
+		"AvPx, marks unlit picks its look, As before goes back to the first, and the look already on stays on");
 
-	// The game's view switches stay the table's: AvPx lighting asks the game for its lighting through the game's own commands instead
+	// L's step: the three in order, and back to the first
+	ViewToggles const one = ViewToggles_Use(off, ViewToggle::LightingNext, kBoth);
+	ViewToggles const two = ViewToggles_Use(one, ViewToggle::LightingNext, kBoth);
+	ViewToggles const three = ViewToggles_Use(two, ViewToggle::LightingNext, kBoth);
+	Check(one.litLook == LitLook::AllLit && two.litLook == LitLook::MarksUnlit && three.litLook == LitLook::AsBefore
+		&& three.drawMode == off.drawMode && three.gouraud == off.gouraud && three.textured == off.textured && three.brightness == off.brightness,
+		"L steps As before, AvPx all lit, AvPx marks unlit, and the third press is back at the first, nothing else changed");
+	ViewToggles odd = off;
+	odd.litLook = (LitLook)7;
+	Check(ViewToggles_Use(odd, ViewToggle::LightingNext, kBoth).litLook == LitLook::AsBefore, "a look that is none of the three steps to the first");
+
+	// The game's view switches stay the table's: a lit look asks the game for its lighting through the game's own commands instead
 	GameViewSwitches const lit = ViewToggles_GameSwitches(start, kBoth);
 	GameViewSwitches const unlit = ViewToggles_GameSwitches(off, kBoth);
 	Check(lit.wireFrameMode == unlit.wireFrameMode && lit.drawFullBright == unlit.drawFullBright && lit.drawBackFaces == unlit.drawBackFaces
 		&& lit.filledOutlines == unlit.filledOutlines && lit.outlineColour == unlit.outlineColour && lit.outlinesLit == unlit.outlinesLit
 		&& lit.headlight == unlit.headlight && lit.gamma == unlit.gamma && lit.untextured == unlit.untextured
 		&& lit.outlineDepthBias == unlit.outlineDepthBias && lit.untexturedColour == unlit.untexturedColour,
-		"and the game's view switches are the same with it on or off");
+		"and the game's view switches are the same in every look");
 
-	Check(ViewToggles_AvPxLit(start, true), "on Strategy Data > Normal, in Polygon with the textures on, the level is lit as AvPx lights it");
+	Check(ViewToggles_AvPxLit(start, true) && ViewToggles_AvPxLit(marks, true),
+		"on Strategy Data > Normal, in Polygon with the textures on, both lit looks light the level as AvPx lights it");
 	ViewToggles switchOff = As(DrawMode::Polygon, Gouraud::Off);
-	switchOff.avpxLighting = true;
-	Check(ViewToggles_AvPxLit(switchOff, true), "with the Gouraud switch off too, as the editor starts, so ticking it always shows a change");
+	switchOff.litLook = LitLook::AllLit;
+	Check(ViewToggles_AvPxLit(switchOff, true), "with the Gouraud switch off too, as the editor starts, so a lit look always shows a change");
 	Check(!ViewToggles_AvPxLit(start, false), "on any other screen, and on Strategy Data's No Textures, it lights nothing");
-	Check(!ViewToggles_AvPxLit(off, true), "turned off, as the editor starts, it lights nothing");
+	Check(!ViewToggles_AvPxLit(off, true), "As before, as the editor starts, lights nothing");
 
 	DrawMode const others[] = { DrawMode::Polyline, DrawMode::FilledPolyline, DrawMode::WireTextured };
 	bool noWire = true;
@@ -312,31 +329,54 @@ static void TestAvPxLighting()
 	{
 		ViewToggles switchOn = As(mode, Gouraud::On);
 		ViewToggles noSwitch = As(mode, Gouraud::Off);
-		switchOn.avpxLighting = true;
-		noSwitch.avpxLighting = true;
-		noWire = noWire && !ViewToggles_AvPxLit(switchOn, true) && !ViewToggles_AvPxLit(noSwitch, true);
+		switchOn.litLook = LitLook::AllLit;
+		noSwitch.litLook = LitLook::MarksUnlit;
+		noWire = noWire && !ViewToggles_AvPxLit(switchOn, true) && !ViewToggles_AvPxLit(noSwitch, true) && ViewToggles_TintLook(switchOn, true) == 0
+		         && ViewToggles_TintLook(noSwitch, true) == 0;
 	}
 
-	Check(noWire, "nor in Polyline, Filled polyline or Wireframe, textured");
+	Check(noWire, "nor in Polyline, Filled polyline or Wireframe, textured, where the marks are asked for as before too");
 	ViewToggles plain = start;
 	plain.textured = false;
 	Check(!ViewToggles_AvPxLit(plain, true), "nor with the textures off");
 
-	Check(strcmp(ViewToggles_Words(start, ViewToggle::AvPxLighting, kBoth),
-		"AvPx lighting: on, Strategy Data > Normal is lit as AvPx lights it, the level's sun and its shadows too") == 0
-		&& strcmp(ViewToggles_Words(off, ViewToggle::AvPxLighting, kBoth), "AvPx lighting: off, Strategy Data > Normal is drawn as before") == 0,
-		"the status line says whether it is on, and where it works");
+	// The game's number for the marks (R_SetEditorTintLook): the look's own while lit, 0 whenever not
+	Check(ViewToggles_TintLook(off, true) == 0 && ViewToggles_TintLook(start, true) == 1 && ViewToggles_TintLook(marks, true) == 2,
+		"the marks are asked for as before in As before, after the lights in AvPx all lit, over the blocks drawn unlit in AvPx marks unlit");
+	Check(ViewToggles_TintLook(start, false) == 0 && ViewToggles_TintLook(marks, false) == 0 && ViewToggles_TintLook(plain, true) == 0
+		&& ViewToggles_TintLook(odd, true) == 0, "and as before off Strategy Data > Normal, with the textures off, and for a look that is none of the three");
 
-	// The editor's own toggles, as Strategy Data's Level > AvPx lighting uses them (strategy_screen.cpp), and back as they were
+	// The items' commands, both ways
+	LitLook asked = LitLook::AllLit;
+	bool const commands = ViewToggles_LookCommand(LitLook::AsBefore) == 0x7347 && ViewToggles_LookCommand(LitLook::AllLit) == 0x7348
+		&& ViewToggles_LookCommand(LitLook::MarksUnlit) == 0x7349 && ViewToggles_CommandLook(0x7347, &asked) && asked == LitLook::AsBefore
+		&& ViewToggles_CommandLook(0x7348, &asked) && asked == LitLook::AllLit && ViewToggles_CommandLook(0x7349, &asked) && asked == LitLook::MarksUnlit;
+	asked = LitLook::AllLit;
+	bool const others2 = !ViewToggles_CommandLook(0x7346, &asked) && !ViewToggles_CommandLook(0x734a, &asked) && !ViewToggles_CommandLook(0x7347, nullptr)
+		&& asked == LitLook::AllLit;
+	Check(commands && others2, "the three items send 0x7347, 0x7348 and 0x7349, each its own look; any other command is none of them and changes nothing");
+
+	char const *const beforeWords = "Lighting: as before (unlit), Strategy Data > Normal is drawn as before";
+	char const *const allLitWords = "Lighting: AvPx, all lit: lit as AvPx lights it, its sun and shadows too, the marks over the lit blocks";
+	char const *const marksWords = "Lighting: AvPx, marks unlit: lit as AvPx lights it, every marked block drawn as before";
+	Check(strcmp(ViewToggles_Words(off, ViewToggle::LightingAsBefore, kBoth), beforeWords) == 0
+		&& strcmp(ViewToggles_Words(start, ViewToggle::LightingAllLit, kBoth), allLitWords) == 0
+		&& strcmp(ViewToggles_Words(marks, ViewToggle::LightingMarksUnlit, kBoth), marksWords) == 0
+		&& strcmp(ViewToggles_Words(two, ViewToggle::LightingNext, kBoth), marksWords) == 0
+		&& strcmp(ViewToggles_Words(three, ViewToggle::LightingNext, kBoth), beforeWords) == 0,
+		"the status line names the look it is in, by its item or by L");
+
+	// The editor's own toggles, as Strategy Data's items and L use them (strategy_screen.cpp, editor_main.cpp), and back as they were
 	ViewToggles const before = ViewToggles_Now();
-	const char *const onWords = ViewToggles_UseNow(ViewToggle::AvPxLighting);
+	const char *const firstL = ViewToggles_UseNow(ViewToggle::LightingNext);
 	ViewToggles const after = ViewToggles_Now();
-	Check(!before.avpxLighting && after.avpxLighting && after.drawMode == before.drawMode && after.gouraud == before.gouraud
-		&& after.brightness == before.brightness && after.textured == before.textured && onWords
-		&& strcmp(onWords, "AvPx lighting: on, Strategy Data > Normal is lit as AvPx lights it, the level's sun and its shadows too") == 0,
-		"the editor's toggles start with it off; the item turns it on, keeps the rest, and the status line says so");
-	ViewToggles_UseNow(ViewToggle::AvPxLighting);
-	Check(!ViewToggles_Now().avpxLighting, "and the same item turns it off again");
+	Check(before.litLook == LitLook::AsBefore && after.litLook == LitLook::AllLit && after.drawMode == before.drawMode && after.gouraud == before.gouraud
+		&& after.brightness == before.brightness && after.textured == before.textured && firstL && strcmp(firstL, allLitWords) == 0,
+		"the editor's toggles start As before; L picks AvPx all lit, keeps the rest, and the status line says so");
+	const char *const secondL = ViewToggles_UseNow(ViewToggle::LightingNext);
+	const char *const thirdL = ViewToggles_UseNow(ViewToggle::LightingNext);
+	Check(secondL && strcmp(secondL, marksWords) == 0 && thirdL && strcmp(thirdL, beforeWords) == 0 && ViewToggles_Now().litLook == LitLook::AsBefore,
+		"two more presses: AvPx marks unlit, then As before again");
 }
 
 static void TestWords()

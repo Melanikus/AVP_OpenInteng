@@ -9159,7 +9159,9 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 					}
 					else if (wParam == 'L' && !shiftHeld && OnStrategyScreen() && !strategyFlagPage)
 					{
-						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58): nothing
+						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58), so ours is free here: the next of AvPx
+						// lighting's three looks (view_toggles.h, AVPX LIGHTING; asked 2026-12-06). Copy Strategy's collector keeps its own L above
+						statusWords = ViewToggles_UseNow(host::ViewToggle::LightingNext);
 					}
 					else if (wParam == 'L' && OnAcousticScreen())
 					{
