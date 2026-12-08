@@ -1,0 +1,101 @@
+# THE LOOK UNDER AVPX'S WATER FOLLOWS THE WATER (asked 2026-12-08: the underwater look showed on the hub; it is to show only in Object Placement, or in
+# Strategy Data with the water shown: "follow the water"). The look (avpx's underwater_view.h) is drawn where the water itself is drawn: on Object
+# Placement's and Strategy Data's screens while Water Options' Show box is ticked, and on no other screen. The private Genshd1 with ONE water surface
+# (make-water-level.js pool-genshd1, its surface at y -16758), the camera 1 m under it in module newcol01, looking level, the same camera on each screen.
+# underwater is what the editor lets the look do this frame (on: drawn when the eye is under a water, as in the game; off: never). The pictures show
+# it: on the white wire of the hub, of Waypoint and of Strategy Data: No Textures, the look turns the black round the lines murky.
+# RED on c02a84e4's exe: 11 checks. The underwater field isn't there (8), and the look was drawn where the water isn't: the share of the box still black
+# was 0.0000 on the hub, on Waypoint and on Strategy Data with the water hidden. GREEN with the fix: 0.9902, 0.9442 and 0.9866. With the water shown on
+# Strategy Data the look is drawn on both builds (0.0000 black), which says the black checks see the look.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
+screen Object Placement
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+# OBJECT PLACEMENT, the water shown: the look
+camera -37755 -15758 110424 0
+camera-look 0 0
+wait 600
+state
+expect-field waterlook shown
+expect-number watertiles tiles 1 100000
+expect-field underwater on
+picture 1
+# THE HUB: no water drawn, so no look: the black round the white wire stays black
+click-bar Mode > Exit
+expect-screen Construction
+camera -37755 -15758 110424 0
+camera-look 0 0
+wait 600
+state
+expect-field watertiles tiles 0 sheets 0
+expect-field underwater off
+picture 2
+expect-colour picture 0 120 4000 4000 000000 0.5 2
+# STRATEGY DATA, the water shown (No Textures, for its white wire): the look, so almost none of the black stays black
+click-bar Mode > Strategy Data: No Textures
+expect-screen Strategy Data
+camera -37755 -15758 110424 0
+camera-look 0 0
+wait 600
+state
+expect-number watertiles tiles 1 100000
+expect-field underwater on
+picture 3
+expect-colour-at-most picture 0 120 4000 4000 000000 0.1 2
+# WAYPOINT, another screen: no look
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Waypoint
+expect-screen Waypoint
+camera -37755 -15758 110424 0
+camera-look 0 0
+wait 600
+state
+expect-field watertiles tiles 0 sheets 0
+expect-field underwater off
+picture 4
+expect-colour picture 0 120 4000 4000 000000 0.5 2
+# OBJECT PLACEMENT, the water hidden (Water Options' Show box unticked): no water, so no look
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera -37755 -15758 110424 0
+camera-look 0 0
+wait 600
+state
+expect-field underwater on
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field-has dialoglabels Show every water surface and waterfall
+click-check 1
+wait 300
+state
+expect-field waterlook hidden
+expect-field watertiles tiles 0 sheets 0
+expect-field underwater off
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-field underwater off
+picture 5
+# STRATEGY DATA, the water hidden: no look, the black stays black
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Strategy Data: No Textures
+expect-screen Strategy Data
+camera -37755 -15758 110424 0
+camera-look 0 0
+wait 600
+state
+expect-field waterlook hidden
+expect-field watertiles tiles 0 sheets 0
+expect-field underwater off
+picture 6
+expect-colour picture 0 120 4000 4000 000000 0.5 2
