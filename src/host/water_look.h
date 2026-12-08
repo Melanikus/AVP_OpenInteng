@@ -8,6 +8,9 @@
 //   drawn only on Object Placement's screen and on Strategy Data's, never on the hub or in any other mode (the owner, 2026-12-01: "water only draws in
 //   object mode right? =)", then "Water should also be visible in strategy mode"), and there only while they're shown. Shown starts true each time the editor starts, and nothing saves it. Frost's Water Options (AvPx) window ticks and unticks it
 //   (WaterLook_SetShown).
+// - THE LOOK UNDER THE WATER GOES WITH IT (added 2026-12-08 for the AvP port, asked: it showed on the hub, and is to show only "in Object Placement mode, or
+//   in Strategy mode with water turned on", "follow the water"): AvPx's look when the eye is under a water's surface (avpx's underwater_view.h, the tint and
+//   the wobble) is allowed on a frame only when the water itself is drawn on it. So never on the hub or in any other mode, and not with the water hidden.
 // - FLAT, ALWAYS, IN THE EDITOR: a water surface's corners stay at its height; neither the waves nor anything in the level ripple it, and its picture still moves
 //   with the waves as it does in the game (AvPx's R_SetEditorWater and water.vsh).
 // - THE DIP AND THE RIPPLES, FROM ANY CLICK ON THE WATER (the owner, 2026-12-01: "let's make the water effect work without it water being selected (but only if
@@ -38,7 +41,8 @@ namespace host
 
 	// Each frame, BEFORE the level view draws (editor_main.cpp, before LevelView_Draw): the look given to AvPx (shown or hidden, and flat), a drag's ripple for this
 	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's or Strategy Data's): the level view is told
-	// whether to draw it this frame (LevelView_SetAvPxWater: on such a screen and shown). width, height: the 3D view's size, the pixels a press is in
+	// whether to draw it this frame (LevelView_SetAvPxWater: on such a screen and shown), and AvPx's look under the water is allowed or not with it (added
+	// 2026-12-08 for the AvP port). width, height: the 3D view's size, the pixels a press is in
 	void WaterLook_Frame(bool waterScreen, int32_t width, int32_t height);
 
 	// AvPx's water read again NOW from the open level, when its records changed, as each frame does before drawing: for Water Options' Apply, so the window
@@ -59,6 +63,8 @@ namespace host
 	// fade F | ..."), waterswell (the waves' clock and each surface's waves, in steps a second over the last stretch of at least a second: "clock C a second |
 	// 1: S a second | ..."), waterdip (the last dip's ring by the game's own time: "after T ms: radius R height H, spreads S a second, fades F a second",
 	// "gone after T ms", or "none"). Added 2026-12-05 for the AvP port: waterwire (the water's own squares AvPx drew again as lines while Water Options is
-	// open: "surface N tiles T draws D squares S" or "all tiles ...", N being AvPx's own number; "off" when none is asked for)
+	// open: "surface N tiles T draws D squares S" or "all tiles ...", N being AvPx's own number; "off" when none is asked for). Added 2026-12-08 for the AvP
+	// port: underwater (on or off: whether AvPx's look under the water was allowed this frame, which it is exactly when the water is drawn; allowed, it shows
+	// only while the eye is under a water's surface, as in the game)
 	void WaterLook_StateLine();
 }

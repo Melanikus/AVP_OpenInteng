@@ -11,6 +11,7 @@
 
 #include <limits.h>
 
+#include "underwater_view.h"   // Underwater_Set: the look under AvPx's water allowed or not (added 2026-12-08 for the AvP port)
 #include "water_look_game.h"
 
 // The game's own, declared as its files declare them for themselves (d3d_render.cpp declares the pool the same way): no header has them
@@ -28,6 +29,11 @@ extern int NormalFrameTime;   // win95/io.cpp: the last frame's length, 65536 a 
 void host::WaterLookGame_Give(bool shown, bool flat)
 {
 	R_SetEditorWater(shown, flat);
+}
+
+void host::WaterLookGame_LookUnder(bool allowed)
+{
+	Underwater_Set(allowed);
 }
 
 void host::WaterLookGame_MoveRipples()

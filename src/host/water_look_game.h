@@ -29,6 +29,9 @@ namespace host
 	};
 
 	void WaterLookGame_Give(bool shown, bool flat);                        // AvPx's R_SetEditorWater (renderer.h): the editor's water shown or hidden, and flat
+	// AvPx's Underwater_Set (underwater_view.h; added 2026-12-08 for the AvP port): its look when the eye is under a water's surface allowed (true) or not.
+	// It is the game console's UNDERWATER switch; the editor has no game console, so only water_look.cpp sets it, every frame, true only where the water is drawn
+	void WaterLookGame_LookUnder(bool allowed);
 	void WaterLookGame_MoveRipples();                                      // the game's HandleRipples (particle.cpp): every ripple a frame wider and lower
 	// the game's AddRippleAt (particle.cpp): one ripple at the world's x, z, spreading and fading at its surface's percents, as the game's own on that surface
 	// (changed 2026-12-04 for the AvP port, from AddRipple's stock ring)
