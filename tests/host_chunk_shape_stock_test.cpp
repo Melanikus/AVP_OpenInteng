@@ -4,7 +4,7 @@
 // WHAT IT TESTS. The game loads a level's morph frames (a door's or a lift's shapes) from its FRMMORPH chunks: the reader keeps the chunk's numbers, three for each frame, and
 // post_input_processing turns them into the frames the game uses (anim_frames: the frame's two shapes, a sub-shape or the main shape, and its spare number; chunk_load.cpp reads them).
 // For every FRMMORPH chunk of every level given, this checks that the frames the loader made are exactly the frames of THE READING AS IT WAS, a copy of post_input_processing at avpx
-// 587c09f3 (ReadingAsItWas below): the same count, and each frame with the same two shapes and the same spare number. So a change to the loader can't change any of the game's own
+// 7383e7db (ReadingAsItWas below): the same count, and each frame with the same two shapes and the same spare number. So a change to the loader can't change any of the game's own
 // levels without this going red.
 //
 // THE FILE'S OWN BYTES are what every chunk is compared with: the level as it is in the file, unpacked by the game's checked unpacker (HuffmanDecompressChecked) when it is packed, and in
@@ -351,7 +351,7 @@ static void Keep(std::vector<Frame> *frames, Shape_Sub_Shape_Chunk *sh1a, Shape_
 	}
 }
 
-// THE READING AS IT WAS: a copy of Shape_Morphing_Frame_Data_Chunk::post_input_processing at avpx 587c09f3, line for line. It reads frame i's numbers at i*2, i, i*2+1, i+1 and i+2, and
+// THE READING AS IT WAS: a copy of Shape_Morphing_Frame_Data_Chunk::post_input_processing at avpx 7383e7db, line for line. It reads frame i's numbers at i*2, i, i*2+1, i+1 and i+2, and
 // its first-shape search goes on from where the last search stopped (only the second-shape search starts again from the first sub-shape).
 static std::vector<Frame> ReadingAsItWas(std::vector<int32_t> const &frame_store, int num_frames, Shape_Morphing_Data_Chunk *pchnk)
 {

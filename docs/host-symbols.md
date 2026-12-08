@@ -15,7 +15,7 @@ this page says what the editor gives them.
 **Never:** `#define` tricks around AvPx's code, or a copy of an AvPx file with a line changed. If AvPx's code has to change, the change
 is made in AvPx itself, and proven there to leave the game behaving the same.
 
-## The edge, at the pin 7ac89c24
+## The edge, at the pin b26bf244
 
 With the 38 files left out, the linker names **290** things the rest of the game expects from them. Together they're "the edge",
 in `src/host/`. `tools/make-edge.js` writes all of it but two files, `edge_own.cpp` and `edge_media.cpp`, from the linker's own list, and

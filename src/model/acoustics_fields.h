@@ -7,7 +7,7 @@
 // here has the same shapes as one there (ChunkKind, Field, ChunkChoiceName), so CheckChunkSize, SetChunkField and FindChunkField
 // (field_model.h) work on these kinds as they do on chunk_fields.cpp's.
 //
-// WHERE THE FACTS COME FROM. Every layout and limit was read from the game's own loader at the pinned AvPx commit (491deb22); paths are
+// WHERE THE FACTS COME FROM. Every layout and limit was read from the game's own loader at the pinned AvPx commit (a26621c7); paths are
 // under its 3dc folder. The words are the old editor's (Rebellion's inteng, 2000), from a study of its program. Each table entry says
 // where its facts come from.
 //

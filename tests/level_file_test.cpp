@@ -250,7 +250,7 @@ static Bytes HolderBytes(Bytes const & inside)
 
 static Bytes WholeLevel(Bytes const & inside)
 {
-	// Every level the game loads holds a level environment (REBENVDT; mishchnk.cpp, File_Chunk(file), at the pin 491deb22), so this one does, last
+	// Every level the game loads holds a level environment (REBENVDT; mishchnk.cpp, File_Chunk(file), at the pin a26621c7), so this one does, last
 	return MakeChunk("REBINFF2", Join({ inside, MakeChunk("REBENVDT", Bytes()) }));
 }
 
@@ -873,7 +873,7 @@ static void TestPackedLevel()
 	// never looks: the first of its 256 byte assignments. The unpacker reads those from the last one down, one for each code, and this
 	// level has fewer than 256 different bytes, so the first is never read. A package made again can't have the change, so it tells
 	// the two apart. (The file used to have 4 bytes after its package instead, but the unpacker refuses those now: a package is
-	// exactly its header plus CompressedDataSize bytes, avpx 4471217e.)
+	// exactly its header plus CompressedDataSize bytes, avpx a040a5c4.)
 	Bytes packed = Packed(level);
 	HuffmanPackage * const header = (HuffmanPackage *)packed.data();
 	header->ByteAssignment[0] = (unsigned char)(header->ByteAssignment[0] ^ 0xff);

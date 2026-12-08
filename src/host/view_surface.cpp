@@ -2,7 +2,7 @@
 // "AVP_OpenInteng's own code".
 //
 // This is the device keeper's seam to the game's own device (d3d, d3_func.cpp). The game resizes its device in R_ChangeResolution
-// (avpx/win32/d3_func.cpp:2152 at the pin 85704f7a), but the editor can't call that:
+// (avpx/win32/d3_func.cpp:2152 at the pin c8a5fc16), but the editor can't call that:
 // - it moves the window to its corner and makes it the active one (ChangeWindowsSize, :2199; win_proj.cpp:662), which the editor never does;
 // - it ends a frame before the reset and begins one after (:2159 and :2233), which only works in the middle of a frame;
 // - when a size won't reset it tries 800 by 600 (:2180-2190), where the editor's size is always its window's.

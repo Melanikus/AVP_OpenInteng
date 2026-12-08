@@ -319,7 +319,7 @@ static void FileNamesAreTheGames()
 	Check(FileVerdict(wide, std::string(250, 'a'), 0) == kLevelNameTooLong, "a path longer than the game opens is refused by the game's rule");
 }
 
-// WHICH NAMES THE PINNED LOADER REFUSES (AvPx 491deb22). The loader copies every name by its measured length and refuses none for being long, so
+// WHICH NAMES THE PINNED LOADER REFUSES (AvPx a26621c7). The loader copies every name by its measured length and refuses none for being long, so
 // no name's most is a loader limit. What it does refuse is a name the game needs that's empty: a random texture set's
 // (win95/environment_chunk.cpp:284-287) and a hierarchy section's object name (win95/hierarchy_chunk.cpp:290-294). Every other name the game
 // needs the loader takes, and the game goes on without the file, sound or picture it names. (Added 2026-11-15 by Melanikus (Vasquez).)

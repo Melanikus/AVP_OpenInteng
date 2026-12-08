@@ -1,8 +1,8 @@
-# RAIN (AvPx)'S ROOF PREVIEW WHERE ROOMS OVERLAP (the avpx pin move to AvP #329's merge, dffb2c3c, Bishop's Q2 (a), 2026-12-01: "the preview shows exactly what
+# RAIN (AvPx)'S ROOF PREVIEW WHERE ROOMS OVERLAP (the avpx pin move to AvP #329's merge, 426c092c, Bishop's Q2 (a), 2026-12-01: "the preview shows exactly what
 # the game rains, roof map from the sky minus what the overlap rule gives another room"). On ColonyStormAll (a private copy of Frost's Custom\ColonyStormAll.rif,
 # c9ae310a: stock Colony with AVPXRAIN version 2 on 294 records, 289 modules taken), Strategy Data, Module flags, then View Flag > Rain (AvPx). Colony's boxes
 # overlap and stack (LargeSpace, the air over the yard, over the yard's rooms), so AvPx gives each spot to one room: a cell wholly another room's is left to it
-# (avpx_rain_world.h CellOwnedByAnother). AvPx at dffb2c3c on this file (frost-ghost-game run 2026-12-01, exe AvPx-45c6829a f519ace8, the same rain code:
+# (avpx_rain_world.h CellOwnedByAnother). AvPx at 426c092c on this file (frost-ghost-game run 2026-12-01, exe AvPx-45c6829a f519ace8, the same rain code:
 # clean-45c6829a-ColonyStormAll): 289 modules, 264419 cells, 264403 open to the rain from the sky, of them 39639 wholly another room's: 224764 rained.
 # Written 2026-12-01 by Melanikus (Frost).
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/frost-rain-level/ColonyStormAll.rif
