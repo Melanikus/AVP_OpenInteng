@@ -189,6 +189,7 @@ void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 	LevelView_SetAvPxWater(drawn);   // Object Placement and Strategy Data only: the hub and every other mode draw none of it (the owner, 2026-12-01)
 	FollowTheEdits();                  // AvPx's water as the level now holds it, before it is drawn
 	WaterLookGame_Give(shown, true);   // flat, always, in the editor (water_look.h)
+	WaterLookGame_LookUnder(drawn);    // the look under the water only where the water is drawn (water_look.h; added 2026-12-08 for the AvP port)
 
 	// A DRAG ACROSS THE WATER: one ripple this frame where the pointer is, when it moved since the last (the game's rule for something moving through water: one
 	// ripple each frame it moved), and only while the pointer is over a drawn surface. A gizmo's drag never reaches here: its moves are its own (editor_main.cpp)
@@ -297,6 +298,7 @@ void host::WaterLook_StateLine()
 
 	WaterLookGame_Drawn(&tiles, &sheets);
 	StateLine_Add("waterlook", shown ? "shown" : "hidden");
+	StateLine_Add("underwater", drawn ? "on" : "off");   // the look under the water allowed this frame, as WaterLook_Frame gave it (added 2026-12-08 for the AvP port)
 	StateLine_Add("watertiles", "tiles " + std::to_string((long long)tiles) + " sheets " + std::to_string((long long)sheets));   // what AvPx drew, counted by its draws themselves
 
 	// waterwire (added 2026-12-05 for the AvP port): the water's own squares AvPx drew again as lines (WaterLookGame_Wire, asked for while Water Options is
