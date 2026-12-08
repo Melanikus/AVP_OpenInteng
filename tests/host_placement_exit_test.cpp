@@ -31,8 +31,40 @@
 //        bytes of PutPlacedLight alone. Also in 1: a light for an object neither placed nor a module is refused as PutPlacedLight refuses it.
 //     e. A level with no name (no RIFFNAME, or no REBENVDT), where every object would have the all-0 ID: the game's loader refuses it today; if it takes one, the
 //        save must refuse (CantBuild), as before, and change nothing.
+//     f. The lights' step refused (added 2026-12-07): one lamp of b also made a module (an empty MODULEDT), which only PutPlacedLightMany refuses. The save stops
+//        after every write, puts no light in, doesn't make the level again, and doesn't count as saved the objects listed for a light; its words give the light's own
+//        reason (the object is also a module), as the write of that lamp alone does. RED (the count before the fix of 2026-12-07): every object written counted as
+//        saved. RED (the words before the Light answers): the strategy's reason, "a module has no simple object data".
+//     g. The game's loader refuses the lights' rebuild (added 2026-12-07), the refusal a real level meets past about 42,900 objects: b's level with as many copies
+//        of a placed object that asks for no light as the loader takes (2^18 chunks), so only the lights pass the limit. The save stops after every write and
+//        counts as in f; its words say no light was changed. RED (the words before): "nothing was changed", which the writes that stayed make untrue. Its save is
+//        timed: the largest level the loader takes, every object written.
+//     h. The game's loader refuses the new strategies partway (added 2026-12-07): the model with 9/10 of the most copies of a's object the loader takes, so the
+//        level opens but not all its new strategies fit. The save keeps the objects before the first one refused, in the level's order, and stops where the save of
+//        one object at a time stops (that object's strategy alone is refused). RED (the code before): every object left unsaved, and "nothing was changed".
+//     i. The lights of the objects saved before that stop (added 2026-12-07, a review of h): h's level with an object before every copy that has a light its Type 1
+//        takes out. The save stops where h's does, counts it as saved, and takes its light out, as its own write does. RED (the code before): the stop skipped the
+//        lights. And with a lamp there instead (Type 16, no light): the strategies before the stop leave no room for its light, so the save says the lights were
+//        refused and puts none in (the save of one object at a time lit it first and stopped one object sooner).
 //  6. The type guess from the shape's file name, on the level given second (Area52): the bytes of the save of one object at a time, and some Type guessed. And with
 //     two shapes of one number (the number is read from the file, so a made one can repeat it): the name of the first of them in the level's list, as before.
+//  7. TWO NAMES OF ONE ID, on the model hnpcmarine.rif (added 2026-12-07). An object's ID is the first 7 bytes of md5(the level's RIFFNAME + the object's
+//     name) (avpx chunk_object.cpp, Object_Chunk::CalculateID), so two different names can share one. The calls that edit many objects find each object's name
+//     by its ID in one map, made once (object_edit.cpp NamesById); the calls for one object take the FIRST object of the level with that ID (NameOfObject). The
+//     map must keep the first too. Two objects of one NAME can't tell the first from the last (both give the same name); two names of one ID can. kTwinNames is
+//     such a pair for this model's RIFFNAME, "hnpcmarine", found once by an offline search: a birthday search over the 56 bits, about 2^28 md5s, done as a
+//     parallel collision search (van Oorschot and Wiener, 1999), which keeps almost nothing in memory. Any md5 shows it: md5("hnpcmarine" + each name) starts
+//     7c bc 5e 95 b0 3a 25 both times, and 7a checks it with the game's own loader. Both are 10 letters, as long as the name of the model's first placed object
+//     with no strategy, so a copy of that object takes either name in place.
+//     a. A copy of that object named kTwinNames[0], then one named kTwinNames[1], put at the end: the loader gives the two one ID, [0] first in the level's list,
+//        and neither has a strategy or a light yet.
+//     b. AssignStrategyMany of that ID: the simple object goes to [0], not to [1], with the bytes of AssignStrategy alone.
+//     c. PutPlacedLightMany of that ID: the light goes to [0], not to [1], with the bytes of PutPlacedLight alone.
+//     RED (the map keeping the LAST object of an ID): [1] is given both, and the bytes differ from the calls for one object.
+//  8. A refused save of the placed objects is said on the screen (added 2026-12-07; editor_main.cpp said it only in the editor's log), read from the code: every call
+//     of SaveEveryPlacedShape keeps the refusal's words, and Object Placement's Exit and Save put them on the status line, before the save's own words. RED: the
+//     code before, whose calls dropped them. And the test harness's save (kHarnessSave, added 2026-12-07) is the same save: on Object Placement every placed shape's
+//     save before its copy, as the bar's Save, and its refusal on the status line. RED: the harness's save before, a copy with no placed save.
 //
 // USE: host_placement_exit_test.exe <Genshd1> <Area52> <the HUD models ...>. With fewer it says so and passes. The files are only read; nothing is written.
 
@@ -42,7 +74,9 @@
 
 #include <algorithm>
 #include <array>
+#include <fstream>
 #include <set>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -274,67 +308,37 @@ static bool SameBytes(OpenLevelFile &a, OpenLevelFile &b)
 	return a.BuildLevel(one) && b.BuildLevel(two) && one == two;
 }
 
-// The level's bytes with `copies` copies of the first object that has this name put at the end, and the file's size made again. Not renamed: each copy has the object's
-// name (two objects of one name, so of one ID). Renamed: the last 6 letters of each copy's name are made its number in base 36 (000000, 000001, ...), the same length,
-// so each copy has a name and an ID of its own (false for a name shorter than 7 letters).
-static bool WithCopiesOf(OpenLevelFile &f, char const *name, size_t copies, bool renamed, std::vector<char> *image)
+// The first RBOBJECT among the level's top chunks whose OBJHEAD1 holds this name: where that object's chunk starts, its size, and where its name starts. False
+// when there is none, or when a chunk's size doesn't fit before it is found. The whole name must fit inside the OBJHEAD1 (a level's chunk can be shorter than
+// the name), so a caller that writes a name of that length over it stays inside the object's bytes
+static bool FindObjectNamed(std::vector<char> const &image, char const *name, size_t *at, size_t *size, size_t *nameAt)
 {
-	size_t const length = strlen(name);
-
-	if (renamed && length < 7)
+	for (size_t top = 12; top + 12 <= image.size(); )
 	{
-		return false;
-	}
+		int32_t const topSize = Read32(image, top + 8);
 
-	if (!f.BuildLevel(*image) || image->size() < 12)
-	{
-		return false;
-	}
-
-	for (size_t at = 12; at + 12 <= image->size(); )
-	{
-		int32_t const size = Read32(*image, at + 8);
-
-		if (size < 12 || (size_t)size > image->size() - at)
+		if (topSize < 12 || (size_t)topSize > image.size() - top)
 		{
 			return false;
 		}
 
-		if (memcmp(image->data() + at, "RBOBJECT", 8) == 0)
+		if (memcmp(image.data() + top, "RBOBJECT", 8) == 0)
 		{
-			for (size_t child = at + 12; child + 12 <= at + (size_t)size; )
+			for (size_t child = top + 12; child + 12 <= top + (size_t)topSize; )
 			{
-				int32_t const childSize = Read32(*image, child + 8);
+				int32_t const childSize = Read32(image, child + 8);
 
-				if (childSize < 12 || (size_t)childSize > at + (size_t)size - child)
+				if (childSize < 12 || (size_t)childSize > top + (size_t)topSize - child)
 				{
 					return false;
 				}
 
-				if (memcmp(image->data() + child, "OBJHEAD1", 8) == 0 && (size_t)childSize > 12 + 60 && strncmp(image->data() + child + 12 + 60, name, (size_t)childSize - 72) == 0)
+				if (memcmp(image.data() + child, "OBJHEAD1", 8) == 0 && (size_t)childSize > 12 + 60 && strlen(name) <= (size_t)childSize - 72 &&
+					strncmp(image.data() + child + 12 + 60, name, (size_t)childSize - 72) == 0)
 				{
-					std::vector<char> copy(image->begin() + (std::ptrdiff_t)at, image->begin() + (std::ptrdiff_t)(at + (size_t)size));
-					size_t const nameEnd = child + 72 - at + length;   // in the copy, just past the name's last letter
-					int32_t total = 0;
-
-					image->reserve(image->size() + copy.size() * copies);
-
-					for (size_t c = 0; c < copies; c++)
-					{
-						static char const digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
-						size_t count = c;
-
-						for (size_t d = 1; renamed && d <= 6; d++)
-						{
-							copy[nameEnd - d] = digits[count % 36];
-							count /= 36;
-						}
-
-						image->insert(image->end(), copy.begin(), copy.end());
-					}
-
-					total = (int32_t)image->size();
-					memcpy(image->data() + 8, &total, 4);
+					*at = top;
+					*size = (size_t)topSize;
+					*nameAt = child + 72;
 					return true;
 				}
 
@@ -342,15 +346,192 @@ static bool WithCopiesOf(OpenLevelFile &f, char const *name, size_t copies, bool
 			}
 		}
 
-		at += (size_t)size;
+		top += (size_t)topSize;
 	}
 
 	return false;
 }
 
+// The level's bytes with `copies` copies of the first object that has this name put at the end, and the file's size made again. Not renamed: each copy has the object's
+// name (two objects of one name, so of one ID). Renamed: the last 6 letters of each copy's name are made its number in base 36 (000000, 000001, ...), the same length,
+// so each copy has a name and an ID of its own (false for a name shorter than 7 letters).
+static bool WithCopiesOf(OpenLevelFile &f, char const *name, size_t copies, bool renamed, std::vector<char> *image)
+{
+	size_t const length = strlen(name);
+	size_t at = 0, size = 0, nameAt = 0;
+
+	if (renamed && length < 7)
+	{
+		return false;
+	}
+
+	if (!f.BuildLevel(*image) || image->size() < 12 || !FindObjectNamed(*image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	std::vector<char> copy(image->begin() + (std::ptrdiff_t)at, image->begin() + (std::ptrdiff_t)(at + size));
+	size_t const nameEnd = nameAt - at + length;   // in the copy, just past the name's last letter
+	int32_t total = 0;
+
+	image->reserve(image->size() + copy.size() * copies);
+
+	for (size_t c = 0; c < copies; c++)
+	{
+		static char const digits[] = "0123456789abcdefghijklmnopqrstuvwxyz";
+		size_t count = c;
+
+		for (size_t d = 1; renamed && d <= 6; d++)
+		{
+			copy[nameEnd - d] = digits[count % 36];
+			count /= 36;
+		}
+
+		image->insert(image->end(), copy.begin(), copy.end());
+	}
+
+	total = (int32_t)image->size();
+	memcpy(image->data() + 8, &total, 4);
+	return true;
+}
+
 static bool WithCopyOf(OpenLevelFile &f, char const *name, std::vector<char> *image)
 {
 	return WithCopiesOf(f, name, 1, false, image);
+}
+
+// The level's bytes with one copy of the first object that has this name put at the end for each of `names`, each copy given that name in place of the object's
+// own, and the file's size made again. Each name must be exactly as long as the object's (it is written over it, so no size changes): false otherwise
+static bool WithCopiesNamed(OpenLevelFile &f, char const *name, std::vector<std::string> const &names, std::vector<char> *image)
+{
+	size_t const length = strlen(name);
+	size_t at = 0, size = 0, nameAt = 0;
+
+	for (std::string const &each : names)
+	{
+		if (each.size() != length || each.find('\0') != std::string::npos)
+		{
+			return false;
+		}
+	}
+
+	if (!f.BuildLevel(*image) || image->size() < 12 || !FindObjectNamed(*image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	std::vector<char> copy(image->begin() + (std::ptrdiff_t)at, image->begin() + (std::ptrdiff_t)(at + size));
+
+	for (std::string const &each : names)
+	{
+		memcpy(copy.data() + (nameAt - at), each.data(), length);
+		image->insert(image->end(), copy.begin(), copy.end());
+	}
+
+	int32_t const total = (int32_t)image->size();
+
+	memcpy(image->data() + 8, &total, 4);
+	return true;
+}
+
+// Whether the first object of the level's bytes with this name has a chunk with this tag among its own (PLOBJLIT, a placed light) or among its OBJPRJDT's
+// (AVPSTRAT, a strategy). False when no object has the name
+static bool ObjectHolds(OpenLevelFile &f, char const *name, char const *tag)
+{
+	std::vector<char> image;
+	size_t at = 0, size = 0, nameAt = 0;
+
+	if (!f.BuildLevel(image) || !FindObjectNamed(image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	// the object's own chunks, then those of its OBJPRJDT, each walked by its size
+	std::vector<std::pair<size_t, size_t>> spans(1, std::make_pair(at + 12, at + size));
+
+	for (size_t s = 0; s < spans.size(); s++)
+	{
+		size_t const end = spans[s].second;
+
+		for (size_t child = spans[s].first; child + 12 <= end; )
+		{
+			int32_t const childSize = Read32(image, child + 8);
+
+			if (childSize < 12 || (size_t)childSize > end - child)
+			{
+				return false;
+			}
+
+			if (memcmp(image.data() + child, tag, 8) == 0)
+			{
+				return true;
+			}
+
+			if (s == 0 && memcmp(image.data() + child, "OBJPRJDT", 8) == 0)
+			{
+				spans.push_back(std::make_pair(child + 12, child + (size_t)childSize));
+			}
+
+			child += (size_t)childSize;
+		}
+	}
+
+	return false;
+}
+
+// An object's name as the editor reads it (object_edit.cpp NameOfObject): up to its first 0, and never past the end of its field
+static std::string NameOf(Object_Chunk const *object)
+{
+	size_t length = 0;
+
+	while (length < sizeof(object->object_data.o_name) && object->object_data.o_name[length] != 0)
+	{
+		length++;
+	}
+
+	return std::string(object->object_data.o_name, length);
+}
+
+// The ID the loader gave the first object of the level with this name, and its place in the level's list; false when no object has the name
+static bool IdOfName(OpenLevelFile &f, std::string const &name, Id *id, size_t *place)
+{
+	List<Object_Chunk *> objects;
+	size_t n = 0;
+
+	f.Level()->list_objects(&objects);
+
+	for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next(), n++)
+	{
+		if (each() && NameOf(each()) == name)
+		{
+			memcpy(id->data(), &each()->object_data.ID, 8);
+			*place = n;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+// The level's bytes with an empty MODULEDT (the chunk that makes an object a module) put at the end of the first object that has this name (FindObjectNamed), and the
+// sizes around it made again: a placed object that is also a module, which no stock level has. False when no object has the name.
+static bool WithModuleDataIn(OpenLevelFile &f, char const *name, std::vector<char> *image)
+{
+	size_t at = 0, size = 0, nameAt = 0;
+
+	if (!f.BuildLevel(*image) || image->size() < 12 || !FindObjectNamed(*image, name, &at, &size, &nameAt))
+	{
+		return false;
+	}
+
+	char const empty[12] = { 'M', 'O', 'D', 'U', 'L', 'E', 'D', 'T', 12, 0, 0, 0 };   // its name and its size (12: the heading alone, no chunk inside)
+	int32_t const objectSize = (int32_t)size + 12;
+	int32_t const total = (int32_t)image->size() + 12;
+
+	image->insert(image->begin() + (std::ptrdiff_t)(at + size), empty, empty + 12);
+	memcpy(image->data() + at + 8, &objectSize, 4);
+	memcpy(image->data() + 8, &total, 4);
+	return true;
 }
 
 // A placed light as the save makes one (simple_object_edit.cpp DefaultPlacedLight, at the scale 1): the 15 numbers and no extra words
@@ -735,6 +916,144 @@ static bool SaveTimed(OpenLevelFile &f, unsigned *steps, size_t *saved, size_t *
 	return done;
 }
 
+// Whether a refused light's words give the light's own reason: they name the light, say why (`why`), and say no light was changed; never the strategy's words, and never
+// that nothing was changed (in the save the writes before the lights' step stay)
+static bool LightsOwnWords(host::SimpleObjectResult result, char const *why)
+{
+	std::string const words = host::SimpleObjectWords(result);
+
+	return words.find(why) != std::string::npos && words.find("no light was changed") != std::string::npos && words.find("simple object") == std::string::npos &&
+		words.find("strategy") == std::string::npos && words.find("nothing was changed") == std::string::npos;
+}
+
+// The time now, in seconds from some fixed moment (only differences mean anything)
+static double Now()
+{
+	LARGE_INTEGER frequency, now;
+
+	QueryPerformanceFrequency(&frequency);
+	QueryPerformanceCounter(&now);
+	return (double)now.QuadPart / (double)frequency.QuadPart;
+}
+
+// The most renamed copies of the first object of f's level with this name (WithCopiesOf) the game's loader still takes, found by halving, with `into` left holding
+// that level; 0 when it can't be told (no such object, or even the largest try was taken). The largest try: 31 MiB of level (the loader reads up to 32) or 65,536
+// copies. With the copies made here that passes the editor's 2^18 (level_file.cpp MostChunks) and stays under the game's library's own 524,288 (chunk.hpp
+// MostChunksInALevel), which refuses for another reason (LoaderRefused). Measured 2026-12-07 on hnpcmarine.rif: a copy of an object with no strategy, about 4.1
+// chunks (64,241 copies taken); with its simple object, about 6.1. A copy of 8 chunks or more would reach the 524,288 first: *onlyChunks then says so (false when
+// the loader refused a try for anything but the editor's 2^18), and the tests that use it check it.
+static size_t MostCopiesTaken(OpenLevelFile &f, std::string const &name, OpenLevelFile &into, bool *onlyChunks)
+{
+	std::vector<char> one, image;
+
+	*onlyChunks = true;
+
+	auto const opens = [&](size_t copies)
+	{
+		LevelOpenResult const read = WithCopiesOf(f, name.c_str(), copies, true, &image) ? into.ReplaceLevel(image) : LevelOpenResult::CantRead;
+
+		*onlyChunks = *onlyChunks && (read == LevelOpenResult::Opened || read == LevelOpenResult::TooManyChunks);
+		return read == LevelOpenResult::Opened;
+	};
+
+	if (name.empty() || !WithCopiesOf(f, name.c_str(), 1, true, &one) || !f.BuildLevel(image) || one.size() <= image.size())
+	{
+		return 0;
+	}
+
+	size_t const each = one.size() - image.size();
+	size_t takes = 0;
+	size_t refuses = std::min<size_t>(65536, ((size_t)31 << 20) > image.size() ? (((size_t)31 << 20) - image.size()) / each : 0);
+
+	if (refuses < 2 || opens(refuses))
+	{
+		return 0;
+	}
+
+	while (refuses - takes > 1)
+	{
+		size_t const middle = takes + (refuses - takes) / 2;
+
+		if (opens(middle))
+		{
+			takes = middle;
+		}
+		else
+		{
+			refuses = middle;
+		}
+	}
+
+	return takes > 0 && opens(takes) ? takes : 0;
+}
+
+// For each placed object of the level (header flag 0x400), in the file's order: whether it has a strategy, an AVPSTRAT among its own chunks or its OBJPRJDT's. One
+// walk of the bytes, so it costs no more on a level of many thousand objects; empty when a chunk's size doesn't fit.
+static std::vector<bool> StrategiesOfPlaced(OpenLevelFile &f)
+{
+	std::vector<char> image;
+	std::vector<bool> out;
+
+	if (!f.BuildLevel(image))
+	{
+		return out;
+	}
+
+	for (size_t top = 12; top + 12 <= image.size(); )
+	{
+		int32_t const topSize = Read32(image, top + 8);
+
+		if (topSize < 12 || (size_t)topSize > image.size() - top)
+		{
+			return std::vector<bool>();
+		}
+
+		if (memcmp(image.data() + top, "RBOBJECT", 8) == 0)
+		{
+			bool placed = false, has = false;
+			std::vector<std::pair<size_t, size_t>> spans(1, std::make_pair(top + 12, top + (size_t)topSize));
+
+			for (size_t s = 0; s < spans.size(); s++)
+			{
+				size_t const end = spans[s].second;
+
+				for (size_t child = spans[s].first; child + 12 <= end; )
+				{
+					int32_t const childSize = Read32(image, child + 8);
+
+					if (childSize < 12 || (size_t)childSize > end - child)
+					{
+						return std::vector<bool>();
+					}
+
+					if (s == 0 && memcmp(image.data() + child, "OBJHEAD1", 8) == 0 && childSize >= 16)
+					{
+						placed = (Read32(image, child + 12) & 0x400) != 0;
+					}
+
+					has = has || memcmp(image.data() + child, "AVPSTRAT", 8) == 0;
+
+					if (s == 0 && memcmp(image.data() + child, "OBJPRJDT", 8) == 0)
+					{
+						spans.push_back(std::make_pair(child + 12, child + (size_t)childSize));
+					}
+
+					child += (size_t)childSize;
+				}
+			}
+
+			if (placed)
+			{
+				out.push_back(has);
+			}
+		}
+
+		top += (size_t)topSize;
+	}
+
+	return out;
+}
+
 static void TestMany(char const *path)
 {
 	std::string const name = BaseName(path);
@@ -828,6 +1147,8 @@ static void TestMany(char const *path)
 	Check(lampsDone && newStrategies == 0 && lightChanges >= kLamps && steps == 1, name + ": the save puts " + std::to_string(lightChanges) + " lights in with ONE rebuild, not one each (" +
 		std::to_string(steps) + ")");
 	Check(loopDone && SameBytes(m, n) && loopSaved == saved, name + ": the lights put in: the same bytes as the save of one object at a time");
+
+	size_t const lampsSaved = saved;   // every object written (5f)
 
 	// a lamp's twin (a copy of its chunk with its name, so of its ID): the light goes into the first of the two once and is counted once, with the bytes of one object at a time
 	OpenLevelFile p, q;
@@ -945,6 +1266,206 @@ static void TestMany(char const *path)
 		Check(allZero && !PlacedIds(z).empty(), how + ": the loader takes it, and every placed object has the all-0 ID");
 		Check(refused && z.Generation() == zeroKept && z.BuildLevel(after) && after == nameless, how + ": the save refuses (CantBuild), as before, and nothing changes");
 	}
+
+	// 5f. THE LIGHT STEP REFUSED: the last lamp of 5b also made a module (an empty MODULEDT put into its chunk). Its draft, its strategy and its write in place go as
+	// before (none of them asks whether an object is a module), and only the lights' step refuses it: PutPlacedLightMany puts a light on a placed object, never on a
+	// module (NotPlaced). So the save stops after every write, and the objects listed for a light must not be counted as saved.
+	OpenLevelFile r;
+	Object_Chunk *const toModule = r.Open(path) == LevelOpenResult::Opened && r.ReplaceLevel(lamps) == LevelOpenResult::Opened ? WithId(r, noStrategy[kLamps - 1]) : nullptr;
+	std::string const moduleName = toModule && toModule->object_data.o_name ? toModule->object_data.o_name : "";
+	std::vector<char> moduleLamp;
+
+	if (moduleName.empty() || !WithModuleDataIn(r, moduleName.c_str(), &moduleLamp) || r.ReplaceLevel(moduleLamp) != LevelOpenResult::Opened)
+	{
+		Check(false, name + ": the lamp " + moduleName + " is also made a module, and the game's loader reads the level");
+		return;
+	}
+
+	size_t moduleStrategies = 0, moduleLights = 0, lightsAfter = 0;
+
+	Expect(r, &moduleStrategies, &moduleLights);
+
+	unsigned const moduleKept = r.Generation();
+	size_t moduleSaved = 0, moduleChanged = 0;
+	host::SimpleObjectResult const moduleResult = host::SimpleObject_SaveAll(&r, &moduleSaved, &moduleChanged);
+
+	Expect(r, &moduleStrategies, &lightsAfter);
+	printf("%s with the lamp %s also a module: result %d, %u light changes before and %u after, saved %u of the %u written, %u rebuilds\n", name.c_str(), moduleName.c_str(),
+		(int)moduleResult, (unsigned)moduleLights, (unsigned)lightsAfter, (unsigned)moduleSaved, (unsigned)lampsSaved, r.Generation() - moduleKept);
+	Check(moduleResult != host::SimpleObjectResult::Done && moduleLights >= kLamps, name + " with a lamp that is also a module: the save stops at the lights' step, refused");
+	Check(LightsOwnWords(moduleResult, "module"), name + " with a lamp that is also a module: the refusal gives the light's own reason, not the strategy's (\"" +
+		host::SimpleObjectWords(moduleResult) + "\")");
+	Check(lampsSaved > moduleLights && moduleSaved == lampsSaved - moduleLights, name + " with a lamp that is also a module: the " + std::to_string(moduleLights) +
+		" objects listed for a light aren't counted as saved (" + std::to_string(moduleSaved) + " of the " + std::to_string(lampsSaved) + " written)");
+	Check(lightsAfter == moduleLights && r.Generation() == moduleKept, name + " with a lamp that is also a module: no light put in, and the level not made again");
+
+	// and the write of that lamp alone (SimpleObject_Write, which puts its light in at once): refused at its light, with the same reason
+	OpenLevelFile s;
+	host::SimpleObjectDraft lampDraft;
+	bool const lampRead = s.Open(path) == LevelOpenResult::Opened && s.ReplaceLevel(moduleLamp) == LevelOpenResult::Opened &&
+		host::SimpleObject_Read(&s, s.Level(), noStrategy[kLamps - 1].data(), &lampDraft) == host::SimpleObjectResult::Done;
+	host::SimpleObjectResult const lampAlone = lampRead ? host::SimpleObject_Write(&s, s.Level(), noStrategy[kLamps - 1].data(), lampDraft) : host::SimpleObjectResult::Done;
+
+	Check(lampRead && lampDraft.type == 16 && lampAlone != host::SimpleObjectResult::Done && LightsOwnWords(lampAlone, "module"),
+		name + ": the write of that lamp alone is refused at its light, with the light's own reason (\"" + host::SimpleObjectWords(lampAlone) + "\")");
+
+	// 5g. THE GAME'S LOADER REFUSES THE LIGHTS' REBUILD, the refusal a real level meets past about 42,900 objects: the level would pass the 2^18 chunks the editor takes
+	// (level_file.cpp MostChunks). 5b's level with as many renamed copies of a placed object that has its strategy and asks for no light as the loader still takes (found
+	// by halving), so only the lights' new chunks pass the limit. The save stops after every write; its words must say no light was changed, never that nothing was.
+	OpenLevelFile u, v;
+	std::string padName;
+	size_t lampStrategies = 0, lampLights = 0;
+
+	if (u.Open(path) == LevelOpenResult::Opened && u.ReplaceLevel(lamps) == LevelOpenResult::Opened && v.Open(path) == LevelOpenResult::Opened)
+	{
+		Expect(u, &lampStrategies, &lampLights);
+
+		for (size_t i = kLamps; i < noStrategy.size() && padName.empty(); i++)
+		{
+			Object_Chunk *const object = WithId(u, noStrategy[i]);
+			std::string const own = object && object->object_data.o_name ? object->object_data.o_name : "";
+			host::SimpleObjectDraft draft;
+			bool has = false;
+
+			KindOf(u, noStrategy[i], &has);
+
+			if (has && own.size() >= 7 && object->lookup_single_child("PLOBJLIT") == nullptr &&
+				host::SimpleObject_Read(&u, u.Level(), noStrategy[i].data(), &draft) == host::SimpleObjectResult::Done && draft.type != 16)
+			{
+				padName = own;
+			}
+		}
+	}
+
+	bool onlyChunks = true;
+	size_t const takes = !padName.empty() && lampStrategies == 0 ? MostCopiesTaken(u, padName, v, &onlyChunks) : 0;
+	bool const padOpen = takes > 0;
+	size_t const padPlaced = PlacedIds(v).size();
+	unsigned const padKept = v.Generation();
+	size_t padSaved = 0, padChanged = 0;
+	double const padStart = Now();
+	host::SimpleObjectResult const padResult = padOpen ? host::SimpleObject_SaveAll(&v, &padSaved, &padChanged) : host::SimpleObjectResult::Done;
+	double const padSeconds = Now() - padStart;
+
+	printf("%s with %u copies of %s (the most the loader takes): %u placed, %u light changes, result %d, saved %u, %u rebuilds, %.2f s\n", name.c_str(), (unsigned)takes,
+		padName.c_str(), (unsigned)padPlaced, (unsigned)lampLights, (int)padResult, (unsigned)padSaved, v.Generation() - padKept, padSeconds);
+	Check(padOpen && onlyChunks, name + ": 5b's level with " + std::to_string(takes) + " copies of " + padName + " is the most the loader takes; one more has too many chunks");
+	Check(padResult != host::SimpleObjectResult::Done && v.Generation() == padKept && lampLights >= kLamps,
+		name + " at the loader's limit: the save stops at the lights' step, and the level isn't made again (no light put in)");
+	Check(padPlaced > lampLights && padSaved == padPlaced - lampLights, name + " at the loader's limit: the " + std::to_string(lampLights) + " objects listed for a light aren't counted as saved (" +
+		std::to_string(padSaved) + " of the " + std::to_string(padPlaced) + " written)");
+	Check(LightsOwnWords(padResult, "the game would not take"), name + " at the loader's limit: the refusal says no light was changed, never that nothing was (\"" +
+		host::SimpleObjectWords(padResult) + "\")");
+
+	// 5h. THE GAME'S LOADER REFUSES THE NEW STRATEGIES' REBUILD PARTWAY (added 2026-12-07; a review of the first batch save: one refused object left every object
+	// unsaved, where the save of one object at a time kept those before it). The model with 9/10 of the most copies of 5a's object (no strategy) the loader takes: the
+	// level opens, but its new strategies pass the 2^18 chunks partway through the list. The save must keep the objects before the first one refused, in the level's
+	// order, and stop at exactly the object the save of one object at a time stops at: the one whose strategy alone the loader refuses.
+	OpenLevelFile w, x;
+	bool chunksOnly = true;
+	size_t const most = w.Open(path) == LevelOpenResult::Opened && x.Open(path) == LevelOpenResult::Opened ? MostCopiesTaken(w, copied, x, &chunksOnly) : 0;
+	size_t const nineTenths = most / 10 * 9;
+	std::vector<char> partway;
+	bool const partwayOpen = most > 0 && WithCopiesOf(w, copied.c_str(), nineTenths, true, &partway) && x.ReplaceLevel(partway) == LevelOpenResult::Opened;
+	std::vector<Id> const partwayIds = partwayOpen ? PlacedIds(x) : std::vector<Id>();
+	unsigned const partwayKept = x.Generation();
+	size_t partwaySaved = 0, partwayChanged = 0;
+	double const partwayStart = Now();
+	host::SimpleObjectResult const partwayResult = partwayOpen ? host::SimpleObject_SaveAll(&x, &partwaySaved, &partwayChanged) : host::SimpleObjectResult::Done;
+	double const partwaySeconds = Now() - partwayStart;
+	unsigned const partwayParts = x.Generation() - partwayKept;
+	std::vector<bool> const withStrategy = StrategiesOfPlaced(x);
+	size_t firstWithout = 0;
+
+	while (firstWithout < withStrategy.size() && withStrategy[firstWithout])
+	{
+		firstWithout++;
+	}
+
+	bool const inOrder = withStrategy.size() == partwayIds.size() && std::find(withStrategy.begin() + (std::ptrdiff_t)firstWithout, withStrategy.end(), true) == withStrategy.end();
+	// the next object, as the save of one object at a time would try it next (this changes the level when it is taken: nothing is checked on it after)
+	bool const nextRefused = partwaySaved < partwayIds.size() && host::AssignStrategy(&x, partwayIds[partwaySaved].data(), 62) == host::ObjectEditResult::LoaderRefused;
+	std::string const partwayWords = host::SimpleObjectWords(partwayResult);
+
+	printf("%s with %u copies of %s (9/10 of the %u the loader takes): %u placed, result %d, saved %u, %u parts made, %.2f s\n", name.c_str(), (unsigned)nineTenths, copied.c_str(),
+		(unsigned)most, (unsigned)partwayIds.size(), (int)partwayResult, (unsigned)partwaySaved, partwayParts, partwaySeconds);
+	Check(partwayOpen && chunksOnly, name + ": the model with " + std::to_string(nineTenths) + " copies of " + copied + " (9/10 of the " + std::to_string(most) + " the loader takes) is read");
+	Check(partwaySaved > 0 && partwaySaved < partwayIds.size(), name + " with the new strategies refused partway: the objects before the first one refused are saved (" +
+		std::to_string(partwaySaved) + " of " + std::to_string(partwayIds.size()) + ")");
+	Check(inOrder && firstWithout == partwaySaved, name + " with the new strategies refused partway: the ones saved are the first in the level's order, each with its simple object, "
+		"and none after them has one (" + std::to_string(firstWithout) + " with one)");
+	Check(nextRefused, name + " with the new strategies refused partway: the save stops at the object the save of one object at a time stops at (its strategy alone is refused)");
+	Check(partwayWords.find("would not take") != std::string::npos && partwayWords.find("nothing was changed") == std::string::npos,
+		name + " with the new strategies refused partway: the words say the game refused that object's strategy, never that nothing was changed (\"" + partwayWords + "\")");
+
+	// 5i. THE LIGHTS OF THE OBJECTS SAVED BEFORE THAT STOP (added 2026-12-07, a review of h). The save of one object at a time put an object's light in or took it out at
+	// that object's own write. h's level with the model's first placed object with no strategy (before every copy) given its simple object, a Type, and a light or none:
+	// - Type 1 with a light, which its Type takes out: the save stops where h's does, counts it as saved, and its light is out, as its own write takes it out. RED (the
+	//   code before): the stop returned before the lights' step, so it kept its light.
+	// - Type 16 ("Placed light") with no light, which its Type puts in (the review's case): the strategies made before the stop fill the level to the loader's limit, so
+	//   the light no longer fits. The save of one object at a time lit it first and stopped one object sooner; this save says the lights were refused (no light was
+	//   changed) and doesn't count it as saved (12,849 counted, measured 2026-12-07, against h's 12,850).
+	struct LampSave
+	{
+		bool ready = false, before = false, alone = false, after = false;   // the level made; the light as set; its write alone changes it; the light after the save
+		host::SimpleObjectResult result = host::SimpleObjectResult::BadCall;
+		size_t saved = 0, at = 0, placed = 0;
+	};
+	Id const lampId = noStrategy.empty() ? Id() : noStrategy[0];
+	auto const lampFirst = [&](int32_t type, bool lit) -> LampSave
+	{
+		LampSave got;
+		OpenLevelFile f, alone;
+		std::vector<unsigned char> const light = DefaultLight();
+		std::vector<char> level;
+
+		got.ready = partwayOpen && !noStrategy.empty() && f.Open(path) == LevelOpenResult::Opened && f.ReplaceLevel(partway) == LevelOpenResult::Opened &&
+			host::AssignStrategy(&f, lampId.data(), 62) == host::ObjectEditResult::Done && SetType(f, lampId, type) &&
+			(!lit || host::PutPlacedLight(&f, lampId.data(), light.data(), light.size()) == host::ObjectEditResult::Done) && f.BuildLevel(level) &&
+			f.ReplaceLevel(level) == LevelOpenResult::Opened && alone.Open(path) == LevelOpenResult::Opened && alone.ReplaceLevel(level) == LevelOpenResult::Opened;
+
+		Object_Chunk *const before = got.ready ? WithId(f, lampId) : nullptr;
+
+		got.before = before && (before->lookup_single_child("PLOBJLIT") != nullptr) == lit;
+
+		// the control: its write alone, the first write of the save of one object at a time, puts its light in or takes it out
+		host::SimpleObjectDraft draft;
+		bool const read = got.ready && host::SimpleObject_Read(&alone, alone.Level(), lampId.data(), &draft) == host::SimpleObjectResult::Done && draft.type == type;
+		Object_Chunk *const written = read && host::SimpleObject_Write(&alone, alone.Level(), lampId.data(), draft) == host::SimpleObjectResult::Done ? WithId(alone, lampId) : nullptr;
+
+		got.alone = written && (written->lookup_single_child("PLOBJLIT") != nullptr) != lit;
+
+		// the save
+		size_t changed = 0;
+
+		got.result = got.ready ? host::SimpleObject_SaveAll(&f, &got.saved, &changed) : host::SimpleObjectResult::BadCall;
+
+		std::vector<Id> const ids = got.ready ? PlacedIds(f) : std::vector<Id>();
+		Object_Chunk *const after = got.ready ? WithId(f, lampId) : nullptr;
+
+		got.placed = ids.size();
+		got.at = (size_t)(std::find(ids.begin(), ids.end(), lampId) - ids.begin());
+		got.after = after && after->lookup_single_child("PLOBJLIT") != nullptr;
+		return got;
+	};
+
+	LampSave const lampOut = lampFirst(1, true);
+
+	printf("%s with h's level and a lit object of Type 1 first: at place %u of %u, result %d, saved %u, lit after %d\n", name.c_str(), (unsigned)lampOut.at, (unsigned)lampOut.placed,
+		(int)lampOut.result, (unsigned)lampOut.saved, (int)lampOut.after);
+	Check(lampOut.ready && lampOut.before && lampOut.alone, name + " with h's level and a lit object of Type 1 first: it has a light, and its write alone (the save of one object at a "
+		"time) takes it out");
+	Check(lampOut.result == host::SimpleObjectResult::LoaderRefused && lampOut.at < lampOut.placed && lampOut.saved > lampOut.at, name + " with h's level and a lit object of Type 1 first: "
+		"the save is refused partway at a strategy, and that object (place " + std::to_string(lampOut.at) + ") is among the " + std::to_string(lampOut.saved) + " counted as saved");
+	Check(lampOut.ready && !lampOut.after, name + " with h's level and a lit object of Type 1 first: saved before the stop, its light is taken out");
+
+	LampSave const lampIn = lampFirst(16, false);
+
+	printf("%s with h's level and an unlit lamp first: at place %u of %u, result %d, saved %u, lit after %d\n", name.c_str(), (unsigned)lampIn.at, (unsigned)lampIn.placed,
+		(int)lampIn.result, (unsigned)lampIn.saved, (int)lampIn.after);
+	Check(lampIn.ready && lampIn.before && lampIn.alone, name + " with h's level and an unlit lamp first: it has no light, and its write alone (the save of one object at a time) puts it in");
+	Check(lampIn.result == host::SimpleObjectResult::LightLoaderRefused && !lampIn.after && lampIn.saved > 0, name + " with h's level and an unlit lamp first: the strategies made before "
+		"the stop leave no room for its light, so the save says the lights were refused, puts none in, and keeps the objects written (" + std::to_string(lampIn.saved) + " counted)");
 }
 
 // 6. The guess the save makes from an object's shape's file name (simple_object_edit.cpp Guess), on a level whose save makes some (Area52: simple objects of Type 0 and no
@@ -1060,6 +1581,55 @@ static void TestGuess(char const *path)
 		name + ": two shapes of one number (" + pair + "): the first's name, the bytes of the save of one object at a time");
 }
 
+// A whole file as text, or "" if it can't be read (every check on it then fails)
+static std::string FileText(char const *path)
+{
+	std::ifstream file(path, std::ios::binary);
+	std::ostringstream text;
+
+	text << file.rdbuf();
+	return text.str();
+}
+
+// 8. A REFUSED SAVE OF THE PLACED OBJECTS IS SAID ON THE SCREEN (see the top of this file). The refusal needs a level the editor can't be given from its menus (one
+// past about 42,900 objects, or 5f's made one), so the words are followed through the code, from the save to the status line.
+static void TestSaidOnTheScreen()
+{
+	std::string const editor = FileText("src/host/editor_main.cpp");
+	std::string const call = "SaveEveryPlacedShape();";
+	std::string const keep = "std::string const placedRefused = ";
+	size_t calls = 0, kept = 0;
+
+	for (size_t at = editor.find(call); at != std::string::npos; at = editor.find(call, at + 1))
+	{
+		calls++;
+		kept += at >= keep.size() && editor.compare(at - keep.size(), keep.size(), keep) == 0 ? 1 : 0;
+	}
+
+	Check(editor.find("\tLogString(refused.c_str());\n\treturn refused;\n}") != std::string::npos,
+		"the placed objects' save gives its refusal's words back as well as logging them (editor_main.cpp SaveEveryPlacedShape)");
+	Check(calls == 3 && kept == 3, "Object Placement's Exit and Save, and the test harness's save, all keep those words (" + std::to_string(kept) + " of " + std::to_string(calls) +
+		" calls)");
+	Check(editor.find("LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), ") != std::string::npos &&
+		editor.find("LeaveTheMode(placedRefused.c_str(), ") != std::string::npos,
+		"the Exit says them on the status line, with the save's words or alone when there was nothing to save (editor_main.cpp ExitTheMode)");
+	Check(editor.find("SaveTheCopy();\n\n\t\t\tif (!placedRefused.empty())\n\t\t\t{\n\t\t\t\tstatusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();") !=
+		std::string::npos, "the Save says them on the status line after its save (editor_main.cpp, the bar's Save)");
+
+	// the test harness's save (kHarnessSave, added 2026-12-07): the scenarios' save on Object Placement is the mapper's, every placed shape's save first and its refusal on
+	// the status line, both inside the harness's own case (before the next one)
+	size_t const harness = editor.find("\t\tcase kHarnessSave:\n");
+	size_t const harnessEnd = harness == std::string::npos ? std::string::npos : editor.find("\t\tcase ", harness + 1);
+	size_t const harnessCall = harness == std::string::npos ? std::string::npos : editor.find(keep + call, harness);
+	size_t const harnessCopy = harnessCall == std::string::npos ? std::string::npos : editor.find("SaveTheCopy();", harnessCall);
+	size_t const harnessSaid = harnessCopy == std::string::npos ? std::string::npos : editor.find("statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();", harnessCopy);
+
+	Check(harnessEnd != std::string::npos && harnessSaid != std::string::npos && harnessSaid < harnessEnd,
+		"the test harness's save runs the placed objects' save before its copy, and says a refusal on the status line (editor_main.cpp, case kHarnessSave)");
+	Check(editor.find("return refused.empty() || saved.empty() ? refused + saved : refused + \"; \" + saved;") != std::string::npos,
+		"the refusal comes first, so a line cut at the window's edge still shows it (editor_main.cpp AfterThePlacedSave)");
+}
+
 // 4. AssignStrategyMany on a level
 static void TestAssignMany(char const *path)
 {
@@ -1173,6 +1743,102 @@ static void TestAssignMany(char const *path)
 	Check(f.Generation() == kept && f.BuildLevel(now) && now == was, "the refusals changed nothing");
 }
 
+// 7. TWO NAMES OF ONE ID (see the top of this file). md5("hnpcmarine" + either) starts 7c bc 5e 95 b0 3a 25, and the ID keeps those 7 bytes
+static char const *const kTwinNames[2] = { "ibaJ6F4zG4", "LWFth2JH63" };
+
+static void TestTwinNames(char const *path)
+{
+	std::string const name = BaseName(path);
+	std::string const first = kTwinNames[0], second = kTwinNames[1];
+	std::string const both = first + " and " + second;
+	OpenLevelFile f;
+
+	if (f.Open(path) != LevelOpenResult::Opened || !f.Level())
+	{
+		Check(false, name + ": the model opens for two names of one ID");
+		return;
+	}
+
+	// 7a. a copy of the model's first placed object with no strategy and a name as long as the pair's, for each of the pair
+	std::string copied;
+
+	for (Id const &id : PlacedIds(f))
+	{
+		bool has = false;
+		Object_Chunk *const object = WithId(f, id);
+
+		KindOf(f, id, &has);
+
+		if (!has && object && NameOf(object).size() == first.size())
+		{
+			copied = NameOf(object);
+			break;
+		}
+	}
+
+	std::vector<char> image;
+
+	if (copied.empty() || !WithCopiesNamed(f, copied.c_str(), { first, second }, &image) || f.ReplaceLevel(image) != LevelOpenResult::Opened)
+	{
+		Check(false, name + ": copies of " + copied + " named " + both + " are made and read (" + std::to_string(image.size()) + " bytes)");
+		return;
+	}
+
+	Id idFirst = {}, idSecond = {};
+	size_t placeFirst = 0, placeSecond = 0;
+	bool const found = IdOfName(f, first, &idFirst, &placeFirst) && IdOfName(f, second, &idSecond, &placeSecond);
+	std::string shown;
+
+	for (uint8_t const byte : idFirst)
+	{
+		static char const hex[] = "0123456789abcdef";
+
+		shown += hex[byte >> 4];
+		shown += hex[byte & 15];
+	}
+
+	printf("%s with copies of %s named %s: IDs %s (places %u and %u)\n", name.c_str(), copied.c_str(), both.c_str(), idFirst == idSecond ? shown.c_str() : "not the same",
+		(unsigned)placeFirst, (unsigned)placeSecond);
+	Check(found && idFirst == idSecond && idFirst != Id{} && placeFirst < placeSecond, name + ": the loader gives " + both + " one ID, " + first +
+		" first in the level's list (the pair is one only under the RIFFNAME hnpcmarine)");
+
+	if (!found || idFirst != idSecond)
+	{
+		return;
+	}
+
+	Check(!ObjectHolds(f, first.c_str(), "AVPSTRAT") && !ObjectHolds(f, second.c_str(), "AVPSTRAT") && !ObjectHolds(f, first.c_str(), "PLOBJLIT") &&
+		!ObjectHolds(f, second.c_str(), "PLOBJLIT"), name + ": " + both + " start with no strategy and no light");
+
+	Id const id = idFirst;
+	OpenLevelFile g, h, k;
+
+	if (g.Open(path) != LevelOpenResult::Opened || g.ReplaceLevel(image) != LevelOpenResult::Opened || h.Open(path) != LevelOpenResult::Opened ||
+		h.ReplaceLevel(image) != LevelOpenResult::Opened || k.Open(path) != LevelOpenResult::Opened || k.ReplaceLevel(image) != LevelOpenResult::Opened)
+	{
+		Check(false, name + ": the level with " + both + " is read three more times");
+		return;
+	}
+
+	// 7b. the simple object for that ID: AssignStrategyMany against AssignStrategy alone
+	bool const many = host::AssignStrategyMany(&f, std::vector<Id>(1, id), 62, nullptr) == host::ObjectEditResult::Done;
+	bool const alone = host::AssignStrategy(&g, id.data(), 62) == host::ObjectEditResult::Done;
+
+	Check(many && alone && SameBytes(f, g), name + ": AssignStrategyMany of the ID that " + both + " share gives the bytes of AssignStrategy alone");
+	Check(ObjectHolds(f, first.c_str(), "AVPSTRAT") && !ObjectHolds(f, second.c_str(), "AVPSTRAT"), name + ": AssignStrategyMany gives the simple object to " + first +
+		", the first object of the ID, and not to " + second);
+
+	// 7c. a placed light for that ID: PutPlacedLightMany against PutPlacedLight alone
+	std::vector<unsigned char> const light = DefaultLight();
+	std::vector<host::PlacedLightChange> const put(1, host::PlacedLightChange{ id, true });
+	bool const lightMany = host::PutPlacedLightMany(&h, put, light.data(), light.size()) == host::ObjectEditResult::Done;
+	bool const lightAlone = host::PutPlacedLight(&k, id.data(), light.data(), light.size()) == host::ObjectEditResult::Done;
+
+	Check(lightMany && lightAlone && SameBytes(h, k), name + ": PutPlacedLightMany of the ID that " + both + " share gives the bytes of PutPlacedLight alone");
+	Check(ObjectHolds(h, first.c_str(), "PLOBJLIT") && !ObjectHolds(h, second.c_str(), "PLOBJLIT"), name + ": PutPlacedLightMany puts the light in " + first +
+		", the first object of the ID, and not in " + second);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 4)
@@ -1183,6 +1849,7 @@ int main(int argc, char **argv)
 
 	TestAssignMany(argv[1]);
 	TestGuess(argv[2]);
+	TestSaidOnTheScreen();
 
 	bool usedForCopy = false;
 	bool manyTested = false;
@@ -1194,6 +1861,7 @@ int main(int argc, char **argv)
 		if (_stricmp(BaseName(argv[a]).c_str(), kManyModel) == 0)
 		{
 			TestMany(argv[a]);
+			TestTwinNames(argv[a]);
 			manyTested = true;
 		}
 	}

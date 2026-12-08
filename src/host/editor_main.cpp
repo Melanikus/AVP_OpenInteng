@@ -591,7 +591,8 @@ static UINT const kHarnessSelectRow = WM_APP + 3;
 // answered only in a -picture run (nobody_watching.h) and ignored otherwise:
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
-// - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went);
+// - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went); on Object Placement every placed shape's save
+//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it);
 // - kHarnessScenarioState: one line, on the next frame drawn: the screen, the titles of the bars, the open prompt (its kPrompt number, 0 for none) and the status words. Every item and every save asks for it too.
 static UINT const kHarnessItem = WM_APP + 4;
 static UINT const kHarnessSave = WM_APP + 5;
@@ -3700,21 +3701,19 @@ static bool OnAPlacementScreen();
 
 // OBJECT PLACEMENT'S EXIT (0xa) AND SAVE (0xe) run every placed shape's save first (FUN_004d9af0 0x4d9d66 / 0x4d9eba: each object of the placement list, its +0xc = FUN_004e1f90; OP-130a), which also
 // gives an object of Type "Placed light" its default light and takes a light off any other Type (light-closeout-frost.md TB-L2): simple_object_edit.h SimpleObject_SaveAll. A refusal is said and
-// the Exit / Save goes on with the objects saved before it.
-static std::string placedSaveWords;
-
-static void SaveEveryPlacedShape()
+// the Exit / Save goes on with the objects saved before it. Gives the refusal's words, for the Exit and the Save to put on the status line (AfterThePlacedSave); "" when there was none.
+static std::string SaveEveryPlacedShape()
 {
 	if (!OnAPlacementScreen())
 	{
-		return;
+		return std::string();
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level())
 	{
-		return;
+		return std::string();
 	}
 
 	unsigned const generation = open->Generation();
@@ -3726,11 +3725,22 @@ static void SaveEveryPlacedShape()
 		LoadTheObjectListAgain();
 	}
 
-	if (result != host::SimpleObjectResult::Done)
+	if (result == host::SimpleObjectResult::Done)
 	{
-		placedSaveWords = std::string("The placed objects' save stopped after ") + std::to_string(saved) + ": " + host::SimpleObjectWords(result);
-		LogString(placedSaveWords.c_str());
+		return std::string();
 	}
+
+	std::string const refused = std::string("The placed objects' save stopped after ") + std::to_string(saved) + ": " + host::SimpleObjectWords(result);
+
+	LogString(refused.c_str());
+	return refused;
+}
+
+// The status line's words after the Exit's or the Save's own save: a refusal of the placed objects' save first (SaveEveryPlacedShape), so it is seen even when the line is cut at
+// the window's edge, then the save's own words (none when the Exit had nothing to save)
+static std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
+{
+	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
 }
 
 void ExitTheMode()
@@ -3760,7 +3770,7 @@ void ExitTheMode()
 
 	// OP-6: Object Placement's Exit saves every object (its block's place): the places Gravity moved them go into the level first, then every placed shape is saved
 	PlacementGravityFlush();
-	SaveEveryPlacedShape();
+	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
@@ -3809,11 +3819,11 @@ void ExitTheMode()
 	if (changed && !strategy)
 	{
 		SaveTheCopy();
-		LeaveTheMode(savedWords.c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+		LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
 		return;
 	}
 
-	LeaveTheMode("", !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+	LeaveTheMode(placedRefused.c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
 }
 
 // "Would you like to save first?": yes saves a copy and leaves, no leaves, anything else stays
@@ -7156,8 +7166,14 @@ void RunAction(int32_t id)
 		}
 		else
 		{
-			SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
+			std::string const placedRefused = SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
+
 			SaveTheCopy();
+
+			if (!placedRefused.empty())
+			{
+				statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
+			}
 		}
 	}
 
@@ -10035,7 +10051,17 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		case kHarnessSave:
 			if (NobodyWatching())
 			{
+				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
+				// refusal goes on the status line as theirs does
+				std::string const placedRefused = SaveEveryPlacedShape();
+
 				SaveTheCopy();
+
+				if (!placedRefused.empty())
+				{
+					statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+				}
+
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
 				// copy's full path ({copy}, {save1}, ...); the status line's copy of them has its path cut to the name (screen_names.h)
 				printf("AVP_OpenInteng: copy: %s\n", savedWords.c_str());
