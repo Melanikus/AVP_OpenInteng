@@ -2,7 +2,7 @@
 // other places an object may start in). Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". tracks_fields.h says what is here, and why these chunks have tables of their own.
 //
-// Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx 491deb22 (branch
+// Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx a26621c7 (branch
 // editor-dev-pin-491deb22 of the AvP repository); paths are under its 3dc folder. The labels are
 // the old editor's own words where it had them (vasquez-ui.md, sections 2.4 and 2.6, from the strings of Rebellion's editor); a field it
 // never labelled has the label "", which the panel skips, and its bytes are always kept. The old editor's starting values for a new track

@@ -1,7 +1,7 @@
 // The tables for the chunks the editor edits directly (not strategies): their fields, and the names of their bits and choices.
 // Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Every layout was read from the game's own reader at the editor's dev pin, AvPx commit 491deb22; paths are under its 3dc folder. The old
+// Every layout was read from the game's own reader at the editor's dev pin, AvPx commit a26621c7; paths are under its 3dc folder. The old
 // editor's limits come from a study of its program (fields-spec.md, "Lights and sounds in the old editor"). A light's starting
 // values in the old editor aren't known yet, so no light field claims one. A new sound's volume (127) is the only sound value
 // traced in the old editor; its ranges were only inferred, so they aren't claimed either.

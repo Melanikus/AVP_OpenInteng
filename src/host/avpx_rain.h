@@ -21,7 +21,7 @@
 //   level's rain is written. AvPx leaves out a version 2 intensity below 1 and holds one above kRainMostIntensity to it; so the editor keeps the first as it is
 //   (it is no rain AvPx makes), and shows the second held.
 //   AVPXRAIN version 3 (the owner, 2026-11-30: "Wind is same as rain, apply to all option but have a module setup", "30 degrees max"; AvPx reads it from AvP #329,
-//   dffb2c3c, avpx_data_rules.cpp RainRecordWhy): 96 bytes, version 2's fields at their places, then the module's WIND:
+//   426c092c, avpx_data_rules.cpp RainRecordWhy): 96 bytes, version 2's fields at their places, then the module's WIND:
 //     version (3), the object number, the 64-byte name, the intensity, then the way the wind blows TOWARD, in whole degrees from 0 to 359 (0 is +z, 90 is
 //     +x), then its lean, in whole degrees from straight down, from 0 to kRainMostLean (30). AvPx rains a direction or a lean past those straight down (the
 //     record kept, a line in its log); the editor keeps such a record as it is, unread, and leaves its module's rain as it is (RainRead::newer).
@@ -118,7 +118,7 @@ namespace host
 
 	char const *RainWords(RainResult result);
 
-	// A RECORD AvPx KEEPS (Frost's reading of the pin, fb1e9f4a, 12-01: RainRecordWhy, then TakeRain's object and box checks, projload.cpp 3788-3885; a record
+	// A RECORD AvPx KEEPS (Frost's reading of the pin, 0a1d3b49, 12-01: RainRecordWhy, then TakeRain's object and box checks, projload.cpp 3788-3885; a record
 	// counts as its number's only once it passed them all, so a later record of that number can still be the one): every record the editor reads, as read,
 	// and every version 3 it holds back, as AvPx rains it (straight down: windDirection 0, windLean 0). A version newer than AvPx reads is no such record
 	struct RainAsAvPx

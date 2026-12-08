@@ -1019,7 +1019,7 @@ static void SettersRefuseANullPayload()
 	      "a wrong value is still given the field's own reason when there is no payload");
 }
 
-// THE LIMITS THE PINNED LOADER ENFORCES ITSELF are Loader limits, each cited at the line of its check (AvPx 491deb22: chunk.hpp:488-545,
+// THE LIMITS THE PINNED LOADER ENFORCES ITSELF are Loader limits, each cited at the line of its check (AvPx a26621c7: chunk.hpp:488-545,
 // chunk_light.cpp:121-150 and :377, chunk_sound.cpp:55, avp_chunk.cpp:80, :309-320, :817-839 and :455). (Added 2026-11-14 by Melanikus (Vasquez).)
 static void OlderKindsFollowThePinnedLoader()
 {

@@ -883,7 +883,7 @@ static void TheWind()
 
 // THE RECORD THE GAME TAKES, AND THE WIND GIVEN ONLY TO IT (Frost's NIT 1 on acce9e99, Bishop's order 12-01: "make it change the record the game reads (the
 // first), and leave the other as it is, with words"). AvPx takes, for each number, the first record in file order that passes every check, its name its
-// module's included (Frost, from the pin fb1e9f4a: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
+// module's included (Frost, from the pin 0a1d3b49: projload.cpp TakeRain keeps a number in earlier only once its record passed them all); a version 3 whose
 // wind AvPx rains straight down is such a record (held back by the editor), a version 4 isn't. Two records for one module are hand-made or hostile (Tao 3).
 // Added 2026-12-01 by Melanikus (Vasquez)
 static void TheRecordTheGameTakes()

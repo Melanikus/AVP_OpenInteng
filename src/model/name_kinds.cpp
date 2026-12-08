@@ -1,8 +1,8 @@
 // The table of name kinds, and the one rule that checks a name's length. Written 2026-11-14 by Melanikus for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Every reader and every limit was read in the game's own code, first at AvPx 85704f7a (the name-use trace of 2026-11-14), and every
-// citation was moved on 2026-11-15 to the editor's dev pin, AvPx 491deb22, by the git diff between the two, and each cited line was then
+// Every reader and every limit was read in the game's own code, first at AvPx c8a5fc16 (the name-use trace of 2026-11-14), and every
+// citation was moved on 2026-11-15 to the editor's dev pin, AvPx a26621c7, by the git diff between the two, and each cited line was then
 // read again there. Paths are under the game's 3dc folder. A name's most bytes is the game's own, or the format's (a fixed field), or
 // the editor's: the pinned loader copies every name by its measured length and refuses none for being long. What the pinned loader does
 // refuse is a name the game needs that's empty or missing, and each such row says so (requiredLimit). tests/model_names_test.cpp checks

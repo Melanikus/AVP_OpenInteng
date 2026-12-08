@@ -4,10 +4,10 @@
 //
 // THE FILE IS HOSTILE: a mapper's WAV can come from anywhere, and once a map ships it, every player's game reads it. So the import refuses exactly what the game
 // refuses, IN THE SAME ORDER AND THE SAME WORDS, and then what Steam AvP's own reader can't play too:
-// - THE GAME'S RULES, 1 to 21: Drake's hardened reader, one list agreed with him for both (AvP game PR 2, drake-wavguard 813164b9: avpx/3dc/avp/win95/
+// - THE GAME'S RULES, 1 to 21: Drake's hardened reader, one list agreed with him for both (AvP game PR 2, drake-wavguard 9f7780c1: avpx/3dc/avp/win95/
 //   wav_chunks.h WavHeader_Read and WavFormat_Refusal; the game logs "sound: refused the WAV <name>: <reason>"). The first rule that fails gives the reason.
 //   The words are his, letter for letter; where the file's own number helps a mapper, it is added AFTER them in brackets, so the rule's words stay the same.
-//   DEBT: copied here because the editor's avpx pin (d5d44b97) is from before that PR; once the pin holds it, this calls WavFormat_Refusal instead.
+//   DEBT: copied here because the editor's avpx pin (0abe1734) is from before that PR; once the pin holds it, this calls WavFormat_Refusal instead.
 //   The chunks between the format and the sound are stepped over by their length ALONE, as the game's FindWavDataChunk steps and Rebellion's own reader
 //   does (Psndplat.c:1643-1655): neither steps the pad byte a WAV puts after a chunk of an odd length. So a file whose odd chunk has its pad is refused here as
 //   both games refuse it (rule 9: they find no data chunk), and one without the pad is taken as both take it. Stepping any other way would make the import
