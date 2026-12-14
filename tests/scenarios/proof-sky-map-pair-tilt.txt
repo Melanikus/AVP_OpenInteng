@@ -1,0 +1,69 @@
+# A proof (2026-12-14): A NEW BINARY LEANS 45 DEGREES, AND ONE GRIP LEANS THE PAIR. The ask, in the user's words as the team's order of that day
+# quotes them: "when I user adds a 2nd star I want the 1st one to make a 45 degree inclination orbit with the first one and I want a gizmo that
+# moves both star's orbital inclination (not the periapsis/apoapisis/not anything like that, just orbital inclination". Before, a second star added
+# put the pair flat in the planets' plane (inclination 0), and a star had no grip at all.
+# On a FRESH COLONY (genshd1, no AvPx data; Sky Map opens it with a draft of one star): a second star, the pair's orbits leaned 45 degrees out of
+# the planets' flat; a planet round the pair; then a star selected: its grips the inclination's alone (no periapsis, apoapsis, node's, axis or lean
+# grip). Dragged: both stars' orbits lean together, nothing else of theirs changes. Saved, and the saved file read by the game's own reader.
+# Pictures, for the eyes.
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field-has starproof draft: NEW SYSTEM: 1 bodies
+# the second star: a binary, its orbits leaned 45 degrees
+click-win 950 100 right
+wait 300
+click-popup 1
+wait 900
+state
+expect-status STAR 2 added: STAR 1 and STAR 2 are a binary
+expect-status their orbits leaned 45 degrees
+expect-field-has starproof draft: NEW SYSTEM: 2 bodies
+# a planet round the pair: the system is written, the planet the home
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 3 added round the binary
+picture 1
+# STAR 2 selected by a double click on its mark (a single click aims the ground view): its grips the inclination alone
+double-view 0.4722 0.2702
+wait 400
+state
+expect-field-has skyhandles orbit tilt
+expect-field-not-has skyhandles periapsis
+expect-field-not-has skyhandles apoapsis
+expect-field-not-has skyhandles axis
+expect-field-not-has skyhandles lean
+# the orbit camera nearer the selected star (A, held 10 times; 14 put the grip off the view on a slow pass): the pair's two circles, leaned against the planet's flat
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+wait 600
+state
+expect-field-has skyhandles orbit tilt
+picture 2
+# the pair's one grip dragged: both stars lean together
+drag-gizmo orbit tilt 0 40 hold
+state
+expect-field-has skydrag tilt: the pair's inclination
+picture 3
+release-gizmo
+wait 600
+state
+expect-status tilt dragged: the pair's inclination
+picture 4
+save-copy
+verify verify_star_system.exe {copy} 3

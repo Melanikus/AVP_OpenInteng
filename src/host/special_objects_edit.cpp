@@ -229,6 +229,16 @@ namespace host
 			return true;
 		}
 
+		// A sound's range as the game's reader holds it (FixSoundRange, chunk.hpp): the file's 4 bytes as a whole number with no sign,
+		// held to FarthestPlace, 2^24. These bytes are the file's, where a range past it is still the file's, and R-RIF-2 loads such a
+		// level, so it's held here as the game holds it. (Added 2026-12-12.)
+		uint32_t SoundRangeAsTheGameHolds(int32_t fromTheFile)
+		{
+			uint32_t const range = (uint32_t)fromTheFile;
+
+			return range > (1u << 24) ? (1u << 24) : range;
+		}
+
 		bool ReadSound(Bytes const &b, Span const &c, SpecialObject *o)
 		{
 			size_t const at = c.at + kHeadingBytes;
@@ -244,8 +254,8 @@ namespace host
 				o->place[i] = IntAt(b, at + (size_t)i * 4);
 			}
 
-			o->inner = IntAt(b, at + 12);
-			o->outer = IntAt(b, at + 16);
+			o->inner = (int32_t)SoundRangeAsTheGameHolds(IntAt(b, at + 12));
+			o->outer = (int32_t)SoundRangeAsTheGameHolds(IntAt(b, at + 16));
 			o->volume = IntAt(b, at + 20);
 			o->pitch = IntAt(b, at + 24);
 			o->soundFlags = IntAt(b, at + 28);
@@ -896,8 +906,8 @@ namespace host
 			return sound;
 		}
 
-		sound.inner = (uint32_t)IntAt(b, at);
-		sound.outer = (uint32_t)IntAt(b, at + 4);
+		sound.inner = SoundRangeAsTheGameHolds(IntAt(b, at));
+		sound.outer = SoundRangeAsTheGameHolds(IntAt(b, at + 4));
 		sound.volume = IntAt(b, at + 8);
 		sound.pitch = IntAt(b, at + 12);
 		sound.flags = IntAt(b, at + 16);

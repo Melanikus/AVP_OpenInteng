@@ -1,0 +1,21 @@
+# A proof (2026-12-09): SET PARENT -> SAVE -> REOPEN -> SAVE IS STABLE (the row asked for), with the EDITOR making the storage cube. The map is
+# the copy proof-set-parent-cage-first.txt saved on 25a9ec38 (Pboost3 set to follow Bag11 in the editor, then saved: the editor's own cube),
+# frozen as editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif (sha256 a61636a394b4aaeb...). Opened again: the open changes nothing
+# (levelchanged 0), and the frozen file reads caged with its one link. Saved: verify_level_same reads the save SAME as the frozen file but for the version
+# counters every save moves on, still caged, the same link. Saved once more: the two saves SAME.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+verify node -e "const c=require('crypto'),f=require('fs');process.exit(c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex').startsWith('a61636a394b4aaeb')?0:1)" "C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif"
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif caged 1
+verify verify_parents.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif 1 Pboost3@Bag11
+save-copy
+verify verify_level_same.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif {copy}
+verify verify_cage.exe {copy} caged 1
+verify verify_parents.exe {copy} 1 Pboost3@Bag11
+save-copy
+verify verify_level_same.exe {save1} {save2}
+verify verify_cage.exe {save2} caged 1

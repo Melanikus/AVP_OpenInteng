@@ -274,6 +274,69 @@ int main()
 			"a drag's millimetres as the file's units: over the scale; 0 for no scale or no number; held at the most");
 	}
 
+	printf("WHERE A NEW SURFACE LOOKS DOWN FOR ITS FLOOR (Tao 1)\n");
+	{
+		// Create's middle, 4 m ahead of the view, made whole as the place a line straight down starts from (WaterGizmo_LookDownFrom). Added 2026-12-06 for
+		// the AvP port. A view at the edge of what a whole number holds puts it 4 m past that, where making it whole is undefined: refused, nothing written
+		double const inWorld[3] = { 1000.7, 0.0, -2500.2 };
+		double const atTheEdge[3] = { (double)host::kPickMostPlace, 0.0, -(double)host::kPickMostPlace };
+		double const pastTheEdgeX[3] = { 2147483647.0 + 4000.0, 0.0, 0.0 };
+		double const pastTheEdgeZ[3] = { 0.0, 0.0, -2147483648.0 - 4000.0 };
+		double const pastTheWorld[3] = { (double)host::kPickMostPlace + 1.0, 0.0, 0.0 };
+		double const noNumber[3] = { std::numeric_limits<double>::quiet_NaN(), 0.0, 0.0 };
+		double const endless[3] = { 0.0, 0.0, std::numeric_limits<double>::infinity() };
+		int32_t at[3] = { 0, 0, 0 };
+
+		Check(host::WaterGizmo_LookDownFrom(inWorld, -2000, at) && at[0] == 1000 && at[1] == -2000 && at[2] == -2500,
+			"a middle in the world: its x and z made whole toward 0, at the view's height");
+		Check(host::WaterGizmo_LookDownFrom(atTheEdge, 7, at) && at[0] == host::kPickMostPlace && at[1] == 7 && at[2] == -host::kPickMostPlace,
+			"a middle at the edge of the world's own range: taken");
+
+		double const *const refused[] = { pastTheEdgeX, pastTheEdgeZ, pastTheWorld, noNumber, endless };
+		char const *const refusedWhy[] = { "4 m past the largest whole number, in x", "4 m past the smallest, in z", "a millimetre past the world's own range",
+			"no number at all", "endless" };
+
+		for (size_t i = 0; i < sizeof(refused) / sizeof(refused[0]); i++)
+		{
+			int32_t untouched[3] = { 11, 22, 33 };
+
+			Check(!host::WaterGizmo_LookDownFrom(refused[i], -2000, untouched) && untouched[0] == 11 && untouched[1] == 22 && untouched[2] == 33,
+				std::string("a middle ") + refusedWhy[i] + ": refused, and nothing written");
+		}
+	}
+
+	printf("NEVER ON ANOTHER ONE: 100 UNDER, INSIDE THE LEVEL\n");
+	{
+		// Create's rule (WaterGizmo_UnderTheOthers), added 2026-12-06 for the AvP port when it became a sum of its own. A new surface 4 m square at y 0; the
+		// others overlap it unless said; 100 apart. The level, when there is one, from y -5000 (its top: y is down) to 5000 (its bottom)
+		host::WaterSurface const made = Surface(-2000, -2000, 2000, 2000, 0);
+		int32_t y = 0, under = 0;
+
+		Check(host::WaterGizmo_UnderTheOthers(made, {}, 100, true, -5000, 5000, &y, &under) == host::WaterUnder::Made && y == 0 && under == -1,
+			"no other surface: made where it is");
+		Check(host::WaterGizmo_UnderTheOthers(made, { Surface(-1000, -1000, 1000, 1000, 30) }, 100, true, -5000, 5000, &y, &under) == host::WaterUnder::Made &&
+			y == 130 && under == 0, "one it overlaps, 30 under it: it goes 100 under that one");
+		Check(host::WaterGizmo_UnderTheOthers(made, { Surface(-1000, -1000, 1000, 1000, 100) }, 100, true, -5000, 5000, &y, &under) == host::WaterUnder::Made &&
+			y == 0 && under == -1, "one it overlaps, a whole 100 under it: left where it is");
+		Check(host::WaterGizmo_UnderTheOthers(made, { Surface(2000, -1000, 3000, 1000, 0) }, 100, true, -5000, 5000, &y, &under) == host::WaterUnder::Made &&
+			y == 0 && under == -1, "one beside it, only touching its side, at its height: left where it is");
+		Check(host::WaterGizmo_UnderTheOthers(made, { Surface(-1000, -1000, 1000, 1000, 150), Surface(-1000, -1000, 1000, 1000, 50) }, 100, true, -5000, 5000, &y,
+			&under) == host::WaterUnder::Made && y == 250 && under == 0, "two, 150 then 50 under it: under the 50 one first (to 150), then under the 150 one, 100 under that");
+		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, host::kWaterMostPlace - 50), { Surface(-1000, -1000, 1000, 1000, host::kWaterMostPlace -
+			40) }, 100, false, 0, 0, &y, &under) == host::WaterUnder::PastTheFarthest && y == host::kWaterMostPlace - 50 && under == 0,
+			"100 under one at the farthest place AvPx holds: refused, its height left");
+		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, 4950), { Surface(-1000, -1000, 1000, 1000, 4960) }, 100, true, -5000, 5000, &y,
+			&under) == host::WaterUnder::OutsideTheLevel && y == 5060 && under == 0, "100 under one at the level's bottom goes below the whole level: refused");
+		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, 4950), { Surface(-1000, -1000, 1000, 1000, 4960) }, 100, false, -5000, 5000, &y,
+			&under) == host::WaterUnder::Made && y == 5060 && under == 0, "the same with no level to hold it to: made");
+		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, 5000), {}, 100, true, -5000, 5000, &y, &under) == host::WaterUnder::Made && y == 5000,
+			"at the level's very bottom: inside it, made");
+		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, 5001), {}, 100, true, -5000, 5000, &y, &under) ==
+			host::WaterUnder::OutsideTheLevel, "a millimetre below the whole level, with no other: refused");
+		Check(host::WaterGizmo_UnderTheOthers(Surface(-2000, -2000, 2000, 2000, -5001), {}, 100, true, -5000, 5000, &y, &under) ==
+			host::WaterUnder::OutsideTheLevel, "a millimetre above the whole level: refused");
+	}
+
 	printf("THE PULL HOLDS (Tao 1)\n");
 	{
 		// Dietrich's red test (his d382d7e4, never handed), held to the world's +-2^24 as the card asks. A handle the level puts 16 km to the side
@@ -308,8 +371,8 @@ int main()
 
 	// THE CENTRE BALL OVER THE LEVEL (the owner, 2026-12-01: "the middle diamond drag should snap to the polygon's height+0.5m when dragged over geometry"; added by
 	// Melanikus (Vasquez)): WaterGizmo_SnapHeight, the height a dragged surface takes from what the mouse is over. y grows downwards; the camera stands at y -2000 over
-	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor since the owner's look
-	// (12-01, on 0.5 m: "Would make it a bit higher", his pick 1 m): the surface goes to y 0
+	// a floor at y 1000 (3 m below it), 4 m to the side of the hit; normals are 65536 long, as the game gives them. 1 m above the floor, a crouched marine's eye (view.cpp: his
+	// crouched top less 200; 0.5 m before 12-01, 1.2 m for a few minutes on 12-05): the surface goes to y 0
 	printf("The centre ball over the level:\n");
 	{
 		double const above[3] = { 0.0, -2000.0, 0.0 }, below[3] = { 0.0, 4000.0, 0.0 };
@@ -319,7 +382,7 @@ int main()
 		int32_t y = 12345;
 		bool held = true;
 
-		Check(host::kWaterSnapAbove == 1000, "the snap is 1 m above the floor (the owner's pick, 12-01)");
+		Check(host::kWaterSnapAbove == 1000, "the snap is 1 m above the floor, a crouched marine's eye");
 		Check(host::WaterGizmo_SnapHeight(true, hit, up, above, false, 0, 0, &y, &held) && y == 0 && !held,
 			"a module's floor straight up at y 1000: the surface goes to 0, 1 m above it (" + std::to_string(y) + ")");
 		y = 12345;

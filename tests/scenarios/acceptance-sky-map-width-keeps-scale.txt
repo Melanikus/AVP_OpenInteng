@@ -1,0 +1,66 @@
+# ACCEPTANCE (red first; 2026-12-12, his report: a moon's type changed, and the whole map was resized): at the true scale (F7) a body's width
+# never moves the system's scale. The scale fits the farthest any orbit takes a body from the middle (star_orbit_sums.cpp StarOrbit_TrueScale), and
+# it added half of every body's width too, so a wider moon or planet moved every orbit on the screen. A new look's width is too small against a
+# system's distances to see, so this takes a width the form takes and the game reads: a moon put far out from its planet (20,000 thousand km),
+# then only its width made 39,000,000 km (the reader lets a body be as wide as twice its closest point, less its parent's width). The planet's
+# place on the screen (starmarks, body 1's across) must not move. Each new body is the one selected (star_edit.cpp StarEdit_Add).
+# RED on exe-cache/06f199d4.exe: the planet moved toward the middle (the whole system drawn smaller).
+# Re-placed 2026-12-14: a level with no system opens on a sun held as a draft (9fd886f8), so there is no star to add first and nothing reads "none". And F7 and its "true scale" words are gone (9c2e77fc).
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+# a star (a draft), a planet round it (the home: the system is written into the level), and a moon round the planet
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 3 added round PLANET 2
+expect-field-has starproof NEW SYSTEM: 3 bodies
+# the moon put far out from its planet, 20,000 thousand km, its width as it was
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+form-field 2 20000
+form-field 3 20000
+click-button Ok
+wait 900
+state
+expect-status MOON 3: periapsis 384 to 20000 thousand km; apoapsis 384 to 20000 thousand km; save with Mode > Exit, Yes
+# the true scale, the clock at the system's start: the planet's place on the screen kept
+key Home
+wait 600
+state
+remember-number starmarks ;_1_
+picture 1
+# only the moon's width changed, to 39,000,000 km: the planet stays where it is on the screen
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+form-field 1 39000000
+click-button Ok
+wait 900
+state
+expect-status MOON 3: width 3474 to 39000000 km; save with Mode > Exit, Yes
+key Home
+wait 600
+state
+expect-number-moved starmarks ;_1_ 0 0
+picture 2

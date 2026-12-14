@@ -2,7 +2,7 @@
 // plan-all-stock-maps.md): it sets up the run's PRIVATE data copy, and afterwards checks what is on disk there. Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE LEVELS (avpx 0de2af86 3dc/avp/win95/frontend/env_info.cpp, MarineEpisodes, PredatorEpisodes, AlienEpisodes and RifNamesForEnvironments): the run changes the 22 levels of the
+// THE LEVELS (avpx e5c5aeb2 3dc/avp/win95/frontend/env_info.cpp, MarineEpisodes, PredatorEpisodes, AlienEpisodes and RifNamesForEnvironments): the run changes the 22 levels of the
 // Marine and Predator campaigns, and never the 10 of the Alien campaign. The list is written here from the game's table, NOT taken from the editor's, so a wrong list in the editor
 // fails. A level the data folder doesn't hold is the run's "missing" (Skipped): so a run on 3 of the 22 is a data folder that holds only those 3.
 //

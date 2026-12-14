@@ -1,0 +1,50 @@
+# PROOF (2026-12-14): THE GROUND INSET'S GROUND ON OR OFF, so a ship as the home can look down. Asked that day: "when on ship we show the compass ribbon but no
+# ground so you can look down (as ships may have glass windows on the bottom/every side)". ground_proof_view.h GroundInset_SetGround; the harness's
+# inset-ground verb stands in for the ship home's own call, which is not in the editor yet.
+# His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...), the clock held at the system's start (Home).
+# 1. STAR 1 selected, Esc: the inset looks free; two drags down turn it to look 60 degrees below the horizon: all ground (the earth colour 544a3f fills the middle of the box).
+# 2. inset-ground off: no ground, the same view shows the sky under the horizon (the earth colour is gone from the box); the field insetground says off.
+# 3. inset-ground on: the ground is back.
+# RED on exe-cache/e27928a4.exe: the verb is unknown (no insetground field, nothing to turn off).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key Home
+wait 800
+double-view 0.5003 0.5000
+wait 800
+key Esc
+wait 500
+state
+expect-field insetground on
+drag-win 1469 230 1469 650
+wait 400
+drag-win 1469 230 1469 440
+wait 500
+state
+expect-field-has groundinset , free
+expect-field-has groundinset -60.
+# 1. ground on: the earth colour fills the middle of the box
+expect-colour picture 1300 300 300 200 544a3f 0.9 40
+picture 1
+# 2. ground off
+inset-ground off
+wait 500
+state
+expect-field insetground off
+expect-field-has groundinset , free
+expect-colour-at-most picture 1300 300 300 200 544a3f 0.05 40
+picture 2
+# 3. ground on again
+inset-ground on
+wait 500
+state
+expect-field insetground on
+expect-colour picture 1300 300 300 200 544a3f 0.9 40
+picture 3

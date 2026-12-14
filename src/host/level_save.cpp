@@ -239,7 +239,8 @@ namespace host
 
 		if (written != LevelSaveResult::Saved)
 		{
-			*why = Reason(written == LevelSaveResult::NothingOpen ? "the level could not be written (the level held is not paired with its bytes)" :
+			*why = written == LevelSaveResult::FileTransformRefused ? "not saved: " + open->FileTransformWords() :   // the storage cube (avpx_cage.h)
+			       Reason(written == LevelSaveResult::NothingOpen ? "the level could not be written (the level held is not paired with its bytes)" :
 			              written == LevelSaveResult::GameWouldRefuse ? "the level could not be written (the game's loader refused it)" :
 			              "the level could not be written", temporary);
 			DeleteFileA(temporary.c_str());

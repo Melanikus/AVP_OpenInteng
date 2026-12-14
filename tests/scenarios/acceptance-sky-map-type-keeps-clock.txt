@@ -1,0 +1,136 @@
+# ACCEPTANCE (red first; 2026-12-12, his answer on the scale report: after a moon's type change "Everything moved", the whole system, not only the
+# moon). The lead tried here: a record written puts Sky Map's own clock back to the system's start, because the view reads the record again on the
+# level's new generation (star_proof_view.cpp ReadTheRecord: eighths, clockAdded and clockPlaying all set to 0). A star, a planet and a moon (the
+# system written into the level, so the game has it on its sky), then the clock set three ways, and after each the moon's type changed with Ok:
+# 1) the clock held by the harness's own step (sky-clock-eighths 12: 12 eighths of the first body's turn, and the first body here is the star,
+#    which doesn't go round, so the clock is held at the system's start, 0);
+# 2) the clock played 1.5 seconds with P and stopped with O, as he steps it;
+# 3) the clock playing with P through the Ok: it must play on after the Ok.
+# RED on exe-cache/06f199d4.exe: 1) and 2) green (2) at 2.2 system hours on); 3) the clock stopped at the Ok, 1000 before and after the wait.
+# In 1) and 2) every body's place on the screen (starmarks: the squeezed view, where every half is by kind, so the whole line), the clock
+# (starproof), the camera and the ground inset must be as they were before the Ok. Each new body is the one selected (star_edit.cpp StarEdit_Add).
+# THE CLOCK KEYS SINCE 2026-12-14 (StarProof_ClockPress): from stopped, P plays at 1 second a second, P again 1 minute, P again 1 hour a
+# second; O from stopped plays back; the other key stops. So "played at 1 hour a second" is P three times.
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field starproof none
+# a star (a draft), a planet round it (the system is written into the level), and a moon round the planet
+click-win 950 100 right
+wait 300
+click-popup 1
+wait 600
+state
+expect-status STAR 1 added, standing at the system's middle
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 3 added round PLANET 2
+expect-field-has starproof NEW SYSTEM: 3 bodies
+expect-field-has starproof squeezed
+# 1) the clock held at the system's start (12 eighths of the star's turn, which is none): the places, the clock, the camera and the inset remembered
+sky-clock-eighths 12
+wait 600
+state
+expect-field-has starproof , held
+remember-field starmarks
+remember-field starproof
+remember-field camera
+remember-field groundinset
+picture 1
+# the moon's type changed: every body where it was, the clock where it was
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+click-combo 1
+wait 300
+click-combo-row BIG AND ICY, AS GANYMEDE
+wait 300
+click-button Ok
+wait 900
+state
+expect-status MOON 3: ROCKY GREY, AS OUR MOON to BIG AND ICY, AS GANYMEDE; save with Mode > Exit, Yes
+expect-field-same starproof
+expect-field-same starmarks
+expect-field-same camera
+expect-field-same groundinset
+picture 2
+# 2) the clock played 1.5 seconds and stopped, as he steps it: then the moon's type changed again
+key P
+wait 150
+key P
+wait 150
+key P
+wait 1500
+key O
+wait 400
+state
+expect-status stopped, after
+remember-field starmarks
+remember-field starproof
+remember-field camera
+remember-field groundinset
+picture 3
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+click-combo 1
+wait 300
+click-combo-row ICE, AS EUROPA
+wait 300
+click-button Ok
+wait 900
+state
+expect-status MOON 3: BIG AND ICY, AS GANYMEDE to ICE, AS EUROPA; save with Mode > Exit, Yes
+expect-field-same starproof
+expect-field-same starmarks
+expect-field-same camera
+expect-field-same groundinset
+picture 4
+# 3) the clock playing through the Ok: after it, the clock goes on (its hundredths move in 1.5 seconds at 1 hour a second)
+key P
+wait 150
+key P
+wait 150
+key P
+wait 600
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+click-combo 1
+wait 300
+click-combo-row VOLCANIC, AS IO
+wait 300
+click-button Ok
+wait 900
+state
+expect-status MOON 3: ICE, AS EUROPA to VOLCANIC, AS IO; save with Mode > Exit, Yes
+remember-field starproof
+wait 1500
+state
+expect-field-changed starproof
+picture 5
+key O
+wait 400
+state

@@ -32,6 +32,10 @@ void ViewToggles_SetModuleWire(bool on);
 // Polygon white and lit (FUN_0046db20), Filled polyline the hidden-line look (FUN_0046dae0). Set each frame.
 void ViewToggles_SetScreenNoTextures(bool on);
 
+// Strategy Data is the screen now (editor_main.cpp ScreenLookPass; its No Textures is told apart by ViewToggles_SetPaintWhite): where AvPx
+// lighting works (view_toggles.h, AVPX LIGHTING). Set each frame. (Added 2026-12-06 for AVP_OpenInteng.)
+void ViewToggles_SetStrategyData(bool on);
+
 // Module Linking's Mixed (inteng 0x4a, FUN_004c17a0 with DAT_00704380 set): every module drawn as lines, in inteng's Mixed colour 0xFF7E05 + 0xFB = orange (0xFF7F00), and the modules the editor tints
 // (the current one and the linked ones) drawn SOLID over them. Only meaningful in the Polyline draw mode; turning it off puts the lines' own colour back.
 void ViewToggles_SetMixed(bool on);

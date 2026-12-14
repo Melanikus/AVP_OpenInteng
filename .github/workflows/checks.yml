@@ -104,6 +104,32 @@ jobs:
           fi
           echo "No declaration Snyk Code can't parse."
 
+      # Snyk Code joins C++ functions by NAME across the whole repository, so a function of ours with a Windows file call's name turns every
+      # one of the editor's calls of that Windows function into a call of ours. A test's "static bool ReadFile(char const *path, ...)" that
+      # opens the path made every Windows ReadFile in the editor a path traversal: 436 findings on 2026-11-29 and 482 on 2026-12-12, all in
+      # files the change never touched (a WriteFile did the same, 83, on 2026-11-27). This refuses a function DEFINED or declared with such a
+      # name; calling the Windows ones is fine. A definition has a type before its name on the same line ("static bool ReadFile(",
+      # "HANDLE Level::CreateFileW(", "template <typename T> bool CopyFile("), or starts a line with its name (its type on the line before).
+      # A call never has a type before it ("if (!ReadFile(", "ok = WriteFile(", "ReadFile(h, ...);"), and a line that starts with return,
+      # else or case is a call. Tried 2026-12-12 on 14 made-up definitions (all found) and 16 calls (none found), and on the editor at
+      # 79df12da: the 2 such functions, and nothing else, among its 767 lines that call or define one of these names.
+      - name: Fail on a function of ours named like a Windows file call
+        run: |
+          names='(ReadFile|WriteFile|CreateFile|DeleteFile|CopyFile|MoveFile)(A|W|Ex|ExA|ExW|2)?'
+          # a type: a name (std::vector<char> too) or a template's <...> alone; then spaces, a * or an &, or both
+          type='([A-Za-z_][A-Za-z0-9_:]*(<[^()]*>)?|<[^()]*>)'
+          gap='([[:space:]]+([*&]|\*\*)?[[:space:]]*|([*&]|\*\*)[[:space:]]*)'
+          files=('*.cpp' '*.h' '*.hpp' '*.c' '*.inc' ':!avpx')
+          found=$( (git grep -n -E "^[[:space:]]*(${type}${gap})+([A-Za-z_][A-Za-z0-9_]*::)?${names}[[:space:]]*\(" -- "${files[@]}" |
+            grep -v -E ':[0-9]+:[[:space:]]*(return|else|case|throw|new|delete|co_return|co_yield)[^A-Za-z0-9_]'
+            git grep -n -E "^${names}[[:space:]]*\(" -- "${files[@]}") || true)
+          if [ -n "$found" ]; then
+            echo "$found"
+            echo "::error::A function of ours is named like a Windows file call, and Snyk Code joins functions by name: give it a name of its own"
+            exit 1
+          fi
+          echo "No function of ours is named like a Windows file call."
+
       # Snyk Code also skips, without saying so, a file over about 1 MiB: src/host/editor_main.cpp was left out at 1,057,726 bytes (read at
       # 1,027,933), found 2026-11-17, twice. This fails at 900 KB, before Snyk would skip the file, and names it, so it's split in time.
       - name: Fail on a source file too big for Snyk Code to read
@@ -137,6 +163,7 @@ jobs:
 
       # The release's gate on AvPx's library scan of this pin (tools/sca-gate.ps1, release.yml's jobs sca and publish): its own test, on every
       # pull request, so a gate that went wrong is caught here and not on release day. It asks GitHub nothing and has no token in reach.
+      # The same test covers the gate on AvPx's RELEASE-BLOCKERS.md at the pin (release.yml's job sca), added 2026-12-06.
       - name: The release's gate on the pin's library scan refuses every run that does not prove it
         shell: pwsh
         run: ./tools/sca-gate-test.ps1

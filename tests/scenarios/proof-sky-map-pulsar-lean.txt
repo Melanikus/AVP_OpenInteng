@@ -1,0 +1,64 @@
+# A proof (2026-12-14): A PULSAR'S BEAM AXIS LEANED BY ITS OWN AXIS TILT. Its settings form's 8th number, "Pulsar: beam axis tilt, degrees" (the
+# record's axis tilt, -180 to 180), tips the line its beams spin about that much farther off the way to the map's world (sun_light.h SunSums::JetWay),
+# in the game's sky (the ground inset) and on Sky Map's ball alike; 0 is the look before, the very same numbers. On the far black hole and pulsar map
+# in layout 3 (HolePulsarFarLayout3.rif, sha256 043ad5a8..., a frozen copy; its pulsar's beams on, its axis tilt 0): the beams as they were, then
+# the PULSAR's form, its beam axis tilt 40, Ok; saved, and the saved file read by the game's own reader. Pictures, for the eyes.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 800
+state
+# re-placed 2026-12-14 on the scene's own camera (it works on Sky Map again since 5710ed43; this was placed on the orbit camera's view)
+expect-field-has starmarks 1 522 382
+double-view 0.5179 0.5240
+wait 400
+# the map's place moved to where the pulsar is up (Sky > Where on home: latitude 0, longitude 180, the pulsar 24 degrees over the horizon; at
+# the map's own -27.25, 122 it is 16 degrees under it), so the ground inset sees it
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 180
+click-button Ok
+wait 800
+state
+expect-status latitude 0, longitude 180
+picture 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+form-field 8 40
+click-button Ok
+wait 900
+state
+expect-status beam axis tilt 0 to 40
+picture 2
+save-copy
+verify verify_star_system.exe {copy} 4

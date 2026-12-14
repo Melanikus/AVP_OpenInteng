@@ -1,0 +1,44 @@
+# A proof (2026-12-09): AvP #430, THE EDITOR'S HALF. Object Placement > Create > Predator Pick-up (AvPx)... on the team's trolley map (an Area52
+# copy with no AvPx links). The list's Plasma Caster answers that its model isn't made yet; its Disc makes WPDISC1, a data tape of the game's own disc model
+# (avp_huds Disk.RIF), at the view, with its parent-none link (AvPxRules::kParentNone). Saved, the copy holds one link with no parent, and the disc in
+# the storage cube (verify_parents: the child's file place inside AVPXCAGE's box).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+# a weapon whose model waits for a choice at the look map (the plasma caster): said in words, nothing made
+click-bar Create > Predator Pick-up (AvPx)...
+wait 400
+state
+expect-dialog Predator Pick-up (AvPx): which weapon
+click-choice Plasma Caster
+wait 400
+state
+expect-status model isn't made yet
+# the disc: made at the view, current, AvPx only
+click-bar Create > Predator Pick-up (AvPx)...
+wait 400
+click-choice Disc
+wait 1500
+state
+expect-no-dialog
+expect-status 'WPDISC1', the Predator's disc
+# in the game's view at once, as Quick-create's objects are (OP-26c): its model drawn without a screen change
+expect-field inplay yes
+camera-orbit WPDISC1 30 25 1200
+wait 600
+picture 1
+# its right click says it is AvPx only
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: WPDISC1, AvPx only: placed by AvPx as the level starts
+picture 2
+key Esc
+wait 300
+# saved: one link with no parent, the disc in the storage cube
+save-copy
+verify verify_parents.exe {copy} 1 WPDISC1@none

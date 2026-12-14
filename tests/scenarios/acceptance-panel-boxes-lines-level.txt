@@ -1,0 +1,33 @@
+# THE PANELS' BOXES OVER A LEVEL DRAWN AS LINES (2026-12-09; his report: "when I left object placement mode I saw the menu background not
+# draw/weird", on MelPyth_hnpcmarine.RIF). That file's 15 pictures can't be loaded, so Construction draws its 161 polygons as white lines.
+# The bar's blue box and the Mode menu's blue box must still be drawn under their words: from the open, in Object Placement, and back in
+# Construction after Mode > Exit. Before the fix the Construction boxes were black (0.0000 of each box blue) and only the words showed.
+# Its control, the stock hnpcmarine.rif with its pictures: acceptance-panel-boxes-textured-level.txt.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/panel-boxes/MelPyth_hnpcmarine.RIF
+pictures on
+expect-status 15 of this level's pictures could not be loaded
+click-bar Mode
+wait 400
+picture 1
+expect-colour picture 400 2 500 26 0000ff 0.5 24
+expect-colour picture 40 34 130 200 0000ff 0.5 24
+key Esc
+wait 300
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 800
+click-bar Mode
+wait 400
+picture 2
+expect-colour picture 400 2 500 26 0000ff 0.5 24
+expect-colour picture 4 34 100 50 0000ff 0.5 24
+key Esc
+wait 300
+click-bar Mode > Exit
+expect-screen Construction
+wait 800
+click-bar Mode
+wait 400
+picture 3
+expect-colour picture 400 2 500 26 0000ff 0.5 24
+expect-colour picture 40 34 130 200 0000ff 0.5 24

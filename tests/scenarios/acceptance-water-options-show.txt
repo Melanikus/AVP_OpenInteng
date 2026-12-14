@@ -1,11 +1,17 @@
 # WATER OPTIONS (AvPx)'S SHOW SWITCH HIDES THE WATER, AND SHOWS IT AGAIN (the owner, 2026-12-01, through Bishop: the show and hide "Put it in Water Options too").
-# Vasquez's private Genshd1 with ONE water surface, seen as acceptance-water-ripples sees it (8 m above it and 8 m short of its middle, looking down at 45 degrees).
+# The private Genshd1 with ONE water surface, seen as acceptance-water-ripples sees it (8 m above it and 8 m short of its middle, looking down at 45 degrees).
 # watertiles is what AvPx's own draw put on the card this frame (Vasquez's water_look.h): above 0 with the surface in view and the switch ticked (the positive
 # control: the 0 below then means hidden, not never drawn); "tiles 0 sheets 0" unticked; above 0 again ticked.
 # RED on frost-water-pictures 77480722's exe alone (Vasquez's water drawing not in it): watertiles isn't there.
+# FOUR TICKS since 2026-12-05 (AVPXWATR layout 6's colour after the show switch: its picture, what is behind it, the tint, all ticked at
+# the defaults): the show switch is still the first (click-check 1). Updated 2026-12-05 for the AvP port.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-genshd1): the game's Genshd1 unpacked, plus one water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/pressorder/Genshd1.rif
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
 pictures on
 state
 expect-screen Object Placement
@@ -24,7 +30,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-dialog-checks on
+expect-dialog-checks on,on,on,on
 # ITS TICK BOX'S WORDS ARE DRAWN (a tick box draws only its box and its X, dialogs.cpp: its words are a label beside it, as every inteng window has them), and the
 # box is a tick box's own 12 x 12 (red: the words given to the box itself, never drawn, and the box drawn as a long empty frame; Bishop's order, 2026-12-01)
 expect-field-has dialoglabels Show every water surface and waterfall
@@ -63,7 +69,7 @@ click-bar Water Options (AvPx) > Water Options...
 wait 300
 state
 expect-dialog Water Options (AvPx)
-expect-dialog-checks off
+expect-dialog-checks off,on,on,on
 click-check 1
 wait 300
 state

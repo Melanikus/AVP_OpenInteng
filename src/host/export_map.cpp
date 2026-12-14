@@ -2,6 +2,8 @@
 // "AVP_OpenInteng's own code".
 #include "export_map.h"
 
+#include "avpx_cage.h"   // the storage cube: an exported map parks what follows a track object, as a save does
+
 #include <windows.h>
 #include <shlobj.h>   // SHGetFolderPathA: the user's Documents folder, for the status line's words
 
@@ -413,6 +415,26 @@ namespace host
 		{
 			statusWords = "Not exported: the level's bytes couldn't be built";
 			return;
+		}
+
+		// THE STORAGE CUBE (avpx_cage.h): an exported map is a player's file, so it is the same bytes for the file as a save's: the objects that follow a
+		// track object parked in the cage, or nothing exported, in its words
+		{
+			std::vector<char> caged;
+
+			switch (Cage_Put(image, &caged, &why))
+			{
+				case CageResult::Refused:
+					statusWords = ("Not exported: " + why).c_str();
+					return;
+
+				case CageResult::Changed:
+					image.swap(caged);
+					break;
+
+				case CageResult::Unchanged:
+					break;
+			}
 		}
 
 		std::vector<uint8_t> const levelBytes(image.begin(), image.end());

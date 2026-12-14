@@ -1,5 +1,6 @@
 // verify_shape_identities.cpp: makes, and checks, the table of src/host/shape_identity.h (what each stock outside shape IS, known by its SHA-256). Written
 // 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-09 for the AvP port: with the anchors, the old tools' package's own files that stand for a row with a green border are rows too.
 //
 // USAGE:
 //   verify_shape_identities make  <stock copy> [<anchor shape folder>]   prints the table (src/host/shape_identity_data.cpp's text) on its output, and
@@ -45,6 +46,8 @@
 #include "shape_extract_files.h"
 #include "shape_identity.h"
 #include "shape_import.h"
+#include "shape_resized.h"   // ShapeResized_SameSurface: a package file of the same surface as a stock row, its quads cut in triangles
+#include "shape_thumb.h"     // ShapeThumb_Read: each file read as the placement picker reads it, every count checked
 
 // the game's memory code (our_mem.cpp, for the decoder) calls these: here they only say what happened
 void avp_MessageBox(const char *message, int)
@@ -281,7 +284,26 @@ struct Made
 		ShapeIdentityPlacement placement = {};   // its commonest stock placement (shape_identity.h; Dietrich 2026-11-24)
 	};
 	std::vector<Row> rows;
+	std::vector<Row> packageRows;   // the old tools' package's own files, a list of their own (shape_identity.h kShapeIdentityPackageRows)
+	std::vector<std::string> packageStandsFor;   // for each package row: the stock row's file name it stands for (kShapeIdentityPackageOf) ...
+	std::vector<bool> packageSameSurface;        // ... and true when it is the same points with the quads cut in triangles, not the very geometry
 };
+
+// A row the placement picker draws with a green border: its new object is made as a game object (shape_identity.h ShapeIdentity_PlacedWith).
+// *with (when given): what that new object is made as.
+static bool TypedRow(Made::Row const &r, ShapePlacedWith *with = nullptr)
+{
+	ShapeIdentityRow const view = { r.sha256.c_str(), r.fileName.c_str(), r.kind.c_str(), r.evidence.c_str(), r.anchored, r.levels.c_str(), r.placement };
+	ShapePlacedWith own;
+
+	return ShapeIdentity_PlacedWith(&view, with ? with : &own);
+}
+
+// Modified 2026-12-11 for the AvP port: true when two new objects would be made the same (Type, ExtraData, mass, integrity and flags)
+static bool SamePlacing(ShapePlacedWith const &a, ShapePlacedWith const &b)
+{
+	return a.type == b.type && a.extra == b.extra && a.mass == b.mass && a.integrity == b.integrity && a.flags == b.flags;
+}
 
 // Everything "make" prints and "check" compares, from the copy (and the anchors, when given). False, with the reason on the error output, when it can't.
 static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made)
@@ -353,6 +375,8 @@ static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made
 
 	size_t anchored = 0, withKind = 0, disagreeing = 0;
 	std::map<std::string, std::set<std::string>> fileSums, geometrySums;   // per original name: its files' SHA-256s, and its geometries'
+	std::vector<std::string> wholeAnchorOf;   // each row's: the package file (small letters) its geometry is exactly, when a whole file of one shape; "" otherwise
+	std::vector<Bytes> fileOfRow;             // each row's extracted file (the package rows below compare with it)
 
 	for (ShapeExtractShape const &shape : shapes)
 	{
@@ -450,11 +474,13 @@ static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made
 		// ANCHORED: the geometry exactly that of Rebellion's own FILE it came from (shape.fileOf): its one shape, or for a part of a fragment file the very shape
 		// its object (the part's EXTOBJNM, the name before the '@' in the game's name) uses there
 		std::map<std::string, Bytes> const mine = GeometryOf(shape.file);
+		std::string wholeAnchor;
 
 		if (anchors)
 		{
 			Bytes raw, unpacked;
-			fs::path const file = *anchors / (shape.fileOf.empty() ? original : shape.fileOf);
+			std::string const anchorName = shape.fileOf.empty() ? original : shape.fileOf;
+			fs::path const file = *anchors / anchorName;
 			size_t const at = shape.givenName.find('@');
 			std::string const object = at == std::string::npos ? std::string() : shape.givenName.substr(0, at);
 
@@ -463,8 +489,12 @@ static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made
 				std::map<std::string, Bytes> const theirs = GeometryOf(unpacked, object);
 				row.anchored = !mine.empty() && mine.count("SHPRAWVT") == 1 && mine == theirs;
 				anchored += row.anchored ? 1 : 0;
+				wholeAnchor = row.anchored && object.empty() ? Lower(anchorName) : std::string();
 			}
 		}
+
+		wholeAnchorOf.push_back(wholeAnchor);
+		fileOfRow.push_back(Bytes(shape.file.begin(), shape.file.end()));
 
 		Bytes geometry;
 
@@ -477,6 +507,158 @@ static bool MakeTable(fs::path const &stock, fs::path const *anchors, Made *made
 		fileSums[original].insert(shape.sha256);
 		geometrySums[original].insert(ShapeExtract_Sha256(geometry));
 		made->rows.push_back(row);
+	}
+
+	// THE OLD TOOLS' PACKAGE KNOWN TOO (Modified 2026-12-09 for the AvP port, asked for as "know the package too"). Rebellion's own package of shape files (the anchors given
+	// here: the 'AvP Editing Tools v2.0' package's shape_rifs.zip, Fox 2000: 325 files, 322 of them RIF data files) may sit in <game>\Tools\shape_rifs, which the lookup order
+	// reads BEFORE <game>\shape_rifs, so the placement picker shows the package's file of a name, not Steam's, and a pickup with no row was unknown: sorted last,
+	// no green border. Each package file that stands for a row with a green border (shape_identity.h ShapeIdentity_PlacedWith: a pickup of the closed list, or
+	// furniture with its own stock placement) gets a row of its own, by the SHA-256 of its bytes as the editor reads them (ShapeImport_Read), with the kind and
+	// the stock placement of the row it stands for, and "Tools/shape_rifs" for its levels, in a LIST OF ITS OWN (kShapeIdentityPackageRows): it is no stock
+	// shape, so nothing that counts Steam's shapes (the first launch's missing count, the picker's stock pickups) ever counts it. Only its SHA-256 is held,
+	// never its bytes. No likeness is guessed: it
+	// stands for a row ONLY when
+	//   (1) it is the very file a stock row's geometry is exactly (that row anchored on it, a whole file of one shape; Smart.RIF is exactly smart_lockdown4's),
+	//       its own name's row first, and every such row of one kind (rows of two kinds: no row, and it is said); or
+	//   (2) no row's geometry is exactly it, and the stock row of its own name is the same surface (ShapeResized_SameSurface: the same points exactly, each of the
+	//       row's quads two of its triangles; the lead's ruling of 2026-12-09 on Miniamo, Skeeter and secpass, after a look at their pictures).
+	// A file that is neither gets no row: unknown, as before.
+	size_t packageExact = 0, packageSurface = 0, packageNone = 0;
+
+	if (anchors)
+	{
+		std::vector<fs::path> packageFiles;
+		std::error_code pe;
+
+		for (fs::directory_iterator it(*anchors, pe), end; !pe && it != end; it.increment(pe))
+		{
+			if (Lower(it->path().extension().string()) == ".rif" && fs::is_regular_file(fs::symlink_status(it->path(), pe)))
+			{
+				packageFiles.push_back(it->path());
+			}
+		}
+
+		std::sort(packageFiles.begin(), packageFiles.end(), [](fs::path const &x, fs::path const &y) { return Lower(x.filename().string()) < Lower(y.filename().string()); });
+
+		size_t const stockRows = made->rows.size();
+
+		for (fs::path const &file : packageFiles)
+		{
+			std::string const name = Lower(file.filename().string());
+			std::vector<char> bytes;
+			std::string kept;
+
+			if (ShapeImport_Read(anchors->string().c_str(), file.stem().string(), &bytes, &kept) != ShapeImportResult::Done)
+			{
+				continue;   // (the editor couldn't read it either: never a tile)
+			}
+
+			// (1) the very file of a stock row's geometry
+			std::vector<size_t> exact;
+
+			for (size_t k = 0; k < stockRows; k++)
+			{
+				if (wholeAnchorOf[k] == name && TypedRow(made->rows[k]))
+				{
+					exact.push_back(k);
+				}
+			}
+
+			size_t stands = stockRows;
+			std::string how;
+
+			if (!exact.empty())
+			{
+				bool oneKind = true;
+
+				for (size_t k : exact)
+				{
+					oneKind = oneKind && made->rows[k].kind == made->rows[exact[0]].kind;
+					stands = made->rows[k].fileName == name ? k : stands;
+				}
+
+				if (!oneKind)
+				{
+					fprintf(stderr, "package: %s is exactly the geometry of rows of two kinds: no row\n", name.c_str());
+					packageNone++;
+					continue;
+				}
+
+				// Modified 2026-12-11 for the AvP port: with no row of the file's own name among them, the rows must also make the same new object, or
+				// the order of the stock list would choose what the package file places: then no row either, the rows named
+				if (stands == stockRows)
+				{
+					ShapePlacedWith first, other;
+					bool samePlacing = TypedRow(made->rows[exact[0]], &first);
+					std::string rowNames;
+
+					for (size_t k : exact)
+					{
+						samePlacing = samePlacing && TypedRow(made->rows[k], &other) && SamePlacing(first, other);
+						rowNames += (rowNames.empty() ? "" : ", ") + made->rows[k].fileName;
+					}
+
+					if (!samePlacing)
+					{
+						fprintf(stderr, "package: %s is exactly the geometry of rows of one kind that place it differently (%s), none of its own name: no row\n",
+							name.c_str(), rowNames.c_str());
+						packageNone++;
+						continue;
+					}
+				}
+
+				stands = stands < stockRows ? stands : exact[0];
+				how = "its geometry exactly the stock row " + made->rows[stands].fileName + "'s";
+			}
+			else
+			{
+				// (2) the same surface as its own name's row
+				for (size_t k = 0; k < stockRows && stands == stockRows; k++)
+				{
+					host::ShapeThumbModel steam, package;
+					std::string why;
+
+					if (made->rows[k].fileName != name || !TypedRow(made->rows[k]))
+					{
+						continue;
+					}
+
+					if (ShapeThumb_Read(fileOfRow[k], &steam, &why) && ShapeThumb_Read(bytes, &package, &why) && ShapeResized_SameSurface(steam, package, &why))
+					{
+						stands = k;
+						how = "the same points as the stock row " + made->rows[k].fileName + "'s, its quads cut in triangles";
+					}
+					else
+					{
+						fprintf(stderr, "package: %s is not the stock row %s: %s\n", name.c_str(), made->rows[k].fileName.c_str(), why.c_str());
+					}
+				}
+			}
+
+			if (stands == stockRows)
+			{
+				continue;   // it stands for no row with a green border: unknown
+			}
+
+			Made::Row const &standsForRow = made->rows[stands];
+			Made::Row row;
+
+			row.sha256 = ShapeExtract_Sha256(bytes);
+			row.fileName = name;
+			row.kind = standsForRow.kind;
+			row.evidence = "the old tools' package's own file: " + how;
+			row.anchored = true;   // it IS one of Rebellion's own shape files
+			row.levels = "Tools/shape_rifs";
+			row.placement = standsForRow.placement;
+			made->packageRows.push_back(row);
+			made->packageStandsFor.push_back(standsForRow.fileName);
+			made->packageSameSurface.push_back(exact.empty());
+			packageExact += exact.empty() ? 0 : 1;
+			packageSurface += exact.empty() ? 1 : 0;
+		}
+
+		fprintf(stderr, "package: %zu rows (%zu the very file of a stock row's geometry, %zu the same surface as their own name's row), %zu refused\n",
+			packageExact + packageSurface, packageExact, packageSurface, packageNone);
 	}
 
 	size_t variedNames = 0, variedByGeometry = 0;
@@ -780,12 +962,13 @@ int main(int argc, char **argv)
 	{
 		// the table built into this program against the one made now, row by row
 		int wrong = 0;
-		bool const sameCounts = made.stock.size() == kShapeIdentityStockFileCount && made.rows.size() == kShapeIdentityRowCount;
+		bool const sameCounts = made.stock.size() == kShapeIdentityStockFileCount && made.rows.size() == kShapeIdentityRowCount &&
+			made.packageRows.size() == kShapeIdentityPackageRowCount;
 
 		if (!sameCounts)
 		{
-			printf("  FAILED  the table built in has %zu stock files and %zu rows; made now: %zu and %zu\n", kShapeIdentityStockFileCount, kShapeIdentityRowCount,
-				made.stock.size(), made.rows.size());
+			printf("  FAILED  the table built in has %zu stock files, %zu rows and %zu package rows; made now: %zu, %zu and %zu\n", kShapeIdentityStockFileCount,
+				kShapeIdentityRowCount, kShapeIdentityPackageRowCount, made.stock.size(), made.rows.size(), made.packageRows.size());
 			wrong++;
 		}
 
@@ -800,10 +983,9 @@ int main(int argc, char **argv)
 			}
 		}
 
-		for (size_t i = 0; sameCounts && i < made.rows.size(); i++)
+		// each row, the stock ones and then the package's, field by field
+		auto rowsAgree = [&wrong](char const *list, size_t i, ShapeIdentityRow const &r, Made::Row const &m)
 		{
-			ShapeIdentityRow const &r = kShapeIdentityRows[i];
-			Made::Row const &m = made.rows[i];
 			ShapeIdentityPlacement const &mp = m.placement, &rp = r.placement;
 			bool const samePlacement = mp.known == rp.known && mp.type == rp.type && mp.extra == rp.extra && mp.mass == rp.mass && mp.integrity == rp.integrity &&
 				mp.flags == rp.flags && mp.same == rp.same && mp.of == rp.of;
@@ -812,11 +994,30 @@ int main(int argc, char **argv)
 
 			if (!same && wrong++ < 5)
 			{
-				printf("  FAILED  row %zu: built in %s %s, made now %s %s\n", i, r.fileName, r.sha256, m.fileName.c_str(), m.sha256.c_str());
+				printf("  FAILED  %s %zu: built in %s %s, made now %s %s\n", list, i, r.fileName, r.sha256, m.fileName.c_str(), m.sha256.c_str());
+			}
+		};
+
+		for (size_t i = 0; sameCounts && i < made.rows.size(); i++)
+		{
+			rowsAgree("row", i, kShapeIdentityRows[i], made.rows[i]);
+		}
+
+		for (size_t i = 0; sameCounts && i < made.packageRows.size(); i++)
+		{
+			rowsAgree("package row", i, kShapeIdentityPackageRows[i], made.packageRows[i]);
+
+			ShapeIdentityPackageOf const &of = kShapeIdentityPackageOf[i];
+
+			if ((made.packageStandsFor[i] != of.standsFor || made.packageSameSurface[i] != of.sameSurface) && wrong++ < 5)
+			{
+				printf("  FAILED  package row %zu stands for: built in %s%s, made now %s%s\n", i, of.standsFor, of.sameSurface ? " (same surface)" : "",
+					made.packageStandsFor[i].c_str(), made.packageSameSurface[i] ? " (same surface)" : "");
 			}
 		}
 
-		printf("  %s  the table built in is the one the stock copy makes (%zu stock files, %zu rows)\n", wrong ? "FAILED" : "ok", made.stock.size(), made.rows.size());
+		printf("  %s  the table built in is the one the stock copy makes (%zu stock files, %zu rows, %zu package rows)\n", wrong ? "FAILED" : "ok", made.stock.size(),
+			made.rows.size(), made.packageRows.size());
 
 		// THE OWNER'S MEDPACK, end to end: medbox01 made from stock Derelict.RIF on its own (as the editor will, on a player's machine), hashed, and looked up
 		// in the table built in: it must be known, a health pickup, anchored on Rebellion's own medbox01.rif. The same file with one byte changed is UNKNOWN
@@ -899,6 +1100,12 @@ int main(int argc, char **argv)
 	Out(&text, "// and its commonest stock placement: known, Type, ExtraData, mass, integrity word, flags word, how many have that set, of how many of its kind.\n");
 	Out(&text, "// A RESCALED copy has no row (its points are the file's scaled, so it isn't the file: Bishop 2's ruling, 11-23): the names placed only rescaled, and\n");
 	Out(&text, "// parts such as office.rif's Game and Mousemat of offbits.rif (rescale 0.7), are unknown, so an object of one shows as unknown (Vasquez's question).\n");
+	Out(&text, "// THE PACKAGE ROWS, a list of their own, levels \"Tools/shape_rifs\" (2026-12-09, asked for as \"know the package too\"): files of Rebellion's old tools'\n");
+	Out(&text, "// package, never counted as stock shapes (only ShapeIdentity_Find reads them), the 'AvP\n");
+	Out(&text, "// Editing Tools v2.0' package's shape_rifs.zip (Fox, 2000; 325 files, 322 of them RIF data files), which a player may keep in <game>\\Tools\\shape_rifs, read before\n");
+	Out(&text, "// <game>\\shape_rifs. Each is keyed by the SHA-256 of the package file's own bytes and takes the kind and stock placement of the stock row it stands for,\n");
+	Out(&text, "// named in its evidence: the very file of that row's geometry, or the same surface (points exactly, quads cut in triangles). Only the SHA-256s are\n");
+	Out(&text, "// held here, never the package's bytes.\n");
 	Out(&text, "\n#include \"shape_identity.h\"\n\nnamespace host\n{\n\tShapeIdentityStockFile const kShapeIdentityStockFiles[] =\n\t{\n");
 
 	for (size_t i = 0; i < made.stock.size(); i++)
@@ -933,7 +1140,55 @@ int main(int argc, char **argv)
 			row.anchored ? "true" : "false", levels.c_str(), p.known ? "true" : "false", p.type, p.extra, p.mass, p.integrity, p.flags, p.same, p.of);
 	}
 
-	Out(&text, "\t};\n\n\tsize_t const kShapeIdentityRowCount = sizeof(kShapeIdentityRows) / sizeof(kShapeIdentityRows[0]);\n}\n");
+	Out(&text, "\t};\n\n\tsize_t const kShapeIdentityRowCount = sizeof(kShapeIdentityRows) / sizeof(kShapeIdentityRows[0]);\n\n");
+
+	// the package rows, after the stock ones (an array can't be empty in C++: with no package row, one empty row is written and the count says 0, so it is
+	// never read)
+	Out(&text, "\tShapeIdentityRow const kShapeIdentityPackageRows[] =\n\t{\n");
+
+	for (Made::Row const &row : made.packageRows)
+	{
+		std::string name, kind, evidence, levels;
+
+		if (!Quoted(row.fileName, &name) || !Quoted(row.kind, &kind) || !Quoted(row.evidence, &evidence) || !Quoted(row.levels, &levels))
+		{
+			fprintf(stderr, "FAILED: a package row has a letter a table can't hold: %s\n", row.fileName.c_str());
+			return 1;
+		}
+
+		ShapeIdentityPlacement const &p = row.placement;
+
+		Out(&text, "\t\t{ \"%s\", %s, %s, %s, %s, %s, { %s, %d, %d, %d, 0x%08xu, 0x%xu, %uu, %uu } },\n", row.sha256.c_str(), name.c_str(), kind.c_str(), evidence.c_str(),
+			row.anchored ? "true" : "false", levels.c_str(), p.known ? "true" : "false", p.type, p.extra, p.mass, p.integrity, p.flags, p.same, p.of);
+	}
+
+	Out(&text, made.packageRows.empty() ? "\t\t{ \"\", \"\", \"\", \"\", false, \"\", { false, 0, 0, 0, 0x00000000u, 0x0u, 0u, 0u } },\n\t};\n\n"
+		"\tsize_t const kShapeIdentityPackageRowCount = 0;\n\n" :
+		"\t};\n\n\tsize_t const kShapeIdentityPackageRowCount = sizeof(kShapeIdentityPackageRows) / sizeof(kShapeIdentityPackageRows[0]);\n\n");
+
+	// what each package row stands for, in the same order (one empty one with no package row, as above)
+	Out(&text, "\tShapeIdentityPackageOf const kShapeIdentityPackageOf[] =\n\t{\n");
+
+	for (size_t i = 0; i < made.packageRows.size(); i++)
+	{
+		std::string standsFor;
+
+		if (!Quoted(made.packageStandsFor[i], &standsFor))
+		{
+			fprintf(stderr, "FAILED: a package row's stock row has a letter a table can't hold: %s\n", made.packageStandsFor[i].c_str());
+			return 1;
+		}
+
+		Out(&text, "\t\t{ %s, %s },\n", standsFor.c_str(), made.packageSameSurface[i] ? "true" : "false");
+	}
+
+	Out(&text, made.packageRows.empty() ? "\t\t{ \"\", false },\n\t};\n\n" : "\t};\n\n");
+
+	// Modified 2026-12-11 for the AvP port: the two package lists are read by one index (shape_identity.cpp ShapeIdentity_PackageOf), so the
+	// compiler holds them to one length
+	Out(&text, "\t// the two package lists are read by one index (ShapeIdentity_PackageOf): one length, or this file doesn't build\n"
+		"\tstatic_assert(sizeof(kShapeIdentityPackageOf) / sizeof(kShapeIdentityPackageOf[0]) == sizeof(kShapeIdentityPackageRows) / sizeof(kShapeIdentityPackageRows[0]),\n"
+		"\t\t\"kShapeIdentityPackageOf has one entry for each package row\");\n}\n");
 	DWORD wrote = 0;
 	bool const written = WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), text.data(), (DWORD)text.size(), &wrote, nullptr) && wrote == text.size();
 	return written ? 0 : 1;

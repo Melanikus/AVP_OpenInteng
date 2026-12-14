@@ -7,7 +7,7 @@ reason.** A file left out with no reason here is a mistake, and so is one left i
 Nothing in `avpx/` is ever edited. What the files left out would have given the rest of the game is "the edge", in `src/host/`, and
 `docs/host-symbols.md` says what the editor gives in their place.
 
-**At the pin 7ac89c24** the game's project compiles 328 files, and the editor 290 of them. It leaves out these 38. To count them again: the
+**At the pin b26bf244** the game's project compiles 328 files, and the editor 290 of them. It leaves out these 38. To count them again: the
 `ClCompile` entries of `avpx/win32/VS2026/AvP.vcxproj`, against those under `avpx\` in `win32/VS2026/AVP_OpenInteng.vcxproj`, with the two
 lists' paths made alike.
 

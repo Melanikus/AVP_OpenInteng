@@ -1,7 +1,7 @@
 // level_view.cpp: opening a level and drawing it, the game's own way (level_view.h says why each part is as it is). Written 2026-11-14
 // by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Every call below is the game's own, in the game's own order, from avpx/3dc/avp/win95/winmain.cpp at the pin (85704f7a). Each step
+// Every call below is the game's own, in the game's own order, from avpx/3dc/avp/win95/winmain.cpp at the pin (c8a5fc16). Each step
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
@@ -503,8 +503,29 @@ void LevelView_InsetLines(const host::TrackLine *lines, size_t count)
 	R_SetEditorWorldLinesSlot(1, used ? converted.data() : nullptr, (int)used);
 }
 
+// Added 2026-12-08 (Sky Map's ground inset; level_view.h): the inset's triangles, the renderer's slot 1, converted as LevelView_WorldTriangles converts
+void LevelView_InsetTriangles(const LevelViewTriangle *triangles, size_t count)
+{
+	static std::vector<EditorWorldTriangle> converted;
+	size_t const used = triangles ? (count < 65536 ? count : 65536) : 0;
+
+	converted.resize(used);
+
+	for (size_t i = 0; i < used; i++)
+	{
+		converted[i].x0 = triangles[i].a[0]; converted[i].y0 = triangles[i].a[1]; converted[i].z0 = triangles[i].a[2];
+		converted[i].x1 = triangles[i].b[0]; converted[i].y1 = triangles[i].b[1]; converted[i].z1 = triangles[i].b[2];
+		converted[i].x2 = triangles[i].c[0]; converted[i].y2 = triangles[i].c[1]; converted[i].z2 = triangles[i].c[2];
+		converted[i].colour = triangles[i].colour;
+		converted[i].group = -1;   // the inset's are never counted in an occlusion group
+	}
+
+	R_SetEditorWorldTrianglesSlot(1, used ? converted.data() : nullptr, (int)used);
+}
+
 void LevelView_WorldTriangles(const LevelViewTriangle *triangles, size_t count)
 {
+	static_assert(kLevelViewSolidGroup == kEditorSolidGroup, "the game's solid group");
 	// the hook takes 65536 (avpx editor-world-triangles); the numbers are kept in one vector that grows as needed
 	static std::vector<EditorWorldTriangle> converted;
 	size_t const used = triangles ? (count < 65536 ? count : 65536) : 0;
@@ -2063,10 +2084,13 @@ static std::vector<int32_t> ruleModules;
 static bool ruleEveryObject = false;
 static std::vector<int32_t> previewHidden;   // THE PLOT'S PREVIEW's own set (LevelView_HideForPreview)
 static bool previewHiding = false;
+static bool insetHidesTheLevel = false;      // the ground inset hides the whole level in its own drawing (LevelView_InsetHidesTheLevel)
 static bool insetOn = false;                 // THE PLOT'S PREVIEW's INSET (LevelView_Inset): asked for this frame
 static FlyCamera insetCamera = {};
 static int insetBox[4] = { 0, 0, 0, 0 };
 static bool insetDrawing = false;            // the inset's own view is being drawn: the preview's hidden set counts only then (PutTheHiddenBlocks)
+char const *D3D_BackdropWay();   // avpx d3d_render.cpp (its header needs Direct3D's): what the last backdrop did, in words
+static std::string mainBackdropWay = "not drawn yet", insetBackdropWay = "not drawn yet";   // LevelView_BackdropWays
 static bool insetDrawn = false;              // the last frame drew it (LevelView_InsetDrawn)
 static double insetMs = 0.0;                 // and how long it took to make (LevelView_InsetMs)
 
@@ -2097,12 +2121,19 @@ void LevelView_HideForPreview(const int32_t *shownModules, size_t count)
 
 void LevelView_Inset(bool on, const FlyCamera &camera, int boxLeft, int boxTop, int boxWidth, int boxHeight)
 {
-	insetOn = on && boxWidth >= 16 && boxHeight >= 12;   // (R_SetEditorMainViewport's own least box)
+	// the same boxes R_SetEditorMainViewport refuses: one starting left of or above the window, or under 16 by 12 (so a box the game won't draw is never
+	// counted as drawn here)
+	insetOn = on && boxLeft >= 0 && boxTop >= 0 && boxWidth >= 16 && boxHeight >= 12;
 	insetCamera = camera;
 	insetBox[0] = boxLeft;
 	insetBox[1] = boxTop;
 	insetBox[2] = boxWidth;
 	insetBox[3] = boxHeight;
+}
+
+void LevelView_InsetHidesTheLevel(bool on)
+{
+	insetHidesTheLevel = on;   // (level_view.h)
 }
 
 bool LevelView_InsetDrawn()
@@ -2230,6 +2261,96 @@ bool LevelView_ItemCorners(const LevelViewShapeOf &shape, std::vector<uint8_t> *
 		}
 
 		corners->push_back((uint8_t)count);
+	}
+
+	return true;
+}
+
+extern double local_scale;   // the level's scale (chunk_load.cpp): the game's points are the file's times this
+
+bool LevelView_ObjectShapeLines(const uint8_t objectId[8], uint32_t colour, size_t most, std::vector<host::TrackLine> *lines, int32_t maxAbs[3])
+{
+	if (!objectId || !lines || !maxAbs)
+	{
+		return false;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, objectId, sizeof(shape.objectId));
+
+	const DISPLAYBLOCK *const block = BlockOfShape(shape);
+	SHAPEHEADER *const header = block && block->ObShape >= 0 ? GetShapeData(block->ObShape) : nullptr;
+
+	if (!header || !header->points || !header->points[0] || !header->items || header->numpoints <= 0 || header->numpoints > (1 << 20) || header->numitems <= 0 ||
+		header->numitems > (1 << 20))
+	{
+		return false;
+	}
+
+	// The game's points are the file's times the level's scale (chunk_load.cpp, the shape's points): back to the file's units, the track's
+	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+	int const *const points = header->points[0];   // 3 ints a point
+	std::vector<uint64_t> sides;                    // each side once: its lower point number, then its higher
+
+	for (int j = 0; j < header->numitems; j++)
+	{
+		int const *const item = header->items[j];
+		int corner[5];
+		int count = 0;
+
+		// an item's corners are its point numbers from its fifth word, up to five, ended by -1 (LevelView_ItemCorners); one out of the shape's points leaves the item out
+		for (int k = 0; item && k < 5 && item[4 + k] != -1; k++)
+		{
+			if (item[4 + k] < 0 || item[4 + k] >= header->numpoints)
+			{
+				count = 0;
+				break;
+			}
+
+			corner[count++] = item[4 + k];
+		}
+
+		for (int e = 0; count >= 2 && e < count; e++)
+		{
+			int const a = corner[e], b = corner[(e + 1) % count];
+
+			if (a != b)
+			{
+				sides.push_back(((uint64_t)(uint32_t)(a < b ? a : b) << 32) | (uint64_t)(uint32_t)(a < b ? b : a));
+			}
+		}
+	}
+
+	std::sort(sides.begin(), sides.end());
+	sides.erase(std::unique(sides.begin(), sides.end()), sides.end());
+
+	// a point in the file's units, held to an int (a scale under 1 makes the numbers larger)
+	auto const fileUnits = [scale](int value) -> int32_t
+	{
+		double const unscaled = floor((double)value / scale + 0.5);
+
+		return unscaled > 2147483647.0 ? 2147483647 : (unscaled < -2147483647.0 ? -2147483647 : (int32_t)unscaled);
+	};
+
+	for (size_t i = 0, added = 0; i < sides.size() && added < most; i++, added++)
+	{
+		int const ends[2] = { (int)(sides[i] >> 32), (int)(sides[i] & 0xffffffffu) };
+		host::TrackLine line = {};
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			line.from[axis] = fileUnits(points[3 * ends[0] + axis]);
+			line.to[axis] = fileUnits(points[3 * ends[1] + axis]);
+
+			int32_t const farther = abs(line.from[axis]) > abs(line.to[axis]) ? abs(line.from[axis]) : abs(line.to[axis]);   // (held off -2^31, so abs is whole)
+
+			maxAbs[axis] = farther > maxAbs[axis] ? farther : maxAbs[axis];
+		}
+
+		line.colour = colour;
+		lines->push_back(line);
 	}
 
 	return true;
@@ -2369,7 +2490,8 @@ static void PutTheHiddenBlocks(const FlyCamera &camera)
 		}
 	}
 
-	R_SetEditorHiddenBlocks(hidden.data(), (int)hidden.size(), hideEveryObject || ruleEveryObject || (insetDrawing && previewHiding), hideEveryModule);
+	R_SetEditorHiddenBlocks(hidden.data(), (int)hidden.size(), hideEveryObject || ruleEveryObject || (insetDrawing && (previewHiding || insetHidesTheLevel)),
+		hideEveryModule || (insetDrawing && insetHidesTheLevel));   // (the ground inset's drawing hides the whole level)
 }
 
 // the live panes' drawing (LevelView_SetPanes), called inside LevelView_Draw between the level and the panels
@@ -2399,6 +2521,25 @@ static bool avpxWaterDrawn = false;
 void LevelView_SetAvPxWater(bool drawn)
 {
 	avpxWaterDrawn = drawn;
+}
+
+// THE LEVEL'S STARS (level_view.h): the game's own switch, which its backdrop reads every frame (d3d_render.cpp D3D_DrawBackdrop: the starfield when
+// it is set, else the clouds), and which the game sets only as a level is read (projload.cpp set_environment_properties, from AVPENVIR's stars bit)
+extern BOOL LevelHasStars;   // projload.cpp:156
+
+std::string LevelView_BackdropWays()
+{
+	return "main " + mainBackdropWay + "; inset " + insetBackdropWay;
+}
+
+bool LevelView_LevelHasStars()
+{
+	return LevelHasStars != 0;
+}
+
+void LevelView_TakeLevelStars(bool stars)
+{
+	LevelHasStars = stars ? TRUE : FALSE;
 }
 
 bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*addToFrame)(void *context), void *context)
@@ -2531,6 +2672,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 	}
 
 	AvpShowViews();
+	mainBackdropWay = D3D_BackdropWay();
 
 	// the main view's camera is this frame's now (Global_VDB_Ptr), and its world lines are drawn only below (the inset's flush, or the frame's last drawing): what is made
 	// from the camera is made now (LevelView_SetAfterEyes: the gizmo), so it is drawn with the camera it was made from
@@ -2573,6 +2715,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 		PutTheHiddenBlocks(insetCamera);
 		R_SetEditorMainViewport(true, insetBox[0], insetBox[1], insetBox[2], insetBox[3]);
 		AvpShowViews();
+		insetBackdropWay = D3D_BackdropWay();
 		R_SetEditorFinalLinesSlot(1);
 		insetDrawing = false;
 		insetDrawn = true;

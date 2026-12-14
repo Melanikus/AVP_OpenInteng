@@ -18,6 +18,9 @@
 //   4. the second object and its shape are gone.
 //  CASE 2, the second object's shape is shared, the first's is its own:
 //   5. the merge is done; the second's shape is still there for its other users, with its polygons, and the second object's name is off its list.
+//  CASE 5 (added 2026-12-12 for R-RIF-2): as CASE 3, on the level with that object's shape numbered 15,287,738, DM_Corridor's highest (a community map; the game
+//   takes shape numbers up to Max_File_Id_Num, 2^30 - 1, since that day): the first object's own new shape is numbered 15,287,739, and the game's loader takes
+//   the copy (RED with 65,535 written in shape_merge_edit.cpp: the merge refused, "the level's shape numbers leave no room").
 //  And the opened file is byte for byte what it was.
 
 #include <stdio.h>
@@ -187,6 +190,34 @@ static int32_t HighestShapeNumber(OpenLevelFile const &open)
 	}
 
 	return highest;
+}
+
+// Every shape header numbered `from`, and every object header that names that shape (OBJHEAD1's shape number, payload offset 56), given the number `to`
+// in a level's bytes, as a file could have them (CASE 5). Gives back how many headers were changed
+static size_t Renumber(std::vector<char> *image, int32_t from, int32_t to)
+{
+	size_t changed = 0;
+
+	for (size_t at = 0; at + 12 + 60 <= image->size(); at++)
+	{
+		bool const shape = memcmp(&(*image)[at], "SHPHEAD1", 8) == 0;
+		bool const object = memcmp(&(*image)[at], "OBJHEAD1", 8) == 0;
+		size_t const field = at + 12 + (shape ? 20 : 56);
+		int32_t number = 0;
+
+		if (shape || object)
+		{
+			memcpy(&number, &(*image)[field], sizeof(number));
+
+			if (number == from)
+			{
+				memcpy(&(*image)[field], &to, sizeof(to));
+				changed++;
+			}
+		}
+	}
+
+	return changed;
 }
 
 // The IDs of the objects a shape lists as its users
@@ -573,6 +604,66 @@ int main(int argc, char **argv)
 		}
 
 		DeleteFileA(copyPath.c_str());
+	}
+
+	// CASE 5 (see the top of this file): CASE 3 on the level with that object's shape numbered 15,287,738, so the first object's own new shape is 15,287,739
+	{
+		printf("CASE 5: an object and its copy, their shape numbered 15,287,738\n");
+
+		OpenLevelFile open;
+		std::vector<char> image;
+		Check(open.Open(levelPath.c_str()) == LevelOpenResult::Opened && open.BuildLevel(image), "the game's loader takes the level, and the editor pairs it");
+
+		if (!open.Level())
+		{
+			return 1;
+		}
+
+		// an object with a shape of its own that Merge Objects takes, as CASE 3 finds it
+		uint8_t first[8] = { 0 }, second[8] = { 0 };
+		int32_t own = -1;
+		{
+			List<Object_Chunk *> all;
+
+			open.Level()->list_objects(&all);
+
+			for (LIF<Object_Chunk *> each(&all); !each.done() && own < 0; each.next())
+			{
+				Shape_Chunk *const shape = each()->get_assoc_shape();
+
+				if (shape && !each()->lookup_single_child("MODULEDT") && !Refused(shape) && !shape->lookup_single_child("SHPEXTFL") && shape->list_assoc_objs().size() == 1)
+				{
+					memcpy(first, &each()->object_data.ID, 8);
+					own = ShapeNumberOfObject(open, each());
+				}
+			}
+		}
+
+		size_t const renumbered = own >= 0 ? Renumber(&image, own, 15287738) : 0;
+
+		Check(renumbered >= 2 && open.PutBackLevel(image) == LevelOpenResult::Opened, "the game's loader takes the level with that object's shape (" +
+			std::to_string(own) + ") numbered 15,287,738: " + std::to_string(renumbered) + " headers");
+		Check(ShapeNumberOfObject(open, ObjectWithId(open.Level(), first)) == 15287738 &&
+			host::CreateObjectLike(&open, first, "mergeFarCopy1", nullptr, second) == host::ObjectEditResult::Done, "the object is copied: the copy uses its shape");
+
+		std::string why;
+		int32_t const highest = HighestShapeNumber(open);
+		host::ShapeMergeEditResult const result = host::ShapeMergeEdit_Objects(&open, first, second, &why);
+
+		Check(highest == 15287738 && result == host::ShapeMergeEditResult::Done, "Merge Objects takes them, the level's highest shape number " +
+			std::to_string(highest) + ": " + host::ShapeMergeEditWords(result) + (why.empty() ? "" : " (" + why + ")"));
+
+		OpenLevelFile after;
+		std::string copyPath;
+
+		if (result == host::ShapeMergeEditResult::Done && SaveAndReload(&open, copyFolder, "merge-far.rif", &after, &copyPath))
+		{
+			Object_Chunk *const objectA = ObjectWithId(after.Level(), first);
+			int32_t const nowA = objectA ? ShapeNumberOfObject(after, objectA) : -1;
+
+			Check(nowA == 15287739, "the first object uses its own new shape, numbered 15,287,739, one past the highest: " + std::to_string(nowA));
+			DeleteFileA(copyPath.c_str());
+		}
 	}
 
 	std::vector<char> originalAfter;

@@ -1,0 +1,75 @@
+# A proof (2026-12-08): SET PARENT (AvPx) FOR A PLACED SOUND on Area52's trolley, the editor's side (avpx_parents.h: a placed sound, named in
+# its link by its name alone, as the game's SoundWithName finds it; its link's turn none, 0 0 0 1, the game moving only a sound's place). The map is the
+# custom copy of Area52 that proof-set-parent-trolley.txt uses (editor-scene-maps/set-parent/SetParentTrolley.rif; it holds no AvPx link): Bag11 (#348) is the
+# trolley, a track object, its pivot at 76842 10440 10320; the placed sound "s laundent" (ambie2.wav) stands at 74055 14613 13507 (its file place
+# 92569 18266 16884 times the level's scale 0.8), about 6 m from it, and no other sound has its name. A right click takes the placed object or the special
+# object whose centre is nearest the pointer on the screen, within 32 pixels, so the camera is put level with the sound, 2.5 m in front of it. In Object
+# Placement:
+#   1. a right click on the sound: "Sound: s laundent", Set Parent (AvPx)..., the list of the track objects; Bag11 chosen: the sound follows it; saved and
+#      read back as the game reads it (verify_parents: the sound found by its name among the level's sounds, its turn none): one link
+#   2. the sound again: "Sound: s laundent, follows Bag11" offers Clear Parent; cleared; saved and read back: no link
+#   3. Pick: Set Parent again by a left click on Bag11's pivot in the 3D view; saved and read back: one link
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# 1. the sound, mid-view: the camera level with it, 2.5 m in front, looking along z
+camera 74055 14613 11007 0
+camera-look 0 0
+wait 600
+picture 1
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Selected: s laundent
+expect-dialog Sound: s laundent
+expect-dialog-rows Quick-create Lists...|Set Parent (AvPx)...
+picture 2
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+expect-field-has dialogrows Bag11 #348
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status (a placed sound) follows
+picture 3
+save-copy
+verify verify_parents.exe {copy} 1 s_laundent@Bag11
+# 2. the sound again: it follows Bag11, so Clear Parent is offered; cleared, saved, read back: no link
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Sound: s laundent, follows Bag11
+expect-dialog-rows Clear Parent (AvPx)|Quick-create Lists...|Set Parent (AvPx)...
+click-choice Clear Parent (AvPx)
+wait 800
+state
+expect-no-dialog
+expect-status no longer follows
+save-copy
+verify verify_parents.exe {copy} 0
+# 3. Pick: a left click on Bag11's pivot (the camera level with it, 3 m in front, looking along z); saved, read back: one link
+click-view 0.5 0.5 right
+wait 500
+expect-dialog Sound: s laundent
+click-choice Set Parent (AvPx)...
+wait 500
+click-choice (Pick it in the 3D view)
+wait 500
+state
+expect-status click the track object to follow
+camera 76842 10440 7320 0
+camera-look 0 0
+wait 600
+click-view 0.5 0.5
+wait 800
+state
+expect-no-dialog
+expect-status (a placed sound) follows
+picture 4
+save-copy
+verify verify_parents.exe {copy} 1 s_laundent@Bag11

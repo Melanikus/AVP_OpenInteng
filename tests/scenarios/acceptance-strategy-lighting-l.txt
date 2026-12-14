@@ -1,0 +1,59 @@
+# ACCEPTANCE (2026-12-06, asked for: AvPx lighting's three looks on Strategy Data > Normal, L stepping through them): L on Strategy Data's page 0 steps the
+# lighting's look (view_toggles.h, AVPX LIGHTING): As before, AvPx all lit, AvPx marks unlit, and the third press is back at the first picture. Inteng's page 0
+# reads no L (strategy-data.md S-58), but its Copy Strategy collector does (FUN_00526bf0 0x526f16, slot 0xd87a8c): there L EMPTIES the list of targets, and
+# Return ends the collection. L keeps that meaning there: during the collection it steps no look and deselects nothing, so Return copies to no one.
+# RED on any editor before the three looks: L's first press doesn't say "Lighting: AvPx, all lit".
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 800
+picture 1
+
+# L three times: the three looks, and back at the first picture
+key L
+expect-status Lighting: AvPx, all lit
+wait 800
+picture 2
+expect-pixels-changed-since 1 picture 0 0 1008 700 0.2
+key L
+expect-status Lighting: AvPx, marks unlit
+wait 800
+picture 3
+# nothing in this view is marked yet, so marks unlit is lit all over, the same as all lit
+expect-pixels-changed-since 1 picture 0 0 1008 700 0.5
+expect-pixels-same-since 2 picture 0 0 1008 700 0.05
+key L
+expect-status Lighting: as before (unlit)
+wait 800
+picture 4
+expect-pixels-same-since 1 picture 0 0 1008 700 0.05
+
+# the collection: APCmod gets a Door to copy (its form, Escape), then Copy Strategy, two targets picked, and L empties the list: Return copies to no one
+click-win 120 500
+expect-selected 1
+click-win 120 500 right
+click-popup 4
+expect-dialog Select Strategy
+click-button Door
+expect-dialog APCmod : Door
+key Esc
+wait 300
+expect-no-dialog
+click-win 120 500 right
+click-popup 2
+expect-status Select objects to copy to
+click-win 640 300
+click-win 640 130
+key L
+expect-status-not Lighting:
+expect-status-not Deselected all objects
+key Enter
+expect-no-dialog
+expect-status Copy Strategy: 0 object(s) got the strategy
+
+# and the look is still the first: the next L on page 0 is AvPx all lit again
+key L
+expect-status Lighting: AvPx, all lit

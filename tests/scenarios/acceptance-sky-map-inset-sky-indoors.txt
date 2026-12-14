@@ -1,0 +1,50 @@
+# THE GROUND INSET SHOWS THE HOME'S DAY SKY ON AN INDOOR LEVEL TOO (2026-12-14). His report, with a still of the inset all black but the sun's
+# dot: "why is the sky black on sun like planet and earth like atmosphere?", then "Changing atmospheres doesn't do anyhting anymore either".
+# His level as he saved it (Als-dm, 03:14, sha256 c170bea7...), a deathmatch level with no sky of its own: home PLANET 2 with air 13, ARGON (its
+# day sky 110 165 225), STAR 1 29.8 degrees high. The game paints the sky's colour behind a view only when a room with sky is seen
+# (d3d_render.cpp D3D_DrawBackdrop), and the inset's eye stood in a closed room: black on 811e1c01, 010b1e0c and 40df1ab6 alike (at 1250,300:
+# 5,3,1 / 5,3,1 / 1,0,0), while his XTRANDED was blue on the same builds. The inset hides the whole level, so it is all sky now.
+# 1. The inset's day sky (a patch away from the sun, top left of the box) is not black: it is ARGON's blue (nearly all of it within 40 of
+#    8cb9e3 in each colour; measured 1.000 on 99e9491b, 82bbd294 and 853ece49, the patch's mean 136-142, 179-185, 222-227).
+# 2. The home's air changed in its form (ARGON to SODIUM): the same patch is SODIUM's yellow (within 40 of ffcd68; measured 1.000 on the
+#    same three, mean 255, 204-209, 102-107). Measured by colour, not by brightness: blue and yellow are nearly as bright, so a brightness
+#    check (expect-pixels-changed-since, which counts a pixel only when its brightness moves by over 24) rode on where the clouds drifted
+#    (0.969 of the patch on 99e9491b in one run, 0.383 in another).
+# RED on exe-cache/40df1ab6.exe: steps 1 and 2 (black both times: 0.000 of the patch blue, then 0.000 yellow).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-c170bea7.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-c170bea7.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2500
+key O
+wait 1000
+state
+expect-field-has groundinset aimed STAR 1
+picture 1
+expect-colour-at-most picture 1200 250 120 80 000000 0.002 30
+expect-colour picture 1200 250 120 80 8cb9e3 0.9 40
+expect-field-has starmarks 1 750 247
+double-view 0.4207 0.3634
+wait 800
+state
+expect-field starselected 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 2's settings
+click-combo 2
+wait 300
+click-combo-row SODIUM
+wait 300
+click-button Ok
+wait 1500
+state
+expect-status PLANET 2: air
+picture 2
+expect-colour picture 1200 250 120 80 ffcd68 0.9 40

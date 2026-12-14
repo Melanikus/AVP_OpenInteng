@@ -1,0 +1,153 @@
+# PROOF (2026-12-14): A HAZY AIR'S SLIGHTEST HALO, AND THE CLOUDS GONE ROUND BY A WIND, in Sky Map's main view (the asks of that day, as the
+# team's lead relayed them: "Add "wind speed" so the texture rotates, if the air is foggy like we see from the ground add the slightest foggy
+# halo"). On the binary map (BinaryAirSodium, a frozen copy), THE INNER MOON (body 4, selected by a click on it) seen close from
+# its star's side, its air set in its settings form: TIO2-ZNO, the game's most hazy air (its shadeMore 0.55), DUST (0.35), and EARTH, a clear
+# air (0): a halo for the first two only. Then its wind, at the same clock: 0, then 2000 km/h, so only its clouds move between the two
+# pictures; a wind typed wrong is refused. Last, the clock played about three seconds (P, then O), for a wide look at where the bodies went.
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+state
+expect-field-has skywraps c1 512x256
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+# THE INNER MOON selected by a click on it, in the middle of the view
+click-win 504 364
+wait 600
+state
+expect-status THE INNER MOON selected
+# FOGGY: TIO2-ZNO
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+click-combo 2
+wait 300
+click-combo-row TIO2-ZNO
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: air VACUUM to TIO2-ZNO
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 1
+# FOGGY, LESS: DUST
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+click-combo 2
+wait 300
+click-combo-row DUST
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: air TIO2-ZNO to DUST
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 2
+# CLEAR: EARTH, no halo
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+click-combo 2
+wait 300
+click-combo-row EARTH
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: air DUST to EARTH
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 3
+# THE WIND at the same clock: none, then 2000 km/h (its default 150)
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+form-field 8 0
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: wind 150 to 0 km/h
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 4
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+form-field 8 2000
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: wind 0 to 2000 km/h
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 5
+# a wind typed wrong is refused and kept as it was (Tao 3: typed words are hostile)
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+form-field 8 2001
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: wind not changed
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+form-field 8 9x
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: wind not changed
+# THE CLOCK PLAYED: about three system hours (P plays one hour a second), then a wide look
+key P
+wait 3000
+key O
+wait 600
+state
+camera -800 0 42000 2048
+camera-look 0 0
+wait 1500
+state
+picture 6

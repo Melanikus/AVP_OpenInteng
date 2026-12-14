@@ -26,6 +26,8 @@
 #include "host_page_rules.h"
 #include "level_lists.h"
 #include "coop_menu.h"
+#include "command_line_word.h"
+#include "hudson_plan.h"
 #include <stdio.h>
 #include <string.h>
 #include "edge_stop.h"

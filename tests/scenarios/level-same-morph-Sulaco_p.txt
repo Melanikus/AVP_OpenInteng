@@ -1,4 +1,4 @@
-# TWO SAVES OF A LEVEL WITH TWO-FRAME MORPHS ARE THE SAME, THE MORPH FRAMES TOO (2026-11-18, avpx facfb49c): Sulaco_p has FRMMORPH chunks of two frames.
+# TWO SAVES OF A LEVEL WITH TWO-FRAME MORPHS ARE THE SAME, THE MORPH FRAMES TOO (2026-11-18, avpx 45cef3a7): Sulaco_p has FRMMORPH chunks of two frames.
 # What it checks and why: level-same-morph-Sulaco.txt.
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco_p.RIF
 pictures off

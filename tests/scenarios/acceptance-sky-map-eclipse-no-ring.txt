@@ -1,0 +1,23 @@
+# NO FAINT RING ON A BODY'S FACE ROUND THE SUN BEHIND IT (2026-12-14). His words, of the small ground view, on his Tools' 67052537 (which has
+# the spokes fix): "Therer is still the slightest faint circle/halo of the sun behind the planet". His level as he saved it at 05:12:50
+# (Als-dm, sha256 2b978b06...): the inset aimed at STAR 1, the giant (body 2) in front of it.
+# THE MEASURE: round the sun's middle (insetmarks 0, read just after the picture), the face over the sun's disc nearer than 6 pixels, and
+# each half pixel ring from 6 to 11 (the sun's drawn disc ends near 9, the body's edge is at 14; at 12, with the clouds over the face
+# (2026-12-14), the body's own soft rim already showed, 0.41 above it, when the sun's middle read a pixel nearer it, dev 4b4854dc). No ring is more than 0.3 of a step (of 255) above the face. Why 0.3:
+# on an even face the half pixel rings' means spread by up to 0.15 (2.92 to 3.00, measured on b14f3f55's still), so twice that is still
+# even; the ring he saw measured 0.68 above the face at this size, at 9 pixels (RED on exe-cache/67052537.exe, his Tools) and about 1.1 in his own still (144 by 122, at his size).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2500
+state
+expect-field-has groundinset aimed STAR 1
+expect-near insetmarks 0 1469 442 5
+expect-near insetmarks 2 1471 441 5
+picture 1
+expect-ring-even picture insetmarks 0 6 11 0.3

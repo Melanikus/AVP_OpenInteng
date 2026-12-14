@@ -10,7 +10,7 @@
 // time" into a place in the payload and refuse any place the game wouldn't read.
 //
 // WHERE THE FACTS COME FROM. Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx
-// 491deb22 (branch editor-dev-pin-491deb22 of the AvP repository); paths are under its 3dc folder (win95/chunk_object.cpp, which has the
+// a26621c7 (branch editor-dev-pin-491deb22 of the AvP repository); paths are under its 3dc folder (win95/chunk_object.cpp, which has the
 // readers, and win95/chunk_object.hpp, which has the layouts). Every limit here is one that loader has, so each is Limit::Loader.
 //
 // A level can come from anyone, so every function here reads the payload as hostile: a count from the file is measured against the bytes

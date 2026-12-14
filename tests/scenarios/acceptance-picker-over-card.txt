@@ -20,7 +20,7 @@ wait 400
 # ---- the picker with no current object: every tile drawn (23, one that can't be), no card
 item 0x32
 expect-field-has picker open
-wait-field picker drawn 22 20000
+wait-field picker drawn 25 20000
 expect-field-has fieldpanel none
 picture 1
 key Esc
@@ -37,7 +37,7 @@ expect-colour-at-most panels 860 40 140 240 202428 0.05 4
 # ---- the picker over the card: the card still there, and the scroll bar and the top right tile drawn exactly as without it
 item 0x32
 expect-field-has picker open
-wait-field picker drawn 22 20000
+wait-field picker drawn 25 20000
 expect-field-not-has fieldpanel none
 picture 3
 # the SCROLL BAR (opaque, x 884, y 76-556, inside the card's place) drawn exactly as without the card: the picker is over the card. The top right TILE is no
@@ -67,12 +67,12 @@ picture 5
 expect-colour panels 936 86 12 92 FFFFFF 0.05 40
 item 0x32
 expect-field-has picker open
-wait-field picker drawn 22 20000
+wait-field picker drawn 25 20000
 wait-field pickerpanedraw live 1 20000
 wait 1000
-# (the top right tile is EdEggfrg2 since the tiles are in order of kind, 2026-11-24; Fmvscreen, measured there in name order, is Invasion's rescaled copy, unknown,
+# (the top right tile is timdesk since the Predator's 3 pick-ups come first, AvP #430; EdEggfrg2 since the tiles are in order of kind, 2026-11-24; Fmvscreen, measured there in name order, is Invasion's rescaled copy, unknown,
 # later; with EdEggfrg2 there the strip measured the same: 0.2038 white with the card alone, 0.0000 with the picker open, frost-pickertouch-dbb45392-one)
-expect-field-has pickerboxes EdEggfrg2~854 84 96 96
+expect-field-has pickerboxes timdesk~854 84 96 96
 expect-number pickerpanedraw drawn 1 100000
 picture 6
 expect-colour-at-most panels 936 86 12 92 FFFFFF 0.001 40

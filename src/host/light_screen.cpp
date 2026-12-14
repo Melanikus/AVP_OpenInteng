@@ -36,6 +36,7 @@
 #include "light_edit.h"
 #include "light_paste.h"
 #include "light_intensities_edit.h"
+#include "avpx_parents.h"   // Set Parent (AvPx): a placed light that follows a track object is never baked where it was placed
 #include "light_state.h"
 #include "light_pick.h"
 #include "level_objects.h"
@@ -301,6 +302,26 @@ static size_t GiveTheViewTheseColours(std::vector<host::LitObject> const &lit)
 // Only the key F (lighting again) shows them.
 static std::string relitWords;
 
+// SET PARENT (AvPx; avpx_parents.h; added 2026-12-08): the placed lights whose object follows a track object, by its index and name. The
+// game lights such a light where its parent carries it and never prelights it, so neither the view nor Save intensities bakes it where it was placed
+static std::function<bool(int32_t, std::string const &)> PlacedLightsFollowing(OpenLevelFile *open)
+{
+	std::vector<host::ParentChildName> const children = host::Parents_Children(open);
+
+	return [children](int32_t index, std::string const &name)
+	{
+		for (host::ParentChildName const &one : children)
+		{
+			if (one.index == index && one.name == name)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	};
+}
+
 void RelightTheView()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -312,6 +333,8 @@ void RelightTheView()
 		relitWords = "view not re-lit: " + (open ? why : std::string("no level is open"));
 		return;
 	}
+
+	host::LightScene_LeavePlacedOut(&lights, PlacedLightsFollowing(open));
 
 	for (size_t i = 0; i < lights.lights.size(); i++)
 	{
@@ -329,7 +352,8 @@ static void SaveTheIntensities(bool toolsSave)
 {
 	host::SaveIntensitiesCounts counts;
 	std::vector<host::LitObject> written;
-	host::SaveIntensitiesResult const result = host::SaveIntensities(LevelObjects_OpenForEdit(), lightState, toolsSave, &counts, &written);
+	host::SaveIntensitiesResult const result = host::SaveIntensities(LevelObjects_OpenForEdit(), lightState, toolsSave, &counts, &written,
+		PlacedLightsFollowing(LevelObjects_OpenForEdit()));
 
 	if (result == host::SaveIntensitiesResult::Done)
 	{
@@ -338,7 +362,9 @@ static void SaveTheIntensities(bool toolsSave)
 		LoadTheObjectListAgain();
 		trackDirty = true;
 		lightWords = std::string("Intensities saved for the ") + (toolsSave ? "tools" : "game") + " (doors " + (lightState.DoorsClosed() ? "closed" : "open") + "): " + std::to_string(counts.written) + " modules, " +
-			std::to_string(counts.vertices) + " vertices, " + std::to_string(counts.lightsOff) + " lights off; Save a copy writes it to a file";
+			std::to_string(counts.vertices) + " vertices, " + std::to_string(counts.lightsOff) + " lights off" +
+			(counts.placedLeftOut ? ", " + std::to_string(counts.placedLeftOut) + " placed lights that follow a parent (AvPx) left out" : std::string()) +
+			"; Save a copy writes it to a file";
 	}
 	else
 	{

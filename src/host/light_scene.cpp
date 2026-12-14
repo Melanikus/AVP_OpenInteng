@@ -176,7 +176,12 @@ namespace host
 			{
 				auto const at = [&](size_t offset) { int32_t value = 0; memcpy(&value, bytes.data() + offset, 4); return value; };
 
-				marker.place[0] = at(4); marker.place[1] = at(8); marker.place[2] = at(12);
+				// held to 2^25 either way along each axis, as the game's reader holds a level light's place (FixPlace with FarthestLevelLight,
+				// chunk_light.cpp): these bytes are the file's, and R-RIF-2 loads a level with a light past it (added 2026-12-12)
+				for (size_t k = 0; k < 3; k++)
+				{
+					marker.place[k] = (std::min)((std::max)((double)at(4 + 4 * k), -33554432.0), 33554432.0);
+				}
 
 				for (size_t i = 0; i < 9; i++)
 				{
@@ -192,9 +197,43 @@ namespace host
 		return true;
 	}
 
+	size_t LightScene_LeavePlacedOut(LightSceneLights *lights, std::function<bool(int32_t index, std::string const &name)> const &leaveOut)
+	{
+		size_t const count = lights->placedLights.size();
+		size_t kept = 0, out = 0;
+
+		// the three lists go together; a scene whose lists don't (one made by hand) is left as it is
+		if (!leaveOut || lights->placedIndex.size() != count || lights->placedName.size() != count)
+		{
+			return 0;
+		}
+
+		for (size_t i = 0; i < count; i++)
+		{
+			if (leaveOut(lights->placedIndex[i], lights->placedName[i]))
+			{
+				out++;
+				continue;
+			}
+
+			lights->placedLights[kept] = lights->placedLights[i];
+			lights->placedIndex[kept] = lights->placedIndex[i];
+			lights->placedName[kept] = lights->placedName[i];
+			kept++;
+		}
+
+		lights->placedLights.resize(kept);
+		lights->placedIndex.resize(kept);
+		lights->placedName.resize(kept);
+		return out;
+	}
+
 	bool LightScene_ReadLights(OpenLevelFile *open, LightSceneLights *out, std::string *why)
 	{
 		out->lights.clear();
+		out->placedLights.clear();
+		out->placedIndex.clear();
+		out->placedName.clear();
 		out->ambience = 0;
 		out->scale = 1.0;
 
@@ -293,6 +332,8 @@ namespace host
 
 				one.on = true;
 				out->placedLights.push_back(one);
+				out->placedIndex.push_back((int32_t)object->object_data.index_num);
+				out->placedName.push_back(std::string(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name))));
 			}
 		}
 

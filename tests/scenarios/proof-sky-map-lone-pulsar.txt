@@ -1,0 +1,64 @@
+# A proof (2026-12-14): A LONE PULSAR AS THE SYSTEM'S SUN. Asked that day: "You pick the initial sun and pick pulsar, blackhole, red giant, etc";
+# "The 20k pulsar isn't supposed to give light, its beams just flash the atmosphere/shield, that's ok"; "if the pulsar is not aimed at the
+# planet/close to its rays you just see the beacon spinning on a stary sky (much like the blackhole)". On the reported level as it was saved (XTRANDED,
+# a frozen copy, sha256 da5959d2...: one star, STAR 1, the system's sun, with PLANET 2 the home):
+# 1. STAR 1 made a PULSAR in its settings: taken (the game reads a lone pulsar as the sun, avpx star_system.h SunOf), its ball a pulsar's.
+#    Its beam axis tilt is 0, so its beams sweep the home full on (sweeps 1.00): the air flashes with them, and the map gets no light from it.
+# 2. Its beam axis tilt 20: the beams pass 20 degrees off the home and miss it (sweeps 0.00): no flash at all, the stars shown whole: the
+#    beacon spinning on a starry sky.
+# The pulsarsun field (avpx sun_light.h SunLight_PulsarSunWords) says it in the game's own numbers; pictures, for the eyes (the flash comes
+# and goes with the pulsar's turn, so a picture may fall between two flashes). Saved, the copy read by the game's own reader (4 bodies).
+# RED on the proof fc3e65ce: step 1 refused in a message box.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field pulsarsun no pulsar sun
+expect-field-has starmarks 0 892 340
+# 1. STAR 1 a pulsar: taken; the sun is the pulsar, sweeping the home, no light on the map
+double-view 0.5 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 300
+click-button Ok
+wait 1200
+state
+expect-no-dialog
+expect-status STAR 1: G, OUR SUN to PULSAR
+expect-field-has skyballs ; 0 3
+expect-field-has pulsarsun STAR 1 is the sun
+expect-field-has pulsarsun lean 0.00, sweeps 1.00; its light on the map none
+picture 1
+# 2. its beam axis tilt 20: the beams miss the home; no flash, the stars whole
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+form-field 8 20
+click-button Ok
+wait 1200
+state
+expect-no-dialog
+expect-field-has pulsarsun lean 20.00, sweeps 0.00
+expect-field-has pulsarsun the air's flash now 0.000, the stars shown 1.000
+picture 2
+save-copy
+verify verify_star_system.exe {copy} 4

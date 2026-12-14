@@ -1,0 +1,46 @@
+# THE TEXTURE PICKER KEEPS WHAT IT LOADED, AND A SCROLL NEVER STALLS A FRAME (a mapper's report, 2026-12-12: "Texture picker, across all modes, reloads the
+# textures and locks everything up as I scroll up and down, instead of loading and keeping them cached"). Written 2026-12-12 for the AvP port. Invasion
+# (stock), one polygon selected; Select Texture (0x2a) opens the picture grid (water_picture_grid.h: every texture picker's), every picture of the game's
+# environments. It is scrolled all the way down by the wheel and all the way back up, as the report did. The grid's own clock (waterpicturetimes) says,
+# for each way, its worst and middle frame and the picture files it read, and how many files it read a second time:
+# - NO PICTURE IS READ TWICE: every picture read once is still held (read twice 0). The way back's own files aren't checked: under load the way down
+#   doesn't reach every picture in its few ms of reading a frame, and the way back reads the last few for the first time (seen 2026-12-12 beside a
+#   4-shard run: the way down read 875 of 879, the way back the other 4, none of them twice; changed 2026-12-12, it checked back loads 0);
+# - NO FRAME STOPS, either way: the worst frame is at most 100 ms (two and a half of the editor's 40 ms frames: editor_main.cpp's frame cap). Not less:
+#   measured 2026-12-12 with the pictures kept, the way back read no file at all and its worst frame was still 63 ms, twice (4 editors at once): the frames'
+#   own ups and downs, so a lower bar measures the machine, not the picker. What reading costs a frame is the clock's "reading" (the most ms one frame
+#   spent reading files), in the log for each run.
+# NO PICTURE IS TAKEN WHILE IT IS TIMED: the harness saving the screen is a long frame of its own. Measured 2026-12-12 on the red exe: the grid's worst frame
+# was 246 ms down and 290 ms back with a picture after every step, and 64 and 67 ms with none. So pictures are off, and the one picture is taken after the
+# clock is read.
+start-args -viewmode headlight
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x2a
+wait 600
+state
+expect-status the texture chooser
+expect-field-has waterpictures open | Select Texture |
+expect-number waterpictures count 900 9000
+# ALL THE WAY DOWN by the wheel (a row a notch; 400 notches pass the end of any grid the game's pictures make), then a second for the last pictures
+wheel down 200
+wheel down 200
+wait 1000
+state
+expect-number waterpictures first 800 100000
+# ALL THE WAY BACK UP
+wheel up 200
+wheel up 200
+wait 1000
+state
+expect-number waterpictures first 0 0
+# what each way cost: no picture was read twice, and no frame of either way stalled
+expect-number waterpicturetimes read_twice 0 0
+expect-number waterpicturetimes worst 0 100 1
+expect-number waterpicturetimes worst 0 100 2
+picture 1

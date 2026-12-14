@@ -61,6 +61,7 @@
 #include "platform.h"
 #include "renderer.h"
 #include "shader_text.h"   // the renderer's shaders, built into the editor (the owner's "baked in", 11-19)
+#include "shader_built_in.h"   // the same shaders, compiled while the editor was built (avpx win32/shader_built_in.h)
 #include "echo_sense.h"    // the game's echo sense, kept off in the editor (below)
 #include "d3_func.h"
 
@@ -103,11 +104,33 @@
 #include "movable_live.h"    // the dragged thing drawn live; where the current thing was drawn (the harness's currenticon)
 #include "movable_matrix.h"  // a player start's icon turned by its AVPSTART matrix
 #include "water_gizmo.h"     // the water surfaces on Object Placement (the owner's Water Surface (AvPx), 11-29)
+#include "ground_proof_view.h"  // Sky Map's ground inset: the view from the ground, a mini screen in Sky Map
+#include "star_proof_view.h"  // Sky Map's main view, the level's star system (its orbits) or the level
+#include "star_home.h"        // Sky Map's home, the body the map stands on and where on it
+#include "star_edit.h"        // Sky Map's star system edited: a right click's Add, Edit and Remove
+
+// avpx's sun_light.cpp (declared in its sun_light.h, which needs Direct3D's headers first): THE SUN'S LABEL, the game's caption of the star
+// and the air for a film (d3d_render.cpp DrawTheSunsLabel draws it whenever SunLight_Label gives words). A map's own sun (AVPXSUNS) can ask
+// for it as the game's loader reads the level, even before the editor's first frame (56 frames of it at the start, 2026-12-08), so the editor
+// says once, as it starts, that it is never shown (SunLight_NeverShowLabel): never painted over the editor's own text, not for one frame
+void SunLight_NeverShowLabel();
+const char *SunLight_Label();
+char const *SunLight_StarsOutWords();   // avpx sun_light.h: a proof probe, the numbers the stars' rule reads (the state line's starsout)
+char const *SunLight_SkyShipsWords();   // avpx sun_light.h: a proof probe, the ships in the sky and the pixels of each shown (the state line's skyshipseen)
+char const *SunLight_PulsarSunWords();   // avpx sun_light.h: a proof probe, a lone pulsar as the sun (the state line's pulsarsun)
+char const *SunLight_PulsarsWords();     // avpx sun_light.h: a proof probe, every pulsar the sky draws and its own turn (the state line's skypulsars)
+char const *SunLight_CloudLightWords();   // avpx sun_light.h: a proof probe, the light the sky's clouds were given (the state line's cloudlight)
+int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the label in, from the start (the harness's sunlabeldrawn)
 #include "water_look.h"      // the water's look in the editor: shown or hidden, flat, and the selected surface's dip and ripples (the owner, 12-01)
 #include "waterfall_gizmo.h" // the waterfalls on Object Placement (the owner's Waterfall (AvPx), 11-29)
 #include "water_options.h"    // Object Placement's Water Options (AvPx) window (the owner's, 12-01)
 #include "water_picture_grid.h" // the water's pictures to pick by (the owner's "I want to see the textures", 12-01)
 #include "avpx_riders.h"     // a track object that carries its riders (AvPx): Track Properties' fifth box and the object's info line (the owner's, 12-02)
+#include "avpx_parents.h"    // Set Parent (AvPx), a placed object that follows a track object (12-08)
+#include "avpx_cage.h"       // Set Parent's storage cube, parked in every file written and taken out as a level opens (12-08)
+#include "pred_models.h"     // the Predator pistol and speargun pick-ups cut from hnpcpredator.rif (AvP #430, 12-09)
+#include "predator_tiles.h"  // the Predator pick-ups as placement picker tiles (AvP #430, answered "Both", 12-09)
+#include "avpx_only_notice.h"   // #161: the first pick of an AvPx-only tool in a run says what a Steam player sees instead
 #include "waypoint_gizmo.h"  // the waypoint-box gizmo on Waypoint mode 1 (P4 item 4)
 #include "autoplot_closers.h"   // the auto-plot's gap closers: their switch (AutoPlotClosers=1)
 #include "autoplot_grid.h"   // the alien auto-plot's pathfinder service (the harness's probe)
@@ -157,6 +180,8 @@
 #include "bitmap_edit_screen.h"      // BitmapEditScreen_Rename / _Replace: Texture Map's Import > Rename texture... and Replace texture...
 #include "all_stock_maps_screen.h"   // Waypoint > Alien auto waypoint > All stock maps: its menu waits, its Esc
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form at the start, the player's maps searched for object shapes, one a frame
+#include "sky_map_screen.h"   // Sky Map (2026-12-08): its screen, its Sky menu's window
+#include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
 #include "editor_actions.h"
 #include "hidden_objects.h"
@@ -230,6 +255,8 @@
 #include "shape_picker_screen.h"   // the placement picker: Create > With shape > Choose (Vasquez 2026-11-23)
 #include "shape_rescale_edit.h"
 #include "shape_import.h"
+#include "sky_ships.h"         // SkyShips_StateLine: the ships in the level's sky
+#include "sky_ships_view.h"    // Sky Map's "Add a shape..." and the ships it draws
 #include "shape_search.h"     // Quick-create's lookup order: ShapeFolder=, the game's Tools\shape_rifs, the game's shape_rifs
 #include "shape_update.h"
 #include "module_site.h"
@@ -279,6 +306,8 @@
 #include "text_scale.h"   // the owner's text scale: the panels in the editor's own pixels, the window's divided by it (one-line hooks below; nothing changes at 1.0)
 #include "placement_special_alt.h"   // Alt Locations on the current special object (OP-34..38, OP-91; V-28)
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
+
+char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
 
 extern HWND hWndMain;                   // win_proj.cpp:78: the window the game's renderer draws into: here, the view's child window
 extern bool bRunning;                   // win_proj.cpp:82: the game's own "keep going", which its waits look at
@@ -591,7 +620,8 @@ static UINT const kHarnessSelectRow = WM_APP + 3;
 // answered only in a -picture run (nobody_watching.h) and ignored otherwise:
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
-// - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went);
+// - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went); on Object Placement every placed shape's save
+//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it);
 // - kHarnessScenarioState: one line, on the next frame drawn: the screen, the titles of the bars, the open prompt (its kPrompt number, 0 for none) and the status words. Every item and every save asks for it too.
 static UINT const kHarnessItem = WM_APP + 4;
 static UINT const kHarnessSave = WM_APP + 5;
@@ -624,6 +654,13 @@ static UINT const kHarnessPickMarker = WM_APP + 12;
 // level change does to what is open (the placement picker closes on it: Vasquez; the live panes' picture must never outlive its texture: Frost's safety case,
 // hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23 by Melanikus (Dietrich)
 static UINT const kHarnessReopen = WM_APP + 14;
+// - kHarnessSkyClock (WM_APP + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
+//   held (star_proof_view.h StarProof_ClockToEighths), so a scene's bodies stand in the same places every run. Answered with "skyclock: <words>".
+//   Added 2026-12-08 for the AvP port: F8 stepped the clock by eighths, and P plays it by real time now
+static UINT const kHarnessSkyClock = WM_APP + 16;
+// - kHarnessInsetGround (WM_APP + 17), wParam 0 or 1: Sky Map's ground inset with its ground off or on (ground_proof_view.h GroundInset_SetGround), as a ship's home will
+//   set it. Answered with "insetground: on" or "insetground: off". Added 2026-12-14
+static UINT const kHarnessInsetGround = WM_APP + 17;
 void HarnessPickModule(int32_t index);
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
@@ -886,6 +923,12 @@ bool ADialogIsOpen()
 	return host::Dialogs_IsOpen();
 }
 
+// A window open that holds the 3D view: any but a form whose view stays live (Water Options, dialogs.h Dialogs_ViewLive; added 2026-12-04 for the AvP port)
+bool ADialogHoldsTheView()
+{
+	return host::Dialogs_IsOpen() && !host::Dialogs_ViewLive();
+}
+
 void DialogMessage(std::string const &text, std::function<void()> const &then)
 {
 	host::Dialogs_Message(text, then);
@@ -894,6 +937,761 @@ void DialogMessage(std::string const &text, std::function<void()> const &then)
 void DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
 {
 	host::Dialogs_Confirm(text, then);
+}
+
+// Added 2026-12-08 (Sky Map's HOME, star_home.h): the words a home command leaves on the status line (a copy it owns)
+static std::string skyHomeWords;
+
+// STAR SYSTEM EDITING's host (star_edit.h): its words on the status line, and the object list read again after a write (the level was
+// swapped in whole: every Chunk * held before is gone)
+host::StarEditHost host::StarEditHostNow()
+{
+	StarEditHost made;
+
+	made.say = [](std::string const &words) { statusWords = words.c_str(); };   // a copy (status_words.h)
+	made.levelSwapped = []() { LoadTheObjectListAgain(); };
+	return made;
+}
+
+// A right click on Sky Map's orbits (star_edit.h): the body under it selected first, as a left click selects it (the ground inset's box first, then the
+// orbits: the frame's own pick, editor_main's left click), then the star system's list. The click's place and the view's size as the left click's pick
+// makes them (RotationPickPress)
+static POINT InThePanels(HWND window, LPARAM lParam);   // below: a press's place in the panels' own pixels
+
+// A place of the mouse in Sky Map's 3D view, as the left click's pick makes it: the view's own pixels (the main box's, when the views are boxed) and
+// the view's size
+static void SkyMapViewPoint(HWND window, LPARAM lParam, int32_t *x, int32_t *y, int32_t *viewWidth, int32_t *viewHeight)
+{
+	POINT const at = InThePanels(window, lParam);
+	RECT view = { 0, 0, 0, 0 };
+	bool const inBox = threeMainBox.width > 0;
+
+	GetClientRect(hWndMain, &view);
+	*x = inBox ? at.x - threeMainBox.x : host::TextScale_ToOwn(GET_X_LPARAM(lParam));
+	*y = inBox ? at.y - threeMainBox.y : host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+	*viewWidth = inBox ? threeMainBox.width : view.right - view.left;
+	*viewHeight = inBox ? threeMainBox.height : view.bottom - view.top;
+}
+
+// SKY MAP'S DOUBLE CLICK (added 2026-12-14 (the ask of 2026-12-14: "Single click used to aim home planet sky at the target, I want that back", "Double click selects next element", "the viewport always show your view from the sky regardless from where you double click")): whether the last left press on the
+// editor's window was a double click's second, by Windows' own rule: within its double-click time of the one before and inside its double-click box
+// round it (a third press starts again). A single click on a body turns the ground view to it; a double click selects it (star_proof_view.h)
+static bool skyPressTwice = false;
+static bool skyPressHad = false;
+static int32_t skyPressX = 0, skyPressY = 0;
+static uint32_t skyPressTime = 0;
+
+static void SkyMapPressed(int32_t x, int32_t y, uint32_t time)
+{
+	int32_t const boxX = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CXDOUBLECLK)) / 2;
+	int32_t const boxY = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CYDOUBLECLK)) / 2;
+
+	skyPressTwice = skyPressHad && (uint32_t)(time - skyPressTime) <= (uint32_t)GetDoubleClickTime() && abs(x - skyPressX) <= boxX && abs(y - skyPressY) <= boxY;
+	skyPressHad = !skyPressTwice;
+	skyPressX = x;
+	skyPressY = y;
+	skyPressTime = time;
+}
+
+// SKY MAP'S HANDLES (star_proof_view.h StarProof_HandlePress; added 2026-12-12, the Sky Map redesign): a left press on a grip of the selected body's
+// orbit, or on a planet or a moon, starts a drag and nothing else picks; the ground inset's box keeps its own clicks
+static bool SkyMapHandlePress(HWND window, LPARAM lParam)
+{
+	int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
+	std::string words;
+
+	SkyMapViewPoint(window, lParam, &x, &y, &viewWidth, &viewHeight);
+
+	if (host::GroundInset_LookPress(x, y) || !host::StarProof_HandlePress(x, y, viewWidth, viewHeight, skyPressTwice, &words))
+	{
+		return false;   // in the inset's box: its click picks as before, and a drag from it turns the inset's view (GroundInset_LookPointer)
+	}
+
+	statusWords = words.c_str();   // a copy (status_words.h)
+	return true;
+}
+
+static bool SkyMapHandleRelease()
+{
+	std::string words;
+
+	if (!host::StarProof_HandleRelease(&words))
+	{
+		return false;
+	}
+
+	if (!words.empty())
+	{
+		statusWords = words.c_str();   // a copy (status_words.h); a change kept has said its own words already (StarEdit_Keep)
+	}
+
+	return true;
+}
+
+// Whether Sky > Set home here would set the home now: true, else false and *words what it says instead. Set home here asks it first, and Sky Map's
+// right-click pop-up shows its Set home row off while it is false (added 2026-12-14)
+static bool SkyMapHomeCanBeSet(std::string *words)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::StarHome const home = host::StarHome_Get(open);
+	int const selected = host::StarProof_Selected();
+
+	if (!home.read)
+	{
+		*words = "Sky Map: no home to set: " + home.why;
+		return false;
+	}
+
+	// a ship selected (a click on its icon): the home is that ship (star_home.h StarHome_SetShip)
+	if (host::SkyShips_Selected() >= 0)
+	{
+		return host::StarHome_CheckShip(open, host::SkyShips_Selected(), words);
+	}
+
+	if (selected < 0)
+	{
+		*words = "Sky Map: select a body or a ship first (click one on the orbits), then Sky > Set home here";
+		return false;
+	}
+
+	return host::StarHome_Check(open, selected, home.latitude, home.longitude, words);
+}
+
+// THE SKY MAP POP-UP (asked for on 2026-12-14: "Right click should be a little pop up menu, not a modal box (to add planets, moons, stars) and I want a
+// "Set home""). A right click on the orbits selects the body under it, then opens the editor's pop-up (popupBar, as the other screens' right clicks)
+// at the click, with the star system's rows (star_edit.h StarEdit_PopupRows), Set home, and Add a shape (sky_ships_view.h). Sky Map has no second menu table of its own
+// (editor_bar.cpp), so its room is made here, by hand. A row the rules refuse right now is off: grey, a press on it says why and the pop-up stays.
+// Before, the right click opened the same rows as a list in a window of its own
+int32_t const kSkyPopupFirst = 0x7d000000;   // a row's action: this + its place (no command has a number near it; kEditorPopupGroupBase is above it)
+int const kSkyPopupRows = host::kStarEditRows + 4;   // the star system's rows, then Set home, Add a shape..., Edit a ship... and, on a ship, Set orientation
+extern std::string shapeFolderSetting;              // [Editor] ShapeFolder= (below)
+static std::string skyPopupNames[kSkyPopupRows];   // the rows' words, which the pop-up's items point at while it is open
+static std::string skyPopupWhyOff[kSkyPopupRows];  // what a press on an off row says
+
+static void SkyMapSetHomeHere();
+
+static void OpenSkyMapPopup()
+{
+	std::vector<host::StarEditRow> rows = host::StarEdit_PopupRows();
+	std::string const shipName = host::SkyShips_SelectedName();
+
+	// a ship is selected (sky_ships_view.h): the Edit and Remove rows are the ship's
+	if (!shipName.empty() && rows.size() == (size_t)host::kStarEditRows)
+	{
+		rows[3].words = "Edit " + shipName;
+		rows[3].on = true;
+		rows[3].whyOff.clear();
+		rows[4].words = "Remove " + shipName;
+		rows[4].on = true;
+		rows[4].whyOff.clear();
+	}
+
+	host::StarEditRow home;
+
+	home.words = "Set home";
+	home.on = SkyMapHomeCanBeSet(&home.whyOff);
+
+	if (home.on)
+	{
+		home.whyOff.clear();
+	}
+
+	rows.push_back(home);
+
+	host::StarEditRow shape;
+
+	shape.words = "Add a shape...";
+	shape.on = host::SkyShips_CanAdd(&shape.whyOff);
+
+	if (shape.on)
+	{
+		shape.whyOff.clear();
+	}
+
+	rows.push_back(shape);
+
+	host::StarEditRow shipRow;
+
+	shipRow.words = "Edit a ship...";
+	shipRow.on = host::SkyShips_CanEdit(&shipRow.whyOff);
+
+	if (shipRow.on)
+	{
+		shipRow.whyOff.clear();
+	}
+
+	rows.push_back(shipRow);
+
+	// a ship selected: its three rings, on ask (sky_ships_view.h)
+	if (!shipName.empty())
+	{
+		host::StarEditRow turn;
+
+		turn.words = "Set orientation";
+		turn.on = true;
+		rows.push_back(turn);
+	}
+
+	if ((int)rows.size() > kSkyPopupRows || (int)rows.size() < kSkyPopupRows - 1)
+	{
+		return;
+	}
+
+	int const shown = (int)rows.size();
+
+	for (int i = 0; i < shown; i++)
+	{
+		skyPopupNames[i] = rows[(size_t)i].words;
+		skyPopupWhyOff[i] = rows[(size_t)i].whyOff;
+		popupRoom.items[i] = ui::MenuItem();
+		popupRoom.items[i].name = skyPopupNames[i].c_str();
+		popupRoom.items[i].action = kSkyPopupFirst + i;
+	}
+
+	popupRoom.menus[0] = ui::Menu{ "Sky Map", popupRoom.items, (size_t)shown };
+	popupRoom.menuCount = 1;
+
+	if (!popupBar.Load(popupRoom.menus, popupRoom.menuCount))
+	{
+		statusWords = "Sky Map: the right-click menu couldn't be made";
+		return;
+	}
+
+	for (int i = 0; i < shown; i++)
+	{
+		popupBar.SetEnabled(kSkyPopupFirst + i, rows[(size_t)i].on);
+	}
+
+	popupAt = rightPressedAt;
+	popupCascadeChosen = -1;   // a new pop-up: no sub-menu chosen yet
+	popupBar.Handle(ui::KeyEvent(ui::Key::Menu));
+	memset(keyDown, 0, sizeof(keyDown));
+}
+
+// A pick in the pop-up that is Sky Map's (true): the row's place done; else false, for the screen's own pop-up
+static bool SkyMapPopupPicked(int32_t action)
+{
+	if (action < kSkyPopupFirst || action >= kSkyPopupFirst + kSkyPopupRows)
+	{
+		return false;
+	}
+
+	int const place = action - kSkyPopupFirst;
+
+	if (place == 3 && host::SkyShips_Selected() >= 0)
+	{
+		host::SkyShips_EditSelected(host::StarEditHostNow());
+	}
+	else if (place == 4 && host::SkyShips_Selected() >= 0)
+	{
+		host::SkyShips_RemoveSelected(host::StarEditHostNow());
+	}
+	else if (place < host::kStarEditRows)
+	{
+		host::StarEdit_PopupPick(host::StarEditHostNow(), place);
+	}
+	else if (place == host::kStarEditRows)
+	{
+		SkyMapSetHomeHere();
+	}
+	else if (place == host::kStarEditRows + 1)
+	{
+		host::SkyShips_Add(shapeFolderSetting, theGameFolder, host::StarEditHostNow());
+	}
+	else if (place == host::kStarEditRows + 3)
+	{
+		host::SkyShips_ShowRings(true);
+		statusWords = "Sky Map: drag a ring to turn the ship; Esc or a click elsewhere puts them away";
+	}
+	else
+	{
+		host::SkyShips_Edit(host::StarEditHostNow());
+	}
+
+	return true;
+}
+
+// A press on a pop-up row that's off (MenuBar::Refused): Sky Map's says why, in the words its pick would have said; any other says it's off
+static void PopupRowRefused(int32_t action)
+{
+	if (action >= kSkyPopupFirst && action < kSkyPopupFirst + kSkyPopupRows)
+	{
+		statusWords = skyPopupWhyOff[action - kSkyPopupFirst].c_str();
+		return;
+	}
+
+	statusWords = "That item is off at the moment";
+}
+
+static void SkyMapRightClick(HWND window, LPARAM lParam)
+{
+	POINT const at = InThePanels(window, lParam);
+	RECT view = { 0, 0, 0, 0 };
+	bool const inBox = threeMainBox.width > 0;
+	int32_t x = host::TextScale_ToOwn(GET_X_LPARAM(lParam)), y = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+
+	GetClientRect(hWndMain, &view);
+
+	if (inBox)
+	{
+		x = at.x - threeMainBox.x;
+		y = at.y - threeMainBox.y;
+	}
+
+	int32_t const viewWidth = inBox ? threeMainBox.width : view.right - view.left, viewHeight = inBox ? threeMainBox.height : view.bottom - view.top;
+	std::string bodyWords;
+
+	if (host::GroundInset_Holds(x, y))
+	{
+		bodyWords = host::GroundInset_Click(x, y, viewWidth, viewHeight);
+	}
+	else
+	{
+		host::StarProof_ClickBody(x, y, viewWidth, viewHeight, true, &bodyWords);   // the right button's click selects the body the pop-up is about
+	}
+
+	statusWords = bodyWords.c_str();   // a copy (status_words.h)
+	OpenSkyMapPopup();
+}
+
+// SET PARENT (AvPx) (avpx_parents.h; asked for on 2026-12-08: "right click it, 'Set Parent (AvPx)'"). In Object Placement, a right click that didn't
+// drag NEAR a placed object (its centre within kSetParentNear pixels of the pointer on the screen; the left click's own pick, PlacementClickPick, takes the
+// nearest one wherever it is, so a right click elsewhere still opens the screen's pop-up as before) makes it the current object and opens its list:
+// Set Parent (AvPx)..., Quick-create Lists... (the screen's own pop-up), and Clear Parent (AvPx) when it follows one (its title then names the parent).
+// Set Parent's list: every track object of the level (the ones that carry riders
+// marked * and so listed first), and Pick, which takes the object of the next left click in the 3D view (the right button gives it up). The link is written
+// from a message of the editor's own (kSetParentPicked), never in the middle of the frame's pick: the write puts the level together again. Every refusal
+// is said on the status line, and nothing changes then. A PLACED SOUND takes a parent the same way: a right click near it makes it the current special
+// object, and its list is the same (avpx_parents.h: named in its link by its name alone; no sound file, or a name another sound has, refused).
+static int32_t const kSetParentNear = 32;                   // pixels: a click this near an object's centre on the screen is a click on it
+static UINT const kSetParentPicked = WM_APP + 15;           // Pick's object taken: the link is made when the window reads this
+bool setParentPicking = false;                              // Pick: the next left click in Object Placement takes the parent (editor_shared.h)
+static uint8_t setParentChild[8] = {};                      // the child the list or the pick is for
+static uint8_t setParentPickedId[8] = {};                   // the parent Pick took, for kSetParentPicked
+// A PLACED SOUND as the child (a special object, made current by the pick, not an object of the selection): its number among the level's sounds, and its
+// name, to be sure at the write that the sound of that number is still the same one
+static bool setParentChildIsASound = false;
+static size_t setParentSoundNumber = 0;
+static std::string setParentSoundName;
+void LoadTheObjectListAgain();                              // below
+static bool OnAPanel(int32_t x, int32_t y);                 // below: a place on one of the panels, not the 3D view
+
+static bool OnObjectPlacement()
+{
+	return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
+}
+
+// The link made, then the object list loaded again when the level was put together again (every Chunk * of the old one is gone)
+static void SetParentTo(uint8_t const *parentId)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	std::string words = "Set Parent (AvPx): no level is open";
+	unsigned const generation = open ? open->Generation() : 0;
+	bool written = false;
+
+	if (open && setParentChildIsASound)
+	{
+		// the sound of that number, still the one chosen (the level may have changed since the list opened)
+		host::ParentSound sound;
+
+		if (!host::Parents_SoundOf(open, setParentSoundNumber, &sound) || sound.name != setParentSoundName)
+		{
+			words = "Set Parent (AvPx): the placed sound '" + setParentSoundName + "' isn't where it was; select it and right-click it again";
+		}
+		else
+		{
+			written = host::Parents_SetSound(open, setParentSoundNumber, parentId, &words);
+		}
+	}
+	else if (open)
+	{
+		written = host::Parents_Set(open, setParentChild, parentId, &words);
+	}
+
+	if (open && open->Generation() != generation)
+	{
+		LoadTheObjectListAgain();
+	}
+
+	statusWords = words.c_str();   // a copy (status_words.h)
+	LogString(std::string(written ? "set parent: " : "set parent refused: ") + words);
+}
+
+// The current special object when it is a placed sound (Object Placement's pick makes a special object current, not the selection): true, with it.
+// SetParentChoose and ClearParentNow ask this BEFORE the object selection, which is safe only because their one way in is the right click's list, and
+// that click's PlacementClickUse makes exactly one thing current (a placed object clears specialMode.haveCurrent, a special one the selection). A second
+// way in (a bar item, a key) must hand them the child instead, or a stale special object would win over a fresh object selection.
+static bool CurrentPlacedSound(OpenLevelFile *open, host::ParentSound *sound)
+{
+	return open && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::Sound && host::Parents_SoundOf(open, specialMode.number, sound);
+}
+
+// Set Parent (AvPx)...: the current object must be one that can follow; then the list of the level's track objects, and Pick
+static void SetParentChoose()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::Selected const now = host::Selection_Get();
+	std::string kindWords;
+	host::ParentSound sound;
+
+	if (CurrentPlacedSound(open, &sound))
+	{
+		// A PLACED SOUND: the game's ways with one said before the list opens (no sound file, a name another sound has)
+		if (!host::Parents_SoundCanFollow(sound, &kindWords))
+		{
+			statusWords = kindWords.c_str();   // a copy (status_words.h)
+			return;
+		}
+
+		setParentChildIsASound = true;
+		setParentSoundNumber = specialMode.number;
+		setParentSoundName = sound.name;
+	}
+	else
+	{
+		if (open && now.kind == host::SelectedKind::Light)
+		{
+			statusWords = "Set Parent (AvPx): a light of the level's light set can't take a parent (it is lit into its module); a placed light can";
+			return;
+		}
+
+		if (!open || now.kind != host::SelectedKind::Object)
+		{
+			statusWords = "Set Parent (AvPx): select a placed object first";
+			return;
+		}
+
+		memcpy(setParentChild, now.objectId, sizeof(setParentChild));
+		setParentChildIsASound = false;
+
+		if (host::Parents_ChildKind(open, setParentChild, &kindWords) != host::ParentChildKind::Follows)
+		{
+			host::RideObject named;
+			std::string const words = "Set Parent (AvPx): " + (host::RideObject_Of(open, setParentChild, &named) ? "'" + named.name + "'" : std::string("the selected object")) +
+				": " + kindWords;
+
+			statusWords = words.c_str();
+			return;
+		}
+	}
+
+	// the rows (the list shows them sorted, by their bytes: "(" before "*" before any name; the answer is a row's place here)
+	std::vector<host::ParentTrackObject> const tracks = host::Parents_TrackObjects(open);
+	std::vector<std::string> rows = { "(Pick it in the 3D view)" };
+
+	for (host::ParentTrackObject const &one : tracks)
+	{
+		rows.push_back(std::string(one.carries ? "* " : "") + one.name + " #" + std::to_string(one.index) + (one.carries ? ", carries riders" : "") +
+			(one.hasTrack ? "" : ", no track yet"));
+	}
+
+	host::Dialogs_List("Set Parent (AvPx): the track object to follow", rows, [tracks](int32_t place)
+	{
+		if (place == 0)
+		{
+			setParentPicking = true;
+			statusWords = "Set Parent (AvPx): click the track object to follow (right button or Esc: cancel)";
+		}
+		else if (place > 0 && (size_t)place <= tracks.size())
+		{
+			SetParentTo(tracks[(size_t)place - 1].id);
+		}
+	});
+}
+
+// Clear Parent (AvPx): the current object's link taken out (it stays where it was placed), then the object list loaded again when the level was put
+// together again
+static void ClearParentNow()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::Selected const now = host::Selection_Get();
+	std::string words = "Clear Parent (AvPx): select a placed object first";
+	unsigned const generation = open ? open->Generation() : 0;
+	host::ParentSound sound;
+	bool const written = CurrentPlacedSound(open, &sound) ? host::Parents_ClearSound(open, sound.name, &words) :
+		open && now.kind == host::SelectedKind::Object && host::Parents_Clear(open, now.objectId, &words);
+
+	if (open && open->Generation() != generation)
+	{
+		LoadTheObjectListAgain();
+	}
+
+	statusWords = words.c_str();   // a copy (status_words.h)
+	LogString(std::string(written ? "clear parent: " : "clear parent refused: ") + words);
+}
+
+// SET PARENT'S STORAGE CUBE, THE OPEN SIDE (avpx_cage.h; added 2026-12-08). A file the editor wrote parks every object that follows a track
+// object in one cage module far from the level (AVPXCAGE). As the level opens, before anything holds its chunks, each caged object is put back where the
+// game puts it as the level starts (its parent's pose at its track's start, by the game's own track code, plus its stored place: Cage_Take), and that level
+// is the level as opened (OpenLevelFile::TakeAtOpen: not a change, the file untouched). So the editor shows, edits and clears each one where it really is.
+// The cage module itself is never in the object list (TheObjectsShown); Object Placement's click and Find take placed objects only, never a module.
+
+// A track object's pose at its track's start, from its OBJTRAK2's body, by the game's own track code (a CagePoseFn)
+static bool CagePoseOfTrack(uint8_t const *track, size_t bytes, int32_t place[3], int32_t matrix[9])
+{
+	host::TrackData parsed;
+
+	return host::TrackData_Parse(track, bytes, &parsed) && host::TrackPlay_PoseAtStart(parsed, place, matrix);
+}
+
+// The caged objects taken out of the cage in the level just opened (above): true when the level was made again; the log says what was done, or why not
+static bool TakeTheCageAtOpen(OpenLevelFile *open)
+{
+	std::vector<char> image, taken;
+	std::string why;
+
+	if (!open || !open->BuildLevel(image))
+	{
+		return false;
+	}
+
+	host::CageResult const result = host::Cage_Take(image, CagePoseOfTrack, &taken, &why);
+
+	// a child Cage_Take couldn't put back stays in the cage, with the reason in why, whatever became of the others: said in the log
+	if (result != host::CageResult::Refused && !why.empty())
+	{
+		LogString("cage at open: one stays in the cage: " + why);
+	}
+
+	if (result == host::CageResult::Unchanged)
+	{
+		return false;
+	}
+
+	if (result == host::CageResult::Refused)
+	{
+		LogString("cage at open: left as the file has it: " + why);
+		return false;
+	}
+
+	LevelOpenResult const made = open->TakeAtOpen(taken);
+
+	LogString(made == LevelOpenResult::Opened ? std::string("cage at open: its objects put back where the game puts them") :
+		std::string("cage at open: the level made without the cage was refused by the game's loader; the level is as the file has it"));
+	return made == LevelOpenResult::Opened;
+}
+
+// The object list's rows: every object the level reads, but the storage cube's cage module (a level's own module, the editor's to keep, never the map maker's)
+static void TheObjectsShown(std::vector<host::LevelObject> *rows)
+{
+	size_t kept = 0;
+
+	for (size_t i = 0; i < rows->size(); i++)
+	{
+		if (!((*rows)[i].name && strcmp((*rows)[i].name, host::kCageName) == 0))
+		{
+			(*rows)[kept++] = (*rows)[i];
+		}
+	}
+
+	rows->resize(kept);
+}
+
+// The screen's own pop-up at the right press's place, as a right click that didn't drag opens it (EditorWindowProc, WM_RBUTTONUP)
+static void OpenTheScreensPopup()
+{
+	if (EditorBar_MakePopup(barScreen, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
+	{
+		popupAt = rightPressedAt;
+		popupCascadeChosen = -1;   // a new pop-up: no sub-menu chosen yet
+		popupBar.Handle(ui::KeyEvent(ui::Key::Menu));
+		memset(keyDown, 0, sizeof(keyDown));
+	}
+}
+
+// A right click that didn't drag, in Object Placement's 3D view: near a placed object, that object made current and its list opened (true); else false,
+// and the screen's own pop-up opens as before. The click's place and the view's size as the left click's pick makes them (SkyMapRightClick)
+static bool PlacedObjectRightClick(HWND window, LPARAM lParam)
+{
+	POINT const at = InThePanels(window, lParam);
+	RECT view = { 0, 0, 0, 0 };
+	bool const inBox = threeMainBox.width > 0;
+	int32_t x = host::TextScale_ToOwn(GET_X_LPARAM(lParam)), y = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+
+	if (OnAPanel(at.x, at.y) || (inBox && !ui::BoxHolds(threeMainBox, at.x, at.y)))
+	{
+		return false;
+	}
+
+	GetClientRect(hWndMain, &view);
+
+	if (inBox)
+	{
+		x = at.x - threeMainBox.x;
+		y = at.y - threeMainBox.y;
+	}
+
+	int32_t const viewWidth = inBox ? threeMainBox.width : view.right - view.left, viewHeight = inBox ? threeMainBox.height : view.bottom - view.top;
+	PlacementPick const pick = PlacementClickPick(x, y, viewWidth, viewHeight);
+
+	// a placed object, or a placed sound (a special object: the one kind of them the game carries)
+	bool const aSound = pick.what == 2 && pick.kind == host::SpecialKind::Sound;
+
+	if ((pick.what != 1 && !aSound) || pick.pixels < 0.0 || pick.pixels > kSetParentNear)
+	{
+		return false;
+	}
+
+	PlacementClickUse(pick);
+
+	// the rows (shown sorted: Clear before Quick-create before Set); Clear Parent only when the object or the sound follows a parent now
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::ParentSound sound;
+	std::string parentName;
+	bool const hasParent = aSound ? (host::Parents_SoundOf(open, pick.number, &sound) && host::Parents_ParentOfSound(open, sound.name, &parentName)) :
+		host::Parents_ParentOf(open, pick.report.objectId, &parentName);
+	std::vector<std::string> rows = { "Set Parent (AvPx)...", "Quick-create Lists..." };
+
+	if (hasParent)
+	{
+		rows.push_back("Clear Parent (AvPx)");
+	}
+
+	// its name: a sound's from the pick (the sound's own); a placed shape's from its ID, as a record names it (PlacementClickPick leaves pick.name empty
+	// for a placed shape)
+	host::RideObject named;
+	std::string const name = aSound ? (pick.name.empty() ? std::string("(no name)") : pick.name) :
+		(host::RideObject_Of(open, pick.report.objectId, &named) && !named.name.empty() ? named.name : (pick.name.empty() ? std::string("(no name)") : pick.name));
+
+	// a link with parent none (AvP #430: a Predator pick-up AvPx alone places) has no parent's name
+	std::string const followsWords = !hasParent ? std::string() : parentName.empty() ? ", AvPx only: placed by AvPx as the level starts" : ", follows " + parentName;
+
+	host::Dialogs_List(std::string(aSound ? "Sound: " : "Object: ") + name + followsWords, rows,
+		[](int32_t place)
+	{
+		// Set Parent and Clear Parent: the AvPx-only notice first, the first time in this run (#161, avpx_only_notice.h)
+		if (place == 0)
+		{
+			host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { SetParentChoose(); });
+		}
+		else if (place == 1)
+		{
+			OpenTheScreensPopup();
+		}
+		else if (place == 2)
+		{
+			host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { ClearParentNow(); });
+		}
+	});
+
+	return true;
+}
+
+// Sky > Set home here: the body selected on the orbits (the one the ground inset follows) becomes the body the map stands on, where on it as it was.
+// The game's own reader says no to a star or a body that doesn't spin, in its own words. Sky Map's right-click pop-up's Set home does it too
+static void SkyMapSetHomeHere()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::StarHome const home = host::StarHome_Get(open);
+	int const selected = host::StarProof_Selected();
+	// for Ctrl+Z (star_edit.h): the records as they are, the star system's and the ships' home marks both
+	std::vector<host::AvpxRecord> const records = host::StarEdit_Records();
+
+	// A SHIP SELECTED: it becomes the home, the map stands on it with no ground (star_home.h StarHome_SetShip)
+	if (host::SkyShips_Selected() >= 0)
+	{
+		if (SkyMapHomeCanBeSet(&skyHomeWords) && host::StarHome_SetShip(open, host::SkyShips_Selected(), &skyHomeWords))
+		{
+			LoadTheObjectListAgain();   // the level was swapped in whole
+			host::GroundInset_AimAgain();   // the ground view looks again from the ship, at its sun
+			host::StarEdit_RecordsChanged(records);
+			skyHomeWords += "; the ground view looks from the ship, with no ground";
+		}
+
+		statusWords = skyHomeWords.c_str();
+		return;
+	}
+
+	// refused: skyHomeWords says why (no home to set, no body selected, or the game would refuse it)
+	if (SkyMapHomeCanBeSet(&skyHomeWords) && host::StarHome_Set(open, selected, home.latitude, home.longitude, &skyHomeWords))
+	{
+		LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone (as the sun window's write)
+		host::GroundInset_AimAgain();   // the ground view turns to the sun from the new home (the body selected is the home now: not on its own sky)
+		host::StarEdit_RecordsChanged(records);   // Ctrl+Z takes it back, a ship's home mark it took off too
+		skyHomeWords += "; the ground view looks from there, at its sun";
+	}
+
+	statusWords = skyHomeWords.c_str();
+}
+
+// Sky > Start the level's clock here (added 2026-12-12, asked that day: "We want to be able to set the start time of the system... obviously"): the
+// level's star system starts its clock where Sky Map's clock reads now, in the level held (star_home.h StarClock_SetStart), saved with Mode > Exit,
+// then Yes, or the hub's File > Save
+static void SkyMapStartTheClockHere()
+{
+	int64_t hundredths = 0;
+	host::StarEditBefore const before = host::StarEdit_Before();   // for Ctrl+Z (star_edit.h)
+
+	if (!host::StarProof_ClockHundredths(&hundredths))
+	{
+		skyHomeWords = "Sky Map: no clock to start from: the level has no star system the game reads (a draft is not in the level yet)";
+	}
+	else if (host::StarClock_SetStart(LevelObjects_OpenForEdit(), hundredths, &skyHomeWords))
+	{
+		LoadTheObjectListAgain();   // the level was swapped in whole (as the home's write)
+		host::StarEdit_Changed(before);   // Ctrl+Z takes it back
+	}
+
+	statusWords = skyHomeWords.c_str();
+}
+
+// Sky > Where on home...: the latitude and longitude on the home, in degrees, asked and written; typedAgain: what was typed, when it is asked again
+static void SkyMapWhereOnHome(std::vector<std::string> const &typedAgain)
+{
+	host::StarHome const home = host::StarHome_Get(LevelObjects_OpenForEdit());
+
+	if (!home.read)
+	{
+		skyHomeWords = "Sky Map: no home: " + home.why;
+		statusWords = skyHomeWords.c_str();
+		return;
+	}
+
+	bool const again = typedAgain.size() == 2;
+	host::DialogField latitude, longitude;
+
+	latitude.text = again ? typedAgain[0] : host::StarHome_DegreesWords(home.latitude);
+	latitude.label = "latitude, degrees (-90 south pole to 90 north pole)";
+	longitude.text = again ? typedAgain[1] : host::StarHome_DegreesWords(home.longitude);
+	longitude.label = "longitude, degrees (0 to 359.99)";
+
+	host::Dialogs_Text("Sky Map: where on home (" + host::PanelPaint_SafeText(home.standsOnName) + ") the map stands", { latitude, longitude },
+		[](int32_t answer, std::vector<std::string> const &texts)
+	{
+		if (answer != host::kDialogOk || texts.size() != 2)
+		{
+			skyHomeWords = "Sky Map: where on home: nothing changed";
+			statusWords = skyHomeWords.c_str();
+			return;
+		}
+
+		int32_t latitudeAsked = 0, longitudeAsked = 0;
+
+		if (!host::StarHome_ReadDegrees(texts[0], &latitudeAsked) || !host::StarHome_ReadDegrees(texts[1], &longitudeAsked))
+		{
+			skyHomeWords = "Sky Map: where on home: " + host::PanelPaint_SafeText(texts[0]) + ", " + host::PanelPaint_SafeText(texts[1]) +
+				": degrees are a number with at most 2 decimals (12.5, -30, 359.99)";
+			statusWords = skyHomeWords.c_str();
+			SkyMapWhereOnHome(texts);
+			return;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		host::StarHome const now = host::StarHome_Get(open);
+		std::vector<host::AvpxRecord> const records = host::StarEdit_Records();   // for Ctrl+Z (star_edit.h): a ship's home mark it takes off too
+
+		if (!now.read)
+		{
+			skyHomeWords = "Sky Map: no home: " + now.why;
+		}
+		else if (host::StarHome_Set(open, now.standsOn, latitudeAsked, longitudeAsked, &skyHomeWords))
+		{
+			LoadTheObjectListAgain();   // the level was swapped in whole
+			host::StarEdit_RecordsChanged(records);   // Ctrl+Z takes it back
+		}
+
+		statusWords = skyHomeWords.c_str();
+	});
 }
 
 void DialogText(std::string const &text, std::vector<host::DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then)
@@ -1143,6 +1941,7 @@ static void ScreenLookPass()
 	drawModeSeen = drawModeNow;
 	ViewToggles_SetModuleWire(screenWire);
 	ViewToggles_SetScreenNoTextures(wireScreen);
+	ViewToggles_SetStrategyData(group == "Strategy Data" || group == "Sky Map");   // where AvPx lighting works (view_toggles.h, AVPX LIGHTING): Sky Map shows the level's sky by it
 }
 
 static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)
@@ -1389,6 +2188,7 @@ void LoadTheObjectListAgain()
 	std::vector<host::LevelObject> found;
 
 	LevelObjects_Read(&found);
+	TheObjectsShown(&found);
 	objectList.Load(found.data(), found.size());
 	showingLevelSettings = false;
 	fieldHost.Clear();
@@ -1627,7 +2427,7 @@ static void RecentrePolygonStart()
 {
 	bool const waiting = host::ClickMode_Start(kClickRecentrePoly, host::ClickWants::Polygon, "Recentre object");
 
-	Answer(waiting ? "Recentre object: select a polygon in the object to recentre that object to the centre of the polygon (right button: cancel)" : "That command can't wait for a click");
+	Answer(waiting ? "Recentre object: select a polygon in the object to recentre that object to the centre of the polygon (right button or Esc: cancel)" : "That command can't wait for a click");
 }
 
 static void RecentrePolygonClicked(host::PickReport const &report)
@@ -2000,7 +2800,7 @@ static void SnapToVertexStart()
 	}
 
 	snapWaiting = host::ClickMode_Start(kClickSnapVertex, host::ClickWants::Polygon, "Snap To Vertex");
-	Answer(snapWaiting ? "Snap To Vertex: click the object whose vertex it is to land on (right button: cancel)" : "That command can't wait for a click");
+	Answer(snapWaiting ? "Snap To Vertex: click the object whose vertex it is to land on (right button or Esc: cancel)" : "That command can't wait for a click");
 }
 
 static void SnapToVertexClicked(host::PickReport const &report)
@@ -2134,7 +2934,7 @@ static void DeleteTheSelectedObject()
 
 	host::Selection_Clear();
 	LoadTheObjectListAgain();
-	// THE VIEW (the owner on alpha.7: "it goes away but the shape remains until I switch/go back to the mode"; in every alpha): what is drawn is the game's own copy of
+	// THE VIEW (reported on alpha.7: "it goes away but the shape remains until I switch/go back to the mode"; in every alpha): what is drawn is the game's own copy of
 	// the level, loaded from the working bytes when the level was last shown, and the delete above changed only the editor's copy. So the deleted object stayed drawn
 	// until the next screen change. The view loads the working bytes again now, as a placing does (not while a live copy flies or a ghost shows): the object goes from it.
 	PutTheNewObjectInPlay();
@@ -2275,6 +3075,404 @@ static void QuickCreateAtTheView(int32_t command, bool importAsked)
 	MakePlacedObjectCurrent(newId);
 	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string());
 	statusWords = quickCreateWords.c_str();
+}
+
+// PREDATOR PICK-UP (AvPx)... (AvP #430; added 2026-12-09): Object Placement's Create list of the Predator's five weapons. THE DISC is made at the
+// view as Create makes every object, current when made:
+//   1. the game's own thrown-disc model, avp_huds Disk.RIF's one shape ("disk"), taken into the level from the game's own data folder as Quick-create takes a
+//      shape from a folder (object_make.h), as a simple object of Type Data Tape (10), the type the game's Predator weapon rule reads;
+//   2. renamed WPDISC<n>, the first n from 1 that no object of the level has (the name the game's rule reads: weapon_pickups.h);
+//   3. its parent-none link (avpx_parents.h Parents_SetNone): AvPx alone places it, where it stands, as the level starts; a save keeps the file's copy in the
+//      storage cube, so Steam's AvP never draws a dead data tape.
+// Three changes to the level: if a later one fails, the level is put back as it was before the first (PutBackLevel), so a WP data tape is never left without its
+// link. THE OTHER FOUR have no model of their own yet (each is parts of the NPC Predators in hnpcpredator.rif, to be cut into one shape): each answers in words.
+static std::string predatorPickupWords;
+
+// A Predator pick-up's name: <word><n>, the first n from 1 that no object of the level has (word: the game's WPDISC, WPPISTOL, WPSPEAR ...); empty when none is
+static std::string PredatorPickupName(char const *word)
+{
+	std::vector<host::LevelObject> rows;
+
+	LevelObjects_Read(&rows);
+
+	for (int n = 1; n < 100000; n++)
+	{
+		std::string const tried = std::string(word) + std::to_string(n);
+		bool taken = false;
+
+		for (host::LevelObject const &one : rows)
+		{
+			taken = taken || (one.name && tried == one.name);
+		}
+
+		if (!taken)
+		{
+			return tried;
+		}
+	}
+
+	return std::string();
+}
+
+// THE LEVEL HALF-MADE (OpenLevelFile::CantPutBack, level_file.h; added 2026-12-11, Tao 1): out of memory in the middle of an edit, and not even
+// the level as it was could be put back. The level open is half-made, so it is never saved: one line in the log (an error's, written at once),
+// then the editor closes, with nothing saved. The file on the disk is as it was last saved. Before, the bad_alloc went on out of the edit to
+// std::terminate, which closed the editor with nothing in the log. Its exit code is 3: not 0 (a close) nor 1 (a start that failed).
+static UINT const kExitLevelHalfMade = 3;
+
+[[noreturn]] static void CloseWithNothingSaved(char const *edit)
+{
+	try
+	{
+		LogErrorString(std::string("the editor closes with NOTHING SAVED: it ran out of memory in the middle of ") + (edit ? edit : "an edit") +
+			", and couldn't put the level back as it was; the file on the disk is as it was last saved");
+	}
+	catch (std::bad_alloc const &)
+	{
+		// not even the line could be had: the close goes on without it
+	}
+
+	ExitProcess(kExitLevelHalfMade);
+}
+
+// The level as it was before a Predator pick-up's steps, put back (PutBackLevel). That refuses only when it has no memory for the level (the
+// game's loader took these very bytes before), and then the level can't be made whole here: CantPutBack (level_file.h, THE LEVEL HALF-MADE)
+// never comes back, and the editor closes with nothing saved (CloseWithNothingSaved). (Added 2026-12-11, Tao 1.)
+static void PredatorPutBack(OpenLevelFile *open, std::vector<char> const &before)
+{
+	if (open->PutBackLevel(before) != LevelOpenResult::Opened)
+	{
+		OpenLevelFile::CantPutBack("Predator Pick-up (AvPx)");
+	}
+}
+
+// THE DISC MADE at place (the file's units), turned as matrix (the view's nine 16.16 whole numbers): the three steps above. Then the object list read again,
+// the disc in the game's view at once and the current object. *madeOut, *nameOut: the object made. False with *words saying why, the level as it was.
+// open, before, *changing: PredatorPickupMake's (below): the level open, the level as it was (put back if a step fails), and the mark it starts changing.
+static bool PredatorDiscMake(OpenLevelFile *open, int32_t const *place, int32_t const *matrix, uint8_t *madeOut, std::string *nameOut, std::string *words,
+	std::vector<char> const &before, bool *changing)
+{
+	// 1. the object, of the disc's own shape, a data tape
+	host::ObjectStrategyType asTape;
+
+	asTape.type = 10;   // Data Tape (simple_object_edit.cpp's types)
+
+	std::string const folder = std::string(theGameFolder) + (theGameFolder[0] && theGameFolder[strlen(theGameFolder) - 1] == '\\' ? "" : "\\") + "avp_huds";
+	uint8_t madeId[host::kSelectionIdBytes] = {};
+	std::string madeName, importWhy;
+
+	*changing = true;   // from here on the level may change
+	host::ObjectMakeResult const made = host::CreateObjectFromShape(open, "Disk", place, matrix, madeId, &madeName, folder.c_str(), &importWhy, &asTape);
+
+	if (made != host::ObjectMakeResult::Done)
+	{
+		*words = std::string("Predator Pick-up (AvPx): the disc wasn't made: ") + host::ObjectMakeWords(made) + (importWhy.empty() ? "" : " (" + importWhy + ")");
+		LoadTheObjectListAgain();
+		return false;
+	}
+
+	// 2. its name: WPDISC<n>, the first n from 1 no object has
+	std::string const name = PredatorPickupName("WPDISC");
+	uint8_t namedId[host::kSelectionIdBytes] = {};
+	host::ObjectEditResult const renamed = name.empty() ? host::ObjectEditResult::NothingOpen : host::RenameObject(open, madeId, name.c_str(), namedId);
+
+	// 3. its parent-none link
+	std::string linkWords;
+	bool const linked = renamed == host::ObjectEditResult::Done && host::Parents_SetNone(open, namedId, &linkWords);
+
+	if (!linked)
+	{
+		PredatorPutBack(open, before);
+		*words = "Predator Pick-up (AvPx): nothing made: " + (renamed != host::ObjectEditResult::Done ? std::string("the disc couldn't be named ") + name + ": " +
+			host::ObjectEditWords(renamed) : linkWords);
+		LoadTheObjectListAgain();
+		LogString(*words);
+		return false;
+	}
+
+	LoadTheObjectListAgain();
+	PutTheNewObjectInPlay();   // OP-26c, as Quick-create: in the game's view at once, its model drawn (not only at the next screen change)
+	MakePlacedObjectCurrent(namedId);
+	memcpy(madeOut, namedId, host::kSelectionIdBytes);
+	*nameOut = name;
+	return true;
+}
+
+// THE PISTOL AND THE SPEARGUN (AvP #430; added 2026-12-09): no model file of their own. Each is parts of the NPC Predator in the game's
+// avp_huds hnpcpredator.rif, cut into ONE shape by pred_models.h PredModel_Shape (the parts' rest pose baked, merged with the editor's own merge sums,
+// divided by the level's scale, its picture list carried as an imported shape's). Made as the disc is: the file read on one handle (a plain file, one
+// name, at most kShapeImportMostBytes) and unpacked by the level open path's own reader (LevelFile_Unpack); the shape put in with a new object
+// (CreateObjectWithShapeChunk, one change), named <word><n>; a Data Tape (10); its parent-none link; in play at once, current. A failure after the object
+// is made puts the level back as it was before it (PutBackLevel), so a WP data tape is never left without its link. At place, turned as matrix, as the
+// disc; open, *madeOut, *nameOut, *words, before, *changing as the disc's.
+static bool PredatorModelMake(OpenLevelFile *open, host::PredWeapon weapon, char const *word, char const *what, int32_t const *place, int32_t const *matrix,
+	uint8_t *madeOut, std::string *nameOut, std::string *words, std::vector<char> const &before, bool *changing)
+{
+	// 1. the model file
+	std::string const folder = std::string(theGameFolder) + (theGameFolder[0] && theGameFolder[strlen(theGameFolder) - 1] == '\\' ? "" : "\\") + "avp_huds";
+	std::vector<char> file, model;
+	std::string fileName, why;
+	host::ShapeImportResult const read = host::ShapeImport_Read(folder.c_str(), "hnpcpredator", &file, &fileName);
+
+	if (read != host::ShapeImportResult::Done)
+	{
+		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model file, avp_huds hnpcpredator.rif, can't be read: " + host::ShapeImportWords(read);
+		return false;
+	}
+
+	LevelUnpackResult const unpack = LevelFile_Unpack(file, host::kShapeImportMostUnpackedBytes, &model);
+
+	if (unpack == LevelUnpackResult::NotPacked)
+	{
+		model.swap(file);
+	}
+	else if (unpack != LevelUnpackResult::Done)
+	{
+		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model file, avp_huds hnpcpredator.rif, is packed but doesn't unpack safely";
+		return false;
+	}
+
+	// 2. its shape, cut from the model for this level
+	int32_t number = 0;
+	std::vector<char> chunk;
+	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+
+	if (!host::ObjectMake_NextShapeNumber(open, &number, &why) || !host::PredModel_Shape(model, fileName, weapon, scale, number, &chunk, &why))
+	{
+		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model couldn't be made: " + (why.empty() ? std::string("the level can't be read") : why);
+		return false;
+	}
+
+	// 3. the object, <word><n>, at place (nothing changed when it isn't made)
+	std::string const name = PredatorPickupName(word);
+	float turn[4] = { 0, 0, 0, 1 };
+	uint8_t madeId[host::kSelectionIdBytes] = {};
+	std::string madeName;
+
+	host::ObjectMake_TurnFromMatrix(matrix, turn);
+
+	*changing = true;   // from here on the level may change
+	host::ObjectMakeResult const made = name.empty() ? host::ObjectMakeResult::NothingOpen :
+		host::CreateObjectWithShapeChunk(open, chunk, name.c_str(), place, turn, madeId, &madeName, true);
+
+	if (made != host::ObjectMakeResult::Done)
+	{
+		*words = "Predator Pick-up (AvPx): the " + std::string(what) + " wasn't made: " + host::ObjectMakeWords(made);
+		LoadTheObjectListAgain();
+		return false;
+	}
+
+	// 4. a data tape, 5. its parent-none link
+	host::SimpleObjectDraft draft;
+	bool typed = host::SimpleObject_Read(open, LevelObjects_Level(), madeId, &draft) == host::SimpleObjectResult::Done;
+
+	if (typed)
+	{
+		draft.type = 10;   // Data Tape (simple_object_edit.cpp's types): the type the game's Predator weapon rule reads
+		typed = host::SimpleObject_Write(open, LevelObjects_Level(), madeId, draft) == host::SimpleObjectResult::Done;
+	}
+
+	std::string linkWords;
+	bool const linked = typed && host::Parents_SetNone(open, madeId, &linkWords);
+
+	if (!linked)
+	{
+		PredatorPutBack(open, before);
+		*words = "Predator Pick-up (AvPx): nothing made: " + (typed ? linkWords : std::string("the ") + what + " couldn't be made a data tape");
+		LoadTheObjectListAgain();
+		LogString(*words);
+		return false;
+	}
+
+	LoadTheObjectListAgain();
+	PutTheNewObjectInPlay();   // OP-26c, as Quick-create: in the game's view at once
+	MakePlacedObjectCurrent(madeId);
+	memcpy(madeOut, madeId, host::kSelectionIdBytes);
+	*nameOut = name;
+	return true;
+}
+
+// THE ONE MAKER Create > Predator Pick-up and the placement picker's Predator tiles share (predator_tiles.h; answered "Both", 2026-12-09): the weapon's
+// object made at place, turned as matrix, as the disc's and the model's makers above say. *what, *modelFile: the weapon and its model's file, in words.
+// kept: the level as it is now when the caller has already built it (the picker's PlacementAttachKeep, a moment before, nothing changed since), so a
+// click builds the level once, not twice; null, and it is built here.
+//
+// The model file is read again here at the click, not taken from the bytes the picker's tile was drawn from (predator_tiles.cpp): a file changed
+// between the picker's open and the click is placed with its new bytes under the old tile's picture. Both reads are checked as hostile input, so only
+// the tile's picture can be out of date, never the object's safety.
+//
+// RUNNING OUT OF MEMORY (added 2026-12-11, Tao 1: a crash is a security bug). The editor catches nothing on the way out of its edits, so a bad_alloc
+// let out of a maker closed it, and one between a maker's steps would have left a WP data tape without its parent-none link. The level as it was is
+// `before` here, and each maker says when it starts changing it (`changing`). Out of memory before that, nothing was changed; after it, the level
+// is put back from `before`. Either way nothing is made, and the words say so. When even the put-back can't be had, CantPutBack closes the editor
+// with nothing saved (CloseWithNothingSaved): a level half-made is never left open to be saved.
+static bool PredatorPickupMake(host::PredatorTileWeapon weapon, int32_t const *place, int32_t const *matrix, uint8_t *madeId, std::string *name,
+	std::string *words, std::string *what, std::string *modelFile, std::vector<char> const *kept)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	std::vector<char> own;
+	bool changing = false;
+
+	if (!open)
+	{
+		*words = "Predator Pick-up (AvPx): no level is open";
+		return false;
+	}
+
+	// the level as it was: the picker's kept copy, or this maker's own, built just below
+	std::vector<char> const *const before = kept ? kept : &own;
+
+	try
+	{
+		if (!kept && !open->BuildLevel(own))
+		{
+			*words = "Predator Pick-up (AvPx): nothing made: the level couldn't be put together (not enough memory for it, or its chunks aren't as they were read)";
+			return false;
+		}
+
+		if (weapon == host::PredatorTileWeapon::Disc)
+		{
+			*what = "disc";
+			*modelFile = "Disk.RIF";
+			return PredatorDiscMake(open, place, matrix, madeId, name, words, *before, &changing);
+		}
+
+		bool const pistol = weapon == host::PredatorTileWeapon::Pistol;
+
+		*what = pistol ? "pistol" : "speargun";
+		*modelFile = "hnpcpredator.rif";
+		return PredatorModelMake(open, pistol ? host::PredWeapon::Pistol : host::PredWeapon::Speargun, pistol ? "WPPISTOL" : "WPSPEAR", what->c_str(),
+			place, matrix, madeId, name, words, *before, &changing);
+	}
+	catch (std::bad_alloc const &)
+	{
+		if (changing)
+		{
+			if (open->PutBackLevel(*before) != LevelOpenResult::Opened)
+			{
+				OpenLevelFile::CantPutBack("Predator Pick-up (AvPx)");
+			}
+
+			LoadTheObjectListAgain();
+		}
+
+		*words = "Predator Pick-up (AvPx): not enough memory: nothing was made";
+		LogString(*words);
+		return false;
+	}
+}
+
+// Create > Predator Pick-up (AvPx)... > a weapon: made at the VIEW, as Create makes every object, current when made
+static void PredatorPickupCreate(host::PredatorTileWeapon weapon)
+{
+	int32_t matrix[9];
+	int32_t place[3];
+
+	if (!LevelObjects_OpenForEdit() || !theCamera || !LevelView_CameraMatrix(matrix))
+	{
+		statusWords = "Predator Pick-up (AvPx): no level is open, or no frame has been drawn yet";
+		return;
+	}
+
+	ViewFilePlace(place);
+
+	uint8_t madeId[host::kSelectionIdBytes] = {};
+	std::string name, words, what, modelFile;
+
+	if (!PredatorPickupMake(weapon, place, matrix, madeId, &name, &words, &what, &modelFile, nullptr))
+	{
+		predatorPickupWords = words;
+		statusWords = predatorPickupWords.c_str();
+		return;
+	}
+
+	predatorPickupWords = "Predator Pick-up (AvPx): '" + name + "', the Predator's " + what + " (its model " + modelFile + "'s), made at the view: AvPx only, "
+		"AvPx places it where it stands as the level starts and Steam's AvP never draws it; in the level held, saved with File > Save";
+	statusWords = predatorPickupWords.c_str();
+	LogString(predatorPickupWords);
+}
+
+// THE PLACEMENT PICKER'S PREDATOR TILE (shape_picker_screen.cpp; predator_tiles.h): made by the same maker at the view's place, then it follows the surface
+// under the pointer as every picker tile's object does (PlacementAttachStart): a left click puts it down, a right click or Esc gives it up and the level is
+// put back as it was before it was made, the object, its shape and its link with it. Its parent-none link keeps the place it was made at until the save:
+// the storage cube's save writes the object's own place and turn into it then (avpx_cage.cpp), so the link always holds where it was put down.
+static std::vector<char> const *PlacementAttachKept();
+
+void PredatorPickupFromPicker(host::PredatorTileWeapon weapon)
+{
+	int32_t matrix[9];
+	int32_t place[3];
+
+	if (!LevelObjects_OpenForEdit() || !theCamera || !LevelView_CameraMatrix(matrix))
+	{
+		Answer("Create: no level is open, or no frame has been drawn yet");
+		return;
+	}
+
+	ViewFilePlace(place);
+
+	// the way back for a give-up: the level as it is now, before the object is made (PlacementAttachKeep)
+	if (!PlacementAttachKeep())
+	{
+		Answer("Create: no object was made: the level as it is couldn't be kept to put back if the placement is given up");
+		return;
+	}
+
+	uint8_t madeId[host::kSelectionIdBytes] = {};
+	std::string name, words, what, modelFile;
+
+	if (!PredatorPickupMake(weapon, place, matrix, madeId, &name, &words, &what, &modelFile, PlacementAttachKept()))
+	{
+		PlacementAttachDrop();
+		predatorPickupWords = words;
+		statusWords = predatorPickupWords.c_str();
+		return;
+	}
+
+	// (its name is plain letters and digits, WP<WORD><n>: safe on the screen as it is)
+	std::string const placedAs = host::PredatorTiles_PlacedAs(what);
+
+	if (!PlacementAttachStart(name, placedAs))
+	{
+		// it can't follow the pointer (its box couldn't be read, or the view has no frame of it yet): it stays where it was made, at the view
+		predatorPickupWords = "Object " + name + " made at the view (it couldn't follow the pointer); " + placedAs;
+		statusWords = predatorPickupWords.c_str();
+	}
+}
+
+// Create > Predator Pick-up (AvPx)...: the list of the Predator's five weapons
+static void PredatorPickupOpen()
+{
+	if (!LevelObjects_OpenForEdit())
+	{
+		statusWords = "Predator Pick-up (AvPx): no level is open";
+		return;
+	}
+
+	std::vector<std::string> const rows = { "Disc", "Pistol", "Plasma Caster", "Speargun", "Medicomp" };
+
+	host::Dialogs_List("Predator Pick-up (AvPx): which weapon", rows, [rows](int32_t place)
+	{
+		if (place == 0)
+		{
+			PredatorPickupCreate(host::PredatorTileWeapon::Disc);
+		}
+		else if (place == 1)
+		{
+			PredatorPickupCreate(host::PredatorTileWeapon::Pistol);
+		}
+		else if (place == 3)
+		{
+			PredatorPickupCreate(host::PredatorTileWeapon::Speargun);
+		}
+		else if (place > 0 && (size_t)place < rows.size())
+		{
+			// the plasma caster and the medicomp wait for choices made at the look map (which parts; the medicomp's model is the player's, pred_hud.RIF)
+			predatorPickupWords = "Predator Pick-up (AvPx): the " + rows[(size_t)place] + "'s model isn't made yet: it waits for a choice at the look map; the Disc, "
+				"the Pistol and the Speargun are ready";
+			statusWords = predatorPickupWords.c_str();
+		}
+	});
 }
 
 // Create > With shape > Selected (0x33) and key P (OP-26 / OP-88, FUN_004d9af0 0x4db0b2-0x4dc098): needs a current object. A PLACED SHAPE: the Name Object dialog (as OP-24); OK with a free name makes a NEW placed
@@ -2799,6 +3997,10 @@ bool strategyFromPlacement = false;   // Strategy mode was entered from Object P
 bool strategyMarkedChanged = false;   // inteng's "changed" mark DAT_00914950 for what changes no bytes (an Edit view opened: FUN_005286b0 0x5286cc): Exit asks "Would you like to save first?"; Save (0x52831b) and leaving the screen clear it
 uint32_t strategyViewBit = 0;   // Strategy mode's View Flag (FUN_0052f680 sets DAT_00914944 to the bit, FUN_00522650 colours the modules that hold it): 0 is none
 static unsigned copySavedChanges = ~0u;   // defined with the mode's Exit below: the level's Changes() at the opening, then at each Save a copy (its Generation() until 2026-11-17: a same-size edit, SetPayload, moves only Changes(), so the Exit did not save it; the view gap, Dietrich)
+// the level's Changes() when "Save changes?" was answered No on leaving Sky Map (~0u: never): the changes the person chose not to save yet. Let go
+// where copySavedChanges is taken, at a level's open and at each save: a level's count starts again at its open, so a No kept past it could match
+// another level's count (save_changes_form.h; let go there since 2026-12-11, the AvP port's release review)
+static unsigned declinedChanges = ~0u;
 static host::LevelSaveSitting levelSaveSitting;   // this run's saves: the first save of the level keeps it as .bak, later ones leave that .bak alone (level_save.h, Bishop's ruling B)
 
 // The sitting's saves, for All stock maps (all_stock_maps_host.cpp): it marks each level it saved with its own .bak (LevelSaveSitting::MarkSaved)
@@ -3116,8 +4318,17 @@ void SaveTheCopy()
 		}
 	}
 
+	// the view's key across the save (editor_screen_keys.cpp, ViewKey_BeforeSave): the save prepares the level it holds, so the view's level is keyed again after it
+	double keyBeforeMs = 0.0;
+	bool const savingTheViewsLevel = !saveTheModel && ViewKey_BeforeSave(open, &keyBeforeMs);
+
 	std::string backup, overWhy;
 	host::LevelSaveOver const result = levelSaveSitting.Save(open, target.c_str(), &backup, &overWhy);   // the sitting's first save keeps the file as .bak, later ones leave it (ruling B)
+
+	if (savingTheViewsLevel && result == host::LevelSaveOver::Saved)
+	{
+		ViewKey_AfterSave(open, keyBeforeMs);
+	}
 
 	if (result != host::LevelSaveOver::Saved)
 	{
@@ -3140,6 +4351,7 @@ void SaveTheCopy()
 
 	statusWords = savedWords.c_str();
 	copySavedChanges = open->Changes();
+	declinedChanges = ~0u;   // every change is saved: none is one a No was said for
 
 	if (saveTheModel)
 	{
@@ -3493,11 +4705,24 @@ void FormLines(std::string const &title, std::vector<std::string> *words)
 std::string exitWords;
 void ExitCleanup(size_t screen);
 
+// "SAVE CHANGES?" on closing (save_changes_form.h): the question is up, and it was answered (then the close goes ahead without asking again)
+static bool closeAsking = false;
+static bool closeAnswered = false;
+
 bool LevelChangedSinceSave()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	return open && copySavedChanges != ~0u && open->Changes() != copySavedChanges;
+}
+
+// Whether the level's only changes not saved are those "Save changes?" was answered No for (nothing changed since that No): then nothing saves
+// them unasked (the hub's leave, its Quit), and closing the editor asks again
+static bool OnlyDeclinedChanges()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	return open && declinedChanges != ~0u && open->Changes() == declinedChanges;
 }
 
 // ---- THE ROTATION CENTRE (camera-closeout-drake.md CAM-3 / CAM-7 / CAM-8; inteng's DAT_00931110 / 14 / 18): the point '/' and numpad / swing the camera round (MoveTheCamera). Every start of the hub
@@ -3578,6 +4803,11 @@ static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t targ
 	// a mode's Exit frees its own list (Object Placement FUN_004d9af0 0x4d9d58-0x4d9e99, Texture Map FUN_0054bfd0 ...) and the hub starts with nothing selected (FUN_00447550; its lists were freed
 	// when it was left, FUN_004476d0): nothing picked in one mode is selected in the next (reassess/mode-entry-exit-frost.md SEL-1)
 	host::Selection_Clear();
+
+	if (host::SkyMapScreen_Is(was))
+	{
+		host::StarEdit_LeftSkyMap(theCamera);   // the level's camera back before its slot is saved: never Sky Map's view from above (star_edit.h)
+	}
 
 	if (cameraSaved)
 	{
@@ -3693,21 +4923,19 @@ static bool OnAPlacementScreen();
 
 // OBJECT PLACEMENT'S EXIT (0xa) AND SAVE (0xe) run every placed shape's save first (FUN_004d9af0 0x4d9d66 / 0x4d9eba: each object of the placement list, its +0xc = FUN_004e1f90; OP-130a), which also
 // gives an object of Type "Placed light" its default light and takes a light off any other Type (light-closeout-frost.md TB-L2): simple_object_edit.h SimpleObject_SaveAll. A refusal is said and
-// the Exit / Save goes on with the objects saved before it.
-static std::string placedSaveWords;
-
-static void SaveEveryPlacedShape()
+// the Exit / Save goes on with the objects saved before it. Gives the refusal's words, for the Exit and the Save to put on the status line (AfterThePlacedSave); "" when there was none.
+static std::string SaveEveryPlacedShape()
 {
 	if (!OnAPlacementScreen())
 	{
-		return;
+		return std::string();
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level())
 	{
-		return;
+		return std::string();
 	}
 
 	unsigned const generation = open->Generation();
@@ -3719,11 +4947,33 @@ static void SaveEveryPlacedShape()
 		LoadTheObjectListAgain();
 	}
 
-	if (result != host::SimpleObjectResult::Done)
+	if (result == host::SimpleObjectResult::Done)
 	{
-		placedSaveWords = std::string("The placed objects' save stopped after ") + std::to_string(saved) + ": " + host::SimpleObjectWords(result);
-		LogString(placedSaveWords.c_str());
+		return std::string();
 	}
+
+	std::string const refused = std::string("The placed objects' save stopped after ") + std::to_string(saved) + ": " + host::SimpleObjectWords(result);
+
+	LogString(refused.c_str());
+	return refused;
+}
+
+// The status line's words after the Exit's or the Save's own save: a refusal of the placed objects' save first (SaveEveryPlacedShape), so it is seen even when the line is cut at
+// the window's edge, then the save's own words (none when the Exit had nothing to save)
+static std::string AfterThePlacedSave(std::string const &refused, std::string const &saved)
+{
+	return refused.empty() || saved.empty() ? refused + saved : refused + "; " + saved;
+}
+
+// "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form, in the dialogs' own letters, and what is done with its answer (kDialogOk Yes,
+// kDialogNo No, anything else Cancel)
+static void AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+{
+	bool const ownLetters = PanelPass_HasMenuFont();
+	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
+
+	host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
+		[then](int32_t answer, std::vector<host::DialogWidget> const &) { then(answer); });
 }
 
 void ExitTheMode()
@@ -3753,7 +5003,7 @@ void ExitTheMode()
 
 	// OP-6: Object Placement's Exit saves every object (its block's place): the places Gravity moved them go into the level first, then every placed shape is saved
 	PlacementGravityFlush();
-	SaveEveryPlacedShape();
+	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
@@ -3797,16 +5047,44 @@ void ExitTheMode()
 		return;
 	}
 
+	// SAVE CHANGES? (save_changes_form.h): Sky Map asks before it is left with changes not saved, in place of saving them unasked as the other modes'
+	// Exits do (its edits are a night's work on the star system: it was asked for). Yes saves as an Exit does, No leaves without saving
+	// (the changes stay in the editor: closing it asks again), Cancel stays
+	if (host::SkyMapScreen_Is(barScreen) && changed)
+	{
+		memset(keyDown, 0, sizeof(keyDown));
+		AskSaveChanges(host::SaveChangesWhen::LeavingSkyMap, [placedRefused](int32_t answer)
+		{
+			if (answer == host::kDialogOk)
+			{
+				SaveTheCopy();
+				LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), true, host::kIntengHub);
+			}
+			else if (answer == host::kDialogNo)
+			{
+				OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+				declinedChanges = open ? open->Changes() : ~0u;
+				LeaveTheMode("Sky Map left: its changes are not saved (closing the editor asks again)", true, host::kIntengHub);
+			}
+			else
+			{
+				statusWords = "Sky Map stays open: its changes are not saved yet";
+			}
+		});
+		return;
+	}
+
 	bool const back = strategy && strategyFromPlacement;
 
 	if (changed && !strategy)
 	{
 		SaveTheCopy();
-		LeaveTheMode(savedWords.c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+		LeaveTheMode(AfterThePlacedSave(placedRefused, savedWords).c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
 		return;
 	}
 
-	LeaveTheMode("", !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+	LeaveTheMode(placedRefused.c_str(), !back, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
 }
 
 // "Would you like to save first?": yes saves a copy and leaves, no leaves, anything else stays
@@ -4771,6 +6049,33 @@ static bool PlacementCurrentCollides()
 	return !key.empty() && placementNoCollide.count(key) == 0;
 }
 
+// EVERY CLICK WAIT GIVEN UP, by Esc or by any screen change (added 2026-12-12 for the AvP port; our rule, made with the fix that hides the gizmos while a
+// click is waited for, as a wait left behind kept every gizmo hidden until a right click): Set Parent (AvPx)'s Pick, and a click-mode's wait (click_mode.h:
+// V's Snap To Vertex on a special object, Q's generator parent, Move rel. to poly, Recentre object, inteng's click commands) with the flags its commands keep
+// beside it. Nothing changes, and the status line says what was given up, as the right button's words do. False when nothing was waiting. Scroll Lock's pick
+// is not one: inteng gives it up only with a button (RotationPickButton)
+static bool GiveUpTheClickWaits()
+{
+	bool const picking = setParentPicking;
+	std::string const command = host::ClickMode_CommandName();
+	bool const waiting = host::ClickMode_Cancel();
+
+	// the flags beside a click-mode's wait: each is cleared by its own click or its right button, and Esc used to leave Move rel. to poly's set (moveRelWaiting
+	// keeps the gizmos hidden)
+	setParentPicking = false;
+	snapWaiting = false;
+	moveRelWaiting = false;
+	parentWaiting = false;
+
+	if (!picking && !waiting)
+	{
+		return false;
+	}
+
+	statusWords = (waiting ? command + ": given up, nothing changed" : std::string("Set Parent (AvPx): Pick given up, nothing changed")).c_str();   // a copy (status_words.h)
+	return true;
+}
+
 // EVERY SCREEN CHANGE, whoever makes it: a bar pick (the frame's screen change, RunAction) or a mode's own Exit or Tab (LeaveTheMode -> ShowTheScreen, which sets barScreen itself and so
 // never reached the frame's screen change: the view gap Dietrich found, the lighting look Drake found, 11-17). Called once per change, with barScreen already the new one. A mode's own
 // start and leave hooks go here, one line each. (Added 2026-11-17 by Drake: Bishop's ruling, a shared API, editor_shared.h.)
@@ -4779,6 +6084,18 @@ void OnScreenChanged(size_t was, size_t now)
 	if (was == now)
 	{
 	return;
+	}
+
+	// a click wait left waiting is given up: its click would land on another screen's view, and no gizmo shows while one waits (GiveUpTheClickWaits)
+	GiveUpTheClickWaits();
+
+	if (!host::SkyMapScreen_Is(was) && host::SkyMapScreen_Is(now))
+	{
+		host::StarEdit_EnteredSkyMap(theCamera);   // the level's camera kept, the camera from above the system's middle (star_edit.h)
+	}
+	else if (host::SkyMapScreen_Is(was) && !host::SkyMapScreen_Is(now))
+	{
+		host::StarEdit_LeftSkyMap(theCamera);   // the level's camera given back, if the mode's Exit didn't already (star_edit.h)
 	}
 
 	host::VideoModeScreen_ScreenChanged(was, now);   // the Video screen entered (its preview's place) or left by any way (its video let go: video_mode_screen.h)
@@ -6241,6 +7558,14 @@ void PlacementAttachDrop()
 	std::vector<char>().swap(attachedBefore);
 }
 
+// The level PlacementAttachKeep kept, for a maker to put back from if it fails, so a click builds the level once (PredatorPickupMake). It stays as it is
+// while the object is made: only Keep, Drop and the end of the attached slide (SnapLiveEnd, once PlacementAttachStart has begun it) change it.
+// (Added 2026-12-11, Tao 1.)
+static std::vector<char> const *PlacementAttachKept()
+{
+	return &attachedBefore;
+}
+
 // After the object is made, and made the current one: it follows the surface under the pointer, as with the centre ball held, with no button held. shownName: its name made safe
 // for the screen (ShapePicker_SafeName); placedAs: which game object it was made as (ShapeIdentity_PlacedAsWords), for the words when it is put down. False when the slide
 // can't start: the object is then where it was made, at the view, as it was before the attach.
@@ -6743,7 +8068,7 @@ static bool PlacementKey(WPARAM key, bool shift)
 			bool const waiting = host::ClickMode_Start(kClickParentGenerator, host::ClickWants::Polygon, "Click on parent for generator");
 
 			parentWaiting = waiting;   // the right button ends it (WM_RBUTTONUP, FUN_004e7100 0x4e7184)
-			Answer(waiting ? "Click on parent for generator (right button: cancel)" : "That command can't wait for a click");
+			Answer(waiting ? "Click on parent for generator (right button or Esc: cancel)" : "That command can't wait for a click");
 		}
 		else
 		{
@@ -6959,6 +8284,19 @@ void RunAction(int32_t id)
 	if (AutoPlotCommand_ItemWaits(id)) return;   // AN EDIT WAITS FOR THE PLOT (autoplot_waits.h): while Alien auto waypoint plots, what would change the level waits, and the status line says so
 	if (host::AllStockMapsScreen_ItemWaits(id)) return;   // ... and for All stock maps' whole run (all_stock_maps_screen.h), its levels' opening and saving included
 
+	// #161, THE AVPX-ONLY NOTICE (avpx_only_notice.h): the first pick in this run of an item of an AvPx-only tool (Sky Map, its sun, the rain, the water, the
+	// waterfall) shows the tool's notice first, and the item runs when the notice is closed; every other pick runs at once
+	if (host::IntengItem const *const picked = host::IntengMenus_Find(id))
+	{
+		host::AvpxOnlyTool const tool = host::AvpxOnlyNotice_ToolOf(picked->work, picked->command);
+
+		if (tool != host::AvpxOnlyTool::Count && host::AvpxOnlyNotice_Due(tool))
+		{
+			host::AvpxOnlyNotice_Then(tool, [id]() { RunAction(id); });
+			return;
+		}
+	}
+
 	EditorHostState host = {};
 
 	host.running = running;
@@ -7149,8 +8487,14 @@ void RunAction(int32_t id)
 		}
 		else
 		{
-			SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
+			std::string const placedRefused = SaveEveryPlacedShape();   // Object Placement's Save (0xe): every placed shape's save first (OP-130a, TB-L2)
+
 			SaveTheCopy();
+
+			if (!placedRefused.empty())
+			{
+				statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h); with no refusal the line keeps the save's own words, as before
+			}
 		}
 	}
 
@@ -7228,6 +8572,39 @@ void RunAction(int32_t id)
 		PlacedHierarchyCommand(host.placedHierarchyCommand);
 	}
 
+	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
+	if (host.skyMapCommand == host::kSkyMapSunCommand)
+	{
+		host::SkyMapSky_Open();
+	}
+	else if (host.skyMapCommand == host::kSkyMapShowOrbitsCommand)
+	{
+		host::StarProof_ShowOrbits(true);   // Sky Map's main view back to the orbits, as O does from the level (star_proof_view.h)
+		statusWords = "Sky Map: the orbits (O: the level)";
+	}
+	else if (host.skyMapCommand == host::kSkyMapSetHomeCommand)
+	{
+		SkyMapSetHomeHere();   // the selected body becomes the home (star_home.h)
+	}
+	else if (host.skyMapCommand == host::kSkyMapWhereOnHomeCommand)
+	{
+		SkyMapWhereOnHome(std::vector<std::string>());   // where on the home the map stands (star_home.h)
+	}
+	else if (host.skyMapCommand == host::kSkyMapClockStartCommand)
+	{
+		SkyMapStartTheClockHere();   // the level's clock starts where it reads now (star_home.h)
+	}
+	else if (host.skyMapCommand != 0)
+	{
+		host::LitLook look = host::LitLook::AsBefore;
+
+		if (host::ViewToggles_CommandLook(host.skyMapCommand, &look))
+		{
+			statusWords = ViewToggles_UseNow(look == host::LitLook::AllLit ? host::ViewToggle::LightingAllLit
+			                                 : look == host::LitLook::MarksUnlit ? host::ViewToggle::LightingMarksUnlit : host::ViewToggle::LightingAsBefore);
+		}
+	}
+
 	if (host.videoBrowse)
 	{
 		host::VideoMode_Browse(editorWindow);   // the Video screen's Load > Browse...: Windows' own Open dialog, the file taken as a drop of one (video_mode.h)
@@ -7246,6 +8623,11 @@ void RunAction(int32_t id)
 	if (host.waterOptions)
 	{
 		WaterOptions_Open();   // Object Placement's Water Options (AvPx) > Water Options...: the water's window (water_options.h)
+	}
+
+	if (host.predatorPickup)
+	{
+		PredatorPickupOpen();   // Object Placement's Create > Predator Pick-up (AvPx)...: the Predator's five weapons, the disc made at the view (AvP #430)
 	}
 
 	if (host.waterfall)
@@ -7600,7 +8982,8 @@ void RunAction(int32_t id)
 		// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
 		if (wasScreen == host::kIntengHub)
 		{
-			if (LevelChangedSinceSave())
+			// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
+			if (LevelChangedSinceSave() && !OnlyDeclinedChanges())
 			{
 				SaveAtIntengsPoint();
 			}
@@ -7659,13 +9042,22 @@ void RunAction(int32_t id)
 	{
 		// the hub's Quit (DAT_0091c01c, the main loop's end 0x58d07d): the hub is left (FUN_004476d0), so the level FILE is written when it changed. A window closed writes nothing (inteng:
 		// WM_CLOSE goes to DefWindowProc, WM_DESTROY quits)
-		if (barScreen == host::kIntengHub && LevelChangedSinceSave())
+		// SAVE CHANGES? (save_changes_form.h): a level whose only changes not saved are those "Save changes?" was answered No for is asked again, as
+		// closing the window asks, never saved unasked: the window's own close asks the question
+		if (barScreen == host::kIntengHub && LevelChangedSinceSave() && OnlyDeclinedChanges())
 		{
-			SaveAtIntengsPoint();
+			PostMessageA(editorWindow, WM_CLOSE, 0, 0);
 		}
+		else
+		{
+			if (barScreen == host::kIntengHub && LevelChangedSinceSave())
+			{
+				SaveAtIntengsPoint();
+			}
 
-		running = false;
-		bRunning = false;
+			running = false;
+			bRunning = false;
+		}
 	}
 }
 
@@ -7904,6 +9296,11 @@ static void AfterMenu(ui::MenuAnswer answer, ui::MenuBar &bar)
 // The pop-up's pick: an entry with items under it (a cascade entry) opens them as the next pop-up in the same place; anything else is the command (inteng's pop-up, FUN_004b8350, opens sub-levels to the side)
 static void PopupPicked(int32_t action)
 {
+	if (SkyMapPopupPicked(action))
+	{
+		return;   // Sky Map's own pop-up (OpenSkyMapPopup)
+	}
+
 	if (action >= kEditorPopupGroupBase)
 	{
 		if (EditorBar_MakePopupLevel(barScreen, action - kEditorPopupGroupBase, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
@@ -8093,6 +9490,19 @@ static void ZoomReset()
 {
 	zoomScale = 1.0f;   // FUN_004721a0
 	zoomStage = 0;
+}
+
+static POINT InThePanels(HWND window, LPARAM lParam);
+
+// A PRESS FOR THE VIEW UNDER A LIVE WINDOW (added 2026-12-04 for the AvP port, asked: "allow mouse to still deform water if window is up (it's small we can see
+// real time effect on the sides)"): a press in the 3D view, outside the open window of a form whose view stays live (Water Options: dialogs.h
+// Dialogs_ViewLive), at pressedAt (InThePanels' pixels, as the window's own). It goes to the water alone: its dip, and the selected water surface's handles.
+// Everything else in the view stays still while the window is open: no pick (another surface, an object, a module: the window writes the surface it was
+// opened for, and in its all-surfaces mode a pick would make it one), no other gizmo, no menu or panel (they open another window or change the level under
+// this one); every key is the window's, so Delete, Ctrl+Z and the camera keys wait for Close
+static bool PressForTheLiveView(HWND window, POINT pressedAt)
+{
+	return window == hWndMain && host::Dialogs_ViewLive() && !host::Dialogs_InWindow(pressedAt.x, pressedAt.y) && !OnAPanel(pressedAt.x, pressedAt.y);
 }
 
 static POINT InThePanels(HWND window, LPARAM lParam)
@@ -8308,6 +9718,12 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		return 0;
 	}
 
+	// Alt+P on Sky Map is P (it played the clock back until 2026-12-14; star_proof_view.h): the character Windows sends after it is taken here, or it would ring the bell (2026-12-08)
+	if (message == WM_SYSCHAR && (wParam == 'p' || wParam == 'P') && host::SkyMapScreen_Is(barScreen))
+	{
+		return 0;
+	}
+
 	// F10 is an F key like the others (camera slot 9): Windows sends it as a system key, which the editor takes as the plain key it is
 	if ((message == WM_SYSKEYDOWN || message == WM_SYSKEYUP) && wParam == VK_F10)
 	{
@@ -8414,12 +9830,42 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (message == WM_KEYDOWN && wParam == VK_PAUSE) { TakeAScreenshot(); return 0; }   // Pause: a screenshot in every mode (FUN_0058c010 case 0x13 sets DAT_0091c010, the frame loop 0x58cfae calls FUN_00472930; bible-check.md M-1)
 
 			// ALL STOCK MAPS running (all_stock_maps_screen.h): Esc stops it after the level it is on, and does nothing else
-			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && host::AllStockMapsScreen_Esc())
+			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !ADialogIsOpen() && host::AllStockMapsScreen_Esc())   // not while a dialog is open: its Esc is the dialog's
 			{
 				return 0;
 			}
 
 			if (textureColourPicking) { return 0; }   // Select Colour's grid: FUN_00560620's loop reads no key, only a mouse press (0x56086a)
+
+			// AN OPEN DIALOG TAKES THE KEYS FIRST (moved here 2026-12-12 by Melanikus): it is drawn over everything but Select Colour's grid (just above), so a
+			// key goes to it before anything under it: a help text over the level, a pick or a zoom waiting, the volume editor, Stability flags, the collector.
+			// Before, a help text under "Save changes?" took every key, so the question could not be answered by Enter or Esc
+			// the letter of the key that opened the window (dialogKeySwallowChar): only the one character message that comes next
+			if (message == WM_CHAR && dialogKeySwallowChar != 0)
+			{
+				int const swallowed = dialogKeySwallowChar;
+
+				dialogKeySwallowChar = 0;
+
+				if (tolower((int)wParam) == swallowed && ADialogIsOpen())
+				{
+					screenKeySwallowChar = 0;   // the same character message, if a screen key opened the window
+					return 0;
+				}
+			}
+
+			// a dialog of inteng's (dialog_box.h, list_picker.h) takes every key; but under a form whose view stays live (Water Options), Esc during a water surface's
+			// drag puts the surface back, as the drag's own words say, and the window stays open
+			if (ADialogIsOpen() && host::Dialogs_ViewLive() && message == WM_KEYDOWN && wParam == VK_ESCAPE && WaterGizmo_Key(VK_ESCAPE, false, false))
+			{
+				return 0;
+			}
+
+			if (ADialogIsOpen() && message != WM_SYSKEYDOWN)
+			{
+				DialogKey(message, wParam);
+				return 0;
+			}
 
 			// Scroll Lock's pick waiting (CAM-8): FUN_004720c0's loop reads no key, so no key acts; a key down is only HELD (inteng's key tables follow the keys during the loop, FUN_0058c010),
 			// which is how Esc held at a press gives the pick up (0x472139) and how keys held through the wait act after it
@@ -8547,6 +9993,14 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
+			// a kind's Edit view is a loop of its own as well (S-KC-1: its lines drawn, then FUN_0057bd90), which never calls the mode's key reader either: so Tab, the mode's way back to
+			// Object Placement (0x524eca), does nothing while a view is up. A form's window takes every key itself; a view with no form (a Binary Switch's, 52) does not. Before (found
+			// 2026-12-11), Tab there was the mode's Tab: it asked to save first, and the answer left Strategy Data without ending the view (no StrategyViewEnd on that way out)
+			if (OnStrategyScreen() && strategyEditFan && !ADialogIsOpen() && message == WM_KEYDOWN && wParam == VK_TAB)
+			{
+				return 0;
+			}
+
 			// the Mission Objective's P / V (S-K70-8, 0x532dc3: slots 0xd87a90 / 0xd87a96): the alteration row under the POINTER's y has its word bit 2 / bit 1 flipped
 			// a Track Object's main page: P (slot 0xd87a90) acts as a click at y 32 (S-K72-2)
 			// (the "Which ...?" window P opens never gets P's own letter: dialogKeySwallowChar, as for every key that opens one of inteng's windows)
@@ -8627,27 +10081,6 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			// A help text over the level waits for a MOUSE BUTTON only ("Click to continue.": FUN_004724f0 loops on the mouse flag _DAT_00d8806a and reads no key): a key does nothing
 			if (textPanelText && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN))
 			{
-				return 0;
-			}
-
-			// the letter of the key that opened the window (dialogKeySwallowChar): only the one character message that comes next
-			if (message == WM_CHAR && dialogKeySwallowChar != 0)
-			{
-				int const swallowed = dialogKeySwallowChar;
-
-				dialogKeySwallowChar = 0;
-
-				if (tolower((int)wParam) == swallowed && ADialogIsOpen())
-				{
-					screenKeySwallowChar = 0;   // the same character message, if a screen key opened the window
-					return 0;
-				}
-			}
-
-			// a dialog of inteng's (dialog_box.h, list_picker.h) takes every key
-			if (ADialogIsOpen() && message != WM_SYSKEYDOWN)
-			{
-				DialogKey(message, wParam);
 				return 0;
 			}
 
@@ -8741,6 +10174,42 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (message == WM_KEYDOWN && attachedNew && snapLive && !IsAMoveKey(wParam) && wParam != VK_INSERT && wParam != VK_HOME && wParam != VK_SHIFT && wParam != VK_CONTROL &&
 				wParam != VK_MENU && PlacementAttachRefuses()) { return 0; }
 			if (message == WM_KEYDOWN && WaterPictureGrid_IsOpen()) { if (wParam == VK_ESCAPE) { WaterPictureGrid_Escape(); } return 0; }   // the water's picture grid keeps the keys: Esc keeps the picture (water_picture_grid.h)
+			if (message == WM_KEYDOWN && wParam == VK_F6 && host::SkyMapScreen_Is(barScreen)) { statusWords = shiftHeld ? host::GroundInset_Toggle() : host::GroundInset_AimNext(); return 0; }   // Sky Map's ground inset, F6 the next body, Shift+F6 hide or show (ground_proof_view.h)
+			// THE CLOCK'S KEYS on Sky Map (star_proof_view.h; his words 2026-12-08, "Also, P, not F8", "O stops, like in hierarchy mode"): P plays, O plays back,
+			// each again faster, the other key stops, Home goes back to the start (his words 2026-12-14: "let's remove the shift and alt stuff and make it
+			// simpler": Shift and Alt change nothing); a key's repeats change nothing. Alt+P comes as WM_SYSKEYDOWN, taken here as P before the
+			// menus see Alt; F8 is free here again (it jumped the clock, then ran it while held). Ctrl+P is not the clock's (since 2026-12-12: it was slower, and
+			// Ctrl shows the menu bar, so the two clashed): Ctrl with P alone is left to the bar, as any letter with Ctrl (Ctrl+Alt+P, AltGr on some keyboards, is P)
+			if ((message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && wParam == 'P' && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !(lParam & (1 << 30)) &&
+			    !(ctrlHeld && !altHeld && message == WM_KEYDOWN))
+			{
+				statusWords = host::StarProof_ClockPress(true);   // P forward; Shift and Alt change nothing since 2026-12-14 ("remove the shift and alt stuff")
+				return 0;
+			}
+			// Ctrl+O and Ctrl+Shift+O are not the clock's either (since 2026-12-12, as Ctrl+P): Ctrl with O is left to the bar
+			if (message == WM_KEYDOWN && wParam == 'O' && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !(lParam & (1 << 30)) &&
+			    !(ctrlHeld && !altHeld))
+			{
+				statusWords = host::StarProof_ClockPress(false);   // O back: stops a clock playing forward, plays back from stopped, faster back again
+				return 0;
+			}
+			if (message == WM_KEYDOWN && wParam == VK_HOME && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere) { statusWords = host::StarProof_ClockToStart(); return 0; }
+   // Sky Map's one clock held or run, Shift: back to the system's start, held (star_proof_view.h)
+			// W (was O, which stops the clock now, as in Hierarchy): the orbits or the level (2026-12-08; L is the lighting's look here)
+			if (message == WM_KEYDOWN && wParam == 'W' && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && !ADialogIsOpen() &&
+			    host::SkyMapScreen_Is(barScreen)) { host::StarProof_ShowOrbits(!host::StarProof_OrbitsShown()); statusWords = host::StarProof_OrbitsShown() ? "Sky Map: the orbits (W: the level)" : "Sky Map: the level (W: the orbits)"; return 0; }   // the one Sky Map's key to the level view (star_proof_view.h)
+			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && (host::StarProof_HandleDragging() || host::SkyShips_RingsShown())) { std::string words; host::StarProof_HandleEscape(&words); statusWords = words.c_str(); return 0; }   // Sky Map's handle drag given up (star_proof_view.h)
+			// Esc on Sky Map, with no drag, dialog or menu to give up first: nothing selected, and the ground inset looks free (ground_proof_view.h, LOOKING FREE)
+			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !menuWasOpen && !AMenuIsOpen() &&
+			    !(lParam & (1 << 30)) && host::GroundInset_Shown())
+			{
+				host::StarProof_Select(-1);
+				statusWords = host::GroundInset_LookFree();
+				return 0;
+			}
+			// Ctrl+Z on Sky Map takes back its last change, once (star_edit.h StarEdit_TakeBack; added 2026-12-12), not while a handle's drag is held
+			if (message == WM_KEYDOWN && wParam == 'Z' && ctrlHeld && !shiftHeld && !altHeld && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere &&
+			    !menuWasOpen && !AMenuIsOpen() && !(lParam & (1 << 30)) && !host::StarProof_HandleDragging()) { host::StarEdit_TakeBack(host::StarEditHostNow()); return 0; }
 			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the water surface's Esc / Ctrl+Z (water_gizmo.h)
 			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterfallGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waterfall's Esc / Ctrl+Z (waterfall_gizmo.h)
 			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaypointGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waypoint-box gizmo's Esc / Ctrl+Z first (waypoint_gizmo.h)
@@ -8752,10 +10221,9 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			{
 				fieldsHaveKeys = false;
 			}
-			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)) && host::ClickMode_Cancel())
+			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)) && GiveUpTheClickWaits())
 			{
-				// A command was waiting for a click (P4): Esc gives it up, and does nothing else
-				statusWords = "Cancelled: nothing was done";
+				// A command was waiting for a click (P4), or Set Parent's Pick (since 2026-12-12): Esc gave it up and said so, and does nothing else
 			}
 			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)) && host::BitmapEditScreen_CancelWait())
 			{
@@ -8985,6 +10453,14 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 						// Next Texture / Prev Texture (inteng's items 0xa and 0xb; the keys are ours)
 						TextureMapStepPicture(wParam == VK_NEXT ? 1 : -1);
 					}
+					else if (wParam >= VK_F1 && wParam <= VK_F12 && host::SkyMapScreen_Is(barScreen))
+					{
+						// SKY MAP KEEPS NO CAMERA PLACES (added 2026-12-12 by Melanikus): F1 to F12 bring back the level modes' camera places, and Shift with them
+						// keeps one. Over the star system they mean nothing: a level opens with every place at its middle (inteng's, the first frame below), so F8
+						// here put the camera at the system's middle, and Shift+F8 kept Sky Map's camera as a place the level modes brought back later. Sky
+						// Map's own F keys are taken above (F6 the ground view), and Shift+F12's screenshot before everything: the rest do nothing
+						statusWords = "Sky Map keeps no camera places: F6 is the ground view's next body";
+					}
 					else if (wParam >= VK_F1 && wParam <= VK_F12)
 					{
 						CameraKey((int)(wParam - VK_F1) + 1, shiftHeld);
@@ -9131,9 +10607,12 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 						// with a flag in view, F does the flag's Add on the picked modules, Shift+F its Remove (FUN_00525700 0x525779: the slot 0xd87a86 is F, 0xd87a5e the Shift-like slot)
 						StrategyModeCommand(shiftHeld ? strategyViewAdd + 1 : strategyViewAdd);
 					}
-					else if (wParam == 'L' && !shiftHeld && OnStrategyScreen() && !strategyFlagPage)
+					else if (wParam == 'L' && !shiftHeld && ((OnStrategyScreen() && !strategyFlagPage) || host::SkyMapScreen_Is(barScreen)))
 					{
-						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58): nothing
+						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58), so ours is free here: the next of AvPx
+						// lighting's three looks (view_toggles.h, AVPX LIGHTING; asked 2026-12-06). Copy Strategy's collector keeps its own L above. Sky Map (2026-12-08) has no L of
+						// its own, and its Sky menu carries the same three looks, so L steps through them there too (sky_map_screen.h)
+						statusWords = ViewToggles_UseNow(host::ViewToggle::LightingNext);
 					}
 					else if (wParam == 'L' && OnAcousticScreen())
 					{
@@ -9185,10 +10664,18 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		}
 		case WM_LBUTTONDOWN:
 		{
-			// Scroll Lock's pick waiting takes the press before anything else (CAM-8)
-			if (RotationPickButton(window, lParam, false))
+			// Scroll Lock's pick waiting takes the press before anything else (CAM-8), but an open dialog (below): the dialog is drawn over the view
+			if (!ADialogIsOpen() && RotationPickButton(window, lParam, false))
 			{
 				return 0;
+			}
+
+			// every left press on the editor's window, where and when, so that the next can tell whether it is a double click's second (water_gizmo.h: a double
+			// click on the water selects it; added 2026-12-05 for the AvP port)
+			if (window == hWndMain)
+			{
+				WaterGizmo_ViewPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (uint32_t)GetMessageTime());
+				SkyMapPressed(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (uint32_t)GetMessageTime());
 			}
 
 			// THE WATER'S DIP (water_look.h; the owner, 2026-12-01: "any click that falls within water plane deforms it"): a press in the 3D view whose line meets a
@@ -9197,8 +10684,8 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			{
 				POINT const pressedAt = InThePanels(window, lParam);
 
-				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && !ADialogIsOpen() && !AMenuIsOpen() && !popupBar.IsOpen() && !WaterPictureGrid_IsOpen() &&
-					!ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
+				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() &&
+					!popupBar.IsOpen() && !WaterPictureGrid_IsOpen() && !ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
 				{
 					host::WaterLook_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
 				}
@@ -9207,7 +10694,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			// the picker's object following the mouse: a press in the view puts it down where the pointer is (the next frame casts there and keeps it, as the centre ball's
 			// release does), before the gizmo or a pick could take the press. A press on a panel (a menu bar, the card) opens nothing: the words say how to finish
 			// (PlacementAttachRefuses). Its release is swallowed with every other while it follows (WM_LBUTTONUP).
-			if (attachedNew && snapLive)
+			if (attachedNew && snapLive && !ADialogIsOpen())   // an open dialog has the press (below)
 			{
 				POINT const pressedAt = InThePanels(window, lParam);
 
@@ -9224,6 +10711,26 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			}
 
 			if (textureColourPicking) { POINT const at = InThePanels(window, lParam); TextureColourPickPress(at.x, at.y, true); return 0; }   // Select Colour's grid (Shift+K, FUN_00560620)
+
+			// AN OPEN DIALOG TAKES THE PRESS FIRST (moved here 2026-12-12 by Melanikus): it is drawn over everything but Select Colour's grid (just above), so a
+			// press goes to it before anything under it: the water's picture grid, the texture chooser, an animation playing, a help text over the level.
+			// Before, a help text under "Save changes?" took the press on No, and the question stayed up
+			// inteng's message / confirm / text / list dialogs (dialog_box.h, list_picker.h) take every press; under a form whose view stays live (Water Options), a
+			// press in the view outside its window is the selected water surface's handles' (the water's dip took it above), and nothing else's
+			// (PressForTheLiveView says why)
+			if (ADialogIsOpen())
+			{
+				POINT const press = InThePanels(window, lParam);
+
+				if (PressForTheLiveView(window, press))
+				{
+					WaterGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
+					return 0;
+				}
+
+				DialogPress(press.x, press.y);
+				return 0;
+			}
 
 			// Module Linking's Show All is let go by a mouse button (_DAT_00d8806a, 0x4c1aff); the press then goes on as a click (0x4c36a8) (row ML-M-3)
 			if (showAllHeld && OnModuleLinkingScreen())
@@ -9272,15 +10779,6 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
-			// inteng's message / confirm / text / list dialogs (dialog_box.h, list_picker.h) take every press
-			if (ADialogIsOpen())
-			{
-				POINT const press = InThePanels(window, lParam);
-
-				DialogPress(press.x, press.y);
-				return 0;
-			}
-
 			if (promptFor != kPromptNone)
 			{
 				if (!formRows.empty())
@@ -9315,6 +10813,10 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				if (popAnswer == ui::MenuAnswer::Picked)
 				{
 					PopupPicked(popupBar.Picked());
+				}
+				else if (popAnswer == ui::MenuAnswer::Refused)
+				{
+					PopupRowRefused(popupBar.Refused());   // a row that's off: why, and the pop-up stays
 				}
 
 				return 0;
@@ -9476,6 +10978,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 					textureRectX0 = textureRectX1 = host::TextScale_ToOwn(GET_X_LPARAM(lParam));   // the editor's own pixels (text_scale.h)
 					textureRectY0 = textureRectY1 = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
 				}
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && host::SkyMapScreen_Is(barScreen) && SkyMapHandlePress(window, lParam)) {}   // Sky Map: a grip of the selected orbit, or a planet or a moon, took it: a drag, no pick (star_proof_view.h)
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a water surface's handle or cross took it: no pick (water_gizmo.h)
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterfallGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a waterfall's handle or cross took it: no pick (waterfall_gizmo.h)
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaypointGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a waypoint-box handle took it: no pick (waypoint_gizmo.h)
@@ -9501,6 +11004,10 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 						pickX = at.x - threeMainBox.x;
 						pickY = at.y - threeMainBox.y;
 					}
+
+					// and whether this press is a double click's second: on Object Placement a double click on the water selects it (water_gizmo.h; added
+					// 2026-12-05 for the AvP port)
+					WaterGizmo_PickPressed();
 				}
 			}
 			return 0;
@@ -9523,6 +11030,8 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (snapLive && snapForSurface && window == hWndMain) { snapPointerX = host::TextScale_ToOwn(GET_X_LPARAM(lParam)); snapPointerY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam)); surfaceReleaseWaiting = true; return 0; }
 
 			if (ShapePickerScreen_Release()) { return 0; }   // the placement picker's scroll thumb let go (shape_picker_screen.h)
+			host::GroundInset_LookRelease();   // a press in Sky Map's ground inset let go (ground_proof_view.h)
+			if (SkyMapHandleRelease()) { return 0; }   // Sky Map's handle drag let go: kept (star_proof_view.h)
 			if (WaterPictureGrid_Release()) { return 0; }   // the picture grid's scroll thumb let go (water_picture_grid.h)
 			if (WaterGizmo_Release()) { return 0; }   // a water surface's drag let go: written (water_gizmo.h)
 			if (WaterfallGizmo_Release()) { return 0; }   // a waterfall's drag let go: written (waterfall_gizmo.h)
@@ -9588,6 +11097,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		case WM_KEYUP:
 			keyDown[wParam & 0xFF] = false;
 
+
 			if (wParam == 'S')
 			{
 				textureSHeld = false;
@@ -9610,11 +11120,22 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		case WM_KILLFOCUS:
 			// A key let go of while another window has the keyboard never reaches this one, so every key counts as up
 			memset(keyDown, 0, sizeof(keyDown));
+
+			// and Sky Map's clock, played, stops (star_proof_view.h; 2026-12-08)
+			{
+				std::string const stopped = host::StarProof_StopOffTheWindow();
+
+				if (!stopped.empty())
+				{
+					LogString(stopped);
+				}
+			}
+
 			rightButtonDown = false;
 			return 0;
 		case WM_MBUTTONDOWN:
-			// Scroll Lock's pick waiting: the middle button picks too (bit 4 is not the cancel's bit 2)
-			if (RotationPickButton(window, lParam, false))
+			// Scroll Lock's pick waiting: the middle button picks too (bit 4 is not the cancel's bit 2); not under an open dialog, which is drawn over the view
+			if (!ADialogIsOpen() && RotationPickButton(window, lParam, false))
 			{
 				return 0;
 			}
@@ -9629,16 +11150,26 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 
 			break;
 		case WM_RBUTTONDOWN:
-			// Scroll Lock's pick waiting takes the press before anything else: the right button gives up (CAM-8)
-			if (RotationPickButton(window, lParam, true))
+			// Scroll Lock's pick waiting takes the press before anything else but an open dialog (below): the right button gives up (CAM-8)
+			if (!ADialogIsOpen() && RotationPickButton(window, lParam, true))
 			{
 				return 0;
 			}
 
 			// the picker's object following the mouse: the right button gives it up, the level as it was (SnapLiveEnd), and does nothing else
-			if (attachedNew && snapLive) { SnapLiveEnd(false); return 0; }
+			if (attachedNew && snapLive && !ADialogIsOpen()) { SnapLiveEnd(false); return 0; }   // an open dialog has the press (below)
 
 			if (textureColourPicking) { POINT const at = InThePanels(window, lParam); TextureColourPickPress(at.x, at.y, false); return 0; }   // Select Colour's grid: not a colour
+
+			// (moved here 2026-12-12 by Melanikus: before AutoLink's cancel, the texture windows and Show All, which are drawn under the dialog)
+			// an open dialog takes the right press too: a list's right-click handler (the sound chooser's listen), else nothing
+			if (ADialogIsOpen())
+			{
+				POINT const press = InThePanels(window, lParam);
+
+				host::Dialogs_RightPress(press.x, press.y);
+				return 0;
+			}
 
 			// while AutoLink runs, a right press cancels it (inteng: DAT_00d8806a & 2 at the top of each record, 0x4c899c; AD-4) and does nothing else: no pop-up
 			if (AutoLinkShow_On())
@@ -9654,15 +11185,6 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (showAllHeld && OnModuleLinkingScreen())
 			{
 				ShowAllRelease();
-			}
-
-			// an open dialog takes the right press too: a list's right-click handler (the sound chooser's listen), else nothing
-			if (ADialogIsOpen())
-			{
-				POINT const press = InThePanels(window, lParam);
-
-				host::Dialogs_RightPress(press.x, press.y);
-				return 0;
 			}
 
 			// A zoom waiting: any button chooses the centre, the right one then zooms out. Its loop is modal (FUN_00471cb0 reads only the mouse and Escape, and clears the mouse word at its end,
@@ -9743,9 +11265,15 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			{
 				POINT const at = InThePanels(window, lParam);
 
-				if (popupBar.Press(at.x, at.y) == ui::MenuAnswer::Picked)
+				ui::MenuAnswer const popAnswer = popupBar.Press(at.x, at.y);
+
+				if (popAnswer == ui::MenuAnswer::Picked)
 				{
 					PopupPicked(popupBar.Picked());
+				}
+				else if (popAnswer == ui::MenuAnswer::Refused)
+				{
+					PopupRowRefused(popupBar.Refused());   // a row that's off: why, and the pop-up stays
 				}
 
 				return 0;
@@ -9789,6 +11317,33 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				return 0;
 			}
 
+			// a right click that didn't drag on Sky Map's orbits is the star system's: Add, Edit, Remove (star_edit.h)
+			if (rightButtonDown && !rightDragged && window == hWndMain && host::SkyMapScreen_Is(barScreen) && host::StarProof_OrbitsShown() && !menuBar.IsOpen() &&
+				!ALowerMenuIsOpen() && !ADialogIsOpen())
+			{
+				rightButtonDown = false;
+				SkyMapRightClick(window, lParam);
+				return 0;
+			}
+
+			// SET PARENT (AvPx)'s Pick waiting for its click: the right button gives it up, nothing changed
+			if (rightButtonDown && !rightDragged && setParentPicking)
+			{
+				setParentPicking = false;
+				statusWords = "Set Parent (AvPx): Pick given up, nothing changed";
+				rightButtonDown = false;
+				return 0;
+			}
+
+			// SET PARENT (AvPx): a right click that didn't drag near a placed object in Object Placement is that object's (PlacedObjectRightClick);
+			// anywhere else it opens the screen's pop-up below, as before
+			if (rightButtonDown && !rightDragged && window == hWndMain && OnObjectPlacement() && !menuBar.IsOpen() && !ALowerMenuIsOpen() && !ADialogIsOpen() &&
+				promptFor == kPromptNone && !textPanelText && PlacedObjectRightClick(window, lParam))
+			{
+				rightButtonDown = false;
+				return 0;
+			}
+
 			// A right click that didn't drag, on a screen with a second menu table, opens it at the pointer (inteng's pop-up)
 			if (rightButtonDown && !rightDragged && !menuBar.IsOpen() && !ALowerMenuIsOpen() && promptFor == kPromptNone && !textPanelText
 				&& EditorBar_MakePopup(barScreen, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
@@ -9825,7 +11380,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			// bits kept, and the pointer is read again each time round, so dragging onto an object picks it); nothing else follows the pointer meanwhile
 			if (rotationPickWaiting)
 			{
-				if ((wParam & (MK_LBUTTON | MK_MBUTTON)) && !(wParam & MK_RBUTTON) && !KeyHeldNow(VK_ESCAPE))
+				if ((wParam & (MK_LBUTTON | MK_MBUTTON)) && !(wParam & MK_RBUTTON) && !KeyHeldNow(VK_ESCAPE) && !ADialogIsOpen())   // a button held on an open dialog picks nothing
 				{
 					RotationPickPress(window, lParam);
 				}
@@ -9841,6 +11396,43 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (!(wParam & MK_LBUTTON)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
 			if (!(wParam & MK_LBUTTON)) { WaterfallGizmo_ButtonUp(); }   // and a waterfall's (waterfall_gizmo.h)
 			if (!(wParam & MK_LBUTTON)) { host::WaterLook_Release(); }   // and the water's drag let go outside the window (water_look.h)
+			if (!(wParam & MK_LBUTTON)) { SkyMapHandleRelease(); }   // and Sky Map's handle drag, let go outside the window: kept as a release keeps it (star_proof_view.h)
+			if (!(wParam & MK_LBUTTON)) { host::GroundInset_LookRelease(); }   // and a press in the ground inset's box (ground_proof_view.h)
+			if ((wParam & MK_LBUTTON) && host::GroundInset_LookHeld() && host::SkyMapScreen_Is(barScreen))
+			{
+				int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
+
+				SkyMapViewPoint(window, lParam, &x, &y, &viewWidth, &viewHeight);
+				std::string const words = host::GroundInset_LookPointer(x, y, viewWidth, viewHeight);   // the inset's view turned by the drag (ground_proof_view.h)
+
+				if (!words.empty())
+				{
+					statusWords = words.c_str();   // a copy (status_words.h)
+				}
+
+				return 0;
+			}
+			if ((wParam & MK_LBUTTON) && host::StarProof_HandleDragging())
+			{
+				int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
+
+				SkyMapViewPoint(window, lParam, &x, &y, &viewWidth, &viewHeight);
+				std::string words;
+
+				host::StarProof_HandlePointer(x, y, &words);   // Sky Map's handle drag has the pointer (star_proof_view.h)
+				statusWords = words.c_str();   // a copy (status_words.h): the number as the drag makes it
+				return 0;
+			}
+
+			// Sky Map with no button held: the handle under the pointer is drawn lit (star_proof_view.h StarProof_HandleHover; added 2026-12-14)
+			if (window == hWndMain && !(wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) && host::SkyMapScreen_Is(barScreen))
+			{
+				int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
+				POINT const at = InThePanels(window, lParam);
+
+				SkyMapViewPoint(window, lParam, &x, &y, &viewWidth, &viewHeight);
+				host::StarProof_HandleHover((OnAPanel(at.x, at.y) || host::GroundInset_Holds(x, y)) ? -1 : x, y, viewWidth, viewHeight);
+			}
 
 			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
 			if (window == hWndMain && WaterfallGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waterfall's drag has the pointer (waterfall_gizmo.h)
@@ -9962,6 +11554,10 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 				lastMouseY = y;
 			}
 			return 0;
+		case kSetParentPicked:
+			// SET PARENT (AvPx)'s Pick took its object in the frame's pick: the link is made now, outside the frame
+			SetParentTo(setParentPickedId);
+			return 0;
 		case kHarnessPicture:
 			if (NobodyWatching())
 			{
@@ -9988,12 +11584,39 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 		case kHarnessSave:
 			if (NobodyWatching())
 			{
+				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
+				// refusal goes on the status line as theirs does
+				std::string const placedRefused = SaveEveryPlacedShape();
+
 				SaveTheCopy();
+
+				if (!placedRefused.empty())
+				{
+					statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+				}
+
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
 				// copy's full path ({copy}, {save1}, ...); the status line's copy of them has its path cut to the name (screen_names.h)
 				printf("AVP_OpenInteng: copy: %s\n", savedWords.c_str());
 				fflush(stdout);
 				harnessScenarioAsked = true;
+			}
+			return 0;
+		case kHarnessSkyClock:
+			if (NobodyWatching())
+			{
+				// lParam 1: wParam is hundredths of a system hour from the start, a signed number (StarProof_ClockToHundredths, a test run's finer clock)
+				printf("AVP_OpenInteng: skyclock: %s\n", (lParam == 1) ? host::StarProof_ClockToHundredths((int)(INT_PTR)wParam)
+					: host::StarProof_ClockToEighths(wParam > 4096 ? -1 : (int)wParam));
+				fflush(stdout);
+			}
+			return 0;
+		case kHarnessInsetGround:
+			if (NobodyWatching())
+			{
+				host::GroundInset_SetGround(wParam != 0);
+				printf("AVP_OpenInteng: insetground: %s\n", host::GroundInset_GroundOn() ? "on" : "off");
+				fflush(stdout);
 			}
 			return 0;
 		case kHarnessReopen:
@@ -10047,6 +11670,12 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			{
 				// 0 to 3: x, y, z, turn (the scenario's "camera"); 4 and 5: look (signed, a quarter turn either way) and roll (its "camera-look", for the camera turn's acceptance)
 				int *const part[6] = { &theCamera->x, &theCamera->y, &theCamera->z, &theCamera->turn, &theCamera->look, &theCamera->roll };
+
+				// on Sky Map the orbit camera would put its own eye back the next frame: it stands aside while the scene holds the camera
+				if (host::SkyMapScreen_Is(barScreen))
+				{
+					host::StarProof_HarnessCameraHold();
+				}
 
 				*part[wParam] = (int)lParam;
 				FlyCamera_Hold(theCamera);
@@ -10166,6 +11795,43 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			// Blind Melon film, 2026-11-30)
 			if (host::VideoModeScreen_Is(barScreen) && host::VideoModeScreen_HoldTheLeave([]() { running = false; bRunning = false; }))
 			{
+				return 0;
+			}
+
+			// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved asks
+			// before the editor closes. Yes saves (the editor's own save) and closes, or says why not and stays open; No closes; Cancel stays. Asked
+			// once: a second close while the question is up waits for its answer
+			if (!closeAnswered && LevelChangedSinceSave())
+			{
+				if (!closeAsking)
+				{
+					closeAsking = true;
+					AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
+					{
+						closeAsking = false;
+
+						if (answer == host::kDialogOk)
+						{
+							std::string const saved = SaveAtIntengsPoint();
+
+							if (LevelChangedSinceSave())
+							{
+								statusWords = ("The editor stays open: the level was not saved (" + saved + ")").c_str();
+								return;
+							}
+						}
+						else if (answer != host::kDialogNo)
+						{
+							statusWords = "The editor stays open: its changes are not saved yet";
+							return;
+						}
+
+						closeAnswered = true;
+						running = false;
+						bRunning = false;
+					});
+				}
+
 				return 0;
 			}
 
@@ -10346,6 +12012,27 @@ static void TurnKeysOfFrame(int carry[3], int angles[3])
 
 		angles[i] = angle;
 	}
+}
+
+// SKY MAP'S ORBIT CAMERA, each frame on its orbits (star_proof_view.h StarProof_CameraFrame): the camera round the selected body, the mouse's
+// right drag swinging it round, A and Z its distance. Asked 2026-12-14: "A closer, z further" (as inteng's own camera has A forward; the
+// first ask that day had them the other way round, so it is this one constant: -1 A nearer, +1 A farther). Never with Ctrl held (Ctrl+Z is Sky
+// Map's undo), nor while a menu, a window or a prompt is open. False when Sky Map has no system to go round: the fly camera moves as before
+static int const kSkyMapAZooms = -1;
+
+static bool SkyMapOrbitFrame(FlyCamera *camera)
+{
+	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !(GetKeyState(VK_CONTROL) & 0x8000);
+	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
+
+	if (!host::StarProof_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
+	{
+		return false;
+	}
+
+	mouseTurn = 0;
+	mouseLook = 0;
+	return true;
 }
 
 static int cameraTurnCarry[3] = { 0, 0, 0 };   // the camera block's +0x1b8 / +0x1bc / +0x1c0: the part of a 4096th of each axis' turn not turned yet
@@ -14293,7 +15980,10 @@ static bool VolumeKey(WPARAM key)
 		return true;
 	}
 
-	return key == 'T' || key == 'V' || key == 'E' || key == VK_ESCAPE;   // Escape: the editor's loop reads none (S-VOL-11)
+	// Escape: the editor's loop reads none (S-VOL-11). Nor Tab, the mode's way back to Object Placement on a Strategy Data entered from there (FUN_00524e90 0x524eca), a
+	// reader the editor's loop never calls. Before (found 2026-12-11), Tab here was that reader's Tab: with a change it asked to save first, and the screen was left (at
+	// once, or on either answer) with the editor still on
+	return key == 'T' || key == 'V' || key == 'E' || key == VK_ESCAPE || key == VK_TAB;
 }
 
 // a click in the volume editor: no Shift picks a module (FUN_00559720; nothing hit lets it go), Shift picks the cube's face the line meets first (FUN_00559a60)
@@ -15042,10 +16732,37 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	const char *const notHeldWords = NotHeldWords(LevelObjects_Hold(openLevel));
 	editedLevel = openLevel;
 
+	// A LEVEL THE GAME REPAIRED AS IT LOADED IT (level_file.h RepairedAtOpen; R-RIF-2 item 7, added 2026-12-12): held as the game made it. The log and
+	// a -picture run say how many pieces at once; the status line leads with it (below)
+	static std::string repairedWords;
+	repairedWords.clear();
+
+	if (!notHeldWords && openLevel->RepairedAtOpen() > 0)
+	{
+		unsigned long const pieces = openLevel->RepairedAtOpen();
+
+		repairedWords = "The game left out or repaired " + std::to_string(pieces) + (pieces == 1 ? " piece" : " pieces") +
+			" of this level as it loaded it (its log names them): the editor holds the level as the game made it, and a save writes it so";
+		LogString("level: " + repairedWords);
+
+		if (pictureAfter)
+		{
+			printf("AVP_OpenInteng: repaired at open: %lu pieces left out or repaired by the game; the level held as the game made it\n", pieces);
+			fflush(stdout);
+		}
+	}
+
+	// SET PARENT'S STORAGE CUBE (TakeTheCageAtOpen, above): its objects put back where the game puts them, before anything holds the level's chunks, as the level
+	// as opened (not a change). The game's view loaded the FILE, with the cage: it is given the working bytes on the next frame (viewChanges below)
+	unsigned const changesAsLoaded = openLevel->Changes();
+	bool const cageTaken = !notHeldWords && TakeTheCageAtOpen(openLevel);
+
 	// OP-137 / OP-137a (inteng FUN_005149e0 -> FUN_00512fc0(0) while the rif is read): the open path refreshes the editor's own copy of the file with OutsideShapes_RefreshFile BEFORE the
 	// game loads it for the view, so the view and this held level are both read from the refreshed bytes (the call is just after OpenWith_TakeLevel; the refresh itself is not done here).
 	copySavedChanges = openLevel->Changes();   // Move relative and Name object change its bytes (M-1)
-	viewChanges = openLevel->Changes();               // the game's view is of these bytes (ShowTheWorkingBytes)
+	declinedChanges = ~0u;   // a No said for the level before goes with it
+	viewChanges = cageTaken ? changesAsLoaded : openLevel->Changes();   // the game's view is of these bytes (ShowTheWorkingBytes); of the file's, with the cage, when the cage was taken
+	ViewKey_AtOpen(openLevel, !notHeldWords && !cageTaken);   // and its key (editor_screen_keys.cpp: a change of the sky alone doesn't load the view again); none with the cage taken
 
 	// OP-137b (Bishop's ruling Q2, 11-17: EVERY open path, as inteng refreshes at every load, FUN_005149e0): a level opened by its NAME from the data folder (Level=, no file on the command
 	// line) is never written, so its outside shapes are brought up to date on the HELD level, in memory (ReplaceLevel). Its Changes() then differs from the view's, so the view loads those
@@ -15150,6 +16867,24 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		}
 	}
 
+	// THE STAR SYSTEM brought up to date as the level opens (star_home.h StarRecords_UpdateAtOpen; 2026-12-08): an older one updated, or cleared, in the
+	// level held (written at File > Save); its words on the line before the rest
+	static std::string starRecordsWords;
+
+	starRecordsWords = notHeldWords ? std::string() : host::StarRecords_UpdateAtOpen(openLevel);
+
+	if (!starRecordsWords.empty())
+	{
+		LogString("star system: " + starRecordsWords);
+
+		if (statusWords && statusWords[0])
+		{
+			starRecordsWords += std::string(" - ") + (char const *)statusWords;
+		}
+
+		statusWords = starRecordsWords.c_str();
+	}
+
 	// OP-140 (Bishop's ruling 11-17, a named difference): which outside shapes the open brought up to date; after the start's Gouraud words, and a level not held says so over it
 	if (!outsideShapesWords->empty())
 	{
@@ -15163,6 +16898,17 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		statusWords = outsideShapesWords->c_str();
 	}
 
+	// The words for a level the game repaired (above) lead the line, with whatever was on it after them
+	if (!repairedWords.empty())
+	{
+		if (statusWords && statusWords[0])
+		{
+			repairedWords += std::string(" - ") + (char const *)statusWords;
+		}
+
+		statusWords = repairedWords.c_str();
+	}
+
 	if (notHeldWords)
 	{
 		statusWords = notHeldWords;
@@ -15174,6 +16920,7 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		std::vector<host::LevelObject> found;
 
 		bool const listRead = LevelObjects_Read(&found);
+		TheObjectsShown(&found);
 		objectList.Load(found.data(), found.size());
 		RotationCentreDefault();   // the file open's hub set-up (FUN_00447d50 -> FUN_00447550 0x447652, CAM-7)
 		fieldHost.Clear();
@@ -15277,7 +17024,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	// THE PLACEMENT PICKER closes before its level goes (Frost's lead, Bishop's order, 2026-11-23): its list and its tiles' shape numbers are this level's, and
 	// left open across a reopen a tile could draw and place another shape than the one it names. (Its check of the level's generation catches any other way.)
 	ShapePickerScreen_Close(false);
-	WaterPictureGrid_Close();   // the picture grid too: its choices are this level's (water_picture_grid.h)
+	WaterPictureGrid_LevelGoes();   // the picture grid too: its choices are this level's, and the pictures it kept go before the level does (water_picture_grid.h)
 
 	// THE SHAPE CHOOSER is left before its level goes, as its Esc leaves it (Bishop's order 2026-11-24, acceptance-shape-chooser-reopen): its preview is a block of the
 	// game's list, and its list holds the level's shape numbers. Not at the program's end: nothing is drawn after it, and leaving loads another screen's menus.
@@ -15434,12 +17181,15 @@ static void ShapesReopenTheLevel()
 
 int main(int, char **)
 {
+	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
 	host::TrackEdit_UseRiders(host::Ride_TrackRead, host::Ride_TrackWrite);   // AvPx's riders: Track Properties' fifth box, written at Stop Track Edit (avpx_ride.h)
 	host::TrackEdit_UseRebase(host::TrackPlay_Rebase);   // Paste Track Relative turns and moves the pasted track with the game's maths (track_play_game.h)
 	host::TrackEdit_UseTurn(host::TrackPlay_TurnedBy);
 	host::TrackEdit_UseObjectPlace(host::TrackPlay_ObjectPlace);   // the object's place at an end of a section is the game's own (track_play_game.h)
 	host::SetObjectNameResolver(ObjectByName);   // an object field takes a name as well as its two numbers (record_edit.h)
+	OpenLevelFile::SetFileTransform(host::Cage_ForTheFile);   // every save parks the objects that follow a track object in the storage cube (avpx_cage.h)
+	OpenLevelFile::SetCantPutBack(CloseWithNothingSaved);   // a level an edit couldn't put back is never saved: one log line, then the editor closes
 
 	NeverStretchedByWindows();
 
@@ -15601,6 +17351,11 @@ int main(int, char **)
 		else if (wcscmp(args[i], L"-hideobjects") == 0)
 		{
 			hideProof = true;
+		}
+		else if (wcscmp(args[i], L"-avpxnotices") == 0)
+		{
+			// #161: the AvPx-only notices shown even with nobody watching (-picture), for the scene that proves them (avpx_only_notice.h)
+			host::AvpxOnlyNotice_ShowWithNobodyWatching();
 		}
 		else if (wcscmp(args[i], L"-texmapproof") == 0)
 		{
@@ -16106,6 +17861,13 @@ int main(int, char **)
 	WindowMode = WindowModeSubWindow;
 
 	R_SetShaderTextSource(&host::ShaderText_Find);   // the renderer's shaders from the editor itself, never a shaders folder (shader_text.h): set before Direct3D starts
+	// The shaders compiled while the editor was built (added 2026-12-12 for the AvP port; AVP_OpenInteng.vcxproj, BakeShaders), handed to the
+	// renderer before Direct3D starts, as the game's own start does (avpx winmain.cpp). Each is taken from here, not compiled again, while the
+	// editor's text of it (the line above) is what the build compiled; else it is compiled from that text, as before. Compiling them all took
+	// about 2.5 s of every open.
+	size_t builtInShaderCount = 0;
+	const BuiltInShader *const builtInShaders = BuiltInShaders(&builtInShaderCount);
+	R_SetBuiltInShaders(builtInShaders, builtInShaderCount);
 	// The Alien's echo sense (avpx echo_sense.h) is a way a player sees, and the editor has no player who sees that way. It is on by default
 	// in the game, and the game reads its setting at start; the editor reads no game settings. So it is turned off here, before Direct3D
 	// starts: no echo shader is compiled, no sound's samples are read for it, and nothing is drawn differently. Added 2026-12-03 for the
@@ -16314,6 +18076,9 @@ int main(int, char **)
 			// the orbit's C turned with the object's matrix (V-17)
 			MoveTheFlyingObject(true);
 
+		}
+		else if (host::SkyMapScreen_Is(barScreen) && host::StarProof_OrbitsShown() && SkyMapOrbitFrame(&camera))
+		{
 		}
 		else
 		{
@@ -16867,6 +18632,19 @@ int main(int, char **)
 				trackDirty = false;
 				trackSeenChanges = host::Selection_Changes();
 
+				// THE OBJECT ITSELF (his report 2026-12-12: "Edit pivot switches to 4 view and I see nothing on the other 3 views"). inteng's pivot edit shows the object's own shape
+				// at 0,0,0, unturned, with the level hidden (FUN_004f3770 with FUN_004eff90's copy of the object), so the pivot is placed against it; ours drew only the track's
+				// crosses there, with nothing to place them against. Its sides go first, in the selection's green, so the track's crosses are drawn over them. The views are fitted
+				// to the shape alone, as inteng's are sized to the object (its scale R / 100, three_view.h): fitted to the track too, a switch was 90 by 25 pixels and hidden under the
+				// cursor. The track's crosses past the shape's size fall outside the views and are cut off at each view's edge (the renderer draws each view in its own box)
+				std::vector<host::TrackLine> shapeLines;
+				int32_t shapeAbs[3] = { 0, 0, 0 };
+
+				if (shown.kind == host::SelectedKind::Object && TrackPivotEditing())
+				{
+					LevelView_ObjectShapeLines(shown.objectId, 0xFF00FF00u, 4000, &shapeLines, shapeAbs);   // (4000: the views take 4096 lines, the rest is the track's)
+				}
+
 				if (shown.kind == host::SelectedKind::Object && TrackClipNow(LevelObjects_OpenForEdit(), shown.objectId, &clip) == host::TrackEditResult::Done
 					&& clip.track.size() > 12)
 				{
@@ -16875,7 +18653,7 @@ int main(int, char **)
 
 					if (host::TrackView_Section(payload, length, 0, -1, &trackLines, maxAbs, &trackSectionCount))
 					{
-						host::ThreeView_FitTrack(maxAbs, &threeViews);
+						host::ThreeView_FitTrack(shapeLines.empty() ? maxAbs : shapeAbs, &threeViews);
 
 						// the current section's start and end markers only, as FUN_004f0da0 shows them; the number wraps round the count as it does
 						trackSection = trackSectionCount ? (int32_t)(((int64_t)trackSection % (int64_t)trackSectionCount + (int64_t)trackSectionCount) % (int64_t)trackSectionCount) : 0;
@@ -16885,9 +18663,11 @@ int main(int, char **)
 
 				if (trackLines.empty())
 				{
-					host::ThreeView_FitTrack(maxAbs, &threeViews);
+					host::ThreeView_FitTrack(shapeLines.empty() ? maxAbs : shapeAbs, &threeViews);
 					trackSectionCount = 0;
 				}
+
+				trackLines.insert(trackLines.begin(), shapeLines.begin(), shapeLines.end());
 
 				if (trackPlayBaseWanted)
 				{
@@ -17170,6 +18950,24 @@ int main(int, char **)
 		host::WaterLook_Frame(barScreen < host::kIntengScreenCount && (strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 ||
 			strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement and Strategy Data only,
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
+		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+
+		if (char const *const clockSaid = host::StarProof_ClockNews())
+		{
+			statusWords = clockSaid;   // the clock played back to its very beginning, and stopped there (star_proof_view.h)
+		}
+		{
+			// a ship as the home: no ground under it, so the view can look down (ground_proof_view.h); set when that changes, so a test scene's own switch stays
+			static bool shipHomeSeen = false;
+			bool const shipHome = host::SkyShips_HomeIsShip();
+
+			if (shipHome != shipHomeSeen)
+			{
+				shipHomeSeen = shipHome;
+				host::GroundInset_SetGround(!shipHome);
+			}
+		}
+		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
@@ -17333,6 +19131,24 @@ int main(int, char **)
 					StrategyViewClickAt(pickX - strategyViewLeft, pickY - strategyViewTop);
 				}
 			}
+			else if (host::SkyMapScreen_Is(barScreen))
+			{
+				std::string bodyWords;
+				int32_t const pickViewWidth = pickInBox ? threeMainBox.width : view.right - view.left, pickViewHeight = pickInBox ? threeMainBox.height : view.bottom - view.top;
+
+				// a click in the ground inset's box is the inset's, over either main view: it selects the body under it there
+				// (ground_proof_view.h GroundInset_Click); on the orbits a single click turns the ground view to the body under it and a double click selects
+				// it (star_proof_view.h StarProof_ClickBody, changed 2026-12-14)
+				if (host::GroundInset_Holds(pickX, pickY))
+				{
+					bodyWords = host::GroundInset_Click(pickX, pickY, pickViewWidth, pickViewHeight);
+					statusWords = bodyWords.c_str();   // a copy (status_words.h)
+				}
+				else if (host::StarProof_ClickBody(pickX, pickY, pickViewWidth, pickViewHeight, skyPressTwice, &bodyWords))
+				{
+					statusWords = bodyWords.c_str();   // a copy (status_words.h)
+				}
+			}
 			else if (OnStrategyScreen() && !pickWithS)
 			{
 				StrategyListClick(picked, pickShift, pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top);
@@ -17383,7 +19199,33 @@ int main(int, char **)
 				if (onPlacement)
 				{
 					// OP-120: one current object, the nearest projected centre among the placed and the special objects, Shift not read (PlacementClickPick)
-					PlacementClickUse(PlacementClickPick(pickX, pickY, pickInBox ? threeMainBox.width : view.right - view.left, pickInBox ? threeMainBox.height : view.bottom - view.top));
+					// unless it is a double click's second press and the water is the nearest thing on its line: then that water surface is selected instead
+					// (water_gizmo.h WaterGizmo_DoubleClickTakesWater; added 2026-12-05 for the AvP port)
+					int32_t const placementW = pickInBox ? threeMainBox.width : view.right - view.left;
+					int32_t const placementH = pickInBox ? threeMainBox.height : view.bottom - view.top;
+					PlacementPick const placementPick = PlacementClickPick(pickX, pickY, placementW, placementH);
+
+					if (setParentPicking)
+					{
+						// SET PARENT (AvPx)'s Pick: the object clicked near is the parent, and nothing is selected; the link is made when the
+						// window reads kSetParentPicked, after this frame (the write puts the level together again)
+						setParentPicking = false;
+
+						if (placementPick.what == 1 && placementPick.pixels >= 0.0 && placementPick.pixels <= kSetParentNear)
+						{
+							memcpy(setParentPickedId, placementPick.report.objectId, sizeof(setParentPickedId));
+							PostMessage(hWndMain, kSetParentPicked, 0, 0);
+						}
+						else
+						{
+							statusWords = "Set Parent (AvPx): no placed object there; nothing changed";
+						}
+					}
+					else if (!WaterGizmo_DoubleClickTakesWater(pickX, pickY, placementW, placementH, picked.hasHit, picked.hitPoint, placementPick.what != 0, placementPick.centre,
+						placementPick.pixels))
+					{
+						PlacementClickUse(placementPick);
+					}
 				}
 				else
 				{
@@ -17539,6 +19381,22 @@ int main(int, char **)
 			WaterGizmo_StateLine();   // water, watercurrent, watergizmo, waterlast, waterpoints (water_gizmo.h)
 			WaterPictureGrid_StateLine();   // waterpictures, waterpicturecells (water_picture_grid.h)
 			WaterfallGizmo_StateLine();   // waterfall, waterfallcurrent, waterfallgizmo, waterfalllast, waterfalldrawn, waterfallpoints (waterfall_gizmo.h)
+			host::GroundInset_StateLine();   // groundinset
+			host::StarProof_StateLine(view.right - view.left, view.bottom - view.top);   // starproof, starmarks
+			host::GroundInset_MarksStateLine(view.right - view.left, view.bottom - view.top);   // insetmarks
+			StateLine_Add("sunlabel", (SunLight_Label() && *SunLight_Label()) ? "on" : "off");   // the game's sun caption: "on" is drawn over the editor's window
+			StateLine_Add("sunlabeldrawn", std::to_string((long long)R_SunLabelFramesDrawn()));   // the frames the game DREW the caption in since the start: 0 always
+			host::SkyShips_StateLine();   // skyships (sky_ships.h)
+			StateLine_Add("skyclouds", SkyClouds_From());   // which picture the sky's clouds are (avpx d3d_hud.h THE SKY'S CLOUDS): ours by its fixed name
+			// a proof probe (added 2026-12-14): each ship in the sky, where, and its pixels shown (avpx sun_light.h). Not named skyships: that is
+			// the level's ship records' own field (SkyShips_StateLine, above), and a second field of the same name hid it
+			StateLine_Add("skyshipseen", SunLight_SkyShipsWords());
+			StateLine_Add("starsout", SunLight_StarsOutWords());   // a proof probe (added 2026-12-14): the numbers the stars' rule reads (avpx sun_light.h)
+			StateLine_Add("pulsarsun", SunLight_PulsarSunWords());   // a proof probe (added 2026-12-14): a lone pulsar as the sun, its lean and flash (avpx sun_light.h)
+			StateLine_Add("skypulsars", SunLight_PulsarsWords());   // a proof probe (added 2026-12-14): every pulsar the sky draws, main or other, and its own turn (avpx sun_light.h)
+			StateLine_Add("cloudlight", SunLight_CloudLightWords());   // a proof probe (added 2026-12-14): the light the clouds were given, the sky's or a black hole's gas (avpx sun_light.h)
+			StateLine_Add("backdrop", LevelView_BackdropWays());   // a proof (2026-12-14): what the main view's and the inset's backdrops last did
+			StateLine_Add("levelstars", LevelView_LevelHasStars() ? "1" : "0");   // the game's LevelHasStars: 1 the sky draws the starfield, 0 the clouds (level_view.h)
 			host::WaterLook_StateLine();   // waterlook, watertiles, waterripples, waterrippled (water_look.h)
 			host::AutoPlotGrid_ProbeStateLine();   // autoplotgrid, autoplotways (only with AutoPlotProbe=1)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
@@ -17661,6 +19519,7 @@ int main(int, char **)
 			// level shown is the cascade, so popup, popuprow1 and popupstep are its rows, and a scenario's next click-popup picks among them, as it did when they
 			// replaced the pop-up; popupparent is then the pop-up's own entries (still open beside it), "none" while no cascade shows.
 			std::string popupParent = "none";
+			std::string popupOff = "none";   // no pop-up open, or every row on
 
 			if (popupBar.IsOpen() && popupRoom.menuCount == 1)
 			{
@@ -17701,9 +19560,21 @@ int main(int, char **)
 				popupParent = cascadeShown ? entriesOf(popupRoom.menus[0].items, popupRoom.menus[0].count) : "none";
 				popupRow1 = std::to_string(drop.x) + " " + std::to_string(drop.y) + " " + std::to_string(drop.width) + " " + std::to_string(entryHeight);
 				popupStep = "0 " + std::to_string(entryHeight);
+
+				// the pop-up's own rows that are off (grey, can't be picked), by number from 1 as click-popup counts them: "2 3", "none" when all are on
+				// (added 2026-12-14 for Sky Map's pop-up, whose rows the rules turn off)
+				popupOff.clear();
+
+				for (size_t i = 0; !cascadeShown && i < popupRoom.menus[0].count; i++)
+				{
+					popupOff += popupBar.IsEnabled(0, i) ? "" : (popupOff.empty() ? "" : " ") + std::to_string(i + 1);
+				}
+
+				popupOff = popupOff.empty() ? "none" : popupOff;
 			}
 
 			StateLine_Add("popupparent", popupParent);
+			StateLine_Add("popupoff", popupOff);
 
 			// inteng's Hierarchy text of the frame: "<row>:<words>|..." (the words with no quote or bar; the one at x 200 is given as "<row>@200:<words>")
 			std::string hierarchyLinesWord;
@@ -17723,6 +19594,8 @@ int main(int, char **)
 			StateLine_Add("dialogpast", dialogNow.past);           // a form's parts reaching past its window (dialogs.cpp PastTheWindow), "none" when all fit
 			StateLine_Add("dialogwindow", dialogNow.window);       // a form's own window box, "<x> <y> <width> <height>"
 			StateLine_Add("dialoglabels", dialogNow.labels);       // a form's labels' words, in its order (Dietrich 11-27)
+			StateLine_Add("dialogfocus", dialogNow.focus);         // a form's box in focus, "<n>" or "<n> whole" (dialogs.h; added 2026-12-04 for the AvP port)
+			StateLine_Add("dialogbuttonsoff", dialogNow.buttonsOff);   // a form's off buttons, drawn grey (dialogs.h; added 2026-12-04 for the AvP port)
 
 			if (!dialogNow.kind.empty())
 			{

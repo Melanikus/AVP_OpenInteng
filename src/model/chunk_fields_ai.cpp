@@ -1,7 +1,7 @@
 // The tables for the AI chunks (see ai_fields.h) and the rules that find their parts in a payload. Written 2026-11-14 by Melanikus for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx 491deb22 (branch
+// Every layout and limit was read from the game's own reader at the dev pin the editor builds against, AvPx a26621c7 (branch
 // editor-dev-pin-491deb22 of the AvP repository); paths are under its 3dc folder. The old
 // editor's words come from a study of its program (vasquez-ui.md, section 7). It draws most of the AI by hand, so most numbers here have
 // no label: the editor keeps their bytes as they are, and shows them nowhere.

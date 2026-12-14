@@ -15,6 +15,7 @@ namespace host
 		uint32_t const QuatSortedBit = 0x80000000u;
 		int64_t const kMarkerSlack = 3;                        // file units
 		int32_t const PlaceMost = 16777216;                    // CheckPlace: within 2^24 of the level's middle on each axis (model/chunk_fields_tracks.cpp)
+		uint32_t const SoundRangeMost = 16777216u;             // FixSoundRange: a sound's range is held to FarthestPlace, 2^24 (added 2026-12-12)
 
 		int32_t IntAt(uint8_t const *at)
 		{
@@ -543,6 +544,10 @@ namespace host
 
 		memcpy(&made.innerRange, payload, 4);
 		memcpy(&made.outerRange, payload + 4, 4);
+
+		// held as the game's reader holds them: these bytes are the file's, and R-RIF-2 loads a level with a range past it (added 2026-12-12)
+		made.innerRange = made.innerRange > SoundRangeMost ? SoundRangeMost : made.innerRange;
+		made.outerRange = made.outerRange > SoundRangeMost ? SoundRangeMost : made.outerRange;
 		made.maxVolume = IntAt(payload + 8);
 		made.pitch = IntAt(payload + 12);
 		made.flags = IntAt(payload + 16);

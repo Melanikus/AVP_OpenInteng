@@ -1,0 +1,98 @@
+# CTRL+Z TAKES BACK THE SKY MENU'S CHANGES TOO (added 2026-12-12, from a long session of Sky Map's Ctrl+Z: after Sky > Set home here, and after
+# Sky > Start the level's clock here, Ctrl+Z said "nothing to take back"). Each of the Sky menu's three changes of the level's system (Set home here,
+# Where on home, Start the level's clock here) is made, then taken back by Ctrl+Z, and the system read again is the one before it. On the binary
+# map (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy), from proof-sky-map-handles's camera, the clock held at the system's start (Home).
+# RED on 1e146fe9: each Ctrl+Z says "Sky Map: nothing to take back", and the change stays.
+# Re-placed 2026-12-14: one click aims the ground view since 39603d59, so THE GIANT is selected by a double click.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+state
+expect-field-has starproof home 3
+remember-field starproof
+# SET HOME HERE: the giant (body 2) the home, then Ctrl+Z: home 3 again
+click-win 503 204 twice
+wait 600
+state
+expect-status THE GIANT selected
+remember-field groundinset
+click-bar Sky > Set home here
+wait 800
+state
+expect-status home set: THE GIANT
+expect-field-has starproof home 2
+expect-field-changed groundinset
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same starproof
+# the ground view as it was: from home 3 again, at the body selected before
+expect-field-same groundinset
+# WHERE ON HOME: latitude 45, longitude 90,5, then Ctrl+Z: the ground view looks from where it did
+remember-field groundinset
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 45
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 90,5
+click-button Ok
+wait 800
+state
+expect-status latitude 45, longitude 90.5
+expect-field-changed groundinset
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same groundinset
+expect-field-same starproof
+# START THE LEVEL'S CLOCK HERE: two eighths on, started there, then Ctrl+Z: Home goes back to the start it had
+sky-clock-eighths 2
+wait 400
+click-bar Sky > Start the level's clock here
+wait 800
+state
+expect-status the level's clock starts at system hour
+key Home
+wait 600
+state
+expect-field-changed starproof
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+key Home
+wait 600
+state
+expect-field-same starproof
+# and one step only: nothing more to take back
+chord Ctrl Z
+wait 600
+state
+expect-status Sky Map: nothing to take back

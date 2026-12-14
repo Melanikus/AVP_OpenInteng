@@ -1,0 +1,15 @@
+# A proof (2026-12-09): AvP #430, A TOOL-MADE NO-PARENT MAP OPENED AND SAVED BY THE EDITOR. The map is the one in his Steam as
+# Custom/PredatorDisc.rif (sha256 f57fa9bb...: stock Fall with pulse0 made the data tape WPDISC1, a parent-none link added by parent-append.js and the
+# tape parked in a cage by cage-map.js; editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif). Opened, nothing changes (levelchanged 0); the
+# file reads caged with its one link with no parent. Saved by the editor: still caged, the same link (the editor's own cube in place of the tool's).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+verify node -e "const c=require('crypto'),f=require('fs');process.exit(c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex').startsWith('f57fa9bb0bc42674')?0:1)" "C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif"
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif caged 1
+verify verify_parents.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif 1 WPDISC1@none
+save-copy
+verify verify_cage.exe {copy} caged 1
+verify verify_parents.exe {copy} 1 WPDISC1@none

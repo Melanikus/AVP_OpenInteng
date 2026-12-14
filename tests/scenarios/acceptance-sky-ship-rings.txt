@@ -1,0 +1,48 @@
+# TURNING A SHIP (2026-12-14): the selected ship carries three rings; a drag on each turns its yaw, its pitch and its roll, and the level
+# keeps it. The level and its ship are made here.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipRing.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipRing.rif
+start-args {datadir}/avp_rifs/ShipRing.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 900
+expect-field-has skyshipselected Testship
+expect-field-not-has skyshiprings yaw~
+click-in skyshipboxes Testship right
+wait 300
+picture 3
+click-popup 9
+wait 900
+expect-field-has skyshiprings yaw~
+expect-field-has skyshiprings pitch~
+expect-field-has skyshiprings roll~
+picture 1
+drag-in skyshiprings yaw yawto
+wait 1500
+expect-status Testship turned
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const a=[104,108,112].map(o=>b.readInt32LE(i+o));console.log('turns',a.join(' '));process.exit(a[0]!==0&&a[1]===0&&a[2]===0?0:1)" {copy}
+drag-in skyshiprings pitch pitchto
+wait 1500
+expect-status Testship turned
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const a=[104,108,112].map(o=>b.readInt32LE(i+o));console.log('turns',a.join(' '));process.exit(a[0]!==0&&a[1]!==0&&a[2]===0?0:1)" {copy}
+drag-in skyshiprings roll rollto
+wait 1500
+expect-status Testship turned
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const a=[104,108,112].map(o=>b.readInt32LE(i+o));console.log('turns',a.join(' '));process.exit(a[0]!==0&&a[1]!==0&&a[2]!==0?0:1)" {copy}
+picture 2
+key Esc
+wait 600
+expect-status the rings put away
+expect-field-not-has skyshiprings yaw~

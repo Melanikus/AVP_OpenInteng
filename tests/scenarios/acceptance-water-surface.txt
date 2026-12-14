@@ -3,9 +3,13 @@
 # run by us: Create makes one ahead of the view and selects it; a CORNER dragged sizes it on two sides; an EDGE on one; the down ARROW sets its height; Ctrl+Z takes the
 # last edit back; Esc gives a drag up; the CENTRE BALL slides it across its plane; Save a copy writes it into the level's AVPXDATA, LAST, with every other chunk of the
 # level byte for byte (check-water.js reads the copy itself); Delete takes it away. On a private copy of Genshd1, the camera of acceptance-gizmo-live-sound looking down.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js plain-genshd1): the game's Genshd1 as it is.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-genshd1
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Genshd1.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Genshd1.RIF
+level {datadir}/water-made/plain/Genshd1.RIF
+start-args {datadir}/water-made/plain/Genshd1.RIF
 pictures on
 state
 expect-screen Object Placement

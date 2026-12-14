@@ -5,9 +5,13 @@
 # up/down arrow sets the height, a second surface gets a height of its own, and a click on the first one's cross selects it with its gizmo drawn again.
 # RED FIRST on 80dd443e with the field alone: waterdrawn no (the gizmo's lines sent, then replaced in the same frame by Drake's gizmo's after-eyes frame, which
 # sends none when nothing of its own is current: gizmo_screen.cpp GizmoScreen_AfterEyes -> GizmoScreen_Frame -> WorldOverlay_Extra(none)).
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js plain-derelict): the game's Derelict as it is.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-derelict
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+level {datadir}/water-made/plain/Derelict.RIF
+start-args {datadir}/water-made/plain/Derelict.RIF
 pictures on
 state
 expect-screen Object Placement

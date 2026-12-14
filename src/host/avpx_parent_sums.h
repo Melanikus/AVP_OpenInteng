@@ -1,0 +1,36 @@
+// avpx_parent_sums.h: SET PARENT'S SUMS, by the game's own maths (added 2026-12-08; avpx_parents.h says what Set Parent is). A child that
+// follows a parent is put, every frame, at the stored place turned by the parent's turn, from the parent's place, and turned by the stored turn times the
+// parent's turn (the game's avpx_parent.cpp Place, as its particle generator follows a parent). So the level editor stores the child's place and turn in
+// the parent's own frame, as the parent stands at its track's start. Written 2026-12-08 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
+//
+// PINNED BY THE GAME'S OWN TEST (avpx tests/parent_transform_test.cpp, Set Parent's game side at f75f1d64; the game's maths.cpp on both sides):
+//   - a placed object's turn, its file quaternion through the game's loader (x, y and z negated, a matrix, Euler angles, the Euler matrix, transposed),
+//     is QuatToMat's own matrix of that quaternion, not its transpose; a track's turn is QuatToMat's too;
+//   - the STORED TURN S is the quaternion whose matrix is C x P transposed (C the child's turn as the game makes it, P the parent's at its track's start),
+//     in a level file's form (x, y and z negated, w kept at 0 or more);
+//   - the STORED PLACE is the child's place less the parent's, turned by P transposed (the game's RotateVector).
+// Each sum is checked the game's way before it is given: the stored turn's matrix times P must give the child's turn back within kTurnGive / 65536 in each
+// number, and the stored place turned by P, plus the parent's place, the child's place within 1% of the offset's length and kPlaceGive units (P is a 16.16
+// matrix, not quite a pure turn).
+#pragma once
+
+#include <stdint.h>
+
+namespace host
+{
+	int32_t const kParentTurnGive = 200;    // 65536ths: the game's own check came back within 139 (parent_transform_test)
+	int32_t const kParentPlaceGive = 8;     // level units, plus 1% of the offset's length
+
+	// A track's turn at its start as the game makes it from its file quaternion (x y z w): QuatToMat of (-x, -y, -z, w), mat11 .. mat33 in 65536ths
+	void ParentSums_TrackTurn(float const quat[4], int32_t matrix[9]);
+
+	// The child's place and turn in its parent's frame (above). parentPlace and childPlace in level (file) units, parentMatrix as ParentSums_TrackTurn or
+	// TrackPlay_PoseAtStart gives it, childQuat the child's file quaternion. False when the game's check doesn't give the child back (then nothing is given)
+	bool ParentSums_ChildInParentFrame(int32_t const parentPlace[3], int32_t const parentMatrix[9], int32_t const childPlace[3], float const childQuat[4],
+		int32_t place[3], float turn[4]);
+
+	// THE OTHER WAY (the storage cube's Cage_Take, avpx_cage.h): where the game puts a child from its stored place, the stored place turned by the parent's
+	// turn (the game's RotateVector) plus the parent's place, as avpx_parent.cpp Place does. Level (file) units. False, with nothing given, when a stored
+	// place's part is past the record's own limit (2^24) or the place made would be past 2^30
+	bool ParentSums_PlaceFromParentFrame(int32_t const parentPlace[3], int32_t const parentMatrix[9], int32_t const storedPlace[3], int32_t place[3]);
+}

@@ -61,7 +61,7 @@ const menus = tool.readMenus(goodBytes, tool.kMenusSha256);
 const built = tool.readBuilt(builtBytes, tool.kBuiltSha256);
 const screens = tool.build(menus, tool.readStatus(statusBytes, menus), built);
 
-check(menus.tables.length === 16 && screens.length === 24, 'its 16 tables make 16 screens, and the status file adds 8 stand-ins');
+check(menus.tables.length === 16 && screens.length === 25, 'its 16 tables make 16 screens, and the status file adds 9 stand-ins');
 
 // WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" (ours, alien_auto_waypoint.h) ENDS WITH "ALL STOCK MAPS" (the owner's wishlist item 5, 2026-11-22; Drake): after
 // Environment and Modules, its command 0x7338 (all_stock_maps_ui.h), handed to the Waypoint screen's commands as the other two are
@@ -81,8 +81,24 @@ check(video && video.name === 'Video' && video.table === '' && video.menus.lengt
 	video.menus[0].items[0].name === 'Browse...' && video.menus[0].items[0].work === 'videobrowse' && video.menus[1].title === 'Mode' && video.menus[1].items.length === 1 &&
 	video.menus[1].items[0].name === 'Exit' && video.menus[1].items[0].work === 'exitmode', 'the 8th stand-in, screen 23, is Video: Load > Browse... and Mode > Exit, nothing else');
 check(screens.slice(16, 23).map((s) => s.name).join('|') === 'Waypoint|Path|Hierarchy|Strategy Data|Acoustic|Flag View|Texture Map', 'the 7 stand-ins before it keep their places (16 to 22)');
-check(hubMode && hubMode.items.length === 12 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
-	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy");
+check(hubMode && hubMode.items.length === 13 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
+	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy, and Sky Map (below)");
+
+// THE 9TH STAND-IN IS SKY MAP (2026-12-08, his words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set
+// AvPx atmospheres there"; sky_map_screen.h): last, so screens 0-23 keep
+// their numbers; its bar its own Sky menu (the sky window, then Strategy Data's three Lighting looks, their own commands) and the generator's Mode > Exit; and the
+// hub's Mode gains ours, Sky Map (0x1ff08), right after Video, which enters it
+const sky = screens[24];
+const sky0 = sky && sky.menus.length === 2 ? sky.menus[0] : null;
+
+check(sky && sky.name === 'Sky Map' && sky.table === '' && sky0 && sky0.title === 'Sky' && sky0.items.length === 8 && sky.menus[1].title === 'Mode' &&
+	sky.menus[1].items.length === 1 && sky.menus[1].items[0].name === 'Exit' && sky.menus[1].items[0].work === 'exitmode' &&
+	sky0.items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') ===
+	'Sun, air and day (AvPx)...=734a=skymap|Show the orbits=734c=skymap|Set home here=734d=skymap|Where on home...=734e=skymap|Start the level\'s clock here=7350=skymap|Lighting: as before (unlit)=7347=skymap|Lighting: AvPx, all lit=7348=skymap|Lighting: AvPx, marks unlit=7349=skymap',
+	'the 9th stand-in, screen 24, is Sky Map: Sky (the sky window, the three Lighting looks; no This star is the pulsar since 2026-12-14: a star\'s type in its settings makes it one) and Mode > Exit, nothing else (its Rain menu gone 2026-12-12: the rain is set on Strategy Data\'s Module flags only)');
+check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)');
+check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
+	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
 check(sha(builtBytes) === tool.kBuiltSha256, 'docs/inteng/inteng-menus-built.json is the pinned file');
 
 const strategy = screens.find((s) => s.name === 'Strategy Data');

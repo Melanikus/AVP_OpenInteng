@@ -279,6 +279,58 @@ int main(int argc, char **argv)
 		printf("  info  no light of this level is No PreLight\n");
 	}
 
+	// SET PARENT (AvPx; added 2026-12-08): a placed light that follows a track object is left out of the sum (leavePlacedOut), so it leaves no
+	// glow where it was placed. Each placed light is left out in turn until one changes the values (the positive control: a light that reaches no module
+	// changes nothing); then a name no object has leaves the values exactly as they were, the lights' own chunks are untouched, and every light again gives
+	// the first values
+	{
+		host::LightSceneLights placedRead;
+
+		host::LightScene_ReadLights(&level, &placedRead, &why);
+		Check(placedRead.placedIndex.size() == placedRead.placedLights.size() && placedRead.placedName.size() == placedRead.placedLights.size(),
+			"each placed light knows its object's index and name (" + std::to_string(placedRead.placedLights.size()) + " placed lights)");
+
+		bool changedOne = false;
+
+		for (size_t i = 0; i < placedRead.placedLights.size() && !changedOne; i++)
+		{
+			int32_t const index = placedRead.placedIndex[i];
+			std::string const name = placedRead.placedName[i];
+			host::SaveIntensitiesCounts counts;
+			auto const leaveThisOut = [index, name](int32_t at, std::string const &named) { return at == index && named == name; };
+
+			if (host::SaveIntensities(&level, state, false, &counts, nullptr, leaveThisOut) != host::SaveIntensitiesResult::Done || counts.placedLeftOut == 0)
+			{
+				Check(false, "the save with placed light " + std::to_string(i) + " (object #" + std::to_string(index) + " \"" + name + "\") left out is done and leaves it out");
+				break;
+			}
+
+			changedOne = Sum(level) != firstSum;
+
+			if (changedOne)
+			{
+				Check(true, "placed light " + std::to_string(i) + " (object #" + std::to_string(index) + " \"" + name + "\") following a parent: left out (" +
+					std::to_string(counts.placedLeftOut) + "), and the values differ from the ones with it baked");
+			}
+		}
+
+		if (placedRead.placedLights.empty())
+		{
+			printf("  info  this level has no placed light: the Set Parent rows have nothing to leave out\n");
+		}
+		else
+		{
+			Check(changedOne, "a placed light that reaches a module, left out, changes the values (the positive control)");
+
+			host::SaveIntensitiesCounts counts;
+			auto const nobody = [](int32_t, std::string const &named) { return named == "no object has this name"; };
+
+			Check(host::SaveIntensities(&level, state, false, &counts, nullptr, nobody) == host::SaveIntensitiesResult::Done && counts.placedLeftOut == 0 &&
+				Sum(level) == firstSum, "a link naming no placed light leaves every value as it was");
+			Check(LightBytes(level) == lightsBefore, "and the lights' own chunks are byte for byte what they were");
+		}
+	}
+
 	// the copy goes through the loader and holds the values
 	std::string const folder = argv[2];
 	std::string const copyPath = folder + (folder.empty() || folder.back() == '\\' || folder.back() == '/' ? "" : "\\") + "save-intensities-test-copy.rif";

@@ -4,7 +4,7 @@
 # winmain order), so the level memory it fills is the game's own: 40 blocks of 1 MB (avpx mempool.cpp, LevelMemoryPool_Use). The state line's "levelmemory" field
 # gives it, as it was once the level had opened: "taken N of 40 left X.XX handed Y.YY outside Z.ZZ" (MB), and the editor's log the game's own line.
 # Stock Colony (Genshd1): a level takes at least one block and, in a game Rebellion shipped, all of it inside the 40 blocks.
-# RED on exe-cache/956b2e91.exe (bishop-int, avpx 39253821: no LevelMemoryPool_Use, no field).
+# RED on exe-cache/956b2e91.exe (bishop-int, avpx 16de04c5: no LevelMemoryPool_Use, no field).
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 pictures off

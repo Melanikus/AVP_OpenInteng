@@ -5,7 +5,7 @@
 // It runs none of the editor and reads no file. It builds payloads in memory, some of them hostile, sets numbers in them, and checks
 // every byte. The program gives back a non-zero result if any check failed. Each check's words say what it proves.
 //
-// THE GAME'S OWN LAYOUT AND UPGRADE are copied into this test from the dev pin the editor builds against, AvPx 491deb22 (paths under its
+// THE GAME'S OWN LAYOUT AND UPGRADE are copied into this test from the dev pin the editor builds against, AvPx a26621c7 (paths under its
 // 3dc folder): the Game... structures from win95/chunk_object.hpp and win95/chunk_type.hpp, and the game's upgrade of an old track
 // (GameUpgrade, from win95/chunk_object.cpp:1045-1062). The game's reader copies each section and each location straight out of the
 // payload into its own structure (win95/chunk_object.cpp:1011 and :1168), so a number a setter writes is read back here the same way, and
@@ -95,7 +95,7 @@ static uint32_t FloatBits(float value)
 	return bits;
 }
 
-// ---- The game's own structures, at the pin 491deb22: win95/chunk_type.hpp:43-47 (ChunkVectorInt) and :191-194 (ChunkQuat), and
+// ---- The game's own structures, at the pin a26621c7: win95/chunk_type.hpp:43-47 (ChunkVectorInt) and :191-194 (ChunkQuat), and
 // win95/chunk_object.hpp:374-390 (ChunkTrackSection) and :448-453 (AltObjectLocation)
 
 struct GameQuat

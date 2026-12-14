@@ -8,10 +8,11 @@
 // dragged; texture_window_paint.h ShapePickerPaint_Draw), a tile for each picture, its file's name under it. The list is model/game_pictures.h's: AvPx's five
 // stock waters first, then this level's own pictures, then every other picture of the game's environments and every level's custom imports, by name. The
 // pointer over a tile says its whole name, its size and what a pick does, under the grid; a left click picks it; Esc keeps the picture as it was.
-// LOADED AS THEY SCROLL INTO VIEW (the owner: "One long scroll grid"): a picture is loaded when its tile comes on the screen, a few a frame, and let go again
-// when it has scrolled more than a row past the screen or the grid closes. A stock or a level's picture is the one the game already holds, and is never let
-// go here; one of the rest is loaded by the game's own loader, as a level's picture is (graphics\ + its name), under a tool's allowance of its own
-// (RimLoader.h), so it spends none of the open level's. The picture picked from the rest is handed to the picker (done): kept when the picker says so.
+// LOADED AS THEY SCROLL INTO VIEW ("One long scroll grid"): a picture is loaded when its tile comes on the screen, a few ms of reading a frame, and KEPT while
+// the level is open (model/picture_keep.h: scrolled away and back, or the grid opened again from any mode, it is drawn at once and never read again; a cap
+// bounds them, water_picture_grid.cpp says its size). A stock or a level's picture is the one the game already holds, and is never let go here; one of the
+// rest is loaded by the game's own loader, as a level's picture is (graphics\ + its name), under a tool's allowance of its own (RimLoader.h), so it spends
+// none of the open level's. The picture picked from the rest is handed to the picker (done): the level's when the picker keeps it.
 // WHERE THE NAMES COME FROM (Tao 3): the game's pictures from its own fast files' index (FastFile.cpp fastFileHandles, read once at the game's start) and a
 // listing of the game folder's `graphics\`; the level's own from its list, each held to the game's rule for a name (model/game_pictures.h). No file is ever
 // opened by a name a level gives: a level's picture is the one its load already made, looked up by name in the game's table (Tex_CheckExists).
@@ -52,7 +53,14 @@ bool WaterPictureGrid_Drag(int32_t y);                 // the left button held: 
 bool WaterPictureGrid_Release();                       // the left button up: true when it let the thumb go
 void WaterPictureGrid_Wheel(int32_t delta);            // the wheel (WM_MOUSEWHEEL's delta): the rows scroll
 bool WaterPictureGrid_Escape();                        // Esc: true when the grid was open (it closes, the picture kept)
-void WaterPictureGrid_Close();                         // closes it, as Esc does, if it is open (the level is going)
+void WaterPictureGrid_Close();                         // closes it, as Esc does, if it is open
+// The level is going: the grid closes, and every picture the pickers kept (model/picture_keep.h) is let go, before the level is, so the next level's load is
+// never given one of their numbers by a name
+void WaterPictureGrid_LevelGoes();
+// Texture Map's import is about to read `file` ("graphics/<entry>", '/' between folders) again: a kept picture of that name, read from the file before it
+// was written, is let go first, so the import reads the new one and the level never shares a texture with the keep
+void WaterPictureGrid_Forget(std::string const &file);
 // The harness's fields: waterpictures ("closed", or "open | <title> | <n> choices | picked <k> | count <n> | first <k> | loaded <n>"), waterpicturecells (the
-// tiles on the screen: "<words, spaces as _>~x y w h|..." in the window's pixels), waterpicturebar (the scroll bar's boxes)
+// tiles on the screen: "<words, spaces as _>~x y w h|..." in the window's pixels), waterpicturebar (the scroll bar's boxes), waterpicturetimes (the grid's own
+// clock since the opening: the frames' worst and middle time and the picture files read, the way down and the way back apart; water_picture_grid.cpp says its words)
 void WaterPictureGrid_StateLine();

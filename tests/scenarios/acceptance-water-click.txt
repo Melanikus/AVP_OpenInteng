@@ -1,0 +1,100 @@
+# A DOUBLE CLICK ON THE WATER SELECTS IT (asked for as "clicking the water surface selects it and displays the wireframe", then "Make it double click to
+# select water surface" and "1 click still dips any pool, drag affects any pool"). On Object Placement, with the water shown, a double click (Windows' own
+# time and box) selects the water surface when the water is the nearest thing on its line, compared with the editor's own pick; a single click and a drag
+# do what they always did; with the water hidden nothing changes. Written 2026-12-05 for the AvP port.
+# The pool and the view of acceptance-water-ripples: a private Genshd1 with ONE water surface (x -57755..-17755, z 108424..128424, y -16758), seen from 8 m
+# above it and 8 m short of its middle, looking down at 45 degrees: the view's lower half is water, and a click there picks hum3c, under it or behind it.
+# - A SINGLE CLICK on the pool: the dip, and hum3c picked, as before; no surface current.
+# - A DRAG across the pool: ripples as before, nothing selected.
+# - TWO SLOW CLICKS (the second 200 ms past Windows' double-click time): two single clicks, nothing selected.
+# - A DOUBLE CLICK on the pool: water surface 1 is selected (the status line, watercurrent 1), and AvPx draws its wire on it (waterwire counts the wire's
+#   tiles and squares from AvPx's own draws: the positive control that the wire is drawn, not only asked for). Its second click dips too.
+# - HIDDEN (Water Options (AvPx)'s switch unticked): the same double click is the pick's, as before: hum3c, and no wire.
+# EXPECTED RED on the base (d3af85f9's exe): the double click gives "Selected: hum3c" and no waterclick field.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-genshd1): the game's Genshd1 unpacked, plus one water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
+screen Object Placement
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -24758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field-has water 1 |
+expect-field-empty watercurrent
+expect-field waterlook shown
+expect-field waterclick none
+expect-field waterwire off
+picture 1
+# A SINGLE CLICK: the dip, and the pick's, as before
+click-view 0.5 0.75
+wait 400
+state
+expect-field-has waterrippled dip
+expect-status Selected: hum3c
+expect-field waterclick single click: the pick's
+expect-field-empty watercurrent
+expect-field waterwire off
+wait 3000
+state
+# A DRAG across the pool: ripples as before, nothing selected
+drag-view 0.35 0.8 0.65 0.7
+wait 400
+state
+expect-number waterrippled drag 4 8
+expect-field-empty watercurrent
+expect-field waterwire off
+wait 3000
+state
+# TWO SLOW CLICKS: two single clicks, nothing selected
+double-view 0.5 0.75 slow
+wait 400
+state
+expect-field waterclick single click: the pick's
+expect-status Selected: hum3c
+expect-field-empty watercurrent
+expect-field waterwire off
+wait 3000
+state
+# A DOUBLE CLICK on the pool: the water is the nearest thing on its line, so it is selected, and its wire is drawn
+double-view 0.5 0.75
+# both clicks dipped the pool (the ripples fade in about 2 s, so this is read at once)
+expect-number waterripples moving 2 2
+wait 400
+state
+expect-field waterclick double click: selected 1
+expect-status Water surface 1 selected
+expect-field-has watercurrent 1:
+expect-field-has watergrid square
+expect-field-has waterwire surface 1 tiles
+expect-number waterwire tiles 1 100000
+expect-number waterwire squares 1 100000000
+picture 2
+wait 3000
+state
+# HIDDEN: the same double click is the pick's, as before (hum3c), and no wire
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+click-check 1
+wait 300
+state
+expect-field waterlook hidden
+click-button Close
+wait 200
+state
+expect-no-dialog
+double-view 0.5 0.75
+wait 400
+state
+expect-field waterclick double click: the pick's: the water can't be selected here now
+expect-status Selected: hum3c
+expect-field waterwire off
+expect-field watergrid off
+picture 3

@@ -1,0 +1,107 @@
+# A proof (2026-12-08): A PLANET'S MASS AT ITS KIND'S DENSITY (star_edit.cpp DensityOf, PlanetGM) and a planet's new mass re-timing its
+# moons (RetimeItsMoons). On the day binary map (BinaryAirNoneDay-bc06e42a.rif, its system written again by the game's own writer): THE GIANT, 140,000 km,
+# a colour of no planet look, so a gas giant's density by its width (1.33). A moon added to it goes round at Kepler's turn for that mass. Then THE GIANT
+# made an ICE GIANT, AS NEPTUNE (49,244 km, 1.64): the moons round it go round more slowly, each turn scaled by (mass before / mass now) to the power 0.5,
+# THE MOON's record turn included. The saved copy read back by the game's own reader, each body's turn printed, to set beside the map as it opens.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+# the map as it opens, read by the game's own reader: each body's turn
+verify verify_star_system.exe {orig} 5
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera -61 0 28499 0
+camera-look 0 0
+wait 1500
+# the clock back at its start, held
+key Home
+wait 1500
+state
+# THE GIANT, in the middle of the view: selected by a click on it
+click-win 504 364
+wait 600
+state
+expect-status THE GIANT selected
+picture 1
+# a moon added round it (right-click away from the bodies; the list sorted: Add a moon is its first row)
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 800
+state
+expect-status added
+save-copy
+verify verify_star_system.exe {copy} 6
+picture 2
+# THE GIANT made a GAS GIANT, AS JUPITER in its settings form (its type the first drop-down; its width typed, 139,820 km, at the same density:
+# a type changes only the look since 2026-12-12, acceptance-sky-type-keeps-width): its moons a little slower, by (140,000 / 139,820) to the power 1.5
+click-win 504 364
+wait 600
+state
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+click-combo 1
+wait 300
+click-combo-row GAS GIANT, AS JUPITER
+wait 300
+form-field 1 139820
+click-button Ok
+wait 900
+state
+expect-status THE GIANT: its own look to GAS GIANT, AS JUPITER; width 140000 to 139820 km; save with Mode > Exit, Yes
+save-copy
+verify verify_star_system.exe {copy} 6
+# then made an ICE GIANT, AS NEPTUNE (its width typed, 49,244 km; 1.64): far less mass, its moons far slower
+click-win 504 364
+wait 600
+state
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+click-combo 1
+wait 300
+click-combo-row ICE GIANT, AS NEPTUNE
+wait 300
+form-field 1 49244
+click-button Ok
+wait 900
+state
+expect-status THE GIANT: GAS GIANT, AS JUPITER to ICE GIANT, AS NEPTUNE; width 139820 to 49244 km; save with Mode > Exit, Yes
+save-copy
+verify verify_star_system.exe {copy} 6
+picture 3
+# A STAR'S NEW MASS (RetimeRoundTheStar): THE RED GIANT (153,054,000 km, 3,600 K: no kind in the game's table, so one sun here) made A RED GIANT
+# (GACRUX), 1.5 suns, in its settings form: the pair's mass 2 -> 2.5 suns, so THE GIANT, going round the middle, goes round faster, its turn by
+# (2 / 2.5) to the power 0.5; the pair's own orbit kept as its maker's, the moons round THE GIANT as they were
+camera 1022 4937 -3000 0
+camera-look 0 0
+wait 1200
+click-win 504 364
+wait 600
+state
+expect-status THE RED GIANT selected
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE RED GIANT's settings
+click-combo 1
+wait 300
+click-combo-row A RED GIANT (GACRUX)
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE RED GIANT: its own numbers to A RED GIANT (GACRUX); save with Mode > Exit, Yes
+save-copy
+verify verify_star_system.exe {copy} 6
+picture 4

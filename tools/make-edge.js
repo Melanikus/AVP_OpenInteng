@@ -43,7 +43,7 @@ const outPath = insideTree(outGiven, 'The edge folder');
 // The game's network files: the ones the editor doesn't compile, whose functions get loud stand-ins.
 const networkFiles = [
 	'3dc/avp/win95/pldnet.cpp', '3dc/networking.cpp', '3dc/net_close.cpp', '3dc/relay_list.cpp', '3dc/relay_list_text.cpp',
-	'3dc/relay_auto.cpp', '3dc/net_host.cpp', '3dc/net_crypto_cng.cpp', '3dc/net_identity_store.cpp', '3dc/net_handshake_a.cpp',
+	'3dc/relay_auto.cpp', '3dc/net_host.cpp', '3dc/net_crypto_cng.cpp', '3dc/servers_yes_store.cpp', '3dc/net_handshake_a.cpp',
 	'3dc/servers_cfg.cpp', '3dc/servers_cfg_file.cpp', '3dc/servers_trust.cpp', '3dc/net_server_key.cpp', '3dc/net_pq_native.cpp',
 	'3dc/pq_key_exchange.cpp', '3dc/pq_signature_check.cpp', '3dc/avp/win95/frontend/online_screens_page.cpp',
 	'3dc/avp/win95/frontend/online_page.cpp', '3dc/avp/win95/frontend/server_yes_page.cpp', '3dc/avp/win95/winmain.cpp'];

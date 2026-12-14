@@ -37,6 +37,8 @@ namespace host
 			{ "Hierarchy", 0x1000d, 0xcf, IntengTag::None, IntengWork::ToScreen, 18, 0 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-22, alpha.5 item 2, through Bishop 2: "let's add a new mode for video, it only has load and mode exit"; "Don't put it directly on strategy mode"): the Video screen (video_mode_screen.h), a mode of its own after Hierarchy. Its number is ours; it has no inteng command
 			{ "Video", 0x1ff06, 0x0, IntengTag::None, IntengWork::VideoModeEnter, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): SKY MAP (2026-12-08, his words that day: "we keep strategy mode with the stock avp things we can change, stars, sky color, etc, the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set AvPx atmospheres there"; sky_map_screen.h): the Sky Map screen. Its number is ours; it has no inteng command
+			{ "Sky Map", 0x1ff08, 0x0, IntengTag::None, IntengWork::SkyMapEnter, -1, 1 },
 			{ "Strategy Data", 0x1000e, 0x38, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Normal", 0x1000f, 0x39, IntengTag::None, IntengWork::ToScreen, 19, 0, 2 },
 			{ "No Textures", 0x10010, 0x3a, IntengTag::None, IntengWork::ToScreenNoTextures, 19, 3, 2 },
@@ -84,7 +86,7 @@ namespace host
 		IntengMenu const kMenus0[] =
 		{
 			{ "File", kItems0_0, 6, 0 },
-			{ "Mode", kItems0_1, 12, 0 },
+			{ "Mode", kItems0_1, 13, 0 },
 			{ "Object", kItems0_2, 10, 0 },
 			{ "Shape", kItems0_3, 3, 0 },
 			{ "Miscellaneous", kItems0_4, 4, 6 },
@@ -383,6 +385,8 @@ namespace host
 			{ "Water Surface (AvPx)", 0x7ff02, 0x0, IntengTag::None, IntengWork::WaterSurface, -1, 1 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION (Melanikus 2026-11-29, through Bishop, after the waterfall study: "a curtain with spray at the foot", "placed and sized with mouse handles like Water Surface"): a waterfall made ahead of the view and sized with the mouse (waterfall_gizmo.h), kept in the level's AVPXDATA chunk, which only AvPx reads (avpx_waterfall.h). Its number is ours; it has no inteng command
 			{ "Waterfall (AvPx)", 0x7ff03, 0x0, IntengTag::None, IntengWork::Waterfall, -1, 5 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): AvP #430 (added 2026-12-09): a Predator weapon pick-up made at the view, a data tape named WP<WORD><n> with the weapon's own model and a parent-none link, so AvPx alone places it and a save keeps it in the storage cube (avpx_parents.h). The disc, the pistol and the speargun have their models; the Plasma Caster and the Medicomp not yet. Its number is ours; it has no inteng command
+			{ "Predator Pick-up (AvPx)...", 0x7ff05, 0x0, IntengTag::None, IntengWork::PredatorPickup, -1, 12 },
 		};
 		IntengItem const kItems6_3[] =
 		{
@@ -412,7 +416,7 @@ namespace host
 		{
 			{ "Mode", kItems6_0, 3, 0 },
 			{ "Object", kItems6_1, 10, 0 },
-			{ "Create", kItems6_2, 11, 0 },
+			{ "Create", kItems6_2, 12, 0 },
 			{ "Alt Locations", kItems6_3, 6, 0 },
 			{ "Misc", kItems6_4, 7, 1 },
 			{ "Water Options (AvPx)", kItems6_5, 1, -1 },
@@ -1555,6 +1559,9 @@ namespace host
 		{
 			{ "AvP Environment Settings...", 0x1403ff, 0x7340, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "AvP Generator Properties...", 0x1403fe, 0x7341, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Lighting: as before (unlit)", 0x1403fd, 0x7347, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Lighting: AvPx, all lit", 0x1403fc, 0x7348, IntengTag::None, IntengWork::Strategy, -1, -1 },
+			{ "Lighting: AvPx, marks unlit", 0x1403fb, 0x7349, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_0[] =
 		{
@@ -1562,7 +1569,7 @@ namespace host
 			{ "Find Object", kItems19_1_0_1, 1, 0 },
 			{ "Find Errors", kItems19_1_0_2, 1, 5 },
 			{ "Misc", kItems19_1_0_3, 1, 2 },
-			{ "Level", kItems19_1_0_4, 2, -1 },
+			{ "Level", kItems19_1_0_4, 5, -1 },
 		};
 		IntengItem const kItems19_1_1_0[] =
 		{
@@ -2122,6 +2129,28 @@ namespace host
 			{ "Mode", kItems23_1, 1, -1 },
 		};
 
+		// 24: Sky Map, a stand-in for a menu inteng builds in code
+		IntengItem const kItems24_0[] =
+		{
+			{ "Sun, air and day (AvPx)...", 0x190001, 0x734a, IntengTag::None, IntengWork::SkyMap, -1, 0 },
+			{ "Show the orbits", 0x190002, 0x734c, IntengTag::None, IntengWork::SkyMap, -1, 9 },
+			{ "Set home here", 0x190003, 0x734d, IntengTag::None, IntengWork::SkyMap, -1, 4 },
+			{ "Where on home...", 0x190004, 0x734e, IntengTag::None, IntengWork::SkyMap, -1, 0 },
+			{ "Start the level's clock here", 0x190005, 0x7350, IntengTag::None, IntengWork::SkyMap, -1, 18 },
+			{ "Lighting: as before (unlit)", 0x190006, 0x7347, IntengTag::None, IntengWork::SkyMap, -1, -1 },
+			{ "Lighting: AvPx, all lit", 0x190007, 0x7348, IntengTag::None, IntengWork::SkyMap, -1, -1 },
+			{ "Lighting: AvPx, marks unlit", 0x190008, 0x7349, IntengTag::None, IntengWork::SkyMap, -1, -1 },
+		};
+		IntengItem const kItems24_1[] =
+		{
+			{ "Exit", 0x190000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
+		};
+		IntengMenu const kMenus24[] =
+		{
+			{ "Sky", kItems24_0, 8, 0 },
+			{ "Mode", kItems24_1, 1, -1 },
+		};
+
 	}
 
 	IntengScreen const kIntengScreens[] =
@@ -2150,6 +2179,7 @@ namespace host
 		{ "Flag View", "", kMenus21, 1, nullptr, 0, nullptr, 0 },
 		{ "Texture Map", "", kMenus22_1_0, 7, kMenus22_2_0, 11, kPages22, 7 },
 		{ "Video", "", kMenus23, 2, nullptr, 0, nullptr, 0 },
+		{ "Sky Map", "", kMenus24, 2, nullptr, 0, nullptr, 0 },
 	};
 
 	size_t const kIntengScreenCount = sizeof(kIntengScreens) / sizeof(kIntengScreens[0]);

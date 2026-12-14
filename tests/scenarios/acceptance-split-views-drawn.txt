@@ -4,7 +4,7 @@
 # window at each one's start, so every view wiped the ones drawn before it and only the bottom right was left: the three others were black in every picture, and the picture is
 # the back buffer the window shows (acceptance-object-split-fixed's "same since" check passed on black). Now a view after the frame's first fills only its own box.
 # HIS PATH: his Genshd1 copy as a double click, liftplt from the 45-degree corner. Each of the three boxes (clear of the text at the top left, the field panel at the top right and
-# the status line) is mostly NOT black. RED on exe-cache/45a32d96.exe (all three 1.0000 black), GREEN with avpx 9f4bc88e (0.47, 0.53, 0.09 black). Then the object part below.
+# the status line) is mostly NOT black. RED on exe-cache/45a32d96.exe (all three 1.0000 black), GREEN with avpx 37d1611d (0.47, 0.53, 0.09 black). Then the object part below.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
 pictures on
 state

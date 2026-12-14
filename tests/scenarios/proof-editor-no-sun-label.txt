@@ -1,0 +1,18 @@
+# THE EDITOR NEVER SHOWS THE GAME'S SUN LABEL, NOT EVEN FOR ONE FRAME (2026-12-08, reported that day: "Open inteng is opening with this before going to the
+# hub..."). A level whose own sun (AVPXSUNS) asks for the game's caption of the star and the air (a frozen copy of the map it showed on, BinaryColonyRoof -
+# Copia.rif as it was at 18:25 that day, sha256 7387a6c9..., its sun the far black hole's): opened as the editor starts. sunlabeldrawn counts the frames the
+# game drew the caption in since the start (d3d_render.cpp DrawTheSunsLabel): 0 at the first look, 0 on Sky Map. RED before the fix: the startup's frames,
+# drawn before the editor's own loop turned the caption off, drew it.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoofCopia-7387a6c9.rif
+pictures on
+state
+expect-field sunlabeldrawn 0
+expect-field sunlabel off
+picture 1
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 800
+state
+expect-field sunlabeldrawn 0
+expect-field sunlabel off
+picture 2

@@ -1,0 +1,86 @@
+# A proof (2026-12-08): SET PARENT (AvPx) REFUSED FOR A PLACED SOUND THE GAME COULDN'T CARRY (avpx_parents.cpp Parents_SoundCanFollow), the
+# rows beside proof-set-parent-sound.txt. The map is SetParentTrolley.rif with two legal changes made by the team's sound-refusal-map.js
+# (editor-scene-maps/set-parent/SetParentSoundRefusals.rif, sha256 c9c9c5ad..., each change written as the game's own writer writes it): "s cans02" renamed
+# "s cans01", so two placed sounds share that name (the game takes a link's sound by its name, the first with it: the second could never be carried); and
+# "s gante" names no sound file (the game makes no sound of it). A right click takes the special object whose centre (its place times the level's scale 0.8)
+# is nearest the pointer, so the camera is put level with each sound, 2.5 m in front of it. In Object Placement:
+#   1. the first "s cans01" (at 93580 16466 12626): Set Parent (AvPx)... refused before the list, in the game's terms: two sounds have its name
+#   2. "s gante" (at 75106 1295 3642): refused, it names no sound file
+#   3. a special object of another kind, the particle generator "SMOKE lc e" by the trolley (at 77642 8440 11121): Set Parent is never offered on it. A
+#      left click takes it (so it is the one under the pointer); a right click on it opens the screen's own Quick-create pop-up, as on empty space
+#      (editor_main.cpp: the right click offers Set Parent only on a placed object or a placed sound; a click on a placed object makes no special
+#      object current, so SetParentChoose's "only a placed sound" words can't be reached from the screen)
+#   4. the control on the same map: "s laundent" (at 74055 14613 13507) still follows Bag11; saved and read back: one link, so the refusals wrote nothing
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentSoundRefusals.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# 1. a name two sounds share
+camera 93580 16466 10126 0
+camera-look 0 0
+wait 600
+picture 1
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Selected: s cans01
+expect-dialog Sound: s cans01
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-no-dialog
+expect-status 2 placed sounds are named 's cans01'
+picture 2
+# 2. no sound file
+camera 75106 1295 1142 0
+camera-look 0 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Selected: s gante
+expect-dialog Sound: s gante
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-no-dialog
+expect-status names no sound file
+picture 3
+# 3. a special object of another kind: the particle generator SMOKE lc e
+camera 77642 8440 8621 0
+camera-look 0 0
+wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-status SMOKE lc e
+click-view 0.5 0.5 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other
+picture 5
+key Esc
+wait 300
+expect-field-empty popup
+# 4. the control: s laundent still follows Bag11; saved and read back: one link
+camera 74055 14613 11007 0
+camera-look 0 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Sound: s laundent
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status (a placed sound) follows
+picture 4
+save-copy
+verify verify_parents.exe {copy} 1 s_laundent@Bag11

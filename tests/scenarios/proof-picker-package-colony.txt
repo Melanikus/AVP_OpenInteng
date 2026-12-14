@@ -1,0 +1,194 @@
+# A proof (2026-12-09): CHOOSE SHAPE KNOWS THE OLD TOOLS' PACKAGE TOO (the report: "our object placement not showing green border
+# pickups", "On top"; asked for: "know the package too", and the security pass made a real pickup). HIS SETUP, copied into the shard: his Colony (his
+# Steam Genshd1.RIF 722c046f), his shape_rifs (359 files) and his Tools\shape_rifs, Rebellion's old tools' package (325 files), which comes FIRST in the
+# lookup order, so the picker shows the package's file of a name. MEASURED 2026-12-09 on f07e3249 (his Tools ac06de31): 470 tiles, 24 green; FLAM01,
+# Grenade, Minigun, Pboost, Pulam, Rocam01, SADAR and Smrtam01 unknown at the open, so sorted last (places 321 to 419) though green once drawn; Miniamo,
+# Skeeter and secpass never green. NOW each package file that stands for a green row is its own row (shape_identity_data.cpp, Tools/shape_rifs), and the
+# special pickup is on the closed list: every pickup of the package green and in group 1, on the first page; the package's furniture green too.
+# RED on f07e3249.exe. Then the security pass placed: made as the stock passes are (Type 13, mass 50, integrity 21, flags 0x2).
+#ini DataFolder={datadir}-pkc-game
+make-level node -e "const fs=require('fs');const [a,b,t]=process.argv.slice(1);fs.cpSync(a,b,{recursive:true,filter:s=>t==='tools'||!/[\\/]Tools([\\/]|$)/.test(s.slice(a.length))});console.log('copied '+a+' to '+b+(t==='tools'?' with':' without')+' Tools')" C:/Users/Melanikus/source/AvP-builds-excluded/picker-his-game {datadir}-pkc-game tools
+level {datadir}-pkc-game/avp_rifs/Genshd1.RIF
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+item 0x32
+expect-field-has picker open
+wait-field pickershown waiting 0 20000
+state
+picture 1
+# ---- the first page: every pickup of the package green and in group 1 (pickertyped: the green tiles on the screen; pickerorder: <group>:<name>)
+expect-field-has pickertyped FLAM01~ammo: flamethrower
+expect-field-has pickerorder 1:FLAM01|
+expect-field-has pickertyped Grenade~weapon: grenade launcher
+expect-field-has pickerorder 1:Grenade|
+expect-field-has pickertyped Miniamo~ammo: minigun
+expect-field-has pickerorder 1:Miniamo|
+expect-field-has pickertyped Minigun~weapon: minigun
+expect-field-has pickerorder 1:Minigun|
+expect-field-has pickertyped Pboost~field charge
+expect-field-has pickerorder 1:Pboost|
+expect-field-has pickertyped Pulam~ammo: pulse rifle
+expect-field-has pickerorder 1:Pulam|
+expect-field-has pickertyped Rocam01~ammo: SADAR
+expect-field-has pickerorder 1:Rocam01|
+expect-field-has pickertyped SADAR~weapon: SADAR
+expect-field-has pickerorder 1:SADAR|
+expect-field-has pickertyped Skeeter~weapon: frisbee launcher
+expect-field-has pickerorder 1:Skeeter|
+expect-field-has pickertyped Smrtam01~ammo: smartgun
+expect-field-has pickerorder 1:Smrtam01|
+expect-field-has pickertyped secpass~special pickup
+expect-field-has pickerorder 1:secpass|
+expect-field-has pickertyped Armour01~armour
+expect-field-has pickerorder 1:Armour01|
+expect-field-has pickertyped Flame~weapon: flamethrower
+expect-field-has pickerorder 1:Flame|
+expect-field-has pickertyped Medbox01~health
+expect-field-has pickerorder 1:Medbox01|
+expect-field-has pickertyped Pistol~weapon: marine pistol
+expect-field-has pickerorder 1:Pistol|
+expect-field-has pickertyped Pulse~weapon: pulse rifle
+expect-field-has pickerorder 1:Pulse|
+expect-field-has pickertyped Smart~weapon: smartgun
+expect-field-has pickerorder 1:Smart|
+# the hover words of a package tile: the original tools package's file, the Steam file whose model it is, and for Miniamo, Skeeter and secpass that
+# only its quads are cut differently; the kind must show on the line (the picture: a longer form lost "ammo: minigun" off its end)
+move-in pickerboxes Miniamo
+expect-field-has pickerhover Miniamo~Miniamo: green border: the original tools package's file, Steam's miniamo.rif model (quads split), placed as ammo: minigun
+picture 3
+# (Grenade, not Smart: Colony holds its own smart at scale 1.5, so that tile is the level's, a resized copy of smart_lockdown4.rif)
+move-in pickerboxes Grenade
+expect-field-has pickerhover Grenade~Grenade: green border: the original tools package's file, Steam's grenade_lockdown4.rif model, placed as weapon: grenade launcher
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+# ---- the second view: the package's furniture green too (group 4), each of these unknown on f07e3249 (measured 2026-12-09: the red run's and the
+# green run's green tiles compared). Not here: cabinet, cedchair2 and coldesk, green on f07e3249 already (Colony holds them, and a tile the level holds
+# is known by the level's own shape, the one placed); coltv, which Colony holds too, but the open's refresh rewrites it from the folder's file, so its
+# bytes are no row, with or without the package (his Colony with no Tools folder: not green either). PageDown moves the selection a page on and the grid scrolls
+# to it, so this view is places 8 to 35 (b_flrdest1 to bdrum); the next is 36 to 63 (brtrolley to trolley)
+expect-field-has pickertyped b_flrdest1~furniture
+expect-field-has pickertyped b_flrdest2~furniture
+expect-field-has pickertyped b_flrdest3~furniture
+expect-field-has pickertyped bdrum~furniture
+expect-field-has pickerorder 4:b_flrdest1|
+expect-field-has pickerorder 4:b_flrdest2|
+expect-field-has pickerorder 4:b_flrdest3|
+# (bdrum is this view's last tile: no bar after it)
+expect-field-has pickerorder 4:bdrum
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+# the third view: places 36 to 63
+expect-field-has pickertyped brtrolley~furniture
+expect-field-has pickertyped edbox01~furniture
+expect-field-has pickertyped edbox02~furniture
+expect-field-has pickertyped helm~furniture
+expect-field-has pickertyped queenammo_rock01~furniture
+expect-field-has pickertyped queenammo_rock02~furniture
+expect-field-has pickertyped temtv~furniture
+expect-field-has pickertyped timdesk~furniture
+expect-field-has pickertyped timtable~furniture
+expect-field-has pickertyped trolley~furniture
+expect-field-has pickerorder 4:brtrolley|
+expect-field-has pickerorder 4:edbox01|
+expect-field-has pickerorder 4:edbox02|
+expect-field-has pickerorder 4:helm|
+expect-field-has pickerorder 4:queenammo_rock01|
+expect-field-has pickerorder 4:queenammo_rock02|
+expect-field-has pickerorder 4:temtv|
+expect-field-has pickerorder 4:timdesk|
+expect-field-has pickerorder 4:timtable|
+expect-field-has pickerorder 4:trolley|
+# the longest words a package tile has, a furniture's: the line under the grid must hold them whole (the picture)
+move-in pickerboxes timdesk
+expect-field-has pickerhover timdesk~timdesk: green border: the original tools package's file, Steam's timdesk.rif model, placed as furniture (the game's Type 1, ExtraData 0; stock mass 1000, integrity 8, 2 of 2 placements)
+picture 4
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+picture 2
+# ---- THE SECURITY PASS PLACED (decided 2026-12-09: a working pass, as the stock ones are): back to the first page, the package's secpass taken
+# and put down; it is made as the special pickup with the stock passes' own fields (Nost03_M's secpass01, Genshd1's bypass: mass 50, integrity 21, so
+# it can't be shot, flags 0x2, so a target it is given is told when it is picked up), and the save holds them so
+key Home
+wait 200
+wait-field pickershown waiting 0 10000
+click-tile secpass twice
+expect-no-dialog
+expect-field-has pickerattach secpass
+click-win 504 420
+expect-field pickerattach off
+expect-status placed as special pickup (the game's Type 13, ExtraData 0)
+state
+save-copy
+verify verify_strategy.exe {datadir}-pkc-game/avp_rifs/Genshd1.RIF {copy} secpass0 size 52 Type 13 ExtraData 0 mass 50 integrity 21 flags 2

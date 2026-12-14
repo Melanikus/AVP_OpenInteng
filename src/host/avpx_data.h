@@ -72,7 +72,13 @@ namespace host
 
 	// The level holding these records, in this order, as its block: every top chunk but AVPXDATA as it was, then AVPXDATA, last (none when records is empty).
 	// Refused, with *out untouched and the words in *why, as AvpxDataResult says.
+	// ONE RECORD PER KIND (the game's avpx_data_rules.h; AvP #401, AVP_OpenInteng #150): a kind with items (AVPXWATR, AVPXRAIN, AVPXFALL, AVPXRIDE) is held in one
+	// packed record. AvpxData_FromImage opens a packed record as its items, each the very record it was, in its place, so each kind's code reads items either way.
+	// AvpxData_ToImage keeps each kind's form: it packs a kind's items again only when the level already holds that kind packed, so a block written back
+	// unchanged is byte for byte what it was; AvpxData_ToImagePacked packs every kind (each at the place of its first item), as the next save writes the level.
+	// Both refuse a level past the 32 MB the game's loader takes, in words
 	AvpxDataResult AvpxData_ToImage(std::vector<char> const &image, std::vector<AvpxRecord> const &records, std::vector<char> *out, std::string *why);
+	AvpxDataResult AvpxData_ToImagePacked(std::vector<char> const &image, std::vector<AvpxRecord> const &records, std::vector<char> *out, std::string *why);
 
 	// A kind's records swapped for new ones IN THEIR PLACES, so a block written back unchanged is byte for byte what it was: each record whose `replaced` is
 	// true is a place, filled in order by `fresh`; places left over drop out, and fresh records left over go at the end. Every other record (another kind's,
@@ -90,4 +96,15 @@ namespace host
 	// The open level's block, and the open level with its block holding these records (AvpxData_ToImage, then AvpxData_PutLevel)
 	AvpxDataResult AvpxData_Read(OpenLevelFile *file, AvpxBlock *out);
 	AvpxDataResult AvpxData_Write(OpenLevelFile *file, std::vector<AvpxRecord> const &records, std::string *why);
+
+	// THE VIEW'S KEY (added 2026-12-12 for the AvP port; editor_screen_keys.cpp ShowTheWorkingBytes says why): the SHA-256 of the level these bytes hold, but for
+	// the two kinds of record that make its sky, AVPXSUNS (its own sun) and AVPXSYST (its star system), which the editor can read again into the game's view
+	// on their own (AvPx's AvPxData_ReadSkyAgain). Every other kind is packed first, as the next save writes the level (AvpxData_ToImagePacked), so a level
+	// the save packed has the same key as before it. So two levels with the same key are the same level but, at most, for their sky. False, and no key,
+	// when the level can't be walked, its block is damaged or doubled, or it can't be built again: the caller then loads the view whole
+	bool AvpxData_ViewKey(std::vector<char> const &image, unsigned char key[32]);
+
+	// The open level's block with every kind packed (AvpxData_ToImagePacked), put in place before a save writes the file (never on opening): Done when
+	// nothing needed packing too, and the level is then unchanged
+	AvpxDataResult AvpxData_PackLevel(OpenLevelFile *file, std::string *why);
 }

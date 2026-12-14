@@ -1,0 +1,43 @@
+# A PRESS ON THE SELECTED MOON TAKES THE MOON, NOT A GRIP BESIDE IT (added 2026-12-12, from a long session of Sky Map's Ctrl+Z: a moon added round
+# the giant was pressed on its middle to drag it along its orbit, and its periapsis was dragged instead, the orbit squeezed to eccentricity 0.919:
+# the moon was drawn 11 pixels from its periapsis's grip, and a press takes a grip within 12). On the binary map (BinaryColonyRoof.rif, sha256
+# 48d98632..., a frozen copy), from proof-sky-map-handles's camera, the clock held at the system's start (Home): a moon added round the giant (body
+# 2), dragged along its orbit to beside its periapsis's grip, then pressed on its middle and dragged again: the moon moves, its orbit doesn't.
+# RED on 1e146fe9: the second press takes the periapsis ("Sky Map: periapsis dragged").
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+# on the true scale (9c2e77fc) the moon's orbit is a point from far above, so the camera is 330 over THE GIANT (at -2 0 29985):
+# the moon's orbit is drawn about 34 px wide, the size the drags below were made for
+camera -2 -330 29985 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+# nothing is selected at open (9fd886f8): THE GIANT first, by a double click (39603d59)
+click-win 504 364 twice
+wait 600
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+key Home
+wait 600
+state
+expect-status the clock is back at the system's start, held
+expect-field-has skybody 5 start
+# along its orbit, to about 15 degrees before its periapsis (the grip's middle about 9 pixels from the moon's)
+drag-gizmo orbit body 5 -11
+state
+expect-status Sky Map: body dragged
+expect-field-has skybody periapsis 1712 apoapsis 1712 node 0 tilt 0
+picture 1
+# pressed on its middle again, and dragged a little: the moon moves, the orbit stays a circle
+drag-gizmo orbit body 0 -3
+state
+picture 2
+expect-status Sky Map: body dragged
+expect-field-has skybody periapsis 1712 apoapsis 1712 node 0 tilt 0

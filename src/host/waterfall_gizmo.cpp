@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "click_mode.h"
 #include "editor_shared.h"
 #include "gizmo.h"
 #include "inteng_menus.h"      // kIntengScreens: which screen is shown
@@ -274,7 +275,8 @@ namespace
 	bool Usable()
 	{
 		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() &&
-			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting;
+			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !setParentPicking &&
+			!host::ClickMode_Waiting();   // nor while Set Parent's Pick or a click-mode's wait waits for its click (added 2026-12-12; gizmo_screen.cpp Usable)
 	}
 
 	bool SomethingElseIsCurrent()
@@ -836,6 +838,10 @@ namespace
 			last = "picked";
 			Say(Name(index) + ": " + PictureWords(made) + " (Ctrl+Z takes it back to " + PictureWords(before) + ")");
 		}
+
+		// a picture added to the level's list stays the level's, written or not, so the grid keeps it (this end gave back no answer at all until
+		// 2026-12-04: the grid then kept or let go of a picture at random)
+		return kept;
 	}
 
 	// THE PICTURE, RIGHT AFTER CREATE (the owner, 2026-11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a small

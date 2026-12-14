@@ -71,6 +71,15 @@ namespace host
 		}
 	}
 
+	// A ROOM AvPx RAINS IN (added 2026-12-12 for the AvP port): the module flag set and the placed-object flag clear, the object TakeRain takes
+	static bool RainRoom(Object_Chunk *object)
+	{
+		Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
+		int32_t const flags = header ? header->flags : 0;
+
+		return (flags & OBJECT_FLAG_MODULE_OBJECT) && !(flags & OBJECT_FLAG_PLACED_OBJECT);
+	}
+
 	bool RainModule_OfObject(OpenLevelFile *file, uint8_t const *id, RainModule *out)
 	{
 		if (!file || !file->Level() || !id)
@@ -88,6 +97,11 @@ namespace host
 
 			if (object && memcmp(&object->object_data.ID, id, 8) == 0)
 			{
+				if (!RainRoom(object))
+				{
+					return false;   // a room AvPx never rains in, nor a placed object
+				}
+
 				RainModule m;
 
 				m.index = object->object_data.index_num;
@@ -181,7 +195,9 @@ namespace host
 			{
 				Object_Chunk *const object = each();
 
-				if (object && !liveNames->count(object->object_data.index_num))
+				// each number's room AvPx rains in (RainRoom), not the first object with the number: a placed object, or a room with no module flag, may be
+				// listed before it (BreakoutB: 132 of its 137 rooms; 2026-12-12)
+				if (object && RainRoom(object) && !liveNames->count(object->object_data.index_num))
 				{
 					(*liveNames)[object->object_data.index_num].assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
 				}

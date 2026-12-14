@@ -55,7 +55,8 @@ namespace host
 		return "the intensities could not be saved";
 	}
 
-	SaveIntensitiesResult SaveIntensities(OpenLevelFile *open, LightState const &state, bool toolsSave, SaveIntensitiesCounts *counts, std::vector<LitObject> *written)
+	SaveIntensitiesResult SaveIntensities(OpenLevelFile *open, LightState const &state, bool toolsSave, SaveIntensitiesCounts *counts, std::vector<LitObject> *written,
+		std::function<bool(int32_t index, std::string const &name)> const &leavePlacedOut)
 	{
 		SaveIntensitiesCounts none;
 
@@ -78,6 +79,9 @@ namespace host
 		{
 			return SaveIntensitiesResult::NoLightSet;
 		}
+
+		// SET PARENT (AvPx): a placed light that follows a track object bakes nothing where it was placed
+		counts->placedLeftOut = LightScene_LeavePlacedOut(&lights, leavePlacedOut);
 
 		// the state: a light that is off adds nothing; for the game's save the lights that are No PreLight are off too (LightScene_LightVertex)
 		for (size_t i = 0; i < lights.lights.size(); i++)

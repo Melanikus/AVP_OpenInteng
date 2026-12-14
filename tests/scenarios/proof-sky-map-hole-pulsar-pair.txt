@@ -1,0 +1,115 @@
+# PROOF (2026-12-14): A STAR, A PULSAR OR A BLACK HOLE, ALONE OR ONE OF A PAIR, IN ANY MIX; A STAR'S PULSAR ROWS ONLY ON A PULSAR. Asked that day,
+# of a black hole made the sun: "I can add a pulsa on a star, I can add a blackhole but with a blackhole I can't add a pulsar (like our cool case
+# with the relativistic beams bent by it)", "Add star is grayed out when I have it selected", "And it has pulsar options i nblackhole...", and
+# then "Pulsar, blackholes, stars are all the same right, just different shaders, there should be no rule preventing any of them single or in
+# pairs". The game's own limit stays: one black hole in a system at most (avpx star_system.h's reader; any number of pulsars since 2026-12-14).
+# His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...): STAR 1 alone at the middle.
+# 1. STAR 1 made a BLACK HOLE: its form then shows no pulsar rows and no heat (always 0); Ok.
+# 2. The black hole selected, right-click: Add a star is on (it was grey); picked, it asks to push the planets out (Yes), and a second star goes beside the hole, a pair.
+# 3. That star made a PULSAR (its form shows the pulsar's three rows once its type is picked); Ok: a black hole and a pulsar, a pair.
+# 4. The ground view at its night side (pictures: the pulsar's beams beside the hole); saved, the game's own reader takes the system.
+# RED on exe-cache/d170dfb0.exe: the hole's form shows the pulsar rows, and Add a star is grey with a black hole.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+# 1. STAR 1 (its mark in the middle) selected, its form, BLACK HOLE
+double-view 0.5003 0.5000
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row BLACK HOLE
+wait 400
+state
+expect-field-not-has dialoglabels Pulsar:
+expect-field-not-has dialoglabels Heat
+picture 1
+click-button Ok
+wait 1200
+state
+expect-status STAR 1:
+expect-field-has starproof 3 bodies
+# 2. Add a star, on with a black hole
+click-win 300 640 right
+wait 400
+state
+expect-field-not-has popupoff 1
+click-popup 1
+wait 1200
+state
+# the pair would reach past the planets: the editor asks to push their orbits out first (kPushQuestion), Yes
+expect-dialog-kind confirm
+expect-field-has dialog expand their orbits to match?
+click-button Yes
+wait 1200
+state
+expect-status STAR 4 added
+# 3. STAR 4 (selected as it was added) made a PULSAR
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 4's settings
+expect-field-not-has dialoglabels Pulsar:
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 400
+state
+expect-field-has dialoglabels Pulsar: turns a minute, 1 to 120
+expect-field-has dialoglabels Pulsar: beams, 1 on, 0 off
+expect-field-has dialoglabels Heat
+click-button Ok
+wait 1500
+state
+expect-status STAR 4:
+expect-status PULSAR
+picture 2
+# 4. the ground view by night, looking at the pair
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 116,5
+click-button Ok
+wait 1500
+state
+picture 3
+key F6
+wait 800
+state
+picture 4
+save-copy
+verify verify_star_system.exe {copy} 4

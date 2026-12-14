@@ -1,0 +1,36 @@
+# THE GAME'S SKY FOLLOWS A SHIP'S EDIT (2026-12-14): a ship sized or taken out on Sky Map changes only its record, and the game drew the
+# ship the load read until the level was loaded again (the ground view kept a 1 degree ship sized to 15). Now the game reads the ships again
+# when their records change. The level and its ship are made here; the ground view's own probe (skyshipseen) says what the game draws.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipFollows.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipFollows.rif
+start-args {datadir}/avp_rifs/ShipFollows.rif
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+click-win 950 100 right
+wait 300
+click-popup 8
+wait 900
+expect-dialog-kind list
+click-choice Testship: apparent size 1.00
+wait 500
+expect-dialog-kind form
+form-field 1 15
+click-button Ok
+wait 1500
+expect-status Testship's apparent size is 15.00 degrees
+wait 1500
+state
+expect-field-has skyshipseen the ship Testship
+expect-field-has skyshipseen 15.000 degrees wide
+click-win 950 100 right
+wait 300
+click-popup 8
+wait 900
+click-choice Testship: remove
+wait 1500
+expect-status Testship removed from the sky
+state
+expect-field-not-has skyshipseen Testship

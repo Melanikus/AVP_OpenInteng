@@ -1,0 +1,80 @@
+# ACCEPTANCE (2026-12-12, bugs hit using Sky Map as it is used, on the day binary map BinaryAirNoneDay-bc06e42a.rif, 5 bodies: THE GIANT is body 2,
+# the home THE MOON body 3):
+# - ADDS REFUSED FOR THE WRONG SELECTION: "Add a moon" with a moon selected was refused ("select a planet first"), and "Add a planet" with a moon
+#   or a planet selected ("select the star first"), though a planet only ever goes round the star. Now a moon goes round the selected moon's planet,
+#   and a planet round the star whatever is selected (star_edit.cpp StarEdit_Add).
+# - REMOVE LEFT A DEAD SELECTION: nothing new was selected, so the ground view stayed aimed at the removed body's number ("body 5: the map stands on
+#   it", aimed at nothing), or at the body numbered into its place. Now the body it went round is selected, else the home (StarEdit_Remove).
+# Red on exe-cache/db72ebb1.exe: the second moon and the planet refused, and the selection left on 6 after the remove.
+# Re-placed 2026-12-14: one click aims the ground view since 39603d59, so a body is selected by a double click.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera -61 0 28499 0
+camera-look 0 0
+wait 1500
+key Home
+wait 1500
+# THE GIANT selected by a click on it, and a moon added round it (the new moon selected)
+click-win 504 364 twice
+wait 600
+state
+expect-status THE GIANT selected
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 6 added round THE GIANT
+expect-field starselected 5
+# A SECOND MOON WITH THE FIRST MOON SELECTED: it goes round that moon's planet
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 7 added round THE GIANT
+expect-field starselected 6
+expect-field-has starproof 7 bodies
+picture 1
+# REMOVED: the planet it went round is selected, and the ground view looks at it
+click-win 950 100 right
+wait 300
+click-popup 5
+wait 900
+state
+expect-status MOON 7 removed, THE GIANT selected
+expect-field starselected 2
+# the ground view keeps its aim: a selection no longer turns it (39603d59)
+expect-field-has groundinset aimed THE RED GIANT
+expect-field-has starproof 6 bodies
+picture 2
+# A PLANET WITH A MOON SELECTED: it goes round the binary
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 7 added round THE GIANT
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 8 added round the binary
+expect-field starselected 7
+# REMOVED: it went round nothing, so the home is selected (THE MOON, body 3: the ground view stands on it, so it aims at nothing; the selected
+# orbit is the home's)
+click-win 950 100 right
+wait 300
+click-popup 5
+wait 900
+state
+expect-status PLANET 8 removed, THE MOON selected
+expect-field starselected 3
+expect-field-has skybody 3 start
+expect-field-has starproof 7 bodies
+picture 3

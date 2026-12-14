@@ -22,7 +22,6 @@ namespace host
 
 		size_t const kHeadPayload = 68;           // SHPHEAD1 up to the count of the objects that use the shape
 		size_t const kMostNameBytes = 63;
-		int32_t const kMostNumber = 65535;        // Shape_Header_Chunk::Max_File_Id_Num
 		uint32_t const kOutsideShapeFlag = 0x1000;
 		int32_t const kMostChunkBytes = 0x7fffffff;
 
@@ -183,7 +182,7 @@ namespace host
 	{
 		shapeChunk->clear();
 
-		if (newNumber < 0 || newNumber > kMostNumber)
+		if (newNumber < 0 || newNumber > kShapeImportMostNumber)   // shape_import.h (changed 2026-12-12 for R-RIF-2: it was 65,535 written here)
 		{
 			return ShapeImportResult::NumberTaken;
 		}

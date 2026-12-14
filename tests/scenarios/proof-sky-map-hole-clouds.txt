@@ -1,0 +1,105 @@
+# PROOF (2026-12-14): THE CLOUDS UNDER A BLACK HOLE. Reported that day, relayed: "Also I see no clouds when picking other atmospheres?", "Day,
+# still no clouds", then "It's the blackhole, if I switch to 2 stars or star+ pulsar I see clouds again". The clouds take the sky's colour
+# (avpx kshape.cpp, THE CLOUDS TAKE THE SKY'S COLOUR), and a hole's sky is black, since it lights nothing (ruled 2026-12-06, "blackholes light
+# up nothing"): black clouds added over the sky are no clouds. Under a hole they are now seen in the glow of its gas while it is up (avpx
+# sun_light.h, THE CLOUDS UNDER A BLACK HOLE); the map still gets no light. His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...;
+# nothing is saved here): STAR 1 alone at the middle, a level that draws the clouds (levelstars 0).
+# The control is the star itself, lit clouds while it is up and clear: in his level the clock starts at hour 0 in a total eclipse (PLANET 3 in
+# front of STAR 1), so the star is seen clear at hour 120.
+# 0. Hour 0, a total eclipse by day (STAR 1 all behind PLANET 3, height 44): the clouds still lit from the sky, as just after sunset
+#    (reported 2026-12-14, relayed: "Our clouds dissappear during a day eclipse"; fixed in avpx 9bafb2200, undone by the cloud tint);
+#    picture 7. RED on exe-cache/16b9cd84.exe (the hole fix alone): from the sky 0 0 0.
+# 1. Hour 120, STAR 1 up (height 43) and uncovered, in the air as saved: the clouds lit from the sky (the cloudlight field: the light
+#    they were given, red green blue), not 0 0 0; picture 1.
+# 2. STAR 1 made a BLACK HOLE; Ok: the clouds lit from the hole's gas, not 0 0 0; pictures 2 and 3.
+# 3. Back to hour 0.3, where the home's mark is known: the home, PLANET 2, given the air O-AIRGLOW (his pick in the report); still lit from
+#    the hole's gas; picture 4. Hour 120 again, the hole up in his air: picture 5.
+# 4. Hour 60, the hole set (height -42): no light on the clouds from it, 0 0 0; picture 6.
+# RED on exe-cache/b58c997b.exe (the dev head before it): no cloudlight field; its pictures show no clouds under the hole.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+expect-field levelstars 0
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2500
+state
+# 0. hour 0: a total eclipse by day, the clouds still lit
+expect-field-has starsout STAR 1 100% covered
+expect-field-has cloudlight from the sky
+expect-field-not-has cloudlight from the sky 0 0 0
+picture 7
+# 1. hour 120: STAR 1 up and clear, the clouds lit from the sky
+sky-clock-hundredths 12000
+wait 2500
+state
+expect-field-has starsout STAR 1 0% covered
+expect-field-has cloudlight from the sky
+expect-field-not-has cloudlight from the sky 0 0 0
+picture 1
+# 2. STAR 1 (its mark in the middle) selected, its form, BLACK HOLE
+double-view 0.5003 0.5000
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row BLACK HOLE
+wait 400
+click-button Ok
+wait 2500
+state
+expect-status STAR 1:
+expect-field-has cloudlight from the hole's gas
+expect-field-not-has cloudlight from the hole's gas 0 0 0
+picture 2
+wait 3000
+state
+expect-field-has cloudlight from the hole's gas
+expect-field-not-has cloudlight from the hole's gas 0 0 0
+picture 3
+# 3. back to hour 0.3: PLANET 2, the home, its air O-AIRGLOW
+sky-clock-hundredths 30
+wait 2500
+state
+double-view 0.4215 0.3627
+wait 800
+state
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PLANET 2's settings
+click-combo 2
+wait 300
+click-combo-row O-AIRGLOW
+wait 300
+click-button Ok
+wait 1500
+state
+expect-status PLANET 2: air
+expect-field-has cloudlight from the hole's gas
+expect-field-not-has cloudlight from the hole's gas 0 0 0
+picture 4
+sky-clock-hundredths 12000
+wait 2500
+state
+expect-field-has cloudlight from the hole's gas
+expect-field-not-has cloudlight from the hole's gas 0 0 0
+picture 5
+# 4. hour 60: the hole set, no light on the clouds from it
+sky-clock-hundredths 6000
+wait 2500
+state
+expect-field cloudlight from the hole's gas 0 0 0
+picture 6

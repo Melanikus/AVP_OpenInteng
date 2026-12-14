@@ -1,0 +1,136 @@
+# WATER OPTIONS (AvPx)'S LAYOUT 6 ROWS (added 2026-12-05 for the AvP port; asked for as "a Water colour group with three tick boxes, a colour picker plus
+# amount, and a View distance box", and the wind's rows: its direction, its strength, its sea's size 0 to 1000): the selected surface's own wind, what its
+# colour is made of (three ticks that add up; the light on it always counts), the tint as R G B and its amount, and how far one sees under it (AVPXWATR
+# layout 6, src/host/avpx_water.h), typed in the window and written when Apply is pressed. On stock Genshd1, opened from the run's own data copy
+# ({datadir}), at acceptance-water-options-four's place and turn, a surface Create makes (with its floor 600 under it, so the editor writes it as layout
+# 4, the oldest that holds it). What is read back is what AvPx itself holds (watersix), and the record on disk (check-water.js six):
+# - the window opens at the defaults: no wind of its own (0, 0, 0), every tick, the tint 120 170 255 at 15%, the view 6000 mm; AvPx holds the same, and
+#   every part of the window is inside it (dialogpast none);
+# - a tint past 255, then an amount past 100: each refused in words, nothing written, the window again as typed (what is typed is hostile input, Tao 3);
+# - the wind typed (toward 90, strength 50, sea size 500), "What is behind it" unticked, the tint 16 32 48 at 60%, the view 9000 mm, and Apply: written
+#   at once as layout 6, the window staying open and showing them; AvPx reads them back as typed (watersix), and the saved copy holds them (the flags
+#   13: SET, its picture and the tint; the tint 0x00102030, 1056816);
+# - Ctrl+Z, once the window is closed, takes them back: written as layout 4 again, and AvPx holds the defaults again;
+# - Defaults types the defaults back into every box and tick, and writes nothing.
+# The tint's Pick... (Windows' own colour picker, ChooseColorW) is not pressed here: it is a window of Windows' own, so a scenario types into the tint's box
+# instead; what the picker gives is held to 0 to 255 by the same code (water_options.cpp PickTint).
+# RED on the editor before this change: the window has eight boxes (dialogtext eight numbers), no colour ticks, and the state line has no watersix.
+screen Object Placement
+level {datadir}/avp_rifs/Genshd1.RIF
+start-args {datadir}/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Object Placement
+camera -39755 -18758 106424 3584
+camera-look 456 0
+wait 400
+state
+click-bar Create > Water Surface (AvPx)
+wait 400
+state
+expect-status Water surface 1 made ahead of the view
+key Esc
+wait 200
+state
+expect-field waterfour 0 0 0 0 version 4
+expect-field watersix 1 | wind 0 0 0 colour 1 1 1 tint 120 170 255 at 15 view 6000
+# THE WINDOW AT THE DEFAULTS: the wind's three rows, the colour's three ticks, the tint, its amount and the view; every part inside the window
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100|100|600|100|0|0|0|0|120 170 255|15|6000
+expect-dialog-checks on,on,on,on
+expect-field-has dialoglabels Wind toward (deg)|0 to 359, default 0
+expect-field-has dialoglabels Sea size|0 to 1000, default 0
+expect-field-has dialoglabels What is behind it
+expect-field-has dialoglabels default 120 170 255
+expect-field-has dialoglabels Tint amount (%)|0 to 100, default 15
+expect-field-has dialoglabels View distance (mm)|500 to 100000, default 6000
+expect-field-has dialogbuttons Pick...
+expect-field dialogpast none
+picture 1
+# A TINT PAST 255: refused in words, nothing written, the window again as typed
+remember-field water
+form-field 12 300 170 255
+click-button Apply
+wait 300
+state
+expect-status Water Options (AvPx): not changed: the tint is three numbers, red, green and blue, each 0 to 255, default 120 170 255
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100|100|600|100|0|0|0|0|300 170 255|15|6000
+expect-field-same water
+expect-field waterfour 0 0 0 0 version 4
+# AN AMOUNT PAST 100: the same
+form-field 12 120 170 255
+form-field 13 101
+click-button Apply
+wait 300
+state
+expect-status Water Options (AvPx): not changed: the tint amount is 0 to 100%, default 15
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100|100|600|100|0|0|0|0|120 170 255|101|6000
+expect-field-same water
+# THE WIND, THE COLOUR AND THE VIEW, TYPED, AND APPLY: written as layout 6, the window staying open; AvPx reads them back as typed
+form-field 9 90
+form-field 10 50
+form-field 11 500
+click-check 3
+wait 200
+form-field 12 16 32 48
+form-field 13 60
+form-field 14 9000
+click-button Apply
+wait 300
+state
+expect-status Water surface 1 applied (Ctrl+Z takes it back)
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100|100|600|100|0|90|50|500|16 32 48|60|9000
+expect-dialog-checks on,on,off,on
+expect-field waterfour 0 0 0 0 version 6
+expect-field watersix 1 | wind 90 50 500 colour 1 0 1 tint 16 32 48 at 60 view 9000
+picture 2
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-field watersix 1 | wind 90 50 500 colour 1 0 1 tint 16 32 48 at 60 view 9000
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 six 90 50 500 13 1056816 60 9000
+# CTRL+Z TAKES THEM BACK: version 1 again, and AvPx holds the defaults again
+key Z ctrl
+wait 300
+state
+expect-status Water surface 1: the last edit taken back
+expect-field waterfour 0 0 0 0 version 4
+expect-field watersix 1 | wind 0 0 0 colour 1 1 1 tint 120 170 255 at 15 view 6000
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}water-surface\check-water.js" 1 six 0 0 0 0 0 0 0
+# DEFAULTS TYPES THE DEFAULTS BACK, WRITING NOTHING; Esc closes it
+click-bar Water Options (AvPx) > Water Options...
+wait 300
+state
+expect-dialog Water Options (AvPx)
+remember-field water
+form-field 9 45
+form-field 12 1 2 3
+form-field 14 700
+click-check 2
+wait 200
+click-check 4
+wait 200
+state
+expect-dialog-checks on,off,on,off
+click-button Defaults
+wait 300
+state
+expect-dialog Water Options (AvPx)
+expect-field dialogtext 500|100|100|100|100|800|100|0|0|0|0|120 170 255|15|6000
+expect-dialog-checks on,on,on,on
+expect-field-same water
+key Esc
+wait 300
+state
+expect-no-dialog
+expect-field-same water
+expect-field waterfour 0 0 0 0 version 4

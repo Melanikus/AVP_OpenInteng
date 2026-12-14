@@ -270,6 +270,47 @@ int main()
 		Check(box.Widgets()[0].listLit == 0, "Down lights the first row");
 	}
 
+	// A BOX NOT SHOWN TAKES NO LETTERS (added 2026-12-06 for the AvP port, from a review of the Environment Settings window's tabs): a window may open on a page whose
+	// boxes come after hidden ones (refused once, the window opens again on the sun's STAR tab, the boxes of its own tab hidden before them), and a hook may hide the box
+	// in focus (a pick on the STAR tab hides the rows that no longer apply). A letter or a Backspace there would change a number no one can see, and OK would write it
+	{
+		host::InDialog box;
+		host::DialogFormSpec spec;
+		host::DialogWidget hidden, shown, tick;
+
+		spec.width = 500;
+		spec.height = 400;
+		hidden.type = host::DialogWidgetType::Edit;
+		hidden.box = { 0x1e, 0x24, 100, 0x12 };
+		hidden.text = "50";
+		hidden.visible = false;
+		shown = hidden;
+		shown.box.y = 0x50;
+		shown.text = "120";
+		shown.visible = true;
+		tick.type = host::DialogWidgetType::Check;
+		tick.box = { 0x1e, 0x80, 100, 0x12 };
+		spec.widgets = { hidden, shown, tick };
+		spec.onCheck = [](std::vector<host::DialogWidget> &widgets, size_t) { widgets[1].visible = false; };   // the tick hides the box shown
+		box.OpenForm(spec, screen, width);
+
+		Check(box.Focus() == 1, "the window opens with the focus on the first box shown, not on a hidden one before it (the focus is on part " + std::to_string(box.Focus()) + ")");
+		box.Backspace();
+		box.Type('9');
+		Check(box.Widgets()[0].text == "50" && box.Widgets()[1].text == "129", "Backspace and a letter change the box shown, 120 to 129, and not the hidden one (they read \"" +
+			box.Widgets()[0].text + "\" and \"" + box.Widgets()[1].text + "\")");
+
+		int32_t answer = 0;
+		host::DialogRect const at = box.Widgets()[2].box;
+
+		box.Press(at.x + 4, at.y + 4, &answer);
+		Check(!box.Widgets()[1].visible && box.Widgets()[2].checked, "a press on the tick runs its hook, which hides the box in focus");
+		box.Backspace();
+		box.Type('7');
+		Check(box.Widgets()[1].text == "129" && box.Widgets()[0].text == "50", "then Backspace and a letter change nothing: the box in focus isn't shown (they read \"" +
+			box.Widgets()[0].text + "\" and \"" + box.Widgets()[1].text + "\")");
+	}
+
 	// a list with no resource of its own never runs past the screen's foot: inteng's own 640 x 480, the box near the foot
 	{
 		host::InDialog box;

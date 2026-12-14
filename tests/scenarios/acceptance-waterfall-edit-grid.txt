@@ -5,9 +5,13 @@
 # - Pick picture... opens the grid, the scroll typed so far kept; a pick of one of the game's pictures is added to the level's list and written at once (one
 #   step of Ctrl+Z), and the window opens again with it and the rest as typed; OK writes the rest.
 # RED on vasquez-wateroptions f5b35ceb's exe: the window's picture is a drop-down list of the stock waters and the level's own pictures (no button).
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus his water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
+level {datadir}/water-made/pool/Derelict.RIF
+start-args {datadir}/water-made/pool/Derelict.RIF
 pictures on
 state
 expect-screen Object Placement

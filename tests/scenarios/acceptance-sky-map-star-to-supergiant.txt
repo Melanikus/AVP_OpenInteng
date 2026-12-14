@@ -1,0 +1,84 @@
+# A STAR GROWN PAST ITS PLANETS IN ITS SETTINGS: HIS QUESTION, AND YES PUSHES THEM OUT (2026-12-14). His report, on the proof in his Tools (6a9e3d98):
+# "I tried red giant and then red super giant and it didn't switch to supergiant"; then his answer on what it should do: "Give a warning message "This
+# star would be larger than the orbits of the planets, expand their orbits to match?" [Yes/Cancel] we don't want to deal with planets inside stars".
+# His level as he saved it (XTRANDED, sha256 da5959d2...): one star, STAR 1, at the middle, with PLANET 2 (home, closest 31,525 thousand km),
+# PLANET 3 (31,591) and its MOON 4. A red giant's face reaches 58,502 thousand km, a red supergiant's 528,795 (the game's reader refuses a planet
+# coming that close). Yes pushes each planet out, its orbit's shape kept, its closest point a tenth past what it must clear (our margin).
+# 1. STAR 1 selected (a double click), Settings, Type A RED GIANT (GACRUX), Ok: his question, Yes and Cancel (picture 1).
+# 2. Yes: the star is a red giant, the status line names each planet pushed and how far (picture 2: the Sky Map with the pushed orbits).
+# 3. Settings shows the red giant; Type A RED SUPERGIANT (BETELGEUSE), Ok: the question again, Yes: pushed again (picture 3); Settings shows it.
+# (Cancel: acceptance-sky-map-star-grow-cancel.) RED on exe-cache/6b253ad6.exe: step 1 (a message box with Ok only).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field-has starmarks 0 892 340
+double-view 0.5 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row A RED GIANT (GACRUX)
+wait 300
+click-button Ok
+wait 900
+state
+expect-dialog-kind confirm
+expect-field-has dialog This star would be larger than the orbits of the planets, expand their orbits to match?
+expect-field-has dialogbuttons Yes
+expect-field-has dialogbuttons Cancel
+picture 1
+click-button Yes
+wait 900
+state
+expect-no-dialog
+expect-field-has status STAR 1
+expect-field-has status planets pushed out (closest, thousand km): PLANET 2 31525 to
+expect-field-has status PLANET 3 31591 to
+picture 2
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+expect-field-has dialogcombos A_RED_GIANT_(GACRUX)
+click-combo 1
+wait 300
+click-combo-row A RED SUPERGIANT (BETELGEUSE)
+wait 300
+click-button Ok
+wait 900
+state
+expect-dialog-kind confirm
+expect-field-has dialog This star would be larger than the orbits of the planets, expand their orbits to match?
+click-button Yes
+wait 900
+state
+expect-no-dialog
+expect-field-has status planets pushed out (closest, thousand km): PLANET 2
+picture 3
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+expect-field-has dialogcombos A_RED_SUPERGIANT_(BETELGEUSE)
+click-button Cancel
+wait 400
+state
+expect-no-dialog

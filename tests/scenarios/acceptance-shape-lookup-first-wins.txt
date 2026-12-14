@@ -11,6 +11,14 @@ state
 click-bar Mode > Object Placement
 expect-screen Object Placement
 wait 400
+# 2026-12-12, Set Parent (AvPx): as the file opens, 500 300 is on medbox015, where a right click opens that object's list. Turned to face -z at the same
+# place, the centre nearest the click among everything ahead is light22, off the screen (acceptance-op-quick-create.txt), so the plain pop-up opens.
+camera 0 0 0 2048
+wait 400
+expect-field camera 0 0 0 2048 0
+click-win 500 300
+wait 300
+expect-status Picked: object B1843FFD9433FD00
 click-win 500 300 right
 wait 200
 click-popup 2

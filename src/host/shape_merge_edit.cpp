@@ -890,7 +890,8 @@ namespace host
 		// TB-C8b: the first object's own copy of a shared shape is numbered one past the highest (the library: file_id_num -1 becomes ++max_id, chunk_shape.cpp prepare_for_output)
 		int64_t const copyNumber = highest + 1;
 
-		if (sharedA && (copyNumber < 1 || copyNumber > 65535))
+		// (changed 2026-12-12 for R-RIF-2: the game's highest, 2^30 - 1 since then, was 65,535 written here)
+		if (sharedA && (copyNumber < 1 || copyNumber > Shape_Header_Chunk::Max_File_Id_Num))
 		{
 			Say(why, "the level's shape numbers leave no room for the first object's own copy of its shape");
 			return ShapeMergeEditResult::ModelRefused;   // Shape_Header_Chunk::Max_File_Id_Num: the game's loader refuses a higher number

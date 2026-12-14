@@ -22,6 +22,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <array>
 #include <vector>
 
 class OpenLevelFile;
@@ -48,6 +49,7 @@ namespace host
 		NotAModule,        // the object has no MODULEDT (links are a module's)
 		BadLinks,          // the links given are more than a VMDARRAY holds, or none
 		BadLight,          // the placed light's bytes are not 15 numbers and a count of extra words
+		ObjectNamedTwice,  // a list of changes names one object twice (PutPlacedLightMany)
 	};
 
 	// What an answer means, in plain words for the editor's status line: static text, never null
@@ -84,6 +86,14 @@ namespace host
 	// place of the one it has, if any.
 	ObjectEditResult AssignStrategy(OpenLevelFile *file, uint8_t const *id, int32_t kind);
 
+	// The same for many objects in ONE new image and ONE read by the game's loader. (Added 2026-12-06: Object Placement's Exit gave each placed object with no strategy
+	// its own AssignStrategy, and each one makes the whole level again: the 257 objects of the HUD model hnpcmarine.rif took 25 s, and the editor froze for 42 s.)
+	// Each object, named by its 8-byte ID, is found and judged as AssignStrategy finds and judges it and gets the same bytes, so the level comes out exactly as
+	// AssignStrategy one object at a time leaves it. A second ID of an object already in the list is skipped. *assigned (when not null) says per ID whether its
+	// object was given the strategy here. Any ID AssignStrategy would refuse refuses the whole list with the same answer, and nothing is changed unless the game's
+	// loader takes the whole image. An empty list is Done with nothing changed.
+	ObjectEditResult AssignStrategyMany(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &ids, int32_t kind, std::vector<bool> *assigned);
+
 	// Gives the object `to` a copy of the strategy of the object `from`, in place of its own.
 	ObjectEditResult CopyStrategy(OpenLevelFile *file, uint8_t const *from, uint8_t const *to);
 
@@ -96,6 +106,23 @@ namespace host
 	// library's Chunk constructor puts a new child (chunk.cpp:108-118), when it has none; one it has is left as it is. With a null payload its first PLOBJLIT (lookup_single_child, FUN_00431a00) is
 	// taken out. Nothing to do is Done with nothing changed. A placed object only (NotPlaced for a module). As for the strategy, the game's loader reads the result before it is swapped in.
 	ObjectEditResult PutPlacedLight(OpenLevelFile *file, uint8_t const *id, uint8_t const *payload, size_t length);
+
+	// The same for many objects in ONE new image and ONE read by the game's loader: each change puts a light holding `payload` into its object (put) or takes its first
+	// one out (not put). (Added 2026-12-06: Object Placement's save made the whole level again for each object whose Type put in or took out a light, so a level of 1,257
+	// such objects took 138 s.) Each object is found and judged as PutPlacedLight finds and judges it and gets the same bytes, so the level comes out exactly as
+	// PutPlacedLight one object at a time leaves it. A change with nothing to do is skipped. A list that names one object twice (one ID twice, or two IDs whose names
+	// find one object) is refused with ObjectNamedTwice, nothing changed: each change is judged against the level as it was, so a second change of one object can't be
+	// judged as one at a time would (a take and then a put on a lit object leaves the default light one at a time, and would leave no light here). Object Placement's
+	// save lists each ID once, and an ID is made from the object's name (chunk_object.cpp CalculateID), so its lists never name an object twice. Any change
+	// PutPlacedLight would refuse refuses the whole list with the same answer (a put with no payload: BadLight), and nothing is changed unless the game's loader takes the
+	// whole image. An empty list, or one with nothing to do, is Done with nothing changed.
+	struct PlacedLightChange
+	{
+		std::array<uint8_t, 8> id;
+		bool put;
+	};
+
+	ObjectEditResult PutPlacedLightMany(OpenLevelFile *file, std::vector<PlacedLightChange> const &changes, uint8_t const *payload, size_t length);
 
 	// THE LINKS OF A MODULE (Module Linking; P5): the module's VMDARRAY, inside its MODULEDT, is replaced by one holding these items (the file's order:
 	// object index, branch number, flags, spare), or put in when the module has none. As inteng writes it (FUN_004c10c0, menu-reads-4.txt): only

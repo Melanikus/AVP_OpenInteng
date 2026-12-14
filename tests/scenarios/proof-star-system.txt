@@ -1,0 +1,99 @@
+# A proof (2026-12-08): the star system of the binary map as it goes into the player's game (BinaryColonyRoof.rif, sha256 48d98632...,
+# a frozen copy: "A RED GIANT AND A BLUE STAR", layout 2, the two stars on circles 101 and 123 million km from the middle with one turn, a giant
+# 2.19 billion km out and its two moons, 671,000 and 1,070,000 km from it) drawn by star_proof_view.cpp as Sky Map's main view (the one Sky Map,
+# 2026-12-08: the hub's Mode > Sky Map, the orbits by default, W to the level and back). It opens SQUEEZED (the middle's children in 30 m). Pictures: the whole system from above, tilted 30 degrees and
+# edge-on; the giant and its two moons from above; the pair face-on, and later on its turn (played on by P); the whole system at true scale
+# (F7). Then W: the level comes back. ONE CLOCK (2026-12-08): the orbits run on the game's own system clock, so the pair's quarter turn is taken
+# with the clock stopped (P, then O: the editor takes the clock from the game's pace and stops it) and played on half a second at 1 hour a second
+# (P three times, then O); the clock's number itself depends on when it was held, so it is not checked.
+# THE CLOCK KEYS SINCE 2026-12-14 (StarProof_ClockPress): from stopped, P plays at 1 second a second, P again 1 minute, P again 1 hour a
+# second; O from stopped plays back; the other key stops. So "played at 1 hour a second" is P three times.
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 300
+state
+expect-field-has starproof A RED GIANT AND A BLUE STAR: 5 bodies
+expect-field-has starproof squeezed
+expect-screen-text SQUEEZED VIEW
+expect-screen-text F7: squeezed or true scale
+# 1. the whole system from above
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 500
+state
+picture 1
+# 2. tilted 30 degrees
+camera 0 -40000 -69282 0
+camera-look 341 0
+wait 500
+state
+picture 2
+# 3. edge-on, from the side
+camera 0 0 -80000 0
+camera-look 0 0
+wait 500
+state
+picture 3
+# 4. the giant and its two moons, from above (the giant's children: two orbits of one parent, sized by the squeeze's log)
+camera 0 -9000 30000 0
+camera-look 1024 0
+wait 500
+state
+picture 4
+# 5. the pair face-on (their circles stand upright, facing this way)
+camera 0 0 -15000 0
+camera-look 0 0
+wait 500
+state
+picture 5
+# 6. later on the pair's turn: the clock stopped (P, O), played half a second at 1 hour a second (P three times), stopped (O)
+key P
+wait 150
+key O
+wait 300
+state
+expect-field-has starproof held
+expect-status stopped
+key P
+wait 150
+key P
+wait 150
+key P
+wait 500
+key O
+state
+expect-field-has starproof held
+picture 6
+key P
+wait 300
+state
+expect-status playing forward
+# 7. the whole system at true scale, from above (F7)
+key F7
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 500
+state
+expect-field-has starproof true scale
+expect-screen-text TRUE SCALE
+picture 7
+# W: the level is drawn again (no rain picking there since 2026-12-12: the rain is set on Strategy Data's Module flags only)
+key W
+wait 300
+state
+expect-field starproof level
+expect-screen-text THE LEVEL, as the game lights it
+picture 8
+# and from inside the level (Colony's rooms), the level is there again (textured on Sky Map, far from all black), where the orbits leave it all black
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 500
+state
+picture 9
+expect-colour-at-most picture 0 120 4000 4000 000000 0.99 2

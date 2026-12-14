@@ -103,6 +103,11 @@ namespace host
 		return waiting;
 	}
 
+	const char *ClickMode_CommandName()
+	{
+		return waiting ? commandName : "";
+	}
+
 	ClickWants ClickMode_Wants()
 	{
 		return waiting ? waitingFor : ClickWants::Nothing;

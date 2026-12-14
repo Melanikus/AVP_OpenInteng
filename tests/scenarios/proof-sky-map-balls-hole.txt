@@ -1,0 +1,52 @@
+# A proof (2026-12-08): Sky Map's black hole as its own ball (sky_map_balls.h, THE BLACK HOLE; avpx editorHoleBall.psh), on
+# the far black hole and pulsar map (HolePulsarFarColonyRoof.rif, sha256 2680329a..., a frozen copy): its level sun record makes the sun a
+# black hole, so the map's sun is drawn as the sky draws the hole, its shadow, its disc of gas with the arch over the top, its rim and glow.
+# The clock back at the system's start and held (Home), so its gas stands still and every run's pictures are the same. The inset hidden
+# (Shift+F6). Pictures, for the eyes: the whole system, then nearer, then the hole (body 0, its middle at -870 -24 0 in the level's world
+# with the clock held at the system's start: the skyballs field; -3833 -108 0 before Sky Map drew the true scale only, 2026-12-14) close, from four sides: its shadow, the gas's near half across it and
+# the far half's arch over it, its rim and glow; the orbit lines behind its gas.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 1000
+key F6 shift
+wait 600
+state
+expect-field-has skyballs ; 0 4 -870 -24 0
+picture 1
+camera 0 -40000 3000 0
+camera-look 1024 0
+wait 1000
+state
+picture 2
+# in front of it, a little above
+camera -870 -600 -3000 0
+camera-look 100 0
+wait 1000
+state
+picture 3
+# from one side (3072 looks along +x)
+camera -3870 -600 0 3072
+camera-look 100 0
+wait 1000
+state
+picture 4
+# from the other side (1024 looks along -x)
+camera 2130 -600 0 1024
+camera-look 100 0
+wait 1000
+state
+picture 5
+# from beyond it
+camera -870 -600 3000 2048
+camera-look 100 0
+wait 1000
+state
+picture 6

@@ -11,9 +11,8 @@
 #include "menu_gfx.hpp"
 #include "hud_layout.h"
 #include "language.h"
-#include "user_profile.h"
 #include "relay_list.h"
-#include "net_identity_run.h"
+#include "net_relay.h"
 #include "server_yes_page.h"
 #include "online_page.h"
 #include <windows.h>
@@ -21,24 +20,14 @@
 #include <string.h>
 #include "edge_stop.h"
 
-void __cdecl OnlineLines_AskTheAgreedLines()
-{
-	EdgeStop("OnlineLines_AskTheAgreedLines");
-}
-
 bool __cdecl OnlineLines_AskingOn(int)
 {
 	EdgeStop("OnlineLines_AskingOn");
 }
 
-bool __cdecl OnlineLines_DrawLineRow(AVPMENU_ELEMENT const *,int,int)
+bool __cdecl OnlineLines_DrawLineRow(AVPMENU_ELEMENT const *,int,int,bool)
 {
 	EdgeStop("OnlineLines_DrawLineRow");
-}
-
-int __cdecl OnlineLines_DrawQuestion(int)
-{
-	EdgeStop("OnlineLines_DrawQuestion");
 }
 
 void __cdecl OnlineLines_DrawTop(int)
@@ -46,9 +35,14 @@ void __cdecl OnlineLines_DrawTop(int)
 	EdgeStop("OnlineLines_DrawTop");
 }
 
-void __cdecl OnlineLines_Frame()
+bool __cdecl OnlineLines_Frame(int *)
 {
 	EdgeStop("OnlineLines_Frame");
+}
+
+bool __cdecl OnlineLines_IsPasswordRow(AVPMENU_ELEMENT const *)
+{
+	EdgeStop("OnlineLines_IsPasswordRow");
 }
 
 int __cdecl OnlineLines_LineCount()
@@ -74,15 +68,5 @@ int __cdecl OnlineLines_OwnRowTopOf(AVPMENU_ELEMENT const *)
 bool __cdecl OnlineLines_Pressed(int,AVPMENU_ID *)
 {
 	EdgeStop("OnlineLines_Pressed");
-}
-
-bool __cdecl OnlineLines_QuestionOpened()
-{
-	EdgeStop("OnlineLines_QuestionOpened");
-}
-
-bool __cdecl OnlineLines_SaysTheNewIdentityWasMade()
-{
-	EdgeStop("OnlineLines_SaysTheNewIdentityWasMade");
 }
 

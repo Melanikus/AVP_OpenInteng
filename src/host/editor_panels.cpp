@@ -181,6 +181,9 @@
 #include "all_stock_maps_screen.h"   // All stock maps: the run's step, its progress line, its report pages
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form, the player's maps searched one a frame
 #include "video_mode_screen.h"   // the owner's Video mode, its screen's panels
+#include "ground_proof_view.h"   // Sky Map's ground inset: its words over its box
+#include "sky_map_screen.h"    // Sky Map: its main view's lines
+#include "star_proof_view.h"   // the star system's scale, clock and keys, on Sky Map
 
 // A Strategy Edit view's box in the window (the owner's addition, 11-17): half the window each way, never under inteng's 640 x 480 page (the size every view was laid out for), never over the
 // window, centred in it
@@ -315,6 +318,10 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			bar.SetChecked(kActionViewGouraud, now.gouraud == host::Gouraud::On);
 			bar.SetChecked(kActionViewTextures, now.textured);
 			bar.SetChecked(kActionViewHeadlight, now.headlight);
+			// Strategy Data's Level > Lighting: its three looks, the one on ticked (view_toggles.h, AVPX LIGHTING)
+			bar.SetChecked(BarActionOfCommand(host::kLightingAsBeforeCommand), now.litLook == host::LitLook::AsBefore);
+			bar.SetChecked(BarActionOfCommand(host::kLightingAllLitCommand), now.litLook == host::LitLook::AllLit);
+			bar.SetChecked(BarActionOfCommand(host::kLightingMarksUnlitCommand), now.litLook == host::LitLook::MarksUnlit);
 			bar.SetChecked(kActionViewBackFaces, now.backFaces);
 
 			// The Options switches: ticked while on (Construction's Options and Adjacent Modules' Select by polygons)
@@ -396,7 +403,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		size_t popBoxes = 0;
 
 		host::MenuPaint_Plan(popupBar, popupRoom.menus, PanelPass_MenuWidth, kPanelPassLineHeight, lines + lineCount, kPanelPassMostExtras - lineCount, &popLines,
-			boxes + boxCount, kPanelPassMostExtras - boxCount, &popBoxes);
+			boxes + boxCount, kPanelPassMostExtras - boxCount, &popBoxes, true);   // a pop-up row that is off is grey (Sky Map's, added 2026-12-14)
 		lineCount += popLines;
 		boxCount += popBoxes;
 	}
@@ -656,6 +663,21 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		hitStatus = ui::Box{ statusLines[i].x - host::kPaintMarginAcross, layout.status.y, width, layout.status.height };
 		boxes[boxCount++] = GrayBehind(hitStatus.x, hitStatus.y, hitStatus.width, hitStatus.height);
 		lines[lineCount++] = statusLines[i];
+	}
+
+	// The harness's: how wide the status words are, all of them, and the room the status line has for them. Words wider than the room are cut at
+	// the room's end and the rest is never shown. Measured in the same letters the line is drawn in, over the words as they'd be shown (at most
+	// kPaintMostLetters letters: already far past any room). "words 0" when no status line is drawn.
+	{
+		int64_t wordsWide = 0;
+
+		for (char const letter : host::PanelPaint_SafeText(texts.status))
+		{
+			wordsWide += PanelPass_MenuWidth((unsigned char)letter);
+		}
+
+		int64_t const room = (int64_t)layout.status.width - 2 * host::kPaintMarginAcross;
+		StateLine_Add("statuswidth", "words " + std::to_string(wordsWide) + " room " + std::to_string(room));
 	}
 
 	// While the harness asked what the panel shows but the panel was closed or hidden, it says so, so a run never waits for lines
@@ -1551,6 +1573,73 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 				sayAt(hubLine.y, hubLine.words);
 			}
+		}
+	}
+
+	// SKY MAP'S MAIN VIEW (2026-12-08, the one Sky Map): with the orbits, which scale, the clock and the keys; with the level, the key back
+	// (star_proof_view.h), under the bar's band as the hub's own lines
+	if (LevelObjects_Level() && host::SkyMapScreen_Is(barScreen) && !textPanelText && !MenuLoopUp())
+	{
+		std::vector<std::string> const skyLines = host::StarProof_Lines();
+		int32_t const base = layout.toolbar.y + layout.toolbar.height;
+
+		for (size_t s = 0; s < skyLines.size() && lineCount < kPanelPassMostExtras; s++)
+		{
+			host::PaintText line;
+
+			line.text = skyLines[s];
+			line.x = 10;
+			line.y = base + 0x10 * (int32_t)s;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + skyLines[s];
+		}
+
+		// HOME written beside the body the map stands on (star_proof_view.h StarProof_HomeLabel)
+		int homeX = 0, homeY = 0;
+		std::string const home = host::StarProof_HomeLabel(layout.view.width, layout.view.height, &homeX, &homeY);
+
+		if (!home.empty() && lineCount < kPanelPassMostExtras)
+		{
+			host::PaintText line;
+
+			line.text = home;
+			line.x = layout.view.x + homeX;   // the view's pixels into the window's
+			line.y = layout.view.y + homeY;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + home;
+		}
+
+		// a handle dragged on the orbits: its number beside its grip (star_proof_view.h StarProof_HandleLabel; added 2026-12-12)
+		int dragX = 0, dragY = 0;
+		std::string const dragged = host::StarProof_HandleLabel(layout.view.width, layout.view.height, &dragX, &dragY);
+
+		if (!dragged.empty() && lineCount < kPanelPassMostExtras)
+		{
+			host::PaintText line;
+
+			line.text = dragged;
+			line.x = layout.view.x + dragX;
+			line.y = layout.view.y + dragY;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + dragged;
+		}
+	}
+
+	// Sky Map's ground inset, its words over its box (ground_proof_view.h)
+	if (host::GroundInset_Shown() && LevelObjects_Level() && !textPanelText && !MenuLoopUp())
+	{
+		int insetX = 0, insetY = 0;
+		std::vector<std::string> const insetLines = host::GroundInset_Lines(&insetX, &insetY);
+
+		for (size_t g = 0; g < insetLines.size() && lineCount < kPanelPassMostExtras; g++)
+		{
+			host::PaintText line;
+
+			line.text = insetLines[g];
+			line.x = insetX;
+			line.y = insetY + 0x10 * (int32_t)g;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + insetLines[g];
 		}
 	}
 

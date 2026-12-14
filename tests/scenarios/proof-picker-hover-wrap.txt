@@ -1,0 +1,45 @@
+# A PROOF (2026-12-11, the editor release): THE HOVER WORDS IN AT MOST TWO LINES. Under the pointer a tile says why it has a green border and what it is
+# placed as, on one line under the grid; on a 1008 px window a package tile's words ran off the right edge, and the end (what it is placed as, the
+# Type and ExtraData) was cut off. Now words wider than the box break at the last space that fits and go on a second line, whole; never a third line;
+# words that fit stay one line, and with no tile under the pointer the how-to line is as before. pickerhoverlines: how many lines, then each, '|' between.
+# The setup is proof-picker-package-colony's: a copy of his Colony with his shape_rifs and his Tools\shape_rifs (the old tools' package).
+# RED on b36e1668.exe (71267d11's code): no pickerhoverlines, one line cut at the window's edge (picture 1).
+#ini DataFolder={datadir}-phw-game
+make-level node -e "const fs=require('fs');const [a,b,t]=process.argv.slice(1);fs.cpSync(a,b,{recursive:true,filter:s=>t==='tools'||!/[\\/]Tools([\\/]|$)/.test(s.slice(a.length))});console.log('copied '+a+' to '+b+(t==='tools'?' with':' without')+' Tools')" C:/Users/Melanikus/source/AvP-builds-excluded/picker-his-game {datadir}-phw-game tools
+level {datadir}-phw-game/avp_rifs/Genshd1.RIF
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+item 0x32
+expect-field-has picker open
+wait-field pickershown waiting 0 20000
+state
+
+# ---- no tile under the pointer: the how-to line, as before
+move-win 30 300
+expect-field pickerhover none
+expect-field pickerhoverlines none
+
+# ---- a package tile with long words: two lines, the first from its name, the second ending with what it is placed as
+move-in pickerboxes Miniamo
+expect-field-has pickerhover Miniamo~Miniamo: green border: the original tools package's file, Steam's miniamo.rif model (quads split), placed as ammo: minigun
+expect-field-has pickerhoverlines 2|Miniamo: green border: the original tools package's file,
+picture 1
+
+# ---- a tile whose words fit: one line
+move-in pickerboxes Bulb
+expect-field-has pickerhoverlines 1|Bulb:
+
+# ---- the longest words a package tile has, a furniture's (on the third view: PageDown twice, places 36 to 63)
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+move-in pickerboxes timdesk
+expect-field-has pickerhover timdesk~timdesk: green border: the original tools package's file, Steam's timdesk.rif model, placed as furniture (the game's Type 1, ExtraData 0; stock mass 1000, integrity 8, 2 of 2 placements)
+expect-field-has pickerhoverlines 2|timdesk: green border: the original tools package's file,
+picture 2

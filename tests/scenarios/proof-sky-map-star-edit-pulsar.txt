@@ -1,0 +1,43 @@
+# A proof (2026-12-08): THE PULSAR MADE IN THE STAR'S SETTINGS FORM on a map whose pair was set by hand: the far black hole and pulsar map
+# (HolePulsarFarColonyRoof.rif, sha256 2680329a..., a frozen copy; a layout-2 map, brought up to layout 3 as it opens: its black hole sun folded into a
+# kind-4 body, its PULSAR a plain star). Right-click the PULSAR, Edit: its form opens with its Star type first; PULSAR picked fills a pulsar's numbers;
+# Ok: kind 5, turning 60 a minute, its beams on, drawn as the pulsar's ball from the record (no pick), and the pair's own orbits kept (the hole 3,281
+# and the pulsar 11,719 thousand km from the middle, as the map maker set them). Saved, and the saved file read by the game's own reader.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 800
+state
+# re-placed 2026-12-14 on the true scale (the squeezed view it was placed on is gone, 9c2e77fc), and selected with a double click
+expect-field-has starmarks 1 522 382
+double-view 0.5179 0.5240
+wait 400
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+expect-dialog-kind form
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 300
+click-button Ok
+wait 900
+state
+# the type picked fills in its own numbers (turning 60 a minute, beams on): the Ok says them by its name
+expect-status Sky Map: PULSAR:
+expect-status to PULSAR; save with Mode > Exit, Yes
+expect-field-has skyballs ; 1 3
+expect-field-has starmarks 1 522 382
+picture 1
+save-copy
+verify verify_star_system.exe {copy} 4

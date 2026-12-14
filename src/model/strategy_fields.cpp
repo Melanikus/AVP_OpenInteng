@@ -403,7 +403,7 @@ namespace model
 		{ 1003, "R6SimpleObject", "", SizeRule::Fixed, 84, 0, 0, false, false, 1003 },      // :537, with SimpleStrategy's :457
 		{ 2000, "MummyInanimate", "", SizeRule::Fixed, 64, 0, 0, false, false, 2000 },      // :1960
 		{ 2001, "MummyPickup", "", SizeRule::Fixed, 44, 0, 0, false, false, 2001 },         // :2015
-		{ 2002, "MummySimple", "", SizeRule::Fixed, 20, 0, 0, false, false, 2002 },         // read as a plain AvpStrat, as 53 is (strategy_chunk.cpp:84-86 at 491deb22): exactly 20
+		{ 2002, "MummySimple", "", SizeRule::Fixed, 20, 0, 0, false, false, 2002 },         // read as a plain AvpStrat, as 53 is (strategy_chunk.cpp:84-86 at a26621c7): exactly 20
 		{ 2003, "MummyTriggerVolume", "", SizeRule::Fixed, 68, 0, 0, false, false, 2003 },  // :2050
 		{ 2004, "MummyPivotObject_Old", "", SizeRule::Fixed, 68, 0, 0, false, false, 2004 }, // :2102, the same reader as 2007
 		{ 2005, "MummyChest", "", SizeRule::Fixed, 40, 0, 0, false, false, 2005 },          // :2138

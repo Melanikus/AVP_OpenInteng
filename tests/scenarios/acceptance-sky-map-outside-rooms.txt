@@ -1,0 +1,30 @@
+# ACCEPTANCE (2026-12-12, a bug hit using Sky Map as it is used): on stock Battle, a star and a planet added, Sky Map showed NOTHING: no bodies, no
+# orbits, no grips, no sky, only its words. Its camera (the empty view's, straight down from 80 m over the system's middle) is outside every room of
+# a level that small, so the main view painted no backdrop, and the ground inset, drawn after it, painted its sky over the WHOLE window. Now a view
+# drawn after the main one paints only its own box (avpx d3d_render.cpp FillTheBackdrop). Checked: the selected planet's node line, cyan (20e0ff),
+# drawn from the star out toward its node's grip (y 364, x 504 to 726 on the true scale since 9c2e77fc: skyhandles), with the ground inset shown.
+# Red on exe-cache/8f6291c0.exe: the view black, no cyan there.
+# Re-placed 2026-12-14: Sky Map opens 45 degrees above with its sun drafted (9fd886f8), so only the planet is added.
+start-args Battle -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+state
+expect-field camera 0 -56569 -56569 0 512
+# a star, then a planet round it (the new planet selected, its grips shown)
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+# straight down from 80 m over the middle, as the checks below were placed (the camera goes round the planet otherwise)
+camera 0 -80000 0 0
+camera-look 1024 0
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+expect-field-has skyhandles orbit node 726 364
+expect-field-not-has groundinset hidden
+picture 1
+expect-colour picture 520 360 80 9 20e0ff 0.05 48

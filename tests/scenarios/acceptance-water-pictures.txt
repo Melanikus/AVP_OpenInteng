@@ -5,9 +5,13 @@
 # Placement's Water Options (AvPx) > Water Options... says the surface and its picture; its Pick texture... shows the same grid, a click picks one of the level's own,
 # and the window comes back; its Show switch unticked and ticked again; Close.
 # RED on bishop-int d7e884a1's exe: Create opens the dropdown window ("Water surface 1: its picture"), not the pictures.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js plain-derelict): the game's Derelict as it is.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-derelict
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+level {datadir}/water-made/plain/Derelict.RIF
+start-args {datadir}/water-made/plain/Derelict.RIF
 pictures on
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0
 state

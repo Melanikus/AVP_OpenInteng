@@ -6,7 +6,7 @@
 // them. The program gives back a non-zero result if any check failed. Each check's words say what it proves.
 //
 // THE GAME'S OWN LAYOUT is copied into this test (the Game... structures below, from the game's win95/chunk_object.hpp at the dev pin
-// the editor builds against, AvPx 491deb22), so a table's offset is compared with where the game really keeps the number, not with a second copy of the table.
+// the editor builds against, AvPx a26621c7), so a table's offset is compared with where the game really keeps the number, not with a second copy of the table.
 
 #include <stddef.h>
 #include <stdint.h>

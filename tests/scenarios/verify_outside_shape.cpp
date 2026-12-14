@@ -500,7 +500,9 @@ static Bytes Renamed(Bytes const &b, std::vector<Span> const &top, Chosen const 
 	return image;
 }
 
-static bool WriteFile(std::string const &path, Bytes const &bytes)
+// Its name is its own on purpose (renamed from WriteFile 2026-12-12 for the AvP port): Snyk Code joins functions by name across the whole repository,
+// so a helper named like a Windows call turns every one of the editor's Windows WriteFile calls into this one
+static bool OutsideShapeFileWrite(std::string const &path, Bytes const &bytes)
 {
 	FILE *file = nullptr;
 
@@ -572,7 +574,7 @@ static int Make(char const *stock, std::string const &made, std::string folder)
 
 	std::string const shapePath = folder + "\\" + kTestFile + ".rif";
 
-	if (!WriteFile(shapePath, outside))
+	if (!OutsideShapeFileWrite(shapePath, outside))
 	{
 		return 1;
 	}

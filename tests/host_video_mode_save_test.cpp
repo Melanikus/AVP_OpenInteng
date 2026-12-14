@@ -68,7 +68,7 @@ void host::Dialogs_Form(host::DialogFormSpec const &spec, std::function<void(int
 	formAnswer = then;
 }
 
-void host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then)
+void host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &)
 {
 	askedQuestion = text;
 	questionAnswer = then;

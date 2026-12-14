@@ -90,6 +90,8 @@ expect-status placed as static (Type 0): its shape is not one the editor knows
 
 # ---- THE PACK'S FILES (Bishop's (a)): Rebellion's own Pboost.RIF and SADAR.rif are Steam's pboost.rif and sadar.rif point for point (measured: 0.000 mm at
 # scale exactly 1), so typed: "the same shape as <file> (another file of it)". Each brought into view by its click (the grid pages to it), then Pboost placed
+# Modified 2026-12-09 for the AvP port: the old tools' package's own files are rows of their own now (shape_identity.h kShapeIdentityPackageRows), so
+# the pack's Pboost.RIF and SADAR.rif (61e6ee8e, 882ceac1) are known by their own bytes at the open, no longer found by their size ("another file of it").
 item 0x32
 expect-field-has picker open
 wait-field pickershown waiting 0 20000
@@ -97,13 +99,13 @@ expect-field-has pickerstockpickups 7 of
 click-tile SADAR
 wait-field pickershown waiting 0 20000
 expect-field-has pickertyped SADAR~weapon: SADAR
-expect-field-has pickerresized SADAR~sadar.rif~1.000~0.00
+expect-field-not-has pickerresized SADAR~
 click-tile Pboost
 wait-field pickershown waiting 0 20000
 expect-field-has pickertyped Pboost~field charge
-expect-field-has pickerresized Pboost~pboost.rif~1.000~0.00
+expect-field-not-has pickerresized Pboost~
 move-in pickerboxes Pboost
-expect-field-has pickerhover Pboost~Pboost: green border: the same shape as pboost.rif (another file of it), placed as field charge
+expect-field-has pickerhover Pboost~Pboost: green border: the original tools package's file, Steam's pboost.rif model, placed as field charge
 picture 4
 # (Pboost is the selected tile already, by the click above: one more click takes it; a second would land in the view and put it down)
 click-tile Pboost
@@ -114,7 +116,7 @@ expect-field-has pickerattach Pboost0 following
 click-win 504 420
 expect-field pickerattach off
 expect-status Object Pboost0 placed
-expect-status the same shape as pboost.rif (another file of it)
+expect-status its shape Pboost.rif came from the game's Tools\shape_rifs
 expect-status placed as field charge (the game's Type 15, ExtraData 0)
 
 # ---- THE SAVE holds them so (the game's own loader reads the copy)

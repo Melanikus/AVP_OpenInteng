@@ -1,0 +1,106 @@
+# A proof (2026-12-08): Sky Map's HOME (star_home.h, star_proof_view.h), the ask of that day: "where are... WE? the goal is we're in a
+# planet like any other right, we're not the center of the system, we orbit the stars we have a 'set home' we choose which side of the planet we're looking
+# from and we see the rest of the system", and ONE CLOCK ("the view is animated why aren't the orbits?"). On the binary map as it went into the player's game
+# (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy; the writes go into the level the editor holds, never saved here): the body the map stands on
+# (THE MOON, body 3) marked HOME in green with its tick; the clock held at the system's start (Home), played (P) and stopped (O); a star refused as
+# home in the game's own words; the giant (body 2) set as home; where on home typed (a comma, as on a pt-BR machine); a latitude past a pole refused.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+state
+expect-status the clock is back at the system's start, held
+expect-field-has starproof home 3
+expect-field-has starproof held
+expect-screen-text HOME: THE MOON
+expect-field-has starmarks 0 533 382
+picture 1
+# held: the same places a second later
+wait 1000
+state
+expect-field-has starmarks 0 533 382
+# P lets it run: the bodies move on; P holds it again
+key P
+wait 2000
+state
+expect-status playing forward
+picture 2
+key O
+wait 300
+state
+expect-status stopped
+# a star can't be home: the game's own words, nothing written
+key Home
+wait 400
+click-win 533 382
+wait 600
+state
+expect-status THE RED GIANT selected
+click-bar Sky > Set home here
+wait 600
+state
+expect-status the game would refuse it: the map stands on a star
+expect-field-has starproof home 3
+# the giant planet (body 2) as home
+click-win 503 204
+wait 600
+state
+expect-status THE GIANT selected
+click-bar Sky > Set home here
+wait 800
+state
+expect-status home set: THE GIANT
+expect-status the ground view looks from there
+picture 3
+# where on home: latitude 45, longitude 90,5 (typed with a comma)
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 45
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 90,5
+click-button Ok
+wait 800
+state
+expect-status latitude 45, longitude 90.5
+picture 4
+# a latitude past a pole: the game's own words, nothing written
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 95
+click-button Ok
+wait 600
+state
+expect-status past a pole

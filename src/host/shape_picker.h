@@ -56,6 +56,8 @@ namespace host
 		int32_t levelNumber = -1;   // that shape's number (SHPHEAD1's, the Shape Chooser's)
 		std::vector<std::string> copies;   // the files folded into this tile: they look the same (ShapePicker_Thin), in the order of their names
 		std::string fileSha;    // the SHA-256 of its file's bytes as the opening's look read them (ShapePickerLook), "" when not read: what it is known by
+		int predator = -1;      // AvP #430 (added 2026-12-09): a Predator pick-up's tile (predator_tiles.h), its place in the picker's list of
+		                        // them; -1 for every other tile. Such a tile is no file and no level shape: drawn from the model Create makes, placed by its maker
 	};
 
 	struct ShapePickerList

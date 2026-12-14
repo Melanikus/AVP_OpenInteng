@@ -89,4 +89,45 @@ namespace host
 
 		return put;
 	}
+
+	AvpxDataResult AvpxData_PackLevel(OpenLevelFile *file, std::string *why)
+	{
+		std::vector<char> image, made;
+
+		why->clear();
+
+		AvpxDataResult const got = AvpxData_LevelImage(file, &image);
+
+		if (got != AvpxDataResult::Done)
+		{
+			*why = AvpxDataWords(got);
+			return got;
+		}
+
+		AvpxBlock block;
+
+		AvpxData_FromImage(image, &block);
+
+		if (block.containers == 0)
+		{
+			return AvpxDataResult::Done;   // no AvPx block: nothing to pack
+		}
+
+		AvpxDataResult const built = AvpxData_ToImagePacked(image, block.records, &made, why);
+
+		if (built != AvpxDataResult::Done)
+		{
+			return built;
+		}
+
+		// made byte for byte the image (every kind packed already) changes nothing
+		AvpxDataResult const put = AvpxData_PutLevel(file, image, made);
+
+		if (put != AvpxDataResult::Done)
+		{
+			*why = AvpxDataWords(put);
+		}
+
+		return put;
+	}
 }

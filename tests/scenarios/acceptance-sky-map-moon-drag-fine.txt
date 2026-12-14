@@ -1,0 +1,99 @@
+# ACCEPTANCE (red first, 2026-12-12): A SMALL PULL ON A MOON'S PERIAPSIS OR APOAPSIS MAKES A SMALL CHANGE. The steps of an exploring run of that day
+# (on exe-cache/db72ebb1.exe): a new system on Battle, a star, a planet, a moon of the Ganymede type (384 thousand km out), its body dragged, then
+# its periapsis pulled 20 pixels toward the planet. The moon's orbit is drawn 32 pixels long from the camera a new system opens with, 24 thousand
+# km a pixel, and the periapsis's grip was under the pointer, so 20 pixels took it past the planet's middle and the periapsis from 384 to the
+# least the drag allows: 10 thousand km then ((12742 + 5268) / 2000 + 1), 9 now ((12742 + 3474) / 2000 + 1: a type keeps the width since the
+# type-keeps-width fix, so the moon stays 3474 km wide).
+# Now an orbit drawn shorter than 200 pixels moves its periapsis or apoapsis at that share of the pointer's pace, from where it was at the press:
+# here 32 / 200, about 3.8 thousand km a pixel, so the 20 pixel pull takes the periapsis to about 307, and 20 pixels outward takes the apoapsis
+# to about 453. The ranges are ours (set from those sums before the run, with room for the grips' whole pixels).
+# Never slower than a tenth of the pointer's pace (our floor): squashed to a point (periapsis and apoapsis both the least, 9), the orbit is drawn
+# under a pixel long, and its apoapsis pulled 20 pixels outward grows it to about 57 (about 11 with no floor).
+# RED on exe-cache/e7584f0f.exe: 41 ok, 3 failed: the periapsis 9 and the apoapsis 881 (and a check of this file's own, the width, written as
+# 5268 before the run, now 3474)
+# RED for the floor on the fine drag with none (its first build, 2026-12-12): the squashed orbit's apoapsis 11 for the 20 pixels
+# Re-placed 2026-12-14: a level with no system opens on a sun held as a draft (9fd886f8), so no star is added first.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Battle.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Battle.RIF
+pictures off
+state
+click-bar Mode > Sky Map
+wait 1500
+state
+expect-screen Sky Map
+# a star, a planet round it, a moon round the planet (the right-click menu's rows as the system grows)
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 3 added round PLANET 2
+# the moon's orbit is a point from far above on the true scale (9c2e77fc): the camera 2240 over the planet draws it 32 pixels long,
+# as it was when the ranges below were set
+camera -21886 -2240 20405 0
+camera-look 1024 0
+wait 900
+# the moon's settings: made as big as Ganymede
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 900
+state
+expect-field-has dialog MOON 3's settings
+click-combo 1
+wait 300
+click-combo-row BIG AND ICY, AS GANYMEDE
+wait 300
+click-button Ok
+wait 900
+state
+expect-status AS GANYMEDE
+# only its type changed (the Ok says only what changed): its width and orbit as they were, 3474 km and 384 thousand km
+expect-status MOON 3: ROCKY GREY, AS OUR MOON to BIG AND ICY, AS GANYMEDE; save with Mode > Exit, Yes
+expect-field-has skybody periapsis 384 apoapsis 384
+drag-gizmo orbit body 40 40
+wait 600
+state
+expect-status body dragged
+expect-field-has skybody periapsis 384 apoapsis 384
+picture 1
+# THE PERIAPSIS, 20 PIXELS TOWARD THE PLANET: about 307 thousand km (it was 9, the least)
+drag-gizmo orbit periapsis -20 0
+wait 600
+state
+expect-status periapsis dragged
+expect-number skybody periapsis 270 350
+picture 2
+# NO GRIP UNDER A LABEL (2026-12-12): here HOME's words, beside the planet, were drawn over the moon's periapsis grip
+expect-number skylabelgrips under 0 0
+# THE APOAPSIS, 20 PIXELS OUTWARD: about 453 thousand km (it was 881, its grip under the pointer)
+drag-gizmo orbit apoapsis -20 0
+wait 600
+state
+expect-status apoapsis dragged
+expect-number skybody apoapsis 400 520
+picture 3
+# SQUASHED TO A POINT: the periapsis pulled far in, then the apoapsis, each stops at the least (the apoapsis at the periapsis)
+drag-gizmo orbit periapsis -100 0
+wait 600
+state
+expect-field-has skybody periapsis 9 apoapsis
+drag-gizmo orbit apoapsis 300 0
+wait 600
+state
+expect-field-has skybody periapsis 9 apoapsis 9 node
+# AND GROWN AGAIN BY ITS APOAPSIS, 20 PIXELS OUTWARD: about 57 thousand km
+# (the pull past the other end above turned the closest point half a turn since d360f133, so outward is to the right now)
+drag-gizmo orbit apoapsis 20 0
+wait 600
+state
+expect-status apoapsis dragged
+expect-number skybody apoapsis 30 90
+picture 4
+expect-number skylabelgrips under 0 0

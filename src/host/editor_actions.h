@@ -88,6 +88,7 @@ struct EditorHostState
 	int32_t altLocation;       // an Alt Locations item's command number (0x64 to 0x69), or 0
 	int32_t hierarchyCommand;  // a Hierarchy mode item's command number (hierarchy_mode.h), or 0
 	int32_t placedHierarchyCommand;   // the current placed hierarchy's pop-up item (0x7d0 Play, 0x7d1 Stop, ...: reassess/object-placement.md PH-2..PH-13), or 0
+	int32_t skyMapCommand;     // the Sky Map screen's Sky menu: its item's command (sky_map_screen.h; editor_main.cpp acts on it), 0 none
 	bool videoBrowse;          // true: the Video screen's Load, Browse... (video_mode.h VideoMode_Browse: Windows' own Open dialog for one video)
 	bool textureImport;        // true: Texture Map's Import, Import texture... (texture_import_screen.h TextureImportScreen_Browse: the Open dialog, then the form)
 	bool textureRename;        // true: Texture Map's Import, Rename texture... (bitmap_edit_screen.h BitmapEditScreen_Rename)
@@ -96,6 +97,7 @@ struct EditorHostState
 	bool waterSurface;         // true: Object Placement's Create, Water Surface (AvPx) (water_gizmo.h WaterGizmo_Create: a surface made ahead of the view)
 	bool waterfall;           // true: Object Placement's Create, Waterfall (AvPx) (waterfall_gizmo.h WaterfallGizmo_Create: a sheet made ahead of the view)
 	bool waterOptions;        // true: Object Placement's Water Options (AvPx), Water Options... (water_options.h WaterOptions_Open: the water's window)
+	bool predatorPickup;      // true: Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430: the weapon's list, then the pick-up made at the view)
 	bool exportMap;            // true: Construction's File, Export map... (export_map.h ExportMap_Run: the open level's tree, to paste at the AvP root)
 	int32_t fixTears;          // Construction, Miscellaneous, Fix tears: 1 = the two selected objects (0x5a), 2 = all (0x5b)
 	bool recentrePolygon;      // Texture Map, Recentre Shape (0xd6): wait for the click on a polygon

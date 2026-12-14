@@ -1,0 +1,35 @@
+# ACCEPTANCE (2026-12-12, a bug hit using Sky Map as it is used, on the day binary map BinaryAirNoneDay-bc06e42a.rif: THE GIANT is body 2, the home
+# THE MOON body 3): from here THE MOON stands behind THE GIANT (its middle at 438 263, inside the giant's drawn disc), and a click on the giant's face
+# there selected THE MOON, hidden, its middle being nearer the click; and HOME's words, "HOME: THE MOON", were written on the giant's face, as if the
+# giant were the home. Now a click takes the body drawn there, leaving out one a nearer ball covers (star_proof_view.cpp BodyDrawnAt; a press that
+# starts a drag goes the same way), and HOME's words say ", behind THE GIANT". A body beside the giant and farther than it (body 4, whose disc
+# isn't covered there) is still taken.
+# Red on exe-cache/8f6291c0.exe: THE MOON selected by the click on the giant's face, and no "behind" in HOME's words.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera -6 0 29000 0
+camera-look 0 0
+wait 1500
+key Home
+wait 1500
+state
+# where each is drawn (body, x, y, half-width): THE GIANT's disc holds THE MOON's middle
+expect-field-has starmarks 2 480 364 190; 3 438 263 17; 4 238 327 81
+expect-field-has screentext HOME: THE MOON, behind THE GIANT
+picture 1
+# a click on the giant's face where the moon hides behind it: the giant, the one drawn there
+click-win 438 263
+wait 600
+state
+expect-status THE GIANT selected
+expect-field starselected 2
+# a click on body 4, beside the giant and farther than it: taken, nothing covers it there
+click-win 200 327
+wait 600
+state
+expect-field starselected 4
+picture 2

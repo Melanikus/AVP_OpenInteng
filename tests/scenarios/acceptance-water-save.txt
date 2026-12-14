@@ -4,9 +4,13 @@
 # (AvPx), Object Placement's Mode > Save (written OVER the opened file, with its .bak; a hidden run's stand-in for the opened file is edited\Derelict-edited.rif, the
 # same writer: level_save.h), read back from that file itself; then Mode > Exit, the hub's File > Export map..., and the exported avp_rifs\Custom\Derelict.RIF read
 # back too. Not Save a copy (acceptance-water-surface and -look read that one).
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js plain-derelict): the game's Derelict as it is.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" plain-derelict
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/Derelict.RIF
+level {datadir}/water-made/plain/Derelict.RIF
+start-args {datadir}/water-made/plain/Derelict.RIF
 pictures on
 # no file from an earlier run may be read in place of this one's
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0

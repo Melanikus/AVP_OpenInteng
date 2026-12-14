@@ -1,0 +1,98 @@
+# THE AURORA'S CALM OVALS (2026-12-14, a proof; avpx 3dc/aurora_sums.h, shaders/lightSkyAurora.psh). His words, of the pulsar air: "this was
+# not supposed to be "pulsar" specifically it was supposed to be a magnetic shield, I was going to ask you for a shader with an electrical
+# atmosphere effect throwing aurora borealist", and of the pictures made for it: "I liked the auroras". This first piece is the calm ovals
+# round the poles of a world with a field (one that spins and has an air), by night. His level as he saved it at 05:12:50 (Als-dm, sha256
+# 2b978b06...): its home, PLANET 2, spins and has the air N2-AURORA (violet-blue, with a pink lower edge).
+# 1. At latitude 60, longitude 116.5 (its night side, the star 28 degrees under the horizon, the ground view looking north at it): the oval
+#    is low over the northern horizon, so the ground view's strip of sky is violet: at least a twentieth of it within 16 of 30243f (measured
+#    0.46; the curtains drift, and since the curtains of 2026-12-14 the share moves from about 0.08 to 0.47 with the moment the picture is
+#    taken, so a twentieth: still far over the 0.0001 with no aurora). RED on exe-cache/fc3e65ce.exe (the proof head, no aurora): 0.0001, its night sky 32,32,34.
+#    The colour was 3d3450 until 2026-12-14: the night clouds of that day darkened the sky under the oval, so its glow came out a shade
+#    darker and 3d3450 fell to 0.035 (the siren build 7d9bc32c), under the twentieth, with the aurora plainly in the picture. 30243f,
+#    the oval's dimmer violet, reads 0.14 to 0.15 there and 0.15 to 0.41 on the builds before the clouds, and 0.0003 with no aurora.
+#    And the aurora hangs in curtains up and down, never in bands across (relayed 2026-12-14: "I see but they look like bands"): across the
+#    strip the brightness changes at least 0.7 times what it changes down it, 3 pixels apart (expect-curtains). RED on exe-cache/3b73953e.exe
+#    (the light at three heights, bands): 0.45 to 0.60. The first curtains (d4a36e20): 1.23 to 1.36, but cut into spikes; the long
+#    ribbons that replaced them (relayed 2026-12-14: "They should have a bit more continuity like gadot's shader", then of their stills
+#    "Stack.png looks awesome"): 0.80 to 0.91, so 0.7, between the two.
+#    And no fine hatch over the smooth glow (his still of d4a36e20, boxed): on the strip's left half, the change from a pixel to the next is
+#    at most 0.55 of the change 3 pixels apart (expect-hatch; a hatch of one-pixel lines changes almost as much either way). RED on d4a36e20
+#    (24 steps) where the arc and its hatch are in the box: 0.65 to 0.85; at moments with no arc there 0.47 to 0.50. GREEN with 40 steps:
+#    0.36 to 0.44 (dev 03c95868 0.36). It was the plain change from a pixel to the next, at most 2, but that moves with how bright and busy
+#    the box is at the moment (dev 03c95868: 2.32, red; 4b4854dc green), so it gave a different answer from run to run.
+#    Then two more pictures a second apart, to see it move.
+# 2. At the equator, the same longitude: no oval is in sight (it is under the horizon there), so none of the strip is that violet.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+# 1.
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 60
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 116,5
+click-button Ok
+wait 1500
+state
+expect-status latitude 60, longitude 116.5
+expect-field-has groundinset aimed STAR 1
+picture 1
+expect-colour picture 1170 218 598 52 30243f 0.05 16
+expect-curtains picture 1170 222 596 58 3 0.7
+expect-hatch picture 1170 222 297 58 0.55
+wait 1000
+picture 3
+wait 1000
+picture 4
+# 2.
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 116,5
+click-button Ok
+wait 1500
+state
+expect-status latitude 0, longitude 116.5
+picture 2
+expect-colour-at-most picture 1170 218 598 52 30243f 0.01 16

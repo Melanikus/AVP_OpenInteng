@@ -21,6 +21,7 @@
 #include <vector>
 
 class File_Chunk;      // the game's chunk library
+class Object_Chunk;    // one object of it (chunk_object.hpp)
 class OpenLevelFile;   // the editor's own open of a level (src/io/level_file.h)
 
 namespace host
@@ -46,6 +47,10 @@ namespace host
 
 	// The shape number of the object's own shape (0 and false when it has none the list knows), so the chooser can start on it (inteng starts on the list's first)
 	bool ShapeChooser_ShapeOfObject(File_Chunk *level, OpenLevelFile const *store, uint8_t const *id, int32_t *number);
+
+	// The same for an object the caller has found already (the first of the level with its ID, as the line above finds it): false for a null one. For a caller that
+	// asks about many objects (the save's index, simple_object_edit.cpp), so the level's objects aren't walked again for each one. (Added 2026-12-06.)
+	bool ShapeChooser_ShapeOfThisObject(Object_Chunk *object, OpenLevelFile const *store, int32_t *number);
 
 	// Whether any object of the level already has exactly this name (a byte-wise compare, as inteng's Create does before it makes an object: FUN_004d9af0 0x4d9450-0x4d97be)
 	bool ObjectNameInUse(File_Chunk *level, char const *name);

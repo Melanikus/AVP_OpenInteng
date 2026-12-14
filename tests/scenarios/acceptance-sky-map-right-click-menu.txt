@@ -1,0 +1,77 @@
+# SKY MAP'S RIGHT CLICK IS A POP-UP MENU (asked for on 2026-12-14: "Right click should be a little pop up menu, not a modal box (to add planets, moons,
+# stars) and I want a "Set home""). On a fresh Colony (genshd1, no AvPx data): a right click on the orbits opens the editor's pop-up at the click, no
+# window: Add a star, Add a planet, Add a moon, Edit, Remove, Set home. A row the rules refuse right now is grey and off (popupoff, by number from 1);
+# a press on it says why on the status line and the pop-up stays, Esc closes it. Then the rows that are on do their work: the star, the planet (the
+# home), a second planet, and Set home on it; Set home with the star selected is off, in the game's words.
+# RED on 1d7159a5's editor: the right click opens the list window "Sky Map: the star system", no pop-up.
+# Re-placed 2026-12-14: a level with no system opens on a sun held as a draft (9fd886f8), so there is no star to add first and nothing reads "none".
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+# the sun alone: a star or a planet can be added
+click-win 950 100 right
+wait 300
+state
+picture 1
+expect-no-dialog
+expect-field popup Add a star|Add a planet|Add a moon|Edit (select a body first)|Remove (select a body first)|Set home|Add a shape...|Edit a ship...
+expect-field popupoff 3 4 5 6 7 8
+# a press on an off row: why, and the pop-up stays; Esc closes it
+click-popup 3
+wait 300
+state
+expect-status a moon goes round a planet
+expect-field popupoff 3 4 5 6 7 8
+key Esc
+wait 300
+state
+expect-field-not-has popup Add a star
+# the first planet: the home
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+expect-status the map stands on it (home)
+# a second planet, selected as it is added
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 3 added round STAR 1
+# Set home is on for it: the home moves to PLANET 3
+click-win 950 100 right
+wait 300
+state
+picture 2
+expect-field popup Add a star|Add a planet|Add a moon|Edit PLANET 3|Remove PLANET 3|Set home|Add a shape...|Edit a ship...
+expect-field popupoff 8
+click-popup 6
+wait 900
+state
+expect-status home set: PLANET 3
+expect-status the ground view looks from there, at its sun
+# the star selected (a double click: one aims the ground view since 39603d59): Set home is off, in the game's words
+# the camera goes round PLANET 3, the selected one: the sun is drawn above it
+click-win 482 143 twice
+wait 600
+click-win 950 100 right
+wait 300
+state
+expect-field-has popup Edit STAR 1
+expect-field-has popupoff 6
+click-popup 6
+wait 300
+state
+expect-status the home isn't set: the game would refuse it
+key Esc
+wait 300
+state
+expect-field-not-has popup Add a star

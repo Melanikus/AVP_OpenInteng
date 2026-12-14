@@ -1,0 +1,55 @@
+# A STAR GROWN PAST ITS PLANETS IN ITS SETTINGS: HIS QUESTION, AND CANCEL CHANGES NOTHING (2026-12-14). His words that day: "Give a warning message
+# "This star would be larger than the orbits of the planets, expand their orbits to match?" [Yes/Cancel] we don't want to deal with planets inside
+# stars". His level as he saved it (XTRANDED, sha256 da5959d2...): one star, STAR 1, at the middle, with PLANET 2 (home, closest 31,525 thousand km),
+# PLANET 3 (31,591) and its MOON 4; a red giant's face reaches 58,502 thousand km.
+# 1. STAR 1 selected (a double click), Settings, Type A RED GIANT (GACRUX), Ok: his question, Yes and Cancel.
+# 2. Cancel: nothing changed, the status line says so; Settings again shows G, OUR SUN.
+# (Yes: acceptance-sky-map-star-to-supergiant.) RED on exe-cache/6b253ad6.exe: step 1 (a message box with Ok only).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field-has starmarks 0 892 340
+double-view 0.5 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row A RED GIANT (GACRUX)
+wait 300
+click-button Ok
+wait 900
+state
+expect-dialog-kind confirm
+expect-field-has dialog This star would be larger than the orbits of the planets, expand their orbits to match?
+expect-field-has dialogbuttons Cancel
+click-button Cancel
+wait 600
+state
+expect-no-dialog
+expect-field-has status STAR 1 not changed: its planets' orbits kept as they were
+picture 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+expect-field-has dialogcombos G,_OUR_SUN
+click-button Cancel
+wait 400
+state
+expect-no-dialog

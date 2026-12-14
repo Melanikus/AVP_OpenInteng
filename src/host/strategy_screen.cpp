@@ -688,7 +688,7 @@ static bool LightFxNumber(std::string const &text, float *value)
 // full-screen display's: ours is a window (NAMED). RESTYLED as the strategy forms (Drake 2026-11-25; the owner's forms for alpha.7, "our pretty drop downs"; the forms survey: "64 Light FX already
 // a dialog (restyle only)"): the forms' measures (StrategyFormOpen: a row 24 high from y 32, the labels at x 16, the controls in a column after the longest label), the light type and the Up / Down
 // default as drop-downs in place of the resource's radio buttons, each time a number box with its range beside it, OK and Cancel at the foot. What OK does is edobtype's own, unchanged (below).
-static int32_t FormWordsWidth(std::string const &words);                                          // the forms' measures (below, with the forms)
+int32_t FormWordsWidth(std::string const &words);                                          // the forms' measures (below, with the forms)
 static int32_t FormComboWidth(std::vector<std::string> const &items, int32_t least, int32_t most);
 
 static void LightFxOpen(uint8_t const *subject, std::vector<uint8_t> const &payload)
@@ -3731,6 +3731,8 @@ static bool IsVirtualObject(File_Chunk *level, uint8_t const *id)
 // that was CHANGED is checked against its field's range and refused with that range and the field's own reason, and the form comes back as it was left (as Strategy's own forms do);
 // a box left as it was shown keeps the map's own value, even outside the range (the owner's answer Q2: 27 stock hive times are above 4,681 s; the form warns); then, only if
 // something changed, the chunk is written through the game's loader (LevelSettings_Write). Cancel, Escape, or OK with nothing changed, write nothing.
+// The level's own AvPx sun, on the Environment window's tabs from 2026-12-06, moved to Sky Map's own window on 2026-12-08 (the ruling of that day: the stock
+// AvP things stay in Strategy Data, the AvPx sky goes to Sky Map; sky_map_screen.h), its rules unchanged.
 namespace
 {
 	struct LevelSettingsBox
@@ -3763,6 +3765,7 @@ namespace
 		std::vector<std::string> typed;     // each box's words now
 		std::vector<bool> ticks;            // each check box now (the environment's)
 		int32_t enemy = 0;                  // the choice now (the generators': 0 Aliens, 1 Marines)
+
 	};
 
 	LevelSettingsBox const *BoxesOf(host::LevelSettingsKind kind)
@@ -3923,20 +3926,43 @@ static void LevelSettingsFormLeft(LevelSettingsForm form, int32_t answer, std::v
 	}
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	char const *why = "";
-	host::LevelSettingsResult const result = host::LevelSettings_Write(open, kind, wanted, &why);
+	std::string said = title;
 
-	if (result != host::LevelSettingsResult::Done)
+	if (changed)
 	{
-		std::string const words = title + ": " + host::LevelSettingsWords(result) + (why && why[0] ? std::string(" (") + why + ")" : std::string());
+		char const *why = "";
+		host::LevelSettingsResult const result = host::LevelSettings_Write(open, kind, wanted, &why);
 
-		LevelSettingsSay(words);
-		DialogMessage(words);
-		return;
+		if (result != host::LevelSettingsResult::Done)
+		{
+			std::string const words = title + ": " + host::LevelSettingsWords(result) + (why && why[0] ? std::string(" (") + why + ")" : std::string());
+
+			LevelSettingsSay(words);
+			DialogMessage(words);
+			return;
+		}
+
+		said += form.had ? ": written" : ": written (made, with the game's defaults for the rest)";
 	}
 
 	LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone
-	LevelSettingsSay(title + (form.had ? ": written" : ": written (made, with the game's defaults for the rest)"));
+
+	// THE STARS, AT ONCE (2026-12-08): the game's sky draws the starfield or the clouds from its LevelHasStars, which it sets only as a level is read, so
+	// a Stars ticked here showed only after a save and a reload. The level the editor holds now, read as the game reads it (LevelSettings_Read), gives
+	// the game its stars bit (level_view.h LevelView_TakeLevelStars); a level that can't be read leaves the sky as it is
+	if (changed && kind == host::LevelSettingsKind::Environment)
+	{
+		std::vector<uint8_t> written;
+		bool hasOne = false;
+		char const *whyNot = "";
+
+		if (host::LevelSettings_Read(LevelObjects_OpenForEdit(), kind, &written, &hasOne, &whyNot) == host::LevelSettingsResult::Done)
+		{
+			LevelView_TakeLevelStars((SettingOf(kind, written, "kit") & (int32_t)kEnvironmentTicks[0].bit) != 0);   // kEnvironmentTicks[0]: Stars, the kit's bit 6
+		}
+	}
+
+	LevelSettingsSay(said);
 }
 
 static void LevelSettingsFormShow(LevelSettingsForm const &form)
@@ -4042,7 +4068,7 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 				if (strcmp(boxes[i].field, "HiveStateChangeTime") == 0 && held > highest)
 				{
 					// whose limit it is (Bishop 11-27, after game PR #313 merged): Steam AvP keeps 1999's sum, and maps must work in Steam too, so a NEW value stays
-					// within 1 to 4,681 (the owner's rule). The words name Steam's sum only: AvPx works the hive out right up to 32,767 s since #313 (e4bb2c67), but no
+					// within 1 to 4,681 (the owner's rule). The words name Steam's sum only: AvPx works the hive out right up to 32,767 s since #313 (b48e1334), but no
 					// AvPx a player has holds it yet (Vasquez's cold read of the alpha.8 notes, Bishop's wording, 11-27), so they make no claim for AvPx
 					label("This map holds " + std::to_string(held) + ", past " + std::to_string(highest) + ", where Steam AvP's sum overflows", 30, y, 556);
 					label("and the hive turns sooner than it says.", 30, y + 18, 556);
@@ -4146,6 +4172,7 @@ static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
 		{
 			form.ticks.push_back((kit & (int32_t)kEnvironmentTicks[t].bit) != 0);
 		}
+
 	}
 	else
 	{
@@ -4167,7 +4194,25 @@ static std::string RainLeftWords(size_t notRead)
 		notRead > 1 ? "; " + std::to_string((unsigned long long)notRead) + " rooms left as they are: their rain's records are ones this editor doesn't read" : std::string();
 }
 
-static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom = false)
+// THE PICKED MODULES AvPx CAN RAIN IN (added 2026-12-12 for the AvP port): host::RainModule_OfObject's, a module with the module flag and a name a record
+// holds. A picked room with no module flag may share its number with one that has it, and is never ticked nor unticked: it says so instead
+static char const kRainRoomWords[] = "AvPx rains only in a module with the module flag (and a name of 1 to 63 plain letters)";
+
+static size_t RainRoomsPicked(std::vector<uint8_t> const &ids)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::RainModule one;
+	size_t rooms = 0;
+
+	for (size_t at = 0; open && at + host::kSelectionIdBytes <= ids.size(); at += host::kSelectionIdBytes)
+	{
+		rooms += host::RainModule_OfObject(open, ids.data() + at, &one) ? 1 : 0;
+	}
+
+	return rooms;
+}
+
+void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -4192,9 +4237,14 @@ static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk
 		LoadTheObjectListAgain();
 	}
 
-	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) +
+	size_t const picked = ids.size() / host::kSelectionIdBytes;
+	size_t const rooms = RainRoomsPicked(ids);
+	std::string const notRooms = picked > rooms ? "; " + std::to_string((unsigned long long)(picked - rooms)) + " picked module(s) left as they are: " + kRainRoomWords :
+		std::string();
+
+	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)rooms) +
 		(everyRoom ? " room(s) changed" : " picked module(s) changed") + (add ? ", " + host::RainIntensity_Words(asked.intensity) + " drops per 100 square metres, wind: " +
-		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + " (kept in the editor's bytes until Save a copy)";
+		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + notRooms + " (kept in the editor's bytes until Save a copy)";
 	statusWords = strategyWords.c_str();
 }
 
@@ -4219,7 +4269,7 @@ static char const kRainWindHelp[] = "Wind: the way it blows toward (0 is +z, 90 
 // Add Flag > Rain (AvPx)'s window: the intensity and the wind, from the first picked module that rains already (so a second Add changes them), else today's
 // light rain and no wind of its own; OK ticks every picked module at them, an intensity outside 0.01 to 1000 or a wind outside 0-359 and 0-30 is refused in words
 // and the window opens again as typed, and Cancel changes nothing. typedAgain: the three fields as typed, or empty
-static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> const &typedAgain, bool everyRoom = false)
+void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> const &typedAgain, bool everyRoom)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::RainModule shown;   // today's light rain, no wind of its own
@@ -4295,7 +4345,7 @@ static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::s
 // Rain (AvPx) > Wind on every rain room...'s window (the owner, 11-30: "apply to all option"): the wind of the first room that rains, OK gives it to every room
 // that rains, each keeping how hard it rains; a wind outside 0-359 and 0-30 is refused in words and the window opens again as typed; Cancel changes nothing.
 // typedAgain: the two fields as typed, or empty
-static void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
+void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::RainRead read;
@@ -4360,9 +4410,10 @@ static void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
 }
 
 // EVERY ROOM (the owner, 2026-11-30: "I want the auto rain to work on all modules!"; until then, every Sky Visible room): the 8-byte ids of every one of the
-// level's modules, in the object list's order, each once. Where a ticked room is covered, the roof map keeps its cells dry (AvPx's, avpx_rain_roofs.h), so a room
+// level's modules AvPx rains in (host::RainModule_OfObject: the module flag; since 2026-12-12, so a room with none never renames the record of the room that
+// shares its number), in the object list's order, each once. Where a ticked room is covered, the roof map keeps its cells dry (AvPx's, avpx_rain_roofs.h), so a room
 // indoors rains nowhere inside it
-static std::vector<uint8_t> EveryModuleIds()
+std::vector<uint8_t> EveryModuleIds()
 {
 	std::vector<uint8_t> ids;
 	std::vector<host::LevelObject> rows;
@@ -4375,9 +4426,9 @@ static std::vector<uint8_t> EveryModuleIds()
 
 	for (host::LevelObject const &row : rows)
 	{
-		int32_t number = 0;
+		host::RainModule room;
 
-		if (host::ModuleIndexOfId(LevelObjects_Level(), row.id, &number))
+		if (host::RainModule_OfObject(open, row.id, &room))
 		{
 			ids.insert(ids.end(), row.id, row.id + host::kSelectionIdBytes);
 		}
@@ -4395,6 +4446,17 @@ void StrategyModeCommand(int32_t command)
 	if (command == host::kLevelSettingsEnvironmentCommand || command == host::kLevelSettingsGeneratorsCommand)
 	{
 		LevelSettingsFormOpen(command == host::kLevelSettingsEnvironmentCommand ? host::LevelSettingsKind::Environment : host::LevelSettingsKind::Generators);
+		return;
+	}
+
+	// Level > Lighting's three looks (ours, asked 2026-12-06; view_toggles.h, AVPX LIGHTING): this screen as before, lit, or lit with every
+	// marked block as before
+	host::LitLook look = host::LitLook::AsBefore;
+
+	if (host::ViewToggles_CommandLook(command, &look))
+	{
+		statusWords = ViewToggles_UseNow(look == host::LitLook::AllLit ? host::ViewToggle::LightingAllLit
+		                                 : look == host::LitLook::MarksUnlit ? host::ViewToggle::LightingMarksUnlit : host::ViewToggle::LightingAsBefore);
 		return;
 	}
 
@@ -4859,6 +4921,14 @@ void StrategyModeCommand(int32_t command)
 
 		if (!open || ids.empty())
 		{
+			return;
+		}
+
+		// none of the picked is a room AvPx rains in: said so, before Add's window, and nothing changes
+		if (RainRoomsPicked(ids) == 0)
+		{
+			strategyWords = std::string("Module flags, Rain (AvPx): the picked module(s) left as they are: ") + kRainRoomWords;
+			statusWords = strategyWords.c_str();
 			return;
 		}
 
@@ -5570,7 +5640,7 @@ static void FormEntryPicked(uint8_t const *picked)
 static std::string strategyFormWords;
 
 // How wide the dialogs draw these words, in pixels: the menu font's letters when it is set, else the small font's (as dialogs.cpp measures a label's words)
-static int32_t FormWordsWidth(std::string const &words)
+int32_t FormWordsWidth(std::string const &words)
 {
 	int32_t width = 0;
 	bool const menuFont = PanelPass_HasMenuFont();

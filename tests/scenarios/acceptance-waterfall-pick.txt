@@ -1,13 +1,18 @@
 # THE WATERFALL'S PICTURE, PICKED AS IT IS PLACED (the owner, 11-30, through Bishop: "Be able to pick the texture for waterfall and water, when placing it down a
-# small window should popup to select texture"). HIS OWN Derelict (a private copy of his 19:08 Derelict.RIF, 85fd185d, acceptance-waterfall-save's, holding his
-# water surface): Create > Waterfall (AvPx) makes the sheet and opens its picture window at once (AvPx's five stock pictures by name, then the level's own); one of
+# small window should popup to select texture"). HIS OWN water surface (the game's Derelict with the surface of his 19:08 Derelict.RIF, 85fd185d, added, as
+# acceptance-waterfall-save): Create > Waterfall (AvPx) makes the sheet and opens its picture window at once (AvPx's five stock pictures by name, then the level's
+# own); one of
 # the level's own is picked, OK; Object Placement's Mode > Save; the saved file read back (check-waterfall.js): his water kept, and the waterfall exactly as Create
 # placed it, with that picture. Then Ctrl+Z takes the pick back, one step, to Create's stock 1, saved and read back too. (Cancel, which keeps Create's picture:
 # acceptance-waterfall-save.)
 # RED FIRST on bishop-int 107d9260's exe: Create opens no window.
+# NOT YET PROVEN BY A RUN (2026-12-06): the level is made before every run (make-water-level.js pool-derelict): the game's Derelict unpacked, plus his water surface.
+# Until then this file opened a copy made by hand in a developer's folder, which no one else could make again; the RED and measured lines above were
+# seen on that copy. The next run proves this file on the made level.
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict
 screen Object Placement
-level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-water-proof/fall/Derelict.RIF
+level {datadir}/water-made/pool/Derelict.RIF
+start-args {datadir}/water-made/pool/Derelict.RIF
 pictures on
 # no file from an earlier run may be read in place of this one's
 verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" 2>nul & exit 0

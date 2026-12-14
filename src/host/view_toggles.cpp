@@ -1,6 +1,8 @@
 // See view_toggles.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): the draw modes and the headlight; then reshaped to the old
 // inteng's own, view-state-table.md.)
+// Modified 2026-12-06 for the AvP port: AvPx lighting's three looks (view_toggles.h, AVPX LIGHTING): an item each, L's step through them,
+// their words, and the game's number for the marks (ViewToggles_TintLook).
 
 #include <wchar.h>
 
@@ -10,7 +12,7 @@ namespace host
 {
 	ViewToggles ViewToggles_AsBuilt()
 	{
-		ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true };
+		ViewToggles const toggles = { DrawMode::Polygon, Gouraud::On, false, false, kBrightnessAsBuilt, true, LitLook::AsBefore };
 		return toggles;
 	}
 
@@ -60,6 +62,19 @@ namespace host
 				break;
 			case ViewToggle::Textures:
 				after.textured = !now.textured;
+				break;
+			case ViewToggle::LightingAsBefore:
+				after.litLook = LitLook::AsBefore;
+				break;
+			case ViewToggle::LightingAllLit:
+				after.litLook = LitLook::AllLit;
+				break;
+			case ViewToggle::LightingMarksUnlit:
+				after.litLook = LitLook::MarksUnlit;
+				break;
+			case ViewToggle::LightingNext:
+				// a look that is none of the three (only bad data could make one) steps to the first
+				after.litLook = now.litLook == LitLook::AsBefore ? LitLook::AllLit : now.litLook == LitLook::AllLit ? LitLook::MarksUnlit : LitLook::AsBefore;
 				break;
 		}
 
@@ -140,9 +155,58 @@ namespace host
 				return ViewToggles_HeldBrightness(after.brightness) <= kBrightnessLeast ? "Brightness: as dark as it goes" : "Brightness: darker";
 			case ViewToggle::Textures:
 				return after.textured ? "Textures: on" : "Textures: off, the polygons plain";
+			case ViewToggle::LightingAsBefore:
+			case ViewToggle::LightingAllLit:
+			case ViewToggle::LightingMarksUnlit:
+			case ViewToggle::LightingNext:
+				// the look it is in now, whichever way it got there
+				if (after.litLook == LitLook::AllLit)
+				{
+					return "Lighting: AvPx, all lit: lit as AvPx lights it, its sun and shadows too, the marks over the lit blocks";
+				}
+
+				if (after.litLook == LitLook::MarksUnlit)
+				{
+					return "Lighting: AvPx, marks unlit: lit as AvPx lights it, every marked block drawn as before";
+				}
+
+				return "Lighting: as before (unlit), Strategy Data > Normal is drawn as before";
 		}
 
 		return "";
+	}
+
+	bool ViewToggles_AvPxLit(const ViewToggles &toggles, bool strategyNormal)
+	{
+		bool const lit = toggles.litLook == LitLook::AllLit || toggles.litLook == LitLook::MarksUnlit;
+
+		return lit && strategyNormal && toggles.drawMode == DrawMode::Polygon && toggles.textured;
+	}
+
+	int ViewToggles_TintLook(const ViewToggles &toggles, bool strategyNormal)
+	{
+		if (!ViewToggles_AvPxLit(toggles, strategyNormal))
+		{
+			return 0;
+		}
+
+		return toggles.litLook == LitLook::MarksUnlit ? 2 : 1;
+	}
+
+	int32_t ViewToggles_LookCommand(LitLook look)
+	{
+		return look == LitLook::AllLit ? kLightingAllLitCommand : look == LitLook::MarksUnlit ? kLightingMarksUnlitCommand : kLightingAsBeforeCommand;
+	}
+
+	bool ViewToggles_CommandLook(int32_t command, LitLook *look)
+	{
+		if (!look || (command != kLightingAsBeforeCommand && command != kLightingAllLitCommand && command != kLightingMarksUnlitCommand))
+		{
+			return false;
+		}
+
+		*look = command == kLightingAllLitCommand ? LitLook::AllLit : command == kLightingMarksUnlitCommand ? LitLook::MarksUnlit : LitLook::AsBefore;
+		return true;
 	}
 }
 

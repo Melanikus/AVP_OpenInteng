@@ -1,0 +1,57 @@
+# THE PERIAPSIS AND THE APOAPSIS TRADE PLACES (2026-12-14). The ask, in the user's words as the team's order of that day quotes them: "Periapisis
+# and apoapisis should be interchangeable, if someone pulls a gizmo closer to planet that becames the periapisis and other node apoapisis". A grip
+# dragged past the other end of the orbit's long axis becomes that end: the far grip pulled nearer the parent than the closest point is the new
+# closest point, on its own side (the closest point's angle turned 180 degrees), and the grip under the hand goes on following the hand, named for
+# what it is now. Before, the far grip stopped at the closest point (a circle) and the near grip at the farthest.
+# On proof-sky-map-handles' map and camera (BinaryColonyRoof.rif, a frozen copy; straight down on the orbits, the clock held at the start): body 2,
+# the planet round the pair, a circle 2,192,300 thousand km out, its closest point at its node (closest angle 0), drawn 178 px from its parent:
+# its periapsis's grip right of the parent (682 382), its apoapsis's left (325 382), the parent between them at about 503 382.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+# nothing is selected at open (9fd886f8): THE GIANT by a double click (one aims the ground view, 39603d59)
+click-win 503 204 twice
+wait 600
+state
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+expect-field-has skyhandles orbit periapsis 682 382
+expect-field-has skyhandles orbit apoapsis 325 382
+# 1. AN ELLIPSE FIRST: the periapsis pulled 60 px in toward the parent, as proof-sky-map-handles does (about 1.45 million thousand km)
+drag-gizmo orbit periapsis -60 0
+expect-status Sky Map: periapsis dragged
+state
+expect-number skybody periapsis 1300000 1600000
+expect-field-has skybody apoapsis 2192300
+# 2. THE APOAPSIS PULLED IN PAST IT: 110 px right, so about 68 px left of the parent, nearer than the periapsis (about 120 px right). Held: the
+# grip under the hand is the periapsis now, and the label and status line say so
+drag-gizmo orbit apoapsis 110 0 hold
+expect-field-has skydrag periapsis:
+expect-status dragging the periapsis
+release-gizmo
+expect-status Sky Map: periapsis dragged
+state
+# the old periapsis is the apoapsis now, its distance kept; the new periapsis is where the hand let go, nearer
+expect-number skybody apoapsis 1300000 1600000
+expect-number skybody periapsis 600000 1100000
+# and each is drawn on its own side: the periapsis left of the parent (where the hand was), the apoapsis right of it (where the old periapsis was)
+expect-number skyhandles periapsis 380 480
+# at the true scale (9c2e77fc) the view fits the farthest orbit again after a release, so the kept distance is drawn longer
+expect-number skyhandles apoapsis 560 720
+# 3. AND BACK: the periapsis (left) pulled out past the apoapsis's distance, 100 px further left: it is the apoapsis again, on the left
+drag-gizmo orbit periapsis -100 0 hold
+expect-field-has skydrag apoapsis:
+release-gizmo
+expect-status Sky Map: apoapsis dragged
+state
+expect-number skyhandles apoapsis 250 400
+expect-number skyhandles periapsis 560 680
+expect-number skybody periapsis 1300000 1600000
+expect-number skybody apoapsis 1600000 2400000

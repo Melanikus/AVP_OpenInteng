@@ -579,12 +579,14 @@ static void LevelSettingsAreTheGames()
 	Check(strcmp(spears->why, most->why) != 0 && strcmp(most->why, perMinute->why) != 0 && strcmp(perMinute->why, change->why) != 0 &&
 	      strcmp(change->why, hive->why) != 0 && strcmp(hive->why, red->why) != 0, "each of those ranges has its own reason");
 
-	// ENVSDSCL: one double, held to the loader's own 0.5-1 and real-number rule (environment_chunk.cpp:161-169)
+	// ENVSDSCL: one double, held to the loader's own 1/16-16 and real-number rule (environment_chunk.hpp LevelScaleWithin; it was 0.5-1 until
+	// 2026-12-12, when the bound 1/16 to 16 was chosen by us for R-RIF-2)
 	Check(SizeOf(*scale, Bytes(8, 0, "", 0)) == SizeCheck::Right && SizeOf(*scale, Bytes(7, 0, "", 0)) == SizeCheck::TooShort &&
 	      scaleField->storage == Storage::Float64, "the scale is 8 bytes: one double");
-	Check(strcmp(Verdict(*scaleField, 0.5), "") == 0 && strcmp(Verdict(*scaleField, 1.0), "") == 0 && Verdict(*scaleField, 0.49) == scaleField->why &&
-	      Verdict(*scaleField, 1.01) == scaleField->why && Verdict(*scaleField, std::numeric_limits<double>::quiet_NaN()) == NotANumberReason,
-	      "a scale is a real number from 0.5 to 1, as the loader holds it");
+	Check(strcmp(Verdict(*scaleField, 1.0 / 16.0), "") == 0 && strcmp(Verdict(*scaleField, 0.5), "") == 0 && strcmp(Verdict(*scaleField, 16.0), "") == 0 &&
+	      Verdict(*scaleField, 0.06) == scaleField->why && Verdict(*scaleField, 16.5) == scaleField->why && Verdict(*scaleField, 0.0) == scaleField->why &&
+	      Verdict(*scaleField, std::numeric_limits<double>::quiet_NaN()) == NotANumberReason,
+	      "a scale is a real number from 1/16 to 16, as the loader holds it");
 	Check(scaleField->limit == Limit::Loader, "and that limit is the loader's own, at the pinned commit, not a planned one");
 }
 
@@ -1019,7 +1021,7 @@ static void SettersRefuseANullPayload()
 	      "a wrong value is still given the field's own reason when there is no payload");
 }
 
-// THE LIMITS THE PINNED LOADER ENFORCES ITSELF are Loader limits, each cited at the line of its check (AvPx 491deb22: chunk.hpp:488-545,
+// THE LIMITS THE PINNED LOADER ENFORCES ITSELF are Loader limits, each cited at the line of its check (AvPx a26621c7: chunk.hpp:488-545,
 // chunk_light.cpp:121-150 and :377, chunk_sound.cpp:55, avp_chunk.cpp:80, :309-320, :817-839 and :455). (Added 2026-11-14 by Melanikus (Vasquez).)
 static void OlderKindsFollowThePinnedLoader()
 {

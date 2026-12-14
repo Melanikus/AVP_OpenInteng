@@ -1,0 +1,76 @@
+# ACCEPTANCE (red first; 2026-12-12, his report: "F8 puts you in some default middle camera mode"): on Sky Map the camera keys F1 to F12, and Shift
+# with them, do nothing. In the level modes they bring back and keep camera places. A level opens with every place at its middle (inteng's), so F8 on
+# Sky Map put the camera at the star system's middle, and Shift+F8 kept Sky Map's camera as a place that the level modes brought back later. Sky
+# Map's own F6 and F7 are unchanged (their scenes: proof-sky-map-inset, proof-star-system).
+# RED on exe-cache/06f199d4.exe: F8 moved the camera to the middle (0 0 0).
+# Re-placed 2026-12-14: Sky Map opens 45 degrees above since 9fd886f8 (its start view), at the same 80 m.
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+state
+expect-field camera 0 0 0 0 0
+# THE POSITIVE CONTROL, in a level mode: F8 brings back its place, the level's middle in this run (a camera file left by another run could hold
+# another place: then this step says so, before Sky Map)
+camera 1000 2000 3000 0
+wait 300
+key F8
+wait 400
+state
+expect-status Camera position restored (F8)
+expect-field camera 0 0 0 0 0
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field camera 0 -56569 -56569 0 512
+# the camera off Sky Map's opening place, then each camera key: the camera stays where it is
+camera 3000 -60000 2000 0
+wait 400
+state
+remember-field camera
+key F8
+wait 400
+state
+expect-field-same camera
+expect-status Sky Map keeps no camera places
+picture 1
+key F1
+wait 300
+expect-field-same camera
+key F2
+wait 300
+expect-field-same camera
+key F3
+wait 300
+expect-field-same camera
+key F4
+wait 300
+expect-field-same camera
+key F5
+wait 300
+expect-field-same camera
+key F9
+wait 300
+expect-field-same camera
+key F10
+wait 300
+expect-field-same camera
+key F11
+wait 300
+expect-field-same camera
+key F12
+wait 300
+expect-field-same camera
+# Shift+F8 keeps nothing: back in Construction, F8 brings back the level's own place for it (its middle, as the level opened), not Sky Map's camera
+key F8 shift
+wait 300
+expect-field-same camera
+click-bar Mode > Exit
+wait 600
+state
+expect-screen Construction
+key F8
+wait 400
+state
+expect-status Camera position restored (F8)
+expect-field camera 0 0 0 0 0
+picture 2

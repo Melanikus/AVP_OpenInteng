@@ -1,0 +1,35 @@
+# A proof (2026-12-09): THE EDITOR MAKES THE STORAGE CUBE (avpx_cage.h Cage_Put) for a link it set itself. On Area52's trolley map with no
+# AvPx link (editor-scene-maps/set-parent/SetParentTrolley.rif, made by the team's trolley-parent-map.js): in Object Placement, a right click on
+# Pboost3 (#575, a smart gun pick-up), Set Parent (AvPx)..., Bag11 (#348, the trolley) from the list; then the copy saved. The save parks the child in the
+# cube: verify_cage reads one AVPXCAGE object, one link, and every linked child already inside it; verify_parents reads the link back as the game reads
+# it. This copy, frozen, is what proof-set-parent-cage-stable.txt opens again (the row asked for: Set Parent -> save -> reopen -> save is stable).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif uncaged
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Picked: object B1A2A0A1BB81A700
+expect-dialog Object: Pboost3
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status (a pick-up) follows
+expect-field levelchanged 1
+picture 1
+save-copy
+verify verify_cage.exe {copy} caged 1
+verify verify_parents.exe {copy} 1 Pboost3@Bag11

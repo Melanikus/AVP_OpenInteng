@@ -8,7 +8,7 @@
 # THE GAME (lane G, Hudson, while he is away; never by hand), on the last copy: put in a run folder's own data as avp_rifs/Invasion.RIF (never his avp_rifs), then
 #   AvPx.exe -dev -hudson level=invasion frames=2000 seconds=120 meets=yes meetsagain=10
 # meets=yes logs "meets: start x y z" (PlayerStartLocation) and "meets-only-here: he's at x y z" on the level's FIRST frame (hudson.cpp SayWhatThePlayerMeets, done == 1; the
-# counts come 120 frames in), and meetsagain=10 (avpx drake-meets-again fdc6f2c0, for the game PR) logs "meets-again: he's at x y z", "meets-again: he's in room <name>" and
+# counts come 120 frames in), and meetsagain=10 (avpx drake-meets-again 2aae8cfa, for the game PR) logs "meets-again: he's at x y z", "meets-again: he's in room <name>" and
 # "meets-again: health <n>, 10 seconds in" ten seconds later, once he has had time to fall. PASS: the start is -7764 2852 10527 (the file's units times the scale, 1 here); the
 # first frame's he's at is at it, x and z within 100; the second reading's x and z are within 100 of the start too (he did not slide or fall off), its y within 2000 below it (y
 # points down: he stands on the floor under it, not out of the level), its room is not (none), and its health is the first frame's (the drop did not hurt him).

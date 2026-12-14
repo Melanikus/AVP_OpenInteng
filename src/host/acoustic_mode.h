@@ -58,6 +58,7 @@ namespace host
 		BadRecord,       // a record is not 12 bytes, or a MODULEDT / REBENVDT is not a chunk holding chunks
 		CantBuild,       // the level couldn't be put together from its bytes
 		LoaderRefused,   // the game's own loader wouldn't take the changed level, so nothing was changed
+		NoMemory,        // not enough memory for the change: nothing was changed (added 2026-12-11, Tao 1)
 	};
 
 	// What an answer means, in plain words for the editor's status line: static text, never null
@@ -77,6 +78,7 @@ namespace host
 
 	// One field of every listed module's record: made when missing when make is true (Module > Acoustic type, Reverb), only the records there
 	// when it is false (Set To Default ...). *changed (when not null) is how many records were written. A module named twice is written once.
+	// All or none: any refusal leaves every record as it was (*changed 0), running out of memory included (NoMemory). (Added 2026-12-11, Tao 1.)
 	AcousticResult Acoustic_SetModules(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &modules, AcousticField field, int32_t type, float reverb,
 		bool make, size_t *changed);
 

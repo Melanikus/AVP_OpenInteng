@@ -1,0 +1,68 @@
+# RAIN (AvPx) WHERE TWO ROOMS SHARE A NUMBER. The game makes a room of every object that isn't placed (projload.cpp, copy_to_module), with
+# the module flag or without it, but AvPx rains only in a room with the module flag (TakeRain), one record a number (RainRecordWhy). The
+# community's BreakoutB has 147 rooms: 137 with the flag, and 10 without it (outcar09, outcar10, sill01 to sill10), each sharing its number
+# with a room that has it (#5: outcar09 and tunneldu01). So "Every room" ticks the 137 the game rains in and says 137; the preview draws
+# them all; a picked room without the flag is refused in words, before the window, and never renames the record of the room that shares
+# its number (#5 stays tunneldu01's); its Remove leaves that record too. The saved copy holds the 137, #5 tunneldu01's.
+# Written 2026-12-12 for the AvP port.
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" "C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-page23/avp_rifs/Custom/BreakoutB.RIF" "{exedir}maps" "BreakoutB"
+start-args "{exedir}maps\BreakoutB.rif"
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+wait 1000
+# ---- 1. every room: the 137 with the module flag
+click-bar Rain (AvPx) > Every room...
+wait 400
+expect-dialog Rain (AvPx) on every room (
+click-button Ok
+wait 600
+expect-no-dialog
+state
+expect-status Module flags, Rain (AvPx): 137 of 137 room(s) changed
+# ---- 2. View Flag > Rain (AvPx): the preview draws every one of them
+click-win 640 400 right
+click-popup 3
+click-popup 5
+wait 800
+expect-screen-text Flag View - Rain (AvPx)
+expect-number rainpreview modules_ 137 137
+picture 1
+click-win 640 400 right
+click-popup 3
+click-popup 6
+wait 400
+expect-screen-text Flag View - None
+# ---- 3. outcar09, a room with no module flag (#5, as tunneldu01): picked; Add Flag > Rain (AvPx) is refused in words, before the window
+camera-corner outcar09
+wait 600
+click-win 640 400
+wait 300
+expect-selected 1
+expect-screen-text Flags for outcar09
+state
+picture 2
+click-win 640 400 right
+click-popup 1
+click-popup 5
+wait 400
+expect-no-dialog
+expect-status AvPx rains only in a module with the module flag
+# and its Remove Flag > Rain (AvPx) leaves tunneldu01's rain where it is
+click-win 640 400 right
+click-popup 2
+click-popup 5
+wait 400
+expect-status AvPx rains only in a module with the module flag
+state
+# ---- 4. saved as a mapper saves (Module flags' Save, then Exit): the 137 records, #5 still tunneldu01's
+click-win 640 400 right
+click-popup 4
+wait 1500
+click-bar Mode > Exit
+wait 1500
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 137 5 tunneldu01

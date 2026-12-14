@@ -1,0 +1,116 @@
+# PROOF (2026-12-14): A PLANET'S HALO IS ITS AIR'S OWN FOG, SCALED DOWN (avpx sun_light.h SunSums::HaloLookOf; the ask of that day, as the
+# team's lead relayed it: "Is our "halo of atmosphere" for gaseous atmosperes in?" and "our shader creates actual fog right, that should be
+# scaled down and reflect on the planets"). Its colour is the air's own haze colour, its reach and brightness from its thickness: a thin air a
+# hair-line, a thick one a broad glow. On the binary map (BinaryAirSodium, a frozen copy), as proof-sky-inset.txt: the map stands on THE
+# MOON, and THE GIANT (body 2) wears no air, then the thinnest (EARTH), then a hazy one (DUST), then the thickest (TIO2-ZNO), each close in the
+# main view (the camera near it) with the ground inset beside it. Clicks as in proof-sky-inset.txt.
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+state
+expect-field-has skywraps c1 512x256
+# near THE GIANT: Sky Map goes round the selected body; a double click selects (one click aims the ground view since 39603d59), on THE
+# GIANT's mark (starmarks after Home: 503 230, its moons one pixel right of it), a pixel to its left; then a click on empty sky for the keys ("no
+# body there; the selection stays") and A held long enough to reach the orbit camera's nearest (StarProof_CameraFrame THE LIMITS), so every
+# run ends in one place. Each air: a picture with the inset, then one with it hidden (Shift+F6: pictures 5 to 8), as the halo's lit side is
+# under it
+double-view 0.4975 0.3155
+wait 1500
+state
+expect-field starselected 2
+click-win 200 600
+wait 1000
+hold A 3300
+wait 1000
+hold A 3300
+wait 1000
+hold A 3300
+wait 1000
+hold A 3300
+wait 1500
+state
+picture 1
+key F6 shift
+wait 1000
+state
+picture 5
+key F6 shift
+wait 1000
+# THE THINNEST AIR: EARTH
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+click-combo 2
+wait 300
+click-combo-row EARTH
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE GIANT: air VACUUM to EARTH
+wait 1500
+state
+picture 2
+key F6 shift
+wait 1000
+state
+picture 6
+key F6 shift
+wait 1000
+# A HAZY AIR: DUST
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+click-combo 2
+wait 300
+click-combo-row DUST
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE GIANT: air EARTH to DUST
+wait 1500
+state
+picture 3
+key F6 shift
+wait 1000
+state
+picture 7
+key F6 shift
+wait 1000
+# THE THICKEST AIR: TIO2-ZNO
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE GIANT's settings
+click-combo 2
+wait 300
+click-combo-row TIO2-ZNO
+wait 300
+click-button Ok
+wait 900
+state
+expect-status THE GIANT: air DUST to TIO2-ZNO
+wait 1500
+state
+picture 4
+key F6 shift
+wait 1000
+state
+picture 8
+key F6 shift
+wait 1000

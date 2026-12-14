@@ -246,7 +246,7 @@ static void TestOffset()
 	LevelSpec noScale = { "a", false, 0, true, { 1.5, -2.0, 0.25 }, false };
 	WithLevel(noScale, [&](File_Chunk *level) { host::CameraFile_Offset(level, offset); Check(Same3(offset, 150, -200, 25), "no ENVSDSCL: 100.0 times the three doubles (1.5, -2.0, 0.25 give 150, -200, 25)"); });
 
-	// ENVSDSCL 0.5 (the game's loader takes only 0.5 to 1.0): 0.5 x 100.0 x each, cut toward zero (12.5 is 12)
+	// ENVSDSCL 0.5 (a scale the game's loader takes): 0.5 x 100.0 x each, cut toward zero (12.5 is 12)
 	LevelSpec scaled = { "a", true, 0.5, true, { 1.5, -2.0, 0.25 }, false };
 	WithLevel(scaled, [&](File_Chunk *level) { host::CameraFile_Offset(level, offset); Check(Same3(offset, 75, -100, 12), "ENVSDSCL 0.5: 0.5 x 100.0 x the doubles (75, -100, 12)"); });
 

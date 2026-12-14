@@ -230,7 +230,7 @@ namespace host
 		NotFound,       // nothing of the name <name>.rif is in the folder (no file, no folder, no link: the folder doesn't hold it)
 		TooBig,         // the file is bigger than kShapeImportMostBytes, or empty
 		BadFile,        // the file isn't a shape file this can copy (the words say what: see ShapeImportWords)
-		NumberTaken,    // no shape number is left (more than 65,535)
+		NumberTaken,    // no shape number is left (more than kShapeImportMostNumber, below)
 		NotPlain,       // something named <name>.rif is there, but isn't a plain file this reads: a link or a junction, a second name of another file (a
 		                // hard link), a folder, not a file on a disk, or one that can't be opened or read whole (Vasquez 2026-11-23: never NotFound, so a
 		                // lookup over several folders stops at it: shape_search.h)
@@ -238,6 +238,15 @@ namespace host
 
 	// The most bytes of a shape file that are read (the stock shape files are under 40,000)
 	size_t const kShapeImportMostBytes = 4 * 1024 * 1024;
+
+	// The most a PACKED shape file (REBCRIF1) may unpack to (object_make.cpp, level_file.h LevelFile_Unpack; added 2026-12-09 for AvP #430): four times
+	// the most read, asked before any memory is set aside (the game's packed avp_huds models are far under it)
+	size_t const kShapeImportMostUnpackedBytes = 4 * kShapeImportMostBytes;
+
+	// The highest number a shape can have: the game's Shape_Header_Chunk::Max_File_Id_Num (avpx win95/chunk_shape.hpp), 2^30 - 1, our bound,
+	// chosen 2026-12-12 for R-RIF-2 (it was 65,535). It's written again here, as this file has nothing of the game's in it; object_make.cpp
+	// makes sure, when the editor is built, that the two are the same number. (Added 2026-12-12 for the AvP port.)
+	int32_t const kShapeImportMostNumber = (1 << 30) - 1;
 
 	// In plain words for the editor's status line: static text, never null
 	char const *ShapeImportWords(ShapeImportResult result);

@@ -1,0 +1,73 @@
+# PROOF (2026-12-14): ESC LETS GO OF THE BODY SKY MAP'S GROUND INSET LOOKS AT, AND THE MOUSE TURNS ITS VIEW. Asked that day: "I want ESC to unselect any
+# target we're viewing and allow me to use the mouse crossair to move the viewport in the directions I want (it's important because of the RIF's
+# alignment to the world so I want to be able to see the sky N/S/E/W using the mouse". ground_proof_view.h, LOOKING FREE.
+# His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...), the clock held at the system's start (Home), so the sky stands still.
+# 1. STAR 1 selected (a double click on its mark): the inset looks at it (groundinset "aimed STAR 1").
+# 1b. With a right-click pop-up open, Esc closes it and nothing else (the selection and the aim stay).
+# 2. Esc: nothing selected (starselected -1), the inset aimed at nothing and looking where it looked (groundinset "free <bearing> <height> <point>").
+# 3. Drags to the left (and one down, to the horizon) turn it to look due north: its words say N, and the red N stands on the horizon in the box (picture 3);
+#    a drag to the right turns it east (E, picture 4); a drag up looks higher (picture 5). 100 pixels turn it about 16.5 degrees.
+# RED on exe-cache/e27928a4.exe: Esc leaves the selection and the aim; a drag in the box turns nothing.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key Home
+wait 800
+state
+# 1. STAR 1 selected
+double-view 0.5003 0.5000
+wait 800
+state
+expect-field starselected 0
+expect-field-has groundinset aimed STAR 1
+picture 1
+# 1b. a pop-up open: Esc closes the pop-up only, the selection and the aim stay
+click-win 300 640 right
+wait 300
+state
+expect-field-has popup Add a star
+key Esc
+wait 300
+state
+expect-field-not-has popup Add a star
+expect-field starselected 0
+expect-field-has groundinset aimed STAR 1
+# 2. Esc, nothing open
+key Esc
+wait 500
+state
+expect-field starselected -1
+expect-field-has groundinset , free
+expect-status aimed at nothing
+picture 2
+# 3. drags to the left, and one down, to look due north
+drag-win 1760 300 1200 300
+wait 400
+drag-win 1760 300 1406 300
+wait 400
+drag-win 1469 300 1469 566
+wait 500
+state
+expect-field-has groundinset , free
+expect-field-has groundinset N, hour
+expect-status (N), height
+picture 3
+# then to the right, east
+drag-win 1200 440 1745 440
+wait 500
+state
+expect-field-has groundinset E, hour
+expect-status (E), height
+picture 4
+# a drag up looks higher
+drag-win 1469 500 1469 400
+wait 500
+state
+expect-field-has groundinset E, hour
+picture 5

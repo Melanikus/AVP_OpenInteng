@@ -1,0 +1,44 @@
+# ACCEPTANCE (2026-12-12, a bug hit using the editor as it is used, on a community map's copy): while a click-mode's wait (click_mode.h: V's Snap To
+# Vertex on a special object, Q's generator parent, inteng's click commands) waits for its click in the 3D view, the object's gizmo still showed and took
+# the press: a click on its handle moved the object ("Gizmo: ... moved 0 mm along x") and the wait went on. Now no gizmo shows while the wait waits
+# (gizmo_screen.cpp Usable, as for Scroll Lock's pick and Move relative's), so the click is the wait's. On acceptance-gizmo-live-start's map (the
+# same file, sha256 11945ded) and view (Player Start 1 found, the camera there, its look held at 410 so the handles land on the same pixels each
+# run): V, then a click where the gizmo's move x handle was: the wait's own answer, the start moved onto the level's vertex under the click (the
+# map is never saved). Red on exe-cache/c975913e.exe: the gizmo shows during the wait and its handle takes the click
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/click-mode-wait/Genshd1.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/click-mode-wait/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Player Start 1
+expect-no-dialog
+camera -122361 15351 3888 3584
+camera-look 410 0
+wait 400
+state
+expect-field-has gizmopoints move x 534 340
+remember-field currenticon
+picture 1
+# V: the wait shows its words, and the gizmo is gone while it waits
+key V
+wait 500
+state
+expect-status Snap To Vertex: click the object whose vertex it is to land on
+expect-field gizmo off
+expect-field-empty gizmopoints
+picture 2
+# the click where the move x handle was is the wait's: no gizmo move, no placement, and the start lands on the vertex
+click-win 534 340
+wait 800
+state
+expect-status-not Gizmo:
+expect-status-not Placement:
+expect-status-not click the object whose vertex it is to land on
+expect-status Player starting position moved onto the vertex
+expect-field-changed currenticon
+picture 3
+# the wait is over: the start's gizmo shows again, where the start now is
+expect-field-has gizmopoints move x

@@ -1,0 +1,38 @@
+# ACCEPTANCE (2026-12-12): A NEW MOON'S GRIPS ARE DRAWN APART. Found using Sky Map as a mapper uses it: a moon added round THE GIANT, seen from
+# straight above, had its grips drawn on top of each other (periapsis 371 442, node 380 442, tilt 377 444, its orbit 70 pixels across), and a
+# press takes a grip within 12 pixels of its middle, so the drag took whichever came first. skygrips gives how near the nearest two of the
+# orbit's four grips are drawn, middle to middle; each two must be two presses' reach apart (24 pixels). On the binary map as it went into the
+# player's game (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy), from proof-sky-map-handles' camera (straight down on the orbits).
+# Re-placed 2026-12-14: one click aims the ground view since 39603d59, so THE GIANT is selected by a double click.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+state
+# THE GIANT, the planet round the pair, selected: its orbit is drawn 357 pixels across, its grips far apart
+click-win 503 204 twice
+wait 600
+state
+expect-status THE GIANT
+expect-number skygrips least 24 100000
+picture 1
+# on the true scale (9c2e77fc) a moon's orbit is a point from far above: the camera goes 330 over THE GIANT for it
+camera -2 -330 29985 0
+wait 900
+# a moon added round it, from the list a right click opens on empty sky (its first row: Add a moon); the new moon is selected
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 800
+state
+expect-status MOON 6 added round THE GIANT
+expect-field-has skyhandles orbit node
+expect-number skygrips least 24 100000
+picture 2

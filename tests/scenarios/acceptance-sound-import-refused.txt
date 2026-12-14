@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first; Dietrich 2026-11-27, the SOUND IMPORT's checks, Tao 3: a file from outside is hostile; AvP-docs director/
 # design-dietrich-sound-import-export-map.md section 4). Every WAV dropped on Object Placement is read and checked BEFORE anything is written, against what the
 # game's own reader takes (avpx/3dc/win95/openal_audio.cpp LoadWavFile, openal_shared.h GetALFormat; Rebellion's Psndplat.c LoadWavFromFastFile) and the game's
-# rule for a name from a level (avpx/3dc/level_file_name.h), in Drake's hardened game reader's order and words (game PR 2, drake-wavguard 813164b9:
+# rule for a name from a level (avpx/3dc/level_file_name.h), in Drake's hardened game reader's order and words (game PR 2, drake-wavguard 9f7780c1:
 # wav_chunks.h), the file's own number after them. Each file below differs from a good one in ONE thing (sound-import\make-wavs.js), and each is refused
 # on the status line with its own reason; nothing is written into the level's sound folder.
 # RED on exe-cache/77fb1621.exe (bishop-int: no import): each drop says the WAV "is not a picture the editor takes".

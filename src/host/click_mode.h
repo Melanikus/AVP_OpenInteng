@@ -43,6 +43,10 @@ namespace host
 	// Stops waiting, with nothing done. Gives back true if it was waiting.
 	bool ClickMode_Cancel();
 
+	// The name the wait was started with (commandWords, as ClickMode_Start copied it), for words such as "<name>: given up"; empty when nothing waits.
+	// (Added 2026-12-12 for the AvP port.)
+	const char *ClickMode_CommandName();
+
 	bool ClickMode_Waiting();
 
 	// What was waited for now, or Nothing

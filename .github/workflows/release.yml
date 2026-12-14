@@ -96,13 +96,15 @@ jobs:
   # is pinned to, so nothing is built until AvPx's own Snyk workflow has scanned that very commit in full, passed, and started less than 24
   # hours ago. tools/sca-gate.ps1 says what it proves, and how that run is started (its header, "HOW A RUN GETS ONTO THE PIN"). The draft's job
   # asks the same gate again, just before the draft is made.
+  # AND WHAT'S IN THE WAY AT THE PIN (added 2026-12-06): the editor ships AvPx's code at the pin, its level reader among it, so nothing is built
+  # while AvPx's own RELEASE-BLOCKERS.md at the pin lists anything but "Nothing." (tools/sca-gate.ps1, "AND WHAT'S IN THE WAY AT THE PIN").
   sca:
     name: Check AvPx's library scan of the pin
     needs: check
     runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
     timeout-minutes: 10
     permissions:
-      contents: read   # to read the gate, and which AvPx commit avpx/ is pinned to
+      contents: read   # to read the gate, which AvPx commit avpx/ is pinned to, and AvPx's RELEASE-BLOCKERS.md at it
     steps:
       - name: Check out the gate, its test and this file (nothing else of the repository)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -118,6 +120,16 @@ jobs:
       - name: Check the gate
         shell: pwsh
         run: ./tools/sca-gate-test.ps1
+
+      # The token only reads: the gate asks GitHub two questions (the pin, and AvPx's RELEASE-BLOCKERS.md at it) and changes nothing. A commit's
+      # files never change, so the draft's job doesn't ask this again.
+      - name: Refuse unless AvPx's RELEASE-BLOCKERS.md at the pin says Nothing.
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . ./tools/sca-gate.ps1
+          $null = Assert-AvpxNothingInTheWay -Repository $env:GITHUB_REPOSITORY -Commit $env:GITHUB_SHA
 
       # The token only reads: the gate asks GitHub three questions (the pin, the runs on it, the newest run's jobs) and changes nothing
       - name: Refuse unless AvPx's libraries at the pin were scanned in full, passed, under 24 hours ago

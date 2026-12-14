@@ -53,7 +53,7 @@ static void Check(bool good, std::string const &what)
 // library's own). Each 4 bytes of a list hold 0xA5 and then the list's serial number (1 for the first list made, 2 for the next, and so
 // on), so a number the library's save never set is another number in the second save than in the first, every time. The same bytes in
 // every list, as host_chunk_shape_test's 0xA5, would do the opposite here: both saves would write those same bytes where nothing was set,
-// and (a) would pass on a save that writes numbers it never set (the morph frames' save did, before avpx facfb49c).
+// and (a) would pass on a save that writes numbers it never set (the morph frames' save did, before avpx 45cef3a7).
 
 static uint32_t listsMade = 0;
 
@@ -380,7 +380,7 @@ static std::string BaseName(std::string const &path)
 	return name;
 }
 
-// MORPH FRAMES (found by this test, 2026-11-17; fixed in avpx facfb49c): the library's save of a morph of two or more frames
+// MORPH FRAMES (found by this test, 2026-11-17; fixed in avpx 45cef3a7): the library's save of a morph of two or more frames
 // (Shape_Morphing_Frame_Data_Chunk::prepare_for_output, avpx 3dc/win95/chunk_shape.cpp) wrote 2 numbers a frame after the first that it never
 // set, so two saves of the same level differed there and FRMMORPH had to be skipped on those levels. It now writes the file's own numbers
 // there, so nothing is skipped; tests/host_level_same_test.runargs names the 10 stock levels with such a morph (Sulaco, Sulaco_a, Sulaco_p,

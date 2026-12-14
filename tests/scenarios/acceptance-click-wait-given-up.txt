@@ -1,0 +1,100 @@
+# ACCEPTANCE (2026-12-12; our rule, made in review after the gizmos were hidden while a click is waited for): a click wait is given up by Esc and by any
+# screen change, as by the right button, with nothing changed and the status line saying so. Since no gizmo shows while a click is waited for
+# (acceptance-set-parent-pick-no-gizmo), a wait left behind kept every gizmo hidden until a right click. On the Set Parent map SetParentTrolley.rif, the
+# pick-up Pboost3 at the view's middle: 1. Set Parent's Pick, then Esc: given up, its gizmo back. 2. the Pick, then the screen left and entered again:
+# given up, so a click on the pick-up selects it (it isn't the Pick's) and its gizmo shows. 3. Move rel. to poly (a click-mode wait), then Esc: given
+# up, its gizmo back. 4. Move rel. to poly, then the screen left and entered again: given up, so a click on the pick-up selects it (it opens no
+# distance form). Red on exe-cache/ba35cd58.exe
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-field-has gizmopoints centre ball
+# 1. THE PICK, then Esc
+click-view 0.5 0.5 right
+wait 500
+expect-dialog Object: Pboost3
+click-choice Set Parent (AvPx)...
+wait 500
+click-choice (Pick it in the 3D view)
+wait 500
+state
+expect-field gizmo off
+key Esc
+wait 500
+state
+expect-status Set Parent (AvPx): Pick given up, nothing changed
+expect-field-has gizmopoints centre ball
+picture 1
+# (a right click, then Esc: whatever the part left waiting ends, or the pick-up's menu opens and closes, so the next part starts with nothing waiting)
+click-view 0.5 0.5 right
+wait 500
+key Esc
+wait 400
+# 2. THE PICK, then the screen left and entered again
+click-view 0.5 0.5 right
+wait 500
+click-choice Set Parent (AvPx)...
+wait 500
+click-choice (Pick it in the 3D view)
+wait 500
+state
+expect-field gizmo off
+click-bar Mode > Exit
+wait 800
+state
+click-bar Mode > Object Placement
+wait 800
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 600
+state
+expect-status-not can't be its own parent
+expect-field-has gizmopoints centre ball
+picture 2
+# (a right click, then Esc: whatever the part left waiting ends, or the pick-up's menu opens and closes, so the next part starts with nothing waiting)
+click-view 0.5 0.5 right
+wait 500
+key Esc
+wait 400
+# 3. MOVE REL. TO POLY (a click-mode wait), then Esc
+click-bar Misc > Move rel. to poly
+wait 400
+state
+expect-field gizmo off
+key Esc
+wait 500
+state
+expect-status Move relative to which poly: given up, nothing changed
+expect-field-has gizmopoints centre ball
+picture 3
+# (a right click, then Esc: whatever the part left waiting ends, or the pick-up's menu opens and closes, so the next part starts with nothing waiting)
+click-view 0.5 0.5 right
+wait 500
+key Esc
+wait 400
+# 4. MOVE REL. TO POLY, then the screen left and entered again
+click-bar Misc > Move rel. to poly
+wait 400
+state
+expect-field gizmo off
+click-bar Mode > Exit
+wait 800
+click-bar Mode > Object Placement
+wait 800
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 600
+state
+expect-no-dialog
+expect-field-has gizmopoints centre ball
+picture 4

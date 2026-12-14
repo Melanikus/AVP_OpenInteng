@@ -506,7 +506,10 @@ namespace host
 
 		for (int i = 0; i < 3; i++)
 		{
-			file[i] = (int32_t)floor((double)world[i] / scale);
+			// held to a whole number, as World holds the other way: at a scale under 1 a place far out divides past one (added 2026-12-12)
+			double const value = floor((double)world[i] / scale);
+
+			file[i] = value > 2147483000.0 ? 2147483000 : (value < -2147483000.0 ? -2147483000 : (int32_t)value);
 		}
 	}
 }

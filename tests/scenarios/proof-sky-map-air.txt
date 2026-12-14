@@ -1,0 +1,57 @@
+# PROOF (2026-12-14): A PLANET'S OR A MOON'S AIR OVER ITS FACE in Sky Map's main view, no rim round it (the ask of that day, as the team's
+# lead relayed it: "I want the moon's textures affected by the atmosphere", "let's use a tiled cloud texture", "the alpha doesn't mean
+# "0/show surface" means cleared sky like we see from game"). On the binary map with SODIUM air on its home (BinaryAirSodium, a frozen copy,
+# sha256 7b1b198f...), THE MOON (body 3) has the air and body 4 none: the control on the same map. The pictures are copied beside this run's
+# game's folder first (graphics/AvPx/planets, the game's own, with the clouds' c1 and c4).
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+state
+expect-field-has skywraps c1 512x256; c4 512x256
+camera -800 0 42000 2048
+camera-look 0 0
+wait 1500
+state
+picture 1
+expect-field-has skyballs 3 1 5941 -102 30412 250
+expect-field-has skyballs 4 1 664 144 29422 250
+# THE MOON close from its star's side (SODIUM air, a thin one: 0.85/0.77/0.64 of the ground left through one air): its lit face under the
+# clear sky's yellow, with c1's clouds over it
+camera 5941 -102 29312 0
+camera-look 0 0
+wait 1500
+state
+picture 2
+# the control, body 4 close from its star's side (no air): its colour alone, as before
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 3
+# THICK AIR beside the thin one: body 4 (the ball in the middle of the screen) selected, its settings form's Air set to DUST, the game's
+# thickest (0.49/0.47/0.44 left through one air), the same close look again
+click-win 504 364
+wait 600
+click-win 950 100 right
+wait 300
+click-row 4
+wait 400
+state
+click-combo 2
+wait 300
+click-combo-row DUST
+wait 300
+click-button Ok
+wait 900
+state
+camera 664 144 28322 0
+camera-look 0 0
+wait 1500
+state
+picture 4

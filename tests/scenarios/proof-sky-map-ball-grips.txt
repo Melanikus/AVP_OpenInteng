@@ -1,0 +1,120 @@
+# PROOF (2026-12-14): TWO GRIPS ON THE SELECTED BALL, its axis tilt and (on the home) its time of day; the ask of that day, as the team's lead
+# quoted it: "I would like a gizmo for the planet's own rotation so we can set "time of day" and I would like the planet's own axis inclination
+# too". On the binary map BinaryAirNoneDay (a frozen copy, sha256 bc06e42a...), THE MOON (body 3) is the home; seen from beyond it, it is drawn
+# in front of THE GIANT (its middle 513 256, 18 pixels across half-way, on exe-cache/1d7159a5.exe). Selected, it shows the place's grip (over the
+# map's spot; it was the hour's grip until the ask "Ok we need latitude and logintude gizmo", relayed the same day) and the axis's (the north end of its spin axis), two presses' reach from every other grip; each dragged changes its number
+# (skyhome's longitude and time, skybody's axis), and Ctrl+Z takes it back.
+# The axis is dragged toward the ball: from this camera its lean plane is seen edge-on, so a sideways drag hardly moves it (0 to 26.45 here).
+# Red on exe-cache/1d7159a5.exe: no hour or axis grip, no skyhome.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+camera -800 0 42000 2048
+camera-look 0 0
+wait 1500
+state
+expect-field-has starmarks 3 513 256 18
+# THE MOON selected: its grips, the ball's two among them
+click-win 513 256
+wait 800
+state
+expect-field starselected 3
+expect-field-has skyhandles orbit place
+expect-field-has skyhandles orbit axis
+expect-field-has skyhome 3 latitude
+expect-number skygrips least 24 100000
+picture 1
+# THE PLACE EAST OR WEST: dragged across the ball, the longitude and the local time change; Ctrl+Z takes it back
+remember-field skyhome
+drag-gizmo orbit place 40 0
+state
+expect-status Sky Map: place dragged
+expect-field-changed skyhome
+picture 2
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skyhome
+# THE PLACE NORTH: dragged up over the ball, the latitude changes, and the game's sky in the ground inset follows while the button is still
+# held (its bodies' marks move; skyhome is the record, which changes only when the drag is let go); let go, then Ctrl+Z, both are as they were
+remember-field skyhome
+remember-field insetmarks
+drag-gizmo orbit place 0 -8 hold
+expect-field-has skydrag place: latitude and longitude: latitude
+expect-field-changed insetmarks
+picture 4
+release-gizmo
+wait 600
+state
+expect-status Sky Map: place dragged
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skyhome
+expect-field-same insetmarks
+# THE PLACE'S TWO CIRCLES (added 2026-12-14; the ask of that day, as the team's lead relayed it: "If you pick the gizmo both rotational axis move
+# at the same time, if you highlight click and drag anywhere in the lat or long circles then they move the gizmo only on that axis"): the grip
+# rests where the circle of the map's latitude and its meridian cross; each circle pressed on its line away from the grip moves one number only
+expect-field-has skyhandles orbit parallel
+expect-field-has skyhandles orbit meridian
+# the pointer over each circle (no button held): it is the one a press there takes, drawn yellow
+move-win 553 300
+expect-field skyhover parallel
+move-win 509 319
+expect-field skyhover meridian
+move-win 900 600
+expect-field skyhover none
+# THE LATITUDE'S CIRCLE: dragged, the longitude (the time of day) changes and the latitude stays; the inset follows while it is held
+remember-field skyhome
+remember-field insetmarks
+drag-gizmo orbit parallel 10 0 hold
+expect-field-has skydrag parallel: longitude only: latitude -53,
+expect-field-changed insetmarks
+picture 5
+release-gizmo
+wait 600
+state
+expect-status Sky Map: parallel dragged
+expect-field-changed skyhome
+expect-field-has skyhome 3 latitude -5300 longitude
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skyhome
+# THE MERIDIAN: dragged, the latitude changes and the longitude stays
+remember-field skyhome
+drag-gizmo orbit meridian 0 -10 hold
+expect-field-has skydrag meridian: latitude only:
+expect-field-has skydrag longitude 141.5,
+picture 6
+release-gizmo
+wait 600
+state
+expect-status Sky Map: meridian dragged
+expect-field-changed skyhome
+expect-field-has skyhome longitude 14150
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skyhome
+# THE AXIS: dragged in its plane, the axis tilt changes; Ctrl+Z takes it back
+remember-field skybody
+drag-gizmo orbit axis 0 40
+state
+expect-status Sky Map: axis dragged
+expect-field-changed skybody
+picture 3
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skybody

@@ -34,7 +34,7 @@ Check what your copy says: these files are the source of truth, and this table i
 
 | What | Pinned to | Where the pin lives |
 |---|---|---|
-| The game's code (AvPx) | commit `7ac89c243d51fb0f08e9e577790e634863169504` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
+| The game's code (AvPx) | commit `7509ae662400237b66f92c1c9a8bf51ee925606c` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
 | The compiler (MSVC) | toolset folder 14.51.36231, compiler build 36263 (the third number of `cl.exe`'s and `link.exe`'s version) | `avpx/win32/msvc-pin.props`, installed by `avpx/tools/install-msvc-pin.ps1` |
 | Visual Studio | 2026, MSBuild with the "Desktop development with C++" parts | `win32/VS2026/*.vcxproj` |
 | vcpkg (the library builder) | commit `afa249f12f52ed8a3b919f195495ba8b330288d1` | `avpx/vcpkg.json`, `builtin-baseline` |
@@ -132,7 +132,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
 | `checks.yml`: inteng's menus are what their two files make | `src/host/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
 | `checks.yml`: Every program is built with the one compiler | `tools/check-msvc-pin.js`: every project that ships uses `msvc-pin.props`. |
 | `rebuild-check.yml`: Rebuild a commit's release programs | It rebuilds a release's programs on a fresh machine, with the release's own steps, and records each one's SHA-256. It scans and compares nothing itself: the byte-for-byte comparison with the release's own programs is then run by hand (`node tools/check-binaries.js same`). Its one allowed exception (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
-| `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's full library scan of the pin passed less than 24 hours before (`tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
+| `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's own `RELEASE-BLOCKERS.md` at the pin says `Nothing.`, as AvPx's release needs, and AvPx's full library scan of the pin passed less than 24 hours before (both `tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
 
 ## 5. Safety in the code
 

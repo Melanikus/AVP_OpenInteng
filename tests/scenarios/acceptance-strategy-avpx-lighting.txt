@@ -1,0 +1,33 @@
+# ACCEPTANCE (2026-12-06, asked for: "we would need to show a shaded Open Inteng view on Strategy > Normal to see the effects", then three looks: "We need it for
+# the stars"): AvPx lighting on Strategy Data > Normal (view_toggles.h, AVPX LIGHTING). The editor starts in the look As before, so the screen opens drawn as
+# before. Strategy Data's Level menu has an item for each look: "Lighting: AvPx, all lit" lights the screen per pixel as AvPx lights a level (its lights, its
+# shadows and the level's own sun), the marks drawn after the lights; "Lighting: AvPx, marks unlit" lights it the same, every marked block drawn as before; and
+# "Lighting: as before (unlit)" draws it as before again, the same picture as the first. Temple holds no AvPx data, and every block in its first view is
+# marked, so there marks unlit is the first picture too (acceptance-strategy-lighting-l has a view with nothing marked, where it is all lit). RED on any
+# editor before the three looks: the Level menu has no such items.
+start-args Temple -at 0 0 0 0 0
+pictures off
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 800
+picture 1
+click-bar Level > Lighting: AvPx, all lit
+expect-status Lighting: AvPx, all lit: lit as AvPx lights it
+wait 800
+picture 2
+expect-pixels-changed-since 1 picture 0 0 1008 700 0.5
+click-bar Level > Lighting: AvPx, marks unlit
+expect-status Lighting: AvPx, marks unlit: lit as AvPx lights it
+wait 800
+picture 3
+# every block in this view is marked (all of it is green), so marks unlit draws all of it as before: the first picture again
+expect-pixels-changed-since 2 picture 0 0 1008 700 0.5
+expect-pixels-same-since 1 picture 0 0 1008 700 0.05
+click-bar Level > Lighting: as before (unlit)
+expect-status Lighting: as before (unlit), Strategy Data > Normal is drawn as before
+wait 800
+picture 4
+expect-pixels-changed-since 2 picture 0 0 1008 700 0.5
+expect-pixels-same-since 1 picture 0 0 1008 700 0.05
+state

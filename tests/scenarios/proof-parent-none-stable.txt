@@ -1,0 +1,35 @@
+# A proof (2026-12-09): AvP #430, A PICK-UP WITH NO PARENT: SAVE -> REOPEN -> SAVE IS STABLE, the editor making the storage cube. The map is
+# proof-parent-none-first.txt's save on 8e61bd33 (the disc WPDISC1 made by Create > Predator Pick-up (AvPx)... > Disc, its parent-none link, the disc in
+# the cube), frozen as editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif (sha256 0f37711e99b2d0eb...). Opened again: nothing changes (levelchanged 0),
+# the file reads caged with its one link with no parent. The disc, put back where its link stores it, says on a right click that AvPx alone places it, and
+# looking at it changes nothing. Saved: SAME as the frozen file but for the version counters every save moves on (verify_level_same), still caged, the
+# same link. Saved once more: the two saves SAME.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+verify node -e "const c=require('crypto'),f=require('fs');process.exit(c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex').startsWith('0f37711e99b2d0eb')?0:1)" "C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif"
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif caged 1
+verify verify_parents.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif 1 WPDISC1@none
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit WPDISC1 30 25 1200
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: WPDISC1, AvPx only: placed by AvPx as the level starts
+picture 1
+key Esc
+wait 300
+state
+expect-no-dialog
+expect-field levelchanged 0
+save-copy
+verify verify_level_same.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif {copy}
+verify verify_cage.exe {copy} caged 1
+verify verify_parents.exe {copy} 1 WPDISC1@none
+save-copy
+verify verify_level_same.exe {save1} {save2}
+verify verify_cage.exe {save2} caged 1

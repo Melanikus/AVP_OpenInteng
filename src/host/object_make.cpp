@@ -11,6 +11,7 @@
 
 #include "chunk.hpp"
 #include "chunk_object.hpp"   // Object_Chunk::Max_Index_Num
+#include "chunk_shape.hpp"    // Shape_Header_Chunk::Max_File_Id_Num
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 
 #include "level_file.h"
@@ -19,6 +20,10 @@
 
 namespace host
 {
+	// shape_import.h writes the game's highest shape number again, as it has nothing of the game's in it; here, with both, the two are
+	// checked to be the same when the editor is built (added 2026-12-12 for the AvP port, R-RIF-2)
+	static_assert(kShapeImportMostNumber == Shape_Header_Chunk::Max_File_Id_Num, "shape_import.h's highest shape number is the game's Max_File_Id_Num");
+
 	namespace
 	{
 		typedef std::vector<char> Bytes;
@@ -546,8 +551,42 @@ namespace host
 					highest = each.fileId > highest ? each.fileId : highest;
 				}
 
+				// The shape taken in is numbered one past the highest. The game's loader takes numbers up to Max_File_Id_Num (2^30 - 1) only, so with
+				// the highest there, no number is left. ShapeImport_Build refuses that number too, but its words blame the shape's file; it is the
+				// level that is full, so that is said here (added 2026-12-11 for the AvP port)
+				if (highest >= Shape_Header_Chunk::Max_File_Id_Num)
+				{
+					if (importWhy)
+					{
+						*importWhy = "a shape of the level already has the highest number the game takes (" + std::to_string(Shape_Header_Chunk::Max_File_Id_Num) +
+							"), so none is left for a new one";
+					}
+
+					return ObjectMakeResult::TooManyObjects;
+				}
+
 				std::vector<char> chunk;
 				std::string why;
+
+				// A PACKED SHAPE FILE (REBCRIF1: the game ships its avp_huds models so, Disk.RIF among them; added 2026-12-09 for AvP #430): unpacked by the level
+				// open path's own reader (level_file.h LevelFile_Unpack: the game's checked decoder, the unpacked size asked first and held to
+				// kShapeImportMostUnpackedBytes, the file exactly its package: the decoder's own rule), then built as a plain one
+				if (step == ShapeImportResult::Done)
+				{
+					std::vector<char> unpacked;
+					LevelUnpackResult const unpack = LevelFile_Unpack(rif, kShapeImportMostUnpackedBytes, &unpacked);
+
+					if (unpack == LevelUnpackResult::Done)
+					{
+						rif.swap(unpacked);
+					}
+					else if (unpack != LevelUnpackResult::NotPacked)
+					{
+						step = ShapeImportResult::BadFile;
+						why = std::string("the shape's file is packed (REBCRIF1), but ") + (unpack == LevelUnpackResult::BadSize ? "the size it says it unpacks to isn't "
+							"a shape file's" : "the file isn't exactly its package, or its packing doesn't decode safely and completely");
+					}
+				}
 
 				if (step == ShapeImportResult::Done)
 				{
@@ -836,6 +875,45 @@ namespace host
 		}
 
 		return "the object couldn't be made";
+	}
+
+	bool ObjectMake_NextShapeNumber(OpenLevelFile *file, int32_t *number, std::string *why)
+	{
+		Bytes image;
+		LevelInfo info;
+
+		if (!file || !file->BuildLevel(image) || !ReadLevel(image, &info))
+		{
+			if (why)
+			{
+				*why = "the level couldn't be put together from its bytes, or read";
+			}
+
+			return false;
+		}
+
+		int32_t highest = -1;
+
+		for (ShapeInfo const &each : info.shapes)
+		{
+			highest = each.fileId > highest ? each.fileId : highest;
+		}
+
+		// none past the game's loader's highest, Max_File_Id_Num (2^30 - 1): a shape numbered more is refused with its whole level (added 2026-12-11
+		// for the AvP port)
+		if (highest >= Shape_Header_Chunk::Max_File_Id_Num)
+		{
+			if (why)
+			{
+				*why = "a shape of the level already has the highest number the game takes (" + std::to_string(Shape_Header_Chunk::Max_File_Id_Num) +
+					"), so none is left for a new one";
+			}
+
+			return false;
+		}
+
+		*number = highest + 1;
+		return true;
 	}
 
 	// FUN_004de070 (out\menu-reads-12.txt, the function at 004de070): the usual turn from a matrix. M[r][c] = whole number (3 r + c) / 65536

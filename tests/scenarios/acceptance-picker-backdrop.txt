@@ -24,7 +24,7 @@ picture 1
 # ---- the picker open, every tile tried and the shapes turning live
 item 0x32
 expect-field-has picker open
-wait-field picker drawn 22 20000
+wait-field picker drawn 25 20000
 expect-field-has picker failed 1
 expect-field-has pickertiles pulam_cut: the game's shape_rifs; can't be drawn:
 wait-field pickerpanedraw live 1 20000
@@ -34,8 +34,11 @@ expect-tile-drawn pulam
 expect-tile-drawn timdesk
 
 # ---- each tile on its box: a folder's file, the level's own shape, and the one that can't be drawn, all alike
+# (the level's own shape measured is Mine, on the first row: since the Predator's 3 pick-ups came first (AvP #430) timdesk is on the second, where the level behind it is too
+# dark to measure; and the Predator's disc, a tile of the game's avp_huds)
 expect-tile-backdrop pulam 1 0.35 0.65
-expect-tile-backdrop timdesk 1 0.35 0.65
+expect-tile-backdrop Mine 1 0.35 0.65
+expect-tile-backdrop WPDISC 1 0.35 0.65
 expect-tile-backdrop pulam_cut 1 0.35 0.65
 
 # ---- closed again: nothing of it is left over the level
