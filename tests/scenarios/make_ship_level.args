@@ -6,3 +6,4 @@ src/host/avpx_data.cpp
 avpx/3dc/avp/avpx_data_rules.cpp
 src/host/avpx_water.cpp
 src/host/avpx_rain.cpp
+avpx/3dc/win95/huffman.cpp

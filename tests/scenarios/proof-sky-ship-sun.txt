@@ -20,7 +20,7 @@ key Home
 wait 1500
 state
 expect-field-has gamesun THE RED GIANT
-click-in skyshipboxes Testship
+click-in skyshipboxes Testship twice
 wait 500
 expect-field-has skyshipselected Testship
 click-in skyshipboxes Testship right

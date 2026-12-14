@@ -1,7 +1,7 @@
 // make_ship_level.cpp: a scene's level with a ship in its sky. Written 2026-12-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
-// USE: make_ship_level <out .rif> <a level with a star system, unpacked> [<body number>]
+// USE: make_ship_level <out .rif> <a level with a star system, packed or not> [<body number> [home]]
 // Takes the level's AvPx records as they are and adds one AVPXSHIP going round its first planet: a small wedge made here (so no file of
 // anybody's is needed), 360 m long, with a striped picture. Prints the planet it chose. Exit 0 only when the level was written.
 // With a body number: the ship goes round that body instead, and is a copy of the level's first ship when it has one.
@@ -14,7 +14,14 @@
 #include <vector>
 
 #include "avpx_data.h"
+#include "huffman.hpp"       // the game's own unpacking of a level (a level the editor saved is packed)
 #include "ship_record.h"
+
+// The game's memory call, which its unpacker (huffman.cpp, built in beside this) names
+extern "C" void *AllocMem(size_t size)
+{
+	return malloc(size);
+}
 
 static bool ReadAll(char const *path, std::vector<char> *bytes)
 {
@@ -78,7 +85,33 @@ int main(int argc, char **argv)
 	std::vector<char> image, made;
 	host::AvpxBlock block;
 
-	if (argc < 3 || !ReadAll(argv[2], &image) || !host::AvpxData_FromImage(image, &block) || block.damaged || block.containers != 1)
+	// A PACKED LEVEL (REBCRIF1, as a level the editor saved is) is unpacked first, by the game's own unpacker, as verify_star_system does: which refuses one it
+	// can't unpack safely and wholly. The size its heading gives is asked first: at least a chunk's heading, at most 256 MB
+	bool const readIt = argc >= 3 && ReadAll(argv[2], &image);
+
+	if (readIt && image.size() >= 8 && memcmp(image.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0)
+	{
+		int unpackedBytes = 0;
+
+		if (image.size() >= sizeof(HuffmanPackage))
+		{
+			memcpy(&unpackedBytes, image.data() + offsetof(HuffmanPackage, UncompressedDataSize), sizeof(unpackedBytes));
+		}
+
+		char *const unpacked = (image.size() >= sizeof(HuffmanPackage) && unpackedBytes >= 12 && unpackedBytes <= 256 * 1024 * 1024) ?
+			HuffmanDecompressChecked((HuffmanPackage const *)image.data(), (int)image.size()) : nullptr;
+
+		if (!unpacked)
+		{
+			printf("make_ship_level: the source level is packed and the game's unpacker refuses it\n");
+			return 1;
+		}
+
+		image.assign(unpacked, unpacked + unpackedBytes);
+		free(unpacked);
+	}
+
+	if (!readIt || !host::AvpxData_FromImage(image, &block) || block.damaged || block.containers != 1)
 	{
 		printf("make_ship_level: the source level can't be read, or holds no one AVPXDATA\n");
 		return 1;
@@ -148,6 +181,7 @@ int main(int argc, char **argv)
 	}
 
 	ship.parent = parent;
+	ship.home = (argc > 4 && strcmp(argv[4], "home") == 0) ? 1 : 0;   // a fourth word, home: the ship is the home (ship_record.h, layout 2)
 	memcpy(ship.parentName, system.bodies[parent].name, sizeof(ship.parentName));
 	ship.closestKm = ship.farthestKm = system.bodies[parent].sizeKm / 2 + system.bodies[parent].sizeKm / 4 + 10;
 
