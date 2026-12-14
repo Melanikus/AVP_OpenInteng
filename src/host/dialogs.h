@@ -87,4 +87,8 @@ namespace host
 	// The open FORM's part number `index` (in its spec's order): its box in the screen's pixels; false when no form is open or it has no such part (the FMV preview plays in one;
 	// Dietrich 11-18)
 	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out);
+
+	// An open form's label (the part's place in the form's widgets) given other words: false when no form is open, or that part is not a label. For a window that
+	// keeps time (sky_clock_window.h), once a frame
+	bool Dialogs_SetFormLabel(size_t index, std::string const &words);
 }

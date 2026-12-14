@@ -20,7 +20,11 @@
 #    (24 steps) where the arc and its hatch are in the box: 0.65 to 0.85; at moments with no arc there 0.47 to 0.50. GREEN with 40 steps:
 #    0.36 to 0.44 (dev 03c95868 0.36). It was the plain change from a pixel to the next, at most 2, but that moves with how bright and busy
 #    the box is at the moment (dev 03c95868: 2.32, red; 4b4854dc green), so it gave a different answer from run to run.
-#    Then two more pictures a second apart, to see it move.
+#    THE MOMENT IS HELD (2026-12-14): the curtains, and the night clouds under them, drift by the machine's own clock, so the measure moved
+#    with the moment the picture was taken (0.61 to 1.40 over runs of the same build). sky-drift-ms 0 draws them as at 0 ms of that clock,
+#    the same every run (two runs at each of 11 moments: each moment within 0.06 of itself): 0 ms reads 0.93 curtains, 0.157 violet, 0.37
+#    hatch. Over the 11 moments the curtains read 0.61 to 1.05; at 450000 ms 0.61, where the oval lies low and long along the horizon.
+#    Then the drifts let go (sky-drift-ms -1) and two more pictures a second apart, to see it move.
 # 2. At the equator, the same longitude: no oval is in sight (it is under the horizon there), so none of the strip is that violet.
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
@@ -59,10 +63,13 @@ wait 1500
 state
 expect-status latitude 60, longitude 116.5
 expect-field-has groundinset aimed STAR 1
+sky-drift-ms 0
+wait 600
 picture 1
 expect-colour picture 1170 218 598 52 30243f 0.05 16
 expect-curtains picture 1170 222 596 58 3 0.7
 expect-hatch picture 1170 222 297 58 0.55
+sky-drift-ms -1
 wait 1000
 picture 3
 wait 1000

@@ -1,7 +1,7 @@
 # PROOF (2026-12-14): A PLANET'S OR A MOON'S MAGNETIC FIELD, ON OR OFF (star system layout 5; avpx 3dc/star_system.h, aurora_sums.h HasField).
 # Asked that day: "We need to turn on "magnetic field" on planets and moons (right now all planets must have auroras) and magnetic field
 # strenght", and for what a body starts with, saved maps too: "On for spinning bodies with air". His level as he saved it at 05:12:50 (Als-dm,
-# sha256 2b978b06..., layout 3): its home, PLANET 2, spins and has the air N2-AURORA, so opened (updated to layout 5 in memory) its field is on.
+# sha256 2b978b06..., layout 3): its home, PLANET 2, spins and has the air N2-AURORA, so opened (updated to the newest layout in memory) its field is on.
 # Measured at latitude 60, longitude 116.5, its night side, in the ground view's strip of sky: with an aurora at most 0.6 of it is black
 # night (within 16 of 000000), without one at least 0.9 is, and at most a hundredth is violet (within 16 of 3d3450). Only on or off is
 # measured here, not the aurora's shape. (Re-measured 2026-12-14 when the clouds were made to take the sky's colour, dark at night. Till

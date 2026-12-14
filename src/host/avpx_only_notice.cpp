@@ -41,7 +41,7 @@ namespace host
 
 	AvpxOnlyTool AvpxOnlyNotice_ToolOf(IntengWork work, int32_t command)
 	{
-		if (work == IntengWork::SkyMapEnter || (work == IntengWork::SkyMap && command == kSkyMapSunCommand))
+		if (work == IntengWork::SkyMapEnter || work == IntengWork::SkyClock || (work == IntengWork::SkyMap && command == kSkyMapSunCommand))
 		{
 			return AvpxOnlyTool::SkyMap;
 		}

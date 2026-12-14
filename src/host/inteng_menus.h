@@ -177,6 +177,7 @@ namespace host
 		Waterfall,        // Object Placement's Create, Waterfall (AvPx) (the owner's addition 11-29): a waterfall made ahead of the view, sized with the mouse (waterfall_gizmo.h)
 		WaterOptions,     // Object Placement's Water Options (AvPx), Water Options... (the owner's addition 12-01): the water's window (water_options.h)
 		PredatorPickup,   // Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430, 12-09): a Predator weapon pick-up AvPx alone places (avpx_parents.h, parent none)
+		SkyClock,         // the lit and textured modes' AvPx Sky Map, Play the sky... (added 12-14): the sky's clock window (sky_clock_window.h)
 	};
 
 	struct IntengItem

@@ -72,6 +72,21 @@ namespace host
 	char const *StarProof_ClockToHundredths(int hundredthsOn);
 	std::string StarProof_ClockSpeed();
 
+	// THE SIM OUTSIDE SKY MAP (the ask of 2026-12-14: "On the other modes I want an AvPx Sky Map entry, it just opens a modal with a play button and speed (how
+	// many seconds per real second) and reset"). The same clock, the game's own (SunLight_SystemClockNow), moved by the same frame step (PlayTheClock) as P and
+	// O move it on Sky Map; StarProof_Frame, called once a frame on every screen, steps it in all of them, so the clock plays wherever the sky is shown.
+	// Whether the level's star system is read (a clock to play)
+	bool StarProof_ClockKnown();
+
+	// Whether the clock is being played, and how fast it is: in sim seconds a real second (1 is the real pace), as the speed's keys or StarProof_ClockPlayAt set it
+	bool StarProof_ClockPlaying();
+	double StarProof_ClockSecondsASecond();
+
+	// Played forward at the speed typed, in sim seconds a real second (HOSTILE INPUT: a number under 1 or over the fastest speed, 100,000 hours a second, is
+	// refused in words and nothing changes). Gives back the status line's words
+	char const *StarProof_ClockPlayAt(double secondsASecond);
+
+
 	// HOME's words on the screen beside its body ("HOME: <name>", and ", behind <name>" when a nearer ball covers it there), and where (x, y in the
 	// view's pixels); "" when it isn't drawn
 	std::string StarProof_HomeLabel(int32_t viewWidth, int32_t viewHeight, int *x, int *y);
@@ -149,4 +164,8 @@ namespace host
 	// stops driving, and Sky Map is drawn as it was before the orbit camera came: at the system's true scale round its middle, seen from where the
 	// scene put the fly camera. So a scene placed that way sees what it was placed on. The next entry to Sky Map gives the camera back to the orbit
 	void StarProof_HarnessCameraHold();
+
+	// A TEST SCENE'S OWN ZOOM (the harness's "sky-distance", kHarnessSkyDistance): the orbit camera that many kilometres from what it goes round, held to its
+	// limits. Gives back the distance it now has, 0 when the orbit camera isn't driving
+	double StarProof_HarnessCameraDistance(double km);
 }

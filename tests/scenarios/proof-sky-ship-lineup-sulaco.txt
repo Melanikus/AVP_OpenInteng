@@ -1,0 +1,72 @@
+# A proof (2026-12-14): LINING UP THE ROOMS WITH THE HOME SHIP'S HULL, on the Sulaco. Asked that day: "We enter a mode where we can zoom the
+# ship shape much further and then we have an option to align the map's entire set of modules to the ship's hull (the modules will be so small
+# it'll be impossible to do it without this method) note we don't need ultra fine gimblas here, all avp maps and geometry/walls faces cardinal
+# positions, we just need really to "rotate" the modules to match the ship's orientation".
+# The level is a COPY: the Sulaco level as the editor last wrote it (avp_rifs/OpenedByEditor/View/Sulaco.rif, which has no AvPx records), with
+# the star system and the Sulaco ship record of an Als-dm copy (sha256 8fd1ca20...) added as its AVPXDATA, and nothing else changed.
+# The Sulaco is made the home, then Line up the rooms: picture 1 the whole hull, see-through (all 6495 of its triangles, from every side: asked
+# 2026-12-14, "make the ship 2x larger than the map and transparent"), the level's rooms in green; picture 2 nearer (A held); picture 3 after a
+# quarter turn about the ship's up; picture 4 after the ship is sized to fit the rooms, twice their length (the rooms are 541 m long, the model
+# 343 m: 3.15 times; the camera steps back with it, so the hull keeps its size on the screen); picture 5 after the rooms are centred in the hull (their box middle was 86 m from the hull's).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-home/SulacoHome-4794d78a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-home/SulacoHome-4794d78a.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+# PLANET 2, the Sulaco's parent, then the Sulaco
+double-view 0.6160 0.4273
+wait 2500
+state
+click-in skyshipboxes Sulaco twice
+wait 1500
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-field-has skyshiphome Sulaco
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 10
+wait 2500
+state
+expect-status lining up the rooms with Sulaco
+expect-field-has skylineup Sulaco roll 0.00 pitch 0.00 yaw 0.00
+expect-field-has skylineup hull 6495 of 6495
+picture 1
+hold A 2500
+wait 1000
+state
+picture 2
+click-view 0.5 0.5 right
+wait 300
+click-popup 1
+wait 1500
+state
+expect-field-has skylineup yaw 90.00
+picture 3
+click-view 0.5 0.5 right
+wait 300
+click-popup 4
+wait 1500
+state
+expect-status the ship sized to fit the rooms
+expect-field-has skylineup yaw 90.00
+expect-field-has skylineup size 3.15
+expect-field-has skylineup hull 6495 of 6495
+picture 4
+# the rooms sat beside the hull, their box middle 86 m from the hull's: centred in it
+expect-field-has skylineup off 86 m
+click-view 0.5 0.5 right
+wait 300
+click-popup 5
+wait 1500
+expect-status the rooms centred in the hull
+expect-field-has skylineup off 0 m
+wait 500
+picture 5

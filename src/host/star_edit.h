@@ -108,6 +108,10 @@ namespace host
 	// while it is on
 	StarEditDone StarEdit_SetField(StarSystem::System const &system, int body, bool on, std::string const &strengthText);
 
+	// A planet's or a moon's cloud strength (star system layout 6, StarSystem::kCloudsAsNow): typed as a whole number, 0 to
+	// StarSystem::kMostCloudStrength, digits only. Refused in words for any other body, or for anything else typed
+	StarEditDone StarEdit_SetClouds(StarSystem::System const &system, int body, std::string const &strengthText);
+
 	// The system as it is written into the level: each tidally locked body's day its turn again, after any change that re-timed its turn
 	StarSystem::System StarEdit_LockedDays(StarSystem::System system);
 

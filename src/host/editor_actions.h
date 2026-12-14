@@ -97,6 +97,7 @@ struct EditorHostState
 	bool waterSurface;         // true: Object Placement's Create, Water Surface (AvPx) (water_gizmo.h WaterGizmo_Create: a surface made ahead of the view)
 	bool waterfall;           // true: Object Placement's Create, Waterfall (AvPx) (waterfall_gizmo.h WaterfallGizmo_Create: a sheet made ahead of the view)
 	bool waterOptions;        // true: Object Placement's Water Options (AvPx), Water Options... (water_options.h WaterOptions_Open: the water's window)
+	bool skyClock;            // true: AvPx Sky Map, Play the sky... (sky_clock_window.h SkyClockWindow_Open: the sky's clock, in the modes that show the sky)
 	bool predatorPickup;      // true: Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430: the weapon's list, then the pick-up made at the view)
 	bool exportMap;            // true: Construction's File, Export map... (export_map.h ExportMap_Run: the open level's tree, to paste at the AvP root)
 	int32_t fixTears;          // Construction, Miscellaneous, Fix tears: 1 = the two selected objects (0x5a), 2 = all (0x5b)

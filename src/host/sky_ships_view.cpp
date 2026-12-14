@@ -186,6 +186,7 @@ namespace
 
 	std::vector<DrawnShip> drawnShips;
 	int shipSelected = -1;   // its place in Ships(), -1 for none
+	bool liningUp = false;   // lining up the rooms with the home ship's hull (SkyShips_LiningUp)
 
 	int32_t Whole(double value)
 	{
@@ -258,6 +259,7 @@ namespace
 		if (open != readFor)
 		{
 			shipSelected = -1;   // another level: its ships are others
+			liningUp = false;
 		}
 
 		readFor = open;
@@ -748,27 +750,33 @@ namespace
 	void GripDrag(int selected, int32_t x, int32_t y, std::string *words);
 	void GripRelease(host::StarEditHost const &editor, std::string *words);
 
-	// The selected ship's record, or false
-	bool SelectedRecord(size_t *record, ShipRecord::Ship *ship)
+	// The record of the ship at this place among the level's ships, or false
+	bool RecordOfShip(int place, size_t *record, ShipRecord::Ship *ship)
 	{
 		host::AvpxBlock block;
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-		if (shipSelected < 0 || !open || host::AvpxData_Read(open, &block) != host::AvpxDataResult::Done || block.damaged)
+		if (place < 0 || !open || host::AvpxData_Read(open, &block) != host::AvpxDataResult::Done || block.damaged)
 		{
 			return false;
 		}
 
 		std::vector<std::pair<size_t, ShipRecord::Ship> > ships = ShipRecords(block);
 
-		if ((size_t)shipSelected >= ships.size())
+		if ((size_t)place >= ships.size())
 		{
 			return false;
 		}
 
-		*record = ships[(size_t)shipSelected].first;
-		*ship = std::move(ships[(size_t)shipSelected].second);
+		*record = ships[(size_t)place].first;
+		*ship = std::move(ships[(size_t)place].second);
 		return true;
+	}
+
+	// The selected ship's record, or false
+	bool SelectedRecord(size_t *record, ShipRecord::Ship *ship)
+	{
+		return RecordOfShip(shipSelected, record, ship);
 	}
 
 	std::string OrbitWords(ShipRecord::Ship const &ship)
@@ -1021,6 +1029,11 @@ int host::SkyShips_At(PickCamera const &camera, double x, double y, double *ahea
 	int taken = -1;
 	double best = 0.0;
 
+	if (liningUp)
+	{
+		return -1;   // no icons are drawn: the hull is
+	}
+
 	for (size_t i = 0; i < drawnShips.size(); i++)
 	{
 		double px = 0.0, py = 0.0, front = 0.0;
@@ -1135,7 +1148,7 @@ bool host::SkyShips_RingPress(PickCamera const &camera, int32_t x, int32_t y, st
 {
 	int const selected = SkyShips_Selected();
 
-	if (selected < 0 || ringHeld >= 0 || gripHeld != SkyHandle::None)
+	if (selected < 0 || ringHeld >= 0 || gripHeld != SkyHandle::None || liningUp)
 	{
 		return false;
 	}
@@ -1250,7 +1263,7 @@ bool host::SkyShips_BodyPress(PickCamera const &camera, int32_t x, int32_t y, st
 	int const selected = SkyShips_Selected();
 	AvpxBlock block;
 
-	if (selected < 0 || ringHeld >= 0 || gripHeld != SkyHandle::None || !ReadLevel(&block, &gripSystem))
+	if (selected < 0 || ringHeld >= 0 || gripHeld != SkyHandle::None || liningUp || !ReadLevel(&block, &gripSystem))
 	{
 		return false;
 	}
@@ -1690,6 +1703,36 @@ void host::SkyShips_Add(std::string const &folderSetting, std::string const &gam
 	});
 }
 
+namespace
+{
+	// THE HULL'S COLOUR over triangle t (its first corner's place in ship.corners): its picture's colour, the mean of its corners, its edges' middles
+	// and its middle. Most triangles on the orbits are smaller than a pixel, and one texel each made the hull a grain of noise
+	void HullColour(ShipRecord::Ship const &ship, size_t t, int colour[3])
+	{
+		static int const kShares[7][3] = { { 4, 1, 1 }, { 1, 4, 1 }, { 1, 1, 4 }, { 3, 3, 0 }, { 0, 3, 3 }, { 3, 0, 3 }, { 2, 2, 2 } };   // of 6
+
+		colour[0] = colour[1] = colour[2] = 0;
+
+		for (auto const &share : kShares)
+		{
+			int const u = (share[0] * ship.places[t * 2] + share[1] * ship.places[t * 2 + 2] + share[2] * ship.places[t * 2 + 4]) / 96;
+			int const v = (share[0] * ship.places[t * 2 + 1] + share[1] * ship.places[t * 2 + 3] + share[2] * ship.places[t * 2 + 5]) / 96;
+			int const x = ((u % ship.width) + ship.width) % ship.width, y = ((v % ship.height) + ship.height) % ship.height;
+			uint8_t const *const texel = &ship.palette[(size_t)ship.pixels[(size_t)y * ship.width + x] * 3];
+
+			for (int k = 0; k < 3; k++)
+			{
+				colour[k] += texel[k];
+			}
+		}
+
+		for (int k = 0; k < 3; k++)
+		{
+			colour[k] /= 7;
+		}
+	}
+}
+
 void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOrbitLook const &look, std::vector<StarOrbitMark> const &marks,
                          std::vector<TrackLine> *lines, std::vector<LevelViewTriangle> *triangles)
 {
@@ -1703,9 +1746,50 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 
 	drawnShips.assign(Ships().size(), DrawnShip());
 
+	// THE SHIPS IN THEIR OWN TEXTURES (2026-12-14, relayed: "Also no textures ?", then "in 4"): each ship's picture goes to the renderer as picture number
+	// its place in Ships() (LevelView_SetPicture; sent to the card only when it changes), and its triangles wear it, pixel by pixel. Its colours are lifted
+	// toward white as the one colour of a triangle was (a dark hull in a few pixels is lost against its orbit line), and the light is the triangle's
+	std::string pictured;   // the state line's skyshippictures
+	static size_t picturesGiven = 0;   // how many numbers the last frame gave: the ones past the ships now are taken away
+	static std::vector<uint32_t> argb;
+
+	for (size_t number = Ships().size(); number < picturesGiven && number < (size_t)kLevelViewMostPictures; number++)
+	{
+		LevelView_SetPicture((int32_t)number, nullptr, 0, 0);
+	}
+
+	picturesGiven = Ships().size();
+
 	for (size_t number = 0; number < Ships().size(); number++)
 	{
 		ShipRecord::Ship const &ship = Ships()[number];
+		// its picture: each pixel's colour number through its palette, lifted (the record's reader has checked every number is in the palette and the sizes)
+		bool hasPicture = false;
+
+		if (number < (size_t)kLevelViewMostPictures && ship.width > 0 && ship.height > 0 && ship.pixels.size() == (size_t)ship.width * ship.height
+			&& ship.palette.size() == (size_t)ShipRecord::kPaletteBytes)
+		{
+			argb.resize(ship.pixels.size());
+
+			for (size_t i = 0; i < ship.pixels.size(); i++)
+			{
+				uint8_t const *const colour = &ship.palette[(size_t)ship.pixels[i] * 3];
+				auto lift = [](uint8_t part) { return (uint32_t)(80 + (int)part * 175 / 255); };
+
+				argb[i] = 0xFF000000u | lift(colour[0]) << 16 | lift(colour[1]) << 8 | lift(colour[2]);
+			}
+
+			hasPicture = LevelView_SetPicture((int32_t)number, argb.data(), ship.width, ship.height);
+		}
+		else if (number < (size_t)kLevelViewMostPictures)
+		{
+			LevelView_SetPicture((int32_t)number, nullptr, 0, 0);
+		}
+
+		if (hasPicture)
+		{
+			pictured += (pictured.empty() ? "" : "; ") + SaidName(ship.name, sizeof(ship.name)) + " " + std::to_string((long long)ship.width) + "x" + std::to_string((long long)ship.height);
+		}
 		StarOrbitMark const *parent = nullptr;
 
 		for (StarOrbitMark const &mark : marks)
@@ -1828,7 +1912,7 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 		}
 
 		double const half = away * pixels / 2.0 / focal;
-		double const perStep = radiusMm > 0.0 ? half * ship.stepMm / radiusMm : 0.0;
+		double const perStep = radiusMm > 0.0 ? half * ShipRecord::MmPerStep(ship) / radiusMm : 0.0;
 
 		// for a press and the selected one's box (SkyShips_At, SkyShips_SelectedMark)
 		DrawnShip &drawn = drawnShips[number];
@@ -2011,28 +2095,8 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 			double const facingStar = length > 0.0 ? turned * (normal[0] * light[0] + normal[1] * light[1] + normal[2] * light[2]) / length : 0.0;
 			double const shade = SkyMapBalls_Light((float)facingStar, (float)toEye);
 
-			// its picture's colour over the triangle: the mean of its corners, its edges' middles and its middle. Most triangles here are smaller
-			// than a pixel, and one texel each made the hull a grain of noise
-			int colour[3] = { 0, 0, 0 };
-			static int const kShares[7][3] = { { 4, 1, 1 }, { 1, 4, 1 }, { 1, 1, 4 }, { 3, 3, 0 }, { 0, 3, 3 }, { 3, 0, 3 }, { 2, 2, 2 } };   // of 6
-
-			for (auto const &share : kShares)
-			{
-				int const u = (share[0] * ship.places[t * 2] + share[1] * ship.places[t * 2 + 2] + share[2] * ship.places[t * 2 + 4]) / 96;
-				int const v = (share[0] * ship.places[t * 2 + 1] + share[1] * ship.places[t * 2 + 3] + share[2] * ship.places[t * 2 + 5]) / 96;
-				int const x = ((u % ship.width) + ship.width) % ship.width, y = ((v % ship.height) + ship.height) % ship.height;
-				uint8_t const *const texel = &ship.palette[(size_t)ship.pixels[(size_t)y * ship.width + x] * 3];
-
-				for (int k = 0; k < 3; k++)
-				{
-					colour[k] += texel[k];
-				}
-			}
-
-			for (int &part : colour)
-			{
-				part /= 7;
-			}
+			int colour[3];
+			HullColour(ship, t, colour);
 
 			LevelViewTriangle triangle = {};
 			triangle.group = kLevelViewSolidGroup;   // depth written: the ship hides its own far side
@@ -2042,6 +2106,24 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 				triangle.a[k] = whole(a[k]);
 				triangle.b[k] = whole(b[k]);
 				triangle.c[k] = whole(c[k]);
+			}
+
+			// with its picture: the corners' places on it (sixteenths of a texel, over the picture's size), and the triangle's colour is only the light, as on a ball
+			if (hasPicture)
+			{
+				triangle.picture = (int32_t)number;
+
+				for (int k = 0; k < 3; k++)
+				{
+					triangle.u[k] = (float)ship.places[t * 2 + (size_t)k * 2] / (16.0f * (float)ship.width);
+					triangle.v[k] = (float)ship.places[t * 2 + (size_t)k * 2 + 1] / (16.0f * (float)ship.height);
+				}
+
+				auto light = [shade, &lampColour](int channel) { return (uint32_t)std::min(255.0, std::max(0.0, shade * lampColour[channel])); };
+
+				triangle.colour = 0xFF000000u | light(0) << 16 | light(1) << 8 | light(2);
+				triangles->push_back(triangle);
+				continue;
 			}
 
 			// its own colour lifted toward white (a dark hull in a few pixels is lost against its orbit line), then the light as on a ball
@@ -2055,5 +2137,519 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 	}
 
 	StateLine_Add("skyshipsdrawn", std::to_string((long long)Ships().size()) + " triangles " + std::to_string((long long)triangles->size()));
+	StateLine_Add("skyshippictures", pictured.empty() ? "none" : pictured);   // the ships drawn in their own pictures, and each picture's size
 	StateLine_Add("skyshipsizes", sizes);
+}
+
+// LINING UP THE ROOMS (sky_ships_view.h)
+namespace
+{
+	uint32_t const kRoomLineColour = 0xFF40FF40u;   // the rooms, green as an object's own shape in the three views
+	size_t const kLineUpMostRoomLines = 400000;     // of the world lines' 524288 (level_view.h kLevelViewWorldLinesMax)
+	double const kLineUpPull = 400000.0;            // the picture is pulled toward the eye, whole, to keep its farthest point this near (past the far plane)
+	double const kLineUpLeastRadius = 1000.0;       // a hull's radius is taken as at least this many millimetres, for the camera's limits
+	double const kLineUpFitTimes = 2.0;             // "Size the ship to fit the rooms": the hull this many times as long as the rooms (asked 2026-12-14)
+	uint32_t const kLineUpHullAlpha = 0x50;        // how much of the see-through hull's own colour each of its triangles gives, of 255 (ours, picked for the look)
+
+	// the rooms' lines in the level's places, and their box: read again when the level's bytes change
+	std::vector<host::TrackLine> roomLines;
+	bool roomBoxKnown = false;
+	int32_t roomMins[3] = {}, roomMaxs[3] = {};
+	OpenLevelFile const *roomLinesFor = nullptr;
+	unsigned roomLinesAt = 0;
+
+	void ReadRoomLines()
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+		if (open == roomLinesFor && open && open->Generation() == roomLinesAt)
+		{
+			return;
+		}
+
+		roomLines.clear();
+		LevelView_RoomLines(kRoomLineColour, kLineUpMostRoomLines, &roomLines);
+		roomBoxKnown = LevelView_LevelBox(roomMins, roomMaxs);
+		roomLinesFor = open;
+		roomLinesAt = open ? open->Generation() : 0;
+	}
+
+	// the middle of the hull's box, in the model's millimetres at its size (its points as drawn): halfway between its least and its most
+	// point along each axis
+	ShipRecord::Point HullMiddle(ShipRecord::Ship const &ship)
+	{
+		double least[3] = { 0.0, 0.0, 0.0 }, most[3] = { 0.0, 0.0, 0.0 };
+
+		for (size_t i = 0; i < ship.points.size(); i++)
+		{
+			double const at = (double)ship.points[i];
+			size_t const k = i % 3;
+			least[k] = i < 3 ? at : std::min(least[k], at);
+			most[k] = i < 3 ? at : std::max(most[k], at);
+		}
+
+		double const mm = ShipRecord::MmPerStep(ship);
+
+		return { (least[0] + most[0]) / 2.0 * mm, (least[1] + most[1]) / 2.0 * mm, (least[2] + most[2]) / 2.0 * mm };
+	}
+
+	// the middle of the rooms' box in the model's millimetres, as the record turns and moves them (the level's box must be known)
+	ShipRecord::Point RoomsMiddle(ShipRecord::Ship const &ship)
+	{
+		return ShipRecord::RoomsToModel(ship, { ((double)roomMins[0] + roomMaxs[0]) / 2.0, ((double)roomMins[1] + roomMaxs[1]) / 2.0,
+			((double)roomMins[2] + roomMaxs[2]) / 2.0 });
+	}
+
+	// how far the rooms' middle is from the hull's, in millimetres
+	double RoomsOffHull(ShipRecord::Ship const &ship)
+	{
+		ShipRecord::Point const rooms = RoomsMiddle(ship), hull = HullMiddle(ship);
+		double const dx = rooms.x - hull.x, dy = rooms.y - hull.y, dz = rooms.z - hull.z;
+
+		return sqrt(dx * dx + dy * dy + dz * dz);
+	}
+
+	// the home ship while lining up, else null
+	ShipRecord::Ship const *LineUpShip()
+	{
+		int const home = liningUp ? ShipRecord::HomeIndex(Ships()) : -1;
+
+		return home >= 0 ? &Ships()[(size_t)home] : nullptr;
+	}
+
+	// a point of the model (millimetres) in the mode's space
+	ShipRecord::Point InSpace(ShipRecord::Point model)
+	{
+		return { -model.x, model.y, -model.z };
+	}
+
+	// THE ROOMS' TURN AS WHOLE NUMBERS: where the level's east, down and north go (the columns), along the model's right, belly and nose
+	struct Turn
+	{
+		int way[3][3];
+	};
+
+	Turn TurnOf(ShipRecord::Ship const &ship)
+	{
+		Turn turn = {};
+		ShipRecord::Point const units[3] = { { 1.0, 0.0, 0.0 }, { 0.0, 1.0, 0.0 }, { 0.0, 0.0, 1.0 } };
+
+		for (int j = 0; j < 3; j++)
+		{
+			ShipRecord::Point const turned = ShipRecord::RoomsTurned(ship, units[j]);   // the model's x, y, z: the right is -x, the nose -z
+			turn.way[j][0] = (int)lround(-turned.x);
+			turn.way[j][1] = (int)lround(turned.y);
+			turn.way[j][2] = (int)lround(-turned.z);
+		}
+
+		return turn;
+	}
+
+	// The record's three quarter turns that make this turn (the smallest numbers first: 0, then 90, -90, 180); false for none (never, for a turn
+	// made of quarter turns: the 64 sets make all 24)
+	bool QuarterTurnsFor(Turn const &want, ShipRecord::Ship *ship)
+	{
+		static int const kAngles[4] = { 0, 9000, -9000, 18000 };
+		ShipRecord::Ship trial = *ship;
+
+		for (int roll : kAngles)
+		{
+			for (int pitch : kAngles)
+			{
+				for (int yaw : kAngles)
+				{
+					trial.roomsRoll = roll;
+					trial.roomsPitch = pitch;
+					trial.roomsYaw = yaw;
+
+					if (memcmp(TurnOf(trial).way, want.way, sizeof(want.way)) == 0)
+					{
+						*ship = trial;
+						return true;
+					}
+				}
+			}
+		}
+
+		return false;
+	}
+}
+
+bool host::SkyShips_CanLineUp(std::string *whyOff)
+{
+	int const home = ShipRecord::HomeIndex(Ships());
+
+	if (home < 0 || SkyShips_Selected() != home)
+	{
+		if (whyOff)
+		{
+			*whyOff = home < 0 ? "Sky Map: the level has no home ship to line its rooms up with" : "Sky Map: only the home ship holds the level's rooms: select it first";
+		}
+
+		return false;
+	}
+
+	return true;
+}
+
+void host::SkyShips_LineUpStart(std::string *words)
+{
+	std::string why;
+
+	if (!SkyShips_CanLineUp(&why))
+	{
+		if (words)
+		{
+			*words = why;
+		}
+
+		return;
+	}
+
+	ringsShown = false;
+	liningUp = true;
+
+	if (words)
+	{
+		*words = "Sky Map: lining up the rooms with " + SkyShips_SelectedName() + ": right-click to turn them a quarter turn; Esc ends";
+	}
+}
+
+bool host::SkyShips_LiningUp()
+{
+	return LineUpShip() != nullptr;
+}
+
+void host::SkyShips_LineUpEnd(std::string *words)
+{
+	bool const was = liningUp;
+	liningUp = false;
+
+	if (words && was)
+	{
+		*words = "Sky Map: lining up done; the rooms' turns are in the level, and its next save keeps them";
+	}
+}
+
+void host::SkyShips_LineUpTurn(int axis, StarEditHost const &editor)
+{
+	int const home = ShipRecord::HomeIndex(Ships());
+	size_t record = 0;
+	ShipRecord::Ship ship = {};
+
+	if (!liningUp || home < 0 || axis < 0 || axis > 2 || !RecordOfShip(home, &record, &ship))
+	{
+		editor.say("Sky Map: nothing changed: the home ship's record can't be read");
+		return;
+	}
+
+	// a quarter turn about the ship's up (its belly's way: the nose goes right), its right (the nose goes up) or its nose (the right side goes down),
+	// after the turn the rooms have: as the record's yaw, pitch and roll turn (ship_record.h FacingFor), each column a way along right, belly, nose
+	Turn const was = TurnOf(ship);
+	Turn now = was;
+
+	for (int j = 0; j < 3; j++)
+	{
+		int const r = was.way[j][0], d = was.way[j][1], f = was.way[j][2];
+		int const turned[3][3] = { { f, d, -r }, { r, -f, d }, { -d, r, f } };
+
+		memcpy(now.way[j], turned[axis], sizeof(now.way[j]));
+	}
+
+	if (!QuarterTurnsFor(now, &ship))
+	{
+		editor.say("Sky Map: nothing changed: that turn is no set of quarter turns");
+		return;
+	}
+
+	static char const *const kAbout[3] = { "up", "right", "nose" };
+
+	WriteShip(record, &ship, "Sky Map: the rooms turned a quarter turn about the ship's " + std::string(kAbout[axis]) + ": roll " + Degrees(ship.roomsRoll)
+		+ ", pitch " + Degrees(ship.roomsPitch) + ", yaw " + Degrees(ship.roomsYaw), editor);
+}
+
+void host::SkyShips_LineUpFit(StarEditHost const &editor)
+{
+	int const home = ShipRecord::HomeIndex(Ships());
+	size_t record = 0;
+	ShipRecord::Ship ship = {};
+
+	ReadRoomLines();
+
+	if (!liningUp || home < 0 || !RecordOfShip(home, &record, &ship))
+	{
+		editor.say("Sky Map: nothing changed: the home ship's record can't be read");
+		return;
+	}
+
+	if (!roomBoxKnown)
+	{
+		editor.say("Sky Map: nothing changed: the level has no rooms to fit the ship to");
+		return;
+	}
+
+	// the rooms' box along the model's three axes, as the turn puts it (a quarter turn only swaps the axes and their signs), and the hull's at
+	// its size as made: the axis the rooms are longest along, and the size that makes the hull as long along it
+	Turn const turn = TurnOf(ship);
+	double const rooms[3] = { (double)roomMaxs[0] - roomMins[0], (double)roomMaxs[1] - roomMins[1], (double)roomMaxs[2] - roomMins[2] };
+	double along[3] = { 0.0, 0.0, 0.0 };   // the model's right, belly, nose
+
+	for (int j = 0; j < 3; j++)
+	{
+		for (int k = 0; k < 3; k++)
+		{
+			along[k] += fabs((double)turn.way[j][k]) * rooms[j];
+		}
+	}
+
+	int const longest = (along[0] >= along[1] && along[0] >= along[2]) ? 0 : (along[1] >= along[2] ? 1 : 2);
+	double least = 0.0, most = 0.0;
+
+	for (size_t i = longest; i < ship.points.size(); i += 3)
+	{
+		double const at = (double)ship.points[i] * ship.stepMm;
+		least = i == (size_t)longest ? at : std::min(least, at);
+		most = i == (size_t)longest ? at : std::max(most, at);
+	}
+
+	double const hull = most - least;
+
+	if (!(hull > 0.0))
+	{
+		editor.say("Sky Map: nothing changed: the hull has no length to grow");
+		return;
+	}
+
+	// twice the rooms' length (asked 2026-12-14: "make it 2x the size of the rooms it must fit"), within the record's tenth to ten times
+	ship.size = (int)std::max((double)ShipRecord::kLeastSize, std::min((double)ShipRecord::kMostSize, floor(kLineUpFitTimes * along[longest] / hull * 1000.0 + 0.5)));
+
+	static char const *const kAxis[3] = { "across", "up and down", "nose to tail" };
+
+	WriteShip(record, &ship, "Sky Map: the ship sized to fit the rooms: " + Degrees(ship.size / 10) + " times as made (its " + kAxis[longest] + " "
+		+ std::to_string((long long)floor(hull * ship.size / 1000.0 / 1000.0 + 0.5)) + " m, twice the rooms' " + std::to_string((long long)floor(along[longest] / 1000.0 + 0.5))
+		+ " m; " + std::to_string((long long)floor(hull / 1000.0 + 0.5)) + " m as made)", editor);
+}
+
+void host::SkyShips_LineUpCentre(StarEditHost const &editor)
+{
+	int const home = ShipRecord::HomeIndex(Ships());
+	size_t record = 0;
+	ShipRecord::Ship ship = {};
+
+	ReadRoomLines();
+
+	if (!liningUp || home < 0 || !RecordOfShip(home, &record, &ship))
+	{
+		editor.say("Sky Map: nothing changed: the home ship's record can't be read");
+		return;
+	}
+
+	if (!roomBoxKnown)
+	{
+		editor.say("Sky Map: nothing changed: the level has no rooms to centre in the hull");
+		return;
+	}
+
+	// the offset that puts the rooms' box middle, as they are turned, on the hull's box middle: the hull's middle less where the turn alone puts
+	// the rooms' middle (the offset is added after the turn, ship_record.h RoomsToModel)
+	double const was = RoomsOffHull(ship);
+	ShipRecord::Ship unmoved = ship;
+	unmoved.roomsX = unmoved.roomsY = unmoved.roomsZ = 0;
+	ShipRecord::Point const turned = RoomsMiddle(unmoved), hull = HullMiddle(ship);
+	double const want[3] = { hull.x - turned.x, hull.y - turned.y, hull.z - turned.z };
+
+	for (double const mm : want)
+	{
+		if (!(fabs(mm) <= (double)ShipRecord::kMostRoomsMm))
+		{
+			editor.say("Sky Map: nothing changed: the rooms' middle is more than 10 km from the hull's");
+			return;
+		}
+	}
+
+	ship.roomsX = (int)floor(want[0] + 0.5);
+	ship.roomsY = (int)floor(want[1] + 0.5);
+	ship.roomsZ = (int)floor(want[2] + 0.5);
+
+	WriteShip(record, &ship, "Sky Map: the rooms centred in the hull: their middle moved " + std::to_string((long long)floor(was / 1000.0 + 0.5))
+		+ " m onto the hull's middle", editor);
+}
+
+bool host::SkyShips_LineUpMiddle(double middle[3], double *radius)
+{
+	ShipRecord::Ship const *const ship = LineUpShip();
+
+	if (!ship || !middle || !radius)
+	{
+		return false;
+	}
+
+	ReadRoomLines();
+
+	ShipRecord::Point rooms = { 0.0, 0.0, 0.0 };
+
+	if (roomBoxKnown)
+	{
+		rooms = { ((double)roomMins[0] + roomMaxs[0]) / 2.0, ((double)roomMins[1] + roomMaxs[1]) / 2.0, ((double)roomMins[2] + roomMaxs[2]) / 2.0 };
+	}
+
+	ShipRecord::Point const at = InSpace(ShipRecord::RoomsToModel(*ship, rooms));
+	middle[0] = at.x;
+	middle[1] = at.y;
+	middle[2] = at.z;
+	// the camera's reach: the hull's, or the rooms' when they reach farther (half their box's diagonal)
+	double roomsReach = 0.0;
+
+	if (roomBoxKnown)
+	{
+		double const dx = (double)roomMaxs[0] - roomMins[0], dy = (double)roomMaxs[1] - roomMins[1], dz = (double)roomMaxs[2] - roomMins[2];
+		roomsReach = sqrt(dx * dx + dy * dy + dz * dz) / 2.0;
+	}
+
+	*radius = std::max(kLineUpLeastRadius, std::max(ShipRecord::RadiusMm(*ship), roomsReach));
+	return true;
+}
+
+void host::SkyShips_LineUpDraw(double const middle[3], double scale, std::vector<TrackLine> *lines, std::vector<LevelViewTriangle> *triangles)
+{
+	ShipRecord::Ship const *const shipFound = LineUpShip();
+
+	if (!shipFound || !middle || !lines || !triangles || !(scale > 0.0))
+	{
+		return;
+	}
+
+	ShipRecord::Ship const &ship = *shipFound;
+	ReadRoomLines();
+
+	auto drawnAt = [middle, scale](ShipRecord::Point model, double out[3]) {
+		ShipRecord::Point const q = InSpace(model);
+		out[0] = (q.x - middle[0]) * scale;
+		out[1] = (q.y - middle[1]) * scale;
+		out[2] = (q.z - middle[2]) * scale;
+	};
+
+	int32_t eyeAt[3] = { 0, 0, 0 };
+	LevelView_EyePlace(eyeAt);   // left at 0, 0, 0 when it isn't known
+	double const eye[3] = { (double)eyeAt[0], (double)eyeAt[1], (double)eyeAt[2] };
+
+	// the hull's points, and the rooms' lines' ends, where they are drawn
+	std::vector<double> hull(ship.points.size());
+
+	for (size_t i = 0; i + 2 < ship.points.size(); i += 3)
+	{
+		double const mm = ShipRecord::MmPerStep(ship);
+		drawnAt({ (double)ship.points[i] * mm, (double)ship.points[i + 1] * mm, (double)ship.points[i + 2] * mm }, &hull[i]);
+	}
+
+	std::vector<double> rooms(roomLines.size() * 6);
+
+	for (size_t i = 0; i < roomLines.size(); i++)
+	{
+		host::TrackLine const &line = roomLines[i];
+		drawnAt(ShipRecord::RoomsToModel(ship, { (double)line.from[0], (double)line.from[1], (double)line.from[2] }), &rooms[i * 6]);
+		drawnAt(ShipRecord::RoomsToModel(ship, { (double)line.to[0], (double)line.to[1], (double)line.to[2] }), &rooms[i * 6 + 3]);
+	}
+
+	// PULLED TOWARD THE EYE, whole, when its farthest point is past kLineUpPull: the picture from the eye is the same, and nothing is past the far plane
+	double farthest = 0.0;
+
+	for (std::vector<double> const *list : { &hull, &rooms })
+	{
+		for (size_t i = 0; i + 2 < list->size(); i += 3)
+		{
+			double const dx = (*list)[i] - eye[0], dy = (*list)[i + 1] - eye[1], dz = (*list)[i + 2] - eye[2];
+			farthest = std::max(farthest, sqrt(dx * dx + dy * dy + dz * dz));
+		}
+	}
+
+	double const pull = farthest > kLineUpPull ? kLineUpPull / farthest : 1.0;
+
+	for (std::vector<double> *list : { &hull, &rooms })
+	{
+		for (size_t i = 0; i < list->size(); i++)
+		{
+			(*list)[i] = eye[i % 3] + ((*list)[i] - eye[i % 3]) * pull;
+		}
+	}
+
+	// THE WHOLE HULL, SEE-THROUGH (changed 2026-12-14; asked that day: "make it ... transparent", and of the near half cut away until then, which
+	// followed the eye: "as I rotate different parts fo the ship dissappear", and from outside showed the far half's inner side: "Ship's being
+	// drawn inside out"): every triangle, from every side, blended over what is behind it (kLineUpHullAlpha), so the rooms show inside it. They
+	// are laid far to near, the nearer over the farther, as a see-through model must be (avpx renderer.h kEditorSeeThroughGroup). A triangle is
+	// lit from the eye, whichever way the shape's file wound it
+	size_t hullDrawn = 0;
+	std::vector<std::pair<double, LevelViewTriangle>> hullFaces;   // each with how far its middle is from the eye
+	hullFaces.reserve(ship.corners.size() / 3);
+
+	for (size_t t = 0; t + 2 < ship.corners.size(); t += 3)
+	{
+		double const *const a = &hull[(size_t)ship.corners[t] * 3];
+		double const *const b = &hull[(size_t)ship.corners[t + 1] * 3];
+		double const *const c = &hull[(size_t)ship.corners[t + 2] * 3];
+		double toEye[3];
+
+		for (int k = 0; k < 3; k++)
+		{
+			toEye[k] = eye[k] - (a[k] + b[k] + c[k]) / 3.0;
+		}
+
+		double const e1[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, e2[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+		double const normal[3] = { e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0] };
+		double const length = sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
+		double const away = sqrt(toEye[0] * toEye[0] + toEye[1] * toEye[1] + toEye[2] * toEye[2]);
+		double const facing = (length > 0.0 && away > 0.0) ? fabs(normal[0] * toEye[0] + normal[1] * toEye[1] + normal[2] * toEye[2]) / length / away : 1.0;
+		double const shade = 0.35 + 0.65 * facing;
+		int colour[3];
+		HullColour(ship, t, colour);
+
+		LevelViewTriangle triangle = {};
+		triangle.group = kLevelViewSeeThroughGroup;
+
+		for (int k = 0; k < 3; k++)
+		{
+			triangle.a[k] = Whole(a[k]);
+			triangle.b[k] = Whole(b[k]);
+			triangle.c[k] = Whole(c[k]);
+		}
+
+		auto lit = [shade](int part) { return (uint32_t)std::min(255.0, (40.0 + (double)part * 215.0 / 255.0) * shade); };
+		triangle.colour = kLineUpHullAlpha << 24 | lit(colour[0]) << 16 | lit(colour[1]) << 8 | lit(colour[2]);
+		hullFaces.push_back(std::make_pair(away, triangle));
+	}
+
+	std::stable_sort(hullFaces.begin(), hullFaces.end(), [](std::pair<double, LevelViewTriangle> const &x, std::pair<double, LevelViewTriangle> const &y)
+		{ return x.first > y.first; });
+
+	for (std::pair<double, LevelViewTriangle> const &face : hullFaces)
+	{
+		triangles->push_back(face.second);
+		hullDrawn++;
+	}
+
+	// THE ROOMS, as lines
+	for (size_t i = 0; i < roomLines.size(); i++)
+	{
+		TrackLine line = {};
+
+		for (int k = 0; k < 3; k++)
+		{
+			line.from[k] = Whole(rooms[i * 6 + k]);
+			line.to[k] = Whole(rooms[i * 6 + 3 + k]);
+		}
+
+		line.colour = kRoomLineColour;
+		lines->push_back(line);
+	}
+
+	// for the harness: the home's rooms' turns and middle, and what was drawn
+	StateLine_Add("skylineup", SaidName(ship.name, sizeof(ship.name)) + " roll " + Degrees(ship.roomsRoll) + " pitch " + Degrees(ship.roomsPitch) + " yaw "
+		+ Degrees(ship.roomsYaw) + " middle " + std::to_string((long long)ship.roomsX) + " " + std::to_string((long long)ship.roomsY) + " "
+		+ std::to_string((long long)ship.roomsZ) + " hull " + std::to_string((long long)hullDrawn) + " of " + std::to_string((long long)(ship.corners.size() / 3))
+		+ " size " + Degrees(ship.size == 0 ? ShipRecord::kSizeAsMade / 10 : ship.size / 10) + " rooms " + std::to_string((long long)roomLines.size()) + " box " + (roomBoxKnown ? std::to_string((long long)roomMaxs[0] - roomMins[0]) + " "
+		+ std::to_string((long long)roomMaxs[1] - roomMins[1]) + " " + std::to_string((long long)roomMaxs[2] - roomMins[2]) + " at "
+		+ std::to_string(((long long)roomMins[0] + roomMaxs[0]) / 2) + " " + std::to_string(((long long)roomMins[1] + roomMaxs[1]) / 2) + " "
+		+ std::to_string(((long long)roomMins[2] + roomMaxs[2]) / 2) + " off " + std::to_string((long long)floor(RoomsOffHull(ship) / 1000.0 + 0.5)) + " m"
+		: std::string("none"))
+		+ " hull radius " + std::to_string((long long)ShipRecord::RadiusMm(ship)));
 }

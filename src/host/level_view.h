@@ -135,6 +135,8 @@ bool LevelView_LevelHasStars();
 // THE BACKDROPS' WAYS (a proof, added 2026-12-14): what the game's backdrop (avpx d3d_render.cpp D3D_BackdropWay) did for the main view and for
 // the ground inset the last time each was drawn: "main <words>; inset <words>", so a scene can tell whether a view's sky reached the clouds
 std::string LevelView_BackdropWays();
+// the editor's lit and textured views show the sky behind the level (avpx renderer.h R_SetEditorSkyBehind)
+void LevelView_SkyBehind(bool on);
 void LevelView_TakeLevelStars(bool stars);
 bool LevelView_DrawNoLevel(const char *savePictureTo, void (*addToFrame)(void *context) = nullptr, void *context = nullptr);
 
@@ -219,6 +221,9 @@ size_t LevelView_ConvertWorldLines(const host::TrackLine *lines, size_t count, s
 // Flat FILLED triangles in the 3D view, in the game's world units (millimetres), each in its own ARGB colour (opaque): the avpx hook R_SetEditorWorldTriangles (the light markers' pyramids, Stability flags' faces). count 0 takes them away.
 // a solid model's triangles (a ship on Sky Map): their depth is written, so the model hides its own far side (avpx renderer.h kEditorSolidGroup)
 int32_t const kLevelViewSolidGroup = -2;
+// a see-through model's triangles (the ship's hull while lining up its rooms): blended by their colour's alpha, depth not written; sorted far to
+// near by the caller (avpx renderer.h kEditorSeeThroughGroup)
+int32_t const kLevelViewSeeThroughGroup = -3;
 
 struct LevelViewTriangle
 {
@@ -227,8 +232,19 @@ struct LevelViewTriangle
 	int32_t c[3];
 	uint32_t colour;
 	int32_t group = -1;   // triangles that follow one another with the same group (0 or more) are drawn in an occlusion query of their own: LevelView_TriangleGroupPixels says whether they were seen
+	// a picture on it (added 2026-12-14, a ship on Sky Map in its own textures): -1 none, the triangle in its colour; or a picture's number (LevelView_SetPicture), laid on it by its corners'
+	// places on it (u across, v down, 0 to 1 over the picture, repeated past its edges), each pixel the picture's colour times the triangle's (avpx renderer.h EditorWorldTriangle)
+	int32_t picture = -1;
+	float u[3] = { 0.0f, 0.0f, 0.0f };
+	float v[3] = { 0.0f, 0.0f, 0.0f };
 };
 void LevelView_WorldTriangles(const LevelViewTriangle *triangles, size_t count);
+
+// A picture for the triangles (LevelViewTriangle picture): number 0 to kLevelViewMostPictures - 1, width by height ARGB pixels, the top row first, each side 1 to 2048. Kept by
+// the game's renderer and sent to the card only when it changes, so it can be given every frame; no pixels (null, or a side of 0) takes it away. false for a number or size out
+// of range (avpx R_SetEditorPicture)
+int32_t const kLevelViewMostPictures = 64;
+bool LevelView_SetPicture(int32_t number, const uint32_t *argb, int32_t width, int32_t height);
 
 // How many pixels of the group were seen in the last frame whose answer came back (one frame late): 0 hidden (by the level or off the screen), -1 not known yet
 int LevelView_TriangleGroupPixels(int32_t group);
@@ -582,6 +598,12 @@ bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3]);
 // THE LEVEL'S BOX as AvPx works it out for its water (avpx be4506a8 projload.cpp:3936): round every MODULE of type mtype_module that is not m_flag_infinite, its
 // m_world plus m_minx .. m_maxz, in the game's units. False when the game holds no such module. (Added 2026-11-29 by Melanikus (Dietrich), water_gizmo.h.)
 bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3]);
+
+// THE LEVEL'S ROOMS AS LINES (added 2026-12-14 for lining the rooms up with a home ship's hull on Sky Map, sky_ships_view.h): the sides of every polygon of
+// every module LevelView_LevelBox counts (mtype_module, not m_flag_infinite), each side once in its module, in the game's world places (millimetres: the
+// module's m_world plus its shape's points), in that colour, at most `most` of them, added to *lines. False, with nothing added, when the game holds no such
+// module with a shape
+bool LevelView_RoomLines(uint32_t colour, size_t most, std::vector<host::TrackLine> *lines);
 
 // AVPX'S MODULE RULE FOR A WATERFALL (Frost's, for AVPXFALL, 2026-11-29: the editor holds it too, avpx_waterfall.h): true when at least one of those same modules
 // has its box (m_world plus m_minx .. m_maxz) overlapping the sheet: on the lip's own axis (along 0: x, 1: z) lipFrom below the module's max and lipTo above its

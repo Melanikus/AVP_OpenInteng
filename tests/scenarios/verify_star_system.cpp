@@ -109,10 +109,11 @@ namespace
 
 int main(int argc, char **argv)
 {
-	// field <body> <0|1> (added 2026-12-14): that body's magnetic field off or on (star system layout 5); a start of "-" isn't checked
-	if (argc < 2 || argc > 6 || argc == 5)
+	// field <body> <0|1> (added 2026-12-14): that body's magnetic field off or on (star system layout 5); a start of "-" isn't checked.
+	// clouds <body> <strength> (added 2026-12-14): that body's cloud strength (layout 6); a field body of "-" isn't checked
+	if (argc < 2 || argc > 8 || argc == 5 || argc == 7)
 	{
-		printf("usage: verify_star_system <level.rif> [bodies [start|- [field-body 0|1]]]\n");
+		printf("usage: verify_star_system <level.rif> [bodies [start|- [field-body|- 0|1 [clouds-body strength]]]]\n");
 		return 2;
 	}
 
@@ -206,9 +207,9 @@ int main(int argc, char **argv)
 	{
 		StarSystem::Body const &body = read.bodies[i];
 
-		printf("    body %d \"%.*s\": kind %d, round %d, %d km, %d K, %d to %d thousand km, inclination %d, node %d, pulsar turns %d, beams %d, air %d, tint %06X, turn %d, real turn %d, day %d, field %d, strength %d\n", i,
+		printf("    body %d \"%.*s\": kind %d, round %d, %d km, %d K, %d to %d thousand km, inclination %d, node %d, pulsar turns %d, beams %d, air %d, tint %06X, turn %d, real turn %d, day %d, field %d, strength %d, clouds %d\n", i,
 			(int)StarSystem::kNameBytes, body.name, body.kind, body.parent, body.sizeKm, body.heat, body.closest, body.farthest, body.tilt, body.node,
-			body.pulseTurns, body.beams, body.airKind, (unsigned)body.airTint, body.turn, body.realTurn, body.day, body.field, body.fieldStrength);
+			body.pulseTurns, body.beams, body.airKind, (unsigned)body.airTint, body.turn, body.realTurn, body.day, body.field, body.fieldStrength, body.cloudStrength);
 	}
 
 	if (argc >= 3)
@@ -221,12 +222,20 @@ int main(int argc, char **argv)
 		Check(read.start == atoi(argv[3]), "its clock starts where the scene set it");
 	}
 
-	if (argc == 6)
+	if (argc >= 6 && strcmp(argv[4], "-") != 0)
 	{
 		int const which = atoi(argv[4]);
 
 		Check(which >= 0 && which < read.count && which < StarSystem::kMostBodies && read.bodies[which].field == atoi(argv[5]),
 			"its body's magnetic field is as the scene set it (on 1, off 0)");
+	}
+
+	if (argc == 8)
+	{
+		int const which = atoi(argv[6]);
+
+		Check(which >= 0 && which < read.count && which < StarSystem::kMostBodies && read.bodies[which].cloudStrength == atoi(argv[7]),
+			"its body's cloud strength is as the scene set it");
 	}
 
 	printf("%d checks, %d failed\n", checks, failed);

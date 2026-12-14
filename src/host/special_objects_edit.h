@@ -193,7 +193,7 @@ namespace host
 	SpecialResult PlacedHierarchy_WritePlace(OpenLevelFile *file, size_t number, int32_t const place[3], float const turn[4]);
 
 	// What a new object of that kind is, before it has a name: inteng's constructor values (generator type 0, Bad Guy type 1, flags 0x3801; sound 5000 / 10000 mm at scale 1, volume 127;
-	// particle generator time 50, probability 50)
+	// particle generator time 50, probability 50). A player start faces the way the view looks but stands up: the view's heading only, never its tilt or roll.
 	SpecialObject SpecialObject_Fresh(SpecialKind kind, SpecialPlace const &where, double levelScale);
 
 	// Makes one (Object Placement > Create): the chunk goes at the end of SPECLOBJ (made when missing). inteng makes the object with NO name (the name is typed in Edit) and saves it so: an empty

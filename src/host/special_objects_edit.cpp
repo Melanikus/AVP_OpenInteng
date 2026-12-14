@@ -2,6 +2,7 @@
 
 #include "special_objects_edit.h"
 
+#include <math.h>
 #include <string.h>
 
 #include "level_file.h"
@@ -766,6 +767,43 @@ namespace host
 			}
 
 			return out;
+		}
+
+		// A NEW PLAYER START'S MATRIX FROM THE VIEW'S: facing the way the view looks, but standing up. Both matrices are 16.16, row by row, and their rows are the right,
+		// the down and the forward (LevelView_CameraMatrix; the game takes a start's as the player's whole frame, projload.cpp setup_start_position). The game's y points down.
+		// - forward: the view's forward with its height taken out, made 1 long again;
+		// - looking (almost) straight down or up, that is too short to trust: the view's up (looking down) or its down (looking up) then shows the way it faces;
+		// - down: the world's down, (0, 1, 0), so the start is never tilted or rolled;
+		// - right: down x forward, which for forward (x, 0, z) is (z, 0, -x). Forward (0, 0, 1) gives back the identity.
+		// A view with no usable turn at all (zeros) gives the identity: aligned to the world.
+		void UprightOfView(int32_t const view[9], int32_t out[9])
+		{
+			static int32_t const kWorld[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+			double const kShortest = 65536.0 / 100.0;   // a level part under 1/100 long: the view looks within about half a degree of straight down or up
+
+			double x = view[6], z = view[8];
+
+			if (sqrt(x * x + z * z) < kShortest)
+			{
+				double const way = view[7] > 0 ? -1.0 : 1.0;   // looking down (forward's y > 0): the view's up, -down; looking up: its down
+
+				x = way * view[3];
+				z = way * view[5];
+			}
+
+			double const length = sqrt(x * x + z * z);
+
+			if (length < kShortest)
+			{
+				memcpy(out, kWorld, sizeof(kWorld));
+				return;
+			}
+
+			int32_t const forwardX = (int32_t)lround(x / length * 65536.0);
+			int32_t const forwardZ = (int32_t)lround(z / length * 65536.0);
+			int32_t const made[9] = { forwardZ, 0, -forwardX, 0, 65536, 0, forwardX, 0, forwardZ };
+
+			memcpy(out, made, sizeof(made));
 		}
 	}
 
@@ -1541,13 +1579,15 @@ namespace host
 
 		case SpecialKind::PlayerStart:
 		{
-			// ALIGNED TO THE WORLD, whatever the view's turn (the owner, 2026-11-29: "it should always spawn aligned to the world regardless of camera position"): the game takes
-			// a start's matrix as the player's whole frame, so the view's turn written here turned, or tilted, his whole world. Its place is still the view's. Turning it
-			// afterwards stays his choice, with the gizmo's rings: a tilted start is allowed ("crooked maps")
-			static int32_t const kWorld[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+			// FACING THE WAY THE VIEW LOOKS, STANDING UP (UprightOfView; changed 2026-12-14, asked of a start placed while looking out of the Sulaco's front window: "It
+			// did place it sideways", "In relation to my camera"; the identity written here since 2026-11-29 always faced +z). And never tilted (asked 2026-11-29: "it
+			// should always spawn aligned to the world regardless of camera poisition (what got mine crooked...)"): the game takes a start's matrix as the player's whole
+			// frame, so the view's whole turn written here (1999 inteng's way) tilted the player's whole world. Only the view's heading is taken. Its place is still the
+			// view's. Turning it afterwards stays the mapper's choice, with the gizmo's rings: a tilted start is allowed ("crooked maps"). The quaternion is not a
+			// start's (its AVPSTART holds the matrix only), so it stays no turn.
 			static float const kNoTurn[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-			memcpy(o.matrix, kWorld, sizeof(o.matrix));
+			UprightOfView(where.matrix, o.matrix);
 			memcpy(o.turn, kNoTurn, sizeof(o.turn));
 			o.heading = 0;
 			break;

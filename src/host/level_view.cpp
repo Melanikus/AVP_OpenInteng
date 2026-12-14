@@ -526,6 +526,7 @@ void LevelView_InsetTriangles(const LevelViewTriangle *triangles, size_t count)
 void LevelView_WorldTriangles(const LevelViewTriangle *triangles, size_t count)
 {
 	static_assert(kLevelViewSolidGroup == kEditorSolidGroup, "the game's solid group");
+	static_assert(kLevelViewSeeThroughGroup == kEditorSeeThroughGroup, "the game's see-through group");
 	// the hook takes 65536 (avpx editor-world-triangles); the numbers are kept in one vector that grows as needed
 	static std::vector<EditorWorldTriangle> converted;
 	size_t const used = triangles ? (count < 65536 ? count : 65536) : 0;
@@ -539,9 +540,20 @@ void LevelView_WorldTriangles(const LevelViewTriangle *triangles, size_t count)
 		converted[i].x2 = triangles[i].c[0]; converted[i].y2 = triangles[i].c[1]; converted[i].z2 = triangles[i].c[2];
 		converted[i].colour = triangles[i].colour;
 		converted[i].group = triangles[i].group;
+		converted[i].picture = triangles[i].picture;
+		converted[i].u0 = triangles[i].u[0]; converted[i].v0 = triangles[i].v[0];
+		converted[i].u1 = triangles[i].u[1]; converted[i].v1 = triangles[i].v[1];
+		converted[i].u2 = triangles[i].u[2]; converted[i].v2 = triangles[i].v[2];
 	}
 
 	R_SetEditorWorldTriangles(converted.data(), (int)used);
+}
+
+bool LevelView_SetPicture(int32_t number, const uint32_t *argb, int32_t width, int32_t height)
+{
+	static_assert(kLevelViewMostPictures == kEditorMostPictures, "the game's count of the editor's pictures");
+	static_assert(sizeof(uint32_t) == sizeof(unsigned int), "an ARGB pixel is the game's unsigned int");
+	return R_SetEditorPicture(number, reinterpret_cast<const unsigned int *>(argb), width, height);
 }
 
 int LevelView_TriangleGroupPixels(int32_t group)
@@ -2527,6 +2539,11 @@ void LevelView_SetAvPxWater(bool drawn)
 // it is set, else the clouds), and which the game sets only as a level is read (projload.cpp set_environment_properties, from AVPENVIR's stars bit)
 extern BOOL LevelHasStars;   // projload.cpp:156
 
+void LevelView_SkyBehind(bool on)
+{
+	R_SetEditorSkyBehind(on);
+}
+
 std::string LevelView_BackdropWays()
 {
 	return "main " + mainBackdropWay + "; inset " + insetBackdropWay;
@@ -2663,6 +2680,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 			PutTheHiddenBlocks(extraViews[i].camera);   // the view distance from this view's own place
 			R_SetEditorMainViewport(true, extraViews[i].left, extraViews[i].top, extraViews[i].width, extraViews[i].height);
 			AvpShowViews();
+			R_EditorSeeThroughFrame();   // its glass, with its own lists (below, THE LEVEL'S GLASS)
 			R_EditorFlushWorld();
 		}
 
@@ -2694,6 +2712,13 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 	// plot preview's inset, which draws its own camera last (the frame's last drawing would put the water there: Drake's grey square, 11-23). And none but
 	// on Object Placement or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; the owner, 2026-12-01)
 	R_EditorWaterFrame(!inset && avpxWaterDrawn);
+
+	// THE LEVEL'S GLASS (renderer.h R_EditorSeeThroughFrame; added 2026-12-14 for the AvP port): the level's see-through polygons, drawn as the game draws
+	// them, at half strength over what is behind. The game draws them in its HUD pass, as it does the water above, which the editor doesn't run, so the
+	// editor drew no glass at all, and the sky through a window was twice as bright as the game's (measured at the Sulaco's front window). Each view
+	// draws its own: the game keeps the list of one view at a time (kzsort.cpp empties it as a view starts), so this comes after each AvpShowViews and
+	// before that view's lists are drawn: here before the inset's flush, so the main view's glass goes with the main view's lists
+	R_EditorSeeThroughFrame();
 	VECTORCH mainWorld = {};
 	MATRIXCH mainMat = {}, mainHorizon = {};
 	EULER mainEuler = {};
@@ -2715,6 +2740,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 		PutTheHiddenBlocks(insetCamera);
 		R_SetEditorMainViewport(true, insetBox[0], insetBox[1], insetBox[2], insetBox[3]);
 		AvpShowViews();
+		R_EditorSeeThroughFrame();   // its glass, with its own lists (above, THE LEVEL'S GLASS)
 		insetBackdropWay = D3D_BackdropWay();
 		R_SetEditorFinalLinesSlot(1);
 		insetDrawing = false;
@@ -3191,6 +3217,96 @@ bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3])
 	}
 
 	return true;
+}
+
+bool LevelView_RoomLines(uint32_t colour, size_t most, std::vector<host::TrackLine> *lines)
+{
+	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
+
+	if (!lines || !scene || !scene->sm_marray)
+	{
+		return false;
+	}
+
+	size_t const before = lines->size();
+	std::vector<uint64_t> sides;   // a module's sides, each once: its lower point number, then its higher
+
+	for (int32_t i = 0; i < ModuleArraySize && lines->size() - before < most; i++)
+	{
+		MODULE const *const m = scene->sm_marray[i];
+
+		if (!m || m->m_type != mtype_module || (m->m_flags & m_flag_infinite))
+		{
+			continue;
+		}
+
+		// its shape, from its display block when it has one, else from its map block (a module out of view has no display block)
+		int const shapeIndex = m->m_dptr ? m->m_dptr->ObShape : (m->m_mapptr ? m->m_mapptr->MapShape : -1);
+		SHAPEHEADER *const header = shapeIndex >= 0 ? GetShapeData(shapeIndex) : nullptr;
+
+		if (!header || !header->points || !header->points[0] || !header->items || header->numpoints <= 0 || header->numpoints > (1 << 20) || header->numitems <= 0 ||
+			header->numitems > (1 << 20))
+		{
+			continue;
+		}
+
+		int const *const points = header->points[0];   // 3 ints a point
+		sides.clear();
+
+		for (int j = 0; j < header->numitems; j++)
+		{
+			int const *const item = header->items[j];
+			int corner[5];
+			int count = 0;
+
+			// an item's corners, as LevelView_ObjectShapeLines reads them: up to five point numbers from its fifth word, ended by -1; one out of the shape's points
+			// leaves the item out
+			for (int k = 0; item && k < 5 && item[4 + k] != -1; k++)
+			{
+				if (item[4 + k] < 0 || item[4 + k] >= header->numpoints)
+				{
+					count = 0;
+					break;
+				}
+
+				corner[count++] = item[4 + k];
+			}
+
+			for (int e = 0; count >= 2 && e < count; e++)
+			{
+				int const a = corner[e], b = corner[(e + 1) % count];
+
+				if (a != b)
+				{
+					sides.push_back(((uint64_t)(uint32_t)(a < b ? a : b) << 32) | (uint64_t)(uint32_t)(a < b ? b : a));
+				}
+			}
+		}
+
+		std::sort(sides.begin(), sides.end());
+		sides.erase(std::unique(sides.begin(), sides.end()), sides.end());
+
+		// a point's world place in 64 bits, held to an int (a level is hostile input: a place plus a point can pass 32 bits)
+		long long const world[3] = { m->m_world.vx, m->m_world.vy, m->m_world.vz };
+		auto const held = [](long long value) -> int32_t { return (int32_t)(value < -2147483647LL ? -2147483647LL : (value > 2147483647LL ? 2147483647LL : value)); };
+
+		for (size_t s = 0; s < sides.size() && lines->size() - before < most; s++)
+		{
+			int const ends[2] = { (int)(sides[s] >> 32), (int)(sides[s] & 0xffffffffu) };
+			host::TrackLine line = {};
+
+			for (int axis = 0; axis < 3; axis++)
+			{
+				line.from[axis] = held(world[axis] + points[3 * ends[0] + axis]);
+				line.to[axis] = held(world[axis] + points[3 * ends[1] + axis]);
+			}
+
+			line.colour = colour;
+			lines->push_back(line);
+		}
+	}
+
+	return lines->size() > before;
 }
 
 bool LevelView_AModuleHoldsSheet(int32_t along, int32_t lipFrom, int32_t lipTo, int32_t lipAt, int32_t topY, int32_t bottomY)

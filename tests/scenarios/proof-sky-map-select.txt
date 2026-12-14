@@ -20,16 +20,16 @@ wait 600
 state
 expect-status the clock is back at the system's start, held
 picture 1
-expect-field-has starmarks 0 533 382
-expect-field-has starmarks 3 539 201
+expect-field-has starmarks 0 512 382
+expect-field-has starmarks 3 504 204
 # a click on body 0 (one of the pair in the middle): selected, the inset turns to it
-click-win 533 382
+click-win 512 382 twice
 wait 600
 state
 expect-status selected
 picture 2
 # a click on body 3 (a moon of the giant, at the top)
-click-win 539 201
+click-win 504 204 twice
 wait 600
 state
 expect-status selected

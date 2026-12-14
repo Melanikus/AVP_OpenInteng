@@ -118,7 +118,9 @@ const char *SunLight_Label();
 char const *SunLight_StarsOutWords();   // avpx sun_light.h: a proof probe, the numbers the stars' rule reads (the state line's starsout)
 char const *SunLight_SkyShipsWords();   // avpx sun_light.h: a proof probe, the ships in the sky and the pixels of each shown (the state line's skyshipseen)
 char const *SunLight_PulsarSunWords();   // avpx sun_light.h: a proof probe, a lone pulsar as the sun (the state line's pulsarsun)
+void SunLight_SkyDriftHold(int64_t ms);   // avpx sun_light.h: a test run only, the sky's drifts held at a moment (the scene's sky-drift-ms)
 char const *SunLight_PulsarsWords();     // avpx sun_light.h: a proof probe, every pulsar the sky draws and its own turn (the state line's skypulsars)
+char const *SunLight_SeenWords();        // avpx sun_light.h: a proof probe, each body of the last frame's sky, where, and whether it was drawn (the state line's skyseen)
 char const *SunLight_CloudLightWords();   // avpx sun_light.h: a proof probe, the light the sky's clouds were given (the state line's cloudlight)
 int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the label in, from the start (the harness's sunlabeldrawn)
 #include "water_look.h"      // the water's look in the editor: shown or hidden, flat, and the selected surface's dip and ripples (the owner, 12-01)
@@ -255,6 +257,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "shape_picker_screen.h"   // the placement picker: Create > With shape > Choose (Vasquez 2026-11-23)
 #include "shape_rescale_edit.h"
 #include "shape_import.h"
+#include "sky_clock_window.h"  // the lit and textured modes' AvPx Sky Map: the sky's clock window
 #include "sky_ships.h"         // SkyShips_StateLine: the ships in the level's sky
 #include "sky_ships_view.h"    // Sky Map's "Add a shape..." and the ships it draws
 #include "shape_search.h"     // Quick-create's lookup order: ShapeFolder=, the game's Tools\shape_rifs, the game's shape_rifs
@@ -656,11 +659,15 @@ static UINT const kHarnessPickMarker = WM_APP + 12;
 static UINT const kHarnessReopen = WM_APP + 14;
 // - kHarnessSkyClock (WM_APP + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
 //   held (star_proof_view.h StarProof_ClockToEighths), so a scene's bodies stand in the same places every run. Answered with "skyclock: <words>".
-//   Added 2026-12-08 for the AvP port: F8 stepped the clock by eighths, and P plays it by real time now
+//   Added 2026-12-08 for the AvP port: F8 stepped the clock by eighths, and P plays it by real time now. lParam 1: hundredths of a system hour;
+//   lParam 2: the sky's drifts held at wParam milliseconds of the machine's clock, or drifting on for a number under 0 (added 2026-12-14)
 static UINT const kHarnessSkyClock = WM_APP + 16;
 // - kHarnessInsetGround (WM_APP + 17), wParam 0 or 1: Sky Map's ground inset with its ground off or on (ground_proof_view.h GroundInset_SetGround), as a ship's home will
 //   set it. Answered with "insetground: on" or "insetground: off". Added 2026-12-14
 static UINT const kHarnessInsetGround = WM_APP + 17;
+// - kHarnessSkyDistance (WM_APP + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
+//   scene zooms to the same place on a busy machine, which a zoom key held for a time does not. Answered with "sky-distance: <km> km", or "sky-distance: no orbit camera"
+static UINT const kHarnessSkyDistance = WM_APP + 18;
 void HarnessPickModule(int32_t index);
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
@@ -1063,7 +1070,9 @@ static bool SkyMapHomeCanBeSet(std::string *words)
 // (editor_bar.cpp), so its room is made here, by hand. A row the rules refuse right now is off: grey, a press on it says why and the pop-up stays.
 // Before, the right click opened the same rows as a list in a window of its own
 int32_t const kSkyPopupFirst = 0x7d000000;   // a row's action: this + its place (no command has a number near it; kEditorPopupGroupBase is above it)
-int const kSkyPopupRows = host::kStarEditRows + 4;   // the star system's rows, then Set home, Add a shape..., Edit a ship... and, on a ship, Set orientation
+int const kSkyPopupRows = host::kStarEditRows + 5;   // the star system's rows, then Set home, Add a shape..., Edit a ship... and, on a ship, Set orientation and Line up the rooms
+int const kSkyLineUpRows = 6;   // while lining up the rooms (sky_ships_view.h): a quarter turn about up, the right, the nose, the ship sized, the rooms
+                                // centred, Done
 extern std::string shapeFolderSetting;              // [Editor] ShapeFolder= (below)
 static std::string skyPopupNames[kSkyPopupRows];   // the rows' words, which the pop-up's items point at while it is open
 static std::string skyPopupWhyOff[kSkyPopupRows];  // what a press on an off row says
@@ -1074,6 +1083,23 @@ static void OpenSkyMapPopup()
 {
 	std::vector<host::StarEditRow> rows = host::StarEdit_PopupRows();
 	std::string const shipName = host::SkyShips_SelectedName();
+
+	// LINING UP THE ROOMS: the pop-up is the mode's own rows
+	if (host::SkyShips_LiningUp())
+	{
+		static char const *const kLineUpWords[kSkyLineUpRows] = { "Turn the rooms about up (90)", "Turn the rooms about the right (90)",
+			"Turn the rooms about the nose (90)", "Size the ship to fit the rooms", "Centre the rooms in the hull", "Done lining up" };
+
+		rows.clear();
+
+		for (char const *words : kLineUpWords)
+		{
+			host::StarEditRow row;
+			row.words = words;
+			row.on = true;
+			rows.push_back(row);
+		}
+	}
 
 	// a ship is selected (sky_ships_view.h): the Edit and Remove rows are the ship's
 	if (!shipName.empty() && rows.size() == (size_t)host::kStarEditRows)
@@ -1122,7 +1148,7 @@ static void OpenSkyMapPopup()
 
 	rows.push_back(shipRow);
 
-	// a ship selected: its three rings, on ask (sky_ships_view.h)
+	// a ship selected: its three rings, on ask (sky_ships_view.h), and lining the level's rooms up with it, on when it is the home
 	if (!shipName.empty())
 	{
 		host::StarEditRow turn;
@@ -1130,9 +1156,25 @@ static void OpenSkyMapPopup()
 		turn.words = "Set orientation";
 		turn.on = true;
 		rows.push_back(turn);
+
+		host::StarEditRow lineUp;
+
+		lineUp.words = "Line up the rooms";
+		lineUp.on = host::SkyShips_CanLineUp(&lineUp.whyOff);
+
+		if (lineUp.on)
+		{
+			lineUp.whyOff.clear();
+		}
+
+		rows.push_back(lineUp);
 	}
 
-	if ((int)rows.size() > kSkyPopupRows || (int)rows.size() < kSkyPopupRows - 1)
+	if (host::SkyShips_LiningUp())
+	{
+		rows.resize(kSkyLineUpRows);   // (the mode's rows were made above; the orbits' rows after them are not shown)
+	}
+	else if ((int)rows.size() != kSkyPopupRows && (int)rows.size() != kSkyPopupRows - 2)
 	{
 		return;
 	}
@@ -1178,7 +1220,28 @@ static bool SkyMapPopupPicked(int32_t action)
 
 	int const place = action - kSkyPopupFirst;
 
-	if (place == 3 && host::SkyShips_Selected() >= 0)
+	if (host::SkyShips_LiningUp())
+	{
+		if (place < 3)
+		{
+			host::SkyShips_LineUpTurn(place, host::StarEditHostNow());
+		}
+		else if (place == 3)
+		{
+			host::SkyShips_LineUpFit(host::StarEditHostNow());
+		}
+		else if (place == 4)
+		{
+			host::SkyShips_LineUpCentre(host::StarEditHostNow());
+		}
+		else
+		{
+			std::string words;
+			host::SkyShips_LineUpEnd(&words);
+			statusWords = words.c_str();   // a copy (status_words.h)
+		}
+	}
+	else if (place == 3 && host::SkyShips_Selected() >= 0)
 	{
 		host::SkyShips_EditSelected(host::StarEditHostNow());
 	}
@@ -1202,6 +1265,12 @@ static bool SkyMapPopupPicked(int32_t action)
 	{
 		host::SkyShips_ShowRings(true);
 		statusWords = "Sky Map: drag a ring to turn the ship; Esc or a click elsewhere puts them away";
+	}
+	else if (place == host::kStarEditRows + 4)
+	{
+		std::string words;
+		host::SkyShips_LineUpStart(&words);
+		statusWords = words.c_str();   // a copy (status_words.h)
 	}
 	else
 	{
@@ -1240,6 +1309,12 @@ static void SkyMapRightClick(HWND window, LPARAM lParam)
 
 	int32_t const viewWidth = inBox ? threeMainBox.width : view.right - view.left, viewHeight = inBox ? threeMainBox.height : view.bottom - view.top;
 	std::string bodyWords;
+
+	if (host::SkyShips_LiningUp())
+	{
+		OpenSkyMapPopup();   // lining up the rooms: nothing to select, the mode's rows
+		return;
+	}
 
 	if (host::GroundInset_Holds(x, y))
 	{
@@ -5356,6 +5431,26 @@ static void PlacementPolyCountsToggle()
 // says what was selected; the highlight waits for an editor-only AvPx hook. (4) The click picks the nearest polygon of the object the game's pick found, not inteng's nearest over every
 // object (FUN_00559750 mode B).
 bool onTextureMap = false;
+
+// THE SKY BEHIND THE EDITING VIEWS (asked 2026-12-14: "I want to be able to see the sky outside from inside the ship's rif in other modes so I
+// can better place lights and objects and strategies", his pick "Lit + textured", and "Not in heirarchy mode"): Light Sourcing, Object
+// Placement, Strategy Data with its flag views, and Texture Map. The wireframe modes draw no surfaces to see it past
+static bool EditingViewShowsSky()
+{
+	if (onTextureMap)
+	{
+		return true;
+	}
+
+	if (barScreen >= host::kIntengScreenCount)
+	{
+		return false;
+	}
+
+	char const *const name = host::kIntengScreens[barScreen].name;
+
+	return strncmp(name, "Light Sourcing", 14) == 0 || strcmp(name, "Object Placement") == 0 || OnStrategyScreen();
+}
 static host::DrawMode textureMapSavedMode = host::DrawMode::Polygon;
 
 
@@ -8625,6 +8720,11 @@ void RunAction(int32_t id)
 		WaterOptions_Open();   // Object Placement's Water Options (AvPx) > Water Options...: the water's window (water_options.h)
 	}
 
+	if (host.skyClock)
+	{
+		host::SkyClockWindow_Open();   // the lit and textured modes' AvPx Sky Map > Play the sky...: the sky's clock window (sky_clock_window.h)
+	}
+
 	if (host.predatorPickup)
 	{
 		PredatorPickupOpen();   // Object Placement's Create > Predator Pick-up (AvPx)...: the Predator's five weapons, the disc made at the view (AvP #430)
@@ -10198,7 +10298,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			// W (was O, which stops the clock now, as in Hierarchy): the orbits or the level (2026-12-08; L is the lighting's look here)
 			if (message == WM_KEYDOWN && wParam == 'W' && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && !ADialogIsOpen() &&
 			    host::SkyMapScreen_Is(barScreen)) { host::StarProof_ShowOrbits(!host::StarProof_OrbitsShown()); statusWords = host::StarProof_OrbitsShown() ? "Sky Map: the orbits (W: the level)" : "Sky Map: the level (W: the orbits)"; return 0; }   // the one Sky Map's key to the level view (star_proof_view.h)
-			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && (host::StarProof_HandleDragging() || host::SkyShips_RingsShown())) { std::string words; host::StarProof_HandleEscape(&words); statusWords = words.c_str(); return 0; }   // Sky Map's handle drag given up (star_proof_view.h)
+			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && (host::StarProof_HandleDragging() || host::SkyShips_RingsShown() || host::SkyShips_LiningUp())) { std::string words; host::StarProof_HandleEscape(&words); statusWords = words.c_str(); return 0; }   // Sky Map's handle drag given up (star_proof_view.h)
 			// Esc on Sky Map, with no drag, dialog or menu to give up first: nothing selected, and the ground inset looks free (ground_proof_view.h, LOOKING FREE)
 			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !menuWasOpen && !AMenuIsOpen() &&
 			    !(lParam & (1 << 30)) && host::GroundInset_Shown())
@@ -11606,8 +11706,37 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 			if (NobodyWatching())
 			{
 				// lParam 1: wParam is hundredths of a system hour from the start, a signed number (StarProof_ClockToHundredths, a test run's finer clock)
+				// lParam 2: wParam is milliseconds of the machine's clock the sky's drifts (clouds, made banks, a hole's gas, the aurora's curtains) are
+				// drawn at and held, or under 0 to let them drift on (avpx sun_light.h SunLight_SkyDriftHold; added 2026-12-14 so a still of them is the
+				// same every run)
+				if (lParam == 2)
+				{
+					int const ms = (int)(INT_PTR)wParam;
+
+					SunLight_SkyDriftHold(ms);
+					printf("AVP_OpenInteng: skyclock: the sky's drifts %s\n", (ms >= 0) ? (std::string("held at ") + std::to_string(ms) + " ms").c_str() : "drift on");
+					fflush(stdout);
+					return 0;
+				}
+
 				printf("AVP_OpenInteng: skyclock: %s\n", (lParam == 1) ? host::StarProof_ClockToHundredths((int)(INT_PTR)wParam)
 					: host::StarProof_ClockToEighths(wParam > 4096 ? -1 : (int)wParam));
+				fflush(stdout);
+			}
+			return 0;
+		case kHarnessSkyDistance:
+			if (NobodyWatching())
+			{
+				double const now = host::SkyMapScreen_Is(barScreen) ? host::StarProof_HarnessCameraDistance((double)lParam) : 0.0;
+
+				if (now > 0.0)
+				{
+					printf("AVP_OpenInteng: sky-distance: %.0f km\n", now);
+				}
+				else
+				{
+					printf("AVP_OpenInteng: sky-distance: no orbit camera\n");
+				}
 				fflush(stdout);
 			}
 			return 0;
@@ -18950,6 +19079,7 @@ int main(int, char **)
 		host::WaterLook_Frame(barScreen < host::kIntengScreenCount && (strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 ||
 			strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement and Strategy Data only,
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
+		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
 
 		if (char const *const clockSaid = host::StarProof_ClockNews())
@@ -18967,6 +19097,7 @@ int main(int, char **)
 				host::GroundInset_SetGround(!shipHome);
 			}
 		}
+		LevelView_SkyBehind(EditingViewShowsSky());
 		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
@@ -19393,6 +19524,7 @@ int main(int, char **)
 			StateLine_Add("skyshipseen", SunLight_SkyShipsWords());
 			StateLine_Add("starsout", SunLight_StarsOutWords());   // a proof probe (added 2026-12-14): the numbers the stars' rule reads (avpx sun_light.h)
 			StateLine_Add("pulsarsun", SunLight_PulsarSunWords());   // a proof probe (added 2026-12-14): a lone pulsar as the sun, its lean and flash (avpx sun_light.h)
+			StateLine_Add("skyseen", SunLight_SeenWords());   // a proof probe (added 2026-12-14): each body of the last frame's sky: its bearing and height, where in the view, drawn or not
 			StateLine_Add("skypulsars", SunLight_PulsarsWords());   // a proof probe (added 2026-12-14): every pulsar the sky draws, main or other, and its own turn (avpx sun_light.h)
 			StateLine_Add("cloudlight", SunLight_CloudLightWords());   // a proof probe (added 2026-12-14): the light the clouds were given, the sky's or a black hole's gas (avpx sun_light.h)
 			StateLine_Add("backdrop", LevelView_BackdropWays());   // a proof (2026-12-14): what the main view's and the inset's backdrops last did

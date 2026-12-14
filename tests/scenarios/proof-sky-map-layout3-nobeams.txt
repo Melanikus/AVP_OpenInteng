@@ -16,25 +16,15 @@ key Home
 wait 800
 state
 expect-field-has starproof A BLACK HOLE AND A PULSAR: 4 bodies
-expect-field-has starmarks 1 584 382
-click-win 584 382
+expect-field-has starmarks 1 522 382
+click-win 522 382 twice
 wait 600
 state
 expect-status PULSAR selected
-key P
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-wait 300
-key O
+# one click turns the ground view to it; then the clock twelve eighths on, set, not played (a played clock goes by the time that passed)
+click-win 522 382
+wait 600
+sky-clock-eighths 12
 wait 800
 state
 expect-field-has groundinset aimed PULSAR

@@ -80,6 +80,39 @@ namespace host
 	bool SkyShips_RingsShown();
 	bool SkyShips_FollowPlace(int ship, StarSystem::Way *km);   // where it is drawn, as a place of the system (kilometres); false when not drawn
 
+	// LINING UP THE ROOMS (added 2026-12-14, asked for as "We enter a mode where we can zoom the ship shape much further and then we have an option to
+	// align the map's entire set of modules to the ship's hull (the modules will be so small it'll be impossible to do it without this method) note we
+	// don't need ultra fine gimblas here, all avp maps and geometry/walls faces cardinal positions, we just need really to "rotate" the modules to match
+	// the ship's orientation"). With the home ship selected, "Line up the rooms" shows the hull alone at its size, whole and see-through, and the
+	// level's rooms inside it as lines, where the home's record puts them (avpx ship_record.h layout 3, RoomsToModel); the camera goes round the rooms
+	// far nearer than Sky Map's orbits let it. Each turn is a quarter turn of the whole set of rooms about the ship's up, its right or its nose, kept in
+	// the level at once (the next save writes it), and taken back by Ctrl+Z as every Sky Map change is. Only the record's numbers change: the rooms
+	// themselves are never moved or written, and the sky turns round them in the game (HomeGroundAt). Esc ends it
+	bool SkyShips_CanLineUp(std::string *whyOff);     // the selected ship is the home; *whyOff: what a press says when not
+	void SkyShips_LineUpStart(std::string *words);
+	bool SkyShips_LiningUp();
+	void SkyShips_LineUpEnd(std::string *words);      // words may be null
+	void SkyShips_LineUpTurn(int axis, StarEditHost const &editor);   // 0 about the ship's up, 1 about its right, 2 about its nose
+
+	// THE SHIP SIZED TO THE ROOMS (added 2026-12-14, "Grow the ship to fit"): its size (avpx ship_record.h layout 3) set so the hull is twice as
+	// long as the rooms (asked 2026-12-14: "make the ship 2x larger than the map") along the way they are longest, as they are turned, kept at once as a turn is; grown or shrunk round its middle, the rooms
+	// never changed. A tenth to ten times its size as made at most
+	void SkyShips_LineUpFit(StarEditHost const &editor);
+
+	// THE ROOMS CENTRED IN THE HULL (added 2026-12-14, the rooms of a level sat beside the hull): the record's offset (ship_record.h layout 3)
+	// set so the middle of the rooms' box, as they are turned, is on the middle of the hull's box, kept at once as a turn is; the rooms
+	// themselves never changed. At most 10 km each way
+	void SkyShips_LineUpCentre(StarEditHost const &editor);
+
+	// THE MODE'S SPACE, for its camera (star_proof_view.cpp): millimetres, the hull standing as the level would stand in it unturned (a point of
+	// the model at x, y, z is at -x, y, -z: its nose north, its belly down, its middle at 0, 0, 0). *middle: the rooms' middle there, where the
+	// camera looks; *radius: how far the hull reaches from its middle, or the rooms from theirs when that is farther. False when
+	// not lining up, or the level has no home ship
+	bool SkyShips_LineUpMiddle(double middle[3], double *radius);
+
+	// The mode's picture: a place of its space at q is drawn at (q - middle) x scale, the camera's world (star_proof_view.h kStarProofEyeWorld)
+	void SkyShips_LineUpDraw(double const middle[3], double scale, std::vector<TrackLine> *lines, std::vector<LevelViewTriangle> *triangles);
+
 	// The selected ship's Edit (its apparent size) and Remove, from the right-click menu
 	void SkyShips_EditSelected(StarEditHost const &editor);
 	void SkyShips_RemoveSelected(StarEditHost const &editor);

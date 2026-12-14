@@ -1,0 +1,31 @@
+# PROOF (2026-12-14): A SHIP ON SKY MAP WEARS ITS OWN TEXTURES, PIXEL BY PIXEL. Seen that day, relayed: "Also no textures ?" (his still: the Sulaco grey in its select
+# box), then "in 4". Each triangle of a ship was drawn in one colour, the mean of its picture over the triangle (sky_ships_view.cpp), so a face showed one flat colour
+# whatever its picture held. Now each ship's picture goes to the renderer (LevelView_SetPicture; avpx R_SetEditorPicture) and its triangles wear it by their
+# texture places, still lit per triangle as the planet balls are and still hiding their far side.
+# The level and its ship are made here (make_ship_level: a wedge round THE GIANT, its picture 8 bands down it, from 0 255 64 at the top to 252 3 64 at the bottom),
+# selected, the camera round it (as acceptance-sky-ship-solid.txt). Lit by THE RED GIANT, so its red shows the bands best.
+# 1. The ship is drawn with its picture (skyshippictures: Testship 64x64).
+# 2. Its face shows the bands: 189 19 14 near its top, 97 48 14 near its bottom (each lifted toward white as the one colour was, times the red light).
+# RED on exe-cache/b2971222.exe (the dev head): no skyshippictures field, and the whole face one colour, 144 33 14 (the mean of its bands): both boxes fail.
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipTex.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipTex.rif
+start-args {datadir}/avp_rifs/ShipTex.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 1500
+hold A 1500
+wait 1500
+state
+expect-field-has skyshipselected Testship
+expect-field skyshippictures Testship 64x64
+picture 1
+expect-colour picture 506 341 3 3 bd130e 0.8 12
+expect-colour picture 501 368 3 3 61300e 0.8 12

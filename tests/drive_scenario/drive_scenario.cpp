@@ -56,6 +56,7 @@
 //   drop-file <path> [<path> ...]   the files dropped on the editor, as a drag and drop from Explorer hands them over (video_drop.h; WM_COPYDATA, as WM_DROPFILES's own list)
 //   click-video <name>          a click on one of Video mode's own on-screen controls, by its name (the state line's videocontrols)
 //   camera <x> <y> <z> <turn>   puts the camera there (millimetres; turn 0 looks along +z, 1024 along -x (measured 11-18 against the editor's matrix; it said +x)) (kHarnessCamera); the axes: src/host/level_view.h FlyCamera
+//   sky-distance <km>           Sky Map's orbit camera that far from what it goes round (kHarnessSkyDistance): a zoom that doesn't depend on how long a key was held
 //   camera-orbit <object> [<around> <up> <distance>]   the camera ORBITING that object (or module), looking at its box's centre: 45 round, 45 up and 2.5 half diagonals off (1 to 4 metres)
 //                               by default (src/host/orbit_command.h, camera_orbit.h; the owner 11-18: test cameras at 45 degrees round the subject)
 //   camera-corner <object>      the four upper diagonal orbit spots (45 / 135 / 225 / 315 round, 45 up) tried in turn: the first from which the editor's own pick at the middle of the view
@@ -3716,6 +3717,27 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
+	if (verb == "sky-drift-ms" && w.size() >= 2)
+	{
+		// sky-drift-ms <n>: what drifts in the sky by the machine's clock (the clouds, the made banks, a black hole's gas, the aurora's curtains)
+		// drawn as at n milliseconds of that clock and held there, so a still of them is the same every run; a number under 0 lets them drift on
+		// (kHarnessSkyClock with lParam 2; avpx sun_light.h SunLight_SkyDriftHold). Added 2026-12-14: the aurora's curtains measure moved with
+		// the moment its picture was taken
+		Drain(s);
+
+		int const ms = atoi(w[1].c_str());
+
+		PostMessageW(s->editor.window, WM_APP + 16, (WPARAM)(INT_PTR)ms, 2);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: skyclock: ", 10000);
+
+		Check(!said.empty() && said.find(ms >= 0 ? " held at " : " drift on") != std::string::npos,
+			label + " -> " + (said.empty() ? "no answer" : From(said, "skyclock")));
+		AskState(s);
+		PictureAfter(s, line);
+		return true;
+	}
+
 	if (verb == "camera" && w.size() >= 5)
 	{
 		// puts the camera at x y z (millimetres) with that turn (0 looks along z, 1024 along x) (kHarnessCamera)
@@ -3942,6 +3964,17 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		}
 
 		Check(clicked, label + (clicked ? std::string() : " (no control \"" + w[1] + "\" in \"" + controls + "\")"));
+		return true;
+	}
+
+	if (verb == "sky-distance" && w.size() >= 2)
+	{
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 18, 0, (LPARAM)strtol(w[1].c_str(), NULL, 0));
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: sky-distance: ", 10000);
+
+		Check(said.find(" km") != std::string::npos, label + " -> " + (said.empty() ? "no answer" : From(said, "sky-distance")));
 		return true;
 	}
 
@@ -4347,6 +4380,197 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		sprintf_s(words, " (%s-%d round %.0f %.0f: the face %.2f, the most a ring is above it %.2f, at %.1f)", kind.c_str(), s->lastPicture, middleX,
 			middleY, face, worst, worstAt);
 		Check(faceCount > 0.0 && worst <= most, label + words);
+		return true;
+	}
+
+	// expect-halves-alike <screen|panels|picture> <field> <body> <across> <tall> <most> (added 2026-12-14, the colours that changed at the
+	// ribbon's line from a ship as the home): what is above a thing on the screen looks as what is below it. Its middle is the entry of the
+	// state field <field> that starts with <body>, as expect-ring-even reads it. In the newest picture, the box <across> pixels each side of the
+	// middle and <tall> rows above it is the upper half, the same below it the lower half; the middle's own row is in neither. A row where
+	// half or more of the box's pixels are near white (each channel 180 or more: the ribbon's line) is left out of both, as the row the
+	// same distance on the other side is. Passes when the two halves' mean red, green and blue are each within <most> (steps of 0 to 255).
+	// Two optional words after <most> (added 2026-12-14, when the measure moved from run to run with things that are not the line):
+	// - darkest-of <n>: the newest n pictures (the scene takes them one after another, numbered in a row: picture 1 ... picture <n>) are
+	//   read as one, each pixel's red, green and blue the least of the n. Something that sweeps round, as a pulsar's beam does (once a
+	//   second at 60 turns a minute), is in few of them and drops out; what stands still, the sky and the line, is the same in all of them.
+	// - leave-out <other body> <radius>: a pixel and its mirror on the other side are both left out when either is within <radius> pixels
+	//   of the other body's entry in the same field (a pulsar's bright point just under a black hole is that pulsar, not the line).
+	if (verb == "expect-halves-alike" && w.size() >= 7)
+	{
+		std::string const kind = w[1];
+		int const across = atoi(w[4].c_str()), tall = atoi(w[5].c_str());
+		double const most = atof(w[6].c_str());
+		int pictures = 1, otherBody = -1;
+		double radius = 0.0;
+		bool wordsRead = true;
+
+		for (size_t at = 7; at < w.size() && wordsRead; )
+		{
+			if (w[at] == "darkest-of" && at + 1 < w.size())
+			{
+				pictures = atoi(w[at + 1].c_str());
+				at += 2;
+			}
+			else if (w[at] == "leave-out" && at + 2 < w.size())
+			{
+				otherBody = atoi(w[at + 1].c_str());
+				radius = atof(w[at + 2].c_str());
+				at += 3;
+			}
+			else
+			{
+				wordsRead = false;
+			}
+		}
+
+		if (!wordsRead || pictures < 1 || pictures > 20 || (otherBody >= 0 && radius <= 0.0))
+		{
+			Check(false, label + " (the words after <most> are darkest-of <1 to 20> and leave-out <body> <radius above 0>)");
+			return true;
+		}
+
+		if (s->lastPicture < pictures || !AskState(s))
+		{
+			Check(false, label + " (not that many pictures taken yet, or the editor gave no state line)");
+			return true;
+		}
+
+		// a body's place: the field's entry for it, entries parted by "; "
+		std::string const all = Field(s->last, w[2]);
+
+		auto placeOf = [&](int wanted, double *placeX, double *placeY)
+		{
+			size_t from = 0;
+
+			while (from <= all.size())
+			{
+				size_t const end = all.find("; ", from);
+				std::string const entry = all.substr(from, (end == std::string::npos) ? std::string::npos : end - from);
+				int body = -1;
+				double x = 0.0, y = 0.0;
+
+				if (sscanf_s(entry.c_str(), "%d %lf %lf", &body, &x, &y) == 3 && body == wanted)
+				{
+					*placeX = x;
+					*placeY = y;
+					return true;
+				}
+
+				if (end == std::string::npos)
+				{
+					break;
+				}
+
+				from = end + 2;
+			}
+
+			return false;
+		};
+
+		double middleX = -1.0, middleY = -1.0, otherX = 0.0, otherY = 0.0;
+		bool const middleFound = placeOf(atoi(w[3].c_str()), &middleX, &middleY);
+		bool const otherFound = otherBody < 0 || placeOf(otherBody, &otherX, &otherY);
+
+		// the pictures, the newest last; all of one size
+		std::vector<Picture> shots;
+		bool shotsRead = true;
+
+		for (int n = s->lastPicture - pictures + 1; n <= s->lastPicture && shotsRead; n++)
+		{
+			shots.push_back(PictureOf(s, kind, n));
+			shotsRead = shots.back().Read() && shots.back().width == shots.front().width && shots.back().height == shots.front().height;
+		}
+
+		Picture const &p = shots.back();
+		int const midX = (int)floor(middleX + 0.5), midY = (int)floor(middleY + 0.5);
+
+		if (!middleFound || !otherFound || !shotsRead || across < 1 || tall < 1 || across > 400 || tall > 400 || midX - across < 0 ||
+			midY - tall < 0 || midX + across >= (int)p.width || midY + tall >= (int)p.height)
+		{
+			Check(false, label + " (no place for body " + w[3] + (otherBody >= 0 ? " or body " + std::to_string(otherBody) : std::string()) + " in " +
+				w[2] + " \"" + all + "\", a picture missing or of another size, or the box is off the picture)");
+			return true;
+		}
+
+		// a pixel's red (0), green (1) or blue (2): the least of the pictures (just the picture's own with one picture)
+		auto channel = [&](int column, int row, int colour)
+		{
+			int least = 255;
+
+			for (Picture const &one : shots)
+			{
+				int const value = one.bgra[((size_t)row * one.width + (size_t)column) * 4 + 2 - colour];   // stored blue, green, red, alpha
+
+				least = (value < least) ? value : least;
+			}
+
+			return least;
+		};
+
+		// whether a pixel is near the other body (always false without leave-out)
+		auto nearOther = [&](int column, int row)
+		{
+			return otherBody >= 0 && (column - otherX) * (column - otherX) + (row - otherY) * (row - otherY) <= radius * radius;
+		};
+
+		// whether a row of the box is the ribbon's line: half or more of its pixels near white
+		auto lineRow = [&](int row)
+		{
+			int white = 0;
+
+			for (int column = midX - across; column <= midX + across; column++)
+			{
+				white += (channel(column, row, 0) >= 180 && channel(column, row, 1) >= 180 && channel(column, row, 2) >= 180) ? 1 : 0;
+			}
+
+			return white * 2 >= 2 * across + 1;
+		};
+
+		// each half's sums, red, green and blue, row by row out from the middle, a row and its mirror both left out when either is the line,
+		// and a pixel and its mirror both left out when either is near the other body
+		double upper[3] = { 0.0, 0.0, 0.0 }, lower[3] = { 0.0, 0.0, 0.0 }, count = 0.0;
+		int skipped = 0, nearSkipped = 0;
+
+		for (int away = 1; away <= tall; away++)
+		{
+			if (lineRow(midY - away) || lineRow(midY + away))
+			{
+				skipped++;
+				continue;
+			}
+
+			for (int column = midX - across; column <= midX + across; column++)
+			{
+				if (nearOther(column, midY - away) || nearOther(column, midY + away))
+				{
+					nearSkipped++;
+					continue;
+				}
+
+				for (int colour = 0; colour < 3; colour++)
+				{
+					upper[colour] += channel(column, midY - away, colour);
+					lower[colour] += channel(column, midY + away, colour);
+				}
+
+				count += 1.0;
+			}
+		}
+
+		double worst = 0.0;
+
+		for (int colour = 0; colour < 3 && count > 0.0; colour++)
+		{
+			worst = (fabs(upper[colour] - lower[colour]) / count > worst) ? fabs(upper[colour] - lower[colour]) / count : worst;
+		}
+
+		char words[340];
+
+		sprintf_s(words, " (%s-%d, the darkest of %d, round %d %d: above %.1f %.1f %.1f, below %.1f %.1f %.1f, the most apart %.2f, %d line rows "
+			"left out, %d pixel pairs near body %d)", kind.c_str(), s->lastPicture, pictures, midX, midY, count > 0.0 ? upper[0] / count : 0.0,
+			count > 0.0 ? upper[1] / count : 0.0, count > 0.0 ? upper[2] / count : 0.0, count > 0.0 ? lower[0] / count : 0.0,
+			count > 0.0 ? lower[1] / count : 0.0, count > 0.0 ? lower[2] / count : 0.0, worst, skipped, nearSkipped, otherBody);
+		Check(count > 0.0 && worst <= most, label + words);
 		return true;
 	}
 

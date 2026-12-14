@@ -20,14 +20,16 @@ wait 1500
 state
 expect-field-has skywraps p4 512x256
 picture 1
-# Sky Map goes round the selected body (its orbit camera): PLANET 2 at the start (all three are one dot from there), A held to come near,
+# Sky Map goes round the selected body (its orbit camera): PLANET 2 at the start (all three are one dot from there), then brought to 600,000 km
+# by sky-distance (not a key held for a time: on a busy PC the held key zoomed a fifth as far, and the double click took the wrong body),
 # then the giant (it glides to the middle), the moon a hundred dots right of it, and the giant again; each place read off starmarks
 # THE MOON: our Moon's type
 double-view 0.4229 0.3678
 wait 1000
-hold A 3300
+sky-distance 600000
 wait 1500
 state
+expect-field-has skyorbit distance 600000
 double-view 0.6029 0.4119
 wait 1500
 state
@@ -55,8 +57,10 @@ double-view 0.4442 0.4398
 wait 1500
 state
 expect-field starselected 2
-hold A 1000
+sky-distance 150000
 wait 1500
+state
+expect-field-has skyorbit distance 150000
 click-view 0.5 0.5
 wait 800
 state

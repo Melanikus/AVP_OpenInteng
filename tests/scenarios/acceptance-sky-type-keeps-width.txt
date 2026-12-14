@@ -10,15 +10,16 @@ pictures on
 state
 click-bar Mode > Sky Map
 expect-screen Sky Map
-camera -61 0 28499 0
-camera-look 0 0
 wait 1500
 # the clock back at its start, held
 key Home
 wait 1500
 state
 # THE GIANT, in the middle of the view: selected by a click on it
-click-win 504 364
+# THE GIANT by its mark at the opening view (its moons share the dot), a double click selects it; then near enough that they stand apart
+click-win 503 230 twice
+wait 2000
+sky-distance 3000000
 wait 600
 state
 expect-status THE GIANT selected
@@ -72,7 +73,7 @@ state
 expect-status MOON 6: ICE, AS EUROPA to VOLCANIC, AS IO; width 3474 to 4000 km; save with Mode > Exit, Yes
 picture 2
 # A PLANET: THE GIANT (140,000 km, a colour of no look) made GAS GIANT, AS JUPITER: its width stays 140,000
-click-win 504 364
+click-win 212 415 twice
 wait 600
 state
 expect-status THE GIANT selected

@@ -896,6 +896,9 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::PredatorPickup:
 			host->predatorPickup = true;
 			break;
+		case host::IntengWork::SkyClock:
+			host->skyClock = true;
+			break;
 		case host::IntengWork::ExportMap:
 			host->exportMap = true;
 			break;

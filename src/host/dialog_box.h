@@ -179,6 +179,18 @@ namespace host
 		std::vector<DialogButton> const &Buttons() const { return buttons; }
 		std::vector<DialogField> const &Fields() const { return fields; }
 		std::vector<DialogWidget> const &Widgets() const { return widgets; }   // a form's parts, in the screen's pixels
+
+		// A form's LABEL given other words while the form is open (a clock that keeps time in its window: sky_clock_window.h); nothing else of a part changes
+		bool SetLabelText(size_t index, std::string const &words)
+		{
+			if (index >= widgets.size() || widgets[index].type != DialogWidgetType::Label)
+			{
+				return false;
+			}
+
+			widgets[index].text = words;
+			return true;
+		}
 		std::string const &Title() const { return title; }
 		size_t Focus() const { return focus; }
 		bool FocusWhole() const { return focusWhole; }   // the form's edit in focus has its words taken whole (DialogWidget::takeWhole), none typed since

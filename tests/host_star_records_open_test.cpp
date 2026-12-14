@@ -297,15 +297,15 @@ int main(int argc, char **argv)
 	Check(opened && VersionOf(atOpen) == 3, "the level opens with its record in layout 3");
 	Check(words.find("updated") != std::string::npos && words.find("File > Save keeps it") != std::string::npos,
 	      "the editor says it was updated, and that a save keeps it: \"" + words + "\"");
-	Check(VersionOf(held) == 5 && held.size() == (size_t)StarSystem::BytesFor(system.count),
-	      "the level the editor holds has it in layout 5 (" + std::to_string(held.size()) + " bytes)");
+	Check(VersionOf(held) == StarSystem::kLayout && held.size() == (size_t)StarSystem::BytesFor(system.count),
+	      "the level the editor holds has it in this layout (" + std::to_string(held.size()) + " bytes)");
 
 	// ---- not saved: the file is as it was
 	std::vector<char> const after = FileBytes(old);
 
 	Check(!before.empty() && after == before, "NOT SAVED: the file on disk is byte for byte as it was (" + std::to_string(after.size()) + " bytes)");
 
-	// ---- saved: layout 5 in the file, the same system
+	// ---- saved: this layout in the file, the same system
 	Check(level.SaveAs(saved.c_str()) == LevelSaveResult::Saved, "saved");
 
 	OpenLevelFile again;
@@ -313,8 +313,8 @@ int main(int argc, char **argv)
 	StarSystem::System read;
 	StarSystem::Reading const reading = StarSystem::Read(kept.data(), (int)kept.size(), &read);
 
-	Check(VersionOf(kept) == 5 && reading.read && SameNumbers(read, system) && read.bodies[1].tidalLock == 0,
-	      "SAVED: the file holds layout 5, read by the game's reader as the same system, its lock 0");
+	Check(VersionOf(kept) == StarSystem::kLayout && reading.read && SameNumbers(read, system) && read.bodies[1].tidalLock == 0,
+	      "SAVED: the file holds this layout, read by the game's reader as the same system, its lock 0");
 
 	DeleteFileA(old.c_str());
 	DeleteFileA(saved.c_str());

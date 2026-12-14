@@ -5,7 +5,7 @@
 # 1. The ship selected (a click on its icon): the right-click menu's Set home is on; picked, the ship is the home (skyshiphome), the ground view has no ground
 #    (insetground off) and its words say so.
 # 2. Esc, and drags down: the view looks straight down (height -89), where the planet the ship goes round is, with no ground in the way; the stills show it.
-# 3. Saved, the level's ship record carries the home mark (layout 2, home 1), read back by the game's reader.
+# 3. Saved, the level's ship record carries the home mark (layout 3 since the rooms' turns, offset and size were added; home 1), read back by the game's reader.
 # 4. Set home on a body again: the ship's mark is off, the ground is back.
 # changes-data
 # the shipped planet pictures in the game folder, so a planet seen from the ship wears its own picture
@@ -83,9 +83,9 @@ state
 expect-field-has groundinset , free
 expect-status (N), height
 picture 5
-# 3. saved: the ship's record is layout 2 with the home mark
+# 3. saved: the ship's record is layout 3 with the home mark
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&(b.readInt32LE(i+12)&65535)===2&&b.readInt32LE(i+12+140)===1?0:1)" {copy}
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&(b.readInt32LE(i+12)&65535)===3&&b.readInt32LE(i+12+140)===1?0:1)" {copy}
 # 4. Set home on a body again
 # the planet again, where the first click found it (it and its moons stand on one pixel: the first of them is taken)
 double-view 0.499 0.316

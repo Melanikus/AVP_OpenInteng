@@ -101,5 +101,5 @@ picture 5
 sky-clock-hundredths 6000
 wait 2500
 state
-expect-field cloudlight from the hole's gas 0 0 0
+expect-field-has cloudlight from the hole's gas 0 0 0, strength 100
 picture 6

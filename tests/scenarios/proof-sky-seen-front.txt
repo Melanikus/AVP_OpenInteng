@@ -1,0 +1,34 @@
+# PROOF (2026-12-14, "no suns or planets in sight" from the front window; the sky's own numbers read in the editing views): the state field skyseen says
+# what the sky's passes did in the last frame: the hour, then each body of the system with its bearing and height in the sky's own frame (the level's
+# axes: bearing 90 is the level's +x), where it is in the view (degrees right and up of the view's middle, or behind), and whether a pass drew it.
+# The level is a COPY of a Sulaco map (never in a repository): AvPx records with a star system (a pulsar and a star, a planet) and the Sulaco as the
+# home ship, its rooms turned 90 degrees about the ship's right and -90 about its down. Light Sourcing, at the front window's eye, looking south (turn 2048),
+# then east, along the ship's nose (turn 3072): the planet, on the south horizon, is 0 degrees right of the view's middle looking south and 90 looking
+# east; the stars, in the east, are behind the view looking south.
+# RED on an editor without the field (the state line has no skyseen).
+level C:/Users/Melanikus/source/AvP-builds-excluded/frost-ownercopy/Sulaco-1350.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/frost-ownercopy/Sulaco-1350.rif
+pictures on
+resize-win 1800 720
+wait 3000
+click-bar Mode > Light Sourcing
+wait 3000
+camera 23698 -7006 108213 2048
+camera-look 0 0
+wait 1500
+state
+expect-field-has skyseen hour
+expect-field-has skyseen PLANET 3 bearing 180.00
+expect-field-has skyseen 0.0 right
+expect-field-has skyseen STAR 1 (sun) bearing
+expect-field-has skyseen STAR 2 (pulsar) bearing
+expect-field-has skyseen , behind, drawn
+picture 1
+camera 23698 -7006 108213 3072
+camera-look 0 0
+wait 1500
+state
+expect-field-has skyseen PLANET 3 bearing 180.00
+expect-field-has skyseen , 90.0 right
+expect-field-not-has skyseen not drawn
+picture 2

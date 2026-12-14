@@ -46,6 +46,8 @@ const char *SunLight_SystemBodyName(int body, int *length);
 bool SunLight_SkyShipNow(const ShipRecord::Ship &ship, double *bearing, double *height, double *distanceKm);
 // and which body is the map's sun now (added 2026-12-14)
 int SunLight_SystemSunBody();
+// and the home ship the sky is drawn from (added 2026-12-14): its name, empty when the sky stands on a body
+const char *SunLight_HomeShipName();
 
 namespace
 {
@@ -895,6 +897,12 @@ void host::GroundInset_StateLine()
 {
 	StateLine_Add("insetground", insetGround ? "on" : "off");
 	StateLine_Add("gamesun", (SunLight_SystemSunBody() >= 0) ? NameOf(SunLight_SystemSunBody()) : std::string("none"));   // the body the game takes for the map's sun
+
+	// THE HOME SHIP THE GAME'S SKY DRAWS FROM (added 2026-12-14, the from-scratch scene): a ship set as the home on Sky Map must reach the game's sky
+	// at once, not at the next time the level is loaded; "none" while the sky stands on a body
+	std::string const homeShip = SunLight_HomeShipName();
+
+	StateLine_Add("gameshiphome", homeShip.empty() ? std::string("none") : homeShip);
 
 	if (!insetOnSkyMap)
 	{

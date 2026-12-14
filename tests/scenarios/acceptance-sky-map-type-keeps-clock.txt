@@ -7,7 +7,7 @@
 # 2) the clock played 1.5 seconds with P and stopped with O, as he steps it;
 # 3) the clock playing with P through the Ok: it must play on after the Ok.
 # RED on exe-cache/06f199d4.exe: 1) and 2) green (2) at 2.2 system hours on); 3) the clock stopped at the Ok, 1000 before and after the wait.
-# In 1) and 2) every body's place on the screen (starmarks: the squeezed view, where every half is by kind, so the whole line), the clock
+# In 1) and 2) every body's place on the screen (starmarks, the whole line; the squeezed view the scene was written for is gone since 2026-12-14, the true scale only), the clock
 # (starproof), the camera and the ground inset must be as they were before the Ok. Each new body is the one selected (star_edit.cpp StarEdit_Add).
 # THE CLOCK KEYS SINCE 2026-12-14 (StarProof_ClockPress): from stopped, P plays at 1 second a second, P again 1 minute, P again 1 hour a
 # second; O from stopped plays back; the other key stops. So "played at 1 hour a second" is P three times.
@@ -18,14 +18,9 @@ click-bar Mode > Sky Map
 expect-screen Sky Map
 wait 600
 state
-expect-field starproof none
-# a star (a draft), a planet round it (the system is written into the level), and a moon round the planet
-click-win 950 100 right
-wait 300
-click-popup 1
-wait 600
-state
-expect-status STAR 1 added, standing at the system's middle
+# a level with no system opens on one plain star held in memory (the start view, 2026-12-14): that star is the draft here, so no star is added
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+# a planet round it (the system is written into the level), and a moon round the planet
 click-win 950 100 right
 wait 300
 click-popup 2
@@ -39,7 +34,6 @@ wait 900
 state
 expect-status MOON 3 added round PLANET 2
 expect-field-has starproof NEW SYSTEM: 3 bodies
-expect-field-has starproof squeezed
 # 1) the clock held at the system's start (12 eighths of the star's turn, which is none): the places, the clock, the camera and the inset remembered
 sky-clock-eighths 12
 wait 600

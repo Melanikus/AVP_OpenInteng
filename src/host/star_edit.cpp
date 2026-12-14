@@ -353,13 +353,15 @@ namespace
 	}
 
 	// A body's own numbers made as the record holds them for a new body, the rest 0 (no picture)
-	// A new planet's or moon's magnetic field, once its own numbers are set: as a body starts with one (StarSystem::FieldWhenNotSaid)
+	// A new planet's or moon's magnetic field, once its own numbers are set: as a body starts with one (StarSystem::FieldWhenNotSaid); and its
+	// cloud strength, as a body starts with one (StarSystem::CloudsWhenNotSaid: as the clouds were before it)
 	void StartField(StarSystem::Body *body)
 	{
 		bool const on = StarSystem::FieldWhenNotSaid(body->kind, body->day, body->airKind);
 
 		body->field = on ? 1 : 0;
 		body->fieldStrength = on ? StarSystem::kEarthField : 0;
+		body->cloudStrength = StarSystem::CloudsWhenNotSaid(body->kind);
 	}
 
 	StarSystem::Body NewBody(int kind, std::string const &name, int parent)
@@ -793,6 +795,42 @@ namespace
 		return (a.count == 0 && b.count == 0) || SameRecord(a, b);
 	}
 
+	// THE START SUN: the one plain star a level with no system opens Sky Map on, as StarEdit_Add makes it (the start view, added 2026-12-14). It is in
+	// memory only until the first change, so the game's sky doesn't have it
+	bool IsTheStartSun(StarSystem::System const &system)
+	{
+		host::StarEditDone const sun = host::StarEdit_Add(StarSystem::System{}, -1, host::StarEditAdd::Star);
+
+		return sun.done && SameRecord(system, sun.system);
+	}
+
+	// A DRAFT ON THE GAME'S SKY (added 2026-12-14, from a system made from scratch: "changing to pulsar didn't show pulsar rays until I added planet"):
+	// a draft is held here and never written into the level, so only a write put a system on the sky, and the sky stayed as the level's own (none)
+	// while the draft changed. A draft the user changed goes on the sky as a written system does (WriteToLevel: the sky as it is kept first, a sun put
+	// up if none is on, then the system, the clock as it was), and one given up (its last star taken out) comes off. Null takes it off
+	void DraftOnTheSky(StarSystem::System const *draft)
+	{
+		if (!draft)
+		{
+			SunLight_SetSystem(nullptr);
+			return;
+		}
+
+		int64_t const clock = SunLight_SystemClockNow();
+		bool const held = SunLight_SystemClockHeld();
+
+		SunLight_KeepSky();
+
+		if (!SunLight_IsOn())
+		{
+			SunLight_Set(SunSums::HumanSun());
+		}
+
+		SunLight_SetSystem(draft);
+		SunLight_SystemClockSet(clock);
+		SunLight_SystemClockHold(held);
+	}
+
 	// A change kept (Keep, below): remembered for Ctrl+Z, with the system as it is now, after it. StarEdit_TakeBack's own keep leaves nothing
 	void RememberTheChange(StarSystem::System const &before, bool beforeInLevel, int beforeSelected)
 	{
@@ -900,6 +938,7 @@ namespace
 		if (done.system.count == 0)
 		{
 			SetDraft(nullptr);
+			DraftOnTheSky(nullptr);
 			RememberTheChange(before, beforeInLevel, beforeSelected);
 			editor.say("Sky Map: " + StatusSafe(done.words) + "; the level has no star system");
 			return true;
@@ -912,6 +951,7 @@ namespace
 		if (!inLevel && host::StarEdit_DraftIsGood(kept, &why))
 		{
 			SetDraft(&kept);
+			DraftOnTheSky(&kept);
 			host::StarProof_SelectInDraft(done.selected);
 			RememberTheChange(before, beforeInLevel, beforeSelected);
 			editor.say("Sky Map: " + StatusSafe(done.words) + kDraftWords);
@@ -1004,7 +1044,7 @@ host::StarEditDone host::StarEdit_Add(StarSystem::System const &system, int sele
 		// A STAR, A PULSAR OR A BLACK HOLE, ALONE OR ONE OF A PAIR, IN ANY MIX (asked 2026-12-14: "Pulsar, blackholes, stars are all the same right,
 		// just different shaders, there should be no rule preventing any of them single or in pairs"): a second star goes beside a black hole as
 		// beside a star; its type is then picked in its form (a pulsar round the hole). The game's own limits stay, said where they bite (the
-		// type's change): one black hole at most (any number of pulsars since 2026-12-14)
+		// type's change); any number of pulsars and of black holes since 2026-12-14
 		StarSystem::Body star = NewBody(StarSystem::kStar, NewName(system, "STAR", at + 1), -1);
 
 		TakeStarKind(&star, kOurSunRow);
@@ -1758,6 +1798,53 @@ host::StarEditDone host::StarEdit_SetField(StarSystem::System const &system, int
 	return done;
 }
 
+host::StarEditDone host::StarEdit_SetClouds(StarSystem::System const &system, int body, std::string const &strengthText)
+{
+	host::StarEditDone done;
+
+	done.done = false;
+	done.selected = body;
+
+	if (body < 0 || body >= system.count || body >= StarSystem::kMostBodies)
+	{
+		done.words = "select a body first (click it)";
+		return done;
+	}
+
+	StarSystem::Body const &was = system.bodies[body];
+
+	if (!was.used || (was.kind != StarSystem::kPlanet && was.kind != StarSystem::kMoon))
+	{
+		done.words = NameOf(system, body) + " has no clouds of its own: only a planet or a moon can";
+		return done;
+	}
+
+	// the strength as typed (hostile, as all typing): digits only, at most 4 of them (so no sum can overflow), 0 to the most
+	bool typedWell = !strengthText.empty() && strengthText.size() <= 4;
+
+	for (char const c : strengthText)
+	{
+		typedWell = typedWell && c >= '0' && c <= '9';
+	}
+
+	int const strength = typedWell ? std::stoi(strengthText) : -1;
+
+	if (!typedWell || strength > StarSystem::kMostCloudStrength)
+	{
+		done.words = NameOf(system, body) + "'s cloud strength must be a whole number, 0 to " + std::to_string(StarSystem::kMostCloudStrength) +
+			" (100: as now)";
+		return done;
+	}
+
+	StarSystem::System made = system;
+
+	made.bodies[body].cloudStrength = strength;
+	done.done = true;
+	done.system = made;
+	done.words = NameOf(system, body) + ": cloud strength " + std::to_string(strength);
+	return done;
+}
+
 StarSystem::System host::StarEdit_LockedDays(StarSystem::System system)
 {
 	for (int which = 0; which < system.count && which < StarSystem::kMostBodies; which++)
@@ -1900,6 +1987,13 @@ void host::StarEdit_TakeBack(StarEditHost const &editor)
 		if (TakeOutOfLevel(&why))
 		{
 			SetDraft(last.before.count > 0 ? &last.before : nullptr);
+
+			// the write's system is off the sky already (TakeOutOfLevel); a draft the user had changed before it goes back on, the start sun doesn't
+			if (last.before.count > 0 && !IsTheStartSun(last.before))
+			{
+				DraftOnTheSky(&last.before);
+			}
+
 			host::StarProof_SelectInDraft(last.beforeSelected);
 
 			if (editor.levelSwapped)
@@ -2124,6 +2218,11 @@ namespace
 			if (was.field != now.field || (now.field && was.fieldStrength != now.fieldStrength))
 			{
 				parts.push_back(now.field ? "magnetic field on, " + std::to_string(now.fieldStrength) + " hundredths of Earth's" : "no magnetic field");
+			}
+
+			if (was.cloudStrength != now.cloudStrength)
+			{
+				parts.push_back("cloud strength " + std::to_string(was.cloudStrength) + " to " + std::to_string(now.cloudStrength));
 			}
 		}
 
@@ -2517,24 +2616,8 @@ host::StarEditDone host::StarEdit_SetSettings(StarSystem::System const &system, 
 	int const kind = (type < 0) ? one.kind : (type == kPulsarType) ? StarSystem::kPulsar : (type == kBlackHoleType) ? StarSystem::kBlackHole : StarSystem::kStar;
 	std::vector<int> const stars = StarsOf(system);
 
-	// ONE BLACK HOLE AT MOST: the game's reader's own limit (avpx star_system.h, "a system has one black hole at most"). ANY NUMBER OF PULSARS
-	// (changed 2026-12-14; it was one at most, as the reader's was): asked that day, 07:02 (process-log.md line 5391), "Pulsar, blackholes, stars
-	// are all the same right, just different shaders, there should be no rule preventing any of them single or in pairs...". The game's sky
-	// draws each pulsar turning at its own rate. Any other mix of a pair is taken (stars, pulsars, a black hole)
-	bool anotherHole = false;
-
-	for (int other : stars)
-	{
-		anotherHole = anotherHole || (other != body && system.bodies[other].kind == StarSystem::kBlackHole);
-	}
-
-	if (kind == StarSystem::kBlackHole && anotherHole)
-	{
-		done.words = NameOf(system, body) + " is not made a black hole: the other star is one already, " +
-			"and the game draws one black hole in a system at most";
-		done.inABox = true;
-		return done;
-	}
+	// ANY MIX OF A PAIR, two black holes included (changed 2026-12-14; the game's reader had one at most): asked that day, "Pulsar, blackholes,
+	// stars are all the same right, just different shaders, there should be no rule preventing any of them single or in pairs"
 
 	// A PULSAR AS THE SYSTEM'S ONLY STAR (2026-12-14) is taken: the game reads a lone pulsar as the sun (avpx star_system.h SunOf), which gives
 	// the map no daylight, its beams flashing the air as they sweep the home (asked that day: "You pick the initial sun and pick pulsar,
@@ -2792,6 +2875,22 @@ namespace
 			spec.widgets.push_back(strength);
 			spec.widgets.push_back(strengthLabel);
 			y += 0x18;
+
+			// ITS CLOUDS' STRENGTH (added 2026-12-14, the record's layout 6; asked, relayed: "let's have a editable cloud strenght too if people want
+			// to make it stronger even at night"): how bright the sky's clouds are seen from it, 100 as before (StarEdit_SetClouds). The last row,
+			// so every row before it keeps its place
+			host::DialogWidget clouds, cloudsLabel;
+
+			clouds.type = host::DialogWidgetType::Edit;
+			clouds.box = { 0x1e, y, 0x96, 0x12 };
+			clouds.text = std::to_string(one.cloudStrength);
+			clouds.most = 4;
+			cloudsLabel.type = host::DialogWidgetType::Label;
+			cloudsLabel.box = { 0xbe, y, 0x140, 0x12 };
+			cloudsLabel.text = "Cloud strength, 100 = as now (0 to 1000)";
+			spec.widgets.push_back(clouds);
+			spec.widgets.push_back(cloudsLabel);
+			y += 0x18;
 		}
 
 		host::DialogWidget ok, cancel;
@@ -2892,6 +2991,8 @@ namespace
 			bool lockSeen = false, lockChecked = false;   // the Tidally locked box, a planet's or a moon's
 			bool fieldSeen = false, fieldChecked = false, strengthSeen = false;   // the Magnetic field box (the second box) and its strength (the edit after the wind)
 			std::string strengthText;
+			bool cloudsSeen = false;   // the Cloud strength, a planet's or a moon's: the edit after the field's strength
+			std::string cloudsText;
 			std::string tintText, windText;
 			std::string pictureText;   // the Picture drop-down's row, a planet's or a moon's (the third)
 
@@ -2931,6 +3032,11 @@ namespace
 					strengthText = widget.text;
 					strengthSeen = true;
 				}
+				else if (widget.type == host::DialogWidgetType::Edit && !cloudsSeen)
+				{
+					cloudsText = widget.text;
+					cloudsSeen = true;
+				}
 				else if (widget.type == host::DialogWidgetType::Check && !lockSeen)
 				{
 					lockChecked = widget.checked;
@@ -2947,7 +3053,7 @@ namespace
 			int const typeAsked = (type == host::StarEdit_TypeShown(nowSystem, body)) ? -1 : type;
 
 			// THE REST OF THE OK, with the planets pushed out of a grown star's way (his Yes) or not
-			auto const finish = [editor, body, typeAsked, typed, airSeen, airChoice, tintText, pictureSeen, pictureText, lockSeen, lockChecked, fieldSeen, fieldChecked, strengthSeen, strengthText, windSeen, windText](bool pushPlanets)
+			auto const finish = [editor, body, typeAsked, typed, airSeen, airChoice, tintText, pictureSeen, pictureText, lockSeen, lockChecked, fieldSeen, fieldChecked, strengthSeen, strengthText, cloudsSeen, cloudsText, windSeen, windText](bool pushPlanets)
 			{
 				bool inLevelNow = false;
 				StarSystem::System const nowSystem = Current(&inLevelNow);
@@ -2998,6 +3104,16 @@ namespace
 					done.done = fielding.done;
 					done.system = fielding.done ? fielding.system : done.system;
 					done.words = fielding.done ? done.words : NameOf(nowSystem, body) + " not changed: " + fielding.words;
+				}
+
+				// ITS CLOUDS' STRENGTH: on the system the rest made. Refused in its words, and nothing written
+				if (done.done && cloudsSeen)
+				{
+					host::StarEditDone const clouding = host::StarEdit_SetClouds(done.system, body, cloudsText);
+
+					done.done = clouding.done;
+					done.system = clouding.done ? clouding.system : done.system;
+					done.words = clouding.done ? done.words : NameOf(nowSystem, body) + " not changed: " + clouding.words;
 				}
 
 				// ITS WIND (a proof, star_air.h): not in the level, so it is set here whatever else the form did; one typed wrong is said and kept as it was
@@ -3255,6 +3371,11 @@ void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 				SetDraft(&sun.system);
 			}
 		}
+	}
+	else if (open && hasDraft && draftFor == open && !SunLight_SkyBodiesUp() && !IsTheStartSun(draft))
+	{
+		// a draft the user changed, held while the level was loaded again (a mode change reads the level and takes the sky's system off): put back on
+		DraftOnTheSky(&draft);
 	}
 
 	// THE START VIEW'S DISTANCE (the ask: 1.3 times the orbit Add a planet gives): the orbit a planet added now would take, read from the add

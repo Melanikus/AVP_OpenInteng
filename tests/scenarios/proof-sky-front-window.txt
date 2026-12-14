@@ -1,0 +1,151 @@
+# PROOF (2026-12-14): A SYSTEM MADE FROM SCRATCH, SEEN THROUGH THE SULACO'S FRONT WINDOW IN LIGHT SOURCING. Asked for that day (process-log 12:31, with
+# his still of the map, "Module 96", object "frontwin01"): "For future testing purposes (when we start drawing things) I'm using this front ship viewport
+# to check and tests should too, it'll be pointed to the stars/moons/planets/etc". The system is made as proof-sky-from-scratch.txt makes it: a second
+# star made a PULSAR, a planet, the Sulaco going round it and set as the home; then Mode > Exit, No (nothing saved), and Light Sourcing.
+# THE EYE: the player start he placed "facing that window" (relayed 12:5x; his map saved 13:00, sha256 04ab75f0...): 23698 -7006 108213, room 96. The
+# start's record keeps no facing (its orientation is the identity, which looks at the room's side), so the facing is ours: turn 3072, straight out of
+# the window. Turns go the other way from the sky's bearings: turn T looks at bearing 360 - T * 360 / 4096, so 3072 looks at bearing 90.
+# THE SHIP'S ATTITUDE AND ORBIT ARE OUR TEST PICKS, on this scene's copy only, not his map's ship (he has not asked for a tipped ship). From a ship the
+# sky's down is the way to the planet it goes round (avpx ship_record.h, FacingFor), and the window looks out of the ship's side, so:
+#   - the ship is rolled about its nose 90 degrees (two drags on its roll ring, with the clock held so each drag turns the same: 46 then 92 or so),
+#     which puts the planet in the window;
+#   - its orbit is leaned 15 degrees (the ship's settings form), so the pulsar passes the window 16 degrees up, not along the hull's girders.
+# THE CHECKS, at the held clock 160 (the pulsar at bearing 145, 16 up: in the window, right of the planet, under the big girder):
+#   1. the pulsar's disc: the 6 by 6 pixels at 1405 129 white (each colour within 30 of ffffff);
+#   2. the planet: its lit edge, the 6 by 6 at 1240 360, blue (within 40 of 395386; its middle is its night side, black as the sky).
+#   3. at clock 175 the same disc box is dark: the pulsar has gone on behind the girder, so the white was the pulsar, and the clock moves it.
+# RED on exe-cache/a79d8b54.exe (the editing views drew no star system's bodies then): checks 1 and 2 fail. GREEN on the bodies' fix (8ac76137).
+# changes-data
+#ini ShapeFolder={datadir}/shape_rifs
+make-level node -e "const fs=require('fs'),p=require('path');const [d,s]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'shape_rifs'),{recursive:true});fs.copyFileSync(p.join(s,'Sulaco.rif'),p.join(d,'shape_rifs','Sulaco.rif'));fs.mkdirSync(p.join(d,'graphics','Custom','Sulaco'),{recursive:true});fs.copyFileSync(p.join(s,'graphics','Custom','Sulaco','Sulaco.RIM'),p.join(d,'graphics','Custom','Sulaco','Sulaco.RIM'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/shapes-sulaco
+start-args sulaco -at 0 0 0 0 0
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+expect-field skypulsars none
+expect-field skyships 0
+# a second star, selected as it is added; made a PULSAR with Edit
+click-win 300 640 right
+wait 300
+click-popup 1
+wait 800
+state
+expect-status STAR 2 added
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 2's settings
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 400
+click-button Ok
+wait 1500
+state
+expect-status STAR 2: G, OUR SUN to PULSAR
+expect-field starproof draft: NEW SYSTEM: 2 bodies
+picture 1
+# a planet: the system is written into the level
+click-win 300 640 right
+wait 300
+click-popup 2
+wait 1500
+state
+expect-status PLANET 3 added
+expect-field-has starproof NEW SYSTEM: 3 bodies
+expect-field gameshiphome none
+# Sulaco round it
+click-win 300 640 right
+wait 300
+click-popup 7
+wait 1500
+click-row 1
+wait 1500
+state
+expect-status Sulaco added, going round PLANET 3
+expect-field gameshiphome none
+# Sulaco set as the home: the sky is drawn from it
+click-in skyshipboxes Sulaco twice
+wait 800
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Sulaco
+expect-field skyshiphome Sulaco
+# the clock held, so the ship stands still on the map while it is turned
+sky-clock-hundredths 0
+wait 800
+# its orbit leaned 15 degrees
+click-win 300 640 right
+wait 300
+click-popup 8
+wait 900
+expect-dialog-kind list
+click-choice Sulaco: apparent size
+wait 500
+expect-dialog-kind form
+form-field 4 15
+click-button Ok
+wait 1500
+state
+expect-status inclination 15.00
+# rolled about its nose: twice a drag on the roll ring
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 9
+wait 900
+state
+drag-in skyshiprings roll rollto
+wait 1500
+state
+expect-status Sulaco turned: yaw 0.00, pitch 0.00, roll
+drag-in skyshiprings roll rollto
+wait 1500
+state
+expect-status Sulaco turned: yaw 0.00, pitch 0.00, roll
+key Esc
+wait 600
+key Esc
+wait 500
+sky-clock-hundredths 0
+wait 500
+click-bar Mode > Exit
+wait 1500
+expect-dialog Save changes?
+click-button No
+wait 2500
+click-bar Mode > Light Sourcing
+wait 3000
+state
+expect-screen Light Sourcing (with Doors)
+expect-field skyshiphome Sulaco
+# at the front window, the clock held at 160
+sky-clock-hundredths 160
+wait 800
+camera 23698 -7006 108213 3072
+camera-look 0 0
+wait 800
+state
+expect-field-has skypulsars STAR 2 main
+expect-field-has starproof clock 160
+picture 2
+# 1. the pulsar's disc
+expect-colour picture 1405 129 6 6 ffffff 0.8 30
+# 2. the planet's lit edge
+expect-colour picture 1240 360 6 6 395386 0.8 40
+# 3. later the disc has gone on, behind the girder
+sky-clock-hundredths 175
+wait 800
+state
+expect-field-has starproof clock 175
+picture 3
+expect-colour picture 1405 129 6 6 000000 0.8 30

@@ -59,8 +59,9 @@ save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27713|-14055|85500|100
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save2} {save3} --ignore SPECLOBJ
 
-# ---- 4. Made again, elsewhere, with the view turned 45 degrees (heading 512): it replaces the start again, still one start, now at 80000, and ALIGNED TO THE WORLD whatever the
-# view's turn (the owner, 11-29: "it should always spawn aligned to the world regardless of camera position"; the game takes the start's matrix as the player's whole frame)
+# ---- 4. Made again, elsewhere, with the view turned 45 degrees (heading 512): it replaces the start again, still one start, now at 80000, FACING THE WAY THE VIEW LOOKS
+# (asked 2026-12-14, of a start placed while looking out of the Sulaco's front window: "It did place it sideways", "In relation to my camera"; until then every new start
+# was the identity and faced +z). Its rows are the player's right, down and forward (the game takes the start's matrix as the player's whole frame): forward (-0.707, 0, 0.707)
 camera -27851 -14055 80000 512
 wait 400
 click-bar Create > Player starting position
@@ -69,5 +70,19 @@ wait 300
 expect-status Player starting position made at the view
 expect-field-has hierarchylines Player Start 1
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|65536|0|0|0|65536|0|0|0|65536
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|46341|0|46341|0|65536|0|-46341|0|46341
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save4} --ignore SPECLOBJ
+
+# ---- 5. The asked case: the view turned to +x (3072, the Sulaco's front window's way), looking down and rolled: the start faces +x and STANDS UP, never tilted or rolled
+# (asked 2026-11-29: "it should always spawn aligned to the world regardless of camera poisition (what got mine crooked...)": the view's tilt is what made a start crooked)
+# Forward (1, 0, -1/65536) and right (-1/65536, 0, -1): the 1/65536 is the camera's own turn in 16.16 numbers, the same every run
+camera -27851 -14055 80000 3072
+camera-look 300 200
+wait 400
+click-bar Create > Player starting position
+expect-no-dialog
+wait 300
+expect-status Player starting position made at the view
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} starts 1 startnear 1|-27851|-14055|80000|2 startmatrix 1|-1|0|-65536|0|65536|0|65536|0|-1
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_level_same/verify_level_same.exe {save1} {save5} --ignore SPECLOBJ

@@ -200,10 +200,10 @@ static void TestTheTablesAreInteng()
 		"its rows do what they did (Strategy Data's screen, with and without textures); the cascade's own item does nothing (BAR-12)");
 
 	// the owner's Water Options (AvPx) is a menu of its own after inteng's five (2026-12-01, "Put it in Water Options too"; make-inteng-menus.js newMenu)
-	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)" };
-	size_t const placementCounts[] = { 3, 10, 12, 6, 7, 1 };
+	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)", "AvPx Sky Map" };
+	size_t const placementCounts[] = { 3, 10, 12, 6, 7, 1, 1 };
 
-	Check(MenusAre(6, placementTitles, placementCounts, 6), "object placement's bar is inteng's with its additions Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 12 (inteng's 8, Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its addition Water Options (AvPx), 1");
+	Check(MenusAre(6, placementTitles, placementCounts, 7), "object placement's bar is inteng's with its additions Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 12 (inteng's 8, Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its additions Water Options (AvPx), 1, and AvPx Sky Map (2026-12-14), 1");
 
 	// THE OWNER'S ADDITION (2026-11-27, the sound import): Load sound..., right under inteng's Sound, ours (its number past inteng's records), and it loads sounds
 	IntengMenu const *const create = kIntengScreens[6].count > 2 ? &kIntengScreens[6].menus[2] : nullptr;
@@ -489,7 +489,8 @@ static void TestTheBuiltScreens()
 	// addition, checked by name below), and its second bar (mode 0's right-click pop-up) inteng's 3 and TWO of ours, Delete Waypoints and Delete All Waypoints (by name below too);
 	// Texture Map's first bar is inteng's 6 and ONE of ours, "Import" (the RIM import page's piece 2, 2026-11-23; by name below); Strategy Data's first bar is inteng's 4 and ONE
 	// of ours, "Level" (the level's own settings, the owner's answer Q1 of 2026-11-27; by name below)
-	const Want wants[] = { { "Strategy Data", 6, 5, 8 }, { "Path", 2, 2, 6 }, { "Waypoint", 8, 4, 5 }, { "Texture Map", 7, 7, 11 }, { "Hierarchy", 2, 7, 7 }, { "Track Editing", 13, 3, 0 } };
+	// and, since 2026-12-14, one more menu of ours after each of those two first bars: "AvPx Sky Map" (the sky's clock window, sky_clock_window.h)
+	const Want wants[] = { { "Strategy Data", 6, 6, 8 }, { "Path", 2, 2, 6 }, { "Waypoint", 8, 4, 5 }, { "Texture Map", 7, 8, 11 }, { "Hierarchy", 2, 7, 7 }, { "Track Editing", 13, 3, 0 } };
 	bool counts = true, numbers = true, inBar = true;
 
 	for (const Want &want : wants)
@@ -562,7 +563,7 @@ static void TestTheBuiltScreens()
 	// TextureImport: the Open dialog, then the form)
 	const IntengScreen *const textureMap = Built("Texture Map");
 	char const *const inteng[6] = { "Mode", "Options", "Misc", "Anim", "Copy Texturing", "Selection" };
-	bool imported = textureMap && textureMap->count == 7;
+	bool imported = textureMap && textureMap->count == 8;   // and "AvPx Sky Map" (2026-12-14) after "Import"
 
 	for (size_t m = 0; imported && m < 6; m++)
 	{
@@ -586,7 +587,7 @@ static void TestTheBuiltScreens()
 	// 0x7347, 0x7348 and 0x7349; added 2026-12-06 for AVP_OpenInteng), in the order L steps through them
 	const IntengScreen *const strategyBar = Built("Strategy Data");
 	char const *const strategyInteng[4] = { "Mode", "Find Object", "Find Errors", "Misc" };
-	bool level = strategyBar && strategyBar->count == 5;
+	bool level = strategyBar && strategyBar->count == 6;   // and "AvPx Sky Map" (2026-12-14) after "Level"
 
 	for (size_t m = 0; level && m < 4; m++)
 	{

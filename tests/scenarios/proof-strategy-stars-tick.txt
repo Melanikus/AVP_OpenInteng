@@ -11,9 +11,12 @@ click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 camera -27116 -8428 -22837 512
 camera-look -400 0
+# by day: with a star system the stars are drawn either way, and at night its clouds get no light, so only a day sky shows the tick
+sky-clock-hundredths 3900
 wait 800
 state
 expect-field levelstars 0
+expect-field-has backdrop main sky, clouds;
 picture 1
 # Stars ticked: the starfield, no save, no reload
 click-bar Level > AvP Environment Settings...
@@ -25,7 +28,9 @@ wait 800
 state
 expect-field levelstars 1
 picture 2
-expect-pixels-changed-since 1 picture 0 0 1008 560 0.5
+# the backdrop drawn says it (with a star system the clouds under this sky are within a few steps of its colour, so no count of changed
+# pixels can show it): by day, the clouds with the tick off, the plain sky with it on
+expect-field-has backdrop main sky, plain;
 # unticked: the clouds again
 click-bar Level > AvP Environment Settings...
 expect-dialog AvP Environment Settings
@@ -36,4 +41,4 @@ wait 800
 state
 expect-field levelstars 0
 picture 3
-expect-pixels-changed-since 2 picture 0 0 1008 560 0.5
+expect-field-has backdrop main sky, clouds;

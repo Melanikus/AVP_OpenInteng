@@ -1,0 +1,95 @@
+# PROOF (2026-12-14): THE SKY'S CLOCK PLAYS IN THE OTHER MODES, FROM "AvPx Sky Map" > "Play the sky...". Asked for that day: "On the other modes I want 'AvPx Sky Map' entry,
+# it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset (to the actual start time saved in the Sky Map, other modes play the
+# sim but don't change/set it's start time, reloading the map would return you to zero)". On his level with the Sulaco (his Als-dm, kept under editor-scene-maps, not in
+# the repository), in Light Sourcing: the window opens; Play at 3600 sim seconds a second (an hour a second) moves the game's clock (the state's starproof clock);
+# Stop holds it; Reset puts it back at the level's saved start (clock 0), held; nothing is written to the level (no change to save).
+# RED on exe-cache/91295744.exe: Light Sourcing's bar has no AvPx Sky Map.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Light Sourcing
+wait 2500
+state
+expect-screen Light Sourcing (with Doors)
+click-bar AvPx Sky Map > Play the sky...
+wait 600
+state
+expect-dialog AvPx Sky Map: the sky's clock
+expect-field-has dialoglabels stopped
+picture 1
+# Play at 3600 (an hour a second)
+type 3600
+click-button Play
+wait 600
+state
+remember-field starproof
+wait 2000
+state
+expect-dialog AvPx Sky Map: the sky's clock
+expect-field-has dialoglabels playing at 1 hour a second
+expect-field-changed starproof
+picture 2
+# the window's top line keeps the hour by itself: nothing pressed, and it moves
+remember-field dialoglabels
+wait 1500
+state
+expect-field-changed dialoglabels
+expect-field-has dialoglabels playing at 1 hour a second
+# Stop holds the clock
+click-button Stop
+wait 600
+state
+remember-field starproof
+wait 1500
+state
+expect-field-has dialoglabels stopped
+expect-field-same starproof
+# Reset: the level's saved start, held
+click-button Reset
+wait 600
+state
+expect-field-has starproof clock 0, home
+expect-field-has starproof held
+expect-status AvPx Sky Map: reset: the clock is at the level's saved start, held
+picture 3
+click-button Close
+wait 400
+state
+expect-no-dialog
+# the other modes have the entry too: Object Placement, Strategy Data and Texture Map
+click-bar Mode > Exit
+wait 1500
+expect-screen Construction
+click-bar Mode > Object Placement
+wait 2500
+expect-screen Object Placement
+click-bar AvPx Sky Map > Play the sky...
+wait 600
+expect-dialog AvPx Sky Map: the sky's clock
+click-button Close
+wait 400
+click-bar Mode > Exit
+wait 1500
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+wait 2500
+expect-screen Strategy Data
+click-bar AvPx Sky Map > Play the sky...
+wait 600
+expect-dialog AvPx Sky Map: the sky's clock
+click-button Close
+wait 400
+click-bar Mode > Exit
+wait 1500
+expect-screen Construction
+click-bar Mode > Texture Map
+wait 2500
+expect-screen Texture Map
+click-bar AvPx Sky Map > Play the sky...
+wait 600
+expect-dialog AvPx Sky Map: the sky's clock
+click-button Close
+wait 400

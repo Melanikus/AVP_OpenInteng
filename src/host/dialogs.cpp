@@ -808,6 +808,11 @@ namespace host
 		return over;
 	}
 
+	bool Dialogs_SetFormLabel(size_t index, std::string const &words)
+	{
+		return box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
+	}
+
 	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out)
 	{
 		if (!out || !box.IsOpen() || box.Kind() != DialogKind::Form || index >= box.Widgets().size())

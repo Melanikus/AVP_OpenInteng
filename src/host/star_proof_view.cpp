@@ -200,6 +200,7 @@ namespace
 	double const kClockHoursASecond[] = { 1.0 / 3600.0, 1.0 / 60.0, 1, 2, 3, 4, 5, 10, 100, 1000, 10000, 100000 };
 	int const kClockSpeeds = (int)(sizeof(kClockHoursASecond) / sizeof(kClockHoursASecond[0]));
 	int clockSpeed = 0;
+	double clockOwnHoursASecond = 0.0;    // a speed typed in the other modes' window (StarProof_ClockPlayAt), in system hours a real second; 0: the table's (clockSpeed)
 	int clockPlaying = 0;                 // 1 forward, -1 back, 0 not played
 	double clockFraction = 0.0;
 	uint64_t clockPlayedOnAt = 0;
@@ -588,7 +589,8 @@ namespace
 
 		clockPlayedOnAt = now;
 
-		double const steps = (double)realMs / 1000.0 * (double)kClockHoursASecond[clockSpeed] * 100.0 * (double)sys.pace + clockFraction;
+		double const hoursASecond = (clockOwnHoursASecond > 0.0) ? clockOwnHoursASecond : kClockHoursASecond[clockSpeed];
+		double const steps = (double)realMs / 1000.0 * hoursASecond * 100.0 * (double)sys.pace + clockFraction;
 		double const whole = floor(steps);
 		double const most = 9007199254740991.0;   // 2^53 - 1
 
@@ -736,6 +738,7 @@ char const *host::StarProof_ClockPlay(bool forward)
 
 	clockPlaying = forward ? 1 : -1;
 	clockSpeed = 0;                       // a clock started from stopped plays at 1 second a second
+	clockOwnHoursASecond = 0.0;           // (not at a speed typed in the other modes' window)
 	clockAtBeginning = false;
 	clockPlayedOnAt = clockPlayedFrom = NowMs();
 	clockFraction = 0.0;
@@ -855,7 +858,7 @@ std::string host::StarProof_StopOffTheWindow()
 
 std::string host::StarProof_ClockSpeed()
 {
-	double const exact = kClockHoursASecond[clockSpeed];
+	double const exact = (clockOwnHoursASecond > 0.0) ? clockOwnHoursASecond : kClockHoursASecond[clockSpeed];
 	int const hours = (int)exact;
 	char words[64];
 
@@ -1014,6 +1017,14 @@ std::vector<std::string> host::StarProof_Lines()
 		return said;
 	}
 
+	if (SkyShips_LiningUp())
+	{
+		said.push_back("LINING UP THE ROOMS with the home ship: its hull, see-through, and the level's rooms in green.");
+		said.push_back("A nearer, Z farther, a drag with the right button turns the view.  Right-click: turn the rooms a quarter turn about the ship's up, right or nose, size the ship to them, or centre them in it.");
+		said.push_back("Ctrl+Z: the last turn taken back.  Esc: done (the turns are in the level; its next save keeps them).");
+		return said;
+	}
+
 	if (drawingDraft)
 	{
 		said.push_back("A DRAFT, NOT IN THE LEVEL YET: the game reads a system only with a planet for the map to stand on.");
@@ -1059,9 +1070,107 @@ void host::StarProof_HarnessCameraHold()
 	orbitDrives = false;
 }
 
+double host::StarProof_HarnessCameraDistance(double km)
+{
+	if (!orbitDrives || !orbitStarted || !(km > 0.0))
+	{
+		return 0.0;
+	}
+
+	orbit.distance = km < orbit.nearest ? orbit.nearest : (km > orbit.farthest ? orbit.farthest : km);
+	return orbit.distance;
+}
+
+namespace
+{
+	// LINING UP THE ROOMS (sky_ships_view.h SkyShips_LiningUp): the camera goes round the rooms in the hull's own space, in millimetres, from a
+	// hundredth of the hull's radius to a few hulls away; the view of the orbits from before is given back when it ends
+	double const kLineUpNearest = 0.01;      // of the hull's radius
+	double const kLineUpNearestLeast = 500.0;   // millimetres
+	double const kLineUpFarthest = 8.0;      // hulls' radii
+	double const kLineUpStart = 1.6;         // the start view: this many of its reaches (SkyShips_LineUpMiddle) from the rooms' middle
+	bool lineUpCamera = false;               // the camera is the mode's now
+	double lineUpReach = 0.0;                // the reach the camera's distance was last set for (the ship sized: the camera keeps its share of it)
+	host::OrbitCameraState orbitBeforeLineUp;
+	double lineUpMiddle[3] = { 0.0, 0.0, 0.0 };   // the mode's space at the world's middle this frame
+
+	// The fly camera from the orbit camera: the eye kStarProofEyeWorld from the world's middle, the way the orbit camera's is from its centre.
+	// *centreNow: the orbit camera's centre now
+	void CameraFromOrbit(FlyCamera *camera, double centreNow[3])
+	{
+		double eye[3];
+		int turn = 0;
+		int look = 0;
+
+		OrbitCamera_Seen(orbit, centreNow, eye, &turn, &look);
+		orbitScale = host::kStarProofEyeWorld / orbit.distance;
+		orbitDrives = true;
+
+		camera->x = (int)floor((eye[0] - centreNow[0]) * orbitScale + 0.5);
+		camera->y = (int)floor((eye[1] - centreNow[1]) * orbitScale + 0.5);
+		camera->z = (int)floor((eye[2] - centreNow[2]) * orbitScale + 0.5);
+		camera->turn = turn;
+		camera->look = look;
+		camera->roll = 0;
+		FlyCamera_Hold(camera);
+		orbitEye[0] = (double)camera->x;
+		orbitEye[1] = (double)camera->y;
+		orbitEye[2] = (double)camera->z;
+	}
+
+	// The mode's camera frame: true when lining up (the camera is the mode's), else false, the orbits' camera given back if the mode just ended
+	bool LineUpCameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096)
+	{
+		double middle[3], radius = 0.0;
+
+		if (!host::SkyShips_LineUpMiddle(middle, &radius))
+		{
+			if (lineUpCamera)
+			{
+				orbit = orbitBeforeLineUp;
+				lineUpCamera = false;
+			}
+
+			return false;
+		}
+
+		if (!lineUpCamera)
+		{
+			orbitBeforeLineUp = orbit;
+			orbit = host::OrbitCameraState();
+			orbit.up = kOrbitStartUp;
+			orbit.distance = kLineUpStart * radius;
+			lineUpCamera = true;
+			lineUpReach = radius;
+		}
+
+		// THE SHIP SIZED (or the rooms' reach changed): the camera steps back or in with it, so the hull keeps its size on the screen, and never
+		// nearer than the start view (sized twice the rooms' length, the camera was left inside the hull)
+		if (lineUpReach > 0.0 && radius > 0.0 && radius != lineUpReach)
+		{
+			double const scaled = orbit.distance * radius / lineUpReach;
+
+			orbit.distance = scaled > kLineUpStart * radius ? scaled : kLineUpStart * radius;
+			lineUpReach = radius;
+		}
+
+		orbit.nearest = (kLineUpNearest * radius > kLineUpNearestLeast ? kLineUpNearest * radius : kLineUpNearestLeast);
+		orbit.farthest = kLineUpFarthest * radius;
+		OrbitCamera_Aim(&orbit, middle, false);
+		OrbitCamera_Step(&orbit, zoom, seconds, turn4096, look4096);
+		CameraFromOrbit(camera, lineUpMiddle);
+		return true;
+	}
+}
+
 bool host::StarProof_CameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096)
 {
 	ReadTheRecord();
+
+	if (camera && LineUpCameraFrame(camera, zoom, seconds, turn4096, look4096))
+	{
+		return true;
+	}
 
 	int const count = sys.count < StarSystem::kMostBodies ? (sys.count > 0 ? sys.count : 0) : StarSystem::kMostBodies;
 
@@ -1161,27 +1270,48 @@ bool host::StarProof_CameraFrame(FlyCamera *camera, int zoom, double seconds, in
 	}
 
 	double centreNow[3];
-	double eye[3];
-	int turn = 0;
-	int look = 0;
 
-	OrbitCamera_Seen(orbit, centreNow, eye, &turn, &look);
-	orbitScale = kStarProofEyeWorld / orbit.distance;
+	CameraFromOrbit(camera, centreNow);
 	orbitMiddleKm = StarOrbit_FromWorldWay(centreNow);
-	orbitDrives = true;
-
-	// the eye kStarProofEyeWorld from the world's middle, the way the orbit camera's is from its centre
-	camera->x = (int)floor((eye[0] - centreNow[0]) * orbitScale + 0.5);
-	camera->y = (int)floor((eye[1] - centreNow[1]) * orbitScale + 0.5);
-	camera->z = (int)floor((eye[2] - centreNow[2]) * orbitScale + 0.5);
-	camera->turn = turn;
-	camera->look = look;
-	camera->roll = 0;
-	FlyCamera_Hold(camera);
-	orbitEye[0] = (double)camera->x;
-	orbitEye[1] = (double)camera->y;
-	orbitEye[2] = (double)camera->z;
 	return true;
+}
+
+bool host::StarProof_ClockKnown()
+{
+	return reading.read;
+}
+
+bool host::StarProof_ClockPlaying()
+{
+	return clockPlaying != 0;
+}
+
+double host::StarProof_ClockSecondsASecond()
+{
+	return ((clockOwnHoursASecond > 0.0) ? clockOwnHoursASecond : kClockHoursASecond[clockSpeed]) * 3600.0;
+}
+
+char const *host::StarProof_ClockPlayAt(double secondsASecond)
+{
+	// the fastest speed the keys have, 100,000 hours a second, and the slowest, the real pace: a number that is none (not a number, under 1, over that) is refused
+	double const most = kClockHoursASecond[kClockSpeeds - 1] * 3600.0;
+
+	if (!(secondsASecond >= 1.0 && secondsASecond <= most))
+	{
+		_snprintf_s(clockWords, sizeof(clockWords), _TRUNCATE, "AvPx Sky Map: the speed is a number of sim seconds a real second, from 1 (the real pace) to %.0f: nothing changed", most);
+		return clockWords;
+	}
+
+	char const *const words = StarProof_ClockPlay(true);
+
+	if (!reading.read)
+	{
+		return words;
+	}
+
+	clockOwnHoursASecond = secondsASecond / 3600.0;
+	_snprintf_s(clockWords, sizeof(clockWords), _TRUNCATE, "AvPx Sky Map: playing forward at %s (Stop holds it)", StarProof_ClockSpeed().c_str());
+	return clockWords;
 }
 
 void host::StarProof_Frame(bool onSkyMap)
@@ -1189,7 +1319,10 @@ void host::StarProof_Frame(bool onSkyMap)
 	if (!orbitsShown || !onSkyMap)
 	{
 		orbitDrives = false;   // the level: drawn round its own middle, with the fly camera
+		SkyShips_LineUpEnd(nullptr);   // lining up the rooms ends with Sky Map
 		ShowTheLevel();
+		ReadTheRecord();   // THE SIM OUTSIDE THE ORBIT VIEW (star_proof_view.h): on every other screen, and on Sky Map's level view, a clock played goes on
+		PlayTheClock();
 		return;
 	}
 
@@ -1207,7 +1340,15 @@ void host::StarProof_Frame(bool onSkyMap)
 	shownHandles = SkyHandles();
 	SkyMapBalls_Off();   // none unless a system is read and drawn below (a level with none shows none)
 
-	if (reading.read)
+	// LINING UP THE ROOMS: the home ship's hull and the level's rooms alone (sky_ships_view.h), round the stars
+	bool const liningUp = orbitDrives && lineUpCamera && SkyShips_LiningUp();
+
+	if (liningUp)
+	{
+		SkyMapBalls_EmptySpace();
+		SkyShips_LineUpDraw(lineUpMiddle, orbitScale, &lines, &triangles);
+	}
+	else if (reading.read)
 	{
 		StarOrbitLook look = BaseLook();
 		int64_t const clock = ClockNow();
@@ -1279,7 +1420,10 @@ void host::StarProof_Frame(bool onSkyMap)
 		SkyMapBalls_EmptySpace();   // no system yet: the stars and clouds round its middle all the same, never the sky's colour (sky_map_balls.h)
 	}
 
-	AddMiddleCross(&lines);   // the system's middle, on the empty view too
+	if (!liningUp)
+	{
+		AddMiddleCross(&lines);   // the system's middle, on the empty view too
+	}
 
 	// the orbit camera's view: each line kept in front of the far plane (above), the eye looking at the world's middle
 	double const eyeAway = sqrt(orbitEye[0] * orbitEye[0] + orbitEye[1] * orbitEye[1] + orbitEye[2] * orbitEye[2]);
@@ -1311,6 +1455,12 @@ bool host::StarProof_ClickBody(int32_t x, int32_t y, int32_t viewWidth, int32_t 
 	if (!orbitsShown || !words)
 	{
 		return false;
+	}
+
+	if (SkyShips_LiningUp())
+	{
+		*words = "Sky Map: lining up the rooms: right-click to turn them a quarter turn; Esc ends";
+		return true;
 	}
 
 	PickCamera camera;
@@ -1654,6 +1804,12 @@ bool host::StarProof_HandleEscape(std::string *words)
 		return SkyShips_Escape(words);
 	}
 
+	if (SkyShips_LiningUp())
+	{
+		SkyShips_LineUpEnd(words);
+		return true;
+	}
+
 	if (dragHandle == SkyHandle::None && SkyShips_RingsShown())
 	{
 		SkyShips_ShowRings(false);
@@ -1788,7 +1944,8 @@ void host::StarProof_StateLine(int32_t viewWidth, int32_t viewHeight)
 		// THE HANDLES (sky_map_handles.h): skyhandles, each grip of the selected body's orbit where this frame drew it ("orbit <name> <x> <y>|...", the
 		// view's pixels: the harness's drag-gizmo finds a grip by it); skygrips, how near the nearest two are drawn ("least <pixels>"); skylabelgrips,
 		// how many HOME's words and the drag's cover ("under <count>"); skydrag, the drag now ("none", or "<handle>: <its number>")
-		bool const cameraKnown = orbitsShown && PickGame_Camera(viewWidth, viewHeight, &camera);
+		// only while Sky Map's orbits are what is drawn (hidden): on another screen the ships' last places are still held, but nothing of them is shown
+		bool const cameraKnown = hidden && orbitsShown && PickGame_Camera(viewWidth, viewHeight, &camera);
 
 		StateLine_Add("skyhandles", cameraKnown ? SkyHandle_Places(camera, shownHandles) : std::string());
 		StateLine_Add("skygrips", cameraKnown ? SkyHandle_LeastApart(camera, shownHandles) : std::string());
