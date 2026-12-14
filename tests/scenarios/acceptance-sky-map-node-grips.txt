@@ -1,0 +1,44 @@
+# ACCEPTANCE (2026-12-14, the node ask): BOTH NODES OF THE SELECTED ORBIT ARE GRIPS, labelled AN and DN (sky_map_handles.h THE DESCENDING NODE).
+# The ask of that day, as the team's lead relayed it: "So for easier effects/getting eclipses and planet positions right we would like
+# ascending/descending node edit on gizmos", then "Rigth now they seem fixed grey 3d + thingies?" and "I can't drag them". Before this, only the
+# ascending node had a grip; the descending node had none, and neither had a label. On proof-sky-map-handles' frozen binary map and camera
+# (straight down on the orbits, the clock held at the system's start): body 2, the planet round the pair, a circle 178 pixels round its parent
+# (drawn at about 503 382), node 0 and tilt 0, its closest point at its ascending node, so the flat's x is the view's right.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+click-win 503 204 twice
+wait 600
+state
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+# THE TWO NODE GRIPS on the node line, either side of the parent, each a quarter past the orbit (178 x 1.25 = 222 pixels out): the ascending
+# one's right of it at about 726 382, the descending one's left of it at about 281 382
+expect-number skyhandles orbit_node 720 732
+expect-number skyhandles orbit_descending 275 287
+# their labels, AN and DN, beside them (the screen's text: the labels in the order drawn), over no grip
+expect-field-has screentext |AN|DN
+expect-number skylabelgrips under 0 0
+picture 1
+# THE DESCENDING NODE DRAGGED a quarter turn round the parent on the flat, from the parent's left to straight above it on the view (222 pixels
+# right and 222 up): the descending node then stands where the orbit is 90 degrees from the flat's x (as the body, start 9000, stands above its
+# parent), so the node, the ascending one, is half a turn on from it: 270 degrees, 27000 in the record's hundredths. Held in the middle of the drag,
+# the whole node line white and the drag's words by the grip
+drag-gizmo orbit descending 222 -222 hold
+expect-field-has skydrag descending: descending node
+expect-number skylabelgrips under 0 0
+picture 2
+release-gizmo
+expect-status Sky Map: descending dragged
+expect-number skybody node 26900 27100
+# the ascending node's grip is now straight below the parent on the view (about 503 604): across, it stands where the parent is
+expect-number skyhandles orbit_node 497 509
+state
+picture 3

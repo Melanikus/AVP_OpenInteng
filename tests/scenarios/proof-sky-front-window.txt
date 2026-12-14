@@ -11,10 +11,14 @@
 #     which puts the planet in the window;
 #   - its orbit is leaned 15 degrees (the ship's settings form), so the pulsar passes the window 16 degrees up, not along the hull's girders.
 # THE CHECKS, at the held clock 160 (the pulsar at bearing 145, 16 up: in the window, right of the planet, under the big girder):
-#   1. the pulsar's disc: the 6 by 6 pixels at 1405 129 white (each colour within 30 of ffffff);
-#   2. the planet: its lit edge, the 6 by 6 at 1240 360, blue (within 40 of 395386; its middle is its night side, black as the sky).
+#   1. the pulsar's disc: the 6 by 6 pixels at 1405 129 grey 808080 (each colour within 30), its white halved by the window glass;
+#   2. the planet: its lit edge, the 6 by 6 at 1240 360, blue 1d2a43 (within 20; its middle is its night side, black as the sky), halved too.
+#   THE GLASS: the editor draws the sky's bodies behind the window glass, halved, as the game does (avpx 1a310cc84, from exe 0574fea3 on). Before
+#   that they were drawn whole (ffffff and 395386); every pixel of both boxes now reads half of that. The game agrees: AvPx (9453edee) at this front
+#   window read its brightest star at 384, 128 a channel, the same as the editor (handovers 13:16, the sky-parity hand).
 #   3. at clock 175 the same disc box is dark: the pulsar has gone on behind the girder, so the white was the pulsar, and the clock moves it.
-# RED on exe-cache/a79d8b54.exe (the editing views drew no star system's bodies then): checks 1 and 2 fail. GREEN on the bodies' fix (8ac76137).
+# RED on exe-cache/a79d8b54.exe (the editing views drew no star system's bodies then): checks 1 and 2 fail. GREEN on the bodies' fix (8ac76137), with
+# the whole colours; the halved colours since the glass fix, GREEN on exe-cache/0574fea3.exe.
 # changes-data
 #ini ShapeFolder={datadir}/shape_rifs
 make-level node -e "const fs=require('fs'),p=require('path');const [d,s]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'shape_rifs'),{recursive:true});fs.copyFileSync(p.join(s,'Sulaco.rif'),p.join(d,'shape_rifs','Sulaco.rif'));fs.mkdirSync(p.join(d,'graphics','Custom','Sulaco'),{recursive:true});fs.copyFileSync(p.join(s,'graphics','Custom','Sulaco','Sulaco.RIM'),p.join(d,'graphics','Custom','Sulaco','Sulaco.RIM'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/shapes-sulaco
@@ -138,10 +142,10 @@ state
 expect-field-has skypulsars STAR 2 main
 expect-field-has starproof clock 160
 picture 2
-# 1. the pulsar's disc
-expect-colour picture 1405 129 6 6 ffffff 0.8 30
-# 2. the planet's lit edge
-expect-colour picture 1240 360 6 6 395386 0.8 40
+# 1. the pulsar's disc, behind the glass
+expect-colour picture 1405 129 6 6 808080 0.8 30
+# 2. the planet's lit edge, behind the glass
+expect-colour picture 1240 360 6 6 1d2a43 0.8 20
 # 3. later the disc has gone on, behind the girder
 sky-clock-hundredths 175
 wait 800

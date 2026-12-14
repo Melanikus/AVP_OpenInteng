@@ -9,8 +9,8 @@
 // - where and how big: the orbits' own drawing of it (star_orbit_sums.h StarOrbitMark: its middle and its half-width), so a click on it and
 //   the white box round the selected one keep meaning what they did;
 // - a star glows in its own colour; a planet or a moon is lit on the side that faces the star giving it the most light (star_system.h
-//   LightOf, on the true places at the clock, as SkyAt picks it), its colour times that star's, its dark side keeping a fiftieth of the light;
-//   a planet wider than 50,000 km is a gas giant, with bands round its spin axis (the record's axis tilt, as SkyAt turns it);
+//   LightOf, on the true places at the clock, as SkyFrom picks it), its colour times that star's, its dark side keeping a fiftieth of the light;
+//   a planet wider than 50,000 km is a gas giant, with bands round its spin axis (the record's axis tilt, as SkyFrom turns it);
 // - A PLANET'S OR A MOON'S AIR (added 2026-12-08; AVPXSYST layout 3, Body::airKind and airTint): since 2026-12-14 over its face, no longer a
 //   rim glow round it (avpx skyBodyLook.fxh, THE AIR SEEN FROM SPACE): the game's own numbers for that air (sun_light.h SunSums::AirOf: what
 //   one thickness of it takes of each colour, and what its haze lets through), its clear sky in its tint, or its air's own day sky when the
@@ -85,7 +85,7 @@ namespace host
 		std::vector<float> const &turnedOf, bool sunIsAHole, uint32_t holeColour, int holeStrength);
 
 	// THE STAR THAT LIGHTS a place of the system (kilometres, its frame, as StarSystem::PlacesAt gives them): the star or pulsar giving
-	// it the most light on the true places (SkyAt's rule; a black hole lights nothing); -1 for none. places: every body's, at the clock
+	// it the most light on the true places (SkyFrom's rule; a black hole lights nothing); -1 for none. places: every body's, at the clock
 	int SkyMapBalls_Lamp(StarSystem::System const &system, StarSystem::Way const places[], StarSystem::Way at);
 
 	// A BALL'S LIGHT ON A FACE TURNED SO (added 2026-12-14, for the ships): facing, the cosine between the face and the way to its star;

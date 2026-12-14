@@ -22,6 +22,16 @@
 //   -180 to 180 degrees (past 90 either way it goes round the other way; a minus lean is kept as set, star_system.h kLeastTilt, since
 //   2026-12-14: before, it stopped at 0); the node stays. OUR CHOICE (2026-12-12, for this proof): the node's two numbers on two
 //   grips, so each drag changes one number only and nothing moves that wasn't pulled.
+// - THE DESCENDING NODE (added 2026-12-14; the ask of that day, as the team's lead relayed it: "So for easier effects/getting eclipses and planet
+//   positions right we would like ascending/descending node edit on gizmos", then "Rigth now they seem fixed grey 3d + thingies?" and "I can't
+//   drag them"). The node's grip above is the ASCENDING node's (where the orbit rises through the system's flat), labelled AN; a second grip in
+//   the same cyan, labelled DN, stands on the same line on the parent's other side, as far past where the orbit falls through the flat as the
+//   AN grip is past where it rises. Dragged round the parent on the flat, either one turns the same node line: the DN grip is that line's other
+//   end, so the node angle is its angle less 180 degrees. The lean stays, and the tilt's arm stays on the AN grip. The grey "+" drawn on every
+//   orbit are its periapsis and apoapsis marks (star_orbit_sums.cpp), not its nodes; on an orbit whose closest point is at its node (closest
+//   angle 0, as a new orbit starts) they lie on the two nodes, which is why they read as the nodes. OUR CHOICES (2026-12-14): both node grips
+//   past the orbit, not on it, so an orbit with its closest point at a node never has a node's grip on its periapsis's or apoapsis's (the 12-12
+//   rule above); the labels' words, AN and DN.
 // A drag that meets nothing usable (the pointer's line nearly along the axis, or nearly in the plane) holds the last numbers. Each number is
 // inside the record's own limits before it is offered, and the game's own reader judges every change before it is kept (star_edit.cpp Keep).
 //
@@ -30,7 +40,7 @@
 // game reads them as it always did:
 // - THE AXIS (the grip at the north end of the line drawn through the ball along its spin axis, in lime): dragged, it leans the spin axis -180 to
 //   180 degrees from square to the body's own orbit (the body's axis tilt). The record has one number for it and no way it leans: the axis always
-//   leans toward its orbit's quarter way (star_system.h CircleWays, as the game's GroundAt and SkyAt turn it), a minus lean away from it, so the
+//   leans toward its orbit's quarter way (star_system.h CircleWays, as the game's GroundAt and SkyFrom turn it), a minus lean away from it, so the
 //   grip goes round a whole circle in that one plane (the choices made 2026-12-14: "Tilt in its plane", and "I can do +/- 180 inclination (even
 //   if they're quivalent/mirror/don't make much sense, this is for humans to deal better with the interface)"). The number is kept as set: -30
 //   stays -30, though the game draws it as the mirror of 30 would be. On the home it changes the sun's path over the year in the game.
@@ -92,12 +102,14 @@ namespace host
 		Parallel,   // added 2026-12-14: the circle of the map's latitude round the home's axis; dragged, the longitude alone changes
 		Meridian,   // added 2026-12-14: the map's meridian, pole to pole all the way round; dragged, the latitude alone changes
 		Lean,   // added 2026-12-14: the orbit's tilt again, from a grip on the ball itself
+		Falling,   // added 2026-12-14: the descending node, the node line's other end; dragged, it turns the same line as Node (the ascending one)
 	};
 
-	int const kSkyHandleKinds = 11;           // SkyHandle's numbers, None to Lean
+	int const kSkyHandleKinds = 12;           // SkyHandle's numbers, None to Falling
 	int32_t const kSkyHandlePixels = 12;      // a press this near a grip's middle on the screen takes it (or within its drawn half-width, if wider)
 
-	// "none", "body", "periapsis", "apoapsis", "node", "tilt", "axis", "place", "parallel", "meridian", "lean": the state line's and the harness's names
+	// "none", "body", "periapsis", "apoapsis", "node", "tilt", "axis", "place", "parallel", "meridian", "lean", "descending" (the descending node's,
+	// added 2026-12-14; "node" stays the ascending one's): the state line's and the harness's names
 	char const *SkyHandle_Name(SkyHandle handle);
 
 	// WHERE THE HANDLES ARE, for one body at this clock and look: in the level's millimetres (doubles), with the ways their drags are worked along
@@ -171,6 +183,13 @@ namespace host
 	void SkyHandle_LabelOffTheGrips(PickCamera const &camera, SkyHandles const &handles, double width, double height, double viewWidth, double leftEnd,
 	                                double y, double *x);
 
+	// THE NODES' LABELS (added 2026-12-14): where the top left of a node grip's label goes (node: Node, the ascending node's "AN", or Falling, the
+	// descending node's "DN"), width x height, in the view's pixels: just right of the grip's drawn diamond, its middle level with the grip's, then
+	// moved off the orbit's grips (SkyHandle_LabelOffTheGrips; its other side: just left of the diamond). False when that grip isn't shown or isn't
+	// ahead of the camera
+	bool SkyHandle_NodeLabelAt(PickCamera const &camera, SkyHandles const &handles, SkyHandle node, double width, double height, double viewWidth,
+	                           double *x, double *y);
+
 	// THE DRAG: the system with the handle at the pointer (x, y in the view's pixels), from the handles as they were at the press (so the frame of the
 	// drag doesn't move under it). The periapsis and apoapsis of an orbit drawn short go only part of the way to the pointer (finer: since
 	// 2026-12-12, sky_map_handles.cpp's FineShare). done false: the pointer's line met nothing usable, or the change isn't one the record can hold (the words say).
@@ -180,7 +199,8 @@ namespace host
 	                            PickCamera const &camera, int32_t x, int32_t y, SkyHandle *holding);
 
 	// The words a drag shows by its grip, its numbers as the settings form takes them (changed 2026-12-12: digits only, no comma between
-	// thousands): "periapsis 147095 thousand km (eccentricity 0.203)", "apoapsis ...", "node 28.65", "inclination 33.64", or the body's
+	// thousands): "periapsis 147095 thousand km (eccentricity 0.203)", "apoapsis ...", "node 28.65" (since 2026-12-14 the descending node's
+	// "descending node 208.65, node 28.65": the record keeps the ascending one's), "inclination 33.64", or the body's
 	// "mean anomaly 179.9" (degrees, at most two decimals); since 2026-12-14 "axis tilt 23.44" and the place's "latitude and longitude: latitude -53,
 	// longitude 141.5, local time 09:57" (its latitude's circle's "longitude only: ...", its meridian's "latitude only: ...")
 	std::string SkyHandle_Words(StarSystem::System const &system, int64_t clock, int body, SkyHandle handle);

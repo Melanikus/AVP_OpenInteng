@@ -1609,6 +1609,24 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			screenTextNow += (screenTextNow.empty() ? "" : "|") + home;
 		}
 
+		// the selected orbit's nodes: AN and DN beside their grips (star_proof_view.h StarProof_NodeLabel; added 2026-12-14)
+		for (bool const descending : { false, true })
+		{
+			int nodeX = 0, nodeY = 0;
+			std::string const node = host::StarProof_NodeLabel(descending, layout.view.width, layout.view.height, &nodeX, &nodeY);
+
+			if (!node.empty() && lineCount < kPanelPassMostExtras)
+			{
+				host::PaintText line;
+
+				line.text = node;
+				line.x = layout.view.x + nodeX;
+				line.y = layout.view.y + nodeY;
+				lines[lineCount++] = line;
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + node;
+			}
+		}
+
 		// a handle dragged on the orbits: its number beside its grip (star_proof_view.h StarProof_HandleLabel; added 2026-12-12)
 		int dragX = 0, dragY = 0;
 		std::string const dragged = host::StarProof_HandleLabel(layout.view.width, layout.view.height, &dragX, &dragY);

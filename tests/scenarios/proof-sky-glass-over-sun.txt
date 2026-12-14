@@ -1,0 +1,20 @@
+# THE 1999 GLASS LIES OVER THE SUN IN THE EDITOR AS IN THE GAME (2026-12-14). Through the Sulaco's front window the game drew STAR 1 at half
+# strength (128 of 255, behind the glass) and the editor at full (255): the editor drew its glass with the walls, before its sky pass.
+# On a copy of that day's Sulaco (the Sulaco as home of a star system), from the front window: the disc is the game's grey, 128.
+# RED before the fix: the disc is white.
+# changes-data
+make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-glass/Sulaco-b137d895.rif {datadir}/avp_rifs/SulacoGlass.rif
+level {datadir}/avp_rifs/SulacoGlass.rif
+start-args {datadir}/avp_rifs/SulacoGlass.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Light Sourcing
+wait 2500
+sky-clock-hundredths 10
+camera 23698 -8755 108213 3400
+camera-look 0 0
+wait 2000
+state
+picture 1
+expect-colour picture 1131 223 10 10 808080 0.95 16

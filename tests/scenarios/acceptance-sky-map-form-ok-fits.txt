@@ -20,12 +20,11 @@ state
 expect-screen Sky Map
 expect-field-has statuswidth room 1000
 # 1. THE STAR, a draft until a planet is added: made a red giant, then our sun's kind again
-click-win 950 100 right
-wait 300
-click-popup 1
-wait 900
+# the level opens on a drafted sun, nothing selected: a double click on it selects STAR 1
+double-view 0.5003 0.5000
+wait 800
 state
-expect-status STAR 1 added, standing at the system's middle
+expect-status STAR 1 selected
 click-win 950 100 right
 wait 300
 click-popup 4

@@ -1313,6 +1313,16 @@ bool host::SkyShips_FollowPlace(int ship, StarSystem::Way *km)
 	return true;
 }
 
+double host::SkyShips_RadiusKm(int ship)
+{
+	if (ship < 0 || (size_t)ship >= Ships().size())
+	{
+		return 0.0;
+	}
+
+	return ShipRecord::RadiusMm(Ships()[(size_t)ship]) / 1000000.0;
+}
+
 bool host::SkyShips_Dragging()
 {
 	return ringHeld >= 0 || gripHeld != SkyHandle::None;
@@ -1826,7 +1836,9 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 		double const gone = std::max(0.0, std::min(1.0, log(std::max(1.0, realPixels / leastPixels)) / log(kSkyShipCheatGone)));
 		double const cheat = 1.0 - gone * gone * (3.0 - 2.0 * gone);   // eased at both ends
 		double const parentPixels = 2.0 * focal * (double)parent->half / parentAway;   // the parent as drawn
-		double const pixels = std::max(kSkyShipLeastPixels + (kSkyShipCheatPixels - kSkyShipLeastPixels) * cheat, kSkyShipOfParent * parentPixels);
+		// the selected ship is the one the camera goes round: its length is not half its planet's width then (that grows without end as the eye comes
+		// down to the ship and the planet fills the sky), but its icon's, or its true size when that is the larger (below, with the hull's size)
+		double const pixels = std::max(kSkyShipLeastPixels + (kSkyShipCheatPixels - kSkyShipLeastPixels) * cheat, (int)number == shipSelected ? 0.0 : kSkyShipOfParent * parentPixels);
 
 		// THE PARENT'S GIMBAL as it is drawn when selected: how far it reaches from the parent's middle
 		SkyHandles const gimbal = SkyHandle_Of(system, clock, look, ship.parent);
@@ -1849,6 +1861,17 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 		double const closestDrawn = std::max(1.0e-9, (double)ship.closestKm * trueScale);
 		bool const gripped = gripHeld != SkyHandle::None && (int)number == shipSelected;   // held while a grip is dragged
 		double factor = gripped ? gripFactor : std::max(1.0, clearRadius / closestDrawn);
+		// THE PARENT'S PLACE the ship is placed from: its drawn mark, unless that was held to the world's edge (kStarOrbitMostWorld: with the camera
+		// a few kilometres from a ship, its planet is thousands of times farther than the eye's distance in the world's millimetres, and its mark was
+		// brought in along its way, so the ship was placed from a parent that was not where the orbit puts it and went off the screen): then
+		// worked out again from its true place, in kilometres from the middle of the drawing, as the mark is
+		double parentWorld[3] = { (double)parent->at[0], (double)parent->at[1], (double)parent->at[2] };
+
+		if (std::max(std::abs((double)parent->at[0]), std::max(std::abs((double)parent->at[1]), std::abs((double)parent->at[2]))) >= (double)kStarOrbitMostWorld * 0.99)
+		{
+			StarOrbit_WorldWay(StarSystem::Times(StarSystem::Minus(places[ship.parent], look.middleKm), trueScale), parentWorld);
+		}
+
 		auto place = [&](StarSystem::Way offsetKm, double out[3]) {
 			double world[3];
 			StarOrbit_WorldWay(offsetKm, world);
@@ -1857,7 +1880,7 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 
 			for (int k = 0; k < 3; k++)
 			{
-				out[k] = (double)parent->at[k] + world[k] * times;
+				out[k] = parentWorld[k] + world[k] * times;
 			}
 		};
 		auto whole = [](double value) { return (int32_t)std::max(-1.0e9, std::min(1.0e9, value)); };
@@ -1911,7 +1934,10 @@ void host::SkyShips_Draw(StarSystem::System const &system, int64_t clock, StarOr
 			away = sqrt(dx * dx + dy * dy + dz * dz);
 		}
 
-		double const half = away * pixels / 2.0 / focal;
+		// THE HULL AT ITS TRUE SIZE WHEN THE EYE IS NEAR (added 2026-12-14, the ask: "model is still too small and I can't zoom in further"): the
+		// icon's length is a number of pixels, so zooming in never made the hull larger; it is never under its true size either, so close to
+		// it the camera finds the whole model (the real size is the larger one only within a few kilometres of a ship a few hundred metres long)
+		double const half = std::max(away * pixels / 2.0 / focal, radiusMm / 1000000.0 * trueScale);
 		double const perStep = radiusMm > 0.0 ? half * ShipRecord::MmPerStep(ship) / radiusMm : 0.0;
 
 		// for a press and the selected one's box (SkyShips_At, SkyShips_SelectedMark)

@@ -188,6 +188,7 @@ namespace
 	double const kOrbitStartMargin = 1.1;           // the start view with planets: the farthest orbit's whole ball in view, and a tenth more (picked)
 	double const kOrbitLensAtLeast = 1.4;           // the lens's scale when the last frame's isn't known (measured on Sky Map's view: about 1.3)
 	double const kOrbitNearestRadii = 1.5;          // the nearest the eye gets: this many of the body's radii from its middle (outside it, by half its radius)
+	double const kOrbitShipNearestRadii = 2.0;      // and from a ship's middle, this many of its radii: its hull then fills about half the view's height
 	double const kOrbitFarthestSystems = 20.0;      // the farthest: this many times the farthest body's distance
 
 	int64_t eighths = 0;                  // a whole number of eighths of the first body's turn, 0: the record's own start (StarOrbit_Clock)
@@ -424,6 +425,18 @@ namespace
 		{
 			LabelSize(dragged, &width, &height);
 			under += host::SkyHandle_UnderLabel(camera, shownHandles, (double)x, (double)y, width, height);
+		}
+
+		// the nodes' AN and DN (added 2026-12-14)
+		for (bool const descending : { false, true })
+		{
+			std::string const node = host::StarProof_NodeLabel(descending, viewWidth, viewHeight, &x, &y);
+
+			if (!node.empty())
+			{
+				LabelSize(node, &width, &height);
+				under += host::SkyHandle_UnderLabel(camera, shownHandles, (double)x, (double)y, width, height);
+			}
 		}
 
 		return "under " + std::to_string((long long)under);
@@ -1049,7 +1062,7 @@ std::vector<std::string> host::StarProof_Lines()
 		said.push_back(std::string("System hour ") + clock + ", " + state + ".  P: play, again: faster.  O: back, again: faster.  The other key stops.  Home: the start (" +
 			StarProof_ClockSpeed() + ").");
 		said.push_back("Click a body: the ground view looks at it.  Double-click: select it.  Sky > Set home here, Sky > Where on home...");
-		said.push_back("Drag a planet or a moon along its orbit.  Its grips: periapsis and apoapsis (amber), node and tilt (cyan).  Esc gives a drag up.");
+		said.push_back("Drag a planet or a moon along its orbit.  Its grips: periapsis and apoapsis (amber), the nodes AN and DN and the tilt (cyan).  Esc gives a drag up.");
 	}
 
 	said.push_back("W: the level.");
@@ -1219,6 +1232,13 @@ bool host::StarProof_CameraFrame(FlyCamera *camera, int zoom, double seconds, in
 	double const systemKm = trueScale > 0.0 ? kStarOrbitFit / trueScale : 1.0;
 
 	orbit.nearest = kOrbitNearestRadii * (nearest > 0.0 ? nearest : 1.0);
+
+	// round a selected ship the eye may come as near as the hull's size lets it be seen whole (the limits above are the body's or the middle's: a
+	// ship a few hundred metres long was held tens of millions of kilometres away, and could not be seen as more than its icon)
+	if (round >= 0 && SkyShips_RadiusKm(round) > 0.0)
+	{
+		orbit.nearest = kOrbitShipNearestRadii * SkyShips_RadiusKm(round);
+	}
 	orbit.farthest = kOrbitFarthestSystems * (systemKm > orbitStartKm ? systemKm : orbitStartKm);   // a lone sun's own width is no system: the start view's distance counts too
 	orbit.farthest = orbit.farthest > orbit.nearest * 2.0 ? orbit.farthest : orbit.nearest * 2.0;
 
@@ -1883,6 +1903,32 @@ std::string host::StarProof_HandleLabel(int32_t viewWidth, int32_t viewHeight, i
 	return dragWords;
 }
 
+std::string host::StarProof_NodeLabel(bool descending, int32_t viewWidth, int32_t viewHeight, int *x, int *y)
+{
+	PickCamera camera;
+	SkyHandle const node = descending ? SkyHandle::Falling : SkyHandle::Node;
+	std::string const words = descending ? "DN" : "AN";
+	double width = 0.0, height = 0.0, labelX = 0.0, labelY = 0.0;
+
+	if (!x || !y || !orbitsShown || !reading.read || !shownHandles.shown || (dragHandle != SkyHandle::None && dragHeld == node) ||
+		!PickGame_Camera(viewWidth, viewHeight, &camera))
+	{
+		return "";
+	}
+
+	LabelSize(words, &width, &height);
+
+	if (!SkyHandle_NodeLabelAt(camera, shownHandles, node, width, height, (double)viewWidth, &labelX, &labelY) || !(labelX >= 0.0) ||
+		!(labelY >= 0.0) || labelX + width > (double)viewWidth || labelY + height > (double)viewHeight)
+	{
+		return "";   // off the view, or only partly on it
+	}
+
+	*x = (int)labelX;
+	*y = (int)labelY;
+	return words;
+}
+
 void host::StarProof_SetDraft(StarSystem::System const *draft)
 {
 	draftSet = draft != nullptr;
@@ -1943,7 +1989,7 @@ void host::StarProof_StateLine(int32_t viewWidth, int32_t viewHeight)
 
 		// THE HANDLES (sky_map_handles.h): skyhandles, each grip of the selected body's orbit where this frame drew it ("orbit <name> <x> <y>|...", the
 		// view's pixels: the harness's drag-gizmo finds a grip by it); skygrips, how near the nearest two are drawn ("least <pixels>"); skylabelgrips,
-		// how many HOME's words and the drag's cover ("under <count>"); skydrag, the drag now ("none", or "<handle>: <its number>")
+		// how many HOME's words, the drag's and the nodes' AN and DN cover ("under <count>"); skydrag, the drag now ("none", or "<handle>: <its number>")
 		// only while Sky Map's orbits are what is drawn (hidden): on another screen the ships' last places are still held, but nothing of them is shown
 		bool const cameraKnown = hidden && orbitsShown && PickGame_Camera(viewWidth, viewHeight, &camera);
 
@@ -1963,8 +2009,13 @@ void host::StarProof_StateLine(int32_t viewWidth, int32_t viewHeight)
 	{
 		char said[200];
 
-		snprintf(said, sizeof(said), "on %d distance %.0f up %.1f around %.1f nearest %.0f farthest %.0f", orbitFollows ? orbitOn : -1, orbit.distance, orbit.up * 180.0 / 3.14159265358979323846,
-		         orbit.around * 180.0 / 3.14159265358979323846, orbit.nearest, orbit.farthest);
+		// whole kilometres, and metres' worth of decimals under a thousand (a ship's hull is seen from a few hundred metres)
+		char distance[40], nearest[40];
+
+		snprintf(distance, sizeof(distance), orbit.distance < 1000.0 ? "%.3f" : "%.0f", orbit.distance);
+		snprintf(nearest, sizeof(nearest), orbit.nearest < 1000.0 ? "%.3f" : "%.0f", orbit.nearest);
+		snprintf(said, sizeof(said), "on %d distance %s up %.1f around %.1f nearest %s farthest %.0f", orbitFollows ? orbitOn : -1, distance, orbit.up * 180.0 / 3.14159265358979323846,
+		         orbit.around * 180.0 / 3.14159265358979323846, nearest, orbit.farthest);
 		StateLine_Add("skyorbit", orbitDrives ? std::string(said) : std::string("off"));
 	}
 

@@ -388,7 +388,7 @@ std::vector<host::SkyMapBall> host::SkyMapBalls_Make(StarSystem::System const &s
 		return made;
 	}
 
-	// the true places at the clock, for which star lights each body most (star_system.h SkyAt's rule)
+	// the true places at the clock, for which star lights each body most (star_system.h SkyFrom's rule)
 	StarSystem::Way places[StarSystem::kMostBodies];
 
 	StarSystem::PlacesAt(system, clock, places);
@@ -439,8 +439,8 @@ std::vector<host::SkyMapBall> host::SkyMapBalls_Make(StarSystem::System const &s
 		ball.haze = 0.0f;
 		ball.haloLook[0] = ball.haloLook[1] = ball.haloLook[2] = ball.haloLook[3] = 0.0f;
 
-		// the star that gives it the most light, on the true places (SkyAt's rule); none for a star. A star or a pulsar can light it, a black hole
-		// never ("blackholes light up nothing", as SkyAt: star_system.h)
+		// the star that gives it the most light, on the true places (SkyFrom's rule); none for a star. A star or a pulsar can light it, a black hole
+		// never ("blackholes light up nothing", as SkyFrom: star_system.h)
 		int const lamp = star ? -1 : SkyMapBalls_Lamp(system, places, places[mark.body]);
 
 		// its colour: a star's own; any other body's times the colour of the star that lights it (the sky's own)
@@ -468,7 +468,7 @@ std::vector<host::SkyMapBall> host::SkyMapBalls_Make(StarSystem::System const &s
 
 		ball.colour = 0xFF000000u | ((uint32_t)Channel(red) << 16) | ((uint32_t)Channel(green) << 8) | (uint32_t)Channel(blue);
 
-		// its spin axis: its orbit's square, leaned by its axis tilt toward its orbit's quarter way (SkyAt's own sum), in the level's world
+		// its spin axis: its orbit's square, leaned by its axis tilt toward its orbit's quarter way (SkyFrom's own sum), in the level's world
 		StarSystem::Way along, quarter, square;
 
 		StarSystem::CircleWays(body, &along, &quarter, &square);

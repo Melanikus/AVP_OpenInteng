@@ -10,8 +10,6 @@ pictures on
 state
 click-bar Mode > Sky Map
 expect-screen Sky Map
-camera 0 -80000 3000 0
-camera-look 1024 0
 wait 1500
 key Home
 wait 600
@@ -20,12 +18,12 @@ expect-status the clock is back at the system's start, held
 expect-field-has starproof home 3
 expect-field-has starproof held
 expect-screen-text HOME: THE MOON
-expect-field-has starmarks 0 533 382
+expect-field-has starmarks 0 515 362
 picture 1
 # held: the same places a second later
 wait 1000
 state
-expect-field-has starmarks 0 533 382
+expect-field-has starmarks 0 515 362
 # P lets it run: the bodies move on; P holds it again
 key P
 wait 2000
@@ -39,7 +37,7 @@ expect-status stopped
 # a star can't be home: the game's own words, nothing written
 key Home
 wait 400
-click-win 533 382
+click-win 515 362 twice
 wait 600
 state
 expect-status THE RED GIANT selected
@@ -49,7 +47,13 @@ state
 expect-status the game would refuse it: the map stands on a star
 expect-field-has starproof home 3
 # the giant planet (body 2) as home
-click-win 503 204
+# THE GIANT and its moons are one dot here: the dot takes a moon, then near enough that they stand apart, the giant itself
+click-win 495 232 twice
+wait 2000
+sky-distance 3000000
+wait 1500
+state
+click-win 430 308 twice
 wait 600
 state
 expect-status THE GIANT selected

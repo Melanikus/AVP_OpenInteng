@@ -1,0 +1,36 @@
+# PROOF (2026-12-14, "model is still too small and I can't zoom in further"; the ship's 3D model seen from Sky Map): with a ship selected the orbit camera
+# goes round it, and it could not come nearer than the limits of the system's middle (tens of millions of kilometres from a hull a few hundred metres
+# long), where the ship is its icon, a few tens of pixels whatever the zoom. Now the nearest is a few of its own radii (kOrbitShipNearestRadii) and the
+# hull is drawn at its true size once that is the larger, so the model fills about half the view's height. The level and its ship are made here (a wedge
+# 360 m long with a striped picture, going round the first planet of a binary).
+# RED before: the camera's nearest is the planet's (105,000 km: the hull is an icon a few pixels long), the distance below stays there, and the picture's
+# two points inside the hull are bare sky. GREEN: the nearest is 2 of the hull's radii (0.392 km), and the hull fills about half the view.
+# changes-data
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipZoom.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipZoom.rif
+start-args {datadir}/avp_rifs/ShipZoom.rif
+pictures on
+resize-win 1800 720
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 1500
+state
+picture 1
+sky-distance 3
+wait 1000
+hold A 3000
+wait 1500
+state
+expect-field-has skyorbit nearest 0.
+expect-field-has skyorbit distance 0.
+picture 2
+# the hull fills about half the view's height (the picture is 681 high; the hull runs from y 172 to y 548): its two ends are inside it, 300 pixels apart
+expect-colour picture 893 196 5 5 d11610 0.6 30
+expect-colour picture 857 497 4 4 434310 0.5 30

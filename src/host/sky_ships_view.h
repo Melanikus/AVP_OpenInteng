@@ -79,6 +79,7 @@ namespace host
 	void SkyShips_ShowRings(bool shown);
 	bool SkyShips_RingsShown();
 	bool SkyShips_FollowPlace(int ship, StarSystem::Way *km);   // where it is drawn, as a place of the system (kilometres); false when not drawn
+	double SkyShips_RadiusKm(int ship);   // how far its hull reaches from its middle, in kilometres (its true size); 0 for a number that is no ship
 
 	// LINING UP THE ROOMS (added 2026-12-14, asked for as "We enter a mode where we can zoom the ship shape much further and then we have an option to
 	// align the map's entire set of modules to the ship's hull (the modules will be so small it'll be impossible to do it without this method) note we

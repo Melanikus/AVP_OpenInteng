@@ -8,8 +8,6 @@ pictures on
 state
 click-bar Mode > Sky Map
 expect-screen Sky Map
-camera 0 -80000 3000 0
-camera-look 1024 0
 wait 1500
 key Home
 wait 1000

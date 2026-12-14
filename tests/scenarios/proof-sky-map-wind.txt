@@ -15,19 +15,21 @@ key Home
 wait 1500
 state
 expect-field-has skywraps c1 512x256
-camera 664 144 28322 0
-camera-look 0 0
 wait 1500
 state
 # THE INNER MOON selected by a click on it, in the middle of the view
-click-win 504 364
+# the dot of the giant and its moons takes THE INNER MOON; then near enough that it fills the middle of the view
+click-win 503 230 twice
+wait 2000
+sky-distance 7000
+wait 1500
 wait 600
 state
 expect-status THE INNER MOON selected
 # FOGGY: TIO2-ZNO
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
@@ -39,15 +41,13 @@ click-button Ok
 wait 900
 state
 expect-status THE INNER MOON: air VACUUM to TIO2-ZNO
-camera 664 144 28322 0
-camera-look 0 0
 wait 1500
 state
 picture 1
 # FOGGY, LESS: DUST
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
@@ -59,15 +59,13 @@ click-button Ok
 wait 900
 state
 expect-status THE INNER MOON: air TIO2-ZNO to DUST
-camera 664 144 28322 0
-camera-look 0 0
 wait 1500
 state
 picture 2
 # CLEAR: EARTH, no halo
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
@@ -79,63 +77,57 @@ click-button Ok
 wait 900
 state
 expect-status THE INNER MOON: air DUST to EARTH
-camera 664 144 28322 0
-camera-look 0 0
 wait 1500
 state
 picture 3
 # THE WIND at the same clock: none, then 2000 km/h (its default 150)
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
-form-field 8 0
+form-field 9 0
 click-button Ok
 wait 900
 state
 expect-status THE INNER MOON: wind 150 to 0 km/h
-camera 664 144 28322 0
-camera-look 0 0
 wait 1500
 state
 picture 4
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
-form-field 8 2000
+form-field 9 2000
 click-button Ok
 wait 900
 state
 expect-status THE INNER MOON: wind 0 to 2000 km/h
-camera 664 144 28322 0
-camera-look 0 0
 wait 1500
 state
 picture 5
 # a wind typed wrong is refused and kept as it was (Tao 3: typed words are hostile)
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
-form-field 8 2001
+form-field 9 2001
 click-button Ok
 wait 900
 state
 expect-status THE INNER MOON: wind not changed
 click-win 950 100 right
 wait 300
-click-row 4
+click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
-form-field 8 9x
+form-field 9 9x
 click-button Ok
 wait 900
 state
@@ -147,7 +139,6 @@ key O
 wait 600
 state
 camera -800 0 42000 2048
-camera-look 0 0
 wait 1500
 state
 picture 6

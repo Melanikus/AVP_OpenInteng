@@ -238,7 +238,7 @@ namespace
 	}
 
 	// The spin axis of a planet or a moon with this axis tilt, in the system's frame, 1 long: its orbit's square, leaned toward its orbit's quarter
-	// way (star_system.h GroundAt's and SkyAt's own sum)
+	// way (star_system.h GroundAt's and SkyFrom's own sum)
 	StarSystem::Way SpinAxisOf(StarSystem::Body const &one, int axisTilt)
 	{
 		StarSystem::Way along, quarter, square;
@@ -410,6 +410,7 @@ char const *host::SkyHandle_Name(SkyHandle handle)
 	case SkyHandle::Parallel: return "parallel";
 	case SkyHandle::Meridian: return "meridian";
 	case SkyHandle::Lean: return "lean";
+	case SkyHandle::Falling: return "descending";
 	default: return "none";
 	}
 }
@@ -605,6 +606,14 @@ host::SkyHandles host::SkyHandle_Of(StarSystem::System const &system, int64_t cl
 	ToWorld(StarSystem::Plus(from, StarSystem::Times(StarSystem::OnOrbit(orbit, 0.0), s)), handles.at[(int)SkyHandle::Closest]);
 	ToWorld(StarSystem::Plus(from, StarSystem::Times(StarSystem::OnOrbit(orbit, StarSystem::kPi), s)), handles.at[(int)SkyHandle::Farthest]);
 	ToWorld(nodeGrip, handles.at[(int)SkyHandle::Node]);
+
+	// THE DESCENDING NODE'S GRIP (added 2026-12-14): on the node line on the parent's other side, past where the orbit falls through the flat by the
+	// same rule as the ascending one's (a quarter farther out, or kGripsApart grip half-widths past it if that is farther)
+	StarSystem::Way const atFall = StarSystem::Times(StarSystem::FromNode(one, 180.0), s);   // the orbit where it falls, from its parent
+	double const fallOut = StarSystem::Length(atFall);
+	double const outFall = (fallOut > 0.0 && fallOut * (kNodeOut - 1.0) < past) ? 1.0 + past / fallOut : kNodeOut;
+
+	ToWorld(StarSystem::Plus(from, StarSystem::Times(atFall, outFall)), handles.at[(int)SkyHandle::Falling]);
 	ToWorld(StarSystem::Plus(nodeGrip, StarSystem::Times(TiltArmWay(one), arm)), handles.at[(int)SkyHandle::Tilt]);
 	StarOrbit_WorldWay(orbit.closestWay, handles.closestWay);
 	StarOrbit_WorldWay(square, handles.square);
@@ -618,6 +627,8 @@ host::SkyHandles host::SkyHandle_Of(StarSystem::System const &system, int64_t cl
 	{
 		handles.on[k] = handles.shown;
 	}
+
+	handles.on[(int)SkyHandle::Falling] = handles.shown;   // the descending node's (added 2026-12-14)
 
 	// THE BALL'S OWN GRIPS (added 2026-12-14): the axis's at the north end of the spin axis, out of the ball as drawn; and on the home, the place's
 	// over the map's own spot. The place's clear of the ball by kGripsApart grip half-widths at least, and the axis's that much past it, so
@@ -783,13 +794,26 @@ void host::SkyHandle_Lines(SkyHandles const &handles, SkyHandle dragged, SkyHand
 	bool const parallelHot = hot == SkyHandle::Place || hot == SkyHandle::Parallel;
 	bool const meridianHot = hot == SkyHandle::Place || hot == SkyHandle::Meridian;
 
-	// the node line, from the parent out to the node's grip (past the orbit, where it rises through the flat)
+	// the node line, from the parent out to the node's grip (past the orbit, where it rises through the flat); since 2026-12-14 on through the
+	// parent to the descending node's grip too, where it is shown. Either node's grip turns the whole line, so the whole line is white while
+	// either is dragged
+	bool const nodeDragged = dragged == SkyHandle::Node || dragged == SkyHandle::Falling;
 	TrackLine nodeLine;
 
 	Whole(handles.parent, nodeLine.from);
 	Whole(handles.at[(int)SkyHandle::Node], nodeLine.to);
-	nodeLine.colour = dragged == SkyHandle::Node ? kDraggedColour : kNodeColour;
+	nodeLine.colour = nodeDragged ? kDraggedColour : kNodeColour;
 	lines->push_back(nodeLine);
+
+	if (handles.on[(int)SkyHandle::Falling])
+	{
+		TrackLine fallLine;
+
+		Whole(handles.parent, fallLine.from);
+		Whole(handles.at[(int)SkyHandle::Falling], fallLine.to);
+		fallLine.colour = nodeLine.colour;
+		lines->push_back(fallLine);
+	}
 
 	// the tilt's arm, from the node's grip out to its own
 	TrackLine arm;
@@ -858,7 +882,8 @@ void host::SkyHandle_Lines(SkyHandles const &handles, SkyHandle dragged, SkyHand
 		lines->push_back(leanArm);
 	}
 
-	SkyHandle const grips[] = { SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Tilt, SkyHandle::Axis, SkyHandle::Place, SkyHandle::Lean };
+	SkyHandle const grips[] = { SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Falling, SkyHandle::Tilt, SkyHandle::Axis,
+		                        SkyHandle::Place, SkyHandle::Lean };
 
 	for (SkyHandle const grip : grips)
 	{
@@ -980,8 +1005,8 @@ namespace
 	bool FirstCovered(host::PickCamera const &camera, host::SkyHandles const &handles, double x, double y, double width, double height, double *gripX,
 	                  double *half)
 	{
-		host::SkyHandle const grips[] = { host::SkyHandle::Closest, host::SkyHandle::Farthest, host::SkyHandle::Node, host::SkyHandle::Tilt,
-		                                  host::SkyHandle::Axis,    host::SkyHandle::Place, host::SkyHandle::Lean };
+		host::SkyHandle const grips[] = { host::SkyHandle::Closest, host::SkyHandle::Farthest, host::SkyHandle::Node, host::SkyHandle::Falling,
+		                                  host::SkyHandle::Tilt,    host::SkyHandle::Axis,     host::SkyHandle::Place, host::SkyHandle::Lean };
 
 		for (host::SkyHandle const grip : grips)
 		{
@@ -1143,7 +1168,8 @@ host::SkyHandle host::SkyHandle_Hit(PickCamera const &camera, SkyHandles const &
 	// the apoapsis first: of grips as near the press, the first is taken, and an orbit drawn as small as a point has both its ends on one pixel;
 	// only its apoapsis pulled out makes it bigger again (the periapsis stops at the apoapsis). Changed 2026-12-12: one drag left a moon's
 	// orbit on one pixel, its periapsis taken first
-	SkyHandle const grips[] = { SkyHandle::Farthest, SkyHandle::Closest, SkyHandle::Node, SkyHandle::Tilt, SkyHandle::Axis, SkyHandle::Place, SkyHandle::Lean };
+	SkyHandle const grips[] = { SkyHandle::Farthest, SkyHandle::Closest, SkyHandle::Node, SkyHandle::Falling, SkyHandle::Tilt, SkyHandle::Axis,
+		                        SkyHandle::Place, SkyHandle::Lean };
 
 	for (SkyHandle const grip : grips)
 	{
@@ -1228,7 +1254,7 @@ std::string host::SkyHandle_Places(PickCamera const &camera, SkyHandles const &h
 	}
 
 	SkyHandle const grips[] = { SkyHandle::Body, SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Tilt, SkyHandle::Axis,
-		                        SkyHandle::Place, SkyHandle::Parallel, SkyHandle::Meridian, SkyHandle::Lean };
+		                        SkyHandle::Place, SkyHandle::Parallel, SkyHandle::Meridian, SkyHandle::Lean, SkyHandle::Falling };
 
 	for (SkyHandle const grip : grips)
 	{
@@ -1246,7 +1272,8 @@ std::string host::SkyHandle_Places(PickCamera const &camera, SkyHandles const &h
 
 std::string host::SkyHandle_LeastApart(PickCamera const &camera, SkyHandles const &handles)
 {
-	SkyHandle const grips[] = { SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Tilt, SkyHandle::Axis, SkyHandle::Place, SkyHandle::Lean };
+	SkyHandle const grips[] = { SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Falling, SkyHandle::Tilt, SkyHandle::Axis,
+		                        SkyHandle::Place, SkyHandle::Lean };
 	int const count = (int)(sizeof(grips) / sizeof(grips[0]));
 	double x[count] = {}, y[count] = {};
 	bool on[count] = {};
@@ -1279,7 +1306,8 @@ std::string host::SkyHandle_LeastApart(PickCamera const &camera, SkyHandles cons
 
 int host::SkyHandle_UnderLabel(PickCamera const &camera, SkyHandles const &handles, double x, double y, double width, double height)
 {
-	SkyHandle const grips[] = { SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Tilt, SkyHandle::Axis, SkyHandle::Place, SkyHandle::Lean };
+	SkyHandle const grips[] = { SkyHandle::Closest, SkyHandle::Farthest, SkyHandle::Node, SkyHandle::Falling, SkyHandle::Tilt, SkyHandle::Axis,
+		                        SkyHandle::Place, SkyHandle::Lean };
 	int under = 0;
 
 	if (!handles.shown)
@@ -1300,7 +1328,8 @@ int host::SkyHandle_UnderLabel(PickCamera const &camera, SkyHandles const &handl
 void host::SkyHandle_LabelOffTheGrips(PickCamera const &camera, SkyHandles const &handles, double width, double height, double viewWidth, double leftEnd,
                                       double y, double *x)
 {
-	int const kGrips = 6;   // each pass moves the label past one grip, so six passes move it past them all (the ball's two since 2026-12-14)
+	int const kGrips = 8;   // each pass moves the label past one grip, so eight passes move it past them all (the ball's two and the descending
+	                        // node's since 2026-12-14)
 	double gripX = 0.0, half = 0.0;
 
 	if (!x)
@@ -1341,6 +1370,25 @@ void host::SkyHandle_LabelOffTheGrips(PickCamera const &camera, SkyHandles const
 	{
 		*x = left;
 	}
+}
+
+bool host::SkyHandle_NodeLabelAt(PickCamera const &camera, SkyHandles const &handles, SkyHandle node, double width, double height, double viewWidth,
+                                 double *x, double *y)
+{
+	double px = 0.0, py = 0.0, half = 0.0;
+
+	if (!x || !y || !handles.shown || (node != SkyHandle::Node && node != SkyHandle::Falling) || !OnTheScreen(camera, handles, node, &px, &py, &half))
+	{
+		return false;
+	}
+
+	// a label's gap from the diamond: kLabelClear and one pixel more, so the grip's own reach (LabelCovers) never takes it
+	double const gap = half + kLabelClear + 1.0;
+
+	*x = ceil(px + gap);
+	*y = floor(py - height / 2.0);
+	SkyHandle_LabelOffTheGrips(camera, handles, width, height, viewWidth, floor(px - gap), *y, x);
+	return true;
 }
 
 host::StarEditDone host::SkyHandle_Drag(StarSystem::System const &system, int64_t clock, int body, SkyHandle handle, SkyHandles const &atPress,
@@ -1682,9 +1730,10 @@ host::StarEditDone host::SkyHandle_Drag(StarSystem::System const &system, int64_
 			*holding = (handle == SkyHandle::Closest) ? SkyHandle::Farthest : SkyHandle::Closest;
 		}
 	}
-	else if (handle == SkyHandle::Node)
+	else if (handle == SkyHandle::Node || handle == SkyHandle::Falling)
 	{
-		// where the pointer's line meets the system's flat through the parent: its angle round the parent, from the flat's x, is the node's
+		// where the pointer's line meets the system's flat through the parent: its angle round the parent, from the flat's x, is the node's;
+		// the descending node's grip (added 2026-12-14) is the node line's other end, so the node is half a turn on from its angle
 		double hit[3];
 
 		for (int i = 0; i < 3; i++)
@@ -1698,7 +1747,7 @@ host::StarEditDone host::SkyHandle_Drag(StarSystem::System const &system, int64_
 		}
 
 		StarSystem::Way const way = StarOrbit_FromWorldWay(hit);
-		long long hundredths = llround(atan2(way.y, way.x) / StarSystem::kDegree * 100.0) % 36000;
+		long long hundredths = (llround(atan2(way.y, way.x) / StarSystem::kDegree * 100.0) + (handle == SkyHandle::Falling ? 18000 : 0)) % 36000;
 
 		node = (int)(hundredths < 0 ? hundredths + 36000 : hundredths);
 	}
@@ -1826,6 +1875,7 @@ std::string host::SkyHandle_Words(StarSystem::System const &system, int64_t cloc
 	case SkyHandle::Closest: return "periapsis " + std::to_string((long long)one.closest) + " thousand km" + shape;
 	case SkyHandle::Farthest: return "apoapsis " + std::to_string((long long)one.farthest) + " thousand km" + shape;
 	case SkyHandle::Node: return "node " + StarHome_DegreesWords(one.node);
+	case SkyHandle::Falling: return "descending node " + StarHome_DegreesWords((one.node + 18000) % 36000) + ", node " + StarHome_DegreesWords(one.node);
 	case SkyHandle::Tilt:
 	case SkyHandle::Lean: return "inclination " + StarHome_DegreesWords(one.tilt);
 	case SkyHandle::Axis: return "axis tilt " + StarHome_DegreesWords(one.axisTilt);

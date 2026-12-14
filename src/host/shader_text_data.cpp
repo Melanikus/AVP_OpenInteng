@@ -19,13 +19,13 @@ namespace host
 		extern unsigned char const kText8[3204];   // fmvPixel.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText9[822];   // fmvVertex.vsh, in shader_text_data_1.cpp
 		extern unsigned char const kText10[4134];   // holeGas.fxh, in shader_text_data_1.cpp
-		extern unsigned char const kText11[6807];   // holeLook.fxh, in shader_text_data_1.cpp
+		extern unsigned char const kText11[7138];   // holeLook.fxh, in shader_text_data_1.cpp
 		extern unsigned char const kText12[10452];   // lightBend.fxh, in shader_text_data_1.cpp
 		extern unsigned char const kText13[468];   // lightGun.vsh, in shader_text_data_1.cpp
 		extern unsigned char const kText14[4747];   // lightGunSun.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText15[6559];   // lightHole.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText16[2605];   // lightLampShine.psh, in shader_text_data_1.cpp
-		extern unsigned char const kText17[16312];   // lightLensBody.psh, in shader_text_data_1.cpp
+		extern unsigned char const kText17[16668];   // lightLensBody.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText18[4705];   // lightOne.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText19[12217];   // lightOneEcho.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText20[5242];   // lightOneEchoWaves.psh, in shader_text_data_1.cpp
@@ -38,7 +38,7 @@ namespace host
 		extern unsigned char const kText27[13359];   // lightSkyPulsar.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText28[4713];   // lightSkyShip.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText29[2279];   // lightSkyShip.vsh, in shader_text_data_2.cpp
-		extern unsigned char const kText30[6524];   // lightSun.psh, in shader_text_data_2.cpp
+		extern unsigned char const kText30[6646];   // lightSun.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText31[1534];   // lightTotal.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText32[13088];   // lightWater.psh, in shader_text_data_2.cpp
 		extern unsigned char const kText33[6034];   // lightWater.vsh, in shader_text_data_2.cpp
@@ -65,7 +65,7 @@ namespace host
 		extern unsigned char const kText54[1233];   // sunDepth.psh, in shader_text_data_3.cpp
 		extern unsigned char const kText55[1503];   // sunDepth.vsh, in shader_text_data_3.cpp
 		extern unsigned char const kText56[9123];   // sunLook.fxh, in shader_text_data_3.cpp
-		extern unsigned char const kText57[38016];   // sunPass.fxh, in shader_text_data_3.cpp
+		extern unsigned char const kText57[38221];   // sunPass.fxh, in shader_text_data_3.cpp
 		extern unsigned char const kText58[2756];   // surface.psh, in shader_text_data_3.cpp
 		extern unsigned char const kText59[1860];   // surface.vsh, in shader_text_data_3.cpp
 		extern unsigned char const kText60[3975];   // surfaceRelief.psh, in shader_text_data_3.cpp

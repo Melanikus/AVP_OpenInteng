@@ -125,6 +125,10 @@ namespace host
 	bool StarProof_HandleRelease(std::string *words);
 	bool StarProof_HandleEscape(std::string *words);
 	std::string StarProof_HandleLabel(int32_t viewWidth, int32_t viewHeight, int *x, int *y);
+	// THE NODES' LABELS (added 2026-12-14, the node ask: sky_map_handles.h THE DESCENDING NODE): "AN" beside the selected orbit's ascending node's
+	// grip (descending false), "DN" beside its descending node's (true), *x *y their top left in the view's pixels; "" when that grip isn't on the
+	// view, or while it is the one dragged (the drag's own words name it there)
+	std::string StarProof_NodeLabel(bool descending, int32_t viewWidth, int32_t viewHeight, int *x, int *y);
 
 	// The harness's fields: starproof ("level" while the level is shown, "none" when the level has no record, "not read: <why>", or "<name>: <n> bodies,
 	// clock <c>, <scale>, home <n>[, held]"), and starmarks: each body as the last frame drew it on the orbits, "<number> <x> <y> <half>" in the view's pixels (its half-width
