@@ -76,6 +76,25 @@ static void PathsCase()
 	Check(host::Shot_ScrubPaths("two: C:\\a\\x.rif and E:\\b\\y.rif") == "two: <path>\\x.rif and <path>\\y.rif", "privacy: two paths on one line are both cut");
 	Check(host::Shot_ScrubPaths("ratio 3:2, not a path; ABC:\\x") == "ratio 3:2, not a path; ABC:\\x", "a colon that starts no drive path (a ratio, a word before it) is left alone");
 	Check(host::Shot_ScrubPaths("no path here") == "no path here", "words with no path are untouched");
+
+	// THE LOG'S OWN FORMS (log_files.h writes the player's folders as these): a line read back from the log keeps no folder after them. A run of 2026-12-15 put
+	// "%USERPROFILE%\source\AvP-builds-excluded\...\OpenedByEditor\View\Invasion.rif" into a shot, every folder below the profile kept
+	char const *const forms[] = { "%USERPROFILE%", "%APPDATA%", "%LOCALAPPDATA%", "%TEMP%", "%OneDrive%", "<game folder>", "<save folder>" };
+
+	for (char const *const form : forms)
+	{
+		std::string const scrubbed = host::Shot_ScrubPaths(std::string("the view's own copy: ") + form + "\\source\\My Maps\\avp_rifs\\OpenedByEditor\\View\\Invasion.rif)");
+
+		Check(scrubbed == "the view's own copy: <path>\\Invasion.rif)", std::string("privacy: a path from ") + form + " keeps only the file (" + scrubbed + ")");
+	}
+
+	Check(host::Shot_ScrubPaths("%ProgramFiles(x86)%/Games/x.rif") == "<path>\\x.rif", "privacy: any %NAME% before a separator starts a path, a future one too");
+	Check(host::Shot_ScrubPaths("<user>\\Documents\\x.rif") == "<path>\\x.rif", "privacy: any <name> before a separator starts a path");
+	Check(host::Shot_ScrubPaths("100% done, 50%/60% kept, <b> and <x>y") == "100% done, 50%/60% kept, <b> and <x>y", "a % or a <name> that starts no path is left as it is");
+
+	// a log word inside a drive path: a drive path's part stops at the <, and before 2026-12-15 the folder after <user> stayed ("<path>\<user>\maps\x.rif")
+	Check(!Has(host::Shot_ScrubPaths("D:\\Games\\<user>\\maps\\x.rif"), "maps"), "privacy: no folder after a log word inside a drive path stays");
+	Check(host::Shot_ScrubPaths("%USERPROFILE%\\\\Documents\\\\Clan Maps\\x.rif loaded") == "<path>\\x.rif loaded", "privacy: doubled separators after a folder's name are empty parts, cut too");
 }
 
 static void JsonStringCase()

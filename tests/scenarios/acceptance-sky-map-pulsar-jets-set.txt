@@ -1,0 +1,131 @@
+# THE PULSAR SETS, AND ITS JETS STAY UP (2026-12-15). The report: a pulsar going down the horizon takes its jets with it, although
+# the jets reach far out across the sky. The game drew no beams once the pulsar's own point was more than a degree under.
+# Sky Map's small window shows the sky from the ground. On the far black hole and pulsar map (HolePulsarFarLayout3.rif, sha256
+# 043ad5a8..., a frozen copy) the place on the home world decides how high the pulsar stands: longitude 180 has it 24 degrees up,
+# longitude 150 has it 3.6 degrees under. The pulsar is set to turn once a minute, so the beams stand almost still; the clock of
+# their turn starts again at each Ok of its settings, so a picture taken 1.5 seconds later finds them at the same angle every run.
+# Each place is measured the same way: the window's sky with the beams off, then with them on. Nothing else there moves, so any
+# changed pixel is the jets' light. The first place is the control (the jets must show); the second is the case.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 800
+double-view 0.5179 0.5240
+wait 400
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 180
+click-button Ok
+wait 900
+key F6
+wait 600
+state
+expect-field-has groundinset aimed PULSAR
+expect-field-has groundinset box 654 461 342 256
+expect-field-has skypulsars height 24.4
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+form-field 6 1
+form-field 7 0
+click-button Ok
+wait 1500
+state
+expect-field-has skypulsars beams off
+picture 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+form-field 7 1
+click-button Ok
+wait 1500
+state
+expect-field-has skypulsars beams on
+picture 2
+# THE CONTROL: the pulsar 24 degrees up, its jets on the sky
+expect-pixels-changed picture 656 463 338 80 0.002
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 150
+click-button Ok
+wait 900
+state
+expect-field-has groundinset aimed PULSAR
+expect-field-has skypulsars height -3.6
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+form-field 7 0
+click-button Ok
+wait 1500
+state
+expect-field-has skypulsars beams off
+picture 3
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+form-field 7 1
+click-button Ok
+wait 1500
+state
+expect-field-has skypulsars beams on
+expect-field-has skypulsars height -3.6
+picture 4
+# THE CASE: the pulsar 3.6 degrees under; the box is above the ground line and above the black hole (its gas answers the beams switch too), so what changes there is the jets standing over the horizon
+expect-pixels-changed picture 656 463 338 80 0.002

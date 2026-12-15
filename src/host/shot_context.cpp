@@ -29,6 +29,37 @@ namespace host
 			return c == '"' || c == '\'' || c == '<' || c == '>' || c == '|' || c == '*' || c == '?' || c == '\r' || c == '\n' || c == '\t' || c == ',' || c == ';' || c == 0;
 		}
 
+		// A FOLDER BY ITS NAME (added 2026-12-15 for the AvP port): the log writes the player's folders as names, never as the paths they are (log_files.h:
+		// <game folder>, <save folder>, %USERPROFILE%, %APPDATA%, %LOCALAPPDATA%, %TEMP%, %OneDrive%), so a log line read back into a shot holds
+		// "%USERPROFILE%\source\My Maps\...". Any %NAME% or <name> right before a \ or / starts a path too, a form added to the log later included.
+		// Gives back where the separator after the name is, or 0 when words at i starts no such path ("100% done", "<b> and" are words).
+		size_t NamedFolderEnd(std::string const &words, size_t i)
+		{
+			size_t const n = words.size();
+			size_t const mostNameBytes = 64;
+			char const open = words[i];
+			char const close = open == '%' ? '%' : open == '<' ? '>' : 0;
+
+			if (close == 0)
+			{
+				return 0;
+			}
+
+			size_t end = i + 1;
+
+			// a %NAME%'s letters (an environment setting's name: letters, digits, _ . - and the brackets of ProgramFiles(x86)); a <name>'s may hold spaces too
+			while (end < n && end - i <= mostNameBytes &&
+			       (LetterOrDigit(words[end]) || words[end] == '_' || words[end] == '.' || words[end] == '-' ||
+			        (open == '%' && (words[end] == '(' || words[end] == ')')) || (open == '<' && words[end] == ' ')))
+			{
+				end++;
+			}
+
+			bool const isName = end > i + 1 && end < n && words[end] == close && end + 1 < n && Separator(words[end + 1]);
+
+			return isName ? end + 1 : 0;
+		}
+
 		void AddNumber(std::string *out, long long n)
 		{
 			*out += std::to_string(n);
@@ -100,8 +131,9 @@ namespace host
 		{
 			bool const drive = i + 2 < n && Letter(words[i]) && words[i + 1] == ':' && Separator(words[i + 2]) && (i == 0 || !LetterOrDigit(words[i - 1]));
 			bool const network = !drive && i + 2 < n && words[i] == '\\' && words[i + 1] == '\\' && !Separator(words[i + 2]) && !PartEnds(words[i + 2]) && words[i + 2] != ' ';
+			size_t const named = drive || network ? 0 : NamedFolderEnd(words, i);
 
-			if (!drive && !network)
+			if (!drive && !network && named == 0)
 			{
 				out += words[i];
 				i++;
@@ -109,7 +141,7 @@ namespace host
 			}
 
 			// the folders: each part followed by a \ or / (spaces inside a folder's name are part of it); the last part is the file's name
-			size_t part = drive ? i + 3 : i + 2;
+			size_t part = drive ? i + 3 : network ? i + 2 : named + 1;
 
 			for (;;)
 			{
