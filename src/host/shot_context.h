@@ -72,7 +72,8 @@ namespace host
 		std::string gpu;                   // the adapter's name as Direct3D gives it
 	};
 
-	// Every path in words cut to its file's name: a drive path (C:\... or C:/...) or a network one (\\server\...) becomes "<path>\" and the last part of it (the part after its last
+	// Every path in words cut to its file's name: a drive path (C:\... or C:/...), a network one (\\server\...), or one that starts with a folder's name as the log writes it
+	// (%USERPROFILE%\..., <game folder>\...: any %NAME% or <name> right before a \ or /, since 2026-12-15) becomes "<path>\" and the last part of it (the part after its last
 	// folder; a folder's part is taken up to its next \ or /, spaces included, the last part up to the first space, quote, comma or end). Anything else is left as it is.
 	std::string Shot_ScrubPaths(std::string const &words);
 

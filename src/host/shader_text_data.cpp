@@ -25,7 +25,7 @@ namespace host
 		extern unsigned char const kText14[4747];   // lightGunSun.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText15[6556];   // lightHole.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText16[2605];   // lightLampShine.psh, in shader_text_data_1.cpp
-		extern unsigned char const kText17[16668];   // lightLensBody.psh, in shader_text_data_1.cpp
+		extern unsigned char const kText17[17328];   // lightLensBody.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText18[4705];   // lightOne.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText19[12217];   // lightOneEcho.psh, in shader_text_data_1.cpp
 		extern unsigned char const kText20[5242];   // lightOneEchoWaves.psh, in shader_text_data_1.cpp
