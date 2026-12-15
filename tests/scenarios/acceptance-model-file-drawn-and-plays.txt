@@ -1,0 +1,56 @@
+# ACCEPTANCE: A MODEL FILE IS DRAWN, AND ITS HIERARCHY PLAYS: a file of objects with no modules (marwep, the game's marine weapons) shows its
+# objects in the 3D view; a click picks one, Mode > Hierarchy opens on its hierarchy, and P plays the sequence in the view. The model proof
+# (editor_proofs.cpp, -modelproof) said "the file's objects drawn: N" from ModelObjects_Count() (the objects BUILT), and "Model file: WORKS ...
+# its sequence playing" from HierarchyView_Position() and HierarchyView_IsPlaying(), never from the picture. This checks the PICTURE (measured
+# 2026-12-12 on his Tools' build 2806a7e6):
+#   picture 1, the camera at the minigun's corner (45 round, 45 up): its objects drawn (0.089 of the picture away from the black background);
+#   picture 2, the control: the camera far off, turned away from them: black (0.998);
+#   picture 3, Hierarchy on the picked minigun's hierarchy, the camera 1.5 m back from the origin and 0.7 m up (the hierarchy is drawn at the
+#     origin): the model drawn right of the view's text rows (0.961 black there, so 0.039 drawn); the text rows (Poly Count .. Seq. Time, at the
+#     top left) are left out of the boxes, as the Timer row changes while a sequence plays;
+#   picture 4, 0.4 s later: still (0.000 changed): a chosen sequence stands until P (the control for the play);
+#   then P: in 8 pictures 150 ms apart, two in a row differ by 0.088 of the box: it plays.
+#   picture 5, the control for picture 3 (added after its review): still in Hierarchy, the camera far off and turned away: the same box is black
+#     again (at least 0.985), so the model, not something else the view draws there, is what picture 3 read as drawn.
+# His path: marwep opened, the minigun clicked, Mode > Hierarchy, P.
+level {datadir}/avp_rifs/marwep.rif
+pictures on
+state
+expect-screen Construction
+camera-corner minigun
+wait 400
+picture 1
+expect-not-empty 0.03
+
+# ---- the control: the camera far off, turned away: nothing drawn
+camera 0 0 -200000 2048
+wait 400
+picture 2
+expect-colour picture 0 0 1008 729 000000 0.98 8
+
+# ---- a click on the minigun, Mode > Hierarchy: the model drawn
+camera-corner minigun
+wait 400
+click-win 504 364
+wait 300
+expect-selected 1
+camera 0 -700 -1500 0 0
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+wait 800
+picture 3
+expect-colour-at-most picture 300 0 708 729 000000 0.985 8
+
+# ---- it stands still until P, then plays
+wait 400
+picture 4
+expect-pixels-same picture 300 0 708 729 0.001
+key P
+wait 300
+expect-moving picture 300 0 708 729 8 150 0.01
+
+# ---- the control for picture 3: Hierarchy with the camera far off, turned away: none of the model in the same box
+camera 0 0 -200000 2048
+wait 400
+picture 5
+expect-colour picture 300 0 708 729 000000 0.985 8

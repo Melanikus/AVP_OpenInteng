@@ -1,0 +1,58 @@
+# ACCEPTANCE: Track Editing's END MARKER IS THE OBJECT ITSELF, DRAWN LIVE: in the end edit the object is drawn at the section's end, and with F
+# (fly) it moves with the camera, drawn where it now is, every frame. The track proof (editor_proofs.cpp, -trackproof step 33) said "the end marker
+# is the real object drawn live" from a flag (LevelView_FlyActive()), never from the picture. This checks the PICTURE.
+# switch 1's plate is a green no other thing in this view has (30a020 within 40 on each channel: 0.0609 of the box round the marker, 0.0000 in the
+# rest of the picture; measured 2026-12-12 on his Tools' build 2806a7e6, the camera orbiting switch 1):
+#   picture 1, the end edit: the plate in the box round the marker;
+#   picture 2, F, then numpad minus held 0.8 s: the camera flies up and the marker with it (both moved by the same -402 -572 388 in the run
+#     measured), so the view has changed (0.79 of it) and the plate is still in the same box (0.0728): drawn where the marker is now;
+#   picture 3, F again (the marker let go), then numpad minus held 1.5 s: the camera flies on alone and the marker stays behind, out of the
+#     view: no plate anywhere (0.0000). The control: the same move without F, a picture the check must tell apart.
+# Up, not forward: A flies the camera along its look, 45 degrees down here, and takes the marker with it into the floor, where it is hidden
+# (measured: forward 1.5 s, the plate was gone though the marker had come along). Not a turn either: a turn turns the marker in place
+# (-trackproof step 33: "the object stays at the marker's place"), so it leaves the view.
+# His path: kens-co-op (opened as by a double click), Object Placement, Find switch 1 (its own track), Edit Track, the pop-up's Edit Section End
+# Position, F.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+expect-status Selected: switch 1
+camera-orbit "switch 1"
+wait 400
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+
+# ---- the end edit: the object drawn at the marker
+click-win 504 322 right
+click-popup 1
+wait 300
+expect-hierarchy-text Track Edit : Edit Section End
+wait 400
+picture 1
+expect-colour picture 380 380 250 200 30a020 0.02 40
+
+# ---- F, then up: the marker comes along, drawn where it is now
+key F
+expect-status Fly end marker: on
+wait 300
+hold Subtract 800
+wait 400
+picture 2
+expect-pixels-changed-since 1 picture 0 0 1008 729 0.4
+expect-colour picture 380 380 250 200 30a020 0.02 40
+
+# ---- the control: F again lets it go, then up again: the camera alone, the marker left behind
+key F
+expect-status Fly end marker: off
+wait 300
+hold Subtract 1500
+wait 400
+picture 3
+expect-colour-at-most picture 0 0 1008 729 30a020 0.0005 40

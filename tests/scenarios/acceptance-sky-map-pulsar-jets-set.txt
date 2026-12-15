@@ -74,7 +74,7 @@ state
 expect-field-has skypulsars beams on
 picture 2
 # THE CONTROL: the pulsar 24 degrees up, its jets on the sky
-expect-pixels-changed picture 656 463 338 80 0.002
+expect-pixels-changed-since 1 picture 656 463 338 80 0.002
 click-bar Sky > Where on home...
 wait 400
 expect-dialog-kind text
@@ -128,4 +128,4 @@ expect-field-has skypulsars beams on
 expect-field-has skypulsars height -3.6
 picture 4
 # THE CASE: the pulsar 3.6 degrees under; the box is above the ground line and above the black hole (its gas answers the beams switch too), so what changes there is the jets standing over the horizon
-expect-pixels-changed picture 656 463 338 80 0.002
+expect-pixels-changed-since 3 picture 656 463 338 80 0.002
