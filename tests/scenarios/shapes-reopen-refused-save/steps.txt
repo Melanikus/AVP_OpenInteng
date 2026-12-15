@@ -1,0 +1,47 @@
+# The steps of acceptance-shapes-reopen-refused-save.sh (in a folder of their own: a full sweep runs every tests/scenarios/*.txt, and these run only there).
+# {data} is written in by the script: the data folder of shard 1's stock run, the one its ini's DataFolder= names.
+screen Object Placement
+level {data}/avp_rifs/Genshd1.RIF
+state
+
+# ---- the FOUND form at the start (ShapesInTests=1, no list of maps searched yet), and Yes: the first search starts, one map a frame
+wait-moving 20000 shapes (the form is open)
+expect-dialog Open Inteng
+expect-field levelchanged 0
+click-button Yes
+expect-no-dialog
+expect-field-has shapes searching
+
+# ---- the edit, while the search goes on: bypass's shape rescaled to 2 (acceptance-view-gap-same-size's edit)
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is bypass
+expect-no-dialog
+wait 300
+click-bar Object > Rescale
+expect-dialog Rescale Shape
+form-field 1 2
+click-button OK
+expect-no-dialog
+wait 300
+state
+expect-status Rescaled
+expect-field levelchanged 1
+
+# ---- Mode > Save, refused AFTER its copy was written: the stand-in it replaces is held by the script, so the replace fails. Refused there, never earlier,
+# and still during the search (else this run proves nothing: it fails here)
+click-bar Mode > Save
+wait 1500
+state
+expect-status Not saved (the level file could not be replaced; the file is as it was)
+expect-field levelchanged 1
+expect-field-has shapes searching
+
+# ---- the search's end. It wrote shapes, so the editor's own reopen is asked for (shapes_start_screen.cpp Finish). The level must keep the edit:
+# levelchanged stays 1. RED: the reopen reads "nothing unsaved" and opens the level again from its file, and levelchanged reads 0
+wait-moving 400000 shapes done;
+# at least one shape written, by its count (the number after "scanned, " in "done; <n> new maps scanned, <m> new shapes in shape_rifs"):
+# with none written there is no reopen, and the scene would pass with or without the fix (a shard whose data already holds the shapes)
+expect-number shapes scanned,_ 1 999999
+state
+expect-field levelchanged 1

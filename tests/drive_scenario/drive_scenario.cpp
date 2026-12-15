@@ -5385,7 +5385,26 @@ int main(int argc, char **argv)
 	{
 		PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
 
-		if (WaitForSingleObject(s.editor.process.hProcess, 2000) != WAIT_OBJECT_0 && AskState(&s, 5000) && Field(s.last, "dialog") == "Save changes?")
+		// THE STATE ASKED AGAIN (added 2026-12-15 by Melanikus): the editor answers an ask in its next frame, and one frame can take many
+		// seconds (a lost graphics device being reset took 13.7 s in a run of 2026-12-15, while the computer was in use). One ask of 5 s
+		// then found no answer, nobody pressed No, and the question stayed up until the close below ended the editor as "not closing".
+		// So the state is asked again, until it comes or the editor has ended, for up to 25 s after the close
+		ULONGLONG const closeAsked = GetTickCount64();
+		bool stateCame = false;
+		int asks = 0;
+
+		while (!stateCame && WaitForSingleObject(s.editor.process.hProcess, 2000) != WAIT_OBJECT_0 && GetTickCount64() - closeAsked < 25000)
+		{
+			asks++;
+			stateCame = AskState(&s, 5000);
+		}
+
+		if (stateCame && asks > 1)
+		{
+			printf("  (the editor's state came %.1f s after the close, at ask %d: a slow frame)\n", (GetTickCount64() - closeAsked) / 1000.0, asks);
+		}
+
+		if (stateCame && Field(s.last, "dialog") == "Save changes?")
 		{
 			std::string const buttons = Field(s.last, "dialogbuttons");
 			size_t from = 0;
