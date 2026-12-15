@@ -6,6 +6,7 @@
 // toward zero; 0 with none), the offset ADDED to every place when a camera file is read, and TAKEN OFF again when one is written (FUN_004fd9d0), a file that isn't exactly 528 bytes refused, and a slot's place going
 // out and coming back the same. THE FILE'S UNITS (Vasquez 11-18, Bishop's ruling: an inteng-written .cam must load right): the file holds inteng's view as FUN_004704d0 keeps it, the place in 1/100 mm and the
 // matrix the game's VDB_Mat turned over (FUN_004c19a0); the slots hold millimetres and the game's form. Section 4 reads a file made byte by byte as inteng writes it.
+// Section 5 (2026-12-12): the file is written over only once the new one is whole, so a write that fails partway leaves the old 528 bytes as they were.
 //
 // Each check's words say what it proves. The program gives back a non-zero result if any check failed.
 
@@ -246,7 +247,7 @@ static void TestOffset()
 	LevelSpec noScale = { "a", false, 0, true, { 1.5, -2.0, 0.25 }, false };
 	WithLevel(noScale, [&](File_Chunk *level) { host::CameraFile_Offset(level, offset); Check(Same3(offset, 150, -200, 25), "no ENVSDSCL: 100.0 times the three doubles (1.5, -2.0, 0.25 give 150, -200, 25)"); });
 
-	// ENVSDSCL 0.5 (the game's loader takes only 0.5 to 1.0): 0.5 x 100.0 x each, cut toward zero (12.5 is 12)
+	// ENVSDSCL 0.5 (a scale the game's loader takes): 0.5 x 100.0 x each, cut toward zero (12.5 is 12)
 	LevelSpec scaled = { "a", true, 0.5, true, { 1.5, -2.0, 0.25 }, false };
 	WithLevel(scaled, [&](File_Chunk *level) { host::CameraFile_Offset(level, offset); Check(Same3(offset, 75, -100, 12), "ENVSDSCL 0.5: 0.5 x 100.0 x the doubles (75, -100, 12)"); });
 
@@ -472,6 +473,220 @@ static void TestIntengFile()
 	RemoveDirectoryA(folder.c_str());
 }
 
+// ---- 5. WRITTEN OVER (2026-12-12, Tao 1): the old file stays whole until the new one is
+//
+// WHY: until 2026-12-12 CameraFile_Write emptied the file (CREATE_ALWAYS) and then wrote into it, so a write that failed partway left it short, and the reader
+// refuses any file that isn't 528 bytes: every saved place of the level was lost. Now the bytes go to a new file beside it, which is put in its place in one step.
+// THE RED, AND WHY IT IS A CONTROL: a write that fails partway can't be made with Windows' own WriteFile (it takes a full disk), so the code before the fix can't
+// be made to fail here. The test gives the write step its own instead (CameraFile_TestsWrite): it writes the first 100 bytes for real, then fails, as a disk that
+// filled up would. The control is the old way, copied below as it was, with that same step: the file is left 100 bytes long and isn't read. That is the loss, and
+// it shows the step really fails partway. With the same step, CameraFile_Write must leave the old 528 bytes byte for byte, and no new file beside them.
+
+static int failingStepRan = 0;
+
+// The test's write step: the first 100 bytes written for real, then a failure, as a disk that filled up partway
+static bool WriteHundredThenFail(void *file, void const *bytes, uint32_t count)
+{
+	DWORD put = 0;
+
+	failingStepRan++;
+	WriteFile((HANDLE)file, bytes, count < 100 ? count : 100, &put, 0);
+	SetLastError(ERROR_DISK_FULL);
+	return false;
+}
+
+// The write as it was until 2026-12-12 (camera_file.cpp at 492577fb), its write step swapped for the test's: the file emptied, then written into
+static bool WriteTheOldWay(std::string const &path, std::vector<char> const &bytes, host::CameraFileWriteStep step)
+{
+	HANDLE const file = CreateFileA(path.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+
+	if (file == INVALID_HANDLE_VALUE)
+	{
+		return false;
+	}
+
+	bool const ok = step(file, bytes.data(), (uint32_t)bytes.size());
+
+	CloseHandle(file);
+	return ok;
+}
+
+// A file's whole bytes; empty when it isn't there or can't be read
+static std::vector<char> FileBytes(std::string const &path)
+{
+	std::vector<char> bytes;
+	HANDLE const file = CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+	LARGE_INTEGER size;
+
+	if (file == INVALID_HANDLE_VALUE)
+	{
+		return bytes;
+	}
+
+	if (GetFileSizeEx(file, &size) && size.QuadPart > 0 && size.QuadPart < 1000000)
+	{
+		DWORD got = 0;
+
+		bytes.resize((size_t)size.QuadPart);
+
+		if (!ReadFile(file, bytes.data(), (DWORD)bytes.size(), &got, 0) || got != bytes.size())
+		{
+			bytes.clear();
+		}
+	}
+
+	CloseHandle(file);
+	return bytes;
+}
+
+// How many new files are beside the camera files in folder (a write's "<name>.writing-<program>-<tick>")
+static size_t NewFilesIn(std::string const &folder)
+{
+	WIN32_FIND_DATAA found;
+	HANDLE const search = FindFirstFileA((folder + "*.writing-*").c_str(), &found);
+	size_t count = 0;
+
+	if (search == INVALID_HANDLE_VALUE)
+	{
+		return 0;
+	}
+
+	do
+	{
+		count++;
+	} while (FindNextFileA(search, &found));
+
+	FindClose(search);
+	return count;
+}
+
+static void TestWrittenOver()
+{
+	puts("5. Written over: the old file stays whole until the new one is");
+
+	std::string const folder = folderOfTest + "\\camera\\";
+	std::string const kept = folder + "kept.cam";
+	int32_t const none[3] = { 0, 0, 0 };
+	host::CameraFileSlot first[host::kCameraFileSlots], second[host::kCameraFileSlots], back[host::kCameraFileSlots];
+
+	for (size_t s = 0; s < host::kCameraFileSlots; s++)
+	{
+		first[s].place[0] = (int)(100 * (s + 1));
+		first[s].place[1] = (int)(200 * (s + 1));
+		first[s].place[2] = (int)(300 * (s + 1));
+		memcpy(first[s].matrix, kTurned512, sizeof(kTurned512));
+		second[s].place[0] = -(int)(4000 * (s + 1));
+		second[s].place[1] = (int)(5000 * (s + 1));
+		second[s].place[2] = -(int)(6000 * (s + 1));
+		memcpy(second[s].matrix, kTurned512, sizeof(kTurned512));
+	}
+
+	// the file as the mapper last saved it, and the bytes a second save would put in (made in a file of their own, then that file deleted)
+	Check(host::CameraFile_Write(folder, "kept.cam", none, first), "the mapper's camera file is written");
+
+	std::vector<char> const old = FileBytes(kept);
+
+	Check(old.size() == host::kCameraFileBytes && NewFilesIn(folder) == 0, "it is 528 bytes, and no new file is left beside it");
+	Check(host::CameraFile_Write(folder, "second.cam", none, second), "the bytes of a second save are made (second.cam)");
+
+	std::vector<char> const secondBytes = FileBytes(folder + "second.cam");
+
+	DeleteFileA((folder + "second.cam").c_str());
+	Check(secondBytes.size() == host::kCameraFileBytes && secondBytes != old, "they are 528 bytes, not the first save's");
+
+	// THE CONTROL: the old way, with the write that fails after 100 bytes
+	{
+		std::string const control = folder + "control.cam";
+		host::CameraFileSlot read[host::kCameraFileSlots];
+		int const ranBefore = failingStepRan;
+
+		for (size_t s = 0; s < host::kCameraFileSlots; s++)
+		{
+			read[s].place[0] = 5;
+		}
+
+		bool const made = host::CameraFile_Write(folder, "control.cam", none, first);
+		bool const wrote = WriteTheOldWay(control, secondBytes, WriteHundredThenFail);
+		size_t const left = FileBytes(control).size();
+
+		Check(made && !wrote && failingStepRan == ranBefore + 1 && left == 100 && !host::CameraFile_Read(control, none, read) && read[0].place[0] == 5,
+			"THE CONTROL (the red): the old way, the file emptied and then written into, with a write that fails after 100 bytes: the file is left " +
+			std::to_string((unsigned long long)left) + " bytes long and isn't read, so every saved place is lost");
+		DeleteFileA(control.c_str());
+	}
+
+	// THE FIX: CameraFile_Write with the same failing step
+	{
+		int const ranBefore = failingStepRan;
+
+		host::CameraFile_TestsWrite() = WriteHundredThenFail;
+
+		bool const wrote = host::CameraFile_Write(folder, "kept.cam", none, second);
+
+		host::CameraFile_TestsWrite() = nullptr;
+
+		Check(!wrote && failingStepRan == ranBefore + 1, "the same write that fails after 100 bytes, through CameraFile_Write: it says false, and the failing step is the one it used");
+		Check(FileBytes(kept) == old, "THE FIX: the file is its old 528 bytes, byte for byte");
+		Check(NewFilesIn(folder) == 0, "and the new file the failure cut short is deleted: nothing is left beside it");
+		Check(host::CameraFile_Read(kept, none, back) && back[0].place[0] == 100 && back[10].place[2] == 3300, "and the places read are the ones last saved");
+	}
+
+	// the same failure with no file there yet: nothing is made
+	{
+		host::CameraFile_TestsWrite() = WriteHundredThenFail;
+
+		bool const wrote = host::CameraFile_Write(folder, "new.cam", none, second);
+
+		host::CameraFile_TestsWrite() = nullptr;
+
+		Check(!wrote && GetFileAttributesA((folder + "new.cam").c_str()) == INVALID_FILE_ATTRIBUTES && NewFilesIn(folder) == 0,
+			"the same failure with no file there yet: false, no file made, and nothing left beside it");
+	}
+
+	// a file Windows won't let go of (held open by another program, which doesn't let it be deleted or renamed): it isn't replaced, and the new file goes. The code
+	// before the fix refused here too (its CREATE_ALWAYS met the other program's handle), so this is not a red: it checks the new code's own way out
+	{
+		HANDLE const holder = CreateFileA(kept.c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+		bool const wrote = holder != INVALID_HANDLE_VALUE && host::CameraFile_Write(folder, "kept.cam", none, second);
+
+		if (holder != INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(holder);
+		}
+
+		Check(holder != INVALID_HANDLE_VALUE && !wrote && FileBytes(kept) == old && NewFilesIn(folder) == 0,
+			"a file held open by another program isn't replaced: false, its 528 bytes as they were, and the new file deleted");
+	}
+
+	// a write that goes through: the new bytes in its place, and nothing left beside it
+	Check(host::CameraFile_Write(folder, "kept.cam", none, second) && FileBytes(kept) == secondBytes && NewFilesIn(folder) == 0,
+		"a write that goes through puts the new 528 bytes in the file's place, and leaves nothing beside it");
+
+	// a new file an earlier write left (one killed halfway) is left as it is: never deleted, never written into
+	{
+		std::string const leftover = folder + "kept.cam.writing-1-1";
+		HANDLE const file = CreateFileA(leftover.c_str(), GENERIC_WRITE, 0, 0, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, 0);
+		char const earlier[7] = { 'e', 'a', 'r', 'l', 'i', 'e', 'r' };
+		DWORD put = 0;
+		bool const made = file != INVALID_HANDLE_VALUE && WriteFile(file, earlier, sizeof(earlier), &put, 0) && put == sizeof(earlier);
+
+		if (file != INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(file);
+		}
+
+		bool const wrote = host::CameraFile_Write(folder, "kept.cam", none, first);
+		std::vector<char> const leftBytes = FileBytes(leftover);
+
+		Check(made && wrote && FileBytes(kept) == old && leftBytes.size() == sizeof(earlier) && memcmp(leftBytes.data(), earlier, sizeof(earlier)) == 0 &&
+			NewFilesIn(folder) == 1, "a new file an earlier write left is left as it is (its 7 bytes), and the write beside it goes through");
+		DeleteFileA(leftover.c_str());
+	}
+
+	DeleteFileA(kept.c_str());
+	RemoveDirectoryA(folder.c_str());
+}
+
 int main()
 {
 	folderOfTest = "camera_file_test_" + std::to_string(GetCurrentProcessId());
@@ -486,6 +701,7 @@ int main()
 	TestOffset();
 	TestFile();
 	TestIntengFile();
+	TestWrittenOver();
 	RemoveDirectoryA(folderOfTest.c_str());
 	printf("%d checks failed\n", checksFailed);
 	return checksFailed ? 1 : 0;

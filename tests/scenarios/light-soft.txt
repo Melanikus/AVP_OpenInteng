@@ -24,6 +24,7 @@ type 0
 key Enter
 expect-no-dialog
 expect-status Soft edges at 0 degrees
+expect-status the view is lit again (kept in the editor's bytes until Mode > Exit)
 picture 302
 save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_soft/verify_soft.exe {orig} {copy} 0

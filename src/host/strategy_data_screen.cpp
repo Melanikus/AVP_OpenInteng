@@ -177,6 +177,7 @@
 #include "state_line.h"
 
 #include "editor_shared.h"
+#include "sky_map_screen.h"
 
 // ---- STRATEGY DATA'S SELECTION (the screen's own Help text, FUN_00522950, 829 letters at 0x5ed824: "Left button to select objects", "Shift + left button to deselect objects", "L Deselects all objects"; the multi-pick collector FUN_00526bf0 0x526d30-0x526ef8: a click
 // with Shift (DAT_00d87a5e) NOT down adds the object under the pointer to the list when it is not in it, with Shift down takes it out). The click picks the module or placed object under the pointer; the selection is the set of objects.
@@ -2136,6 +2137,16 @@ void UpdateModuleTints(bool onAdjacent)
 	{
 		bool const onStrategy = barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 
+		// Sky Map: its level is shown with no tints (changed 2026-12-12: the rain's picked rooms were tinted here; the rain is set on Strategy Data's
+		// Module flags page only, sky_map_screen.h)
+		if (open && host::SkyMapScreen_Is(barScreen))
+		{
+			LevelView_SetObjectTints(nullptr, nullptr, 0);
+			LevelView_SetModuleTints(nullptr, nullptr, 0);
+			drawn = true;
+			return;
+		}
+
 		if (open && onStrategy)
 		{
 			FlagViewTints(open);
@@ -2339,6 +2350,7 @@ bool RainPreviewWanted()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
+	// on Strategy Data's Module flags page with View Flag > Rain (AvPx)
 	return strategyFlagPage && strategyViewBit == host::kRainViewBit && OnStrategyScreen() && open && open->Level();
 }
 

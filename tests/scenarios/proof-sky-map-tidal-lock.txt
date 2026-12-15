@@ -1,0 +1,89 @@
+# A proof (2026-12-14): TIDALLY LOCKED, a planet or a moon that always shows its parent the same face. Asked: "We need to add "geosynchronous" flag
+# to planets and moons meaning they always face their parent (star or planet)", then named "Tidal lock yeah"; its axis tilt kept, the parent
+# nodding by it (picked: "Keep tilt, it nods"). On the binary map BinaryAirNoneDay (a frozen copy, sha256 bc06e42a...): THE INNER MOON (body 4,
+# round THE GIANT) selected by a double click on its mark, made the home, the map standing at 0/0 on it; F6 aims the ground view at the next body
+# above the horizon (picture 1: it passes THE GIANT by, under the horizon). THE INNER MOON's form, its "Tidally locked" box ticked, Ok: its day becomes its turn and its face is
+# kept to THE GIANT, so from 0/0 THE GIANT stands near the top of the sky, F6 coming to it (picture 2), off it only by the moon's axis tilt. Saved, and the copy
+# read by the game's own reader (5 bodies).
+# Sky Map's camera is its own (an orbit round the selected body, since e2f88361), so the scene's "camera" isn't used: the three marks round THE
+# GIANT share one pixel at the start view, and the double click there takes THE INNER MOON.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+state
+expect-field-has starmarks 4 503 230
+# THE INNER MOON selected (a double click), made the home
+double-view 0.4990 0.3155
+wait 2500
+state
+expect-field starselected 4
+expect-status THE INNER MOON selected
+click-bar Sky > Set home here
+wait 800
+state
+expect-status home set: THE INNER MOON
+# the place on it: latitude 0, longitude 0
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+click-button Ok
+wait 800
+state
+expect-status latitude 0, longitude 0
+# F6 turns the ground view to the next body ABOVE the horizon: from THE RED GIANT it passes THE GIANT by (under the horizon at 0/0, where the
+# moon's own day puts it) and goes on to THE BLUE STAR
+key F6
+wait 600
+state
+expect-field-has groundinset aimed THE BLUE STAR
+picture 1
+# THE INNER MOON's form: the box ticked, Ok
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+expect-field-has dialoglabels Tidally locked: always faces THE GIANT
+click-check 1
+click-button Ok
+wait 900
+state
+expect-status THE INNER MOON: tidally locked, always facing THE GIANT
+# from 0/0 now THE GIANT is up, near the top of the sky: F6 comes to it
+key F6
+wait 600
+state
+key F6
+wait 600
+state
+expect-field-has groundinset aimed THE GIANT
+# straight overhead (the moon's axis tilt is 0 here, so it doesn't nod)
+expect-field-has groundinset 90.0, hour
+picture 2
+save-copy
+verify verify_star_system.exe {copy} 5

@@ -1,0 +1,39 @@
+# CONTROL (2026-12-14) FOR proof-sky-pace-light-sourcing-real-time.txt: the same copy of his 13:00 save, its pace left at 60000 (60 times real
+# time): opened again from its file the same way (nothing to save), then Light Sourcing's clock read twice, 180 real seconds apart: 180 s at 60 times is 3 system
+# hours, 300 hundredths (295 to 305: the reads' own seconds either side). The real-time proof's 4 to 6 is then the pace, not the measure.
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');const [d,from]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'openwith'),{recursive:true});fs.copyFileSync(from,p.join(d,'openwith','Sulaco.rif'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/Sulaco.rif
+level {datadir}/openwith/Sulaco.rif
+start-args {datadir}/openwith/Sulaco.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+click-bar Sky > Pace of the system...
+wait 400
+expect-dialog-text 60
+click-button Cancel
+wait 600
+state
+expect-status the system's pace: nothing changed (60 times real time)
+click-bar Mode > Exit
+wait 1500
+wait 4000
+reopen-level
+wait 1500
+save-copy
+# the saved map read back by the game's own reader (verify_star_system): its pace
+verify verify_star_system.exe {copy} pace=60000
+# Light Sourcing: the system's clock, read twice 180 real seconds apart
+click-bar Mode > Light Sourcing
+wait 3000
+state
+expect-screen Light Sourcing (with Doors)
+expect-field-not-has starproof held
+remember-number starproof clock_
+wait 180000
+state
+expect-field-not-has starproof held
+expect-number-moved starproof clock_ 295 305

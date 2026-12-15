@@ -1,0 +1,110 @@
+# PROOF (2026-12-14, a system made FROM SCRATCH on a stock map; the report: "opening sulaco and starting a sky map from scratch was full of bugs,
+# changing to pulsar didn't show pulsar rays until I added planet, after I added sulaco and switched to it it again showed the planet's atmosphere, I had to
+# exit the mode and come back"). Stock Sulaco (no star system): Sky Map opens on one plain star held in memory (the start view); a second star is added and made
+# a PULSAR; a planet is added (the system is written into the level); the Sulaco shape is added round the planet and set as the home; Sky Map is left with No
+# (the changes stay in the open level, not saved to the file); Light Sourcing. At every step the GAME's own sky is read (the fields the harness has for it):
+# 1) the draft pulsar (no planet yet) is on the game's sky at once: skypulsars; RED before: none until the planet wrote the system;
+# 2) the ship added is on the game's sky at once: skyships; RED before: 0 (the editor's re-read dropped it: "the level has no star system", for a system
+#    the editor built; the game kept it only when the level was loaded again);
+# 3) the ship set as the home is the one the sky draws from: gameshiphome, and the ground inset from it has a black sky, no planet air; RED before: none
+#    and the planet's orange air;
+# 4) in Light Sourcing, with nothing saved, the pulsar and the ship are on the game's sky and the view draws the sky behind the level.
+# The sky's beams from the ship (under the line) hold when gameshiphome is the ship: the siren-3 fix reads it (sun_light.cpp, PulsarLensNumbers).
+# The picture's Sulaco shape is the one in editor-scene-maps\shapes-sulaco (never in a repository): its file and its picture, copied into the shard.
+# changes-data
+#ini ShapeFolder={datadir}/shape_rifs
+make-level node -e "const fs=require('fs'),p=require('path');const [d,s]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'shape_rifs'),{recursive:true});fs.copyFileSync(p.join(s,'Sulaco.rif'),p.join(d,'shape_rifs','Sulaco.rif'));fs.mkdirSync(p.join(d,'graphics','Custom','Sulaco'),{recursive:true});fs.copyFileSync(p.join(s,'graphics','Custom','Sulaco','Sulaco.RIM'),p.join(d,'graphics','Custom','Sulaco','Sulaco.RIM'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/shapes-sulaco
+start-args sulaco -at 0 0 0 0 0
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+expect-field skypulsars none
+expect-field skyships 0
+# a second star, selected as it is added; made a PULSAR with Edit
+click-win 300 640 right
+wait 300
+click-popup 1
+wait 800
+state
+expect-status STAR 2 added
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 2's settings
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 400
+click-button Ok
+wait 1500
+state
+expect-status STAR 2: G, OUR SUN to PULSAR
+expect-field starproof draft: NEW SYSTEM: 2 bodies
+expect-field-has skypulsars STAR 2 main
+picture 1
+# a planet: the system is written into the level
+click-win 300 640 right
+wait 300
+click-popup 2
+wait 1500
+state
+expect-status PLANET 3 added
+expect-field-has starproof NEW SYSTEM: 3 bodies
+expect-field-has skypulsars STAR 2 main
+expect-field gameshiphome none
+# Sulaco round it
+click-win 300 640 right
+wait 300
+click-popup 7
+wait 1500
+click-row 1
+wait 1500
+state
+expect-status Sulaco added, going round PLANET 3
+expect-field-has skyships Sulaco round PLANET 3
+expect-field gameshiphome none
+# Sulaco set as the home: the sky is drawn from it
+click-in skyshipboxes Sulaco twice
+wait 800
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Sulaco
+expect-field skyshiphome Sulaco
+expect-field gameshiphome Sulaco
+key Esc
+wait 500
+key F6
+wait 500
+state
+expect-field gameshiphome Sulaco
+picture 2
+# the ground inset from the ship: no planet air, no horizon (red: its lower half is the air's orange, all of it; green: none of it)
+expect-colour-at-most picture 1166 440 606 220 dc844e 0.05 40
+# Sky Map left with No: the changes stay in the open level, nothing is saved; Light Sourcing
+click-bar Mode > Exit
+wait 1500
+expect-dialog Save changes?
+click-button No
+wait 2500
+state
+expect-status Sky Map left: its changes are not saved
+click-bar Mode > Light Sourcing
+wait 3000
+state
+expect-screen Light Sourcing (with Doors)
+expect-field-has backdrop main sky
+expect-field gamesun STAR 1
+expect-field-has skypulsars STAR 2 main
+expect-field-has skyships Sulaco round PLANET 3
+expect-field gameshiphome Sulaco
+picture 3

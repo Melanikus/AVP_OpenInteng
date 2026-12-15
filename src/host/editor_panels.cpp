@@ -33,6 +33,7 @@
 
 #include "inteng_menus.h"
 #include "level_file.h"
+#include "put_in_place.h"   // PutInPlace_WriteSetting: the settings file written over only whole
 #include "field_descriptor_from_model.h"
 #include "light_edit.h"
 #include "light_paste.h"
@@ -181,6 +182,9 @@
 #include "all_stock_maps_screen.h"   // All stock maps: the run's step, its progress line, its report pages
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form, the player's maps searched one a frame
 #include "video_mode_screen.h"   // the owner's Video mode, its screen's panels
+#include "ground_proof_view.h"   // Sky Map's ground inset: its words over its box
+#include "sky_map_screen.h"    // Sky Map: its main view's lines
+#include "star_proof_view.h"   // the star system's scale, clock and keys, on Sky Map
 
 // A Strategy Edit view's box in the window (the owner's addition, 11-17): half the window each way, never under inteng's 640 x 480 page (the size every view was laid out for), never over the
 // window, centred in it
@@ -241,9 +245,9 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 	if (cutOffWords[0])
 	{
-		statusWords = cutOffWords;
+		statusWords.Tag(cutOffWords, StatusTag::CutOffTitles);
 	}
-	else if (statusWords.From(cutOffWords))
+	else if (statusWords.From(StatusTag::CutOffTitles))
 	{
 		statusWords = nullptr;
 	}
@@ -347,10 +351,14 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			bar.SetChecked(ActionOfCommand("0x5e6e98", 0x54), PlacementLightingOn());
 		}
 
-		// The textures setting is kept in the editor's own settings file when it changes
+		// The textures setting is kept in the editor's own settings file when it changes, written over only whole (put_in_place.h): a failure leaves the file as
+		// it was and says nothing here, as before, unless Windows stopped halfway (then the next frame says so)
 		if (now.textured != texturesSaved && layoutSettingsFile[0])
 		{
-			WritePrivateProfileStringA("Editor", "Textured", now.textured ? "1" : "0", layoutSettingsFile);
+			std::string why;
+			bool filesLeft = false;
+
+			host::PutInPlace_WriteSetting(layoutSettingsFile, "Editor", "Textured", now.textured ? "1" : "0", &why, &filesLeft);
 			texturesSaved = now.textured;
 		}
 	}
@@ -400,7 +408,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		size_t popBoxes = 0;
 
 		host::MenuPaint_Plan(popupBar, popupRoom.menus, PanelPass_MenuWidth, kPanelPassLineHeight, lines + lineCount, kPanelPassMostExtras - lineCount, &popLines,
-			boxes + boxCount, kPanelPassMostExtras - boxCount, &popBoxes);
+			boxes + boxCount, kPanelPassMostExtras - boxCount, &popBoxes, true);   // a pop-up row that is off is grey (Sky Map's, added 2026-12-14)
 		lineCount += popLines;
 		boxCount += popBoxes;
 	}
@@ -660,6 +668,21 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 		hitStatus = ui::Box{ statusLines[i].x - host::kPaintMarginAcross, layout.status.y, width, layout.status.height };
 		boxes[boxCount++] = GrayBehind(hitStatus.x, hitStatus.y, hitStatus.width, hitStatus.height);
 		lines[lineCount++] = statusLines[i];
+	}
+
+	// The harness's: how wide the status words are, all of them, and the room the status line has for them. Words wider than the room are cut at
+	// the room's end and the rest is never shown. Measured in the same letters the line is drawn in, over the words as they'd be shown (at most
+	// kPaintMostLetters letters: already far past any room). "words 0" when no status line is drawn.
+	{
+		int64_t wordsWide = 0;
+
+		for (char const letter : host::PanelPaint_SafeText(texts.status))
+		{
+			wordsWide += PanelPass_MenuWidth((unsigned char)letter);
+		}
+
+		int64_t const room = (int64_t)layout.status.width - 2 * host::kPaintMarginAcross;
+		StateLine_Add("statuswidth", "words " + std::to_string(wordsWide) + " room " + std::to_string(room));
 	}
 
 	// While the harness asked what the panel shows but the panel was closed or hidden, it says so, so a run never waits for lines
@@ -1287,37 +1310,52 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			int32_t const base = layout.toolbar.y + layout.toolbar.height;
 			char const *const yes = "y", *const no = "n";
 
+			// THE HARNESS'S COPY OF THE BLOCK'S TEXT (added 2026-12-14): the whole text of every attribute, as drawn on the frames that don't flash. The attribute
+			// being changed flashes on every third frame (flash, above: inteng's own: its label is left out and its value moves), so two pictures of the block
+			// differ by the flash alone about 4 times in 9 (a label's worth, 0.011 of the box) and by a changed digit alone (0.001 to 0.002) the other times: a
+			// picture of it can't say whether a value changed; this text can (the state line's lightblock)
+			std::string lightBlockNow;
+
 			auto const put = [&](int attribute, int32_t x, int32_t y, char const *full, char const *only, double number, char const *word)
 			{
-				char one[96];
-				char const *const format = (lightAttribute == attribute && flash) ? only : full;
+				// the text of one format: the number or the word put in, tabs to the next multiple of 8 columns, line breaks left out
+				auto const expand = [&](char const *format)
+				{
+					char one[96];
 
-				if (word)
-				{
-					_snprintf_s(one, sizeof(one), _TRUNCATE, format, word);
-				}
-				else if (strstr(format, "%d"))
-				{
-					_snprintf_s(one, sizeof(one), _TRUNCATE, format, (int)number);
-				}
-				else
-				{
-					_snprintf_s(one, sizeof(one), _TRUNCATE, format, number);
-				}
-
-				std::string expanded;
-
-				for (char const *c = one; *c; c++)
-				{
-					if (*c == '\t')
+					if (word)
 					{
-						expanded.append(8 - expanded.size() % 8, ' ');
+						_snprintf_s(one, sizeof(one), _TRUNCATE, format, word);
 					}
-					else if (*c != '\n')
+					else if (strstr(format, "%d"))
 					{
-						expanded += *c;
+						_snprintf_s(one, sizeof(one), _TRUNCATE, format, (int)number);
 					}
-				}
+					else
+					{
+						_snprintf_s(one, sizeof(one), _TRUNCATE, format, number);
+					}
+
+					std::string text;
+
+					for (char const *c = one; *c; c++)
+					{
+						if (*c == '\t')
+						{
+							text.append(8 - text.size() % 8, ' ');
+						}
+						else if (*c != '\n')
+						{
+							text += *c;
+						}
+					}
+
+					return text;
+				};
+
+				std::string const expanded = expand((lightAttribute == attribute && flash) ? only : full);
+
+				lightBlockNow += (lightBlockNow.empty() ? "" : "|") + expand(full);
 
 				if (lineCount < kPanelPassMostExtras)
 				{
@@ -1366,6 +1404,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				off.y = base + 0xc2;
 				lines[lineCount++] = off;
 			}
+
+			StateLine_Add("lightblock", lightBlockNow);
 		}
 	}
 
@@ -1555,6 +1595,106 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 				sayAt(hubLine.y, hubLine.words);
 			}
+		}
+	}
+
+	// SKY MAP'S MAIN VIEW (2026-12-08, the one Sky Map): with the orbits, which scale, the clock and the keys; with the level, the key back
+	// (star_proof_view.h), under the bar's band as the hub's own lines
+	if (LevelObjects_Level() && host::SkyMapScreen_Is(barScreen) && !textPanelText && !MenuLoopUp())
+	{
+		std::vector<std::string> const skyLines = host::StarProof_Lines();
+		int32_t const base = layout.toolbar.y + layout.toolbar.height;
+
+		for (size_t s = 0; s < skyLines.size() && lineCount < kPanelPassMostExtras; s++)
+		{
+			host::PaintText line;
+
+			line.text = skyLines[s];
+			line.x = 10;
+			line.y = base + 0x10 * (int32_t)s;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + skyLines[s];
+		}
+
+		// HOME written beside the body the map stands on (star_proof_view.h StarProof_HomeLabel)
+		int homeX = 0, homeY = 0;
+		std::string const home = host::StarProof_HomeLabel(layout.view.width, layout.view.height, &homeX, &homeY);
+
+		if (!home.empty() && lineCount < kPanelPassMostExtras)
+		{
+			host::PaintText line;
+
+			line.text = home;
+			line.x = layout.view.x + homeX;   // the view's pixels into the window's
+			line.y = layout.view.y + homeY;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + home;
+		}
+
+		// the selected orbit's nodes: AN and DN beside their grips (star_proof_view.h StarProof_NodeLabel; added 2026-12-14)
+		for (bool const descending : { false, true })
+		{
+			int nodeX = 0, nodeY = 0;
+			std::string const node = host::StarProof_NodeLabel(descending, layout.view.width, layout.view.height, &nodeX, &nodeY);
+
+			if (!node.empty() && lineCount < kPanelPassMostExtras)
+			{
+				host::PaintText line;
+
+				line.text = node;
+				line.x = layout.view.x + nodeX;
+				line.y = layout.view.y + nodeY;
+				lines[lineCount++] = line;
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + node;
+			}
+		}
+
+		// every orbit's closest and farthest points: Pe and Ap beside their grey marks (star_proof_view.h StarProof_ApsisLabels; added 2026-12-14)
+		for (host::StarApsisLabel const &apsis : host::StarProof_ApsisLabels(layout.view.width, layout.view.height))
+		{
+			if (lineCount < kPanelPassMostExtras)
+			{
+				host::PaintText line;
+
+				line.text = apsis.words;
+				line.x = layout.view.x + apsis.x;
+				line.y = layout.view.y + apsis.y;
+				lines[lineCount++] = line;
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + apsis.words;
+			}
+		}
+
+		// a handle dragged on the orbits: its number beside its grip (star_proof_view.h StarProof_HandleLabel; added 2026-12-12)
+		int dragX = 0, dragY = 0;
+		std::string const dragged = host::StarProof_HandleLabel(layout.view.width, layout.view.height, &dragX, &dragY);
+
+		if (!dragged.empty() && lineCount < kPanelPassMostExtras)
+		{
+			host::PaintText line;
+
+			line.text = dragged;
+			line.x = layout.view.x + dragX;
+			line.y = layout.view.y + dragY;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + dragged;
+		}
+	}
+
+	// Sky Map's ground inset, its words over its box (ground_proof_view.h)
+	if (host::GroundInset_Shown() && LevelObjects_Level() && !textPanelText && !MenuLoopUp())
+	{
+		int insetX = 0, insetY = 0;
+		std::vector<std::string> const insetLines = host::GroundInset_Lines(&insetX, &insetY);
+
+		for (size_t g = 0; g < insetLines.size() && lineCount < kPanelPassMostExtras; g++)
+		{
+			host::PaintText line;
+
+			line.text = insetLines[g];
+			line.x = insetX;
+			line.y = insetY + 0x10 * (int32_t)g;
+			lines[lineCount++] = line;
+			screenTextNow += (screenTextNow.empty() ? "" : "|") + insetLines[g];
 		}
 	}
 

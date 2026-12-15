@@ -1,0 +1,42 @@
+# ACCEPTANCE (red first, 2026-12-12): SKY MAP WRITES ITS NUMBERS AS ITS FIELDS TAKE THEM, with no comma between thousands. Seen using Sky Map: a
+# drag's status said "43,586 thousand km"; on a machine whose decimal sign is the comma that reads as 43.586, and the same text typed into the
+# periapsis field is refused (a whole number there is digits only). The field still refuses "43,586" (on such a machine it may mean 43.586, so
+# it is no whole number); the words that refuse it now give the most as digits only too, as every Sky Map number is written. The drags' own
+# statuses are checked in proof-sky-map-handles (a planet's periapsis and apoapsis, over a million thousand km).
+# RED on exe-cache/fe0cdb21.exe: the refusal said "at most 2,000,000,000"; and proof-sky-map-handles read the drags' numbers as 1 and 2
+# (each cut at its first comma: 1,452,325 and 2,695,310)
+# Re-placed 2026-12-14: one click aims the ground view since 39603d59, so THE GIANT is selected by a double click.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera -61 0 28499 0
+camera-look 0 0
+wait 1500
+key Home
+wait 1500
+state
+click-win 504 364 twice
+wait 600
+state
+expect-status THE GIANT selected
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 800
+state
+expect-status MOON 6 added round THE GIANT
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 6's settings
+# the periapsis typed as the status wrote it before: refused, and the refusal's most written as digits only
+form-field 2 43,586
+click-button Ok
+wait 900
+state
+expect-status digits only, at most 2000000000

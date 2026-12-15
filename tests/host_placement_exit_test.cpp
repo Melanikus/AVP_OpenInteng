@@ -65,6 +65,10 @@
 //     of SaveEveryPlacedShape keeps the refusal's words, and Object Placement's Exit and Save put them on the status line, before the save's own words. RED: the
 //     code before, whose calls dropped them. And the test harness's save (kHarnessSave, added 2026-12-07) is the same save: on Object Placement every placed shape's
 //     save before its copy, as the bar's Save, and its refusal on the status line. RED: the harness's save before, a copy with no placed save.
+//  9. "Save changes?" answered No goes with its level (added 2026-12-11 for the AvP port, the release's review), read from the code: the count of changes
+//     the No was said for (declinedChanges) is let go when a level is opened and at each save, as the saved count (copySavedChanges) is taken then.
+//     A level's count of changes starts again at each open, so a No said for one level matched another's count, and the hub's leave skipped that
+//     level's save. RED: the code before, which let it go nowhere.
 //
 // USE: host_placement_exit_test.exe <Genshd1> <Area52> <the HUD models ...>. With fewer it says so and passes. The files are only read; nothing is written.
 
@@ -1630,6 +1634,37 @@ static void TestSaidOnTheScreen()
 		"the refusal comes first, so a line cut at the window's edge still shows it (editor_main.cpp AfterThePlacedSave)");
 }
 
+// 9. "SAVE CHANGES?" ANSWERED NO GOES WITH ITS LEVEL (see the top of this file): wherever the saved count is taken at an open or a save, the No's
+// count is let go on the next line
+static void TestDeclinedGoesWithItsLevel()
+{
+	std::string const editor = FileText("src/host/editor_main.cpp");
+	std::string const atOpen = "\tcopySavedChanges = openLevel->Changes();";
+	std::string const atSave = "\tstatusWords = savedWords.c_str();\n\tcopySavedChanges = open->Changes();";
+	std::string const letGo = "\n\tdeclinedChanges = ~0u;";
+	size_t const open = editor.find(atOpen), saved = editor.find(atSave);
+	size_t const openLineEnd = open == std::string::npos ? std::string::npos : editor.find('\n', open);
+	size_t const savedLineEnd = saved == std::string::npos ? std::string::npos : editor.find('\n', saved + atSave.size() - 1);
+
+	Check(openLineEnd != std::string::npos && editor.compare(openLineEnd, letGo.size(), letGo) == 0,
+		"a level opened lets go of a \"Save changes?\" No said for the level before it (editor_main.cpp OpenTheLevel)");
+	Check(savedLineEnd != std::string::npos && editor.compare(savedLineEnd, letGo.size(), letGo) == 0,
+		"a save lets go of it too: every change is saved then (editor_main.cpp SaveTheCopy)");
+	Check(editor.find("static unsigned declinedChanges = ~0u;") != std::string::npos && editor.find("static unsigned declinedChanges = ~0u;") < saved,
+		"the No's count is declared before the save that lets go of it");
+}
+
+// 10. The Predator Pick-up says why it has no shape number (added 2026-12-11 for the AvP port, the release's review): it passes its words to
+//     ObjectMake_NextShapeNumber, which says the level is full when it is, never that it can't be read. RED: the call before, with no words
+static void TestPickupSaysWhyNoNumber()
+{
+	std::string const editor = FileText("src/host/editor_main.cpp");
+
+	Check(editor.find("host::ObjectMake_NextShapeNumber(open, &number, &why)") != std::string::npos &&
+		editor.find("host::ObjectMake_NextShapeNumber(open, &number)") == std::string::npos,
+		"the Predator Pick-up passes its words to ObjectMake_NextShapeNumber, so a full level is said as full (editor_main.cpp)");
+}
+
 // 4. AssignStrategyMany on a level
 static void TestAssignMany(char const *path)
 {
@@ -1850,6 +1885,8 @@ int main(int argc, char **argv)
 	TestAssignMany(argv[1]);
 	TestGuess(argv[2]);
 	TestSaidOnTheScreen();
+	TestDeclinedGoesWithItsLevel();
+	TestPickupSaysWhyNoNumber();
 
 	bool usedForCopy = false;
 	bool manyTested = false;

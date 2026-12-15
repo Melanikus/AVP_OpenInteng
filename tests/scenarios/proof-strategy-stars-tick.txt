@@ -1,0 +1,44 @@
+# THE STARS TICK SHOWS AT ONCE (2026-12-08, the ask of that day: "When ticking stars on strategy mode you need to exit/save/enter again to see the clouds
+# switch to stars"). The game's sky reads LevelHasStars every frame (d3d_render.cpp D3D_DrawBackdrop: the starfield, else the clouds), and the game sets
+# it only as a level is read (projload.cpp set_environment_properties); the Environment window's OK writes the level the editor holds and now gives the
+# game the stars bit it wrote (strategy_screen.cpp, level_view.h LevelView_TakeLevelStars). On the binary map as it went into the player's game
+# (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy; nothing is saved), from its roof looking up at the cloud sky: Stars ticked, OK, and the
+# sky is the starfield in the same session (levelstars 1); unticked, the clouds again (levelstars 0). RED before the fix: levelstars stays 0.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+camera -27116 -8428 -22837 512
+camera-look -400 0
+# by day: with a star system the stars are drawn either way, and at night its clouds get no light, so only a day sky shows the tick
+sky-clock-hundredths 3900
+wait 800
+state
+expect-field levelstars 0
+expect-field-has backdrop main sky, clouds;
+picture 1
+# Stars ticked: the starfield, no save, no reload
+click-bar Level > AvP Environment Settings...
+expect-dialog AvP Environment Settings
+click-check 1
+click-button OK
+expect-no-dialog
+wait 800
+state
+expect-field levelstars 1
+picture 2
+# the backdrop drawn says it (with a star system the clouds under this sky are within a few steps of its colour, so no count of changed
+# pixels can show it): by day, the clouds with the tick off, the plain sky with it on
+expect-field-has backdrop main sky, plain;
+# unticked: the clouds again
+click-bar Level > AvP Environment Settings...
+expect-dialog AvP Environment Settings
+click-check 1
+click-button OK
+expect-no-dialog
+wait 800
+state
+expect-field levelstars 0
+picture 3
+expect-field-has backdrop main sky, clouds;

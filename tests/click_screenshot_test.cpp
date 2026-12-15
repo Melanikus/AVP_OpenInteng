@@ -72,8 +72,10 @@ static void TestClickMode()
 		"an object is only an object, not a module");
 
 	ClickMode_Start(4, ClickWants::Module, "Set base");
+	Check(std::string(ClickMode_CommandName()) == "Set base", "while it waits, its name is the one it was started with");
 	Check(ClickMode_Cancel() && !ClickMode_Waiting() && !ClickMode_Cancel() && std::string(ClickMode_Words()).empty(),
 		"Esc (cancel) stops it, once, and the words go");
+	Check(std::string(ClickMode_CommandName()).empty(), "and once it is given up, it has no name");
 
 	char longName[200];
 

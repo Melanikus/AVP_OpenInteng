@@ -1,0 +1,14 @@
+# A proof (2026-12-09): AN EDITOR SAVE MADE BEFORE THE STORAGE CUBE, opened and saved again, comes out caged. The map is the trolley map
+# with Pboost3 following Bag11 as Set Parent's editor saved it on 2026-12-08 at 596b0f83, before the cube existed (editor-scene-maps/set-parent/
+# SetParentTrolley-Pboost3-follows-Bag11.rif, sha256 51ee938f...: one link, no cube). Opened, nothing done, saved: verify_cage reads the cube made with the
+# child inside it, and verify_parents reads the same one link.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley-Pboost3-follows-Bag11.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley-Pboost3-follows-Bag11.rif
+pictures on
+state
+expect-screen Construction
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley-Pboost3-follows-Bag11.rif uncaged
+verify verify_parents.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley-Pboost3-follows-Bag11.rif 1 Pboost3@Bag11
+save-copy
+verify verify_cage.exe {copy} caged 1
+verify verify_parents.exe {copy} 1 Pboost3@Bag11

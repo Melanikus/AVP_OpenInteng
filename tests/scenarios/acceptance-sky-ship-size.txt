@@ -1,0 +1,43 @@
+# THE SHIP'S CHEAT ON SKY MAP (2026-12-14): its orbit is drawn outside its parent's gimbal at every zoom; zoomed out it is 64 pixels
+# long, easing to 32 as the parent grows. The level and its ship are made here.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipSize.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipSize.rif
+start-args {datadir}/avp_rifs/ShipSize.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+state
+expect-number skyshipsizes cheat_ 100 100
+expect-number skyshipsizes length_ 60 200
+expect-number skyshipsizes past_ 0 100000000
+expect-number skyshipsizes of_ 50 100000000
+expect-number skyshipsizes radius_ 101 100000000
+expect-number skyshipsizes clear_ 20 100000
+picture 1
+double-view 0.499 0.316
+wait 1500
+expect-field-has starselected 2
+hold A 3000
+wait 1500
+state
+picture 2
+# half way in
+hold A 2400
+wait 1500
+state
+expect-number skyshipsizes past_ 0 100000000
+expect-number skyshipsizes of_ 50 100000000
+picture 3
+hold A 4000
+wait 1500
+state
+expect-number skyshipsizes cheat_ 0 0
+expect-number skyshipsizes length_ 30 100000
+expect-number skyshipsizes past_ 0 100000000
+expect-number skyshipsizes of_ 50 100000000
+picture 4

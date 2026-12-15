@@ -6,6 +6,8 @@
 
 #include "selection.h"
 
+#include "object_key.h"   // ObjectKey_IsEditorKey (inline: nothing more to link)
+
 namespace host
 {
 	namespace
@@ -227,6 +229,13 @@ namespace host
 			}
 			case PickFound::Object:
 			{
+				// an editor key (object_key.h) is no ID: its bytes are the editor's own, so they are never shown as one
+				if (ObjectKey_IsEditorKey(report.objectId))
+				{
+					_snprintf(words, size - 1, "Picked: object (no ID of its own), %s away", distance);
+					break;
+				}
+
 				char id[kSelectionIdBytes * 2 + 1];
 
 				for (size_t i = 0; i < kSelectionIdBytes; i++)
@@ -246,6 +255,9 @@ namespace host
 				break;
 			case PickFound::NumberRefused:
 				_snprintf(words, size - 1, "Not picked: that module's number isn't in the level's list");
+				break;
+			case PickFound::IdShared:
+				_snprintf(words, size - 1, "Not picked: its ID is another object's too (Object Placement's right click picks it)");
 				break;
 			default:
 				_snprintf(words, size - 1, "Not picked: no line could be made from that click");

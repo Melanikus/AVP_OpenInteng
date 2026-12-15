@@ -1,0 +1,48 @@
+# A proof (2026-12-14): A PAIR SET BY HAND KEEPS ITS OWN NUMBERS WHEN ITS GRIP LEANS IT. The binary map as it went into the player's game
+# (BinaryAirNone.rif, sha256 2893a80f..., a frozen copy): its red giant and blue star on orbits set by hand, vertical to the planets' flat
+# (inclination 90), turning once every 60 system hours (Kepler's law would give 5,093). The pair's grip leans both, and their distances, node,
+# turn and places are kept as the map's maker set them.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNone-2893a80f.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNone-2893a80f.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+state
+picture 1
+expect-field-has starmarks 1 489 366
+# THE BLUE STAR selected: its one grip, the pair's inclination (90 now), dragged
+double-view 0.4851 0.5021
+wait 400
+state
+expect-field-has skyhandles orbit tilt
+expect-field-not-has skyhandles periapsis
+# the orbit camera nearer the selected star (A, held 10 times; 14 put the grip off the view on a slow pass): the pair's circles stood up across the planets' flat
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+key A
+wait 600
+state
+expect-field-has skyhandles orbit tilt
+picture 2
+drag-gizmo orbit tilt 0 40 hold
+state
+expect-field-has skydrag tilt: the pair's inclination
+release-gizmo
+wait 600
+state
+expect-status tilt dragged: the pair's inclination
+picture 3
+# saved, and read by the game's own reader: both stars' inclination alike, their distances and turn (6000) as the maker set them
+save-copy
+verify verify_star_system.exe {copy} 5

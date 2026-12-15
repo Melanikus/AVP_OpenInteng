@@ -5,6 +5,7 @@
 # switch is on from the ini, and Texture Map draws the level magenta where those pictures were.
 # Red on exe-cache/5369427b.exe (the switch only ticked), green with avpx frost-bible's Tex_CreateFromBMP and the editor's call.
 #ini PreferBmp=1
+# changes-data
 make-level cmd /c {scenariodir}prefer-bmp\twins.cmd {datadir}
 start-args -viewmode headlight
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF

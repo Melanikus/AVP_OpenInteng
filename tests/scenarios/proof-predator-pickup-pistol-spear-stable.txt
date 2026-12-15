@@ -1,0 +1,35 @@
+# A proof (2026-12-09): AvP #430, THE PISTOL AND THE SPEARGUN: SAVE -> REOPEN -> SAVE IS STABLE, REOPENED IN PLACE. The map is
+# proof-predator-pickup-pistol-spear.txt's save on f07e3249 (WPPISTOL1 and WPSPEAR1 made by Create > Predator Pick-up (AvPx)..., their parent-none links,
+# both in the storage cube), frozen as editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif (sha256 df66b69d8fc39e4e...). Opened again: nothing
+# changes (levelchanged 0), caged with its two links with no parent. Each object put back where it was made: the same orbit as the scene that made them
+# puts the camera at the same place (the pistol 71207 14935 620, the speargun 71388 14766 3369, turn 341 look 284), so each object's box is where it was;
+# stills with nothing selected, its parts' pictures to be seen. Saved: SAME as the frozen file but for the version counters, still caged, the same links.
+# Saved once more: the two saves SAME.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+verify node -e "const c=require('crypto'),f=require('fs');process.exit(c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex').startsWith('df66b69d8fc39e4e')?0:1)" "C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif"
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif caged 2
+verify verify_parents.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif 2 WPPISTOL1@none WPSPEAR1@none
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit WPPISTOL1 30 25 800
+wait 600
+state
+expect-field camera 71207 14935 620 341 284
+picture 1
+camera-orbit WPSPEAR1 30 25 1200
+wait 600
+state
+expect-field camera 71388 14766 3369 341 284
+picture 2
+expect-field levelchanged 0
+save-copy
+verify verify_level_same.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif {copy}
+verify verify_cage.exe {copy} caged 2
+verify verify_parents.exe {copy} 2 WPPISTOL1@none WPSPEAR1@none
+save-copy
+verify verify_level_same.exe {save1} {save2}
+verify verify_cage.exe {save2} caged 2

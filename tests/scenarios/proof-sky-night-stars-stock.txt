@@ -1,0 +1,16 @@
+# PROOF (2026-12-14): THE CONTROL for the stars behind the clouds. Stock Colony (genshd1, no star system), the level's own
+# view at the same place as proof-sky-night-stars.txt: no system, so the 1999 rule stays, byte for byte: "sky, clouds" (picture 1).
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+resize-win 1800 720
+wait 2500
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+camera -27116 -8428 -22837 512
+camera-look -400 0
+wait 800
+state
+expect-field levelstars 0
+expect-field-has backdrop main sky, clouds;
+picture 1

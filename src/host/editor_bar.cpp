@@ -7,6 +7,7 @@
 
 #include "autoplot_switch.h"   // the owner's "hide auto pilot": the two Auto-plot items left out unless AutoPlot=1
 #include "menu_paint.h"
+#include "sky_map_screen.h"   // SkyMapScreen_Number: the Sky Map screen Mode > Sky Map shows
 #include "video_mode_screen.h"   // VideoModeScreen_Number: the Video screen Mode > Video shows
 
 using host::kIntengScreenCount;
@@ -857,6 +858,17 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 				host->statusWords = kIntengScreens[host->screen].name;
 			}
 			break;
+		case host::IntengWork::SkyMapEnter:
+			// Construction's Mode, Sky Map (ours, 2026-12-08): the Sky Map screen, found by its name (sky_map_screen.h)
+			if (host::SkyMapScreen_Number() < kIntengScreenCount)
+			{
+				host->screen = host::SkyMapScreen_Number();
+				host->statusWords = kIntengScreens[host->screen].name;
+			}
+			break;
+		case host::IntengWork::SkyMap:
+			host->skyMapCommand = item->command;
+			break;
 		case host::IntengWork::VideoBrowse:
 			host->videoBrowse = true;
 			break;
@@ -880,6 +892,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 			break;
 		case host::IntengWork::WaterOptions:
 			host->waterOptions = true;
+			break;
+		case host::IntengWork::PredatorPickup:
+			host->predatorPickup = true;
+			break;
+		case host::IntengWork::SkyClock:
+			host->skyClock = true;
 			break;
 		case host::IntengWork::ExportMap:
 			host->exportMap = true;

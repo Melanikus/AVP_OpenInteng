@@ -1,0 +1,111 @@
+# ACCEPTANCE (red first, 2026-12-14): A PLANET'S AND A MOON'S FORM HAS ITS AXIS TILT. Seen using Sky Map: the axis grip leaned a body's spin axis,
+# and its form (right-click, Edit) "still showed zero": it had no field for the axis, only the orbit's inclination. Now the form's 7th number is
+# "Axis tilt, degrees", -180 to 180 as the grip sets it, a minus kept; past 180 the game's reader refuses it in its words. A planet's type picked
+# fills that field with the type's own tilt (GAS GIANT, AS JUPITER: 3.13) and nothing else; a number typed over it after is what is kept.
+# On a copy of a level whose system has a giant and its moon (Fall.rif, sha256 8dc343a6...), true scale, clock at the start: PLANET 3 (body 2)
+# drawn at 531 644, MOON 5 (body 4) then at 490 365 round it, each selected by a double click (one click aims the ground view since 39603d59) (since the camera goes round the selected body, Home's view; the camera line is kept but no longer moves it).
+# RED on exe-cache/9408a79c.exe: the form's 7th field is the air's tint, so -33.5 there is refused as a tint
+# Re-placed 2026-12-14: placed while a scene's camera did nothing on Sky Map (the orbit camera put its own eye back); since 5710ed43 it works, so the camera lines are gone.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Fall-8dc343a6.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Fall-8dc343a6.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+wait 1500
+state
+expect-field-has starmarks 2 531 644
+double-view 0.5273 0.8841
+wait 800
+state
+expect-field starselected 2
+# 1. a minus tilt typed: kept, and said
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+form-field 7 -33.5
+picture 1
+click-button Ok
+wait 1200
+state
+expect-status PLANET 3:
+expect-status to -33.5
+expect-status-not not changed
+# 2. the form opened again shows it, and an Ok with nothing typed changes nothing
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+expect-field-has dialogtext |-33.5|
+click-button Ok
+wait 1200
+state
+expect-status nothing was changed
+# 3. a planet's type picked fills its tilt alone: JUPITER's 3.13, said by the type's name
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+click-combo 1
+wait 300
+click-combo-row GAS GIANT, AS JUPITER
+wait 300
+state
+expect-field-has dialogtext |3.13|
+picture 2
+click-button Ok
+wait 1200
+state
+expect-status to GAS GIANT, AS JUPITER
+expect-status-not axis tilt
+# 4. past 180: the game's reader refuses it, and the tilt stays
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+form-field 7 200
+click-button Ok
+wait 1200
+state
+expect-status a body's tilt is not -180 to 180 degrees
+# a refused Ok says why in a message box too (since 6fe34231): closed
+click-button Ok
+wait 600
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-field-has dialogtext |3.13|
+click-button Cancel
+wait 600
+# 5. a moon's form has it too
+state
+expect-field-has starmarks 4 490 36
+double-view 0.4846 0.5027
+wait 800
+state
+expect-field starselected 4
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: MOON 5's settings
+form-field 7 12
+click-button Ok
+wait 1200
+state
+expect-status MOON 5:
+expect-status to 12
+expect-status-not not changed
+picture 3

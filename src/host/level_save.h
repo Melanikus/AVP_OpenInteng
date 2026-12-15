@@ -2,15 +2,17 @@
 // backup"; it replaces owner-intent 7's save-a-copy). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // SAFELY, in this order: the file to save over is checked (below); the level is written to a temporary file in the target's own folder ("<file>.saving"); that file is read back through the
-// game's own loader; the file to save over is looked at once more; only then is the new one put in place, the file that was there becoming "<file>.bak" in the same step (ReplaceFileW; an
-// older .bak is replaced). On ANY failure the target is untouched, the temporary file is removed, and *why says what and where.
+// game's own loader; the file to save over is looked at once more; only then is the new one put in place, the file that was there moved to "<file>.bak.saving" in the same step
+// (ReplaceFileA), and renamed "<file>.bak" once the level is in place (an older .bak replaced only then, never deleted first). On a failure BEFORE the replace the target is untouched,
+// the temporary file is removed, and *why says what and where. A failed replace is looked at on the disk before anything is deleted (2026-12-12, level_save.cpp's
+// AfterAFailedReplace): ReplaceFile can fail after moving the file that was there, and then nothing that could be the only copy is deleted (ReplaceLeftFiles names each file).
 //
 // THE FILE SAVED OVER IS ITSELF CHECKED (Vasquez's find F-a, 2026-11-22; Bishop 2's order, Tao 1). The temporary file is written by OpenLevelFile::SaveAs, whose checks of the file it
 // replaces therefore only ever saw the temporary name: until then the real file got only a .rif's name, not a folder, not read-only. Now OpenLevelFile::MayWriteOver asks SaveAs's own
 // checks of the real file first: it is written over only when it is a plain file on a disk with one name only (never a link, any other reparse point, a device, or one of a hard link's
 // names: writing through a link changes some other file, and over one hard link's name leaves the other as it was), and, when it is the file the level stands for, only when it is as
 // it was when the level was opened or last saved (a change another program made is never lost without a word). Right before the replace, the file must still be exactly the bytes that
-// check read (LevelFile_StillThese), so a change while the save was being made is caught too. After a save the level stands for the file saved over (OpenLevelFile::NowStandsFor). inteng writes over the level it opened with no backup (FUN_004719e0, asking only when the file is read-only or the write fails); the backup is the
+// check read (LevelFile_StillThese), so a change while the save was being made is caught too. After a save the level stands for the file saved over (OpenLevelFile::ReadyToStandFor, then NowStandsForTheReady). inteng writes over the level it opened with no backup (FUN_004719e0, asking only when the file is read-only or the write fails); the backup is the
 // owner's addition, named.
 //
 // ONE .bak A SITTING (Bishop's ruling B, 2026-11-16 23:4x): the editor saves at inteng's own points with no question (Module Linking's Exit, AutoLink's end, ...), so a .bak that moved on
@@ -39,12 +41,23 @@ namespace host
 		ReplaceFailed,   // the temporary file could not be put in place (the target is as it was)
 		NotAPlainFile,   // the target is not a plain file on a disk with one name only (a link, another reparse point, a device, a hard link's name), so it is never written over
 		ChangedOnDisk,   // the target was changed by another program since the level was opened or last saved, or while the save was being made: it is as that program left it
+		OutOfMemory,     // there wasn't the memory for a step before the target is replaced: the target is as it was, and the save's own ".saving" is deleted (2026-12-12, Tao 1)
+		ReplaceLeftFiles,  // the replace failed partway (the target may be gone or moved): NOTHING was deleted, and *why names every file there, so the mapper keeps the one they want (2026-12-12)
+		Closing,         // the editor is closing on purpose (LevelSave_RefuseWhile): nothing was written over, and the save's own ".saving", if made, is deleted (2026-12-12, Tao 1)
 	};
 
 	char const *LevelSaveOverWords(LevelSaveOver result);
 
+	// THE CLOSE'S REFUSAL. While closing() says yes, every save and view copy here is refused (Closing) before anything is read or written, and asks for no memory. The editor
+	// gives it OomGuard_Closing at its start: a close on purpose saves nothing on the way out (oom_guard.h), and that includes a save started meanwhile by a frame or another thread,
+	// whose level may be the half-changed one the close is for. With none given (the tests that don't ask), nothing is refused. Set before any thread starts.
+	// It is asked once more just before the replace, with the replace's mark up (put_in_place.h): a close that began while the save was being made refuses it there, its
+	// ".saving" deleted and the level file as it was; one that begins after waits for the replace
+	void LevelSave_RefuseWhile(bool (*closing)());
+
 	// The open level written over targetPath, as above. With keepTheOneBefore the file that was there becomes "<file>.bak" (an older .bak replaced); without, it is replaced and any .bak is
-	// left as it is. *backupPath (when not null) gets the .bak written by this call (empty when none was).
+	// left as it is. *backupPath (when not null) gets the .bak written by this call (empty when none was). The file that was there is moved to "<file>.bak.saving" by the replace itself,
+	// and only renamed to .bak once the level is in place: an older .bak is never deleted first. If that rename fails, the save is still made, and *backupPath names "<file>.bak.saving"
 	LevelSaveOver LevelSave_Over(OpenLevelFile *open, char const *targetPath, bool keepTheOneBefore, std::string *backupPath, std::string *why);
 
 	// The view gap's copy (editor_main.cpp, ShowTheWorkingBytes): the open level's working bytes written over targetPath for the game's view to load, as the next save would build them

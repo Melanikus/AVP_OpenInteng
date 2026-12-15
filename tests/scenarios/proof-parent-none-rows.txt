@@ -1,0 +1,60 @@
+# A proof (2026-12-09): AvP #430, WHAT A RIGHT CLICK OFFERS ON A PICK-UP WITH NO PARENT, AND WHAT EACH ROW DOES. The map is the frozen save of
+# proof-parent-none-first.txt (editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif: the disc WPDISC1 with its parent-none link, in the storage cube).
+#   1. the right click: "Object: WPDISC1, AvPx only: placed by AvPx as the level starts", rows Clear Parent (AvPx), Quick-create Lists..., Set Parent (AvPx)...
+#   2. Clear Parent refused in words (without its link Steam's AvP would draw a dead data tape): nothing written, levelchanged stays 0
+#   3. Set Parent > Bag11: the none link becomes a track link; saved: verify_parents reads WPDISC1 following Bag11, still caged
+#   4. Clear Parent on it, now on the trolley: back to no parent; saved: verify_parents reads WPDISC1 with no parent again, caged
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit WPDISC1 30 25 1200
+wait 600
+# 1. the right click
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: WPDISC1, AvPx only: placed by AvPx as the level starts
+expect-dialog-rows Clear Parent (AvPx)|Quick-create Lists...|Set Parent (AvPx)...
+picture 1
+# 2. Clear Parent refused, nothing written
+click-choice Clear Parent (AvPx)
+wait 800
+state
+expect-no-dialog
+expect-status Clear Parent (AvPx): 'WPDISC1' is a Predator pick-up (WPDISC): it is AvPx only and keeps its link
+expect-field levelchanged 0
+# 3. Set Parent > Bag11
+click-view 0.5 0.5 right
+wait 500
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status Set Parent (AvPx): 'WPDISC1' (a pick-up) follows 'Bag11'
+expect-field levelchanged 1
+save-copy
+verify verify_parents.exe {copy} 1 WPDISC1@Bag11
+verify verify_cage.exe {copy} caged 1
+# 4. Clear Parent on the trolley: back to no parent
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: WPDISC1, follows Bag11
+click-choice Clear Parent (AvPx)
+wait 800
+state
+expect-no-dialog
+expect-status no longer follows 'Bag11'; a Predator pick-up, it is AvPx only again
+expect-status in the level held, saved with Mode > Save or Mode > Exit
+picture 2
+save-copy
+verify verify_parents.exe {copy} 1 WPDISC1@none
+verify verify_cage.exe {copy} caged 1

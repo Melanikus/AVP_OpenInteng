@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <new>
 
 #include "chunk.hpp"
 #include "chunk_object.hpp"
@@ -465,6 +466,7 @@ namespace host
 		case AcousticResult::BadRecord: return "an acoustics record in the level is not the size the game reads";
 		case AcousticResult::CantBuild: return "the level couldn't be put together from its bytes";
 		case AcousticResult::LoaderRefused: return "the game's own loader wouldn't take the changed level, so nothing was changed";
+		case AcousticResult::NoMemory: return "not enough memory: nothing was changed";
 		}
 
 		return "unknown answer";
@@ -488,14 +490,12 @@ namespace host
 		return file && out && file->Level() && LevelChunks(file->Level(), &environment, &record) && ReadRecord(file, record, out);
 	}
 
-	AcousticResult Acoustic_SetModules(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &modules, AcousticField field, int32_t type, float reverb,
-		bool make, size_t *changed)
+	// Acoustic_SetModules without its guard. *writing is set true just before the first record is written: from then on running out of
+	// memory is answered in here, by putting back every record written, and a bad_alloc that still comes out means the level couldn't be
+	// put back whole (the guard below lets that one go on out).
+	static AcousticResult SetModulesAllOrNone(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &modules, AcousticField field, int32_t type,
+		float reverb, bool make, size_t *changed, bool *writing)
 	{
-		if (changed)
-		{
-			*changed = 0;
-		}
-
 		if (!file || !file->Level() || modules.empty())
 		{
 			return AcousticResult::BadCall;
@@ -554,26 +554,66 @@ namespace host
 			}
 		}
 
-		// The records that are there: their bytes, in place (before any new image, which keeps these edits: BuildLevel builds from them)
+		// ALL OR NONE (added 2026-12-11, Tao 1): each record that is there has its new bytes and its bytes as they are made before the first
+		// is written. A write refused, or the new modules' records not put in, puts every record written back as it was, so the level is
+		// never left with some rooms' records changed and the rest not.
+		std::vector<std::vector<unsigned char>> newBytes, oldBytes(inPlace.size());
+
+		newBytes.reserve(inPlace.size());
+
 		for (size_t i = 0; i < inPlace.size(); i++)
 		{
-			if (!file->SetPayload(inPlace[i], RecordBytes(inPlaceRecords[i])))
+			newBytes.push_back(RecordBytes(inPlaceRecords[i]));
+
+			if (!file->PayloadOf(inPlace[i], &oldBytes[i]))
 			{
 				return AcousticResult::BadRecord;
 			}
 		}
 
+		// The first `written` records put back as they were. SetPayload refuses that only with no memory for its copy (the sizes are the
+		// records' own), and then the level can't be made whole here: CantPutBack (level_file.h, THE LEVEL HALF-MADE) never comes back, and
+		// the editor closes with nothing saved, never leaving a level half-made open to be saved.
+		auto const putBack = [&](size_t written)
+		{
+			for (size_t i = 0; i < written; i++)
+			{
+				if (!file->SetPayload(inPlace[i], oldBytes[i]))
+				{
+					OpenLevelFile::CantPutBack("Acoustic");
+				}
+			}
+		};
+
+		*writing = true;
+
+		// The records that are there: their bytes, in place (before any new image, which keeps these edits: BuildLevel builds from them). Their
+		// sizes were checked as they were read, so a refusal here is SetPayload with no memory for its copy.
+		for (size_t i = 0; i < inPlace.size(); i++)
+		{
+			if (!file->SetPayload(inPlace[i], newBytes[i]))
+			{
+				putBack(i);
+				return AcousticResult::NoMemory;
+			}
+		}
+
 		if (!made.empty())
 		{
-			AcousticResult const result = PutNewModuleRecords(file, made);
+			AcousticResult result = AcousticResult::NoMemory;
+
+			try
+			{
+				result = PutNewModuleRecords(file, made);
+			}
+			catch (std::bad_alloc const &)
+			{
+				result = AcousticResult::NoMemory;
+			}
 
 			if (result != AcousticResult::Done)
 			{
-				if (changed)
-				{
-					*changed = inPlace.size();
-				}
-
+				putBack(inPlace.size());
 				return result;
 			}
 		}
@@ -584,6 +624,33 @@ namespace host
 		}
 
 		return AcousticResult::Done;
+	}
+
+	// Running out of memory before the first record is written changes nothing, and says so (NoMemory): the editor catches nothing on the way
+	// out of its edits, so a bad_alloc let out of here closed it. (Added 2026-12-11, Tao 1: a crash is a security bug.)
+	AcousticResult Acoustic_SetModules(OpenLevelFile *file, std::vector<std::array<uint8_t, 8>> const &modules, AcousticField field, int32_t type, float reverb,
+		bool make, size_t *changed)
+	{
+		bool writing = false;
+
+		if (changed)
+		{
+			*changed = 0;
+		}
+
+		try
+		{
+			return SetModulesAllOrNone(file, modules, field, type, reverb, make, changed, &writing);
+		}
+		catch (std::bad_alloc const &)
+		{
+			if (writing)
+			{
+				throw;
+			}
+
+			return AcousticResult::NoMemory;
+		}
 	}
 
 	AcousticResult Acoustic_SetLevel(OpenLevelFile *file, AcousticField field, int32_t type, float reverb)

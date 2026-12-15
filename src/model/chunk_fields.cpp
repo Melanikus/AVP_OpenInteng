@@ -103,7 +103,7 @@ namespace model
 		char const HiveWhy[] = "the game works out the hive's time as seconds x 65,536 x 7 / 8 in a signed number (bh_generator.cpp:675): more than "
 		                       "4,681 seconds overflows, and at 0 or less the hive flips between attack and regroup every frame";
 
-		char const ScaleWhy[] = "the loader refuses a scale outside 0.5-1, or one that isn't a real number (NaN or endless)";
+		char const ScaleWhy[] = "the loader holds a scale to 1/16-16, and refuses one that isn't a real number above 0 (NaN or endless)";
 
 		// MODFLAGS: inteng's flag screen (Ghidra, FUN_00525700) and the game's reader. The message number shares the word: it's bits
 		// 21-27, stored as the number times 2^21. The game's MODULEFLAG_HORIZONTALDOOR (0x08000000, include/module.h:302) is one of
@@ -318,12 +318,13 @@ namespace model
 	};
 
 	// ENVSDSCL: the level's scale, in REBENVDT. 8 bytes: one double, which the game multiplies its scale by (projload.cpp:358-369). The
-	// loader refuses a scale outside 0.5-1 and one that isn't a real number (environment_chunk.cpp:161-169, told from its bits by
-	// real_numbers.h), so this is the loader's own limit. (Added 2026-11-14, M7.)
+	// loader holds a real scale above 0 from 1/16 to 16 and refuses one that isn't a real number above 0 (environment_chunk.cpp, its
+	// LevelScaleLeast and LevelScaleMost, told from its bits by real_numbers.h), so this is the loader's own limit. (Added 2026-11-14,
+	// M7. Changed 2026-12-12: the loader took only 0.5 to 1; the bound 1/16 to 16 is ours, for R-RIF-2.)
 	static Field const ScaleFields[] =
 	{
-		{ "scale", "Scale", S, 0, Storage::Float64, Unit::Plain, 0, Limit::Loader, 0.5, 1, ScaleWhy, false, 0,
-		  "win95/environment_chunk.cpp:161-169" },
+		{ "scale", "Scale", S, 0, Storage::Float64, Unit::Plain, 0, Limit::Loader, 1.0 / 16.0, 16, ScaleWhy, false, 0,
+		  "win95/environment_chunk.hpp LevelScaleWithin" },
 	};
 
 	// MODFLAGS: a module's flags, in its MODULEDT. 8 bytes: the flag word and a spare. The flag word holds the named flags and the

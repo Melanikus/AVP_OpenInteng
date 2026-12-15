@@ -133,7 +133,7 @@ namespace host
 		buttons.push_back(ok);
 	}
 
-	void InDialog::OpenConfirm(std::string const &message, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth)
+	void InDialog::OpenConfirm(std::string const &message, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, std::string const &noWords)
 	{
 		kind = DialogKind::Confirm;
 		text = ScreenNames_Cut(message);
@@ -146,7 +146,7 @@ namespace host
 		yes.label = "Yes";
 		yes.box = Placed(window, 100, 0x96, 0x32, 0x10);
 		yes.answer = kDialogOk;
-		no.label = "No";
+		no.label = noWords;
 		no.box = Placed(window, 200, 0x96, 0x32, 0x10);
 		no.answer = kDialogNo;
 		buttons.push_back(yes);

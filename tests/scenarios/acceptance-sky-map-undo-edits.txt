@@ -1,0 +1,128 @@
+# CTRL+Z TAKES BACK EVERY KIND OF SKY MAP CHANGE (added 2026-12-12, with acceptance-sky-map-undo, which has the drags). From an empty system on Colony
+# (genshd1): a star alone (held as a draft, not in the level), the first planet (which writes the draft into the level), a moon added, its type, its
+# numbers in its settings form, and its removal. Each one is made, then taken back by Ctrl+Z, and the system read again is the one before it. The
+# clock is held at the system's start (Home) once the system is in the level, so a body's numbers don't move while they're compared.
+# Re-placed 2026-12-14: a level with no system opens on a sun held as a draft (9fd886f8), so there is no star to add first and nothing reads "none".
+start-args genshd1 -at 0 0 0 0 0
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+state
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+# A STAR ALONE, a draft: taken back, there is no system again
+click-win 950 100 right
+wait 300
+click-popup 1
+wait 600
+state
+expect-status STAR 2 added
+expect-field-has starproof draft: NEW SYSTEM: 2 bodies
+chord Ctrl Z
+wait 600
+state
+expect-status Sky Map: the last change taken back
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+# THE FIRST PLANET, which writes the system into the level: taken back, the system is out of the level again, its star a draft again
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+expect-field-has starproof 2 bodies, clock
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-has starproof draft:
+expect-field-has starproof 1 bodies
+# A MOON ADDED (the planet again first, the system in the level): taken back, two bodies again
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+key Home
+wait 600
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 3 added round PLANET 2
+expect-field-has starproof 3 bodies, clock
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-has starproof 2 bodies, clock
+# the moon again, for the three changes below
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 3 added round PLANET 2
+remember-field skybody
+# ITS TYPE, in its settings form: taken back, the form shows the type it had
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+remember-field dialogcombos
+click-combo 1
+wait 300
+click-combo-row BIG AND ICY, AS GANYMEDE
+wait 300
+click-button Ok
+wait 900
+state
+expect-status MOON 3: ROCKY GREY, AS OUR MOON to BIG AND ICY, AS GANYMEDE; save with Mode > Exit, Yes
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+expect-field-same dialogcombos
+click-button Cancel
+wait 400
+# ITS NUMBERS, in its settings form: taken back, its orbit is the one it had
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 3's settings
+form-field 2 20000
+form-field 3 20000
+click-button Ok
+wait 900
+state
+expect-status MOON 3: periapsis 384 to 20000 thousand km; apoapsis 384 to 20000 thousand km; save with Mode > Exit, Yes
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skybody
+# ITS REMOVAL: taken back, the moon is there again, selected, as it was
+click-win 950 100 right
+wait 300
+click-popup 5
+wait 900
+state
+expect-status MOON 3 removed
+expect-field-has starproof 2 bodies, clock
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-has starproof 3 bodies, clock
+expect-field-same skybody

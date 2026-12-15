@@ -1,0 +1,81 @@
+# A proof (2026-12-09): AvP #430 IN THE PLACEMENT PICKER. Asked whether the Predator's pick-ups should show in Choose Shape too, the answer
+# was "Both": Create > Predator Pick-up (AvPx)... stays, and Object Placement > Create > With shape > Choose shows them as tiles, FIRST in the weapons &
+# pickups group, with the green border (only when their model files are Steam's own bytes). WPDISC, WPPISTOL and WPSPEAR are drawn from the models Create
+# makes (Disk.RIF; the cut of hnpcpredator.rif). Each is placed as every picker tile is: made at once, following the pointer, a left click puts it down, Esc
+# gives it up (the level put back whole). It is made as Create makes it: a data tape WP<WORD><n> with its parent-none link. On the trolley map with no AvPx
+# link (SetParentTrolley.rif, below): the disc and the speargun placed, the pistol given up. Saved: caged, two links with no parent, no pistol.
+# RED on exe-cache/f07e3249.exe (the build of 9a52d9b8's code): 14 ok, 9 failed, each a missing tile (the picker's first tile is Pboost).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+
+# ---- THE PICKER: the three tiles first (the selection opens on the first tile), in the weapons & pickups group, green, drawn
+item 0x32
+expect-field-has picker open
+wait-field pickershown waiting 0 20000
+expect-field-has picker selected WPDISC
+expect-field-has pickerorder 1:WPDISC|1:WPPISTOL|1:WPSPEAR|
+expect-field-has pickertyped WPDISC~Predator pick-up (AvPx)
+expect-field-has pickertyped WPPISTOL~Predator pick-up (AvPx)
+expect-field-has pickertyped WPSPEAR~Predator pick-up (AvPx)
+expect-tile-drawn WPDISC
+expect-tile-drawn WPPISTOL
+expect-tile-drawn WPSPEAR
+# (expect-tile-drawn counts a tile's words as drawn too: a model that can't be drawn shows "can't be drawn" there; no tile failed says each has its picture)
+expect-field-has picker failed 0
+expect-field-has pickerpredators 3 made, 3 green
+picture 1
+
+# ---- THE POINTER OVER A TILE, no click: why it has a green border
+move-in pickerboxes WPPISTOL
+expect-field-has pickerhover WPPISTOL~WPPISTOL: green border: the Predator's pistol, an AvPx pick-up
+picture 2
+
+# ---- THE DISC PLACED: it follows the pointer, a left click puts it down, made as Create makes it
+click-tile WPDISC twice
+expect-no-dialog
+expect-field picker closed
+expect-field-has pickerattach WPDISC1 following
+click-win 504 420
+expect-field pickerattach off
+expect-status Object WPDISC1 placed
+expect-status the Predator's disc, AvPx only
+expect-field inplay yes
+expect-field levelchanged 1
+picture 3
+
+# ---- THE PISTOL GIVEN UP: Esc, the level put back (no WPPISTOL1)
+item 0x32
+expect-field-has picker open
+wait-field pickershown waiting 0 20000
+click-tile WPPISTOL twice
+expect-field-has pickerattach WPPISTOL1 following
+key Esc
+expect-field pickerattach off
+
+# ---- THE SPEARGUN PLACED
+item 0x32
+expect-field-has picker open
+wait-field pickershown waiting 0 20000
+click-tile WPSPEAR twice
+expect-no-dialog
+expect-field-has pickerattach WPSPEAR1 following
+click-win 560 460
+expect-field pickerattach off
+expect-status Object WPSPEAR1 placed
+expect-status the Predator's speargun, AvPx only
+camera-orbit WPSPEAR1 30 25 1200
+wait 600
+picture 4
+
+# ---- SAVED: caged, two links with no parent, the disc and the speargun kept, no pistol
+save-copy
+verify verify_cage.exe {copy} caged 2
+verify verify_parents.exe {copy} 2 WPDISC1@none WPSPEAR1@none
+verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} kept WPDISC1 kept WPSPEAR1 gone WPPISTOL1

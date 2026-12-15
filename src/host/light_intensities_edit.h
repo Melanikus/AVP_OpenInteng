@@ -33,17 +33,21 @@ namespace host
 
 	struct SaveIntensitiesCounts
 	{
-		SaveIntensitiesCounts() : modules(0), written(0), removed(0), vertices(0), lightsOff(0) {}
+		SaveIntensitiesCounts() : modules(0), written(0), removed(0), vertices(0), lightsOff(0), placedLeftOut(0) {}
 
 		size_t modules;    // modules with a shape the calculation read
 		size_t written;    // SHPVTINT chunks made
 		size_t removed;    // modules whose old chunk was taken out and not made again (no light reaches them)
 		size_t vertices;   // vertices written
 		size_t lightsOff;  // lights that were off (by the state, or No PreLight for the game's save)
+		size_t placedLeftOut;   // placed lights left out because their object follows a parent (Set Parent, AvPx; added 2026-12-08)
 	};
 
 	char const *SaveIntensitiesWords(SaveIntensitiesResult result);
 
-	// Save Intensities for Game (toolsSave false) or for Tools (true), with the lights on or off as `state` holds them and the doors as it holds them
-	SaveIntensitiesResult SaveIntensities(OpenLevelFile *open, LightState const &state, bool toolsSave, SaveIntensitiesCounts *counts, std::vector<LitObject> *written = nullptr);
+	// Save Intensities for Game (toolsSave false) or for Tools (true), with the lights on or off as `state` holds them and the doors as it holds them.
+	// leavePlacedOut (SET PARENT, AvPx; added 2026-12-08): the placed lights whose object it names (its index and name) are left out of the
+	// sum (LightScene_LeavePlacedOut), so a light that follows a track object leaves no glow on the walls where it was placed; none when not given
+	SaveIntensitiesResult SaveIntensities(OpenLevelFile *open, LightState const &state, bool toolsSave, SaveIntensitiesCounts *counts, std::vector<LitObject> *written = nullptr,
+		std::function<bool(int32_t index, std::string const &name)> const &leavePlacedOut = nullptr);
 }

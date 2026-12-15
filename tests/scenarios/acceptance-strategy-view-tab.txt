@@ -1,0 +1,45 @@
+# ACCEPTANCE: Tab does nothing while a kind's Edit view is up, on a Strategy Data entered from Object Placement (2026-12-11, found by reading the screen's ways out for
+# the mode-switch sweep). There, Tab goes back to Object Placement (inteng's mode key reader FUN_00524e90, 0x524eca). A kind's Edit view is a loop of its own (S-KC-1:
+# its lines drawn, then FUN_0057bd90) that never calls that reader, so its Tab does nothing. Most views are forms now, whose window takes every key; a Binary Switch's
+# (52) is not one: its view is lines on the screen, so Tab there reached the mode's Tab.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+key Tab
+expect-screen Strategy Data
+wait 400
+
+# opslev01, a Binary Switch: E opens its Edit view, lines with no window
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is opslev01
+expect-no-dialog
+wait 400
+key E
+wait 400
+expect-no-dialog
+expect-field-has strategyview @
+
+# Tab in the view: nothing; the screen and the view stay
+key Tab
+wait 400
+expect-no-dialog
+expect-screen Strategy Data
+expect-field-has strategyview @
+
+# Escape ends the view as always; then the mode's Tab goes back to Object Placement, asking to save first (a view opened counts as a change,
+# as in acceptance-strategy-exit), and the bar shows there
+key Esc
+wait 300
+expect-field-empty strategyview
+key Tab
+expect-dialog Would you like to save first?
+click-button No
+expect-no-dialog
+expect-screen Object Placement
+click-bar Mode > Exit
+expect-screen Construction

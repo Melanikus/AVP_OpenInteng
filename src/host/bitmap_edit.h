@@ -8,6 +8,8 @@
 // folder, saved by rim_save.h's RimSave_New (CREATE_NEW, plain folders, read back; a file there holding the very same bytes is taken as it is). The old file stays:
 // another level, or a saved copy, may name it; Export map takes only the files a level names now. If the level's change is then refused, the new file is
 // deleted only when this call made it (RimSave_New's Saved), never one that was AlreadyThere.
+// OUT OF MEMORY on the way is a refusal too, never a throw: CantBuild, "there is not the memory for it", the level as it was and the new file deleted as above.
+// Once the level has taken the new name the change stands, and the answer is Done.
 // THE LEVEL'S CHANGE goes through the game's own loader: the image as the next save writes it (BuildLevel), the entry renamed, OpenLevelFile::ReplaceLevel. If
 // the loader won't take it, nothing changes.
 //   RENAME is for the level's own pictures only: an entry that names Custom\<level>\..., whose file is a plain file in the data folder's graphics. A stock

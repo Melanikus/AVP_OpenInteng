@@ -1,0 +1,26 @@
+# A proof (2026-12-09): AvP #430, THE EDITOR MAKES A PICK-UP WITH NO PARENT AND ITS STORAGE CUBE. On the trolley map with no AvPx link
+# (editor-scene-maps/set-parent/SetParentTrolley.rif; verify_cage reads it uncaged), Object Placement > Create > Predator Pick-up (AvPx)... > Disc makes WPDISC1
+# with its parent-none link; saved, the copy is caged (one AVPXCAGE, every linked child inside it) and verify_parents reads the one link with no parent.
+# levelchanged is 0 at the open and 1 once the disc is made. This save, frozen, is what proof-parent-none-stable.txt opens again.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+verify verify_cage.exe C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif uncaged
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-bar Create > Predator Pick-up (AvPx)...
+wait 400
+click-choice Disc
+wait 1500
+state
+expect-no-dialog
+expect-status 'WPDISC1', the Predator's disc
+expect-field levelchanged 1
+picture 1
+save-copy
+verify verify_cage.exe {copy} caged 1
+verify verify_parents.exe {copy} 1 WPDISC1@none

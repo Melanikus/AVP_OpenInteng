@@ -1,0 +1,72 @@
+# THE GROUND INSET FOLLOWS EVERY DRAG OF THE HOME, AND SHOWS THE SUN (2026-12-14). His report, on the proof in his Tools: "Moving the map's
+# orientation in the planet worked first time and then it stopped updating", and "I have the planet "noon" aligned to sun at equator and it's
+# not updating"; and "Also I want real time updates as I move the gizmos, any gizmo". His level as he saved it (XTRANDED, sha256 da5959d2...):
+# home PLANET 2, its sun STAR 1, the giant PLANET 3 and its MOON 4.
+# Measured first on exe-cache/010b1e0c.exe (the build in his Tools then): every place drag changed the record AND the game's sky (the sun's mark
+# in the inset moved each time), but selecting the home left the inset aimed at the home, which is never on its own sky, so its eye stayed
+# where it last looked and the sun went out of the box: at 1110,172, then 835,-571, then 1627,41 (the box is 1166,215 606 by 454).
+# 1. One click on PLANET 2 aims the inset at it (Sky Map's clicks since 39603d59: one click aims, a double click selects); the map
+#    stands on it, so the inset's eye looks at the sun (aimed STAR 1 ..., the map stands on PLANET 2), in the box's middle (1469,442, within
+#    30 pixels). A double click then selects it, for its grips.
+# 2. The clock stopped, its orbit's periapsis dragged and held (the node's grip is under the inset at this scale): the inset's marks change
+#    mid-drag: the home pulled in to a periapsis of 29,570 thousand km puts the giant and its moon off its sky, so MOON 4's mark ("; 3")
+#    is gone; and Esc puts them back as they were (each number within 4 pixels: stopped, the giant's mark at the box's edge still wobbles
+#    by up to 3, 681 to 684, as measured on e1d123cd).
+# 3. The place dragged, let go, then dragged again: each time the record's place changes AND the sun is still in the inset's middle.
+# RED on exe-cache/010b1e0c.exe: steps 1, 2 and 3 (the aim, the live node, the sun out of the box).
+# Re-placed 2026-12-14: Home first holds the clock at the system's start, so PLANET 2's mark is the same every run (opening a layout-3
+# map updates the record in memory, which starts the clock again, and played on, the mark was 752 on one build and 753 on another)
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key Home
+wait 1500
+state
+expect-field-has starmarks 1 753 251
+click-win 752 251
+wait 800
+state
+expect-status the map stands on it, so the ground view looks at STAR 1
+expect-field-has groundinset the map stands on PLANET 2
+double-view 0.4218 0.3693
+wait 800
+state
+expect-field starselected 1
+key O
+wait 1500
+state
+expect-field-has groundinset aimed STAR 1
+expect-near insetmarks 0 1469 442 30
+picture 1
+remember-field insetmarks
+drag-gizmo orbit periapsis 20 0 hold
+expect-field-has skydrag periapsis
+expect-field-not-has insetmarks ; 3
+picture 2
+esc-gizmo
+wait 600
+state
+expect-numbers-near insetmarks - insetmarks - 12 4
+remember-field skyhome
+drag-gizmo orbit place 0 15
+wait 1000
+state
+expect-status Sky Map: place dragged
+expect-field-changed skyhome
+expect-field-has groundinset aimed STAR 1
+expect-near insetmarks 0 1469 442 30
+picture 3
+remember-field skyhome
+drag-gizmo orbit place 0 15
+wait 1000
+state
+expect-status Sky Map: place dragged
+expect-field-changed skyhome
+expect-near insetmarks 0 1469 442 30
+picture 4

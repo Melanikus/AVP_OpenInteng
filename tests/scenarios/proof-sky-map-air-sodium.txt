@@ -1,0 +1,55 @@
+# A proof (2026-12-08): THE AIR OF THE WORLD THE MAP STANDS ON (avpx sun_light.cpp, SunSums::AirOfTheHome; AVPXSYST layout 3's
+# airKind). The frozen binary map (BinaryColonyRoof-48d98632) with its star system written again by the game's own writer, its home, THE MOON,
+# given the air SODIUM (air 5), over the level's own air (EARTH: it has no sun record) (the team's air-map: air_body.cpp, air-map.js; BinaryAirSodium-7b1b198f.rif). The clock back at the system's start and held
+# (Home), so every run shows the same places. Pictures, for the eyes: the orbits with the ground inset's sky, from home; then the moon's ball
+# close, its rim of air (avpx editorBall.psh, A RIM OF AIR) when it has one.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 1500
+state
+expect-field-has groundinset on
+picture 1
+# the moon (body 3, its middle at 5941 -102 30412 with the clock held at the start: the skyballs field) close, from in front, a little above
+camera 5941 -400 28900 0
+camera-look 100 0
+wait 1500
+state
+picture 2
+# back to the whole system, and the clock played on (P) and stopped (O), for the ground inset's sky by day and by night
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1000
+key P
+wait 1200
+state
+picture 3
+wait 1200
+state
+picture 4
+wait 1200
+state
+picture 5
+wait 1200
+state
+picture 6
+wait 1200
+state
+picture 7
+wait 1200
+state
+picture 8
+wait 1200
+state
+picture 9
+wait 1200
+key O
+state
+picture 10

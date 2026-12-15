@@ -72,6 +72,7 @@ expect-status Show Imported Shapes off
 key L
 item 0xfb
 expect-status selecting Rect (In or On)
+expect-status (drag a rectangle with the left button; Shift deselects)
 drag-win 300 250 700 550
 expect-status Rect (In or On)
 picture 405

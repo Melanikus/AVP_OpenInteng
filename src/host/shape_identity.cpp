@@ -1,5 +1,6 @@
 // See shape_identity.h. Written 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // The table itself is shape_identity_data.cpp, made by tests/scenarios/verify_shape_identities.
+// Modified 2026-12-09 for the AvP port: the special pickup (Type 13, ExtraData 0) on the closed list, with its stock integrity and flags; the package rows found too.
 
 #include "shape_identity.h"
 
@@ -32,7 +33,33 @@ namespace host
 			}
 		}
 
+		// the old tools' package's own files (shape_identity.h): known by their bytes too
+		for (size_t i = 0; i < kShapeIdentityPackageRowCount; i++)
+		{
+			if (sha256 == kShapeIdentityPackageRows[i].sha256)
+			{
+				return &kShapeIdentityPackageRows[i];
+			}
+		}
+
 		return nullptr;
+	}
+
+	bool ShapeIdentity_PackageOf(ShapeIdentityRow const *row, ShapeIdentityPackageOf *of)
+	{
+		*of = ShapeIdentityPackageOf();
+
+		// the very row of the package list (its place in that list is its place in kShapeIdentityPackageOf); any other row, or none, is no package row
+		for (size_t i = 0; row && i < kShapeIdentityPackageRowCount; i++)
+		{
+			if (row == &kShapeIdentityPackageRows[i])
+			{
+				*of = kShapeIdentityPackageOf[i];
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	ShapeIdentityStockFile const *ShapeIdentity_StockFile(std::string const &folder, std::string const &fileName)
@@ -57,6 +84,7 @@ namespace host
 			{ 4, 0 }, { 5, 0 }, { 15, 0 },
 			{ 2, 0 }, { 2, 2 }, { 2, 3 }, { 2, 5 }, { 2, 6 }, { 2, 7 }, { 2, 22 }, { 2, 23 },
 			{ 3, 0 }, { 3, 2 }, { 3, 3 }, { 3, 5 }, { 3, 6 }, { 3, 7 }, { 3, 8 },
+			{ 13, 0 },   // the special pickup, the security pass (asked for 2026-12-09: "make it a real pickup"; the only stock pair, shape_identity.h)
 		};
 
 		*as = ShapePlacedAs();
@@ -90,6 +118,15 @@ namespace host
 		{
 			with->type = as.type;
 			with->extra = as.extra;
+
+			// THE SPECIAL PICKUP takes its stock fields, not the maker's: both stock objects of Type 13 (Nost03_M's secpass01, Genshd1's bypass) hold mass 50,
+			// integrity 0x80000015 and flags 0x2, so it is indestructible as theirs are (the game: integrity above 20, pvisible.cpp)
+			if (as.type == 13)
+			{
+				with->integrity = 0x80000015u;
+				with->flags = 0x2u;
+			}
+
 			return true;
 		}
 

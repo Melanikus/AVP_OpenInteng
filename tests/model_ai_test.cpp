@@ -1141,7 +1141,7 @@ static void WaypointGroupsAreTheGames()
 
 static void WaypointRoomIsTheGames()
 {
-	printf("A waypoint's box has to give room, worked out by the game's own sums (waypoint_room.h:59-82):\n");
+	printf("A waypoint's box has to give room, worked out by the game's own sums (waypoint_room.h:83-106):\n");
 
 	int32_t const lowest[3] = { -100, -100, -100 };
 	int32_t const highest[3] = { 100, 100, 100 };
@@ -1166,9 +1166,17 @@ static void WaypointRoomIsTheGames()
 	      "a scale that isn't a number is refused");
 	Check(!WaypointBoxHasRoom(lowest, highest, centre, std::numeric_limits<double>::infinity(), &why), "an endless scale is refused");
 
+	// A corner the scale makes bigger than 2^24 is held to 2^24, as the level setup holds it (waypoint_room.h, level_scale.h), and the
+	// room is the held corners' room. (Changed 2026-12-12 with the game's pin, R-RIF-2: the game refused such a corner, so this did.)
 	int32_t const farCorner[3] = { 16777216, 0, 0 };
-	Check(!WaypointBoxHasRoom(lowest, farCorner, centre, 1024.0, &why),
-	      "a corner too big for the game's whole numbers at the level's scale is refused: 2^24 at a scale of 1024");
+	Check(WaypointBoxHasRoom(lowest, farCorner, centre, 1024.0, &why),
+	      "a corner the level's scale makes bigger than 2^24, 2^24 at a scale of 1024, is held to 2^24, and its box has room");
+
+	int32_t const nearLowest[3] = { 16777215, -100, -100 };
+	int32_t const pastHighest[3] = { 1 << 30, 100, 100 };
+	why = 0;
+	Check(!WaypointBoxHasRoom(nearLowest, pastHighest, centre, 1.0, &why) && why == WaypointNoRoomReason,
+	      "a box the hold leaves with no room is still refused: its lowest at 2^24 - 1, and its highest past 2^24, held to it");
 }
 
 static void WaypointValuesAreChecked()

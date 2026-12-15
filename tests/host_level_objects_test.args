@@ -5,6 +5,7 @@ tests/host_level_objects_test.cpp
 src/host/level_objects.cpp
 src/host/strategy_lookup.cpp
 src/io/level_file.cpp
+src/host/object_key.cpp
 avpx/3dc/win95/chunk.cpp
 avpx/3dc/win95/chunk_light.cpp
 avpx/3dc/win95/chunk_object.cpp

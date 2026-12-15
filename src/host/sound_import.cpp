@@ -16,6 +16,9 @@
 #include "video_import.h"        // VideoImport_ReadPlainFile: the one reader for a file someone could have touched
 #include "wav_check.h"           // what both games play
 
+// the status line's words built from pieces: built here, before the line that sets them, never in a temporary (status_words.h copies them)
+static std::string soundStatusWords;
+
 namespace host
 {
 	namespace
@@ -213,7 +216,8 @@ namespace host
 
 				if (!GiveTheLevelItsFolder(editedLevel, folder, &folderWhy))
 				{
-					statusWords = ("Not loaded: " + folderWhy).c_str();
+					soundStatusWords = "Not loaded: " + folderWhy;
+					statusWords = soundStatusWords.c_str();
 					return;
 				}
 
@@ -321,7 +325,8 @@ namespace host
 	{
 		std::string const first = paths.empty() ? std::string("the file") : LastPart(VideoDrop_Words(paths[0]));
 
-		statusWords = ("Not taken: " + first + " is a sound; a sound is loaded in Object Placement (Mode > Object Placement), into the level's sound folder").c_str();
+		soundStatusWords = "Not taken: " + first + " is a sound; a sound is loaded in Object Placement (Construction > Mode > Object Placement), into the level's sound folder";
+		statusWords = soundStatusWords.c_str();
 	}
 
 	void SoundImport_Browse(void *owner)

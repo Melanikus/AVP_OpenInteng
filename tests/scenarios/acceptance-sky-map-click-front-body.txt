@@ -1,0 +1,48 @@
+# ACCEPTANCE (2026-12-12, a bug hit using Sky Map as it is used, on the day binary map BinaryAirNoneDay-bc06e42a.rif: THE GIANT is body 2, the home
+# THE MOON body 3): from here THE MOON stands behind THE GIANT (its middle at 438 263, inside the giant's drawn disc), and a click on the giant's face
+# there selected THE MOON, hidden, its middle being nearer the click; and HOME's words, "HOME: THE MOON", were written on the giant's face, as if the
+# giant were the home. Now a click takes the body drawn there, leaving out one a nearer ball covers (star_proof_view.cpp BodyDrawnAt; a press that
+# starts a drag goes the same way), and HOME's words say ", behind THE GIANT". A body beside the giant and farther than it (body 4, whose disc
+# isn't covered there) is still taken.
+# Red on exe-cache/8f6291c0.exe: THE MOON selected by the click on the giant's face, and no "behind" in HOME's words.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+# Re-placed for the true scale: the orbit camera goes round THE GIANT (taken from the dot it shares with its moons), 900,000 km off, tilted to
+# a little under the flat of the orbits, and the clock set so THE MOON stands behind the giant (its middle at 508 336, inside the disc at 504 364, 36 wide)
+click-win 503 230 twice
+wait 2000
+sky-distance 3000000
+wait 1500
+click-win 430 308 twice
+wait 2000
+sky-distance 900000
+wait 1500
+drag-win 300 200 300 350 right
+wait 1000
+sky-clock-hundredths -450
+wait 800
+state
+expect-field-has starmarks 2 504 364 36; 3 508 336 4; 4 361 345 4
+expect-field-has screentext HOME: THE MOON, behind THE GIANT
+picture 1
+# a click where the hidden moon is takes the giant, which is drawn there: one click turns the ground view to it (it was on THE RED GIANT)
+expect-field-not-has groundinset aimed THE GIANT
+click-win 508 336
+wait 800
+state
+expect-field-has groundinset aimed THE GIANT
+expect-status THE GIANT:
+expect-field starselected 2
+# and a moon beside the giant, not covered, is still taken
+click-win 361 345 twice
+wait 800
+state
+expect-field starselected 4
+picture 2

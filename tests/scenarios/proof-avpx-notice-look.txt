@@ -1,0 +1,28 @@
+# A proof (2026-12-09): #161's AvPx-only notice, one look (avpx_only_notice.h): with -avpxnotices (a scene has nobody watching, and shows
+# none without it), the first Mode > Sky Map shows "AvPx only: Sky Map" with the approved two lines and Ok; Ok goes on to the Sky Map screen; the second
+# Mode > Sky Map shows none. Pictures, for the eyes.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif -avpxnotices
+pictures on
+state
+click-bar Mode > Sky Map
+wait 500
+state
+expect-dialog AvPx only: Sky Map
+expect-dialog-kind form
+expect-field-has dialoglabels In Steam's AvP a player sees the plain sky: one colour, with or without stars.
+expect-field-has dialoglabels Stock sky: Strategy Data > Level > AvP Environment Settings...
+picture 1
+click-button Ok
+wait 800
+state
+expect-no-dialog
+expect-screen Sky Map
+click-bar Mode > Exit
+wait 500
+state
+click-bar Mode > Sky Map
+wait 800
+state
+expect-no-dialog
+expect-screen Sky Map
+picture 2

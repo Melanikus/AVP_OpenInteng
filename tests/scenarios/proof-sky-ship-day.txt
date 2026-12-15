@@ -1,0 +1,24 @@
+# A proof (2026-12-14): A LEVEL'S SHIP IN THE SKY, drawn as a model on the card (avpx sun_light.cpp DrawTheShips), his direction that day: "the ship should nto be
+# hacked in the shader but sent to the GPU and just drawn on the sky like a shape that can be seen from far away". On a test copy of a level made for the
+# proof (SulacoSky15deg-ef18d5da.rif: its one ship drawn 15 degrees wide in place of 1, so it shows; LOCAL ONLY, never committed, it holds his model), the
+# ground inset on THE GIANT, the clock held at 1500: the ship farther than THE GIANT, by day: the sky's glow in front of it. Red (before the ship had a probe) has no skyships field.
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/ship-maps/SulacoSky15deg-ef18d5da.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/ship-maps/SulacoSky15deg-ef18d5da.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+key F6
+wait 1500
+expect-field-has groundinset aimed THE GIANT
+sky-clock-hundredths 1500
+wait 1500
+state
+wait 500
+state
+expect-field-has skyshipseen the ship Sulaco drawn at
+expect-field-not-has skyshipseen goes round, 0 pixels shown
+picture 1

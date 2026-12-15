@@ -11,6 +11,7 @@
 #include "chunk_object.hpp"   // Object_Chunk
 #include "chunk_shape.hpp"    // Shape_Chunk (list_assoc_objs), SHAPE_FLAG_EXTERNALFILE
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 
 // An object's ID is the 8 bytes a pick compares (selection.h): the game's ObjectID is two ints
 static_assert(sizeof(ObjectID) == 8, "an ObjectID is the 8 bytes a pick in the view compares");
@@ -132,20 +133,10 @@ namespace host
 				return LevelChunkFound::NoName;
 			}
 
-			List<Object_Chunk *> objects;
-
-			level->list_objects(&objects);
-
-			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			// The object the key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it, as the strategy
+			// lookup and the object list have it
+			if (Object_Chunk *const object = ObjectKey_FindOrFirst(level, id))
 			{
-				Object_Chunk *const object = each();
-
-				if (!object || memcmp(&object->object_data.ID, id, ChunkNameBytes) != 0)
-				{
-					continue;
-				}
-
-				// The first object with this ID is the one, as the strategy lookup and the object list have it
 				Chunk_With_Children const *const module = AsHolder(object->lookup_single_child("MODULEDT"));
 
 				if (!module)
@@ -364,28 +355,17 @@ namespace host
 			return false;
 		}
 
-		List<Object_Chunk *> objects;
+		// The object the key names (object_key.h): an editor key, the one object it stands for (a module of a level with no RIFFNAME, whose ID is 0, has
+		// one); an ID, the first object with it, as before
+		Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
 
-		level->list_objects(&objects);
-
-		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+		if (!object || !IsModuleObject(object))
 		{
-			Object_Chunk *const object = each();
-
-			if (object && memcmp(&object->object_data.ID, id, ChunkNameBytes) == 0)
-			{
-				// The first object with this ID is the one
-				if (!IsModuleObject(object))
-				{
-					return false;
-				}
-
-				*index = (int32_t)object->object_data.index_num;
-				return true;
-			}
+			return false;
 		}
 
-		return false;
+		*index = (int32_t)object->object_data.index_num;
+		return true;
 	}
 
 	bool ObjectIdOfIndex(File_Chunk *level, int32_t index, uint8_t *id)

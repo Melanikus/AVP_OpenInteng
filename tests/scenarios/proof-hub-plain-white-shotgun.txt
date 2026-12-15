@@ -1,0 +1,35 @@
+# A proof (2026-12-09): THE HUB PAINTS EVERY LEVEL SHAPE WHITE, ITS PLAIN POLYGONS TOO (the team's inteng notes, view-state-table.md R-1). Inteng's hub
+# (FUN_00447550 0x44760f FUN_0046da70) paints every level shape white, so every polygon is a white line; Strategy Data's No Textures does the same (FUN_00522ab0 0x522bca,
+# 0xffffff). A PLAIN polygon (the file's kind 2 / 3, no texture) was drawn in its own colour word read as 0xRRGGBB (kshape.cpp, the editor's plain polygons): the word
+# Rebellion's files give it, 0x7fff, came out BLUE, RGB 0 127 255. A MelPyth HUD file shows it plainly: Shotgun.RIF has 86 drawn plain polygons, all 0x7fff (Body 74 along
+# the gun, Stump02 12: a 76-unit cube by the hand); a copy of it is opened here (the copy, never the downloaded file).
+# RED on exe-cache/11c77d96.exe: 20 ok, 2 failed: 0.0002 of the hub's picture blue, 0.0002 of Module Linking's (the cube by the hand); GREEN on 42dd0a8e: 0.0000, 0.0000.
+# The No Textures rows are NOT a red: there the plain polygons are filled and lit, and a HUD file has no light, so they are black on both builds (0.0000).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/plain-white/Shotgun.RIF
+pictures on
+state
+expect-screen Construction
+wait 500
+
+# ---- THE HUB: the white wire, the model drawn, no blue line
+picture 1
+expect-colour picture 0 0 1008 729 ffffff 0.002 16
+expect-colour-at-most picture 0 0 1008 729 007fff 0 16
+
+# ---- MODULE LINKING: the same white wire
+click-bar Mode > Module Linking
+expect-screen Module Linking
+wait 500
+picture 2
+expect-colour picture 0 0 1008 729 ffffff 0.002 16
+expect-colour-at-most picture 0 0 1008 729 007fff 0 16
+
+# ---- BACK TO THE HUB (its Exit), then STRATEGY DATA'S NO TEXTURES: every level shape painted white there too
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Strategy Data: No Textures
+expect-screen Strategy Data
+wait 500
+picture 3
+expect-colour picture 0 0 1008 729 ffffff 0.002 16
+expect-colour-at-most picture 0 0 1008 729 007fff 0 16

@@ -1,0 +1,104 @@
+# PROOF (2026-12-14): SET HOME ON A SHIP, AND THE GROUND VIEW SEES THE SKY FROM IT WITH NO GROUND. Asked that day: "when on ship we show the compass ribbon but no ground so
+# you can look down (as ships may have glass windows on the bottom/every side)", and "I want the sulaco size and orientation and set home". Our reading of
+# how it looks from a ship (ours, to be overruled): up is away from its belly, north its nose, east its right side.
+# The level and its ship are made here (make_ship_level: a wedge going round the first planet), as the ship-select scene does.
+# 1. The ship selected (a click on its icon): the right-click menu's Set home is on; picked, the ship is the home (skyshiphome), the ground view has no ground
+#    (insetground off) and its words say so.
+# 2. Esc, and drags down: the view looks straight down (height -89), where the planet the ship goes round is, with no ground in the way; the stills show it.
+# 3. Saved, the level's ship record carries the home mark (layout 3 since the rooms' turns, offset and size were added; home 1), read back by the game's reader.
+# 4. Set home on a body again: the ship's mark is off, the ground is back.
+# changes-data
+# the shipped planet pictures in the game folder, so a planet seen from the ship wears its own picture
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipHome.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipHome.rif
+start-args {datadir}/avp_rifs/ShipHome.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+expect-field-has skyshiphome none
+expect-field insetground on
+double-view 0.499 0.316
+wait 1500
+expect-field-has starselected 2
+click-in skyshipboxes Testship twice
+wait 500
+expect-field-has skyshipselected Testship
+# 1. Set home on the ship
+click-in skyshipboxes Testship right
+wait 300
+state
+expect-field-not-has popupoff 6
+picture 1
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Testship
+expect-field-has skyshiphome Testship
+expect-field insetground off
+picture 2
+# 2. Esc, then drags down: straight down
+key Esc
+wait 500
+state
+expect-field-has groundinset , free
+drag-win 1469 250 1469 650
+wait 400
+drag-win 1469 250 1469 650
+wait 400
+drag-win 1469 250 1469 650
+wait 500
+state
+expect-field-has groundinset -89.0
+expect-status height -89.0
+picture 3
+# what is under it is the planet it goes round, in its own picture (a gas giant's tan bands, a98c6a and near, lit from above, its night side black below),
+# and none of the flat orange the sky pass gave under the horizon (c84626)
+expect-colour picture 1400 235 250 90 a08768 0.5 40
+expect-colour-at-most picture 1300 220 450 440 c84626 0.02 24
+# the same view with the ground on (the harness's switch): the earth covers it; off again
+inset-ground on
+wait 500
+expect-colour picture 1300 300 300 200 544a3f 0.9 24
+expect-colour-at-most picture 1400 235 250 90 a08768 0.05 40
+picture 4
+inset-ground off
+wait 500
+expect-colour picture 1400 235 250 90 a08768 0.5 40
+# then up to the horizon: the ship's nose is north, the red N on the compass ribbon in the middle of the box
+drag-win 1469 640 1469 370
+wait 500
+state
+expect-status height -45
+picture 6
+drag-win 1469 640 1469 370
+wait 500
+state
+expect-field-has groundinset , free
+expect-status (N), height
+picture 5
+# 3. saved: the ship's record is layout 3 with the home mark
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&(b.readInt32LE(i+12)&65535)===3&&b.readInt32LE(i+12+140)===1?0:1)" {copy}
+# 4. Set home on a body again
+# the planet again, where the first click found it (it and its moons stand on one pixel: the first of them is taken)
+double-view 0.499 0.316
+wait 1500
+expect-field-has skyshipselected none
+expect-field-has starselected 2
+click-win 950 100 right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status (it was the ship Testship)
+expect-field-has skyshiphome none
+expect-field insetground on
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&b.readInt32LE(i+12+140)===0?0:1)" {copy}

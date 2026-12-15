@@ -39,6 +39,7 @@ src/model/shape_maths.cpp
 src/host/uv_edit.cpp
 src/host/file_pick.cpp
 src/host/level_chunks.cpp
+src/host/object_key.cpp
 src/model/uv_project.cpp
 src/model/uv_model.cpp
 /link user32.lib

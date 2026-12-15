@@ -75,7 +75,7 @@ static char const kTestFile[] = "OpenOutsideTest";   // the outside file's name 
 static size_t const kHeadPayload = 68;                // SHPHEAD1 up to the count of the objects that use the shape (their names follow)
 static int64_t const kFarthest = 1 << 24;             // the game's farthest place (chunk.hpp CheckPlace)
 static size_t const kManyCopies = 650;                // the many variant's extra copies of the shape: the made level stays under the 16 MB a level file may be (OpenWith_TakeLevel), and 651 shapes of
-                                                      // 3.9 MB each pass the 2 GB a 32-bit program without /LARGEADDRESSAWARE has (AVP_OpenInteng.vcxproj sets none)
+                                                      // 3.9 MB each (2.5 GB) passed the 2 GB the editor had before /LARGEADDRESSAWARE (2026-12-12; 4 GB since): the refusal is the 32 MB check's either way
 static size_t const kBigFileBytes = 3900000;          // the many variant's SHPRAWVT: just under the update's 4 MB cap on a file (kShapeImportMostBytes)
 static int32_t const kBitmapCount = 65535;            // the most a list's head word counts
 static std::string variant;                           // "", "counts", "many" or "bitmaps"
@@ -500,7 +500,9 @@ static Bytes Renamed(Bytes const &b, std::vector<Span> const &top, Chosen const 
 	return image;
 }
 
-static bool WriteFile(std::string const &path, Bytes const &bytes)
+// Its name is its own on purpose (renamed from WriteFile 2026-12-12 for the AvP port): Snyk Code joins functions by name across the whole repository,
+// so a helper named like a Windows call turns every one of the editor's Windows WriteFile calls into this one
+static bool OutsideShapeFileWrite(std::string const &path, Bytes const &bytes)
 {
 	FILE *file = nullptr;
 
@@ -572,7 +574,7 @@ static int Make(char const *stock, std::string const &made, std::string folder)
 
 	std::string const shapePath = folder + "\\" + kTestFile + ".rif";
 
-	if (!WriteFile(shapePath, outside))
+	if (!OutsideShapeFileWrite(shapePath, outside))
 	{
 		return 1;
 	}

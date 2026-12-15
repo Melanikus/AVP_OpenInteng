@@ -1,0 +1,34 @@
+# A SHIP'S SKY SETTINGS (2026-12-14): Sky Map's Edit a ship... changes its apparent size (kept in the record, read back by the game's
+# reader) and removes it. The level and its ship are made here.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipSky.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipSky.rif
+start-args {datadir}/avp_rifs/ShipSky.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+click-win 950 100 right
+wait 300
+click-popup 8
+wait 900
+expect-dialog-kind list
+click-choice Testship: apparent size 1.00
+wait 500
+expect-dialog-kind form
+form-field 1 2.5
+click-button Ok
+wait 1500
+expect-status Testship's apparent size is 2.50 degrees
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&b.readInt32LE(i+12+116)===250?0:1)" {copy}
+click-win 950 100 right
+wait 300
+click-popup 8
+wait 900
+click-choice Testship: remove
+wait 1500
+expect-status Testship removed from the sky
+save-copy
+verify node -e "process.exit(require('fs').readFileSync(process.argv[1]).includes('AVPXSHIP')?1:0)" {copy}

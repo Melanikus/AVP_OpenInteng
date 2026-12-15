@@ -1,0 +1,4 @@
+/std:c++17 /EHsc /MD /J /W3 /sdl /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE /DUSE_D3D9 /D_WINDOWS /D_WIN32_WINNT=0x0602
+/Iavpx/3dc /Iavpx/3dc/avp /Iavpx/3dc/avp/win95 /Iavpx/3dc/include /Iavpx/3dc/win95 /Iavpx/win32
+tests/scenarios/verify_star_system.cpp
+avpx/3dc/win95/huffman.cpp

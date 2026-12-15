@@ -1,0 +1,20 @@
+# A proof (2026-12-14): THE NIGHT SKY'S STARS BEHIND A BODY (eclipse_sums.h). Asked that day, relayed by the lead, in his words: "the stars should go fom 0 to 100% the
+# moment they enter the disk (0%) and when they cross the 5% in (let's change to 10%) the are at 100% brightness". Read as (the lead's reading): none while
+# any of the sun's drawn disc shows, from whole cover a smoothstep (ours) to all of them at 0.10 of the coverer's drawn radius in. On a test copy of the eclipse
+# map held at one moment (StarTestEclipseHalfIn-a4805491.rif: StarTestEclipseHeldWhole's record with its start moved and THE BLUE STAR cooled to 1000 K, so
+# the covered red giant is the map's only light; a test map, never one for a player), the sun whole behind, its far edge 0.05 of the giant's drawn radius in: half of them (shown 0.50): the ramp's middle; 67052537 has no starsout field, so its run fails on that line only.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/StarTestEclipseHalfIn-a4805491.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/StarTestEclipseHalfIn-a4805491.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+state
+expect-field-has groundinset aimed THE RED GIANT
+expect-field-has backdrop inset sky, stars and clouds
+expect-field-has starsout shown 0.5
+expect-field-has starsout THE RED GIANT 100% covered
+picture 1

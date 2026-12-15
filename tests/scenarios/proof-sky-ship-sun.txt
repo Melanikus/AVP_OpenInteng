@@ -1,0 +1,36 @@
+# PROOF (2026-12-14): WITH A SHIP AS THE HOME THE MAP'S LIGHT COMES FROM THE STAR THAT LIGHTS THE SHIP. Asked that day by the lead, of Set home on a ship: the map's
+# light from the ship's own star (the one its parent goes round), not the one the star system record's home body picks. Our reading of "the ship's own
+# star" (ours, to be overruled): the star that gives the most light where the ship is as the clock starts, as the map's sun is picked on a body.
+# The level and its ship are made here (make_ship_level, the ship going round body 1, THE BLUE STAR, close in). The record's home is THE MOON, round
+# THE GIANT, far from it: its map's sun is THE RED GIANT.
+# 1. As it opens, the game's sun is THE RED GIANT (the state's gamesun).
+# 2. The ship selected and Set home on it: the map's sun is THE BLUE STAR, the star it goes round, close by (gamesun).
+# changes-data
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipSun.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif 1
+level {datadir}/avp_rifs/ShipSun.rif
+start-args {datadir}/avp_rifs/ShipSun.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+state
+expect-field-has gamesun THE RED GIANT
+click-in skyshipboxes Testship twice
+wait 500
+expect-field-has skyshipselected Testship
+click-in skyshipboxes Testship right
+wait 300
+state
+expect-field-not-has popupoff 6
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Testship
+expect-field-has skyshiphome Testship
+expect-field-has gamesun THE BLUE STAR
+picture 1

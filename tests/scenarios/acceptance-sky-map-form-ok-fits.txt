@@ -1,0 +1,214 @@
+# A SETTINGS FORM'S OK SAYS WHAT CHANGED, ON ONE STATUS LINE THAT FITS (added 2026-12-12: the Ok line listed every number of the form, changed or
+# not, about 200 letters, and ran past the status line's end on a window 1,008 pixels wide; the rest was cut and never seen). On a community map
+# (outpost.rif of the Universal Map Pack 2.0.3, Cancer Black's single-player maps, sha256 197b14a5..., a copy; it has no star system of its own):
+# a new system made on it, and an Ok in each kind of settings form, as a mapper does them: the star's type picked while it is a draft, and again;
+# the planet's type picked and its inclination typed; the moon's type picked; the moon's air picked; and an Ok with nothing changed. Each Ok's
+# words name only what changed, its old value to its new one, and the status words (statuswidth: the words' width in pixels, all of them, against
+# the status line's room) fit the room.
+# RED on 0f259b78 (79df12da with the statuswidth field only), 2026-12-12: the planet's Ok 1482 pixels wide, the moon's type 1445, the moon's air
+# 1224, in a room of 1000 (the draft star's two type picks, 982 and 883, and the Ok with nothing changed, 359, fit). Added after the red, for the
+# room's two edges: the draft star's numbers typed (Sky Map's draft words leave the fewest letters), and a planet Ok that changes seven settings.
+# THE DRAFT WORDS, SHORTER (2026-12-12): a draft star's type picked between the two longest star names. RED on c4dfa9b6, where the draft
+# words were "; a draft, not in the level yet: right-click, Add a planet for the map to stand on" (79 letters): see the red's numbers below.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/outpost-community-197b14a5.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/outpost-community-197b14a5.rif
+pictures off
+state
+click-bar Mode > Sky Map
+wait 1500
+state
+expect-screen Sky Map
+expect-field-has statuswidth room 1000
+# 1. THE STAR, a draft until a planet is added: made a red giant, then our sun's kind again
+# the level opens on a drafted sun, nothing selected: a double click on it selects STAR 1
+double-view 0.5003 0.5000
+wait 800
+state
+expect-status STAR 1 selected
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row A RED GIANT (GACRUX)
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: STAR 1: G, OUR SUN to A RED GIANT (GACRUX); a draft
+expect-number statuswidth words_ 1 1000
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row G, OUR SUN
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: STAR 1: A RED GIANT (GACRUX) to G, OUR SUN; a draft
+expect-number statuswidth words_ 1 1000
+# the two longest star names, one to the other, then our sun's kind again
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row M, A LARGE RED DWARF (LACAILLE 8760)
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: STAR 1: G, OUR SUN to M, A LARGE RED DWARF (LACAILLE 8760); a draft: right-click, Add a planet
+expect-number statuswidth words_ 1 1000
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row M, A RED DWARF (PROXIMA CENTAURI)
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: STAR 1: M, A LARGE RED DWARF (LACAILLE 8760) to M, A RED DWARF (PROXIMA CENTAURI); a draft: right-click, Add a planet
+expect-number statuswidth words_ 1 1000
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row G, OUR SUN
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: STAR 1: M, A RED DWARF (PROXIMA CENTAURI) to G, OUR SUN; a draft: right-click, Add a planet
+expect-number statuswidth words_ 1 1000
+# its heat and colour typed: numbers of its own, no type named; both fit beside the draft words
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+form-field 2 6000
+form-field 4 200
+form-field 5 150
+click-button Ok
+wait 900
+state
+expect-status Sky Map: STAR 1: heat 5772 to 6000 K; colour 255 237 222 to 255 200 150; a draft: right-click, Add a planet
+expect-number statuswidth words_ 1 1000
+# 2. THE PLANET: its type picked, and its inclination typed
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 2 added round STAR 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 2's settings
+click-combo 1
+wait 300
+click-combo-row DESERT, AS MARS
+wait 300
+form-field 4 12.5
+click-button Ok
+wait 900
+state
+expect-status Sky Map: PLANET 2: ROCKY, AS THE EARTH to DESERT, AS MARS; inclination 0 to 12.5; save with Mode > Exit, Yes
+expect-number statuswidth words_ 1 1000
+# seven settings changed in one Ok: its type, width and whole orbit. What fits, then how many more (the form shows them all)
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 2's settings
+click-combo 1
+wait 300
+click-combo-row ICE, AS A FROZEN EARTH
+wait 300
+form-field 1 13000
+form-field 2 120000
+form-field 3 200000
+form-field 4 20
+form-field 5 45
+form-field 6 90
+click-button Ok
+wait 900
+state
+# its type's words are 41 letters: with the width's 23 after them there would be no room left for how many more, so the rest are counted
+expect-status Sky Map: PLANET 2: DESERT, AS MARS to ICE, AS A FROZEN EARTH; and 6 more; save with Mode > Exit, Yes
+expect-number statuswidth words_ 1 1000
+# 3. THE MOON: its type picked (the steps of 2026-12-12's moon drag run, there on Battle)
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 3 added round PLANET 2
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: MOON 3's settings
+click-combo 1
+wait 300
+click-combo-row BIG AND ICY, AS GANYMEDE
+wait 300
+click-button Ok
+wait 900
+state
+expect-status Sky Map: MOON 3: ROCKY GREY, AS OUR MOON to BIG AND ICY, AS GANYMEDE; save with Mode > Exit, Yes
+expect-number statuswidth words_ 1 1000
+# 4. THE MOON'S AIR picked
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: MOON 3's settings
+click-combo 2
+wait 300
+click-combo-row DUST
+wait 300
+click-button Ok
+wait 1200
+state
+expect-status Sky Map: MOON 3: air VACUUM to DUST; save with Mode > Exit, Yes
+expect-number statuswidth words_ 1 1000
+# 5. AN OK WITH NOTHING CHANGED: said in few words, and nothing written
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: MOON 3's settings
+click-button Ok
+wait 900
+state
+expect-status Sky Map: MOON 3 not changed: nothing was changed
+expect-number statuswidth words_ 1 1000

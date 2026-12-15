@@ -46,7 +46,8 @@ enum class LevelOpenResult
 	CantRead,             // the file couldn't be opened, or read whole, or is bigger than any level the game reads
 	LoaderRefused,        // the game's own loader refuses the file, so the editor does too
 	ChangedWhileOpening,  // the file the game's loader read isn't the one this file read a moment before: something changed it
-	DoesntPair,           // the loaded chunks don't match the file's own, one for one, so they couldn't be written back as they were
+	DoesntPair,           // the loaded chunks don't match the file's own, one for one, so they couldn't be written back as they were,
+	                      // and the game's loader repaired nothing as it read them (RepairedAtOpen)
 	TooManyChunks,        // the level has more chunks than the editor takes (far more than any real level has)
 	NothingOpen,          // ReplaceLevel: no level is open, or the one open couldn't be paired
 };
@@ -69,6 +70,8 @@ enum class LevelSaveResult
 	CantKeepBackup,       // the one-time ".bak" couldn't be made, so nothing was replaced
 	CantReplace,          // the new file couldn't be put in place of the old one, which is still there as it was; or the file there
 	                      // isn't a plain file on a disk with one name, which is never replaced (F7 N7)
+	FileTransformRefused, // the host's transform of the bytes for the file (Set Parent's storage cube, src/host/avpx_cage.h) refused them: nothing was
+	                      // written, and OpenLevelFile::FileTransformWords says why (added 2026-12-08 for the AvP port's Set Parent)
 };
 
 // A file the editor made itself and then couldn't delete again, and which file it is on its disk, so that a file put there since under
@@ -79,6 +82,22 @@ struct LeftFile
 	bool identityKnown;           // whether the numbers below could be read
 	unsigned char identity[24];   // Windows' FILE_ID_INFO for it: the disk's serial number, then the file's own 16-byte number there
 };
+
+// A PACKED FILE (REBCRIF1, the game's own Huffman package: as the game ships its levels and its avp_huds models) unpacked by the game's own checked
+// decoder (huffman.cpp HuffmanDecompressChecked), the one the level open path uses: the open's own reader, shared (2026-12-09, AvP #430: the shape
+// import of a packed model file, Disk.RIF). THE FILE IS HOSTILE (Tao 3): the size its heading says it unpacks to is asked first, before the decoder
+// sets any memory aside: at least a chunk's heading, at most `most`. The decoder itself holds the file to exactly its heading and the packed bytes it
+// counts (never a package cut short or with bytes after it), and refuses one that doesn't decode whole. NotPacked: the file isn't REBCRIF1 (nothing
+// given). On anything but Done, *out is left as it was.
+enum class LevelUnpackResult
+{
+	Done,
+	NotPacked,      // not a REBCRIF1 file
+	BadSize,        // its heading is cut short, or the size it says it unpacks to is under a chunk's heading or past `most`
+	DoesntDecode,   // the game's decoder refused the package: not exactly its heading and the bytes it counts, or it doesn't decode whole
+};
+
+LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, std::vector<char> * out);
 
 // One level file, opened to be edited. It holds the game's own loaded level, the file's bytes as they were read, and where in them
 // each loaded chunk came from.
@@ -115,6 +134,13 @@ public:
 
 	bool HasChanges() const { return !changed.empty() || restructured; }
 
+	// A LEVEL THE GAME REPAIRED AS IT READ IT (R-RIF-2 item 7; added 2026-12-12). The game's loader loads some community levels with pieces left
+	// out or repaired (its log names each), and the level it makes can't be paired with the file's bytes one for one. Open then holds the level
+	// as the game made it: the library writes it, the game's loader reads that again with nothing to repair, and it's paired with those bytes.
+	// This is how many pieces the game left out or repaired (PiecesLeftOutOrRepaired, chunk.hpp), or 0 for a level held as its file is, or none.
+	// The level held isn't marked changed, and the file is as it was; a save writes the level held, repaired.
+	unsigned long RepairedAtOpen() const { return repairedAtOpen; }
+
 	// Replaces the level the editor holds with another whole level, for an edit that adds or takes away a chunk (S5: create and delete an
 	// object), which MarkChanged and SetPayload can't do. image is a whole unpacked level (REBINFF2 and its chunks, the form BuildLevel gives),
 	// with the edit already made in its bytes. The game's own loader reads it first, from a private copy, and the new level is paired with its
@@ -133,6 +159,14 @@ public:
 	// changed state".)
 	LevelOpenResult PutBackLevel(std::vector<char> const & image);
 
+	// THE LEVEL AS OPENED, made again in memory (Set Parent's storage cube, host avpx_cage.h Cage_Take; added 2026-12-08): image (BuildLevel's
+	// bytes with the caged objects put back where the game puts them) swapped in as ReplaceLevel does, and then held as THE LEVEL AS OPENED: no change
+	// marked (HasChanges() false, nothing asks to save it), its sum kept as the file's level (KeepTheFileLevelSum, for PutBackLevel). The file's own bytes
+	// are not touched: the file still holds the cage, and a save writes it again (with the cage, from the save's own Cage_Put). Called only right after
+	// Open, before anything holds the level's chunks (every Chunk * of the level opened is gone after it). Changes() counts it as every swap, so the
+	// caller takes its own "saved" mark after it.
+	LevelOpenResult TakeAtOpen(std::vector<char> const & image);
+
 	// Which level, and which swap of it, this is, so a view of the level (and every cache made for it) knows to build itself again. Each ReplaceLevel makes it one more.
 	// Each Open (and each Close) moves it to a number the run never gave before, in this file object or in any other (kGenerationsAnOpen apart, from one count for the
 	// whole program), so a cache made for one level is never taken for the next one opened (Vasquez 11-20: it went back to 0, and the Waypoint paint's game module
@@ -143,6 +177,9 @@ public:
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; Generation() alone misses a same-size edit.
 	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)
 	unsigned Changes() const { return changes; }
+	// How many level images BuildLevel has made this run, in any file object. Each is a copy of the whole level, and the editor's freeze after
+	// a change was mostly these, so a scene counts them per change (state line levelimages; added 2026-12-14 for the AvP port)
+	static unsigned ImagesMade();
 
 	// Saves the level to the file the user picked: the one it was opened from, or another. The steps are at the top of this file.
 	LevelSaveResult SaveAs(const char * path);
@@ -157,13 +194,43 @@ public:
 	// stands for its copy in avp_rifs\OpenedByEditor, which is the very file the view copy writes over at every screen change.
 	LevelSaveResult MayWriteOver(const char * path, bool againstOpened, std::vector<char> * asItIs) const;
 
+	// Whether the level stands for path: the same whole path (compared as the file system compares names) or the very same file on its disk. MayWriteOver compares
+	// such a file with the bytes the level was opened from or last saved, so a file the level stands for that MayWriteOver let through is as this editor last left it
+	bool StandsFor(const char * path) const;
+
 	// From now on the level stands for path: the save over the opened file put what SaveAs wrote in place of path itself, not of the temporary name SaveAs was given, so
 	// the next save's MayWriteOver compares path with the bytes saved. Its numbers on the disk are read again from path, without following a link of that name.
 	// (Vasquez's F-a, 2026-11-22.)
-	void NowStandsFor(const char * path);
+	// IN TWO STEPS (2026-12-12, the out-of-memory catch): once the file is in place, the save can't be taken back, so nothing after it may ask for memory. Running out
+	// there would leave the level standing for no file, and its next save without the "changed on disk" check. ReadyToStandFor makes path's whole path BEFORE the
+	// file is put in place (it may run out of memory: then nothing is changed yet, and the save is refused); NowStandsForTheReady takes it after, asking for none.
+	// False from ReadyToStandFor: path can't be made whole, and NowStandsForTheReady then leaves the level standing for no file, as the one step did.
+	bool ReadyToStandFor(const char * path);
+	void NowStandsForTheReady();
 
-	// The level as the next save would write it, unpacked (a REBINFF2 block). For the save itself, and for tests.
+	// The level as the next save would write it, unpacked (a REBINFF2 block). For the save itself, and for tests. Running out of memory
+	// refuses it (false, out empty), with the level as it was: no bad_alloc comes out of it. (Added 2026-12-11, Tao 1: the editor catches
+	// nothing on the way out of its edits, so one let out here closed it.)
 	bool BuildLevel(std::vector<char> & out);
+
+	// THE BYTES FOR THE FILE (added 2026-12-08 for the AvP port's Set Parent: the storage cube, src/host/avpx_cage.h). The host gives one transform, at
+	// its start, that every save runs on a COPY of the level as built before that copy is prepared and written: it gives back 0 for unchanged, 1 with
+	// *out the bytes for the file, or 2 with *why when the file mustn't be written (the save is then FileTransformRefused, and FileTransformWords says
+	// why). The level as built is what the editor's tree is paired with after the save (step 6), so the file's own bytes never come back into the tree.
+	// None given: every save writes the level as built, as before
+	using FileTransformFn = int (*)(std::vector<char> const & image, std::vector<char> * out, std::string * why);
+	static void SetFileTransform(FileTransformFn transform);
+	static FileTransformFn FileTransform();
+	std::string const & FileTransformWords() const { return fileTransformWords; }
+
+	// THE LEVEL HALF-MADE (added 2026-12-11, Tao 1). An edit of several steps puts the level back as it was when a later step fails (its
+	// SetPayloads, or PutBackLevel). That put-back fails only when there is no memory for it, and then the level open is half-made: it must
+	// never be saved. Each such place calls CantPutBack, naming the edit, and it never returns. The host's handler, given once at its start,
+	// ends it: the editor's writes one line in its log, then closes with nothing saved (the file on the disk is as it was last saved). With no
+	// handler given (the unit tests), or one that comes back, std::bad_alloc is thrown, as before.
+	using CantPutBackFn = void (*)(char const * edit);
+	static void SetCantPutBack(CantPutBackFn handler);
+	[[noreturn]] static void CantPutBack(char const * edit);
 
 	// The files this OpenLevelFile's opens and saves made and then couldn't delete again: a ".saving", a ".bak" a failed save had begun,
 	// or a private copy for the game's loader. Each is the editor's own, so the editor can say so, and they're safe to delete by hand.
@@ -174,9 +241,11 @@ public:
 	OpenLevelFile & operator=(OpenLevelFile const &) = delete;
 
 private:
-	// The two below without their guard: Open and SaveAs call these, and refuse if the memory they need can't be had
+	// The three below without their guard: Open, SaveAs and BuildLevel call these, and refuse if the memory they need can't be had
 	LevelOpenResult OpenUnguarded(const char * path);
+	LevelOpenResult TakeTheRepairedLevel();
 	LevelSaveResult SaveAsUnguarded(const char * path);
+	bool BuildLevelUnguarded(std::vector<char> & out);
 
 	void Close();
 	bool PairLevel();
@@ -193,6 +262,7 @@ private:
 	size_t chunksSeen;               // the chunks counted so far by PairLevel, and whether there were more than the editor takes
 	bool tooManyChunks;
 	std::string savingMade;          // the ".saving" file this save made, while it's there and this save's own; otherwise empty
+	std::string fileTransformWords;  // why the file transform refused the last save (FileTransformRefused); otherwise empty
 
 	// The file the level stands for: the one it was opened from, or last saved to. Its whole path, and which file it is on its disk
 	// (FILE_ID_INFO, when that could be read), so a save over it can first ask whether it's still as it was. (Added 2026-11-14 by
@@ -200,6 +270,8 @@ private:
 	std::wstring standsForPath;
 	bool standsForKnown;
 	unsigned char standsForIdentity[24];
+	std::string readyPath;           // ReadyToStandFor's path and its whole path, kept for NowStandsForTheReady; empty otherwise
+	std::wstring readyWhole;
 	std::vector<LeftFile> leftBehind; // LeftBehind's files; kept across Close and Open, as the files stay on the disk
 
 	// A loaded chunk, and its size in levelBytes as it was checked when it was paired
@@ -224,6 +296,7 @@ private:
 	unsigned changes;                                      // Changes(): NoteChange's count and ReplaceLevel's
 	unsigned char fileLevelSum[32];                        // the SHA-256 of the level of the file it stands for (levelBytes as opened, or as last saved),
 	size_t fileLevelSize;                                  // and its size (0: not known), so PutBackLevel knows that level when it's put back
+	unsigned long repairedAtOpen;                          // RepairedAtOpen(): the pieces the game left out or repaired as it read the level opened
 	LevelOpenResult ReplaceLevelUnguarded(std::vector<char> const & image);
 	void KeepTheFileLevelSum();
 };

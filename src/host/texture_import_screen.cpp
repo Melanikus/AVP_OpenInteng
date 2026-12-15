@@ -13,6 +13,7 @@
 #include "rim_save.h"         // RimSave_SuggestedName
 #include "texture_import.h"   // Vasquez's engine: TextureImport_Make
 #include "video_drop.h"       // the path rules a dropped film is checked by
+#include "water_picture_grid.h"   // WaterPictureGrid_Forget: a picture the texture pickers kept of the same name, read before the file was written again
 #include "water_look_game.h"  // WaterLookGame_KeepPicture: AvPx's water knows the new picture too
 
 namespace
@@ -41,7 +42,7 @@ namespace
 		if (!host::TextureImportScreen_IsPicture(*path))
 		{
 			std::string const words = "Not taken: " + host::TextureImportScreen_Shown(*path) +
-				" is not a picture the editor takes (.png, .bmp, .jpg, .jpeg); a video goes in Video mode (Mode > Video)";
+				" is not a picture the editor takes (.png, .bmp, .jpg, .jpeg); a video goes in Video mode (Construction > Mode > Video)";
 
 			statusWords = words.c_str();
 			return false;
@@ -152,6 +153,7 @@ void host::TextureImportScreen_Open(std::wstring const &picture)
 			c = c == '\\' ? '/' : c;
 		}
 
+		WaterPictureGrid_Forget(rim);   // the pickers' kept copy of that name (if any) is the file before it was written: let go, so this reads the new one
 		texID_t const texture = Tex_CreateFromRIM(rim);
 		bool const offered = texture != MISSING_TEXTURE && LevelView_AddImportedPicture((int32_t)texture, done.index);
 

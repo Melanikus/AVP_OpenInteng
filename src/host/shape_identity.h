@@ -13,6 +13,13 @@
 // we hold (the old tools' package, on our machine only) is "anchored": named by it, its name confirmed. The anchors stay on our side; only the rows ship.
 // Every row is confirmed once at release time, by its evidence and a look.
 //
+// THE PACKAGE'S OWN FILES TOO (Modified 2026-12-09 for the AvP port, asked for as "know the package too"): a player may keep that package (the 'AvP Editing
+// Tools v2.0' package's shape_rifs.zip, Fox 2000) in <game>\Tools\shape_rifs, which the lookup order reads before <game>\shape_rifs, so the placement
+// picker shows the package's file of a name. Each package file that stands for a row with a green border is a row of its own (levels "Tools/shape_rifs"),
+// keyed by its own bytes' SHA-256, with the kind and stock placement of the row it stands for: the very file of that row's geometry, or the same surface
+// (the same points, its quads cut in triangles). The maker decides which from the anchors; the rows hold SHA-256s only. They are a LIST OF THEIR OWN
+// (kShapeIdentityPackageRows): no stock shape, so only ShapeIdentity_Find reads them, never what counts Steam's shapes (the first launch's missing count).
+//
 // THE STOCK FILES: the same table lists the 63 levels of avp_rifs and the 23 files of avp_huds as Steam ships them, by size and SHA-256 (made from a copy
 // checked against Steam's depot manifests outside the repo: the owner's ruling, "SHA-1 stays out of the repo"), so the first-launch scan can say which of a
 // player's files are Steam's own bytes.
@@ -64,11 +71,26 @@ namespace host
 
 	extern ShapeIdentityRow const kShapeIdentityRows[];
 	extern size_t const kShapeIdentityRowCount;
+	extern ShapeIdentityRow const kShapeIdentityPackageRows[];   // the old tools' package's own files (above), never counted as stock shapes
+	extern size_t const kShapeIdentityPackageRowCount;
+
+	// WHAT A PACKAGE ROW STANDS FOR, one for each package row in the same order (made by the maker with the rows): the stock row whose model it is, and
+	// whether it is that row's geometry exactly or the same points with the quads cut in triangles. The placement picker says it on a package tile.
+	struct ShapeIdentityPackageOf
+	{
+		char const *standsFor;   // that stock row's file name ("cabinet_elevator.rif")
+		bool sameSurface;        // false: exactly that row's geometry; true: the same points, its quads cut in triangles
+	};
+
+	extern ShapeIdentityPackageOf const kShapeIdentityPackageOf[];
 	extern ShapeIdentityStockFile const kShapeIdentityStockFiles[];
 	extern size_t const kShapeIdentityStockFileCount;
 
-	// The row whose SHA-256 this is (64 small hex letters), or null: unknown
+	// The row whose SHA-256 this is (64 small hex letters), a stock row or a package row, or null: unknown
 	ShapeIdentityRow const *ShapeIdentity_Find(std::string const &sha256);
+
+	// What a package row stands for (true, *of filled), or false: a stock row, or null. Only a row ShapeIdentity_Find gave from the package list is one.
+	bool ShapeIdentity_PackageOf(ShapeIdentityRow const *row, ShapeIdentityPackageOf *of);
 
 	// The stock file of that folder and name (any capitals), or null when Steam ships no file of that name there
 	ShapeIdentityStockFile const *ShapeIdentity_StockFile(std::string const &folder, std::string const &fileName);
@@ -78,10 +100,14 @@ namespace host
 	// THE CLOSED LIST: only the pickups Steam's 63 levels place, measured by AvP-docs tools/dietrich/kind-fields-survey.js on 2026-11-23:
 	//   - health (Type 4), armour (5) and field charge (15), ExtraData 0;
 	//   - a weapon (Type 2): pulse rifle 0, smartgun 2, flamethrower 3, SADAR 5, grenade launcher 6, minigun 7, marine pistol 22, frisbee launcher 23;
-	//   - its ammo (Type 3): pulse rifle 0, smartgun 2, flamethrower 3, SADAR 5, grenade launcher 6, minigun 7, pulse grenade 8.
-	// Every one of those stock placements carries the fields the maker gives a new object anyway: mass 50, integrity 2, flags 1, no target (object_make.h).
-	// The kind must be EXACTLY the words ShapeExtract_KindWords gives one of them. Any other words give false: "static", "furniture", "unknown", "special pickup"
-	// (its stock placement needs a target in its own level), a light, a track, words from anywhere else. Then the object stays static (Type 0).
+	//   - its ammo (Type 3): pulse rifle 0, smartgun 2, flamethrower 3, SADAR 5, grenade launcher 6, minigun 7, pulse grenade 8;
+	//   - the special pickup (Type 13, ExtraData 0), the security pass (asked for 2026-12-09: "make it a real pickup"). The only stock pair: the two objects of
+	//     Type 13 in Steam's 86 files (Nost03_M's secpass01, Genshd1's bypass) are both 13/0. A stock one has a target that its pick-up tells (a door opens); a
+	//     new one has none until the mapper gives it one in Strategy Data, so taken, it only disappears.
+	// Every one of those stock placements but the special pickup's carries the fields the maker gives a new object anyway: mass 50, integrity 2, flags 1, no
+	// target (object_make.h); the special pickup's are below (ShapeIdentity_PlacedWith).
+	// The kind must be EXACTLY the words ShapeExtract_KindWords gives one of them. Any other words give false: "static", "furniture", "unknown", a light, a
+	// track, words from anywhere else. Then the object stays static (Type 0).
 	// So whatever words come in, only a pair from this list ever comes out.
 	struct ShapePlacedAs
 	{
@@ -93,7 +119,8 @@ namespace host
 
 	// THE WHOLE STRATEGY A KNOWN SHAPE'S NEW OBJECT IS MADE WITH (typed placement, Dietrich 2026-11-24: HAND 2 adds furniture). True for:
 	//   - a pickup of the closed list above (ShapeIdentity_PlacedAs on the row's kind): its Type and ExtraData, and the maker's own fields, mass 50,
-	//     integrity 0x80000002, flags 1, which every stock placement of those kinds has;
+	//     integrity 0x80000002, flags 1, which every stock placement of those kinds has; the special pickup takes its stock ones instead, integrity
+	//     0x80000015 (above 20: indestructible, as the game reads it) and flags 0x2, as both stock objects of Type 13 hold;
 	//   - FURNITURE (Type 1, ExtraData 0): a row whose kind is exactly "furniture" and whose commonest stock placement is known and is Type 1, ExtraData 0, takes
 	//     THAT placement's own mass, integrity word and flags word (each shape its own: a desk 1000, a chair 40, over 922 stock placements), each checked
 	//     against what the game and the old editor allow first: mass 0 to 65535, the integrity word's top bit set and nothing between it and its low 8 bits,

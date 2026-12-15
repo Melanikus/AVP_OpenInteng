@@ -1,0 +1,51 @@
+# ACCEPTANCE (2026-12-12, a bug hit using Sky Map as it is used: a community map's sky made, saved, and the saved map opened again): a level with
+# its star system opened Sky Map where the level's camera stood, at the level's start looking level, so the orbits were a line across the view and
+# the star and the home were off its edges, nothing to click. Now Sky Map opens from above the system's middle, looking down, with a system as
+# without one (star_edit.cpp StarEdit_EnteredSkyMap), each time it is entered from another screen; inside it, only the user moves the camera;
+# and the camera as it was is given back as Sky Map is left (StarEdit_LeftSkyMap), before the Exit saves its slot: the next mode starts there.
+# On the binary map BinaryAirNoneDay-bc06e42a.rif, opened at its own start.
+# Red on exe-cache/fe0cdb21.exe: the camera stays where the level had it on entering Sky Map, both times, and Sky Map's own camera stays on leaving it.
+# Re-placed 2026-12-14: "from above" is the start view since 9fd886f8, 45 degrees above the middle (meant: every orbit in sight), at the same 80 m.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+pictures on
+state
+expect-field-not-has camera 0 -56569 -56569 0 512
+remember-field camera
+click-bar Mode > Sky Map
+wait 1200
+state
+expect-screen Sky Map
+expect-field-has starproof A RED GIANT AND A BLUE STAR: 5 bodies
+expect-field camera 0 -56569 -56569 0 512
+picture 1
+# inside Sky Map the camera is the user's: moved, then W and back, it stays
+camera 3000 -60000 2000 0
+wait 300
+key W
+wait 1000
+key W
+wait 1000
+state
+expect-field-has camera 3000 -60000 2000
+# out to the hub: the camera given back where the level had it; moved there, and back in: from above again
+click-bar Mode > Exit
+wait 900
+state
+expect-no-dialog
+expect-screen Construction
+expect-field-same camera
+camera 1000 2000 3000 0
+wait 300
+click-bar Mode > Sky Map
+wait 1200
+state
+expect-screen Sky Map
+expect-field camera 0 -56569 -56569 0 512
+# out again: the camera given back where it was moved in the hub
+click-bar Mode > Exit
+wait 900
+state
+expect-screen Construction
+expect-field-has camera 1000 2000 3000
+picture 2

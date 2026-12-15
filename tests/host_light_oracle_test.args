@@ -24,6 +24,7 @@ src/io/level_file.cpp
 src/host/light_maths.cpp
 src/host/light_scene.cpp
 src/host/light_shadows.cpp
+src/host/object_key.cpp
 avpx/3dc/tables.cpp
 avpx/3dc/win95/chunk.cpp
 avpx/3dc/win95/chunk_light.cpp

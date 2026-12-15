@@ -1,0 +1,88 @@
+# A proof (2026-12-12, the Sky Map redesign): SKY MAP'S HANDLES on the selected body's orbit (sky_map_handles.h). The ask of that day, as the team's
+# order of that day quotes it: "I want to drag planets snapped to their orbits and I wang gizmos for the apoapisis/periapisis and node". On the binary
+# map as it went into the player's game (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy), from proof-sky-map-select's camera (straight down
+# on the orbits), the clock held at the system's start (Home). Body 2, the planet round the pair, is selected at the start: a circle, 2,192,300
+# thousand km out, a quarter of the way round from its node (start 9000), its node and tilt 0. skyhandles gives where each grip is drawn (window
+# pixels), so drag-gizmo takes each one from where it is, however the ones before it moved the orbit.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+# nothing is selected at open (9fd886f8): THE GIANT by a double click (one aims the ground view, 39603d59)
+click-win 503 204 twice
+wait 600
+state
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+expect-field-has skyhandles orbit body 503 204
+expect-field-has skyhandles orbit periapsis 682 382
+expect-field-has skyhandles orbit apoapsis 325 382
+picture 1
+# THE PLANET DRAGGED ALONG ITS ORBIT (the one test from his path: drag a planet, read its new place): from where it is onto its apoapsis's grip, the
+# far end of its orbit, so its new place is known before the run: half a turn past its closest point, which is at its node here (closest angle 0),
+# so it starts 180 degrees past its node (18000), its mean anomaly at the held clock 18000 too (a circle: the two are the same). The pointer's pixel
+# is within half a pixel of the grip's middle, 0.16 of a degree at this orbit's 178 pixels, so 0.5 of a degree either way is allowed.
+drag-gizmo orbit body -178 178
+state
+expect-status Sky Map: body dragged
+expect-number skybody start 17950 18050
+expect-number skybody mean 17950 18050
+expect-field-has skybody periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+picture 2
+# EACH GRIP HELD IN THE MIDDLE OF ITS DRAG (a shown frame of each, white while dragged, its number beside the pointer), then let go
+# the periapsis, pulled in toward its parent: the orbit stretches, its far end stays
+# THE FAR END STAYS WHERE IT WAS (changed 2026-12-12): the squeezed view fitted itself again when a drag was let go, so the apoapsis, which a
+# periapsis drag never moves, jumped 36 px at the release (325 382 to 289 382). Its place is remembered here and asked again after the release
+remember-field skyhandles
+drag-gizmo orbit periapsis -60 0 hold
+expect-field-has skydrag periapsis:
+# no grip under HOME's words or the drag's (2026-12-12)
+expect-number skylabelgrips under 0 0
+# the status line follows the drag (its first run kept the press's "eccentricity 0.000" there): 60 of the 178 pixels in makes the closest point
+# about two thirds of the farthest, an eccentricity of about 0.20
+expect-status (eccentricity 0.20
+picture 3
+release-gizmo
+expect-status Sky Map: periapsis dragged
+# ITS NUMBER WRITTEN AS THE FIELDS TAKE IT, digits only (changed 2026-12-12: "1,452,325", which a machine whose decimal sign is the comma reads
+# as 1.452325, and the periapsis field refuses): read whole, it is over a million
+expect-number status dragged:_periapsis 1000000 2000000
+expect-numbers-near skyhandles apoapsis skyhandles apoapsis 2 1
+# the apoapsis, pulled out
+drag-gizmo orbit apoapsis -40 0 hold
+expect-field-has skydrag apoapsis:
+expect-number skylabelgrips under 0 0
+picture 4
+release-gizmo
+expect-status Sky Map: apoapsis dragged
+expect-number status dragged:_apoapsis 2000000 3500000
+# the node, turned round the parent on the system's flat
+drag-gizmo orbit node 0 -80 hold
+expect-field-has skydrag node:
+expect-number skylabelgrips under 0 0
+picture 5
+release-gizmo
+expect-status Sky Map: node dragged
+# the tilt, leaned about the node line
+drag-gizmo orbit tilt 0 40 hold
+expect-field-has skydrag tilt:
+expect-number skylabelgrips under 0 0
+picture 6
+release-gizmo
+expect-status Sky Map: tilt dragged
+# THE TILT FOLLOWS THE POINTER FROM STRAIGHT DOWN (changed 2026-12-12): it was 69.5 degrees, the drag meeting a plane seen edge-on from above.
+# The grip now goes round its arm from where the press took it to where it is drawn nearest the pointer, keeping to the press's side of 90
+# (a first try took the nearest of all, 130.26: an orbit turned backwards by a small drag). Its arm stands half way out of the orbit's plane
+# since the moon grips fix (2026-12-12; upright, it pointed at the eye from straight above): at the press the node's grip is drawn at 633 311
+# and the tilt's at 623 266; 40 px straight down, it is drawn nearest the pointer at 33.64 degrees, at 645 292 (26 px off: the pointer's way
+# across the arm is never taken). With the upright arm it was 37.68. The range was set after the run (a sum before it said under 45, a
+# fitted one about 48): on the press's side of 90, well off the old 69.5 and the far side's 130
+expect-number skybody tilt 3000 5800
+state
+picture 7

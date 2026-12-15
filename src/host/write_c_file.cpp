@@ -12,6 +12,7 @@
 #include "chunk.hpp"
 #include "chunk_object.hpp"
 #include "chunk_shape.hpp"
+#include "environment_chunk.hpp"   // LevelScaleWithin: the scale as the game's loader holds it
 
 #include "anim_edit.h"
 #include "editor_shared.h"
@@ -138,7 +139,11 @@ namespace host
 				if (open->PayloadOf(scaleChunk, &bytes) && bytes.size() >= sizeof(scale))
 				{
 					memcpy(&scale, bytes.data(), sizeof(scale));
-					out->scale = scale;   // the game's loader took the level, so it is a real number (avpx environment_chunk.cpp)
+					// the game's loader took the level, so it is a real number above 0, and holds it from 1/16 to 16; the bytes here are the
+					// file's (or a field edit's), so it's held the same way (LevelScaleWithin; changed 2026-12-12)
+					double const held = LevelScaleWithin(scale);
+
+					out->scale = (IsRealNumber(held) && held > 0.0) ? held : 1.0;
 				}
 			}
 

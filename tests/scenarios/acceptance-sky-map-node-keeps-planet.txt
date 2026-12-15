@@ -1,0 +1,50 @@
+# ACCEPTANCE (2026-12-14): THE PLANET STAYS PUT WHILE ITS NODE TURNS (sky_map_handles.cpp PlanetStaysPut). Picked that day, "Planet stays put
+# (Recommended)", to "should the planet stay where it is while you turn the node?", whose answer read "The node turns and the planet keeps its
+# place at the current clock; we adjust its start angle to match". A body's start angle is counted from its rising node, so before this a node
+# turned alone swung the body round with its orbit. On acceptance-sky-map-node-grips' frozen binary map and camera (straight down on the
+# orbits, the clock held at the system's start): body 2, the planet round the pair, a circle 178 pixels round its parent (drawn at about
+# 503 382), node 0 and tilt 0, drawn at about 503 204, straight above its parent on the view.
+# 1. FLAT: the descending node dragged a quarter turn (node 270 degrees). The body stays on its pixel, within 2 (RED on exe-cache/2ba4f371.exe:
+#    it went round to about 682 381).
+# 2. LEANING: the orbit leaned 14.30 degrees about its node line (the body is on that line, so the lean doesn't move it), then the ascending
+#    node turned 15.13 degrees. The turned orbit no longer passes where the body stood (on the flat, 15 degrees off its node line), so the body
+#    goes to its nearest point, 0.064 of the orbit's size away, almost all of it up out of the flat: on this view straight down it stays
+#    within 5 pixels (measured 2 across, 4 down; RED: 7 across and 50 down, the start angle kept and the body swung round with the node).
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+click-win 503 204 twice
+wait 600
+state
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+expect-number skyhandles body 497 509
+# 1. FLAT: the descending node a quarter turn round, as acceptance-sky-map-node-grips drags it
+remember-field skyhandles
+drag-gizmo orbit descending 222 -222 hold
+release-gizmo
+expect-status Sky Map: descending dragged
+expect-number skybody node 26900 27100
+state
+picture 1
+expect-numbers-near skyhandles body skyhandles body 2 2
+# 2. LEANING: the orbit leaned about its node line, then the ascending node turned a little
+drag-gizmo orbit tilt 0 40 hold
+release-gizmo
+expect-status Sky Map: tilt dragged
+state
+remember-field skyhandles
+remember-field skybody
+drag-gizmo orbit node 60 0 hold
+release-gizmo
+expect-status Sky Map: node dragged
+state
+picture 2
+expect-numbers-near skyhandles body skyhandles body 2 5

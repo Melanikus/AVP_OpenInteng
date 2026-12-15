@@ -1,0 +1,14 @@
+# A proof (2026-12-09): THE HUB PAINTS EVERY LEVEL SHAPE WHITE, A STOCK LEVEL'S PLAIN POLYGONS TOO (the team's inteng notes, view-state-table.md R-1; the
+# MelPyth HUD file's half is proof-hub-plain-white-shotgun.txt). Most of a stock level's plain polygons carry flag 1 and are never drawn; Derelict's exit01 has two that are,
+# its BACK (polygons 10 and 11, colour word 0x7fff, facing +x: acceptance-strategy-notextures-fill.txt found them), seen here from behind the wall, 0.5 m away, on the hub.
+# Their colour word read as 0xRRGGBB was BLUE, RGB 0 127 255; inteng's hub paints them white with the rest of the shape (FUN_00447550 0x44760f FUN_0046da70).
+# RED on exe-cache/11c77d96.exe: 8 ok, 1 failed: 0.0050 of the picture blue (the back's two triangles); GREEN on 42dd0a8e: 0.0000.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF
+pictures on
+state
+expect-screen Construction
+camera 13014 -2000 -34157 1024
+wait 500
+picture 1
+expect-colour picture 0 0 1008 729 ffffff 0.002 16
+expect-colour-at-most picture 0 0 1008 729 007fff 0 16

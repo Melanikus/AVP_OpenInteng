@@ -1,0 +1,37 @@
+# PROOF (2026-12-14): AT NIGHT WITH CLOUDS, THE STARS BEHIND THEM. The ask that day, relayed: "So at night with clouds
+# we show the starfield behind them". On the binary map with the cloud sky (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy; nothing is
+# saved; levelstars 0; changes-data: our cloud picture is put in the data copy): the level's own view (picture 1), then Sky Map with
+# its ground inset by night (2, 3), then by day (4). RED before: by night the main view and the inset say "sky, clouds" (the 1999 rule:
+# stars or clouds). GREEN: "sky, stars and clouds" by night, and by day "sky, clouds" still. The control: proof-sky-night-stars-stock.txt
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');const to=p.join(process.argv[1],'graphics','AvPx','sky');fs.mkdirSync(to,{recursive:true});fs.copyFileSync(process.argv[2],p.join(to,'clouds.rim'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/planets-512/graphics/AvPx/sky/clouds.rim
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+resize-win 1800 720
+wait 2500
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+camera -27116 -8428 -22837 512
+camera-look -400 0
+wait 800
+state
+expect-field levelstars 0
+expect-field-has backdrop main sky, stars and clouds;
+picture 1
+click-bar Mode > Exit
+wait 1000
+state
+expect-screen Construction
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field-has backdrop inset sky, stars and clouds
+picture 2
+wait 3000
+picture 3
+wait 11000
+state
+expect-field-has backdrop inset sky, clouds
+picture 4

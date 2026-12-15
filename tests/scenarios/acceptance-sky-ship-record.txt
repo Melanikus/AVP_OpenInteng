@@ -1,0 +1,15 @@
+# A SHIP IN THE SKY'S RECORD (AVPXSHIP), 2026-12-14: a level with a star system and one ship round its first planet (made here) opens,
+# the game takes the ship (the state line's skyships), a save keeps the record byte for byte, and the saved level opens with it again
+# (acceptance-sky-ship-record-b.txt, which runs right after this file).
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipSky.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipSky.rif
+start-args {datadir}/avp_rifs/ShipSky.rif
+pictures on
+wait 1500
+state
+expect-field-has skyships 1 Testship round
+click-bar File > Save
+wait 2000
+expect-status ShipSky-edited.rif
+verify node -e "const fs=require('fs');const [a,b]=process.argv.slice(1).map(f=>fs.readFileSync(f));const cut=(x)=>{const i=x.indexOf('AVPXSHIP');return i<0?null:x.subarray(i,i+x.readInt32LE(i+8))};const p=cut(a),q=cut(b);process.exit(p&&q&&p.length>1000&&p.equals(q)?0:1)" {datadir}/avp_rifs/ShipSky.rif {exedir}AVP_OpenInteng\edited\ShipSky-edited.rif

@@ -1,0 +1,60 @@
+# THE STEPS of acceptance-all-stock-maps-save-refused.sh (2026-12-12): not a scenario of its own. It sits in its own folder, which run-shards never runs (only
+# tests/scenarios/*.txt). The script makes a game of its own in the shard (Derelict alone in avp_rifs, so a run that starts changes only the shard's copy),
+# opens acceptance-waypoint-mouse's Genshd1 as a double click opens it, and holds the hidden run's stand-in copy (the file a hidden run's Save
+# replaces: {docs}\AVP_OpenInteng\edited\Genshd1-edited.rif) open with read sharing only, from before the editor starts to the end. {game} is that game's
+# folder and {docs} the run's own Documents folder, written in by the script.
+# The edit is acceptance-all-stock-maps-save-first's: a waypoint made on the floor, then back to the AI modules, where All stock maps is.
+screen Waypoint
+start-args "{game}/openwith/Genshd1.rif" -documents "{docs}"
+pictures on
+state
+expect-field levelbytes 1781232
+
+# ---- a change not saved: a waypoint on the floor (acceptance-waypoint-mouse-delete's steps), then back to the AI modules (command 2: mode 0)
+wait 600
+click-view 0.5 0.95
+wait 400
+item 3
+wait 600
+click-view 0.5 0.95
+wait 400
+expect-status Waypoint 0 made on the floor
+item 2
+wait 600
+
+# ---- 1. Ok: the question (the change is marked, in both builds). Yes: the editor's own save writes its temporary file (the level's chunks unmarked from
+# then on), and its replace is refused, as the stand-in is held. Nothing runs, and the words say why. RED (06f199d4): the run starts here
+click-bar Alien auto waypoint > All stock maps
+wait 400
+expect-dialog All stock maps
+click-button Ok
+wait 300
+expect-dialog-kind form
+expect-dialog All stock maps
+click-button Yes
+wait 1500
+expect-no-dialog
+expect-status All stock maps: not started: your level was not saved
+expect-status could not be replaced
+expect-status-not All stock maps: level
+picture 1
+
+# ---- 2. Ok again: the save that was refused past its temporary file is still not saved, so the question again. RED (06f199d4): the run starts here
+click-bar Alien auto waypoint > All stock maps
+wait 400
+expect-dialog All stock maps
+click-button Ok
+wait 300
+expect-dialog-kind form
+expect-dialog All stock maps
+expect-field-has dialogbuttons Yes
+expect-field-has dialogbuttons Cancel
+expect-status-not All stock maps: level
+picture 2
+
+# ---- Cancel: nothing runs
+click-button Cancel
+wait 300
+expect-no-dialog
+expect-status All stock maps: nothing changed; every level is as it was
+expect-status-not All stock maps: level

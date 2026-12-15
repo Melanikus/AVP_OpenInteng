@@ -1,0 +1,131 @@
+# A proof (2026-12-08): SET PARENT (AvPx) ON AREA52'S TROLLEY, the editor's side (avpx_parents.h), for its SHOW. The map is a CUSTOM copy of
+# Area52 (editor-scene-maps/set-parent/SetParentTrolley.rif, made by the team's trolley-parent-map.js; it holds no AvPx link): Bag11 (#348,
+# ObjectID B30ABA3672C78300) is the trolley, a track object; Pboost3 (#575, B1A2A0A1BB81A700), 15 m from it, a smart gun pick-up; ChrLIB04 (#741,
+# CC52A40B57044900) a prop. A click takes the placed object whose PLACE (its pivot, the file's place times the level's scale 0.8) is nearest the pointer on the
+# screen, within 32 pixels: for Pboost3 and ChrLIB04 that is their box's centre (camera-orbit), for Bag11 it is 1.16 m under its box's centre, so the camera
+# is put level with its pivot (76842 10440 10320), 3 m in front of it. In Object Placement:
+#   1. a right click on empty space keeps the screen's own pop-up (Quick-create Lists): Set Parent is offered only on a placed object
+#   2. a right click on Pboost3: "Object: Pboost3", Set Parent (AvPx)..., the list of every track object of the level; Bag11 chosen: Pboost3 follows it
+#   3. the refusals in words: Bag11 itself (a track object can't follow another), the prop ChrLIB04 (not yet in AvPx)
+#   4. Pboost3 again: "Object: Pboost3, follows Bag11" offers Clear Parent; cleared; the copy saved and read back as the game reads it: no link
+#   5. Pick given up by the right button: nothing changed
+#   6. Pick: a left click on Bag11's pivot in the 3D view: Pboost3 follows Bag11 again; saved and read back: one link, Pboost3 follows Bag11
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# 1. empty space: the camera round Pboost3, a right click well away from the middle
+camera-orbit Pboost3 45 30 2500
+wait 600
+picture 1
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other
+key Esc
+wait 300
+expect-field-empty popup
+# 2. a right click on Pboost3 (mid-view), Set Parent (AvPx)..., Bag11 from the list
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Picked: object B1A2A0A1BB81A700
+expect-dialog Object: Pboost3
+expect-dialog-rows Quick-create Lists...|Set Parent (AvPx)...
+picture 2
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+expect-field-has dialogrows (Pick it in the 3D view)|
+expect-field-has dialogrows Bag11 #348
+picture 3
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status (a pick-up) follows
+expect-status in the level held, saved with Mode > Save or Mode > Exit
+picture 4
+# 3. the refusals: Bag11 itself (the camera level with its pivot, 3 m in front of it, looking along z)
+camera 76842 10440 7320 0
+camera-look 0 0
+wait 600
+picture 5
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Picked: object B30ABA3672C78300
+expect-dialog Object: Bag11
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-no-dialog
+expect-status a track object can't follow another
+# the prop ChrLIB04
+camera-orbit ChrLIB04 45 30 2500
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Picked: object CC52A40B57044900
+expect-dialog Object: ChrLIB04
+click-choice Set Parent (AvPx)...
+wait 500
+state
+expect-no-dialog
+expect-status not yet in AvPx
+picture 6
+# 4. Pboost3 again: it follows Bag11, so Clear Parent is offered; cleared, saved, read back: no link
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: Pboost3, follows Bag11
+expect-dialog-rows Clear Parent (AvPx)|Quick-create Lists...|Set Parent (AvPx)...
+picture 7
+click-choice Clear Parent (AvPx)
+wait 800
+state
+expect-no-dialog
+expect-status no longer follows
+expect-status in the level held, saved with Mode > Save or Mode > Exit
+save-copy
+verify verify_parents.exe {copy} 0
+# 5. Pick given up by the right button: nothing changed
+click-view 0.5 0.5 right
+wait 500
+expect-dialog Object: Pboost3
+click-choice Set Parent (AvPx)...
+wait 500
+click-choice (Pick it in the 3D view)
+wait 500
+state
+expect-no-dialog
+expect-status click the track object to follow
+click-view 0.5 0.5 right
+wait 500
+state
+expect-status Pick given up, nothing changed
+expect-no-dialog
+# 6. Pick: a left click on Bag11's pivot in the 3D view; saved, read back: one link
+click-view 0.5 0.5 right
+wait 500
+click-choice Set Parent (AvPx)...
+wait 500
+click-choice (Pick it in the 3D view)
+wait 500
+camera 76842 10440 7320 0
+camera-look 0 0
+wait 600
+click-view 0.5 0.5
+wait 800
+state
+expect-no-dialog
+expect-status (a pick-up) follows
+picture 8
+save-copy
+verify verify_parents.exe {copy} 1 Pboost3@Bag11

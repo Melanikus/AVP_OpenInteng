@@ -1,0 +1,100 @@
+# A proof (2026-12-09): the CONTROL for proof-picker-package-colony: his Colony and his shape_rifs, with NO Tools\shape_rifs (no package).
+# MEASURED 2026-12-09 on f07e3249: 317 tiles, 41 green, the 20 pickups first and green but secpass (group 1, no border). NOW the same, and secpass green:
+# the special pickup is on the closed list. RED on f07e3249.exe (secpass).
+#ini DataFolder={datadir}-pkn-game
+make-level node -e "const fs=require('fs');const [a,b,t]=process.argv.slice(1);fs.cpSync(a,b,{recursive:true,filter:s=>t==='tools'||!/[\\/]Tools([\\/]|$)/.test(s.slice(a.length))});console.log('copied '+a+' to '+b+(t==='tools'?' with':' without')+' Tools')" C:/Users/Melanikus/source/AvP-builds-excluded/picker-his-game {datadir}-pkn-game notools
+level {datadir}-pkn-game/avp_rifs/Genshd1.RIF
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+item 0x32
+expect-field-has picker open
+wait-field pickershown waiting 0 20000
+state
+picture 1
+expect-field-has pickertyped armour01~armour
+expect-field-has pickerorder 1:armour01|
+expect-field-has pickertyped flam01~ammo: flamethrower
+expect-field-has pickerorder 1:flam01|
+expect-field-has pickertyped grenade~weapon: grenade launcher
+expect-field-has pickerorder 1:grenade|
+expect-field-has pickertyped medbox01~health
+expect-field-has pickerorder 1:medbox01|
+expect-field-has pickertyped miniamo~ammo: minigun
+expect-field-has pickerorder 1:miniamo|
+expect-field-has pickertyped minigun~weapon: minigun
+expect-field-has pickerorder 1:minigun|
+expect-field-has pickertyped pboost~field charge
+expect-field-has pickerorder 1:pboost|
+expect-field-has pickertyped pistol~weapon: marine pistol
+expect-field-has pickerorder 1:pistol|
+expect-field-has pickertyped pulam~ammo: pulse rifle
+expect-field-has pickerorder 1:pulam|
+expect-field-has pickertyped pulse~weapon: pulse rifle
+expect-field-has pickerorder 1:pulse|
+expect-field-has pickertyped rocam01~ammo: SADAR
+expect-field-has pickerorder 1:rocam01|
+expect-field-has pickertyped sadar~weapon: SADAR
+expect-field-has pickerorder 1:sadar|
+expect-field-has pickertyped skeeter~weapon: frisbee launcher
+expect-field-has pickerorder 1:skeeter|
+expect-field-has pickertyped smart~weapon: smartgun
+expect-field-has pickerorder 1:smart|
+expect-field-has pickertyped smrtam01~ammo: smartgun
+expect-field-has pickerorder 1:smrtam01|
+expect-field-has pickertyped secpass~special pickup
+expect-field-has pickerorder 1:secpass|
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+key PageDown
+wait 200
+wait-field pickershown waiting 0 10000
+state
+picture 2

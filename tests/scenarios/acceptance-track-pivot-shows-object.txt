@@ -1,0 +1,46 @@
+# ACCEPTANCE (red first): Track Editing's Edit Pivot Point shows THE OBJECT ITSELF in its three views, so a pivot can be placed against it. His report 2026-12-12:
+# "Edit pivot switches to 4 view and I see nothing on the other 3 views". inteng's pivot edit (FUN_004f3770, command 0x51d) hides every object of the level, then shows the
+# track editor's copy of the object (FUN_004eff90's preview, made from the object's own shape) at 0,0,0, unturned, with the three views scaled to the object's size. Ours drew
+# only the track's orange crosses and the cursor there: the views were black round them. RED on 62bf7130: no green in any of the three views.
+# This checks the PICTURE, not a flag: in each of the three views (the 3D view's picture is 1008 by 729; inteng's 640 by 480 quarters over it: top left the top view, top right
+# the side view, bottom left the front view, bottom right the 3D view) at least 0.001 of the pixels is the object's green, 00ff00 (RED: 0.0000 in each; the fix: 0.0070,
+# 0.0020 and 0.0049, the side view being the switch plate's two sloped faces seen edge on). The views are sized to the object, as inteng's are, so a track that runs
+# farther than the object (switch 1's) is cut off at each view's edge.
+# His path: kens-co-op (opened as by a double click, read-only), switch 1 (its own track), Edit Track, the pop-up's Edit Section End Position (page 3), then its Edit Pivot Point.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+expect-status Selected: switch 1
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+
+# ---- page 3: Edit Section End Position, then its Edit Pivot Point
+click-win 504 322 right
+click-popup 1
+wait 300
+expect-hierarchy-text Track Edit : Edit Section End
+click-win 504 322 right
+expect-popup-rows Edit Pivot Point|Add Section|Jump To Start|Next Section|Previous Section|Finish End Pos Edit
+click-popup 1
+wait 400
+state
+picture 1
+
+# ---- the object's green in each of the three views (a few pixels in from the middle lines)
+expect-colour picture 4 4 496 356 00ff00 0.001 24
+expect-colour picture 508 4 496 356 00ff00 0.001 24
+expect-colour picture 4 369 496 356 00ff00 0.001 24
+
+# ---- Stop Pivot Edit: back to page 3
+click-win 504 322 right
+expect-popup-rows Move Pivot To Centre|Stop Pivot Edit
+click-popup 2
+wait 400
+expect-hierarchy-text Track Edit : Edit Section End

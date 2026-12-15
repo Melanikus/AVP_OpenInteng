@@ -138,10 +138,12 @@ const char kIntengLightHelpStatesText[] =
 	"have had their intensities updated (press U).  It only needs to be done at the end\n"
 	"before the RIF is put in the game.";
 
-// Object Placement's Keys (0x53, FUN_004d9af0: FUN_004724f0 over the string at 0x5e853c, read from inteng.exe's bytes)
+// Object Placement's Keys (0x53, FUN_004d9af0: FUN_004724f0 over the string at 0x5e853c, read from inteng.exe's bytes). ONE LINE IS NOT INTENG'S:
+// inteng's "F Fly selected object" says J here, the key this editor flies an object with (editor_main.cpp kFlyKey; F flips a slide), so the help
+// names the key that does it
 const char kIntengPlacementKeysText[] =
 	"Backspace\tDeselect object\nT\t\tTurn text on and off\nS\t\tToggle split screen mode\nD\t\tCentre view on object (split screen mode)\nE\t\tEdit selected object\n"
-	"P\t\tCreate Duplicate of selected object (not while editing track)\nF\t\tFly selected object\nV\t\tSnap object to vertex\nQ\t\tSet particle generator parent\n\n"
+	"P\t\tCreate Duplicate of selected object (not while editing track)\nJ\t\tFly selected object\nV\t\tSnap object to vertex\nQ\t\tSet particle generator parent\n\n"
 	"Tab\t\tEnter Strategy Mode\n7/8\t\tShow as polygons/wireframe respectively\n\n\t\t\tFollowing work while flying an object\n\n"
 	"L\t\tToggle collisions\nR\t\tToggle camera link to object\nShift+R\t\tCamera link to object , with camera at centre of object\nHold C\t\t Move camera relative to object (while camera linked)\n"
 	"X\t\tToggle movement relative to axes \nB\t\tToggle bounding box increase\n\n\t\t\tFollowing work while editing track positions\n\n"

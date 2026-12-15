@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+#include "click_mode.h"
 #include "editor_shared.h"
 #include "gizmo.h"
 #include "level_file.h"
@@ -90,7 +91,8 @@ namespace
 
 		return OnWaypointScreen() && waypointMode.Mode() == 1 && waypointMode.AlienList() && current >= 0 && (size_t)current < waypointMode.List().size() &&
 			!PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() && promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 &&
-			!rotationPickWaiting && !moveRelWaiting;
+			!rotationPickWaiting && !moveRelWaiting && !setParentPicking &&
+			!host::ClickMode_Waiting();   // nor while Set Parent's Pick or a click-mode's wait waits for its click (added 2026-12-12; gizmo_screen.cpp Usable)
 	}
 
 	void GiveUp()

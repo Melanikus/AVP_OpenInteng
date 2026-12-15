@@ -16,7 +16,9 @@
 //     (Dietrich's review MUST); a number with no file is text only; nothing counted as stock; a kept film read again for its write, and refused once
 //     its bytes changed;
 //  5. a screen film in the data folder (FMVs\triggered_plot.smk): a WARNING, and it is NOT exported;
-//  6. a film that can't be read as a plain file (a folder of that name): the gathering stops, naming it.
+//  6. a film that can't be read as a plain file (a folder of that name): the gathering stops, naming it;
+//  7. a data folder whose name has a letter outside ASCII (a c-cedilla), held as ANSI text as the editor holds a player's game folder: the film and the
+//     screen film are found there, and the film read again, as in a plain folder (tests/host_ansi_paths_test.cpp is the code page's own test).
 // (Rebellion's own bytes, left out and counted, are the acceptance's to show: their bytes are only in the game's own folder.)
 
 #include <stdio.h>
@@ -291,6 +293,64 @@ int main(int argc, char **argv)
 
 	Check(stopped && why.find(model::MessageFmvName(without3)) != std::string::npos, "a folder named as a film stops the gathering, naming it: " + why);
 	RemoveDirectoryA(folderFilm.c_str());
+
+	// ---- 7. A DATA FOLDER WHOSE NAME HAS A LETTER OUTSIDE ASCII (a c-cedilla), as a player's game folder can have (a Steam library they named). The
+	// editor holds that name as ANSI text in the machine's code page, so the films are looked for, and read, under that text: each read has to take it in
+	// the code page it was made in. Written for a code page where a c-cedilla is one byte that isn't UTF-8 (1252: Western and Brazilian Windows); on any
+	// other the first check says so and fails, as a test that can't test is a failed one
+	{
+		wchar_t hereWide[MAX_PATH] = L"";
+		DWORD const hereWideLength = GetCurrentDirectoryW(MAX_PATH, hereWide);
+		std::wstring const dataWide = std::wstring(hereWide, hereWideLength < MAX_PATH ? hereWideLength : 0) + L"\\export_films_test_\u00e7_" +
+			std::to_wstring(GetCurrentProcessId());
+		std::string accented;   // the folder's name as the editor holds it: ANSI text
+		BOOL lost = FALSE;
+		int const letters = hereWideLength > 0 && hereWideLength < MAX_PATH ?
+			WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, dataWide.c_str(), -1, nullptr, 0, nullptr, &lost) : 0;
+
+		if (letters > 1 && !lost)
+		{
+			accented.resize((size_t)letters);
+			WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, dataWide.c_str(), -1, &accented[0], letters, nullptr, &lost);
+			accented.resize((size_t)letters - 1);
+		}
+
+		bool const oneByte = !lost && !accented.empty() && GetACP() != CP_UTF8 &&
+			std::any_of(accented.begin(), accented.end(), [](char c) { return (unsigned char)c >= 0x80; });
+
+		Check(oneByte, "this machine's ANSI code page (" + std::to_string(GetACP()) + ") holds a c-cedilla as one byte that isn't UTF-8, as this case needs");
+
+		std::string const film = "FMVs\\" + model::MessageFmvName(without);
+		std::wstring const fmvsWide = dataWide + L"\\FMVs";
+		std::wstring const filmWide = dataWide + L"\\" + std::wstring(film.begin(), film.end());   // (the film's name is plain ASCII)
+		std::wstring const screenWide = fmvsWide + L"\\triggered_plot.smk";
+		bool const made = oneByte && CreateDirectoryW(dataWide.c_str(), NULL) && CreateDirectoryW(fmvsWide.c_str(), NULL) &&
+			PutTestFile(accented + "\\" + film, SmackerBytes('c')) && PutTestFile(accented + "\\FMVs\\triggered_plot.smk", "a screen film");
+
+		Check(made, "a data folder with a c-cedilla in its name, holding a film of the mapper's (" + film + ") and a screen film in its FMVs");
+
+		host::ExportFilms accentedFilms;
+
+		why.clear();
+
+		bool const gatheredThere = made && host::ExportFilms_Gather(level.Level(), accented, &accentedFilms, &why);
+
+		Check(gatheredThere && accentedFilms.own.size() == 1 && accentedFilms.own[0].path == film && accentedFilms.own[0].size == SmackerBytes('c').size(),
+		      "there, the film is found as the level's own, as in a plain folder (" + why + ")");
+		Check(gatheredThere && accentedFilms.screenFilms == 1 && AnyHolds(accentedFilms.warnings, "FMVs\\triggered_plot.smk"),
+		      "and the screen film is seen there, with its warning");
+
+		std::vector<uint8_t> accentedBytes;
+
+		why.clear();
+		Check(accentedFilms.own.size() == 1 && host::ExportFilms_Read(accentedFilms.own[0], &accentedBytes, &why) && accentedBytes.size() == SmackerBytes('c').size(),
+		      "and it is read again whole for its write (" + why + ")");
+
+		DeleteFileW(filmWide.c_str());
+		DeleteFileW(screenWide.c_str());
+		RemoveDirectoryW(fmvsWide.c_str());
+		RemoveDirectoryW(dataWide.c_str());
+	}
 
 	for (std::string const &one : files)
 	{

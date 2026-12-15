@@ -34,6 +34,7 @@ item 0x14
 expect-status Doors closed
 item 0xc
 expect-status Intensities saved for the game
+expect-status ; Mode > Exit writes it to a file
 picture 203
 save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_light/verify_light.exe {orig} {copy} 62

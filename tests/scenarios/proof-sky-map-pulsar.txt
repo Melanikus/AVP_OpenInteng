@@ -1,0 +1,30 @@
+# A proof (2026-12-08): what Sky Map's ground inset shows on the far black hole and pulsar map (HolePulsarFarColonyRoof.rif, sha256 2680329a..., a frozen copy; the pulsar is named only by the game's -dev launch words, which the editor doesn't take), with the editor's avpx at
+# avpx_main ebdde7b0 merged (the eclipse as one pass, the pulsar, the black hole): the clock back at the system's start and held (Home), the inset
+# on the body it opens on (the widest star above the horizon), then the next bodies (F6). Pictures: a look, for the eyes. And THE SUN'S LABEL: this
+# map's own sun (AVPXSUNS, a black hole) asks for the game's big caption of the star and the air, which e96ad893 painted across the top of the editor's
+# window over Sky Map's text; the editor never shows it (SunLight_NeverShowLabel, as it starts), so sunlabel (what the game's drawing reads, SunLight_Label) is off throughout.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+state
+expect-field sunlabel off
+key Home
+wait 1000
+state
+expect-field-has groundinset on, box
+expect-field sunlabel off
+picture 1
+key F6
+wait 1000
+state
+picture 2
+key F6
+wait 1000
+state
+picture 3

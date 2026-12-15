@@ -85,6 +85,8 @@ namespace host
 		Object,          // it hit an object the level file names
 		NotInTheFile,    // it hit something the game made itself (the player, a body, a spark), which the level file doesn't name
 		NumberRefused,   // it hit a module whose number isn't one the game's module list has
+		IdShared,        // it hit an object whose ID another object of the level has too, so which one it is can't be told from the game's block (object_key.h);
+		                 // added 2026-12-14 for the AvP port
 	};
 
 	struct PickReport

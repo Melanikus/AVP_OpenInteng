@@ -30,6 +30,7 @@
 #include <utility>
 #include <vector>
 
+#include "avpx_only_notice.h"   // #161: Carries riders (AvPx)'s notice, the first time it is ticked in a run
 #include "inteng_menus.h"
 #include "level_file.h"
 #include "field_descriptor_from_model.h"
@@ -557,9 +558,23 @@ static void TrackEditApply(host::TrackAction const &a)
 				}
 			}
 
-			promptFor = kPromptTrackFlags;
-			promptText = typed.empty() ? std::string("0") : typed;
-			RunThePrompt();
+			auto const apply = [typed]()
+			{
+				promptFor = kPromptTrackFlags;
+				promptText = typed.empty() ? std::string("0") : typed;
+				RunThePrompt();
+			};
+
+			// #161 (avpx_only_notice.h): Ok with "Carries riders (AvPx)" ticked shows its AvPx-only notice first, the first time in this run, and the flags
+			// are written when it is closed (one window at a time: the notice can't open over this one)
+			if (typed.find('R') != std::string::npos)
+			{
+				host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::CarriesRiders, apply);
+			}
+			else
+			{
+				apply();
+			}
 		});
 	}
 	else if (a.prompt == host::TrackPrompt::Sound)

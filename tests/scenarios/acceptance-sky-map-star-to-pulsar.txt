@@ -1,0 +1,57 @@
+# A STAR MADE A PULSAR IN ITS SETTINGS: ON A ONE-STAR SYSTEM, TAKEN AS THE SUN (2026-12-14). The report, on the proof in the Tools build
+# (82bbd294): "selecting star type to pulsar doesn't do anything, when I reopen it is back to whatever I had before"; his steps: Settings on
+# a star, Type PULSAR, Ok, then Settings on the same star again, in the same session. His level as he saved it (XTRANDED, sha256 da5959d2...):
+# one star, STAR 1, the system's sun, with PLANET 2 (home), PLANET 3 and its MOON 4. Measured on 82bbd294: the Ok was refused by the game's
+# reader ("it has no star or black hole": the game lights a map from a star or a black hole, never a pulsar alone), said only on the status
+# line; the form on reopen read the record right (G, OUR SUN).
+# Then (2026-12-14, on 6b253ad6) the Ok was refused in a MESSAGE BOX, until the game could take a lone pulsar as the sun. Now it can (avpx
+# star_system.h SunOf: no daylight, its beams flashing the air as they sweep the home; proof-sky-map-lone-pulsar.txt), so the reported steps make it one:
+# 1. STAR 1 selected (a double click, since 39603d59), right-click, Settings, Type PULSAR, Ok: taken, no box; STAR 1's ball is a pulsar's (skyballs kind 3).
+# 2. Settings again shows PULSAR: what was picked is what is found.
+# A pulsar on a map with another star or a black hole is still made by the same form: proof-sky-map-star-edit-pulsar.txt.
+# RED on the proof fc3e65ce (the message box, nothing changed).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field-has starmarks 0 892 340
+double-view 0.5 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+expect-dialog-kind form
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 300
+state
+click-button Ok
+wait 900
+state
+expect-no-dialog
+expect-status STAR 1: G, OUR SUN to PULSAR
+picture 1
+expect-field-has skyballs ; 0 3
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+expect-field-has dialogcombos PULSAR
+click-button Cancel
+wait 400
+state
+expect-no-dialog

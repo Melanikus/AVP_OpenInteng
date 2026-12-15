@@ -312,6 +312,32 @@ static void TestOwnSaveFolder()
 	Check(allRefused, "and that rule refuses, as a DataFolder, data, C:data, \\\\server\\x, //server/x, \\\\.\\pipe\\x, \\\\?\\C:\\x, C:\\x\\..\\y and C:\\x:y (Apone's cold read, F1)");
 }
 
+// THE WINDS GO WITH THE LEVEL (added 2026-12-14): the Sky Map wind is held by the body's number while the editor runs (star_air.h), so every way a level goes or
+// comes in must let it go. A level goes only through CloseTheLevel (its LevelView_Close is the only one in editor_main.cpp), and comes in only through OpenTheLevel
+// (the test above: LevelView_Open once, inside it), so both forget the winds. (editor_main.cpp holds no File > Open or recent list: the level is the one the editor
+// is started with, and All stock maps', the shapes' and the harness's reopen all close and open through those two.)
+static std::string FunctionBody(std::string const &text, const char *head)
+{
+	size_t const at = text.find(head);
+	size_t const end = at == std::string::npos ? std::string::npos : text.find("\n}\n", at);
+
+	return end == std::string::npos ? std::string() : text.substr(at, end - at);
+}
+
+static void TestTheWindsGoWithTheLevel()
+{
+	std::string const start = FileText("src/host/editor_main.cpp");
+	std::string const closer = FunctionBody(start, "static void CloseTheLevel(bool programEnd, long pictureAfter)");
+	std::string const opener = FunctionBody(start, "static bool OpenTheLevel(char const *levelName");
+	size_t const closeAt = start.find("LevelView_Close();");
+
+	Check(!closer.empty() && closeAt != std::string::npos && start.find("LevelView_Close();", closeAt + 1) == std::string::npos && closer.find("LevelView_Close();") != std::string::npos,
+		"a level is let go only in CloseTheLevel (LevelView_Close once in editor_main.cpp, inside it)");
+	Check(closer.find("host::StarAir_ForgetWinds();") != std::string::npos, "and CloseTheLevel forgets the Sky Map winds, which were set on that level's bodies");
+	Check(!opener.empty() && opener.find("host::StarAir_ForgetWinds();") != std::string::npos && ComesBefore(opener, "host::StarAir_ForgetWinds();", "LevelView_Open("),
+		"and OpenTheLevel forgets them before the level comes in, a refused open included (CloseTheLevel ran first, and it holds no level then)");
+}
+
 int main()
 {
 	TestOneEditor();
@@ -320,6 +346,7 @@ int main()
 	TestTheProject();
 	TestDirect3DReason();
 	TestOwnSaveFolder();
+	TestTheWindsGoWithTheLevel();
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");
 	return checksFailed ? 1 : 0;

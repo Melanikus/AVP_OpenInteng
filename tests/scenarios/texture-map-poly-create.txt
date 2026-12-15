@@ -11,6 +11,7 @@ item 0x46
 expect-screen Texture Map
 item 0xfd
 expect-status selecting Vertex
+expect-status then Misc > Poly edit: Create poly)
 click-view 0.1528 0.7654
 expect-status Vertex: corner taken
 click-view 0.2292 0.3814

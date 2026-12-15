@@ -10,6 +10,7 @@
 #include "chunk_object.hpp"   // Object_Chunk
 #include "chunk_shape.hpp"    // Shape_Chunk, Shape_Merge_Data_Chunk
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "object_key.h"       // a row's key: the object's ID, or the editor's own key when its ID is 0 or another object's too
 
 namespace host
 {
@@ -101,6 +102,8 @@ namespace host
 				}
 			}
 
+			ObjectKeys const keys(level);
+
 			for (size_t at = 0; at < objects.size() && rows->size() < kPolyCountRowsMost; at++)
 			{
 				Object_Chunk *const object = objects[at];
@@ -113,7 +116,7 @@ namespace host
 
 				PolyCountRow row;
 
-				memcpy(row.id, &object->object_data.ID, sizeof(row.id));
+				keys.KeyOf(object, row.id);
 
 				size_t length = 0;
 

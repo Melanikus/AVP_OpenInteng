@@ -8,10 +8,12 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <array>
 #include <string>
 #include <vector>
 
 #include "field_model.h"
+#include "object_key.h"
 #include "strategy_views.h"
 
 using host::StrategyViewClick;
@@ -261,7 +263,7 @@ int main()
 		flagEffects[0].point = 0;
 		flagEffects[0].pad = 0;
 		flagEffects[0].targets.resize(1);
-		flagEffects[0].targets[0].id = { 1, 2, 3, 4, 5, 6, 7, 8 };
+		flagEffects[0].targets[0].id = { 1, 2, 3, 4, 5, 6, 7, 0 };   // an ID's eighth byte is 0, as every ID the game makes (object_key.h)
 		flagEffects[0].targets[0].request = 1;
 		flagEffects[0].targets[0].direction = 3;
 		Check(host::StrategyView_TrackWith(New(76), flagEffects, &hierarchy), "a Hierarchy Object with flag 0's effect: one target, on, both directions");
@@ -501,6 +503,7 @@ int main()
 		for (size_t i = 0; i < three.size(); i++)
 		{
 			three[i].id.fill((uint8_t)(0x11 * (i + 1)));
+			three[i].id[7] = 0;   // an ID's eighth byte is 0, as every ID the game makes (object_key.h)
 			three[i].request = (uint32_t)i;
 		}
 
@@ -548,8 +551,10 @@ int main()
 		std::vector<host::MissionTarget> two(2);
 
 		two[0].id.fill(0x11);
+		two[0].id[7] = 0;   // an ID's eighth byte is 0, as every ID the game makes (object_key.h)
 		two[0].word = 3;   // make visible (1) and make possible (2)
 		two[1].id.fill(0x22);
+		two[1].id[7] = 0;
 		two[1].word = 1;   // make visible only
 
 		std::vector<uint8_t> mission, again;
@@ -557,7 +562,7 @@ int main()
 
 		Check(empty.size() >= 44 && host::StrategyView_MissionTargets(empty, &back) && back.empty(), "a new 70 is made, with no alteration targets");
 		Check(host::StrategyView_WithMissionTargets(empty, two, &mission) && mission.size() == empty.size() + 24, "two targets written into it: 24 bytes more");
-		Check(host::StrategyView_MissionTargets(mission, &back) && back.size() == 2 && back[0].id[7] == 0x11 && back[0].word == 3 && back[1].id[0] == 0x22 && back[1].word == 1,
+		Check(host::StrategyView_MissionTargets(mission, &back) && back.size() == 2 && back[0].id[6] == 0x11 && back[0].word == 3 && back[1].id[0] == 0x22 && back[1].word == 1,
 		      "and read back in order, with their words");
 		Check(mission.size() >= 68 && std::vector<uint8_t>(mission.begin() + 68, mission.end()) == std::vector<uint8_t>(empty.begin() + 44, empty.end()),
 		      "the bytes after the list (the request targets and the pads) kept as they were");
@@ -572,6 +577,64 @@ int main()
 		Put32(&hostile, 40, 1000000);
 		Check(!host::StrategyView_WithMissionTargets(hostile, two, &untouched) && untouched.size() == 3, "a count the bytes do not hold (hostile): refused, nothing written");
 		Check(!host::StrategyView_WithMissionTargets(mission, std::vector<host::MissionTarget>(4097), &untouched) && untouched.size() == 3, "more than 4096 targets: refused, nothing written");
+	}
+
+	// AN EDITOR KEY NEVER GOES INTO A FILE (object_key.h; added 2026-12-14 for the AvP port). An editor key's eighth byte is set, which no ID the game makes has (the
+	// chunk library's Object_Chunk::CalculateID, chunk_object.cpp line 425 at the avpx pin fa5bdb6c: buffer[7]=0). Each writer of IDs refuses one, says why and writes
+	// nothing: each check is red without its own writer's refusal. The same list with an ID in the key's place is written (the control: the refusal is the key's).
+	puts("an editor key is never written: each writer of IDs refuses it, with the words, and writes nothing:");
+	{
+		std::array<uint8_t, 8> key, id;
+
+		key.fill(0x11);
+		key[7] = 0x80;
+		id = key;
+		id[7] = 0;
+
+		std::vector<uint8_t> const keep = { 1, 2, 3 };
+		auto const refused = [&keep](bool written, std::vector<uint8_t> const &out, char const *why)
+		{
+			return !written && out == keep && why && strcmp(why, host::kObjectKeyNotInAFile) == 0;
+		};
+
+		std::vector<uint8_t> out = keep;
+		char const *why = nullptr;
+		bool written = false;   // each writer is called on its own line first: the order a call's arguments are worked out in is not set
+
+		written = host::StrategyView_WithLinks(61, New(61), { key }, &out, &why);
+		Check(refused(written, out, why), "61's Links (StrategyView_WithLinks): refused, with the words");
+		Check(host::StrategyView_WithLinks(61, New(61), { id }, &out, &why) && why == nullptr, "and written with an ID");
+
+		std::vector<host::TrackEffect> effects(1);
+
+		effects[0].targets.resize(1);
+		effects[0].targets[0].id = key;
+		out = keep;
+		written = host::StrategyView_TrackWith(New(76), effects, &out, &why);
+		Check(refused(written, out, why), "a track's effect targets (StrategyView_TrackWith): refused, with the words");
+		effects[0].targets[0].id = id;
+		Check(host::StrategyView_TrackWith(New(76), effects, &out, &why) && why == nullptr, "and written with an ID");
+
+		std::vector<host::MultiTarget> targets = { { key, 1u } };
+
+		out = keep;
+		written = host::StrategyView_MultiWith(New(66), targets, &out, &why);
+		Check(refused(written, out, why), "66's targets (StrategyView_MultiWith): refused, with the words");
+		targets[0].id = id;
+		Check(host::StrategyView_MultiWith(New(66), targets, &out, &why) && why == nullptr, "and written with an ID");
+
+		std::vector<host::MissionTarget> alterations = { { key, 1 } };
+
+		out = keep;
+		written = host::StrategyView_WithMissionTargets(New(70), alterations, &out, &why);
+		Check(refused(written, out, why), "70's alteration targets (StrategyView_WithMissionTargets): refused, with the words");
+		alterations[0].id = id;
+		Check(host::StrategyView_WithMissionTargets(New(70), alterations, &out, &why) && why == nullptr, "and written with an ID");
+
+		out = keep;
+		written = host::StrategyView_LiftWith(New(51), 24, { key }, &out, &why);
+		Check(refused(written, out, why), "a lift's positions (StrategyView_LiftWith): refused, with the words");
+		Check(host::StrategyView_LiftWith(New(51), 24, { id }, &out, &why) && why == nullptr && out.size() == New(51).size() + 8, "and written with an ID: 8 bytes more");
 	}
 
 	if (checksFailed)

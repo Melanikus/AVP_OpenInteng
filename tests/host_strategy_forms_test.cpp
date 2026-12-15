@@ -152,8 +152,10 @@ static void ObjectsRows()
 
 		entries.resize(2);
 		entries[0].id.fill(0x11);
+		entries[0].id[7] = 0;   // an ID's eighth byte is 0, as every ID the game makes (object_key.h)
 		entries[0].word = 3u;
 		entries[1].id.fill(0x22);
+		entries[1].id[7] = 0;
 		entries[1].word = 1u;
 		Check(list.writeList(fresh, entries, &written) && written.size() == fresh.size() + 24 && list.readList(written, &back) && back.size() == 2 && back[0].word == 3u &&
 		      back[1].id[0] == 0x22 && back[1].word == 1u, "two entries written and read back in order, with their words");
@@ -309,7 +311,7 @@ int main()
 
 		host::StrategyFormEntry one;
 
-		one.id = { 1, 2, 3, 4, 5, 6, 7, 8 };
+		one.id = { 1, 2, 3, 4, 5, 6, 7, 0 };   // an ID's eighth byte is 0, as every ID the game makes (object_key.h)
 		one.word = 1;
 		entries = { one, one };
 		entries[1].word = 0;
@@ -387,7 +389,7 @@ int main()
 
 		host::StrategyFormEntry two, one, twoAgain, target;
 
-		target.id = { 1, 2, 3, 4, 5, 6, 7, 8 };
+		target.id = { 1, 2, 3, 4, 5, 6, 7, 0 };   // an ID's eighth byte is 0, as every ID the game makes (object_key.h)
 		target.word = 1;
 		target.choice = 7;
 		two.word = 2;

@@ -20,6 +20,7 @@
 #include "chunk_object.hpp"   // Object_Chunk
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 #include "level_file.h"       // OpenLevelFile: BuildLevel
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too (ObjectOfKey)
 
 namespace host
 {
@@ -134,7 +135,8 @@ namespace host
 			return chunk;
 		}
 
-		// The name of the object the level holds under that ID (the library's own), or false
+		// The name of the object the level holds under that ID (the library's own), or false. An editor key is no object's ID, so it finds none here
+		// (ObjectOfKey, below, takes either)
 		inline bool NameOfObject(File_Chunk *level, uint8_t const *id, std::string *name)
 		{
 			List<Object_Chunk *> found;
@@ -214,6 +216,103 @@ namespace host
 					byName->insert(std::make_pair(name, i));
 				}
 			}
+		}
+
+		// WHICH OBJECT A KEY NAMES (added 2026-12-14 for the AvP port), asked before the bytes are walked. An editor key (object_key.h): the number,
+		// kind and name of the one object it stands for now. An ID: the name of the first object with it (NameOfObject). False: the level has no
+		// such object now. NameOfObject alone never takes an editor key: a name two objects share would give the first of them, not the one meant.
+		struct KeyedObject
+		{
+			bool byIdentity = false;
+			ObjectKeyIdentity identity;
+			std::string name;
+		};
+
+		inline bool ObjectOfKey(File_Chunk *level, uint8_t const *key, KeyedObject *object)
+		{
+			if (ObjectKey_IsEditorKey(key))
+			{
+				object->byIdentity = true;
+				return ObjectKey_IdentityOf(ObjectKey_Find(level, key, nullptr), &object->identity);
+			}
+
+			object->byIdentity = false;
+			return NameOfObject(level, key, &object->name);
+		}
+
+		// The RBOBJECTs of the bytes walked, held the two ways a key finds one (ChunkOfObject): by the name each header holds, and each header's bytes
+		struct HeaderOf
+		{
+			size_t objectAt;   // the RBOBJECT's place among the top chunks
+			Span payload;      // its OBJHEAD1's bytes after the heading
+		};
+
+		struct ObjectChunks
+		{
+			std::map<std::string, size_t> byName;
+			std::vector<HeaderOf> headers;
+		};
+
+		inline void ObjectChunksOf(Bytes const &image, std::vector<Span> const &top, ObjectChunks *chunks)
+		{
+			ObjectsByName(image, top, &chunks->byName);
+
+			for (size_t i = 0; i < top.size(); i++)
+			{
+				std::vector<Span> inside;
+
+				if (!NameIs(image, top[i].at, "RBOBJECT") || !Children(image, top[i].at + kHeadingBytes, top[i].at + top[i].size, &inside))
+				{
+					continue;
+				}
+
+				size_t const head = FirstNamed(image, inside, "OBJHEAD1");
+
+				if (head != inside.size())
+				{
+					HeaderOf const one = { i, { inside[head].at + kHeadingBytes, inside[head].size - kHeadingBytes } };   // Children: a size is never under a heading
+
+					chunks->headers.push_back(one);
+				}
+			}
+		}
+
+		// The place among the top chunks of the RBOBJECT a key names (ObjectOfKey). By identity: the one RBOBJECT whose header holds that number, kind
+		// and name (none, or more than one: false, so nothing is changed). By name: the first RBOBJECT with it (the library makes an object's ID from the
+		// level's name and the object's, chunk_object.cpp CalculateID, so an ID no other object has goes with a name no other object has).
+		inline bool ChunkOfObject(KeyedObject const &object, Bytes const &image, ObjectChunks const &chunks, size_t *objectAt)
+		{
+			if (!object.byIdentity)
+			{
+				auto const found = chunks.byName.find(object.name);
+
+				if (found == chunks.byName.end())
+				{
+					return false;
+				}
+
+				*objectAt = found->second;
+				return true;
+			}
+
+			size_t matched = 0, at = 0;
+
+			for (HeaderOf const &one : chunks.headers)
+			{
+				if (ObjectKey_HeaderIs((uint8_t const *)image.data() + one.payload.at, one.payload.size, object.identity))
+				{
+					matched++;
+					at = one.objectAt;
+				}
+			}
+
+			if (matched != 1)
+			{
+				return false;
+			}
+
+			*objectAt = at;
+			return true;
 		}
 	}
 }

@@ -8,6 +8,8 @@
 #include <exception>
 #include <string>
 
+#include "object_key.h"   // ObjectKey_MayGoInAFile, kObjectKeyNotInAFile (inline: nothing more to link)
+
 namespace host
 {
 	namespace
@@ -171,6 +173,12 @@ namespace host
 				break;
 
 			case EditWhat::Object:
+				// AN EDITOR KEY NEVER GOES INTO A FILE (object_key.h; added 2026-12-14 for the AvP port): refused with its words, nothing written
+				if (!ObjectKey_MayGoInAFile(edit.first, edit.second))
+				{
+					return Refused(why, kObjectKeyNotInAFile, NoReasonWords);
+				}
+
 				taken = model::SetFieldObject(*found, *field, bytes.data(), bytes.size(), edit.first, edit.second);
 				reason = ObjectRefusedWords;
 				break;
@@ -238,6 +246,12 @@ namespace host
 				break;
 
 			case EditWhat::Object:
+				// never an editor key into a file, as above
+				if (!ObjectKey_MayGoInAFile(edit.first, edit.second))
+				{
+					return Refused(why, kObjectKeyNotInAFile, NoReasonWords);
+				}
+
 				taken = model::SetChunkFieldObject(kind, *field, bytes.data(), bytes.size(), edit.first, edit.second);
 				reason = ObjectRefusedWords;
 				break;

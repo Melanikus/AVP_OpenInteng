@@ -26,6 +26,7 @@ namespace host
 	uint32_t const kMenuBlueColour = 0xFF0000FFu;
 	uint32_t const kMenuPointedColour = 0xFFFF7F00u;
 	uint32_t const kMenuOnColour = 0xFFFFFF00u;
+	uint32_t const kMenuOffColour = 0xFF808080u;   // GREY the words of an item that is off, where a caller asks for it (ours, 2026-12-14: Sky Map's right-click pop-up)
 
 	// The room between an item's words and its keys, in pixels
 	int32_t const kMenuKeysGap = 16;
@@ -51,7 +52,8 @@ namespace host
 
 	// What the bar shows this frame: every title's line, in its box; and with a menu open, the band behind its title, its drop-down's
 	// background, the band behind its lit item, and each shown item's words at the left of its row and its keys at the right. Gives back
-	// how many lines and boxes it wrote, never more than the room given.
+	// how many lines and boxes it wrote, never more than the room given. greyOff: an item that is off (MenuBar::SetEnabled) has GREY words
+	// (kMenuOffColour); false keeps them white, as every bar drew them before 2026-12-14
 	void MenuPaint_Plan(const ui::MenuBar &bar, const ui::Menu *menus, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *lines,
-		size_t mostLines, size_t *lineCount, PaintBox *boxes, size_t mostBoxes, size_t *boxCount);
+		size_t mostLines, size_t *lineCount, PaintBox *boxes, size_t mostBoxes, size_t *boxCount, bool greyOff = false);
 }

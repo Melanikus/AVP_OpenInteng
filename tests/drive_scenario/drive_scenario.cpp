@@ -13,6 +13,17 @@
 // is written and it gives back 24 (run-shards tries again later); a touch during the run is a FAILED check.
 //    or: drive_scenario.exe --idle-ms: prints "idle <ms>", how long ago the machine was last touched (run-shards asks it during a run); starts nothing
 //
+// TRAPS FOR THE NEXT SCENE WRITER (2026-12-14; each one cost a red run). The scene that hit it is in brackets.
+//   - a camera turn T looks at bearing 360 - T * 360 / 4096: turn 0 is north (+z), 3072 is east (+x, bearing 90), 1024 is west (the looks out of the Sulaco's
+//     front window; proof-sky-glass-over-sun).
+//   - on Sky Map one click turns the ground view to a body and a double click (click-win ... twice, or double-view) selects it, since 2026-12-14
+//     (proof-sky-map-select).
+//   - the test-only fly camera (camera, camera-look) draws the system at its true scale, and a grip's place is rounded to a whole millimetre of the world, where a
+//     small moon is about 1 mm across: a grip drag can stick there. Drag such a grip on the orbit camera instead (proof-sky-map-ball-grips).
+//   - a sweep run from a branch older than dev runs the OLD scene files: before calling a red real, see whether dev's scene has moved on (proof-sky-map-home).
+//   - a full-screen game running on the PC keeps the Direct3D device: the run ends [no-state-line devicelost] within seconds. That is not a result: run it again
+//     when the game is closed (acceptance-sky-type-keeps-width, proof-sky-map-star-edit).
+//
 // THE SCENARIO FILE: one step a line; a line starting with # and an empty line do nothing.
 //   screen <Name>               first: the editor starts on that screen's bar (-screen), as the Screens menu names it ("Waypoint", "Module Linking", "Path")
 //   level <a .rif path>         the level the editor's settings open (for verify's {orig}): only its NAME is written, as Level=, so the editor opens its data folder's avp_rifs/<name>.rif;
@@ -35,7 +46,8 @@
 //   state                       asks the editor's state line again and prints it (every item, click and save asks for it too)
 //   select-row <n> [add]        selects the n-th row of the object list (as a click on it does); with add it joins the selection
 //   select-rows <n> <n> ...     the first row is selected, the others join (several objects selected, as Shift+clicks do)
-//   click-win <x> <y> [right] [shift]   a click at a place in the editor window's client pixels
+//   click-mark <body> [right] [twice]   a click on that body where the state line's starmarks say it is drawn (Sky Map)
+//   click-win <x> <y> [right] [shift] [twice]   a click at a place in the editor window's client pixels
 //   click-tile <name> [twice]   a click in the middle of the placement picker's tile of that shape (the state line's pickerboxes); twice: again after 400 ms (select, then place);
 //                               a tile not on the screen is paged to first by the picker's scroll bar (pickerscroll's "below")
 //   click-in <field> <name>   a click in the middle of the box <name> in a state field of "<name>~<x> <y> <w> <h>|..." (pickerboxes, pickerscroll)
@@ -56,6 +68,7 @@
 //   drop-file <path> [<path> ...]   the files dropped on the editor, as a drag and drop from Explorer hands them over (video_drop.h; WM_COPYDATA, as WM_DROPFILES's own list)
 //   click-video <name>          a click on one of Video mode's own on-screen controls, by its name (the state line's videocontrols)
 //   camera <x> <y> <z> <turn>   puts the camera there (millimetres; turn 0 looks along +z, 1024 along -x (measured 11-18 against the editor's matrix; it said +x)) (kHarnessCamera); the axes: src/host/level_view.h FlyCamera
+//   sky-distance <km>           Sky Map's orbit camera that far from what it goes round (kHarnessSkyDistance): a zoom that doesn't depend on how long a key was held
 //   camera-orbit <object> [<around> <up> <distance>]   the camera ORBITING that object (or module), looking at its box's centre: 45 round, 45 up and 2.5 half diagonals off (1 to 4 metres)
 //                               by default (src/host/orbit_command.h, camera_orbit.h; the owner 11-18: test cameras at 45 degrees round the subject)
 //   camera-corner <object>      the four upper diagonal orbit spots (45 / 135 / 225 / 315 round, 45 up) tried in turn: the first from which the editor's own pick at the middle of the view
@@ -66,6 +79,10 @@
 //   face-light <n>              Light Sourcing: selects light n (counting from 1) and turns the camera on the spot to face it (kHarnessFaceLight)
 //   repeat <most> <key> <hold ms> <status_words> | <step> | <step>   the steps, again with the key held between, until the status holds the words (_ is a space): picks that depend on the camera
 //   wait <milliseconds>; wait-status <most milliseconds> <words>: the state asked every half second until the status line holds the words (FAILED if it never does in that time)
+//   settle <milliseconds>       a click's wait after its button is let go, before the state is asked, from now on at most this (0 to 600; 600 or 300 until then).
+//                               For TIMED runs: a step's work is done while the harness waits, so a step quicker than the wait reads as one frame; with
+//                               settle 0 the state asked at once is answered when the work is done (expect-last-answer-within prints how long that was);
+//                               release-gizmo's wait after letting go is shortened the same way
 //   picture <n>                 a picture now (1 to 999); the automatic ones are numbered from 101
 //   expect-pixels-changed <screen|panels|picture> <x> <y> <w> <h> [share]   the newest picture against the one before: at least that share
 //                               (default 0.05) of the box changed (a dialog appeared, a gun moved); expect-pixels-same ... [share]: at most
@@ -79,7 +96,9 @@
 //                               wait-status (moving_wait.h: a wait that follows the run)
 //   A DEAD EDITOR (editor_ended.h): when the editor's process has ended, or its log (<its folder>settings\avp_log.txt) has a crash line written since
 //                               the harness started it, every wait fails AT ONCE, as CRASHED or ENDED, quoting the log's crash lines and the exit code; and
-//                               whatever the step, the scenario stops after it, saying so (kill-editor's end is on purpose: verify steps still run after it)
+//                               whatever the step, the scenario stops after it, saying so (kill-editor's end is on purpose: verify steps still run after it).
+//                               An editor stopped by a lost Direct3D device (a program in full screen held the screen) is NOT A RESULT (added 2026-12-14):
+//                               the run's last line says so in the log's words instead of SOME CHECKS FAILED, and its exit code is 3, never 0 or 1
 //   app-active <0|1>            the editor's window is told the program lost (0) or got (1) the focus, as Windows tells it on an Alt+Tab (WM_ACTIVATEAPP: Link with AVP reads it)
 //   kill-editor                 the editor is ended at once, as a crash or Task Manager ends it (TerminateProcess): nothing it does when it closes happens; only verify steps make sense after it
 //   expect-pixels-changed-since <n> <kind> <x> <y> <w> <h> [share]   the same, the newest picture against picture n (one taken with picture <n>),
@@ -268,8 +287,11 @@ struct Scenario
 	int heldX = 0, heldY = 0;
 	bool heldShift = false;
 	ULONGLONG lastAnswerMs = 0;       // how long the last state ask waited for its answer (AskState): a stuck editor answers late (expect-last-answer-within)
+	DWORD clickSettle = 600;          // the most a click waits after its button is let go (settle <ms>; ClickWindow): 600, the longest any click waits, until a scenario says
 	std::wstring logPath;             // the editor's log: <its folder>settings\avp_log.txt (editor_main.cpp: its save folder is its own folder's settings\)
 	uint64_t logRead = 0;             // how much of that log was there before this editor started, then how much the harness has read
+	size_t logMark = 0;               // remember-log's place in it
+	uint64_t logFile = 0;             // which file that was (its number on the disk): the editor moves the old log away and starts a fresh one
 	editor_ended::Reader logReader;   // the crash lines in what was read
 	std::string gone;                 // the editor is DEAD: the words that say so (editor_ended::Words, or kill-editor's); "" while it lives
 	bool goneOnPurpose = false;       // kill-editor ended it: the steps after it (verify) go on
@@ -344,6 +366,14 @@ static void TakeGeometry(Scenario *s)
 	}
 }
 
+// A file's number on the disk, or 0 if Windows won't say
+static uint64_t FileNumber(HANDLE file)
+{
+	BY_HANDLE_FILE_INFORMATION about = {};
+
+	return GetFileInformationByHandle(file, &about) ? (((uint64_t)about.nFileIndexHigh << 32) | about.nFileIndexLow) : 0;
+}
+
 // waitMs: how long the editor has to answer. 10 seconds after a step; the first ask, just after the editor starts, gets longer (see where
 // it's called): the editor answers only once its level is loaded, and with several editors starting at once (run-shards.sh) a big level
 // took longer than 10 seconds, so the run failed at its first check although every step after it passed (Bishop, 2026-11-17).
@@ -365,6 +395,13 @@ static void ReadLogOn(Scenario *s)
 	}
 
 	LARGE_INTEGER size = {};
+	uint64_t const which = FileNumber(file);
+
+	if (which != s->logFile)
+	{
+		s->logFile = which;
+		s->logRead = 0;
+	}
 
 	if (GetFileSizeEx(file, &size) && size.QuadPart >= 0)
 	{
@@ -437,6 +474,7 @@ static bool AskState(Scenario *s, DWORD waitMs = 10000)
 	}
 
 	s->last = line;
+	s->logReader.answered = true;   // it has answered: a lost device after this is no start's, and the run's checks stand (editor_ended.h)
 	TakeGeometry(s);
 	return true;
 }
@@ -782,7 +820,7 @@ static void ClickWindow(Scenario *s, int x, int y, bool right, bool shift, DWORD
 	PostMessageW(target, right ? WM_RBUTTONDOWN : WM_LBUTTONDOWN, keys, at);
 	Sleep(60);
 	PostMessageW(target, right ? WM_RBUTTONUP : WM_LBUTTONUP, held, at);
-	Sleep(settle);   // the frame that answers a pick is drawn after the press, so the state is asked after it
+	Sleep(settle < s->clickSettle ? settle : s->clickSettle);   // the frame that answers a pick is drawn after the press, so the state is asked after it (settle <ms> shortens it)
 }
 
 // The mouse wheel turned by notches (Windows' WHEEL_DELTA, 120, a notch; positive: toward the person, which scrolls a list DOWN), the pointer in the middle of the editor's window.
@@ -895,6 +933,7 @@ static UINT KeyOf(std::string const &name)
 	if (name == "Down") return VK_DOWN;
 	if (name == "Space") return VK_SPACE;
 	if (name == "Home") return VK_HOME;
+	if (name == "Alt") return VK_MENU;   // held in a chord: chord Alt P (Sky Map's clock played back, 2026-12-08)
 	if (name == "Insert") return VK_INSERT;
 	if (name == "Delete") return VK_DELETE;   // Waypoint by mouse's Delete (Dietrich 11-18, P4)
 	// F1 to F9: the camera slots' keys (Shift+F1 saves slot 0, F1 restores it)
@@ -931,6 +970,46 @@ static UINT KeyOf(std::string const &name)
 	// one letter or digit is its own key (the Hierarchy view's P O N M, the key frame flags 0 to 9, Q)
 	if (name.size() == 1 && ((name[0] >= 'A' && name[0] <= 'Z') || (name[0] >= '0' && name[0] <= '9'))) return (UINT)name[0];
 	return 0;
+}
+
+// The editor's log as it is now. It is shared with the editor, which is still writing it.
+static std::string LogText(std::wstring const &logPath)
+{
+	HANDLE const file = CreateFileW(logPath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+
+	if (file == INVALID_HANDLE_VALUE)
+	{
+		return std::string();
+	}
+
+	std::string text;
+	std::vector<char> piece((size_t)1 << 16);
+	DWORD got = 0;
+
+	while (text.size() < ((size_t)1 << 26) && ReadFile(file, piece.data(), (DWORD)piece.size(), &got, NULL) && got > 0)
+	{
+		text.append(piece.data(), got);
+	}
+
+	CloseHandle(file);
+	return text;
+}
+
+// How many lines of the log, from the byte "from" on, hold the words
+static int LogLinesWith(std::string const &text, size_t from, std::string const &words)
+{
+	int lines = 0;
+
+	while (from < text.size())
+	{
+		size_t const end = text.find('\n', from);
+		size_t const length = (end == std::string::npos ? text.size() : end) - from;
+
+		lines += text.substr(from, length).find(words) != std::string::npos ? 1 : 0;
+		from += length + 1;
+	}
+
+	return lines;
 }
 
 // Does one step; gives false when the scenario can't go on
@@ -1231,6 +1310,37 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-field <name> <words>: a field of the editor's scenario line is exactly those words (viewmode, camera, dialogkind, ...)
+	// expect-log-lines <count> <words>: the editor's log holds exactly that many lines with the words. The editor starts a fresh log at each
+	// start, so they are this run's. A second is given first: the log is written by a thread of its own. Added 2026-12-14 for the AvP port.
+	if (verb == "expect-log-lines" && w.size() >= 3)
+	{
+		Sleep(1000);
+
+		int const lines = LogLinesWith(LogText(s->logPath), 0, Rest(line, 2));
+
+		Check(lines == atoi(w[1].c_str()), label + " (" + std::to_string(lines) + " lines)");
+		return true;
+	}
+
+	// remember-log: the log's length now, for the two steps after. expect-new-log-lines <count> <words>: exactly that many lines written since
+	// have the words. Added 2026-12-14 for the AvP port.
+	if (verb == "remember-log")
+	{
+		Sleep(1000);
+		s->logMark = LogText(s->logPath).size();
+		return true;
+	}
+
+	if (verb == "expect-new-log-lines" && w.size() >= 3)
+	{
+		Sleep(1000);
+
+		int const lines = LogLinesWith(LogText(s->logPath), s->logMark, Rest(line, 2));
+
+		Check(lines == atoi(w[1].c_str()), label + " (" + std::to_string(lines) + " lines)");
+		return true;
+	}
+
 	if (verb == "expect-field" && w.size() >= 3)
 	{
 		bool const fresh = AskState(s);
@@ -1293,6 +1403,52 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// guessed wait. FAILED, with the last number seen (or that the word never showed), when that has not happened within <most ms> (20000 if not given; 1 to 600000).
 	// kill-editor (Vasquez 11-18, the camera file kept): the editor the harness started is ended by its process handle (never by a name), as a crash ends it, and waited for; the run's end then has no
 	// editor to close. A step that asks the editor anything after this fails (it is gone); verify steps read what it left on disk.
+	// close-editor (2026-12-08): the window's close, as its X or Alt + F4 sends it (WM_CLOSE). An editor with changes not saved asks
+	// "Save changes?" (save_changes_form.h) and stays until it is answered; one with none closes, and the steps after it find it gone.
+	// close-editor quiet (added 2026-12-09 for Set Parent's storage cube: a level opened and left untouched must close with no question): only an editor that
+	// ended passes; one that asks "Save changes?" FAILED
+	if (verb == "close-editor")
+	{
+		bool const quiet = w.size() > 1 && w[1] == "quiet";
+
+		if (!s->editor.window || !s->editor.process.hProcess)
+		{
+			Check(false, label + " (no editor to close)");
+			return true;
+		}
+
+		PostMessageW(s->editor.window, WM_CLOSE, 0, 0);
+
+		// what the close did (a review's SHOULD, 2026-12-08): the editor ended, with nothing to save, or it asks "Save changes?". Anything else is a
+		// close that did nothing, FAILED with the state line. An editor that ended is gone on purpose, as kill-editor's: the steps after it find it gone
+		// at once, and no state is asked of a window that isn't there
+		if (WaitForSingleObject(s->editor.process.hProcess, 3000) == WAIT_OBJECT_0)
+		{
+			DWORD closedCode = 0;
+
+			GetExitCodeProcess(s->editor.process.hProcess, &closedCode);   // 1 is a scenario editor's own: closed before its picture (editor_main.cpp)
+			CloseHandle(s->editor.process.hProcess);
+			CloseHandle(s->editor.process.hThread);
+			s->editor.process = PROCESS_INFORMATION();
+			s->editor.window = NULL;
+			s->editor.view = NULL;
+			s->gone = "ENDED: close-editor closed the editor, with nothing to save, as the scenario asks (exit code " + std::to_string((unsigned long)closedCode) + ")";
+			s->goneOnPurpose = true;
+			Check(true, label + " (the editor closed with no question: nothing to save; exit code " + std::to_string((unsigned long)closedCode) + ")");
+			return true;
+		}
+
+		AskState(s);
+
+		bool const asking = Field(s->last, "dialog") == "Save changes?";
+
+		Check(asking && !quiet, asking ? label + (quiet ? " (it asks \"Save changes?\", where a quiet close was asked: the level counts as changed)" :
+			" (it asks \"Save changes?\")") :
+			label + " (the editor neither closed nor asked \"Save changes?\": " + (s->last.empty() ? std::string("no state line") : From(s->last, "scenario: ")) + ")");
+		PictureAfter(s, line);
+		return true;
+	}
+
 	if (verb == "kill-editor")
 	{
 		bool killed = false;
@@ -1572,6 +1728,31 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		bool const same = was->second == now;
 
 		Check(verb == "expect-field-same" ? same : !same, label + " (" + w[1] + " was \"" + was->second + "\", is \"" + now + "\")");
+		return true;
+	}
+
+	// expect-field-grew <name> <least> <most>: the number in that field now, less the one remember-field kept, is in the range (the level images one
+	// kept change made, whatever had been made before). Added 2026-12-14 for the AvP port.
+	if (verb == "expect-field-grew" && w.size() >= 4)
+	{
+		if (!AskState(s))
+		{
+			Check(false, label + " (the editor gave no state line)");
+			return false;
+		}
+
+		auto const was = s->remembered.find(w[1]);
+		std::string const now = Field(s->last, w[1]);
+
+		if (was == s->remembered.end() || was->second.empty() || now.empty())
+		{
+			Check(false, label + " (remember-field " + w[1] + " first, a field that holds a number)");
+			return true;
+		}
+
+		long long const grew = atoll(now.c_str()) - atoll(was->second.c_str());
+
+		Check(grew >= atoll(w[2].c_str()) && grew <= atoll(w[3].c_str()), label + " (it grew by " + std::to_string(grew) + ")");
 		return true;
 	}
 
@@ -2008,6 +2189,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	// click-in <field> <name>: a press at the middle of the box <name> in a state field of "<name>~<x> <y> <w> <h>|..." (window pixels: pickerboxes, pickerscroll);
 	// drag-in <field> <name> <to name>: a drag from the middle of <name> to the middle of <to name> in that same field (Vasquez 2026-11-23: the placement picker's
 	// scroll bar, its arrows, its track and its dragged thumb, wherever the editor says they are)
+	// click-in <field> <name> right: the same with the right button (2026-12-14: a ship's right-click menu); twice: a double click
 	// press-in <field> <name>: the left button pressed at the middle of that box and HELD (not let go: the next steps see it held; a later click lets it go)
 	// move-in <field> <name>: the pointer moved to the middle of that box with no button, and left there (Dietrich 2026-11-24, typed placement: the picker's tile
 	// under the pointer says what it is, with no click)
@@ -2064,7 +2246,14 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		}
 		else
 		{
-			ClickWindow(s, x, y, false, false);
+			bool const twice = verb == "click-in" && w.size() >= 4 && w[3] == "twice";
+
+			ClickWindow(s, x, y, verb == "click-in" && w.size() >= 4 && w[3] == "right", false, twice ? 100 : 600);
+
+			if (twice)
+			{
+				ClickWindow(s, x, y, false, false);
+			}
 		}
 
 		AskState(s);
@@ -2331,6 +2520,41 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
+	// click-mark <body> [right] [twice]: a click where the state line's starmarks say that body is drawn now (Sky Map; "<body> <x> <y> <half>" each), so a scene
+	// names the body and not a pixel that moves with the layout
+	if (verb == "click-mark" && w.size() >= 2)
+	{
+		bool const right = std::find(w.begin(), w.end(), "right") != w.end();
+		bool const twice = std::find(w.begin(), w.end(), "twice") != w.end();
+		bool const fresh = AskState(s);
+		std::istringstream marks(fresh ? Field(s->last, "starmarks") : std::string());
+		std::string one;
+		int body = -1, x = 0, y = 0;
+		bool found = false;
+
+		while (!found && std::getline(marks, one, ';'))
+		{
+			std::istringstream in(one);
+
+			found = static_cast<bool>(in >> body >> x >> y) && body == atoi(w[1].c_str());
+		}
+
+		Check(found, label + (found ? " at " + std::to_string(x) + "," + std::to_string(y) : " (no mark of that body in \"" + Field(s->last, "starmarks") + "\")"));
+
+		if (found)
+		{
+			ClickWindow(s, x, y, right, false, twice ? 100 : 600);
+
+			if (twice)
+			{
+				ClickWindow(s, x, y, right, false);
+			}
+		}
+
+		PictureAfter(s, line);
+		return true;
+	}
+
 	if (verb == "click-win" && w.size() >= 3)
 	{
 		bool const right = std::find(w.begin(), w.end(), "right") != w.end();
@@ -2352,7 +2576,15 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			Sleep(60);
 		}
 
-		ClickWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), right, shift);
+		// "twice": a double click (Sky Map: one click aims the ground view, a double click selects, since 2026-12-14)
+		bool const twice = std::find(w.begin(), w.end(), "twice") != w.end();
+
+		ClickWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), right, shift, twice ? 100 : 600);
+
+		if (twice)
+		{
+			ClickWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), right, shift);
+		}
 
 		if (sKey)
 		{
@@ -3049,16 +3281,18 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	{
 		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (Dietrich, TM-B 2026-11-18: the texture windows' right drag); shift: Shift
 		// held at the press (Dietrich 11-18, P4: Waypoint by mouse's Shift drag, an aliens-only link). The words in any order after the four numbers.
-		bool right = false, control = false, shift = false;
+		// hold, among those words: the button stays down (release-gizmo lets it go)
+		bool right = false, control = false, shift = false, held = false;
 
 		for (size_t k = 5; k < w.size(); k++)
 		{
 			right = right || w[k] == "right";
 			control = control || w[k] == "ctrl";
 			shift = shift || w[k] == "shift";
+			held = held || w[k] == "hold";
 		}
 
-		DragWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), atoi(w[3].c_str()), atoi(w[4].c_str()), right, control, shift);
+		DragWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), atoi(w[3].c_str()), atoi(w[4].c_str()), right, control, shift, false, held);
 		AskState(s);
 		Check(true, label);
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
@@ -3081,7 +3315,10 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		// Placement)
 		// and first the waterfall's (Dietrich 2026-11-29, waterfall_gizmo.h: "lip from" .. "pours side", "fallpick <n>", "falledge <n>"; a water surface and a waterfall are never
 		// current together, so its "move x" is the only one shown while it is current)
-		std::string const all = Field(s->last, "waterfallpoints") + "|" + Field(s->last, "waterpoints") + "|" + Field(s->last, "boxgizmopoints") + "|" + Field(s->last, "gizmopoints");
+		// and Sky Map's handles on the selected orbit (added 2026-12-12, star_proof_view.h: "orbit body", "orbit periapsis", "orbit apoapsis", "orbit node",
+		// "orbit tilt"; only on Sky Map, where none of the others shows)
+		std::string const all = Field(s->last, "waterfallpoints") + "|" + Field(s->last, "waterpoints") + "|" + Field(s->last, "boxgizmopoints") + "|" + Field(s->last, "gizmopoints") +
+			"|" + Field(s->last, "skyhandles");
 		int x = 0, y = 0;
 		bool found = false;
 
@@ -3166,7 +3403,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		PostMessageW(s->heldTarget, WM_LBUTTONUP, 0, MAKELPARAM(s->heldX, s->heldY));
 		s->dragHeld = false;
-		Sleep(600);
+		Sleep(s->clickSettle < 600 ? s->clickSettle : 600);   // as a click's: 600, or less after settle <ms>
 		AskState(s);
 		Check(true, label + " (at " + std::to_string(s->heldX) + "," + std::to_string(s->heldY) + ")");
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
@@ -3474,30 +3711,43 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	if (verb == "chord" && w.size() >= 3)
 	{
 		// chord <held key> <key>: the first key goes down, the second is pressed and let go while it is down, then the first goes up (the editor reads its own table of keys held, so "S and an arrow" reaches it; Shift, Ctrl and Alt cannot be held this way)
-		UINT held = KeyOf(w[1]);
-		UINT const second = KeyOf(w[2]);
+		// chord <held key> <held key> <key> (added 2026-12-12, for Ctrl+Shift+O on Sky Map): two keys held, down in that order and up the other way round
+		std::vector<UINT> held;
 
-		if (!held && w[1].size() == 1 && ((w[1][0] >= 'A' && w[1][0] <= 'Z') || (w[1][0] >= '0' && w[1][0] <= '9')))
+		for (size_t k = 1; k + 1 < w.size() && k <= 2; ++k)
 		{
-			held = (UINT)w[1][0];
+			UINT one = KeyOf(w[k]);
+
+			if (!one && w[k].size() == 1 && ((w[k][0] >= 'A' && w[k][0] <= 'Z') || (w[k][0] >= '0' && w[k][0] <= '9')))
+			{
+				one = (UINT)w[k][0];
+			}
+			held.push_back(one);
 		}
+		UINT const second = KeyOf(w[held.size() + 1]);
 
-		if (!held || !second)
+		if (std::find(held.begin(), held.end(), 0u) != held.end() || !second || w.size() > 4)
 		{
-			Check(false, label + " (a key the scenario doesn't know)");
+			Check(false, label + " (a key the scenario doesn't know, or more than two held)");
 			return false;
 		}
 
 		HWND const window = s->editor.window;
-		UINT const heldScan = MapVirtualKeyW(held, MAPVK_VK_TO_VSC), secondScan = MapVirtualKeyW(second, MAPVK_VK_TO_VSC);
+		UINT const secondScan = MapVirtualKeyW(second, MAPVK_VK_TO_VSC);
 
-		PostMessageW(window, WM_KEYDOWN, held, 1 | (heldScan << 16));
-		Sleep(80);
+		for (UINT const one : held)
+		{
+			PostMessageW(window, WM_KEYDOWN, one, 1 | (MapVirtualKeyW(one, MAPVK_VK_TO_VSC) << 16));
+			Sleep(80);
+		}
 		PostMessageW(window, WM_KEYDOWN, second, 1 | (secondScan << 16));
 		Sleep(120);   // the second key is held three frames (the 25-a-second cap)
 		PostMessageW(window, WM_KEYUP, second, 1 | (secondScan << 16) | (1u << 30) | (1u << 31));
-		Sleep(80);
-		PostMessageW(window, WM_KEYUP, held, 1 | (heldScan << 16) | (1u << 30) | (1u << 31));
+		for (size_t k = held.size(); k-- > 0;)
+		{
+			Sleep(80);
+			PostMessageW(window, WM_KEYUP, held[k], 1 | (MapVirtualKeyW(held[k], MAPVK_VK_TO_VSC) << 16) | (1u << 30) | (1u << 31));
+		}
 		Sleep(150);
 		AskState(s);
 		Check(true, label);
@@ -3588,6 +3838,72 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		AskState(s);
 		Check(true, label);
+		PictureAfter(s, line);
+		return true;
+	}
+
+	if (verb == "inset-ground" && w.size() >= 2 && (w[1] == "on" || w[1] == "off"))
+	{
+		// inset-ground on|off: Sky Map's ground inset with its ground on or off (the editor's kHarnessInsetGround, WM_APP + 17; ground_proof_view.h GroundInset_SetGround)
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 17, (WPARAM)(w[1] == "on" ? 1 : 0), 0);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: insetground: ", 10000);
+
+		Check(!said.empty() && said.find(w[1]) != std::string::npos, label + " -> " + (said.empty() ? "no answer" : From(said, "insetground")));
+		AskState(s);
+		PictureAfter(s, line);
+		return true;
+	}
+
+	if (verb == "sky-clock-eighths" && w.size() >= 2)
+	{
+		// sky-clock-eighths <n>: Sky Map's clock at the system's start and n eighths of its first body's turn on, held (the editor's kHarnessSkyClock,
+		// WM_APP + 16; star_proof_view.h StarProof_ClockToEighths), so the bodies stand in the same places every run (added 2026-12-08: F8 stepped it)
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 16, (WPARAM)atoi(w[1].c_str()), 0);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: skyclock: ", 10000);
+
+		Check(!said.empty() && said.find(" held") != std::string::npos, label + " -> " + (said.empty() ? "no answer" : From(said, "skyclock")));
+		AskState(s);
+		PictureAfter(s, line);
+		return true;
+	}
+
+	if (verb == "sky-clock-hundredths" && w.size() >= 2)
+	{
+		// sky-clock-hundredths <n>: Sky Map's clock at the system's start and n hundredths of a system hour on (back for a number under 0), held
+		// (kHarnessSkyClock with lParam 1; star_proof_view.h StarProof_ClockToHundredths). Added 2026-12-14: an eclipse's crescent is far shorter
+		// than an eighth of a turn
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 16, (WPARAM)(INT_PTR)atoi(w[1].c_str()), 1);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: skyclock: ", 10000);
+
+		Check(!said.empty() && said.find(" held") != std::string::npos, label + " -> " + (said.empty() ? "no answer" : From(said, "skyclock")));
+		AskState(s);
+		PictureAfter(s, line);
+		return true;
+	}
+
+	if (verb == "sky-drift-ms" && w.size() >= 2)
+	{
+		// sky-drift-ms <n>: what drifts in the sky by the machine's clock (the clouds, the made banks, a black hole's gas, the aurora's curtains)
+		// drawn as at n milliseconds of that clock and held there, so a still of them is the same every run; a number under 0 lets them drift on
+		// (kHarnessSkyClock with lParam 2; avpx sun_light.h SunLight_SkyDriftHold). Added 2026-12-14: the aurora's curtains measure moved with
+		// the moment its picture was taken
+		Drain(s);
+
+		int const ms = atoi(w[1].c_str());
+
+		PostMessageW(s->editor.window, WM_APP + 16, (WPARAM)(INT_PTR)ms, 2);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: skyclock: ", 10000);
+
+		Check(!said.empty() && said.find(ms >= 0 ? " held at " : " drift on") != std::string::npos,
+			label + " -> " + (said.empty() ? "no answer" : From(said, "skyclock")));
+		AskState(s);
 		PictureAfter(s, line);
 		return true;
 	}
@@ -3821,6 +4137,17 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
+	if (verb == "sky-distance" && w.size() >= 2)
+	{
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 18, 0, (LPARAM)strtol(w[1].c_str(), NULL, 0));
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: sky-distance: ", 10000);
+
+		Check(said.find(" km") != std::string::npos, label + " -> " + (said.empty() ? "no answer" : From(said, "sky-distance")));
+		return true;
+	}
+
 	if (verb == "camera-look" && w.size() >= 3)
 	{
 		Drain(s);
@@ -3883,6 +4210,23 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			Sleep(left < 500 ? left : 500);
 		}
 
+		return true;
+	}
+
+	if (verb == "settle" && w.size() >= 2)
+	{
+		// settle <ms>: every click from here on waits at most this long after its button is let go before the state is asked (added 2026-12-12, for timed
+		// runs: with the full 600 ms a step's work is done while the harness sleeps, and a step that took 500 ms can't be told from one that took none)
+		long long const most = atoll(w[1].c_str());
+
+		if (most < 0 || most > 600 || w[1].find_first_not_of("0123456789") != std::string::npos)
+		{
+			Check(false, label + " (0 to 600 ms, digits only)");
+			return true;
+		}
+
+		s->clickSettle = (DWORD)most;
+		Check(true, label);
 		return true;
 	}
 
@@ -3988,6 +4332,432 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		sprintf_s(words, " (%s-%d against %s-%d: %.3f of the box changed)", kind.c_str(), s->lastPicture, kind.c_str(), s->pictureBefore, share);
 		Check(share >= 0.0 && (wantChange ? share >= limit : share <= limit), label + words);
+		return true;
+	}
+
+	// expect-curtains <screen|panels|picture> <x> <y> <w> <h> <apart> <least> (added 2026-12-14, the aurora seen as bands across the sky
+	// where curtains up and down were wanted): in the newest picture's box, each pixel's brightness is its red, green and blue's mean; how
+	// much it changes <apart> pixels across (along a row) and <apart> pixels down (along a column), each the mean of the change's size over
+	// the box. Lines up and down change most across, lines across most down. Passes when the change across is at least <least> times the
+	// change down
+	if (verb == "expect-curtains" && w.size() >= 8)
+	{
+		std::string const kind = w[1];
+		int const x = atoi(w[2].c_str()), y = atoi(w[3].c_str()), width = atoi(w[4].c_str()), height = atoi(w[5].c_str());
+		int const apart = atoi(w[6].c_str());
+		double const least = atof(w[7].c_str());
+		Picture const p = PictureOf(s, kind, s->lastPicture);
+
+		if (s->lastPicture == 0 || !p.Read() || x < 0 || y < 0 || width <= apart || height <= apart || apart < 1 ||
+			(size_t)(x + width) > p.width || (size_t)(y + height) > p.height)
+		{
+			Check(false, label + " (no picture taken yet, or the box is not inside it)");
+			return true;
+		}
+
+		auto bright = [&p](int column, int row)
+		{
+			BYTE const *const at = &p.bgra[((size_t)row * p.width + (size_t)column) * 4];   // blue, green, red, alpha
+			return (at[0] + at[1] + at[2]) / 3.0;
+		};
+		double across = 0.0, down = 0.0;
+
+		for (int row = y; row + apart < y + height; row++)
+		{
+			for (int column = x; column + apart < x + width; column++)
+			{
+				double const here = bright(column, row);
+
+				across += fabs(bright(column + apart, row) - here);
+				down += fabs(bright(column, row + apart) - here);
+			}
+		}
+
+		char said[160];
+		sprintf_s(said, " (across %.0f, down %.0f: %.2f times, at least %.2f wanted)", across, down, down > 0.0 ? across / down : 0.0, least);
+		Check(down > 0.0 && across >= least * down, label + said);
+		return true;
+	}
+
+	// expect-grain <screen|panels|picture> <x> <y> <w> <h> <most> (added 2026-12-14, a fine hatch of thin lines over the aurora, from the
+	// steps of its pass): in the newest picture's box, how much each pixel's brightness (its red, green and blue's mean) differs from the
+	// pixel to its right and the one under it, the mean of the two over the box. A smooth glow changes little from one pixel to the next; a
+	// hatch a lot. Passes when that mean is at most <most> (in steps of 0 to 255)
+	if (verb == "expect-grain" && w.size() >= 7)
+	{
+		std::string const kind = w[1];
+		int const x = atoi(w[2].c_str()), y = atoi(w[3].c_str()), width = atoi(w[4].c_str()), height = atoi(w[5].c_str());
+		double const most = atof(w[6].c_str());
+		Picture const p = PictureOf(s, kind, s->lastPicture);
+
+		if (s->lastPicture == 0 || !p.Read() || x < 0 || y < 0 || width < 2 || height < 2 || (size_t)(x + width) > p.width ||
+			(size_t)(y + height) > p.height)
+		{
+			Check(false, label + " (no picture taken yet, or the box is not inside it)");
+			return true;
+		}
+
+		auto bright = [&p](int column, int row)
+		{
+			BYTE const *const at = &p.bgra[((size_t)row * p.width + (size_t)column) * 4];   // blue, green, red, alpha
+			return (at[0] + at[1] + at[2]) / 3.0;
+		};
+		double sum = 0.0, count = 0.0;
+
+		for (int row = y; row + 1 < y + height; row++)
+		{
+			for (int column = x; column + 1 < x + width; column++)
+			{
+				double const here = bright(column, row);
+
+				sum += (fabs(bright(column + 1, row) - here) + fabs(bright(column, row + 1) - here)) / 2.0;
+				count += 1.0;
+			}
+		}
+
+		char said[120];
+		sprintf_s(said, " (a pixel differs from the next by %.2f on the mean, at most %.2f wanted)", sum / count, most);
+		Check(sum / count <= most, label + said);
+		return true;
+	}
+
+	// expect-hatch <screen|panels|picture> <x> <y> <w> <h> <most> (added 2026-12-14: expect-grain's mean change depends on how bright and
+	// busy the box is at that moment, so on a moving aurora it passed one run and failed the next): in the newest picture's box, the mean
+	// change of brightness from a pixel to the next (right and down, as expect-grain) over the mean change 3 pixels apart. A hatch of
+	// one-pixel lines changes almost as much from one pixel to the next as 3 apart (near 1); a smooth glow, or curtains, change little from
+	// one pixel to the next and more over 3 (well under 1). Passes when that share is at most <most>
+	if (verb == "expect-hatch" && w.size() >= 7)
+	{
+		std::string const kind = w[1];
+		int const x = atoi(w[2].c_str()), y = atoi(w[3].c_str()), width = atoi(w[4].c_str()), height = atoi(w[5].c_str());
+		double const most = atof(w[6].c_str());
+		int const apart = 3;
+		Picture const p = PictureOf(s, kind, s->lastPicture);
+
+		if (s->lastPicture == 0 || !p.Read() || x < 0 || y < 0 || width <= apart || height <= apart || (size_t)(x + width) > p.width ||
+			(size_t)(y + height) > p.height)
+		{
+			Check(false, label + " (no picture taken yet, or the box is not inside it)");
+			return true;
+		}
+
+		auto bright = [&p](int column, int row)
+		{
+			BYTE const *const at = &p.bgra[((size_t)row * p.width + (size_t)column) * 4];   // blue, green, red, alpha
+			return (at[0] + at[1] + at[2]) / 3.0;
+		};
+		double toNext = 0.0, toApart = 0.0;
+
+		for (int row = y; row + apart < y + height; row++)
+		{
+			for (int column = x; column + apart < x + width; column++)
+			{
+				double const here = bright(column, row);
+
+				toNext += fabs(bright(column + 1, row) - here) + fabs(bright(column, row + 1) - here);
+				toApart += fabs(bright(column + apart, row) - here) + fabs(bright(column, row + apart) - here);
+			}
+		}
+
+		char said[140];
+		sprintf_s(said, " (the change to the next pixel is %.2f of the change 3 apart, at most %.2f wanted)", toApart > 0.0 ? toNext / toApart : 0.0, most);
+		Check(toApart > 0.0 && toNext <= most * toApart, label + said);
+		return true;
+	}
+
+	// expect-ring-even <screen|panels|picture> <field> <body> <inner> <outer> <most> (added 2026-12-14, the faint ring round the sun's disc on a
+	// body in front of it): a round thing's face is even, with no lighter ring on it. Its middle is the entry of the state field <field> that
+	// starts with <body> (as insetmarks' "0 1469 441 2": body 0 at 1469, 441), read now, just after the picture. In the newest picture, each
+	// pixel's brightness is its red, green and blue's mean; the face is every pixel nearer the middle than <inner>, and the rings are each
+	// half pixel from <inner> to <outer>. Passes when no ring's mean is more than <most> above the face's mean (all in steps of 0 to 255)
+	if (verb == "expect-ring-even" && w.size() >= 7)
+	{
+		std::string const kind = w[1];
+		double const inner = atof(w[4].c_str()), outer = atof(w[5].c_str()), most = atof(w[6].c_str());
+
+		if (s->lastPicture == 0 || !AskState(s))
+		{
+			Check(false, label + " (no picture taken yet, or the editor gave no state line)");
+			return true;
+		}
+
+		// the middle: the field's entry for the body, entries parted by "; "
+		std::string const all = Field(s->last, w[2]);
+		double middleX = -1.0, middleY = -1.0;
+		size_t from = 0;
+
+		while (from <= all.size())
+		{
+			size_t const end = all.find("; ", from);
+			std::string const entry = all.substr(from, (end == std::string::npos) ? std::string::npos : end - from);
+			int body = -1;
+			double x = 0.0, y = 0.0;
+
+			if (sscanf_s(entry.c_str(), "%d %lf %lf", &body, &x, &y) == 3 && body == atoi(w[3].c_str()))
+			{
+				middleX = x;
+				middleY = y;
+				break;
+			}
+
+			if (end == std::string::npos)
+			{
+				break;
+			}
+
+			from = end + 2;
+		}
+
+		Picture const p = PictureOf(s, kind, s->lastPicture);
+
+		if (middleX < 0.0 || !p.Read() || !(inner > 0.0) || !(outer > inner) || outer > 200.0)
+		{
+			Check(false, label + " (no middle for body " + w[3] + " in " + w[2] + " \"" + all + "\", no picture, or the radii are wrong)");
+			return true;
+		}
+
+		// the face's sum and count, and each half pixel ring's, out to the outer radius
+		int const rings = (int)ceil((outer - inner) * 2.0) + 1;
+		std::vector<double> ringSum(rings, 0.0), ringCount(rings, 0.0);
+		double faceSum = 0.0, faceCount = 0.0;
+		int const reach = (int)ceil(outer) + 1;
+
+		for (int row = (int)middleY - reach; row <= (int)middleY + reach; row++)
+		{
+			for (int column = (int)middleX - reach; column <= (int)middleX + reach; column++)
+			{
+				if (row < 0 || column < 0 || row >= (int)p.height || column >= (int)p.width)
+				{
+					continue;
+				}
+
+				BYTE const *const at = &p.bgra[((size_t)row * p.width + (size_t)column) * 4];   // blue, green, red, alpha
+				double const bright = (at[0] + at[1] + at[2]) / 3.0;
+				double const away = sqrt((column - middleX) * (column - middleX) + (row - middleY) * (row - middleY));
+
+				if (away < inner)
+				{
+					faceSum += bright;
+					faceCount += 1.0;
+				}
+				else if (away <= outer)
+				{
+					int const which = (int)floor((away - inner) * 2.0);
+
+					ringSum[which] += bright;
+					ringCount[which] += 1.0;
+				}
+			}
+		}
+
+		double const face = faceCount > 0.0 ? faceSum / faceCount : -1.0;
+		double worst = -1000.0, worstAt = 0.0;
+
+		for (int which = 0; which < rings; which++)
+		{
+			if (ringCount[which] > 0.0 && ringSum[which] / ringCount[which] - face > worst)
+			{
+				worst = ringSum[which] / ringCount[which] - face;
+				worstAt = inner + which * 0.5;
+			}
+		}
+
+		char words[200];
+
+		sprintf_s(words, " (%s-%d round %.0f %.0f: the face %.2f, the most a ring is above it %.2f, at %.1f)", kind.c_str(), s->lastPicture, middleX,
+			middleY, face, worst, worstAt);
+		Check(faceCount > 0.0 && worst <= most, label + words);
+		return true;
+	}
+
+	// expect-halves-alike <screen|panels|picture> <field> <body> <across> <tall> <most> (added 2026-12-14, the colours that changed at the
+	// ribbon's line from a ship as the home): what is above a thing on the screen looks as what is below it. Its middle is the entry of the
+	// state field <field> that starts with <body>, as expect-ring-even reads it. In the newest picture, the box <across> pixels each side of the
+	// middle and <tall> rows above it is the upper half, the same below it the lower half; the middle's own row is in neither. A row where
+	// half or more of the box's pixels are near white (each channel 180 or more: the ribbon's line) is left out of both, as the row the
+	// same distance on the other side is. Passes when the two halves' mean red, green and blue are each within <most> (steps of 0 to 255).
+	// Two optional words after <most> (added 2026-12-14, when the measure moved from run to run with things that are not the line):
+	// - darkest-of <n>: the newest n pictures (the scene takes them one after another, numbered in a row: picture 1 ... picture <n>) are
+	//   read as one, each pixel's red, green and blue the least of the n. Something that sweeps round, as a pulsar's beam does (once a
+	//   second at 60 turns a minute), is in few of them and drops out; what stands still, the sky and the line, is the same in all of them.
+	// - leave-out <other body> <radius>: a pixel and its mirror on the other side are both left out when either is within <radius> pixels
+	//   of the other body's entry in the same field (a pulsar's bright point just under a black hole is that pulsar, not the line).
+	if (verb == "expect-halves-alike" && w.size() >= 7)
+	{
+		std::string const kind = w[1];
+		int const across = atoi(w[4].c_str()), tall = atoi(w[5].c_str());
+		double const most = atof(w[6].c_str());
+		int pictures = 1, otherBody = -1;
+		double radius = 0.0;
+		bool wordsRead = true;
+
+		for (size_t at = 7; at < w.size() && wordsRead; )
+		{
+			if (w[at] == "darkest-of" && at + 1 < w.size())
+			{
+				pictures = atoi(w[at + 1].c_str());
+				at += 2;
+			}
+			else if (w[at] == "leave-out" && at + 2 < w.size())
+			{
+				otherBody = atoi(w[at + 1].c_str());
+				radius = atof(w[at + 2].c_str());
+				at += 3;
+			}
+			else
+			{
+				wordsRead = false;
+			}
+		}
+
+		if (!wordsRead || pictures < 1 || pictures > 20 || (otherBody >= 0 && radius <= 0.0))
+		{
+			Check(false, label + " (the words after <most> are darkest-of <1 to 20> and leave-out <body> <radius above 0>)");
+			return true;
+		}
+
+		if (s->lastPicture < pictures || !AskState(s))
+		{
+			Check(false, label + " (not that many pictures taken yet, or the editor gave no state line)");
+			return true;
+		}
+
+		// a body's place: the field's entry for it, entries parted by "; "
+		std::string const all = Field(s->last, w[2]);
+
+		auto placeOf = [&](int wanted, double *placeX, double *placeY)
+		{
+			size_t from = 0;
+
+			while (from <= all.size())
+			{
+				size_t const end = all.find("; ", from);
+				std::string const entry = all.substr(from, (end == std::string::npos) ? std::string::npos : end - from);
+				int body = -1;
+				double x = 0.0, y = 0.0;
+
+				if (sscanf_s(entry.c_str(), "%d %lf %lf", &body, &x, &y) == 3 && body == wanted)
+				{
+					*placeX = x;
+					*placeY = y;
+					return true;
+				}
+
+				if (end == std::string::npos)
+				{
+					break;
+				}
+
+				from = end + 2;
+			}
+
+			return false;
+		};
+
+		double middleX = -1.0, middleY = -1.0, otherX = 0.0, otherY = 0.0;
+		bool const middleFound = placeOf(atoi(w[3].c_str()), &middleX, &middleY);
+		bool const otherFound = otherBody < 0 || placeOf(otherBody, &otherX, &otherY);
+
+		// the pictures, the newest last; all of one size
+		std::vector<Picture> shots;
+		bool shotsRead = true;
+
+		for (int n = s->lastPicture - pictures + 1; n <= s->lastPicture && shotsRead; n++)
+		{
+			shots.push_back(PictureOf(s, kind, n));
+			shotsRead = shots.back().Read() && shots.back().width == shots.front().width && shots.back().height == shots.front().height;
+		}
+
+		Picture const &p = shots.back();
+		int const midX = (int)floor(middleX + 0.5), midY = (int)floor(middleY + 0.5);
+
+		if (!middleFound || !otherFound || !shotsRead || across < 1 || tall < 1 || across > 400 || tall > 400 || midX - across < 0 ||
+			midY - tall < 0 || midX + across >= (int)p.width || midY + tall >= (int)p.height)
+		{
+			Check(false, label + " (no place for body " + w[3] + (otherBody >= 0 ? " or body " + std::to_string(otherBody) : std::string()) + " in " +
+				w[2] + " \"" + all + "\", a picture missing or of another size, or the box is off the picture)");
+			return true;
+		}
+
+		// a pixel's red (0), green (1) or blue (2): the least of the pictures (just the picture's own with one picture)
+		auto channel = [&](int column, int row, int colour)
+		{
+			int least = 255;
+
+			for (Picture const &one : shots)
+			{
+				int const value = one.bgra[((size_t)row * one.width + (size_t)column) * 4 + 2 - colour];   // stored blue, green, red, alpha
+
+				least = (value < least) ? value : least;
+			}
+
+			return least;
+		};
+
+		// whether a pixel is near the other body (always false without leave-out)
+		auto nearOther = [&](int column, int row)
+		{
+			return otherBody >= 0 && (column - otherX) * (column - otherX) + (row - otherY) * (row - otherY) <= radius * radius;
+		};
+
+		// whether a row of the box is the ribbon's line: half or more of its pixels near white
+		auto lineRow = [&](int row)
+		{
+			int white = 0;
+
+			for (int column = midX - across; column <= midX + across; column++)
+			{
+				white += (channel(column, row, 0) >= 180 && channel(column, row, 1) >= 180 && channel(column, row, 2) >= 180) ? 1 : 0;
+			}
+
+			return white * 2 >= 2 * across + 1;
+		};
+
+		// each half's sums, red, green and blue, row by row out from the middle, a row and its mirror both left out when either is the line,
+		// and a pixel and its mirror both left out when either is near the other body
+		double upper[3] = { 0.0, 0.0, 0.0 }, lower[3] = { 0.0, 0.0, 0.0 }, count = 0.0;
+		int skipped = 0, nearSkipped = 0;
+
+		for (int away = 1; away <= tall; away++)
+		{
+			if (lineRow(midY - away) || lineRow(midY + away))
+			{
+				skipped++;
+				continue;
+			}
+
+			for (int column = midX - across; column <= midX + across; column++)
+			{
+				if (nearOther(column, midY - away) || nearOther(column, midY + away))
+				{
+					nearSkipped++;
+					continue;
+				}
+
+				for (int colour = 0; colour < 3; colour++)
+				{
+					upper[colour] += channel(column, midY - away, colour);
+					lower[colour] += channel(column, midY + away, colour);
+				}
+
+				count += 1.0;
+			}
+		}
+
+		double worst = 0.0;
+
+		for (int colour = 0; colour < 3 && count > 0.0; colour++)
+		{
+			worst = (fabs(upper[colour] - lower[colour]) / count > worst) ? fabs(upper[colour] - lower[colour]) / count : worst;
+		}
+
+		char words[340];
+
+		sprintf_s(words, " (%s-%d, the darkest of %d, round %d %d: above %.1f %.1f %.1f, below %.1f %.1f %.1f, the most apart %.2f, %d line rows "
+			"left out, %d pixel pairs near body %d)", kind.c_str(), s->lastPicture, pictures, midX, midY, count > 0.0 ? upper[0] / count : 0.0,
+			count > 0.0 ? upper[1] / count : 0.0, count > 0.0 ? upper[2] / count : 0.0, count > 0.0 ? lower[0] / count : 0.0,
+			count > 0.0 ? lower[1] / count : 0.0, count > 0.0 ? lower[2] / count : 0.0, worst, skipped, nearSkipped, otherBody);
+		Check(count > 0.0 && worst <= most, label + words);
 		return true;
 	}
 
@@ -4531,10 +5301,30 @@ int main(int argc, char **argv)
 		if (!s.logPath.empty() && GetFileAttributesExW(s.logPath.c_str(), GetFileExInfoStandard, &there))
 		{
 			s.logRead = ((uint64_t)there.nFileSizeHigh << 32) | there.nFileSizeLow;
+
+			HANDLE const before = CreateFileW(s.logPath.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+				OPEN_EXISTING, 0, NULL);
+
+			if (before != INVALID_HANDLE_VALUE)
+			{
+				s.logFile = FileNumber(before);
+				CloseHandle(before);
+			}
 		}
 	}
 
 	bool const started = made && StartTheEditor(exe, s.recordFolder, &s.editor, startArguments);
+
+	// AN EDITOR THAT ENDED AS IT STARTED (added 2026-12-14, a review's first must): its log is read here, as for a dead editor after a step, so its
+	// words are kept (a lost Direct3D device reads NOT A RESULT at the run's end). The editor makes its window and view before Direct3D,
+	// so one that stops there can end between two of the start's looks, 100 ms apart.
+	if (!started && s.editor.process.hProcess && WaitForSingleObject(s.editor.process.hProcess, 0) == WAIT_OBJECT_0)
+	{
+		if (EditorGone(&s))
+		{
+			s.editor.startProblem += "; " + s.gone;
+		}
+	}
 
 	Check(started, "the editor starts, with -picture" + Narrow(startArguments) + ", and its window and view are found" +
 		(started ? std::string() : " (" + (made ? s.editor.startProblem : std::string("a made level failed, so it wasn't started")) + ")"));   // why not, from the harness's own look (Frost 11-18)
@@ -4587,6 +5377,74 @@ int main(int argc, char **argv)
 		printf("  (the dead editor was ended at once, not asked to close)\n");
 	}
 
+	// "SAVE CHANGES?" AT THE CLOSE (the editor's save_changes_form.h, 2026-12-08): a level the scenario changed and didn't save is asked about when
+	// the window closes, as it is for a person. The harness answers No, as a person leaving a test level does: a scenario's results are its saved
+	// copies and its verify steps, never the level a close would write. The close is asked here, the question answered if it comes, and the
+	// close below then finds the editor gone. Said in the run's log
+	if (s.editor.process.hProcess && s.editor.window && WaitForSingleObject(s.editor.process.hProcess, 0) != WAIT_OBJECT_0)
+	{
+		PostMessageW(s.editor.window, WM_CLOSE, 0, 0);
+
+		// THE STATE ASKED AGAIN (added 2026-12-15 by Melanikus): the editor answers an ask in its next frame, and one frame can take many
+		// seconds (a lost graphics device being reset took 13.7 s in a run of 2026-12-15, while the computer was in use). One ask of 5 s
+		// then found no answer, nobody pressed No, and the question stayed up until the close below ended the editor as "not closing".
+		// So the state is asked again, until it comes or the editor has ended, for up to 25 s after the close
+		ULONGLONG const closeAsked = GetTickCount64();
+		bool stateCame = false;
+		int asks = 0;
+
+		while (!stateCame && WaitForSingleObject(s.editor.process.hProcess, 2000) != WAIT_OBJECT_0 && GetTickCount64() - closeAsked < 25000)
+		{
+			asks++;
+			stateCame = AskState(&s, 5000);
+		}
+
+		if (stateCame && asks > 1)
+		{
+			printf("  (the editor's state came %.1f s after the close, at ask %d: a slow frame)\n", (GetTickCount64() - closeAsked) / 1000.0, asks);
+		}
+
+		if (stateCame && Field(s.last, "dialog") == "Save changes?")
+		{
+			std::string const buttons = Field(s.last, "dialogbuttons");
+			size_t from = 0;
+			bool answered = false;
+
+			while (!answered && from < buttons.size())
+			{
+				size_t const to = buttons.find('|', from);
+				std::vector<std::string> const parts = Words(buttons.substr(from, to == std::string::npos ? std::string::npos : to - from));
+
+				if (parts.size() >= 5 && parts[0] == "No")
+				{
+					ClickWindow(&s, atoi(parts[1].c_str()) + atoi(parts[3].c_str()) / 2, atoi(parts[2].c_str()) + atoi(parts[4].c_str()) / 2, false, false);
+					answered = true;
+				}
+
+				from = (to == std::string::npos) ? buttons.size() : to + 1;
+			}
+
+			printf(answered ? "  (the editor asked \"Save changes?\" as it closed: No, as a person leaving a test level does)\n" :
+				"  NOTE  the editor asked \"Save changes?\" as it closed, and its No button wasn't found\n");
+
+			// THE ANSWER REACHED THE QUESTION (added 2026-12-12 by Melanikus): 3 s after the click on No, the editor is gone or the question is. A question still
+			// up means the click went to something else (a help text over the level took it, until 2026-12-12): said as that, with the text screen under
+			// it if one was, and the editor is ended at once, so the close below adds no second FAILED that would only say it didn't close in 30 s
+			if (answered && WaitForSingleObject(s.editor.process.hProcess, 3000) != WAIT_OBJECT_0 && AskState(&s, 5000) && Field(s.last, "dialog") == "Save changes?")
+			{
+				std::string const under = Field(s.last, "textscreen");
+
+				Check(false, "the answer didn't reach \"Save changes?\": it was still up 3 s after the click on No" +
+					(under.empty() ? std::string() : " (under it, the text screen \"" + under + "\")") + ", so the editor was ended");
+				TerminateProcess(s.editor.process.hProcess, 99);
+				WaitForSingleObject(s.editor.process.hProcess, 10000);
+				CloseHandle(s.editor.process.hProcess);
+				CloseHandle(s.editor.process.hThread);
+				s.editor.process = PROCESS_INFORMATION();
+			}
+		}
+	}
+
 	CloseTheEditor(&s.editor);
 
 	POINT cursorAfter = {};
@@ -4631,6 +5489,14 @@ int main(int argc, char **argv)
 	if (checksAllowed > 0)
 	{
 		printf("  NOTE  %d check%s allowed to fail failed (the ALLOWED lines): not counted\n", checksAllowed, checksAllowed == 1 ? "" : "s");
+	}
+
+	// NOT A RESULT (added 2026-12-14, editor_ended.h): the editor stopped because Direct3D's device was lost, so the checks it failed say nothing of
+	// it. The last line says why, in the log's words, and the exit code is 3: a run tool can tell it from a red (1) and from a pass (0)
+	if (!s.goneOnPurpose && editor_ended::NotAResult(s.gone))
+	{
+		printf("%s\n", s.gone.c_str());
+		return 3;
 	}
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");

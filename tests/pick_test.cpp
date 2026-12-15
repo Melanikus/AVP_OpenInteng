@@ -561,15 +561,19 @@ static void TestWords()
 	Check(Words(longest) == "Picked: module 2147483647 (" + std::string(kSelectionModuleNameBytes, 'L') + "), 10000.0 m away",
 		"a name filling all its bytes with no 0 ends there, and the longest words still fit");
 
-	PickReport object = { PickFound::Object, 0, { 0 }, { 0x01, 0xAB, 0x00, 0xFF, 0x10, 0x20, 0x7F, 0x80 }, 10000000 };
-	Check(Words(object) == "Picked: object 01AB00FF10207F80, 10000.0 m away", "an object: its ID as 16 hex digits");
+	PickReport object = { PickFound::Object, 0, { 0 }, { 0x01, 0xAB, 0x00, 0xFF, 0x10, 0x20, 0x7F, 0x00 }, 10000000 };   // an ID's eighth byte is always 0 (object_key.h)
+	Check(Words(object) == "Picked: object 01AB00FF10207F00, 10000.0 m away", "an object: its ID as 16 hex digits");
 
 	PickReport farOff = object;
 	farOff.distance = std::numeric_limits<int32_t>::max();
 	PickReport behind = object;
 	behind.distance = std::numeric_limits<int32_t>::min();
-	Check(Words(farOff) == "Picked: object 01AB00FF10207F80, 10000.0 m away" && Words(behind) == "Picked: object 01AB00FF10207F80, 0.0 m away",
+	Check(Words(farOff) == "Picked: object 01AB00FF10207F00, 10000.0 m away" && Words(behind) == "Picked: object 01AB00FF10207F00, 0.0 m away",
 		"a distance is held to 0 to 10,000 metres, the most the game's line of sight looks");
+
+	PickReport keyed = object;
+	keyed.objectId[7] = 0x80;
+	Check(Words(keyed) == "Picked: object (no ID of its own), 10000.0 m away", "an object picked by an editor key (its eighth byte set: object_key.h) says it has no ID of its own");
 
 	PickReport other = { PickFound::Nothing, 0, { 0 }, { 0 }, 0 };
 	bool othersSay = Words(other) == "Nothing there to pick";
@@ -611,9 +615,9 @@ static void TestUsePick()
 	said = Selection_UsePick(made);
 	Check(Selection_Get().moduleIndex == 8 && strstr(said, "doesn't name it") != 0, "and so does something the game made");
 
-	PickReport object = { PickFound::Object, 0, { 0 }, { 9, 8, 7, 6, 5, 4, 3, 2 }, 2000 };
+	PickReport object = { PickFound::Object, 0, { 0 }, { 9, 8, 7, 6, 5, 4, 3, 0 }, 2000 };
 	said = Selection_UsePick(object);
-	Check(Selection_Get().kind == SelectedKind::Object && Selection_Get().objectId[0] == 9 && strncmp(said, "Picked: object 0908070605040302", 31) == 0,
+	Check(Selection_Get().kind == SelectedKind::Object && Selection_Get().objectId[0] == 9 && strncmp(said, "Picked: object 0908070605040300", 31) == 0,
 		"an object hit selects it by its ID");
 
 	PickReport nullObject = { PickFound::Object, 0, { 0 }, { 0 }, 2000 };

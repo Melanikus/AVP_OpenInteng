@@ -154,7 +154,7 @@ namespace host
 	}
 
 	void MenuPaint_Plan(const ui::MenuBar &bar, const ui::Menu *menus, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *lines,
-		size_t mostLines, size_t *lineCount, PaintBox *boxes, size_t mostBoxes, size_t *boxCount)
+		size_t mostLines, size_t *lineCount, PaintBox *boxes, size_t mostBoxes, size_t *boxCount, bool greyOff)
 	{
 		*lineCount = 0;
 		*boxCount = 0;
@@ -206,7 +206,7 @@ namespace host
 				AddBox(rowBox, kMenuPointedColour, boxes, mostBoxes, boxCount);
 			}
 
-			uint32_t const words = bar.IsChecked((size_t)open, item) ? kMenuOnColour : 0xFFFFFFFFu;
+			uint32_t const words = greyOff && !bar.IsEnabled((size_t)open, item) ? kMenuOffColour : (bar.IsChecked((size_t)open, item) ? kMenuOnColour : 0xFFFFFFFFu);
 			size_t const firstLine = *lineCount;
 
 			// The keys sit at the row's right, and the words have the rest of the row, less the gap

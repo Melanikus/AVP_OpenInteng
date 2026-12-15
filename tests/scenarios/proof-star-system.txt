@@ -1,0 +1,103 @@
+# A proof (2026-12-08): the star system of the binary map as it goes into the player's game (BinaryColonyRoof.rif, sha256 48d98632...,
+# a frozen copy: "A RED GIANT AND A BLUE STAR", layout 2, the two stars on circles 101 and 123 million km from the middle with one turn, a giant
+# 2.19 billion km out and its two moons, 671,000 and 1,070,000 km from it) drawn by star_proof_view.cpp as Sky Map's main view (the one Sky Map,
+# 2026-12-08: the hub's Mode > Sky Map, the orbits by default, W to the level and back). It shows the TRUE SCALE only since 2026-12-14 (no squeezed view, no F7), so the scene was re-placed that day: the
+# giant and its two moons, and the pair, each taken by a double click where the opening view's starmarks put it (click-mark: no fixed place) and
+# framed by the orbit camera's distance (sky-distance); the pair later on its turn (played on by P); then the whole system from above, tilted 30
+# degrees and edge-on, from cameras far enough for the giant's orbit. Then W: the level comes back. ONE CLOCK (2026-12-08): the orbits run on the game's own system clock, so the pair's quarter turn is taken
+# with the clock stopped (P, then O: the editor takes the clock from the game's pace and stops it) and played on half a second at 1 hour a second
+# (P three times, then O); the clock's number itself depends on when it was held, so it is not checked.
+# THE CLOCK KEYS SINCE 2026-12-14 (StarProof_ClockPress): from stopped, P plays at 1 second a second, P again 1 minute, P again 1 hour a
+# second; O from stopped plays back; the other key stops. So "played at 1 hour a second" is P three times.
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 300
+state
+expect-field-has starproof A RED GIANT AND A BLUE STAR: 5 bodies
+# 1. the giant and its two moons (671,000 and 1,070,000 km from it): the dot where the opening view's starmarks draw body 2 takes the inner moon
+# (the three share it), and the orbit camera 3 million km out shows the three
+click-mark 2 twice
+wait 2000
+state
+expect-status selected
+sky-distance 3000000
+wait 1500
+state
+picture 1
+# Sky Map entered again: the opening view, nothing selected
+click-bar Mode > Exit
+wait 300
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 300
+state
+# 2. the pair (101 and 123 million km from the middle): body 0 where the opening view draws it, the orbit camera 600 million km out
+click-mark 0 twice
+wait 2000
+state
+expect-status selected
+sky-distance 600000000
+wait 1500
+state
+picture 2
+# 3. later on the pair's turn: the clock stopped (P, O), played half a second at 1 hour a second (P three times), stopped (O)
+key P
+wait 150
+key O
+wait 300
+state
+expect-field-has starproof held
+expect-status stopped
+key P
+wait 150
+key P
+wait 150
+key P
+wait 500
+key O
+state
+expect-field-has starproof held
+picture 3
+key P
+wait 300
+state
+expect-status playing forward
+# the whole system, last: a camera the scene puts itself sets the orbit camera aside until Sky Map is entered again (harnessHolds)
+# 4. the whole system from above (the giant is the farthest, about 44,000 mm from the middle)
+camera 0 -120000 4500 0
+camera-look 1024 0
+wait 500
+state
+picture 4
+# 5. tilted 30 degrees
+camera 0 -60000 -103923 0
+camera-look 341 0
+wait 500
+state
+picture 5
+# 6. edge-on, from the side
+camera 0 0 -120000 0
+camera-look 0 0
+wait 500
+state
+picture 6
+# W: the level is drawn again (no rain picking there since 2026-12-12: the rain is set on Strategy Data's Module flags only)
+key W
+wait 300
+state
+expect-field starproof level
+expect-screen-text THE LEVEL, unlit
+picture 7
+# and from inside the level (Colony's rooms), the level is there again (textured on Sky Map, far from all black), where the orbits leave it all black
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 500
+state
+picture 8
+expect-colour-at-most picture 0 120 4000 4000 000000 0.99 2

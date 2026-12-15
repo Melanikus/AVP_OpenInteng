@@ -49,6 +49,13 @@ namespace host
 	// says at once what AvPx draws (added 2026-12-04 for the AvP port)
 	void WaterLook_FollowNow();
 
+	// THE SKY READ AGAIN FOR A SCREEN CHANGE (added 2026-12-12 for the AvP port; editor_screen_keys.cpp ShowTheWorkingBytes): when the edits since the game's view
+	// was loaded changed only the level's sky, its AVPXSUNS and AVPXSYST, the view is not loaded again; instead every AVPXDATA record the editor holds is
+	// handed to AvPx's AvPxData_ReadSkyAgain, which takes the level's sun and star system off and puts them on again from those records as the load does,
+	// a black hole folded in first. The water is handed too when its records differ from the last handed, as each frame does. False, with nothing read,
+	// when no level is open or its block is damaged or doubled: the caller then loads the view whole
+	bool WaterLook_ReadTheSkyAgain();
+
 	// The left button in the 3D view, ONLY WATCHED (nothing is taken: the editor goes on with each as before). WaterLook_Press: a press in the view (editor_main.cpp
 	// calls it first, where the press is the view's): its dip, and the button held. WaterLook_Pointer: a move not taken by a gizmo's drag. WaterLook_Release: the
 	// button up (WM_LBUTTONUP, or a move with it up: let go outside the window)

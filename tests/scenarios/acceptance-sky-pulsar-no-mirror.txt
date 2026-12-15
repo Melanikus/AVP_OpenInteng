@@ -1,0 +1,84 @@
+# ACCEPTANCE (2026-12-14): A BLACK HOLE AND ITS PULSAR ONLY WHERE THEY ARE. Reported that day of a black hole and pulsar pair: "We're also still
+# drawing pulsar beacons on the oposite side of the view, I did a full orbit, as I was about to turn half way I saw the beacon, two sets are being
+# drawn (still) the one around the blackhole (currently) and another one which seems to be 180º from where the real one is", and then "Also we
+# have a ghost quasar and a ghost lbackhole it seems". TWO GHOSTS, ONE KIND OF CAUSE: a look's place on the hole's sky is found from its two ways
+# across the sky (dot(ray, holeX), dot(ray, holeY)), and a look the other way round falls on the same place, so whatever is drawn from that place
+# alone shows a second time half a turn from the hole, on empty sky.
+# - The beams: the pair's pulsar is drawn through its own lens (avpx shaders/lightLensBody.psh). Its bend and the hole's shadow were kept to the
+#   hole's side; its beams were not. Now they are.
+# - The hole: its gas (avpx shaders/holeLook.fxh HoleLookAt) was not kept to that side either, while its disc, shadow and glow were, and in the
+#   hole's pass (lightHole.psh) the gas hides what is behind it: a dark ring with a dark middle. Now the gas is kept to that side too.
+# The reported Sulaco map as saved at 13:50 (the pulsar STAR 2 beside STAR 1), STAR 1 made a black hole, saved into the level; Light Sourcing 400 m
+# above the front window, so open sky all round:
+# 1. Facing the hole's side (turn 3584): the hole and the pulsar's beams, a picture to look at.
+# 2. Half a turn away (turn 1024, the planet at the left edge kept out of the box), three pictures 0.7 s apart as the pulsar turns: at most
+#    0.0003 of the box is the beams' blue 6070c8 (within 35; the sky's own stars and nebula 0.0001, the mirrored beams 0.0008), and on the
+#    first two, where the ghost ring fell, at most 0.025 of its small box is black (within 8; the sky there 0.0115, the ring 0.037 to 0.068).
+#    RED on exe-cache/4ee20451.exe (dev 4ee204514, avpx 40eeac7da): the beams and the ring there.
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+make-level node -e "const fs=require('fs'),p=require('path');const to=p.join(process.argv[1],'graphics','AvPx','sky');fs.mkdirSync(to,{recursive:true});fs.copyFileSync(process.argv[2],p.join(to,'clouds.rim'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/planets-512/graphics/AvPx/sky/clouds.rim
+level C:/Users/Melanikus/source/AvP-builds-excluded/frost-ownercopy/Sulaco-1350.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/frost-ownercopy/Sulaco-1350.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+# 1. STAR 1 (its mark in the middle) selected, its form, BLACK HOLE
+double-view 0.5003 0.5000
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row BLACK HOLE
+wait 400
+state
+expect-field-not-has dialoglabels Pulsar:
+expect-field-not-has dialoglabels Heat
+picture 1
+click-button Ok
+wait 1200
+state
+expect-status STAR 1:
+picture 2
+click-bar Mode > Exit
+wait 1500
+expect-dialog Save changes?
+click-button Yes
+wait 2500
+state
+expect-screen Construction
+click-bar Mode > Light Sourcing
+wait 2500
+# 1. facing the hole's side: the hole and the beams
+camera 23698 -400000 108213 3584
+camera-look 0 0
+wait 900
+state
+picture 11
+# 2. half a turn away: no beams and no ring, at three moments of the pulsar's turn
+camera 23698 -400000 108213 1024
+camera-look 0 0
+wait 900
+state
+picture 12
+expect-colour-at-most picture 300 40 1180 560 6070c8 0.0003 35
+expect-colour-at-most picture 640 300 120 60 000000 0.025 8
+wait 700
+picture 13
+expect-colour-at-most picture 300 40 1180 560 6070c8 0.0003 35
+expect-colour-at-most picture 640 300 120 60 000000 0.025 8
+wait 700
+picture 14
+expect-colour-at-most picture 300 40 1180 560 6070c8 0.0003 35

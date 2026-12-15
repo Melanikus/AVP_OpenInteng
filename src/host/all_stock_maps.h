@@ -65,8 +65,9 @@ namespace host
 	// Bishop 2's relay: his level, double-clicked, was refused as "opened with Open with", the most common way in): see AllStockMaps_Start.
 	std::string AllStockMaps_WhyNot(bool changesAllowed);
 
-	// The open level has changes not saved (the level file's own record of its edits, level_file.h HasChanges): the form then asks "Save your
-	// level first?" before the run (all_stock_maps_ui.h AllStockMaps_SaveFirstForm), never a dead end
+	// The open level has changes not saved (the level file's own record of its edits, level_file.h HasChanges, or the editor's own answer,
+	// LevelChangedSinceSave: a save refused after its temporary file was written clears the first and not the second): the form then asks
+	// "Save your level first?" before the run (all_stock_maps_ui.h AllStockMaps_SaveFirstForm), never a dead end
 	bool AllStockMaps_ChangesNotSaved();
 
 	// Starts the run, nothing loaded yet. Refused (false, *why) for AllStockMaps_WhyNot's reasons; changesAllowed is the question's No ("run

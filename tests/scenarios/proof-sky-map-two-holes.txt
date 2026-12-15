@@ -1,0 +1,77 @@
+# TWO BLACK HOLES (2026-12-14, "Pulsar, blackholes, stars are all the same right, just different shaders, there should be no rule preventing
+# any of them single or in pairs"): the sun made a black hole, a second star added beside it and made one too: taken, the level reads
+# with two, and Sky Map draws both as holes.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+# 1. STAR 1 (its mark in the middle) selected, its form, BLACK HOLE
+double-view 0.5003 0.5000
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row BLACK HOLE
+wait 400
+state
+expect-field-not-has dialoglabels Pulsar:
+expect-field-not-has dialoglabels Heat
+picture 1
+click-button Ok
+wait 1200
+state
+expect-status STAR 1:
+expect-field-has starproof 3 bodies
+# 2. Add a star, on with a black hole
+click-win 300 640 right
+wait 400
+state
+expect-field-not-has popupoff 1
+click-popup 1
+wait 1200
+state
+# the pair would reach past the planets: the editor asks to push their orbits out first (kPushQuestion), Yes
+expect-dialog-kind confirm
+expect-field-has dialog expand their orbits to match?
+click-button Yes
+wait 1200
+state
+expect-status STAR 4 added
+# 3. STAR 4 (selected as it was added) made a PULSAR
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 4's settings
+expect-field-not-has dialoglabels Pulsar:
+click-combo 1
+wait 300
+click-combo-row BLACK HOLE
+wait 400
+state
+click-button Ok
+wait 1500
+state
+expect-status STAR 4:
+expect-status-not not made a black hole
+expect-field-has skyballs ; 3 4 
+expect-field-has skyballs ; 0 4 
+wait 500
+state
+picture 2
+save-copy
+verify verify_star_system.exe {copy} 4

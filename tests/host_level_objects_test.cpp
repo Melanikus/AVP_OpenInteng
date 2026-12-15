@@ -44,6 +44,7 @@
 #include "level_file.h"
 #include "level_objects.h"
 #include "level_view.h"
+#include "object_key.h"
 
 static int checksFailed = 0;
 
@@ -333,16 +334,30 @@ static void TestAHeldLevel(OpenLevelFile *open)
 
 		IdOf(nameA, namesA[i], expected);
 		namesRight = namesRight && rows[i].name && strcmp(rows[i].name, namesA[i]) == 0;
-		idsRight = idsRight && memcmp(rows[i].id, expected, 8) == 0;
+
+		// the two walls (rows 1 and 3) share one ID: each row holds an editor key instead (below)
+		if (i != 1 && i != 3)
+		{
+			idsRight = idsRight && memcmp(rows[i].id, expected, 8) == 0;
+		}
 	}
 
 	Check(namesRight, "the names are the file's own, in the file's own order");
-	Check(idsRight, "each ID is the game's own, from the level's name and the object's own");
+	Check(idsRight, "each object with an ID no other object has is listed by it: the game's own, from the level's name and the object's own");
 
 	if (rows.size() == 5)
 	{
 		Check(!IdIsAllZero(rows[0].id) && !IdIsAllZero(rows[2].id), "no ID is 0, so the checks above mean something");
-		Check(memcmp(rows[1].id, rows[3].id, 8) == 0 && memcmp(rows[0].id, rows[1].id, 8) != 0, "the two walls have one ID, and the door has another");
+
+		// A ROW'S KEY (object_key.h, 2026-12-14): two objects with one ID (the walls: one name) can't be told apart by it, so each is listed by an editor key of its
+		// own, which finds its own wall and never the other
+		Object_Chunk *const first = host::ObjectKey_Find(LevelObjects_Level(), rows[1].id, nullptr);
+		Object_Chunk *const second = host::ObjectKey_Find(LevelObjects_Level(), rows[3].id, nullptr);
+
+		Check(host::ObjectKey_IsEditorKey(rows[1].id) && host::ObjectKey_IsEditorKey(rows[3].id) && memcmp(rows[1].id, rows[3].id, 8) != 0 &&
+			!host::ObjectKey_IsEditorKey(rows[0].id), "the two walls share an ID, so each is listed by an editor key of its own; the door by its ID");
+		Check(first && second && first != second && strcmp(first->object_data.o_name, "Wall") == 0 && strcmp(second->object_data.o_name, "Wall") == 0,
+			"and each wall's key finds that wall, two objects, never one");
 	}
 
 	host::ObjectHeader header;

@@ -49,6 +49,7 @@ expect-dialog Rain (AvPx): how hard it rains
 click-button Ok
 wait 400
 expect-status Module flags, Rain (AvPx): 0 of 1 picked module(s) changed
+expect-status 2.44 drops per 100 square metres, wind: AvPx's own drift (kept in the editor's bytes until Save > Save)
 # a third: heavy rain, 50 drops per 100 square metres, typed as his PC writes it (a comma)
 click-win 640 400 right
 click-popup 1

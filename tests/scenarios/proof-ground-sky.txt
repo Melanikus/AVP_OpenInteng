@@ -1,0 +1,124 @@
+# A proof (2026-12-08): the Sky Map's "From the ground" view, before any of its code. Does the editor's frame draw the game's sky
+# where no polygon is (the dome: sky colour, air, haze, the sun's disc) and the star system's bodies (lightSkyBody), lit per pixel as AvPx
+# lights a level? Today's editor (c1ea0d71) built LOCALLY with avpx at avpx_main 970d5c03 (the star system's slices 1 and 2) and its shaders
+# baked in again (tools/make-shader-text.js). The map: the binary map as it went into the player's game (BinaryColonyRoof.rif, sha256
+# 48d98632..., a frozen copy): a red giant and a blue star, a giant 2.19 billion km out with two moons. The camera stands 3.4 m over
+# Colony's roof, where the game runs stood, turned to where the giant was and looking 30 degrees up, so no polygon is in front of it:
+# what the frame draws there is what a view with the level hidden would show. A picture a second for 45 s (the inner moon crosses the
+# giant at night about 20.5 to 22.7 s into the game's clock), one straight up, one level with the horizon, then the look "as before"
+# again: the negative control, where no sky is drawn.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Level > Lighting: AvPx, all lit
+expect-status Lighting: AvPx, all lit: lit as AvPx lights it
+camera -27116 -10000 -22837 512
+camera-look -341 0
+wait 500
+state
+picture 1
+wait 1000
+picture 2
+wait 1000
+picture 3
+wait 1000
+picture 4
+wait 1000
+picture 5
+wait 1000
+picture 6
+wait 1000
+picture 7
+wait 1000
+picture 8
+wait 1000
+picture 9
+wait 1000
+picture 10
+wait 1000
+picture 11
+wait 1000
+picture 12
+wait 1000
+picture 13
+wait 1000
+picture 14
+wait 1000
+picture 15
+wait 1000
+picture 16
+wait 1000
+picture 17
+wait 1000
+picture 18
+wait 1000
+picture 19
+wait 1000
+picture 20
+wait 1000
+picture 21
+wait 1000
+picture 22
+wait 1000
+picture 23
+wait 1000
+picture 24
+wait 1000
+picture 25
+wait 1000
+picture 26
+wait 1000
+picture 27
+wait 1000
+picture 28
+wait 1000
+picture 29
+wait 1000
+picture 30
+wait 1000
+picture 31
+wait 1000
+picture 32
+wait 1000
+picture 33
+wait 1000
+picture 34
+wait 1000
+picture 35
+wait 1000
+picture 36
+wait 1000
+picture 37
+wait 1000
+picture 38
+wait 1000
+picture 39
+wait 1000
+picture 40
+wait 1000
+picture 41
+wait 1000
+picture 42
+wait 1000
+picture 43
+wait 1000
+picture 44
+wait 1000
+picture 45
+wait 1000
+state
+camera-look -1024 0
+wait 800
+picture 101
+camera-look 0 0
+wait 800
+picture 102
+click-bar Level > Lighting: as before (unlit)
+expect-status Lighting: as before (unlit)
+camera-look -341 0
+wait 800
+picture 103
+state

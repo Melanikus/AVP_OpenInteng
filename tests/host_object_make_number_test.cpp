@@ -7,6 +7,20 @@
 //   (3) a number no shape has: NoSuchShape, and the level is as it was (no object more, nothing imported)
 //   (4) by the NAME "offbits" (CreateObjectFromShape): the FIRST outside shape whose file is offbits, 150 (Aerosol), kept exactly as inteng's own lookup by name (FUN_004de260)
 // RED FIRST: on a stand-in that makes by the file's name (the bug), (1) to (3) fail: 150 both times, and Done for the missing number.
+// THE HIGHEST SHAPE NUMBER (added 2026-12-11 for the AvP port, the release's review). A new shape takes one past the level's highest number. The game's
+// loader takes 0 to Max_File_Id_Num only (avpx win95/chunk_shape.hpp; mishchnk.cpp refuses the whole level otherwise). That's 2^30 - 1 since
+// 2026-12-12, R-RIF-2 (it was 65,535), and these rows follow the constant:
+//   (5a) its first shape and that shape's objects numbered 15,287,738, DM_Corridor's highest (a community map; measured 2026-12-12): the
+//       loader takes it, and the next number is 15,287,739 (the game refused that level before R-RIF-2)
+//   (5) the level, its first shape and that shape's objects numbered the largest in its bytes, as a file can have them: the loader takes it
+//   (6) then ObjectMake_NextShapeNumber gives no number (RED: one past it, which the loader refuses), and says why: the level is full, never that it
+//       can't be read (the Predator Pick-up says these words; RED: the code before gave no words)
+//   (7) and a shape taken in from the game's avp_huds Disk.RIF is refused as the level having no room, before anything is built, with words that
+//       say why, and the level is as it was (RED: refused before anything was built already, by shape_import.cpp's own highest, but as the shape
+//       file's fault: ShapeFileRefused, "the shape's file couldn't be used")
+//   (7a) on (5a)'s level, the same Disk.RIF taken in is made, its shape numbered 15,287,739 (RED with 65,535 written in shape_import.cpp:
+//       ShapeFileRefused, "the shape's file couldn't be used", added 2026-12-12 for R-RIF-2)
+//   (8) the same bytes numbered 2,147,483,647: the loader refuses them, so no level the editor holds has a number past the largest
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -131,6 +145,51 @@ static bool NamedFrom(std::string const &name, std::string const &base)
 	return true;
 }
 
+// The number of the level's first shape: its first SHPHEAD1's number, 20 bytes into its payload (avpx win95/chunk_shape.cpp), or -1 for none
+static int32_t FirstShapeNumber(std::vector<char> const &image)
+{
+	for (size_t at = 0; at + 12 + 24 <= image.size(); at++)
+	{
+		if (memcmp(&image[at], "SHPHEAD1", 8) == 0)
+		{
+			int32_t number = -1;
+
+			memcpy(&number, &image[at + 12 + 20], sizeof(number));
+			return number;
+		}
+	}
+
+	return -1;
+}
+
+// Every shape header numbered `from`, and every object header that names that shape (OBJHEAD1's shape number, 56 bytes into its payload: avpx
+// win95/chunk_object.cpp), given the number `to` in the bytes, as a file could have them. Gives back how many headers were changed
+static size_t Renumber(std::vector<char> *image, int32_t from, int32_t to)
+{
+	size_t changed = 0;
+
+	for (size_t at = 0; at + 12 + 60 <= image->size(); at++)
+	{
+		bool const shape = memcmp(&(*image)[at], "SHPHEAD1", 8) == 0;
+		bool const object = memcmp(&(*image)[at], "OBJHEAD1", 8) == 0;
+		size_t const field = at + 12 + (shape ? 20 : 56);
+		int32_t number = 0;
+
+		if (shape || object)
+		{
+			memcpy(&number, &(*image)[field], sizeof(number));
+
+			if (number == from)
+			{
+				memcpy(&(*image)[field], &to, sizeof(to));
+				changed++;
+			}
+		}
+	}
+
+	return changed;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 2)
@@ -189,6 +248,60 @@ int main(int argc, char **argv)
 
 	Check(named == host::ObjectMakeResult::Done && namedShape == 150, std::string("(4) by the name \"offbits\": the file's first part, 150 (Aerosol), as inteng: ") +
 		host::ObjectMakeWords(named) + ", " + byName + " is shape " + std::to_string(namedShape));
+
+	// ---- (5) to (8): THE HIGHEST SHAPE NUMBER (see the top of this file)
+	std::vector<char> image;
+	int32_t const first = open.BuildLevel(image) ? FirstShapeNumber(image) : -1;
+	int32_t const largest = Shape_Header_Chunk::Max_File_Id_Num;
+	std::vector<char> most = image, past = image, corridor = image;
+	size_t const renumbered = first >= 0 ? Renumber(&most, first, largest) : 0;
+
+	Renumber(&past, first, 2147483647);
+
+	// the game's avp_huds is beside the folder of its levels (avp_rifs)
+	std::string const levelPath = argv[1];
+	size_t const slash = levelPath.find_last_of("\\/");
+	size_t const up = (slash == std::string::npos || slash == 0) ? std::string::npos : levelPath.find_last_of("\\/", slash - 1);
+	std::string const huds = (up == std::string::npos ? std::string(".") : levelPath.substr(0, up)) + "\\avp_huds";
+
+	int32_t corridorNext = 0;
+	std::string corridorWhy;
+	bool const corridorOpened = first >= 0 && Renumber(&corridor, first, 15287738) >= 2 && open.PutBackLevel(corridor) == LevelOpenResult::Opened;
+	bool const corridorNumbered = corridorOpened && host::ObjectMake_NextShapeNumber(&open, &corridorNext, &corridorWhy);
+
+	Check(corridorNumbered && corridorNext == 15287739, "(5a) with its shape numbered 15,287,738, DM_Corridor's highest, the game's loader takes the level" +
+		std::string(" and the next shape number is 15,287,739: ") + (corridorNumbered ? "it gave " + std::to_string(corridorNext) : "none given, " + corridorWhy));
+
+	std::string corridorDisc, corridorDiscWhy;
+	host::ObjectMakeResult const corridorMade = corridorOpened ?
+		host::CreateObjectFromShape(&open, "Disk", place, matrix, id, &corridorDisc, huds.c_str(), &corridorDiscWhy) : host::ObjectMakeResult::NothingOpen;
+	int32_t const corridorDiscShape = ShapeNumberOf(open, corridorDisc);
+
+	Check(corridorMade == host::ObjectMakeResult::Done && corridorDiscShape == 15287739, std::string("(7a) on that level, a shape taken in from") +
+		" avp_huds Disk.RIF is made, numbered 15,287,739: " + host::ObjectMakeWords(corridorMade) + ", " + corridorDisc + " is shape " +
+		std::to_string(corridorDiscShape) + (corridorDiscWhy.empty() ? std::string() : " (" + corridorDiscWhy + ")"));
+
+	Check(renumbered >= 2 && open.PutBackLevel(most) == LevelOpenResult::Opened, "(5) the level with its shape " + std::to_string(first) +
+		" and that shape's objects numbered the largest, " + std::to_string(largest) + " (" + std::to_string(renumbered) + " headers), is one the game's loader takes");
+
+	int32_t next = 0;
+	std::string nextWhy;
+	bool const numbered = host::ObjectMake_NextShapeNumber(&open, &next, &nextWhy);
+
+	Check(!numbered, std::string("(6) no new shape number past the largest: ") + (numbered ? "it gave " + std::to_string(next) : std::string("none given")));
+	Check(nextWhy.find(std::to_string(largest)) != std::string::npos, "(6) and the words say the level already has the highest number the game takes: " +
+		(nextWhy.empty() ? std::string("none") : nextWhy));
+
+	size_t const objectsBefore = CountObjects(open);
+	std::string discName, discWhy;
+	host::ObjectMakeResult const disc = host::CreateObjectFromShape(&open, "Disk", place, matrix, id, &discName, huds.c_str(), &discWhy);
+
+	Check(disc == host::ObjectMakeResult::TooManyObjects && CountObjects(open) == objectsBefore && !discWhy.empty(),
+		std::string("(7) a shape taken in from the game's avp_huds Disk.RIF is refused before anything is built, the level as it was: ") +
+		host::ObjectMakeWords(disc) + (discWhy.empty() ? std::string() : " (" + discWhy + ")"));
+
+	Check(first >= 0 && open.PutBackLevel(past) != LevelOpenResult::Opened,
+		"(8) the same level with that shape numbered 2,147,483,647 is refused by the game's loader: no level the editor holds has a number past the largest");
 
 	printf("%d checks failed\n", checksFailed);
 	return checksFailed ? 1 : 0;

@@ -20,6 +20,9 @@
 //  8. every other shape of the level is, number for number, the baseline's; the object count is the baseline's;
 //  9. refusals on the level (an ID no object has, a corner the shape lacks, two corners) leave the level exactly as the baseline (saved again, byte for byte);
 //  10. the opened file is byte for byte what it was at the end.
+// E. UNMERGE, ON EACH STOCK LEVEL, out of memory: Unmerge changes the merge numbers in place, then puts the level together again. With no memory
+//    for that, it says no and the level is as it was, and no bad_alloc comes out of it (the editor catches none: it would close). This test's own
+//    operator new (below) refuses the blocks for it; nothing in the editor changes for the test. (Added 2026-12-11, Tao 1: a crash is a security bug.)
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,6 +31,7 @@
 
 #include <algorithm>
 #include <array>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -55,6 +59,46 @@ static void Check(bool good, std::string const &what)
 		checksFailed++;
 	}
 }
+
+// ---- Memory that can be refused, as on a computer that has none left
+//
+// Every new and delete of the program goes through these: the blocks come from the process's own Windows heap and go back there once
+// (HeapFree), as level_file_test's do. refuseNewFrom, when it isn't 0: every block of at least that many bytes is refused with bad_alloc.
+// It's set only around the one call a check is about, and put back to 0 before anything else runs.
+static size_t refuseNewFrom = 0;
+
+void *operator new(size_t bytes)
+{
+	size_t const asked = bytes ? bytes : 1;
+
+	if (refuseNewFrom != 0 && asked >= refuseNewFrom)
+	{
+		throw std::bad_alloc();
+	}
+
+	void *const block = HeapAlloc(GetProcessHeap(), 0, asked);
+
+	if (!block)
+	{
+		throw std::bad_alloc();
+	}
+
+	return block;
+}
+
+static void GiveBack(void *block) noexcept
+{
+	if (block)
+	{
+		HeapFree(GetProcessHeap(), 0, block);
+	}
+}
+
+void *operator new[](size_t bytes) { return operator new(bytes); }
+void operator delete(void *block) noexcept { GiveBack(block); }
+void operator delete[](void *block) noexcept { GiveBack(block); }
+void operator delete(void *block, size_t) noexcept { GiveBack(block); }
+void operator delete[](void *block, size_t) noexcept { GiveBack(block); }
 
 // ---- Stand-ins for the parts of the game the chunk code calls: files are read by Windows' own
 
@@ -1620,6 +1664,28 @@ static void UnmergeOnLevel(std::string const &levelPath, std::string const &copy
 		int32_t const alone[1] = { loner };
 
 		Check(host::PolyEdit_Unmerge(&work, id, alone, 1, &parted, &why) == host::PolyUnmergeResult::Done && parted == 0 && work.BuildLevel(now) && now == imageBefore, label + ": a polygon with no partner changes nothing");
+	}
+
+	// Out of memory: the merged polygon's numbers are changed in place, and then no block as big as the level can be had to put it together again
+	{
+		bool threw = false;
+		host::PolyUnmergeResult refused = host::PolyUnmergeResult::Done;
+
+		refuseNewFrom = imageBefore.size();
+
+		try
+		{
+			refused = host::PolyEdit_Unmerge(&work, id, one, 1, &parted, &why);
+		}
+		catch (std::bad_alloc const &)
+		{
+			threw = true;
+		}
+
+		refuseNewFrom = 0;
+		Check(!threw, label + ": with no memory to put the level together again, Unmerge lets no bad_alloc out (it would close the editor)");
+		Check(!threw && refused == host::PolyUnmergeResult::CantBuild, label + ": it says the level couldn't be put together");
+		Check(work.BuildLevel(now) && now == imageBefore, label + ": and the level is as it was, its merge numbers put back");
 	}
 
 	Check(host::PolyEdit_Unmerge(&work, id, one, 1, &parted, &why) == host::PolyUnmergeResult::Done && parted == 1, label + ": a merged polygon is parted from its partner");

@@ -1,0 +1,42 @@
+# ACCEPTANCE (red first, 2026-12-14): A WIND CHANGE ALONE LEAVES THE LEVEL UNCHANGED. The wind is not in the level (star_air.h: held while the editor runs), so
+# changing only a body's wind must write nothing, and Mode > Exit must not ask "Save changes?". On a copy of the saved Sulaco: PLANET 3's settings, the wind 150
+# (the default) set to 0, Ok; the words say the wind and nothing about saving; Exit goes straight back with no question.
+# RED on e40dbc494 (exe-cache/e40dbc49.exe): the Ok said "PLANET 3: nothing changed; wind 150 to 0 km/h (a proof: not saved); save with Mode > Exit, Yes" and Exit
+# asked "Save changes?". The form shows a body with no magnetic field Earth's 100 in its strength box, and the Ok wrote that 100 over the record's 0 (the map's
+# PLANET 3, read from the saved copy by verify_star_system: "field 0, strength 0" before, "field 0, strength 100" after an Ok that changed nothing).
+# And on 82add5ca4 (that fixed): the Ok with the picture left at BY ITS TYPE wrote the type's picture name "p1" into PLANET 3's record, which kept none (the
+# AVPXSYST record of the saved copy against the map's, byte for byte: the version and those two letters only).
+make-level node -e "const fs=require('fs'),p=require('path');const [d,from]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'openwith'),{recursive:true});fs.copyFileSync(from,p.join(d,'openwith','Sulaco.rif'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/Sulaco.rif
+level {datadir}/openwith/Sulaco.rif
+start-args {datadir}/openwith/Sulaco.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+# PLANET 3 (the home) selected, its settings
+click-mark 2 twice
+wait 1500
+state
+expect-status PLANET 3 selected
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PLANET 3's settings
+# its wind: the default 150, set to 0
+form-field 9 0
+click-button Ok
+wait 900
+state
+expect-status PLANET 3: wind 150 to 0 km/h
+expect-status-not save with Mode > Exit
+# the level let go: no question, as nothing of the level changed
+click-bar Mode > Exit
+wait 1500
+state
+expect-no-dialog
+expect-screen Construction

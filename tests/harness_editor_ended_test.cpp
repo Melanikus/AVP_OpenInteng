@@ -86,6 +86,49 @@ int main()
 			"ended with 80000003 (a breakpoint, a warning's code, not a crash's): ENDED, in hex");
 	}
 
+	// DIRECT3D'S DEVICE LOST AT START: NOT A RESULT (added 2026-12-14). The log of a hidden run that went red that morning while a game held the
+	// screen in full screen (the run 183be2bf, acceptance-sky-ship-edit: 22 of that run's 23 editor logs said the same), its lines ending in \n
+	// and the game's own lines starting with a tab. The editor ended with 1 before it ever answered; it read "ENDED ... exit code 1" and went red
+	{
+		Reader r;
+		TakeText(&r, "the data folder: %USERPROFILE%\\source\\AvP-builds-excluded\\shards\\run-183be2bf\\s2\\lv\\data (DataFolder= in AVP_OpenInteng.ini)\n"
+			"the folder for copies: <game folder>\\AVP_OpenInteng\\\n"
+			"the start size: a hidden test run's 1024 x 768 window (no IntengOptions.ini is read without -options)\n"
+			"Starting to initialise Direct3D9\n"
+			"\tError: Could not create Direct3D device\n"
+			"\tDirectX Error! : D3DERR_DEVICELOST Line: 2881 File: win32/d3_func.cpp\n");
+		std::string const ended = Words(true, 1, r);
+
+		Check(ended == "NOT A RESULT: Direct3D's device was lost, so the editor stopped: its log says \"Error: Could not create Direct3D device\" / \"DirectX "
+			"Error! : D3DERR_DEVICELOST Line: 2881 File: win32/d3_func.cpp\" (exit code 1). A program holding the screen in full screen does that (a game): "
+			"this run says nothing of the editor; run it again with the screen free", "that morning's log, the editor ended with 1: NOT A RESULT, the call's "
+			"line and the lost device's quoted without their tabs (\"" + ended + "\")");
+		Check(NotAResult(ended) && !NotAResult(Words(true, 0xC0000005u, Reader())) && !NotAResult(""), "NotAResult knows those words, and no others");
+		Check(Words(false, 0, r).empty(), "the same log, the editor still running: not dead yet (a device lost while it runs is the game's own to put back)");
+	}
+
+	// a lost device's line with no "Error:" line before it: that line alone; and a crash line still says CRASHED, whatever else the log has
+	{
+		Reader r;
+		TakeText(&r, "Starting to initialise Direct3D9\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\n");
+		Check(Has(Words(true, 1, r), "its log says \"DirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\" (exit code 1)"),
+			"a lost device's line alone: quoted alone (\"" + Words(true, 1, r) + "\")");
+		TakeText(&r, "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0\n");
+		Check(Words(true, 0xC0000005u, r).compare(0, 8, "CRASHED:") == 0, "and a crash line after it: CRASHED, never NOT A RESULT");
+	}
+
+	// A LOST DEVICE AFTER THE EDITOR ANSWERED (added 2026-12-14, a review's second must): it had a run, so a check it failed before stands. It reads ENDED,
+	// never NOT A RESULT, and the run ends SOME CHECKS FAILED; before any answer, the same log still reads NOT A RESULT
+	{
+		Reader r;
+		TakeText(&r, "Starting to initialise Direct3D9\n\tError: Could not reset Direct3D device\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\n");
+		Check(NotAResult(Words(true, 1, r)), "before the editor answered: NOT A RESULT (\"" + Words(true, 1, r) + "\")");
+		r.answered = true;
+		std::string const ended = Words(true, 1, r);
+		Check(ended == "ENDED: the editor ended by itself, exit code 1, with no crash line in its log", "after it answered: ENDED, never NOT A RESULT (\"" + ended + "\")");
+		Check(Words(true, 0xC0000005u, r).compare(0, 8, "CRASHED:") == 0, "after it answered, with a crash's code: CRASHED");
+	}
+
 	// THE EXIT CODE IN WORDS
 	{
 		Check(CodeWords(0) == "0" && CodeWords(98) == "98" && CodeWords(0x7FFFFFFFu) == "2147483647", "an exit code under 80000000 is a plain number (0, 98, 2147483647)");

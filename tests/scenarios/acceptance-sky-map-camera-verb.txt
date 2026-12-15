@@ -1,0 +1,40 @@
+# ACCEPTANCE (2026-12-14): A TEST SCENE'S "camera" LINES WORK ON SKY MAP AGAIN (star_proof_view.h StarProof_HarnessCameraHold). Since the orbit
+# camera came (e2f88361) a scene's "camera" and "camera-look" were undone the next frame: the orbit camera put its own eye back, so every scene
+# placed with them saw the orbit's start view instead. Now the orbit camera stands aside once a scene puts the camera, and the system is drawn at
+# its true scale round its middle, seen from where the scene put it, until Sky Map is entered again.
+# On the frozen binary map (BinaryColonyRoof-48d98632): looking straight down from 80,000 mm, then from 40,000 mm, the marks differ (the camera
+# moved), and the orbit camera is off; out of Sky Map and in again, the orbit camera drives once more.
+# RED on exe-cache/95d00f4f.exe: the orbit camera stays on and both camera lines give the same marks (steps 12, 19, 20).
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+state
+expect-field-has skyorbit on
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+state
+expect-field skyorbit off
+remember-field starmarks
+picture 1
+camera 0 -40000 3000 0
+camera-look 1024 0
+wait 1500
+state
+expect-field skyorbit off
+expect-field-changed starmarks
+picture 2
+# out and in again: the orbit camera is back
+click-bar Mode > Exit
+wait 600
+expect-screen Construction
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+state
+expect-field-has skyorbit on

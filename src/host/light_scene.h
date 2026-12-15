@@ -12,6 +12,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -30,7 +31,17 @@ namespace host
 		std::vector<light::Light> placedLights;   // the PLOBJLIT lights of the objects: place and range (and the flags), for the reach rule and the tools' save; the direction is not made (they are omni or No PreLight in every stock level)
 		int32_t ambience;       // the light set's AMBIENCE
 		double scale;           // the level's scale (ENVSDSCL, 1 when absent)
+
+		// each placed light's object, beside placedLights (the same places): its OBJHEAD1 index and its name, as an AvPx record names an object (added
+		// 2026-12-08 for Set Parent, LightScene_LeavePlacedOut)
+		std::vector<int32_t> placedIndex;
+		std::vector<std::string> placedName;
 	};
+
+	// SET PARENT (AvPx; avpx_parents.h; added 2026-12-08): the placed lights whose object leaveOut names (its index and name) taken out of the
+	// scene, so neither Save intensities nor the view bakes their light where they were placed: a placed light that follows a track object is lit by the game
+	// where its parent carries it, never prelit. Gives back how many were taken out
+	size_t LightScene_LeavePlacedOut(LightSceneLights *lights, std::function<bool(int32_t index, std::string const &name)> const &leaveOut);
 
 	// A light's MARKER (FUN_004b2590 builds it from the descriptor at 0x5e1c28: shape index 2, the editor's own five-point shape at 0x5e1138): where it stands and how it is turned, and whether it is hidden
 	// (the local flag LOFlag_Invisible 0x20 that Hide All and the I key set). place is the file's own numbers; matrix the light's 3 x 3 (16.16), row by row, its third row the direction.

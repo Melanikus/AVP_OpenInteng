@@ -12,9 +12,17 @@
 // - What opening refuses: a file too short or too long, a chunk whose size runs past the end of what holds it, a chunk size below a
 //   heading, a level heading that doesn't give the file's size, chunks inside chunks deeper than the game allows, a package that
 //   can't be unpacked, a name the library can't keep whole, and a file that isn't the same for the editor's read and the game's.
+// - A level the game's loader repairs as it reads it (an area switch 8 bytes short, as a community map has one) opens, held as the game
+//   made it: RepairedAtOpen() says how many pieces, the file is as it was, nothing asks to save it, and a save of it opens again with
+//   nothing repaired. (Added 2026-12-12, R-RIF-2 item 7.)
 // - What stops a save, each time with the file the user picked left as it was and no ".saving" left behind: a level the game's
 //   loader would refuse, a ".saving" already there (which isn't touched), a read-only file, a folder, a level too big for the game,
 //   a .bak that can't be made, a file another program holds, and a new file the loader doesn't read back as it was written.
+// - Running out of memory while the level is put together (BuildLevel) refuses it, and the level is as it was: the editor catches
+//   nothing on its way out, so a bad_alloc let out of BuildLevel would close the editor. (Added 2026-12-11, Tao 1: a crash is a
+//   security bug.)
+// - A level an edit couldn't put back (OpenLevelFile::CantPutBack) never comes back to the edit: the host's handler is called with
+//   the edit's name, and with none, or one that comes back, bad_alloc is thrown. (Added 2026-12-11, Tao 1.)
 //
 // HOW IT WORKS
 // - The game's real chunk library, loader, packer and unpacker are built into the test (tests/level_file_test.args lists them).
@@ -22,6 +30,8 @@
 //   part of the test has a folder of its own in there, so "nothing else is in the folder" can be checked exactly.
 // - Every block of memory the program asks for with new is filled with 0xA5 before it's handed out (operator new, below). So a byte
 //   that nobody wrote shows up as 0xA5 in a saved file, never as a zero by luck.
+// - That operator new can be told to refuse every block of at least a size (refuseNewFrom), as a computer out of memory refuses one.
+//   It's this test's own: nothing in the editor changes for it.
 // - The game opens files through avp_CreateFile. Here that's Windows' own CreateFile, as in the game (avpx/3dc/utilities.cpp:293-295),
 //   except that it refuses to open anything for writing, so every byte written here is written by level_file.cpp itself. It can also
 //   be told to open another file in place of the one asked for: that's how a file that changes in the middle of an open, or a new
@@ -132,9 +142,19 @@ static unsigned char const Unwritten = 0xA5;
 // The blocks come from the process's own Windows heap, and every delete gives its block back there once (HeapFree). One allocator of the
 // test's own for every new and delete, so nothing here pairs with the C library's malloc / free (Snyk Code read the four deletes, each
 // calling free, as a possible double free, 2026-11-17).
+// refuseNewFrom, when it isn't 0: every block of at least that many bytes is refused with bad_alloc, as when the computer has no memory
+// left for it. Set only around the one call a check is about, and put back to 0 before anything else runs.
+static size_t refuseNewFrom = 0;
+
 void * operator new(size_t bytes)
 {
 	size_t const asked = bytes ? bytes : 1;
+
+	if (refuseNewFrom != 0 && asked >= refuseNewFrom)
+	{
+		throw std::bad_alloc();
+	}
+
 	void * const block = HeapAlloc(GetProcessHeap(), 0, asked);
 
 	if (!block)
@@ -1303,6 +1323,63 @@ static void TestEmptyChunksAndDeepLevels()
 }
 
 // What opening refuses. Each one is refused, and leaves no level open.
+// An area switch 8 bytes short, as a community map, EscapeB.RIF, has one (its 80 bytes as Rebecca's test in avpx gives them): the game's loader
+// reads its two missing spare numbers as 0 and says so in the level's log, a piece repaired (PiecesLeftOutOrRepaired, chunk.hpp), and holds its
+// box's corners at the farthest. The chunk's own two numbers (index, spare2) come first, as in MessageBytes.
+static Bytes ShortAreaSwitchBytes()
+{
+	int const escape[20] = { StratAreaSwitch, 0, 0, 0, 1, 0, 0, 1, 614042684, 5844193, 1, 0, 0, (int)0x80000000,
+	                         11403648, 18874, 1886743401, 1230122546, 77, 16777216 };
+	Bytes inside;
+	PutNumber(inside, 0);
+	PutNumber(inside, 0);
+
+	for (int const number : escape)
+	{
+		PutNumber(inside, number);
+	}
+
+	return MakeChunk("AVPSTRAT", inside);
+}
+
+// A LEVEL THE GAME REPAIRED AS IT READ IT (level_file.h RepairedAtOpen; R-RIF-2 item 7, added 2026-12-12). The level the game's loader makes of this
+// file is 8 bytes bigger than the file (its area switch whole), so its chunks can't be paired with the file's bytes, and the open refused it
+// (DoesntPair). Now it's held as the game made it, and nothing else changes: the file is as it was, and nothing asks to save it. A level that
+// doesn't pair for any other reason is still refused: "zero-in-a-name.rif" in TestWhatOpeningRefuses.
+static void TestARepairedLevel()
+{
+	std::string const room = Room("repaired-at-open");
+	std::string const path = room + "\\level.rif";
+	Bytes const original = WholeLevel(Join({ NameBytes("ab", 0x55), ShortAreaSwitchBytes() }));
+	size_t const switchAt = 12 + 16;   // after the level's heading and the 16 bytes of RIFFNAME "ab" (its rounding byte, 0x55, at 27)
+	size_t const strategyAt = switchAt + 12 + 8;   // after the area switch's heading and its own two numbers
+	Make(path, original);
+
+	OpenLevelFile opened;
+	LevelOpenResult const opening = opened.Open(path.c_str());
+	Check(opening == LevelOpenResult::Opened && opened.RepairedAtOpen() == 1,
+		Words("a level the game's loader repairs as it reads it (an area switch 8 bytes short) opens, with 1 piece repaired", Said(opening)));
+
+	Bytes held;
+	bool const built = opened.BuildLevel(held);
+	Check(built && held.size() == original.size() + 8 && NumberIs(held, 8, (int)held.size()) && memcmp(&held[switchAt], "AVPSTRAT", 8) == 0 &&
+		NumberIs(held, switchAt + 8, 12 + 8 + 88) && NumberIs(held, strategyAt + 80, 0) && NumberIs(held, strategyAt + 84, 0),
+		"and the level held is the one the game made: 8 bytes bigger, its area switch whole (88 bytes), the two spare numbers 0");
+	Check(built && held.size() > 27 && held[27] == 0,
+		"  written whole by the game's library, into zeros: the name's rounding byte, 0x55 in the file, is 0");
+	Check(!opened.HasChanges() && Read(path) == original && opened.LeftBehind().empty() && NamesIn(room) == Names{ "level.rif" },
+		"it isn't a change, so nothing asks to save it, and the file is as it was, with nothing left beside it");
+	Check(opened.Level() != 0 && Parent_File == opened.Level(), "and the library's \"file being loaded\" is the level held");
+
+	std::string const saved = room + "\\saved.rif";
+	LevelSaveResult const saving = opened.SaveAs(saved.c_str());
+	Check(saving == LevelSaveResult::Saved, Words("a save of it is made", Said(saving)));
+
+	LevelOpenResult const again = opened.Open(saved.c_str());
+	Check(again == LevelOpenResult::Opened && opened.RepairedAtOpen() == 0,
+		Words("  and opens again with nothing repaired: the game reads the level it made just as it is", Said(again)));
+}
+
 static void TestWhatOpeningRefuses()
 {
 	std::string const room = Room("refused-at-open");
@@ -1485,6 +1562,101 @@ static void TestPutBackLevel()
 	Check(none.PutBackLevel(original) == LevelOpenResult::NothingOpen && !none.HasChanges(), "with no level open, putting one back is refused (level_file.cpp, ReplaceLevel)");
 }
 
+// BuildLevel once with every block of at least refuseFrom bytes refused. *threw: bad_alloc came out of it; the answer is BuildLevel's own.
+static bool BuildWithMemoryRefused(OpenLevelFile & opened, size_t refuseFrom, Bytes * built, bool * threw)
+{
+	bool made = false;
+
+	*threw = false;
+	refuseNewFrom = refuseFrom;
+
+	try
+	{
+		made = opened.BuildLevel(*built);
+	}
+	catch (std::bad_alloc const &)
+	{
+		*threw = true;
+	}
+
+	refuseNewFrom = 0;
+	return made;
+}
+
+// Running out of memory while the level is put together refuses it, with the level as it was (level_file.cpp, BuildLevel). The editor has no
+// catch on the way out of its edits, so a bad_alloc let out of BuildLevel closes it (Tao 1: a crash is a security bug), and an edit made of
+// several steps is left half-made in it. Both of BuildLevel's ways are tried: a level with nothing changed (the whole level copied at once)
+// and one with a changed chunk (written chunk by chunk).
+static void TestBuildLevelOutOfMemory()
+{
+	std::string const room = Room("out-of-memory");
+	std::string const path = room + "\\level.rif";
+	Bytes const original = BaseLevel().Make();
+	Make(path, original);
+
+	OpenLevelFile opened;
+	Check(opened.Open(path.c_str()) == LevelOpenResult::Opened && !opened.HasChanges(), "the level opens, not changed");
+
+	// Nothing changed: the copy of the whole level is the block refused
+	Bytes built;
+	bool threw = false;
+	bool const made = BuildWithMemoryRefused(opened, original.size(), &built, &threw);
+	Check(!threw, "with no memory for a copy of the level, BuildLevel lets no bad_alloc out (it would close the editor)");
+	Check(!threw && !made && built.empty(), "it says no, with nothing built");
+	Check(opened.BuildLevel(built) && built == original && !opened.HasChanges(), "and with memory again, the level built is the file's very bytes, not changed");
+
+	// A changed chunk: no block at all can be had while the level is written
+	Chunk * const top = FirstNamed(opened.Level(), "AVPSTRAT");
+	Bytes wanted;
+	Check(top && opened.SetPayload(top, MessagePayload(11)) && opened.HasChanges() && opened.BuildLevel(wanted) && wanted != original,
+		"an edit of a chunk's payload is made, and built with memory");
+	Bytes again;
+	bool const madeAgain = BuildWithMemoryRefused(opened, 1, &again, &threw);
+	Check(!threw, "with no memory at all, BuildLevel of the changed level lets no bad_alloc out");
+	Check(!threw && !madeAgain && again.empty(), "it says no, with nothing built");
+	Check(opened.BuildLevel(again) && again == wanted && opened.HasChanges(), "and with memory again, the level built is the edited level, still a change");
+}
+
+// THE LEVEL HALF-MADE (level_file.h; added 2026-12-11, Tao 1). CantPutBack never comes back to the edit that calls it. With no handler (as in
+// every other part of these tests) it throws std::bad_alloc, as the put-backs did before it. With one, the handler is called first with the
+// edit's name: the editor's writes its log line and closes, so it never comes back there. One that does come back still ends in bad_alloc,
+// so the edit never goes on with a level half-made.
+static std::string putBackEdit;
+static int putBackCalls = 0;
+
+static void HandlerThatComesBack(char const * edit)
+{
+	putBackEdit = edit ? edit : "";
+	putBackCalls++;
+}
+
+static bool CantPutBackThrows(char const * edit)
+{
+	try
+	{
+		OpenLevelFile::CantPutBack(edit);
+	}
+	catch (std::bad_alloc const &)
+	{
+		return true;
+	}
+
+	return false;
+}
+
+static void TestCantPutBack()
+{
+	Check(CantPutBackThrows("a test's edit") && putBackCalls == 0, "with no handler given, CantPutBack throws bad_alloc, as the put-backs did before it");
+
+	OpenLevelFile::SetCantPutBack(HandlerThatComesBack);
+	bool const threw = CantPutBackThrows("Unmerge");
+	OpenLevelFile::SetCantPutBack(nullptr);
+
+	Check(putBackCalls == 1 && putBackEdit == "Unmerge", "with a handler given, it is called once, with the edit's name (" + putBackEdit + ")");
+	Check(threw, "and a handler that comes back still ends in bad_alloc: the edit never goes on with a level half-made");
+	Check(CantPutBackThrows("a test's edit") && putBackCalls == 1, "with the handler taken away again, bad_alloc alone");
+}
+
 // What PayloadOf says is in a chunk: the bytes after its heading, as they were read, until SetPayload puts others there
 static void TestEditedPayload()
 {
@@ -1591,6 +1763,75 @@ static void TestEditedPayload()
 		payload == MessagePayload(3), "opening the file again forgets it: the chunk holds what the file does");
 }
 
+// THE SHARED UNPACK (LevelFile_Unpack, level_file.h; added 2026-12-09 for AvP #430: the shape import of a packed model file, Disk.RIF, reads with the level
+// open path's own reader). A package is HOSTILE: the size its heading claims is asked before any memory is set aside, and a refusal leaves *out as it was
+static void TestLevelFileUnpack()
+{
+	// a small level, packed by the game's own packer, as the old tools and the game's data pack one
+	std::vector<char> level(64, 0);
+	int const total = (int)level.size();
+
+	memcpy(level.data(), "REBINFF2", 8);
+	memcpy(level.data() + 8, &total, 4);
+
+	for (size_t i = 12; i < level.size(); i++)
+	{
+		level[i] = (char)('a' + (int)(i % 7));
+	}
+
+	std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(HuffmanCompression((unsigned char *)level.data(), (int)level.size()), free);
+	std::vector<char> const file((char const *)package.get(), (char const *)package.get() + sizeof(HuffmanPackage) + package->CompressedDataSize);
+	std::vector<char> const untouched = { 'x', 'y' };
+	std::vector<char> out;
+
+	Check(LevelFile_Unpack(file, 1u << 20, &out) == LevelUnpackResult::Done && out == level,
+		"LevelFile_Unpack: a level packed by the game's own packer unpacks to it, byte for byte");
+
+	out = untouched;
+	Check(LevelFile_Unpack(level, 1u << 20, &out) == LevelUnpackResult::NotPacked && out == untouched, "LevelFile_Unpack: a plain (REBINFF2) file is NotPacked, nothing given");
+
+	// HOSTILE HEADINGS: refused before the decoder sets any memory aside
+	std::vector<char> huge = file;
+	int const claimed = 0x7fffffff;
+
+	memcpy(huge.data() + offsetof(HuffmanPackage, UncompressedDataSize), &claimed, 4);
+	out = untouched;
+	Check(LevelFile_Unpack(huge, 1u << 20, &out) == LevelUnpackResult::BadSize && out == untouched,
+		"LevelFile_Unpack: a package whose heading claims 2^31 - 1 bytes is refused (BadSize) before anything is set aside, nothing given");
+
+	std::vector<char> tiny = file;
+	int const under = 4;
+
+	memcpy(tiny.data() + offsetof(HuffmanPackage, UncompressedDataSize), &under, 4);
+	out = untouched;
+	Check(LevelFile_Unpack(tiny, 1u << 20, &out) == LevelUnpackResult::BadSize && out == untouched,
+		"LevelFile_Unpack: a package claiming less than a chunk's heading is refused (BadSize)");
+
+	std::vector<char> const cutHeading(file.begin(), file.begin() + 8);
+
+	out = untouched;
+	Check(LevelFile_Unpack(cutHeading, 1u << 20, &out) == LevelUnpackResult::BadSize && out == untouched,
+		"LevelFile_Unpack: a package cut inside its heading is refused (BadSize)");
+
+	out = untouched;
+	Check(LevelFile_Unpack(file, 32, &out) == LevelUnpackResult::BadSize && out == untouched,
+		"LevelFile_Unpack: a package bigger than the caller's most (32 bytes here) is refused (BadSize)");
+
+	// THE FILE WHOLE: exactly its heading and the packed bytes it counts (the game's checked decoder's own rule)
+	std::vector<char> longer = file;
+
+	longer.push_back(0);
+	out = untouched;
+	Check(LevelFile_Unpack(longer, 1u << 20, &out) == LevelUnpackResult::DoesntDecode && out == untouched,
+		"LevelFile_Unpack: a package with a byte after it is refused by the game's decoder (DoesntDecode), nothing given");
+
+	std::vector<char> const shorter(file.begin(), file.end() - 1);
+
+	out = untouched;
+	Check(LevelFile_Unpack(shorter, 1u << 20, &out) == LevelUnpackResult::DoesntDecode && out == untouched,
+		"LevelFile_Unpack: a package cut short by a byte is refused by the game's decoder (DoesntDecode), nothing given");
+}
+
 int main()
 {
 	// The test's own folder is made in Windows' folder for temporary files, never in the repository: a take-out row that crashes the test
@@ -1632,9 +1873,13 @@ int main()
 	TestTheLoaderReadsTheSameBytes();
 	TestEmptyChunksAndDeepLevels();
 	TestWhatOpeningRefuses();
+	TestARepairedLevel();
 	TestNoNameFromTheLevel();
 	TestEditedPayload();
 	TestPutBackLevel();
+	TestBuildLevelOutOfMemory();
+	TestCantPutBack();
+	TestLevelFileUnpack();
 
 	Check(writesAskedOfTheGame == 0,
 		"nothing asked the game's own file call to write: every byte written was written by level_file.cpp, through its .saving file");

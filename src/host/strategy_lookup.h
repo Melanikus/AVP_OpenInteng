@@ -12,8 +12,9 @@
 // THE RULES.
 // - The level's bytes are hostile. Nothing is read that the game's own loader hasn't already accepted, and a strategy that isn't
 //   there, isn't whole, or is far larger than any real one is refused, never guessed at.
-// - An object is found by its ID alone, never by its place in a list. Two objects with one ID (a level can have them: the ID is made
-//   from the object's name) give the FIRST one in the level's own order, the same one the object list's FindById gives.
+// - An object is found by its KEY (object_key.h), never by its place in a list: an editor key (what the lists give an object whose ID is 0
+//   or another object's too) finds the one object it stands for, or none; an ID finds the FIRST object with it in the level's own order,
+//   as before (no list gives an ID two objects share as a key).
 // - An ID that's all 0 is "no name" (the game's own NAME_ISNULL, strategy_def.h:299): it's refused without a search.
 // - An object with no strategy (scenery, most of them) is not a mistake: it gives NoStrategy, which the panel shows as "no strategy".
 // - The chunk is given back too (ObjectStrategy::chunk), for the edit path to mark as changed (OpenLevelFile::MarkChanged). Nothing
@@ -122,12 +123,12 @@ namespace host
 
 	void ListStrategyRecords(File_Chunk *level, std::vector<StrategyRecordRef> *out);
 
-	// Looks for the object whose ID is the 8 bytes at id, in level, and gives its strategy in *out (emptied first, whatever happens).
+	// Looks for the object whose key (object_key.h) is the 8 bytes at id, in level, and gives its strategy in *out (emptied first, whatever happens).
 	StrategyFound FindObjectStrategy(File_Chunk *level, uint8_t const *id, ObjectStrategy *out);
 
-	// The same answer for an object the caller has found already. It must be the FIRST object of the level with its ID, as FindObjectStrategy takes it,
-	// and its ID must not be all 0 (FindObjectStrategy gives NoName for that without a search). It is for a caller that asks about many objects and keeps
-	// them by ID (the save's index, simple_object_edit.cpp), so the level's objects aren't walked again for each one. A null object is BadCall. (Added 2026-12-06.)
+	// The same answer for an object the caller has found already: that object's own strategy. It is for a caller that asks about many objects and keeps
+	// them (the save's index, simple_object_edit.cpp), so the level's objects aren't walked again for each one, and for a caller that holds the object
+	// itself (its ID may be another object's too: avpx_riders_level.cpp). A null object is BadCall. (Added 2026-12-06; any object, 2026-12-14.)
 	StrategyFound FindStrategyOfObject(Object_Chunk *object, ObjectStrategy *out);
 
 	// The same for what's selected: only an Object is looked for (selected.objectId); Nothing and a Module give NotAnObject.

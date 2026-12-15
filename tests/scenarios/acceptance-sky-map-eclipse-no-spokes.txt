@@ -1,0 +1,30 @@
+# NO SPOKES ON A BODY'S DARK FACE IN FRONT OF THE SUN (2026-12-14). His words, of the small ground view: "Getting these faint ray line
+# artifacts", "And when blachole is showing", "Who is dealing with this artifact during eclipses? it started recently, it's really ugly", and
+# "The Als-dm is "frozen" with the bug right now". His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...): the inset aimed at STAR 1,
+# 44.7 degrees up, the giant (body 2, 16 pixels round) in front of it.
+# THE CAUSE (avpx shaders/lightSkyEclipse.psh, THE SKY UNDER THE BODY): over the sun's disc each pixel of the face took the frame copy at ONE
+# point, on the line from the sun's middle through it, just outside the disc; the sun pass's glow there is dithered a pixel at a time, so each
+# point's colour ran in a straight line to the sun's middle: dotted spokes. Proved: with that read set to 0 the spokes were gone. Now the face
+# there takes the ring's average, 16 points round it, read at 1.25 of the disc's edge (at 1.06, on this 10-pixel sun, the ring was on the sun
+# pass's soft edge, and the face there was 15 against 3 round it).
+# 1. The patch of the face over the sun's disc is even and as dark as the face round it: nearly all of it within 6 of 3,3,3.
+# RED on exe-cache/2f4febe1.exe (his Tools): spokes from 3 up to 50.
+#    Since the clouds stay in a day eclipse (2026-12-14, f082cfc1) the cloud dome lies over the face as a flat grey, and its shade moves with
+#    the clouds (0x21 with them alone, 0x29 with the soft banks too, dev 4b4854dc), so the face is checked for EVEN, not for a colour: a pixel
+#    differs from the next by at most 1 on the mean (expect-grain). Spokes read 8.9 to 17.6 (2f4febe1 and the probes of that day), an even
+#    face 0.03 to 0.17, the clouds or not.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2500
+state
+expect-field-has groundinset aimed STAR 1
+expect-near insetmarks 0 1469 442 5
+expect-near insetmarks 2 1471 441 5
+picture 1
+expect-grain picture 1462 435 14 14 1

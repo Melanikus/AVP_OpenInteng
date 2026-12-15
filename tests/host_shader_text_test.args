@@ -6,3 +6,4 @@ src/host/shader_text.cpp
 src/host/shader_text_data.cpp
 src/host/shader_text_data_1.cpp
 src/host/shader_text_data_2.cpp
+src/host/shader_text_data_3.cpp

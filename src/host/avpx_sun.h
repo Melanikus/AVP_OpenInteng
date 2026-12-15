@@ -3,8 +3,11 @@
 // options in Open Inteng with defaults from our runs"). Written 2026-12-06 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
-// WHERE IT IS SHOWN (the rulings of 2026-12-06, 06:55): in the AvP Environment Settings window (Strategy Data), as tabs. The first tab is what
-// the window always held, unchanged; then one tab for each of the game's pages of choices: the star, the air, the day. "The star is not a
+// WHERE IT IS SHOWN (his answers of 2026-12-06, 06:55: "Environment Settings with tabs"; for a choice that doesn't apply, "Hide them"; "presets on
+// known good configurations"): as tabs, one for each of the game's pages of choices: the star, the air, the day. First on the
+// AvP Environment Settings window (Strategy Data), after the window's own; since 2026-12-08 on Sky Map's own window, Sky > Sun, air and day
+// (AvPx)..., alone (his words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set AvPx
+// atmospheres there"; sky_map_screen.h). "The star is not a
 // physical object, it is a setting": nothing is placed in the map. A choice that doesn't apply to the star, the path or the air chosen is
 // hidden, not greyed. At the top of the star's tab, a preset fills every choice from a look known to be good.
 //

@@ -1,5 +1,6 @@
 // rim_save.cpp: an imported texture saved as a new RIM file of the mapper's own (rim_save.h says where, the rules and why). Written 2026-11-23 by Melanikus
 // (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-14 for the AvP port: RimSave_New notes what it makes on the disk (RimSaveMade), for a caller that has to take it back.
 #include "rim_save.h"
 
 #include <string.h>
@@ -63,6 +64,14 @@ namespace host
 		std::string Error(DWORD error)
 		{
 			return "Windows error " + std::to_string(error);
+		}
+
+		// What a removal failed with says it was gone already (by someone else, meanwhile): that is as good as taken back
+		bool WasGoneAlready()
+		{
+			DWORD const error = GetLastError();
+
+			return error == ERROR_FILE_NOT_FOUND || error == ERROR_PATH_NOT_FOUND;
 		}
 	}
 
@@ -183,7 +192,8 @@ namespace host
 		return name;
 	}
 
-	RimSaveResult RimSave_New(std::string const &dataFolder, std::string const &entry, std::vector<uint8_t> const &bytes, std::string *savedPath, std::string *why)
+	RimSaveResult RimSave_New(std::string const &dataFolder, std::string const &entry, std::vector<uint8_t> const &bytes, std::string *savedPath, std::string *why,
+		RimSaveMade *made)
 	{
 		std::string notSaid;
 
@@ -193,6 +203,11 @@ namespace host
 		if (savedPath)
 		{
 			savedPath->clear();
+		}
+
+		if (made)
+		{
+			*made = RimSaveMade();
 		}
 
 		if (bytes.empty() || bytes.size() > kRimSaveMostBytes)
@@ -247,7 +262,15 @@ namespace host
 		// THE FOLDERS, one at a time: each made when missing, then it and every folder above it down from the game folder held plain before anything is made in it
 		for (std::string const *folder : { &graphics, &custom, &levelFolder })
 		{
-			if (!CreateDirectoryA(folder->c_str(), nullptr) && GetLastError() != ERROR_ALREADY_EXISTS)
+			if (CreateDirectoryA(folder->c_str(), nullptr))
+			{
+				// made by this call: noted at once, before anything that could run out of memory (it is shorter than the file's path, so it fits)
+				if (made)
+				{
+					strcpy_s(made->folders[made->folderCount++], folder->c_str());
+				}
+			}
+			else if (GetLastError() != ERROR_ALREADY_EXISTS)
 			{
 				return Refuse(RimSaveResult::NotPlain, "couldn't make the folder " + folder->substr(data.size() + 1) + " (" + Error(GetLastError()) + ")", why);
 			}
@@ -295,6 +318,12 @@ namespace host
 			return Refuse(RimSaveResult::CantWrite, "couldn't make graphics\\" + entry + " (" + Error(error) + ")", why);
 		}
 
+		// the file is this call's from here: noted before anything that could run out of memory (the whole path was held under MAX_PATH letters above)
+		if (made)
+		{
+			wcscpy_s(made->file, wide.c_str());
+		}
+
 		size_t done = 0;
 		bool written = true;
 
@@ -315,7 +344,12 @@ namespace host
 			FILE_DISPOSITION_INFO gone = {};
 
 			gone.DeleteFile = TRUE;
-			SetFileInformationByHandle(file, FileDispositionInfo, &gone, sizeof(gone));
+
+			if (SetFileInformationByHandle(file, FileDispositionInfo, &gone, sizeof(gone)) && made)
+			{
+				made->file[0] = L'\0';   // deleted through its own handle: nothing left for the caller
+			}
+
 			CloseHandle(file);
 			return Refuse(RimSaveResult::CantWrite, "couldn't write graphics\\" + entry + " (" + Error(error) + "); the half-written file is deleted", why);
 		}
@@ -332,9 +366,19 @@ namespace host
 
 		if (read != VideoImportResult::Done || back != bytes)
 		{
+			// A file that couldn't be read back at all (no memory, another program holding it, a disk error) is still this call's, and a caller that asked
+			// what was made takes it back. One that reads back as something else may not be this call's any more: it is left where it is.
+			bool const callerTakesIt = made && read == VideoImportResult::CantRead;
+
+			if (made && !callerTakesIt)
+			{
+				made->file[0] = L'\0';
+				made->leftBehind = true;   // noted before the words are built, so that running out there can't pass for "nothing was changed"
+			}
+
 			return Refuse(RimSaveResult::NotReadBack, "graphics\\" + entry + " was written, but reading it back " +
-				(read != VideoImportResult::Done ? "was refused (" + readWhy + ")" : std::string("gave other bytes")) + ": it isn't used, and is left there to look at",
-				why);
+				(read != VideoImportResult::Done ? "was refused (" + readWhy + ")" : std::string("gave other bytes")) +
+				(callerTakesIt ? ": it isn't used" : ": it isn't used, and is left there to look at"), why);
 		}
 
 		if (savedPath)
@@ -343,6 +387,25 @@ namespace host
 		}
 
 		return RimSaveResult::Saved;
+	}
+
+	bool RimSave_TakeBack(RimSaveMade *made)
+	{
+		if (made->file[0] != L'\0' && !DeleteFileW(made->file) && !WasGoneAlready())
+		{
+			made->leftBehind = true;
+		}
+
+		while (made->folderCount > 0)
+		{
+			if (!RemoveDirectoryA(made->folders[--made->folderCount]) && !WasGoneAlready())
+			{
+				made->leftBehind = true;
+			}
+		}
+
+		made->file[0] = L'\0';
+		return !made->leftBehind;
 	}
 
 	char const *RimSaveResultWords(RimSaveResult result)

@@ -12,8 +12,10 @@
 
 #include "avpx_data.h"
 #include "chunk_object.hpp"   // Object_Chunk
+#include "chunk_shape.hpp"    // Shape_Chunk, SHAPE_FLAG_EXTERNALFILE: a module on an imported shape is no room the game makes
 #include "level_file.h"       // OpenLevelFile: BuildLevel, ReplaceLevel
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 
 namespace host
 {
@@ -71,11 +73,64 @@ namespace host
 		}
 	}
 
+	// A ROOM AvPx RAINS IN (added 2026-12-12 for the AvP port): the module flag set and the placed-object flag clear, on a shape of the level's own; the
+	// object TakeRain takes, by the game's own rule (projload.cpp IsModuleOfThisLoad). The game makes a module only of an object on such a shape:
+	// copy_rif_data gives an imported shape (SHAPE_FLAG_EXTERNALFILE) to placed objects only, so a module flag on one makes no room, and the game
+	// leaves its rain record out (the community's xColony_a: its two Pboost0, #294 and #295)
+	static bool RainRoom(Object_Chunk *object)
+	{
+		Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
+		int32_t const flags = header ? header->flags : 0;
+		Shape_Chunk *const shape = object ? object->get_assoc_shape() : nullptr;
+		Shape_Header_Chunk *const shapeHeader = shape ? shape->get_header() : nullptr;
+		bool const ownShape = shapeHeader && !(shapeHeader->flags & SHAPE_FLAG_EXTERNALFILE);
+
+		return (flags & OBJECT_FLAG_MODULE_OBJECT) && !(flags & OBJECT_FLAG_PLACED_OBJECT) && ownShape;
+	}
+
+	// The number and name a rain record would hold for this object: its own, the name cut at its first zero byte
+	static RainModule RecordOf(Object_Chunk *object)
+	{
+		RainModule m;
+
+		m.index = object->object_data.index_num;
+		m.name.assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
+		return m;
+	}
+
 	bool RainModule_OfObject(OpenLevelFile *file, uint8_t const *id, RainModule *out)
 	{
 		if (!file || !file->Level() || !id)
 		{
 			return false;
+		}
+
+		// the object the key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it, as before
+		Object_Chunk *const object = ObjectKey_FindOrFirst(file->Level(), id);
+
+		if (!object || !RainRoom(object))
+		{
+			return false;   // none, or a room AvPx never rains in, or a placed object
+		}
+
+		RainModule const m = RecordOf(object);
+
+		if (!RainModule_Usable(m))
+		{
+			return false;
+		}
+
+		*out = m;
+		return true;
+	}
+
+	size_t RainModules_FlaggedLeft(OpenLevelFile *file)
+	{
+		size_t left = 0;
+
+		if (!file || !file->Level())
+		{
+			return 0;
 		}
 
 		List<Object_Chunk *> found;
@@ -85,25 +140,18 @@ namespace host
 		for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
 		{
 			Object_Chunk *const object = each();
+			Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
+			int32_t const flags = header ? header->flags : 0;
 
-			if (object && memcmp(&object->object_data.ID, id, 8) == 0)
+			if (!(flags & OBJECT_FLAG_MODULE_OBJECT) || (flags & OBJECT_FLAG_PLACED_OBJECT))
 			{
-				RainModule m;
-
-				m.index = object->object_data.index_num;
-				m.name.assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
-
-				if (!RainModule_Usable(m))
-				{
-					return false;
-				}
-
-				*out = m;
-				return true;
+				continue;   // no module flag, or a placed object: Every room never counts it as a room
 			}
+
+			left += RainRoom(object) && RainModule_Usable(RecordOf(object)) ? 0 : 1;
 		}
 
-		return false;
+		return left;
 	}
 
 	bool RainModules_Ticked(OpenLevelFile *file, uint8_t const *id, RainModule *record)
@@ -181,7 +229,9 @@ namespace host
 			{
 				Object_Chunk *const object = each();
 
-				if (object && !liveNames->count(object->object_data.index_num))
+				// each number's room AvPx rains in (RainRoom), not the first object with the number: a placed object, or a room with no module flag, may be
+				// listed before it (BreakoutB: 132 of its 137 rooms; 2026-12-12)
+				if (object && RainRoom(object) && !liveNames->count(object->object_data.index_num))
 				{
 					(*liveNames)[object->object_data.index_num].assign(object->object_data.o_name, strnlen(object->object_data.o_name, sizeof(object->object_data.o_name)));
 				}

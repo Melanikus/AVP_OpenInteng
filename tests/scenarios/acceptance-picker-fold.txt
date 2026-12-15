@@ -38,11 +38,13 @@ expect-field-has pickertiles sadar_var001: the game's shape_rifs
 picture 1
 
 # ---- THE OWNER'S CASE: the pack's Pboost (first in the lookup order, so it is the tile; Steam's pboost.rif behind it), jockeycoop's variant folded
-# into it, and typed: the same shape as pboost.rif (another file of it, Bishop's (a))
+# into it, and typed: known by its own bytes, a package row of its own (below)
 click-tile Pboost
 wait-field pickershown waiting 0 20000
+# Modified 2026-12-09 for the AvP port: the old tools' package's own files are rows of their own now (shape_identity.h kShapeIdentityPackageRows), so
+# the pack's Pboost.RIF and SADAR.rif (61e6ee8e, 882ceac1) are known by their own bytes at the open, no longer found by their size ("another file of it").
 expect-field-has pickertyped Pboost~field charge
-expect-field-has pickerresized Pboost~pboost.rif~1.000~0.00
+expect-field-not-has pickerresized Pboost~
 
 # ---- THE KEPT TILE: the plain file, a row of the table (typed by its own bytes), and what is placed
 click-tile sadar

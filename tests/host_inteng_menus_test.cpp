@@ -105,18 +105,51 @@ static void TestTheScreens()
 {
 	puts("Every screen:");
 
-	Check(kIntengScreenCount == 24, "inteng's 16 tables and 8 stand-ins are 24 screens (the 8th, Video, is the owner's Video mode: alpha.5, video_mode_screen.h)");
+	Check(kIntengScreenCount == 25, "inteng's 16 tables and 9 stand-ins are 25 screens (the 8th, Video, is our Video mode: alpha.5, video_mode_screen.h; the 9th, Sky Map, "
+		"the level's AvPx sky: sky_map_screen.h)");
 	{
-		// THE VIDEO SCREEN (the owner's, 11-22): the last, so screens 0 to 22 keep their numbers; its bar is only Load > Browse... and Mode > Exit, and the hub's Mode > Video
-		// (ours, after Hierarchy) goes to it
-		IntengScreen const &video = kIntengScreens[kIntengScreenCount - 1];
+		// THE VIDEO SCREEN (ours, 11-22): screen 23, after inteng's, so screens 0 to 22 keep their numbers; its bar is only Load > Browse... and Mode > Exit, and the hub's
+		// Mode > Video (ours, after Hierarchy) goes to it
+		IntengScreen const &video = kIntengScreens[23];
 		bool const bar = strcmp(video.name, "Video") == 0 && video.count == 2 && strcmp(video.menus[0].title, "Load") == 0 && video.menus[0].count == 1 &&
 			strcmp(video.menus[0].items[0].name, "Browse...") == 0 && video.menus[0].items[0].work == IntengWork::VideoBrowse && strcmp(video.menus[1].title, "Mode") == 0 &&
 			video.menus[1].count == 1 && strcmp(video.menus[1].items[0].name, "Exit") == 0 && video.menus[1].items[0].work == IntengWork::ExitMode;
 		IntengItem const *const entry = ItemNamed(0, "Video");
 
-		Check(bar, "the last screen is Video, its bar Load > Browse... and Mode > Exit, nothing else");
+		Check(bar, "screen 23 is Video, its bar Load > Browse... and Mode > Exit, nothing else");
 		Check(entry != nullptr && entry->work == IntengWork::VideoModeEnter && entry->action == 0x1ff06, "and the hub has Mode > Video, ours (0x1ff06), which enters it");
+	}
+	{
+		// THE SKY MAP SCREEN (the rulings of 2026-12-08: the level's AvPx sky gets a mode of its own; sky_map_screen.h): the last, so every screen before it keeps its number;
+		// its bar is Sky, then Mode > Exit (the generator puts Mode last, as on Video): the sky window (ours, 0x734a), then Strategy Data's three Lighting looks with their own
+		// commands, so a look is the same on both
+		IntengScreen const &sky = kIntengScreens[kIntengScreenCount - 1];
+		IntengMenu const *const skyMenu = sky.count == 2 ? &sky.menus[0] : nullptr;
+		// no Rain menu (taken out 2026-12-12: the rain is set on Strategy Data's Module flags only, sky_map_screen.h)
+		bool const bar = strcmp(sky.name, "Sky Map") == 0 && sky.count == 2 && strcmp(sky.menus[1].title, "Mode") == 0 && sky.menus[1].count == 1 &&
+			strcmp(sky.menus[1].items[0].name, "Exit") == 0 && sky.menus[1].items[0].work == IntengWork::ExitMode && skyMenu && strcmp(skyMenu->title, "Sky") == 0 && skyMenu->count == 9;
+
+		// the one Sky Map (2026-12-08): back to the orbits after the sky window ("Show the level" gone, the word of that day: "We don't need show level
+		// if we have the little right window")
+		// and the home (a proof: star_home.h): Set home here, Where on home...
+		// no "This star is the pulsar" (taken out 2026-12-14: a star's type in the settings form makes it a pulsar)
+		// and the level's clock started where it reads (added 2026-12-12: star_home.h StarClock_SetStart)
+		// and the system's pace (added 2026-12-14: star_home.h StarPace_Set)
+		bool items = skyMenu && skyMenu->count == 9;
+		char const *const skyNames[] = { "Sun, air and day (AvPx)...", "Show the orbits", "Set home here", "Where on home...", "Start the level's clock here", "Pace of the system...",
+		                                 "Lighting: as before (level unlit)", "Lighting: AvPx, all lit", "Lighting: AvPx, marks unlit" };
+		int32_t const skyCommands[] = { 0x734a, 0x734c, 0x734d, 0x734e, 0x7350, 0x7351, 0x7347, 0x7348, 0x7349 };
+
+		for (size_t i = 0; items && i < 9; i++)
+		{
+			items = strcmp(skyMenu->items[i].name, skyNames[i]) == 0 && skyMenu->items[i].command == skyCommands[i] && skyMenu->items[i].work == IntengWork::SkyMap;
+		}
+		IntengItem const *const entry = ItemNamed(0, "Sky Map");
+
+		Check(bar, "the last screen is Sky Map, its bar Sky and Mode > Exit, nothing else (no Rain menu)");
+		Check(items, "its Sky menu: the sky window (0x734a), Show the orbits (0x734c; no Show the level), Set home here and Where on home... (0x734d, 0x734e; no This star is the pulsar), Start the level's clock here (0x7350), Pace of the system... (0x7351), then Lighting as before, all lit and marks unlit, "
+			"Strategy Data's own commands (0x7347 to 0x7349)");
+		Check(entry != nullptr && entry->work == IntengWork::SkyMapEnter && entry->action == 0x1ff08, "and the hub has Mode > Sky Map, ours (0x1ff08), which enters it");
 	}
 	Check(strcmp(kIntengScreens[kIntengHub].name, "Construction") == 0 && strcmp(kIntengScreens[kIntengHub].table, "0x5ced30") == 0,
 		"the hub is Construction, inteng's table at 0x5ced30");
@@ -147,10 +180,11 @@ static void TestTheTablesAreInteng()
 	const char *const hubTitles[] = { "File", "Mode", "Object", "Shape", "Miscellaneous", "Options" };
 	// File holds inteng's 4 and the owner's Save, second (Melanikus 2026-11-16, "Let's put a save on the hub": named, not inteng's); Options inteng's 3 and the owner's four text
 	// sizes after them (Melanikus 11-16 / Bishop 11-18: text_scale.h, named, not inteng's); Mode inteng's 11 and the owner's Video after Hierarchy (11-22, video_mode_screen.h)
+	// and Sky Map after Video (2026-12-08, sky_map_screen.h)
 	// and the owner's Export map... after Save (2026-11-27, export_map.h)
-	size_t const hubCounts[] = { 6, 12, 10, 3, 4, 7 };
+	size_t const hubCounts[] = { 6, 13, 10, 3, 4, 7 };
 
-	Check(MenusAre(0, hubTitles, hubCounts, 6), "construction's bar is inteng's with the owner's Save and Export map: File 6 (Quit, Save, Export map, Write C, Write Asc, Write Asc doors closed), Mode 12 (inteng's 11 and Video), Object 10, Shape 3, Miscellaneous 4, Options 7 (its 3, then Text size 1, 1.25, 1.5, 2) (a cascade's item and its rows each one)");
+	Check(MenusAre(0, hubTitles, hubCounts, 6), "construction's bar is inteng's with our Save and Export map: File 6 (Quit, Save, Export map, Write C, Write Asc, Write Asc doors closed), Mode 13 (inteng's 11, Video and Sky Map), Object 10, Shape 3, Miscellaneous 4, Options 7 (its 3, then Text size 1, 1.25, 1.5, 2) (a cascade's item and its rows each one)");
 
 	IntengMenu const *const file = &kIntengScreens[0].menus[0];
 
@@ -158,19 +192,19 @@ static void TestTheTablesAreInteng()
 		file->items[1].command == 0 && strcmp(file->items[3].name, "Write C File") == 0, "the hub's Save is second, after Quit, does Object Placement's Save (SaveCopy), and has no inteng command");
 	Check(file && file->count == 6 && strcmp(file->items[2].name, "Export map...") == 0 && file->items[2].work == IntengWork::ExportMap && file->items[2].command == 0 &&
 		(file->items[2].action & 0xffff) >= 0xff00, "the hub's Export map... is third, under Save, ours (its number past inteng's records, no inteng command), and exports the map");
-	Check(kIntengScreens[0].menus[1].count == 12 && strcmp(kIntengScreens[0].menus[1].items[9].name, "Strategy Data") == 0 && kIntengScreens[0].menus[1].items[9].level == 1 &&
-	      strcmp(kIntengScreens[0].menus[1].items[10].name, "Normal") == 0 && kIntengScreens[0].menus[1].items[10].level == 2 &&
-	      strcmp(kIntengScreens[0].menus[1].items[11].name, "No Textures") == 0 && kIntengScreens[0].menus[1].items[11].level == 2,
+	Check(kIntengScreens[0].menus[1].count == 13 && strcmp(kIntengScreens[0].menus[1].items[10].name, "Strategy Data") == 0 && kIntengScreens[0].menus[1].items[10].level == 1 &&
+	      strcmp(kIntengScreens[0].menus[1].items[11].name, "Normal") == 0 && kIntengScreens[0].menus[1].items[11].level == 2 &&
+	      strcmp(kIntengScreens[0].menus[1].items[12].name, "No Textures") == 0 && kIntengScreens[0].menus[1].items[12].level == 2,
 		"a CASCADE (BAR-10, inteng's kind 1 with kind-2 records): Mode's Strategy Data is level 1, its Normal and No Textures level 2 right after it, each with its own words");
-	Check(kIntengScreens[0].menus[1].items[10].work == IntengWork::ToScreen && kIntengScreens[0].menus[1].items[11].work == IntengWork::ToScreenNoTextures &&
-	      kIntengScreens[0].menus[1].items[9].work == IntengWork::None,
+	Check(kIntengScreens[0].menus[1].items[11].work == IntengWork::ToScreen && kIntengScreens[0].menus[1].items[12].work == IntengWork::ToScreenNoTextures &&
+	      kIntengScreens[0].menus[1].items[10].work == IntengWork::None,
 		"its rows do what they did (Strategy Data's screen, with and without textures); the cascade's own item does nothing (BAR-12)");
 
 	// the owner's Water Options (AvPx) is a menu of its own after inteng's five (2026-12-01, "Put it in Water Options too"; make-inteng-menus.js newMenu)
-	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)" };
-	size_t const placementCounts[] = { 3, 10, 11, 6, 7, 1 };
+	const char *const placementTitles[] = { "Mode", "Object", "Create", "Alt Locations", "Misc", "Water Options (AvPx)", "AvPx Sky Map" };
+	size_t const placementCounts[] = { 3, 10, 12, 6, 7, 1, 1 };
 
-	Check(MenusAre(6, placementTitles, placementCounts, 6), "object placement's bar is inteng's with the owner's Load sound..., Water Surface (AvPx) and Waterfall (AvPx): Mode 3, Object 10, Create 11 (inteng's 8, Load sound..., Water Surface (AvPx) and Waterfall (AvPx)), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then the owner's Water Options (AvPx), 1");
+	Check(MenusAre(6, placementTitles, placementCounts, 7), "object placement's bar is inteng's with its additions Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...: Mode 3, Object 10, Create 12 (inteng's 8, Load sound..., Water Surface (AvPx), Waterfall (AvPx) and Predator Pick-up (AvPx)...), Alt Locations 6, Misc 7 records (a cascade's item and its rows each one); then its additions Water Options (AvPx), 1, and AvPx Sky Map (2026-12-14), 1");
 
 	// THE OWNER'S ADDITION (2026-11-27, the sound import): Load sound..., right under inteng's Sound, ours (its number past inteng's records), and it loads sounds
 	IntengMenu const *const create = kIntengScreens[6].count > 2 ? &kIntengScreens[6].menus[2] : nullptr;
@@ -183,14 +217,18 @@ static void TestTheTablesAreInteng()
 
 	Check(create && sound + 1 < create->count && strcmp(create->items[sound + 1].name, "Load sound...") == 0 && create->items[sound + 1].work == IntengWork::SoundLoad &&
 		(create->items[sound + 1].action & 0xffff) >= 0xff00, "Create's Load sound... sits right under Sound, is ours (its number past inteng's records) and loads sounds");
-	// THE OWNER'S ADDITIONS (2026-11-29, the AvPx water): Water Surface (AvPx), then Waterfall (AvPx), Create's last two items, ours, making a water surface and a
-	// waterfall (water_gizmo.h, waterfall_gizmo.h)
-	Check(create && create->count > 1 && strcmp(create->items[create->count - 2].name, "Water Surface (AvPx)") == 0 &&
-		create->items[create->count - 2].work == IntengWork::WaterSurface && (create->items[create->count - 2].action & 0xffff) >= 0xff00,
-		"Create's Water Surface (AvPx) is its last item but one, is ours (its number past inteng's records) and makes a water surface");
-	Check(create && create->count > 0 && strcmp(create->items[create->count - 1].name, "Waterfall (AvPx)") == 0 &&
-		create->items[create->count - 1].work == IntengWork::Waterfall && (create->items[create->count - 1].action & 0xffff) >= 0xff00,
-		"Create's Waterfall (AvPx) is its last item, is ours (its number past inteng's records) and makes a waterfall");
+	// THE ADDITIONS ASKED FOR ON 2026-11-29 (the AvPx water): Water Surface (AvPx), then Waterfall (AvPx), ours, making a water surface and a waterfall (water_gizmo.h,
+	// waterfall_gizmo.h); then (AvP #430, 2026-12-09) Predator Pick-up (AvPx)..., Create's last item, ours, making a Predator weapon pick-up
+	Check(create && create->count > 2 && strcmp(create->items[create->count - 3].name, "Water Surface (AvPx)") == 0 &&
+		create->items[create->count - 3].work == IntengWork::WaterSurface && (create->items[create->count - 3].action & 0xffff) >= 0xff00,
+		"Create's Water Surface (AvPx) is its last item but two, is ours (its number past inteng's records) and makes a water surface");
+	Check(create && create->count > 1 && strcmp(create->items[create->count - 2].name, "Waterfall (AvPx)") == 0 &&
+		create->items[create->count - 2].work == IntengWork::Waterfall && (create->items[create->count - 2].action & 0xffff) >= 0xff00,
+		"Create's Waterfall (AvPx) is its last item but one, is ours (its number past inteng's records) and makes a waterfall");
+	Check(create && create->count > 0 && strcmp(create->items[create->count - 1].name, "Predator Pick-up (AvPx)...") == 0 &&
+		create->items[create->count - 1].work == IntengWork::PredatorPickup && (create->items[create->count - 1].action & 0xffff) >= 0xff00 &&
+		create->items[create->count - 1].access == 12, "Create's Predator Pick-up (AvPx)... is its last item, is ours (its number past inteng's records), makes a "
+		"Predator pick-up, and underlines its k");
 	Check(kIntengScreens[4].count == 9, "module linking's bar has its 9 titles");
 
 	bool blankGone = ItemNamed(4, "") == nullptr;
@@ -452,7 +490,8 @@ static void TestTheBuiltScreens()
 	// addition, checked by name below), and its second bar (mode 0's right-click pop-up) inteng's 3 and TWO of ours, Delete Waypoints and Delete All Waypoints (by name below too);
 	// Texture Map's first bar is inteng's 6 and ONE of ours, "Import" (the RIM import page's piece 2, 2026-11-23; by name below); Strategy Data's first bar is inteng's 4 and ONE
 	// of ours, "Level" (the level's own settings, the owner's answer Q1 of 2026-11-27; by name below)
-	const Want wants[] = { { "Strategy Data", 6, 5, 8 }, { "Path", 2, 2, 6 }, { "Waypoint", 8, 4, 5 }, { "Texture Map", 7, 7, 11 }, { "Hierarchy", 2, 7, 7 }, { "Track Editing", 13, 3, 0 } };
+	// and, since 2026-12-14, one more menu of ours after each of those two first bars: "AvPx Sky Map" (the sky's clock window, sky_clock_window.h)
+	const Want wants[] = { { "Strategy Data", 6, 6, 8 }, { "Path", 2, 2, 6 }, { "Waypoint", 8, 4, 5 }, { "Texture Map", 7, 8, 11 }, { "Hierarchy", 2, 7, 7 }, { "Track Editing", 13, 3, 0 } };
 	bool counts = true, numbers = true, inBar = true;
 
 	for (const Want &want : wants)
@@ -525,7 +564,7 @@ static void TestTheBuiltScreens()
 	// TextureImport: the Open dialog, then the form)
 	const IntengScreen *const textureMap = Built("Texture Map");
 	char const *const inteng[6] = { "Mode", "Options", "Misc", "Anim", "Copy Texturing", "Selection" };
-	bool imported = textureMap && textureMap->count == 7;
+	bool imported = textureMap && textureMap->count == 8;   // and "AvPx Sky Map" (2026-12-14) after "Import"
 
 	for (size_t m = 0; imported && m < 6; m++)
 	{
@@ -549,7 +588,7 @@ static void TestTheBuiltScreens()
 	// 0x7347, 0x7348 and 0x7349; added 2026-12-06 for AVP_OpenInteng), in the order L steps through them
 	const IntengScreen *const strategyBar = Built("Strategy Data");
 	char const *const strategyInteng[4] = { "Mode", "Find Object", "Find Errors", "Misc" };
-	bool level = strategyBar && strategyBar->count == 5;
+	bool level = strategyBar && strategyBar->count == 6;   // and "AvPx Sky Map" (2026-12-14) after "Level"
 
 	for (size_t m = 0; level && m < 4; m++)
 	{

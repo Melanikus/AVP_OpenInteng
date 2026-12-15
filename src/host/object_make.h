@@ -62,7 +62,7 @@ namespace host
 		ShapeFileRefused,  // the shape's file in the shape folder couldn't be used (shape_import.h: too big, not a shape file, ...)
 		NoNameFree,        // no counter gave a name no object has
 		PlaceOutOfRange,   // a coordinate of the place is farther than 2^24 millimetres from the middle
-		TooManyObjects,    // no object number is left, or a size no longer fits
+		TooManyObjects,    // no object number is left, no shape number (past Max_File_Id_Num, the game's loader's highest), or a size no longer fits
 		CantBuild,         // the level couldn't be put together from the bytes (not walkable, or too big)
 		LoaderRefused,     // the game's own loader wouldn't take the changed level, so nothing was changed
 	};
@@ -72,6 +72,12 @@ namespace host
 
 	// FUN_004de070: the nine 16.16 whole numbers of a matrix (row by row: m[0..2] the first row) as the four floats of a turn (x, y, z, w)
 	void ObjectMake_TurnFromMatrix(int32_t const *matrix, float *turn);
+
+	// The number a new shape takes in the open level: one past the highest the level's shapes hold, as this maker's own import numbers a shape
+	// it takes in (added 2026-12-09 for AvP #430: a Predator pick-up's shape made outside the level, then put in by CreateObjectWithShapeChunk).
+	// False when the level can't be built or read, or when a shape already has the highest number the game's loader takes (2^30 - 1: chunk_shape.hpp
+	// Max_File_Id_Num), so none is left (added 2026-12-11 for the AvP port). Then *why, when given, says which of the two, in words for the person
+	bool ObjectMake_NextShapeNumber(OpenLevelFile *file, int32_t *number, std::string *why = nullptr);
 
 	// THE GAME OBJECT A NEW OBJECT IS MADE AS (typed placement, Dietrich 2026-11-23 and -24): its strategy's Type and ExtraData (the AVPSTRAT's +20 and +24), mass
 	// (+28), integrity word (+32) and flags word (+36). The caller takes them from shape_identity.h ShapeIdentity_PlacedWith only: a pickup of its closed list

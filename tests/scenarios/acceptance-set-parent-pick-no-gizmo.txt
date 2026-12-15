@@ -1,0 +1,42 @@
+# ACCEPTANCE (2026-12-12, a bug hit using the editor as it is used, on a community map's copy): while Set Parent (AvPx)'s Pick waited for its click
+# in the 3D view, the object's own gizmo still showed and took the press: a click on the pick-up's gizmo (where the lift it would ride is) slid it onto
+# the surface ("Placement: the object stands on the surface") and the Pick went on waiting. Now no gizmo shows while the Pick waits (gizmo_screen.cpp
+# Usable, as for Scroll Lock's pick and Move relative's), so the click is the Pick's. The same press order for a click-mode's wait (V's Snap To
+# Vertex): acceptance-click-mode-wait-no-gizmo.txt. On the Set Parent map SetParentTrolley.rif: the pick-up Pboost3 at the view's middle, where its
+# gizmo is. Red on exe-cache/c975913e.exe: the pick-up slides and the Pick is still waiting
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# SET PARENT'S PICK on the pick-up: the click on it is the Pick's (an object can't be its own parent), and it stays where it is
+camera-orbit Pboost3 45 30 2500
+wait 600
+remember-field camera
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: Pboost3
+click-choice Set Parent (AvPx)...
+wait 500
+click-choice (Pick it in the 3D view)
+wait 500
+state
+expect-status click the track object to follow
+expect-field gizmo off
+picture 1
+click-view 0.5 0.5
+wait 900
+state
+expect-status-not stands on the surface
+expect-status an object can't be its own parent
+picture 2
+camera-orbit Pboost3 45 30 2500
+wait 600
+expect-field-same camera
+# the Pick is over: a right click on the pick-up is its own again
+click-view 0.5 0.5 right
+wait 500
+state
+expect-dialog Object: Pboost3

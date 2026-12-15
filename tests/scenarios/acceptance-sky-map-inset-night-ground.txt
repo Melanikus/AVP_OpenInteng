@@ -1,0 +1,55 @@
+# THE GROUND VIEW'S GROUND HIDES THE STARS UNDER THE HORIZON AT NIGHT (2026-12-14). Found in a see-through show that day, and seen in a
+# still of the ground view on XTRANDED: faint white specks all over the inset's brown ground at night (in one 600 by 145 patch of it, 144
+# of 87,000 pixels were not the ground's colour, up to fff2ce). They are the level's stars under the horizon: the game's starfield
+# (kshape.cpp RenderStarfield) makes each star a glowing particle about 65 m round the eye, and a drawing draws its particles near its end
+# (d3d_render.cpp, particleList->Draw), after the inset's ground (its triangles, slot 1), which writes no depth; so nothing stopped them.
+# On the Sulaco with a star system (a frozen copy, the Sulaco level as the editor last wrote it with an Als-dm copy's star system and the
+# Sulaco ship record added, sha256 4794d78a2da38379...; the one proof-sky-ship-lineup-sulaco.txt uses), its home PLANET 2, Sky Map's
+# clock held at three night hours, the inset looking at STAR 1 under the horizon:
+# 1. Hour 12 (the sun 34.9 degrees under): a 515 by 365 patch of the ground (all ground, under the horizon ring at rows 235-236, clear of
+#    the HOME label) is the ground's colour 544a3f, each channel within 6, in at least 0.9999 of its pixels (18 or fewer not). The
+#    horizon ring is still drawn over the ground's far edge (two full rows of d0d0d0 in a 6-row strip: 0.333).
+# 2. Hour 15 (76.6 degrees under, looking nearly straight down): the same patch, the same check.
+# 3. Hour 21 (8.5 degrees under, dusk): the ground under the ring (rows 397-398) the same, and the ring there; and the CONTROL: the stars
+#    over the horizon are still drawn (a 515 by 140 patch of the sky is not all black: at most 0.9998 of it within 6 of black).
+# RED on exe-cache/8d3d47ca.exe (dev 8d3d47cac, sha256 c8806c11): the ground patch 0.99925 (141 pixels of star light), 0.99942 (109) and
+# 0.99933 (88); the rings and the stars over the horizon (0.99940 black: 43 pixels of star light) as above.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-home/SulacoHome-4794d78a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-home/SulacoHome-4794d78a.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+state
+# 1. Hour 12
+sky-clock-hundredths 1200
+wait 1500
+state
+expect-field-has groundinset on, box 1166 215 606 454, aimed STAR 1 278.1 -34.9, hour 12.0
+expect-field-has backdrop inset sky, stars
+picture 1
+expect-colour picture 1250 300 515 365 544a3f 0.9999 6
+expect-colour picture 1250 233 515 6 d0d0d0 0.3 24
+# 2. Hour 15
+sky-clock-hundredths 1500
+wait 1500
+state
+expect-field-has groundinset on, box 1166 215 606 454, aimed STAR 1 316.2 -76.6, hour 15.0
+expect-field-has backdrop inset sky, stars
+picture 2
+expect-colour picture 1250 300 515 365 544a3f 0.9999 6
+# 3. Hour 21, and the stars over the horizon
+sky-clock-hundredths 2100
+wait 1500
+state
+expect-field-has groundinset on, box 1166 215 606 454, aimed STAR 1 85.9 -8.5, hour 21.0
+expect-field-has backdrop inset sky, stars
+picture 3
+expect-colour picture 1250 410 515 255 544a3f 0.9999 6
+expect-colour picture 1250 395 515 6 d0d0d0 0.3 24
+expect-colour-at-most picture 1250 220 515 140 000000 0.9998 6

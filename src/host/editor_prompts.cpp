@@ -424,7 +424,7 @@ void RunDeleteMulti(std::string const &typed)
 	}
 
 	LoadTheObjectListAgain();
-	strategyWords = "Delete Multiple Strategies (" + named + "): " + std::to_string((unsigned long long)deleted) + " strategy(ies) deleted (kept in the editor's bytes until Save a copy)";
+	strategyWords = "Delete Multiple Strategies (" + named + "): " + std::to_string((unsigned long long)deleted) + " strategy(ies) deleted (kept in the editor's bytes until Save > Save)";
 	statusWords = strategyWords.c_str();
 }
 
@@ -612,7 +612,7 @@ void RunAssignPrompt(int32_t kind, std::string const &typed)
 	// FUN_00528830's last call: the new strategy's view at once (method +0x14(1), 0x529141), the current object's red off while it runs; a kind whose view is not built yet: the field panel (NAMED stand-in)
 	bool const viewOpen = StrategyViewOpen();
 
-	strategyWords = viewOpen ? "The object has a new strategy: its Edit view (Escape or the right button ends it)" : "The object has a new strategy (kept in the editor's bytes until Save a copy)";   // ours: inteng shows the view and says nothing
+	strategyWords = viewOpen ? "The object has a new strategy: its Edit view (Escape or the right button ends it)" : "The object has a new strategy (kept in the editor's bytes until Save > Save)";   // ours: inteng shows the view and says nothing
 	statusWords = strategyWords.c_str();
 }
 
@@ -670,7 +670,7 @@ void RunDestroyPrompt(int32_t kind, std::string const &typed)
 
 	host::Selection_Clear();   // the selection is cleared (FUN_00539e00)
 	LoadTheObjectListAgain();
-	strategyWords = "The virtual object is destroyed (kept in the editor's bytes until Save a copy)";
+	strategyWords = "The virtual object is destroyed (kept in the editor's bytes until Save > Save)";
 	statusWords = strategyWords.c_str();
 }
 
@@ -781,7 +781,7 @@ void StrategyPickClicked(host::PickReport const &report)
 
 		strategyPick = 0;
 		ShowTheFieldsAgain();
-		strategyPickWords = std::string("The target of ") + field->name + " is the object you clicked (kept in the editor's bytes until Save a copy)";
+		strategyPickWords = std::string("The target of ") + field->name + " is the object you clicked (kept in the editor's bytes until Save > Save)";
 		statusWords = strategyPickWords.c_str();
 		return;
 	}
@@ -825,7 +825,7 @@ void RunStrategyStability(std::string const &typed)
 	}
 
 	LoadTheObjectListAgain();
-	strategyWords = "Stability flags: " + letters + " written into the module's shape (kept in the editor's bytes until Save a copy)";
+	strategyWords = "Stability flags: " + letters + " written into the module's shape (kept in the editor's bytes until Save > Save)";
 	statusWords = strategyWords.c_str();
 }
 
@@ -872,7 +872,7 @@ void RunStrategyMessage(std::string const &typed)
 	}
 
 	LoadTheObjectListAgain();
-	strategyWords = "Message " + std::to_string(number) + ": " + std::to_string((unsigned long long)count) + " picked module(s) (kept in the editor's bytes until Save a copy)";
+	strategyWords = "Message " + std::to_string(number) + ": " + std::to_string((unsigned long long)count) + " picked module(s) (kept in the editor's bytes until Save > Save)";
 	statusWords = strategyWords.c_str();
 }
 
@@ -916,7 +916,7 @@ void RunStrategyFans(std::string const &typed)
 		return;
 	}
 
-	strategyWords = "The wind strength of " + std::to_string((unsigned long long)fans) + " fan(s) is reset to 100 (kept in the editor's bytes until Save a copy)";
+	strategyWords = "The wind strength of " + std::to_string((unsigned long long)fans) + " fan(s) is reset to 100 (kept in the editor's bytes until Save > Save)";
 	statusWords = strategyWords.c_str();
 }
 
@@ -1816,7 +1816,7 @@ static void RescaleShapeBox()
 			return;
 		}
 
-		rescaleWords = "Rescaled: every point of the shape is " + std::to_string(factor) + " times what it was (kept in the editor's bytes until Save a copy)";
+		rescaleWords = "Rescaled: every point of the shape is " + std::to_string(factor) + " times what it was (kept in the editor's bytes until Mode > Save or Mode > Exit)";
 		Answer(rescaleWords);
 	});
 }

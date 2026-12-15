@@ -62,4 +62,5 @@ src/host/waypoint_box_gizmo.cpp
 src/host/gizmo.cpp
 src/host/pick_ray.cpp
 src/host/waypoint_pick.cpp
+src/host/object_key.cpp
 /link user32.lib

@@ -224,9 +224,9 @@ namespace host
 		boxDone = [then](int32_t, std::vector<std::string> const &) { if (then) { then(); } };
 	}
 
-	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then)
+	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords)
 	{
-		box.OpenConfirm(text, screen, TextWidth);
+		box.OpenConfirm(text, screen, TextWidth, noWords);
 		formDone = nullptr;
 		boxDone = [then](int32_t answer, std::vector<std::string> const &) { then(answer == kDialogOk); };
 	}
@@ -806,6 +806,11 @@ namespace host
 		}
 
 		return over;
+	}
+
+	bool Dialogs_SetFormLabel(size_t index, std::string const &words)
+	{
+		return box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
 	}
 
 	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out)

@@ -24,7 +24,7 @@
 namespace host
 {
 	void Dialogs_Message(std::string const &text, std::function<void()> const &then = nullptr);
-	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then);
+	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords = "No");   // noWords: the second button's (InDialog::OpenConfirm)
 	void Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
 	// onRight (none by default): a RIGHT press on a row calls it with the row's place in the rows given, and the list stays open (inteng's list +0x6c, set by FUN_00476f70: the sound chooser's
 	// "Right click to listen to sound")
@@ -87,4 +87,8 @@ namespace host
 	// The open FORM's part number `index` (in its spec's order): its box in the screen's pixels; false when no form is open or it has no such part (the FMV preview plays in one;
 	// Dietrich 11-18)
 	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out);
+
+	// An open form's label (the part's place in the form's widgets) given other words: false when no form is open, or that part is not a label. For a window that
+	// keeps time (sky_clock_window.h), once a frame
+	bool Dialogs_SetFormLabel(size_t index, std::string const &words);
 }

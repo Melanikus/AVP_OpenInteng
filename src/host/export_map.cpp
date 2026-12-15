@@ -2,6 +2,8 @@
 // "AVP_OpenInteng's own code".
 #include "export_map.h"
 
+#include "avpx_cage.h"   // the storage cube: an exported map parks what follows a track object, as a save does
+
 #include <windows.h>
 #include <shlobj.h>   // SHGetFolderPathA: the user's Documents folder, for the status line's words
 
@@ -28,6 +30,9 @@
 #include "chunk_sound.hpp"       // Sound_Object_Chunk: SOUNDOB2, a placed sound; Indexed_Sound_Chunk: INDSOUND
 #include "mishchnk.hpp"          // File_Chunk: the level
 
+// the status line's words built from pieces: built here, before the line that sets them, never in a temporary (status_words.h copies them)
+static std::string notExportedWords;
+
 namespace host
 {
 	namespace
@@ -48,14 +53,17 @@ namespace host
 			return text;
 		}
 
+		// A path the editor holds as text is in the ANSI code page (the program's folder from GetModuleFileNameA, DataFolder= from the ini, Documents from
+		// SHGetFolderPathA), so it is read back in that one, as rim_save.cpp's Wide reads it. It was read as UTF-8, which gives no path at all for a folder
+		// whose name has a letter outside ASCII, such as a c with a cedilla (tests/host_ansi_paths_test.cpp)
 		std::wstring Wide(std::string const &narrow)
 		{
-			int const letters = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), nullptr, 0);
+			int const letters = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), nullptr, 0);
 			std::wstring wide(letters > 0 ? (size_t)letters : 0, L'\0');
 
 			if (letters > 0)
 			{
-				MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), &wide[0], letters);
+				MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), &wide[0], letters);
 			}
 
 			return wide;
@@ -306,7 +314,8 @@ namespace host
 
 		if (!copiesWhy.empty())
 		{
-			statusWords = ("Not exported: " + copiesWhy).c_str();
+			notExportedWords = "Not exported: " + copiesWhy;
+			statusWords = notExportedWords.c_str();
 			return;
 		}
 
@@ -315,7 +324,8 @@ namespace host
 
 		if (!ExportMap_LevelName(openLevelName, &level, &nameWhy))
 		{
-			statusWords = ("Not exported: " + nameWhy).c_str();
+			notExportedWords = "Not exported: " + nameWhy;
+			statusWords = notExportedWords.c_str();
 			return;
 		}
 
@@ -335,7 +345,8 @@ namespace host
 
 		if (GetFileAttributesW(Wide(tree).c_str()) != INVALID_FILE_ATTRIBUTES)
 		{
-			statusWords = ("Not exported: " + where + " is there already, and is never written over: move it away (or rename it) first").c_str();
+			notExportedWords = "Not exported: " + where + " is there already, and is never written over: move it away (or rename it) first";
+			statusWords = notExportedWords.c_str();
 			return;
 		}
 
@@ -353,7 +364,8 @@ namespace host
 
 			if (found == Found::Unreadable)
 			{
-				statusWords = ("Not exported: sound\\" + folder + "\\" + name + ": " + why).c_str();
+				notExportedWords = "Not exported: sound\\" + folder + "\\" + name + ": " + why;
+				statusWords = notExportedWords.c_str();
 				return;
 			}
 
@@ -378,7 +390,8 @@ namespace host
 
 			if (found == Found::Unreadable)
 			{
-				statusWords = ("Not exported: graphics\\" + entry + ": " + why).c_str();
+				notExportedWords = "Not exported: graphics\\" + entry + ": " + why;
+				statusWords = notExportedWords.c_str();
 				return;
 			}
 
@@ -402,7 +415,8 @@ namespace host
 
 		if (!ExportFilms_Gather(editedLevel->Level(), theGameFolder, &films, &why))
 		{
-			statusWords = ("Not exported: " + why).c_str();
+			notExportedWords = "Not exported: " + why;
+			statusWords = notExportedWords.c_str();
 			return;
 		}
 
@@ -413,6 +427,27 @@ namespace host
 		{
 			statusWords = "Not exported: the level's bytes couldn't be built";
 			return;
+		}
+
+		// THE STORAGE CUBE (avpx_cage.h): an exported map is a player's file, so it is the same bytes for the file as a save's: the objects that follow a
+		// track object parked in the cage, or nothing exported, in its words
+		{
+			std::vector<char> caged;
+
+			switch (Cage_Put(image, &caged, &why))
+			{
+				case CageResult::Refused:
+					notExportedWords = "Not exported: " + why;
+					statusWords = notExportedWords.c_str();
+					return;
+
+				case CageResult::Changed:
+					image.swap(caged);
+					break;
+
+				case CageResult::Unchanged:
+					break;
+			}
 		}
 
 		std::vector<uint8_t> const levelBytes(image.begin(), image.end());
@@ -428,7 +463,8 @@ namespace host
 
 			if (NewFile_Save(copies, folders, parts.back(), bytes, shown, bytes.size() + 1, kWhat, &why) != NewFileSaved::Made)
 			{
-				statusWords = ("Not exported: " + why + (made ? "; made before it, in " + where + ": " + Plural(made, "file", "files") : std::string())).c_str();
+				notExportedWords = "Not exported: " + why + (made ? "; made before it, in " + where + ": " + Plural(made, "file", "files") : std::string());
+				statusWords = notExportedWords.c_str();
 				return false;
 			}
 
@@ -459,7 +495,8 @@ namespace host
 
 			if (!ExportFilms_Read(film, &bytes, &why))
 			{
-				statusWords = ("Not exported: " + why + (made ? "; made before it, in " + where + ": " + Plural(made, "file", "files") : std::string())).c_str();
+				notExportedWords = "Not exported: " + why + (made ? "; made before it, in " + where + ": " + Plural(made, "file", "files") : std::string());
+				statusWords = notExportedWords.c_str();
 				return;
 			}
 

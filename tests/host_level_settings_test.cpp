@@ -12,6 +12,9 @@
 //     3, 4, 0, 60);
 //  5. Temple edited and written through the game's loader, saved, and read again: every change there, nothing else of the two chunks changed,
 //     the same objects;
+// 5b. Temple with a sun and rain of its own (an AVPXDATA block holding an AVPXSUNS and an AVPXRAIN record): the environment written and saved,
+//     and the block in the copy byte for byte as it was (the review of 2026-12-08: the sun moved out of this window to Sky Map's, and the
+//     rain is Sky Map's too, so this window's write must leave both records exactly as they are);
 //  6. Base (neither chunk): the defaults; both chunks made (added last in REBENVDT) with one change each; read again after a save;
 //  7. Area52 (hive 32,000 s, more than the form takes): kept as the map holds it when only Max NPCs is changed;
 //  8. the writer refuses a payload of the wrong size, and nothing is written.
@@ -29,6 +32,7 @@
 #include "chunk_object.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "avpx_data.h"
 #include "level_settings.h"
 #include "field_model.h"
 
@@ -349,6 +353,83 @@ int main(int argc, char **argv)
 			}
 
 			Check(ReadWholeFile(argv[1], &after) && after == original, "Temple's own file is byte for byte as it was");
+		}
+	}
+
+	// ---- 5b. Temple with a sun and rain of its own: the environment written, the AVPXDATA block kept byte for byte
+	{
+		OpenLevelFile level;
+
+		if (level.Open(argv[1]) != LevelOpenResult::Opened || !level.Level())
+		{
+			Check(false, "the game's loader takes Temple (5b)");
+		}
+		else
+		{
+			// the two records, each its 12-byte heading and a body of bytes that are each different, so any byte moved or lost shows
+			std::vector<char> sunBody(64), rainBody(40);
+
+			for (size_t i = 0; i < sunBody.size(); i++)
+			{
+				sunBody[i] = (char)(0x11 + i);
+			}
+
+			for (size_t i = 0; i < rainBody.size(); i++)
+			{
+				rainBody[i] = (char)(0xA0 + i);
+			}
+
+			std::vector<host::AvpxRecord> const records = { host::AvpxData_Record("AVPXSUNS", sunBody), host::AvpxData_Record("AVPXRAIN", rainBody) };
+			std::vector<char> image, withBlock;
+			std::string whyData;
+
+			Check(host::AvpxData_LevelImage(&level, &image) == host::AvpxDataResult::Done &&
+			          host::AvpxData_ToImage(image, records, &withBlock, &whyData) == host::AvpxDataResult::Done &&
+			          host::AvpxData_PutLevel(&level, image, withBlock) == host::AvpxDataResult::Done,
+			      "Temple is given an AVPXDATA block with a sun record and a rain record" + (whyData.empty() ? std::string() : " (" + whyData + ")"));
+
+			host::AvpxBlock before;
+
+			Check(host::AvpxData_Read(&level, &before) == host::AvpxDataResult::Done && before.records.size() == 2 && before.records[0].kind == "AVPXSUNS" &&
+			          before.records[1].kind == "AVPXRAIN",
+			      "the block reads back: the sun's record, then the rain's");
+
+			std::vector<uint8_t> env;
+			bool hadEnv = false;
+			char const *why = 0;
+
+			Check(host::LevelSettings_Read(&level, Env, &env, &hadEnv, &why) == host::LevelSettingsResult::Done && hadEnv &&
+			          host::LevelSettings_Set(Env, &env, "sky_colour_green", 9, &why) &&
+			          host::LevelSettings_Write(&level, Env, env, &why) == host::LevelSettingsResult::Done,
+			      "the environment is changed (green 9) and written, as the Environment window writes it");
+
+			std::string const copy = folder + "\\temple-sun-rain.rif";
+
+			made.push_back(copy);
+			Check(level.SaveAs(copy.c_str()) == LevelSaveResult::Saved, "the copy is saved (5b)");
+
+			OpenLevelFile again;
+			host::AvpxBlock after;
+			std::vector<uint8_t> envAgain;
+
+			if (again.Open(copy.c_str()) != LevelOpenResult::Opened || !again.Level())
+			{
+				Check(false, "the game's loader takes the copy (5b)");
+			}
+			else
+			{
+				bool same = host::AvpxData_Read(&again, &after) == host::AvpxDataResult::Done && after.containers == 1 && !after.damaged &&
+				            after.records.size() == before.records.size();
+
+				for (size_t r = 0; same && r < after.records.size(); r++)
+				{
+					same = after.records[r].kind == before.records[r].kind && after.records[r].bytes == before.records[r].bytes;
+				}
+
+				Check(same, "in the copy: the AVPXDATA block is byte for byte as it was, the sun's record and the rain's in their places");
+				Check(host::LevelSettings_Read(&again, Env, &envAgain, &hadEnv, &why) == host::LevelSettingsResult::Done && envAgain == env,
+				      "and the environment is the one written");
+			}
 		}
 	}
 

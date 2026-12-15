@@ -1,0 +1,66 @@
+# ACCEPTANCE (red first): A WIND SET ON ONE LEVEL'S BODY DOES NOT CARRY OVER TO THE NEXT LEVEL OPENED IN THE SAME RUN. The Sky Map wind is not in the level:
+# it is held while the editor runs, by the body's number (star_air.h), so the level that goes (CloseTheLevel) must take it with it, or the same body number
+# on the next level reads the wind set on the one before. On the binary map (BinaryAirSodium, a frozen copy), THE INNER MOON (body 4): its wind 150 (the
+# default) set to 0; the level let go and opened again (the harness's reopen, which is the editor's own close and open, as All stock maps' and the shapes'
+# reopen are); Sky Map again, the moon selected again, and the wind 0 typed again: the form must find the default 150 again and say so ('wind 150 to 0 km/h' in its words).
+# With the wind kept, the moon's wind is already 0 and the form says nothing of it.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+state
+# THE INNER MOON selected by a click on it, in the middle of the view
+click-win 503 230 twice
+wait 2000
+sky-distance 7000
+wait 1500
+wait 600
+state
+expect-status THE INNER MOON selected
+# its wind: the default 150, set to 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+form-field 9 0
+click-button Ok
+wait 900
+state
+expect-status wind 150 to 0 km/h
+# the level let go and opened again. A wind change alone writes nothing in the level, so Exit asks nothing (before a fix of 2026-12-14 the form's Ok wrote the
+# magnetic field strength the form showed for a body with no field, and the picture name of its type into a record with none, and Exit asked "Save changes?")
+click-bar Mode > Exit
+wait 1500
+state
+expect-no-dialog
+expect-screen Construction
+reopen-level
+wait 2000
+click-bar Mode > Sky Map
+expect-screen Sky Map
+key Home
+wait 1500
+click-win 503 230 twice
+wait 2000
+sky-distance 7000
+wait 1500
+wait 600
+state
+expect-status THE INNER MOON selected
+# the same wind typed again: the moon's wind is the default again, so it is a change from 150
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: THE INNER MOON's settings
+form-field 9 0
+click-button Ok
+wait 900
+state
+expect-status wind 150 to 0 km/h

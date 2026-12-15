@@ -1,0 +1,27 @@
+# A measure (2026-12-14, not a proof): where the ground inset looks once let go (Esc) on the level at hour 2.6, so the stills scene's drags
+# can be set to the look asked about (bearing 167.3, height 34.3). The level as the editor last wrote it (Als-dm, sha256 8fd1ca20...: PLANET 2 the home,
+# 12742 km, its air the planetary shield).
+level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shield-data/Als-dm-8fd1ca20.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-shield-data/Als-dm-8fd1ca20.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+sky-clock-hundredths 260
+wait 1500
+state
+key Esc
+wait 500
+key Esc
+wait 500
+state
+expect-field-has groundinset , free
+drag-win 1760 300 1660 300
+wait 500
+state
+drag-win 1660 300 1660 400
+wait 500
+state

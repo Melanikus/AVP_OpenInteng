@@ -1,0 +1,75 @@
+# A proof (2026-12-12): Sky > Start the level's clock here (star_home.h StarClock_SetStart), asked that day: "We want to be able to set the start time
+# of the system... obviously". The level's star system starts its clock where Sky Map's clock reads; the status line names the new start and the old
+# one; Home then goes back to the new start; the saved copy's record, read by the game's own reader (verify_star_system), starts there.
+# On a frozen copy of the player's own Copia map (sha256 dd6d3961..., its record starting at 10991 hundredths, 3000 ms an hour, its first body turning
+# in 2000 hundredths), from proof-sky-map-clock-play's camera. First a known hour: the start and two eighths of the first body's turn on
+# (sky-clock-eighths 2: 10991 + 2 x 250 = 11491, system hour 114.91), started there, played on and back with Home, saved and verified. Then the clock
+# played to an hour of its own (P, O) and started there. RED on 06f199d4.exe: the Sky menu has no such item, so the start stays 109.91.
+# THE CLOCK KEYS SINCE 2026-12-14 (StarProof_ClockPress): from stopped, P plays at 1 second a second, P again 1 minute, P again 1 hour a
+# second; O from stopped plays back; the other key stops. So "played at 1 hour a second" is P three times.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoofCopia-dd6d3961.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoofCopia-dd6d3961.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+state
+key Home
+wait 600
+state
+expect-status the clock is back at the system's start, held
+expect-field-has starproof clock 10991,
+# a known hour, and the level's clock started there
+sky-clock-eighths 2
+wait 400
+state
+expect-field-has starproof clock 11491,
+click-bar Sky > Start the level's clock here
+wait 800
+state
+expect-status the level's clock starts at system hour 114.91 (it started at 109.91)
+remember-field starproof
+picture 1
+# played on, then Home: back at the new start
+key P
+wait 150
+key P
+wait 150
+key P
+wait 1500
+key O
+wait 300
+state
+expect-field-changed starproof
+key Home
+wait 600
+state
+expect-status the clock is back at the system's start, held
+expect-field-same starproof
+# saved: the copy's record, read by the game's own reader, starts at 11491 hundredths
+save-copy
+verify verify_star_system.exe {copy} 4 11491
+# played to an hour of its own, and started there
+key P
+wait 150
+key P
+wait 150
+key P
+wait 2000
+key O
+wait 300
+state
+click-bar Sky > Start the level's clock here
+wait 800
+state
+expect-status the level's clock starts at system hour
+expect-status (it started at 114.91)
+remember-field starproof
+key Home
+wait 600
+state
+expect-field-same starproof
+picture 2

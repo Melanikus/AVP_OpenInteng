@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): TM-B 2a / 2b, Texture Map's sub-mode 2, MERGE (Dietrich, 2026-11-18; AvP-docs/engine/inteng/reassess/tm-b-merge-map.md). Mode > Merge (0x4, FUN_0054caf0(2)) starts it on
-# bar page 2 (Mode, Help); a left click picks a shape (FUN_00559690, drawn red); M views its merged polygons (FUN_00559d20: the other shapes hidden, each polygon in a colour no neighbour has, a pair in
+# bar page 2 (Mode, Help, and since 2026-12-14 ours, AvPx Sky Map); a left click picks a shape (FUN_00559690, drawn red); M views its merged polygons (FUN_00559d20: the other shapes hidden, each polygon in a colour no neighbour has, a pair in
 # one); a click on a merged triangle picks it and its partner; B parts a picked pair or pairs two picked triangles that FUN_0055a360 lets pair (FUN_005511f0 0x5514c2), the pairing being the
 # working copy of the shape's SHPMRGDT numbers; X stops viewing; Tab (the table's 2) is Polygon, back to the polygons. Each pick's "%d\tverts: %d,%d,%d" line and the shape's name are drawn
 # (the state line's screentext). Ours had Merge as WIP: nothing. His path: Invasion, Mode > Texture Map, Mode > Merge, a click on the room (a shape picked), then flam014 (the object list's first
@@ -14,7 +14,7 @@ item 0x4
 wait 300
 state
 expect-status Merge: click a shape
-expect-field bar1 Mode|Help
+expect-field bar1 Mode|Help|AvPx Sky Map
 click-view 0.5 0.5
 wait 300
 state

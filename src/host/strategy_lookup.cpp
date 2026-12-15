@@ -12,6 +12,7 @@
 #include "chunk.hpp"
 #include "chunk_object.hpp"   // Object_Chunk, Object_Project_Data_Chunk
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 #include "strategy_chunk.hpp" // AVP_Strategy_Chunk
 #include "avp_chunk.hpp"      // AVP_Generator_Chunk, AVP_Generator_Extra_Data_Chunk
 #include "strategy_views.h"   // StrategyRecordRef
@@ -114,22 +115,12 @@ namespace host
 				return StrategyFound::NoName;
 			}
 
-			List<Object_Chunk *> objects;
+			// The object the key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it, as before. An
+			// editor key that names none is NoSuchObject, and the virtual objects' IDs are looked at after it, as for any ID: an editor key's bytes
+			// are drawn at random, so a file's virtual object can't hold one
+			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
 
-			level->list_objects(&objects);
-
-			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
-			{
-				Object_Chunk *const object = each();
-
-				// The first object with this ID is the one
-				if (object && memcmp(&object->object_data.ID, id, kSelectionIdBytes) == 0)
-				{
-					return OnObject(object, out);
-				}
-			}
-
-			return StrategyFound::NoSuchObject;
+			return object ? OnObject(object, out) : StrategyFound::NoSuchObject;
 		}
 
 		// The answer through `find`, with *out emptied first and again whenever it isn't Found; running out of memory refuses the answer, with

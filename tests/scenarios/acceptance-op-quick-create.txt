@@ -4,13 +4,20 @@
 # shape's file, and none: the message "Failed to find the file containing that shape". The pop-up's 4 lists are Create Weapon (8), Create Ammo (8), Create Light (3), Create Other (3). Invasion
 # holds 11 of the 22 shapes (pulse, smart, flame, pistol, skeeter, smrtam01, flam01, Simple, Mine, armour01, medbox01). File > Save a copy: the game's loader reads the 11 made objects back.
 # RED on bishop-int 056fed50: a shape the level does not hold gave a status line ("shape not in this level"), not inteng's confirm.
+# 2026-12-12, Set Parent (AvPx): a right click near a placed object opens that object's list, and its Quick-create Lists... row opens this same pop-up;
+# elsewhere the right click opens the pop-up as before. The scene does both: the first item from medbox015's list, the rest from the plain pop-up.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
 expect-screen Object Placement
 wait 400
+# as the file opens (the camera at 0 0 0, turned 0), 500 300 is on medbox015: the right click opens its list, and Quick-create Lists... opens the pop-up
 click-win 500 300 right
+wait 300
+expect-dialog Object: medbox015
+expect-dialog-rows Quick-create Lists...|Set Parent (AvPx)...
+click-choice Quick-create Lists...
 wait 200
 click-popup 1
 wait 200
@@ -20,6 +27,16 @@ expect-no-dialog
 expect-status Object pulse9 made at the view
 # OP-26c: in the game's view at once (red before: "no" until the next screen change)
 expect-field inplay yes
+# the same place, turned to face -z. A left click takes the centre nearest the pointer among everything ahead, at any distance: here light22, which is 1.69
+# times as far to the side as ahead, so off the screen. Nothing of the map is near 500 300, and the right click there opens the plain pop-up. Each object
+# is made at the camera's own place, never ahead of it, so none comes near the click either (checked again before the save).
+camera 0 0 0 2048
+wait 400
+expect-field camera 0 0 0 2048 0
+click-win 500 300
+wait 300
+expect-status Picked: object B1843FFD9433FD00
+expect-field selectedat x -7699 y -3324 z -4551 width 393 height 271 depth 153
 click-win 500 300 right
 wait 200
 click-popup 1
@@ -214,5 +231,9 @@ expect-dialog Pboost is not in this file.
 expect-dialog-kind confirm
 click-button No
 expect-no-dialog
+# the 11 objects made at the camera's place: the left click still takes light22
+click-win 500 300
+wait 300
+expect-status Picked: object B1843FFD9433FD00
 save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_objects.exe {copy} kept pulse9 kept smart0 kept flame2 kept pistol3 kept skeeter1 kept smrtam012 kept flam015 kept Simple0 kept Mine0 kept armour015 kept medbox019

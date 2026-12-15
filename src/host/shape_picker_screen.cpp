@@ -1,5 +1,7 @@
 // See shape_picker_screen.h and shape_picker.h. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
+// Modified 2026-12-09 for the AvP port: a tile of the old tools' package's own file says so on hover, with the Steam file whose model it is.
+// Modified 2026-12-11 for the AvP port: the hover words go on a second line when they are wider than the box, so their end is not cut off.
 #include "3dc.h"
 #include "inline.h"
 #include "gameplat.h"
@@ -27,8 +29,10 @@
 #include "level_view.h"            // LevelView_SetPanes: the live panes drawn in the level's frame
 #include "editor_shared.h"         // statusWords, Answer, shapeFolderSetting, theGameFolder, the create's hand-over
 #include "level_objects.h"         // LevelObjects_Level, LevelObjects_OpenForEdit
+#include "predator_tiles.h"        // AvP #430 (added 2026-12-09): the Predator's pick-ups as tiles
 #include "shape_chooser.h"         // the level's outside shapes, by file
 #include "shape_extract.h"         // ShapeExtract_Sha256
+#include "shape_file_parts.h"      // one shape as a shape file: LevelShapeAsFile's assembly (ShapeFile_FromParts)
 #include "shape_identity.h"        // typed placement: what a tile's shape is, by its file's SHA-256 (ShapeIdentity_Find, ShapeIdentity_PlacedAs)
 #include "shape_import.h"          // ShapeImport_Read: one handle
 #include "shape_pane_gpu.h"        // the live panes' GPU side (the interface agreed with Frost)
@@ -88,6 +92,11 @@ namespace
 	std::vector<host::ShapeResizedAnswer> resizedOf;
 	std::vector<StockPickup> stockPickups;
 	std::string stockPickupsWords;                // how they were read as the picker opened ("5 read in 12 ms", or why not)
+	// THE PREDATOR'S PICK-UPS (AvP #430; answered "Both", 2026-12-09; predator_tiles.h): the models of their tiles (a tile's
+	// predator field is its place here), made each time the picker opens, after the look at the files; and how long that took, and the whole opening
+	std::vector<host::PredatorTile> predatorTiles;
+	std::string predatorWords;                    // "3 made, 3 green, in 12 ms" (the state line's pickerpredators)
+	DWORD openMs = 0;                             // the whole ShapePickerScreen_Open, in ms (pickeropenms): what the opening costs, the Predator tiles' part with it
 	std::vector<int> kindGroupOf;                 // each tile's group in the order by kind (shape_picker.h ShapePicker_KindGroup), as the picker opened
 	std::string levelSumsWords;                   // how the level's own shapes were looked up as the picker opened ("<n> of <m> known in <ms> ms", or why not)
 	bool levelSumsFailed = false;                 // that look-up failed (out of memory, or bytes it couldn't walk): the level's own tiles say so under the pointer
@@ -281,10 +290,10 @@ namespace
 	// DRAWN from the level's shape too, and the picture is what gets placed): a REBINFF2 holding a REBSHAPE of the shape's own header, points, polygons,
 	// normals and texture coordinates, and a REBENVDT of its outside file's texture list (SHPEXTFL's BMPLSTST, BMPNAMES's very form: shape_import.h) and
 	// RIFFNAME, each chunk's bytes as the editor holds them (OpenLevelFile::PayloadOf). shape_thumb reads it as any file: hostile, every count checked.
+	// Modified 2026-12-09 for the AvP port: the file is assembled by shape_file_parts.h ShapeFile_FromParts, the same bytes as
+	// before, so a Predator pick-up's tile (cut from hnpcpredator.rif, in no level) is made into a file the same way.
 	bool LevelShapeAsFile(int32_t number, std::vector<char> *file)
 	{
-		using namespace host::shape_chunks;
-
 		OpenLevelFile *const store = LevelObjects_OpenForEdit();
 		File_Chunk *const level = LevelObjects_Level();
 
@@ -309,50 +318,40 @@ namespace
 				continue;
 			}
 
-			auto const chunkOf = [store](Chunk_With_Children *holder, char const *name, Bytes *out) -> bool
+			// each part as the editor holds it NOW: the library's chunk of that name, its bytes after the heading (absent: no such chunk, or one PayloadOf refuses)
+			auto const partOf = [store](Chunk_With_Children *holder, char const *name) -> host::ShapeFilePart
 			{
 				Chunk *const child = holder ? holder->lookup_single_child(name) : nullptr;
 				std::vector<unsigned char> payload;
+				host::ShapeFilePart part;
 
-				if (!child || !store->PayloadOf(child, &payload))
+				if (child && store->PayloadOf(child, &payload))
 				{
-					return false;
+					part.present = true;
+					part.payload.assign(payload.begin(), payload.end());
 				}
 
-				*out = MakeChunk(name, Bytes(payload.begin(), payload.end()));
-				return true;
+				return part;
 			};
 
-			Bytes body, env, part;
+			host::ShapeFileParts parts;
 
-			for (char const *name : { "SHPHEAD1", "SHPRAWVT", "SHPPOLYS", "SHPPNORM", "SHPVNORM", "SHPUVCRD" })
+			for (int k = 0; k < host::kShapeFileShapeChunks; k++)
 			{
-				if (chunkOf(shape, name, &part))
-				{
-					body.insert(body.end(), part.begin(), part.end());
-				}
+				parts.shape[k] = partOf(shape, host::kShapeFileShapeChunkNames[k]);
 			}
 
 			// (as shape_chooser.cpp ExternalName holds it: a SHPEXTFL the library couldn't take as one is no holder of chunks)
 			Chunk *const outsideChunk = shape->lookup_single_child("SHPEXTFL");
 			Chunk_With_Children *const outside = outsideChunk && !outsideChunk->r_u_miscellaneous() ? dynamic_cast<Chunk_With_Children *>(outsideChunk) : nullptr;
 
-			if (outside && chunkOf(outside, "BMPLSTST", &part))
+			if (outside)
 			{
-				part = MakeChunk("BMPNAMES", Bytes(part.begin() + (std::ptrdiff_t)kHeadingBytes, part.end()));   // the same form under the file's name for it
-				env.insert(env.end(), part.begin(), part.end());
+				parts.pictures = partOf(outside, "BMPLSTST");
+				parts.fileName = partOf(outside, "RIFFNAME");
 			}
 
-			if (outside && chunkOf(outside, "RIFFNAME", &part))
-			{
-				env.insert(env.end(), part.begin(), part.end());
-			}
-
-			Bytes whole = MakeChunk("REBSHAPE", body), environment = MakeChunk("REBENVDT", env);
-
-			whole.insert(whole.end(), environment.begin(), environment.end());
-			*file = MakeChunk("REBINFF2", whole);
-			return true;
+			return host::ShapeFile_FromParts(parts, file);   // the one assembly, shared with the Predator pick-ups' tiles (shape_file_parts.h)
 		}
 
 		return false;
@@ -565,8 +564,22 @@ namespace
 		std::vector<char> bytes;
 		std::string fileName;
 
-		// an "in this level" tile: the level's own shape, the one placed (by its number); any other: its file, read on one handle
-		if (tile.inLevel && levelNumberOf[i] >= 0)
+		// a Predator pick-up's tile (predator_tiles.h): the model made as the picker opened; an "in this level" tile: the level's own shape, the one placed (by
+		// its number); any other: its file, read on one handle
+		if (tile.predator >= 0)
+		{
+			host::PredatorTile const *const made = (size_t)tile.predator < predatorTiles.size() ? &predatorTiles[(size_t)tile.predator] : nullptr;
+
+			if (!made || made->file.empty())
+			{
+				state.drawing = host::ShapePickerDrawing::Failed;
+				state.why = made ? made->why : std::string("its model wasn't made");
+				return;
+			}
+
+			bytes = made->file;
+		}
+		else if (tile.inLevel && levelNumberOf[i] >= 0)
 		{
 			if (!LevelShapeAsFile(levelNumberOf[i], &bytes))
 			{
@@ -593,8 +606,8 @@ namespace
 		shaOf[i] = sha;
 
 		// a folder's file is known by these very bytes, the ones placed (an "in this level" tile's shape was looked up as the picker opened: its bytes here are
-		// the drawing's own form of the level's shape, not a file the table lists)
-		if (!(tile.inLevel && levelNumberOf[i] >= 0))
+		// the drawing's own form of the level's shape, not a file the table lists; a Predator tile is known by what it is, predator_tiles.h)
+		if (!(tile.inLevel && levelNumberOf[i] >= 0) && tile.predator < 0)
 		{
 			knownOf[i] = host::ShapeIdentity_Find(sha);
 		}
@@ -624,7 +637,11 @@ namespace
 		}
 		else
 		{
-			FindResized(i, model, &made);
+			if (tile.predator < 0)   // (a Predator tile places a Predator pick-up, never a stock pickup it might resemble)
+			{
+				FindResized(i, model, &made);
+			}
+
 			made.state.drawing = host::ShapePickerDrawing::Drawn;
 			made.state.parts = tile.inLevel ? levelPartsOf[i] : model.parts;   // an "in this level" tile's: the level's shapes of that file
 			made.state.textures = model.pictures.size();
@@ -769,6 +786,13 @@ namespace
 	// shape_identity.h ShapeIdentity_PlacedWith), so it has a green border
 	bool TypedTile(size_t i)
 	{
+		if (i < list.tiles.size() && list.tiles[i].predator >= 0)   // A PREDATOR PICK-UP'S TILE (AvP #430): green when its model is Steam's own file (predator_tiles.h)
+		{
+			size_t const k = (size_t)list.tiles[i].predator;
+
+			return k < predatorTiles.size() && !predatorTiles[k].file.empty() && predatorTiles[k].steam;
+		}
+
 		host::ShapePlacedWith with;
 
 		return i < knownOf.size() && host::ShapeIdentity_PlacedWith(knownOf[i], &with);
@@ -799,6 +823,13 @@ namespace
 	{
 		host::ShapePickerTile const &tile = list.tiles[i];
 		std::string const name = host::ShapePicker_SafeName(tile.name);
+
+		if (tile.predator >= 0)   // a Predator pick-up's tile: what it places, and why it has a green border or not (predator_tiles.h)
+		{
+			return name + ": " + ((size_t)tile.predator < predatorTiles.size() ? host::PredatorTiles_Words(predatorTiles[(size_t)tile.predator]) :
+				std::string("its model wasn't made"));
+		}
+
 		bool const notRead = !knownOf[i] && !(tile.inLevel && levelNumberOf[i] >= 0) && shaOf[i].empty();
 
 		if (notRead)
@@ -813,6 +844,18 @@ namespace
 
 		if (TypedTile(i))
 		{
+			// THE OLD TOOLS' PACKAGE'S OWN FILE (Modified 2026-12-09 for the AvP port, shape_identity.h ShapeIdentity_PackageOf): said as such, with the
+			// Steam file whose model it is (the package's cabinet.rif is Steam's cabinet_elevator.rif), and whether only its quads are cut differently. Kept
+			// short, the kind first after them: at a 1008-pixel window the line holds about 137 letters (measured 2026-12-09 on the pictures; a longer
+			// form lost "ammo: minigun" off the end)
+			host::ShapeIdentityPackageOf of;
+
+			if (host::ShapeIdentity_PackageOf(knownOf[i], &of))
+			{
+				return name + ": green border: the original tools package's file, Steam's " + host::ShapePicker_SafeName(of.standsFor) + " model" +
+					(of.sameSurface ? " (quads split)" : "") + ", " + host::ShapeIdentity_PlacedAsWords(knownOf[i]);
+			}
+
 			return name + ": green border: a stock shape known by its file's SHA-256 (" + host::ShapePicker_SafeName(knownOf[i]->fileName) + "), " +
 				host::ShapeIdentity_PlacedAsWords(knownOf[i]);
 		}
@@ -827,6 +870,37 @@ namespace
 		bool const nearMiss = !knownOf[i] && i < resizedOf.size() && !resizedOf[i].why.empty();   // a stock pickup's name, not its shape at a size
 
 		return name + ": " + host::ShapeIdentity_PlacedAsWords(knownOf[i]) + (nearMiss ? "; " + resizedOf[i].why : std::string());
+	}
+
+	// THE HOVER WORDS IN AT MOST TWO LINES (Modified 2026-12-11 for the AvP port): one line ran off the window's right edge, and the end of a long
+	// one (what the object is placed as) was cut off. Words wider than the box (from where the lines start to the box's right side, less the same
+	// gap) are broken at the last space before that width, measured in the letters the lines are drawn in (FormWordsWidth: the menu font when it
+	// is set, else the small one, as PanelPass_DrawText draws them). The rest goes on a second line, whole, so nothing shown before is lost; never a
+	// third line. Words that fit stay one line, and so do words with no space before that width.
+	std::vector<std::string> HoverLines(std::string const &words)
+	{
+		int32_t const room = layout.box[0] + layout.box[2] - host::kShapePickerGap - layout.wordsX;
+
+		if (room <= 0 || FormWordsWidth(words) <= room)
+		{
+			return { words };
+		}
+
+		size_t cut = std::string::npos;
+
+		for (size_t at = words.find(' '); at != std::string::npos && FormWordsWidth(words.substr(0, at)) <= room; at = words.find(' ', at + 1))
+		{
+			cut = at;   // the last space so far whose words before it fit
+		}
+
+		size_t const rest = cut == std::string::npos ? std::string::npos : words.find_first_not_of(' ', cut);
+
+		if (cut == std::string::npos || cut == 0 || rest == std::string::npos)
+		{
+			return { words };
+		}
+
+		return { words.substr(0, cut), words.substr(rest) };
 	}
 
 	// A drawing's LIVE PANE asked of the card, once a visit (shape_pane_gpu.h): its handle, or the card's words why not (its still picture stays shown)
@@ -924,11 +998,16 @@ namespace
 
 			host::ShapeIdentityRow const *const row = knownOf[i];
 
-			kindGroupOf[i] = host::ShapePicker_KindGroup(row != nullptr, row ? row->kind : "", row ? row->levels : "");
+			// (a Predator pick-up's tile has no row: its group is the weapons & pickups, predator_tiles.h)
+			kindGroupOf[i] = tile.predator >= 0 ? 1 : host::ShapePicker_KindGroup(row != nullptr, row ? row->kind : "", row ? row->levels : "");
 			keys.push_back(std::make_pair(kindGroupOf[i], tile.name));
 		}
 
-		std::vector<size_t> const order = host::ShapePicker_KindOrder(keys);
+		std::vector<size_t> order = host::ShapePicker_KindOrder(keys);
+
+		// THE PREDATOR'S PICK-UPS FIRST (AvP #430; predator_tiles.h): first in the weapons & pickups group, which is the first group,
+		// so first of all; every other tile keeps the order the kinds gave it
+		std::stable_partition(order.begin(), order.end(), [](size_t k) { return k < list.tiles.size() && list.tiles[k].predator >= 0; });
 
 		if (order.size() != count)
 		{
@@ -961,6 +1040,25 @@ namespace
 		if (states[view.selected].drawing == host::ShapePickerDrawing::Waiting && !tile.inLevel)
 		{
 			Answer(tile.name + ": wait for its picture first (the file is read as it is drawn)");
+			return;
+		}
+
+		// A PREDATOR PICK-UP'S TILE (AvP #430; predator_tiles.h): made by Create > Predator Pick-up's own maker, then it follows the
+		// pointer as every tile's object does (editor_main.cpp PredatorPickupFromPicker); one whose model couldn't be made says why and the picker stays open
+		if (tile.predator >= 0)
+		{
+			host::PredatorTile const *const made = (size_t)tile.predator < predatorTiles.size() ? &predatorTiles[(size_t)tile.predator] : nullptr;
+
+			if (!made || made->file.empty())
+			{
+				Answer(tile.name + " can't be placed: " + (made ? made->why : std::string("its model wasn't made")));
+				return;
+			}
+
+			host::PredatorTileWeapon const weapon = made->weapon;   // (taken before the close)
+
+			ShapePickerScreen_Close(false);
+			PredatorPickupFromPicker(weapon);
 			return;
 		}
 
@@ -1006,6 +1104,7 @@ static bool ClosedForALevelChange()
 
 bool ShapePickerScreen_Open()
 {
+	DWORD const openStart = GetTickCount();   // (the state line's pickeropenms: what the whole opening costs)
 	OpenLevelFile *const levelFile = LevelObjects_OpenForEdit();
 
 	if (!levelFile || !LevelObjects_Level())
@@ -1104,6 +1203,33 @@ bool ShapePickerScreen_Open()
 	if (!slowWords.empty())
 	{
 		list.notes.push_back("looking at the files took " + std::to_string((unsigned long)lookMs) + " ms as the picker opened");
+	}
+
+	// THE PREDATOR'S PICK-UPS (AvP #430; answered "Both", 2026-12-09; predator_tiles.h): three tiles of the models Create > Predator
+	// Pick-up makes, from the player's own avp_huds. Made AFTER the look at the files, so never inside the stock tiles' time (kShapePickerMostLookMs), and
+	// before the order by kind, which puts them first. A tile whose model can't be made is kept, and says why under the pointer
+	{
+		DWORD const predatorStart = GetTickCount();
+		size_t made = 0, green = 0;
+
+		predatorTiles = host::PredatorTiles_Make(theGameFolder, local_scale);
+
+		for (size_t k = 0; k < predatorTiles.size(); k++)
+		{
+			host::ShapePickerTile tile;
+
+			tile.name = predatorTiles[k].name;
+			tile.fileName = predatorTiles[k].modelFile;   // (no file of its own: its words name its model's)
+			tile.where = "the game's avp_huds";
+			tile.plain = true;
+			tile.predator = (int)k;
+			list.tiles.push_back(tile);
+			made += predatorTiles[k].file.empty() ? 0 : 1;
+			green += !predatorTiles[k].file.empty() && predatorTiles[k].steam ? 1 : 0;
+		}
+
+		predatorWords = std::to_string((unsigned long long)made) + " made, " + std::to_string((unsigned long long)green) + " green, in " +
+			std::to_string((unsigned long long)(GetTickCount() - predatorStart)) + " ms";
 	}
 
 	states.assign(list.tiles.size(), host::ShapePickerState());
@@ -1250,6 +1376,7 @@ bool ShapePickerScreen_Open()
 	openedAtMs = selectedAtMs = GetTickCount64();   // the turning starts now
 	lastSelected = view.selected;
 	paneTurns.clear();
+	openMs = GetTickCount() - openStart;   // the whole opening, the look, the Predator tiles and the order included (pickeropenms)
 	open = true;
 	openedGeneration = LevelObjects_Generation();   // the level its list was built from
 	ShapePickerPictures_Begin();   // the visit's one allowance for its pictures (shape_picker_pictures.cpp)
@@ -1480,8 +1607,10 @@ void ShapePickerScreen_Paint(int32_t, int32_t)
 	// the tile under the pointer says what it is in place of the how-to line, so the lines still fit over the status line (the owner: "when moused over explain that")
 	int const under = HoveredTile();
 
-	lines.push_back(under >= 0 ? HoverWords((size_t)under) : list.tiles.empty() ? "No shape file in the shape folders. Escape leaves." :
-		"A click selects a shape, a second click (or Return) places it. Arrows, Page Up / Down move. Escape leaves.");
+	std::vector<std::string> const hover = under >= 0 ? HoverLines(HoverWords((size_t)under)) : std::vector<std::string>{ list.tiles.empty() ?
+		"No shape file in the shape folders. Escape leaves." : "A click selects a shape, a second click (or Return) places it. Arrows, Page Up / Down move. Escape leaves." };
+
+	lines.insert(lines.end(), hover.begin(), hover.end());
 
 	for (std::string const &note : list.notes)
 	{
@@ -1622,7 +1751,8 @@ void ShapePickerScreen_StateFields()
 		{
 			if (TypedTile(i))
 			{
-				typedTiles += (typedTiles.empty() ? "" : "|") + host::ShapePicker_SafeName(list.tiles[i].name) + "~" + knownOf[i]->kind;
+				typedTiles += (typedTiles.empty() ? "" : "|") + host::ShapePicker_SafeName(list.tiles[i].name) + "~" +
+					(list.tiles[i].predator >= 0 ? std::string(host::kPredatorTileKind) : std::string(knownOf[i]->kind));   // (a Predator tile has no row)
 			}
 
 			if (TypedTile(i) && i < resizedOf.size() && resizedOf[i].same)   // A RESIZED COPY: "<name>~<stock file>~<scale>~<worst mm>"
@@ -1646,7 +1776,26 @@ void ShapePickerScreen_StateFields()
 		StateLine_Add("pickerresizednot", nearMisses);
 		StateLine_Add("pickerstockpickups", stockPickupsWords.empty() ? std::string("none read") : stockPickupsWords);
 		StateLine_Add("pickerhover", under >= 0 ? host::ShapePicker_SafeName(list.tiles[(size_t)under].name) + "~" + HoverWords((size_t)under) : std::string("none"));
+
+		// the hover words as drawn: how many lines, then each line, '|' between (a name in them is safe: its '|' is a '?')
+		std::string hoverDrawn = "none";
+
+		if (under >= 0)
+		{
+			std::vector<std::string> const hover = HoverLines(HoverWords((size_t)under));
+
+			hoverDrawn = std::to_string((unsigned long)hover.size());
+
+			for (std::string const &line : hover)
+			{
+				hoverDrawn += "|" + line;
+			}
+		}
+
+		StateLine_Add("pickerhoverlines", hoverDrawn);
 		StateLine_Add("pickerlevelkinds", levelSumsWords.empty() ? std::string("none from the level") : levelSumsWords);
+		StateLine_Add("pickerpredators", predatorWords.empty() ? std::string("none") : predatorWords);   // AvP #430: the Predator tiles made at the open, and in how long
+		StateLine_Add("pickeropenms", std::to_string((unsigned long)openMs));                             // the whole opening, in ms
 	}
 
 	// THE ORDER BY KIND: the tiles on the screen in the order shown, each "<group>:<name>" ('|' between), its group as shape_picker.h ShapePicker_KindGroup

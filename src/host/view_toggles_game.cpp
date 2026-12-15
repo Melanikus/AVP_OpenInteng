@@ -10,6 +10,7 @@
 #include "renderer.h"       // R_SetEditorTintLook
 
 #include "view_toggles_game.h"
+#include "ground_proof_view.h"   // Sky Map's ground inset asks for the lit look itself
 #include "view_switches.h"   // LightingCommand, ShadowsCommand, kLightingPerPixel: the game's own LIGHTING and SHADOWS (avpx/3dc)
 
 // The game's own switches and lists, declared as the game's files declare them for themselves: no header has them (DrawFullBright at
@@ -87,6 +88,7 @@ namespace
 
 extern void R_SetEditorUntextured(bool on, unsigned int colour);   // avpx renderer.h (RenderList.cpp): the editor's Untextured
 extern void R_SetEditorFillUntextured(bool on, unsigned int lineColour);   // avpx renderer.h (RenderList.cpp): No Textures' filled untextured polygons
+extern void R_SetEditorPlainWhite(bool on);   // avpx renderer.h (RenderList.cpp): the level's plain polygons painted white
 
 static bool paintWhite = false;
 static bool mixed = false;
@@ -176,13 +178,16 @@ void ViewToggles_Apply()
 	// AVPX LIGHTING (view_toggles.h): on Strategy Data > Normal the level is lit in a lit look, whatever the Gouraud switch says, and the
 	// game is told how to draw the marks over it (R_SetEditorTintLook: 0, as before, whenever the level isn't lit)
 	bool const strategyNormal = strategyData && !paintWhite && !moduleWire && !screenNoTextures;
-	bool const avpxLit = host::ViewToggles_AvPxLit(now, strategyNormal);
+	bool const avpxLit = host::ViewToggles_AvPxLit(now, strategyNormal) || (strategyNormal && host::GroundInset_Shown());   // while Sky Map's ground inset is shown, the look is lit
 
 	DrawFullBright = wire ? (fillUntextured ? 0 : 1) : (avpxLit ? 0 : switches.drawFullBright);
 	AskForTheLighting(avpxLit);
 	R_SetEditorTintLook(host::ViewToggles_TintLook(now, strategyNormal));
 	R_SetEditorUntextured(switches.untextured != 0 || wire, wire ? host::kUntexturedColour : switches.untexturedColour);
 	R_SetEditorFillUntextured(fillUntextured, host::kUntexturedColour);
+	// Every level shape painted white, its plain polygons too (no texture, the file's kinds 2 / 3), on the screens that load no textures and on Strategy Data's No Textures:
+	// inteng's FUN_0046da70 (R-1 of view-state-table.md, the hub: FUN_00447550 0x44760f; No Textures: FUN_00522ab0 0x522bca). Elsewhere each keeps its own colour
+	R_SetEditorPlainWhite(screenNoTextures || paintWhite);
 	WireFrameMode = wire ? host::kWireFrameEverything : switches.wireFrameMode;
 
 	// R-DRAWMODES-1's outlines: Polyline's and Filled polyline's white lines. Set every frame, like the others, so leaving a mode takes its

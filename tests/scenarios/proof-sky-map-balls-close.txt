@@ -1,0 +1,44 @@
+# A proof (2026-12-08): Sky Map's orbits as balls (sky_map_balls.h), NEAR, on the binary map (BinaryColonyRoof.rif, sha256
+# 48d98632..., a frozen copy): the gas giant (body 2, its middle at -2 0 29999 in the level's world with the clock held at the system's
+# start (the skyballs field; its radius there follows the eye's distance) seen from four sides, to see it lit on the side toward the stars, its bands round its axis,
+# and its orbit's line going behind its far half. The inset hidden (Shift+F6). Pictures, for the eyes.
+# Re-placed 2026-12-14: on the true scale (9c2e77fc) the ball is at -2 0 29985, 14 nearer; each camera keeps its old place from it.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 1000
+key F6 shift
+wait 600
+state
+expect-field-has skyballs 2 2 -2 0 29985
+# from the stars' side: its lit face
+camera -2 -600 26985 0
+camera-look 100 0
+wait 1000
+state
+picture 1
+# from one side: half lit
+camera -3000 -600 29985 1024
+camera-look 100 0
+wait 1000
+state
+picture 2
+# from the other side
+camera 3000 -600 29985 3072
+camera-look 100 0
+wait 1000
+state
+picture 3
+# from beyond it: its night side, the stars behind it
+camera -2 -600 32986 2048
+camera-look 100 0
+wait 1000
+state
+picture 4

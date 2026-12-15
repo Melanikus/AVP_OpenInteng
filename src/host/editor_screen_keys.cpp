@@ -63,6 +63,8 @@
 #include "record_edit.h"
 #include "save_copy.h"
 #include "level_save.h"
+#include "avpx_data.h"     // AvpxData_LevelImage, AvpxData_ViewKey: the view's key (ShowTheWorkingBytes)
+#include "water_look.h"    // WaterLook_ReadTheSkyAgain: the sky read again into the view, when only it changed
 #include "nobody_watching.h"
 #include "key_reader.h"
 #include "one_editor.h"
@@ -552,6 +554,91 @@ bool DeleteLinksRunning()
 unsigned viewChanges = ~0u;      // the level's Changes() the game's view was loaded at: the opening's, then each ShowTheWorkingBytes' (Generation() missed a same-size edit: Drake, 11-17)
 bool viewWantsEveryObject = false;   // the open found a placed object the game left out of the view: load the view's own copy at the next ShowTheWorkingBytes, changed or not
 
+// ONLY THE SKY CHANGED: THE VIEW KEEPS ITS LEVEL (added 2026-12-12 for the AvP port). Timed on a 6.7 MB community level: leaving Sky Map with a change, and its save, spent
+// about 0.8 to 1.1 s loading the whole level again into the view, when the only change was the level's star system. So the view keeps a KEY of the level it
+// loaded (avpx_data.h AvpxData_ViewKey: its SHA-256, without its sky's two kinds of record, AVPXSUNS and AVPXSYST). At a screen change with edits, the
+// editor's copy is written as before (a reopen opens it), then the level's key now is made. When it is the view's, the edits changed nothing but the sky,
+// and the view keeps its level: the sky alone is read again into it from the bytes the editor holds, as the load reads it, a black hole folded in first
+// (water_look.h WaterLook_ReadTheSkyAgain). Any other change loads the view whole, as before. The water and the waterfalls too: the game works out the
+// water's edges and its stream, and gives each waterfall its sound, only as a level loads (avpx game.cpp, AvPxWater_BuildEdges; projload.cpp,
+// ShareTheFallsAndTiles), and reading them again does neither. Never while the view still wants its own copy (viewWantsEveryObject, above).
+unsigned char viewKey[32] = {};   // the view's key, when viewKeyKnown
+bool viewKeyKnown = false;        // false: the view's level is not the bytes the editor held as it loaded (the open took the storage cube out), or they couldn't be
+                                  // keyed; the next change then loads the view whole, and keys it
+
+// The open level's key now (the bytes the next save writes), and how long making it took, in ms, for the log
+static bool ViewKeyOf(OpenLevelFile *open, unsigned char key[32], double *ms)
+{
+	LARGE_INTEGER perSecond, started, ended;
+
+	QueryPerformanceFrequency(&perSecond);
+	QueryPerformanceCounter(&started);
+
+	std::vector<char> image;
+	bool const made = host::AvpxData_LevelImage(open, &image) == host::AvpxDataResult::Done && host::AvpxData_ViewKey(image, key);
+
+	QueryPerformanceCounter(&ended);
+	*ms = (double)(ended.QuadPart - started.QuadPart) * 1000.0 / (double)perSecond.QuadPart;
+	return made;
+}
+
+// The milliseconds a key took, as the log says them (whole ms)
+static std::string KeyMsWords(double ms)
+{
+	return std::to_string((long long)(ms + 0.5)) + " ms";
+}
+
+void ViewKey_AtOpen(OpenLevelFile *open, bool viewHoldsTheseBytes)
+{
+	double ms = 0.0;
+
+	viewKeyKnown = viewHoldsTheseBytes && open && open->Level() && ViewKeyOf(open, viewKey, &ms);
+	LogString(viewKeyKnown ? "view: the key of the level it loaded made, in " + KeyMsWords(ms) :
+		std::string("view: no key of the level it loaded (") + (viewHoldsTheseBytes ? "it couldn't be made" : "the view loaded the file, the editor holds it changed") +
+		"): the next change loads the view whole");
+}
+
+// THE VIEW'S KEY ACROSS A SAVE (added 2026-12-12 for the AvP port). The save prepares the level as inteng's does before it writes it (level_file.cpp,
+// PrepareAsIntengDoes: the version number in each header goes up by one, and the bytes after the end of each name are made zero), and the editor then holds
+// the level as prepared. So after any save the level's key is another than before it, though the game's view reads nothing the preparing changed. On a 2.8 MB
+// level, every one of the 2410 bytes it changed was one of those two kinds. So the save asks first whether the level it holds is the view's (ViewKey_BeforeSave), and
+// when it was, and the save was done, the view is given the key of the level as saved (ViewKey_AfterSave): a sky edited before a save is still read again
+// on its own at the screen change after it. When it wasn't, the view's key is left as it was, and the next screen change loads the view whole.
+// Why this holds on any level, not just the one measured: the game reads neither kind of byte the preparing changes. A header's version number is read only by
+// same_and_updated, and a shape's list of object names only by assoc_with_object_list, and neither has a caller (chunk_object.cpp, chunk_shape.cpp). The loader
+// joins an object to its shape by number, the shape header's file_id_num (mishchnk.cpp, post_input_processing); the preparing sets an object's shape number to the
+// number it was already joined by, and changes a file_id_num only when it is -1, which the loader refuses. A morph's sub-shapes work the same way.
+bool ViewKey_BeforeSave(OpenLevelFile *open, double *ms)
+{
+	unsigned char keyNow[32] = {};
+
+	*ms = 0.0;
+
+	if (!viewKeyKnown || viewWantsEveryObject || !open || !open->Level())
+	{
+		return false;   // the next screen change loads the view whole anyway
+	}
+
+	bool const isTheView = ViewKeyOf(open, keyNow, ms) && memcmp(keyNow, viewKey, sizeof(viewKey)) == 0;
+
+	if (!isTheView)
+	{
+		LogString("view: the level saved is not the view's but for its sky (the key took " + KeyMsWords(*ms) + "): the next screen change loads the view whole");
+	}
+
+	return isTheView;
+}
+
+void ViewKey_AfterSave(OpenLevelFile *open, double msBefore)
+{
+	double ms = 0.0;
+
+	viewKeyKnown = open && open->Level() && ViewKeyOf(open, viewKey, &ms);
+	LogString(viewKeyKnown ? "view: the level saved is the view's but for its sky; the view keyed to the level as saved (its version numbers and the bytes after its "
+		"names made again by the save; the keys took " + KeyMsWords(msBefore) + " before the save and " + KeyMsWords(ms) + " after it)" :
+		std::string("view: the level as saved couldn't be keyed: the next screen change loads the view whole"));
+}
+
 void ShowTheWorkingBytes()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -611,6 +698,27 @@ void ShowTheWorkingBytes()
 	}
 	else
 	{
+		// ONLY THE SKY CHANGED (above, viewKey): the view keeps its level, the sky is read again into it
+		unsigned char keyNow[32] = {};
+		double keyMs = 0.0;
+		bool const keyNowKnown = edited && ViewKeyOf(open, keyNow, &keyMs);
+
+		if (keyNowKnown && viewKeyKnown && !viewWantsEveryObject && memcmp(keyNow, viewKey, sizeof(viewKey)) == 0 && host::WaterLook_ReadTheSkyAgain())
+		{
+			viewChanges = open->Changes();
+			words = "view: only the level's sky (its sun or star system) changed since the view loaded it: the sky read again into the view, the level not loaded again (" +
+				path + " written; the key took " + KeyMsWords(keyMs) + ")";
+			LogString(words);
+
+			if (NobodyWatching())
+			{
+				printf("AVP_OpenInteng: %s\n", words.c_str());
+				fflush(stdout);
+			}
+
+			return;
+		}
+
 		bool const doorsClosed = LevelView_DoorsAreClosed();
 		char said[400] = "";
 
@@ -666,7 +774,19 @@ void ShowTheWorkingBytes()
 
 		viewChanges = shown ? open->Changes() : viewChanges;
 		viewWantsEveryObject = shown ? false : viewWantsEveryObject;
-		words = shown ? "view: the level as edited is shown (" + (edited ? path : std::string("not edited: the editor's copy left as it is")) + ")" + everyObjectWords :
+		// the view's key: the level it now holds when edited (keyed above), the one it had when not; none when it couldn't be loaded (what it holds is unsure)
+		if (shown && edited)
+		{
+			viewKeyKnown = keyNowKnown;
+			memcpy(viewKey, keyNow, sizeof(viewKey));
+		}
+		else if (!shown)
+		{
+			viewKeyKnown = false;
+		}
+
+		words = shown ? "view: the level as edited is shown (" + (edited ? path : std::string("not edited: the editor's copy left as it is")) + ")" + everyObjectWords +
+			(edited ? "; its key took " + KeyMsWords(keyMs) : std::string()) :
 			"view: the level as edited is NOT shown, the opened file is: " + std::string(said);
 	}
 

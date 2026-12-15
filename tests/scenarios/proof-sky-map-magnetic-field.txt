@@ -1,0 +1,95 @@
+# PROOF (2026-12-14): A PLANET'S OR A MOON'S MAGNETIC FIELD, ON OR OFF (star system layout 5; avpx 3dc/star_system.h, aurora_sums.h HasField).
+# Asked that day: "We need to turn on "magnetic field" on planets and moons (right now all planets must have auroras) and magnetic field
+# strenght", and for what a body starts with, saved maps too: "On for spinning bodies with air". His level as he saved it at 05:12:50 (Als-dm,
+# sha256 2b978b06..., layout 3): its home, PLANET 2, spins and has the air N2-AURORA, so opened (updated to the newest layout in memory) its field is on.
+# Measured at latitude 60, longitude 116.5, its night side, in the ground view's strip of sky: with an aurora at most 0.6 of it is black
+# night (within 16 of 000000), without one at least 0.9 is, and at most a hundredth is violet (within 16 of 3d3450). Only on or off is
+# measured here, not the aurora's shape. (Re-measured 2026-12-14 when the clouds were made to take the sky's colour, dark at night. Till
+# then the night clouds kept the level's grey, so the strip was grey with no aurora and violet-grey with one, and "a fifth violet" was
+# the measure. Now the strip reads 1.00 black without an aurora, and 0.16 and 0.23 with one, whose curtains move with the real time,
+# so a share of one violet came and went: 0.08 and 0.04. RED on exe-cache/75d3b279.exe, before that change: 0.00 black without one.)
+# 1. Opened: the field on, the violet there.
+# 2. PLANET 2's form: its "Magnetic field" box ticked (the form's second box) and its strength 100; unticked, Ok: no violet. Saved, the
+#    game's own reader reads the copy with PLANET 2's field off.
+# 3. Ticked again, Ok: the violet is back; saved, the copy reads it on.
+# RED on exe-cache/3b73953e.exe (the dev head, layout 4): the form has no Magnetic field box.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-2b978b06.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+# 1.
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 60
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 116,5
+click-button Ok
+wait 1500
+state
+expect-status latitude 60, longitude 116.5
+expect-field-has groundinset aimed STAR 1
+picture 1
+expect-colour-at-most picture 1170 218 598 52 000000 0.6 16
+# 2. PLANET 2 selected (a double click on its mark), its form
+double-view 0.4207 0.3634
+wait 800
+state
+expect-field starselected 1
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PLANET 2's settings
+expect-field-has dialoglabels Magnetic field (by night, with an air: its aurora)
+expect-field-has dialoglabels Magnetic field strength, Earth = 100
+expect-dialog-checks off,on
+click-check 2
+click-button Ok
+wait 1500
+state
+expect-status no magnetic field
+picture 2
+expect-colour-at-most picture 1170 218 598 52 3d3450 0.01 16
+expect-colour picture 1170 218 598 52 000000 0.9 16
+save-copy
+verify verify_star_system.exe {copy} 3 - 1 0
+# 3. ticked again
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PLANET 2's settings
+expect-dialog-checks off,off
+click-check 2
+click-button Ok
+wait 1500
+state
+expect-status magnetic field on, 100 hundredths of Earth's
+picture 3
+expect-colour-at-most picture 1170 218 598 52 000000 0.6 16
+save-copy
+verify verify_star_system.exe {copy} 3 - 1 1

@@ -299,6 +299,15 @@ namespace model
 
 		bool SetObjectAt(Field const &field, uint8_t *payload, size_t length, size_t at, uint32_t first, uint32_t second)
 		{
+			// AN ID WITH ITS EIGHTH BYTE SET IS REFUSED (added 2026-12-14 for the AvP port): no ID the game makes has it (the chunk library's
+			// Object_Chunk::CalculateID sets it 0: chunk_object.cpp line 425, buffer[7]=0, at the avpx the editor builds with, fa5bdb6c), and the
+			// editor's own keys for objects with no ID of their own all have it (src/host/object_key.h), so none of those ever reaches a file. The
+			// last step before the bytes: the editor's writers refuse it first, with words (field_edit.cpp).
+			if ((second >> 24) != 0)
+			{
+				return false;
+			}
+
 			if (field.storage != Storage::ObjectId || !FitsAt(field, length, at))
 			{
 				return false;

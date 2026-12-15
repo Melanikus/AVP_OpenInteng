@@ -1,0 +1,84 @@
+# LINING UP THE ROOMS WITH THE HOME SHIP (2026-12-14): with the home ship selected, Line up the rooms shows its hull and the level's rooms
+# inside it; a right click gives the mode's rows, and each turns the whole set of rooms a quarter turn about the ship's up, its right or its
+# nose, kept in its AVPXSHIP record (layout 3) at once, one sizes the ship to fit the rooms, and one centres the rooms in the hull (the
+# middle of their box on the middle of the hull's: "off 0 m"). Ctrl+Z takes a turn back; Esc ends the mode. The level's own bytes never change:
+# a copy saved before and one after differ only in the AvPx records and in the save counters every write of a level moves by one
+# (check-only-avpx-changed.js). The level and its ship are made here.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipLineUp.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipLineUp.rif
+start-args {datadir}/avp_rifs/ShipLineUp.rif
+pictures on
+state
+save-copy
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 900
+click-in skyshipboxes Testship right
+wait 300
+click-popup 6
+wait 1500
+expect-field-has skyshiphome Testship
+click-in skyshipboxes Testship right
+wait 300
+click-popup 10
+wait 1500
+expect-status lining up the rooms with Testship
+expect-field-has skylineup Testship roll 0.00 pitch 0.00 yaw 0.00 middle 0 0 0
+picture 1
+click-view 0.5 0.5 right
+wait 300
+click-popup 1
+wait 1500
+expect-status a quarter turn about the ship's up
+expect-field-has skylineup roll 0.00 pitch 0.00 yaw 90.00
+picture 2
+click-view 0.5 0.5 right
+wait 300
+click-popup 2
+wait 1500
+expect-status a quarter turn about the ship's right
+picture 3
+chord Ctrl Z
+wait 1500
+expect-status the last change taken back
+expect-field-has skylineup roll 0.00 pitch 0.00 yaw 90.00
+expect-field-has skylineup size 1.00 rooms
+click-view 0.5 0.5 right
+wait 300
+click-popup 4
+wait 1500
+expect-status the ship sized to fit the rooms
+expect-field-has skylineup yaw 90.00
+picture 4
+# the rooms centred in the hull, taken back by Ctrl+Z, and centred again for the save
+expect-field-not-has skylineup off 0 m
+click-view 0.5 0.5 right
+wait 300
+click-popup 5
+wait 1500
+expect-status the rooms centred in the hull
+expect-field-has skylineup off 0 m
+picture 5
+chord Ctrl Z
+wait 1500
+expect-status the last change taken back
+expect-field-has skylineup middle 0 0 0
+expect-field-not-has skylineup off 0 m
+click-view 0.5 0.5 right
+wait 300
+click-popup 5
+wait 1500
+expect-status the rooms centred in the hull
+expect-field-has skylineup off 0 m
+key Esc
+wait 800
+expect-status lining up done
+save-copy
+verify node {scenariodir}check-only-avpx-changed.js {save1} {copy} "0 0 9000 -109924 157761 -538415" sized

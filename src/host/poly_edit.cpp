@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <algorithm>
+#include <new>
 #include <set>
 #include <string.h>
 
@@ -1961,20 +1962,32 @@ namespace host
 				return PolyUnmergeResult::Unreadable;
 			}
 
+			// The numbers as they were, put back when the level can't be made again (BuildLevel says no when there's no memory for it).
+			// SetPayload refuses that only when it has no memory for the copy, and then this level can't be made whole here: CantPutBack
+			// (level_file.h, THE LEVEL HALF-MADE) never comes back, and the editor closes with nothing saved, so a level half-made is never
+			// left open to be saved. (Added 2026-12-11, Tao 1.)
+			auto const putBack = [&]()
+			{
+				if (!file->SetPayload(mergeChunk, original))
+				{
+					OpenLevelFile::CantPutBack("Unmerge");
+				}
+			};
+
 			// the loader reads the level again so the game's items are the new quads and triangles
 			Image image;
 
 			if (!file->BuildLevel(image))
 			{
-				file->SetPayload(mergeChunk, original);
+				putBack();
 				return PolyUnmergeResult::CantBuild;
 			}
 
 			switch (file->ReplaceLevel(image))
 			{
 			case LevelOpenResult::Opened: break;
-			case LevelOpenResult::CantRead: file->SetPayload(mergeChunk, original); return PolyUnmergeResult::CantBuild;
-			default: file->SetPayload(mergeChunk, original); return PolyUnmergeResult::LoaderRefused;
+			case LevelOpenResult::CantRead: putBack(); return PolyUnmergeResult::CantBuild;
+			default: putBack(); return PolyUnmergeResult::LoaderRefused;
 			}
 		}
 
@@ -2472,7 +2485,12 @@ namespace host
 
 				if (!polygonChunk || !file->PayloadOf(polygonChunk, &before) || !file->SetPayload(polygonChunk, *polygonBytes))
 				{
-					file->SetPayload(mergeChunk, original);
+					// a put-back refused had no memory for its copy: as Unmerge's putBack, CantPutBack never comes back (added 2026-12-11, Tao 1)
+					if (!file->SetPayload(mergeChunk, original))
+					{
+						OpenLevelFile::CantPutBack("Merge");
+					}
+
 					return PolyMergeResult::Unreadable;
 				}
 
@@ -2511,11 +2529,15 @@ namespace host
 				}
 			}
 
+			// a put-back refused had no memory for its copy: as Unmerge's putBack, CantPutBack never comes back (added 2026-12-11, Tao 1)
 			auto const putBack = [file, &puts]()
 			{
 				for (auto const &one : puts)
 				{
-					file->SetPayload(one.first, one.second);
+					if (!file->SetPayload(one.first, one.second))
+					{
+						OpenLevelFile::CantPutBack("Merge");
+					}
 				}
 			};
 
@@ -2939,11 +2961,15 @@ namespace host
 
 		// the movers' headers name the copy (same size: put in place)
 		std::vector<std::pair<Chunk *, Payload>> puts;
+		// a put-back refused had no memory for its copy: as Unmerge's putBack, CantPutBack never comes back (added 2026-12-11, Tao 1)
 		auto const putBack = [file, &puts]()
 		{
 			for (auto const &one : puts)
 			{
-				file->SetPayload(one.first, one.second);
+				if (!file->SetPayload(one.first, one.second))
+				{
+					OpenLevelFile::CantPutBack("the merge data on a copy");
+				}
 			}
 		};
 		List<Object_Chunk *> objects;

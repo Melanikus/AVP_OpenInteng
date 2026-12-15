@@ -410,6 +410,18 @@ void ExitCleanup(size_t screen)
 		strategyViewBit = 0;
 		strategyMarkedChanged = false;   // FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on the next entry
 		host::Selection_Clear();   // FUN_00529480: the current object's selection mark is cleared
+		// Stability flags (editor_main.cpp StabilityBegin) stays on until Return or the right button ends it and asks "Would you like to keep the
+		// changes?". Leaving the screen by the bar's Exit asks nothing, so nothing is kept (as a No) and Stability is over: its panel lines and its
+		// coloured faces are drawn only while this is set. Before (found 2026-12-11 by the mode-switch sweep) it stayed on: Strategy Data entered
+		// again showed the old faces, and Return there asked to keep them, where Yes wrote them and saved the level at once.
+		stabilityActive = false;
+		// Copy Strategy's collector (strategy_screen.cpp, StrategyModeCommand 0x6) waits on the screen's own page, where the bar shows, until Return or the right button
+		// ends it and gives the picked objects the strategy. Leaving the screen by the bar's Exit asks nothing, so nothing is copied and the collector is over, as when no
+		// object was picked. Before (found 2026-12-11, reading the screen's ways out) it stayed on, and on Strategy Data entered again Return ended it as if it had never
+		// been left. (The other collectors and the picks start only inside a kind's Edit view, where no bar shows and Tab is not read, and they end with the view.)
+		copyCollecting = false;
+		copyPurpose = 0;
+		copyTargets.clear();
 	}
 	else if (strcmp(name, "Path") == 0)
 	{
@@ -772,7 +784,7 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 
 		if (WriteTheWorkingPath())
 		{
-			pathWords = "Path :" + std::to_string(pathNumber) + " is deleted from the level (kept in the editor's bytes until Save a copy)";
+			pathWords = "Path :" + std::to_string(pathNumber) + " is deleted from the level (kept in the editor's bytes until Mode > Exit)";
 			statusWords = pathWords.c_str();
 		}
 

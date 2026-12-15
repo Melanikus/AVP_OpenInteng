@@ -72,7 +72,7 @@ static void Word(std::vector<uint8_t> *p, int32_t value)
 
 static std::array<uint8_t, 8> Id(uint8_t n)
 {
-	std::array<uint8_t, 8> id = { n, 0, 0, 0, 0, 0, 0, 1 };
+	std::array<uint8_t, 8> id = { n, 0, 0, 0, 0, 0, 1, 0 };   // never 0; its eighth byte 0, as every ID the game makes (object_key.h)
 
 	return id;
 }

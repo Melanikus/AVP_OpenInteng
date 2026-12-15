@@ -1,0 +1,50 @@
+# PROOF (2026-12-14): A PLANET OR A MOON OF NO TYPE WEARS ITS NEAREST TYPE'S PICTURE (avpx star_picture_nearest.h), on the level the giant was
+# seen on (XTRANDED, sha256 da5959d2..., a frozen copy: home PLANET 2, the giant PLANET 3 and its MOON 4). As saved, no body there has a type,
+# and nothing is set here: the moon close (picture 2), then the giant, with the ground inset aimed at it (picture 3). Places as in
+# proof-sky-inset-planet2.txt, read off starmarks.
+# Re-placed 2026-12-14: Sky Map's clicks since 39603d59 (one click aims the ground view, a double click selects): each selecting click is a
+# double click at the same pixel (fractions of the view, 1784 by 681), and one click on the giant, in the view's middle once selected, aims the inset
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+state
+expect-field-has skywraps p4 512x256
+picture 1
+# Sky Map goes round the selected body (its orbit camera): PLANET 2 at the start (all three are one dot from there), A held to come near,
+# then the giant (it glides to the middle), the moon a hundred dots right of it, and the giant again; each place read off starmarks
+# THE MOON, untyped, close
+double-view 0.4229 0.3678
+wait 1000
+hold A 3300
+wait 1500
+state
+double-view 0.6029 0.4119
+wait 1500
+state
+expect-field starselected 2
+double-view 0.5563 0.5602
+wait 1500
+state
+expect-field starselected 3
+picture 2
+double-view 0.4442 0.4398
+wait 1500
+state
+expect-field starselected 2
+hold A 1000
+wait 1500
+click-view 0.5 0.5
+wait 800
+state
+expect-field-has groundinset aimed PLANET 3
+picture 3

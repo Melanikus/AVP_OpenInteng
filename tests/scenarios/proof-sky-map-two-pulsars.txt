@@ -1,0 +1,85 @@
+# A proof (2026-12-14): TWO PULSARS IN ONE SYSTEM, EACH TURNING AT ITS OWN RATE. Asked that day, 07:02: "Pulsar, blackholes, stars are all
+# the same right, just different shaders, there should be no rule preventing any of them single or in pairs...". Until then the editor's
+# settings form and the game's reader both refused a second pulsar ("one pulsar in a system at most"). On the reported level as it was
+# saved (XTRANDED, a frozen copy, sha256 da5959d2...: one star, STAR 1, the system's sun, with PLANET 2 the home, PLANET 3 and MOON 4):
+# 1. STAR 1 made a PULSAR: the lone pulsar is the sun (proof-sky-map-lone-pulsar.txt).
+# 2. A second star added beside it, and made a PULSAR turning 10 times a minute: taken, no box; two pulsar balls on Sky Map.
+# 3. The game's sky draws both (skypulsars, avpx sun_light.h SunLight_PulsarsWords): each its own turns a minute and its own turn now; one is
+#    the main pulsar (our stated limit, 2026-12-14: only it gets the lens behind a black hole, the air's flash and the aurora's surge).
+# Pictures for the eyes: Sky Map with both balls, and the ground view by night. Saved, the copy read by the game's own reader (5 bodies).
+# RED on dev 4cde24d3: step 2 refused in a message box ("is not made a pulsar").
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field skypulsars none
+# 1. STAR 1 a pulsar: the lone pulsar is the sun
+double-view 0.5 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 300
+click-button Ok
+wait 1200
+state
+expect-no-dialog
+expect-status STAR 1: G, OUR SUN to PULSAR
+expect-field-has skypulsars STAR 1 main
+# 2. a second star beside it, made a pulsar turning 10 times a minute
+click-win 950 100 right
+wait 400
+state
+click-popup 1
+wait 1200
+state
+expect-status STAR 5 added
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: STAR 5's settings
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 400
+state
+expect-field-has dialoglabels Pulsar: turns a minute, 1 to 120
+form-field 6 10
+click-button Ok
+wait 1500
+state
+expect-no-dialog
+expect-status STAR 5:
+expect-status PULSAR
+# 3. both on the game's sky, each its own turn
+expect-field-has skypulsars STAR 1
+expect-field-has skypulsars STAR 5
+expect-field-has skypulsars turning 10 a minute
+expect-field-has skypulsars main
+expect-field-has skypulsars other
+picture 1
+wait 700
+state
+picture 2
+key F6
+wait 800
+state
+picture 3
+save-copy
+verify verify_star_system.exe {copy} 5

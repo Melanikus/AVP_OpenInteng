@@ -1,0 +1,78 @@
+# ACCEPTANCE (2026-12-12, two bugs hit using Sky Map as it is used, on a fresh Colony with a star, a planet and its moon, the moon made home):
+# 1. Right-click, Remove on the planet asked "Remove PLANET 2? Its moons go with it: MOON 3.", and its Yes was then refused ("the map stands on a
+# moon of PLANET 2"). Now a removal the rules refuse is refused at once, with no question (star_edit.cpp, the Remove row).
+# 2. The settings form's air words said "Sky Map:" a second time inside a line that starts with it: "Sky Map: PLANET 2 not changed: Sky Map: the
+# tint is ...", and "...; Sky Map: PLANET 2: air DUST" when kept. Now once (star_air.cpp StarAir_Set's words).
+# Red on exe-cache/1e146fe9.exe: the question asked, and "Sky Map:" twice in both lines.
+# Re-placed 2026-12-14: a level with no system opens on a sun held as a draft (9fd886f8), so no star is added first.
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+click-bar Mode > Sky Map
+wait 600
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-field-has starproof NEW SYSTEM: 3 bodies
+expect-field starselected 2
+click-bar Sky > Set home here
+wait 1500
+state
+expect-status home set: MOON 3
+# 1. the planet the home goes round, removed: refused at once, no question
+# the moon covers its planet on the true scale (9c2e77fc): the camera 900 over the planet draws them apart, the planet in the middle,
+# and a double click selects it (39603d59)
+camera -21886 -900 20405 0
+camera-look 1024 0
+wait 900
+click-win 504 364 twice
+wait 600
+state
+expect-field starselected 1
+click-win 950 100 right
+wait 300
+click-popup 5
+wait 900
+state
+expect-no-dialog
+expect-status the map stands on a moon of PLANET 2: set home on another planet or moon first
+# the row was off: the pop-up stays open until Esc
+key Esc
+wait 300
+expect-field-has starproof NEW SYSTEM: 3 bodies
+# 2. a tint of five digits: refused, "Sky Map:" once
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 2's settings
+form-field 8 FF880
+click-button Ok
+wait 1200
+state
+expect-status Sky Map: PLANET 2 not changed: the tint is six hexadecimal digits
+expect-status-not not changed: Sky Map:
+# a refused Ok says why in a message box too (since 6fe34231): closed
+click-button Ok
+wait 600
+# the air DUST kept: said as what changed, "Sky Map:" once
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+click-combo 2
+wait 300
+click-combo-row DUST
+wait 300
+click-button Ok
+wait 1500
+state
+expect-status Sky Map: PLANET 2: air VACUUM to DUST; save with Mode > Exit, Yes
+expect-status-not ; Sky Map:
+picture 1

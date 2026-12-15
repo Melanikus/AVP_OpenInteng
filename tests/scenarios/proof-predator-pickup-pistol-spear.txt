@@ -1,0 +1,50 @@
+# A proof (2026-12-09): AvP #430, THE PREDATOR'S PISTOL AND SPEARGUN AS PICK-UPS, made by the editor. Object Placement > Create > Predator
+# Pick-up (AvPx)... > Pistol and > Speargun on the trolley map with no AvPx link (editor-scene-maps/set-parent/SetParentTrolley.rif): each makes one object,
+# WPPISTOL1 and WPSPEAR1, a data tape of ONE shape cut from the NPC Predator's model (hnpcpredator.rif) with its parts' pictures, drawn in the view at
+# once, with its parent-none link. Saved: caged (one AVPXCAGE, both inside it), the two links with no parent read back as the game reads them, both
+# objects kept and none of the model's part objects in the level. Stills close to each, by eye. RED on 8e61bd33: "the Pistol's model isn't made yet".
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+expect-screen Construction
+expect-field levelchanged 0
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+# the pistol
+click-bar Create > Predator Pick-up (AvPx)...
+wait 400
+state
+expect-dialog Predator Pick-up (AvPx): which weapon
+click-choice Pistol
+wait 1500
+state
+expect-no-dialog
+expect-status 'WPPISTOL1', the Predator's pistol
+expect-field inplay yes
+expect-field levelchanged 1
+picture 1
+camera-orbit WPPISTOL1 30 25 800
+wait 600
+picture 2
+# the speargun, made from a view a little to the side
+camera-orbit Pboost3 135 30 2500
+wait 600
+click-bar Create > Predator Pick-up (AvPx)...
+wait 400
+click-choice Speargun
+wait 1500
+state
+expect-no-dialog
+expect-status 'WPSPEAR1', the Predator's speargun
+expect-field inplay yes
+picture 3
+camera-orbit WPSPEAR1 30 25 1200
+wait 600
+picture 4
+# saved: caged, two links with no parent, the two objects kept, no part object of the model in the level
+save-copy
+verify verify_cage.exe {copy} caged 2
+verify verify_parents.exe {copy} 2 WPPISTOL1@none WPSPEAR1@none
+verify C:/Users/Melanikus/source/AvP-builds-excluded/bstrat2-runs/verifiers/verify_objects.exe {copy} kept WPPISTOL1 kept WPSPEAR1 gone pistol gone "Pistol A" gone "Pistol B" gone "Pistol C" gone "Pistol MECH" gone "staff gun root" gone "staff gun rear" gone "staff barrel" gone "staff sight"

@@ -12,6 +12,7 @@
 #include "first_launch_ui.h"
 #include "nobody_watching.h"
 #include "panel_paint.h"   // PanelPaint_SafeText: the editor's one rule for safe text
+#include "put_in_place.h"  // PutInPlace_WriteSmallFile: the ini written over in one step, nothing deleted that could be its only copy
 #include "save_folder.h"   // SaveFolder_WhyNotUsable: the data folder's own rule
 
 namespace
@@ -148,7 +149,7 @@ namespace
 	}
 
 	// DataFolder=<folder> into AVP_OpenInteng.ini, every other byte kept (first_launch_ui.h), read and written as FirstLaunch_ReadIni and FirstLaunch_WriteIni do
-	bool WriteDataFolder(char const *settingsFile, std::string const &folder, std::string *why)
+	bool WriteDataFolder(char const *settingsFile, std::string const &folder, std::string *why, bool *filesLeft)
 	{
 		std::string text;
 		std::string written;
@@ -165,7 +166,7 @@ namespace
 			return false;
 		}
 
-		return host::FirstLaunch_WriteIni(settingsFile, written, there, why);
+		return host::FirstLaunch_WriteIni(settingsFile, written, there, why, filesLeft);
 	}
 }
 
@@ -226,38 +227,18 @@ bool host::FirstLaunch_ReadIni(char const *settingsFile, std::string *text, bool
 	return true;
 }
 
-bool host::FirstLaunch_WriteIni(char const *settingsFile, std::string const &written, bool there, std::string *why)
+// The write itself is put_in_place.h's (2026-12-12): after a replace Windows stopped halfway, nothing that could be the only copy of the settings is deleted
+bool host::FirstLaunch_WriteIni(char const *settingsFile, std::string const &written, bool there, std::string *why, bool *filesLeft)
 {
-	std::string const temporary = std::string(settingsFile) + ".writing";
-	HANDLE out = CreateFileA(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+	bool left = false;
+	bool const done = host::PutInPlace_WriteSmallFile(settingsFile, written, there, why, &left);
 
-	if (out == INVALID_HANDLE_VALUE && GetLastError() == ERROR_FILE_EXISTS && DeleteFileA(temporary.c_str()))   // a leftover of ours (a link itself is deleted, never its target)
+	if (filesLeft)
 	{
-		out = CreateFileA(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+		*filesLeft = left;
 	}
 
-	if (out == INVALID_HANDLE_VALUE)
-	{
-		*why = "its new copy couldn't be made beside it";
-		return false;
-	}
-
-	DWORD wrote = 0;
-	bool const all = WriteFile(out, written.data(), (DWORD)written.size(), &wrote, nullptr) && wrote == written.size() && FlushFileBuffers(out);
-
-	CloseHandle(out);
-
-	bool const placed = all && (there ? ReplaceFileA(settingsFile, temporary.c_str(), nullptr, REPLACEFILE_IGNORE_MERGE_ERRORS, nullptr, nullptr) != FALSE :
-		MoveFileExA(temporary.c_str(), settingsFile, MOVEFILE_WRITE_THROUGH) != FALSE);
-
-	if (!placed)
-	{
-		DeleteFileA(temporary.c_str());
-		*why = all ? "Windows wouldn't put the new copy in its place" : "its new copy couldn't be written";
-		return false;
-	}
-
-	return true;
+	return done;
 }
 
 bool host::FirstLaunch_NotFound(char const *programFolder, char const *settingsFile, std::string *dataFolder)
@@ -310,9 +291,12 @@ bool host::FirstLaunch_NotFound(char const *programFolder, char const *settingsF
 			continue;
 		}
 
-		if (!WriteDataFolder(settingsFile, checked, &why))
+		bool filesLeft = false;
+
+		if (!WriteDataFolder(settingsFile, checked, &why, &filesLeft))
 		{
-			ask = "That folder is right, but AVP_OpenInteng.ini couldn't be written: " + why + ". Nothing was written.\n\nPick a folder again?";
+			// Windows stopped halfway putting the new copy in place: its words say what is where, never "Nothing was written" (put_in_place.h)
+			ask = "That folder is right, but AVP_OpenInteng.ini couldn't be written: " + why + (filesLeft ? "." : ". Nothing was written.") + "\n\nPick a folder again?";
 			Say(ask);
 			continue;
 		}

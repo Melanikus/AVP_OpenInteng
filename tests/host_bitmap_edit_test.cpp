@@ -12,11 +12,14 @@
 //  4. refused, the level unchanged: Rename on a stock picture (NotOwn); Rename to its own name (BadName); Rename to a name whose file is there with other bytes
 //     (CantSave, that file untouched); an entry the list doesn't name, and no level (BadCall);
 //  5. REPLACE the stock first entry: the list names a new file of the level's own at the SAME index, holding the bytes given; the stock name is gone.
+//  6. OUT OF MEMORY in a Rename and in a Replace (2026-12-12): each is refused in words, never a bad_alloc out of it; the level as it was, byte for byte;
+//     the new picture's file it made deleted again. Then, with the memory there again, the same Replace is done.
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <new>
 #include <string>
 #include <vector>
 
@@ -43,6 +46,50 @@ static void Check(bool good, std::string const &what)
 
 	printf("  %s  %s\n", good ? "ok" : "FAILED", what.c_str());
 }
+
+// ---- Memory that can run out on purpose (case 6), as level_file_test's. The blocks come from the process's own Windows heap, and every delete gives its
+// block back there once (HeapFree). One allocator of the test's own for every new and delete, so nothing here pairs with the C library's malloc / free.
+// refuseNewFrom, when it isn't 0: every block of at least that many bytes is refused with bad_alloc, as when the computer has no memory left for it. Set
+// only around the one call a check is about, and put back to 0 before anything else runs.
+static size_t refuseNewFrom = 0;
+
+// The biggest block asked for since it was last set to 0: case 6 measures what building the level's bytes asks for, and refuses just above it
+static size_t biggestAsked = 0;
+
+void * operator new(size_t bytes)
+{
+	size_t const asked = bytes ? bytes : 1;
+
+	biggestAsked = asked > biggestAsked ? asked : biggestAsked;
+
+	if (refuseNewFrom != 0 && asked >= refuseNewFrom)
+	{
+		throw std::bad_alloc();
+	}
+
+	void * const block = HeapAlloc(GetProcessHeap(), 0, asked);
+
+	if (!block)
+	{
+		throw std::bad_alloc();
+	}
+
+	return block;
+}
+
+static void GiveBack(void * block) noexcept
+{
+	if (block)
+	{
+		HeapFree(GetProcessHeap(), 0, block);
+	}
+}
+
+void * operator new[](size_t bytes) { return operator new(bytes); }
+void operator delete(void * block) noexcept { GiveBack(block); }
+void operator delete[](void * block) noexcept { GiveBack(block); }
+void operator delete(void * block, size_t) noexcept { GiveBack(block); }
+void operator delete[](void * block, size_t) noexcept { GiveBack(block); }
 
 // ---- Stand-ins for the parts of the game the chunk code calls: files are read by Windows' own (as host_acoustic_mode_test's)
 
@@ -291,16 +338,150 @@ int main(int argc, char **argv)
 		"the stock slot now names the level's own file, at the SAME index and size; the stock name is gone from the list");
 	Check(BytesOfFile(pictures + "\\NewPic.RIM", &written) && written == replacement, "the new file holds the bytes given");
 
+	// ---- 6. OUT OF MEMORY (2026-12-12; a crash is a security bug). Rename and Replace save the new picture's file first, then copy the whole level with the
+	// entry's new name in it (model::BitmapRename_InImage). Until the fix, a computer out of memory at that copy threw bad_alloc out of both: nothing on the
+	// editor's way out catches it, so the editor ended, and the new file stayed on the disk. Now each is refused in words, the level as it was, the file
+	// deleted again.
+	// The level is opened from a file of its own here (case 2's Invasion with TestPic.RIM in its list), so it is unchanged. The biggest block that building
+	// its bytes asks for is MEASURED first (at its first run, 2026-12-12 04:40, "the level's size" was a guess, and wrong: refused from the level's size + 1,
+	// the build itself ran out). Every block bigger than that is then refused. The renamed copy is longer, so only it runs out (both shown first: the build
+	// is taken, the copy refused). A block in a block: the level is closed before its file is deleted at the end.
+	// Each check's value is worked out BEFORE its words are made: C++ may make a call's words before the call's other argument, so words made in the same
+	// call could show the values from before it.
+	puts("Out of memory:");
+	std::string const oomFile = data + "\\OutOfMemory.RIF";
+	std::string renamedEntry, replacedEntry;
+
+	{
+		OpenLevelFile oom;
+		std::vector<char> oomImage;
+		FILE *out = fopen(oomFile.c_str(), "wb");
+		bool const fileWritten = out && fwrite(withOwn.data(), 1, withOwn.size(), out) == withOwn.size();
+
+		if (out)
+		{
+			fclose(out);
+		}
+
+		bool const opened = fileWritten && oom.Open(oomFile.c_str()) == LevelOpenResult::Opened;
+
+		biggestAsked = 0;
+
+		bool const builtWhole = opened && oom.BuildLevel(oomImage) && oomImage == withOwn;
+		size_t const buildAsks = biggestAsked;
+
+		Check(builtWhole, "Invasion with TestPic.RIM in its list, opened from a file of its own (" + std::to_string(oomImage.size()) + " bytes; building them asks " +
+			std::to_string(buildAsks) + " bytes at most in one block)");
+
+		bool const named = host::RimSave_EntryName(levelFile, "OutOfMemoryRenamedPicture", &renamedEntry, &why) &&
+			host::RimSave_EntryName(levelFile, "OutOfMemoryReplacedPicture", &replacedEntry, &why);
+
+		Check(named, "the new names: " + renamedEntry + ", " + replacedEntry);
+
+		// the two controls: under the refusal the level's bytes are still built, and the copy with each longer name in it is refused
+		size_t const refuseFrom = (buildAsks > oomImage.size() ? buildAsks : oomImage.size()) + 1;
+		std::vector<char> built, copy;
+		std::string copyWhy;
+		auto copyRunsOut = [&](std::string const &oldName, std::string const &newName)
+		{
+			try
+			{
+				model::BitmapRename_InImage(oomImage, oldName, newName, &copy, &copyWhy);
+				return 0;
+			}
+			catch (std::bad_alloc const &)
+			{
+				return 1;
+			}
+		};
+
+		refuseNewFrom = refuseFrom;
+
+		bool const builtUnder = oom.BuildLevel(built);
+		int const copiesRefused = copyRunsOut(ownEntry, renamedEntry) + copyRunsOut(stock.name, replacedEntry);
+
+		refuseNewFrom = 0;
+		Check(builtUnder && built == oomImage, "with every block of " + std::to_string(refuseFrom) + " bytes or more refused, the level's bytes are still built");
+		Check(copiesRefused == 2, "and the copy with the longer name in it runs out, for the Rename and for the Replace (" + std::to_string(copiesRefused) + " of 2)");
+
+		// One Rename or Replace under the same refusal. A bad_alloc out of it is caught here only to say so: in the editor nothing catches it
+		auto runsOut = [&](char const *what, auto call, std::string const &newFile)
+		{
+			unsigned const before = oom.Generation();
+			host::BitmapEditResult result = host::BitmapEditResult::Done;
+			bool thrown = false;
+			std::vector<char> after;
+			std::vector<uint8_t> left;
+
+			newEntry = "?";
+			why.clear();
+			refuseNewFrom = refuseFrom;
+
+			try
+			{
+				result = call();
+			}
+			catch (std::bad_alloc const &)
+			{
+				thrown = true;
+			}
+
+			refuseNewFrom = 0;
+			Check(!thrown, std::string(what) + ": no bad_alloc comes out of it (in the editor, that ends the editor)");
+			Check(!thrown && result == host::BitmapEditResult::CantBuild && why == "there is not the memory for it, so nothing was changed" && newEntry.empty(),
+				std::string(what) + ": refused in words: " + host::BitmapEditWords(result) + " (" + why + "), no new name");
+			Check(oom.Generation() == before && oom.BuildLevel(after) && after == oomImage, std::string(what) + ": the level is as it was, byte for byte");
+			Check(!BytesOfFile(pictures + newFile, &left), std::string(what) + ": the new picture's file it made is deleted again (" + newFile.substr(1) + ")");
+		};
+
+		runsOut("Rename texture", [&] { return host::BitmapEdit_Rename(&oom, data, levelFile, ownEntry, "OutOfMemoryRenamedPicture", &newEntry, &why); },
+			"\\OutOfMemoryRenamedPicture.RIM");
+		runsOut("Replace texture", [&] { return host::BitmapEdit_Replace(&oom, data, levelFile, stock.name, replacement, "OutOfMemoryReplacedPicture", &newEntry,
+			&why); }, "\\OutOfMemoryReplacedPicture.RIM");
+
+		// A GAME FOLDER WHERE graphics\Custom IS THERE ALREADY, AND EMPTY (added 2026-12-14 for the AvP port). Running out takes back what the Replace made:
+		// the level's folder and the file in it. The empty folder that was there before stays, since only what the call made itself is taken back
+		std::string const bare = data + "\\bare";
+		std::string const bareCustom = bare + "\\graphics\\Custom";
+
+		Check(CreateDirectoryA(bare.c_str(), nullptr) && CreateDirectoryA((bare + "\\graphics").c_str(), nullptr) && CreateDirectoryA(bareCustom.c_str(), nullptr),
+			"a game folder with an empty graphics\\Custom is made");
+
+		newEntry = "?";
+		why.clear();
+		refuseNewFrom = refuseFrom;
+
+		host::BitmapEditResult const onBare = host::BitmapEdit_Replace(&oom, bare, levelFile, stock.name, replacement, "OutOfMemoryReplacedPicture", &newEntry, &why);
+
+		refuseNewFrom = 0;
+		Check(onBare == host::BitmapEditResult::CantBuild && why == "there is not the memory for it, so nothing was changed",
+			"Replace texture there, out of memory: refused in words (" + why + ")");
+		Check(GetFileAttributesA(bareCustom.c_str()) != INVALID_FILE_ATTRIBUTES, "graphics\\Custom, there before, is still there");
+		Check(GetFileAttributesA((bareCustom + pictures.substr(pictures.find_last_of('\\'))).c_str()) == INVALID_FILE_ATTRIBUTES,
+			"the level's folder it made is gone again, with the file in it");
+
+		// the memory there again: the same Replace is done (the refusal above was the memory's alone)
+		got = host::BitmapEdit_Replace(&oom, data, levelFile, stock.name, replacement, "OutOfMemoryReplacedPicture", &newEntry, &why);
+		Check(got == host::BitmapEditResult::Done && newEntry == replacedEntry && Named(EntriesOf(oom), replacedEntry),
+			std::string("with the memory there again, the same Replace: ") + host::BitmapEditWords(got) + " (" + why + ")");
+	}
+
 	// ---- the test's own files go
 	// (Stolen.RIM too: a Rename that wrongly reads a name the game won't open, as before the fix of 4b, would leave it)
-	for (char const *one : { "\\TestPic.RIM", "\\TestPic2.RIM", "\\Taken.RIM", "\\NewPic.RIM", "\\Stolen.RIM" })
+	for (char const *one : { "\\TestPic.RIM", "\\TestPic2.RIM", "\\Taken.RIM", "\\NewPic.RIM", "\\Stolen.RIM", "\\OutOfMemoryRenamedPicture.RIM",
+		"\\OutOfMemoryReplacedPicture.RIM" })
 	{
 		DeleteFileA((pictures + one).c_str());
 	}
 
+	DeleteFileA(oomFile.c_str());
+
 	RemoveDirectoryA(pictures.c_str());
 	RemoveDirectoryA((data + "\\graphics\\Custom").c_str());
 	RemoveDirectoryA((data + "\\graphics").c_str());
+	RemoveDirectoryA((data + "\\bare\\graphics\\Custom").c_str());
+	RemoveDirectoryA((data + "\\bare\\graphics").c_str());
+	RemoveDirectoryA((data + "\\bare").c_str());
 	RemoveDirectoryA(data.c_str());
 
 	printf("%d checks, %d failed\n", checksDone, checksFailed);

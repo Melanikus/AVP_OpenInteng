@@ -47,4 +47,5 @@ avpx/3dc/win95/environment_chunk.cpp
 avpx/3dc/win95/our_mem.cpp
 src/host/autolink_views.cpp
 src/host/autolink_render.cpp
+src/host/object_key.cpp
 /link user32.lib d3d9.lib

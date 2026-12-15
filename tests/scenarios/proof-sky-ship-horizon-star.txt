@@ -1,0 +1,79 @@
+# PROOF (2026-12-14): FROM A SHIP THE STAR IS DRAWN AT EVERY HEIGHT, WHOLE. Reported that day, relayed: "but we do have a bug the star is only showing on top
+# of horizon I was like "where is my star?" and then it rised over the horizon...", and "Note the star cut in half" (his still: home the Sulaco round PLANET 2,
+# hour 1.7, the ground view aimed at STAR 1, bearing 49.8, height 0.1: a half disc on the horizon line). A ship in space has no ground, so nothing hides its star
+# (avpx sun_light.h, THE STAR FROM A SHIP). The level is the one he had open (his Als-dm, kept under editor-scene-maps; not in the repository), with a ship made
+# the home round PLANET 2 (make_ship_level, as proof-sky-ship-air.txt), STAR 1 made an ordinary star (G, OUR SUN).
+# The ground view aimed at STAR 1 (a double click on its mark), so the star is in the middle of the box at every hour:
+# 1. Hour 2.0, STAR 1 9.2 up: the control, the disc in the middle (green on the dev head too); picture 1.
+# 2. Hour 1.8, STAR 1 at height 0.0, bearing 49.9 (his still's place): the whole disc in the middle; picture 2.
+# 3. Hour 1.7, 3.7 under: the whole disc; picture 3.
+# 4. Hour 1.5, 8.2 under, past the end of the dusk (6): the whole disc; picture 4.
+# From a ship the star is seen through no air (the sky there is black, SkyFillWithShare): its disc and glow look as they do overhead, white for this star,
+# where the dev head drew them reddened by PLANET 2's air (our reading, to be overruled).
+# The check: the 6 by 6 pixels in the middle of the box, at least 0.8 of them bright (each colour within 100 of ffff9c: the disc white, or yellow as the dev head
+# drew it up high). RED on exe-cache/b2971222.exe (the dev head): the control green; step 2 a half disc (0.17 of the box), steps 3 and 4 no disc (0).
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipStar.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif 1 home
+level {datadir}/avp_rifs/ShipStar.rif
+start-args {datadir}/avp_rifs/ShipStar.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key Home
+wait 1500
+state
+expect-field-has skyshiphome Sulaco
+# STAR 1 made an ordinary star
+double-view 0.5218 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row G, OUR SUN
+wait 300
+click-button Ok
+wait 1200
+state
+# the ground view aimed at it
+double-view 0.5218 0.4993
+wait 1500
+state
+expect-field-has groundinset aimed STAR 1
+# 1. the control, up
+sky-clock-hundredths 200
+wait 1500
+state
+expect-field-has groundinset aimed STAR 1 23.3 9.2, hour 2.0
+picture 1
+expect-colour picture 1466 439 6 6 ffff9c 0.8 100
+# 2. on the horizon
+sky-clock-hundredths 180
+wait 1500
+state
+expect-field-has groundinset aimed STAR 1 49.9 0.0, hour 1.8
+picture 2
+expect-colour picture 1466 439 6 6 ffff9c 0.8 100
+# 3. under it
+sky-clock-hundredths 170
+wait 1500
+state
+expect-field-has groundinset aimed STAR 1 63.5 -3.7, hour 1.7
+picture 3
+expect-colour picture 1466 439 6 6 ffff9c 0.8 100
+# 4. past the dusk
+sky-clock-hundredths 150
+wait 1500
+state
+expect-field-has groundinset aimed STAR 1 91.4 -8.2, hour 1.5
+picture 4
+expect-colour picture 1466 439 6 6 ffff9c 0.8 100

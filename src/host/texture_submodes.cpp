@@ -537,9 +537,9 @@ namespace
 	{
 		mergeSaveWords.clear();   // only this question's words are said after it
 
-		if (statusWords.From(mergeSaveWords.c_str()))
+		if (statusWords.From(StatusTag::MergeSave))
 		{
-			statusWords = mergeSaveWords.c_str();   // the status line showed them: it is blank now, as when it pointed at them (status_words.h)
+			statusWords.Tag(mergeSaveWords.c_str(), StatusTag::MergeSave);   // the status line showed them: it is blank now (status_words.h)
 		}
 
 		if (!mergeChanged)
@@ -728,7 +728,7 @@ bool TextureMergeKey(uint8_t key)
 
 				if (!mergeSaveWords.empty())
 				{
-					statusWords = mergeSaveWords.c_str();   // the save's words win over the plain ones
+					statusWords.Tag(mergeSaveWords.c_str(), StatusTag::MergeSave);   // the save's words win over the plain ones
 				}
 			});
 		}
@@ -1059,7 +1059,7 @@ bool TextureWindowCommand(int32_t command)
 
 					if (!mergeSaveWords.empty())
 					{
-						statusWords = mergeSaveWords.c_str();
+						statusWords.Tag(mergeSaveWords.c_str(), StatusTag::MergeSave);
 					}
 				});
 			}
@@ -2005,7 +2005,7 @@ bool TextureMultiCommand(int32_t command)
 		case 0x102:
 			multiSelectable = !multiSelectable;
 			multiTaken.clear();
-			statusWords = multiSelectable ? "Texture Map: Selectable Nodes on (presses take nodes; Shift draws a box)" : "Texture Map: Selectable Nodes off";
+			statusWords = multiSelectable ? "Texture Map: Selectable Nodes on (Shift + click takes or drops the nearest node, Shift + drag boxes nodes; a press without Shift moves the taken ones)" : "Texture Map: Selectable Nodes off";
 			return true;
 		case 0x104:
 			multiTaken.clear();

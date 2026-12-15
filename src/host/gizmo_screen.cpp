@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "click_mode.h"
 #include "editor_shared.h"
 #include "gizmo.h"
 #include "gizmo_screen.h"
@@ -218,11 +219,14 @@ namespace
 
 	// Whether the gizmo may show at all on this frame. Not while a pick waits for its press (Scroll Lock's centre, Move relative's, Strategy's collectors: "Select targets for switch",
 	// Copy Strategy's objects, a lift's positions, a mission's objectives): inteng has no gizmo, so that press is the pick's, never a drag's or the centre ball's (acceptance-op-chain-door:
-	// the switch's target click landed on the gizmo, a placement started and the door was never picked)
+	// the switch's target click landed on the gizmo, a placement started and the door was never picked). Nor while Set Parent's Pick or a click-mode's
+	// wait (V's Snap To Vertex on a special object, Q's generator parent, click_mode.h) waits for its click (added 2026-12-12: a press on the gizmo slid or
+	// moved the object, and the wait went on)
 	bool Usable(char const *screen)
 	{
 		return GizmoScreen(screen) && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() && promptFor == kPromptNone &&
-			!AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !copyCollecting;
+			!AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !copyCollecting && !setParentPicking &&
+			!host::ClickMode_Waiting();
 	}
 
 	// The window's pixel (for the harness) of a world place, the editor's own pixel scaled as the window has it (text_scale.h); false when it is not ahead of the camera

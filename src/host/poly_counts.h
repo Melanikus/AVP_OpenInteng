@@ -29,7 +29,7 @@ namespace host
 {
 	struct PolyCountRow
 	{
-		uint8_t id[8];       // the object's ID (selection.h)
+		uint8_t id[8];       // the object's key (object_key.h): its ID, or the editor's own key when its ID is 0 or another object's too
 		std::string name;
 		int32_t number;      // its object number (index_num)
 		int32_t count;       // the polygons (own + seen)

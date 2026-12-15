@@ -1,0 +1,137 @@
+# A proof (2026-12-08): Sky Map's clock played, its keys his (star_proof_view.h StarProof_ClockPress): "F8 time skip, should be continous
+# faster instead of a jump", "Also, P, not F8", "O stops, like in hierarchy mode".
+# THE KEYS SINCE 2026-12-14 (his words that day: "repeatedly pressing p speeds up, 1 sec is 1 sec, then 1 sec is 1 minute, then 1 sec is 1h and
+# then move on, O stops and pressing O again starts the reverse and every additional O speeds up in reverse, conversely, if P is pressed when
+# backwards stops", "let's remove the shift and alt stuff and make it simpler"): from stopped, P plays forward at 1 second a second and O plays
+# back at 1 second a second; each press again of the same key is one speed faster (1 second, 1 minute, 1 hour a second, then 2, 3, 4, 5, 10, 100
+# and on); the other key stops it. Shift and Alt change nothing (Shift+P and Alt+P are P); Ctrl with P or O is the menu bar's, not the clock's.
+# On a frozen copy of the player's own Copia map (sha256 dd6d3961..., its star system layout 3; its start about hour 110), from proof-sky-map-select's
+# camera. Home puts the clock at the system's start, stopped. O plays it back at 1 second a second, O again at 1 minute a second, and P stops it,
+# saying how far. Home; P plays forward at 1 second a second, P again 1 minute, P again 1 hour a second, and it moves (the clock checked); Ctrl+O
+# changes nothing. Shift+P steps it to 2 hours a second and Alt+P to 3, as P does. Four more P step it to 100 hours a second; Ctrl+P and
+# Ctrl+Shift+O change nothing; the bodies move (their marks checked); O stops it. Home, then O nine times plays it back at 100 hours a second, past
+# the system's start to the clock's very beginning, where it stops by itself and says so; the marks then stay put.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoofCopia-dd6d3961.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoofCopia-dd6d3961.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+state
+key Home
+wait 600
+state
+expect-status the clock is back at the system's start, held
+picture 1
+# O from stopped plays back, O again faster back, P stops it
+key O
+wait 300
+state
+expect-status O: playing back at 1 second a second (real time)
+key O
+wait 300
+state
+expect-status O again: playing back at 1 minute a second
+key P
+wait 300
+state
+expect-status stopped, after
+expect-status-not playing
+key Home
+wait 600
+state
+expect-status the clock is back at the system's start, held
+# P from stopped plays forward: 1 second, 1 minute, 1 hour a second
+key P
+wait 300
+state
+expect-status P: playing forward at 1 second a second (real time)
+key P
+wait 300
+state
+expect-status P again: playing forward at 1 minute a second
+key P
+wait 3000
+state
+expect-status P again: playing forward at 1 hour a second
+key O ctrl
+wait 300
+state
+expect-status playing forward at 1 hour a second
+expect-status-not stopped
+remember-field starproof
+wait 1000
+state
+expect-field-changed starproof
+# Shift and Alt change nothing: Shift+P and Alt+P are P
+key P shift
+wait 300
+state
+expect-status P again: playing forward at 2 hours a second
+chord Alt P
+wait 300
+state
+expect-status P again: playing forward at 3 hours a second
+picture 2
+key P
+wait 200
+key P
+wait 200
+key P
+wait 200
+key P
+wait 300
+state
+expect-status P again: playing forward at 100 hours a second (4.2 days)
+key P ctrl
+wait 300
+state
+expect-status playing forward at 100 hours a second (4.2 days)
+expect-status-not 1000 hours a second
+remember-field starmarks
+wait 1000
+chord Ctrl Shift O
+wait 300
+state
+expect-status playing forward at 100 hours a second (4.2 days)
+expect-status-not stopped
+wait 1000
+key O
+wait 300
+state
+expect-status stopped, after
+expect-field-changed starmarks
+picture 3
+# back to the clock's very beginning: Home, then O nine times is 100 hours a second back; the start is about hour 110
+key Home
+wait 600
+state
+key O
+wait 150
+key O
+wait 150
+key O
+wait 150
+key O
+wait 150
+key O
+wait 150
+key O
+wait 150
+key O
+wait 150
+key O
+wait 150
+key O
+wait 2500
+state
+expect-status played back to the clock's very beginning
+picture 4
+remember-field starmarks
+wait 1500
+state
+expect-field-same starmarks
+picture 5

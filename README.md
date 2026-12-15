@@ -41,8 +41,13 @@ Aliens versus Predator Classic\      your game's folder: the one DataFolder= nam
     Tools\                           Open Inteng's folder
         AVP_OpenInteng.exe
         AVP_OpenInteng.ini
+        graphics\AvPx\               our pictures, in the zip: the planets' and moons', and the sky's clouds (read only when the
+                                     game's own graphics\AvPx has none)
         shape_rifs\                  object shapes for Quick-create (avptools' own folder works here), if you have them
 ```
+
+**Where our pictures came from** (`graphics\AvPx\`). Planet and cloud pictures: made with Meshy AI (meshy.ai, its nano-banana-2
+model) for AvPx, from words alone: no picture of Rebellion's, or of anyone else's, was sent to it.
 
 **Somewhere else?** If the editor isn't in the game's `Tools` folder, tell it where the game is: open `AVP_OpenInteng.ini` and put
 `DataFolder=<your game's folder>` under `[Editor]` (see "Its settings" in `docs/USER-GUIDE.md`). Without that, it stops and says so.

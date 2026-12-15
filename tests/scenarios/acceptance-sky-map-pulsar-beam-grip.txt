@@ -1,0 +1,75 @@
+# A PULSAR'S BEAM INCLINATION PICKED IN SKY MAP: A GRIP, ONLY ON A PULSAR (2026-12-14). The ask that day: the pulsar "with it's inclination picker
+# (only body that has it)", and, asked how, "A grip in Sky Map too". The pulsar's beam axis tilt is the record's axis tilt (star_system.h,
+# -180 to 180): it tips the line its beams spin about that much farther off the way to the home (sun_light.h SunSums::JetWay). On the far black
+# hole and pulsar map in layout 3 (HolePulsarFarLayout3.rif, sha256 043ad5a8..., a frozen copy; its pulsar's beams on, its tilt 0):
+# 1. The PULSAR selected (a double click): its ball has the axis grip, on its beams' line, besides the pair's inclination grip (picture 1).
+# 2. The grip dragged: the status line says the beam axis tilt it took (picture 2); Ctrl+Z takes it back.
+# 3. Its settings form shows "Pulsar: beam axis tilt, degrees"; a star type picked hides it, the pulsar's type shows it again.
+# 4. The BLACK HOLE selected: no axis grip, and its settings form has no beam axis tilt.
+# RED on exe-cache/6b253ad6.exe: no axis grip on the pulsar; the hole's form shows the beam axis tilt.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+pictures on
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 800
+key O
+wait 300
+state
+expect-field-has starmarks 1 531 365
+double-view 0.5268 0.5007
+wait 800
+state
+expect-field starselected 1
+expect-field-has skyhandles orbit tilt
+expect-field-has skyhandles orbit axis
+picture 1
+drag-gizmo orbit axis 0 40
+state
+expect-status Sky Map: axis dragged: beam axis tilt
+expect-field-not-has status beam axis tilt 0,
+picture 2
+chord Ctrl Z
+wait 900
+state
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PULSAR's settings
+expect-field-has dialoglabels Pulsar: beam axis tilt, degrees
+click-combo 1
+wait 300
+click-combo-row G, OUR SUN
+wait 300
+state
+expect-field-not-has dialoglabels Pulsar: beam axis tilt
+click-combo 1
+wait 300
+click-combo-row PULSAR
+wait 300
+state
+expect-field-has dialoglabels Pulsar: beam axis tilt, degrees
+click-button Cancel
+wait 400
+state
+expect-no-dialog
+double-view 0.4653 0.4979
+wait 800
+state
+expect-field starselected 0
+expect-field-not-has skyhandles orbit axis
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog-kind form
+expect-field-not-has dialoglabels Pulsar: beam axis tilt
+click-button Cancel
+wait 400
+state
+expect-no-dialog

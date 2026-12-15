@@ -1,0 +1,23 @@
+# A proof (2026-12-08): SET PARENT'S STORAGE CUBE THROUGH THE EDITOR (src/host/avpx_cage.h). The caged trolley map (SetParentCaged-ecd8750a.rif:
+# the trolley level, four AVPXPRNT links, the screen, the smart gun, lite24 and the sound "s laundent" parked in an AVPXCAGE module by the test-map maker) is
+# opened: the open side takes the four out of the cage, and the level is not marked changed. A save writes them back into the cage (the save's Cage_Put on a
+# copy), so the saved copy holds one cage, its four links, and every linked child inside it; a second save is the same level but for the version counters
+# every save moves on (verify_level_same); Export map writes the same caged level as the save. RED on 448f331b (no open side, no save hook): the save writes
+# the children where the editor holds them.
+# The map was made again on 2026-12-09 with the cage shape's list of users reading AVPXCAGE, as the editor's save writes it: the 9c860fc7 copy kept
+# its template's list (LIB-SR04), which a save rewrites and an export keeps, so the two differed there (8 bytes; the maps differ only there).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentCaged-ecd8750a.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentCaged-ecd8750a.rif
+pictures on
+state
+expect-screen Construction
+save-copy
+verify verify_cage.exe {copy} caged 4
+save-copy
+verify verify_level_same.exe {save1} {save2}
+verify node -e "require('fs').rmSync(process.argv[1],{recursive:true,force:true})" "{exedir}AVP_OpenInteng\Export\SetParentCaged-ecd8750a"
+click-bar File > Export map...
+wait 2000
+state
+verify verify_cage.exe "{exedir}AVP_OpenInteng\Export\SetParentCaged-ecd8750a\avp_rifs\Custom\SetParentCaged-ecd8750a.RIF" caged 4
+verify verify_level_same.exe {save2} "{exedir}AVP_OpenInteng\Export\SetParentCaged-ecd8750a\avp_rifs\Custom\SetParentCaged-ecd8750a.RIF"

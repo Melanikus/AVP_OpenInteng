@@ -1,0 +1,85 @@
+# PROOF (2026-12-14): WITH A SHIP AS THE HOME THE GROUND VIEW'S SKY HAS NO AIR, WHATEVER AIR THE RECORD'S HOME PLANET HAS. Seen by him: "after picking an atmosphere that
+# showed clouds and switching to sulaco space now has an atmosphere"; and: "switched to our rock giant with ice atmosphere and then back to sulaco, it inherits last atmosphere".
+# The game takes the sky's air from the planet the star system record says the map stands on (SunLight_SetSystem: homeAir), which with a ship home is still that
+# planet (its home body, kept for stock AvP): so the day sky in space was that air's. Here the ship is the home from the start (make_ship_level, home) and PLANET 2, the
+# record's own home, is given the air ICE, the state after the switch he did. The ground view then, by day, from the ship: black sky, no ICE day-sky haze.
+# The level is the one he had open (his Als-dm, kept under editor-scene-maps; not in the repository).
+# RED on exe-cache/0e381c71.exe: the sky under the horizon line is one flat grey (60656a, the ICE air's day sky): all of the box. Green: space, the nebula and the stars.
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipAir.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif 1 home
+level {datadir}/avp_rifs/ShipAir.rif
+start-args {datadir}/avp_rifs/ShipAir.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key Home
+wait 1500
+state
+expect-field-has skyshiphome Sulaco
+# STAR 1 made an ordinary star (G, OUR SUN): a black hole has no day sky, and what he saw was one under a sun
+double-view 0.5218 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row G, OUR SUN
+wait 300
+click-button Ok
+wait 1200
+state
+expect-field-has skyshiphome Sulaco
+# PLANET 3 (the rock giant) selected, its air ICE, made the home; then the home back on the ship
+double-view 0.5840 0.4185
+wait 800
+state
+expect-field starselected 2
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+click-combo 2
+wait 300
+click-combo-row ICE
+wait 300
+click-button Ok
+wait 1200
+state
+expect-field-has skyshiphome Sulaco
+click-win 300 640 right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: PLANET 3
+expect-field-has skyshiphome none
+click-in skyshipboxes Sulaco twice
+wait 800
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Sulaco
+expect-field-has skyshiphome Sulaco
+# by day, from the ship, looking at the sun
+sky-clock-hundredths 951
+wait 900
+key Esc
+wait 500
+key F6
+wait 500
+state
+picture 1
+expect-colour-at-most picture 1166 400 606 250 60656a 0.05 24

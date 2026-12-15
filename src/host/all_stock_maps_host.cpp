@@ -424,9 +424,12 @@ std::vector<std::string> host::AllStockMaps_LevelFiles()
 	return files;
 }
 
+// The editor's own answer too (LevelChangedSinceSave, the one every Exit and the window's close ask; 2026-12-12): a save refused after SaveAs wrote
+// its temporary file (it did not load back, the file changed on disk meanwhile, the replace failed, or out of memory) leaves the level's chunks
+// unmarked, so HasChanges() alone said nothing was left to save, and the run would have opened other levels over the work not saved
 bool host::AllStockMaps_ChangesNotSaved()
 {
-	return editedLevel && editedLevel->HasChanges();
+	return editedLevel && (editedLevel->HasChanges() || LevelChangedSinceSave());
 }
 
 std::string host::AllStockMaps_WhyNot(bool changesAllowed)

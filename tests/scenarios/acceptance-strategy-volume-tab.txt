@@ -1,0 +1,61 @@
+# ACCEPTANCE: Tab does nothing while the volume editor runs, on a Strategy Data entered from Object Placement (2026-12-11, found by reading the screen's ways out for the
+# mode-switch sweep). There, Tab goes back to Object Placement (inteng's mode key reader FUN_00524e90, 0x524eca). The volume editor (FUN_005277c0) is a loop of its own
+# that reads S, X, Return and the mouse (S-VOL-11), never that reader, so its Tab does nothing. Before, Tab reached the mode's Tab: it asked to save first and left the
+# screen with the volume editor still on.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+key Tab
+expect-screen Strategy Data
+wait 400
+
+# a virtual object with an Area Switch (kind 68), its volume editor opened from its form, as acceptance-strategy-volume-loop does (the camera where that one's starts)
+camera 0 0 0 0
+wait 400
+click-win 640 300 right
+click-popup 6
+click-popup 1
+type ZoneVO
+key Enter
+expect-no-dialog
+camera 0 0 -1450 0
+wait 400
+click-win 504 610
+expect-selected 1
+click-win 504 610 right
+click-popup 4
+expect-dialog Select Strategy
+click-button Area_Switch
+expect-dialog ZoneVO : Area Switch
+click-button Edit_volume...
+expect-status Edit Volume
+expect-field-has volume lo
+
+# Tab in the volume editor: nothing; no question, the screen and the editor stay
+key Tab
+wait 400
+expect-no-dialog
+expect-screen Strategy Data
+expect-field-has volume lo
+
+# Return ends the editor as always (its form comes back); Escape closes the form; then the mode's Tab goes back to Object Placement, asking to save first
+key Enter
+expect-status The volume is written into the strategy
+wait 500
+expect-field-empty volume
+expect-dialog ZoneVO : Area Switch
+key Esc
+wait 300
+expect-no-dialog
+key Tab
+expect-dialog Would you like to save first?
+click-button No
+expect-no-dialog
+expect-screen Object Placement
+expect-field-empty volume
+click-bar Mode > Exit
+expect-screen Construction

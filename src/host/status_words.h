@@ -4,8 +4,11 @@
 //
 //   statusWords = text;        copies text (a null pointer: nothing is said); text may be the status line's own words
 //   (char const *)statusWords  the words, or null; they stay as they are until the next setting
-//   statusWords.From(p)        true when the words were last set from that very pointer: the address is kept only to be compared, never read through (the two places that ask
-//                              which buffer the words came from: the bar's cut-off titles, a save's own words)
+//   statusWords.Tag(text, t)   as statusWords = text, and the words are marked as t's (StatusTag below)
+//   statusWords.From(t)        true when the last setting was Tag(..., t): the words still standing are t's
+// NO ADDRESS KEPT (2026-12-14): From once compared the pointer the words were last set from. A string freed after setting them (a temporary, a function's own)
+// could leave that address behind, the heap could hand the same block to an asker's own string, and From then said yes to words the asker never gave. Now the three
+// places that ask mark their own settings with a tag, and the status line keeps no address at all.
 // NO FULL PATH (2026-11-18, Drake, Bishop's privacy item for alpha.1): the status line is on the screen, and so in screenshots: the copy has every full path in the words cut to
 // its file's or folder's name (screen_names.h), "Saved a copy: C:\Users\<name>\...\Invasion.RIF" says "Saved a copy: Invasion.RIF". The log keeps its own full words.
 // WHO SAID THEM (2026-11-19, Vasquez, THE OWNER'S CALL through Bishop, alpha.3 "Status line call"): inteng draws no status line on the Waypoint screen or in Strategy's edit view;
@@ -36,6 +39,15 @@ enum class StatusSayer
 	                 // don't see anything")
 };
 
+// Whose words these are, for the three places that ask whether the words still standing are their own (From). Any setting without a tag is None's
+enum class StatusTag
+{
+	None,              // any setting but Tag(): statusWords = text, Say
+	SaveNotFinished,   // a save's first words, "Not saved: the save did not finish": still standing, nothing the save called has said why it stopped (editor_main.cpp)
+	CutOffTitles,      // the titles past the toolbar's edge (editor_panels.cpp)
+	MergeSave,         // Texture Map Merge's save words (texture_submodes.cpp)
+};
+
 class StatusWords
 {
 public:
@@ -47,7 +59,14 @@ public:
 	{
 		Set(text);
 		sayer = StatusSayer::Other;
+		tag = StatusTag::None;
 		return *this;
+	}
+
+	void Tag(char const *text, StatusTag t)
+	{
+		*this = text;
+		tag = text ? t : StatusTag::None;
 	}
 
 	void Say(char const *text, StatusSayer who)
@@ -58,7 +77,6 @@ public:
 			std::string const both = leadWords + text;
 
 			Set(both.c_str());
-			source = text;   // From() answers for the caller's own words, as without a lead
 		}
 		else
 		{
@@ -66,6 +84,7 @@ public:
 		}
 
 		sayer = text ? who : StatusSayer::Other;
+		tag = StatusTag::None;
 	}
 
 	void SetLead(StatusSayer who, std::string const &lead)
@@ -95,9 +114,9 @@ public:
 		return held ? words.c_str() : nullptr;
 	}
 
-	bool From(char const *pointer) const
+	bool From(StatusTag t) const
 	{
-		return held && pointer != nullptr && pointer == source;
+		return held && t != StatusTag::None && t == tag;
 	}
 
 	StatusSayer Sayer() const
@@ -108,8 +127,6 @@ public:
 private:
 	void Set(char const *text)
 	{
-		source = text;
-
 		if (!text)
 		{
 			held = false;
@@ -124,7 +141,7 @@ private:
 	}
 
 	std::string words;
-	char const *source = nullptr;
+	StatusTag tag = StatusTag::None;
 	bool held = false;
 	StatusSayer sayer = StatusSayer::Other;
 	StatusSayer leadSayer = StatusSayer::Other;

@@ -1,0 +1,60 @@
+# A proof (2026-12-08): Sky Map's ground inset (ground_proof_view.h), the design asked for that day: one mode, Sky Map, its main view the star
+# system's orbits (W to the level, star_proof_view.h), and the view from the ground a mini screen in it. On the binary map as it went into the player's game
+# (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy). Over the main view the inset shows, in the bottom right corner, the game's own sky over a flat
+# ground and the horizon ring, its camera on the sun (or, at night, the first body above the horizon) and following it. Over the orbits the main view is lines
+# and solids drawn before it (avpx: the triangles in two slots); over the level the main view's walls under the inset's box are emptied from the surface
+# pictures (avpx R_EditorClearBox), so the inset's sky pass paints its own sky, and the level is drawn unlit while the inset is up (said under it).
+# Pictures: as it opens over the orbits (night), after F6 (the next body), 2 s on (followed), over the level (W), hidden by Shift+F6, shown again, and by day
+# after F6 twice more, back over the orbits.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+expect-field groundinset off
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+state
+expect-field-has groundinset on, box
+expect-screen-text FROM THE GROUND, hour
+picture 1
+key F6
+wait 800
+state
+picture 2
+wait 2000
+state
+picture 3
+key W
+wait 800
+state
+expect-screen-text The level is unlit while this is up
+camera -27116 -8428 -22837 512
+camera-look 0 0
+wait 600
+picture 4
+key F6 shift
+wait 600
+state
+expect-field groundinset hidden
+picture 5
+key F6 shift
+wait 600
+state
+expect-field-has groundinset on, box
+key W
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 30000
+state
+picture 6
+key F6
+wait 800
+state
+picture 7
+key F6
+wait 800
+state
+picture 8

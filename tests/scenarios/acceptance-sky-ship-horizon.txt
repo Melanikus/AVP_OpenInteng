@@ -1,0 +1,49 @@
+# A SHIP AS THE HOME HAS NO HORIZON (2026-12-14). His words, relayed by the lead that day: "Also stuff appears to slightly change colors
+# bellow/above the "ship's horizon"". From a ship there is no ground and no air: the ground view's ribbon line is only the compass's, and
+# nothing in the sky may change at it. Measured on his four pictures of that day: the open dark sky is the same above and below (within 0.1
+# of 255); near a star at the line it was not: in the red glow round it the green was 25.6 above the line and 13.0 below.
+# On his map as he saved it at 09:43 (Als-dm, a frozen copy, sha256 25aea1c9...): its ship, the Sulaco, round PLANET 2, set as the home
+# through the pop-up; the clock at 1.8 hours, when its black hole (STAR 1, body 0) sits 0.6 degrees under the ribbon line, seen from the
+# ship; the ground view aimed at it. What is above the black hole looks as what is below it, the line's own rows left out: the two halves'
+# mean red, green and blue each within 12 of 255. RED on exe-cache/4cde24d3.exe: 33.0 apart (green 47.5 above, 14.5 below: the
+# hole's gas drawn lime above the line only); RED on exe-cache/b2971222.exe: 30.3 (green 53.9 above, 23.7 below). GREEN on
+# exe-cache/932b18c0.exe (dev with the star from a ship drawn whole at every height): 10.4, the hole whole and orange (its ring is tilted,
+# and the pulsar's point is in the lower half, so the halves are never quite alike), so 12, between the two.
+# CHANGED 2026-12-14, 13:42 (the check went red on dev at 14.46 with no step at the line): the pulsar beside the hole (STAR 4, body 3, its
+# point 7 rows under the hole's middle and 29 pixels left of it) turns 60 times a minute by the machine's clock, so where its beam stood
+# when the picture was taken moved the halves 10.05 to 14.46 on the same builds. Its point alone made the lower half 38 to 46 redder in
+# the 42 columns round it in every run; the 3 rows each side of the line were alike in all of them (221 196 121-127 above, 217 192 128-130
+# below). So: five pictures, each pixel the darkest of the five (the beam is in few of them), and every pixel within 24 of the pulsar's
+# point left out with its mirror. Measured that way, two runs each: dev 4118360d 9.70 and 9.41; the old green 932b18c0 9.17 and 9.08
+# (15.4 on one picture: its 10.4 was a lucky beam); the old reds 4cde24d3 33.08 and 33.10, b2971222 32.29 and 32.24. The bar is 16, between.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-25aea1c9.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-25aea1c9.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key F6 shift
+wait 600
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+expect-field-has skyshiphome Sulaco
+key F6 shift
+wait 800
+sky-clock-hundredths 180
+wait 1200
+state
+expect-field-has groundinset aimed STAR 1
+picture 1
+wait 100
+picture 2
+wait 200
+picture 3
+wait 300
+picture 4
+wait 400
+picture 5
+expect-halves-alike picture insetmarks 0 60 50 16 darkest-of 5 leave-out 3 24

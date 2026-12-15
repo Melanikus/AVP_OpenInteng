@@ -5,6 +5,7 @@ tests/host_strategy_lookup_test.cpp
 src/host/strategy_lookup.cpp
 src/model/strategy_fields.cpp
 src/model/strategy_rules.cpp
+src/host/object_key.cpp
 avpx/3dc/win95/chunk.cpp
 avpx/3dc/win95/chunk_light.cpp
 avpx/3dc/win95/chunk_object.cpp

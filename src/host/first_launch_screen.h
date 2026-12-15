@@ -27,6 +27,7 @@ namespace host
 	bool FirstLaunch_ReadIni(char const *settingsFile, std::string *text, bool *there, std::string *why);
 
 	// ... and WRITTEN back in one step: to "<ini>.writing" made new (never through a file or link already there), flushed, then put in the ini's place by
-	// Windows (ReplaceFileA when it was there, else a move that never replaces). False with *why, and the ini as it was
-	bool FirstLaunch_WriteIni(char const *settingsFile, std::string const &text, bool there, std::string *why);
+	// Windows (ReplaceFileA when it was there, else a move that never replaces): put_in_place.h PutInPlace_WriteSmallFile. False with *why, and the ini as it
+	// was, unless Windows stopped halfway (*filesLeft true, when asked): then nothing was deleted, and *why names the new copy beside it
+	bool FirstLaunch_WriteIni(char const *settingsFile, std::string const &text, bool there, std::string *why, bool *filesLeft = nullptr);
 }

@@ -3,4 +3,5 @@
 /Isrc/host /Isrc/ui /Isrc/io /Isrc/model /Iavpx/3dc /Iavpx/3dc/video /Iavpx/3dc/avp /Iavpx/3dc/avp/support /Iavpx/3dc/avp/win95 /Iavpx/3dc/avp/win95/frontend /Iavpx/3dc/avp/win95/gadgets /Iavpx/3dc/include /Iavpx/3dc/win95 /Iavpx/win32 /Isrc/common
 tests/host_avpx_ride_test.cpp
 src/host/avpx_data.cpp
+avpx/3dc/avp/avpx_data_rules.cpp
 src/host/avpx_riders.cpp

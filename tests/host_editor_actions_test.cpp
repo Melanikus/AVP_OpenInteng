@@ -180,7 +180,7 @@ static void TestRunning()
 	EditorActions_Find(kActionHelpKeys)->run(&host);
 	Check(host.running && host.statusWords && strcmp(host.statusWords,
 		"inteng's keys, with NumLock on: A forward, Z back, Num 1 left, Num 3 right, Num - up, Num + down, Num 4 turn left, Num 6 turn right, "
-		"Num 2 look up, Num 8 look down, Num 7 roll left, Num 9 roll right; the mouse with its right button held turns and looks. Menus: F10 or Alt") == 0,
+		"Num 2 look up, Num 8 look down, Num 7 roll left, Num 9 roll right; the mouse with its right button held turns and looks. Menus: hold Ctrl, or point at the top edge") == 0,
 		"Help, Keys says inteng's keys, made from the table of moves");
 	Check(EditorActions_Find(151) == 0 && EditorActions_Find(152) == 0, "the two key layouts' items are gone (the Modern WASD layout removed, 11-25)");
 

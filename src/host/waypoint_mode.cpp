@@ -1616,7 +1616,7 @@ namespace host
 				if (command == 0x1f)   // Centre Edit (FUN_005888c0 / FUN_00588920 by the flag at 0x91bf4c)
 				{
 					centreEdit = !centreEdit;
-					out.say = centreEdit ? "Centre Edit: on (a drag moves the place aliens aim for)" : "Centre Edit: off (a drag moves a side of the box)";
+					out.say = centreEdit ? "Centre Edit: on (a click puts the place aliens aim for)" : "Centre Edit: off (a drag moves a side of the box)";
 					return out;
 				}
 

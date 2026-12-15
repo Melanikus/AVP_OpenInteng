@@ -88,6 +88,7 @@ key U
 expect-status Detail level 1
 key D shift
 expect-status now starts at
+expect-status HIDEGDIS; Mode > Exit writes it)
 wait 500
 picture 4
 save-copy

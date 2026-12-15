@@ -1,0 +1,49 @@
+# PROOF (2026-12-14): HIS SULACO SET TO REAL TIME RUNS 1 SECOND A SECOND IN LIGHT SOURCING. Reported that day, relayed: "when I go to light
+# placement and in game the system is not running 1 sec per sec, it's much faster". His map's system had a pace of 60000 real milliseconds a
+# system hour (60 times real time). On a copy of his 13:00 save: Sky > Pace of the system..., 1 (real time), Ok; Mode > Exit, Yes saves it; the
+# level is opened again from the saved file; then Light Sourcing, and its system clock read twice, 180 real seconds apart.
+# THE MEASURE: 180 s of real time is 3 system minutes, 5 hundredths of a system hour: the clock moves 4 to 6 hundredths (it is read in whole
+# hundredths, so 1 either way). At the old pace the same 180 s moves it 300 hundredths (proof-sky-pace-light-sourcing-control.txt, the same map
+# left at its pace). save-copy keeps the saved map, for the game's run of the same measure.
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');const [d,from]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'openwith'),{recursive:true});fs.copyFileSync(from,p.join(d,'openwith','Sulaco.rif'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/Sulaco.rif
+level {datadir}/openwith/Sulaco.rif
+start-args {datadir}/openwith/Sulaco.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+click-bar Sky > Pace of the system...
+wait 400
+expect-dialog Sky Map: the system's pace
+expect-dialog-text 60
+key Back
+key Back
+type 1
+click-button Ok
+wait 1500
+state
+expect-status the system's pace is real time, 1 second a second (it was 60 times real time)
+click-bar Mode > Exit
+wait 1500
+expect-dialog Save changes?
+click-button Yes
+wait 4000
+reopen-level
+wait 1500
+save-copy
+# the saved map read back by the game's own reader (verify_star_system): its pace
+verify verify_star_system.exe {copy} pace=3600000
+# Light Sourcing: the system's clock, read twice 180 real seconds apart
+click-bar Mode > Light Sourcing
+wait 3000
+state
+expect-screen Light Sourcing (with Doors)
+expect-field-not-has starproof held
+remember-number starproof clock_
+wait 180000
+state
+expect-field-not-has starproof held
+expect-number-moved starproof clock_ 4 6

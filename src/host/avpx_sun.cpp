@@ -1,5 +1,5 @@
 // See avpx_sun.h: the level's own sun as BYTES (its AVPXSUNS record, read and written by the game's own sun_settings.h) and as the parts of the
-// Environment Settings window's sun tabs, with no level open and no window, so the unit test can check both. Written 2026-12-06 for
+// sun's tabs (Sky Map's window since 2026-12-08: sky_map_screen.h), with no level open and no window, so the unit test can check both. Written 2026-12-06 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "avpx_sun.h"

@@ -55,8 +55,8 @@
 #include "object_type_edit.h"
 #include "strategy_mode.h"
 #include "avpx_rain.h"
-#include "avpx_sun.h"   // the level's own sun (AvPx), on the Environment Settings window's tabs (added 2026-12-06 for the AvP port)
 #include "strategy_views.h"
+#include "object_key.h"   // ObjectKey_MayGoInAFile, kObjectKeyNotInAFile: an editor key never goes into a file
 #include "strategy_forms.h"
 #include "state_line.h"   // the harness's strategyform field (EDIT STRATEGY AS A FORM)
 #include "fmv_files.h"
@@ -403,13 +403,27 @@ void MultiNextPage()
 	multiPage = StrategyOfObject(strategyEditId, &kind, &bytes) && host::StrategyView_MultiTargets(bytes, &targets) && (int64_t)(multiPage + 1) * 15 < (int64_t)targets.size() ? multiPage + 1 : 0;
 }
 
+// AN EDITOR KEY NEVER GOES INTO A FILE (object_key.h; added 2026-12-14 for the AvP port): a writer of IDs refused one (why, its words), and the status line says so
+static void SayKeyRefused(char const *why)
+{
+	if (why)
+	{
+		static std::string said;
+
+		said = std::string("Edit Strategy: ") + why;
+		statusWords.Say(said.c_str(), StatusSayer::StrategyView);
+	}
+}
+
 // a Multiple Target Switch's targets written back (StrategyView_MultiWith: the count and the list, the links / pad / flags after them kept); the view draws them again
 static bool MultiWrite(uint8_t const *subject, std::vector<uint8_t> const &payload, std::vector<host::MultiTarget> const &targets)
 {
 	std::vector<uint8_t> bytes;
+	char const *why = nullptr;
 
-	if (!host::StrategyView_MultiWith(payload, targets, &bytes) || !LevelObjects_OpenForEdit())
+	if (!host::StrategyView_MultiWith(payload, targets, &bytes, &why) || !LevelObjects_OpenForEdit())
 	{
+		SayKeyRefused(why);
 		return false;
 	}
 
@@ -689,7 +703,7 @@ static bool LightFxNumber(std::string const &text, float *value)
 // full-screen display's: ours is a window (NAMED). RESTYLED as the strategy forms (Drake 2026-11-25; the owner's forms for alpha.7, "our pretty drop downs"; the forms survey: "64 Light FX already
 // a dialog (restyle only)"): the forms' measures (StrategyFormOpen: a row 24 high from y 32, the labels at x 16, the controls in a column after the longest label), the light type and the Up / Down
 // default as drop-downs in place of the resource's radio buttons, each time a number box with its range beside it, OK and Cancel at the foot. What OK does is edobtype's own, unchanged (below).
-static int32_t FormWordsWidth(std::string const &words);                                          // the forms' measures (below, with the forms)
+int32_t FormWordsWidth(std::string const &words);                                          // the forms' measures (below, with the forms)
 static int32_t FormComboWidth(std::vector<std::string> const &items, int32_t least, int32_t most);
 
 static void LightFxOpen(uint8_t const *subject, std::vector<uint8_t> const &payload)
@@ -1285,6 +1299,13 @@ static bool StrategyFieldSetObject(uint8_t const *id, int32_t kind, char const *
 	uint8_t none[8] = { 0 };
 	uint8_t const *const put = target ? target : none;
 
+	// never an editor key into a file (object_key.h): field_edit.cpp refuses it too; the words are said here (added 2026-12-14 for the AvP port)
+	if (!host::ObjectKey_MayGoInAFile(put))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
+		return false;
+	}
+
 	edit.field = field;
 	edit.what = host::EditWhat::Object;
 	memcpy(&edit.first, put, 4);
@@ -1398,26 +1419,18 @@ static bool LiftPartsOf(std::vector<uint8_t> const &payload, LiftParts *parts)
 	return true;
 }
 
-// The payload with these positions in place of its own, everything else as it was
-static bool LiftWithPositions(std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &positions, std::vector<uint8_t> *out)
+// The payload with these positions in place of its own, everything else as it was: the lift's lists checked (LiftPartsOf), then StrategyView_LiftWith, which refuses an
+// editor key (object_key.h; *why says so)
+static bool LiftWithPositions(std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &positions, std::vector<uint8_t> *out, char const **why = nullptr)
 {
 	LiftParts parts;
 
-	if (!LiftPartsOf(payload, &parts) || positions.size() > 4096)
+	if (why)
 	{
-		return false;
+		*why = nullptr;
 	}
 
-	out->assign(payload.begin(), payload.begin() + 24);
-	StrategyPut32(out, 20, (int32_t)positions.size());
-
-	for (std::array<uint8_t, 8> const &one : positions)
-	{
-		out->insert(out->end(), one.begin(), one.end());
-	}
-
-	out->insert(out->end(), payload.begin() + (std::ptrdiff_t)parts.tail, payload.end());
-	return true;
+	return LiftPartsOf(payload, &parts) && host::StrategyView_LiftWith(payload, parts.tail, positions, out, why);
 }
 
 // FUN_0052bcf0: a lift's Floor = how many of these positions' objects lie before the lift's own object in the order y, then z, then x (RBOBJECT +0x48, +0x4c, +0x44: the place, with inteng's 50-byte
@@ -1472,6 +1485,13 @@ static void LiftMakeAgree(uint8_t const *subject)
 	StrategyViewApply(subject, 51, "Floor", (double)LiftFloorOf(subject, me.positions));   // 0x52ba07
 
 	uint32_t const myFlags = (uint32_t)StrategyGet32(mine, me.tail + 24);
+
+	// the lift's own ID goes into each of its positions' lists (below): never an editor key (object_key.h; added 2026-12-14 for the AvP port)
+	if (!host::ObjectKey_MayGoInAFile(subject))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
+		return;
+	}
 
 	for (size_t i = 0; i < me.positions.size(); i++)
 	{
@@ -1598,11 +1618,13 @@ void LiftPositionsEnd()
 	int32_t kind = 0;
 	std::vector<uint8_t> payload, bytes;
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	char const *why = nullptr;
 
-	if (!open || !StrategyOfObject(subject, &kind, &payload) || kind != 51 || !LiftWithPositions(payload, kept, &bytes) ||
+	if (!open || !StrategyOfObject(subject, &kind, &payload) || kind != 51 || !LiftWithPositions(payload, kept, &bytes, &why) ||
 	    WriteStrategyBytes(open, subject, bytes) != host::ObjectEditResult::Done)
 	{
 		statusWords.Say("Edit Strategy: the lift's positions could not be written", StatusSayer::StrategyView);   // (ours: a lift whose bytes do not hold their lists, or a store that refused)
+		SayKeyRefused(why);   // an editor key among them: said instead
 		return;
 	}
 
@@ -1775,6 +1797,13 @@ static void LiftSwitchPicked(uint8_t const *subject, int32_t kind, char const *f
 
 	if (!open || !picked || StrategyObjectIsVirtual(picked) || !StrategyObjectInLevel(picked))
 	{
+		return;
+	}
+
+	// the lift's field gets the picked switch's ID, and the switch the lift's (below): never an editor key (object_key.h; added 2026-12-14 for the AvP port)
+	if (!host::ObjectKey_MayGoInAFile(subject) || !host::ObjectKey_MayGoInAFile(picked))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
 		return;
 	}
 
@@ -2208,9 +2237,15 @@ void MissionTargetsEnd()
 		}
 	}
 
-	if (host::StrategyView_WithMissionTargets(payload, now, &bytes) && LevelObjects_OpenForEdit())
+	char const *why = nullptr;
+
+	if (host::StrategyView_WithMissionTargets(payload, now, &bytes, &why) && LevelObjects_OpenForEdit())
 	{
 		WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes);
+	}
+	else
+	{
+		SayKeyRefused(why);
 	}
 
 	// one message box for each object taken out (FUN_00474030, Ok)
@@ -2242,9 +2277,15 @@ void MissionToggleUnderPointer(int32_t bit)
 
 	targets[index].word ^= bit;
 
-	if (host::StrategyView_WithMissionTargets(payload, targets, &bytes) && LevelObjects_OpenForEdit())
+	char const *why = nullptr;
+
+	if (host::StrategyView_WithMissionTargets(payload, targets, &bytes, &why) && LevelObjects_OpenForEdit())
 	{
 		WriteStrategyBytes(LevelObjects_OpenForEdit(), strategyEditId, bytes);
+	}
+	else
+	{
+		SayKeyRefused(why);
 	}
 }
 
@@ -2252,9 +2293,11 @@ void MissionToggleUnderPointer(int32_t bit)
 static bool TrackWrite(uint8_t const *subject, std::vector<uint8_t> const &payload, std::vector<host::TrackEffect> const &effects)
 {
 	std::vector<uint8_t> bytes;
+	char const *why = nullptr;
 
-	if (!host::StrategyView_TrackWith(payload, effects, &bytes) || !LevelObjects_OpenForEdit())
+	if (!host::StrategyView_TrackWith(payload, effects, &bytes, &why) || !LevelObjects_OpenForEdit())
 	{
+		SayKeyRefused(why);
 		return false;
 	}
 
@@ -2948,7 +2991,15 @@ void StrategyPickEnd()
 	uint8_t before[8] = { 0 };
 	bool const hadOne = host::StrategyView_FieldObject(kind, payload, field.c_str(), before);
 
-	if (row == host::kPickTarget)
+	// NEVER AN EDITOR KEY INTO A FILE (object_key.h; added 2026-12-14 for the AvP port): every row writes the picked object's ID into the view's strategy, and the pairs
+	// (a switch door, a teleport, a lift's switches) the view's own ID into the picked one's; with either an editor key, the pick writes nothing at all and says why
+	bool const writesOwn = row == host::kPickSwitchDoor || row == host::kPickTeleport || row == host::kPickLiftCall || row == host::kPickLiftFloor;
+
+	if ((have && !host::ObjectKey_MayGoInAFile(picked)) || (have && writesOwn && !host::ObjectKey_MayGoInAFile(subject)))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
+	}
+	else if (row == host::kPickTarget)
 	{
 		// FUN_00531160 / FUN_00531b70 / FUN_005353c0: the target = the picked object's ID or the null ID; changed -> the request = 1 (on, no extra data)
 		StrategyFieldSetObject(subject, kind, field.c_str(), have ? picked : nullptr);
@@ -3732,6 +3783,8 @@ static bool IsVirtualObject(File_Chunk *level, uint8_t const *id)
 // that was CHANGED is checked against its field's range and refused with that range and the field's own reason, and the form comes back as it was left (as Strategy's own forms do);
 // a box left as it was shown keeps the map's own value, even outside the range (the owner's answer Q2: 27 stock hive times are above 4,681 s; the form warns); then, only if
 // something changed, the chunk is written through the game's loader (LevelSettings_Write). Cancel, Escape, or OK with nothing changed, write nothing.
+// The level's own AvPx sun, on the Environment window's tabs from 2026-12-06, moved to Sky Map's own window on 2026-12-08 (the ruling of that day: the stock
+// AvP things stay in Strategy Data, the AvPx sky goes to Sky Map; sky_map_screen.h), its rules unchanged.
 namespace
 {
 	struct LevelSettingsBox
@@ -3754,19 +3807,6 @@ namespace
 	size_t const kLevelSettingsBoxes = 4;    // each form has four number boxes
 	size_t const kLevelSettingsTicks = sizeof(kEnvironmentTicks) / sizeof(kEnvironmentTicks[0]);
 
-	// THE TABS (added 2026-12-06 for the AvP port): where each part of the Environment window is, so a tab's press can show its page. A box is given
-	// in the window, but the toolkit moves it onto the screen as the window opens (dialog_box.cpp Placed), so a page shown later is put where the first
-	// tab's head now is, plus the page's own distance from it
-	struct LevelSettingsTabs
-	{
-		size_t first = 0;      // the first tab's head (the window's own); the game's pages' heads follow it
-		size_t ownFirst = 0;   // the window's own parts, from here
-		size_t ownEnd = 0;     // up to here
-		size_t sunFirst = 0;   // the sun's parts (avpx_sun.h)
-		int32_t headTop = 0;   // where the heads were given, in the window
-		int32_t pageTop = 0;   // where a page's first row was given, in the window
-	};
-
 	// What a form was opened with, kept for its OK and for showing it again after a refusal
 	struct LevelSettingsForm
 	{
@@ -3778,48 +3818,7 @@ namespace
 		std::vector<bool> ticks;            // each check box now (the environment's)
 		int32_t enemy = 0;                  // the choice now (the generators': 0 Aliens, 1 Marines)
 
-		// THE LEVEL'S OWN SUN (AvPx; added 2026-12-06 for the AvP port), on the Environment window's tabs after its own (avpx_sun.h)
-		bool sunShown = false;              // the sun's tabs are shown: the level's sun was read and the editor may change it
-		std::string sunWhy;                 // else why not, in words, for the window's note ("" for the generators' window)
-		host::SunRead sun;                  // the level's sun as read when the form first opened: what "changed" is measured against
-		SunSettings::Settings sunNow = {};  // the sun's choices now, to show them again after a refusal
-		int32_t page = 0;                   // the tab shown: 0 the window's own, then the game's pages (1 + kSunStarPage, ...)
-		LevelSettingsTabs tabs;             // where the window's parts are, as LevelSettingsFormShow made them
 	};
-
-	// The tab picked now: 0 the window's own, then the game's pages
-	int32_t TabPicked(std::vector<host::DialogWidget> const &parts, LevelSettingsTabs const &tabs)
-	{
-		for (int32_t page = 0; page <= host::kSunPages && tabs.first + (size_t)page < parts.size(); page++)
-		{
-			if (parts[tabs.first + (size_t)page].checked)
-			{
-				return page;
-			}
-		}
-
-		return 0;
-	}
-
-	// Shows the tab picked now: the window's own parts on its own, a page of the sun's choices on the others (each shown row that applies to the
-	// picks now, avpx_sun.h)
-	void ShowTab(std::vector<host::DialogWidget> &parts, LevelSettingsTabs const &tabs)
-	{
-		if (tabs.first + (size_t)host::kSunPages >= parts.size() || tabs.ownEnd > parts.size())
-		{
-			return;
-		}
-
-		int32_t const page = TabPicked(parts, tabs);
-		int32_t const shift = parts[tabs.first].box.y - tabs.headTop;   // 0 before the window opens; the window's top on the screen after
-
-		for (size_t at = tabs.ownFirst; at < tabs.ownEnd; at++)
-		{
-			parts[at].visible = page == 0;
-		}
-
-		host::SunForm_Show(parts, tabs.sunFirst, page - 1, shift + tabs.pageTop);
-	}
 
 	LevelSettingsBox const *BoxesOf(host::LevelSettingsKind kind)
 	{
@@ -3909,28 +3908,6 @@ static void LevelSettingsFormLeft(LevelSettingsForm form, int32_t answer, std::v
 		}
 	}
 
-	// the level's own sun (added 2026-12-06 for the AvP port): its choices and the tab shown kept, so a refusal shows the window again as left (a box
-	// that can't be read shows its last good value), then read; one that can't be read is said, and the window shown again
-	SunSettings::Settings sunWanted = form.sun.settings;
-	bool sunChanged = false;
-
-	if (form.sunShown)
-	{
-		std::string wrong;
-
-		form.sunNow = host::SunForm_Picked(widgets, form.tabs.sunFirst, form.sunNow);
-		form.page = TabPicked(widgets, form.tabs);
-
-		if (!host::SunForm_Read(widgets, form.tabs.sunFirst, form.sun.settings, &sunWanted, &wrong))
-		{
-			LevelSettingsSay(std::string(TitleOf(form.kind)) + ": " + wrong);
-			DialogMessage(wrong, [form]() { LevelSettingsFormShow(form); });
-			return;
-		}
-
-		sunChanged = !host::Sun_Same(sunWanted, form.sun.settings);
-	}
-
 	host::LevelSettingsKind const kind = form.kind;
 	LevelSettingsBox const *const boxes = BoxesOf(kind);
 	std::string const title = TitleOf(kind);
@@ -3994,7 +3971,7 @@ static void LevelSettingsFormLeft(LevelSettingsForm form, int32_t answer, std::v
 		}
 	}
 
-	if (!changed && !sunChanged)
+	if (!changed)
 	{
 		LevelSettingsSay(title + ": nothing changed, so nothing was written");
 		return;
@@ -4020,32 +3997,23 @@ static void LevelSettingsFormLeft(LevelSettingsForm form, int32_t answer, std::v
 		said += form.had ? ": written" : ": written (made, with the game's defaults for the rest)";
 	}
 
-	// the sun after the window's own: each write swaps the level in whole, so the sun's is made from the level as the first left it
-	if (sunChanged)
+	LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone
+
+	// THE STARS, AT ONCE (2026-12-08): the game's sky draws the starfield or the clouds from its LevelHasStars, which it sets only as a level is read, so
+	// a Stars ticked here showed only after a save and a reload. The level the editor holds now, read as the game reads it (LevelSettings_Read), gives
+	// the game its stars bit (level_view.h LevelView_TakeLevelStars); a level that can't be read leaves the sky as it is
+	if (changed && kind == host::LevelSettingsKind::Environment)
 	{
-		std::string why;
-		host::SunResult const result = host::Sun_Write(open, sunWanted, &why);
+		std::vector<uint8_t> written;
+		bool hasOne = false;
+		char const *whyNot = "";
 
-		if (result != host::SunResult::Done)
+		if (host::LevelSettings_Read(LevelObjects_OpenForEdit(), kind, &written, &hasOne, &whyNot) == host::LevelSettingsResult::Done)
 		{
-			std::string const words = said + (changed ? "; " : ": ") + "the sun: " + host::SunWords(result) + (why.empty() ? std::string() : " (" + why + ")");
-
-			if (changed)
-			{
-				LoadTheObjectListAgain();   // the window's own was written: the level was swapped
-			}
-
-			LevelSettingsSay(words);
-			DialogMessage(words);
-			return;
+			LevelView_TakeLevelStars((SettingOf(kind, written, "kit") & (int32_t)kEnvironmentTicks[0].bit) != 0);   // kEnvironmentTicks[0]: Stars, the kit's bit 6
 		}
-
-		SunSettings::Row const &star = SunSettings::RowOf(0);   // the table's first row is the star (sun_settings.h)
-
-		said += std::string(changed ? "; " : ": ") + "the sun written: " + (star.pickWords ? star.pickWords(sunWanted.star) : "");
 	}
 
-	LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone
 	LevelSettingsSay(said);
 }
 
@@ -4093,38 +4061,6 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		beside.box = { x + 22, top, 280, 18 };
 		spec.widgets.push_back(beside);
 	};
-
-	// THE TABS (added 2026-12-06 for the AvP port): the window's own first, as it always was, then one for each of the game's pages of the level's
-	// own sun; the window is opened with `shown`, which knows where its parts are
-	LevelSettingsForm shown = form;
-
-	shown.tabs = LevelSettingsTabs();
-
-	if (environment && form.sunShown)
-	{
-		int32_t x = 12;
-
-		shown.tabs.first = spec.widgets.size();
-		shown.tabs.headTop = y;
-
-		for (int32_t page = 0; page <= host::kSunPages; page++)
-		{
-			host::DialogWidget head;
-
-			head.type = host::DialogWidgetType::Tab;
-			head.text = page == 0 ? "Environment" : host::SunForm_PageWords(page - 1);
-			head.group = 1;
-			head.checked = page == form.page;
-			head.box = { x, y, FormWordsWidth(head.text) + 16, 20 };
-			x += head.box.width + 4;
-			spec.widgets.push_back(head);
-		}
-
-		y += 30;
-		shown.tabs.pageTop = y;
-	}
-
-	shown.tabs.ownFirst = spec.widgets.size();
 
 	if (environment)
 	{
@@ -4227,56 +4163,6 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 		y += 26;
 	}
 
-	// the level's own sun (added 2026-12-06 for the AvP port): with no tabs, the window's own says why
-	if (environment && !form.sunShown && !form.sunWhy.empty())
-	{
-		label("This level's own sun (AvPx) can't be changed here:", 12, y, 576);
-		label(form.sunWhy + ".", 12, y + 18, 576);
-		y += 44;
-	}
-
-	shown.tabs.ownEnd = spec.widgets.size();
-
-	// the sun's pages: the window as wide as their rows and as tall as the tallest tab, the window's own tab shown first (or the one left)
-	if (environment && form.sunShown)
-	{
-		int32_t right = 0;
-
-		shown.tabs.sunFirst = host::SunForm_Add(&spec.widgets, form.sunNow, 12, [](std::string const &words) { return FormWordsWidth(words); }, &right);
-		spec.width = right + 12 > spec.width ? right + 12 : spec.width;
-
-		for (int32_t page = 0; page < host::kSunPages; page++)
-		{
-			int32_t const foot = host::SunForm_Foot(page, shown.tabs.pageTop);
-
-			y = foot > y ? foot : y;
-		}
-
-		LevelSettingsTabs const tabs = shown.tabs;
-		std::string const title = spec.title;
-
-		ShowTab(spec.widgets, tabs);
-
-		// a tab pressed (or a tick box: no page changes) shows its page; a pick changed shows the rows that apply to it, and a preset fills every choice
-		spec.onCheck = [tabs](std::vector<host::DialogWidget> &parts, size_t) { ShowTab(parts, tabs); };
-		spec.onChange = [tabs, title](std::vector<host::DialogWidget> &parts, size_t index)
-		{
-			std::string why;
-
-			if (index == tabs.sunFirst + 1)
-			{
-				host::SunForm_UsePreset(parts, tabs.sunFirst);
-			}
-
-			if (host::SunForm_HoldToDrawn(parts, tabs.sunFirst, &why))
-			{
-				LevelSettingsSay(title + ": " + why);
-			}
-
-			ShowTab(parts, tabs);
-		};
-	}
-
 	host::DialogWidget ok, cancel;
 
 	ok.type = host::DialogWidgetType::Button;
@@ -4291,7 +4177,7 @@ static void LevelSettingsFormShow(LevelSettingsForm const &form)
 	spec.widgets.push_back(cancel);
 	spec.height = y + 70;
 
-	host::Dialogs_Form(spec, [shown](int32_t answer, std::vector<host::DialogWidget> const &widgets) { LevelSettingsFormLeft(shown, answer, widgets); });
+	host::Dialogs_Form(spec, [form](int32_t answer, std::vector<host::DialogWidget> const &widgets) { LevelSettingsFormLeft(form, answer, widgets); });
 }
 
 static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
@@ -4339,29 +4225,6 @@ static void LevelSettingsFormOpen(host::LevelSettingsKind kind)
 			form.ticks.push_back((kit & (int32_t)kEnvironmentTicks[t].bit) != 0);
 		}
 
-		// the level's own sun (added 2026-12-06 for the AvP port): its tabs only when the editor may change it (avpx_sun.h says why it may not)
-		host::SunResult const sunRead = host::Sun_Read(open, &form.sun);
-
-		form.sunShown = sunRead == host::SunResult::Done && !form.sun.refusedWhole;
-		form.sunNow = form.sun.settings;
-
-		if (sunRead == host::SunResult::CantRead)
-		{
-			form.sunWhy = "its AvPx data can't be read" + (form.sun.damage.empty() ? std::string() : " (" + form.sun.damage + ")");
-		}
-		else if (sunRead == host::SunResult::TwoContainers)
-		{
-			form.sunWhy = "it holds two AVPXDATA blocks (avpx_data.h)";
-		}
-		else if (sunRead != host::SunResult::Done || form.sun.refusedWhole)
-		{
-			form.sunWhy = sunRead != host::SunResult::Done ? host::SunWords(sunRead) : "it holds a sun record this Open Inteng can't read";
-		}
-		else if (form.sun.fellBack > 0)
-		{
-			LevelSettingsSay(title + ": the level's sun record had " + std::to_string(form.sun.fellBack) + " choice(s) the game takes as their default (the first: " +
-			                 form.sun.firstBad + "); they are shown so");
-		}
 	}
 	else
 	{
@@ -4383,7 +4246,29 @@ static std::string RainLeftWords(size_t notRead)
 		notRead > 1 ? "; " + std::to_string((unsigned long long)notRead) + " rooms left as they are: their rain's records are ones this editor doesn't read" : std::string();
 }
 
-static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom = false)
+// THE PICKED MODULES AvPx CAN RAIN IN (added 2026-12-12 for the AvP port): host::RainModule_OfObject's, a module with the module flag and a name a record
+// holds. A picked room with no module flag may share its number with one that has it, and is never ticked nor unticked: it says so instead
+static char const kRainRoomWords[] = "AvPx rains only in a module with the module flag (on a shape of the level's own, not an imported one, and with a name of 1 to 63 plain letters)";
+
+static size_t RainRoomsPicked(std::vector<uint8_t> const &ids)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::RainModule one;
+	size_t rooms = 0;
+
+	for (size_t at = 0; open && at + host::kSelectionIdBytes <= ids.size(); at += host::kSelectionIdBytes)
+	{
+		rooms += host::RainModule_OfObject(open, ids.data() + at, &one) ? 1 : 0;
+	}
+
+	return rooms;
+}
+
+// The rain's words end with the save of the screen they are said on: the rain is set on Strategy Data alone (Sky Map's Rain menu is gone since
+// 2026-12-12), whose bar has Save > Save
+static char const kRainSaveWords[] = " (kept in the editor's bytes until Save > Save)";
+
+void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -4408,9 +4293,20 @@ static void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk
 		LoadTheObjectListAgain();
 	}
 
-	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) +
+	size_t const picked = ids.size() / host::kSelectionIdBytes;
+	size_t const rooms = RainRoomsPicked(ids);
+	// Every room picks only rooms, so the ones it left are counted in the level: module flags AvPx never rains in (an imported shape, a name too long).
+	// Their words give the shape first: "left with the module flag" followed by "rains only with the module flag" read as a contradiction (a review's note, 12-14)
+	static char const kRainFlaggedLeftWords[] = "the game makes no room of a module on an imported shape, only on a shape of the level's own, so AvPx never rains there "
+		"(nor in a module whose name isn't 1 to 63 plain letters)";
+	size_t const flaggedLeft = everyRoom ? host::RainModules_FlaggedLeft(open) : 0;
+	std::string const notRooms = picked > rooms ? "; " + std::to_string((unsigned long long)(picked - rooms)) + " picked module(s) left as they are: " + kRainRoomWords :
+		flaggedLeft > 0 ? "; " + std::to_string((unsigned long long)flaggedLeft) + " module(s) with the module flag left as they are: " + kRainFlaggedLeftWords :
+		std::string();
+
+	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)rooms) +
 		(everyRoom ? " room(s) changed" : " picked module(s) changed") + (add ? ", " + host::RainIntensity_Words(asked.intensity) + " drops per 100 square metres, wind: " +
-		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + " (kept in the editor's bytes until Save a copy)";
+		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + notRooms + kRainSaveWords;
 	statusWords = strategyWords.c_str();
 }
 
@@ -4435,7 +4331,7 @@ static char const kRainWindHelp[] = "Wind: the way it blows toward (0 is +z, 90 
 // Add Flag > Rain (AvPx)'s window: the intensity and the wind, from the first picked module that rains already (so a second Add changes them), else today's
 // light rain and no wind of its own; OK ticks every picked module at them, an intensity outside 0.01 to 1000 or a wind outside 0-359 and 0-30 is refused in words
 // and the window opens again as typed, and Cancel changes nothing. typedAgain: the three fields as typed, or empty
-static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> const &typedAgain, bool everyRoom = false)
+void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> const &typedAgain, bool everyRoom)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::RainModule shown;   // today's light rain, no wind of its own
@@ -4511,7 +4407,7 @@ static void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::s
 // Rain (AvPx) > Wind on every rain room...'s window (the owner, 11-30: "apply to all option"): the wind of the first room that rains, OK gives it to every room
 // that rains, each keeping how hard it rains; a wind outside 0-359 and 0-30 is refused in words and the window opens again as typed; Cancel changes nothing.
 // typedAgain: the two fields as typed, or empty
-static void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
+void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::RainRead read;
@@ -4570,15 +4466,16 @@ static void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
 		}
 
 		strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)rooms) +
-			" rain room(s) changed, wind: " + host::RainWind_Words(windDirection, windLean) + RainLeftWords(notRead) + " (kept in the editor's bytes until Save a copy)";
+			" rain room(s) changed, wind: " + host::RainWind_Words(windDirection, windLean) + RainLeftWords(notRead) + kRainSaveWords;
 		statusWords = strategyWords.c_str();
 	});
 }
 
 // EVERY ROOM (the owner, 2026-11-30: "I want the auto rain to work on all modules!"; until then, every Sky Visible room): the 8-byte ids of every one of the
-// level's modules, in the object list's order, each once. Where a ticked room is covered, the roof map keeps its cells dry (AvPx's, avpx_rain_roofs.h), so a room
+// level's modules AvPx rains in (host::RainModule_OfObject: the module flag; since 2026-12-12, so a room with none never renames the record of the room that
+// shares its number), in the object list's order, each once. Where a ticked room is covered, the roof map keeps its cells dry (AvPx's, avpx_rain_roofs.h), so a room
 // indoors rains nowhere inside it
-static std::vector<uint8_t> EveryModuleIds()
+std::vector<uint8_t> EveryModuleIds()
 {
 	std::vector<uint8_t> ids;
 	std::vector<host::LevelObject> rows;
@@ -4591,9 +4488,9 @@ static std::vector<uint8_t> EveryModuleIds()
 
 	for (host::LevelObject const &row : rows)
 	{
-		int32_t number = 0;
+		host::RainModule room;
 
-		if (host::ModuleIndexOfId(LevelObjects_Level(), row.id, &number))
+		if (host::RainModule_OfObject(open, row.id, &room))
 		{
 			ids.insert(ids.end(), row.id, row.id + host::kSelectionIdBytes);
 		}
@@ -5028,7 +4925,7 @@ void StrategyModeCommand(int32_t command)
 	{
 		if (!open || PickedModuleIdBytes().empty())
 		{
-			statusWords = "Message: pick modules first (click, Shift+click for more)";
+			statusWords = "Message: pick modules first (click, Shift+click takes one out)";
 			return;
 		}
 
@@ -5089,6 +4986,14 @@ void StrategyModeCommand(int32_t command)
 			return;
 		}
 
+		// none of the picked is a room AvPx rains in: said so, before Add's window, and nothing changes
+		if (RainRoomsPicked(ids) == 0)
+		{
+			strategyWords = std::string("Module flags, Rain (AvPx): the picked module(s) left as they are: ") + kRainRoomWords;
+			statusWords = strategyWords.c_str();
+			return;
+		}
+
 		// Add asks the intensity first (its own window: RainIntensityAsk); Remove takes the rain off at once
 		if (command == host::kRainAddCommand)
 		{
@@ -5131,7 +5036,7 @@ void StrategyModeCommand(int32_t command)
 		}
 
 		LoadTheObjectListAgain();
-		strategyWords = "Module flags: " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + " picked module(s) changed (kept in the editor's bytes until Save a copy)";
+		strategyWords = "Module flags: " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + " picked module(s) changed (kept in the editor's bytes until Save > Save)";
 		statusWords = strategyWords.c_str();
 		return;
 	}
@@ -5229,7 +5134,7 @@ void RunStrategyDelete(std::string const &typed)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 		return;
 	}
 
@@ -5246,7 +5151,7 @@ void RunStrategyDelete(std::string const &typed)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 		return;
 	}
 
@@ -5263,7 +5168,7 @@ void RunStrategyDelete(std::string const &typed)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 		return;
 	}
 
@@ -5277,7 +5182,7 @@ void RunStrategyDelete(std::string const &typed)
 	}
 
 	LoadTheObjectListAgain();
-	statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+	statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 }
 
 // ==== EDIT STRATEGY AS A FORM (strategy_forms.h; the owner, 2026-11-24: "no more text that can be clicked, our pretty drop downs like we have across the rest of inteng that saves the new
@@ -5650,15 +5555,28 @@ static bool FormListWrite(host::StrategyFormRow const &row, uint8_t const *subje
 			positions.push_back(entry.id);
 		}
 
-		if (!LevelObjects_OpenForEdit() || !LiftWithPositions(payload, positions, &bytes) || WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) != host::ObjectEditResult::Done)
+		char const *why = nullptr;
+
+		if (!LevelObjects_OpenForEdit() || !LiftWithPositions(payload, positions, &bytes, &why) || WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) != host::ObjectEditResult::Done)
 		{
 			statusWords.Say("Edit Strategy: the lift's positions could not be written", StatusSayer::StrategyView);   // (ours, as LiftPositionsEnd says it)
+			SayKeyRefused(why);   // an editor key among them: said instead
 			return false;
 		}
 
 		formLiftAgreeAsk = !positions.empty();
 		memcpy(formLiftAgreeLift.data(), subject, 8);
 		return true;
+	}
+
+	// the list's writers refuse an editor key themselves (strategy_views.h); the words for it are said here, where the form's write is asked for
+	for (host::StrategyFormEntry const &entry : entries)
+	{
+		if (!host::ObjectKey_MayGoInAFile(entry.id.data()))
+		{
+			SayKeyRefused(host::kObjectKeyNotInAFile);
+			return false;
+		}
 	}
 
 	if (!row.writeList || !row.writeList(payload, entries, &bytes) || !LevelObjects_OpenForEdit())
@@ -5797,7 +5715,7 @@ static void FormEntryPicked(uint8_t const *picked)
 static std::string strategyFormWords;
 
 // How wide the dialogs draw these words, in pixels: the menu font's letters when it is set, else the small font's (as dialogs.cpp measures a label's words)
-static int32_t FormWordsWidth(std::string const &words)
+int32_t FormWordsWidth(std::string const &words)
 {
 	int32_t width = 0;
 	bool const menuFont = PanelPass_HasMenuFont();

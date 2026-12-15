@@ -1,0 +1,121 @@
+# ACCEPTANCE (red first; 2026-12-08, asked for after a Sky Map edit was lost on closing the editor: "we should ask user 'Save Changes?' Like
+# strategy mode when leaving star map"; save_changes_form.h): Sky Map's Mode > Exit with nothing changed asks nothing; with the level changed and not
+# saved it asks "Save changes?": Cancel stays in Sky Map, No leaves without saving (the changes stay in the editor), Yes saves (the editor's own save,
+# its edited copy: the level as it was but for AvPx's block, which holds the new home). On the frozen binary map (BinaryColonyRoof-48d98632), the
+# giant (body 2) set as home. Then closing the editor with a change not saved asks the same: Cancel keeps it open, No closes it.
+# RED on 7b0f2939: Sky Map's Exit saved the level without asking.
+# Re-placed 2026-12-14: one click aims the ground view since 39603d59, so a body is selected by a double click.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+state
+# nothing changed: the Exit asks nothing
+click-bar Mode > Exit
+wait 400
+expect-no-dialog
+expect-screen Construction
+# back in, and the giant set as home: an edit of the level's star system record
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+click-win 503 204 twice
+wait 600
+state
+expect-status THE GIANT selected
+click-bar Sky > Set home here
+wait 800
+state
+expect-status home set: THE GIANT
+expect-status save with Mode > Exit, Yes
+# the Exit asks
+click-bar Mode > Exit
+wait 400
+expect-dialog Save changes?
+expect-dialog-kind form
+picture 1
+# Cancel: Sky Map stays, nothing saved
+click-button Cancel
+wait 400
+expect-no-dialog
+expect-screen Sky Map
+expect-status Sky Map stays open
+# No: Sky Map left without saving
+click-bar Mode > Exit
+wait 400
+expect-dialog Save changes?
+click-button No
+wait 400
+expect-no-dialog
+expect-screen Construction
+expect-status its changes are not saved
+# in again: still the giant's home (kept in the editor); out with Yes: saved
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1000
+state
+expect-field-has starproof home 2
+click-bar Mode > Exit
+wait 400
+expect-dialog Save changes?
+click-button Yes
+wait 800
+expect-no-dialog
+expect-screen Construction
+state
+# the saved copy: the level as it was, but for AvPx's block
+verify verify_level_same.exe {orig} {exedir}AVP_OpenInteng\edited\BinaryColonyRoof-48d98632-edited.rif --drop AVPXDATA
+# CLOSING THE EDITOR with changes not saved asks too: in Sky Map, where on home moved (latitude 45, longitude 90,5), then the window's close
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1000
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 45
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 90,5
+click-button Ok
+wait 800
+state
+expect-status latitude 45, longitude 90.5
+close-editor
+expect-dialog Save changes?
+picture 2
+# Cancel: the editor stays open
+click-button Cancel
+wait 400
+expect-no-dialog
+expect-screen Sky Map
+expect-status The editor stays open
+# the close again: asked again; the scenario's end answers it No, as a person leaving a test level does (the harness says so in its log), and the
+# editor closes without saving: the file is its save above
+close-editor
+expect-dialog Save changes?

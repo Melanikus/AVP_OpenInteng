@@ -46,6 +46,7 @@ size_t const GuardBytes = 256;
 // The count is atomic, because the planner may open levels away from the editor's own thread
 unsigned const kGenerationsAnOpen = 1u << 16;
 std::atomic<unsigned> theOpensCount(0);
+std::atomic<unsigned> theImagesMade(0);   // OpenLevelFile::ImagesMade (level_file.h)
 
 unsigned NextOpensGeneration()
 {
@@ -701,9 +702,47 @@ bool IsThere(const char * path, DWORD * attributes, bool * cantTell)
 
 }
 
+// A packed file unpacked by the game's own checked decoder (level_file.h): the level open path's reader, shared
+LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, std::vector<char> * out)
+{
+	if (file.size() < 8 || memcmp(file.data(), COMPRESSED_RIF_IDENTIFIER, 8) != 0)
+	{
+		return LevelUnpackResult::NotPacked;
+	}
+
+	// The size the package's heading gives its level is asked first, before the decoder sets any memory aside for it: the whole heading has to be
+	// there, and the level has to be at least a chunk's heading and at most `most`
+	if (file.size() < sizeof(HuffmanPackage))
+	{
+		return LevelUnpackResult::BadSize;
+	}
+
+	// its four bytes, lowest first as the file holds them, read one at a time (a size past 2,147,483,647 reads as below 0 and is refused just below)
+	size_t const sizeAt = offsetof(HuffmanPackage, UncompressedDataSize);
+	int const unpackedBytes = (int)((unsigned int)(unsigned char)file[sizeAt] | ((unsigned int)(unsigned char)file[sizeAt + 1] << 8) |
+		((unsigned int)(unsigned char)file[sizeAt + 2] << 16) | ((unsigned int)(unsigned char)file[sizeAt + 3] << 24));
+
+	if (unpackedBytes < (int)HeadingBytes || (size_t)unpackedBytes > most)
+	{
+		return LevelUnpackResult::BadSize;
+	}
+
+	// The decoder (it refuses a file that isn't exactly its package). Its memory is its own (malloc), held here so that it's given back on every way out, an
+	// exception included
+	std::unique_ptr<char, void (*)(void *)> const unpacked(HuffmanDecompressChecked((HuffmanPackage const *)file.data(), (int)file.size()), free);
+
+	if (!unpacked)
+	{
+		return LevelUnpackResult::DoesntDecode;
+	}
+
+	out->assign(unpacked.get(), unpacked.get() + unpackedBytes);
+	return LevelUnpackResult::Done;
+}
+
 OpenLevelFile::OpenLevelFile()
 : level(0), packed(false), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), generation(0), changes(0),
-  fileLevelSize(0)
+  fileLevelSize(0), repairedAtOpen(0)
 {
 	memset(standsForIdentity, 0, sizeof(standsForIdentity));
 	memset(fileLevelSum, 0, sizeof(fileLevelSum));
@@ -744,6 +783,7 @@ void OpenLevelFile::Close()
 	changes = 0;
 	memset(fileLevelSum, 0, sizeof(fileLevelSum));
 	fileLevelSize = 0;
+	repairedAtOpen = 0;
 }
 
 // The level of the file it stands for, as it is in levelBytes right now (just opened, or just saved), kept as its SHA-256, so PutBackLevel
@@ -796,32 +836,15 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 
 	if (packed)
 	{
-		// The size the package's heading gives its level is asked first, before the decoder sets any memory aside for it: the whole
-		// heading has to be there, and the level has to be at least a chunk's heading and at most MostUnpackedBytes
-		int unpackedBytes = 0;
+		// LevelFile_Unpack (level_file.h): the size the package's heading gives its level asked first (at most MostUnpackedBytes), then the
+		// game's checked decoder
+		LevelUnpackResult const unpacked = LevelFile_Unpack(fileBytes, MostUnpackedBytes, &levelBytes);
 
-		if (fileBytes.size() >= sizeof(HuffmanPackage))
-		{
-			memcpy(&unpackedBytes, fileBytes.data() + offsetof(HuffmanPackage, UncompressedDataSize), sizeof(unpackedBytes));
-		}
-
-		if (fileBytes.size() < sizeof(HuffmanPackage) || unpackedBytes < (int)HeadingBytes || (size_t)unpackedBytes > MostUnpackedBytes)
+		if (unpacked != LevelUnpackResult::Done)
 		{
 			Close();
-			return LevelOpenResult::CantRead;
+			return unpacked == LevelUnpackResult::DoesntDecode ? LevelOpenResult::LoaderRefused : LevelOpenResult::CantRead;
 		}
-
-		// The decoder's memory is its own (malloc), held here so that it's given back on every way out, an exception included
-		std::unique_ptr<char, void (*)(void *)> const unpacked(
-			HuffmanDecompressChecked((HuffmanPackage const *)fileBytes.data(), (int)fileBytes.size()), free);
-
-		if (!unpacked)
-		{
-			Close();
-			return LevelOpenResult::LoaderRefused;
-		}
-
-		levelBytes.assign(unpacked.get(), unpacked.get() + unpackedBytes);
 	}
 	else
 	{
@@ -863,17 +886,115 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 	}
 
 	// Every loaded chunk is paired with its own bytes. If that can't be done one for one, the editor can't promise to write back
-	// what it didn't change, so it doesn't open the level for editing.
-	if (levelBytes.size() < HeadingBytes || memcmp(levelBytes.data(), "REBINFF2", 8) != 0 || !PairLevel())
+	// what it didn't change, so it doesn't open the level for editing, unless the game's loader repaired the level as it read it: then
+	// the level is held as the game made it (TakeTheRepairedLevel, below). (Changed 2026-12-12 for R-RIF-2 item 7.)
+	bool const isALevel = levelBytes.size() >= HeadingBytes && memcmp(levelBytes.data(), "REBINFF2", 8) == 0;
+
+	if (!isALevel || !PairLevel())
 	{
-		bool const tooMany = tooManyChunks;
-		Close();
-		return tooMany ? LevelOpenResult::TooManyChunks : LevelOpenResult::DoesntPair;
+		LevelOpenResult const result = !isALevel ? LevelOpenResult::DoesntPair :
+			tooManyChunks ? LevelOpenResult::TooManyChunks : TakeTheRepairedLevel();
+
+		if (result != LevelOpenResult::Opened)
+		{
+			Close();
+			return result;
+		}
 	}
 
 	paired = true;
 	KeepTheFileLevelSum();
 	loading.Keep();
+	return LevelOpenResult::Opened;
+}
+
+// A LEVEL THE GAME REPAIRED AS IT READ IT (level_file.h, RepairedAtOpen). The game's loader loads some community levels with a piece left out or
+// repaired, and says so in the level's log: a shape's texture corners given the longer list the level's other copy of them holds, an AI module's
+// slave chunk left out, an area switch 8 bytes short read with its two spare numbers as 0. The level it holds then can't be paired with the file's
+// bytes one for one (a chunk is missing, or bigger than its bytes), so the open refused it. When the game's count for this file
+// (PiecesLeftOutOrRepaired, chunk.hpp) says it left out or repaired a piece, the editor holds the level as the game made it:
+//   1. the level the loader made, written by the library itself, as a save writes it (PrepareAsIntengDoes, but with no version number going up),
+//      into a block of zeros with GuardBytes of zeros after it, which have to be zeros still, and it has to start with the level's name and size;
+//   2. that level read by the game's loader again, from a private copy, and paired in a second OpenLevelFile, as ReplaceLevel does. It has to load
+//      with nothing left out or repaired, so the game reads the level it made just as it is, and it has to pair one for one;
+//   3. then it's the level held, in place of the first load, which is deleted.
+// Anything else (nothing repaired, or a step that fails) gives DoesntPair, as before. Called only by OpenUnguarded, right after its PairLevel
+// failed, with level the game's load of the file. (Added 2026-12-12 for R-RIF-2 item 7.)
+LevelOpenResult OpenLevelFile::TakeTheRepairedLevel()
+{
+	unsigned long const pieces = PiecesLeftOutOrRepaired(level);
+
+	if (pieces == 0)
+	{
+		return LevelOpenResult::DoesntPair;
+	}
+
+	// 1. The level as the loader made it, in the library's own bytes
+	size_t const bytes = level->size_chunk();
+
+	if (bytes < HeadingBytes || bytes > MostUnpackedBytes)
+	{
+		return LevelOpenResult::DoesntPair;
+	}
+
+	std::vector<char> image(bytes + GuardBytes, 0);
+	level->fill_data_block(image.data());
+
+	for (size_t i = bytes; i < image.size(); i++)
+	{
+		if (image[i] != 0)
+		{
+			return LevelOpenResult::DoesntPair;
+		}
+	}
+
+	image.resize(bytes);
+
+	if (memcmp(image.data(), "REBINFF2", 8) != 0 || (size_t)SizeAt(image, 0) != bytes)
+	{
+		return LevelOpenResult::DoesntPair;
+	}
+
+	// 2. Read again and paired, all in `next`, so the first load is untouched until the repaired one is whole
+	PrivateCopy const forTheLoader(image, leftBehind);
+
+	if (!forTheLoader.Made())
+	{
+		return LevelOpenResult::CantRead;
+	}
+
+	OpenLevelFile next;
+
+	// The loader makes the repaired level the library's "file being loaded"; that stays so only if it's swapped in (ParentFileGuard, which goes out
+	// of reach before `next`, as in ReplaceLevel)
+	ParentFileGuard loading;
+	next.level = new File_Chunk(forTheLoader.Path());
+
+	if (next.level->error_code != 0 || !LoaderReadThese(*next.level, image) || PiecesLeftOutOrRepaired(next.level) != 0)
+	{
+		return LevelOpenResult::DoesntPair;
+	}
+
+	next.levelBytes.swap(image);
+
+	if (!next.PairLevel())
+	{
+		return next.tooManyChunks ? LevelOpenResult::TooManyChunks : LevelOpenResult::DoesntPair;
+	}
+
+	// 3. Nothing below can fail. Nothing is marked changed on either side (the open has only just loaded), so the level, its bytes and its pairing
+	// are what change places; `next` deletes the first load. It isn't a change: nothing asks to save it, and the game's view, which loaded the file
+	// through the same loader, shows the level the loader made from it. The file's own bytes, and which file it is, stay as they were read.
+	loading.Keep();
+	std::swap(level, next.level);
+	levelBytes.swap(next.levelBytes);
+	chunkAt.swap(next.chunkAt);
+	holderOf.swap(next.holderOf);
+	holders.swap(next.holders);
+	placeOf.swap(next.placeOf);
+	std::swap(chunksSeen, next.chunksSeen);
+	std::swap(tooManyChunks, next.tooManyChunks);
+	repairedAtOpen = pieces;
 	return LevelOpenResult::Opened;
 }
 
@@ -901,6 +1022,24 @@ LevelOpenResult OpenLevelFile::PutBackLevel(std::vector<char> const & image)
 	{
 		Sha256 const sum = Sha256Of(levelBytes);
 		restructured = memcmp(sum.sum, fileLevelSum, sizeof(fileLevelSum)) != 0;
+	}
+
+	return result;
+}
+
+// The level as opened, made again in memory (level_file.h)
+LevelOpenResult OpenLevelFile::TakeAtOpen(std::vector<char> const & image)
+{
+	LevelOpenResult const result = ReplaceLevel(image);
+
+	// ReplaceLevel marks the level it swaps in as restructured; this one is the level as opened, so it isn't a change, and it is the level a give-up
+	// puts back as unchanged (PutBackLevel)
+	if (result == LevelOpenResult::Opened)
+	{
+		changed.clear();
+		holdsAChange.clear();
+		restructured = false;
+		KeepTheFileLevelSum();
 	}
 
 	return result;
@@ -1122,8 +1261,10 @@ bool OpenLevelFile::MarkChanged(Chunk * chunk)
 // Marks a chunk changed, and every chunk on the way out from it to the level as holding a change (MarkChanged's work, and SetPayload's)
 void OpenLevelFile::NoteChange(Chunk * chunk)
 {
-	changed.insert(chunk);
+	// Counted FIRST (2026-12-12, the out-of-memory catch, oom_guard.h): the chunk is changed before it is noted, so if the insert runs out of
+	// memory the count has still moved, and the editor closes instead of calling the level unchanged
 	changes++;   // Changes(): a same-size edit is an edit for the view too (the view gap)
+	changed.insert(chunk);
 
 	// Every chunk on the way out from it to the level holds a change now, so its size is worked out again at the save. Each step out is
 	// looked up with find, so nothing is ever added to holderOf here. (find since 2026-11-14 by Melanikus (Drake), F7 N6.)
@@ -1383,7 +1524,30 @@ bool OpenLevelFile::TreeIsAsPaired(Chunk_With_Children * holder, size_t from, si
 	return holder->size_chunk() == total;
 }
 
+unsigned OpenLevelFile::ImagesMade()
+{
+	return theImagesMade.load();
+}
+
+// Running out of memory, anywhere in the building, refuses it: out is given back empty (its memory too), and the level is as it was, as
+// nothing in the building changes it. The editor catches nothing on the way out of its edits, so a bad_alloc let out of here closed it.
+// (Added 2026-12-11, Tao 1: a crash is a security bug.)
 bool OpenLevelFile::BuildLevel(std::vector<char> & out)
+{
+	theImagesMade.fetch_add(1);
+
+	try
+	{
+		return BuildLevelUnguarded(out);
+	}
+	catch (std::bad_alloc const &)
+	{
+		std::vector<char>().swap(out);
+		return false;
+	}
+}
+
+bool OpenLevelFile::BuildLevelUnguarded(std::vector<char> & out)
 {
 	out.clear();
 
@@ -1486,6 +1650,37 @@ static LevelSaveResult PrepareAsIntengDoes(std::vector<char> const & image, std:
 	return LevelSaveResult::Saved;
 }
 
+// The host's transform of the bytes for the file (level_file.h, THE BYTES FOR THE FILE), one for the whole editor
+static OpenLevelFile::FileTransformFn theFileTransform = nullptr;
+
+void OpenLevelFile::SetFileTransform(FileTransformFn transform)
+{
+	theFileTransform = transform;
+}
+
+OpenLevelFile::FileTransformFn OpenLevelFile::FileTransform()
+{
+	return theFileTransform;
+}
+
+// The host's end for a level it couldn't put back (level_file.h, THE LEVEL HALF-MADE), one for the whole editor. (Added 2026-12-11, Tao 1.)
+static OpenLevelFile::CantPutBackFn theCantPutBack = nullptr;
+
+void OpenLevelFile::SetCantPutBack(CantPutBackFn handler)
+{
+	theCantPutBack = handler;
+}
+
+void OpenLevelFile::CantPutBack(char const * edit)
+{
+	if (theCantPutBack)
+	{
+		theCantPutBack(edit);   // the editor's never comes back: it closes with nothing saved
+	}
+
+	throw std::bad_alloc();
+}
+
 LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 {
 	if (!level || !paired)
@@ -1537,6 +1732,35 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 		return LevelSaveResult::CantBuild;
 	}
 
+	// 1b. THE BYTES FOR THE FILE (level_file.h; the storage cube, src/host/avpx_cage.h): the host's transform makes them from a COPY of the level as built,
+	// which stays as it is (heldImage below): the editor's tree is paired with the level as built after this save, never with the file's own bytes
+	fileTransformWords.clear();
+	bool transformed = false;
+	std::vector<char> heldImageAsBuilt;   // the level as built, when the bytes for the file are a transformed copy of it
+
+	if (theFileTransform)
+	{
+		std::vector<char> forTheFile;
+		int const transform = theFileTransform(newLevel, &forTheFile, &fileTransformWords);
+
+		if (transform == 2)
+		{
+			return LevelSaveResult::FileTransformRefused;
+		}
+
+		if (transform == 1)
+		{
+			if (forTheFile.size() > MostUnpackedBytes)
+			{
+				return LevelSaveResult::CantBuild;
+			}
+
+			transformed = true;
+			heldImageAsBuilt.swap(newLevel);   // the level as built, for step 6
+			newLevel.swap(forTheFile);
+		}
+	}
+
 	// inteng's own save prepares the whole tree before it writes it, with nothing changed too (the version numbers go up): so does this. What is prepared is a tree of its
 	// own, read from the image; the editor's tree is not touched. The image as built (heldImage) is kept: the editor's chunks pair with it when they don't with the prepared
 	// bytes (step 6)
@@ -1554,6 +1778,12 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 
 		heldImage.swap(newLevel);
 		newLevel.swap(prepared);
+
+		// with the bytes for the file transformed, the image the tree pairs with is the level as built, not the transformed copy just prepared
+		if (transformed)
+		{
+			heldImage.swap(heldImageAsBuilt);
+		}
 	}
 
 	std::vector<char> newFile;
@@ -1762,6 +1992,16 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	// library's "older than" checks of shapes taken from shape files). If neither pairs, no more saves are made from it. (Fixed 2026-11-17 by Frost: Bishop's report from F-1.)
 	fileBytes.swap(newFile);
 	levelBytes.swap(newLevel);
+
+	// THE BYTES FOR THE FILE TRANSFORMED (1b): the tree is paired with the level as built, never with the file's own (the storage cube's places would
+	// come into the tree, and the next edit or save would take them). Its sum is the level as opened again would be, the file's bytes taken back
+	// (src/host/avpx_cage.h Cage_Take). INTENG DIFFERENCE, NAMED, as below: the next save prepares the level as held, so its version numbers go up
+	// once less than inteng's would
+	if (transformed)
+	{
+		levelBytes.swap(heldImage);
+	}
+
 	KeepTheFileLevelSum();   // the level of the file just written: before the pairing below may put heldImage in its place
 	changed.clear();
 	holdsAChange.clear();
@@ -1771,7 +2011,7 @@ LevelSaveResult OpenLevelFile::SaveAsUnguarded(const char * path)
 	{
 		paired = PairLevel();
 
-		if (!paired)
+		if (!paired && !transformed)
 		{
 			levelBytes.swap(heldImage);
 			paired = PairLevel();
@@ -1816,46 +2056,68 @@ LevelSaveResult OpenLevelFile::MayWriteOver(const char * path, bool againstOpene
 		return LevelSaveResult::CantReplace;
 	}
 
-	// The file the level stands for (the same whole path, compared as the file system compares names, or the very same file on its disk) has to be as it was
-	if (againstOpened)
+	// The file the level stands for (StandsFor) has to be as it was
+	if (againstOpened && StandsFor(path) && now != fileBytes)
 	{
-		unsigned char identity[sizeof(FILE_ID_INFO)];
-		bool const samePath = !standsForPath.empty() &&
-			CompareStringOrdinal(whole.c_str(), (int)whole.size(), standsForPath.c_str(), (int)standsForPath.size(), TRUE) == CSTR_EQUAL;
-		bool const sameFile = standsForKnown && IdentityOf(path, identity) && memcmp(identity, standsForIdentity, sizeof(identity)) == 0;
-
-		if ((samePath || sameFile) && now != fileBytes)
-		{
-			return LevelSaveResult::ChangedOnDisk;
-		}
+		return LevelSaveResult::ChangedOnDisk;
 	}
 
 	asItIs->swap(now);
 	return LevelSaveResult::Saved;
 }
 
-void OpenLevelFile::NowStandsFor(const char * path)
+bool OpenLevelFile::StandsFor(const char * path) const
 {
 	std::wstring whole;
 
-	standsForPath.clear();
-	standsForKnown = false;
-
 	if (!path || !path[0] || !WholePath(path, whole))
 	{
-		return;
+		return false;
 	}
 
 	unsigned char identity[sizeof(FILE_ID_INFO)];
+	bool const samePath = !standsForPath.empty() &&
+		CompareStringOrdinal(whole.c_str(), (int)whole.size(), standsForPath.c_str(), (int)standsForPath.size(), TRUE) == CSTR_EQUAL;
 
-	standsForKnown = IdentityOf(path, identity);
+	return samePath || (standsForKnown && IdentityOf(path, identity) && memcmp(identity, standsForIdentity, sizeof(identity)) == 0);
+}
+
+// Everything that asks for memory is made first, and kept only once all of it is made: running out of memory here leaves nothing ready
+bool OpenLevelFile::ReadyToStandFor(const char * path)
+{
+	readyPath.clear();
+	readyWhole.clear();
+
+	std::wstring whole;
+
+	if (!path || !path[0] || !WholePath(path, whole))
+	{
+		return false;
+	}
+
+	std::string named(path);
+
+	readyWhole.swap(whole);
+	readyPath.swap(named);
+	return true;
+}
+
+// No memory asked for: the whole path is swapped in, never copied, and IdentityOf is given the path already made (a std::string, so no copy
+// is made to call it)
+void OpenLevelFile::NowStandsForTheReady()
+{
+	unsigned char identity[sizeof(FILE_ID_INFO)];
+
+	standsForKnown = !readyPath.empty() && IdentityOf(readyPath, identity);
 
 	if (standsForKnown)
 	{
 		memcpy(standsForIdentity, identity, sizeof(identity));
 	}
 
-	standsForPath.swap(whole);
+	standsForPath.swap(readyWhole);
+	readyWhole.clear();
+	readyPath.clear();
 }
 
 // The save's last look at the file it replaces, right before the replace (level_save.cpp): level_file.h. (Added 2026-11-22 by Melanikus (Vasquez), F-a.)

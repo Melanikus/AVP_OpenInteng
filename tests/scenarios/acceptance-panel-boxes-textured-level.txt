@@ -1,0 +1,31 @@
+# THE PANELS' BOXES OVER A LEVEL WITH ITS PICTURES (2026-12-09): the control of acceptance-panel-boxes-lines-level.txt. The stock
+# hnpcmarine.rif has its pictures, so its polygons are drawn as polygons, not lines, and the bar's and the Mode menu's blue boxes are drawn
+# under their words: from the open, in Object Placement, and back in Construction after Mode > Exit (the Mode menu's box was 0.87 blue before
+# the fix too).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/panel-boxes/hnpcmarine.rif
+pictures on
+click-bar Mode
+wait 400
+picture 1
+expect-colour picture 400 2 500 26 0000ff 0.5 24
+expect-colour picture 40 34 130 200 0000ff 0.5 24
+key Esc
+wait 300
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 800
+click-bar Mode
+wait 400
+picture 2
+expect-colour picture 400 2 500 26 0000ff 0.5 24
+expect-colour picture 4 34 100 50 0000ff 0.5 24
+key Esc
+wait 300
+click-bar Mode > Exit
+expect-screen Construction
+wait 800
+click-bar Mode
+wait 400
+picture 3
+expect-colour picture 400 2 500 26 0000ff 0.5 24
+expect-colour picture 40 34 130 200 0000ff 0.5 24

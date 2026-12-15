@@ -1,0 +1,59 @@
+# A proof (2026-12-14): THE SHIELD AS A DOME, DOWN TO THE HORIZON, ITS THREADS TEN TIMES FASTER. Asked that day, of the shield seen from the
+# ground on dev 4cde24d3: "This shield looks flat not like a dome in the horizon and it should be much much higher up in the sky", and "Also
+# the shield electric should be like 10x faster". The level as the editor last wrote it (Als-dm, sha256 8fd1ca20...: PLANET 2 the home,
+# 12742 km), its air made the planetary shield in the home's settings as made in that session (the log: "the air of the world the map
+# stands on, PLANETARY SHIELD"; the copy as saved has CHLOROPHYLL), at the look asked about: hour 2.6, bearing 167.3 (S), height 34.3.
+# The threads lay on the aurora's middle, 150 km up: on a world this size that shell meets the horizon 1,383 km away, so its cells crowd into
+# a thin band there (a flat ceiling, as a cloud deck looks), and they faded to black about 10 degrees over the horizon. Now they lie on their
+# own shell (lightSkyAurora.psh, THE SHIELD'S HEIGHT), its cells as wide overhead as before, and where they are finer than a pixel they are
+# drawn as their own average glow, brighter seen slantwise (THE DOME DOWN TO THE HORIZON).
+# Pictures 1 and 2, two seconds apart, for the eyes (the crawl).
+level C:/Users/Melanikus/source/AvP-builds-excluded/drake-shield-data/Als-dm-8fd1ca20.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/drake-shield-data/Als-dm-8fd1ca20.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+sky-clock-hundredths 260
+wait 1500
+state
+# the home, PLANET 2, its air the planetary shield
+double-view 0.6160 0.4273
+wait 800
+state
+expect-field starselected 1
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 2's settings
+click-combo 2
+wait 300
+click-combo-row PLANETARY SHIELD
+wait 300
+click-button Ok
+wait 1500
+state
+expect-status PLANETARY SHIELD
+key Esc
+wait 500
+key Esc
+wait 500
+state
+expect-field-has groundinset free 106.1 73.6
+# the look asked about: 371 pixels right (61.2 degrees) and 238 down (39.3 degrees)
+drag-win 1300 300 1671 300
+wait 500
+drag-win 1400 300 1400 538
+wait 1500
+state
+expect-field-has groundinset free 167.
+expect-field-has groundinset S, hour 2.6
+picture 1
+wait 2000
+state
+picture 2

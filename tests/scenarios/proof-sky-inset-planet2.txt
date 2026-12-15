@@ -1,0 +1,133 @@
+# PROOF (2026-12-14): THE GROUND VIEW'S SKY WEARS WHAT SKY MAP'S BALLS WEAR, on the level the giant with bands was seen on (XTRANDED, sha256
+# da5959d2..., a frozen copy: home PLANET 2, the giant PLANET 3 and its MOON 4). As saved, no body there has a type, so none wears a picture
+# (picture 1). The scene gives the giant the gas giant's type and the moon our Moon's (each brings its picture), selects the giant (the inset
+# follows it), then shows it with no air, a thin air (SODIUM) and a thick one (DUST), each close in the main view and in the inset, and the inset
+# again about two and six hours on. The see-through fix is not in this build, so the moon may still show through the giant: this scene only looks.
+# Re-placed 2026-12-14: Sky Map's clicks since 39603d59 (one click aims the ground view, a double click selects): each selecting click is a
+# double click at the same pixel (fractions of the view, 1784 by 681), and one click on the giant, in the view's middle once selected, aims the inset
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+state
+expect-field-has skywraps p4 512x256
+picture 1
+# Sky Map goes round the selected body (its orbit camera): PLANET 2 at the start (all three are one dot from there), then brought to 600,000 km
+# by sky-distance (not a key held for a time: on a busy PC the held key zoomed a fifth as far, and the double click took the wrong body),
+# then the giant (it glides to the middle), the moon a hundred dots right of it, and the giant again; each place read off starmarks
+# THE MOON: our Moon's type
+double-view 0.4229 0.3678
+wait 1000
+sky-distance 600000
+wait 1500
+state
+expect-field-has skyorbit distance 600000
+double-view 0.6029 0.4119
+wait 1500
+state
+expect-field starselected 2
+double-view 0.5563 0.5602
+wait 1500
+state
+expect-field starselected 3
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: MOON 4's settings
+click-combo 1
+wait 300
+click-combo-row ROCKY GREY, AS OUR MOON
+wait 300
+click-button Ok
+wait 900
+state
+expect-status MOON 4:
+# THE GIANT: the gas giant's type, then selected so the inset follows it
+double-view 0.4442 0.4398
+wait 1500
+state
+expect-field starselected 2
+sky-distance 150000
+wait 1500
+state
+expect-field-has skyorbit distance 150000
+click-view 0.5 0.5
+wait 800
+state
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+click-combo 1
+wait 300
+click-combo-row GAS GIANT, AS JUPITER
+wait 300
+click-button Ok
+wait 1200
+state
+# The giant is painted as the gas giant already (its colour; its day and tilt its own), so the form shows that type, picking it changes nothing, and the
+# Ok writes nothing (until a fix of 2026-12-14 the Ok wrote the magnetic field strength the form showed for a body with no field, so it said "PLANET 3:
+# nothing changed; save with Mode > Exit, Yes" and wrote the level)
+expect-status PLANET 3 not changed: nothing was changed
+expect-field-has groundinset aimed PLANET 3
+picture 2
+# A THIN AIR: SODIUM
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+click-combo 2
+wait 300
+click-combo-row SODIUM
+wait 300
+click-button Ok
+wait 1200
+state
+expect-status PLANET 3: air
+picture 3
+# A THICK AIR: DUST
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+click-combo 2
+wait 300
+click-combo-row DUST
+wait 300
+click-button Ok
+wait 1200
+state
+expect-status PLANET 3: air
+picture 4
+# THE CLOCK ON: about two hours, then about six
+key P
+wait 1200
+key O
+wait 1500
+state
+expect-field-has groundinset aimed PLANET 3
+picture 5
+key P
+wait 2600
+key O
+wait 1500
+state
+expect-field-has groundinset aimed PLANET 3
+picture 6

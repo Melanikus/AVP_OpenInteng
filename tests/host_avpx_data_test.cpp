@@ -16,6 +16,9 @@
 // Modified 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (TheWaterVersion2): its four numbers read and written back as the record holds them, any number
 // kept (AvPx holds them, never leaving the surface out); a surface whose four are 0 written as version 1, as before, and one read as version 2 written back
 // as version 2; the wrong size for each version and a version 3 kept as they are, in words; the window's own edits (the four set, then all put back to 0).
+// Modified 2026-12-12 for the AvP port: THE VIEW'S KEY (TheViewKey, avpx_data.h AvpxData_ViewKey): the same key when only the sky's records (AVPXSUNS,
+// AVPXSYST) differ, are added or are the whole block; another key for a change of the water, the rain or a chunk outside the block; the same packed or
+// per item; no key for a level that can't be walked, a damaged block or two AVPXDATA; the key is the SHA-256 of the level without its sky, packed.
 #include <stdio.h>
 #include <string.h>
 
@@ -25,7 +28,9 @@
 #include <vector>
 
 #include "avpx_data.h"
+#include "avpx_data_rules.h"   // the game's own walk and PackKind (ONE RECORD PER KIND, below)
 #include "avpx_rain.h"
+#include "sha256_stream.h"    // avpx 3dc: the loader's own SHA-256 (TheViewKey's control)
 #include "avpx_water.h"
 
 typedef std::vector<char> Bytes;
@@ -1357,6 +1362,215 @@ static void TheBoundedRead()
 	Check(host::WaterIntAt(empty, 0) == 0, "an empty record: 0");
 }
 
+// ONE RECORD PER KIND (AvP #401, AVP_OpenInteng #150; added 2026-12-08). A level holds one record of each kind that has items (AVPXWATR, AVPXRAIN,
+// AVPXFALL, AVPXRIDE), each item today's record's body as it is (the game's avpx_data_rules.h, ONE RECORD PER KIND). The editor reads both forms: a
+// packed record opens as its items, each the very record it was, in its place; its save writes each kind packed, at the place of its first item
+// (AvpxData_ToImagePacked), and every other write keeps each kind's form (AvpxData_ToImage), so a block written back unchanged is byte for byte. A record of another kind (AVPXSUNS, AVPXSYST) is never packed; a packed record it can't read
+// whole is kept as it is; a kind with no items has no record; and a level past the 32 MB the game's loader takes is refused, in words
+static Bytes BodyOf(Bytes const &record)
+{
+	return Bytes(record.begin() + 12, record.end());
+}
+
+// The packed record of these whole records, by the game's own PackKind, its body padded with zeros to a whole number of 4-byte words
+static Bytes Packed(char const *kind, std::vector<Bytes> const &records)
+{
+	std::vector<std::vector<char> > bodies;
+
+	for (Bytes const &record : records)
+	{
+		bodies.push_back(BodyOf(record));
+	}
+
+	std::vector<char> body;
+	std::string why;
+
+	if (!AvPxRules::PackKind(bodies, &body, &why))
+	{
+		return Bytes();
+	}
+
+	body.resize((body.size() + 3) / 4 * 4, 0);
+	return Chunk(kind, body);
+}
+
+static bool Holds(host::AvpxBlock const &block, std::vector<Bytes> const &records)
+{
+	if (block.records.size() != records.size())
+	{
+		return false;
+	}
+
+	for (size_t i = 0; i < records.size(); i++)
+	{
+		if (block.records[i].bytes != records[i])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+static void TheOneRecordPerKind()
+{
+	Bytes const rainA = Rain(3, "ROOM A");
+	Bytes const rainB = Rain(9, "ROOM B");
+	Bytes const water = GoodWater();
+	Bytes const sun = Chunk("AVPXSUNS", Bytes(16, 1));
+	Bytes const system = Chunk("AVPXSYST", Bytes(24, 2));
+
+	// opened: a packed record's items, each the record it was, in its place
+	Bytes const packedLevel = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ Packed("AVPXRAIN", { rainA, rainB }), sun })) });
+	host::AvpxBlock opened;
+
+	Check(host::AvpxData_FromImage(packedLevel, &opened) && Holds(opened, { rainA, rainB, sun }),
+		"a packed AVPXRAIN opens as its two rooms, each the very record it was, before the record after it");
+
+	// written: each kind packed at its first item's place; AVPXSUNS and AVPXSYST as they were
+	Bytes const perItem = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, water, sun, rainB, system })) });
+	host::AvpxBlock items;
+	Bytes made;
+	std::string why;
+
+	host::AvpxData_FromImage(perItem, &items);
+	Bytes kept;
+
+	Check(host::AvpxData_ToImage(perItem, items.records, &kept, &why) == host::AvpxDataResult::Done && kept == perItem,
+		"an ordinary write keeps a per-item level per-item: written back unchanged, byte for byte");
+
+	Check(host::AvpxData_ToImagePacked(perItem, items.records, &made, &why) == host::AvpxDataResult::Done &&
+		made == Level({ Header(), Object(), Chunk("AVPXDATA", Join({ Packed("AVPXRAIN", { rainA, rainB }), Packed("AVPXWATR", { water }), sun, system })) }),
+		"the save's write: one AVPXRAIN with both rooms at the first room's place, one AVPXWATR, the AVPXSUNS and AVPXSYST as they were");
+
+	host::AvpxBlock again;
+
+	Check(host::AvpxData_FromImage(made, &again) && Holds(again, { rainA, rainB, water, sun, system }),
+		"opened again: the same rooms, water, sun and system, each byte for byte");
+
+	Bytes twice;
+
+	Check(host::AvpxData_ToImage(made, again.records, &twice, &why) == host::AvpxDataResult::Done && twice == made,
+		"a packed level written back by an ordinary write from what it opened as: the same level, byte for byte (its form kept)");
+
+	// a kind with no items has no record
+	std::vector<host::AvpxRecord> noRain;
+
+	for (host::AvpxRecord const &record : items.records)
+	{
+		if (record.kind != "AVPXRAIN")
+		{
+			noRain.push_back(record);
+		}
+	}
+
+	Bytes dry;
+
+	Check(host::AvpxData_ToImagePacked(perItem, noRain, &dry, &why) == host::AvpxDataResult::Done &&
+		dry == Level({ Header(), Object(), Chunk("AVPXDATA", Join({ Packed("AVPXWATR", { water }), sun, system })) }),
+		"a kind with no items left has no record at all");
+
+	// a packed record the editor can't read whole (an item of a form it doesn't know) is kept as it is, and not opened
+	Bytes oddBody;
+	Bytes const item = BodyOf(rainA);
+
+	AddInt(&oddBody, AvPxRules::kPackedVersion);
+	AddInt(&oddBody, 1);
+	oddBody.push_back((char)(item.size() & 0xff));
+	oddBody.push_back((char)((item.size() >> 8) & 0xff));
+	oddBody.push_back((char)9);
+	oddBody.insert(oddBody.end(), item.begin(), item.end());
+	oddBody.resize((oddBody.size() + 3) / 4 * 4, 0);
+
+	Bytes const odd = Chunk("AVPXRAIN", oddBody);
+	Bytes const oddLevel = Level({ Header(), Chunk("AVPXDATA", Join({ odd, rainB })) });
+	host::AvpxBlock oddOpened;
+	Bytes oddMade;
+
+	Check(host::AvpxData_FromImage(oddLevel, &oddOpened) && Holds(oddOpened, { odd, rainB }),
+		"a packed record with an item of a form the editor doesn't know opens whole, as it is, not as its items");
+	Check(host::AvpxData_ToImagePacked(oddLevel, oddOpened.records, &oddMade, &why) == host::AvpxDataResult::Done &&
+		oddMade == Level({ Header(), Chunk("AVPXDATA", Join({ odd, Packed("AVPXRAIN", { rainB }) })) }),
+		"written: that record kept byte for byte in its place, the rooms the editor reads packed beside it");
+
+	// past the 32 MB the game's loader takes (OpenLevelFile's MostUnpackedBytes): refused, in words, nothing made
+	Bytes const big = Chunk("RBOBJECT", Bytes((size_t)(32u << 20), 0));
+	Bytes const bigLevel = Level({ Header(), big });
+	Bytes bigMade;
+
+	Check(host::AvpxData_ToImage(bigLevel, { host::AvpxData_Record("AVPXRAIN", BodyOf(rainA)) }, &bigMade, &why) == host::AvpxDataResult::TooBig &&
+		bigMade.empty() && why.find("32 MB") != std::string::npos, "a level past the loader's 32 MB is refused, in words naming it, and nothing made");
+}
+
+// THE VIEW'S KEY (avpx_data.h AvpxData_ViewKey; editor_screen_keys.cpp ShowTheWorkingBytes keeps the view's level when only its sky changed)
+static bool SameKey(Bytes const &one, Bytes const &other)
+{
+	unsigned char a[32], b[32];
+
+	return host::AvpxData_ViewKey(one, a) && host::AvpxData_ViewKey(other, b) && memcmp(a, b, sizeof(a)) == 0;
+}
+
+static bool OtherKey(Bytes const &one, Bytes const &other)
+{
+	unsigned char a[32], b[32];
+
+	return host::AvpxData_ViewKey(one, a) && host::AvpxData_ViewKey(other, b) && memcmp(a, b, sizeof(a)) != 0;
+}
+
+static void TheViewKey()
+{
+	Bytes const rainA = Rain(3, "ROOM A");
+	Bytes const rainB = Rain(9, "ROOM B");
+	Bytes const water = GoodWater();
+	Bytes const otherWater = Chunk("AVPXWATR", WaterBody(1, -1000, 2000, 3000, 6000, 1400, 0, "Envrnmts\\Testbase\\water.RIM"));
+	Bytes const sun = Chunk("AVPXSUNS", Bytes(16, 1));
+	Bytes const otherSun = Chunk("AVPXSUNS", Bytes(16, 5));
+	Bytes const system = Chunk("AVPXSYST", Bytes(24, 2));
+	Bytes const otherSystem = Chunk("AVPXSYST", Bytes(32, 7));
+	Bytes const level = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, water, sun, system })) });
+
+	// the sky alone changed: the same key
+	Check(SameKey(level, Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, water, otherSun, otherSystem })) })),
+		"the sun and the star system changed, nothing else: the same key");
+	Check(SameKey(Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, water })) }), level),
+		"a sun and a star system added where there were none: the same key");
+	Check(SameKey(Level({ Header(), Object() }), Level({ Header(), Object(), Chunk("AVPXDATA", system) })),
+		"a level with no AvPx block, and the same level with only a star system: the same key");
+	Check(SameKey(level, Level({ Header(), Object(), Chunk("AVPXDATA", Join({ sun, rainA, system, water })) })),
+		"the sky's records in other places of the block: the same key");
+
+	// anything else changed: another key
+	Check(OtherKey(level, Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, otherWater, sun, system })) })),
+		"the water 100 lower: another key (the view loads the level whole: the game makes the water's edges only as it loads)");
+	Check(OtherKey(level, Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainB, water, sun, system })) })), "the rain in another room: another key");
+	Check(SameKey(level, Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, water, sun })) })), "the star system taken out: the same key");
+	Check(OtherKey(level, Level({ Header(), Chunk("RBOBJECT", Bytes(16, 'p')), Chunk("AVPXDATA", Join({ rainA, water, sun, system })) })),
+		"an object outside the block changed: another key");
+	Check(OtherKey(level, Level({ Header(), Object(), Object(), Chunk("AVPXDATA", Join({ rainA, water, sun, system })) })), "an object added: another key");
+
+	// packed as a save writes it, or per item: the same key
+	Check(SameKey(Level({ Header(), Object(), Chunk("AVPXDATA", Join({ rainA, rainB, water, system })) }),
+		Level({ Header(), Object(), Chunk("AVPXDATA", Join({ Packed("AVPXRAIN", { rainA, rainB }), Packed("AVPXWATR", { water }), otherSystem })) })),
+		"per item, and packed by a save with another star system: the same key");
+
+	// THE CONTROL: the key is the loader's SHA-256 of the level without its sky, as the save writes it
+	Bytes const withoutSky = Level({ Header(), Object(), Chunk("AVPXDATA", Join({ Packed("AVPXRAIN", { rainA }), Packed("AVPXWATR", { water }) })) });
+	unsigned char key[32], sum[32];
+	Sha256Stream stream;
+
+	Sha256_Start(&stream);
+	Sha256_Add(&stream, withoutSky.data(), withoutSky.size());
+	Sha256_Finish(&stream, sum);
+	Check(host::AvpxData_ViewKey(level, key) && memcmp(key, sum, sizeof(key)) == 0,
+		"the key is the SHA-256 of the level without its sun and star system, each other kind packed");
+
+	// no key: the view is loaded whole
+	Check(!host::AvpxData_ViewKey(Level({ Header(), Chunk("AVPXDATA", rainA), Chunk("AVPXDATA", system) }), key), "two AVPXDATA: no key");
+	Check(!host::AvpxData_ViewKey(Level({ Header(), Chunk("AVPXDATA", Join({ water, Bytes(8, 'x') })) }), key), "a damaged block: no key");
+	Check(!host::AvpxData_ViewKey(Bytes(40, 'x'), key), "bytes that are no level: no key");
+	Check(!host::AvpxData_ViewKey(Bytes(), key), "no bytes at all: no key");
+}
+
 int main()
 {
 	TheBlock();
@@ -1369,6 +1583,8 @@ int main()
 	TheRainsWind();
 	TheWind();
 	TheRecordTheGameTakes();
+	TheOneRecordPerKind();
+	TheViewKey();
 
 	printf("%d checks, %d failed: %s\n", checks, checksFailed, checksFailed == 0 ? "passed" : "FAILED");
 	return checksFailed == 0 ? 0 : 1;

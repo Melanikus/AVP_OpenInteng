@@ -1,0 +1,39 @@
+# A SHOW (2026-12-14), his report with two pictures of the ground inset: "why the moon behind the planet shows like the plant was transparent?",
+# and "this has been happening for a while". His level as he saved it (XTRANDED, 01:51, sha256 da5959d2...): home PLANET 2, the giant PLANET 3
+# and its MOON 4. The inset aimed at MOON 4, so the moon is in its middle; the clock played on with P and stopped with O (the harness's
+# sky-clock-eighths steps the first body's turn, and STAR 1 has none), so the hour is near, not exact; each check holds over an hour round it.
+# 1. About hour 2 (1.5 to 2.5: P plays about 1.5 to 1.75 system hours a second here): the moon is behind the giant (band_sky: 1 to 3 degrees from its middle from hour 2 to 2.5, the giant 23.5
+#    wide), so none of the moon's lit crescent (ffffb4 by day, as measured on the red) may show in the inset's middle.
+#    And the giant's dark face is the sky's own colour, never near-black: the first fix read the frame's copy at the inset's stand-in
+#    place and showed the main Sky Map view's black space and stars there (0.79 of a box on its dark face near-black, exe-cache/463631d3.exe).
+# 2. About hour 5.5, night: a still only (the moon is beside the giant then), so the night look can be compared by eye.
+# RED on exe-cache/9408a79c.exe: the crescent through the giant's dark face (0.0706 of the box at about hour 2.5); and on 463631d3 the
+# dark-face check. GREEN on 47df95bd: 0 of both.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key F6
+wait 800
+state
+key P
+wait 1200
+key O
+wait 1500
+state
+expect-field-has groundinset aimed MOON 4
+picture 1
+expect-colour-at-most picture 1449 422 40 40 ffffb4 0.002 30
+expect-colour-at-most picture 1415 430 30 30 000000 0.002 40
+key P
+wait 2600
+key O
+wait 1500
+state
+expect-field-has groundinset aimed MOON 4
+picture 2

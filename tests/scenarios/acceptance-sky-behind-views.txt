@@ -1,0 +1,50 @@
+# THE SKY BEHIND THE EDITING VIEWS (2026-12-14, "I want to be able to see the sky outside from inside the ship's rif in other modes"): Light
+# Sourcing, Object Placement, Strategy Data and its flag views, and Texture Map draw the sky behind the level; on a level with no star system
+# (stock Sulaco) it is Sky Map's globe. Hierarchy ("Not in heirarchy mode") and the wireframe views stay as they were.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco.RIF
+pictures on
+wait 3000
+click-bar Mode > Light Sourcing
+wait 2500
+state
+expect-field-has backdrop main sky, globe;
+picture 1
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Object Placement
+wait 2500
+state
+expect-field-has backdrop main sky, globe;
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Strategy Data: Normal
+wait 2500
+state
+expect-field-has backdrop main sky, globe;
+click-bar Mode > Module flags
+wait 2500
+state
+expect-field-has backdrop main sky, globe;
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Texture Map
+wait 2500
+state
+expect-field-has backdrop main sky, globe;
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Hierarchy
+wait 2500
+state
+expect-field-has backdrop main sky, stars;
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Module Linking
+wait 2500
+state
+expect-field-has backdrop main wire frame;
+click-bar Mode > Exit
+wait 1200

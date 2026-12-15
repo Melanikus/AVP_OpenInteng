@@ -1,0 +1,50 @@
+# A proof (2026-12-14): THE GROUND VIEW AIMED AT A SHIP. Asked that day: "I want the fixes to pick it up and orient it and aim at it to see
+# the thing in the sky!". On the test copy of a level made for the ship proofs (SulacoSky15deg-ef18d5da.rif: its one ship drawn 15 degrees
+# wide in place of 1, so it shows; LOCAL ONLY, never committed, as proof-sky-ship-night.txt), the clock held at 6300, the ship above the
+# horizon at night:
+# 1. Before: the ground view looks where it opened (THE RED GIANT, under the horizon), and the ship isn't in it (not drawn, 0 pixels).
+# 2. A click on the Sulaco's icon on Sky Map aims the ground view at it, as a click on a body does (a double click selects it):
+#    "aimed SHIP Sulaco <bearing> <height>", the bearing and height the game's sky draws it at (the same as its skyshipseen words), and
+#    its pixels counted on the card.
+# 3. F6 steps on from the ship to the bodies above the horizon (THE INNER MOON, THE GIANT), and on round to the ship again.
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/ship-maps/SulacoSky15deg-ef18d5da.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/ship-maps/SulacoSky15deg-ef18d5da.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1500
+sky-clock-hundredths 6300
+wait 1500
+state
+wait 500
+state
+expect-field-not-has groundinset aimed SHIP
+expect-field-has skyshipseen the ship Sulaco not drawn
+picture 1
+click-in skyshipboxes Sulaco
+wait 1500
+state
+wait 500
+state
+expect-status Sulaco: 
+expect-field-has groundinset aimed SHIP Sulaco
+expect-field-has skyshipseen the ship Sulaco drawn at
+expect-field-not-has skyshipseen goes round, 0 pixels shown
+picture 2
+key F6
+wait 1000
+state
+expect-field-has groundinset aimed THE INNER MOON
+key F6
+wait 600
+state
+expect-field-has groundinset aimed THE GIANT
+key F6
+wait 600
+state
+expect-field-has groundinset aimed SHIP Sulaco
+expect-status aimed at the next ship above the horizon
+picture 3

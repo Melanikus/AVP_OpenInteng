@@ -1,0 +1,49 @@
+# ACCEPTANCE: Copy Strategy's collector is over once Strategy Data is left by the bar's Exit (2026-12-11, found by reading the screen's ways out for the mode-switch sweep).
+# Copy Strategy (StrategyModeCommand 0x6, strategy_screen.cpp) waits on the screen's own page, where the bar shows (it turns no Edit view on), until Return or the right
+# button ends it and gives the picked objects the strategy. So Mode > Exit can be taken while it waits. Leaving asks nothing, so nothing is copied: the collector is over,
+# as when no object was picked. Before, it stayed on, and on Strategy Data entered again Return ended it as if it had never been left.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+
+# the measure's control: with the collector waiting, Return ends it and says how many objects got the strategy (none was picked: 0)
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is linktoeverything
+expect-no-dialog
+wait 400
+click-win 500 300 right
+click-popup 2
+expect-status Select objects to copy to
+key Enter
+expect-no-dialog
+expect-status Copy Strategy: 0 object(s) got the strategy
+
+# the collector waiting again, and the bar's Exit taken while it waits
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is linktoeverything
+expect-no-dialog
+wait 400
+click-win 500 300 right
+click-popup 2
+expect-status Select objects to copy to
+click-bar Mode > Exit
+expect-no-dialog
+expect-screen Construction
+
+# Strategy Data again: no collector waits, so Return ends none
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+key Enter
+wait 300
+expect-no-dialog
+expect-status-not Copy Strategy
+click-bar Mode > Exit
+expect-no-dialog
+expect-screen Construction

@@ -110,6 +110,10 @@
       <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
       <RandomizedBaseAddress>true</RandomizedBaseAddress>
       <DataExecutionPrevention>true</DataExecutionPrevention>
+      <!-- LargeAddressAware (added 2026-12-12 for the AvP port): on 64-bit Windows this 32-bit program may use 4 GB of addresses, not 2 GB, so
+           a big level, with its pictures and sounds, has twice the room before memory runs out. An address from 2 GB up is below 0 when read as a
+           signed int, so code must never keep an address in an int, or compare two addresses as ints. -->
+      <LargeAddressAware>true</LargeAddressAware>
       <TargetMachine>MachineX86</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
@@ -301,12 +305,45 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <!-- Set Parent's storage cube (avpx_cage.h: Cage_Put at a save, Cage_Take at an open; the objects that follow a track object parked far from the level) (added 2026-12-08) -->
+    <ClCompile Include="..\..\src\host\avpx_cage.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <!-- AvPx's own block in a level, AVPXDATA (avpx_data.h: the records only AvPx reads, kept and changed by kind), and its water surfaces (avpx_water.h, Frost's AVPXWATR version 1) (Drake, the owner's, 2026-11-29) -->
     <ClCompile Include="..\..\src\host\avpx_data.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\host\avpx_data_level.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- #161, the AvPx-only notice: the first pick of an AvPx-only tool in a run says what a Steam player sees instead (avpx_only_notice.h) -->
+    <ClCompile Include="..\..\src\host\avpx_only_notice.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- Set Parent (AvPx)'s sums by the game's own maths (avpx_parent_sums.h: a turned parent, as the game's parent_transform_test pins it) (added 2026-12-08) -->
+    <ClCompile Include="..\..\src\host\avpx_parent_sums.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- Set Parent (AvPx): a placed object that follows a track object (avpx_parents.h: the game's AVPXPRNT, born packed) (added 2026-12-08) -->
+    <ClCompile Include="..\..\src\host\avpx_parents.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\pred_models.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- the Predator's pick-ups as placement picker tiles (predator_tiles.h; added 2026-12-09) -->
+    <ClCompile Include="..\..\src\host\predator_tiles.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\shape_file_parts.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -437,6 +474,35 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="..\..\src\host\star_air.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\star_edit.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\star_home.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- Sky Map's orbit camera: a camera that goes round a point (orbit_camera.h), the sums only -->
+    <ClCompile Include="..\..\src\host\orbit_camera.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\star_orbit_sums.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\star_proof_view.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\star_start.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\host\texture_add.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -485,6 +551,11 @@
     <ClCompile Include="..\..\src\host\one_editor.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- The out-of-memory guard at the editor's ways in: refuse when proven, else close on purpose (oom_guard.h); only editor_main uses it -->
+    <ClCompile Include="..\..\src\host\oom_guard.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <!-- The editor opened at a place: <level> -at x y z turn look [screen], -shot <png> (open_at.h); only editor_main uses it -->
     <ClCompile Include="..\..\src\host\open_at.cpp" Condition="'$(StockProof)' != 'true'">
@@ -536,6 +607,10 @@
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\model\palette_quantize.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\model\picture_keep.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -591,6 +666,11 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <!-- An object's key: its ID, or the editor's own key when its ID is 0 or another object's too (object_key.h, 2026-12-14) -->
+    <ClCompile Include="..\..\src\host\object_key.cpp">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\host\editor_icons.cpp">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
@@ -599,7 +679,35 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <ClCompile Include="..\..\src\host\save_changes_form.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <ClCompile Include="..\..\src\host\simple_object_edit.cpp">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\sky_map_balls.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\sky_clock_window.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\sky_map_handles.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\sky_map_screen.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\sky_ships.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\sky_ships_view.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -733,6 +841,10 @@
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\host\shader_text_data_2.cpp">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\shader_text_data_3.cpp">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -1154,6 +1266,10 @@
     <ClCompile Include="..\..\src\host\video_mode_layout.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <ClCompile Include="..\..\src\host\ground_proof_view.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\host\video_mode_screen.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -1691,7 +1807,7 @@
     </ClCompile>
     <ClCompile Include="..\..\src\host\pick_game.cpp">
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\avpx\3dc\avp\hudson_vision.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\ai_sight.cpp" />
@@ -1705,6 +1821,9 @@
          faces) and its rain's roof maps (the rule, and the level's maps made at its start: AvPxRainRoofs, the sky): d3d_render.cpp's rain reads them, and
          the rain preview calls the rule (the avpx pin move to AvPx #329's merge, Frost 2026-12-01) -->
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_data_rules.cpp" />
+    <!-- AvPx's Set Parent, the game's follow pass (avpx_parent.cpp: a placed object that follows a track object), which the game's projload.cpp, game.cpp,
+         dynamics.cpp and strategy_def.cpp call (the avpx pin move to Set Parent's game side, 2026-12-08); the editor only builds what they call -->
+    <ClCompile Include="..\..\avpx\3dc\avp\avpx_parent.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_doors.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_roofs.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\avpx_rain_roofs_level.cpp" />
@@ -1897,6 +2016,7 @@
     <ClCompile Include="..\..\avpx\3dc\debug_view.cpp" />
     <ClCompile Include="..\..\avpx\3dc\device_reset_hooks.cpp" />
     <ClCompile Include="..\..\avpx\3dc\echo_sense.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\editor_sky_map.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FastFile.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FileStream.cpp" />
     <ClCompile Include="..\..\avpx\3dc\FmvCutscenes.cpp" />
@@ -1934,6 +2054,7 @@
     <ClCompile Include="..\..\avpx\3dc\surface_static.cpp" />
     <ClCompile Include="..\..\avpx\3dc\static_scene.cpp" />
     <ClCompile Include="..\..\avpx\3dc\texture_relief.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\planet_picture.cpp" />
     <ClCompile Include="..\..\avpx\3dc\pixel_lights.cpp" />
     <ClCompile Include="..\..\avpx\3dc\pixel_look.cpp" />
     <ClCompile Include="..\..\avpx\3dc\shadow_reach.cpp" />
@@ -1958,6 +2079,7 @@
     <ClCompile Include="..\..\avpx\3dc\shpanim.cpp" />
     <ClCompile Include="..\..\avpx\3dc\sphere.cpp" />
     <ClCompile Include="..\..\avpx\3dc\sun_casters.cpp" />
+    <ClCompile Include="..\..\avpx\3dc\star_globe.cpp" />
     <ClCompile Include="..\..\avpx\3dc\sun_light.cpp" />
     <ClCompile Include="..\..\avpx\3dc\tables.cpp" />
     <ClCompile Include="..\..\avpx\3dc\TextureManager.cpp" />
@@ -2009,6 +2131,11 @@
     <ClCompile Include="..\..\avpx\win32\d3_enumerate.cpp" />
     <ClCompile Include="..\..\avpx\win32\d3_func.cpp" />
     <ClCompile Include="..\..\avpx\win32\di_func.cpp" />
+    <!-- The shaders compiled while the editor is built, as the game has them (added 2026-12-12 for the AvP port): shader_built_in_data.h, which
+         this includes, is written into this build's own folder by the BakeShaders target at the end of this file -->
+    <ClCompile Include="..\..\avpx\win32\shader_built_in.cpp">
+      <AdditionalIncludeDirectories>$(IntDir.TrimEnd('\'));%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
   </ItemGroup>
   <!-- The edge (R-INT-15): the stand-ins for what the editor doesn't compile. NoEdge=true leaves them all out, for the build whose
        log tools/make-edge.js reads. The generated folder is taken whole, so a file the generator adds or removes needs no edit here. -->
@@ -2049,4 +2176,31 @@
     </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- THE SHADERS, compiled into the editor while it's built (added 2026-12-12 for the AvP port), the way the game's own build does it (avpx
+       win32/VS2026/AvP.vcxproj, BuildShaderBake and BakeShaders; avpx tools/shader_bake/shader_bake.cpp says why and how). WHY: compiling
+       them took about 2.5 s of every open of the editor. First the game's program that does it is built, in its own folder inside avpx. It
+       compiles every shader of avpx's shaders folder with the D3DX the editor ships, stops the build if one doesn't compile or isn't byte for
+       byte what the game's own compile gives, and writes shader_built_in_data.h, which is copied into this build's folder for
+       shader_built_in.cpp. At start the editor hands that list to the renderer (editor_main.cpp), and a shader is taken from it only while
+       the editor's own text of it (shader_text.h) has the SHA-256 the build read. Both come from avpx's shaders folder, with plain line ends
+       (avpx .gitattributes). Otherwise the shader is compiled from that text, as before, and the log says which file differed.
+       OutDir and IntDir are not handed down to the program's build: a build given its own (the stock proof's) would otherwise put the
+       program somewhere else than it is run from here. -->
+  <PropertyGroup>
+    <ShaderBakeFolder>$(MSBuildProjectDirectory)\..\..\avpx\tools\shader_bake\$(Platform)\$(Configuration)\</ShaderBakeFolder>
+    <ShaderBakeProgram>$(ShaderBakeFolder)shader_bake.exe</ShaderBakeProgram>
+  </PropertyGroup>
+  <ItemGroup>
+    <BakeShaderSource Include="..\..\avpx\shaders\*.vsh;..\..\avpx\shaders\*.psh;..\..\avpx\shaders\*.fxh" />
+  </ItemGroup>
+  <Target Name="BuildShaderBake" BeforeTargets="ClCompile">
+    <MSBuild Projects="..\..\avpx\tools\shader_bake\shader_bake.vcxproj" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform);BakeD3dxIncludes=$(VcpkgInstalledDir)$(VcpkgTriplet)\include\dxsdk-d3dx" RemoveProperties="OutDir;IntDir" />
+  </Target>
+  <Target Name="BakeShaders" AfterTargets="BuildShaderBake" BeforeTargets="ClCompile" Inputs="@(BakeShaderSource);$(ShaderBakeProgram);$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\D3DX9_43.dll;$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\D3DCompiler_43.dll" Outputs="$(IntDir)shader_built_in_data.h">
+    <!-- The program takes no arguments: it finds D3DX beside itself and the shaders four folders up (avpx's), and writes the header beside
+         itself. So the D3DX the editor ships is copied beside it first, and the header is copied into this build's folder after. -->
+    <Copy SourceFiles="$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\D3DX9_43.dll;$(VcpkgInstalledDir)$(VcpkgTriplet)\bin\D3DCompiler_43.dll" DestinationFolder="$(ShaderBakeFolder)" SkipUnchangedFiles="true" />
+    <Exec Command="&quot;$(ShaderBakeProgram)&quot;" />
+    <Copy SourceFiles="$(ShaderBakeFolder)shader_built_in_data.h" DestinationFolder="$(IntDir)" />
+  </Target>
 </Project>

@@ -1,0 +1,52 @@
+# A SHIP'S ORBIT SHAPE (2026-12-14): the selected ship shows the orbit grips a body has (periapsis, apoapsis, node, tilt), each dragged
+# and kept; its Edit form sets the same numbers. The level and its ship are made here.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipOrbit.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipOrbit.rif
+start-args {datadir}/avp_rifs/ShipOrbit.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 900
+expect-field-has skyshipgrips periapsis~
+expect-field-has skyshipgrips apoapsis~
+expect-field-has skyshipgrips node~
+expect-field-has skyshipgrips tilt~
+picture 1
+drag-in skyshipgrips apoapsis apoapsisto
+wait 1500
+expect-status apoapsis
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(80)>n(76)?0:1)" {copy}
+picture 2
+drag-in skyshipgrips node nodeto
+wait 1500
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(96)!==0?0:1)" {copy}
+drag-in skyshipgrips tilt tiltto
+wait 1500
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(92)!==0?0:1)" {copy}
+picture 3
+click-in skyshipboxes Testship right
+wait 300
+click-popup 4
+wait 900
+expect-dialog-kind form
+form-field 2 200000
+form-field 3 900000
+form-field 4 35
+form-field 5 120
+click-button Ok
+wait 1500
+expect-status periapsis 200000 km, apoapsis 900000 km, inclination 35.00, node 120.00
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;const n=o=>b.readInt32LE(i+o);console.log('orbit',n(76),n(80),n(92),n(96));process.exit(n(76)===200000&&n(80)===900000&&n(92)===3500&&n(96)===12000?0:1)" {copy}
+picture 4

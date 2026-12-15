@@ -6,6 +6,12 @@
 // and its commonest stock placement: known, Type, ExtraData, mass, integrity word, flags word, how many have that set, of how many of its kind.
 // A RESCALED copy has no row (its points are the file's scaled, so it isn't the file: Bishop 2's ruling, 11-23): the names placed only rescaled, and
 // parts such as office.rif's Game and Mousemat of offbits.rif (rescale 0.7), are unknown, so an object of one shows as unknown (Vasquez's question).
+// THE PACKAGE ROWS, a list of their own, levels "Tools/shape_rifs" (2026-12-09, asked for as "know the package too"): files of Rebellion's old tools'
+// package, never counted as stock shapes (only ShapeIdentity_Find reads them), the 'AvP
+// Editing Tools v2.0' package's shape_rifs.zip (Fox, 2000; 325 files, 322 of them RIF data files), which a player may keep in <game>\Tools\shape_rifs, read before
+// <game>\shape_rifs. Each is keyed by the SHA-256 of the package file's own bytes and takes the kind and stock placement of the stock row it stands for,
+// named in its evidence: the very file of that row's geometry, or the same surface (points exactly, quads cut in triangles). Only the SHA-256s are
+// held here, never the package's bytes.
 
 #include "shape_identity.h"
 
@@ -451,4 +457,88 @@ namespace host
 	};
 
 	size_t const kShapeIdentityRowCount = sizeof(kShapeIdentityRows) / sizeof(kShapeIdentityRows[0]);
+
+	ShapeIdentityRow const kShapeIdentityPackageRows[] =
+	{
+		{ "22fbe67bb2534d04e2726f643570ba208ad6dcd6d0deecbd1e3503269b0a5096", "armour01.rif", "armour", "the old tools' package's own file: its geometry exactly the stock row armour01_fall_m.rif's", true, "Tools/shape_rifs", { true, 5, 0, 50, 0x80000002u, 0x1u, 20u, 20u } },
+		{ "289f97446df0f559988cfd48fc84197b5e85aef6618d8fce16e8a5ed4de46656", "b_flrdest1.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row b_flrdest1.rif's", true, "Tools/shape_rifs", { true, 1, 0, 150, 0x80000002u, 0x1u, 5u, 5u } },
+		{ "315d3299a9a46062baccccafeb0cf4d5986db35e1e3608d8890470d29d3e2349", "b_flrdest2.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row b_flrdest2.rif's", true, "Tools/shape_rifs", { true, 1, 0, 150, 0x80000002u, 0x1u, 2u, 2u } },
+		{ "87d7dc1157a8ed60508881155913b9fe9e173a592d334c37c9988caffad2091b", "b_flrdest3.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row b_flrdest3.rif's", true, "Tools/shape_rifs", { true, 1, 0, 150, 0x80000002u, 0x1u, 1u, 3u } },
+		{ "bec43ec3da9730c0fe57fa1779e92ef28ec61e092d66aec682c2c53994ec4b10", "bdrum.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row bdrum.rif's", true, "Tools/shape_rifs", { true, 1, 0, 1000, 0x80000002u, 0x11u, 8u, 13u } },
+		{ "7bd68bb4fea1385474e16bf6ea30f39f3e8badf432e88ed1b36c5caa6e358553", "brtrolley.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row brtrolley.rif's", true, "Tools/shape_rifs", { true, 1, 0, 500, 0x80000002u, 0x1u, 8u, 10u } },
+		{ "14814f4a575b0e25faaec6dc05458c880bfacf387c7b9fe36c442d0256825618", "cabinet.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row cabinet_elevator.rif's", true, "Tools/shape_rifs", { true, 1, 0, 1000, 0x80000001u, 0x1u, 12u, 16u } },
+		{ "7679b5953668724c6c9c39dd677ea87dee8875759d9cdca741de4bbf94d9d6c7", "cedchair2.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row cedchair2.rif's", true, "Tools/shape_rifs", { true, 1, 0, 500, 0x80000002u, 0x1u, 14u, 14u } },
+		{ "ffb9bd2e01e1dfb58f33d24cd0b932035c0f46fb84ce9a4428560ea4a1bfebd1", "coldesk.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row coldesk.rif's", true, "Tools/shape_rifs", { true, 1, 0, 500, 0x8000000au, 0x1u, 14u, 14u } },
+		{ "ffb926217fd6d5121aa30ddddc8bf32072209738b647a97885a19da7e0d9bb2c", "coltv.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row coltv.rif's", true, "Tools/shape_rifs", { true, 1, 0, 100, 0x80000001u, 0x1u, 9u, 9u } },
+		{ "1d17a77fdd6866b61314c0102c5561a14cff880f0462733833f771aead846271", "edbox01.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row edbox01.rif's", true, "Tools/shape_rifs", { true, 1, 0, 500, 0x80000004u, 0x1u, 3u, 7u } },
+		{ "2355c9ae54b3bf63a35b34da02b2952cfcb9479f87f079f5afa01973dc303b36", "edbox02.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row edbox02.rif's", true, "Tools/shape_rifs", { true, 1, 0, 300, 0x80000003u, 0x1u, 2u, 3u } },
+		{ "6041c2b99cd8cc9cb275b492ab6bd6c3e749f3bce69ecf4b28288f3efffed1cd", "flam01.rif", "ammo: flamethrower", "the old tools' package's own file: its geometry exactly the stock row flam01.rif's", true, "Tools/shape_rifs", { true, 3, 3, 50, 0x80000002u, 0x1u, 2u, 2u } },
+		{ "2738e85688f6f41d2b50093d3b616e1096ad36e5f61da18732b77bd41a06c063", "flame.rif", "weapon: flamethrower", "the old tools' package's own file: its geometry exactly the stock row flame_lockdown4.rif's", true, "Tools/shape_rifs", { true, 2, 3, 50, 0x80000002u, 0x1u, 4u, 4u } },
+		{ "743ffd0bf431c12fe5a2a363cf04af0aec59675027a19ab6368b5583f282ec87", "grenade.rif", "weapon: grenade launcher", "the old tools' package's own file: its geometry exactly the stock row grenade_lockdown4.rif's", true, "Tools/shape_rifs", { true, 2, 6, 50, 0x80000002u, 0x1u, 3u, 3u } },
+		{ "b1416ba263bd7903a9f3b9db0c9c87059caa22cb62fb7ca3a614a1f35a8f152c", "helm.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row helm.rif's", true, "Tools/shape_rifs", { true, 1, 0, 50, 0x80000015u, 0x1u, 2u, 2u } },
+		{ "899d1dda26a231f95cb42d77f726ad09957137e77fb51b2144bcadde033d9f5f", "medbox01.rif", "health", "the old tools' package's own file: its geometry exactly the stock row medbox01.rif's", true, "Tools/shape_rifs", { true, 4, 0, 50, 0x80000002u, 0x1u, 64u, 68u } },
+		{ "2767d4b3dca9d8c866b498854ee9b6f43a62a1b075a7e8f09d9c4b2283328b6e", "miniamo.rif", "ammo: minigun", "the old tools' package's own file: the same points as the stock row miniamo.rif's, its quads cut in triangles", true, "Tools/shape_rifs", { true, 3, 7, 50, 0x80000002u, 0x1u, 2u, 2u } },
+		{ "cb3f68e441f75adfcbef97e013ad439ac39f6d2a2495810c8ca86be49b49ebe4", "minigun.rif", "weapon: minigun", "the old tools' package's own file: its geometry exactly the stock row minigun_lockdown4.rif's", true, "Tools/shape_rifs", { true, 2, 7, 50, 0x80000002u, 0x1u, 6u, 6u } },
+		{ "61e6ee8e85f8d7f6af6baf83aac65a0dfd5d49af58f1c9d45225244cd8457819", "pboost.rif", "field charge", "the old tools' package's own file: its geometry exactly the stock row pboost.rif's", true, "Tools/shape_rifs", { true, 15, 0, 50, 0x80000002u, 0x1u, 76u, 76u } },
+		{ "941c6494602e12f55a97cc423ebe1a1e2e4b4573174bee22718b572fc9007ee1", "pistol.rif", "weapon: marine pistol", "the old tools' package's own file: its geometry exactly the stock row pistol.rif's", true, "Tools/shape_rifs", { true, 2, 22, 50, 0x80000002u, 0x1u, 3u, 3u } },
+		{ "18d0890a20c418798aedc49e7871601176ce03bbfa1f8c44de772ab279c428ed", "pulam.rif", "ammo: pulse rifle", "the old tools' package's own file: its geometry exactly the stock row pulam.rif's", true, "Tools/shape_rifs", { true, 3, 0, 50, 0x80000002u, 0x1u, 2u, 2u } },
+		{ "00e42ef5c9edab256404ba3b1cf87815a321bfb861b86d01779d3ce9c6024b4f", "pulse.rif", "weapon: pulse rifle", "the old tools' package's own file: its geometry exactly the stock row pulse.rif's", true, "Tools/shape_rifs", { true, 2, 0, 50, 0x80000002u, 0x1u, 18u, 18u } },
+		{ "aef49d4cdbd85d22c6b85da2c7c2478a143c07f798e244b1250fc2a999e54ab5", "queenammo_rock01.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row queenammo_rock01.rif's", true, "Tools/shape_rifs", { true, 1, 0, 50000, 0x80000005u, 0x1u, 5u, 5u } },
+		{ "c427b34b7ee74c0f674d5a953d6db17ca93e20e73951954ec4dbf3e9f7bb863f", "queenammo_rock02.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row queenammo_rock02.rif's", true, "Tools/shape_rifs", { true, 1, 0, 50000, 0x80000004u, 0x1u, 3u, 3u } },
+		{ "023786f4e76fd1eed1b034eeba84492708c45d36341e9b7240472456679a5792", "rocam01.rif", "ammo: SADAR", "the old tools' package's own file: its geometry exactly the stock row rocam01.rif's", true, "Tools/shape_rifs", { true, 3, 5, 50, 0x80000002u, 0x1u, 2u, 2u } },
+		{ "882ceac1a05deb23b1f06161c0532730aa8436cc3d6a3f81d388f5eb9e3e3684", "sadar.rif", "weapon: SADAR", "the old tools' package's own file: its geometry exactly the stock row sadar.rif's", true, "Tools/shape_rifs", { true, 2, 5, 50, 0x80000002u, 0x1u, 2u, 2u } },
+		{ "e5989d46c78cd3a5ce0f995b9a387bc6d3662d6dd80c477662f69aabfd52afa5", "secpass.rif", "special pickup", "the old tools' package's own file: the same points as the stock row secpass.rif's, its quads cut in triangles", true, "Tools/shape_rifs", { false, 0, 0, 0, 0x00000000u, 0x0u, 0u, 0u } },
+		{ "da221b3d939846a0589b2f89c00b7753185dc3bbc67c93732a41f6e06f4bf346", "skeeter.rif", "weapon: frisbee launcher", "the old tools' package's own file: the same points as the stock row skeeter.rif's, its quads cut in triangles", true, "Tools/shape_rifs", { true, 2, 23, 50, 0x80000002u, 0x1u, 1u, 1u } },
+		{ "d9ca36cda4a6c5391139036da819e678b798f708520ed02fcb1d1ba9097cd6d1", "smart.rif", "weapon: smartgun", "the old tools' package's own file: its geometry exactly the stock row smart_lockdown4.rif's", true, "Tools/shape_rifs", { true, 2, 2, 50, 0x80000002u, 0x1u, 7u, 7u } },
+		{ "1035a47850c143a66a75a73a9aca25c9fa39995b94d70d5bb68dbc6c4f9c67b1", "smrtam01.rif", "ammo: smartgun", "the old tools' package's own file: its geometry exactly the stock row smrtam01.rif's", true, "Tools/shape_rifs", { true, 3, 2, 50, 0x80000002u, 0x1u, 10u, 12u } },
+		{ "3b167e1494e466893dd9c64ef4a7d88c28bf85c80ce0b497be572061ac4cde16", "temtv.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row temtv.rif's", true, "Tools/shape_rifs", { true, 1, 0, 100, 0x8000000au, 0x1u, 7u, 7u } },
+		{ "3d6aefa77f1221fbb1aaee087259b03a8ffe052106ca1df2a5227c994f6b010f", "timdesk.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row timdesk.rif's", true, "Tools/shape_rifs", { true, 1, 0, 1000, 0x80000008u, 0x1u, 2u, 2u } },
+		{ "9cbe9709e4b5aae22e378898db624f842fa12cd93be3496122ad5dbb6b44b58e", "timtable.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row timtable.rif's", true, "Tools/shape_rifs", { true, 1, 0, 10000, 0x80000002u, 0x0u, 16u, 16u } },
+		{ "ec215d2e6ff2cf99922a4ecb917880f1549dc1804f72b030e202080c999981d6", "trolley.rif", "furniture", "the old tools' package's own file: its geometry exactly the stock row trolley.rif's", true, "Tools/shape_rifs", { true, 1, 0, 50, 0x80000004u, 0x1u, 2u, 4u } },
+	};
+
+	size_t const kShapeIdentityPackageRowCount = sizeof(kShapeIdentityPackageRows) / sizeof(kShapeIdentityPackageRows[0]);
+
+	ShapeIdentityPackageOf const kShapeIdentityPackageOf[] =
+	{
+		{ "armour01_fall_m.rif", false },
+		{ "b_flrdest1.rif", false },
+		{ "b_flrdest2.rif", false },
+		{ "b_flrdest3.rif", false },
+		{ "bdrum.rif", false },
+		{ "brtrolley.rif", false },
+		{ "cabinet_elevator.rif", false },
+		{ "cedchair2.rif", false },
+		{ "coldesk.rif", false },
+		{ "coltv.rif", false },
+		{ "edbox01.rif", false },
+		{ "edbox02.rif", false },
+		{ "flam01.rif", false },
+		{ "flame_lockdown4.rif", false },
+		{ "grenade_lockdown4.rif", false },
+		{ "helm.rif", false },
+		{ "medbox01.rif", false },
+		{ "miniamo.rif", true },
+		{ "minigun_lockdown4.rif", false },
+		{ "pboost.rif", false },
+		{ "pistol.rif", false },
+		{ "pulam.rif", false },
+		{ "pulse.rif", false },
+		{ "queenammo_rock01.rif", false },
+		{ "queenammo_rock02.rif", false },
+		{ "rocam01.rif", false },
+		{ "sadar.rif", false },
+		{ "secpass.rif", true },
+		{ "skeeter.rif", true },
+		{ "smart_lockdown4.rif", false },
+		{ "smrtam01.rif", false },
+		{ "temtv.rif", false },
+		{ "timdesk.rif", false },
+		{ "timtable.rif", false },
+		{ "trolley.rif", false },
+	};
+
+	// the two package lists are read by one index (ShapeIdentity_PackageOf): one length, or this file doesn't build
+	static_assert(sizeof(kShapeIdentityPackageOf) / sizeof(kShapeIdentityPackageOf[0]) == sizeof(kShapeIdentityPackageRows) / sizeof(kShapeIdentityPackageRows[0]),
+		"kShapeIdentityPackageOf has one entry for each package row");
 }

@@ -56,6 +56,7 @@ namespace host
 	struct PaintText;           // panel_paint.h
 	struct PathNode;            // path_mode.h
 	struct PickCamera;          // pick_ray.h
+	struct RainAsk;             // avpx_rain.h
 	struct PlacedSoundIn;       // placed_sounds_game.h
 	struct PolyCountRow;        // poly_counts.h
 	struct PolyVertexList;      // poly_edit.h
@@ -144,6 +145,12 @@ std::vector<uint8_t> PickedModuleIdBytes();
 
 // made in strategy_screen.cpp
 void StrategyModeCommand(int32_t command);
+int32_t FormWordsWidth(std::string const &words);   // how wide the dialogs draw these words (Strategy's forms, and Sky Map's window: sky_map_screen.cpp)
+// THE RAIN (AvPx)'s windows on the picked rooms (avpx_rain.h), Strategy Data's Module flags page's
+void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom = false);
+void RainIntensityAsk(std::vector<uint8_t> const &ids, std::vector<std::string> const &typedAgain, bool everyRoom = false);
+void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain);
+std::vector<uint8_t> EveryModuleIds();
 void RunStrategyDelete(std::string const &typed);
 
 // made in editor_main.cpp
@@ -629,6 +636,14 @@ namespace host
 }
 void ShapeChooserCreateFromPicker(std::string const &name, int32_t number, host::ShapeIdentityRow const *known, std::string const &resizedWords = std::string());
 
+// made in editor_main.cpp (AvP #430, added 2026-12-09): the placement picker's Predator tile (predator_tiles.h): the weapon made by Create >
+// Predator Pick-up's own maker, then following the pointer as every picker tile's object does
+namespace host
+{
+	enum class PredatorTileWeapon;
+}
+void PredatorPickupFromPicker(host::PredatorTileWeapon weapon);
+
 // made in editor_main.cpp
 void CameraPositionSaved(int slot);
 
@@ -888,6 +903,7 @@ extern std::string strategyMessage;
 extern ULONGLONG strategyMessageAt;
 extern bool moveRelWaiting;
 extern bool rotationPickWaiting;   // Scroll Lock's pick of the rotation centre waits for its press (editor_main.cpp, CAM-8)
+extern bool setParentPicking;      // Set Parent (AvPx)'s Pick waits for its click in Object Placement: no gizmo shows meanwhile (editor_main.cpp)
 extern int zoomStage;              // Insert's zoom: 0 none, 1 waiting for the centre, 2 the rectangle moves (editor_main.cpp)
 void RotationCentreDefault();     // the rotation centre back on the level objects' average: every start of the hub (FUN_00470e70 from FUN_00447550, CAM-7; editor_main.cpp)
 extern bool placementPolyCounts;
@@ -965,6 +981,9 @@ int32_t WaypointPickedObject(OpenLevelFile *open);
 extern bool linkFollowCamera;
 extern unsigned viewChanges;
 extern bool viewWantsEveryObject;   // the open found a placed object the game left out of the view (ShowTheWorkingBytes)
+bool ViewKey_BeforeSave(OpenLevelFile *open, double *ms);   // before a save: is the level held the view's but for its sky? (editor_screen_keys.cpp: the save prepares it)
+void ViewKey_AfterSave(OpenLevelFile *open, double msBefore);   // after a save done of the view's level: the view keyed to the level as saved
+void ViewKey_AtOpen(OpenLevelFile *open, bool viewHoldsTheseBytes);   // the view's key at the open (ShowTheWorkingBytes: only the sky changed); viewHoldsTheseBytes: the view loaded what the editor holds
 extern size_t strategyTextureCount;
 
 // made in strategy_data_screen.cpp

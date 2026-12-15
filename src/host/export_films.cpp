@@ -29,14 +29,17 @@ namespace host
 		size_t const kMessageNumberAt = 20; // a Message strategy's number (FMV-T-4: kind, Type, ExtraData, then message_string)
 		int32_t const kMessageKind = 73;    // StratMessage (strategy_chunk.hpp:35)
 
+		// A path the editor holds as text is in the ANSI code page (the program's folder from GetModuleFileNameA, DataFolder= from the ini, Documents from
+		// SHGetFolderPathA), so it is read back in that one, as rim_save.cpp's Wide reads it. It was read as UTF-8, which gives no path at all for a folder
+		// whose name has a letter outside ASCII, such as a c with a cedilla (tests/host_ansi_paths_test.cpp)
 		std::wstring Wide(std::string const &narrow)
 		{
-			int const letters = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), nullptr, 0);
+			int const letters = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), nullptr, 0);
 			std::wstring wide(letters > 0 ? (size_t)letters : 0, L'\0');
 
 			if (letters > 0)
 			{
-				MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), &wide[0], letters);
+				MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), &wide[0], letters);
 			}
 
 			return wide;

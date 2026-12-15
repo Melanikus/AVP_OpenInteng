@@ -1,0 +1,58 @@
+# ACCEPTANCE (red first; 2026-12-12, found in the release candidate's night run): "Save changes?" asked while a help text is over the level takes
+# the FIRST click. A person's path: a change not saved, Construction's Keys - Movement (the camera keys' text over the level, which a click
+# closes), then the window's close: the question comes up over the text, and one click on No closes the editor. That click is the harness's own,
+# at the scenario's end: one click on the question's No, then a check that the question is gone (drive_scenario.cpp).
+# The change: Sky Map's Where on home (as acceptance-sky-map-save-changes does), left with No, so the level holds a change not saved.
+# RED on exe-cache/06f199d4.exe: the click only closed the help text under the question, and the question stayed up ("the answer didn't reach").
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+# the change: home moved to latitude 45, longitude 90,5
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1000
+click-bar Sky > Where on home...
+wait 400
+expect-dialog-kind text
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 45
+key Tab
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type 90,5
+click-button Ok
+wait 800
+state
+expect-status latitude 45, longitude 90.5
+# Sky Map left with No: the change stays in the editor, not saved
+click-bar Mode > Exit
+wait 400
+expect-dialog Save changes?
+click-button No
+wait 400
+expect-no-dialog
+expect-screen Construction
+expect-field levelchanged 1
+# the help text over the level
+item 0x2be
+expect-text-screen Pitch up/down.
+picture 1
+# the window's close: the question, over the help text, which stays up under it
+close-editor
+expect-dialog Save changes?
+expect-text-screen Pitch up/down.
+picture 2

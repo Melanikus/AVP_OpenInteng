@@ -9,6 +9,7 @@
 #include "chunk_shape.hpp"    // Shape_Chunk's children (Chunk_With_Children::lookup_single_child)
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 #include "level_file.h"       // OpenLevelFile::PayloadOf
+#include "object_key.h"       // the module's key: its ID, or the editor's own key when its ID is 0 or another object's too
 
 namespace host
 {
@@ -141,7 +142,7 @@ namespace host
 			return false;
 		}
 
-		memcpy(id, &chosen->object_data.ID, 8);
-		return true;
+		// its key, so the module picked is the one named later, however many objects share its ID (a level with no RIFFNAME gives every one 0)
+		return ObjectKey_Of(level, chosen, id);
 	}
 }

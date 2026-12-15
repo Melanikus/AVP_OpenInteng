@@ -6,7 +6,11 @@
 
 #include <string.h>
 
+#include <algorithm>
+
 #include "level_image.h"   // the checked walk of a level's chunks (its OpenLevelFile helpers are not used here)
+#include "avpx_data_rules.h"   // ONE RECORD PER KIND: the game's own walk unpacks a packed record, and its own PackKind packs one (below)
+#include "sha256_stream.h"     // avpx 3dc: the loader's own SHA-256, header only (AvpxData_ViewKey)
 
 namespace host
 {
@@ -15,6 +19,101 @@ namespace host
 	namespace
 	{
 		char const kContainer[] = "AVPXDATA";
+
+		// THE MOST A LEVEL MAY BE: what the game's loader takes, unpacked (OpenLevelFile's MostUnpackedBytes, level_file.cpp). Every kind packed
+		// into one record has no cap of its own on the sum (the game's PackKind caps the items, not their bytes), so the block is refused past it
+		size_t const kLoaderMostBytes = (size_t)32 << 20;
+
+		// ONE RECORD PER KIND (the game's avpx_data_rules.h, ONE RECORD PER KIND; AvP #401, AVP_OpenInteng #150): the kinds that have items, each held
+		// in one packed record whose items are today's records' bodies as they are. AVPXSUNS and AVPXSYST are never packed
+		bool IsAPackedKind(std::string const &kind)
+		{
+			return kind == "AVPXWATR" || kind == "AVPXRAIN" || kind == "AVPXFALL" || kind == "AVPXRIDE" || kind == "AVPXPRNT";
+		}
+
+		// BORN PACKED: a kind the game reads only as the items of one packed record (avpx_data_rules.h; AVPXPRNT, Set Parent's links, added 2026-12-08),
+		// so every write packs it, even in a level that held none before: a link written as a record of its own would never be read
+		bool IsBornPacked(std::string const &kind)
+		{
+			return kind == "AVPXPRNT";
+		}
+
+		// A record already in the packed form: a kind that has items, its body's first number the packed version
+		bool IsPacked(Bytes const &record)
+		{
+			return record.size() >= kHeadingBytes + 4 && IsAPackedKind(std::string(record.data(), 8)) && IntAt(record, kHeadingBytes) == AvPxRules::kPackedVersion;
+		}
+
+		// A packed record's items, each made the whole record it was (its kind's heading round its body), by the game's own walk: false, and the
+		// record is opened whole as it is, unless every item it counts reads as an item (form kPackedItemAsIs, a version) and nothing but up to
+		// three zero bytes (the padding to a whole 4-byte word) comes after the last
+		bool OpenPacked(Bytes const &record, std::vector<AvpxRecord> *items)
+		{
+			items->clear();
+
+			size_t const bodyBytes = record.size() - kHeadingBytes;
+
+			if (bodyBytes < 8)
+			{
+				return false;
+			}
+
+			int32_t const count = IntAt(record, kHeadingBytes + 4);
+
+			// where the items end, by their own lengths, and that only padding comes after
+			size_t at = kHeadingBytes + 8;
+
+			for (int32_t i = 0; i < count; i++)
+			{
+				if (record.size() - at < 3)
+				{
+					return false;
+				}
+
+				size_t const length = (size_t)(unsigned char)record[at] | ((size_t)(unsigned char)record[at + 1] << 8);
+
+				if ((unsigned char)record[at + 2] != AvPxRules::kPackedItemAsIs || record.size() - at - 3 < length)
+				{
+					return false;
+				}
+
+				at += 3 + length;
+			}
+
+			if (count < 0 || record.size() - at > 3)
+			{
+				return false;
+			}
+
+			for (size_t pad = at; pad < record.size(); pad++)
+			{
+				if (record[pad] != 0)
+				{
+					return false;
+				}
+			}
+
+			// the items as the game takes them: its own walk of a block holding this record alone
+			std::vector<AvPxRules::Found> const found = AvPxRules::Walk(record.data(), (int)record.size());
+			std::string const kind(record.data(), 8);
+
+			for (AvPxRules::Found const &one : found)
+			{
+				if (one.item < 1)
+				{
+					continue;   // the packed record's own line (its padding said, until the game takes the padding silently)
+				}
+
+				if (one.kind == 0 || !one.body || one.bytes < 4 || one.bytes % 4 != 0)
+				{
+					return false;
+				}
+
+				items->push_back(AvpxData_Record(kind.c_str(), Bytes(one.body, one.body + one.bytes)));
+			}
+
+			return items->size() == (size_t)count;
+		}
 
 		std::string AvpxDataNumberWords(long long value)
 		{
@@ -158,13 +257,79 @@ namespace host
 
 			record.kind.assign(image.data() + r.at, 8);
 			record.bytes.assign(image.begin() + (std::ptrdiff_t)r.at, image.begin() + (std::ptrdiff_t)(r.at + r.size));
+
+			// ONE RECORD PER KIND: a packed record opens as its items, each the record it was, in its place; one that can't be read whole is kept
+			// as it is, and written back so
+			std::vector<AvpxRecord> items;
+
+			if (IsPacked(record.bytes) && OpenPacked(record.bytes, &items))
+			{
+				out->records.insert(out->records.end(), items.begin(), items.end());
+				continue;
+			}
+
 			out->records.push_back(record);
 		}
 
 		return true;
 	}
 
+	namespace
+	{
+		// The kinds the level's block holds packed: each one with a record the editor opens as its items (IsPacked, OpenPacked)
+		std::vector<std::string> KindsPackedIn(Bytes const &image)
+		{
+			std::vector<std::string> kinds;
+			std::vector<Span> top;
+
+			if (!AvpxDataTopChunks(image, &top))
+			{
+				return kinds;
+			}
+
+			for (Span const &chunk : top)
+			{
+				std::vector<Span> records;
+				std::string why;
+
+				if (!NameIs(image, chunk.at, kContainer) || !AvpxDataWalkRecords(image, chunk, &records, &why))
+				{
+					continue;
+				}
+
+				for (Span const &r : records)
+				{
+					Bytes const record(image.begin() + (std::ptrdiff_t)r.at, image.begin() + (std::ptrdiff_t)(r.at + r.size));
+					std::vector<AvpxRecord> items;
+					std::string const kind(record.data(), 8);
+
+					if (IsPacked(record) && OpenPacked(record, &items) && std::find(kinds.begin(), kinds.end(), kind) == kinds.end())
+					{
+						kinds.push_back(kind);
+					}
+				}
+
+				break;   // the first AVPXDATA only, the one AvPx reads
+			}
+
+			return kinds;
+		}
+	}
+
+	// The block written: each kind packed when packAll (the save) or when the level already holds it packed (AvpxData_ToImage, AvpxData_ToImagePacked)
+	static AvpxDataResult ToImageAs(Bytes const &image, std::vector<AvpxRecord> const &records, Bytes *out, std::string *why, bool packAll);
+
 	AvpxDataResult AvpxData_ToImage(std::vector<char> const &image, std::vector<AvpxRecord> const &records, std::vector<char> *out, std::string *why)
+	{
+		return ToImageAs(image, records, out, why, false);
+	}
+
+	AvpxDataResult AvpxData_ToImagePacked(std::vector<char> const &image, std::vector<AvpxRecord> const &records, std::vector<char> *out, std::string *why)
+	{
+		return ToImageAs(image, records, out, why, true);
+	}
+
+	static AvpxDataResult ToImageAs(Bytes const &image, std::vector<AvpxRecord> const &records, Bytes *out, std::string *why, bool packAll)
 	{
 		std::vector<Span> top;
 
@@ -198,20 +363,76 @@ namespace host
 			return AvpxDataResult::BadRecord;
 		}
 
-		// AVPXDATA's new insides; each record's size was checked, so the sum can't wrap before it's compared with the largest a chunk says
-		size_t insideBytes = 0;
+		// ONE RECORD PER KIND: a kind with items written as one packed record, by the game's own PackKind, at the place of its first item (each item the
+		// record's body as it is), when every kind is packed (the save), the kind is born packed, or the level already holds this one packed; otherwise its
+		// items as records of their own, as given. A record already packed (one the editor couldn't open whole) stays as it is, in its place
+		std::vector<std::string> const packedBefore = packAll ? std::vector<std::string>() : KindsPackedIn(image);
+		std::vector<AvpxRecord> packed;
 
 		for (size_t i = 0; i < records.size(); i++)
 		{
-			if (!AvpxDataRecordIsWhole(records[i]))
+			AvpxRecord const &record = records[i];
+
+			if (!AvpxDataRecordIsWhole(record))
 			{
-				std::string const kind = (records[i].kind + "        ").substr(0, 8);   // padded, so a short hostile kind still shows as 8 letters
+				std::string const kind = (record.kind + "        ").substr(0, 8);   // padded, so a short hostile kind still shows as 8 letters
 
 				*why = "AvPx record " + AvpxDataNumberWords((long long)i + 1) + " (" + AvpxData_ShownKind(kind.c_str()) + ") isn't a whole chunk of its kind";
 				return AvpxDataResult::BadRecord;
 			}
 
-			insideBytes += records[i].bytes.size();
+			bool const packThisKind = packAll || IsBornPacked(record.kind) || std::find(packedBefore.begin(), packedBefore.end(), record.kind) != packedBefore.end();
+
+			if (!IsAPackedKind(record.kind) || IsPacked(record.bytes) || !packThisKind)
+			{
+				packed.push_back(record);
+				continue;
+			}
+
+			bool firstOfItsKind = true;
+
+			for (size_t before = 0; before < i && firstOfItsKind; before++)
+			{
+				firstOfItsKind = !(records[before].kind == record.kind && !IsPacked(records[before].bytes));
+			}
+
+			if (!firstOfItsKind)
+			{
+				continue;   // packed with the first, below
+			}
+
+			std::vector<std::vector<char> > bodies;
+
+			for (size_t j = i; j < records.size(); j++)
+			{
+				if (records[j].kind == record.kind && !IsPacked(records[j].bytes) && AvpxDataRecordIsWhole(records[j]))
+				{
+					bodies.push_back(Bytes(records[j].bytes.begin() + (std::ptrdiff_t)kHeadingBytes, records[j].bytes.end()));
+				}
+			}
+
+			std::vector<char> body;
+			std::string packWhy;
+
+			if (!AvPxRules::PackKind(bodies, &body, &packWhy))
+			{
+				*why = AvpxData_ShownKind(record.kind.c_str()) + ": " + packWhy;
+				return AvpxDataResult::BadRecord;
+			}
+
+			// padded with zeros to a whole number of 4-byte words, as every AvPx record is (the game takes up to three zero bytes after the last item)
+			body.resize((body.size() + 3) / 4 * 4, 0);
+			packed.push_back(AvpxData_Record(record.kind.c_str(), body));
+		}
+
+		std::vector<AvpxRecord> const &written = packed;
+
+		// AVPXDATA's new insides; each record's size was checked, so the sum can't wrap before it's compared with the largest a chunk says
+		size_t insideBytes = 0;
+
+		for (size_t i = 0; i < written.size(); i++)
+		{
+			insideBytes += written[i].bytes.size();
 
 			if (insideBytes > kLargest)
 			{
@@ -230,7 +451,7 @@ namespace host
 			}
 		}
 
-		if (!records.empty())
+		if (!written.empty())
 		{
 			if (made.size() + kHeadingBytes + insideBytes > kLargest)
 			{
@@ -241,10 +462,17 @@ namespace host
 			made.insert(made.end(), kContainer, kContainer + 8);
 			AddInt(&made, (int32_t)(kHeadingBytes + insideBytes));
 
-			for (AvpxRecord const &record : records)
+			for (AvpxRecord const &record : written)
 			{
 				made.insert(made.end(), record.bytes.begin(), record.bytes.end());
 			}
+		}
+
+		if (made.size() > kLoaderMostBytes)
+		{
+			*why = "the level would be " + AvpxDataNumberWords((long long)made.size()) + " bytes, past the 32 MB (" + AvpxDataNumberWords((long long)kLoaderMostBytes) +
+				" bytes) the game's loader takes";
+			return AvpxDataResult::TooBig;
 		}
 
 		PutIntAt(&made, 8, (int32_t)made.size());
@@ -277,5 +505,42 @@ namespace host
 		}
 
 		return swapped;
+	}
+
+	// THE VIEW'S KEY (avpx_data.h; added 2026-12-12 for the AvP port)
+	bool AvpxData_ViewKey(std::vector<char> const &image, unsigned char key[32])
+	{
+		AvpxBlock block;
+
+		if (!AvpxData_FromImage(image, &block) || block.damaged || block.containers > 1)
+		{
+			return false;
+		}
+
+		// every record but the sky's (its sun, its star system and its ships), in its place; then the level as the next save writes it, so a packed and an unpacked block key the same
+		std::vector<AvpxRecord> kept;
+
+		for (AvpxRecord const &record : block.records)
+		{
+			if (record.kind != "AVPXSUNS" && record.kind != "AVPXSYST" && record.kind != "AVPXSHIP")
+			{
+				kept.push_back(record);
+			}
+		}
+
+		std::vector<char> made;
+		std::string why;
+
+		if (AvpxData_ToImagePacked(image, kept, &made, &why) != AvpxDataResult::Done)
+		{
+			return false;
+		}
+
+		Sha256Stream sum;
+
+		Sha256_Start(&sum);
+		Sha256_Add(&sum, made.data(), made.size());
+		Sha256_Finish(&sum, key);
+		return true;
 	}
 }

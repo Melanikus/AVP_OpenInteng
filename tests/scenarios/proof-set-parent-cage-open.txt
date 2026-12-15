@@ -1,0 +1,23 @@
+# A proof (2026-12-08): SET PARENT'S STORAGE CUBE, THE OPEN SIDE (avpx_cage.h Cage_Take; editor_main TakeTheCageAtOpen). The team's caged
+# test map (SetParentCaged.rif, made by the game side's test-map maker: Pboost3, FMV screen 37 a and lite24 parked in the AVPXCAGE module at z -1000000,
+# linked to the track objects Bag11 and Bag18, whose tracks start where they stand, unturned) opened: each caged object is put back where the game puts
+# it as the level starts, its parent's pose at its track's start plus its stored place, as the level as opened. This build has no Cage_Put at a save
+# yet, so the copy saved now holds them there: Pboost3 at Bag11 (96053 13050 12901) + (1150 0 1150), lite24 at Bag18 (88360 11821 13180) + (0 -1500 0).
+# The links are kept as they were.
+# WITH THE SAVE SIDE (modified 2026-12-09, once the open side and the save's Cage_Put are in one build): the save parks them in the cage again, and the
+# cage writer puts a child that is outside the cage at the cage's centre, 0 0 -1000000. The file has Pboost3 and lite24 500 either side of that centre,
+# still inside the cage. If the open had left them there, the save would have nothing to move and would keep them at 500 and -500. So finding both at
+# the centre shows the open took them out and the save put them back. On a build with no save side, this check fails: the save writes them where the
+# game puts them (97203 13050 14051 and 88360 10321 13180, the mutation red's numbers).
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentCaged-9c860fc7.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentCaged-9c860fc7.rif
+pictures on
+# the map as the file has it: four links, the children in the cage
+verify verify_parents.exe {orig} 4
+verify verify_objects.exe {orig} near Pboost3|500|0|-1000000|0 near lite24|-500|0|-1000000|0
+state
+# saved: out of the cage at the open, back in it at the save, at its centre; the links as they were
+save-copy
+verify verify_objects.exe {copy} near Pboost3|0|0|-1000000|0 near lite24|0|0|-1000000|0
+verify verify_parents.exe {copy} 4 Pboost3@Bag11 s_laundent@Bag11 lite24@Bag18
+close-editor quiet

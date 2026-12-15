@@ -14,6 +14,7 @@
 #include <string>
 #include <vector>
 
+#include "click_mode.h"
 #include "editor_shared.h"
 #include "gizmo.h"
 #include "inteng_menus.h"      // kIntengScreens: which screen is shown
@@ -386,7 +387,8 @@ namespace
 		// a window open hides it, but for one whose view stays live (Water Options: its surface's handles are dragged while its numbers are watched; added
 		// 2026-12-04 for the AvP port)
 		return OnPlacement() && !placementSplit && !ShapePickerScreen_IsOpen() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogHoldsTheView() &&
-			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting;
+			promptFor == kPromptNone && !AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !setParentPicking &&
+			!host::ClickMode_Waiting();   // nor while Set Parent's Pick or a click-mode's wait waits for its click (added 2026-12-12; gizmo_screen.cpp Usable)
 	}
 
 	// Anything else made current since (a special object, a placed hierarchy, a picked object or module): then no surface is

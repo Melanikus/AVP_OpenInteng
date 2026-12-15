@@ -843,7 +843,8 @@ static bool AddASecondStart(OpenLevelFile *file, int32_t const place[3])
 // above leaves out). The game starts the player at the FIRST AVPSTART (projload.cpp setup_start_position), so:
 //   - a level with NO start: the new one is added, start 0, the only one;
 //   - a level with TWO: the new one is written over the FIRST, and the second stays exactly as it was.
-// Either way the new start is at the view's place, aligned to the world (SpecialObject_Fresh), and holds the view's module ID (MakeStart writes the chunk whole).
+// Either way the new start is at the view's place, facing the way the view faces but standing up (SpecialObject_Fresh, TestStartFacesTheView), and holds the view's
+// module ID (MakeStart writes the chunk whole).
 static void TestPlayerStartReplace(std::string const & path)
 {
 	OpenLevelFile file;
@@ -889,7 +890,7 @@ static void TestPlayerStartReplace(std::string const & path)
 	}
 
 	SpecialPlace where;
-	int32_t const view[9] = { 0, 0, 65536, 0, 65536, 0, -65536, 0, 0 };   // the view turned a quarter about up: the new start must NOT take it
+	int32_t const view[9] = { 0, 0, 65536, 0, 65536, 0, -65536, 0, 0 };   // the view turned a quarter about up, level: the new start faces that way too
 
 	where.place[0] = 1234;
 	where.place[1] = -567;
@@ -916,10 +917,8 @@ static void TestPlayerStartReplace(std::string const & path)
 		if (each.kind == SpecialKind::PlayerStart && each.number == 1) { otherStart = each; haveOther = true; }
 	}
 
-	int32_t const world[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
-
-	Check(haveNew && memcmp(newStart.place, where.place, sizeof(where.place)) == 0 && memcmp(newStart.matrix, world, sizeof(world)) == 0 && memcmp(newStart.module, "MODVIEW1", 8) == 0,
-		"the new start is start 0: the view's place, aligned to the world (not the view's turn), the view's module ID");
+	Check(haveNew && memcmp(newStart.place, where.place, sizeof(where.place)) == 0 && memcmp(newStart.matrix, view, sizeof(view)) == 0 && memcmp(newStart.module, "MODVIEW1", 8) == 0,
+		"the new start is start 0: the view's place, facing the way the level view faces (a quarter turn about up), the view's module ID");
 
 	if (startsBefore == 0)
 	{
@@ -931,6 +930,66 @@ static void TestPlayerStartReplace(std::string const & path)
 		Check(haveOther && memcmp(otherStart.place, second.place, sizeof(second.place)) == 0 && memcmp(otherStart.matrix, second.matrix, sizeof(second.matrix)) == 0 &&
 			memcmp(otherStart.module, second.module, sizeof(second.module)) == 0, "and the second start stays exactly as it was (its place, its matrix, its module ID)");
 	}
+}
+
+// A NEW PLAYER START FACES THE WAY THE VIEW LOOKS, STANDING UP (asked 2026-12-14, of a start placed while looking out of the Sulaco's front window: "It did place it
+// sideways", "In relation to my camera"). The game takes a start's matrix as the player's whole frame (projload.cpp setup_start_position): its rows are the player's right,
+// down and forward. So the new start takes the view's heading only: its forward is the view's made level, its down is the world's down, and it is never tilted (asked
+// 2026-11-29: "it should always spawn aligned to the world regardless of camera poisition (what got mine crooked...)"; the tilt made it crooked). Every number here is
+// 16.16 and may be 1 apart from the exact sum.
+static bool Near(int32_t const got[9], int32_t const want[9])
+{
+	for (int i = 0; i < 9; i++)
+	{
+		if (got[i] - want[i] > 1 || want[i] - got[i] > 1)
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+static void TestStartFacesTheView()
+{
+	struct Case
+	{
+		char const * what;
+		int32_t view[9];    // the view's matrix, rows: its right, its down, its forward
+		int32_t want[9];    // the new start's
+	};
+
+	Case const cases[] =
+	{
+		{ "a level view turned 37 degrees (forward 0.6, 0, 0.8): the start takes it as it is",
+			{ 52429, 0, -39322, 0, 65536, 0, 39322, 0, 52429 }, { 52429, 0, -39322, 0, 65536, 0, 39322, 0, 52429 } },
+		{ "the same view looking 30 degrees down: the start faces the same way, level, standing up",
+			{ 52429, 0, -39322, -19661, 56756, -26214, 34054, 32768, 45405 }, { 52429, 0, -39322, 0, 65536, 0, 39322, 0, 52429 } },
+		{ "a view looking straight down, its top toward +z: the start faces +z (the view's up shows the way)",
+			{ 65536, 0, 0, 0, 0, -65536, 0, 65536, 0 }, { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 } },
+		{ "a view looking straight up, its bottom toward +x: the start faces +x (the view's down shows the way)",
+			{ 0, 0, -65536, 65536, 0, 0, 0, -65536, 0 }, { 0, 0, -65536, 0, 65536, 0, 65536, 0, 0 } },
+		{ "a view of zeros (no turn at all): the start is aligned to the world",
+			{ 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 } },
+	};
+
+	for (Case const & each : cases)
+	{
+		SpecialPlace where;
+
+		memcpy(where.matrix, each.view, sizeof(where.matrix));
+
+		SpecialObject const made = SpecialObject_Fresh(SpecialKind::PlayerStart, where, 1.0);
+
+		Check(Near(made.matrix, each.want), std::string("a new start: ") + each.what);
+	}
+
+	// Only the start: a particle generator made at the same tilted view still takes the view's whole turn, as before
+	SpecialPlace tilted;
+
+	memcpy(tilted.matrix, cases[1].view, sizeof(tilted.matrix));
+	Check(memcmp(SpecialObject_Fresh(SpecialKind::ParticleGenerator, tilted, 1.0).matrix, cases[1].view, sizeof(cases[1].view)) == 0,
+		"a new particle generator still takes the view's matrix as it is");
 }
 
 int main(int argc, char ** argv)
@@ -952,6 +1011,7 @@ int main(int argc, char ** argv)
 	}
 
 	TestTimingRules();
+	TestStartFacesTheView();
 
 	for (int i = 1; i < argc; i++)
 	{

@@ -1,0 +1,56 @@
+# A proof (2026-12-14): THE NEBULA FROM A SHIP. Asked that day: "Siren me when this is fixed and the nebula shows from the ship". Sky Map draws
+# a globe of stars and gas clouds round the system (avpx 3dc/star_globe.h, shaders/starGlobe.psh: made from the system's own number, no
+# picture shipped); the game's sky round a ship showed only its plain stars. Now, with a ship as the map's home, the same globe is the sky's
+# backdrop (sun_light.h SunLight_DrawTheNebula), behind the bodies, and the game's own starfield is not drawn over it (one set of stars).
+# The level and its ship are made here (make_ship_level: a wedge going round the first planet of a two-star system, no air).
+# 1. A planet home: the ground view's backdrop is the game's own (backdrop "sky, stars", or with clouds), no nebula.
+# 2. The ship made the home (right-click, Set home): the ground view's backdrop is the globe (backdrop has "sky, nebula"); pictures, looking
+#    round, for the eyes.
+# RED on dev ad1a5859 (step 2: no nebula, the backdrop "sky, stars").
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipNebula.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipNebula.rif
+start-args {datadir}/avp_rifs/ShipNebula.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+state
+# 1. a planet home: no nebula
+expect-field-has skyshiphome none
+expect-field-not-has backdrop nebula
+picture 1
+# 2. the ship made the home
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 500
+expect-field-has skyshipselected Testship
+click-in skyshipboxes Testship right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Testship
+expect-field-has skyshiphome Testship
+wait 500
+state
+expect-field-has backdrop sky, nebula
+picture 2
+key Esc
+wait 500
+drag-win 1469 400 1269 400
+wait 1000
+state
+expect-field-has backdrop sky, nebula
+picture 3
+drag-win 1469 400 1469 250
+wait 1000
+state
+picture 4

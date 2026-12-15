@@ -1,0 +1,25 @@
+# A SHIP DRAGGED ALONG ITS ORBIT, as a planet or a moon is (2026-12-14): the selected ship pressed and dragged moves where it is on its
+# orbit, kept in the level; Esc gives a drag up. The level and its ship are made here.
+# changes-data
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/newt-skyship-proofs/make_ship_level.exe {datadir}/avp_rifs/ShipDrag.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+level {datadir}/avp_rifs/ShipDrag.rif
+start-args {datadir}/avp_rifs/ShipDrag.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 1000
+double-view 0.499 0.316
+wait 1500
+click-in skyshipboxes Testship twice
+wait 900
+expect-field-has skyshipgrips bodyto~
+picture 1
+drag-in skyshipgrips body bodyto
+wait 1500
+expect-status Testship moved along its orbit
+save-copy
+verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP')+12;console.log('start',b.readInt32LE(i+88));process.exit(b.readInt32LE(i+88)!==0?0:1)" {copy}
+picture 2

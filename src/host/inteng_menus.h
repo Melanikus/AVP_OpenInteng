@@ -165,6 +165,8 @@ namespace host
 		TextScale,        // Construction's Options, Text size 1 / 1.25 / 1.5 / 2 (the owner's addition, text_scale.h): the step is the last byte of the addition's action number less one (0x1ff02 .. 0x1ff05)
 		PlacedHierarchy,  // the current placed hierarchy's pop-up (page 6 of FUN_004d68e0, commands 0x7d0-0x7db): the item's command is handed to the editor (reassess/object-placement.md PH-2..PH-13)
 		VideoModeEnter,   // Construction's Mode, Video (the owner's addition 11-22, alpha.5 item 2): the Video screen is shown (video_mode_screen.h)
+		SkyMapEnter,      // Construction's Mode, Sky Map (ours, 2026-12-08): the Sky Map screen is shown (sky_map_screen.h)
+		SkyMap,           // the Sky Map screen's Sky menu: its item's command, the sky window or a Lighting look (sky_map_screen.h)
 		VideoBrowse,      // the Video screen's Load, Browse...: Windows' own Open dialog for one video (video_mode.h VideoMode_Browse)
 		TextureImport,    // Texture Map's Import, Import texture... (the RIM import page, alpha.6): Windows' own Open dialog for one picture, then the form (texture_import_screen.h)
 		TextureRename,    // Texture Map's Import, Rename texture...: the current texture's file given a new name (bitmap_edit_screen.h)
@@ -174,6 +176,8 @@ namespace host
 		WaterSurface,     // Object Placement's Create, Water Surface (AvPx) (the owner's addition 11-29): a water surface made ahead of the view, sized with the mouse (water_gizmo.h)
 		Waterfall,        // Object Placement's Create, Waterfall (AvPx) (the owner's addition 11-29): a waterfall made ahead of the view, sized with the mouse (waterfall_gizmo.h)
 		WaterOptions,     // Object Placement's Water Options (AvPx), Water Options... (the owner's addition 12-01): the water's window (water_options.h)
+		PredatorPickup,   // Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430, 12-09): a Predator weapon pick-up AvPx alone places (avpx_parents.h, parent none)
+		SkyClock,         // the lit and textured modes' AvPx Sky Map, Play the sky... (added 12-14): the sky's clock window (sky_clock_window.h)
 	};
 
 	struct IntengItem

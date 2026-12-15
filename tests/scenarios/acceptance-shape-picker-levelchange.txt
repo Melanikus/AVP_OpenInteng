@@ -20,7 +20,7 @@ wait 400
 # ---- the picker open, its tiles drawn
 item 0x32
 expect-field-has picker open
-wait-field picker drawn 22 20000
+wait-field picker drawn 25 20000
 picture 1
 
 # ---- the level opened again from its file: the picker is closed, nothing of it left
@@ -30,11 +30,11 @@ expect-field picker closed
 expect-screen Object Placement
 picture 2
 
-# ---- opened again: its list built afresh from the level now open, and a tile places the shape it names
+# ---- opened again: its list built afresh from the level now open, and a tile places the shape it names (26 tiles with the Predator's 3 pick-ups, AvP #430)
 item 0x32
 expect-field-has picker open
-expect-field-has picker count 23
-wait-field picker drawn 22 20000
+expect-field-has picker count 26
+wait-field picker drawn 25 20000
 click-tile timdesk twice
 expect-no-dialog
 # no name box (the owner: "Never ask, auto-name"): the object takes the automatic name and follows the pointer; a left click

@@ -1,0 +1,28 @@
+# PROOF (red first, 2026-12-12): OBJECT > FIND SELECTS THE OBJECT CHOSEN, ON A MAP WITH NO RIFFNAME. Every object of Hangar2BETA2 (the
+# community's page23 copy, sha256 a7f28b3d...) has the game id 0 (proof-objid-hangar2beta2.txt says why), and the selection refused 0: Find
+# said "Selected: pulse rifle1" with nothing selected. Now pulse rifle1 (object 45) chosen in Object Placement's Object > Find is selected.
+# Edit object properties (E) on it stays refused until its own lookup moves to the object's key (the next step): it must open no properties
+# window, never another object's.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 1500
+click-bar Object > Find
+expect-dialog Select Object
+picture 1
+click-choice-is pulse rifle1
+wait 600
+state
+picture 2
+expect-status Selected: pulse rifle1
+expect-selected 1
+key E
+wait 600
+state
+picture 3
+expect-field-not-has dialog Edit object properties
+key Esc
+wait 300

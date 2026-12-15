@@ -36,6 +36,7 @@ expect-dialog-kind form
 click-button Yes_All
 expect-no-dialog
 expect-status Copy Strategy: 6 object(s) got the strategy
+expect-status got the strategy (kept in the editor's bytes until Save > Save)
 
 save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF {copy} screen1 Type 2 also screen2 also screen3 also screen4 also screen5 also screen6

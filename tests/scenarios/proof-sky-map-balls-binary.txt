@@ -1,0 +1,40 @@
+# A proof (2026-12-08): Sky Map's orbits as a little model of the star system (sky_map_balls.h): each body a ball with its own
+# look, as the game's sky draws it, and a globe of stars round the system in place of the sky's colour. On the binary map as it went into the player's game (BinaryColonyRoof.rif, sha256 48d98632..., a frozen copy): a pair of stars, a gas giant and its moons.
+# The clock back at the system's start and held (Home), so the places are the same every run. Pictures, for the eyes: lit sides toward
+# the star, a giant's bands, the orbit lines behind the far halves, stars round it all; the white box and HOME on their bodies. Then the
+# true scale (F7), the inset hidden (Shift+F6), and nearer.
+# Re-placed 2026-12-14: the true scale is the only one since 9c2e77fc and no words say so.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 1000
+state
+expect-field-has groundinset on, box
+picture 1
+key F6 shift
+wait 600
+state
+picture 2
+key F7
+wait 600
+state
+picture 3
+key F7
+wait 600
+camera 0 -40000 3000 0
+camera-look 1024 0
+wait 1000
+state
+picture 4
+camera 20000 -20000 -20000 0
+camera-look 900 0
+wait 1000
+state
+picture 5

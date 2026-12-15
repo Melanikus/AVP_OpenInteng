@@ -1,0 +1,31 @@
+# AN ORBIT'S TILT GOES UNDER 0 (2026-12-14). The ask, in the user's words as the team's order of that day quotes them: "The inclination is from 0 to
+# 180, at 0 it only turns counter clockwise so let's do it +/- 180 degrees". The record keeps the number as set, a minus one too (the game's reader
+# takes -180 to 180 since the pin with star_system.h kLeastTilt), so nothing jumps. Before, the tilt grip stopped at 0.
+# On proof-sky-map-handles' map and camera (BinaryColonyRoof.rif, a frozen copy; straight down on the orbits, the clock held at the start): body 2,
+# the planet round the pair, its node and tilt 0; its tilt grip drawn at 749 335 (proof-sky-map-handles: 40 px straight down from it leans it
+# +33.64). Here it is pulled 40 px straight UP, the other way: a minus tilt
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+# nothing is selected at open (9fd886f8): THE GIANT by a double click (one aims the ground view, 39603d59)
+click-win 503 204 twice
+wait 600
+state
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+expect-field-has skyhandles orbit tilt 749 335
+drag-gizmo orbit tilt 0 -40 hold
+expect-field-has skydrag inclination -
+release-gizmo
+expect-status Sky Map: tilt dragged
+state
+# kept as set: the game's own reader took the minus tilt (StarEdit_Keep reads every change before it is kept), and the node didn't move
+expect-number skybody tilt -9000 -100
+expect-field-has skybody node 0

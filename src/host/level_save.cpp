@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <string.h>
 
+#include <new>
 #include <string>
 #include <vector>
 
@@ -13,11 +14,30 @@
 #include "chunk_object.hpp"   // Object_Chunk, Object_Header_Chunk and the header's flag bits (OBJECT_FLAG_*)
 #include "level_file.h"
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "put_in_place.h"     // PutInPlace_Replace: Windows' ReplaceFileA, or a test's replace step; PutInPlace_UnderWay: a close waits for it
 
 namespace host
 {
 	namespace
 	{
+		bool (*refuseWhile)() = nullptr;   // LevelSave_RefuseWhile's: whether the editor is closing on purpose
+
+		// a close under way: the save is refused before anything is read or written (no memory asked for: the words are LevelSaveOverWords')
+		bool RefusedForAClose(std::string *why)
+		{
+			if (!refuseWhile || !refuseWhile())
+			{
+				return false;
+			}
+
+			if (why)
+			{
+				why->clear();
+			}
+
+			return true;
+		}
+
 		bool EndsWithRif(std::string const &path)
 		{
 			return path.size() > 4 && _stricmp(path.c_str() + path.size() - 4, ".rif") == 0;
@@ -109,12 +129,101 @@ namespace host
 			}
 		}
 
-		// Steps 2 and 3 of a write over the target (level_save.h): the temporary file read back through the game's own loader, a last look at the target (still exactly asItWas, the
-		// bytes MayWriteOver read), then the temporary file put in place. On a failure the temporary file is removed and the target is as it was.
-		LevelSaveOver PutInPlace(std::string const &target, std::string const &temporary, bool exists, bool keepTheOneBefore, std::vector<char> const &asItWas, std::string *backupPath,
-		                         std::string *why)
+		// A SAVE'S STEPS, as the out-of-memory refusal needs them (2026-12-12, Tao 1)
+		struct SaveSteps
 		{
-			std::string const backup = target + ".bak";
+			char temporary[MAX_PATH] = "";   // the save's own ".saving" while it is the save's to delete: a fixed copy, so deleting it asks for no memory
+			bool kept = false;               // a replace failed: from then on the ".saving" may hold the only copy of the level, and is never deleted
+			bool inPlace = false;            // the target was replaced: the save is made
+		};
+
+		void NoteTemporary(SaveSteps *steps, std::string const &temporary)
+		{
+			if (temporary.size() < sizeof(steps->temporary))   // TargetIsUsable leaves room: the target is under MAX_PATH - 16
+			{
+				memcpy(steps->temporary, temporary.c_str(), temporary.size() + 1);
+			}
+		}
+
+		bool IsThere(std::string const &path)
+		{
+			return PutInPlace_IsThere(path);
+		}
+
+		// A REPLACE THAT FAILED (a review's finding, 2026-12-12: data loss, in every published version until then). ReplaceFile can
+		// fail AFTER it has moved the file that was there out of the way: ERROR_UNABLE_TO_MOVE_REPLACEMENT (1176) with no backup name can leave it
+		// gone, and ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 (1177) under the backup's name. Then the temporary file holds the only copy of the level on the
+		// disk, and the save used to delete it (and, at a sitting's first save, the backup too) without asking which error it was. Now the disk is
+		// LOOKED AT first, whatever the error said:
+		//   - the target is there and holds exactly the bytes checked before (asItWas): nothing of the level moved, so the temporary file is only
+		//     the save's own copy and goes, as before, and the target is as it was;
+		//   - the target is gone and the temporary file is there: the move is finished, and the save is made (the file that was there, moved
+		//     aside, becomes the .bak as at any first save);
+		//   - anything else, or that move failing too: NOTHING is deleted, and every file there is named in the words, so the mapper can keep it
+		//     (ReplaceLeftFiles: the target may not be as it was).
+		// movedAside: the name the first save of a sitting gave the replace for the file that was there (null for a later save). Everything is passed by
+		// reference: nothing may ask for memory before steps->kept is set, or an out-of-memory refusal could still delete the ".saving"
+		LevelSaveOver AfterAFailedReplace(std::string const &target, std::string const &temporary, std::string *movedAside, std::string &backup,
+		                                  std::vector<char> const &asItWas, std::string *backupPath, std::string *why, SaveSteps *steps)
+		{
+			DWORD const error = GetLastError();
+
+			steps->kept = true;   // first of all: from here the ".saving" may be the only copy, so an out-of-memory refusal deletes nothing
+			steps->temporary[0] = 0;
+
+			bool const targetThere = IsThere(target);
+			bool const temporaryThere = IsThere(temporary);
+			bool const asideThere = movedAside && IsThere(*movedAside);
+			std::string const code = " (Windows error " + std::to_string((unsigned long)error) + ")";
+
+			if (targetThere && LevelFile_StillThese(target.c_str(), asItWas))
+			{
+				if (temporaryThere)
+				{
+					DeleteFileA(temporary.c_str());
+				}
+
+				*why = "the level file could not be replaced (it is as it was)" + code + ": " + target +
+				       (asideThere ? "; a file the replace left beside it is kept: " + *movedAside : std::string());
+				return LevelSaveOver::ReplaceFailed;
+			}
+
+			if (!targetThere && temporaryThere && MoveFileExA(temporary.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH))
+			{
+				steps->inPlace = true;   // the save is made: nothing below asks for memory
+
+				// the file that was there, moved aside by the replace, becomes the .bak; if that rename fails it stays whole under its own name, and that name is given
+				if (asideThere)
+				{
+					bool const renamed = MoveFileExA(movedAside->c_str(), backup.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+
+					if (backupPath)
+					{
+						backupPath->swap(renamed ? backup : *movedAside);   // swapped, not copied: no memory is asked for
+					}
+				}
+
+				why->clear();
+				return LevelSaveOver::Saved;
+			}
+
+			std::string where;
+
+			where += targetThere ? " the level file is there, but not as it was: " + target + ";" : " the level file is not there: " + target + ";";
+			where += temporaryThere ? " this save is in " + temporary + ";" : std::string();
+			where += asideThere ? " the level as it was before this save is in " + *movedAside + ";" : std::string();
+			*why = "NOTHING was deleted" + code + ":" + where + " keep the one you want as " + target;
+			return LevelSaveOver::ReplaceLeftFiles;
+		}
+
+		// Steps 2 and 3 of a write over the target (level_save.h): the temporary file read back through the game's own loader, a last look at the target (still exactly asItWas, the
+		// bytes MayWriteOver read), then the temporary file put in place. On a failure before the replace the temporary file is removed and the target is as it was; a failed
+		// replace is AfterAFailedReplace's. steps->inPlace is set the moment the target is replaced: from then on the save is made, and nothing here asks for memory
+		LevelSaveOver PutInPlace(std::string const &target, std::string const &temporary, bool exists, bool keepTheOneBefore, std::vector<char> const &asItWas, std::string *backupPath,
+		                         std::string *why, SaveSteps *steps)
+		{
+			std::string backup = target + ".bak";
+			std::string movedAside = backup + ".saving";
 
 			// 2. read back through the game's own loader
 			{
@@ -138,34 +247,45 @@ namespace host
 				return LevelSaveOver::ChangedOnDisk;
 			}
 
-			// 3. into place: the file that was there becomes the .bak in the same step (the sitting's first save), or is replaced with any .bak left alone (a later one)
-			if (exists && !keepTheOneBefore)
+			// 3. into place. A later save replaces the file, any .bak left alone. The sitting's first save keeps the file that was there: the replace
+			// moves it to "<file>.bak.saving" in the same step, and only once the level is in place does it become the .bak, an older .bak replaced
+			// then. An older .bak is never deleted before that: it may be the only older copy (until 2026-12-12 it was deleted on a guess, "in the
+			// way", and the replace tried again). A ".bak.saving" already there is a file an earlier failed save left and named: never written over
+			if (exists)
 			{
-				if (!ReplaceFileA(target.c_str(), temporary.c_str(), nullptr, REPLACEFILE_IGNORE_MERGE_ERRORS, nullptr, nullptr))
+				if (keepTheOneBefore && IsThere(movedAside))
 				{
-					*why = Reason("the level file could not be replaced (it is as it was)", target);
+					*why = "a file an earlier save left is in the way, so nothing is written over (the level file is as it was; keep or move that file first): " + movedAside;
 					DeleteFileA(temporary.c_str());
 					return LevelSaveOver::ReplaceFailed;
 				}
-			}
-			else if (exists)
-			{
-				if (!ReplaceFileA(target.c_str(), temporary.c_str(), backup.c_str(), REPLACEFILE_IGNORE_MERGE_ERRORS, nullptr, nullptr))
-				{
-					// an older .bak in the way: it goes, and the replace is tried once more
-					DeleteFileA(backup.c_str());
 
-					if (!ReplaceFileA(target.c_str(), temporary.c_str(), backup.c_str(), REPLACEFILE_IGNORE_MERGE_ERRORS, nullptr, nullptr))
-					{
-						*why = Reason("the level file could not be replaced (it is as it was)", target);
-						DeleteFileA(temporary.c_str());
-						return LevelSaveOver::ReplaceFailed;
-					}
+				// the replace under way, to the end of what finishes it (a failed one's look at the disk, the rename to .bak): a close on another thread waits
+				// for it (put_in_place.h), and a close that came first refuses it here, the level file as it was
+				PutInPlace_UnderWay const underWay(target.c_str(), temporary.c_str(), keepTheOneBefore ? movedAside.c_str() : nullptr);
+
+				if (RefusedForAClose(why))
+				{
+					DeleteFileA(temporary.c_str());
+					return LevelSaveOver::Closing;
 				}
 
-				if (backupPath)
+				if (!PutInPlace_Replace(target.c_str(), temporary.c_str(), keepTheOneBefore ? movedAside.c_str() : nullptr))
 				{
-					*backupPath = backup;
+					return AfterAFailedReplace(target, temporary, keepTheOneBefore ? &movedAside : nullptr, backup, asItWas, backupPath, why, steps);
+				}
+
+				steps->inPlace = true;   // the save is made: nothing below asks for memory
+
+				// the file that was there becomes the .bak; if that rename fails it stays whole as "<file>.bak.saving", the save is still made, and that name is given
+				if (keepTheOneBefore)
+				{
+					bool const renamed = MoveFileExA(movedAside.c_str(), backup.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != FALSE;
+
+					if (backupPath)
+					{
+						backupPath->swap(renamed ? backup : movedAside);   // swapped, not copied: no memory is asked for
+					}
 				}
 			}
 			else if (!MoveFileExA(temporary.c_str(), target.c_str(), MOVEFILE_WRITE_THROUGH))
@@ -174,9 +294,56 @@ namespace host
 				DeleteFileA(temporary.c_str());
 				return LevelSaveOver::ReplaceFailed;
 			}
+			else
+			{
+				steps->inPlace = true;
+
+				// the sitting's first save with the level file gone and the level as it was kept by an earlier failed save under "<file>.bak.saving" (a first save's
+				// ReplaceLeftFiles names it): the words name it, as the save that made it would have
+				if (keepTheOneBefore && backupPath && IsThere(movedAside))
+				{
+					backupPath->swap(movedAside);   // swapped, not copied: no memory is asked for
+				}
+			}
 
 			why->clear();
 			return LevelSaveOver::Saved;
+		}
+	}
+
+	namespace
+	{
+		// OUT OF MEMORY IN A SAVE (2026-12-12, Tao 1). The steps a save can run out in before the target is
+		// replaced: the target read whole (MayWriteOver), the words of a refusal, the last look (LevelFile_StillThese), the view copy's bytes. SaveAs and the read-back
+		// refuse on their own (level_file.cpp). A refusal beats a close: the target is as it was, so the save says no in words and the editor goes on. Nothing after
+		// the target is replaced asks for memory (PutInPlace swaps its .bak name in, the level's new file was made ready before: ReadyToStandFor); if one ever did,
+		// the bad_alloc goes on up, as a save that was made must never be called refused.
+		// After a failed replace (steps.kept) the files are left as they are and the answer is ReplaceLeftFiles: the target may not be as it was
+		LevelSaveOver RefusedForMemory(SaveSteps const &steps, std::string *backupPath, std::string *why)
+		{
+			if (steps.temporary[0])
+			{
+				DeleteFileA(steps.temporary);
+			}
+
+			if (backupPath)
+			{
+				backupPath->clear();
+			}
+
+			// the words, when there is the memory for them (LevelSaveOverWords says the rest)
+			try
+			{
+				*why = steps.kept ? "there wasn't the memory to look at the disk after the replace failed, so nothing was deleted: the level file, and any \".saving\" or "
+				                    "\".bak.saving\" file beside it, are as the failed replace left them" :
+				                    "nothing was written over, and the save's own temporary file was deleted";
+			}
+			catch (std::bad_alloc const &)
+			{
+				why->clear();
+			}
+
+			return steps.kept ? LevelSaveOver::ReplaceLeftFiles : LevelSaveOver::OutOfMemory;
 		}
 	}
 
@@ -192,17 +359,55 @@ namespace host
 		case LevelSaveOver::ReplaceFailed: return "the level file could not be replaced";
 		case LevelSaveOver::NotAPlainFile: return "the level file is not a plain file with one name (a link, or a hard link's name)";
 		case LevelSaveOver::ChangedOnDisk: return "the level file was changed on disk by another program";
+		case LevelSaveOver::OutOfMemory: return "there wasn't the memory for it";
+		case LevelSaveOver::ReplaceLeftFiles: return "the level file could not be replaced, and nothing was deleted";
+		case LevelSaveOver::Closing: return "the editor is closing on purpose, and nothing is saved on the way out";
 		}
 
 		return "not saved";
 	}
 
+	static LevelSaveOver SaveOver(OpenLevelFile *open, char const *targetPath, bool keepTheOneBefore, std::string *backupPath, std::string *why, SaveSteps *steps);
+
+	void LevelSave_RefuseWhile(bool (*closing)())
+	{
+		refuseWhile = closing;
+	}
+
 	LevelSaveOver LevelSave_Over(OpenLevelFile *open, char const *targetPath, bool keepTheOneBefore, std::string *backupPath, std::string *why)
 	{
+		if (RefusedForAClose(why))
+		{
+			if (backupPath)
+			{
+				backupPath->clear();
+			}
+
+			return LevelSaveOver::Closing;
+		}
+
 		std::string ignored;
+		SaveSteps steps;
 
 		why = why ? why : &ignored;
 
+		try
+		{
+			return SaveOver(open, targetPath, keepTheOneBefore, backupPath, why, &steps);
+		}
+		catch (std::bad_alloc const &)
+		{
+			if (steps.inPlace)
+			{
+				throw;   // the save was made: never called refused (the editor's catch closes it on purpose)
+			}
+
+			return RefusedForMemory(steps, backupPath, why);
+		}
+	}
+
+	static LevelSaveOver SaveOver(OpenLevelFile *open, char const *targetPath, bool keepTheOneBefore, std::string *backupPath, std::string *why, SaveSteps *steps)
+	{
 		if (backupPath)
 		{
 			backupPath->clear();
@@ -226,10 +431,24 @@ namespace host
 			return mayWrite;
 		}
 
-		// 1. the temporary file, in the target's own folder (so the last step is a rename on one disk)
+		// 1. the temporary file, in the target's own folder (so the last step is a rename on one disk). A "<file>.saving" already there is an earlier save's, and can be
+		// the only copy of an edit: a refusal that left files (ReplaceLeftFiles) names it for the mapper to keep. It is deleted only when the level file is there AND as this
+		// editor last left it (the level stands for it, so step 0 found it byte for byte as it was opened or last saved). Otherwise nothing is written, and the words name it
 		std::string const temporary = target + ".saving";
 
+		if (IsThere(temporary) && !(exists && open->StandsFor(target.c_str())))
+		{
+			*why = "a file an earlier save left is in the way, and it may be the only copy of an edit, so nothing is written (the level file is as it is; keep that file under "
+			       "another name, or delete it, first): " + temporary;
+			return LevelSaveOver::ReplaceFailed;
+		}
+
+		// the file the level will stand for once the save is made, made ready now: nothing may ask for memory after the target is replaced (level_file.h). False (the
+		// path can't be made whole) leaves the level standing for no file after the save, as before
+		open->ReadyToStandFor(target.c_str());
+
 		DeleteFileA(temporary.c_str());
+		NoteTemporary(steps, temporary);
 
 		// the Windows error said with the refusal is the save's own: the delete above leaves "file not found" (2) when there was no ".saving", and a refusal that sets
 		// none (the level not held paired, the loader refusing the image) would carry it (Frost 11-17)
@@ -239,19 +458,20 @@ namespace host
 
 		if (written != LevelSaveResult::Saved)
 		{
-			*why = Reason(written == LevelSaveResult::NothingOpen ? "the level could not be written (the level held is not paired with its bytes)" :
+			*why = written == LevelSaveResult::FileTransformRefused ? "not saved: " + open->FileTransformWords() :   // the storage cube (avpx_cage.h)
+			       Reason(written == LevelSaveResult::NothingOpen ? "the level could not be written (the level held is not paired with its bytes)" :
 			              written == LevelSaveResult::GameWouldRefuse ? "the level could not be written (the game's loader refused it)" :
 			              "the level could not be written", temporary);
 			DeleteFileA(temporary.c_str());
 			return LevelSaveOver::WriteFailed;
 		}
 
-		LevelSaveOver const placed = PutInPlace(target, temporary, exists, keepTheOneBefore, asItWas, backupPath, why);
+		LevelSaveOver const placed = PutInPlace(target, temporary, exists, keepTheOneBefore, asItWas, backupPath, why, steps);
 
-		// from now on the level stands for the file saved over, not for the temporary name SaveAs was given (level_file.h, NowStandsFor)
+		// from now on the level stands for the file saved over, not for the temporary name SaveAs was given (level_file.h, NowStandsForTheReady)
 		if (placed == LevelSaveOver::Saved)
 		{
-			open->NowStandsFor(target.c_str());
+			open->NowStandsForTheReady();
 		}
 
 		return placed;
@@ -450,15 +670,47 @@ namespace host
 	{
 		// LevelSave_ViewCopy's and LevelSave_ViewEveryObjectCopy's write: the working bytes built (with every placed object in every game when everyObject, *changed saying how
 		// many objects' flags that changed), then the temporary file, read-back and put in place, with no .bak
+		LevelSaveOver WriteTheViewsBytesUnguarded(OpenLevelFile *open, char const *targetPath, bool everyObject, size_t *changed, std::string *why, SaveSteps *steps);
+
+		// Running out of memory before the copy's file is replaced refuses it, its own ".saving" deleted (SaveSteps, above): the view shows what it showed before
 		LevelSaveOver WriteTheViewsBytes(OpenLevelFile *open, char const *targetPath, bool everyObject, size_t *changed, std::string *why)
 		{
+			if (RefusedForAClose(why))
+			{
+				if (changed)
+				{
+					*changed = 0;
+				}
+
+				return LevelSaveOver::Closing;
+			}
+
 			std::string ignored;
 			size_t none = 0;
+			SaveSteps steps;
 
 			why = why ? why : &ignored;
 			changed = changed ? changed : &none;
 			*changed = 0;
 
+			try
+			{
+				return WriteTheViewsBytesUnguarded(open, targetPath, everyObject, changed, why, &steps);
+			}
+			catch (std::bad_alloc const &)
+			{
+				if (steps.inPlace)
+				{
+					throw;   // the copy was written: never called refused
+				}
+
+				*changed = 0;
+				return RefusedForMemory(steps, nullptr, why);
+			}
+		}
+
+		LevelSaveOver WriteTheViewsBytesUnguarded(OpenLevelFile *open, char const *targetPath, bool everyObject, size_t *changed, std::string *why, SaveSteps *steps)
+		{
 			std::string const target = targetPath ? targetPath : "";
 			bool exists = false;
 			LevelSaveOver const usable = TargetIsUsable(open, target, &exists, why);
@@ -482,6 +734,7 @@ namespace host
 			std::vector<char> bytes;
 
 			DeleteFileA(temporary.c_str());
+			NoteTemporary(steps, temporary);
 
 			if (!open->BuildLevel(bytes) || bytes.empty())
 			{
@@ -511,7 +764,7 @@ namespace host
 				return LevelSaveOver::WriteFailed;
 			}
 
-			return PutInPlace(target, temporary, exists, false, asItWas, nullptr, why);
+			return PutInPlace(target, temporary, exists, false, asItWas, nullptr, why, steps);
 		}
 	}
 
@@ -561,21 +814,38 @@ namespace host
 		std::string const key = SittingKey(targetPath);
 		bool const first = saved.count(key) == 0;
 		std::string written;
+
+		// What the sitting keeps of a save is made BEFORE it (2026-12-12, Tao 1): after a save that was made nothing may ask for memory. A sitting that missed one would
+		// take the file's next save for its first, and replace the .bak of the level as it was opened. The set's entries are made here and moved in after (a node
+		// moved from one set to another is not made again), and the .bak's name is swapped in
+		std::set<std::string> savedEntry{ key };
+		std::set<std::string> keptEntry{ key };
+		std::string backup = std::string(targetPath ? targetPath : "") + ".bak";
 		LevelSaveOver const result = LevelSave_Over(open, targetPath, first, &written, why);
 
 		if (result == LevelSaveOver::Saved)
 		{
-			saved.insert(key);
+			saved.insert(savedEntry.extract(savedEntry.begin()));
 
-			if (first && !written.empty())
+			// kept only when the file that was there IS the .bak now: if its rename failed it is "<file>.bak.saving" (written names it), and a later save names no .bak
+			if (first && written == backup)
 			{
-				kept.insert(key);
+				kept.insert(keptEntry.extract(keptEntry.begin()));
 			}
 		}
 
 		if (backupPath)
 		{
-			*backupPath = result == LevelSaveOver::Saved && kept.count(key) ? std::string(targetPath) + ".bak" : std::string();
+			backupPath->clear();
+
+			if (result == LevelSaveOver::Saved && first)
+			{
+				backupPath->swap(written);   // the first save's own: the .bak, "<file>.bak.saving", or none
+			}
+			else if (result == LevelSaveOver::Saved && kept.count(key))
+			{
+				backupPath->swap(backup);
+			}
 		}
 
 		return result;

@@ -1,0 +1,38 @@
+# PROOF (2026-12-14): A NEW STAR SYSTEM RUNS IN REAL TIME, 1 SECOND A SECOND, IN SKY MAP, LIGHT SOURCING AND THE GAME. Reported that day, relayed:
+# "Also, when I go to light placement and in game the system is not running 1 sec per sec, it's much faster". A new system was given a pace of
+# 60000 real milliseconds a system hour (a real minute an hour: 60 times real time; src/host/star_edit.cpp kNewPace), and Light Sourcing and the
+# game run the system's clock at its pace (avpx star_system.h ClockAt). Now a new system's pace is 3600000, real time.
+# The scene makes a system on the stock Sulaco (Sky Map: a planet added to the draft writes the system), leaves Sky Map and opens Light
+# Sourcing: some 20 real seconds after the system was made, its clock still reads 0 hundredths of an hour (at the old pace, over 15 by then).
+# RED on exe-cache/650822af.exe (the dev head): the clock at 19 hundredths (18 to 22 in earlier tries). GREEN on the fix.
+# changes-data
+#ini ShapeFolder={datadir}/shape_rifs
+make-level node -e "const fs=require('fs'),p=require('path');const [d,s]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'shape_rifs'),{recursive:true});fs.copyFileSync(p.join(s,'Sulaco.rif'),p.join(d,'shape_rifs','Sulaco.rif'));fs.mkdirSync(p.join(d,'graphics','Custom','Sulaco'),{recursive:true});fs.copyFileSync(p.join(s,'graphics','Custom','Sulaco','Sulaco.RIM'),p.join(d,'graphics','Custom','Sulaco','Sulaco.RIM'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/shapes-sulaco
+start-args sulaco -at 0 0 0 0 0
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field starproof draft: NEW SYSTEM: 1 bodies
+# a planet: the system is written into the level, with a new system's pace
+click-win 300 640 right
+wait 300
+click-popup 2
+wait 1500
+state
+expect-status PLANET 2 added
+expect-field-has starproof NEW SYSTEM: 2 bodies
+# the clock in Light Sourcing, the system running at its own pace (left with No: nothing saved)
+click-bar Mode > Exit
+wait 1500
+expect-dialog Save changes?
+click-button No
+wait 2500
+click-bar Mode > Light Sourcing
+wait 5000
+state
+expect-screen Light Sourcing (with Doors)
+expect-field-has starproof clock 0,

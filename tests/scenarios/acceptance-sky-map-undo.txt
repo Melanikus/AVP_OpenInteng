@@ -1,0 +1,45 @@
+# CTRL+Z TAKES BACK THE LAST SKY MAP CHANGE (added 2026-12-12; the team's bug 2 of that day's Sky Map list: "Ctrl+Z after a kept body drag changes
+# nothing", while Ctrl+Z after a gizmo's move on the other screens takes the move back). One step, as the gizmos' Ctrl+Z: the change before it
+# isn't taken back, and a second Ctrl+Z says there is nothing to take back. On the binary map (BinaryColonyRoof.rif, sha256 48d98632..., a frozen
+# copy), from proof-sky-map-handles's camera and held clock: body 2, the planet round the pair, selected at the start, 9000 its start angle.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+# nothing is selected at open (9fd886f8): THE GIANT by a double click (one aims the ground view, 39603d59)
+click-win 503 204 twice
+wait 600
+state
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+# THE PATH THE BUG WAS FOUND ON: the planet dragged along its orbit to its far end (start 18000), then Ctrl+Z: it starts at 9000 again
+drag-gizmo orbit body -178 178
+state
+expect-status Sky Map: body dragged
+expect-number skybody start 17950 18050
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+# one step only: a second Ctrl+Z has nothing to take back, and changes nothing
+chord Ctrl Z
+wait 600
+state
+expect-status Sky Map: nothing to take back
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0
+# A GRIP: the periapsis pulled in (the orbit stretched), then Ctrl+Z: a circle again
+drag-gizmo orbit periapsis -60 0
+state
+expect-status Sky Map: periapsis dragged
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-has skybody 2 start 9000 mean 9000 periapsis 2192300 apoapsis 2192300 node 0 tilt 0

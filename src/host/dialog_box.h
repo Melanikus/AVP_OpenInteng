@@ -164,7 +164,8 @@ namespace host
 	public:
 		// The text, the screen's place and size (the window goes in its middle), the width of a text (the editor's own letters). Text takes up to three fields (labels and first contents).
 		void OpenMessage(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
-		void OpenConfirm(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
+		// noWords: the second button's words, inteng's "No", or "Cancel" where a question is asked that way (it answers the same: kDialogNo)
+		void OpenConfirm(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, std::string const &noWords = "No");
 		void OpenText(std::string const &text, std::vector<DialogField> const &fields, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
 		void OpenForm(DialogFormSpec const &spec, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
 		void Close();
@@ -178,6 +179,18 @@ namespace host
 		std::vector<DialogButton> const &Buttons() const { return buttons; }
 		std::vector<DialogField> const &Fields() const { return fields; }
 		std::vector<DialogWidget> const &Widgets() const { return widgets; }   // a form's parts, in the screen's pixels
+
+		// A form's LABEL given other words while the form is open (a clock that keeps time in its window: sky_clock_window.h); nothing else of a part changes
+		bool SetLabelText(size_t index, std::string const &words)
+		{
+			if (index >= widgets.size() || widgets[index].type != DialogWidgetType::Label)
+			{
+				return false;
+			}
+
+			widgets[index].text = words;
+			return true;
+		}
 		std::string const &Title() const { return title; }
 		size_t Focus() const { return focus; }
 		bool FocusWhole() const { return focusWhole; }   // the form's edit in focus has its words taken whole (DialogWidget::takeWhole), none typed since

@@ -18,11 +18,11 @@ wait 400
 
 item 0x32
 expect-field-has picker open
-wait-field picker drawn 22 20000
+wait-field picker drawn 25 20000
 picture 1
 
-# the empty file has no tile, and is named on the state line; the note says how many
-expect-field-has picker count 23
+# the empty file has no tile, and is named on the state line; the note says how many (26 with the Predator's 3 pick-ups, AvP #430)
+expect-field-has picker count 26
 expect-field-not-has pickertiles pulam_empty
 expect-field pickerleftout pulam_empty
 expect-field-has pickernotes 1 file left out
