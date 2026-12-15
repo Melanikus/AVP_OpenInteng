@@ -32,4 +32,19 @@ namespace host
 
 	// Hundredths of a system hour as the status line says the clock: "114.91" (whole hours, then always two figures)
 	std::string StarStart_HourWords(int64_t hundredths);
+
+	// THE SYSTEM'S PACE (added 2026-12-14, Sky > Pace of the system...): how fast the whole system's clock runs. The record keeps it as real
+	// milliseconds a system hour (kPaceAt; the reader takes 10 to 3,600,000, which is real time); a person reads it as times real time: 3,600,000
+	// is 1 (one second a second), 60,000 is 60. Put as the start is, by the game's check: in the record's own bytes, read back by the game's reader
+	bool StarPace_Put(std::vector<char> *record, int pace, StarSystem::System *after, std::string *why);
+
+	// The pace as times real time, to the nearest hundredth, its decimals only where it has them: "1", "60", "52941.18"
+	std::string StarPace_Shown(int pace);
+
+	// The pace in words: "real time, 1 second a second" (3,600,000 exactly) or "60 times real time"
+	std::string StarPace_Words(int pace);
+
+	// THE PACE TYPED (Tao 3, a mapper's typing), as times real time: digits, then at most 2 decimals after a point, 1 to 360,000; anything else is
+	// false. *pace: the real milliseconds a system hour nearest to it, always in the reader's 10 to 3,600,000
+	bool StarPace_Read(std::string const &text, int *pace);
 }

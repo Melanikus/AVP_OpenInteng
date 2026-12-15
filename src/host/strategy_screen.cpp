@@ -56,6 +56,7 @@
 #include "strategy_mode.h"
 #include "avpx_rain.h"
 #include "strategy_views.h"
+#include "object_key.h"   // ObjectKey_MayGoInAFile, kObjectKeyNotInAFile: an editor key never goes into a file
 #include "strategy_forms.h"
 #include "state_line.h"   // the harness's strategyform field (EDIT STRATEGY AS A FORM)
 #include "fmv_files.h"
@@ -402,13 +403,27 @@ void MultiNextPage()
 	multiPage = StrategyOfObject(strategyEditId, &kind, &bytes) && host::StrategyView_MultiTargets(bytes, &targets) && (int64_t)(multiPage + 1) * 15 < (int64_t)targets.size() ? multiPage + 1 : 0;
 }
 
+// AN EDITOR KEY NEVER GOES INTO A FILE (object_key.h; added 2026-12-14 for the AvP port): a writer of IDs refused one (why, its words), and the status line says so
+static void SayKeyRefused(char const *why)
+{
+	if (why)
+	{
+		static std::string said;
+
+		said = std::string("Edit Strategy: ") + why;
+		statusWords.Say(said.c_str(), StatusSayer::StrategyView);
+	}
+}
+
 // a Multiple Target Switch's targets written back (StrategyView_MultiWith: the count and the list, the links / pad / flags after them kept); the view draws them again
 static bool MultiWrite(uint8_t const *subject, std::vector<uint8_t> const &payload, std::vector<host::MultiTarget> const &targets)
 {
 	std::vector<uint8_t> bytes;
+	char const *why = nullptr;
 
-	if (!host::StrategyView_MultiWith(payload, targets, &bytes) || !LevelObjects_OpenForEdit())
+	if (!host::StrategyView_MultiWith(payload, targets, &bytes, &why) || !LevelObjects_OpenForEdit())
 	{
+		SayKeyRefused(why);
 		return false;
 	}
 
@@ -1284,6 +1299,13 @@ static bool StrategyFieldSetObject(uint8_t const *id, int32_t kind, char const *
 	uint8_t none[8] = { 0 };
 	uint8_t const *const put = target ? target : none;
 
+	// never an editor key into a file (object_key.h): field_edit.cpp refuses it too; the words are said here (added 2026-12-14 for the AvP port)
+	if (!host::ObjectKey_MayGoInAFile(put))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
+		return false;
+	}
+
 	edit.field = field;
 	edit.what = host::EditWhat::Object;
 	memcpy(&edit.first, put, 4);
@@ -1397,26 +1419,18 @@ static bool LiftPartsOf(std::vector<uint8_t> const &payload, LiftParts *parts)
 	return true;
 }
 
-// The payload with these positions in place of its own, everything else as it was
-static bool LiftWithPositions(std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &positions, std::vector<uint8_t> *out)
+// The payload with these positions in place of its own, everything else as it was: the lift's lists checked (LiftPartsOf), then StrategyView_LiftWith, which refuses an
+// editor key (object_key.h; *why says so)
+static bool LiftWithPositions(std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &positions, std::vector<uint8_t> *out, char const **why = nullptr)
 {
 	LiftParts parts;
 
-	if (!LiftPartsOf(payload, &parts) || positions.size() > 4096)
+	if (why)
 	{
-		return false;
+		*why = nullptr;
 	}
 
-	out->assign(payload.begin(), payload.begin() + 24);
-	StrategyPut32(out, 20, (int32_t)positions.size());
-
-	for (std::array<uint8_t, 8> const &one : positions)
-	{
-		out->insert(out->end(), one.begin(), one.end());
-	}
-
-	out->insert(out->end(), payload.begin() + (std::ptrdiff_t)parts.tail, payload.end());
-	return true;
+	return LiftPartsOf(payload, &parts) && host::StrategyView_LiftWith(payload, parts.tail, positions, out, why);
 }
 
 // FUN_0052bcf0: a lift's Floor = how many of these positions' objects lie before the lift's own object in the order y, then z, then x (RBOBJECT +0x48, +0x4c, +0x44: the place, with inteng's 50-byte
@@ -1471,6 +1485,13 @@ static void LiftMakeAgree(uint8_t const *subject)
 	StrategyViewApply(subject, 51, "Floor", (double)LiftFloorOf(subject, me.positions));   // 0x52ba07
 
 	uint32_t const myFlags = (uint32_t)StrategyGet32(mine, me.tail + 24);
+
+	// the lift's own ID goes into each of its positions' lists (below): never an editor key (object_key.h; added 2026-12-14 for the AvP port)
+	if (!host::ObjectKey_MayGoInAFile(subject))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
+		return;
+	}
 
 	for (size_t i = 0; i < me.positions.size(); i++)
 	{
@@ -1597,11 +1618,13 @@ void LiftPositionsEnd()
 	int32_t kind = 0;
 	std::vector<uint8_t> payload, bytes;
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	char const *why = nullptr;
 
-	if (!open || !StrategyOfObject(subject, &kind, &payload) || kind != 51 || !LiftWithPositions(payload, kept, &bytes) ||
+	if (!open || !StrategyOfObject(subject, &kind, &payload) || kind != 51 || !LiftWithPositions(payload, kept, &bytes, &why) ||
 	    WriteStrategyBytes(open, subject, bytes) != host::ObjectEditResult::Done)
 	{
 		statusWords.Say("Edit Strategy: the lift's positions could not be written", StatusSayer::StrategyView);   // (ours: a lift whose bytes do not hold their lists, or a store that refused)
+		SayKeyRefused(why);   // an editor key among them: said instead
 		return;
 	}
 
@@ -1774,6 +1797,13 @@ static void LiftSwitchPicked(uint8_t const *subject, int32_t kind, char const *f
 
 	if (!open || !picked || StrategyObjectIsVirtual(picked) || !StrategyObjectInLevel(picked))
 	{
+		return;
+	}
+
+	// the lift's field gets the picked switch's ID, and the switch the lift's (below): never an editor key (object_key.h; added 2026-12-14 for the AvP port)
+	if (!host::ObjectKey_MayGoInAFile(subject) || !host::ObjectKey_MayGoInAFile(picked))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
 		return;
 	}
 
@@ -2207,9 +2237,15 @@ void MissionTargetsEnd()
 		}
 	}
 
-	if (host::StrategyView_WithMissionTargets(payload, now, &bytes) && LevelObjects_OpenForEdit())
+	char const *why = nullptr;
+
+	if (host::StrategyView_WithMissionTargets(payload, now, &bytes, &why) && LevelObjects_OpenForEdit())
 	{
 		WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes);
+	}
+	else
+	{
+		SayKeyRefused(why);
 	}
 
 	// one message box for each object taken out (FUN_00474030, Ok)
@@ -2241,9 +2277,15 @@ void MissionToggleUnderPointer(int32_t bit)
 
 	targets[index].word ^= bit;
 
-	if (host::StrategyView_WithMissionTargets(payload, targets, &bytes) && LevelObjects_OpenForEdit())
+	char const *why = nullptr;
+
+	if (host::StrategyView_WithMissionTargets(payload, targets, &bytes, &why) && LevelObjects_OpenForEdit())
 	{
 		WriteStrategyBytes(LevelObjects_OpenForEdit(), strategyEditId, bytes);
+	}
+	else
+	{
+		SayKeyRefused(why);
 	}
 }
 
@@ -2251,9 +2293,11 @@ void MissionToggleUnderPointer(int32_t bit)
 static bool TrackWrite(uint8_t const *subject, std::vector<uint8_t> const &payload, std::vector<host::TrackEffect> const &effects)
 {
 	std::vector<uint8_t> bytes;
+	char const *why = nullptr;
 
-	if (!host::StrategyView_TrackWith(payload, effects, &bytes) || !LevelObjects_OpenForEdit())
+	if (!host::StrategyView_TrackWith(payload, effects, &bytes, &why) || !LevelObjects_OpenForEdit())
 	{
+		SayKeyRefused(why);
 		return false;
 	}
 
@@ -2947,7 +2991,15 @@ void StrategyPickEnd()
 	uint8_t before[8] = { 0 };
 	bool const hadOne = host::StrategyView_FieldObject(kind, payload, field.c_str(), before);
 
-	if (row == host::kPickTarget)
+	// NEVER AN EDITOR KEY INTO A FILE (object_key.h; added 2026-12-14 for the AvP port): every row writes the picked object's ID into the view's strategy, and the pairs
+	// (a switch door, a teleport, a lift's switches) the view's own ID into the picked one's; with either an editor key, the pick writes nothing at all and says why
+	bool const writesOwn = row == host::kPickSwitchDoor || row == host::kPickTeleport || row == host::kPickLiftCall || row == host::kPickLiftFloor;
+
+	if ((have && !host::ObjectKey_MayGoInAFile(picked)) || (have && writesOwn && !host::ObjectKey_MayGoInAFile(subject)))
+	{
+		SayKeyRefused(host::kObjectKeyNotInAFile);
+	}
+	else if (row == host::kPickTarget)
 	{
 		// FUN_00531160 / FUN_00531b70 / FUN_005353c0: the target = the picked object's ID or the null ID; changed -> the request = 1 (on, no extra data)
 		StrategyFieldSetObject(subject, kind, field.c_str(), have ? picked : nullptr);
@@ -4196,7 +4248,7 @@ static std::string RainLeftWords(size_t notRead)
 
 // THE PICKED MODULES AvPx CAN RAIN IN (added 2026-12-12 for the AvP port): host::RainModule_OfObject's, a module with the module flag and a name a record
 // holds. A picked room with no module flag may share its number with one that has it, and is never ticked nor unticked: it says so instead
-static char const kRainRoomWords[] = "AvPx rains only in a module with the module flag (and a name of 1 to 63 plain letters)";
+static char const kRainRoomWords[] = "AvPx rains only in a module with the module flag (on a shape of the level's own, not an imported one, and with a name of 1 to 63 plain letters)";
 
 static size_t RainRoomsPicked(std::vector<uint8_t> const &ids)
 {
@@ -4211,6 +4263,10 @@ static size_t RainRoomsPicked(std::vector<uint8_t> const &ids)
 
 	return rooms;
 }
+
+// The rain's words end with the save of the screen they are said on: the rain is set on Strategy Data alone (Sky Map's Rain menu is gone since
+// 2026-12-12), whose bar has Save > Save
+static char const kRainSaveWords[] = " (kept in the editor's bytes until Save > Save)";
 
 void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const &asked, bool everyRoom)
 {
@@ -4239,12 +4295,18 @@ void RainFlagSet(std::vector<uint8_t> const &ids, bool add, host::RainAsk const 
 
 	size_t const picked = ids.size() / host::kSelectionIdBytes;
 	size_t const rooms = RainRoomsPicked(ids);
+	// Every room picks only rooms, so the ones it left are counted in the level: module flags AvPx never rains in (an imported shape, a name too long).
+	// Their words give the shape first: "left with the module flag" followed by "rains only with the module flag" read as a contradiction (a review's note, 12-14)
+	static char const kRainFlaggedLeftWords[] = "the game makes no room of a module on an imported shape, only on a shape of the level's own, so AvPx never rains there "
+		"(nor in a module whose name isn't 1 to 63 plain letters)";
+	size_t const flaggedLeft = everyRoom ? host::RainModules_FlaggedLeft(open) : 0;
 	std::string const notRooms = picked > rooms ? "; " + std::to_string((unsigned long long)(picked - rooms)) + " picked module(s) left as they are: " + kRainRoomWords :
+		flaggedLeft > 0 ? "; " + std::to_string((unsigned long long)flaggedLeft) + " module(s) with the module flag left as they are: " + kRainFlaggedLeftWords :
 		std::string();
 
 	strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)rooms) +
 		(everyRoom ? " room(s) changed" : " picked module(s) changed") + (add ? ", " + host::RainIntensity_Words(asked.intensity) + " drops per 100 square metres, wind: " +
-		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + notRooms + " (kept in the editor's bytes until Save a copy)";
+		host::RainWind_Words(asked.windDirection, asked.windLean) : std::string()) + RainLeftWords(notRead) + notRooms + kRainSaveWords;
 	statusWords = strategyWords.c_str();
 }
 
@@ -4404,7 +4466,7 @@ void RainWindEveryRoomAsk(std::vector<std::string> const &typedAgain)
 		}
 
 		strategyWords = "Module flags, Rain (AvPx): " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)rooms) +
-			" rain room(s) changed, wind: " + host::RainWind_Words(windDirection, windLean) + RainLeftWords(notRead) + " (kept in the editor's bytes until Save a copy)";
+			" rain room(s) changed, wind: " + host::RainWind_Words(windDirection, windLean) + RainLeftWords(notRead) + kRainSaveWords;
 		statusWords = strategyWords.c_str();
 	});
 }
@@ -4863,7 +4925,7 @@ void StrategyModeCommand(int32_t command)
 	{
 		if (!open || PickedModuleIdBytes().empty())
 		{
-			statusWords = "Message: pick modules first (click, Shift+click for more)";
+			statusWords = "Message: pick modules first (click, Shift+click takes one out)";
 			return;
 		}
 
@@ -4974,7 +5036,7 @@ void StrategyModeCommand(int32_t command)
 		}
 
 		LoadTheObjectListAgain();
-		strategyWords = "Module flags: " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + " picked module(s) changed (kept in the editor's bytes until Save a copy)";
+		strategyWords = "Module flags: " + std::to_string((unsigned long long)changed) + " of " + std::to_string((unsigned long long)(ids.size() / host::kSelectionIdBytes)) + " picked module(s) changed (kept in the editor's bytes until Save > Save)";
 		statusWords = strategyWords.c_str();
 		return;
 	}
@@ -5072,7 +5134,7 @@ void RunStrategyDelete(std::string const &typed)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 		return;
 	}
 
@@ -5089,7 +5151,7 @@ void RunStrategyDelete(std::string const &typed)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 		return;
 	}
 
@@ -5106,7 +5168,7 @@ void RunStrategyDelete(std::string const &typed)
 		}
 
 		LoadTheObjectListAgain();
-		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+		statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 		return;
 	}
 
@@ -5120,7 +5182,7 @@ void RunStrategyDelete(std::string const &typed)
 	}
 
 	LoadTheObjectListAgain();
-	statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save a copy)";
+	statusWords = "The object's strategy is deleted (kept in the editor's bytes until Save > Save)";
 }
 
 // ==== EDIT STRATEGY AS A FORM (strategy_forms.h; the owner, 2026-11-24: "no more text that can be clicked, our pretty drop downs like we have across the rest of inteng that saves the new
@@ -5493,15 +5555,28 @@ static bool FormListWrite(host::StrategyFormRow const &row, uint8_t const *subje
 			positions.push_back(entry.id);
 		}
 
-		if (!LevelObjects_OpenForEdit() || !LiftWithPositions(payload, positions, &bytes) || WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) != host::ObjectEditResult::Done)
+		char const *why = nullptr;
+
+		if (!LevelObjects_OpenForEdit() || !LiftWithPositions(payload, positions, &bytes, &why) || WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) != host::ObjectEditResult::Done)
 		{
 			statusWords.Say("Edit Strategy: the lift's positions could not be written", StatusSayer::StrategyView);   // (ours, as LiftPositionsEnd says it)
+			SayKeyRefused(why);   // an editor key among them: said instead
 			return false;
 		}
 
 		formLiftAgreeAsk = !positions.empty();
 		memcpy(formLiftAgreeLift.data(), subject, 8);
 		return true;
+	}
+
+	// the list's writers refuse an editor key themselves (strategy_views.h); the words for it are said here, where the form's write is asked for
+	for (host::StrategyFormEntry const &entry : entries)
+	{
+		if (!host::ObjectKey_MayGoInAFile(entry.id.data()))
+		{
+			SayKeyRefused(host::kObjectKeyNotInAFile);
+			return false;
+		}
 	}
 
 	if (!row.writeList || !row.writeList(payload, entries, &bytes) || !LevelObjects_OpenForEdit())

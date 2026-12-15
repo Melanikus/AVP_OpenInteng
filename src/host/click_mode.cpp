@@ -51,6 +51,8 @@ namespace host
 					return "something the game made, not the level";
 				case PickFound::NumberRefused:
 					return "a module the game doesn't list";
+				case PickFound::IdShared:
+					return "an object whose ID another object has too";
 				case PickFound::Nothing:
 					return "nothing";
 				default:

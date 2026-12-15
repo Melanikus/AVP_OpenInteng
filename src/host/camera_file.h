@@ -12,7 +12,8 @@
 // offset is applied only when a camera file was read, as in inteng (it comes after the file is opened). Slot 10's place at the first frame is not moved by it.
 //
 // NAMED (security fixes, which are the only differences): the file is read from and written to a folder of the editor's own (<the program's folder>\camera\), never beside the mapper's files; the name is the RIFFNAME's
-// last part (after any "/" or "\"), kept to letters, digits and . - _ (anything else becomes _), at most 100 letters; a file that isn't exactly 528 bytes is not read at all.
+// last part (after any "/" or "\"), kept to letters, digits and . - _ (anything else becomes _), at most 100 letters; a file that isn't exactly 528 bytes is not read at all; and (2026-12-12)
+// the file is written over only once its new bytes are whole in a new file beside it, so a write that fails never leaves it short (until then it was emptied first, then written into).
 #pragma once
 
 #include <stdint.h>
@@ -48,7 +49,14 @@ namespace host
 	// form: the file's matrices are inteng's view block +0x38 (VDB_Mat turned over); the slots get the game's (CreateEulerMatrix's own, VDB_Mat for no look)
 	bool CameraFile_Read(std::string const &path, int32_t const offset[3], CameraFileSlot slots[kCameraFileSlots]);
 
-	// Write the eleven slots (the folder is made if it isn't there). True when written.
+	// Write the eleven slots (the folder is made if it isn't there). True when written. False: the file that was there is as it was, and nothing is left beside it
+	// (2026-12-12: the old file is written over only once the new one is whole, camera_file.cpp).
 	// form: the slots' matrices are the game's (as Read gives them); the file gets inteng's +0x38, turned over
 	bool CameraFile_Write(std::string const &folder, std::string const &name, int32_t const offset[3], CameraFileSlot const slots[kCameraFileSlots]);
+
+	// THE WRITE STEP, for tests. The new file's 528 bytes are written by Windows' WriteFile, unless a test gives its own step here, to make the write fail partway as a
+	// full disk would (which no test can make Windows do). The step gets the new file's handle, the bytes and their count, and answers whether all of them were
+	// written. One for the whole program; the editor never sets it (null: Windows' own)
+	using CameraFileWriteStep = bool (*)(void *file, void const *bytes, uint32_t count);
+	CameraFileWriteStep &CameraFile_TestsWrite();
 }

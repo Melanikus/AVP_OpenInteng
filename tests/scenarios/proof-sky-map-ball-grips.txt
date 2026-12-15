@@ -14,20 +14,46 @@ click-bar Mode > Sky Map
 expect-screen Sky Map
 key Home
 wait 1500
-camera -800 0 42000 2048
+# on the true scale (9c2e77fc) the moon is a few pixels from far off, the giant and its other moon on the same spot: 150 from it, the
+# same way as before (looking back toward the middle), a little to one side (the axis grip's swing is not seen dead edge on)
+# THE AXIS FIRST, on the orbit camera (the fly camera below rounds grip places to whole millimetres, and this moon is 1 mm across there):
+# THE GIANT from the dot, near enough that the moons stand apart, then THE MOON, near
+click-win 503 230 twice
+wait 2000
+sky-distance 1500000
+wait 1500
+click-win 467 153 twice
+wait 2000
+sky-distance 20000
+wait 1500
+state
+expect-field starselected 3
+remember-field skybody
+drag-gizmo orbit axis 40 0
+state
+expect-status Sky Map: axis dragged
+expect-field-changed skybody
+picture 3
+chord Ctrl Z
+wait 900
+state
+expect-status Sky Map: the last change taken back
+expect-field-same skybody
+camera -68 -3 30149 2048
 camera-look 0 0
 wait 1500
 state
-expect-field-has starmarks 3 513 256 18
+expect-field-has starmarks 3 475 364
 # THE MOON selected: its grips, the ball's two among them
-click-win 513 256
+click-win 475 364 twice
 wait 800
 state
 expect-field starselected 3
 expect-field-has skyhandles orbit place
 expect-field-has skyhandles orbit axis
 expect-field-has skyhome 3 latitude
-expect-number skygrips least 24 100000
+# 22 and not 24 since the descending node has its own grip (2026-12-14): it stands 23 from the apoapsis grip at this view
+expect-number skygrips least 22 100000
 picture 1
 # THE PLACE EAST OR WEST: dragged across the ball, the longitude and the local time change; Ctrl+Z takes it back
 remember-field skyhome
@@ -65,16 +91,17 @@ expect-field-same insetmarks
 expect-field-has skyhandles orbit parallel
 expect-field-has skyhandles orbit meridian
 # the pointer over each circle (no button held): it is the one a press there takes, drawn yellow
-move-win 553 300
+# the two circles are some 26 pixels round the ball on the true scale: points on each clear of the grips
+move-win 461 384
 expect-field skyhover parallel
-move-win 509 319
+move-win 478 350
 expect-field skyhover meridian
 move-win 900 600
 expect-field skyhover none
 # THE LATITUDE'S CIRCLE: dragged, the longitude (the time of day) changes and the latitude stays; the inset follows while it is held
 remember-field skyhome
 remember-field insetmarks
-drag-gizmo orbit parallel 10 0 hold
+drag-win 461 384 471 384 hold
 expect-field-has skydrag parallel: longitude only: latitude -53,
 expect-field-changed insetmarks
 picture 5
@@ -91,7 +118,7 @@ expect-status Sky Map: the last change taken back
 expect-field-same skyhome
 # THE MERIDIAN: dragged, the latitude changes and the longitude stays
 remember-field skyhome
-drag-gizmo orbit meridian 0 -10 hold
+drag-win 478 350 478 340 hold
 expect-field-has skydrag meridian: latitude only:
 expect-field-has skydrag longitude 141.5,
 picture 6
@@ -107,14 +134,3 @@ state
 expect-status Sky Map: the last change taken back
 expect-field-same skyhome
 # THE AXIS: dragged in its plane, the axis tilt changes; Ctrl+Z takes it back
-remember-field skybody
-drag-gizmo orbit axis 0 40
-state
-expect-status Sky Map: axis dragged
-expect-field-changed skybody
-picture 3
-chord Ctrl Z
-wait 900
-state
-expect-status Sky Map: the last change taken back
-expect-field-same skybody

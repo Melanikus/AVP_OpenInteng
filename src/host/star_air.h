@@ -37,8 +37,9 @@ namespace host
 	// does (the settings form's line starts "Sky Map: "; before 2026-12-12 they said it again inside it)
 	bool StarAir_Set(StarSystem::System *system, int body, int airChoice, std::string const &tintText, std::string *words);
 
-	// THE WIND (a proof, added 2026-12-14; relayed that day: "Add "wind speed" so the texture rotates"): how fast a planet's or a moon's
-	// clouds go round it, east, in km/h. NOT IN THE RECORD: held here while the editor runs, by the body's number, and lost when it closes.
+	// THE WIND (added 2026-12-14; relayed that day: "Add "wind speed" so the texture rotates"): how fast a planet's or a moon's
+	// clouds go round it, east, in km/h. NOT IN THE RECORD: held only while the editor runs, not saved in the level, by the body's number; it goes
+	// when the level does (StarAir_ForgetWinds, below).
 	// A body whose wind was never set has kWindByDefault, every air the same: ours, picked 2026-12-14, a strong jet stream on Earth.
 	// kMostWind is ours too: about Neptune's fastest
 	int const kWindByDefault = 150;
@@ -53,4 +54,30 @@ namespace host
 
 	// Body `body`'s wind set, held to 0 to kMostWind; a body number that is not 0 to StarSystem::kMostBodies - 1 is ignored
 	void StarAir_SetWind(int body, int kmh);
+
+	// Every body's wind back to kWindByDefault. The winds belong to the level that is open, by its bodies' numbers, so they go when the level does
+	// (editor_main.cpp: CloseTheLevel, and OpenTheLevel as a level comes in, which together are every way a level goes or comes in): a wind set on a body
+	// of one level must never be the wind of the same number in the next level opened in the same run
+	void StarAir_ForgetWinds();
+
+	// THE WINDS FOLLOW THEIR BODIES (added 2026-12-14). Sky Map's Remove numbers the bodies after the one taken out again, and Ctrl+Z gives them their
+	// old numbers back; the winds are held by number, so they are moved with them (star_edit.cpp: Keep and StarEdit_TakeBack). Every body's wind, and
+	// whether it was set, as a whole:
+	struct StarAirWinds
+	{
+		int kmh[StarSystem::kMostBodies] = {};
+		bool set[StarSystem::kMostBodies] = {};
+	};
+
+	StarAirWinds StarAir_Winds();
+	void StarAir_PutWinds(StarAirWinds const &winds);
+
+	// A REMOVAL: newNumber[i] is body i's number after it, -1 for a body taken out. Each body kept takes its own wind to its new number; a number no
+	// body has any more has no wind set. A number outside the table is ignored
+	void StarAir_RenumberWinds(std::vector<int> const &newNumber);
+
+	// A REMOVAL TAKEN BACK, with the same newNumber: each body kept takes back the wind it has now under its number after the removal (so one set
+	// since is kept), and each body taken out gets back the wind it had before it (`before`). A body past newNumber's end has no wind set (so taking
+	// back an Add, with newNumber 0 to the old count - 1, drops the new body's wind)
+	void StarAir_UnnumberWinds(std::vector<int> const &newNumber, StarAirWinds const &before);
 }

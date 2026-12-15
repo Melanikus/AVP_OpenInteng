@@ -2443,7 +2443,8 @@ void TextureMapCommand(int32_t command)
 			textureSelectMode = command == 0xf9 ? 0 : command == 0xfa ? 1 : command == 0xfb ? 2 : command == 0xfc ? 3 : command == 0xfd ? 4 : 5;
 			host::PolyEdit_VertexClear(&polyVertices);   // inteng takes the held corners back whenever a selection mode is chosen
 			textureWords = std::string("Texture Map: selecting ") + TextureModeWords(textureSelectMode) +
-				(textureSelectMode == 4 ? " (a left click takes the corner nearest the click of the polygon under it, up to 4 of one shape; Shift takes one out; then Poly edit > Create poly)" :
+				(textureSelectMode == 4 ? " (a left click takes the corner nearest the click of the polygon under it, up to 4 of one shape; Shift takes one out; then Misc > Poly edit: Create poly)" :
+				textureSelectMode == 2 || textureSelectMode == 3 ? " (drag a rectangle with the left button; Shift deselects)" :
 				" (a left click selects, Shift deselects; Ctrl takes the whole object)");
 			statusWords = textureWords.c_str();
 			break;
@@ -2678,7 +2679,7 @@ void TextureMapCommand(int32_t command)
 
 			break;
 		case 0x3:
-			statusWords = "Texture Map: Mode > Texture: the texture window edits the polygon's nodes (Tab opens it)";
+			statusWords = "Texture Map: Mode > Texture: the texture window edits the polygon's nodes (Tab opens it, and Tab again leaves it)";
 			break;
 		case 0x6: case 0x7: case 0x19: case 0x1b:
 			TextureMapEdit(command);
@@ -3313,6 +3314,14 @@ static void BuildThePictureIndex(OpenLevelFile *open)
 		return;
 	}
 
+	// THE CURRENT TEXTURE FOLLOWS ITS OWN PICTURE (added 2026-12-12). textureCurrent is the game's number for the picture, and the game can number the
+	// level's pictures again: leaving Texture Map with a save and coming back loads them again. The number kept could then belong to no picture of the
+	// level's, so Rename and Replace texture refused it, or to another of the level's pictures, so they would have acted on that one with no refusal.
+	// What stays is the picture's place in the level's list (its BMPNAMES entry: entries are only ever added or renamed, by an edit or a save, never
+	// moved). So that place is noted here, from the index as it was, and the current texture's number is found again from the index made below.
+	auto const wasCurrent = pictureIndexOf.find(textureCurrent);
+	int32_t const currentEntry = textureCurrent >= 0 && wasCurrent != pictureIndexOf.end() ? wasCurrent->second : -1;
+
 	pictureIndexOf.clear();
 	pictureIndexConflicts = 0;
 	pictureIndexAmbiguous = 0;
@@ -3414,6 +3423,24 @@ static void BuildThePictureIndex(OpenLevelFile *open)
 		{
 			pictureIndexOf[picture.first] = picture.second;
 			pictureTextureOf[picture.second] = picture.first;
+		}
+	}
+
+	// The current texture's own picture, by the place noted at the top: its number now. When no polygon of the level and no picture imported since
+	// it opened has that place any more, there is no current texture until the mode picks the first picture again (TextureCurrentEnsure, as when
+	// Texture Map starts), and the status line says so.
+	if (currentEntry >= 0)
+	{
+		auto const nowCurrent = pictureTextureOf.find(currentEntry);
+
+		if (nowCurrent != pictureTextureOf.end())
+		{
+			textureCurrent = nowCurrent->second;
+		}
+		else
+		{
+			textureCurrent = -1;
+			statusWords = "Texture Map: the current texture's picture is no longer one the level uses, so the first picture is the current one again; pick another with Next / Prev Texture";
 		}
 	}
 }
@@ -3948,7 +3975,7 @@ bool TextureWindowLoad()
 	}
 
 	memcpy(textureWinId, first.id, 8);
-	pictureIndexOf.clear();   // made again from the items as they are now (a saved copy or an edit may have changed the game's picture numbers)
+	pictureIndexFor = ~0u;   // made again from the items as they are now (a saved copy or an edit may have changed the game's picture numbers), the current texture following its own picture (BuildThePictureIndex)
 	textureWinPolygon = first.polygon;
 	textureWinUv = uv.uv;
 	textureWinCount = uv.uv.cornerCount;
@@ -4013,7 +4040,7 @@ void TextureWindowToggle()
 	textureSubMode = 1;
 	textureWinStart = true;   // FUN_00555dd0 at the entry (0x54d11b; its view 0x555f03-0x555f84): the start view, at the scale kept
 	TextureWindowBars(true);
-	textureWords = "Texture Map: the texture window (1-4 pick a node, arrows move it, Shift 10, Ctrl all; = - scale; Tab leaves)";
+	textureWords = "Texture Map: the texture window (1-4 pick a node, arrows move it, Shift 10; = - scale; Tab leaves)";
 	statusWords = textureWords.c_str();
 }
 
@@ -8955,7 +8982,7 @@ static void TexturePolyVertexClicked(OpenLevelFile *open, uint8_t const *target,
 		}
 	}
 
-	textureWords = std::string("Texture Map: Vertex: ") + host::PolyVertexClickWords(answer) + " (" + std::to_string(polyVertices.count) + " of 4 held; Poly edit > Create poly needs 3 or 4)";
+	textureWords = std::string("Texture Map: Vertex: ") + host::PolyVertexClickWords(answer) + " (" + std::to_string(polyVertices.count) + " of 4 held; Misc > Poly edit: Create poly needs 3 or 4)";
 	statusWords = textureWords.c_str();
 }
 
@@ -8967,7 +8994,7 @@ static void TexturePolyCreate()
 
 	if (textureSelectMode != 4 || polyVertices.count < 3)
 	{
-		statusWords = "Texture Map: Create poly needs Select > Vertex with 3 or 4 corners held (inteng does nothing otherwise)";
+		statusWords = "Texture Map: Create poly needs Selection > Vertex with 3 or 4 corners held (inteng does nothing otherwise)";
 		return;
 	}
 

@@ -13,6 +13,17 @@
 // is written and it gives back 24 (run-shards tries again later); a touch during the run is a FAILED check.
 //    or: drive_scenario.exe --idle-ms: prints "idle <ms>", how long ago the machine was last touched (run-shards asks it during a run); starts nothing
 //
+// TRAPS FOR THE NEXT SCENE WRITER (2026-12-14; each one cost a red run). The scene that hit it is in brackets.
+//   - a camera turn T looks at bearing 360 - T * 360 / 4096: turn 0 is north (+z), 3072 is east (+x, bearing 90), 1024 is west (the looks out of the Sulaco's
+//     front window; proof-sky-glass-over-sun).
+//   - on Sky Map one click turns the ground view to a body and a double click (click-win ... twice, or double-view) selects it, since 2026-12-14
+//     (proof-sky-map-select).
+//   - the test-only fly camera (camera, camera-look) draws the system at its true scale, and a grip's place is rounded to a whole millimetre of the world, where a
+//     small moon is about 1 mm across: a grip drag can stick there. Drag such a grip on the orbit camera instead (proof-sky-map-ball-grips).
+//   - a sweep run from a branch older than dev runs the OLD scene files: before calling a red real, see whether dev's scene has moved on (proof-sky-map-home).
+//   - a full-screen game running on the PC keeps the Direct3D device: the run ends [no-state-line devicelost] within seconds. That is not a result: run it again
+//     when the game is closed (acceptance-sky-type-keeps-width, proof-sky-map-star-edit).
+//
 // THE SCENARIO FILE: one step a line; a line starting with # and an empty line do nothing.
 //   screen <Name>               first: the editor starts on that screen's bar (-screen), as the Screens menu names it ("Waypoint", "Module Linking", "Path")
 //   level <a .rif path>         the level the editor's settings open (for verify's {orig}): only its NAME is written, as Level=, so the editor opens its data folder's avp_rifs/<name>.rif;
@@ -35,6 +46,7 @@
 //   state                       asks the editor's state line again and prints it (every item, click and save asks for it too)
 //   select-row <n> [add]        selects the n-th row of the object list (as a click on it does); with add it joins the selection
 //   select-rows <n> <n> ...     the first row is selected, the others join (several objects selected, as Shift+clicks do)
+//   click-mark <body> [right] [twice]   a click on that body where the state line's starmarks say it is drawn (Sky Map)
 //   click-win <x> <y> [right] [shift] [twice]   a click at a place in the editor window's client pixels
 //   click-tile <name> [twice]   a click in the middle of the placement picker's tile of that shape (the state line's pickerboxes); twice: again after 400 ms (select, then place);
 //                               a tile not on the screen is paged to first by the picker's scroll bar (pickerscroll's "below")
@@ -67,6 +79,10 @@
 //   face-light <n>              Light Sourcing: selects light n (counting from 1) and turns the camera on the spot to face it (kHarnessFaceLight)
 //   repeat <most> <key> <hold ms> <status_words> | <step> | <step>   the steps, again with the key held between, until the status holds the words (_ is a space): picks that depend on the camera
 //   wait <milliseconds>; wait-status <most milliseconds> <words>: the state asked every half second until the status line holds the words (FAILED if it never does in that time)
+//   settle <milliseconds>       a click's wait after its button is let go, before the state is asked, from now on at most this (0 to 600; 600 or 300 until then).
+//                               For TIMED runs: a step's work is done while the harness waits, so a step quicker than the wait reads as one frame; with
+//                               settle 0 the state asked at once is answered when the work is done (expect-last-answer-within prints how long that was);
+//                               release-gizmo's wait after letting go is shortened the same way
 //   picture <n>                 a picture now (1 to 999); the automatic ones are numbered from 101
 //   expect-pixels-changed <screen|panels|picture> <x> <y> <w> <h> [share]   the newest picture against the one before: at least that share
 //                               (default 0.05) of the box changed (a dialog appeared, a gun moved); expect-pixels-same ... [share]: at most
@@ -80,7 +96,9 @@
 //                               wait-status (moving_wait.h: a wait that follows the run)
 //   A DEAD EDITOR (editor_ended.h): when the editor's process has ended, or its log (<its folder>settings\avp_log.txt) has a crash line written since
 //                               the harness started it, every wait fails AT ONCE, as CRASHED or ENDED, quoting the log's crash lines and the exit code; and
-//                               whatever the step, the scenario stops after it, saying so (kill-editor's end is on purpose: verify steps still run after it)
+//                               whatever the step, the scenario stops after it, saying so (kill-editor's end is on purpose: verify steps still run after it).
+//                               An editor stopped by a lost Direct3D device (a program in full screen held the screen) is NOT A RESULT (added 2026-12-14):
+//                               the run's last line says so in the log's words instead of SOME CHECKS FAILED, and its exit code is 3, never 0 or 1
 //   app-active <0|1>            the editor's window is told the program lost (0) or got (1) the focus, as Windows tells it on an Alt+Tab (WM_ACTIVATEAPP: Link with AVP reads it)
 //   kill-editor                 the editor is ended at once, as a crash or Task Manager ends it (TerminateProcess): nothing it does when it closes happens; only verify steps make sense after it
 //   expect-pixels-changed-since <n> <kind> <x> <y> <w> <h> [share]   the same, the newest picture against picture n (one taken with picture <n>),
@@ -269,8 +287,11 @@ struct Scenario
 	int heldX = 0, heldY = 0;
 	bool heldShift = false;
 	ULONGLONG lastAnswerMs = 0;       // how long the last state ask waited for its answer (AskState): a stuck editor answers late (expect-last-answer-within)
+	DWORD clickSettle = 600;          // the most a click waits after its button is let go (settle <ms>; ClickWindow): 600, the longest any click waits, until a scenario says
 	std::wstring logPath;             // the editor's log: <its folder>settings\avp_log.txt (editor_main.cpp: its save folder is its own folder's settings\)
 	uint64_t logRead = 0;             // how much of that log was there before this editor started, then how much the harness has read
+	size_t logMark = 0;               // remember-log's place in it
+	uint64_t logFile = 0;             // which file that was (its number on the disk): the editor moves the old log away and starts a fresh one
 	editor_ended::Reader logReader;   // the crash lines in what was read
 	std::string gone;                 // the editor is DEAD: the words that say so (editor_ended::Words, or kill-editor's); "" while it lives
 	bool goneOnPurpose = false;       // kill-editor ended it: the steps after it (verify) go on
@@ -345,6 +366,14 @@ static void TakeGeometry(Scenario *s)
 	}
 }
 
+// A file's number on the disk, or 0 if Windows won't say
+static uint64_t FileNumber(HANDLE file)
+{
+	BY_HANDLE_FILE_INFORMATION about = {};
+
+	return GetFileInformationByHandle(file, &about) ? (((uint64_t)about.nFileIndexHigh << 32) | about.nFileIndexLow) : 0;
+}
+
 // waitMs: how long the editor has to answer. 10 seconds after a step; the first ask, just after the editor starts, gets longer (see where
 // it's called): the editor answers only once its level is loaded, and with several editors starting at once (run-shards.sh) a big level
 // took longer than 10 seconds, so the run failed at its first check although every step after it passed (Bishop, 2026-11-17).
@@ -366,6 +395,13 @@ static void ReadLogOn(Scenario *s)
 	}
 
 	LARGE_INTEGER size = {};
+	uint64_t const which = FileNumber(file);
+
+	if (which != s->logFile)
+	{
+		s->logFile = which;
+		s->logRead = 0;
+	}
 
 	if (GetFileSizeEx(file, &size) && size.QuadPart >= 0)
 	{
@@ -438,6 +474,7 @@ static bool AskState(Scenario *s, DWORD waitMs = 10000)
 	}
 
 	s->last = line;
+	s->logReader.answered = true;   // it has answered: a lost device after this is no start's, and the run's checks stand (editor_ended.h)
 	TakeGeometry(s);
 	return true;
 }
@@ -783,7 +820,7 @@ static void ClickWindow(Scenario *s, int x, int y, bool right, bool shift, DWORD
 	PostMessageW(target, right ? WM_RBUTTONDOWN : WM_LBUTTONDOWN, keys, at);
 	Sleep(60);
 	PostMessageW(target, right ? WM_RBUTTONUP : WM_LBUTTONUP, held, at);
-	Sleep(settle);   // the frame that answers a pick is drawn after the press, so the state is asked after it
+	Sleep(settle < s->clickSettle ? settle : s->clickSettle);   // the frame that answers a pick is drawn after the press, so the state is asked after it (settle <ms> shortens it)
 }
 
 // The mouse wheel turned by notches (Windows' WHEEL_DELTA, 120, a notch; positive: toward the person, which scrolls a list DOWN), the pointer in the middle of the editor's window.
@@ -933,6 +970,46 @@ static UINT KeyOf(std::string const &name)
 	// one letter or digit is its own key (the Hierarchy view's P O N M, the key frame flags 0 to 9, Q)
 	if (name.size() == 1 && ((name[0] >= 'A' && name[0] <= 'Z') || (name[0] >= '0' && name[0] <= '9'))) return (UINT)name[0];
 	return 0;
+}
+
+// The editor's log as it is now. It is shared with the editor, which is still writing it.
+static std::string LogText(std::wstring const &logPath)
+{
+	HANDLE const file = CreateFileW(logPath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+
+	if (file == INVALID_HANDLE_VALUE)
+	{
+		return std::string();
+	}
+
+	std::string text;
+	std::vector<char> piece((size_t)1 << 16);
+	DWORD got = 0;
+
+	while (text.size() < ((size_t)1 << 26) && ReadFile(file, piece.data(), (DWORD)piece.size(), &got, NULL) && got > 0)
+	{
+		text.append(piece.data(), got);
+	}
+
+	CloseHandle(file);
+	return text;
+}
+
+// How many lines of the log, from the byte "from" on, hold the words
+static int LogLinesWith(std::string const &text, size_t from, std::string const &words)
+{
+	int lines = 0;
+
+	while (from < text.size())
+	{
+		size_t const end = text.find('\n', from);
+		size_t const length = (end == std::string::npos ? text.size() : end) - from;
+
+		lines += text.substr(from, length).find(words) != std::string::npos ? 1 : 0;
+		from += length + 1;
+	}
+
+	return lines;
 }
 
 // Does one step; gives false when the scenario can't go on
@@ -1233,6 +1310,37 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	}
 
 	// expect-field <name> <words>: a field of the editor's scenario line is exactly those words (viewmode, camera, dialogkind, ...)
+	// expect-log-lines <count> <words>: the editor's log holds exactly that many lines with the words. The editor starts a fresh log at each
+	// start, so they are this run's. A second is given first: the log is written by a thread of its own. Added 2026-12-14 for the AvP port.
+	if (verb == "expect-log-lines" && w.size() >= 3)
+	{
+		Sleep(1000);
+
+		int const lines = LogLinesWith(LogText(s->logPath), 0, Rest(line, 2));
+
+		Check(lines == atoi(w[1].c_str()), label + " (" + std::to_string(lines) + " lines)");
+		return true;
+	}
+
+	// remember-log: the log's length now, for the two steps after. expect-new-log-lines <count> <words>: exactly that many lines written since
+	// have the words. Added 2026-12-14 for the AvP port.
+	if (verb == "remember-log")
+	{
+		Sleep(1000);
+		s->logMark = LogText(s->logPath).size();
+		return true;
+	}
+
+	if (verb == "expect-new-log-lines" && w.size() >= 3)
+	{
+		Sleep(1000);
+
+		int const lines = LogLinesWith(LogText(s->logPath), s->logMark, Rest(line, 2));
+
+		Check(lines == atoi(w[1].c_str()), label + " (" + std::to_string(lines) + " lines)");
+		return true;
+	}
+
 	if (verb == "expect-field" && w.size() >= 3)
 	{
 		bool const fresh = AskState(s);
@@ -1620,6 +1728,31 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		bool const same = was->second == now;
 
 		Check(verb == "expect-field-same" ? same : !same, label + " (" + w[1] + " was \"" + was->second + "\", is \"" + now + "\")");
+		return true;
+	}
+
+	// expect-field-grew <name> <least> <most>: the number in that field now, less the one remember-field kept, is in the range (the level images one
+	// kept change made, whatever had been made before). Added 2026-12-14 for the AvP port.
+	if (verb == "expect-field-grew" && w.size() >= 4)
+	{
+		if (!AskState(s))
+		{
+			Check(false, label + " (the editor gave no state line)");
+			return false;
+		}
+
+		auto const was = s->remembered.find(w[1]);
+		std::string const now = Field(s->last, w[1]);
+
+		if (was == s->remembered.end() || was->second.empty() || now.empty())
+		{
+			Check(false, label + " (remember-field " + w[1] + " first, a field that holds a number)");
+			return true;
+		}
+
+		long long const grew = atoll(now.c_str()) - atoll(was->second.c_str());
+
+		Check(grew >= atoll(w[2].c_str()) && grew <= atoll(w[3].c_str()), label + " (it grew by " + std::to_string(grew) + ")");
 		return true;
 	}
 
@@ -2387,6 +2520,41 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
+	// click-mark <body> [right] [twice]: a click where the state line's starmarks say that body is drawn now (Sky Map; "<body> <x> <y> <half>" each), so a scene
+	// names the body and not a pixel that moves with the layout
+	if (verb == "click-mark" && w.size() >= 2)
+	{
+		bool const right = std::find(w.begin(), w.end(), "right") != w.end();
+		bool const twice = std::find(w.begin(), w.end(), "twice") != w.end();
+		bool const fresh = AskState(s);
+		std::istringstream marks(fresh ? Field(s->last, "starmarks") : std::string());
+		std::string one;
+		int body = -1, x = 0, y = 0;
+		bool found = false;
+
+		while (!found && std::getline(marks, one, ';'))
+		{
+			std::istringstream in(one);
+
+			found = static_cast<bool>(in >> body >> x >> y) && body == atoi(w[1].c_str());
+		}
+
+		Check(found, label + (found ? " at " + std::to_string(x) + "," + std::to_string(y) : " (no mark of that body in \"" + Field(s->last, "starmarks") + "\")"));
+
+		if (found)
+		{
+			ClickWindow(s, x, y, right, false, twice ? 100 : 600);
+
+			if (twice)
+			{
+				ClickWindow(s, x, y, right, false);
+			}
+		}
+
+		PictureAfter(s, line);
+		return true;
+	}
+
 	if (verb == "click-win" && w.size() >= 3)
 	{
 		bool const right = std::find(w.begin(), w.end(), "right") != w.end();
@@ -3113,16 +3281,18 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	{
 		// drag-win <x0> <y0> <x1> <y1> [right] [ctrl] [shift]: the right button's drag, and with Control held (Dietrich, TM-B 2026-11-18: the texture windows' right drag); shift: Shift
 		// held at the press (Dietrich 11-18, P4: Waypoint by mouse's Shift drag, an aliens-only link). The words in any order after the four numbers.
-		bool right = false, control = false, shift = false;
+		// hold, among those words: the button stays down (release-gizmo lets it go)
+		bool right = false, control = false, shift = false, held = false;
 
 		for (size_t k = 5; k < w.size(); k++)
 		{
 			right = right || w[k] == "right";
 			control = control || w[k] == "ctrl";
 			shift = shift || w[k] == "shift";
+			held = held || w[k] == "hold";
 		}
 
-		DragWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), atoi(w[3].c_str()), atoi(w[4].c_str()), right, control, shift);
+		DragWindow(s, atoi(w[1].c_str()), atoi(w[2].c_str()), atoi(w[3].c_str()), atoi(w[4].c_str()), right, control, shift, false, held);
 		AskState(s);
 		Check(true, label);
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
@@ -3233,7 +3403,7 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		PostMessageW(s->heldTarget, WM_LBUTTONUP, 0, MAKELPARAM(s->heldX, s->heldY));
 		s->dragHeld = false;
-		Sleep(600);
+		Sleep(s->clickSettle < 600 ? s->clickSettle : 600);   // as a click's: 600, or less after settle <ms>
 		AskState(s);
 		Check(true, label + " (at " + std::to_string(s->heldX) + "," + std::to_string(s->heldY) + ")");
 		printf("  (%s)\n", s->last.empty() ? "no state line" : From(s->last, "scenario: ").c_str());
@@ -4040,6 +4210,23 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 			Sleep(left < 500 ? left : 500);
 		}
 
+		return true;
+	}
+
+	if (verb == "settle" && w.size() >= 2)
+	{
+		// settle <ms>: every click from here on waits at most this long after its button is let go before the state is asked (added 2026-12-12, for timed
+		// runs: with the full 600 ms a step's work is done while the harness sleeps, and a step that took 500 ms can't be told from one that took none)
+		long long const most = atoll(w[1].c_str());
+
+		if (most < 0 || most > 600 || w[1].find_first_not_of("0123456789") != std::string::npos)
+		{
+			Check(false, label + " (0 to 600 ms, digits only)");
+			return true;
+		}
+
+		s->clickSettle = (DWORD)most;
+		Check(true, label);
 		return true;
 	}
 
@@ -5114,10 +5301,30 @@ int main(int argc, char **argv)
 		if (!s.logPath.empty() && GetFileAttributesExW(s.logPath.c_str(), GetFileExInfoStandard, &there))
 		{
 			s.logRead = ((uint64_t)there.nFileSizeHigh << 32) | there.nFileSizeLow;
+
+			HANDLE const before = CreateFileW(s.logPath.c_str(), FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+				OPEN_EXISTING, 0, NULL);
+
+			if (before != INVALID_HANDLE_VALUE)
+			{
+				s.logFile = FileNumber(before);
+				CloseHandle(before);
+			}
 		}
 	}
 
 	bool const started = made && StartTheEditor(exe, s.recordFolder, &s.editor, startArguments);
+
+	// AN EDITOR THAT ENDED AS IT STARTED (added 2026-12-14, a review's first must): its log is read here, as for a dead editor after a step, so its
+	// words are kept (a lost Direct3D device reads NOT A RESULT at the run's end). The editor makes its window and view before Direct3D,
+	// so one that stops there can end between two of the start's looks, 100 ms apart.
+	if (!started && s.editor.process.hProcess && WaitForSingleObject(s.editor.process.hProcess, 0) == WAIT_OBJECT_0)
+	{
+		if (EditorGone(&s))
+		{
+			s.editor.startProblem += "; " + s.gone;
+		}
+	}
 
 	Check(started, "the editor starts, with -picture" + Narrow(startArguments) + ", and its window and view are found" +
 		(started ? std::string() : " (" + (made ? s.editor.startProblem : std::string("a made level failed, so it wasn't started")) + ")"));   // why not, from the harness's own look (Frost 11-18)
@@ -5263,6 +5470,14 @@ int main(int argc, char **argv)
 	if (checksAllowed > 0)
 	{
 		printf("  NOTE  %d check%s allowed to fail failed (the ALLOWED lines): not counted\n", checksAllowed, checksAllowed == 1 ? "" : "s");
+	}
+
+	// NOT A RESULT (added 2026-12-14, editor_ended.h): the editor stopped because Direct3D's device was lost, so the checks it failed say nothing of
+	// it. The last line says why, in the log's words, and the exit code is 3: a run tool can tell it from a red (1) and from a pass (0)
+	if (!s.goneOnPurpose && editor_ended::NotAResult(s.gone))
+	{
+		printf("%s\n", s.gone.c_str());
+		return 3;
 	}
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");

@@ -6,6 +6,9 @@
 
 #include "level_file.h"
 
+#include <new>
+#include <utility>
+
 namespace host
 {
 	AvpxDataResult AvpxData_LevelImage(OpenLevelFile *file, std::vector<char> *image)
@@ -40,8 +43,37 @@ namespace host
 		return result == LevelOpenResult::CantRead ? AvpxDataResult::CantRead : AvpxDataResult::LoaderRefused;
 	}
 
+	namespace
+	{
+		// THE LAST READ, KEPT (added 2026-12-14 for the AvP port). One kept Sky Map change asked for the level's AvPx data about ten times, and
+		// each time the whole level's image was made again (some 10 ms on a 4 MB level): a third of the editor's freeze after a change. The
+		// answer can only differ once the level does, so it is kept with the file's generation (a number of its own at each open, and one
+		// more at each swap: level_file.cpp GENERATIONS) and its change count, and given again while both stand. A write never takes it:
+		// AvpxData_Write makes the level's image afresh. One for each thread, as the planner may open levels away from the editor's own.
+		struct LastRead
+		{
+			OpenLevelFile const *file = nullptr;
+			unsigned generation = 0;
+			unsigned changes = 0;
+			AvpxDataResult result = AvpxDataResult::Done;
+			AvpxBlock block;
+		};
+
+		thread_local LastRead lastRead;
+	}
+
 	AvpxDataResult AvpxData_Read(OpenLevelFile *file, AvpxBlock *out)
 	{
+		if (file && file->Level() && lastRead.file == file && lastRead.generation == file->Generation() && lastRead.changes == file->Changes())
+		{
+			*out = lastRead.block;
+			return lastRead.result;
+		}
+
+		// the level's stamp as the image is about to be made: the answer is kept under this one, whatever happens while it is read
+		unsigned const generation = file ? file->Generation() : 0;
+		unsigned const changes = file ? file->Changes() : 0;
+
 		std::vector<char> image;
 		AvpxDataResult const got = AvpxData_LevelImage(file, &image);
 
@@ -56,7 +88,28 @@ namespace host
 		}
 
 		// two AVPXDATA still read (the first one's records, as AvPx reads them; out->containers says so): only a write refuses them
-		return out->damaged ? AvpxDataResult::Damaged : AvpxDataResult::Done;
+		AvpxDataResult const result = out->damaged ? AvpxDataResult::Damaged : AvpxDataResult::Done;
+
+		// Kept for the next read of the level as it stands. A copy that runs out of memory keeps nothing: the answer in *out is whole, and the
+		// next read makes it again (the editor catches nothing on the way out of a read, so a throw here would close it)
+		lastRead.file = nullptr;
+
+		try
+		{
+			AvpxBlock kept = *out;
+
+			lastRead.block = std::move(kept);
+			lastRead.generation = generation;
+			lastRead.changes = changes;
+			lastRead.result = result;
+			lastRead.file = file;
+		}
+		catch (std::bad_alloc const &)
+		{
+			lastRead.block = AvpxBlock();
+		}
+
+		return result;
 	}
 
 	AvpxDataResult AvpxData_Write(OpenLevelFile *file, std::vector<AvpxRecord> const &records, std::string *why)

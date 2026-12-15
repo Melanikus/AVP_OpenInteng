@@ -15,6 +15,7 @@
 #    0.0003 of the box is the beams' blue 6070c8 (within 35; the sky's own stars and nebula 0.0001, the mirrored beams 0.0008), and on the
 #    first two, where the ghost ring fell, at most 0.025 of its small box is black (within 8; the sky there 0.0115, the ring 0.037 to 0.068).
 #    RED on exe-cache/4ee20451.exe (dev 4ee204514, avpx 40eeac7da): the beams and the ring there.
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 make-level node -e "const fs=require('fs'),p=require('path');const to=p.join(process.argv[1],'graphics','AvPx','sky');fs.mkdirSync(to,{recursive:true});fs.copyFileSync(process.argv[2],p.join(to,'clouds.rim'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/planets-512/graphics/AvPx/sky/clouds.rim
 level C:/Users/Melanikus/source/AvP-builds-excluded/frost-ownercopy/Sulaco-1350.rif

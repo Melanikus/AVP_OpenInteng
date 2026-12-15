@@ -15,6 +15,7 @@
 #include "environment_chunk.hpp"   // Sound_Directory_Chunk
 
 #include "level_file.h"
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 #include "track_sections.h"
 
 namespace host
@@ -83,26 +84,45 @@ namespace host
 				return false;
 			}
 
-			List<Object_Chunk *> objects;
+			// the object the key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it, as before
+			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
 
-			level->list_objects(&objects);
-
-			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			if (!object)
 			{
-				Object_Chunk *const object = each();
+				return false;
+			}
 
-				if (object && memcmp(&object->object_data.ID, id, 8) == 0)
+			size_t length = 0;
+
+			while (length < sizeof(object->object_data.o_name) && object->object_data.o_name[length] != 0)
+			{
+				length++;
+			}
+
+			name->assign(object->object_data.o_name, length);
+			return true;
+		}
+
+		// The payload of an RBOBJECT's OBJHEAD1 (its bytes after the heading), or false when it has none or the chunks can't be walked
+		bool HeaderPayload(Bytes const &bytes, Piece const &object, size_t *at, size_t *length)
+		{
+			for (size_t inner = object.at + HeadingBytes; inner < object.at + object.size; )
+			{
+				size_t size = 0;
+
+				if (!ChunkSizeAt(bytes, inner, object.at + object.size, &size))
 				{
-					size_t length = 0;
+					return false;
+				}
 
-					while (length < sizeof(object->object_data.o_name) && object->object_data.o_name[length] != 0)
-					{
-						length++;
-					}
-
-					name->assign(object->object_data.o_name, length);
+				if (NameIs(bytes, inner, "OBJHEAD1"))
+				{
+					*at = inner + HeadingBytes;
+					*length = size - HeadingBytes;
 					return true;
 				}
+
+				inner += size;
 			}
 
 			return false;
@@ -174,10 +194,22 @@ namespace host
 				return TrackEditResult::NoSuchObject;
 			}
 
+			// AN EDITOR KEY (object_key.h): its object's RBOBJECT is the one of its number, kind and name, which the level's bytes have once (the key
+			// finds no object when two objects have them), as the first of its name may be another object (two objects share a name, so their ID)
+			bool const byIdentity = ObjectKey_IsEditorKey(id);
+			ObjectKeyIdentity identity;
+
+			if (byIdentity && !ObjectKey_IdentityOf(ObjectKey_Find(file->Level(), id, nullptr), &identity))
+			{
+				return TrackEditResult::NoSuchObject;
+			}
+
 			if (!file->BuildLevel(*image) || image->size() < HeadingBytes || !NameIs(*image, 0, "REBINFF2"))
 			{
 				return TrackEditResult::CantBuild;
 			}
+
+			size_t matched = 0;
 
 			for (size_t at = HeadingBytes; at < image->size(); )
 			{
@@ -192,8 +224,18 @@ namespace host
 				{
 					Piece const whole = { at, size };
 					std::string found;
+					size_t headAt = 0, headLength = 0;
 
-					if (HeaderName(*image, whole, &found) && found == name)
+					if (byIdentity)
+					{
+						if (HeaderPayload(*image, whole, &headAt, &headLength) &&
+							ObjectKey_HeaderIs((uint8_t const *)image->data() + headAt, headLength, identity))
+						{
+							*object = whole;
+							matched++;
+						}
+					}
+					else if (HeaderName(*image, whole, &found) && found == name)
 					{
 						*object = whole;
 						return TrackEditResult::Done;
@@ -203,7 +245,7 @@ namespace host
 				at += size;
 			}
 
-			return TrackEditResult::NoSuchObject;
+			return matched == 1 ? TrackEditResult::Done : TrackEditResult::NoSuchObject;
 		}
 
 		TrackEditResult Copy(OpenLevelFile *file, uint8_t const *id, TrackClip *clip)
@@ -378,28 +420,22 @@ namespace host
 				return false;
 			}
 
-			List<Object_Chunk *> objects;
+			// the object the key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it, as before
+			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
 
-			level->list_objects(&objects);
-
-			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			if (!object)
 			{
-				Object_Chunk *const object = each();
-
-				if (object && memcmp(&object->object_data.ID, id, 8) == 0)
-				{
-					place[0] = object->object_data.location.x;
-					place[1] = object->object_data.location.y;
-					place[2] = object->object_data.location.z;
-					quat[0] = object->object_data.orientation.x;
-					quat[1] = object->object_data.orientation.y;
-					quat[2] = object->object_data.orientation.z;
-					quat[3] = object->object_data.orientation.w;
-					return true;
-				}
+				return false;
 			}
 
-			return false;
+			place[0] = object->object_data.location.x;
+			place[1] = object->object_data.location.y;
+			place[2] = object->object_data.location.z;
+			quat[0] = object->object_data.orientation.x;
+			quat[1] = object->object_data.orientation.y;
+			quat[2] = object->object_data.orientation.z;
+			quat[3] = object->object_data.orientation.w;
+			return true;
 		}
 
 		bool Mild(uint8_t const *bytes, size_t length)

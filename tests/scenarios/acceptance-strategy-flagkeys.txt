@@ -43,14 +43,15 @@ wait 400
 picture 4
 expect-colour-at-most picture 0 100 800 600 d08030 0.002 40
 
-# with no flag viewed, F does nothing: Stop Flag View, then F: the picture stays
+# with no flag viewed, F does nothing: Stop Flag View, then F: no orange
+# F's orange is what this checks for, not the whole picture: the clouds drift through the windows since d1e57f372
 click-win 640 130 right
 click-popup 3
 click-popup 6
 wait 400
 picture 5
 key F
-expect-pixels-same picture 0 100 800 600 0.002
+expect-colour-at-most picture 0 100 800 600 d08030 0.002 40
 wait 400
 picture 6
 
@@ -74,8 +75,9 @@ expect-bar1 Find Object
 wait 400
 picture 8
 expect-colour-at-most picture 0 100 800 600 d08030 0.002 40
-# F on page 0: FUN_00524e90 reads no F (and the flag view is off): the picture stays
+# F on page 0: FUN_00524e90 reads no F (and the flag view is off): no orange
+# F's orange is what this checks for, not the whole picture: the clouds drift through the windows since d1e57f372
 key F
 wait 400
 picture 9
-expect-pixels-same-since 8 picture 0 100 800 600 0.002
+expect-colour-at-most picture 0 100 800 600 d08030 0.002 40

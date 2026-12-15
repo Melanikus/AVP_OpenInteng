@@ -4,6 +4,7 @@
 tests/scenarios/verify_light.cpp
 src/host/shape_edit.cpp
 src/host/level_chunks.cpp
+src/host/object_key.cpp
 src/host/autolink_portal.cpp
 src/host/light_maths.cpp
 src/host/light_scene.cpp

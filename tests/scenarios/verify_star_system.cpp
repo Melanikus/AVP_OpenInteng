@@ -33,25 +33,15 @@ namespace
 		printf("%s  %s\n", good ? "  ok" : "  FAILED", what);
 	}
 
-	bool IsName(unsigned char const *at)
-	{
-		for (int i = 0; i < 8; i++)
-		{
-			if (at[i] < 32 || at[i] > 126)
-			{
-				return false;
-			}
-		}
-
-		return true;
-	}
-
 	int SizeAt(unsigned char const *at)
 	{
 		return (int)((unsigned)at[0] | ((unsigned)at[1] << 8) | ((unsigned)at[2] << 16) | ((unsigned)at[3] << 24));
 	}
 
-	// The chunks in data[from, to), each a name and a size that fits what is left; false when the range isn't exactly a run of them
+	// The chunks in data[from, to), each a name and a size that fits what is left; false when the range isn't exactly a run of them. A NAME IS ANY 8
+	// BYTES, as the game reads it (avpx win95/chunk.cpp keeps a chunk it doesn't know as a Miscellaneous_Chunk, by its size alone): Rebellion's own
+	// Sulaco has one whose name isn't letters (28 00 00 00 00 00 00 00, 140 bytes, an object's parts), so a walk that asked for letters refused the
+	// stock level and every save of it (found 2026-12-14). Only the sizes keep the walk inside the file; the names looked for are matched exactly
 	struct Chunk
 	{
 		char name[9];
@@ -65,7 +55,7 @@ namespace
 
 		while (at < to)
 		{
-			if (to - at < 12 || !IsName(&data[at]))
+			if (to - at < 12)
 			{
 				return false;
 			}
@@ -111,9 +101,18 @@ int main(int argc, char **argv)
 {
 	// field <body> <0|1> (added 2026-12-14): that body's magnetic field off or on (star system layout 5); a start of "-" isn't checked.
 	// clouds <body> <strength> (added 2026-12-14): that body's cloud strength (layout 6); a field body of "-" isn't checked
+	// pace=<n> (added 2026-12-14: Sky > Pace of the system...), last: the system's pace must be n real milliseconds a system hour
+	int paceAsked = -1;
+
+	if (argc >= 3 && strncmp(argv[argc - 1], "pace=", 5) == 0)
+	{
+		paceAsked = atoi(argv[argc - 1] + 5);
+		argc--;
+	}
+
 	if (argc < 2 || argc > 8 || argc == 5 || argc == 7)
 	{
-		printf("usage: verify_star_system <level.rif> [bodies [start|- [field-body|- 0|1 [clouds-body strength]]]]\n");
+		printf("usage: verify_star_system <level.rif> [bodies [start|- [field-body|- 0|1 [clouds-body strength]]]] [pace=<ms an hour>]\n");
 		return 2;
 	}
 
@@ -236,6 +235,11 @@ int main(int argc, char **argv)
 
 		Check(which >= 0 && which < read.count && which < StarSystem::kMostBodies && read.bodies[which].cloudStrength == atoi(argv[7]),
 			"its body's cloud strength is as the scene set it");
+	}
+
+	if (paceAsked >= 0)
+	{
+		Check(read.pace == paceAsked, "its pace is as the scene asked (real milliseconds a system hour)");
 	}
 
 	printf("%d checks, %d failed\n", checks, failed);

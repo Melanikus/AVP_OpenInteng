@@ -181,12 +181,92 @@ static void TestTheRefusals()
 	Check(memcmp(&system, &before, sizeof(system)) == 0, "every refusal leaves the system exactly as it was");
 }
 
+// THE WIND (added 2026-12-14): held by the body's number while the editor runs, so it goes with the level it was set on
+static void TestTheWind()
+{
+	bool allDefault = true;
+
+	for (int body = 0; body < StarSystem::kMostBodies; body++)
+	{
+		allDefault = allDefault && host::StarAir_WindOf(body) == host::kWindByDefault;
+	}
+
+	Check(allDefault, "a body whose wind was never set has the default, every body");
+
+	host::StarAir_SetWind(4, 0);
+	host::StarAir_SetWind(StarSystem::kMostBodies - 1, 1200);
+	host::StarAir_SetWind(7, host::kMostWind + 500);
+	Check(host::StarAir_WindOf(4) == 0 && host::StarAir_WindOf(StarSystem::kMostBodies - 1) == 1200 && host::StarAir_WindOf(7) == host::kMostWind,
+		"a wind set is read back, held to its most, and 0 is a wind, not \"never set\"");
+	Check(host::StarAir_WindOf(5) == host::kWindByDefault && host::StarAir_WindOf(-1) == host::kWindByDefault && host::StarAir_WindOf(StarSystem::kMostBodies) == host::kWindByDefault,
+		"and the others, and a number that is no body's, keep the default");
+
+	host::StarAir_ForgetWinds();
+
+	bool forgotten = true;
+
+	for (int body = 0; body < StarSystem::kMostBodies; body++)
+	{
+		forgotten = forgotten && host::StarAir_WindOf(body) == host::kWindByDefault;
+	}
+
+	Check(forgotten, "the winds forgotten: every body, the 0 too, has the default again (the level they were set on is gone)");
+
+	host::StarAir_SetWind(4, 300);
+	Check(host::StarAir_WindOf(4) == 300, "and a wind set after is kept as before");
+	host::StarAir_ForgetWinds();
+}
+
+// THE WINDS FOLLOW THEIR BODIES (2026-12-14): Sky Map's Remove numbers the bodies after the removed one again, Ctrl+Z gives the old numbers back
+static void TestTheWindsFollow()
+{
+	host::StarAir_ForgetWinds();
+
+	// five bodies; body 3 (a planet) removed, so body 4 (a moon, its wind 0) is body 3 after it
+	host::StarAir_SetWind(3, 300);
+	host::StarAir_SetWind(4, 0);
+
+	host::StarAirWinds const before = host::StarAir_Winds();
+	std::vector<int> const removal = { 0, 1, 2, -1, 3 };
+
+	host::StarAir_RenumberWinds(removal);
+	Check(host::StarAir_WindOf(3) == 0, "the moon numbered 3 after the removal keeps its own wind, 0 (not the removed planet's 300)");
+	Check(host::StarAir_WindOf(4) == host::kWindByDefault && host::StarAir_WindOf(2) == host::kWindByDefault,
+		"no body has number 4 any more: no wind set there; the bodies before it keep theirs");
+
+	// the removal taken back: the moon is body 4 again with its wind, the planet body 3 with its own
+	host::StarAir_UnnumberWinds(removal, before);
+	Check(host::StarAir_WindOf(3) == 300 && host::StarAir_WindOf(4) == 0, "taken back: the planet has its 300 again, the moon its 0, each at its old number");
+
+	// a wind set between the removal and Ctrl+Z goes back with its body
+	host::StarAir_RenumberWinds(removal);
+	host::StarAir_SetWind(3, 500);
+	host::StarAir_UnnumberWinds(removal, before);
+	Check(host::StarAir_WindOf(4) == 500 && host::StarAir_WindOf(3) == 300, "a wind set on the moon after the removal stays the moon's when it is taken back");
+
+	// an Add taken back (the numbers before it, 0 to 2): the added body's wind goes, so a body added later never takes it
+	host::StarAir_ForgetWinds();
+	host::StarAir_SetWind(1, 40);
+	host::StarAir_SetWind(3, 900);
+	host::StarAir_UnnumberWinds({ 0, 1, 2 }, host::StarAir_Winds());
+	Check(host::StarAir_WindOf(3) == host::kWindByDefault && host::StarAir_WindOf(1) == 40, "an Add taken back drops the added body's wind, the others keep theirs");
+
+	// numbers outside the table are ignored (StarEditDone::renumbered comes from our own sums, but nothing here reads past the table)
+	host::StarAir_ForgetWinds();
+	host::StarAir_SetWind(0, 70);
+	host::StarAir_RenumberWinds({ StarSystem::kMostBodies + 5, -1 });
+	Check(host::StarAir_WindOf(0) == host::kWindByDefault, "a number outside the table moves nothing there, and the body's old number has no wind set");
+	host::StarAir_ForgetWinds();
+}
+
 int main()
 {
 	TestTheChoices();
 	TestTheTint();
 	TestSettingIt();
 	TestTheRefusals();
+	TestTheWind();
+	TestTheWindsFollow();
 
 	printf("%d checks, %d failed\n", checksDone, checksFailed);
 	return checksFailed == 0 ? 0 : 1;

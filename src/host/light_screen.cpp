@@ -364,7 +364,7 @@ static void SaveTheIntensities(bool toolsSave)
 		lightWords = std::string("Intensities saved for the ") + (toolsSave ? "tools" : "game") + " (doors " + (lightState.DoorsClosed() ? "closed" : "open") + "): " + std::to_string(counts.written) + " modules, " +
 			std::to_string(counts.vertices) + " vertices, " + std::to_string(counts.lightsOff) + " lights off" +
 			(counts.placedLeftOut ? ", " + std::to_string(counts.placedLeftOut) + " placed lights that follow a parent (AvPx) left out" : std::string()) +
-			"; Save a copy writes it to a file";
+			"; Mode > Exit writes it to a file";
 	}
 	else
 	{
@@ -720,7 +720,7 @@ static void ShowThePlacedLightProperties(uint8_t const *id)
 			return;
 		}
 
-		statusWords = "Light properties: written into the placed light's record (kept in the editor's bytes until Save a copy)";
+		statusWords = "Light properties: written into the placed light's record (kept in the editor's bytes until Mode > Exit)";
 	});
 }
 
@@ -1211,7 +1211,7 @@ void LightKeysEveryFrame()
 
 	if (!placed && !SelectedLight(&light))
 	{
-		statusWords = "Attribute: pick a light first (Select, Light, then click one; for a placed light Select, Object)";
+		statusWords = "Attribute: pick a light first (Select, Light, then click one; a placed light the same way)";
 		return;
 	}
 

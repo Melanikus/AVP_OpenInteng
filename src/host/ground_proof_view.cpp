@@ -864,7 +864,7 @@ std::vector<std::string> host::GroundInset_Lines(int *x, int *y)
 		where = "bearing " + Degrees(shipBearing) + ", height " + Degrees(shipHeight);
 	}
 
-	said.push_back("FROM THE GROUND (PROOF), hour " + Degrees(sky.hours));
+	said.push_back("FROM THE GROUND, hour " + Degrees(sky.hours));
 	said.push_back(aimed);
 
 	if (!where.empty())
@@ -874,7 +874,7 @@ std::vector<std::string> host::GroundInset_Lines(int *x, int *y)
 
 	said.push_back(insetFree ? "Click a body, or F6: aim.  Shift+F6: hide." : "Click a body, or F6: the next.  Esc, drag: look round.  Shift+F6: hide.");
 
-	// over the level (O), the level is drawn before the inset, so the frame's one sun pass is the inset's: said, so the unlit level is no surprise
+	// over the level (W), the level is drawn before the inset, so the frame's one sun pass is the inset's: said, so the unlit level is no surprise
 	if (!SkyMap_MainShowsOrbits())
 	{
 		said.push_back("The level is unlit while this is up.");

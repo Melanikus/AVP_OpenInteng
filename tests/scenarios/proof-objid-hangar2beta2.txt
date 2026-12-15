@@ -1,0 +1,62 @@
+# PROOF (red first, 2026-12-12): AN OBJECT ON A MAP WITH NO RIFFNAME IS THE ONE THE MAPPER PICKED. The editor knew an object by its game id,
+# md5(RIFFNAME + name) (avpx chunk_object.cpp, Object_Chunk::CalculateID); a level file with no RIFFNAME in its REBENVDT gives every object
+# the id 0, so a lookup by id found the first object, and the selection refused 0. Hangar2BETA2.rif (the community's page23 set, sha256
+# a7f28b3d..., a copy; it plays in the game) is such a map. Object Placement's right click takes the placed object whose PLACE is nearest the
+# pointer on the screen, so the camera is put 1500 from each object's place (45 round, 30 up, as camera-orbit puts it) looking at it:
+#   A. QueenAmmo2, the file's first object (object 0): its Object dialog names it;
+#   C. QueenAmmo5 (object 8): its Object dialog names it, not object 0's;
+#   B. pulse rifle1 (object 45): its Object dialog names it; Set Parent (AvPx) lists a1door (a door on a track, object 5, strategy 72) and takes
+#      it; the save, read back as the game reads it (verify_parents), holds one link, its child object 45 pulse rifle1, following a1door.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# A. QueenAmmo2 at 34185 1453 3467
+camera 35103 703 2549 512
+camera-look 341 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+picture 1
+expect-dialog Object: QueenAmmo2
+key Esc
+wait 300
+# C. QueenAmmo5 at 27519 3449 3408
+camera 28437 2699 2490 512
+camera-look 341 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+picture 2
+expect-dialog Object: QueenAmmo5
+key Esc
+wait 300
+# B. pulse rifle1 at 39907 2854 -31434
+camera 40825 2104 -32352 512
+camera-look 341 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+picture 3
+expect-status Picked: object
+expect-dialog Object: pulse rifle1
+click-choice Set Parent (AvPx)...
+wait 500
+state
+picture 4
+expect-dialog Set Parent (AvPx): the track object to follow
+expect-field-has dialogrows a1door #5
+click-choice a1door #5
+wait 800
+state
+picture 5
+expect-status follows
+save-copy
+verify verify_parents.exe {copy} 1 pulse_rifle1#45@a1door
+key Esc
+wait 300

@@ -20,6 +20,23 @@ extern DISPLAYBLOCK *OnScreenBlockList[];
 #include "pick_ray.h"
 #include "pick_game.h"
 #include "hierarchy_view.h"   // ModelObjects_IdOfBlock: the objects of a file with no modules
+#include "level_objects.h"    // LevelObjects_IdIsShared
+
+// AN OBJECT THE LEVEL FILE NAMES, met by the pick (added 2026-12-14 for the AvP port): picked when no other object of the level has its ID. The game's
+// block carries only the ID, and the editor would take the first object with it, which need not be the one met, so an ID another object has too is
+// picked as none, with words (object_key.h: such an object is picked by its key in Object Placement's right click, or Find)
+static host::PickReport ObjectMet(host::PickReport report)
+{
+	if (LevelObjects_IdIsShared(report.objectId))
+	{
+		memset(report.objectId, 0, sizeof(report.objectId));
+		report.found = host::PickFound::IdShared;
+		return report;
+	}
+
+	report.found = host::PickFound::Object;
+	return report;
+}
 
 // The corner of the polygon the line hit that is nearest the hit point, in the world. It walks the shape's polygons the way the line of sight did
 // (SetupPolygonAccess, AccessNextPolygon: CheckForRayIntersectionWithObject in los.cpp), up to the hit one, and reads its corners (GetPolygonVertices) in the shape's own space; a
@@ -221,8 +238,7 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 		{
 			if (report.objectId[i] != 0)
 			{
-				report.found = host::PickFound::Object;
-				return report;
+				return ObjectMet(report);
 			}
 		}
 
@@ -236,8 +252,7 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 		if (!strategy && !hit->ObMyModule && ModelObjects_IdOfBlock(hit, modelId))
 		{
 			memcpy(report.objectId, modelId, host::kSelectionIdBytes);
-			report.found = host::PickFound::Object;
-			return report;
+			return ObjectMet(report);
 		}
 	}
 

@@ -1,0 +1,66 @@
+# THE STEPS of acceptance-ansi-game-folder.sh (2026-12-12): not a scenario of its own. It sits in its own folder, which run-shards never runs (only
+# tests/scenarios/*.txt). The script puts the editor in the Tools folder of a fake game whose folder's name has a letter outside ASCII (a c-cedilla),
+# with the release zip's ini, and drives these steps with the shard's own drive_scenario. {game} is that game's folder, written in by the script in the
+# machine's code page (the harness takes each byte of this file as one letter); {docs} is a Documents folder of the run's own, plain ASCII and outside the
+# game; {work} is the run's work folder, where the picture is made.
+# Texture Map starts on the smallest texture number the level loaded (texture_map_screen.cpp), at every entry: steps 1 and 3 act on the same entry.
+make-level node -e "const z=require('zlib'),fs=require('fs'),p=require('path');const f=process.argv[1];fs.mkdirSync(p.dirname(f),{recursive:true});const w=64,h=64,raw=Buffer.alloc((w*3+1)*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const o=y*(w*3+1)+1+x*3;raw[o]=0;raw[o+1]=x*4;raw[o+2]=y*4;}const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}const crc=(b)=>{let c=0xffffffff;for(const x of b)c=t[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0;};const ch=(ty,d)=>{const l=Buffer.alloc(4);l.writeUInt32BE(d.length);const td=Buffer.concat([Buffer.from(ty),d]);const c=Buffer.alloc(4);c.writeUInt32BE(crc(td));return Buffer.concat([l,td,c]);};const ih=Buffer.alloc(13);ih.writeUInt32BE(w,0);ih.writeUInt32BE(h,4);ih[8]=8;ih[9]=2;fs.writeFileSync(f,Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),ch('IHDR',ih),ch('IDAT',z.deflateSync(raw)),ch('IEND',Buffer.alloc(0))]));" {work}/wall.png
+start-args "{game}/avp_rifs/Statue.RIF" -documents "{docs}" -viewmode headlight
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+
+# ---- 1. Replace texture... on the texture Texture Map starts on (one of Rebellion's): Statue gets a picture of its own, saved in the game's folder
+click-bar Import > Replace texture...
+expect-status Replace texture: drop a picture on the window for
+drop-file {work}/wall.png
+wait 400
+expect-dialog-kind form
+expect-dialog Replace texture
+form-field 1 wallnew
+click-button Ok
+wait 1500
+expect-status Replaced
+expect-status with Custom\Statue\wallnew.RIM
+picture 1
+
+# ---- the mode left, its change kept (a hidden run saves its stand-in in {docs}, never the opened file)
+item 0x5
+expect-dialog-kind confirm
+expect-dialog save the changes
+click-button Yes
+wait 800
+expect-no-dialog
+expect-screen Construction
+
+# ---- 2. File > Export map...: the level and its own picture, found in the game's folder
+click-bar File > Export map...
+wait 2000
+expect-status Exported Statue to AVP_OpenInteng\Export\Statue
+expect-status and 1 texture of its own
+picture 2
+
+# ---- 3. Rename texture... on the same entry, the level's own picture: inteng's TEXT dialog, a copy under the new name, the old file left
+item 0x46
+expect-screen Texture Map
+click-bar Import > Rename texture...
+wait 400
+expect-dialog-kind text
+# the box starts with the texture's short name (wallnew): erased, then the new one typed
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+key Back
+type wallren
+click-button Ok
+wait 800
+expect-status Renamed Custom\Statue\wallnew.RIM to Custom\Statue\wallren.RIM
+expect-status the old file is left
+picture 3

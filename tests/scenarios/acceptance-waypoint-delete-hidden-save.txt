@@ -48,7 +48,7 @@ expect-dialog alien waypoints of AI module 149? This includes any made by hand (
 expect-dialog Nothing is lost until the file is saved.
 click-button Yes
 expect-no-dialog
-expect-status alien waypoints of 1 AI module; not saved yet (File > Save keeps it)
+expect-status alien waypoints of 1 AI module; not saved yet (Mode > Exit saves it)
 # it shows none: Show Alien Waypoints opens it with no box
 click-bar Mode > Show Alien Waypoints
 wait 400

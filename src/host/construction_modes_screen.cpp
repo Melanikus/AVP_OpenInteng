@@ -223,7 +223,7 @@ void DeleteTheModuleData()
 	}
 
 	LoadTheObjectListAgain();
-	Answer("Module's data deleted: " + std::to_string(removed) + " adjacency array" + (removed == 1 ? "" : "s") + " (kept in the editor's bytes until Save a copy)");
+	Answer("Module's data deleted: " + std::to_string(removed) + " adjacency array" + (removed == 1 ? "" : "s") + " (kept in the editor's bytes until File > Save)");
 }
 
 // Merge Objects (FUN_0044a950, menu-reads-5.txt, called from FUN_004452b0 0x445d03): the FIRST selected object's shape takes in each other selected
@@ -420,7 +420,7 @@ static void ShapeChooserLeave(bool withShape, size_t *screen)
 		if (result == host::ShapeReplaceResult::Done)
 		{
 			LoadTheObjectListAgain();
-			words = "Shape replaced by '" + chosen.name + "' (kept in the editor's bytes until Save a copy)";
+			words = "Shape replaced by '" + chosen.name + "' (kept in the editor's bytes until Mode > Save or Mode > Exit)";
 		}
 		else
 		{
@@ -1984,7 +1984,7 @@ void StopFlyingTheEntryPoint(char const *why)
 	switch (result)
 	{
 		case host::EntryMoveResult::Done:
-			entryWords = std::string("Entry point written (") + why + "): " + std::to_string(written) + " entries of " + ModuleNameOfIndex(marker.main) + " and its AI module got the new point (kept in the editor's bytes until Save a copy)";
+			entryWords = std::string("Entry point written (") + why + "): " + std::to_string(written) + " entries of " + ModuleNameOfIndex(marker.main) + " and its AI module got the new point (kept in the editor's bytes until Mode > Exit)";
 			break;
 		case host::EntryMoveResult::NothingMoved:
 			entryWords = std::string("Entry point not moved (") + why + ")";

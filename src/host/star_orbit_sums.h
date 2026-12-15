@@ -95,6 +95,11 @@ namespace host
 		int body;
 		int32_t at[3];
 		int32_t half;
+		// where its orbit's two grey marks were drawn, the closest point's and the farthest's (added 2026-12-14: their labels, Pe and Ap); apses
+		// false for a body with no orbit
+		bool apses = false;
+		int32_t periapsis[3] = {};
+		int32_t apoapsis[3] = {};
 	};
 
 	// EVERYTHING DRAWN at the clock (star_proof_view.cpp says what each line is): each body's orbit, its node line and the tick up at its rising

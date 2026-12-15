@@ -34,6 +34,7 @@
 #include "sky_ships_view.h"    // the ships on their orbits (SkyShips_Draw)
 #include "star_orbit_sums.h"   // the view's sums, on the game's own reader (avpx 3dc/star_system.h at the pin), as the ground view reads it
 #include "level_file.h"        // OpenLevelFile::Generation: the record read again after a write changed the level
+#include "sun_light_quiet.h"   // SunLight_SystemQuiet for a drag's steps, and LogString (avpx's logString.h brings in windows.h: not here)
 
 #include <chrono>     // a frame's real time, for the clock played
 #include <math.h>
@@ -46,6 +47,7 @@
 
 #include "avpx_data.h"
 #include "orbit_camera.h"         // Sky Map's camera round the selected body (StarProof_CameraFrame)
+#include "view_toggles.h"        // ViewToggles_Now, ViewToggles_AvPxLit: whether the level view is lit
 #include "ground_proof_view.h"   // the selected body is the ground inset's (GroundInset_Aimed, GroundInset_AimAt, GroundInset_Holds)
 #include "level_objects.h"
 #include "level_view.h"
@@ -91,7 +93,7 @@ namespace
 	host::SkyHandles dragHandles;
 	double dragScales[StarSystem::kMostBodies] = {};
 	std::string dragWords;
-	bool orbitsShown = true;              // Sky Map's main view: the orbits (O and the Sky menu swap it with the level)
+	bool orbitsShown = true;              // Sky Map's main view: the orbits (W and the Sky menu swap it with the level)
 	bool hidden = false;                  // the level hidden by this view
 	OpenLevelFile *readFor = nullptr;     // the open level the record was read from
 	unsigned readAtGeneration = 0;        // and its generation then (a write swaps the level in again: OpenLevelFile::Generation)
@@ -405,6 +407,12 @@ namespace
 		*height = (double)(fontHeight > 0 ? fontHeight : kPanelPassLineHeight);
 	}
 
+	// Whether two labels' boxes meet
+	bool LabelsMeet(double x, double y, double width, double height, double otherX, double otherY, double otherWidth, double otherHeight)
+	{
+		return x < otherX + otherWidth && otherX < x + width && y < otherY + otherHeight && otherY < y + height;
+	}
+
 	// How many of the shown orbit's grips HOME's words and the drag's words cover, as the panels draw them: "under <count>" (the state line's
 	// skylabelgrips, added 2026-12-12: HOME's words were drawn over a moon's grips)
 	std::string GripsUnderLabels(host::PickCamera const &camera, int32_t viewWidth, int32_t viewHeight)
@@ -437,6 +445,13 @@ namespace
 				LabelSize(node, &width, &height);
 				under += host::SkyHandle_UnderLabel(camera, shownHandles, (double)x, (double)y, width, height);
 			}
+		}
+
+		// the grey marks' Pe and Ap (added 2026-12-14)
+		for (host::StarApsisLabel const &apsis : host::StarProof_ApsisLabels(viewWidth, viewHeight))
+		{
+			LabelSize(apsis.words, &width, &height);
+			under += host::SkyHandle_UnderLabel(camera, shownHandles, (double)apsis.x, (double)apsis.y, width, height);
 		}
 
 		return "under " + std::to_string((long long)under);
@@ -1026,7 +1041,11 @@ std::vector<std::string> host::StarProof_Lines()
 
 	if (!orbitsShown)
 	{
-		said.push_back("THE LEVEL, as the game lights it.  W: back to the orbits.");
+		// lit as the game lights it only under an AvPx look with the ground view hidden: while that is up the frame's one sun pass is its own, and the
+		// level is drawn unlit (view_toggles_game.cpp, ground_proof_view.cpp)
+		bool const lit = host::ViewToggles_AvPxLit(ViewToggles_Now(), true) && !host::GroundInset_Shown();
+
+		said.push_back(lit ? "THE LEVEL, as the game lights it.  W: back to the orbits." : "THE LEVEL, unlit.  W: back to the orbits.");
 		return said;
 	}
 
@@ -1045,11 +1064,11 @@ std::vector<std::string> host::StarProof_Lines()
 	}
 	else if (!hasRecord)
 	{
-		said.push_back("STAR SYSTEM (PROOF): this level has no star system (no AVPXSYST record). Right-click on the orbits: Add a star.");
+		said.push_back("STAR SYSTEM: this level has no star system (no AVPXSYST record). Right-click on the orbits: Add a star.");
 	}
 	else if (!reading.read)
 	{
-		said.push_back(std::string("STAR SYSTEM (PROOF): the level's star system isn't read: ") + (reading.why ? reading.why : ""));
+		said.push_back(std::string("STAR SYSTEM: the level's star system isn't read: ") + (reading.why ? reading.why : ""));
 	}
 	else
 	{
@@ -1581,7 +1600,8 @@ namespace
 	// THE GAME'S SKY FOLLOWS A GRIP (added 2026-12-14 for the ball's grips: the place's and the axis's drags move the home's own sky, and the
 	// ground inset is that sky, so it follows the drag, not only its release; every grip's since, StarProof_HandlePointer): the system as the drag has made it, put on the game's sky with its clock kept as
 	// it was, as star_edit.cpp's Keep puts a kept system on. Given up (Esc), the system before the drag goes back on; let go, the one kept does
-	// (the drag's if the reader took it, the one before if it refused it)
+	// (the drag's if the reader took it, the one before if it refused it). Put on quietly: a drag does this at every step, and the game's lines
+	// for it were a good part of a long session's log; the drag's end writes one line of its own
 	bool skyFollowed = false;
 
 	void SkyFollows(StarSystem::System const &system)
@@ -1594,9 +1614,13 @@ namespace
 		int64_t const clock = SunLight_SystemClockNow();
 		bool const held = SunLight_SystemClockHeld();
 
-		SunLight_SetSystem(&system);
-		SunLight_SystemClockSet(clock);
-		SunLight_SystemClockHold(held);
+		{
+			SunLight_SystemQuiet const quiet;   // until the block ends, however it ends
+
+			SunLight_SetSystem(&system);
+			SunLight_SystemClockSet(clock);
+			SunLight_SystemClockHold(held);
+		}
 		skyFollowed = true;
 	}
 
@@ -1800,6 +1824,7 @@ bool host::StarProof_HandleRelease(std::string *words)
 	done.selected = dragBody;
 	done.words = "Sky Map: " + std::string(SkyHandle_Name(handle)) + " dragged: " + dragWords;
 	StarEdit_Keep(done, StarEditHostNow());
+	LogString("sky map: a drag ended: " + done.words);
 
 	if (skyFollowed)
 	{
@@ -1853,6 +1878,7 @@ bool host::StarProof_HandleEscape(std::string *words)
 	{
 		SkyFollows(dragWas);
 		skyFollowed = false;
+		LogString("sky map: a drag given up: the sky is as it was before it");
 	}
 
 	if (words)
@@ -1901,6 +1927,110 @@ std::string host::StarProof_HandleLabel(int32_t viewWidth, int32_t viewHeight, i
 	*x = (int)floor(labelX);
 	*y = (int)floor(py) - 20;
 	return dragWords;
+}
+
+// THE GREY MARKS' LABELS (star_proof_view.h; added 2026-12-14). "Pe" beside each orbit's closest-point mark, "Ap" beside its farthest, placed
+// as AN and DN are: just right of the mark, moved off the selected orbit's grips (the closest and farthest grips stand on these marks). OUR
+// CHOICES: none for an orbit whose two marks are under kApsisLabelLeast pixels apart (moons' orbits seen from far are a dot), and none where it
+// would lie on HOME's words, AN, DN or a label already placed; the selected body's orbit is taken first
+std::vector<host::StarApsisLabel> host::StarProof_ApsisLabels(int32_t viewWidth, int32_t viewHeight)
+{
+	double const kApsisLabelLeast = 48.0, kBesideTheMark = 7.0;
+	std::vector<StarApsisLabel> said;
+	PickCamera camera;
+
+	if (!orbitsShown || !reading.read || marks.empty() || !PickGame_Camera(viewWidth, viewHeight, &camera))
+	{
+		return said;
+	}
+
+	struct Box
+	{
+		double x, y, width, height;
+	};
+	std::vector<Box> taken;
+
+	// the words already on the view: HOME's and the nodes'
+	{
+		int x = 0, y = 0;
+		double width = 0.0, height = 0.0;
+		std::string const others[3] = { StarProof_HomeLabel(viewWidth, viewHeight, &x, &y), std::string(), std::string() };
+
+		if (!others[0].empty())
+		{
+			LabelSize(others[0], &width, &height);
+			taken.push_back({ (double)x, (double)y, width, height });
+		}
+
+		for (bool const descending : { false, true })
+		{
+			std::string const node = StarProof_NodeLabel(descending, viewWidth, viewHeight, &x, &y);
+
+			if (!node.empty())
+			{
+				LabelSize(node, &width, &height);
+				taken.push_back({ (double)x, (double)y, width, height });
+			}
+		}
+	}
+
+	std::vector<StarOrbitMark const *> order;
+	int const selected = StarProof_Selected();
+
+	for (StarOrbitMark const &mark : marks)
+	{
+		order.insert(mark.body == selected ? order.begin() : order.end(), &mark);
+	}
+
+	for (StarOrbitMark const *mark : order)
+	{
+		double px = 0.0, py = 0.0, pAhead = 0.0, ax = 0.0, ay = 0.0, aAhead = 0.0;
+
+		if (!mark->apses || !PickRay_Project(camera, mark->periapsis, &px, &py, &pAhead) || !PickRay_Project(camera, mark->apoapsis, &ax, &ay, &aAhead) ||
+			!(pAhead > 0.0) || !(aAhead > 0.0) || !(hypot(ax - px, ay - py) >= kApsisLabelLeast))
+		{
+			continue;
+		}
+
+		for (bool const farthest : { false, true })
+		{
+			std::string const words = farthest ? "Ap" : "Pe";
+			double const markX = farthest ? ax : px, markY = farthest ? ay : py;
+			double width = 0.0, height = 0.0;
+
+			if (!(markX >= 0.0 && markX < (double)viewWidth && markY >= 0.0 && markY < (double)viewHeight))
+			{
+				continue;
+			}
+
+			LabelSize(words, &width, &height);
+
+			double x = ceil(markX + kBesideTheMark);
+			double const y = floor(markY - height / 2.0);
+
+			if (shownHandles.shown)
+			{
+				SkyHandle_LabelOffTheGrips(camera, shownHandles, width, height, (double)viewWidth, floor(markX - kBesideTheMark), y, &x);
+			}
+
+			bool met = !(x >= 0.0) || !(y >= 0.0) || x + width > (double)viewWidth || y + height > (double)viewHeight;
+
+			for (size_t i = 0; i < taken.size() && !met; i++)
+			{
+				met = LabelsMeet(x, y, width, height, taken[i].x, taken[i].y, taken[i].width, taken[i].height);
+			}
+
+			if (met)
+			{
+				continue;
+			}
+
+			taken.push_back({ x, y, width, height });
+			said.push_back({ mark->body, words, (int)x, (int)y });
+		}
+	}
+
+	return said;
 }
 
 std::string host::StarProof_NodeLabel(bool descending, int32_t viewWidth, int32_t viewHeight, int *x, int *y)
@@ -1996,6 +2126,19 @@ void host::StarProof_StateLine(int32_t viewWidth, int32_t viewHeight)
 		StateLine_Add("skyhandles", cameraKnown ? SkyHandle_Places(camera, shownHandles) : std::string());
 		StateLine_Add("skygrips", cameraKnown ? SkyHandle_LeastApart(camera, shownHandles) : std::string());
 		StateLine_Add("skylabelgrips", cameraKnown ? GripsUnderLabels(camera, viewWidth, viewHeight) : std::string());
+
+		// skyapsides: the grey marks' labels as drawn, "<body> <Pe or Ap> <x> <y>" each, the view's pixels (added 2026-12-14)
+		{
+			std::string apsides;
+
+			for (StarApsisLabel const &apsis : cameraKnown ? StarProof_ApsisLabels(viewWidth, viewHeight) : std::vector<StarApsisLabel>())
+			{
+				apsides += (apsides.empty() ? "" : "; ") + std::to_string((long long)apsis.body) + " " + apsis.words + " " + std::to_string((long long)apsis.x) +
+					" " + std::to_string((long long)apsis.y);
+			}
+
+			StateLine_Add("skyapsides", apsides);
+		}
 		StateLine_Add("skydrag", dragHandle == SkyHandle::None ? std::string("none") : std::string(SkyHandle_Name(dragHeld)) + ": " + dragWords);
 		StateLine_Add("skyhover", SkyHandle_Name(hoverHandle));   // added 2026-12-14: the handle under the pointer, "none" for none
 		SkyShips_StateLine(cameraKnown ? &camera : nullptr);

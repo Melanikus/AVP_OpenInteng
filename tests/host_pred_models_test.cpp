@@ -12,6 +12,7 @@
 
 #include "pred_models.h"
 
+#include "given_paths.h"
 #include "level_file.h"
 #include "shape_model.h"
 
@@ -288,35 +289,6 @@ static bool Holds(Bytes const &b, Bytes const &what)
 	return !what.empty() && std::search(b.begin(), b.end(), what.begin(), what.end()) != b.end();
 }
 
-// The model file's path from the command line, made whole (GetFullPathNameA) and checked to be an existing file, not a folder, before anything opens
-// it; one that climbs out of a folder ("..") or is longer than a path can be is refused. What is opened is the whole path, not the argument. (Added
-// 2026-12-12 for the AvP port: Snyk Code, a command line's path read unchecked)
-static bool PredatorFileWholePath(char const *given, std::string *out)
-{
-	if (!given || !given[0] || strlen(given) >= MAX_PATH || strstr(given, "..") != nullptr)
-	{
-		return false;
-	}
-
-	char full[MAX_PATH] = "";
-	DWORD const length = GetFullPathNameA(given, MAX_PATH, full, nullptr);
-
-	if (length == 0 || length >= MAX_PATH)
-	{
-		return false;
-	}
-
-	DWORD const kind = GetFileAttributesA(full);
-
-	if (kind == INVALID_FILE_ATTRIBUTES || (kind & FILE_ATTRIBUTE_DIRECTORY) != 0)
-	{
-		return false;
-	}
-
-	*out = full;
-	return true;
-}
-
 int main(int argc, char **argv)
 {
 	setvbuf(stdout, nullptr, _IONBF, 0);
@@ -465,11 +437,12 @@ int main(int argc, char **argv)
 			continue;
 		}
 
-		std::string wholePath;
+		// the path made whole and checked by the tests' own GivenFile (given_paths.h): an existing plain file, not a folder or a link, no "..", ".rif"
+		std::string wholePath, stem;
 
-		if (!PredatorFileWholePath(path.c_str(), &wholePath))
+		if (!GivenFile(path.c_str(), ".rif", &wholePath, &stem))
 		{
-			Check(false, "his hnpcpredator.rif's path names an existing file (made whole, with no \"..\")");
+			Check(false, "his hnpcpredator.rif's path names an existing plain file (made whole, with no \"..\", not a link)");
 			continue;
 		}
 

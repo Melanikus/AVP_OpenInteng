@@ -5,7 +5,7 @@
 # them all; a picked room without the flag is refused in words, before the window, and never renames the record of the room that shares
 # its number (#5 stays tunneldu01's); its Remove leaves that record too. The saved copy holds the 137, #5 tunneldu01's.
 # Written 2026-12-12 for the AvP port.
-make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" "C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-page23/avp_rifs/Custom/BreakoutB.RIF" "{exedir}maps" "BreakoutB"
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" "C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/rain-shared-number/BreakoutB.RIF" "{exedir}maps" "BreakoutB"
 start-args "{exedir}maps\BreakoutB.rif"
 pictures on
 state

@@ -1391,6 +1391,92 @@ bool host::SkyHandle_NodeLabelAt(PickCamera const &camera, SkyHandles const &han
 	return true;
 }
 
+namespace
+{
+	// THE PLANET STAYS PUT WHILE ITS NODE TURNS (added 2026-12-14; picked that day, "Planet stays put (Recommended)", to "should the planet stay where
+	// it is while you turn the node?", whose answer read "The node turns and the planet keeps its place at the current clock; we adjust its start
+	// angle to match"). A body's start angle and its closest point's angle are both counted from its rising node, so a node turned alone swings
+	// the whole orbit round the system's axis, the body with it (a quarter turn of the node moved a planet a quarter of the way round). Here the
+	// orbit turns and the body is then put, at this clock, on the point of the turned orbit nearest where it stood: its start angle is all that
+	// changes (StarEdit_SetPlace, the game's own sums worked backwards). On a flat orbit that is the very place it stood. On a leaning one the
+	// turned orbit may not pass through that place (it stood above or below the flat, and the orbit's lean turned with its node), so it goes to
+	// the nearest point the orbit does pass through. `was`: the system before the drag; `turned`: it with the node turned (StarEdit_SetOrbit)
+	host::StarEditDone PlanetStaysPut(StarSystem::System const &was, host::StarEditDone const &turned, int body, int64_t clock)
+	{
+		if (!turned.done || body < 0 || body >= was.count || body >= StarSystem::kMostBodies)
+		{
+			return turned;
+		}
+
+		StarSystem::Body const &before = was.bodies[body];
+
+		if (!before.used || before.closest <= 0 || before.turn <= 0 || was.pace <= 0)
+		{
+			return turned;
+		}
+
+		// where it stands now, from its parent (its parent doesn't move: only this body's orbit changed)
+		StarSystem::Way places[StarSystem::kMostBodies];
+
+		StarSystem::PlacesAt(was, clock, places);
+
+		StarSystem::Way const from = (before.parent >= 0) ? places[before.parent] : StarSystem::Way { 0.0, 0.0, 0.0 };
+		StarSystem::Way const stood = StarSystem::Minus(places[body], from);
+		StarSystem::Orbit const orbit = StarSystem::OrbitOf(turned.system.bodies[body]);
+		auto const apart = [&orbit, &stood](double around) {
+			StarSystem::Way const off = StarSystem::Minus(StarSystem::OnOrbit(orbit, around), stood);
+
+			return StarSystem::DotOf(off, off);
+		};
+
+		// the nearest point of the turned orbit: every tenth of a degree round it (by E, OnOrbit's angle), then a hundred halvings of a third
+		// each side of the nearest of those (so 2 x 10^-18 of a turn wide at the end, far under the record's hundredth of a degree)
+		int const kSteps = 3600;
+		double const step = 2.0 * StarSystem::kPi / (double)kSteps;
+		double nearest = 0.0, least = apart(0.0);
+
+		for (int k = 1; k < kSteps; k++)
+		{
+			double const d = apart(step * (double)k);
+
+			if (d < least)
+			{
+				least = d;
+				nearest = step * (double)k;
+			}
+		}
+
+		double low = nearest - step, high = nearest + step;
+
+		for (int k = 0; k < 100; k++)
+		{
+			double const one = low + (high - low) / 3.0, two = high - (high - low) / 3.0;
+
+			if (apart(one) < apart(two))
+			{
+				high = two;
+			}
+			else
+			{
+				low = one;
+			}
+		}
+
+		// E there as the angle past its closest point, seen from its parent (AroundPast turned round), and the start angle that puts it there now
+		double const around = 0.5 * (low + high);
+		double const past = 2.0 * atan2(sqrt(orbit.farthestKm) * sin(around / 2.0), sqrt(orbit.closestKm) * cos(around / 2.0));
+		host::StarEditDone placed = host::StarEdit_SetPlace(turned.system, body, clock, past);
+
+		if (!placed.done)
+		{
+			return turned;
+		}
+
+		placed.words = turned.words;
+		return placed;
+	}
+}
+
 host::StarEditDone host::SkyHandle_Drag(StarSystem::System const &system, int64_t clock, int body, SkyHandle handle, SkyHandles const &atPress,
                                          PickCamera const &camera, int32_t x, int32_t y, SkyHandle *holding)
 {
@@ -1812,7 +1898,10 @@ host::StarEditDone host::SkyHandle_Drag(StarSystem::System const &system, int64_
 		return StarEdit_SetPairTilt(system, body, tilt);   // the inclination alone: the pair's turn and places are kept
 	}
 
-	return StarEdit_SetOrbit(system, body, closest, farthest, node, tilt);
+	StarEditDone const made = StarEdit_SetOrbit(system, body, closest, farthest, node, tilt);
+
+	// a node's grip, either one, turns the orbit and leaves the body where it stood (added 2026-12-14: PlanetStaysPut)
+	return (handle == SkyHandle::Node || handle == SkyHandle::Falling) ? PlanetStaysPut(system, made, body, clock) : made;
 }
 
 int32_t host::SkyHandle_MeanAnomaly(StarSystem::System const &system, int64_t clock, int body)

@@ -203,6 +203,11 @@ namespace host
 	// one record a number, so a tick of it would rename that room's record and a Remove would take its rain
 	bool RainModule_OfObject(OpenLevelFile *file, uint8_t const *id, RainModule *out);
 
+	// How many of the level's objects have the module flag and aren't placed, yet are no room AvPx rains in: on an imported shape (the game makes no
+	// module of one), or with a name no record can hold. Every room leaves them as they are and says how many, so a mapper knows why (the community's
+	// xColony_a: its two Pboost0, #294 and #295). Added 2026-12-14 for the AvP port
+	size_t RainModules_FlaggedLeft(OpenLevelFile *file);
+
 	// Whether the module with this object id is ticked: a record with its number and its name (the rule AvPx keeps a record by), and if record is given,
 	// that record (the first such, as AvPx takes it: its intensity and its wind). For the flag page's "Flags for <name> :" rows, each frame: the level's rain is
 	// read again only when the level changed (its loaded level or its Generation)

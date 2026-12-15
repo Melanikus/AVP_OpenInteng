@@ -16,7 +16,10 @@
 //   verify_parents <level.rif> <links> [<child name>@<parent name>] ...     (a name's spaces written as _; <child>@none: a link with no parent, so a
 //                                                                              track object named none can't be asked for)
 // <links>: how many links the game keeps; each <child>@<parent> must be one of them. Exit 0 only when every check passes. Written 2026-12-08 for
-// AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// AVP_OpenInteng. <child>#<index>@<parent>: the link's child must also be the object with that index (its OBJHEAD1 number), for a level whose
+// objects share a name: which one of them follows (added 2026-12-12 for objects that share an id). A child whose own name ends in # and digits is
+// always asked for with its index, as the last # and its digits are read as the index. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's
+// own code".
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -267,6 +270,34 @@ static bool CageBox(OpenLevelFile &level, int *cages, int lo[3], int hi[3])
 	return true;
 }
 
+// A child's index from the end of the scene's child words: the last # and 1 to 6 digits after it, taken off *words. -1 when they don't end so
+static int ChildIndexFrom(std::string *words)
+{
+	size_t const hash = words->rfind('#');
+
+	if (hash == std::string::npos || hash + 1 == words->size() || words->size() - hash - 1 > 6)
+	{
+		return -1;
+	}
+
+	int value = 0;
+
+	for (size_t at = hash + 1; at < words->size(); at++)
+	{
+		char const digit = (*words)[at];
+
+		if (digit < '0' || digit > '9')
+		{
+			return -1;
+		}
+
+		value = value * 10 + (digit - '0');
+	}
+
+	words->erase(hash);
+	return value;
+}
+
 // A name from the scene's words: each _ a space
 static std::string Spaced(std::string words)
 {
@@ -284,7 +315,7 @@ int main(int argc, char **argv)
 
 	if (argc < 3 || wanted < 0)
 	{
-		printf("usage: verify_parents <level.rif> <links 0 to 4096> [<child name>@<parent name>] ...\n");
+		printf("usage: verify_parents <level.rif> <links 0 to 4096> [<child name>[#<child index>]@<parent name>] ...\n");
 		return 2;
 	}
 
@@ -458,12 +489,15 @@ int main(int argc, char **argv)
 
 		if (atSign != std::string::npos)
 		{
-			std::string const childName = Spaced(pair.substr(0, atSign)), parentName = Spaced(pair.substr(atSign + 1));
+			std::string childWords = pair.substr(0, atSign);
+			int const childIndex = ChildIndexFrom(&childWords);   // -1: any index
+			std::string const childName = Spaced(childWords), parentName = Spaced(pair.substr(atSign + 1));
 
 			// <child>@none: a kept link with no parent
 			for (AvPxRules::ParentRecord const &link : following)
 			{
-				there = there || (link.childName == childName && (parentName == "none" ? link.parentIndex == kParentNone : link.parentName == parentName));
+				there = there || (link.childName == childName && (childIndex < 0 || link.childIndex == childIndex) &&
+				                 (parentName == "none" ? link.parentIndex == kParentNone : link.parentName == parentName));
 			}
 		}
 

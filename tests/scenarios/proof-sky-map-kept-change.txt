@@ -1,0 +1,61 @@
+# A KEPT SKY MAP CHANGE IS QUICK AND QUIET (2026-12-14). On a Sulaco with a ship (a frozen copy, sha256 04ab75f0...): the home planet is
+# selected, its tilt grip dragged twice and its settings form's Ok used three times, five kept changes. Each copy of the whole level the editor
+# makes is counted (the state line's levelimages): they were most of the freeze after a change, and their number doesn't depend on how busy the
+# computer is. A drag makes 7 and an Ok 12 (the window here takes in the form's opening and the frames round the change); the bounds, 9 and 16, leave
+# a little over. Then the lines the five wrote: no "AvPx data" line (the water didn't change), no ship sent to the card again, two "sun:" lines each,
+# one line a drag.
+# RED on the build before with the count added: 15 a drag and 27 an Ok, 5 "AvPx data" lines, 21 ships sent to the card.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif
+pictures off
+resize-win 1800 720
+click-bar Mode > Sky Map
+wait 3000
+key Home
+wait 800
+click-mark 2 twice
+wait 3000
+expect-status Sky Map: PLANET 3 selected
+remember-log
+remember-field levelimages
+drag-gizmo orbit tilt 0 25
+wait 2500
+expect-field-grew levelimages 1 9
+remember-field levelimages
+drag-gizmo orbit tilt 0 -25
+wait 2500
+expect-field-grew levelimages 1 9
+remember-field levelimages
+click-mark 2 right
+wait 600
+click-popup 4
+wait 600
+form-field 7 25
+wait 300
+click-button Ok
+wait 2500
+expect-field-grew levelimages 1 16
+remember-field levelimages
+click-mark 2 right
+wait 600
+click-popup 4
+wait 600
+form-field 7 26
+wait 300
+click-button Ok
+wait 2500
+expect-field-grew levelimages 1 16
+remember-field levelimages
+click-mark 2 right
+wait 600
+click-popup 4
+wait 600
+form-field 7 27
+wait 300
+click-button Ok
+wait 2500
+expect-field-grew levelimages 1 16
+expect-new-log-lines 0 AvPx data
+expect-new-log-lines 0 on the card
+expect-new-log-lines 10 sun: the star system
+expect-new-log-lines 2 sky map: a drag ended

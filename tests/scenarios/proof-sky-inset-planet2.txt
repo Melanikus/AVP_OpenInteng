@@ -5,6 +5,7 @@
 # again about two and six hours on. The see-through fix is not in this build, so the moon may still show through the giant: this scene only looks.
 # Re-placed 2026-12-14: Sky Map's clicks since 39603d59 (one click aims the ground view, a double click selects): each selecting click is a
 # double click at the same pixel (fractions of the view, 1784 by 681), and one click on the giant, in the view's middle once selected, aims the inset
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
@@ -77,7 +78,10 @@ wait 300
 click-button Ok
 wait 1200
 state
-expect-status PLANET 3:
+# The giant is painted as the gas giant already (its colour; its day and tilt its own), so the form shows that type, picking it changes nothing, and the
+# Ok writes nothing (until a fix of 2026-12-14 the Ok wrote the magnetic field strength the form showed for a body with no field, so it said "PLANET 3:
+# nothing changed; save with Mode > Exit, Yes" and wrote the level)
+expect-status PLANET 3 not changed: nothing was changed
 expect-field-has groundinset aimed PLANET 3
 picture 2
 # A THIN AIR: SODIUM

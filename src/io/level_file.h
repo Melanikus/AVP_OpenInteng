@@ -177,6 +177,9 @@ public:
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; Generation() alone misses a same-size edit.
 	// (Added 2026-11-17 by Melanikus (Dietrich): Drake's find, a Rescale was not shown after a screen change.)
 	unsigned Changes() const { return changes; }
+	// How many level images BuildLevel has made this run, in any file object. Each is a copy of the whole level, and the editor's freeze after
+	// a change was mostly these, so a scene counts them per change (state line levelimages; added 2026-12-14 for the AvP port)
+	static unsigned ImagesMade();
 
 	// Saves the level to the file the user picked: the one it was opened from, or another. The steps are at the top of this file.
 	LevelSaveResult SaveAs(const char * path);
@@ -191,10 +194,19 @@ public:
 	// stands for its copy in avp_rifs\OpenedByEditor, which is the very file the view copy writes over at every screen change.
 	LevelSaveResult MayWriteOver(const char * path, bool againstOpened, std::vector<char> * asItIs) const;
 
+	// Whether the level stands for path: the same whole path (compared as the file system compares names) or the very same file on its disk. MayWriteOver compares
+	// such a file with the bytes the level was opened from or last saved, so a file the level stands for that MayWriteOver let through is as this editor last left it
+	bool StandsFor(const char * path) const;
+
 	// From now on the level stands for path: the save over the opened file put what SaveAs wrote in place of path itself, not of the temporary name SaveAs was given, so
 	// the next save's MayWriteOver compares path with the bytes saved. Its numbers on the disk are read again from path, without following a link of that name.
 	// (Vasquez's F-a, 2026-11-22.)
-	void NowStandsFor(const char * path);
+	// IN TWO STEPS (2026-12-12, the out-of-memory catch): once the file is in place, the save can't be taken back, so nothing after it may ask for memory. Running out
+	// there would leave the level standing for no file, and its next save without the "changed on disk" check. ReadyToStandFor makes path's whole path BEFORE the
+	// file is put in place (it may run out of memory: then nothing is changed yet, and the save is refused); NowStandsForTheReady takes it after, asking for none.
+	// False from ReadyToStandFor: path can't be made whole, and NowStandsForTheReady then leaves the level standing for no file, as the one step did.
+	bool ReadyToStandFor(const char * path);
+	void NowStandsForTheReady();
 
 	// The level as the next save would write it, unpacked (a REBINFF2 block). For the save itself, and for tests. Running out of memory
 	// refuses it (false, out empty), with the level as it was: no bad_alloc comes out of it. (Added 2026-12-11, Tao 1: the editor catches
@@ -258,6 +270,8 @@ private:
 	std::wstring standsForPath;
 	bool standsForKnown;
 	unsigned char standsForIdentity[24];
+	std::string readyPath;           // ReadyToStandFor's path and its whole path, kept for NowStandsForTheReady; empty otherwise
+	std::wstring readyWhole;
 	std::vector<LeftFile> leftBehind; // LeftBehind's files; kept across Close and Open, as the files stay on the disk
 
 	// A loaded chunk, and its size in levelBytes as it was checked when it was paired

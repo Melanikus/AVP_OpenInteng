@@ -46,6 +46,7 @@ size_t const GuardBytes = 256;
 // The count is atomic, because the planner may open levels away from the editor's own thread
 unsigned const kGenerationsAnOpen = 1u << 16;
 std::atomic<unsigned> theOpensCount(0);
+std::atomic<unsigned> theImagesMade(0);   // OpenLevelFile::ImagesMade (level_file.h)
 
 unsigned NextOpensGeneration()
 {
@@ -1260,8 +1261,10 @@ bool OpenLevelFile::MarkChanged(Chunk * chunk)
 // Marks a chunk changed, and every chunk on the way out from it to the level as holding a change (MarkChanged's work, and SetPayload's)
 void OpenLevelFile::NoteChange(Chunk * chunk)
 {
-	changed.insert(chunk);
+	// Counted FIRST (2026-12-12, the out-of-memory catch, oom_guard.h): the chunk is changed before it is noted, so if the insert runs out of
+	// memory the count has still moved, and the editor closes instead of calling the level unchanged
 	changes++;   // Changes(): a same-size edit is an edit for the view too (the view gap)
+	changed.insert(chunk);
 
 	// Every chunk on the way out from it to the level holds a change now, so its size is worked out again at the save. Each step out is
 	// looked up with find, so nothing is ever added to holderOf here. (find since 2026-11-14 by Melanikus (Drake), F7 N6.)
@@ -1521,11 +1524,18 @@ bool OpenLevelFile::TreeIsAsPaired(Chunk_With_Children * holder, size_t from, si
 	return holder->size_chunk() == total;
 }
 
+unsigned OpenLevelFile::ImagesMade()
+{
+	return theImagesMade.load();
+}
+
 // Running out of memory, anywhere in the building, refuses it: out is given back empty (its memory too), and the level is as it was, as
 // nothing in the building changes it. The editor catches nothing on the way out of its edits, so a bad_alloc let out of here closed it.
 // (Added 2026-12-11, Tao 1: a crash is a security bug.)
 bool OpenLevelFile::BuildLevel(std::vector<char> & out)
 {
+	theImagesMade.fetch_add(1);
+
 	try
 	{
 		return BuildLevelUnguarded(out);
@@ -2046,46 +2056,68 @@ LevelSaveResult OpenLevelFile::MayWriteOver(const char * path, bool againstOpene
 		return LevelSaveResult::CantReplace;
 	}
 
-	// The file the level stands for (the same whole path, compared as the file system compares names, or the very same file on its disk) has to be as it was
-	if (againstOpened)
+	// The file the level stands for (StandsFor) has to be as it was
+	if (againstOpened && StandsFor(path) && now != fileBytes)
 	{
-		unsigned char identity[sizeof(FILE_ID_INFO)];
-		bool const samePath = !standsForPath.empty() &&
-			CompareStringOrdinal(whole.c_str(), (int)whole.size(), standsForPath.c_str(), (int)standsForPath.size(), TRUE) == CSTR_EQUAL;
-		bool const sameFile = standsForKnown && IdentityOf(path, identity) && memcmp(identity, standsForIdentity, sizeof(identity)) == 0;
-
-		if ((samePath || sameFile) && now != fileBytes)
-		{
-			return LevelSaveResult::ChangedOnDisk;
-		}
+		return LevelSaveResult::ChangedOnDisk;
 	}
 
 	asItIs->swap(now);
 	return LevelSaveResult::Saved;
 }
 
-void OpenLevelFile::NowStandsFor(const char * path)
+bool OpenLevelFile::StandsFor(const char * path) const
 {
 	std::wstring whole;
 
-	standsForPath.clear();
-	standsForKnown = false;
-
 	if (!path || !path[0] || !WholePath(path, whole))
 	{
-		return;
+		return false;
 	}
 
 	unsigned char identity[sizeof(FILE_ID_INFO)];
+	bool const samePath = !standsForPath.empty() &&
+		CompareStringOrdinal(whole.c_str(), (int)whole.size(), standsForPath.c_str(), (int)standsForPath.size(), TRUE) == CSTR_EQUAL;
 
-	standsForKnown = IdentityOf(path, identity);
+	return samePath || (standsForKnown && IdentityOf(path, identity) && memcmp(identity, standsForIdentity, sizeof(identity)) == 0);
+}
+
+// Everything that asks for memory is made first, and kept only once all of it is made: running out of memory here leaves nothing ready
+bool OpenLevelFile::ReadyToStandFor(const char * path)
+{
+	readyPath.clear();
+	readyWhole.clear();
+
+	std::wstring whole;
+
+	if (!path || !path[0] || !WholePath(path, whole))
+	{
+		return false;
+	}
+
+	std::string named(path);
+
+	readyWhole.swap(whole);
+	readyPath.swap(named);
+	return true;
+}
+
+// No memory asked for: the whole path is swapped in, never copied, and IdentityOf is given the path already made (a std::string, so no copy
+// is made to call it)
+void OpenLevelFile::NowStandsForTheReady()
+{
+	unsigned char identity[sizeof(FILE_ID_INFO)];
+
+	standsForKnown = !readyPath.empty() && IdentityOf(readyPath, identity);
 
 	if (standsForKnown)
 	{
 		memcpy(standsForIdentity, identity, sizeof(identity));
 	}
 
-	standsForPath.swap(whole);
+	standsForPath.swap(readyWhole);
+	readyWhole.clear();
+	readyPath.clear();
 }
 
 // The save's last look at the file it replaces, right before the replace (level_save.cpp): level_file.h. (Added 2026-11-22 by Melanikus (Vasquez), F-a.)

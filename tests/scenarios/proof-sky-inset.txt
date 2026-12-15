@@ -3,6 +3,7 @@
 # lead relayed it: "To see the images of the planets from the preview"). On the binary map (BinaryAirSodium, a frozen copy), the map stands on THE
 # MOON, and the inset shows THE GIANT (body 2, the one selected when Sky Map opens here): with no air, then a thin air (SODIUM), then a thick
 # one (DUST), each wide (the inset) and close in the main view.
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif

@@ -168,8 +168,8 @@ namespace host
 		};
 		IntengItem const kItems2_7[] =
 		{
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked for that day: "On the other modes I want 'AvPx Sky Map' entry, it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset"): the sky's clock window (sky_clock_window.h)
-			{ "Play the sky...", 0x7ff10, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked that day: an AvPx Sky Map entry in the other modes, opening a window that plays the sky clock, sets its speed and resets it to the saved start): the sky clock window (sky_clock_window.h), the game own system clock played, sped up and reset to the level saved start; it never writes the start. Lit and textured modes only.
+			{ "Play the sky...", 0x3ff00, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
 		};
 		IntengMenu const kMenus2[] =
 		{
@@ -221,8 +221,8 @@ namespace host
 		};
 		IntengItem const kItems3_7[] =
 		{
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked for that day: "On the other modes I want 'AvPx Sky Map' entry, it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset"): the sky's clock window (sky_clock_window.h)
-			{ "Play the sky...", 0x7ff11, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked that day: an AvPx Sky Map entry in the other modes, opening a window that plays the sky clock, sets its speed and resets it to the saved start): the sky clock window (sky_clock_window.h), the game own system clock played, sped up and reset to the level saved start; it never writes the start. Lit and textured modes only.
+			{ "Play the sky...", 0x4ff00, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
 		};
 		IntengMenu const kMenus3[] =
 		{
@@ -426,7 +426,7 @@ namespace host
 		};
 		IntengItem const kItems6_6[] =
 		{
-			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked for that day: "On the other modes I want 'AvPx Sky Map' entry, it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset"): the sky's clock window (sky_clock_window.h)
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-14, asked that day: an AvPx Sky Map entry in the other modes, opening a window that plays the sky clock, sets its speed and resets it to the saved start): the sky clock window (sky_clock_window.h), the game own system clock played, sped up and reset to the level saved start; it never writes the start. Lit and textured modes only.
 			{ "Play the sky...", 0x7ff12, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
 		};
 		IntengMenu const kMenus6[] =
@@ -1581,10 +1581,9 @@ namespace host
 			{ "Lighting: AvPx, all lit", 0x1403fc, 0x7348, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Lighting: AvPx, marks unlit", 0x1403fb, 0x7349, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
-		// OURS, NAMED: ADDITION (2026-12-14, asked for that day: "On the other modes I want 'AvPx Sky Map' entry, it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset"): the sky's clock window (sky_clock_window.h); on every first-bar page of the lit and textured modes
-		IntengItem const kItems19_skyclock[] =
+		IntengItem const kItems19_1_0_5[] =
 		{
-			{ "Play the sky...", 0x7ff13, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x1403fa, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_0[] =
 		{
@@ -1593,7 +1592,7 @@ namespace host
 			{ "Find Errors", kItems19_1_0_2, 1, 5 },
 			{ "Misc", kItems19_1_0_3, 1, 2 },
 			{ "Level", kItems19_1_0_4, 5, -1 },
-			{ "AvPx Sky Map", kItems19_skyclock, 1, -1 },
+			{ "AvPx Sky Map", kItems19_1_0_5, 1, -1 },
 		};
 		IntengItem const kItems19_1_1_0[] =
 		{
@@ -1608,31 +1607,30 @@ namespace host
 			{ "Every room...", 0x1407ff, 0x7345, IntengTag::None, IntengWork::Strategy, -1, -1 },
 			{ "Wind on every rain room...", 0x1407fe, 0x7346, IntengTag::None, IntengWork::Strategy, -1, -1 },
 		};
-		// (the same entry on every first-bar page of Strategy Data and Texture Map, each with its own number: no two items of a screen share one)
-		IntengItem const kItems19_skyclock1[] =
+		IntengItem const kItems19_1_1_3[] =
 		{
-			{ "Play the sky...", 0x7ff16, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x1407fd, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_1[] =
 		{
 			{ "Mode", kItems19_1_1_0, 1, 0 },
 			{ "Help", kItems19_1_1_1, 1, 0 },
 			{ "Rain (AvPx)", kItems19_1_1_2, 2, -1 },
-			{ "AvPx Sky Map", kItems19_skyclock1, 1, -1 },
+			{ "AvPx Sky Map", kItems19_1_1_3, 1, -1 },
 		};
 		IntengItem const kItems19_1_2_0[] =
 		{
 			{ "Object selection", 0x140801, 0x4, IntengTag::None, IntengWork::Strategy, -1, 0 },
 			{ "Exit", 0x140802, 0x5, IntengTag::None, IntengWork::ExitMode, -1, 0 },
 		};
-		IntengItem const kItems19_skyclock2[] =
+		IntengItem const kItems19_1_2_1[] =
 		{
-			{ "Play the sky...", 0x7ff17, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x140bff, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus19_1_2[] =
 		{
 			{ "Mode", kItems19_1_2_0, 2, 0 },
-			{ "AvPx Sky Map", kItems19_skyclock2, 1, -1 },
+			{ "AvPx Sky Map", kItems19_1_2_1, 1, -1 },
 		};
 		IntengItem const kItems19_2_0_0[] =
 		{
@@ -1775,18 +1773,16 @@ namespace host
 		// 21: Flag View, a stand-in for a menu inteng builds in code
 		IntengItem const kItems21_0[] =
 		{
-			{ "Exit", 0x160000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
-			{ "Menu being mapped from inteng", 0x160001, 0x0, IntengTag::Wip, IntengWork::None, -1, -1 },
+			{ "Play the sky...", 0x160001, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
 		};
-		// OURS, NAMED: ADDITION (2026-12-14, asked for that day: "On the other modes I want 'AvPx Sky Map' entry, it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset"): the sky's clock window (sky_clock_window.h); on every first-bar page of the lit and textured modes
-		IntengItem const kItems21_skyclock[] =
+		IntengItem const kItems21_1[] =
 		{
-			{ "Play the sky...", 0x7ff14, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Exit", 0x160000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
 		};
 		IntengMenu const kMenus21[] =
 		{
-			{ "Mode", kItems21_0, 2, -1 },
-			{ "AvPx Sky Map", kItems21_skyclock, 1, -1 },
+			{ "AvPx Sky Map", kItems21_0, 1, -1 },
+			{ "Mode", kItems21_1, 1, -1 },
 		};
 
 		// 22: Texture Map, a stand-in whose menus are the ones inteng builds in code (docs/inteng/inteng-menus-built.json)
@@ -1888,10 +1884,9 @@ namespace host
 			{ "Rename texture...", 0x1703fe, 0x0, IntengTag::None, IntengWork::TextureRename, -1, -1 },
 			{ "Replace texture...", 0x1703fd, 0x0, IntengTag::None, IntengWork::TextureReplace, -1, -1 },
 		};
-		// OURS, NAMED: ADDITION (2026-12-14, asked for that day: "On the other modes I want 'AvPx Sky Map' entry, it just opens a modal with 'play' button and 'speed' (how many seconds per real second) and reset"): the sky's clock window (sky_clock_window.h); on every first-bar page of the lit and textured modes
-		IntengItem const kItems22_skyclock[] =
+		IntengItem const kItems22_1_0_7[] =
 		{
-			{ "Play the sky...", 0x7ff15, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x1703fc, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus22_1_0[] =
 		{
@@ -1902,7 +1897,7 @@ namespace host
 			{ "Copy Texturing", kItems22_1_0_4, 4, 0 },
 			{ "Selection", kItems22_1_0_5, 9, 0 },
 			{ "Import", kItems22_1_0_6, 3, -1 },
-			{ "AvPx Sky Map", kItems22_skyclock, 1, -1 },
+			{ "AvPx Sky Map", kItems22_1_0_7, 1, -1 },
 		};
 		IntengItem const kItems22_1_1_0[] =
 		{
@@ -1918,16 +1913,16 @@ namespace host
 		{
 			{ "Help", 0x170406, 0x27, IntengTag::None, IntengWork::TextureMapCommand, -1, 0 },
 		};
-		IntengItem const kItems22_skyclock1[] =
+		IntengItem const kItems22_1_1_3[] =
 		{
-			{ "Play the sky...", 0x7ff18, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x1707ff, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus22_1_1[] =
 		{
 			{ "Mode", kItems22_1_1_0, 2, 0 },
 			{ "Texture", kItems22_1_1_1, 2, 0 },
 			{ "Help", kItems22_1_1_2, 1, 0 },
-			{ "AvPx Sky Map", kItems22_skyclock1, 1, -1 },
+			{ "AvPx Sky Map", kItems22_1_1_3, 1, -1 },
 		};
 		IntengItem const kItems22_1_2_0[] =
 		{
@@ -1941,15 +1936,15 @@ namespace host
 			{ "General", 0x170806, 0x27, IntengTag::None, IntengWork::TextureMapCommand, -1, 0 },
 			{ "Movement", 0x170807, 0x28, IntengTag::None, IntengWork::TextureMapCommand, -1, 0 },
 		};
-		IntengItem const kItems22_skyclock2[] =
+		IntengItem const kItems22_1_2_2[] =
 		{
-			{ "Play the sky...", 0x7ff19, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x170bff, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus22_1_2[] =
 		{
 			{ "Mode", kItems22_1_2_0, 4, 0 },
 			{ "Help", kItems22_1_2_1, 2, 0 },
-			{ "AvPx Sky Map", kItems22_skyclock2, 1, -1 },
+			{ "AvPx Sky Map", kItems22_1_2_2, 1, -1 },
 		};
 		IntengItem const kItems22_1_3_0[] =
 		{
@@ -1965,16 +1960,16 @@ namespace host
 		{
 			{ "Help", 0x170c06, 0x27, IntengTag::None, IntengWork::TextureMapCommand, -1, 0 },
 		};
-		IntengItem const kItems22_skyclock3[] =
+		IntengItem const kItems22_1_3_3[] =
 		{
-			{ "Play the sky...", 0x7ff1a, 0x0, IntengTag::None, IntengWork::SkyClock, -1, 0 },
+			{ "Play the sky...", 0x170fff, 0x0, IntengTag::None, IntengWork::SkyClock, -1, -1 },
 		};
 		IntengMenu const kMenus22_1_3[] =
 		{
 			{ "Mode", kItems22_1_3_0, 2, 0 },
 			{ "Texture", kItems22_1_3_1, 2, 0 },
 			{ "Help", kItems22_1_3_2, 1, 0 },
-			{ "AvPx Sky Map", kItems22_skyclock3, 1, -1 },
+			{ "AvPx Sky Map", kItems22_1_3_3, 1, -1 },
 		};
 		IntengItem const kItems22_2_0_0[] =
 		{
@@ -2199,9 +2194,10 @@ namespace host
 			{ "Set home here", 0x190003, 0x734d, IntengTag::None, IntengWork::SkyMap, -1, 4 },
 			{ "Where on home...", 0x190004, 0x734e, IntengTag::None, IntengWork::SkyMap, -1, 0 },
 			{ "Start the level's clock here", 0x190005, 0x7350, IntengTag::None, IntengWork::SkyMap, -1, 18 },
-			{ "Lighting: as before (unlit)", 0x190006, 0x7347, IntengTag::None, IntengWork::SkyMap, -1, -1 },
-			{ "Lighting: AvPx, all lit", 0x190007, 0x7348, IntengTag::None, IntengWork::SkyMap, -1, -1 },
-			{ "Lighting: AvPx, marks unlit", 0x190008, 0x7349, IntengTag::None, IntengWork::SkyMap, -1, -1 },
+			{ "Pace of the system...", 0x190006, 0x7351, IntengTag::None, IntengWork::SkyMap, -1, 0 },
+			{ "Lighting: as before (level unlit)", 0x190007, 0x7347, IntengTag::None, IntengWork::SkyMap, -1, -1 },
+			{ "Lighting: AvPx, all lit", 0x190008, 0x7348, IntengTag::None, IntengWork::SkyMap, -1, -1 },
+			{ "Lighting: AvPx, marks unlit", 0x190009, 0x7349, IntengTag::None, IntengWork::SkyMap, -1, -1 },
 		};
 		IntengItem const kItems24_1[] =
 		{
@@ -2209,7 +2205,7 @@ namespace host
 		};
 		IntengMenu const kMenus24[] =
 		{
-			{ "Sky", kItems24_0, 8, 0 },
+			{ "Sky", kItems24_0, 9, 0 },
 			{ "Mode", kItems24_1, 1, -1 },
 		};
 

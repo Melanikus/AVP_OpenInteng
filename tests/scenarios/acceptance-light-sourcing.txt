@@ -40,7 +40,13 @@ item 0x48
 expect-pixels-changed picture 0 0 2000 2000 0.003
 wait 600
 picture 41
-expect-pixels-same picture 0 0 2000 2000 0.002
+# left out: the window (x 100-300, y 270-345, the marker over it), where clouds drift since d1e57f372, and the blinking Brightness: line (x 0-190, y 99-115)
+expect-pixels-same picture 0 0 2000 99 0.002
+expect-pixels-same picture 190 99 2000 16 0.002
+expect-pixels-same picture 0 115 2000 155 0.002
+expect-pixels-same picture 0 270 100 75 0.002
+expect-pixels-same picture 300 270 2000 75 0.002
+expect-pixels-same picture 0 345 2000 2000 0.002
 item 0x46
 face-light 62
 wait 600
@@ -55,7 +61,13 @@ expect-status is off
 # the light is the SELECTED one, so its part is already off the lit view (above): switching it off changes nothing in the picture (FUN_004ac240 -> FUN_004fe9d0 on a part already off); S puts the part back (FUN_004feb00), X takes it off
 wait 400
 picture 12
-expect-pixels-same picture 0 0 2000 2000 0.002
+# left out: the window (x 100-300, y 270-345, the marker over it), where clouds drift since d1e57f372, and the blinking Brightness: line (x 0-190, y 99-115)
+expect-pixels-same picture 0 0 2000 99 0.002
+expect-pixels-same picture 190 99 2000 16 0.002
+expect-pixels-same picture 0 115 2000 155 0.002
+expect-pixels-same picture 0 270 100 75 0.002
+expect-pixels-same picture 300 270 2000 75 0.002
+expect-pixels-same picture 0 345 2000 2000 0.002
 key S
 expect-pixels-changed picture 0 0 2000 2000 0.0003
 picture 13
@@ -76,10 +88,12 @@ wait 300
 picture 15
 # the marker of the light just picked, the SELECTED one: a selected light's block carries the flag 0x40000000 (FUN_004aab60 0x4aaeb0), its polygons are drawn flat RED, 0xff0000, and the red does not change from frame to frame
 expect-colour picture 270 270 40 40 ff0000 0.1 8
+expect-colour picture 281 277 7 7 ff0000 1.0 8
 wait 400
 picture 18
 expect-colour picture 270 270 40 40 ff0000 0.1 8
-expect-pixels-same picture 270 270 40 40 0.02
+# the red square inside the marker (x 281-287, y 277-283) stays wholly red: the 40x40 box takes in the window, where the clouds drift since d1e57f372
+expect-colour picture 281 277 7 7 ff0000 1.0 8
 item 0x32
 wait 400
 picture 17
@@ -119,8 +133,18 @@ expect-status Light 62 copied
 key Period
 wait 300
 picture 22
+# THE NUMBERS BLOCK'S CHANGE IS READ FROM ITS TEXT (2026-12-14; step 82 read 0.001 and 0.002 against 0.003, red then green on the same exe): the attribute being
+# changed flashes on every third frame (inteng's own: its label is left out, its value moves, editor_panels.cpp), so two pictures of the block differ by
+# the flash alone about 4 times in 9 (0.011 of the box) and by one or two digits alone (0.001 to 0.002) the other times: a picture can't say whether the
+# value changed. The state line's lightblock is the block's whole text on every frame: held still with no key down (the control), then changed by the key.
+state
+remember-field lightblock
+wait 400
+state
+expect-field-same lightblock
 hold Plus 600
-expect-pixels-changed panels 0 95 420 135 0.003
+state
+expect-field-changed lightblock
 # the selected light's numbers are DRAWN as a text block by FUN_004ac430 (FUN_0057b1b0): "Brightness:	%-6.2f%%", "Spread:		%-6.2f deg", "Range:		%-6.2fm", "Shadows:	%s", "Atten:		%s ", "Spread Atten:	%s", "Omni:		%s", "Runtime:	%s", "Red:		%d", "Green:		%d", "Blue:		%d", "No PreLight:	%s", "Specular:	%s", "Light saved - no. %d", "Light Turned Off"; a placed-object light shows "Up colour" / "Down colour" and "Bright:	%-6.2f%%" (not a panel of fields; OWED: where the block is placed, FUN_004acf30)
 # ---- L6b A PLACED-OBJECT LIGHT (object 422 of Invasion has a PLOBJLIT): T toggles the colour being worked on between "Up colour" and "Down colour" (the line FUN_004ac430 draws at 0xb2: 0x5e2218 / 0x5e2224); P opens the "Light properties" DIALOG (FUN_004acf30 calls FUN_004b0470, which builds it, and FUN_004b0c00, which fills and reads it)
 # FUN_004b0470: a window 600 x 420 titled "Light properties" (0x5e2488): the heading "Times in milliseconds :" at (0x76, 0x14); five rows, label at x 0x12 and an edit box at x 0x76 (100 x 18) at y 0x28 "Fade up time", 0x3c "Time up", 0x50 "Fade down time", 0x64 "Time down", 0x78 "Timer start";

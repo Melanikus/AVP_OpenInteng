@@ -23,19 +23,16 @@ namespace host
 	{
 		using namespace image;
 
-		// The object of that name in an image already walked (its top chunks, and the RBOBJECTs by name): its RBOBJECT, its first OBJPRJDT, the first AVPSTRAT in that.
-		// Find's answers past the walk: Done (found, *objectAt is the index among the top chunks), NoStrategy, NoObject, or CantBuild when the bytes can't be walked.
-		StrategyModeResult FindWalked(std::string const &name, Bytes const *image, std::vector<Span> const *top, std::map<std::string, size_t> const &byName, size_t *objectAt,
+		// The object a key names (level_image.h ObjectOfKey) in an image already walked (its top chunks, and its RBOBJECTs: ObjectChunksOf): its RBOBJECT, its first
+		// OBJPRJDT, the first AVPSTRAT in that. Find's answers past the walk: Done (found, *objectAt is the index among the top chunks), NoStrategy, NoObject, or
+		// CantBuild when the bytes can't be walked.
+		StrategyModeResult FindWalked(KeyedObject const &keyed, Bytes const *image, std::vector<Span> const *top, ObjectChunks const &chunks, size_t *objectAt,
 		                              size_t *projectAt, std::vector<Span> *inside, size_t *strategyAt, std::vector<Span> *project)
 		{
-			std::map<std::string, size_t>::const_iterator found = byName.find(name);
-
-			if (found == byName.end())
+			if (!ChunkOfObject(keyed, *image, chunks, objectAt))
 			{
 				return StrategyModeResult::NoObject;
 			}
-
-			*objectAt = found->second;
 
 			Span const object = (*top)[*objectAt];
 
@@ -62,8 +59,8 @@ namespace host
 			return *strategyAt == project->size() ? StrategyModeResult::NoStrategy : StrategyModeResult::Done;
 		}
 
-		// Where the object's strategy chunk is in the image: the object's name (NoObject: the level has no object of that ID), the level built and walked (CantBuild), then
-		// FindWalked. BadCall without a level or an ID.
+		// Where the object's strategy chunk is in the image: the object the key names (NoObject: the level has no such object now), the level built and walked
+		// (CantBuild), then FindWalked. BadCall without a level or an ID.
 		StrategyModeResult Find(OpenLevelFile *file, uint8_t const *id, Bytes *image, std::vector<Span> *top, size_t *objectAt, size_t *projectAt,
 		                        std::vector<Span> *inside, size_t *strategyAt, std::vector<Span> *project)
 		{
@@ -72,9 +69,9 @@ namespace host
 				return StrategyModeResult::BadCall;
 			}
 
-			std::string name;
+			KeyedObject keyed;
 
-			if (!NameOfObject(file->Level(), id, &name))
+			if (!ObjectOfKey(file->Level(), id, &keyed))
 			{
 				return StrategyModeResult::NoObject;
 			}
@@ -84,10 +81,10 @@ namespace host
 				return StrategyModeResult::CantBuild;
 			}
 
-			std::map<std::string, size_t> byName;
+			ObjectChunks chunks;
 
-			ObjectsByName(*image, *top, &byName);
-			return FindWalked(name, image, top, byName, objectAt, projectAt, inside, strategyAt, project);
+			ObjectChunksOf(*image, *top, &chunks);
+			return FindWalked(keyed, image, top, chunks, objectAt, projectAt, inside, strategyAt, project);
 		}
 	}
 
@@ -142,14 +139,14 @@ namespace host
 
 		Bytes image;
 		std::vector<Span> top;
-		std::map<std::string, size_t> byName;
+		ObjectChunks chunks;
 		int walked = 0;   // 0 not yet, 1 walked, -1 the bytes couldn't be walked
 
 		for (size_t i = 0; i < count; i++)
 		{
-			std::string name;
+			KeyedObject keyed;
 
-			if (!NameOfObject(file->Level(), ids + i * 8, &name))
+			if (!ObjectOfKey(file->Level(), ids + i * 8, &keyed))
 			{
 				(*answers)[i] = StrategyModeResult::NoObject;
 				continue;
@@ -161,7 +158,7 @@ namespace host
 
 				if (walked == 1)
 				{
-					ObjectsByName(image, top, &byName);
+					ObjectChunksOf(image, top, &chunks);
 				}
 			}
 
@@ -174,7 +171,7 @@ namespace host
 			std::vector<Span> inside, project;
 			size_t objectAt = 0, projectAt = 0, strategyAt = 0;
 
-			(*answers)[i] = FindWalked(name, &image, &top, byName, &objectAt, &projectAt, &inside, &strategyAt, &project);
+			(*answers)[i] = FindWalked(keyed, &image, &top, chunks, &objectAt, &projectAt, &inside, &strategyAt, &project);
 		}
 	}
 
@@ -343,29 +340,24 @@ namespace host
 			return StrategyModeResult::CantBuild;
 		}
 
-		std::map<std::string, size_t> byName;
+		ObjectChunks chunks;
 
-		ObjectsByName(image, top, &byName);
+		ObjectChunksOf(image, top, &chunks);
 
 		std::map<size_t, Bytes> made;   // the object's new chunk, by its place among the top chunks
 
 		for (size_t i = 0; i < count; i++)
 		{
-			std::string name;
+			KeyedObject keyed;
+			size_t objectAt = 0;
 
-			if (!NameOfObject(file->Level(), ids + 8 * i, &name))
-			{
-				continue;
-			}
-
-			std::map<std::string, size_t>::const_iterator found = byName.find(name);
-
-			if (found == byName.end() || made.count(found->second))
+			// the object the key names (level_image.h), its RBOBJECT in the bytes: one the key no longer names is left as it is
+			if (!ObjectOfKey(file->Level(), ids + 8 * i, &keyed) || !ChunkOfObject(keyed, image, chunks, &objectAt) || made.count(objectAt))
 			{
 				continue;   // not in the bytes, or already done (a module twice is the same)
 			}
 
-			Span const object = top[found->second];
+			Span const object = top[objectAt];
 			std::vector<Span> inside;
 
 			if (!Children(image, object.at + kHeadingBytes, object.at + object.size, &inside))
@@ -480,7 +472,7 @@ namespace host
 			}
 
 			PutIntAt(&out, start + 8, (int32_t)(out.size() - start));
-			made[found->second] = out;
+			made[objectAt] = out;
 		}
 
 		if (made.empty())
@@ -536,9 +528,9 @@ namespace host
 				return StrategyModeResult::BadCall;
 			}
 
-			std::string name;
+			KeyedObject keyed;
 
-			if (!NameOfObject(file->Level(), id, &name))
+			if (!ObjectOfKey(file->Level(), id, &keyed))
 			{
 				return StrategyModeResult::NoObject;
 			}
@@ -548,19 +540,18 @@ namespace host
 				return StrategyModeResult::CantBuild;
 			}
 
-			std::map<std::string, size_t> byName;
+			ObjectChunks chunks;
+			size_t objectAt = 0;
 
-			ObjectsByName(*image, *top, &byName);
+			ObjectChunksOf(*image, *top, &chunks);
 
-			std::map<std::string, size_t>::const_iterator found = byName.find(name);
-
-			if (found == byName.end())
+			if (!ChunkOfObject(keyed, *image, chunks, &objectAt))
 			{
 				return StrategyModeResult::NoObject;
 			}
 
 			std::vector<Span> inside;
-			Span const object = (*top)[found->second];
+			Span const object = (*top)[objectAt];
 
 			if (!Children(*image, object.at + kHeadingBytes, object.at + object.size, &inside))
 			{

@@ -455,7 +455,7 @@ namespace host
 		ed->state = TrackState::Off;
 		ed->working.reset();
 		action->leave = true;
-		action->words = made ? "Stop Track Edit: the object now has the one-section track" : "Stop Track Edit: the track is kept in the level's bytes until Save a copy";
+		action->words = made ? "Stop Track Edit: the object now has the one-section track" : "Stop Track Edit: the track is kept in the level's bytes until Mode > Save or Mode > Exit";
 		return true;
 	}
 

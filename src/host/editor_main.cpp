@@ -63,6 +63,7 @@
 #include "shader_text.h"   // the renderer's shaders, built into the editor (the owner's "baked in", 11-19)
 #include "shader_built_in.h"   // the same shaders, compiled while the editor was built (avpx win32/shader_built_in.h)
 #include "echo_sense.h"    // the game's echo sense, kept off in the editor (below)
+#include "frame_timing.h"  // FrameTiming_SetStallMilliseconds: the editor's own bound for the stall list (below)
 #include "d3_func.h"
 
 #include <windows.h>
@@ -107,6 +108,7 @@
 #include "ground_proof_view.h"  // Sky Map's ground inset: the view from the ground, a mini screen in Sky Map
 #include "star_proof_view.h"  // Sky Map's main view, the level's star system (its orbits) or the level
 #include "star_home.h"        // Sky Map's home, the body the map stands on and where on it
+#include "star_start.h"       // Sky > Pace of the system...: the pace in words, and as typed
 #include "star_edit.h"        // Sky Map's star system edited: a right click's Add, Edit and Remove
 
 // avpx's sun_light.cpp (declared in its sun_light.h, which needs Direct3D's headers first): THE SUN'S LABEL, the game's caption of the star
@@ -117,6 +119,7 @@ void SunLight_NeverShowLabel();
 const char *SunLight_Label();
 char const *SunLight_StarsOutWords();   // avpx sun_light.h: a proof probe, the numbers the stars' rule reads (the state line's starsout)
 char const *SunLight_SkyShipsWords();   // avpx sun_light.h: a proof probe, the ships in the sky and the pixels of each shown (the state line's skyshipseen)
+char const *SunLight_StarLookWords();   // avpx sun_light.h: a proof probe, the lattice numbers the sun pass was last given for the star (the state line's starlook)
 char const *SunLight_PulsarSunWords();   // avpx sun_light.h: a proof probe, a lone pulsar as the sun (the state line's pulsarsun)
 void SunLight_SkyDriftHold(int64_t ms);   // avpx sun_light.h: a test run only, the sky's drifts held at a moment (the scene's sky-drift-ms)
 char const *SunLight_PulsarsWords();     // avpx sun_light.h: a proof probe, every pulsar the sky draws and its own turn (the state line's skypulsars)
@@ -167,10 +170,13 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "record_edit.h"
 #include "save_copy.h"
 #include "level_save.h"
+#include "put_in_place.h"      // PutInPlace_RefuseWhile: no replace starts once a close has begun; PutInPlace_WriteSetting: the settings file written over only whole
 #include "nobody_watching.h"
+#include "oom_guard.h"         // the out-of-memory guard at every way in: refuse when proven, else close on purpose
 #include "key_reader.h"
 #include "one_editor.h"
 #include "utilities.h"     // SaveFolder_UseThisFolder (SAVE-FOLDER-1)
+extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save folder (the guard's own handle to the log, oom_guard.h)
 #include "save_folder.h"   // SaveFolder_WhyNotUsable, for DataFolder too
 #include "game_folder.h"   // GameFolder_AboveProgram: the data folder when the ini names none (a first start, out of the box)
 #include "first_launch_screen.h"   // the first-launch setup: no game found, so the user is asked where it is
@@ -290,6 +296,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "autolink_show_draw.h"   // AutoLink's display: the counter, "Right click to cancel", the owner's grid (reassess/autolink-display-frost.md)
 #include "inteng_text.h"          // FUN_0057be40's new lines, tabs and wrapping (view-state-table.md H-1f)
 #include "inteng_options.h"       // the start size: -r, IntengOptions.ini, the monitor (startup-screen-frost.md SS-1..SS-13)
+#include "inteng_options_file.h"  // where IntengOptions.ini is read from: IntengTools' folder held to the data folder's rule, the file judged on its handle
 #include "texture_window_paint.h"
 #include "screen_picture.h"
 #include "pick_game.h"
@@ -309,8 +316,10 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "text_scale.h"   // the owner's text scale: the panels in the editor's own pixels, the window's divided by it (one-line hooks below; nothing changes at 1.0)
 #include "placement_special_alt.h"   // Alt Locations on the current special object (OP-34..38, OP-91; V-28)
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
+#include "star_air.h"   // StarAir_ForgetWinds: the Sky Map winds go with the level (CloseTheLevel, OpenTheLevel)
 
 char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
+void AvPxPictures_SetSecondFolder(std::string const &folder);   // avpx planet_picture.h, THE SECOND FOLDER: our pictures' copy beside the editor
 
 extern HWND hWndMain;                   // win_proj.cpp:78: the window the game's renderer draws into: here, the view's child window
 extern bool bRunning;                   // win_proj.cpp:82: the game's own "keep going", which its waits look at
@@ -484,13 +493,16 @@ static void ChangeTheSpeed(int by)
 
 	speedUnits = wanted < kSpeedLeast ? kSpeedLeast : wanted;
 
-	// kept for the next start (inteng writes it when it ends); the settings file is the editor's own
+	// kept for the next start (inteng writes it when it ends); the settings file is the editor's own, written over only whole (put_in_place.h): a failure
+	// leaves it as it was and says nothing here, as before, unless Windows stopped halfway (then the next frame says so)
 	if (layoutSettingsFile[0])
 	{
 		char number[16];
+		std::string why;
+		bool filesLeft = false;
 
 		_snprintf_s(number, sizeof(number), _TRUNCATE, "%d", speedUnits);
-		WritePrivateProfileStringA("Editor", "CameraSpeed", number, layoutSettingsFile);
+		host::PutInPlace_WriteSetting(layoutSettingsFile, "Editor", "CameraSpeed", number, &why, &filesLeft);
 	}
 
 	SaySpeed();
@@ -1078,6 +1090,12 @@ static std::string skyPopupNames[kSkyPopupRows];   // the rows' words, which the
 static std::string skyPopupWhyOff[kSkyPopupRows];  // what a press on an off row says
 
 static void SkyMapSetHomeHere();
+// Sky Map's ground view is the game's own sky, lit whichever lighting look is picked: the words say so when the level is set unlit, so that
+// is not taken to mean the ground view too
+static char const *SkyMapLitWords(char const *words, host::LitLook look)
+{
+	return (host::SkyMapScreen_Is(barScreen) && look == host::LitLook::AsBefore) ? "Lighting: as before (unlit), Strategy Data > Normal is drawn as before; the ground view stays lit" : words;
+}
 
 static void OpenSkyMapPopup()
 {
@@ -1708,6 +1726,62 @@ static void SkyMapStartTheClockHere()
 	}
 
 	statusWords = skyHomeWords.c_str();
+}
+
+// Sky > Pace of the system... (added 2026-12-14): the whole system's pace, as times real time, asked and written (star_home.h StarPace_Set), with no
+// body selected. typedAgain: what was typed, when it is asked again after a refusal
+static void SkyMapPace(std::string const &typedAgain)
+{
+	int pace = 0;
+
+	if (!host::StarPace_Get(LevelObjects_OpenForEdit(), &pace, &skyHomeWords))
+	{
+		statusWords = skyHomeWords.c_str();
+		return;
+	}
+
+	host::DialogField field;
+
+	field.text = typedAgain.empty() ? host::StarPace_Shown(pace) : typedAgain;
+	field.label = "times real time (now " + host::StarPace_Words(pace) + "): 1 is real time, 60 a system hour a real minute";
+
+	host::Dialogs_Text("Sky Map: the system's pace", { field }, [pace](int32_t answer, std::vector<std::string> const &texts)
+	{
+		if (answer != host::kDialogOk || texts.size() != 1)
+		{
+			skyHomeWords = "Sky Map: the system's pace: nothing changed (" + host::StarPace_Words(pace) + ")";   // what it is, read from the record
+			statusWords = skyHomeWords.c_str();
+			return;
+		}
+
+		int asked = pace;
+
+		// as it was shown: the record's own pace kept exactly (an old record's is never rewritten by rounding)
+		if (texts[0] == host::StarPace_Shown(pace))
+		{
+			skyHomeWords = "Sky Map: the system's pace: nothing changed (" + host::StarPace_Words(pace) + ")";
+			statusWords = skyHomeWords.c_str();
+			return;
+		}
+
+		if (!host::StarPace_Read(texts[0], &asked))
+		{
+			skyHomeWords = "Sky Map: the system's pace: times real time, 1 (real time) to 360000, a number with at most 2 decimals (60, 2.5)";
+			statusWords = skyHomeWords.c_str();
+			SkyMapPace(texts[0]);
+			return;
+		}
+
+		host::StarEditBefore const before = host::StarEdit_Before();   // for Ctrl+Z (star_edit.h)
+
+		if (host::StarPace_Set(LevelObjects_OpenForEdit(), asked, &skyHomeWords))
+		{
+			LoadTheObjectListAgain();   // the level was swapped in whole (as the clock's start)
+			host::StarEdit_Changed(before);   // Ctrl+Z takes it back
+		}
+
+		statusWords = skyHomeWords.c_str();
+	});
 }
 
 // Sky > Where on home...: the latitude and longitude on the home, in degrees, asked and written; typedAgain: what was typed, when it is asked again
@@ -2346,6 +2420,7 @@ void PlacementFind()
 		double const scale = local_scale > 0.0 ? local_scale : 1.0;
 		int32_t const *place = nullptr;
 		std::string name;
+		bool refused = false;   // the selection took none: said so, never "Selected" (an all-0 key: the editor could make it no key of its own, object_key.h)
 
 		if ((size_t)at < placed.size())
 		{
@@ -2354,7 +2429,7 @@ void PlacementFind()
 			picked.kind = host::SelectedKind::Object;
 			memcpy(picked.objectId, placed[(size_t)at].id, host::kSelectionIdBytes);
 			specialMode.haveCurrent = false;
-			host::Selection_Set(picked);
+			refused = !host::Selection_Set(picked);
 			place = placed[(size_t)at].place;
 			name = placed[(size_t)at].name;
 		}
@@ -2391,7 +2466,7 @@ void PlacementFind()
 			FlyCamera_Hold(theCamera);
 		}
 
-		placementFindWords = "Selected: " + (name.empty() ? std::string("(no name)") : name);
+		placementFindWords = (refused ? "Not selected (the editor has no key for it): " : "Selected: ") + (name.empty() ? std::string("(no name)") : name);
 		Answer(placementFindWords);
 	});
 }
@@ -3160,7 +3235,8 @@ static void QuickCreateAtTheView(int32_t command, bool importAsked)
 //   3. its parent-none link (avpx_parents.h Parents_SetNone): AvPx alone places it, where it stands, as the level starts; a save keeps the file's copy in the
 //      storage cube, so Steam's AvP never draws a dead data tape.
 // Three changes to the level: if a later one fails, the level is put back as it was before the first (PutBackLevel), so a WP data tape is never left without its
-// link. THE OTHER FOUR have no model of their own yet (each is parts of the NPC Predators in hnpcpredator.rif, to be cut into one shape): each answers in words.
+// link. THE PISTOL AND THE SPEARGUN are cut from the NPC Predator in hnpcpredator.rif (PredatorModelMake, below). THE PLASMA CASTER AND THE MEDICOMP
+// have no model of their own yet: each answers in words.
 static std::string predatorPickupWords;
 
 // A Predator pick-up's name: <word><n>, the first n from 1 that no object of the level has (word: the game's WPDISC, WPPISTOL, WPSPEAR ...); empty when none is
@@ -3193,21 +3269,11 @@ static std::string PredatorPickupName(char const *word)
 // the level as it was could be put back. The level open is half-made, so it is never saved: one line in the log (an error's, written at once),
 // then the editor closes, with nothing saved. The file on the disk is as it was last saved. Before, the bad_alloc went on out of the edit to
 // std::terminate, which closed the editor with nothing in the log. Its exit code is 3: not 0 (a close) nor 1 (a start that failed).
-static UINT const kExitLevelHalfMade = 3;
-
+// (Since 2026-12-12 the guard's close, oom_guard.h: the same exit code, 3, and the same rule, nothing saved; its line is now written with no
+// memory asked for, and the words are on screen too.)
 [[noreturn]] static void CloseWithNothingSaved(char const *edit)
 {
-	try
-	{
-		LogErrorString(std::string("the editor closes with NOTHING SAVED: it ran out of memory in the middle of ") + (edit ? edit : "an edit") +
-			", and couldn't put the level back as it was; the file on the disk is as it was last saved");
-	}
-	catch (std::bad_alloc const &)
-	{
-		// not even the line could be had: the close goes on without it
-	}
-
-	ExitProcess(kExitLevelHalfMade);
+	host::OomGuard_Close(host::OomClose::LevelHalfMade, edit ? edit : "an edit");
 }
 
 // The level as it was before a Predator pick-up's steps, put back (PutBackLevel). That refuses only when it has no memory for the level (the
@@ -3462,7 +3528,7 @@ static void PredatorPickupCreate(host::PredatorTileWeapon weapon)
 	}
 
 	predatorPickupWords = "Predator Pick-up (AvPx): '" + name + "', the Predator's " + what + " (its model " + modelFile + "'s), made at the view: AvPx only, "
-		"AvPx places it where it stands as the level starts and Steam's AvP never draws it; in the level held, saved with File > Save";
+		"AvPx places it where it stands as the level starts and Steam's AvP never draws it; in the level held, saved with Mode > Save or Mode > Exit";
 	statusWords = predatorPickupWords.c_str();
 	LogString(predatorPickupWords);
 }
@@ -3775,6 +3841,42 @@ static bool ObjectByName(char const *name, size_t length, uint32_t *first, uint3
 }
 
 bool SelectedObjectId(uint8_t *id);
+
+// The field panel follows the selection on every screen, so what it says after a change names the save of the screen shown, as that screen's own bar
+// has it (ExitTheMode, below, has what each Exit does). A screen not listed here gets words that name no menu: they are true wherever they are said.
+static char const *TheSaveOfThisScreen()
+{
+	char const *const name = barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : "";
+
+	if (barScreen == host::kIntengHub)
+	{
+		return "File > Save writes it to a file";
+	}
+
+	if (OnAPlacementScreen())
+	{
+		return "Mode > Save or Mode > Exit writes it to a file";
+	}
+
+	if (strcmp(name, "Strategy Data") == 0)
+	{
+		return "Save > Save writes it to a file";
+	}
+
+	if (host::SkyMapScreen_Is(barScreen))
+	{
+		return "Mode > Exit asks to save it";
+	}
+
+	// (Waypoint: only in its mode 0, where Mode > Exit leaves the screen; in a deeper mode the first Exit only goes back one mode)
+	if (strncmp(name, "Light Sourcing", 14) == 0 || (strcmp(name, "Waypoint") == 0 && waypointMode.Mode() == 0) || strcmp(name, "Path") == 0)
+	{
+		return "Mode > Exit writes it to a file";
+	}
+
+	return "it is not in a file yet";
+}
+
 static void KeepTheField(size_t field)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -3876,9 +3978,15 @@ static void KeepTheField(size_t field)
 	switch (answer)
 	{
 		case host::KeptAnswer::Applied:
-			statusWords = "Changed in the open level; Save a copy (Ctrl+E) writes it to a file";
+		{
+			// the words are built here, before the line that sets them, never in a temporary (status_words.h copies them)
+			static std::string changedWords;
+
+			changedWords = std::string("Changed in the open level; ") + TheSaveOfThisScreen();
+			statusWords = changedWords.c_str();
 			trackDirty = true;
 			break;
+		}
 		case host::KeptAnswer::ValueRefused:
 		case host::KeptAnswer::EditRefused:
 			statusWords = why ? why : "The level can't take that value";
@@ -3927,7 +4035,7 @@ static void ThePanelAnswered(ui::PanelAnswer answer, int32_t previous)
 	}
 }
 
-// Save a copy (File, Ctrl+E): the open level is written to <Documents>\AVP_OpenInteng\edited\<name>-edited.rif, and the status line says where.
+// Save a copy (Construction's File > Save, a mode's own Save, and the Exits that save): the open level is written to <Documents>\AVP_OpenInteng\edited\<name>-edited.rif, and the status line says where.
 // NEVER over the file that was opened or anything in the game's folder (owner-intent 7; save_copy.h works the place out and refuses those).
 // The game's own loader checks the new file before it is put in place (level_file.h). (Added 2026-11-15 by Melanikus (Drake), S3d.)
 std::string savedWords;   // the status line's words after a save: kept here so statusWords can point at them
@@ -4248,9 +4356,17 @@ static std::string ModuleOverlapsOffLeavesTheHub()
 
 void SaveTheCopy()
 {
+	// a close under way (on another thread: oom_guard.h): nothing is saved on the way out, and nothing of the level is touched (the steps below change it before the save).
+	// The words are only emptied (no memory asked for), so an earlier save's "Saved a copy" never stands for this one
+	if (host::OomGuard_Closing())
+	{
+		savedWords.clear();
+		return;
+	}
+
 	// whatever stops this save, its words are this save's: an Exit reads them to say whether the level was saved, so the last save's "Saved a copy" must never stand
 	savedWords = "Not saved: the save did not finish";
-	statusWords = savedWords.c_str();
+	statusWords.Tag(savedWords.c_str(), StatusTag::SaveNotFinished);
 
 	// the places Object Placement's Gravity moved objects to (OP-47: inteng's object save writes its block's place)
 	PlacementGravityFlush();
@@ -4265,7 +4381,7 @@ void SaveTheCopy()
 	// items; a copy saved now would lack them, so they are written first. What is written is the same; only the moment differs.
 	if (!WriteTheLinks())
 	{
-		std::string const why(statusWords && !statusWords.From(savedWords.c_str()) ? statusWords : "");   // WriteTheLinks said why (Answer), when it did
+		std::string const why(statusWords && !statusWords.From(StatusTag::SaveNotFinished) ? statusWords : "");   // WriteTheLinks said why (Answer), when it did
 
 		savedWords = std::string("Not saved: the current module's links could not be written first") + (why.empty() ? std::string() : " (" + why + ")");
 		statusWords = savedWords.c_str();
@@ -4375,7 +4491,17 @@ void SaveTheCopy()
 
 		// an "Open with" level's FIRST save over the user's own file: that file must still be the bytes taken from it at the open (open_with.h
 		// OpenWith_StillAsTaken; Frost's review of F-a, SHOULD 1). Later saves compare it with what they wrote (level_save.h)
-		if (!levelSaveSitting.SavedBefore(target.c_str()) && !levelSourcePath.empty() && !OpenWith_StillAsTaken(levelSourcePath.c_str()))
+		// The look reads the user's file whole, and changes nothing: out of memory, the save is refused in words and the editor goes on (oom_guard.h; inventory B2)
+		bool changedSinceTaken = false;
+
+		auto const look = [&]() { changedSinceTaken = !levelSaveSitting.SavedBefore(target.c_str()) && !levelSourcePath.empty() && !OpenWith_StillAsTaken(levelSourcePath.c_str()); };
+
+		if (!host::OomGuard_Refusable("Save", &editedLevel, look))
+		{
+			return;
+		}
+
+		if (changedSinceTaken)
 		{
 			savedWords = std::string("Not saved (the file is as it was): the level file was changed on disk by another program since it was opened, so it is not "
 				"written over: ") + target;
@@ -4407,7 +4533,8 @@ void SaveTheCopy()
 
 	if (result != host::LevelSaveOver::Saved)
 	{
-		savedWords = std::string("Not saved (") + host::LevelSaveOverWords(result) + "; the file is as it was): " + overWhy;
+		// a replace that failed partway may have moved the file: its words name every file there instead (level_save.h, ReplaceLeftFiles)
+		savedWords = std::string("Not saved (") + host::LevelSaveOverWords(result) + (result == host::LevelSaveOver::ReplaceLeftFiles ? "): " : "; the file is as it was): ") + overWhy;
 		statusWords = savedWords.c_str();
 		LogString("save: refused, " + overWhy);
 		return;
@@ -5920,7 +6047,7 @@ static void PlacementCameraUnlink(bool byR)
 }
 // J (inteng's F): "Fly selected object" (FUN_004def60 = slot +0x48 of the current object, DAT_008f4f44): the object takes the camera's place as it moves, and the camera is let go of it when J is pressed again. The object
 // keeps the offset from the camera it had when J was pressed; its place is written when J is pressed again (the editor draws no live copy of an ordinary object: a cube marks where it is meanwhile).
-// THE FLY'S KEY, J: A NAMED DIFFERENCE FROM INTENG, whose key is F (its Object Placement Keys text, 0x5e853c: "F Fly selected object"; inteng_help.cpp keeps
+// THE FLY'S KEY, J: A NAMED DIFFERENCE FROM INTENG, whose key is F (its Object Placement Keys text, 0x5e853c: "F Fly selected object"; inteng_help.cpp keeps all but that line of
 // inteng's words as they are). The owner, 2026-11-24, once F became the slide's flip (SurfaceFlipKey): "Put the old FLY on another key"; first H, but H is
 // View Distance here (the held keys H and N are read every frame: keyDown['H'], below), so again, of the keys Object Placement leaves free in both key
 // layouts, I, U and J (I and U are read only on Hierarchy mode's own screen, J and M only by Module Linking's and Adjacent's view pass), "J (Recommended)":
@@ -6167,7 +6294,10 @@ static bool GiveUpTheClickWaits()
 		return false;
 	}
 
-	statusWords = (waiting ? command + ": given up, nothing changed" : std::string("Set Parent (AvPx): Pick given up, nothing changed")).c_str();   // a copy (status_words.h)
+	static std::string givenUpWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
+
+	givenUpWords = waiting ? command + ": given up, nothing changed" : std::string("Set Parent (AvPx): Pick given up, nothing changed");
+	statusWords = givenUpWords.c_str();
 	return true;
 }
 
@@ -6328,7 +6458,7 @@ static void ScaleKeysFrame(bool up, bool down)
 	char words[240];
 
 	// the words say whether the view's own shape was scaled too (the game holds a block for the object), else the next screen change shows it
-	_snprintf_s(words, sizeof(words), _TRUNCATE, "Scaled: the shape is %.4g times its size when the key went down, %s (kept in the editor's bytes until Save a copy)", scaleKeysTotal,
+	_snprintf_s(words, sizeof(words), _TRUNCATE, "Scaled: the shape is %.4g times its size when the key went down, %s (kept in the editor's bytes until Mode > Save or Mode > Exit)", scaleKeysTotal,
 		scaleKeysDrawn ? "drawn so now" : "drawn so at the next screen change");
 	scaleKeysWords = words;
 	Answer(scaleKeysWords);
@@ -8674,8 +8804,8 @@ void RunAction(int32_t id)
 	}
 	else if (host.skyMapCommand == host::kSkyMapShowOrbitsCommand)
 	{
-		host::StarProof_ShowOrbits(true);   // Sky Map's main view back to the orbits, as O does from the level (star_proof_view.h)
-		statusWords = "Sky Map: the orbits (O: the level)";
+		host::StarProof_ShowOrbits(true);   // Sky Map's main view back to the orbits, as W does from the level (star_proof_view.h)
+		statusWords = "Sky Map: the orbits (W: the level)";
 	}
 	else if (host.skyMapCommand == host::kSkyMapSetHomeCommand)
 	{
@@ -8689,6 +8819,10 @@ void RunAction(int32_t id)
 	{
 		SkyMapStartTheClockHere();   // the level's clock starts where it reads now (star_home.h)
 	}
+	else if (host.skyMapCommand == host::kSkyMapPaceCommand)
+	{
+		SkyMapPace(std::string());   // the whole system's pace (star_home.h)
+	}
 	else if (host.skyMapCommand != 0)
 	{
 		host::LitLook look = host::LitLook::AsBefore;
@@ -8697,6 +8831,7 @@ void RunAction(int32_t id)
 		{
 			statusWords = ViewToggles_UseNow(look == host::LitLook::AllLit ? host::ViewToggle::LightingAllLit
 			                                 : look == host::LitLook::MarksUnlit ? host::ViewToggle::LightingMarksUnlit : host::ViewToggle::LightingAsBefore);
+			statusWords = SkyMapLitWords(statusWords, look);
 		}
 	}
 
@@ -9805,7 +9940,60 @@ static bool RotationPickButton(HWND window, LPARAM lParam, bool right)
 	return true;
 }
 
+static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
+
+// A close under way on another thread (its box up there: oom_guard.h): this one, the frames' thread, draws nothing, saves nothing and reads nothing of the level, a timed save
+// included, until the close ends the program. It only hands its windows' messages on (EditorWindowProc gives them to Windows' default while a close is under way), so they
+// never hang
+static void WaitWhileTheEditorCloses()
+{
+	while (host::OomGuard_Closing())
+	{
+		MSG message;
+
+		while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
+		{
+			TranslateMessage(&message);
+			DispatchMessageA(&message);
+		}
+
+		MsgWaitForMultipleObjects(0, NULL, FALSE, 50, QS_ALLINPUT);
+	}
+}
+
+// THE WAY IN FROM WINDOWS (both windows, the editor's and the view, and every message: keys, mouse, menus, dropped files, painting). What comes out of
+// the procedure as it was is caught here, inside, so no exception ever crosses Windows' own code (in a 32-bit program on 64-bit Windows one
+// can be swallowed there without a word). A bad_alloc that reaches here wasn't proven safe to refuse (an action that was is refused inside it,
+// OomGuard_Refusable), so the editor closes on purpose, as on anything else nobody expected: oom_guard.h. (Added 2026-12-12, Tao 1.)
 static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
+{
+	// while a close's box is up, its messages go to Windows' default: nothing of the editor's reads a level that may be half-changed
+	if (host::OomGuard_Closing())
+	{
+		return DefWindowProcA(window, message, wParam, lParam);
+	}
+
+	host::OomGuard_TakeTheReserveAgain();
+
+	try
+	{
+		return EditorWindowProcAsItWas(window, message, wParam, lParam);
+	}
+	catch (std::bad_alloc const &)
+	{
+		host::OomGuard_Close(host::OomClose::OutOfMemory, "the editor's window (a message)");
+	}
+	catch (std::exception const &)
+	{
+		host::OomGuard_Close(host::OomClose::Unexpected, "the editor's window (a message)");
+	}
+	catch (...)
+	{
+		host::OomGuard_Close(host::OomClose::Unexpected, "the editor's window (a message)");
+	}
+}
+
+static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	if (noFileScreenOn)
 	{
@@ -10712,7 +10900,8 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58), so ours is free here: the next of AvPx
 						// lighting's three looks (view_toggles.h, AVPX LIGHTING; asked 2026-12-06). Copy Strategy's collector keeps its own L above. Sky Map (2026-12-08) has no L of
 						// its own, and its Sky menu carries the same three looks, so L steps through them there too (sky_map_screen.h)
-						statusWords = ViewToggles_UseNow(host::ViewToggle::LightingNext);
+						char const *const said = ViewToggles_UseNow(host::ViewToggle::LightingNext);   // first: the look read below is the new one
+						statusWords = SkyMapLitWords(said, ViewToggles_Now().litLook);
 					}
 					else if (wParam == 'L' && OnAcousticScreen())
 					{
@@ -11945,7 +12134,10 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 
 							if (LevelChangedSinceSave())
 							{
-								statusWords = ("The editor stays open: the level was not saved (" + saved + ")").c_str();
+								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
+
+								notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
+								statusWords = notSavedWords.c_str();
 								return;
 							}
 						}
@@ -12583,6 +12775,9 @@ static void MenuFontStart()
 // framed. A hidden test run (-picture) reads no IntengOptions.ini and keeps its 1024 x 768 window, which every acceptance's places hang on, unless -options <folder> or -r is given (SS-13).
 // Written 2026-11-16 by Melanikus (Frost). Modified 2026-11-18 by Melanikus (Frost), the owner's ruling (SS-14, named): our own AVP_OpenInteng.ini's StartWidth / StartHeight are the size over
 // inteng's 640 x 480 and under -r and IntengOptions.ini, and its Windowed=true frames the window as -w does (editor_options.h EditorOptions_Start); the release zip ships 1280 x 720, windowed.
+// Modified 2026-12-12 by Melanikus (Tao 1): the folder IntengTools names is held to the data folder's rule before anything is opened, so never another
+// computer's share or a device's name, and each IntengOptions.ini is judged on its open handle before a byte is read (inteng_options_file.h). A refusal is
+// said in the log without the path, and the size stays as with no file.
 struct StartPlace
 {
 	DWORD style = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN;
@@ -12624,13 +12819,24 @@ static StartPlace ChooseTheStartPlace(bool hidden, host::IntengScreenSize size, 
 
 	framed = framed || own.windowed;
 
-	std::vector<std::string> tries;
+	// Where IntengOptions.ini is looked for, in order (inteng_options_file.h). For each: the folder to read it from (ending in a slash, or as IntengTools
+	// gives it); whether that folder came from outside, so it is held to the data folder's rule first; the file's path, as the log names a file it read;
+	// and the words the log names a refusal by. Those never hold a path: IntengTools is text anyone can write into the ini.
+	struct IntengOptionsPlace
+	{
+		std::string folder;
+		bool heldToTheRule;
+		std::string path;
+		char const *named;
+	};
+
+	std::vector<IntengOptionsPlace> tries;
 
 	if (hidden)
 	{
 		if (!optionsFolder.empty())
 		{
-			tries.push_back(optionsFolder + "\\IntengOptions.ini");
+			tries.push_back({ optionsFolder + "\\", false, optionsFolder + "\\IntengOptions.ini", "-options' folder" });
 		}
 	}
 	else
@@ -12640,40 +12846,38 @@ static StartPlace ChooseTheStartPlace(bool hidden, host::IntengScreenSize size, 
 
 		if (ProgramFolder(folder, sizeof(folder)))
 		{
-			tries.push_back(std::string(folder) + "IntengOptions.ini");
+			tries.push_back({ folder, false, std::string(folder) + "IntengOptions.ini", "this program's folder" });
 		}
 
 		if (layoutSettingsFile[0] && ReadSetting(layoutSettingsFile, "IntengTools", named, sizeof(named)))
 		{
-			tries.push_back(std::string(named) + "\\IntengOptions.ini");
+			tries.push_back({ named, true, std::string(named) + "\\IntengOptions.ini", "the folder AVP_OpenInteng.ini's IntengTools names" });
 		}
 	}
 
-	// the first file that opens decides, as inteng reads one
-	std::string from = ownSize ? "no IntengOptions.ini found, AVP_OpenInteng.ini's StartWidth / StartHeight" : "no IntengOptions.ini found, inteng's 640 x 480";
+	// The first file there decides, as inteng reads one. A file there that is refused decides too: it isn't read, and the size stays as with no file.
+	std::string const noFile = ownSize ? "AVP_OpenInteng.ini's StartWidth / StartHeight" : "inteng's 640 x 480";
+	std::string from = "no IntengOptions.ini found, " + noFile;
 
-	for (std::string const &path : tries)
+	for (IntengOptionsPlace const &place : tries)
 	{
-		FILE *file = nullptr;
+		std::vector<uint8_t> bytes;
+		char const *why = nullptr;
+		host::IntengOptionsRead const read = host::IntengOptions_ReadFile(place.folder, place.heldToTheRule, &bytes, &why);
 
-		if (fopen_s(&file, path.c_str(), "rb") != 0 || !file)
+		if (read == host::IntengOptionsRead::NotThere)
 		{
 			continue;
 		}
 
-		std::vector<uint8_t> bytes(host::kIntengOptionsMostBytes + 1);
-		size_t const got = fread(bytes.data(), 1, bytes.size(), file);
-
-		fclose(file);
-
-		if (got > host::kIntengOptionsMostBytes)
+		if (read == host::IntengOptionsRead::Refused)
 		{
-			from = path + " not read: it is bigger than 64 KB";
+			from = std::string("IntengOptions.ini in ") + place.named + " not read: " + why + "; " + noFile;
 			break;
 		}
 
-		host::IntengOptions_ScreenSize(bytes.data(), got, &size);
-		from = path;
+		host::IntengOptions_ScreenSize(bytes.data(), bytes.size(), &size);
+		from = place.path;
 		break;
 	}
 
@@ -14424,7 +14628,7 @@ static void SetTheBaseModule()
 		return;
 	}
 
-	baseWords = "The selected object is the base module now (" + std::to_string(changed) + " headers changed; kept in the editor's bytes until Save a copy)";
+	baseWords = "The selected object is the base module now (" + std::to_string(changed) + " headers changed; kept in the editor's bytes until File > Save)";
 	statusWords = baseWords.c_str();
 }
 
@@ -14497,7 +14701,7 @@ static void ApplyTheObjectType(host::ObjectTypeWhat what)
 
 	if (changed != 0)
 	{
-		typeWords += " (kept in the editor's bytes until Save a copy)";
+		typeWords += " (kept in the editor's bytes until File > Save)";
 	}
 
 	statusWords = typeWords.c_str();
@@ -14875,7 +15079,7 @@ static void CopyQuestion(size_t index, std::string const &name)
 static void CopyFinished()
 {
 	LoadTheObjectListAgain();
-	strategyWords = "Copy Strategy: " + std::to_string((unsigned long long)copyDone) + " object(s) got the strategy (kept in the editor's bytes until Save a copy)";
+	strategyWords = "Copy Strategy: " + std::to_string((unsigned long long)copyDone) + " object(s) got the strategy (kept in the editor's bytes until Save > Save)";
 	statusWords = strategyWords.c_str();
 	copyTargets.clear();
 }
@@ -15131,7 +15335,7 @@ static void RunVirtualName(std::string const &typed)
 
 	LoadTheObjectListAgain();
 
-	strategyWords = "Virtual object " + typed + " is in the level (kept in the editor's bytes until Save a copy); the game uses it once a strategy is assigned to it";
+	strategyWords = "Virtual object " + typed + " is in the level (kept in the editor's bytes until Save > Save); the game uses it once a strategy is assigned to it";
 	statusWords = strategyWords.c_str();
 }
 
@@ -15547,7 +15751,7 @@ void RunThePrompt()
 
 		RelightTheView();
 		trackDirty = true;
-		Answer("Soft edges at " + std::to_string(angle) + " degrees: " + std::to_string(changed) + " points have a new normal, the view is lit again (kept in the editor's bytes until Save a copy)");
+		Answer("Soft edges at " + std::to_string(angle) + " degrees: " + std::to_string(changed) + " points have a new normal, the view is lit again (kept in the editor's bytes until Mode > Exit)");
 		return;
 	}
 
@@ -16053,7 +16257,7 @@ static void VolumeEnd()
 
 	static std::string endWords;
 
-	endWords = good ? std::string("The volume is written into the strategy (kept in the editor's bytes until Save a copy)") : std::string("Edit Volume: ") + (why ? why : "the strategy would not take the box");
+	endWords = good ? std::string("The volume is written into the strategy (kept in the editor's bytes until Save > Save)") : std::string("Edit Volume: ") + (why ? why : "the strategy would not take the box");
 	statusWords = endWords.c_str();
 }
 
@@ -16812,6 +17016,9 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 	openLevelName = levelName;
 	viewWantsEveryObject = false;   // a new level asks again below (Drake's NIT 2 on 025a79b6: a flag left by the last level's failed reload carried over to this open)
 
+	// THE SKY MAP WINDS belong to a level's bodies, by their numbers, and are held only while the editor runs (star_air.h): none set on a level before this one is this one's
+	host::StarAir_ForgetWinds();
+
 	if (!LevelView_Open(levelName, camera, why, whySize))
 	{
 		return false;
@@ -17169,6 +17376,10 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	HierarchyScreen_LevelGoes();
 	HierarchyView_LevelGoes();
 
+	// THE SKY MAP WINDS go with the level they were set on (star_air.h): one set on a body of this level must not be the wind of the same number in the next
+	// level opened in this run, and a level that is refused after this one let go holds none
+	host::StarAir_ForgetWinds();
+
 	editedLevel = nullptr;
 	LevelObjects_Use(nullptr);
 	heldLevel.reset();
@@ -17308,7 +17519,36 @@ static void ShapesReopenTheLevel()
 	}
 }
 
-int main(int, char **)
+static int MainAsItWas(int, char **);
+
+// THE OTHER WAY IN: main itself, which opens the first level, makes the windows and runs every frame after its messages. The guard starts before
+// anything else (its reserve, and its catch for abort and for a thread with no catch of its own), and what comes out of main as it was closes on
+// purpose: nothing in a frame is proven safe to refuse at this level (oom_guard.h). (Added 2026-12-12, Tao 1.)
+int main(int argc, char **argv)
+{
+	host::OomGuard_Start();
+	host::LevelSave_RefuseWhile(host::OomGuard_Closing);   // nothing is saved while a close is under way, on any thread (level_save.h)
+	host::PutInPlace_RefuseWhile() = host::OomGuard_Closing;   // nor the settings file written over (put_in_place.h)
+
+	try
+	{
+		return MainAsItWas(argc, argv);
+	}
+	catch (std::bad_alloc const &)
+	{
+		host::OomGuard_Close(host::OomClose::OutOfMemory, "the editor's start or a frame");
+	}
+	catch (std::exception const &)
+	{
+		host::OomGuard_Close(host::OomClose::Unexpected, "the editor's start or a frame");
+	}
+	catch (...)
+	{
+		host::OomGuard_Close(host::OomClose::Unexpected, "the editor's start or a frame");
+	}
+}
+
+static int MainAsItWas(int, char **)
 {
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
@@ -17340,6 +17580,7 @@ int main(int, char **)
 		if (wcscmp(args[i], L"-picture") == 0)
 		{
 			NobodyWatching_Set();
+			host::OomGuard_NobodyWatching(true);   // a close on purpose shows no box either, only its line
 			break;
 		}
 	}
@@ -17676,6 +17917,15 @@ int main(int, char **)
 			"editor stopped rather than write into the game's own folder");
 	}
 
+	// A FRESH LOG AT EACH START, as the game has (winmain.cpp's ClearLog): the last five runs' logs are kept as avp_log.1.txt to .5. Without
+	// it the editor's log only grew: one from real use had reached 129 MB. Only one editor runs from this folder (above), so no other is
+	// writing it. Added 2026-12-14 for the AvP port.
+	ClearLog();
+
+	// The game lists a frame of 33 ms or more as a stall (frame_timing.cpp). The editor's frames are often slower than that with nothing
+	// wrong, and in that log most of the lines were these. A tenth of a second, a pause a person notices, is the editor's bound: our choice.
+	FrameTiming_SetStallMilliseconds(100.0f);
+
 	char why[300];
 	char folder[MAX_PATH];
 	char settingsFile[MAX_PATH];
@@ -17858,6 +18108,11 @@ int main(int, char **)
 	LogString(std::string("the data folder: ") + dataFolder + (dataFolderWritten ? " (DataFolder= in AVP_OpenInteng.ini)" :
 		" (the game's folder, the one above the editor's: AVP_OpenInteng.ini names no DataFolder)"));
 
+	// OUR PICTURES' SECOND FOLDER (added 2026-12-14; avpx planet_picture.h, THE SECOND FOLDER): the editor's zip carries the planets' pictures and the
+	// sky's clouds in graphics\AvPx beside the program, read only when the game's folder has none. The program's own folder, as Windows gives it:
+	// never a setting
+	AvPxPictures_SetSecondFolder(ownFolder);
+
 	// A run started on the Hierarchy screen is IN the mode as one that moved there is (its models listed from the data folder's avp_huds, the view ready): the hidden scenario runs start so
 	if (IsTheHierarchyScreen(startScreen))
 	{
@@ -17963,6 +18218,7 @@ int main(int, char **)
 	StartPlace const startPlace = ChooseTheStartPlace(pictureAfter != 0, startSize, startSizeGiven, startFramed, optionsFolder);   // -r, IntengOptions.ini, the monitor (SS-1..SS-13)
 
 	LogString(startPlace.words);
+	host::OomGuard_LogTo(std::string(GetSaveFolderPath()) + logFilename);   // after the log's first line: the run's own log, never the one moved along
 	editorWindow = CreateWindowExA(pictureAfter ? WS_EX_NOACTIVATE : 0, "AVP_OpenInteng", "AVP_OpenInteng", startPlace.style,
 		startPlace.x, startPlace.y, startPlace.width, startPlace.height, NULL, NULL, windowClass.hInstance, NULL);
 	hWndMain = editorWindow ? CreateWindowExA(0, "AVP_OpenInteng_View", "", WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, 0, 0, 1, 1, editorWindow, NULL,
@@ -18011,6 +18267,14 @@ int main(int, char **)
 		while (!reason.empty() && (reason.back() == '\n' || reason.back() == '\r'))
 		{
 			reason.pop_back();
+		}
+		// A LOST DEVICE AT START (added 2026-12-14): a program holding the screen in full screen, a game, takes Direct3D's device from every other
+		// program, so the editor's can't be made until it lets go. Said as that, with what to do: nothing is wrong with the editor or the level.
+		// (A scenario run reads the game's own lines in avp_log.txt and ends as NOT A RESULT: tests/drive_scenario/editor_ended.h.)
+		if (reason.find("D3DERR_DEVICELOST") != std::string::npos)
+		{
+			return Stop((std::string("Direct3D's device was lost as the editor started (the last error the game noted: ") + reason +
+				"). Another program holds the screen in full screen, a game perhaps: close it or take it out of full screen, then start the editor again.").c_str());
 		}
 		return Stop((std::string("Direct3D couldn't start in the editor's window. The last error the game noted: ") +
 			(reason.empty() ? std::string("none (the game's log, avp_log.txt, may say more)") : reason)).c_str());
@@ -18143,7 +18407,39 @@ int main(int, char **)
 			TranslateMessage(&message);
 			DispatchMessageA(&message);
 		}
+		WaitWhileTheEditorCloses();
 		host::VideoModeScreen_TakeTheLeave();   // a leave that waited for a film being saved goes ahead once it has ended (video_mode_screen.h)
+		// a setting the settings file couldn't take, with Windows stopped halfway and files left beside it (put_in_place.h): said on the status line and in the
+		// log once, whichever of the editor's places wrote it (the words name the files, never their folder). Copying them asks for memory: with none, they
+		// stay and are tried again at the next frame, as a refusal's words are below. The log is the sure place: in a frame where a refusal's words wait too,
+		// those take the status line right after
+		if (!host::PutInPlace_SettingsLeftWords().empty())
+		{
+			try
+			{
+				statusWords = host::PutInPlace_SettingsLeftWords().c_str();
+				LogString("settings file: " + host::PutInPlace_SettingsLeftWords());
+				host::PutInPlace_SettingsLeftWords().clear();
+			}
+			catch (std::bad_alloc const &)
+			{
+			}
+		}
+		if (char const *const refused = host::OomGuard_Refusal())   // an action refused for want of memory says so (oom_guard.h)
+		{
+			// the words are copied (status_words.h), which asks for memory: with none, the line keeps the words it had (a copy that fails changes nothing), and
+			// they are tried again at the next frame. The level is as it was, so this is the one bad_alloc a frame doesn't close for
+			try
+			{
+				statusWords = refused;
+				host::OomGuard_RefusalShown();
+			}
+			catch (std::bad_alloc const &)
+			{
+			}
+		}
+
+		host::OomGuard_TakeTheReserveAgain();   // once a frame too: a refusal gave it back (oom_guard.h)
 		if (!running)
 		{
 			break;
@@ -18269,19 +18565,21 @@ int main(int, char **)
 
 				_snprintf_s(number, sizeof(number), _TRUNCATE, "%d", viewDistance);
 
-				bool const kept = WritePrivateProfileStringA("Editor", "ViewDistance", number, layoutSettingsFile) != FALSE;
-				DWORD const why = kept ? 0 : GetLastError();
+				std::string why;
+				bool filesLeft = false;
+				bool const kept = host::PutInPlace_WriteSetting(layoutSettingsFile, "Editor", "ViewDistance", number, &why, &filesLeft);   // written over only whole (put_in_place.h)
 				bool const changedSinceStart = viewDistanceWritten != -1;   // the first write is the start's own distance: nothing was changed yet, so nothing is said
 
 				viewDistanceWritten = viewDistance;
 
-				if (!kept && changedSinceStart)
+				// files left beside the settings file are said by the next frame's look at PutInPlace_SettingsLeftWords, whatever wrote the setting
+				if (!kept && changedSinceStart && !filesLeft)
 				{
 					statusWords = "The view distance has changed, but AVP_OpenInteng.ini couldn't be written, so the editor starts with the distance it had before next time";
 
 					if (!viewDistanceNotKeptLogged)
 					{
-						LogString(std::string("view distance: not kept, ") + layoutSettingsFile + " couldn't be written (error " + std::to_string((unsigned long)why) + ")");
+						LogString("view distance: not kept, " + why);   // the file's name, never its folder (put_in_place.h)
 					}
 				}
 
@@ -19522,6 +19820,7 @@ int main(int, char **)
 			// a proof probe (added 2026-12-14): each ship in the sky, where, and its pixels shown (avpx sun_light.h). Not named skyships: that is
 			// the level's ship records' own field (SkyShips_StateLine, above), and a second field of the same name hid it
 			StateLine_Add("skyshipseen", SunLight_SkyShipsWords());
+			StateLine_Add("starlook", SunLight_StarLookWords());   // a proof probe (added 2026-12-14): the lattice numbers the sun pass was last given for the star (avpx sun_light.h)
 			StateLine_Add("starsout", SunLight_StarsOutWords());   // a proof probe (added 2026-12-14): the numbers the stars' rule reads (avpx sun_light.h)
 			StateLine_Add("pulsarsun", SunLight_PulsarSunWords());   // a proof probe (added 2026-12-14): a lone pulsar as the sun, its lean and flash (avpx sun_light.h)
 			StateLine_Add("skyseen", SunLight_SeenWords());   // a proof probe (added 2026-12-14): each body of the last frame's sky: its bearing and height, where in the view, drawn or not
@@ -19530,6 +19829,7 @@ int main(int, char **)
 			StateLine_Add("backdrop", LevelView_BackdropWays());   // a proof (2026-12-14): what the main view's and the inset's backdrops last did
 			StateLine_Add("levelstars", LevelView_LevelHasStars() ? "1" : "0");   // the game's LevelHasStars: 1 the sky draws the starfield, 0 the clouds (level_view.h)
 			host::WaterLook_StateLine();   // waterlook, watertiles, waterripples, waterrippled (water_look.h)
+			StateLine_Add("levelimages", std::to_string(OpenLevelFile::ImagesMade()));   // level images made this run (level_file.h)
 			host::AutoPlotGrid_ProbeStateLine();   // autoplotgrid, autoplotways (only with AutoPlotProbe=1)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
 			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)

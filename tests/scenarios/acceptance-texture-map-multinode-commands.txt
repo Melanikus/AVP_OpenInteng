@@ -32,6 +32,7 @@ item 0x102
 wait 200
 state
 expect-status Selectable Nodes on
+expect-status Shift + click takes or drops the nearest node
 item 0x102
 wait 200
 state

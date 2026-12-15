@@ -13,9 +13,10 @@
 
 #include "editor_shared.h"   // theGameFolder: the game's folder, where its planet pictures are
 #include "planet_picture_file.h"   // the game's own planet picture file: where it is, its checks (PlanetPicture_CheckSize, PlanetPicture_Check)
+#include "planet_picture.h"   // THE SECOND FOLDER's words, kAvPxPicturesEditorsOwn: a picture read from the editor's own copy
 #include "renderer.h"   // R_SetEditorBalls, R_SetEditorStarGlobe, R_EditorSkyMapDrawable (avpx 3dc/editor_sky_map.h)
 #include "state_line.h"
-#include "star_air.h"    // StarAir_WindOf: a planet's or a moon's wind, which turns its clouds (a proof, 2026-12-14)
+#include "star_air.h"    // StarAir_WindOf: a planet's or a moon's wind, which turns its clouds (held only while the editor runs, not saved in the level; 2026-12-14)
 #include "star_edit.h"   // StarEdit_PictureOf: the picture a planet or a moon wears (its record's name, else its type's)
 #include "star_picture_nearest.h"   // a planet's or a moon's picture when it has none: its nearest type's, as the game's sky picks it
 #include "sun_light.h"  // SunLight_PulsarTurnedOf and SunSums::JetWay: each pulsar the sky draws, and the way its beams point; SunLight_IsHole,
@@ -45,6 +46,7 @@ namespace
 
 	bool wrapsTried = false;   // read once, the first time Sky Map draws its balls
 	std::wstring wrapsFolder;  // the game's folder, where its planet pictures are (ReadTheWraps; "" when it isn't known)
+	std::wstring wrapsOwnFolder;   // the editor's own program's folder, with its closing \ (ReadTheWraps; "" when Windows can't give it)
 	std::string wrapsSaid;     // the state line's skywraps: each picture read, or left out and why
 
 	// ONE PICTURE FILE, CHECKED BEFORE IT IS USED (Tao 3: a file in a folder anyone can write is hostile), with the game's own checks
@@ -52,7 +54,8 @@ namespace
 	// the whole file: "DDS ", its heading, DXT5, a power of 2 from 4 to 2048 across and twice as wide as high, every smaller copy, and exactly
 	// as long as its heading says. One that fails is left out; the words say why, the game's own. WHICH FILE is the game's own sum too
 	// (PlanetPicture_FileName): only a picture the game ships (star_picture_nearest.h kShippedNames), its path made from the game's own copy
-	// of the name, never from these bytes
+	// of the name, never from these bytes. WHICH FOLDER is the game's rule (avpx planet_picture.h, THE SECOND FOLDER): the game's folder's copy
+	// when it's there, else the editor's own, in graphics\AvPx beside the program (the editor's zip carries one), said after its size
 	std::string ReadOneWrap(std::wstring const &gameFolder, char const *name, int number)
 	{
 		std::string const said = std::string(name);
@@ -72,11 +75,25 @@ namespace
 			return said + " left out: not one of the pictures the game ships";
 		}
 
-		std::wstring file = gameFolder;
+		std::wstring belowWide;
 
 		for (char const one : below)
 		{
-			file += (one == '/') ? L'\\' : (wchar_t)(unsigned char)one;
+			belowWide += (one == '/') ? L'\\' : (wchar_t)(unsigned char)one;
+		}
+
+		std::wstring file = gameFolder + belowWide;
+		bool editorsOwn = false;
+
+		if (GetFileAttributesW(file.c_str()) == INVALID_FILE_ATTRIBUTES && !wrapsOwnFolder.empty())
+		{
+			std::wstring const own = wrapsOwnFolder + belowWide;
+
+			if (GetFileAttributesW(own.c_str()) != INVALID_FILE_ATTRIBUTES)
+			{
+				file = own;
+				editorsOwn = true;
+			}
 		}
 
 		FILE *in = nullptr;
@@ -123,11 +140,11 @@ namespace
 			return said + " left out: the renderer refused it";
 		}
 
-		return said + " " + std::to_string((unsigned long)width) + "x" + std::to_string((unsigned long)height);
+		return said + " " + std::to_string((unsigned long)width) + "x" + std::to_string((unsigned long)height) + (editorsOwn ? kAvPxPicturesEditorsOwn : "");
 	}
 
 	// Every picture, once: the game's planet pictures, graphics/AvPx/planets in the game's folder (theGameFolder: the ini's DataFolder, or the
-	// folder above the editor's own when it sits in the game's Tools folder)
+	// folder above the editor's own when it sits in the game's Tools folder), else the editor's own copy beside it (ReadOneWrap)
 	void ReadTheWraps()
 	{
 		if (wrapsTried)
@@ -136,6 +153,19 @@ namespace
 		}
 
 		wrapsTried = true;
+
+		// the editor's own folder, for its copy of the pictures (THE SECOND FOLDER): as Windows gives the program's own path, never a setting
+		{
+			wchar_t own[MAX_PATH] = L"";
+			DWORD const ownLength = GetModuleFileNameW(NULL, own, MAX_PATH);
+			wchar_t *const lastSlash = (ownLength > 0 && ownLength < MAX_PATH) ? wcsrchr(own, L'\\') : nullptr;
+
+			if (lastSlash)
+			{
+				lastSlash[1] = L'\0';
+				wrapsOwnFolder = own;
+			}
+		}
 
 		size_t const length = strnlen(theGameFolder, sizeof(theGameFolder));
 

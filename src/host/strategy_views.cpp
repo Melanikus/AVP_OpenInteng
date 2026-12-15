@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "field_model.h"
+#include "object_key.h"   // ObjectKey_MayGoInAFile, kObjectKeyNotInAFile (inline: nothing more to link)
 
 namespace host
 {
@@ -1715,10 +1716,48 @@ namespace host
 		return TrackEffectsOf(payload, effects, &end);
 	}
 
-	bool StrategyView_TrackWith(std::vector<uint8_t> const &payload, std::vector<TrackEffect> const &effects, std::vector<uint8_t> *out)
+	namespace
+	{
+		// AN EDITOR KEY NEVER GOES INTO A FILE (object_key.h; added 2026-12-14 for the AvP port). Each writer of IDs below asks this of every ID it would write, before
+		// anything is written: false, with *why (when given) saying so, for an editor key. Its eighth byte isn't 0, which no ID the game makes has (the chunk library's
+		// Object_Chunk::CalculateID sets it 0: chunk_object.cpp line 425, buffer[7]=0, at the avpx the editor builds with, fa5bdb6c), so the game could never be told
+		// which object it meant
+		bool NoEditorKey(std::array<uint8_t, 8> const &id, char const **why)
+		{
+			if (ObjectKey_MayGoInAFile(id.data()))
+			{
+				return true;
+			}
+
+			if (why)
+			{
+				*why = kObjectKeyNotInAFile;
+			}
+
+			return false;
+		}
+	}
+
+	bool StrategyView_TrackWith(std::vector<uint8_t> const &payload, std::vector<TrackEffect> const &effects, std::vector<uint8_t> *out, char const **why)
 	{
 		std::vector<TrackEffect> old;
 		size_t end = 0;
+
+		if (why)
+		{
+			*why = nullptr;
+		}
+
+		for (TrackEffect const &e : effects)
+		{
+			for (TrackTarget const &t : e.targets)
+			{
+				if (!NoEditorKey(t.id, why))
+				{
+					return false;
+				}
+			}
+		}
 
 		if (!TrackEffectsOf(payload, &old, &end) || effects.size() > 4096)
 		{
@@ -1880,9 +1919,22 @@ namespace host
 		return true;
 	}
 
-	bool StrategyView_WithLinks(int32_t kind, std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &links, std::vector<uint8_t> *out)
+	bool StrategyView_WithLinks(int32_t kind, std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &links, std::vector<uint8_t> *out, char const **why)
 	{
 		std::vector<std::array<uint8_t, 8>> old;
+
+		if (why)
+		{
+			*why = nullptr;
+		}
+
+		for (std::array<uint8_t, 8> const &id : links)
+		{
+			if (!NoEditorKey(id, why))
+			{
+				return false;
+			}
+		}
 
 		if (!out || !StrategyView_StoredLinks(kind, payload, &old) || links.size() > 0x7fffffff / kLinkBytes)
 		{
@@ -1960,9 +2012,22 @@ namespace host
 		return true;
 	}
 
-	bool StrategyView_MultiWith(std::vector<uint8_t> const &payload, std::vector<MultiTarget> const &targets, std::vector<uint8_t> *out)
+	bool StrategyView_MultiWith(std::vector<uint8_t> const &payload, std::vector<MultiTarget> const &targets, std::vector<uint8_t> *out, char const **why)
 	{
 		std::vector<MultiTarget> old;
+
+		if (why)
+		{
+			*why = nullptr;
+		}
+
+		for (MultiTarget const &one : targets)
+		{
+			if (!NoEditorKey(one.id, why))
+			{
+				return false;
+			}
+		}
 
 		if (!out || !MultiTargetsOf(payload, &old) || targets.size() > (size_t)(INT32_MAX / 12))
 		{
@@ -1993,9 +2058,22 @@ namespace host
 
 	// THE MISSION OBJECTIVE'S EDITS (70; reassess/strategy-data-kinds.md S-K70-2, -3, -7, -8): the old list is read with its bounds checked first, so the bytes kept after it
 	// are the ones the file really has there (moved here from strategy_screen.cpp on 2026-11-24 so the Edit Strategy form can write the list too)
-	bool StrategyView_WithMissionTargets(std::vector<uint8_t> const &payload, std::vector<MissionTarget> const &targets, std::vector<uint8_t> *out)
+	bool StrategyView_WithMissionTargets(std::vector<uint8_t> const &payload, std::vector<MissionTarget> const &targets, std::vector<uint8_t> *out, char const **why)
 	{
 		std::vector<MissionTarget> old;
+
+		if (why)
+		{
+			*why = nullptr;
+		}
+
+		for (MissionTarget const &one : targets)
+		{
+			if (!NoEditorKey(one.id, why))
+			{
+				return false;
+			}
+		}
 
 		if (!MissionTargetsOf(payload, &old) || targets.size() > 4096)
 		{
@@ -2050,6 +2128,40 @@ namespace host
 		int32_t count = 0;
 
 		return LiftPositionsOf(payload, ids, &count);
+	}
+
+	bool StrategyView_LiftWith(std::vector<uint8_t> const &payload, size_t tail, std::vector<std::array<uint8_t, 8>> const &positions, std::vector<uint8_t> *out, char const **why)
+	{
+		if (why)
+		{
+			*why = nullptr;
+		}
+
+		for (std::array<uint8_t, 8> const &one : positions)
+		{
+			if (!NoEditorKey(one, why))
+			{
+				return false;
+			}
+		}
+
+		if (!out || payload.size() < 24 || tail < 24 || tail > payload.size() || positions.size() > 4096)
+		{
+			return false;
+		}
+
+		int32_t const count = (int32_t)positions.size();
+
+		out->assign(payload.begin(), payload.begin() + 24);
+		memcpy(out->data() + 20, &count, sizeof(count));
+
+		for (std::array<uint8_t, 8> const &one : positions)
+		{
+			out->insert(out->end(), one.begin(), one.end());
+		}
+
+		out->insert(out->end(), payload.begin() + (std::ptrdiff_t)tail, payload.end());
+		return true;
 	}
 
 	bool StrategyView_FieldObject(int32_t kind, std::vector<uint8_t> const &payload, char const *field, uint8_t *id)

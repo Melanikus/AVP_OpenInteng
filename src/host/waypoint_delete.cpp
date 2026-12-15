@@ -135,6 +135,6 @@ namespace host
 
 	std::string WaypointDelete_Done(size_t waypoints, size_t modules)
 	{
-		return "Deleted " + Waypoints(waypoints) + " of " + Modules(modules) + "; not saved yet (File > Save keeps it)";
+		return "Deleted " + Waypoints(waypoints) + " of " + Modules(modules) + "; not saved yet (Mode > Exit saves it)";
 	}
 }

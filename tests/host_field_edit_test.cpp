@@ -18,6 +18,7 @@
 #include "crash_guard.h"
 #include "field_edit.h"
 #include "field_model.h"
+#include "object_key.h"   // kObjectKeyNotInAFile: the words an editor key is refused with
 
 using namespace model;
 using host::EditAnswer;
@@ -228,6 +229,32 @@ static void StrategyEdits()
 
 	Check(StrategyEdit(&store, switchDoor, 59, ObjectOf("AssocDoor", 7, 9), &why) == EditAnswer::Applied && GetIntAt(store.held[switchDoor], 20) == 7 &&
 	      GetIntAt(store.held[switchDoor], 24) == 9, "an object field is set to its two halves, 7 and 9");
+
+	// AN EDITOR KEY NEVER GOES INTO A FILE (object_key.h; added 2026-12-14 for the AvP port). An editor key's eighth byte (the second half's top byte) is set,
+	// which no ID the game makes has (the chunk library's Object_Chunk::CalculateID, chunk_object.cpp line 425 at the avpx pin fa5bdb6c: buffer[7]=0). The edit
+	// refuses it with its own words: red without field_edit.cpp's refusal (the model refuses it too, but with other words), and the model asked alone is red
+	// without its own
+	Bytes const keyBefore = store.held[switchDoor];
+	int const keepsBefore = store.keeps;
+
+	why = 0;
+	Check(StrategyEdit(&store, switchDoor, 59, ObjectOf("AssocDoor", 7, 0x80000009u), &why) == EditAnswer::ValueRefused && why && strcmp(why, host::kObjectKeyNotInAFile) == 0 &&
+	      store.held[switchDoor] == keyBefore && store.keeps == keepsBefore, "an editor key put into an object field: refused, with the words (" +
+	      std::string(why ? why : "none") + "), nothing written");
+
+	Bytes payload = keyBefore;
+	StrategyKind const *const switchKind = FindStrategyKind(59);
+	Field const *assocDoor = nullptr;
+
+	for (size_t i = 0; switchKind && i < switchKind->fieldCount && !assocDoor; i++)
+	{
+		assocDoor = strcmp(switchKind->fields[i].name, "AssocDoor") == 0 ? &switchKind->fields[i] : nullptr;
+	}
+
+	Check(assocDoor && !SetFieldObject(*switchKind, *assocDoor, payload.data(), payload.size(), 7, 0x80000009u) && payload == keyBefore,
+	      "the model asked alone refuses it too, and changes no byte (the last step before the bytes)");
+	Check(assocDoor && SetFieldObject(*switchKind, *assocDoor, payload.data(), payload.size(), 7, 0x00000009u) && GetIntAt(payload, 24) == 9,
+	      "and takes the same with its eighth byte 0 (the control: the refusal is the key's)");
 }
 
 // Everything below changes nothing: the bytes are as they were and the store is never asked to keep any
@@ -391,9 +418,16 @@ static void ChunkEdits()
 	Field const *const parentField = FindChunkField(*particle, "parent_id");
 	Check(location && ChunkEdit(&store, smoke, *particle, AxisOf("location", 2, -300), &why) == EditAnswer::Applied && GetIntAt(store.held[smoke], location->offset + 8) == -300 &&
 	      GetIntAt(store.held[smoke], location->offset) == 0, "one number of a chunk's three-number field is set (z of the location, -300), and x is as it was");
-	Check(parentField && ChunkEdit(&store, smoke, *particle, ObjectOf("parent_id", 0xAABBCCDDu, 0x11223344u), &why) == EditAnswer::Applied &&
-	      GetIntAt(store.held[smoke], parentField->offset) == (int32_t)0xAABBCCDDu && GetIntAt(store.held[smoke], parentField->offset + 4) == 0x11223344,
+	Check(parentField && ChunkEdit(&store, smoke, *particle, ObjectOf("parent_id", 0xAABBCCDDu, 0x00223344u), &why) == EditAnswer::Applied &&
+	      GetIntAt(store.held[smoke], parentField->offset) == (int32_t)0xAABBCCDDu && GetIntAt(store.held[smoke], parentField->offset + 4) == 0x00223344,
 	      "an object field of a chunk is set to its two halves");
+
+	// an editor key (object_key.h, added 2026-12-14) into a chunk's object field: refused with its words, nothing written (red without field_edit.cpp's refusal)
+	Bytes const smokeKeyBefore = store.held[smoke];
+
+	why = 0;
+	Check(ChunkEdit(&store, smoke, *particle, ObjectOf("parent_id", 1, 0x80000000u), &why) == EditAnswer::ValueRefused && why && strcmp(why, host::kObjectKeyNotInAFile) == 0 &&
+	      store.held[smoke] == smokeKeyBefore, "an editor key put into a chunk's object field: refused, with the words, nothing written");
 
 	// Refusals
 	int const keepsBefore = store.keeps;

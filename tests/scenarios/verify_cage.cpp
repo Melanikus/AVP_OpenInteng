@@ -16,39 +16,9 @@
 #include <string>
 #include <vector>
 
-#include <windows.h>   // GetFullPathNameA, GetFileAttributesA: the level's path made whole and checked before it is opened
-
 #include "avpx_cage.h"
 #include "avpx_data_rules.h"
-
-// The level's path from the command line, made whole (GetFullPathNameA) and checked to be an existing file, not a folder, before anything opens it; one
-// that climbs out of a folder ("..") or is longer than a path can be is refused. What is opened is the whole path, not the argument. (Added 2026-12-12
-// for the AvP port: Snyk Code, a command line's path read unchecked)
-static bool CageLevelWholePath(char const *given, std::string *out)
-{
-	if (!given || !given[0] || strlen(given) >= MAX_PATH || strstr(given, "..") != nullptr)
-	{
-		return false;
-	}
-
-	char full[MAX_PATH] = "";
-	DWORD const length = GetFullPathNameA(given, MAX_PATH, full, nullptr);
-
-	if (length == 0 || length >= MAX_PATH)
-	{
-		return false;
-	}
-
-	DWORD const kind = GetFileAttributesA(full);
-
-	if (kind == INVALID_FILE_ATTRIBUTES || (kind & FILE_ATTRIBUTE_DIRECTORY) != 0)
-	{
-		return false;
-	}
-
-	*out = full;
-	return true;
-}
+#include "given_paths.h"   // GivenFile: the level's path from the command line made whole and checked before it is opened
 
 // The whole file's bytes. Its name is its own on purpose: Snyk Code joins functions by name across the whole repository, so a helper named like a
 // Windows call (this one was ReadFile until 2026-12-12) turns every one of the editor's Windows ReadFile calls into this fopen, and every test that reads
@@ -161,9 +131,11 @@ int main(int argc, char **argv)
 	}
 
 	std::vector<char> b;
-	std::string path;
+	// the level's path made whole and checked by the tests' own GivenFile (given_paths.h): an existing plain file, not a folder or a link, no "..",
+	// ending ".rif"; what is opened is the whole path, never the argument
+	std::string path, stem;
 
-	if (!CageLevelWholePath(argv[1], &path) || !CageLevelBytes(path, &b) || b.size() < 12 || memcmp(b.data(), "REBINFF2", 8) != 0)
+	if (!GivenFile(argv[1], ".rif", &path, &stem) || !CageLevelBytes(path, &b) || b.size() < 12 || memcmp(b.data(), "REBINFF2", 8) != 0)
 	{
 		printf("REFUSED %s: not an unpacked level that can be read\n", argv[1]);
 		return 2;

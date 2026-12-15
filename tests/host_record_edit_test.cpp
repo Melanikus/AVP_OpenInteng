@@ -474,13 +474,20 @@ static void TestChoiceAxisObject()
 	Check(TypeOver(shown.panel, "hello") != PanelAnswer::Kept, "text that isn't an object is not kept by the panel");
 	Check(shown.panel.StatusWords() && strcmp(shown.panel.StatusWords(), host::NotAnObjectReason) == 0 && shown.panel.StatusIsTheSpecs(),
 	      "and the status line gives the object check's own words");
-	Check(TypeOver(shown.panel, "7334ED09:ef81a000") == PanelAnswer::Kept, "an object's two halves, in either case of hex digits, are kept");
+	// An ID's eighth byte (the second half's top byte) is always 0; one with it set is an editor key (object_key.h, 2026-12-14), never written: refused, the bytes as they were
+	Bytes const beforeKey = store.held[Fake(1)];
+	Check(TypeOver(shown.panel, "7334ED09:ef81a000") == PanelAnswer::Kept &&
+	          ApplyKeptStrategyField(&store, Fake(1), binSwitch, shown.record, shown.panel, target, 0, &why) != KeptAnswer::Applied && store.held[Fake(1)] == beforeKey,
+	      "an object whose eighth byte isn't 0 (an editor key) is not applied, the bytes as they were");
+
+	shown.panel.ClickField(target);
+	Check(TypeOver(shown.panel, "7334ED09:00f1a00b") == PanelAnswer::Kept, "an object's two halves, in either case of hex digits, are kept");
 
 	Field const &targetField = *FieldNamed(binSwitch, "Target");
 	Check(ApplyKeptStrategyField(&store, Fake(1), binSwitch, shown.record, shown.panel, target, 0, &why) == KeptAnswer::Applied, "applied");
 	uint32_t first = 0, second = 0;
 	Bytes const &held = store.held[Fake(1)];
-	Check(ReadFieldObject(binSwitch, targetField, held.data(), held.size(), &first, &second) && first == 0x7334ED09u && second == 0xEF81A000u,
+	Check(ReadFieldObject(binSwitch, targetField, held.data(), held.size(), &first, &second) && first == 0x7334ED09u && second == 0x00F1A00Bu,
 	      "the object's halves are in the bytes, first then second");
 
 	Check(TypeOver(shown.panel, "none") == PanelAnswer::Kept, "'none' is kept");

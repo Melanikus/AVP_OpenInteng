@@ -1,0 +1,33 @@
+# RAIN (AvPx) NEVER ON A MODULE OF AN IMPORTED SHAPE. The game makes a module only of an object on a shape of the level's own: copy_rif_data
+# gives an imported shape (SHAPE_FLAG_EXTERNALFILE) to placed objects only, and AvPx rains only in a module the game made (projload.cpp,
+# IsModuleOfThisLoad). The community's xColony_a has two objects with the module flag, not placed, on an imported shape (Pboost0, #294 and #295):
+# "Every room" ticks every room but those two, says why it left them, and the saved copy holds a record for each room it ticked, none for them.
+# Written 2026-12-12 for the AvP port.
+make-level node -e "const fs=require('fs');fs.mkdirSync(process.argv[2],{recursive:true});fs.copyFileSync(process.argv[1],process.argv[2]+'/'+process.argv[3]+'.rif')" "C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-page23/avp_rifs/Custom/xColony_a.RIF" "{exedir}maps" "xColony_a"
+start-args "{exedir}maps\xColony_a.rif"
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+wait 1000
+# ---- 1. every room: all but the two on an imported shape, and why those two are left
+click-bar Rain (AvPx) > Every room...
+wait 400
+expect-dialog Rain (AvPx) on every room (
+click-button Ok
+wait 600
+expect-no-dialog
+state
+expect-status Module flags, Rain (AvPx): 294 of 294 room(s) changed
+expect-status 2 module(s) with the module flag left as they are
+expect-status left as they are: the game makes no room of a module on an imported shape
+# ---- 2. saved as a mapper saves (Module flags' Save, then Exit): a record for each room ticked
+click-win 640 400 right
+click-popup 4
+wait 1500
+click-bar Mode > Exit
+wait 1500
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 294

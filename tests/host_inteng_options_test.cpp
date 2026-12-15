@@ -1,13 +1,17 @@
 // The test for the screen size inteng starts at (inteng_options.h; reassess/startup-screen-frost.md SS-1..SS-13): IntengOptions.ini read by inteng's rules (FUN_0057a410 / FUN_0057a560)
 // with its reader's faults fixed (SS-4, SS-5, SS-5b, SS-6), and the window bounded to the monitor (SS-8, SS-9). Written 2026-11-16 by Melanikus (Frost) for AVP_OpenInteng.
-// AVP_OpenInteng's own code: see License.txt. No window, none of the game.
+// AVP_OpenInteng's own code: see License.txt. No window. Of the game, only save_folder.h (the data folder's rule, which IntengTools' folder is held to).
+// Modified 2026-12-12 by Melanikus: where IntengOptions.ini is read from (inteng_options_file.h), with a few files of its own in a folder of its own under
+// %TEMP%, deleted at the end. Nothing on the network and no device is ever opened: every open goes through the test's stand-in (CountingOpen).
 
 #include <stdio.h>
 #include <string.h>
 
 #include <string>
+#include <vector>
 
 #include "inteng_options.h"
+#include "inteng_options_file.h"
 
 using namespace host;
 
@@ -40,6 +44,76 @@ static int32_t Number(std::string const &text, char const *key)
 static std::string Show(IntengStartWindow const &w)
 {
 	return std::to_string(w.width) + " " + std::to_string(w.height) + (w.popup ? " popup" : " window");
+}
+
+// THE TEST'S OPEN (IntengOptions_TestsOpen). It keeps every path it is given, in `opened`. A path that starts with two slashes (another computer's share,
+// or one of Windows' device names) is never handed to Windows, not even by a build without the checks: it is answered "not there". The one path
+// kPipeStandIn is answered with a pipe (its other end already closed, so a read never waits), as a device's name would be answered, so the check on the
+// handle is seen on its own. Every other path is opened by Windows' own open, IntengOptions_OpenOnDisk.
+static std::vector<std::string> opened;
+static HANDLE pipeForTheStandIn = INVALID_HANDLE_VALUE;
+static char const *const kPipeFolder = "C:\\a pipe stands in here\\";
+static std::string const kPipeStandIn = std::string(kPipeFolder) + "IntengOptions.ini";
+
+static HANDLE CountingOpen(char const *path)
+{
+	opened.push_back(path);
+
+	if (path[0] == '\\' && path[1] == '\\')
+	{
+		return INVALID_HANDLE_VALUE;
+	}
+
+	if (kPipeStandIn == path)
+	{
+		HANDLE const pipe = pipeForTheStandIn;
+
+		pipeForTheStandIn = INVALID_HANDLE_VALUE;
+		return pipe;
+	}
+
+	return IntengOptions_OpenOnDisk(path);
+}
+
+// One read through the stand-in, from no opens: what it gave back, in words a check can compare
+struct OneRead
+{
+	IntengOptionsRead read = IntengOptionsRead::NotThere;
+	std::string why;
+	std::vector<uint8_t> bytes;
+};
+
+static OneRead ReadFrom(std::string const &folder, bool heldToTheRule)
+{
+	OneRead one;
+	char const *why = nullptr;
+
+	opened.clear();
+	one.read = IntengOptions_ReadFile(folder, heldToTheRule, &one.bytes, &why);
+	one.why = why ? why : "";
+	return one;
+}
+
+static std::string Says(OneRead const &one)
+{
+	std::string const read = one.read == IntengOptionsRead::Read ? "read" : one.read == IntengOptionsRead::NotThere ? "not there" : "refused";
+
+	return read + " (" + (one.why.empty() ? "no words" : one.why) + "), " + std::to_string(one.bytes.size()) + " bytes, " + std::to_string(opened.size()) +
+		" opened";
+}
+
+static bool WriteWholeFile(std::string const &path, std::string const &bytes)
+{
+	FILE *file = nullptr;
+
+	if (fopen_s(&file, path.c_str(), "wb") != 0 || !file)
+	{
+		return false;
+	}
+
+	bool const whole = fwrite(bytes.data(), 1, bytes.size(), file) == bytes.size();
+
+	return fclose(file) == 0 && whole;
 }
 
 int main()
@@ -191,6 +265,146 @@ int main()
 		wanted.width = 1280;
 		wanted.height = 720;
 		Check(Show(IntengOptions_StartWindow(wanted, 0, 0, 0, 0, 16, 39, false)) == "640 480 window", "a monitor Windows gave no size for: 640 x 480, framed");
+	}
+
+	printf("Where IntengOptions.ini is read from (inteng_options_file.h, 2026-12-12): IntengTools' folder held to the data folder's rule, the file judged on its handle\n");
+	{
+		IntengOptions_TestsOpen() = CountingOpen;
+
+		// The test's own folder under %TEMP%, named after this process so two runs never share it
+		char temp[MAX_PATH] = {};
+		DWORD const tempLength = GetTempPathA(MAX_PATH, temp);
+		std::string const mine = std::string(temp, tempLength) + "inteng-options-file-test-" + std::to_string(GetCurrentProcessId());
+		std::string const plain = mine + "\\plain";
+		std::string const empty = mine + "\\empty";
+		std::string const aFolder = mine + "\\a-folder";
+		std::string const big = mine + "\\big";
+		std::string const most = mine + "\\most";
+		std::string const twoNames = mine + "\\two-names";
+		std::string const sizes = "Screen Width = 1280\r\nScreen Height = 720\r\n";
+		std::string const missing = "C:\\no such folder for this test " + std::to_string(GetCurrentProcessId());
+
+		bool made = tempLength > 0 && tempLength < MAX_PATH && CreateDirectoryA(mine.c_str(), nullptr) != 0;
+
+		for (std::string const &folder : { plain, empty, aFolder, big, most, twoNames })
+		{
+			made = made && CreateDirectoryA(folder.c_str(), nullptr) != 0;
+		}
+
+		made = made && WriteWholeFile(plain + "\\IntengOptions.ini", sizes) && CreateDirectoryA((aFolder + "\\IntengOptions.ini").c_str(), nullptr) != 0 &&
+			WriteWholeFile(big + "\\IntengOptions.ini", std::string(kIntengOptionsMostBytes + 1, ' ')) &&
+			WriteWholeFile(most + "\\IntengOptions.ini", std::string(kIntengOptionsMostBytes, ' ')) && WriteWholeFile(twoNames + "\\IntengOptions.ini", sizes) &&
+			CreateHardLinkA((twoNames + "\\second-name.ini").c_str(), (twoNames + "\\IntengOptions.ini").c_str(), nullptr) != 0;
+		Check(made, "the test's folder and files are made under %TEMP% (" + mine + "), with a second name (a hard link) for one file");
+
+		// THE RED (Tao 1, 2026-12-12): until then IntengTools' folder was opened as given. Each of these is refused by the rule's first letters, before any open.
+		// (Says() reads `opened` as the last read left it, so each check comes right after its own read.)
+		{
+			OneRead const share = ReadFrom("\\\\server\\share", true);
+
+			Check(share.read == IntengOptionsRead::Refused && share.why == kSaveFolderGivenNotWhole && share.bytes.empty() && opened.empty(),
+				"IntengTools=\\\\server\\share (another computer's): refused by the data folder's rule, and NOTHING opened, so no sign-in to it (it is " +
+				Says(share) + ")");
+
+			OneRead const pipe = ReadFrom("\\\\.\\pipe\\x", true);
+
+			Check(pipe.read == IntengOptionsRead::Refused && pipe.why == kSaveFolderGivenNotWhole && pipe.bytes.empty() && opened.empty(),
+				"IntengTools=\\\\.\\pipe\\x (a device's name): refused, and NOTHING opened, so no read that waits on a pipe (it is " + Says(pipe) + ")");
+
+			OneRead const device = ReadFrom("\\\\?\\C:\\Windows", true);
+
+			Check(device.read == IntengOptionsRead::Refused && device.why == kSaveFolderGivenNotWhole && opened.empty(),
+				"IntengTools=\\\\?\\C:\\Windows: refused, nothing opened (it is " + Says(device) + ")");
+
+			OneRead const relative = ReadFrom("inteng", true);
+
+			Check(relative.read == IntengOptionsRead::Refused && relative.why == kSaveFolderGivenNotWhole && opened.empty(),
+				"IntengTools=inteng (from the current folder): refused, nothing opened (it is " + Says(relative) + ")");
+
+			OneRead const gone = ReadFrom(missing, true);
+
+			Check(gone.read == IntengOptionsRead::Refused && gone.why == kSaveFolderGivenNotThere && opened.empty(),
+				"IntengTools naming a folder that isn't there: refused, nothing opened (it is " + Says(gone) + ")");
+		}
+
+		// A plain folder on this computer is read, as before
+		{
+			OneRead const read = ReadFrom(plain, true);
+			IntengScreenSize size;
+
+			IntengOptions_ScreenSize(read.bytes.data(), read.bytes.size(), &size);
+			Check(read.read == IntengOptionsRead::Read && std::string(read.bytes.begin(), read.bytes.end()) == sizes && opened.size() == 1 &&
+				opened[0] == plain + "\\IntengOptions.ini", "IntengTools naming a plain folder: its IntengOptions.ini is read, opened once (it is " + Says(read) + ")");
+			Check(size.width == 1280 && size.height == 720, "... and its size is the start size: 1280 x 720 (it is " + std::to_string(size.width) + " x " +
+				std::to_string(size.height) + ")");
+
+			OneRead const slash = ReadFrom(plain + "\\", true);
+
+			Check(slash.read == IntengOptionsRead::Read && slash.bytes.size() == sizes.size(), "the same folder with one slash at its end: read (it is " + Says(slash) + ")");
+
+			OneRead const none = ReadFrom(empty, true);
+
+			Check(none.read == IntengOptionsRead::NotThere && none.why.empty() && opened.size() == 1,
+				"a plain folder with no IntengOptions.ini: not there, so the next place is tried (it is " + Says(none) + ")");
+		}
+
+		// The file is judged on its open handle before a byte is read, in every folder (the program's own too)
+		{
+			OneRead const folder = ReadFrom(aFolder + "\\", false);
+
+			Check(folder.read == IntengOptionsRead::Refused && folder.why == kIntengOptionsFileAFolder && folder.bytes.empty(),
+				"a folder named IntengOptions.ini: refused (it is " + Says(folder) + ")");
+
+			// The pipe holds a size, so a build that reads it anyway would take that size: the check refuses it before a byte is read
+			HANDLE readEnd = INVALID_HANDLE_VALUE;
+			HANDLE writeEnd = INVALID_HANDLE_VALUE;
+			std::string const fromThePipe = "Screen Width = 9999\r\n";
+			DWORD written = 0;
+			bool const piped = CreatePipe(&readEnd, &writeEnd, nullptr, 0) != 0 &&
+				WriteFile(writeEnd, fromThePipe.data(), static_cast<DWORD>(fromThePipe.size()), &written, nullptr) != 0 && written == fromThePipe.size();
+
+			if (writeEnd != INVALID_HANDLE_VALUE)
+			{
+				CloseHandle(writeEnd);
+			}
+
+			pipeForTheStandIn = readEnd;
+
+			OneRead const pipe = ReadFrom(kPipeFolder, false);
+
+			Check(piped && pipe.read == IntengOptionsRead::Refused && pipe.why == kIntengOptionsFileNotOnADisk && pipe.bytes.empty(),
+				"an open that gives a pipe, as a device's name would: refused on its handle, none of its bytes read (it is " + Says(pipe) + ")");
+
+			if (pipeForTheStandIn != INVALID_HANDLE_VALUE)
+			{
+				CloseHandle(pipeForTheStandIn);   // the stand-in wasn't asked for it
+				pipeForTheStandIn = INVALID_HANDLE_VALUE;
+			}
+
+			OneRead const two = ReadFrom(twoNames + "\\", false);
+
+			Check(two.read == IntengOptionsRead::Refused && two.why == kIntengOptionsFileTwoNames && two.bytes.empty(),
+				"a file with a second name (a hard link): refused, as the map reads refuse one (it is " + Says(two) + ")");
+
+			OneRead const tooBig = ReadFrom(big + "\\", false);
+			OneRead const atMost = ReadFrom(most + "\\", false);
+
+			Check(tooBig.read == IntengOptionsRead::Refused && tooBig.why == kIntengOptionsFileTooBig && tooBig.bytes.empty(),
+				"64 KB and one byte: refused, nothing kept (it is " + Says(tooBig) + ")");
+			Check(atMost.read == IntengOptionsRead::Read && atMost.bytes.size() == kIntengOptionsMostBytes, "exactly 64 KB: read whole (it is " + Says(atMost) + ")");
+		}
+
+		IntengOptions_TestsOpen() = nullptr;
+
+		// The test's files and folders go (each by its own name: nothing is deleted by a pattern)
+		bool const gone = DeleteFileA((plain + "\\IntengOptions.ini").c_str()) != 0 && RemoveDirectoryA((aFolder + "\\IntengOptions.ini").c_str()) != 0 &&
+			DeleteFileA((big + "\\IntengOptions.ini").c_str()) != 0 && DeleteFileA((most + "\\IntengOptions.ini").c_str()) != 0 &&
+			DeleteFileA((twoNames + "\\second-name.ini").c_str()) != 0 && DeleteFileA((twoNames + "\\IntengOptions.ini").c_str()) != 0 &&
+			RemoveDirectoryA(plain.c_str()) != 0 && RemoveDirectoryA(empty.c_str()) != 0 && RemoveDirectoryA(aFolder.c_str()) != 0 &&
+			RemoveDirectoryA(big.c_str()) != 0 && RemoveDirectoryA(most.c_str()) != 0 && RemoveDirectoryA(twoNames.c_str()) != 0 &&
+			RemoveDirectoryA(mine.c_str()) != 0;
+
+		Check(gone, "the test's files and folders under %TEMP% are deleted");
 	}
 
 	printf(checksFailed == 0 ? "All checks passed\n" : "SOME CHECKS FAILED (%d)\n", checksFailed);

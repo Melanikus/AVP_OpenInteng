@@ -14,7 +14,7 @@
 //   - EVERY CHANGE is built whole, then read again by the game's own reader on its exact bytes: a system it would refuse is never written, and the status
 //     line says why, in its words. A draft is held only when the reader's one refusal is that the map stands on a star (every other rule passed).
 //   - WRITING is as Sky Map's home is written (star_home.h): the first record the game takes, replaced in place (a level with none gets a new AVPXSYST),
-//     the level swapped in whole in memory (AvpxData_Write), the game's sky given the new system at the same moment of its clock. Disk only at File > Save.
+//     the level swapped in whole in memory (AvpxData_Write), the game's sky given the new system at the same moment of its clock. Disk only at a save (Sky Map's Mode > Exit asks).
 //
 // THE NUMBERS A NEW BODY GETS, picked, and real in kind (every one is said where it is made, star_edit.cpp): a star from the game's star kinds (star_system.h
 // StarKindNumber, "G, OUR SUN" first); a planet Earth's size, day and tilt, on the next orbit out; a moon our Moon's size; each turn by Kepler's law for the
@@ -30,6 +30,7 @@
 #include <vector>
 
 #include "avpx_data.h"     // AvpxRecord: the level's records, for Ctrl+Z after a change of them
+#include "star_air.h"      // StarAirWinds: the winds, held by body number, moved with the bodies a removal numbers again
 #include "star_system.h"
 
 struct FlyCamera;   // level_view.h
@@ -49,6 +50,8 @@ namespace host
 		bool askToPush = false;          // refused until he is asked (added 2026-12-14): a star's face would reach past planets' closest points. The settings form
 		                                 // and Add a star ask his question, Yes or Cancel; Yes does the same again with pushPlanets, the planets pushed out
 		std::string pushedWords;         // after a push: each planet pushed, from and to (its closest point, thousands of km), for the status line
+		std::vector<int> renumbered;     // a removal (StarEdit_Remove): each body's number after it, -1 for one taken out; empty: no body is numbered again.
+		                                 // The change's keep moves the winds with it (star_air.h StarAir_RenumberWinds) (added 2026-12-14)
 	};
 
 	enum class StarEditAdd
@@ -185,6 +188,7 @@ namespace host
 		StarSystem::System system = {};
 		bool inLevel = false;
 		int selected = -1;
+		StarAirWinds winds;   // for Ctrl+Z: the winds then (added 2026-12-14)
 	};
 
 	StarEditBefore StarEdit_Before();

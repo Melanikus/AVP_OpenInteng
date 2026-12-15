@@ -16,6 +16,7 @@
 #include "level_store.h"        // LevelStore: the strategy's bytes as the editor holds them now
 #include "light_keys.h"         // PlacedLight_Exists
 #include "mishchnk.hpp"         // File_Chunk::list_objects
+#include "object_key.h"         // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 #include "special_objects_edit.h"   // SpecialObjects_Read: the level's placed sounds, for a sound child
 #include "strategy_edit.h"      // LookUpStrategyBytes
 #include "track_edit.h"         // TrackLoad, TrackObjectPlace
@@ -46,21 +47,10 @@ namespace host
 		// The most links a level keeps: the game's kAvPxParentMost (avpx_parent.h, which needs the game's 3dc.h, so it is not included here)
 		int const kMostLinks = 1024;
 
+		// The object a key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it
 		Object_Chunk *ObjectWithId(OpenLevelFile *file, uint8_t const *id)
 		{
-			List<Object_Chunk *> found;
-
-			file->Level()->list_objects(&found);
-
-			for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
-			{
-				if (each() && memcmp(&each()->object_data.ID, id, 8) == 0)
-				{
-					return each();
-				}
-			}
-
-			return nullptr;
+			return ObjectKey_FindOrFirst(file->Level(), id);
 		}
 
 		// The object's strategy as the editor holds it now: its kind, and a simple object's Type (-1 for none)
@@ -112,6 +102,58 @@ namespace host
 			*why = AvPxRules::ParentRecordWhy(version, record.bytes.data() + kHeadingBytes, (int)(record.bytes.size() - kHeadingBytes), (int)earlier.size(),
 				kMostLinks, Object_Chunk::Max_Index_Num, earlier, link);
 			return why->empty();
+		}
+
+		// THE GAME FINDS IT BY ITS LINK (added 2026-12-14 for the AvP port). A link names its child and its parent by number and name, never by ID, and the
+		// game takes the FIRST object of the level with the number (projload.cpp ObjectWithIndex, in the avpx the editor builds with; the avpx after it takes,
+		// of the objects with the number, the one of the kind the link wants with the link's name, AvPxRules::ObjectForRecord). The editor's storage cube
+		// takes the first too (avpx_cage.cpp). So a link is written only for an object that is the first with its number, and that no other object of the
+		// level has the same number and name as: every one of those ways then finds this object. False, with *why, for any other
+		bool LinkFindsIt(OpenLevelFile *file, Object_Chunk *object, std::string *why)
+		{
+			List<Object_Chunk *> found;
+			Object_Chunk *first = nullptr;
+			int sameName = 0;
+
+			if (!file || !file->Level() || !object)
+			{
+				*why = "that object isn't in the level now";
+				return false;
+			}
+
+			file->Level()->list_objects(&found);
+
+			for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
+			{
+				Object_Chunk *const one = each();
+
+				if (!one || one->object_data.index_num != object->object_data.index_num)
+				{
+					continue;
+				}
+
+				first = first ? first : one;
+				sameName += strncmp(one->object_data.o_name, object->object_data.o_name, sizeof(object->object_data.o_name)) == 0 ? 1 : 0;
+			}
+
+			std::string const number = "#" + std::to_string(object->object_data.index_num);
+
+			if (first != object)
+			{
+				std::string const other = first ? std::string(first->object_data.o_name, strnlen(first->object_data.o_name, sizeof(first->object_data.o_name))) : "";
+
+				*why = "a link names an object by its number, and the game takes the first object numbered " + number + ", " + Quoted(other) +
+					", not this one";
+				return false;
+			}
+
+			if (sameName > 1)
+			{
+				*why = std::to_string(sameName) + " objects are numbered " + number + " and named alike, so the game can't tell which one a link means";
+				return false;
+			}
+
+			return true;
 		}
 	}
 
@@ -239,14 +281,18 @@ namespace host
 
 		file->Level()->list_objects(&found);
 
+		// each one by its key (object_key.h), never by its ID, which may be another object's too: the row picked is the object the link then names
+		ObjectKeys const keys(file->Level());
+
 		for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
 		{
 			Object_Chunk *const object = each();
-			uint8_t const *const id = object ? (uint8_t const *)&object->object_data.ID : nullptr;
+			uint8_t key[kObjectKeyBytes];
+			uint8_t const *const id = key;
 			RideObject ride;
 			bool hasTrack = false;
 
-			if (!object || !RideObject_OfTrackStrategy(file, id, &ride, &hasTrack))
+			if (!object || !keys.KeyOf(object, key) || !RideObject_OfTrackStrategy(file, id, &ride, &hasTrack))
 			{
 				continue;
 			}
@@ -441,6 +487,15 @@ namespace host
 				return false;
 			}
 
+			// the game finds the parent by the link's number and name (LinkFindsIt)
+			std::string why;
+
+			if (!LinkFindsIt(file, ObjectWithId(file, parentId), &why))
+			{
+				*words = "Set Parent (AvPx): " + Quoted(parent.name) + " can't be a parent in this level: " + why;
+				return false;
+			}
+
 			// THE PARENT'S FRAME: where the game's own track code puts it at its track's start
 			TrackLoaded loaded;
 			int32_t parentPlace[3] = {}, parentMatrix[9] = {};
@@ -488,7 +543,7 @@ namespace host
 			}
 
 			*words = "Set Parent (AvPx): " + Named(child) + " (" + child.kindWords + ") follows " + Quoted(parent.name) + ", " + std::to_string(place[0]) + " " +
-				std::to_string(place[1]) + " " + std::to_string(place[2]) + " from it; in the level held, saved with File > Save";
+				std::to_string(place[1]) + " " + std::to_string(place[2]) + " from it; in the level held, saved with Mode > Save or Mode > Exit";
 			return true;
 		}
 
@@ -573,7 +628,7 @@ namespace host
 			}
 
 			*words = "Clear Parent (AvPx): " + named + " no longer follows " + Quoted(parentName) + "; it stays where it was placed; in the level held, "
-				"saved with File > Save";
+				"saved with Mode > Save or Mode > Exit";
 			return true;
 		}
 	}
@@ -601,6 +656,15 @@ namespace host
 		if (Parents_ChildKind(file, childId, &child.kindWords) != ParentChildKind::Follows)
 		{
 			*words = "Set Parent (AvPx): " + Quoted(child.name) + ": " + child.kindWords;
+			return false;
+		}
+
+		// the game finds the child by the link's number and name (LinkFindsIt): never a link that would move another object
+		std::string why;
+
+		if (!LinkFindsIt(file, ObjectWithId(file, childId), &why))
+		{
+			*words = "Set Parent (AvPx): " + Quoted(child.name) + " can't follow a parent in this level: " + why;
 			return false;
 		}
 
@@ -655,7 +719,7 @@ namespace host
 			}
 
 			*words = "Clear Parent (AvPx): " + Quoted(child.name) + " no longer follows " + Quoted(parentName) + "; a Predator pick-up, it is AvPx only again: AvPx places "
-				"it where it stands as the level starts; in the level held, saved with File > Save";
+				"it where it stands as the level starts; in the level held, saved with Mode > Save or Mode > Exit";
 			return true;
 		}
 
@@ -704,6 +768,15 @@ namespace host
 			return false;
 		}
 
+		// the game finds the child by the link's number and name (LinkFindsIt): never a link that would move another object
+		std::string why;
+
+		if (!LinkFindsIt(file, ObjectWithId(file, childId), &why))
+		{
+			*words = "Predator Pick-up (AvPx): " + Quoted(child.name) + " can't be given a link in this level: " + why;
+			return false;
+		}
+
 		// its own place and turn: where AvPx puts it as the level starts (the save keeps the file's copy of it in the storage cube)
 		int32_t place[3] = {};
 		float turn[4] = { 0, 0, 0, 1 };
@@ -727,7 +800,7 @@ namespace host
 		}
 
 		*words = "Predator Pick-up (AvPx): " + Quoted(child.name) + " is AvPx only: AvPx places it where it stands as the level starts, and Steam's AvP never "
-			"draws it; in the level held, saved with File > Save";
+			"draws it; in the level held, saved with Mode > Save or Mode > Exit";
 		return true;
 	}
 

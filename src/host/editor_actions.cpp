@@ -262,7 +262,7 @@ const char *EditorActions_KeysWords()
 		}
 	}
 
-	strncat_s(words, sizeof(words), "; the mouse with its right button held turns and looks. Menus: F10 or Alt", _TRUNCATE);
+	strncat_s(words, sizeof(words), "; the mouse with its right button held turns and looks. Menus: hold Ctrl, or point at the top edge", _TRUNCATE);
 	return words;
 }
 

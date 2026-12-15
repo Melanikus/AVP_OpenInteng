@@ -53,18 +53,19 @@ LevelOpenResult LevelObjects_Hold(OpenLevelFile *open);
 OpenLevelFile *LevelObjects_OpenForEdit();
 
 // The open level's objects, into objects (emptied first), at most one more than the list holds, so the list can say it was cut. Gives
-// back false, with none, when no level is open.
+// back false, with none, when no level is open. Each row's id is the object's KEY (object_key.h): its ID, or the editor's own key when its ID is 0
+// or another object's too, so a row never names another object. (Keys since 2026-12-14, for the AvP port.)
 bool LevelObjects_Read(std::vector<host::LevelObject> *objects);
 
-// The header of the open level's object with that ID, copied into *header. When two objects share an ID (the ID comes from the name, so
-// two of one name do), it's the first in the level's own order, the one the object list and a pick in the view find too. Gives back
-// false, with *header as it was, when no level is open, no object has that ID, or the object has no header.
+// The header of the open level's object with that key (object_key.h), copied into *header, with the key as its id. An editor key names the one
+// object it stands for; an ID, the first object with it in the level's own order (no list gives an ID two objects share as a key). Gives back
+// false, with *header as it was, when no level is open, no object has that key, or the object has no header.
 bool LevelObjects_FindHeader(const uint8_t *id, host::ObjectHeader *header);
 
-// Every object of the open level whose shape is the shape of the object with that ID (Object_Chunk::get_assoc_shape, inteng's FUN_004d0fd0: its header's shape; the objects with
-// no header share none), that object too, in the level's own order, into *objects (emptied first). For Strategy Data's collector, Ctrl + click (FUN_00526bf0 0x526e3b, S-79). When
-// two objects share the ID, the first in the level's order is the one whose shape is taken. Gives back false, with none, when no level is open or no object of the level has that
-// ID (a virtual object has none). (Added 2026-11-17 by Frost.)
+// Every object of the open level whose shape is the shape of the object with that key (Object_Chunk::get_assoc_shape, inteng's FUN_004d0fd0: its header's shape; the objects with
+// no header share none), that object too, in the level's own order, into *objects (emptied first), each with its key. For Strategy Data's collector, Ctrl + click (FUN_00526bf0
+// 0x526e3b, S-79). The key finds its object as LevelObjects_FindHeader's does. Gives back false, with none, when no level is open or no object of the level has that key (a virtual
+// object has none). (Added 2026-11-17 by Frost.)
 bool LevelObjects_ShapeGroup(const uint8_t *id, std::vector<host::LevelObject> *objects);
 
 // The open level, as the game's chunk library holds it (the editor's own open's file chunk, level_file.h), for lookups that walk it
@@ -76,6 +77,11 @@ File_Chunk *LevelObjects_Level();
 // rotation centre's average, camera-closeout-drake.md CAM-7.)
 bool LevelObjects_Places(std::vector<int32_t> *places);
 
-// The file place of the open level's object with that ID (the first in the level's order with it). False, with place as it was, when no level is
-// open or no object has that ID. (Added 2026-11-17 by Drake: Scroll Lock's pick of the rotation centre, CAM-8.)
+// The file place of the open level's object with that key (found as LevelObjects_FindHeader finds it). False, with place as it was, when no level is
+// open or no object has that key. (Added 2026-11-17 by Drake: Scroll Lock's pick of the rotation centre, CAM-8.)
 bool LevelObjects_PlaceOf(const uint8_t *id, int32_t place[3]);
+
+// Whether more than one object of the open level has that ID (the 8 bytes the game copies into a strategy's name). A pick in the view knows only the
+// game's block and that name, so it can't tell which of those objects it met, and picks none (pick_game.cpp). False when no level is open.
+// (Added 2026-12-14 for the AvP port: object_key.h.)
+bool LevelObjects_IdIsShared(const uint8_t *id);

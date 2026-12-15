@@ -1413,10 +1413,17 @@ static void FieldsAreReadBack()
 	Check(object && target && SetFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), 7, 9) &&
 	      ReadFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), &first, &second) && first == 7 && second == 9,
 	      "an object set with its two halves reads back with them: first, then second");
-	Check(object && target && SetFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), 0xFFFFFFFFu, 0x80000000u) &&
+	Check(object && target && SetFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), 0xFFFFFFFFu, 0x00FFFFFFu) &&
 	      ReadFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), &first, &second) && first == 0xFFFFFFFFu &&
-	      second == 0x80000000u,
+	      second == 0x00FFFFFFu,
 	      "the halves are whole words with no sign");
+
+	// An ID's eighth byte (the second half's top byte) is always 0 (Object_Chunk::CalculateID, chunk_object.cpp line 425 at the avpx pin fa5bdb6c); the editor's
+	// own keys for objects with no ID of their own have it set (src/host/object_key.h): one is refused, the bytes as they were (added 2026-12-14)
+	std::vector<uint8_t> const beforeKey = freshPlaced;
+
+	Check(object && target && !SetFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), 7, 0x80000000u) && freshPlaced == beforeKey,
+	      "an object whose eighth byte isn't 0 (an editor key) is refused, the bytes as they were");
 	first = 11;
 	second = 22;
 	Check(object && integrity && !ReadFieldObject(*object, *integrity, freshPlaced.data(), freshPlaced.size(), &first, &second) &&

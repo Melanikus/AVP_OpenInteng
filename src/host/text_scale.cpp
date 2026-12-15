@@ -4,7 +4,9 @@
 
 #include <string.h>
 
-#include <windows.h>   // GetPrivateProfileStringA / WritePrivateProfileStringA: the settings file
+#include <windows.h>   // GetPrivateProfileStringA: the settings file
+
+#include "put_in_place.h"   // PutInPlace_WriteSetting: the settings file written over only whole
 
 namespace
 {
@@ -195,7 +197,11 @@ namespace host
 
 	bool TextScale_Save(char const *settingsFile)
 	{
-		return settingsFile && settingsFile[0] && WritePrivateProfileStringA("Editor", "FontScale", TextScale_Words(scaleNow).c_str(), settingsFile) != FALSE;
+		// written over only whole (put_in_place.h): false leaves the file as it was, or, with files left, the editor's next frame says so
+		std::string why;
+		bool filesLeft = false;
+
+		return settingsFile && settingsFile[0] && PutInPlace_WriteSetting(settingsFile, "Editor", "FontScale", TextScale_Words(scaleNow).c_str(), &why, &filesLeft);
 	}
 
 	char const *TextScale_Refusal()

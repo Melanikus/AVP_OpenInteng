@@ -13,7 +13,7 @@
 // the game's own words say why.
 //
 // WHERE IT GOES: into the level the editor holds (avpx_data.h AvpxData_Write, through the game's loader, OpenLevelFile::ReplaceLevel), as the sun
-// window's and the rain's writes go; the file on disk changes at the next File > Save. There is no undo: the words say what the home was, so it
+// window's and the rain's writes go; the file on disk changes at the next save (Sky Map's Mode > Exit asks). There is no undo: the words say what the home was, so it
 // can be set back. Then the game's sky is given the new system at once (sun_light.h SunLight_SetSystem), at the same moment of its clock.
 
 #pragma once
@@ -73,6 +73,13 @@ namespace host
 	// True when written; *words: the status line's, either way: the new start and the old one (Sky Map has no undo, so it can be set back), or
 	// why nothing was
 	bool StarClock_SetStart(OpenLevelFile *open, int64_t hundredths, std::string *words);
+
+	// THE SYSTEM'S PACE (Sky > Pace of the system..., added 2026-12-14): real milliseconds a system hour, set in THE ONE RECORD (the one the game
+	// takes) by THE GAME'S CHECK (star_start.h StarPace_Put), as the clock's start is. The game's clock keeps its system hour: its steps are made
+	// again at the new pace. *pace: the record's pace now (false: no record, *words why). True when written; *words, either way: the new pace and
+	// the old one, or why nothing was
+	bool StarPace_Get(OpenLevelFile *open, int *pace, std::string *words);
+	bool StarPace_Set(OpenLevelFile *open, int pace, std::string *words);
 
 	// THE STAR SYSTEM UPDATED AS A LEVEL IS OPENED (2026-12-08, asked that day: "We just update the chunks if possible/clear them if outdated"; the
 	// editor's half of the game's own, avpx projload.cpp TakeSystem and FoldTheLevelsHole). The level's AVPXSYST records are taken as the game takes

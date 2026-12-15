@@ -3,6 +3,7 @@
 # "0/show surface" means cleared sky like we see from game"). On the binary map with SODIUM air on its home (BinaryAirSodium, a frozen copy,
 # sha256 7b1b198f...), THE MOON (body 3) has the air and body 4 none: the control on the same map. The pictures are copied beside this run's
 # game's folder first (graphics/AvPx/planets, the game's own, with the clouds' c1 and c4).
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif

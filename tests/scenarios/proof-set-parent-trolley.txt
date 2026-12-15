@@ -47,6 +47,7 @@ wait 800
 state
 expect-no-dialog
 expect-status (a pick-up) follows
+expect-status in the level held, saved with Mode > Save or Mode > Exit
 picture 4
 # 3. the refusals: Bag11 itself (the camera level with its pivot, 3 m in front of it, looking along z)
 camera 76842 10440 7320 0
@@ -91,6 +92,7 @@ wait 800
 state
 expect-no-dialog
 expect-status no longer follows
+expect-status in the level held, saved with Mode > Save or Mode > Exit
 save-copy
 verify verify_parents.exe {copy} 0
 # 5. Pick given up by the right button: nothing changed

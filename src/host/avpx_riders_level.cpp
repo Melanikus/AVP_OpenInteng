@@ -14,7 +14,9 @@
 #include "level_file.h"         // OpenLevelFile: BuildLevel, ReplaceLevel, Generation
 #include "level_store.h"        // LevelStore: the strategy's bytes as the editor holds them now
 #include "mishchnk.hpp"         // File_Chunk::list_objects
+#include "object_key.h"         // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 #include "strategy_edit.h"      // LookUpStrategyBytes
+#include "strategy_lookup.h"    // FindStrategyOfObject: an object's own strategy chunk
 #include "track_edit.h"         // TrackExists, TrackLoad
 #include "track_play_game.h"    // TrackPlay_RideTrack: the game's track as it makes it, and its rule on it
 
@@ -24,39 +26,29 @@ namespace host
 {
 	namespace
 	{
+		// The object a key names (object_key.h: an editor key, the one object it stands for; an ID, the first object with it)
 		Object_Chunk *RideObjectChunk(OpenLevelFile *file, uint8_t const *id)
 		{
-			List<Object_Chunk *> found;
-
-			file->Level()->list_objects(&found);
-
-			for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
-			{
-				Object_Chunk *const object = each();
-
-				if (object && memcmp(&object->object_data.ID, id, 8) == 0)
-				{
-					return object;
-				}
-			}
-
-			return nullptr;
+			return ObjectKey_FindOrFirst(file->Level(), id);
 		}
 
-		// The object's strategy kind, as the editor holds it now (the third number of the AVPSTRAT's bytes, after the index and the spare); -1 for none
-		int32_t RideStrategyKind(OpenLevelFile *file, uint8_t const *id)
+		// The object's OWN strategy kind, as the editor holds it now (the third number of the AVPSTRAT's bytes, after the index and the spare); -1 for
+		// none. Read from that object's own strategy chunk, as the game's deal_with_placed_object reads it: until 2026-12-14 it was looked up by the
+		// object's ID, which gave the strategy of the FIRST object with that ID, another object's when two share a name
+		int32_t RideStrategyKind(OpenLevelFile *file, Object_Chunk *object)
 		{
 			LevelStore const store(file);
 			ObjectStrategy strategy;
+			std::vector<unsigned char> held;
 
-			if (LookUpStrategyBytes(file->Level(), store, id, &strategy) != StrategyFound::Found || strategy.payload.size() < 12)
+			if (FindStrategyOfObject(object, &strategy) != StrategyFound::Found || !store.PayloadOf(strategy.chunk, &held) || held.size() < 12)
 			{
 				return -1;
 			}
 
 			int32_t kind;
 
-			memcpy(&kind, strategy.payload.data() + 8, sizeof(kind));
+			memcpy(&kind, held.data() + 8, sizeof(kind));
 			return kind;
 		}
 
@@ -64,7 +56,7 @@ namespace host
 		bool RideTrackStrategy(OpenLevelFile *file, Object_Chunk *object)
 		{
 			int const flags = object && object->get_header() ? object->get_header()->flags : 0;
-			int32_t const kind = object ? RideStrategyKind(file, (uint8_t const *)&object->object_data.ID) : -1;
+			int32_t const kind = object ? RideStrategyKind(file, object) : -1;
 
 			return (flags & OBJECT_FLAG_PLACED_OBJECT) && !(flags & OBJECT_FLAG_MODULE_OBJECT) && (kind == kRideTrackKind || kind == kRideTrackDestructKind);
 		}

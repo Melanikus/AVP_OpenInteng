@@ -32,6 +32,9 @@
 //   angle 0, as a new orbit starts) they lie on the two nodes, which is why they read as the nodes. OUR CHOICES (2026-12-14): both node grips
 //   past the orbit, not on it, so an orbit with its closest point at a node never has a node's grip on its periapsis's or apoapsis's (the 12-12
 //   rule above); the labels' words, AN and DN.
+// - THE PLANET STAYS PUT while either node's grip turns the node (added 2026-12-14, picked that day: "Planet stays put (Recommended)"): its start
+//   angle is changed with the node, so at the clock shown it stands where it stood, or, on a leaning orbit that no longer passes there, on the
+//   turned orbit's nearest point (sky_map_handles.cpp PlanetStaysPut).
 // A drag that meets nothing usable (the pointer's line nearly along the axis, or nearly in the plane) holds the last numbers. Each number is
 // inside the record's own limits before it is offered, and the game's own reader judges every change before it is kept (star_edit.cpp Keep).
 //

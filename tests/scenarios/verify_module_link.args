@@ -16,6 +16,7 @@ src/host/entry_points.cpp
 src/host/field_edit.cpp
 src/host/module_links.cpp
 src/host/level_chunks.cpp
+src/host/object_key.cpp
 src/host/object_edit.cpp
 src/host/object_base.cpp
 src/model/shape_model.cpp

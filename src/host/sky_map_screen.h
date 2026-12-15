@@ -50,7 +50,7 @@ namespace host
 		return screen < kIntengScreenCount && screen == SkyMapScreen_Number();
 	}
 
-	// SKY MAP'S MAIN VIEW (2026-12-08, the one Sky Map): the orbits (true, the default) or the level (false); O swaps it, and the Sky menu's "Show the
+	// SKY MAP'S MAIN VIEW (2026-12-08, the one Sky Map): the orbits (true, the default) or the level (false); W swaps it, and the Sky menu's "Show the
 	// orbits" goes back to the orbits (star_proof_view.cpp keeps it). Its "Show the level" (0x734b) is gone (the word of 2026-12-08: "We don't need show
 	// level if we have the little right window"). The ground view's inset reads it
 	bool SkyMap_MainShowsOrbits();
@@ -58,6 +58,7 @@ namespace host
 	int32_t const kSkyMapSetHomeCommand = 0x734d;      // Sky > Set home here (ours; star_home.h)
 	int32_t const kSkyMapWhereOnHomeCommand = 0x734e;  // Sky > Where on home... (ours; star_home.h)
 	int32_t const kSkyMapClockStartCommand = 0x7350;   // Sky > Start the level's clock here (ours, 2026-12-12; star_home.h StarClock_SetStart)
+	int32_t const kSkyMapPaceCommand = 0x7351;         // Sky > Pace of the system... (ours, 2026-12-14; star_home.h StarPace_Set)
 
 	// The sky window, on the open level (above). With no level held, or a level whose sun this editor may not change, nothing opens and the status
 	// line (and a message) says why

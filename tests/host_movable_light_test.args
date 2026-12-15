@@ -30,6 +30,7 @@ src/host/light_state.cpp
 src/host/light_intensities_edit.cpp
 src/host/light_edit.cpp
 src/host/light_keys.cpp
+src/host/object_key.cpp
 avpx/3dc/tables.cpp
 avpx/3dc/win95/chunk.cpp
 avpx/3dc/win95/chunk_light.cpp

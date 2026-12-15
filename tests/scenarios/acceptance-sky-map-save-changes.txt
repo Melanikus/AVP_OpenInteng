@@ -38,6 +38,7 @@ click-bar Sky > Set home here
 wait 800
 state
 expect-status home set: THE GIANT
+expect-status save with Mode > Exit, Yes
 # the Exit asks
 click-bar Mode > Exit
 wait 400

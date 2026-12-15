@@ -15,6 +15,8 @@ wait 500
 expect-pixels-changed picture 170 330 110 26 0.02
 # the ceiling and the far wall are full of objects behind the level (their names were drawn through the walls): no label there now. T is inteng's switch of ALL the screen's text (OP-83, DAT_005fd69c), so
 # the text lines at the top left (View Distance, Num Objects, Visible polygons: x 16, y 32 to 80, OP-100) go too: that corner is left out of the check
-expect-pixels-same picture 300 0 708 250 0.002
-expect-pixels-same picture 0 100 300 150 0.002
+# cut above y 236: below it the window starts, where the clouds drift since d1e57f372; the strip right of the window (from x 660) is kept
+expect-pixels-same picture 300 0 708 236 0.002
+expect-pixels-same picture 660 236 348 14 0.002
+expect-pixels-same picture 0 100 300 136 0.002
 expect-pixels-same picture 300 450 600 270 0.002

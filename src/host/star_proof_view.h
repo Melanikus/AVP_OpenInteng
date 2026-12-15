@@ -130,6 +130,16 @@ namespace host
 	// view, or while it is the one dragged (the drag's own words name it there)
 	std::string StarProof_NodeLabel(bool descending, int32_t viewWidth, int32_t viewHeight, int *x, int *y);
 
+	// THE GREY MARKS' LABELS (added 2026-12-14): "Pe" beside each orbit's closest-point mark and "Ap" beside its farthest, each with its body's
+	// number and its top left in the view's pixels, kept off the selected orbit's grips
+	struct StarApsisLabel
+	{
+		int body;
+		std::string words;
+		int x, y;
+	};
+	std::vector<StarApsisLabel> StarProof_ApsisLabels(int32_t viewWidth, int32_t viewHeight);
+
 	// The harness's fields: starproof ("level" while the level is shown, "none" when the level has no record, "not read: <why>", or "<name>: <n> bodies,
 	// clock <c>, <scale>, home <n>[, held]"), and starmarks: each body as the last frame drew it on the orbits, "<number> <x> <y> <half>" in the view's pixels (its half-width
 	// on the screen), joined by "; " ("" off the orbits or behind the camera)

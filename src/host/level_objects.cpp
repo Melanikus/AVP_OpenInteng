@@ -14,6 +14,7 @@
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 #include "level_file.h"       // OpenLevelFile: the editor's own open of the level
 #include "level_view.h"       // LevelView_FilePath
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 #include "strategy_lookup.h"   // ListVirtualObjects
 
 // The editor's own open of the level, which the three lookups below read (LevelObjects_Use). Not owned here.
@@ -37,6 +38,14 @@ void LevelObjects_Use(OpenLevelFile const *open)
 	theOpenLevel = open;
 	theOpenLevelForEdit = nullptr;
 	theGeneration++;
+	host::ObjectKeys_Forget();   // the editor's own keys were for the level given before (object_key.h)
+}
+
+// The object a key names, for the lookups below that take one (object_key.h ObjectKey_FindOrFirst): an editor key, the one object it stands for; an
+// ID, the FIRST object with it, as these lookups always took it (an ID two objects share is never a key: the lists give each of them an editor key)
+static Object_Chunk *ObjectOfKey(File_Chunk *level, uint8_t const *key)
+{
+	return host::ObjectKey_FindOrFirst(level, key);
 }
 
 uint64_t LevelObjects_Generation()
@@ -92,6 +101,9 @@ bool LevelObjects_Read(std::vector<host::LevelObject> *objects)
 
 	level->list_objects(&found);
 
+	// each row's key: its ID, or the editor's own key when the ID is 0 or another object's too (object_key.h), so a row never names another object
+	host::ObjectKeys const keys(level);
+
 	for (LIF<Object_Chunk *> each(&found); !each.done() && objects->size() <= host::kObjectListMost; each.next())
 	{
 		Object_Chunk *const object = each();
@@ -104,7 +116,7 @@ bool LevelObjects_Read(std::vector<host::LevelObject> *objects)
 		host::LevelObject row;
 
 		row.name = object->object_data.o_name;
-		memcpy(row.id, &object->object_data.ID, host::kObjectIdBytes);
+		keys.KeyOf(object, row.id);
 		objects->push_back(row);
 	}
 
@@ -144,20 +156,9 @@ bool LevelObjects_FindHeader(const uint8_t *id, host::ObjectHeader *header)
 		return false;
 	}
 
-	List<Object_Chunk *> found;
-
-	level->list_objects(&found);
-
-	for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
+	// The object the key names (ObjectOfKey); its key, not its ID, goes in the header, so what is done with the header is done to this object
+	if (Object_Chunk *const object = ObjectOfKey(level, id))
 	{
-		Object_Chunk *const object = each();
-
-		if (!object || memcmp(&object->object_data.ID, id, host::kSelectionIdBytes) != 0)
-		{
-			continue;
-		}
-
-		// The first with this ID is the one: the list and a pick find it too
 		Object_Header_Chunk *const head = object->get_header();
 
 		if (!head)
@@ -171,7 +172,7 @@ bool LevelObjects_FindHeader(const uint8_t *id, host::ObjectHeader *header)
 		const size_t length = zero ? (size_t)((const char *)zero - name) : sizeof(object->object_data.o_name);
 
 		header->name.assign(name, length);
-		memcpy(header->id, &object->object_data.ID, host::kSelectionIdBytes);
+		memcpy(header->id, id, host::kSelectionIdBytes);
 		header->flags = (uint32_t)head->flags;
 		return true;
 	}
@@ -215,16 +216,8 @@ bool LevelObjects_ShapeGroup(const uint8_t *id, std::vector<host::LevelObject> *
 
 	level->list_objects(&found);
 
-	// The first object with this ID is the clicked one (the list and a pick find it too); its shape is FUN_004d0fd0's (none without a header)
-	Object_Chunk *clicked = nullptr;
-
-	for (LIF<Object_Chunk *> each(&found); !each.done() && !clicked; each.next())
-	{
-		if (each() && memcmp(&each()->object_data.ID, id, host::kObjectIdBytes) == 0)
-		{
-			clicked = each();
-		}
-	}
+	// The clicked one is the object the key names (ObjectOfKey); its shape is FUN_004d0fd0's (none without a header)
+	Object_Chunk *const clicked = ObjectOfKey(level, id);
 
 	if (!clicked)
 	{
@@ -232,6 +225,7 @@ bool LevelObjects_ShapeGroup(const uint8_t *id, std::vector<host::LevelObject> *
 	}
 
 	Shape_Chunk *const shape = clicked->get_assoc_shape();
+	host::ObjectKeys const keys(level);   // each row's key, as the object list's rows have them
 
 	for (LIF<Object_Chunk *> each(&found); !each.done(); each.next())
 	{
@@ -245,7 +239,7 @@ bool LevelObjects_ShapeGroup(const uint8_t *id, std::vector<host::LevelObject> *
 		host::LevelObject row;
 
 		row.name = object->object_data.o_name;
-		memcpy(row.id, &object->object_data.ID, host::kObjectIdBytes);
+		keys.KeyOf(object, row.id);
 		objects->push_back(row);
 	}
 
@@ -296,20 +290,37 @@ bool LevelObjects_PlaceOf(const uint8_t *id, int32_t place[3])
 		return false;
 	}
 
-	List<Object_Chunk *> objects;
+	Object_Chunk *const object = ObjectOfKey(level, id);
 
-	level->list_objects(&objects);
-
-	for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+	if (!object)
 	{
-		if (memcmp(&each()->object_data.ID, id, sizeof(each()->object_data.ID)) == 0)
-		{
-			place[0] = each()->object_data.location.x;
-			place[1] = each()->object_data.location.y;
-			place[2] = each()->object_data.location.z;
-			return true;
-		}
+		return false;
 	}
 
-	return false;
+	place[0] = object->object_data.location.x;
+	place[1] = object->object_data.location.y;
+	place[2] = object->object_data.location.z;
+	return true;
+}
+
+bool LevelObjects_IdIsShared(const uint8_t *id)
+{
+	File_Chunk *const level = TheLevel();
+
+	if (!level || !id)
+	{
+		return false;
+	}
+
+	List<Object_Chunk *> found;
+	size_t same = 0;
+
+	level->list_objects(&found);
+
+	for (LIF<Object_Chunk *> each(&found); !each.done() && same < 2; each.next())
+	{
+		same += (each() && memcmp(&each()->object_data.ID, id, host::kObjectIdBytes) == 0) ? 1 : 0;
+	}
+
+	return same > 1;
 }

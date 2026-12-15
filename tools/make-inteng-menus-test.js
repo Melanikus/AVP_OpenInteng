@@ -91,11 +91,11 @@ check(hubMode && hubMode.items.length === 13 && hierarchyAt >= 0 && hubMode.item
 const sky = screens[24];
 const sky0 = sky && sky.menus.length === 2 ? sky.menus[0] : null;
 
-check(sky && sky.name === 'Sky Map' && sky.table === '' && sky0 && sky0.title === 'Sky' && sky0.items.length === 8 && sky.menus[1].title === 'Mode' &&
+check(sky && sky.name === 'Sky Map' && sky.table === '' && sky0 && sky0.title === 'Sky' && sky0.items.length === 9 && sky.menus[1].title === 'Mode' &&
 	sky.menus[1].items.length === 1 && sky.menus[1].items[0].name === 'Exit' && sky.menus[1].items[0].work === 'exitmode' &&
 	sky0.items.map((i) => i.name + '=' + i.command.toString(16) + '=' + i.work).join('|') ===
-	'Sun, air and day (AvPx)...=734a=skymap|Show the orbits=734c=skymap|Set home here=734d=skymap|Where on home...=734e=skymap|Start the level\'s clock here=7350=skymap|Lighting: as before (unlit)=7347=skymap|Lighting: AvPx, all lit=7348=skymap|Lighting: AvPx, marks unlit=7349=skymap',
-	'the 9th stand-in, screen 24, is Sky Map: Sky (the sky window, the three Lighting looks; no This star is the pulsar since 2026-12-14: a star\'s type in its settings makes it one) and Mode > Exit, nothing else (its Rain menu gone 2026-12-12: the rain is set on Strategy Data\'s Module flags only)');
+	'Sun, air and day (AvPx)...=734a=skymap|Show the orbits=734c=skymap|Set home here=734d=skymap|Where on home...=734e=skymap|Start the level\'s clock here=7350=skymap|Pace of the system...=7351=skymap|Lighting: as before (level unlit)=7347=skymap|Lighting: AvPx, all lit=7348=skymap|Lighting: AvPx, marks unlit=7349=skymap',
+	'the 9th stand-in, screen 24, is Sky Map: Sky (the sky window, the pace of the system, the three Lighting looks; no This star is the pulsar since 2026-12-14: a star\'s type in its settings makes it one) and Mode > Exit, nothing else (its Rain menu gone 2026-12-12: the rain is set on Strategy Data\'s Module flags only)');
 check(screens[23] && screens[23].name === 'Video', 'Video keeps its place (23)');
 check(hubMode && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 2] && hubMode.items[hierarchyAt + 2].name === 'Sky Map' && hubMode.items[hierarchyAt + 2].action === 0x1ff08 &&
 	hubMode.items[hierarchyAt + 2].work === 'skymapenter', "the hub's Mode has ours, Sky Map (0x1ff08), right after Video");
@@ -104,8 +104,9 @@ check(sha(builtBytes) === tool.kBuiltSha256, 'docs/inteng/inteng-menus-built.jso
 const strategy = screens.find((s) => s.name === 'Strategy Data');
 
 // row 1 is inteng's 4 titles and ONE of ours, "Level" (the level's own settings, Vasquez 2026-11-27, menu-status.json extras; named in tests/host_inteng_menus_test.cpp)
-check(strategy && strategy.pages.length === 6 && strategy.menus.length === 5 && strategy.menus[4].title === 'Level' && strategy.secondRow.length === 8,
-	"Strategy Data has the 6 live pages inteng registers for game kind 0, inteng's 4 titles and our Level on row 1, and 8 on row 2");
+// and since 2026-12-14 a second, "AvPx Sky Map" (Play the sky..., the sky clock window), last on each of its row 1 pages
+check(strategy && strategy.pages.length === 6 && strategy.menus.length === 6 && strategy.menus[4].title === 'Level' && strategy.menus[5].title === 'AvPx Sky Map' && strategy.secondRow.length === 8,
+	"Strategy Data has the 6 live pages inteng registers for game kind 0, inteng's 4 titles, our Level and our AvPx Sky Map on row 1, and 8 on row 2");
 check(strategy && strategy.pages.some((p) => p.row === 2 && p.page === 1 && p.menus.reduce((n, m) => n + m.items.length, 0) > 0 && p.menus.length === 4), 'its second row page 1 is the set for the kinds other than 1 and 4 (4 titles), not the 36-record one');
 check(screens.filter((s) => s.pages && !s.table).length === 5 && screens.filter((s) => s.pages && !s.table).every((s) => s.menus.some((m) => m.items.some((i) => i.work === 'hub' || i.work === 'exitmode'))), 'the five code-built screens each have an Exit on their first bar');
 const track = screens.find((s) => s.name === 'Track Editing');

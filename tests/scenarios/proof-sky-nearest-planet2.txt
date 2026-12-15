@@ -4,6 +4,7 @@
 # proof-sky-inset-planet2.txt, read off starmarks.
 # Re-placed 2026-12-14: Sky Map's clicks since 39603d59 (one click aims the ground view, a double click selects): each selecting click is a
 # double click at the same pixel (fractions of the view, 1784 by 681), and one click on the giant, in the view's middle once selected, aims the inset
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif

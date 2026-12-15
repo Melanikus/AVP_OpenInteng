@@ -60,11 +60,12 @@ namespace
 	// AVPX'S WATER FOLLOWS THE EDITS (Bishop's order, 2026-12-01, from Frost's proof: a surface made by Create drew 0 tiles until a mode change). AvPx reads
 	// a level's water surfaces and waterfalls when the level is loaded; the editor changes them in its own copy (Create, a drag, a picture, Ctrl+Z), and
 	// loads the level again only at a mode change. So once a change of the open level is seen (another level, a swap, or any edit: its Changes()), its
-	// AVPXDATA records are handed to AvPx to read again (AvPxData_ReadWaterAgain), only when they differ from the last handed: an edit of anything else
-	// reads nothing. Not when the level's block is damaged or doubled: the editor can't change the water then, so AvPx keeps what the load read
+	// AVPXDATA records are handed to AvPx to read again (AvPxData_ReadWaterAgain), only when the water's own (AVPXWATR, AVPXFALL) differ from the last
+	// handed: an edit of anything else reads nothing (all the records were compared until 2026-12-14, so a change of a star read the water again).
+	// Not when the level's block is damaged or doubled: the editor can't change the water then, so AvPx keeps what the load read
 	OpenLevelFile *seenFor = nullptr;
 	unsigned seenChanges = ~0u, seenGeneration = ~0u;
-	std::vector<char> handed;   // the records last handed to AvPx (empty: none yet, or a level without AVPXDATA)
+	std::vector<char> handedWater;   // the water and waterfall records AvPx last read (empty: none yet, or a level with no water)
 	// THE LEVEL'S OWN SUN FOLLOWS TOO (added 2026-12-06 for the AvP port; avpx_sun.h): when the level's AVPXSUNS records change, every record is handed
 	// to AvPx's sun to read again (AvPxData_ReadSkyAgain), so a sun chosen in Environment Settings shows at once. Only then: an edit of the water, or
 	// of anything else, leaves the sun as it is, its day running on
@@ -74,9 +75,9 @@ namespace
 	// handed to AvPx to read again (AvPxData_ReadShipsAgain), the sky left running; a read again of the sun reads them too
 	std::vector<char> handedShips;   // the AVPXSHIP records the ships were last read from (empty: none yet, or a level with no ship)
 
-	// The open level's AVPXDATA records, every one in the file's order (records), its AVPXSUNS ones alone (sun) and its AVPXSHIP ones alone
-	// (ships); false when its block is damaged or doubled
-	bool HeldRecords(OpenLevelFile *open, std::vector<char> *records, std::vector<char> *sun, std::vector<char> *ships)
+	// The open level's AVPXDATA records, every one in the file's order (records), its AVPXSUNS ones alone (sun), its AVPXSHIP ones alone
+	// (ships) and its water's and waterfalls' alone (water); false when its block is damaged or doubled
+	bool HeldRecords(OpenLevelFile *open, std::vector<char> *records, std::vector<char> *sun, std::vector<char> *ships, std::vector<char> *water)
 	{
 		host::AvpxBlock block;
 
@@ -97,6 +98,11 @@ namespace
 			if (record.kind == ShipRecord::kRecordName)
 			{
 				ships->insert(ships->end(), record.bytes.begin(), record.bytes.end());
+			}
+
+			if (record.kind == "AVPXWATR" || record.kind == "AVPXFALL")
+			{
+				water->insert(water->end(), record.bytes.begin(), record.bytes.end());
 			}
 		}
 
@@ -125,8 +131,9 @@ namespace
 		std::vector<char> records;
 		std::vector<char> sun;
 		std::vector<char> ships;
+		std::vector<char> water;
 
-		if (!HeldRecords(open, &records, &sun, &ships))
+		if (!HeldRecords(open, &records, &sun, &ships, &water))
 		{
 			return;
 		}
@@ -142,9 +149,9 @@ namespace
 			handedShips = ships;
 		}
 
-		if (records != handed && host::WaterLookGame_ReadAgain(records))
+		if (water != handedWater && host::WaterLookGame_ReadAgain(records))
 		{
-			handed = records;
+			handedWater = water;
 		}
 	}
 
@@ -276,8 +283,9 @@ bool host::WaterLook_ReadTheSkyAgain()
 	std::vector<char> records;
 	std::vector<char> sun;
 	std::vector<char> ships;
+	std::vector<char> water;
 
-	if (!open || !open->Level() || !HeldRecords(open, &records, &sun, &ships) || !host::WaterLookGame_ReadSkyAgain(records))
+	if (!open || !open->Level() || !HeldRecords(open, &records, &sun, &ships, &water) || !host::WaterLookGame_ReadSkyAgain(records))
 	{
 		return false;
 	}
@@ -285,9 +293,9 @@ bool host::WaterLook_ReadTheSkyAgain()
 	handedSun = sun;
 	handedShips = ships;
 
-	if (records != handed && host::WaterLookGame_ReadAgain(records))
+	if (water != handedWater && host::WaterLookGame_ReadAgain(records))
 	{
-		handed = records;
+		handedWater = water;
 	}
 
 	// what was read is this level as it is now, so the next frame's follow has nothing to do

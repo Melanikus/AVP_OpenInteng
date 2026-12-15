@@ -42,7 +42,7 @@ namespace
 		if (!host::TextureImportScreen_IsPicture(*path))
 		{
 			std::string const words = "Not taken: " + host::TextureImportScreen_Shown(*path) +
-				" is not a picture the editor takes (.png, .bmp, .jpg, .jpeg); a video goes in Video mode (Mode > Video)";
+				" is not a picture the editor takes (.png, .bmp, .jpg, .jpeg); a video goes in Video mode (Construction > Mode > Video)";
 
 			statusWords = words.c_str();
 			return false;

@@ -10,6 +10,13 @@
 //   CRASHED: the editor's log says "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0" / "crash: on the stack: ..." (it has ended, exit code C0000005)
 //   CRASHED: the editor ended with exit code C0000005, Windows' code for a crash, and its log has no crash line
 //   ENDED: the editor ended by itself, exit code 0, with no crash line in its log
+//   NOT A RESULT: Direct3D's device was lost, so the editor stopped: its log says "Error: Could not create Direct3D device" / "DirectX Error! :
+//     D3DERR_DEVICELOST Line: 2881 File: win32/d3_func.cpp" (exit code 1). ... (added 2026-12-14: a program holding the screen in full screen, a game,
+//     takes the device from every other program. That morning hidden runs went red as "[no-state-line devicelost]", 22 of 66 files and 8 of 85,
+//     the editor stopped before it ever answered, and no line said why. The run says nothing of the editor, red or green: NotAResult knows these
+//     words, and the harness ends such a run saying NOT A RESULT, exit code 3.) The game's own start writes those two lines, the call that failed and
+//     its line in d3_func.cpp, then the lost device (avpx win32/d3_func.cpp, LogDxError); its log lines start with a tab, let go here.
+//     Only an editor that never answered a state line reads so (Reader::answered): one that did had a run, and the checks it failed stand.
 // The log is read a piece at a time as it grows (Take), and only whole lines are judged: a crash line is one that starts with "crash: ", as the
 // crash writer starts each of its lines (avpx 3dc/log_files.h LogFiles_DescribeCrash). Nothing else in the editor writes a line that starts so.
 // These are the pure parts (no Windows), so tests/harness_editor_ended_test.cpp can check them; drive_scenario.cpp reads the process and the file.
@@ -33,13 +40,28 @@ namespace editor_ended
 		bool partCut = false;              // more came than kMostLetters: the rest of that line is let go
 		std::vector<std::string> crash;    // the crash lines, in order, at most kMostCrashLines
 		size_t crashCount = 0;             // every crash line seen (it can be more than are kept: the words say so)
+		std::string lost;                  // the first "DirectX Error! : D3DERR_DEVICELOST ..." line, its tab let go (added 2026-12-14)
+		std::string lostCall;              // the "Error: ..." line just before it, if there was one: the call that failed, in the game's words
+		std::string before;                // the last whole line, its tab let go: what lostCall is taken from
+		bool answered = false;             // the editor has answered a state line (the harness sets it): a lost device after that is no start's,
+		                                   // so the run's checks stand and it reads ENDED, never NOT A RESULT (added 2026-12-14, a review's second must)
 	};
 
-	// One whole line of the log: kept when it is a crash line
+	// One whole line of the log: kept when it is a crash line, or the first lost device's line (and the "Error:" line before that)
 	inline void Line(Reader *r, std::string const &line, bool cut)
 	{
 		if (line.compare(0, 7, "crash: ") != 0)
 		{
+			size_t const from = line.find_first_not_of(" \t");
+			std::string const said = (from == std::string::npos) ? std::string() : line.substr(from) + (cut ? "..." : "");
+
+			if (r->lost.empty() && said.compare(0, 34, "DirectX Error! : D3DERR_DEVICELOST") == 0)
+			{
+				r->lost = said;
+				r->lostCall = (r->before.compare(0, 7, "Error: ") == 0) ? r->before : std::string();
+			}
+
+			r->before = said;
 			return;
 		}
 
@@ -135,7 +157,20 @@ namespace editor_ended
 			return std::string();
 		}
 
+		if (!r.lost.empty() && !r.answered && !IsCrashCode(exitCode))
+		{
+			return "NOT A RESULT: Direct3D's device was lost, so the editor stopped: its log says " + (r.lostCall.empty() ? std::string() : "\"" + r.lostCall +
+				"\" / ") + "\"" + r.lost + "\" (exit code " + CodeWords(exitCode) + "). A program holding the screen in full screen does that (a game): "
+				"this run says nothing of the editor; run it again with the screen free";
+		}
+
 		return IsCrashCode(exitCode) ? "CRASHED: the editor ended with exit code " + CodeWords(exitCode) + ", Windows' code for a crash, and its log has no crash line" :
 			"ENDED: the editor ended by itself, exit code " + CodeWords(exitCode) + ", with no crash line in its log";
+	}
+
+	// Words (above) that say the run is NOT A RESULT: it says nothing of the editor, red or green (added 2026-12-14)
+	inline bool NotAResult(std::string const &words)
+	{
+		return words.compare(0, 13, "NOT A RESULT:") == 0;
 	}
 }

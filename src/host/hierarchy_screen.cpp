@@ -693,7 +693,7 @@ bool HierarchyModeKey(WPARAM key)
 			HierarchyView_SetDetailDistance(i, distances[i]);
 		}
 
-		Answer("Detail level " + std::to_string(hierarchyDetail) + " now starts at " + std::to_string(distance) + " mm (kept in the model's HIDEGDIS; File > Save a copy writes it)");
+		Answer("Detail level " + std::to_string(hierarchyDetail) + " now starts at " + std::to_string(distance) + " mm (kept in the model's HIDEGDIS; Mode > Exit writes it)");
 		hierarchyAnswerUntil = GetTickCount() + 5000;
 		return true;
 	}

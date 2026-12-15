@@ -53,6 +53,7 @@ wait 800
 state
 expect-no-dialog
 expect-status no longer follows 'Bag11'; a Predator pick-up, it is AvPx only again
+expect-status in the level held, saved with Mode > Save or Mode > Exit
 picture 2
 save-copy
 verify verify_parents.exe {copy} 1 WPDISC1@none

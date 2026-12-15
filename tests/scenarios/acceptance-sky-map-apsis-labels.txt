@@ -1,0 +1,29 @@
+# ACCEPTANCE (2026-12-14, the label ask): EVERY ORBIT'S GREY CLOSEST AND FARTHEST MARKS ARE LABELLED Pe AND Ap, placed as AN and DN are and
+# kept off every grip (star_proof_view.cpp StarProof_ApsisLabels). On the binary map as it went into the player's game (a frozen copy). First the
+# opening view, then from straight above with the planet round the pair selected: its amber closest and farthest grips stand on the grey marks, so
+# each label has moved past its grip.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 800
+state
+expect-field-has skyapsides 2 Pe
+expect-field-has skyapsides 2 Ap
+expect-number skylabelgrips under 0 0
+picture 1
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+click-win 503 204 twice
+wait 800
+state
+expect-field-has skyhandles orbit periapsis
+expect-field-has skyapsides 2 Pe
+expect-field-has skyapsides 2 Ap
+expect-number skylabelgrips under 0 0
+picture 2

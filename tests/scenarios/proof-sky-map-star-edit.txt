@@ -17,39 +17,9 @@ click-bar Mode > Sky Map
 expect-screen Sky Map
 wait 600
 state
-expect-field starproof none
-expect-field camera 0 -80000 0 0 1024
-picture 1
-# a planet with no star: refused, with what to do
-click-win 950 100 right
-wait 300
-state
-expect-field-has popup Add a star|Add a planet|Add a moon|
-click-popup 2
-wait 300
-state
-expect-status a planet needs a star: create the star first
-# the row was off: the pop-up stays open until Esc
-key Esc
-wait 300
-# a moon with no planet selected: refused
-click-win 950 100 right
-wait 300
-click-popup 3
-wait 300
-state
-expect-status a moon goes round a planet: select a planet first
-# the row was off: the pop-up stays open until Esc
-key Esc
-wait 300
-# the first star: a draft, standing at the middle
-click-win 950 100 right
-wait 300
-click-popup 1
-wait 600
-state
-expect-status STAR 1 added, standing at the system's middle
+# a level opens on a drafted sun (since 2026-12-14), nothing selected: STAR 1 stands there already
 expect-field-has starproof draft: NEW SYSTEM: 1 bodies
+picture 1
 picture 2
 # the first planet: round the star, the home; the system is written into the level's new AvPx data, and the game's sky has it
 click-win 950 100 right
@@ -69,14 +39,17 @@ picture 3
 # the star selected: from home, with the star 47 degrees up, the ground inset shows it on a DAY sky (the game's sky has a sun once the system is
 # written, as when a level with a system opens; before, a level with no sun of its own showed the star on a night sky): EARTH's day sky (87beeb)
 # less a little, over half the inset's top
-click-win 504 364
+# back far enough that STAR 1 is clear of the ground view's box, which takes a click of its own
+sky-distance 1000000000
+wait 1500
+click-mark 0 twice
 wait 1500
 state
 picture 9
 expect-colour picture 660 470 330 90 87bae0 0.5 24
 # EDIT the star (selected by a click on it, at the middle): its SETTINGS FORM opens at once, no list first; its first control the Star type drop-down,
 # showing what it is (G, OUR SUN). A red giant picked there fills its width, heat and colour below; Ok: taken
-click-win 504 364
+click-mark 0 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -107,7 +80,12 @@ wait 300
 click-button Ok
 wait 600
 state
-expect-status not done: the game would refuse it: a body going round the middle comes inside a body standing still there
+# since 2026-12-14 the editor asks to push the planets' orbits out instead of refusing: answered Cancel, the star stays as it was
+expect-dialog-kind confirm
+expect-field-has dialog expand their orbits to match?
+click-button Cancel
+wait 900
+state
 expect-no-dialog
 # back to our sun's kind
 click-win 950 100 right
@@ -170,7 +148,7 @@ expect-status Sky Map: STAR 3:
 expect-status to PULSAR; save with Mode > Exit, Yes
 expect-field-has skyballs ; 2 3
 # a BLACK HOLE in a binary: refused, for now, with what to do
-click-win 530 364
+click-mark 0 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -183,13 +161,18 @@ wait 300
 click-button Ok
 wait 600
 state
-expect-status is not made a black hole: a black hole stands alone at the middle, as the sun, for now
+# two black holes are allowed since 2026-12-14: taken, then taken back so the rest of the scene is as it was
+expect-status STAR 1: G, OUR SUN to BLACK HOLE
+chord Ctrl Z
+wait 900
+state
+expect-status the last change taken back
 key Home
 wait 600
 state
 picture 5
 # a moon round the planet (selected by a click on it)
-click-win 373 243
+click-mark 1 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -214,7 +197,7 @@ state
 expect-status MOON 5 removed, PLANET 2 selected
 expect-field-has starproof NEW SYSTEM: 4 bodies
 # EDIT THE PLANET'S ORBIT (selected by a click on it): its settings form at once, its Planet type drop-down first, then its size and orbit
-click-win 373 243
+click-mark 1 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -228,6 +211,9 @@ click-button Ok
 wait 600
 state
 expect-status not done: the game would refuse it: a body's farthest point is nearer than its closest
+# the refusal is a message box (since 2026-12-14): closed
+click-button Ok
+wait 600
 # an inclination of 200 degrees: refused, in the game's words
 click-win 950 100 right
 wait 300
@@ -238,6 +224,9 @@ click-button Ok
 wait 600
 state
 expect-status not done: the game would refuse it: a body's tilt is not -180 to 180 degrees
+# the refusal is a message box (since 2026-12-14): closed
+click-button Ok
+wait 600
 # an eccentric, inclined orbit: taken (its turn by Kepler's law)
 click-win 950 100 right
 wait 300
@@ -256,7 +245,7 @@ expect-status Sky Map: PLANET 2: periapsis 149598 to 120000 thousand km;
 expect-status more; save with Mode > Exit, Yes
 picture 6
 # a second planet (with the star selected) and its moon
-click-win 530 364
+click-mark 0 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -273,7 +262,12 @@ expect-status MOON 6 added round PLANET 5
 expect-field-has starproof NEW SYSTEM: 6 bodies
 picture 7
 # REMOVE a moon (selected by a click on it): no question
-click-win 382 366
+# MOON 4 shares its planet's dot from far: the planet first, then near enough that the moon stands apart
+click-mark 1 twice
+wait 2000
+sky-distance 3000000
+wait 1500
+click-mark 3 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -283,7 +277,14 @@ state
 expect-status MOON 4 removed
 expect-field-has starproof NEW SYSTEM: 5 bodies
 # REMOVE a planet with a moon: asked first, its moon named; Yes
-click-win 327 389
+# back far enough to see PLANET 5 and its moon, one dot from here: the dot taken, then near enough that the planet stands apart, the planet itself
+sky-distance 1000000000
+wait 1500
+click-mark 3 twice
+wait 2000
+sky-distance 3000000
+wait 1500
+click-mark 3 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -298,7 +299,7 @@ state
 expect-status PLANET 5 and its 1 moon removed
 expect-field-has starproof NEW SYSTEM: 3 bodies
 # REMOVE the home: refused, with what to do
-click-win 356 371
+click-mark 1 twice
 wait 300
 click-win 950 100 right
 wait 300
@@ -310,7 +311,7 @@ expect-status the map stands on PLANET 2: set home on another planet or moon fir
 key Esc
 wait 300
 # the star selected: the ground inset looks at it from home
-click-win 530 364
+click-mark 0 twice
 wait 900
 state
 picture 8

@@ -49,12 +49,22 @@ jobs:
         with:
           persist-credentials: false
 
+      # These three read git's list from a file, git's exit and grep's read (since 2026-12-14): piped straight into grep, with "|| true" for
+      # grep's "none found", a git that failed, whole or part-way, left the list short or empty and the step passed. grep gives back 0 when it
+      # found a line, 1 when it didn't, and more when it couldn't read. git gives the names with a zero byte after each (-z), whole as they are:
+      # without it git writes an unusual name in quotes with its bytes escaped ("caf\303\251.dll"), and an ending check never matched it. Each
+      # line a step prints starts with words of ours, so a file's name can't start one of GitHub's commands
       - name: Fail if precompiled code is committed
         run: |
           # git lists the submodule as one entry (a commit, not files), so this looks only at this repository's own files.
-          found=$(git ls-files | grep -i -E '\.(lib|dll|exe|obj|o|a|so|dylib|pdb|ilk|exp|pyd|pyc|class|jar|msi)$' || true)
-          if [ -n "$found" ]; then
-            echo "$found"
+          all=$(mktemp)
+          list=$(mktemp)
+          if ! git ls-files -z > "$all"; then echo "::error::git couldn't list the repository's files"; exit 1; fi
+          said=0
+          grep -z -i -E '\.(lib|dll|exe|obj|o|a|so|dylib|pdb|ilk|exp|pyd|pyc|class|jar|msi)$' "$all" > "$list" || said=$?
+          if [ "$said" -gt 1 ]; then echo "::error::Couldn't look through git's list of files"; exit 1; fi
+          if [ "$said" -eq 0 ]; then
+            while IFS= read -r -d '' f; do echo "Precompiled code: ${f//[$'\r\n']/ }"; done < "$list"
             echo "::error::Precompiled code is committed. Build it from pinned sources instead."
             exit 1
           fi
@@ -63,11 +73,20 @@ jobs:
       - name: Fail if anything tells a scanner to look away
         run: |
           # The same words AvPx's gate refuses (its snyk.yml), outside the workflows that name them.
-          found=$(git grep -n -i -E 'deepcode ignore|snyk:ignore|lgtm\[|codeql\[|NOSONAR|nolint' -- . ':!.github' || true)
-          files=$(git ls-files | grep -E '(^|/)\.(snyk|dcignore)$' || true)
-          if [ -n "$found$files" ]; then
-            echo "$found"
-            echo "$files"
+          said=0
+          found=$(git grep -n -i -E 'deepcode ignore|snyk:ignore|lgtm\[|codeql\[|NOSONAR|nolint' -- . ':!.github') || said=$?
+          if [ "$said" -gt 1 ]; then echo "::error::git grep couldn't look through the files"; exit 1; fi
+          all=$(mktemp)
+          list=$(mktemp)
+          if ! git ls-files -z > "$all"; then echo "::error::git couldn't list the repository's files"; exit 1; fi
+          ignoreListed=0   # grep: 0 when an ignore file is listed
+          grep -z -E '(^|/)\.(snyk|dcignore)$' "$all" > "$list" || ignoreListed=$?
+          if [ "$ignoreListed" -gt 1 ]; then echo "::error::Couldn't look through git's list of files"; exit 1; fi
+          if [ -n "$found" ] || [ "$ignoreListed" -eq 0 ]; then
+            if [ -n "$found" ]; then
+              while IFS= read -r line; do echo "Told to look away: ${line//$'\r'/}"; done <<< "$found"
+            fi
+            while IFS= read -r -d '' f; do echo "A scanner's ignore file: ${f//[$'\r\n']/ }"; done < "$list"
             echo "::error::Something in the repository suppresses a scanner"
             exit 1
           fi
@@ -113,30 +132,94 @@ jobs:
       # A call never has a type before it ("if (!ReadFile(", "ok = WriteFile(", "ReadFile(h, ...);"), and a line that starts with return,
       # else or case is a call. Tried 2026-12-12 on 14 made-up definitions (all found) and 16 calls (none found), and on the editor at
       # 79df12da: the 2 such functions, and nothing else, among its 767 lines that call or define one of these names.
+      # Each file is read on its own (its name from git ls-files -z, then grep on that one file), as the game's tests.yml step reads them, so
+      # a file's NAME is never read as part of a line: a file named "a:1:return b.cpp" can't hide a definition, nor a name with a line end in
+      # it make a call look like one. A git or a grep that can't run fails the step, and so does looking at no file (until 2026-12-12 this
+      # read git grep's "name:number:line", could be fooled by such a name, and passed when git grep itself failed). git's list is written to a
+      # file first and its exit read (since 2026-12-14): read straight from git, a list cut short by a git that failed part-way passed, the
+      # files after the cut never looked in.
       - name: Fail on a function of ours named like a Windows file call
+        shell: bash
+        env:
+          LC_ALL: C
         run: |
+          # The same kinds of file as build.yml's count of the files Snyk Code read. avpx/ (the game) is a submodule: git ls-files names it, never its files
+          types='\.(c|cc|cpp|cxx|c\+\+|h|hh|hpp|hxx|h\+\+|inl|ipp|tpp|inc)$'
           names='(ReadFile|WriteFile|CreateFile|DeleteFile|CopyFile|MoveFile)(A|W|Ex|ExA|ExW|2)?'
           # a type: a name (std::vector<char> too) or a template's <...> alone; then spaces, a * or an &, or both
           type='([A-Za-z_][A-Za-z0-9_:]*(<[^()]*>)?|<[^()]*>)'
           gap='([[:space:]]+([*&]|\*\*)?[[:space:]]*|([*&]|\*\*)[[:space:]]*)'
-          files=('*.cpp' '*.h' '*.hpp' '*.c' '*.inc' ':!avpx')
-          found=$( (git grep -n -E "^[[:space:]]*(${type}${gap})+([A-Za-z_][A-Za-z0-9_]*::)?${names}[[:space:]]*\(" -- "${files[@]}" |
-            grep -v -E ':[0-9]+:[[:space:]]*(return|else|case|throw|new|delete|co_return|co_yield)[^A-Za-z0-9_]'
-            git grep -n -E "^${names}[[:space:]]*\(" -- "${files[@]}") || true)
-          if [ -n "$found" ]; then
-            echo "$found"
-            echo "::error::A function of ours is named like a Windows file call, and Snyk Code joins functions by name: give it a name of its own"
-            exit 1
-          fi
-          echo "No function of ours is named like a Windows file call."
+          # a definition: one type or more, then the name (a class's or a namespace's too, "Level::"), then "("; or the name at the very start
+          # of a line, its type on the line before
+          defined="^[[:space:]]*(${type}${gap})+([A-Za-z_][A-Za-z0-9_]*::)?${names}[[:space:]]*\(|^${names}[[:space:]]*\("
+          # grep -n on ONE file puts the line's number and a colon first, and no name: a line that then starts with one of these words is a call
+          call='^[0-9]+:[[:space:]]*(return|else|case|throw|new|delete|co_return|co_yield)[^A-Za-z0-9_]'
+          looked=0
+          found=0
+
+          # git gives the names with a zero byte after each, so a name with a space or a line end in it stays whole; the C and C++ ones picked
+          # from its list, each exit read (grep gives back 1 when there are none: the count below fails that)
+          all=$(mktemp)
+          list=$(mktemp)
+          if ! git ls-files -z > "$all"; then echo "::error::git couldn't list the repository's files"; exit 1; fi
+          said=0
+          grep -ziE -- "$types" "$all" > "$list" || said=$?
+          if [ "$said" -gt 1 ]; then echo "::error::Couldn't pick the C and C++ files from git's list"; exit 1; fi
+
+          while IFS= read -r -d '' file; do
+            looked=$((looked + 1))
+
+            # grep gives back 0 when it found a line, 1 when it didn't, and more when it couldn't read the file
+            said=0
+            lines=$(grep -naE -- "$defined" "$file") || said=$?
+            if [ "$said" -gt 1 ]; then echo "::error::Couldn't read a C or C++ file to look in it"; exit 1; fi
+            if [ "$said" -eq 1 ]; then continue; fi
+            said=0
+            lines=$(grep -avE -- "$call" <<< "$lines") || said=$?
+            if [ "$said" -gt 1 ]; then echo "::error::Couldn't sort the calls from the definitions"; exit 1; fi
+            if [ "$said" -eq 1 ]; then continue; fi
+
+            # The file's name written the way GitHub asks in a note (%, line ends, : and , escaped); a log line starts with our own words, so
+            # a name can't start a command of GitHub's
+            note=${file//%/%25}; note=${note//$'\r'/%0D}; note=${note//$'\n'/%0A}; note=${note//:/%3A}; note=${note//,/%2C}
+            while IFS= read -r hit; do
+              found=$((found + 1))
+              number=${hit%%:*}
+              text=${hit#*:}
+              echo "Found in ${file//[$'\r\n']/ }, line $number: ${text//$'\r'/}"
+              echo "::error file=$note,line=$number,title=Snyk Code joins functions by name::A function of ours is named like a Windows file call: give it a name of its own"
+            done <<< "$lines"
+          done < "$list"
+
+          # Nothing to look in would mean this looked at nothing, not that all is well
+          if [ "$looked" -eq 0 ]; then echo "::error::No C or C++ files were found to look in"; exit 1; fi
+          echo "Looked in $looked C and C++ files. Functions of ours named like a Windows file call: $found"
+          if [ "$found" -gt 0 ]; then exit 1; fi
 
       # Snyk Code also skips, without saying so, a file over about 1 MiB: src/host/editor_main.cpp was left out at 1,057,726 bytes (read at
       # 1,027,933), found 2026-11-17, twice. This fails at 900 KB, before Snyk would skip the file, and names it, so it's split in time.
       - name: Fail on a source file too big for Snyk Code to read
         run: |
-          found=$(git ls-files -- '*.cpp' '*.c' '*.h' '*.hpp' ':!avpx' | while IFS= read -r f; do s=$(stat -c %s "$f"); if [ "$s" -gt 921600 ]; then echo "$f: $s bytes"; fi; done)
+          # The same kinds of file as build.yml's count of the files Snyk Code read (and the file-call name check's), not 4 of them as until
+          # 2026-12-14. avpx/ (the game) is a submodule: git lists it as one entry, never its files
+          types='\.(c|cc|cpp|cxx|c\+\+|h|hh|hpp|hxx|h\+\+|inl|ipp|tpp|inc)$'
+          all=$(mktemp)
+          list=$(mktemp)
+          if ! git ls-files -z > "$all"; then echo "::error::git couldn't list the source files"; exit 1; fi
+          said=0
+          grep -z -i -E -- "$types" "$all" > "$list" || said=$?
+          if [ "$said" -gt 1 ]; then echo "::error::Couldn't pick the source files from git's list"; exit 1; fi
+          found=""
+          looked=0
+          while IFS= read -r -d '' f; do
+            looked=$((looked + 1))
+            s=$(stat -c %s -- "$f") || { echo "::error::Couldn't read a source file's size"; exit 1; }
+            if [ "$s" -gt 921600 ]; then found="${found}Too big for Snyk Code: ${f//[$'\r\n']/ }, $s bytes"$'\n'; fi
+          done < "$list"
+          # Nothing to look at would mean this looked at nothing, not that all is well
+          if [ "$looked" -eq 0 ]; then echo "::error::No source files were found to look at"; exit 1; fi
           if [ -n "$found" ]; then
-            echo "$found"
+            printf '%s' "$found"
             echo "::error::Snyk Code skips a source file over about 1 MiB without saying so: split it (this check stops at 900 KB, to leave room)"
             exit 1
           fi

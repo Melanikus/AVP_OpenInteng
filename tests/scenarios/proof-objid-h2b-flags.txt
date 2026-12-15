@@ -1,0 +1,61 @@
+# PROOF (red first, 2026-12-12): A ROOM'S FLAG AND ITS RAIN ON A MAP WITH NO RIFFNAME LAND ON THE ROOM CLICKED. Every object of Hangar2BETA2
+# (the community's page23 copy, sha256 a7f28b3d...) has the game id 0 (proof-objid-hangar2beta2.txt says why), rooms too, and a clicked room
+# became its object's id (editor_main.cpp ModuleObject), so Module flags selected nothing: no flag and no rain could be set. Construction's
+# pick names the room under the camera (the control: module 14, "hang n2 bot", the level's object 72, its number 12); then Strategy Data >
+# Module flags, the same room clicked, is picked; Add Flag > Stair sets its MODFLAGS (read back by the game's loader, verify_objects); Add
+# Flag > Rain (AvPx) at the light rain writes one AVPXRAIN record, the room's number 12 and its name (check-rain.js, run in the editor's
+# edited folder on the copy, as acceptance-rain-flag does).
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+pictures on
+state
+expect-screen Construction
+# the floor 1000 along z from pulse rifle1 (39907 2854 -31434), looked at from 1000 above, nearly straight down
+camera 39907 1854 -30434 0
+camera-look 1000 0
+wait 600
+click-view 0.5 0.5
+wait 400
+state
+picture 1
+expect-status Picked: module 14 (hang n2 bot)
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+camera 39907 1854 -30434 0
+camera-look 1000 0
+wait 600
+click-view 0.5 0.5
+wait 400
+state
+picture 2
+expect-selected 1
+# Add Flag > Stair
+click-view 0.5 0.5 right
+expect-popup-rows Add Flag|Remove Flag|View Flag|Save
+click-popup 1
+expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every room...
+click-popup 2
+wait 400
+state
+picture 3
+expect-status Module flags: 1 of 1
+save-copy
+verify verify_objects.exe {copy} modflags "hang n2 bot|40000000|40000000"
+# Add Flag > Rain (AvPx), at its light rain
+click-view 0.5 0.5 right
+click-popup 1
+click-popup 5
+wait 400
+state
+expect-dialog Rain (AvPx): how hard it rains
+click-button Ok
+wait 400
+state
+picture 4
+expect-status Module flags, Rain (AvPx): 1 of 1 picked module(s) changed, 2.44 drops per 100 square metres
+expect-screen-text Rain (AvPx), 2.44 drops per 100 square metres
+save-copy
+verify cmd /c copy /y {copy} "{exedir}AVP_OpenInteng\edited\saved.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}rain\check-rain.js" 1 i=244 12 hang n2 bot
+verify verify_objects.exe {copy} modflags "hang n2 bot|40000000|40000000"

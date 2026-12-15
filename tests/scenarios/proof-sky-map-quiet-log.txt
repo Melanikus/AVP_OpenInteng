@@ -1,0 +1,27 @@
+# A GRIP'S DRAG WRITES ONE LINE IN THE LOG, NOT THE SKY'S LINES AT EVERY STEP (2026-12-14). Most of a long editing session's log was lines that told
+# nothing new. The pulsar's beam axis grip is dragged on the far black hole and pulsar map (HolePulsarFarLayout3.rif, sha256 043ad5a8..., a frozen
+# copy), and the log's lines are counted: the game's own sky lines come once for what was kept, and the drag's own line once.
+# RED on exe-cache/79033a15.exe: 13 and 11 sky lines after the drag, and no line for its end.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+pictures on
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 1500
+key Home
+wait 800
+key O
+wait 300
+double-view 0.5268 0.5007
+wait 800
+state
+expect-field starselected 1
+expect-field-has skyhandles orbit axis
+expect-log-lines 3 sun: the star system's pulsar is
+expect-log-lines 1 sun: the star system's clock starts now
+drag-gizmo orbit axis 0 40
+state
+expect-status Sky Map: axis dragged: beam axis tilt
+expect-log-lines 4 sun: the star system's pulsar is
+expect-log-lines 2 sun: the star system's clock starts now
+expect-log-lines 1 sky map: a drag ended:

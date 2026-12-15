@@ -6,6 +6,10 @@
 
 #include <windows.h>
 
+#include <string>
+
+#include "put_in_place.h"   // PutInPlace_WriteSetting: the settings file written over only whole
+
 namespace host
 {
 	namespace
@@ -99,7 +103,11 @@ namespace host
 			known = known || strcmp(key, kKeys[k]) == 0;
 		}
 
-		return known && WritePrivateProfileStringA("Editor", key, on ? "1" : "0", settingsFile) != 0;
+		// written over only whole (put_in_place.h): false leaves the file as it was, or, with files left, the editor's next frame says so
+		std::string why;
+		bool filesLeft = false;
+
+		return known && PutInPlace_WriteSetting(settingsFile, "Editor", key, on ? "1" : "0", &why, &filesLeft);
 	}
 
 	bool EditorOptions_StartNumber(char const *text, int32_t *value)

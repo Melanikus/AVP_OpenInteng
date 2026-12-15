@@ -26,6 +26,7 @@ wait 1500
 state
 expect-no-dialog
 expect-status 'WPDISC1', the Predator's disc
+expect-status in the level held, saved with Mode > Save or Mode > Exit
 # in the game's view at once, as Quick-create's objects are (OP-26c): its model drawn without a screen change
 expect-field inplay yes
 camera-orbit WPDISC1 30 25 1200

@@ -2,7 +2,7 @@
 # atmospheres there"; sky_map_screen.h): the hub's Mode > Sky Map
 # shows the Sky Map screen, its bar Sky and Mode (its Rain menu gone 2026-12-12: the rain is set on Strategy Data's Module flags only); Sky's Lighting looks are Strategy Data's own (a look picked here is said as there), and L steps
 # through them here too; Mode > Exit goes back to the hub. THE ONE SKY MAP (2026-12-08): the main view shows the orbits (Temple has no star system:
-# "none"), O swaps it with the level and back, and Sky > Show the orbits goes back to the orbits (Sky > Show the level is gone, the word of that day:
+# "none"), W swaps it with the level and back, and Sky > Show the orbits goes back to the orbits (Sky > Show the level is gone, the word of that day:
 # "We don't need show level if we have the little right window"). The sky window itself: acceptance-sun-form-round-trip.
 # RED on c1ea0d71's editor: its hub has no Mode > Sky Map.
 # the level by its name, from the editor's data folder (avp_rifs), the camera at 0 0 0 (a path would name a user's folder)
@@ -31,17 +31,23 @@ wait 300
 state
 expect-field starproof level
 expect-status Sky Map: the level
+expect-screen-text W: back to the orbits
 click-bar Sky > Show the orbits
 wait 300
 state
 expect-field starproof draft: NEW SYSTEM: 1 bodies
-expect-status Sky Map: the orbits
+expect-status Sky Map: the orbits (W: the level)
 key W
 wait 300
 # a Lighting look from the Sky menu, said as Strategy Data says it
 click-bar Sky > Lighting: AvPx, all lit
 wait 300
 expect-status Lighting: AvPx, all lit
+# the level view says how the level is drawn: with the ground view up it has no sun, so unlit; hidden, it is lit as picked
+expect-screen-text THE LEVEL, unlit
+chord Shift F6
+wait 900
+expect-screen-text THE LEVEL, as the game lights it
 picture 2
 # L: the next look, as on Strategy Data
 key L
@@ -50,6 +56,9 @@ expect-status Lighting: AvPx, marks unlit
 key L
 wait 300
 expect-status Lighting: as before (unlit)
+# the ground view is the game's sky, lit whatever is picked: said on Sky Map
+expect-status the ground view stays lit
+expect-screen-text THE LEVEL, unlit
 # Exit: back to the hub, nothing changed so nothing saved
 click-bar Mode > Exit
 expect-no-dialog

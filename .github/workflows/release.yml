@@ -24,6 +24,8 @@
 # refuses a package where one is there or a program names one. As the GNU LGPL 2.1 asks of a library linked in, each one's licence goes in
 # the zip with the program that holds it, and licences/README.txt says where its whole source (as avpx pins it) and the program's own source
 # are, to build it again with your own build of the library.
+# Since 2026-12-14 the zip carries our pictures too, in graphics\AvPx (the planets' and moons', and the sky's clouds, made by us), from AvPx's
+# own package: the package step says why and how, and its guard takes exactly those.
 name: Release
 
 on:
@@ -381,11 +383,30 @@ jobs:
           Copy-Item -LiteralPath 'dist\AVP_OpenInteng.ini' -Destination $package
           "AVP_OpenInteng $env:VERSION, commit $env:GITHUB_SHA, AvPx $(git -C avpx rev-parse HEAD)" | Out-File -Encoding ascii (Join-Path $package 'BUILD.txt')
 
+          # OUR PICTURES (added 2026-12-14; Melanikus that day, 02:03, of the planets' pictures: "we'll ship the 16 textures with Open Inteng and
+          # AvPx", 03:28, of our cloud pictures: "these will ship with and be part of AvPx and Open Inteng", then 03:41, of the whole set, about
+          # 7 MB: "7mb of texture is ok, let's do it at those sizes"): the planets' and moons' pictures and the sky's clouds, made by us, exactly as AvPx's own
+          # package holds them (its package-files, each listed with its hash in its SHA256SUMS.txt, and its check-release-package.ps1 refuses a package
+          # missing one the game asks for). They go in graphics\AvPx below the editor, where the editor reads them when the game's folder has none
+          # (avpx 3dc/planet_picture.h, THE SECOND FOLDER). Only these names: a .dds in graphics\AvPx\planets, and graphics\AvPx\sky\clouds.rim. AvPx's
+          # package without them stops the step: its pin is older than its pictures.
+          $pictures = @(Get-ChildItem -LiteralPath "$from\graphics\AvPx\planets" -File -ErrorAction SilentlyContinue | ForEach-Object { "graphics\AvPx\planets\$($_.Name)" } | Sort-Object)
+          if ($pictures.Count -eq 0) { throw "AvPx's package has no planet pictures (graphics\AvPx\planets): avpx is pinned before they were in its package" }
+          if (-not (Test-Path -LiteralPath "$from\graphics\AvPx\sky\clouds.rim" -PathType Leaf)) { throw "AvPx's package has no graphics\AvPx\sky\clouds.rim" }
+          $pictures += 'graphics\AvPx\sky\clouds.rim'
+          foreach ($picture in $pictures) {
+            if ($picture -cnotmatch '^graphics\\AvPx\\(planets\\[a-z0-9-]{1,31}\.dds|sky\\clouds\.rim)$') { throw "AvPx's package has a picture this step doesn't know: $picture" }
+            New-Item -ItemType Directory -Force (Split-Path -Parent (Join-Path $package $picture)) | Out-Null
+            Copy-Item -LiteralPath (Join-Path $from $picture) -Destination (Join-Path $package $picture)
+          }
+          "$($pictures.Count) pictures from AvPx's package"
+
           # The guard: the package holds exactly those and nothing else. At the top: the program AVP_OpenInteng.exe and exactly the DLLs this step
           # copied above, by name (the import walk's and D3DCompiler_43.dll), License.txt, BUILD.txt
-          # and AVP_OpenInteng.ini; the one folder licences, holding only its .txt files, README.txt among them. Anything else stops the step, with its
+          # and AVP_OpenInteng.ini; the one folder licences, holding only its .txt files, README.txt among them; and exactly the pictures copied
+          # above, by name. Anything else stops the step, with its
           # name, a DLL nobody chose too. Then each file and its SHA-256 for the run's log (the zip carries no list of its own).
-          $want = @('AVP_OpenInteng.exe', 'AVP_OpenInteng.ini', 'BUILD.txt', 'License.txt', 'licences\README.txt') + @($linked.Values | ForEach-Object { $_ } | Where-Object { $_ -cne 'AVP_OpenInteng.exe' } | Sort-Object -Unique) + $chosen
+          $want = @('AVP_OpenInteng.exe', 'AVP_OpenInteng.ini', 'BUILD.txt', 'License.txt', 'licences\README.txt') + @($linked.Values | ForEach-Object { $_ } | Where-Object { $_ -cne 'AVP_OpenInteng.exe' } | Sort-Object -Unique) + $chosen + $pictures
           $found = @(Get-ChildItem -LiteralPath $package -Recurse -File | ForEach-Object {
             if (-not $_.FullName.StartsWith("$package\", [System.StringComparison]::OrdinalIgnoreCase)) { throw "$($_.FullName) is not inside $package" }
             $_.FullName.Substring($package.Length + 1)

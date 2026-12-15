@@ -33,6 +33,7 @@
 
 #include "inteng_menus.h"
 #include "level_file.h"
+#include "put_in_place.h"   // PutInPlace_WriteSetting: the settings file written over only whole
 #include "field_descriptor_from_model.h"
 #include "light_edit.h"
 #include "light_paste.h"
@@ -244,9 +245,9 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 	if (cutOffWords[0])
 	{
-		statusWords = cutOffWords;
+		statusWords.Tag(cutOffWords, StatusTag::CutOffTitles);
 	}
-	else if (statusWords.From(cutOffWords))
+	else if (statusWords.From(StatusTag::CutOffTitles))
 	{
 		statusWords = nullptr;
 	}
@@ -350,10 +351,14 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			bar.SetChecked(ActionOfCommand("0x5e6e98", 0x54), PlacementLightingOn());
 		}
 
-		// The textures setting is kept in the editor's own settings file when it changes
+		// The textures setting is kept in the editor's own settings file when it changes, written over only whole (put_in_place.h): a failure leaves the file as
+		// it was and says nothing here, as before, unless Windows stopped halfway (then the next frame says so)
 		if (now.textured != texturesSaved && layoutSettingsFile[0])
 		{
-			WritePrivateProfileStringA("Editor", "Textured", now.textured ? "1" : "0", layoutSettingsFile);
+			std::string why;
+			bool filesLeft = false;
+
+			host::PutInPlace_WriteSetting(layoutSettingsFile, "Editor", "Textured", now.textured ? "1" : "0", &why, &filesLeft);
 			texturesSaved = now.textured;
 		}
 	}
@@ -1305,37 +1310,52 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			int32_t const base = layout.toolbar.y + layout.toolbar.height;
 			char const *const yes = "y", *const no = "n";
 
+			// THE HARNESS'S COPY OF THE BLOCK'S TEXT (added 2026-12-14): the whole text of every attribute, as drawn on the frames that don't flash. The attribute
+			// being changed flashes on every third frame (flash, above: inteng's own: its label is left out and its value moves), so two pictures of the block
+			// differ by the flash alone about 4 times in 9 (a label's worth, 0.011 of the box) and by a changed digit alone (0.001 to 0.002) the other times: a
+			// picture of it can't say whether a value changed; this text can (the state line's lightblock)
+			std::string lightBlockNow;
+
 			auto const put = [&](int attribute, int32_t x, int32_t y, char const *full, char const *only, double number, char const *word)
 			{
-				char one[96];
-				char const *const format = (lightAttribute == attribute && flash) ? only : full;
+				// the text of one format: the number or the word put in, tabs to the next multiple of 8 columns, line breaks left out
+				auto const expand = [&](char const *format)
+				{
+					char one[96];
 
-				if (word)
-				{
-					_snprintf_s(one, sizeof(one), _TRUNCATE, format, word);
-				}
-				else if (strstr(format, "%d"))
-				{
-					_snprintf_s(one, sizeof(one), _TRUNCATE, format, (int)number);
-				}
-				else
-				{
-					_snprintf_s(one, sizeof(one), _TRUNCATE, format, number);
-				}
-
-				std::string expanded;
-
-				for (char const *c = one; *c; c++)
-				{
-					if (*c == '\t')
+					if (word)
 					{
-						expanded.append(8 - expanded.size() % 8, ' ');
+						_snprintf_s(one, sizeof(one), _TRUNCATE, format, word);
 					}
-					else if (*c != '\n')
+					else if (strstr(format, "%d"))
 					{
-						expanded += *c;
+						_snprintf_s(one, sizeof(one), _TRUNCATE, format, (int)number);
 					}
-				}
+					else
+					{
+						_snprintf_s(one, sizeof(one), _TRUNCATE, format, number);
+					}
+
+					std::string text;
+
+					for (char const *c = one; *c; c++)
+					{
+						if (*c == '\t')
+						{
+							text.append(8 - text.size() % 8, ' ');
+						}
+						else if (*c != '\n')
+						{
+							text += *c;
+						}
+					}
+
+					return text;
+				};
+
+				std::string const expanded = expand((lightAttribute == attribute && flash) ? only : full);
+
+				lightBlockNow += (lightBlockNow.empty() ? "" : "|") + expand(full);
 
 				if (lineCount < kPanelPassMostExtras)
 				{
@@ -1384,6 +1404,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				off.y = base + 0xc2;
 				lines[lineCount++] = off;
 			}
+
+			StateLine_Add("lightblock", lightBlockNow);
 		}
 	}
 
@@ -1624,6 +1646,21 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 				line.y = layout.view.y + nodeY;
 				lines[lineCount++] = line;
 				screenTextNow += (screenTextNow.empty() ? "" : "|") + node;
+			}
+		}
+
+		// every orbit's closest and farthest points: Pe and Ap beside their grey marks (star_proof_view.h StarProof_ApsisLabels; added 2026-12-14)
+		for (host::StarApsisLabel const &apsis : host::StarProof_ApsisLabels(layout.view.width, layout.view.height))
+		{
+			if (lineCount < kPanelPassMostExtras)
+			{
+				host::PaintText line;
+
+				line.text = apsis.words;
+				line.x = layout.view.x + apsis.x;
+				line.y = layout.view.y + apsis.y;
+				lines[lineCount++] = line;
+				screenTextNow += (screenTextNow.empty() ? "" : "|") + apsis.words;
 			}
 		}
 

@@ -4,6 +4,7 @@
 # hair-line, a thick one a broad glow. On the binary map (BinaryAirSodium, a frozen copy), as proof-sky-inset.txt: the map stands on THE
 # MOON, and THE GIANT (body 2) wears no air, then the thinnest (EARTH), then a hazy one (DUST), then the thickest (TIO2-ZNO), each close in the
 # main view (the camera near it) with the ground inset beside it. Clicks as in proof-sky-inset.txt.
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif

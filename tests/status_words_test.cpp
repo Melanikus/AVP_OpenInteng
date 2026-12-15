@@ -6,6 +6,7 @@
 
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <utility>
 
 #include "status_words.h"
@@ -23,6 +24,18 @@ static void Check(bool ok, std::string const &what)
 
 	printf("  %s  %s\n", ok ? "ok" : "FAILED", what.c_str());
 }
+
+// NO ADDRESS KEPT (2026-12-14): From takes a tag, never a pointer, so no caller can make it compare an address a freed string left behind. This stops the build if
+// From(char const *) ever comes back
+template <typename T, typename = void> struct AsksByAddress : std::false_type {};
+template <typename T> struct AsksByAddress<T, std::void_t<decltype(std::declval<T const &>().From(std::declval<char const *>()))>> : std::true_type {};
+struct KeptAnAddress   // the old shape: the check must see it
+{
+	bool From(char const *) const;
+};
+
+static_assert(AsksByAddress<KeptAnAddress>::value, "the check sees a From that takes a pointer");
+static_assert(!AsksByAddress<StatusWords>::value, "StatusWords::From must not take a pointer (status_words.h, NO ADDRESS KEPT)");
 
 static bool Says(StatusWords const &status, char const *words)
 {
@@ -76,18 +89,41 @@ int main()
 	strcpy_s(buffer, sizeof(buffer), "Camera speed: 9");
 	Check(Says(status, "Camera speed: 6"), "a buffer written in place later: the status keeps the words it was given until it is set again");
 
-	// From: which pointer the words were last set from (the bar's cut-off titles, a save's own words), compared, never read through
+	// From: whether the words standing are the ones a place that asks set with its own tag (the bar's cut-off titles, a save's first words, Merge's save words)
 	char cutOff[16] = "Mode, Options";
 
-	status = cutOff;
-	Check(status.From(cutOff), "From says the words were set from that buffer");
-	Check(!status.From(buffer) && !status.From(nullptr), "and from no other, nor from null");
+	status.Tag(cutOff, StatusTag::CutOffTitles);
+	Check(status.From(StatusTag::CutOffTitles) && Says(status, "Mode, Options"), "set with a tag: From says they are its words, and the words are as given");
+	Check(!status.From(StatusTag::MergeSave) && !status.From(StatusTag::SaveNotFinished) && !status.From(StatusTag::None), "and no other tag's, nor None's");
 	cutOff[0] = '\0';
-	Check(status.From(cutOff) && Says(status, "Mode, Options"), "the buffer emptied later: still From it, and the words as they were set");
+	Check(status.From(StatusTag::CutOffTitles) && Says(status, "Mode, Options"), "the buffer emptied later: still the tag's, and the words as they were set");
+	status = "Mode, Options";
+	Check(!status.From(StatusTag::CutOffTitles), "the same words set plainly: no longer the tag's");
+	status.Tag("Mode, Options", StatusTag::CutOffTitles);
+	status.Say("Waypoint 3 made on the floor", StatusSayer::WaypointMouse);
+	Check(!status.From(StatusTag::CutOffTitles) && status.Sayer() == StatusSayer::WaypointMouse, "nor after a Say");
+
+	// THE FREED ADDRESS (2026-12-14): words set from a string that is then freed, and its buffer later given to the words of one of the places that ask From (a heap
+	// hands a freed block out again). A move hands a long string's buffer over, so here the asker's string surely owns the buffer the words were set from
+	{
+		StatusWords line;
+		std::string someone = "Not exported: sound\\ambient\\drip.wav: the file can't be read, it is not a WAV file";
+
+		line = someone.c_str();
+
+		std::string asker = std::move(someone);   // the asker's string now owns that buffer
+
+		asker = "Texture Map: Merge: the changes were not saved";   // shorter: the same buffer
+		Check(!line.From(StatusTag::MergeSave), "words set from a buffer that later holds an asker's own words: From is false, the asker never set them");
+		line.Tag(asker.c_str(), StatusTag::MergeSave);
+		Check(line.From(StatusTag::MergeSave) && Says(line, "Texture Map: Merge: the changes were not saved"), "set by the asker with its tag: From is true");
+	}
 
 	// nothing said again
 	status = nullptr;
-	Check((char const *)status == nullptr && !status.From(cutOff), "set to null: nothing is said, and From is false");
+	Check((char const *)status == nullptr && !status.From(StatusTag::None), "set to null: nothing is said, and From is false");
+	status.Tag(nullptr, StatusTag::MergeSave);
+	Check((char const *)status == nullptr && !status.From(StatusTag::MergeSave), "a tag on no words: nothing is said, and From is false");
 	status = "";
 	Check(Says(status, ""), "set to empty words: an empty line, not null");
 
@@ -129,7 +165,6 @@ int main()
 		Check(std::string(led) == std::string("All stock maps: level 17 of 22, battle.RIF: ") + plot && led.Sayer() == StatusSayer::WaypointPlot,
 			"with a lead, the lead sayer's words are held with the lead in front: " + std::string(led));
 		Check(led.LedWords() == plot, "and its own words, without the lead, are kept for the run's line: " + led.LedWords());
-		Check(led.From(plot), "and From() still answers for the caller's own words");
 
 		led.Say("All stock maps: level 17 of 22, battle.RIF: plotting", StatusSayer::WaypointPlot);
 		Check(std::string(led) == "All stock maps: level 17 of 22, battle.RIF: plotting" && led.LedWords() == plot,

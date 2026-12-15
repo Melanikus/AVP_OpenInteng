@@ -1,0 +1,64 @@
+# PROOF (red first, 2026-12-12): SET PARENT ON ONE OF SIX OBJECTS THAT SHARE A NAME TAKES THAT ONE. BreakoutB (the community's universal map
+# pack 2.0.3 copy, sha256 7d523411...) has a RIFFNAME ("jockeycoop"), so each object's game id is md5(RIFFNAME + name) (avpx chunk_object.cpp,
+# CalculateID), and its six objects named PACK (objects 121, 125, 127, 128, 129, 130) share one, D1D067E73047DB00. A lookup by id found the
+# first: Set Parent on PACK 127 wrote a link for PACK 121 and moved PACK 121 into the cage. Object Placement's right click takes the placed
+# object whose PLACE is nearest the pointer on the screen, so the camera is put 1500 from PACK 127's place (45 round, 30 up, as camera-orbit
+# puts it) looking at it: Set Parent (AvPx) to the track object cam01 (object 56; the only one its Set Parent list offers), Save a copy. Read
+# back as the game reads it: one link, its child object 127 (verify_parents), and the first PACK, object 121, still at its own place
+# (verify_objects at: the first object of that name). Then PACK 127's dialog says it follows cam01, and PACK 130's (the last of the six) says
+# no such thing.
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/breakoutb-community-7d523411.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/breakoutb-community-7d523411.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# PACK 127 at -3448 10929 -159079
+camera -2530 10179 -159997 512
+camera-look 341 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+picture 1
+expect-status Picked: object
+expect-dialog Object: PACK
+click-choice Set Parent (AvPx)...
+wait 500
+state
+picture 2
+expect-dialog Set Parent (AvPx): the track object to follow
+expect-field-has dialogrows cam01 #56
+click-choice cam01 #56
+wait 800
+state
+picture 3
+expect-status follows
+save-copy
+verify verify_parents.exe {copy} 1 PACK#127@cam01
+verify verify_objects.exe {copy} at PACK|29270|1788|7784
+key Esc
+wait 300
+# PACK 127 again: its dialog says what it follows
+camera -2530 10179 -159997 512
+camera-look 341 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+picture 4
+expect-dialog Object: PACK, follows cam01
+key Esc
+wait 300
+# PACK 130 at -32 1704 -187960, the last of the six: it follows nothing
+camera 886 954 -188878 512
+camera-look 341 0
+wait 600
+click-view 0.5 0.5 right
+wait 500
+state
+picture 5
+expect-dialog Object: PACK
+expect-field-not-has dialog follows
+key Esc
+wait 300

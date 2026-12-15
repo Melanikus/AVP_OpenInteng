@@ -18,6 +18,7 @@ hold A 1500
 picture 702
 key F
 expect-status Entry point written
+expect-status got the new point (kept in the editor's bytes until Mode > Exit)
 picture 703
 save-copy
 verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_adjacent/verify_adjacent.exe {orig} {copy} marker

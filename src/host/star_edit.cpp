@@ -700,6 +700,8 @@ namespace
 		bool beforeInLevel = false;
 		int beforeSelected = -1;
 		StarSystem::System after = {};
+		host::StarAirWinds windsBefore;     // the winds before it (star_air.h): Ctrl+Z gives a removed body its wind back
+		std::vector<int> renumbered;        // a removal's new numbers (StarEditDone::renumbered); empty: none
 	};
 
 	LastChange lastChange;
@@ -834,7 +836,8 @@ namespace
 	}
 
 	// A change kept (Keep, below): remembered for Ctrl+Z, with the system as it is now, after it. StarEdit_TakeBack's own keep leaves nothing
-	void RememberTheChange(StarSystem::System const &before, bool beforeInLevel, int beforeSelected)
+	void RememberTheChange(StarSystem::System const &before, bool beforeInLevel, int beforeSelected, host::StarAirWinds const &windsBefore,
+		std::vector<int> const &renumbered)
 	{
 		lastRecords.ready = false;
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -847,6 +850,8 @@ namespace
 		lastChange.beforeInLevel = beforeInLevel;
 		lastChange.beforeSelected = beforeSelected;
 		lastChange.after = Current(&afterInLevel);
+		lastChange.windsBefore = windsBefore;
+		lastChange.renumbered = renumbered;
 	}
 
 	// The system's record taken out of the level (Ctrl+Z after the first planet wrote a draft into it): the record the game takes, out of its place,
@@ -903,6 +908,16 @@ namespace
 		return kStatusLetters - strlen("Sky Map: ") - strlen(inLevel ? kSaveWords : kDraftWords);
 	}
 
+	// THE WINDS FOLLOW THEIR BODIES (added 2026-12-14): a removal kept numbers the bodies after it again, so their winds, held by number (star_air.h),
+	// are moved with them. Before, the next body took the removed one's wind, and its own went to the body after it
+	void MoveTheWinds(host::StarEditDone const &done)
+	{
+		if (!done.renumbered.empty())
+		{
+			host::StarAir_RenumberWinds(done.renumbered);
+		}
+	}
+
 	// A CHANGE KEPT where it belongs (star_edit.h): a system the game would read goes into the level; a level with no system keeps a lone star (or a pair)
 	// as the draft; anything else is refused in the game's words. Then the selection, and the status line. True when it was kept (written or held)
 	bool Keep(host::StarEditDone const &done, bool inLevel, host::StarEditHost const &editor)
@@ -935,13 +950,15 @@ namespace
 		bool beforeInLevel = false;
 		StarSystem::System const before = Current(&beforeInLevel);   // for Ctrl+Z (LastChange, above)
 		int const beforeSelected = SelectedBody();
+		host::StarAirWinds const windsBefore = host::StarAir_Winds();   // for Ctrl+Z, as the system before
 
 		// none left: a draft's last star taken out
 		if (done.system.count == 0)
 		{
 			SetDraft(nullptr);
 			DraftOnTheSky(nullptr);
-			RememberTheChange(before, beforeInLevel, beforeSelected);
+			MoveTheWinds(done);
+			RememberTheChange(before, beforeInLevel, beforeSelected, windsBefore, done.renumbered);
 			editor.say("Sky Map: " + StatusSafe(done.words) + "; the level has no star system");
 			return true;
 		}
@@ -955,7 +972,8 @@ namespace
 			SetDraft(&kept);
 			DraftOnTheSky(&kept);
 			host::StarProof_SelectInDraft(done.selected);
-			RememberTheChange(before, beforeInLevel, beforeSelected);
+			MoveTheWinds(done);
+			RememberTheChange(before, beforeInLevel, beforeSelected, windsBefore, done.renumbered);
 			editor.say("Sky Map: " + StatusSafe(done.words) + kDraftWords);
 			return true;
 		}
@@ -979,7 +997,8 @@ namespace
 			editor.levelSwapped();
 		}
 
-		RememberTheChange(before, beforeInLevel, beforeSelected);
+		MoveTheWinds(done);
+		RememberTheChange(before, beforeInLevel, beforeSelected, windsBefore, done.renumbered);
 
 		if (done.selected >= 0)
 		{
@@ -1345,6 +1364,7 @@ host::StarEditDone host::StarEdit_Remove(StarSystem::System const &system, int s
 
 	done.done = true;
 	done.system = made;
+	done.renumbered.assign(newNumber, newNumber + system.count);   // the winds go with their bodies (Keep, MoveTheWinds)
 	done.selected = (after >= 0 && after < made.count) ? after : -1;
 	done.words = NameOf(system, selected) + (moons.empty() ? std::string() : " and its " + std::to_string((long long)moons.size()) + (moons.size() == 1 ? " moon" : " moons")) +
 		" removed" + (done.selected >= 0 ? ", " + NameOf(made, done.selected) + " selected" : std::string());
@@ -1791,7 +1811,10 @@ host::StarEditDone host::StarEdit_SetField(StarSystem::System const &system, int
 	StarSystem::System made = system;
 
 	made.bodies[body].field = on ? 1 : 0;
-	made.bodies[body].fieldStrength = typedWell ? strength : was.fieldStrength;
+	// THE STRENGTH ONLY WITH THE FIELD ON (a fix of 2026-12-14): the form shows a body with no field Earth's 100 in the strength box, and an Ok with the
+	// box off wrote that 100 over the record's own (0 in a record made before the field was), so an Ok that changed nothing else, a wind's, wrote the level
+	// and Exit asked "Save changes?". The box off: the strength is the record's, whatever the box says
+	made.bodies[body].fieldStrength = (on && typedWell) ? strength : was.fieldStrength;
 	done.done = true;
 	done.system = made;
 	done.selected = body;
@@ -1950,6 +1973,27 @@ void host::StarEdit_Keep(StarEditDone const &done, StarEditHost const &editor)
 	Keep(done, inLevel, editor);
 }
 
+namespace
+{
+	// THE WINDS TAKEN BACK WITH A CHANGE (added 2026-12-14): a removal's bodies get their old numbers, so their winds go back with them, and the
+	// removed body gets its own back (star_air.h StarAir_UnnumberWinds). Any other change keeps the numbers of the bodies it had before; one it added
+	// (an Add taken back) is gone, and so is its wind, so a body added later never takes it
+	void WindsTakenBack(LastChange const &last)
+	{
+		std::vector<int> numbers = last.renumbered;
+
+		if (numbers.empty())
+		{
+			for (int body = 0; body < last.before.count && body < StarSystem::kMostBodies; body++)
+			{
+				numbers.push_back(body);
+			}
+		}
+
+		host::StarAir_UnnumberWinds(numbers, last.windsBefore);
+	}
+}
+
 // CTRL+Z (star_edit.h): the last change kept, taken back once, by keeping the system before it again (LastChange, above)
 void host::StarEdit_TakeBack(StarEditHost const &editor)
 {
@@ -1997,6 +2041,7 @@ void host::StarEdit_TakeBack(StarEditHost const &editor)
 			}
 
 			host::StarProof_SelectInDraft(last.beforeSelected);
+			WindsTakenBack(last);
 
 			if (editor.levelSwapped)
 			{
@@ -2021,7 +2066,11 @@ void host::StarEdit_TakeBack(StarEditHost const &editor)
 		done.system = last.before;
 		done.system.systemVersion = last.after.systemVersion;
 		done.selected = last.beforeSelected;
-		Keep(done, inLevelNow, editor);
+
+		if (Keep(done, inLevelNow, editor))
+		{
+			WindsTakenBack(last);
+		}
 	}
 }
 
@@ -2052,12 +2101,13 @@ host::StarEditBefore host::StarEdit_Before()
 
 	before.system = Current(&before.inLevel);
 	before.selected = SelectedBody();
+	before.winds = StarAir_Winds();
 	return before;
 }
 
 void host::StarEdit_Changed(StarEditBefore const &before)
 {
-	RememberTheChange(before.system, before.inLevel, before.selected);
+	RememberTheChange(before.system, before.inLevel, before.selected, before.winds, std::vector<int>());
 }
 
 namespace
@@ -2075,103 +2125,7 @@ namespace
 	// options"), and the heat not on a black hole (always 0: it lights nothing). A row hidden keeps its number and is read as before
 	bool StarRowShown(int type, size_t row)
 	{
-		return (row >= 5 && row <= kBeamRow) ? type == kPulsarType : (row == 1) ? type != kBlackHoleType : true;
-	}
-
-	// THE PACE ROW (added 2026-12-14): how fast the whole system's clock runs, on its FIRST star's form only (one pace for the whole record), after
-	// the beam row. The record keeps the pace as real milliseconds a system hour (star_system.h: 10 to 3,600,000, real time); the form shows it the
-	// way a person reads it, as times real time: 3,600,000 is 1 (one second a second), 60,000 is 60. Typed as a number with at most 2 decimals, 1
-	// to 360,000. An Ok with the row as it was shown keeps the record's own pace exactly (no rewrite of an old record's pace by rounding)
-	long long const kRealHourHundredths = 360000000LL;   // a real hour's milliseconds times 100: a pace's speed, in hundredths of real time
-
-	bool IsFirstStar(StarSystem::System const &system, int body)
-	{
-		std::vector<int> const stars = StarsOf(system);
-
-		return !stars.empty() && stars[0] == body;
-	}
-
-	// the pace as times real time, rounded to the nearest hundredth, its decimals only where it has them: "1", "60", "52941.18"
-	std::string PaceShown(int pace)
-	{
-		if (pace <= 0)
-		{
-			return "0";
-		}
-
-		long long const hundredths = (kRealHourHundredths + pace / 2) / pace;
-		std::string shown = std::to_string(hundredths / 100);
-		long long const part = hundredths % 100;
-
-		if (part != 0)
-		{
-			shown += (part < 10 ? ".0" : ".") + std::to_string(part);
-			shown = (shown.back() == '0') ? shown.substr(0, shown.size() - 1) : shown;
-		}
-
-		return shown;
-	}
-
-	// the pace in words: "real time" (one second a second) or "60 times real time"
-	std::string PaceWords(int pace)
-	{
-		return (pace == StarSystem::kMostPace) ? std::string("real time, 1 second a second") : PaceShown(pace) + " times real time";
-	}
-
-	// THE PACE TYPED (Tao 3, a mapper's typing): digits, then at most 2 decimals after a point, 1 to 360,000 times real time; anything else is refused.
-	// The record's pace is the real milliseconds a system hour that comes nearest, which is always in the reader's 10 to 3,600,000
-	bool ReadPace(std::string const &text, int *pace)
-	{
-		if (text.empty() || text.size() > 9)
-		{
-			return false;
-		}
-
-		long long whole = 0, part = 0;
-		int decimals = -1;   // -1: no point yet
-
-		for (char c : text)
-		{
-			if (c == '.' && decimals < 0)
-			{
-				decimals = 0;
-			}
-			else if (c >= '0' && c <= '9' && decimals < 0)
-			{
-				whole = whole * 10 + (c - '0');
-			}
-			else if (c >= '0' && c <= '9' && decimals < 2)
-			{
-				part = part * 10 + (c - '0');
-				decimals++;
-			}
-			else
-			{
-				return false;
-			}
-		}
-
-		if (decimals == 0 || text[0] == '.')
-		{
-			return false;   // "60." and ".5": a digit on each side of the point
-		}
-
-		long long const hundredths = whole * 100 + (decimals == 1 ? part * 10 : part);
-
-		if (hundredths < 100 || hundredths > kRealHourHundredths / StarSystem::kFewestPace)
-		{
-			return false;
-		}
-
-		long long const made = (kRealHourHundredths + hundredths / 2) / hundredths;
-
-		if (made < StarSystem::kFewestPace || made > StarSystem::kMostPace)
-		{
-			return false;
-		}
-
-		*pace = (int)made;
-		return true;
+		return (row >= 5) ? type == kPulsarType : (row == 1) ? type != kBlackHoleType : true;
 	}
 	int const kStarTypes = StarSystem::kStarKinds + 2;
 	int const kPulsarWidthKm = 20;
@@ -2278,7 +2232,6 @@ namespace
 			}
 
 			said("beam axis tilt ", host::StarHome_DegreesWords(was.axisTilt), host::StarHome_DegreesWords(now.axisTilt), "");
-			said("pace ", PaceWords(before.pace), PaceWords(after.pace), "");   // THE PACE ROW, the system's
 		}
 		else
 		{
@@ -2365,15 +2318,8 @@ std::vector<std::string> host::StarEdit_SettingsLabels(StarSystem::System const 
 
 	if (IsStar(system, body))
 	{
-		std::vector<std::string> labels = { "Width, km", "Heat, kelvin (a black hole: 0)", "Red, 0 to 255", "Green, 0 to 255", "Blue, 0 to 255",
-			"Pulsar: turns a minute, 1 to 120", "Pulsar: beams, 1 on, 0 off", "Pulsar: beam axis tilt, degrees" };
-
-		if (IsFirstStar(system, body))
-		{
-			labels.push_back("Pace, times real time (now " + PaceWords(system.pace) + ")");   // the whole system's (THE PACE ROW)
-		}
-
-		return labels;
+		return { "Width, km", "Heat, kelvin (a black hole: 0)", "Red, 0 to 255", "Green, 0 to 255", "Blue, 0 to 255", "Pulsar: turns a minute, 1 to 120",
+			"Pulsar: beams, 1 on, 0 off", "Pulsar: beam axis tilt, degrees" };
 	}
 
 	return StarEdit_NumberLabels(system, body);
@@ -2582,16 +2528,9 @@ std::vector<std::string> host::StarEdit_SettingsNow(StarSystem::System const &sy
 
 	if (IsStar(system, body))
 	{
-		std::vector<std::string> now = { std::to_string((long long)one.sizeKm), std::to_string((long long)one.heat), std::to_string((long long)one.red),
+		return { std::to_string((long long)one.sizeKm), std::to_string((long long)one.heat), std::to_string((long long)one.red),
 			std::to_string((long long)one.green), std::to_string((long long)one.blue), std::to_string((long long)one.pulseTurns),
 			std::to_string((long long)one.beams), StarHome_DegreesWords(one.axisTilt) };
-
-		if (IsFirstStar(system, body))
-		{
-			now.push_back(PaceShown(system.pace));   // THE PACE ROW
-		}
-
-		return now;
 	}
 
 	return StarEdit_NumbersNow(system, body);
@@ -2724,15 +2663,6 @@ host::StarEditDone host::StarEdit_SetSettings(StarSystem::System const &system, 
 		return done;
 	}
 
-	// THE PACE ROW, the first star's: as it was shown keeps the record's pace exactly; else read, and refused in words
-	int pace = system.pace;
-
-	if (typed.size() > kBeamRow + 1 && typed[kBeamRow + 1] != PaceShown(system.pace) && !ReadPace(typed[kBeamRow + 1], &pace))
-	{
-		done.words = "Pace: times real time, 1 (real time) to 360000, a number with at most 2 decimals (60, 2.5)";
-		return done;
-	}
-
 	StarSystem::System made = system;
 	StarSystem::Body &one = made.bodies[body];
 	int const kind = (type < 0) ? one.kind : (type == kPulsarType) ? StarSystem::kPulsar : (type == kBlackHoleType) ? StarSystem::kBlackHole : StarSystem::kStar;
@@ -2786,7 +2716,6 @@ host::StarEditDone host::StarEdit_SetSettings(StarSystem::System const &system, 
 	one.pulseTurns = (kind == StarSystem::kPulsar) ? numbers[5] : 0;   // only a pulsar's: the reader refuses them on any other kind
 	one.beams = (kind == StarSystem::kPulsar) ? numbers[6] : 0;
 	one.axisTilt = (kind == StarSystem::kPulsar) ? beamLean : one.axisTilt;   // a pulsar's beam axis tilt (added 2026-12-14); any other star's kept
-	made.pace = pace;   // THE PACE ROW: the whole system's
 
 	// A BINARY'S ORBITS ARE KEPT AS THEY ARE: the record's own (a map's pair may be set by hand, its orbits, tilt and turn its maker's). Only refused
 	// when the new widths would have the two stars touch: their middles no farther apart than their half-widths added (a black hole's width is its
@@ -2937,7 +2866,7 @@ namespace
 			wind.most = 4;
 			windLabel.type = host::DialogWidgetType::Label;
 			windLabel.box = { 0xbe, y, 0x140, 0x12 };
-			windLabel.text = "Wind, km/h: its clouds go round (proof, not saved)";
+			windLabel.text = "Wind, km/h: its clouds go round (not saved)";
 			spec.widgets.push_back(wind);
 			spec.widgets.push_back(windLabel);
 			y += 0x18;
@@ -3201,8 +3130,14 @@ namespace
 				}
 
 				// THE PICTURE: the one picked kept by name in the body's record (BY ITS TYPE: its type's, TypePicture). Only a name of the drop-down's
-				// own rows (never typed), checked again by StarEdit_SetPicture and then by the game's reader, as every change
-				if (done.done && pictureSeen && !host::StarEdit_SetPicture(&done.system, body, pictureText.empty() ? TypePicture(done.system, body) : pictureText))
+				// own rows (never typed), checked again by StarEdit_SetPicture and then by the game's reader, as every change.
+				// BY ITS TYPE on a record that keeps no picture yet waits until the rest of the form is done (below): it is the same picture to the game,
+				// so it is written only with some other change, and an Ok that changed nothing else writes nothing
+				bool const typePictureWaits = pictureSeen && pictureText.empty() && nowSystem.bodies[body].picture[0] == 0;
+				std::string const typePicture = typePictureWaits ? TypePicture(done.system, body) : std::string();   // its name taken here, as before
+
+				if (done.done && pictureSeen && !typePictureWaits &&
+					!host::StarEdit_SetPicture(&done.system, body, pictureText.empty() ? TypePicture(done.system, body) : pictureText))
 				{
 					done.done = false;
 					done.words = NameOf(nowSystem, body) + " not changed: that picture's name isn't one the game reads";
@@ -3239,6 +3174,15 @@ namespace
 					done.words = clouding.done ? done.words : NameOf(nowSystem, body) + " not changed: " + clouding.words;
 				}
 
+				// BY ITS TYPE'S NAME, waiting (above), written now when anything else of the record changed (a fix of 2026-12-14: an Ok that changed only
+				// the wind wrote the type's picture name into a record with none, so the level was changed and Exit asked "Save changes?")
+				if (done.done && typePictureWaits && !SameRecord(nowSystem, done.system) &&
+					!host::StarEdit_SetPicture(&done.system, body, typePicture))
+				{
+					done.done = false;
+					done.words = NameOf(nowSystem, body) + " not changed: that picture's name isn't one the game reads";
+				}
+
 				// ITS WIND (a proof, star_air.h): not in the level, so it is set here whatever else the form did; one typed wrong is said and kept as it was
 				std::string windWords;
 
@@ -3254,7 +3198,7 @@ namespace
 					else if (kmh != was)
 					{
 						host::StarAir_SetWind(body, kmh);
-						windWords = "wind " + std::to_string(was) + " to " + std::to_string(kmh) + " km/h (a proof: not saved)";
+						windWords = "wind " + std::to_string(was) + " to " + std::to_string(kmh) + " km/h (not saved)";
 					}
 				}
 

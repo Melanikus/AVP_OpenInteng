@@ -3,6 +3,7 @@
 /Isrc/host /Isrc/ui /Isrc/io /Isrc/model /Iavpx/3dc /Iavpx/3dc/video /Iavpx/3dc/avp /Iavpx/3dc/avp/support /Iavpx/3dc/avp/win95 /Iavpx/3dc/avp/win95/frontend /Iavpx/3dc/avp/win95/gadgets /Iavpx/3dc/include /Iavpx/3dc/win95 /Iavpx/win32
 tests/scenarios/verify_survey_merge_pairs.cpp
 src/host/level_objects.cpp
+src/host/object_key.cpp
 src/host/strategy_lookup.cpp
 src/host/shape_edit.cpp
 src/host/poly_edit.cpp

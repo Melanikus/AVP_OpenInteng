@@ -1,11 +1,13 @@
 // texture_import.cpp: a picture made a texture of the open level, end to end (texture_import.h says the steps and their order). Written 2026-11-23 by
 // Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// Modified 2026-12-14 for the AvP port: a refused import takes back the folders and the file it made (rim_save.h's RimSave_TakeBack).
 #include "texture_import.h"
 
 #include <windows.h>
 
 #include <new>   // std::bad_alloc: out of memory refused, never the editor's end
 
+#include <utility>   // std::move
 #include <vector>
 
 #include "bitmap_add.h"
@@ -28,9 +30,9 @@ namespace host
 
 	namespace
 	{
-		// The steps, as TextureImport_Make says; *saved: the RIM's path once step 7 has made it (so the guard below can take it away again)
+		// The steps, as TextureImport_Make says; *onDisk: what step 7 put on the disk (so the guard below can take it back again)
 		TextureImportResult MakeUnguarded(OpenLevelFile *level, std::string const &levelFile, std::string const &dataFolder, TextureImportChoice const &choice,
-			TextureImportDone *done, std::string *why, std::string *saved);
+			TextureImportDone *done, std::string *why, RimSaveMade *onDisk);
 
 		// A step's words that start "Import texture" (image_import.cpp's own) said in the caller's: "Replace texture: ..."
 		void AsCaller(char const *what, std::string *why)
@@ -175,26 +177,29 @@ namespace host
 	}
 
 	// OUT OF MEMORY anywhere in the import (Dietrich's review of e20ccef6, MUST 1: the editor is 32-bit, 2 GB, and nothing caught it) is a refusal in words, never
-	// the editor's end, as the level open's is (level_file.cpp OpenLevelFile::Open); a RIM this import had made by then is deleted again, and the level is as it
-	// was (it is swapped only in the last step, by ReplaceLevel, which keeps the old level when it can't take the new)
+	// the editor's end, as the level open's is (level_file.cpp OpenLevelFile::Open); what this import had put on the disk by then (the RIM and any folders made
+	// for it, running out inside the save included) is taken back, and the level is as it was (it is swapped only in the last step, by ReplaceLevel, which keeps
+	// the old level when it can't take the new)
 	TextureImportResult TextureImport_Make(OpenLevelFile *level, std::string const &levelFile, std::string const &dataFolder, TextureImportChoice const &choice,
 		TextureImportDone *done, std::string *why)
 	{
-		std::string notSaid, saved;
+		std::string notSaid;
+		RimSaveMade onDisk;   // what this import put on the disk and the level doesn't name yet
 
 		why = why ? why : &notSaid;
 
 		try
 		{
-			return MakeUnguarded(level, levelFile, dataFolder, choice, done, why, &saved);
+			return MakeUnguarded(level, levelFile, dataFolder, choice, done, why, &onDisk);
 		}
 		catch (std::bad_alloc const &)
 		{
-			bool const deleted = saved.empty() || DeleteFileA(saved.c_str()) != 0;
+			bool const gone = RimSave_TakeBack(&onDisk);
 
 			try
 			{
-				*why = std::string("Import texture: there is not the memory to make it, so nothing was imported") + (deleted ? "" : "; the file made for it couldn't be deleted");
+				*why = gone ? "Import texture: there is not the memory to make it, so nothing was imported"
+					: "Import texture: there is not the memory to make it: nothing was imported, but what this made on the disk couldn't all be removed";
 			}
 			catch (std::bad_alloc const &)
 			{
@@ -208,7 +213,7 @@ namespace host
 	namespace
 	{
 	TextureImportResult MakeUnguarded(OpenLevelFile *level, std::string const &levelFile, std::string const &dataFolder, TextureImportChoice const &choice,
-		TextureImportDone *done, std::string *why, std::string *saved)
+		TextureImportDone *done, std::string *why, RimSaveMade *onDisk)
 	{
 		TextureImportDone result;
 
@@ -272,34 +277,39 @@ namespace host
 		// 7. THE FILE (its own words start with "Import texture: "). ALREADY THERE with these very bytes (rim_save.h AlreadyThere: the same picture imported
 		// before, its level left unsaved, so the list lost the entry but the file stayed; the owner's bug on alpha.6, 2026-11-23): taken as it is, and NEVER
 		// deleted below, since this import didn't make it
-		RimSaveResult const savedHow = RimSave_New(dataFolder, result.entry, rim, &result.savedPath, why);
+		// (what it makes is noted in *onDisk as it is made, so a throw from here on, inside the save too, takes it back: TextureImport_Make's guard)
+		RimSaveResult const savedHow = RimSave_New(dataFolder, result.entry, rim, &result.savedPath, why, onDisk);
 
 		if (savedHow != RimSaveResult::Saved && savedHow != RimSaveResult::AlreadyThere)
 		{
+			if (!RimSave_TakeBack(onDisk))
+			{
+				*why += "; what this made on the disk couldn't all be removed";
+			}
+
 			return TextureImportResult::CantSave;
 		}
 
 		result.alreadyThere = savedHow == RimSaveResult::AlreadyThere;
 
-		if (!result.alreadyThere)
-		{
-			*saved = result.savedPath;   // (from here on, a throw takes this file away again: TextureImport_Make's guard; only a file this import made)
-		}
-
 		// 8. THE LEVEL SWAPPED, the game's own loader first
 		if (level->ReplaceLevel(withEntry) != LevelOpenResult::Opened)
 		{
-			// this import's own file, made a moment before by CREATE_NEW: deleted again, so nothing is left half done; a file that was there already stays
-			bool const deleted = !result.alreadyThere && DeleteFileA(result.savedPath.c_str()) != 0;
+			// what this import made, taken back, so nothing is left half done; a file that was there already isn't noted, so it stays
+			bool const gone = RimSave_TakeBack(onDisk);
 
 			return Refuse(TextureImportResult::LevelRefused, "Import texture: the game's own loader wouldn't take the level with the new texture, so the level is as it was" +
-				std::string(result.alreadyThere ? ", and graphics\\" + result.entry + " (there before) is left as it was" : deleted ?
-				", and the file made for it is deleted again" : "; the file made for it couldn't be deleted: graphics\\" + result.entry), why);
+				std::string(result.alreadyThere ? ", and graphics\\" + result.entry + " (there before) is left as it was" : gone ?
+				", and the file made for it is deleted again" : "; what was made for it on the disk couldn't all be removed"), why);
 		}
+
+		// The level names the new file now: it and its folders stay. Nothing from here on asks for memory (the facts are moved, not copied), so nothing can
+		// say "nothing was imported" about a texture the level already has
+		*onDisk = RimSaveMade();
 
 		if (done)
 		{
-			*done = result;
+			*done = std::move(result);
 		}
 
 		return TextureImportResult::Imported;

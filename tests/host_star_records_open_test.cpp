@@ -16,6 +16,7 @@
 
 #include <fstream>
 #include <iterator>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,42 @@
 #include "FastFile.h"
 
 using namespace host;
+
+// Every block asked for with new is counted, and one of them, when a check says which, is refused with bad_alloc, as on a computer with no
+// memory left (level_file_test refuses by size the same way). The blocks come from the process's own heap, and go back to it.
+static long long blocksAsked = 0;
+static long long blockRefused = 0;   // the count's number of the one block to refuse; 0: none
+
+void * operator new(size_t bytes)
+{
+	if (++blocksAsked == blockRefused)
+	{
+		throw std::bad_alloc();
+	}
+
+	void * const block = HeapAlloc(GetProcessHeap(), 0, bytes ? bytes : 1);
+
+	if (!block)
+	{
+		throw std::bad_alloc();
+	}
+
+	return block;
+}
+
+static void GiveBack(void * block) noexcept
+{
+	if (block)
+	{
+		HeapFree(GetProcessHeap(), 0, block);
+	}
+}
+
+void * operator new[](size_t bytes) { return operator new(bytes); }
+void operator delete(void * block) noexcept { GiveBack(block); }
+void operator delete[](void * block) noexcept { GiveBack(block); }
+void operator delete(void * block, size_t) noexcept { GiveBack(block); }
+void operator delete[](void * block, size_t) noexcept { GiveBack(block); }
 
 static int checksDone = 0;
 static int checksFailed = 0;
@@ -299,6 +336,75 @@ int main(int argc, char **argv)
 	      "the editor says it was updated, and that a save keeps it: \"" + words + "\"");
 	Check(VersionOf(held) == StarSystem::kLayout && held.size() == (size_t)StarSystem::BytesFor(system.count),
 	      "the level the editor holds has it in this layout (" + std::to_string(held.size()) + " bytes)");
+
+	// ---- the read is kept while the level stands (AvpxData_Read, added 2026-12-14 for the AvP port): every write is seen by the next read
+	{
+		AvpxBlock first, again, none, back;
+		std::string why;
+		bool const read = opened && AvpxData_Read(&level, &first) == AvpxDataResult::Done && AvpxData_Read(&level, &again) == AvpxDataResult::Done;
+
+		Check(read && !first.records.empty() && again.records.size() == first.records.size() && again.records[0].bytes == first.records[0].bytes,
+		      "read twice with nothing changed: the same records");
+
+		bool const emptied = read && AvpxData_Write(&level, std::vector<AvpxRecord>(), &why) == AvpxDataResult::Done
+			&& AvpxData_Read(&level, &none) == AvpxDataResult::Done;
+
+		Check(emptied && none.records.empty(), "written with no records: the next read has none");
+
+		bool const putBack = emptied && AvpxData_Write(&level, first.records, &why) == AvpxDataResult::Done
+			&& AvpxData_Read(&level, &back) == AvpxDataResult::Done;
+
+		Check(putBack && back.records.size() == first.records.size() && back.records[0].bytes == first.records[0].bytes,
+		      "written again: the next read has them");
+	}
+
+	// ---- the read kept is not kept across a reopen: the same file object opened on another level has Changes() at 0 again, and only the
+	// file's Generation() (a number of its own at each open) tells the two levels apart
+	{
+		OpenLevelFile one;
+		AvpxBlock withSystem, stockOnly;
+		bool const first = one.Open(old.c_str()) == LevelOpenResult::Opened && AvpxData_Read(&one, &withSystem) == AvpxDataResult::Done;
+		bool const second = first && one.Open(levelPath.c_str()) == LevelOpenResult::Opened && AvpxData_Read(&one, &stockOnly) == AvpxDataResult::Done;
+
+		Check(second && withSystem.records.size() == stockOnly.records.size() + 1,
+		      "the same file object opened on another level: the read is that level's (" + std::to_string(withSystem.records.size()) + " records, then " +
+		      std::to_string(stockOnly.records.size()) + ")");
+	}
+
+	// ---- out of memory in the copy that is kept: the answer is still given, whole, and nothing half kept. The last block a fresh read asks
+	// for is in that copy; a fresh read each time, by opening the level again
+	{
+		OpenLevelFile one;
+		AvpxBlock good, refused, after;
+		bool const read = one.Open(old.c_str()) == LevelOpenResult::Opened && AvpxData_Read(&one, &good) == AvpxDataResult::Done
+			&& one.Open(old.c_str()) == LevelOpenResult::Opened;
+		long long const start = blocksAsked;
+		bool const counted = read && AvpxData_Read(&one, &refused) == AvpxDataResult::Done;
+		long long const asked = blocksAsked - start;
+		bool threw = false, answered = false;
+
+		if (counted && one.Open(old.c_str()) == LevelOpenResult::Opened)
+		{
+			refused = AvpxBlock();
+			blockRefused = blocksAsked + asked;
+
+			try
+			{
+				answered = AvpxData_Read(&one, &refused) == AvpxDataResult::Done;
+			}
+			catch (std::bad_alloc const &)
+			{
+				threw = true;
+			}
+
+			blockRefused = 0;
+		}
+
+		Check(!threw && answered && !good.records.empty() && refused.records.size() == good.records.size() && refused.records.back().bytes == good.records.back().bytes,
+		      "no memory for the copy kept: the read still answers, whole (" + std::to_string(asked) + " blocks asked for, the last refused)");
+		Check(answered && AvpxData_Read(&one, &after) == AvpxDataResult::Done && after.records.size() == good.records.size(),
+		      "and the next read makes it again");
+	}
 
 	// ---- not saved: the file is as it was
 	std::vector<char> const after = FileBytes(old);

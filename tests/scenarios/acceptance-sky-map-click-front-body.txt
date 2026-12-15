@@ -11,25 +11,38 @@ pictures on
 state
 click-bar Mode > Sky Map
 expect-screen Sky Map
-camera -6 0 29000 0
-camera-look 0 0
 wait 1500
 key Home
 wait 1500
+# Re-placed for the true scale: the orbit camera goes round THE GIANT (taken from the dot it shares with its moons), 900,000 km off, tilted to
+# a little under the flat of the orbits, and the clock set so THE MOON stands behind the giant (its middle at 508 336, inside the disc at 504 364, 36 wide)
+click-win 503 230 twice
+wait 2000
+sky-distance 3000000
+wait 1500
+click-win 430 308 twice
+wait 2000
+sky-distance 900000
+wait 1500
+drag-win 300 200 300 350 right
+wait 1000
+sky-clock-hundredths -450
+wait 800
 state
-# where each is drawn (body, x, y, half-width): THE GIANT's disc holds THE MOON's middle
-expect-field-has starmarks 2 480 364 190; 3 438 263 17; 4 238 327 81
+expect-field-has starmarks 2 504 364 36; 3 508 336 4; 4 361 345 4
 expect-field-has screentext HOME: THE MOON, behind THE GIANT
 picture 1
-# a click on the giant's face where the moon hides behind it: the giant, the one drawn there
-click-win 438 263
-wait 600
+# a click where the hidden moon is takes the giant, which is drawn there: one click turns the ground view to it (it was on THE RED GIANT)
+expect-field-not-has groundinset aimed THE GIANT
+click-win 508 336
+wait 800
 state
-expect-status THE GIANT selected
+expect-field-has groundinset aimed THE GIANT
+expect-status THE GIANT:
 expect-field starselected 2
-# a click on body 4, beside the giant and farther than it: taken, nothing covers it there
-click-win 200 327
-wait 600
+# and a moon beside the giant, not covered, is still taken
+click-win 361 345 twice
+wait 800
 state
 expect-field starselected 4
 picture 2

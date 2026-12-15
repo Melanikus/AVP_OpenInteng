@@ -15,6 +15,7 @@
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 
 #include "level_file.h"
+#include "object_key.h"       // an object's key: its ID, or the editor's own key when its ID is 0 or another object's too
 
 namespace host
 {
@@ -754,20 +755,9 @@ namespace host
 			return 0;
 		}
 
-		List<Object_Chunk *> objects;
+		// the object the key names (object_key.h): an editor key, the one object it stands for; an ID, the first object with it, as before
+		Object_Chunk *const object = ObjectKey_FindOrFirst(level, objectId);
 
-		level->list_objects(&objects);
-
-		for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
-		{
-			Object_Chunk *const object = each();
-
-			if (object && memcmp(&object->object_data.ID, objectId, 8) == 0)
-			{
-				return object->lookup_single_child("PLOBJLIT");
-			}
-		}
-
-		return 0;
+		return object ? object->lookup_single_child("PLOBJLIT") : 0;
 	}
 }

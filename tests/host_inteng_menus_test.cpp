@@ -127,26 +127,27 @@ static void TestTheScreens()
 		IntengMenu const *const skyMenu = sky.count == 2 ? &sky.menus[0] : nullptr;
 		// no Rain menu (taken out 2026-12-12: the rain is set on Strategy Data's Module flags only, sky_map_screen.h)
 		bool const bar = strcmp(sky.name, "Sky Map") == 0 && sky.count == 2 && strcmp(sky.menus[1].title, "Mode") == 0 && sky.menus[1].count == 1 &&
-			strcmp(sky.menus[1].items[0].name, "Exit") == 0 && sky.menus[1].items[0].work == IntengWork::ExitMode && skyMenu && strcmp(skyMenu->title, "Sky") == 0 && skyMenu->count == 8;
+			strcmp(sky.menus[1].items[0].name, "Exit") == 0 && sky.menus[1].items[0].work == IntengWork::ExitMode && skyMenu && strcmp(skyMenu->title, "Sky") == 0 && skyMenu->count == 9;
 
 		// the one Sky Map (2026-12-08): back to the orbits after the sky window ("Show the level" gone, the word of that day: "We don't need show level
 		// if we have the little right window")
 		// and the home (a proof: star_home.h): Set home here, Where on home...
 		// no "This star is the pulsar" (taken out 2026-12-14: a star's type in the settings form makes it a pulsar)
 		// and the level's clock started where it reads (added 2026-12-12: star_home.h StarClock_SetStart)
-		bool items = skyMenu && skyMenu->count == 8;
-		char const *const skyNames[] = { "Sun, air and day (AvPx)...", "Show the orbits", "Set home here", "Where on home...", "Start the level's clock here",
-		                                 "Lighting: as before (unlit)", "Lighting: AvPx, all lit", "Lighting: AvPx, marks unlit" };
-		int32_t const skyCommands[] = { 0x734a, 0x734c, 0x734d, 0x734e, 0x7350, 0x7347, 0x7348, 0x7349 };
+		// and the system's pace (added 2026-12-14: star_home.h StarPace_Set)
+		bool items = skyMenu && skyMenu->count == 9;
+		char const *const skyNames[] = { "Sun, air and day (AvPx)...", "Show the orbits", "Set home here", "Where on home...", "Start the level's clock here", "Pace of the system...",
+		                                 "Lighting: as before (level unlit)", "Lighting: AvPx, all lit", "Lighting: AvPx, marks unlit" };
+		int32_t const skyCommands[] = { 0x734a, 0x734c, 0x734d, 0x734e, 0x7350, 0x7351, 0x7347, 0x7348, 0x7349 };
 
-		for (size_t i = 0; items && i < 8; i++)
+		for (size_t i = 0; items && i < 9; i++)
 		{
 			items = strcmp(skyMenu->items[i].name, skyNames[i]) == 0 && skyMenu->items[i].command == skyCommands[i] && skyMenu->items[i].work == IntengWork::SkyMap;
 		}
 		IntengItem const *const entry = ItemNamed(0, "Sky Map");
 
 		Check(bar, "the last screen is Sky Map, its bar Sky and Mode > Exit, nothing else (no Rain menu)");
-		Check(items, "its Sky menu: the sky window (0x734a), Show the orbits (0x734c; no Show the level), Set home here and Where on home... (0x734d, 0x734e; no This star is the pulsar), Start the level's clock here (0x7350), then Lighting as before, all lit and marks unlit, "
+		Check(items, "its Sky menu: the sky window (0x734a), Show the orbits (0x734c; no Show the level), Set home here and Where on home... (0x734d, 0x734e; no This star is the pulsar), Start the level's clock here (0x7350), Pace of the system... (0x7351), then Lighting as before, all lit and marks unlit, "
 			"Strategy Data's own commands (0x7347 to 0x7349)");
 		Check(entry != nullptr && entry->work == IntengWork::SkyMapEnter && entry->action == 0x1ff08, "and the hub has Mode > Sky Map, ours (0x1ff08), which enters it");
 	}

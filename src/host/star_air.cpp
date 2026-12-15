@@ -176,3 +176,70 @@ void host::StarAir_SetWind(int body, int kmh)
 		windSet[body] = true;
 	}
 }
+
+void host::StarAir_ForgetWinds()
+{
+	for (int body = 0; body < StarSystem::kMostBodies; body++)
+	{
+		windOf[body] = 0;
+		windSet[body] = false;
+	}
+}
+
+host::StarAirWinds host::StarAir_Winds()
+{
+	StarAirWinds winds;
+
+	for (int body = 0; body < StarSystem::kMostBodies; body++)
+	{
+		winds.kmh[body] = windOf[body];
+		winds.set[body] = windSet[body];
+	}
+
+	return winds;
+}
+
+void host::StarAir_PutWinds(StarAirWinds const &winds)
+{
+	for (int body = 0; body < StarSystem::kMostBodies; body++)
+	{
+		windOf[body] = winds.kmh[body];
+		windSet[body] = winds.set[body];
+	}
+}
+
+void host::StarAir_RenumberWinds(std::vector<int> const &newNumber)
+{
+	StarAirWinds const old = StarAir_Winds();
+	StarAirWinds made;   // nothing set: a number no body takes keeps none
+
+	for (size_t body = 0; body < newNumber.size() && body < (size_t)StarSystem::kMostBodies; body++)
+	{
+		int const now = newNumber[body];
+
+		if (now >= 0 && now < StarSystem::kMostBodies)
+		{
+			made.kmh[now] = old.kmh[body];
+			made.set[now] = old.set[body];
+		}
+	}
+
+	StarAir_PutWinds(made);
+}
+
+void host::StarAir_UnnumberWinds(std::vector<int> const &newNumber, StarAirWinds const &before)
+{
+	StarAirWinds const now = StarAir_Winds();
+	StarAirWinds made;   // nothing set past newNumber's end
+
+	for (size_t body = 0; body < newNumber.size() && body < (size_t)StarSystem::kMostBodies; body++)
+	{
+		int const after = newNumber[body];
+		bool const kept = after >= 0 && after < StarSystem::kMostBodies;
+
+		made.kmh[body] = kept ? now.kmh[after] : before.kmh[body];
+		made.set[body] = kept ? now.set[after] : before.set[body];
+	}
+
+	StarAir_PutWinds(made);
+}

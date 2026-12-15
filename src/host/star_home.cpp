@@ -466,6 +466,69 @@ bool host::StarClock_SetStart(OpenLevelFile *open, int64_t hundredths, std::stri
 	return true;
 }
 
+bool host::StarPace_Get(OpenLevelFile *open, int *pace, std::string *words)
+{
+	AvpxBlock block;
+	size_t at = 0;
+	StarSystem::System now = {};
+	std::string why;
+
+	if (!TheRecord(open, &block, &at, &now, &why))
+	{
+		*words = "Sky Map: no pace: " + StatusSafe(why);
+		return false;
+	}
+
+	*pace = now.pace;
+	return true;
+}
+
+bool host::StarPace_Set(OpenLevelFile *open, int pace, std::string *words)
+{
+	AvpxBlock block;
+	size_t at = 0;
+	StarSystem::System before = {};
+	std::string why;
+
+	if (!TheRecord(open, &block, &at, &before, &why))
+	{
+		*words = "Sky Map: the pace isn't set: " + StatusSafe(why);
+		return false;
+	}
+
+	std::vector<AvpxRecord> records = block.records;
+	StarSystem::System after = {};
+
+	if (!StarPace_Put(&records[at].bytes, pace, &after, &why))
+	{
+		*words = "Sky Map: the pace isn't set: " + StatusSafe(why);
+		return false;
+	}
+
+	// the game's clock as it is now, read BEFORE the write, then made again at the new pace so it stays at the same system hour: its whole
+	// hundredths (at most the reader's kMostHundredths, so times any pace stays under 2^53) and the part of one left
+	int64_t const clock = SunLight_SystemClockNow();
+	bool const held = SunLight_SystemClockHeld();
+	int64_t const oldPace = (before.pace > 0) ? before.pace : 1;
+	int64_t hundredths = (clock > 0) ? clock / oldPace : 0;
+	int64_t const left = (clock > 0) ? clock % oldPace : 0;
+
+	hundredths = (hundredths > (int64_t)StarSystem::kMostHundredths) ? (int64_t)StarSystem::kMostHundredths : hundredths;
+
+	if (AvpxData_Write(open, records, &why) != AvpxDataResult::Done)
+	{
+		*words = "Sky Map: the pace isn't set: the level wasn't changed: " + StatusSafe(why);
+		return false;
+	}
+
+	SunLight_SetSystem(&after);
+	SunLight_SystemClockSet(hundredths * (int64_t)after.pace + left * (int64_t)after.pace / oldPace);
+	SunLight_SystemClockHold(held);
+
+	*words = "Sky Map: the system's pace is " + StarPace_Words(after.pace) + " (it was " + StarPace_Words(before.pace) + "); save with Mode > Exit, Yes";
+	return true;
+}
+
 std::string host::StarRecords_UpdateAtOpen(OpenLevelFile *open)
 {
 	AvpxBlock block;

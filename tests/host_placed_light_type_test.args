@@ -54,3 +54,4 @@ avpx/3dc/win95/our_mem.cpp
 src/host/simple_object_edit.cpp
 src/host/shape_chooser.cpp
 src/host/strategy_lookup.cpp
+src/host/object_key.cpp

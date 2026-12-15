@@ -257,9 +257,9 @@ static void BinarySwitchRecord()
 	      record.list[(size_t)target].capacity >= 17,
 	      "its target is a Text that says none for an object of 0 and 0");
 	Field const *const targetField = FieldOf(bin, "Target");
-	Check(targetField && SetFieldObject(*bin, *targetField, bytes.data(), bytes.size(), 7, 0xABCDEF01u) &&
+	Check(targetField && SetFieldObject(*bin, *targetField, bytes.data(), bytes.size(), 7, 0x00CDEF01u) &&
 	      BuildStrategyRecord(bytes.data(), bytes.size(), &record, &why) && Place(record, "Switch's target") >= 0 &&
-	      TextOf(record, Place(record, "Switch's target")) == "00000007:ABCDEF01",
+	      TextOf(record, Place(record, "Switch's target")) == "00000007:00CDEF01",
 	      "and its two halves in hex, first, then second, once it has an object");
 	Check(PanelAccepts(record) && record.list[(size_t)Place(record, "Switch's target")].capacity >= TextOf(record, Place(record, "Switch's target")).size(),
 	      "which fits the Text's capacity, so the panel accepts it");

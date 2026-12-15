@@ -112,8 +112,9 @@ namespace host
 	bool StrategyView_StoredLinks(int32_t kind, std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> *links);
 
 	// The payload with its Links list replaced by links (S-K61-3: FUN_0052dc90 writes the list it makes into the switch, NumLinks then the IDs); the bytes before the list and after the old one
-	// kept. False (out untouched) when StrategyView_StoredLinks can't read the old list
-	bool StrategyView_WithLinks(int32_t kind, std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &links, std::vector<uint8_t> *out);
+	// kept. False (out untouched) when StrategyView_StoredLinks can't read the old list, or when an ID of links is an editor key (object_key.h: never written into a file; *why, when
+	// given, says so: kObjectKeyNotInAFile). Every writer of IDs below refuses an editor key the same way (added 2026-12-14 for the AvP port)
+	bool StrategyView_WithLinks(int32_t kind, std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> const &links, std::vector<uint8_t> *out, char const **why = nullptr);
 
 	// What the end of an object pick does (S-KC-5 and each kind's pick row, reassess/strategy-data-kinds.md)
 	enum StrategyPickRow
@@ -158,7 +159,7 @@ namespace host
 	bool StrategyView_TrackEffects(std::vector<uint8_t> const &payload, std::vector<TrackEffect> *effects);
 
 	// The payload with these effects in place of its own, the words after them as they were
-	bool StrategyView_TrackWith(std::vector<uint8_t> const &payload, std::vector<TrackEffect> const &effects, std::vector<uint8_t> *out);
+	bool StrategyView_TrackWith(std::vector<uint8_t> const &payload, std::vector<TrackEffect> const &effects, std::vector<uint8_t> *out, char const **why = nullptr);
 
 	// A Mission Objective's alteration targets (S-K70-1): each entry's ID and word (bit 1 make visible, bit 2 make possible), read with the bytes' bounds checked; false when the list does not fit
 	struct MissionTarget
@@ -171,7 +172,7 @@ namespace host
 
 	// The Mission Objective's payload with these alteration targets in place of its own: the count at +40, then 12 bytes each (the target's ID, its word), then the
 	// request targets and the rest as they were. False, and nothing written, when the old list doesn't fit its bytes or the new one has more than 4096 entries
-	bool StrategyView_WithMissionTargets(std::vector<uint8_t> const &payload, std::vector<MissionTarget> const &targets, std::vector<uint8_t> *out);
+	bool StrategyView_WithMissionTargets(std::vector<uint8_t> const &payload, std::vector<MissionTarget> const &targets, std::vector<uint8_t> *out, char const **why = nullptr);
 
 	// A Multiple Target / Area Switch's targets (66 / 68: the count at payload 36, 12 bytes each from 40, an object and its request); false, and none, for a count the bytes do not hold
 	struct MultiTarget
@@ -187,13 +188,19 @@ namespace host
 	bool StrategyView_MultiTargetAt(std::vector<uint8_t> const &payload, int32_t page, int32_t y, size_t *index);
 
 	// The payload with its targets replaced (the count and the list), the links, pad and flags after them as they were; false (and *out untouched) when the payload's list can't be read
-	bool StrategyView_MultiWith(std::vector<uint8_t> const &payload, std::vector<MultiTarget> const &targets, std::vector<uint8_t> *out);
+	bool StrategyView_MultiWith(std::vector<uint8_t> const &payload, std::vector<MultiTarget> const &targets, std::vector<uint8_t> *out, char const **why = nullptr);
 
 	// The alteration row under the pointer's y (from the window's top; S-K70-7, -8): its index, or false when y is not on one
 	bool StrategyView_MissionTargetAt(std::vector<uint8_t> const &payload, int32_t y, size_t *index);
 
 	// The Lift's positions (the IDs of the list after NumAssocLifts), read with the bytes' bounds checked
 	bool StrategyView_LiftPositions(std::vector<uint8_t> const &payload, std::vector<std::array<uint8_t, 8>> *ids);
+
+	// The Lift's payload with these positions in place of its own: its first 24 bytes, the count at +20, the IDs, then the bytes from tail (where its own list ends; the
+	// caller read it with the lift's other lists checked, strategy_screen.cpp LiftPartsOf) as they were. False, and *out untouched, for a tail the payload doesn't hold,
+	// more than 4096 positions, or an editor key among them (as StrategyView_WithLinks). (Moved here 2026-12-14 for the AvP port, so a unit holds it to that.)
+	bool StrategyView_LiftWith(std::vector<uint8_t> const &payload, size_t tail, std::vector<std::array<uint8_t, 8>> const &positions, std::vector<uint8_t> *out,
+	                           char const **why = nullptr);
 
 	// What a view does the moment it is entered (FUN_...+0x14 is called, then it draws): the numbers it writes into the strategy first (a door's two times of 0 become 1.0 and 0.5 seconds). field / value pairs, none for most.
 	struct StrategyViewFix

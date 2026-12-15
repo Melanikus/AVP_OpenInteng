@@ -287,6 +287,8 @@ void host::StarOrbit_Draw(StarSystem::System const &system, int64_t clock, StarO
 			continue;
 		}
 
+		StarSystem::Way closestAt = { 0.0, 0.0, 0.0 }, farthestAt = { 0.0, 0.0, 0.0 };   // the grey marks' places, for their labels
+
 		if (body.closest > 0)
 		{
 			StarSystem::Orbit const orbit = StarSystem::OrbitOf(body);
@@ -312,8 +314,10 @@ void host::StarOrbit_Draw(StarSystem::System const &system, int64_t clock, StarO
 			AddLine(lines, rising, StarSystem::Plus(rising, StarSystem::Times(square, orbit.a * s * 0.08)), kNodeColour);
 
 			// the closest and the farthest points
-			AddCross(lines, StarSystem::Plus(drawnFrom, StarSystem::Times(StarSystem::OnOrbit(orbit, 0.0), s)), orbit.a * s * 0.03);
-			AddCross(lines, StarSystem::Plus(drawnFrom, StarSystem::Times(StarSystem::OnOrbit(orbit, kPi), s)), orbit.a * s * 0.03);
+			closestAt = StarSystem::Plus(drawnFrom, StarSystem::Times(StarSystem::OnOrbit(orbit, 0.0), s));
+			farthestAt = StarSystem::Plus(drawnFrom, StarSystem::Times(StarSystem::OnOrbit(orbit, kPi), s));
+			AddCross(lines, closestAt, orbit.a * s * 0.03);
+			AddCross(lines, farthestAt, orbit.a * s * 0.03);
 		}
 
 		int32_t at[3];
@@ -339,6 +343,14 @@ void host::StarOrbit_Draw(StarSystem::System const &system, int64_t clock, StarO
 			mark.body = k;
 			memcpy(mark.at, at, sizeof(mark.at));
 			mark.half = drawnHalf;
+			mark.apses = body.closest > 0;
+
+			if (mark.apses)
+			{
+				StarOrbit_ToWorld(closestAt, mark.periapsis);
+				StarOrbit_ToWorld(farthestAt, mark.apoapsis);
+			}
+
 			marks->push_back(mark);
 		}
 	}

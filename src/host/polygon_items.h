@@ -56,5 +56,6 @@ namespace host
 	// The object of the level file that a module of the game is. The game keeps the object's name (MODULE.name) and its world place (MODULE.m_world, the file place times the level's scale),
 	// but names repeat (two rooms called the same), so: the non-placed object with that name whose place gives that world place wins; failing that, a name that only ONE non-placed object has
 	// is taken whatever its place. A placed object (a door) is never a module (projload.cpp makes a module of every object without OBJECT_FLAG_PLACED_OBJECT). False when none is chosen.
+	// id gets the object's KEY (object_key.h): its ID, or the editor's own key when its ID is 0 or another object's too.
 	bool PolygonItems_ModuleObject(File_Chunk *level, char const *name, int32_t const world[3], double scale, uint8_t id[8]);
 }

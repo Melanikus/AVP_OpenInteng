@@ -784,7 +784,7 @@ void RunPathPrompt(int32_t kind, std::string const &typed)
 
 		if (WriteTheWorkingPath())
 		{
-			pathWords = "Path :" + std::to_string(pathNumber) + " is deleted from the level (kept in the editor's bytes until Save a copy)";
+			pathWords = "Path :" + std::to_string(pathNumber) + " is deleted from the level (kept in the editor's bytes until Mode > Exit)";
 			statusWords = pathWords.c_str();
 		}
 

@@ -110,6 +110,10 @@
       <LinkTimeCodeGeneration>UseLinkTimeCodeGeneration</LinkTimeCodeGeneration>
       <RandomizedBaseAddress>true</RandomizedBaseAddress>
       <DataExecutionPrevention>true</DataExecutionPrevention>
+      <!-- LargeAddressAware (added 2026-12-12 for the AvP port): on 64-bit Windows this 32-bit program may use 4 GB of addresses, not 2 GB, so
+           a big level, with its pictures and sounds, has twice the room before memory runs out. An address from 2 GB up is below 0 when read as a
+           signed int, so code must never keep an address in an int, or compare two addresses as ints. -->
+      <LargeAddressAware>true</LargeAddressAware>
       <TargetMachine>MachineX86</TargetMachine>
     </Link>
   </ItemDefinitionGroup>
@@ -548,6 +552,11 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <!-- The out-of-memory guard at the editor's ways in: refuse when proven, else close on purpose (oom_guard.h); only editor_main uses it -->
+    <ClCompile Include="..\..\src\host\oom_guard.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <!-- The editor opened at a place: <level> -at x y z turn look [screen], -shot <png> (open_at.h); only editor_main uses it -->
     <ClCompile Include="..\..\src\host\open_at.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>
@@ -654,6 +663,11 @@
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\src\host\level_objects.cpp">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <!-- An object's key: its ID, or the editor's own key when its ID is 0 or another object's too (object_key.h, 2026-12-14) -->
+    <ClCompile Include="..\..\src\host\object_key.cpp">
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
@@ -1793,7 +1807,7 @@
     </ClCompile>
     <ClCompile Include="..\..\src\host\pick_game.cpp">
       <LanguageStandard>stdcpp17</LanguageStandard>
-      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="..\..\avpx\3dc\avp\hudson_vision.cpp" />
     <ClCompile Include="..\..\avpx\3dc\avp\ai_sight.cpp" />

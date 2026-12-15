@@ -15,8 +15,10 @@
 // READ BACK: the bytes are flushed to the disk and the file closed, then read again by its name through the editor's one reader for a file someone could have
 // touched (VideoImport_ReadPlainFile: no link, plain folders) and compared byte for byte; the save counts only when the file the game will open holds exactly
 // what was written. A file this call made and couldn't finish writing is deleted through the very handle that made it (so nothing else can be deleted in its
-// place). One that reads back wrong is left where it is and named: once closed it may no longer be this call's to delete. The game's own loader reads the new
-// file in step 8, when Texture Map shows it.
+// place). One that reads back as something else is left where it is and named: once closed it may no longer be this call's to delete. One that can't be
+// read back at all (no memory, another program holding it, a disk error) is also left by a caller that didn't ask what was made; a caller that did
+// (RimSaveMade, below) takes it back. The game's own loader reads the new file in step 8, when Texture Map shows it.
+// Modified 2026-12-14 for the AvP port: a caller can be told what a call made on the disk (RimSaveMade), to take it back when its change is refused.
 #pragma once
 
 #include <stdint.h>
@@ -51,13 +53,32 @@ namespace host
 	// left. It always passes RimSave_EntryName with a plain level name
 	std::string RimSave_SuggestedName(std::string const &pictureFile);
 
+	// WHAT ONE CALL OF RimSave_New PUT ON THE DISK. Each thing is noted the moment it is made, so that a caller whose change is then refused (running out
+	// of memory included) can take back exactly that and nothing that was there before. The buffers are its own, so noting them asks for no memory; 260
+	// letters is Windows' MAX_PATH, and a longer path is refused before anything is made.
+	struct RimSaveMade
+	{
+		wchar_t file[260] = {};     // the new file, only one this call made (empty: none, or one that may no longer be this call's to delete)
+		char folders[3][260] = {};  // graphics, graphics\Custom and the level's folder, the outer one first, only those this call made
+		int folderCount = 0;
+		bool leftBehind = false;    // something the call made is still there (left on purpose, or a removal failed). Never set back
+	};
+
+	// Takes back what a call made: the file first, then the folders, the inner one first, each only when it is empty (Windows removes no folder that holds
+	// anything). Only what the call made itself is noted, so nothing that was there before is named. It asks for no memory. False when something the
+	// call made is still there, and it stays false however often it is asked
+	bool RimSave_TakeBack(RimSaveMade *made);
+
 	// bytes (a RIM: rim_write.h's) saved as dataFolder\graphics\<entry>, entry as RimSave_EntryName gives it (held to the same shape again here; the ending's
 	// capitals aside). Saved, with the whole path in *savedPath; else why not in *why (for the status line) and *savedPath empty, nothing written over, and no
 	// half-written file left behind (NotReadBack's file names itself in *why: see READ BACK). A file already there that holds exactly these bytes is AlreadyThere,
 	// with its path in *savedPath (the owner's bug on alpha.6, 2026-11-23: an import made, the mode left unsaved, the same picture dropped again: the level's
 	// list had lost the entry, but the file was still there and every new import of it was refused); one with other bytes is still NameTaken. The caller may
 	// delete only a file that is Saved, never one AlreadyThere (it isn't this call's)
-	RimSaveResult RimSave_New(std::string const &dataFolder, std::string const &entry, std::vector<uint8_t> const &bytes, std::string *savedPath, std::string *why);
+	// made, when given, is filled with what this call made as it goes. A file that couldn't be read back at all stays in made->file for the caller to take
+	// back (its words then don't say it is left there); one that reads back as something else is left, and taken out of made->file.
+	RimSaveResult RimSave_New(std::string const &dataFolder, std::string const &entry, std::vector<uint8_t> const &bytes, std::string *savedPath, std::string *why,
+		RimSaveMade *made = nullptr);
 
 	char const *RimSaveResultWords(RimSaveResult result);
 }

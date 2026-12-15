@@ -4,6 +4,7 @@
 # its star's side, its air set in its settings form: TIO2-ZNO, the game's most hazy air (its shadeMore 0.55), DUST (0.35), and EARTH, a clear
 # air (0): a halo for the first two only. Then its wind, at the same clock: 0, then 2000 km/h, so only its clouds move between the two
 # pictures; a wind typed wrong is refused. Last, the clock played about three seconds (P, then O), for a wide look at where the bodies went.
+# changes-data
 make-level node -e "const fs=require('fs'),p=require('path');fs.cpSync(process.argv[2],p.join(process.argv[1],'graphics','AvPx','planets'),{recursive:true})" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/planet-pictures-512
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
@@ -33,6 +34,7 @@ click-popup 4
 wait 400
 state
 expect-dialog Sky Map: THE INNER MOON's settings
+expect-field-has dialoglabels Wind, km/h: its clouds go round (not saved)
 click-combo 2
 wait 300
 click-combo-row TIO2-ZNO
@@ -91,7 +93,7 @@ form-field 9 0
 click-button Ok
 wait 900
 state
-expect-status THE INNER MOON: wind 150 to 0 km/h
+expect-status THE INNER MOON: wind 150 to 0 km/h (not saved)
 wait 1500
 state
 picture 4

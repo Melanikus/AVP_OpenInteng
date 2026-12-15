@@ -1,0 +1,102 @@
+# ACCEPTANCE (red first, 2026-12-14): A WIND GOES WITH ITS BODY WHEN A BODY BEFORE IT IS REMOVED, AND BACK WITH CTRL+Z. The winds are held by body number
+# (star_air.h); Remove numbers the bodies after the removed one again, so their winds are moved with them (star_air.h StarAir_RenumberWinds), and Ctrl+Z gives
+# them their old numbers back (StarAir_UnnumberWinds). On a copy of the saved Sulaco (two stars, PLANET 3): a planet added (PLANET 4, body 3), a moon added
+# round PLANET 3 (MOON 5, body 4), the moon's wind set 150 to 0, PLANET 4 removed (the moon is body 3 now): the moon's wind is still 0, so 0 typed again
+# changes nothing. Then Ctrl+Z: PLANET 4 is back as body 3, selected, with its own wind, the default 150, so 150 typed changes nothing.
+# RED on e40dbc494 (exe-cache/e40dbc49.exe): after the removal the moon's form showed 150 (PLANET 4's) and 0 typed said "wind 150 to 0 km/h"; after Ctrl+Z,
+# PLANET 4 had the 0 typed then.
+make-level node -e "const fs=require('fs'),p=require('path');const [d,from]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'openwith'),{recursive:true});fs.copyFileSync(from,p.join(d,'openwith','Sulaco.rif'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/Sulaco.rif
+level {datadir}/openwith/Sulaco.rif
+start-args {datadir}/openwith/Sulaco.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+# PLANET 3 selected; a planet added (PLANET 4, body 3)
+click-mark 2 twice
+wait 1500
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+state
+expect-status PLANET 4 added
+# PLANET 3 selected again (the camera went round the new planet: out far enough to see both), a moon added round it (MOON 5, body 4)
+sky-distance 600000000
+wait 1500
+click-mark 2 twice
+wait 1500
+state
+expect-status PLANET 3 selected
+click-win 950 100 right
+wait 300
+click-popup 3
+wait 900
+state
+expect-status MOON 5 added round PLANET 3
+# the moon's wind: the default 150, set to 0
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 5's settings
+form-field 9 0
+click-button Ok
+wait 900
+state
+expect-status MOON 5: wind 150 to 0 km/h
+# PLANET 4 removed: the moon is body 3 now
+sky-distance 600000000
+wait 1500
+click-mark 3 twice
+wait 1500
+state
+expect-status PLANET 4 selected
+click-win 950 100 right
+wait 300
+click-popup 5
+wait 900
+state
+expect-status PLANET 4 removed
+expect-field-has starproof 4 bodies
+# the moon (body 3) selected, its form: 0 typed again changes nothing, as its wind went with it
+sky-distance 3000000
+wait 1500
+click-mark 3 twice
+wait 1500
+state
+expect-status MOON 5 selected
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: MOON 5's settings
+picture 1
+form-field 9 0
+click-button Ok
+wait 900
+state
+expect-status MOON 5 not changed: nothing was changed
+expect-status-not wind 150 to 0
+# Ctrl+Z: the removal taken back; PLANET 4 is back, selected, with its own wind (the default): 150 typed changes nothing
+chord Ctrl Z
+wait 900
+state
+expect-status the last change taken back
+expect-field-has starproof 5 bodies
+click-win 950 100 right
+wait 300
+click-popup 4
+wait 400
+state
+expect-dialog Sky Map: PLANET 4's settings
+form-field 9 150
+click-button Ok
+wait 900
+state
+expect-status PLANET 4 not changed: nothing was changed

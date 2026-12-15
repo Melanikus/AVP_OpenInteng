@@ -1,0 +1,17 @@
+# PROOF (2026-12-14): THE STAR SYSTEM CHECKER READS HIS SAVED SULACO. His saves are packed (REBCRIF1), and Rebellion's own Sulaco holds one chunk whose
+# name isn't letters (28 00 00 00 00 00 00 00, 140 bytes): verify_star_system unpacked the file with the game's own unpacker, then refused it, as its
+# walk asked every chunk's name to be letters ("REBINFF2's chunks fill it exactly" failed). The game reads any 8 bytes as a name (avpx win95/chunk.cpp,
+# Miscellaneous_Chunk); the walk now does too, its sizes still checked against what is left before any is used (Tao 3).
+# On READ-ONLY copies of his files, taken 2026-12-14 (never his own): his game's avp_rifs/Sulaco.RIF (MD5 328a9b6b, packed) and his editor's
+# OpenedByEditor/Sulaco.rif (MD5 dce8a596, packed), and his 13:00 save (sha256 04ab75f0, not packed): each read to its star system, pace 60000 (a system
+# hour a real minute).
+# RED on the dev head's checker: all three refused at the chunk walk. GREEN on the fix.
+# changes-data
+#ini ShapeFolder={datadir}/shape_rifs
+make-level node -e "const fs=require('fs'),p=require('path');const [d,s]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'shape_rifs'),{recursive:true});fs.copyFileSync(p.join(s,'Sulaco.rif'),p.join(d,'shape_rifs','Sulaco.rif'));fs.mkdirSync(p.join(d,'graphics','Custom','Sulaco'),{recursive:true});fs.copyFileSync(p.join(s,'graphics','Custom','Sulaco','Sulaco.RIM'),p.join(d,'graphics','Custom','Sulaco','Sulaco.RIM'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/shapes-sulaco
+start-args sulaco -at 0 0 0 0 0
+wait 1500
+state
+verify verify_star_system.exe C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/his-Sulaco-RIF-328a9b6b.rif pace=60000
+verify verify_star_system.exe C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/his-OpenedByEditor-Sulaco.rif pace=60000
+verify verify_star_system.exe C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/Sulaco.rif pace=60000

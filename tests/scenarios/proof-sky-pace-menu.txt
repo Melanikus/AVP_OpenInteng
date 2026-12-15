@@ -1,0 +1,54 @@
+# PROOF (2026-12-14): THE SYSTEM'S PACE IN SKY MAP'S TOP MENU, Sky > Pace of the system..., with no body selected. Asked that day, relayed: "pace
+# should be in the top menu for the whole system, not having to select some star". The pace (how fast the system's clock runs: real milliseconds a
+# system hour in the record, star_system.h) is shown and typed as times real time: 1 is real time, one second a second; 60000 is 60.
+# On a copy of the saved Sulaco (its system's pace 60000): nothing selected, the menu's form reads 60; 1 typed, Ok says the change; Mode > Exit,
+# Yes saves it; the level opened again from the saved file, the form reads 1, and its Cancel says real time (only a pace of exactly 3600000 is
+# said so).
+# RED on the dev head (no such menu item). GREEN on the fix.
+# changes-data
+make-level node -e "const fs=require('fs'),p=require('path');const [d,from]=[process.argv[1],process.argv[2]];fs.mkdirSync(p.join(d,'openwith'),{recursive:true});fs.copyFileSync(from,p.join(d,'openwith','Sulaco.rif'))" {datadir} C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-pace-map/Sulaco.rif
+level {datadir}/openwith/Sulaco.rif
+start-args {datadir}/openwith/Sulaco.rif
+pictures on
+resize-win 1800 720
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+state
+expect-field starselected -1
+# the menu, nothing selected: the pace as the record has it
+click-bar Sky > Pace of the system...
+wait 400
+state
+expect-dialog Sky Map: the system's pace
+expect-dialog-kind text
+expect-dialog-text 60
+key Back
+key Back
+type 1
+click-button Ok
+wait 1500
+state
+expect-no-dialog
+expect-status the system's pace is real time, 1 second a second (it was 60 times real time)
+# saved, and read again from the saved file
+click-bar Mode > Exit
+wait 1500
+expect-dialog Save changes?
+click-button Yes
+wait 4000
+reopen-level
+wait 1500
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+click-bar Sky > Pace of the system...
+wait 400
+state
+expect-dialog Sky Map: the system's pace
+expect-dialog-text 1
+click-button Cancel
+wait 600
+state
+expect-status the system's pace: nothing changed (real time, 1 second a second)

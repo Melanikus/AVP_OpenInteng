@@ -1,0 +1,192 @@
+# PROOF (2026-12-14): A SHIP WHOSE RECORD'S HOME BODY HAS A LATTICE AIR SEES ITS STAR WITH NO LATTICE ROUND IT AND NO CARGO IN THE SKY. The AvPx
+# campaign is lattice-shielded worlds, so a ship orbiting one is the practical case. With a ship as the home the game keeps the star system record's
+# own home body (for stock AvP), and its air is still the air in use (SunLight_SetSystem: homeAir): the lattice's thickness and what its cargo does
+# besides its colour (iridescence, sparkle, the colour changing across the sky) were still given to the star's sky look, though a ship has no air
+# round it ("From a ship there is no ground and no air"). The state line's starlook (avpx SunLight_StarLookWords) gives the numbers the last frame
+# gave the sun pass.
+# The level is the one the ship scenes use (the Als-dm map, kept under editor-scene-maps; not in the repository), with the ship the home from the start.
+# PLANET 3 (the rock giant) is given the air C60-FULLERENE, a lattice whose cargo has iridescence, and made the home: the CONTROL, the star seen
+# from a world under that lattice has a thickness and an iridescence, so a probe that always reads 0 would be seen. Then the home goes back on the
+# ship: all four numbers 0.
+# RED on the build with the probe and without the fix: the ship's four numbers are the lattice's (thickness not 0, iridescence not 0).
+make-level make_ship_level.exe {datadir}/avp_rifs/ShipLattice.rif C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif 1 home
+level {datadir}/avp_rifs/ShipLattice.rif
+start-args {datadir}/avp_rifs/ShipLattice.rif
+pictures on
+resize-win 1800 720
+wait 1500
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 2000
+key Home
+wait 1500
+state
+expect-field-has skyshiphome Sulaco
+# STAR 1 made an ordinary star (G, OUR SUN): a black hole has no day sky
+double-view 0.5218 0.4993
+wait 800
+state
+expect-field starselected 0
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: STAR 1's settings
+click-combo 1
+wait 300
+click-combo-row G, OUR SUN
+wait 300
+click-button Ok
+wait 1200
+state
+expect-field-has skyshiphome Sulaco
+# PLANET 3 (the rock giant) selected, its air C60-FULLERENE; then made the home
+double-view 0.5840 0.4185
+wait 800
+state
+expect-field starselected 2
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+click-combo 2
+wait 300
+click-combo-row C60-FULLERENE
+wait 300
+click-button Ok
+wait 1200
+state
+expect-field-has skyshiphome Sulaco
+click-win 300 640 right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: PLANET 3
+expect-field-has skyshiphome none
+# the control: by day, from a world under the lattice, the star's look has a lattice thickness and an iridescence
+sky-clock-hundredths 951
+wait 1500
+state
+expect-field-has starlook lattice thickness
+expect-field-not-has starlook lattice thickness 0.00,
+expect-field-not-has starlook iridescence 0.00,
+# the home back on the ship: no lattice and no cargo on the star it sees
+click-in skyshipboxes Sulaco twice
+wait 800
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Sulaco
+expect-field-has skyshiphome Sulaco
+sky-clock-hundredths 951
+wait 1500
+state
+expect-field-has starlook lattice thickness 0.00, iridescence 0.00, sparkle 0.00, across the sky 0.00
+# THE MIRROR KIND (the game's lattice choice that takes the star's disc away: the level's own sun, Sky > Sun, air and day (AvPx)..., its AIR page's
+# mirror tick). A world under that lattice has no disc; the ship over it is not under it, so its star keeps its disc (the probe's disc is not 0.00). Seen
+# before the fix: disc 0.81 0.62 0.69 before the mirror, 0.00 with it. (After it the air's own numbers still dim the disc, to 0.04 grey: not this case)
+click-bar Sky > Sun, air and day (AvPx)...
+expect-dialog Sun, air and day (AvPx)
+click-button STAR
+click-combo 2
+click-combo-row G, OUR SUN
+click-button OK
+expect-no-dialog
+wait 1500
+sky-clock-hundredths 951
+wait 1500
+state
+expect-field-has skyshiphome Sulaco
+expect-field-not-has starlook disc 0.00 0.00 0.00
+# A PLAIN LATTICE (C60-FULLERENE) on the home body: the star the ship sees against the star's own colour (what no air takes from it: the vacuum), and all the stars showing
+remember-field starlook
+expect-numbers-near starlook disch starlook ownh 3 1
+expect-numbers-near starlook glowh starlook ownh 3 1
+expect-field-has starlook starsh 100
+click-bar Sky > Sun, air and day (AvPx)...
+expect-dialog Sun, air and day (AvPx)
+click-button AIR
+click-check 1
+click-button OK
+expect-no-dialog
+wait 1500
+sky-clock-hundredths 951
+wait 1500
+state
+expect-field-has skyshiphome Sulaco
+expect-field-not-has starlook disc 0.00 0.00 0.00
+# THE MIRROR KIND: the star the ship sees against the star's own colour (what no air takes from it: the vacuum), and all the stars showing, and the map's light against the case before
+expect-numbers-near starlook maph starlook maph 3 1
+remember-field starlook
+expect-numbers-near starlook disch starlook ownh 3 1
+expect-numbers-near starlook glowh starlook ownh 3 1
+expect-field-has starlook starsh 100
+# the tick is on (the form opened again), and the CONTROL: from the home body itself, under the mirror, the star has no disc
+click-bar Sky > Sun, air and day (AvPx)...
+expect-dialog Sun, air and day (AvPx)
+click-button AIR
+expect-dialog-checks on
+click-button Cancel
+expect-no-dialog
+click-mark 2 twice
+wait 800
+state
+expect-field starselected 2
+click-win 300 640 right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: PLANET 3
+sky-clock-hundredths 951
+wait 1500
+state
+expect-field-has starlook disc 0.00 0.00 0.00
+# and the home back on the ship: its star keeps its disc
+click-in skyshipboxes Sulaco twice
+wait 800
+click-in skyshipboxes Sulaco right
+wait 300
+click-popup 6
+wait 1500
+state
+expect-status home set: the ship Sulaco
+sky-clock-hundredths 951
+wait 1500
+state
+expect-field-not-has starlook disc 0.00 0.00 0.00
+# A PLAIN AIR THAT IS NO LATTICE: EARTH on the home body, the ship still the home
+click-mark 2 twice
+wait 800
+state
+expect-field starselected 2
+click-win 300 640 right
+wait 300
+click-popup 4
+wait 600
+state
+expect-dialog Sky Map: PLANET 3's settings
+click-combo 2
+wait 300
+click-combo-row EARTH
+wait 300
+click-button Ok
+wait 1200
+state
+expect-field-has skyshiphome Sulaco
+sky-clock-hundredths 951
+wait 1500
+state
+# A PLAIN AIR, EARTH: the star the ship sees against the star's own colour (what no air takes from it: the vacuum), and all the stars showing, and the map's light against the case before
+expect-numbers-near starlook maph starlook maph 3 1
+remember-field starlook
+expect-numbers-near starlook disch starlook ownh 3 1
+expect-numbers-near starlook glowh starlook ownh 3 1
+expect-field-has starlook starsh 100

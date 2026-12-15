@@ -4,6 +4,7 @@
 tests/scenarios/verify_soft.cpp
 src/host/shape_edit.cpp
 src/host/level_chunks.cpp
+src/host/object_key.cpp
 src/model/shape_model.cpp
 src/model/shape_soften.cpp
 src/host/autolink_scene.cpp

@@ -201,6 +201,7 @@ click-popup 1
 expect-popup-rows Airduct|Stair|Sky Visible|Fogged|Rain (AvPx)|Rain (AvPx), every room...
 click-popup 1
 expect-status Module flags: 1 of 1
+expect-status picked module(s) changed (kept in the editor's bytes until Save > Save)
 # View Flag > Airduct (0x10): every module that holds the flag is drawn in the flag colour (FUN_00522680: +0x64 |= 0x4000000, orange 0xff7f00)
 click-win 640 130 right
 click-popup 3
@@ -243,6 +244,7 @@ expect-dialog-kind confirm
 click-button Yes
 expect-no-dialog
 expect-status The object's strategy is deleted
+expect-status The object's strategy is deleted (kept in the editor's bytes until Save > Save)
 click-win 120 500 right
 click-popup 3
 expect-status Selected object has no strategy
@@ -264,6 +266,7 @@ click-bar Misc > Reset fan wind speed
 click-button Yes
 expect-no-dialog
 expect-status The wind strength of
+expect-status reset to 100 (kept in the editor's bytes until Save > Save)
 # Create Virtual Object with a name some object has already (FUN_005396d0 0x5399a1): the message "Please try another name" (0x5f0298, a box with Ok), then the name is asked again; Cancel ends it
 click-win 640 300 right
 click-popup 6
@@ -298,6 +301,7 @@ type AboveVO
 key Enter
 expect-no-dialog
 expect-status Virtual object AboveVO is in the level
+expect-status is in the level (kept in the editor's bytes until Save > Save)
 
 # ---- S14 A VIRTUAL OBJECT TAKES ITS OWN KINDS (the manual: "The options available vary depending on what the object is"; Virtual Objects: Multi Switch, Linked Switch, Area Switch, Mission Objective, Message, Volume of Death, Self Destruct):
 # create one, click its V, Assign Strategy > Area Switch (kind 68), whose Edit view opens at once

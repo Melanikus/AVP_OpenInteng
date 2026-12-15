@@ -49,9 +49,19 @@ expect-status Light 123 copied
 key Period
 expect-status Spread
 picture 3
+# THE NUMBERS BLOCK'S CHANGE IS READ FROM ITS TEXT (2026-12-14; step 29 read 0.001 and 0.002 against 0.003, red then green on the same exe): the attribute being
+# changed flashes on every third frame (inteng's own: its label is left out, its value moves, editor_panels.cpp), so two pictures of the block differ by
+# the flash alone about 4 times in 9 (0.011 of the box) and by one or two digits alone (0.001 to 0.002) the other times: a picture can't say whether the
+# value changed. The state line's lightblock is the block's whole text on every frame: held still with no key down (the control), then changed by the key.
+state
+remember-field lightblock
+wait 400
+state
+expect-field-same lightblock
 hold Plus 600
 expect-status Spread
-expect-pixels-changed-since 3 panels 0 95 420 135 0.003
+state
+expect-field-changed lightblock
 # the move: D drops a light at the camera, V pastes the copy there (the paste is selected), L flies it to where the camera is put, L again puts it down
 camera 285 -6501 -104191 3757
 key D

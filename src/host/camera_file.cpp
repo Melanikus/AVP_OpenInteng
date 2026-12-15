@@ -50,6 +50,21 @@ namespace host
 		{
 			return (k % 3) * 3 + k / 3;
 		}
+
+		// Windows' own write step: all of the bytes written, or false
+		bool WriteAllOf(void *file, void const *bytes, uint32_t count)
+		{
+			DWORD put = 0;
+
+			return WriteFile((HANDLE)file, bytes, count, &put, NULL) && put == count;
+		}
+	}
+
+	CameraFileWriteStep &CameraFile_TestsWrite()
+	{
+		static CameraFileWriteStep step = nullptr;
+
+		return step;
 	}
 
 	bool CameraFile_Name(File_Chunk *level, std::string *name)
@@ -246,17 +261,38 @@ namespace host
 
 		CreateDirectoryA(folder.c_str(), NULL);
 
-		HANDLE const file = CreateFileA((folder + name).c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+		// THE OLD FILE STAYS WHOLE UNTIL THE NEW ONE IS (2026-12-12, Tao 1). Until then the file itself was emptied (CREATE_ALWAYS) and then written into, so a write
+		// that failed partway (a full disk) left it short, and CameraFile_Read refuses any file that isn't 528 bytes: every saved place of the level was gone. Now:
+		//   1. the bytes go to a new file beside it, made new (CREATE_NEW: never a file or a link already there), and are flushed to the disk;
+		//   2. Windows puts the new file in the old one's place in one step: a rename in the same folder that replaces it (MoveFileEx, waiting until it is on the disk);
+		//   3. on any failure only the new file is deleted, and the old one is as it was.
+		// The new file's name holds this program's number and a tick count, so it never meets a file that an earlier write left (one killed halfway): that one is left as
+		// it is, never deleted or written into. The A calls, as in the rest of this file: the path is the one the reader opens with CreateFileA, in the same code page.
+		std::string const path = folder + name;
+		std::string const fresh = path + ".writing-" + std::to_string((unsigned long)GetCurrentProcessId()) + "-" + std::to_string((unsigned long long)GetTickCount64());
+		HANDLE const file = CreateFileA(fresh.c_str(), GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
 
 		if (file == INVALID_HANDLE_VALUE)
 		{
-			return false;
+			return false;   // nothing made: the old file as it was
 		}
 
-		DWORD put = 0;
-		bool const ok = WriteFile(file, bytes.data(), (DWORD)bytes.size(), &put, NULL) && put == bytes.size();
+		CameraFileWriteStep step = CameraFile_TestsWrite();
 
-		CloseHandle(file);
-		return ok;
+		if (!step)
+		{
+			step = WriteAllOf;
+		}
+
+		bool const written = step(file, bytes.data(), (uint32_t)bytes.size()) && FlushFileBuffers(file);
+		bool const closed = CloseHandle(file) != FALSE;
+
+		if (written && closed && MoveFileExA(fresh.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+		{
+			return true;
+		}
+
+		DeleteFileA(fresh.c_str());   // only the new file: the old one was never opened
+		return false;
 	}
 }

@@ -128,14 +128,15 @@ static void EveryKindReadsBack()
 			}
 			else if (field.storage == Storage::ObjectId)
 			{
-				// The setter puts the two halves in, as the file stores them, and the reader gives them back
+				// The setter puts the two halves in, as the file stores them, and the reader gives them back (the second's top byte, an ID's eighth, is
+				// 0 as in every ID the game makes: one with it set is an editor key, refused: object_key.h)
 				uint32_t first = 0;
 				uint32_t second = 0;
 
 				objects++;
-				wrong += (SetChunkFieldObject(kind, field, bytes.data(), bytes.size(), 0x01020304u, 0xA0B0C0D0u) &&
+				wrong += (SetChunkFieldObject(kind, field, bytes.data(), bytes.size(), 0x01020304u, 0x00B0C0D0u) &&
 				          ReadChunkFieldObject(kind, field, bytes.data(), bytes.size(), &first, &second) && first == 0x01020304u &&
-				          second == 0xA0B0C0D0u) ? 0 : 1;
+				          second == 0x00B0C0D0u) ? 0 : 1;
 			}
 			else if (IsAScalar(field))
 			{
