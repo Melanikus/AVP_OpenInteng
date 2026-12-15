@@ -1,0 +1,35 @@
+# ACCEPTANCE: Strategy Data's Exit SHOWS THE HUB: after Mode > Exit the 3D view is the Construction hub's own picture again, the level with no
+# Strategy Data colours. The exit proof (editor_proofs.cpp, -exitproof step 6) said "the hub is shown" from the screen's name
+# (onScreen("Construction")), never from the picture: a name can say "shown" over a view that still draws the mode just left. This checks the
+# PICTURE, in the same place three times (measured 2026-12-12 on his Tools' build 2806a7e6):
+#   picture 1, the hub before Strategy Data: the level drawn (0.093 of the picture away from the background);
+#   picture 2, Strategy Data: the blocks that have a strategy are green, 00ff00 (0.0040 of the picture), and the picture is not the hub's (0.926
+#     of it changed): the control, a picture the checks below must tell apart;
+#   picture 3, after Exit: the hub's picture again (0.000 of it changed against picture 1), with no green (0.0000).
+# His path: Invasion, the view in front of switch3, Mode > Strategy Data: Normal, then Mode > Exit with nothing changed (no question).
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+camera -27851 -14055 85500 0 0
+wait 500
+picture 1
+expect-not-empty 0.05
+
+# ---- Strategy Data: its green, and a picture that is not the hub's
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 500
+picture 2
+expect-colour picture 0 0 1008 729 00ff00 0.002 70
+expect-pixels-changed-since 1 picture 0 0 1008 729 0.5
+
+# ---- Exit: the hub's own picture again, no green
+click-bar Mode > Exit
+expect-no-dialog
+expect-screen Construction
+wait 500
+picture 3
+expect-colour-at-most picture 0 0 1008 729 00ff00 0.0005 70
+expect-pixels-same-since 1 picture 0 0 1008 729 0.01
+expect-not-empty 0.05

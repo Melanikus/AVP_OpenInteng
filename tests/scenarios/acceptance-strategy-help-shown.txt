@@ -1,0 +1,40 @@
+# ACCEPTANCE: Strategy Data's Help SHOWS inteng's text: on the Module flags bar, Help (0x36, FUN_00522950) clears the screen to black and writes
+# the camera and selection keys in white, from the screen's top left, until a click. The exit proof (editor_proofs.cpp, -exitproof step 3) said
+# "inteng's 829 letters are shown" from a pointer (textPanelText set to the text), never from the picture: a pointer can say "shown" over a screen
+# that draws nothing. This checks the PICTURE (panels-<n>.png, the whole screen as drawn; measured 2026-12-12 on his Tools' build 2806a7e6):
+#   picture 1, Module flags before Help: the level (0.059 of the screen black): the control, a picture the checks below must tell apart;
+#   picture 2, Help: the screen cleared (0.974 black), white letters in the first lines' box (0.064) with nothing grey between black and white
+#     (inteng's own font: 0.0000), and line 1, "2/8, tab, tab, Pitch up/down.", has its words at x 128 (0.31 of that box white) and nothing at
+#     64..124 (0.0000), as inteng's tabs put them (acceptance-text-font measures the same layout on Module Linking's Help);
+#   picture 3, after a click: the level again (0.059 black).
+# His path: Invasion, Mode > Strategy Data: Normal, Mode > Module flags, the bar's Help, a click.
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+camera -27851 -14055 85500 0 0
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Mode > Module flags
+expect-screen Strategy Data
+wait 500
+picture 1
+expect-colour-at-most panels 0 0 1008 729 000000 0.5 8
+
+# ---- Help: inteng's text on a cleared screen
+click-bar Help
+wait 300
+expect-text-screen 2/8
+picture 2
+expect-colour panels 0 0 1008 729 000000 0.9 8
+expect-colour panels 0 0 600 160 ffffff 0.03 8
+expect-colour-at-most panels 0 0 600 160 808080 0.0005 100
+expect-colour panels 128 2 60 12 ffffff 0.1 8
+expect-colour-at-most panels 64 2 60 12 ffffff 0.001 8
+
+# ---- a click closes it: the level again
+click-win 500 300 left
+wait 300
+expect-text-screen none
+picture 3
+expect-colour-at-most panels 0 0 1008 729 000000 0.5 8

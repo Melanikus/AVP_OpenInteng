@@ -1,0 +1,56 @@
+# ACCEPTANCE: Track Editing's end edit (Edit Section End Position) shows the NORMAL 3D VIEW, the level drawn across the whole view, and only Edit
+# Pivot Point splits it into the three views. inteng makes the three views for its pivot edit alone (FUN_004f3770); its end edit works in the 3D view,
+# where the end marker is flown with F. The track proof (editor_proofs.cpp, -trackproof step 3) said "the end edit shows the normal 3D view" from a
+# flag (ThreeViewsOn() false), never from the picture: a flag can say "shown" over a black view (Edit Pivot Point's three views passed on their
+# flag while they were black, 2026-12-12). This checks the PICTURE.
+# The 3D view's picture is 1008 by 729; the three views take its top left, top right and bottom left quarters, and show only the track and the object
+# on black. So in the end edit the two top quarters are mostly the level (measured 2026-12-12 on his Tools' build 2806a7e6, the camera orbiting
+# switch 1: 0.10 and 0.04 of them black), and in Edit Pivot Point they are black round the object (0.99 and 0.998). The same boxes are read in both:
+# the pivot edit is the check's control, a picture the check must tell apart. The bottom left quarter is left out: from this camera it looks out
+# into space, black with stars (0.88).
+# His path: kens-co-op (opened as by a double click), Object Placement, Find switch 1 (its own track), Edit Track, the pop-up's Edit Section End
+# Position, then its Edit Pivot Point and Stop Pivot Edit.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+expect-status Selected: switch 1
+camera-orbit "switch 1"
+wait 400
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+
+# ---- the end edit: the level across the two top quarters
+click-win 504 322 right
+click-popup 1
+wait 300
+expect-hierarchy-text Track Edit : Edit Section End
+wait 400
+picture 1
+expect-colour-at-most picture 4 4 496 356 000000 0.5 8
+expect-colour-at-most picture 508 4 496 356 000000 0.5 8
+
+# ---- the control: Edit Pivot Point's three views, black round the object in the same boxes
+click-win 504 322 right
+expect-popup-rows Edit Pivot Point|Add Section|Jump To Start|Next Section|Previous Section|Finish End Pos Edit
+click-popup 1
+wait 400
+picture 2
+expect-colour picture 4 4 496 356 000000 0.95 8
+expect-colour picture 508 4 496 356 000000 0.95 8
+
+# ---- Stop Pivot Edit: back to the end edit, and the level across the view again
+click-win 504 322 right
+expect-popup-rows Move Pivot To Centre|Stop Pivot Edit
+click-popup 2
+wait 400
+expect-hierarchy-text Track Edit : Edit Section End
+picture 3
+expect-colour-at-most picture 4 4 496 356 000000 0.5 8
+expect-colour-at-most picture 508 4 496 356 000000 0.5 8
