@@ -150,6 +150,7 @@
 #include "placed_sounds_game.h"
 #include "track_editor.h"
 #include "movable_track_end.h"
+#include "movable_live.h"   // where the gizmo's drag has the section end now: the object drawn there through the drag
 #include "track_play_game.h"
 #include "three_view.h"
 #include "field_adapters.h"
@@ -863,6 +864,15 @@ static bool TrackObjectAtEndWanted()
 		(trackEd.state == host::TrackState::Loaded || trackEd.state == host::TrackState::PivotEdit) && !PlacementFlyHoldsTheCopy() && !trackPlayFlying;   // (the play holds it: TE-4)
 }
 
+// THE MOUSE GIZMO'S DRAG of the current section's end, drawn as it goes. Added 2026-12-17 for AVP_OpenInteng; reported on oi-fixes-1217, in Track Editing and in Edit Section
+// End Position: "I mov the gizmo, let go and object then follows". The drag writes the end (or, in the end edit, the marker) only when it is let go, and the object was put
+// only from what the track and the marker held, so it stood still through the drag. Where the drag has the end now (movable_live.h), the file's units, and its turn; the
+// release puts the end, or the marker, at this very place and turn, so nothing jumps when the button is let go. false when no drag of this end is going on.
+static bool TrackEndDragged(host::MovablePose *pose)
+{
+	return trackEd.working && trackEd.current < trackEd.working->track.sections.size() && host::MovableLive_PoseOfTrackEnd(trackEd.id, trackEd.current, pose);
+}
+
 void TrackWorldLines()
 {
 	// THE END MARKER IS THE REAL OBJECT (inteng's end edit works with the object itself, flown with F: FUN_004dd280, 0x4dc9a6): while the end is edited it is drawn at the marker's place and turn, live
@@ -876,12 +886,20 @@ void TrackWorldLines()
 
 		if (flyWanted && LevelView_FlyActive() && !TrackMarkerSnapping())   // (while V snaps the marker, the snap puts the live copy)
 		{
+			// in the middle of the gizmo's drag: where the drag has the marker (TrackEndDragged); else the marker itself
+			host::MovablePose dragged;
+			bool const isDragged = TrackEndDragged(&dragged);
+			int32_t const *const marker = isDragged ? dragged.place : threeCursor;
 			double const flyScale = local_scale > 0.0 ? local_scale : 1.0;
-			int32_t const world[3] = { (int32_t)floor((double)threeCursor[0] * flyScale + 0.5), (int32_t)floor((double)threeCursor[1] * flyScale + 0.5), (int32_t)floor((double)threeCursor[2] * flyScale + 0.5) };
+			int32_t const world[3] = { (int32_t)floor((double)marker[0] * flyScale + 0.5), (int32_t)floor((double)marker[1] * flyScale + 0.5), (int32_t)floor((double)marker[2] * flyScale + 0.5) };
 			float turned[4], base[4];
 
+			if (isDragged)
+			{
+				LevelView_FlyPut(world, dragged.turn);
+			}
 			// turned from the marker's base: the section's end turn, or the start's after Jump To Start (T-3a)
-			if (host::TrackEdit_MarkerBase(trackEd, base) && host::TrackPlay_TurnedBy(base, trackEd.markerTurn[0], trackEd.markerTurn[1], trackEd.markerTurn[2], turned))
+			else if (host::TrackEdit_MarkerBase(trackEd, base) && host::TrackPlay_TurnedBy(base, trackEd.markerTurn[0], trackEd.markerTurn[1], trackEd.markerTurn[2], turned))
 			{
 				LevelView_FlyPut(world, turned);
 			}
@@ -924,12 +942,28 @@ void TrackWorldLines()
 		lastSection = trackEd.current;
 		lastState = editing ? (int)trackEd.state : -1;
 
+		// the last frame put the object where a gizmo drag had it: it is put from the track again once the drag is over (a drag given up with Esc leaves the track as it was,
+		// so the track alone would not say so)
+		static bool lastDragged = false;
+
 		if (TrackObjectAtEndWanted())
 		{
 			bool const begun = !LevelView_FlyActive() && LevelView_FlyBegin(trackEd.id);
+			host::MovablePose dragged;
 
-			if (!same || begun)
+			// in the middle of the gizmo's drag: where the drag has the end (TrackEndDragged), every frame
+			if (TrackEndDragged(&dragged))
 			{
+				int32_t at[3];
+
+				world(dragged.place, at);
+				LevelView_FlyPut(at, dragged.turn);
+				lastDragged = true;
+			}
+			else if (!same || begun || lastDragged)
+			{
+				lastDragged = false;
+
 				int32_t end[3], at[3];
 
 				host::TrackData_MarkerAt(trackEd.working->track, trackEd.current, true, host::TrackPlay_ObjectPlace, end);
@@ -978,8 +1012,19 @@ void TrackWorldLines()
 	host::Selected const picked = host::Selection_Get();
 	uint64_t now = (uint64_t)host::Selection_Changes() * 1000003ull + (uint64_t)(trackSection + 1) * 7919ull + (trackShowStart ? 1ull : 0ull) + (uint64_t)trackEd.state * 31ull + (trackDirty ? 99991ull : 0ull);
 
-	now = now * 1000003ull + (uint64_t)(uint32_t)threeCursor[0] * 31ull + (uint64_t)(uint32_t)threeCursor[1] * 17ull + (uint64_t)(uint32_t)threeCursor[2];
+	// the end marker's cross and axes: at the marker, or where the gizmo's drag has it (TrackEndDragged), so they go with the object drawn there
+	host::MovablePose dragged;
+	bool const isDragged = trackEd.state == host::TrackState::EndEdit && TrackEndDragged(&dragged);
+	int32_t const *const marker = isDragged ? dragged.place : threeCursor;
+
+	now = now * 1000003ull + (uint64_t)(uint32_t)marker[0] * 31ull + (uint64_t)(uint32_t)marker[1] * 17ull + (uint64_t)(uint32_t)marker[2];
 	now = now * 1000003ull + (uint64_t)(int64_t)(trackEd.markerTurn[0] * 100.0) * 7ull + (uint64_t)(int64_t)(trackEd.markerTurn[1] * 100.0) * 13ull + (uint64_t)(int64_t)(trackEd.markerTurn[2] * 100.0);
+
+	if (isDragged)
+	{
+		now = now * 1000003ull + (uint64_t)(int64_t)(dragged.turn[0] * 10000.0f) * 7ull + (uint64_t)(int64_t)(dragged.turn[1] * 10000.0f) * 13ull + (uint64_t)(int64_t)(dragged.turn[2] * 10000.0f) * 17ull +
+			(uint64_t)(int64_t)(dragged.turn[3] * 10000.0f) + 1ull;
+	}
 
 	if (trackPlaying)
 	{
@@ -1041,15 +1086,30 @@ void TrackWorldLines()
 
 	if (trackEd.state == host::TrackState::EndEdit)
 	{
-		cross(threeCursor, host::kTrackPivotColour);
+		cross(marker, host::kTrackPivotColour);
 
-		// the marker's three axes, turned as the keys have turned it (red x, green y, blue z): the end turn Finish End Pos Edit takes
+		// the marker's three axes, turned as the keys have turned it (red x, green y, blue z): the end turn Finish End Pos Edit takes; turned as the gizmo's drag has it
 		if (trackEd.working && trackEd.current < trackEd.working->track.sections.size())
 		{
 			float turned[4], base[4];
 			double axes[9];
+			bool haveTurn = false;
 
-			if (host::TrackEdit_MarkerBase(trackEd, base) && host::TrackPlay_TurnedBy(base, trackEd.markerTurn[0], trackEd.markerTurn[1], trackEd.markerTurn[2], turned) && host::TrackPlay_QuatAxes(turned, axes))
+			if (isDragged)
+			{
+				for (int i = 0; i < 4; i++)
+				{
+					turned[i] = dragged.turn[i];
+				}
+
+				haveTurn = true;
+			}
+			else
+			{
+				haveTurn = host::TrackEdit_MarkerBase(trackEd, base) && host::TrackPlay_TurnedBy(base, trackEd.markerTurn[0], trackEd.markerTurn[1], trackEd.markerTurn[2], turned);
+			}
+
+			if (haveTurn && host::TrackPlay_QuatAxes(turned, axes))
 			{
 				uint32_t const colours[3] = { 0xFFFF4040u, 0xFF40FF40u, 0xFF4040FFu };
 				double const length = 900.0 / scale;
@@ -1060,8 +1120,8 @@ void TrackWorldLines()
 
 					for (int k = 0; k < 3; k++)
 					{
-						line.from[k] = threeCursor[k];
-						line.to[k] = threeCursor[k] + (int32_t)floor(axes[axis * 3 + k] * length + 0.5);
+						line.from[k] = marker[k];
+						line.to[k] = marker[k] + (int32_t)floor(axes[axis * 3 + k] * length + 0.5);
 					}
 
 					line.colour = colours[axis];

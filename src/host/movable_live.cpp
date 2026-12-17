@@ -105,6 +105,18 @@ namespace host
 		return true;
 	}
 
+	bool MovableLive_PoseOfTrackEnd(uint8_t const id[8], size_t section, MovablePose *pose)
+	{
+		if (!active || !pose || !id || liveRef.kind != MovableKind::TrackSectionEnd || liveRef.number < 0 || (size_t)liveRef.number != section ||
+			memcmp(id, liveRef.id, sizeof(liveRef.id)) != 0)
+		{
+			return false;
+		}
+
+		*pose = livePose;
+		return true;
+	}
+
 	void MovableLive_ForgetDrawn()
 	{
 		drawnWhat.clear();
