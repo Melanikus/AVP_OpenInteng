@@ -1507,6 +1507,23 @@ bool LevelView_ObjectBlockAt(const uint8_t *id, int32_t world[3])
 	return true;
 }
 
+int32_t LevelView_ObjectBlockBehaviour(const uint8_t *id)
+{
+	if (!id)
+	{
+		return -1;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const block = BlockOfShape(shape);
+
+	return block && block->ObStrategyBlock ? (int32_t)block->ObStrategyBlock->I_SBtype : -1;
+}
+
 void const *LevelView_FlyCopyBlock()
 {
 	return flyOn ? flyCopy : nullptr;
