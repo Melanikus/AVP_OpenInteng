@@ -1,0 +1,65 @@
+# ACCEPTANCE (2026-12-17, OI #170, Set Parent (AvPx) in the right-click pop-up; asked for the same day: "remove the 'have to click center of object near gizmo' right click to putting it in the
+# right click menu (when object is selected show the avpx option with the 'create' menus"). On Object Placement, with a placed object selected, the screen's own pop-up (Create Weapon, Create
+# Ammo, Create Light, Create Other) ends with Set Parent (AvPx)... , and with Clear Parent (AvPx) too once the object follows a parent. A right click ANYWHERE opens it: the click here is far
+# from the object, where it opened only the plain pop-up before. With nothing selected the pop-up is the plain one. The rows do what the near-the-object list's do (proof-set-parent-trolley.txt).
+# RED on the editor before this change: the pop-up with the pick-up selected had only the four Create rows.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+# nothing selected: the plain pop-up, no Set Parent row
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other
+picture 1
+key Esc
+wait 300
+# the pick-up selected by a left click on it: a right click far from it opens the pop-up with Set Parent (AvPx)... at its end, and no near-the-object list
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object B1A2A0A1BB81A700
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
+picture 2
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+expect-field-has dialogrows Bag11 #348
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status (a pick-up) follows
+picture 3
+# it follows Bag11 now and is still the selected one (a left click on it again would be a click on its gizmo): a right click far from it gives the pop-up BOTH rows
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)
+picture 4
+click-popup 6
+wait 800
+state
+expect-no-dialog
+expect-status no longer follows
+picture 5
+# cleared: the pop-up ends with Set Parent (AvPx)... alone again
+click-view 0.1 0.12 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
+key Esc
+wait 300
+expect-field-empty popup
