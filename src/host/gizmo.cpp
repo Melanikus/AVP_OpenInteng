@@ -159,6 +159,11 @@ namespace host
 		}
 	}
 
+	bool Gizmo_RingShown(GizmoRings rings, int axis)
+	{
+		return rings == GizmoRings::All ? axis >= 0 && axis < 3 : rings == GizmoRings::YOnly && axis == 1;
+	}
+
 	bool Gizmo_Frame(PickCamera const &camera, int32_t const place[3], int32_t const matrix[9], bool local, GizmoFrame *frame)
 	{
 		GizmoFrame made;
@@ -203,7 +208,7 @@ namespace host
 		return true;
 	}
 
-	GizmoHandle Gizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, double x, double y)
+	GizmoHandle Gizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, GizmoRings rings, double x, double y)
 	{
 		GizmoHandle best = GizmoHandle::None;
 		double bestDistance = kGizmoHitPixels + 1e-9;   // strictly nearer wins everywhere below: on a tie the handle met first (x, y, z; arrows before rings) keeps it
@@ -244,13 +249,13 @@ namespace host
 			}
 		}
 
-		if (!canRotate)
-		{
-			return best;
-		}
-
 		for (int a = 0; a < 3; a++)
 		{
+			if (!Gizmo_RingShown(rings, a))
+			{
+				continue;
+			}
+
 			double px = 0.0, py = 0.0;
 			bool havePrevious = false;
 
@@ -446,7 +451,7 @@ namespace host
 		return true;
 	}
 
-	void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, GizmoHandle hot, std::vector<TrackLine> *lines)
+	void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, GizmoRings rings, GizmoHandle hot, std::vector<TrackLine> *lines)
 	{
 		lines->clear();
 
@@ -506,8 +511,13 @@ namespace host
 			}
 		}
 
-		for (int a = 0; a < 3 && canRotate; a++)
+		for (int a = 0; a < 3; a++)
 		{
+			if (!Gizmo_RingShown(rings, a))
+			{
+				continue;
+			}
+
 			uint32_t const colour = hot == turns[a] ? kGizmoColourHot : colours[a];
 			double previous[3];
 

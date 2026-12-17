@@ -402,6 +402,15 @@ bool LevelView_PutObjectAt(const uint8_t *id, const int32_t world[3], const floa
 bool LevelView_ObjectBlockAt(const uint8_t *id, int32_t world[3]);
 // The behaviour type of the same block's strategy (I_BehaviourAlien, I_BehaviourPredator ...: the harness's viewbadguys field says it), or -1 when the view holds none for that ID
 int32_t LevelView_ObjectBlockBehaviour(const uint8_t *id);
+// Which way the same block faces (its matrix's third row, in thousandths: "facing" in the harness's viewbadguys field); false when the view holds none for that ID
+bool LevelView_ObjectBlockFacing(const uint8_t *id, int32_t facing[3]);
+// A BAD GUY'S MODEL FOLLOWS THE GIZMO'S DRAG (added 2026-12-17 for issue #171). A bad guy's model is the game's own block, made when the view loads the level, and the view
+// runs no game update, so the block is drawn where its own place and matrix say (DoHModel, kshape.cpp:3223). Begin keeps the block's place and turn as they are (false when
+// the view holds no block for that ID); Put moves it by the drag's distance (from -> to, the world's units) and, when the drag turned it, turns it to that heading for the
+// kinds the game turns by the heading (an alien, a xenoborg, a sentry gun; any other keeps its turn); End puts the kept place and turn back (putBack) or leaves the block as it is.
+bool LevelView_BadGuyLiveBegin(const uint8_t *id);
+void LevelView_BadGuyLivePut(const int32_t from[3], const int32_t to[3], bool turned, int32_t heading);
+void LevelView_BadGuyLiveEnd(bool putBack);
 // The flying copy's display block, for a pick that leaves it out (PickGame_AtClickLeavingOut); null when nothing flies
 void const *LevelView_FlyCopyBlock();
 // The REAL display block of the object whose copy flies (not drawn while it flies, but still on the frame's on-screen list), for a pick that leaves both out; null when nothing

@@ -1,0 +1,108 @@
+# ACCEPTANCE (red first): A SENTRY GUN AND AN AVP GENERATOR TURN WITH THE GIZMO, ABOUT THE VERTICAL AXIS ALONE, AND THE GUN'S OWN MODEL FOLLOWS THE TURN AND THE MOVE AT
+# ONCE (issue #171: "bad guys can't be rotated, which is important for sentry guns"). An AVPGENER (an AVP generator or a bad guy) keeps one number for its turn, its heading
+# (4096 to a whole turn about the vertical axis), which the game reads for a sentry gun (object_setup.cpp:3141), an alien, a marine, a xenoborg and a generator that is a
+# multiplayer start; the editor gave them no turn at all. A bad guy's model in the view is the game's own block, made when the view loads the level, and a gizmo move left
+# it where it was until a screen change (a review run on Genshd1: a facehugger moved 1108 mm, its model stayed until Mode > Exit and back).
+# Sulaco's sentry1 (a bad guy of type 9, the sentry gun: bad guy 45 in the file's order; sentry2 is 46) and algen01 (AVP generator 1), each found with Object > Find, the
+# camera at the 45-degree corner of it (2 m from it on each axis, turned to it, Numpad 8 held to look down about 35 degrees). The gizmo shows the y ring and no x or z ring.
+# viewbadguys says where the view's block for each bad guy is and which way it faces (the game's units, and thousandths); currenticon the same for the drawn icon.
+# The y ring with Shift turns the gun by whole 15-degree steps: its icon and its model turn together in the middle of the drag, Esc puts the model back, and after a let-go
+# the view loads the level as edited again (the log's "view: the level as edited is shown" once more) and the game makes the model, facing as in the drag. Its x arrow
+# moves the model the same way, and Ctrl+Z takes the move back, the model with it. The saved copies hold it turned, then as before the move, the others as they were
+# (verify_movable, built from this tree: the copy read back through the game's own loader). The generator has no model, so no load for it.
+# RED on the head's exe (6f56cec6ed, sha256 7df5ff00): no y ring on either, the icon facing 996 0 86 (the mirror of the game's way), no facing in viewbadguys, and the
+# gun's model left where it was through a held x move and after its let-go (541 mm moved, its model moved 0). RED on alpha.14's exe (863f5ba5): no ring.
+#ini ViewObjectsProbe=1
+screen Object Placement
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Sulaco.RIF
+pictures on
+state
+expect-screen Object Placement
+# ---- the sentry gun: its icon and its model where the file has it, both facing the heading's way
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is sentry1
+expect-no-dialog
+camera -12569 6567 99547 3584
+hold Numpad8 580
+expect-number camangles look_ 250 550
+wait 400
+state
+expect-field-has currenticon bad guy -10569 8567 101547 facing -996 0 86
+expect-field-has viewbadguys |sentry1 behaviour 19 at -10569 8567 101547 facing -996 0 86
+expect-field-has gizmopoints turn y
+expect-field-not-has gizmopoints turn x
+expect-field-not-has gizmopoints turn z
+remember-field gizmopose
+picture 1
+# the y ring held with Shift: the icon and the model turned 30 degrees together in the middle of the drag, the place kept
+drag-gizmo turn y 150 0 shift hold
+expect-field-has gizmo dragging turn y
+# (the icon is drawn from the drag's own turn, not yet rounded to the heading's whole steps: a thousandth off is seen, -424 for -423)
+expect-number currenticon facing_-906_0 -425 -421
+expect-field-has viewbadguys |sentry1 behaviour 19 at -10569 8567 101547 facing -906 0 -423
+picture 2
+# Esc in the middle: the model put back as it was, nothing written
+esc-gizmo
+expect-status the drag was given up
+expect-field-has viewbadguys |sentry1 behaviour 19 at -10569 8567 101547 facing -996 0 86
+expect-field-same gizmopose
+# the same turn let go: written, the view loads the level as edited, and the game makes the model facing as in the drag
+drag-gizmo turn y 150 0 shift
+expect-status Gizmo: the bad guy turned
+expect-status-not turned 0 degrees
+expect-field-has gizmolast snapped
+expect-field-changed gizmopose
+expect-field-has currenticon facing -906 0 -423
+expect-log-lines 2 view: the level as edited is shown
+expect-field-has viewbadguys |sentry1 behaviour 19 at -10569 8567 101547 facing -906 0 -423
+picture 3
+save-copy
+verify verify_movable.exe {orig} {copy} badguy 45 turned
+verify verify_movable.exe {orig} {copy} badguy 46 same
+# ---- the x arrow held 60 pixels: the model moved along x with the gizmo in the middle of the drag (541 mm from this camera, read on the head's exe); Esc puts it back
+remember-number viewbadguys |sentry1_behaviour_19_at
+drag-gizmo move x 60 0 hold
+expect-field-has gizmo dragging move x
+expect-number-moved viewbadguys |sentry1_behaviour_19_at 400 700
+picture 4
+esc-gizmo
+expect-status the drag was given up
+expect-number-moved viewbadguys |sentry1_behaviour_19_at 0 0
+# the same move let go: written, the view loads the level as edited, the model where the drag had it, still facing the turned way
+drag-gizmo move x 60 0
+expect-status Gizmo: the bad guy moved
+expect-log-lines 3 view: the level as edited is shown
+expect-number-moved viewbadguys |sentry1_behaviour_19_at 400 700
+expect-field-has viewbadguys 8567 101547 facing -906 0 -423
+picture 5
+# Ctrl+Z: the move taken back, the model with it; the saved copy is the one saved after the turn again
+key Z ctrl
+expect-status the last drag was taken back
+expect-log-lines 4 view: the level as edited is shown
+expect-number-moved viewbadguys |sentry1_behaviour_19_at 0 0
+save-copy
+verify verify_movable.exe {prev} {copy} badguy 45 same
+# ---- the AVP generator: the y ring alone, a turn written; it has no model, so the view is not loaded for it
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is algen01
+expect-no-dialog
+camera -156943 -31028 82697 3584
+wait 400
+state
+expect-field-has currenticon generator
+expect-field-has gizmopoints turn y
+expect-field-not-has gizmopoints turn x
+expect-field-not-has gizmopoints turn z
+remember-field gizmopose
+picture 6
+drag-gizmo turn y 150 0 shift
+expect-status Gizmo: the AVP generator turned
+expect-status-not turned 0 degrees
+expect-field-changed gizmopose
+expect-log-lines 4 view: the level as edited is shown
+picture 7
+save-copy
+verify verify_movable.exe {prev} {copy} generator 1 turned
+verify verify_movable.exe {prev} {copy} badguy 45 same
