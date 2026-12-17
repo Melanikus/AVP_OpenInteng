@@ -139,4 +139,36 @@ namespace host
 
 		return true;
 	}
+
+	namespace
+	{
+		double const kStepsToRadians = 3.14159265358979323846 / 2048.0;   // 4096 steps to a whole turn
+	}
+
+	void Movable_MatrixOfHeading(int32_t heading, int32_t matrix[9])
+	{
+		// the game keeps only the heading's lowest 12 bits (object_setup.cpp:3141: orientation & 4095), so a number past 4095 or below 0 is read the same way here
+		double const angle = (double)(heading & 4095) * kStepsToRadians;
+		double const s = sin(angle), c = cos(angle);
+
+		// CreateEulerMatrix of (0, heading, 0) is   c 0 s / 0 1 0 / -s 0 c   (maths.cpp:321, its sums with the other two angles 0); turned the other way round:
+		matrix[0] = Fixed(c);  matrix[1] = 0;      matrix[2] = Fixed(-s);
+		matrix[3] = 0;         matrix[4] = 65536;  matrix[5] = 0;
+		matrix[6] = Fixed(s);  matrix[7] = 0;      matrix[8] = Fixed(c);
+	}
+
+	bool Movable_HeadingOfMatrix(int32_t const matrix[9], int32_t *heading)
+	{
+		// the third row, the way the thing faces: x and z alone, seen from above
+		double const x = (double)matrix[6] / 65536.0, z = (double)matrix[8] / 65536.0;
+
+		if (!(sqrt(x * x + z * z) > 1e-3))
+		{
+			return false;
+		}
+
+		// atan2 gives -pi .. pi, so the steps are -2048 .. 2048 and & 4095 takes them round to 0 .. 4095
+		*heading = (int32_t)lround(atan2(x, z) / kStepsToRadians) & 4095;
+		return true;
+	}
 }
