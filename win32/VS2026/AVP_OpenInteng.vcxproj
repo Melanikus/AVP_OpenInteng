@@ -324,6 +324,11 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <AdditionalIncludeDirectories>..\..\src\host;..\..\src\ui;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
+    <!-- Set Parent (AvPx): the rule on what follows a track object (avpx_parent_kind.h; host_parent_kind_test) (added 2026-12-17) -->
+    <ClCompile Include="..\..\src\host\avpx_parent_kind.cpp" Condition="'$(StockProof)' != 'true'">
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <AdditionalIncludeDirectories>..\..\src\host;..\..\src\io;..\..\src\model;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
     <!-- Set Parent (AvPx)'s sums by the game's own maths (avpx_parent_sums.h: a turned parent, as the game's parent_transform_test pins it) (added 2026-12-08) -->
     <ClCompile Include="..\..\src\host\avpx_parent_sums.cpp" Condition="'$(StockProof)' != 'true'">
       <LanguageStandard>stdcpp17</LanguageStandard>

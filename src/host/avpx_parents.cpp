@@ -26,18 +26,11 @@ namespace host
 {
 	namespace
 	{
-		// the strategy kinds the rule names (strategy_fields.cpp StrategyKinds)
-		int32_t const kKindSimple = 62, kKindEnemy = 69, kKindTrack = 72, kKindMessage = 73, kKindVolume = 77, kKindGenerator = 79, kKindTrackDestruct = 80;
+		// the strategy kind the editor reads a simple object's Type from (strategy_fields.cpp StrategyKinds; the rule on what follows is avpx_parent_kind.h)
+		int32_t const kKindSimple = 62;
 
-		// a simple object's Types (simple_object_edit.cpp typeChoices)
-		int32_t const kTypeStatic = 0, kTypeFurniture = 1, kTypeVideoScreen = 9, kTypeDataTape = 10, kTypePlacedLight = 0x10;
-
-		// The pick-ups: what the game makes an inanimate object a player picks up (weapon, ammo, medikit, armour, key, IR goggles, data tape, motion tracker
-		// upgrade, pheromone pod, predator field charge)
-		bool IsAPickUp(int32_t type)
-		{
-			return (type >= 2 && type <= 6) || type == 8 || (type >= 10 && type <= 12) || type == 15;
-		}
+		// a simple object's Type that is a data tape (simple_object_edit.cpp typeChoices)
+		int32_t const kTypeDataTape = 10;
 
 		// the AVPSTRAT's bytes after its heading: the kind is the third number, a simple object's Type the sixth (simple_object_edit.cpp kKindAt, kTypeAt)
 		size_t const kStrategyKindAt = 8, kSimpleTypeAt = 20;
@@ -155,61 +148,6 @@ namespace host
 
 			return true;
 		}
-	}
-
-	ParentChildKind Parents_ChildKindOf(ParentChildFacts const &facts, std::string *words)
-	{
-		if (!facts.placed || facts.module)
-		{
-			*words = "a module can't take a parent (only a placed object can)";
-			return ParentChildKind::Never;
-		}
-
-		if (facts.strategyKind == kKindTrack || facts.strategyKind == kKindTrackDestruct)
-		{
-			*words = "a track object can't follow another (one level only: a carrying track can't itself be carried)";
-			return ParentChildKind::Never;
-		}
-
-		if (facts.strategyKind == kKindMessage || facts.strategyKind == kKindVolume || facts.strategyKind == kKindGenerator)
-		{
-			*words = std::string(facts.strategyKind == kKindMessage ? "a message" : facts.strategyKind == kKindVolume ? "a volume" : "a generator") +
-				" can't take a parent";
-			return ParentChildKind::Never;
-		}
-
-		if (facts.placedLight || facts.simpleType == kTypePlacedLight)
-		{
-			*words = "a placed light";
-			return ParentChildKind::Follows;
-		}
-
-		if (facts.simpleType == kTypeVideoScreen)
-		{
-			*words = "a video screen";
-			return ParentChildKind::Follows;
-		}
-
-		if (IsAPickUp(facts.simpleType))
-		{
-			*words = "a pick-up";
-			return ParentChildKind::Follows;
-		}
-
-		if (facts.simpleType == kTypeStatic || facts.simpleType == kTypeFurniture)
-		{
-			*words = "a prop: not yet in AvPx (for now video screens, pick-ups and placed lights follow a parent)";
-			return ParentChildKind::NotYet;
-		}
-
-		if (facts.strategyKind == kKindEnemy)
-		{
-			*words = "an NPC: not yet in AvPx (for now video screens, pick-ups and placed lights follow a parent)";
-			return ParentChildKind::NotYet;
-		}
-
-		*words = "this kind of object: not yet in AvPx (for now video screens, pick-ups and placed lights follow a parent)";
-		return ParentChildKind::NotYet;
 	}
 
 	bool Parents_IsTurned(int32_t const matrix[9])
@@ -365,6 +303,7 @@ namespace host
 		facts.module = (flags & OBJECT_FLAG_MODULE_OBJECT) != 0;
 		StrategyOf(file, childId, &facts.strategyKind, &facts.simpleType);
 		facts.placedLight = PlacedLight_Exists(file, childId);
+		facts.hasTrack = TrackExists(file, childId);
 		return Parents_ChildKindOf(facts, words);
 	}
 
@@ -446,12 +385,23 @@ namespace host
 
 			all.push_back(made);
 
+			std::vector<std::string> const before = AvPxRules::ParentChainsWhy(earlier);
 			std::vector<std::string> const chains = AvPxRules::ParentChainsWhy(all);
 
 			if (!chains.empty() && !chains.back().empty())
 			{
 				*words = what + "the game would leave the link out: " + chains.back();
 				return false;
+			}
+
+			// a new link can make the game leave out one it kept (it closes a loop through it, or puts a chain past the most): refused too, naming it
+			for (size_t i = 0; i < earlier.size() && i < before.size() && i < chains.size(); i++)
+			{
+				if (before[i].empty() && !chains[i].empty())
+				{
+					*words = what + "the game would then leave out the link of " + AvPxRules::ParentNamed(earlier[i]) + ": " + chains[i];
+					return false;
+				}
 			}
 
 			records.insert(firstLink < records.size() ? records.begin() + (std::ptrdiff_t)firstLink : records.end(), record);
