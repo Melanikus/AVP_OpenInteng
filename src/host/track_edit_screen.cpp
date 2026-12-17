@@ -283,6 +283,35 @@ host::TrackEditor trackEd;
 // The mouse gizmo moves a section end of the track held here (movable_track_end.h). Given at start-up: the adapter's pointer is a plain one, set to null before any start-up code runs.
 static bool const trackEdGivenToTheGizmo = (host::MovableTrackEnd_UseEditor(&trackEd), true);
 
+// ...and, in the end edit, the END MARKER the object is drawn at: the 3D cursor, turned as TrackWorldLines turns the marker (movable_track_end.h). Added 2026-12-17 for
+// AVP_OpenInteng, issue #167: the gizmo moved the end the track held while the object stayed at the marker, and Finish End Pos Edit put the end back at the marker.
+static bool TrackMarkerAt(int32_t place[3], float turn[4])
+{
+	float base[4];
+
+	if (!host::TrackEdit_MarkerBase(trackEd, base) || !host::TrackPlay_TurnedBy(base, trackEd.markerTurn[0], trackEd.markerTurn[1], trackEd.markerTurn[2], turn))
+	{
+		return false;
+	}
+
+	for (int axis = 0; axis < 3; axis++)
+	{
+		place[axis] = threeCursor[axis];
+	}
+
+	return true;
+}
+
+static void TrackMarkerPut(int32_t const place[3])
+{
+	for (int axis = 0; axis < 3; axis++)
+	{
+		threeCursor[axis] = place[axis];
+	}
+}
+
+static bool const trackMarkerGivenToTheGizmo = (host::MovableTrackEnd_UseMarker(&TrackMarkerAt, &TrackMarkerPut), true);
+
 bool TrackPivotEditing()
 {
 	return trackEd.state == host::TrackState::PivotEdit;

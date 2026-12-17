@@ -1,0 +1,61 @@
+# ACCEPTANCE (red first): issue #167, his words "Edit Track works for 1 section moving the gizmo does not move the object" (the alpha.14 regression test, 2026-12-17).
+# In the END EDIT (the pop-up's Edit Section End Position) the object is drawn at the end marker, the 3D cursor, and Finish End Pos Edit makes the marker's place the
+# section's end. The gizmo moved the end the track held instead: the gizmo went, the object stayed, and Finish End Pos Edit put the end back where the marker was, so
+# the move was lost. Red on his Tools' alpha.14 (sha256 863f5ba5): after the drag, trackobjects' end (the object as drawn) is where it was, and after Finish and Stop
+# Track Edit the track still ends there. Outside the end edit the gizmo already moved the end and the object with it (seen on the same build, same object).
+# His path on a stock level, as acceptance-track-end-marker-live's: kens-co-op, Object Placement, Find switch 1 (its own track, 1 section), the camera round it,
+# Edit Track, the pop-up's Edit Section End Position; then the gizmo's x arrow, Finish End Pos Edit, Stop Track Edit, and Edit Track again to read the end as written.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+expect-status Selected: switch 1
+camera-orbit "switch 1"
+wait 400
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+expect-hierarchy-text Section 0/1
+
+# ---- the end edit: the object drawn at the marker, the gizmo on it
+click-win 504 322 right
+click-popup 1
+wait 300
+expect-hierarchy-text Track Edit : Edit Section End
+wait 400
+state
+expect-field trackobjects end 0 -376 2643 start 0 -832 2643
+expect-field-has gizmopose 0 -376 2643
+picture 1
+remember-field trackobjects
+
+# ---- the x arrow, 60 px along: the marker moves, the object drawn with it, the gizmo on it
+drag-gizmo move x 60 0
+wait 400
+state
+expect-status Gizmo: the track section end moved
+expect-field-changed trackobjects
+picture 2
+
+# ---- Finish End Pos Edit: the end is where the marker was put, not back where it was (trackobjects is compared with the end edit's start, remembered above)
+item 0x517
+wait 400
+state
+expect-screen Track Editing
+expect-field-changed trackobjects
+picture 3
+
+# ---- Stop Track Edit writes the track; Edit Track again reads the end as written
+item 0x51c
+wait 600
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+state
+expect-field-changed trackobjects
+picture 4
