@@ -1,0 +1,110 @@
+# ACCEPTANCE (red first): Track Editing's gizmo drag, the object drawn LIVE. Reported 2026-12-17 on oi-fixes-1217 (exe sha256 e8e00cca), in plain Track Editing and in Edit
+# Section End Position: "Moving the position with gizmo doesn't update in track object, I mov the gizmo, let go and object then follows". The gizmo's drag of a track section
+# end (movable_track_end.cpp) changes nothing until the button is let go, and the object (the live copy track_edit_screen.cpp TrackWorldLines puts at the section's end, or
+# at the end marker in the end edit) was put only from what the track or the marker held, so it stood still through the drag and jumped at the release. Object Placement's
+# drag of a placed object puts its live copy at every move (gizmo_screen.cpp, LevelView_FlyPut): the control, first.
+# trackobjects "end x y z" is where the live copy IS drawn (LevelView_FlyCopyState), the world's units. In the middle of a held drag it must have left the place it had before,
+# and the release must leave it where the drag had it (no jump: to the unit in the end edit, within the game's slack in plain Track Editing); Esc in the middle puts it back. The ring turns are held for the pictures (the drawn turn has no field).
+# kens-co-op's switch 1 (its own track, 1 section), as acceptance-track-end-edit-gizmo.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+expect-status Selected: switch 1
+camera-orbit "switch 1"
+wait 400
+state
+expect-field-empty gizmolive
+remember-field gizmodrawn
+picture 1
+
+# ---- THE CONTROL: Object Placement, the placed switch, its x arrow held 60 px along: its live copy drawn away from where it was; Esc gives it up
+drag-gizmo move x 60 0 hold
+expect-field-has gizmo dragging move x
+expect-field-has gizmolive drawn 1
+expect-away gizmolive gizmodrawn 100 100000
+picture 2
+esc-gizmo
+expect-status the drag was given up
+expect-field-empty gizmolive
+expect-field-same gizmodrawn
+
+# ---- PLAIN TRACK EDITING: the object drawn at section 0's end; the gizmo is on that end
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+expect-hierarchy-text Section 0/1
+wait 400
+state
+expect-field trackobjects end 0 -376 2643 start 0 -832 2643
+expect-field-has gizmopose 0 -376 2643
+remember-field trackobjects
+picture 3
+
+# the x arrow held 60 px along: the object drawn with it in the middle of the drag
+drag-gizmo move x 60 0 hold
+expect-field-has gizmo dragging move x
+expect-field-changed trackobjects
+remember-number trackobjects end_
+picture 4
+# let go: written, and the object stays where the drag had it, to the game's own slack: the track keeps the end as a pivot, and the game's fixed-point maths puts the
+# object back a unit or two off the place asked for (track_sections.cpp PivotForMarker, kMarkerSlack 3 file units; seen 1 off: drawn at 123 in the drag, 122 after)
+release-gizmo
+expect-status Gizmo: the track section end moved
+expect-number-moved trackobjects end_ -3 3
+expect-field-has trackobjects -376 2643 start 0 -832 2643
+remember-field trackobjects
+picture 5
+# held again, then Esc: drawn back where the release left it
+drag-gizmo move x 60 0 hold
+expect-field-changed trackobjects
+esc-gizmo
+expect-status the drag was given up
+expect-field-same trackobjects
+# the y ring held (the turn shows in the picture), then let go
+drag-gizmo turn y 40 30 hold
+expect-field-has gizmo dragging turn y
+picture 6
+release-gizmo
+expect-status Gizmo: the track section end turned
+picture 7
+
+# ---- EDIT SECTION END POSITION (the pop-up's): the object drawn at the end marker; the gizmo on the marker
+click-win 504 322 right
+click-popup 1
+wait 300
+expect-hierarchy-text Track Edit : Edit Section End
+wait 400
+state
+remember-field trackobjects
+picture 8
+
+# the x arrow held 60 px along: the object drawn with it in the middle of the drag
+drag-gizmo move x 60 0 hold
+expect-field-has gizmo dragging move x
+expect-field-changed trackobjects
+remember-field trackobjects
+picture 9
+# let go: the marker put there, and the object stays where the drag had it
+release-gizmo
+expect-status Gizmo: the track section end moved
+expect-field-same trackobjects
+picture 10
+# held again, then Esc: drawn back at the marker
+drag-gizmo move x 60 0 hold
+expect-field-changed trackobjects
+esc-gizmo
+expect-status the drag was given up
+expect-field-same trackobjects
+# the y ring held (the turn shows in the picture), then let go
+drag-gizmo turn y 40 30 hold
+expect-field-has gizmo dragging turn y
+picture 11
+release-gizmo
+expect-status Gizmo: the track section end turned
+picture 12

@@ -5,6 +5,7 @@
 // THE KINDS (Frost's P2 kinds, movable.h): the special objects (player start, particle generator, sound, generator, bad guy), the placed hierarchies and the virtual objects are drawn
 // as the editor's icons (editor_main.cpp SpecialIconTriangles), and a current placed hierarchy whose model is shown as its model (hierarchy_view.h). A placed object is Drake's: its
 // live copy is LevelView_FlyPut's. Nothing here reads or writes a level: the gizmo writes through movable.h when the drag is let go, and the drawing reads the level again then.
+// A track section end is drawn as Track Editing's live copy of the tracked object (LevelView_FlyPut too; added 2026-12-17).
 // THE NUMBERS: a pose as movable.h has it (the file's units, turn x y z w); a drawn place in the world's (the file's times the level's scale, as the icons are drawn).
 
 #pragma once
@@ -25,6 +26,9 @@ namespace host
 	bool MovableLive_PoseOfSpecial(SpecialKind kind, size_t number, MovablePose *pose);
 	bool MovableLive_PoseOfHierarchy(uint8_t const id[8], size_t number, MovablePose *pose);
 	bool MovableLive_PoseOfVirtual(uint8_t const id[8], MovablePose *pose);
+	// a track section end (movable_track_end.cpp): the tracked object's ID and the section; Track Editing draws its live copy of the object there (track_edit_screen.cpp
+	// TrackWorldLines). Added 2026-12-17 for AVP_OpenInteng: the object followed the gizmo only when the drag was let go
+	bool MovableLive_PoseOfTrackEnd(uint8_t const id[8], size_t section, MovablePose *pose);
 
 	// THE HARNESS: the drawing notes where it drew the screen's CURRENT thing this frame (its kind's words and its place in the world); Forget at the start of each frame's drawing,
 	// so a frame that drew none leaves the field empty
