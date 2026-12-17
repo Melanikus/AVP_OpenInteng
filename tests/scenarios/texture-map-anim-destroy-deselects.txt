@@ -1,0 +1,35 @@
+# TEXTURE MAP ANIM, DESTROY ON AN ANIMATION THE LEVEL ALREADY HELD (AVP_OpenInteng #73, reported as "Destroy didn't remove", "in Xtranded on the fron of the bunker"). A private
+# copy of that XTRANDED (md5 53e140f4), copied into the run's data folder as Xtrcopy so -at can name it; the camera at the bunker's doorway, where object row 63 "base2a" holds an
+# animation (group 2) on polygons 28 and 29, the strip across the top of the doorway. Select lights the strip yellow; Destroy and y take the animation out of the file, AND (ours,
+# 2026-12-17) let the strip's yellow go and say what was destroyed (anim_verify: the copy saved after Destroy has lost exactly the 2 records, every other record as it was): before, the strip stayed yellow and the status read as if nothing had been done.
+make-level node -e "const fs=require('fs'),p=require('path');fs.copyFileSync(process.argv[1],p.join(process.argv[2],'avp_rifs','Xtrcopy.rif'))" C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-oi73/xtranded/XTRANDED-opened-1614.rif {datadir}
+start-args Xtrcopy -at 0 -4200 17000 2048 0
+pictures on
+state
+item 0x46
+expect-screen Texture Map
+wait 1500
+picture 760
+item 0x9d
+expect-status Click on a polygon in animation
+pick-poly 63 28
+expect-status animation 2 (2 polygons)
+wait 1500
+picture 761
+save-copy
+item 0x9f
+wait 600
+expect-prompt 43
+type y
+key Enter
+wait 1500
+expect-status animation 2 destroyed: its 2 polygons keep the picture shown now and are deselected
+picture 762
+save-copy
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/anim_verify/anim_verify.exe {save1} {copy} 0 0 - - removed 2
+# the strip is no longer selected: Create with nothing selected makes nothing and says so (a strip still selected would get a new animation). The pictures 760, 761
+# and 762 show it too, but the strip's pixels differ from run to run by more than any share a pixel check could hold (measured 12-17: 0.95 of the box between two
+# runs' picture 760), so the check is this one.
+item 0x9e
+wait 600
+expect-status select the polygons to make an animation of first
