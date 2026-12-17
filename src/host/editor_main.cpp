@@ -650,7 +650,8 @@ static UINT const kHarnessSelectRow = WM_APP + 3;
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
 // - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went); on Object Placement every placed shape's save
-//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it);
+//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it); on Strategy Data its own Save (StrategySave: the repair
+//   pass, every switch's Links, then the copy; added 2026-12-17, OI #159: until then a scenario's copy skipped the first two);
 // - kHarnessScenarioState: one line, on the next frame drawn: the screen, the titles of the bars, the open prompt (its kPrompt number, 0 for none) and the status words. Every item and every save asks for it too.
 static UINT const kHarnessItem = WM_APP + 4;
 static UINT const kHarnessSave = WM_APP + 5;
@@ -11984,14 +11985,22 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (NobodyWatching())
 			{
 				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
-				// refusal goes on the status line as theirs does
-				std::string const placedRefused = SaveEveryPlacedShape();
-
-				SaveTheCopy();
-
-				if (!placedRefused.empty())
+				// refusal goes on the status line as theirs does. On Strategy Data the screen's own Save, which is the bar's, File > Save a copy's and Exit's Yes (StrategySave: the
+				// repair pass, the Links, then the copy), for the same reason (OI #159)
+				if (OnStrategyScreen())
 				{
-					statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+					StrategySave();
+				}
+				else
+				{
+					std::string const placedRefused = SaveEveryPlacedShape();
+
+					SaveTheCopy();
+
+					if (!placedRefused.empty())
+					{
+						statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+					}
 				}
 
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
