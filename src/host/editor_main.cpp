@@ -1580,10 +1580,93 @@ static void TheObjectsShown(std::vector<host::LevelObject> *rows)
 	rows->resize(kept);
 }
 
+// SET PARENT (AvPx) AND CLEAR PARENT (AvPx) IN THE RIGHT-CLICK POP-UP (OI #170; asked for on 2026-12-17: "remove the 'have to click center of object near gizmo' right click to
+// putting it in the right click menu (when object is selected show the avpx option with the 'create' menus"). With a placed object or a placed sound selected on Object Placement, the
+// screen's own pop-up (the one with the Quick-create Lists) ends with Set Parent (AvPx)..., and with Clear Parent (AvPx) too when the one selected follows a parent now. A right click
+// anywhere opens it: the click need not be near the object. The rows are the same two the near-the-object list has (PlacedObjectRightClick), and do what they do (SetParentChoose,
+// ClearParentNow), the AvPx-only notice first (#161). They are added at the END, so no row of the pop-up changes its place.
+static int32_t const kPopupSetParent = 0x7c000001;     // above every command of the editor's table, below Sky Map's pop-up rows (kSkyPopupFirst, 0x7d000000) and the groups (kEditorPopupGroupBase)
+static int32_t const kPopupClearParent = 0x7c000002;
+
+// True when the current one is a placed object or a placed sound on Object Placement, and *hasParent says whether it follows a parent now
+static bool CurrentCanHaveAParent(bool *hasParent)
+{
+	*hasParent = false;
+
+	if (!OnObjectPlacement())
+	{
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!open)
+	{
+		return false;
+	}
+
+	std::string parentName;
+	host::ParentSound sound;
+
+	if (CurrentPlacedSound(open, &sound))
+	{
+		*hasParent = host::Parents_ParentOfSound(open, sound.name, &parentName);
+		return true;
+	}
+
+	host::Selected const now = host::Selection_Get();
+
+	if (now.kind != host::SelectedKind::Object)
+	{
+		return false;
+	}
+
+	*hasParent = host::Parents_ParentOf(open, now.objectId, &parentName);
+	return true;
+}
+
+// The screen's own pop-up made in popupRoom, with Set Parent (AvPx)... and Clear Parent (AvPx) at its end when they apply (nothing is added when no placed object or sound is current,
+// or when the pop-up has no room for them). False when the screen has no pop-up
+static bool MakeTheScreensPopup()
+{
+	if (!EditorBar_MakePopup(barScreen, &popupRoom))
+	{
+		return false;
+	}
+
+	bool hasParent = false;
+
+	if (!CurrentCanHaveAParent(&hasParent) || popupRoom.menuCount != 1 || popupRoom.menus[0].items != popupRoom.items)
+	{
+		return true;
+	}
+
+	size_t used = popupRoom.menus[0].count;
+	size_t const wanted = hasParent ? 2 : 1;
+
+	if (used + wanted > ui::kMenuMostItems || used + wanted > kEditorBarMostItems)
+	{
+		return true;
+	}
+
+	ui::MenuItem const setParent = { "Set Parent (AvPx)...", nullptr, kPopupSetParent, nullptr, -1 };
+	ui::MenuItem const clearParent = { "Clear Parent (AvPx)", nullptr, kPopupClearParent, nullptr, -1 };
+
+	popupRoom.items[used++] = setParent;
+
+	if (hasParent)
+	{
+		popupRoom.items[used++] = clearParent;
+	}
+
+	popupRoom.menus[0].count = used;
+	return true;
+}
+
 // The screen's own pop-up at the right press's place, as a right click that didn't drag opens it (EditorWindowProc, WM_RBUTTONUP)
 static void OpenTheScreensPopup()
 {
-	if (EditorBar_MakePopup(barScreen, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
+	if (MakeTheScreensPopup() && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
 	{
 		popupAt = rightPressedAt;
 		popupCascadeChosen = -1;   // a new pop-up: no sub-menu chosen yet
@@ -9548,6 +9631,19 @@ static void PopupPicked(int32_t action)
 		return;
 	}
 
+	// Set Parent (AvPx) and Clear Parent (AvPx), the pop-up's last rows (MakeTheScreensPopup): the AvPx-only notice first, the first time in this run (#161)
+	if (action == kPopupSetParent)
+	{
+		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { SetParentChoose(); });
+		return;
+	}
+
+	if (action == kPopupClearParent)
+	{
+		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { ClearParentNow(); });
+		return;
+	}
+
 	RunAction(action);
 }
 
@@ -11635,7 +11731,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// A right click that didn't drag, on a screen with a second menu table, opens it at the pointer (inteng's pop-up)
 			if (rightButtonDown && !rightDragged && !menuBar.IsOpen() && !ALowerMenuIsOpen() && promptFor == kPromptNone && !textPanelText
-				&& EditorBar_MakePopup(barScreen, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
+				&& MakeTheScreensPopup() && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
 			{
 				popupAt = rightPressedAt;
 				popupCascadeChosen = -1;   // a new pop-up: no sub-menu chosen yet
