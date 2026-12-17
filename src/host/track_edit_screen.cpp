@@ -857,6 +857,9 @@ host::TrackEditResult TrackClipNow(OpenLevelFile *open, uint8_t const *id, host:
 }
 
 
+// The harness's tracklines field (TrackPlayFrame): what TrackWorldLines last gave the 3D view, "lines <n> sum <x> <y> <z>" (added 2026-12-17, so a scene can see the lines move)
+static std::string trackLinesWords;
+
 // The object itself is shown at the current section's end (FUN_004f0da0): in the editing's states but the end edit (where it is the flying marker) and the play (T-3c)
 static bool TrackObjectAtEndWanted()
 {
@@ -871,6 +874,27 @@ static bool TrackObjectAtEndWanted()
 static bool TrackEndDragged(host::MovablePose *pose)
 {
 	return trackEd.working && trackEd.current < trackEd.working->track.sections.size() && host::MovableLive_PoseOfTrackEnd(trackEd.id, trackEd.current, pose);
+}
+
+// ...and the TRACK'S OWN LINES with it, in plain Track Editing (added 2026-12-17, the same report: the object went with the drag, the section's end cross and its line
+// still waited for the release). The track as the release will leave it: a COPY of the track held, with the dragged end put the way the release puts it
+// (TrackEdit_SetSectionEnd), so the lines drawn from it are the very lines the release shows. The held track is never touched. false when no drag of the current end is
+// going on in plain Track Editing, or the track's own checks refuse the place (the lines then show the track as held, as the release would keep it). In the end edit a
+// move puts the marker, not the track, and the marker's own cross and axes go with the drag (below); a turn there is the end's at the release (on kens-co-op's switch 1
+// the lines were the same after it: acceptance-track-gizmo-drag-live).
+static bool TrackDraggedClip(uint8_t const *objectId, host::TrackClip *clip)
+{
+	host::MovablePose dragged;
+
+	if (trackEd.state != host::TrackState::Loaded || !TrackEndDragged(&dragged))
+	{
+		return false;
+	}
+
+	host::TrackEditor asReleased = trackEd;
+
+	asReleased.working = std::make_shared<host::TrackLoaded>(*trackEd.working);
+	return host::TrackEdit_SetSectionEnd(&asReleased, trackEd.current, dragged.place, dragged.turn) && host::TrackEdit_WorkingClip(asReleased, objectId, clip);
 }
 
 void TrackWorldLines()
@@ -1005,6 +1029,7 @@ void TrackWorldLines()
 			key = ~0ull;
 		}
 
+		trackLinesWords.clear();
 		return;
 	}
 
@@ -1014,14 +1039,16 @@ void TrackWorldLines()
 
 	// the end marker's cross and axes: at the marker, or where the gizmo's drag has it (TrackEndDragged), so they go with the object drawn there
 	host::MovablePose dragged;
-	bool const isDragged = trackEd.state == host::TrackState::EndEdit && TrackEndDragged(&dragged);
+	bool const anyDragged = TrackEndDragged(&dragged);   // the lines are made again as the drag goes (TrackDraggedClip)
+	bool const isDragged = trackEd.state == host::TrackState::EndEdit && anyDragged;
 	int32_t const *const marker = isDragged ? dragged.place : threeCursor;
 
 	now = now * 1000003ull + (uint64_t)(uint32_t)marker[0] * 31ull + (uint64_t)(uint32_t)marker[1] * 17ull + (uint64_t)(uint32_t)marker[2];
 	now = now * 1000003ull + (uint64_t)(int64_t)(trackEd.markerTurn[0] * 100.0) * 7ull + (uint64_t)(int64_t)(trackEd.markerTurn[1] * 100.0) * 13ull + (uint64_t)(int64_t)(trackEd.markerTurn[2] * 100.0);
 
-	if (isDragged)
+	if (anyDragged)
 	{
+		now = now * 1000003ull + (uint64_t)(uint32_t)dragged.place[0] * 31ull + (uint64_t)(uint32_t)dragged.place[1] * 17ull + (uint64_t)(uint32_t)dragged.place[2];
 		now = now * 1000003ull + (uint64_t)(int64_t)(dragged.turn[0] * 10000.0f) * 7ull + (uint64_t)(int64_t)(dragged.turn[1] * 10000.0f) * 13ull + (uint64_t)(int64_t)(dragged.turn[2] * 10000.0f) * 17ull +
 			(uint64_t)(int64_t)(dragged.turn[3] * 10000.0f) + 1ull;
 	}
@@ -1042,7 +1069,9 @@ void TrackWorldLines()
 	std::vector<host::TrackLine> file;
 	host::TrackClip clip;
 
-	if (open && picked.kind == host::SelectedKind::Object && TrackClipNow(open, picked.objectId, &clip) == host::TrackEditResult::Done && clip.track.size() > 12)
+	// the track as held, or, in the middle of the gizmo's drag of its end, as the release will leave it (TrackDraggedClip)
+	if (open && picked.kind == host::SelectedKind::Object && (TrackDraggedClip(picked.objectId, &clip) || TrackClipNow(open, picked.objectId, &clip) == host::TrackEditResult::Done) &&
+		clip.track.size() > 12)
 	{
 		uint8_t const *const payload = (uint8_t const *)clip.track.data() + 12;
 		size_t const length = clip.track.size() - 12;
@@ -1150,6 +1179,20 @@ void TrackWorldLines()
 	host::WorldOverlay_Lines(world.data(), world.size());
 	shown = true;
 
+	// the harness's tracklines field (TrackPlayFrame): how many lines, and the sums of their ends on each axis, the world's units; any line that moves changes a sum
+	int64_t sum[3] = { 0, 0, 0 };
+
+	for (host::TrackLine const &line : world)
+	{
+		for (int axis = 0; axis < 3; axis++)
+		{
+			sum[axis] += (int64_t)line.from[axis] + (int64_t)line.to[axis];
+		}
+	}
+
+	trackLinesWords = "lines " + std::to_string((unsigned long long)world.size()) + " sum " + std::to_string((long long)sum[0]) + " " + std::to_string((long long)sum[1]) + " " +
+		std::to_string((long long)sum[2]);
+
 	if (!TrackPivotEditing())
 	{
 		trackDirty = false;   // the three views (Pivot Edit) keep it for their own lines
@@ -1160,6 +1203,7 @@ void TrackPlayFrame()
 {
 	StateLine_Add("trackplayed", trackPlayMoves > 0 ? "moves " + std::to_string(trackPlayMoves) + " from " + std::to_string(trackPlayFirst[0]) + " " + std::to_string(trackPlayFirst[1]) + " " +
 		std::to_string(trackPlayFirst[2]) + " to " + std::to_string(trackPlayLast[0]) + " " + std::to_string(trackPlayLast[1]) + " " + std::to_string(trackPlayLast[2]) : std::string());   // TE-4
+	StateLine_Add("tracklines", trackLinesWords);   // the track's lines as the last frame drew them (TrackWorldLines); empty off the screen
 
 	if (!trackPlaying)
 	{

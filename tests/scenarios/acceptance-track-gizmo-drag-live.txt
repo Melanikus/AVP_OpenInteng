@@ -5,6 +5,9 @@
 # drag of a placed object puts its live copy at every move (gizmo_screen.cpp, LevelView_FlyPut): the control, first.
 # trackobjects "end x y z" is where the live copy IS drawn (LevelView_FlyCopyState), the world's units. In the middle of a held drag it must have left the place it had before,
 # and the release must leave it where the drag had it (no jump: to the unit in the end edit, within the game's slack in plain Track Editing); Esc in the middle puts it back. The ring turns are held for the pictures (the drawn turn has no field).
+# THE TRACK'S OWN LINES too (added the same day: the object went with the drag, the section's end cross and its line waited for the release): tracklines "lines <n> sum
+# <x> <y> <z>" is what the 3D view was given; in plain Track Editing it changes in the middle of the drag, and the release leaves it exactly as the drag had it (the same
+# lines, made from the track as the release leaves it). Red for the lines on 6f56cec6e with the copy's lines turned off (TrackDraggedClip returning false).
 # kens-co-op's switch 1 (its own track, 1 section), as acceptance-track-end-edit-gizmo.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
 pictures on
@@ -43,14 +46,18 @@ wait 400
 state
 expect-field trackobjects end 0 -376 2643 start 0 -832 2643
 expect-field-has gizmopose 0 -376 2643
+expect-field-has tracklines lines
 remember-field trackobjects
+remember-field tracklines
 picture 3
 
-# the x arrow held 60 px along: the object drawn with it in the middle of the drag
+# the x arrow held 60 px along: the object drawn with it in the middle of the drag, and the track's lines
 drag-gizmo move x 60 0 hold
 expect-field-has gizmo dragging move x
 expect-field-changed trackobjects
 remember-number trackobjects end_
+expect-field-changed tracklines
+remember-field tracklines
 picture 4
 # let go: written, and the object stays where the drag had it, to the game's own slack: the track keeps the end as a pivot, and the game's fixed-point maths puts the
 # object back a unit or two off the place asked for (track_sections.cpp PivotForMarker, kMarkerSlack 3 file units; seen 1 off: drawn at 123 in the drag, 122 after)
@@ -58,20 +65,25 @@ release-gizmo
 expect-status Gizmo: the track section end moved
 expect-number-moved trackobjects end_ -3 3
 expect-field-has trackobjects -376 2643 start 0 -832 2643
+expect-field-same tracklines
 remember-field trackobjects
 picture 5
-# held again, then Esc: drawn back where the release left it
+# held again, then Esc: drawn back where the release left it, the lines too
 drag-gizmo move x 60 0 hold
 expect-field-changed trackobjects
+expect-field-changed tracklines
 esc-gizmo
 expect-status the drag was given up
 expect-field-same trackobjects
-# the y ring held (the turn shows in the picture), then let go
+expect-field-same tracklines
+# the y ring held (the turn shows in the picture), then let go: the lines as the drag had them
 drag-gizmo turn y 40 30 hold
 expect-field-has gizmo dragging turn y
+remember-field tracklines
 picture 6
 release-gizmo
 expect-status Gizmo: the track section end turned
+expect-field-same tracklines
 picture 7
 
 # ---- EDIT SECTION END POSITION (the pop-up's): the object drawn at the end marker; the gizmo on the marker
@@ -89,11 +101,13 @@ drag-gizmo move x 60 0 hold
 expect-field-has gizmo dragging move x
 expect-field-changed trackobjects
 remember-field trackobjects
+remember-field tracklines
 picture 9
-# let go: the marker put there, and the object stays where the drag had it
+# let go: the marker put there, and the object stays where the drag had it, its cross and axes too
 release-gizmo
 expect-status Gizmo: the track section end moved
 expect-field-same trackobjects
+expect-field-same tracklines
 picture 10
 # held again, then Esc: drawn back at the marker
 drag-gizmo move x 60 0 hold
@@ -104,7 +118,9 @@ expect-field-same trackobjects
 # the y ring held (the turn shows in the picture), then let go
 drag-gizmo turn y 40 30 hold
 expect-field-has gizmo dragging turn y
+remember-field tracklines
 picture 11
 release-gizmo
 expect-status Gizmo: the track section end turned
+expect-field-same tracklines
 picture 12
