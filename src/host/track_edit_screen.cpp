@@ -309,6 +309,41 @@ static void TrackMarkerPut(int32_t const place[3])
 	{
 		threeCursor[axis] = place[axis];
 	}
+
+	// WHILE THE MARKER FLIES (F). Added 2026-12-17 for AVP_OpenInteng (acceptance-track-gizmo-marker-fly): the fly puts the marker from the camera every frame (editor_main.cpp
+	// UpdateCameraLink: the place the camera carries, and the turn the camera has made since F), so a gizmo move was put back on the next frame, and after a ring turn the
+	// camera's turn since F was counted twice (once in the turn the gizmo gave the end, once more by the fly). The fly counts again from here, as Snap To Vertex's end does
+	// (TrackMarkerSnapPut): the marker's turn now is the turn it is turned from, and the camera carries it from where the gizmo put it.
+	if (!trackFly || !theCamera)
+	{
+		return;
+	}
+
+	float base[4], turned[4];
+
+	if (host::TrackEdit_MarkerBase(trackEd, base) && host::TrackPlay_TurnedBy(base, trackEd.markerTurn[0], trackEd.markerTurn[1], trackEd.markerTurn[2], turned))
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			trackEd.markerBase[i] = turned[i];
+		}
+
+		trackEd.markerBaseSet = true;
+		trackEd.markerBaseSection = trackEd.current;
+		trackEd.markerTurn[0] = trackEd.markerTurn[1] = trackEd.markerTurn[2] = 0.0;
+		trackFlyBase[0] = theCamera->turn;
+		trackFlyBase[1] = theCamera->look;
+		trackFlyBase[2] = theCamera->roll;
+	}
+
+	double const scale = local_scale > 0.0 ? local_scale : 1.0;
+
+	for (int axis = 0; axis < 3; axis++)
+	{
+		int32_t const camera = axis == 0 ? theCamera->x : axis == 1 ? theCamera->y : theCamera->z;
+
+		trackFlyOffset[axis] = (int32_t)floor((double)threeCursor[axis] * scale + 0.5) - camera;
+	}
 }
 
 static bool const trackMarkerGivenToTheGizmo = (host::MovableTrackEnd_UseMarker(&TrackMarkerAt, &TrackMarkerPut), true);
