@@ -1,0 +1,28 @@
+# AVPX'S WATER IS DRAWN ON THE TRACK EDITING SCREEN TOO (OI #169). His words in the issue, 2026-12-17, testing alpha.14 (as relayed that day): "Water doesn't show, seems to be its own rendering mode", while he
+# edited tracked objects; his pick: "Track Editing only". The water was drawn on Object Placement's screen and on Strategy Data's only (acceptance-water-modes holds the hub and Waypoint at
+# none), and Track Editing is another screen of the same editor, entered from Object Placement with the object selected (inteng's Object Placement and Track Editing are one menu object): none was
+# drawn there. The Genshd1 with ONE water surface (the level acceptance-water-modes makes), 2 m above it, looking down at 45 degrees. watertiles is what AvPx's own draws put on the card
+# this frame. CONTROL: Object Placement draws it. RED on alpha.14's exe (863f5ba5, fbdafd1e0): Track Editing draws none ("tiles 0 sheets 0").
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
+screen Object Placement
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-number watertiles tiles 1 100000
+picture 1
+# TRACK EDITING, entered from Object Placement with an object selected: the same pool in view, and drawn
+select-row 1
+item 0x36
+expect-screen Track Editing
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-number watertiles tiles 1 100000
+picture 2

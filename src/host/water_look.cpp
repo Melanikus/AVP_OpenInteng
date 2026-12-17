@@ -222,7 +222,7 @@ void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 	drawn = shown && waterScreen;
 	viewWidth = width;
 	viewHeight = height;
-	LevelView_SetAvPxWater(drawn);   // Object Placement and Strategy Data only: the hub and every other mode draw none of it (the owner, 2026-12-01)
+	LevelView_SetAvPxWater(drawn);   // Object Placement, Track Editing and Strategy Data only: the hub and every other mode draw none of it (his words, 2026-12-01; Track Editing since OI #169)
 	FollowTheEdits();                  // AvPx's water as the level now holds it, before it is drawn
 	WaterLookGame_Give(shown, true);   // flat, always, in the editor (water_look.h)
 	WaterLookGame_LookUnder(drawn);    // the look under the water only where the water is drawn (water_look.h; added 2026-12-08 for the AvP port)

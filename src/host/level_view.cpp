@@ -2710,7 +2710,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 	// AvPx's WATER SURFACES AND WATERFALLS, once a frame, now that the main view's world is in (renderer.h R_EditorWaterFrame): the game makes them in its HUD pass,
 	// which the editor doesn't run, so without this none was ever drawn here (Vasquez, 2026-12-01, measured: 0 tiles on every frame). None in a frame with the
 	// plot preview's inset, which draws its own camera last (the frame's last drawing would put the water there: Drake's grey square, 11-23). And none but
-	// on Object Placement or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; the owner, 2026-12-01)
+	// on Object Placement, Track Editing or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; his words, 2026-12-01, and Track Editing since OI #169)
 	R_EditorWaterFrame(!inset && avpxWaterDrawn);
 
 	// THE LEVEL'S GLASS (renderer.h R_EditorSeeThroughFrame; added 2026-12-14 for the AvP port): the level's see-through polygons, drawn as the game draws

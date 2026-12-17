@@ -548,6 +548,20 @@ static ui::Box threeMainBox = { 0, 0, 0, 0 };   // the bottom right quarter of t
 
 host::WaypointMode waypointMode;   // Waypoint mode's state (waypoint_mode.h)
 
+// The screens AvPx's water is drawn on (water_look.h): Object Placement, Track Editing (which Object Placement enters with a tracked object selected: inteng's two are one menu object,
+// and the water was left out of it, OI #169) and Strategy Data. Not the hub, nor any other screen.
+static bool OnAWaterScreen()
+{
+	if (barScreen >= host::kIntengScreenCount)
+	{
+		return false;
+	}
+
+	char const *const name = host::kIntengScreens[barScreen].name;
+
+	return strcmp(name, "Object Placement") == 0 || strcmp(name, "Track Editing") == 0 || strcmp(name, "Strategy Data") == 0;
+}
+
 bool OnWaypointScreen()
 {
 	return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Waypoint") == 0;
@@ -19374,8 +19388,7 @@ static int MainAsItWas(int, char **)
 		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
 		KeepTheShownLocationsInPlay();   // an object the game's loader rolled onto another of its alternate locations is drawn where the level shows it (Alt Locations, above)
 		SayTheViewsPlacedObjects();      // the harness's viewobjects field (ViewObjectsProbe=1): every placed object's block in the view, after the keeper above
-		host::WaterLook_Frame(barScreen < host::kIntengScreenCount && (strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 ||
-			strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement and Strategy Data only,
+		host::WaterLook_Frame(OnAWaterScreen(), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement, Track Editing and Strategy Data only,
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)

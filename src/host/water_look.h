@@ -4,8 +4,9 @@
 // when it's selected, right, not all the time"). Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
-// - ON OBJECT PLACEMENT AND STRATEGY DATA ONLY, AND SHOWN OR HIDDEN THERE: AvPx's water surfaces and waterfalls (their sheets, spray and foot ripples) are
-//   drawn only on Object Placement's screen and on Strategy Data's, never on the hub or in any other mode (the owner, 2026-12-01: "water only draws in
+// - ON OBJECT PLACEMENT, TRACK EDITING AND STRATEGY DATA ONLY, AND SHOWN OR HIDDEN THERE: AvPx's water surfaces and waterfalls (their sheets, spray and foot ripples) are
+//   drawn only on Object Placement's screen, on Track Editing's (added 2026-12-17, OI #169; his words there, as relayed that day: "Water doesn't show, seems to be its own rendering mode", while he edited tracked
+//   objects; his pick: "Track Editing only") and on Strategy Data's, never on the hub or in any other mode (his words, 2026-12-01: "water only draws in
 //   object mode right? =)", then "Water should also be visible in strategy mode"), and there only while they're shown. Shown starts true each time the editor starts, and nothing saves it. Frost's Water Options (AvPx) window ticks and unticks it
 //   (WaterLook_SetShown).
 // - THE LOOK UNDER THE WATER GOES WITH IT (added 2026-12-08 for the AvP port, asked: it showed on the hub, and is to show only "in Object Placement mode, or
@@ -40,7 +41,7 @@ namespace host
 	bool WaterLook_Shown();                // what the window shows ticked
 
 	// Each frame, BEFORE the level view draws (editor_main.cpp, before LevelView_Draw): the look given to AvPx (shown or hidden, and flat), a drag's ripple for this
-	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's or Strategy Data's): the level view is told
+	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's, Track Editing's or Strategy Data's): the level view is told
 	// whether to draw it this frame (LevelView_SetAvPxWater: on such a screen and shown), and AvPx's look under the water is allowed or not with it (added
 	// 2026-12-08 for the AvP port). width, height: the 3D view's size, the pixels a press is in
 	void WaterLook_Frame(bool waterScreen, int32_t width, int32_t height);
