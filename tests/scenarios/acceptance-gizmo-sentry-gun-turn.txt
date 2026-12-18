@@ -1,15 +1,18 @@
-# ACCEPTANCE (red first): A SENTRY GUN AND AN AVP GENERATOR TURN WITH THE GIZMO, ABOUT THE VERTICAL AXIS ALONE, AND THE GUN'S OWN MODEL FOLLOWS THE TURN AND THE MOVE AT
-# ONCE (issue #171: "bad guys can't be rotated, which is important for sentry guns"). An AVPGENER (an AVP generator or a bad guy) keeps one number for its turn, its heading
-# (4096 to a whole turn about the vertical axis), which the game reads for a sentry gun (object_setup.cpp:3141), an alien, a marine, a xenoborg and a generator that is a
-# multiplayer start; the editor gave them no turn at all. A bad guy's model in the view is the game's own block, made when the view loads the level, and a gizmo move left
+# ACCEPTANCE (red first): A SENTRY GUN TURNS WITH THE GIZMO, ABOUT THE VERTICAL AXIS ALONE, AND ITS OWN MODEL FOLLOWS THE TURN AND THE MOVE AT ONCE (issue #171, asked
+# for on 2026-12-17: "Also bad guys can't be rotated, which is important for sentry guns"). An AVPGENER (an AVP generator or a bad guy) keeps one number for its turn, its
+# heading (4096 to a whole turn about the vertical axis), which the game reads for a sentry gun (object_setup.cpp:3141), an alien, a marine, a xenoborg and a generator that
+# is a multiplayer start, and for nothing else; the editor gave them no turn at all. A bad guy's model in the view is the game's own block, made when the view loads the level, and a gizmo move left
 # it where it was until a screen change (a review run on Genshd1: a facehugger moved 1108 mm, its model stayed until Mode > Exit and back).
-# Sulaco's sentry1 (a bad guy of type 9, the sentry gun: bad guy 45 in the file's order; sentry2 is 46) and algen01 (AVP generator 1), each found with Object > Find, the
-# camera at the 45-degree corner of it (2 m from it on each axis, turned to it, Numpad 8 held to look down about 35 degrees). The gizmo shows the y ring and no x or z ring.
+# Sulaco's sentry1 (a bad guy of type 9, the sentry gun: bad guy 45 in the file's order; sentry2 is 46), found with Object > Find, the camera at the 45-degree corner of it
+# (2 m from it on each axis, turned to it, Numpad 8 held to look down about 35 degrees). The gizmo shows the y ring and no x or z ring.
 # viewbadguys says where the view's block for each bad guy is and which way it faces (the game's units, and thousandths); currenticon the same for the drawn icon.
 # The y ring with Shift turns the gun by whole 15-degree steps: its icon and its model turn together in the middle of the drag, Esc puts the model back, and after a let-go
 # the view loads the level as edited again (the log's "view: the level as edited is shown" once more) and the game makes the model, facing as in the drag. Its x arrow
 # moves the model the same way, and Ctrl+Z takes the move back, the model with it. The saved copies hold it turned, then as before the move, the others as they were
-# (verify_movable, built from this tree: the copy read back through the game's own loader). The generator has no model, so no load for it.
+# (verify_movable, built from this tree: the copy read back through the game's own loader).
+# THE RING ONLY WHERE THE GAME READS THE HEADING (decided on 2026-12-18): Sulaco's algen01 (AVP generator 1, not a multiplayer start: what it makes starts facing the same
+# way whatever it holds, bh_alien.cpp:450-455), hugger1 (a facehugger) and the bad guy named xenoborg (type 2, a predator, whatever its name) show the arrows and no ring.
+# acceptance-gizmo-ring-marine and acceptance-gizmo-ring-multiplayer-start show it on a marine and on a generator that is a multiplayer start.
 # RED on the head's exe (6f56cec6ed, sha256 7df5ff00): no y ring on either, the icon facing 996 0 86 (the mirror of the game's way), no facing in viewbadguys, and the
 # gun's model left where it was through a held x move and after its let-go (541 mm moved, its model moved 0). RED on alpha.14's exe (863f5ba5): no ring.
 #ini ViewObjectsProbe=1
@@ -83,7 +86,7 @@ expect-log-lines 4 view: the level as edited is shown
 expect-number-moved viewbadguys |sentry1_behaviour_19_at 0 0
 save-copy
 verify verify_movable.exe {prev} {copy} badguy 45 same
-# ---- the AVP generator: the y ring alone, a turn written; it has no model, so the view is not loaded for it
+# ---- the AVP generator algen01, not a multiplayer start: the arrows and no ring (the arrows say the gizmo is shown)
 click-bar Object > Find
 expect-dialog Select Object
 click-choice-is algen01
@@ -92,17 +95,30 @@ camera -156943 -31028 82697 3584
 wait 400
 state
 expect-field-has currenticon generator
-expect-field-has gizmopoints turn y
-expect-field-not-has gizmopoints turn x
-expect-field-not-has gizmopoints turn z
-remember-field gizmopose
+expect-field-has gizmopoints move x
+expect-field-not-has gizmopoints turn
 picture 6
-drag-gizmo turn y 150 0 shift
-expect-status Gizmo: the AVP generator turned
-expect-status-not turned 0 degrees
-expect-field-changed gizmopose
-expect-log-lines 4 view: the level as edited is shown
+# ---- the facehugger hugger1: the arrows and no ring
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is hugger1
+expect-no-dialog
+camera -53005 2671 15506 3584
+wait 400
+state
+expect-field-has currenticon bad guy -51005 4671 17506
+expect-field-has gizmopoints move x
+expect-field-not-has gizmopoints turn
 picture 7
-save-copy
-verify verify_movable.exe {prev} {copy} generator 1 turned
-verify verify_movable.exe {prev} {copy} badguy 45 same
+# ---- the bad guy named xenoborg, a predator by its type: the arrows and no ring
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is xenoborg
+expect-no-dialog
+camera -21322 7541 99282 3584
+wait 400
+state
+expect-field-has currenticon bad guy -19322 9541 101282
+expect-field-has gizmopoints move x
+expect-field-not-has gizmopoints turn
+picture 8
