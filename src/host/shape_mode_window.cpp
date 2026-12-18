@@ -355,19 +355,20 @@ namespace
 	{
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
-		std::vector<std::string> const lines = Wrapped(question, 70, 9);
+		size_t const lineCount = 14;   // the question can be long: what Apply replaces, which objects it reaches, and what the next open does with an outside shape
+		std::vector<std::string> const lines = Wrapped(question, 70, lineCount);
 
-		for (size_t l = 0; l < 9; l++)
+		for (size_t l = 0; l < lineCount; l++)
 		{
 			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 16 + (int32_t)l * 18));
 		}
 
-		widgets.push_back(Button("Apply", kApplyAnswer, 12, 90, 194));
-		widgets.push_back(Button("Cancel", host::kDialogEscape, 378, 90, 194));
+		widgets.push_back(Button("Apply", kApplyAnswer, 12, 90, 16 + (int32_t)lineCount * 18 + 12));
+		widgets.push_back(Button("Cancel", host::kDialogEscape, 378, 90, 16 + (int32_t)lineCount * 18 + 12));
 
 		spec.title = "Shape Mode: apply the new pieces";
 		spec.width = 480;
-		spec.height = 234;
+		spec.height = 16 + (int32_t)lineCount * 18 + 52;
 		spec.returnAnswer = kApplyAnswer;
 		spec.widgets = widgets;
 
@@ -396,7 +397,7 @@ namespace
 	{
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
-		size_t const lineCount = 12;
+		size_t const lineCount = 14;
 		std::vector<std::string> const lines = Wrapped(question, 70, lineCount);
 
 		for (size_t l = 0; l < lineCount; l++)

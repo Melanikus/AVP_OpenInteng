@@ -20,8 +20,8 @@ namespace host
 			{ "Pieces...", "The list of the shape's own pieces: how many, at how many places, how many share one place, repeated sets. Clicking a row lights that piece.", "No" },
 			{ "Display overlapping shapes", "Pieces that share one place are drawn side by side instead of on top of each other (the 95-piece rocket).", "No" },
 			{ "Play the break (P)", "Breaks the object as the game does, in its room, with its explosion and the game's own physics. If you have sliced, it plays the new pieces as a trial. Afterwards everything is as it was.", "No" },
-			{ "Apply the new pieces...", "Asks first, then writes the slicer's pieces into the level as the shape's own. It replaces any pieces or fragment type the shape had, and affects every object using that shape.", "Yes" },
-			{ "Remove the pieces...", "Asks first, then takes the shape's own pieces (or its link to a fragment type) out of the level, whether they came with the game or from an Apply. The object then breaks with no pieces. It affects every object using that shape.", "Yes" },
+			{ "Apply the new pieces...", "Asks first, then writes the slicer's pieces into the level as the shape's own. It replaces any pieces or fragment type the shape had, and affects every object using that shape. On an outside shape the level remembers the pieces, so opening it again does not bring the shape file's back.", "Yes" },
+			{ "Remove the pieces...", "Asks first, then takes the shape's own pieces (or its link to a fragment type) out of the level, whether they came with the game or from an Apply. The object then breaks with no pieces. It affects every object using that shape. On an outside shape the level remembers the removal.", "Yes" },
 			{ "Put the applied pieces back", "Undoes the last Apply or Remove, while nothing else was changed since.", "Yes (undo)" },
 			{ "Edit the pieces (gizmo)", "Click a piece to pick it; arrows move its place, rings turn it (Shift snaps to 15 degrees), Esc gives up a drag. Works on the shape's own pieces and on sliced ones. Nothing is written before Apply.", "No, until Apply" },
 		};
