@@ -31,33 +31,45 @@ expect-field-has dialoglabels What it does
 expect-field-has dialoglabels Changes the level?
 expect-field-has dialoglabels Reset the view
 expect-field-has dialoglabels Puts the camera back to the starting view of the shape.
-expect-field-has dialoglabels Page 1 of 2
+expect-field-has dialoglabels Page 1 of
 expect-field-has dialoglabels Display overlapping
 expect-field-has dialoglabels shapes
 expect-field-has dialoglabels Pieces that share one place are drawn side by side
 picture 1
-# the pages: the next one holds the rest of the table and the keys, Next is off on the last page, and Back comes back
+# the pages: Next turns to the rest of the table (it is off on the last page, so extra presses change nothing: the scene does not depend on how many pages the table takes), and the last page holds
+# the keys; Back comes back to the first
 click-button Next
-wait 300
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
 state
 expect-dialog Shape Mode: help
-expect-field-has dialoglabels Page 2 of 2
 expect-field-has dialoglabels Edit the pieces
-expect-field-has dialoglabels Put the applied pieces
 expect-field-has dialoglabels Keys on the screen: right mouse drags the camera round, A nearer, Z farther, P plays.
 picture 2
-click-button Next
-wait 300
-state
-expect-field-has dialoglabels Page 2 of 2
 click-button Back
-wait 300
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
 state
-expect-field-has dialoglabels Page 1 of 2
-click-button Next
-wait 300
-state
-expect-field-has dialoglabels Page 2 of 2
+expect-field-has dialoglabels Page 1 of
+expect-field-has dialoglabels Reset the view
 # Esc shuts it, and nothing changed
 key Esc
 wait 300

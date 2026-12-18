@@ -48,6 +48,7 @@ namespace host
 		model::ShapeModel shape;
 		std::vector<model::PolygonUv> uvs;   // each polygon's picture and texture places, as the Texture Map mode reads them (empty when they couldn't be read)
 		size_t users = 0;
+		std::vector<std::string> userNames;      // the first few names of the objects that use the shape (for the questions: which objects a change reaches)
 		double centre[3] = { 0.0, 0.0, 0.0 };   // the middle of the points' box, in the shape's units
 		double radius = 1.0;                     // the farthest point from the middle, in the shape's own units
 		std::vector<ShapeModePiece> pieces;

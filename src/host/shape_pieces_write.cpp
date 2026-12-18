@@ -117,6 +117,68 @@ namespace host
 			return true;
 		}
 
+		// The level again: every top chunk as it was but the shape, and in the shape every child as it was but its SHPFRAGS, made again from fragsChunk in
+		// its place (or added at the end), or left out when haveFrags is false. False, with *why, when the shape or the level would be too big for one chunk
+		// or one file.
+		bool LevelWithFrags(Bytes const &imageBytes, std::vector<Span> const &top, PiecesShapeFound const &found, bool haveFrags, Bytes const &fragsChunk, Bytes *outBytes,
+			std::string *why)
+		{
+			Bytes &out = *outBytes;
+
+			out.clear();
+			AddCopy(&out, imageBytes, Span{ 0, kHeadingBytes });
+
+			for (size_t i = 0; i < top.size(); i++)
+			{
+				if (i != found.topAt)
+				{
+					AddCopy(&out, imageBytes, top[i]);
+					continue;
+				}
+
+				size_t const start = out.size();
+
+				AddCopy(&out, imageBytes, Span{ top[i].at, kHeadingBytes });
+
+				for (size_t c = 0; c < found.inside.size(); c++)
+				{
+					if (c == found.fragsAt)
+					{
+						if (haveFrags)
+						{
+							out.insert(out.end(), fragsChunk.begin(), fragsChunk.end());
+						}
+					}
+					else
+					{
+						AddCopy(&out, imageBytes, found.inside[c]);
+					}
+				}
+
+				if (found.fragsAt == found.inside.size() && haveFrags)
+				{
+					out.insert(out.end(), fragsChunk.begin(), fragsChunk.end());
+				}
+
+				if (out.size() - start > kLargest)
+				{
+					*why = "the shape with these pieces is too big for one chunk";
+					return false;
+				}
+
+				PutIntAt(&out, start + 8, (int32_t)(out.size() - start));
+			}
+
+			if (out.size() > kLargest)
+			{
+				*why = "the level with these pieces is too big for one file";
+				return false;
+			}
+
+			PutIntAt(&out, 8, (int32_t)out.size());
+			return true;
+		}
+
 		// The shape of that number in the walked bytes. False, with *why, for none, two, or a shape with two SHPFRAGS, or a SHPFRAGS that doesn't walk.
 		bool PiecesFindShape(Bytes const &imageBytes, std::vector<Span> const &top, int32_t shapeNumber, PiecesShapeFound *found, std::string *why)
 		{
@@ -303,6 +365,31 @@ namespace host
 		return true;
 	}
 
+	bool ShapePieces_ShapeChunk(OpenLevelFile *file, int32_t shapeNumber, std::vector<char> *chunk, std::string *why)
+	{
+		if (!file || !file->Level() || !chunk)
+		{
+			return PiecesSay(why, "no level is open");
+		}
+
+		Bytes imageBytes;
+		std::vector<Span> top;
+		PiecesShapeFound found;
+
+		if (!Walk(file, &imageBytes, &top))
+		{
+			return PiecesSay(why, "the level couldn't be put together to be read");
+		}
+
+		if (!PiecesFindShape(imageBytes, top, shapeNumber, &found, why))
+		{
+			return false;
+		}
+
+		chunk->assign(imageBytes.begin() + (std::ptrdiff_t)top[found.topAt].at, imageBytes.begin() + (std::ptrdiff_t)(top[found.topAt].at + top[found.topAt].size));
+		return true;
+	}
+
 	bool ShapePieces_MeshOf(OpenLevelFile *file, int32_t shapeNumber, model::PieceMesh *mesh, std::string *why)
 	{
 		if (!file || !file->Level() || !mesh)
@@ -464,55 +551,12 @@ namespace host
 
 		Bytes const fragsChunk = MakeChunk("SHPFRAGS", frags);
 
-		// The level again: every top chunk as it was but the shape, and in the shape every child as it was but its SHPFRAGS, made again in its
-		// place (or added at the end)
 		Bytes out;
 
-		AddCopy(&out, imageBytes, Span{ 0, kHeadingBytes });
-
-		for (size_t i = 0; i < top.size(); i++)
+		if (!LevelWithFrags(imageBytes, top, found, true, fragsChunk, &out, &why))
 		{
-			if (i != found.topAt)
-			{
-				AddCopy(&out, imageBytes, top[i]);
-				continue;
-			}
-
-			size_t const start = out.size();
-
-			AddCopy(&out, imageBytes, Span{ top[i].at, kHeadingBytes });
-
-			for (size_t c = 0; c < found.inside.size(); c++)
-			{
-				if (c == found.fragsAt)
-				{
-					out.insert(out.end(), fragsChunk.begin(), fragsChunk.end());
-				}
-				else
-				{
-					AddCopy(&out, imageBytes, found.inside[c]);
-				}
-			}
-
-			if (found.fragsAt == found.inside.size())
-			{
-				out.insert(out.end(), fragsChunk.begin(), fragsChunk.end());
-			}
-
-			if (out.size() - start > kLargest)
-			{
-				return PiecesSay(words, "the shape with these pieces is too big for one chunk");
-			}
-
-			PutIntAt(&out, start + 8, (int32_t)(out.size() - start));
+			return PiecesSay(words, why);
 		}
-
-		if (out.size() > kLargest)
-		{
-			return PiecesSay(words, "the level with these pieces is too big for one file");
-		}
-
-		PutIntAt(&out, 8, (int32_t)out.size());
 
 		LevelOpenResult const loaded = file->ReplaceLevel(out);
 
@@ -562,6 +606,86 @@ namespace host
 		if (words)
 		{
 			*words = "Trial: " + *words + " (for a look; taken out again before anything else)";
+		}
+
+		return true;
+	}
+
+	bool ShapePieces_Remove(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesWayBack *wayBack, std::string *words)
+	{
+		if (!file || !file->Level())
+		{
+			return PiecesSay(words, "no level is open");
+		}
+
+		Bytes imageBytes;
+		std::vector<Span> top;
+		PiecesShapeFound found;
+		std::string why;
+
+		if (!Walk(file, &imageBytes, &top))
+		{
+			return PiecesSay(words, "the level couldn't be put together to be read");
+		}
+
+		if (!PiecesFindShape(imageBytes, top, shapeNumber, &found, &why))
+		{
+			return PiecesSay(words, why);
+		}
+
+		ShapePiecesNow now;
+
+		PiecesNowOf(imageBytes, found, &now);
+
+		if (now.ownPieces == 0 && !now.fragmentType)
+		{
+			return PiecesSay(words, "the shape holds no pieces of its own and no fragment type: nothing to remove");
+		}
+
+		// The new SHPFRAGS: everything the old one held but its pieces and its type (the break sound stays, as Apply keeps it: the game reads it only when the
+		// shape has pieces of its own, so it does nothing now, and a later Apply finds it). With nothing left the chunk is left out: the game takes a shape
+		// with a SHPFRAGS that holds no piece and no type for one with no SHPFRAGS (chunk_load.cpp)
+		Bytes frags;
+
+		for (Span const &child : found.fragsInside)
+		{
+			if (!NameIs(imageBytes, child.at, "SUBSHAPE") && !NameIs(imageBytes, child.at, "SHPFRGTP"))
+			{
+				AddCopy(&frags, imageBytes, child);
+			}
+		}
+
+		bool const haveFrags = !frags.empty();
+		Bytes const fragsChunk = haveFrags ? MakeChunk("SHPFRAGS", frags) : Bytes();
+		Bytes out;
+
+		if (!LevelWithFrags(imageBytes, top, found, haveFrags, fragsChunk, &out, &why))
+		{
+			return PiecesSay(words, why);
+		}
+
+		LevelOpenResult const loaded = file->ReplaceLevel(out);
+
+		if (loaded != LevelOpenResult::Opened)
+		{
+			return PiecesSay(words, std::string(PiecesLoaderWords(loaded)) + "; nothing has changed");
+		}
+
+		if (wayBack)
+		{
+			wayBack->before.swap(imageBytes);
+			wayBack->level = file;
+			wayBack->generation = file->Generation();
+			wayBack->changes = file->Changes();
+			wayBack->trial = false;
+		}
+
+		if (words)
+		{
+			*words = "Shape " + std::to_string(shapeNumber) + ": " + (now.fragmentType ? std::string("its link to a fragment type taken out (the type stays in the level for the other shapes that use it)") :
+				std::to_string(now.ownPieces) + (now.ownPieces == 1 ? " piece" : " pieces") + " taken out") +
+				(now.breakSound ? "; its break sound kept" : "") +
+				(now.outsideShape ? "; an outside shape: the editor's next open copies its shape file's pieces back when it finds that file" : "");
 		}
 
 		return true;
