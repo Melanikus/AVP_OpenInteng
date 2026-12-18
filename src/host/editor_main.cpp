@@ -192,6 +192,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form at the start, the player's maps searched for object shapes, one a frame
 #include "sky_map_screen.h"   // Sky Map (2026-12-08): its screen, its Sky menu's window
 #include "shape_mode.h"   // Shape Mode (2026-12-18): one shape alone and the pieces it breaks into
+#include "shape_mode_help.h"   // its Mode > Help: what each item of the Shape menu does
 #include "shape_mode_window.h"   // Shape Mode's slicer window
 #include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
@@ -9048,6 +9049,10 @@ void RunAction(int32_t id)
 	{
 		shapeModeWords = host::ShapeMode_ToggleEdit();
 		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeHelpCommand)
+	{
+		host::ShapeModeHelp_Open();   // the table of the Shape menu: what each item does and whether it changes the level (shape_mode_help.h)
 	}
 	else if (host.shapeModeCommand == host::kShapeModeApplyCommand)
 	{

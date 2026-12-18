@@ -255,7 +255,7 @@ void host::ShapeModeWindow_Open()
 // ---- THE STACK VIEW'S WINDOW (Shape > Pieces...) ----
 namespace
 {
-	int32_t const kPullAnswer = 12;   // Pull the pieces apart / Put them together, and Return's
+	int32_t const kPullAnswer = 12;   // Display overlapping shapes / Put them together, and Return's
 
 	void OpenPiecesWindow(int lit)
 	{
@@ -279,7 +279,7 @@ namespace
 		list.box = { 12, 136, 456, 20 };
 		widgets.push_back(list);                                                    // 6
 
-		widgets.push_back(Button(host::ShapeMode_PullApartIsOn() ? "Put together" : "Pull apart", kPullAnswer, 12, 110, 184));
+		widgets.push_back(Button(host::ShapeMode_PullApartIsOn() ? "Put together" : "Display overlapping", kPullAnswer, 12, 150, 184));
 		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, 184));
 
 		spec.title = "Shape Mode: the shape's own pieces";
