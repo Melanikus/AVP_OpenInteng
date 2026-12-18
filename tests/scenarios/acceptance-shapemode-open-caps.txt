@@ -1,8 +1,9 @@
 # ACCEPTANCE (2026-12-18, OI, Shape Mode: the slicer closes an OPEN shape's cuts; asked for that day: "Also can we make a slice of the algorithm that caps the cuts?", after slicing bunky0
 # in the mapper's own level). bunky0 (a copy of the mapper's Stranded level, from the backup taken before the mapper's Apply) is a bunker open at its floor: 394 triangles, walls about 78 mm thick, parts that pass
 # through each other. Cut into 12 pieces with the slicer's tick box "Close an open shape's cuts too" off, nothing is closed and the words say so, as before; ticked, the cuts are closed
-# where the bunker has material (a wall's cut is a band, never a lid across its room), and every cut left open is counted and said. P plays the capped pieces as a trial (the level is
-# not changed), and Apply writes them as the shape's own 12 pieces. RED on the editor before this change: the slicer window has no such box (its second tick box is the hull's), and the
+# where the bunker has material (a wall's cut is a band, never a lid across its room), and every cut left open is counted and said. P refuses bunky0 as it did before this change, caps
+# or not: its behaviour is not the game's inanimate object, the only kind Play knows; the level is not changed (Play on capped pieces is acceptance-shapemode-open-caps-play, on an
+# inanimate open shape). Apply writes the capped pieces as the shape's own 12 pieces. RED on the editor before this change: the slicer window has no such box (its second tick box is the hull's), and the
 # words never say a cut was closed.
 level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-capcuts-level/Stranded.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-capcuts-level/Stranded.rif
@@ -57,21 +58,15 @@ wait 500
 picture 4
 click-bar Shape > Textures
 wait 300
-# P plays the capped pieces as a trial; afterwards the level is as it was
+# P: bunky0 is not one of the game's inanimate objects, so Play says so, as it did before this change; the level is as it was
 key P
-wait 200
-state
-expect-field-has shapemode play=on
-expect-status of the 12 its list gives
-picture 5
 wait 1500
 state
-picture 6
-wait 6000
-state
-picture 7
 expect-field-has shapemode play=off
+expect-status not one of the game's inanimate objects
+expect-status the level is loaded as it was
 expect-field-same levelchanged
+picture 5
 # Apply: the capped pieces become the shape's own 12
 click-bar Shape > Apply the new pieces...
 wait 500
@@ -83,4 +78,4 @@ state
 expect-no-dialog
 expect-field-has shapemode pieces=12
 expect-field levelchanged 1
-picture 8
+picture 6
