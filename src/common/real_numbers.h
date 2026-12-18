@@ -4,7 +4,7 @@
 // The editor is built with the game's own settings, which include the compiler's fast rules for fractions (/fp:fast). Under those, the
 // compiler is allowed to assume no value is NaN or endless, so isnan(), isfinite() and comparisons aren't promised to catch one. A value
 // read from a level, or worked out from one, can be either. So every check in the editor that has to know asks these, which look at
-// the bits themselves and can't be optimised away. The game's own level-scale check does the same (avpx/3dc/win95/environment_chunk.cpp).
+// the bits themselves and can't be optimised away. The game's own level-scale check does the same (avpx/avpx/engine/files/environment_chunk.cpp).
 //
 // A double's 11 exponent bits (52 to 62) are all set exactly when it's NaN or endless; a float's 8 (23 to 30) the same.
 

@@ -2,7 +2,7 @@
 // AVP_OpenInteng, Bishop's plan for the owner's track import, step 4 ("track-import --pool-free-mib N replaces the fixed 4 MiB"). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
-// THE GAME'S RULE (avpx 3dc/avp/mempool.cpp): a level's memory is 40 blocks of 1 MiB, handed out in order. Each track's sections are ONE allocation (object_setup.cpp:280,
+// THE GAME'S RULE (avpx avpx/engine/memory/mempool.cpp): a level's memory is 40 blocks of 1 MiB, handed out in order. Each track's sections are ONE allocation (object_setup.cpp:280,
 // PoolAllocateMem). One that doesn't fit what is left of the block in use takes the next block whole, and the rest of the old block is never used again (mempool.cpp:92-118).
 // The import must never need more than the level has free.
 //

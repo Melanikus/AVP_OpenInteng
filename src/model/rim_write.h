@@ -10,7 +10,7 @@
 //       BMHD 20  width, height, x 0, y 0, planes 8, masking 0 or 2, compression 0, pad 0, transparent colour, aspect 1:1, page width, page height
 //       CMAP 768  256 colours of 3 bytes (red, green, blue): the picture's own first, then black for the ones no pixel uses
 //       BODY      for each row, top first: for each of the 8 planes, lowest first: one bit a pixel, the leftmost pixel in the byte's top bit
-// The game's reader (avpx 3dc\RimLoader.cpp, compiled into the editor) reads each plane's row as (width + 7) / 8 bytes: byte-aligned, where ILBM's usual rule
+// The game's reader (avpx avpx\engine\files\RimLoader.cpp, compiled into the editor) reads each plane's row as (width + 7) / 8 bytes: byte-aligned, where ILBM's usual rule
 // is 16-bit words. The two agree when the width is a multiple of 16, so only such widths are written (the retail game's reader isn't measured yet: plan R1).
 // MASKING 2 makes the game draw every pixel whose colour (red, green, blue) equals the transparent colour's as see-through: it matches by colour, not by its
 // number, so the transparent colour must be one no other colour a pixel uses has, or those pixels would vanish too. That is checked here.

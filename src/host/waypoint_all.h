@@ -2,7 +2,7 @@
 // edit all alien paths and volumes across all modules"; Vasquez draws it in waypoint_view.cpp). Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// AS THE GAME'S LOADER TAKES THEM (avpx/3dc/avp/win95/projload.cpp 2497; Frost's waypoint_net_level.h reads them the same way): an AI module's list is its master's WAYPOINT chunk
+// AS THE GAME'S LOADER TAKES THEM (avpx/avpx/game/levels/projload.cpp 2497; Frost's waypoint_net_level.h reads them the same way): an AI module's list is its master's WAYPOINT chunk
 // (or a lone module's: a module that is no other module's slave), its alien list; a slave's WAYPOINT is never read. The chunk is read by Waypoints_Parse (waypoint_model.h), which
 // measures every count against the bytes.
 #pragma once

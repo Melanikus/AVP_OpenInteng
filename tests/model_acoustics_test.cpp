@@ -22,7 +22,7 @@
 #include "field_model.h"
 #include "name_model.h"
 
-#include "../avpx/3dc/reverb_choice.h"
+#include "../avpx/avpx/engine/sound/reverb_choice.h"
 
 using namespace model;
 

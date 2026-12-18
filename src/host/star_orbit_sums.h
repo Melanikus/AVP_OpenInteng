@@ -3,7 +3,7 @@
 // editor, the level or the screen, so every sum can be tested on its own (tests/host_star_orbit_test.cpp). Written 2026-12-08 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE RECORD IS HOSTILE (it comes in the level file). It is read by the game's own reader, avpx's 3dc/star_system.h at the editor's pin, which
+// THE RECORD IS HOSTILE (it comes in the level file). It is read by the game's own reader, avpx's avpx/game/weather-water/star_system.h at the editor's pin, which
 // checks every number in it and leaves the whole record out at the first rule it breaks; the sums below are only ever given a system it read. On top
 // of that, every number that leaves here for the screen is held inside the world's whole numbers, so no sum can overflow into the drawing.
 
@@ -109,7 +109,7 @@ namespace host
 	                    std::vector<StarOrbitTriangle> *triangles, std::vector<StarOrbitMark> *marks = nullptr);
 
 	// A LINE KEPT IN FRONT OF THE FAR PLANE (added 2026-12-14, a proof; the bug that day: "Zooming in is cutting the orbits"). The camera draws
-	// nothing farther ahead than its far plane (the game's zFar, 1000 metres: avpx 3dc/d3d_render.cpp), and close to a planet its orbit runs on
+	// nothing farther ahead than its far plane (the game's zFar, 1000 metres: avpx avpx/renderer/shared/d3d_render.cpp), and close to a planet its orbit runs on
 	// for millions of metres, so the camera cut it short. Each end farther ahead of the eye than `most` millimetres is brought nearer along the
 	// eye's own line to it, to `most` ahead: a point moved along its own line from the eye is drawn on the same pixel, and a straight line between
 	// two such points on the same pixels, so the picture is the same, only now whole. An end behind the eye (less than `nearest` ahead) would

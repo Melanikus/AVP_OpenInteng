@@ -81,7 +81,7 @@ struct Sha256
 	unsigned char sum[32];
 };
 
-// The SHA-256 of some bytes, by the same code the game's loader sums its reads with (avpx 3dc/sha256_stream.h)
+// The SHA-256 of some bytes, by the same code the game's loader sums its reads with (avpx avpx/engine/files/sha256_stream.h)
 Sha256 Sha256Of(std::vector<char> const & bytes)
 {
 	Sha256Stream stream;

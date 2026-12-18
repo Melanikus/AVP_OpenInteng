@@ -13,7 +13,7 @@
 #   3. OPEN INTENG OPENS IT as a mapper does, double-clicking the file Blender wrote outside the game (start-args): the hardened loader holds the level, by its name.
 #   4. EXPORT MAP (File > Export map...) writes the tree a player pastes into their AvP folder: avp_rifs\Custom\<name>.RIF, the level's own files, README-<name>.txt.
 #      The exported level must be the plugin's level, chunk for chunk (verify_level_same, the game's loader again), and the README must hold no whole path.
-#   2b. WHAT IT IS MADE FOR, by the game's own rule (verify_level_kind: avpx 3dc/level_kind.h, at least one multiplayer start = a multiplayer map): kept beside
+#   2b. WHAT IT IS MADE FOR, by the game's own rule (verify_level_kind: avpx avpx/game/levels/level_kind.h, at least one multiplayer start = a multiplayer map): kept beside
 #      the tree as <name>.kind, so the game's half plays a single-player map and says plainly that a multiplayer one isn't played (the single-player page
 #      leaves it out by design, custom_maps.cpp, and logs nothing about it).
 #   5. THE TREE IS KEPT for the game's half (AvP-docs/tools/dietrich/plugin-map/play-plugin-map.sh: the game loads it from avp_rifs\Custom as a custom map, on lane G,

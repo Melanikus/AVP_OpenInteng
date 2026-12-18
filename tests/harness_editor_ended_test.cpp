@@ -100,7 +100,7 @@ int main()
 		std::string const ended = Words(true, 1, r);
 
 		Check(ended == "NOT A RESULT: Direct3D's device was lost, so the editor stopped: its log says \"Error: Could not create Direct3D device\" / \"DirectX "
-			"Error! : D3DERR_DEVICELOST Line: 2881 File: win32/d3_func.cpp\" (exit code 1). A program holding the screen in full screen does that (a game): "
+			"Error! : D3DERR_DEVICELOST Line: 2881 File: avpx/renderer/direct3d9/d3_func.cpp\" (exit code 1). A program holding the screen in full screen does that (a game): "
 			"this run says nothing of the editor; run it again with the screen free", "that morning's log, the editor ended with 1: NOT A RESULT, the call's "
 			"line and the lost device's quoted without their tabs (\"" + ended + "\")");
 		Check(NotAResult(ended) && !NotAResult(Words(true, 0xC0000005u, Reader())) && !NotAResult(""), "NotAResult knows those words, and no others");
@@ -111,7 +111,7 @@ int main()
 	{
 		Reader r;
 		TakeText(&r, "Starting to initialise Direct3D9\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\n");
-		Check(Has(Words(true, 1, r), "its log says \"DirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\" (exit code 1)"),
+		Check(Has(Words(true, 1, r), "its log says \"DirectX Error! : D3DERR_DEVICELOST Line: 3010 File: avpx/renderer/direct3d9/d3_func.cpp\" (exit code 1)"),
 			"a lost device's line alone: quoted alone (\"" + Words(true, 1, r) + "\")");
 		TakeText(&r, "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0\n");
 		Check(Words(true, 0xC0000005u, r).compare(0, 8, "CRASHED:") == 0, "and a crash line after it: CRASHED, never NOT A RESULT");

@@ -1,8 +1,8 @@
 {
 	"copy": [
 		"avpx/tests/every_test",
-		"avpx/3dc/level_file_name.h",
-		"avpx/3dc/win95/chunk_object_name.hpp",
+		"avpx/avpx/engine/files/level_file_name.h",
+		"avpx/avpx/engine/files/chunk_object_name.hpp",
 		"src",
 		"tests"
 	],

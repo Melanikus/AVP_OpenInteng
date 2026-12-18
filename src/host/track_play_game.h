@@ -1,4 +1,4 @@
-// track_play_game.h: a track played with the GAME's own track code (avpx 3dc/avp/track.cpp: Preprocess_Track_Controller, Update_Track_Position). Written
+// track_play_game.h: a track played with the GAME's own track code (avpx avpx/game/level-objects/track.cpp: Preprocess_Track_Controller, Update_Track_Position). Written
 // 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // inteng's Play Track (0x514, FUN_004f09e0) moves a marker along the track with code of its own; the game is what plays a track in a level, so the editor

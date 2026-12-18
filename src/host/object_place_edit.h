@@ -2,7 +2,7 @@
 // ID, moving it, and naming it. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (M-1, object placement: inteng's Find, Move
 // relative and Name). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHERE THE NUMBERS ARE. An object's header is its OBJHEAD1 chunk (avpx/3dc/win95/chunk_object.cpp:392-446). After the chunk's 12-byte heading
+// WHERE THE NUMBERS ARE. An object's header is its OBJHEAD1 chunk (avpx/avpx/engine/files/chunk_object.cpp:392-446). After the chunk's 12-byte heading
 // it holds: the flags (4 bytes), the user who locked it (16), the PLACE (three whole numbers, bytes 20 to 31), the turn (four floats, 32 to
 // 47), the index, the version and the shape's number (4 bytes each), and from byte 60 on the object's NAME, ended by a 0 and rounded up to a
 // multiple of 4. The editor never changes the game's class for a chunk: it changes the chunk's BYTES in the edit store (OpenLevelFile's

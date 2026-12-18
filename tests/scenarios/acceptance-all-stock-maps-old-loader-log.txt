@@ -4,7 +4,7 @@
 # log of that name was there. The batch used to leave a log that was there before "alone", but by then the loader had written over it: on the owner's PC an old log
 # (the game's, or an earlier editor's) came out holding the batch's log. Now the batch keeps the old log's bytes before the open and puts them back after it, and
 # the loader's new log goes to the editor's logs\all-stock-maps\, as a log the open made does.
-# THE OLD LOG IS ONE THE GAME WROTE: its lines end in CRLF, so it starts with the game's own first line (avpx 3dc/level_log.h kLevelLogFirstLine); a log
+# THE OLD LOG IS ONE THE GAME WROTE: its lines end in CRLF, so it starts with the game's own first line (avpx avpx/engine/files/level_log.h kLevelLogFirstLine); a log
 # that doesn't is "a file with that name the game didn't write", left alone by the game itself (the run of 15:48 on f881cc47, with \n line ends: no red).
 # THE REFUSAL, made every time: a second make-level takes breakout's line out of the data copy's fastfile\ffinfo.txt, so its pictures are in no fast
 # file and the loader refuses them and writes its log on each open (alone, breakout_p loaded with nothing refused and no log was written: the run of 15:2x on

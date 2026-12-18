@@ -7,7 +7,7 @@
 #include <stdint.h>
 #include <string.h>
 
-// The game's own typed-number reader (avpx/3dc/shoulder_lamp.cpp), so a number is read here exactly as the game reads one
+// The game's own typed-number reader (avpx/avpx/game/player/shoulder_lamp.cpp), so a number is read here exactly as the game reads one
 #include "shoulder_lamp.h"
 
 // The editor's one test for NaN and endless values, by their bits. The editor is built /fp:fast, where isnan(), isfinite() and

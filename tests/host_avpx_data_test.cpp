@@ -129,7 +129,7 @@ static Bytes WaterBody(int32_t version, int32_t xMin, int32_t zMin, int32_t xMax
 	return b;
 }
 
-// An AVPXWATR version 2 body as the game reads it (added 2026-12-04 for the AvP port; the game's avpx/3dc/avp/avpx_data_rules.h, kWaterBodyBytesV2):
+// An AVPXWATR version 2 body as the game reads it (added 2026-12-04 for the AvP port; the game's avpx/avpx/game/levels/avpx_data_rules.h, kWaterBodyBytesV2):
 // version 1's numbers and name with the version 2, then the quad size, ripple spread, ripple fade and swell speed (the four start at byte 172 of the record)
 static Bytes WaterBodyV2(int32_t xMin, int32_t zMin, int32_t xMax, int32_t zMax, int32_t y, int32_t repeat, char const *texture, int32_t stock, int32_t quad,
 	int32_t spread, int32_t fade, int32_t swell)

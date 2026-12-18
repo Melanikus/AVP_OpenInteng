@@ -4,8 +4,8 @@
 // The libvorbis stand-ins went on 2026-12-02 (Frost, the alpha.11 pin): AvPx #348 took its Ogg Vorbis music player out, and make-edge.js
 // named them as ones the game no longer calls. The level music now plays Bink files through BinkPlayback, so the Bink stand-ins cover it.
 //
-// WHY: the editor compiles the game's own film and music players (avpx/3dc/video/BinkPlayback.cpp and SmackerPlayback.cpp,
-// avpx/3dc/MusicPlayer.cpp, which plays the level music through BinkPlayback, avpx/3dc/avp/win95/openal_stream.cpp), because the rest of the game calls into them. But the editor never
+// WHY: the editor compiles the game's own film and music players (avpx/avpx/engine/film/BinkPlayback.cpp and SmackerPlayback.cpp,
+// avpx/avpx/engine/sound/MusicPlayer.cpp, which plays the level music through BinkPlayback, avpx/avpx/engine/sound/openal_stream.cpp), because the rest of the game calls into them. But the editor never
 // plays a film or a piece of music through the game's players, so it doesn't link the libraries that decode them (but the Smacker
 // decoder, linked for the FMV preview, which never goes through the game's players): none of their code ever runs on a file in the
 // editor. These stand-ins take the libraries' place, and each one does one of two things:
@@ -26,7 +26,7 @@
 // Bink (avpx/dependencies/libbinkdec)
 
 // QUIET. The real one starts its handle as { not valid, place -1 } and hands back exactly that when the file doesn't open
-// (libbinkdec/src/BinkDecoder.cpp:86-88). BinkPlayback::Open stops at once on it (avpx/3dc/video/BinkPlayback.cpp:78-83).
+// (libbinkdec/src/BinkDecoder.cpp:86-88). BinkPlayback::Open stops at once on it (avpx/avpx/engine/film/BinkPlayback.cpp:78-83).
 BinkHandle Bink_Open(const char *)
 {
 	BinkHandle handle;
@@ -87,7 +87,7 @@ void Bink_GotoFrame(BinkHandle &, uint32_t)
 	EdgeStop("Bink_GotoFrame");
 }
 
-// pthreads (pthreads4w). The game's only thread user here is its streamed sound (avpx/3dc/avp/win95/openal_stream.cpp), and a stream is
+// pthreads (pthreads4w). The game's only thread user here is its streamed sound (avpx/avpx/engine/sound/openal_stream.cpp), and a stream is
 // only made after a film or a piece of music opened (BinkPlayback.cpp:115, SmackerPlayback.cpp:231), which
 // never happens here: Bink never opens (above), and the game's Smacker player, though its decoder is real now, is never
 // started by the editor (none of its ways in, the intro, the menus or a level's film screens, is called; the FMV preview has its own). So every one of them is LOUD. They keep pthread.h's own C names and its __cdecl.

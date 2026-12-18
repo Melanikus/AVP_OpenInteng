@@ -1,8 +1,8 @@
 {
 	"copy": [
 		"avpx/tests/every_test",
-		"avpx/3dc/level_file_name.h",
-		"avpx/3dc/reverb_choice.h",
+		"avpx/avpx/engine/files/level_file_name.h",
+		"avpx/avpx/engine/sound/reverb_choice.h",
 		"src",
 		"tests"
 	],

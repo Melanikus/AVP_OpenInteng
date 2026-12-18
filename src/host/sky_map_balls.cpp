@@ -14,7 +14,7 @@
 #include "editor_shared.h"   // theGameFolder: the game's folder, where its planet pictures are
 #include "planet_picture_file.h"   // the game's own planet picture file: where it is, its checks (PlanetPicture_CheckSize, PlanetPicture_Check)
 #include "planet_picture.h"   // THE SECOND FOLDER's words, kAvPxPicturesEditorsOwn: a picture read from the editor's own copy
-#include "renderer.h"   // R_SetEditorBalls, R_SetEditorStarGlobe, R_EditorSkyMapDrawable (avpx 3dc/editor_sky_map.h)
+#include "renderer.h"   // R_SetEditorBalls, R_SetEditorStarGlobe, R_EditorSkyMapDrawable (avpx avpx/renderer/shared/editor_sky_map.h)
 #include "state_line.h"
 #include "star_air.h"    // StarAir_WindOf: a planet's or a moon's wind, which turns its clouds (held only while the editor runs, not saved in the level; 2026-12-14)
 #include "star_edit.h"   // StarEdit_PictureOf: the picture a planet or a moon wears (its record's name, else its type's)

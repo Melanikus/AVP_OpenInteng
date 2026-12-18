@@ -42,11 +42,11 @@ const outPath = insideTree(outGiven, 'The edge folder');
 
 // The game's network files: the ones the editor doesn't compile, whose functions get loud stand-ins.
 const networkFiles = [
-	'3dc/avp/win95/pldnet.cpp', '3dc/networking.cpp', '3dc/net_close.cpp', '3dc/relay_list.cpp', '3dc/relay_list_text.cpp',
-	'3dc/relay_auto.cpp', '3dc/net_host.cpp', '3dc/net_crypto_cng.cpp', '3dc/servers_yes_store.cpp', '3dc/net_handshake_a.cpp',
-	'3dc/servers_cfg.cpp', '3dc/servers_cfg_file.cpp', '3dc/servers_trust.cpp', '3dc/net_server_key.cpp', '3dc/net_pq_native.cpp',
-	'3dc/pq_key_exchange.cpp', '3dc/pq_signature_check.cpp', '3dc/avp/win95/frontend/online_screens_page.cpp',
-	'3dc/avp/win95/frontend/online_page.cpp', '3dc/avp/win95/frontend/server_yes_page.cpp', '3dc/avp/win95/winmain.cpp'];
+	'avpx/engine/network/pldnet.cpp', 'avpx/engine/network/networking.cpp', 'avpx/engine/network/net_close.cpp', 'avpx/engine/network/relay_list.cpp', 'avpx/engine/network/relay_list_text.cpp',
+	'avpx/engine/network/relay_auto.cpp', 'avpx/engine/network/net_host.cpp', 'avpx/platform/windows/net_crypto_cng.cpp', 'avpx/engine/network/servers_yes_store.cpp', 'avpx/engine/network/net_handshake_a.cpp',
+	'avpx/engine/network/servers_cfg.cpp', 'avpx/engine/network/servers_cfg_file.cpp', 'avpx/engine/network/servers_trust.cpp', 'avpx/platform/windows/net_server_key.cpp', 'avpx/engine/network/net_pq_native.cpp',
+	'avpx/engine/network/pq_key_exchange.cpp', 'avpx/engine/network/pq_signature_check.cpp', 'avpx/game/menus/online_screens_page.cpp',
+	'avpx/game/menus/online_page.cpp', 'avpx/game/menus/server_yes_page.cpp', 'avpx/game/main/winmain.cpp'];
 
 // 1. The missing names, from the log. A C++ name's line gives its signature in quotes, then its decorated name in brackets.
 const missing = new Map();

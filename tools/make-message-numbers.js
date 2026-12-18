@@ -32,7 +32,7 @@
 // THE GAME'S FILES ARE HOSTILE (Tao 3): each is read whole within a size limit, every unpack is bounded and checked to give exactly the size
 // its header says, every chunk's size must lie inside its parent, and a level that can't be read stops the whole run (no level is skipped,
 // or its numbers would wrongly show as free). The numbers the game's own code fixes (the first level message's string, how many there are)
-// are read from AvPx's sources here (avpx/3dc), never typed in; the decoder is the game's own (3dc/win95/huffman.cpp: MakeHuffmanDecodeTable
+// are read from AvPx's sources here (avpx/3dc), never typed in; the decoder is the game's own (avpx/engine/files/huffman.cpp: MakeHuffmanDecodeTable
 // :433, HuffmanDecode :491), ported line for line by Vasquez (2026-11-21, AvP-docs tools/vasquez lang-decode.js and stock-structure-survey.js).
 'use strict';
 

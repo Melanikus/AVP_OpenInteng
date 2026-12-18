@@ -2,7 +2,7 @@
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (asked 2026-12-12: "We want to be able to set the start time of the system... obviously"): a star system's record (AVPXSYST, avpx
-// 3dc/star_system.h) says where its clock stands as a new game starts (kStartAt, in hundredths of a system hour). Sky Map's clock could be played
+// avpx/game/weather-water/star_system.h) says where its clock stands as a new game starts (kStartAt, in hundredths of a system hour). Sky Map's clock could be played
 // to any hour, but nothing wrote that hour into the record: Sky > Start the level's clock here does (star_home.h StarClock_SetStart puts it in the
 // level; this file puts it in the record's bytes).
 //

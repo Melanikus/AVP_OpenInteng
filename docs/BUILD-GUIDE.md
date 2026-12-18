@@ -35,7 +35,7 @@ Check what your copy says: these files are the source of truth, and this table i
 | What | Pinned to | Where the pin lives |
 |---|---|---|
 | The game's code (AvPx) | commit `7509ae662400237b66f92c1c9a8bf51ee925606c` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
-| The compiler (MSVC) | toolset folder 14.51.36231, compiler build 36263 (the third number of `cl.exe`'s and `link.exe`'s version) | `avpx/win32/msvc-pin.props`, installed by `avpx/tools/install-msvc-pin.ps1` |
+| The compiler (MSVC) | toolset folder 14.51.36231, compiler build 36263 (the third number of `cl.exe`'s and `link.exe`'s version) | `avpx/projects/windows/msvc-pin.props`, installed by `avpx/tools/install-msvc-pin.ps1` |
 | Visual Studio | 2026, MSBuild with the "Desktop development with C++" parts | `win32/VS2026/*.vcxproj` |
 | vcpkg (the library builder) | commit `afa249f12f52ed8a3b919f195495ba8b330288d1` | `avpx/vcpkg.json`, `builtin-baseline` |
 | OpenAL Soft (sound) | 1.25.2, source by SHA-512 | `avpx/vcpkg-overlay-ports/openal-soft/` |
@@ -107,7 +107,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
 5. Write down what you changed and why, next to the pin, for whoever comes after you.
 
 **The compiler is gone** (MSVC 14.51 won't install any more):
-- Use the closest MSVC that still builds 32-bit Windows programs, and change the version in `avpx/win32/msvc-pin.props` on purpose. The
+- Use the closest MSVC that still builds 32-bit Windows programs, and change the version in `avpx/projects/windows/msvc-pin.props` on purpose. The
   build refuses any other compiler until you do.
 - A new compiler makes different bytes from the same source. Prove the result the same way: unit tests, the round trip, a level played.
 

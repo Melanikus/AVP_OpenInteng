@@ -1,4 +1,4 @@
-// sequence_names.h: the NAMES of a hierarchy's sequences, from the game's own enums (avpx 3dc/avp/sequences.h, HModelSequenceTypes and the sub-sequence enums of each type: ARSS_*, MHSS_*, PHSS_* ...). A sequence of a model
+// sequence_names.h: the NAMES of a hierarchy's sequences, from the game's own enums (avpx avpx/game/creatures/sequences.h, HModelSequenceTypes and the sub-sequence enums of each type: ARSS_*, MHSS_*, PHSS_* ...). A sequence of a model
 // is numbered (type, sub-sequence); the Hierarchy mode's lists show the number AND the name so a person can tell "10.2" is the marine HUD's Standard Fire. Generated 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng from
 // sequences.h; AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
