@@ -96,7 +96,7 @@ int main()
 			"the start size: a hidden test run's 1024 x 768 window (no IntengOptions.ini is read without -options)\n"
 			"Starting to initialise Direct3D9\n"
 			"\tError: Could not create Direct3D device\n"
-			"\tDirectX Error! : D3DERR_DEVICELOST Line: 2881 File: win32/d3_func.cpp\n");
+			"\tDirectX Error! : D3DERR_DEVICELOST Line: 2881 File: avpx/renderer/direct3d9/d3_func.cpp\n");
 		std::string const ended = Words(true, 1, r);
 
 		Check(ended == "NOT A RESULT: Direct3D's device was lost, so the editor stopped: its log says \"Error: Could not create Direct3D device\" / \"DirectX "
@@ -110,7 +110,7 @@ int main()
 	// a lost device's line with no "Error:" line before it: that line alone; and a crash line still says CRASHED, whatever else the log has
 	{
 		Reader r;
-		TakeText(&r, "Starting to initialise Direct3D9\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\n");
+		TakeText(&r, "Starting to initialise Direct3D9\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: avpx/renderer/direct3d9/d3_func.cpp\n");
 		Check(Has(Words(true, 1, r), "its log says \"DirectX Error! : D3DERR_DEVICELOST Line: 3010 File: avpx/renderer/direct3d9/d3_func.cpp\" (exit code 1)"),
 			"a lost device's line alone: quoted alone (\"" + Words(true, 1, r) + "\")");
 		TakeText(&r, "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0\n");
@@ -121,7 +121,7 @@ int main()
 	// never NOT A RESULT, and the run ends SOME CHECKS FAILED; before any answer, the same log still reads NOT A RESULT
 	{
 		Reader r;
-		TakeText(&r, "Starting to initialise Direct3D9\n\tError: Could not reset Direct3D device\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: win32/d3_func.cpp\n");
+		TakeText(&r, "Starting to initialise Direct3D9\n\tError: Could not reset Direct3D device\n\tDirectX Error! : D3DERR_DEVICELOST Line: 3010 File: avpx/renderer/direct3d9/d3_func.cpp\n");
 		Check(NotAResult(Words(true, 1, r)), "before the editor answered: NOT A RESULT (\"" + Words(true, 1, r) + "\")");
 		r.answered = true;
 		std::string const ended = Words(true, 1, r);

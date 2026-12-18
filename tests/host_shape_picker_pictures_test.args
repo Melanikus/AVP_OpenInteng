@@ -4,5 +4,6 @@ tests/host_shape_picker_pictures_test.cpp
 src/host/shape_picker_pictures.cpp
 avpx/avpx/engine/files/RimLoader.cpp
 avpx/avpx/engine/files/FileStream.cpp
+tests/log_string_quiet.cpp
 avpx/avpx/engine/files/FastFile.cpp
 avpx/avpx/engine/files/MurmurHash3.cpp

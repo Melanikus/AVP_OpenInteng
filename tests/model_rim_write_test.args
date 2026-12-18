@@ -4,3 +4,4 @@ tests/model_rim_write_test.cpp
 src/model/rim_write.cpp
 avpx/avpx/engine/files/RimLoader.cpp
 avpx/avpx/engine/files/FileStream.cpp
+tests/log_string_quiet.cpp
