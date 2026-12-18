@@ -495,6 +495,75 @@ static void TestBody()
 	Check(!PiecesMark_MakeBody({ "ab" }, &body) && !PiecesMark_MakeBody({ std::string("a\x01" "b") }, &body), "a key under 3 letters or with a control byte is not made");
 }
 
+// THE PARSER ON EVERY CUT AND EVERY CHANGED BYTE OF A GOOD BODY (run under the address sanitizer, tools/po/run-units-asan.sh, a read past the body is a report): the body cut at every length, and each of its
+// bytes set in turn to 0, 1, 3, 0x20, 0x7f, 0x80 and 0xff. Whatever the answer, it never reads past the bytes it is given; when it says yes, every key it gives is a good one (3 to 511 bytes, no control byte).
+static void TestEveryCut()
+{
+	std::set<std::string> const keys = { "a|b", "pulse|obj", "zz|yy" };
+	Bytes body;
+
+	PiecesMark_MakeBody(keys, &body);
+
+	size_t tried = 0, said = 0, goodKeys = 0;
+
+	for (size_t length = 0; length <= body.size(); length++)
+	{
+		// each body is a copy of its own size, so a read past its end is a read past a heap block
+		Bytes cut(body.begin(), body.begin() + (std::ptrdiff_t)length);
+		std::set<std::string> got;
+		std::string why;
+		bool const yes = PiecesMark_ReadBody(cut, &got, &why);
+
+		tried++;
+		said += yes ? 0 : (why.empty() ? 0 : 1);
+		goodKeys += (yes && got == keys) ? 1 : 0;
+
+		if (yes)
+		{
+			for (std::string const &key : got)
+			{
+				Check(key.size() >= 3 && key.size() <= kPiecesMarkKeyMost, "a key it gives is 3 to 511 bytes");
+			}
+		}
+	}
+
+	for (size_t at = 0; at < body.size(); at++)
+	{
+		for (unsigned char const value : { 0, 1, 3, 0x20, 0x7f, 0x80, 0xff })
+		{
+			Bytes changed = body;
+
+			changed.shrink_to_fit();
+			changed[at] = (char)value;
+
+			std::set<std::string> got;
+			std::string why;
+			bool const yes = PiecesMark_ReadBody(changed, &got, &why);
+
+			tried++;
+			said += yes ? 0 : (why.empty() ? 0 : 1);
+
+			if (yes)
+			{
+				for (std::string const &key : got)
+				{
+					bool plain = key.size() >= 3 && key.size() <= kPiecesMarkKeyMost;
+
+					for (char const letter : key)
+					{
+						plain = plain && (unsigned char)letter >= 0x20;
+					}
+
+					Check(plain, "a key it gives is plain");
+				}
+			}
+		}
+	}
+
+	Check(goodKeys == 1, "only the whole body gives its three keys, no cut of it does");
+	Check(said > 0 && said + 1 <= tried, "every body it refuses says why (" + std::to_string((unsigned long long)said) + " of " + std::to_string((unsigned long long)tried) + " were refused)");
+}
+
 static Bytes Level(std::vector<Bytes> const &extraTop = {})
 {
 	std::vector<Bytes> top = { Chunk("REBENVDT", Blob("RIFFNAME", 1)), LevelShapeWithPieces(1.0, { "o" }, "Pulse.rif", "Obj") };
@@ -579,12 +648,24 @@ static void TestRecord()
 	Check(PiecesMark_Add(level, "ab", &three, &why) == AvpxDataResult::BadRecord && PiecesMark_Add(level, std::string(600, 'x'), &three, &why) == AvpxDataResult::BadRecord, "a key too short or too long is refused");
 }
 
-int main()
+int main(int argc, char **argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
+
+	if (argc >= 2 && strcmp(argv[1], "asan-control") == 0)
+	{
+		// ONE byte past a buffer, on purpose: the address sanitizer build must stop here and say so (the control that shows it is looking); run by hand, never in the list
+		std::vector<unsigned char> sixteen(16, 1);
+		volatile unsigned char const *const bad = sixteen.data();
+
+		printf("  the control reads one byte past a 16-byte buffer\n");
+		printf("  %d\n", (int)bad[16]);
+		return 0;
+	}
 	TestKey();
 	TestKeep();
 	TestBody();
+	TestEveryCut();
 	TestRecord();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	printf("%s\n", checksFailed == 0 ? "All checks passed" : "SOME CHECKS FAILED");
