@@ -38,7 +38,7 @@ namespace
 	std::string ShownWords(bool shown)
 	{
 		return shown ? "Water Options (AvPx): every water surface and waterfall is shown" :
-			"Water Options (AvPx): every water surface and waterfall is hidden on Object Placement and Strategy Data (the modes that draw it), until it is ticked again here or "
+			"Water Options (AvPx): every water surface and waterfall is hidden on Object Placement, Track Editing and Strategy Data (the modes that draw it), until it is ticked again here or "
 			"the editor is opened again";
 	}
 
