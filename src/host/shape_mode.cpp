@@ -26,6 +26,8 @@
 #include "orbit_camera.h"     // the camera round a point
 #include "shape_edit.h"       // ShapeEdit_Read
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
+#include "shape_pieces_write.h" // ShapePieces_Try / PutBack: the new pieces in the level for a look
+#include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "shape_slicer.h"     // model::PieceMeshFromShape, model::SliceShape
 #include "world_overlay.h"     // the cut lines
 #include "strategy_lookup.h"  // FindObjectStrategy
@@ -34,6 +36,7 @@
 
 void ShowTheWorkingBytesAgain();   // editor_screen_keys.cpp: the view loaded again from what the editor holds, edited or not (editor_shared.h)
 extern double local_scale;     // the level's scale: the game's units are the file's times it
+bool PlacementGravityOn();     // editor_main.cpp: Object Placement's Gravity (editor_shared.h)
 
 namespace host
 {
@@ -127,6 +130,11 @@ namespace host
 		uint32_t playSeed = 1;        // the game's random numbers start from this, a new one each play
 		int playFrames = 0;
 		int playMostPieces = 0;
+		bool trialHeld = false;       // the slicer's pieces are in the level for a look; they are taken out again before anything else happens (ShapePieces_PutBack)
+		host::ShapePiecesWayBack trialBack;
+		int playWait = 0;             // frames to wait after the trial's reload before the break starts: the view shows each object only after its first drawing
+
+		std::string EndTrial();       // below: the trial pieces out of the level and the view loaded as it was
 		std::string playEnd;          // how the last play ended, in words
 		OrbitCameraState playOrbit;   // the camera round the object in the room (true size, the game's units)
 		int pictureSlotsGiven = 0;    // the slots the renderer holds for the screen now (0 to this number)
@@ -1272,10 +1280,11 @@ namespace host
 		}
 		else if (wasHere && !isHere)
 		{
-			if (playing)
+			if (playing || trialHeld)
 			{
-				LevelView_BreakStop();   // the game's state a play changed is let go with the view's reload that every Exit makes
+				LevelView_BreakStop();   // the game's state a play changed is given back by the reload below
 				playing = false;
+				EndTrial();              // the trial pieces out of the level, then the view loaded as it was (an Exit's own reload leaves an unedited level alone)
 			}
 
 			if (camera && cameraKept)
@@ -1408,6 +1417,17 @@ namespace host
 			*words += "; each cap takes the picture of the face it was cut from, at that face's size";
 		}
 
+		if (settings.solidIsTheHull)
+		{
+			*words += "; the solid is the hull (the shape's convex hull is what is cut), standing out up to " + std::to_string((long long)(made.hullDip + 0.5)) + " mm past the shape where it dips in";
+		}
+
+		// the slicer's warning: pieces with more polygons than stock's, or a hull that dips under the shape. The pieces are good: a warning is shown, never a refusal
+		if (!made.warning.empty())
+		{
+			*words += "; WARNING: " + made.warning;
+		}
+
 		held.sliceWords = *words;
 		return true;
 	}
@@ -1460,34 +1480,51 @@ namespace host
 		return playing;
 	}
 
-	std::string ShapeMode_PlayStart()
+	namespace
 	{
-		if (!held.has)
+		// The slicer's pieces taken out of the level again, and the view loaded as it was. Said in words: what could not be undone is never shown as undone
+		std::string EndTrial()
 		{
-			return ShapeMode_Words();
+			std::string said;
+
+			if (trialHeld)
+			{
+				OpenLevelFile *const open = LevelObjects_OpenForEdit();
+				std::string why;
+
+				if (open && ShapePieces_PutBack(open, trialBack, &why))
+				{
+					trialHeld = false;
+				}
+				else
+				{
+					said = "; the trial pieces could NOT be taken out of the level: " + (open ? why : std::string("no level is open")) + " (the level shows them until they are)";
+				}
+			}
+
+			ShowTheWorkingBytesAgain();
+			return said;
 		}
 
-		if (playing)
+		// The break itself: the game's own, on the object the screen took, with the camera round it. False, with why
+		bool BeginPlayNow(std::string *words)
 		{
-			return "Shape Mode: Play is running";
-		}
+			std::string why;
 
-		std::string why;
+			if (!LevelView_BreakStart(held.id, playSeed, &why))
+			{
+				*words = why;
+				return false;
+			}
 
-		if (!LevelView_BreakStart(held.id, playSeed, &why))
-		{
-			playEnd = "not played: " + why;
-			return "Shape Mode: Play: " + why;
-		}
+			int32_t world[3];
 
-		int32_t world[3];
-
-		if (!LevelView_ObjectBlockAt(held.id, world))
-		{
-			LevelView_BreakStop();
-			playEnd = "not played: the view holds no block for the object";
-			return "Shape Mode: Play: the view holds no block for the object";
-		}
+			if (!LevelView_ObjectBlockAt(held.id, world))
+			{
+				LevelView_BreakStop();
+				*words = "the view holds no block for the object";
+				return false;
+			}
 
 		double const scale = local_scale > 0.0 ? local_scale : 1.0;
 		double const reach = (held.radius * scale > 400.0 ? held.radius * scale : 400.0);   // in the game's units
@@ -1502,12 +1539,62 @@ namespace host
 		playOrbit.farthest = 60.0 * reach;
 		OrbitCamera_Aim(&playOrbit, centre, false);
 
-		playing = true;
-		playFrames = 0;
-		playMostPieces = 0;
-		playEnd.clear();
+			playing = true;
+			playFrames = 0;
+			playMostPieces = 0;
+			playEnd.clear();
+			*words = "playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; the view is loaded again after, so nothing stays changed";
+			return true;
+		}
+	}
 
-		return "Shape Mode: playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; the view is loaded again after, so nothing stays changed";
+	std::string ShapeMode_PlayStart()
+	{
+		if (!held.has)
+		{
+			return ShapeMode_Words();
+		}
+
+		if (playing)
+		{
+			return "Shape Mode: Play is running";
+		}
+
+		// THE SLICER'S PIECES (once cut) are what P plays: they are put into the level for a look, as a TRIAL (the writer's own: never the mapper's yes), the view loads them, the break is the game's,
+		// and they are taken out again after; the level is never left with them
+		if (held.sliced && !held.result.pieces.empty())
+		{
+			if (PlacementGravityOn())
+			{
+				return "Shape Mode: Play: turn Gravity off first (Object Placement's Misc > Toggle Gravity): its reload writes the objects it moved, and the trial pieces could not be taken out again";
+			}
+
+			OpenLevelFile *const open = LevelObjects_OpenForEdit();
+			std::string tw;
+
+			if (!open || !ShapePieces_Try(open, held.shape.number, held.result, &trialBack, &tw))
+			{
+				return "Shape Mode: Play: the new pieces could not be put in for a look: " + (open ? tw : std::string("no level is open"));
+			}
+
+			trialHeld = true;
+			ShowTheWorkingBytesAgain();   // the game loads the level with the trial pieces
+			playing = true;
+			playWait = 4;
+			playFrames = 0;
+			playEnd.clear();
+			return "Shape Mode: trial: the " + std::to_string((unsigned long long)held.result.pieces.size()) + " new pieces are in the level for a look, taken out again after; the game is loading them";
+		}
+
+		std::string said;
+
+		if (!BeginPlayNow(&said))
+		{
+			playEnd = "not played: " + said;
+			return "Shape Mode: Play: " + said;
+		}
+
+		return "Shape Mode: " + said;
 	}
 
 	std::string ShapeMode_PlayFrame(double seconds)
@@ -1515,6 +1602,29 @@ namespace host
 		if (!playing)
 		{
 			return std::string();
+		}
+
+		// after a trial's reload: a few frames for the view to show the object, then the break
+		if (playWait > 0)
+		{
+			playWait--;
+
+			if (playWait > 0)
+			{
+				return "Shape Mode: trial: loading the new pieces into the game...";
+			}
+
+			std::string started;
+
+			if (!BeginPlayNow(&started))
+			{
+				playing = false;
+				playEnd = "not played: " + started;
+
+				return "Shape Mode: Play: " + started + EndTrial() + "; the trial pieces are out again and the level is loaded as it was";
+			}
+
+			return "Shape Mode: trial: " + started;
 		}
 
 		std::string words;
@@ -1530,7 +1640,7 @@ namespace host
 		// it ended: the game's changes are let go and the level is loaded again from what the editor holds, so the object and what its explosion hurt are back
 		playing = false;
 		LevelView_BreakStop();
-		ShowTheWorkingBytesAgain();
+		std::string const trialSaid = EndTrial();   // the trial pieces out of the level (if any), and the view loaded again either way
 		playEnd = words;
 
 		int32_t where[3];
@@ -1538,10 +1648,10 @@ namespace host
 		if (!LevelView_ObjectBlockAt(held.id, where))
 		{
 			// the reload was refused (no game folder, the chooser up, ...): said, never shown as done
-			return "Shape Mode: Play ended: " + words + "; the view could NOT be loaded again, so the object stays broken in it until the level is opened again";
+			return "Shape Mode: Play ended: " + words + trialSaid + "; the view could NOT be loaded again, so the object stays broken in it until the level is opened again";
 		}
 
-		return "Shape Mode: Play ended: " + words + "; the level is loaded again, everything as it was";
+		return "Shape Mode: Play ended: " + words + trialSaid + "; the level is loaded again, everything as it was";
 	}
 
 	bool ShapeMode_CameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096)

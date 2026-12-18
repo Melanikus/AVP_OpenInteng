@@ -1,0 +1,70 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode on the stock shapes the slicer was built to cut: on Colony (Genshd1) the drum drum01, an outside shape). Shape Mode takes it, the slicer cuts 8 pieces with the
+# default numbers (cut lines on the shape, the pieces textured, the cut faces wearing the shape's own picture), Shape > Show the new pieces draws them apart, and P plays them as a trial: the level
+# is loaded with them, the game breaks the drum, and the trial is taken out again. Nothing in the level changes.
+level C:/Users/Melanikus/source/AvP-builds-excluded/autoplot-genshd1/Genshd1.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/autoplot-genshd1/Genshd1.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit drum01 45 30 3000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode meshok=1
+picture 1
+click-bar Shape > Slice the shape...
+wait 600
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode sliced=8
+picture 2
+click-button Close
+wait 500
+state
+expect-field-not-has shapemode cutlines=0
+picture 3
+click-bar Shape > Show the new pieces
+wait 500
+picture 4
+click-bar Shape > Show the new pieces
+wait 300
+# the solid is the hull: ticked, the slicer cuts the shape's convex hull; its words say so (a drum is closed, so the hull is the shape and the dip is 0)
+click-bar Shape > Slice the shape...
+wait 600
+click-check 2
+click-button Slice
+wait 1500
+state
+expect-dialog Shape Mode: slice the shape
+expect-status the solid is the hull
+expect-field-not-has shapemode sliced=0
+picture 8
+click-check 2
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode sliced=8
+click-button Close
+wait 400
+# the trial: P puts the 8 pieces in the level for a look, the game breaks the drum with them, and they are taken out again
+key P
+wait 200
+state
+expect-field-has shapemode play=on
+picture 5
+wait 700
+picture 6
+wait 6000
+state
+expect-field-has shapemode play=off
+picture 7

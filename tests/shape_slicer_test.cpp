@@ -29,7 +29,10 @@
 //     is split;
 // 12. a cut face's caps joined: a slab of 10 by 10 quads cut at x = 505 has a cut face of 20 triangles as cut and one quad joined, at its 4
 //     real corners, still closed (its edges run past the side faces' corners), the same volume and texture places; a 512-cornered prism cut
-//     across keeps every cap edge within 1.5 mm of the side faces; pieces with more polygons than stock's are said in words, never refused.
+//     across keeps every cap edge within 1.5 mm of the side faces; pieces with more polygons than stock's are said in words, never refused;
+// 13. the solid is the hull: an open box (no lid) cut as it is has no cut closed; with its hull as the solid, every piece is closed, the
+//     volumes add up to the box's, the hull's faces over the hole make the whole lid (800 by 400 mm), and the lid and the cut faces take the
+//     box's picture; a box whose top dips 2, 3, 50 or 51 mm (100 mm tall): not said, said with the number, said, refused; a flat pane refused.
 
 #include <math.h>
 #include <stdio.h>
@@ -1303,6 +1306,144 @@ static void JoinedCaps()
 		(box.warning.empty() ? std::string() : ": " + box.warning));
 }
 
+// ----- 13. the solid is the hull -----
+
+// A box from 0 0 0 to 400 100 400 whose top is four triangles down to a point dent mm below its middle
+static PieceMesh DentedTop(int32_t dent)
+{
+	PieceMesh box = MadeBox(0, 0, 0, 400, 100, 400, false);
+	box.polygons.erase(box.polygons.begin() + 3);   // the top (y1, facing +y): corners 3, 7, 6, 2
+	box.points.push_back(PiecePoint{ 200, 100 - dent, 200 });
+	int32_t const top[4] = { 3, 7, 6, 2 };
+
+	for (int k = 0; k < 4; k++)
+	{
+		box.polygons.push_back(MadeTriangle(top[k], top[(k + 1) % 4], 8));
+	}
+
+	return box;
+}
+
+// The area of a piece's polygons whose every corner is at height y in the parent's space; *pictured stays true while each has that picture
+static double AreaAtHeight(ShapePiece const &piece, int32_t y, int32_t picture, bool *pictured)
+{
+	double area = 0;
+
+	for (PiecePolygon const &polygon : piece.mesh.polygons)
+	{
+		bool level = true;
+		double n[3] = { 0, 0, 0 };
+
+		for (int k = 0; k < polygon.cornerCount; k++)
+		{
+			PiecePoint const &p = piece.mesh.points[polygon.corners[k].point];
+			PiecePoint const &q = piece.mesh.points[polygon.corners[(k + 1) % polygon.cornerCount].point];
+			level = level && p.y + piece.place.y == y;
+			n[0] += ((double)p.y - q.y) * ((double)p.z + q.z);
+			n[1] += ((double)p.z - q.z) * ((double)p.x + q.x);
+			n[2] += ((double)p.x - q.x) * ((double)p.y + q.y);
+		}
+
+		if (level)
+		{
+			area += sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) / 2;
+			*pictured = *pictured && polygon.picture == picture;
+		}
+	}
+
+	return area;
+}
+
+static void SolidIsTheHull()
+{
+	printf("13. the solid is the hull\n");
+
+	// an open box: its lid (y = 300) taken off; textured, picture 3
+	PieceMesh open = MadeBox(-400, -300, -200, 400, 300, 200, false);
+	open.polygons.erase(open.polygons.begin() + 3);
+	Textured(&open);
+	SliceSettings settings;
+	settings.seed = 7;
+	settings.pieces = 6;
+	SliceResult const plain = SliceShape(open, settings);
+	bool capped = false;
+
+	for (ShapePiece const &piece : plain.pieces)
+	{
+		for (PiecePolygon const &polygon : piece.mesh.polygons)
+		{
+			capped = capped || polygon.fromCut;
+		}
+	}
+
+	Check(plain.refused.empty() && plain.openShell && !capped, "the open box cut as it is: an open shell, no cut closed");
+
+	settings.solidIsTheHull = true;
+	SliceResult const solid = SliceShape(open, settings);
+	SliceResult const again = SliceShape(open, settings);
+	Check(solid.refused.empty() && solid.openShell && solid.pieces.size() == 6, "with the solid as the hull: 6 pieces of the open box" +
+		(solid.refused.empty() ? std::string() : ": " + solid.refused));
+	Check(SameSliceBytes(solid, again), "the same box, settings and seed give the same pieces, byte for byte");
+
+	// by hand: every corner of the box is a corner of its hull
+	Check(solid.hullDip == 0 && solid.warning.empty(), "its hull stands nowhere out past it (" + std::to_string(solid.hullDip) + " mm): no warning" +
+		(solid.warning.empty() ? std::string() : ": " + solid.warning));
+
+	bool sealed = true, capsPictured = true, lidPictured = true;
+	double volume = 0, lid = 0;
+
+	for (ShapePiece const &piece : solid.pieces)
+	{
+		sealed = sealed && Sealed(piece.mesh);
+		volume += SixVolume(piece.mesh, piece.place);
+		lid += AreaAtHeight(piece, 300, 3, &lidPictured);
+
+		for (PiecePolygon const &polygon : piece.mesh.polygons)
+		{
+			capsPictured = capsPictured && (!polygon.fromCut || polygon.picture == 3);
+		}
+	}
+
+	double const whole = SixVolume(MadeBox(-400, -300, -200, 400, 300, 200, false), PiecePoint{ 0, 0, 0 });
+	Check(sealed, "every piece is closed: its cut faces from the hull, the lid from the hull's faces over the hole");
+	Check(fabs(volume - whole) <= whole * 0.001, "the pieces' volumes add up to the box's");
+
+	// by hand: the lid is 800 by 400 mm
+	Check(fabs(lid - 320000) <= 320, "the hull's faces over the hole make the whole lid: 320,000 square mm (" + std::to_string(lid) + ")");
+	Check(lidPictured && capsPictured, "the lid and every cut face take the box's own picture (3)");
+
+	// a closed box 100 mm tall whose top dips at its middle: by hand, the hull stands out past it by the dip; 2 mm or less is not said, more is
+	// said with the number, more than half the box's smallest size (100 mm) is refused
+	for (int32_t dent : { 2, 3, 50, 51 })
+	{
+		SliceResult const dented = SliceShape(DentedTop(dent), settings);
+		std::string const said = " (dip " + std::to_string(dented.hullDip) + "; refused: " + dented.refused + "; warning: " + dented.warning + ")";
+
+		if (dent <= 2)
+		{
+			Check(dented.refused.empty() && fabs(dented.hullDip - dent) < 1e-9 && dented.warning.empty(), "a dip of 2 mm: not said" + said);
+		}
+		else if (dent <= 50)
+		{
+			Check(dented.refused.empty() && fabs(dented.hullDip - dent) < 1e-9 &&
+				dented.warning.find("dips up to " + std::to_string(dent) + " mm under its hull") != std::string::npos,
+				"a dip of " + std::to_string(dent) + " mm: said, with the number" + said);
+		}
+		else
+		{
+			Check(dented.pieces.empty() && dented.refused.find("dips up to 51 mm under its hull, more than half its smallest size (100 mm)") != std::string::npos,
+				"a dip of 51 mm, more than half of 100: refused" + said);
+		}
+	}
+
+	// a flat shape has no solid inside it
+	PieceMesh pane;
+	pane.points = { { 0, 0, 0 }, { 100, 0, 0 }, { 100, 100, 0 }, { 0, 100, 0 } };
+	pane.polygons.push_back(MadeQuad(0, 1, 2, 3));
+	SliceResult const flat = SliceShape(pane, settings);
+	Check(flat.pieces.empty() && flat.refused.find("flat") != std::string::npos, "a flat pane: refused, " + flat.refused);
+}
+
 int main()
 {
 	printf("shape_slicer_test\n");
@@ -1319,6 +1460,7 @@ int main()
 	TexturedCaps();
 	BentAndDentedQuads();
 	JoinedCaps();
+	SolidIsTheHull();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 
 	if (checksRun == 0)

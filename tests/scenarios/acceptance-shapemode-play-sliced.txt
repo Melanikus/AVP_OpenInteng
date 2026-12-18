@@ -1,0 +1,62 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: P plays the SLICER's pieces; asked for that day: "the slicer too ... I'll wait for it", with the same game physics). On Sulaco_a's missile01 the slicer cuts 6
+# pieces; P then puts them in the level as a TRIAL (never the mapper's yes), the level is loaded with them, the game breaks the object with ITS pieces and its explosion, and when the pieces are
+# gone the trial is taken out of the level byte for byte and the level loaded as it was: the level is not changed (no save asked), the missile is in play again, and the shape's own pieces are what
+# they were. RED on the editor before this change: P played the shape's own 19 pieces whatever the slicer had cut.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+remember-field levelbytes
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+state
+expect-dialog Shape Mode: slice the shape
+expect-field-not-has shapemode sliced=0
+picture 1
+click-button Close
+wait 500
+state
+# P plays what was cut: the trial
+key P
+wait 200
+state
+expect-field-has shapemode play=on
+expect-status of the 6 its list gives
+picture 2
+wait 1500
+state
+picture 3
+wait 300
+picture 4
+wait 6000
+state
+picture 5
+expect-field-has shapemode play=off
+# the trial is out of the level again, and the view as it was
+expect-field-same levelchanged
+expect-field-same levelbytes
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
+expect-field inplay yes
+expect-field-same levelchanged

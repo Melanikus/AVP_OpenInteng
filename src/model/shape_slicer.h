@@ -64,5 +64,11 @@ namespace model
 	// The shape cut into settings.pieces pieces by planes chosen from settings.seed: each piece about its own centre, with that centre's place in the shape's
 	// space, and every texture place a whole number of texels, as the game cuts them. Each piece is one cell the cuts made, so there are exactly settings.pieces of them; a cell may hold several separate bits of the shape, and
 	// they fly together. The same mesh and settings give the same pieces, byte for byte.
+	//
+	// THE SOLID IS THE HULL (settings.solidIsTheHull, for an open or hollow shape: a rock and the like). The cells are cut from the shape's convex
+	// hull (shape_hull.h), so every cut is closed. Each piece is the shape's own polygons in its cell, the hull's faces over the shape's holes (a
+	// face is drawn where a line straight in from its middle meets no polygon of the shape, or meets one first from behind), and its cell's
+	// caps. The hull's faces, and so the caps, take the picture of the shape's polygon nearest them, laid flat in their own plane. A shape that
+	// dips inside its hull by more than half its smallest size is refused; by more than 2 mm, the warning says how far (hullDip).
 	SliceResult SliceShape(PieceMesh const &shape, SliceSettings const &settings);
 }

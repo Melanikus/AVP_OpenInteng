@@ -8,12 +8,14 @@
 #include <stdlib.h>
 
 #include <algorithm>
+#include <array>
 #include <map>
 #include <set>
 #include <tuple>
 #include <utility>
 
 #include "real_numbers.h"   // IsRealNumber, by the bits: the editor is built with /fp:fast, which may take isfinite as always true
+#include "shape_hull.h"
 
 namespace model
 {
@@ -423,13 +425,11 @@ namespace model
 			return look;
 		}
 
-		// Two square axes of millimetres lying in the plane: a picture laid along them keeps its size at any slant of the cut. The first is the
-		// plane's normal crossed with the world axis it is least along (the first of equals: x, then y, then z); the second is the normal crossed
-		// with the first.
-		void AxesInThePlane(SlicePlane const &plane, double across[3], double down[3])
+		// Two square axes of millimetres lying across a normal (a millimetre long), so in the plane it is the normal of: a picture laid along them
+		// keeps its size at any slant of the cut. The first is the normal crossed with the world axis it is least along (the first of equals: x,
+		// then y, then z); the second is the normal crossed with the first.
+		void AxesAcross(double const n[3], double across[3], double down[3])
 		{
-			double const length = sqrt((double)plane.nx * plane.nx + (double)plane.ny * plane.ny + (double)plane.nz * plane.nz);
-			double const n[3] = { plane.nx / length, plane.ny / length, plane.nz / length };
 			int least = 0;
 
 			for (int k = 1; k < 3; k++)
@@ -453,6 +453,14 @@ namespace model
 			down[0] = n[1] * across[2] - n[2] * across[1];
 			down[1] = n[2] * across[0] - n[0] * across[2];
 			down[2] = n[0] * across[1] - n[1] * across[0];
+		}
+
+		// The same for a cut's plane (its normal made a millimetre long first)
+		void AxesInThePlane(SlicePlane const &plane, double across[3], double down[3])
+		{
+			double const length = sqrt((double)plane.nx * plane.nx + (double)plane.ny * plane.ny + (double)plane.nz * plane.nz);
+			double const n[3] = { plane.nx / length, plane.ny / length, plane.nz / length };
+			AxesAcross(n, across, down);
 		}
 
 		// A point as two numbers on the plane: the axis along which the plane's normal is longest is left out
@@ -1391,6 +1399,178 @@ namespace model
 
 			return Compacted(mesh.points, polygons);
 		}
+
+		// THE SOLID IS THE HULL (the auto-frag spec, 3.8: for a hollow or open shape, a rock and the like). The hull is what the cuts make cells
+		// of, so every cut closes; the shape's own polygons, with the hull's faces over its holes (its skin), are cut by the same planes; each
+		// piece is its cell's skin and its cell's caps.
+
+		// Each face of the hull takes the look of the shape's polygon whose middle is nearest its own (its picture, type, flags and colour) and
+		// that polygon's texels a millimetre, laid flat in the face's own plane with texel 0 at its lowest corner, as a cap is: so the cuts'
+		// caps, which take their look from the faces they cross, show the shape's own pictures, and so do the faces drawn over its holes.
+		void HullFacesLookLike(PieceMesh *hull, PieceMesh const &shape)
+		{
+			std::vector<std::array<double, 3>> middles;
+
+			for (PiecePolygon const &polygon : shape.polygons)
+			{
+				std::array<double, 3> middle = { { 0, 0, 0 } };
+
+				for (int k = 0; k < polygon.cornerCount; k++)
+				{
+					PiecePoint const &point = shape.points[polygon.corners[k].point];
+					middle[0] += point.x / (double)polygon.cornerCount;
+					middle[1] += point.y / (double)polygon.cornerCount;
+					middle[2] += point.z / (double)polygon.cornerCount;
+				}
+
+				middles.push_back(middle);
+			}
+
+			for (PiecePolygon &face : hull->polygons)
+			{
+				PiecePoint const &a = hull->points[face.corners[0].point];
+				PiecePoint const &b = hull->points[face.corners[1].point];
+				PiecePoint const &c = hull->points[face.corners[2].point];
+				double const middle[3] = { ((double)a.x + b.x + c.x) / 3, ((double)a.y + b.y + c.y) / 3, ((double)a.z + b.z + c.z) / 3 };
+				size_t nearest = 0;
+				double least = -1;
+
+				for (size_t i = 0; i < middles.size(); i++)
+				{
+					double const d[3] = { middles[i][0] - middle[0], middles[i][1] - middle[1], middles[i][2] - middle[2] };
+					double const away = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+
+					if (least < 0 || away < least)
+					{
+						least = away;
+						nearest = i;
+					}
+				}
+
+				PiecePolygon look = shape.polygons[nearest];
+				look.cornerCount = 3;
+				look.fromCut = false;
+				look.capOfCut = -1;
+
+				for (int k = 0; k < 4; k++)
+				{
+					look.corners[k] = PieceCorner();
+				}
+
+				for (int k = 0; k < 3; k++)
+				{
+					look.corners[k].point = face.corners[k].point;
+				}
+
+				double const u[3] = { (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z };
+				double const v[3] = { (double)c.x - a.x, (double)c.y - a.y, (double)c.z - a.z };
+				double const n[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
+				double const length = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+
+				if (look.picture >= 0 && length > 0)
+				{
+					double const unit[3] = { n[0] / length, n[1] / length, n[2] / length };
+					double across[3], down[3];
+					AxesAcross(unit, across, down);
+					double const density = TexelsPerMillimetre(shape.points, shape.polygons[nearest]);
+					double along[3], alongDown[3];
+
+					for (int k = 0; k < 3; k++)
+					{
+						PiecePoint const &point = hull->points[face.corners[k].point];
+						along[k] = point.x * across[0] + point.y * across[1] + point.z * across[2];
+						alongDown[k] = point.x * down[0] + point.y * down[1] + point.z * down[2];
+					}
+
+					double const lowAcross = std::min(along[0], std::min(along[1], along[2]));
+					double const highAcross = std::max(along[0], std::max(along[1], along[2]));
+					double const lowDown = std::min(alongDown[0], std::min(alongDown[1], alongDown[2]));
+					double const highDown = std::max(alongDown[0], std::max(alongDown[1], alongDown[2]));
+					double const widest = std::max(highAcross - lowAcross, highDown - lowDown) * density;
+					double const scale = widest > kMostTexel ? density * kMostTexel / widest : density;
+
+					for (int k = 0; k < 3; k++)
+					{
+						look.corners[k].u = (float)((along[k] - lowAcross) * scale);
+						look.corners[k].v = (float)((alongDown[k] - lowDown) * scale);
+					}
+				}
+
+				face = look;
+			}
+		}
+
+		// Whether the shape has a hole under a face of its hull: a line from just outside the face's middle, straight in, meets no polygon of the
+		// shape, or meets one first from behind (the inside of its far wall: through an open bottom, or a bowl's mouth). Where it first meets
+		// the shape's outside (the shape on the hull, or in a dent under it), the shape is there to be seen, and the face isn't drawn.
+		bool HoleUnderHullFace(PieceMesh const &hull, PiecePolygon const &face, PieceMesh const &shape)
+		{
+			PiecePoint const &a = hull.points[face.corners[0].point];
+			PiecePoint const &b = hull.points[face.corners[1].point];
+			PiecePoint const &c = hull.points[face.corners[2].point];
+			double const u[3] = { (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z };
+			double const v[3] = { (double)c.x - a.x, (double)c.y - a.y, (double)c.z - a.z };
+			double const n[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
+			double const length = sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+
+			if (length == 0)
+			{
+				return false;
+			}
+
+			// from half a millimetre out, so a polygon of the shape lying on the face is met too
+			double const out[3] = { n[0] / length, n[1] / length, n[2] / length };
+			double const from[3] = { ((double)a.x + b.x + c.x) / 3 + out[0] * 0.5, ((double)a.y + b.y + c.y) / 3 + out[1] * 0.5,
+				((double)a.z + b.z + c.z) / 3 + out[2] * 0.5 };
+			double const way[3] = { -out[0], -out[1], -out[2] };
+			double nearest = -1, facing = 0;
+
+			for (PiecePolygon const &polygon : shape.polygons)
+			{
+				// the polygon's own outward way (the sum over its edges, so a 4-cornered one counts as a whole)
+				double normal[3] = { 0, 0, 0 };
+
+				for (int k = 0; k < polygon.cornerCount; k++)
+				{
+					PiecePoint const &p = shape.points[polygon.corners[k].point];
+					PiecePoint const &q = shape.points[polygon.corners[(k + 1) % polygon.cornerCount].point];
+					normal[0] += ((double)p.y - q.y) * ((double)p.z + q.z);
+					normal[1] += ((double)p.z - q.z) * ((double)p.x + q.x);
+					normal[2] += ((double)p.x - q.x) * ((double)p.y + q.y);
+				}
+
+				// where the line crosses each of its triangles (corner 0 with each next two), if it does
+				for (int k = 1; k + 1 < polygon.cornerCount; k++)
+				{
+					PiecePoint const &p0 = shape.points[polygon.corners[0].point];
+					PiecePoint const &p1 = shape.points[polygon.corners[k].point];
+					PiecePoint const &p2 = shape.points[polygon.corners[k + 1].point];
+					double const e1[3] = { (double)p1.x - p0.x, (double)p1.y - p0.y, (double)p1.z - p0.z };
+					double const e2[3] = { (double)p2.x - p0.x, (double)p2.y - p0.y, (double)p2.z - p0.z };
+					double const side[3] = { way[1] * e2[2] - way[2] * e2[1], way[2] * e2[0] - way[0] * e2[2], way[0] * e2[1] - way[1] * e2[0] };
+					double const det = e1[0] * side[0] + e1[1] * side[1] + e1[2] * side[2];
+
+					if (det == 0)
+					{
+						continue;   // the line runs along the triangle
+					}
+
+					double const t0[3] = { from[0] - p0.x, from[1] - p0.y, from[2] - p0.z };
+					double const s = (t0[0] * side[0] + t0[1] * side[1] + t0[2] * side[2]) / det;
+					double const q[3] = { t0[1] * e1[2] - t0[2] * e1[1], t0[2] * e1[0] - t0[0] * e1[2], t0[0] * e1[1] - t0[1] * e1[0] };
+					double const r = (way[0] * q[0] + way[1] * q[1] + way[2] * q[2]) / det;
+					double const t = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det;
+
+					if (s >= 0 && r >= 0 && s + r <= 1 && t > 0 && (nearest < 0 || t < nearest))
+					{
+						nearest = t;
+						facing = normal[0] * out[0] + normal[1] * out[1] + normal[2] * out[2];
+					}
+				}
+			}
+
+			return nearest < 0 || facing <= 0;
+		}
 	}
 
 	bool PieceMeshFromShape(ShapeModel const &shape, std::vector<UvList> const &uvLists, PieceMesh *mesh, std::string *why)
@@ -1708,10 +1888,77 @@ namespace model
 
 		result.openShell = !ClosedAndWoundAlike(whole.polygons);
 
+		// The solid is the hull (settings.solidIsTheHull): the cells are cut from the shape's convex hull, and the shape's skin (its own
+		// polygons, and the hull's faces over its holes) is cut by the same planes, alongside; skins[i] is cell i's
+		PieceMesh solid = whole;
+		std::vector<PieceMesh> skins;
+
+		if (settings.solidIsTheHull)
+		{
+			std::vector<PiecePoint> used;   // the points the shape's polygons use
+			std::vector<bool> taken(whole.points.size(), false);
+
+			for (PiecePolygon const &polygon : whole.polygons)
+			{
+				for (int k = 0; k < polygon.cornerCount; k++)
+				{
+					if (!taken[(size_t)polygon.corners[k].point])
+					{
+						taken[(size_t)polygon.corners[k].point] = true;
+						used.push_back(whole.points[(size_t)polygon.corners[k].point]);
+					}
+				}
+			}
+
+			PieceMesh hull;
+
+			if (!ShapeHullOf(used, &hull, &why))
+			{
+				result.refused = why;
+				return result;
+			}
+
+			// How far the hull stands out past the shape where it dips in: its cut faces stand that far out past the surface there. More than
+			// half the shape's smallest size is refused, more than 2 mm is said (below) (ours, 2026-12-18).
+			result.hullDip = ShapeHullGap(hull, whole);
+			Box const box = SlicerBoxOf(whole);
+			int64_t const smallest = std::min(box.high[0] - box.low[0], std::min(box.high[1] - box.low[1], box.high[2] - box.low[2]));
+
+			if (result.hullDip > 0.5 * (double)smallest)
+			{
+				result.refused = "the shape dips up to " + SlicerNumber((long long)ceil(result.hullDip)) + " mm under its hull, more than half its smallest size (" +
+					SlicerNumber(smallest) + " mm): the hull's pieces would stand that far out past it. The solid-is-the-hull style is for rocks and "
+					"shapes like them, not for deep hollows";
+				return result;
+			}
+
+			HullFacesLookLike(&hull, whole);
+			PieceMesh skin = whole;
+
+			for (PiecePolygon const &face : hull.polygons)
+			{
+				if (HoleUnderHullFace(hull, face, whole))
+				{
+					PiecePolygon filler = face;
+
+					for (int k = 0; k < 3; k++)
+					{
+						filler.corners[k].point = (int32_t)skin.points.size();
+						skin.points.push_back(hull.points[(size_t)face.corners[k].point]);
+					}
+
+					skin.polygons.push_back(filler);
+				}
+			}
+
+			solid = hull;
+			skins.push_back(Welded(skin));
+		}
+
 		// The pieces are the cells the cuts make: the whole shape is the first one, and each cut splits the biggest cell in two. A cell may hold
 		// several separate bits (a dome and the rim beside it, cut by the same planes): they fly as one piece, as the bits of one rock
 		// would. So the shape always gives exactly the number asked for, and a shape made of many separate bits is still cut.
-		std::vector<PieceMesh> parts(1, whole);
+		std::vector<PieceMesh> parts(1, solid);
 		std::vector<CutLine> cutLines;
 		Numbers numbers(settings.seed);
 		int cuts = 0;
@@ -1744,7 +1991,7 @@ namespace model
 
 			// The cut taken: its two sides become two cells, and the caps it made are said to be its own, for joining them once the pieces
 			// are cut
-			auto const take = [&](PieceMesh front, PieceMesh back, std::vector<CutLine> const &lines) {
+			auto const take = [&](PieceMesh front, PieceMesh back, std::vector<CutLine> const &lines, PieceMesh const &skinFront, PieceMesh const &skinBack) {
 				for (PieceMesh *side : { &front, &back })
 				{
 					for (PiecePolygon &polygon : side->polygons)
@@ -1756,6 +2003,13 @@ namespace model
 				parts[target] = front;
 				parts.insert(parts.begin() + (long)target + 1, back);
 				cutLines.insert(cutLines.end(), lines.begin(), lines.end());
+
+				if (!skins.empty())
+				{
+					skins[target] = skinFront;
+					skins.insert(skins.begin() + (long)target + 1, skinBack);
+				}
+
 				done = true;
 			};
 
@@ -1765,7 +2019,7 @@ namespace model
 			// line); every later cut of that cell would then be left open too.
 			bool const closedCell = settings.closeCuts && ClosedAndWoundAlike(parts[target].polygons);
 			bool haveOpenCut = false;
-			PieceMesh openFront, openBack;
+			PieceMesh openFront, openBack, openSkinFront, openSkinBack;
 			std::vector<CutLine> openLines;
 
 			for (int attempt = 0; attempt < kPlanesTriedForOneCut && !done; attempt++)
@@ -1797,6 +2051,23 @@ namespace model
 					continue;
 				}
 
+				// with the solid as the hull, the cell's skin is cut by the same plane (an open cut: the cell's caps close it), and its cut is the
+				// line drawn on the shape
+				PieceMesh skinFront, skinBack;
+
+				if (!skins.empty() && !skins[target].polygons.empty())
+				{
+					std::vector<CutLine> skinLines;
+					std::string skinWhy;
+
+					if (!CutMesh(skins[target], plane, false, &skinFront, &skinBack, &skinLines, &skinWhy))
+					{
+						continue;
+					}
+
+					lines = skinLines;
+				}
+
 				if (closedCell && !(ClosedAndWoundAlike(front.polygons) && ClosedAndWoundAlike(back.polygons)))
 				{
 					if (!haveOpenCut)
@@ -1805,17 +2076,19 @@ namespace model
 						openFront = front;
 						openBack = back;
 						openLines = lines;
+						openSkinFront = skinFront;
+						openSkinBack = skinBack;
 					}
 
 					continue;
 				}
 
-				take(front, back, lines);
+				take(front, back, lines, skinFront, skinBack);
 			}
 
 			if (!done && haveOpenCut)
 			{
-				take(openFront, openBack, openLines);
+				take(openFront, openBack, openLines, openSkinFront, openSkinBack);
 			}
 
 			if (!done)
@@ -1826,8 +2099,9 @@ namespace model
 			}
 		}
 
-		for (PieceMesh const &part : parts)
+		for (size_t i = 0; i < parts.size(); i++)
 		{
+			PieceMesh const &part = parts[i];
 			PieceMesh joined = part;
 
 			for (PiecePolygon const &polygon : part.polygons)
@@ -1843,6 +2117,40 @@ namespace model
 			for (PiecePolygon const &polygon : joined.polygons)
 			{
 				result.capPolygons += polygon.fromCut ? 1 : 0;
+			}
+
+			// with the solid as the hull, the piece is its cell's skin and its cell's caps (the hull's own faces were only the cell's walls)
+			if (!skins.empty())
+			{
+				PieceMesh piece = skins[i];
+				int32_t const first = (int32_t)piece.points.size();
+				piece.points.insert(piece.points.end(), joined.points.begin(), joined.points.end());
+
+				for (PiecePolygon polygon : joined.polygons)
+				{
+					if (polygon.fromCut)
+					{
+						for (int k = 0; k < polygon.cornerCount; k++)
+						{
+							polygon.corners[k].point += first;
+						}
+
+						piece.polygons.push_back(polygon);
+					}
+				}
+
+				joined = Welded(piece);
+
+				if (joined.points.size() > (size_t)kMostPiecePoints || joined.polygons.size() > (size_t)kMostPiecePolygons)
+				{
+					SliceResult refused;
+					refused.refused = "a piece would have " + SlicerNumber((long long)joined.points.size()) + " points and " +
+						SlicerNumber((long long)joined.polygons.size()) + " polygons; the game takes at most " + SlicerNumber(kMostPiecePoints) + " and " +
+						SlicerNumber(kMostPiecePolygons) + ": fewer pieces, or a shape with fewer polygons";
+					refused.openShell = result.openShell;
+					refused.hullDip = result.hullDip;
+					return refused;
+				}
 			}
 
 			result.pieces.push_back(PieceAboutItsCentre(joined));
@@ -1877,6 +2185,12 @@ namespace model
 				SlicerNumber(kPiecePolygonsLikeStock) + " polygons (the most " + SlicerNumber(most) + "), " + SlicerNumber(all) + " in all" +
 				(all > kAllPiecePolygonsLikeStock ? ", more than " + SlicerNumber(kAllPiecePolygonsLikeStock) : std::string()) +
 				": stock's pieces have 12 in the middle, nine in ten 24 or fewer, 60 at the most. Fewer pieces, or a shape with fewer polygons, make fewer.";
+		}
+
+		if (settings.solidIsTheHull && result.hullDip > 2.0)
+		{
+			result.warning += std::string(result.warning.empty() ? "" : " ") + "The shape dips up to " + SlicerNumber((long long)ceil(result.hullDip)) +
+				" mm under its hull: the pieces' cut faces stand out past its surface by up to that much there.";
 		}
 
 		result.cutLines = cutLines;
