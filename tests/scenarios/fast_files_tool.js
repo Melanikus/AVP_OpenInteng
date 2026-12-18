@@ -12,6 +12,7 @@
 //       left | right | rename | overwrite | cancel : the end state of the two conflicts (a, b) for that way of answering
 //       plain   : the three unconflicted pictures and none of the refused, no temp file, nothing outside graphics\
 //       png     : a PNG (a signature and an IHDR) beside each RIM written
+//       nolooks : while a conflict window is up, no copy for looking at a picture is in the data folder, and none is left in the temporary folder
 //       all <n> : every picture of every pack in fastfile\ (graphics\...RIM names that pass) is loose, byte for byte; n is how many there must be
 const fs = require('fs');
 const path = require('path');
@@ -173,6 +174,18 @@ if (mode === 'check') {
     if (what === 'cancel') { same(file('b.RIM'), R(6), 'b: the loose file as it was'); if (read(file('a.RIM'))) fail('a was written though the run was cancelled'); if (read(file('Sub', 'c.RIM'))) fail('c was written after the cancel'); }
     if (what === 'plain') { same(file('a.RIM'), R(1), 'a'); }
     console.log('ok ' + what);
+    process.exit(0);
+  }
+
+  if (what === 'nolooks') {
+    // while a conflict window is up: no copy for looking at a picture is in the game's data folder, and none is left in the temporary folder (the editor makes them there, and deletes them)
+    const l = listAll(datadir).filter((p) => /\.look-/i.test(p) || /(left|right)-\d+\.RIM$/i.test(p));
+    if (l.length) fail('a look copy is in the game\'s folder: ' + l[0]);
+    const tmp = require('os').tmpdir();
+    for (const e of fs.readdirSync(tmp, { withFileTypes: true })) {
+      if (e.isDirectory() && /^AvPxFastFilesLook-/.test(e.name) && listAll(path.join(tmp, e.name)).length) fail('a look copy is left in the temporary folder: ' + e.name);
+    }
+    console.log('ok nolooks');
     process.exit(0);
   }
 

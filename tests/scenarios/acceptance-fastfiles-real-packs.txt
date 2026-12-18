@@ -12,6 +12,7 @@ wait 2000
 state
 expect-dialog Fast Files: Unpack Textures (All maps)
 expect-field-has dialoglabels Also make a PNG beside each RIM that is written
+expect-field-has dialoglabels \graphics\),
 expect-field-has dialoglabels 1028 pictures (.RIM) will be taken out of
 expect-field-has dialoglabels 1028 pictures to write now; 0 already there
 expect-field-has dialoglabels About 17.8 MB in

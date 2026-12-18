@@ -270,6 +270,11 @@ namespace host
 				lines->push_back("... and " + std::to_string((unsigned long long)(r.refusals.size() - 14)) + " more refused (all are in the log).");
 			}
 
+			for (std::string const &note : r.notes)
+			{
+				lines->push_back("Note: " + note);
+			}
+
 			return status;
 		}
 
@@ -497,6 +502,11 @@ namespace host
 					default: break;
 				}
 
+				if (!session || !session->run)
+				{
+					return;   // the editor closed the session while the window was up (FastFiles_Close)
+				}
+
 				session->ReleasePictures();
 				session->run->Answer(choice);
 				Go();
@@ -520,6 +530,12 @@ namespace host
 				}
 			}
 		}
+	}
+
+	void FastFiles_Close()
+	{
+		// the textures of a window still up are given back here, while the renderer is still there, and not at the static's destruction, after it (a review's NOTE)
+		session.reset();
 	}
 
 	void FastFiles_Start(bool all)

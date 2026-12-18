@@ -10,4 +10,7 @@ namespace host
 {
 	// all: true for "Unpack Textures (All maps)", false for "Unpack Textures (this level)" (the open level's pictures only)
 	void FastFiles_Start(bool all);
+
+	// The editor closes a level or ends (editor_main.cpp CloseTheLevel): a session with a window still up is let go of, its pictures' textures given back, while the renderer is still there
+	void FastFiles_Close();
 }
