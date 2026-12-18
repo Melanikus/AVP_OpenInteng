@@ -154,7 +154,7 @@ static void TestTheScreens()
 	{
 		// THE SHAPE MODE SCREEN (2026-12-18, shape_mode.h): the last, so every screen before it keeps its number; its bar is Shape, then Mode > Exit
 		IntengScreen const &shape = kIntengScreens[kIntengScreenCount - 1];
-		bool const bar = strcmp(shape.name, "Shape Mode") == 0 && shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && shape.menus[0].count == 12 && strcmp(shape.menus[1].title, "Mode") == 0 &&
+		bool const bar = strcmp(shape.name, "Shape Mode") == 0 && shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && shape.menus[0].count == 13 && strcmp(shape.menus[1].title, "Mode") == 0 &&
 			shape.menus[1].count == 2 && shape.menus[1].items[0].work == IntengWork::ExitMode &&
 			strcmp(shape.menus[1].items[1].name, "Help") == 0 && shape.menus[1].items[1].command == 0x736c && shape.menus[1].items[1].work == IntengWork::ShapeMode;
 		bool const items = bar && strcmp(shape.menus[0].items[0].name, "Reset the view") == 0 && shape.menus[0].items[0].command == 0x7360 && shape.menus[0].items[0].work == IntengWork::ShapeMode &&
@@ -168,11 +168,12 @@ static void TestTheScreens()
 			strcmp(shape.menus[0].items[8].name, "Apply the new pieces...") == 0 && shape.menus[0].items[8].command == 0x7368 && shape.menus[0].items[8].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[9].name, "Remove the pieces...") == 0 && shape.menus[0].items[9].command == 0x736b && shape.menus[0].items[9].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[10].name, "Put the applied pieces back") == 0 && shape.menus[0].items[10].command == 0x7369 && shape.menus[0].items[10].work == IntengWork::ShapeMode &&
-			strcmp(shape.menus[0].items[11].name, "Edit the pieces (gizmo)") == 0 && shape.menus[0].items[11].command == 0x736a && shape.menus[0].items[11].work == IntengWork::ShapeMode;
+			strcmp(shape.menus[0].items[11].name, "Edit the pieces (gizmo)") == 0 && shape.menus[0].items[11].command == 0x736a && shape.menus[0].items[11].work == IntengWork::ShapeMode &&
+			strcmp(shape.menus[0].items[12].name, "Delete the picked piece") == 0 && shape.menus[0].items[12].command == 0x736d && shape.menus[0].items[12].work == IntengWork::ShapeMode;
 		IntengItem const *const entry = ItemNamed(0, "Shape Mode");
 
 		Check(bar, "the last screen is Shape Mode, its bar Shape and Mode > Exit and Mode > Help (0x736c), nothing else");
-		Check(items, "its Shape menu: Reset the view (0x7360), Show the pieces in place (0x7361), Slice the shape... (0x7362), Show the new pieces (0x7363), Textures (0x7364), Pieces... (0x7365), Display overlapping shapes (0x7366), Play the break (0x7367), Apply the new pieces... (0x7368), Remove the pieces... (0x736b), Put the applied pieces back (0x7369) and Edit the pieces (0x736a)");
+		Check(items, "its Shape menu: Reset the view (0x7360), Show the pieces in place (0x7361), Slice the shape... (0x7362), Show the new pieces (0x7363), Textures (0x7364), Pieces... (0x7365), Display overlapping shapes (0x7366), Play the break (0x7367), Apply the new pieces... (0x7368), Remove the pieces... (0x736b), Put the applied pieces back (0x7369), Edit the pieces (0x736a) and Delete the picked piece (0x736d)");
 		Check(entry != nullptr && entry->work == IntengWork::ShapeModeEnter && entry->action == 0x1ff0b, "and the hub has Mode > Shape Mode, ours (0x1ff0b), which enters it");
 	}
 	Check(strcmp(kIntengScreens[kIntengHub].name, "Construction") == 0 && strcmp(kIntengScreens[kIntengHub].table, "0x5ced30") == 0,

@@ -1138,7 +1138,7 @@ namespace host
 			{
 				model::ShapePiece const &piece = held.result.pieces[(size_t)held.selectedPiece];
 
-				words += "; piece " + std::to_string((long long)held.selectedPiece + 1) + " at " + std::to_string((long long)piece.place.x) + " " + std::to_string((long long)piece.place.y) + " " + std::to_string((long long)piece.place.z);
+				words += "; Delete takes the picked piece out; piece " + std::to_string((long long)held.selectedPiece + 1) + " at " + std::to_string((long long)piece.place.x) + " " + std::to_string((long long)piece.place.y) + " " + std::to_string((long long)piece.place.z);
 
 				if (piece.place.x == 0 && piece.place.y == 0 && piece.place.z == 0)
 				{
@@ -1454,6 +1454,46 @@ namespace host
 		held.editedByHand = true;
 		held.discardAsked = false;
 		return true;
+	}
+
+	std::string ShapeMode_DeletePicked()
+	{
+		if (!held.has || !held.editing)
+		{
+			return "Shape Mode: nothing deleted: Shape > Edit the pieces (gizmo) first, and click the piece to delete";
+		}
+
+		if (playing || trialHeld)
+		{
+			return "Shape Mode: nothing deleted: a play is running: wait for it to end";
+		}
+
+		if (dragging)
+		{
+			return "Shape Mode: nothing deleted: a drag is going (Esc gives it up)";
+		}
+
+		if (held.selectedPiece < 0 || (size_t)held.selectedPiece >= held.result.pieces.size())
+		{
+			return "Shape Mode: nothing deleted: no piece is picked: click one first";
+		}
+
+		if (held.result.pieces.size() <= 1)
+		{
+			return "Shape Mode: nothing deleted: it is the last piece, and Apply needs one: Shape > Remove the pieces... takes all of them out of the shape";
+		}
+
+		size_t const at = (size_t)held.selectedPiece;
+		model::ShapePiece const gone = held.result.pieces[at];
+
+		held.result.pieces.erase(held.result.pieces.begin() + (std::ptrdiff_t)at);
+		held.selectedPiece = -1;
+		held.editedByHand = true;
+		held.discardAsked = false;
+		MakeNewPieceTriangles(&held);
+
+		return "Shape Mode: piece " + std::to_string((unsigned long long)at + 1) + " (at " + std::to_string((long long)gone.place.x) + " " + std::to_string((long long)gone.place.y) + " " + std::to_string((long long)gone.place.z) +
+			") deleted: " + std::to_string((unsigned long long)held.result.pieces.size()) + " pieces left; nothing is written before Apply, and leaving Shape Mode without applying brings it back";
 	}
 
 	bool ShapeMode_EditEscape()

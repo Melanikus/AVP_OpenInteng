@@ -2234,15 +2234,16 @@ namespace host
 			{ "Remove the pieces...", 0x1a000a, 0x736b, IntengTag::None, IntengWork::ShapeMode, -1, 4 },
 			{ "Put the applied pieces back", 0x1a000b, 0x7369, IntengTag::None, IntengWork::ShapeMode, -1, 23 },
 			{ "Edit the pieces (gizmo)", 0x1a000c, 0x736a, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Delete the picked piece", 0x1a000d, 0x736d, IntengTag::None, IntengWork::ShapeMode, -1, 14 },
 		};
 		IntengItem const kItems25_1[] =
 		{
 			{ "Exit", 0x1a0000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
-			{ "Help", 0x1a000d, 0x736c, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Help", 0x1a000e, 0x736c, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
 		};
 		IntengMenu const kMenus25[] =
 		{
-			{ "Shape", kItems25_0, 12, 0 },
+			{ "Shape", kItems25_0, 13, 0 },
 			{ "Mode", kItems25_1, 2, -1 },
 		};
 
