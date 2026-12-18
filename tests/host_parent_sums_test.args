@@ -5,6 +5,7 @@ tests/host_parent_sums_test.cpp
 src/host/avpx_parent_sums.cpp
 avpx/avpx/engine/maths/mathline.cpp
 avpx/avpx/engine/maths/maths.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/maths/tables.cpp
 avpx/avpx/engine/maths/fast_random.cpp
 tests/game_maths_stand_ins.cpp
