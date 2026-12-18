@@ -25,7 +25,7 @@ remember-field selected
 remember-field status
 remember-field levelchanged
 remember-field levelbytes
-# FIRST the keys, with the placed object still selected: Delete would delete it in Object Placement; the keys of Object Placement are not Shape Mode's
+# FIRST the keys, with the placed object still selected: Delete would delete it in Object Placement; on this screen it is the gizmo's Delete and says what it does; the other keys of Object Placement are not Shape Mode's
 key Delete
 wait 400
 key Q
@@ -48,6 +48,9 @@ expect-field-same selection
 expect-field-same selected
 expect-field-same levelchanged
 expect-field-same levelbytes
+# Delete is the screen's own key now (the gizmo's Delete): with nothing being edited it says so on the status line, and still does not reach the level behind (the level, its selection and its bytes above are as they were)
+expect-status Edit the pieces (gizmo) first
+remember-field status
 # a left click on the empty stage, where the level has modules behind it
 click-view 0.15 0.2
 wait 500

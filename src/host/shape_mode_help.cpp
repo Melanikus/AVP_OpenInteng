@@ -24,6 +24,7 @@ namespace host
 			{ "Remove the pieces...", "Asks first, then takes the shape's own pieces (or its link to a fragment type) out of the level, whether they came with the game or from an Apply. The object then breaks with no pieces. It affects every object using that shape. On an outside shape the level remembers the removal.", "Yes" },
 			{ "Put the applied pieces back", "Undoes the last Apply or Remove, while nothing else was changed since.", "Yes (undo)" },
 			{ "Edit the pieces (gizmo)", "Click a piece to pick it; arrows move its place, rings turn it (Shift snaps to 15 degrees), Esc gives up a drag. Works on the shape's own pieces and on sliced ones. Nothing is written before Apply.", "No, until Apply" },
+			{ "Delete the picked piece", "Deletes the piece you picked with the gizmo (the Delete key does the same), from the shape's own pieces or the sliced ones. Nothing is written before Apply; leaving Shape Mode without applying brings it back.", "No, until Apply" },
 		};
 	}
 
