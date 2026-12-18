@@ -59,8 +59,9 @@ click-bar Shape > Textures
 wait 500
 picture 4
 # A near look at the cuts (from the first view the walls' 78 mm bands hardly show): the camera as near as it goes, four pictures a quarter turn
-# apart with the box ticked (11 to 14), then the same four with it off (15 to 18, the camera back where 11 was): where 15 to 18 look into a
-# wall's cut, 11 to 14 show the band that closes it. Then ticked again, for the trial and Apply below.
+# apart with the box ticked (11 to 14), then the shape sliced again with it off and four from the same four places (15 to 18, the camera back
+# where 11 was): 11 to 14 show the caps (the pale bands along the cut edges), 15 to 18 the walls' cuts open. The pieces need not be the same in
+# both: the caps of a cut closed across a crossing change which later cuts the slicer takes. Then ticked again, for the trial and Apply below.
 hold A 3000
 wait 300
 picture 11
