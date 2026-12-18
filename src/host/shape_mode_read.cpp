@@ -490,6 +490,25 @@ namespace host
 			return false;
 		}
 
+		// the names of the first objects that use the shape, for the questions that say which objects a change reaches
+		{
+			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
+			Shape_Chunk *const owned = object ? object->get_assoc_shape() : nullptr;
+
+			if (owned)
+			{
+				List<Object_Chunk *> users = owned->list_assoc_objs();
+
+				for (LIF<Object_Chunk *> each(&users); !each.done() && next.userNames.size() < 8; each.next())
+				{
+					if (each() && each()->object_data.o_name)
+					{
+						next.userNames.push_back(std::string(each()->object_data.o_name, strnlen(each()->object_data.o_name, sizeof(each()->object_data.o_name))));
+					}
+				}
+			}
+		}
+
 		// the middle and the size from the points themselves (the header's extents and radius are the file's word, not trusted)
 		double low[3] = { 1e300, 1e300, 1e300 }, high[3] = { -1e300, -1e300, -1e300 };
 

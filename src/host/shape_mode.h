@@ -51,6 +51,7 @@ namespace host
 	int32_t const kShapeModeApplyCommand = 0x7368;       // Shape > Apply the new pieces...: the new pieces written into the level, after a question
 	int32_t const kShapeModePutBackCommand = 0x7369;     // Shape > Put the applied pieces back: the way back of the last Apply
 	int32_t const kShapeModeHelpCommand = 0x736c;        // Mode > Help: the table of what each item of the Shape menu does (shape_mode_help.h)
+	int32_t const kShapeModeRemoveCommand = 0x736b;      // Shape > Remove the pieces...: the shape's own pieces (or its link to a fragment type) taken out of the level, after a question
 	int32_t const kShapeModeEditCommand = 0x736a;        // Shape > Edit the pieces (gizmo): pieces picked, moved and turned by hand
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
@@ -121,6 +122,12 @@ namespace host
 	// ShapeMode_Apply: writes them; *words says what was done or why not. ShapeMode_PutBackApplied: the way back, while nothing else was changed since.
 	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why);
 	bool ShapeMode_Apply(bool replaceExisting, std::string *words);
+
+	// REMOVE THE PIECES (Shape > Remove the pieces...): the question (what the shape holds now, which objects use it, what the game then does, and for THIS shape whether its file is in the
+	// shape folder now) and, on the mapper's yes, the pieces taken out through the writer (ShapePieces_Remove), with the same way back as Apply's (ShapeMode_PutBackApplied). False from
+	// RemoveAsk, with *why: nothing to ask (no shape, cut pieces not applied on the screen, a play running, Gravity on, or the shape has no pieces and no type).
+	bool ShapeMode_RemoveAsk(std::string *question, std::string *why);
+	bool ShapeMode_Remove(std::string *words);
 	std::string ShapeMode_PutBackApplied();
 
 	// THE PIECE GIZMO (step B): Shape > Edit the pieces takes the slicer's pieces (or, with none cut, the shape's own, as a copy for editing), draws them in place, and lets one be picked with a click and

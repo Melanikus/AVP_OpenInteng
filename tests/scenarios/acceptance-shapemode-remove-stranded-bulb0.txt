@@ -1,0 +1,50 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: REMOVE THE PIECES on a shape that takes a FRAGMENT TYPE). A mapper's own level (a copy of its save of 2026-12-18 08:52, kept for tests; the scene copies it into
+# its run folder and opens the copy): the shape of Bulb0 holds no pieces of its own, a link to a level-wide fragment type (SHPFRGTP) says which pieces the game throws. Remove cuts THIS shape's link to the
+# type (the type stays in the level, for the other shapes that name it) after a question that says so; the shape then holds nothing, and Put the applied pieces back gives the link again.
+# The question is in plain words: what the shape takes now, which objects use it, what the game then does. Bulb0 follows a track object (Set Parent), so its pop-up has the Set Parent rows before Shape Mode.
+make-level node -e "require('fs').copyFileSync(process.argv[1], process.argv[2])" C:/Users/Melanikus/source/AvP-builds-excluded/his-level-backups/Stranded-20261218-0852-before-apply.rif {exedir}Stranded-copy.rif
+start-args {exedir}Stranded-copy.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Bulb0 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 7
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=0
+expect-status fragment type
+remember-field levelchanged
+click-bar Shape > Remove the pieces...
+wait 600
+state
+expect-dialog Shape Mode: remove the pieces
+expect-field-has dialoglabels level-wide fragment type now
+expect-field-has dialoglabels stays in the level
+expect-field-has dialoglabels no pieces: its
+picture 1
+click-button Remove
+wait 3000
+state
+expect-no-dialog
+expect-status its link to a fragment type taken out
+expect-field-has shapemode pieces=0
+expect-field levelchanged 1
+click-bar Shape > Remove the pieces...
+wait 400
+state
+expect-no-dialog
+expect-status nothing to remove
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-status put back
+expect-field-same levelchanged
