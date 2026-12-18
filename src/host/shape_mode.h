@@ -1,0 +1,96 @@
+// shape_mode.h: SHAPE MODE, THE SCREEN THAT SHOWS ONE SHAPE ALONE AND THE PIECES IT BREAKS INTO. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code:
+// see License.txt, "AVP_OpenInteng's own code".
+//
+// WHY. Asked for on 2026-12-18: a POC of "shape mode", also reached by right-clicking a shape that may be broken in
+// Object Placement, with the slicer (src/model/shape_slicer.h), so a mapper can see how a thing breaks. This is the SCREEN's part, in steps:
+//   1. (this file now) The screen exists, the shape of one placed object is shown alone, turned and zoomed, and the pieces it already has (SHPFRAGS > SUBSHAPE, each with
+//      its FRAGDATA and FRAGLOCN) can be shown in place.
+//   2. The slicer's controls and the cut lines drawn on the shape. 3. The destruction played as the game throws it. 4. Apply: the pieces written to the level.
+//
+// THE ENTRY: two ways.
+//   - The hub's Mode > Shape Mode (ours, after Sky Map; IntengWork::ShapeModeEnter). With nothing chosen the screen is empty and says how to choose one.
+//   - Object Placement's right-click pop-up, last row "Shape Mode (AvPx)...": with a placed object selected, its shape is taken (ShapeMode_Take) and the screen shown;
+//     its Mode > Exit goes back to Object Placement. A placed object that "may break" is any placed object, and the screen SAYS whether the game would break it
+//     (its strategy's integrity, the rule of pvisible.cpp: 20 or less breaks) instead of hiding the row from the ones that don't: a mapper can want to fix that.
+//
+// THE SCREEN is the stand-in "Shape Mode", the last of inteng_menus.cpp's screens (as Sky Map's). The level is hidden (every module and object) and the shape is drawn
+// by the game's own renderer as solid triangles (LevelView_WorldTriangles, the solid group), about the middle of its box, made the same size whatever the shape's own
+// (kShapeModeDrawRadius), so a barrel and a window pane are seen alike. The camera goes round it (orbit_camera.h): the right mouse button drags it round, A nearer, Z
+// farther, as on Sky Map. NOTHING IS WRITTEN to the level by this step.
+//
+// THE RULES (a level's bytes are hostile; Tao 1 and 3). The shape is read through ShapeEdit_Read (every count checked against the bytes), a piece through
+// ReadShapeModel too, and a piece whose bytes can't be read is left out and said, never guessed at. The most drawn is kShapeModeMostPolygons polygons.
+
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+#include <string.h>
+
+#include <string>
+
+#include "inteng_menus.h"
+
+class File_Chunk;      // the game's chunk library
+class OpenLevelFile;   // the editor's own open of a level
+struct FlyCamera;      // level_view.h
+
+namespace host
+{
+	// The Shape menu's items: ours, after Sky Map's 0x734a to 0x7351 and the Lighting looks (docs/inteng/menu-status.json, the stand-in "Shape Mode")
+	int32_t const kShapeModeResetCommand = 0x7360;    // Shape > Reset the view
+	int32_t const kShapeModePiecesCommand = 0x7361;   // Shape > Show the pieces in place (and back to the shape)
+
+	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
+	double const kShapeModeDrawRadius = 2000.0;
+
+	// The most polygons one shape is drawn with; a shape with more is refused, with the words
+	size_t const kShapeModeMostPolygons = 50000;
+
+	// The Shape Mode screen's number: the screen named "Shape Mode" (inteng_menus.cpp's last stand-in), or kIntengScreenCount when the menus have none
+	inline size_t ShapeModeScreen_Number()
+	{
+		for (size_t s = 0; s < kIntengScreenCount; s++)
+		{
+			if (strcmp(kIntengScreens[s].name, "Shape Mode") == 0)
+			{
+				return s;
+			}
+		}
+
+		return kIntengScreenCount;
+	}
+
+	inline bool ShapeModeScreen_Is(size_t screen)
+	{
+		return screen < kIntengScreenCount && screen == ShapeModeScreen_Number();
+	}
+
+	// Takes the shape of the placed object whose 8-byte ID is id (the level's own bytes, through the edit store, so an earlier edit is seen) and holds it for the screen,
+	// with the pieces it already has. True: held, *words the status line's (what the shape is, and whether the game would break the object). False: nothing is held
+	// that wasn't, *words says why. Changes nothing in the level.
+	bool ShapeMode_Take(File_Chunk *level, OpenLevelFile const *store, uint8_t const *id, std::string *words);
+
+	// True when a shape is held; what it says when the screen is shown, and what the harness's state line says ("off" when none)
+	bool ShapeMode_Has();
+	std::string ShapeMode_Words();
+	std::string ShapeMode_StateWords();
+
+	// Entered from Object Placement's pop-up (its Exit goes back there) or from the hub's menu (its Exit goes to the hub)
+	void ShapeMode_SetFromPlacement(bool fromPlacement);
+	bool ShapeMode_CameFromPlacement();
+
+	// Every screen change (editor_main.cpp OnScreenChanged): entering keeps the level's camera, leaving gives it back and lets go of the shape
+	void ShapeMode_ScreenChanged(size_t was, size_t now, FlyCamera *camera);
+
+	// Shape > Reset the view / Show the pieces in place: the words for the status line
+	std::string ShapeMode_ResetView();
+	std::string ShapeMode_TogglePieces();
+
+	// The camera of a frame on the screen: round the shape, from the keys' zoom (-1 nearer, +1 farther) and the mouse's turn and look since the last frame (4096ths).
+	// False when no shape is held (the fly camera moves as before)
+	bool ShapeMode_CameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096);
+
+	// Every frame (before the view is drawn): on the screen the level is hidden and the shape's triangles given; off it, what was hidden is shown again
+	void ShapeMode_Frame(bool onTheScreen);
+}

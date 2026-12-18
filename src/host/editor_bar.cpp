@@ -9,6 +9,7 @@
 #include "menu_paint.h"
 #include "sky_map_screen.h"   // SkyMapScreen_Number: the Sky Map screen Mode > Sky Map shows
 #include "video_mode_screen.h"   // VideoModeScreen_Number: the Video screen Mode > Video shows
+#include "shape_mode.h"   // ShapeModeScreen_Number: the Shape Mode screen Mode > Shape Mode shows
 
 using host::kIntengScreenCount;
 using host::kIntengScreens;
@@ -868,6 +869,18 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 			break;
 		case host::IntengWork::SkyMap:
 			host->skyMapCommand = item->command;
+			break;
+		case host::IntengWork::ShapeModeEnter:
+			// Construction's Mode, Shape Mode (ours, 2026-12-18): the Shape Mode screen, found by its name (shape_mode.h). From the hub it holds no shape: it says how to choose one
+			if (host::ShapeModeScreen_Number() < kIntengScreenCount)
+			{
+				host::ShapeMode_SetFromPlacement(false);
+				host->screen = host::ShapeModeScreen_Number();
+				host->statusWords = kIntengScreens[host->screen].name;
+			}
+			break;
+		case host::IntengWork::ShapeMode:
+			host->shapeModeCommand = item->command;
 			break;
 		case host::IntengWork::VideoBrowse:
 			host->videoBrowse = true;

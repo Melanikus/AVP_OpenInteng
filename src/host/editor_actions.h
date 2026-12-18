@@ -89,6 +89,7 @@ struct EditorHostState
 	int32_t hierarchyCommand;  // a Hierarchy mode item's command number (hierarchy_mode.h), or 0
 	int32_t placedHierarchyCommand;   // the current placed hierarchy's pop-up item (0x7d0 Play, 0x7d1 Stop, ...: reassess/object-placement.md PH-2..PH-13), or 0
 	int32_t skyMapCommand;     // the Sky Map screen's Sky menu: its item's command (sky_map_screen.h; editor_main.cpp acts on it), 0 none
+	int32_t shapeModeCommand;  // the Shape Mode screen's Shape menu: its item's command (shape_mode.h; editor_main.cpp acts on it), 0 none
 	bool videoBrowse;          // true: the Video screen's Load, Browse... (video_mode.h VideoMode_Browse: Windows' own Open dialog for one video)
 	bool textureImport;        // true: Texture Map's Import, Import texture... (texture_import_screen.h TextureImportScreen_Browse: the Open dialog, then the form)
 	bool textureRename;        // true: Texture Map's Import, Rename texture... (bitmap_edit_screen.h BitmapEditScreen_Rename)

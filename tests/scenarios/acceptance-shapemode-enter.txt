@@ -1,0 +1,49 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode step 1; asked for that day: a POC of "shape mode", also reached by right-clicking a shape that may break in Object Placement). On Object
+# Placement, with a placed object selected, the screen's own pop-up ends with Shape Mode (AvPx)... ; picking it shows the Shape Mode screen with that ONE shape alone (the level hidden), the
+# shape's polygons and whether the game would break the object on the status line, the right mouse button swinging the camera round it, Shape > Reset the view putting it back, and Mode > Exit
+# going back to Object Placement. Nothing in the level changes. RED on the editor before this change: the pop-up had no Shape Mode row and there was no such screen.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+expect-field shapemode off
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+# the pick-up selected by a left click on it: a right click far from it opens the pop-up, with Shape Mode (AvPx)... at its end
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object B1A2A0A1BB81A700
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+picture 1
+click-popup 6
+wait 800
+state
+expect-screen Shape Mode
+expect-field-has shapemode shape polygons=
+expect-status Shape Mode:
+picture 2
+# the right button dragged swings the camera round the shape
+drag-win 300 250 420 300 right
+wait 500
+state
+picture 3
+# Shape > Reset the view puts it back
+click-bar Shape > Reset the view
+wait 500
+state
+expect-status Shape Mode: the view is as it began
+picture 4
+# Exit goes back to Object Placement, the shape let go
+click-bar Mode > Exit
+wait 800
+state
+expect-screen Object Placement
+expect-field shapemode off
+picture 5
