@@ -83,6 +83,13 @@ namespace host
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION: the text scale's step 2 (text_scale.h); FontScale= takes up to 3 by hand. Its number is ours; it has no inteng command
 			{ "Text size 2", 0x1ff05, 0x0, IntengTag::None, IntengWork::TextScale, -1, -1 },
 		};
+		IntengItem const kItems0_6[] =
+		{
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-18, asked for that day: a Fast Files menu on the hub, with Unpack Textures (this level) and Unpack Textures (All maps), and a message that says what will be done first): the game's textures taken out of its fast file packs into the game's own graphics folder, loose (fast_files.h). Its number is ours; it has no inteng command
+			{ "Unpack Textures (this level)", 0x1ff09, 0x0, IntengTag::None, IntengWork::FastUnpackLevel, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-18, asked for that day, see Unpack Textures (this level)): every picture of every texture pack in the game's fastfile folder (fast_files.h). Its number is ours; it has no inteng command
+			{ "Unpack Textures (All maps)", 0x1ff0a, 0x0, IntengTag::None, IntengWork::FastUnpackAll, -1, 17 },
+		};
 		IntengMenu const kMenus0[] =
 		{
 			{ "File", kItems0_0, 6, 0 },
@@ -91,6 +98,7 @@ namespace host
 			{ "Shape", kItems0_3, 3, 0 },
 			{ "Miscellaneous", kItems0_4, 4, 6 },
 			{ "Options", kItems0_5, 7, -1 },
+			{ "Fast Files", kItems0_6, 2, -1 },
 		};
 
 		// 1: Adjacent Modules, inteng's table at 0x5c3508
@@ -2213,7 +2221,7 @@ namespace host
 
 	IntengScreen const kIntengScreens[] =
 	{
-		{ "Construction", "0x5ced30", kMenus0, 6, nullptr, 0, nullptr, 0 },
+		{ "Construction", "0x5ced30", kMenus0, 7, nullptr, 0, nullptr, 0 },
 		{ "Adjacent Modules", "0x5c3508", kMenus1, 5, nullptr, 0, nullptr, 0 },
 		{ "Light Sourcing (with Doors)", "0x5e1360", kMenus2, 8, nullptr, 0, nullptr, 0 },
 		{ "Light Sourcing (with Hierarchy)", "0x5e1750", kMenus3, 8, nullptr, 0, nullptr, 0 },

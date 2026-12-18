@@ -1,0 +1,45 @@
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h: the hub's Fast Files menu unpacks the game's textures from its packs into loose files in graphics; asked for
+# 2026-12-18). Escape on the first question cancels the rest: nothing of the conflicts or after them is written, the loose file is as it was, and no temp file is left.
+# On the run's own data copy (never the game's): the stock texture packs are put aside (fastfile\held\) and the packs of fast_files_tool.js stand in their place: TexTestA (a, b, Sub\c),
+# TexTestB (the path a again in other capitals and slashes with other bytes, d), TexHostile (a '..' name, a member past its pack's end, a picture the reader refuses, one that is fine),
+# TexJunk (no pack), and one LOOSE graphics\FastTest\b.RIM with other bytes (a community pack's): two conflicts, a (two packs) and b (a loose file and a pack).
+# RED on the editor before this change: the hub has no Fast Files menu.
+# changes-data
+make-level node "{scenariodir}fast_files_tool.js" setup {datadir} tests
+make-level node "{scenariodir}fast_files_tool.js" setup {datadir} isolate
+make-level node "{scenariodir}fast_files_tool.js" setup {datadir} room
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+state
+wait 400
+click-bar Fast Files > Unpack Textures (All maps)
+wait 1500
+state
+expect-dialog Fast Files: Unpack Textures (All maps)
+expect-field-has dialoglabels 6 pictures (.RIM) will be taken out of 3 fast file packs
+expect-field-has dialoglabels 4 pictures to write now
+expect-field-has dialoglabels 2 pictures already exist with other bytes, or two packs hold the same path
+expect-field-has dialoglabels 2 are refused
+expect-field-has dialoglabels Not a pack, left alone: TexJunk.FFL
+expect-field-has dialoglabels AvPx opens a loose file BEFORE the pack
+expect-field-has dialoglabels Steam's own AvP opens the pack first
+expect-field-has dialoglabels The disk must keep 20 GB free
+picture 1
+click-button Ok
+wait 1500
+state
+expect-dialog Fast Files: FastTest\a.RIM is there twice
+expect-field-has dialogrows 1 Use left
+expect-field-has dialogrows 2 Use right
+expect-field-has dialogrows 3 Rename
+expect-field-has dialogrows 4 Overwrite
+picture 2
+key Esc
+wait 1500
+state
+expect-dialog Fast Files
+expect-field-has dialoglabels cancelled
+expect-status cancelled
+picture 9
+click-button Ok
+wait 400
+verify node "{scenariodir}fast_files_tool.js" check {datadir} cancel

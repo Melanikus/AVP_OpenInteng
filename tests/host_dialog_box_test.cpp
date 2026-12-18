@@ -341,6 +341,35 @@ int main()
 			std::to_string(host::InDialog::ComboRowsShown(box.Widgets()[0])) + ")");
 	}
 
+	// A PICTURE (the Fast Files window's two pictures, 2026-12-18): a framed box that is shown, never pressed. A press on it answers nothing and changes nothing; a press on the
+	// button beside it answers its number. Its box is put from the window's top left, as every part's is
+	{
+		host::InDialog box;
+		host::DialogFormSpec spec;
+		host::DialogWidget picture, button;
+
+		spec.width = 300;
+		spec.height = 200;
+		picture.type = host::DialogWidgetType::Picture;
+		picture.box = { 10, 10, 100, 100 };
+		picture.picture = 7;
+		button.type = host::DialogWidgetType::Button;
+		button.text = "Use left";
+		button.answer = 11;
+		button.box = { 10, 120, 100, 22 };
+		spec.widgets = { picture, button };
+		box.OpenForm(spec, screen, width);
+
+		host::DialogRect const p = box.Widgets()[0].box;
+		host::DialogRect const q = box.Widgets()[1].box;
+		host::DialogRect const w = box.Window();
+		int32_t answer = 0;
+
+		Check(p.x == w.x + 10 && p.y == w.y + 10 && p.width == 100 && p.height == 100, "a picture's box is put from the window's top left, as every part's is");
+		Check(!box.Press(p.x + 50, p.y + 50, &answer) && answer == 0 && box.IsOpen() && box.Widgets()[0].picture == 7, "a press on a picture answers nothing and leaves it as it was");
+		Check(box.Press(q.x + 5, q.y + 5, &answer) && answer == 11, "a press on the button beside it answers the button's number");
+	}
+
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "ALL CHECKS PASSED");
 	return checksFailed ? 1 : 0;
 }

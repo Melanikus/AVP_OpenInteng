@@ -902,6 +902,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::ExportMap:
 			host->exportMap = true;
 			break;
+		case host::IntengWork::FastUnpackLevel:
+			host->fastFiles = 1;
+			break;
+		case host::IntengWork::FastUnpackAll:
+			host->fastFiles = 2;
+			break;
 		case host::IntengWork::ViewLighting:
 			host->viewMode = 4;
 			break;

@@ -100,6 +100,7 @@ struct EditorHostState
 	bool skyClock;            // true: AvPx Sky Map, Play the sky... (sky_clock_window.h SkyClockWindow_Open: the sky's clock, in the modes that show the sky)
 	bool predatorPickup;      // true: Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430: the weapon's list, then the pick-up made at the view)
 	bool exportMap;            // true: Construction's File, Export map... (export_map.h ExportMap_Run: the open level's tree, to paste at the AvP root)
+	int32_t fastFiles;         // the hub's Fast Files menu: 1 = Unpack Textures (this level), 2 = Unpack Textures (All maps) (fast_files_ui.h FastFiles_Start)
 	int32_t fixTears;          // Construction, Miscellaneous, Fix tears: 1 = the two selected objects (0x5a), 2 = all (0x5b)
 	bool recentrePolygon;      // Texture Map, Recentre Shape (0xd6): wait for the click on a polygon
 	bool splitScreen;          // Object Placement, Misc, Toggle Split Screen (0x52)
