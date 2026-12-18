@@ -1,0 +1,32 @@
+# ACCEPTANCE (red first): Strategy Data says so at once when a picked target is one the Save will not keep. Added 2026-12-18 for AVP_OpenInteng, from the finding of the harness's own-Save change
+# (#159): Strategy Data's Save (the repair pass, as inteng's own: FUN_0052dc20 for a switch) resets a target no record answers to, and a placed object or module with no strategy and no morph
+# shape is one, so the target picked on such a module was dropped by the Save with nothing said. Now the pick says it: "<name> has no strategy, so Save will not keep it as a target".
+# Genshd1's opslev01 (a Binary Switch, 52) targets tolink04. T, then a click at (0.3, 0.6) of the view picks the module MAIN03 (as acceptance-strategy-switch-target-readback: it has no
+# strategy and no morph shape), Return. The words come with the pick; the target is still MAIN03 on the page (the pick is not refused: the Save is inteng's, and stays so).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is opslev01
+expect-no-dialog
+key E
+wait 400
+expect-field-has strategyview 200@0:opslev01 : Binary Switch
+expect-field-has strategyview 16@80:Target : tolink04
+expect-status-not no strategy
+picture 1
+key T
+wait 600
+click-view 0.3 0.6
+wait 600
+key Enter
+wait 400
+expect-field-has strategyview 16@80:Target : MAIN03
+expect-status MAIN03 has no strategy, so Save will not keep it as a target
+picture 2
+key Esc
+wait 400
