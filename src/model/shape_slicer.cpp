@@ -1217,7 +1217,7 @@ namespace model
 
 			// WHICH FACES ARE FILLED: a face going anticlockwise (one with an inside) whose every outline edge has the material on the face's side,
 			// at least one of them. A face with a hole in it (another bit of the outline inside it), or one that touches itself at a point, is
-			// left open in this version, and said.
+			// left open in this version, and said; so is one whose edges face both ways round it (mixed).
 			std::vector<bool> filled(faces.size(), false);
 			std::vector<std::vector<int32_t>> loops(faces.size());
 			std::set<int32_t> livePoints;   // the points an edge still left bounds (a spur taken out may lie inside a filled face: its cap covers it)
@@ -1250,6 +1250,11 @@ namespace model
 					{
 						((h % 2 == 0 ? left[e] : -left[e]) > 0 ? agree : disagree)++;
 					}
+				}
+
+				if (area > 0 && agree > 0 && disagree > 0)
+				{
+					open->mixed = true;   // walls meeting inside each other: which side is material is unclear, so it is left open
 				}
 
 				if (area <= 0 || agree == 0 || disagree > 0)
@@ -2690,7 +2695,7 @@ namespace model
 		std::vector<CutLine> cutLines;
 		Numbers numbers(settings.seed);
 		int cuts = 0;
-		int openCutsCrossed = 0, openCutsWithAHole = 0, openCutsOther = 0;   // an open shape's cuts left open (capOpenShapes), by why
+		int openCutsCrossed = 0, openCutsWithAHole = 0, openCutsMixed = 0, openCutsOther = 0;   // an open shape's cuts left open (capOpenShapes), by why
 
 		while ((int)parts.size() < settings.pieces)
 		{
@@ -2865,7 +2870,8 @@ namespace model
 						result.openShapeCutsLeftOpen++;
 						openCutsCrossed += openCut.crossed ? 1 : 0;
 						openCutsWithAHole += openCut.hole ? 1 : 0;
-						openCutsOther += openCut.crossed || openCut.hole ? 0 : 1;
+						openCutsMixed += openCut.mixed ? 1 : 0;
+						openCutsOther += openCut.crossed || openCut.hole || openCut.mixed ? 0 : 1;
 					}
 				}
 
@@ -2999,6 +3005,11 @@ namespace model
 			if (openCutsWithAHole > 0)
 			{
 				where.push_back(SlicerNumber(openCutsWithAHole) + " where the cut face would have a hole in it (a wall all round a room, cut level), not closed in this version");
+			}
+
+			if (openCutsMixed > 0)
+			{
+				where.push_back(SlicerNumber(openCutsMixed) + " where walls meet inside each other (three or more faces on one edge), so which side is solid is unclear");
 			}
 
 			if (openCutsOther > 0)
