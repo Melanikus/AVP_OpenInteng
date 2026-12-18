@@ -41,8 +41,8 @@ click-check 1
 wait 300
 state
 expect-status Water Options (AvPx): every water surface and waterfall is hidden
-# where it is hidden: the modes that draw it, named (not "in every mode": the water is drawn on Object Placement and Strategy Data only)
-expect-status hidden on Object Placement and Strategy Data
+# where it is hidden: the modes that draw it, named (not "in every mode": the water is drawn on Object Placement, Track Editing and Strategy Data only)
+expect-status hidden on Object Placement, Track Editing and Strategy Data
 expect-field waterlook hidden
 expect-field watertiles tiles 0 sheets 0
 picture 3
