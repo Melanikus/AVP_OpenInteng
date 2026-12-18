@@ -5,6 +5,7 @@ tests/host_shape_pieces_write_test.cpp
 src/host/shape_pieces_write.cpp
 src/model/shape_pieces_chunks.cpp
 src/model/shape_slicer.cpp
+src/model/shape_hull.cpp
 src/model/uv_model.cpp
 src/model/shape_model.cpp
 src/model/shape_maths.cpp
