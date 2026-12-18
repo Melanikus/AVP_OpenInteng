@@ -3814,14 +3814,27 @@ extern DAMAGE_PROFILE certainDeath;                                             
 extern int GlobalFrameCounter;                                                           // game.cpp: the game's frame count (an explosion timer notes the frame it started in)
 extern void CauseDamageToObject(STRATEGYBLOCK *sbPtr, DAMAGE_PROFILE *damage, int multiple, VECTORCH *incoming);   // weapons.cpp
 extern int NumActiveStBlocks;
+extern void HandleParticleSystem(void);                                                  // particle.cpp: moves and draws the particles and the volumetric explosions (the game calls it from its HUD)
 
 namespace
 {
+	struct BeforeBlock
+	{
+		STRATEGYBLOCK *sb;
+		uint8_t name[8];
+		int kind;   // its behaviour kind (I_Behaviour...)
+	};
+
 	struct BreakState
 	{
 		bool on = false;
 		STRATEGYBLOCK *parent = nullptr;
 		std::vector<STRATEGYBLOCK *> before;   // every strategy block the level had when the break began
+		std::vector<BeforeBlock> beforeNamed;  // the same, with each one's name, to tell which are gone (a freed block's place may be given to a piece)
+		int expectedPieces = 0;                // what the object's own list of pieces adds up to (each shape's count)
+		int othersGone = 0;                    // blocks of the level that the blast took with it
+		int othersFirstKind = -1;              // the kind of the first of the other blocks that went (to name them in words)
+		int othersObjects = 0, othersLights = 0, othersOther = 0;   // of those: inanimate objects, placed lights, anything else
 		int frames = 0;
 		int seenPieces = 0;
 		int explosionFrames = 0;
@@ -3838,12 +3851,54 @@ namespace
 	// the blocks the break runs: the object, the pieces and everything else made since it began (a block of the level's own is held still)
 	bool BreakRuns(STRATEGYBLOCK const *sb)
 	{
-		return sb && (sb == breaking.parent || sb->I_SBtype == I_BehaviourFragment || !WasThere(sb));
+		return sb && (sb == breaking.parent || !WasThere(sb));
 	}
 
 	bool BreakMoves(STRATEGYBLOCK const *sb, void const *)
 	{
 		return BreakRuns(sb);
+	}
+
+	// of the pieces in play, how many are the object's own (their shape is one its own list names) and the shape number of the first that is not
+	int OwnPiecesInPlay(int *strangerShape)
+	{
+		int own = 0;
+
+		if (strangerShape)
+		{
+			*strangerShape = -1;
+		}
+
+		if (!breaking.parent || breaking.parent->shapeIndex < 0 || !mainshapelist[breaking.parent->shapeIndex] || !mainshapelist[breaking.parent->shapeIndex]->sh_fragdesc)
+		{
+			return 0;
+		}
+
+		for (int i = 0; i < NumActiveStBlocks; i++)
+		{
+			STRATEGYBLOCK const *const sb = ActiveStBlockList[i];
+
+			if (!sb || sb->I_SBtype != I_BehaviourFragment || WasThere(sb))
+			{
+				continue;
+			}
+
+			bool listed = false;
+
+			for (SHAPEFRAGMENT const *frag = mainshapelist[breaking.parent->shapeIndex]->sh_fragdesc->sh_frags; frag->ShapeIndex > 0; frag++)
+			{
+				listed = listed || (sb->SBdptr && frag->ShapeIndex == sb->SBdptr->ObShape);
+			}
+
+			own += listed ? 1 : 0;
+
+			if (!listed && strangerShape && *strangerShape < 0)
+			{
+				*strangerShape = sb->SBdptr ? sb->SBdptr->ObShape : -1;
+			}
+		}
+
+		return own;
 	}
 
 	int PiecesInPlay()
@@ -3852,7 +3907,7 @@ namespace
 
 		for (int i = 0; i < NumActiveStBlocks; i++)
 		{
-			if (ActiveStBlockList[i] && ActiveStBlockList[i]->I_SBtype == I_BehaviourFragment)
+			if (ActiveStBlockList[i] && ActiveStBlockList[i]->I_SBtype == I_BehaviourFragment && !WasThere(ActiveStBlockList[i]))
 			{
 				pieces++;
 			}
@@ -3937,8 +3992,26 @@ bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
 	{
 		if (ActiveStBlockList[i])
 		{
+			BeforeBlock named;
+
+			named.sb = ActiveStBlockList[i];
+			memcpy(named.name, ActiveStBlockList[i]->SBname, 8);
+			named.kind = (int)ActiveStBlockList[i]->I_SBtype;
 			breaking.before.push_back(ActiveStBlockList[i]);
+
+			// a block the level already holds flagged to go (the editor never runs the game's removal, so a dead one or a spent one waits in the list from the load) is not the blast's: the removal
+			// each frame takes it, and it is not counted among the blocks the blast took
+			if (!ActiveStBlockList[i]->SBflags.please_destroy_me)
+			{
+				breaking.beforeNamed.push_back(named);
+			}
 		}
+	}
+
+	// the pieces the game will throw for it: each entry of its list counted as many times as its count says (the same sum MakeFragments makes)
+	for (SHAPEFRAGMENT const *frag = mainshapelist[sb->shapeIndex]->sh_fragdesc->sh_frags; frag->ShapeIndex > 0; frag++)
+	{
+		breaking.expectedPieces += frag->NumFrags > 0 ? frag->NumFrags : 0;
 	}
 
 	// the engine starts from where the view draws the object, as Gravity does
@@ -3987,6 +4060,28 @@ bool LevelView_BreakStep(int frameTime, std::string *words)
 
 	RemoveDestroyedStrategyBlocks();
 
+	// what the level had, less what the removal took: a freed block's place may be given to a new piece, which must not be taken for the level's own
+	{
+		std::vector<STRATEGYBLOCK *> kept;
+
+		for (STRATEGYBLOCK *was : breaking.before)
+		{
+			bool present = false;
+
+			for (int i = 0; i < NumActiveStBlocks && !present; i++)
+			{
+				present = ActiveStBlockList[i] == was;
+			}
+
+			if (present || was == breaking.parent)
+			{
+				kept.push_back(was);
+			}
+		}
+
+		breaking.before.swap(kept);
+	}
+
 	bool parentThere = false;
 
 	for (int i = 0; i < NumActiveStBlocks; i++)
@@ -3995,6 +4090,28 @@ bool LevelView_BreakStep(int frameTime, std::string *words)
 	}
 
 	breaking.parentGone = !parentThere;
+
+	// the level's own blocks the blast took with it (a neighbour its damage destroyed, which the game then breaks into its own pieces)
+	breaking.othersGone = breaking.othersObjects = breaking.othersLights = breaking.othersOther = 0;
+
+	for (BeforeBlock const &was : breaking.beforeNamed)
+	{
+		bool present = false;
+
+		for (int i = 0; i < NumActiveStBlocks && !present; i++)
+		{
+			present = ActiveStBlockList[i] == was.sb && memcmp(ActiveStBlockList[i]->SBname, was.name, 8) == 0;
+		}
+
+		if (!present && was.sb != breaking.parent)
+		{
+			breaking.othersGone++;
+			breaking.othersObjects += was.kind == (int)I_BehaviourInanimateObject ? 1 : 0;
+			breaking.othersLights += was.kind == (int)I_BehaviourPlacedLight ? 1 : 0;
+			breaking.othersOther += (was.kind != (int)I_BehaviourInanimateObject && was.kind != (int)I_BehaviourPlacedLight) ? 1 : 0;
+			breaking.othersFirstKind = (breaking.othersFirstKind < 0 && was.kind != (int)I_BehaviourInanimateObject && was.kind != (int)I_BehaviourPlacedLight) ? was.kind : breaking.othersFirstKind;
+		}
+	}
 
 	if (parentThere || PiecesInPlay() > 0)
 	{
@@ -4009,7 +4126,12 @@ bool LevelView_BreakStep(int frameTime, std::string *words)
 
 	char said[200];
 
-	_snprintf_s(said, sizeof(said), _TRUNCATE, "frame %d: %s, %d pieces in the air (most %d)", breaking.frames, parentThere ? "the object stands" : "the object is gone", pieces, breaking.seenPieces);
+	int stranger = -1;
+	int const own = OwnPiecesInPlay(&stranger);
+
+	_snprintf_s(said, sizeof(said), _TRUNCATE, "frame %d: %s, %d pieces in the air (%d its own, of the %d its list gives%s)%s", breaking.frames, parentThere ? "the object stands" : "the object is gone", pieces, own, breaking.expectedPieces,
+		stranger >= 0 ? (", " + std::to_string((long long)(pieces - own)) + " of shape " + std::to_string((long long)stranger) + " from things the blast broke nearby").c_str() : "",
+		breaking.othersGone > 0 ? (std::string("; the blast also took ") + std::to_string((long long)breaking.othersObjects) + " other objects, " + std::to_string((long long)breaking.othersLights) + " lights and " + std::to_string((long long)breaking.othersOther) + " other blocks (first kind " + std::to_string((long long)breaking.othersFirstKind) + ") with it").c_str() : "");
 	*words = said;
 
 	// it ends when the object is gone and its pieces are all gone; or when nothing came of it in a few frames (an object that does not break); or after a minute
@@ -4032,6 +4154,14 @@ bool LevelView_BreakStep(int frameTime, std::string *words)
 	}
 
 	return true;
+}
+
+void LevelView_BreakDrawEffects()
+{
+	if (breaking.on)
+	{
+		HandleParticleSystem();
+	}
 }
 
 void LevelView_BreakStop()
