@@ -1,0 +1,46 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: REMOVE THE PIECES on an OUTSIDE shape that two objects use, in a mapper's own level (a copy of its save of 2026-12-18 08:52). The shape of minigun0 and minigun2
+# holds 14 pieces of its own and comes from the outside file minigun.rif. The question says the pieces are taken out of both objects' shape, and, for THIS shape, whether its file is in the shape folder
+# right now (the editor, at every open, puts an outside shape's file pieces back over the level's when it finds the file there): here it is not, so the removal stays. Remove takes the 14 out;
+# Put the applied pieces back gives them again.
+make-level node -e "require('fs').copyFileSync(process.argv[1], process.argv[2])" C:/Users/Melanikus/source/AvP-builds-excluded/his-level-backups/Stranded-20261218-0852-before-apply.rif {exedir}Stranded-copy.rif
+start-args {exedir}Stranded-copy.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit minigun0 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=14
+remember-field levelchanged
+click-bar Shape > Remove the pieces...
+wait 600
+state
+expect-dialog Shape Mode: remove the pieces
+expect-field-has dialoglabels It has 14 pieces of its own
+expect-field-has dialoglabels every one of the 2
+expect-field-has dialoglabels minigun0, minigun2
+expect-field-has dialoglabels minigun.rif is not in the shape folder
+expect-field-has dialoglabels the removal stays at the next open
+picture 1
+click-button Remove
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=0
+expect-status 14 pieces taken out
+expect-field levelchanged 1
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-field-has shapemode pieces=14
+expect-field-same levelchanged

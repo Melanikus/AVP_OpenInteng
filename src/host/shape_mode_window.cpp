@@ -387,6 +387,61 @@ namespace
 	}
 }
 
+// ---- THE REMOVE QUESTION (Shape > Remove the pieces...) ----
+namespace
+{
+	int32_t const kRemoveAnswer = 15;   // Remove (the mapper's yes), and Return's
+
+	void OpenRemoveWindow(std::string const &question)
+	{
+		host::DialogFormSpec spec;
+		std::vector<host::DialogWidget> widgets;
+		size_t const lineCount = 12;
+		std::vector<std::string> const lines = Wrapped(question, 70, lineCount);
+
+		for (size_t l = 0; l < lineCount; l++)
+		{
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 16 + (int32_t)l * 18));
+		}
+
+		widgets.push_back(Button("Remove", kRemoveAnswer, 12, 90, 16 + (int32_t)lineCount * 18 + 12));
+		widgets.push_back(Button("Cancel", host::kDialogEscape, 378, 90, 16 + (int32_t)lineCount * 18 + 12));
+
+		spec.title = "Shape Mode: remove the pieces";
+		spec.width = 480;
+		spec.height = 16 + (int32_t)lineCount * 18 + 52;
+		spec.returnAnswer = kRemoveAnswer;
+		spec.widgets = widgets;
+
+		host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &)
+		{
+			if (answer != kRemoveAnswer)
+			{
+				Say("Shape Mode: nothing removed: the level is as it was");
+				return;
+			}
+
+			std::string words;
+
+			host::ShapeMode_Remove(&words);
+			Say(words);
+		});
+	}
+}
+
+void host::ShapeModeWindow_OpenRemove()
+{
+	std::string question, why;
+
+	if (!ShapeMode_RemoveAsk(&question, &why))
+	{
+		Say("Shape Mode: nothing to remove: " + why);
+		return;
+	}
+
+	OpenRemoveWindow(question);
+}
+
 void host::ShapeModeWindow_OpenApply()
 {
 	std::string question, why;

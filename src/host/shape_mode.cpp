@@ -25,11 +25,15 @@
 #include "shape_mode_read.h"  // what is read from the level for one object (the reading half of this screen)
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
 #include "shape_pieces_write.h" // ShapePieces_Try / PutBack: the new pieces in the level for a look
+#include "shape_search.h"        // ShapeSearch_RefreshOrder / Find: where the editor looks for an outside shape's file
+#include "shape_update.h"        // ShapeUpdate_FileName: the file an outside shape comes from
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "shape_slicer.h"     // model::PieceMeshFromShape, model::SliceShape
 #include "world_overlay.h"     // the cut lines
 #include "uv_model.h"         // model::PolygonUv
 
+extern std::string shapeFolderSetting;   // [Editor] ShapeFolder= as the ini writes it (editor_shared.h)
+extern char theGameFolder[260];          // the game's folder (editor_shared.h)
 void ShowTheWorkingBytesAgain();   // editor_screen_keys.cpp: the view loaded again from what the editor holds, edited or not (editor_shared.h)
 extern double local_scale;     // the level's scale: the game's units are the file's times it
 bool PlacementGravityOn();     // editor_main.cpp: Object Placement's Gravity (editor_shared.h)
@@ -111,6 +115,8 @@ namespace host
 		unsigned trialSavedAt = 0;
 		bool appliedHeld = false;     // the last Apply can be put back (it is dropped when the screen is left)
 		host::ShapePiecesWayBack appliedBack;
+		bool appliedWasChanged = false;   // the level's "changed since save" mark before the last Apply or Remove, and the last save's count then: the way back must leave the mark as it was
+		unsigned appliedSavedAt = 0;
 		int playWait = 0;             // frames to wait after the trial's reload before the break starts: the view shows each object only after its first drawing
 
 		std::string EndTrial();       // below: the trial pieces out of the level and the view loaded as it was
@@ -1468,6 +1474,48 @@ namespace host
 		return true;
 	}
 
+	namespace
+	{
+		// WHAT THE EDITOR DOES TO AN OUTSIDE SHAPE'S PIECES AT EVERY OPEN (shape_update.h, inteng's own rule, FUN_00512fc0): it looks for the shape's file in the shape folder (ShapeFolder=, then the game's
+		// Tools\shape_rifs, never the game's own shape_rifs: editor_prompts.cpp OutsideShapesUpdate) and, when it finds it, drops the level shape's pieces and copies the file shape's in (none, if the file's
+		// shape has none). So for THIS shape the words say whether its file is in the shape folder right now: if it is not, what is written here stays; if it is, it is undone at the next open.
+		// applying: true for Apply (the new pieces are replaced), false for Remove (the removal is undone)
+		std::string OutsideFileWords(OpenLevelFile *open, int32_t shapeNumber, host::ShapePiecesNow const &now, bool applying)
+		{
+			if (!now.outsideShape)
+			{
+				return std::string();
+			}
+
+			std::vector<char> chunk;
+			std::string name, why;
+
+			if (!ShapePieces_ShapeChunk(open, shapeNumber, &chunk, &why) || !ShapeUpdate_FileName(chunk, &name))
+			{
+				return "It is an outside shape, and the editor can't tell which file it comes from, so it can't say whether the next open puts the file's pieces back. ";
+			}
+
+			std::vector<host::ShapeSearchFolder> const order = host::ShapeSearch_RefreshOrder(shapeFolderSetting, theGameFolder);
+			host::ShapeSearchFolder found;
+			std::string searchWhy;
+			host::ShapeSearchResult const searched = host::ShapeSearch_Find(order, name, &found, &searchWhy);
+
+			if (searched == host::ShapeSearchResult::Found)
+			{
+				return "It is an outside shape and its file " + name + ".rif IS in the shape folder (" + found.label + "): at every open the editor puts the file's own pieces back over the level's (none, if the file's shape has none), so " +
+					(applying ? "these new pieces will be replaced at the next open. " : "the removal will be undone at the next open. ");
+			}
+
+			if (searched == host::ShapeSearchResult::NotFound || searched == host::ShapeSearchResult::NothingToLook)
+			{
+				return "It is an outside shape; its file " + name + ".rif is not in the shape folder (ShapeFolder= or the game's Tools\\shape_rifs), so " +
+					(applying ? "these pieces stay at the next open. " : "the removal stays at the next open. ");
+			}
+
+			return "It is an outside shape; its file " + name + ".rif can't be looked for (" + searchWhy + "), so the editor keeps the level's pieces at the next open. ";
+		}
+	}
+
 	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why)
 	{
 		std::string never;
@@ -1524,10 +1572,7 @@ namespace host
 			words += "Its break sound is kept. ";
 		}
 
-		if (now.outsideShape)
-		{
-			words += "It is an outside shape: the editor's next open copies the pieces from the shape's own file over these, when it finds that file in the shape folder. ";
-		}
+		words += OutsideFileWords(open, held.shape.number, now, true);
 
 		words += "Shape > Put the applied pieces back undoes it until anything else is changed.";
 		*question = words;
@@ -1552,6 +1597,8 @@ namespace host
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 		host::ShapePiecesWayBack back;
 		std::string applied;
+
+		LevelMark_Keep(&appliedWasChanged, &appliedSavedAt);
 
 		if (!open || !ShapePieces_Apply(open, held.shape.number, held.result, replaceExisting, &back, &applied))
 		{
@@ -1580,6 +1627,148 @@ namespace host
 		return true;
 	}
 
+	bool ShapeMode_RemoveAsk(std::string *question, std::string *why)
+	{
+		std::string never;
+
+		why = why ? why : &never;
+
+		if (!held.has)
+		{
+			*why = "no shape is taken";
+			return false;
+		}
+
+		// the screen's own cut pieces (or hand edits of them) are not in the level: taking the shape up again afterwards would lose them unsaid, so it asks to apply them first. The shape's own
+		// pieces shown for editing, with no hand edit, are only a copy of what the level holds
+		if (held.sliced && (!held.fromOwnPieces || held.editedByHand))
+		{
+			*why = "pieces are cut here and not applied: Shape > Apply the new pieces... first (it replaces the shape's own pieces), or leave Shape Mode (they are thrown away)";
+			return false;
+		}
+
+		if (playing || trialHeld)
+		{
+			*why = "a play is running: wait for it to end";
+			return false;
+		}
+
+		if (PlacementGravityOn())
+		{
+			*why = "turn Gravity off first (Object Placement's Misc > Toggle Gravity): its reload writes the objects it moved, and the removal could not be put back";
+			return false;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		host::ShapePiecesNow now;
+		std::string nowWhy;
+
+		if (!open || !ShapePieces_Now(open, held.shape.number, &now, &nowWhy))
+		{
+			*why = open ? "the level can't say what the shape holds: " + nowWhy : std::string("no level is open");
+			return false;
+		}
+
+		if (now.ownPieces == 0 && !now.fragmentType)
+		{
+			*why = "the shape has no pieces of its own and no fragment type";
+			return false;
+		}
+
+		std::string words = "Take the pieces out of this shape? ";
+
+		if (now.fragmentType)
+		{
+			words += "It breaks into the pieces of a level-wide fragment type now; this cuts the shape's link to it (the type stays in the level, for the other shapes that use it). ";
+		}
+		else
+		{
+			words += "It has " + std::to_string((long long)now.ownPieces) + " pieces of its own";
+
+			if (now.setRepeats > 1)
+			{
+				words += " (one set of " + std::to_string((long long)(now.ownPieces / now.setRepeats)) + ", " + std::to_string((long long)now.setRepeats) + " times over)";
+			}
+
+			words += "; one break throws " + std::to_string(now.thrownPerBreak) + ". They are taken out. ";
+		}
+
+		if (held.users > 1)
+		{
+			words += "This changes every one of the " + std::to_string((unsigned long long)held.users) + " objects that use the shape: ";
+
+			for (size_t k = 0; k < held.userNames.size(); k++)
+			{
+				words += (k ? ", " : "") + held.userNames[k];
+			}
+
+			words += held.users > held.userNames.size() ? ", and others. " : ". ";
+		}
+		else
+		{
+			words += "Only this object uses the shape" + (held.userNames.empty() ? std::string() : " (" + held.userNames[0] + ")") + ". ";
+		}
+
+		words += "In the game the object then breaks with no pieces: its explosion and its sound happen and nothing flies. ";
+
+		if (now.breakSound)
+		{
+			words += "Its break sound is kept. ";
+		}
+
+		words += OutsideFileWords(open, held.shape.number, now, false);
+
+		words += "Shape > Put the applied pieces back undoes it until anything else is changed.";
+		*question = words;
+		return true;
+	}
+
+	bool ShapeMode_Remove(std::string *words)
+	{
+		std::string never;
+
+		words = words ? words : &never;
+
+		std::string question, why;
+
+		if (!ShapeMode_RemoveAsk(&question, &why))
+		{
+			*words = "Shape Mode: nothing to remove: " + why;
+			return false;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		host::ShapePiecesWayBack back;
+		std::string removed;
+
+		LevelMark_Keep(&appliedWasChanged, &appliedSavedAt);
+
+		if (!open || !ShapePieces_Remove(open, held.shape.number, &back, &removed))
+		{
+			*words = "Shape Mode: nothing removed: " + removed;
+			return false;
+		}
+
+		appliedBack = back;
+		appliedHeld = true;
+
+		// every chunk held before is gone (the writer's rule): the shape is taken again from the level, so the screen shows what it holds now
+		uint8_t id[8];
+		std::string again;
+
+		memcpy(id, held.id, 8);
+		ShowTheWorkingBytesAgain();
+
+		if (open->Level())
+		{
+			ShapeMode_Take(open->Level(), open, id, &again);
+		}
+
+		appliedHeld = true;
+		*words = "Shape Mode: " + removed + ". Shape > Put the applied pieces back undoes it until anything else is changed";
+		return true;
+	}
+
 	std::string ShapeMode_PutBackApplied()
 	{
 		if (!appliedHeld)
@@ -1596,6 +1785,7 @@ namespace host
 		}
 
 		appliedHeld = false;
+		LevelMark_FollowAfterPutBack(appliedWasChanged, appliedSavedAt);   // the level as it was is not a change when it was none before (the same rule as the trial's)
 
 		uint8_t id[8];
 		std::string again;

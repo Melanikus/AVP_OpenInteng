@@ -723,6 +723,219 @@ static void MedicalBoxCaps(std::string const &levelPath)
 	Check(taken, "the joined pieces are put into the shape, the game's loader takes them: " + words);
 }
 
+// 15. REMOVE (ShapePieces_Remove, Shape > Remove the pieces...): the level's own shape with pieces of its own loses them, on a level of its own so nothing else of the test is touched. The game's
+// reader gives a shape with a SHPFRAGS that holds no SUBSHAPE and no SHPFRGTP no fragment description (chunk_load.cpp), so what is left must be exactly that: no SUBSHAPE, no SHPFRGTP, the
+// break sound as it was, and nothing else of the level different. Then: a second Remove is refused, the way back gives the level byte for byte, a shape with no SHPFRAGS is refused, and a shape
+// that takes a fragment type (made here: the pieces replaced by a SHPFRGTP of the name "Rocks") loses only its link to the type.
+static std::vector<char> WithFragmentType(std::vector<char> const &image, WalkedChunk const &shapeChunk, WalkedChunk const &frags, char const *name)
+{
+	size_t const nameBytes = (strlen(name) + 4) & ~(size_t)3;
+	std::vector<char> typeChunk(12 + nameBytes + 8, 0);
+
+	memcpy(typeChunk.data(), "SHPFRGTP", 8);
+	memcpy(typeChunk.data() + 12, name, strlen(name));
+
+	int32_t const typeSize = (int32_t)typeChunk.size();
+
+	memcpy(typeChunk.data() + 8, &typeSize, 4);
+
+	std::vector<WalkedChunk> kids;
+	std::vector<char> body = typeChunk;
+
+	if (!WalkedChildren(image, frags.at + 12, frags.at + frags.size, &kids))
+	{
+		return std::vector<char>();
+	}
+
+	for (WalkedChunk const &kid : kids)
+	{
+		if (kid.name != "SUBSHAPE" && kid.name != "SHPFRGTP")
+		{
+			std::vector<char> const bytes = BytesOf(image, kid);
+
+			body.insert(body.end(), bytes.begin(), bytes.end());
+		}
+	}
+
+	std::vector<char> newFrags(12, 0);
+
+	memcpy(newFrags.data(), "SHPFRAGS", 8);
+	newFrags.insert(newFrags.end(), body.begin(), body.end());
+
+	int32_t const fragsSize = (int32_t)newFrags.size();
+
+	memcpy(newFrags.data() + 8, &fragsSize, 4);
+
+	std::vector<char> out(image.begin(), image.begin() + (std::ptrdiff_t)frags.at);
+
+	out.insert(out.end(), newFrags.begin(), newFrags.end());
+	out.insert(out.end(), image.begin() + (std::ptrdiff_t)(frags.at + frags.size), image.end());
+
+	int32_t const delta = fragsSize - (int32_t)frags.size;
+	int32_t shapeSize = 0, fileSize = 0;
+
+	memcpy(&shapeSize, out.data() + shapeChunk.at + 8, 4);
+	shapeSize += delta;
+	memcpy(out.data() + shapeChunk.at + 8, &shapeSize, 4);
+	memcpy(&fileSize, out.data() + 8, 4);
+	fileSize += delta;
+	memcpy(out.data() + 8, &fileSize, 4);
+	return out;
+}
+
+static void RemovedPieces(std::string const &levelPath)
+{
+	printf("15. remove the pieces\n");
+
+	OpenLevelFile open;
+
+	if (open.Open(levelPath.c_str()) != LevelOpenResult::Opened)
+	{
+		Check(false, "the level opens: " + levelPath);
+		return;
+	}
+
+	std::vector<char> before;
+	std::vector<WalkedChunk> top;
+	std::vector<LevelShape> shapes;
+
+	Check(open.BuildLevel(before) && ShapesOf(before, &top, &shapes), "the level walks");
+
+	LevelShape const *withPieces = nullptr, *withNone = nullptr;
+
+	for (LevelShape const &shape : shapes)
+	{
+		if (!withPieces && shape.hasFrags && CountNamed(shape.fragsInside, "SUBSHAPE") > 0 && CountNamed(shape.fragsInside, "SHPFRGTP") == 0 && !Named(shape.inside, "SHPEXTFL"))
+		{
+			withPieces = &shape;
+		}
+
+		if (!withNone && !shape.hasFrags)
+		{
+			withNone = &shape;
+		}
+	}
+
+	if (!withPieces)
+	{
+		Check(false, "the level has a shape of its own with pieces of its own");
+		return;
+	}
+
+	int32_t const number = withPieces->number;
+	int const had = CountNamed(withPieces->fragsInside, "SUBSHAPE");
+	int const sounds = CountNamed(withPieces->fragsInside, "FRGSOUND");
+	std::string words;
+	host::ShapePiecesWayBack back;
+
+	// a shape with no SHPFRAGS has nothing to remove, and the level is as it was
+	if (withNone)
+	{
+		std::vector<char> now;
+
+		{ bool const ok = !host::ShapePieces_Remove(&open, withNone->number, nullptr, &words) && words.find("nothing to remove") != std::string::npos && open.BuildLevel(now) && now == before; Check(ok, "a shape with no SHPFRAGS: refused, the level as it was: " + words); }
+	}
+
+	{
+		std::vector<char> now;
+
+		{ bool const ok = !host::ShapePieces_Remove(&open, 123456789, nullptr, &words) && open.BuildLevel(now) && now == before; Check(ok, "a shape number no shape has: refused, the level as it was: " + words); }
+	}
+
+
+	{ bool const removed = host::ShapePieces_Remove(&open, number, &back, &words); Check(removed, "Remove on shape " + std::to_string(number) + " (" + std::to_string(had) + " pieces): " + words); }
+	Check(words.find(std::to_string(had) + " pieces taken out") != std::string::npos, "its words say how many were taken out");
+
+	{
+		std::vector<char> after;
+		std::vector<WalkedChunk> topAfter;
+		std::vector<LevelShape> shapesAfter;
+
+		Check(open.BuildLevel(after) && ShapesOf(after, &topAfter, &shapesAfter) && topAfter.size() == top.size(), "the game's loader took it and the level walks, with as many top chunks");
+
+		LevelShape const *const same = ShapeNumbered(shapesAfter, number);
+
+		Check(same != nullptr && CountNamed(same->fragsInside, "SUBSHAPE") == 0 && CountNamed(same->fragsInside, "SHPFRGTP") == 0, "the shape holds no SUBSHAPE and no type now");
+		Check(same != nullptr && CountNamed(same->fragsInside, "FRGSOUND") == sounds && (sounds > 0 ? same->hasFrags : !same->hasFrags),
+			sounds > 0 ? "its break sound is kept inside its SHPFRAGS" : "with no sound left in it, its SHPFRAGS is left out");
+
+		bool otherTopSame = true;
+
+		for (size_t i = 0; i < top.size() && i < topAfter.size(); i++)
+		{
+			if (i != withPieces->topAt && BytesOf(before, top[i]) != BytesOf(after, topAfter[i]))
+			{
+				otherTopSame = false;
+			}
+		}
+
+		Check(otherTopSame, "every other top chunk is as it was, byte for byte");
+
+		bool otherKidsSame = same != nullptr && same->inside.size() >= withPieces->inside.size() - 1;
+
+		for (size_t c = 0, d = 0; same && otherKidsSame && c < withPieces->inside.size(); c++)
+		{
+			if (withPieces->inside[c].name == "SHPFRAGS")
+			{
+				continue;
+			}
+
+			otherKidsSame = d < same->inside.size() && same->inside[d].name == withPieces->inside[c].name && BytesOf(before, withPieces->inside[c]) == BytesOf(after, same->inside[d]);
+			d++;
+		}
+
+		Check(otherKidsSame || (same != nullptr && sounds > 0), "every other chunk of the shape is as it was, byte for byte (the SHPFRAGS aside)");
+
+		host::ShapePiecesNow now;
+
+		Check(host::ShapePieces_Now(&open, number, &now, &words) && now.ownPieces == 0 && !now.fragmentType && now.breakSound == (sounds > 0), "ShapePieces_Now: no pieces, no type, the sound as it was");
+
+		std::vector<char> second;
+
+		{ bool const ok = !host::ShapePieces_Remove(&open, number, nullptr, &words) && words.find("nothing to remove") != std::string::npos && open.BuildLevel(second) && second == after; Check(ok, "a second Remove: refused, nothing changed: " + words); }
+	}
+
+	{
+		std::vector<char> now;
+
+		Check(host::ShapePieces_PutBack(&open, back, &words) && open.BuildLevel(now) && now == before, "the way back: the level is byte for byte what it was before the Remove");
+	}
+
+	// a shape that takes a fragment type loses only its link to it
+	{
+		// the SHPFRAGS' own place in the walked bytes
+		WalkedChunk const *const fragsHere = Named(withPieces->inside, "SHPFRAGS");
+
+		Check(fragsHere != nullptr, "the shape's SHPFRAGS is found in the walk");
+
+		if (fragsHere)
+		{
+			std::vector<char> const typed = WithFragmentType(before, top[withPieces->topAt], *fragsHere, "Rocks");
+
+			Check(!typed.empty() && open.ReplaceLevel(typed) == LevelOpenResult::Opened, "the game's loader takes the shape with a fragment type 'Rocks' in place of its pieces");
+
+			host::ShapePiecesNow now;
+
+			Check(host::ShapePieces_Now(&open, number, &now, &words) && now.fragmentType && now.ownPieces == 0, "ShapePieces_Now: a fragment type, no own pieces");
+
+			host::ShapePiecesWayBack backFromType;
+
+			{ bool const ok = host::ShapePieces_Remove(&open, number, &backFromType, &words) && words.find("link to a fragment type") != std::string::npos && words.find("stays in the level") != std::string::npos; Check(ok, "Remove: " + words); }
+
+			std::vector<char> after;
+			std::vector<WalkedChunk> topAfter;
+			std::vector<LevelShape> shapesAfter;
+
+			Check(open.BuildLevel(after) && ShapesOf(after, &topAfter, &shapesAfter) && ShapeNumbered(shapesAfter, number) != nullptr && CountNamed(ShapeNumbered(shapesAfter, number)->fragsInside, "SHPFRGTP") == 0,
+				"the shape has no type link now");
+
+			std::vector<char> back2;
+
+			Check(host::ShapePieces_PutBack(&open, backFromType, &words) && open.BuildLevel(back2) && back2 == typed, "the way back: the level with the type, byte for byte");
+		}
+	}
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 3)
@@ -1208,6 +1421,8 @@ int main(int argc, char **argv)
 	{
 		printf("14. (Area52, area52.rif, was not named)\n");
 	}
+
+	RemovedPieces(levelPath);
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 

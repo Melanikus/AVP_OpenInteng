@@ -19,4 +19,7 @@ namespace host
 
 	// Shape > Apply the new pieces...: the question (what it changes, what it replaces), and on Apply the pieces written into the level
 	void ShapeModeWindow_OpenApply();
+
+	// Shape > Remove the pieces...: the question (what the shape holds, which objects use it, what the game then does), and on Remove the pieces taken out of the level
+	void ShapeModeWindow_OpenRemove();
 }
