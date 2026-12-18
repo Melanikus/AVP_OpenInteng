@@ -4,6 +4,8 @@
 //       mode "isolate": the stock Tex*.FFL packs moved to fastfile\held\ (the editor does not scan that folder), so "All maps" has only the test packs below
 //       mode "tests":   TexTestA.FFL, TexTestB.FFL (a path in both, other bytes and other capitals and slashes), TexHostile.FFL (a '..' name, a member past its pack's end, a
 //                       picture the reader refuses, one fine), TexJunk.FFL (no pack), and ONE loose file graphics\FastTest\b.RIM with other bytes (a community pack's)
+//       mode "badloose": ONE MORE LOOSE FILE, graphics\FastTest\d.RIM, that is no picture at all (the reader refuses it): d then meets TexTestB's d as a conflict whose left side has no
+//                       picture to show
 //       mode "room":    the data copy's disk has more than the 20 GB Fast Files keeps free, with 300 MB over, or it says so and exits 1 (the editor refuses to write below its floor, so a
 //                       scene that writes real pictures on a disk near that floor would fail for that reason alone: this names the reason first)
 //   node fast_files_tool.js check <datadir> <what> [args...]   exit 0 when it holds, 1 (with a line saying what) when not
@@ -57,6 +59,22 @@ function makePack(entries) {
   return Buffer.concat([Buffer.from('RFFL'), u32(0), u32(entries.length), u32(head.length), u32(body.length), head, body]);
 }
 
+// A RIM whose colour table (the CMAP part, at byte 80 in the stock ones) holds all 256 colours: it can be made one flat colour
+function tintable(bytes) {
+  return bytes.length > 100 && bytes.toString('latin1', 80, 84) === 'CMAP' && bytes.readUInt32BE(84) === 768;
+}
+
+// the same picture with every colour of its table one colour: a flat picture of that colour, whatever the pixels say (the pixels are only table numbers)
+function tint(bytes, rgb) {
+  const out = Buffer.from(bytes);
+  for (let i = 0; i < 256; i++) {
+    out[88 + i * 3] = rgb[0];
+    out[89 + i * 3] = rgb[1];
+    out[90 + i * 3] = rgb[2];
+  }
+  return out;
+}
+
 // a few small real pictures, from the stock packs, different from each other
 function realRims(dir, count) {
   const out = [];
@@ -65,7 +83,7 @@ function realRims(dir, count) {
     const members = packMembers(path.join(dir, f)) || [];
     for (const m of members) {
       const key = m.bytes.toString('hex');
-      if (/\.rim$/i.test(m.name) && m.bytes.length < 40000 && m.bytes.length > 100 && !seen.has(key)) {
+      if (/\.rim$/i.test(m.name) && m.bytes.length < 40000 && m.bytes.length > 100 && !seen.has(key) && tintable(m.bytes)) {
         seen.add(key);
         out.push(m.bytes);
         if (out.length === count) return out;
@@ -87,8 +105,20 @@ if (mode === 'setup') {
     console.log('room: ' + freeMb + ' MB free');
     process.exit(0);
   }
+  if (what === 'badloose') {
+    fs.mkdirSync(path.join(gfx, 'FastTest'), { recursive: true });
+    fs.writeFileSync(path.join(gfx, 'FastTest', 'd.RIM'), Buffer.from('this loose file is no picture at all'));
+    process.exit(0);
+  }
   if (what === 'isolate' || what === 'tests') {
     const r = what === 'tests' ? realRims(ff, 6) : null;
+    if (r) {
+      // the two sides of conflict a (TexTestA's a, TexTestB's a) red and green; of conflict b (the loose b, TexTestA's b) blue and yellow
+      r[0] = tint(r[0], [255, 0, 0]);
+      r[3] = tint(r[3], [0, 255, 0]);
+      r[5] = tint(r[5], [0, 0, 255]);
+      r[1] = tint(r[1], [255, 255, 0]);
+    }
     if (what === 'isolate') {
       const held = path.join(ff, 'held');
       fs.mkdirSync(held, { recursive: true });
@@ -143,6 +173,20 @@ if (mode === 'check') {
     if (what === 'cancel') { same(file('b.RIM'), R(6), 'b: the loose file as it was'); if (read(file('a.RIM'))) fail('a was written though the run was cancelled'); if (read(file('Sub', 'c.RIM'))) fail('c was written after the cancel'); }
     if (what === 'plain') { same(file('a.RIM'), R(1), 'a'); }
     console.log('ok ' + what);
+    process.exit(0);
+  }
+
+  if (what === 'nopicture') {
+    noTemps();
+    outside();
+    same(file('a.RIM'), R(1), 'a: the first pack\'s');
+    same(file('b.RIM'), R(6), 'b: the loose file kept');
+    same(file('Sub', 'c.RIM'), R(3), 'c');
+    same(file('fine.RIM'), R(2), 'fine');
+    same(file('d.RIM'), R(5), 'd: the pack\'s took the place of the loose file that is no picture');
+    const k = baks('d.RIM');
+    if (k.length !== 1 || k[0] === undefined || fs.readFileSync(k[0]).toString('latin1') !== 'this loose file is no picture at all') fail('d.RIM.bak-<stamp> must hold the loose file that was there');
+    console.log('ok nopicture');
     process.exit(0);
   }
 

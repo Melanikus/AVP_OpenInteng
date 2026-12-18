@@ -393,7 +393,7 @@ namespace host
 			DialogFormSpec spec;
 			int32_t const lineHeight = 16;
 			int32_t const slotSide = 258;   // 256 of picture and its frame
-			int32_t const slotTop = 12;
+			int32_t const slotTop = 26;   // under the title band (a line high) with a gap
 			int32_t const slotX[2] = { 14 + (336 - slotSide) / 2, 350 + (336 - slotSide) / 2 };
 			FastFileSide const *const sides[2] = { &c.left, &c.right };
 
@@ -409,7 +409,15 @@ namespace host
 				pic.type = DialogWidgetType::Picture;
 				pic.picture = textures[i];
 				pic.box = PictureBox(slotX[i], slotTop, slotSide, look, textures[i]);
-				pic.text = look.ok ? std::string("too big to show here") : std::string("can't show it: ") + look.why;
+				std::vector<std::string> why;
+
+				Wrap(look.ok ? std::string("too big to show here") : std::string("can't show it: ") + look.why, 34, &why);
+
+				for (size_t line = 0; line < why.size(); line++)
+				{
+					pic.text += (line ? "\n" : "") + why[line];
+				}
+
 				spec.widgets.push_back(pic);
 			}
 
