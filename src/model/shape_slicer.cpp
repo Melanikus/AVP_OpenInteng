@@ -34,6 +34,21 @@ namespace model
 		int const kAllPiecePolygonsLikeStock = 1200;
 		int const kMostCuts = 2 * kMostPieces;
 
+		// The work one slice has left (shape_slicer.h, kMostSlicerWork): each loop that grows with the shape spends a step a turn, and gives up
+		// once none are left. Once it has run out, every later spend fails too, so a caller only has to look at left once its step is done.
+		struct Work
+		{
+			int64_t left;
+
+			bool Spend(int64_t steps)
+			{
+				left -= steps;
+				return left >= 0;
+			}
+		};
+
+		std::string const kTooMuchWork = "it would take more work than one slice may do";
+
 		std::string SlicerNumber(long long value)
 		{
 			return std::to_string(value);
@@ -46,7 +61,8 @@ namespace model
 		}
 
 		// Every number of the mesh checked before anything is worked out from it (Tao 3: a shape comes from a level file)
-		bool MeshIsGood(PieceMesh const &mesh, std::string *why)
+		// gameCounts: no more points and polygons than one piece of the game may have (a cell the slicer cuts may have more; its work is bounded)
+		bool MeshIsGood(PieceMesh const &mesh, std::string *why, bool gameCounts = true)
 		{
 			if (mesh.points.empty() || mesh.polygons.empty())
 			{
@@ -54,7 +70,7 @@ namespace model
 				return false;
 			}
 
-			if (mesh.points.size() > (size_t)kMostPiecePoints || mesh.polygons.size() > (size_t)kMostPiecePolygons)
+			if (gameCounts && (mesh.points.size() > (size_t)kMostPiecePoints || mesh.polygons.size() > (size_t)kMostPiecePolygons))
 			{
 				*why = "the shape has " + SlicerNumber((long long)mesh.points.size()) + " points and " + SlicerNumber((long long)mesh.polygons.size()) +
 					" polygons; a shape may have at most " + SlicerNumber(kMostPiecePoints) + " and " + SlicerNumber(kMostPiecePolygons);
@@ -488,8 +504,14 @@ namespace model
 		}
 
 		// Cuts a closed loop into triangles that keep its way round (ear by ear); false when it can't (the loop crosses itself)
-		bool LoopAsTriangles(std::vector<int32_t> loop, std::vector<int64_t> const &a, std::vector<int64_t> const &b, std::vector<int32_t> *triangles)
+		bool LoopAsTriangles(std::vector<int32_t> loop, std::vector<int64_t> const &a, std::vector<int64_t> const &b, std::vector<int32_t> *triangles,
+			Work *work)
 		{
+			if (!work->Spend((int64_t)loop.size()))
+			{
+				return false;
+			}
+
 			// which way round the loop goes on the plane
 			double area = 0;
 
@@ -523,9 +545,19 @@ namespace model
 					int32_t const c = loop[k];
 					int32_t const n = loop[(k + 1) % loop.size()];
 
+					if (!work->Spend(1))
+					{
+						return false;
+					}
+
 					if (SignOf(Cross2(a[p], b[p], a[c], b[c], a[n], b[n])) != way)
 					{
 						continue;   // a corner turned the other way, or on a line: not an ear
+					}
+
+					if (!work->Spend((int64_t)loop.size()))
+					{
+						return false;
 					}
 
 					bool blocked = false;
@@ -600,8 +632,13 @@ namespace model
 		// closed loop of them, the other way round, is cut into triangles. False (and no caps) when the edges don't make simple closed loops, or one
 		// loop lies inside another (a cut with a hole is left open in this first version).
 		bool CapsFor(SlicePlane const &plane, CutPoints const &cut, std::vector<bool> const &onPlane, std::vector<PiecePolygon> const &side,
-			std::vector<PiecePolygon> *caps)
+			std::vector<PiecePolygon> *caps, Work *work)
 		{
+			if (!work->Spend(8 * (int64_t)side.size() + 2 * (int64_t)cut.points.size()))
+			{
+				return false;
+			}
+
 			std::map<std::pair<int32_t, int32_t>, size_t> edges;   // an edge of the side -> the polygon that has it
 
 			for (size_t i = 0; i < side.size(); i++)
@@ -683,6 +720,11 @@ namespace model
 			{
 				for (size_t j = 0; j < loops.size(); j++)
 				{
+					if (!work->Spend((int64_t)loops[j].size()))
+					{
+						return false;
+					}
+
 					if (i != j && InsideLoop(loops[j], a, b, a[loops[i][0]], b[loops[i][0]]))
 					{
 						return false;
@@ -694,7 +736,7 @@ namespace model
 			{
 				std::vector<int32_t> triangles;
 
-				if (!LoopAsTriangles(loops[i], a, b, &triangles))
+				if (!LoopAsTriangles(loops[i], a, b, &triangles, work))
 				{
 					return false;
 				}
@@ -1080,8 +1122,13 @@ namespace model
 		// flat to within a millimetre, are made one. A dropped corner stays a point of the side face it came from: the cap's edge runs past it, a
 		// T-junction, on a face that is inside the shape and only seen once it has broken. A cut face whose caps don't make simple outlines (an
 		// outline inside another, two meeting at a point, a corner with two places in the picture) is left as it was.
-		void JoinCapsOfOneCut(PieceMesh *mesh, int32_t cut)
+		void JoinCapsOfOneCut(PieceMesh *mesh, int32_t cut, Work *work)
 		{
+			if (!work->Spend((int64_t)mesh->polygons.size()))
+			{
+				return;
+			}
+
 			std::vector<size_t> group;
 
 			for (size_t i = 0; i < mesh->polygons.size(); i++)
@@ -1092,7 +1139,7 @@ namespace model
 				}
 			}
 
-			if (group.size() < 2)
+			if (group.size() < 2 || !work->Spend(8 * (int64_t)group.size() + 2 * (int64_t)mesh->points.size()))
 			{
 				return;
 			}
@@ -1198,10 +1245,15 @@ namespace model
 					{
 						size_t const from = kept[(k + kept.size() - 1) % kept.size()];
 						size_t const to = kept[(k + 1) % kept.size()];
-						bool onTheLine = true;
+						bool onTheLine = work->Spend(1);
 
 						for (size_t m = (from + 1) % loop.size(); m != to && onTheLine; m = (m + 1) % loop.size())
 						{
+							if (!work->Spend(1))
+							{
+								return;
+							}
+
 							onTheLine = SlicerOnTheLineBetween(mesh->points[loop[from]], mesh->points[loop[m]], mesh->points[loop[to]]);
 						}
 
@@ -1243,6 +1295,11 @@ namespace model
 			{
 				for (size_t j = 0; j < loops.size(); j++)
 				{
+					if (!work->Spend((int64_t)loops[j].size()))
+					{
+						return;
+					}
+
 					if (i != j && InsideLoop(loops[j], a, b, a[loops[i][0]], b[loops[i][0]]))
 					{
 						return;
@@ -1256,7 +1313,7 @@ namespace model
 			{
 				std::vector<int32_t> triangles;
 
-				if (!LoopAsTriangles(loop, a, b, &triangles))
+				if (!LoopAsTriangles(loop, a, b, &triangles, work))
 				{
 					return;
 				}
@@ -1285,6 +1342,11 @@ namespace model
 					// a triangle beside it, across one of its edges, that makes a convex 4-cornered polygon with it
 					for (size_t s = t + 1; s < count && corners.size() == 3; s++)
 					{
+						if (!work->Spend(1))
+						{
+							return;
+						}
+
 						if (used[s])
 						{
 							continue;
@@ -1625,15 +1687,23 @@ namespace model
 		return true;
 	}
 
-	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
-		std::string *why)
+	// CutMesh with the work it may still do (SliceShape's, or its own), and with gameCounts off, any number of points and polygons: a cell
+	// SliceShape cuts may hold more than one piece may (the shape with its bent polygons split, or its hull); its work is bounded instead
+	static bool CutMeshWorked(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back,
+		std::vector<CutLine> *lines, std::string *why, Work *work, bool gameCounts)
 	{
 		*front = PieceMesh();
 		*back = PieceMesh();
 		lines->clear();
 		why->clear();
 
-		if (!MeshIsGood(mesh, why))
+		if (!work->Spend(8 * ((int64_t)mesh.points.size() + (int64_t)mesh.polygons.size())))
+		{
+			*why = kTooMuchWork;
+			return false;
+		}
+
+		if (!MeshIsGood(mesh, why, gameCounts))
 		{
 			return false;
 		}
@@ -1783,16 +1853,30 @@ namespace model
 			std::vector<PiecePolygon> frontCaps, backCaps;
 
 			// Both sides closed, or neither: a cut is never closed on one side only
-			if (CapsFor(plane, cut, onPlane, frontPolygons, &frontCaps) && CapsFor(plane, cut, onPlane, backPolygons, &backCaps))
+			if (CapsFor(plane, cut, onPlane, frontPolygons, &frontCaps, work) && CapsFor(plane, cut, onPlane, backPolygons, &backCaps, work))
 			{
 				frontPolygons.insert(frontPolygons.end(), frontCaps.begin(), frontCaps.end());
 				backPolygons.insert(backPolygons.end(), backCaps.begin(), backCaps.end());
 			}
 		}
 
+		if (work->left < 0)
+		{
+			*why = kTooMuchWork;
+			lines->clear();
+			return false;
+		}
+
 		*front = Compacted(cut.points, frontPolygons);
 		*back = Compacted(cut.points, backPolygons);
 		return true;
+	}
+
+	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
+		std::string *why)
+	{
+		Work work{ kMostSlicerWork };
+		return CutMeshWorked(mesh, plane, closeCut, front, back, lines, why, &work, true);
 	}
 
 	PieceMesh SlicerFlatAndConvex(PieceMesh const &mesh)
@@ -1803,8 +1887,9 @@ namespace model
 	PieceMesh SlicerJoinedCaps(PieceMesh const &mesh, int32_t cut)
 	{
 		PieceMesh joined = mesh;
-		JoinCapsOfOneCut(&joined, cut);
-		return joined;
+		Work work{ kMostSlicerWork };
+		JoinCapsOfOneCut(&joined, cut, &work);
+		return work.left < 0 ? mesh : joined;
 	}
 
 	ShapePiece PieceAboutItsCentre(PieceMesh const &part)
@@ -1845,6 +1930,18 @@ namespace model
 	SliceResult SliceShape(PieceMesh const &shape, SliceSettings const &settings)
 	{
 		SliceResult result;
+		Work work{ kMostSlicerWork };
+
+		// A slice that runs out of work is refused, whatever it had made by then (nothing is half done)
+		auto const tooMuchWork = [&]() {
+			SliceResult refused;
+			refused.refused = "the shape is too big to cut into " + SlicerNumber(settings.pieces) + " pieces while the editor waits (it would take more than the " +
+				SlicerNumber(kMostSlicerWork) + " steps one slice may): fewer pieces, or a shape with fewer polygons";
+			refused.openShell = result.openShell;
+			refused.hullDip = result.hullDip;
+			refused.work = kMostSlicerWork - work.left;
+			return refused;
+		};
 
 		if (settings.pattern != SlicePattern::Planes)
 		{
@@ -1876,6 +1973,11 @@ namespace model
 		{
 			result.refused = why;
 			return result;
+		}
+
+		if (!work.Spend(16 * ((int64_t)shape.points.size() + (int64_t)shape.polygons.size())))
+		{
+			return tooMuchWork();
 		}
 
 		PieceMesh const whole = FlatAndConvex(Welded(shape));
@@ -1912,10 +2014,24 @@ namespace model
 
 			PieceMesh hull;
 
+			// the hull's work: each point added looks at every face made so far
+			if (!work.Spend((int64_t)used.size() * (int64_t)used.size()))
+			{
+				return tooMuchWork();
+			}
+
 			if (!ShapeHullOf(used, &hull, &why))
 			{
 				result.refused = why;
+				result.work = kMostSlicerWork - work.left;
 				return result;
+			}
+
+			// how far it dips (every point of the shape against every face of the hull), and the hull's looks and holes (every face against
+			// every polygon of the shape, twice)
+			if (!work.Spend(((int64_t)whole.points.size() + 2 * (int64_t)whole.polygons.size()) * (int64_t)hull.polygons.size()))
+			{
+				return tooMuchWork();
 			}
 
 			// How far the hull stands out past the shape where it dips in: its cut faces stand that far out past the surface there. More than
@@ -1929,6 +2045,7 @@ namespace model
 				result.refused = "the shape dips up to " + SlicerNumber((long long)ceil(result.hullDip)) + " mm under its hull, more than half its smallest size (" +
 					SlicerNumber(smallest) + " mm): the hull's pieces would stand that far out past it. The solid-is-the-hull style is for rocks and "
 					"shapes like them, not for deep hollows";
+				result.work = kMostSlicerWork - work.left;
 				return result;
 			}
 
@@ -1949,6 +2066,11 @@ namespace model
 
 					skin.polygons.push_back(filler);
 				}
+			}
+
+			if (!work.Spend(8 * ((int64_t)skin.points.size() + (int64_t)skin.polygons.size())))
+			{
+				return tooMuchWork();
 			}
 
 			solid = hull;
@@ -1977,6 +2099,11 @@ namespace model
 
 			for (size_t i = 0; i < parts.size(); i++)
 			{
+				if (!work.Spend((int64_t)parts[i].points.size()))
+				{
+					return tooMuchWork();
+				}
+
 				Box const box = SlicerBoxOf(parts[i]);
 				double const size = (double)(box.high[0] - box.low[0] + 1) * (double)(box.high[1] - box.low[1] + 1) * (double)(box.high[2] - box.low[2] + 1);
 
@@ -2017,19 +2144,38 @@ namespace model
 			// are whole millimetres, so where a cut passes within a millimetre of an earlier cut's corner, its cut face can meet the earlier cap
 			// through a sliver no cap covers (Area52's lockers, shape 637: three points a millimetre apart that the cut's two numbers see as one
 			// line); every later cut of that cell would then be left open too.
+			if (!work.Spend(8 * (int64_t)parts[target].polygons.size()))
+			{
+				return tooMuchWork();
+			}
+
 			bool const closedCell = settings.closeCuts && ClosedAndWoundAlike(parts[target].polygons);
 			bool haveOpenCut = false;
+			bool sawThin = false;    // a plane was passed over for leaving a part too thin
+			std::string notCut;      // else why the last plane passed over was
 			PieceMesh openFront, openBack, openSkinFront, openSkinBack;
 			std::vector<CutLine> openLines;
 
 			for (int attempt = 0; attempt < kPlanesTriedForOneCut && !done; attempt++)
 			{
+				if (!work.Spend((int64_t)parts[target].points.size()))
+				{
+					return tooMuchWork();
+				}
+
 				SlicePlane const plane = ChoosePlane(&numbers, SlicerBoxOf(parts[target]), settings.offCentre);
 				PieceMesh front, back;
 				std::vector<CutLine> lines;
+				bool const cut = CutMeshWorked(parts[target], plane, settings.closeCuts, &front, &back, &lines, &why, &work, false);
 
-				if (!CutMesh(parts[target], plane, settings.closeCuts, &front, &back, &lines, &why) || front.polygons.empty() || back.polygons.empty())
+				if (work.left < 0)
 				{
+					return tooMuchWork();
+				}
+
+				if (!cut || front.polygons.empty() || back.polygons.empty())
+				{
+					notCut = cut ? notCut : why;
 					continue;
 				}
 
@@ -2039,15 +2185,25 @@ namespace model
 					continue;
 				}
 
-				bool good = !LeftASliver(plane, front, settings.thinnest) && !LeftASliver(plane, back, settings.thinnest);
-
-				for (PieceMesh const *part : { &front, &back })
+				if (!work.Spend(16 * ((int64_t)front.points.size() + (int64_t)front.polygons.size() + (int64_t)back.points.size() + (int64_t)back.polygons.size())))
 				{
-					good = good && part->points.size() <= (size_t)kMostPiecePoints && part->polygons.size() <= (size_t)kMostPiecePolygons;
+					return tooMuchWork();
 				}
 
-				if (!good)
+				bool const thin = LeftASliver(plane, front, settings.thinnest) || LeftASliver(plane, back, settings.thinnest);
+				bool tooBig = false;
+
+				// each cell is a piece (but with the solid as the hull: its piece is its skin and caps, measured once they are made, below)
+				for (PieceMesh const *part : { &front, &back })
 				{
+					tooBig = tooBig || (skins.empty() && (part->points.size() > (size_t)kMostPiecePoints || part->polygons.size() > (size_t)kMostPiecePolygons));
+				}
+
+				if (thin || tooBig)
+				{
+					sawThin = sawThin || thin;
+					notCut = tooBig ? "a part would have more points or polygons than the game takes in one piece (" + SlicerNumber(kMostPiecePoints) + " and " +
+						SlicerNumber(kMostPiecePolygons) + ")" : notCut;
 					continue;
 				}
 
@@ -2060,8 +2216,16 @@ namespace model
 					std::vector<CutLine> skinLines;
 					std::string skinWhy;
 
-					if (!CutMesh(skins[target], plane, false, &skinFront, &skinBack, &skinLines, &skinWhy))
+					bool const skinCut = CutMeshWorked(skins[target], plane, false, &skinFront, &skinBack, &skinLines, &skinWhy, &work, false);
+
+					if (work.left < 0)
 					{
+						return tooMuchWork();
+					}
+
+					if (!skinCut)
+					{
+						notCut = skinWhy;
 						continue;
 					}
 
@@ -2091,10 +2255,13 @@ namespace model
 				take(openFront, openBack, openLines, openSkinFront, openSkinBack);
 			}
 
+			// no plane cut it: said as why, when no plane was passed over for thinness
 			if (!done)
 			{
-				result.refused = "no cut of the biggest piece left every part at least " + SlicerNumber(settings.thinnest) +
-					" mm thick: try another seed, fewer pieces, or a smaller thinnest";
+				result.refused = sawThin || notCut.empty() ? "no cut of the biggest piece left every part at least " + SlicerNumber(settings.thinnest) +
+					" mm thick: try another seed, fewer pieces, or a smaller thinnest" : "no plane tried could cut the biggest piece (" + notCut +
+					"): try another seed, or fewer pieces";
+				result.work = kMostSlicerWork - work.left;
 				return result;
 			}
 		}
@@ -2111,7 +2278,12 @@ namespace model
 
 			for (int32_t cut = 1; settings.joinCaps && cut <= cuts; cut++)
 			{
-				JoinCapsOfOneCut(&joined, cut);
+				JoinCapsOfOneCut(&joined, cut, &work);
+			}
+
+			if (work.left < 0)
+			{
+				return tooMuchWork();
 			}
 
 			for (PiecePolygon const &polygon : joined.polygons)
@@ -2137,6 +2309,11 @@ namespace model
 
 						piece.polygons.push_back(polygon);
 					}
+				}
+
+				if (!work.Spend(8 * ((int64_t)piece.points.size() + (int64_t)piece.polygons.size())))
+				{
+					return tooMuchWork();
 				}
 
 				joined = Welded(piece);
@@ -2194,6 +2371,7 @@ namespace model
 		}
 
 		result.cutLines = cutLines;
+		result.work = kMostSlicerWork - work.left;
 		return result;
 	}
 }

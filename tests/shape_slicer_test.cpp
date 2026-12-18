@@ -33,6 +33,11 @@
 // 13. the solid is the hull: an open box (no lid) cut as it is has no cut closed; with its hull as the solid, every piece is closed, the
 //     volumes add up to the box's, the hull's faces over the hole make the whole lid (800 by 400 mm), and the lid and the cut faces take the
 //     box's picture; a box whose top dips 2, 3, 50 or 51 mm (100 mm tall): not said, said with the number, said, refused; a flat pane refused.
+// 14. the bound on one slice's work (kMostSlicerWork): a ball of 4,000 triangles (the most a shape may have) cut with its hull as the solid
+//     gives 8 pieces within the game's limits (its skin, the hull's faces over its dips with it, holds more polygons than one piece may; every
+//     cut of it was passed over before, and the words said "not thick"); a slab of 43 by 43 quads (3,870 polygons) at 100 pieces with its hull
+//     as the solid is refused in words, with no pieces, its work past the bound; the same slab at 8 pieces, the same style, is made within it
+//     (the control: the refusal is the bound's); a slab of 10 by 10 quads at 8 pieces takes under a hundredth of it.
 
 #include <math.h>
 #include <stdio.h>
@@ -1444,6 +1449,123 @@ static void SolidIsTheHull()
 	Check(flat.pieces.empty() && flat.refused.find("flat") != std::string::npos, "a flat pane: refused, " + flat.refused);
 }
 
+// ----- 14. the bound on one slice's work -----
+
+// A slab from 0 0 0 to 100n 100 100n mm whose top and bottom are each n by n quads of 100 mm and whose 4 sides are n quads each, as GridSlab
+static PieceMesh SlabOf(int32_t n)
+{
+	PieceMesh slab;
+	auto const at = [n](int32_t i, int32_t j, int32_t level) { return (level * (n + 1) + i) * (n + 1) + j; };
+
+	for (int32_t level = 0; level < 2; level++)
+	{
+		for (int32_t i = 0; i <= n; i++)
+		{
+			for (int32_t j = 0; j <= n; j++)
+			{
+				slab.points.push_back(PiecePoint{ i * 100, level * 100, j * 100 });
+			}
+		}
+	}
+
+	for (int32_t i = 0; i < n; i++)
+	{
+		for (int32_t j = 0; j < n; j++)
+		{
+			slab.polygons.push_back(MadeQuad(at(i, j, 1), at(i, j + 1, 1), at(i + 1, j + 1, 1), at(i + 1, j, 1)));
+			slab.polygons.push_back(MadeQuad(at(i, j, 0), at(i + 1, j, 0), at(i + 1, j + 1, 0), at(i, j + 1, 0)));
+		}
+
+		slab.polygons.push_back(MadeQuad(at(i, 0, 0), at(i, 0, 1), at(i + 1, 0, 1), at(i + 1, 0, 0)));
+		slab.polygons.push_back(MadeQuad(at(i, n, 0), at(i + 1, n, 0), at(i + 1, n, 1), at(i, n, 1)));
+		slab.polygons.push_back(MadeQuad(at(0, i, 0), at(0, i + 1, 0), at(0, i + 1, 1), at(0, i, 1)));
+		slab.polygons.push_back(MadeQuad(at(n, i, 0), at(n, i, 1), at(n, i + 1, 1), at(n, i + 1, 0)));
+	}
+
+	Textured(&slab);
+	return slab;
+}
+
+// A ball of radius 1000 mm: a point at each pole and 40 rings of 50 points between them, at whole millimetres (so it dips a little under its
+// hull in places), 4,000 triangles, each anticlockwise seen from outside
+static PieceMesh Ball()
+{
+	int32_t const rings = 41, round = 50;
+	PieceMesh ball;
+	ball.points.push_back(PiecePoint{ 0, 1000, 0 });
+
+	for (int32_t r = 1; r < rings; r++)
+	{
+		for (int32_t k = 0; k < round; k++)
+		{
+			double const down = 3.141592653589793 * r / rings, about = 6.283185307179586 * k / round;
+			ball.points.push_back(PiecePoint{ (int32_t)floor(1000 * sin(down) * cos(about) + 0.5), (int32_t)floor(1000 * cos(down) + 0.5),
+				(int32_t)floor(1000 * sin(down) * sin(about) + 0.5) });
+		}
+	}
+
+	ball.points.push_back(PiecePoint{ 0, -1000, 0 });
+	int32_t const bottom = (int32_t)ball.points.size() - 1;
+	auto const at = [round](int32_t r, int32_t k) { return 1 + (r - 1) * round + (k % round); };
+
+	for (int32_t k = 0; k < round; k++)
+	{
+		ball.polygons.push_back(MadeTriangle(0, at(1, k + 1), at(1, k)));
+		ball.polygons.push_back(MadeTriangle(bottom, at(rings - 1, k), at(rings - 1, k + 1)));
+	}
+
+	for (int32_t r = 1; r + 1 < rings; r++)
+	{
+		for (int32_t k = 0; k < round; k++)
+		{
+			ball.polygons.push_back(MadeTriangle(at(r, k), at(r, k + 1), at(r + 1, k + 1)));
+			ball.polygons.push_back(MadeTriangle(at(r, k), at(r + 1, k + 1), at(r + 1, k)));
+		}
+	}
+
+	return ball;
+}
+
+static void WorkBound()
+{
+	printf("14. the bound on one slice's work (%lld steps)\n", (long long)kMostSlicerWork);
+
+	PieceMesh const ball = Ball();
+	SliceSettings settings;
+	settings.pieces = 8;
+	settings.seed = 1;
+	settings.solidIsTheHull = true;
+	SliceResult const balls = SliceShape(ball, settings);
+	bool within = true;
+
+	for (ShapePiece const &piece : balls.pieces)
+	{
+		within = within && piece.mesh.points.size() <= (size_t)kMostPiecePoints && piece.mesh.polygons.size() <= (size_t)kMostPiecePolygons;
+	}
+
+	Check(ball.polygons.size() == 4000 && balls.refused.empty() && balls.pieces.size() == 8 && within && balls.work > 0 && balls.work <= kMostSlicerWork,
+		"a ball of 4,000 triangles, its hull the solid: 8 pieces within the game's limits, " + std::to_string((long long)balls.work) + " steps" +
+		(balls.refused.empty() ? std::string() : ": " + balls.refused));
+
+	PieceMesh const slab = SlabOf(43);
+	settings.pieces = 100;
+	SliceResult const tooMuch = SliceShape(slab, settings);
+	Check(slab.polygons.size() == 3870 && tooMuch.pieces.empty() && tooMuch.refused.find("too big to cut into 100 pieces") != std::string::npos &&
+		tooMuch.work > kMostSlicerWork, "a slab of 3,870 polygons at 100 pieces, its hull the solid: refused, " + tooMuch.refused);
+
+	settings.pieces = 8;
+	SliceResult const fewer = SliceShape(slab, settings);
+	Check(fewer.refused.empty() && fewer.pieces.size() == 8 && fewer.work > 0 && fewer.work <= kMostSlicerWork,
+		"the control: the same slab at 8 pieces is made, " + std::to_string((long long)fewer.work) + " steps" + (fewer.refused.empty() ? std::string() : ": " + fewer.refused));
+
+	SliceSettings plain;
+	plain.pieces = 8;
+	plain.seed = 1;
+	SliceResult const plainSlab = SliceShape(GridSlab(), plain);
+	Check(plainSlab.refused.empty() && plainSlab.work > 0 && plainSlab.work < kMostSlicerWork / 100, "a slab of 10 by 10 quads at 8 pieces: " +
+		std::to_string((long long)plainSlab.work) + " steps, under a hundredth of the bound");
+}
+
 int main()
 {
 	printf("shape_slicer_test\n");
@@ -1461,6 +1583,7 @@ int main()
 	BentAndDentedQuads();
 	JoinedCaps();
 	SolidIsTheHull();
+	WorkBound();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 
 	if (checksRun == 0)

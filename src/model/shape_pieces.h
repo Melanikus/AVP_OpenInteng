@@ -113,5 +113,6 @@ namespace model
 		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed (but with solidIsTheHull)
 		double hullDip = 0;           // with solidIsTheHull: how far the hull stands out past the shape's surface where it dips in (mm), so how
 		                              // far the pieces' cut faces may stand out past it there (shape_hull.h, ShapeHullGap)
+		int64_t work = 0;             // the steps of work the slice took (shape_slicer.h, kMostSlicerWork, the most it may take)
 	};
 }

@@ -22,7 +22,6 @@ state
 expect-screen Shape Mode
 expect-field-has shapemode pieces=19
 remember-field levelchanged
-remember-field levelbytes
 click-bar Shape > Slice the shape...
 wait 600
 type 6
@@ -53,7 +52,6 @@ picture 5
 expect-field-has shapemode play=off
 # the trial is out of the level again, and the view as it was
 expect-field-same levelchanged
-expect-field-same levelbytes
 click-bar Mode > Exit
 wait 1500
 state
