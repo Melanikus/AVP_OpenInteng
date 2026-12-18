@@ -5,7 +5,8 @@
 # - Construction's Mode has no Sky Map (Video is still there); Object Placement's bar has no Water Options (AvPx) and no AvPx Sky Map, its Create no Water
 #   Surface, Waterfall or Predator Pick-up; Strategy Data's Level has no Lighting looks (Environment Settings stays), and its bar no AvPx Sky Map.
 # - The look: no AvPx water drawn (watertiles 0), and the level drawn in each mode: Polygon (picture 1), Polyline (2), Filled Polyline (3), the Gouraud
-#   switch (4), Strategy Data (5).
+#   switch (4), Strategy Data (5); and the same four from above the rooms, where the map fills the view: Gouraud on (14), then off: Polygon (11),
+#   Polyline (12), Filled Polyline (13).
 # The control, AvPx=1 on the same map and camera: acceptance-avpx-on-look.txt.
 #ini AvPx=0
 level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
@@ -47,10 +48,35 @@ state
 picture 3
 key 7
 wait 300
-click-bar Misc > Lighting
+# the Gouraud switch (B, the View menu's Gouraud): the level shaded in its own light (Misc > Lighting here lights only the placed objects)
+key B
 wait 600
 state
+expect-status Gouraud: on
 picture 4
+# the same looks from above the level's rooms, where the map itself fills the view: Gouraud on (picture 14), then off: Polygon (11), Polyline (12), Filled Polyline (13)
+camera 20000 -20000 -20000 0
+camera-look 512 0
+wait 800
+state
+picture 14
+key B
+wait 600
+state
+expect-status Gouraud: off
+picture 11
+key 8
+wait 600
+state
+expect-status Draw mode: polyline
+picture 12
+key 9
+wait 600
+state
+expect-status Draw mode: filled polyline
+picture 13
+key 7
+wait 300
 click-bar Mode > Exit
 wait 1200
 click-bar Mode > Strategy Data: Normal
