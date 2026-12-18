@@ -454,6 +454,9 @@ bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why);
 // One frame of it (frameTime: the game's, 65536 = a second). True while it goes on. *words says what the frame saw (pieces in the air, the explosion, why it ended)
 bool LevelView_BreakStep(int frameTime, std::string *words);
 bool LevelView_BreakOn();
+// While a break plays, once a frame INSIDE the frame's drawing: the game's own particle pass (HandleParticleSystem), which moves and draws the explosion the game's break makes
+// (MakeVolumetricExplosionAt: its own list, not strategy blocks) and the particles; the editor runs none of the game's HUD, so without this the explosion is made and never seen
+void LevelView_BreakDrawEffects();
 void LevelView_BreakStop();
 // What the view holds: display blocks and strategy blocks in play, and the most the game's MakeFragments allows before it makes nothing (maxobjects - 5, maxstblocks - 5)
 void LevelView_BlockCounts(int *blocks, int *strategyBlocks, int *mostBlocks, int *mostStrategyBlocks);

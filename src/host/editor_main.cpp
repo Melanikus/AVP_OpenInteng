@@ -17314,6 +17314,8 @@ static void AddThePanels(void *context)
 {
 	FramePanels const *const frame = (FramePanels const *)context;
 
+	LevelView_BreakDrawEffects();   // Shape Mode's Play: the game's explosion and particles, moved and drawn inside the frame (level_view.h)
+
 	if (frame)
 	{
 		if (host::VideoModeScreen_Is(barScreen))
