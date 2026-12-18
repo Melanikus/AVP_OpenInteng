@@ -39,6 +39,7 @@ namespace host
 		BadFile,       // the outside file can't be walked, or its shape's chunks don't fit their counts
 		NoShape,       // the outside file has no shape the EXTOBJNM names (nothing changes, as in inteng)
 		BadScale,      // the rescale isn't a real number above 0 and at most 1,000,000, or a scaled place would be farther than 2^24
+		PiecesKept,    // keepLevelPieces was asked, and the update would change the shape's scale: the pieces kept would no longer fit it, so the shape is left as it is (nothing changes; *why says so)
 	};
 
 	// In plain words, for the log and the status line: static text, never null
@@ -57,12 +58,21 @@ namespace host
 	// levelUsers: how many of the level's objects are tied to this shape (ShapeUpdate_LevelUsers), for the scale's "no object uses it" test (FUN_0050e9f0). Follows FUN_00512fc0 step by step,
 	// reassess/op138-fidelity-traces-vasquez.json (11-17): the outside shape found through the file's RBOBJECT of the EXTOBJNM's name, every SUBSHAPE updated, the SHPEXTFL's texture list,
 	// BMNAMEXT, BMNAMVER and RIFFNAME done as inteng does them.
+	// keepLevelPieces (default false: as inteng does it): the level shape's own SHPFRAGS stays as it is and the file shape's is not copied in; everything else of the update runs as before. It is for a shape
+	// whose pieces were set in Shape Mode (avpx_pieces_mark.h): the mapper's pieces win. When the update would change the shape's scale the kept pieces would no longer fit it: the answer is PiecesKept and
+	// nothing changes.
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
-		double *before = nullptr, double *after = nullptr);
+		double *before = nullptr, double *after = nullptr, bool keepLevelPieces = false);
 
 	// The same, for a shape whose level is not at hand: its header's object count (+64) stands for the objects tied to it
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, std::vector<char> *newShape, std::string *why,
-		double *before = nullptr, double *after = nullptr);
+		double *before = nullptr, double *after = nullptr, bool keepLevelPieces = false);
+
+	// THE KEY OF AN OUTSIDE SHAPE'S PIECES MARK (avpx_pieces_mark.h): the shape's own identity, taken from its chunk and from nothing else: the outside file's name as ShapeUpdate_FileName gives it, then
+	// "|", then its EXTOBJNM object name (empty when it has none), both in lower case. A shape's NUMBER is not used: a number can be given again to another shape once the highest is deleted. False for a
+	// shape that is not an outside one, or whose names are longer than kPiecesKeyPartMost letters or hold a byte under 0x20 (hostile bytes are never made a key).
+	size_t const kPiecesKeyPartMost = 255;
+	bool ShapeUpdate_PiecesKey(std::vector<char> const &shapeChunk, std::string *key);
 
 	// FUN_004bf1d0's tie of the level's objects to its shapes: for each of the level's top chunks (a whole REBINFF2 image), how many RBOBJECTs with an OBJHEAD1 are tied to it (each to the
 	// FIRST REBSHAPE, in the file's order, whose SHPHEAD1 number is its OBJHEAD1 shape number; 0 for any other chunk). false when the level can't be walked.
