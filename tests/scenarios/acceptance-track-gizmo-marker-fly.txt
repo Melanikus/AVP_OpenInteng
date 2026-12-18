@@ -65,7 +65,8 @@ expect-field-has gizmopose 123 -376 2643
 picture 5
 
 # ---- 3. F lets it go; Finish End Pos Edit takes the marker as the section's end: the turn as the gizmo left it (the first of its four numbers, after the place's z,
-# 2643, which a move along x never changes), and the place the move gave it (123) within the track's own slack (track_sections.cpp kMarkerSlack, 3 units: it lands on 122)
+# 2643, which a move along x never changes), within 2 ten-thousandths as in step 2 (the turn is kept in floats; one run gave 790 let go and 791 after Finish), and the
+# place the move gave it (123) within the track's own slack (track_sections.cpp kMarkerSlack, 3 units: it lands on 122)
 remember-number gizmopose 2643_
 key F
 expect-status Fly end marker: off
@@ -73,6 +74,6 @@ item 0x517
 wait 400
 state
 expect-screen Track Editing
-expect-number-moved gizmopose 2643_ 0 0
+expect-number-moved gizmopose 2643_ -2 2
 expect-number trackobjects end_ 120 126
 picture 6

@@ -336,6 +336,7 @@ static void TrackMarkerPut(int32_t const place[3])
 		trackFlyBase[2] = theCamera->roll;
 	}
 
+	// (with no turn to start from, the turn is left as it was, the fly's base with it: nothing was taken from it; only the place counts again from here)
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
 	for (int axis = 0; axis < 3; axis++)
