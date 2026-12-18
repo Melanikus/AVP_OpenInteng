@@ -42,11 +42,27 @@ namespace host
 		bool fragmentType = false;    // a SHPFRGTP: the game breaks it into a level-wide type's pieces, not its own
 		bool breakSound = false;      // a FRGSOUND: kept by Apply
 		bool outsideShape = false;    // a SHPEXTFL: the editor's next open may copy the outside file's pieces over the ones written (above)
+
+		// A LIST THAT REPEATS. Some stock shapes hold the same pieces more than once: Sulaco_a's and Sulaco_p's missile3 holds one set of 19
+		// pieces five times over (95 SUBSHAPE chunks, 19 different, at 19 places), and 46 of the 878 stock shapes with pieces of their own
+		// hold one set repeated in order (measured 2026-12-18). The game throws every copy, so a break throws each piece that many times,
+		// one on top of another. These say so, for the screen:
+		long long thrownPerBreak = 0; // what one break throws: each SUBSHAPE as many times as its FRAGDATA says, once with none (chunk_load.cpp)
+		int differentPieces = 0;      // SUBSHAPE chunks that differ from every other, byte for byte (a copy holds the same place too)
+		int differentPlaces = 0;      // different FRAGLOCN places (every piece with no FRAGLOCN counts as the one place "none")
+		int setRepeats = 1;           // more than 1: the list is its first ownPieces / setRepeats pieces, then the same again, byte for byte, this many times
 	};
 
 	// What the shape of that number (its SHPHEAD1's) holds. False, with *why, when no level is open, the level can't be walked, no shape or two
 	// shapes hold that number, or the shape holds two SHPFRAGS.
 	bool ShapePieces_Now(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesNow *now, std::string *why);
+
+	// THE SHAPE FOR THE SLICER: the shape of that number as one mesh (model::PieceMeshFromShape), read from the level as the next save writes it: its
+	// SHPHEAD1, SHPRAWVT, SHPPOLYS, normals and SHPUVCRD (the first of each name, as the loader takes them), each read by the editor's own checked
+	// reader (shape_model.h, uv_model.h). So the screen hands the slicer a shape number and nothing it holds itself. False, with *why: the reasons
+	// ShapePieces_Now gives, a shape with no header, points or polygons, numbers the readers refuse, or a polygon of 5 corners or a texture list
+	// it can't take (PieceMeshFromShape).
+	bool ShapePieces_MeshOf(OpenLevelFile *file, int32_t shapeNumber, model::PieceMesh *mesh, std::string *why);
 
 	// The level as it was just before an Apply, and the open level and the state Apply left it in
 	struct ShapePiecesWayBack
@@ -55,13 +71,22 @@ namespace host
 		OpenLevelFile const *level = nullptr;
 		unsigned generation = 0;
 		unsigned changes = 0;
+		bool trial = false;   // made by ShapePieces_Try: pieces in for a look, never the mapper's yes; the screen puts them back (below)
 	};
 
 	// Puts the pieces into the shape of that number. True: the level holds them now, the game's loader took it, *wayBack (when given) holds the
 	// way back, and *words says what was done. False: nothing has changed, and *words says why (the slicer's refusal, a piece past the game's
-	// limits, no such shape, pieces or a type already there without replaceExisting, or the loader's refusal).
+	// limits, no such shape, a picture number its parent's table doesn't hold (the loader would silently draw that polygon as a line), pieces
+	// or a type already there without replaceExisting, or the loader's refusal).
 	bool ShapePieces_Apply(OpenLevelFile *file, int32_t shapeNumber, model::SliceResult const &result, bool replaceExisting, ShapePiecesWayBack *wayBack,
 		std::string *words);
+
+	// A TRIAL: the pieces put in for a look (Shape Mode's Play), written as Apply writes them, in place of any pieces or type the shape has, because
+	// a trial is never the mapper's yes: it is always taken out again by ShapePieces_PutBack before anything else happens to the level (a new
+	// slice, Exit, the level going, a Save, the mapper's Add). So it refuses without a wayBack to take it out with, and marks it a trial. The view's
+	// reload leaves a trial able to be put back (it only builds and writes the view's copy), unless Placement Gravity is on: then the reload
+	// writes every moved object (PlacementGravityFlush, an edit), and the put-back is refused. The screen keeps a trial and Gravity apart.
+	bool ShapePieces_Try(OpenLevelFile *file, int32_t shapeNumber, model::SliceResult const &result, ShapePiecesWayBack *wayBack, std::string *words);
 
 	// The level put back as it was before the Apply that gave wayBack. False, with nothing changed and *words saying why, when the level is
 	// not the one Apply left (another level, or any edit since), or the loader refuses it.

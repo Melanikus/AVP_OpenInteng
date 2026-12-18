@@ -2,12 +2,13 @@
 // pieces, read by the game's own loader, saved as a COPY (never the opened file) and opened again. Written 2026-12-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// USE: host_shape_pieces_write_test.exe <a level .rif> <a folder it may write its copies into (made if it isn't there)>. With no arguments it says
-// so and passes.
+// USE: host_shape_pieces_write_test.exe <a level .rif> <a folder it may write its copies into (made if it isn't there)> [<a level with a repeated
+// set of pieces> [Colony, genshd1.rif [Area52, area52.rif]]]. With no arguments it says so and passes.
 //
 // The level's bytes are walked by a walker of the test's own; the pieces' expected bytes are model::PiecesAsChunks' (tested alone in
 // shape_pieces_chunks_test). Checked:
 //  1. ShapePieces_Now on the first shape that is the level's own (no SHPEXTFL) and has its own pieces: their number, its break sound, not an outside shape;
+// 1b. ShapePieces_MeshOf gives that shape as the mesh the test reads from its own chunks, and refuses a number no shape has;
 //  2. the shape cut by the slicer (its own points, polygons and texture lists) and Apply WITHOUT the mapper's yes: refused, the level's bytes as they were;
 //  3. Apply with it: the level is the game loader's (ReplaceLevel), its Generation one more; the shape's SHPFRAGS holds exactly the new pieces, byte
 //     for byte, then its break sound (when it had one), and no type; every other top chunk, and every other child of the shape, is as it was;
@@ -16,13 +17,27 @@
 //  6. the way back: PutBack gives back the level byte for byte; a second PutBack is refused; a way back after another edit is refused, nothing changed;
 //  7. a shape with no SHPFRAGS gets one at its end with no question asked;
 //  8. refused, the level's bytes as they were: no such shape number, the slicer's own refusal;
-//  9. an outside shape (SHPEXTFL), when the level has one: ShapePieces_Now says so, and Apply's words say what the editor's next open does.
+//  9. an outside shape (SHPEXTFL), when the level has one: ShapePieces_Now says so, and Apply's words say what the editor's next open does;
+// 10. pieces that repeat (the third argument, a level that has them: Sulaco_a's missile3 holds one set of 19 five times): for every shape of that
+//     level with pieces of its own, ShapePieces_Now's counts (thrown, different pieces, different places, the set's repeats) are the test's own,
+//     worked out here piece by piece; the most repeated is replaced, its words say so, and its list repeats no more.
+// 11. a trial (ShapePieces_Try): refused with no way back; in, with no yes asked, the level marked changed; put back, the level byte for byte as
+//     opened and not marked changed.
+// 12. picture numbers, against the parent's table as the game's loader takes it (the test reads the lists itself): a piece using a number the
+//     level's list doesn't hold is refused, the level as it was; an outside shape with its own list (SHPEXTFL > BMPLSTST) is held to THAT list:
+//     a number only the level's list holds is refused for it, its own pieces are taken.
+// 13. fewer cap polygons (the fourth argument, Colony): its medical box (shape 530, 136 polygons) cut into 8 pieces, its caps and polygons as
+//     cut and joined, printed; fewer joined, from the same cuts; the joined pieces put in by Apply, and the game's loader takes them.
+// 14. a closed shape gives closed pieces (the fifth argument, Area52): its lockers (shape 637, 4 boxes) cut into 8 pieces, all 8 closed edge for edge.
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <map>
+#include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <windows.h>
@@ -199,6 +214,75 @@ static bool ShapesOf(std::vector<char> const &image, std::vector<WalkedChunk> *t
 	return true;
 }
 
+// The picture numbers a list (BMPNAMES or BMPLSTST) makes usable, read by the test itself: a head word (the count in its low 16 bits), then
+// for each entry flags, index, version, priority, transparency and a name ended by a 0 and padded to 4; an entry flagged not for the PC
+// (0x800) sets no picture. False for a list that doesn't fit its chunk.
+static bool UsablePictures(std::vector<char> const &bytes, WalkedChunk const &list, std::set<int32_t> *usable)
+{
+	usable->clear();
+	size_t at = list.at + 12;
+	size_t const end = list.at + list.size;
+	int32_t head = 0;
+
+	if (end - at < 4)
+	{
+		return false;
+	}
+
+	memcpy(&head, bytes.data() + at, 4);
+	at += 4;
+
+	for (int32_t i = 0; i < (head & 0xffff); i++)
+	{
+		int32_t flags = 0, index = 0;
+
+		if (end - at < 24)
+		{
+			return false;
+		}
+
+		memcpy(&flags, bytes.data() + at, 4);
+		memcpy(&index, bytes.data() + at + 4, 4);
+		size_t length = 0;
+
+		while (at + 20 + length < end && bytes[at + 20 + length] != 0)
+		{
+			length++;
+		}
+
+		if (at + 20 + length >= end)
+		{
+			return false;
+		}
+
+		if (!(flags & 0x800))
+		{
+			usable->insert(index);
+		}
+
+		at += 20 + length + (4 - length % 4);
+	}
+
+	return true;
+}
+
+// The first textured polygon of the result, or null
+static model::PiecePolygon *FirstTextured(model::SliceResult *result)
+{
+	for (model::ShapePiece &piece : result->pieces)
+	{
+		for (model::PiecePolygon &polygon : piece.mesh.polygons)
+		{
+			if (polygon.picture >= 0)
+			{
+				return &polygon;
+			}
+		}
+	}
+
+	return nullptr;
+}
+
 static int CountNamed(std::vector<WalkedChunk> const &chunks, char const *name)
 {
 	int count = 0;
@@ -350,6 +434,295 @@ static model::SliceResult SlicedShape(std::vector<char> const &image, LevelShape
 	return result;
 }
 
+// The test's own count of a shape's pieces, piece by piece: what a break throws, how many differ byte for byte, how many places, and how many times
+// over the list is its first set (1: it isn't a set repeated)
+struct OwnCount
+{
+	long long thrown = 0;
+	int different = 0;
+	int places = 0;
+	int repeats = 1;
+};
+
+static OwnCount CountedHere(std::vector<char> const &image, LevelShape const &shape)
+{
+	OwnCount counted;
+	std::vector<std::vector<char>> pieces;
+	std::vector<std::string> placeOf;
+
+	for (WalkedChunk const &child : shape.fragsInside)
+	{
+		if (child.name != "SUBSHAPE")
+		{
+			continue;
+		}
+
+		pieces.push_back(BytesOf(image, child));
+
+		std::vector<WalkedChunk> inside;
+		WalkedChildren(image, child.at + 12, child.at + child.size, &inside);
+		WalkedChunk const *const place = Named(inside, "FRAGLOCN");
+		WalkedChunk const *const data = Named(inside, "FRAGDATA");
+		int32_t xyz[3] = { 0, 0, 0 };
+		int32_t thrown = 1;
+
+		if (place)
+		{
+			memcpy(xyz, image.data() + place->at + 12, 12);
+		}
+
+		if (data)
+		{
+			memcpy(&thrown, image.data() + data->at + 12, 4);
+		}
+
+		placeOf.push_back(place ? std::to_string(xyz[0]) + "," + std::to_string(xyz[1]) + "," + std::to_string(xyz[2]) : "none");
+		counted.thrown += thrown;
+	}
+
+	for (size_t i = 0; i < pieces.size(); i++)
+	{
+		bool firstOfItsBytes = true, firstOfItsPlace = true;
+
+		for (size_t j = 0; j < i; j++)
+		{
+			firstOfItsBytes = firstOfItsBytes && pieces[j] != pieces[i];
+			firstOfItsPlace = firstOfItsPlace && placeOf[j] != placeOf[i];
+		}
+
+		counted.different += firstOfItsBytes ? 1 : 0;
+		counted.places += firstOfItsPlace ? 1 : 0;
+	}
+
+	for (size_t setSize = 1; setSize < pieces.size(); setSize++)
+	{
+		bool repeats = pieces.size() % setSize == 0;
+
+		for (size_t i = setSize; repeats && i < pieces.size(); i++)
+		{
+			repeats = pieces[i] == pieces[i % setSize];
+		}
+
+		if (repeats)
+		{
+			counted.repeats = (int)(pieces.size() / setSize);
+			break;
+		}
+	}
+
+	return counted;
+}
+
+static void RepeatedSets(std::string const &levelPath)
+{
+	printf("10. pieces that repeat: %s\n", levelPath.c_str());
+
+	OpenLevelFile level;
+	std::vector<char> image;
+	std::vector<WalkedChunk> top;
+	std::vector<LevelShape> shapes;
+
+	if (level.Open(levelPath.c_str()) != LevelOpenResult::Opened || !level.BuildLevel(image) || !ShapesOf(image, &top, &shapes))
+	{
+		Check(false, "the level opens and walks");
+		return;
+	}
+
+	int agree = 0, disagree = 0;
+	LevelShape const *mostRepeated = nullptr;
+	int most = 1;
+
+	for (LevelShape const &shape : shapes)
+	{
+		if (CountNamed(shape.fragsInside, "SUBSHAPE") == 0)
+		{
+			continue;
+		}
+
+		OwnCount const counted = CountedHere(image, shape);
+		host::ShapePiecesNow now;
+		std::string why;
+		bool const read = host::ShapePieces_Now(&level, shape.number, &now, &why);
+
+		if (read && now.thrownPerBreak == counted.thrown && now.differentPieces == counted.different && now.differentPlaces == counted.places &&
+			now.setRepeats == counted.repeats)
+		{
+			agree++;
+		}
+		else
+		{
+			disagree++;
+			printf("  shape %d: ShapePieces_Now %lld thrown, %d different, %d places, x%d; counted here %lld, %d, %d, x%d\n", (int)shape.number,
+				now.thrownPerBreak, now.differentPieces, now.differentPlaces, now.setRepeats, counted.thrown, counted.different, counted.places, counted.repeats);
+		}
+
+		if (counted.repeats > most)
+		{
+			most = counted.repeats;
+			mostRepeated = &shape;
+		}
+	}
+
+	Check(agree > 0 && disagree == 0, "ShapePieces_Now's counts are the test's own for all " + std::to_string(agree) + " shapes with pieces of their own");
+
+	if (!mostRepeated)
+	{
+		Check(false, "the level has a shape whose pieces are one set repeated");
+		return;
+	}
+
+	host::ShapePiecesNow before;
+	std::string why;
+	bool const read = host::ShapePieces_Now(&level, mostRepeated->number, &before, &why);
+
+	Check(read && before.setRepeats == most && before.ownPieces == before.differentPieces * most, "shape " + std::to_string(mostRepeated->number) + ": " +
+		std::to_string(before.ownPieces) + " pieces, one set of " + std::to_string(before.differentPieces) + " " + std::to_string(before.setRepeats) +
+		" times over, at " + std::to_string(before.differentPlaces) + " places, " + std::to_string(before.thrownPerBreak) + " thrown by one break");
+
+	model::SliceResult const cut = SlicedShape(image, *mostRepeated, &why);
+
+	if (!cut.refused.empty())
+	{
+		printf("  (the slicer doesn't cut it: %s)\n", cut.refused.c_str());
+		return;
+	}
+
+	std::string words;
+	bool const written = host::ShapePieces_Apply(&level, mostRepeated->number, cut, true, nullptr, &words);
+
+	Check(written && words.find("times over") != std::string::npos, "replaced, and the words say what it was: " + words);
+
+	host::ShapePiecesNow after;
+	bool const readAfter = host::ShapePieces_Now(&level, mostRepeated->number, &after, &why);
+
+	Check(readAfter && after.setRepeats == 1 && after.ownPieces == (int)cut.pieces.size() && after.differentPieces == after.ownPieces,
+		"now " + std::to_string(after.ownPieces) + " pieces, each different, repeated no more");
+}
+
+// Every edge, by the places of its ends, met exactly once each way round: closed, every face wound alike
+static bool ClosedByPlace(model::PieceMesh const &mesh)
+{
+	std::map<std::tuple<int32_t, int32_t, int32_t>, int32_t> first;
+	std::vector<int32_t> same(mesh.points.size());
+
+	for (size_t i = 0; i < mesh.points.size(); i++)
+	{
+		same[i] = first.emplace(std::make_tuple(mesh.points[i].x, mesh.points[i].y, mesh.points[i].z), (int32_t)i).first->second;
+	}
+
+	std::map<std::pair<int32_t, int32_t>, int> edges;
+
+	for (model::PiecePolygon const &polygon : mesh.polygons)
+	{
+		for (int k = 0; k < polygon.cornerCount; k++)
+		{
+			edges[std::make_pair(same[polygon.corners[k].point], same[polygon.corners[(k + 1) % polygon.cornerCount].point])]++;
+		}
+	}
+
+	for (auto const &edge : edges)
+	{
+		auto const back = edges.find(std::make_pair(edge.first.second, edge.first.first));
+
+		if (edge.second != 1 || back == edges.end() || back->second != 1)
+		{
+			return false;
+		}
+	}
+
+	return !edges.empty();
+}
+
+// 14. Area52's lockers (shape 637 of area52.rif: 4 closed boxes, 24 polygons): cut into 8 pieces with seed 1, caps as cut (joinCaps off), every
+// piece closed edge for edge. One cut there met an earlier cut's cap through a sliver of whole-millimetre points no cap covered: the cell was
+// left open, every later cut of it too, and 3 of the 8 pieces were open.
+static void LockersStayClosed(std::string const &levelPath)
+{
+	printf("14. a closed shape gives closed pieces: Area52's lockers: %s\n", levelPath.c_str());
+	OpenLevelFile open;
+
+	if (open.Open(levelPath.c_str()) != LevelOpenResult::Opened || !open.Level())
+	{
+		Check(false, "Area52 opens: " + levelPath);
+		return;
+	}
+
+	model::PieceMesh mesh;
+	std::string why;
+	bool const read = host::ShapePieces_MeshOf(&open, 637, &mesh, &why);
+	Check(read && mesh.polygons.size() == 24 && ClosedByPlace(mesh), "shape 637 is read, closed: " + std::to_string(mesh.polygons.size()) +
+		" polygons, 24 expected" + (read ? std::string() : ": " + why));
+
+	model::SliceSettings settings;
+	settings.pieces = 8;
+	settings.seed = 1;
+	settings.joinCaps = false;
+	model::SliceResult const result = model::SliceShape(mesh, settings);
+	int closed = 0;
+
+	for (model::ShapePiece const &piece : result.pieces)
+	{
+		closed += ClosedByPlace(piece.mesh) ? 1 : 0;
+	}
+
+	Check(result.refused.empty() && result.pieces.size() == 8 && closed == 8, "8 pieces, " + std::to_string(closed) + " of them closed edge for edge" +
+		(result.refused.empty() ? std::string() : ": " + result.refused));
+}
+
+// 13. Colony's medical box (shape 530 of genshd1.rif, 136 polygons, in 34 stock levels): cut into 8 pieces with seed 1, its caps as cut and
+// joined, and the joined pieces put into the level by Apply (the game's loader takes them)
+static void MedicalBoxCaps(std::string const &levelPath)
+{
+	printf("13. fewer cap polygons: Colony's medical box, as cut and joined: %s\n", levelPath.c_str());
+	OpenLevelFile open;
+
+	if (open.Open(levelPath.c_str()) != LevelOpenResult::Opened || !open.Level())
+	{
+		Check(false, "Colony opens: " + levelPath);
+		return;
+	}
+
+	model::PieceMesh mesh;
+	std::string why;
+	bool const read = host::ShapePieces_MeshOf(&open, 530, &mesh, &why);
+	Check(read && mesh.polygons.size() == 136, "shape 530 is read: " + std::to_string(mesh.polygons.size()) + " polygons, 136 expected" +
+		(read ? std::string() : ": " + why));
+
+	model::SliceSettings settings;
+	settings.pieces = 8;
+	settings.seed = 1;
+	settings.joinCaps = false;
+	model::SliceResult const asCut = model::SliceShape(mesh, settings);
+	settings.joinCaps = true;
+	model::SliceResult const joined = model::SliceShape(mesh, settings);
+	size_t polygonsAsCut = 0, polygonsJoined = 0, mostAsCut = 0, mostJoined = 0;
+
+	for (model::ShapePiece const &piece : asCut.pieces)
+	{
+		polygonsAsCut += piece.mesh.polygons.size();
+		mostAsCut = piece.mesh.polygons.size() > mostAsCut ? piece.mesh.polygons.size() : mostAsCut;
+	}
+
+	for (model::ShapePiece const &piece : joined.pieces)
+	{
+		polygonsJoined += piece.mesh.polygons.size();
+		mostJoined = piece.mesh.polygons.size() > mostJoined ? piece.mesh.polygons.size() : mostJoined;
+	}
+
+	printf("  as cut: %d caps, %zu polygons in all, %zu in the biggest piece; warning: %s\n", asCut.capPolygons, polygonsAsCut, mostAsCut,
+		asCut.warning.empty() ? "none" : asCut.warning.c_str());
+	printf("  joined: %d caps, %zu polygons in all, %zu in the biggest piece; warning: %s\n", joined.capPolygons, polygonsJoined, mostJoined,
+		joined.warning.empty() ? "none" : joined.warning.c_str());
+	Check(asCut.refused.empty() && joined.refused.empty() && asCut.pieces.size() == 8 && joined.pieces.size() == 8, "8 pieces both ways");
+	Check(joined.capPolygonsAsCut == asCut.capPolygons, "the same cuts both ways: " + std::to_string(asCut.capPolygons) + " caps as cut");
+	Check(joined.capPolygons < asCut.capPolygons && polygonsJoined < polygonsAsCut, "fewer caps joined: " + std::to_string(asCut.capPolygons) +
+		" -> " + std::to_string(joined.capPolygons) + ", polygons " + std::to_string(polygonsAsCut) + " -> " + std::to_string(polygonsJoined));
+
+	std::string words;
+	bool const taken = host::ShapePieces_Apply(&open, 530, joined, true, nullptr, &words);
+	Check(taken, "the joined pieces are put into the shape, the game's loader takes them: " + words);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 3)
@@ -439,6 +812,39 @@ int main(int argc, char **argv)
 
 		Check(read && now.ownPieces == oldPieces && now.breakSound == hadSound && !now.fragmentType && !now.outsideShape,
 			"ShapePieces_Now: " + std::to_string(now.ownPieces) + " pieces, sound " + (now.breakSound ? "yes" : "no") + ", not an outside shape");
+	}
+
+	printf("1b. the shape for the slicer, from the level\n");
+	{
+		model::PieceMesh given, ownRead;
+		std::string whyGiven, whyOwn;
+		bool const gave = host::ShapePieces_MeshOf(&open, number, &given, &whyGiven);
+		bool const readHere = MeshOf(before, *withPieces, &ownRead, &whyOwn);
+		bool same = gave && readHere && given.points.size() == ownRead.points.size() && given.polygons.size() == ownRead.polygons.size();
+
+		for (size_t i = 0; same && i < given.points.size(); i++)
+		{
+			same = given.points[i].x == ownRead.points[i].x && given.points[i].y == ownRead.points[i].y && given.points[i].z == ownRead.points[i].z;
+		}
+
+		for (size_t i = 0; same && i < given.polygons.size(); i++)
+		{
+			model::PiecePolygon const &a = given.polygons[i], &b = ownRead.polygons[i];
+			same = a.cornerCount == b.cornerCount && a.engineType == b.engineType && a.flags == b.flags && a.picture == b.picture && a.colour == b.colour;
+
+			for (int c = 0; same && c < a.cornerCount; c++)
+			{
+				same = a.corners[c].point == b.corners[c].point && a.corners[c].u == b.corners[c].u && a.corners[c].v == b.corners[c].v;
+			}
+		}
+
+		WalkedChunk const *const rawPoints = Named(withPieces->inside, "SHPRAWVT");
+		Check(same && rawPoints && given.points.size() == (rawPoints->size - 12) / 12, "ShapePieces_MeshOf gives the shape's " + std::to_string(given.points.size()) +
+			" points and " + std::to_string(given.polygons.size()) + " polygons, as the test reads them from its own chunks (" + whyGiven + whyOwn + ")");
+
+		model::PieceMesh none;
+		bool const noShape = host::ShapePieces_MeshOf(&open, -12345, &none, &whyGiven);
+		Check(!noShape && none.points.empty() && !whyGiven.empty(), "refused for no such shape: " + whyGiven);
 	}
 
 	printf("2. without the mapper's yes\n");
@@ -642,6 +1048,165 @@ int main(int argc, char **argv)
 		{
 			printf("  (the level has no outside shape with its own pieces)\n");
 		}
+	}
+
+	printf("11. a trial: in for a look, out again exactly\n");
+	{
+		OpenLevelFile fresh;
+		std::vector<char> start, during, after;
+		std::string words;
+		host::ShapePiecesWayBack none, trial;
+
+		Check(fresh.Open(levelPath.c_str()) == LevelOpenResult::Opened && fresh.BuildLevel(start) && !fresh.HasChanges(), "the level opened again, unchanged");
+
+		bool const withoutWayBack = host::ShapePieces_Try(&fresh, number, result, nullptr, &words);
+		Check(!withoutWayBack && !words.empty(), "refused with no way back: " + words);
+
+		bool const tried = host::ShapePieces_Try(&fresh, number, result, &trial, &words);
+		host::ShapePiecesNow now;
+		bool const read = host::ShapePieces_Now(&fresh, number, &now, &words);
+
+		Check(tried && trial.trial && fresh.HasChanges() && read && now.ownPieces == (int)result.pieces.size() && fresh.BuildLevel(during) && during != start,
+			"tried: the shape's " + std::to_string(oldPieces) + " pieces replaced by " + std::to_string(now.ownPieces) + " for a look, with no yes asked");
+
+		bool const back = host::ShapePieces_PutBack(&fresh, trial, &words);
+		Check(back && fresh.BuildLevel(after) && after == start && !fresh.HasChanges(), "put back: the level byte for byte as opened, and not marked changed: " + words);
+	}
+
+	printf("12. picture numbers, against the parent's table\n");
+	{
+		std::set<int32_t> levelPictures;
+		WalkedChunk const *const environment = Named(top, "REBENVDT");
+		std::vector<WalkedChunk> environmentInside;
+		WalkedChunk const *names = nullptr;
+
+		if (environment && WalkedChildren(before, environment->at + 12, environment->at + environment->size, &environmentInside))
+		{
+			names = Named(environmentInside, "BMPNAMES");
+		}
+
+		bool const levelRead = names && UsablePictures(before, *names, &levelPictures);
+		Check(levelRead && !levelPictures.empty(), "the level's list of pictures read by the test: " +
+			std::to_string(levelPictures.size()) + " usable numbers");
+
+		int32_t missing = 0;
+
+		while (levelPictures.count(missing))
+		{
+			missing++;
+		}
+
+		OpenLevelFile fresh;
+		std::vector<char> start, after;
+		std::string words;
+		bool const reopened = fresh.Open(levelPath.c_str()) == LevelOpenResult::Opened && fresh.BuildLevel(start);
+		Check(reopened, "the level opened again");
+
+		model::SliceResult wrong = result;
+		model::PiecePolygon *const textured = FirstTextured(&wrong);
+
+		if (textured)
+		{
+			textured->picture = missing;
+			bool const written = host::ShapePieces_Apply(&fresh, number, wrong, true, nullptr, &words);
+			Check(!written && words.find("as a line") != std::string::npos && fresh.BuildLevel(after) && after == start,
+				"picture " + std::to_string(missing) + ", which the level's list doesn't hold: refused, the level as it was: " + words);
+		}
+		else
+		{
+			Check(false, "the cut shape has a textured polygon to change");
+		}
+
+		// an outside shape with its own list
+		LevelShape const *own = nullptr;
+		std::set<int32_t> ownPictures;
+
+		for (LevelShape const &shape : shapes)
+		{
+			WalkedChunk const *const external = Named(shape.inside, "SHPEXTFL");
+			std::vector<WalkedChunk> externalInside;
+
+			if (!own && external && WalkedChildren(before, external->at + 12, external->at + external->size, &externalInside))
+			{
+				WalkedChunk const *const list = Named(externalInside, "BMPLSTST");
+
+				if (list && UsablePictures(before, *list, &ownPictures) && !ownPictures.empty())
+				{
+					std::string ignored;
+					model::SliceResult const cut = SlicedShape(before, shape, &ignored);
+
+					if (cut.refused.empty())
+					{
+						own = &shape;
+					}
+				}
+			}
+		}
+
+		if (own)
+		{
+			model::SliceResult ownCut = SlicedShape(before, *own, &why);
+			bool const taken = host::ShapePieces_Apply(&fresh, own->number, ownCut, true, nullptr, &words);
+			Check(taken, "outside shape " + std::to_string(own->number) + " (its own list: " + std::to_string(ownPictures.size()) + " usable numbers): its own pieces are taken: " + words);
+
+			int32_t onlyLevel = -1;
+
+			for (int32_t picture : levelPictures)
+			{
+				if (!ownPictures.count(picture))
+				{
+					onlyLevel = picture;
+					break;
+				}
+			}
+
+			model::PiecePolygon *const ownTextured = FirstTextured(&ownCut);
+
+			if (onlyLevel >= 0 && ownTextured)
+			{
+				ownTextured->picture = onlyLevel;
+				std::vector<char> beforeWrong;
+				fresh.BuildLevel(beforeWrong);
+				bool const wrongTaken = host::ShapePieces_Apply(&fresh, own->number, ownCut, true, nullptr, &words);
+				Check(!wrongTaken && words.find("the shape's own list") != std::string::npos && fresh.BuildLevel(after) && after == beforeWrong,
+					"picture " + std::to_string(onlyLevel) + ", which only the LEVEL's list holds, is refused for it: " + words);
+			}
+			else
+			{
+				printf("  (no number the level's list holds and the shape's own doesn't, or no textured polygon)\n");
+			}
+		}
+		else
+		{
+			printf("  (the level has no outside shape with its own list of pictures that the slicer cuts)\n");
+		}
+	}
+
+	if (argc >= 4)
+	{
+		RepeatedSets(argv[3]);
+	}
+	else
+	{
+		printf("10. (no level with a repeated set was named)\n");
+	}
+
+	if (argc >= 5)
+	{
+		MedicalBoxCaps(argv[4]);
+	}
+	else
+	{
+		printf("13. (Colony, genshd1.rif, was not named)\n");
+	}
+
+	if (argc >= 6)
+	{
+		LockersStayClosed(argv[5]);
+	}
+	else
+	{
+		printf("14. (Area52, area52.rif, was not named)\n");
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);

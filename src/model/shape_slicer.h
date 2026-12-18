@@ -45,10 +45,24 @@ namespace model
 	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
 		std::string *why);
 
-	// A part as a piece: its place is the middle of its box (rounded down to whole millimetres), and its points are moved about it.
+	// A part as a piece: its place is the middle of its box (rounded down to whole millimetres), and its points are moved about it. A middle within
+	// kPlaceSafeAtEveryScale of the shape's origin along every axis is placed that far along y instead: the game throws a piece whose place comes out
+	// 0 0 0 at the level's scale from a random place (bh_debris.cpp MakeFragments).
 	ShapePiece PieceAboutItsCentre(PieceMesh const &part);
 
+	// The mesh with every 4-cornered polygon that is bent (its 4th corner more than a millimetre off the plane of its first three) or dented (a
+	// corner turned inward) made two triangles, as SliceShape does before any cut: a dented one split from its inward corner, a bent one from its
+	// first. Every other polygon, and every point, as it was.
+	PieceMesh SlicerFlatAndConvex(PieceMesh const &mesh);
+
+	// A cut piece with the caps of one cut (capOfCut == cut) made into as few polygons as their outline needs, as SliceShape does to every piece
+	// when settings.joinCaps is on: a corner of the cut face's outline within a millimetre of the straight line between the corners kept beside it
+	// is left out (it stays a corner of the side face it came from, a T-junction), and two triangles that make a flat, convex 4-cornered polygon
+	// are made one. A cut face whose caps don't make simple outlines is left as it was.
+	PieceMesh SlicerJoinedCaps(PieceMesh const &mesh, int32_t cut);
+
 	// The shape cut into settings.pieces pieces by planes chosen from settings.seed: each piece about its own centre, with that centre's place in the shape's
-	// space. The same mesh and settings give the same pieces, byte for byte.
+	// space, and every texture place a whole number of texels, as the game cuts them. Each piece is one cell the cuts made, so there are exactly settings.pieces of them; a cell may hold several separate bits of the shape, and
+	// they fly together. The same mesh and settings give the same pieces, byte for byte.
 	SliceResult SliceShape(PieceMesh const &shape, SliceSettings const &settings);
 }

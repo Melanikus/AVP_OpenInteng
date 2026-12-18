@@ -12,7 +12,8 @@
 //  3. a box cut into 6 by the slicer: one SUBSHAPE for each piece, each piece's points, counts, box and place as the piece holds them;
 //  4. what is refused, each with words and the output left as it was: the slicer's own refusal, no pieces, a piece thrown 0 or 101 times, 101
 //     throws in all, a piece with no polygon, a polygon of 2 or 5 corners, a corner that isn't a point, a textured polygon with no picture or one
-//     past 32767, an untextured one with a picture, a u that isn't a number or lies too far, a point or a place past 2^24, too many points.
+//     past 32767, an untextured one with a picture, a u that isn't a number or lies too far, a point or a place past 2^24, a place within 16 mm of
+//     the middle along every axis, too many points.
 
 #include <math.h>
 #include <stdint.h>
@@ -272,7 +273,7 @@ int main()
 		third.corners[0].v = 20; third.corners[1].v = 21; third.corners[2].v = 22; third.corners[3].v = 23;
 
 		piece.mesh.polygons = { first, second, third };
-		piece.place = { 0, 0, 0 };
+		piece.place = { 0, 16, 0 };
 
 		std::vector<char> chunks;
 		std::string why;
@@ -422,6 +423,10 @@ int main()
 		piece = TestSquare();
 		piece.place.z = -(1 << 24) - 1;
 		TestRefused(TestResultOf(piece), "a place past 2^24");
+
+		piece = TestSquare();
+		piece.place = { 15, -15, 15 };
+		TestRefused(TestResultOf(piece), "a place within 16 mm of the middle along every axis (0 0 0 at a level's least scale, 1/16)");
 
 		piece = TestSquare();
 		piece.mesh.points.resize((size_t)kMostPiecePoints + 1, PiecePoint{ 1, 1, 1 });
