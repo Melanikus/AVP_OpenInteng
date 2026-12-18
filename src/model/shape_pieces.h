@@ -45,7 +45,7 @@ namespace model
 		PieceCorner corners[4] = {};
 		int32_t engineType = 0;       // as the shape's own polygon (SHPPOLYS), copied
 		int32_t flags = 0;            // as the shape's own polygon, copied
-		int32_t picture = -1;         // its picture's number in the shape's picture list (SHPTEXFN); -1: not textured
+		int32_t picture = -1;         // a textured polygon's picture number as its colour word holds it (the low 15 bits), copied as it is; -1: not textured
 		int32_t colour = 0;           // a polygon that isn't textured: its colour word as the file holds it; a textured one: 0 (the writer makes the word)
 		bool fromCut = false;         // true for a face the slicer made to close a cut (a cap); a split piece of an old face is false
 	};
@@ -57,12 +57,20 @@ namespace model
 		std::vector<PiecePolygon> polygons;
 	};
 
+	// How the planes are chosen. Every pattern is only a way of choosing planes; the cut itself is the same.
+	enum class SlicePattern
+	{
+		Planes,                       // the biggest piece so far is cut by a plane through near its middle, at an angle from the seed, until there are enough
+	};
+
 	// How a shape is cut. The same mesh, numbers and seed always give the same pieces, byte for byte.
 	struct SliceSettings
 	{
+		SlicePattern pattern = SlicePattern::Planes;
 		uint32_t seed = 1;            // chooses the planes
-		int cuts = 1;                 // how many planes, 1 to kMostPieces - 1
-		int32_t thinnest = 4;         // a piece thinner than this (mm, along any of its own box's sides) is refused as a sliver
+		int pieces = 6;               // how many pieces, 2 to kMostPieces (a piece that falls apart in two counts as two)
+		int offCentre = 40;           // how far from a piece's middle a plane may pass, in percent of the piece's size, 0 to 90
+		int32_t thinnest = 8;         // a plane that would leave a piece thinner than this (mm) is not used, and the next one from the seed is tried
 		bool closeCuts = true;        // close each cut with caps where it can (a closed loop of cut edges); an open shell is always left open
 	};
 
@@ -71,13 +79,21 @@ namespace model
 	{
 		PieceMesh mesh;
 		PiecePoint place;
+		int32_t count = 1;            // how many of it one break throws (FRAGDATA)
+	};
+
+	// One straight line a cut made across the shape's surface, in the shape's space, for the screen to draw.
+	struct CutLine
+	{
+		PiecePoint a, b;
 	};
 
 	// What the slicer gives: the pieces, or why there are none. Nothing is half done: a refusal gives no pieces.
 	struct SliceResult
 	{
 		std::vector<ShapePiece> pieces;
+		std::vector<CutLine> cutLines;
 		std::string refused;          // empty when the pieces are good; else plain words for the screen
-		bool openShell = false;       // the shape had an edge with only one polygon: no cut was closed
+		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed
 	};
 }

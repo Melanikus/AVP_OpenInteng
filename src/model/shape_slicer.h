@@ -19,7 +19,7 @@ namespace model
 	// can't be taken as it is (more than 4 corners, a list of coordinates that doesn't exist or is too short).
 	bool PieceMeshFromShape(ShapeModel const &shape, std::vector<UvList> const &uvLists, PieceMesh *mesh, std::string *why);
 
-	// The shape cut by settings.cuts planes chosen from settings.seed: each piece about its own centre, with that centre's place in the shape's
+	// The shape cut into settings.pieces pieces by planes chosen from settings.seed: each piece about its own centre, with that centre's place in the shape's
 	// space. The same mesh and settings give the same pieces, byte for byte.
 	SliceResult SliceShape(PieceMesh const &shape, SliceSettings const &settings);
 }
