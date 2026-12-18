@@ -153,6 +153,14 @@ bool LevelView_FilePath(char *path, size_t size)
 	return true;
 }
 
+// what is done after every open (LevelView_SetAfterOpen; added 2026-12-18)
+static void (*afterOpen)() = nullptr;
+
+void LevelView_SetAfterOpen(void (*after)())
+{
+	afterOpen = after;
+}
+
 // the pictures the RIM import page gave the open level (LevelView_AddImportedPicture), forgotten when a level opens
 static std::vector<std::pair<int32_t, int32_t> > importedPictures;
 
@@ -286,6 +294,11 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 		"the level's start %d %d %d; the player's body %d %d %d; its display block %d %d %d; the camera starts at %d %d %d, in room %s%s%s",
 		levelStart.x, levelStart.y, levelStart.z, body.x, body.y, body.z, display.x, display.y, display.z, startHere->x, startHere->y,
 		startHere->z, roomWords, missing ? "; " : "", missing ? missing : "");
+
+	if (afterOpen)
+	{
+		afterOpen();   // the AvPx switch's plain look (avpx_switch.h), when the editor set it
+	}
 
 	Say(why, whySize, "");
 	return true;

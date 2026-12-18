@@ -36,6 +36,7 @@
 #include "water_picture_grid.h"   // the pictures themselves, to pick by (the owner, 12-01)
 #include "avpx_waterfall.h"
 #include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's own pictures
+#include "avpx_switch.h"        // AvPx=0: no gizmo, and no trim written into the level (added 2026-12-18)
 #include "dialogs.h"            // Dialogs_Form: the waterfall's own window
 #include "waterfall_sheet_gizmo.h"
 #include "world_overlay.h"
@@ -1112,7 +1113,8 @@ void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 	// a level read with a waterfall past its box: trimmed IN THE RECORD, as AvPx cuts it, once for each read, on every screen; a Save then keeps it
 	OpenLevelFile *const level = LevelObjects_OpenForEdit();
 
-	if (!dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !falls.empty())
+	// AvPx=0 (avpx_switch.h): nothing is trimmed, so a save keeps the level's AVPXDATA byte for byte (AvPx cuts the waterfall itself as it loads)
+	if (host::AvPx_Shown() && !dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !falls.empty())
 	{
 		int32_t lo[3], hi[3];
 
@@ -1141,7 +1143,7 @@ void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		}
 	}
 
-	if (!OnPlacement())
+	if (!OnPlacement() || !host::AvPx_Shown())   // AvPx=0: no gizmo anywhere (avpx_switch.h)
 	{
 		GiveUp();
 		haveCamera = false;

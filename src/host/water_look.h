@@ -38,7 +38,11 @@
 namespace host
 {
 	void WaterLook_SetShown(bool shown);   // every AvPx water surface and waterfall shown (true) or hidden (false) where it is drawn (Frost's Water Options window)
-	bool WaterLook_Shown();                // what the window shows ticked
+	bool WaterLook_Shown();                // what the window shows ticked; false with AvPx=0 (avpx_switch.h)
+	// THE AVPX SWITCH'S PLAIN LOOK (added 2026-12-18, avpx_switch.h): with AvPx=0, after every open of a level (LevelView_SetAfterOpen), the game is handed the
+	// level's AVPXDATA as none: no water surface, no waterfall, no sun or star system of the level's own and no ship, as Steam's AvP, which never reads the
+	// block. The level's file keeps every record; only what the game draws changes. With AvPx=0 the edits are never handed after it (WaterLook_Frame)
+	void WaterLook_TakeTheAvPxLookOff();
 
 	// Each frame, BEFORE the level view draws (editor_main.cpp, before LevelView_Draw): the look given to AvPx (shown or hidden, and flat), a drag's ripple for this
 	// frame, and the game's ripples moved on. waterScreen: the screen is one the water is drawn on (Object Placement's, Track Editing's or Strategy Data's): the level view is told
