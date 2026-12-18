@@ -194,6 +194,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "shape_mode.h"   // Shape Mode (2026-12-18): one shape alone and the pieces it breaks into
 #include "shape_mode_help.h"   // its Mode > Help: what each item of the Shape menu does
 #include "shape_mode_window.h"   // Shape Mode's slicer window
+#include "process_counters.h"   // the state line's "process": private bytes, handles, GDI and USER objects, video memory
 #include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
 #include "editor_actions.h"
@@ -20372,6 +20373,11 @@ static int MainAsItWas(int, char **)
 			StateLine_Add("levelimages", std::to_string(OpenLevelFile::ImagesMade()));   // level images made this run (level_file.h)
 			host::AutoPlotGrid_ProbeStateLine();   // autoplotgrid, autoplotways (only with AutoPlotProbe=1)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
+			{
+				host::ProcessCounters counters;   // process_counters.h: what this process holds, for the leak and handle runs
+
+				StateLine_Add("process", host::ProcessCounters_Read(&counters) ? host::ProcessCounters_Words(counters) : std::string("unreadable"));
+			}
 			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)
 			StateLine_Add("tracksounds", host::TrackPlay_HeldSoundsWords());   // track_play_game.h: the sounds the track player keeps, and whether the game freed them with the level (the reload audit, Frost 2026-11-24)
 			std::string surfaceCopy = GizmoScreen_LiveCopyWords();

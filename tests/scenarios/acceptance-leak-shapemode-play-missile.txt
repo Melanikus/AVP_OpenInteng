@@ -1,0 +1,53 @@
+# ACCEPTANCE (2026-12-18, OI, the careful tests of Shape Mode: LEAK AND HANDLE RUN 6). Sulaco_a's missile01 (19 pieces and the big explosion: the game's particles, its explosion sounds): Play the break to its
+# end, 50 times: nothing may be left behind.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+# THE MEASURE: the state line's "process" (src/host/process_counters.h): private bytes (KB), handles, GDI objects, USER objects, video memory (KB). It is kept after a warm-up (the first rounds make the
+# editor's own caches), the loop runs in two halves, and the SECOND half is judged: a warm-up's growth stops, a leak goes on. Each number may grow no more than the limit in the second half (a number
+# that falls is no leak). The measure is proven by tests/host_process_counters_test.cpp: a leak planted in each of the four numbers it can plant one in reads as the leak, and reads gone when given back.
+# MEASURED 2026-12-18 (leak runs of 100 to 300 rounds): handles, GDI and USER objects flat; the private bytes climb 4 to 7 MB in the first rounds and then move up AND down inside a band of about 7 MB, never steadily up
+# (a 120-round trial run fell back by 3 MB more than once), so the limit for the second half is 10 MB: it sees a leak of about 200 KB a round or more, and a leaked handle, GDI or USER object in about 1 round of 10.
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+loop 2 | key P | wait-status 40000 Play ended | wait 500
+state
+keep-number a_private process private_
+keep-number a_handles process handles_
+keep-number a_gdi process gdi_
+keep-number a_user process user_
+keep-number a_gpu process gpu_
+loop 40 | key P | wait-status 40000 Play ended | wait 500 | expect-grown-within a_private process private_ -2000000 2000000 | expect-grown-within a_handles process handles_ -2000000 2000000
+state
+keep-number b_private process private_
+keep-number b_handles process handles_
+keep-number b_gdi process gdi_
+keep-number b_user process user_
+keep-number b_gpu process gpu_
+# the first half, for the record (wide: it holds the warm-up)
+expect-grown-within a_private process private_ -2000000 2000000
+expect-grown-within a_handles process handles_ -2000000 2000000
+expect-grown-within a_gdi process gdi_ -2000000 2000000
+expect-grown-within a_user process user_ -2000000 2000000
+expect-grown-within a_gpu process gpu_ -2000000 2000000
+loop 40 | key P | wait-status 40000 Play ended | wait 500 | expect-grown-within a_private process private_ -2000000 2000000 | expect-grown-within a_handles process handles_ -2000000 2000000
+state
+# the second half: the judged one
+expect-grown-within b_private process private_ -2000000 10240
+expect-grown-within b_handles process handles_ -2000000 6
+expect-grown-within b_gdi process gdi_ -2000000 4
+expect-grown-within b_user process user_ -2000000 4
+expect-grown-within b_gpu process gpu_ -2000000 16384
