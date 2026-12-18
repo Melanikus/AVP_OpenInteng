@@ -40,6 +40,7 @@
 #include "water_surface_gizmo.h"
 #include "water_look_game.h"    // WaterLookGame_Held: the water as AvPx holds and draws it (added 2026-12-04 for the AvP port)
 #include "water_look.h"         // WaterLook_Shown: the water shown, for the selected surface's wire (added 2026-12-05 for the AvP port)
+#include "avpx_switch.h"       // AvPx=0: no gizmo, and no trim written into the level (added 2026-12-18)
 #include "water_options.h"      // WaterOptions_TypedFloor: the floor plane follows the Floor box as it is typed (added 2026-12-05 for the AvP port)
 #include "avpx_data_rules.h"    // the game's floor depth, its default and bounds, as AvPx holds it (added 2026-12-05 for the AvP port)
 #include "world_overlay.h"
@@ -1678,7 +1679,8 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 	// EVERY screen (he may open it and Save from the hub); a Save then keeps it
 	OpenLevelFile *const level = LevelObjects_OpenForEdit();
 
-	if (!dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !surfaces.empty())
+	// AvPx=0 (avpx_switch.h): nothing is trimmed, so a save keeps the level's AVPXDATA byte for byte (AvPx cuts the surface itself as it loads)
+	if (host::AvPx_Shown() && !dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !surfaces.empty())
 	{
 		int32_t lo[3], hi[3];
 
@@ -1708,7 +1710,7 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 		}
 	}
 
-	if (!OnPlacement())
+	if (!OnPlacement() || !host::AvPx_Shown())   // AvPx=0: no gizmo anywhere (avpx_switch.h)
 	{
 		GiveUp();
 		haveCamera = false;
