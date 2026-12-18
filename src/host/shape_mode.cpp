@@ -126,7 +126,6 @@ namespace host
 
 			return words;
 		}
-		bool fromPlacement = false;
 		bool hidden = false;          // the level is hidden for the screen now
 		bool linesSent = false;       // the cut lines are with the overlay now
 		bool playing = false;         // Play the break is running: the game's own break in the level's room
@@ -754,16 +753,6 @@ namespace host
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
 
-	void ShapeMode_SetFromPlacement(bool value)
-	{
-		fromPlacement = value;
-	}
-
-	bool ShapeMode_CameFromPlacement()
-	{
-		return fromPlacement;
-	}
-
 	void ShapeMode_ScreenChanged(size_t was, size_t now, FlyCamera *camera)
 	{
 		bool const wasHere = ShapeModeScreen_Is(was), isHere = ShapeModeScreen_Is(now);
@@ -789,7 +778,7 @@ namespace host
 
 			cameraKept = false;
 			held = Held();
-			fromPlacement = false;
+			ShapeMode_SetFromPlacement(false);
 			appliedHeld = false;   // the way back is for this visit: after it, the level is the mapper's
 		}
 	}
