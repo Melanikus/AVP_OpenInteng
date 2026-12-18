@@ -400,6 +400,8 @@ void LevelView_FlyEnd();
 bool LevelView_PutObjectAt(const uint8_t *id, const int32_t world[3], const float quat[4]);
 // Where the object's real display block is now (the game's units); false when it has none (for the harness's state line)
 bool LevelView_ObjectBlockAt(const uint8_t *id, int32_t world[3]);
+// The behaviour type of the same block's strategy (I_BehaviourAlien, I_BehaviourPredator ...: the harness's viewbadguys field says it), or -1 when the view holds none for that ID
+int32_t LevelView_ObjectBlockBehaviour(const uint8_t *id);
 // The flying copy's display block, for a pick that leaves it out (PickGame_AtClickLeavingOut); null when nothing flies
 void const *LevelView_FlyCopyBlock();
 // The REAL display block of the object whose copy flies (not drawn while it flies, but still on the frame's on-screen list), for a pick that leaves both out; null when nothing
