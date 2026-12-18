@@ -115,6 +115,7 @@ namespace model
 		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed (but with solidIsTheHull)
 		int openShapeCuts = 0;        // with capOpenShapes: the cuts that went through an open part's polygons
 		int openShapeCutsLeftOpen = 0;// of them, the ones left open, all or in part (the warning says where and why)
+		int openShapeCutsWithASeam = 0;// of them, the ones closed across a crossing, with a point the shape's faces don't have (the warning says so)
 		double hullDip = 0;           // with solidIsTheHull: how far the hull stands out past the shape's surface where it dips in (mm), so how
 		                              // far the pieces' cut faces may stand out past it there (shape_hull.h, ShapeHullGap)
 		int64_t work = 0;             // the steps of work the slice took (shape_slicer.h, kMostSlicerWork, the most it may take)
