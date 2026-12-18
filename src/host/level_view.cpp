@@ -3814,6 +3814,7 @@ extern DAMAGE_PROFILE certainDeath;                                             
 extern int GlobalFrameCounter;                                                           // game.cpp: the game's frame count (an explosion timer notes the frame it started in)
 extern void CauseDamageToObject(STRATEGYBLOCK *sbPtr, DAMAGE_PROFILE *damage, int multiple, VECTORCH *incoming);   // weapons.cpp
 extern int NumActiveStBlocks;
+extern char const *GetLoadedShapeName(int position);                                     // chunk_load.cpp: a loaded shape's name
 extern void HandleParticleSystem(void);                                                  // particle.cpp: moves and draws the particles and the volumetric explosions (the game calls it from its HUD)
 
 namespace
@@ -4124,13 +4125,15 @@ bool LevelView_BreakStep(int frameTime, std::string *words)
 
 	breaking.seenPieces = pieces > breaking.seenPieces ? pieces : breaking.seenPieces;
 
-	char said[200];
+	char said[360];
 
 	int stranger = -1;
 	int const own = OwnPiecesInPlay(&stranger);
 
 	_snprintf_s(said, sizeof(said), _TRUNCATE, "frame %d: %s, %d pieces in the air (%d its own, of the %d its list gives%s)%s", breaking.frames, parentThere ? "the object stands" : "the object is gone", pieces, own, breaking.expectedPieces,
-		stranger >= 0 ? (", " + std::to_string((long long)(pieces - own)) + " of shape " + std::to_string((long long)stranger) + " not from its own list: something else the blast set off").c_str() : "",
+		stranger >= 0 ? (", " + std::to_string((long long)(pieces - own)) + (std::string(GetLoadedShapeName(stranger) ? GetLoadedShapeName(stranger) : "") == "Shell" ?
+			" flaming bits of the explosion (shape \"Shell\": the game's big explosion throws 1 to 8, bh_rubberduck.cpp)" :
+			" of shape " + std::to_string((long long)stranger) + " \"" + (GetLoadedShapeName(stranger) ? GetLoadedShapeName(stranger) : "?") + "\" not from its own list")).c_str() : "",
 		breaking.othersGone > 0 ? (std::string("; the blast also took ") + std::to_string((long long)breaking.othersObjects) + " other objects, " + std::to_string((long long)breaking.othersLights) + " lights and " + std::to_string((long long)breaking.othersOther) + " other blocks (first kind " + std::to_string((long long)breaking.othersFirstKind) + ") with it").c_str() : "");
 	*words = said;
 
