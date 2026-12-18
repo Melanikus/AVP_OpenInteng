@@ -57,6 +57,10 @@ namespace host
 	// shapes hold that number, or the shape holds two SHPFRAGS.
 	bool ShapePieces_Now(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesNow *now, std::string *why);
 
+	// The shape's whole REBSHAPE chunk as the level holds it now (for the questions: an outside shape's file name is read from it, shape_update.h ShapeUpdate_FileName). False, with *why,
+	// for the reasons ShapePieces_Now gives.
+	bool ShapePieces_ShapeChunk(OpenLevelFile *file, int32_t shapeNumber, std::vector<char> *chunk, std::string *why);
+
 	// THE SHAPE FOR THE SLICER: the shape of that number as one mesh (model::PieceMeshFromShape), read from the level as the next save writes it: its
 	// SHPHEAD1, SHPRAWVT, SHPPOLYS, normals and SHPUVCRD (the first of each name, as the loader takes them), each read by the editor's own checked
 	// reader (shape_model.h, uv_model.h). So the screen hands the slicer a shape number and nothing it holds itself. False, with *why: the reasons
@@ -87,6 +91,14 @@ namespace host
 	// reload leaves a trial able to be put back (it only builds and writes the view's copy), unless Placement Gravity is on: then the reload
 	// writes every moved object (PlacementGravityFlush, an edit), and the put-back is refused. The screen keeps a trial and Gravity apart.
 	bool ShapePieces_Try(OpenLevelFile *file, int32_t shapeNumber, model::SliceResult const &result, ShapePiecesWayBack *wayBack, std::string *words);
+
+	// REMOVE (Shape > Remove the pieces..., on the mapper's yes): the shape of that number loses its own pieces (every SUBSHAPE) or its link to a fragment type
+	// (SHPFRGTP: the type itself stays in the level, for the other shapes that name it); its break sound and anything else in its SHPFRAGS stay, and a SHPFRAGS
+	// with nothing left is left out. The game takes a shape with a SHPFRAGS that holds no piece and no type for one with no SHPFRAGS (chunk_load.cpp), so the
+	// object breaks with no pieces: the explosion and its sound happen and nothing flies (bh_debris.cpp). Written as Apply writes, and with its way back (PutBack
+	// below). True: the game's loader took it and *words says what was taken out. False: nothing has changed and *words says why (no such shape, the shape holds
+	// no pieces and no type, or the loader's refusal).
+	bool ShapePieces_Remove(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesWayBack *wayBack, std::string *words);
 
 	// The level put back as it was before the Apply that gave wayBack. False, with nothing changed and *words saying why, when the level is
 	// not the one Apply left (another level, or any edit since), or the loader refuses it.

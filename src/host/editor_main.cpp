@@ -9054,6 +9054,10 @@ void RunAction(int32_t id)
 	{
 		host::ShapeModeHelp_Open();   // the table of the Shape menu: what each item does and whether it changes the level (shape_mode_help.h)
 	}
+	else if (host.shapeModeCommand == host::kShapeModeRemoveCommand)
+	{
+		host::ShapeModeWindow_OpenRemove();   // the question, then the pieces taken out of the level on the mapper's yes (shape_mode_window.h)
+	}
 	else if (host.shapeModeCommand == host::kShapeModeApplyCommand)
 	{
 		host::ShapeModeWindow_OpenApply();   // the question, then the pieces written into the level on the mapper's yes (shape_mode_window.h)

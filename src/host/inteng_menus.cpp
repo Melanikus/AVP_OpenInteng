@@ -2231,17 +2231,18 @@ namespace host
 			{ "Display overlapping shapes", 0x1a0007, 0x7366, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
 			{ "Play the break (P)", 0x1a0008, 0x7367, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
 			{ "Apply the new pieces...", 0x1a0009, 0x7368, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
-			{ "Put the applied pieces back", 0x1a000a, 0x7369, IntengTag::None, IntengWork::ShapeMode, -1, 23 },
-			{ "Edit the pieces (gizmo)", 0x1a000b, 0x736a, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Remove the pieces...", 0x1a000a, 0x736b, IntengTag::None, IntengWork::ShapeMode, -1, 4 },
+			{ "Put the applied pieces back", 0x1a000b, 0x7369, IntengTag::None, IntengWork::ShapeMode, -1, 23 },
+			{ "Edit the pieces (gizmo)", 0x1a000c, 0x736a, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
 		};
 		IntengItem const kItems25_1[] =
 		{
 			{ "Exit", 0x1a0000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
-			{ "Help", 0x1a000c, 0x736c, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Help", 0x1a000d, 0x736c, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
 		};
 		IntengMenu const kMenus25[] =
 		{
-			{ "Shape", kItems25_0, 11, 0 },
+			{ "Shape", kItems25_0, 12, 0 },
 			{ "Mode", kItems25_1, 2, -1 },
 		};
 

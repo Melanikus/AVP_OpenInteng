@@ -1,0 +1,68 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: REMOVE THE PIECES; a mapper tried Shape Mode on his own level and asked "How do I remove frag pieces?"). The only way back was "Put the applied pieces back", in the same
+# session with nothing else changed. Shape > Remove the pieces... takes a shape's own pieces out of the level, on the mapper's yes, whatever put them there (the game's own, or an Apply in an earlier session):
+# the question says how many pieces the shape holds, how many one break throws, which objects use the shape, and that the object then breaks with no pieces (the game plays its explosion sound and throws nothing,
+# bh_debris.cpp). The way back is the same as Apply's: Shape > Put the applied pieces back. The game's reader (chunk_load.cpp) gives a shape with no SUBSHAPE and no fragment type no fragment description, so
+# that is exactly a shape that has no pieces. On Sulaco_a's missile01 (19 pieces of its own, an explosion of the big kind). RED on the editor before this change: no Remove in the Shape menu.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+# the question; Cancel changes nothing
+click-bar Shape > Remove the pieces...
+wait 500
+state
+expect-dialog Shape Mode: remove the pieces
+expect-field-has dialoglabels 19 pieces
+expect-field-has dialoglabels with no pieces
+picture 1
+click-button Cancel
+wait 400
+state
+expect-no-dialog
+expect-status nothing removed
+expect-field-same levelchanged
+expect-field-has shapemode pieces=19
+# Remove: the shape has no pieces of its own now, the level is changed
+click-bar Shape > Remove the pieces...
+wait 500
+click-button Remove
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=0
+expect-status 19 pieces taken out
+expect-field levelchanged 1
+picture 2
+# nothing to play, said in words; nothing more to remove, said in words
+key P
+wait 400
+state
+expect-field-has shapemode play=off
+expect-field-has shapemode playend=not played: the game holds no pieces for this shape
+click-bar Shape > Remove the pieces...
+wait 400
+state
+expect-no-dialog
+expect-status nothing to remove
+# the way back, the same as Apply's: the 19 pieces are back and the level is as it was
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-field-has shapemode pieces=19
+expect-field-same levelchanged
