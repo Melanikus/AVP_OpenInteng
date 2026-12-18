@@ -1524,6 +1524,163 @@ int32_t LevelView_ObjectBlockBehaviour(const uint8_t *id)
 	return block && block->ObStrategyBlock ? (int32_t)block->ObStrategyBlock->I_SBtype : -1;
 }
 
+bool LevelView_ObjectBlockFacing(const uint8_t *id, int32_t facing[3])
+{
+	if (!id || !facing)
+	{
+		return false;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const block = BlockOfShape(shape);
+
+	if (!block)
+	{
+		return false;
+	}
+
+	// the third row is the way the thing faces (the player's own, bh_agun.cpp:119), each of 16.16 fixed point: 65536 a whole one, given here in thousandths
+	int32_t const row[3] = { block->ObMat.mat31, block->ObMat.mat32, block->ObMat.mat33 };
+
+	for (int i = 0; i < 3; i++)
+	{
+		facing[i] = (int32_t)floor((double)row[i] * 1000.0 / 65536.0 + 0.5);
+	}
+
+	return true;
+}
+
+// THE BAD GUY THE GIZMO DRAGS (LevelView_BadGuyLiveBegin): its ID, and its block's place and turn as they were at the press
+static bool badGuyLiveOn = false;
+static uint8_t badGuyLiveId[8] = {};
+static DISPLAYBLOCK const *badGuyLiveBlock = nullptr;   // the block found at the press: one found later must be the same (a load of the level makes new blocks)
+static VECTORCH badGuyLiveWorld = {};
+static MATRIXCH badGuyLiveMatrix = {};
+static EULER badGuyLiveEuler = {};
+
+// The dragged bad guy's block, found again by its ID; null when the drag is over, or the view holds no block, or another one, for it now
+static DISPLAYBLOCK *BadGuyLiveBlock()
+{
+	if (!badGuyLiveOn)
+	{
+		return nullptr;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, badGuyLiveId, 8);
+
+	// the block is the game's own (BlockOfShape gives it read-only for the picks): its place and turn are set here only, as LevelView_PutObjectAt sets a placed object's
+	DISPLAYBLOCK *const block = const_cast<DISPLAYBLOCK *>(BlockOfShape(shape));
+
+	return block && block == badGuyLiveBlock && block->ObStrategyBlock ? block : nullptr;
+}
+
+// The kinds whose model the game turns by the heading when it makes it: an alien (bh_alien.cpp:671-673), a xenoborg (bh_xeno.cpp:519-521) and a sentry gun
+// (bh_agun.cpp:372-374), each CreateEulerMatrix of (0, heading, 0), transposed. A marine starts unturned (bh_marine.cpp:1817: it turns to its facing point only when it
+// acts), and a predator, a queen and a facehugger read no heading (object_setup.cpp add_predator, add_queen, add_hugger), so a turn leaves theirs as the game has it.
+static bool TurnedByTheHeading(DISPLAYBLOCK const *block)
+{
+	AVP_BEHAVIOUR_TYPE const type = block->ObStrategyBlock->I_SBtype;
+
+	return type == I_BehaviourAlien || type == I_BehaviourXenoborg || type == I_BehaviourAutoGun;
+}
+
+bool LevelView_BadGuyLiveBegin(const uint8_t *id)
+{
+	badGuyLiveOn = false;
+	badGuyLiveBlock = nullptr;
+
+	if (!id)
+	{
+		return false;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const block = BlockOfShape(shape);
+
+	if (!block || !block->ObStrategyBlock)
+	{
+		return false;
+	}
+
+	memcpy(badGuyLiveId, id, 8);
+	badGuyLiveBlock = block;
+	badGuyLiveWorld = block->ObWorld;
+	badGuyLiveMatrix = block->ObMat;
+	badGuyLiveEuler = block->ObEuler;
+	badGuyLiveOn = true;
+	return true;
+}
+
+void LevelView_BadGuyLivePut(const int32_t from[3], const int32_t to[3], bool turned, int32_t heading)
+{
+	DISPLAYBLOCK *const block = from && to ? BadGuyLiveBlock() : nullptr;
+
+	if (!block)
+	{
+		return;
+	}
+
+	// the place kept at the press, moved by the drag's distance; one a million units or more out on an axis is not put (DoHModel, hmodel.cpp:2241, takes no model there)
+	int64_t const kFarthest = 1000000;
+	int64_t const at[3] = { (int64_t)badGuyLiveWorld.vx + ((int64_t)to[0] - from[0]), (int64_t)badGuyLiveWorld.vy + ((int64_t)to[1] - from[1]),
+		(int64_t)badGuyLiveWorld.vz + ((int64_t)to[2] - from[2]) };
+
+	for (int i = 0; i < 3; i++)
+	{
+		if (at[i] <= -kFarthest || at[i] >= kFarthest)
+		{
+			return;
+		}
+	}
+
+	block->ObWorld.vx = (int)at[0];
+	block->ObWorld.vy = (int)at[1];
+	block->ObWorld.vz = (int)at[2];
+
+	if (turned && TurnedByTheHeading(block))
+	{
+		EULER euler;
+
+		euler.EulerX = 0;
+		euler.EulerY = heading & 4095;
+		euler.EulerZ = 0;
+		block->ObEuler = euler;
+		CreateEulerMatrix(&block->ObEuler, &block->ObMat);
+		TransposeMatrixCH(&block->ObMat);
+	}
+	else
+	{
+		block->ObMat = badGuyLiveMatrix;
+		block->ObEuler = badGuyLiveEuler;
+	}
+}
+
+void LevelView_BadGuyLiveEnd(bool putBack)
+{
+	DISPLAYBLOCK *const block = putBack ? BadGuyLiveBlock() : nullptr;
+
+	if (block)
+	{
+		block->ObWorld = badGuyLiveWorld;
+		block->ObMat = badGuyLiveMatrix;
+		block->ObEuler = badGuyLiveEuler;
+	}
+
+	badGuyLiveOn = false;
+	badGuyLiveBlock = nullptr;
+}
+
 void const *LevelView_FlyCopyBlock()
 {
 	return flyOn ? flyCopy : nullptr;

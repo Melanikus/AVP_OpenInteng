@@ -5,6 +5,9 @@
 // the game reads every other kind's turn (object_setup.cpp:899-902, 3992-3995). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
+// THE HEADING (added 2026-12-17 for issue #171): an AVP generator's and a bad guy's turn is their AVPGENER heading; every heading's matrix and the heading read back from
+// it are checked against the game's own CreateEulerMatrix, TransposeMatrixCH and MatrixToEuler (maths.cpp, linked with tests/game_maths_stand_ins.cpp).
+//
 // HOW IT RUNS: tests/host_movable_special_test.args builds it; host_movable_special_test <level file> [...]. A non-zero result means a check failed.
 
 #include <math.h>
@@ -24,6 +27,8 @@
 #include "movable.h"
 #include "movable_matrix.h"
 #include "special_objects_edit.h"
+
+#include "3dc.h"   // the game's CreateEulerMatrix, TransposeMatrixCH and MatrixToEuler, for the heading's checks
 
 static int checks = 0, checksFailed = 0;
 
@@ -88,8 +93,8 @@ static KindCase const kCases[] =
 	{ MovableKind::PlayerStart, SpecialKind::PlayerStart, "player start", true },
 	{ MovableKind::ParticleGenerator, SpecialKind::ParticleGenerator, "particle generator", true },
 	{ MovableKind::Sound, SpecialKind::Sound, "sound", false },
-	{ MovableKind::AvpGenerator, SpecialKind::Generator, "AVP generator", false },
-	{ MovableKind::BadGuy, SpecialKind::BadGuy, "bad guy", false },
+	{ MovableKind::AvpGenerator, SpecialKind::Generator, "AVP generator", true },   // by its heading (issue #171)
+	{ MovableKind::BadGuy, SpecialKind::BadGuy, "bad guy", true },
 };
 
 static bool SameTurn(float const a[4], float const b[4], double tolerance)
@@ -120,10 +125,12 @@ static MovableRef RefOf(MovableKind kind, int32_t number)
 	return ref;
 }
 
-// Every field but the place, the matrix and the quaternion turn
+// Every field but the place, the matrix and the quaternion turn (and an AVPGENER's heading, its turn)
 static bool SameButPose(SpecialObject const &a, SpecialObject const &b)
 {
-	return a.kind == b.kind && a.number == b.number && a.name == b.name && a.heading == b.heading && a.type == b.type && a.flags == b.flags && a.texture == b.texture &&
+	bool const headingIsPose = a.kind == SpecialKind::Generator || a.kind == SpecialKind::BadGuy;
+
+	return a.kind == b.kind && a.number == b.number && a.name == b.name && (headingIsPose || a.heading == b.heading) && a.type == b.type && a.flags == b.flags && a.texture == b.texture &&
 		a.subType == b.subType && a.extra1 == b.extra1 && a.extra2 == b.extra2 && memcmp(a.module, b.module, 8) == 0 && a.inner == b.inner && a.outer == b.outer &&
 		a.volume == b.volume && a.pitch == b.pitch && a.soundFlags == b.soundFlags && a.probability == b.probability && a.wav == b.wav && a.particleType == b.particleType &&
 		a.particleFlags == b.particleFlags && a.time == b.time && a.particleProbability == b.particleProbability && a.speed == b.speed && a.quantity == b.quantity &&
@@ -199,6 +206,15 @@ static void TestKind(OpenLevelFile *file, KindCase const &kc, std::string const 
 	{
 		Check(SameTurn(got.turn, before.turn, 1e-6), what + ": the turn is the PARGENDA's quaternion as it is");
 	}
+	else if (kc.special == SpecialKind::Generator || kc.special == SpecialKind::BadGuy)
+	{
+		int32_t headingMatrix[9];
+		float headingTurn[4];
+
+		Movable_MatrixOfHeading(before.heading, headingMatrix);
+		Movable_TurnOfMatrix(headingMatrix, headingTurn);
+		Check(SameTurn(got.turn, headingTurn, 1e-6), what + ": the turn is its heading's (" + std::to_string(before.heading) + ")");
+	}
 	else if (!kc.turns)
 	{
 		Check(IsIdentity(got.turn), what + ": no turn: the identity");
@@ -256,6 +272,13 @@ static void TestKind(OpenLevelFile *file, KindCase const &kc, std::string const 
 	if (kc.special == SpecialKind::ParticleGenerator)
 	{
 		Check(SameTurn(now.turn, moved.turn, 1e-6), what + ": the PARGENDA holds the turn as it was given");
+	}
+
+	if (kc.special == SpecialKind::Generator || kc.special == SpecialKind::BadGuy)
+	{
+		// a quarter turn about y faces +x, as the player start's matrix above: the game's heading for that is 1024 (CreateEulerMatrix of (0, 1024, 0) turned round has
+		// the third row (1, 0, 0): the checks after the levels hold every heading to the game's own sums)
+		Check(now.heading == 1024, what + ": the AVPGENER holds the turn as the heading 1024 (" + std::to_string(now.heading) + ")");
 	}
 
 	// the others of every kind did not move
@@ -407,6 +430,85 @@ int main(int argc, char **argv)
 		Movable_TurnOfMatrix(matrix, back);
 		Check(Movable_MatrixAxes(matrix, axes) && fabs(axes[6] * axes[6] + axes[7] * axes[7] + axes[8] * axes[8] - 1.0) < 1e-9 && fabs(axes[7]) < 1e-4 && fabs(fabs(axes[6]) - 0.7071) < 1e-3 &&
 			fabs(back[1] - turn[1]) < 1e-4, "a 45-degree turn about y: written as a matrix whose third row faces 45 degrees off z, and read back as the same turn");
+	}
+
+	// AN AVPGENER'S HEADING (issue #171), every one of the 4096, against the game's own sums: the matrix the game makes of it (CreateEulerMatrix of (0, heading, 0),
+	// then TransposeMatrixCH, as bh_agun.cpp:372-374 does for a sentry gun), the heading the game's MatrixToEuler reads from that, and the round trip the gizmo makes
+	// (heading -> turn -> matrix -> heading)
+	{
+		int worstEntry = 0, gameHeadingsOff = 0, gameHeadingsStepOff = 0, oursOff = 0, roundTripsOff = 0;
+
+		for (int32_t heading = 0; heading < 4096; heading++)
+		{
+			EULER angles = {};
+			MATRIXCH game;
+
+			angles.EulerY = heading;
+			CreateEulerMatrix(&angles, &game);
+			TransposeMatrixCH(&game);
+
+			int32_t const gameRows[9] = { game.mat11, game.mat12, game.mat13, game.mat21, game.mat22, game.mat23, game.mat31, game.mat32, game.mat33 };
+			int32_t ours[9];
+
+			Movable_MatrixOfHeading(heading, ours);
+
+			for (int i = 0; i < 9; i++)
+			{
+				int const off = abs(ours[i] - gameRows[i]);
+
+				worstEntry = off > worstEntry ? off : worstEntry;
+			}
+
+			EULER read = {};
+
+			MatrixToEuler(&game, &read);
+
+			// the game's own reading is in 16.16 through its arc tangent table, so it may land 1 step either side (measured 2026-12-17: 2046 of the 4096 do); the mirror,
+			// 4096 - heading, would be far off at every heading but 0 and 2048
+			int const apart = ((read.EulerY & 4095) - heading + 4096) % 4096;
+			int const steps = apart > 2048 ? 4096 - apart : apart;
+
+			gameHeadingsStepOff += steps == 1;
+
+			if (steps > 1 || (read.EulerX & 4095) != 0 || (read.EulerZ & 4095) != 0)
+			{
+				gameHeadingsOff++;
+
+				if (gameHeadingsOff <= 6)
+				{
+					printf("    MatrixToEuler: heading %d read as x %d y %d z %d\n", (int)heading, read.EulerX & 4095, read.EulerY & 4095, read.EulerZ & 4095);
+				}
+			}
+
+			int32_t fromGame = -1;
+
+			oursOff += !Movable_HeadingOfMatrix(gameRows, &fromGame) || fromGame != heading;
+
+			float turn[4];
+			int32_t matrix[9];
+			int32_t back = -1;
+
+			Movable_TurnOfMatrix(ours, turn);
+			Movable_MatrixOfTurn(turn, matrix);
+			roundTripsOff += !Movable_HeadingOfMatrix(matrix, &back) || back != heading;
+		}
+
+		Check(worstEntry <= 2, "every heading's matrix is the game's CreateEulerMatrix turned round, to 2 / 65536 (worst " + std::to_string(worstEntry) + ")");
+		Check(gameHeadingsOff == 0, "the game's own MatrixToEuler reads each of those matrices back as its heading, upright, within 1 step (" + std::to_string(gameHeadingsOff) +
+			" off; " + std::to_string(gameHeadingsStepOff) + " a step off, its rounding): the matrix is the one it inverts, not its mirror");
+		Check(oursOff == 0, "Movable_HeadingOfMatrix reads each of the game's matrices as its heading (" + std::to_string(oursOff) + " off)");
+		Check(roundTripsOff == 0, "heading -> turn -> matrix -> heading gives every heading back (" + std::to_string(roundTripsOff) + " off)");
+
+		int32_t const up[9] = { 65536, 0, 0, 0, 0, -65536, 0, 65536, 0 };   // its third row (0, 1, 0): facing straight down the y axis
+		int32_t kept = 77;
+
+		Check(!Movable_HeadingOfMatrix(up, &kept) && kept == 77, "a thing facing straight up or down has no heading: false, nothing written");
+
+		int32_t past[9], wrapped[9];
+
+		Movable_MatrixOfHeading(4096 + 1024, past);
+		Movable_MatrixOfHeading(-3072, wrapped);
+		Check(memcmp(past, wrapped, sizeof(past)) == 0 && past[6] == 65536, "a heading past 4095 or below 0 is read as the game reads it, & 4095 (5120 and -3072 are both 1024)");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
