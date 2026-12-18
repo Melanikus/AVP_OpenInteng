@@ -3,6 +3,7 @@
 /Isrc/host /Isrc/ui /Isrc/io /Isrc/model /Iavpx/3dc /Iavpx/3dc/video /Iavpx/3dc/avp /Iavpx/3dc/avp/support /Iavpx/3dc/avp/win95 /Iavpx/3dc/avp/win95/frontend /Iavpx/3dc/avp/win95/gadgets /Iavpx/3dc/include /Iavpx/3dc/win95 /Iavpx/win32 /Isrc/common
 tests/shape_pieces_chunks_test.cpp
 src/model/shape_slicer.cpp
+src/model/shape_hull.cpp
 src/model/uv_model.cpp
 src/model/shape_pieces_chunks.cpp
 src/model/shape_model.cpp

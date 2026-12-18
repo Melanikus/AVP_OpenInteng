@@ -82,6 +82,9 @@ namespace model
 		bool closeCuts = true;        // close each cut with caps where it can (a closed loop of cut edges); an open shell is always left open
 		bool joinCaps = true;         // once cut, each piece's caps of one cut made into as few polygons as their outline needs (SlicerJoinedCaps says how);
 		                              // off: every cap edge meets a side face's edge point for point, as cut
+		bool solidIsTheHull = false;  // the auto-frag spec's "rock" style (3.8), for an open or hollow shape: its convex hull is the solid that is cut,
+		                              // and each piece is the shape's own polygons in its cell, the hull's faces where the shape has a hole, and
+		                              // its cut faces (SliceShape says how)
 	};
 
 	// One piece: its mesh about its own centre, and where that centre is in the parent shape's space (its FRAGLOCN).
@@ -107,6 +110,8 @@ namespace model
 		std::string warning;          // pieces with more polygons than stock's (the words give the numbers); empty when none. Never a refusal.
 		int capPolygonsAsCut = 0;     // the caps the cuts made, before they were joined (joinCaps), in all the pieces
 		int capPolygons = 0;          // the caps the pieces hold
-		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed
+		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed (but with solidIsTheHull)
+		double hullDip = 0;           // with solidIsTheHull: how far the hull stands out past the shape's surface where it dips in (mm), so how
+		                              // far the pieces' cut faces may stand out past it there (shape_hull.h, ShapeHullGap)
 	};
 }
