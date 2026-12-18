@@ -155,22 +155,23 @@ static void TestTheScreens()
 		// THE SHAPE MODE SCREEN (2026-12-18, shape_mode.h): the last, so every screen before it keeps its number; its bar is Shape, then Mode > Exit
 		IntengScreen const &shape = kIntengScreens[kIntengScreenCount - 1];
 		bool const bar = strcmp(shape.name, "Shape Mode") == 0 && shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && shape.menus[0].count == 11 && strcmp(shape.menus[1].title, "Mode") == 0 &&
-			shape.menus[1].count == 1 && shape.menus[1].items[0].work == IntengWork::ExitMode;
+			shape.menus[1].count == 2 && shape.menus[1].items[0].work == IntengWork::ExitMode &&
+			strcmp(shape.menus[1].items[1].name, "Help") == 0 && shape.menus[1].items[1].command == 0x736c && shape.menus[1].items[1].work == IntengWork::ShapeMode;
 		bool const items = bar && strcmp(shape.menus[0].items[0].name, "Reset the view") == 0 && shape.menus[0].items[0].command == 0x7360 && shape.menus[0].items[0].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[1].name, "Show the pieces in place") == 0 && shape.menus[0].items[1].command == 0x7361 && shape.menus[0].items[1].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[2].name, "Slice the shape...") == 0 && shape.menus[0].items[2].command == 0x7362 && shape.menus[0].items[2].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[3].name, "Show the new pieces") == 0 && shape.menus[0].items[3].command == 0x7363 && shape.menus[0].items[3].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[4].name, "Textures") == 0 && shape.menus[0].items[4].command == 0x7364 && shape.menus[0].items[4].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[5].name, "Pieces...") == 0 && shape.menus[0].items[5].command == 0x7365 && shape.menus[0].items[5].work == IntengWork::ShapeMode &&
-			strcmp(shape.menus[0].items[6].name, "Pull the pieces apart") == 0 && shape.menus[0].items[6].command == 0x7366 && shape.menus[0].items[6].work == IntengWork::ShapeMode &&
+			strcmp(shape.menus[0].items[6].name, "Display overlapping shapes") == 0 && shape.menus[0].items[6].command == 0x7366 && shape.menus[0].items[6].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[7].name, "Play the break (P)") == 0 && shape.menus[0].items[7].command == 0x7367 && shape.menus[0].items[7].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[8].name, "Apply the new pieces...") == 0 && shape.menus[0].items[8].command == 0x7368 && shape.menus[0].items[8].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[9].name, "Put the applied pieces back") == 0 && shape.menus[0].items[9].command == 0x7369 && shape.menus[0].items[9].work == IntengWork::ShapeMode &&
 			strcmp(shape.menus[0].items[10].name, "Edit the pieces (gizmo)") == 0 && shape.menus[0].items[10].command == 0x736a && shape.menus[0].items[10].work == IntengWork::ShapeMode;
 		IntengItem const *const entry = ItemNamed(0, "Shape Mode");
 
-		Check(bar, "the last screen is Shape Mode, its bar Shape and Mode > Exit, nothing else");
-		Check(items, "its Shape menu: Reset the view (0x7360), Show the pieces in place (0x7361), Slice the shape... (0x7362), Show the new pieces (0x7363), Textures (0x7364), Pieces... (0x7365), Pull the pieces apart (0x7366), Play the break (0x7367), Apply the new pieces... (0x7368), Put the applied pieces back (0x7369) and Edit the pieces (0x736a)");
+		Check(bar, "the last screen is Shape Mode, its bar Shape and Mode > Exit and Mode > Help (0x736c), nothing else");
+		Check(items, "its Shape menu: Reset the view (0x7360), Show the pieces in place (0x7361), Slice the shape... (0x7362), Show the new pieces (0x7363), Textures (0x7364), Pieces... (0x7365), Display overlapping shapes (0x7366), Play the break (0x7367), Apply the new pieces... (0x7368), Put the applied pieces back (0x7369) and Edit the pieces (0x736a)");
 		Check(entry != nullptr && entry->work == IntengWork::ShapeModeEnter && entry->action == 0x1ff0b, "and the hub has Mode > Shape Mode, ours (0x1ff0b), which enters it");
 	}
 	Check(strcmp(kIntengScreens[kIntengHub].name, "Construction") == 0 && strcmp(kIntengScreens[kIntengHub].table, "0x5ced30") == 0,

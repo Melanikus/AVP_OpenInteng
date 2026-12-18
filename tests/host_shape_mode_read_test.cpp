@@ -440,7 +440,7 @@ static bool ReadIsSafe(host::ShapeModeRead const &read, std::string *why)
 			return false;
 		}
 
-		// Pull the pieces apart: drawn beside the others, on numbers that stay in the drawing's range
+		// Display overlapping shapes: drawn beside the others, on numbers that stay in the drawing's range
 		for (int axis = 0; axis < 3; axis++)
 		{
 			if (piece.spread[axis] < -(1 << 30) || piece.spread[axis] > (1 << 30))

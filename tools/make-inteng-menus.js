@@ -460,7 +460,7 @@ function readStatus(bytes, menus) {
 	status.standIns.forEach((standIn, k) => {
 		// A stand-in may hold menus of its own, for a screen whose menu inteng builds in code (so no table has it): the items we know from
 		// inteng's strings, each with what it does or its tag. Without them the screen is Exit and a "being mapped" line.
-		exactKeys(standIn, 'menus' in standIn ? ['name', 'tag', 'menus'] : 'built' in standIn ? ['name', 'tag', 'built'] : ['name', 'tag'], `stand-in ${k}`);
+		exactKeys(standIn, 'modeItems' in standIn ? ['name', 'tag', 'menus', 'modeItems'] : 'menus' in standIn ? ['name', 'tag', 'menus'] : 'built' in standIn ? ['name', 'tag', 'built'] : ['name', 'tag'], `stand-in ${k}`);
 		text(standIn.name, `stand-in ${k}'s name`);
 
 		// A stand-in whose menus are inteng's own, read from the code that builds them (docs/inteng/inteng-menus-built.json): it names the built screen
@@ -471,6 +471,28 @@ function readStatus(bytes, menus) {
 
 		if (!['wip', 'blender', 'unfinished'].includes(standIn.tag)) {
 			refuse(`stand-in ${k}'s tag is not wip, blender or unfinished`);
+		}
+
+		// the items after Exit in the stand-in's Mode menu (Shape Mode's Help): each one is a name and what it does, with its command number
+		if ('modeItems' in standIn) {
+			if (!('menus' in standIn) || !Array.isArray(standIn.modeItems) || standIn.modeItems.length === 0 || standIn.modeItems.length > kMostItems - 1) {
+				refuse(`stand-in ${k}: its modeItems are not a list of 1 to ${kMostItems - 1} beside its own menus`);
+			}
+
+			standIn.modeItems.forEach((item, i) => {
+				const at = `stand-in ${k}, mode item ${i}`;
+
+				if (Object.keys(item).sort().join(',') !== 'command,does,name') {
+					refuse(`${at}: its fields are not command, does and name`);
+				}
+
+				words(item.name, `${at}'s name`);
+				hex(item.command, `${at}'s command`);
+
+				if (!kWorkOfStandIn.includes(item.does)) {
+					refuse(`${at}: it does ${item.does}`);
+				}
+			});
 		}
 
 		if ('menus' in standIn) {
@@ -943,9 +965,21 @@ function build(menus, status, built) {
 			}),
 		}));
 
-		// a stand-in whose own menus hold its Exit (inteng's own bar, as Acoustic's page 7: Mode > Exit) gets no second one
+		// a stand-in whose own menus hold its Exit (inteng's own bar, as Acoustic's page 7: Mode > Exit) gets no second one. A stand-in may name more items for its Mode menu ("modeItems":
+		// Shape Mode's Help), which follow Exit, each numbered after the screen's own items
 		if (!menus.some((menu) => menu.items.some((item) => item.name === 'Exit'))) {
-			menus.push({ title: 'Mode', items: [exit] });
+			const after = (standIn.modeItems || []).map((item) => {
+				const name = shown(item.name);
+				const tag = 'tag' in item ? item.tag : 'none';
+
+				if (name.length + kTagWords[tag].length > kNameMost) {
+					refuse(`${standIn.name}: "${name}${kTagWords[tag]}" is longer than ${kNameMost} letters`);
+				}
+
+				return { name, action: (s + 1) * 0x10000 + next++, command: 'command' in item ? parseInt(item.command, 16) : 0, tag, work: 'does' in item ? item.does : 'none', toScreen: -1, access: accessIn(name, item.name) };
+			});
+
+			menus.push({ title: 'Mode', items: [exit, ...after] });
 		}
 		screens.push({ name: standIn.name, table: '', menus });
 	});

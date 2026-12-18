@@ -39,7 +39,7 @@ namespace host
 		uint64_t meshHash = 0;          // its points and faces, not its place
 		int sameAs = -1;                // the first earlier piece with the same points, faces and place (-1: none)
 		int atPlace = 1;                // how many pieces sit at this very place (itself included)
-		int32_t spread[3] = { 0, 0, 0 };   // where Shape > Pull the pieces apart puts it, beside the others at its place (drawn only)
+		int32_t spread[3] = { 0, 0, 0 };   // where Shape > Display overlapping shapes puts it, beside the others at its place (drawn only)
 	};
 
 	// What was read for one object

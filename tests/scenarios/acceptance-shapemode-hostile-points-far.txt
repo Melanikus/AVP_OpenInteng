@@ -40,12 +40,12 @@ click-button Close
 wait 400
 state
 expect-no-dialog
-click-bar Shape > Pull the pieces apart
+click-bar Shape > Display overlapping shapes
 wait 500
 state
 expect-field-has shapemode spread=1
 picture 4
-click-bar Shape > Pull the pieces apart
+click-bar Shape > Display overlapping shapes
 wait 300
 # PLAY (P), the game's own break with what the level holds, then out
 key P

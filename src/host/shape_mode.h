@@ -46,10 +46,11 @@ namespace host
 	int32_t const kShapeModeNewPiecesCommand = 0x7363;   // Shape > Show the new pieces (and back to the shape)
 	int32_t const kShapeModeTexturesCommand = 0x7364;    // Shape > Textures (on, or flat tints)
 	int32_t const kShapeModePiecesListCommand = 0x7365;  // Shape > Pieces...: the list of the shape's own pieces (the stack view)
-	int32_t const kShapeModePullApartCommand = 0x7366;   // Shape > Pull the pieces apart: pieces that share a place drawn side by side
+	int32_t const kShapeModePullApartCommand = 0x7366;   // Shape > Display overlapping shapes: pieces that share a place drawn side by side
 	int32_t const kShapeModePlayCommand = 0x7367;        // Shape > Play the break (P)
 	int32_t const kShapeModeApplyCommand = 0x7368;       // Shape > Apply the new pieces...: the new pieces written into the level, after a question
 	int32_t const kShapeModePutBackCommand = 0x7369;     // Shape > Put the applied pieces back: the way back of the last Apply
+	int32_t const kShapeModeHelpCommand = 0x736c;        // Mode > Help: the table of what each item of the Shape menu does (shape_mode_help.h)
 	int32_t const kShapeModeEditCommand = 0x736a;        // Shape > Edit the pieces (gizmo): pieces picked, moved and turned by hand
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)

@@ -644,7 +644,7 @@ namespace host
 	{
 		if (!held.has || held.pieces.empty())
 		{
-			return held.has ? std::string("Shape Mode: this shape has no pieces of its own to pull apart") : ShapeMode_Words();
+			return held.has ? std::string("Shape Mode: this shape has no pieces of its own, so no shapes overlap to display") : ShapeMode_Words();
 		}
 
 		held.spread = !held.spread;
