@@ -67,6 +67,8 @@ jobs:
       # (avpx/projects/windows/msvc-pin.props, or avpx/win32/msvc-pin.props in a commit from before the folder move; Frost 2026-11-22) and it is built with that
       # one, whatever the image's default (AvPx's build-and-package.ps1 installs it first, and every project imports it). THIS CHECK NEVER FALLS BACK to the
       # image's default compiler (ours, 2026-12-18, Tao 1: a check that cannot run is a failed check): a commit with the pin at neither place fails here, with both paths named.
+      # A commit from before the compiler pin existed is REFUSED here, never built with the image's default compiler (ours, 2026-12-18, Tao 1): a rebuild that cannot prove
+      # its compiler proves nothing, and alpha.3 and the releases before the pin already have their record.
       - name: Check the toolset the commit builds with is the one asked for
         shell: pwsh
         env:
