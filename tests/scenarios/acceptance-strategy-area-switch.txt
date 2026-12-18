@@ -79,4 +79,11 @@ click-button Ok
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch RestState 1 Mode 0 Time 491520 Security 2 flags 0x80000004 targets 2 target.0 "dropship ken" target.1 "dropship ken" target_request.0 0 target_request.1 1 NumLinks 0
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Invasion that
+# pass changes: light08 (a placed object, its event target no record answers to, so the target is reset to null and its request to 0); lighttimeswitch4 (a multi-switch,
+# with dead entries taken out of its list, 88 -> 64 bytes); swi59 (an area switch, with dead entries taken out of its list, 108 -> 96 bytes); switch5 (a multi-switch,
+# with dead entries taken out of its list, 160 -> 148 bytes); area switch to turn the lights on. (an area switch, with dead entries taken out of its list, 144 -> 132
+# bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF {copy} dropswitch RestState 1 Mode 0 Time 491520 Security 2 flags 0x80000004 targets 2 target.0 "dropship ken" target.1 "dropship ken" target_request.0 0 target_request.1 1 NumLinks 0 also light08 also lighttimeswitch4 also swi59 also switch5 also "area switch to turn the lights on."

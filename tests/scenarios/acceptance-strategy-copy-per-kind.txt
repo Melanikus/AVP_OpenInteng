@@ -77,5 +77,9 @@ expect-screen Strategy Data
 # the copy through the game's loader: opslevo5 a Linked Switch (NumLinks is a 61's field) with no links, waiting, its target immediatesrt; link waiting, its target immediatesrt; every other
 # strategy the original's (immediatesrt, trigtodrandmess and immediate are left out: their links change when F-3's Save makes every switch's links again)
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslevo5 NumLinks 0 Mode 1 holds immediatesrt also link also immediatesrt also trigtodrandmess also immediate
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} link Mode 1 holds immediatesrt also opslevo5 also immediatesrt also trigtodrandmess also immediate
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Genshd1 that pass
+# changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} opslevo5 NumLinks 0 Mode 1 holds immediatesrt also link also immediatesrt also trigtodrandmess also immediate also area
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} link Mode 1 holds immediatesrt also opslevo5 also immediatesrt also trigtodrandmess also immediate also area
