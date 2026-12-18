@@ -25,6 +25,13 @@ namespace model
 	int const kMostPiecePolygons = 4000;         // system.h maxpolys
 	int32_t const kFarthestPiecePlace = 1 << 24; // chunk.hpp FarthestPlace, in millimetres, along each of x, y and z
 
+	// The least a piece's place must be along one of x, y and z for the game to keep it at every level scale. The game takes a piece's place
+	// times the level's scale, cut toward 0 to a whole number (chunk_load.cpp ScaledWithin, level_scale.h), and throws a piece whose place came
+	// out 0 0 0 from a random place in the parent's box (bh_debris.cpp MakeFragments). The least scale a level may have is 1/16
+	// (environment_chunk.hpp LevelScaleLeast), so a place with one part 16 or more across never comes out 0 0 0. (A place of 0 1 0 does, at
+	// the 0.8 and 0.9 scales some stock levels have.)
+	int32_t const kPlaceSafeAtEveryScale = 16;
+
 	// A point, in whole millimetres, as the file holds it (SHPRAWVT).
 	struct PiecePoint
 	{
@@ -48,6 +55,7 @@ namespace model
 		int32_t picture = -1;         // a textured polygon's picture number as its colour word holds it (the low 15 bits), copied as it is; -1: not textured
 		int32_t colour = 0;           // a polygon that isn't textured: its colour word as the file holds it; a textured one: 0 (the writer makes the word)
 		bool fromCut = false;         // true for a face the slicer made to close a cut (a cap); a split piece of an old face is false
+		int32_t capOfCut = -1;        // a cap: which of SliceShape's cuts made it (1 for the first); -1 for any other polygon, and for CutMesh's own caps
 	};
 
 	// A shape, or a piece of one.
@@ -68,10 +76,12 @@ namespace model
 	{
 		SlicePattern pattern = SlicePattern::Planes;
 		uint32_t seed = 1;            // chooses the planes
-		int pieces = 6;               // how many pieces, 2 to kMostPieces (a piece that falls apart in two counts as two)
+		int pieces = 8;               // how many pieces, 2 to kMostPieces (exactly this many: separate bits in one cell fly as one piece)
 		int offCentre = 40;           // how far from a piece's middle a plane may pass, in percent of the piece's size, 0 to 90
 		int32_t thinnest = 8;         // a plane that would leave a piece thinner than this (mm) is not used, and the next one from the seed is tried
 		bool closeCuts = true;        // close each cut with caps where it can (a closed loop of cut edges); an open shell is always left open
+		bool joinCaps = true;         // once cut, each piece's caps of one cut made into as few polygons as their outline needs (SlicerJoinedCaps says how);
+		                              // off: every cap edge meets a side face's edge point for point, as cut
 	};
 
 	// One piece: its mesh about its own centre, and where that centre is in the parent shape's space (its FRAGLOCN).
@@ -94,6 +104,9 @@ namespace model
 		std::vector<ShapePiece> pieces;
 		std::vector<CutLine> cutLines;
 		std::string refused;          // empty when the pieces are good; else plain words for the screen
+		std::string warning;          // pieces with more polygons than stock's (the words give the numbers); empty when none. Never a refusal.
+		int capPolygonsAsCut = 0;     // the caps the cuts made, before they were joined (joinCaps), in all the pieces
+		int capPolygons = 0;          // the caps the pieces hold
 		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed
 	};
 }

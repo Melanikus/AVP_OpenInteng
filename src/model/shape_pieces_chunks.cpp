@@ -4,7 +4,10 @@
 #include "shape_pieces_chunks.h"
 
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
+
+#include <string>
 
 #include "real_numbers.h"   // IsRealNumber, by the bits: the editor is built with /fp:fast, which may take isfinite as always true
 #include "shape_maths.h"    // RecalculateNormalsAndExtents, ShapeRadiusOf: inteng's own normals, box and radius
@@ -97,6 +100,12 @@ namespace model
 			if (!PiecePlaceFits(piece.place.x, piece.place.y, piece.place.z))
 			{
 				return PieceFail(why, named + " starts farther from the middle than the game takes (2^24 mm)");
+			}
+
+			if (abs(piece.place.x) < kPlaceSafeAtEveryScale && abs(piece.place.y) < kPlaceSafeAtEveryScale && abs(piece.place.z) < kPlaceSafeAtEveryScale)
+			{
+				return PieceFail(why, named + "'s place is within " + std::to_string(kPlaceSafeAtEveryScale) + " mm of the shape's middle along every axis: at a " +
+					"level's smallest scale the game takes it as no place at all and throws the piece from a random place");
 			}
 
 			ShapeModel shape = {};
