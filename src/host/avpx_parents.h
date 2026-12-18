@@ -84,6 +84,10 @@ namespace host
 
 	std::vector<ParentChildName> Parents_Children(OpenLevelFile *file);
 
+	// The names of the objects whose links the game keeps with the object parentId as their PARENT (the same links Parents_Children reads, by the parent's number and name:
+	// the game finds a parent the way it finds a child). Empty when it has none, or the object is not in the level. Shape Mode's Play says them: they lose their parent when it breaks
+	std::vector<std::string> Parents_ChildrenOf(OpenLevelFile *file, uint8_t const *parentId);
+
 	// The rule above for the object with that ID in the open level; *words says what it is, and why not when it can't
 	ParentChildKind Parents_ChildKind(OpenLevelFile *file, uint8_t const *childId, std::string *words);
 

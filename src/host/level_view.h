@@ -454,6 +454,10 @@ void LevelView_OrbitOf(const int32_t blockPlace[3], const int32_t blockMatrix[9]
 // BreakStart: false, with *why in plain words, when the game would do nothing (no dynamics, no block for the object, no pieces, no room for them, ...). seed starts the game's random numbers
 // (FastRandom_StartFrom), so the same seed throws the same pieces.
 bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why);
+// What the game does with the object that Play cannot show alone, in words, from the last BreakStart that began: for a TRACK OBJECT (a plain one, strategy 72, is never destroyed: BreakStart refuses it with
+// that reason; a destroyable one, strategy 80, breaks by its integrity, 1 to 20, and 0 or less dies at the first hit): its integrity, the destruct target the game would tell as it breaks (named, with its kind
+// and the request) and that Play does NOT tell it, and where its track puts it (Play breaks it where the level starts it, at the start of its track). Empty for an inanimate object
+std::string LevelView_BreakNotes();
 // One frame of it (frameTime: the game's, 65536 = a second). True while it goes on. *words says what the frame saw (pieces in the air, the explosion, why it ended)
 bool LevelView_BreakStep(int frameTime, std::string *words);
 bool LevelView_BreakOn();

@@ -166,6 +166,8 @@ namespace host
 	std::string ShapeMode_PlayStart();
 	std::string ShapeMode_PlayFrame(double seconds);
 	bool ShapeMode_Playing();
+	// The notes of a Play that ended, when they are too long for the status line (it cuts what is wider than its room): given once, then empty. The editor shows them in a window (ShapeModeWindow_OpenPlayNotes)
+	std::string ShapeMode_PlayNotesForWindow();
 
 	std::string ShapeMode_ToggleTextures();                                                       // Shape > Textures: on or off, the words
 	std::string ShapeMode_ToggleNewPieces();                                                      // the new pieces shown, or the shape again: the words

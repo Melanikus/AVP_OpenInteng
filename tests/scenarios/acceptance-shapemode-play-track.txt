@@ -1,0 +1,78 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: PLAY THE BREAK ON A TRACK OBJECT). Asked for that day, about Play refusing a track object of the mapper's: "yeah play didn't work, I would like to see for track objects,
+# track objects can break into parts in the Stock game right". On the stock level Hangar the "locker door" is a destroyable track object (strategy 80, integrity 5) that tells another block as it breaks: P breaks it
+# as the game breaks it (the game's own TrackObjectIsDamaged: MakeFragments throws its own pieces, the object is taken off the level), the pieces are counted, and when it ends the status says in words what the
+# game does that Play cannot show alone (its integrity, the destruct target it would tell, which Play does NOT tell, and where its track puts it); the level is loaded again as it was (no save asked, the object back in play).
+# RED on the editor before this change: P said "this object is not one of the game's inanimate objects (its behaviour is another kind): Play knows only those".
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Hangar.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Hangar.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit locker door 45 30 3000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode play=off
+remember-field levelchanged
+picture 1
+key P
+wait 60
+state
+expect-field-has shapemode play=on
+expect-status pieces in the air
+picture 2
+wait 60
+picture 3
+wait 100
+picture 4
+wait 6000
+state
+picture 5
+expect-field-has shapemode play=off
+expect-field-has shapemode playend=the pieces are gone
+expect-status the level is loaded again, everything as it was
+expect-status What the game would also do is in the window
+# the words are too long for the status line, so a window says them, one thing to a line
+expect-dialog Shape Mode: what the game would also do
+expect-field-has dialoglabels a track object, integrity 5
+expect-field-has dialoglabels the game tells 'sparks'
+expect-field-has dialoglabels Play does NOT tell it
+expect-field-has dialoglabels its track waits for a request
+picture 6
+click-button OK
+wait 300
+state
+expect-no-dialog
+# the editor's log holds the play and what the game would also do
+expect-log-lines 2 Shape Mode: play: shape
+expect-log-lines 1 a track object, integrity 5
+# the level is not changed and the object is in the room again: Play it a second time, it breaks again the same way
+expect-field-same levelchanged
+key P
+wait 100
+state
+expect-field-has shapemode play=on
+expect-status pieces in the air
+wait 6000
+state
+expect-field-has shapemode playend=the pieces are gone
+expect-dialog Shape Mode: what the game would also do
+click-button OK
+wait 300
+state
+expect-no-dialog
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
+expect-field inplay yes
+expect-field-same levelchanged

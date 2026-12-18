@@ -19908,6 +19908,13 @@ static int MainAsItWas(int, char **)
 			{
 				statusWords = playSaid.c_str();
 			}
+
+			std::string const playNotes = host::ShapeMode_PlayNotesForWindow();   // a Play on a track object that ended: what the game would also do, too long for the status line
+
+			if (!playNotes.empty())
+			{
+				host::ShapeModeWindow_OpenPlayNotes(playNotes);
+			}
 		}
 
 		host::ShapeMode_Frame(host::ShapeModeScreen_Is(barScreen));   // Shape Mode: the level hidden and the shape's triangles given, or the level shown again (shape_mode.h)
