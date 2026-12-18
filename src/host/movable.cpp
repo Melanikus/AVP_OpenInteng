@@ -86,6 +86,16 @@ namespace host
 		return kind == MovableKind::AvpGenerator || kind == MovableKind::BadGuy;
 	}
 
+	bool Movable_TurnShown(OpenLevelFile *file, MovableRef const &ref)
+	{
+		if (!Movable_CanRotate(ref.kind))
+		{
+			return false;
+		}
+
+		return !Movable_HeadingOnly(ref.kind) || MovableSpecial_HeadingRead(file, ref);
+	}
+
 	bool Movable_PoseInLevel(MovableKind kind)
 	{
 		KindRow const *const row = RowOf(kind);
