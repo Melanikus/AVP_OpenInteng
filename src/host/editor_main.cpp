@@ -140,6 +140,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "autoplot_closers.h"   // the auto-plot's gap closers: their switch (AutoPlotClosers=1)
 #include "autoplot_grid.h"   // the alien auto-plot's pathfinder service (the harness's probe)
 #include "autoplot_switch.h"   // the owner's "hide auto pilot": AutoPlot= read at start-up
+#include "avpx_switch.h"      // AvPx= read at start-up: with 0, the tools and looks only AvPx reads are hidden (added 2026-12-18)
 #include "autoplot_budget.h"   // the plot budget's setting, read as text (AutoPlotMostModuleLooks=)
 #include "autoplot_command.h"  // a running auto-plot's busy cursor (the window's WM_SETCURSOR)
 #include "autoplot_preview.h"  // THE PLOT'S PREVIEW: its switch (PlotPreview= read at start-up)
@@ -1701,7 +1702,7 @@ static bool MakeTheScreensPopup()
 	}
 
 	bool hasParent = false;
-	bool const canHaveAParent = CurrentCanHaveAParent(&hasParent);
+	bool const canHaveAParent = host::AvPx_Shown() && CurrentCanHaveAParent(&hasParent);   // AvPx=0 (avpx_switch.h): no Set Parent row; Shape Mode stays (stock game too)
 	bool const shapeRow = CurrentHasAShape();
 
 	if ((!canHaveAParent && !shapeRow) || popupRoom.menuCount != 1 || popupRoom.menus[0].items != popupRoom.items)
@@ -1787,6 +1788,12 @@ static bool PlacedObjectRightClick(HWND window, LPARAM lParam)
 	}
 
 	PlacementClickUse(pick);
+
+	if (!host::AvPx_Shown())
+	{
+		OpenTheScreensPopup();   // AvPx=0 (avpx_switch.h): no Set Parent list; the object made current and the screen's own pop-up opened (its Shape Mode row)
+		return true;
+	}
 
 	// the rows (shown sorted: Clear before Quick-create before Set); Clear Parent only when the object or the sound follows a parent now
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -5760,6 +5767,11 @@ bool onTextureMap = false;
 // Placement, Strategy Data with its flag views, and Texture Map. The wireframe modes draw no surfaces to see it past
 static bool EditingViewShowsSky()
 {
+	if (!host::AvPx_Shown())
+	{
+		return false;   // AvPx=0 (avpx_switch.h): the game draws its sky as it always has, in its sky rooms only
+	}
+
 	if (onTextureMap)
 	{
 		return true;
@@ -7131,7 +7143,7 @@ static void CurrentObjectTextLines(std::function<void(std::string const &)> cons
 			// Track Properties tick as it stands, written at Stop Track Edit), or why AvPx leaves out a record it has (renamed since, no track, past the 32)
 			{
 				bool const edited = trackEditing && trackEd.working && memcmp(trackEd.id, one.id, 8) == 0;
-				host::RideState const riders = edited ? host::RideState() : host::Ride_StateOf(open, one.id);
+				host::RideState const riders = (edited || !host::AvPx_Shown()) ? host::RideState() : host::Ride_StateOf(open, one.id);   // AvPx=0: no riders line (avpx_switch.h)
 
 				if (edited ? trackEd.working->ridersOffered && trackEd.working->carriesRiders : riders.carries)
 				{
@@ -9819,13 +9831,13 @@ static void PopupPicked(int32_t action)
 	}
 
 	// Set Parent (AvPx) and Clear Parent (AvPx), the pop-up's last rows (MakeTheScreensPopup): the AvPx-only notice first, the first time in this run (#161)
-	if (action == kPopupSetParent)
+	if (action == kPopupSetParent && host::AvPx_Shown())   // AvPx=0: the row is not shown, and its number does nothing (avpx_switch.h)
 	{
 		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { SetParentChoose(); });
 		return;
 	}
 
-	if (action == kPopupClearParent)
+	if (action == kPopupClearParent && host::AvPx_Shown())
 	{
 		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { ClearParentNow(); });
 		return;
@@ -11207,7 +11219,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// with a flag in view, F does the flag's Add on the picked modules, Shift+F its Remove (FUN_00525700 0x525779: the slot 0xd87a86 is F, 0xd87a5e the Shift-like slot)
 						StrategyModeCommand(shiftHeld ? strategyViewAdd + 1 : strategyViewAdd);
 					}
-					else if (wParam == 'L' && !shiftHeld && ((OnStrategyScreen() && !strategyFlagPage) || host::SkyMapScreen_Is(barScreen)))
+					else if (wParam == 'L' && !shiftHeld && host::AvPx_Shown() && ((OnStrategyScreen() && !strategyFlagPage) || host::SkyMapScreen_Is(barScreen)))   // AvPx=0: no lit look (avpx_switch.h)
 					{
 						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58), so ours is free here: the next of AvPx
 						// lighting's three looks (view_toggles.h, AVPX LIGHTING; asked 2026-12-06). Copy Strategy's collector keeps its own L above. Sky Map (2026-12-08) has no L of
@@ -18407,6 +18419,35 @@ static int MainAsItWas(int, char **)
 	host::AutoPlotClosers_Load(layoutSettingsFile);   // the gap closers' switch (autoplot_closers.h): AutoPlotClosers=1, a scored candidate, off unless asked
 	host::AutoPlot_SetShown(GetPrivateProfileIntA("Editor", "AutoPlot", 0, layoutSettingsFile) == 1);   // the owner's "hide auto pilot" (11-19): Waypoint's Auto-plot items only with AutoPlot=1 (autoplot_switch.h)
 	host::PlotPreview_SetOn(GetPrivateProfileIntA("Editor", "PlotPreview", 1, layoutSettingsFile) != 0);   // THE PLOT'S PREVIEW: on unless the ini says 0 (Frost's timing)
+	// THE AVPX SWITCH (avpx_switch.h): AvPx= read as text and judged whole; a line that is missing reads as 1 (the default text has a line break, which no ini
+	// value can hold). With 0: no Carries riders box, AvPx's look taken off after every open, and a start on Sky Map (-screen) starts on Construction
+	{
+		char avpxText[32] = "";
+		std::string avpxWhy;
+
+		GetPrivateProfileStringA("Editor", "AvPx", "\n", avpxText, sizeof(avpxText), layoutSettingsFile);
+		host::AvPx_SetShown(host::AvPx_FromText(avpxText, strcmp(avpxText, "\n") == 0, &avpxWhy));
+
+		if (!avpxWhy.empty())
+		{
+			LogString("settings: " + avpxWhy);
+		}
+
+		if (!host::AvPx_Shown())
+		{
+			LogString("settings: AvPx=0: the tools and the look only AvPx reads are hidden (Sky Map, water, rain, Set Parent, riders, the AvPx lighting); the level's AvPx data is kept as it is");
+			host::TrackEdit_UseRiders(nullptr, nullptr);
+			LevelView_SetAfterOpen(host::WaterLook_TakeTheAvPxLookOff);
+
+			if (host::SkyMapScreen_Is(barScreen))
+			{
+				LogString("settings: AvPx=0: Sky Map is AvPx only, so the editor starts on Construction");
+				barScreen = host::kIntengHub;
+				startScreen = host::kIntengHub;
+				EditorBar_SetPage(0);
+			}
+		}
+	}
 	// THE PLOT'S BUDGET (autoplot_command.h): AutoPlotMostModuleLooks= lowers or raises it, 1 to 16000000. Read as TEXT and judged whole (autoplot_budget.h): the
 	// number read straight from the ini kept a number's leading digits and wrapped past 32 bits, so 8,000,000 gave a budget of 8 (Drake's review of 6774ce25, MUST 1).
 	// One that is refused or held is said in the log now, and on the status line once the first level is open (its own words are made then, and would replace them)
