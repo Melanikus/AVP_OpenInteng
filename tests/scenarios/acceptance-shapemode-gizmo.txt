@@ -37,6 +37,7 @@ state
 expect-field-has shapemode edit=1
 expect-field-has shapemode sel=-1
 expect-status editing the 8 new pieces
+expect-status each rounded to a whole file unit, about a millimetre
 picture 1
 # a click picks a piece: it is lit, the gizmo is on it
 click-view 0.5 0.45

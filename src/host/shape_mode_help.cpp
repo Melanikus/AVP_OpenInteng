@@ -23,7 +23,7 @@ namespace host
 			{ "Apply the new pieces...", "Asks first, then writes the slicer's pieces into the level as the shape's own. It replaces any pieces or fragment type the shape had, and affects every object using that shape. On an outside shape the level remembers the pieces, so opening it again does not bring the shape file's back.", "Yes" },
 			{ "Remove the pieces...", "Asks first, then takes the shape's own pieces (or its link to a fragment type) out of the level, whether they came with the game or from an Apply. The object then breaks with no pieces. It affects every object using that shape. On an outside shape the level remembers the removal.", "Yes" },
 			{ "Put the applied pieces back", "Undoes the last Apply or Remove, while nothing else was changed since.", "Yes (undo)" },
-			{ "Edit the pieces (gizmo)", "Click a piece to pick it; arrows move its place, rings turn it (Shift snaps to 15 degrees), Esc gives up a drag. Works on the shape's own pieces and on sliced ones. Nothing is written before Apply.", "No, until Apply" },
+			{ "Edit the pieces (gizmo)", "Click a piece to pick it; arrows move its place, rings turn it (Shift snaps to 15 degrees; each turn rounds the points to whole units, about a millimetre), Esc gives up a drag. Works on the shape's own pieces and on sliced ones. Nothing is written before Apply.", "No, until Apply" },
 			{ "Delete the picked piece", "Deletes the piece you picked with the gizmo (the Delete key does the same), from the shape's own pieces or the sliced ones. Nothing is written before Apply; leaving Shape Mode without applying brings it back.", "No, until Apply" },
 		};
 	}

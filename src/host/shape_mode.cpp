@@ -1215,7 +1215,7 @@ namespace host
 
 		std::string EditWords()
 		{
-			std::string words = "Shape Mode: editing the " + std::to_string((unsigned long long)held.result.pieces.size()) + (held.fromOwnPieces ? " pieces of its own (a copy)" : " new pieces") + ": click a piece to pick it, drag an arrow to move it (its place, FRAGLOCN), a ring to turn it (a turn is baked into the piece's own points when applied), Esc gives a drag up";
+			std::string words = "Shape Mode: editing the " + std::to_string((unsigned long long)held.result.pieces.size()) + (held.fromOwnPieces ? " pieces of its own (a copy)" : " new pieces") + ": click a piece to pick it, drag an arrow to move it (its place, FRAGLOCN), a ring to turn it (a turn is baked into the piece's points, each rounded to a whole file unit, about a millimetre), Esc gives a drag up";
 
 			if (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size())
 			{
