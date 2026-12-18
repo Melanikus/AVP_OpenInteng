@@ -105,8 +105,8 @@ static void TestTheScreens()
 {
 	puts("Every screen:");
 
-	Check(kIntengScreenCount == 25, "inteng's 16 tables and 9 stand-ins are 25 screens (the 8th, Video, is our Video mode: alpha.5, video_mode_screen.h; the 9th, Sky Map, "
-		"the level's AvPx sky: sky_map_screen.h)");
+	Check(kIntengScreenCount == 26, "inteng's 16 tables and 10 stand-ins are 26 screens (the 8th, Video, is our Video mode: alpha.5, video_mode_screen.h; the 9th, Sky Map, "
+		"the level's AvPx sky: sky_map_screen.h; the 10th, Shape Mode, one shape alone and its pieces: shape_mode.h)");
 	{
 		// THE VIDEO SCREEN (ours, 11-22): screen 23, after inteng's, so screens 0 to 22 keep their numbers; its bar is only Load > Browse... and Mode > Exit, and the hub's
 		// Mode > Video (ours, after Hierarchy) goes to it
@@ -120,10 +120,10 @@ static void TestTheScreens()
 		Check(entry != nullptr && entry->work == IntengWork::VideoModeEnter && entry->action == 0x1ff06, "and the hub has Mode > Video, ours (0x1ff06), which enters it");
 	}
 	{
-		// THE SKY MAP SCREEN (the rulings of 2026-12-08: the level's AvPx sky gets a mode of its own; sky_map_screen.h): the last, so every screen before it keeps its number;
+		// THE SKY MAP SCREEN (the rulings of 2026-12-08: the level's AvPx sky gets a mode of its own; sky_map_screen.h): the one before Shape Mode (2026-12-18), so every screen before it keeps its number;
 		// its bar is Sky, then Mode > Exit (the generator puts Mode last, as on Video): the sky window (ours, 0x734a), then Strategy Data's three Lighting looks with their own
 		// commands, so a look is the same on both
-		IntengScreen const &sky = kIntengScreens[kIntengScreenCount - 1];
+		IntengScreen const &sky = kIntengScreens[kIntengScreenCount - 2];
 		IntengMenu const *const skyMenu = sky.count == 2 ? &sky.menus[0] : nullptr;
 		// no Rain menu (taken out 2026-12-12: the rain is set on Strategy Data's Module flags only, sky_map_screen.h)
 		bool const bar = strcmp(sky.name, "Sky Map") == 0 && sky.count == 2 && strcmp(sky.menus[1].title, "Mode") == 0 && sky.menus[1].count == 1 &&
@@ -151,6 +151,19 @@ static void TestTheScreens()
 			"Strategy Data's own commands (0x7347 to 0x7349)");
 		Check(entry != nullptr && entry->work == IntengWork::SkyMapEnter && entry->action == 0x1ff08, "and the hub has Mode > Sky Map, ours (0x1ff08), which enters it");
 	}
+	{
+		// THE SHAPE MODE SCREEN (2026-12-18, shape_mode.h): the last, so every screen before it keeps its number; its bar is Shape, then Mode > Exit
+		IntengScreen const &shape = kIntengScreens[kIntengScreenCount - 1];
+		bool const bar = strcmp(shape.name, "Shape Mode") == 0 && shape.count == 2 && strcmp(shape.menus[0].title, "Shape") == 0 && shape.menus[0].count == 2 && strcmp(shape.menus[1].title, "Mode") == 0 &&
+			shape.menus[1].count == 1 && shape.menus[1].items[0].work == IntengWork::ExitMode;
+		bool const items = bar && strcmp(shape.menus[0].items[0].name, "Reset the view") == 0 && shape.menus[0].items[0].command == 0x7360 && shape.menus[0].items[0].work == IntengWork::ShapeMode &&
+			strcmp(shape.menus[0].items[1].name, "Show the pieces in place") == 0 && shape.menus[0].items[1].command == 0x7361 && shape.menus[0].items[1].work == IntengWork::ShapeMode;
+		IntengItem const *const entry = ItemNamed(0, "Shape Mode");
+
+		Check(bar, "the last screen is Shape Mode, its bar Shape and Mode > Exit, nothing else");
+		Check(items, "its Shape menu: Reset the view (0x7360) and Show the pieces in place (0x7361)");
+		Check(entry != nullptr && entry->work == IntengWork::ShapeModeEnter && entry->action == 0x1ff0b, "and the hub has Mode > Shape Mode, ours (0x1ff0b), which enters it");
+	}
 	Check(strcmp(kIntengScreens[kIntengHub].name, "Construction") == 0 && strcmp(kIntengScreens[kIntengHub].table, "0x5ced30") == 0,
 		"the hub is Construction, inteng's table at 0x5ced30");
 
@@ -177,14 +190,16 @@ static void TestTheTablesAreInteng()
 {
 	puts("The tables are inteng's:");
 
-	const char *const hubTitles[] = { "File", "Mode", "Object", "Shape", "Miscellaneous", "Options" };
+	const char *const hubTitles[] = { "File", "Mode", "Object", "Shape", "Miscellaneous", "Options", "Fast Files" };
 	// File holds inteng's 4 and the owner's Save, second (Melanikus 2026-11-16, "Let's put a save on the hub": named, not inteng's); Options inteng's 3 and the owner's four text
 	// sizes after them (Melanikus 11-16 / Bishop 11-18: text_scale.h, named, not inteng's); Mode inteng's 11 and the owner's Video after Hierarchy (11-22, video_mode_screen.h)
 	// and Sky Map after Video (2026-12-08, sky_map_screen.h)
 	// and the owner's Export map... after Save (2026-11-27, export_map.h)
-	size_t const hubCounts[] = { 6, 13, 10, 3, 4, 7 };
+	// and Shape Mode after Sky Map (2026-12-18, shape_mode.h)
+	// and the Fast Files menu after Options (2026-12-18, fast_files.h): Unpack Textures (this level) and (All maps)
+	size_t const hubCounts[] = { 6, 14, 10, 3, 4, 7, 2 };
 
-	Check(MenusAre(0, hubTitles, hubCounts, 6), "construction's bar is inteng's with our Save and Export map: File 6 (Quit, Save, Export map, Write C, Write Asc, Write Asc doors closed), Mode 13 (inteng's 11, Video and Sky Map), Object 10, Shape 3, Miscellaneous 4, Options 7 (its 3, then Text size 1, 1.25, 1.5, 2) (a cascade's item and its rows each one)");
+	Check(MenusAre(0, hubTitles, hubCounts, 7), "construction's bar is inteng's with our Save and Export map and Fast Files: File 6 (Quit, Save, Export map, Write C, Write Asc, Write Asc doors closed), Mode 14 (inteng's 11, Video, Sky Map and Shape Mode), Object 10, Shape 3, Miscellaneous 4, Options 7 (its 3, then Text size 1, 1.25, 1.5, 2) (a cascade's item and its rows each one)");
 
 	IntengMenu const *const file = &kIntengScreens[0].menus[0];
 
@@ -192,12 +207,12 @@ static void TestTheTablesAreInteng()
 		file->items[1].command == 0 && strcmp(file->items[3].name, "Write C File") == 0, "the hub's Save is second, after Quit, does Object Placement's Save (SaveCopy), and has no inteng command");
 	Check(file && file->count == 6 && strcmp(file->items[2].name, "Export map...") == 0 && file->items[2].work == IntengWork::ExportMap && file->items[2].command == 0 &&
 		(file->items[2].action & 0xffff) >= 0xff00, "the hub's Export map... is third, under Save, ours (its number past inteng's records, no inteng command), and exports the map");
-	Check(kIntengScreens[0].menus[1].count == 13 && strcmp(kIntengScreens[0].menus[1].items[10].name, "Strategy Data") == 0 && kIntengScreens[0].menus[1].items[10].level == 1 &&
-	      strcmp(kIntengScreens[0].menus[1].items[11].name, "Normal") == 0 && kIntengScreens[0].menus[1].items[11].level == 2 &&
-	      strcmp(kIntengScreens[0].menus[1].items[12].name, "No Textures") == 0 && kIntengScreens[0].menus[1].items[12].level == 2,
+	Check(kIntengScreens[0].menus[1].count == 14 && strcmp(kIntengScreens[0].menus[1].items[11].name, "Strategy Data") == 0 && kIntengScreens[0].menus[1].items[11].level == 1 &&
+	      strcmp(kIntengScreens[0].menus[1].items[12].name, "Normal") == 0 && kIntengScreens[0].menus[1].items[12].level == 2 &&
+	      strcmp(kIntengScreens[0].menus[1].items[13].name, "No Textures") == 0 && kIntengScreens[0].menus[1].items[13].level == 2,
 		"a CASCADE (BAR-10, inteng's kind 1 with kind-2 records): Mode's Strategy Data is level 1, its Normal and No Textures level 2 right after it, each with its own words");
-	Check(kIntengScreens[0].menus[1].items[11].work == IntengWork::ToScreen && kIntengScreens[0].menus[1].items[12].work == IntengWork::ToScreenNoTextures &&
-	      kIntengScreens[0].menus[1].items[10].work == IntengWork::None,
+	Check(kIntengScreens[0].menus[1].items[12].work == IntengWork::ToScreen && kIntengScreens[0].menus[1].items[13].work == IntengWork::ToScreenNoTextures &&
+	      kIntengScreens[0].menus[1].items[11].work == IntengWork::None,
 		"its rows do what they did (Strategy Data's screen, with and without textures); the cascade's own item does nothing (BAR-12)");
 
 	// the owner's Water Options (AvPx) is a menu of its own after inteng's five (2026-12-01, "Put it in Water Options too"; make-inteng-menus.js newMenu)
