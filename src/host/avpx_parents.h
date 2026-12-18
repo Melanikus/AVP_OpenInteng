@@ -17,12 +17,19 @@
 // object's turn and a track's are both QuatToMat's matrix of the quaternion), each checked the game's way before it is written. An unturned parent needs
 // none of it: the offset is the two places' difference, and the child's turn is its own, exactly.
 //
-// WHAT CAN FOLLOW, in step with the game's follow pass (avpx_parent.cpp KindOf: a video screen, an inanimate object, a placed light, a placed sound):
-//   - a video screen, a pick-up (weapon, ammo, medikit, armour, key, IR goggles, data tape, motion tracker upgrade, pheromone pod, predator field charge) and a
-//     placed light (an object with a PLOBJLIT);
-//   - NOT YET IN AVPX (said so): props (a static or furniture simple object), NPCs, and every other kind;
-//   - NEVER: a module, a volume, a message, a generator (each can't move as a bolted object), and a track object (one level only: a carrying track can't
-//     itself be carried).
+// WHAT CAN FOLLOW, in step with the game's follow pass (avpx_parent.cpp KindOf: a video screen, an inanimate object, a placed light, a placed sound, a
+// small track object):
+//   - a video screen, a pick-up (weapon, ammo, medikit, armour, key, IR goggles, data tape, motion tracker upgrade, pheromone pod, predator field charge), a
+//     prop (a static or furniture simple object, any other placed object, and a placed object with no strategy), a placed light (an object with a PLOBJLIT)
+//     and a placed sound;
+//   - a TRACK OBJECT (strategy 72 or 80), one that carries riders too: it keeps moving along its own track (the game: avpx_parent_track.h). A link's stored
+//     place and turn for it are written as for any child and are not read: its own track says where it is. A chain is allowed (asked for on 2026-12-17: "Allow
+//     chains"): a track object that follows another may carry riders of its own, judged by the game's own ParentChainsWhy (no loop, at most
+//     AvPxRules::kParentMostDepth links in a chain);
+//   - a SWITCH that moves on its own track (strategy 52, 61 or 66 with a track; asked for on 2026-12-17: "Moving switch, own track"): the same, and it stays
+//     usable while carried;
+//   - NEVER (said so; asked for on 2026-12-17: doors, lifts, platform lifts, modules, consoles, teleports and generators; the port adds, and it was
+//     confirmed: fans, hierarchies, enemies and autoguns, trigger volumes, messages, the Area switch and a switch with no track of its own).
 // A PLACED SOUND follows too (the game's Kind::Sound: only its place moves, and its playing sound's): a special object, named in its link by its name alone
 // (kParentChildIsASound), as the game finds it (projload.cpp SoundWithName, the first of the level's sounds with that name). Refused: a sound naming no
 // sound file (the game makes none of it), and a name two of the level's sounds share (the game would carry only the first).
@@ -33,6 +40,8 @@
 #include <string>
 #include <vector>
 
+#include "avpx_parent_kind.h"   // ParentChildKind, ParentChildFacts, Parents_ChildKindOf: the rule on what follows
+
 class OpenLevelFile;
 
 namespace host
@@ -41,26 +50,6 @@ namespace host
 	// alone places, as the level starts, at the place and turn its link keeps (its own world place, the place it stands in the editor). A save keeps the file's
 	// copy of it in the storage cube (avpx_cage.h), so Steam's AvP never draws it. A Predator weapon pick-up (Parents_IsPredatorPickup) always has a link:
 	// parent none, or a track object
-
-	enum class ParentChildKind
-	{
-		Follows,   // the game follows it
-		NotYet,    // not yet in AvPx
-		Never,     // it can't take a parent
-	};
-
-	// What the editor knows of a placed object, for the rule above
-	struct ParentChildFacts
-	{
-		bool placed = false;         // OBJHEAD1's placed-object flag
-		bool module = false;         // OBJHEAD1's module flag
-		int32_t strategyKind = -1;   // its AVPSTRAT's kind (strategy_fields.cpp); -1 for none
-		int32_t simpleType = -1;     // a simple object's Type (simple_object_edit.cpp); -1 when it isn't one
-		bool placedLight = false;    // it holds a PLOBJLIT
-	};
-
-	// The rule, with the words for the status line (what the object is, and why it can't when it can't)
-	ParentChildKind Parents_ChildKindOf(ParentChildFacts const &facts, std::string *words);
 
 	// Whether a pose's turn (the game's 16.16 matrix, mat11 .. mat33) is a turn at all: false when it is the identity, give or take 8 / 65536 in each number
 	bool Parents_IsTurned(int32_t const matrix[9]);
