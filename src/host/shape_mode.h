@@ -9,7 +9,7 @@
 //
 // THE ENTRY: two ways.
 //   - The hub's Mode > Shape Mode (ours, after Sky Map; IntengWork::ShapeModeEnter). With nothing chosen the screen is empty and says how to choose one.
-//   - Object Placement's right-click pop-up, last row "Shape Mode (AvPx)...": with a placed object selected, its shape is taken (ShapeMode_Take) and the screen shown;
+//   - Object Placement's right-click pop-up, last row "Shape Mode": with a placed object selected, its shape is taken (ShapeMode_Take) and the screen shown;
 //     its Mode > Exit goes back to Object Placement. A placed object that "may break" is any placed object, and the screen SAYS whether the game would break it
 //     (its strategy's integrity, the rule of pvisible.cpp: 20 or less breaks) instead of hiding the row from the ones that don't: a mapper can want to fix that.
 //
@@ -67,6 +67,13 @@ namespace host
 	inline bool ShapeModeScreen_Is(size_t screen)
 	{
 		return screen < kIntengScreenCount && screen == ShapeModeScreen_Number();
+	}
+
+	// THE KEYS THE SCREEN OWNS: A and Z (the camera nearer and farther) and P (Play, step 3). Every other key does nothing here (editor_main.cpp): the level behind is hidden, and its
+	// keys (Delete, the zoom, the fly keys, the camera slots, Object Placement's) are not this screen's to press
+	inline bool ShapeMode_OwnsKey(int key)
+	{
+		return key == 'A' || key == 'Z' || key == 'P';
 	}
 
 	// Takes the shape of the placed object whose 8-byte ID is id (the level's own bytes, through the edit store, so an earlier edit is seen) and holds it for the screen,

@@ -16,7 +16,7 @@ expect-status Picked: object
 click-view 0.1 0.12 right
 wait 500
 state
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 6
 wait 800
 state

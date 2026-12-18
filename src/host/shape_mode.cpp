@@ -578,7 +578,7 @@ namespace host
 	{
 		if (!held.has)
 		{
-			return "Shape Mode: no shape yet; in Object Placement, select a placed object and right-click, Shape Mode (AvPx)";
+			return "Shape Mode: no shape yet; in Object Placement, select a placed object and right-click, Shape Mode";
 		}
 
 		std::string words = "Shape Mode: " + std::to_string((unsigned long long)held.shape.polygons.size()) + " polygons";
@@ -693,7 +693,7 @@ namespace host
 
 		if (!held.has)
 		{
-			*why = "no shape is taken: in Object Placement, select a placed object and right-click, Shape Mode (AvPx)";
+			*why = "no shape is taken: in Object Placement, select a placed object and right-click, Shape Mode";
 			return false;
 		}
 

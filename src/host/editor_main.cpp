@@ -1604,7 +1604,7 @@ static void TheObjectsShown(std::vector<host::LevelObject> *rows)
 // ClearParentNow), the AvPx-only notice first (#161). They are added at the END, so no row of the pop-up changes its place.
 static int32_t const kPopupSetParent = 0x7c000001;     // above every command of the editor's table, below Sky Map's pop-up rows (kSkyPopupFirst, 0x7d000000) and the groups (kEditorPopupGroupBase)
 static int32_t const kPopupClearParent = 0x7c000002;
-static int32_t const kPopupShapeMode = 0x7c000003;    // Shape Mode (AvPx)...: the pop-up's row for the selected placed object's shape (shape_mode.h)
+static int32_t const kPopupShapeMode = 0x7c000003;    // Shape Mode: the pop-up's row for the selected placed object's shape (shape_mode.h)
 static std::string shapeModeWords;                    // the status line's words for Shape Mode, kept here so the line never points into a temporary
 
 // True when the current one is a placed object or a placed sound on Object Placement, and *hasParent says whether it follows a parent now
@@ -1644,7 +1644,7 @@ static bool CurrentCanHaveAParent(bool *hasParent)
 	return true;
 }
 
-// True when the current one is a placed object (not a sound) on Object Placement: the pop-up's Shape Mode (AvPx)... row is for it (shape_mode.h)
+// True when the current one is a placed object (not a sound) on Object Placement: the pop-up's Shape Mode row is for it (shape_mode.h)
 static bool CurrentHasAShape()
 {
 	if (!OnObjectPlacement() || host::ShapeModeScreen_Number() >= host::kIntengScreenCount)
@@ -1663,7 +1663,7 @@ static bool CurrentHasAShape()
 	return host::Selection_Get().kind == host::SelectedKind::Object;
 }
 
-// The pop-up's Shape Mode (AvPx)...: the selected placed object's shape taken and the Shape Mode screen shown; its Exit goes back to Object Placement. Nothing is written
+// The pop-up's Shape Mode: the selected placed object's shape taken and the Shape Mode screen shown; its Exit goes back to Object Placement. Nothing is written
 static void EnterShapeModeFromPlacement()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -1720,7 +1720,7 @@ static bool MakeTheScreensPopup()
 	ui::MenuItem const setParent = { "Set Parent (AvPx)...", nullptr, kPopupSetParent, nullptr, -1 };
 	ui::MenuItem const clearParent = { "Clear Parent (AvPx)", nullptr, kPopupClearParent, nullptr, -1 };
 
-	ui::MenuItem const shapeMode = { "Shape Mode (AvPx)...", nullptr, kPopupShapeMode, nullptr, -1 };
+	ui::MenuItem const shapeMode = { "Shape Mode", nullptr, kPopupShapeMode, nullptr, -1 };
 
 	if (canHaveAParent)
 	{
@@ -5368,8 +5368,15 @@ void ExitTheMode()
 	if (host::ShapeModeScreen_Is(barScreen))
 	{
 		bool const back = host::ShapeMode_CameFromPlacement();
+		host::Selected const was = host::Selection_Get();   // LeaveTheMode clears the selection (as every mode's Exit does): the object is selected again, so Object Placement is as it was left
 
 		LeaveTheMode("Shape Mode left, nothing was changed", false, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+
+		if (back && was.kind == host::SelectedKind::Object)
+		{
+			host::Selection_Set(was);
+		}
+
 		return;
 	}
 
@@ -6494,6 +6501,13 @@ void OnScreenChanged(size_t was, size_t now)
 	}
 
 	host::ShapeMode_ScreenChanged(was, now, theCamera);   // Shape Mode entered (the level's camera kept) or left (given back, the shape let go): shape_mode.h
+
+	if (!host::ShapeModeScreen_Is(was) && host::ShapeModeScreen_Is(now))
+	{
+		fieldsOpenedAt = 0;   // the object's field panel and the object list are put away: their fields would change the object from a screen that writes nothing
+		listOpenedAt = 0;
+		fieldsHaveKeys = false;
+	}
 
 	if (!host::ShapeModeScreen_Is(was) && host::ShapeModeScreen_Is(now) && !host::ShapeMode_Has())
 	{
@@ -10241,6 +10255,15 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		message = message == WM_SYSKEYDOWN ? WM_KEYDOWN : WM_KEYUP;
 	}
 
+	// THE SHAPE MODE SCREEN'S KEYS (shape_mode.h): with no menu, window or prompt open, a key that is not the screen's own (A, Z, P) does nothing: the level behind is hidden, and Delete, the
+	// zoom (Insert), the fly keys, the camera slots and Object Placement's keys would change it (the report of 2026-12-18: the level was reached through the mode). System keys are the menu bar's
+	if (host::ShapeModeScreen_Is(barScreen) && (message == WM_KEYDOWN || message == WM_KEYUP) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone &&
+		!host::ShapeMode_OwnsKey((int)wParam))
+	{
+		keyDown[wParam & 0xFF] = false;
+		return 0;
+	}
+
 	if (message == WM_SETCURSOR && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
 
 	if (message == WM_MOUSEMOVE || message == WM_LBUTTONDOWN || message == WM_LBUTTONUP || message == WM_RBUTTONDOWN || message == WM_RBUTTONUP)
@@ -11196,7 +11219,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			{
 				POINT const pressedAt = InThePanels(window, lParam);
 
-				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() &&
+				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() && !host::ShapeModeScreen_Is(barScreen) &&
 					!popupBar.IsOpen() && !WaterPictureGrid_IsOpen() && !ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
 				{
 					host::WaterLook_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
@@ -11410,6 +11433,13 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (answer == ui::MenuAnswer::Nothing && host::VideoModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
 			{
 				host::VideoModeScreen_Press(at.x, at.y);
+				return 0;
+			}
+
+			// THE SHAPE MODE SCREEN (shape_mode.h): the level is hidden, so a press outside the panels reaches nothing of it: no pick (the module lying behind the shape was picked before this),
+			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (WM_MOUSEMOVE) and is not touched
+			if (answer == ui::MenuAnswer::Nothing && host::ShapeModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
+			{
 				return 0;
 			}
 

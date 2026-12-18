@@ -29,7 +29,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 picture 2
 click-popup 5
 wait 500
@@ -47,7 +47,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
 picture 4
 click-popup 6
 wait 800
@@ -59,7 +59,7 @@ picture 5
 click-view 0.1 0.12 right
 wait 500
 state
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 key Esc
 wait 300
 expect-field-empty popup
