@@ -55,6 +55,12 @@ STAND_IN(EntryPoint)
 STAND_IN(Waypoint)
 STAND_IN(TrackEnd)
 
+// movable.cpp's Movable_TurnShown asks this of an AVP generator and a bad guy (movable_special.cpp reads the level for it)
+bool host::MovableSpecial_HeadingRead(OpenLevelFile *, MovableRef const &)
+{
+	return true;
+}
+
 static host::MovableRef Ref(host::MovableKind kind)
 {
 	host::MovableRef ref;

@@ -7,6 +7,8 @@
 //
 // THE HEADING (added 2026-12-17 for issue #171): an AVP generator's and a bad guy's turn is their AVPGENER heading; every heading's matrix and the heading read back from
 // it are checked against the game's own CreateEulerMatrix, TransposeMatrixCH and MatrixToEuler (maths.cpp, linked with tests/game_maths_stand_ins.cpp).
+// Since 2026-12-18 only where the game reads it (a bad guy by its type, a generator that is a multiplayer start: office.rif's first one is); the others keep their heading
+// as it is and a turn given is not used, which the first generator of the three other levels and Hangar's queen check.
 //
 // HOW IT RUNS: tests/host_movable_special_test.args builds it; host_movable_special_test <level file> [...]. A non-zero result means a check failed.
 
@@ -197,6 +199,11 @@ static void TestKind(OpenLevelFile *file, KindCase const &kc, std::string const 
 		return;
 	}
 
+	// whether the game reads this one's heading (movable_special.cpp): a bad guy of type 1 an alien, 4 a xenoborg, 5 a predalien, 7 a marine, 8 a praetorian or 9 a sentry
+	// gun (object_setup.cpp's switch), a generator with AVPGENFLAG_MULTIPLAYERSTART (0x40000000, avp_chunk.hpp)
+	bool const headingKind = kc.special == SpecialKind::Generator || kc.special == SpecialKind::BadGuy;
+	bool const headingRead = (kc.special == SpecialKind::Generator && (before.flags & 0x40000000u) != 0) || (kc.special == SpecialKind::BadGuy &&
+		(before.type == 1 || before.type == 4 || before.type == 5 || before.type == 7 || before.type == 8 || before.type == 9));
 	MovablePose got;
 
 	Check(MovableSpecial_Get(file, RefOf(kc.movable, 0), &got) == MovableResult::Done && memcmp(got.place, before.place, sizeof(got.place)) == 0,
@@ -244,7 +251,16 @@ static void TestKind(OpenLevelFile *file, KindCase const &kc, std::string const 
 	Check(SpecialObjects_Read(file, &after) == SpecialResult::Done && after.size() == all.size() && FindOne(after, kc.special, 0, &now) && SameButPose(now, before),
 		what + ": every other field is kept");
 
-	if (kc.turns)
+	if (headingKind && !headingRead)
+	{
+		int32_t keptMatrix[9];
+		float keptTurn[4];
+
+		Movable_MatrixOfHeading(before.heading, keptMatrix);
+		Movable_TurnOfMatrix(keptMatrix, keptTurn);
+		Check(SameTurn(back.turn, keptTurn, 1e-6), what + ": read back: its heading's turn as before, the turn given not used");
+	}
+	else if (kc.turns)
 	{
 		Check(SameTurn(back.turn, moved.turn, 1e-3), what + ": read back: the new turn");
 	}
@@ -274,11 +290,16 @@ static void TestKind(OpenLevelFile *file, KindCase const &kc, std::string const 
 		Check(SameTurn(now.turn, moved.turn, 1e-6), what + ": the PARGENDA holds the turn as it was given");
 	}
 
-	if (kc.special == SpecialKind::Generator || kc.special == SpecialKind::BadGuy)
+	if (headingKind && headingRead)
 	{
 		// a quarter turn about y faces +x, as the player start's matrix above: the game's heading for that is 1024 (CreateEulerMatrix of (0, 1024, 0) turned round has
 		// the third row (1, 0, 0): the checks after the levels hold every heading to the game's own sums)
 		Check(now.heading == 1024, what + ": the AVPGENER holds the turn as the heading 1024 (" + std::to_string(now.heading) + ")");
+	}
+	else if (headingKind)
+	{
+		Check(now.heading == before.heading, what + ": the game doesn't read its heading (type " + std::to_string(before.type) + ", flags " + std::to_string(before.flags) +
+			"): kept as it was, " + std::to_string(before.heading) + " (" + std::to_string(now.heading) + ")");
 	}
 
 	// the others of every kind did not move
