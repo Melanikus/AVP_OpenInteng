@@ -12,12 +12,15 @@
 // - a particle generator's PARGENDA holds it the same way, and the game reads both alike, x y z negated, then QuatToMat (object_setup.cpp:3992-3998 and 899-905). As it is.
 // - a player start's AVPSTART holds a 3 x 3 of 16.16 numbers, row by row (mat11 mat12 mat13 mat21 ...), which the game takes as the player's matrix as it is
 //   (projload.cpp:170-178, player.cpp:341), turned to and from a turn by movable_matrix.h (the editor's own pairing; the light's adapter uses the same).
-// - an AVP generator's and a bad guy's AVPGENER holds a heading alone (the turn about the vertical axis, 0 to 4095), which the game reads for a sentry gun, an alien, a marine, a
-//   xenoborg and a generator that is a multiplayer start (object_setup.cpp:3141, 2651, 2726, 3203, 3562). It is given as the turn of the matrix the game makes of it, and a turn
-//   given is written as its heading (movable_matrix.h Movable_MatrixOfHeading, Movable_HeadingOfMatrix): the gizmo turns them about the vertical axis only (movable.h
-//   Movable_HeadingOnly). A turn the same way as the heading already says leaves the file's own number as it is (one past 4095, say, that the game reads & 4095); one
-//   facing straight up or down is refused (TurnRefused), with nothing written. Before 2026-12-17 (issue #171, "bad guys can't be rotated, which is important for sentry
-//   guns") their heading was kept as it was and they couldn't be turned.
+// - an AVP generator's and a bad guy's AVPGENER holds a heading alone (the turn about the vertical axis, 0 to 4095), which the game reads for a sentry gun, an alien (with the
+//   predalien and the praetorian), a marine, a xenoborg and a generator that is a multiplayer start (object_setup.cpp:3141, 2651, 2726, 3203, 3562). It is given as the turn of
+//   the matrix the game makes of it, and a turn given is written as its heading (movable_matrix.h Movable_MatrixOfHeading, Movable_HeadingOfMatrix): the gizmo turns them about
+//   the vertical axis only (movable.h Movable_HeadingOnly). A turn the same way as the heading already says leaves the file's own number as it is (one past 4095, say, that the
+//   game reads & 4095); one facing straight up or down is refused (TurnRefused), with nothing written. Before 2026-12-17 their heading was kept as it was and they couldn't be
+//   turned (issue #171, asked for on 2026-12-17: "Also bad guys can't be rotated, which is important for sentry guns").
+//   The game never reads it for a predator, a facehugger or a queen (object_setup.cpp add_predator, add_hugger, add_queen), nor for a generator that is not a multiplayer
+//   start (what it makes starts facing the same way whatever it holds: CreateAlienDynamic, bh_alien.cpp:450-455). Those keep their heading as it is, a turn given is not
+//   used, and the gizmo shows them no ring (MovableSpecial_HeadingRead; decided on 2026-12-18: a ring only where the game reads the heading).
 // - the sound holds none: the identity is given, and a turn given is not used.
 
 #include "movable.h"
@@ -33,6 +36,30 @@ namespace host
 {
 	namespace
 	{
+		// AVPGENFLAG_MULTIPLAYERSTART (avp_chunk.hpp): a generator with it is where a player starts a multiplayer game, facing its heading
+		uint32_t const kMultiplayerStart = 0x40000000u;
+
+		// Whether the game reads this AVPGENER's heading (the list at the top). A bad guy by its type, the number the game's object_setup.cpp switches on: 1 an alien, 4 a
+		// xenoborg, 5 a predalien, 7 a marine, 8 a praetorian, 9 a sentry gun (2 a predator, 3 a facehugger, 6 a queen and any other number: no)
+		bool GameReadsTheHeading(SpecialObject const &object)
+		{
+			if (object.kind == SpecialKind::Generator)
+			{
+				return (object.flags & kMultiplayerStart) != 0;
+			}
+
+			if (object.kind != SpecialKind::BadGuy)
+			{
+				return false;
+			}
+
+			switch (object.type)
+			{
+				case 1: case 4: case 5: case 7: case 8: case 9: return true;
+				default: return false;
+			}
+		}
+
 		bool SpecialKindOf(MovableKind kind, SpecialKind *out)
 		{
 			switch (kind)
@@ -141,7 +168,7 @@ namespace host
 		{
 			memcpy(object.turn, pose.turn, sizeof(object.turn));
 		}
-		else if (object.kind == SpecialKind::Generator || object.kind == SpecialKind::BadGuy)
+		else if (GameReadsTheHeading(object))   // the others keep theirs: the turn given is not used
 		{
 			int32_t matrix[9];
 			int32_t heading = 0;
@@ -166,5 +193,12 @@ namespace host
 			case SpecialResult::NotFound: case SpecialResult::NoEnvironment: return MovableResult::NoSuchThing;
 			default: return MovableResult::WriterRefused;
 		}
+	}
+
+	bool MovableSpecial_HeadingRead(OpenLevelFile *file, MovableRef const &ref)
+	{
+		SpecialObject object;
+
+		return Find(file, ref, &object) == MovableResult::Done && GameReadsTheHeading(object);
 	}
 }

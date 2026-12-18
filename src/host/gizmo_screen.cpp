@@ -84,6 +84,18 @@ namespace
 		return screen != nullptr && (strcmp(screen, "Object Placement") == 0 || SourceOf(screen) != nullptr);
 	}
 
+	// The rings the gizmo shows for the thing: none where its turn isn't shown (Movable_TurnShown: a kind with no turn, and an AVP generator or a bad guy whose heading the
+	// game doesn't read, issue #171), the y ring alone for a heading (Movable_HeadingOnly: the turn about the vertical axis, y down in the game's world), else all three
+	host::GizmoRings RingsOf(OpenLevelFile *open, host::MovableRef const &thing)
+	{
+		if (!host::Movable_TurnShown(open, thing))
+		{
+			return host::GizmoRings::None;
+		}
+
+		return host::Movable_HeadingOnly(thing.kind) ? host::GizmoRings::YOnly : host::GizmoRings::All;
+	}
+
 	// what the last frame drew: the drags and the hits use exactly that
 	bool shown = false;
 	host::PickCamera camera = {};
@@ -91,7 +103,7 @@ namespace
 	host::MovableRef ref;
 	host::MovablePose pose;
 	int32_t matrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
-	host::GizmoRings rings = host::GizmoRings::None;   // the rings shown for the thing's kind (Movable_CanRotate, Movable_HeadingOnly)
+	host::GizmoRings rings = host::GizmoRings::None;   // the rings shown for the thing (Movable_TurnShown, Movable_HeadingOnly)
 	host::GizmoHandle hover = host::GizmoHandle::None;
 	int32_t pointerX = -1, pointerY = -1;
 	bool pointerMoved = false;           // the pointer moved since the last frame (GizmoScreen_Pointer)
@@ -105,6 +117,7 @@ namespace
 	host::MovableRef readUsed;        // the one that read
 	bool readDone = false;
 	host::MovablePose readPose;
+	host::GizmoRings readRings = host::GizmoRings::None;   // the rings for the one that read (RingsOf), found with the read: a bad guy's need the level read again
 
 	// Frame's last arguments, for AfterEyes (the same frame made again with its own camera), and the arrow's worst measured error in the last 2 seconds (gizmolag)
 	int32_t frameWidth = 0, frameHeight = 0;
@@ -518,6 +531,7 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 			readScreenRef = fromScreen;
 			readDone = (SourceFirst(screen) ? host::Movable_GetFirst(open, fromScreen, fromSelection, &readUsed, &readPose) :
 				host::Movable_GetFirst(open, fromSelection, fromScreen, &readUsed, &readPose)) == host::MovableResult::Done;
+			readRings = readDone ? RingsOf(open, readUsed) : host::GizmoRings::None;
 		}
 
 		selected = readUsed;
@@ -528,8 +542,11 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 	if (shown)
 	{
 		ref = selected;
-		// an AVP generator and a bad guy turn about the vertical axis alone: their AVPGENER keeps a heading (issue #171)
-		rings = !host::Movable_CanRotate(ref.kind) ? host::GizmoRings::None : host::Movable_HeadingOnly(ref.kind) ? host::GizmoRings::YOnly : host::GizmoRings::All;
+		if (!dragging)
+		{
+			rings = readRings;   // a drag keeps the rings it was pressed on
+		}
+
 		LevelView_MatrixOfTurn(pose.turn, matrix);
 		int32_t worldPlace[3];
 
