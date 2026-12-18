@@ -892,7 +892,12 @@ namespace host
 		*words = "Shape Mode: " + std::to_string((unsigned long long)made.pieces.size()) + " pieces, seed " + std::to_string((unsigned long long)settings.seed) + ", " + std::to_string((unsigned long long)made.cutLines.size()) +
 			" cut lines (yellow on the shape)";
 
-		if (made.openShell)
+		if (made.openShell && settings.closeCuts && settings.capOpenShapes && !settings.solidIsTheHull)
+		{
+			*words += "; the shape has an open edge: " + std::to_string((long long)(made.openShapeCuts - made.openShapeCutsLeftOpen)) + " of its " +
+				std::to_string((long long)made.openShapeCuts) + " cuts closed where it has material (" + std::to_string((long long)made.capPolygons) + " cap polygons)";
+		}
+		else if (made.openShell)
 		{
 			*words += "; the shape has an open edge, so the cuts are not closed with caps";
 		}

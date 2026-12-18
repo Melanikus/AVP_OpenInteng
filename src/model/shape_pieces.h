@@ -85,6 +85,8 @@ namespace model
 		bool solidIsTheHull = false;  // the auto-frag spec's "rock" style (3.8), for an open or hollow shape: its convex hull is the solid that is cut,
 		                              // and each piece is the shape's own polygons in its cell, the hull's faces where the shape has a hole, and
 		                              // its cut faces (SliceShape says how)
+		bool capOpenShapes = false;   // with closeCuts: a cut of an open shape is closed too, where the shape has material (shape_slicer.h, CutMesh,
+		                              // says how); off, an open shape's cuts stay open, as before. solidIsTheHull wins when both are on
 	};
 
 	// One piece: its mesh about its own centre, and where that centre is in the parent shape's space (its FRAGLOCN).
@@ -111,6 +113,8 @@ namespace model
 		int capPolygonsAsCut = 0;     // the caps the cuts made, before they were joined (joinCaps), in all the pieces
 		int capPolygons = 0;          // the caps the pieces hold
 		bool openShell = false;       // the shape had an edge with only one polygon (or more than two): no cut was closed (but with solidIsTheHull)
+		int openShapeCuts = 0;        // with capOpenShapes: the cuts that went through an open part's polygons
+		int openShapeCutsLeftOpen = 0;// of them, the ones left open, all or in part (the warning says where and why)
 		double hullDip = 0;           // with solidIsTheHull: how far the hull stands out past the shape's surface where it dips in (mm), so how
 		                              // far the pieces' cut faces may stand out past it there (shape_hull.h, ShapeHullGap)
 		int64_t work = 0;             // the steps of work the slice took (shape_slicer.h, kMostSlicerWork, the most it may take)

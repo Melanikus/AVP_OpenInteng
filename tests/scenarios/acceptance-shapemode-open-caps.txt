@@ -1,0 +1,81 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: the slicer closes an OPEN shape's cuts; asked for that day: "Also can we make a slice of the algorithm that caps the cuts?", after slicing bunky0
+# in the mapper's own level). bunky0 (a copy of the mapper's Stranded level, from the backup taken before the mapper's Apply) is a bunker open at its floor: 394 triangles, walls about 78 mm thick, parts that pass
+# through each other. Cut into 12 pieces with the slicer's tick box "Close an open shape's cuts too" off, nothing is closed and the words say so, as before; ticked, the cuts are closed
+# where the bunker has material (a wall's cut is a band, never a lid across its room), and every cut left open is counted and said. P refuses bunky0 as it did before this change, caps
+# or not: its behaviour is not the game's inanimate object, the only kind Play knows; the level is not changed (Play on capped pieces is acceptance-shapemode-open-caps-play, on an
+# inanimate open shape). Apply writes the capped pieces as the shape's own 12 pieces. RED on the editor before this change: the slicer window has no such box (its second tick box is the hull's), and the
+# words never say a cut was closed.
+level C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-capcuts-level/Stranded.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/dietrich-capcuts-level/Stranded.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit bunky0 45 30 14000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode polygons=394
+remember-field levelchanged
+# the box off: as before, the open shape's cuts are not closed
+click-bar Shape > Slice the shape...
+wait 600
+type 12
+click-button Slice
+wait 1500
+state
+expect-dialog Shape Mode: slice the shape
+expect-field-has shapemode sliced=12
+expect-field-has shapemode openshell=1
+expect-status the cuts are not closed with caps
+picture 1
+# the box ticked (the second tick box): the cuts closed where the bunker has material; the ones left open counted, with why
+click-check 2
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode sliced=12
+expect-status cuts closed where it has material
+expect-status cuts through the open shape were left open, all or in part
+picture 2
+click-button Close
+wait 400
+click-bar Shape > Show the new pieces
+wait 500
+state
+expect-field-has shapemode showing=newpieces
+picture 3
+click-bar Shape > Textures
+wait 500
+picture 4
+click-bar Shape > Textures
+wait 300
+# P: bunky0 is not one of the game's inanimate objects, so Play says so, as it did before this change; the level is as it was
+key P
+wait 1500
+state
+expect-field-has shapemode play=off
+expect-status not one of the game's inanimate objects
+expect-status the level is loaded as it was
+expect-field-same levelchanged
+picture 5
+# Apply: the capped pieces become the shape's own 12
+click-bar Shape > Apply the new pieces...
+wait 500
+state
+expect-dialog Shape Mode: apply the new pieces
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=12
+expect-field levelchanged 1
+picture 6

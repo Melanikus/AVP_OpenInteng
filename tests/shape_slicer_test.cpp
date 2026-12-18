@@ -38,6 +38,11 @@
 //     cut of it was passed over before, and the words said "not thick"); a slab of 43 by 43 quads (3,870 polygons) at 100 pieces with its hull
 //     as the solid is refused in words, with no pieces, its work past the bound; the same slab at 8 pieces, the same style, is made within it
 //     (the control: the refusal is the bound's); a slab of 10 by 10 quads at 8 pieces takes under a hundredth of it.
+// 15. an open shape's cuts closed (capOpenShapes): a hut 50 mm thick, open at its floor, cut across has its walls' and roof's band capped
+//     (145,000 mm2 a side, facing out of each part) and nothing across its room; off, no cap as before; a room of walls with no thickness facing
+//     in has nothing to fill and is said open; a crate with no bottom is closed straight across its floor; the hut cut level (a band with a
+//     hole) and two panes through each other are left open and said; the whole slicer caps only where the hut has material, the same bytes
+//     twice, every cut left open said; a closed box gives the same bytes with the choice on as off.
 
 #include <math.h>
 #include <stdio.h>
@@ -1566,6 +1571,218 @@ static void WorkBound()
 		std::to_string((long long)plainSlab.work) + " steps, under a hundredth of the bound");
 }
 
+// ----- 15. an open shape's cuts closed (capOpenShapes) -----
+
+// A box from 0 to 1000 mm along each axis with no face at y = 1000 (its floor), wound as MadeBox winds it (otherWay: facing in)
+static PieceMesh FloorlessBox(int32_t low, int32_t high, int32_t floorY, bool otherWay)
+{
+	PieceMesh box = MadeBox(low, low, low, high, floorY, high, otherWay);
+	box.polygons.erase(box.polygons.begin() + 3);   // the face at y = floorY (y1)
+	return box;
+}
+
+// A hut: walls and a roof 50 mm thick, open at the floor (y = 1000) and with no face along the walls' bottom edges, so its shell is open there.
+// Its outside is the box 0 to 1000 facing out; its room is the box 50 to 950 along x and z, 50 to 1000 along y, facing in.
+static PieceMesh Hut()
+{
+	PieceMesh hut = FloorlessBox(0, 1000, 1000, false);
+	PieceMesh const room = FloorlessBox(50, 950, 1000, true);
+	int32_t const first = (int32_t)hut.points.size();
+	hut.points.insert(hut.points.end(), room.points.begin(), room.points.end());
+
+	for (PiecePolygon polygon : room.polygons)
+	{
+		for (int k = 0; k < polygon.cornerCount; k++)
+		{
+			polygon.corners[k].point += first;
+		}
+
+		hut.polygons.push_back(polygon);
+	}
+
+	return hut;
+}
+
+// The caps' area (each polygon as a fan from its first corner), and whether every cap faces along way (the right hand's normal, dotted with it)
+static double CapArea(PieceMesh const &mesh, double const way[3], bool *allFacing, int *caps)
+{
+	double area = 0;
+	*allFacing = true;
+	*caps = 0;
+
+	for (PiecePolygon const &polygon : mesh.polygons)
+	{
+		if (!polygon.fromCut)
+		{
+			continue;
+		}
+
+		(*caps)++;
+		PiecePoint const &a = mesh.points[polygon.corners[0].point];
+
+		for (int k = 1; k + 1 < polygon.cornerCount; k++)
+		{
+			PiecePoint const &b = mesh.points[polygon.corners[k].point];
+			PiecePoint const &c = mesh.points[polygon.corners[k + 1].point];
+			double const u[3] = { (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z };
+			double const v[3] = { (double)c.x - a.x, (double)c.y - a.y, (double)c.z - a.z };
+			double const n[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
+			area += 0.5 * sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+			*allFacing = *allFacing && n[0] * way[0] + n[1] * way[1] + n[2] * way[2] > 0;
+		}
+	}
+
+	return area;
+}
+
+// Whether the point (y, z) of the plane x = 500 is in a cap of the mesh, its edges too (by its triangles as fans: a point on a diagonal between two
+// of a cap's triangles is in it)
+static bool CapCovers(PieceMesh const &mesh, double y, double z)
+{
+	for (PiecePolygon const &polygon : mesh.polygons)
+	{
+		if (!polygon.fromCut)
+		{
+			continue;
+		}
+
+		for (int k = 1; k + 1 < polygon.cornerCount; k++)
+		{
+			PiecePoint const &a = mesh.points[polygon.corners[0].point];
+			PiecePoint const &b = mesh.points[polygon.corners[k].point];
+			PiecePoint const &c = mesh.points[polygon.corners[k + 1].point];
+			double const d1 = (b.y - a.y) * (z - a.z) - (b.z - a.z) * (y - a.y);
+			double const d2 = (c.y - b.y) * (z - b.z) - (c.z - b.z) * (y - b.y);
+			double const d3 = (a.y - c.y) * (z - c.z) - (a.z - c.z) * (y - c.y);
+
+			if ((d1 >= 0 && d2 >= 0 && d3 >= 0) || (d1 <= 0 && d2 <= 0 && d3 <= 0))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+static void OpenShapesCapped()
+{
+	SlicePlane const across = { 1, 0, 0, 500 };
+	double const towardBack[3] = { -1, 0, 0 }, towardFront[3] = { 1, 0, 0 };
+	PieceMesh front, back;
+	std::vector<CutLine> lines;
+	std::string why;
+	OpenCut open;
+	bool facing = false, backFacing = false;
+	int caps = 0, backCaps = 0;
+
+	// the hut cut across at x = 500: its outline is the outside's U (3 edges) and the room's U (3), each stopped at the floor; the U's ends
+	// meet across the walls' 50 mm, so the cap is a band the walls' and roof's thickness: 1000 x 1000 less the room's 900 x 950 = 145,000 mm2
+	PieceMesh const hut = Hut();
+	bool cut = CutMesh(hut, across, true, &front, &back, &lines, &why, true, &open);
+	double const area = CapArea(front, towardBack, &facing, &caps);
+	double const backArea = CapArea(back, towardFront, &backFacing, &backCaps);
+	Check(cut && !open.crossed && !open.hole && open.edges == 6 && open.edgesLeftOpen == 0, "15. the hut cut across: its 6 cut edges all closed (" +
+		std::to_string(open.edges) + " edges, " + std::to_string(open.edgesLeftOpen) + " left open)");
+	Check(fabs(area - 145000) < 0.5 && fabs(backArea - 145000) < 0.5, "15. the hut's caps are the band of its walls and roof, 145,000 mm2 on each side (" +
+		std::to_string(area) + ", " + std::to_string(backArea) + ")");
+	Check(facing && backFacing && caps > 0 && backCaps > 0, "15. the front part's caps face back (-x), the back part's face front (+x)");
+	Check(!CapCovers(front, 500, 500) && !CapCovers(back, 500, 500), "15. no cap is across the room (its middle, y 500 z 500, is open)");
+	Check(CapCovers(front, 497, 23) && CapCovers(front, 23, 509) && CapCovers(front, 991, 977), "15. the caps fill a wall (y 497 z 23), the roof (y 23 z 509), "
+		"and a wall's foot (y 991 z 977)");
+
+	// the same cut as before, the choice off: no cap (an open shape's cut stays open)
+	cut = CutMesh(hut, across, true, &front, &back, &lines, &why);
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0, "15. the choice off: the hut's cut has no cap, as before");
+
+	// a room seen only from inside (its walls face in, with no thickness): its cut has nothing behind it to fill, and is said to be open
+	PieceMesh const room = FloorlessBox(0, 1000, 1000, true);
+	open = OpenCut();
+	cut = CutMesh(room, across, true, &front, &back, &lines, &why, true, &open);
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.edges == 3 && open.edgesLeftOpen == 3, "15. a room with walls of no "
+		"thickness, facing in: no cap, its 3 cut edges said to be open (" + std::to_string(open.edgesLeftOpen) + ")");
+
+	// a crate with no bottom (its faces face out, no thickness): the U's two ends meet each other straight across the floor, and the crate is
+	// filled: 1000 x 1000
+	PieceMesh const crate = FloorlessBox(0, 1000, 1000, false);
+	open = OpenCut();
+	cut = CutMesh(crate, across, true, &front, &back, &lines, &why, true, &open);
+	double const crateArea = CapArea(front, towardBack, &facing, &caps);
+	Check(cut && fabs(crateArea - 1000000) < 0.5 && facing && open.edgesLeftOpen == 0, "15. a crate with no bottom: its cut closed straight across its "
+		"open floor, 1,000,000 mm2 (" + std::to_string(crateArea) + ")");
+
+	// the hut cut level at y = 500: the outside's 4 walls and the room's 4 are two loops, one inside the other; the band between them has a
+	// hole, which this version leaves open, and says
+	open = OpenCut();
+	cut = CutMesh(hut, SlicePlane{ 0, 1, 0, 500 }, true, &front, &back, &lines, &why, true, &open);
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.hole && open.edges == 8 && open.edgesLeftOpen == 8, "15. the hut cut "
+		"level: the band round the room has a hole, so it is left open, and said (" + std::to_string(open.edgesLeftOpen) + " of " + std::to_string(open.edges) + ")");
+
+	// two panes that pass through each other (an X seen from above): their cut edges cross, so nothing is capped, and it is said
+	PieceMesh cross;
+	cross.points = { { 0, 0, 0 }, { 1000, 0, 1000 }, { 1000, 1000, 1000 }, { 0, 1000, 0 }, { 0, 0, 1000 }, { 1000, 0, 0 }, { 1000, 1000, 0 }, { 0, 1000, 1000 } };
+	cross.polygons = { MadeQuad(0, 1, 2, 3), MadeQuad(4, 5, 6, 7) };
+	open = OpenCut();
+	cut = CutMesh(cross, SlicePlane{ 0, 1, 0, 500 }, true, &front, &back, &lines, &why, true, &open);
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.crossed && open.edges == 2 && open.edgesLeftOpen == 2, "15. two panes "
+		"through each other: their cut edges cross, no cap, said");
+
+	// the whole slicer on the hut: the same bytes twice; caps only where the hut has material (no cap's middle in the room); every cut left
+	// open is counted and said; the choice off gives no caps
+	SliceSettings settings;
+	settings.pieces = 6;
+	settings.seed = 1;
+	settings.capOpenShapes = true;
+	SliceResult const sliced = SliceShape(hut, settings);
+	SliceResult const again = SliceShape(hut, settings);
+	int capsInRoom = 0, capsOutside = 0, capsAll = 0;
+
+	for (ShapePiece const &piece : sliced.pieces)
+	{
+		for (PiecePolygon const &polygon : piece.mesh.polygons)
+		{
+			if (!polygon.fromCut)
+			{
+				continue;
+			}
+
+			capsAll++;
+			double middle[3] = { 0, 0, 0 };
+
+			for (int k = 0; k < polygon.cornerCount; k++)
+			{
+				PiecePoint const &p = piece.mesh.points[polygon.corners[k].point];
+				middle[0] += (double)(p.x + piece.place.x) / polygon.cornerCount;
+				middle[1] += (double)(p.y + piece.place.y) / polygon.cornerCount;
+				middle[2] += (double)(p.z + piece.place.z) / polygon.cornerCount;
+			}
+
+			capsInRoom += middle[0] > 51 && middle[0] < 949 && middle[1] > 51 && middle[2] > 51 && middle[2] < 949 ? 1 : 0;
+			capsOutside += middle[0] < -1 || middle[0] > 1001 || middle[1] < -1 || middle[1] > 1001 || middle[2] < -1 || middle[2] > 1001 ? 1 : 0;
+		}
+	}
+
+	bool const saysLeftOpen = sliced.warning.find("left open") != std::string::npos;
+	Check(sliced.refused.empty() && sliced.pieces.size() == 6 && sliced.openShell && sliced.openShapeCuts > 0 && capsAll > 0, "15. the slicer closes the "
+		"hut's cuts: 6 pieces, " + std::to_string(capsAll) + " caps, " + std::to_string(sliced.openShapeCuts) + " cuts through it (" + sliced.refused + ")");
+	Check(capsInRoom == 0 && capsOutside == 0, "15. no cap's middle is in the hut's room or outside it (" + std::to_string(capsInRoom) + " in the room, " +
+		std::to_string(capsOutside) + " outside)");
+	Check(SameSliceBytes(sliced, again), "15. the same settings twice give the same bytes");
+	Check((sliced.openShapeCutsLeftOpen > 0) == saysLeftOpen, "15. a cut left open is said in the words, and only then (" +
+		std::to_string(sliced.openShapeCutsLeftOpen) + " left open: " + sliced.warning + ")");
+
+	settings.capOpenShapes = false;
+	SliceResult const off = SliceShape(hut, settings);
+	Check(off.refused.empty() && off.capPolygons == 0 && off.openShapeCuts == 0, "15. the choice off: the hut's pieces have no caps, as before");
+
+	// a closed shape is cut exactly as before with the choice on: the same bytes
+	PieceMesh const box = MadeBox(0, 0, 0, 800, 400, 200, false);
+	settings.pieces = 8;
+	SliceResult const boxOff = SliceShape(box, settings);
+	settings.capOpenShapes = true;
+	Check(SameSliceBytes(boxOff, SliceShape(box, settings)), "15. a closed box gives the same bytes with the choice on as off");
+}
+
 int main()
 {
 	printf("shape_slicer_test\n");
@@ -1584,6 +1801,7 @@ int main()
 	JoinedCaps();
 	SolidIsTheHull();
 	WorkBound();
+	OpenShapesCapped();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 
 	if (checksRun == 0)
