@@ -112,13 +112,21 @@ click-button Close
 wait 400
 click-bar Shape > Textures
 wait 300
-# P: bunky0 is not one of the game's inanimate objects, so Play says so, as it did before this change; the level is as it was
+# P: bunky0 is a destroyable track object (integrity 0), so Play plays the trial (the capped pieces in the level for a look, the game's break of them, the trial taken out again); the level is as it was.
+# Before the play on track objects this said "not one of the game's inanimate objects" and played nothing. The notes of what the game would also do are in a window at the end (acceptance-shapemode-play-track-stranded)
 key P
-wait 1500
+wait 300
+state
+expect-field-has shapemode play=on
+wait 6000
 state
 expect-field-has shapemode play=off
-expect-status not one of the game's inanimate objects
-expect-status the level is loaded as it was
+expect-dialog Shape Mode: what the game would also do
+click-button OK
+wait 300
+state
+expect-no-dialog
+expect-status What the game would also do is in the window
 expect-field-same levelchanged
 picture 5
 # Apply: the capped pieces become the shape's own 12
