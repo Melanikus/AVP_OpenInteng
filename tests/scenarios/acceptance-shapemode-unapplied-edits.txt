@@ -1,0 +1,66 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: GIZMO EDITS COUNT AS "NOT APPLIED" TOO). The question before cut pieces are thrown away (acceptance-shapemode-unapplied) is asked for fresh cuts and also for the shape's OWN pieces
+# once a hand edit (a move, a turn, a delete) has been made to them; the shape's own pieces shown for editing and not touched are only a copy of what the level holds, and are left without a question. The log
+# holds a line for a piece deleted. On Sulaco_a's missile01: Edit the pieces and Exit, nothing touched: no question, no line; Edit, pick a piece, Delete, Exit: the question says 18 new pieces and that the
+# level is not changed; Leave out: out, the level unchanged, the log says so.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+# the shape's own pieces shown for editing, nothing touched: only a copy, no question
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+state
+expect-field-has shapemode sliced=19
+click-bar Mode > Exit
+wait 800
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-log-lines 0 not applied
+# again: a piece picked and deleted is a hand edit, so Exit asks
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+click-view 0.501 0.350
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+key Delete
+wait 500
+state
+expect-field-has shapemode sliced=18
+expect-log-lines 1 Shape Mode: delete a piece: shape
+click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+expect-field-has dialoglabels 18 new pieces
+picture 1
+click-button Leave_out
+wait 1200
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field-same levelchanged
+expect-log-lines 1 answer Leave out

@@ -1410,6 +1410,8 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	if (verb == "close-editor")
 	{
 		bool const quiet = w.size() > 1 && w[1] == "quiet";
+		// close-editor asks <the dialog's title> (2026-12-18, Shape Mode's question about cut pieces not applied): the close is asked a question other than "Save changes?"; the editor must show that dialog
+		std::string const expectedDialog = (w.size() > 2 && w[1] == "asks") ? Rest(line, 2) : std::string("Save changes?");
 
 		if (!s->editor.window || !s->editor.process.hProcess)
 		{
@@ -1440,10 +1442,10 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		AskState(s);
 
-		bool const asking = Field(s->last, "dialog") == "Save changes?";
+		bool const asking = Field(s->last, "dialog") == expectedDialog;
 
 		Check(asking && !quiet, asking ? label + (quiet ? " (it asks \"Save changes?\", where a quiet close was asked: the level counts as changed)" :
-			" (it asks \"Save changes?\")") :
+			" (it asks \"" + expectedDialog + "\")") :
 			label + " (the editor neither closed nor asked \"Save changes?\": " + (s->last.empty() ? std::string("no state line") : From(s->last, "scenario: ")) + ")");
 		PictureAfter(s, line);
 		return true;
@@ -5402,6 +5404,36 @@ int main(int argc, char **argv)
 		if (stateCame && asks > 1)
 		{
 			printf("  (the editor's state came %.1f s after the close, at ask %d: a slow frame)\n", (GetTickCount64() - closeAsked) / 1000.0, asks);
+		}
+
+		// CUT PIECES NOT APPLIED (Shape Mode, 2026-12-18): a scenario that ends with cut pieces on the Shape Mode screen is asked about them at the close; the harness answers Leave out, as a person leaving a
+		// test level does, and the close goes on (to its own question, if the level changed)
+		if (stateCame && Field(s.last, "dialog") == "Shape Mode: cut pieces not applied")
+		{
+			std::string const buttons = Field(s.last, "dialogbuttons");
+			size_t from = 0;
+			bool answered = false;
+
+			while (!answered && from < buttons.size())
+			{
+				size_t const to = buttons.find('|', from);
+				std::vector<std::string> const parts = Words(buttons.substr(from, to == std::string::npos ? std::string::npos : to - from));
+
+				if (parts.size() >= 5 && parts[0] == "Leave_out")
+				{
+					ClickWindow(&s, atoi(parts[1].c_str()) + atoi(parts[3].c_str()) / 2, atoi(parts[2].c_str()) + atoi(parts[4].c_str()) / 2, false, false);
+					answered = true;
+				}
+
+				from = (to == std::string::npos) ? buttons.size() : to + 1;
+			}
+
+			printf(answered ? "  (the editor asked about cut pieces not applied as it closed: Leave out, as a person leaving a test level does)\n" : "  NOTE  the editor asked about cut pieces as it closed, and its Leave out button wasn't found\n");
+
+			if (answered && WaitForSingleObject(s.editor.process.hProcess, 3000) != WAIT_OBJECT_0)
+			{
+				stateCame = AskState(&s, 5000);   // the close went on to its next question, or the editor is closing
+			}
 		}
 
 		if (stateCame && Field(s.last, "dialog") == "Save changes?")

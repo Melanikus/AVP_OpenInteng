@@ -46,6 +46,8 @@ state
 picture 8
 expect-field-has shapemode play=off
 expect-field-has shapemode playend=the pieces are gone
+# the editor's log holds the play: which shape, which object, which pieces
+expect-log-lines 1 Shape Mode: play: shape
 expect-status the level is loaded again
 # the level was loaded again when the play ended, so the missile is in the room again when Object Placement comes back (the play had destroyed it in the game's own state)
 click-bar Mode > Exit

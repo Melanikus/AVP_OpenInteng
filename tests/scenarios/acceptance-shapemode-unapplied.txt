@@ -1,0 +1,113 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: CUT PIECES NOT APPLIED ARE NEVER THROWN AWAY UNSAID). The pieces the slicer cuts and the moves made with the piece gizmo live in the screen only, until
+# Shape > Apply the new pieces... writes them into the level; Mode > Exit threw them away and said "nothing was changed". A mapper who cut a shape, saved the level and played it saw nothing break,
+# and the log held no word of any of it. Our rule (the team's, made 2026-12-18 on a mapper's report that "frag mode" did not save; he can overrule it): leaving Shape Mode with cut pieces not applied
+# asks first, in plain words: Apply (what the Apply question says, with its replace notice), Leave out (they are thrown away, and the words say how many), Go back (nothing happens). Nothing is applied
+# without the yes. Each answer, and each slice, apply, put back and play, is one line in the editor's log.
+# On Sulaco_a's missile01 (19 pieces of its own): 1. a look with nothing cut asks nothing; 2. the slicer cuts 6, Exit asks, Go back stays with the pieces; 3. Exit, Leave out: out, the level unchanged, the
+# log says so; 4. cut again, Exit, Apply: the 6 pieces are in the level (it is changed) and Shape Mode is left. RED on the editor before this change: Exit left at once, asked nothing, logged nothing.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+# 1. NOTHING CUT: a look asks nothing, and nothing is logged
+click-bar Mode > Exit
+wait 800
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-log-lines 0 not applied
+# 2. CUT SIX, EXIT ASKS; GO BACK STAYS
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+remember-field levelchanged
+expect-log-lines 1 Shape Mode: slice: shape
+click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+expect-field-has dialoglabels 6 new pieces
+expect-field-has dialoglabels Apply
+expect-field-has dialoglabels Leave out
+expect-field-has dialoglabels Go back
+picture 1
+click-button Go_back
+wait 400
+state
+expect-no-dialog
+expect-screen Shape Mode
+expect-field-not-has shapemode sliced=0
+expect-field-same levelchanged
+expect-log-lines 1 answer Go back
+# 3. LEAVE OUT: out of Shape Mode, the level as it was, the answer in the log
+click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+click-button Leave_out
+wait 1200
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field-same levelchanged
+expect-status left out
+expect-log-lines 1 answer Leave out
+# 4. CUT AGAIN, EXIT, APPLY: the six pieces are the shape's own, the level is changed, Shape Mode is left
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+expect-field-has dialoglabels REPLACED
+picture 2
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-screen Object Placement
+expect-field levelchanged 1
+expect-log-lines 1 Shape Mode: apply: shape
+expect-log-lines 1 answer Apply
+expect-log-lines 2 Shape Mode: slice: shape
+expect-log-lines 3 not applied
+picture 3
