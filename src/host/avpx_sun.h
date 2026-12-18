@@ -37,7 +37,7 @@
 #include <vector>
 
 #include "dialog_box.h"     // DialogWidget: the form's parts
-#include "sun_settings.h"   // the game's one list of a level's sun choices, its presets, the record's writer and its hostile reader (avpx/3dc)
+#include "sun_settings.h"   // the game's one list of a level's sun choices, its presets, the record's writer and its hostile reader (avpx/avpx)
 
 class OpenLevelFile;   // src/io/level_file.h
 

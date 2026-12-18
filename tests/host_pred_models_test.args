@@ -10,6 +10,7 @@ src/model/shape_merge.cpp
 src/io/level_file.cpp
 avpx/avpx/engine/files/chunk.cpp
 avpx/avpx/engine/files/mishchnk.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/files/huffman.cpp
 avpx/avpx/engine/files/md5.c
 avpx/avpx/engine/core/list_tem.cpp
@@ -21,4 +22,4 @@ avpx/avpx/engine/files/hierarchy_chunk.cpp
 avpx/avpx/engine/files/animation_objects.cpp
 avpx/avpx/engine/files/avp_chunk.cpp
 avpx/avpx/engine/files/strategy_chunk.cpp
-/link user32.lib
+/link user32.lib winmm.lib

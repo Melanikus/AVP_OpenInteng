@@ -2,9 +2,9 @@
 
 #include "shape_extract.h"
 
-#include "huffman.hpp"          // avpx 3dc/win95: the game's own decoder of a packed level, with its checks (HuffmanDecompressChecked)
+#include "huffman.hpp"          // avpx/avpx/engine/files: the game's own decoder of a packed level, with its checks (HuffmanDecompressChecked)
 #include "level_file_name.h"   // LevelFileName_PartIsDevice: CON, PRN, AUX, NUL, COM1-9, LPT1-9
-#include "sha256_stream.h"     // avpx 3dc: the loader's own SHA-256, header only
+#include "sha256_stream.h"     // avpx/avpx: the loader's own SHA-256, header only
 #include "shape_import.h"      // shape_chunks: the one hardened chunk reader, shared with the import
 
 #include <stddef.h>

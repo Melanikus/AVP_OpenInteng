@@ -14,10 +14,10 @@
 #include "level_file.h"
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "level_view.h"        // LevelView_SetAvPxWater: AvPx's water drawn this frame or not
-#include "ship_record.h"       // ShipRecord::kRecordName: a ship's record, AVPXSHIP (avpx/3dc)
+#include "ship_record.h"       // ShipRecord::kRecordName: a ship's record, AVPXSHIP (avpx/avpx)
 #include "pick_game.h"         // PickGame_Camera: the camera the frame was drawn with, for the press's line
 #include "state_line.h"
-#include "sun_settings.h"      // SunSettings::kRecordName: the level's own sun's record, AVPXSUNS (avpx/3dc)
+#include "sun_settings.h"      // SunSettings::kRecordName: the level's own sun's record, AVPXSUNS (avpx/avpx)
 #include "text_scale.h"
 #include "water_surface_gizmo.h"   // WaterGizmo_OnPlane: where the mouse's line meets a flat plane
 #include "water_look.h"

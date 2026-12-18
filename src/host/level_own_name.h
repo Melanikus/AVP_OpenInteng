@@ -19,8 +19,8 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "custom_map_name.h"   // avpx 3dc: the game's own rule for a custom map's name (CustomMapName_IsSafe)
-#include "level_file_name.h"   // avpx 3dc: the game's rule for a name from a level (LevelFileName_WhyRefused)
+#include "custom_map_name.h"   // avpx/avpx: the game's own rule for a custom map's name (CustomMapName_IsSafe)
+#include "level_file_name.h"   // avpx/avpx: the game's rule for a name from a level (LevelFileName_WhyRefused)
 
 // Why the level's own name can't be opened, in level_file_name.h's words (the rule every other name is held to), or nullptr when it may be
 inline const char *LevelOwnName_WhyRefused(const char *levelName)

@@ -32,7 +32,7 @@
 // THE GAME'S FILES ARE HOSTILE (Tao 3): each is read whole within a size limit, every unpack is bounded and checked to give exactly the size
 // its header says, every chunk's size must lie inside its parent, and a level that can't be read stops the whole run (no level is skipped,
 // or its numbers would wrongly show as free). The numbers the game's own code fixes (the first level message's string, how many there are)
-// are read from AvPx's sources here (avpx/3dc), never typed in; the decoder is the game's own (avpx/engine/files/huffman.cpp: MakeHuffmanDecodeTable
+// are read from AvPx's sources here (avpx/avpx), never typed in; the decoder is the game's own (avpx/engine/files/huffman.cpp: MakeHuffmanDecodeTable
 // :433, HuffmanDecode :491), ported line for line by Vasquez (2026-11-21, AvP-docs tools/vasquez lang-decode.js and stock-structure-survey.js).
 'use strict';
 
@@ -94,7 +94,7 @@ function folderNames(folder, what) {
 // TEXTSTRING_BLANK=0. How many level messages there are: the TEXTSTRING_LEVELMSG_<nnn> in that enum, which must be 001 to the last with no gap, and
 // must be AvPx's MostLevelMessages (strategy_chunk.cpp) and the editor's kMostMessageNumber (src/model/smk_header.h).
 function avpxNumbers() {
-	const langenum = fs.readFileSync(path.join(avpx, '3dc', 'avp', 'langenum.h'), 'latin1').replace(/\r/g, '');
+	const langenum = fs.readFileSync(path.join(avpx, 'avpx', 'engine', 'text', 'langenum.h'), 'latin1').replace(/\r/g, '');
 	const start = langenum.indexOf('enum TEXTSTRING_ID\n{');
 	const end = langenum.indexOf('};', start);
 	if (start < 0 || end < 0 || langenum.indexOf('#if (1)') < 0 || langenum.indexOf('#if (1)') > start) refuse('langenum.h has no first enum TEXTSTRING_ID under #if (1)');
@@ -107,7 +107,7 @@ function avpxNumbers() {
 	let count = 0;
 	while (names[first + count] === 'TEXTSTRING_LEVELMSG_' + String(count + 1).padStart(3, '0')) count++;
 	if (names.some((n, i) => /^TEXTSTRING_LEVELMSG_/.test(n) && (i < first || i >= first + count))) refuse('the level messages are not one run 001 to the last');
-	const strategy = fs.readFileSync(path.join(avpx, '3dc', 'avp', 'win95', 'strategy_chunk.cpp'), 'latin1');
+	const strategy = fs.readFileSync(path.join(avpx, 'avpx', 'engine', 'files', 'strategy_chunk.cpp'), 'latin1');
 	const most = /static int const MostLevelMessages = ([0-9]+);/.exec(strategy);
 	if (!most || +most[1] !== count) refuse(`AvPx's MostLevelMessages (${most ? most[1] : 'not found'}) is not the ${count} level messages of langenum.h`);
 	const header = fs.readFileSync(path.join(repository, 'src', 'model', 'smk_header.h'), 'latin1');
@@ -116,7 +116,7 @@ function avpxNumbers() {
 	return { firstLevelMessage: first, most: count };
 }
 
-// The chunk names whose chunks hold other chunks: every RIF_IMPLEMENT_DYNCREATE of a class that comes from Chunk_With_Children (avpx/3dc)
+// The chunk names whose chunks hold other chunks: every RIF_IMPLEMENT_DYNCREATE of a class that comes from Chunk_With_Children (avpx/avpx)
 function containerIds() {
 	const files = [];
 	(function walk(dir) {
@@ -124,7 +124,7 @@ function containerIds() {
 			const p = path.join(dir, e.name);
 			if (e.isDirectory()) walk(p); else if (/\.(cpp|hpp|h)$/i.test(e.name)) files.push(p);
 		}
-	})(path.join(avpx, '3dc'));
+	})(path.join(avpx, 'avpx'));
 	const text = files.map((f) => fs.readFileSync(f, 'latin1')).join('\n');
 	const base = {};
 	for (const m of text.matchAll(/class\s+(\w+)\s*:\s*public\s+(\w+)/g)) base[m[1]] = m[2];
@@ -132,7 +132,7 @@ function containerIds() {
 	const ids = new Set();
 	for (const m of text.matchAll(/RIF_IMPLEMENT_DYNCREATE\w*\s*\(\s*"(\w{8})"\s*,\s*(\w+)/g)) if (isContainer(m[2])) ids.add(m[1]);
 	ids.add('REBINFF2');
-	if (!ids.has('AVPSTRAT') && ids.size < 10) refuse('too few container chunks were found in avpx/3dc');
+	if (!ids.has('AVPSTRAT') && ids.size < 10) refuse('too few container chunks were found in avpx/avpx');
 	return ids;
 }
 

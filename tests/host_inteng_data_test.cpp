@@ -9,7 +9,7 @@
 
 #include <string>
 
-#include "sha256_stream.h"          // avpx 3dc: SHA-256 (FIPS 180-4)
+#include "sha256_stream.h"          // avpx/avpx: SHA-256 (FIPS 180-4)
 #include "texture_colour_table.h"   // host::kIntengColourTable
 #include "menu_font.h"              // host::MenuFont_Read
 #include "menu_font_data.h"         // host::kIntengMenuFont16

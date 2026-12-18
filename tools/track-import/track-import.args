@@ -32,6 +32,7 @@ avpx/avpx/engine/files/huffman.cpp
 avpx/avpx/engine/core/list_tem.cpp
 avpx/avpx/engine/files/md5.c
 avpx/avpx/engine/files/mishchnk.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/files/avp_chunk.cpp
 avpx/avpx/engine/files/hierplace.cpp
 avpx/avpx/engine/files/path_chunk.cpp

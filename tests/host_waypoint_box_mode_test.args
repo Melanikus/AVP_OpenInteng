@@ -30,6 +30,7 @@ avpx/avpx/engine/files/huffman.cpp
 avpx/avpx/engine/core/list_tem.cpp
 avpx/avpx/engine/files/md5.c
 avpx/avpx/engine/files/mishchnk.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/memory/our_mem.cpp
 src/host/adjacency_generate.cpp
 src/host/ai_modules_edit.cpp
@@ -63,4 +64,4 @@ src/host/gizmo.cpp
 src/host/pick_ray.cpp
 src/host/waypoint_pick.cpp
 src/host/object_key.cpp
-/link user32.lib
+/link user32.lib winmm.lib

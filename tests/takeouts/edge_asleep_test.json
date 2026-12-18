@@ -1,7 +1,6 @@
 {
 	"copy": [
-		"avpx/3dc",
-		"avpx/win32",
+		"avpx/avpx",
 		"avpx/dependencies/libbinkdec/include",
 		"avpx/dependencies/libsmackerdec/include",
 		"avpx/tests/every_test",

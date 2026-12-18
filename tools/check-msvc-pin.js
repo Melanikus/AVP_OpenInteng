@@ -67,6 +67,20 @@ for (const file of (fs.existsSync(workflows) ? fs.readdirSync(workflows) : []).f
 	});
 }
 
+// 3. The rebuild check never falls back to another compiler (ours, 2026-12-18, Tao 1: a check that cannot run is a failed check). It builds commits from before the game's folder move too, so it
+// looks for the compiler pin at the new place AND at the old one; a commit with the pin at neither FAILS there with both paths named. What it must not do is what it did before: test for ONE place and, when
+// the pin wasn't there, build with the runner image's default compiler without a word, which after a move of the file would have made a pinned commit's bytes with the wrong compiler
+const rebuildCheck = path.join(workflows, 'rebuild-check.yml');
+if (fs.existsSync(rebuildCheck)) {
+	const text = fs.readFileSync(rebuildCheck, 'utf8').split(/\r?\n/).filter(l => !/^\s*#/.test(l)).join('\n');   // comments say what it did; only its steps count
+	const where = '.github/workflows/rebuild-check.yml';
+	const looksAt = place => new RegExp("@\\([^)]*'" + place.replace(/[./]/g, (c) => '\\' + c) + "'[^)]*\\)\\s*\\|\\s*Where-Object").test(text);   // in the list its Where-Object goes through, not only in a message
+	if (!looksAt('avpx/projects/windows/msvc-pin.props')) problems.push(where + ': it does not look for the compiler pin at the new place (avpx/projects/windows/msvc-pin.props)');
+	if (!looksAt('avpx/win32/msvc-pin.props')) problems.push(where + ': it does not look for the compiler pin at the old place (avpx/win32/msvc-pin.props), where the commits from before the folder move have it');
+	if (!/throw\s+"[^"]*has no compiler pin/.test(text)) problems.push(where + ': it does not FAIL ("throw ... has no compiler pin") when the pin is at neither place');
+	if (/the default MSVC"/.test(text) || /elseif\s*\(\s*\$default\b/.test(text)) problems.push(where + ': it falls back to the runner image\'s default compiler when the pin is not there: a check that cannot run must fail');
+}
+
 if (problems.length) {
 	for (const p of problems) console.log('check-msvc-pin: REFUSED: ' + p);
 	process.exit(1);

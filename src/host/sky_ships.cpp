@@ -4,7 +4,7 @@
 #include "3dc.h"
 #include "inline.h"
 #include "module.h"
-#include "avp/avpx_data.h"   // AvPxData_Ships: the game's own reading (by its folder: src/host has an avpx_data.h of its own, the editor's)
+#include "../../avpx/avpx/game/levels/avpx_data.h"   // AvPxData_Ships: the game's own reading (by its folder: src/host has an avpx_data.h of its own, the editor's)
 
 #include <string>
 

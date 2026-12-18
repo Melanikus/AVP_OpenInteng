@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-// AvPx's own safe text (avpx/3dc/avp/win95/frontend): one rule for every text from outside
+// AvPx's own safe text (avpx/avpx/game/menus): one rule for every text from outside
 #include "online_screens.h"
 
 namespace host

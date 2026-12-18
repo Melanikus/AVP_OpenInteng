@@ -33,6 +33,7 @@ avpx/avpx/engine/files/huffman.cpp
 avpx/avpx/engine/core/list_tem.cpp
 avpx/avpx/engine/files/md5.c
 avpx/avpx/engine/files/mishchnk.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/files/avp_chunk.cpp
 avpx/avpx/engine/files/hierplace.cpp
 avpx/avpx/engine/files/path_chunk.cpp
@@ -56,4 +57,4 @@ src/host/simple_object_edit.cpp
 src/host/shape_chooser.cpp
 src/host/strategy_lookup.cpp
 src/host/object_key.cpp
-/link user32.lib bcrypt.lib
+/link user32.lib bcrypt.lib winmm.lib

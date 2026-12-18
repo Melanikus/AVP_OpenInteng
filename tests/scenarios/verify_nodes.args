@@ -13,6 +13,7 @@ avpx/avpx/engine/files/huffman.cpp
 avpx/avpx/engine/core/list_tem.cpp
 avpx/avpx/engine/files/md5.c
 avpx/avpx/engine/files/mishchnk.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/files/avp_chunk.cpp
 avpx/avpx/engine/files/hierplace.cpp
 avpx/avpx/engine/files/path_chunk.cpp
@@ -41,4 +42,4 @@ src/host/level_chunks.cpp
 src/host/object_key.cpp
 src/model/uv_project.cpp
 src/model/uv_model.cpp src/host/polygon_items.cpp src/host/polygon_items_read.cpp src/model/texture_quad.cpp src/model/uv_nodes.cpp
-/link user32.lib
+/link user32.lib winmm.lib

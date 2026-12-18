@@ -6,7 +6,7 @@
 
 #include <algorithm>
 
-#include "waypoint_room.h"   // avpx/3dc: the loader's scaling of one corner, as the checker uses it
+#include "waypoint_room.h"   // avpx/avpx: the loader's scaling of one corner, as the checker uses it
 
 namespace host
 {

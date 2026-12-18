@@ -6,8 +6,8 @@
 #include "gamedef.h"
 #include "dynblock.h"
 #include "particle.h"       // RIPPLE: the game's ripple, as its pool holds it
-#include "avp/avpx_data.h"  // AvPx's water tables and AvPxData_ReadWaterAgain (by its folder: src/host has an avpx_data.h of its own, the editor's)
-#include "avp/avpx_water_card.h"   // SwellPhase: a surface's waves at its own pace, AvPx's own sum (added 2026-12-04 for the AvP port)
+#include "../../avpx/avpx/game/levels/avpx_data.h"  // AvPx's water tables and AvPxData_ReadWaterAgain (by its folder: src/host has an avpx_data.h of its own, the editor's)
+#include "../../avpx/avpx/game/weather-water/avpx_water_card.h"   // SwellPhase: a surface's waves at its own pace, AvPx's own sum (added 2026-12-04 for the AvP port)
 
 #include <limits.h>
 

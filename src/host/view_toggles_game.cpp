@@ -11,7 +11,7 @@
 
 #include "view_toggles_game.h"
 #include "ground_proof_view.h"   // Sky Map's ground inset asks for the lit look itself
-#include "view_switches.h"   // LightingCommand, ShadowsCommand, kLightingPerPixel: the game's own LIGHTING and SHADOWS (avpx/3dc)
+#include "view_switches.h"   // LightingCommand, ShadowsCommand, kLightingPerPixel: the game's own LIGHTING and SHADOWS (avpx/avpx)
 
 // The game's own switches and lists, declared as the game's files declare them for themselves: no header has them (DrawFullBright at
 // kshape.cpp:147, WireFrameMode at d3d_render.cpp:183, and the list of every block in play at object.cpp, which bh_death_volume.cpp

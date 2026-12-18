@@ -3,7 +3,7 @@
 // auto-plot can say which lanes hold before anyone plays them. Pure. Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT IT COPIES (avpx/3dc/avp, Rebellion's code as it is):
+// WHAT IT COPIES (avpx/avpx/game/alien-paths, Rebellion's code as it is):
 //   - the boxes that hold the alien: any of its 8 test corners, x and z at its position +-450, y at its position and 900 above (WaypointContainsNPC, bh_waypoint.cpp:335-386;
 //     CE_ALIEN, extents.cpp; bh_alien.cpp:1134-1139); a box holds a place when lowest <= place <= highest - 1, each of the file's numbers times the scale cut to a whole one
 //     (the loader, projload.cpp:2596-2607);

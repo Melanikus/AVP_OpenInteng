@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-// AvPx's own safe text, which every word the panel shows passes through (avpx/3dc/avp/win95/frontend)
+// AvPx's own safe text, which every word the panel shows passes through (avpx/avpx/game/menus)
 #include "online_screens.h"
 
 namespace ui

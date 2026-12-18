@@ -22,7 +22,7 @@
 #include <vector>
 
 #include "inteng_options.h"
-#include "save_folder.h"   // SaveFolder_WhyNotUsable, the data folder's rule (the game's avpx/3dc)
+#include "save_folder.h"   // SaveFolder_WhyNotUsable, the data folder's rule (the game's avpx/avpx)
 
 namespace host
 {
