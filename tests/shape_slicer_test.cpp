@@ -43,6 +43,10 @@
 //     in has nothing to fill and is said open; a crate with no bottom is closed straight across its floor; the hut cut level (a band with a
 //     hole) and two panes through each other are left open and said; the whole slicer caps only where the hut has material, the same bytes
 //     twice, every cut left open said; a closed box gives the same bytes with the choice on as off.
+// 16. walls that meet inside each other (capOpenShapes): a roof slab 80 mm thick whose side wall's inner face runs on up through the slab (three
+//     faces on one edge, as bunky0's walls are made) is cut across: the roof's band, whose one edge faces into the wall, is filled because the
+//     wall's cut across that edge is solid all round (153,600 mm2 a side, nothing across the room); with no outer face to the side wall, the
+//     wall's cut is not solid, so the roof's band is left open and said (walls meeting inside each other).
 
 #include <math.h>
 #include <stdio.h>
@@ -1665,6 +1669,71 @@ static bool CapCovers(PieceMesh const &mesh, double y, double z)
 	return false;
 }
 
+// A roof slab and one side wall, seen across x (each face a strip from x = 0 to x = 1000 along one edge of the outline below, in y and z), open
+// at the wall's foot and at both ends along x. The roof is z 920 to 1000 over y 0 to 920; the wall is y 920 to 1000 from z 0 up to 1000, and its
+// inner face (y = 920) goes on up through the roof, in two strips: its top strip is inside the roof's material. withOuterWall false leaves out
+// the wall's outer face and the roof's top over it, so the wall has no thickness there.
+static PieceMesh MeetingWalls(bool withOuterWall)
+{
+	// the outline's edges, each from -> to with the outside on its right (the strip's normal by the right hand points out)
+	int32_t const edges[7][4] = {
+		{ 920, 1000, 0, 1000 },      // the roof's top, facing +z
+		{ 0, 920, 920, 920 },        // the roof's underside, facing -z
+		{ 0, 1000, 0, 920 },         // the roof's end, facing -y
+		{ 920, 920, 920, 0 },        // the wall's inner face, facing -y (into the room)
+		{ 920, 1000, 920, 920 },     // the same face's top strip, inside the roof
+		{ 1000, 1000, 920, 1000 },   // the roof's top over the wall, facing +z
+		{ 1000, 0, 1000, 1000 },     // the wall's outer face, facing +y
+	};
+	PieceMesh mesh;
+
+	for (int i = 0; i < (withOuterWall ? 7 : 5); i++)
+	{
+		int32_t const first = (int32_t)mesh.points.size();
+		mesh.points.push_back({ 0, edges[i][0], edges[i][1] });
+		mesh.points.push_back({ 0, edges[i][2], edges[i][3] });
+		mesh.points.push_back({ 1000, edges[i][2], edges[i][3] });
+		mesh.points.push_back({ 1000, edges[i][0], edges[i][1] });
+		mesh.polygons.push_back(MadeQuad(first, first + 1, first + 2, first + 3));
+	}
+
+	return mesh;
+}
+
+static void MeetingWallsCapped()
+{
+	SlicePlane const across = { 1, 0, 0, 500 };
+	double const towardBack[3] = { -1, 0, 0 }, towardFront[3] = { 1, 0, 0 };
+	PieceMesh front, back;
+	std::vector<CutLine> lines;
+	std::string why;
+	OpenCut open;
+	bool facing = false, backFacing = false;
+	int caps = 0, backCaps = 0;
+
+	// cut across at x = 500: the wall's cut (80 x 1000, solid all round) and the roof's (920 x 80, its edge at y = 920 facing into the wall)
+	PieceMesh const walls = MeetingWalls(true);
+	bool cut = CutMesh(walls, across, true, &front, &back, &lines, &why, true, &open);
+	double const area = CapArea(front, towardBack, &facing, &caps);
+	double const backArea = CapArea(back, towardFront, &backFacing, &backCaps);
+	Check(cut && !open.crossed && !open.hole && !open.mixed && open.edges == 7 && open.edgesLeftOpen == 0, "16. walls meeting inside each other, cut across: "
+		"all 7 cut edges closed, none said mixed (" + std::to_string(open.edges) + " edges, " + std::to_string(open.edgesLeftOpen) + " left open, mixed " +
+		std::to_string(open.mixed ? 1 : 0) + ")");
+	Check(fabs(area - 153600) < 0.5 && fabs(backArea - 153600) < 0.5, "16. the caps are the wall's 80,000 mm2 and the roof's 73,600, on each side (" +
+		std::to_string(area) + ", " + std::to_string(backArea) + ")");
+	Check(facing && backFacing && caps > 0 && backCaps > 0, "16. the front part's caps face back (-x), the back part's face front (+x)");
+	Check(CapCovers(front, 460, 960) && CapCovers(front, 960, 960) && CapCovers(front, 960, 460) && CapCovers(back, 460, 960), "16. the caps fill the roof "
+		"(y 460 z 960), where the two meet (y 960 z 960) and the wall (y 960 z 460)");
+	Check(!CapCovers(front, 460, 460) && !CapCovers(back, 460, 460), "16. no cap is across the room (y 460 z 460)");
+
+	// the control: no outer face to the wall, so its cut is not solid all round; the roof's band, with its one edge facing away, is left open,
+	// and said
+	open = OpenCut();
+	cut = CutMesh(MeetingWalls(false), across, true, &front, &back, &lines, &why, true, &open);
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.mixed && open.edgesLeftOpen > 0, "16. the wall with no outer face: "
+		"the roof's band is left open, and said mixed (" + std::to_string(open.edgesLeftOpen) + " of " + std::to_string(open.edges) + " edges left open)");
+}
+
 static void OpenShapesCapped()
 {
 	SlicePlane const across = { 1, 0, 0, 500 };
@@ -1802,6 +1871,7 @@ int main()
 	SolidIsTheHull();
 	WorkBound();
 	OpenShapesCapped();
+	MeetingWallsCapped();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 
 	if (checksRun == 0)

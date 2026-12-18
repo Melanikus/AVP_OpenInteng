@@ -1220,6 +1220,47 @@ namespace model
 			// left open in this version, and said; so is one whose edges face both ways round it (mixed).
 			std::vector<bool> filled(faces.size(), false);
 			std::vector<std::vector<int32_t>> loops(faces.size());
+
+			// Each face's own counts first: its area (twice it, with the turn's sign, as the fill below counts it), how many of its outline edges
+			// have the material on its side and how many on the other, and how long those are (each edge's run along the plane's two axes, added:
+			// a whole number, the same on every computer). Where two walls meet inside each other, one wall's face runs on through the other's
+			// material, so a wall's band has an edge facing away from it with material on both its sides. Such a face (mixed) is filled only when
+			// it is plainly solid: the face across every edge facing away is solid all round (all its edges face in), and the edges facing in are
+			// more than twice as long as those facing away. Ours, 2026-12-18, from bunky0's walls (78 mm thick, the face across a 78 x 78 mm block
+			// where two walls overlap): a room's floor plan has its edges facing away all round, so it is never filled this way.
+			struct FaceCount
+			{
+				double area = 0;
+				int agree = 0, disagree = 0;
+				int64_t agreeLength = 0, disagreeLength = 0;
+			};
+
+			if (!work->Spend(4 * (int64_t)graph.size()))
+			{
+				return false;
+			}
+
+			std::vector<FaceCount> count(faces.size());
+
+			for (size_t f = 0; f < faces.size(); f++)
+			{
+				for (int h : faces[f])
+				{
+					int32_t const p = tail(h), q = head(h);
+					size_t const e = (size_t)h / 2;
+					count[f].area += (double)a[p] * (double)b[q] - (double)a[q] * (double)b[p];
+
+					if (graph[e].face >= 0 && left[e] != 0)
+					{
+						int64_t const length = (a[q] > a[p] ? a[q] - a[p] : a[p] - a[q]) + (b[q] > b[p] ? b[q] - b[p] : b[p] - b[q]);
+						bool const towards = (h % 2 == 0 ? left[e] : -left[e]) > 0;
+						(towards ? count[f].agree : count[f].disagree)++;
+						(towards ? count[f].agreeLength : count[f].disagreeLength) += length;
+					}
+				}
+			}
+
+			auto solidAllRound = [&](int g) { return g >= 0 && count[(size_t)g].area > 0 && count[(size_t)g].agree > 0 && count[(size_t)g].disagree == 0; };
 			std::set<int32_t> livePoints;   // the points an edge still left bounds (a spur taken out may lie inside a filled face: its cap covers it)
 
 			for (size_t e = 0; e < graph.size(); e++)
@@ -1252,12 +1293,24 @@ namespace model
 					}
 				}
 
-				if (area > 0 && agree > 0 && disagree > 0)
+				bool plainlySolid = disagree > 0 && count[f].agreeLength > 2 * count[f].disagreeLength;
+
+				for (int h : faces[f])
 				{
-					open->mixed = true;   // walls meeting inside each other: which side is material is unclear, so it is left open
+					size_t const e = (size_t)h / 2;
+
+					if (plainlySolid && graph[e].face >= 0 && left[e] != 0 && (h % 2 == 0 ? left[e] : -left[e]) < 0)
+					{
+						plainlySolid = solidAllRound(faceOf[(size_t)(h ^ 1)]);   // the face across this edge facing away
+					}
 				}
 
-				if (area <= 0 || agree == 0 || disagree > 0)
+				if (area > 0 && agree > 0 && disagree > 0 && !plainlySolid)
+				{
+					open->mixed = true;   // edges facing both ways, and not plainly solid: which side is material is unclear, so it is left open
+				}
+
+				if (area <= 0 || agree == 0 || (disagree > 0 && !plainlySolid))
 				{
 					continue;
 				}
