@@ -44,13 +44,30 @@ namespace model
 	// can't be taken as it is (more than 4 corners, a list of coordinates that doesn't exist or is too short).
 	bool PieceMeshFromShape(ShapeModel const &shape, std::vector<UvList> const &uvLists, PieceMesh *mesh, std::string *why);
 
+	// What closing one cut of an open shape came to (CutMesh with capOpenShapes), for the slicer's words: a cut left open is always said.
+	struct OpenCut
+	{
+		int edges = 0;                // the edges the cut drew in its plane, through the front part's polygons
+		int edgesLeftOpen = 0;        // of them, the ones no cap meets: the cut is open there
+		bool crossed = false;         // its outline crosses itself (polygons that pass through each other): no cap at all
+		bool hole = false;            // a face it would fill has a hole in it (a wall all round a room, cut level): that face is left open
+	};
+
 	// One cut: the part of mesh in front of the plane and the part behind it, each with only its own points, in the mesh's own space. A polygon
 	// the plane crosses is split there, its texture places carried along in proportion; a part with 5 or 6 corners is made into 3s and 4s. With
 	// closeCut, and only when mesh is closed with every face wound alike, each side's cut is closed with caps (fromCut) wound as the mesh is; a cap
 	// takes the picture of a face it was cut from. lines gets the lines the cut drew across the surface. False, with why, when the mesh or the plane
 	// isn't one this takes, or the cut would take more than kMostSlicerWork (nothing is given then).
+	//
+	// AN OPEN SHAPE'S CUT (closeCut and capOpenShapes, when mesh is not closed): a building open at its floor, say. The cut's edges in the plane
+	// are drawn as lines, and each knows which side of it the shape's material is (behind the polygon it was cut from). A line that stops where
+	// the shape has a hole is joined straight to the nearest other stopped end it can reach without crossing a line (its own other end, when no
+	// other is free), shortest joins first. The lines and joins split the plane into faces; a face is filled only when every cut edge around it
+	// has the material on its side, so a wall's cut is filled as a band the wall's thickness and never as a lid across the room. A face with a
+	// hole in it, and an outline that crosses itself, are left open; open says so (no new point is ever made: the caps use the cut's own points,
+	// so the two sides still meet exactly). The back part gets the front's caps, turned the other way: both sides are closed alike.
 	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
-		std::string *why);
+		std::string *why, bool capOpenShapes = false, OpenCut *open = nullptr);
 
 	// A part as a piece: its place is the middle of its box (rounded down to whole millimetres), and its points are moved about it. A middle within
 	// kPlaceSafeAtEveryScale of the shape's origin along every axis is placed that far along y instead: the game throws a piece whose place comes out
