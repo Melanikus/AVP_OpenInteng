@@ -20,7 +20,7 @@ namespace
 	int32_t const kAnotherAnswer = 11;   // Another seed
 
 	// The widgets, by number in the form (what the answer reads back)
-	size_t const kPiecesBox = 3, kSeedBox = 5, kOffCentreBox = 7, kThinnestBox = 9, kCloseCutsBox = 10, kHullBox = 12;
+	size_t const kPiecesBox = 3, kSeedBox = 5, kOffCentreBox = 7, kThinnestBox = 9, kCloseCutsBox = 10, kOpenCapsBox = 12, kHullBox = 14;
 
 	std::string said;
 
@@ -130,7 +130,8 @@ namespace
 		return button;
 	}
 
-	void OpenWindow(std::string const &pieces, std::string const &seed, std::string const &offCentre, std::string const &thinnest, bool closeCuts, bool hull, std::string const &told)
+	void OpenWindow(std::string const &pieces, std::string const &seed, std::string const &offCentre, std::string const &thinnest, bool closeCuts, bool openCaps, bool hull,
+		std::string const &told)
 	{
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
@@ -159,32 +160,45 @@ namespace
 		closeWords.box = { 30, 183, 438, 18 };
 		widgets.push_back(closeWords);                                                                   // 11
 
+		// under it, the open shape's caps (model::SliceSettings capOpenShapes): set in from the box above, as it only adds to it
+		host::DialogWidget openBox;
+
+		openBox.type = host::DialogWidgetType::Check;
+		openBox.checked = openCaps;
+		openBox.box = { 30, 206, 12, 12 };
+		widgets.push_back(openBox);                                                                      // 12
+
+		host::DialogWidget openWords = Label("Close an open shape's cuts too (fill each cut's outline)", 203);
+
+		openWords.box = { 48, 203, 420, 18 };
+		widgets.push_back(openWords);                                                                    // 13
+
 		host::DialogWidget hullBox;
 
 		hullBox.type = host::DialogWidgetType::Check;
 		hullBox.checked = hull;
-		hullBox.box = { 12, 206, 12, 12 };
-		widgets.push_back(hullBox);                                                                      // 12
+		hullBox.box = { 12, 226, 12, 12 };
+		widgets.push_back(hullBox);                                                                      // 14
 
-		host::DialogWidget hullWords = Label("The solid is the hull (for rocks and hollow shapes)", 203);
+		host::DialogWidget hullWords = Label("The solid is the hull (for rocks and hollow shapes)", 223);
 
-		hullWords.box = { 30, 203, 438, 18 };
-		widgets.push_back(hullWords);                                                                    // 13
+		hullWords.box = { 30, 223, 438, 18 };
+		widgets.push_back(hullWords);                                                                    // 15
 
 		std::vector<std::string> const lines = Wrapped(told, 70, 7);
 
 		for (size_t l = 0; l < 7; l++)
 		{
-			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 234 + (int32_t)l * 18));   // 14 to 20
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 254 + (int32_t)l * 18));   // 16 to 22
 		}
 
-		widgets.push_back(Button("Slice", kSliceAnswer, 12, 90, 372));
-		widgets.push_back(Button("Another seed", kAnotherAnswer, 112, 120, 372));
-		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, 372));
+		widgets.push_back(Button("Slice", kSliceAnswer, 12, 90, 392));
+		widgets.push_back(Button("Another seed", kAnotherAnswer, 112, 120, 392));
+		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, 392));
 
 		spec.title = "Shape Mode: slice the shape";
 		spec.width = 480;
-		spec.height = 412;
+		spec.height = 432;
 		spec.returnAnswer = kSliceAnswer;
 		spec.viewStaysLive = true;   // the shape and its cut lines are seen as they are made
 		spec.widgets = widgets;
@@ -199,6 +213,7 @@ namespace
 
 			std::string const typedPieces = parts[kPiecesBox].text, typedSeed = parts[kSeedBox].text, typedOff = parts[kOffCentreBox].text, typedThinnest = parts[kThinnestBox].text;
 			bool const closeCuts = parts[kCloseCutsBox].checked;
+			bool const openCaps = parts[kOpenCapsBox].checked;
 			bool const hull = parts[kHullBox].checked;
 			uint64_t pieces = 0, seed = 0, off = 0, thinnest = 0;
 
@@ -207,7 +222,7 @@ namespace
 				std::string const why = "Nothing cut: each box takes digits only (pieces, seed, off centre, thinnest), a few of them";
 
 				Say("Shape Mode: " + why);
-				OpenWindow(typedPieces, typedSeed, typedOff, typedThinnest, closeCuts, hull, why);
+				OpenWindow(typedPieces, typedSeed, typedOff, typedThinnest, closeCuts, openCaps, hull, why);
 				return;
 			}
 
@@ -223,6 +238,7 @@ namespace
 			settings.offCentre = off > 1000 ? 1000 : (int)off;
 			settings.thinnest = thinnest > 1000000 ? 1000000 : (int32_t)thinnest;
 			settings.closeCuts = closeCuts;
+			settings.capOpenShapes = openCaps;
 			settings.solidIsTheHull = hull;
 
 			std::string words;
@@ -230,7 +246,7 @@ namespace
 			host::ShapeMode_Slice(settings, &words);
 			Say(words);
 			OpenWindow(std::to_string((unsigned long long)settings.pieces), std::to_string((unsigned long long)settings.seed), std::to_string((unsigned long long)settings.offCentre),
-				std::to_string((unsigned long long)settings.thinnest), closeCuts, hull, Plain(words));
+				std::to_string((unsigned long long)settings.thinnest), closeCuts, openCaps, hull, Plain(words));
 		});
 	}
 }
@@ -248,7 +264,7 @@ void host::ShapeModeWindow_Open()
 	model::SliceSettings const now = ShapeMode_Settings();
 
 	OpenWindow(std::to_string((unsigned long long)now.pieces), std::to_string((unsigned long long)now.seed), std::to_string((unsigned long long)now.offCentre),
-		std::to_string((unsigned long long)now.thinnest), now.closeCuts, now.solidIsTheHull, ShapeMode_SliceWords().empty() ? std::string("Press Slice to cut the shape.") :
+		std::to_string((unsigned long long)now.thinnest), now.closeCuts, now.capOpenShapes, now.solidIsTheHull, ShapeMode_SliceWords().empty() ? std::string("Press Slice to cut the shape.") :
 		Plain(host::ShapeMode_SliceWords()));
 }
 

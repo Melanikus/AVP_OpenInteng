@@ -39,9 +39,10 @@ picture 4
 click-bar Shape > Show the new pieces
 wait 300
 # the solid is the hull: ticked, the slicer cuts the shape's convex hull; its words say so (a drum is closed, so the hull is the shape and the dip is 0)
+# (the hull is the third tick box: close each cut, close an open shape's cuts too, the solid is the hull)
 click-bar Shape > Slice the shape...
 wait 600
-click-check 2
+click-check 3
 click-button Slice
 wait 1500
 state
@@ -49,7 +50,7 @@ expect-dialog Shape Mode: slice the shape
 expect-status the solid is the hull
 expect-field-not-has shapemode sliced=0
 picture 8
-click-check 2
+click-check 3
 click-button Slice
 wait 1500
 state

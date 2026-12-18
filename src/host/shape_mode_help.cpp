@@ -7,12 +7,14 @@ namespace host
 	namespace
 	{
 		// The table as the mapper gave it back, row for row, with the one rename he asked for after (the pieces that overlap: "Display overlapping shapes"). The entry is the Shape menu's
-		// item name, exactly (the test holds them together).
+		// item name, exactly (the test holds them together). The slicer's row has one sentence more, ours (2026-12-18): what the window's "Close an open shape's cuts too" box does, kept
+		// to one line of the table so the table stays two pages (the slicer's own words say the rest after each slice).
 		std::vector<ShapeModeHelpRow> const kRows =
 		{
 			{ "Reset the view", "Puts the camera back to the starting view of the shape.", "No" },
 			{ "Show the pieces in place", "Switches between the whole shape and the pieces it already has in the level, each at its own place.", "No" },
-			{ "Slice the shape...", "Opens the slicer's window, where you set how the shape is cut. The cut lines are drawn on the shape. Same numbers and seed always give the same pieces.", "No" },
+			{ "Slice the shape...", "Opens the slicer's window, where you set how the shape is cut. The cut lines are drawn on the shape. Same numbers and seed always give the same pieces. "
+				"Close an open shape's cuts too: fills them where it is solid.", "No" },
 			{ "Show the new pieces", "Switches between the shape and the slicer's new pieces, pulled apart a little so you can see them.", "No" },
 			{ "Textures", "Textures on, or flat tints so each piece is told apart.", "No" },
 			{ "Pieces...", "The list of the shape's own pieces: how many, at how many places, how many share one place, repeated sets. Clicking a row lights that piece.", "No" },
