@@ -89,6 +89,7 @@ namespace host
 		out->width = (int32_t)(right - left);
 		out->height = (int32_t)(bottom - top);
 		out->colour = box.colour;
+		out->texture = box.texture;
 		return true;
 	}
 

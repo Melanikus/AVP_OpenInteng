@@ -35,6 +35,8 @@
 #include <string>
 #include <vector>
 
+class File_Chunk;   // the level (mishchnk.hpp)
+
 namespace host
 {
 	// One file of the level's own, found loose in the data folder, for the tree (the gatherings hand these to ExportMap_Run, which writes them)
@@ -47,6 +49,10 @@ namespace host
 
 	// File > Export map...: the open level's tree (above). The status line says where it went and what it holds, or why not
 	void ExportMap_Run();
+
+	// EVERY PICTURE A LEVEL NAMES (REBENVDT > BMPNAMES), once each, in the level's order, as the level writes them (any capitals). The names are the level's, so hostile: a
+	// caller that builds a path from one holds it to LevelFileName_WhyRefused first. Fast Files uses it for "this level" (fast_files.h)
+	std::vector<std::string> ExportMap_PictureNames(File_Chunk *level);
 
 	// The level's name for the tree's names is the level's own, by the game's custom maps rule, or the export is refused: export_map_name.h ExportMap_LevelName
 	// (it was cut to 25 letters, each but A-Z a-z 0-9 '_' made '_', until 11-28)

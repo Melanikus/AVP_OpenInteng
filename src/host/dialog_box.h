@@ -48,6 +48,7 @@ namespace host
 		Button,
 		Combo,   // a drop-down list (a combo box of the DLL's dialogs): the box shows the picked item's words; a press opens the list under it, a press on a row picks it
 		Group,   // a group box of the DLL's dialogs (BS_GROUPBOX): a 1-pixel frame with its words over its top edge; it takes no press (Vasquez 11-16, "Generator Settings")
+		Picture, // a picture (added 2026-12-18 for the AvP port: the Fast Files window's two pictures): a framed box showing the game's texture "picture"; it takes no press and no focus
 		Tab,     // a tab's head, a box with its words (added 2026-12-06 for the AvP port: the pages of Environment Settings). checked: its page is the one shown. A press
 		         // picks it among the tabs of its group, as a check box of a radio group is picked, and the window's onCheck shows its page; the window stays open
 	};
@@ -57,6 +58,7 @@ namespace host
 		DialogWidgetType type = DialogWidgetType::Label;
 		DialogRect box;                 // from the window's top left when given, in the screen's pixels once the form is open
 		std::string text;               // a label's or button's words, an edit's contents
+		int32_t picture = -1;           // a picture: the game's texture number shown in the box (-1: none; the box then shows its words, the why)
 		bool checked = false;           // a check box
 		int32_t group = -1;             // check boxes with the same group of 0 or more are exclusive (a radio group, kept by the dialog's own method in inteng)
 		int32_t answer = 0;             // a button: what leaving by it answers

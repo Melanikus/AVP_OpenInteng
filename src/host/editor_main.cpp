@@ -183,6 +183,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "video_drop.h"          // kVideoDropTag: the harness's drop-file
 #include "video_mode.h"          // VideoMode_Browse: the Video screen's Load > Browse...
 #include "export_map.h"              // ExportMap_Run: Construction's File > Export map...
+#include "fast_files_ui.h"           // FastFiles_Start: the hub's Fast Files menu (unpacking the game's textures from its packs)
 #include "sound_import.h"            // SoundImport_Browse: Object Placement's Create > Load sound...
 #include "texture_import_screen.h"   // TextureImportScreen_Browse: Texture Map's Import > Import texture...
 #include "bitmap_edit_screen.h"      // BitmapEditScreen_Rename / _Replace: Texture Map's Import > Rename texture... and Replace texture...
@@ -8940,6 +8941,11 @@ void RunAction(int32_t id)
 	if (host.exportMap)
 	{
 		host::ExportMap_Run();   // Construction's File > Export map...: the open level's tree, to paste at the AvP root (export_map.h)
+	}
+
+	if (host.fastFiles)
+	{
+		host::FastFiles_Start(host.fastFiles == 2);   // the hub's Fast Files menu: Unpack Textures (this level) / (All maps) (fast_files_ui.h)
 	}
 
 	if (host.waterSurface)
@@ -20190,6 +20196,7 @@ static int MainAsItWas(int, char **)
 			StateLine_Add("dialogpast", dialogNow.past);           // a form's parts reaching past its window (dialogs.cpp PastTheWindow), "none" when all fit
 			StateLine_Add("dialogwindow", dialogNow.window);       // a form's own window box, "<x> <y> <width> <height>"
 			StateLine_Add("dialoglabels", dialogNow.labels);       // a form's labels' words, in its order (Dietrich 11-27)
+			StateLine_Add("dialogpictures", dialogNow.pictures);   // a form's pictures and where they are drawn (dialogs.h; added 2026-12-18 for the AvP port)
 			StateLine_Add("dialogfocus", dialogNow.focus);         // a form's box in focus, "<n>" or "<n> whole" (dialogs.h; added 2026-12-04 for the AvP port)
 			StateLine_Add("dialogbuttonsoff", dialogNow.buttonsOff);   // a form's off buttons, drawn grey (dialogs.h; added 2026-12-04 for the AvP port)
 

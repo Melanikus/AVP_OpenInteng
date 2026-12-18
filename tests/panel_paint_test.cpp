@@ -274,6 +274,14 @@ static void TestCutBox()
 	Check(!PanelPaint_CutBox(inside, 0, 600, &cut) && !PanelPaint_CutBox(inside, 800, -1, &cut), "and so is any box in a window of no size");
 	Check(!PanelPaint_CutBox(inside, 800, 600, nullptr), "and nowhere to put it is nothing");
 
+	// A PICTURE'S BOX (2026-12-18, the Fast Files window): a box that carries a game texture keeps its number through the cut; a plain box has none (-1)
+	PaintBox picture = { 10, 20, 100, 50, 0xFFFFFFFFu };
+
+	Check(picture.texture == -1 && PanelPaint_CutBox(picture, 800, 600, &cut) && cut.texture == -1, "a plain box has no texture, and none comes out of the cut");
+
+	picture.texture = 42;
+	Check(PanelPaint_CutBox(picture, 800, 600, &cut) && Is(cut, 10, 20, 100, 50) && cut.texture == 42, "a box with a texture keeps its number through the cut");
+
 	PaintBox const huge = { INT32_MAX - 5, INT32_MAX - 5, INT32_MAX, INT32_MAX, 1u };
 	PaintBox const wide = { INT32_MIN, INT32_MIN, INT32_MAX, INT32_MAX, 1u };
 	Check(!PanelPaint_CutBox(huge, 800, 600, &cut) && !PanelPaint_CutBox(wide, 800, 600, &cut),

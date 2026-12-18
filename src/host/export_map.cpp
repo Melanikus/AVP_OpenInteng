@@ -286,6 +286,11 @@ namespace host
 
 	}
 
+	std::vector<std::string> ExportMap_PictureNames(File_Chunk *level)
+	{
+		return LevelPictureNames(level);
+	}
+
 	void ExportMap_Run()
 	{
 		if (!editedLevel || !editedLevel->Level() || openLevelName.empty())

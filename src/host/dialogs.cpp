@@ -600,6 +600,24 @@ namespace host
 							text(inteng ? std::string(1, (char)3) : std::string("X"), w.box.x, w.box.y);   // glyph 3: an X across the box (DL-8)
 						}
 					}
+					else if (w.type == DialogWidgetType::Picture)
+					{
+						// a picture (ours, added 2026-12-18 for the AvP port): its box framed white on black, the texture inside the frame; with none, its words (why there is none) in the box
+						framed(w.box, kDialogWhite, kDialogBlack);
+
+						if (w.picture >= 0)
+						{
+							PaintBox pic = { w.box.x + 1, w.box.y + 1, w.box.width - 2, w.box.height - 2, 0xFFFFFFFFu };
+
+							pic.top = onTop;
+							pic.texture = w.picture;
+							boxes->push_back(pic);
+						}
+						else if (!w.text.empty())
+						{
+							text(w.text, w.box.x + 6, w.box.y + w.box.height / 2 - fontHeight / 2);
+						}
+					}
 					else if (w.type == DialogWidgetType::Tab)
 					{
 						// a tab's head (ours, added 2026-12-06 for the AvP port): the page shown lit as a button is, the others dark with a blue edge, all with white
@@ -898,6 +916,11 @@ namespace host
 					else if (w.type == DialogWidgetType::Check)
 					{
 						s.checks += (s.checks.empty() ? "" : "|") + Word(std::string(w.checked ? "on" : "off"), w.box);
+					}
+					else if (w.type == DialogWidgetType::Picture)
+					{
+						// a picture: "picture" (or "none") at its box, so a scene can see it is there and where it is drawn
+						s.pictures += (s.pictures.empty() ? "" : "|") + Word(std::string(w.picture >= 0 ? "picture" : "none"), w.box);
 					}
 					else if (w.type == DialogWidgetType::Tab)
 					{
