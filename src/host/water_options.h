@@ -7,7 +7,7 @@
 // none selected, how many water surfaces the level has), and holds:
 // - "Pick texture...": the selected one's picture, picked by seeing the pictures (water_picture_grid.h, the grid Create shows too); the window comes back after.
 //   Off (grey) with none selected;
-// - "Show every water surface and waterfall": ticked, they are drawn; unticked, none is (on Object Placement and Strategy Data, the modes that draw it) until it
+// - "Show every water surface and waterfall": ticked, they are drawn; unticked, none is (on Object Placement, Track Editing and Strategy Data, the modes that draw it) until it
 //   is ticked again or the editor is opened again (Vasquez's water_look.h does the drawing side; nothing here saves it);
 // - Apply and Close (below). Esc is Close; a tick or an untick has already taken effect by then.
 // - THE SELECTED WATER SURFACE'S FOUR (added 2026-12-04 for the AvP port; AVPXWATR version 2, avpx_water.h): its quad size (how far apart its corners are
