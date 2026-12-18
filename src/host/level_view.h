@@ -123,7 +123,7 @@ void LevelView_SetAfterEyes(void (*eyes)(void *context), void *context);
 // back false if no frame has been drawn.
 // One frame with no level open (inteng's start with no file: its message in its own window): the game's frame begun, addToFrame added to it (as LevelView_Draw), the frame finished, the picture saved to
 // savePictureTo when it's given, and shown. (Added 2026-11-16 by Melanikus (Dietrich).)
-// Whether LevelView_Draw draws AvPx's water surfaces and waterfalls (renderer.h R_EditorWaterFrame), set before each frame by water_look.h: on Object
+// Whether LevelView_Draw draws AvPx's water surfaces and waterfalls (renderer.h R_EditorWaterFrame), set before each frame by water_look.h: on Track Editing and on Object
 // Placement and Strategy Data only, and only while they're shown. False until set. Added 2026-12-01 by Melanikus (Vasquez)
 void LevelView_SetAvPxWater(bool drawn);
 
