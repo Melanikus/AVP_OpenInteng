@@ -1,4 +1,4 @@
-// game_track_check.h: a track played by the GAME's own track code (avpx 3dc/avp/track.cpp: Preprocess_Track_Controller and Update_Track_Position), for track-import's check.
+// game_track_check.h: a track played by the GAME's own track code (avpx avpx/game/level-objects/track.cpp: Preprocess_Track_Controller and Update_Track_Position), for track-import's check.
 // Written 2026-11-19 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The controller is made from the numbers the game's loader reads, as setup_track_controller makes it (avp/win95/object_setup.cpp:253-360, line by line, the sounds left out: the

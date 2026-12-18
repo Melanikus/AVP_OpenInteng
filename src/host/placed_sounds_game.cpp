@@ -24,7 +24,7 @@ extern void SoundSys_ChangeVolume(int volume);
 extern void SoundSys_Management(void);        // avp/psnd.cpp: the frame's work for the sounds: ended ones let go, the 3D ones and the listener followed
 extern char *Rif_Sound_Directory;             // avp/win95/projload.cpp
 LOADED_SOUND const *GetSoundForMainRif(const char *wavName);   // avp/win95/object_setup.cpp
-extern std::vector<std::vector<FastFileHandle> > fastFileHandles;   // 3dc/FastFile.cpp: the files of every fastfile, by their names' hash
+extern std::vector<std::vector<FastFileHandle> > fastFileHandles;   // avpx/engine/files/FastFile.cpp: the files of every fastfile, by their names' hash
 
 namespace host
 {

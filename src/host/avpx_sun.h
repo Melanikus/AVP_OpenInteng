@@ -12,7 +12,7 @@
 // hidden, not greyed. At the top of the star's tab, a preset fills every choice from a look known to be good.
 //
 // ONE LIST, THE GAME'S: every choice, its page, its words, its range, its default, a pick's words and the presets come from the game's own
-// table, 3dc/sun_settings.h (SunSettings::RowOf, SunSettings::PresetSettings), never typed in here a second time, and what applies is the
+// table, avpx/game/weather-water/sun_settings.h (SunSettings::RowOf, SunSettings::PresetSettings), never typed in here a second time, and what applies is the
 // table's own rule (SunSettings::Applies). A pick the table names but the game doesn't draw yet (the TILTED orbit) is shown and refused.
 //
 // WHERE IT LIVES: one AVPXSUNS record in AvPx's own block, AVPXDATA (avpx_data.h), written by the game's own writer (SunSettings::Write) and read

@@ -1,9 +1,9 @@
-// check-msvc-pin.js: THE ONE COMPILER, held. Every program this repository ships is built with AvPx's one MSVC (avpx/win32/msvc-pin.props says why:
+// check-msvc-pin.js: THE ONE COMPILER, held. Every program this repository ships is built with AvPx's one MSVC (avpx/projects/windows/msvc-pin.props says why:
 // alpha.3 shipped what a newer runner compiler made, never what had been scanned). Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, Bishop's
 // order after alpha.3 (Tao 2: a fix nothing enforces comes undone). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It refuses, naming the file and why:
-//   1. a project in win32/VS2026 that doesn't import $(MSBuildThisFileDirectory)..\..\avpx\win32\msvc-pin.props exactly once, with no condition, after
+//   1. a project in win32/VS2026 that doesn't import $(MSBuildThisFileDirectory)..\..\avpx\projects\windows\msvc-pin.props exactly once, with no condition, after
 //      Microsoft.Cpp.Default.props and before Microsoft.Cpp.props (a developer prompt clears a value set before the first; the second takes the newest
 //      installed MSVC when it is empty);
 //   2. a GitHub job on Windows whose first building step comes before the pin is installed. Building: MSBuild, "vcpkg.exe ... install", or a script that
@@ -22,7 +22,7 @@ const { insideTree } = require('./tree-path.js');
 
 const root = process.argv[2] ? insideTree(process.argv[2], 'The folder to check') : process.cwd();
 const problems = [];
-const pinImport = '<Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\win32\\msvc-pin.props" />';
+const pinImport = '<Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" />';
 
 // 1. The projects
 const projects = path.join(root, 'win32', 'VS2026');

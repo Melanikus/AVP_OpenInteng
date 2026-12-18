@@ -1,7 +1,7 @@
 // verify_star_system.cpp <level.rif> [bodies [start]]: A SAVED LEVEL'S STAR SYSTEM, CHECKED AS THE GAME READS IT (added 2026-12-08: Sky Map's
 // star system editing, star_edit.h, on a level that had no AvPx data at all). Walks the file's chunks, each size checked against what is left before it
 // is used (the file is hostile input): the file is one REBINFF2 holding exactly its own bytes; its chunks fill it exactly, one of them AVPXDATA; AVPXDATA's
-// records fill it exactly, one of them AVPXSYST. Then that record's body is read by the game's own reader (avpx 3dc/star_system.h StarSystem::Read), and
+// records fill it exactly, one of them AVPXSYST. Then that record's body is read by the game's own reader (avpx avpx/game/weather-water/star_system.h StarSystem::Read), and
 // its system said: its name, its bodies, the one the map stands on, its clock's start and pace. With [bodies], the count must be that; with [start]
 // (added 2026-12-12: Sky > Start the level's clock here), the clock's start must be that many hundredths of a system hour. Exit 0 only when every check holds.
 

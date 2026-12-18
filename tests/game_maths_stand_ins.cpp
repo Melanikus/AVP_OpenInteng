@@ -28,7 +28,7 @@ LONGLONGCH ll_zero = {0, 0};
 [[noreturn]] static void StandInCalled(char const *name)
 {
 	printf("  FAILED  %s was called, and this test has only a stand-in for it (tests/game_maths_stand_ins.cpp): link the game's own "
-		"(avpx/3dc/win95/plspecfn.cpp) or test that code another way\n", name);
+		"(avpx/avpx/engine/maths/plspecfn.cpp) or test that code another way\n", name);
 	fflush(stdout);
 	_exit(3);
 }

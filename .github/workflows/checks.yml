@@ -276,7 +276,7 @@ jobs:
           persist-credentials: false
 
       # The runner's own Node.js: the check and its test use only its built-in fs, path, os and child_process, and install nothing
-      - name: Every project imports avpx/win32/msvc-pin.props in its place, every Windows job installs it before it builds, and every refusal is tested
+      - name: Every project imports avpx/projects/windows/msvc-pin.props in its place, every Windows job installs it before it builds, and every refusal is tested
         run: |
           node tools/check-msvc-pin.js
           node tools/check-msvc-pin-test.js

@@ -14,7 +14,7 @@
 #include "ai_fields.h"
 #include "field_bytes.h"
 #include "field_model.h"
-#include "../../avpx/3dc/waypoint_room.h"
+#include "../../avpx/avpx/game/alien-paths/waypoint_room.h"
 
 namespace model
 {

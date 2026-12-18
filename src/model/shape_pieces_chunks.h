@@ -2,7 +2,7 @@
 // editor, no Windows; the host puts these bytes into a level (shape_pieces_write.h) and the game's own loader reads them before the level takes
 // them. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT THE GAME READS (avpx 3dc/win95/chunk_shape.cpp and chunk_load.cpp, and the game's own levels, measured 2026-12-18 by reading every stock
+// WHAT THE GAME READS (avpx avpx/engine/files/chunk_shape.cpp and chunk_load.cpp, and the game's own levels, measured 2026-12-18 by reading every stock
 // level's 11,163 pieces: 881 shapes). A shape's own pieces are the SUBSHAPE chunks inside its SHPFRAGS. Each SUBSHAPE is a whole small shape:
 //   SUBSHPHD  44 bytes: flags (0), the number (-1), the counts of points and polygons, the radius (a float), the box (max x, min x, max y, min y,
 //             max z, min z). Every stock piece has flags 0 and number -1;

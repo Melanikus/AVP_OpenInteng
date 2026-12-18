@@ -30,8 +30,8 @@
 			"changes": [
 				{
 					"file": "win32/VS2026/AVP_OpenInteng.vcxproj",
-					"from": "    <!-- avpx\\3dc\\ConfigFile.cpp is left out on purpose",
-					"to": "    <ClCompile Include=\"..\\..\\avpx\\3dc\\ConfigFile.cpp\" />\n    <!-- avpx\\3dc\\ConfigFile.cpp is left out on purpose"
+					"from": "    <!-- avpx\\avpx\\engine\\files\\ConfigFile.cpp is left out on purpose",
+					"to": "    <ClCompile Include=\"..\\..\\avpx\\avpx\\engine\\files\\ConfigFile.cpp\" />\n    <!-- avpx\\avpx\\engine\\files\\ConfigFile.cpp is left out on purpose"
 				}
 			]
 		},

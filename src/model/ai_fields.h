@@ -196,7 +196,7 @@ namespace model
 	bool WaypointLinkTargetIsAllowed(int32_t target, size_t listSize, char const **why);
 
 	// Whether a waypoint's box gives an alien room to aim for on every axis at the level's scale, as the game's reader requires
-	// (win95/chunk_waypoint.cpp:203-226). It calls the game's own sums (avpx/3dc/waypoint_room.h), so the editor and the game can't
+	// (win95/chunk_waypoint.cpp:203-226). It calls the game's own sums (avpx/avpx/game/alien-paths/waypoint_room.h), so the editor and the game can't
 	// disagree. lowest, highest and centre each point to the x, y and z of that corner as the file holds them; scale is the level's (1 when
 	// its environment gives none). A room of 0 on any axis is refused, and so is a scale or a corner the sums can't use (NaN, endless, or
 	// too big for the game's whole numbers at that scale). A room of -1, a box with no size exactly at its centre, is allowed, as the

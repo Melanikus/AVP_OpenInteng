@@ -2,7 +2,7 @@
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE RULES.
-// - The text is read by the game's own reader, ReadPlainNumber (avpx/3dc/shoulder_lamp.cpp), so the editor and the game read a typed
+// - The text is read by the game's own reader, ReadPlainNumber (avpx/avpx/game/player/shoulder_lamp.cpp), so the editor and the game read a typed
 //   number the same way: digits, one dot at most, and a minus in front only where the field's range goes below 0. There is one reader,
 //   not two (R-INT-4). Each field gives the reader the longest text its range can need, and longer text is refused before it's read.
 // - A dot is the decimal mark, decided here and never by the computer's language: a comma is refused with "use a dot: 0.5". Numbers are

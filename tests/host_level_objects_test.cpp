@@ -112,7 +112,7 @@ bool LevelView_FilePath(char *path, size_t size)
 }
 
 // ---- Making level files as the game reads them: every chunk is an 8-byte name, then a 4-byte size, lowest byte first, that counts these
-// 12 bytes too, then what it holds (avpx/3dc/win95/chunk.hpp and mishchnk.cpp). A level file is one chunk named REBINFF2.
+// 12 bytes too, then what it holds (avpx/avpx/engine/files/chunk.hpp and mishchnk.cpp). A level file is one chunk named REBINFF2.
 
 typedef std::vector<char> Bytes;
 

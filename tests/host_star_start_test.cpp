@@ -1,5 +1,5 @@
 // THE LEVEL'S CLOCK START put in a star system record (star_start.h StarStart_Put, Sky > Start the level's clock here): the start goes in at the game's
-// own place and the game's own reader (avpx 3dc/star_system.h StarSystem::Read) reads the written record back with that start, every other byte as it
+// own place and the game's own reader (avpx avpx/game/weather-water/star_system.h StarSystem::Read) reads the written record back with that start, every other byte as it
 // was; a start past the reader's range (Tao 3: the clock can be played further than a record may say), a record too short to hold one, and a record
 // the reader refuses are each refused in words, the bytes then exactly as they were.
 // Written 2026-12-12 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

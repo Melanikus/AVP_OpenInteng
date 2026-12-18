@@ -8,7 +8,7 @@
 // pack in <game>\fastfile (the sound packs hold only .wav and are not touched). Each goes to <game>\graphics\<the pack's own path>, loose. Before anything is written a
 // message says what will be done (FastFilePlan_Words); the PNG box adds a <name>.png beside each RIM that was written.
 //
-// WHAT THE GAME DOES WITH A LOOSE COPY (read at the pin, 3dc/FileStream.cpp FileStream::Open: "check for local version first"): AvPx opens a loose file BEFORE the pack, so
+// WHAT THE GAME DOES WITH A LOOSE COPY (read at the pin, avpx/engine/files/FileStream.cpp FileStream::Open: "check for local version first"): AvPx opens a loose file BEFORE the pack, so
 // an unpacked copy under a stock name is what AvPx shows. Steam's own AvP opens its pack first (export_map.h: tested 2026-11-27), so it ignores a loose copy
 // of a packed name; only a new name shows there. The message says both.
 //

@@ -3,7 +3,7 @@
 //
 // WHY. The editor names an object by 8 bytes everywhere: the selection, the lists, the picks. Those 8 bytes were the object's ID, the game's own
 // name for it: the first 8 bytes of an md5 of the level's name (its RIFFNAME) and the object's name, with the eighth byte made 0 (avpx
-// 3dc/win95/chunk_object.cpp, Object_Chunk::CalculateID, line 425 "buffer[7]=0;" at the avpx the editor builds with, fa5bdb6c). So an ID is not
+// avpx/engine/files/chunk_object.cpp, Object_Chunk::CalculateID, line 425 "buffer[7]=0;" at the avpx the editor builds with, fa5bdb6c). So an ID is not
 // always one object's:
 //   - a level with no RIFFNAME gives every object the ID 0 (9 of the community's 248 maps), and the selection refuses 0, so none of their
 //     objects could be picked;

@@ -1,10 +1,10 @@
 // rim_save.h: an imported texture saved as a new RIM file of the mapper's own, beside the game (the RIM import's step 6: AvP-docs director/plan-rim-import.md).
 // Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHERE IT GOES. The game opens a level's picture as "graphics/" + the name its BMPNAMES list holds (avpx/3dc/avp/win95/projload.cpp, load_rif_bitmap): a loose
+// WHERE IT GOES. The game opens a level's picture as "graphics/" + the name its BMPNAMES list holds (avpx/avpx/game/levels/projload.cpp, load_rif_bitmap): a loose
 // file first, then its fastfiles. So an imported texture is saved as <data folder>\graphics\Custom\<level>\<texture>.RIM, and the list names it
 // Custom\<level>\<texture>.RIM: a folder of the mapper's own, apart from the game's Envrnmts, one folder for each level.
-// THE NAME passes the game's own rule for a name from a level (LevelFileName_WhyRefused, avpx/3dc/level_file_name.h: only its letters, at most 200 bytes, no
+// THE NAME passes the game's own rule for a name from a level (LevelFileName_WhyRefused, avpx/avpx/engine/files/level_file_name.h: only its letters, at most 200 bytes, no
 // part that goes up a folder, ends in a dot or a space, or is a device's name). The level's part and the texture's part are one part each (no slash in either).
 // The whole path, the data folder in front, fits what Windows opens (259 letters).
 // NEVER OVER ANOTHER FILE: the file is made with CREATE_NEW, so a file there already (a stock one, an earlier import, a link) is never written over or through;

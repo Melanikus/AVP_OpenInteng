@@ -8,7 +8,7 @@
 //
 // WHAT THAT IS IN THE LEVEL'S BYTES. The backup, the size, the shape table index and the module reference are inteng's memory only: the file
 // holds the pairing and nothing else. The pairing is two things the library writes together (Object_Header_Chunk, Shape_Header_Chunk::
-// prepare_for_output, avpx 3dc/win95/chunk_shape.cpp:1655-1680): the object's OBJHEAD1 holds the shape's number (shape_id_no), and each
+// prepare_for_output, avpx avpx/engine/files/chunk_shape.cpp:1655-1680): the object's OBJHEAD1 holds the shape's number (shape_id_no), and each
 // shape's SHPHEAD1 holds the names of the objects that use it. So this changes exactly those three chunks: the object's shape number, the old
 // shape's list without the object's name, and the new shape's list with it at the end (the library appends it, deassoc_with_shape then
 // assoc_with_shape: chunk_object.cpp:103-141). Every other byte of the level is as it was.

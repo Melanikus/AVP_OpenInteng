@@ -2,7 +2,7 @@
 // back into bytes, and the pure maths of the Texture Map mode on one polygon's coordinates. P11, the data side of Texture Map. Written 2026-11-15 by
 // Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT IT IS. A textured polygon of a shape (shape_model.h) keeps two numbers in its colour word (avpx 3dc/win95/chunk_load.cpp:2770-2776, the game's
+// WHAT IT IS. A textured polygon of a shape (shape_model.h) keeps two numbers in its colour word (avpx avpx/engine/files/chunk_load.cpp:2770-2776, the game's
 // loader): the low 15 bits are the number of its picture in the shape's own list of picture names (SHPTEXFN), and the high 16 bits are the number of
 // its LIST of texture coordinates in SHPUVCRD. A list is a count of corners (0, 3 or 4) and, for each corner, two floats u and v: the corner's place
 // on the picture in texels (chunk_shape.cpp:1230-1284). The list's corners go in the same order as the polygon's corners. The game turns each float

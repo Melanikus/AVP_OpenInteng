@@ -3,11 +3,11 @@
 // tested alone. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT A PIECE IS IN THE GAME. A shape that breaks throws its own pieces: each is a SUBSHAPE under the shape's SHPFRAGS, with a FRAGDATA (how many
-// of it) and a FRAGLOCN (where it starts, in the parent's space) (avpx 3dc/win95/chunk_shape.cpp, chunk_load.cpp). So a piece here is a whole small
+// of it) and a FRAGLOCN (where it starts, in the parent's space) (avpx avpx/engine/files/chunk_shape.cpp, chunk_load.cpp). So a piece here is a whole small
 // shape whose points are about its own centre, and the place of that centre in the parent shape's space, which becomes its FRAGLOCN.
 //
 // THE GAME'S LIMITS, which every result is held to (the slicer refuses rather than gives anything past them):
-// - a polygon has 3 or 4 corners (avpx 3dc/win95/chunk_type.hpp, ChunkPoly vert_ind[4]);
+// - a polygon has 3 or 4 corners (avpx avpx/engine/files/chunk_type.hpp, ChunkPoly vert_ind[4]);
 // - a point is whole millimetres, and every point and place is within kFarthestPiecePlace of the middle (chunk.hpp, CheckPlace);
 // - one break makes at most kMostPieces pieces (chunk.hpp, MostPiecesFromOneBreak);
 // - one piece has at most kMostPiecePoints points (avpx system.h, maxrotpts) and kMostPiecePolygons polygons (system.h, maxpolys).

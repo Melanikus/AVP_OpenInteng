@@ -47,7 +47,7 @@ namespace model
 			StoreUInt32(at, bits);
 		}
 
-		// Reads a list's count at payload offset at, as the game's ReadListCount does (3dc/win95/chunk.hpp): the count has to be
+		// Reads a list's count at payload offset at, as the game's ReadListCount does (avpx/engine/files/chunk.hpp): the count has to be
 		// there, not negative, and no more than the bytes after it could hold at item_bytes each. The game refuses the level otherwise,
 		// and this says which of the three it was.
 		SizeCheck ReadCount(uint8_t const *payload, size_t length, size_t at, size_t item_bytes, size_t *count);

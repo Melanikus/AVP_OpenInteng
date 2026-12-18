@@ -6,7 +6,7 @@
 // or made again in those bytes, the sizes of the chunks around it are made again, and OpenLevelFile::ReplaceLevel reads the result with the game's own loader and swaps it in
 // only if the loader takes it. On any refusal nothing has changed. After a success every Chunk * the editor held is gone (the level is the new one).
 //
-// WHERE THE CHUNKS ARE (avpx 3dc/win95/hierarchy_chunk.cpp, animation_objects.cpp, avp/win95/projload.cpp:741-800):
+// WHERE THE CHUNKS ARE (avpx avpx/engine/files/hierarchy_chunk.cpp, animation_objects.cpp, avp/win95/projload.cpp:741-800):
 // - a HIERARCHY is a child of the level's own REBINFF2 chunk named OBJCHIER, with its name in an OBHIERNM child and exactly one section (an OBJCHIER child);
 // - the shape set COLLECTIONS (HSETCOLL) are children of REBINFF2 itself, one list for the whole file, not one for each hierarchy;
 // - a SEQUENCE is an OBANSEQC child of the OBANSEQS child of the hierarchy's OWN chunk (beside its OBHIERNM; avp/win95/projload.cpp build_time_list reads it there, and all 23

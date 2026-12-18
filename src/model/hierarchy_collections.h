@@ -2,7 +2,7 @@
 // commands Create / Rename / Delete / Voice Index follow. Hierarchy mode, first data slice. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// WHAT IT IS. A collection is a numbered, named list of shape-set numbers ("alternate shapes") that the game applies together (avpx 3dc/win95/hierarchy_chunk.hpp
+// WHAT IT IS. A collection is a numbered, named list of shape-set numbers ("alternate shapes") that the game applies together (avpx avpx/engine/files/hierarchy_chunk.hpp
 // Hierarchy_Shape_Set_Collection_Chunk). Its chunk holds, after the 12-byte heading: the collection's number (4), its name (zero-ended, padded so that name length + 1
 // is rounded up to a multiple of 4), a count (4) and that many shape-set numbers (4 each), then the voice index "TypeIndex" (4) and the flags (4)
 // (hierarchy_chunk.cpp:515-578). inteng's own commands: AvP-docs\engine\inteng\p11-shape-handlers.md section 59.

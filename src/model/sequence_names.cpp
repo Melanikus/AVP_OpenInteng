@@ -1,4 +1,4 @@
-// sequence_names.cpp: see sequence_names.h. Generated from avpx 3dc/avp/sequences.h (the enum names with their prefixes taken off and split into words).
+// sequence_names.cpp: see sequence_names.h. Generated from avpx avpx/game/creatures/sequences.h (the enum names with their prefixes taken off and split into words).
 #include "sequence_names.h"
 
 #include <stddef.h>

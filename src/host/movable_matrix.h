@@ -4,7 +4,7 @@
 //
 // THE PAIRING is the editor's own for an object (level_view.cpp LevelView_MatrixOfTurn / LevelView_TurnOfMatrix) and for things made at the camera:
 // a player start made beside a particle generator (special_objects_edit.h SpecialPlace), a light dropped with D (light_keys.h LightDefaultDrop: the
-// camera's right, down and forward as its rows). The matrix is the game's QuatToMat (avpx/3dc/maths.cpp:2374) of the turn with x y z negated, as the
+// camera's right, down and forward as its rows). The matrix is the game's QuatToMat (avpx/avpx/engine/maths/maths.cpp:2374) of the turn with x y z negated, as the
 // game reads every quaternion turn (object_setup.cpp:899-902); the turn is the matrix's quaternion with x y z negated back. The sums are in double
 // here, the game's in 16.16: a number can be 1 / 65536 apart.
 #pragma once

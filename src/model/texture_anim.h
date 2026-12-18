@@ -1,7 +1,7 @@
 // texture_anim.h: a shape's TEXTANIM chunk (the textures that change: which polygons, their sequences of frames) as numbers, put back into bytes, and the pure edits of the Texture Map mode's Anim menu on one polygon's record.
 // Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE LAYOUT (avpx 3dc/win95/animation_chunk.cpp, which reads it and checks every size): a count of polygons, then for each polygon six numbers - the polygon's number in the shape's SHPPOLYS (the file's, before the game merges triangles into quads), its
+// THE LAYOUT (avpx avpx/engine/files/animation_chunk.cpp, which reads it and checks every size): a count of polygons, then for each polygon six numbers - the polygon's number in the shape's SHPPOLYS (the file's, before the game merges triangles into quads), its
 // GROUP (the ID: polygons of one group animate together; inteng's "current animation" is a group), its count of sequences, its count of corners (3: the game only takes triangles), its flags (bit 0: not playing at the start) and its "anim number"
 // (inteng's Set Anim Number) - then for each sequence five numbers (speed in 16.16 frames a second, flags, count of frames, two spares), the picture number of each frame, then six numbers for each frame: the u and v (whole texels) of its three corners.
 // The picture number is the polygon's own picture number (the low 12 bits of its colour word) and the three (u, v) are its own list of texture coordinates, so a polygon shows its current frame and the chunk keeps all of them (inteng: FUN_0053fa00 puts a

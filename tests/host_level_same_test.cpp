@@ -381,7 +381,7 @@ static std::string BaseName(std::string const &path)
 }
 
 // MORPH FRAMES (found by this test, 2026-11-17; fixed in avpx 45cef3a7): the library's save of a morph of two or more frames
-// (Shape_Morphing_Frame_Data_Chunk::prepare_for_output, avpx 3dc/win95/chunk_shape.cpp) wrote 2 numbers a frame after the first that it never
+// (Shape_Morphing_Frame_Data_Chunk::prepare_for_output, avpx avpx/engine/files/chunk_shape.cpp) wrote 2 numbers a frame after the first that it never
 // set, so two saves of the same level differed there and FRMMORPH had to be skipped on those levels. It now writes the file's own numbers
 // there, so nothing is skipped; tests/host_level_same_test.runargs names the 10 stock levels with such a morph (Sulaco, Sulaco_a, Sulaco_p,
 // Stat101, Stat101_M, Vaults, Vaults_M, Area52, furyall_a, odobenus).

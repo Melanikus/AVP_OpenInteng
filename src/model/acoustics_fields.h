@@ -64,7 +64,7 @@ namespace model
 	//   - With none, the game uses kind 0 and an amount of -1.
 	//   - With one, the kind is used as it is, and the amount only if it is 1 or less. Above 1 means "the default", which is -1.
 	// A reverb that is NaN is taken as the IEEE rules give it: not 1 or less, so -1, told apart by its bits first (real_numbers.h). The game
-	// doesn't promise that: its Release build compares with the fast rules (/fp:fast, win32/VS2026/AvP.vcxproj:199), under which a
+	// doesn't promise that: its Release build compares with the fast rules (/fp:fast, projects/windows/AvP.vcxproj:199), under which a
 	// comparison with a NaN can come out either way.
 	// At the pin the loader refuses a level whose reverb isn't a real number (win95/chunk_object.cpp:919, win95/environment_chunk.cpp:208),
 	// so a loaded level never brings one here. The NaN rules are kept so each function gives an answer for every number it can be given.

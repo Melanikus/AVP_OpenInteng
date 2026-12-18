@@ -82,7 +82,7 @@ namespace model
 	extern char const PathTooLongReason[];
 
 	// Whether a name the game opens as a file may be stored: its length passes NameLengthIsAllowed, and the path the game would
-	// build from it passes the game's own rule for a file name from a level (LevelFileName_WhyRefused, avpx/3dc/level_file_name.h):
+	// build from it passes the game's own rule for a file name from a level (LevelFileName_WhyRefused, avpx/avpx/engine/files/level_file_name.h):
 	// only its letters, nothing that goes up a folder or starts at the top, no part ending in a dot or a space, no device's name.
 	// - name and length are the name's bytes. A zero byte among them is refused, as the game would read the name only up to it.
 	// - prefix and prefixLength are the name the game puts in front, with a "/" between, or prefix 0 when the game puts none there

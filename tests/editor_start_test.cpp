@@ -201,7 +201,7 @@ static void TestCameraAxes()
 		"and its right from the first column");
 
 	// PrepareVDBForShowView transposes the matrix in its own body: the transpose comes before the function's closing brace
-	std::string const game = FileText("avpx/3dc/avp/view.cpp");
+	std::string const game = FileText("avpx/avpx/renderer/shared/view.cpp");
 	size_t const prepare = game.find("void PrepareVDBForShowView(VIEWDESCRIPTORBLOCK *VDB_Ptr)");
 	size_t const transpose = prepare == std::string::npos ? std::string::npos : game.find("TransposeMatrixCH(&VDB_Ptr->VDB_Mat);", prepare);
 	bool const transposedInIt = transpose != std::string::npos && game.substr(prepare, transpose - prepare).find("\n}") == std::string::npos;
@@ -215,7 +215,7 @@ static void TestTheProject()
 {
 	std::string const project = WithoutXmlComments(FileText("win32/VS2026/AVP_OpenInteng.vcxproj"));
 	Check(!project.empty(), "the project file is read (win32/VS2026/AVP_OpenInteng.vcxproj)");
-	Check(project.find("avpx\\3dc\\ConfigFile.cpp") == std::string::npos,
+	Check(project.find("avpx\\avpx\\engine\\files\\ConfigFile.cpp") == std::string::npos,
 		"the game's ConfigFile.cpp, which writes the player's AliensVsPredator.cfg, is not built into the editor");
 	Check(project.find("<SubSystem Condition=\"'$(StockProof)' != 'true'\">Windows</SubSystem>") != std::string::npos &&
 		project.find("<EntryPointSymbol Condition=\"'$(StockProof)' != 'true'\">mainCRTStartup</EntryPointSymbol>") != std::string::npos,

@@ -3,7 +3,7 @@
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A pure function: one AI module's alien list (waypoint_model.h: what its master's WAYPOINT holds, in the file's units) and the module's exit points, in, the problems out. No level, no
-// window. Each rule is the stock game's own (avpx/3dc/avp/bh_waypoint.cpp, avp/win95/projload.cpp, 3dc/waypoint_room.h):
+// window. Each rule is the stock game's own (avpx/avpx/game/alien-paths/bh_waypoint.cpp, avp/win95/projload.cpp, avpx/game/alien-paths/waypoint_room.h):
 //   - TOO MANY: at most 99 boxes. The route search's ring has 100 places and goes wrong without a word when it wraps (bh_waypoint.cpp WAYVOLUME_QUEUE_LENGTH, 679-686, 825-830).
 //   - NO ROOM: min <= max on every axis, and the room an alien aims for (waypoint_room.h WaypointRoom: three quarters of the box, after the loader's scale and its 1 off the highest
 //     corner) is 1 or more on every axis.

@@ -3,7 +3,7 @@
 // carried/rotated with it", and "right click it, 'Set Parent (AvPx)'". Written 2026-12-08 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
-// THE RECORD is the game's (avpx 3dc/avp/avpx_data_rules.h, AVPXPRNT; read by projload.cpp TakeParent, followed by avpx_parent.cpp): one link per item of ONE
+// THE RECORD is the game's (avpx avpx/game/levels/avpx_data_rules.h, AVPXPRNT; read by projload.cpp TakeParent, followed by avpx_parent.cpp): one link per item of ONE
 // packed record (born packed: avpx_data.cpp packs it at every write). A link holds the child's object index and name, the parent's, and the child's PLACE AND
 // TURN FROM ITS PARENT, in the parent's own frame, as the parent stands at its track's start, in the level's units. The game puts the child there from wherever
 // its parent is, every frame. Every link the editor writes is judged first by the game's own rules (ParentRecordWhy, ParentChainsWhy), so the editor never

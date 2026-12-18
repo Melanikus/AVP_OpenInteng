@@ -14,7 +14,7 @@ function check(good, what) {
 	if (!good) failed++;
 }
 
-const pin = '  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\win32\\msvc-pin.props" />';
+const pin = '  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" />';
 const defaults = '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />';
 const props = '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />';
 const project = middle => ['<Project>', defaults, '  <PropertyGroup Label="Configuration" />'].concat(middle, [props, '</Project>']).join('\r\n');
@@ -45,7 +45,7 @@ const refusals = [
 	{ what: 'a project with no pin', projects: { 'a.vcxproj': project([]) }, says: 'imports msvc-pin.props 0 times' },
 	{ what: 'a project importing it twice', projects: { 'a.vcxproj': project([pin, pin]) }, says: 'imports msvc-pin.props 2 times' },
 	{ what: 'a project importing it under a condition (a tree without the pin would build unpinned)',
-		projects: { 'a.vcxproj': project(['  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\win32\\msvc-pin.props" Condition="Exists(\'x\')" />']) },
+		projects: { 'a.vcxproj': project(['  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" Condition="Exists(\'x\')" />']) },
 		says: 'is not exactly' },
 	{ what: 'a project importing it after Microsoft.Cpp.props (the newest MSVC is taken by then)',
 		projects: { 'a.vcxproj': ['<Project>', defaults, props, pin, '</Project>'].join('\r\n') }, says: 'must be imported after Microsoft.Cpp.Default.props and before Microsoft.Cpp.props' },

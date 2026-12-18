@@ -61,7 +61,7 @@
 #include "platform.h"
 #include "renderer.h"
 #include "shader_text.h"   // the renderer's shaders, built into the editor (the owner's "baked in", 11-19)
-#include "shader_built_in.h"   // the same shaders, compiled while the editor was built (avpx win32/shader_built_in.h)
+#include "shader_built_in.h"   // the same shaders, compiled while the editor was built (avpx avpx/renderer/shared/shader_built_in.h)
 #include "echo_sense.h"    // the game's echo sense, kept off in the editor (below)
 #include "frame_timing.h"  // FrameTiming_SetStallMilliseconds: the editor's own bound for the stall list (below)
 #include "d3_func.h"

@@ -13,7 +13,7 @@
 //   THE PICTURE (the owner, 11-29: "Level's own + stock water"): stock water 0 is the texture named in the last 128 bytes, a name from the level's own list;
 //   stock water 1 to 5 is one of AvPx's built-in stock water pictures, by number (1 fall's stream, 2 Invasion's pool, 3 Invasion's shaft, 4 Derelict's, 5
 //   Colony's; the paths are AvPx's own, never in the file), and then the 128 bytes are all zeros.
-//   AVPXWATR VERSION 2 (added 2026-12-04 for the AvP port; the game's avpx/3dc/avp/avpx_data_rules.h, kWaterBodyBytesV2): 188 bytes, version 1's
+//   AVPXWATR VERSION 2 (added 2026-12-04 for the AvP port; the game's avpx/avpx/game/levels/avpx_data_rules.h, kWaterBodyBytesV2): 188 bytes, version 1's
 //   and then four more whole numbers: the quad size (how far apart the water's corners are on the card, in the file's units), the ripple spread and the
 //   ripple fade (how fast its rings spread and fade), and the swell speed (how fast its two waves run), the last three in percent of stock water's own.
 //   0 is stock water's own for each (500 units, 100 percent). AvPx holds any other number within its bounds (quad size 100 to 1000, the percents 25 to

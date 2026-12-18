@@ -4,7 +4,7 @@
 // LINKED IN (2026-11-21, the owner's order through Bishop: "GET MY DECODER OUT, WORKING", "STATIC LINK, SEPARATE BARRY'S LIBS"): the library is a static
 // library of its own, built from its own sources with its own settings (win32/VS2026/libsmackerdec_static.vcxproj), and the editor links it, so no
 // libsmackerdec.dll is shipped, pinned or loaded. The table holds the linked functions themselves. The game's own film player, which the editor compiles
-// (avpx/3dc/video/SmackerPlayback.cpp), calls the same library; none of its ways in (the intro, the menus, a level's film screens) is called by the editor.
+// (avpx/avpx/engine/film/SmackerPlayback.cpp), calls the same library; none of its ways in (the intro, the menus, a level's film screens) is called by the editor.
 // The names keep "Dll" from the DLL this replaced (11-18 to 11-21): renaming them is left to the change that deletes the DLL path (smacker_dll.cpp says when).
 #pragma once
 

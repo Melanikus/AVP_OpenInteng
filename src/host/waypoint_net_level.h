@@ -2,7 +2,7 @@
 // takes them, and each checked. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng (the owner's alien auto-plot, AvP-docs/engine/inteng/reassess/alien-autoplot-design.md).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// AS THE LOADER TAKES THEM (avpx/3dc/avp/win95/projload.cpp):
+// AS THE LOADER TAKES THEM (avpx/avpx/game/levels/projload.cpp):
 //   - THE NETWORK: an AI module's is its master's WAYPOINT (or a lone module's), its alien list; a slave's WAYPOINT is not read (2497). A module with no alien waypoint has no network to check.
 //   - THE EXITS: the AI module's ADJMDLEP entries, its master's and then its slaves', that lead to another AI module and have neither the inside-me nor the inside-it flag (bits 2 and 4);
 //     the FIRST one to each neighbouring AI module only (2508-2598). Its point is where an NPC in this AI module heads for to go there. They are entry_markers.h's markers, kept one per

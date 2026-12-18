@@ -18,7 +18,7 @@
 // five, then its tint amount and view distance (232 bytes). "six <toward> <strength> <size> <flags> <tint> <amount> <view>" checks surface 1's layout
 // 6 numbers as the record holds them (all 0 for a record before layout 6).
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
-// must lie inside its parent. The unpacker is the game's own (3dc/win95/huffman.cpp), as tools/make-message-numbers.js has it (Vasquez's port), copied here so the
+// must lie inside its parent. The unpacker is the game's own (avpx/engine/files/huffman.cpp), as tools/make-message-numbers.js has it (Vasquez's port), copied here so the
 // check travels with its scenario ({scenariodir}).
 'use strict';
 

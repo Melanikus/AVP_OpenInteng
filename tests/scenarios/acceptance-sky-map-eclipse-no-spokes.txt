@@ -2,7 +2,7 @@
 # artifacts", "And when blachole is showing", "Who is dealing with this artifact during eclipses? it started recently, it's really ugly", and
 # "The Als-dm is "frozen" with the bug right now". His level as he saved it at 05:12:50 (Als-dm, sha256 2b978b06...): the inset aimed at STAR 1,
 # 44.7 degrees up, the giant (body 2, 16 pixels round) in front of it.
-# THE CAUSE (avpx shaders/lightSkyEclipse.psh, THE SKY UNDER THE BODY): over the sun's disc each pixel of the face took the frame copy at ONE
+# THE CAUSE (avpx avpx/shaders/hlsl/lightSkyEclipse.psh, THE SKY UNDER THE BODY): over the sun's disc each pixel of the face took the frame copy at ONE
 # point, on the line from the sun's middle through it, just outside the disc; the sun pass's glow there is dithered a pixel at a time, so each
 # point's colour ran in a straight line to the sun's middle: dotted spokes. Proved: with that read set to 0 the spokes were gone. Now the face
 # there takes the ring's average, 16 points round it, read at 1.25 of the disc's edge (at 1.06, on this 10-pixel sun, the ring was on the sun

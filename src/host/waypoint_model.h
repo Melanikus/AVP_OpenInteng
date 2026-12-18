@@ -1,7 +1,7 @@
 // waypoint_model.h: a module's WAYPOINT chunk as inteng's Waypoint mode holds it, and the edits the mode makes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE CHUNK (avpx/3dc/win95/chunk_waypoint.cpp, the game's own reader and writer): heading (8 letters, size), the number of waypoints, then per waypoint: min (3 ints: the box's lower corner),
+// THE CHUNK (avpx/avpx/engine/files/chunk_waypoint.cpp, the game's own reader and writer): heading (8 letters, size), the number of waypoints, then per waypoint: min (3 ints: the box's lower corner),
 // max (3 ints), centre (3 ints: the place aliens aim for), flags, spare2, the number of links and each link (the waypoint it leads to, counted from the start of ITS OWN list, and flags), the number
 // of module links and each (a name, zero ended, padded to 4 bytes, and flags). The waypoints are the alien ones first, then the ground ones; the first ground waypoint has the flag
 // 0x40000000 in the file (WaypointFlag_FirstGroundWaypoint), which is not kept in memory.
