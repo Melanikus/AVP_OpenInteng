@@ -1,0 +1,16 @@
+// shape_mode_window.h: SHAPE MODE'S SLICER WINDOW (step 2). Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code".
+//
+// Shape > Slice the shape... opens it. It holds the slicer's settings (src/model/shape_pieces.h SliceSettings): how many pieces, the seed that chooses the planes,
+// how far off a piece's middle a plane may pass, the thinnest piece a plane may leave, and whether each cut is closed with caps. Its Slice button cuts the shape
+// (ShapeMode_Slice) and the cut lines show yellow on the shape; Another seed makes the next seed's cut. The view stays live behind it, as the sky clock's window's does.
+//
+// THE NUMBERS TYPED ARE HOSTILE INPUT (Tao 3): digits only, a few of them, then the slicer's own ranges (ShapeMode_Slice); a box that can't be read says so and nothing is cut.
+
+#pragma once
+
+namespace host
+{
+	// Opens the window (says on the status line why not when no shape is taken, or the shape can't be cut)
+	void ShapeModeWindow_Open();
+}

@@ -1,0 +1,234 @@
+// See shape_mode_window.h. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+
+#include "shape_mode_window.h"
+
+#include <stdint.h>
+#include <stdlib.h>
+
+#include <string>
+#include <vector>
+
+#include "dialog_box.h"
+#include "dialogs.h"
+#include "editor_shared.h"   // statusWords: the status line
+#include "shape_mode.h"      // the screen's slicer calls
+#include "shape_pieces.h"
+
+namespace
+{
+	int32_t const kSliceAnswer = 10;     // Slice, and Return's
+	int32_t const kAnotherAnswer = 11;   // Another seed
+
+	// The widgets, by number in the form (what the answer reads back)
+	size_t const kPiecesBox = 3, kSeedBox = 5, kOffCentreBox = 7, kThinnestBox = 9, kCloseCutsBox = 10;
+
+	std::string said;
+
+	// The slicer's words without their "Shape Mode: " front (the window's own lines need no title)
+	std::string Plain(std::string const &words)
+	{
+		std::string const front = "Shape Mode: ";
+
+		return words.compare(0, front.size(), front) == 0 ? words.substr(front.size()) : words;
+	}
+
+	void Say(std::string const &text)
+	{
+		said = text;
+		statusWords = said.c_str();
+	}
+
+	// A whole number typed: digits only, one to maxDigits of them, nothing else (no sign, no point, no letter, no space). False when it is not such a number.
+	bool WholeOf(std::string const &text, size_t maxDigits, uint64_t *value)
+	{
+		if (text.empty() || text.size() > maxDigits)
+		{
+			return false;
+		}
+
+		uint64_t number = 0;
+
+		for (char const c : text)
+		{
+			if (c < '0' || c > '9')
+			{
+				return false;
+			}
+
+			number = number * 10 + (uint64_t)(c - '0');
+		}
+
+		*value = number;
+		return true;
+	}
+
+	// The words cut into lines of at most `width` letters, at spaces (a window label is one line)
+	std::vector<std::string> Wrapped(std::string const &words, size_t width, size_t most)
+	{
+		std::vector<std::string> lines;
+		std::string line;
+		size_t at = 0;
+
+		while (at < words.size() && lines.size() < most)
+		{
+			size_t const space = words.find(' ', at);
+			std::string const word = words.substr(at, space == std::string::npos ? std::string::npos : space - at);
+
+			if (!line.empty() && line.size() + 1 + word.size() > width)
+			{
+				lines.push_back(line);
+				line.clear();
+
+				if (lines.size() >= most)
+				{
+					break;
+				}
+			}
+
+			line += (line.empty() ? "" : " ") + word;
+			at = space == std::string::npos ? words.size() : space + 1;
+		}
+
+		if (!line.empty() && lines.size() < most)
+		{
+			lines.push_back(line);
+		}
+
+		return lines;
+	}
+
+	host::DialogWidget Label(std::string const &text, int32_t y)
+	{
+		host::DialogWidget label;
+
+		label.type = host::DialogWidgetType::Label;
+		label.text = text;
+		label.box = { 12, y, 456, 18 };
+		return label;
+	}
+
+	host::DialogWidget Number(std::string const &text, size_t most, int32_t y)
+	{
+		host::DialogWidget edit;
+
+		edit.type = host::DialogWidgetType::Edit;
+		edit.text = text;
+		edit.most = most;
+		edit.takeWhole = true;
+		edit.box = { 372, y - 2, 96, 20 };
+		return edit;
+	}
+
+	host::DialogWidget Button(std::string const &text, int32_t answer, int32_t x, int32_t width, int32_t y)
+	{
+		host::DialogWidget button;
+
+		button.type = host::DialogWidgetType::Button;
+		button.text = text;
+		button.answer = answer;
+		button.box = { x, y, width, 22 };
+		return button;
+	}
+
+	void OpenWindow(std::string const &pieces, std::string const &seed, std::string const &offCentre, std::string const &thinnest, bool closeCuts, std::string const &told)
+	{
+		host::DialogFormSpec spec;
+		std::vector<host::DialogWidget> widgets;
+
+		widgets.push_back(Label("Cuts the shape into pieces with straight planes (auto-frag).", 16));   // 0
+		widgets.push_back(Label("The same numbers and seed always give the same pieces.", 34));          // 1
+		widgets.push_back(Label("Pieces (2 to 100):", 62));                                              // 2
+		widgets.push_back(Number(pieces, 3, 62));                                                        // 3
+		widgets.push_back(Label("Seed, chooses the planes (0 to 4294967295):", 92));                     // 4
+		widgets.push_back(Number(seed, 10, 92));                                                         // 5
+		widgets.push_back(Label("Off centre, percent of a piece's size (0 to 90):", 122));               // 6
+		widgets.push_back(Number(offCentre, 2, 122));                                                    // 7
+		widgets.push_back(Label("Thinnest piece, millimetres (1 to 10000):", 152));                      // 8
+		widgets.push_back(Number(thinnest, 5, 152));                                                     // 9
+
+		host::DialogWidget closeBox;
+
+		closeBox.type = host::DialogWidgetType::Check;
+		closeBox.text = "Close each cut with caps";
+		closeBox.checked = closeCuts;
+		closeBox.box = { 12, 182, 456, 18 };
+		widgets.push_back(closeBox);                                                                     // 10
+
+		std::vector<std::string> const lines = Wrapped(told, 70, 4);
+
+		for (size_t l = 0; l < 4; l++)
+		{
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 214 + (int32_t)l * 18));   // 11 to 14
+		}
+
+		widgets.push_back(Button("Slice", kSliceAnswer, 12, 90, 296));
+		widgets.push_back(Button("Another seed", kAnotherAnswer, 112, 120, 296));
+		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, 296));
+
+		spec.title = "Shape Mode: slice the shape";
+		spec.width = 480;
+		spec.height = 336;
+		spec.returnAnswer = kSliceAnswer;
+		spec.viewStaysLive = true;   // the shape and its cut lines are seen as they are made
+		spec.widgets = widgets;
+
+		host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &parts)
+		{
+			if (answer != kSliceAnswer && answer != kAnotherAnswer)
+			{
+				Say("Shape Mode: slice window closed" + (host::ShapeMode_SliceWords().empty() ? std::string() : "; " + Plain(host::ShapeMode_SliceWords())));
+				return;
+			}
+
+			std::string const typedPieces = parts[kPiecesBox].text, typedSeed = parts[kSeedBox].text, typedOff = parts[kOffCentreBox].text, typedThinnest = parts[kThinnestBox].text;
+			bool const closeCuts = parts[kCloseCutsBox].checked;
+			uint64_t pieces = 0, seed = 0, off = 0, thinnest = 0;
+
+			if (!WholeOf(typedPieces, 3, &pieces) || !WholeOf(typedSeed, 10, &seed) || !WholeOf(typedOff, 2, &off) || !WholeOf(typedThinnest, 5, &thinnest) || seed > 4294967295ull)
+			{
+				std::string const why = "Nothing cut: each box takes digits only (pieces, seed, off centre, thinnest), a few of them";
+
+				Say("Shape Mode: " + why);
+				OpenWindow(typedPieces, typedSeed, typedOff, typedThinnest, closeCuts, why);
+				return;
+			}
+
+			if (answer == kAnotherAnswer)
+			{
+				seed = (seed + 1) % 4294967296ull;
+			}
+
+			model::SliceSettings settings;
+
+			settings.seed = (uint32_t)seed;
+			settings.pieces = pieces > 1000 ? 1000 : (int)pieces;
+			settings.offCentre = off > 1000 ? 1000 : (int)off;
+			settings.thinnest = thinnest > 1000000 ? 1000000 : (int32_t)thinnest;
+			settings.closeCuts = closeCuts;
+
+			std::string words;
+
+			host::ShapeMode_Slice(settings, &words);
+			Say(words);
+			OpenWindow(std::to_string((unsigned long long)settings.pieces), std::to_string((unsigned long long)settings.seed), std::to_string((unsigned long long)settings.offCentre),
+				std::to_string((unsigned long long)settings.thinnest), closeCuts, Plain(words));
+		});
+	}
+}
+
+void host::ShapeModeWindow_Open()
+{
+	std::string why;
+
+	if (!ShapeMode_CanSlice(&why))
+	{
+		Say("Shape Mode: " + why);
+		return;
+	}
+
+	model::SliceSettings const now = ShapeMode_Settings();
+
+	OpenWindow(std::to_string((unsigned long long)now.pieces), std::to_string((unsigned long long)now.seed), std::to_string((unsigned long long)now.offCentre),
+		std::to_string((unsigned long long)now.thinnest), now.closeCuts, ShapeMode_SliceWords().empty() ? std::string("Press Slice to cut the shape.") :
+		Plain(host::ShapeMode_SliceWords()));
+}
