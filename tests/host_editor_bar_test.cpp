@@ -170,8 +170,8 @@ static void TestTheHub()
 {
 	puts("The hub's bar:");
 
-	Check(EditorBar_Make(host::kIntengHub, &room) && room.menuCount == 6, "the hub has inteng's 6 menus and nothing of ours (no View (ours), no Screens (ours))");
-	Check(room.menuCount == 6 && Is(room.menus[0].title, "File") && Is(room.menus[5].title, "Options"), "File first, Options last");
+	Check(EditorBar_Make(host::kIntengHub, &room) && room.menuCount == 7, "the hub has inteng's 6 menus and one of ours, Fast Files (2026-12-18), and nothing else (no View (ours), no Screens (ours))");
+	Check(room.menuCount == 7 && Is(room.menus[0].title, "File") && Is(room.menus[5].title, "Options") && Is(room.menus[6].title, "Fast Files"), "File first, inteng's Options last of its own, and Fast Files after them");
 	Check(ItemFor(kActionBackToHub) == nullptr && ItemFor(2) == nullptr && ItemFor(301) == nullptr,
 		"the hub has no way back to itself, and the editor's old Quit and Help, Keys are left off: inteng's own do them");
 

@@ -23,6 +23,7 @@
 
 #pragma once
 
+#include "shape_mode_origin.h"   // ShapeMode_SetFromPlacement, ShapeMode_CameFromPlacement
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
@@ -94,9 +95,7 @@ namespace host
 	std::string ShapeMode_Words();
 	std::string ShapeMode_StateWords();
 
-	// Entered from Object Placement's pop-up (its Exit goes back there) or from the hub's menu (its Exit goes to the hub)
-	void ShapeMode_SetFromPlacement(bool fromPlacement);
-	bool ShapeMode_CameFromPlacement();
+	// Entered from Object Placement's pop-up (its Exit goes back there) or from the hub's menu (its Exit goes to the hub): shape_mode_origin.h holds the flag
 
 	// Every screen change (editor_main.cpp OnScreenChanged): entering keeps the level's camera, leaving gives it back and lets go of the shape
 	void ShapeMode_ScreenChanged(size_t was, size_t now, FlyCamera *camera);
