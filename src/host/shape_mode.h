@@ -48,6 +48,8 @@ namespace host
 	int32_t const kShapeModePiecesListCommand = 0x7365;  // Shape > Pieces...: the list of the shape's own pieces (the stack view)
 	int32_t const kShapeModePullApartCommand = 0x7366;   // Shape > Pull the pieces apart: pieces that share a place drawn side by side
 	int32_t const kShapeModePlayCommand = 0x7367;        // Shape > Play the break (P)
+	int32_t const kShapeModeApplyCommand = 0x7368;       // Shape > Apply the new pieces...: the new pieces written into the level, after a question
+	int32_t const kShapeModePutBackCommand = 0x7369;     // Shape > Put the applied pieces back: the way back of the last Apply
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
@@ -115,6 +117,13 @@ namespace host
 	// PLAY THE BREAK (P): the object breaks as the game breaks it, in its room, with its own explosion and the engine's own dynamics moving the pieces until they are gone; then the level is loaded
 	// again so everything is as it was. ShapeMode_PlayStart: the words (why not, or that it plays). ShapeMode_PlayFrame: every frame on the screen, with the frame's seconds: steps the game and says
 	// what it saw ("" when nothing is playing)
+	// APPLY (step 4): the slicer's pieces written into the level as the shape's own pieces (src/host/shape_pieces_write.h): the only step of the screen that changes the level, and only on the mapper's
+	// yes. ShapeMode_ApplyAsk: false, with why, when there is nothing to apply or it can't be now; else the words of the question, and whether pieces or a fragment type the shape holds are replaced.
+	// ShapeMode_Apply: writes them; *words says what was done or why not. ShapeMode_PutBackApplied: the way back, while nothing else was changed since.
+	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why);
+	bool ShapeMode_Apply(bool replaceExisting, std::string *words);
+	std::string ShapeMode_PutBackApplied();
+
 	std::string ShapeMode_PlayStart();
 	std::string ShapeMode_PlayFrame(double seconds);
 	bool ShapeMode_Playing();

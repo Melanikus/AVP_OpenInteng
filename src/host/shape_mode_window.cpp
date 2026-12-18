@@ -329,3 +329,58 @@ void host::ShapeModeWindow_OpenPieces()
 
 	OpenPiecesWindow(-1);
 }
+
+// ---- THE APPLY QUESTION (Shape > Apply the new pieces...) ----
+namespace
+{
+	int32_t const kApplyAnswer = 14;   // Apply (the mapper's yes), and Return's
+
+	void OpenApplyWindow(std::string const &question, bool replaces)
+	{
+		host::DialogFormSpec spec;
+		std::vector<host::DialogWidget> widgets;
+		std::vector<std::string> const lines = Wrapped(question, 70, 9);
+
+		for (size_t l = 0; l < 9; l++)
+		{
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 16 + (int32_t)l * 18));
+		}
+
+		widgets.push_back(Button("Apply", kApplyAnswer, 12, 90, 194));
+		widgets.push_back(Button("Cancel", host::kDialogEscape, 378, 90, 194));
+
+		spec.title = "Shape Mode: apply the new pieces";
+		spec.width = 480;
+		spec.height = 234;
+		spec.returnAnswer = kApplyAnswer;
+		spec.widgets = widgets;
+
+		host::Dialogs_Form(spec, [replaces](int32_t answer, std::vector<host::DialogWidget> const &)
+		{
+			if (answer != kApplyAnswer)
+			{
+				Say("Shape Mode: nothing applied: the level is as it was");
+				return;
+			}
+
+			std::string words;
+
+			host::ShapeMode_Apply(replaces, &words);
+			Say(words);
+		});
+	}
+}
+
+void host::ShapeModeWindow_OpenApply()
+{
+	std::string question, why;
+	bool replaces = false;
+
+	if (!ShapeMode_ApplyAsk(&question, &replaces, &why))
+	{
+		Say("Shape Mode: nothing to apply: " + why);
+		return;
+	}
+
+	OpenApplyWindow(question, replaces);
+}
