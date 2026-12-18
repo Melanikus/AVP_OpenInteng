@@ -1,8 +1,7 @@
 {
 	"copy": [
 		"avpx/tests/every_test",
-		"avpx/3dc",
-		"avpx/win32",
+		"avpx/avpx",
 		"src",
 		"tests"
 	],

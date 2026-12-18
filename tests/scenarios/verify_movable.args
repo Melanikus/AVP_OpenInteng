@@ -43,6 +43,7 @@ avpx/avpx/engine/files/huffman.cpp
 avpx/avpx/engine/core/list_tem.cpp
 avpx/avpx/engine/files/md5.c
 avpx/avpx/engine/files/mishchnk.cpp
+avpx/avpx/platform/windows/platform_time_win32.cpp
 avpx/avpx/engine/files/avp_chunk.cpp
 avpx/avpx/engine/files/hierplace.cpp
 avpx/avpx/engine/files/path_chunk.cpp
@@ -84,4 +85,4 @@ src/host/special_objects_edit.cpp
 src/host/movable_placed_hierarchy.cpp
 src/host/movable_placed_object.cpp
 src/host/movable_waypoint.cpp
-/link user32.lib
+/link user32.lib winmm.lib

@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-#include "waypoint_room.h"   // avpx/3dc: the stock room sum, and the loader's scaling of one corner
+#include "waypoint_room.h"   // avpx/avpx: the stock room sum, and the loader's scaling of one corner
 
 namespace host
 {

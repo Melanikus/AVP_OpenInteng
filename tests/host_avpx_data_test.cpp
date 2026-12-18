@@ -30,7 +30,7 @@
 #include "avpx_data.h"
 #include "avpx_data_rules.h"   // the game's own walk and PackKind (ONE RECORD PER KIND, below)
 #include "avpx_rain.h"
-#include "sha256_stream.h"    // avpx 3dc: the loader's own SHA-256 (TheViewKey's control)
+#include "sha256_stream.h"    // avpx/avpx: the loader's own SHA-256 (TheViewKey's control)
 #include "avpx_water.h"
 
 typedef std::vector<char> Bytes;

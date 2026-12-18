@@ -1,5 +1,5 @@
 // host_shader_text_test.cpp: the renderer's shaders built into the editor (src/host/shader_text.h, the owner's "baked in"): the generated table (shader_text_data.cpp, by
-// tools/make-shader-text.js) holds EVERY .vsh / .psh / .fxh of the pinned avpx/shaders, each byte for byte as its file (a CRLF read as LF), and nothing else, so an avpx pin
+// tools/make-shader-text.js) holds EVERY .vsh / .psh / .fxh of the pinned avpx/avpx/shaders/hlsl, each byte for byte as its file (a CRLF read as LF), and nothing else, so an avpx pin
 // that moves its shaders fails here until the table is made again; the source the renderer gets finds a name without case, refuses one it lacks, and counts both.
 // Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
@@ -75,7 +75,7 @@ static bool ReadWhole(std::string const &path, std::string *out)
 
 int main()
 {
-	std::string const folder = TreeRoot() + "\\avpx\\shaders\\";
+	std::string const folder = TreeRoot() + "\\avpx\\avpx\\shaders\\hlsl\\";
 	std::set<std::string> onDisk;
 	WIN32_FIND_DATAA found;
 	HANDLE const search = FindFirstFileA((folder + "*").c_str(), &found);
@@ -125,7 +125,7 @@ int main()
 	{
 		if (onDisk.find(host::kShaderTexts[i].name) == onDisk.end())
 		{
-			Check(false, std::string(host::kShaderTexts[i].name) + " is in the table but not in avpx/shaders");
+			Check(false, std::string(host::kShaderTexts[i].name) + " is in the table but not in avpx/avpx/shaders/hlsl");
 		}
 	}
 

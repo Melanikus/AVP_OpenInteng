@@ -12,7 +12,7 @@
 // IT WRITES THE DATA FOLDER'S OWN LEVEL FILES (and their .rif.bak), where a hand Save of a level opened from a copy writes the copy: run it on a
 // private data copy in a test (run-shards refuses a DataFolder outside its shard), never on the owner's game folder unless he starts it.
 //
-// THE LOADER'S LOG: a level the game's loader refuses, or loads with something left out, gets <name>_errorlog.txt beside it (avpx/3dc/
+// THE LOADER'S LOG: a level the game's loader refuses, or loads with something left out, gets <name>_errorlog.txt beside it (avpx/avpx/
 // level_log.h). One that this run's open made is moved into the editor's own folder, logs/all-stock-maps (never over a file there) and named in the
 // level's why; one there before the run is left alone (Bishop 2: never left in avp_rifs).
 //

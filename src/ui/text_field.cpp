@@ -5,7 +5,7 @@
 
 #include <string.h>
 
-// AvPx's own safe text: every byte the game's font has no letter for becomes a question mark (avpx/3dc/avp/win95/frontend). The editor
+// AvPx's own safe text: every byte the game's font has no letter for becomes a question mark (avpx/avpx/game/menus). The editor
 // uses the game's, so there's one rule for safe text, not two.
 #include "online_screens.h"
 

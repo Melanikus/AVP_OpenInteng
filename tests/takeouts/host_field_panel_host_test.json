@@ -1,7 +1,7 @@
 {
 	"copy": [
 		"avpx/tests/every_test",
-		"avpx/3dc",
+		"avpx/avpx",
 		"src",
 		"tests"
 	],

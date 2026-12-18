@@ -17,6 +17,7 @@
 #include "vision.h"
 #include "static_level.h"
 #include "d3d_render.h"
+#include "d3_func.h"   // the Direct3D 9 renderer's own header: since the game's renderer.h names its card objects only, the headers that describe them come from here
 #include "view.h"
 #include "FastFile.h"
 #include "console.h"

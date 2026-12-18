@@ -42,7 +42,6 @@ The editor never plays online. Leaving these out also keeps ENet and the post-qu
 | `avpx/platform/windows/net_crypto_cng.cpp` | The network's Windows cryptography |
 | `avpx/engine/network/net_handshake_a.cpp` | The joining handshake |
 | `avpx/engine/network/net_host.cpp` | Hosting a game |
-| `3dc/net_identity_store.cpp` | The player's network identity, on disk |
 | `avpx/engine/network/net_pq_native.cpp` | The post-quantum libraries' wrapper |
 | `avpx/platform/windows/net_server_key.cpp` | A server's key |
 | `avpx/engine/network/pq_key_exchange.cpp` | The post-quantum key exchange |
