@@ -1492,7 +1492,7 @@ namespace host
 
 			if (!ShapePieces_ShapeChunk(open, shapeNumber, &chunk, &why) || !ShapeUpdate_FileName(chunk, &name))
 			{
-				return "It is an outside shape, and the editor can't tell which file it comes from, so it can't say whether the next open puts the file's pieces back. ";
+				return "It is an outside shape, but the editor can't tell which file it comes from, so no open brings pieces from a file into it. ";
 			}
 
 			std::vector<host::ShapeSearchFolder> const order = host::ShapeSearch_RefreshOrder(shapeFolderSetting, theGameFolder);
@@ -1500,19 +1500,20 @@ namespace host
 			std::string searchWhy;
 			host::ShapeSearchResult const searched = host::ShapeSearch_Find(order, name, &found, &searchWhy);
 
+			std::string const mine = applying ? "these pieces" : "the removal";
+			std::string const kept = "the level remembers " + mine + " (in its AvPx block, which the stock game ignores), so at every open they stay and the rest of the shape is brought up to date from the file (if the file's scale ever differs from the shape's, the shape is left as it is and the log says so). No shape file is written. ";
+
 			if (searched == host::ShapeSearchResult::Found)
 			{
-				return "It is an outside shape and its file " + name + ".rif IS in the shape folder (" + found.label + "): at every open the editor puts the file's own pieces back over the level's (none, if the file's shape has none), so " +
-					(applying ? "these new pieces will be replaced at the next open. " : "the removal will be undone at the next open. ");
+				return "It is an outside shape and its file " + name + ".rif IS in the shape folder (" + found.label + "): " + kept;
 			}
 
 			if (searched == host::ShapeSearchResult::NotFound || searched == host::ShapeSearchResult::NothingToLook)
 			{
-				return "It is an outside shape; its file " + name + ".rif is not in the shape folder (ShapeFolder= or the game's Tools\\shape_rifs), so " +
-					(applying ? "these pieces stay at the next open. " : "the removal stays at the next open. ");
+				return "It is an outside shape; its file " + name + ".rif is not in the shape folder now (ShapeFolder= or the game's Tools\\shape_rifs). If it turns up there, " + kept;
 			}
 
-			return "It is an outside shape; its file " + name + ".rif can't be looked for (" + searchWhy + "), so the editor keeps the level's pieces at the next open. ";
+			return "It is an outside shape; its file " + name + ".rif can't be looked for (" + searchWhy + "). Whenever it is found, " + kept;
 		}
 	}
 
@@ -1600,7 +1601,7 @@ namespace host
 
 		LevelMark_Keep(&appliedWasChanged, &appliedSavedAt);
 
-		if (!open || !ShapePieces_Apply(open, held.shape.number, held.result, replaceExisting, &back, &applied))
+		if (!open || !ShapePieces_Apply(open, held.shape.number, held.result, replaceExisting, &back, &applied, true))
 		{
 			*words = "Shape Mode: nothing applied: " + applied;
 			return false;
@@ -1743,7 +1744,7 @@ namespace host
 
 		LevelMark_Keep(&appliedWasChanged, &appliedSavedAt);
 
-		if (!open || !ShapePieces_Remove(open, held.shape.number, &back, &removed))
+		if (!open || !ShapePieces_Remove(open, held.shape.number, &back, &removed, true))
 		{
 			*words = "Shape Mode: nothing removed: " + removed;
 			return false;

@@ -82,8 +82,13 @@ namespace host
 	// way back, and *words says what was done. False: nothing has changed, and *words says why (the slicer's refusal, a piece past the game's
 	// limits, no such shape, a picture number its parent's table doesn't hold (the loader would silently draw that polygon as a line), pieces
 	// or a type already there without replaceExisting, or the loader's refusal).
+	//
+	// markPieces (Shape Mode's Apply, not a trial): for an OUTSIDE shape, the level is also made to remember that this shape's pieces were set here (avpx_pieces_mark.h: a record in the level's AVPXDATA, written in the
+	// SAME image as the pieces, so the mark and the pieces are one step or neither), so the next open's update from the shape's file keeps them. A shape that is not an outside shape, or whose file name the update could never take it from, gets no mark (nothing refreshes it).
+	// When the mark can't be made (the level's block can't be changed, or its AVPXPCES record is one this can't read) the whole Apply is refused with the reason: pieces that would be thrown away at the next open
+	// are never written.
 	bool ShapePieces_Apply(OpenLevelFile *file, int32_t shapeNumber, model::SliceResult const &result, bool replaceExisting, ShapePiecesWayBack *wayBack,
-		std::string *words);
+		std::string *words, bool markPieces = false);
 
 	// A TRIAL: the pieces put in for a look (Shape Mode's Play), written as Apply writes them, in place of any pieces or type the shape has, because
 	// a trial is never the mapper's yes: it is always taken out again by ShapePieces_PutBack before anything else happens to the level (a new
@@ -98,7 +103,8 @@ namespace host
 	// object breaks with no pieces: the explosion and its sound happen and nothing flies (bh_debris.cpp). Written as Apply writes, and with its way back (PutBack
 	// below). True: the game's loader took it and *words says what was taken out. False: nothing has changed and *words says why (no such shape, the shape holds
 	// no pieces and no type, or the loader's refusal).
-	bool ShapePieces_Remove(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesWayBack *wayBack, std::string *words);
+	// markPieces: as Apply's: an outside shape's Remove is remembered the same way, so the next open does not bring the file's pieces back.
+	bool ShapePieces_Remove(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesWayBack *wayBack, std::string *words, bool markPieces = false);
 
 	// The level put back as it was before the Apply that gave wayBack. False, with nothing changed and *words saying why, when the level is
 	// not the one Apply left (another level, or any edit since), or the loader refuses it.

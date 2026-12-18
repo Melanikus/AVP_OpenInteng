@@ -1,0 +1,71 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: THE LEVEL'S PIECES WIN AT OPEN, with AvPx=0). An outside shape (one that names a file of its own) is brought up to date from that file at every open, and the file's
+# pieces replace the level's; so pieces set in Shape Mode were thrown away at the next open whenever the file was in the shape folder. The mapper's choice (asked "whose pieces should win?"): the LEVEL's, once
+# changed in Shape Mode. Apply and Remove now also write a record in the level's AVPXDATA block (AVPXPCES: the shape's own file and object names, avpx_pieces_mark.h), in the same step as the pieces; the
+# update at the next open leaves that shape's pieces alone and does the rest as before; Put the applied pieces back takes the mark away with the pieces; nothing is written to any shape file.
+# With AvPx=0 (src/host/avpx_switch.h: Shape Mode is stock AvP's too) on a level with NO AVPXDATA block, and a shape whose file IS in the shape folder (a temporary one: verify_outside_shape makes the level
+# from the stock Hangar and the file OpenOutsideTest.rif with the shape of flame0 twice as big; the mapper's own folders are never used): the first open brings flame0's shape (8 pieces) up to date from the file (twice as big);
+# the slicer cuts 6 pieces and Apply puts them in (the question says the file IS in the shape folder and the level remembers them); the level is saved and OPENED AGAIN (the update runs again, the
+# file is there): flame0's shape still has the 6 pieces of the level, not the file's 8, and is still twice as big. RED on the editor before this change: the reopen gave the file's 8 pieces.
+# changes-data
+#ini ShapeFolder={datadir}-outside-mark-shapes
+#ini IntengTools=C:\Nowhere-AVP_OpenInteng-test
+#ini AvPx=0
+make-level C:/Users/Melanikus/source/AvP-builds-excluded/vasquez-ut/verifiers/verify_outside_shape.exe make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF {exedir}Hangar-outside.made.rif {datadir}-outside-mark-shapes
+start-args {exedir}Hangar-outside.made.rif
+pictures on
+state
+expect-screen Construction
+expect-status Outside shapes brought up to date from their own files: OpenOutsideTest
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit flame0 45 30 3000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.5 0.5 right
+wait 500
+click-popup 5
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=8
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+click-bar Shape > Apply the new pieces...
+wait 600
+state
+expect-dialog Shape Mode: apply the new pieces
+expect-field-has dialoglabels OpenOutsideTest.rif IS in
+expect-field-has dialoglabels the shape folder (ShapeFolder=)
+expect-field-has dialoglabels the level remembers these pieces
+picture 1
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=6
+expect-status the level remembers these pieces
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
+# saved, and the saved level holds the mark and the 6 pieces
+save-copy
+verify node "{scenariodir}shape-mode-hostile/check-pieces-mark.js" {copy} 106 6 openoutsidetest
+# opened again: the update runs (the file is in the shape folder) and the level's pieces stay
+reopen-level
+wait 3000
+state
+expect-screen Object Placement
+save-copy
+verify node "{scenariodir}shape-mode-hostile/check-pieces-mark.js" {copy} 106 6 openoutsidetest
+picture 2

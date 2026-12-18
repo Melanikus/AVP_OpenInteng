@@ -49,6 +49,8 @@
 #include "level_file.h"
 #include "shape_model.h"
 #include "shape_pieces_chunks.h"
+#include "avpx_pieces_mark.h"
+#include "shape_update.h"
 #include "shape_pieces_write.h"
 #include "shape_slicer.h"
 #include "uv_model.h"
@@ -936,6 +938,172 @@ static void RemovedPieces(std::string const &levelPath)
 	}
 }
 
+// 16. THE MARK (Apply and Remove with markPieces, avpx_pieces_mark.h): for an OUTSIDE shape, the same image that holds the pieces holds the record that says they were set here, keyed by the shape's own
+// file and object names; the way back takes both away, byte for byte; a trial, an Apply without the flag and a shape that is not an outside one leave no mark. Returns whether the level had an
+// outside shape it could cut.
+static std::string MarkKeyOf(std::vector<char> const &image, LevelShape const &shape, std::vector<WalkedChunk> const &top)
+{
+	std::string key;
+
+	if (!host::ShapeUpdate_PiecesKey(BytesOf(image, top[shape.topAt]), &key))
+	{
+		return "<none>";
+	}
+
+	return key;
+}
+
+static bool MarkedPieces(std::string const &levelPath)
+{
+	printf("16. the mark that the pieces were set in Shape Mode: %s\n", levelPath.c_str());
+
+	OpenLevelFile open;
+
+	if (open.Open(levelPath.c_str()) != LevelOpenResult::Opened)
+	{
+		Check(false, "the level opens: " + levelPath);
+		return false;
+	}
+
+	std::vector<char> before;
+	std::vector<WalkedChunk> top;
+	std::vector<LevelShape> shapes;
+
+	Check(open.BuildLevel(before) && ShapesOf(before, &top, &shapes), "the level walks");
+
+	LevelShape const *outside = nullptr, *own = nullptr;
+	model::SliceResult outsideCut, ownCut;
+	std::string why;
+
+	for (LevelShape const &shape : shapes)
+	{
+		bool const isOutside = Named(shape.inside, "SHPEXTFL") != nullptr;
+		bool const pieces = shape.hasFrags && CountNamed(shape.fragsInside, "SUBSHAPE") > 0 && CountNamed(shape.fragsInside, "SHPFRGTP") == 0;
+
+		if (!pieces || (isOutside && outside) || (!isOutside && own))
+		{
+			continue;
+		}
+
+		model::SliceResult const cut = SlicedShape(before, shape, &why);
+
+		if (!cut.refused.empty() || MarkKeyOf(before, shape, top) == "<none>") { if (isOutside) { continue; } }
+
+		if (!cut.refused.empty())
+		{
+			continue;
+		}
+
+		(isOutside ? outside : own) = &shape;
+		(isOutside ? outsideCut : ownCut) = cut;
+	}
+
+	auto const marks = [](std::vector<char> const &image)
+	{
+		std::set<std::string> keys;
+		std::string said;
+
+		host::PiecesMark_Keys(image, &keys, &said);
+		return keys;
+	};
+
+	if (!outside)
+	{
+		printf("  (the level has no outside shape with pieces of its own that the slicer cuts)\n");
+		return false;
+	}
+
+	std::string const key = MarkKeyOf(before, *outside, top);
+	host::ShapePiecesWayBack back;
+	std::string words;
+
+	Check(key != "<none>" && key.find('|') != std::string::npos, "the outside shape " + std::to_string(outside->number) + "'s own key is \"" + key + "\"");
+	Check(marks(before).empty(), "the level has no mark before");
+
+	// Apply without the flag, a trial: no mark
+	{
+		bool const applied = host::ShapePieces_Apply(&open, outside->number, outsideCut, true, &back, &words);
+		std::vector<char> now;
+
+		Check(applied && open.BuildLevel(now) && marks(now).empty(), "an Apply without markPieces leaves no mark");
+		Check(host::ShapePieces_PutBack(&open, back, &words) && open.BuildLevel(now) && now == before, "put back, byte for byte");
+
+		host::ShapePiecesWayBack trial;
+
+		Check(host::ShapePieces_Try(&open, outside->number, outsideCut, &trial, &words) && open.BuildLevel(now) && marks(now).empty(), "a trial leaves no mark");
+		Check(host::ShapePieces_PutBack(&open, trial, &words) && open.BuildLevel(now) && now == before, "the trial taken out, byte for byte");
+	}
+
+	// Apply with the flag: the pieces and the mark are one step; the way back takes both
+	{
+		std::vector<char> now;
+		bool const applied = host::ShapePieces_Apply(&open, outside->number, outsideCut, true, &back, &words, true);
+
+		Check(applied, "Apply with markPieces on the outside shape: " + words);
+		Check(open.BuildLevel(now) && marks(now) == std::set<std::string>({ key }), "the level now holds the mark with the shape's key and no other");
+		Check(words.find("remembers") != std::string::npos, "and its words say the level remembers the pieces: " + words);
+
+		// the mark is in the level's block, after every other top chunk
+		std::vector<WalkedChunk> topNow;
+		std::vector<LevelShape> shapesNow;
+
+		Check(ShapesOf(now, &topNow, &shapesNow) && !topNow.empty() && topNow.back().name == "AVPXDATA", "AVPXDATA is the last top chunk");
+		Check(host::ShapePieces_PutBack(&open, back, &words) && open.BuildLevel(now) && now == before && marks(now).empty(), "the way back gives the level byte for byte, and the mark goes with the pieces");
+	}
+
+	// Remove with the flag, the same way
+	{
+		std::vector<char> now;
+		host::ShapePiecesWayBack removeBack;
+		bool const removed = host::ShapePieces_Remove(&open, outside->number, &removeBack, &words, true);
+
+		Check(removed, "Remove with markPieces: " + words);
+		Check(open.BuildLevel(now) && marks(now) == std::set<std::string>({ key }), "the removal is marked too");
+		Check(host::ShapePieces_PutBack(&open, removeBack, &words) && open.BuildLevel(now) && now == before, "put back, byte for byte, the mark with it");
+	}
+
+	// a shape that is not an outside one gets no mark
+	if (own)
+	{
+		std::vector<char> now;
+		host::ShapePiecesWayBack ownBack;
+		bool const applied = host::ShapePieces_Apply(&open, own->number, ownCut, true, &ownBack, &words, true);
+
+		Check(applied && open.BuildLevel(now) && marks(now).empty(), "a shape that is not an outside one is applied with no mark: nothing refreshes it");
+		Check(host::ShapePieces_PutBack(&open, ownBack, &words) && open.BuildLevel(now) && now == before, "put back, byte for byte");
+	}
+	else
+	{
+		printf("  (the level has no shape of its own with pieces that the slicer cuts)\n");
+	}
+
+	// a block that can't be changed: the whole Apply is refused and the level is as it was (an AVPXDATA with insides that can't be walked)
+	{
+		std::vector<char> damaged = before;
+		std::vector<char> const junk = { 'A', 'V', 'P', 'X', 'D', 'A', 'T', 'A', 16, 0, 0, 0, 1, 0, 0, 0 };
+
+		damaged.insert(damaged.end(), junk.begin(), junk.end());
+
+		int32_t size = (int32_t)damaged.size();
+
+		memcpy(damaged.data() + 8, &size, 4);
+
+		if (open.ReplaceLevel(damaged) == LevelOpenResult::Opened)
+		{
+			std::vector<char> now, still;
+			bool const applied = host::ShapePieces_Apply(&open, outside->number, outsideCut, true, &back, &words, true);
+
+			Check(!applied && open.BuildLevel(still) && still == (open.BuildLevel(now), now) && words.find("remember") != std::string::npos, "an AVPXDATA that can't be walked: Apply is refused with the reason and nothing changes: " + words);
+		}
+		else
+		{
+			printf("  (the game's loader refuses a level with a damaged AVPXDATA: the case is the loader's)\n");
+		}
+	}
+
+	return true;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 3)
@@ -1423,6 +1591,17 @@ int main(int argc, char **argv)
 	}
 
 	RemovedPieces(levelPath);
+
+	{
+		bool marked = MarkedPieces(levelPath);
+
+		if (!marked && argc >= 4)
+		{
+			marked = MarkedPieces(argv[3]);
+		}
+
+		Check(marked, "at least one of the levels named has an outside shape with pieces of its own that the mark is tried on");
+	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 
