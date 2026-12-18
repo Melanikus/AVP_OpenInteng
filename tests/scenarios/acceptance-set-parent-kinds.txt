@@ -24,7 +24,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 5
 wait 500
 state
@@ -45,7 +45,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 5
 wait 500
 state
@@ -67,7 +67,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 5
 wait 500
 state
@@ -88,7 +88,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 5
 wait 500
 state
@@ -109,7 +109,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 5
 wait 500
 state
@@ -131,7 +131,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
 click-popup 5
 wait 500
 state
@@ -152,7 +152,7 @@ click-view 0.1 0.12 right
 wait 500
 state
 expect-no-dialog
-expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 5
 wait 500
 state
