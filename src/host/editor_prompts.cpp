@@ -137,6 +137,7 @@
 #include "shape_import.h"
 #include "shape_search.h"     // the refresh's order: ShapeFolder= and the game's Tools\shape_rifs, never the game's shape_rifs
 #include "shape_update.h"
+#include "avpx_pieces_mark.h"   // the mark that an outside shape's pieces were set in Shape Mode: its update leaves them
 #include "module_site.h"
 #include "shape_soften_edit.h"
 #include "module_data_edit.h"
@@ -1434,6 +1435,15 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 
 	std::set<std::string> usedFolders;   // the labels of the folders the changed shapes came from, for the log's last line
 
+	// THE MAPPER'S PIECES WIN (avpx_pieces_mark.h): the outside shapes whose pieces were set in Shape Mode keep them; the rest of their update runs. A record that can't be read marks nothing, and says so
+	std::set<std::string> markedKeys, presentKeys;
+	std::string markSaid;
+
+	if (!host::PiecesMark_Keys(image, &markedKeys, &markSaid))
+	{
+		LogString("outside shapes: no mark of Shape Mode is honoured: " + markSaid);
+	}
+
 	std::vector<std::vector<char>> made(top.size());
 	int changed = 0;
 	std::vector<int32_t> users;   // how many of the level's objects each shape has (FUN_004bf1d0's tie), for the scale's "no object uses it" test
@@ -1454,6 +1464,14 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		if ((!onlyObject.empty() && !host::ShapeUpdate_UsedBy(chunk, onlyObject)) || !host::ShapeUpdate_FileName(chunk, &name))
 		{
 			continue;
+		}
+
+		std::string pieceKey;
+		bool const keepPieces = host::ShapeUpdate_PiecesKey(chunk, &pieceKey) && markedKeys.count(pieceKey) > 0;
+
+		if (!pieceKey.empty())
+		{
+			presentKeys.insert(pieceKey);
 		}
 
 		// the first folder of the refresh's order that holds <name>.rif, each folder judged as it is looked in (shape_search.h)
@@ -1487,7 +1505,7 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		}
 
 		std::string why;
-		host::ShapeUpdateResult const result = host::ShapeUpdate_Build(chunk, bytes, forced, i < users.size() ? users[i] : 0, &made[i], &why, before, after);
+		host::ShapeUpdateResult const result = host::ShapeUpdate_Build(chunk, bytes, forced, i < users.size() ? users[i] : 0, &made[i], &why, before, after, keepPieces);
 
 		if (result == host::ShapeUpdateResult::Done || result == host::ShapeUpdateResult::NameOnly)
 		{
@@ -1511,6 +1529,11 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 			changed++;
 			usedFolders.insert(found.label);
 
+			if (keepPieces)
+			{
+				LogString("outside shape " + name + ": its pieces were set in Shape Mode: kept as they are; the rest of the shape is brought up to date");
+			}
+
 			if (names)
 			{
 				names->push_back(name);
@@ -1520,6 +1543,15 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		{
 			made[i].clear();
 			LogString("outside shape " + name + ": refused, " + host::ShapeUpdateWords(result) + (why.empty() ? std::string() : " (" + why + ")") + "; the level's own copy is kept");
+		}
+	}
+
+	// a mark that no outside shape of this level has (its shape was deleted, or its file name changed): ignored, and said: it never lands on another shape
+	for (std::string const &key : markedKeys)
+	{
+		if (onlyObject.empty() && presentKeys.count(key) == 0)
+		{
+			LogString("outside shapes: a mark of Shape Mode names no outside shape of this level (" + key + "): ignored");
 		}
 	}
 

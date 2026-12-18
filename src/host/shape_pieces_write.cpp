@@ -5,6 +5,8 @@
 
 #include "level_file.h"            // OpenLevelFile: BuildLevel, ReplaceLevel, PutBackLevel
 #include "level_image.h"           // the walk of a level's bytes, every size checked
+#include "avpx_pieces_mark.h"       // the mark that an outside shape's pieces were set in Shape Mode
+#include "shape_update.h"          // ShapeUpdate_PiecesKey: the outside shape's own identity
 #include "shape_import.h"          // shape_chunks::ReadBitmaps: a picture list, read with the outside-shape update's own checks
 #include "shape_pieces_chunks.h"   // the pieces' bytes
 #include "shape_model.h"           // ReadShapeModel: the shape's numbers, checked
@@ -114,6 +116,36 @@ namespace host
 				}
 			}
 
+			return true;
+		}
+
+		// THE MARK (avpx_pieces_mark.h). For an outside shape, the image about to be written also holds the record that says its pieces were set here. True when none is needed (not an outside shape) or it is made;
+		// false, with *why, when it can't be (nothing is written then).
+		bool MarkOutsidePieces(Bytes const &imageBytes, std::vector<Span> const &top, PiecesShapeFound const &found, ShapePiecesNow const &now, Bytes *out, std::string *why)
+		{
+			if (!now.outsideShape)
+			{
+				return true;
+			}
+
+			std::vector<char> const chunk(imageBytes.begin() + (std::ptrdiff_t)top[found.topAt].at, imageBytes.begin() + (std::ptrdiff_t)(top[found.topAt].at + top[found.topAt].size));
+			std::string key;
+
+			if (!ShapeUpdate_PiecesKey(chunk, &key))
+			{
+				return true;   // no file name the update could take the shape from (none, too long, a control letter): nothing ever refreshes it, so nothing is marked
+			}
+
+			std::vector<char> marked;
+			std::string markWhy;
+
+			if (PiecesMark_Add(*out, key, &marked, &markWhy) != AvpxDataResult::Done)
+			{
+				*why = "the level can't be made to remember that this shape's pieces were set here (" + markWhy + "): nothing was changed";
+				return false;
+			}
+
+			*out = marked;
 			return true;
 		}
 
@@ -472,7 +504,7 @@ namespace host
 	}
 
 	bool ShapePieces_Apply(OpenLevelFile *file, int32_t shapeNumber, model::SliceResult const &result, bool replaceExisting, ShapePiecesWayBack *wayBack,
-		std::string *words)
+		std::string *words, bool markPieces)
 	{
 		if (!file || !file->Level())
 		{
@@ -553,7 +585,7 @@ namespace host
 
 		Bytes out;
 
-		if (!LevelWithFrags(imageBytes, top, found, true, fragsChunk, &out, &why))
+		if (!LevelWithFrags(imageBytes, top, found, true, fragsChunk, &out, &why) || (markPieces && !MarkOutsidePieces(imageBytes, top, found, now, &out, &why)))
 		{
 			return PiecesSay(words, why);
 		}
@@ -580,7 +612,7 @@ namespace host
 			*words = "Shape " + std::to_string(shapeNumber) + ": " + std::to_string(count) + (count == 1 ? " piece" : " pieces") + " written" +
 				(now.ownPieces > 0 ? " in place of its " + std::to_string(now.ownPieces) + (now.setRepeats > 1 ? " (one set of " + std::to_string(now.ownPieces / now.setRepeats) + ", " + std::to_string(now.setRepeats) + " times over)" : "") : now.fragmentType ? " in place of its fragment type" : "") +
 				(now.breakSound ? "; its break sound kept" : "") +
-				(now.outsideShape ? "; an outside shape: the editor's next open copies its shape file's pieces over these when it finds that file" : "");
+				(now.outsideShape ? (markPieces ? "; an outside shape: the level remembers these pieces, so the next open keeps them" : "; an outside shape: the editor's next open copies its shape file's pieces over these when it finds that file") : "");
 		}
 
 		return true;
@@ -611,7 +643,7 @@ namespace host
 		return true;
 	}
 
-	bool ShapePieces_Remove(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesWayBack *wayBack, std::string *words)
+	bool ShapePieces_Remove(OpenLevelFile *file, int32_t shapeNumber, ShapePiecesWayBack *wayBack, std::string *words, bool markPieces)
 	{
 		if (!file || !file->Level())
 		{
@@ -659,7 +691,7 @@ namespace host
 		Bytes const fragsChunk = haveFrags ? MakeChunk("SHPFRAGS", frags) : Bytes();
 		Bytes out;
 
-		if (!LevelWithFrags(imageBytes, top, found, haveFrags, fragsChunk, &out, &why))
+		if (!LevelWithFrags(imageBytes, top, found, haveFrags, fragsChunk, &out, &why) || (markPieces && !MarkOutsidePieces(imageBytes, top, found, now, &out, &why)))
 		{
 			return PiecesSay(words, why);
 		}
@@ -685,7 +717,7 @@ namespace host
 			*words = "Shape " + std::to_string(shapeNumber) + ": " + (now.fragmentType ? std::string("its link to a fragment type taken out (the type stays in the level for the other shapes that use it)") :
 				std::to_string(now.ownPieces) + (now.ownPieces == 1 ? " piece" : " pieces") + " taken out") +
 				(now.breakSound ? "; its break sound kept" : "") +
-				(now.outsideShape ? "; an outside shape: the editor's next open copies its shape file's pieces back when it finds that file" : "");
+				(now.outsideShape ? (markPieces ? "; an outside shape: the level remembers the removal, so the next open keeps it" : "; an outside shape: the editor's next open copies its shape file's pieces back when it finds that file") : "");
 		}
 
 		return true;
