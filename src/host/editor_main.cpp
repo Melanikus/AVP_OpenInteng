@@ -9032,6 +9032,11 @@ void RunAction(int32_t id)
 		shapeModeWords = host::ShapeMode_TogglePullApart();
 		statusWords = shapeModeWords.c_str();
 	}
+	else if (host.shapeModeCommand == host::kShapeModeEditCommand)
+	{
+		shapeModeWords = host::ShapeMode_ToggleEdit();
+		statusWords = shapeModeWords.c_str();
+	}
 	else if (host.shapeModeCommand == host::kShapeModeApplyCommand)
 	{
 		host::ShapeModeWindow_OpenApply();   // the question, then the pieces written into the level on the mapper's yes (shape_mode_window.h)
@@ -10311,6 +10316,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		return 0;
 	}
 
+	// Esc gives a piece gizmo's drag up (shape_mode.h)
+	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == VK_ESCAPE && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && host::ShapeMode_EditEscape())
+	{
+		return 0;
+	}
+
 	// P plays the break (shape_mode.h): the key goes down once (not its repeats), with no menu, window or prompt open
 	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == 'P' && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
 	{
@@ -11495,6 +11506,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (WM_MOUSEMOVE) and is not touched
 			if (answer == ui::MenuAnswer::Nothing && host::ShapeModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
 			{
+				host::ShapeMode_EditPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));   // the piece gizmo: a handle of it, or a pick of a piece (shape_mode.h)
 				return 0;
 			}
 
@@ -11633,6 +11645,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (WaterGizmo_Release()) { return 0; }   // a water surface's drag let go: written (water_gizmo.h)
 			if (WaterfallGizmo_Release()) { return 0; }   // a waterfall's drag let go: written (waterfall_gizmo.h)
 			if (WaypointGizmo_Release()) { return 0; }   // a waypoint-box drag let go: written (waypoint_gizmo.h)
+			if (host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditRelease()) { return 0; }   // the piece gizmo's drag let go (shape_mode.h)
 			if (GizmoScreen_Release()) { return 0; }   // a gizmo drag let go: written (gizmo_screen.h)
 			if (OnWaypointScreen() && WaypointMouse_Release(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) { return 0; }   // a waypoint box dragged onto another: linked (waypoint_mouse.h)
 
@@ -12034,6 +12047,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
 			if (window == hWndMain && WaterfallGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waterfall's drag has the pointer (waterfall_gizmo.h)
 			if (window == hWndMain && WaypointGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waypoint-box drag has the pointer
+			if (window == hWndMain && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditPointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // the piece gizmo's drag has the pointer (shape_mode.h)
 			if (window == hWndMain && GizmoScreen_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a gizmo drag has the pointer
 			if (window == hWndMain && (wParam & MK_LBUTTON)) { host::WaterLook_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam))); }   // no gizmo's drag: the water's drag follows the pointer (water_look.h: only watched)
 
@@ -19391,6 +19405,7 @@ static int MainAsItWas(int, char **)
 			WaypointGizmo_Frame(layout.view.width, layout.view.height);   // the waypoint-box gizmo's lines, after Drake's (waypoint_gizmo.h)
 			WaterGizmo_Frame(layout.view.width, layout.view.height);   // the water surface's gizmo lines, after Drake's (water_gizmo.h)
 			WaterfallGizmo_Frame(layout.view.width, layout.view.height);   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
+			host::ShapeMode_EditFrame(threeMainBox.width > 0 ? threeMainBox.x : 0, threeMainBox.width > 0 ? threeMainBox.y : 0, threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height);   // Shape Mode's piece gizmo, after the other gizmos' (shape_mode.h)
 
 			// inteng's 3-view screen shows the TRACK of the selected object, in the object's own space, centre at 0, 0, 0 (run 18). Its lines are made again when
 			// the selection changes or the track does.
@@ -19756,7 +19771,7 @@ static int MainAsItWas(int, char **)
 		FlyCamera const drawCamera = PlotPreviewView_Frame(camera, 0, 0, windowWidth, windowHeight);   // THE PLOT'S PREVIEW (plot_preview_view.h): its camera while the plot runs
 		PlotPreviewState_Line();
 		// the gizmo made again once this frame's camera is in, so it is drawn with the camera it was made from (gizmo_screen.h GizmoScreen_AfterEyes; the owner: it "flickers alot")
-		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
+		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); host::ShapeMode_EditAfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
 		KeepTheShownLocationsInPlay();   // an object the game's loader rolled onto another of its alternate locations is drawn where the level shows it (Alt Locations, above)
 		SayTheViewsPlacedObjects();      // the harness's viewobjects field (ViewObjectsProbe=1): every placed object's block in the view, after the keeper above
 		host::WaterLook_Frame(OnAWaterScreen(), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement, Track Editing and Strategy Data only,

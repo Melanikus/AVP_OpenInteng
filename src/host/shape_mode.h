@@ -50,6 +50,7 @@ namespace host
 	int32_t const kShapeModePlayCommand = 0x7367;        // Shape > Play the break (P)
 	int32_t const kShapeModeApplyCommand = 0x7368;       // Shape > Apply the new pieces...: the new pieces written into the level, after a question
 	int32_t const kShapeModePutBackCommand = 0x7369;     // Shape > Put the applied pieces back: the way back of the last Apply
+	int32_t const kShapeModeEditCommand = 0x736a;        // Shape > Edit the pieces (gizmo): pieces picked, moved and turned by hand
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
@@ -123,6 +124,17 @@ namespace host
 	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why);
 	bool ShapeMode_Apply(bool replaceExisting, std::string *words);
 	std::string ShapeMode_PutBackApplied();
+
+	// THE PIECE GIZMO (step B): Shape > Edit the pieces takes the slicer's pieces (or, with none cut, the shape's own, as a copy for editing), draws them in place, and lets one be picked with a click and
+	// moved by an arrow or turned by a ring (gizmo.h, the maths the other gizmos use). A move changes the piece's PLACE (its FRAGLOCN); a turn has no home in the file (a piece has a place and no turn), so
+	// it is baked into the piece's own points about its centre. Nothing is written to the level until Apply; re-slicing with hand edits present asks first.
+	std::string ShapeMode_ToggleEdit();
+	bool ShapeMode_EditPress(int32_t x, int32_t y);                     // the screen's left press (editor pixels): true when the gizmo or a pick took it
+	bool ShapeMode_EditPointer(int32_t x, int32_t y, bool shift);       // the pointer moved: true while a drag has it
+	bool ShapeMode_EditRelease();                                       // the left button let go: true when a drag ended
+	bool ShapeMode_EditEscape();                                        // Esc: true when it gave a drag up
+	void ShapeMode_EditFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32_t viewHeight);
+	void ShapeMode_EditAfterEyes();   // made again with the frame's own camera, after the other gizmos' (they share the overlay's one slot of extra lines: the last to write wins)   // each frame before the level is drawn: the gizmo on the picked piece
 
 	std::string ShapeMode_PlayStart();
 	std::string ShapeMode_PlayFrame(double seconds);
