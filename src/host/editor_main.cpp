@@ -19771,7 +19771,7 @@ static int MainAsItWas(int, char **)
 		FlyCamera const drawCamera = PlotPreviewView_Frame(camera, 0, 0, windowWidth, windowHeight);   // THE PLOT'S PREVIEW (plot_preview_view.h): its camera while the plot runs
 		PlotPreviewState_Line();
 		// the gizmo made again once this frame's camera is in, so it is drawn with the camera it was made from (gizmo_screen.h GizmoScreen_AfterEyes; the owner: it "flickers alot")
-		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); host::ShapeMode_EditAfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
+		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); host::ShapeMode_EditAfterEyes(); }, nullptr);   // the waypoint-box, water and piece gizmos after the object gizmo's: each, with nothing of its own, sends no lines (waypoint_gizmo.h, water_gizmo.h, shape_mode.h)
 		KeepTheShownLocationsInPlay();   // an object the game's loader rolled onto another of its alternate locations is drawn where the level shows it (Alt Locations, above)
 		SayTheViewsPlacedObjects();      // the harness's viewobjects field (ViewObjectsProbe=1): every placed object's block in the view, after the keeper above
 		host::WaterLook_Frame(OnAWaterScreen(), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement, Track Editing and Strategy Data only,
