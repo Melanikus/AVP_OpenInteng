@@ -14,27 +14,20 @@
 
 #include "RimLoader.h"        // the game's own RIM reader: the shape's pictures
 #include "level_file_name.h"  // LevelFileName_WhyRefused: the level's own rule for a picture's name
-#include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's pictures by number
-#include "level_chunks.h"       // FindEnvironmentChildren
 #include "chunk.hpp"
-#include "chunk_object.hpp"   // Object_Chunk
-#include "chunk_shape.hpp"    // Shape_Chunk and its children
 #include "mishchnk.hpp"       // File_Chunk
 #include "level_file.h"       // OpenLevelFile::PayloadOf
 #include "level_view.h"       // FlyCamera, LevelViewTriangle, LevelView_WorldTriangles, the hiding calls
-#include "object_key.h"       // ObjectKey_FindOrFirst
 #include "orbit_camera.h"     // the camera round a point
-#include "shape_edit.h"       // ShapeEdit_Read
 #include "gizmo.h"            // the gizmo's maths
 #include "pick_game.h"        // PickGame_Camera
 #include "pick_ray.h"         // PickRay_FromClick
+#include "shape_mode_read.h"  // what is read from the level for one object (the reading half of this screen)
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
 #include "shape_pieces_write.h" // ShapePieces_Try / PutBack: the new pieces in the level for a look
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "shape_slicer.h"     // model::PieceMeshFromShape, model::SliceShape
 #include "world_overlay.h"     // the cut lines
-#include "strategy_lookup.h"  // FindObjectStrategy
-#include "uv_edit.h"          // UvEdit_ReadAllPolygons
 #include "uv_model.h"         // model::PolygonUv
 
 void ShowTheWorkingBytesAgain();   // editor_screen_keys.cpp: the view loaded again from what the editor holds, edited or not (editor_shared.h)
@@ -49,20 +42,8 @@ namespace host
 	{
 		typedef std::vector<unsigned char> Bytes;
 
-		// A piece the shape already has: its own points and polygons about its own middle, where that middle is in the shape's space (FRAGLOCN, the shape's units),
-		// and how many of it one break throws (FRAGDATA, 1 when it has none)
-		struct HeldPiece
-		{
-			model::ShapeModel shape;
-			std::vector<model::UvList> lists;   // its own texture places (SHPUVCRD), by the list number its polygons' colour words hold
-			int32_t place[3] = { 0, 0, 0 };
-			int32_t count = 1;
-			// THE STACK VIEW (step A): what this piece is among the others
-			uint64_t meshHash = 0;          // its points and faces, not its place
-			int sameAs = -1;                // the first earlier piece with the same points, faces and place (-1: none)
-			int atPlace = 1;                // how many pieces sit at this very place (itself included)
-			int32_t spread[3] = { 0, 0, 0 };   // where Shape > Pull the pieces apart puts it, beside the others at its place (drawn only)
-		};
+		// A piece the shape already has (shape_mode_read.h)
+		typedef ShapeModePiece HeldPiece;
 
 		// A picture read for the screen, as LevelView_SetPicture takes it
 		struct ShownPicture
@@ -79,36 +60,22 @@ namespace host
 			float u[4] = { 0, 0, 0, 0 }, v[4] = { 0, 0, 0, 0 };
 		};
 
-		struct Held
+		struct Held : ShapeModeRead   // what was read from the level for the object (shape_mode_read.h), and what the screen holds besides
 		{
 			bool has = false;
-			model::ShapeModel shape;
-			std::vector<model::PolygonUv> uvs;   // each polygon's picture and texture places, as the Texture Map mode reads them (empty when they couldn't be read)
-			size_t users = 0;
-			double centre[3] = { 0.0, 0.0, 0.0 };   // the middle of the points' box, in the shape's units
 			double scale = 1.0;                      // the drawing's units to the shape's: a point drawn at (point - centre) x scale
-			double radius = 1.0;                     // the farthest point from the middle, in the shape's own units
 			uint8_t id[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };   // the object it was taken from (Play finds the game's block by it)
-			std::vector<HeldPiece> pieces;
-			std::string pieceNote;                   // why the pieces are none or fewer than the file has, in words ("" when all was read)
-			// the stack view of the shape's own pieces
-			size_t places = 0, mostAtPlace = 0, different = 0, setSize = 0, setRepeats = 1, atOrigin = 0;
-			bool piecesMissTheShape = false;         // the pieces' box and the shape's do not overlap (the file puts them elsewhere)
 			int lit = -1;                            // the piece the list lights (-1 none)
 			bool spread = false;                     // pieces that share a place are drawn side by side
-			std::string breaks;                      // whether the game would break the object, in words
 			std::vector<LevelViewTriangle> shapeTriangles;
 			std::vector<LevelViewTriangle> pieceTriangles;
 			// the pictures (steps 1 and 2: the shape's own, as the level draws it; flat tints when Textures is off or a picture can't be read)
-			std::vector<std::string> names;          // the shape's picture names by picture number (SHPTEXFN), which its pieces use too (the game gives them the parent's list)
 			std::vector<ShownPicture> pictures;      // each slot as LevelView_SetPicture takes it
 			std::map<std::string, int> slotOf;       // a picture's name, folded, to its slot (-1: it could not be read)
 			uint64_t pictureBytes = 0;
 			std::string pictureNote;                 // what could not be read, in words
 			std::map<int32_t, std::string> lost;     // picture numbers a face asked for and no picture came of: why
 			bool textures = true;
-			bool outsideList = false;                // the names came from the outside file's own picture list
-			bool outsideShape = false;               // the shape comes from an outside file (SHPEXTFL): its pictures are that file's list, not the level's
 			size_t pieceFacesTextured = 0, pieceFacesOfTexturedKind = 0, pieceLists = 0;   // what the pieces' own faces came to (the state line)
 			size_t flatFaces = 0;                    // faces of the shape that name a picture and are drawn flat because none came of it
 			bool picturesGiven = false;              // the slots are with the renderer now
@@ -122,9 +89,6 @@ namespace host
 			Showing showing = Showing::Shape;
 			OrbitCameraState orbit;
 			// the slicer (step 2)
-			model::PieceMesh mesh;                   // the shape as the slicer takes it
-			bool meshOk = false;
-			std::string meshWhy;                     // why the shape is not a mesh the slicer takes, in words
 			model::SliceSettings settings;
 			model::SliceResult result;
 			bool sliced = false;                     // result holds pieces
@@ -406,171 +370,6 @@ namespace host
 			}
 		}
 
-		// FNV-1a over the numbers
-		void Mix(uint64_t *hash, int64_t value)
-		{
-			for (int b = 0; b < 8; b++)
-			{
-				*hash ^= (uint64_t)((value >> (b * 8)) & 0xff);
-				*hash *= 1099511628211ull;
-			}
-		}
-
-		// THE STACK VIEW's numbers (step A): how many pieces, at how many places, how many together at one place, how many different, whether the file holds one set of them over again in order
-		// (one set of 19 five times over: Sulaco's missile3), which are the same as an earlier one (same points, faces and place), and where each goes when the pieces that share a place are
-		// drawn side by side. A piece at place 0, 0, 0 is not "at the origin" in the game: it starts at a random spot in the shape's box (said in the words)
-		void AnalysePieces(Held *what)
-		{
-			what->places = what->mostAtPlace = what->different = what->setSize = what->atOrigin = 0;
-			what->setRepeats = 1;
-			what->piecesMissTheShape = false;
-
-			std::map<std::vector<int32_t>, std::vector<size_t> > byPlace;
-			std::set<uint64_t> meshes;
-
-			for (size_t k = 0; k < what->pieces.size(); k++)
-			{
-				HeldPiece &piece = what->pieces[k];
-				uint64_t hash = 1469598103934665603ull;
-
-				Mix(&hash, (int64_t)piece.shape.points.size());
-
-				for (model::ShapePoint const &point : piece.shape.points)
-				{
-					Mix(&hash, point.x);
-					Mix(&hash, point.y);
-					Mix(&hash, point.z);
-				}
-
-				for (model::ShapePolygon const &polygon : piece.shape.polygons)
-				{
-					Mix(&hash, polygon.cornerCount);
-					Mix(&hash, polygon.engineType);
-					Mix(&hash, polygon.flags);
-					Mix(&hash, polygon.colour);
-
-					for (int c = 0; c < polygon.cornerCount && c < 5; c++)
-					{
-						Mix(&hash, polygon.corners[c]);
-					}
-				}
-
-				piece.meshHash = hash;
-				meshes.insert(hash);
-				piece.sameAs = -1;
-
-				for (size_t j = 0; j < k && piece.sameAs < 0; j++)
-				{
-					HeldPiece const &other = what->pieces[j];
-
-					if (other.meshHash == hash && other.place[0] == piece.place[0] && other.place[1] == piece.place[1] && other.place[2] == piece.place[2])
-					{
-						piece.sameAs = (int)j;
-					}
-				}
-
-				byPlace[std::vector<int32_t>(piece.place, piece.place + 3)].push_back(k);
-				what->atOrigin += (piece.place[0] == 0 && piece.place[1] == 0 && piece.place[2] == 0) ? 1 : 0;
-			}
-
-			what->places = byPlace.size();
-			what->different = meshes.size();
-
-			for (auto &group : byPlace)
-			{
-				if (group.second.size() > what->mostAtPlace) { what->mostAtPlace = group.second.size(); }
-
-				// side by side along x, centred on their place, a little more than the widest of them apart
-				int32_t widest = 1;
-
-				for (size_t index : group.second)
-				{
-					HeldPiece const &piece = what->pieces[index];
-					int32_t low = INT32_MAX, high = INT32_MIN;
-
-					for (model::ShapePoint const &point : piece.shape.points)
-					{
-						low = point.x < low ? point.x : low;
-						high = point.x > high ? point.x : high;
-					}
-
-					widest = (high > low && high - low > widest) ? high - low : widest;
-				}
-
-				for (size_t i = 0; i < group.second.size(); i++)
-				{
-					HeldPiece &piece = what->pieces[group.second[i]];
-
-					piece.atPlace = (int)group.second.size();
-					piece.spread[0] = group.second.size() > 1 ? (int32_t)(((double)i - ((double)group.second.size() - 1.0) / 2.0) * (double)widest * 1.25) : 0;
-					piece.spread[1] = piece.spread[2] = 0;
-				}
-			}
-
-			// one set of k pieces over again in order: piece i is piece i mod k, with its place
-			size_t const n = what->pieces.size();
-
-			for (size_t k = 1; k < n; k++)
-			{
-				if (n % k != 0)
-				{
-					continue;
-				}
-
-				bool again = true;
-
-				for (size_t i = k; again && i < n; i++)
-				{
-					HeldPiece const &a = what->pieces[i], &b = what->pieces[i % k];
-
-					again = a.meshHash == b.meshHash && a.place[0] == b.place[0] && a.place[1] == b.place[1] && a.place[2] == b.place[2];
-				}
-
-				if (again)
-				{
-					what->setSize = k;
-					what->setRepeats = n / k;
-					break;
-				}
-			}
-
-			// the pieces and the shape in the file: their boxes overlap, or the file puts the pieces somewhere else (said, so it is not taken for a bug)
-			if (n > 0 && !what->shape.points.empty())
-			{
-				double pieceLow[3] = { 1e300, 1e300, 1e300 }, pieceHigh[3] = { -1e300, -1e300, -1e300 }, shapeLow[3] = { 1e300, 1e300, 1e300 }, shapeHigh[3] = { -1e300, -1e300, -1e300 };
-
-				for (HeldPiece const &piece : what->pieces)
-				{
-					for (model::ShapePoint const &point : piece.shape.points)
-					{
-						double const at[3] = { (double)point.x + piece.place[0], (double)point.y + piece.place[1], (double)point.z + piece.place[2] };
-
-						for (int axis = 0; axis < 3; axis++)
-						{
-							pieceLow[axis] = at[axis] < pieceLow[axis] ? at[axis] : pieceLow[axis];
-							pieceHigh[axis] = at[axis] > pieceHigh[axis] ? at[axis] : pieceHigh[axis];
-						}
-					}
-				}
-
-				for (model::ShapePoint const &point : what->shape.points)
-				{
-					double const at[3] = { (double)point.x, (double)point.y, (double)point.z };
-
-					for (int axis = 0; axis < 3; axis++)
-					{
-						shapeLow[axis] = at[axis] < shapeLow[axis] ? at[axis] : shapeLow[axis];
-						shapeHigh[axis] = at[axis] > shapeHigh[axis] ? at[axis] : shapeHigh[axis];
-					}
-				}
-
-				for (int axis = 0; axis < 3; axis++)
-				{
-					what->piecesMissTheShape = what->piecesMissTheShape || pieceHigh[axis] < shapeLow[axis] || pieceLow[axis] > shapeHigh[axis];
-				}
-			}
-		}
-
 		void MakeTriangles(Held *what)
 		{
 			static int32_t const none[3] = { 0, 0, 0 };
@@ -716,210 +515,6 @@ namespace host
 			}
 		}
 
-		bool Int32At(Bytes const &bytes, size_t at, int32_t *out)
-		{
-			if (at + 4 > bytes.size())
-			{
-				return false;
-			}
-
-			memcpy(out, bytes.data() + at, 4);
-			return true;
-		}
-
-		// The shape's own pieces: REBSHAPE > SHPFRAGS > SUBSHAPE, each with its points and polygons, its FRAGDATA (how many) and its FRAGLOCN (where). A SHPFRGTP (a level-wide
-		// fragment type) in place of sub-shapes is said and shows none. A sub-shape the model refuses is left out and counted.
-		void ReadPieces(File_Chunk *level, OpenLevelFile const *store, uint8_t const *id, Held *into)
-		{
-			into->pieces.clear();
-			into->pieceNote.clear();
-
-			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
-			Shape_Chunk *const owned = object ? object->get_assoc_shape() : nullptr;
-			Chunk *const fragments = owned ? owned->lookup_single_child("SHPFRAGS") : nullptr;
-			Chunk_With_Children *const holder = (fragments && !fragments->r_u_miscellaneous()) ? dynamic_cast<Chunk_With_Children *>(fragments) : nullptr;
-
-			if (!holder)
-			{
-				return;
-			}
-
-			if (holder->lookup_single_child("SHPFRGTP"))
-			{
-				into->pieceNote = "its pieces are a level-wide fragment type (SHPFRGTP), not its own";
-				return;
-			}
-
-			List<Chunk *> subs;
-
-			holder->lookup_child("SUBSHAPE", subs);
-
-			size_t refused = 0, tooMany = 0;
-
-			for (LIF<Chunk *> each(&subs); !each.done(); each.next())
-			{
-				Chunk_With_Children *const sub = dynamic_cast<Chunk_With_Children *>(each());
-
-				if (!sub)
-				{
-					refused++;
-					continue;
-				}
-
-				if (into->pieces.size() >= 1000)
-				{
-					tooMany++;
-					continue;
-				}
-
-				Chunk *const header = sub->lookup_single_child("SUBSHPHD");   // a sub-shape's own header (44 bytes), not the shape's SHPHEAD1
-				Chunk *const points = sub->lookup_single_child("SHPRAWVT");
-				Chunk *const polygons = sub->lookup_single_child("SHPPOLYS");
-				Chunk *const polyNormals = sub->lookup_single_child("SHPPNORM");
-				Chunk *const pointNormals = sub->lookup_single_child("SHPVNORM");
-				Bytes subHeader, pointBytes, polygonBytes, polyNormalBytes, pointNormalBytes;
-
-				if (!header || !points || !polygons || !store->PayloadOf(header, &subHeader) || subHeader.size() < 44 || !store->PayloadOf(points, &pointBytes) || !store->PayloadOf(polygons, &polygonBytes) ||
-					(polyNormals && !store->PayloadOf(polyNormals, &polyNormalBytes)) || (pointNormals && !store->PayloadOf(pointNormals, &pointNormalBytes)))
-				{
-					refused++;
-					continue;
-				}
-
-				// the model reads a shape's header (SHPHEAD1: flags, 16 for the user, number, points, polygons, radius, extents, and so on, 68 bytes at least); a sub-shape's is the same numbers
-				// in a shorter order (flags, number, points, polygons, radius, extents: chunk_shape.cpp Shape_Sub_Shape_Header_Chunk), so they are put into a header of the longer kind
-				Bytes headerBytes(68, 0);
-
-				memcpy(&headerBytes[0], &subHeader[0], 4);        // flags
-				memcpy(&headerBytes[20], &subHeader[4], 4);       // the number
-				memcpy(&headerBytes[24], &subHeader[8], 8);       // the counts of points and polygons
-				memcpy(&headerBytes[32], &subHeader[16], 28);     // the radius and the six extents
-
-				model::ShapeBytes bytes = {};
-
-				bytes.header = headerBytes.data();
-				bytes.headerSize = headerBytes.size();
-				bytes.points = pointBytes.data();
-				bytes.pointsSize = pointBytes.size();
-				bytes.polygons = polygonBytes.data();
-				bytes.polygonsSize = polygonBytes.size();
-				bytes.polyNormals = polyNormalBytes.empty() ? nullptr : polyNormalBytes.data();
-				bytes.polyNormalsSize = polyNormalBytes.size();
-				bytes.ptNormals = pointNormalBytes.empty() ? nullptr : pointNormalBytes.data();
-				bytes.ptNormalsSize = pointNormalBytes.size();
-
-				HeldPiece piece;
-
-				if (model::ReadShapeModel(bytes, &piece.shape) != model::ShapeModelResult::Ok || piece.shape.polygons.size() > kShapeModeMostPolygons)
-				{
-					refused++;
-					continue;
-				}
-
-				// its texture places, if it has them: the game gives a sub-shape the parent's picture names, so only the places are its own
-				{
-					Chunk *const uvChunk = sub->lookup_single_child("SHPUVCRD");
-					Bytes uvBytes;
-
-					if (uvChunk && store->PayloadOf(uvChunk, &uvBytes) && !uvBytes.empty())
-					{
-						model::ReadUvLists(uvBytes.data(), uvBytes.size(), &piece.lists);
-					}
-				}
-
-				Chunk *const data = sub->lookup_single_child("FRAGDATA");
-				Chunk *const where = sub->lookup_single_child("FRAGLOCN");
-				Bytes dataBytes, whereBytes;
-				int32_t count = 1;
-
-				if (data && store->PayloadOf(data, &dataBytes) && Int32At(dataBytes, 0, &count))
-				{
-					piece.count = count;
-				}
-
-				if (where && store->PayloadOf(where, &whereBytes))
-				{
-					// a place that isn't whole numbers within the game's farthest is as no place (the game's own loader refuses the file: chunk.hpp CheckPlace)
-					int32_t place[3] = { 0, 0, 0 };
-
-					if (Int32At(whereBytes, 0, &place[0]) && Int32At(whereBytes, 4, &place[1]) && Int32At(whereBytes, 8, &place[2]))
-					{
-						for (int axis = 0; axis < 3; axis++)
-						{
-							piece.place[axis] = (place[axis] > -(1 << 24) && place[axis] < (1 << 24)) ? place[axis] : 0;
-						}
-					}
-				}
-
-				into->pieces.push_back(piece);
-			}
-
-			if (tooMany > 0)
-			{
-				into->pieceNote = "the screen reads the first 1000 of its pieces; " + std::to_string((unsigned long long)tooMany) + " more are left out";
-			}
-			else if (refused > 0)
-			{
-				into->pieceNote = std::to_string((unsigned long long)refused) + " of its pieces could not be read and are left out";
-			}
-		}
-
-		// Whether the game would break this object, from its strategy (pvisible.cpp: a placed object of integrity 20 or less breaks, 0 at the first hit, above 20 never)
-		std::string BreaksWords(File_Chunk *level, uint8_t const *id)
-		{
-			ObjectStrategy strategy;
-			StrategyFound const found = FindObjectStrategy(level, id, &strategy);
-
-			if (found == StrategyFound::NoStrategy)
-			{
-				return "it has no strategy (scenery): the game never breaks it";
-			}
-
-			if (found != StrategyFound::Found)
-			{
-				return std::string("its strategy could not be read: ") + StrategyFoundWords(found);
-			}
-
-			int32_t kind = 0;
-
-			if (!Int32At(strategy.payload, 8, &kind))
-			{
-				return "its strategy is too short to say";
-			}
-
-			if (kind != 62)
-			{
-				return "its strategy is kind " + std::to_string((long long)kind) + ", not a placed object's (62): another rule decides if it breaks";
-			}
-
-			int32_t word = 0, type = 0;
-
-			if (!Int32At(strategy.payload, 32, &word) || !Int32At(strategy.payload, 20, &type))
-			{
-				return "its strategy is too short to say";
-			}
-
-			int const integrity = (int)((uint32_t)word & 0xffu);
-
-			// the types the integrity decides for (pvisible.cpp, add_newsimpleobject: IOT_Static 0, IOT_Furniture 1, IOT_SpecialPickupObject 13, IOT_HitMeAndIllDestroyBase 14): 20 or less breaks, above 20 never
-			if (type == 0 || type == 1 || type == 13 || type == 14)
-			{
-				if (integrity <= 20)
-				{
-					return "the game breaks it (integrity " + std::to_string((long long)integrity) + ")";
-				}
-
-				return "the game never breaks it (integrity " + std::to_string((long long)integrity) + " is over 20)";
-			}
-
-			// the other pick-ups (weapons, ammunition, health, armour, ...) have the game's own strength, whatever the integrity says; a video screen (type 9) and the rest follow other rules
-			if (type >= 2 && type <= 12 && type != 9)
-			{
-				return "it is a pick-up: the game gives it its own strength (the integrity is not used)";
-			}
-
-			return "its type is " + std::to_string((long long)type) + ": another rule decides if it breaks";
-		}
 	}
 
 	bool ShapeMode_Take(File_Chunk *level, OpenLevelFile const *store, uint8_t const *id, std::string *words)
@@ -931,203 +526,20 @@ namespace host
 			words = &never;
 		}
 
-		if (!level || !store || !id)
+		// everything read from the level is in shape_mode_read.cpp (so a unit test can run it under the address sanitizer); here it is only taken up for the screen
+		ShapeModeRead read;
+
+		if (!ShapeMode_ReadShape(level, store, id, &read, words))
 		{
-			*words = "Shape Mode: no level is open";
 			return false;
 		}
 
 		Held next;
-		std::string why;
-		ShapeEditResult const read = ShapeEdit_Read(level, store, id, &next.shape, &next.users, &why);
 
-		if (read != ShapeEditResult::Done)
-		{
-			*words = "Shape Mode: " + (why.empty() ? std::string(ShapeEditWords(read)) : why);
-			return false;
-		}
-
-		if (next.shape.polygons.size() > kShapeModeMostPolygons)
-		{
-			*words = "Shape Mode: the shape has " + std::to_string((unsigned long long)next.shape.polygons.size()) + " polygons, more than the " + std::to_string((unsigned long long)kShapeModeMostPolygons) + " it shows";
-			return false;
-		}
-
-		if (next.shape.points.empty())
-		{
-			*words = "Shape Mode: the shape has no points";
-			return false;
-		}
-
-		// the middle and the size from the points themselves (the header's extents and radius are the file's word, not trusted)
-		double low[3] = { 1e300, 1e300, 1e300 }, high[3] = { -1e300, -1e300, -1e300 };
-
-		for (model::ShapePoint const &point : next.shape.points)
-		{
-			double const at[3] = { (double)point.x, (double)point.y, (double)point.z };
-
-			for (int axis = 0; axis < 3; axis++)
-			{
-				if (at[axis] < low[axis]) { low[axis] = at[axis]; }
-				if (at[axis] > high[axis]) { high[axis] = at[axis]; }
-			}
-		}
-
-		double radius = 0.0;
-
-		for (int axis = 0; axis < 3; axis++)
-		{
-			next.centre[axis] = (low[axis] + high[axis]) / 2.0;
-		}
-
-		for (model::ShapePoint const &point : next.shape.points)
-		{
-			double const dx = (double)point.x - next.centre[0], dy = (double)point.y - next.centre[1], dz = (double)point.z - next.centre[2];
-
-			double const away = sqrt(dx * dx + dy * dy + dz * dz);
-
-			if (away > radius) { radius = away; }
-		}
-
-		if (!(radius >= 1.0))
-		{
-			*words = "Shape Mode: the shape is a single point";
-			return false;
-		}
-
-		next.scale = kShapeModeDrawRadius / radius;
-		next.radius = radius;
+		static_cast<ShapeModeRead &>(next) = std::move(read);
+		next.scale = kShapeModeDrawRadius / next.radius;
 		memcpy(next.id, id, 8);
-
-		std::string uvWhy;
-
-		if (UvEdit_ReadAllPolygons(store, level, id, &next.uvs, &uvWhy) != UvEditResult::Done)
-		{
-			next.uvs.clear();   // drawn by the polygons' own kind alone
-		}
-
-		// the picture names by number: the shape's SHPTEXFN
-		{
-			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
-			Shape_Chunk *const owned = object ? object->get_assoc_shape() : nullptr;
-			Chunk *const namesChunk = owned ? owned->lookup_single_child("SHPTEXFN") : nullptr;
-
-			next.outsideShape = owned && owned->lookup_single_child("SHPEXTFL") != nullptr;
-
-			// AN OUTSIDE SHAPE'S PICTURES (chunk_load.cpp setup_tex_conv_array): the shape that came from its own file holds that file's picture list (BMPLSTST) and its name (RIFFNAME) in its
-			// SHPEXTFL; a polygon's picture number is an entry of THAT list, and the picture is "<file name>/<picture>" (or the picture alone when the entry is flagged IFF). The pieces take the
-			// parent's numbers, so this list serves them too
-			if (next.outsideShape)
-			{
-				Chunk_With_Children *const outside = dynamic_cast<Chunk_With_Children *>(owned->lookup_single_child("SHPEXTFL"));
-				Chunk_With_BMPs *const list = outside ? dynamic_cast<Chunk_With_BMPs *>(outside->lookup_single_child("BMPLSTST")) : nullptr;
-				RIF_Name_Chunk *const riffName = outside ? dynamic_cast<RIF_Name_Chunk *>(outside->lookup_single_child("RIFFNAME")) : nullptr;
-				std::string const folder = riffName && riffName->rif_name ? riffName->rif_name : "";
-
-				if (list)
-				{
-					for (LIF<BMP_Name> each(&list->bmps); !each.done(); each.next())
-					{
-						int const index = each().index;
-
-						if (index < 0 || index >= 32768 || !each().filename || !*each().filename || (each().flags & ChunkBMPFlag_NotInPC))
-						{
-							continue;
-						}
-
-						if ((size_t)index >= next.names.size())
-						{
-							next.names.resize((size_t)index + 1);
-						}
-
-						next.names[(size_t)index] = ((each().flags & ChunkBMPFlag_IFF) || folder.empty()) ? std::string(each().filename) : folder + "/" + each().filename;
-						next.outsideList = true;
-					}
-				}
-			}
-			Bytes namesBytes;
-
-			// the shape's own list of picture names (SHPTEXFN) fills the numbers the outside list did not name
-			std::vector<std::string> texfn;
-
-			if (namesChunk && store->PayloadOf(namesChunk, &namesBytes) && !namesBytes.empty() && model::ReadTextureNames(namesBytes.data(), namesBytes.size(), &texfn) == model::UvModelResult::Ok)
-			{
-				if (texfn.size() > next.names.size())
-				{
-					next.names.resize(texfn.size());
-				}
-
-				for (size_t number = 0; number < texfn.size(); number++)
-				{
-					if (next.names[number].empty())
-					{
-						next.names[number] = texfn[number];
-					}
-				}
-			}
-
-			// a shape with no names of its own (or a number past them) is drawn by the level's list of pictures, BMPNAMES, by the number each picture was given there: the game takes a polygon's
-			// picture number by that list too (chunk_load.cpp load_rif_bitmaps: tex_index_nos[bns().index])
-			std::vector<Chunk *> lists;
-
-			FindEnvironmentChildren(level, "BMPNAMES", &lists);
-
-			for (Chunk *list : lists)
-			{
-				Chunk_With_BMPs *const bmps = dynamic_cast<Chunk_With_BMPs *>(list);
-
-				if (!bmps)
-				{
-					continue;
-				}
-
-				for (LIF<BMP_Name> each(&bmps->bmps); !each.done(); each.next())
-				{
-					int const index = each().index;
-
-					if (index >= 0 && index < 32768 && each().filename && *each().filename && !(each().flags & ChunkBMPFlag_NotInPC))
-					{
-						if ((size_t)index >= next.names.size())
-						{
-							next.names.resize((size_t)index + 1);
-						}
-
-						if (next.names[(size_t)index].empty() && !next.outsideList)
-						{
-							next.names[(size_t)index] = each().filename;
-						}
-					}
-				}
-			}
-		}
-
-		ReadPieces(level, store, id, &next);
-		next.breaks = BreaksWords(level, id);
-		AnalysePieces(&next);
 		MakeTriangles(&next);
-
-		// the shape as the slicer takes it: its texture lists put in the order their numbers give them (each from a polygon that uses it)
-		{
-			std::vector<model::UvList> lists;
-
-			for (model::PolygonUv const &polygon : next.uvs)
-			{
-				if (polygon.textured && polygon.uvListNumber >= 0 && polygon.uvListNumber < 65536)
-				{
-					if ((size_t)polygon.uvListNumber >= lists.size())
-					{
-						model::UvList empty = {};
-
-						lists.resize((size_t)polygon.uvListNumber + 1, empty);
-					}
-
-					lists[(size_t)polygon.uvListNumber] = polygon.uv;
-				}
-			}
-
-			next.meshOk = model::PieceMeshFromShape(next.shape, lists, &next.mesh, &next.meshWhy);
-		}
-
 		next.has = true;
 		next.showing = Held::Showing::Shape;
 		FreshOrbit(&next);
@@ -1630,7 +1042,7 @@ namespace host
 			return (int32_t)(value > most ? most : (value < -most ? -most : floor(value + 0.5)));
 		}
 
-		// Möller-Trumbore, both sides of the face: how far along the line (1 long) the triangle is hit, false when it is not
+		// Moller-Trumbore, both sides of the face: how far along the line (1 long) the triangle is hit, false when it is not
 		bool RayHitsTriangle(double const origin[3], double const direction[3], LevelViewTriangle const &t, double *distance)
 		{
 			double const a[3] = { (double)t.a[0], (double)t.a[1], (double)t.a[2] }, b[3] = { (double)t.b[0], (double)t.b[1], (double)t.b[2] }, c[3] = { (double)t.c[0], (double)t.c[1], (double)t.c[2] };
