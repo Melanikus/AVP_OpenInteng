@@ -1,0 +1,16 @@
+# THE HARNESS'S SAVE ON STRATEGY DATA IS STRATEGY DATA'S OWN SAVE (OI #159). The scenes' save-copy (kHarnessSave) ran SaveTheCopy alone on every screen, and on Object Placement every placed shape's
+# save first (OI PR #148); Strategy Data's own Save, the bar's, File > Save a copy's and Mode > Exit's Yes, runs StrategySave (FUN_005282d0): the repair pass (the one Find Errors runs), every
+# switch's Links made again, then the copy. So a copy a scene saved there was not the one a mapper's Save writes: 59 scenes saved on Strategy Data, 38 of them would read a repaired holder
+# (the repair pass's changes on a stock level are in host_strategy_stock_roundtrip_test's repair-changes.tsv; Genshd1 has one, "area", a Multi switch (68) with two dead targets, 7 -> 5).
+# This scene is the plain case: Genshd1, Strategy Data, save-copy, nothing edited. The copy's "area" holds 5 targets, as acceptance-strategy-save-links reads after the bar's Save, and every
+# other holder's strategy is the original's (the Links pass changes nothing on a fresh stock level). RED before the change: area NumTargets 7 (the repair pass did not run).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+save-copy
+wait 600
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} area NumTargets 5

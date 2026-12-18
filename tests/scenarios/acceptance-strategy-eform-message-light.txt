@@ -77,4 +77,8 @@ click-button Ok
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} "V fan off tank01" targets 5 target.2 "V In emergency break glass message 113" target.3 LIGHTcomm01c target.4 LIGHTcomm01c target_request.2 5 target_request.3 1799 target_request.4 5
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Derelict that
+# pass changes: V destroying mirror01 light at START (a multi-switch, with dead entries taken out of its list, 76 -> 64 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Derelict.RIF {copy} "V fan off tank01" targets 5 target.2 "V In emergency break glass message 113" target.3 LIGHTcomm01c target.4 LIGHTcomm01c target_request.2 5 target_request.3 1799 target_request.4 5 also "V destroying mirror01 light at START"
