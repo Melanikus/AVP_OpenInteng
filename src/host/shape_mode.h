@@ -52,6 +52,7 @@ namespace host
 	int32_t const kShapeModePutBackCommand = 0x7369;     // Shape > Put the applied pieces back: the way back of the last Apply
 	int32_t const kShapeModeHelpCommand = 0x736c;        // Mode > Help: the table of what each item of the Shape menu does (shape_mode_help.h)
 	int32_t const kShapeModeRemoveCommand = 0x736b;      // Shape > Remove the pieces...: the shape's own pieces (or its link to a fragment type) taken out of the level, after a question
+	int32_t const kShapeModeDeleteCommand = 0x736d;      // Shape > Delete the picked piece (the Delete key does the same): the piece the gizmo has picked, taken out of the working pieces
 	int32_t const kShapeModeEditCommand = 0x736a;        // Shape > Edit the pieces (gizmo): pieces picked, moved and turned by hand
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
@@ -137,7 +138,12 @@ namespace host
 	bool ShapeMode_EditPress(int32_t x, int32_t y);                     // the screen's left press (editor pixels): true when the gizmo or a pick took it
 	bool ShapeMode_EditPointer(int32_t x, int32_t y, bool shift);       // the pointer moved: true while a drag has it
 	bool ShapeMode_EditRelease();                                       // the left button let go: true when a drag ended
-	bool ShapeMode_EditEscape();                                        // Esc: true when it gave a drag up
+	bool ShapeMode_EditEscape();
+
+	// DELETE THE PICKED PIECE (the gizmo's: Shape > Delete the picked piece, and the Delete key on this screen): the piece picked with the gizmo is taken out of the working pieces (the shape's own, shown for
+	// editing, or the sliced ones), nothing is written to the level before Apply (a deleted piece comes back when Shape Mode is left without applying, or by slicing again). The words say what was done, or why
+	// not: not editing, no piece picked, a drag going, a play running, or it is the last piece (Shape > Remove the pieces... takes all of them out). Never touches the level behind.
+	std::string ShapeMode_DeletePicked();                                        // Esc: true when it gave a drag up
 	void ShapeMode_EditFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32_t viewHeight);
 	void ShapeMode_EditAfterEyes();   // made again with the frame's own camera, after the other gizmos' (they share the overlay's one slot of extra lines: the last to write wins)   // each frame before the level is drawn: the gizmo on the picked piece
 

@@ -9050,6 +9050,11 @@ void RunAction(int32_t id)
 		shapeModeWords = host::ShapeMode_ToggleEdit();
 		statusWords = shapeModeWords.c_str();
 	}
+	else if (host.shapeModeCommand == host::kShapeModeDeleteCommand)
+	{
+		shapeModeWords = host::ShapeMode_DeletePicked();   // the gizmo's picked piece taken out of the working pieces (shape_mode.h)
+		statusWords = shapeModeWords.c_str();
+	}
 	else if (host.shapeModeCommand == host::kShapeModeHelpCommand)
 	{
 		host::ShapeModeHelp_Open();   // the table of the Shape menu: what each item does and whether it changes the level (shape_mode_help.h)
@@ -10326,6 +10331,16 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	if ((message == WM_SYSKEYDOWN || message == WM_SYSKEYUP) && wParam == VK_F10)
 	{
 		message = message == WM_SYSKEYDOWN ? WM_KEYDOWN : WM_KEYUP;
+	}
+
+	// DELETE ON THE SHAPE MODE SCREEN takes the piece the gizmo has picked out of the working pieces, and nothing else: the key is the screen's for good, so it never reaches the level behind (a key down
+	// once, not its repeats; its key-up and every other key are dropped below)
+	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == VK_DELETE && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
+	{
+		shapeModeWords = host::ShapeMode_DeletePicked();
+		statusWords = shapeModeWords.c_str();
+		keyDown[wParam & 0xFF] = false;
+		return 0;
 	}
 
 	// THE SHAPE MODE SCREEN'S KEYS (shape_mode.h): with no menu, window or prompt open, a key that is not the screen's own (A, Z, P) does nothing: the level behind is hidden, and Delete, the

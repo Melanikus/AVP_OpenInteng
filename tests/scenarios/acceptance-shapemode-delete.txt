@@ -1,0 +1,124 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: DELETE A PIECE with the gizmo). A mapper wanted to open the 95-piece rocket and deal with the pieces that sit on top of each other, so the piece gizmo can delete the piece it
+# has picked: Shape > Delete the picked piece, or the Delete key (which on this screen never reaches the level behind). It works on the shape's own pieces shown for editing and on sliced ones; nothing is written
+# to the level before Apply; a deleted piece comes back when Shape Mode is left without applying (or by slicing again); the last piece can't be deleted (Apply needs one: Remove takes them all out).
+# On Sulaco_a's missile01 (19 pieces of its own): Delete with nothing being edited says so and changes nothing (the level is untouched: the key never reaches it); a piece picked and deleted: 18 pieces
+# left, the level not changed; another one by the menu: 17; Apply writes 17 and the way back gives 19; then the slicer cuts 2 pieces: one deleted, the last refused. RED on the editor before this change: no
+# such menu line, and the Delete key did nothing.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+# the key with nothing being edited: said, nothing changed, and the level behind is not reached
+key Delete
+wait 300
+state
+expect-status Edit the pieces (gizmo) first
+expect-field-same levelchanged
+expect-field-has shapemode pieces=19
+# editing, no piece picked
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+state
+expect-field-has shapemode edit=1
+expect-field-has shapemode sliced=19
+key Delete
+wait 300
+state
+expect-status no piece is picked
+expect-field-has shapemode sliced=19
+# a piece picked and deleted by the key
+click-view 0.501 0.350
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+picture 1
+key Delete
+wait 500
+state
+expect-status deleted: 18 pieces left
+expect-status nothing is written before Apply
+expect-field-has shapemode sliced=18
+expect-field-has shapemode sel=-1
+expect-field-has shapemode edited=1
+expect-field-same levelchanged
+picture 2
+# another by the menu line
+click-view 0.50 0.45
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+click-bar Shape > Delete the picked piece
+wait 500
+state
+expect-status deleted: 17 pieces left
+expect-field-has shapemode sliced=17
+expect-field-same levelchanged
+# Apply writes the 17, the way back gives the 19
+click-bar Shape > Apply the new pieces...
+wait 500
+state
+expect-dialog Shape Mode: apply the new pieces
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=17
+expect-field levelchanged 1
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-field-has shapemode pieces=19
+expect-field-same levelchanged
+# sliced pieces: two, one deleted, the last refused
+click-bar Shape > Slice the shape...
+wait 600
+type 2
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-has shapemode sliced=2
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+state
+expect-field-has shapemode edit=1
+picture 3
+click-view 0.50 0.45
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+key Delete
+wait 500
+state
+expect-status deleted: 1 pieces left
+expect-field-has shapemode sliced=1
+picture 4
+click-view 0.50 0.66
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+key Delete
+wait 500
+state
+expect-status it is the last piece
+expect-status Remove the pieces
+expect-field-has shapemode sliced=1
+expect-field-same levelchanged
+picture 5
