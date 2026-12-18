@@ -52,7 +52,8 @@ namespace model
 		bool crossed = false;         // its outline crosses itself (polygons that pass through each other): no cap at all
 		bool hole = false;            // a face it would fill has a hole in it (a wall all round a room, cut level): that face is left open
 		bool mixed = false;           // a face with cut edges facing both ways round it (walls meeting inside each other, where three or more
-		                              // faces share an edge): the material's side is unclear, so that face is left open
+		                              // faces share an edge) that is not plainly solid (see CutMesh): the material's side is unclear, so that face
+		                              // is left open
 	};
 
 	// One cut: the part of mesh in front of the plane and the part behind it, each with only its own points, in the mesh's own space. A polygon
@@ -65,8 +66,11 @@ namespace model
 	// are drawn as lines, and each knows which side of it the shape's material is (behind the polygon it was cut from). A line that stops where
 	// the shape has a hole is joined straight to the nearest other stopped end it can reach without crossing a line (its own other end, when no
 	// other is free), shortest joins first. The lines and joins split the plane into faces; a face is filled only when every cut edge around it
-	// has the material on its side, so a wall's cut is filled as a band the wall's thickness and never as a lid across the room. A face with a
-	// hole in it, a face with cut edges facing both ways round it, and an outline that crosses itself, are left open; open says so (no new point is ever made: the caps use the cut's own points,
+	// has the material on its side, so a wall's cut is filled as a band the wall's thickness and never as a lid across the room. Where two walls
+	// meet inside each other (one wall's face runs on through the other's material), a wall's band has an edge or two facing away from it; that
+	// band is filled too when it is plainly solid: the face across each such edge has the material on its side all round, and the band's edges
+	// facing in are more than twice as long as those facing away. A face with a hole in it, any other face with cut edges facing both ways round
+	// it, and an outline that crosses itself, are left open; open says so (no new point is ever made: the caps use the cut's own points,
 	// so the two sides still meet exactly). The back part gets the front's caps, turned the other way: both sides are closed alike.
 	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
 		std::string *why, bool capOpenShapes = false, OpenCut *open = nullptr);
