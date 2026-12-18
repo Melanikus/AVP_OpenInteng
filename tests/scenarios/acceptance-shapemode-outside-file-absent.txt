@@ -1,0 +1,79 @@
+# ACCEPTANCE (2026-12-18, OI, the careful tests of Shape Mode: AN OUTSIDE SHAPE WHOSE FILE IS NOT IN ANY SHAPE FOLDER). A mapper's own level (a copy of its save of 2026-12-18 08:52): bunky0's shape is an outside
+# one (it names bunky.rif) and that file is in neither ShapeFolder= nor the game's Tools\shape_rifs (here both point nowhere). The open-time update finds no file and leaves the level's own shape alone, so
+# the pieces set in Shape Mode must be there after the level is saved and opened again: the Apply question says the file is not in the shape folder and that the level remembers the pieces, the saved level
+# holds the 12 pieces of shape 309 and the mark of Shape Mode (AVPXPCES, key bunky|bunky0), the open again brings nothing from a file and says nothing of bunky, and Shape Mode shows the 12 again.
+# changes-data
+#ini ShapeFolder={datadir}-absent-shapes
+#ini IntengTools=C:\Nowhere-AVP_OpenInteng-test
+make-level node -e "require('fs').copyFileSync(process.argv[1], process.argv[2])" C:/Users/Melanikus/source/AvP-builds-excluded/his-level-backups/Stranded-20261218-0852-before-apply.rif {exedir}Stranded-copy.rif
+start-args {exedir}Stranded-copy.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit bunky0 45 30 9000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=0
+remember-field levelchanged
+click-bar Shape > Slice the shape...
+wait 600
+type 12
+click-button Slice
+wait 2500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+click-bar Shape > Apply the new pieces...
+wait 600
+state
+expect-dialog Shape Mode: apply the new pieces
+expect-field-has dialoglabels bunky.rif is not in the shape
+expect-field-has dialoglabels the level remembers these pieces
+picture 1
+click-button Apply
+wait 4000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=12
+expect-field levelchanged 1
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
+# saved, and the saved level holds the 12 pieces and the mark
+save-copy
+verify node "{scenariodir}shape-mode-hostile/check-pieces-mark.js" {copy} 309 12 bunky
+# opened again: no file to update from, so nothing is brought in and the level's pieces stay
+reopen-level
+wait 3000
+state
+expect-screen Object Placement
+expect-status-not Outside shapes brought up to date
+expect-log-lines 0 outside shape bunky: refused
+save-copy
+verify node "{scenariodir}shape-mode-hostile/check-pieces-mark.js" {copy} 309 12 bunky
+camera-orbit bunky0 45 30 9000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=12
+picture 2
