@@ -12,6 +12,11 @@
 // (walls 50 mm thick, open at its floor) cut by the slicer must have every cap read inside, a point inside its wall inside, and the middle of
 // its room in the open. A measure that can't tell those apart measures nothing.
 //
+// SEAMS: where an open shape's cut crossed itself, the slicer splits it at a new point (shape_slicer.h, CutMesh), the one corner of the caps
+// that the faces the cut went through don't have: a seam. A cap with such a corner (one no face of its piece has, lying along a face's edge
+// within 1.5 mm, away from its ends) is counted and measured on its own, so a rule that makes seams is measured as the rest are. Controls: the
+// hut's caps have none (its joins, the open edges, are no seam); two slabs whose faces cross, cut across, have some, every one inside.
+//
 // USE: shape_caps_rays_test.exe [<level .rif>...]. With no level: the controls only (as the unit test runner runs it). With levels: every
 // shape of each, sliced as the editor slices with the box ticked (12 pieces, seed 1, cuts closed, open shapes' cuts closed too), every cap
 // measured; the counts, and each cap read as more in the open than inside, are printed (level, shape number, the cap's area and middle, the
@@ -170,12 +175,94 @@ static Rays RaysFrom(PieceMesh const &mesh, double x, double y, double z)
 	return rays;
 }
 
-// One cap of the slicer's pieces: its middle (the average of its corners) in the shape's own space, and its area
+// One cap of the slicer's pieces: its middle (the average of its corners) in the shape's own space, its area, and whether it has a seam
 struct Cap
 {
 	double middle[3] = { 0, 0, 0 };
 	double area = 0;
+	bool seam = false;
 };
+
+// Whether the point p of mesh is a seam: no face of the mesh (a polygon that is not a cap) has it as a corner, and it lies along an edge of
+// one, within 1.5 mm of it and more than a millimetre from both its ends
+static bool Seam(PieceMesh const &mesh, int32_t p)
+{
+	for (PiecePolygon const &polygon : mesh.polygons)
+	{
+		for (int k = 0; !polygon.fromCut && k < polygon.cornerCount; k++)
+		{
+			if (polygon.corners[k].point == p)
+			{
+				return false;
+			}
+		}
+	}
+
+	PiecePoint const &at = mesh.points[(size_t)p];
+
+	for (PiecePolygon const &polygon : mesh.polygons)
+	{
+		for (int k = 0; !polygon.fromCut && k < polygon.cornerCount; k++)
+		{
+			PiecePoint const &a = mesh.points[(size_t)polygon.corners[k].point];
+			PiecePoint const &b = mesh.points[(size_t)polygon.corners[(k + 1) % polygon.cornerCount].point];
+			double const d[3] = { (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z };
+			double const w[3] = { (double)at.x - a.x, (double)at.y - a.y, (double)at.z - a.z };
+			double const length = sqrt(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+
+			if (length < 3)
+			{
+				continue;
+			}
+
+			double const along = (w[0] * d[0] + w[1] * d[1] + w[2] * d[2]) / length;
+			double const off = sqrt(fmax(0.0, w[0] * w[0] + w[1] * w[1] + w[2] * w[2] - along * along));
+
+			if (along > 1 && along < length - 1 && off <= 1.5)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+// The caps of one part (in its own space, moved by place into the shape's)
+static void AddCapsOf(PieceMesh const &mesh, PiecePoint const &place, std::vector<Cap> *caps)
+{
+	for (PiecePolygon const &polygon : mesh.polygons)
+	{
+		if (!polygon.fromCut || polygon.cornerCount < 3)
+		{
+			continue;
+		}
+
+		Cap cap;
+		PiecePoint const &a = mesh.points[(size_t)polygon.corners[0].point];
+
+		for (int k = 0; k < polygon.cornerCount; k++)
+		{
+			PiecePoint const &p = mesh.points[(size_t)polygon.corners[k].point];
+			cap.middle[0] += (double)(p.x + place.x) / polygon.cornerCount;
+			cap.middle[1] += (double)(p.y + place.y) / polygon.cornerCount;
+			cap.middle[2] += (double)(p.z + place.z) / polygon.cornerCount;
+			cap.seam = cap.seam || Seam(mesh, polygon.corners[k].point);
+		}
+
+		for (int k = 1; k + 1 < polygon.cornerCount; k++)
+		{
+			PiecePoint const &b = mesh.points[(size_t)polygon.corners[k].point];
+			PiecePoint const &c = mesh.points[(size_t)polygon.corners[k + 1].point];
+			double const u[3] = { (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z };
+			double const v[3] = { (double)c.x - a.x, (double)c.y - a.y, (double)c.z - a.z };
+			double const n[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
+			cap.area += 0.5 * sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+		}
+
+		caps->push_back(cap);
+	}
+}
 
 static std::vector<Cap> CapsOf(SliceResult const &result)
 {
@@ -183,36 +270,7 @@ static std::vector<Cap> CapsOf(SliceResult const &result)
 
 	for (ShapePiece const &piece : result.pieces)
 	{
-		for (PiecePolygon const &polygon : piece.mesh.polygons)
-		{
-			if (!polygon.fromCut || polygon.cornerCount < 3)
-			{
-				continue;
-			}
-
-			Cap cap;
-			PiecePoint const &a = piece.mesh.points[(size_t)polygon.corners[0].point];
-
-			for (int k = 0; k < polygon.cornerCount; k++)
-			{
-				PiecePoint const &p = piece.mesh.points[(size_t)polygon.corners[k].point];
-				cap.middle[0] += (double)(p.x + piece.place.x) / polygon.cornerCount;
-				cap.middle[1] += (double)(p.y + piece.place.y) / polygon.cornerCount;
-				cap.middle[2] += (double)(p.z + piece.place.z) / polygon.cornerCount;
-			}
-
-			for (int k = 1; k + 1 < polygon.cornerCount; k++)
-			{
-				PiecePoint const &b = piece.mesh.points[(size_t)polygon.corners[k].point];
-				PiecePoint const &c = piece.mesh.points[(size_t)polygon.corners[k + 1].point];
-				double const u[3] = { (double)b.x - a.x, (double)b.y - a.y, (double)b.z - a.z };
-				double const v[3] = { (double)c.x - a.x, (double)c.y - a.y, (double)c.z - a.z };
-				double const n[3] = { u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0] };
-				cap.area += 0.5 * sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
-			}
-
-			caps.push_back(cap);
-		}
+		AddCapsOf(piece.mesh, piece.place, &caps);
 	}
 
 	return caps;
@@ -296,8 +354,55 @@ static void Controls()
 		insideCaps += rays.inside > rays.open ? 1 : 0;
 	}
 
+	int seamCaps = 0;
+
+	for (Cap const &cap : caps)
+	{
+		seamCaps += cap.seam ? 1 : 0;
+	}
+
 	Check(sliced.refused.empty() && !caps.empty() && insideCaps == (int)caps.size(), "the hut sliced into 6: every cap reads inside (" +
 		std::to_string(insideCaps) + " of " + std::to_string(caps.size()) + ")");
+	Check(seamCaps == 0, "the hut's caps have no seam: its joins, the open edges, are none (" + std::to_string(seamCaps) + ")");
+
+	// two slabs whose faces cross (as shape_slicer_test 17): A from y 0 to 1000, its top from z 140 down to 100; B from y 200 to 800, z 120
+	// to 220; each face a strip from x 0 to 1000. Cut across at x = 500, the two crossings are seams, and the caps with them read inside.
+	printf("the controls: two slabs whose faces cross, cut across\n");
+	int32_t const edges[8][4] = {
+		{ 0, 0, 1000, 0 }, { 1000, 0, 1000, 100 }, { 1000, 100, 0, 140 }, { 0, 140, 0, 0 },
+		{ 200, 120, 800, 120 }, { 800, 120, 800, 220 }, { 800, 220, 200, 220 }, { 200, 220, 200, 120 },
+	};
+	PieceMesh slabs;
+
+	for (int32_t const *edge : edges)
+	{
+		int32_t const first = (int32_t)slabs.points.size();
+		slabs.points.insert(slabs.points.end(), { { 0, edge[0], edge[1] }, { 0, edge[2], edge[3] }, { 1000, edge[2], edge[3] }, { 1000, edge[0], edge[1] } });
+		slabs.polygons.push_back(MadeQuad(first, first + 1, first + 2, first + 3));
+	}
+
+	PieceMesh front, back;
+	std::vector<model::CutLine> lines;
+	std::string why;
+	model::OpenCut open;
+	bool const cut = model::CutMesh(slabs, model::SlicePlane{ 1, 0, 0, 500 }, true, &front, &back, &lines, &why, true, &open);
+	std::vector<Cap> slabCaps;
+	AddCapsOf(front, PiecePoint{ 0, 0, 0 }, &slabCaps);
+	AddCapsOf(back, PiecePoint{ 0, 0, 0 }, &slabCaps);
+	int slabSeams = 0, slabSeamsInside = 0;
+
+	for (Cap const &cap : slabCaps)
+	{
+		if (cap.seam)
+		{
+			Rays const rays = RaysFrom(slabs, cap.middle[0], cap.middle[1], cap.middle[2]);
+			slabSeams++;
+			slabSeamsInside += rays.inside > rays.open ? 1 : 0;
+		}
+	}
+
+	Check(cut && slabSeams > 0 && slabSeamsInside == slabSeams, "the slabs' caps with a seam all read inside (" + std::to_string(slabSeamsInside) + " of " +
+		std::to_string(slabSeams) + ", of " + std::to_string(slabCaps.size()) + " caps)");
 }
 
 // ---- a level's shapes, by the level's own bytes: each REBSHAPE's number (its SHPHEAD1's file ID, +20 in its data)
@@ -363,7 +468,8 @@ static void Level(char const *path)
 		return;
 	}
 
-	int shapes = 0, openShapes = 0, capsAll = 0, capsInside = 0, capsOpen = 0, capsEven = 0;
+	int shapes = 0, openShapes = 0, capsAll = 0, capsInside = 0, capsOpen = 0, capsEven = 0, seams = 0, seamsInside = 0, seamsOpen = 0, seamsEven = 0;
+	double seamsOpenArea = 0;
 
 	for (int32_t const number : ShapeNumbers(image))
 	{
@@ -392,17 +498,28 @@ static void Level(char const *path)
 			capsInside += rays.inside > rays.open ? 1 : 0;
 			capsEven += rays.inside == rays.open ? 1 : 0;
 
+			if (cap.seam)
+			{
+				seams++;
+				seamsInside += rays.inside > rays.open ? 1 : 0;
+				seamsEven += rays.inside == rays.open ? 1 : 0;
+				seamsOpen += rays.open > rays.inside ? 1 : 0;
+				seamsOpenArea += rays.open > rays.inside ? cap.area : 0;
+			}
+
 			if (rays.open > rays.inside)
 			{
 				capsOpen++;
-				printf("  doubted: shape %d, a cap of %.0f mm2 at (%.0f %.0f %.0f): %d inside, %d in the open, %d out through a hole\n", (int)number, cap.area,
-					cap.middle[0], cap.middle[1], cap.middle[2], rays.inside, rays.open, rays.escaped);
+				printf("  doubted%s: shape %d, a cap of %.0f mm2 at (%.0f %.0f %.0f): %d inside, %d in the open, %d out through a hole\n", cap.seam ? " (a seam)" : "",
+					(int)number, cap.area, cap.middle[0], cap.middle[1], cap.middle[2], rays.inside, rays.open, rays.escaped);
 			}
 		}
 	}
 
 	printf("  %d shapes, %d of them open; %d caps: %d read inside, %d even, %d more in the open (listed above)\n", shapes, openShapes, capsAll, capsInside,
 		capsEven, capsOpen);
+	printf("  of them with a seam: %d caps: %d read inside, %d even, %d more in the open (%.0f mm2, listed above as \"a seam\")\n", seams, seamsInside,
+		seamsEven, seamsOpen, seamsOpenArea);
 	Check(shapes > 0, std::string("the level's shapes are read: ") + path);
 }
 
