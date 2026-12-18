@@ -190,6 +190,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "all_stock_maps_screen.h"   // Waypoint > Alien auto waypoint > All stock maps: its menu waits, its Esc
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form at the start, the player's maps searched for object shapes, one a frame
 #include "sky_map_screen.h"   // Sky Map (2026-12-08): its screen, its Sky menu's window
+#include "shape_mode.h"   // Shape Mode (2026-12-18): one shape alone and the pieces it breaks into
 #include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
 #include "editor_actions.h"
@@ -1602,6 +1603,8 @@ static void TheObjectsShown(std::vector<host::LevelObject> *rows)
 // ClearParentNow), the AvPx-only notice first (#161). They are added at the END, so no row of the pop-up changes its place.
 static int32_t const kPopupSetParent = 0x7c000001;     // above every command of the editor's table, below Sky Map's pop-up rows (kSkyPopupFirst, 0x7d000000) and the groups (kEditorPopupGroupBase)
 static int32_t const kPopupClearParent = 0x7c000002;
+static int32_t const kPopupShapeMode = 0x7c000003;    // Shape Mode (AvPx)...: the pop-up's row for the selected placed object's shape (shape_mode.h)
+static std::string shapeModeWords;                    // the status line's words for Shape Mode, kept here so the line never points into a temporary
 
 // True when the current one is a placed object or a placed sound on Object Placement, and *hasParent says whether it follows a parent now
 static bool CurrentCanHaveAParent(bool *hasParent)
@@ -1640,6 +1643,53 @@ static bool CurrentCanHaveAParent(bool *hasParent)
 	return true;
 }
 
+// True when the current one is a placed object (not a sound) on Object Placement: the pop-up's Shape Mode (AvPx)... row is for it (shape_mode.h)
+static bool CurrentHasAShape()
+{
+	if (!OnObjectPlacement() || host::ShapeModeScreen_Number() >= host::kIntengScreenCount)
+	{
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::ParentSound sound;
+
+	if (!open || CurrentPlacedSound(open, &sound))
+	{
+		return false;
+	}
+
+	return host::Selection_Get().kind == host::SelectedKind::Object;
+}
+
+// The pop-up's Shape Mode (AvPx)...: the selected placed object's shape taken and the Shape Mode screen shown; its Exit goes back to Object Placement. Nothing is written
+static void EnterShapeModeFromPlacement()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::Selected const now = host::Selection_Get();
+	size_t const screen = host::ShapeModeScreen_Number();
+
+	if (!open || !open->Level() || now.kind != host::SelectedKind::Object || screen >= host::kIntengScreenCount)
+	{
+		statusWords = "Shape Mode: select a placed object first";
+		return;
+	}
+
+	std::string words;
+
+	if (!host::ShapeMode_Take(open->Level(), open, now.objectId, &words))
+	{
+		shapeModeWords = words;
+		statusWords = shapeModeWords.c_str();
+		return;
+	}
+
+	host::ShapeMode_SetFromPlacement(true);
+	ShowTheScreen(screen);
+	shapeModeWords = host::ShapeMode_Words();
+	statusWords = shapeModeWords.c_str();
+}
+
 // The screen's own pop-up made in popupRoom, with Set Parent (AvPx)... and Clear Parent (AvPx) at its end when they apply (nothing is added when no placed object or sound is current,
 // or when the pop-up has no room for them). False when the screen has no pop-up
 static bool MakeTheScreensPopup()
@@ -1650,14 +1700,16 @@ static bool MakeTheScreensPopup()
 	}
 
 	bool hasParent = false;
+	bool const canHaveAParent = CurrentCanHaveAParent(&hasParent);
+	bool const shapeRow = CurrentHasAShape();
 
-	if (!CurrentCanHaveAParent(&hasParent) || popupRoom.menuCount != 1 || popupRoom.menus[0].items != popupRoom.items)
+	if ((!canHaveAParent && !shapeRow) || popupRoom.menuCount != 1 || popupRoom.menus[0].items != popupRoom.items)
 	{
 		return true;
 	}
 
 	size_t used = popupRoom.menus[0].count;
-	size_t const wanted = hasParent ? 2 : 1;
+	size_t const wanted = (canHaveAParent ? (hasParent ? 2u : 1u) : 0u) + (shapeRow ? 1u : 0u);
 
 	if (used + wanted > ui::kMenuMostItems || used + wanted > kEditorBarMostItems)
 	{
@@ -1667,11 +1719,21 @@ static bool MakeTheScreensPopup()
 	ui::MenuItem const setParent = { "Set Parent (AvPx)...", nullptr, kPopupSetParent, nullptr, -1 };
 	ui::MenuItem const clearParent = { "Clear Parent (AvPx)", nullptr, kPopupClearParent, nullptr, -1 };
 
-	popupRoom.items[used++] = setParent;
+	ui::MenuItem const shapeMode = { "Shape Mode (AvPx)...", nullptr, kPopupShapeMode, nullptr, -1 };
 
-	if (hasParent)
+	if (canHaveAParent)
 	{
-		popupRoom.items[used++] = clearParent;
+		popupRoom.items[used++] = setParent;
+
+		if (hasParent)
+		{
+			popupRoom.items[used++] = clearParent;
+		}
+	}
+
+	if (shapeRow)
+	{
+		popupRoom.items[used++] = shapeMode;
 	}
 
 	popupRoom.menus[0].count = used;
@@ -5301,6 +5363,15 @@ void ExitTheMode()
 		return;
 	}
 
+	// THE SHAPE MODE SCREEN'S EXIT (shape_mode.h): nothing in it writes the level yet, so nothing is saved and no camera slot is said; it goes back to Object Placement when it was entered from there
+	if (host::ShapeModeScreen_Is(barScreen))
+	{
+		bool const back = host::ShapeMode_CameFromPlacement();
+
+		LeaveTheMode("Shape Mode left, nothing was changed", false, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+		return;
+	}
+
 	// OP-6: Object Placement's Exit saves every object (its block's place): the places Gravity moved them go into the level first, then every placed shape is saved
 	PlacementGravityFlush();
 	std::string const placedRefused = SaveEveryPlacedShape();   // "" on every screen but Object Placement's two, so the Strategy Data and Shape Morph ways out below never have one
@@ -6419,6 +6490,14 @@ void OnScreenChanged(size_t was, size_t now)
 	else if (host::SkyMapScreen_Is(was) && !host::SkyMapScreen_Is(now))
 	{
 		host::StarEdit_LeftSkyMap(theCamera);   // the level's camera given back, if the mode's Exit didn't already (star_edit.h)
+	}
+
+	host::ShapeMode_ScreenChanged(was, now, theCamera);   // Shape Mode entered (the level's camera kept) or left (given back, the shape let go): shape_mode.h
+
+	if (!host::ShapeModeScreen_Is(was) && host::ShapeModeScreen_Is(now) && !host::ShapeMode_Has())
+	{
+		shapeModeWords = host::ShapeMode_Words();
+		statusWords = shapeModeWords.c_str();
 	}
 
 	host::VideoModeScreen_ScreenChanged(was, now);   // the Video screen entered (its preview's place) or left by any way (its video let go: video_mode_screen.h)
@@ -8895,6 +8974,18 @@ void RunAction(int32_t id)
 		PlacedHierarchyCommand(host.placedHierarchyCommand);
 	}
 
+	// Shape Mode's Shape menu (shape_mode.h)
+	if (host.shapeModeCommand == host::kShapeModeResetCommand)
+	{
+		shapeModeWords = host::ShapeMode_ResetView();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModePiecesCommand)
+	{
+		shapeModeWords = host::ShapeMode_TogglePieces();
+		statusWords = shapeModeWords.c_str();
+	}
+
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
 	if (host.skyMapCommand == host::kSkyMapSunCommand)
 	{
@@ -9661,6 +9752,12 @@ static void PopupPicked(int32_t action)
 	if (action == kPopupClearParent)
 	{
 		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { ClearParentNow(); });
+		return;
+	}
+
+	if (action == kPopupShapeMode)
+	{
+		EnterShapeModeFromPlacement();
 		return;
 	}
 
@@ -12463,6 +12560,22 @@ static bool SkyMapOrbitFrame(FlyCamera *camera)
 	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
 
 	if (!host::StarProof_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
+	{
+		return false;
+	}
+
+	mouseTurn = 0;
+	mouseLook = 0;
+	return true;
+}
+
+// SHAPE MODE'S ORBIT CAMERA (shape_mode.h): round the shape, the right drag swinging it, A nearer and Z farther as on Sky Map. False when no shape is held: the fly camera moves as before
+static bool ShapeModeOrbitFrame(FlyCamera *camera)
+{
+	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !(GetKeyState(VK_CONTROL) & 0x8000);
+	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
+
+	if (!host::ShapeMode_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
 	{
 		return false;
 	}
@@ -18677,6 +18790,9 @@ static int MainAsItWas(int, char **)
 		else if (host::SkyMapScreen_Is(barScreen) && host::StarProof_OrbitsShown() && SkyMapOrbitFrame(&camera))
 		{
 		}
+		else if (host::ShapeModeScreen_Is(barScreen) && ShapeModeOrbitFrame(&camera))
+		{
+		}
 		else
 		{
 			MoveTheCamera(&camera);
@@ -19550,6 +19666,7 @@ static int MainAsItWas(int, char **)
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+		host::ShapeMode_Frame(host::ShapeModeScreen_Is(barScreen));   // Shape Mode: the level hidden and the shape's triangles given, or the level shown again (shape_mode.h)
 
 		if (char const *const clockSaid = host::StarProof_ClockNews())
 		{
@@ -19572,6 +19689,7 @@ static int MainAsItWas(int, char **)
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
+		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)
 		StateLine_Add("plotbudget", std::to_string((unsigned long long)AutoPlotCommand_ModuleBudget()));   // THE PLOT'S BUDGET a run uses: the cells an AI module's searches may look at (autoplot_command.h)
 		StateLine_Add("shapes", host::ShapesStartScreen_StateWords());   // shapes part 3: off, asking, not now, searching N of M, done and its words (shapes_start_screen.h)
