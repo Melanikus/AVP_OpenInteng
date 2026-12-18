@@ -25,6 +25,7 @@
 #include "shape_mode_read.h"  // what is read from the level for one object (the reading half of this screen)
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
 #include "shape_pieces_write.h" // ShapePieces_Try / PutBack: the new pieces in the level for a look
+#include "logString.h"           // LogString: the editor's log (settings\avp_log.txt)
 #include "shape_search.h"        // ShapeSearch_RefreshOrder / Find: where the editor looks for an outside shape's file
 #include "shape_update.h"        // ShapeUpdate_FileName: the file an outside shape comes from
 #include "level_objects.h"     // LevelObjects_OpenForEdit
@@ -102,6 +103,28 @@ namespace host
 		};
 
 		Held held;
+
+		// THE LOG's WORDS for what Shape Mode did: which shape (its number) and which objects use it (the first few names)
+		std::string WhoWords()
+		{
+			std::string words = "shape " + std::to_string((long long)held.shape.number) + ", object" + (held.users == 1 ? " " : "s ");
+
+			for (size_t k = 0; k < held.userNames.size(); k++)
+			{
+				words += (k ? ", " : "") + held.userNames[k];
+			}
+
+			if (held.userNames.empty())
+			{
+				words += "(none named)";
+			}
+			else if (held.users > held.userNames.size())
+			{
+				words += " and " + std::to_string((unsigned long long)(held.users - held.userNames.size())) + " more";
+			}
+
+			return words;
+		}
 		bool fromPlacement = false;
 		bool hidden = false;          // the level is hidden for the screen now
 		bool linesSent = false;       // the cut lines are with the overlay now
@@ -918,6 +941,8 @@ namespace host
 		}
 
 		held.sliceWords = *words;
+		LogString("Shape Mode: slice: " + WhoWords() + ", " + std::to_string((unsigned long long)made.pieces.size()) + " pieces, seed " + std::to_string((unsigned long long)settings.seed) + ", " + (settings.solidIsTheHull ? "the solid is the hull" : "no hull") + ", " +
+			std::to_string((unsigned long long)made.cutLines.size()) + " cut lines" + (made.openShell ? ", open shell" : ""));
 		return true;
 	}
 
@@ -1456,6 +1481,46 @@ namespace host
 		return true;
 	}
 
+	bool ShapeMode_HasUnapplied()
+	{
+		return held.has && held.sliced && !held.result.pieces.empty() && (!held.fromOwnPieces || held.editedByHand);
+	}
+
+	size_t ShapeMode_UnappliedCount()
+	{
+		return ShapeMode_HasUnapplied() ? held.result.pieces.size() : 0;
+	}
+
+	std::string ShapeMode_UnappliedNote()
+	{
+		if (!ShapeMode_HasUnapplied())
+		{
+			return std::string();
+		}
+
+		return std::to_string((unsigned long long)ShapeMode_UnappliedCount()) + " cut pieces on the Shape Mode screen are not in the level (not applied)";
+	}
+
+	void ShapeMode_LogAnswer(char const *when, char const *answer)
+	{
+		LogString("Shape Mode: " + std::to_string((unsigned long long)ShapeMode_UnappliedCount()) + " cut pieces not applied when " + when + ": " + WhoWords() + ": answer " + answer);
+	}
+
+	bool ShapeMode_HasApplied()
+	{
+		return appliedHeld;
+	}
+
+	std::string ShapeMode_ExitWords()
+	{
+		if (ShapeMode_HasUnapplied())
+		{
+			return "Shape Mode left: " + std::to_string((unsigned long long)ShapeMode_UnappliedCount()) + " cut pieces were left out (not applied, and gone); the level was not changed by them";
+		}
+
+		return appliedHeld ? "Shape Mode left: the applied pieces are in the level (saved with Mode > Save or Mode > Exit)" : "Shape Mode left, nothing was changed";
+	}
+
 	std::string ShapeMode_DeletePicked()
 	{
 		if (!held.has || !held.editing)
@@ -1491,6 +1556,8 @@ namespace host
 		held.editedByHand = true;
 		held.discardAsked = false;
 		MakeNewPieceTriangles(&held);
+		LogString("Shape Mode: delete a piece: " + WhoWords() + ": piece " + std::to_string((unsigned long long)at + 1) + " (at " + std::to_string((long long)gone.place.x) + " " + std::to_string((long long)gone.place.y) + " " + std::to_string((long long)gone.place.z) + ") deleted, " +
+			std::to_string((unsigned long long)held.result.pieces.size()) + " left, not applied");
 
 		return "Shape Mode: piece " + std::to_string((unsigned long long)at + 1) + " (at " + std::to_string((long long)gone.place.x) + " " + std::to_string((long long)gone.place.y) + " " + std::to_string((long long)gone.place.z) +
 			") deleted: " + std::to_string((unsigned long long)held.result.pieces.size()) + " pieces left; nothing is written before Apply, and leaving Shape Mode without applying brings it back";
@@ -1638,14 +1705,18 @@ namespace host
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 		host::ShapePiecesWayBack back;
 		std::string applied;
+		std::string const who = WhoWords();
 
 		LevelMark_Keep(&appliedWasChanged, &appliedSavedAt);
 
 		if (!open || !ShapePieces_Apply(open, held.shape.number, held.result, replaceExisting, &back, &applied, true))
 		{
 			*words = "Shape Mode: nothing applied: " + applied;
+			LogString("Shape Mode: apply refused: " + who + ": " + applied);
 			return false;
 		}
+
+		LogString("Shape Mode: apply: " + who + ": " + applied);
 
 		appliedBack = back;
 		appliedHeld = true;
@@ -1781,14 +1852,18 @@ namespace host
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 		host::ShapePiecesWayBack back;
 		std::string removed;
+		std::string const who = WhoWords();
 
 		LevelMark_Keep(&appliedWasChanged, &appliedSavedAt);
 
 		if (!open || !ShapePieces_Remove(open, held.shape.number, &back, &removed, true))
 		{
 			*words = "Shape Mode: nothing removed: " + removed;
+			LogString("Shape Mode: remove refused: " + who + ": " + removed);
 			return false;
 		}
+
+		LogString("Shape Mode: remove: " + who + ": " + removed);
 
 		appliedBack = back;
 		appliedHeld = true;
@@ -1822,9 +1897,11 @@ namespace host
 
 		if (!open || !ShapePieces_PutBack(open, appliedBack, &why))
 		{
+			LogString("Shape Mode: put back refused: " + WhoWords() + ": " + (open ? why : std::string("no level is open")));
 			return "Shape Mode: the applied pieces were NOT put back: " + (open ? why : std::string("no level is open"));
 		}
 
+		LogString("Shape Mode: put back: " + WhoWords() + ": the level is as it was before the last Apply or Remove");
 		appliedHeld = false;
 		LevelMark_FollowAfterPutBack(appliedWasChanged, appliedSavedAt);   // the level as it was is not a change when it was none before (the same rule as the trial's)
 
@@ -1874,6 +1951,7 @@ namespace host
 			}
 
 			trialHeld = true;
+			LogString("Shape Mode: play: " + WhoWords() + ", a trial of the " + std::to_string((unsigned long long)held.result.pieces.size()) + " cut pieces (in the level for a look, taken out again after)");
 			ShowTheWorkingBytesAgain();   // the game loads the level with the trial pieces
 			playing = true;
 			playWait = 4;
@@ -1890,6 +1968,7 @@ namespace host
 			return "Shape Mode: Play: " + said;
 		}
 
+		LogString("Shape Mode: play: " + WhoWords() + ", the " + std::to_string((unsigned long long)held.pieces.size()) + " pieces the level holds");
 		return "Shape Mode: " + said;
 	}
 
