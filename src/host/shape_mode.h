@@ -47,6 +47,7 @@ namespace host
 	int32_t const kShapeModeTexturesCommand = 0x7364;    // Shape > Textures (on, or flat tints)
 	int32_t const kShapeModePiecesListCommand = 0x7365;  // Shape > Pieces...: the list of the shape's own pieces (the stack view)
 	int32_t const kShapeModePullApartCommand = 0x7366;   // Shape > Pull the pieces apart: pieces that share a place drawn side by side
+	int32_t const kShapeModePlayCommand = 0x7367;        // Shape > Play the break (P)
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
@@ -110,6 +111,13 @@ namespace host
 	void ShapeMode_LightPiece(int index);                                                         // -1: none lit
 	std::string ShapeMode_TogglePullApart();                                                      // pieces that share a place drawn side by side, or together
 	bool ShapeMode_PullApartIsOn();
+
+	// PLAY THE BREAK (P): the object breaks as the game breaks it, in its room, with its own explosion and the engine's own dynamics moving the pieces until they are gone; then the level is loaded
+	// again so everything is as it was. ShapeMode_PlayStart: the words (why not, or that it plays). ShapeMode_PlayFrame: every frame on the screen, with the frame's seconds: steps the game and says
+	// what it saw ("" when nothing is playing)
+	std::string ShapeMode_PlayStart();
+	std::string ShapeMode_PlayFrame(double seconds);
+	bool ShapeMode_Playing();
 
 	std::string ShapeMode_ToggleTextures();                                                       // Shape > Textures: on or off, the words
 	std::string ShapeMode_ToggleNewPieces();                                                      // the new pieces shown, or the shape again: the words

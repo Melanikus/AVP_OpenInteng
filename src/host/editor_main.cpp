@@ -9013,6 +9013,11 @@ void RunAction(int32_t id)
 		shapeModeWords = host::ShapeMode_TogglePullApart();
 		statusWords = shapeModeWords.c_str();
 	}
+	else if (host.shapeModeCommand == host::kShapeModePlayCommand)
+	{
+		shapeModeWords = host::ShapeMode_PlayStart();
+		statusWords = shapeModeWords.c_str();
+	}
 	else if (host.shapeModeCommand == host::kShapeModeTexturesCommand)
 	{
 		shapeModeWords = host::ShapeMode_ToggleTextures();
@@ -10275,6 +10280,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		!host::ShapeMode_OwnsKey((int)wParam))
 	{
 		keyDown[wParam & 0xFF] = false;
+		return 0;
+	}
+
+	// P plays the break (shape_mode.h): the key goes down once (not its repeats), with no menu, window or prompt open
+	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == 'P' && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
+	{
+		shapeModeWords = host::ShapeMode_PlayStart();
+		statusWords = shapeModeWords.c_str();
 		return 0;
 	}
 
@@ -19720,6 +19733,18 @@ static int MainAsItWas(int, char **)
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+		if (host::ShapeModeScreen_Is(barScreen))
+		{
+			static std::string playSaid;   // a copy: the status line never points into a temporary
+
+			playSaid = host::ShapeMode_PlayFrame(frameSeconds);   // Play the break: the game's own break stepped a frame, in its room
+
+			if (!playSaid.empty())
+			{
+				statusWords = playSaid.c_str();
+			}
+		}
+
 		host::ShapeMode_Frame(host::ShapeModeScreen_Is(barScreen));   // Shape Mode: the level hidden and the shape's triangles given, or the level shown again (shape_mode.h)
 
 		if (char const *const clockSaid = host::StarProof_ClockNews())
