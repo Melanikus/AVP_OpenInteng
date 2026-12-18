@@ -30,6 +30,7 @@
 #include <string>
 
 #include "inteng_menus.h"
+#include "shape_pieces.h"   // the slicer's settings and what it gives
 
 class File_Chunk;      // the game's chunk library
 class OpenLevelFile;   // the editor's own open of a level
@@ -40,6 +41,8 @@ namespace host
 	// The Shape menu's items: ours, after Sky Map's 0x734a to 0x7351 and the Lighting looks (docs/inteng/menu-status.json, the stand-in "Shape Mode")
 	int32_t const kShapeModeResetCommand = 0x7360;    // Shape > Reset the view
 	int32_t const kShapeModePiecesCommand = 0x7361;   // Shape > Show the pieces in place (and back to the shape)
+	int32_t const kShapeModeSliceCommand = 0x7362;    // Shape > Slice the shape...: the slicer's window (shape_mode_window.h)
+	int32_t const kShapeModeNewPiecesCommand = 0x7363;   // Shape > Show the new pieces (and back to the shape)
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
@@ -82,6 +85,15 @@ namespace host
 
 	// Every screen change (editor_main.cpp OnScreenChanged): entering keeps the level's camera, leaving gives it back and lets go of the shape
 	void ShapeMode_ScreenChanged(size_t was, size_t now, FlyCamera *camera);
+
+	// THE SLICER (step 2). The shape is made into one mesh when it is taken (model::PieceMeshFromShape: a polygon of 5 corners, or a texture list that is missing, says why it can't
+	// be cut). ShapeMode_Slice cuts it with the settings (model::SliceShape, the same numbers and seed always give the same pieces) and holds the answer: the cut lines are drawn on
+	// the shape, and the new pieces can be shown (pulled apart a little, to be seen). Nothing is written to the level: the pieces are the screen's until Apply (step 4).
+	model::SliceSettings ShapeMode_Settings();                                                    // the settings last used (the defaults before any slice)
+	bool ShapeMode_CanSlice(std::string *why);                                                    // false, with why, when no shape is held or the shape can't be made into a mesh
+	bool ShapeMode_Slice(model::SliceSettings const &settings, std::string *words);               // true: pieces made, *words says how many; false: nothing made, *words says why
+	std::string ShapeMode_SliceWords();                                                           // what the last slice said ("" when none yet)
+	std::string ShapeMode_ToggleNewPieces();                                                      // the new pieces shown, or the shape again: the words
 
 	// Shape > Reset the view / Show the pieces in place: the words for the status line
 	std::string ShapeMode_ResetView();

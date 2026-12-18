@@ -2224,6 +2224,8 @@ namespace host
 		{
 			{ "Reset the view", 0x1a0001, 0x7360, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
 			{ "Show the pieces in place", 0x1a0002, 0x7361, IntengTag::None, IntengWork::ShapeMode, -1, 9 },
+			{ "Slice the shape...", 0x1a0003, 0x7362, IntengTag::None, IntengWork::ShapeMode, -1, 1 },
+			{ "Show the new pieces", 0x1a0004, 0x7363, IntengTag::None, IntengWork::ShapeMode, -1, 9 },
 		};
 		IntengItem const kItems25_1[] =
 		{
@@ -2231,7 +2233,7 @@ namespace host
 		};
 		IntengMenu const kMenus25[] =
 		{
-			{ "Shape", kItems25_0, 2, 0 },
+			{ "Shape", kItems25_0, 4, 0 },
 			{ "Mode", kItems25_1, 1, -1 },
 		};
 

@@ -19,6 +19,8 @@
 #include "orbit_camera.h"     // the camera round a point
 #include "shape_edit.h"       // ShapeEdit_Read
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
+#include "shape_slicer.h"     // model::PieceMeshFromShape, model::SliceShape
+#include "world_overlay.h"     // the cut lines
 #include "strategy_lookup.h"  // FindObjectStrategy
 #include "uv_edit.h"          // UvEdit_ReadAllPolygons
 #include "uv_model.h"         // model::PolygonUv
@@ -51,13 +53,25 @@ namespace host
 			std::string breaks;                      // whether the game would break the object, in words
 			std::vector<LevelViewTriangle> shapeTriangles;
 			std::vector<LevelViewTriangle> pieceTriangles;
-			bool showPieces = false;
+			enum class Showing { Shape, OwnPieces, NewPieces };
+			Showing showing = Showing::Shape;
 			OrbitCameraState orbit;
+			// the slicer (step 2)
+			model::PieceMesh mesh;                   // the shape as the slicer takes it
+			bool meshOk = false;
+			std::string meshWhy;                     // why the shape is not a mesh the slicer takes, in words
+			model::SliceSettings settings;
+			model::SliceResult result;
+			bool sliced = false;                     // result holds pieces
+			std::string sliceWords;
+			std::vector<LevelViewTriangle> newPieceTriangles;
+			std::vector<TrackLine> cutLines;         // result's cut lines in the drawing's units
 		};
 
 		Held held;
 		bool fromPlacement = false;
 		bool hidden = false;          // the level is hidden for the screen now
+		bool linesSent = false;       // the cut lines are with the overlay now
 		bool cameraKept = false;
 		FlyCamera cameraBefore = { 0, 0, 0, 0, 0, 0 };
 
@@ -85,7 +99,7 @@ namespace host
 
 		// A polygon made into triangles (a fan from its first corner), each shaded by how its face turns to a light high on the left and ahead, both sides lit alike (the shape is
 		// looked at from anywhere). place: where the shape's own space starts in the shape's units (a piece's FRAGLOCN; 0 for the shape).
-		void AddPolygon(model::ShapeModel const &shape, model::ShapePolygon const &polygon, int32_t const place[3], Held const &about, uint8_t const tint[3], std::vector<LevelViewTriangle> *out)
+		void AddPolygon(std::vector<model::ShapePoint> const &points, model::ShapePolygon const &polygon, int32_t const place[3], Held const &about, uint8_t const tint[3], std::vector<LevelViewTriangle> *out)
 		{
 			if (polygon.cornerCount < 3 || polygon.cornerCount > 5)
 			{
@@ -98,12 +112,12 @@ namespace host
 			{
 				int32_t const number = polygon.corners[c];
 
-				if (number < 0 || (size_t)number >= shape.points.size())
+				if (number < 0 || (size_t)number >= points.size())
 				{
 					return;   // a corner that is no point (ReadShapeModel refuses these: this only holds the line)
 				}
 
-				model::ShapePoint const &point = shape.points[(size_t)number];
+				model::ShapePoint const &point = points[(size_t)number];
 
 				corner[c][0] = ((double)point.x + (double)place[0] - about.centre[0]) * about.scale;
 				corner[c][1] = ((double)point.y + (double)place[1] - about.centre[1]) * about.scale;
@@ -159,7 +173,7 @@ namespace host
 				bool const textured = p < what->uvs.size() ? what->uvs[p].textured : model::EngineTypeIsTextured(polygon.engineType);
 				uint8_t const *const tint = textured ? kPictureTints[(size_t)(model::PolygonPictureNumber(polygon.colour) & 0x7fff) % 6] : kPlain;
 
-				AddPolygon(what->shape, polygon, none, *what, tint, &what->shapeTriangles);
+				AddPolygon(what->shape.points, polygon, none, *what, tint, &what->shapeTriangles);
 			}
 
 			for (size_t k = 0; k < what->pieces.size(); k++)
@@ -168,8 +182,81 @@ namespace host
 
 				for (model::ShapePolygon const &polygon : piece.shape.polygons)
 				{
-					AddPolygon(piece.shape, polygon, piece.place, *what, kPieceTints[k % 8], &what->pieceTriangles);
+					AddPolygon(piece.shape.points, polygon, piece.place, *what, kPieceTints[k % 8], &what->pieceTriangles);
 				}
+			}
+		}
+
+		// How far the new pieces are pulled apart to be seen, as a part of their distance from the shape's middle
+		double const kPullApart = 0.35;
+
+		// The slicer's pieces as triangles: each in its own colour, pulled apart a little from the shape's middle (their places, FRAGLOCN, stay as the slicer gave them), a cap (a face
+		// the cut made) lighter, so a cut can be told from the shape's own faces
+		void MakeNewPieceTriangles(Held *what)
+		{
+			what->newPieceTriangles.clear();
+
+			for (size_t k = 0; k < what->result.pieces.size(); k++)
+			{
+				model::ShapePiece const &piece = what->result.pieces[k];
+				std::vector<model::ShapePoint> points(piece.mesh.points.size());
+
+				for (size_t p = 0; p < points.size(); p++)
+				{
+					points[p].x = piece.mesh.points[p].x;
+					points[p].y = piece.mesh.points[p].y;
+					points[p].z = piece.mesh.points[p].z;
+				}
+
+				int32_t const here[3] = { piece.place.x, piece.place.y, piece.place.z };
+				int32_t place[3];
+
+				for (int axis = 0; axis < 3; axis++)
+				{
+					place[axis] = RoundedTo((double)here[axis] + ((double)here[axis] - what->centre[axis]) * kPullApart);
+				}
+
+				uint8_t tint[3], light[3];
+
+				for (int axis = 0; axis < 3; axis++)
+				{
+					tint[axis] = kPieceTints[k % 8][axis];
+					light[axis] = (uint8_t)((tint[axis] + 255 * 2) / 3);
+				}
+
+				for (model::PiecePolygon const &polygon : piece.mesh.polygons)
+				{
+					model::ShapePolygon shaped = {};
+
+					shaped.cornerCount = polygon.cornerCount;
+
+					for (int c = 0; c < polygon.cornerCount && c < 4; c++)
+					{
+						shaped.corners[c] = polygon.corners[c].point;
+					}
+
+					AddPolygon(points, shaped, place, *what, polygon.fromCut ? light : tint, &what->newPieceTriangles);
+				}
+			}
+		}
+
+		// The cut lines in the drawing's units, as the shape is drawn
+		void MakeCutLines(Held *what)
+		{
+			what->cutLines.clear();
+
+			for (model::CutLine const &line : what->result.cutLines)
+			{
+				TrackLine out;
+
+				out.from[0] = RoundedTo(((double)line.a.x - what->centre[0]) * what->scale);
+				out.from[1] = RoundedTo(((double)line.a.y - what->centre[1]) * what->scale);
+				out.from[2] = RoundedTo(((double)line.a.z - what->centre[2]) * what->scale);
+				out.to[0] = RoundedTo(((double)line.b.x - what->centre[0]) * what->scale);
+				out.to[1] = RoundedTo(((double)line.b.y - what->centre[1]) * what->scale);
+				out.to[2] = RoundedTo(((double)line.b.z - what->centre[2]) * what->scale);
+				out.colour = 0xFFFFE23Au;   // a yellow nothing else on this screen is
+				what->cutLines.push_back(out);
 			}
 		}
 
@@ -449,8 +536,31 @@ namespace host
 		ReadPieces(level, store, id, &next);
 		next.breaks = BreaksWords(level, id);
 		MakeTriangles(&next);
+
+		// the shape as the slicer takes it: its texture lists put in the order their numbers give them (each from a polygon that uses it)
+		{
+			std::vector<model::UvList> lists;
+
+			for (model::PolygonUv const &polygon : next.uvs)
+			{
+				if (polygon.textured && polygon.uvListNumber >= 0 && polygon.uvListNumber < 65536)
+				{
+					if ((size_t)polygon.uvListNumber >= lists.size())
+					{
+						model::UvList empty = {};
+
+						lists.resize((size_t)polygon.uvListNumber + 1, empty);
+					}
+
+					lists[(size_t)polygon.uvListNumber] = polygon.uv;
+				}
+			}
+
+			next.meshOk = model::PieceMeshFromShape(next.shape, lists, &next.mesh, &next.meshWhy);
+		}
+
 		next.has = true;
-		next.showPieces = false;
+		next.showing = Held::Showing::Shape;
 		FreshOrbit(&next);
 
 		held = next;
@@ -479,7 +589,7 @@ namespace host
 		if (!held.pieces.empty())
 		{
 			words += "; " + std::to_string((unsigned long long)held.pieces.size()) + " pieces of its own";
-			words += held.showPieces ? " (shown)" : " (Shape menu shows them)";
+			words += held.showing == Held::Showing::OwnPieces ? " (shown)" : " (Shape menu shows them)";
 		}
 		else
 		{
@@ -503,7 +613,9 @@ namespace host
 
 		return "shape polygons=" + std::to_string((unsigned long long)held.shape.polygons.size()) + " triangles=" + std::to_string((unsigned long long)held.shapeTriangles.size()) +
 			" pieces=" + std::to_string((unsigned long long)held.pieces.size()) + " piecetriangles=" + std::to_string((unsigned long long)held.pieceTriangles.size()) +
-			" showing=" + (held.showPieces ? "pieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users);
+			" showing=" + (held.showing == Held::Showing::OwnPieces ? "pieces" : held.showing == Held::Showing::NewPieces ? "newpieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users) +
+			" meshok=" + (held.meshOk ? "1" : "0") + " sliced=" + std::to_string((unsigned long long)(held.sliced ? held.result.pieces.size() : 0)) + " cutlines=" + std::to_string((unsigned long long)held.cutLines.size()) +
+			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
 
 	void ShapeMode_SetFromPlacement(bool value)
@@ -561,8 +673,126 @@ namespace host
 			return "Shape Mode: this shape has no pieces of its own to show" + (held.pieceNote.empty() ? std::string() : "; " + held.pieceNote);
 		}
 
-		held.showPieces = !held.showPieces;
+		held.showing = held.showing == Held::Showing::OwnPieces ? Held::Showing::Shape : Held::Showing::OwnPieces;
 		return ShapeMode_Words();
+	}
+
+	model::SliceSettings ShapeMode_Settings()
+	{
+		return held.settings;
+	}
+
+	bool ShapeMode_CanSlice(std::string *why)
+	{
+		std::string never;
+
+		if (!why)
+		{
+			why = &never;
+		}
+
+		if (!held.has)
+		{
+			*why = "no shape is taken: in Object Placement, select a placed object and right-click, Shape Mode (AvPx)";
+			return false;
+		}
+
+		if (!held.meshOk)
+		{
+			*why = "this shape can't be cut: " + held.meshWhy;
+			return false;
+		}
+
+		return true;
+	}
+
+	bool ShapeMode_Slice(model::SliceSettings const &settings, std::string *words)
+	{
+		std::string never;
+
+		if (!words)
+		{
+			words = &never;
+		}
+
+		std::string why;
+
+		if (!ShapeMode_CanSlice(&why))
+		{
+			*words = "Shape Mode: " + why;
+			held.sliceWords = *words;
+			return false;
+		}
+
+		if (settings.pieces < 2 || settings.pieces > model::kMostPieces || settings.offCentre < 0 || settings.offCentre > 90 || settings.thinnest < 1)
+		{
+			*words = "Shape Mode: nothing cut: pieces are 2 to " + std::to_string((long long)model::kMostPieces) + ", off centre 0 to 90 percent, thinnest 1 mm or more" + std::string(held.sliced ? " (the earlier cut stays)" : "");
+			held.sliceWords = *words;
+			return false;
+		}
+
+		model::SliceResult made = model::SliceShape(held.mesh, settings);
+
+		held.settings = settings;
+
+		if (!made.refused.empty() || made.pieces.empty())
+		{
+			// a refusal gives no pieces: what was shown before is let go, so the screen never shows pieces that are not the settings'
+			held.result = model::SliceResult();
+			held.sliced = false;
+			held.newPieceTriangles.clear();
+			held.cutLines.clear();
+			if (held.showing == Held::Showing::NewPieces)
+			{
+				held.showing = Held::Showing::Shape;
+			}
+
+			*words = "Shape Mode: nothing cut: " + (made.refused.empty() ? std::string("the slicer gave no pieces") : made.refused);
+			held.sliceWords = *words;
+			return false;
+		}
+
+		held.result = made;
+		held.sliced = true;
+		MakeNewPieceTriangles(&held);
+		MakeCutLines(&held);
+
+		*words = "Shape Mode: " + std::to_string((unsigned long long)made.pieces.size()) + " pieces, seed " + std::to_string((unsigned long long)settings.seed) + ", " + std::to_string((unsigned long long)made.cutLines.size()) +
+			" cut lines (yellow on the shape)";
+
+		if (made.openShell)
+		{
+			*words += "; the shape has an open edge, so the cuts are not closed with caps";
+		}
+		else if (settings.closeCuts)
+		{
+			*words += "; each cap takes the picture of the face it was cut from, at that face's size";
+		}
+
+		held.sliceWords = *words;
+		return true;
+	}
+
+	std::string ShapeMode_SliceWords()
+	{
+		return held.sliceWords;
+	}
+
+	std::string ShapeMode_ToggleNewPieces()
+	{
+		if (!held.has)
+		{
+			return ShapeMode_Words();
+		}
+
+		if (!held.sliced)
+		{
+			return "Shape Mode: no new pieces yet: Shape > Slice the shape... makes them";
+		}
+
+		held.showing = held.showing == Held::Showing::NewPieces ? Held::Showing::Shape : Held::Showing::NewPieces;
+
+		return held.showing == Held::Showing::NewPieces ? "Shape Mode: the " + std::to_string((unsigned long long)held.result.pieces.size()) + " new pieces, pulled apart a little to be seen (Shape > Show the new pieces goes back)" : ShapeMode_Words();
 	}
 
 	bool ShapeMode_CameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096)
@@ -602,6 +832,12 @@ namespace host
 				hidden = false;
 			}
 
+			if (linesSent)
+			{
+				WorldOverlay_Lines(nullptr, 0);
+				linesSent = false;
+			}
+
 			return;
 		}
 
@@ -615,8 +851,23 @@ namespace host
 			return;
 		}
 
-		std::vector<LevelViewTriangle> const &shown = held.showPieces ? held.pieceTriangles : held.shapeTriangles;
+		std::vector<LevelViewTriangle> const &shown = held.showing == Held::Showing::OwnPieces ? held.pieceTriangles :
+			held.showing == Held::Showing::NewPieces ? held.newPieceTriangles : held.shapeTriangles;
 
 		LevelView_WorldTriangles(shown.data(), shown.size());
+
+		// the cut lines of the last slice, on the shape (not on the pieces: they are cut there already)
+		bool const lines = held.sliced && held.showing == Held::Showing::Shape && !held.cutLines.empty();
+
+		if (lines)
+		{
+			WorldOverlay_Lines(held.cutLines.data(), held.cutLines.size());
+			linesSent = true;
+		}
+		else if (linesSent)
+		{
+			WorldOverlay_Lines(nullptr, 0);
+			linesSent = false;
+		}
 	}
 }
