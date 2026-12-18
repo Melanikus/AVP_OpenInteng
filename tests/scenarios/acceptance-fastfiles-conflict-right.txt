@@ -28,21 +28,37 @@ click-button Ok
 wait 1500
 state
 expect-dialog Fast Files: FastTest\a.RIM is there twice
-expect-field-has dialogrows 1 Use left
-expect-field-has dialogrows 2 Use right
-expect-field-has dialogrows 3 Rename
-expect-field-has dialogrows 4 Overwrite
+expect-field-has dialogbuttons Use_left
+expect-field-has dialogbuttons Use_right
+expect-field-has dialogbuttons Rename
+expect-field-has dialogbuttons Overwrite
+expect-field-has dialogbuttons Cancel
+expect-field-has dialogpictures picture
+expect-field dialogpast none
+expect-field-has dialoglabels LEFT:
+expect-field-has dialoglabels RIGHT:
+expect-field-has dialoglabels bytes, 128 x 128
 picture 2
-click-choice 2 Use right
+expect-colour picture 220 180 230 230 ff0000 0.99
+expect-colour picture 556 180 230 230 00ff00 0.99
+click-button Use_right
 wait 1500
 state
 expect-dialog Fast Files: FastTest\b.RIM is there twice
-expect-field-has dialogrows 1 Use left
-expect-field-has dialogrows 2 Use right
-expect-field-has dialogrows 3 Rename
-expect-field-has dialogrows 4 Overwrite
+expect-field-has dialogbuttons Use_left
+expect-field-has dialogbuttons Use_right
+expect-field-has dialogbuttons Rename
+expect-field-has dialogbuttons Overwrite
+expect-field-has dialogbuttons Cancel
+expect-field-has dialogpictures picture
+expect-field dialogpast none
+expect-field-has dialoglabels LEFT:
+expect-field-has dialoglabels RIGHT:
+expect-field-has dialoglabels bytes, 128 x 128
 picture 3
-click-choice 2 Use right
+expect-colour picture 220 188 230 230 0000ff 0.99
+expect-colour picture 556 188 230 230 ffff00 0.99
+click-button Use_right
 wait 1500
 state
 expect-dialog Fast Files

@@ -44,6 +44,19 @@ namespace host
 		uint32_t const kDialogOffInside = 0xFF404040u;
 		uint32_t const kDialogOffWords = 0xFF909090u;
 
+		// words of more than one line, on one (a new line would break the state line)
+		std::string OneLine(std::string const &words)
+		{
+			std::string one = words;
+
+			for (char &c : one)
+			{
+				c = c == '\n' ? ' ' : c;
+			}
+
+			return one;
+		}
+
 		std::string Word(std::string const &label, DialogRect const &r)
 		{
 			std::string word;
@@ -615,7 +628,31 @@ namespace host
 						}
 						else if (!w.text.empty())
 						{
-							text(w.text, w.box.x + 6, w.box.y + w.box.height / 2 - fontHeight / 2);
+							// the words (more than one line when they have \n in them) centred down the box
+							int32_t lines = 1;
+
+							for (char c : w.text)
+							{
+								lines += c == '\n' ? 1 : 0;
+							}
+
+							int32_t lineY = w.box.y + w.box.height / 2 - (lines * fontHeight) / 2;
+							size_t lineAt = 0;
+
+							while (lineAt <= w.text.size())
+							{
+								size_t const newline = w.text.find('\n', lineAt);
+
+								text(w.text.substr(lineAt, newline == std::string::npos ? std::string::npos : newline - lineAt), w.box.x + 6, lineY);
+								lineY += fontHeight;
+
+								if (newline == std::string::npos)
+								{
+									break;
+								}
+
+								lineAt = newline + 1;
+							}
 						}
 					}
 					else if (w.type == DialogWidgetType::Tab)
@@ -919,8 +956,8 @@ namespace host
 					}
 					else if (w.type == DialogWidgetType::Picture)
 					{
-						// a picture: "picture" (or "none") at its box, so a scene can see it is there and where it is drawn
-						s.pictures += (s.pictures.empty() ? "" : "|") + Word(std::string(w.picture >= 0 ? "picture" : "none"), w.box);
+						// a picture: "picture" at its box, or "none: <why>" when there is none to show, so a scene can see it is there, where it is drawn and why not
+						s.pictures += (s.pictures.empty() ? "" : "|") + Word(w.picture >= 0 ? std::string("picture") : "none: " + OneLine(w.text), w.box);
 					}
 					else if (w.type == DialogWidgetType::Tab)
 					{
