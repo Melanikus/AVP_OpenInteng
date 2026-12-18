@@ -52,9 +52,15 @@ picture 5
 expect-field-has shapemode play=off
 # the trial is out of the level again, and the view as it was
 expect-field-same levelchanged
+# the cut pieces are not applied: leaving asks, and Leave out goes on (acceptance-shapemode-unapplied)
 click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+click-button Leave_out
 wait 1500
 state
 expect-screen Object Placement
 expect-field inplay yes
 expect-field-same levelchanged
+expect-log-lines 1 a trial of the

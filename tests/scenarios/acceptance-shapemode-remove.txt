@@ -66,3 +66,6 @@ wait 3000
 state
 expect-field-has shapemode pieces=19
 expect-field-same levelchanged
+# the editor's log holds one line for the Remove and one for the way back
+expect-log-lines 1 Shape Mode: remove: shape
+expect-log-lines 1 Shape Mode: put back: shape

@@ -9,6 +9,8 @@
 
 #pragma once
 
+#include <functional>
+
 namespace host
 {
 	// Opens the window (says on the status line why not when no shape is taken, or the shape can't be cut)
@@ -22,4 +24,16 @@ namespace host
 
 	// Shape > Remove the pieces...: the question (what the shape holds, which objects use it, what the game then does), and on Remove the pieces taken out of the level
 	void ShapeModeWindow_OpenRemove();
+
+	// CUT PIECES NOT APPLIED: the question asked before Shape Mode is left or the editor is closed with cut pieces (or hand edits of the shape's own) that are not in the level. In plain words: what is not in the
+	// level, what Apply would do (the Apply question's own words, which say what it replaces and which objects it reaches), and the three answers: Apply (puts them in, then goes on), Leave out (throws them away
+	// and goes on) and Go back (stays). Nothing is applied without the mapper's yes. then(true): go on with what was asked (after an Apply that worked, or a Leave out); then(false): stay (Go back, Esc, or an Apply
+	// that was refused). When nothing is unapplied then(true) is called at once and no window is made. Each answer is one line in the editor's log.
+	enum class ShapeModeWhen
+	{
+		LeavingShapeMode,
+		ClosingTheEditor,
+	};
+
+	void ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then);
 }
