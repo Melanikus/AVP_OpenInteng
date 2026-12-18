@@ -14218,6 +14218,8 @@ void KeepTheShownLocationsInPlay()
 // Without the setting the field is not added: it looks every placed object up in the view each frame.
 static bool viewObjectsProbe = false;
 
+static std::string BadGuyBlocksWords(OpenLevelFile *open);   // the harness's viewbadguys field (below, where the generators' IDs are)
+
 static void SayTheViewsPlacedObjects()
 {
 	OpenLevelFile *const open = viewObjectsProbe ? LevelObjects_OpenForEdit() : nullptr;
@@ -14258,6 +14260,7 @@ static void SayTheViewsPlacedObjects()
 
 	StateLine_Add("viewobjects", "placed " + std::to_string((unsigned long long)placed.size()) + " noblock " + std::to_string((unsigned long long)noBlock) + " elsewhere " +
 		std::to_string((unsigned long long)elsewhere) + list);
+	StateLine_Add("viewbadguys", BadGuyBlocksWords(open));
 }
 
 // A location put on the object (Next, Prev, Delete Current, Change shown location): in the level, then in the view (see above). acceptance-object-altloc-delete-,
@@ -16038,6 +16041,45 @@ static void GeneratorIdsRefresh(OpenLevelFile *open)
 
 	generatorIdsOpen = open;
 	generatorIdsFor = open->Generation();
+}
+
+// THE VIEW'S BAD GUYS, for the harness only (with viewobjects, ViewObjectsProbe=1; OI #172): each bad guy of the level and the game's block for it in the view (its model, found by the game's own ID,
+// as a placed object's is), "bad <n> withblock <n>", then "|<name> behaviour <n> at <x> <y> <z>" (its strategy's behaviour type: 4 an Alien, 7 a Predator, 19 a sentry gun) or "|<name> none" for each. A bad guy made or changed in the sitting has its block only once the
+// view has loaded the working bytes (PutTheNewObjectInPlay).
+static std::string BadGuyBlocksWords(OpenLevelFile *open)
+{
+	std::vector<host::SpecialObject> all;
+	std::string list;
+	size_t bad = 0, withBlock = 0;
+
+	if (host::SpecialObjects_Read(open, &all) != host::SpecialResult::Done)
+	{
+		return "unread";
+	}
+
+	GeneratorIdsRefresh(open);
+
+	for (host::SpecialObject const &one : all)
+	{
+		if (one.kind != host::SpecialKind::BadGuy)
+		{
+			continue;
+		}
+
+		int32_t at[3] = { 0, 0, 0 };
+		auto const found = generatorIdsByName.find(one.name);
+		bool const haveBlock = found != generatorIdsByName.end() && LevelView_ObjectBlockAt(found->second.data(), at);
+
+		bad++;
+		withBlock += haveBlock ? 1 : 0;
+
+		if (list.size() < 6000)
+		{
+			list += "|" + one.name + (haveBlock ? " behaviour " + std::to_string(LevelView_ObjectBlockBehaviour(found->second.data())) + " at " + std::to_string(at[0]) + " " + std::to_string(at[1]) + " " + std::to_string(at[2]) : std::string(" none"));
+		}
+	}
+
+	return "bad " + std::to_string((unsigned long long)bad) + " withblock " + std::to_string((unsigned long long)withBlock) + list;
 }
 
 // The special objects as boxes in the world (R_SetEditorWorldLines, depth-tested): the twelve edges of a cube round each place, 300 mm (the current one 500 mm), in the kind's colour. The nearest 120 that the view
