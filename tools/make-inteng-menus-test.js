@@ -61,7 +61,7 @@ const menus = tool.readMenus(goodBytes, tool.kMenusSha256);
 const built = tool.readBuilt(builtBytes, tool.kBuiltSha256);
 const screens = tool.build(menus, tool.readStatus(statusBytes, menus), built);
 
-check(menus.tables.length === 16 && screens.length === 25, 'its 16 tables make 16 screens, and the status file adds 9 stand-ins');
+check(menus.tables.length === 16 && screens.length === 26, 'its 16 tables make 16 screens, and the status file adds 10 stand-ins');
 
 // WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" (ours, alien_auto_waypoint.h) ENDS WITH "ALL STOCK MAPS" (the owner's wishlist item 5, 2026-11-22; Drake): after
 // Environment and Modules, its command 0x7338 (all_stock_maps_ui.h), handed to the Waypoint screen's commands as the other two are
@@ -81,8 +81,8 @@ check(video && video.name === 'Video' && video.table === '' && video.menus.lengt
 	video.menus[0].items[0].name === 'Browse...' && video.menus[0].items[0].work === 'videobrowse' && video.menus[1].title === 'Mode' && video.menus[1].items.length === 1 &&
 	video.menus[1].items[0].name === 'Exit' && video.menus[1].items[0].work === 'exitmode', 'the 8th stand-in, screen 23, is Video: Load > Browse... and Mode > Exit, nothing else');
 check(screens.slice(16, 23).map((s) => s.name).join('|') === 'Waypoint|Path|Hierarchy|Strategy Data|Acoustic|Flag View|Texture Map', 'the 7 stand-ins before it keep their places (16 to 22)');
-check(hubMode && hubMode.items.length === 13 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
-	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy, and Sky Map (below)");
+check(hubMode && hubMode.items.length === 14 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
+	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy, and Sky Map and Shape Mode (below)");
 
 // THE 9TH STAND-IN IS SKY MAP (2026-12-08, his words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set
 // AvPx atmospheres there"; sky_map_screen.h): last, so screens 0-23 keep
