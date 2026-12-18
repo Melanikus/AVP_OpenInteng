@@ -41,4 +41,7 @@ click-button Ok
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} vid10 integrity 250 target_request 1 num_point_effects 1 effect.0.point 0 effect.0.targets 0
+# OI #159: the point effect the scene makes has no targets, and Strategy Data's Save (the repair pass, as inteng's own: FUN_005354a0) deletes an effect with no targets, so the saved copy has
+# no effect: num_point_effects reads 0 and effect.0 is not there.
+# On Stat101 the same Save also changes minhard (an enemy, its death target and request reset) and todoor (a multi-switch, a dead entry taken out, 64 -> 52 bytes): listed with "also".
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} vid10 integrity 250 target_request 1 num_point_effects 0 also minhard also todoor
