@@ -25,6 +25,7 @@
 #include "TextureManager.h"
 #include "renderer.h"
 #include "pvisible.h"
+#include "fast_random.h"   // FastRandom_StartFrom: Play the break starts the game's random numbers from a seed
 #include "kzsort.h"
 #include "extents.h"
 
@@ -3806,6 +3807,236 @@ void LevelView_GravityStep()
 	{
 		RunDynamicsOn(IsGravityChosen, nullptr);
 	}
+}
+
+// ---- PLAY THE BREAK (level_view.h; Shape Mode step 3) ----
+extern DAMAGE_PROFILE certainDeath;                                                      // equipment.cpp: more damage than anything can take
+extern int GlobalFrameCounter;                                                           // game.cpp: the game's frame count (an explosion timer notes the frame it started in)
+extern void CauseDamageToObject(STRATEGYBLOCK *sbPtr, DAMAGE_PROFILE *damage, int multiple, VECTORCH *incoming);   // weapons.cpp
+extern int NumActiveStBlocks;
+
+namespace
+{
+	struct BreakState
+	{
+		bool on = false;
+		STRATEGYBLOCK *parent = nullptr;
+		std::vector<STRATEGYBLOCK *> before;   // every strategy block the level had when the break began
+		int frames = 0;
+		int seenPieces = 0;
+		int explosionFrames = 0;
+		bool parentGone = false;
+	};
+
+	BreakState breaking;
+
+	bool WasThere(STRATEGYBLOCK const *sb)
+	{
+		return std::find(breaking.before.begin(), breaking.before.end(), sb) != breaking.before.end();
+	}
+
+	// the blocks the break runs: the object, the pieces and everything else made since it began (a block of the level's own is held still)
+	bool BreakRuns(STRATEGYBLOCK const *sb)
+	{
+		return sb && (sb == breaking.parent || sb->I_SBtype == I_BehaviourFragment || !WasThere(sb));
+	}
+
+	bool BreakMoves(STRATEGYBLOCK const *sb, void const *)
+	{
+		return BreakRuns(sb);
+	}
+
+	int PiecesInPlay()
+	{
+		int pieces = 0;
+
+		for (int i = 0; i < NumActiveStBlocks; i++)
+		{
+			if (ActiveStBlockList[i] && ActiveStBlockList[i]->I_SBtype == I_BehaviourFragment)
+			{
+				pieces++;
+			}
+		}
+
+		return pieces;
+	}
+}
+
+void LevelView_BlockCounts(int *blocks, int *strategyBlocks, int *mostBlocks, int *mostStrategyBlocks)
+{
+	if (blocks) { *blocks = NumActiveBlocks; }
+	if (strategyBlocks) { *strategyBlocks = NumActiveStBlocks; }
+	if (mostBlocks) { *mostBlocks = (int)maxobjects - 5; }
+	if (mostStrategyBlocks) { *mostStrategyBlocks = (int)maxstblocks - 5; }
+}
+
+bool LevelView_BreakOn()
+{
+	return breaking.on;
+}
+
+bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
+{
+	std::string never;
+
+	why = why ? why : &never;
+	breaking = BreakState();
+
+	if (!DynamicsCanRun())
+	{
+		*why = "the game's dynamics can't run here (no level in play)";
+		return false;
+	}
+
+	STRATEGYBLOCK *const sb = StrategyBlockOf(id);
+
+	if (!sb)
+	{
+		*why = "the game holds no strategy block for this object, so nothing of it breaks (an object with no strategy is scenery here)";
+		return false;
+	}
+
+	if (sb->I_SBtype != I_BehaviourInanimateObject)
+	{
+		*why = "this object is not one of the game's inanimate objects (its behaviour is another kind): Play knows only those";
+		return false;
+	}
+
+	if (!sb->DynPtr || !sb->SBdptr || sb->shapeIndex < 0 || !mainshapelist[sb->shapeIndex])
+	{
+		*why = "the game made no dynamics or display block for this object";
+		return false;
+	}
+
+	if (!mainshapelist[sb->shapeIndex]->sh_fragdesc)
+	{
+		*why = "the game holds no pieces for this shape (no SHPFRAGS of its own and no fragment type)";
+		return false;
+	}
+
+	if (sb->DynPtr->Mass <= 0)
+	{
+		*why = "the object's mass is 0, which the game divides by when it throws the pieces";
+		return false;
+	}
+
+	// ROOM: MakeFragments makes nothing, without a word, when the game holds more than maxobjects - 5 display blocks or maxstblocks - 5 strategy blocks. The editor holds the whole level, where the
+	// game holds only what is near the player, so the room is counted here first and said, in the editor's words, never as the game's own limit
+	if (NumActiveBlocks > (int)maxobjects - 5 || NumActiveStBlocks > (int)maxstblocks - 5)
+	{
+		char words[220];
+
+		_snprintf_s(words, sizeof(words), _TRUNCATE, "the editor holds this whole level in play (%d display blocks, %d strategy blocks) and the break needs room for its pieces (more than %d and %d leave none): the game itself holds only what is near", NumActiveBlocks, NumActiveStBlocks, (int)maxobjects - 5, (int)maxstblocks - 5);
+		*why = words;
+		return false;
+	}
+
+	breaking.parent = sb;
+
+	for (int i = 0; i < NumActiveStBlocks; i++)
+	{
+		if (ActiveStBlockList[i])
+		{
+			breaking.before.push_back(ActiveStBlockList[i]);
+		}
+	}
+
+	// the engine starts from where the view draws the object, as Gravity does
+	sb->DynPtr->Position = sb->SBdptr->ObWorld;
+	sb->DynPtr->PrevPosition = sb->SBdptr->ObWorld;
+	sb->DynPtr->OrientMat = sb->SBdptr->ObMat;
+	sb->DynPtr->PrevOrientMat = sb->SBdptr->ObMat;
+
+	FastRandom_StartFrom(seed);
+	CauseDamageToObject(sb, &certainDeath, ONE_FIXED, nullptr);   // the game's own way: its explosion timer, its explosion, its pieces
+
+	breaking.on = true;
+	return true;
+}
+
+bool LevelView_BreakStep(int frameTime, std::string *words)
+{
+	std::string never;
+
+	words = words ? words : &never;
+
+	if (!breaking.on || !DynamicsCanRun())
+	{
+		*words = "not playing";
+		return false;
+	}
+
+	extern int NormalFrameTime;
+
+	int const kept = NormalFrameTime;
+
+	NormalFrameTime = frameTime < 1 ? 1 : (frameTime > 16384 ? 16384 : frameTime);   // the game's own cap
+	GlobalFrameCounter++;
+	breaking.frames++;
+
+	// the behaviours of what the break runs, in the game's order (game.cpp: ObjectBehaviours, RemoveDestroyedStrategyBlocks, ObjectDynamics). The list may grow as a block makes others: by number
+	for (int i = 0; i < NumActiveStBlocks; i++)
+	{
+		STRATEGYBLOCK *const sb = ActiveStBlockList[i];
+
+		if (sb && BreakRuns(sb))
+		{
+			ExecuteBehaviour(sb);
+		}
+	}
+
+	RemoveDestroyedStrategyBlocks();
+
+	bool parentThere = false;
+
+	for (int i = 0; i < NumActiveStBlocks; i++)
+	{
+		parentThere = parentThere || ActiveStBlockList[i] == breaking.parent;
+	}
+
+	breaking.parentGone = !parentThere;
+
+	if (parentThere || PiecesInPlay() > 0)
+	{
+		RunDynamicsOn(BreakMoves, nullptr);
+	}
+
+	NormalFrameTime = kept;
+
+	int const pieces = PiecesInPlay();
+
+	breaking.seenPieces = pieces > breaking.seenPieces ? pieces : breaking.seenPieces;
+
+	char said[200];
+
+	_snprintf_s(said, sizeof(said), _TRUNCATE, "frame %d: %s, %d pieces in the air (most %d)", breaking.frames, parentThere ? "the object stands" : "the object is gone", pieces, breaking.seenPieces);
+	*words = said;
+
+	// it ends when the object is gone and its pieces are all gone; or when nothing came of it in a few frames (an object that does not break); or after a minute
+	if (!parentThere && pieces == 0 && breaking.frames > 3)
+	{
+		*words = breaking.seenPieces > 0 ? "the pieces are gone" : "the object is gone and the game threw no piece (no room, or a break that makes none)";
+		return false;
+	}
+
+	if (parentThere && breaking.frames > 120 && breaking.seenPieces == 0)
+	{
+		*words = "the game did not break the object (it holds, as an object it will not destroy does)";
+		return false;
+	}
+
+	if (breaking.frames > 1500)
+	{
+		*words = "stopped after a minute";
+		return false;
+	}
+
+	return true;
+}
+
+void LevelView_BreakStop()
+{
+	breaking = BreakState();
 }
 
 void LevelView_GravityMoved(std::vector<LevelViewMovedObject> *moved)

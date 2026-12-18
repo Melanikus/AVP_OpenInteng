@@ -639,6 +639,22 @@ void ViewKey_AfterSave(OpenLevelFile *open, double msBefore)
 		std::string("view: the level as saved couldn't be keyed: the next screen change loads the view whole"));
 }
 
+// The view loaded again from what the editor holds even when nothing was edited since it loaded, which ShowTheWorkingBytes leaves alone ("the view keeps the level it has"): for Shape Mode's
+// Play, which changes the game's own state (the object it breaks and what its explosion hurt are gone from it) and must give it back. It does nothing a plain reload would not refuse (no game
+// folder, the chooser, the Hierarchy view, ...): the caller asks LevelView_ObjectBlockAt whether the object is back.
+void ShowTheWorkingBytesAgain()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (open && viewChanges != ~0u)
+	{
+		viewChanges = open->Changes() + 1;   // the view reads as loaded from another state of the level, so the reload is made
+		viewWantsEveryObject = true;         // and the sky-only shortcut (the level whole as the view holds it) is not taken: the level is loaded whole
+	}
+
+	ShowTheWorkingBytes();
+}
+
 void ShowTheWorkingBytes()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();

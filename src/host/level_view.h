@@ -443,6 +443,21 @@ void LevelView_OrbitOf(const int32_t blockPlace[3], const int32_t blockMatrix[9]
 // chosen ones move, by the game's own gravity, collisions and relocation.
 // Gravity on: every placed inanimate object of type 1 (furniture), 2 (weapon), 3 (ammo), 4 (health), 5 (armour) or 15 (field charge) (inteng's FUN_004e3e30 by the object's +0x44) is chosen:
 // its GravityOn set, its IsStatic cleared; off: both put back, the objects left where the engine took them. False when no level is open or the game has no player block to run with.
+// PLAY THE BREAK (Shape Mode, step 3; the proof's brief of 2026-12-18, section 6; the game's own code, no physics of ours: this level view's old rule, THE ENGINE'S OWN DYNAMICS above). The object with this 8-byte ID is
+// destroyed the way the game destroys it: CauseDamageToObject with certain death, so its explosion flags ask for the explosion timer, the explosion and its damage, then MakeFragments' pieces,
+// the object's strategy block destroyed after. Each frame LevelView_BreakStep runs the behaviours of the parent and of every block made since (the pieces' OneShotBehaveFun, the explosion's),
+// removes the blocks flagged to go, and runs the engine's dynamics on those only (the rest of the level is held still, as Gravity does). The game state is changed (the object, and what the
+// explosion hurt, are gone from it): the caller loads the view again (ShowTheWorkingBytes) after LevelView_BreakStop, so the level is as it was.
+// BreakStart: false, with *why in plain words, when the game would do nothing (no dynamics, no block for the object, no pieces, no room for them, ...). seed starts the game's random numbers
+// (FastRandom_StartFrom), so the same seed throws the same pieces.
+bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why);
+// One frame of it (frameTime: the game's, 65536 = a second). True while it goes on. *words says what the frame saw (pieces in the air, the explosion, why it ended)
+bool LevelView_BreakStep(int frameTime, std::string *words);
+bool LevelView_BreakOn();
+void LevelView_BreakStop();
+// What the view holds: display blocks and strategy blocks in play, and the most the game's MakeFragments allows before it makes nothing (maxobjects - 5, maxstblocks - 5)
+void LevelView_BlockCounts(int *blocks, int *strategyBlocks, int *mostBlocks, int *mostStrategyBlocks);
+
 bool LevelView_SetGravity(bool on);
 // One frame of it (Object Placement's frame, while Gravity is on)
 void LevelView_GravityStep();

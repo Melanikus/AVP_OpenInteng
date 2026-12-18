@@ -669,6 +669,7 @@ extern std::wstring levelSourcePath;
 void DeleteLinksFrame();
 bool DeleteLinksRunning();
 void ShowTheWorkingBytes();
+void ShowTheWorkingBytesAgain();   // the same, made even when the level was not edited since the view loaded it (Shape Mode's Play gives the game's own state back this way)
 // made in editor_main.cpp: every sound the editor holds let go BEFORE the game's level goes: CloseTheLevel, and ShowTheWorkingBytes before the view reloads
 void LetGoOfTheLevelsSounds();
 void PutTheNewObjectInPlay();   // OP-26c: a new object is in the game's view at once (ShowTheWorkingBytes, not while a live copy flies or a ghost shows)

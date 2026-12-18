@@ -1,0 +1,53 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: Play the break; his words that day through Bishop: "P mode to play how it would with the explosion game physics would"). On Sulaco_a, the missile
+# missile01 has 19 pieces of its own and an explosion of the big kind. P (or Shape > Play the break) breaks it the way the game breaks it: certain damage, its explosion timer, the explosion,
+# the pieces thrown by the game's own MakeFragments and moved by the engine's own dynamics until they are gone; the level is then loaded again, so nothing stays changed. RED on the editor
+# before this change: no P and no Play the break in the Shape menu.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+expect-field-has shapemode play=off
+remember-field levelchanged
+picture 1
+key P
+wait 60
+state
+expect-field-has shapemode play=on
+picture 2
+wait 60
+picture 3
+wait 60
+picture 4
+wait 100
+picture 5
+wait 200
+picture 6
+wait 400
+picture 7
+wait 5000
+state
+picture 8
+expect-field-has shapemode play=off
+expect-field-has shapemode playend=the pieces are gone
+expect-status the level is loaded again
+# the level was loaded again when the play ended, so the missile is in the room again when Object Placement comes back (the play had destroyed it in the game's own state)
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
+expect-field inplay yes

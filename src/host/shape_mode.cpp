@@ -32,6 +32,9 @@
 #include "uv_edit.h"          // UvEdit_ReadAllPolygons
 #include "uv_model.h"         // model::PolygonUv
 
+void ShowTheWorkingBytesAgain();   // editor_screen_keys.cpp: the view loaded again from what the editor holds, edited or not (editor_shared.h)
+extern double local_scale;     // the level's scale: the game's units are the file's times it
+
 namespace host
 {
 	namespace
@@ -76,6 +79,8 @@ namespace host
 			size_t users = 0;
 			double centre[3] = { 0.0, 0.0, 0.0 };   // the middle of the points' box, in the shape's units
 			double scale = 1.0;                      // the drawing's units to the shape's: a point drawn at (point - centre) x scale
+			double radius = 1.0;                     // the farthest point from the middle, in the shape's own units
+			uint8_t id[8] = { 0, 0, 0, 0, 0, 0, 0, 0 };   // the object it was taken from (Play finds the game's block by it)
 			std::vector<HeldPiece> pieces;
 			std::string pieceNote;                   // why the pieces are none or fewer than the file has, in words ("" when all was read)
 			// the stack view of the shape's own pieces
@@ -118,6 +123,12 @@ namespace host
 		bool fromPlacement = false;
 		bool hidden = false;          // the level is hidden for the screen now
 		bool linesSent = false;       // the cut lines are with the overlay now
+		bool playing = false;         // Play the break is running: the game's own break in the level's room
+		uint32_t playSeed = 1;        // the game's random numbers start from this, a new one each play
+		int playFrames = 0;
+		int playMostPieces = 0;
+		std::string playEnd;          // how the last play ended, in words
+		OrbitCameraState playOrbit;   // the camera round the object in the room (true size, the game's units)
 		int pictureSlotsGiven = 0;    // the slots the renderer holds for the screen now (0 to this number)
 		bool cameraKept = false;
 		FlyCamera cameraBefore = { 0, 0, 0, 0, 0, 0 };
@@ -933,6 +944,8 @@ namespace host
 		}
 
 		next.scale = kShapeModeDrawRadius / radius;
+		next.radius = radius;
+		memcpy(next.id, id, 8);
 
 		std::string uvWhy;
 
@@ -1233,7 +1246,7 @@ namespace host
 		return "shape polygons=" + std::to_string((unsigned long long)held.shape.polygons.size()) + " triangles=" + std::to_string((unsigned long long)held.shapeTriangles.size()) +
 			" pieces=" + std::to_string((unsigned long long)held.pieces.size()) + " piecetriangles=" + std::to_string((unsigned long long)held.pieceTriangles.size()) +
 			" showing=" + (held.showing == Held::Showing::OwnPieces ? "pieces" : held.showing == Held::Showing::NewPieces ? "newpieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users) +
-			" stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
+			" play=" + (playing ? "on" : "off") + " playframes=" + std::to_string((long long)playFrames) + " playend=" + (playEnd.empty() ? std::string("-") : playEnd) + " stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
 			" meshok=" + (held.meshOk ? "1" : "0") + " sliced=" + std::to_string((unsigned long long)(held.sliced ? held.result.pieces.size() : 0)) + " cutlines=" + std::to_string((unsigned long long)held.cutLines.size()) +
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
@@ -1259,6 +1272,12 @@ namespace host
 		}
 		else if (wasHere && !isHere)
 		{
+			if (playing)
+			{
+				LevelView_BreakStop();   // the game's state a play changed is let go with the view's reload that every Exit makes
+				playing = false;
+			}
+
 			if (camera && cameraKept)
 			{
 				*camera = cameraBefore;
@@ -1436,6 +1455,95 @@ namespace host
 		return held.showing == Held::Showing::NewPieces ? "Shape Mode: the " + std::to_string((unsigned long long)held.result.pieces.size()) + " new pieces, pulled apart a little to be seen (Shape > Show the new pieces goes back)" : ShapeMode_Words();
 	}
 
+	bool ShapeMode_Playing()
+	{
+		return playing;
+	}
+
+	std::string ShapeMode_PlayStart()
+	{
+		if (!held.has)
+		{
+			return ShapeMode_Words();
+		}
+
+		if (playing)
+		{
+			return "Shape Mode: Play is running";
+		}
+
+		std::string why;
+
+		if (!LevelView_BreakStart(held.id, playSeed, &why))
+		{
+			playEnd = "not played: " + why;
+			return "Shape Mode: Play: " + why;
+		}
+
+		int32_t world[3];
+
+		if (!LevelView_ObjectBlockAt(held.id, world))
+		{
+			LevelView_BreakStop();
+			playEnd = "not played: the view holds no block for the object";
+			return "Shape Mode: Play: the view holds no block for the object";
+		}
+
+		double const scale = local_scale > 0.0 ? local_scale : 1.0;
+		double const reach = (held.radius * scale > 400.0 ? held.radius * scale : 400.0);   // in the game's units
+		// the camera looks at the middle of the shape's box where the object stands (its origin is often its foot), not turned with the object: near enough to frame it
+		double const centre[3] = { (double)world[0] + held.centre[0] * scale, (double)world[1] + held.centre[1] * scale, (double)world[2] + held.centre[2] * scale };
+
+		playOrbit = OrbitCameraState();
+		playOrbit.distance = 2.6 * reach;
+		playOrbit.around = 0.7;
+		playOrbit.up = 0.5;
+		playOrbit.nearest = 0.6 * reach;
+		playOrbit.farthest = 60.0 * reach;
+		OrbitCamera_Aim(&playOrbit, centre, false);
+
+		playing = true;
+		playFrames = 0;
+		playMostPieces = 0;
+		playEnd.clear();
+
+		return "Shape Mode: playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; the view is loaded again after, so nothing stays changed";
+	}
+
+	std::string ShapeMode_PlayFrame(double seconds)
+	{
+		if (!playing)
+		{
+			return std::string();
+		}
+
+		std::string words;
+		bool const going = LevelView_BreakStep((int)(seconds * 65536.0), &words);
+
+		playFrames++;
+
+		if (going)
+		{
+			return "Shape Mode: Play: " + words;
+		}
+
+		// it ended: the game's changes are let go and the level is loaded again from what the editor holds, so the object and what its explosion hurt are back
+		playing = false;
+		LevelView_BreakStop();
+		ShowTheWorkingBytesAgain();
+		playEnd = words;
+
+		int32_t where[3];
+
+		if (!LevelView_ObjectBlockAt(held.id, where))
+		{
+			// the reload was refused (no game folder, the chooser up, ...): said, never shown as done
+			return "Shape Mode: Play ended: " + words + "; the view could NOT be loaded again, so the object stays broken in it until the level is opened again";
+		}
+
+		return "Shape Mode: Play ended: " + words + "; the level is loaded again, everything as it was";
+	}
+
 	bool ShapeMode_CameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096)
 	{
 		if (!camera || !held.has)
@@ -1443,9 +1551,26 @@ namespace host
 			return false;
 		}
 
-		static double const middle[3] = { 0.0, 0.0, 0.0 };
 		double centreNow[3], eye[3];
 		int turn = 0, look = 0;
+
+		if (playing)
+		{
+			// in the room, at true size, round where the object stands
+			OrbitCamera_Step(&playOrbit, zoom, seconds, turn4096, look4096);
+			OrbitCamera_Seen(playOrbit, centreNow, eye, &turn, &look);
+
+			camera->x = RoundedTo(eye[0]);
+			camera->y = RoundedTo(eye[1]);
+			camera->z = RoundedTo(eye[2]);
+			camera->turn = turn;
+			camera->look = look;
+			camera->roll = 0;
+			FlyCamera_Hold(camera);
+			return true;
+		}
+
+		static double const middle[3] = { 0.0, 0.0, 0.0 };
 
 		OrbitCamera_Aim(&held.orbit, middle, false);
 		OrbitCamera_Step(&held.orbit, zoom, seconds, turn4096, look4096);
@@ -1485,6 +1610,27 @@ namespace host
 			}
 
 			pictureSlotsGiven = 0;
+			return;
+		}
+
+		if (playing)
+		{
+			// Play shows the room and the real object: nothing hidden, nothing of ours drawn
+			if (hidden)
+			{
+				LevelView_HideModules(nullptr, 0, false);
+				LevelView_HideObjects(nullptr, 0, false);
+				hidden = false;
+			}
+
+			LevelView_WorldTriangles(nullptr, 0);
+
+			if (linesSent)
+			{
+				WorldOverlay_Lines(nullptr, 0);
+				linesSent = false;
+			}
+
 			return;
 		}
 
