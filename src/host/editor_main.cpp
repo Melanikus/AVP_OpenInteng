@@ -9004,6 +9004,11 @@ void RunAction(int32_t id)
 	{
 		host::ShapeModeWindow_Open();   // the slicer's window (shape_mode_window.h)
 	}
+	else if (host.shapeModeCommand == host::kShapeModeTexturesCommand)
+	{
+		shapeModeWords = host::ShapeMode_ToggleTextures();
+		statusWords = shapeModeWords.c_str();
+	}
 	else if (host.shapeModeCommand == host::kShapeModeNewPiecesCommand)
 	{
 		shapeModeWords = host::ShapeMode_ToggleNewPieces();

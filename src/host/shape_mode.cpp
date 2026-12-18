@@ -9,6 +9,12 @@
 #include <string>
 #include <vector>
 
+#include <map>
+
+#include "RimLoader.h"        // the game's own RIM reader: the shape's pictures
+#include "level_file_name.h"  // LevelFileName_WhyRefused: the level's own rule for a picture's name
+#include "bitmap_names.hpp"     // Chunk_With_BMPs: BMPNAMES, the level's pictures by number
+#include "level_chunks.h"       // FindEnvironmentChildren
 #include "chunk.hpp"
 #include "chunk_object.hpp"   // Object_Chunk
 #include "chunk_shape.hpp"    // Shape_Chunk and its children
@@ -36,8 +42,24 @@ namespace host
 		struct HeldPiece
 		{
 			model::ShapeModel shape;
+			std::vector<model::UvList> lists;   // its own texture places (SHPUVCRD), by the list number its polygons' colour words hold
 			int32_t place[3] = { 0, 0, 0 };
 			int32_t count = 1;
+		};
+
+		// A picture read for the screen, as LevelView_SetPicture takes it
+		struct ShownPicture
+		{
+			std::vector<uint32_t> argb;
+			int32_t width = 0, height = 0;
+		};
+
+		// Where a polygon's picture is and where each of its corners lies on it (0 to 1 across and down it)
+		struct PolyLook
+		{
+			int slot = -1;
+			int cornerCount = 0;
+			float u[4] = { 0, 0, 0, 0 }, v[4] = { 0, 0, 0, 0 };
 		};
 
 		struct Held
@@ -53,6 +75,18 @@ namespace host
 			std::string breaks;                      // whether the game would break the object, in words
 			std::vector<LevelViewTriangle> shapeTriangles;
 			std::vector<LevelViewTriangle> pieceTriangles;
+			// the pictures (steps 1 and 2: the shape's own, as the level draws it; flat tints when Textures is off or a picture can't be read)
+			std::vector<std::string> names;          // the shape's picture names by picture number (SHPTEXFN), which its pieces use too (the game gives them the parent's list)
+			std::vector<ShownPicture> pictures;      // each slot as LevelView_SetPicture takes it
+			std::map<std::string, int> slotOf;       // a picture's name, folded, to its slot (-1: it could not be read)
+			uint64_t pictureBytes = 0;
+			std::string pictureNote;                 // what could not be read, in words
+			std::map<int32_t, std::string> lost;     // picture numbers a face asked for and no picture came of: why
+			bool textures = true;
+			bool outsideShape = false;               // the shape comes from an outside file (SHPEXTFL): its pictures are that file's list, not the level's
+			size_t pieceFacesTextured = 0, pieceFacesOfTexturedKind = 0, pieceLists = 0;   // what the pieces' own faces came to (the state line)
+			size_t flatFaces = 0;                    // faces of the shape that name a picture and are drawn flat because none came of it
+			bool picturesGiven = false;              // the slots are with the renderer now
 			enum class Showing { Shape, OwnPieces, NewPieces };
 			Showing showing = Showing::Shape;
 			OrbitCameraState orbit;
@@ -72,6 +106,7 @@ namespace host
 		bool fromPlacement = false;
 		bool hidden = false;          // the level is hidden for the screen now
 		bool linesSent = false;       // the cut lines are with the overlay now
+		int pictureSlotsGiven = 0;    // the slots the renderer holds for the screen now (0 to this number)
 		bool cameraKept = false;
 		FlyCamera cameraBefore = { 0, 0, 0, 0, 0, 0 };
 
@@ -83,6 +118,132 @@ namespace host
 		int32_t RoundedTo(double value)
 		{
 			return (int32_t)floor(value + 0.5);
+		}
+
+		// THE MOST OF PICTURES: a slot each (LevelView_SetPicture takes 64), each side up to 2048, and all of them together this many bytes
+		uint64_t const kMostPictureBytes = 96ull * 1024 * 1024;
+
+		std::string Folded(std::string const &name)
+		{
+			std::string folded = name;
+
+			for (char &letter : folded)
+			{
+				letter = letter >= 'A' && letter <= 'Z' ? (char)(letter - 'A' + 'a') : (letter == '\\' ? '/' : letter);
+			}
+
+			return folded;
+		}
+
+		// The slot of the picture a polygon's picture number names (read once, by the name its shape's list holds), or -1 when it has none or it could not be read (said in pictureNote). The name is the
+		// level's, so hostile: it is held to the rule the game holds a level's picture name to before anything is opened, and the picture is read and checked by the game's own RIM reader
+		int PictureSlot(Held *h, int32_t number)
+		{
+			if (number < 0 || (size_t)number >= h->names.size() || h->names[(size_t)number].empty())
+			{
+				h->lost[number] = "no picture is named by that number";
+				return -1;
+			}
+
+			std::string const &name = h->names[(size_t)number];
+			std::string const key = Folded(name);
+			auto const known = h->slotOf.find(key);
+
+			if (known != h->slotOf.end())
+			{
+				return known->second;
+			}
+
+			h->slotOf[key] = -1;
+
+			auto const note = [h, number, &name](std::string const &why) { h->lost[number] = why + " (" + name + ")"; if (h->pictureNote.empty()) { h->pictureNote = why; } };
+
+			if (h->pictures.size() >= (size_t)kLevelViewMostPictures)
+			{
+				note("more pictures than the " + std::to_string((long long)kLevelViewMostPictures) + " the screen holds");
+				return -1;
+			}
+
+			char const *const refused = LevelFileName_WhyRefused(name.c_str());
+
+			if (refused)
+			{
+				note(std::string("a picture's name is refused: ") + refused);
+				return -1;
+			}
+
+			RimLoaderToolAllowance const allowance;
+			RimLoader loader;
+
+			if (!loader.Open("graphics/" + Folded(name)))
+			{
+				note(std::string("a picture could not be read: ") + RimLoader_ProblemWords(loader.Problem()));
+				return -1;
+			}
+
+			uint32_t width = 0, height = 0;
+
+			loader.GetDimensions(width, height);
+
+			if (width == 0 || height == 0 || width > 2048 || height > 2048 || h->pictureBytes + (uint64_t)width * height * 4 > kMostPictureBytes)
+			{
+				note("a picture is too big for the screen");
+				return -1;
+			}
+
+			std::vector<uint8_t> bgra((size_t)width * height * 4, 0);
+
+			if (!loader.Decode(bgra.data(), width * 4))
+			{
+				note(std::string("a picture could not be decoded: ") + RimLoader_ProblemWords(loader.Problem()));
+				return -1;
+			}
+
+			ShownPicture picture;
+
+			picture.width = (int32_t)width;
+			picture.height = (int32_t)height;
+			picture.argb.resize((size_t)width * height);
+
+			for (size_t p = 0; p < picture.argb.size(); p++)
+			{
+				// blue, green, red, alpha as the reader lays them down; opaque here (a see-through picture shows its colours, not holes)
+				picture.argb[p] = 0xff000000u | ((uint32_t)bgra[p * 4 + 2] << 16) | ((uint32_t)bgra[p * 4 + 1] << 8) | (uint32_t)bgra[p * 4];
+			}
+
+			h->pictureBytes += (uint64_t)width * height * 4;
+			h->pictures.push_back(std::move(picture));
+			h->slotOf[key] = (int)h->pictures.size() - 1;
+			return (int)h->pictures.size() - 1;
+		}
+
+		// A polygon's look from its colour word and its texture places in texels; false (untextured, drawn in its tint) when it has no picture or the places are not as many as its corners
+		bool LookOf(Held *h, int32_t colourWord, model::UvList const &list, int polygonCorners, PolyLook *out)
+		{
+			if (!h->textures || polygonCorners < 3 || polygonCorners > 4 || list.cornerCount < polygonCorners)
+			{
+				return false;
+			}
+
+			int const slot = PictureSlot(h, model::PolygonPictureNumber(colourWord));
+
+			if (slot < 0)
+			{
+				return false;
+			}
+
+			ShownPicture const &picture = h->pictures[(size_t)slot];
+
+			out->slot = slot;
+			out->cornerCount = polygonCorners;
+
+			for (int k = 0; k < polygonCorners; k++)
+			{
+				out->u[k] = list.corners[k].u / (float)picture.width;
+				out->v[k] = list.corners[k].v / (float)picture.height;
+			}
+
+			return true;
 		}
 
 		void FreshOrbit(Held *to)
@@ -99,7 +260,8 @@ namespace host
 
 		// A polygon made into triangles (a fan from its first corner), each shaded by how its face turns to a light high on the left and ahead, both sides lit alike (the shape is
 		// looked at from anywhere). place: where the shape's own space starts in the shape's units (a piece's FRAGLOCN; 0 for the shape).
-		void AddPolygon(std::vector<model::ShapePoint> const &points, model::ShapePolygon const &polygon, int32_t const place[3], Held const &about, uint8_t const tint[3], std::vector<LevelViewTriangle> *out)
+		void AddPolygon(std::vector<model::ShapePoint> const &points, model::ShapePolygon const &polygon, int32_t const place[3], Held const &about, uint8_t const tint[3], std::vector<LevelViewTriangle> *out,
+			PolyLook const *look = nullptr)
 		{
 			if (polygon.cornerCount < 3 || polygon.cornerCount > 5)
 			{
@@ -141,7 +303,11 @@ namespace host
 			}
 
 			double const shade = 0.36 + 0.64 * facing;
-			uint32_t const colour = 0xff000000u | ((uint32_t)(tint[0] * shade) << 16) | ((uint32_t)(tint[1] * shade) << 8) | (uint32_t)(tint[2] * shade);
+			bool const textured = look && look->slot >= 0 && polygon.cornerCount <= 4 && look->cornerCount >= polygon.cornerCount;
+			// a textured face is lit by the shade alone (the picture's colours times it); a plain one is its tint times it
+			uint8_t const white[3] = { 255, 255, 255 };
+			uint8_t const *const base = textured ? white : tint;
+			uint32_t const colour = 0xff000000u | ((uint32_t)(base[0] * shade) << 16) | ((uint32_t)(base[1] * shade) << 8) | (uint32_t)(base[2] * shade);
 
 			for (int c = 1; c + 1 < polygon.cornerCount; c++)
 			{
@@ -156,6 +322,20 @@ namespace host
 
 				triangle.colour = colour;
 				triangle.group = kLevelViewSolidGroup;   // depth written: the shape hides its own far side
+
+				if (textured)
+				{
+					int const corners[3] = { 0, c, c + 1 };
+
+					triangle.picture = look->slot;
+
+					for (int k = 0; k < 3; k++)
+					{
+						triangle.u[k] = look->u[corners[k]];
+						triangle.v[k] = look->v[corners[k]];
+					}
+				}
+
 				out->push_back(triangle);
 			}
 		}
@@ -166,6 +346,8 @@ namespace host
 
 			what->shapeTriangles.clear();
 			what->pieceTriangles.clear();
+			what->flatFaces = 0;
+			what->pieceFacesTextured = what->pieceFacesOfTexturedKind = what->pieceLists = 0;
 
 			for (size_t p = 0; p < what->shape.polygons.size(); p++)
 			{
@@ -173,21 +355,39 @@ namespace host
 				bool const textured = p < what->uvs.size() ? what->uvs[p].textured : model::EngineTypeIsTextured(polygon.engineType);
 				uint8_t const *const tint = textured ? kPictureTints[(size_t)(model::PolygonPictureNumber(polygon.colour) & 0x7fff) % 6] : kPlain;
 
-				AddPolygon(what->shape.points, polygon, none, *what, tint, &what->shapeTriangles);
+				PolyLook look;
+				bool const looks = textured && p < what->uvs.size() && LookOf(what, polygon.colour, what->uvs[p].uv, polygon.cornerCount, &look);
+
+				if (what->textures && textured && !looks)
+				{
+					what->flatFaces++;
+				}
+
+				AddPolygon(what->shape.points, polygon, none, *what, tint, &what->shapeTriangles, looks ? &look : nullptr);
 			}
 
 			for (size_t k = 0; k < what->pieces.size(); k++)
 			{
 				HeldPiece const &piece = what->pieces[k];
 
+				what->pieceLists += piece.lists.size();
+
 				for (model::ShapePolygon const &polygon : piece.shape.polygons)
 				{
-					AddPolygon(piece.shape.points, polygon, piece.place, *what, kPieceTints[k % 8], &what->pieceTriangles);
+					PolyLook look;
+					int32_t const list = model::PolygonUvListNumber(polygon.colour);
+					bool const looks = model::EngineTypeIsTextured(polygon.engineType) && list >= 0 && (size_t)list < piece.lists.size() &&
+						LookOf(what, polygon.colour, piece.lists[(size_t)list], polygon.cornerCount, &look);
+
+					what->pieceFacesTextured += looks ? 1 : 0;
+					what->pieceFacesOfTexturedKind += model::EngineTypeIsTextured(polygon.engineType) ? 1 : 0;
+
+					AddPolygon(piece.shape.points, polygon, piece.place, *what, kPieceTints[k % 8], &what->pieceTriangles, looks ? &look : nullptr);
 				}
 			}
 		}
 
-		// How far the new pieces are pulled apart to be seen, as a part of their distance from the shape's middle
+		// How far the new pieces are pulled apart to be seen, as a part of their distance from the shape's ORIGIN (the game throws a piece along its place counted from there, bh_debris.cpp)
 		double const kPullApart = 0.35;
 
 		// The slicer's pieces as triangles: each in its own colour, pulled apart a little from the shape's middle (their places, FRAGLOCN, stay as the slicer gave them), a cap (a face
@@ -213,7 +413,7 @@ namespace host
 
 				for (int axis = 0; axis < 3; axis++)
 				{
-					place[axis] = RoundedTo((double)here[axis] + ((double)here[axis] - what->centre[axis]) * kPullApart);
+					place[axis] = RoundedTo((double)here[axis] * (1.0 + kPullApart));   // along its place counted from the shape's ORIGIN, as the game throws a piece
 				}
 
 				uint8_t tint[3], light[3];
@@ -235,7 +435,20 @@ namespace host
 						shaped.corners[c] = polygon.corners[c].point;
 					}
 
-					AddPolygon(points, shaped, place, *what, polygon.fromCut ? light : tint, &what->newPieceTriangles);
+					PolyLook look;
+					model::UvList list = {};
+
+					list.cornerCount = polygon.cornerCount;
+
+					for (int k = 0; k < polygon.cornerCount && k < 4; k++)
+					{
+						list.corners[k].u = polygon.corners[k].u;
+						list.corners[k].v = polygon.corners[k].v;
+					}
+
+					bool const looks = polygon.picture >= 0 && LookOf(what, polygon.picture, list, polygon.cornerCount, &look);
+
+					AddPolygon(points, shaped, place, *what, polygon.fromCut ? light : tint, &what->newPieceTriangles, looks ? &look : nullptr);
 				}
 			}
 		}
@@ -360,6 +573,17 @@ namespace host
 					continue;
 				}
 
+				// its texture places, if it has them: the game gives a sub-shape the parent's picture names, so only the places are its own
+				{
+					Chunk *const uvChunk = sub->lookup_single_child("SHPUVCRD");
+					Bytes uvBytes;
+
+					if (uvChunk && store->PayloadOf(uvChunk, &uvBytes) && !uvBytes.empty())
+					{
+						model::ReadUvLists(uvBytes.data(), uvBytes.size(), &piece.lists);
+					}
+				}
+
 				Chunk *const data = sub->lookup_single_child("FRAGDATA");
 				Chunk *const where = sub->lookup_single_child("FRAGLOCN");
 				Bytes dataBytes, whereBytes;
@@ -387,9 +611,13 @@ namespace host
 				into->pieces.push_back(piece);
 			}
 
-			if (refused > 0 || tooMany > 0)
+			if (tooMany > 0)
 			{
-				into->pieceNote = std::to_string((unsigned long long)(refused + tooMany)) + " of its pieces could not be read and are left out";
+				into->pieceNote = "the screen reads the first 1000 of its pieces; " + std::to_string((unsigned long long)tooMany) + " more are left out";
+			}
+			else if (refused > 0)
+			{
+				into->pieceNote = std::to_string((unsigned long long)refused) + " of its pieces could not be read and are left out";
 			}
 		}
 
@@ -533,6 +761,55 @@ namespace host
 			next.uvs.clear();   // drawn by the polygons' own kind alone
 		}
 
+		// the picture names by number: the shape's SHPTEXFN
+		{
+			Object_Chunk *const object = ObjectKey_FindOrFirst(level, id);
+			Shape_Chunk *const owned = object ? object->get_assoc_shape() : nullptr;
+			Chunk *const namesChunk = owned ? owned->lookup_single_child("SHPTEXFN") : nullptr;
+
+			next.outsideShape = owned && owned->lookup_single_child("SHPEXTFL") != nullptr;
+			Bytes namesBytes;
+
+			if (namesChunk && store->PayloadOf(namesChunk, &namesBytes) && !namesBytes.empty())
+			{
+				model::ReadTextureNames(namesBytes.data(), namesBytes.size(), &next.names);
+			}
+
+			// a shape with no names of its own (or a number past them) is drawn by the level's list of pictures, BMPNAMES, by the number each picture was given there: the game takes a polygon's
+			// picture number by that list too (chunk_load.cpp load_rif_bitmaps: tex_index_nos[bns().index])
+			std::vector<Chunk *> lists;
+
+			FindEnvironmentChildren(level, "BMPNAMES", &lists);
+
+			for (Chunk *list : lists)
+			{
+				Chunk_With_BMPs *const bmps = dynamic_cast<Chunk_With_BMPs *>(list);
+
+				if (!bmps)
+				{
+					continue;
+				}
+
+				for (LIF<BMP_Name> each(&bmps->bmps); !each.done(); each.next())
+				{
+					int const index = each().index;
+
+					if (index >= 0 && index < 32768 && each().filename && *each().filename && !(each().flags & ChunkBMPFlag_NotInPC))
+					{
+						if ((size_t)index >= next.names.size())
+						{
+							next.names.resize((size_t)index + 1);
+						}
+
+						if (next.names[(size_t)index].empty())
+						{
+							next.names[(size_t)index] = each().filename;
+						}
+					}
+				}
+			}
+		}
+
 		ReadPieces(level, store, id, &next);
 		next.breaks = BreaksWords(level, id);
 		MakeTriangles(&next);
@@ -563,7 +840,7 @@ namespace host
 		next.showing = Held::Showing::Shape;
 		FreshOrbit(&next);
 
-		held = next;
+		held = std::move(next);
 
 		*words = ShapeMode_Words();
 		return true;
@@ -601,6 +878,16 @@ namespace host
 			words += "; " + held.pieceNote;
 		}
 
+		if (!held.pictureNote.empty())
+		{
+			words += "; " + held.pictureNote + " (flat tint)";
+		}
+
+		if (held.flatFaces > 0)
+		{
+			words += "; " + std::to_string((unsigned long long)held.flatFaces) + " faces drawn flat: " + (held.outsideShape ? "their pictures are in the shape's own file, not read yet" : "the level's list has no picture for them");
+		}
+
 		return words;
 	}
 
@@ -614,6 +901,7 @@ namespace host
 		return "shape polygons=" + std::to_string((unsigned long long)held.shape.polygons.size()) + " triangles=" + std::to_string((unsigned long long)held.shapeTriangles.size()) +
 			" pieces=" + std::to_string((unsigned long long)held.pieces.size()) + " piecetriangles=" + std::to_string((unsigned long long)held.pieceTriangles.size()) +
 			" showing=" + (held.showing == Held::Showing::OwnPieces ? "pieces" : held.showing == Held::Showing::NewPieces ? "newpieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users) +
+			" piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
 			" meshok=" + (held.meshOk ? "1" : "0") + " sliced=" + std::to_string((unsigned long long)(held.sliced ? held.result.pieces.size() : 0)) + " cutlines=" + std::to_string((unsigned long long)held.cutLines.size()) +
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
@@ -778,6 +1066,27 @@ namespace host
 		return held.sliceWords;
 	}
 
+	std::string ShapeMode_ToggleTextures()
+	{
+		if (!held.has)
+		{
+			return ShapeMode_Words();
+		}
+
+		held.textures = !held.textures;
+		MakeTriangles(&held);
+
+		if (held.sliced)
+		{
+			MakeNewPieceTriangles(&held);
+		}
+
+		// a picture read now (Textures went on) is given at the next frame
+		held.picturesGiven = false;
+
+		return held.textures ? "Shape Mode: textures on" + (held.pictureNote.empty() ? std::string() : "; " + held.pictureNote + " (flat tint)") : std::string("Shape Mode: textures off, flat tints");
+	}
+
 	std::string ShapeMode_ToggleNewPieces()
 	{
 		if (!held.has)
@@ -838,6 +1147,12 @@ namespace host
 				linesSent = false;
 			}
 
+			for (int slot = 0; slot < pictureSlotsGiven; slot++)
+			{
+				LevelView_SetPicture(slot, nullptr, 0, 0);   // the renderer lets the screen's pictures go
+			}
+
+			pictureSlotsGiven = 0;
 			return;
 		}
 
@@ -849,6 +1164,19 @@ namespace host
 		{
 			LevelView_WorldTriangles(nullptr, 0);
 			return;
+		}
+
+		if (!held.picturesGiven)
+		{
+			for (size_t slot = 0; slot < held.pictures.size(); slot++)
+			{
+				ShownPicture const &picture = held.pictures[slot];
+
+				LevelView_SetPicture((int32_t)slot, picture.argb.data(), picture.width, picture.height);
+			}
+
+			pictureSlotsGiven = (int)held.pictures.size();
+			held.picturesGiven = true;
 		}
 
 		std::vector<LevelViewTriangle> const &shown = held.showing == Held::Showing::OwnPieces ? held.pieceTriangles :
