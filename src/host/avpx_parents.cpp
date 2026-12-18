@@ -285,6 +285,39 @@ namespace host
 		return children;
 	}
 
+	std::vector<std::string> Parents_ChildrenOf(OpenLevelFile *file, uint8_t const *parentId)
+	{
+		std::vector<std::string> names;
+		RideObject parent;
+		AvpxBlock block;
+
+		if (!file || !file->Level() || !parentId || !RideObject_Of(file, parentId, &parent) || AvpxData_Read(file, &block) != AvpxDataResult::Done || block.damaged)
+		{
+			return names;
+		}
+
+		std::vector<AvPxRules::ParentRecord> earlier;
+
+		for (AvpxRecord const &record : block.records)
+		{
+			AvPxRules::ParentRecord link;
+			std::string why;
+
+			// the same reading as Parents_Children: a record the game would leave out is not a link, whoever it names
+			if (record.kind == "AVPXPRNT" && LinkOf(record, earlier, &link, &why))
+			{
+				earlier.push_back(link);
+
+				if (link.parentIndex == parent.index && link.parentName == parent.name)
+				{
+					names.push_back(link.childName);
+				}
+			}
+		}
+
+		return names;
+	}
+
 	ParentChildKind Parents_ChildKind(OpenLevelFile *file, uint8_t const *childId, std::string *words)
 	{
 		Object_Chunk *const object = file && file->Level() ? ObjectWithId(file, childId) : nullptr;

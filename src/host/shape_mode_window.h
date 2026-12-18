@@ -10,6 +10,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 
 namespace host
 {
@@ -36,4 +37,8 @@ namespace host
 	};
 
 	void ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then);
+
+	// WHAT THE GAME WOULD ALSO DO (Play on a track object): the notes ShapeMode_PlayNotesForWindow gives, one line of reasons to a clause, when they are too long for the status line (which cuts what is wider than
+	// its room). A plain message with an OK; the level behind is as it was
+	void ShapeModeWindow_OpenPlayNotes(std::string const &notes);
 }

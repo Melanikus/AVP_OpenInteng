@@ -544,3 +544,64 @@ void host::ShapeModeWindow_OpenApply()
 
 	OpenApplyWindow(question, replaces);
 }
+
+// ---- WHAT THE GAME WOULD ALSO DO (Play on a track object) ----
+namespace
+{
+	int32_t const kPlayNotesOk = 16;   // OK, and Return's
+}
+
+void host::ShapeModeWindow_OpenPlayNotes(std::string const &notes)
+{
+	// each clause of the notes (they are told apart by "; ") on lines of its own, with a dash, so the mapper reads one thing at a time
+	std::vector<std::string> lines;
+	size_t at = 0;
+	std::vector<std::string> clauses;
+
+	while (at <= notes.size())
+	{
+		size_t const cut = notes.find("; ", at);
+
+		std::string const one = notes.substr(at, cut == std::string::npos ? std::string::npos : cut - at);
+
+		if (!one.empty())
+		{
+			clauses.push_back(one);
+		}
+
+		at = cut == std::string::npos ? notes.size() + 1 : cut + 2;
+	}
+
+	for (std::string const &one : clauses)
+	{
+		std::vector<std::string> const wrapped = Wrapped("- " + one, 68, 6);
+
+		for (size_t k = 0; k < wrapped.size() && lines.size() < 18; k++)
+		{
+			lines.push_back((k ? "  " : "") + wrapped[k]);
+		}
+	}
+
+	host::DialogFormSpec spec;
+	std::vector<host::DialogWidget> widgets;
+	size_t const lineCount = lines.size() < 6 ? 6 : lines.size();
+
+	widgets.push_back(Label("Play broke it as the game does. In a level the game would also do this:", 16));
+
+	for (size_t l = 0; l < lineCount; l++)
+	{
+		widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 16 + 24 + (int32_t)l * 18));
+	}
+
+	widgets.push_back(Button("OK", kPlayNotesOk, 190, 100, 16 + 24 + (int32_t)lineCount * 18 + 12));
+
+	spec.title = "Shape Mode: what the game would also do";
+	spec.width = 480;
+	spec.height = 16 + 24 + (int32_t)lineCount * 18 + 52;
+	spec.returnAnswer = kPlayNotesOk;
+	spec.widgets = widgets;
+
+	host::Dialogs_Form(spec, [](int32_t, std::vector<host::DialogWidget> const &)
+	{
+	});
+}

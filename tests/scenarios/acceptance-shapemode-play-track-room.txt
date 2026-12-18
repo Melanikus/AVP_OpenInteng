@@ -1,0 +1,39 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: Play on a track object in a level too big to hold the break's pieces). The stock level Area52 holds 837 display blocks and 481 strategy blocks in the editor, which holds the whole
+# level where the game holds only what is near the player; the game's MakeFragments makes nothing past 745 display blocks (maxobjects - 5), so Play says so in plain words, plays nothing and leaves the level as it was.
+# The video screen "VIDEO ent01" there is a destroyable track object (strategy 80, integrity 3) with 7 pieces: Play accepts the kind and is stopped by the room, as it is for an inanimate object.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Area52.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Area52.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit VIDEO ent01 45 30 3000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=7
+expect-field-has shapemode play=off
+remember-field levelchanged
+picture 1
+key P
+wait 100
+state
+expect-field-has shapemode play=off
+expect-status the editor holds this whole level in play
+expect-status the break needs room for its pieces
+expect-field-has shapemode playend=not played
+expect-field-same levelchanged
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
+expect-field inplay yes
+expect-field-same levelchanged

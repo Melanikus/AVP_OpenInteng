@@ -29,6 +29,7 @@
 #include "shape_search.h"        // ShapeSearch_RefreshOrder / Find: where the editor looks for an outside shape's file
 #include "shape_update.h"        // ShapeUpdate_FileName: the file an outside shape comes from
 #include "level_objects.h"     // LevelObjects_OpenForEdit
+#include "avpx_parents.h"      // Parents_ChildrenOf: the objects that follow a track object Play breaks
 #include "shape_slicer.h"     // model::PieceMeshFromShape, model::SliceShape
 #include "world_overlay.h"     // the cut lines
 #include "uv_model.h"         // model::PolygonUv
@@ -164,6 +165,8 @@ namespace host
 		std::string gizmoPixels;                // where the gizmo's centre and arrow tips are on the view, for the harness's state line
 
 		std::string playEnd;          // how the last play ended, in words
+		std::string playNotesForWindow; // the same, when it is too long for the status line: the window takes it once (ShapeMode_PlayNotesForWindow)
+		std::string playNotes;        // what the game would also do with the object Play broke (a track object's: its destruct target, what follows it), said again when the play ends, where it stays on the status line
 		OrbitCameraState playOrbit;   // the camera round the object in the room (true size, the game's units)
 		int pictureSlotsGiven = 0;    // the slots the renderer holds for the screen now (0 to this number)
 		bool cameraKept = false;
@@ -994,6 +997,14 @@ namespace host
 		return playing;
 	}
 
+	std::string ShapeMode_PlayNotesForWindow()
+	{
+		std::string const notes = playNotesForWindow;
+
+		playNotesForWindow.clear();
+		return notes;
+	}
+
 	namespace
 	{
 		// The slicer's pieces taken out of the level again, and the view loaded as it was. Said in words: what could not be undone is never shown as undone
@@ -1019,6 +1030,43 @@ namespace host
 
 			ShowTheWorkingBytesAgain();
 			return said;
+		}
+
+		// What the game would do with a TRACK OBJECT that Play cannot show alone, in words (LevelView_BreakNotes: its integrity, the destruct target it would tell, where its track puts it), and, from the level's
+		// AvPx record, the objects that follow it: when it breaks the game lets go of each link (AvPxParent_Gone) and they stay where it last put them. Empty for an inanimate object
+		std::string BreakNotesNow()
+		{
+			std::string words = LevelView_BreakNotes();
+
+			if (words.empty())
+			{
+				return words;
+			}
+
+			OpenLevelFile *const open = LevelObjects_OpenForEdit();
+			std::vector<std::string> const children = open ? Parents_ChildrenOf(open, held.id) : std::vector<std::string>();
+
+			if (!children.empty())
+			{
+				words += "; in AvPx " + std::to_string((unsigned long long)children.size()) + (children.size() == 1 ? " object follows it: " : " objects follow it: ");
+
+				for (size_t i = 0; i < children.size() && i < 6; i++)
+				{
+					std::string name;
+
+					for (size_t k = 0; k < children[i].size() && k < 40; k++)
+					{
+						name += (children[i][k] >= ' ' && children[i][k] <= '~' && children[i][k] != '"') ? children[i][k] : '?';
+					}
+
+					words += (i ? ", '" : "'") + name + "'";
+				}
+
+				words += children.size() > 6 ? " and " + std::to_string((unsigned long long)(children.size() - 6)) + " more" : std::string();
+				words += "; as it breaks the game lets go of each link and they stay where it last put them (Play does not show that, and stock AvP has no such links)";
+			}
+
+			return words;
 		}
 
 		// The break itself: the game's own, on the object the screen took, with the camera round it. False, with why
@@ -1058,7 +1106,17 @@ namespace host
 			playFrames = 0;
 			playMostPieces = 0;
 			playEnd.clear();
-			*words = "playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; the view is loaded again after, so nothing stays changed";
+			std::string const notes = BreakNotesNow();
+
+			playNotes = notes;
+
+			*words = "playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; " + (notes.empty() ? std::string() : notes + "; ") + "the view is loaded again after, so nothing stays changed";
+
+			if (!notes.empty())
+			{
+				LogString("Shape Mode: play: " + WhoWords() + ": " + notes);
+			}
+
 			return true;
 		}
 	}
@@ -2026,7 +2084,21 @@ namespace host
 			return "Shape Mode: Play ended: " + words + trialSaid + "; the view could NOT be loaded again, so the object stays broken in it until the level is opened again";
 		}
 
-		return "Shape Mode: Play ended: " + words + trialSaid + "; the level is loaded again, everything as it was";
+		// what the game would also do: on the status line when it fits (the status cuts what is wider than its room, about 380 letters of it, with the words before), else in a window
+		size_t const kNotesInTheStatus = 230;
+		std::string tail;
+
+		if (!playNotes.empty() && playNotes.size() <= kNotesInTheStatus)
+		{
+			tail = ". What the game would also do: " + playNotes;
+		}
+		else if (!playNotes.empty())
+		{
+			tail = ". What the game would also do is in the window";
+			playNotesForWindow = playNotes;
+		}
+
+		return "Shape Mode: Play ended: " + words + trialSaid + "; the level is loaded again, everything as it was" + tail;
 	}
 
 	bool ShapeMode_CameraFrame(FlyCamera *camera, int zoom, double seconds, int turn4096, int look4096)

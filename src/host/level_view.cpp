@@ -11,6 +11,7 @@
 #include "gamedef.h"
 #include "gameplat.h"
 #include "bh_types.h"
+#include "bh_track.h"   // TRACK_OBJECT_BEHAV_BLOCK: Play the break on a track object reads what the game keeps of its destruction
 #include "compiled_shapes.h"
 #include "gammacontrol.h"
 #include "vision.h"
@@ -3857,6 +3858,53 @@ namespace
 
 	BreakState breaking;
 
+	// what the game would also do, and Play cannot show alone, said in words (a track object's: LevelView_BreakNotes). Kept from the break's start to the next one's
+	std::string breakNotes;
+
+	// the kind of a block, for the words about the block a destroyed object tells (its destruct target): plain words for the kinds a level aims a destruct at, "a block of kind N" for the rest
+	std::string KindInWords(int kind)
+	{
+		switch (kind)
+		{
+			case I_BehaviourProximityDoor: return "a proximity door";
+			case I_BehaviourLiftDoor: return "a lift door";
+			case I_BehaviourSwitchDoor: return "a switch door";
+			case I_BehaviourBinarySwitch: return "a switch";
+			case I_BehaviourLinkSwitch: return "a link switch";
+			case I_BehaviourPlatform: return "a platform lift";
+			case I_BehaviourLift: return "a lift";
+			case I_BehaviourTrackObject: return "a track object";
+			case I_BehaviourInanimateObject: return "an inanimate object";
+			case I_BehaviourPlacedLight: return "a placed light";
+			case I_BehaviourLightFX: return "a light effect";
+			case I_BehaviourVideoScreen: return "a video screen";
+			case I_BehaviourMissionComplete: return "the mission-complete trigger";
+			case I_BehaviourMessage: return "a message";
+			case I_BehaviourPlacedSound: return "a placed sound";
+			case I_BehaviourGenerator: return "a generator";
+			case I_BehaviourFan: return "a fan";
+			case I_BehaviourAutoGun: return "an autogun";
+			case I_BehaviourSelfDestruct: return "the self-destruct";
+			case I_BehaviourDeathVolume: return "a death volume";
+			case I_BehaviourParticleGenerator: return "a particle generator";
+			case I_BehaviourPlacedHierarchy: return "a placed hierarchy";
+			default: return "a block of kind " + std::to_string((long long)kind);
+		}
+	}
+
+	// a level's name for a block, as the editor's status line may hold it: plain letters only, single quotes (never double ones: they end the harness's state line), at most 40 of them
+	std::string NameInWords(char const *name)
+	{
+		std::string out = "'";
+
+		for (size_t i = 0; name && name[i] && i < 40; i++)
+		{
+			out += (name[i] >= ' ' && name[i] <= '~' && name[i] != '"') ? name[i] : '?';
+		}
+
+		return out + "'";
+	}
+
 	bool WasThere(STRATEGYBLOCK const *sb)
 	{
 		return std::find(breaking.before.begin(), breaking.before.end(), sb) != breaking.before.end();
@@ -3944,12 +3992,18 @@ bool LevelView_BreakOn()
 	return breaking.on;
 }
 
+std::string LevelView_BreakNotes()
+{
+	return breakNotes;
+}
+
 bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
 {
 	std::string never;
 
 	why = why ? why : &never;
 	breaking = BreakState();
+	breakNotes.clear();
 
 	if (!DynamicsCanRun())
 	{
@@ -3965,15 +4019,33 @@ bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
 		return false;
 	}
 
-	if (sb->I_SBtype != I_BehaviourInanimateObject)
+	bool const track = sb->I_SBtype == I_BehaviourTrackObject;
+
+	if (sb->I_SBtype != I_BehaviourInanimateObject && !track)
 	{
-		*why = "this object is not one of the game's inanimate objects (its behaviour is another kind): Play knows only those";
+		*why = "this object is not one of the game's inanimate objects or track objects (its behaviour is another kind): Play knows only those";
 		return false;
 	}
 
 	if (!sb->DynPtr || !sb->SBdptr || sb->shapeIndex < 0 || !mainshapelist[sb->shapeIndex])
 	{
 		*why = "the game made no dynamics or display block for this object";
+		return false;
+	}
+
+	// A TRACK OBJECT breaks by the game's own TrackObjectIsDamaged (bh_track.cpp): never when it is indestructible (a plain track object, strategy 72, is made with integrity 21; a destroyable one, strategy 80,
+	// is indestructible above 20); else its destruct target is told, MakeFragments throws its pieces and the object is destroyed
+	TRACK_OBJECT_BEHAV_BLOCK *const to = track ? static_cast<TRACK_OBJECT_BEHAV_BLOCK *>(sb->SBdataptr) : nullptr;
+
+	if (track && !to)
+	{
+		*why = "the game made no track behaviour for this object";
+		return false;
+	}
+
+	if (to && to->Indestructable)
+	{
+		*why = "the game never destroys this track object: its integrity is above 20 (a plain track object, strategy 72, always has 21; only a destroyable one, strategy 80, with an integrity of 20 or less, breaks)";
 		return false;
 	}
 
@@ -4001,6 +4073,41 @@ bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
 	}
 
 	breaking.parent = sb;
+	breakNotes.clear();
+
+	// what the game also does with a track object that Play cannot show alone: said in words, for the screen and the log
+	if (to)
+	{
+		int const integrity = sb->integrity / DEFAULT_OBJECT_INTEGRITY;   // bh_track.cpp: the level's integrity times 100, 1 for an integrity below 1
+		bool targetNamed = false;
+
+		for (int i = 0; i < SB_NAME_LENGTH; i++)
+		{
+			targetNamed = targetNamed || to->destruct_target_ID[i] != 0;
+		}
+
+		breakNotes = std::string("a track object, ") + (integrity < 1 ? "integrity below 1 (it dies at the first hit)" : "integrity " + std::to_string((long long)integrity)) + "; ";
+
+		if (to->destruct_target_sbptr)
+		{
+			int const request = to->destruct_target_request;
+
+			breakNotes += "the game tells " + NameInWords(to->destruct_target_sbptr->name) + " (" + KindInWords((int)to->destruct_target_sbptr->I_SBtype) + ") '" + ((request & 1) ? "on" : "off") + "'" +
+				((request >> 1) ? " with extra data " + std::to_string((long long)(request >> 1)) : std::string()) + " as it breaks: Play does NOT tell it (what it does belongs to the level, not to this screen)";
+		}
+		else
+		{
+			breakNotes += targetNamed ? "it names a destruct target the game did not find in this level, so nothing is told" : "it names no destruct target, so nothing else is told";
+		}
+
+		if (to->to_track)
+		{
+			breakNotes += to->to_track->playing ? "; its track is moving from the level's start, and Play breaks it there, at the start of its track (the game breaks it wherever its track has taken it)" :
+				"; its track waits for a request, so it stands at the start of its track, where the game breaks it";
+		}
+
+		breakNotes += to->carriesRiders ? "; AvPx has it carry what stands on it, which Play does not show" : "";
+	}
 
 	for (int i = 0; i < NumActiveStBlocks; i++)
 	{
@@ -4035,7 +4142,21 @@ bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
 	sb->DynPtr->PrevOrientMat = sb->SBdptr->ObMat;
 
 	FastRandom_StartFrom(seed);
-	CauseDamageToObject(sb, &certainDeath, ONE_FIXED, nullptr);   // the game's own way: its explosion timer, its explosion, its pieces
+
+	// a track object's destruct target is held back for the call (said in the notes, never told): a target may be a door, a light, a message, a sound or the end of the mission, and the level is loaded again after
+	STRATEGYBLOCK *const heldBackTarget = to ? to->destruct_target_sbptr : nullptr;
+
+	if (to)
+	{
+		to->destruct_target_sbptr = nullptr;
+	}
+
+	CauseDamageToObject(sb, &certainDeath, ONE_FIXED, nullptr);   // the game's own way: its explosion timer, its explosion, its pieces (a track object: TrackObjectIsDamaged, its pieces, its block destroyed)
+
+	if (to)
+	{
+		to->destruct_target_sbptr = heldBackTarget;   // the block is only flagged to go, not freed, until the next frame's removal
+	}
 
 	breaking.on = true;
 	return true;
