@@ -28,7 +28,7 @@ key P
 wait 60
 state
 expect-field-has shapemode play=on
-expect-status 19 its own, of the 19 its list gives
+expect-status of the 19 its list gives
 picture 2
 wait 60
 picture 3

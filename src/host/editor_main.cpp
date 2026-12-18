@@ -5079,6 +5079,25 @@ bool LevelChangedSinceSave()
 	return open && copySavedChanges != ~0u && open->Changes() != copySavedChanges;
 }
 
+// SHAPE MODE'S TRIAL (shape_mode.h): the slicer's pieces are put into the level for a look and taken out again, and each of those is a swap of the level (ReplaceLevel) that moves its Changes(), so the
+// "changed since save" mark would read changed after a trial the mapper never made a change with. As the placement give-up does it (attachedWasChanged): the mark is kept at the Try, and after the
+// put-back, when the level was not changed before and nothing was saved since, the mark follows the level's count again
+void LevelMark_Keep(bool *wasChanged, unsigned *savedAt)
+{
+	*wasChanged = LevelChangedSinceSave();
+	*savedAt = copySavedChanges;
+}
+
+void LevelMark_FollowAfterPutBack(bool wasChanged, unsigned savedAt)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (open && !wasChanged && copySavedChanges == savedAt)
+	{
+		copySavedChanges = open->Changes();
+	}
+}
+
 // Whether the level's only changes not saved are those "Save changes?" was answered No for (nothing changed since that No): then nothing saves
 // them unasked (the hub's leave, its Quit), and closing the editor asks again
 static bool OnlyDeclinedChanges()

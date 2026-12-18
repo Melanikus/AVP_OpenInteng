@@ -33,6 +33,13 @@ namespace model
 		int64_t d;
 	};
 
+	// The most work one slice may do (Tao 3: a level's shape is hostile input, and the slicer runs while the editor waits for it). The work is
+	// counted, not timed: each turn of a loop that grows with the shape is a step, so a shape is cut or refused the same way on every computer,
+	// fast or slow. Set 2026-12-18 (ours): the most any of the stock levels' 10,420 shapes takes is 23.5 million steps (Vaults' shape 402 at 100
+	// pieces, half a second), and the computer it was set on did 39,000 to 120,000 steps a millisecond, so this many is a second and a half at
+	// the most there. A slice that would take more is refused, in words; CutMesh and SlicerJoinedCaps give up past it too.
+	int64_t const kMostSlicerWork = 64000000;
+
 	// The shape as the editor reads it (shape_model.h, uv_model.h), as one mesh with each corner's texture place. False, with why, when a polygon
 	// can't be taken as it is (more than 4 corners, a list of coordinates that doesn't exist or is too short).
 	bool PieceMeshFromShape(ShapeModel const &shape, std::vector<UvList> const &uvLists, PieceMesh *mesh, std::string *why);
@@ -41,7 +48,7 @@ namespace model
 	// the plane crosses is split there, its texture places carried along in proportion; a part with 5 or 6 corners is made into 3s and 4s. With
 	// closeCut, and only when mesh is closed with every face wound alike, each side's cut is closed with caps (fromCut) wound as the mesh is; a cap
 	// takes the picture of a face it was cut from. lines gets the lines the cut drew across the surface. False, with why, when the mesh or the plane
-	// isn't one this takes (nothing is given then).
+	// isn't one this takes, or the cut would take more than kMostSlicerWork (nothing is given then).
 	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
 		std::string *why);
 
@@ -58,7 +65,7 @@ namespace model
 	// A cut piece with the caps of one cut (capOfCut == cut) made into as few polygons as their outline needs, as SliceShape does to every piece
 	// when settings.joinCaps is on: a corner of the cut face's outline within a millimetre of the straight line between the corners kept beside it
 	// is left out (it stays a corner of the side face it came from, a T-junction), and two triangles that make a flat, convex 4-cornered polygon
-	// are made one. A cut face whose caps don't make simple outlines is left as it was.
+	// are made one. A cut face whose caps don't make simple outlines, or would take more than kMostSlicerWork to join, is left as it was.
 	PieceMesh SlicerJoinedCaps(PieceMesh const &mesh, int32_t cut);
 
 	// The shape cut into settings.pieces pieces by planes chosen from settings.seed: each piece about its own centre, with that centre's place in the shape's
@@ -70,5 +77,9 @@ namespace model
 	// face is drawn where a line straight in from its middle meets no polygon of the shape, or meets one first from behind), and its cell's
 	// caps. The hull's faces, and so the caps, take the picture of the shape's polygon nearest them, laid flat in their own plane. A shape that
 	// dips inside its hull by more than half its smallest size is refused; by more than 2 mm, the warning says how far (hullDip).
+	//
+	// A slice that would take more than kMostSlicerWork steps is refused, in words (work says how many it took). The cells it cuts on the way
+	// may hold more points and polygons than one piece may (the shape with its bent polygons split in two, or its hull); every piece it gives
+	// is within the game's limits.
 	SliceResult SliceShape(PieceMesh const &shape, SliceSettings const &settings);
 }

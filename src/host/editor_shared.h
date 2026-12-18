@@ -669,6 +669,8 @@ extern std::wstring levelSourcePath;
 void DeleteLinksFrame();
 bool DeleteLinksRunning();
 void ShowTheWorkingBytes();
+void LevelMark_Keep(bool *wasChanged, unsigned *savedAt);               // the level's "changed since save" mark, kept before a Shape Mode trial (editor_main.cpp)
+void LevelMark_FollowAfterPutBack(bool wasChanged, unsigned savedAt);    // ... and followed again after the trial is put back, when nothing was changed or saved since
 void ShowTheWorkingBytesAgain();   // the same, made even when the level was not edited since the view loaded it (Shape Mode's Play gives the game's own state back this way)
 // made in editor_main.cpp: every sound the editor holds let go BEFORE the game's level goes: CloseTheLevel, and ShowTheWorkingBytes before the view reloads
 void LetGoOfTheLevelsSounds();

@@ -37,6 +37,8 @@
 void ShowTheWorkingBytesAgain();   // editor_screen_keys.cpp: the view loaded again from what the editor holds, edited or not (editor_shared.h)
 extern double local_scale;     // the level's scale: the game's units are the file's times it
 bool PlacementGravityOn();     // editor_main.cpp: Object Placement's Gravity (editor_shared.h)
+void LevelMark_Keep(bool *wasChanged, unsigned *savedAt);
+void LevelMark_FollowAfterPutBack(bool wasChanged, unsigned savedAt);
 
 namespace host
 {
@@ -132,6 +134,8 @@ namespace host
 		int playMostPieces = 0;
 		bool trialHeld = false;       // the slicer's pieces are in the level for a look; they are taken out again before anything else happens (ShapePieces_PutBack)
 		host::ShapePiecesWayBack trialBack;
+		bool trialWasChanged = false;   // the level's "changed since save" mark at the Try, and the last save's count then: the trial must leave the mark as it was
+		unsigned trialSavedAt = 0;
 		bool appliedHeld = false;     // the last Apply can be put back (it is dropped when the screen is left)
 		host::ShapePiecesWayBack appliedBack;
 		int playWait = 0;             // frames to wait after the trial's reload before the break starts: the view shows each object only after its first drawing
@@ -1498,6 +1502,7 @@ namespace host
 				if (open && ShapePieces_PutBack(open, trialBack, &why))
 				{
 					trialHeld = false;
+					LevelMark_FollowAfterPutBack(trialWasChanged, trialSavedAt);   // a level that was not changed reads unchanged again
 				}
 				else
 				{
@@ -1717,6 +1722,8 @@ namespace host
 
 			OpenLevelFile *const open = LevelObjects_OpenForEdit();
 			std::string tw;
+
+			LevelMark_Keep(&trialWasChanged, &trialSavedAt);
 
 			if (!open || !ShapePieces_Try(open, held.shape.number, held.result, &trialBack, &tw))
 			{
