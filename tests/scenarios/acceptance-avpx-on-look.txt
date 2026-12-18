@@ -34,9 +34,35 @@ wait 600
 picture 3
 key 7
 wait 300
-click-bar Misc > Lighting
+# the Gouraud switch (B, the View menu's Gouraud): the level shaded in its own light (Misc > Lighting here lights only the placed objects)
+key B
 wait 600
+state
+expect-status Gouraud: on
 picture 4
+# the same looks from above the level's rooms, where the map itself fills the view: Gouraud on (picture 14), then off: Polygon (11), Polyline (12), Filled Polyline (13)
+camera 20000 -20000 -20000 0
+camera-look 512 0
+wait 800
+state
+picture 14
+key B
+wait 600
+state
+expect-status Gouraud: off
+picture 11
+key 8
+wait 600
+state
+expect-status Draw mode: polyline
+picture 12
+key 9
+wait 600
+state
+expect-status Draw mode: filled polyline
+picture 13
+key 7
+wait 300
 click-bar Mode > Exit
 wait 1200
 click-bar Mode > Strategy Data: Normal
