@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-18, OI, Shape Mode: its screen owns every click and key; the owner's report through Bishop that day: "I could seemingly rotate the object but click in modules behind
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: its screen owns every click and key; a report of that day: "I could seemingly rotate the object but click in modules behind
 # the mode"). In Shape Mode the level is hidden, so a click on the empty stage or on the shape, left or right or double, a drag, the wheel, Delete and the Object Placement keys change nothing
 # outside the mode: no selection, no pick, no status, the level not changed, the screen still Shape Mode. RED on the editor of the first Shape Mode (step 1): a left click on the stage picked
 # the module lying behind it.

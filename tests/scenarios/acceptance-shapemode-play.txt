@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-18, OI, Shape Mode: Play the break; his words that day through Bishop: "P mode to play how it would with the explosion game physics would"). On Sulaco_a, the missile
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: Play the break; asked for that day: "P mode to play how it would with the explosion game physics would"). On Sulaco_a, the missile
 # missile01 has 19 pieces of its own and an explosion of the big kind. P (or Shape > Play the break) breaks it the way the game breaks it: certain damage, its explosion timer, the explosion,
 # the pieces thrown by the game's own MakeFragments and moved by the engine's own dynamics until they are gone; the level is then loaded again, so nothing stays changed. RED on the editor
 # before this change: no P and no Play the break in the Shape menu.
