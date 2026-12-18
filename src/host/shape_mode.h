@@ -43,6 +43,7 @@ namespace host
 	int32_t const kShapeModePiecesCommand = 0x7361;   // Shape > Show the pieces in place (and back to the shape)
 	int32_t const kShapeModeSliceCommand = 0x7362;    // Shape > Slice the shape...: the slicer's window (shape_mode_window.h)
 	int32_t const kShapeModeNewPiecesCommand = 0x7363;   // Shape > Show the new pieces (and back to the shape)
+	int32_t const kShapeModeTexturesCommand = 0x7364;    // Shape > Textures (on, or flat tints)
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
@@ -100,6 +101,7 @@ namespace host
 	bool ShapeMode_CanSlice(std::string *why);                                                    // false, with why, when no shape is held or the shape can't be made into a mesh
 	bool ShapeMode_Slice(model::SliceSettings const &settings, std::string *words);               // true: pieces made, *words says how many; false: nothing made, *words says why
 	std::string ShapeMode_SliceWords();                                                           // what the last slice said ("" when none yet)
+	std::string ShapeMode_ToggleTextures();                                                       // Shape > Textures: on or off, the words
 	std::string ShapeMode_ToggleNewPieces();                                                      // the new pieces shown, or the shape again: the words
 
 	// Shape > Reset the view / Show the pieces in place: the words for the status line
