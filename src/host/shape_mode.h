@@ -55,9 +55,6 @@ namespace host
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
 
-	// The most polygons one shape is drawn with; a shape with more is refused, with the words
-	size_t const kShapeModeMostPolygons = 50000;
-
 	// The Shape Mode screen's number: the screen named "Shape Mode" (inteng_menus.cpp's last stand-in), or kIntengScreenCount when the menus have none
 	inline size_t ShapeModeScreen_Number()
 	{
