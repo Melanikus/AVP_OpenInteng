@@ -1,0 +1,97 @@
+# ACCEPTANCE (2026-12-18): AvPx=0 IN AVP_OpenInteng.ini (src/host/avpx_switch.h; asked that day: "it'll hide everything that's "AvPx only" any
+# functionality like sky map, parent set, water, etc dissappears, the player loads and sees the map with all the modes (Gourand, polyline, filled polyline)
+# but not AvPx renderer (shadows, water, etc)"). The binary map with its own star system, water and rain (BinaryColonyRoof.rif, sha256 48d98632..., a
+# frozen copy; nothing is saved), looking up at its sky as proof-sky-night-stars does:
+# - Construction's Mode has no Sky Map (Video is still there); Object Placement's bar has no Water Options (AvPx) and no AvPx Sky Map, its Create no Water
+#   Surface, Waterfall or Predator Pick-up; Strategy Data's Level has no Lighting looks (Environment Settings stays), and its bar no AvPx Sky Map.
+# - The look: no AvPx water drawn (watertiles 0), and the level drawn in each mode: Polygon (picture 1), Polyline (2), Filled Polyline (3), the Gouraud
+#   switch (4), Strategy Data (5); and the same four from above the rooms, where the map fills the view: Gouraud on (14), then off: Polygon (11),
+#   Polyline (12), Filled Polyline (13).
+# The control, AvPx=1 on the same map and camera: acceptance-avpx-on-look.txt.
+#ini AvPx=0
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures on
+wait 2500
+state
+expect-screen Construction
+click-bar Mode
+expect-field-not-has dropboxes Sky Map
+expect-field-has dropboxes |Video~
+key Esc
+wait 300
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 1500
+camera -27116 -8428 -22837 512
+camera-look -400 0
+wait 800
+state
+expect-field-not-has barboxes Water Options
+expect-field-not-has barboxes AvPx Sky Map
+expect-field watertiles tiles 0 sheets 0
+picture 1
+click-bar Create
+expect-field-not-has dropboxes Water Surface
+expect-field-not-has dropboxes Waterfall
+expect-field-not-has dropboxes Predator Pick-up
+expect-field-has dropboxes Sound
+key Esc
+wait 300
+key 8
+wait 600
+state
+picture 2
+key 9
+wait 600
+state
+picture 3
+key 7
+wait 300
+# the Gouraud switch (B, the View menu's Gouraud): the level shaded in its own light (Misc > Lighting here lights only the placed objects)
+key B
+wait 600
+state
+expect-status Gouraud: on
+picture 4
+# the same looks from above the level's rooms, where the map itself fills the view: Gouraud on (picture 14), then off: Polygon (11), Polyline (12), Filled Polyline (13)
+camera 20000 -20000 -20000 0
+camera-look 512 0
+wait 800
+state
+picture 14
+key B
+wait 600
+state
+expect-status Gouraud: off
+picture 11
+key 8
+wait 600
+state
+expect-status Draw mode: polyline
+picture 12
+key 9
+wait 600
+state
+expect-status Draw mode: filled polyline
+picture 13
+key 7
+wait 300
+click-bar Mode > Exit
+wait 1200
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+camera -27116 -8428 -22837 512
+camera-look -400 0
+wait 800
+state
+expect-field-not-has barboxes AvPx Sky Map
+click-bar Level
+expect-field-not-has dropboxes Lighting
+expect-field-has dropboxes AvP Environment Settings
+key Esc
+wait 300
+key L
+wait 600
+state
+picture 5

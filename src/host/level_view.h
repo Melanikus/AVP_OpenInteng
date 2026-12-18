@@ -115,6 +115,9 @@ void LevelView_SetPanes(void (*draw)(void *context), void *context);
 // right after the main view's camera is this frame's (AvpShowViews: Global_VDB_Ptr) and BEFORE the frame's world lines are drawn, so lines made from the camera (the
 // gizmo's, sized to the screen) are made from the camera they are drawn with, not the last frame's. nullptr takes it away. One at a time.
 void LevelView_SetAfterEyes(void (*eyes)(void *context), void *context);
+// AFTER EVERY OPEN (added 2026-12-18 for the AvPx switch, avpx_switch.h): when given, called once each time LevelView_Open has opened a level (a mode
+// change opens it again), after the game's loader has read it. nullptr takes it away. One at a time; the stock proof never sets it
+void LevelView_SetAfterOpen(void (*afterOpen)());
 
 // Which way the camera faced in the frame last drawn, exactly as the game's renderer used it (view.cpp's UpdateCamera, the look up or
 // down included): its forward and its right, each a direction of length 65536 (the game's ONE_FIXED), in the game's world axes (x to the

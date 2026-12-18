@@ -9,6 +9,7 @@
 #include <string>
 
 #include "avpx_data.h"         // AvpxData_Read: the level's AVPXDATA records, as the editor holds them
+#include "avpx_switch.h"       // AvPx_Shown: AvPx=0 draws none of AvPx's water or sky (added 2026-12-18)
 #include "avpx_water.h"        // WaterSurfaces_Read: the level's water, for watersame
 #include "level_file.h"
 #include "level_objects.h"     // LevelObjects_OpenForEdit
@@ -214,11 +215,36 @@ void host::WaterLook_SetShown(bool on)
 
 bool host::WaterLook_Shown()
 {
-	return shown;
+	return shown && host::AvPx_Shown();
+}
+
+void host::WaterLook_TakeTheAvPxLookOff()
+{
+	std::vector<char> const none;
+
+	host::WaterLookGame_ReadAgain(none);
+	host::WaterLookGame_ReadSkyAgain(none);
+	host::WaterLookGame_ReadShipsAgain(none);
+	handedWater.clear();
+	handedSun.clear();
+	handedShips.clear();
+	seenFor = nullptr;
 }
 
 void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 {
+	// AvPx=0 (avpx_switch.h): none of AvPx's water is drawn or handed, and the level's AvPx data is never handed to the game again after the open took it off
+	if (!host::AvPx_Shown())
+	{
+		drawn = false;
+		viewWidth = width;
+		viewHeight = height;
+		LevelView_SetAvPxWater(false);
+		WaterLookGame_Give(false, true);
+		WaterLookGame_LookUnder(false);
+		return;
+	}
+
 	drawn = shown && waterScreen;
 	viewWidth = width;
 	viewHeight = height;
