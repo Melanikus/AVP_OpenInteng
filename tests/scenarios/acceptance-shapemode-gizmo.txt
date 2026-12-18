@@ -1,0 +1,100 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: the piece gizmo; asked for that day: "a gizmo to click, pickup and move/rotate each piece if I want ... for existing frags and for the sliced ones after slice"). On
+# Colony's drum drum01 the slicer cuts 8 pieces; Shape > Edit the pieces (gizmo) draws them in place; a click picks a piece (it is lit and the gizmo shows on it: three arrows, three rings); dragging an arrow
+# moves the piece (its place, FRAGLOCN changes), dragging a ring turns it (the turn is baked into the piece's own points: its first point changes, its place does not); Esc gives a drag up; Apply writes the
+# edited pieces through the writer on the mapper's yes and Put the applied pieces back gives the level back; a new slice with hand edits present asks first (the same press again throws them away). Nothing
+# is written to the level before Apply. RED on the editor before this change: no Edit the pieces in the Shape menu.
+level C:/Users/Melanikus/source/AvP-builds-excluded/autoplot-genshd1/Genshd1.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/autoplot-genshd1/Genshd1.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit drum01 45 30 3000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+remember-field levelchanged
+click-bar Shape > Slice the shape...
+wait 600
+click-button Slice
+wait 1500
+click-button Close
+wait 500
+state
+expect-field-has shapemode sliced=8
+# the edit mode: nothing picked yet
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+state
+expect-field-has shapemode edit=1
+expect-field-has shapemode sel=-1
+expect-status editing the 8 new pieces
+picture 1
+# a click picks a piece: it is lit, the gizmo is on it
+click-view 0.5 0.45
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+expect-field-not-has shapemode gizmo=-
+picture 2
+remember-field shapemode
+# an arrow dragged moves the piece
+drag-view 0.532 0.456 0.600 0.456
+wait 600
+state
+expect-field-has shapemode edited=1
+expect-field-changed shapemode
+picture 3
+# a ring dragged turns it: its first point changes
+remember-field shapemode
+drag-view 0.536 0.402 0.570 0.450
+wait 600
+state
+expect-field-changed shapemode
+picture 4
+# the level is not changed until Apply
+expect-field-same levelchanged
+# P plays the EDITED pieces as a trial (the writer's way in, taken out again): the level is not changed after it
+key P
+wait 300
+state
+expect-field-has shapemode play=on
+wait 9000
+state
+expect-field-has shapemode play=off
+expect-field-same levelchanged
+# a new slice with hand edits present asks first
+click-bar Shape > Slice the shape...
+wait 600
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode edited=1
+expect-dialog Shape Mode: slice the shape
+click-button Close
+wait 400
+# Apply writes the edited pieces on the mapper's yes
+click-bar Shape > Apply the new pieces...
+wait 500
+state
+expect-dialog Shape Mode: apply the new pieces
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=8
+expect-field levelchanged 1
+picture 5
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-field-has shapemode pieces=0
+expect-status the applied pieces are put back

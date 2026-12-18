@@ -25,6 +25,9 @@
 #include "object_key.h"       // ObjectKey_FindOrFirst
 #include "orbit_camera.h"     // the camera round a point
 #include "shape_edit.h"       // ShapeEdit_Read
+#include "gizmo.h"            // the gizmo's maths
+#include "pick_game.h"        // PickGame_Camera
+#include "pick_ray.h"         // PickRay_FromClick
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
 #include "shape_pieces_write.h" // ShapePieces_Try / PutBack: the new pieces in the level for a look
 #include "level_objects.h"     // LevelObjects_OpenForEdit
@@ -109,6 +112,12 @@ namespace host
 			size_t pieceFacesTextured = 0, pieceFacesOfTexturedKind = 0, pieceLists = 0;   // what the pieces' own faces came to (the state line)
 			size_t flatFaces = 0;                    // faces of the shape that name a picture and are drawn flat because none came of it
 			bool picturesGiven = false;              // the slots are with the renderer now
+			bool editing = false;                    // Shape > Edit the pieces: the working pieces drawn in place and picked with a gizmo
+			bool editedByHand = false;               // a piece was moved or turned by hand: a new slice would throw that away, and asks first
+			bool fromOwnPieces = false;              // the working pieces were taken from the shape's own
+			bool discardAsked = false;               // the question before a re-slice has been put, once
+			int selectedPiece = -1;                  // the piece picked (-1: none)
+			std::vector<int> newPieceOwner;          // for each triangle of newPieceTriangles, the piece it belongs to
 			enum class Showing { Shape, OwnPieces, NewPieces };
 			Showing showing = Showing::Shape;
 			OrbitCameraState orbit;
@@ -141,6 +150,26 @@ namespace host
 		int playWait = 0;             // frames to wait after the trial's reload before the break starts: the view shows each object only after its first drawing
 
 		std::string EndTrial();       // below: the trial pieces out of the level and the view loaded as it was
+		std::string EditWords();      // below: the status line while the pieces are edited
+
+		// THE PIECE GIZMO's state (Shape > Edit the pieces)
+		int gizmoViewX = 0, gizmoViewY = 0, gizmoViewW = 0, gizmoViewH = 0;
+		PickCamera gizmoCamera;                 // the camera of the last frame drawn
+		bool gizmoCameraKnown = false;
+		GizmoFrame gizmoFrame;
+		bool gizmoShown = false;                // a frame was made for the picked piece
+		bool gizmoSent = false;                 // its lines are with the overlay now
+		int pointerX = -1, pointerY = -1;       // the pointer in the view's pixels
+		bool dragging = false;
+		GizmoHandle dragHandle = GizmoHandle::None;
+		GizmoHandle hotHandle = GizmoHandle::None;
+		int32_t dragStartPlace[3] = { 0, 0, 0 };
+		model::PieceMesh dragStartMesh;
+		double dragStartAlong = 0.0;
+		double dragStartOnRing[3] = { 0.0, 0.0, 0.0 };
+		std::string ringPixels;                 // a point on each ring, as gizmoPixels
+		std::string gizmoPixels;                // where the gizmo's centre and arrow tips are on the view, for the harness's state line
+
 		std::string playEnd;          // how the last play ended, in words
 		OrbitCameraState playOrbit;   // the camera round the object in the room (true size, the game's units)
 		int pictureSlotsGiven = 0;    // the slots the renderer holds for the screen now (0 to this number)
@@ -298,7 +327,7 @@ namespace host
 		// A polygon made into triangles (a fan from its first corner), each shaded by how its face turns to a light high on the left and ahead, both sides lit alike (the shape is
 		// looked at from anywhere). place: where the shape's own space starts in the shape's units (a piece's FRAGLOCN; 0 for the shape).
 		void AddPolygon(std::vector<model::ShapePoint> const &points, model::ShapePolygon const &polygon, int32_t const place[3], Held const &about, uint8_t const tint[3], std::vector<LevelViewTriangle> *out,
-			PolyLook const *look = nullptr)
+			PolyLook const *look = nullptr, bool lit = false)
 		{
 			if (polygon.cornerCount < 3 || polygon.cornerCount > 5)
 			{
@@ -342,8 +371,8 @@ namespace host
 			double const shade = 0.36 + 0.64 * facing;
 			bool const textured = look && look->slot >= 0 && polygon.cornerCount <= 4 && look->cornerCount >= polygon.cornerCount;
 			// a textured face is lit by the shade alone (the picture's colours times it); a plain one is its tint times it
-			uint8_t const white[3] = { 255, 255, 255 };
-			uint8_t const *const base = textured ? white : tint;
+			uint8_t const white[3] = { 255, 255, 255 }, warm[3] = { 255, 232, 120 };
+			uint8_t const *const base = textured ? (lit ? warm : white) : tint;
 			uint32_t const colour = 0xff000000u | ((uint32_t)(base[0] * shade) << 16) | ((uint32_t)(base[1] * shade) << 8) | (uint32_t)(base[2] * shade);
 
 			for (int c = 1; c + 1 < polygon.cornerCount; c++)
@@ -600,6 +629,7 @@ namespace host
 		void MakeNewPieceTriangles(Held *what)
 		{
 			what->newPieceTriangles.clear();
+			what->newPieceOwner.clear();
 
 			for (size_t k = 0; k < what->result.pieces.size(); k++)
 			{
@@ -618,7 +648,7 @@ namespace host
 
 				for (int axis = 0; axis < 3; axis++)
 				{
-					place[axis] = RoundedTo((double)here[axis] * (1.0 + kPullApart));   // along its place counted from the shape's ORIGIN, as the game throws a piece
+					place[axis] = RoundedTo((double)here[axis] * (1.0 + (what->editing ? 0.0 : kPullApart)));   // along its place counted from the shape's ORIGIN, as the game throws a piece; in place when editing
 				}
 
 				uint8_t tint[3], light[3];
@@ -645,15 +675,23 @@ namespace host
 
 					list.cornerCount = polygon.cornerCount;
 
-					for (int k = 0; k < polygon.cornerCount && k < 4; k++)
+					for (int u = 0; u < polygon.cornerCount && u < 4; u++)
 					{
-						list.corners[k].u = polygon.corners[k].u;
-						list.corners[k].v = polygon.corners[k].v;
+						list.corners[u].u = polygon.corners[u].u;
+						list.corners[u].v = polygon.corners[u].v;
 					}
 
 					bool const looks = polygon.picture >= 0 && LookOf(what, polygon.picture, list, polygon.cornerCount, &look);
+					bool const picked = what->editing && (int)k == what->selectedPiece;
+					static uint8_t const pickedTint[3] = { 255, 238, 70 };
+					size_t const before = what->newPieceTriangles.size();
 
-					AddPolygon(points, shaped, place, *what, polygon.fromCut ? light : tint, &what->newPieceTriangles, looks ? &look : nullptr);
+					AddPolygon(points, shaped, place, *what, picked ? pickedTint : (polygon.fromCut ? light : tint), &what->newPieceTriangles, looks ? &look : nullptr, picked);
+
+					for (size_t made = before; made < what->newPieceTriangles.size(); made++)
+					{
+						what->newPieceOwner.push_back((int)k);
+					}
 				}
 			}
 		}
@@ -1212,6 +1250,11 @@ namespace host
 
 	std::string ShapeMode_Words()
 	{
+		if (held.has && held.editing)
+		{
+			return EditWords();
+		}
+
 		if (!held.has)
 		{
 			return "Shape Mode: no shape yet; in Object Placement, select a placed object and right-click, Shape Mode";
@@ -1260,7 +1303,9 @@ namespace host
 		return "shape polygons=" + std::to_string((unsigned long long)held.shape.polygons.size()) + " triangles=" + std::to_string((unsigned long long)held.shapeTriangles.size()) +
 			" pieces=" + std::to_string((unsigned long long)held.pieces.size()) + " piecetriangles=" + std::to_string((unsigned long long)held.pieceTriangles.size()) +
 			" showing=" + (held.showing == Held::Showing::OwnPieces ? "pieces" : held.showing == Held::Showing::NewPieces ? "newpieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users) +
-			" play=" + (playing ? "on" : "off") + " playframes=" + std::to_string((long long)playFrames) + " playend=" + (playEnd.empty() ? std::string("-") : playEnd) + " stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
+			" edit=" + (held.editing ? "1" : "0") + " sel=" + std::to_string((long long)held.selectedPiece) + " edited=" + (held.editedByHand ? "1" : "0") + " drag=" + (dragging ? "1" : "0") + " hot=" + Gizmo_HandleName(hotHandle) + " gizmo=" + (gizmoPixels.empty() ? std::string("-") : gizmoPixels) + " rings=" + (ringPixels.empty() ? std::string("-") : ringPixels) +
+			" selplace=" + (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size() ? std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].place.x) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].place.y) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].place.z) : std::string("-")) +
+			" selpoint=" + (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size() && !held.result.pieces[(size_t)held.selectedPiece].mesh.points.empty() ? std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].x) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].y) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].z) : std::string("-")) + " play=" + (playing ? "on" : "off") + " playframes=" + std::to_string((long long)playFrames) + " playend=" + (playEnd.empty() ? std::string("-") : playEnd) + " stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
 			" meshok=" + (held.meshOk ? "1" : "0") + " sliced=" + std::to_string((unsigned long long)(held.sliced ? held.result.pieces.size() : 0)) + " cutlines=" + std::to_string((unsigned long long)held.cutLines.size()) +
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
@@ -1386,6 +1431,15 @@ namespace host
 			return false;
 		}
 
+		// a new slice throws the pieces away, hand edits with them: it asks first (the same press again says yes)
+		if (held.editedByHand && !held.discardAsked)
+		{
+			held.discardAsked = true;
+			*words = "Shape Mode: nothing cut yet: a new slice throws away your hand edits of the pieces; press Slice again to throw them away";
+			held.sliceWords = *words;
+			return false;
+		}
+
 		model::SliceResult made = model::SliceShape(held.mesh, settings);
 
 		held.settings = settings;
@@ -1409,6 +1463,11 @@ namespace host
 
 		held.result = made;
 		held.sliced = true;
+		held.editedByHand = false;
+		held.discardAsked = false;
+		held.fromOwnPieces = false;
+		held.selectedPiece = -1;
+		dragging = false;
 		MakeNewPieceTriangles(&held);
 		MakeCutLines(&held);
 
@@ -1554,6 +1613,442 @@ namespace host
 			*words = "playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; the view is loaded again after, so nothing stays changed";
 			return true;
 		}
+	}
+
+	// ---- THE PIECE GIZMO (Shape > Edit the pieces) ----
+	namespace
+	{
+		int32_t &Coordinate(model::PiecePoint &point, int axis)
+		{
+			return axis == 0 ? point.x : (axis == 1 ? point.y : point.z);
+		}
+
+		int32_t Held32(double value)
+		{
+			double const most = (double)model::kFarthestPiecePlace - 1.0;
+
+			return (int32_t)(value > most ? most : (value < -most ? -most : floor(value + 0.5)));
+		}
+
+		// Möller-Trumbore, both sides of the face: how far along the line (1 long) the triangle is hit, false when it is not
+		bool RayHitsTriangle(double const origin[3], double const direction[3], LevelViewTriangle const &t, double *distance)
+		{
+			double const a[3] = { (double)t.a[0], (double)t.a[1], (double)t.a[2] }, b[3] = { (double)t.b[0], (double)t.b[1], (double)t.b[2] }, c[3] = { (double)t.c[0], (double)t.c[1], (double)t.c[2] };
+			double const e1[3] = { b[0] - a[0], b[1] - a[1], b[2] - a[2] }, e2[3] = { c[0] - a[0], c[1] - a[1], c[2] - a[2] };
+			double const p[3] = { direction[1] * e2[2] - direction[2] * e2[1], direction[2] * e2[0] - direction[0] * e2[2], direction[0] * e2[1] - direction[1] * e2[0] };
+			double const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+
+			if (fabs(det) < 1e-9)
+			{
+				return false;
+			}
+
+			double const inv = 1.0 / det;
+			double const tv[3] = { origin[0] - a[0], origin[1] - a[1], origin[2] - a[2] };
+			double const u = (tv[0] * p[0] + tv[1] * p[1] + tv[2] * p[2]) * inv;
+
+			if (u < 0.0 || u > 1.0)
+			{
+				return false;
+			}
+
+			double const q[3] = { tv[1] * e1[2] - tv[2] * e1[1], tv[2] * e1[0] - tv[0] * e1[2], tv[0] * e1[1] - tv[1] * e1[0] };
+			double const v = (direction[0] * q[0] + direction[1] * q[1] + direction[2] * q[2]) * inv;
+
+			if (v < 0.0 || u + v > 1.0)
+			{
+				return false;
+			}
+
+			double const along = (e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) * inv;
+
+			if (along <= 0.0)
+			{
+				return false;
+			}
+
+			*distance = along;
+			return true;
+		}
+
+		// The piece under the pointer (view pixels): the nearest of the drawn triangles the line through it meets, or -1
+		int PiecePickedAt(double x, double y)
+		{
+			PickRay ray;
+
+			if (!gizmoCameraKnown || PickRay_FromClick(gizmoCamera, (int32_t)x, (int32_t)y, &ray) != PickRayMade::Made)
+			{
+				return -1;
+			}
+
+			double const length = sqrt((double)ray.direction[0] * ray.direction[0] + (double)ray.direction[1] * ray.direction[1] + (double)ray.direction[2] * ray.direction[2]);
+
+			if (!(length > 0.0))
+			{
+				return -1;
+			}
+
+			double const origin[3] = { (double)ray.from[0], (double)ray.from[1], (double)ray.from[2] };
+			double const direction[3] = { ray.direction[0] / length, ray.direction[1] / length, ray.direction[2] / length };
+			double best = 1e300;
+			int found = -1;
+
+			for (size_t t = 0; t < held.newPieceTriangles.size() && t < held.newPieceOwner.size(); t++)
+			{
+				double distance = 0.0;
+
+				if (RayHitsTriangle(origin, direction, held.newPieceTriangles[t], &distance) && distance < best)
+				{
+					best = distance;
+					found = held.newPieceOwner[t];
+				}
+			}
+
+			return found;
+		}
+
+		std::string EditWords()
+		{
+			std::string words = "Shape Mode: editing the " + std::to_string((unsigned long long)held.result.pieces.size()) + (held.fromOwnPieces ? " pieces of its own (a copy)" : " new pieces") + ": click a piece to pick it, drag an arrow to move it (its place, FRAGLOCN), a ring to turn it (a turn is baked into the piece's own points when applied), Esc gives a drag up";
+
+			if (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size())
+			{
+				model::ShapePiece const &piece = held.result.pieces[(size_t)held.selectedPiece];
+
+				words += "; piece " + std::to_string((long long)held.selectedPiece + 1) + " at " + std::to_string((long long)piece.place.x) + " " + std::to_string((long long)piece.place.y) + " " + std::to_string((long long)piece.place.z);
+
+				if (piece.place.x == 0 && piece.place.y == 0 && piece.place.z == 0)
+				{
+					words += " (the game throws a piece at 0 0 0 from a random spot in the shape's box)";
+				}
+			}
+
+			words += held.editedByHand ? "; edited by hand: Shape > Apply the new pieces... writes them, a new slice asks first" : std::string("; Shape > Apply the new pieces... writes them");
+			return words;
+		}
+
+		// The shape's own pieces taken as a copy for editing, in the slicer's form (each mesh read through the slicer's own reader, so a face it cannot take refuses the edit, in words)
+		bool TakeOwnPiecesForEditing(std::string *why)
+		{
+			model::SliceResult taken;
+
+			for (HeldPiece const &own : held.pieces)
+			{
+				model::ShapePiece piece;
+				std::string reason;
+
+				if (!model::PieceMeshFromShape(own.shape, own.lists, &piece.mesh, &reason))
+				{
+					*why = "a piece of its own can't be edited: " + reason;
+					return false;
+				}
+
+				piece.place.x = own.place[0];
+				piece.place.y = own.place[1];
+				piece.place.z = own.place[2];
+				piece.count = own.count > 0 ? own.count : 1;
+				taken.pieces.push_back(piece);
+			}
+
+			held.result = taken;
+			held.sliced = true;
+			held.fromOwnPieces = true;
+			held.cutLines.clear();
+			return true;
+		}
+	}
+
+	std::string ShapeMode_ToggleEdit()
+	{
+		if (!held.has)
+		{
+			return ShapeMode_Words();
+		}
+
+		if (playing || trialHeld)
+		{
+			return "Shape Mode: a play is running: wait for it to end";
+		}
+
+		if (held.editing)
+		{
+			held.editing = false;
+			held.selectedPiece = -1;
+			dragging = false;
+			held.showing = Held::Showing::Shape;
+			MakeNewPieceTriangles(&held);
+			return "Shape Mode: editing ended; the pieces keep their changes (Shape > Show the new pieces, P and Apply use them)";
+		}
+
+		if (!held.sliced && !held.pieces.empty())
+		{
+			std::string why;
+
+			if (!TakeOwnPiecesForEditing(&why))
+			{
+				return "Shape Mode: " + why;
+			}
+		}
+
+		if (!held.sliced || held.result.pieces.empty())
+		{
+			return "Shape Mode: no pieces to edit: Shape > Slice the shape... makes some, or the shape has pieces of its own";
+		}
+
+		held.editing = true;
+		held.selectedPiece = -1;
+		held.showing = Held::Showing::NewPieces;
+		MakeNewPieceTriangles(&held);
+		return EditWords();
+	}
+
+	void ShapeMode_EditFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32_t viewHeight)
+	{
+		gizmoViewX = viewX;
+		gizmoViewY = viewY;
+		gizmoViewW = viewWidth;
+		gizmoViewH = viewHeight;
+
+		bool shown = false;
+
+		if (held.has && held.editing && !playing && viewWidth > 0 && viewHeight > 0)
+		{
+			PickCamera camera;
+
+			if (PickGame_Camera(viewWidth, viewHeight, &camera))
+			{
+				gizmoCamera = camera;   // the camera the frame is drawn from: a click picks a piece by it, with or without one picked
+				gizmoCameraKnown = true;
+			}
+			else
+			{
+				gizmoCameraKnown = false;
+			}
+		}
+
+		if (gizmoCameraKnown && held.has && held.editing && !playing && held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size())
+		{
+			PickCamera const &camera = gizmoCamera;
+
+			if (true)
+			{
+				model::ShapePiece const &piece = held.result.pieces[(size_t)held.selectedPiece];
+				int32_t const placeDraw[3] = { RoundedTo(((double)piece.place.x - held.centre[0]) * held.scale), RoundedTo(((double)piece.place.y - held.centre[1]) * held.scale), RoundedTo(((double)piece.place.z - held.centre[2]) * held.scale) };
+				int32_t const identity[9] = { kPickOne, 0, 0, 0, kPickOne, 0, 0, 0, kPickOne };
+
+				if (Gizmo_Frame(camera, placeDraw, identity, false, &gizmoFrame))
+				{
+					hotHandle = dragging ? dragHandle : (pointerX >= 0 ? Gizmo_Hit(camera, gizmoFrame, GizmoRings::All, pointerX - viewX, pointerY - viewY) : GizmoHandle::None);
+
+					std::vector<TrackLine> lines;
+
+					Gizmo_Lines(camera, gizmoFrame, GizmoRings::All, hotHandle, &lines);
+					WorldOverlay_Extra(lines);
+					gizmoSent = true;
+					shown = true;
+
+					// where the centre and the arrow tips are on the view, in its pixels (the state line: a scene presses there)
+					gizmoPixels.clear();
+					ringPixels.clear();
+
+					// a point on each ring too (r x, r y, r z: where a press takes the ring, for the harness)
+					for (int ring = 0; ring < 3; ring++)
+					{
+						int32_t at[3];
+						double px = 0.0, py = 0.0, ahead = 0.0;
+
+						for (int axis = 0; axis < 3; axis++)
+						{
+							at[axis] = placeDraw[axis] + RoundedTo(gizmoFrame.axis[(ring + 1) % 3][axis] * gizmoFrame.radius);
+						}
+
+						if (PickRay_Project(camera, at, &px, &py, &ahead))
+						{
+							ringPixels += (ring == 0 ? "rx" : (ring == 1 ? "ry" : "rz")) + std::to_string((long long)(px + 0.5)) + "," + std::to_string((long long)(py + 0.5)) + ";";
+						}
+					}
+
+					for (int part = 0; part < 4; part++)
+					{
+						int32_t at[3];
+						double px = 0.0, py = 0.0, ahead = 0.0;
+
+						for (int axis = 0; axis < 3; axis++)
+						{
+							at[axis] = placeDraw[axis] + (part > 0 && axis == part - 1 ? RoundedTo(gizmoFrame.length) : 0);
+						}
+
+						if (PickRay_Project(camera, at, &px, &py, &ahead))
+						{
+							gizmoPixels += (part == 0 ? "c" : (part == 1 ? "x" : (part == 2 ? "y" : "z"))) + std::to_string((long long)(px + 0.5)) + "," + std::to_string((long long)(py + 0.5)) + (part < 3 ? ";" : "");
+						}
+					}
+				}
+			}
+		}
+
+		gizmoShown = shown;
+
+		if (!shown)
+		{
+			hotHandle = GizmoHandle::None;
+			gizmoPixels.clear();
+			ringPixels.clear();
+
+			if (gizmoSent)
+			{
+				WorldOverlay_Extra(std::vector<TrackLine>());
+				gizmoSent = false;
+			}
+		}
+	}
+
+	void ShapeMode_EditAfterEyes()
+	{
+		ShapeMode_EditFrame(gizmoViewX, gizmoViewY, gizmoViewW, gizmoViewH);
+	}
+
+	bool ShapeMode_EditPress(int32_t x, int32_t y)
+	{
+		if (!held.has || !held.editing || playing || trialHeld || !gizmoCameraKnown)
+		{
+			return false;
+		}
+
+		if (dragging)
+		{
+			return true;
+		}
+
+		double const px = (double)(x - gizmoViewX), py = (double)(y - gizmoViewY);
+
+		// a handle of the gizmo on the picked piece takes the press: an arrow starts a move, a ring a turn
+		if (gizmoShown && held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size())
+		{
+			GizmoHandle const hit = Gizmo_Hit(gizmoCamera, gizmoFrame, GizmoRings::All, px, py);
+			int const axis = Gizmo_AxisOf(hit);
+
+			if (axis >= 0)
+			{
+				bool const started = Gizmo_IsTurn(hit) ? Gizmo_OnRingPlane(gizmoCamera, gizmoFrame, axis, (int32_t)px, (int32_t)py, dragStartOnRing) : Gizmo_AlongAxis(gizmoCamera, gizmoFrame, axis, (int32_t)px, (int32_t)py, &dragStartAlong);
+
+				if (started)
+				{
+					model::ShapePiece const &piece = held.result.pieces[(size_t)held.selectedPiece];
+
+					dragHandle = hit;
+					dragging = true;
+					dragStartPlace[0] = piece.place.x;
+					dragStartPlace[1] = piece.place.y;
+					dragStartPlace[2] = piece.place.z;
+					dragStartMesh = piece.mesh;
+					return true;
+				}
+			}
+		}
+
+		// else a click picks the piece under it (none: nothing is picked)
+		int const picked = PiecePickedAt(px, py);
+
+		if (picked != held.selectedPiece)
+		{
+			held.selectedPiece = picked;
+			MakeNewPieceTriangles(&held);
+		}
+
+		return true;
+	}
+
+	bool ShapeMode_EditPointer(int32_t x, int32_t y, bool shift)
+	{
+		pointerX = x;
+		pointerY = y;
+
+		if (!dragging || !held.has || held.selectedPiece < 0 || (size_t)held.selectedPiece >= held.result.pieces.size())
+		{
+			return false;
+		}
+
+		model::ShapePiece &piece = held.result.pieces[(size_t)held.selectedPiece];
+		int const axis = Gizmo_AxisOf(dragHandle);
+		int32_t const px = x - gizmoViewX, py = y - gizmoViewY;
+
+		if (!Gizmo_IsTurn(dragHandle))
+		{
+			double along = 0.0;
+
+			if (Gizmo_AlongAxis(gizmoCamera, gizmoFrame, axis, px, py, &along) && held.scale > 0.0)
+			{
+				// along the shape's own axis: the drawing is the shape, scaled and moved, never turned
+				piece.place.x = dragStartPlace[0];
+				piece.place.y = dragStartPlace[1];
+				piece.place.z = dragStartPlace[2];
+				Coordinate(piece.place, axis) = Held32((double)dragStartPlace[axis] + (along - dragStartAlong) / held.scale);
+			}
+		}
+		else
+		{
+			double now[3];
+
+			if (Gizmo_OnRingPlane(gizmoCamera, gizmoFrame, axis, px, py, now))
+			{
+				double angle = Gizmo_AngleAbout(gizmoFrame.axis[axis], dragStartOnRing, now);
+
+				if (shift)
+				{
+					angle = Gizmo_Snap(angle, kGizmoSnapRadians);
+				}
+
+				double const k[3] = { gizmoFrame.axis[axis][0], gizmoFrame.axis[axis][1], gizmoFrame.axis[axis][2] };
+				double const cs = cos(angle), sn = sin(angle);
+
+				// every point of the piece, as it was at the press, turned about its own middle (Rodrigues' sum): the turn lives in the points
+				for (size_t p = 0; p < piece.mesh.points.size() && p < dragStartMesh.points.size(); p++)
+				{
+					double const v[3] = { (double)dragStartMesh.points[p].x, (double)dragStartMesh.points[p].y, (double)dragStartMesh.points[p].z };
+					double const cross[3] = { k[1] * v[2] - k[2] * v[1], k[2] * v[0] - k[0] * v[2], k[0] * v[1] - k[1] * v[0] };
+					double const dot = k[0] * v[0] + k[1] * v[1] + k[2] * v[2];
+
+					piece.mesh.points[p].x = Held32(v[0] * cs + cross[0] * sn + k[0] * dot * (1.0 - cs));
+					piece.mesh.points[p].y = Held32(v[1] * cs + cross[1] * sn + k[1] * dot * (1.0 - cs));
+					piece.mesh.points[p].z = Held32(v[2] * cs + cross[2] * sn + k[2] * dot * (1.0 - cs));
+				}
+			}
+		}
+
+		MakeNewPieceTriangles(&held);
+		return true;
+	}
+
+	bool ShapeMode_EditRelease()
+	{
+		if (!dragging)
+		{
+			return false;
+		}
+
+		dragging = false;
+		held.editedByHand = true;
+		held.discardAsked = false;
+		return true;
+	}
+
+	bool ShapeMode_EditEscape()
+	{
+		if (!dragging || !held.has || held.selectedPiece < 0 || (size_t)held.selectedPiece >= held.result.pieces.size())
+		{
+			return false;
+		}
+
+		model::ShapePiece &piece = held.result.pieces[(size_t)held.selectedPiece];
+
+		piece.place.x = dragStartPlace[0];
+		piece.place.y = dragStartPlace[1];
+		piece.place.z = dragStartPlace[2];
+		piece.mesh = dragStartMesh;
+		dragging = false;
+		MakeNewPieceTriangles(&held);
+		return true;
 	}
 
 	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why)

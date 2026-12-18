@@ -30,11 +30,21 @@ state
 expect-dialog Shape Mode: the shape's own pieces
 expect-field-has dialoglabels 95 pieces: one set of 19
 picture 2
+# a piece picked in the list (the list's keys: Down, Down, Enter) is lit on the shape
+click-combo 1
+wait 300
+key Down
+key Down
+key Enter
+wait 300
+state
+expect-field-has shapemode lit=1
 picture 3
 click-button Close
 wait 400
 state
 expect-no-dialog
+expect-field-has shapemode lit=-1
 # the pieces that share a place drawn side by side
 click-bar Shape > Pull the pieces apart
 wait 500

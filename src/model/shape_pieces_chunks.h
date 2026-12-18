@@ -12,15 +12,23 @@
 //   SHPUVCRD  a count of lists, then for each list a count of corners and a u and v for each;
 //   FRAGDATA  16 bytes: how many of this piece one break throws, then 3 zeros;
 //   FRAGLOCN  28 bytes: where the piece's centre starts, in the parent's space (3 whole numbers), then 4 zeros.
-// The stock pieces also hold a name (SHPFNAME), merge data (SHPMRGDT) or a centre (SHPCENTR); the game's loader needs none of them for a piece,
-// and none is written here. The chunks go in the second most common stock order: SUBSHPHD, SHPRAWVT, SHPVNORM, SHPPNORM, SHPPOLYS, SHPUVCRD,
-// FRAGDATA, FRAGLOCN (2,308 stock pieces; the most common one puts FRAGDATA and FRAGLOCN before the points).
+//   SHPMRGDT  one whole number for each polygon: the triangle the loader puts it together with as one four-cornered polygon, or -1;
+//   SHPFNAME  the piece's name, a zero, and zeros to a whole number of 4 bytes;
+//   SHPCENTR  16 bytes: a middle (3 whole numbers) and the distance from it to the farthest point (a float). The game never uses it.
+// Every stock piece has merge data, 8,691 have a centre. The chunks go in the stock pieces' most common order (6,966 of 11,163): SUBSHPHD,
+// SHPMRGDT, SHPFNAME, FRAGDATA, FRAGLOCN, SHPRAWVT, SHPVNORM, SHPPNORM, SHPPOLYS, SHPUVCRD, SHPCENTR.
 //
 // THE NUMBERS MADE HERE:
 // - normals as inteng's own Recalculate Normals and Extents makes them (shape_maths.h): a polygon's from its first three corners, a point's the
 //   sum of its polygons' made one long. Measured on the stock pieces: 134,920 polygon normals point the same way as that, none the other way
 //   (7,458 others differ by more than a little, my guess: bent quads); 123,702 of 143,709 point normals are that sum;
 // - the box from the points; the radius is the farthest point from the piece's own origin (its centre);
+// - the merge data by a rule of ours (shape_pieces_chunks.cpp says it whole): a pair only where the loader will put the two triangles together
+//   and the polygon made is convex, worked out in whole numbers; never a piece's only two polygons, so a piece of two triangles is still two
+//   polygons to the game, and the game throws as glass only the slicer's own one-polygon pieces;
+// - the name "piece<number>@autofrag", numbered from 01 in the order written;
+// - the centre the middle of the box, each half rounded down, and its distance the smallest float at least as far as the farthest point, as
+//   7,409 of the stock centres are (the rest within 1 mm);
 // - each textured polygon gets a list of its own, numbered in polygon order, and its colour word is that number in the top 16 bits and its
 //   picture in the low 15 (chunk_load.cpp copy_to_shapeheader); a polygon that isn't textured keeps the colour word it has.
 //
