@@ -28,6 +28,7 @@
 #include <string.h>
 
 #include <string>
+#include <vector>
 
 #include "inteng_menus.h"
 #include "shape_pieces.h"   // the slicer's settings and what it gives
@@ -44,6 +45,8 @@ namespace host
 	int32_t const kShapeModeSliceCommand = 0x7362;    // Shape > Slice the shape...: the slicer's window (shape_mode_window.h)
 	int32_t const kShapeModeNewPiecesCommand = 0x7363;   // Shape > Show the new pieces (and back to the shape)
 	int32_t const kShapeModeTexturesCommand = 0x7364;    // Shape > Textures (on, or flat tints)
+	int32_t const kShapeModePiecesListCommand = 0x7365;  // Shape > Pieces...: the list of the shape's own pieces (the stack view)
+	int32_t const kShapeModePullApartCommand = 0x7366;   // Shape > Pull the pieces apart: pieces that share a place drawn side by side
 
 	// The shape is drawn about as big as this (millimetres of the game's view: the farthest corner from the middle)
 	double const kShapeModeDrawRadius = 2000.0;
@@ -101,6 +104,13 @@ namespace host
 	bool ShapeMode_CanSlice(std::string *why);                                                    // false, with why, when no shape is held or the shape can't be made into a mesh
 	bool ShapeMode_Slice(model::SliceSettings const &settings, std::string *words);               // true: pieces made, *words says how many; false: nothing made, *words says why
 	std::string ShapeMode_SliceWords();                                                           // what the last slice said ("" when none yet)
+	// THE STACK VIEW of the shape's own pieces: how many, at how many places, how many in one, how many different, a set repeated, and each piece in a row; clicking a row lights that piece
+	std::string ShapeMode_PiecesSummary();                                                        // "" when the shape has no pieces of its own
+	std::vector<std::string> ShapeMode_PieceRows();                                               // each piece: number, faces, place, "same as #n", how many sit at its place
+	void ShapeMode_LightPiece(int index);                                                         // -1: none lit
+	std::string ShapeMode_TogglePullApart();                                                      // pieces that share a place drawn side by side, or together
+	bool ShapeMode_PullApartIsOn();
+
 	std::string ShapeMode_ToggleTextures();                                                       // Shape > Textures: on or off, the words
 	std::string ShapeMode_ToggleNewPieces();                                                      // the new pieces shown, or the shape again: the words
 

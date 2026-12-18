@@ -10,6 +10,7 @@
 #include <vector>
 
 #include <map>
+#include <set>
 
 #include "RimLoader.h"        // the game's own RIM reader: the shape's pictures
 #include "level_file_name.h"  // LevelFileName_WhyRefused: the level's own rule for a picture's name
@@ -45,6 +46,11 @@ namespace host
 			std::vector<model::UvList> lists;   // its own texture places (SHPUVCRD), by the list number its polygons' colour words hold
 			int32_t place[3] = { 0, 0, 0 };
 			int32_t count = 1;
+			// THE STACK VIEW (step A): what this piece is among the others
+			uint64_t meshHash = 0;          // its points and faces, not its place
+			int sameAs = -1;                // the first earlier piece with the same points, faces and place (-1: none)
+			int atPlace = 1;                // how many pieces sit at this very place (itself included)
+			int32_t spread[3] = { 0, 0, 0 };   // where Shape > Pull the pieces apart puts it, beside the others at its place (drawn only)
 		};
 
 		// A picture read for the screen, as LevelView_SetPicture takes it
@@ -72,6 +78,11 @@ namespace host
 			double scale = 1.0;                      // the drawing's units to the shape's: a point drawn at (point - centre) x scale
 			std::vector<HeldPiece> pieces;
 			std::string pieceNote;                   // why the pieces are none or fewer than the file has, in words ("" when all was read)
+			// the stack view of the shape's own pieces
+			size_t places = 0, mostAtPlace = 0, different = 0, setSize = 0, setRepeats = 1, atOrigin = 0;
+			bool piecesMissTheShape = false;         // the pieces' box and the shape's do not overlap (the file puts them elsewhere)
+			int lit = -1;                            // the piece the list lights (-1 none)
+			bool spread = false;                     // pieces that share a place are drawn side by side
 			std::string breaks;                      // whether the game would break the object, in words
 			std::vector<LevelViewTriangle> shapeTriangles;
 			std::vector<LevelViewTriangle> pieceTriangles;
@@ -83,6 +94,7 @@ namespace host
 			std::string pictureNote;                 // what could not be read, in words
 			std::map<int32_t, std::string> lost;     // picture numbers a face asked for and no picture came of: why
 			bool textures = true;
+			bool outsideList = false;                // the names came from the outside file's own picture list
 			bool outsideShape = false;               // the shape comes from an outside file (SHPEXTFL): its pictures are that file's list, not the level's
 			size_t pieceFacesTextured = 0, pieceFacesOfTexturedKind = 0, pieceLists = 0;   // what the pieces' own faces came to (the state line)
 			size_t flatFaces = 0;                    // faces of the shape that name a picture and are drawn flat because none came of it
@@ -340,6 +352,171 @@ namespace host
 			}
 		}
 
+		// FNV-1a over the numbers
+		void Mix(uint64_t *hash, int64_t value)
+		{
+			for (int b = 0; b < 8; b++)
+			{
+				*hash ^= (uint64_t)((value >> (b * 8)) & 0xff);
+				*hash *= 1099511628211ull;
+			}
+		}
+
+		// THE STACK VIEW's numbers (step A): how many pieces, at how many places, how many together at one place, how many different, whether the file holds one set of them over again in order
+		// (one set of 19 five times over: Sulaco's missile3), which are the same as an earlier one (same points, faces and place), and where each goes when the pieces that share a place are
+		// drawn side by side. A piece at place 0, 0, 0 is not "at the origin" in the game: it starts at a random spot in the shape's box (said in the words)
+		void AnalysePieces(Held *what)
+		{
+			what->places = what->mostAtPlace = what->different = what->setSize = what->atOrigin = 0;
+			what->setRepeats = 1;
+			what->piecesMissTheShape = false;
+
+			std::map<std::vector<int32_t>, std::vector<size_t> > byPlace;
+			std::set<uint64_t> meshes;
+
+			for (size_t k = 0; k < what->pieces.size(); k++)
+			{
+				HeldPiece &piece = what->pieces[k];
+				uint64_t hash = 1469598103934665603ull;
+
+				Mix(&hash, (int64_t)piece.shape.points.size());
+
+				for (model::ShapePoint const &point : piece.shape.points)
+				{
+					Mix(&hash, point.x);
+					Mix(&hash, point.y);
+					Mix(&hash, point.z);
+				}
+
+				for (model::ShapePolygon const &polygon : piece.shape.polygons)
+				{
+					Mix(&hash, polygon.cornerCount);
+					Mix(&hash, polygon.engineType);
+					Mix(&hash, polygon.flags);
+					Mix(&hash, polygon.colour);
+
+					for (int c = 0; c < polygon.cornerCount && c < 5; c++)
+					{
+						Mix(&hash, polygon.corners[c]);
+					}
+				}
+
+				piece.meshHash = hash;
+				meshes.insert(hash);
+				piece.sameAs = -1;
+
+				for (size_t j = 0; j < k && piece.sameAs < 0; j++)
+				{
+					HeldPiece const &other = what->pieces[j];
+
+					if (other.meshHash == hash && other.place[0] == piece.place[0] && other.place[1] == piece.place[1] && other.place[2] == piece.place[2])
+					{
+						piece.sameAs = (int)j;
+					}
+				}
+
+				byPlace[std::vector<int32_t>(piece.place, piece.place + 3)].push_back(k);
+				what->atOrigin += (piece.place[0] == 0 && piece.place[1] == 0 && piece.place[2] == 0) ? 1 : 0;
+			}
+
+			what->places = byPlace.size();
+			what->different = meshes.size();
+
+			for (auto &group : byPlace)
+			{
+				if (group.second.size() > what->mostAtPlace) { what->mostAtPlace = group.second.size(); }
+
+				// side by side along x, centred on their place, a little more than the widest of them apart
+				int32_t widest = 1;
+
+				for (size_t index : group.second)
+				{
+					HeldPiece const &piece = what->pieces[index];
+					int32_t low = INT32_MAX, high = INT32_MIN;
+
+					for (model::ShapePoint const &point : piece.shape.points)
+					{
+						low = point.x < low ? point.x : low;
+						high = point.x > high ? point.x : high;
+					}
+
+					widest = (high > low && high - low > widest) ? high - low : widest;
+				}
+
+				for (size_t i = 0; i < group.second.size(); i++)
+				{
+					HeldPiece &piece = what->pieces[group.second[i]];
+
+					piece.atPlace = (int)group.second.size();
+					piece.spread[0] = group.second.size() > 1 ? (int32_t)(((double)i - ((double)group.second.size() - 1.0) / 2.0) * (double)widest * 1.25) : 0;
+					piece.spread[1] = piece.spread[2] = 0;
+				}
+			}
+
+			// one set of k pieces over again in order: piece i is piece i mod k, with its place
+			size_t const n = what->pieces.size();
+
+			for (size_t k = 1; k < n; k++)
+			{
+				if (n % k != 0)
+				{
+					continue;
+				}
+
+				bool again = true;
+
+				for (size_t i = k; again && i < n; i++)
+				{
+					HeldPiece const &a = what->pieces[i], &b = what->pieces[i % k];
+
+					again = a.meshHash == b.meshHash && a.place[0] == b.place[0] && a.place[1] == b.place[1] && a.place[2] == b.place[2];
+				}
+
+				if (again)
+				{
+					what->setSize = k;
+					what->setRepeats = n / k;
+					break;
+				}
+			}
+
+			// the pieces and the shape in the file: their boxes overlap, or the file puts the pieces somewhere else (said, so it is not taken for a bug)
+			if (n > 0 && !what->shape.points.empty())
+			{
+				double pieceLow[3] = { 1e300, 1e300, 1e300 }, pieceHigh[3] = { -1e300, -1e300, -1e300 }, shapeLow[3] = { 1e300, 1e300, 1e300 }, shapeHigh[3] = { -1e300, -1e300, -1e300 };
+
+				for (HeldPiece const &piece : what->pieces)
+				{
+					for (model::ShapePoint const &point : piece.shape.points)
+					{
+						double const at[3] = { (double)point.x + piece.place[0], (double)point.y + piece.place[1], (double)point.z + piece.place[2] };
+
+						for (int axis = 0; axis < 3; axis++)
+						{
+							pieceLow[axis] = at[axis] < pieceLow[axis] ? at[axis] : pieceLow[axis];
+							pieceHigh[axis] = at[axis] > pieceHigh[axis] ? at[axis] : pieceHigh[axis];
+						}
+					}
+				}
+
+				for (model::ShapePoint const &point : what->shape.points)
+				{
+					double const at[3] = { (double)point.x, (double)point.y, (double)point.z };
+
+					for (int axis = 0; axis < 3; axis++)
+					{
+						shapeLow[axis] = at[axis] < shapeLow[axis] ? at[axis] : shapeLow[axis];
+						shapeHigh[axis] = at[axis] > shapeHigh[axis] ? at[axis] : shapeHigh[axis];
+					}
+				}
+
+				for (int axis = 0; axis < 3; axis++)
+				{
+					what->piecesMissTheShape = what->piecesMissTheShape || pieceHigh[axis] < shapeLow[axis] || pieceLow[axis] > shapeHigh[axis];
+				}
+			}
+		}
+
 		void MakeTriangles(Held *what)
 		{
 			static int32_t const none[3] = { 0, 0, 0 };
@@ -382,7 +559,10 @@ namespace host
 					what->pieceFacesTextured += looks ? 1 : 0;
 					what->pieceFacesOfTexturedKind += model::EngineTypeIsTextured(polygon.engineType) ? 1 : 0;
 
-					AddPolygon(piece.shape.points, polygon, piece.place, *what, kPieceTints[k % 8], &what->pieceTriangles, looks ? &look : nullptr);
+					static uint8_t const lit[3] = { 255, 238, 70 };
+					int32_t const placed[3] = { piece.place[0] + (what->spread ? piece.spread[0] : 0), piece.place[1] + (what->spread ? piece.spread[1] : 0), piece.place[2] + (what->spread ? piece.spread[2] : 0) };
+
+					AddPolygon(piece.shape.points, polygon, placed, *what, (int)k == what->lit ? lit : kPieceTints[k % 8], &what->pieceTriangles, (int)k == what->lit ? nullptr : (looks ? &look : nullptr));
 				}
 			}
 		}
@@ -768,11 +948,57 @@ namespace host
 			Chunk *const namesChunk = owned ? owned->lookup_single_child("SHPTEXFN") : nullptr;
 
 			next.outsideShape = owned && owned->lookup_single_child("SHPEXTFL") != nullptr;
+
+			// AN OUTSIDE SHAPE'S PICTURES (chunk_load.cpp setup_tex_conv_array): the shape that came from its own file holds that file's picture list (BMPLSTST) and its name (RIFFNAME) in its
+			// SHPEXTFL; a polygon's picture number is an entry of THAT list, and the picture is "<file name>/<picture>" (or the picture alone when the entry is flagged IFF). The pieces take the
+			// parent's numbers, so this list serves them too
+			if (next.outsideShape)
+			{
+				Chunk_With_Children *const outside = dynamic_cast<Chunk_With_Children *>(owned->lookup_single_child("SHPEXTFL"));
+				Chunk_With_BMPs *const list = outside ? dynamic_cast<Chunk_With_BMPs *>(outside->lookup_single_child("BMPLSTST")) : nullptr;
+				RIF_Name_Chunk *const riffName = outside ? dynamic_cast<RIF_Name_Chunk *>(outside->lookup_single_child("RIFFNAME")) : nullptr;
+				std::string const folder = riffName && riffName->rif_name ? riffName->rif_name : "";
+
+				if (list)
+				{
+					for (LIF<BMP_Name> each(&list->bmps); !each.done(); each.next())
+					{
+						int const index = each().index;
+
+						if (index < 0 || index >= 32768 || !each().filename || !*each().filename || (each().flags & ChunkBMPFlag_NotInPC))
+						{
+							continue;
+						}
+
+						if ((size_t)index >= next.names.size())
+						{
+							next.names.resize((size_t)index + 1);
+						}
+
+						next.names[(size_t)index] = ((each().flags & ChunkBMPFlag_IFF) || folder.empty()) ? std::string(each().filename) : folder + "/" + each().filename;
+						next.outsideList = true;
+					}
+				}
+			}
 			Bytes namesBytes;
 
-			if (namesChunk && store->PayloadOf(namesChunk, &namesBytes) && !namesBytes.empty())
+			// the shape's own list of picture names (SHPTEXFN) fills the numbers the outside list did not name
+			std::vector<std::string> texfn;
+
+			if (namesChunk && store->PayloadOf(namesChunk, &namesBytes) && !namesBytes.empty() && model::ReadTextureNames(namesBytes.data(), namesBytes.size(), &texfn) == model::UvModelResult::Ok)
 			{
-				model::ReadTextureNames(namesBytes.data(), namesBytes.size(), &next.names);
+				if (texfn.size() > next.names.size())
+				{
+					next.names.resize(texfn.size());
+				}
+
+				for (size_t number = 0; number < texfn.size(); number++)
+				{
+					if (next.names[number].empty())
+					{
+						next.names[number] = texfn[number];
+					}
+				}
 			}
 
 			// a shape with no names of its own (or a number past them) is drawn by the level's list of pictures, BMPNAMES, by the number each picture was given there: the game takes a polygon's
@@ -801,7 +1027,7 @@ namespace host
 							next.names.resize((size_t)index + 1);
 						}
 
-						if (next.names[(size_t)index].empty())
+						if (next.names[(size_t)index].empty() && !next.outsideList)
 						{
 							next.names[(size_t)index] = each().filename;
 						}
@@ -812,6 +1038,7 @@ namespace host
 
 		ReadPieces(level, store, id, &next);
 		next.breaks = BreaksWords(level, id);
+		AnalysePieces(&next);
 		MakeTriangles(&next);
 
 		// the shape as the slicer takes it: its texture lists put in the order their numbers give them (each from a polygon that uses it)
@@ -851,6 +1078,111 @@ namespace host
 		return held.has;
 	}
 
+	std::string ShapeMode_PiecesSummary()
+	{
+		if (!held.has || held.pieces.empty())
+		{
+			return std::string();
+		}
+
+		std::string words = std::to_string((unsigned long long)held.pieces.size()) + " pieces";
+
+		if (held.setRepeats > 1)
+		{
+			words += ": one set of " + std::to_string((unsigned long long)held.setSize) + ", " + std::to_string((unsigned long long)held.setRepeats) + " times over";
+		}
+
+		words += "; " + std::to_string((unsigned long long)held.places) + " places, " + (held.mostAtPlace > 1 ? "up to " + std::to_string((unsigned long long)held.mostAtPlace) + " in one" : std::string("one at each")) + "; " +
+			std::to_string((unsigned long long)held.different) + " different";
+
+		if (held.atOrigin > 0)
+		{
+			words += "; " + std::to_string((unsigned long long)held.atOrigin) + " at place 0, 0, 0 (the game throws those from a random spot in the shape's box)";
+		}
+
+		if (held.piecesMissTheShape)
+		{
+			words += "; the pieces' box and the shape's do not overlap: the file puts the pieces elsewhere";
+		}
+
+		return words;
+	}
+
+	std::vector<std::string> ShapeMode_PieceRows()
+	{
+		std::vector<std::string> rows;
+
+		if (!held.has)
+		{
+			return rows;
+		}
+
+		rows.push_back("(none lit)");
+
+		for (size_t k = 0; k < held.pieces.size() && k < 1000; k++)
+		{
+			HeldPiece const &piece = held.pieces[k];
+			std::string row = std::to_string((unsigned long long)(k + 1)) + ": " + std::to_string((unsigned long long)piece.shape.polygons.size()) + " faces, at " + std::to_string((long long)piece.place[0]) + " " +
+				std::to_string((long long)piece.place[1]) + " " + std::to_string((long long)piece.place[2]);
+
+			if (piece.atPlace > 1)
+			{
+				row += ", " + std::to_string((long long)piece.atPlace) + " here";
+			}
+
+			if (piece.sameAs >= 0)
+			{
+				row += ", same as " + std::to_string((long long)piece.sameAs + 1);
+			}
+
+			if (piece.count > 1)
+			{
+				row += ", " + std::to_string((long long)piece.count) + " thrown";
+			}
+
+			rows.push_back(row);
+		}
+
+		return rows;
+	}
+
+	void ShapeMode_LightPiece(int index)
+	{
+		int const now = (index >= 0 && (size_t)index < held.pieces.size()) ? index : -1;
+
+		if (held.has && now != held.lit)
+		{
+			held.lit = now;
+			MakeTriangles(&held);
+			held.picturesGiven = false;
+		}
+	}
+
+	bool ShapeMode_PullApartIsOn()
+	{
+		return held.has && held.spread;
+	}
+
+	std::string ShapeMode_TogglePullApart()
+	{
+		if (!held.has || held.pieces.empty())
+		{
+			return held.has ? std::string("Shape Mode: this shape has no pieces of its own to pull apart") : ShapeMode_Words();
+		}
+
+		held.spread = !held.spread;
+		MakeTriangles(&held);
+		held.picturesGiven = false;
+
+		if (held.spread)
+		{
+			held.showing = Held::Showing::OwnPieces;
+			return "Shape Mode: the pieces that share a place are drawn side by side (only drawn: nothing in the shape changes); " + ShapeMode_PiecesSummary();
+		}
+
+		return "Shape Mode: the pieces are back at their places";
+	}
+
 	std::string ShapeMode_Words()
 	{
 		if (!held.has)
@@ -865,7 +1197,7 @@ namespace host
 
 		if (!held.pieces.empty())
 		{
-			words += "; " + std::to_string((unsigned long long)held.pieces.size()) + " pieces of its own";
+			words += "; " + ShapeMode_PiecesSummary();
 			words += held.showing == Held::Showing::OwnPieces ? " (shown)" : " (Shape menu shows them)";
 		}
 		else
@@ -885,7 +1217,7 @@ namespace host
 
 		if (held.flatFaces > 0)
 		{
-			words += "; " + std::to_string((unsigned long long)held.flatFaces) + " faces drawn flat: " + (held.outsideShape ? "their pictures are in the shape's own file, not read yet" : "the level's list has no picture for them");
+			words += "; " + std::to_string((unsigned long long)held.flatFaces) + " faces drawn flat: " + (held.outsideShape ? "the shape's own file lists no picture for them" : "the level's list has no picture for them");
 		}
 
 		return words;
@@ -901,7 +1233,7 @@ namespace host
 		return "shape polygons=" + std::to_string((unsigned long long)held.shape.polygons.size()) + " triangles=" + std::to_string((unsigned long long)held.shapeTriangles.size()) +
 			" pieces=" + std::to_string((unsigned long long)held.pieces.size()) + " piecetriangles=" + std::to_string((unsigned long long)held.pieceTriangles.size()) +
 			" showing=" + (held.showing == Held::Showing::OwnPieces ? "pieces" : held.showing == Held::Showing::NewPieces ? "newpieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users) +
-			" piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
+			" stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
 			" meshok=" + (held.meshOk ? "1" : "0") + " sliced=" + std::to_string((unsigned long long)(held.sliced ? held.result.pieces.size() : 0)) + " cutlines=" + std::to_string((unsigned long long)held.cutLines.size()) +
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}

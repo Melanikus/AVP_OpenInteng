@@ -640,7 +640,7 @@
 				{ "name": "Start the level's &clock here", "command": "0x7350", "does": "skymap" }, { "name": "&Pace of the system...", "command": "0x7351", "does": "skymap" }, { "name": "Lighting: as before (level unlit)", "command": "0x7347", "does": "skymap" }, { "name": "Lighting: AvPx, all lit", "command": "0x7348", "does": "skymap" }, { "name": "Lighting: AvPx, marks unlit", "command": "0x7349", "does": "skymap" } ] }
 		] },
 		{ "name": "Shape Mode", "tag": "wip", "menus": [
-			{ "title": "&Shape", "items": [ { "name": "&Reset the view", "command": "0x7360", "does": "shapemode" }, { "name": "Show the &pieces in place", "command": "0x7361", "does": "shapemode" }, { "name": "S&lice the shape...", "command": "0x7362", "does": "shapemode" }, { "name": "Show the &new pieces", "command": "0x7363", "does": "shapemode" }, { "name": "&Textures", "command": "0x7364", "does": "shapemode" } ] }
+			{ "title": "&Shape", "items": [ { "name": "&Reset the view", "command": "0x7360", "does": "shapemode" }, { "name": "Show the &pieces in place", "command": "0x7361", "does": "shapemode" }, { "name": "S&lice the shape...", "command": "0x7362", "does": "shapemode" }, { "name": "Show the &new pieces", "command": "0x7363", "does": "shapemode" }, { "name": "&Textures", "command": "0x7364", "does": "shapemode" }, { "name": "P&ieces...", "command": "0x7365", "does": "shapemode" }, { "name": "Pull the pieces &apart", "command": "0x7366", "does": "shapemode" } ] }
 		] }
 	]
 }

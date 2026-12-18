@@ -9004,6 +9004,15 @@ void RunAction(int32_t id)
 	{
 		host::ShapeModeWindow_Open();   // the slicer's window (shape_mode_window.h)
 	}
+	else if (host.shapeModeCommand == host::kShapeModePiecesListCommand)
+	{
+		host::ShapeModeWindow_OpenPieces();   // the stack view's list of the shape's own pieces (shape_mode_window.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModePullApartCommand)
+	{
+		shapeModeWords = host::ShapeMode_TogglePullApart();
+		statusWords = shapeModeWords.c_str();
+	}
 	else if (host.shapeModeCommand == host::kShapeModeTexturesCommand)
 	{
 		shapeModeWords = host::ShapeMode_ToggleTextures();

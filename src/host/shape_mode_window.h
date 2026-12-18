@@ -13,4 +13,7 @@ namespace host
 {
 	// Opens the window (says on the status line why not when no shape is taken, or the shape can't be cut)
 	void ShapeModeWindow_Open();
+
+	// Shape > Pieces...: the stack view's window: the numbers (how many pieces, at how many places, how many in one), and a list of them; the one picked in the list is lit on the shape
+	void ShapeModeWindow_OpenPieces();
 }
