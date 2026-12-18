@@ -361,6 +361,14 @@ namespace model
 			return counted > 0 && sum > 0 ? sum / counted : 1.0;
 		}
 
+		// One edge of a cut's outline in its plane: its two ends (the cut's points) and the face of the side it was cut from (-1 for a straight
+		// join the slicer made to close an open shape's cut: it has no face)
+		struct OutlineEdge
+		{
+			int32_t from, to;
+			int32_t face;
+		};
+
 		// How one loop's cap is textured: the faces whose edges the loop closes are the faces the cut went through there. The cap takes the
 		// picture that covers the most of the loop's length among them (the first picture number of equals), and its type and flags from the
 		// face of that picture with the longest edge on the loop; its scale is the texels per millimetre of the faces with that picture,
@@ -372,27 +380,27 @@ namespace model
 			double texelsPerMillimetre = 0;
 		};
 
-		CapLook CapLookOf(std::vector<PiecePoint> const &points, std::vector<PiecePolygon> const &side, std::vector<std::pair<int32_t, size_t>> const &edges)
+		CapLook CapLookOfEdges(std::vector<PiecePoint> const &points, std::vector<PiecePolygon> const &side, std::vector<OutlineEdge> const &edges)
 		{
-			// each edge: its start point (the next edge's start is its end) and the face whose edge it closes
+			// each edge: its two ends, and the face whose edge it closes (every edge here has one)
 			std::vector<double> lengths(edges.size());
 
 			for (size_t i = 0; i < edges.size(); i++)
 			{
-				PiecePoint const &a = points[edges[i].first];
-				PiecePoint const &b = points[edges[(i + 1) % edges.size()].first];
+				PiecePoint const &a = points[edges[i].from];
+				PiecePoint const &b = points[edges[i].to];
 				double const dx = (double)b.x - a.x, dy = (double)b.y - a.y, dz = (double)b.z - a.z;
 				lengths[i] = sqrt(dx * dx + dy * dy + dz * dz);
 			}
 
-			bool const anyTextured = std::any_of(edges.begin(), edges.end(), [&](std::pair<int32_t, size_t> const &edge) { return side[edge.second].picture >= 0; });
+			bool const anyTextured = std::any_of(edges.begin(), edges.end(), [&](OutlineEdge const &edge) { return side[(size_t)edge.face].picture >= 0; });
 
 			// the length of the loop each picture covers (or, with none textured, each plain colour)
 			std::map<int32_t, double> covered;
 
 			for (size_t i = 0; i < edges.size(); i++)
 			{
-				PiecePolygon const &face = side[edges[i].second];
+				PiecePolygon const &face = side[(size_t)edges[i].face];
 
 				if (anyTextured == (face.picture >= 0))
 				{
@@ -417,7 +425,7 @@ namespace model
 
 			for (size_t i = 0; i < edges.size(); i++)
 			{
-				PiecePolygon const &face = side[edges[i].second];
+				PiecePolygon const &face = side[(size_t)edges[i].face];
 
 				if (anyTextured != (face.picture >= 0) || (anyTextured ? face.picture : face.colour) != chosen)
 				{
@@ -439,6 +447,19 @@ namespace model
 
 			look.texelsPerMillimetre = length > 0 ? weighed / length : 0;
 			return look;
+		}
+
+		// The same for a closed loop: each edge its start point (the next edge's start is its end) and the face whose edge it closes
+		CapLook CapLookOf(std::vector<PiecePoint> const &points, std::vector<PiecePolygon> const &side, std::vector<std::pair<int32_t, size_t>> const &edges)
+		{
+			std::vector<OutlineEdge> outline;
+
+			for (size_t i = 0; i < edges.size(); i++)
+			{
+				outline.push_back(OutlineEdge{ edges[i].first, edges[(i + 1) % edges.size()].first, (int32_t)edges[i].second });
+			}
+
+			return CapLookOfEdges(points, side, outline);
 		}
 
 		// Two square axes of millimetres lying across a normal (a millimetre long), so in the plane it is the normal of: a picture laid along them
@@ -628,6 +649,54 @@ namespace model
 			return inside;
 		}
 
+		// One loop's caps: its triangles (corners of the cut's points), each a polygon with the look's picture, type and flags, made a cap
+		void LaidCaps(SlicePlane const &plane, std::vector<PiecePoint> const &points, CapLook const &look, std::vector<int32_t> const &loop,
+			std::vector<int32_t> const &triangles, std::vector<PiecePolygon> *caps)
+		{
+			// The picture is laid flat in the cut's own plane, at the scale of the faces the cut went through, its texel 0 at the loop's
+			// lowest corner along each axis. Past the picture's edge it repeats, as the game draws the world's polygons (TEXTURE_WRAP). A cap
+			// wider than the farthest texel a corner may hold is laid smaller, to fit.
+			double across[3], down[3];
+			AxesInThePlane(plane, across, down);
+			std::map<int32_t, std::pair<double, double>> laid;   // a loop point's millimetres along the two axes
+			double lowAcross = 0, lowDown = 0, highAcross = 0, highDown = 0;
+
+			for (int32_t p : loop)
+			{
+				PiecePoint const &point = points[p];
+				double const along = point.x * across[0] + point.y * across[1] + point.z * across[2];
+				double const alongDown = point.x * down[0] + point.y * down[1] + point.z * down[2];
+				bool const first = laid.empty();
+				laid[p] = std::make_pair(along, alongDown);
+				lowAcross = first ? along : std::min(lowAcross, along);
+				highAcross = first ? along : std::max(highAcross, along);
+				lowDown = first ? alongDown : std::min(lowDown, alongDown);
+				highDown = first ? alongDown : std::max(highDown, alongDown);
+			}
+
+			double const widest = std::max(highAcross - lowAcross, highDown - lowDown) * look.texelsPerMillimetre;
+			double const scale = widest > kMostTexel ? look.texelsPerMillimetre * kMostTexel / widest : look.texelsPerMillimetre;
+
+			for (size_t t = 0; t + 2 < triangles.size(); t += 3)
+			{
+				PiecePolygon cap = look.from;
+				cap.cornerCount = 3;
+				cap.fromCut = true;
+				cap.capOfCut = -1;   // this cut's, numbered by the slicer (its look may come from an earlier cut's cap)
+
+				for (int k = 0; k < 3; k++)
+				{
+					int32_t const p = triangles[t + (size_t)k];
+					cap.corners[k].point = p;
+					cap.corners[k].u = (float)((laid[p].first - lowAcross) * scale);
+					cap.corners[k].v = (float)((laid[p].second - lowDown) * scale);
+				}
+
+				cap.corners[3] = PieceCorner();
+				caps->push_back(cap);
+			}
+		}
+
 		// The caps that close one side's cut: the side's edges on the plane that no polygon of the side meets the other way round are the hole; each
 		// closed loop of them, the other way round, is cut into triangles. False (and no caps) when the edges don't make simple closed loops, or one
 		// loop lies inside another (a cut with a hole is left open in this first version).
@@ -741,49 +810,557 @@ namespace model
 					return false;
 				}
 
-				// The picture is laid flat in the cut's own plane, at the scale of the faces the cut went through, its texel 0 at the loop's
-				// lowest corner along each axis. Past the picture's edge it repeats, as the game draws the world's polygons (TEXTURE_WRAP). A cap
-				// wider than the farthest texel a corner may hold is laid smaller, to fit.
-				CapLook const look = CapLookOf(cut.points, side, loopEdges[i]);
-				double across[3], down[3];
-				AxesInThePlane(plane, across, down);
-				std::map<int32_t, std::pair<double, double>> laid;   // a loop point's millimetres along the two axes
-				double lowAcross = 0, lowDown = 0, highAcross = 0, highDown = 0;
+				LaidCaps(plane, cut.points, CapLookOf(cut.points, side, loopEdges[i]), loops[i], triangles, caps);
+			}
 
-				for (int32_t p : loops[i])
+			return true;
+		}
+
+		// ----- the caps of an open shape's cut (shape_slicer.h, CutMesh, says what they are) -----
+
+		// A way (a difference of points, or a product of them) as the plane's two numbers see it: the same axis left out as OnThePlane leaves out
+		void WayOnThePlane(SlicePlane const &plane, int64_t x, int64_t y, int64_t z, int64_t *a, int64_t *b)
+		{
+			int64_t const ax = plane.nx < 0 ? -(int64_t)plane.nx : plane.nx;
+			int64_t const ay = plane.ny < 0 ? -(int64_t)plane.ny : plane.ny;
+			int64_t const az = plane.nz < 0 ? -(int64_t)plane.nz : plane.nz;
+
+			if (ax >= ay && ax >= az)
+			{
+				*a = y;
+				*b = z;
+			}
+			else if (ay >= az)
+			{
+				*a = z;
+				*b = x;
+			}
+			else
+			{
+				*a = x;
+				*b = y;
+			}
+		}
+
+		// Which way o -> p -> q turns on the plane: 1 to the left, -1 to the right, 0 on one line. Exact: the plane's numbers of a point within
+		// the farthest place are under 2^25 apart, so each product is under 2^50.
+		int TurnOnThePlane(std::vector<int64_t> const &a, std::vector<int64_t> const &b, int32_t o, int32_t p, int32_t q)
+		{
+			return SignOf((a[p] - a[o]) * (b[q] - b[o]) - (b[p] - b[o]) * (a[q] - a[o]));
+		}
+
+		// Whether the lines p1-p2 and q1-q2 on the plane meet anywhere but at an end they share: crossing, touching, or lying along each other
+		bool SegmentsMeet(std::vector<int64_t> const &a, std::vector<int64_t> const &b, int32_t p1, int32_t p2, int32_t q1, int32_t q2)
+		{
+			// q, on the line through o and p, is between them (the ends too)
+			auto const within = [&](int32_t o, int32_t p, int32_t q)
+			{
+				return std::min(a[o], a[p]) <= a[q] && a[q] <= std::max(a[o], a[p]) && std::min(b[o], b[p]) <= b[q] && b[q] <= std::max(b[o], b[p]);
+			};
+			bool const firstShared = p1 == q1 || p1 == q2;
+			bool const secondShared = p2 == q1 || p2 == q2;
+
+			if (firstShared && secondShared)
+			{
+				return true;   // the same line twice
+			}
+
+			if (firstShared || secondShared)
+			{
+				// they meet at the end they share; anywhere else only when they leave it along one line, the same way
+				int32_t const at = firstShared ? p1 : p2;
+				int32_t const p = at == p1 ? p2 : p1;
+				int32_t const q = at == q1 ? q2 : q1;
+				return TurnOnThePlane(a, b, at, p, q) == 0 && (a[p] - a[at]) * (a[q] - a[at]) + (b[p] - b[at]) * (b[q] - b[at]) > 0;
+			}
+
+			int const d1 = TurnOnThePlane(a, b, q1, q2, p1), d2 = TurnOnThePlane(a, b, q1, q2, p2);
+			int const d3 = TurnOnThePlane(a, b, p1, p2, q1), d4 = TurnOnThePlane(a, b, p1, p2, q2);
+
+			if (d1 * d2 < 0 && d3 * d4 < 0)
+			{
+				return true;
+			}
+
+			return (d1 == 0 && within(q1, q2, p1)) || (d2 == 0 && within(q1, q2, p2)) || (d3 == 0 && within(p1, p2, q1)) || (d4 == 0 && within(p1, p2, q2));
+		}
+
+		// Whether the place (pa, pb) is inside the loop of points on the plane (crossings of a line to the right; the place may be between whole numbers)
+		bool InsideLoopAt(std::vector<int32_t> const &loop, std::vector<int64_t> const &a, std::vector<int64_t> const &b, double pa, double pb)
+		{
+			bool inside = false;
+
+			for (size_t i = 0, j = loop.size() - 1; i < loop.size(); j = i++)
+			{
+				double const ai = (double)a[loop[i]], bi = (double)b[loop[i]];
+				double const aj = (double)a[loop[j]], bj = (double)b[loop[j]];
+
+				if ((bi > pb) != (bj > pb) && pa < (aj - ai) * (pb - bi) / (bj - bi) + ai)
 				{
-					PiecePoint const &point = cut.points[p];
-					double const along = point.x * across[0] + point.y * across[1] + point.z * across[2];
-					double const alongDown = point.x * down[0] + point.y * down[1] + point.z * down[2];
-					bool const first = laid.empty();
-					laid[p] = std::make_pair(along, alongDown);
-					lowAcross = first ? along : std::min(lowAcross, along);
-					highAcross = first ? along : std::max(highAcross, along);
-					lowDown = first ? alongDown : std::min(lowDown, alongDown);
-					highDown = first ? alongDown : std::max(highDown, alongDown);
+					inside = !inside;
+				}
+			}
+
+			return inside;
+		}
+
+		// The caps that close one cut of an open shape, made from the front part's side of the cut (side) and given to the back part turned the
+		// other way, so both parts are closed alike; open says how much was closed. False only when the work ran out.
+		bool OpenCapsFor(SlicePlane const &plane, CutPoints const &cut, std::vector<bool> const &onPlane, std::vector<PiecePolygon> const &side,
+			std::vector<PiecePolygon> *frontCaps, std::vector<PiecePolygon> *backCaps, OpenCut *open, Work *work)
+		{
+			*open = OpenCut();
+
+			if (!work->Spend(8 * (int64_t)side.size() + 2 * (int64_t)cut.points.size()))
+			{
+				return false;
+			}
+
+			std::map<std::pair<int32_t, int32_t>, size_t> edges;   // an edge of the side -> the face that has it
+
+			for (size_t i = 0; i < side.size(); i++)
+			{
+				for (int k = 0; k < side[i].cornerCount; k++)
+				{
+					edges.emplace(std::make_pair(side[i].corners[k].point, side[i].corners[(k + 1) % side[i].cornerCount].point), i);
+				}
+			}
+
+			// THE OUTLINE: the side's edges in the plane that no face of the side meets the other way round (an edge two faces of the side share
+			// is inside the part, not on its cut)
+			std::vector<OutlineEdge> outline;
+
+			for (auto const &edge : edges)
+			{
+				int32_t const from = edge.first.first;
+				int32_t const to = edge.first.second;
+
+				if (onPlane[from] && onPlane[to] && edges.find(std::make_pair(to, from)) == edges.end())
+				{
+					outline.push_back(OutlineEdge{ from, to, (int32_t)edge.second });
+				}
+			}
+
+			open->edges = (int)outline.size();
+
+			if (outline.empty())
+			{
+				return true;   // nothing to close
+			}
+
+			std::vector<int64_t> a(cut.points.size()), b(cut.points.size());
+
+			for (size_t i = 0; i < cut.points.size(); i++)
+			{
+				OnThePlane(plane, cut.points[i], &a[i], &b[i]);
+			}
+
+			// Two of the outline's points at one place on the plane (they differ only across it), or two of its edges that meet but at an end
+			// they share: polygons that pass through each other. Nothing is capped, and it is said.
+			if (!work->Spend((int64_t)outline.size() * (int64_t)outline.size()))
+			{
+				return false;
+			}
+
+			bool crossed = false;
+			std::map<std::pair<int64_t, int64_t>, int32_t> pointAt;
+
+			for (OutlineEdge const &edge : outline)
+			{
+				for (int32_t p : { edge.from, edge.to })
+				{
+					crossed = crossed || pointAt.emplace(std::make_pair(a[p], b[p]), p).first->second != p;
+				}
+			}
+
+			for (size_t i = 0; i < outline.size() && !crossed; i++)
+			{
+				for (size_t j = i + 1; j < outline.size() && !crossed; j++)
+				{
+					crossed = SegmentsMeet(a, b, outline[i].from, outline[i].to, outline[j].from, outline[j].to);
+				}
+			}
+
+			if (crossed)
+			{
+				open->crossed = true;
+				open->edgesLeftOpen = open->edges;
+				return true;
+			}
+
+			// THE MATERIAL'S SIDE of each outline edge. The shape's material is behind the face the edge was cut from. That face is in front of the
+			// plane, and its outward way (the right hand's, as the game winds a face: shape_hull.h) leans across the edge into the plane, so the
+			// material lies along (the plane's normal) x (the edge, from -> to) from it, whatever the face's slant. left[e] is 1 when that is the
+			// left of from -> to as the plane's two numbers see it, -1 when it is the right, and 0 for an edge of a face lying in the plane itself
+			// (that face closes the cut there already: its edges fill nothing, and are not counted).
+			std::vector<int> left(outline.size(), 0);
+			int counted = 0;
+
+			for (size_t e = 0; e < outline.size(); e++)
+			{
+				PiecePolygon const &face = side[(size_t)outline[e].face];
+				bool inThePlane = true;
+
+				for (int k = 0; k < face.cornerCount; k++)
+				{
+					inThePlane = inThePlane && onPlane[face.corners[k].point];
 				}
 
-				double const widest = std::max(highAcross - lowAcross, highDown - lowDown) * look.texelsPerMillimetre;
-				double const scale = widest > kMostTexel ? look.texelsPerMillimetre * kMostTexel / widest : look.texelsPerMillimetre;
-
-				for (size_t t = 0; t + 2 < triangles.size(); t += 3)
+				if (inThePlane)
 				{
-					PiecePolygon cap = look.from;
-					cap.cornerCount = 3;
-					cap.fromCut = true;
-					cap.capOfCut = -1;   // this cut's, numbered by the slicer (its look may come from an earlier cut's cap)
+					continue;
+				}
 
-					for (int k = 0; k < 3; k++)
+				PiecePoint const &from = cut.points[outline[e].from];
+				PiecePoint const &to = cut.points[outline[e].to];
+				int64_t const tx = (int64_t)to.x - from.x, ty = (int64_t)to.y - from.y, tz = (int64_t)to.z - from.z;
+				int64_t wa = 0, wb = 0;
+				WayOnThePlane(plane, plane.ny * tz - plane.nz * ty, plane.nz * tx - plane.nx * tz, plane.nx * ty - plane.ny * tx, &wa, &wb);
+				int64_t const ta = a[outline[e].to] - a[outline[e].from], tb = b[outline[e].to] - b[outline[e].from];
+				left[e] = SignOf(ta * wb - tb * wa);   // under 2^25 times under 2^36: exact
+				counted += left[e] != 0 ? 1 : 0;
+			}
+
+			open->edges = counted;
+
+			// THE JOINS: a point where only one outline edge ends is where the shape has a hole. Each such end is joined straight to another, the
+			// shortest joins first (the first points of equals), each crossing no outline edge and no join made before it. Two ends already
+			// joined by an edge of their own are not joined again; an end with no other in reach stays as it is.
+			std::map<int32_t, int> degree;
+			std::set<std::pair<int32_t, int32_t>> joinedByAnEdge;
+
+			for (OutlineEdge const &edge : outline)
+			{
+				degree[edge.from]++;
+				degree[edge.to]++;
+				joinedByAnEdge.insert(std::make_pair(std::min(edge.from, edge.to), std::max(edge.from, edge.to)));
+			}
+
+			std::vector<int32_t> ends;
+
+			for (auto const &point : degree)
+			{
+				if (point.second == 1)
+				{
+					ends.push_back(point.first);
+				}
+			}
+
+			if (!work->Spend((int64_t)ends.size() * (int64_t)ends.size() * (int64_t)(outline.size() + ends.size() + 1)))
+			{
+				return false;
+			}
+
+			std::vector<std::tuple<int64_t, int32_t, int32_t>> tries;   // a join's length squared, and its two ends (lower first)
+
+			for (size_t i = 0; i < ends.size(); i++)
+			{
+				for (size_t j = i + 1; j < ends.size(); j++)
+				{
+					if (joinedByAnEdge.count(std::make_pair(ends[i], ends[j])) == 0)
 					{
-						int32_t const p = triangles[t + (size_t)k];
-						cap.corners[k].point = p;
-						cap.corners[k].u = (float)((laid[p].first - lowAcross) * scale);
-						cap.corners[k].v = (float)((laid[p].second - lowDown) * scale);
+						int64_t const da = a[ends[j]] - a[ends[i]], db = b[ends[j]] - b[ends[i]];
+						tries.push_back(std::make_tuple(da * da + db * db, ends[i], ends[j]));
+					}
+				}
+			}
+
+			std::sort(tries.begin(), tries.end());
+			std::set<int32_t> stillFree(ends.begin(), ends.end());
+			std::vector<OutlineEdge> graph = outline;   // the outline's edges, then the joins (face -1)
+
+			for (auto const &join : tries)
+			{
+				int32_t const p = std::get<1>(join), q = std::get<2>(join);
+
+				if (stillFree.count(p) == 0 || stillFree.count(q) == 0)
+				{
+					continue;
+				}
+
+				bool clear = true;
+
+				for (size_t e = 0; e < graph.size() && clear; e++)
+				{
+					clear = !SegmentsMeet(a, b, p, q, graph[e].from, graph[e].to);
+				}
+
+				if (clear)
+				{
+					graph.push_back(OutlineEdge{ p, q, -1 });
+					stillFree.erase(p);
+					stillFree.erase(q);
+				}
+			}
+
+			// THE FACES the outline and joins split the plane into. Each face is followed round with it on the left: at each point, the next edge
+			// is the first one clockwise from the edge it came in by. Half-edge 2e runs from -> to along edge e, 2e + 1 back. A point with only one
+			// edge left, and an edge with one face on both its sides, bound nothing: they are taken out, until none is left.
+			std::vector<bool> alive(graph.size(), true);
+			std::vector<int> faceOf(2 * graph.size(), -1);
+			std::vector<std::vector<int>> faces;   // each face: its half-edges, in order round it
+			auto const tail = [&](int h) { return (h % 2 == 0) ? graph[(size_t)h / 2].from : graph[(size_t)h / 2].to; };
+			auto const head = [&](int h) { return (h % 2 == 0) ? graph[(size_t)h / 2].to : graph[(size_t)h / 2].from; };
+
+			for (;;)
+			{
+				for (bool cutAway = true; cutAway;)
+				{
+					if (!work->Spend(2 * (int64_t)graph.size()))
+					{
+						return false;
 					}
 
-					cap.corners[3] = PieceCorner();
-					caps->push_back(cap);
+					cutAway = false;
+					std::map<int32_t, int> live;
+
+					for (size_t e = 0; e < graph.size(); e++)
+					{
+						if (alive[e])
+						{
+							live[graph[e].from]++;
+							live[graph[e].to]++;
+						}
+					}
+
+					for (size_t e = 0; e < graph.size(); e++)
+					{
+						if (alive[e] && (live[graph[e].from] < 2 || live[graph[e].to] < 2))
+						{
+							alive[e] = false;
+							cutAway = true;
+						}
+					}
 				}
+
+				// round each point, the half-edges leaving it, anticlockwise from the way of the first number (no two leave it the same way: they
+				// would meet, and were refused above)
+				std::map<int32_t, std::vector<int>> leaving;
+
+				for (size_t e = 0; e < graph.size(); e++)
+				{
+					if (alive[e])
+					{
+						leaving[graph[e].from].push_back((int)(2 * e));
+						leaving[graph[e].to].push_back((int)(2 * e + 1));
+					}
+				}
+
+				std::vector<size_t> placeRound(2 * graph.size(), 0);
+
+				for (auto &point : leaving)
+				{
+					if (!work->Spend(4 * (int64_t)point.second.size()))
+					{
+						return false;
+					}
+
+					int32_t const o = point.first;
+					std::sort(point.second.begin(), point.second.end(), [&](int h1, int h2)
+					{
+						int64_t const a1 = a[head(h1)] - a[o], b1 = b[head(h1)] - b[o], a2 = a[head(h2)] - a[o], b2 = b[head(h2)] - b[o];
+						int const half1 = b1 < 0 || (b1 == 0 && a1 < 0) ? 1 : 0, half2 = b2 < 0 || (b2 == 0 && a2 < 0) ? 1 : 0;
+						return half1 != half2 ? half1 < half2 : a1 * b2 - b1 * a2 > 0;
+					});
+
+					for (size_t k = 0; k < point.second.size(); k++)
+					{
+						placeRound[(size_t)point.second[k]] = k;
+					}
+				}
+
+				std::fill(faceOf.begin(), faceOf.end(), -1);
+				faces.clear();
+
+				for (size_t start = 0; start < 2 * graph.size(); start++)
+				{
+					if (!alive[start / 2] || faceOf[start] >= 0)
+					{
+						continue;
+					}
+
+					std::vector<int> round;
+					int h = (int)start;
+
+					while (faceOf[(size_t)h] < 0)
+					{
+						if (!work->Spend(1))
+						{
+							return false;
+						}
+
+						faceOf[(size_t)h] = (int)faces.size();
+						round.push_back(h);
+						std::vector<int> const &there = leaving[head(h)];
+						h = there[(placeRound[(size_t)(h ^ 1)] + there.size() - 1) % there.size()];
+					}
+
+					faces.push_back(round);
+				}
+
+				bool bridge = false;
+
+				for (size_t e = 0; e < graph.size(); e++)
+				{
+					if (alive[e] && faceOf[2 * e] == faceOf[2 * e + 1])
+					{
+						alive[e] = false;
+						bridge = true;
+					}
+				}
+
+				if (!bridge)
+				{
+					break;
+				}
+			}
+
+			// WHICH FACES ARE FILLED: a face going anticlockwise (one with an inside) whose every outline edge has the material on the face's side,
+			// at least one of them. A face with a hole in it (another bit of the outline inside it), or one that touches itself at a point, is
+			// left open in this version, and said.
+			std::vector<bool> filled(faces.size(), false);
+			std::vector<std::vector<int32_t>> loops(faces.size());
+			std::set<int32_t> livePoints;   // the points an edge still left bounds (a spur taken out may lie inside a filled face: its cap covers it)
+
+			for (size_t e = 0; e < graph.size(); e++)
+			{
+				if (alive[e])
+				{
+					livePoints.insert(graph[e].from);
+					livePoints.insert(graph[e].to);
+				}
+			}
+
+			for (size_t f = 0; f < faces.size(); f++)
+			{
+				double area = 0;
+				int agree = 0, disagree = 0;
+				std::set<int32_t> seen;
+				bool simple = true;
+
+				for (int h : faces[f])
+				{
+					int32_t const p = tail(h), q = head(h);
+					area += (double)a[p] * (double)b[q] - (double)a[q] * (double)b[p];
+					loops[f].push_back(p);
+					simple = simple && seen.insert(p).second;
+					size_t const e = (size_t)h / 2;
+
+					if (graph[e].face >= 0 && left[e] != 0)
+					{
+						((h % 2 == 0 ? left[e] : -left[e]) > 0 ? agree : disagree)++;
+					}
+				}
+
+				if (area <= 0 || agree == 0 || disagree > 0)
+				{
+					continue;
+				}
+
+				bool island = !simple;
+
+				if (!work->Spend((int64_t)loops[f].size() * (int64_t)livePoints.size()))
+				{
+					return false;
+				}
+
+				for (int32_t p : livePoints)
+				{
+					if (!island && seen.count(p) == 0 && InsideLoopAt(loops[f], a, b, (double)a[p], (double)b[p]))
+					{
+						island = true;
+					}
+				}
+
+				if (island)
+				{
+					open->hole = true;
+					continue;
+				}
+
+				std::vector<int32_t> triangles;
+
+				if (!LoopAsTriangles(loops[f], a, b, &triangles, work))
+				{
+					if (work->left < 0)
+					{
+						return false;
+					}
+
+					continue;
+				}
+
+				if (triangles.empty())
+				{
+					continue;
+				}
+
+				// The front part's cap faces back, out of it (against the plane's normal): the first triangle's own way says whether to turn them
+				// all (one face's triangles all turn alike on the plane). Its products are under 2^51 times 2^10: exact.
+				PiecePoint const &p0 = cut.points[triangles[0]], &p1 = cut.points[triangles[1]], &p2 = cut.points[triangles[2]];
+				int64_t const ux = (int64_t)p1.x - p0.x, uy = (int64_t)p1.y - p0.y, uz = (int64_t)p1.z - p0.z;
+				int64_t const vx = (int64_t)p2.x - p0.x, vy = (int64_t)p2.y - p0.y, vz = (int64_t)p2.z - p0.z;
+				int64_t const along = (uy * vz - uz * vy) * plane.nx + (uz * vx - ux * vz) * plane.ny + (ux * vy - uy * vx) * plane.nz;
+
+				if (along > 0)
+				{
+					for (size_t t = 0; t + 2 < triangles.size(); t += 3)
+					{
+						std::swap(triangles[t + 1], triangles[t + 2]);
+					}
+				}
+
+				std::vector<OutlineEdge> faceEdges;
+
+				for (int h : faces[f])
+				{
+					if (graph[(size_t)h / 2].face >= 0)
+					{
+						faceEdges.push_back(graph[(size_t)h / 2]);
+					}
+				}
+
+				size_t const first = frontCaps->size();
+				LaidCaps(plane, cut.points, CapLookOfEdges(cut.points, side, faceEdges), loops[f], triangles, frontCaps);
+
+				for (size_t c = first; c < frontCaps->size(); c++)
+				{
+					PiecePolygon turned = (*frontCaps)[c];
+					std::swap(turned.corners[1], turned.corners[2]);
+					backCaps->push_back(turned);
+				}
+
+				filled[f] = true;
+			}
+
+			// WHAT WAS CLOSED: an outline edge is closed where the face on its material's side is filled; one taken out above (it bounded
+			// nothing) is closed when its middle is inside a filled face
+			for (size_t e = 0; e < outline.size(); e++)
+			{
+				if (left[e] == 0)
+				{
+					continue;
+				}
+
+				bool closed = false;
+
+				if (alive[e])
+				{
+					int const f = faceOf[left[e] > 0 ? 2 * e : 2 * e + 1];
+					closed = f >= 0 && filled[(size_t)f];
+				}
+				else
+				{
+					double const ma = 0.5 * ((double)a[outline[e].from] + (double)a[outline[e].to]);
+					double const mb = 0.5 * ((double)b[outline[e].from] + (double)b[outline[e].to]);
+
+					for (size_t f = 0; f < faces.size() && !closed; f++)
+					{
+						closed = filled[f] && InsideLoopAt(loops[f], a, b, ma, mb);
+					}
+				}
+
+				open->edgesLeftOpen += closed ? 0 : 1;
 			}
 
 			return true;
@@ -1690,12 +2267,17 @@ namespace model
 	// CutMesh with the work it may still do (SliceShape's, or its own), and with gameCounts off, any number of points and polygons: a cell
 	// SliceShape cuts may hold more than one piece may (the shape with its bent polygons split, or its hull); its work is bounded instead
 	static bool CutMeshWorked(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back,
-		std::vector<CutLine> *lines, std::string *why, Work *work, bool gameCounts)
+		std::vector<CutLine> *lines, std::string *why, Work *work, bool gameCounts, bool capOpen, OpenCut *open)
 	{
 		*front = PieceMesh();
 		*back = PieceMesh();
 		lines->clear();
 		why->clear();
+
+		if (open != nullptr)
+		{
+			*open = OpenCut();
+		}
 
 		if (!work->Spend(8 * ((int64_t)mesh.points.size() + (int64_t)mesh.polygons.size())))
 		{
@@ -1859,6 +2441,30 @@ namespace model
 				backPolygons.insert(backPolygons.end(), backCaps.begin(), backCaps.end());
 			}
 		}
+		else if (closeCut && capOpen)
+		{
+			// an open shape's cut, closed where the shape has material (OpenCapsFor): the front's caps, and the same turned for the back
+			std::vector<bool> onPlane(cut.points.size());
+
+			for (size_t i = 0; i < cut.points.size(); i++)
+			{
+				onPlane[i] = cut.sides[i] == 0;
+			}
+
+			std::vector<PiecePolygon> frontCaps, backCaps;
+			OpenCut made;
+
+			if (OpenCapsFor(plane, cut, onPlane, frontPolygons, &frontCaps, &backCaps, &made, work))
+			{
+				frontPolygons.insert(frontPolygons.end(), frontCaps.begin(), frontCaps.end());
+				backPolygons.insert(backPolygons.end(), backCaps.begin(), backCaps.end());
+
+				if (open != nullptr)
+				{
+					*open = made;
+				}
+			}
+		}
 
 		if (work->left < 0)
 		{
@@ -1873,10 +2479,10 @@ namespace model
 	}
 
 	bool CutMesh(PieceMesh const &mesh, SlicePlane const &plane, bool closeCut, PieceMesh *front, PieceMesh *back, std::vector<CutLine> *lines,
-		std::string *why)
+		std::string *why, bool capOpenShapes, OpenCut *open)
 	{
 		Work work{ kMostSlicerWork };
-		return CutMeshWorked(mesh, plane, closeCut, front, back, lines, why, &work, true);
+		return CutMeshWorked(mesh, plane, closeCut, front, back, lines, why, &work, true, capOpenShapes, open);
 	}
 
 	PieceMesh SlicerFlatAndConvex(PieceMesh const &mesh)
@@ -2084,6 +2690,7 @@ namespace model
 		std::vector<CutLine> cutLines;
 		Numbers numbers(settings.seed);
 		int cuts = 0;
+		int openCutsCrossed = 0, openCutsWithAHole = 0, openCutsOther = 0;   // an open shape's cuts left open (capOpenShapes), by why
 
 		while ((int)parts.size() < settings.pieces)
 		{
@@ -2166,7 +2773,9 @@ namespace model
 				SlicePlane const plane = ChoosePlane(&numbers, SlicerBoxOf(parts[target]), settings.offCentre);
 				PieceMesh front, back;
 				std::vector<CutLine> lines;
-				bool const cut = CutMeshWorked(parts[target], plane, settings.closeCuts, &front, &back, &lines, &why, &work, false);
+				OpenCut openCut;
+				bool const cut = CutMeshWorked(parts[target], plane, settings.closeCuts, &front, &back, &lines, &why, &work, false,
+					settings.capOpenShapes && !settings.solidIsTheHull, &openCut);
 
 				if (work.left < 0)
 				{
@@ -2216,7 +2825,7 @@ namespace model
 					std::vector<CutLine> skinLines;
 					std::string skinWhy;
 
-					bool const skinCut = CutMeshWorked(skins[target], plane, false, &skinFront, &skinBack, &skinLines, &skinWhy, &work, false);
+					bool const skinCut = CutMeshWorked(skins[target], plane, false, &skinFront, &skinBack, &skinLines, &skinWhy, &work, false, false, nullptr);
 
 					if (work.left < 0)
 					{
@@ -2245,6 +2854,19 @@ namespace model
 					}
 
 					continue;
+				}
+
+				if (openCut.edges > 0)
+				{
+					result.openShapeCuts++;
+
+					if (openCut.edgesLeftOpen > 0)
+					{
+						result.openShapeCutsLeftOpen++;
+						openCutsCrossed += openCut.crossed ? 1 : 0;
+						openCutsWithAHole += openCut.hole ? 1 : 0;
+						openCutsOther += openCut.crossed || openCut.hole ? 0 : 1;
+					}
 				}
 
 				take(front, back, lines, skinFront, skinBack);
@@ -2362,6 +2984,37 @@ namespace model
 				SlicerNumber(kPiecePolygonsLikeStock) + " polygons (the most " + SlicerNumber(most) + "), " + SlicerNumber(all) + " in all" +
 				(all > kAllPiecePolygonsLikeStock ? ", more than " + SlicerNumber(kAllPiecePolygonsLikeStock) : std::string()) +
 				": stock's pieces have 12 in the middle, nine in ten 24 or fewer, 60 at the most. Fewer pieces, or a shape with fewer polygons, make fewer.";
+		}
+
+		// An open shape's cut left open is always said (capOpenShapes): how many, and where
+		if (result.openShapeCutsLeftOpen > 0)
+		{
+			std::vector<std::string> where;
+
+			if (openCutsCrossed > 0)
+			{
+				where.push_back(SlicerNumber(openCutsCrossed) + " where the shape's polygons pass through each other");
+			}
+
+			if (openCutsWithAHole > 0)
+			{
+				where.push_back(SlicerNumber(openCutsWithAHole) + " where the cut face would have a hole in it (a wall all round a room, cut level), not closed in this version");
+			}
+
+			if (openCutsOther > 0)
+			{
+				where.push_back(SlicerNumber(openCutsOther) + " where a wall has no thickness, or the cut has nothing behind it to fill");
+			}
+
+			std::string listed;
+
+			for (size_t i = 0; i < where.size(); i++)
+			{
+				listed += (i == 0 ? "" : "; ") + where[i];
+			}
+
+			result.warning += std::string(result.warning.empty() ? "" : " ") + SlicerNumber(result.openShapeCutsLeftOpen) + " of the " +
+				SlicerNumber(result.openShapeCuts) + " cuts through the open shape were left open, all or in part: " + listed + ".";
 		}
 
 		if (settings.solidIsTheHull && result.hullDip > 2.0)
