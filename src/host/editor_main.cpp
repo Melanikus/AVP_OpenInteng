@@ -9013,6 +9013,15 @@ void RunAction(int32_t id)
 		shapeModeWords = host::ShapeMode_TogglePullApart();
 		statusWords = shapeModeWords.c_str();
 	}
+	else if (host.shapeModeCommand == host::kShapeModeApplyCommand)
+	{
+		host::ShapeModeWindow_OpenApply();   // the question, then the pieces written into the level on the mapper's yes (shape_mode_window.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModePutBackCommand)
+	{
+		shapeModeWords = host::ShapeMode_PutBackApplied();
+		statusWords = shapeModeWords.c_str();
+	}
 	else if (host.shapeModeCommand == host::kShapeModePlayCommand)
 	{
 		shapeModeWords = host::ShapeMode_PlayStart();

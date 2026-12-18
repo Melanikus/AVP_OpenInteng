@@ -16,4 +16,7 @@ namespace host
 
 	// Shape > Pieces...: the stack view's window: the numbers (how many pieces, at how many places, how many in one), and a list of them; the one picked in the list is lit on the shape
 	void ShapeModeWindow_OpenPieces();
+
+	// Shape > Apply the new pieces...: the question (what it changes, what it replaces), and on Apply the pieces written into the level
+	void ShapeModeWindow_OpenApply();
 }

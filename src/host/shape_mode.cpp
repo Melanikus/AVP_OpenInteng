@@ -132,6 +132,8 @@ namespace host
 		int playMostPieces = 0;
 		bool trialHeld = false;       // the slicer's pieces are in the level for a look; they are taken out again before anything else happens (ShapePieces_PutBack)
 		host::ShapePiecesWayBack trialBack;
+		bool appliedHeld = false;     // the last Apply can be put back (it is dropped when the screen is left)
+		host::ShapePiecesWayBack appliedBack;
 		int playWait = 0;             // frames to wait after the trial's reload before the break starts: the view shows each object only after its first drawing
 
 		std::string EndTrial();       // below: the trial pieces out of the level and the view loaded as it was
@@ -1295,6 +1297,7 @@ namespace host
 			cameraKept = false;
 			held = Held();
 			fromPlacement = false;
+			appliedHeld = false;   // the way back is for this visit: after it, the level is the mapper's
 		}
 	}
 
@@ -1546,6 +1549,149 @@ namespace host
 			*words = "playing the break as the game does it (seed " + std::to_string((unsigned long long)playSeed++) + "), in the object's room; the view is loaded again after, so nothing stays changed";
 			return true;
 		}
+	}
+
+	bool ShapeMode_ApplyAsk(std::string *question, bool *replaces, std::string *why)
+	{
+		std::string never;
+
+		why = why ? why : &never;
+		*replaces = false;
+
+		if (!held.has || !held.sliced || held.result.pieces.empty())
+		{
+			*why = "nothing is cut yet: Shape > Slice the shape... first";
+			return false;
+		}
+
+		if (playing || trialHeld)
+		{
+			*why = "a play is running: wait for it to end";
+			return false;
+		}
+
+		if (PlacementGravityOn())
+		{
+			*why = "turn Gravity off first (Object Placement's Misc > Toggle Gravity): its reload writes the objects it moved, and the applied pieces could not be put back";
+			return false;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		host::ShapePiecesNow now;
+		std::string nowWhy;
+
+		if (!open || !ShapePieces_Now(open, held.shape.number, &now, &nowWhy))
+		{
+			*why = open ? "the level can't say what the shape holds: " + nowWhy : std::string("no level is open");
+			return false;
+		}
+
+		*replaces = now.ownPieces > 0 || now.fragmentType;
+
+		std::string words = "Put the " + std::to_string((unsigned long long)held.result.pieces.size()) + " new pieces into this shape? ";
+
+		words += held.users > 1 ? "This changes every one of the " + std::to_string((unsigned long long)held.users) + " objects that use the shape. " : std::string("Only this object uses the shape. ");
+
+		if (now.ownPieces > 0)
+		{
+			words += "It has " + std::to_string((long long)now.ownPieces) + " pieces of its own; they are REPLACED. ";
+		}
+
+		if (now.fragmentType)
+		{
+			words += "It breaks into a level-wide fragment type now; the new pieces take its place. ";
+		}
+
+		if (now.breakSound)
+		{
+			words += "Its break sound is kept. ";
+		}
+
+		if (now.outsideShape)
+		{
+			words += "It is an outside shape: the editor's next open copies the pieces from the shape's own file over these, when it finds that file in the shape folder. ";
+		}
+
+		words += "Shape > Put the applied pieces back undoes it until anything else is changed.";
+		*question = words;
+		return true;
+	}
+
+	bool ShapeMode_Apply(bool replaceExisting, std::string *words)
+	{
+		std::string never;
+
+		words = words ? words : &never;
+
+		std::string question, why;
+		bool replaces = false;
+
+		if (!ShapeMode_ApplyAsk(&question, &replaces, &why))
+		{
+			*words = "Shape Mode: nothing applied: " + why;
+			return false;
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		host::ShapePiecesWayBack back;
+		std::string applied;
+
+		if (!open || !ShapePieces_Apply(open, held.shape.number, held.result, replaceExisting, &back, &applied))
+		{
+			*words = "Shape Mode: nothing applied: " + applied;
+			return false;
+		}
+
+		appliedBack = back;
+		appliedHeld = true;
+
+		// every chunk held before is gone (the writer's rule): the shape is taken again from the level, so the screen shows what it holds now
+		uint8_t id[8];
+		std::string again;
+
+		memcpy(id, held.id, 8);
+		appliedHeld = true;
+
+		ShowTheWorkingBytesAgain();   // the game holds the new pieces now
+
+		if (open->Level() && ShapeMode_Take(open->Level(), open, id, &again))
+		{
+			appliedHeld = true;
+		}
+
+		*words = "Shape Mode: " + applied;
+		return true;
+	}
+
+	std::string ShapeMode_PutBackApplied()
+	{
+		if (!appliedHeld)
+		{
+			return "Shape Mode: nothing applied to put back";
+		}
+
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		std::string why;
+
+		if (!open || !ShapePieces_PutBack(open, appliedBack, &why))
+		{
+			return "Shape Mode: the applied pieces were NOT put back: " + (open ? why : std::string("no level is open"));
+		}
+
+		appliedHeld = false;
+
+		uint8_t id[8];
+		std::string again;
+
+		memcpy(id, held.id, 8);
+		ShowTheWorkingBytesAgain();
+
+		if (open->Level())
+		{
+			ShapeMode_Take(open->Level(), open, id, &again);
+		}
+
+		return "Shape Mode: the applied pieces are put back: the level is as it was before them";
 	}
 
 	std::string ShapeMode_PlayStart()
