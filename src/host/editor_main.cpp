@@ -4533,6 +4533,12 @@ void SaveTheCopy()
 		return;
 	}
 
+	// CUT PIECES NOT APPLIED on the Shape Mode screen are not in a save made while it is up (no menu of that screen saves; the harness can): the log says so
+	if (host::ShapeMode_HasUnapplied())
+	{
+		LogString("Shape Mode: " + host::ShapeMode_UnappliedNote() + ": the save does not hold them");
+	}
+
 	// whatever stops this save, its words are this save's: an Exit reads them to say whether the level was saved, so the last save's "Saved a copy" must never stand
 	savedWords = "Not saved: the save did not finish";
 	statusWords.Tag(savedWords.c_str(), StatusTag::SaveNotFinished);
@@ -5079,6 +5085,8 @@ void ExitCleanup(size_t screen);
 // "SAVE CHANGES?" on closing (save_changes_form.h): the question is up, and it was answered (then the close goes ahead without asking again)
 static bool closeAsking = false;
 static bool closeAnswered = false;
+static bool shapeCloseAsking = false;      // the question about cut pieces not applied (Shape Mode) is up, or was answered Leave out / Apply: the close goes on to its own questions
+static bool shapeCloseAnswered = false;
 
 bool LevelChangedSinceSave()
 {
@@ -5391,13 +5399,33 @@ void ExitTheMode()
 		return;
 	}
 
-	// THE SHAPE MODE SCREEN'S EXIT (shape_mode.h): nothing in it writes the level yet, so nothing is saved and no camera slot is said; it goes back to Object Placement when it was entered from there
+	// THE SHAPE MODE SCREEN'S EXIT (shape_mode.h): Apply and Remove are the only things in it that write the level, so nothing is saved and no camera slot is said; it goes back to Object Placement when it was entered from there.
+	// CUT PIECES NOT APPLIED are asked about first (shape_mode_window.h: Apply, Leave out, Go back): leaving threw them away and said "nothing was changed"
 	if (host::ShapeModeScreen_Is(barScreen))
 	{
+		static bool leaveAnswered = false;
+
+		if (!leaveAnswered && host::ShapeMode_HasUnapplied())
+		{
+			host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::LeavingShapeMode, [](bool go)
+			{
+				if (go)
+				{
+					leaveAnswered = true;
+					ExitTheMode();
+					leaveAnswered = false;
+				}
+			});
+			return;
+		}
+
 		bool const back = host::ShapeMode_CameFromPlacement();
 		host::Selected const was = host::Selection_Get();   // LeaveTheMode clears the selection (as every mode's Exit does): the object is selected again, so Object Placement is as it was left
 
-		LeaveTheMode("Shape Mode left, nothing was changed", false, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+		static std::string exitWords;   // the status line keeps a pointer to its words, so they live here (never a temporary)
+
+		exitWords = host::ShapeMode_ExitWords();
+		LeaveTheMode(exitWords.c_str(), false, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
 
 		if (back && was.kind == host::SelectedKind::Object)
 		{
@@ -12474,6 +12502,31 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// CUT PIECES NOT APPLIED on the Shape Mode screen are asked about first (shape_mode_window.h): closing threw them away unsaid. Go back keeps the editor open; the close goes on after Apply or Leave out
+			if (!shapeCloseAnswered && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_HasUnapplied())
+			{
+				if (!shapeCloseAsking)
+				{
+					shapeCloseAsking = true;
+					host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
+					{
+						shapeCloseAsking = false;
+
+						if (go)
+						{
+							shapeCloseAnswered = true;
+							PostMessageA(editorWindow, WM_CLOSE, 0, 0);
+						}
+						else
+						{
+							statusWords = "The editor stays open: the cut pieces are not applied yet";
+						}
+					});
+				}
+
+				return 0;
+			}
+
 			// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved asks
 			// before the editor closes. Yes saves (the editor's own save) and closes, or says why not and stays open; No closes; Cancel stays. Asked
 			// once: a second close while the question is up waits for its answer
@@ -12496,12 +12549,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 								notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
 								statusWords = notSavedWords.c_str();
+								shapeCloseAnswered = false;
 								return;
 							}
 						}
 						else if (answer != host::kDialogNo)
 						{
 							statusWords = "The editor stays open: its changes are not saved yet";
+							shapeCloseAnswered = false;
 							return;
 						}
 

@@ -79,7 +79,12 @@ picture 6
 click-button Close
 wait 400
 state
+# the cut pieces are not applied: leaving asks, and Leave out goes on (acceptance-shapemode-unapplied)
 click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+click-button Leave_out
 wait 800
 state
 expect-screen Object Placement

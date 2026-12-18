@@ -143,7 +143,23 @@ namespace host
 	// DELETE THE PICKED PIECE (the gizmo's: Shape > Delete the picked piece, and the Delete key on this screen): the piece picked with the gizmo is taken out of the working pieces (the shape's own, shown for
 	// editing, or the sliced ones), nothing is written to the level before Apply (a deleted piece comes back when Shape Mode is left without applying, or by slicing again). The words say what was done, or why
 	// not: not editing, no piece picked, a drag going, a play running, or it is the last piece (Shape > Remove the pieces... takes all of them out). Never touches the level behind.
-	std::string ShapeMode_DeletePicked();                                        // Esc: true when it gave a drag up
+	std::string ShapeMode_DeletePicked();
+
+	// CUT PIECES NOT APPLIED. The pieces the slicer cuts and the moves and deletes made with the gizmo live in the screen only, until Apply writes them into the level; leaving Shape Mode (or closing the editor) threw them away and said
+	// "nothing was changed" (a mapper's report, 2026-12-18: he cut, moved, saved the level, played it, and nothing broke). HasUnapplied: the screen holds working pieces that are not in the level (cut ones, or the shape's own with a hand edit:
+	// the shape's own pieces shown for editing and not touched are only a copy of what the level holds). UnappliedCount: how many. UnappliedNote: a plain sentence for a save made while the screen is up.
+	bool ShapeMode_HasUnapplied();
+	size_t ShapeMode_UnappliedCount();
+	std::string ShapeMode_UnappliedNote();
+
+	// The editor's log gets one line for the answer to the question about them: when ("leaving Shape Mode", "closing the editor") and the answer ("Apply", "Leave out", "Go back")
+	void ShapeMode_LogAnswer(char const *when, char const *answer);
+
+	// An Apply or a Remove of this visit is in the level (Put the applied pieces back can still undo it): for the words of the Exit
+	bool ShapeMode_HasApplied();
+
+	// What the status line says when Shape Mode is left: that cut pieces were left out (the question was answered Leave out), that an Apply or Remove of this visit is in the level, or that nothing was changed
+	std::string ShapeMode_ExitWords();                                        // Esc: true when it gave a drag up
 	void ShapeMode_EditFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32_t viewHeight);
 	void ShapeMode_EditAfterEyes();   // made again with the frame's own camera, after the other gizmos' (they share the overlay's one slot of extra lines: the last to write wins)   // each frame before the level is drawn: the gizmo on the picked piece
 

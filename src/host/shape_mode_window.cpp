@@ -430,6 +430,94 @@ namespace
 	}
 }
 
+// ---- CUT PIECES NOT APPLIED (the question before they are thrown away) ----
+namespace
+{
+	int32_t const kUnappliedApply = 16, kUnappliedLeaveOut = 17;
+
+	void OpenUnappliedWindow(host::ShapeModeWhen when, std::function<void(bool)> const &then)
+	{
+		char const *const whenWords = when == host::ShapeModeWhen::LeavingShapeMode ? "leaving Shape Mode" : "closing the editor";
+		std::string question, why;
+		bool replaces = false;
+		bool const canApply = host::ShapeMode_ApplyAsk(&question, &replaces, &why);
+		size_t const count = host::ShapeMode_UnappliedCount();
+		std::string words = std::to_string((unsigned long long)count) + " new pieces, cut or edited here, are NOT in the level yet. " +
+			(when == host::ShapeModeWhen::LeavingShapeMode ? "Leaving Shape Mode throws them away. " : "Closing the editor throws them away. ");
+
+		if (canApply)
+		{
+			words += "Apply puts them in the shape first (" + question + ") ";
+		}
+		else
+		{
+			words += "Apply can't be done now: " + why + ". ";
+		}
+
+		words += "Leave out throws them away and goes on. Go back stays here.";
+
+		host::DialogFormSpec spec;
+		std::vector<host::DialogWidget> widgets;
+		std::vector<std::string> const lines = Wrapped(words, 70, 17);
+		size_t const lineCount = lines.size() < 6 ? 6 : lines.size();   // as many lines as the words take (at least 6)
+
+		for (size_t l = 0; l < lineCount; l++)
+		{
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 16 + (int32_t)l * 18));
+		}
+
+		host::DialogWidget apply = Button("Apply", kUnappliedApply, 12, 90, 16 + (int32_t)lineCount * 18 + 12);
+
+		apply.enabled = canApply;
+		widgets.push_back(apply);
+		widgets.push_back(Button("Leave out", kUnappliedLeaveOut, 190, 100, 16 + (int32_t)lineCount * 18 + 12));
+		widgets.push_back(Button("Go back", host::kDialogEscape, 378, 90, 16 + (int32_t)lineCount * 18 + 12));
+
+		spec.title = "Shape Mode: cut pieces not applied";
+		spec.width = 480;
+		spec.height = 16 + (int32_t)lineCount * 18 + 52;
+		spec.returnAnswer = host::kDialogEscape;   // Return is not a yes to a question that throws work away: it goes back
+		spec.widgets = widgets;
+
+		host::Dialogs_Form(spec, [whenWords, replaces, then](int32_t answer, std::vector<host::DialogWidget> const &)
+		{
+			if (answer == kUnappliedApply)
+			{
+				std::string applied;
+				bool const ok = host::ShapeMode_Apply(replaces, &applied);
+
+				Say(applied);
+				host::ShapeMode_LogAnswer(whenWords, ok ? "Apply" : "Apply (refused)");
+				then(ok);
+			}
+			else if (answer == kUnappliedLeaveOut)
+			{
+				host::ShapeMode_LogAnswer(whenWords, "Leave out");
+				Say(std::string("Shape Mode: ") + std::to_string((unsigned long long)host::ShapeMode_UnappliedCount()) + " cut pieces left out: they were not applied, and are gone");
+				then(true);
+			}
+			else
+			{
+				host::ShapeMode_LogAnswer(whenWords, "Go back");
+				Say("Shape Mode: still here: the cut pieces are not applied yet");
+				then(false);
+			}
+
+		});
+	}
+}
+
+void host::ShapeModeWindow_AskUnapplied(ShapeModeWhen when, std::function<void(bool)> const &then)
+{
+	if (!ShapeMode_HasUnapplied())
+	{
+		then(true);
+		return;
+	}
+
+	OpenUnappliedWindow(when, then);
+}
+
 void host::ShapeModeWindow_OpenRemove()
 {
 	std::string question, why;
