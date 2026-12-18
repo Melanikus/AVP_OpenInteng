@@ -41,12 +41,17 @@
 // 15. an open shape's cuts closed (capOpenShapes): a hut 50 mm thick, open at its floor, cut across has its walls' and roof's band capped
 //     (145,000 mm2 a side, facing out of each part) and nothing across its room; off, no cap as before; a room of walls with no thickness facing
 //     in has nothing to fill and is said open; a crate with no bottom is closed straight across its floor; the hut cut level (a band with a
-//     hole) and two panes through each other are left open and said; the whole slicer caps only where the hut has material, the same bytes
+//     hole) and two panes through each other (17) are left open and said; the whole slicer caps only where the hut has material, the same bytes
 //     twice, every cut left open said; a closed box gives the same bytes with the choice on as off.
 // 16. walls that meet inside each other (capOpenShapes): a roof slab 80 mm thick whose side wall's inner face runs on up through the slab (three
 //     faces on one edge, as bunky0's walls are made) is cut across: the roof's band, whose one edge faces into the wall, is filled because the
 //     wall's cut across that edge is solid all round (153,600 mm2 a side, nothing across the room); with no outer face to the side wall, the
 //     wall's cut is not solid, so the roof's band is left open and said (walls meeting inside each other).
+// 17. an open shape's cut whose outline crosses itself (capOpenShapes): two slabs whose faces cross at a slant (as bunky0's parts pass through
+//     each other) cut across are split at the 2 crossings and capped where either has material (178,200 mm2 a side: both slabs, less their
+//     overlap), not where they part, with the crossings as corners of both parts' caps (the seams); with one slab's top along the other's
+//     underside (two edges on one line) the cut is left open and said crossed, as before. In 15, two panes through each other are split where
+//     they cross and still not capped (no face round it has the material all round), with no seam counted.
 
 #include <math.h>
 #include <stdio.h>
@@ -1734,6 +1739,97 @@ static void MeetingWallsCapped()
 		"the roof's band is left open, and said mixed (" + std::to_string(open.edgesLeftOpen) + " of " + std::to_string(open.edges) + " edges left open)");
 }
 
+// ----- 17. an open shape's cut whose outline crosses itself -----
+
+// Two slabs seen across x, each face a strip from x = 0 to x = 1000 along one edge of its outline in y and z (open at both ends along x), each
+// outline going round with the outside on its right. A lies from y 0 to 1000, its top sloping from z 140 down to 100; B lies from y 200 to 800,
+// z 120 to 220, so its corner at y 200 z 120 is inside A. A's top crosses B's left side at y 200 z 132 and B's underside at y 500 z 120 (both
+// whole millimetres): from y 200 to 500 the two overlap (a triangle of 1,800 mm2), from y 500 on they part (a sliver open to the outside).
+// alongTheTop instead lays A's top level at z 120, under B's underside along y 200 to 800: two edges along one line.
+static PieceMesh CrossingSlabs(bool alongTheTop)
+{
+	int32_t const topLeft = alongTheTop ? 120 : 140, topRight = alongTheTop ? 120 : 100;
+	int32_t const edges[8][4] = {
+		{ 0, 0, 1000, 0 },                     // A's underside, facing -z
+		{ 1000, 0, 1000, topRight },           // A's end, facing +y
+		{ 1000, topRight, 0, topLeft },        // A's top, facing +z
+		{ 0, topLeft, 0, 0 },                  // A's other end, facing -y
+		{ 200, 120, 800, 120 },                // B's underside, facing -z
+		{ 800, 120, 800, 220 },                // B's end, facing +y
+		{ 800, 220, 200, 220 },                // B's top, facing +z
+		{ 200, 220, 200, 120 },                // B's other end, facing -y
+	};
+	PieceMesh mesh;
+
+	for (int i = 0; i < 8; i++)
+	{
+		int32_t const first = (int32_t)mesh.points.size();
+		mesh.points.push_back({ 0, edges[i][0], edges[i][1] });
+		mesh.points.push_back({ 0, edges[i][2], edges[i][3] });
+		mesh.points.push_back({ 1000, edges[i][2], edges[i][3] });
+		mesh.points.push_back({ 1000, edges[i][0], edges[i][1] });
+		mesh.polygons.push_back(MadeQuad(first, first + 1, first + 2, first + 3));
+	}
+
+	return mesh;
+}
+
+// Whether one of the mesh's caps has a corner at (x, y, z)
+static bool CapCorner(PieceMesh const &mesh, int32_t x, int32_t y, int32_t z)
+{
+	for (PiecePolygon const &polygon : mesh.polygons)
+	{
+		for (int k = 0; polygon.fromCut && k < polygon.cornerCount; k++)
+		{
+			PiecePoint const &p = mesh.points[polygon.corners[k].point];
+
+			if (p.x == x && p.y == y && p.z == z)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+static void CrossingSlabsCapped()
+{
+	SlicePlane const across = { 1, 0, 0, 500 };
+	double const towardBack[3] = { -1, 0, 0 }, towardFront[3] = { 1, 0, 0 };
+	PieceMesh front, back;
+	std::vector<CutLine> lines;
+	std::string why;
+	OpenCut open;
+	bool facing = false, backFacing = false;
+	int caps = 0, backCaps = 0;
+
+	// cut across at x = 500: the two crossings split, the slabs filled where either has material, the sliver where they part left out
+	bool cut = CutMesh(CrossingSlabs(false), across, true, &front, &back, &lines, &why, true, &open);
+	double const area = CapArea(front, towardBack, &facing, &caps);
+	double const backArea = CapArea(back, towardFront, &backFacing, &backCaps);
+	Check(cut && !open.crossed && !open.hole && !open.mixed && open.edges == 8 && open.edgesLeftOpen == 0 && open.crossings == 2, "17. two slabs whose faces "
+		"cross, cut across: split at the 2 crossings, all 8 cut edges closed (" + std::to_string(open.edges) + " edges, " + std::to_string(open.edgesLeftOpen) +
+		" left open, crossed " + std::to_string(open.crossed ? 1 : 0) + ", mixed " + std::to_string(open.mixed ? 1 : 0) + ", " + std::to_string(open.crossings) +
+		" crossings)");
+	Check(fabs(area - 178200) < 0.5 && fabs(backArea - 178200) < 0.5, "17. the caps are A's 120,000 mm2 and B's 60,000, less the 1,800 where they overlap, "
+		"on each side (" + std::to_string(area) + ", " + std::to_string(backArea) + ")");
+	Check(facing && backFacing && caps > 0 && backCaps > 0, "17. the front part's caps face back (-x), the back part's face front (+x)");
+	Check(CapCovers(front, 500, 50) && CapCovers(front, 250, 125) && CapCovers(front, 500, 170) && CapCovers(back, 250, 125), "17. the caps fill A "
+		"(y 500 z 50), the overlap (y 250 z 125) and B (y 500 z 170)");
+	Check(!CapCovers(front, 700, 116) && !CapCovers(back, 700, 116) && !CapCovers(front, 100, 180), "17. no cap where they part (y 700 z 116), nor beside B "
+		"over A (y 100 z 180)");
+	Check(CapCorner(front, 500, 500, 120) && CapCorner(front, 500, 200, 132) && CapCorner(back, 500, 500, 120) && CapCorner(back, 500, 200, 132),
+		"17. the caps of both parts have the two crossings as corners (the seam: no face the cut went through has them)");
+
+	// the control: A's top along B's underside, two edges on one line, is a crossing of another kind: left open, and said, as before
+	open = OpenCut();
+	cut = CutMesh(CrossingSlabs(true), across, true, &front, &back, &lines, &why, true, &open);
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.crossed && open.crossings == 0 && open.edgesLeftOpen == open.edges,
+		"17. A's top along B's underside: left open, and said crossed (" + std::to_string(open.edgesLeftOpen) + " of " + std::to_string(open.edges) +
+		" edges left open)");
+}
+
 static void OpenShapesCapped()
 {
 	SlicePlane const across = { 1, 0, 0, 500 };
@@ -1787,14 +1883,16 @@ static void OpenShapesCapped()
 	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.hole && open.edges == 8 && open.edgesLeftOpen == 8, "15. the hut cut "
 		"level: the band round the room has a hole, so it is left open, and said (" + std::to_string(open.edgesLeftOpen) + " of " + std::to_string(open.edges) + ")");
 
-	// two panes that pass through each other (an X seen from above): their cut edges cross, so nothing is capped, and it is said
+	// two panes that pass through each other (an X seen from above): their cut edges are split where they cross, and no face round that point
+	// has the material on its side all round (each pane has it on one side only), so nothing is capped, no seam is counted, and it is said
 	PieceMesh cross;
 	cross.points = { { 0, 0, 0 }, { 1000, 0, 1000 }, { 1000, 1000, 1000 }, { 0, 1000, 0 }, { 0, 0, 1000 }, { 1000, 0, 0 }, { 1000, 1000, 0 }, { 0, 1000, 1000 } };
 	cross.polygons = { MadeQuad(0, 1, 2, 3), MadeQuad(4, 5, 6, 7) };
 	open = OpenCut();
 	cut = CutMesh(cross, SlicePlane{ 0, 1, 0, 500 }, true, &front, &back, &lines, &why, true, &open);
-	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && open.crossed && open.edges == 2 && open.edgesLeftOpen == 2, "15. two panes "
-		"through each other: their cut edges cross, no cap, said");
+	Check(cut && CapArea(front, towardBack, &facing, &caps) == 0 && caps == 0 && !open.crossed && open.crossings == 0 && open.mixed && open.edges == 2 &&
+		open.edgesLeftOpen == 2, "15. two panes through each other: their cut edges split where they cross, no cap and no seam, said (" +
+		std::to_string(open.crossings) + " seams, " + std::to_string(open.edgesLeftOpen) + " of " + std::to_string(open.edges) + " edges left open, mixed " + std::to_string(open.mixed ? 1 : 0) + ")");
 
 	// the whole slicer on the hut: the same bytes twice; caps only where the hut has material (no cap's middle in the room); every cut left
 	// open is counted and said; the choice off gives no caps
@@ -1872,6 +1970,7 @@ int main()
 	WorkBound();
 	OpenShapesCapped();
 	MeetingWallsCapped();
+	CrossingSlabsCapped();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 
 	if (checksRun == 0)

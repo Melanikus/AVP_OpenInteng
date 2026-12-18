@@ -904,12 +904,97 @@ namespace model
 			return inside;
 		}
 
+		// Where the outline's edges e and f cross, each passing through the other away from both their ends, as a new point of the cut (on the
+		// plane, as the points the cut made on edges are); a and b get its place on the plane. -1, and nothing made, when they don't cross so.
+		// It is put on e, at e's fraction to the crossing: worked out in whole numbers to 37 binary places (a long division), then e's run along
+		// each axis times it, rounded. So it is the same whole millimetres on every computer, within 1/4096 mm along e of the true crossing
+		// before the rounding. The products: the plane's numbers are under 2^25 apart, so the fraction's two parts are under 2^51; e's run
+		// along an axis is under 2^25, times the fraction (under 2^37) is under 2^62.
+		int32_t CrossingPoint(SlicePlane const &plane, CutPoints *cut, std::vector<int64_t> *a, std::vector<int64_t> *b, OutlineEdge const &e,
+			OutlineEdge const &f)
+		{
+			std::vector<int64_t> &onA = *a, &onB = *b;
+
+			if (TurnOnThePlane(onA, onB, f.from, f.to, e.from) * TurnOnThePlane(onA, onB, f.from, f.to, e.to) >= 0 ||
+				TurnOnThePlane(onA, onB, e.from, e.to, f.from) * TurnOnThePlane(onA, onB, e.from, e.to, f.to) >= 0)
+			{
+				return -1;
+			}
+
+			int64_t const ea = onA[e.to] - onA[e.from], eb = onB[e.to] - onB[e.from], fa = onA[f.to] - onA[f.from], fb = onB[f.to] - onB[f.from];
+			int64_t part = (onA[f.from] - onA[e.from]) * fb - (onB[f.from] - onB[e.from]) * fa;
+			int64_t whole = ea * fb - eb * fa;
+
+			if (whole < 0)
+			{
+				part = -part;
+				whole = -whole;
+			}
+
+			if (part <= 0 || part >= whole)
+			{
+				return -1;   // not between e's ends (a crossing never is that; kept so the long division below always has its fraction under 1)
+			}
+
+			int const kPlaces = 37;
+			int64_t fraction = 0;
+
+			for (int k = 0; k < kPlaces; k++)
+			{
+				part *= 2;
+				fraction *= 2;
+
+				if (part >= whole)
+				{
+					part -= whole;
+					fraction++;
+				}
+			}
+
+			PiecePoint const from = cut->points[(size_t)e.from];
+			PiecePoint const to = cut->points[(size_t)e.to];
+			int64_t const one = (int64_t)1 << kPlaces;
+			PiecePoint made;
+			made.x = (int32_t)(from.x + RoundedQuotient((int64_t)(to.x - from.x) * fraction, one));
+			made.y = (int32_t)(from.y + RoundedQuotient((int64_t)(to.y - from.y) * fraction, one));
+			made.z = (int32_t)(from.z + RoundedQuotient((int64_t)(to.z - from.z) * fraction, one));
+			int32_t const number = (int32_t)cut->points.size();
+			cut->points.push_back(made);
+			cut->sides.push_back(0);
+			onA.push_back(0);
+			onB.push_back(0);
+			OnThePlane(plane, made, &onA.back(), &onB.back());
+			return number;
+		}
+
+		// Whether two of the outline's points are at one place on the plane (they differ only across it)
+		bool TwoAtOnePlace(std::vector<OutlineEdge> const &outline, std::vector<int64_t> const &a, std::vector<int64_t> const &b)
+		{
+			std::map<std::pair<int64_t, int64_t>, int32_t> pointAt;
+
+			for (OutlineEdge const &edge : outline)
+			{
+				for (int32_t p : { edge.from, edge.to })
+				{
+					if (pointAt.emplace(std::make_pair(a[(size_t)p], b[(size_t)p]), p).first->second != p)
+					{
+						return true;
+					}
+				}
+			}
+
+			return false;
+		}
+
 		// The caps that close one cut of an open shape, made from the front part's side of the cut (side) and given to the back part turned the
-		// other way, so both parts are closed alike; open says how much was closed. False only when the work ran out.
-		bool OpenCapsFor(SlicePlane const &plane, CutPoints const &cut, std::vector<bool> const &onPlane, std::vector<PiecePolygon> const &side,
+		// other way, so both parts are closed alike; open says how much was closed. False only when the work ran out. Where the cut's outline
+		// crosses itself, a point is added to the cut's points (cutPoints) at each crossing, for the caps to use.
+		bool OpenCapsFor(SlicePlane const &plane, CutPoints *cutPoints, std::vector<bool> const &onPlane, std::vector<PiecePolygon> const &side,
 			std::vector<PiecePolygon> *frontCaps, std::vector<PiecePolygon> *backCaps, OpenCut *open, Work *work)
 		{
+			CutPoints &cut = *cutPoints;
 			*open = OpenCut();
+			size_t const capsBefore = frontCaps->size();
 
 			if (!work->Spend(8 * (int64_t)side.size() + 2 * (int64_t)cut.points.size()))
 			{
@@ -955,39 +1040,6 @@ namespace model
 				OnThePlane(plane, cut.points[i], &a[i], &b[i]);
 			}
 
-			// Two of the outline's points at one place on the plane (they differ only across it), or two of its edges that meet but at an end
-			// they share: polygons that pass through each other. Nothing is capped, and it is said.
-			if (!work->Spend((int64_t)outline.size() * (int64_t)outline.size()))
-			{
-				return false;
-			}
-
-			bool crossed = false;
-			std::map<std::pair<int64_t, int64_t>, int32_t> pointAt;
-
-			for (OutlineEdge const &edge : outline)
-			{
-				for (int32_t p : { edge.from, edge.to })
-				{
-					crossed = crossed || pointAt.emplace(std::make_pair(a[p], b[p]), p).first->second != p;
-				}
-			}
-
-			for (size_t i = 0; i < outline.size() && !crossed; i++)
-			{
-				for (size_t j = i + 1; j < outline.size() && !crossed; j++)
-				{
-					crossed = SegmentsMeet(a, b, outline[i].from, outline[i].to, outline[j].from, outline[j].to);
-				}
-			}
-
-			if (crossed)
-			{
-				open->crossed = true;
-				open->edgesLeftOpen = open->edges;
-				return true;
-			}
-
 			// THE MATERIAL'S SIDE of each outline edge. The shape's material is behind the face the edge was cut from. That face is in front of the
 			// plane, and its outward way (the right hand's, as the game winds a face: shape_hull.h) leans across the edge into the plane, so the
 			// material lies along (the plane's normal) x (the edge, from -> to) from it, whatever the face's slant. left[e] is 1 when that is the
@@ -1022,6 +1074,127 @@ namespace model
 			}
 
 			open->edges = counted;
+
+			// WHERE THE OUTLINE CROSSES ITSELF: two parts of the shape pass through each other (two walls whose faces run through each other, at a
+			// slant). Two edges that cross, each passing through the other away from both their ends, are both split at a new point where they
+			// cross (CrossingPoint), each half keeping its edge's material side and face, so the faces below are bounded there: where the two
+			// parts overlap the face between the two edges has the material on its side all round, and where they part it has none. Two of the
+			// outline's points at one place, two edges that meet in any other way (touching, or along one line), or any of that still so once
+			// split (a crossing rounded onto another point), are polygons that pass through each other in a way this doesn't take: nothing is
+			// capped, and it is said. The split edges are the edges below; parentOf says which edge as cut each one is part of.
+			if (!work->Spend(2 * (int64_t)outline.size() * (int64_t)outline.size()))
+			{
+				return false;
+			}
+
+			auto const leftOpen = [&]()
+			{
+				open->crossed = true;
+				open->edgesLeftOpen = open->edges;
+				return true;
+			};
+
+			if (TwoAtOnePlace(outline, a, b))
+			{
+				return leftOpen();
+			}
+
+			std::vector<std::vector<int32_t>> crossingsOn(outline.size());   // each edge: the points made where another crosses it
+			int crossingsMade = 0;
+			std::set<int32_t> madeAtCrossings;
+
+			for (size_t i = 0; i < outline.size(); i++)
+			{
+				for (size_t j = i + 1; j < outline.size(); j++)
+				{
+					if (!SegmentsMeet(a, b, outline[i].from, outline[i].to, outline[j].from, outline[j].to))
+					{
+						continue;
+					}
+
+					// a crossing's own work (its long division, its point, its halves), counted so the bound holds when every pair crosses
+					if (!work->Spend(64))
+					{
+						return false;
+					}
+
+					int32_t const crossing = CrossingPoint(plane, &cut, &a, &b, outline[i], outline[j]);
+
+					if (crossing < 0)
+					{
+						return leftOpen();
+					}
+
+					crossingsOn[i].push_back(crossing);
+					crossingsOn[j].push_back(crossing);
+					madeAtCrossings.insert(crossing);
+					crossingsMade++;
+				}
+			}
+
+			std::vector<size_t> parentOf(outline.size());
+			std::vector<int> const leftAsCut = left;
+
+			for (size_t e = 0; e < outline.size(); e++)
+			{
+				parentOf[e] = e;
+			}
+
+			if (crossingsMade > 0)
+			{
+				std::vector<OutlineEdge> split;
+				std::vector<int> splitLeft;
+				std::vector<size_t> splitParent;
+
+				for (size_t e = 0; e < outline.size(); e++)
+				{
+					// the points along the edge, from its start (the distance along it, times its length: under 2^51)
+					OutlineEdge const edge = outline[e];
+					int64_t const ea = a[(size_t)edge.to] - a[(size_t)edge.from], eb = b[(size_t)edge.to] - b[(size_t)edge.from];
+					std::vector<int32_t> along = crossingsOn[e];
+					std::sort(along.begin(), along.end(), [&](int32_t p, int32_t q)
+					{
+						int64_t const atP = (a[(size_t)p] - a[(size_t)edge.from]) * ea + (b[(size_t)p] - b[(size_t)edge.from]) * eb;
+						int64_t const atQ = (a[(size_t)q] - a[(size_t)edge.from]) * ea + (b[(size_t)q] - b[(size_t)edge.from]) * eb;
+						return atP != atQ ? atP < atQ : p < q;
+					});
+					along.push_back(edge.to);
+					int32_t at = edge.from;
+
+					for (int32_t next : along)
+					{
+						split.push_back(OutlineEdge{ at, next, edge.face });
+						splitLeft.push_back(left[e]);
+						splitParent.push_back(e);
+						at = next;
+					}
+				}
+
+				outline = split;
+				left = splitLeft;
+				parentOf = splitParent;
+
+				if (!work->Spend((int64_t)outline.size() * (int64_t)outline.size()))
+				{
+					return false;
+				}
+
+				if (TwoAtOnePlace(outline, a, b))
+				{
+					return leftOpen();
+				}
+
+				for (size_t i = 0; i < outline.size(); i++)
+				{
+					for (size_t j = i + 1; j < outline.size(); j++)
+					{
+						if (SegmentsMeet(a, b, outline[i].from, outline[i].to, outline[j].from, outline[j].to))
+						{
+							return leftOpen();
+						}
+					}
+				}
+			}
 
 			// THE JOINS: a point where only one outline edge ends is where the shape has a hole. Each such end is joined straight to another, the
 			// shortest joins first (the first points of equals), each crossing no outline edge and no join made before it. Two ends already
@@ -1392,7 +1565,9 @@ namespace model
 			}
 
 			// WHAT WAS CLOSED: an outline edge is closed where the face on its material's side is filled; one taken out above (it bounded
-			// nothing) is closed when its middle is inside a filled face
+			// nothing) is closed when its middle is inside a filled face. An edge split where another crossed it is closed when all its halves are.
+			std::vector<bool> asCutOpen(leftAsCut.size(), false);
+
 			for (size_t e = 0; e < outline.size(); e++)
 			{
 				if (left[e] == 0)
@@ -1418,9 +1593,29 @@ namespace model
 					}
 				}
 
-				open->edgesLeftOpen += closed ? 0 : 1;
+				asCutOpen[parentOf[e]] = asCutOpen[parentOf[e]] || !closed;
 			}
 
+			for (size_t e = 0; e < leftAsCut.size(); e++)
+			{
+				open->edgesLeftOpen += leftAsCut[e] != 0 && asCutOpen[e] ? 1 : 0;
+			}
+
+			// THE SEAMS: the points made where the outline crossed itself that a cap has as a corner (a crossing no cap reaches is no seam)
+			std::set<int32_t> seams;
+
+			for (size_t c = capsBefore; c < frontCaps->size(); c++)
+			{
+				for (int k = 0; k < (*frontCaps)[c].cornerCount; k++)
+				{
+					if (madeAtCrossings.count((*frontCaps)[c].corners[k].point) > 0)
+					{
+						seams.insert((*frontCaps)[c].corners[k].point);
+					}
+				}
+			}
+
+			open->crossings = (int)seams.size();
 			return true;
 		}
 
@@ -2512,7 +2707,7 @@ namespace model
 			std::vector<PiecePolygon> frontCaps, backCaps;
 			OpenCut made;
 
-			if (OpenCapsFor(plane, cut, onPlane, frontPolygons, &frontCaps, &backCaps, &made, work))
+			if (OpenCapsFor(plane, &cut, onPlane, frontPolygons, &frontCaps, &backCaps, &made, work))
 			{
 				frontPolygons.insert(frontPolygons.end(), frontCaps.begin(), frontCaps.end());
 				backPolygons.insert(backPolygons.end(), backCaps.begin(), backCaps.end());
@@ -2917,6 +3112,7 @@ namespace model
 				if (openCut.edges > 0)
 				{
 					result.openShapeCuts++;
+					result.openShapeCutsWithASeam += openCut.crossings > 0 ? 1 : 0;
 
 					if (openCut.edgesLeftOpen > 0)
 					{
@@ -3079,6 +3275,15 @@ namespace model
 
 			result.warning += std::string(result.warning.empty() ? "" : " ") + SlicerNumber(result.openShapeCutsLeftOpen) + " of the " +
 				SlicerNumber(result.openShapeCuts) + " cuts through the open shape were left open, all or in part: " + listed + ".";
+		}
+
+		// A cut closed across a crossing is always said too: its caps have a point the shape's own faces don't (a seam)
+		if (result.openShapeCutsWithASeam > 0)
+		{
+			result.warning += std::string(result.warning.empty() ? "" : " ") + SlicerNumber(result.openShapeCutsWithASeam) +
+				(result.openShapeCutsWithASeam == 1 ? " cut" : " cuts") + " through the open shape crossed where two walls pass through each other, and " +
+				(result.openShapeCutsWithASeam == 1 ? "was" : "were") + " closed with a point added there that the walls' own faces don't have: a seam " +
+				"between the cap and those faces, within a millimetre.";
 		}
 
 		if (settings.solidIsTheHull && result.hullDip > 2.0)
