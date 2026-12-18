@@ -232,3 +232,81 @@ void host::ShapeModeWindow_Open()
 		std::to_string((unsigned long long)now.thinnest), now.closeCuts, ShapeMode_SliceWords().empty() ? std::string("Press Slice to cut the shape.") :
 		Plain(host::ShapeMode_SliceWords()));
 }
+
+// ---- THE STACK VIEW'S WINDOW (Shape > Pieces...) ----
+namespace
+{
+	int32_t const kPullAnswer = 12;   // Pull the pieces apart / Put them together, and Return's
+
+	void OpenPiecesWindow(int lit)
+	{
+		host::DialogFormSpec spec;
+		std::vector<host::DialogWidget> widgets;
+		std::vector<std::string> const lines = Wrapped(host::ShapeMode_PiecesSummary(), 70, 5);
+
+		for (size_t l = 0; l < 5; l++)
+		{
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 16 + (int32_t)l * 18));   // 0 to 4
+		}
+
+		widgets.push_back(Label("Pick a piece to light it on the shape:", 114));   // 5
+
+		host::DialogWidget list;
+
+		list.type = host::DialogWidgetType::Combo;
+		list.items = host::ShapeMode_PieceRows();
+		list.selected = (lit >= 0 && (size_t)lit + 1 < list.items.size()) ? lit + 1 : 0;
+		list.listRows = 10;
+		list.box = { 12, 136, 456, 20 };
+		widgets.push_back(list);                                                    // 6
+
+		widgets.push_back(Button(host::ShapeMode_PullApartIsOn() ? "Put together" : "Pull apart", kPullAnswer, 12, 110, 184));
+		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, 184));
+
+		spec.title = "Shape Mode: the shape's own pieces";
+		spec.width = 480;
+		spec.height = 224;
+		spec.returnAnswer = kPullAnswer;
+		spec.viewStaysLive = true;
+		spec.widgets = widgets;
+		spec.onChange = [](std::vector<host::DialogWidget> &parts, size_t number)
+		{
+			if (number == 6 && number < parts.size())
+			{
+				host::ShapeMode_LightPiece((int)parts[number].selected - 1);   // row 0 is "(none lit)"
+			}
+		};
+
+		host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &parts)
+		{
+			int const picked = parts.size() > 6 ? (int)parts[6].selected - 1 : -1;
+
+			if (answer == kPullAnswer)
+			{
+				Say(host::ShapeMode_TogglePullApart());
+				OpenPiecesWindow(picked);
+				return;
+			}
+
+			host::ShapeMode_LightPiece(-1);
+			Say("Shape Mode: " + host::ShapeMode_PiecesSummary());
+		});
+	}
+}
+
+void host::ShapeModeWindow_OpenPieces()
+{
+	if (!ShapeMode_Has())
+	{
+		Say(ShapeMode_Words());
+		return;
+	}
+
+	if (ShapeMode_PiecesSummary().empty())
+	{
+		Say("Shape Mode: this shape has no pieces of its own to list");
+		return;
+	}
+
+	OpenPiecesWindow(-1);
+}

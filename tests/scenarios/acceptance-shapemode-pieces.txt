@@ -22,12 +22,12 @@ wait 800
 state
 expect-screen Shape Mode
 expect-field-has shapemode pieces=9
-# the chair's seat and back are drawn in their own picture (the level's list gives it one picture the screen could read; the frame's faces name a picture the list has none for and stay flat, said in the words)
+# the chair (an outside shape) is drawn in the pictures its own file lists (3 of them), its pieces too: no face is left flat. It has 9 pieces, 6 of them different.
 expect-field-has shapemode textures=1
-expect-field-not-has shapemode pictures=0
-expect-field-not-has shapemode flat=0
+expect-field-has shapemode pictures=3
+expect-field-has shapemode flat=0
 expect-field-has shapemode showing=shape
-expect-status 9 pieces of its own
+expect-status 9 pieces; 9 places, one at each; 6 different
 picture 1
 click-bar Shape > Show the pieces in place
 wait 500
