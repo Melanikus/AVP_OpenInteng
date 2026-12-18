@@ -5,6 +5,11 @@ tests/host_movable_special_test.cpp
 src/host/movable_special.cpp
 src/host/movable_matrix.cpp
 src/host/special_objects_edit.cpp
+avpx/3dc/mathline.cpp
+avpx/3dc/maths.cpp
+avpx/3dc/tables.cpp
+avpx/3dc/fast_random.cpp
+tests/game_maths_stand_ins.cpp
 src/io/level_file.cpp
 avpx/3dc/avp/win95/avp_chunk.cpp
 avpx/3dc/avp/win95/hierplace.cpp
@@ -35,4 +40,4 @@ avpx/3dc/win95/list_tem.cpp
 avpx/3dc/win95/md5.c
 avpx/3dc/win95/mishchnk.cpp
 avpx/3dc/win95/our_mem.cpp
-/link user32.lib
+/link user32.lib winmm.lib

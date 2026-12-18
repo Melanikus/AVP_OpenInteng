@@ -16046,6 +16046,8 @@ static void GeneratorIdsRefresh(OpenLevelFile *open)
 // THE VIEW'S BAD GUYS, for the harness only (with viewobjects, ViewObjectsProbe=1; OI #172): each bad guy of the level and the game's block for it in the view (its model, found by the game's own ID,
 // as a placed object's is), "bad <n> withblock <n>", then "|<name> behaviour <n> at <x> <y> <z>" (its strategy's behaviour type: 4 an Alien, 7 a Predator, 19 a sentry gun) or "|<name> none" for each. A bad guy made or changed in the sitting has its block only once the
 // view has loaded the working bytes (PutTheNewObjectInPlay).
+// Since 2026-12-17 (issue #171: the model follows the gizmo's move and turn) each entry with a block ends " facing <x> <y> <z>": which way the block faces, in thousandths
+// (LevelView_ObjectBlockFacing).
 static std::string BadGuyBlocksWords(OpenLevelFile *open)
 {
 	std::vector<host::SpecialObject> all;
@@ -16075,7 +16077,14 @@ static std::string BadGuyBlocksWords(OpenLevelFile *open)
 
 		if (list.size() < 6000)
 		{
+			int32_t facing[3] = { 0, 0, 0 };
+
 			list += "|" + one.name + (haveBlock ? " behaviour " + std::to_string(LevelView_ObjectBlockBehaviour(found->second.data())) + " at " + std::to_string(at[0]) + " " + std::to_string(at[1]) + " " + std::to_string(at[2]) : std::string(" none"));
+
+			if (haveBlock && LevelView_ObjectBlockFacing(found->second.data(), facing))
+			{
+				list += " facing " + std::to_string(facing[0]) + " " + std::to_string(facing[1]) + " " + std::to_string(facing[2]);
+			}
 		}
 	}
 
@@ -16736,14 +16745,18 @@ void SpecialIconTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 		double const place[3] = { (isLive ? live.place[0] : o.place[0]) * scale, (isLive ? live.place[1] : o.place[1]) * scale, (isLive ? live.place[2] : o.place[2]) * scale };
 		double axes[9];
 		bool haveAxes = false;
-		float turned[4];
 
 		if (o.kind == host::SpecialKind::Generator || o.kind == host::SpecialKind::BadGuy)
 		{
-			// about the vertical axis by the heading (4096 to a turn), by the game's own Euler matrix
-			float const identity[4] = { 0, 0, 0, 1 };
+			// about the vertical axis by the heading (4096 to a turn), as the game makes the thing's matrix: CreateEulerMatrix turned the other way round
+			// (movable_matrix.h Movable_MatrixOfHeading; bh_agun.cpp:372-374 for a sentry gun). While a drag holds it, by that drag's turn. (Changed 2026-12-17
+			// for issue #171: the icon was drawn by CreateEulerMatrix itself, not turned round, so it faced the mirror of the game's way, (-sin, 0, cos) for
+			// (sin, 0, cos), at every heading but 0 and 2048; and it stood still during a drag.)
+			int32_t headingMatrix[9];
 
-			haveAxes = host::TrackPlay_TurnedBy(identity, (double)(o.heading & 4095) * 360.0 / 4096.0, 0.0, 0.0, turned) && host::TrackPlay_QuatAxes(turned, axes);
+			if (isLive) { host::Movable_MatrixOfTurn(live.turn, headingMatrix); } else { host::Movable_MatrixOfHeading(o.heading, headingMatrix); }
+
+			haveAxes = host::Movable_MatrixAxes(headingMatrix, axes);
 		}
 		else if (o.kind == host::SpecialKind::ParticleGenerator)
 		{
