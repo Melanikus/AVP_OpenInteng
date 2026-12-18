@@ -1,0 +1,65 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode, HOSTILE LEVEL: picture-numbers; Tao 3, input is hostile; the same fields are tried on the reader alone, under the address sanitizer, by tests/host_shape_mode_read_test.cpp).
+# EVERY TEXTURED POLYGON OF THE SHAPE NAMES PICTURE NUMBER 32767 (the last number the colour word's low 15 bits hold), a picture the level does not list. The 60 faces are drawn flat and the screen says why (the state line's lost field).
+# The level is made fresh before every run by shape-mode-hostile/make-hostile-level.js (the stock Sulaco_a with ONE field of the shape of its missile3, 95 pieces, changed; it stops if the field is not there) into the run's own folder. It is entered as a mapper enters it: the picked missile, right click, the last pop-up row.
+# THE POSITIVE CONTROL: make-hostile-level.js stops when the field it is to change is not in the level, and each scene pins the numbers that field makes (the same level unspoiled reads 95 pieces, 19 places, flat=0).
+make-level node "{scenariodir}shape-mode-hostile/make-hostile-level.js" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF {exedir}Sulaco-picture-numbers.made.rif picture-numbers
+start-args {exedir}Sulaco-picture-numbers.made.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile3 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+picture 1
+expect-field-has shapemode flat=60
+expect-field-has shapemode lost=1(32767:no picture is named by that number)
+expect-status 60 faces drawn flat
+# the pieces shown in place, their list, side by side: each answers and the screen stays whole
+click-bar Shape > Show the pieces in place
+wait 500
+state
+expect-field-has shapemode showing=pieces
+picture 2
+click-bar Shape > Pieces...
+wait 600
+state
+expect-dialog Shape Mode: the shape's own pieces
+expect-field-has dialoglabels 95 pieces
+picture 3
+click-button Close
+wait 400
+state
+expect-no-dialog
+click-bar Shape > Pull the pieces apart
+wait 500
+state
+expect-field-has shapemode spread=1
+picture 4
+click-bar Shape > Pull the pieces apart
+wait 300
+# PLAY (P), the game's own break with what the level holds, then out
+key P
+wait 60
+state
+expect-field-has shapemode play=on
+picture 5
+wait 6000
+state
+expect-field-has shapemode play=off
+expect-field-has shapemode playend=the pieces are gone
+expect-status the level is loaded again
+picture 6
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement
