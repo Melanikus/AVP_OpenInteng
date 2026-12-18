@@ -29,6 +29,7 @@ wait 60
 state
 expect-field-has shapemode play=on
 expect-status of the 19 its list gives
+expect-status flaming bits of the explosion
 picture 2
 wait 60
 picture 3
