@@ -56,6 +56,57 @@ picture 3
 click-bar Shape > Textures
 wait 500
 picture 4
+# A near look at the cuts (from the first view the walls' 78 mm bands hardly show): the camera as near as it goes, four pictures a quarter turn
+# apart with the box ticked (11 to 14), then the same four with it off (15 to 18, the camera back where 11 was): where 15 to 18 look into a
+# wall's cut, 11 to 14 show the band that closes it. Then ticked again, for the trial and Apply below.
+hold A 3000
+wait 300
+picture 11
+drag-win 400 300 656 300 right
+wait 300
+picture 12
+drag-win 400 300 656 300 right
+wait 300
+picture 13
+drag-win 400 300 656 300 right
+wait 300
+picture 14
+drag-win 400 300 656 300 right
+wait 300
+click-bar Shape > Slice the shape...
+wait 600
+click-check 2
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode sliced=12
+expect-field-has shapemode showing=newpieces
+expect-status the cuts are not closed with caps
+click-button Close
+wait 400
+picture 15
+drag-win 400 300 656 300 right
+wait 300
+picture 16
+drag-win 400 300 656 300 right
+wait 300
+picture 17
+drag-win 400 300 656 300 right
+wait 300
+picture 18
+drag-win 400 300 656 300 right
+wait 300
+click-bar Shape > Slice the shape...
+wait 600
+click-check 2
+click-button Slice
+wait 1500
+state
+expect-field-has shapemode sliced=12
+expect-field-has shapemode showing=newpieces
+expect-status cuts closed where it has material
+click-button Close
+wait 400
 click-bar Shape > Textures
 wait 300
 # P: bunky0 is not one of the game's inanimate objects, so Play says so, as it did before this change; the level is as it was
