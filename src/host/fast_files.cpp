@@ -515,7 +515,12 @@ namespace host
 		return true;
 	}
 
-	bool FastFile_ReadPacks(std::string const &gameFolder, std::vector<FastFilePack> *packs, std::vector<std::string> *notPacks, std::string *why)
+	std::string FastFile_MoveBackFailedWords(std::string const &entry, std::string const &stamp, unsigned long error)
+	{
+		return "; and the file that was there could not be put back (Windows error " + std::to_string((unsigned long long)error) + "): it is now graphics\\" + entry + ".bak-" + stamp + ", in the same folder";
+	}
+
+	bool FastFile_ReadPacks(std::string const &gameFolder, std::vector<FastFilePack> *packs, std::vector<std::string> *notPacks, std::string *why, uint64_t mostBytes)
 	{
 		std::string notSaid;
 
@@ -560,12 +565,16 @@ namespace host
 
 		std::sort(names.begin(), names.end(), [](std::string const &a, std::string const &b) { return FastFile_KeyOf(a) < FastFile_KeyOf(b); });
 
+		uint64_t held = 0;   // the bytes of the packs kept so far
+
 		for (std::string const &name : names)
 		{
 			std::vector<uint8_t> bytes;
 			std::string reason;
+			uint64_t const room = held < mostBytes ? mostBytes - held : 0;
+			uint64_t const most = room < kFastFileMostPackBytes ? room : kFastFileMostPackBytes;
 
-			if (VideoImport_ReadPlainFile(Wide(folder + "\\fastfile\\" + name), &bytes, &reason, kFastFileMostPackBytes, "Fast Files", "the pack") != VideoImportResult::Done)
+			if (VideoImport_ReadPlainFile(Wide(folder + "\\fastfile\\" + name), &bytes, &reason, most, "Fast Files", "the pack") != VideoImportResult::Done)
 			{
 				notPacks->push_back(name + ": " + reason);
 				continue;
@@ -579,6 +588,7 @@ namespace host
 				continue;
 			}
 
+			held += bytes.size();
 			pack.bytes = std::move(bytes);
 			packs->push_back(std::move(pack));
 		}
@@ -763,6 +773,54 @@ namespace host
 		return plan;
 	}
 
+	namespace
+	{
+		// " (<the game's folder's own name>\graphics\)": the last part of the game's folder only, never the whole path (a screen is shown, filmed and pasted: the path holds the
+		// Windows user's name). Nothing for a folder with no name of its own
+		std::string FolderWords(std::string const &gameFolder)
+		{
+			std::string folder = gameFolder;
+
+			while (!folder.empty() && (folder.back() == '\\' || folder.back() == '/'))
+			{
+				folder.pop_back();
+			}
+
+			size_t const cut = folder.find_last_of("\\/");
+			std::string const leaf = cut == std::string::npos ? folder : folder.substr(cut + 1);
+
+			return leaf.empty() || leaf.find(':') != std::string::npos ? std::string() : " (" + leaf + "\\graphics\\)";
+		}
+
+		// The user's temporary folder, with no backslash at its end: where the pictures of a conflict are looked at (never the game's folder). Empty when Windows gives none
+		std::string TempRoot()
+		{
+			wchar_t wide[MAX_PATH + 2] = {};
+			DWORD const length = GetTempPathW(MAX_PATH, wide);
+
+			if (length == 0 || length >= MAX_PATH)
+			{
+				return std::string();
+			}
+
+			char narrow[MAX_PATH * 2] = {};
+
+			if (WideCharToMultiByte(CP_ACP, 0, wide, -1, narrow, (int)sizeof(narrow) - 1, nullptr, nullptr) <= 0)
+			{
+				return std::string();
+			}
+
+			std::string root = narrow;
+
+			while (!root.empty() && (root.back() == '\\' || root.back() == '/'))
+			{
+				root.pop_back();
+			}
+
+			return root;
+		}
+	}
+
 	std::string FastFilePlan_Words(FastFilePlan const &plan, bool png)
 	{
 		std::string words;
@@ -784,7 +842,7 @@ namespace host
 			words += plan.packsUsed.size() > 4 ? " and " + std::to_string((unsigned long long)(plan.packsUsed.size() - 4)) + " more)" : ")";
 		}
 
-		words += " and put, loose, into the game's own graphics\\ folder, each in the folder the pack gives it. About " + Megabytes(plan.bytesToWrite) +
+		words += " and put, loose, into the game's own graphics\\ folder" + FolderWords(plan.gameFolder) + ", each in the folder the pack gives it. About " + Megabytes(plan.bytesToWrite) +
 			(png ? " of RIMs, and the PNG of each beside it (a few times more)" : " in all") + ".\n";
 		words += "\n";
 		words += Plural(plan.toWrite, "picture", "pictures") + " to write now; " + std::to_string((unsigned long long)plan.alreadyThere) +
@@ -939,10 +997,12 @@ namespace host
 
 		std::wstring const finalWide = Wide(destination);
 		std::wstring backupWide;
+		std::string backupStamp;   // the stamp the backup's name was made with, for the words if it can't be put back
 
 		if (replaceLoose)
 		{
-			backupWide = Wide(destination + ".bak-" + (env.stamp ? env.stamp() : std::string("backup")));
+			backupStamp = env.stamp ? env.stamp() : std::string("backup");
+			backupWide = Wide(destination + ".bak-" + backupStamp);
 
 			if (!MoveFileExW(finalWide.c_str(), backupWide.c_str(), 0))
 			{
@@ -958,14 +1018,23 @@ namespace host
 		{
 			DWORD const error = GetLastError();
 
+			// the file that was there goes back; if that fails too, it stays counted and the refusal says where it is now (the move back's result was never looked at before)
+			std::string where;
+
 			if (replaceLoose)
 			{
-				MoveFileExW(backupWide.c_str(), finalWide.c_str(), 0);
-				report.backups--;
+				if (MoveFileExW(backupWide.c_str(), finalWide.c_str(), 0))
+				{
+					report.backups--;
+				}
+				else
+				{
+					where = FastFile_MoveBackFailedWords(entry, backupStamp, GetLastError());
+				}
 			}
 
 			DeleteFileW(Wide(temp).c_str());
-			Refuse(item, "it couldn't be put in place (Windows error " + std::to_string((unsigned long long)error) + ")");
+			Refuse(item, "it couldn't be put in place (Windows error " + std::to_string((unsigned long long)error) + ")" + where);
 			return false;
 		}
 
@@ -1090,37 +1159,34 @@ namespace host
 				conflict.right.raw = other;
 				asking = true;
 
-				// each side decoded by the game's reader, through a temp file the reader can open (it opens a file by its path)
+				// each side decoded by the game's reader, through a temporary copy in a folder of the editor's own (the user's temporary folder), NEVER in the game's: nothing is written
+				// in his game's folder before he answers, and a copy that a crash or a failed delete leaves is not in the game. The reader opens a file by its path
 				for (int side = 0; side < 2 && env.decode; side++)
 				{
 					FastFileSide &one = side == 0 ? conflict.left : conflict.right;
-					std::vector<std::string> folders = { "graphics" };
-					std::vector<std::string> parts;
-					std::string leaf;
-
-					SplitEntry(item.entry, &parts, &leaf);
-					folders.insert(folders.end(), parts.begin(), parts.end());
-
 					static unsigned looks = 0;
-					std::string const tempLeaf = leaf + ".look-" + std::to_string((unsigned long long)GetCurrentProcessId()) + "-" + std::to_string((unsigned long long)++looks);
+					std::string const root = TempRoot();
+					std::string const lookFolder = "AvPxFastFilesLook-" + std::to_string((unsigned long long)GetCurrentProcessId());
+					std::string const lookLeaf = std::string(side == 0 ? "left-" : "right-") + std::to_string((unsigned long long)++looks) + ".RIM";
 					std::string why;
 
-					if (NewFile_Save(plan.gameFolder, folders, tempLeaf, one.raw, "a picture to look at", kFastFileMostMemberBytes, "Fast Files", &why) != NewFileSaved::Refused)
+					if (!root.empty() && NewFile_Save(root, { lookFolder }, lookLeaf, one.raw, "a picture to look at", kFastFileMostMemberBytes, "Fast Files", &why) != NewFileSaved::Refused)
 					{
-						std::string path = plan.gameFolder + "\\graphics";
+						std::string const path = root + "\\" + lookFolder + "\\" + lookLeaf;
 
-						for (std::string const &part : parts)
+						one.look = env.decode(path, true);
+
+						if (!DeleteFileW(Wide(path).c_str()))
 						{
-							path += "\\" + part;
+							// said by its own name in the temporary folder, never the whole path (it holds the Windows user's name)
+							report.notes.push_back("a temporary copy for the picture window could not be deleted (Windows error " + std::to_string((unsigned long long)GetLastError()) + "): " + lookFolder + "\\" + lookLeaf + " in the temporary folder");
 						}
 
-						path += "\\" + tempLeaf;
-						one.look = env.decode(path, true);
-						DeleteFileW(Wide(path).c_str());
+						RemoveDirectoryW(Wide(root + "\\" + lookFolder).c_str());   // only an empty folder goes; one that still holds a copy stays
 					}
 					else
 					{
-						one.look.why = why;
+						one.look.why = root.empty() ? std::string("there is no temporary folder to look at it in") : why;
 					}
 				}
 

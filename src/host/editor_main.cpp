@@ -17531,6 +17531,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	// THE PLACEMENT PICKER closes before its level goes (Frost's lead, Bishop's order, 2026-11-23): its list and its tiles' shape numbers are this level's, and
 	// left open across a reopen a tile could draw and place another shape than the one it names. (Its check of the level's generation catches any other way.)
 	ShapePickerScreen_Close(false);
+	host::FastFiles_Close();   // a Fast Files window still up: its pictures' textures go back before the renderer's end (fast_files_ui.h)
 	WaterPictureGrid_LevelGoes();   // the picture grid too: its choices are this level's, and the pictures it kept go before the level does (water_picture_grid.h)
 
 	// THE SHAPE CHOOSER is left before its level goes, as its Esc leaves it (Bishop's order 2026-11-24, acceptance-shape-chooser-reopen): its preview is a block of the

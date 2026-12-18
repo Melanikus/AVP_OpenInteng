@@ -142,6 +142,11 @@ static size_t Count(std::string const &folder, std::string const &part)
 	return n;
 }
 
+// every path the reader was asked to decode, and (when set) a handle held on a temp file being written so that its final move fails
+static std::vector<std::string> decoded;
+static bool lockTheWrittenCopy = false;
+static HANDLE lockedCopy = INVALID_HANDLE_VALUE;
+
 static FastFileEnv TestEnv(uint64_t *free)
 {
 	FastFileEnv env;
@@ -149,6 +154,13 @@ static FastFileEnv TestEnv(uint64_t *free)
 	env.decode = [](std::string const &path, bool) {
 		FastFileLook look;
 		std::vector<uint8_t> const bytes = ReadFile(path);
+
+		decoded.push_back(path);
+
+		if (lockTheWrittenCopy && path.find(".part-") != std::string::npos && lockedCopy == INVALID_HANDLE_VALUE)
+		{
+			lockedCopy = CreateFileA(path.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);   // no sharing: the move of this file will fail
+		}
 
 		look.ok = bytes.size() >= 5 && memcmp(bytes.data(), "RIMOK", 5) == 0;
 		look.why = look.ok ? "" : "no RIMOK at its start";
@@ -631,6 +643,112 @@ int main()
 		Check(FastFile_PngBytes(big, 200, 200, &bigPng, &pngWhy) && bigPng.size() > 160200 && bigPng.size() < 160200 + 200, "a 200 x 200 picture makes a PNG a little over its rows (3 stored blocks)");
 		Check(!FastFile_PngBytes(big, 0, 200, &bigPng, &pngWhy) && !FastFile_PngBytes(big, 200, 201, &bigPng, &pngWhy) && !FastFile_PngBytes({}, 1, 1, &bigPng, &pngWhy),
 		      "a side of 0, pixels that are not width x height x 4, and no pixels: refused");
+	}
+
+	// REVIEW FIXES (2026-12-18): the look copies of a conflict are in the temp folder, never the game's; the move back after a failed move into place is looked at; the plan names the
+	// game's folder by its own name only; the packs together are held to a total
+	{
+		std::string const gameB = root + "\\gameB";
+		std::string const temp = std::string(getenv("TEMP") ? getenv("TEMP") : ".");
+		std::string const lookFolder = temp + "\\AvPxFastFilesLook-" + std::to_string((unsigned long long)GetCurrentProcessId());
+
+		std::filesystem::create_directories(gameB + "\\graphics");
+		WriteFile(gameB + "\\graphics\\c.RIM", Rim("old-c"));
+
+		std::vector<FastFilePack> two(1);
+		two[0].bytes = MakePack({ { "graphics\\c.RIM", Rim("new-c") } });
+		FastFile_ParsePack("TexC.FFL", two[0].bytes, &two[0], &why);
+
+		FastFilePlan const planB = FastFile_MakePlan(gameB, two, FastFileWhat::AllMaps, {}, env);
+
+		Check(planB.conflicts == 1, "a loose file and a pack with other bytes: one conflict");
+
+		// the words name the game's folder by its own name, not its path
+		std::string const wordsB = FastFilePlan_Words(planB, false);
+
+		Check(wordsB.find("(gameB\\graphics\\)") != std::string::npos && wordsB.find(root) == std::string::npos, "the words name the game's folder by its own name only, never its path");
+
+		// the look copies: in the temp folder, none in the game's, and the folder is gone after
+		decoded.clear();
+		{
+			FastFileRun run(planB, two, env, false);
+			size_t asked = 0;
+
+			RunAll(&run, { FastFileChoice::UseLeft }, &asked);
+			Check(asked == 1 && run.Report().usedLeft == 1, "the conflict is asked and answered Use left");
+		}
+
+		size_t looks = 0, inGame = 0;
+		bool underTemp = true;
+
+		for (std::string const &path : decoded)
+		{
+			looks += path.find("AvPxFastFilesLook-") != std::string::npos ? 1 : 0;
+			underTemp = underTemp && (path.find("AvPxFastFilesLook-") == std::string::npos || path.find(temp) == 0);
+			inGame += path.find(".look") != std::string::npos || (path.find(gameB) == 0 && path.find(".part-") == std::string::npos) ? 1 : 0;
+		}
+
+		Check(looks == 2 && underTemp, "the conflict's two sides were decoded from copies in the temp folder: " + std::to_string((unsigned long long)looks));
+		Check(inGame == 0 && Count(gameB, ".look") == 0, "no look copy was ever made in the game's folder");
+		Check(!Exists(lookFolder), "the temp folder of look copies is gone when the answer is given");
+		Check(ReadFile(gameB + "\\graphics\\c.RIM") == Rim("old-c"), "Use left left the loose file as it was");
+
+		// a failed move into place: the old file goes back, and the .bak is not counted
+		lockTheWrittenCopy = true;
+		{
+			FastFilePlan const planC = FastFile_MakePlan(gameB, two, FastFileWhat::AllMaps, {}, env);
+			FastFileRun run(planC, two, env, false);
+			size_t asked = 0;
+
+			RunAll(&run, { FastFileChoice::UseRight }, &asked);
+
+			FastFileReport const &r = run.Report();
+
+			Check(asked == 1 && r.refused == 1 && r.written == 0, "Use right with the new copy held open by something else: refused, nothing written");
+			Check(r.backups == 0, "the old file went back, so no .bak is counted: " + std::to_string((unsigned long long)r.backups));
+			Check(ReadFile(gameB + "\\graphics\\c.RIM") == Rim("old-c"), "the old file is back in its place");
+			Check(!r.refusals.empty() && r.refusals[0].find("couldn't be put in place") != std::string::npos && r.refusals[0].find("could not be put back") == std::string::npos,
+			      "the refusal says it couldn't be put in place, and (the old file being back) nothing more: " + (r.refusals.empty() ? std::string("(none)") : r.refusals[0]));
+		}
+		lockTheWrittenCopy = false;
+
+		if (lockedCopy != INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(lockedCopy);
+			lockedCopy = INVALID_HANDLE_VALUE;
+		}
+
+		// the words when the old file can't be put back: where it is now, from the stamp it was really kept with
+		{
+			std::string const said = FastFile_MoveBackFailedWords("Envrnmts\\a.RIM", "20261218-120000", 5);
+
+			Check(said.find("could not be put back") != std::string::npos && said.find("graphics\\Envrnmts\\a.RIM.bak-20261218-120000") != std::string::npos && said.find("(Windows error 5)") != std::string::npos,
+			      "the words say the old file could not be put back, and where it is now: " + said);
+		}
+
+		// the total of the packs: with the room for one of the two, the second is left alone and said
+		std::string const gameD = root + "\\gameD";
+
+		std::filesystem::create_directories(gameD + "\\fastfile");
+
+		std::vector<uint8_t> const one = MakePack({ { "graphics\\a.RIM", Rim("aaaa") } });
+		std::vector<uint8_t> const two2 = MakePack({ { "graphics\\b.RIM", Rim("bbbb") } });
+
+		WriteFile(gameD + "\\fastfile\\TexA.FFL", one);
+		WriteFile(gameD + "\\fastfile\\TexB.FFL", two2);
+
+		{
+			std::vector<FastFilePack> read;
+			std::vector<std::string> notPacks;
+			std::string readWhy;
+
+			Check(FastFile_ReadPacks(gameD, &read, &notPacks, &readWhy, one.size() + one.size() / 2) && read.size() == 1 && read[0].fileName == "TexA.FFL" && notPacks.size() == 1 &&
+			      notPacks[0].find("TexB.FFL") == 0, "room for one and a half packs: the first is read, the second is left alone and said: " + (notPacks.empty() ? std::string("(nothing said)") : notPacks[0]));
+
+			read.clear();
+			notPacks.clear();
+			Check(FastFile_ReadPacks(gameD, &read, &notPacks, &readWhy) && read.size() == 2 && notPacks.empty(), "with the real total (256 MB) both are read");
+		}
 	}
 
 	std::filesystem::remove_all(root);

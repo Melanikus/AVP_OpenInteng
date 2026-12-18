@@ -37,6 +37,9 @@ namespace host
 {
 	// The most bytes a pack file may be (read whole): the game's biggest is 1.4 MB, a community pack some tens of MB
 	uint64_t const kFastFileMostPackBytes = 512ull * 1024 * 1024;
+	// ALL THE PACKS TOGETHER (added 2026-12-18 after a review: the editor is a 32-bit program and keeps every pack's bytes for the whole run, and copies of members are made too): a pack
+	// that would take the total past this is not read, and is said in the window as one that was left alone. The stock packs are 50 MB in all.
+	uint64_t const kFastFileMostPacksBytes = 256ull * 1024 * 1024;
 
 	// The most members one pack may list (the game's biggest lists 185), and the most bytes one member's picture may be (the game's biggest is 50 KB; a picture the
 	// reader takes is at most 2048 x 2048 pixels)
@@ -88,7 +91,12 @@ namespace host
 
 	// The packs of <game>\fastfile: every *.FFL file, each read by the editor's plain-file reader, in the order of their names (case folded); a file that is no pack is
 	// said in *notPacks with its why (common.ffl is one: the game itself throws it out). False only when the folder can't be listed
-	bool FastFile_ReadPacks(std::string const &gameFolder, std::vector<FastFilePack> *packs, std::vector<std::string> *notPacks, std::string *why);
+	// What the refusal adds when the file that was there was set aside as <name>.bak-<stamp> and could NOT be put back after the new one failed to take its place: where the old file is now.
+	// (A review's SHOULD: the move back's result was never looked at, and the end report counted the .bak as given back.) entry: "Envrnmts\\a.RIM"
+	std::string FastFile_MoveBackFailedWords(std::string const &entry, std::string const &stamp, unsigned long error);
+
+	// mostBytes: the most all the packs together may hold (a test lowers it); a pack that would take the total past it is not read and is said in notPacks
+	bool FastFile_ReadPacks(std::string const &gameFolder, std::vector<FastFilePack> *packs, std::vector<std::string> *notPacks, std::string *why, uint64_t mostBytes = kFastFileMostPacksBytes);
 
 	// A PICTURE AS A PNG FILE'S BYTES, with nothing but this file (the game's own png_write.h is newer than the editor's pin of the game): 8-bit RGBA, no filter, the data in
 	// zlib "stored" blocks (so the file is as big as the picture's pixels, which a stock RIM's few KB make a few dozen KB). Refused, with *why, for a side of 0 or past 16384, or
@@ -203,6 +211,7 @@ namespace host
 		size_t pngs = 0, pngsSkipped = 0;
 		bool cancelled = false;
 		std::vector<std::string> refusals;      // "<entry>: why", at most kFastFileMostRefusalsShown kept
+		std::vector<std::string> notes;         // what happened that is not a refusal and the person should know (a temporary copy that could not be deleted)
 		uint64_t bytesWritten = 0;
 	};
 

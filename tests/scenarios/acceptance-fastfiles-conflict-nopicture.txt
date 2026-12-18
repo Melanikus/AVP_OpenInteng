@@ -19,6 +19,7 @@ click-button Ok
 wait 1500
 state
 expect-dialog Fast Files: FastTest\a.RIM is there twice
+verify node "{scenariodir}fast_files_tool.js" check {datadir} nolooks
 click-button Use_left
 wait 1500
 state

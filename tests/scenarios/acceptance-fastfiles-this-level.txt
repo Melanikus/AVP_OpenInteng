@@ -11,6 +11,7 @@ wait 1500
 state
 expect-dialog Fast Files: Unpack Textures (this level)
 expect-field-has dialoglabels Also make a PNG beside each RIM that is written
+expect-field-has dialoglabels \graphics\),
 expect-field-has dialoglabels 29 pictures (.RIM) will be taken out of 3 fast file packs
 expect-field-has dialoglabels 29 pictures to write now; 0 already there
 expect-field-has dialoglabels 0 of the level's pictures are already loose and in no pack
