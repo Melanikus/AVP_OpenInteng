@@ -71,6 +71,14 @@ LRESULT EditorWindow_Default(HWND window, UINT message, WPARAM wParam, LPARAM lP
 // A message for the window, handed to its procedure later, at the next EditorWindow_Pump
 void EditorWindow_Post(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
+// While on, the keyboard's own keys and letters are not handed to the editor, each one left out is counted: a -keys run, whose script holds the keys (a key from the
+// keyboard, or another window's, would change what the run shows). X11 only: on Windows a posted key comes through the same queue as the keyboard's, so the Windows
+// window takes no switch and leaves out nothing.
+void EditorWindow_KeyboardIsTheScripts(bool on);
+
+// The keyboard's keys and letters left out since the last call, and the last one's code (0 for none)
+int EditorWindow_KeyboardLeftOut(unsigned int *lastCode);
+
 // A message for the window, handed to its procedure now; what the procedure gave back
 LRESULT EditorWindow_Send(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 

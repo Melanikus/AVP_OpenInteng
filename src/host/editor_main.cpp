@@ -509,6 +509,7 @@ static int keyShotAsked = 0;     // a shot asked for: its number; the next frame
 static long keyScriptEnd = 0;    // the frame the script ends by (0 until it starts)
 static long keyScriptDoneAt = 0; // the frame the script ended at (0 until then): the run ends two frames later
 static long keyPictureAsked = 0; // the run's own -picture frames, before the script made it longer
+static long keyFrameNow = 0;     // the frame the script is at, for the lines the window's messages print
 
 // A key message as the keyboard gives one, to the editor's own window. The editor's handler records it in keyDown, which a -picture run
 // reads instead of the real keyboard (KeyHeldNow), so the key is held for the editor on every system alike.
@@ -12225,6 +12226,15 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			host::ModuleLinkAvp_AppActive(wParam != 0);   // Link with AVP (0x58ba6f-0x58bc26, module_link_avp.h)
 			return 0;
 		case kMsgFocusLost:
+			// A -keys run: the script holds the keys, never the keyboard, so another window taking the keyboard lets go of none of them, and Sky Map's clock goes on. (Two
+			// editors on one screen took the keyboard from each other mid-script: the keys held let go, and the rest of a held move moved nothing.) Said with the frame
+			if (keyScriptGiven)
+			{
+				printf("AVP_OpenInteng: keys: frame %ld: the window lost the keyboard; the script's keys are kept\n", keyFrameNow);
+				fflush(stdout);
+				return 0;
+			}
+
 			// A key let go of while another window has the keyboard never reaches this one, so every key counts as up
 			memset(keyDown, 0, sizeof(keyDown));
 
@@ -18703,6 +18713,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 
 			keyScriptGiven = true;
+			EditorWindow_KeyboardIsTheScripts(true);   // the script holds the keys from here: the keyboard's are left out (editor_window.h)
 			i++;
 		}
 		else if (wcscmp(args[i], L"-select") == 0 && i + 1 < argCount)
@@ -20385,7 +20396,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				fflush(stdout);
 			}
 
+			keyFrameNow = frames;
 			PlayTheKeyScript(frames, view.right - view.left, view.bottom - view.top);
+
+			// a key from the keyboard while the script holds them is left out, and said, so a pair that differs says why
+			unsigned int leftOutCode = 0;
+			int const leftOut = EditorWindow_KeyboardLeftOut(&leftOutCode);
+
+			if (leftOut > 0)
+			{
+				printf("AVP_OpenInteng: keys: frame %ld: %d key events from the keyboard left out (the script holds the keys), the last code %u\n", frames, leftOut, leftOutCode);
+				fflush(stdout);
+			}
 
 			// an orbit takes the frames it needs, less than the most the run was made long enough for: the run ends two frames after the script
 			long const runEnd = keyScriptDoneAt + 2 > keyPictureAsked ? keyScriptDoneAt + 2 : keyPictureAsked;

@@ -181,6 +181,17 @@ void EditorWindow_Post(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	PostMessageA(window, message, wParam, lParam);
 }
 
+// (editor_window.h: a posted key and the keyboard's come through the same queue here, so nothing is left out)
+void EditorWindow_KeyboardIsTheScripts(bool)
+{
+}
+
+int EditorWindow_KeyboardLeftOut(unsigned int *lastCode)
+{
+	*lastCode = 0;
+	return 0;
+}
+
 LRESULT EditorWindow_Send(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	return SendMessageA(window, message, wParam, lParam);

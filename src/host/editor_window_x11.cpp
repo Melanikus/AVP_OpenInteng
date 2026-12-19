@@ -90,6 +90,9 @@ namespace
 		bool held[256] = {};                          // by the editor's key number
 		bool leftHeld = false, rightHeld = false, middleHeld = false;
 		bool hasKeyboard = false;
+		bool keyboardIsTheScripts = false;            // EditorWindow_KeyboardIsTheScripts: the keyboard's keys and letters are left out, counted
+		int leftOut = 0;
+		unsigned int leftOutLast = 0;
 		uint32_t messageTime = 0;
 		std::deque<Message> posted;                   // EditorWindow_Post's, handed over at the next pump
 	};
@@ -225,10 +228,24 @@ namespace
 		switch (event.kind)
 		{
 			case kX11Key:
+				if (state.keyboardIsTheScripts)
+				{
+					state.leftOut++;
+					state.leftOutLast = event.code;
+					break;
+				}
+
 				Key(event.code, event.down);
 				break;
 
 			case kX11Character:
+				if (state.keyboardIsTheScripts)
+				{
+					state.leftOut++;
+					state.leftOutLast = event.code;
+					break;
+				}
+
 				if (event.code >= 1 && event.code <= 127)
 				{
 					Hand(kEditorHandle, AltHeld() ? kMsgSysChar : kMsgChar, (WPARAM)event.code, 1);
@@ -410,6 +427,21 @@ LRESULT EditorWindow_Default(HWND, UINT, WPARAM, LPARAM)
 void EditorWindow_Post(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
 	state.posted.push_back(Message{ window, message, wParam, lParam });
+}
+
+void EditorWindow_KeyboardIsTheScripts(bool on)
+{
+	state.keyboardIsTheScripts = on;
+}
+
+int EditorWindow_KeyboardLeftOut(unsigned int *lastCode)
+{
+	int const count = state.leftOut;
+
+	*lastCode = state.leftOutLast;
+	state.leftOut = 0;
+	state.leftOutLast = 0;
+	return count;
 }
 
 LRESULT EditorWindow_Send(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
