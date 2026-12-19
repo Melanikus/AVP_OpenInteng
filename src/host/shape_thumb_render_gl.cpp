@@ -14,16 +14,10 @@
 // it unturned is its turned-over twin, so view x lens, handed over as it is, is the same camera. Direct3D's depth runs 0 to 1 and OpenGL's -1 to 1: the shader turns it
 // (z' = 2z - w), so the near plane clips where Direct3D's does and the depth buffer holds the same order. The picture's rows come back bottom first and are turned over.
 
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX   // windows.h would make min and max macros
-#endif
-#endif
-#include <GL/glcorearb.h>   // the Khronos header (dependencies/khronos-opengl): OpenGL's types, its numbers and its functions' types
-
 #include "shape_thumb_render.h"
 
-#include "platform_gl.h"        // PlatformGL_IsReady, PlatformGL_ProcAddress
+#include "editor_gl.h"          // the OpenGL functions, the settings put back, the program and the picture of our own (shared with autolink_render_gl.cpp)
+#include "platform_gl.h"        // PlatformGL_IsReady
 #include "render_gl_binds.h"    // RenderGL_ForgetTheBinds
 
 #include <math.h>
@@ -36,76 +30,7 @@ namespace host
 {
 	namespace
 	{
-		// The OpenGL functions this file calls, looked up once by name through the window (as render_gl.cpp does), each line the function's type then its name less "gl"
-		#define AVP_THUMB_GL_FUNCTIONS(X) \
-			X(PFNGLGETERRORPROC, GetError) \
-			X(PFNGLGETINTEGERVPROC, GetIntegerv) \
-			X(PFNGLGETFLOATVPROC, GetFloatv) \
-			X(PFNGLGETDOUBLEVPROC, GetDoublev) \
-			X(PFNGLGETBOOLEANVPROC, GetBooleanv) \
-			X(PFNGLISENABLEDPROC, IsEnabled) \
-			X(PFNGLENABLEPROC, Enable) \
-			X(PFNGLDISABLEPROC, Disable) \
-			X(PFNGLVIEWPORTPROC, Viewport) \
-			X(PFNGLCLEARCOLORPROC, ClearColor) \
-			X(PFNGLCLEARDEPTHPROC, ClearDepth) \
-			X(PFNGLCLEARPROC, Clear) \
-			X(PFNGLDEPTHFUNCPROC, DepthFunc) \
-			X(PFNGLDEPTHMASKPROC, DepthMask) \
-			X(PFNGLCOLORMASKPROC, ColorMask) \
-			X(PFNGLPOLYGONMODEPROC, PolygonMode) \
-			X(PFNGLPIXELSTOREIPROC, PixelStorei) \
-			X(PFNGLREADPIXELSPROC, ReadPixels) \
-			X(PFNGLFINISHPROC, Finish) \
-			X(PFNGLGENTEXTURESPROC, GenTextures) \
-			X(PFNGLDELETETEXTURESPROC, DeleteTextures) \
-			X(PFNGLBINDTEXTUREPROC, BindTexture) \
-			X(PFNGLACTIVETEXTUREPROC, ActiveTexture) \
-			X(PFNGLTEXIMAGE2DPROC, TexImage2D) \
-			X(PFNGLTEXPARAMETERIPROC, TexParameteri) \
-			X(PFNGLBINDSAMPLERPROC, BindSampler) \
-			X(PFNGLCREATESHADERPROC, CreateShader) \
-			X(PFNGLSHADERSOURCEPROC, ShaderSource) \
-			X(PFNGLCOMPILESHADERPROC, CompileShader) \
-			X(PFNGLGETSHADERIVPROC, GetShaderiv) \
-			X(PFNGLGETSHADERINFOLOGPROC, GetShaderInfoLog) \
-			X(PFNGLDELETESHADERPROC, DeleteShader) \
-			X(PFNGLCREATEPROGRAMPROC, CreateProgram) \
-			X(PFNGLATTACHSHADERPROC, AttachShader) \
-			X(PFNGLLINKPROGRAMPROC, LinkProgram) \
-			X(PFNGLGETPROGRAMIVPROC, GetProgramiv) \
-			X(PFNGLGETPROGRAMINFOLOGPROC, GetProgramInfoLog) \
-			X(PFNGLDELETEPROGRAMPROC, DeleteProgram) \
-			X(PFNGLUSEPROGRAMPROC, UseProgram) \
-			X(PFNGLGETUNIFORMLOCATIONPROC, GetUniformLocation) \
-			X(PFNGLUNIFORMMATRIX4FVPROC, UniformMatrix4fv) \
-			X(PFNGLUNIFORM1IPROC, Uniform1i) \
-			X(PFNGLGENVERTEXARRAYSPROC, GenVertexArrays) \
-			X(PFNGLBINDVERTEXARRAYPROC, BindVertexArray) \
-			X(PFNGLDELETEVERTEXARRAYSPROC, DeleteVertexArrays) \
-			X(PFNGLGENBUFFERSPROC, GenBuffers) \
-			X(PFNGLBINDBUFFERPROC, BindBuffer) \
-			X(PFNGLBUFFERDATAPROC, BufferData) \
-			X(PFNGLDELETEBUFFERSPROC, DeleteBuffers) \
-			X(PFNGLVERTEXATTRIBPOINTERPROC, VertexAttribPointer) \
-			X(PFNGLENABLEVERTEXATTRIBARRAYPROC, EnableVertexAttribArray) \
-			X(PFNGLDRAWARRAYSPROC, DrawArrays) \
-			X(PFNGLGENFRAMEBUFFERSPROC, GenFramebuffers) \
-			X(PFNGLBINDFRAMEBUFFERPROC, BindFramebuffer) \
-			X(PFNGLDELETEFRAMEBUFFERSPROC, DeleteFramebuffers) \
-			X(PFNGLFRAMEBUFFERRENDERBUFFERPROC, FramebufferRenderbuffer) \
-			X(PFNGLCHECKFRAMEBUFFERSTATUSPROC, CheckFramebufferStatus) \
-			X(PFNGLGENRENDERBUFFERSPROC, GenRenderbuffers) \
-			X(PFNGLBINDRENDERBUFFERPROC, BindRenderbuffer) \
-			X(PFNGLRENDERBUFFERSTORAGEPROC, RenderbufferStorage) \
-			X(PFNGLDELETERENDERBUFFERSPROC, DeleteRenderbuffers)
-
-		struct GLFunctions
-		{
-			#define AVP_THUMB_GL_MEMBER(type, name) type name;
-			AVP_THUMB_GL_FUNCTIONS(AVP_THUMB_GL_MEMBER)
-			#undef AVP_THUMB_GL_MEMBER
-		};
+		using namespace editor_gl;
 
 		// One corner as the card is given it: the place, the shade as three bytes (the grey times the shade, as Direct3D's colour is), the place in its picture
 		struct Vertex
@@ -160,143 +85,34 @@ namespace host
 
 		uint8_t Shaded(uint32_t grey, float shade)
 		{
-			float const s = shade < 0.0f ? 0.0f : (shade > 1.0f ? 1.0f : shade);
+			float const s = !(shade >= 0.0f) ? 0.0f : (shade > 1.0f ? 1.0f : shade);   // (a shade that is not a number is 0: a cast of one to an integer is not defined)
 			return (uint8_t)((uint32_t)((float)grey * s + 0.5f));
-		}
-
-		// Everything this file changes on the card, as it was, to put back
-		struct Saved
-		{
-			GLint drawFramebuffer = 0, readFramebuffer = 0, viewport[4] = { 0, 0, 0, 0 }, program = 0, vertexArray = 0, arrayBuffer = 0, activeTexture = 0, texture = 0, sampler = 0;
-			GLint polygonMode[2] = { 0, 0 }, depthFunc = 0, packAlignment = 0, unpackAlignment = 0;
-			GLboolean depthTest = 0, cullFace = 0, blend = 0, scissor = 0, stencil = 0, depthMask = 0, colourMask[4] = { 0, 0, 0, 0 };
-			GLfloat clearColour[4] = { 0, 0, 0, 0 };
-			GLdouble clearDepth = 0;
-		};
-
-		void Set(GLFunctions const &gl, GLenum what, GLboolean on)
-		{
-			if (on)
-			{
-				gl.Enable(what);
-			}
-			else
-			{
-				gl.Disable(what);
-			}
-		}
-
-		void Save(GLFunctions const &gl, Saved *s)
-		{
-			gl.GetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &s->drawFramebuffer);
-			gl.GetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &s->readFramebuffer);
-			gl.GetIntegerv(GL_VIEWPORT, s->viewport);
-			gl.GetIntegerv(GL_CURRENT_PROGRAM, &s->program);
-			gl.GetIntegerv(GL_VERTEX_ARRAY_BINDING, &s->vertexArray);
-			gl.GetIntegerv(GL_ARRAY_BUFFER_BINDING, &s->arrayBuffer);
-			gl.GetIntegerv(GL_ACTIVE_TEXTURE, &s->activeTexture);
-			gl.ActiveTexture(GL_TEXTURE0);   // the picture goes on stage 0, whichever stage was active: put back below
-			gl.GetIntegerv(GL_TEXTURE_BINDING_2D, &s->texture);
-			gl.GetIntegerv(GL_SAMPLER_BINDING, &s->sampler);
-			gl.GetIntegerv(GL_POLYGON_MODE, s->polygonMode);
-			gl.GetIntegerv(GL_DEPTH_FUNC, &s->depthFunc);
-			gl.GetIntegerv(GL_PACK_ALIGNMENT, &s->packAlignment);
-			gl.GetIntegerv(GL_UNPACK_ALIGNMENT, &s->unpackAlignment);
-			s->depthTest = gl.IsEnabled(GL_DEPTH_TEST);
-			s->cullFace = gl.IsEnabled(GL_CULL_FACE);
-			s->blend = gl.IsEnabled(GL_BLEND);
-			s->scissor = gl.IsEnabled(GL_SCISSOR_TEST);
-			s->stencil = gl.IsEnabled(GL_STENCIL_TEST);
-			gl.GetBooleanv(GL_DEPTH_WRITEMASK, &s->depthMask);
-			gl.GetBooleanv(GL_COLOR_WRITEMASK, s->colourMask);
-			gl.GetFloatv(GL_COLOR_CLEAR_VALUE, s->clearColour);
-			gl.GetDoublev(GL_DEPTH_CLEAR_VALUE, &s->clearDepth);
-		}
-
-		void PutBack(GLFunctions const &gl, Saved const &s)
-		{
-			gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, (GLuint)s.drawFramebuffer);
-			gl.BindFramebuffer(GL_READ_FRAMEBUFFER, (GLuint)s.readFramebuffer);
-			gl.Viewport(s.viewport[0], s.viewport[1], s.viewport[2], s.viewport[3]);
-			gl.UseProgram((GLuint)s.program);
-			gl.BindVertexArray((GLuint)s.vertexArray);
-			gl.BindBuffer(GL_ARRAY_BUFFER, (GLuint)s.arrayBuffer);
-			gl.ActiveTexture(GL_TEXTURE0);
-			gl.BindTexture(GL_TEXTURE_2D, (GLuint)s.texture);
-			gl.BindSampler(0, (GLuint)s.sampler);
-			gl.ActiveTexture((GLenum)s.activeTexture);
-			gl.PolygonMode(GL_FRONT_AND_BACK, (GLenum)s.polygonMode[0]);
-			gl.DepthFunc((GLenum)s.depthFunc);
-			gl.PixelStorei(GL_PACK_ALIGNMENT, s.packAlignment);
-			gl.PixelStorei(GL_UNPACK_ALIGNMENT, s.unpackAlignment);
-			Set(gl, GL_DEPTH_TEST, s.depthTest);
-			Set(gl, GL_CULL_FACE, s.cullFace);
-			Set(gl, GL_BLEND, s.blend);
-			Set(gl, GL_SCISSOR_TEST, s.scissor);
-			Set(gl, GL_STENCIL_TEST, s.stencil);
-			gl.DepthMask(s.depthMask);
-			gl.ColorMask(s.colourMask[0], s.colourMask[1], s.colourMask[2], s.colourMask[3]);
-			gl.ClearColor(s.clearColour[0], s.clearColour[1], s.clearColour[2], s.clearColour[3]);
-			gl.ClearDepth(s.clearDepth);
-		}
-
-		// A shader made and compiled, or 0 with *why saying what the driver said
-		GLuint MakeShader(GLFunctions const &gl, GLenum kind, char const *source, std::string *why)
-		{
-			GLuint const shader = gl.CreateShader(kind);
-
-			if (!shader)
-			{
-				*why = "the picker's pictures: OpenGL gave no shader";
-				return 0;
-			}
-
-			gl.ShaderSource(shader, 1, &source, NULL);
-			gl.CompileShader(shader);
-
-			GLint compiled = 0;
-
-			gl.GetShaderiv(shader, GL_COMPILE_STATUS, &compiled);
-
-			if (!compiled)
-			{
-				char log[512] = "";
-
-				gl.GetShaderInfoLog(shader, (GLsizei)sizeof(log) - 1, NULL, log);
-				*why = std::string("the picker's pictures: a shader didn't compile: ") + log;
-				gl.DeleteShader(shader);
-				return 0;
-			}
-
-			return shader;
 		}
 	}
 
 	struct ShapeThumbRenderer::Parts
 	{
-		GLFunctions gl = {};
+		editor_gl::Functions gl = {};
 		bool found = false;
-		GLuint program = 0, vertexArray = 0, vertexBuffer = 0, framebuffer = 0, colour = 0, depth = 0;
+		GLuint program = 0, vertexArray = 0, vertexBuffer = 0;
 		GLint cameraAndLens = -1, picture = -1, textured = -1;
+		editor_gl::Picture target;   // the 192 x 192 picture drawn on, with its depth
 
 		// Gives every object back (with a context; with none the context's own end has taken them)
 		void Release()
 		{
-			if (!found || !PlatformGL_IsReady())
+			if (found && PlatformGL_IsReady())
 			{
-				program = vertexArray = vertexBuffer = framebuffer = colour = depth = 0;
-				return;
+				target.Release(gl);
+
+				if (vertexBuffer) { gl.DeleteBuffers(1, &vertexBuffer); }
+				if (vertexArray) { gl.DeleteVertexArrays(1, &vertexArray); }
+				if (program) { gl.DeleteProgram(program); }
+				RenderGL_ForgetTheBinds();   // something was let go that the renderer may have thought bound
 			}
 
-			if (framebuffer) { gl.DeleteFramebuffers(1, &framebuffer); }
-			if (colour) { gl.DeleteRenderbuffers(1, &colour); }
-			if (depth) { gl.DeleteRenderbuffers(1, &depth); }
-			if (vertexBuffer) { gl.DeleteBuffers(1, &vertexBuffer); }
-			if (vertexArray) { gl.DeleteVertexArrays(1, &vertexArray); }
-			if (program) { gl.DeleteProgram(program); }
-
-			program = vertexArray = vertexBuffer = framebuffer = colour = depth = 0;
-			RenderGL_ForgetTheBinds();   // something was let go that the renderer may have thought bound
+			target = editor_gl::Picture();
+			program = vertexArray = vertexBuffer = 0;
 		}
 	};
 
@@ -312,85 +128,35 @@ namespace host
 
 	bool ShapeThumbRenderer::IsOpen() const
 	{
-		return parts->framebuffer != 0;
+		return parts->target.framebuffer != 0;
 	}
 
 	bool ShapeThumbRenderer::Open(std::string *why)
 	{
 		std::string ignored;
+		std::string said;
 
 		why = why ? why : &ignored;
 		Close();
 
-		if (!PlatformGL_IsReady())
+		if (!editor_gl::Load(&parts->gl, &said))
 		{
-			*why = "the picker's pictures: there is no OpenGL window to draw on yet";
-			return false;
-		}
-
-		GLFunctions &gl = parts->gl;
-		bool all = true;
-
-		#define AVP_THUMB_GL_LOAD(type, name) \
-			{ \
-				void *const address = PlatformGL_ProcAddress("gl" #name); \
-				gl.name = reinterpret_cast<type>(address); \
-				all = all && address != NULL; \
-			}
-		AVP_THUMB_GL_FUNCTIONS(AVP_THUMB_GL_LOAD)
-		#undef AVP_THUMB_GL_LOAD
-
-		if (!all)
-		{
-			*why = "the picker's pictures: this OpenGL does not give every function they need";
+			*why = "the picker's pictures: " + said;
 			return false;
 		}
 
 		parts->found = true;
 
-		Saved saved;
+		editor_gl::Functions const &gl = parts->gl;
+		editor_gl::Saved saved;
 
-		Save(gl, &saved);
+		editor_gl::Save(gl, &saved);
 
-		// the shaders and the program
-		GLuint const vertexShader = MakeShader(gl, GL_VERTEX_SHADER, kVertexShader, why);
-		GLuint const fragmentShader = vertexShader ? MakeShader(gl, GL_FRAGMENT_SHADER, kFragmentShader, why) : 0;
-		bool made = vertexShader && fragmentShader;
+		bool made = false;
 
-		if (made)
-		{
-			parts->program = gl.CreateProgram();
+		parts->program = editor_gl::MakeProgram(gl, kVertexShader, kFragmentShader, &said);
 
-			if (parts->program)
-			{
-				gl.AttachShader(parts->program, vertexShader);
-				gl.AttachShader(parts->program, fragmentShader);
-				gl.LinkProgram(parts->program);
-
-				GLint linked = 0;
-
-				gl.GetProgramiv(parts->program, GL_LINK_STATUS, &linked);
-
-				if (!linked)
-				{
-					char log[512] = "";
-
-					gl.GetProgramInfoLog(parts->program, (GLsizei)sizeof(log) - 1, NULL, log);
-					*why = std::string("the picker's pictures: their shaders didn't link: ") + log;
-					made = false;
-				}
-			}
-			else
-			{
-				*why = "the picker's pictures: OpenGL gave no program";
-				made = false;
-			}
-		}
-
-		if (vertexShader) { gl.DeleteShader(vertexShader); }
-		if (fragmentShader) { gl.DeleteShader(fragmentShader); }
-
-		if (made)
+		if (parts->program)
 		{
 			parts->cameraAndLens = gl.GetUniformLocation(parts->program, "cameraAndLens");
 			parts->picture = gl.GetUniformLocation(parts->program, "picture");
@@ -399,7 +165,7 @@ namespace host
 
 			if (!made)
 			{
-				*why = "the picker's pictures: their shader's settings are not where they were put";
+				said = "their shader's settings are not where they were put";
 			}
 		}
 
@@ -420,37 +186,18 @@ namespace host
 
 			if (!made)
 			{
-				*why = "the picker's pictures: OpenGL gave no room for their corners";
+				said = "OpenGL gave no room for their corners";
 			}
 		}
 
 		// the picture's own framebuffer: a colour picture and a depth buffer, kShapeThumbDrawSide square
-		if (made)
-		{
-			gl.GenFramebuffers(1, &parts->framebuffer);
-			gl.GenRenderbuffers(1, &parts->colour);
-			gl.GenRenderbuffers(1, &parts->depth);
-			gl.BindRenderbuffer(GL_RENDERBUFFER, parts->colour);
-			gl.RenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, kShapeThumbDrawSide, kShapeThumbDrawSide);
-			gl.BindRenderbuffer(GL_RENDERBUFFER, parts->depth);
-			gl.RenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH_COMPONENT24, kShapeThumbDrawSide, kShapeThumbDrawSide);
-			gl.BindFramebuffer(GL_FRAMEBUFFER, parts->framebuffer);
-			gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, parts->colour);
-			gl.FramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_RENDERBUFFER, parts->depth);
-			made = parts->framebuffer && gl.CheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
+		made = made && parts->target.Make(gl, kShapeThumbDrawSide, kShapeThumbDrawSide, &said);
 
-			if (!made)
-			{
-				*why = "the picker's pictures: OpenGL could not make a picture to draw on";
-			}
-		}
-
-		gl.BindRenderbuffer(GL_RENDERBUFFER, 0);
-		PutBack(gl, saved);
-		RenderGL_ForgetTheBinds();
+		editor_gl::PutBack(gl, saved);
 
 		if (!made)
 		{
+			*why = "the picker's pictures: " + said;
 			Close();
 			return false;
 		}
@@ -475,7 +222,7 @@ namespace host
 			*tryLater = false;   // OpenGL has no lost device: a picture that fails here is not made again by waiting
 		}
 
-		if (!bgra || !parts->framebuffer || !PlatformGL_IsReady())
+		if (!bgra || !parts->target.framebuffer || !PlatformGL_IsReady())
 		{
 			*why = "the picker's pictures: no device";
 			return false;
@@ -501,23 +248,10 @@ namespace host
 			return false;
 		}
 
-		// view x lens, row by row (a point times the view, then the lens: Direct3D's order), handed to OpenGL as it is (see the top of this file)
+		// view x lens as one matrix, handed to OpenGL as it is (see the top of this file)
 		float both[16];
 
-		for (int row = 0; row < 4; row++)
-		{
-			for (int column = 0; column < 4; column++)
-			{
-				float sum = 0.0f;
-
-				for (int k = 0; k < 4; k++)
-				{
-					sum += view[row][k] * lens[k][column];
-				}
-
-				both[row * 4 + column] = sum;
-			}
-		}
+		editor_gl::CameraTimesLens(view, lens, both);
 
 		// EVERY ALLOCATION BEFORE THE DRAWING: the corners' room for the largest draw and the read-back's rows, so nothing between the first change of the card's
 		// settings and the putting back of them can throw
@@ -535,17 +269,14 @@ namespace host
 			return false;
 		}
 
-		GLFunctions const &gl = parts->gl;
-		Saved saved;
+		editor_gl::Functions const &gl = parts->gl;
+		editor_gl::Saved saved;
 
-		Save(gl, &saved);
+		editor_gl::Save(gl, &saved);
+		editor_gl::SetFlatDrawing(gl);   // the settings of this drawing, as Direct3D's side sets them: both sides, depth tested and written, nothing mixed or dithered
 
 		// each picture's pixels a texture for this drawing only
 		std::vector<GLuint> made(textures.size(), 0);
-
-		gl.PixelStorei(GL_UNPACK_ALIGNMENT, 1);
-		gl.PixelStorei(GL_PACK_ALIGNMENT, 1);
-		gl.BindSampler(0, 0);   // the game's own sampler on this stage would override the texture's settings
 
 		for (size_t i = 0; i < textures.size(); i++)
 		{
@@ -575,18 +306,8 @@ namespace host
 			made[i] = name;
 		}
 
-		// the settings of this drawing, as Direct3D's side sets them: no light (the shade is in each corner), both sides, depth tested and written, nothing mixed
-		gl.BindFramebuffer(GL_FRAMEBUFFER, parts->framebuffer);
+		gl.BindFramebuffer(GL_FRAMEBUFFER, parts->target.framebuffer);
 		gl.Viewport(0, 0, kShapeThumbDrawSide, kShapeThumbDrawSide);
-		gl.Disable(GL_CULL_FACE);
-		gl.Disable(GL_BLEND);
-		gl.Disable(GL_SCISSOR_TEST);
-		gl.Disable(GL_STENCIL_TEST);
-		gl.Enable(GL_DEPTH_TEST);
-		gl.DepthFunc(GL_LEQUAL);
-		gl.DepthMask(GL_TRUE);
-		gl.ColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
-		gl.PolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		gl.ClearColor((float)((background >> 16) & 0xFF) / 255.0f, (float)((background >> 8) & 0xFF) / 255.0f, (float)(background & 0xFF) / 255.0f, 1.0f);
 		gl.ClearDepth(1.0);
 		gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -597,10 +318,7 @@ namespace host
 		gl.BindVertexArray(parts->vertexArray);
 		gl.BindBuffer(GL_ARRAY_BUFFER, parts->vertexBuffer);
 
-		while (gl.GetError() != GL_NO_ERROR)
-		{
-			// (errors the game left are not this drawing's: counted from here)
-		}
+		editor_gl::ForgetErrors(gl);   // (errors the game left are not this drawing's: counted from here)
 
 		for (ShapeThumbBatch const &batch : batches)
 		{
@@ -646,8 +364,7 @@ namespace host
 			}
 		}
 
-		PutBack(gl, saved);
-		RenderGL_ForgetTheBinds();
+		editor_gl::PutBack(gl, saved);
 
 		if (!drewAll)
 		{

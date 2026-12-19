@@ -1,5 +1,5 @@
 # Written by linux/make-sources.js from win32/VS2026/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node linux/make-sources.js
-# The editor's own compile units for Linux (436; the project names 441, 15 are Windows' own (linux/windows_only.txt) and 10 are Linux' own (linux/linux_extra.txt))
+# The editor's own compile units for Linux (442; the project names 442, 15 are Windows' own (linux/windows_only.txt) and 15 are Linux' own (linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	src/host/acoustic_mode.cpp
 	src/host/adjacency_generate.cpp
@@ -21,6 +21,8 @@ set(OI_SOURCES_OWN
 	src/host/autolink_pass.cpp
 	src/host/autolink_portal.cpp
 	src/host/autolink_records.cpp
+	src/host/autolink_render_common.cpp
+	src/host/autolink_render_gl.cpp
 	src/host/autolink_run.cpp
 	src/host/autolink_runner.cpp
 	src/host/autolink_scene.cpp
@@ -80,6 +82,7 @@ set(OI_SOURCES_OWN
 	src/host/device_keeper.cpp
 	src/host/dialog_box.cpp
 	src/host/dialogs.cpp
+	src/host/draw_chain_stand_in.cpp
 	src/host/edge/asleep_hudson.cpp
 	src/host/edge/asleep_hudson_lanes.cpp
 	src/host/edge/asleep_hudson_play.cpp
@@ -101,6 +104,7 @@ set(OI_SOURCES_OWN
 	src/host/editor_bar.cpp
 	src/host/editor_command_line.cpp
 	src/host/editor_game_window_x11.cpp
+	src/host/editor_gl.cpp
 	src/host/editor_icons.cpp
 	src/host/editor_main.cpp
 	src/host/editor_options.cpp
@@ -110,6 +114,7 @@ set(OI_SOURCES_OWN
 	src/host/editor_render_gl.cpp
 	src/host/editor_screen_keys.cpp
 	src/host/editor_screen_x11.cpp
+	src/host/editor_sky_map_gl.cpp
 	src/host/editor_window_x11.cpp
 	src/host/entry_markers.cpp
 	src/host/entry_points.cpp
@@ -263,6 +268,7 @@ set(OI_SOURCES_OWN
 	src/host/shape_mode_origin.cpp
 	src/host/shape_mode_read.cpp
 	src/host/shape_mode_window.cpp
+	src/host/shape_pane_gpu_gl.cpp
 	src/host/shape_pane_pack.cpp
 	src/host/shape_pane_plan.cpp
 	src/host/shape_picker.cpp

@@ -30,7 +30,7 @@ namespace host
 
 		D3DCOLOR Shaded(uint32_t grey, float shade)
 		{
-			float const s = shade < 0.0f ? 0.0f : (shade > 1.0f ? 1.0f : shade);
+			float const s = !(shade >= 0.0f) ? 0.0f : (shade > 1.0f ? 1.0f : shade);   // (a shade that is not a number is 0: a cast of one to an integer is not defined)
 			uint32_t const c = (uint32_t)((float)grey * s + 0.5f);
 			return D3DCOLOR_XRGB(c, c, c);
 		}

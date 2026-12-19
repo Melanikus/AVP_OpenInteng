@@ -47,6 +47,7 @@ avpx/avpx/engine/files/enumsch.cpp
 avpx/avpx/engine/files/environment_chunk.cpp
 avpx/avpx/engine/memory/our_mem.cpp
 src/host/autolink_views.cpp
-src/host/autolink_render.cpp
+src/host/autolink_render_common.cpp
+src/host/autolink_render_d3d.cpp
 src/host/object_key.cpp
 /link user32.lib d3d9.lib winmm.lib

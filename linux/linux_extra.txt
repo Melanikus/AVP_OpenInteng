@@ -9,3 +9,8 @@ src/host/shape_thumb_render_gl.cpp   # the shape thumbnails, OpenGL side
 src/host/shader_text_glsl_data.cpp   # the OpenGL renderer's shaders built into the editor: the table (tools/make-shader-text.js makes it)
 src/host/shader_text_glsl_data_1.cpp   # and its parts, the texts
 src/host/shader_text_glsl_data_2.cpp
+src/host/autolink_render_gl.cpp   # picking by colour, OpenGL side
+src/host/shape_pane_gpu_gl.cpp   # the live shape panes, OpenGL side
+src/host/editor_gl.cpp   # the OpenGL helper the two share
+src/host/editor_sky_map_gl.cpp   # the renderer's editor hooks for the sky map, OpenGL side
+src/host/draw_chain_stand_in.cpp   # R_DrawScreenToChain on OpenGL: draws nothing (the panels are in the game's own frame)
