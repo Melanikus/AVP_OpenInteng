@@ -117,6 +117,9 @@ namespace host
 		// (less or equal) and written, every colour written, polygons filled, no sampler of the game's on stage 0, pixel rows packed
 		void SetFlatDrawing(Functions const &gl);
 
+		// Empties the card's list of errors, so the next GetError says only what the drawing after this did. Stops after 16 (a lost context says its error for ever).
+		void ForgetErrors(Functions const &gl);
+
 		// The camera and the lens as one matrix for a shader: Direct3D 9's are row-vector matrices (a point times the camera, then the lens), so their product, handed to
 		// OpenGL as it is (transpose false), is the same camera in OpenGL's column-vector form. out is 16 floats, row by row.
 		void CameraTimesLens(float const camera[4][4], float const lens[4][4], float out[16]);

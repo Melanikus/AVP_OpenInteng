@@ -74,10 +74,7 @@ namespace host
 			gl.BindVertexArray(vertexArray);
 			gl.BindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
 
-			while (gl.GetError() != GL_NO_ERROR)
-			{
-				// (errors the game left are not this upload's: counted from here)
-			}
+			editor_gl::ForgetErrors(gl);   // (errors the game left are not this upload's: counted from here)
 
 			gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(scene.corners.size() * sizeof(AutoLinkCorner)), scene.corners.empty() ? NULL : scene.corners.data(), GL_STATIC_DRAW);
 			gl.VertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(AutoLinkCorner), (const void *)offsetof(AutoLinkCorner, x));
@@ -276,10 +273,7 @@ namespace host
 		gl.UniformMatrix4fv(parts->cameraAndLens, 1, GL_FALSE, both);
 		gl.BindVertexArray(parts->vertexArray);
 
-		while (gl.GetError() != GL_NO_ERROR)
-		{
-			// (errors the game left are not this picture's: counted from here)
-		}
+		editor_gl::ForgetErrors(gl);   // (errors the game left are not this picture's: counted from here)
 
 		for (size_t m = 0; m + 1 < parts->scene.firstOf.size() && m < shown.size(); m++)
 		{

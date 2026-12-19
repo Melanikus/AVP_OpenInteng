@@ -158,6 +158,13 @@ namespace host
 			gl.PolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		}
 
+		void ForgetErrors(Functions const &gl)
+		{
+			for (int i = 0; i < 16 && gl.GetError() != GL_NO_ERROR; i++)
+			{
+			}
+		}
+
 		void CameraTimesLens(float const camera[4][4], float const lens[4][4], float out[16])
 		{
 			for (int row = 0; row < 4; row++)

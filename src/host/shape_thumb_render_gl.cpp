@@ -318,10 +318,7 @@ namespace host
 		gl.BindVertexArray(parts->vertexArray);
 		gl.BindBuffer(GL_ARRAY_BUFFER, parts->vertexBuffer);
 
-		while (gl.GetError() != GL_NO_ERROR)
-		{
-			// (errors the game left are not this drawing's: counted from here)
-		}
+		editor_gl::ForgetErrors(gl);   // (errors the game left are not this drawing's: counted from here)
 
 		for (ShapeThumbBatch const &batch : batches)
 		{
