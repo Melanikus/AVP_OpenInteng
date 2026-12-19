@@ -8,8 +8,9 @@
 // asked of Windows' own screen composer with PrintWindow and PW_RENDERFULLCONTENT, which takes in what Direct3D presented.
 //
 // THE SELF-CHECK: a capture that came back blank, or showed something else, must never pass. So the picture is checked against something
-// the editor knows it drew: a patch of the toolbar right of every menu title, which is the panels' own background colour. If the patch
-// isn't that colour, the capture didn't show the editor's panels, and the run says so and fails.
+// the editor knows it drew: a patch of a panel drawn on that frame, in that panel's colour (editor_main.cpp ScreenCheck_Patch: the status
+// line's grey margin, else the shown menu bar's blue). If the patch isn't that colour, the capture didn't show the editor's panels, and the
+// run says so and fails. A frame with no panel drawn has no patch, so nothing can be checked, and the run says that instead.
 
 #pragma once
 
@@ -22,12 +23,12 @@
 struct ScreenPictureReport
 {
 	bool saved;           // the picture was taken and saved
-	bool panelsSeen;      // every pixel of the toolbar's patch was the panels' colour, give or take kScreenPictureColourSlack
+	bool panelsSeen;      // every pixel of the patch was the colour asked for, give or take kScreenPictureColourSlack
 	double viewMean;      // in the view's box: the mean of the pixels' brightness, each pixel's red, green and blue averaged, 0 to 255
 	double viewLitShare;  // and the share of its pixels whose brightness is above 16, 0 to 1
 };
 
-// How far each of red, green and blue may be from the panels' colour in the toolbar's patch, for the screen's own rounding
+// How far each of red, green and blue may be from the colour asked for in the patch, for the screen's own rounding
 int32_t const kScreenPictureColourSlack = 3;
 
 // The numbers above, from a picture held in memory (screen_measure.cpp, which a test compiles alone): width by height pixels of 32 bits
