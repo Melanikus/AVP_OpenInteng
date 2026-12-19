@@ -578,6 +578,23 @@ namespace host
 		return directory && directory->directory ? std::string(directory->directory) : std::string();
 	}
 
+	std::string TrackLevelSoundFolder(char const *gameFolder, std::string const &soundDirectory)
+	{
+#ifdef _WIN32
+		char const slash = '\\';
+#else
+		char const slash = '/';
+#endif
+		std::string folder = std::string(gameFolder ? gameFolder : "") + "\\Sound\\" + soundDirectory + "\\";
+
+		for (char &letter : folder)
+		{
+			letter = (letter == '\\' || letter == '/') ? slash : letter;
+		}
+
+		return folder;
+	}
+
 	std::vector<char> TrackChunkBytes(char const *name, std::vector<uint8_t> const &payload)
 	{
 		return WholeChunk(name, payload);
