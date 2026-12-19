@@ -43,17 +43,17 @@ void __cdecl OnlineHost_Answer(bool)
 	EdgeStop("OnlineHost_Answer");
 }
 
-bool __cdecl OnlineHost_AskCheckCode(char *,unsigned int)
+bool __cdecl OnlineHost_AskCheckCode(char *,size_t)
 {
 	EdgeStop("OnlineHost_AskCheckCode");
 }
 
-bool __cdecl OnlineHost_AskWaiting(char *,unsigned int,int *)
+bool __cdecl OnlineHost_AskWaiting(char *,size_t,int *)
 {
 	EdgeStop("OnlineHost_AskWaiting");
 }
 
-bool __cdecl OnlineHost_NewsLine(char *,unsigned int,bool)
+bool __cdecl OnlineHost_NewsLine(char *,size_t,bool)
 {
 	EdgeStop("OnlineHost_NewsLine");
 }

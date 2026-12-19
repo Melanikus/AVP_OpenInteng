@@ -259,7 +259,7 @@ void __cdecl Coop_WaitOnLoadingScreenBegins()
 	EdgeStop("Coop_WaitOnLoadingScreenBegins");
 }
 
-bool __cdecl Coop_WaitingForLine(char *,unsigned int)
+bool __cdecl Coop_WaitingForLine(char *,size_t)
 {
 	EdgeStop("Coop_WaitingForLine");
 }
