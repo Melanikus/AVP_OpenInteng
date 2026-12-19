@@ -2,6 +2,7 @@
 /DNDEBUG
 /Isrc/host /Isrc/model /Isrc/common
 tests/host_autolink_render_test.cpp
-src/host/autolink_render.cpp
+src/host/autolink_render_common.cpp
+src/host/autolink_render_d3d.cpp
 src/host/autolink_views.cpp
 d3d9.lib user32.lib

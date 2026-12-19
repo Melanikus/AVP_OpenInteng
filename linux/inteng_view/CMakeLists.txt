@@ -56,6 +56,9 @@ set(VIEW_SOURCES
 	${EDITOR_ROOT}/src/host/shape_thumb.cpp
 	${EDITOR_ROOT}/src/host/shape_thumb_matrices.cpp
 	${EDITOR_ROOT}/src/host/shape_thumb_render_gl.cpp
+	${EDITOR_ROOT}/src/host/editor_gl.cpp
+	${EDITOR_ROOT}/src/host/autolink_render_common.cpp
+	${EDITOR_ROOT}/src/host/autolink_render_gl.cpp
 	${EDITOR_ROOT}/src/host/shape_picker_pictures.cpp
 	${EDITOR_ROOT}/src/model/shape_model.cpp
 	${EDITOR_ROOT}/src/model/uv_model.cpp
