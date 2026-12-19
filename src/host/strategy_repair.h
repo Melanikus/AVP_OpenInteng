@@ -21,6 +21,9 @@
 #pragma once
 
 #include <stddef.h>
+#include <stdint.h>
+#include <array>
+#include <vector>
 
 class OpenLevelFile;
 
@@ -28,6 +31,11 @@ namespace host
 {
 	// The repair pass: how many strategies it changed. Nothing is written when it changes none.
 	size_t StrategyRepair_Run(OpenLevelFile *open);
+
+	// Whether the repair pass would keep each target ID in the list: some record answers to it (FUN_005219f0, as the repair reads it). false for the null ID, for an ID no record has, and
+	// for a placed object or module that has no strategy and whose own shape has no morph. The records are listed once for the whole list. Reads the level as it stands and changes
+	// nothing (added 2026-12-18 for AVP_OpenInteng, so an edit can say at once what the Save would drop).
+	std::vector<bool> StrategyRepair_TargetsKept(OpenLevelFile *open, std::vector<std::array<uint8_t, 8>> const &ids);
 
 	// Obsolete Switches: how many virtual objects it destroyed. *failed (when not null) says a destroy was refused (what was done stays).
 	size_t StrategyRepair_DeleteObsoleteSwitches(OpenLevelFile *open, bool *failed);

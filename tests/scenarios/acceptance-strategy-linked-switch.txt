@@ -141,4 +141,8 @@ expect-screen Strategy Data
 
 # the copy, read back through the game's own loader: linktoeverything's mode 5, 7.5 s (ftol(7.5 x 65536) = 491520), Security 2; every other strategy as the original's
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} linktoeverything Mode 5 Time 491520 Security 2
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Genshd1 that pass
+# changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF {copy} linktoeverything Mode 5 Time 491520 Security 2 also area

@@ -74,4 +74,9 @@ click-button Ok
 expect-no-dialog
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 4 target.0 generator02 target.1 crane target.2 mar7 target.3 area042 target_request.1 3 target_request.2 515 target_request.3 3
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Stat101 that pass
+# changes: minhard (an enemy), with its death target reset to null and its request to 0 where no record answers to the target; area042 (an area switch that trigtospidgen now targets: the Save makes its Links again, with trigtospidgen in them); todoor (a
+# multi-switch, with dead entries taken out of its list, 64 -> 52 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 4 target.0 generator02 target.1 crane target.2 mar7 target.3 area042 target_request.1 3 target_request.2 515 target_request.3 3 also area042 also minhard also todoor

@@ -565,6 +565,34 @@ namespace host
 		return changed;
 	}
 
+	std::vector<bool> StrategyRepair_TargetsKept(OpenLevelFile *open, std::vector<std::array<uint8_t, 8>> const &ids)
+	{
+		std::vector<bool> kept(ids.size(), false);
+
+		if (!open || ids.empty())
+		{
+			return kept;
+		}
+
+		std::vector<Record> records;
+
+		Collect(open, &records);
+
+		std::map<std::string, size_t> index;
+
+		for (size_t i = 0; i < records.size(); i++)
+		{
+			index.emplace(Key(records[i].id), i);   // the FIRST record with an ID answers, as in the repair pass
+		}
+
+		for (size_t i = 0; i < ids.size(); i++)
+		{
+			kept[i] = Exists(index, records, ids[i].data());
+		}
+
+		return kept;
+	}
+
 	size_t StrategyRepair_DeleteObsoleteSwitches(OpenLevelFile *open, bool *failed)
 	{
 		if (failed)
