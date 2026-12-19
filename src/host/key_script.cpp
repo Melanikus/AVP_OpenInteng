@@ -172,12 +172,13 @@ namespace host
 			if (colon != std::string::npos)
 			{
 				std::string const verb = word.substr(0, colon);
-				std::string rest = word.substr(colon + 1);
+				std::string const afterColon = word.substr(colon + 1);
+				std::string rest = afterColon;   // the numbers; for a drag, without its *N (Repeated reads one string and writes another: never the same one)
 				bool const drag = verb == "drag";
 
 				if (drag)
 				{
-					if (!Repeated(rest, &rest, &frames))
+					if (!Repeated(afterColon, &rest, &frames))
 					{
 						*why = "a drag's *N is its frames, 1 to " + std::to_string(kKeyScriptMostFrames);
 						return false;
