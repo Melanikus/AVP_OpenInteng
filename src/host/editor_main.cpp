@@ -355,7 +355,7 @@ host::EditorOptions editorOptions = host::EditorOptions_Defaults();
 // The view's child window goes where the panels' layout puts the view in the editor's window (panel_layout.h). It's asked every frame,
 // and moves the window only when it isn't there: the layout changes whenever the editor's window is resized, and the game's own
 // InitialiseDirect3D moves hWndMain to the top left at its picture's size (ChangeWindowsSize, d3_func.cpp:2509). Nothing else moves it:
-// the device's reset (view_surface.cpp) doesn't call ChangeWindowsSize. A view the layout gives no room is kept 1 by 1, as
+// the device's reset (view_surface_d3d.cpp) doesn't call ChangeWindowsSize. A view the layout gives no room is kept 1 by 1, as
 // view_surface.h draws it. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
 // The panels' sizes are host_frame.h's, so the level's view is the main part of the window at every size. (Modified 2026-11-14 by
 // Melanikus (Dietrich), F3: it was a narrow strip between two empty grey columns.)
@@ -9701,11 +9701,10 @@ static void HarnessLocate(int32_t index)
 	std::vector<host::WaypointRec> const &list = waypointMode.List();
 	int32_t const at = index < 0 ? waypointMode.CurrentWaypoint() : index;
 	RECT inside = { 0, 0, 0, 0 };
-	D3DPRESENT_PARAMETERS picture;
-	IDirect3DSwapChain9 *const panelsChain = ViewSurface_PanelsChain();
+	int32_t panelsWidth = 0, panelsHeight = 0;
 
-	// no panels' swap chain to ask (a hidden run may have none): the window's pixels are then the panels' (InThePanels does the same), so the scale is 1
-	bool const haveChain = panelsChain && SUCCEEDED(panelsChain->GetPresentParameters(&picture)) && picture.BackBufferWidth > 0 && picture.BackBufferHeight > 0;
+	// no panels' surface to ask (a hidden run may have none, and the Linux window never does): the window's pixels are then the panels' (InThePanels does the same), so the scale is 1
+	bool const haveChain = ViewSurface_PanelsSize(&panelsWidth, &panelsHeight);
 
 	// modes 1 and 3 draw the boxes in the 3D view: "3d x y" is where the box's block centre is on the screen (what mode 1's click measures to: WaypointBoxClick), in the window's client pixels
 	if (WaypointWorldOn() && !WaypointViewsOn())
@@ -9763,7 +9762,7 @@ static void HarnessLocate(int32_t index)
 			int64_t const panelX = threeBox.x + (int64_t)lx * threeBox.width / 640;
 			int64_t const panelY = threeBox.y + (int64_t)ly * threeBox.height / 480;
 			int64_t const cw = inside.right - inside.left, ch = inside.bottom - inside.top;
-			int64_t const pw = haveChain ? (int64_t)picture.BackBufferWidth : cw, ph = haveChain ? (int64_t)picture.BackBufferHeight : ch;
+			int64_t const pw = haveChain ? (int64_t)panelsWidth : cw, ph = haveChain ? (int64_t)panelsHeight : ch;
 
 			out[0] = pw > 0 ? (int32_t)(panelX * cw / pw) : -1;
 			out[1] = ph > 0 ? (int32_t)(panelY * ch / ph) : -1;
@@ -10096,16 +10095,15 @@ static POINT InThePanels(HWND window, LPARAM lParam)
 	}
 
 	RECT inside = { 0, 0, 0, 0 };
-	D3DPRESENT_PARAMETERS picture;
-	IDirect3DSwapChain9 *const panelsChain = ViewSurface_PanelsChain();
+	int32_t panelsWidth = 0, panelsHeight = 0;
 
-	if (panelsChain && GetClientRect(editorWindow, &inside) && SUCCEEDED(panelsChain->GetPresentParameters(&picture)))
+	if (ViewSurface_PanelsSize(&panelsWidth, &panelsHeight) && GetClientRect(editorWindow, &inside))
 	{
 		int32_t panelsX = at.x;
 		int32_t panelsY = at.y;
 
-		HostFrame_WindowToPanels(at.x, at.y, inside.right - inside.left, inside.bottom - inside.top, (int32_t)picture.BackBufferWidth,
-			(int32_t)picture.BackBufferHeight, &panelsX, &panelsY);
+		HostFrame_WindowToPanels(at.x, at.y, inside.right - inside.left, inside.bottom - inside.top, panelsWidth,
+			panelsHeight, &panelsX, &panelsY);
 		at.x = panelsX;
 		at.y = panelsY;
 	}
@@ -20816,16 +20814,15 @@ static int MainAsItWas(int, char **)
 			// where the level's view and the three views' box are, in the window's own client pixels (what a posted click is given): the panels' pixels scaled to the window
 			{
 				RECT inside = { 0, 0, 0, 0 };
-				D3DPRESENT_PARAMETERS picture;
-				IDirect3DSwapChain9 *const panelsChain = ViewSurface_PanelsChain();
+				int32_t panelsWidth = 0, panelsHeight = 0;
 
-				// no panels' swap chain to ask (a hidden run may have none): InThePanels then takes the window's pixels as the panels', so the scale is 1
-				bool const haveChain = panelsChain && SUCCEEDED(panelsChain->GetPresentParameters(&picture)) && picture.BackBufferWidth > 0 && picture.BackBufferHeight > 0;
+				// no panels' surface to ask (a hidden run may have none, and the Linux window never does): InThePanels then takes the window's pixels as the panels', so the scale is 1
+				bool const haveChain = ViewSurface_PanelsSize(&panelsWidth, &panelsHeight);
 
 				if (GetClientRect(editorWindow, &inside))
 				{
 					int64_t const cw = inside.right - inside.left, ch = inside.bottom - inside.top;
-					int64_t const pw = haveChain ? (int64_t)picture.BackBufferWidth : cw, ph = haveChain ? (int64_t)picture.BackBufferHeight : ch;
+					int64_t const pw = haveChain ? (int64_t)panelsWidth : cw, ph = haveChain ? (int64_t)panelsHeight : ch;
 					auto wx = [&](int64_t x) { return pw > 0 ? (long long)(x * cw / pw) : 0LL; };
 					auto wy = [&](int64_t y) { return ph > 0 ? (long long)(y * ch / ph) : 0LL; };
 

@@ -1,6 +1,6 @@
 // main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
-//   inteng_view <level name> [frames] [picture.png]
+//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT]
 //
 // The editor's start as editor_main.cpp makes it, without its panels: the window (the game's X11 layer), the renderer (the game's OpenGL one), LevelView_Start, LevelView_Open, and frames drawn from
 // the camera the level starts at. With a picture name the last frame is saved there through the editor_render.h seam (the OpenGL side reads the window's back buffer and writes a PNG).
@@ -11,6 +11,7 @@
 
 #include "editor_render.h"
 #include "level_view.h"
+#include "view_surface.h"
 #include "logstring.h"
 
 #include <stdio.h>
@@ -28,7 +29,7 @@ extern "C" int __wrap_main(int argc, char **argv)
 {
 	if (argc < 2)
 	{
-		fprintf(stderr, "usage: inteng_view <level name> [frames] [picture.png]\n");
+		fprintf(stderr, "usage: inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT]\n");
 		return 2;
 	}
 
@@ -37,6 +38,15 @@ extern "C" int __wrap_main(int argc, char **argv)
 	char const *const picture = argc > 3 ? argv[3] : nullptr;
 
 	frames = frames < 1 ? 1 : (frames > 100000 ? 100000 : frames);
+
+	// the size the view is asked to be each frame (the editor's ViewSurface_BeforeFrame, here the whole window): 0 by 0 leaves the window as it opened. The numbers are held to 1..16384 by it.
+	int wantedWidth = 0, wantedHeight = 0;
+
+	if (argc > 4 && sscanf(argv[4], "%dx%d", &wantedWidth, &wantedHeight) != 2)
+	{
+		fprintf(stderr, "inteng_view: the size must look like 1024x768\n");
+		return 2;
+	}
 
 	// the window, then the renderer, as the game starts them (winmain.cpp) and the editor does (editor_main.cpp)
 	fprintf(stderr, "inteng_view: the window ...\n");
@@ -78,6 +88,13 @@ extern "C" int __wrap_main(int argc, char **argv)
 	for (long frame = 1; frame <= frames && bRunning; frame++)
 	{
 		CheckForWindowsMessages();
+
+		if (wantedWidth != 0 && !ViewSurface_BeforeFrame(wantedWidth, wantedHeight, wantedWidth, wantedHeight))
+		{
+			fprintf(stderr, "inteng_view: frame %ld: the view surface says no to %dx%d\n", frame, wantedWidth, wantedHeight);
+			code = 7;
+			continue;
+		}
 
 		char const *const save = (picture && frame == frames) ? picture : nullptr;
 

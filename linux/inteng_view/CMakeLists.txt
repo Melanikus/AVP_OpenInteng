@@ -50,6 +50,7 @@ set(VIEW_SOURCES
 	main_view.cpp
 	${EDITOR_ROOT}/src/host/level_view.cpp
 	${EDITOR_ROOT}/src/host/editor_render_gl.cpp
+	${EDITOR_ROOT}/src/host/view_surface_gl.cpp
 	${EDITOR_ROOT}/src/host/three_view.cpp
 	${EDITOR_ROOT}/src/host/camera_start.cpp
 	${EDITOR_ROOT}/src/host/hierarchy_view.cpp
