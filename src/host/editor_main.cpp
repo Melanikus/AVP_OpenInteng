@@ -36,6 +36,9 @@
 // - -shown, with -picture: the run's window is shown, for someone watching the run rather than using the machine. Everything else stays
 //   as in any -picture run: no message box, no sound, the picture saved and the editor closed after its frames. A shown window can take
 //   the keyboard (it did on Windows, 2026-11-14), which is why a plain -picture run never shows one.
+// - -select <name>, with -picture: the level's object of that name is selected once the first frame is drawn, so that a picture shows
+//   how a selection is drawn (its tint and outline), the same on every system. A name no object of the level has is said in the run's
+//   output, and nothing is selected. The name is read as hostile: 1 to 128 plain printable letters, or the command line is refused.
 //
 // NO CONSOLE: the editor is a Windows program, not a console one (the project's SubSystem), so "Open with" and a double-click open its
 // window and nothing else: no black console window flashing up and closing with the reason in it. What it says on its error and normal
@@ -18068,6 +18071,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	int hierarchyProofSequence = 0, hierarchyProofSub = 0, hierarchyProofPosition = 0;
 	host::OpenAt openAt;   // -at x y z turn look [screen] / -shot <png> (open_at.h)
 	std::string openAtWhy;
+	std::string startSelect;       // -select NAME (with -picture): that object selected on the first frame (a picture of the selection's look)
 	std::string startGotoObject;   // -gotoobject NAME: the camera is put 2.5 metres in front of the first textured polygon of that object on the first frame (a proof run's way to look at an object)
 	bool texMapProof = false;   // -texmapproof: a proof run checks the polygon map against the game's shapes and selects some polygons for the picture
 	std::string screenWhy;
@@ -18236,6 +18240,22 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 			i++;
 		}
+		else if (wcscmp(args[i], L"-select") == 0 && i + 1 < argCount)
+		{
+			// An object's name as the level keeps one. A letter that isn't plain printable ASCII is kept as 0x01, which no name has, so the
+			// check below refuses it; the loop stops one letter past 128, so a long word is refused without being copied whole.
+			for (wchar_t const *letter = args[i + 1]; *letter && startSelect.size() <= 128; letter++)
+			{
+				startSelect += (*letter >= 32 && *letter < 127) ? (char)*letter : '\x01';
+			}
+
+			if (startSelect.empty() || startSelect.size() > 128 || startSelect.find('\x01') != std::string::npos)
+			{
+				badCommandLine = "-select takes an object's name: 1 to 128 plain printable letters";
+			}
+
+			i++;
+		}
 		else if (wcscmp(args[i], L"-gotodistance") == 0 && i + 1 < argCount)
 		{
 			textureGotoDistance = _wtof(args[i + 1]);
@@ -18315,7 +18335,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else
 		{
-			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
+			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
 		}
 	}
 	if (!badCommandLine && !openAt.place.screen.empty() && !host::OpenAt_Screen(openAt, screenGiven, &startScreen, &openAtWhy))
@@ -18323,6 +18343,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		badCommandLine = openAtWhy.c_str();   // the screen -at or the shot names, by -screen's own reader (open_at.h)
 	}
 	EditorCommandLine_Free(args);
+	if (!badCommandLine && !startSelect.empty() && !pictureAfter)
+	{
+		badCommandLine = "-select is only for a -picture run (someone at the screen selects with the mouse)";
+	}
 	if (!badCommandLine && !testDocuments.empty() && !editorHiddenRun)
 	{
 		badCommandLine = "-documents is only for a hidden test run (-picture): the copies of a run with someone at the screen go to their own Documents\\AVP_OpenInteng";
@@ -19821,6 +19845,33 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 				startGotoObject.clear();
 			}
+		}
+
+		// -select: the object of that name selected, once the level is up (as -at's shot selects one, open_at.cpp), and said in the output
+		if (!startSelect.empty() && LevelObjects_OpenForEdit())
+		{
+			std::vector<host::LevelObject> everyObject;
+			bool selected = false;
+
+			if (LevelObjects_Read(&everyObject))
+			{
+				for (host::LevelObject const &one : everyObject)
+				{
+					if (one.name && startSelect == one.name)
+					{
+						host::Selected picked = {};
+
+						picked.kind = host::SelectedKind::Object;
+						memcpy(picked.objectId, one.id, host::kSelectionIdBytes);
+						selected = host::Selection_Set(picked);
+						break;
+					}
+				}
+			}
+
+			printf("AVP_OpenInteng: -select: %s %s\n", startSelect.c_str(), selected ? "is selected" : "is not selected: no object of the level has that name");
+			fflush(stdout);
+			startSelect.clear();
 		}
 
 		if (textureAutoMinutes > 0 && onTextureMap && promptFor == kPromptNone && GetTickCount() - textureAutoLast > (DWORD)textureAutoMinutes * 60000u)
