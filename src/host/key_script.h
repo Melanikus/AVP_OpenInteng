@@ -13,6 +13,11 @@
 //   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3), UP degrees above its centre
 //                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 180), MM millimetres from the centre (0 or not given:
 //                           from its box's size), with a shot at each stop (key_orbit.h); it takes as many frames as it needs, at most kKeyScriptOrbitFrames
+//   menu:TITLE>ITEM[>ITEM...]   a menu of the editor's BAR, picked the way a mouse does: the pointer goes to the top edge over the TITLE (the hidden bar shows while it is
+//                           there), the TITLE is clicked, then each ITEM in the open drop-down (a cascade's row after its item). 2 to 4 parts of 1 to 64 letters (letters, digits,
+//                           _ for a space, and . - ( ) / + '), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
+//                           It takes the title 2 frames and each item 1 (the bar must be shown a frame before it is pressed). A part the menu has not says which it has,
+//                           lets go of the menu (Escape) and the script goes on. Only the bar's menus: the pop-up menus (rclick) are clicked with click.
 // KEY names: a-z, 0-9, up down left right pageup pagedown home end insert delete space enter escape tab backspace f1-f12, lbracket rbracket
 // comma period slash semicolon quote minus equals, numpad0-numpad9 numpadplus numpadminus numpadstar numpadslash, shift ctrl alt.
 //
@@ -36,6 +41,8 @@ namespace host
 	size_t const kKeyScriptMostTyped = 128;
 	int const kKeyScriptOrbitFrames = 1500;   // the most an orbit step takes (the run is made that long; it ends sooner when the orbit does)
 	size_t const kKeyScriptMostOrbitName = 64;
+	size_t const kKeyScriptMostMenuParts = 4;       // menu:'s title and its items
+	size_t const kKeyScriptMostMenuLetters = 64;    // one part of a menu: step
 	int const kKeyScriptMostOrbitMm = 100000;
 
 	enum class KeyStepKind
@@ -48,7 +55,8 @@ namespace host
 		Drag,
 		Type,
 		Shot,
-		Orbit
+		Orbit,
+		Menu
 	};
 
 	struct KeyStep
@@ -61,7 +69,7 @@ namespace host
 		int frames = 1;           // Wait, Key, Drag: how many frames the step takes; Type: one a letter; Click, DoubleClick, Shot: as written below
 		int x1 = 0, y1 = 0;       // Click, RightClick, DoubleClick, Drag: the window's pixel
 		int x2 = 0, y2 = 0;       // Drag: where the button comes up
-		std::string text;         // Type: the letters (a space already put for each _); Orbit: the subject's name (the same)
+		std::string text;         // Type: the letters (a space already put for each _); Orbit: the subject's name (the same); Menu: the parts, each in lower case with a space for each _, joined by '>'
 		int up = 45;              // Orbit: degrees above the subject's centre
 		int around = 45;          // Orbit: degrees round from one stop to the next
 		int distance = 0;         // Orbit: millimetres from the centre, 0 for the box's own
@@ -70,7 +78,7 @@ namespace host
 	// The script into *steps; false with *why ("step 3 (\"upp*2\"): ...") on anything the format above doesn't allow, and *steps empty
 	bool KeyScript_Parse(char const *script, std::vector<KeyStep> *steps, std::string *why);
 
-	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none, an orbit at most kKeyScriptOrbitFrames
+	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none, an orbit at most kKeyScriptOrbitFrames, a menu its parts plus one (2 for the title)
 	int KeyScript_StepFrames(KeyStep const &step);
 
 	// The frames the whole script takes
