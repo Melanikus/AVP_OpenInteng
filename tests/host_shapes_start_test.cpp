@@ -1,4 +1,4 @@
-// The test for src/host/shapes_start.h, the player's maps found and searched for object shapes (shapes part 3), on real folders made in the temp folder
+// The test for openinteng/engine/files/shapes_start.h, the player's maps found and searched for object shapes (shapes part 3), on real folders made in the temp folder
 // and taken away again:
 //   - THE MAPS FOUND: avp_rifs, its Custom and OpenedByEditor, then avp_huds, each folder's .rif files sorted; never a folder named x.rif, another file, or a
 //     link; a missing folder no refusal; a junction folder REFUSED and not looked in; a data folder written with a last "\" the same;

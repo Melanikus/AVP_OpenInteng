@@ -2,7 +2,7 @@
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_nodes.exe <the level before the step> <the level after it> <cycle|reverse>
-// CHECKS: the game's loader takes both; at least one polygon's texture coordinates changed; every polygon whose coordinates changed holds exactly what src/model/uv_nodes.h makes of what it held
+// CHECKS: the game's loader takes both; at least one polygon's texture coordinates changed; every polygon whose coordinates changed holds exactly what openinteng/engine/model/uv_nodes.h makes of what it held
 // before: a polygon alone (no partner in the shape's merge data) its own nodes turned, a merged pair the two turned as one quad (model::TextureQuadOf), a file quad its four; nothing else of
 // any polygon (its picture, flags, type) changed. Each shape is looked at once (by its first object). Gives back 0 only if every check passed.
 

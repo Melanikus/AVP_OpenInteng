@@ -1,4 +1,4 @@
-// The test of AutoLink's pictures on the card (src/host/autolink_render.*), against AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-7: a screen of 320 x 240, centre (160, 120),
+// The test of AutoLink's pictures on the card (openinteng/renderer/d3d9/autolink_render.*), against AvP-docs\engine\inteng\reassess\autolink-pictures-drake.md AP-7: a screen of 320 x 240, centre (160, 120),
 // 160 pixels to the unit of depth, y down, the nearer polygon in front, module n drawn in n + 1, the shown[] mask. Written 2026-11-16 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code". It reads no file; it needs a Direct3D 9 device (a hidden window of its own), so it runs only where a display is free.
 

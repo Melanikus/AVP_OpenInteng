@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h: the hub's Fast Files menu unpacks the game's textures from its packs into loose files in graphics; asked for
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h: the hub's Fast Files menu unpacks the game's textures from its packs into loose files in graphics; asked for
 # 2026-12-18). The PNG box ticked, both conflicts Use left: a PNG beside each RIM written, read back (a signature and an IHDR).
 # On the run's own data copy (never the game's): the stock texture packs are put aside (fastfile\held\) and the packs of fast_files_tool.js stand in their place: TexTestA (a, b, Sub\c),
 # TexTestB (the path a again in other capitals and slashes with other bytes, d), TexHostile (a '..' name, a member past its pack's end, a picture the reader refuses, one that is fine),

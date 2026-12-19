@@ -1,4 +1,4 @@
-// The test for every picture a texture picker offers, and its order (src/model/game_pictures.h; the owner, 2026-12-01: "Every texture picker on open inteng
+// The test for every picture a texture picker offers, and its order (openinteng/engine/model/game_pictures.h; the owner, 2026-12-01: "Every texture picker on open inteng
 // should show every texture we have availible"). Written 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //   (1) offered: an environment's picture as the fast files name it; Mission Pack's; a custom import, loose, in its own capitals; `\` or `/`

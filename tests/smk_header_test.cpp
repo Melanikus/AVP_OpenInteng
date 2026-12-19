@@ -1,4 +1,4 @@
-// smk_header_test.cpp: a Smacker header read as hostile input, the words about it, and the game's message FMV names (src/model/smk_header.h; facts:
+// smk_header_test.cpp: a Smacker header read as hostile input, the words about it, and the game's message FMV names (openinteng/engine/model/smk_header.h; facts:
 // AvP-docs/engine/inteng/reassess/fmv-trace-dietrich.md). Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 #include <limits.h>

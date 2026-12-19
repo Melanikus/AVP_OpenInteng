@@ -1,4 +1,4 @@
-// host_autoplot_shortcut_test.cpp: THE FLOOR SHORTCUTS (src/host/autoplot_shortcut.h AutoPlot_CutShortcuts, AutoPlot_ShortcutWords) on made plans, every lane walked by
+// host_autoplot_shortcut_test.cpp: THE FLOOR SHORTCUTS (openinteng/modes/waypoint/autoplot_shortcut.h AutoPlot_CutShortcuts, AutoPlot_ShortcutWords) on made plans, every lane walked by
 // the planner's own Lane_Through: a step down a wall that wins over the ceiling (cut, the floor box still steps up); a door box with no link to its exit's box and the way
 // through another exit's box (joined, and that exit box made an end); a cut that would break another lane (undone, the list as it was); Lane_Through's real words read
 // back; and the hostile inputs (no plan, no boxes, a scale that is not a number, door boxes outside the list). Written 2026-11-20 by Melanikus (Vasquez) for AVP_OpenInteng.

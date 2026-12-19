@@ -1,4 +1,4 @@
-// The test for src/host/avpx_cage.h (Set Parent's storage cube, the editor's half). Written 2026-12-08 for AVP_OpenInteng.
+// The test for openinteng/engine/level/avpx_cage.h (Set Parent's storage cube, the editor's half). Written 2026-12-08 for AVP_OpenInteng.
 //
 // It makes small levels in memory (REBINFF2: a scale, a module, a track object, a child, a placed sound, a generator, AVPXDATA with a packed AVPXPRNT, as
 // the game's own walk reads them) and checks Cage_Put and Cage_Take on them: no link changes nothing; a link makes one cage, its module linking to nothing,

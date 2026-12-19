@@ -110,8 +110,8 @@ below. This code isn't ours: it belongs to everyone who loves this game.
 
 Not covered by the MIT license:
 - avpx/, the game's code: Rebellion's terms and the notices above.
-- inteng's own words, quoted so the editor reads as inteng did: the help texts in src/host/inteng_help.cpp and the menu words in
-  src/host/inteng_menus.cpp, src/host/inteng_menus.h and docs/inteng/*.json. They are Rebellion's.
+- inteng's own words, quoted so the editor reads as inteng did: the help texts in openinteng/engine/core/inteng_help.cpp and the menu words in
+  openinteng/engine/core/inteng_menus.cpp, openinteng/engine/core/inteng_menus.h and docs/inteng/*.json. They are Rebellion's.
 - Because the editor is built with the game's code, the built editor stays under Rebellion's terms above as well: no commercial
   use, and a clearly visible credit to Rebellion as the creators and owners, with their license restated.
 

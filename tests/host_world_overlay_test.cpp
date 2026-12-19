@@ -1,4 +1,4 @@
-// host_world_overlay_test.cpp: the 3D view's world lines from more than one owner (src/host/world_overlay.h): an owner's list and the gizmo's extra lines go to the engine
+// host_world_overlay_test.cpp: the 3D view's world lines from more than one owner (openinteng/engine/core/world_overlay.h): an owner's list and the gizmo's extra lines go to the engine
 // together, the extra lines first; an owner's empty list leaves the extra lines; the same extra lines are not sent twice. The engine's LevelView_WorldLines is a stand-in that
 // keeps what it was given. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>

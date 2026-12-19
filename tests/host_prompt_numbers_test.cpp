@@ -1,5 +1,5 @@
-// The test that no two typed-answer prompts share a number (the kPrompt... constants of src/host): two devs claiming the same "next free" number
-// compiled without a word and opened each other's prompt. Reads every file of src/host, so a prompt declared in any of them is seen. It also says the next free number.
+// The test that no two typed-answer prompts share a number (the kPrompt... constants of openinteng/): two devs claiming the same "next free" number
+// compiled without a word and opened each other's prompt. Reads every file under openinteng/, in every folder, so a prompt declared in any of them is seen. It also says the next free number.
 // Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Run from the repository's root (the test runner does).
 
@@ -27,7 +27,7 @@ static void Check(bool good, std::string const &what)
 
 int main()
 {
-	std::filesystem::path const folder = "src/host";
+	std::filesystem::path const folder = "openinteng";
 	std::map<int, std::string> byNumber;
 	std::map<std::string, std::string> byName;
 	std::regex const declaration("int32_t\\s+const\\s+(kPrompt[A-Za-z0-9_]*)\\s*=\\s*(-?[0-9]+)\\s*;");
@@ -36,11 +36,11 @@ int main()
 
 	if (!std::filesystem::is_directory(folder))
 	{
-		printf("  FAILED  no src/host folder: run this from the repository's root\n");
+		printf("  FAILED  no openinteng folder: run this from the repository's root\n");
 		return 1;
 	}
 
-	for (auto const &entry : std::filesystem::directory_iterator(folder))
+	for (auto const &entry : std::filesystem::recursive_directory_iterator(folder))
 	{
 		std::string const ext = entry.path().extension().string();
 
@@ -98,7 +98,7 @@ int main()
 		std::regex const bare("(OpenAPrompt|FormOpen)\\(\\s*[0-9]|promptFor\\s*=\\s*[0-9]|kPrompt[A-Za-z]*\\[\\]\\s*=\\s*\\{[^}]*[^A-Za-z_0-9][1-9][0-9]*[,} ]");
 		int barePlaces = 0;
 
-		for (auto const &entry : std::filesystem::directory_iterator(folder))
+		for (auto const &entry : std::filesystem::recursive_directory_iterator(folder))
 		{
 			if (entry.path().extension() != ".cpp" && entry.path().extension() != ".h")
 			{

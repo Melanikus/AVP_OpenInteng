@@ -1,4 +1,4 @@
-// The test for src/host/record_edit: a record made EDITABLE, and a value the mapper kept in the field panel turned into an edit of the bytes it
+// The test for openinteng/modes/shared/fields/record_edit: a record made EDITABLE, and a value the mapper kept in the field panel turned into an edit of the bytes it
 // came from. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds strategy and chunk payloads in memory, builds their records, loads the records into

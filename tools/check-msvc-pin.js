@@ -3,7 +3,7 @@
 // order after alpha.3 (Tao 2: a fix nothing enforces comes undone). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It refuses, naming the file and why:
-//   1. a project in win32/VS2026 that doesn't import $(MSBuildThisFileDirectory)..\..\avpx\projects\windows\msvc-pin.props exactly once, with no condition, after
+//   1. a project in projects/windows that doesn't import $(MSBuildThisFileDirectory)..\..\avpx\projects\windows\msvc-pin.props exactly once, with no condition, after
 //      Microsoft.Cpp.Default.props and before Microsoft.Cpp.props (a developer prompt clears a value set before the first; the second takes the newest
 //      installed MSVC when it is empty);
 //   2. a GitHub job on Windows whose first building step comes before the pin is installed. Building: MSBuild, "vcpkg.exe ... install", or a script that
@@ -25,16 +25,16 @@ const problems = [];
 const pinImport = '<Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" />';
 
 // 1. The projects
-const projects = path.join(root, 'win32', 'VS2026');
+const projects = path.join(root, 'projects', 'windows');
 const projectNames = fs.existsSync(projects) ? fs.readdirSync(projects).filter(n => /\.vcxproj$/i.test(n)).sort() : [];
-if (projectNames.length === 0) problems.push('win32/VS2026 holds no project');
+if (projectNames.length === 0) problems.push('projects/windows holds no project');
 for (const name of projectNames) {
 	const lines = fs.readFileSync(path.join(projects, name), 'utf8').split(/\r?\n/);
 	const at = test => lines.findIndex(test);
 	const pins = lines.map((l, i) => [l, i]).filter(([l]) => /msvc-pin\.props/.test(l) && /<Import\b/.test(l));
 	const defaults = at(l => /<Import\s+Project="\$\(VCTargetsPath\)\\Microsoft\.Cpp\.Default\.props"\s*\/>/.test(l));
 	const props = at(l => /<Import\s+Project="\$\(VCTargetsPath\)\\Microsoft\.Cpp\.props"\s*\/>/.test(l));
-	const where = 'win32/VS2026/' + name;
+	const where = 'projects/windows/' + name;
 	if (pins.length !== 1) { problems.push(where + ': imports msvc-pin.props ' + pins.length + ' times, not once'); continue; }
 	if (pins[0][0].trim() !== pinImport) { problems.push(where + ': its msvc-pin.props import is not exactly ' + pinImport + ' (no condition, from this folder)'); continue; }
 	if (defaults < 0 || props < 0) { problems.push(where + ': no Microsoft.Cpp.Default.props or Microsoft.Cpp.props import to place it between'); continue; }

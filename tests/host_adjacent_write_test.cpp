@@ -1,4 +1,4 @@
-// The test for Adjacent Modules' WRITE-BACK (src/host/adjacent_write.*, inteng's FUN_00404040): the list of a module's adjacent modules goes into its ADJMDLEP chunk, an entry the old chunk has is
+// The test for Adjacent Modules' WRITE-BACK (openinteng/modes/adjacent-modules/adjacent_write.*, inteng's FUN_00404040): the list of a module's adjacent modules goes into its ADJMDLEP chunk, an entry the old chunk has is
 // kept, a new one gets its entry point worked out, an empty list takes the chunk out. Run on a REAL level (the first argument); the level is saved as a COPY (never the opened file) and loaded again
 // with the game's own loader. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

@@ -3,7 +3,7 @@
 //
 // IT TAKES NO PATH (Snyk Code's path rule, javascript/PT): the tree is its working folder (the scenario's line: cmd /c cd /d "<the tree>" && node <this>), and
 // the level is Invasion. The films' bytes are compared with the data copy's by the scenario's own lines; this checks what the tree holds and what its README
-// says (src/host/export_films.h; design-vasquez-export-films.md), for Invasion with the mapper's message50.smk (a real film over Rebellion's film 50),
+// says (openinteng/engine/files/export_films.h; design-vasquez-export-films.md), for Invasion with the mapper's message50.smk (a real film over Rebellion's film 50),
 // message53.smk (a real film; no stock film has 53) and message54.smk (plain words: not a film):
 //   FMVs\message50.smk, FMVs\message53.smk   real Smacker films (SMK2 or SMK4), each other bytes, and NO other file in FMVs: not message54.smk (not a film:
 //                                           the players' decoder never gets it), none of Rebellion's own, no video screen film

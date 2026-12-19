@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-27, EXPORT MAP'S FILMS: src/host/export_films.h, design-vasquez-export-films.md, OK'd by Dietrich and Bishop). On Invasion,
+# ACCEPTANCE (red first; Vasquez 2026-11-27, EXPORT MAP'S FILMS: openinteng/engine/files/export_films.h, design-vasquez-export-films.md, OK'd by Dietrich and Bishop). On Invasion,
 # whose Message strategies play 18 numbers, three files of the mapper's are put in the run's own data copy:
 #   message50.smk and message53.smk: REAL films, each Rebellion's message144.smk (a stock film no stock level plays) with one byte near its end changed, so
 #     each has a valid Smacker header and other bytes: message50.smk lies OVER Rebellion's film 50 (Invasion plays 50); 53 has no stock film;

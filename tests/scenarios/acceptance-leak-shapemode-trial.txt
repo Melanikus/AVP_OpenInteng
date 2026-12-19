@@ -1,6 +1,6 @@
 # ACCEPTANCE (2026-12-18, OI, the careful tests of Shape Mode: LEAK AND HANDLE RUN 4). Hangar's locker door cut into 6 pieces: P plays them as a TRIAL (the writer puts them in the level for a look, the
 # game loads the level with them, breaks the object, and the writer takes them out again and the level is loaded as it was), 100 times. Two reloads of the level a round: nothing may be left behind.
-# THE MEASURE: the state line's "process" (src/host/process_counters.h): private bytes (KB), handles, GDI objects, USER objects, video memory (KB). It is kept after a warm-up (the first rounds make the
+# THE MEASURE: the state line's "process" (openinteng/engine/harness/process_counters.h): private bytes (KB), handles, GDI objects, USER objects, video memory (KB). It is kept after a warm-up (the first rounds make the
 # editor's own caches), the loop runs in two halves, and the SECOND half is judged: a warm-up's growth stops, a leak goes on. Each number may grow no more than the limit in the second half (a number
 # that falls is no leak). The measure is proven by tests/host_process_counters_test.cpp: a leak planted in each of the four numbers it can plant one in reads as the leak, and reads gone when given back.
 # MEASURED 2026-12-18 (leak runs of 100 to 300 rounds): handles, GDI and USER objects flat; the private bytes climb 4 to 7 MB in the first rounds and then move up AND down inside a band of about 7 MB, never steadily up

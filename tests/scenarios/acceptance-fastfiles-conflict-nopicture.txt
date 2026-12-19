@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h): a conflict whose LEFT side is a loose file the game's reader refuses (it is no picture): the window still opens, the left slot says why there is no
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h): a conflict whose LEFT side is a loose file the game's reader refuses (it is no picture): the window still opens, the left slot says why there is no
 # picture to show, the right side's picture is there, and Use right puts the pack's picture in the place of the loose file, keeping what was there as .bak. The other conflicts (a, b) are answered Use left.
 # On the run's own data copy (never the game's): the same packs as the other Fast Files scenes (fast_files_tool.js) and one more loose file, graphics\FastTest\d.RIM, that is no picture.
 # RED on the editor before this change: the hub has no Fast Files menu.

@@ -1,4 +1,4 @@
-// The test of Fix tears (All) (src/host/fix_tears_all.cpp) on the game's own levels given on the command line: every pair is welded, the level still builds, and a second run finds nothing more to weld.
+// The test of Fix tears (All) (openinteng/modes/construction/fix_tears_all.cpp) on the game's own levels given on the command line: every pair is welded, the level still builds, and a second run finds nothing more to weld.
 // Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_fix_tears_all_test.args builds it; host_fix_tears_all_test <level file> [...]. A non-zero result means a check failed.

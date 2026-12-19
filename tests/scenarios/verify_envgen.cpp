@@ -1,5 +1,5 @@
 // verify_envgen: the check of a level settings scenario's saved copy (Strategy mode's "AvP Environment Settings..." and "AvP Generator
-// Properties...", src/host/level_settings.h), read back through the game's own loader and its own chunk classes (AVP_Environment_Settings_Chunk,
+// Properties...", openinteng/engine/level/level_settings.h), read back through the game's own loader and its own chunk classes (AVP_Environment_Settings_Chunk,
 // Global_Generator_Data_Chunk), not through the code under test. Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //

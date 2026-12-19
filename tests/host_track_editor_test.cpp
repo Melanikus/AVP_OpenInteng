@@ -1,4 +1,4 @@
-// The test for src/host/track_sections, track_edit (TrackLoad / TrackStore / TrackRemove) and track_editor: inteng's Track Editing commands over the STOCK levels, each result put
+// The test for openinteng/modes/track-editing/track_sections, track_edit (TrackLoad / TrackStore / TrackRemove) and track_editor: inteng's Track Editing commands over the STOCK levels, each result put
 // through the game's own loader (OpenLevelFile::ReplaceLevel). Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

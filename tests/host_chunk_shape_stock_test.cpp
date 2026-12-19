@@ -11,7 +11,7 @@
 // it every FRMMORPH chunk's bytes, in the order the level holds them. Before any save, the chunk's own block (make_data_block_from_chunk: the numbers the reader kept, written by the chunk's
 // writer) must be those bytes exactly, and the loader's frames must be those THE READING AS IT WAS gives from the file's numbers.
 //
-// And THE SAVE: the whole level is then prepared as the editor's save prepares it (prepare_for_output on the whole tree, src/io/level_file.cpp PrepareAsIntengDoes), and for every FRMMORPH
+// And THE SAVE: the whole level is then prepared as the editor's save prepares it (prepare_for_output on the whole tree, openinteng/engine/files/level_file.cpp PrepareAsIntengDoes), and for every FRMMORPH
 // this checks that a save writes the chunk exactly as the file holds it, every byte: the numbers at the places of the list a frame gives, and the file's own numbers at the places no frame
 // reaches (where inteng's save left numbers it never set, which the game's levels hold); and that the game's reading of the written numbers gives the frames the loader made. So a change
 // to the writer (prepare_for_output) can't change a level the editor saves untouched, or what the game reads from it.
@@ -768,7 +768,7 @@ static void TestLevel(char const *path)
 			"file's numbers");
 	}
 
-	// THE SAVE, as the editor's (src/io/level_file.cpp PrepareAsIntengDoes, as inteng's File_Chunk::write_file): the whole tree is prepared, then each FRMMORPH's block is made. The game's
+	// THE SAVE, as the editor's (openinteng/engine/files/level_file.cpp PrepareAsIntengDoes, as inteng's File_Chunk::write_file): the whole tree is prepared, then each FRMMORPH's block is made. The game's
 	// reading of the written numbers must give the frames the loader made from the file, spare numbers too, and the block written must be the file's own, every byte: at the places of the
 	// list a frame gives (frame k reaches k, k+1 and k+2, so the first count+2 places) and at the places no frame reaches.
 	level->prepare_for_output();

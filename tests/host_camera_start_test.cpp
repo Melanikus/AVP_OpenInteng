@@ -5,7 +5,7 @@
 // starts at the player's body, at the level's own start, and a missing piece on the way there is refused, never read. The choice is tried
 // here in every case. Then level_view.cpp's own text is read, as the source checks of the game's tests read theirs (draw_chain_test), to
 // prove it hands the body's place to the choice and never starts the camera at the display block again. Run from the worktree's top
-// folder, where src\host\level_view.cpp is.
+// folder, where openinteng\renderer\d3d9\level_view.cpp is.
 //
 // Each check's words say what it proves. The program gives back a non-zero result if any check failed.
 
@@ -83,7 +83,7 @@ static void TestLevelViewUsesIt()
 {
 	puts("level_view.cpp starts the camera by the choice:");
 
-	std::string const source = ReadSource("src/host/level_view.cpp");
+	std::string const source = ReadSource("openinteng/renderer/d3d9/level_view.cpp");
 
 	Check(!source.empty(), "(level_view.cpp is read)");
 	Check(source.find("CameraStart_Choose(hasPlayer, hasStrategy, hasDynamics, body, levelStart, &missing)") != std::string::npos,

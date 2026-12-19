@@ -1,4 +1,4 @@
-// fast_files_tool.js: the test tool of the Fast Files scenes (src/host/fast_files.h; written 2026-12-18 for AVP_OpenInteng). It makes the data copy's packs and loose files a scene
+// fast_files_tool.js: the test tool of the Fast Files scenes (openinteng/engine/files/fast_files.h; written 2026-12-18 for AVP_OpenInteng). It makes the data copy's packs and loose files a scene
 // needs and checks what the editor wrote. It reads and writes ONLY below the folder it runs IN, the run's private data copy, never the game's: a scene starts it as
 //   cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" ...   (as water-surface/make-water-level.js), and no folder is taken from its command line or
 // the environment (changed 2026-12-19: the data folder was the second word of the command line).

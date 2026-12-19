@@ -1,4 +1,4 @@
-// The test for src/ui's number box. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// The test for openinteng/modes/shared/widgets's number box. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // It drives the box with the same events the window will send, and reads no file. The ranges are real fields' ranges from the field

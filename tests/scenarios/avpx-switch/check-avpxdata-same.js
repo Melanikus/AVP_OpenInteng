@@ -1,5 +1,5 @@
 // check-avpxdata-same.js, run IN a folder holding opened.rif (the level as the scenario made it, before the editor opened it) and saved.rif (the copy
-// the editor saved): passes (exit 0) when the two files' AVPXDATA chunks are the same, byte for byte, as AvPx=0 must keep them (src/host/avpx_switch.h:
+// the editor saved): passes (exit 0) when the two files' AVPXDATA chunks are the same, byte for byte, as AvPx=0 must keep them (openinteng/engine/level/avpx_switch.h:
 // a save with the switch off keeps the level's AvPx data as it was read). Written 2026-12-18 for the AvPx switch's scene,
 // acceptance-avpx-off-save-keeps-data.txt. IT TAKES NO PATH (Snyk Code's path rule, javascript/PT, as water-surface/check-water.js): the scenario copies
 // the two files into the editor's edited folder and runs it there. Read only: it writes nothing.

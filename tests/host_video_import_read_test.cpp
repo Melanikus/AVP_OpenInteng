@@ -1,4 +1,4 @@
-// The test for src/host/video_import's whole read, through Windows' own Media Foundation (the owner's proof of concept, 11-18). Written 2026-11-18 by Melanikus (Vasquez) for
+// The test for openinteng/modes/video/video_import's whole read, through Windows' own Media Foundation (the owner's proof of concept, 11-18). Written 2026-11-18 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the read is Media Foundation's decoders, its converter to RGB and its resampler, glued to the letterbox and the ticks; a slip there shows only in the finished video (a picture

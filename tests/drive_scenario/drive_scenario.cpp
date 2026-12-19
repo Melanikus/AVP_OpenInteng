@@ -67,10 +67,10 @@
 //                               (F1 to F12 and PrintScreen too); key-up <k>: only the key's letting go, as Windows hands Print Screen to a window
 //   drop-file <path> [<path> ...]   the files dropped on the editor, as a drag and drop from Explorer hands them over (video_drop.h; WM_COPYDATA, as WM_DROPFILES's own list)
 //   click-video <name>          a click on one of Video mode's own on-screen controls, by its name (the state line's videocontrols)
-//   camera <x> <y> <z> <turn>   puts the camera there (millimetres; turn 0 looks along +z, 1024 along -x (measured 11-18 against the editor's matrix; it said +x)) (kHarnessCamera); the axes: src/host/level_view.h FlyCamera
+//   camera <x> <y> <z> <turn>   puts the camera there (millimetres; turn 0 looks along +z, 1024 along -x (measured 11-18 against the editor's matrix; it said +x)) (kHarnessCamera); the axes: openinteng/renderer/d3d9/level_view.h FlyCamera
 //   sky-distance <km>           Sky Map's orbit camera that far from what it goes round (kHarnessSkyDistance): a zoom that doesn't depend on how long a key was held
 //   camera-orbit <object> [<around> <up> <distance>]   the camera ORBITING that object (or module), looking at its box's centre: 45 round, 45 up and 2.5 half diagonals off (1 to 4 metres)
-//                               by default (src/host/orbit_command.h, camera_orbit.h; the owner 11-18: test cameras at 45 degrees round the subject)
+//                               by default (openinteng/engine/core/orbit_command.h, camera_orbit.h; the owner 11-18: test cameras at 45 degrees round the subject)
 //   camera-corner <object>      the four upper diagonal orbit spots (45 / 135 / 225 / 315 round, 45 up) tried in turn: the first from which the editor's own pick at the middle of the view
 //                               is the subject is kept; none: the first, said. Both are sent as WM_COPYDATA text and answered with the camera line; the state line's camera field reads it.
 //                               <object> is the rest of the line ("camera-corner ppump palm"), camera-orbit's last 1 to 3 plain numbers aside; a name in double quotes for one that ends in

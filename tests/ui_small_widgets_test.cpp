@@ -1,4 +1,4 @@
-// The test for src/ui's checkbox and button. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// The test for openinteng/modes/shared/widgets's checkbox and button. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.

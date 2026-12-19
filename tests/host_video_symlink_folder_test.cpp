@@ -1,4 +1,4 @@
-// The test for a FOLDER ON THE WAY THAT IS A SYMBOLIC LINK (src/host/video_import.h; Vasquez's Video mode review, the MUST; Drake 11-22): a video's path that goes through a folder
+// The test for a FOLDER ON THE WAY THAT IS A SYMBOLIC LINK (openinteng/modes/video/video_import.h; Vasquez's Video mode review, the MUST; Drake 11-22): a video's path that goes through a folder
 // made with mklink /D is refused, and nothing is opened through it, whether the link names a local folder or another computer (\\127.0.0.1\x: this computer's own address,
 // so even before the fix no other computer is asked). Before the fix the local one was read (the open went through the folder link) and the remote one asked the network.
 // Windows makes a symbolic link only with Developer Mode on or the symbolic-link privilege: where it can't, this test FAILS, saying so, and never skips (a check that can't

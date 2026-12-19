@@ -1,5 +1,5 @@
 # WATER OPTIONS (AvPx)'S FOUR BOXES (added 2026-12-04 for the AvP port): the selected water surface's quad size, ripple spread, ripple fade and swell speed
-# (AVPXWATR version 2, src/host/avpx_water.h), typed in the window and written when Apply is pressed. On stock Genshd1, opened from the run's own data copy
+# (AVPXWATR version 2, openinteng/modes/object-placement/avpx_water.h), typed in the window and written when Apply is pressed. On stock Genshd1, opened from the run's own data copy
 # ({datadir}), at acceptance-water-surface's camera:
 # - a surface Create makes has its four at 0 (stock water's own) and is written as version 1; the window's four boxes show the numbers in use, stock's
 #   500 / 100 / 100 / 100 (changed 2026-12-04: never 0), each with its range beside it, and every part fits the window;

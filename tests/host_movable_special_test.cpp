@@ -1,4 +1,4 @@
-// host_movable_special_test.cpp: movable.h's SPECIAL OBJECTS adapter (src/host/movable_special.cpp) on the stock levels: for each of the five kinds (player start, particle
+// host_movable_special_test.cpp: movable.h's SPECIAL OBJECTS adapter (openinteng/modes/object-placement/movable_special.cpp) on the stock levels: for each of the five kinds (player start, particle
 // generator, sound, AVP generator, bad guy; one is made with SpecialObject_Create when the level has none) the place and turn read, a new pose written through
 // SpecialObject_Write and read back, every other field kept, the other objects left where they were, a saved copy taken by the game's own loader with the new pose, and a
 // number no object of the kind has refused. The player start's matrix is checked against the game's own QuatToMat (avpx/avpx/engine/maths/maths.cpp:2374) of the turn with x y z negated, as

@@ -1,4 +1,4 @@
-// host_waypoint_net_check_test.cpp: the alien waypoint CHECKER (src/host/waypoint_net_check.h) on networks made here, one rule at a time: a good network gives no problem, and each mistake
+// host_waypoint_net_check_test.cpp: the alien waypoint CHECKER (openinteng/modes/waypoint/waypoint_net_check.h) on networks made here, one rule at a time: a good network gives no problem, and each mistake
 // gives its own problem and no other; the edges of a box are the game's own (min <= p <= max - 1, after the loader's scale). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

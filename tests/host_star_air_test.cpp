@@ -1,4 +1,4 @@
-// host_star_air_test.cpp: a planet's or a moon's air as Sky Map's settings form sets it (src/host/star_air.h). Written 2026-12-08 for
+// host_star_air_test.cpp: a planet's or a moon's air as Sky Map's settings form sets it (openinteng/modes/sky-map/star_air.h). Written 2026-12-08 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 //
 // What it holds: the combo's items are "VACUUM" (air kind 0) and the game's airs in the record's own numbering; the tint is read only as nothing or six

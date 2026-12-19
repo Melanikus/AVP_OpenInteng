@@ -1,4 +1,4 @@
-// The test of Hierarchy mode's view items (src/host/hierarchy_mode.cpp): Adaptive Degradation 0x45, Dummy Objects 0x5c, Dummy Object Size 0x5d, Alien 0x3c, Marine 0x3d and Help 0x38. None of them touches the
+// The test of Hierarchy mode's view items (openinteng/modes/hierarchy/hierarchy_mode.cpp): Adaptive Degradation 0x45, Dummy Objects 0x5c, Dummy Object Size 0x5d, Alien 0x3c, Marine 0x3d and Help 0x38. None of them touches the
 // file, so no level is needed. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // HOW IT RUNS: tests/host_hierarchy_view_items_test.args builds it; host_hierarchy_view_items_test. A non-zero result means a check failed.

@@ -1,4 +1,4 @@
-// host_movable_entry_point_test.cpp: movable.h's ENTRY POINT adapter (src/host/movable_entry_point.cpp) on a stock level: a marker's place read (the same as EntryMarkers_Of's), a new
+// host_movable_entry_point_test.cpp: movable.h's ENTRY POINT adapter (openinteng/modes/waypoint/movable_entry_point.cpp) on a stock level: a marker's place read (the same as EntryMarkers_Of's), a new
 // place written through EntryMarkers_Move (the Fly's stop, FUN_0058a6b0) and read back as the level now holds it, the place it already has written as nothing, no turn,
 // a saved copy taken by the game's own loader, and a marker or module that is none refused. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".

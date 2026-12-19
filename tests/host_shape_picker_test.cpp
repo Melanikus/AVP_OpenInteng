@@ -1,4 +1,4 @@
-// The test for the placement picker's pure part (src/host/shape_picker.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// The test for the placement picker's pure part (openinteng/modes/shape-chooser/shape_picker.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code". No file is touched: the folders are given as the host would have found them.
 //   (1) THE LIST: one name from the FIRST folder holding it (any capitals), so the tile is the file Quick-create takes; a missing folder passed over; a REFUSED
 //       folder stops the list there, its words in the notes, nothing after it shown; names that don't end in ".rif" left out; past the cap said in a note;

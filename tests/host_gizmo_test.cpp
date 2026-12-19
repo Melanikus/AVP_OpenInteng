@@ -1,4 +1,4 @@
-// host_gizmo_test.cpp: the mouse gizmo's maths (src/host/gizmo.h): the frame's size on the screen, the hit test, an arrow's drag, a ring's drag and its angle, Shift's
+// host_gizmo_test.cpp: the mouse gizmo's maths (openinteng/modes/shared/gizmo.h): the frame's size on the screen, the hit test, an arrow's drag, a ring's drag and its angle, Shift's
 // 15-degree snap, the moved place and the turned matrix, the lines and their pull toward the camera, and the refusals. A camera at the world's middle looking along +z
 // (the identity turn) at a 1024 x 768 view; the expected pixels come from PickRay_Project, the game's own drawing, so the checks hold whatever its signs are. THE
 // HIT looks from the owner's cube corner (45 degrees on every axis, 11-18), where no ring lies edge-on on an arrow's line, and each of its checks wins by 2 px or

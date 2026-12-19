@@ -1,4 +1,4 @@
-// The test for src/model/c_shape_text.cpp: inteng's Write C File text (FUN_00503da0, FUN_00503730). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
+// The test for openinteng/engine/model/c_shape_text.cpp: inteng's Write C File text (FUN_00503da0, FUN_00503730). Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every expected line below is worked out by hand from AvP-docs\engine\inteng\write-c-file-facts.md's COMPLETED MAP (the format strings in code order,

@@ -1,9 +1,9 @@
-// verify_shape_identities.cpp: makes, and checks, the table of src/host/shape_identity.h (what each stock outside shape IS, known by its SHA-256). Written
+// verify_shape_identities.cpp: makes, and checks, the table of openinteng/engine/files/shape_identity.h (what each stock outside shape IS, known by its SHA-256). Written
 // 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-09 for the AvP port: with the anchors, the old tools' package's own files that stand for a row with a green border are rows too.
 //
 // USAGE:
-//   verify_shape_identities make  <stock copy> [<anchor shape folder>]   prints the table (src/host/shape_identity_data.cpp's text) on its output, and
+//   verify_shape_identities make  <stock copy> [<anchor shape folder>]   prints the table (openinteng/engine/files/shape_identity_data.cpp's text) on its output, and
 //                                                                        what it found on its error output
 //   verify_shape_identities check <stock copy> [<anchor shape folder>]   says whether the table built into this program is the one "make" would print
 //   verify_shape_identities stock <stock copy>                           the editor's own stock check (shape_extract_files.h ShapeExtract_StockCheck,

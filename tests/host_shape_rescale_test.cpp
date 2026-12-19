@@ -1,5 +1,5 @@
-// The test for Rescale (host::ShapeRescale_ByValue, src/host/shape_rescale_edit.cpp, model::RescaleShape) and the module flag the link write sets and clears
-// (host::SetModuleObjectFlag, src/host/object_base.cpp). Each is run on a REAL level (the first program argument), the level is saved as a COPY (never the
+// The test for Rescale (host::ShapeRescale_ByValue, openinteng/modes/object-placement/shape_rescale_edit.cpp, model::RescaleShape) and the module flag the link write sets and clears
+// (host::SetModuleObjectFlag, openinteng/modes/object-placement/object_base.cpp). Each is run on a REAL level (the first program argument), the level is saved as a COPY (never the
 // opened file) and loaded again with the game's own loader, and the numbers are checked. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

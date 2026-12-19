@@ -1,4 +1,4 @@
-// host_autoplot_arrival_test.cpp: A DOORWAY B'S PLAN DOES NOT KNOW (src/host/autoplot_arrival.h AutoPlot_Arrivals, AutoPlot_AddArrival) on made AI modules: A -> B where B
+// host_autoplot_arrival_test.cpp: A DOORWAY B'S PLAN DOES NOT KNOW (openinteng/modes/waypoint/autoplot_arrival.h AutoPlot_Arrivals, AutoPlot_AddArrival) on made AI modules: A -> B where B
 // names A only at another doorway (Genshd1's doormp06 exit 0 -> office) gives B one arrival (A's point back as its point, A's exit point as its point back, A's middle, the
 // way through turned round, A's head as its neighbour); a two-way doorway, B naming A nowhere (one-way: no arrival, measured worse), B naming A 200 mm off (the same doorway),
 // a doorway with no way through on A's side, a neighbour not in the run, a neighbour of -1 or A itself give none; two modules each into the same B;

@@ -1,7 +1,7 @@
 # WATER OPTIONS (AvPx)'S LAYOUT 6 ROWS (added 2026-12-05 for the AvP port; asked for as "a Water colour group with three tick boxes, a colour picker plus
 # amount, and a View distance box", and the wind's rows: its direction, its strength, its sea's size 0 to 1000): the selected surface's own wind, what its
 # colour is made of (three ticks that add up; the light on it always counts), the tint as R G B and its amount, and how far one sees under it (AVPXWATR
-# layout 6, src/host/avpx_water.h), typed in the window and written when Apply is pressed. On stock Genshd1, opened from the run's own data copy
+# layout 6, openinteng/modes/object-placement/avpx_water.h), typed in the window and written when Apply is pressed. On stock Genshd1, opened from the run's own data copy
 # ({datadir}), at acceptance-water-options-four's place and turn, a surface Create makes (with its floor 600 under it, so the editor writes it as layout
 # 4, the oldest that holds it). What is read back is what AvPx itself holds (watersix), and the record on disk (check-water.js six):
 # - the window opens at the defaults: no wind of its own (0, 0, 0), every tick, the tint 120 170 255 at 15%, the view 6000 mm; AvPx holds the same, and

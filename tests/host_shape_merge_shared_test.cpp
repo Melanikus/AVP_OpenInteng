@@ -1,4 +1,4 @@
-// The test for ShapeMergeEdit_Objects (src/host/shape_merge_edit.cpp, Construction > Object > Merge Objects) with SHARED shapes and the second object's shape (TB-C8b / C8h of
+// The test for ShapeMergeEdit_Objects (openinteng/modes/shape-mode/shape_merge_edit.cpp, Construction > Object > Merge Objects) with SHARED shapes and the second object's shape (TB-C8b / C8h of
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): on a REAL level (the first program argument) it merges, through the edit store, saves a COPY (never the opened file),
 // loads the copy with the game's own loader, and checks the shapes. Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng (made from host_shape_merge_edit_test.cpp).
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

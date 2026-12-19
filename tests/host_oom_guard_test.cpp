@@ -1,5 +1,5 @@
 // P2 of the out-of-memory catch at the editor's ways in (the catch's design, section 6: the tests): the guard itself,
-// src/host/oom_guard.h, on its own. Written 2026-12-12 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// openinteng/platform/windows/oom_guard.h, on its own. Written 2026-12-12 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code".
 //
 // USE: host_oom_guard_test.exe <a scratch folder>. It needs nothing of the game's, so CI runs it too.
@@ -36,7 +36,7 @@
 //      Red: with abort's handler not set again, the second abort takes the C runtime's default, and there is no second stop's line (exit 3
 //      too: the report is off in every test program, so the default is a plain exit 3, where the editor's would be __fastfail);
 //  22. OomGuard_Start turns abort's Windows error report off (exit 25), even when it was on before (red: 26). Nothing aborts in it;
-//  23. THE REPLACE UNDER WAY (src/host/put_in_place.h): the close comes while another thread's replace of a file is under way, the old file
+//  23. THE REPLACE UNDER WAY (openinteng/engine/files/put_in_place.h): the close comes while another thread's replace of a file is under way, the old file
 //      moved aside and the new one held 2 s before it goes in (a test's replace step, as a slow disk or a virus scanner holds Windows' own).
 //      The close waits for it: the file is in place with the new bytes, and the lines say a save was under way and finished. Red (the guard
 //      before the mark): the close cuts the replace, and NOTHING is under the file's name;

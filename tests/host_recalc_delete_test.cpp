@@ -1,5 +1,5 @@
-// The test for two of Vasquez's P11 host pieces that had none: Recalculate Normals and Extents (ShapeEdit_Recalculate, src/host/shape_edit.cpp) and Delete
-// Module's Data (ModuleData_DeleteLinks, src/host/module_data_edit.cpp). Each is run on a REAL level (the first program argument), the level is saved as a
+// The test for two of Vasquez's P11 host pieces that had none: Recalculate Normals and Extents (ShapeEdit_Recalculate, openinteng/engine/level/shape_edit.cpp) and Delete
+// Module's Data (ModuleData_DeleteLinks, openinteng/modes/construction/module_data_edit.cpp). Each is run on a REAL level (the first program argument), the level is saved as a
 // COPY (never the opened file) and loaded again with the game's own loader, and the numbers are checked. Written 2026-11-15 by Melanikus (Apone) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

@@ -1,8 +1,8 @@
-// The test for src/host's panel paint: each panel's text made safe, cut to fit its box, and placed, with a pretend font. Written 2026-11-14
+// The test for openinteng/engine/core's panel paint: each panel's text made safe, cut to fit its box, and placed, with a pretend font. Written 2026-11-14
 // by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It draws nothing and needs no window: it checks the text the panel pass would draw, and where. The layout is the real one
-// (src/ui/panel_layout.cpp), and the safe-text rules are the game's own (avpx's online_screens.cpp). Each check's words say what it
+// (openinteng/modes/shared/widgets/panel_layout.cpp), and the safe-text rules are the game's own (avpx's online_screens.cpp). Each check's words say what it
 // proves. The program gives back a non-zero result if any check failed. tests/takeouts/panel_paint_test.json proves each check can fail.
 
 #include <limits.h>

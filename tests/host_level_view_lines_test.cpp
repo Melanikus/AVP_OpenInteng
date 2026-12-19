@@ -1,4 +1,4 @@
-// host_level_view_lines_test.cpp: the 3D view's world lines as the engine is given them (src/host/level_view.h LevelView_ConvertWorldLines, what LevelView_WorldLines
+// host_level_view_lines_test.cpp: the 3D view's world lines as the engine is given them (openinteng/renderer/d3d9/level_view.h LevelView_ConvertWorldLines, what LevelView_WorldLines
 // hands R_SetEditorWorldLines): every field as the editor gave it, as many as the engine takes (kLevelViewWorldLinesMax, the waypoint display's ~235k lines fit), none for
 // null or 0, and the same vector kept from call to call (it grows, and shrinks to what was given). The engine's EditorWorldLine is a stand-in with its fields here.
 // Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

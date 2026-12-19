@@ -1,4 +1,4 @@
-// The test of the settings file written over in one step (src/host/put_in_place.h PutInPlace_WriteSmallFile, which first_launch_screen.cpp's
+// The test of the settings file written over in one step (openinteng/engine/files/put_in_place.h PutInPlace_WriteSmallFile, which first_launch_screen.cpp's
 // FirstLaunch_WriteIni is, and PutInPlace_WriteSetting, every other setting the editor keeps: the (S) cases below). Written 2026-12-12 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

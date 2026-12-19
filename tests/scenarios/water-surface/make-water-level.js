@@ -14,7 +14,7 @@
 //   pool-genshd1     Genshd1 unpacked, with one water surface added at its end (x -57755 to -17755, z 108424 to 128424, at y -16758, the stock picture
 //                    4 repeated every 16 m), into water-made/pool/Genshd1.rif. Its edge at z 108424 runs through the sound shftrn2
 // The two surfaces are byte for byte the ones in the copies made by hand (an AVPXWATR version 1 record each, in one AVPXDATA chunk, the layout
-// src/host/avpx_water.h reads; tests/scenarios/water-surface/check-water.js reads it back the same way). The plain levels are byte for byte the copies
+// openinteng/modes/object-placement/avpx_water.h reads; tests/scenarios/water-surface/check-water.js reads it back the same way). The plain levels are byte for byte the copies
 // made by hand. The pool levels are the game's own levels unpacked (REBINFF2), as AvPx and the editor read them, every chunk but the new one byte for byte
 // the game's. They are not byte for byte the copies made by hand: those had been saved by an editor first (Derelict's packed again), and that save moved
 // every chunk's save counter on, changed a few numbers in most objects, and wrote 340 of Genshd1's shapes in a bigger form. So a scenario moved onto a made

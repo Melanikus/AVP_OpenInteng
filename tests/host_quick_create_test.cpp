@@ -1,4 +1,4 @@
-// The test for Object Placement's Quick-create items (src/host/quick_create.cpp and object_make.cpp, Frost's P3): on a REAL level (the first program
+// The test for Object Placement's Quick-create items (openinteng/modes/object-placement/quick_create.cpp and object_make.cpp, Frost's P3): on a REAL level (the first program
 // argument) it makes every Quick-create item's object through the edit store, saves a COPY (never the opened file), loads the copy with the game's own
 // loader, and checks what is there. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng, because the maker had only the tests that make their own
 // small levels. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

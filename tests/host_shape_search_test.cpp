@@ -1,4 +1,4 @@
-// The test for the lookup order of a shape's file (src/host/shape_search.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// The test for the lookup order of a shape's file (openinteng/modes/shape-mode/shape_search.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code". It runs in a scratch folder of its own:   <a scratch folder>
 //   (1) the order: ShapeFolder=, then the game's Tools\shape_rifs, then the game's shape_rifs, each with its label; without a setting or a game, fewer; a
 //       ShapeFolder= that is one of the game's two (other capitals, the other slash) is there once

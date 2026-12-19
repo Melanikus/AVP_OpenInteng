@@ -1,14 +1,14 @@
 /std:c++17 /EHsc /MD /J /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE
-/Isrc/host
+/Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/shared
 tests/host_autoplot_aims_test.cpp
-src/host/autoplot_volumes.cpp
-src/host/autoplot_entry_reach.cpp
-src/host/autoplot_nest.cpp
-src/host/autoplot_stairs.cpp
-src/host/autoplot_rooms.cpp
-src/host/autoplot_lane.cpp
-src/host/autoplot_merge.cpp
-src/host/autoplot_plan.cpp
-src/host/autoplot_levels.cpp
-src/host/autoplot_closers.cpp
+openinteng/modes/waypoint/autoplot_volumes.cpp
+openinteng/modes/waypoint/autoplot_entry_reach.cpp
+openinteng/modes/waypoint/autoplot_nest.cpp
+openinteng/modes/waypoint/autoplot_stairs.cpp
+openinteng/modes/waypoint/autoplot_rooms.cpp
+openinteng/modes/waypoint/autoplot_lane.cpp
+openinteng/modes/waypoint/autoplot_merge.cpp
+openinteng/modes/waypoint/autoplot_plan.cpp
+openinteng/modes/waypoint/autoplot_levels.cpp
+openinteng/modes/waypoint/autoplot_closers.cpp

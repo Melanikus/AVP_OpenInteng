@@ -1,4 +1,4 @@
-// The test of Texture Map's Rename texture... and Replace texture..., their files and the level's bytes (src/host/bitmap_edit.h;
+// The test of Texture Map's Rename texture... and Replace texture..., their files and the level's bytes (openinteng/modes/texture-map/bitmap_edit.h;
 // design-vasquez-bitmaps-rename-replace.md). Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, Frost's piece of Option C: THE LOOKUP ORDER, src/host/shape_search.h): Quick-create finds a shape's file in the
+# ACCEPTANCE (red first; Vasquez 2026-11-23, Frost's piece of Option C: THE LOOKUP ORDER, openinteng/modes/shape-mode/shape_search.h): Quick-create finds a shape's file in the
 # game's shape_rifs, where Option C writes it. The scenario's own game folder ({datadir}-shapefind-game, made by tests/scenarios/make_shape_game.cpp from the
 # shard's own stock copy, never a shared folder): Invasion, and pulam.rif made from Statue by the editor's own extractor, ONLY in <game>\shape_rifs. Invasion
 # doesn't hold pulam, so Create Ammo's 1st item asks to import it; Yes finds it there, places it, and the status names where it came from, by its label.

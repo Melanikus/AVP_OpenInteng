@@ -1,5 +1,5 @@
 // verify_waypoint_nets.cpp: the check program of the alien auto-plot scenarios (tests/scenarios/acceptance-autoplot-*.txt): a level saved by Save a copy, read back through the game's own
-// loader, and its AI modules' alien networks checked as the stock game would use them (src/host/waypoint_net_level.h, waypoint_net_check.h). Written 2026-11-18 by Melanikus (Frost) for
+// loader, and its AI modules' alien networks checked as the stock game would use them (openinteng/modes/waypoint/waypoint_net_level.h, waypoint_net_check.h). Written 2026-11-18 by Melanikus (Frost) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USAGE: verify_waypoint_nets <the saved copy> <master> [except <master>:<exit> ...] <check> [<check> ...]

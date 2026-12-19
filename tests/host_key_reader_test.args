@@ -1,5 +1,5 @@
 /std:c++17 /EHsc /MD /J /we4834 /W3 /sdl /FC /O2 /D_MSVC_STL_HARDENING=1 /DNDEBUG /D_WIN32_WINNT=0x0602
-/Isrc/host
+/Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/shared
 tests/host_key_reader_test.cpp
-src/host/key_reader.cpp
+openinteng/platform/windows/key_reader.cpp
 /link user32.lib

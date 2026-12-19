@@ -1,4 +1,4 @@
-# A proof (2026-12-08): SET PARENT'S STORAGE CUBE THROUGH THE EDITOR (src/host/avpx_cage.h). The caged trolley map (SetParentCaged-ecd8750a.rif:
+# A proof (2026-12-08): SET PARENT'S STORAGE CUBE THROUGH THE EDITOR (openinteng/engine/level/avpx_cage.h). The caged trolley map (SetParentCaged-ecd8750a.rif:
 # the trolley level, four AVPXPRNT links, the screen, the smart gun, lite24 and the sound "s laundent" parked in an AVPXCAGE module by the test-map maker) is
 # opened: the open side takes the four out of the cage, and the level is not marked changed. A save writes them back into the cage (the save's Cage_Put on a
 # copy), so the saved copy holds one cage, its four links, and every linked child inside it; a second save is the same level but for the version counters

@@ -1,4 +1,4 @@
-// The test for src/host/list_chunk_record: ONE ITEM of a chunk that holds a list (a track's section, an alternate location, a path's point, ...)
+// The test for openinteng/modes/shared/fields/list_chunk_record: ONE ITEM of a chunk that holds a list (a track's section, an alternate location, a path's point, ...)
 // turned into the field panel's read-only record. Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //

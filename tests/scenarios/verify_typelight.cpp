@@ -1,7 +1,7 @@
 // verify_typelight: the check of a scenario that gave a placed object the Type "Placed light" (16) in Object Placement's Edit and left the mode: inteng's save FUN_004e1f90 (0x4e2cd5-0x4e2dd8)
 // makes such an object a DEFAULT placed light (a PLOBJLIT); read back through the game's own loader.
 // Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The rules: AvP-docs\engine\inteng\reassess\light-closeout-frost.md
-// TB-L2 and src/host/simple_object_edit.h.
+// TB-L2 and openinteng/modes/object-placement/simple_object_edit.h.
 //
 // USE: verify_typelight.exe <the level the editor opened> <the copy it saved> <the object> <the range the default light has: 1,000,000 / (100 x the level's scale), cut toward 0; or "scale" to work it out
 // from the copy's ENVSDSCL>

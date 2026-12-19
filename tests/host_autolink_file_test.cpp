@@ -1,4 +1,4 @@
-// The test of Load from file's records turned into AutoLink's views (src/host/autolink_mlf.cpp MlfFindModule / MlfView; inteng's FUN_004c8be0, read on dump-full-2 64700).
+// The test of Load from file's records turned into AutoLink's views (openinteng/modes/module-linking/autolink_mlf.cpp MlfFindModule / MlfView; inteng's FUN_004c8be0, read on dump-full-2 64700).
 // Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_autolink_file_test.exe <Invasion .rif> [keep]. The level is only read. A copy of it and a module file beside it are written into a folder of the test's own,

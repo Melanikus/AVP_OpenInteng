@@ -1,4 +1,4 @@
-// The test for FAST FILES (src/host/fast_files.h): the unpacking of the game's textures from its packs into loose files. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's
+// The test for FAST FILES (openinteng/engine/files/fast_files.h): the unpacking of the game's textures from its packs into loose files. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
 //   (1) the name rule: what a member may be called (graphics\ in front, .RIM at the end, the game's own rule for the middle), and each hostile name refused with a reason
 //   (2) reading a pack: the good one's members and places; every hostile pack refused or its member left out, in words (not a pack, another version, a heading longer than

@@ -1,4 +1,4 @@
-// The test for src/model/shape_pieces_chunks.cpp: the slicer's pieces as the chunks a level holds a shape's own pieces in. Written 2026-12-18 for
+// The test for openinteng/engine/model/shape_pieces_chunks.cpp: the slicer's pieces as the chunks a level holds a shape's own pieces in. Written 2026-12-18 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // The bytes are walked here by a walker of the test's own, and every expected number is worked out by hand or from the pieces given, never from

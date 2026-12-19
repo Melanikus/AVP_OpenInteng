@@ -1,5 +1,5 @@
-// The test for src/host/level_objects: the object list, the headers and the strategy lookups read the level the EDITOR holds (OpenLevelFile,
-// src/io/level_file.h), never the game's own copy, because the game lets go of its copy as soon as a level is loaded (InitNPCs,
+// The test for openinteng/engine/level/level_objects: the object list, the headers and the strategy lookups read the level the EDITOR holds (OpenLevelFile,
+// openinteng/engine/files/level_file.h), never the game's own copy, because the game lets go of its copy as soon as a level is loaded (InitNPCs,
 // npcsetup.cpp:657-664). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng, after checkpoint 1's hidden run found the object
 // list empty. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

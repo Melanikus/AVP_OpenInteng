@@ -2,7 +2,7 @@
 # and place"; "The little 3d view picker shows that OR the shape_rifs, it's meant to be used when we're placing objects"; his answers 11-23: "Grid replaces it", "With
 # textures now"; Bishop 2's spec v1 with Vasquez's changes a-h, AvP-docs director/alpha6-wishlist.md item 8).
 # Object Placement > Create > With shape > Choose (0x32) opens the picker in place of inteng's one-at-a-time Shape Chooser (Replace shape keeps that one): a grid of
-# every shape file the editor's lookup order finds (ShapeFolder=, <game>\Tools\shape_rifs, <game>\shape_rifs: src/host/shape_search.h), only the first folder's file
+# every shape file the editor's lookup order finds (ShapeFolder=, <game>\Tools\shape_rifs, <game>\shape_rifs: openinteng/modes/shape-mode/shape_search.h), only the first folder's file
 # of a name, each drawn small and textured from the 45-degree corner with its name under it. A file that can't be drawn shows its name and why, never skipped. A click
 # selects, a second places the way Quick-create does: the level's own shape by its NUMBER when the level holds that file's shape, else the file brought in.
 # THE SCENARIO'S OWN GAME FOLDER ({datadir}-picker-game, made by tests/scenarios/make_shape_game.cpp from the shard's stock copy, with its fastfile archives, where every

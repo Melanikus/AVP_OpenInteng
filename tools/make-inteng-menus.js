@@ -1,11 +1,11 @@
-// make-inteng-menus.js: writes src/host/inteng_menus.cpp, every menu of the old editor (Rebellion's inteng, 2000) as the editor shows
+// make-inteng-menus.js: writes openinteng/engine/core/inteng_menus.cpp, every menu of the old editor (Rebellion's inteng, 2000) as the editor shows
 // them, from docs/inteng/inteng-menus.json (inteng.exe's 16 menu tables) and docs/inteng/menu-status.json (what the editor does of them).
 // Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root:
-//   node tools/make-inteng-menus.js           writes src/host/inteng_menus.cpp
-//   node tools/make-inteng-menus.js --check   writes nothing: says whether src/host/inteng_menus.cpp is what the two files make, byte for
+//   node tools/make-inteng-menus.js           writes openinteng/engine/core/inteng_menus.cpp
+//   node tools/make-inteng-menus.js --check   writes nothing: says whether openinteng/engine/core/inteng_menus.cpp is what the two files make, byte for
 //                                             byte (the gate runs this), and gives back 1 when it isn't
 //
 // THE MENUS FILE IS HOSTILE (Tao 3): it was read out of a program we didn't write. So before anything is made of it, its sha256 has to be
@@ -23,7 +23,7 @@ const crypto = require('crypto');
 // The menus file's sha256, as Vasquez's read wrote it (docs/inteng/README.md says which read and how to make it again)
 const kMenusSha256 = 'bf0cdf842d5b52b9a48d9598cb86848e6826d8721ff35bdd84ffe9702d3527ee';
 
-// The menu bar's limits (src/ui/menu_bar.h): the generated file checks them again with static_assert, so the two can never drift apart
+// The menu bar's limits (openinteng/modes/shared/widgets/menu_bar.h): the generated file checks them again with static_assert, so the two can never drift apart
 const kNameMost = 64;
 const kTagMost = 24;
 // (96 items under one title: Texture Map's longest drop-down has 61 and the drop-down scrolls; 16 titles on one bar: Waypoint's second row, page 3, has 14)
@@ -1108,7 +1108,7 @@ module.exports = { readMenus, readBuilt, livePages, readStatus, build, emit, cpp
 
 if (require.main === module) {
 	const root = path.join(__dirname, '..');
-	const target = path.join(root, 'src', 'host', 'inteng_menus.cpp');
+	const target = path.join(root, 'openinteng', 'engine', 'core', 'inteng_menus.cpp');
 	const check = process.argv.includes('--check');
 
 	try {
@@ -1118,14 +1118,14 @@ if (require.main === module) {
 			const now = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
 
 			if (now !== made) {
-				console.error('make-inteng-menus: src/host/inteng_menus.cpp is NOT what the two files make: run the tool and commit what it writes');
+				console.error('make-inteng-menus: openinteng/engine/core/inteng_menus.cpp is NOT what the two files make: run the tool and commit what it writes');
 				process.exit(1);
 			}
 
-			console.log('make-inteng-menus: src/host/inteng_menus.cpp is what the two files make');
+			console.log('make-inteng-menus: openinteng/engine/core/inteng_menus.cpp is what the two files make');
 		} else {
 			fs.writeFileSync(target, made);
-			console.log('make-inteng-menus: wrote src/host/inteng_menus.cpp');
+			console.log('make-inteng-menus: wrote openinteng/engine/core/inteng_menus.cpp');
 		}
 	} catch (e) {
 		if (e instanceof Refused) {

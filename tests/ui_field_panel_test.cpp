@@ -1,4 +1,4 @@
-// The test for src/ui's field panel. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// The test for openinteng/modes/shared/widgets's field panel. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. The field spec's checks are stand-ins written here, each doing one thing the test can see. Each check's

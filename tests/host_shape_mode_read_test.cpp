@@ -1,4 +1,4 @@
-// The test for src/host/shape_mode_read.cpp: what Shape Mode reads from a level for one placed object, with the level's own fields SPOILED in the ways a hostile or damaged
+// The test for openinteng/modes/shape-mode/shape_mode_read.cpp: what Shape Mode reads from a level for one placed object, with the level's own fields SPOILED in the ways a hostile or damaged
 // level file could hold them. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY (Tao 3, input is hostile): Shape Mode reads a shape's own pieces (REBSHAPE > SHPFRAGS > SUBSHAPE, each with SUBSHPHD, SHPRAWVT, SHPPOLYS, SHPPNORM, SHPVNORM, SHPUVCRD,

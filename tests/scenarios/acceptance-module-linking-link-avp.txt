@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first): LINK WITH AVP, Module Linking's Misc > Link with AVP (0x190; AvP-docs reassess/module-linking.md, the four Link with AVP rows; src/host/module_link_avp.h).
+# ACCEPTANCE (red first): LINK WITH AVP, Module Linking's Misc > Link with AVP (0x190; AvP-docs reassess/module-linking.md, the four Link with AVP rows; openinteng/modes/module-linking/module_link_avp.h).
 # inteng: the item is a switch with a tick (FUN_004c1a90 0x4c36b6-0x4c36da); the window procedure reads it on WM_ACTIVATEAPP (0x58ba6f-0x58bc26): with it on, the program LOSING the focus
 # writes the current module's tree into the level and then module.aaa (FUN_004c0f00: the level's name in 60 bytes, then per module with links its index, its count and its items'
 # object_index and branch_no), and GETTING it back reads module.bbb (FUN_004c19a0: the game's camera, VDB_World and VDB_Mat, 48 bytes), deletes it and puts the camera there. Exit clears it.

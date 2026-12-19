@@ -1,4 +1,4 @@
-// The test of key_reader (src/host/key_reader.cpp): while a scenario drives the editor the real keyboard is not read (Bishop 2026-11-16: a person holding Shift at the computer
+// The test of key_reader (openinteng/platform/windows/key_reader.cpp): while a scenario drives the editor the real keyboard is not read (Bishop 2026-11-16: a person holding Shift at the computer
 // turned a scenario's S into Shift+S); outside a scenario it is, as inteng reads it. The real keyboard is a stand-in that says Shift is held. Written 2026-11-16 by Melanikus
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>

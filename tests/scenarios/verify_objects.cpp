@@ -212,7 +212,7 @@ static void CheckAt(OpenLevelFile &level, std::string const &asked)
 }
 
 // "up <name>|<ux>|<uy>|<uz>|<within>": the object's UP as the game draws it is (ux uy uz) thousandths, each within <within> thousandths: its local (0, -1, 0) (the world is y down)
-// turned by its OBJHEAD1 turn (x y z w) with the turn's own matrix R, which is what the game's loader (QuatToMat of (-x, -y, -z, w)) and _RotateVector give (src/host/surface_place.h).
+// turned by its OBJHEAD1 turn (x y z w) with the turn's own matrix R, which is what the game's loader (QuatToMat of (-x, -y, -z, w)) and _RotateVector give (openinteng/modes/object-placement/surface_place.h).
 // For placement mode's turn (P3: the base flat on a wall or floor). Added 2026-11-18 by Vasquez.
 static void CheckUp(OpenLevelFile &level, std::string const &asked)
 {

@@ -1,4 +1,4 @@
-// multinode_test.cpp: the Texture Map's multiple node mode, its maths (src/model/multinode.h; reassess/tm-b-multinode-map.md). Written 2026-11-18 by Melanikus (Dietrich) for
+// multinode_test.cpp: the Texture Map's multiple node mode, its maths (openinteng/engine/model/multinode.h; reassess/tm-b-multinode-map.md). Written 2026-11-18 by Melanikus (Dietrich) for
 // AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 

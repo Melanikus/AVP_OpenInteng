@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first): THE ALIEN AUTO-PLOT'S PATHFINDER ON A STOCK LEVEL, Derelict (Bishop's design, reassess/alien-autoplot-design.md; Drake's package: the service,
-# src/host/autoplot_grid.h, API agreed with Dietrich). The editor never lets the game build its own copy of the alien ways (FloorIsLavaAsked = 0); it builds ITS OWN grid
+# openinteng/modes/waypoint/autoplot_grid.h, API agreed with Dietrich). The editor never lets the game build its own copy of the alien ways (FloorIsLavaAsked = 0); it builds ITS OWN grid
 # when asked, on a thread (AvPx's npc_grid on alien_ways_map, from the level the view holds). The harness's probe (AutoPlotProbe=1) asks: once the grid is ready, an
 # alien's search (floor is lava) and a marine's (the ground route) run between two stand spots of one game module, as the auto-plot asks (ways inside an AI
 # module), StartSearch + Work: the first module with two that joins up, of up to 8.

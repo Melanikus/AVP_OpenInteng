@@ -1,11 +1,11 @@
 /std:c++17 /EHsc /MD /J /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE
-/Isrc/ui /Isrc/host /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support
+/Iopeninteng/modes/shared/widgets /Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/shared /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support
 tests/host_menu_paint_test.cpp
-src/host/menu_paint.cpp
-src/host/panel_paint.cpp
-src/ui/menu_bar.cpp
-src/ui/panel_layout.cpp
-src/ui/text_field.cpp
+openinteng/engine/core/menu_paint.cpp
+openinteng/engine/core/panel_paint.cpp
+openinteng/modes/shared/widgets/menu_bar.cpp
+openinteng/modes/shared/widgets/panel_layout.cpp
+openinteng/modes/shared/widgets/text_field.cpp
 avpx/avpx/game/menus/online_screens.cpp
 avpx/avpx/game/player/shoulder_lamp.cpp

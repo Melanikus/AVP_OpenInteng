@@ -1,4 +1,4 @@
-// The oracle for the first step of AutoLink: host::AutoLink_ModulesMeet (src/host/autolink_portal.cpp, inteng's FUN_004c4750) on REAL levels. Written 2026-11-15 by Melanikus (Drake) for
+// The oracle for the first step of AutoLink: host::AutoLink_ModulesMeet (openinteng/modes/module-linking/autolink_portal.cpp, inteng's FUN_004c4750) on REAL levels. Written 2026-11-15 by Melanikus (Drake) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_autolink_portal_test.exe <a level .rif>. With no argument it says so and passes. The level is only read.

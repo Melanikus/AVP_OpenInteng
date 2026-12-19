@@ -1,4 +1,4 @@
-// host_movable_light_test.cpp: movable.h's LIGHT adapter (src/host/movable_light.cpp, with light_keys.h LightPose_Set / LightPose_Get and movable_matrix.h) on a
+// host_movable_light_test.cpp: movable.h's LIGHT adapter (openinteng/modes/light-sourcing/movable_light.cpp, with light_keys.h LightPose_Set / LightPose_Get and movable_matrix.h) on a
 // stock level's Light Sourcing lights: a light's place and turn read (its matrix, through the turn and back, to 2 / 65536), a new place and a quarter turn
 // written in one write through the game's loader (the matrix the game's QuatToMat of the turn, its third row the new direction), the changed flag put in and
 // every other number kept, the other lights not moved, a saved copy taken by the loader, and a light that is none or a place past 2^24 refused with nothing

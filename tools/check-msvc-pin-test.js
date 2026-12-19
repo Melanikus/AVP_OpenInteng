@@ -20,15 +20,15 @@ const props = '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />';
 const project = middle => ['<Project>', defaults, '  <PropertyGroup Label="Configuration" />'].concat(middle, [props, '</Project>']).join('\r\n');
 const goodProject = project([pin]);
 const goodJob = ['jobs:', '  build:', '    runs-on: windows-2025-vs2026', '    steps:', '      - name: Install the one compiler', '        run: ./avpx/tools/install-msvc-pin.ps1',
-	'      - name: Build', '        run: |', '          & $msbuild win32\\VS2026\\AVP_OpenInteng.vcxproj'].join('\n');
+	'      - name: Build', '        run: |', '          & $msbuild projects\\windows\\AVP_OpenInteng.vcxproj'].join('\n');
 
 // One made-up tree: its projects (name -> text) and workflows (name -> text), checked; gives back the answer and what was said
 function run(projects, workflows) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'check-msvc-pin-test-'));
 	try {
-		fs.mkdirSync(path.join(root, 'win32', 'VS2026'), { recursive: true });
+		fs.mkdirSync(path.join(root, 'projects', 'windows'), { recursive: true });
 		fs.mkdirSync(path.join(root, '.github', 'workflows'), { recursive: true });
-		for (const [n, t] of Object.entries(projects)) fs.writeFileSync(path.join(root, 'win32', 'VS2026', n), t);
+		for (const [n, t] of Object.entries(projects)) fs.writeFileSync(path.join(root, 'projects', 'windows', n), t);
 		for (const [n, t] of Object.entries(workflows)) fs.writeFileSync(path.join(root, '.github', 'workflows', n), t);
 		// run from the made-up tree's root, as the check is run from the repository's: it reads the folder it is run from
 		const r = spawnSync(process.execPath, [script], { cwd: root, encoding: 'utf8' });

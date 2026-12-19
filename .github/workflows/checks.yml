@@ -6,7 +6,7 @@
 #   - No scanner told to look away: nothing in the repository switches off or silences a scanner (the same rule as AvPx).
 #   - The AvPx pin: avpx/ is pinned to a commit on AvPx's avpx_main, every check that ran on that commit passed (the required ones
 #     included, by name), and a pin only moves forward unless the pull request says it's a revert. tools/check-pin.sh says how.
-#   - inteng's menus: src/host/inteng_menus.cpp is exactly what tools/make-inteng-menus.js makes of docs/inteng's two files (the menus
+#   - inteng's menus: openinteng/engine/core/inteng_menus.cpp is exactly what tools/make-inteng-menus.js makes of docs/inteng's two files (the menus
 #     file checked as hostile input first), and every refusal of the tool has its test (tools/make-inteng-menus-test.js). (Added
 #     2026-11-15, A6.)
 #   - The one compiler: every project imports AvPx's msvc-pin.props in its place, and every Windows job installs that MSVC before it builds
@@ -113,7 +113,7 @@ jobs:
             echo "::error::Snyk Code skips a file with a for loop whose variable is named 'in': rename the variable"
             exit 1
           fi
-          # A fourth, found 2026-11-18 (bisected by commit and by variant: src/host/poly_edit.cpp skipped whole from 490a70a2, PR #80): a lambda's
+          # A fourth, found 2026-11-18 (bisected by commit and by variant: openinteng/modes/point-editing/poly_edit.cpp skipped whole from 490a70a2, PR #80): a lambda's
           # trailing return type written east-const with a pointer ("-> model::UvList const *"). Const-first ("-> const model::UvList *") means the same.
           trailing=$(git grep -n -E -e '->[[:space:]]*[A-Za-z_][A-Za-z0-9_:<>]*[[:space:]]+const[[:space:]]*\*' -- '*.cpp' '*.h' ':!avpx' || true)
           if [ -n "$trailing" ]; then
@@ -196,7 +196,7 @@ jobs:
           echo "Looked in $looked C and C++ files. Functions of ours named like a Windows file call: $found"
           if [ "$found" -gt 0 ]; then exit 1; fi
 
-      # Snyk Code also skips, without saying so, a file over about 1 MiB: src/host/editor_main.cpp was left out at 1,057,726 bytes (read at
+      # Snyk Code also skips, without saying so, a file over about 1 MiB: openinteng/engine/core/editor_main.cpp was left out at 1,057,726 bytes (read at
       # 1,027,933), found 2026-11-17, twice. This fails at 900 KB, before Snyk would skip the file, and names it, so it's split in time.
       - name: Fail on a source file too big for Snyk Code to read
         run: |

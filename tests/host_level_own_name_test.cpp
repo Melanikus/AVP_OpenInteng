@@ -1,4 +1,4 @@
-// The test of the rule for the level's own name (src/host/level_own_name.h): the game's rule for a name from a level, or, in the editor's own two folders, the
+// The test of the rule for the level's own name (openinteng/engine/level/level_own_name.h): the game's rule for a name from a level, or, in the editor's own two folders, the
 // game's rule for a custom map's name (the owner, 2026-11-28: "Let Open Inteng open ( )"). Written 2026-11-29 by Melanikus (Drake) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". No files, no editor.
 //   (1) every name that opened before still opens: a stock level, OpenedByEditor/<name>, the view's copy, + and . as level_file_name.h takes them

@@ -1,4 +1,4 @@
-// The test for src/host/strategy_edit: an edit of one field of an object's strategy, found by its ID in a level made in memory, and the
+// The test for openinteng/modes/strategy-data/strategy_edit: an edit of one field of an object's strategy, found by its ID in a level made in memory, and the
 // strategy's bytes read back from the store. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //

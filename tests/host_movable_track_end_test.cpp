@@ -1,4 +1,4 @@
-// host_movable_track_end_test.cpp: movable.h's TRACK SECTION END adapter (src/host/movable_track_end.cpp, with track_editor.h TrackEdit_SectionEnd / TrackEdit_SetSectionEnd) on
+// host_movable_track_end_test.cpp: movable.h's TRACK SECTION END adapter (openinteng/modes/track-editing/movable_track_end.cpp, with track_editor.h TrackEdit_SectionEnd / TrackEdit_SetSectionEnd) on
 // the stock levels' tracks: in Track Editing, a section end's place and turn read as the end marker shows them, a new place and turn put as Finish End Pos Edit puts them (the
 // next section starts there, turned so), the level's bytes untouched until Stop Track Edit writes the track, a saved copy taken by the game's own loader with it, and no
 // editor, another object or a section past the track refused. Written 2026-11-18 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,

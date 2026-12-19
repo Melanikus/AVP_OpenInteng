@@ -1,5 +1,5 @@
-// The test for writing an EMPTY link tree (the editor's WriteTheLinks when the last link of a module was deleted): host::DropModuleLinks (src/host/object_edit.cpp) then the module flag out
-// (host::SetModuleObjectFlag, src/host/object_base.cpp): the module has no VMDARRAY and no flag 0x200 afterwards, so its links and its flag agree. A NAMED DEVIATION from inteng, which
+// The test for writing an EMPTY link tree (the editor's WriteTheLinks when the last link of a module was deleted): host::DropModuleLinks (openinteng/modes/object-placement/object_edit.cpp) then the module flag out
+// (host::SetModuleObjectFlag, openinteng/modes/object-placement/object_base.cpp): the module has no VMDARRAY and no flag 0x200 afterwards, so its links and its flag agree. A NAMED DEVIATION from inteng, which
 // leaves the old VMDARRAY (AvP-docs\director\plans\drake-deviations.md; Apone's check, Bishop's ruling). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
 //

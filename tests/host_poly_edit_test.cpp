@@ -1,4 +1,4 @@
-// The test for the Poly edit group's first piece: Select As > Vertex and Create poly (src/host/poly_edit.*). Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng.
+// The test for the Poly edit group's first piece: Select As > Vertex and Create poly (openinteng/modes/point-editing/poly_edit.*). Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_poly_edit_test.exe <stock level .rif> ... <a folder it may write its copies into (made if it isn't there)>. With no arguments it says so and passes.

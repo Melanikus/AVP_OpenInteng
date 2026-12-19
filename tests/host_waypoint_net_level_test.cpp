@@ -1,4 +1,4 @@
-// host_waypoint_net_level_test.cpp: the alien waypoint checker on whole stock levels (src/host/waypoint_net_level.h): every AI module's network is read as the loader reads it, its exits
+// host_waypoint_net_level_test.cpp: the alien waypoint checker on whole stock levels (openinteng/modes/waypoint/waypoint_net_level.h): every AI module's network is read as the loader reads it, its exits
 // are one per neighbouring AI module, Invasion's known entry point is among them, and every level's networks are checked. What the checker finds in RAD's and Rebellion's own networks is
 // printed, kind by kind, for the auto-plot's measurements (AvP-docs/engine/inteng/reassess/alien-autoplot-design.md, open points): the stock networks were never checked by anything.
 // THE REPORT the waypoint-box gizmo gives after each edit (WaypointNets_ReportWords, WaypointNets_ReportModule): its words for none, one and many problems, and on Invasion the report

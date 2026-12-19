@@ -1,4 +1,4 @@
-// The test for src/ui's short text field. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
+// The test for openinteng/modes/shared/widgets's short text field. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // It drives the field's model with the same events the window will send, and reads no file. Text from a level is hostile (the coding

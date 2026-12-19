@@ -1,4 +1,4 @@
-// The test for src/host/strategy_record: one strategy from a level turned into the field panel's read-only record. Written 2026-11-14 by
+// The test for openinteng/modes/shared/fields/strategy_record: one strategy from a level turned into the field panel's read-only record. Written 2026-11-14 by
 // Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds strategy payloads in memory, some of them hostile, builds their records, and

@@ -180,13 +180,13 @@ static void TestTheNames()
 // (3) editor_icon_shapes.inc as at f85c0e3c (the commit before 11-16's a82f81f6 took it out), byte for byte: blob 106027de, 28841 bytes
 static void TestTheFile()
 {
-	std::string const path = TreeRoot() + "\\src\\host\\editor_icon_shapes.inc";
+	std::string const path = TreeRoot() + "\\openinteng\\engine\\core\\editor_icon_shapes.inc";
 	std::wstring const wide(path.begin(), path.end());
 	std::string hex, why;
 	bool const read = host::DllLoad_FileSha256(wide.c_str(), &hex, &why);
 
 	Check(read && hex == "af31ccbeb59355cdffa378b57b1421a4d3fb4a28392c0bb79284d52089fe7279",
-		"src/host/editor_icon_shapes.inc is the file from before 11-16, byte for byte (SHA-256 " + (read ? hex : "not read: " + why) + ")");
+		"openinteng/engine/core/editor_icon_shapes.inc is the file from before 11-16, byte for byte (SHA-256 " + (read ? hex : "not read: " + why) + ")");
 }
 
 int main()

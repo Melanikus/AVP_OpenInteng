@@ -1,4 +1,4 @@
-// The test for src/host's object list: one row for each object of the open level. Written 2026-11-14 by Melanikus (Dietrich) for
+// The test for openinteng/modes/shared's object list: one row for each object of the open level. Written 2026-11-14 by Melanikus (Dietrich) for
 // AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no level: the objects are made up here, as a level could give them, the hostile ones included.
