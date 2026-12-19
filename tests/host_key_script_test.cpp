@@ -1,0 +1,104 @@
+// The test for -keys' reader (key_script.h): the format's steps are read as written, and a script from outside that the format doesn't
+// allow is refused whole, with the step named. Written 2026-12-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code".
+//
+// It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
+
+#include <stdio.h>
+
+#include <string>
+#include <vector>
+
+#include "editor_keys.h"
+#include "key_script.h"
+
+using namespace host;
+
+static int checksFailed = 0;
+
+static void Check(bool good, std::string const &what)
+{
+	printf("  %s  %s\n", good ? "ok" : "FAILED", what.c_str());
+
+	if (!good)
+	{
+		checksFailed++;
+	}
+}
+
+// The script is refused, nothing is kept, and the refusal's words hold the given part
+static void Refused(char const *script, char const *words, std::string const &what)
+{
+	std::vector<KeyStep> steps(3);
+	std::string why;
+	bool const read = KeyScript_Parse(script, &steps, &why);
+
+	Check(!read && steps.empty() && why.find(words) != std::string::npos, what + " (said: " + why + ")");
+}
+
+int main()
+{
+	std::vector<KeyStep> steps;
+	std::string why;
+
+	printf("key_script: the steps as written\n");
+	Check(KeyScript_Parse("wait:5,up*20,shot,left*20,shot,up*20,left*20,shot", &steps, &why) && steps.size() == 8,
+		"the example script reads as 8 steps");
+	Check(steps.size() == 8 && steps[0].kind == KeyStepKind::Wait && steps[0].frames == 5, "wait:5 is 5 frames of nothing");
+	Check(steps.size() == 8 && steps[1].kind == KeyStepKind::Key && steps[1].key == kKeyUp && steps[1].frames == 20, "up*20 is the Up key held 20 frames");
+	Check(steps.size() == 8 && steps[2].kind == KeyStepKind::Shot && KeyScript_StepFrames(steps[2]) == 0, "a shot takes no frame");
+	Check(KeyScript_Frames(steps) == 5 + 20 + 20 + 20 + 20, "the script's frames are its steps' frames added up (85)");
+
+	Check(KeyScript_Parse("ctrl+shift+s,alt+f4*2,a,ctrl*5,numpadplus*3,rbracket", &steps, &why) && steps.size() == 6, "modifiers, a modifier alone, and named keys read");
+	Check(steps.size() == 6 && steps[0].ctrl && steps[0].shift && !steps[0].alt && steps[0].key == 'S' && steps[0].frames == 1, "ctrl+shift+s holds Ctrl and Shift with S, 1 frame");
+	Check(steps.size() == 6 && steps[1].alt && steps[1].key == kKeyF4 && steps[1].frames == 2, "alt+f4*2 holds Alt with F4 for 2 frames");
+	Check(steps.size() == 6 && steps[3].key == kKeyCtrl && steps[3].frames == 5, "ctrl*5 holds Ctrl alone 5 frames (the hidden bar shows while Ctrl is held)");
+	Check(steps.size() == 6 && steps[4].key == kKeyPadPlus && steps[5].key == kKeyCloseBracket, "numpadplus and rbracket are their keys");
+
+	Check(KeyScript_Parse("click:640:360,rclick:0:0,dclick:10:20,drag:200:200:260:240*10", &steps, &why) && steps.size() == 4, "clicks and a drag read");
+	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::Click && steps[0].x1 == 640 && steps[0].y1 == 360 && steps[0].frames == 1, "click:640:360 is one frame at 640,360");
+	Check(steps.size() == 4 && steps[1].kind == KeyStepKind::RightClick && steps[2].kind == KeyStepKind::DoubleClick, "rclick and dclick are their kinds");
+	Check(steps.size() == 4 && steps[3].kind == KeyStepKind::Drag && steps[3].x2 == 260 && steps[3].y2 == 240 && steps[3].frames == 10, "the drag goes to 260,240 over 10 frames");
+
+	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
+	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
+
+	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
+	Refused("", "1 to 4096", "an empty script");
+	Refused("up, left", "a space", "a space anywhere");
+	Refused("up,\xe9", "plain printable", "a letter past plain ASCII");
+	Refused("up,,left", "step 2", "two commas in a row");
+	Refused("up,", "step 2", "a comma at the end");
+	Refused("upp*2", "\"upp\" is not a key", "a name that isn't a key");
+	Refused("up*0", "1 to 3000", "a key held 0 frames");
+	Refused("up*3001", "1 to 3000", "a key held past the most frames");
+	Refused("up*-1", "1 to 3000", "a sign in a number");
+	Refused("up*99999999999", "1 to 3000", "a number far past the most (no overflow)");
+	Refused("wait:0", "wait takes", "a wait of 0 frames");
+	Refused("wait:x", "wait takes", "a wait that isn't a number");
+	Refused("shift+shift+a", "each at most once", "a modifier twice");
+	Refused("super+a", "is not shift+", "a modifier that isn't one");
+	Refused("click:1:2:3", "a click is", "a click with three numbers");
+	Refused("click:16384:0", "0 to 16383", "a click past the most pixel");
+	Refused("hover:1:2", "a click is", "a verb that isn't one");
+	Refused("drag:1:2:3*5", "drag takes", "a drag with three numbers");
+	Refused("drag:1:2:3:4*0", "its frames", "a drag of 0 frames");
+	Refused("type:a!b", "type takes letters", "type: with a letter it can't type");
+	Refused("type:", "1 to 128", "type: with nothing");
+	Refused(std::string("type:" + std::string(129, 'a')).c_str(), "1 to 128", "type: past 128 letters");
+	Refused(std::string(4097, 'a').c_str(), "1 to 4096", "a script past 4096 letters");
+
+	std::string many;
+
+	for (int i = 0; i < 257; i++)
+	{
+		many += i ? ",a" : "a";
+	}
+
+	Refused(many.c_str(), "at most 256 steps", "257 steps");
+	many.resize(many.size() - 2);
+	Check(KeyScript_Parse(many.c_str(), &steps, &why) && steps.size() == 256, "256 steps are taken");
+
+	printf(checksFailed ? "key_script: %d checks FAILED\n" : "key_script: every check passed\n", checksFailed);
+	return checksFailed ? 1 : 0;
+}

@@ -39,6 +39,9 @@
 // - -select <name>, with -picture: the level's object of that name is selected once the first frame is drawn, so that a picture shows
 //   how a selection is drawn (its tint and outline), the same on every system. A name no object of the level has is said in the run's
 //   output, and nothing is selected. The name is read as hostile: 1 to 128 plain printable letters, or the command line is refused.
+// - -keys <script>, with -picture: keys, clicks and shots played a frame at a time (key_script.h has the format), each frame counted as
+//   1/30 s for the camera, so the same script moves the same distance on every system; each shot saves shot-01.png, shot-02.png, ...
+//   beside the program. The run is made long enough for the script.
 //
 // NO CONSOLE: the editor is a Windows program, not a console one (the project's SubSystem), so "Open with" and a double-click open its
 // window and nothing else: no black console window flashing up and closing with the reason in it. What it says on its error and normal
@@ -313,6 +316,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "screen_picture.h"
 #include "pick_game.h"
 #include "selection.h"
+#include "key_script.h"   // -keys: a picture run's keys, clicks and shots, from the command line
 #include "view_surface.h"
 #include "view_toggles.h"
 #include "view_toggles_game.h"
@@ -458,6 +462,12 @@ static int CameraSpeedHeld(UINT saved)
 	return saved < (UINT)kSpeedLeast ? kSpeedLeast : (saved > 3000 ? 3000 : (int)saved);
 }
 
+// -keys (key_script.h): in a run that plays a script, every frame counts as this long for the camera's step and its glide, whatever the
+// machine and its frame rate, so the same keys move the camera the same distance on every system (the pictures taken along the way are
+// compared pixel by pixel, Windows against Linux)
+static double const kKeyScriptFrameSeconds = 1.0 / 30.0;
+static bool keyScriptGiven = false;
+
 // Called once at the top of each frame, before the camera moves: works the frame's step out from the time since the last (at most 0.1 s, as inteng)
 static void BeginTheFrameStep()
 {
@@ -467,6 +477,11 @@ static void BeginTheFrameStep()
 	QueryPerformanceFrequency(&frequency);
 
 	double seconds = stepClock.QuadPart != 0 && frequency.QuadPart > 0 ? (double)(now.QuadPart - stepClock.QuadPart) / (double)frequency.QuadPart : 0.0;
+
+	if (keyScriptGiven)
+	{
+		seconds = kKeyScriptFrameSeconds;   // frame-locked (above)
+	}
 
 	stepClock = now;
 	frameSeconds = seconds < 0.0 ? 0.0 : (seconds > 10.0 ? 10.0 : seconds);   // the glide's time is not held to 0.1 s; held to 10 s only so a stalled frame can't throw the camera far
@@ -478,6 +493,248 @@ static void BeginTheFrameStep()
 	stepCarry += (double)speedUnits * 16384.0 / 100.0 * seconds;
 	stepMillimetres = floor(stepCarry);
 	stepCarry -= stepMillimetres;
+}
+
+// -keys' script (key_script.h), played one frame at a time: where it is, and the shots it took
+static std::vector<host::KeyStep> keySteps;
+static size_t keyStepAt = 0;     // the step being played
+static int keyStepFrame = 0;     // that step's frames played so far
+static int keyShotsTaken = 0;    // shot-01.png, shot-02.png, ...
+static int keyShotAsked = 0;     // a shot asked for: its number; the next frame drawn is saved as it
+static long keyScriptEnd = 0;    // the frame the script ends by (0 until it starts)
+
+// A key message as the keyboard gives one, to the editor's own window. The editor's handler records it in keyDown, which a -picture run
+// reads instead of the real keyboard (KeyHeldNow), so the key is held for the editor on every system alike.
+static void KeyScriptKey(uint8_t key, bool down, bool alt)
+{
+	unsigned int const message = alt ? (down ? kMsgSysKeyDown : kMsgSysKeyUp) : (down ? kMsgKeyDown : kMsgKeyUp);
+
+	EditorWindow_Post(editorWindow, message, key, down ? (LPARAM)1 : (LPARAM)(1u | (1u << 30) | (1u << 31)));
+}
+
+// The letter Windows makes of a key as it is pressed (TranslateMessage, a US keyboard), which the editor also gets; 0 for a key that makes none
+static int KeyScriptLetter(uint8_t key, bool shift, bool ctrl)
+{
+	if (key >= 'A' && key <= 'Z')
+	{
+		return ctrl ? key - 'A' + 1 : (shift ? key : key - 'A' + 'a');
+	}
+
+	if (ctrl)
+	{
+		return 0;
+	}
+
+	if (key >= '0' && key <= '9')
+	{
+		return shift ? ")!@#$%^&*("[key - '0'] : key;
+	}
+
+	if (key >= kKeyPad0 && key <= kKeyPad9)
+	{
+		return '0' + (key - kKeyPad0);
+	}
+
+	switch (key)
+	{
+		case kKeySpace: return ' ';
+		case kKeyEnter: return 13;
+		case kKeyEscape: return 27;
+		case kKeyTab: return 9;
+		case kKeyBackspace: return 8;
+		case kKeyPadPlus: return '+';
+		case kKeyPadMinus: return '-';
+		case kKeyPadStar: return '*';
+		case kKeyPadSlash: return '/';
+		case kKeyComma: return shift ? '<' : ',';
+		case kKeyPeriod: return shift ? '>' : '.';
+		case kKeySlash: return shift ? '?' : '/';
+		case kKeySemicolon: return shift ? ':' : ';';
+		case kKeyQuote: return shift ? '"' : '\'';
+		case kKeyMinus: return shift ? '_' : '-';
+		case kKeyPlus: return shift ? '+' : '=';
+		case kKeyOpenBracket: return shift ? '{' : '[';
+		case kKeyCloseBracket: return shift ? '}' : ']';
+		default: return 0;
+	}
+}
+
+// A mouse message at the editor window's pixel (x, y), sent to the window under it as a real one is: the view's own window inside the view,
+// the editor's outside it. False, and nothing sent, for a pixel outside the editor's window.
+static bool KeyScriptMouse(unsigned int message, WPARAM held, int x, int y)
+{
+	RECT inside = {};
+
+	if (!EditorWindow_Inside(editorWindow, &inside) || x >= inside.right - inside.left || y >= inside.bottom - inside.top)
+	{
+		return false;
+	}
+
+	HWND target = editorWindow;
+	POINT at = { x, y };
+	POINT inView = { x, y };
+	RECT view = {};
+
+	if (hWndMain && EditorWindow_Inside(hWndMain, &view))
+	{
+		EditorWindow_MapPoint(editorWindow, hWndMain, &inView);
+
+		if (inView.x >= 0 && inView.y >= 0 && inView.x < view.right - view.left && inView.y < view.bottom - view.top)
+		{
+			target = hWndMain;
+			at = inView;
+		}
+	}
+
+	EditorWindow_Post(target, message, held, (LPARAM)(((uint32_t)(uint16_t)at.y << 16) | (uint16_t)at.x));
+	return true;
+}
+
+// One click (or a double one) at the window's pixel, said in the output when the pixel is outside the window
+static void KeyScriptClick(host::KeyStep const &step)
+{
+	bool const right = step.kind == host::KeyStepKind::RightClick;
+	unsigned int const down = right ? kMsgRightDown : kMsgLeftDown;
+	unsigned int const up = right ? kMsgRightUp : kMsgLeftUp;
+	WPARAM const button = right ? kHeldRight : kHeldLeft;
+	bool sent = KeyScriptMouse(kMsgMouseMove, 0, step.x1, step.y1);
+
+	for (int times = step.kind == host::KeyStepKind::DoubleClick ? 2 : 1; sent && times > 0; times--)
+	{
+		sent = KeyScriptMouse(down, button, step.x1, step.y1) && KeyScriptMouse(up, 0, step.x1, step.y1);
+	}
+
+	if (!sent)
+	{
+		printf("AVP_OpenInteng: keys: step %zu's pixel %d,%d is outside the window: refused, nothing clicked\n", keyStepAt + 1, step.x1, step.y1);
+		fflush(stdout);
+	}
+}
+
+// One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
+// key's), a step that has had its frames moves on to the next, and a shot asks for the next frame drawn (it takes no frame of its own; a
+// second shot in a row waits a frame, so each one is a frame of its own).
+static void PlayTheKeyScript(long frame)
+{
+	while (keyStepAt < keySteps.size())
+	{
+		host::KeyStep const &step = keySteps[keyStepAt];
+
+		if (step.kind == host::KeyStepKind::Shot)
+		{
+			if (keyShotAsked)
+			{
+				return;
+			}
+
+			keyShotAsked = ++keyShotsTaken;
+			keyStepAt++;
+			continue;
+		}
+
+		bool const first = keyStepFrame == 0;
+		bool const last = keyStepFrame + 1 >= step.frames;
+
+		switch (step.kind)
+		{
+			case host::KeyStepKind::Key:
+				if (first)
+				{
+					if (step.ctrl) KeyScriptKey(kKeyCtrl, true, false);
+					if (step.shift) KeyScriptKey(kKeyShift, true, false);
+					if (step.alt) KeyScriptKey(kKeyAlt, true, true);
+
+					KeyScriptKey(step.key, true, step.alt);
+
+					int const letter = KeyScriptLetter(step.key, step.shift, step.ctrl);
+
+					if (letter)
+					{
+						EditorWindow_Post(editorWindow, step.alt ? kMsgSysChar : kMsgChar, (WPARAM)letter, 1);
+					}
+				}
+
+				if (last)
+				{
+					KeyScriptKey(step.key, false, step.alt);
+
+					if (step.alt) KeyScriptKey(kKeyAlt, false, true);
+					if (step.shift) KeyScriptKey(kKeyShift, false, false);
+					if (step.ctrl) KeyScriptKey(kKeyCtrl, false, false);
+				}
+
+				break;
+			case host::KeyStepKind::Click:
+			case host::KeyStepKind::RightClick:
+			case host::KeyStepKind::DoubleClick:
+				KeyScriptClick(step);
+				break;
+			case host::KeyStepKind::Drag:
+			{
+				// the pointer's place this frame, on the straight line from the first pixel to the second
+				int const along = step.frames > 1 ? keyStepFrame : 1;
+				int const of = step.frames > 1 ? step.frames - 1 : 1;
+				int const x = step.x1 + (step.x2 - step.x1) * along / of;
+				int const y = step.y1 + (step.y2 - step.y1) * along / of;
+				bool sent = true;
+
+				if (first)
+				{
+					sent = KeyScriptMouse(kMsgMouseMove, 0, step.x1, step.y1) && KeyScriptMouse(kMsgLeftDown, kHeldLeft, step.x1, step.y1);
+				}
+
+				sent = sent && (step.frames == 1 || !first ? KeyScriptMouse(kMsgMouseMove, kHeldLeft, x, y) : true);
+
+				if (last)
+				{
+					sent = KeyScriptMouse(kMsgLeftUp, 0, step.x2, step.y2) && sent;
+				}
+
+				if (!sent)
+				{
+					printf("AVP_OpenInteng: keys: step %zu's drag goes outside the window: a part of it was refused\n", keyStepAt + 1);
+					fflush(stdout);
+				}
+
+				break;
+			}
+			case host::KeyStepKind::Type:
+			{
+				char const typed = step.text[(size_t)keyStepFrame];
+				uint8_t const key = host::KeyScript_KeyOfLetter(typed);
+				bool const upper = typed >= 'A' && typed <= 'Z';
+
+				if (upper) KeyScriptKey(kKeyShift, true, false);
+
+				KeyScriptKey(key, true, false);
+				EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(uint8_t)typed, 1);
+				KeyScriptKey(key, false, false);
+
+				if (upper) KeyScriptKey(kKeyShift, false, false);
+
+				break;
+			}
+			default:   // Wait: nothing pressed
+				break;
+		}
+
+		keyStepFrame++;
+
+		if (keyStepFrame >= step.frames)
+		{
+			keyStepAt++;
+			keyStepFrame = 0;
+		}
+
+		break;
+	}
+
+	if (keyStepAt >= keySteps.size() && keyStepFrame == 0 && !keySteps.empty())
+	{
+		printf("AVP_OpenInteng: keys: done at frame %ld, %zu steps, %d shots\n", frame, keySteps.size(), keyShotsTaken);
+		fflush(stdout);
+		keyStepFrame = -1;   // said once
+	}
 }
 
 static int StepAtTheSpeed()
@@ -18245,6 +18502,26 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 			i++;
 		}
+		else if (wcscmp(args[i], L"-keys") == 0 && i + 1 < argCount)
+		{
+			// The script, letter by letter: one that isn't plain printable ASCII is kept as 0x01, which the reader refuses (key_script.h); the loop
+			// stops one letter past the most, so a long word is refused without being copied whole
+			static std::string keysWhy;   // a refusal's words outlive this loop: badCommandLine points into them
+			std::string script;
+
+			for (wchar_t const *letter = args[i + 1]; *letter && script.size() <= host::kKeyScriptMostLetters; letter++)
+			{
+				script += (*letter >= 32 && *letter < 127) ? (char)*letter : '\x01';
+			}
+
+			if (!host::KeyScript_Parse(script.c_str(), &keySteps, &keysWhy))
+			{
+				badCommandLine = keysWhy.c_str();
+			}
+
+			keyScriptGiven = true;
+			i++;
+		}
 		else if (wcscmp(args[i], L"-select") == 0 && i + 1 < argCount)
 		{
 			// An object's name as the level keeps one. A letter that isn't plain printable ASCII is kept as 0x01, which no name has, so the
@@ -18340,7 +18617,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else
 		{
-			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
+			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, -keys <script>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
 		}
 	}
 	if (!badCommandLine && !openAt.place.screen.empty() && !host::OpenAt_Screen(openAt, screenGiven, &startScreen, &openAtWhy))
@@ -18348,6 +18625,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		badCommandLine = openAtWhy.c_str();   // the screen -at or the shot names, by -screen's own reader (open_at.h)
 	}
 	EditorCommandLine_Free(args);
+	if (!badCommandLine && keyScriptGiven && !pictureAfter)
+	{
+		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";
+	}
 	if (!badCommandLine && !startSelect.empty() && !pictureAfter)
 	{
 		badCommandLine = "-select is only for a -picture run (someone at the screen selects with the mouse)";
@@ -19809,7 +20090,16 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 		}
 
-		char const *const askedPicture = lastFrame ? picture : (harnessPathsMade ? harnessPicturePath : nullptr);
+		// -keys' shot (PlayTheKeyScript asked for it last frame): this frame is saved as shot-NN.png, unless the run's last picture or a harness
+		// picture takes the frame; the output says which
+		int const keyShot = keyShotAsked;
+		char keyShotPath[MAX_PATH] = "";
+
+		keyShotAsked = 0;
+
+		bool const keyShotPathMade = keyShot && !lastFrame && !harnessPathsMade
+			&& _snprintf_s(keyShotPath, sizeof(keyShotPath), _TRUNCATE, "%sshot-%02d.png", folder, keyShot) >= 0;
+		char const *const askedPicture = lastFrame ? picture : (harnessPathsMade ? harnessPicturePath : (keyShotPathMade ? keyShotPath : nullptr));
 		char const *const screenshotTo = !askedPicture && !screenshotPending.empty() ? screenshotPending.c_str() : nullptr;
 		char const *const shotTo = !askedPicture && !screenshotTo && !shotPending.empty() ? shotPending.c_str() : nullptr;   // #78
 		if ((openAt.at || openAt.shot) && !openAt.applied && LevelObjects_OpenForEdit())
@@ -19884,6 +20174,29 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			printf("AVP_OpenInteng: -select: %s %s\n", startSelect.c_str(), selected ? "is selected" : "is not selected: no object of the level has that name");
 			fflush(stdout);
 			startSelect.clear();
+		}
+
+		// -keys (key_script.h): the script played a frame at a time from the first frame the level is up. The run is made long enough to end
+		// two frames after the script, so its last shot is saved before the run's own last picture.
+		if (keyScriptGiven && LevelObjects_OpenForEdit())
+		{
+			if (keyScriptEnd == 0)
+			{
+				long shots = 0;
+
+				for (host::KeyStep const &step : keySteps)
+				{
+					shots += step.kind == host::KeyStepKind::Shot ? 1 : 0;
+				}
+
+				keyScriptEnd = frames + host::KeyScript_Frames(keySteps) + shots;
+				pictureAfter = pictureAfter > keyScriptEnd + 2 ? pictureAfter : keyScriptEnd + 2;
+				printf("AVP_OpenInteng: keys: %zu steps from frame %ld, each frame %.4f s for the camera; the run ends at frame %ld\n", keySteps.size(), frames,
+					kKeyScriptFrameSeconds, pictureAfter);
+				fflush(stdout);
+			}
+
+			PlayTheKeyScript(frames);
 		}
 
 		if (textureAutoMinutes > 0 && onTextureMap && promptFor == kPromptNone && GetTickCount() - textureAutoLast > (DWORD)textureAutoMinutes * 60000u)
@@ -19961,6 +20274,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		LevelView_SkyBehind(EditingViewShowsSky());
 		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
+
+		if (keyShot)
+		{
+			printf("AVP_OpenInteng: keys: shot-%02d.png %s at frame %ld\n", keyShot, keyShotPathMade && drawn ? "saved" : "NOT SAVED (the run's last picture or a harness picture had the frame, or it wasn't drawn)", frames);
+			fflush(stdout);
+		}
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
