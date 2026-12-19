@@ -249,9 +249,27 @@ int main()
 
 	Check(farRun.done && farRun.shots == 8 && farRun.worstAcross <= 1 && GoesRound(farRun.rounds, 45.0) && farRun.frames < 600, "from 40 metres away it gets there faster and goes round (" + std::to_string(farRun.frames) + " frames)");
 
+	// straight above the centre: no bearing round it (atan2 of two zeros, whose answer hung on the zeros' signs: stop 0 on Windows, 180 on
+	// Linux), so it starts at stop 0 on every build, and still goes round
+	std::string why;
+	Camera above = start;
+
+	above.place[0] = (mins[0] + maxs[0]) / 2.0;
+	above.place[1] = mins[1] - 3000.0;
+	above.place[2] = (mins[2] + maxs[2]) / 2.0;
+
+	KeyOrbit aboveOrbit;
+
+	Check(KeyOrbit_Start(&aboveOrbit, "box", mins, maxs, 45.0, 45.0, 0.0, Seen(above), &why) && aboveOrbit.first == 0, "a camera straight above the centre starts at stop 0 (" +
+		std::to_string(aboveOrbit.first) + ")");
+
+	Run const aboveRun = Drive(above, mins, maxs);
+
+	Check(aboveRun.done && aboveRun.shots == 8 && aboveRun.worstAcross <= 1 && GoesRound(aboveRun.rounds, 45.0), "from straight above it goes round the same (" +
+		std::to_string(aboveRun.frames) + " frames)");
+
 	// the step's words
 	std::vector<KeyStep> steps;
-	std::string why;
 
 	Check(KeyScript_Parse("orbit:minigun0", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Orbit && steps[0].text == "minigun0" && steps[0].up == 45 &&
 		steps[0].around == 45 && steps[0].distance == 0 && KeyScript_StepFrames(steps[0]) == kKeyScriptOrbitFrames, "orbit:minigun0 is an orbit at 45 up, 45 round, the box's distance");

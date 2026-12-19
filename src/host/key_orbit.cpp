@@ -263,8 +263,13 @@ namespace host
 			orbit->distance = used;
 		}
 
-		// the first stop: the nearest round to where the camera is (CameraOrbit_Place puts the camera at the centre + (sin a, ., -cos a) across)
-		double const around = atan2((double)seen.place[0] - orbit->centre[0], -((double)seen.place[2] - orbit->centre[2])) * 180.0 / kPi;
+		// the first stop: the nearest round to where the camera is (CameraOrbit_Place puts the camera at the centre + (sin a, ., -cos a) across). A camera
+		// on the centre's upright line (straight above or below it, within a millimetre) has no bearing round it: atan2 of two zeros, whose answer
+		// hangs on the zeros' signs, and those differ between compilers (the same run started at stop 0 on Windows and at 180 on Linux, 2026-12-19).
+		// That camera starts at stop 0 on every build.
+		double const across = (double)seen.place[0] - orbit->centre[0];
+		double const along = (double)seen.place[2] - orbit->centre[2];
+		double const around = fabs(across) < 1.0 && fabs(along) < 1.0 ? 0.0 : atan2(across, -along) * 180.0 / kPi;
 
 		orbit->first = ((int)floor((around < 0.0 ? around + 360.0 : around) / step + 0.5)) % count;
 		orbit->startSpeed = seen.speed;
