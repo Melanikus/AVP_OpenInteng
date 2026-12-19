@@ -1,6 +1,6 @@
 // main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
-//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass]
+//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass|-] [tint]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]
 //   inteng_view --autolink-test [shape file.rif]
 //
@@ -475,6 +475,7 @@ extern "C" int __wrap_main(int argc, char **argv)
 	int wantedWidth = 0, wantedHeight = 0;
 	bool const panelPass = argc > 6 && strcmp(argv[6], "panelpass") == 0;   // the editor's own panel pass instead (panel_pass.cpp)
 	bool const panels = argc > 6 && strcmp(argv[6], "panels") == 0;   // some boxes and a line of text added to the frame, as the editor's panels are
+	bool const tint = argc > 7 && strcmp(argv[7], "tint") == 0;   // three modules tinted (the editor's selected objects' tint pass, level_view.h LevelView_SetModuleTints)
 	bool const outline = argc > 5 && strcmp(argv[5], "outline") == 0;   // the editor's Filled polyline with the textures off: black faces, hard white edges (view_toggles.cpp hiddenLine)
 	bool const wire = argc > 5 && strcmp(argv[5], "wire") == 0;   // the editor's white wire look (view_toggles_game.cpp: the hub and the wire screens)
 
@@ -521,6 +522,14 @@ extern "C" int __wrap_main(int argc, char **argv)
 	if (panelPass)
 	{
 		MakeTestPanels(wantedWidth ? wantedWidth : 800, wantedHeight ? wantedHeight : 600);
+	}
+
+	if (tint)
+	{
+		int32_t const modules[3] = { 59, 58, 60 };
+		uint32_t const colours[3] = { 0xFFFF0000u, 0xFF00FF00u, 0xFFFF7F00u };
+
+		LevelView_SetModuleTints(modules, colours, 3);
 	}
 
 	if (outline)
