@@ -34,6 +34,22 @@ void OI_NotOnLinuxYet(const char *what)
 	}
 }
 
+// A path as the game's own file calls take it: the backslashes turned to slashes and each name spelled as the disk has it, whatever capitals the editor wrote (Windows does not mind them, Linux does).
+// A name the game's finder refuses is refused here, the way its own calls refuse it (false, "access denied").
+static bool Spelled(const std::string &path, std::string *into)
+{
+	char spelled[4096];
+
+	if (!Posix_SpellPath(path.c_str(), spelled, sizeof spelled))
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return false;
+	}
+
+	*into = spelled;
+	return true;
+}
+
 // ---- REAL ----
 unsigned long long GetTickCount64()
 {
@@ -255,8 +271,19 @@ int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *s
 }
 
 // REAL: ReplaceFile puts the new file in the old one's place in one step (rename over it), the old one first kept as the backup when a backup is named
-BOOL ReplaceFileA(const char *replaced, const char *replacement, const char *backup, DWORD, void *, void *)
+BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const char *backupName, DWORD, void *, void *)
 {
+	std::string replacedSpelled, replacementSpelled, backupSpelled;
+
+	if (!Spelled(replacedName, &replacedSpelled) || !Spelled(replacementName, &replacementSpelled) || (backupName && *backupName && !Spelled(backupName, &backupSpelled)))
+	{
+		return FALSE;
+	}
+
+	const char *const replaced = replacedSpelled.c_str();
+	const char *const replacement = replacementSpelled.c_str();
+	const char *const backup = backupName && *backupName ? backupSpelled.c_str() : nullptr;
+
 	if (backup && *backup && rename(replaced, backup) != 0)
 	{
 		SetLastError(ERROR_UNABLE_TO_MOVE_REPLACEMENT);
@@ -305,7 +332,13 @@ BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD)
 	if (what == FileRenameInfo)
 	{
 		FILE_RENAME_INFO const *const rename = (FILE_RENAME_INFO *)info;
-		std::string const to = Utf8Of(rename->FileName, (int)(rename->FileNameLength / sizeof(wchar_t)));
+		std::string to;
+
+		if (!Spelled(Utf8Of(rename->FileName, (int)(rename->FileNameLength / sizeof(wchar_t))), &to))
+		{
+			return FALSE;
+		}
+
 		int const done = rename->ReplaceIfExists ? ::rename(path, to.c_str()) : (int)syscall(316 /* renameat2 */, AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
 
 		if (done != 0)
@@ -487,8 +520,15 @@ BOOL GetFileInformationByHandleEx(HANDLE file, FILE_INFO_BY_HANDLE_CLASS what, v
 	return FALSE;
 }
 
-static BOOL CopyTheFile(const std::string &from, const std::string &to, BOOL failIfExists)
+static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, BOOL failIfExists)
 {
+	std::string from, to;
+
+	if (!Spelled(fromName, &from) || !Spelled(toName, &to))
+	{
+		return FALSE;
+	}
+
 	int const source = open(from.c_str(), O_RDONLY | O_CLOEXEC);
 
 	if (source < 0)
@@ -545,17 +585,23 @@ BOOL SetFileAttributesW(const wchar_t *, DWORD)
 
 BOOL RemoveDirectoryA(const char *name)
 {
-	return rmdir(name) == 0 ? TRUE : FALSE;
+	std::string spelled;
+
+	return Spelled(name, &spelled) && rmdir(spelled.c_str()) == 0 ? TRUE : FALSE;
 }
 
 BOOL RemoveDirectoryW(const wchar_t *name)
 {
-	return rmdir(Utf8Of(name).c_str()) == 0 ? TRUE : FALSE;
+	std::string spelled;
+
+	return Spelled(Utf8Of(name), &spelled) && rmdir(spelled.c_str()) == 0 ? TRUE : FALSE;
 }
 
 BOOL SetCurrentDirectoryA(const char *name)
 {
-	return chdir(name) == 0 ? TRUE : FALSE;
+	std::string spelled;
+
+	return Spelled(name, &spelled) && chdir(spelled.c_str()) == 0 ? TRUE : FALSE;
 }
 
 DWORD GetTempPathA(DWORD room, char *into)
