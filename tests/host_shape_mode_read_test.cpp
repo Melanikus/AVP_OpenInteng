@@ -660,7 +660,7 @@ static std::string FirstWords(std::string const &words)
 
 static void LevelCases(std::vector<char> const &original, PieceShape const &shape, OpenLevelFile *open, uint8_t const *id)
 {
-	auto const sub = [](PieceShape const &s, char const *name, size_t k = 0) -> WalkedChunk const *
+	auto const sub = [](PieceShape const &s, char const *name, size_t k = 0) -> const WalkedChunk *
 	{
 		return k < s.subInside.size() ? Named(s.subInside[k], name) : nullptr;
 	};

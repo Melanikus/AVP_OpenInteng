@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "fast_files.h"
+#include "make_junction.h"   // a junction made without a shell (no command line, a buffer of a fixed size)
 
 using namespace host;
 
@@ -87,7 +88,8 @@ static std::vector<uint8_t> Rim(std::string const &words)
 	return std::vector<uint8_t>(text.begin(), text.end());
 }
 
-static void WriteFile(std::string const &path, std::vector<uint8_t> const &bytes)
+// The test's own file helpers (named apart from Windows' ReadFile and WriteFile, which take a handle: a reader of this file never takes one for the other)
+static void PutTestFile(std::string const &path, std::vector<uint8_t> const &bytes)
 {
 	std::filesystem::create_directories(std::filesystem::path(path).parent_path());
 	FILE *file = fopen(path.c_str(), "wb");
@@ -99,7 +101,7 @@ static void WriteFile(std::string const &path, std::vector<uint8_t> const &bytes
 	}
 }
 
-static std::vector<uint8_t> ReadFile(std::string const &path)
+static std::vector<uint8_t> BytesOfFile(std::string const &path)
 {
 	std::vector<uint8_t> bytes;
 	FILE *file = fopen(path.c_str(), "rb");
@@ -117,6 +119,24 @@ static std::vector<uint8_t> ReadFile(std::string const &path)
 	}
 
 	return bytes;
+}
+
+// The temporary folder as Windows gives it (GetTempPathA: TMP, then TEMP, then the user's own folder), with no backslash at its end: the same folder, in the same
+// letters, as Fast Files' own TempRoot (fast_files.cpp: GetTempPathW, made narrow in the computer's code page), which makes its look copies there. The test's
+// folder of copies is made there too. "." when Windows gives none. (Changed 2026-12-19: the test read the TEMP variable itself, which is not the folder Windows
+// gives when TMP is set, and which reached the junction's command line below.)
+static std::string TempFolder()
+{
+	char temp[MAX_PATH + 2] = "";
+	DWORD const length = GetTempPathA(MAX_PATH, temp);
+	std::string folder = length > 0 && length < MAX_PATH ? std::string(temp) : std::string(".");
+
+	while (folder.size() > 1 && (folder.back() == '\\' || folder.back() == '/'))
+	{
+		folder.pop_back();
+	}
+
+	return folder;
 }
 
 static bool Exists(std::string const &path)
@@ -153,7 +173,7 @@ static FastFileEnv TestEnv(uint64_t *free)
 
 	env.decode = [](std::string const &path, bool) {
 		FastFileLook look;
-		std::vector<uint8_t> const bytes = ReadFile(path);
+		std::vector<uint8_t> const bytes = BytesOfFile(path);
 
 		decoded.push_back(path);
 
@@ -323,7 +343,7 @@ int main()
 	}
 
 	// PART 3 AND 4: A FOLDER OF COPIES
-	std::string const root = std::string(getenv("TEMP") ? getenv("TEMP") : ".") + "\\fast_files_test_" + std::to_string((unsigned long long)GetCurrentProcessId());
+	std::string const root = TempFolder() + "\\fast_files_test_" + std::to_string((unsigned long long)GetCurrentProcessId());
 	std::string const game = root + "\\game";
 
 	std::filesystem::remove_all(root);
@@ -370,8 +390,8 @@ int main()
 
 		Check(asked == 1 && r.usedLeft == 1, "one question asked, answered Use left");
 		Check(r.written == 4 && r.refused == 2 && !r.cancelled, "written 4 (a is the first pack's, b, c, d), refused 2 (the .. name left out of the pack, and broken: the reader doesn't take it): written " + std::to_string((unsigned long long)r.written) + ", refused " + std::to_string((unsigned long long)r.refused));
-		Check(ReadFile(game + "\\graphics\\Envrnmts\\Derelict\\a.RIM") == Rim("a"), "Use left: the first pack's picture is what is on the disk, byte for byte");
-		Check(ReadFile(game + "\\graphics\\d.RIM") == Rim("d") && Exists(game + "\\graphics\\c.RIM"), "the other pictures are there, byte for byte");
+		Check(BytesOfFile(game + "\\graphics\\Envrnmts\\Derelict\\a.RIM") == Rim("a"), "Use left: the first pack's picture is what is on the disk, byte for byte");
+		Check(BytesOfFile(game + "\\graphics\\d.RIM") == Rim("d") && Exists(game + "\\graphics\\c.RIM"), "the other pictures are there, byte for byte");
 		Check(!Exists(game + "\\graphics\\broken.RIM"), "the picture the reader refused is not there");
 		Check(Count(root, ".part") == 0 && Count(root, ".look") == 0, "no temp file is left");
 		Check(!Exists(root + "\\evil.RIM") && !Exists(game + "\\evil.RIM") && Count(root, "evil") == 0, "nothing was made outside graphics\\ for the '..' name");
@@ -394,15 +414,15 @@ int main()
 		RunAll(&run, { FastFileChoice::UseRight }, &asked);
 
 		Check(asked >= 1 && run.Report().usedRight == 1 && run.Report().backups == 1, "Use right: asked, one backup made");
-		Check(ReadFile(game + "\\graphics\\Envrnmts\\Derelict\\a.RIM") == Rim("a-from-b"), "Use right: the second pack's picture is in place");
-		Check(ReadFile(game + "\\graphics\\Envrnmts\\Derelict\\a.RIM.bak-20261218-120000") == Rim("a"), "Use right: the old file is kept as .bak-<stamp>, byte for byte");
+		Check(BytesOfFile(game + "\\graphics\\Envrnmts\\Derelict\\a.RIM") == Rim("a-from-b"), "Use right: the second pack's picture is in place");
+		Check(BytesOfFile(game + "\\graphics\\Envrnmts\\Derelict\\a.RIM.bak-20261218-120000") == Rim("a"), "Use right: the old file is kept as .bak-<stamp>, byte for byte");
 	}
 
 	// Rename: a loose file of other bytes, the pack's written beside it as _2
 	{
 		std::string const loose = game + "\\graphics\\c.RIM";
 
-		WriteFile(loose, Rim("community"));
+		PutTestFile(loose, Rim("community"));
 
 		FastFilePlan const next = FastFile_MakePlan(game, packs, FastFileWhat::AllMaps, {}, env);
 		FastFileRun run(next, packs, env, false);
@@ -412,11 +432,11 @@ int main()
 		RunAll(&run, { FastFileChoice::UseLeft, FastFileChoice::Rename }, &asked);
 
 		Check(run.Report().renamed == 1, "Rename: one picture written under a new name");
-		Check(ReadFile(game + "\\graphics\\c.RIM") == Rim("community") && ReadFile(game + "\\graphics\\c_2.RIM") == Rim("c"), "Rename: the loose file is as it was, the pack's is beside it as c_2.RIM");
+		Check(BytesOfFile(game + "\\graphics\\c.RIM") == Rim("community") && BytesOfFile(game + "\\graphics\\c_2.RIM") == Rim("c"), "Rename: the loose file is as it was, the pack's is beside it as c_2.RIM");
 
 		// Overwrite: one answer covers the conflicts after it
-		WriteFile(game + "\\graphics\\c.RIM", Rim("community"));
-		WriteFile(game + "\\graphics\\d.RIM", Rim("community-d"));
+		PutTestFile(game + "\\graphics\\c.RIM", Rim("community"));
+		PutTestFile(game + "\\graphics\\d.RIM", Rim("community-d"));
 
 		FastFilePlan const third = FastFile_MakePlan(game, packs, FastFileWhat::AllMaps, {}, env);
 		FastFileRun again(third, packs, env, false);
@@ -424,7 +444,7 @@ int main()
 		RunAll(&again, { FastFileChoice::Overwrite }, &asked);
 
 		Check(asked == 1, "Overwrite: asked once, though several pictures conflict: " + std::to_string((unsigned long long)asked));
-		Check(ReadFile(game + "\\graphics\\c.RIM") == Rim("c") && ReadFile(game + "\\graphics\\d.RIM") == Rim("d"), "Overwrite: the packs' pictures are in place");
+		Check(BytesOfFile(game + "\\graphics\\c.RIM") == Rim("c") && BytesOfFile(game + "\\graphics\\d.RIM") == Rim("d"), "Overwrite: the packs' pictures are in place");
 		Check(Exists(game + "\\graphics\\c.RIM.bak-20261218-120000") && Exists(game + "\\graphics\\d.RIM.bak-20261218-120000"), "Overwrite: each replaced file is kept as .bak");
 	}
 
@@ -432,8 +452,8 @@ int main()
 	{
 		std::filesystem::remove_all(game + "\\graphics");
 		std::filesystem::create_directories(game + "\\graphics");
-		WriteFile(game + "\\graphics\\c.RIM", Rim("community"));
-		WriteFile(game + "\\graphics\\Envrnmts\\Derelict\\b.RIM", Rim("community-b"));
+		PutTestFile(game + "\\graphics\\c.RIM", Rim("community"));
+		PutTestFile(game + "\\graphics\\Envrnmts\\Derelict\\b.RIM", Rim("community-b"));
 
 		FastFilePlan const next = FastFile_MakePlan(game, packs, FastFileWhat::AllMaps, {}, env);
 		FastFileRun run(next, packs, env, false);
@@ -442,7 +462,7 @@ int main()
 		RunAll(&run, { FastFileChoice::Cancel }, &asked);
 
 		Check(run.Report().cancelled && asked == 1, "Cancel: the run stops at the first question");
-		Check(ReadFile(game + "\\graphics\\c.RIM") == Rim("community") && Count(root, ".part") == 0 && Count(root, ".look") == 0, "Cancel: nothing changed, no temp file left");
+		Check(BytesOfFile(game + "\\graphics\\c.RIM") == Rim("community") && Count(root, ".part") == 0 && Count(root, ".look") == 0, "Cancel: nothing changed, no temp file left");
 	}
 
 	// the disk would be left short: every write refused
@@ -468,9 +488,7 @@ int main()
 		std::filesystem::create_directories(game + "\\graphics");
 		std::filesystem::create_directories(root + "\\outside");
 
-		std::string const command = "mklink /J \"" + game + "\\graphics\\Envrnmts\" \"" + root + "\\outside\" > NUL";
-
-		system(command.c_str());
+		Check(MakeJunction(game + "\\graphics\\Envrnmts", root + "\\outside"), "graphics\\Envrnmts is made a junction to a folder outside (MakeJunction)");
 
 		FastFilePlan const next = FastFile_MakePlan(game, packs, FastFileWhat::AllMaps, {}, env);
 		FastFileRun run(next, packs, env, false);
@@ -488,7 +506,7 @@ int main()
 	{
 		std::filesystem::remove_all(game + "\\graphics");
 		std::filesystem::create_directories(game + "\\graphics");
-		WriteFile(game + "\\graphics\\Loose\\here.RIM", Rim("loose"));
+		PutTestFile(game + "\\graphics\\Loose\\here.RIM", Rim("loose"));
 
 		FastFilePlan const level = FastFile_MakePlan(game, packs, FastFileWhat::ThisLevel, { "Envrnmts\\Derelict\\B.RIM", "d.rim", "Loose\\here.RIM", "Nowhere\\gone.RIM" }, env);
 
@@ -649,11 +667,11 @@ int main()
 	// game's folder by its own name only; the packs together are held to a total
 	{
 		std::string const gameB = root + "\\gameB";
-		std::string const temp = std::string(getenv("TEMP") ? getenv("TEMP") : ".");
+		std::string const temp = TempFolder();
 		std::string const lookFolder = temp + "\\AvPxFastFilesLook-" + std::to_string((unsigned long long)GetCurrentProcessId());
 
 		std::filesystem::create_directories(gameB + "\\graphics");
-		WriteFile(gameB + "\\graphics\\c.RIM", Rim("old-c"));
+		PutTestFile(gameB + "\\graphics\\c.RIM", Rim("old-c"));
 
 		std::vector<FastFilePack> two(1);
 		two[0].bytes = MakePack({ { "graphics\\c.RIM", Rim("new-c") } });
@@ -691,7 +709,7 @@ int main()
 		Check(looks == 2 && underTemp, "the conflict's two sides were decoded from copies in the temp folder: " + std::to_string((unsigned long long)looks));
 		Check(inGame == 0 && Count(gameB, ".look") == 0, "no look copy was ever made in the game's folder");
 		Check(!Exists(lookFolder), "the temp folder of look copies is gone when the answer is given");
-		Check(ReadFile(gameB + "\\graphics\\c.RIM") == Rim("old-c"), "Use left left the loose file as it was");
+		Check(BytesOfFile(gameB + "\\graphics\\c.RIM") == Rim("old-c"), "Use left left the loose file as it was");
 
 		// a failed move into place: the old file goes back, and the .bak is not counted
 		lockTheWrittenCopy = true;
@@ -706,7 +724,7 @@ int main()
 
 			Check(asked == 1 && r.refused == 1 && r.written == 0, "Use right with the new copy held open by something else: refused, nothing written");
 			Check(r.backups == 0, "the old file went back, so no .bak is counted: " + std::to_string((unsigned long long)r.backups));
-			Check(ReadFile(gameB + "\\graphics\\c.RIM") == Rim("old-c"), "the old file is back in its place");
+			Check(BytesOfFile(gameB + "\\graphics\\c.RIM") == Rim("old-c"), "the old file is back in its place");
 			Check(!r.refusals.empty() && r.refusals[0].find("couldn't be put in place") != std::string::npos && r.refusals[0].find("could not be put back") == std::string::npos,
 			      "the refusal says it couldn't be put in place, and (the old file being back) nothing more: " + (r.refusals.empty() ? std::string("(none)") : r.refusals[0]));
 		}
@@ -734,8 +752,8 @@ int main()
 		std::vector<uint8_t> const one = MakePack({ { "graphics\\a.RIM", Rim("aaaa") } });
 		std::vector<uint8_t> const two2 = MakePack({ { "graphics\\b.RIM", Rim("bbbb") } });
 
-		WriteFile(gameD + "\\fastfile\\TexA.FFL", one);
-		WriteFile(gameD + "\\fastfile\\TexB.FFL", two2);
+		PutTestFile(gameD + "\\fastfile\\TexA.FFL", one);
+		PutTestFile(gameD + "\\fastfile\\TexB.FFL", two2);
 
 		{
 			std::vector<FastFilePack> read;

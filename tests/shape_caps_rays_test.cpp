@@ -428,25 +428,25 @@ static std::vector<int32_t> ShapeNumbers(std::vector<char> const &image)
 
 		if (memcmp(image.data() + at, "REBSHAPE", 8) == 0)
 		{
-			for (size_t in = at + 12; in + 12 <= at + (size_t)size; )
+			for (size_t child = at + 12; child + 12 <= at + (size_t)size; )
 			{
 				int32_t inner;
-				memcpy(&inner, image.data() + in + 8, 4);
+				memcpy(&inner, image.data() + child + 8, 4);
 
-				if (inner < 12 || (size_t)inner > at + (size_t)size - in)
+				if (inner < 12 || (size_t)inner > at + (size_t)size - child)
 				{
 					break;
 				}
 
-				if (memcmp(image.data() + in, "SHPHEAD1", 8) == 0 && inner >= 12 + 24)
+				if (memcmp(image.data() + child, "SHPHEAD1", 8) == 0 && inner >= 12 + 24)
 				{
 					int32_t number;
-					memcpy(&number, image.data() + in + 12 + 20, 4);
+					memcpy(&number, image.data() + child + 12 + 20, 4);
 					numbers.push_back(number);
 					break;
 				}
 
-				in += (size_t)inner;
+				child += (size_t)inner;
 			}
 		}
 
