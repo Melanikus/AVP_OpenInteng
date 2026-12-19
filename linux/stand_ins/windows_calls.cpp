@@ -284,15 +284,26 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 	const char *const replacement = replacementSpelled.c_str();
 	const char *const backup = backupName && *backupName ? backupSpelled.c_str() : nullptr;
 
-	if (backup && *backup && rename(replaced, backup) != 0)
+	// What Windows' ReplaceFile does, and answers (put_in_place.h reads these numbers): the replaced file must be there, and so must the replacement; a failure before anything moved (1175) leaves both
+	// names as they were. With a backup, the replaced file first moves to it, and a failure of the second move (1177) leaves the old file under the backup's name and the new one under its own.
+	// Without a backup the one rename puts the new file over the old, whole or not at all, so its failure is a 1175.
+	struct stat there;
+
+	if (lstat(replaced, &there) != 0 || lstat(replacement, &there) != 0)
 	{
-		SetLastError(ERROR_UNABLE_TO_MOVE_REPLACEMENT);
+		SetLastError(ERROR_FILE_NOT_FOUND);
+		return FALSE;
+	}
+
+	if (backup && rename(replaced, backup) != 0)
+	{
+		SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
 		return FALSE;
 	}
 
 	if (rename(replacement, replaced) != 0)
 	{
-		SetLastError(errno == ENOENT ? ERROR_FILE_NOT_FOUND : ERROR_ACCESS_DENIED);
+		SetLastError(backup ? ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 : ERROR_UNABLE_TO_REMOVE_REPLACED);
 		return FALSE;
 	}
 
@@ -317,6 +328,16 @@ BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD)
 	}
 
 	path[length] = 0;
+
+	// The open file is the one asked about; its name is only found by /proc, and a name can be taken by another file between that and the call. So the call is made only when the name is still
+	// that very file (the same disk and file number, and no link: lstat does not follow one), and refused when it is not: never a delete or a rename of some other file.
+	struct stat byName, byHandle;
+
+	if (lstat(path, &byName) != 0 || fstat(descriptor, &byHandle) != 0 || S_ISLNK(byName.st_mode) || byName.st_dev != byHandle.st_dev || byName.st_ino != byHandle.st_ino)
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
 
 	if (what == FileDispositionInfo)
 	{
