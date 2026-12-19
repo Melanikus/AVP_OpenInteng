@@ -5,6 +5,8 @@
 
 #include <string.h>
 
+#include <algorithm>   // std::replace
+
 #include <windows.h>   // GetFullPathNameA, MAX_PATH, CompareStringA
 
 namespace host
@@ -21,10 +23,25 @@ namespace host
 		char const *const kInGameFolder = "the copy would be inside the game's folder, where a save never writes";
 		char const *const kOwnInGameFolder = "the folder for copies (Documents\\AVP_OpenInteng) is inside the game's folder, so nothing is saved there";
 
-		// A path as a whole path, with its slashes as '\' and no ".." or "." parts left: what Windows says it is. False when it can't be made
+#ifdef _WIN32
+		char const kSlash = '\\';   // the folder separator: Windows' own
+#else
+		char const kSlash = '/';    // Linux's (WholePath turns the editor's '\' into it first)
+#endif
+
+		// A path as a whole path, with its slashes as the system's ('\' on Windows, '/' on Linux) and no ".." or "." parts left: what the system says it is. False when it can't be made
 		// whole in MAX_PATH letters.
 		bool WholePath(char const *path, std::string *whole)
 		{
+#ifndef _WIN32
+			// On Linux a '\' in the editor's paths is a folder separator too, as the game's file layer reads it when the file is written (it
+			// spells '\' as '/'). Made whole without this, "Tools\AVP_OpenInteng" would be one name, and the game's folder (ending in '\') would
+			// never be found to hold a path that goes on with '/': the rule that nothing is written in the game's folder would be blind.
+			std::string slashed(path);
+
+			std::replace(slashed.begin(), slashed.end(), '\\', '/');
+			path = slashed.c_str();
+#endif
 			char full[MAX_PATH];
 			DWORD const length = GetFullPathNameA(path, MAX_PATH, full, nullptr);
 
@@ -43,7 +60,7 @@ namespace host
 			return a.size() == b.size() && CompareStringA(LOCALE_INVARIANT, NORM_IGNORECASE, a.c_str(), (int)a.size(), b.c_str(), (int)b.size()) == CSTR_EQUAL;
 		}
 
-		// Whether whole path inside lies inside folder (folder ends in one '\'): its first letters are the folder's, so the two never meet
+		// Whether whole path inside lies inside folder (folder ends in one separator): its first letters are the folder's, so the two never meet
 		// by only part of a name ("C:\game2\x" is not inside "C:\game\")
 		bool IsInside(std::string const &inside, std::string const &folder)
 		{
@@ -52,9 +69,9 @@ namespace host
 
 		std::string WithEndSlash(std::string folder)
 		{
-			if (folder.empty() || folder.back() != '\\')
+			if (folder.empty() || folder.back() != kSlash)
 			{
-				folder += '\\';
+				folder += kSlash;
 			}
 
 			return folder;
@@ -70,7 +87,7 @@ namespace host
 			return std::string();
 		}
 
-		std::string const base = WithEndSlash(documents) + "AVP_OpenInteng\\";
+		std::string const base = WithEndSlash(WithEndSlash(documents) + "AVP_OpenInteng");
 
 		// room after it for "edited\", the longest name (64 letters) and "-edited.rif"
 		return base.size() + 7 + kMostNameLetters + 11 < MAX_PATH ? base : std::string();
@@ -206,7 +223,7 @@ namespace host
 			return false;
 		}
 
-		std::string const folder = own + "edited\\";
+		std::string const folder = WithEndSlash(own + "edited");
 		std::string const path = folder + fileName;
 		std::string wholeFolder;
 		std::string wholePath;
