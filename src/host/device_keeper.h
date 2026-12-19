@@ -28,7 +28,7 @@
 // - Nothing is let go of unless it's held, and nothing is made while it's held, so neither is done twice.
 //
 // It talks to the device only through DeviceSeam, so a test can give it a pretend device. The editor gives it the game's own
-// (view_surface.cpp).
+// (view_surface_d3d.cpp).
 
 #pragma once
 
