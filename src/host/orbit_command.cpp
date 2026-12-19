@@ -12,6 +12,8 @@
 
 #include "camera_orbit.h"
 #include "editor_shared.h"   // theCamera
+#include "waypoint_mode.h"   // waypointMode's list (waypoint_model.h: WaypointRec)
+#include "special_objects_edit.h"   // SpecialObjects_Read: the level's placed sounds, generators and starts
 #include "level_objects.h"   // LevelObjects_Read
 #include "level_view.h"      // FlyCamera, LevelView_ObjectBox, LevelView_ModuleBox
 #include "move_rel_poly_edit.h"   // ObjectPlace_Get
@@ -31,6 +33,7 @@ namespace
 	size_t const kMostText = 256;
 	size_t const kMostName = 64;
 	double const kCornerSpots[4] = { 45.0, 135.0, 225.0, 315.0 };
+	double const kPointHalf = 300.0;   // an object with no shape is boxed this far (millimetres) each way round its place
 
 	struct Subject
 	{
@@ -162,6 +165,30 @@ namespace
 				double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
 				if (open && open->Level() && host::ObjectPlace_Get(open, open->Level(), one.id, place) == host::MoveRelPolyEditResult::Done &&
+					host::ShapeEdit_Read(open->Level(), open, one.id, &shape, nullptr, &why) != host::ShapeEditResult::Done)
+				{
+					// an object with no shape to read (a placed sound): a box of kPointHalf round its place, so the camera has a middle to go round (2026-12-19: the orbit rows of the sound modes)
+					bool fitsPoint = true;
+
+					for (int k = 0; k < 3; k++)
+					{
+						double const middle = (double)place[k] * (local_scale > 0.0 ? local_scale : 1.0);
+
+						fitsPoint = fitsPoint && fabs(middle) < 16777216.0;
+						out->mins[k] = fitsPoint ? (int32_t)floor(middle - kPointHalf) : 0;
+						out->maxs[k] = fitsPoint ? (int32_t)ceil(middle + kPointHalf) : 0;
+					}
+
+					if (fitsPoint)
+					{
+						out->what = "the object (no shape: a point, boxed 600 mm across)";
+						return true;
+					}
+
+					return false;
+				}
+
+				if (open && open->Level() && host::ObjectPlace_Get(open, open->Level(), one.id, place) == host::MoveRelPolyEditResult::Done &&
 					host::ShapeEdit_Read(open->Level(), open, one.id, &shape, nullptr, &why) == host::ShapeEditResult::Done)
 				{
 					int32_t const low[3] = { shape.extents.minX, shape.extents.minY, shape.extents.minZ };
@@ -211,6 +238,95 @@ namespace
 				out->what = "the light's marker";
 				out->light = (int32_t)(number - 1);
 				return true;
+			}
+		}
+
+		// "waypoint <n>" (2026-12-19: the orbit rows of the waypoint modes; a waypoint has no name): Waypoint mode's list, counted from 1, its box in the file's units times the level's scale (the same
+		// box HarnessLocate measures). Only on a screen that holds the list (Waypoint, Path); looked for after the others, as "light <n>" is
+		if (name.size() > 9 && name.size() <= 16 && name.compare(0, 9, "waypoint ") == 0 && name.find_first_not_of("0123456789", 9) == std::string::npos && name[9] != '0')
+		{
+			long const number = atol(name.c_str() + 9);
+			std::vector<host::WaypointRec> const &list = waypointMode.List();
+
+			if (number >= 1 && (size_t)number <= list.size())
+			{
+				host::WaypointRec const &wp = list[(size_t)number - 1];
+				double const scale = local_scale > 0.0 ? local_scale : 1.0;
+				bool fitsBox = true;
+
+				for (int k = 0; k < 3; k++)
+				{
+					double a = (double)wp.min[k] * scale, b = (double)wp.max[k] * scale;
+
+					if (a > b)
+					{
+						double const swap = a;
+
+						a = b;
+						b = swap;
+					}
+
+					fitsBox = fitsBox && fabs(a) < 16777216.0 && fabs(b) < 16777216.0;
+					out->mins[k] = fitsBox ? (int32_t)floor(a) : 0;
+					out->maxs[k] = fitsBox ? (int32_t)ceil(b) : 0;
+				}
+
+				if (fitsBox)
+				{
+					out->what = "the waypoint's box";
+					return true;
+				}
+			}
+		}
+
+		// "sound <n>" and the level's special objects by their names (2026-12-19: the orbit rows of the sound modes; a placed sound is not in the object list): the n-th sound in the file's order,
+		// counted from 1, or the special object (a sound, a generator, a start) of that name; a box of kPointHalf round its place in the game's units
+		{
+			OpenLevelFile *const open = LevelObjects_OpenForEdit();
+			std::vector<host::SpecialObject> specials;
+			bool const soundNumber = name.size() > 6 && name.size() <= 13 && name.compare(0, 6, "sound ") == 0 && name.find_first_not_of("0123456789", 6) == std::string::npos && name[6] != '0';
+
+			if (open && (soundNumber || !name.empty()) && host::SpecialObjects_Read(open, &specials) == host::SpecialResult::Done)
+			{
+				long const wanted = soundNumber ? atol(name.c_str() + 6) : 0;
+				host::SpecialObject const *found = nullptr;
+				long sounds = 0;
+
+				for (host::SpecialObject const &one : specials)
+				{
+					if (one.kind == host::SpecialKind::Sound && ++sounds == wanted && soundNumber)
+					{
+						found = &one;
+						break;
+					}
+
+					if (!soundNumber && one.name == name)
+					{
+						found = &one;
+						break;
+					}
+				}
+
+				if (found)
+				{
+					double const scale = local_scale > 0.0 ? local_scale : 1.0;
+					bool fitsPlace = true;
+
+					for (int k = 0; k < 3; k++)
+					{
+						double const middle = (double)found->place[k] * scale;
+
+						fitsPlace = fitsPlace && fabs(middle) < 16777216.0;
+						out->mins[k] = fitsPlace ? (int32_t)floor(middle - kPointHalf) : 0;
+						out->maxs[k] = fitsPlace ? (int32_t)ceil(middle + kPointHalf) : 0;
+					}
+
+					if (fitsPlace)
+					{
+						out->what = found->kind == host::SpecialKind::Sound ? "the sound (a point, boxed 600 mm across)" : "the special object (a point, boxed 600 mm across)";
+						return true;
+					}
+				}
 			}
 		}
 
@@ -273,6 +389,44 @@ bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t m
 
 	*what = subject.what;
 	return true;
+}
+
+std::string OrbitCommand_SomeNames(size_t most)
+{
+	std::string words;
+	std::vector<host::LevelObject> objects;
+	size_t shown = 0;
+
+	words += "objects: ";
+
+	if (LevelObjects_Read(&objects))
+	{
+		for (host::LevelObject const &one : objects)
+		{
+			if (shown < most && one.name && one.name[0] && strlen(one.name) <= 24 && Printable(one.name))
+			{
+				words += (shown ? ", " : "") + std::string(one.name);
+				shown++;
+			}
+		}
+	}
+
+	words += "; modules: ";
+	shown = 0;
+
+	for (int32_t m = 0, modules = LevelView_ModuleCount(); m < modules && shown < most; m++)
+	{
+		std::string moduleName;
+		int32_t world[3];
+
+		if (LevelView_ModuleSite(m, &moduleName, world) && !moduleName.empty() && moduleName.size() <= 24 && Printable(moduleName))
+		{
+			words += (shown ? ", " : "") + moduleName;
+			shown++;
+		}
+	}
+
+	return words;
 }
 
 bool OrbitCommand_MiddleSees(std::string const &name, int32_t viewWidth, int32_t viewHeight, std::string *words)
