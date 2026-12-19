@@ -14,3 +14,5 @@ src/host/shape_pane_gpu_gl.cpp   # the live shape panes, OpenGL side
 src/host/editor_gl.cpp   # the OpenGL helper the two share
 src/host/editor_sky_map_gl.cpp   # the renderer's editor hooks for the sky map, OpenGL side
 src/host/draw_chain_stand_in.cpp   # R_DrawScreenToChain on OpenGL: draws nothing (the panels are in the game's own frame)
+src/host/smk_encoder.cpp   # the Smacker film encoder's calls (the Windows build has it in videomake_static), over the encoder library built here as smackerenc
+src/host/video_make.cpp   # Video mode's cut, level and film put in place (the Windows build has it in videomake_static): plain sums and the game's file calls

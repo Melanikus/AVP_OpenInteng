@@ -204,6 +204,12 @@ inline int _wfopen_s(FILE **file, const wchar_t *name, const wchar_t *mode)
 	return *file ? 0 : 2;
 }
 
+// _isnan: Microsoft's "is this double not a number" (non-zero when it is), the C library's isnan (src/host/video_make.cpp asks it of a volume and a time)
+inline int _isnan(double value)
+{
+	return __builtin_isnan(value) ? 1 : 0;
+}
+
 // ---- 2. constants and types of the Windows calls ----
 #ifndef WC_NO_BEST_FIT_CHARS
 #define WC_NO_BEST_FIT_CHARS 0x00000400
