@@ -145,6 +145,11 @@ void EditorWindow_Show(HWND editorWindow)
 	ShowWindow(editorWindow, SW_SHOWNORMAL);
 }
 
+bool EditorWindow_IsShown(HWND editorWindow)
+{
+	return IsWindowVisible(editorWindow) != FALSE;
+}
+
 void EditorWindow_Close(HWND editorWindow)
 {
 	DestroyWindow(editorWindow);

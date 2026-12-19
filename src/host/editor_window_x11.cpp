@@ -82,6 +82,7 @@ namespace
 	{
 		EditorWindowHandler handler = nullptr;
 		bool open = false;
+		bool shown = false;                           // opened on the screen (a hidden run's window never is)
 		int width = 0, height = 0;                    // the window's inside
 		int viewX = 0, viewY = 0, viewWidth = 1, viewHeight = 1;   // the view's box in it
 		bool pointerKnown = false;
@@ -350,6 +351,7 @@ bool EditorWindow_Open(EditorWindowHandler handler, EditorWindowStart const &sta
 	state = State();
 	state.handler = handler;
 	state.open = true;
+	state.shown = !start.hidden;
 	state.width = width;
 	state.height = height;
 	*editorWindow = kEditorHandle;
@@ -360,6 +362,11 @@ bool EditorWindow_Open(EditorWindowHandler handler, EditorWindowStart const &sta
 void EditorWindow_Show(HWND)
 {
 	// X11Window_Open showed it already, unless the run is hidden
+}
+
+bool EditorWindow_IsShown(HWND)
+{
+	return state.open && state.shown;
 }
 
 void EditorWindow_Close(HWND)

@@ -20237,7 +20237,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			harnessPictureHeldSince = 0;
 			ScreenPictureReport harnessScreen = { false, false, 0.0, 0.0 };
 
-			bool const harnessHidden = !IsWindowVisible(editorWindow);
+			bool const harnessHidden = !EditorWindow_IsShown(editorWindow);
 
 			if (harnessPathsMade && !harnessHidden)
 			{
@@ -20784,7 +20784,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		// keeps the self-check exactly as it is. (Modified 2026-11-14 by Melanikus (Dietrich), F3, at Apone's ask.)
 		if (lastFrame)
 		{
-			screenHidden = !IsWindowVisible(editorWindow);
+			screenHidden = !EditorWindow_IsShown(editorWindow);
 		}
 
 		if (lastFrame && !screenHidden)
@@ -20814,13 +20814,21 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	if (pictureAfter)
 	{
+		// The back buffer's size: Direct3D's own, or on OpenGL the window's frame, which is what OpenGL draws into (the window's inside as last drawn)
+#ifdef _WIN32
+		unsigned int const backBufferWidth = d3d.d3dpp.BackBufferWidth;
+		unsigned int const backBufferHeight = d3d.d3dpp.BackBufferHeight;
+#else
+		unsigned int const backBufferWidth = (unsigned int)drawnWindowWidth;
+		unsigned int const backBufferHeight = (unsigned int)drawnWindowHeight;
+#endif
 		int const dialogs = NobodyWatching_DialogsRefused();
 		printf("AVP_OpenInteng: %ld frames of %s; the last one %s; the window %s; %d dialogs refused%s%s\n", frames, levelName,
 			pictureSaved ? "is first-picture.png" : "COULD NOT BE SAVED", tookTheKeyboard ? "TOOK THE KEYBOARD" : "never took the keyboard",
 			dialogs, dialogs ? ", the last titled " : "", dialogs ? NobodyWatching_LastDialogTitle() : "");
 		printf("AVP_OpenInteng: the last frame was drawn in a window %d by %d, with the view's box %d by %d at %d,%d and the device's back buffer "
 			"%u by %u; %ld frames waited for the device\n", drawnWindowWidth, drawnWindowHeight, drawnView.width, drawnView.height, drawnView.x,
-			drawnView.y, d3d.d3dpp.BackBufferWidth, d3d.d3dpp.BackBufferHeight, framesWaited);
+			drawnView.y, backBufferWidth, backBufferHeight, framesWaited);
 		if (screenHidden)
 		{
 			printf("AVP_OpenInteng: screen: not taken, the window is hidden\n");
