@@ -18,6 +18,9 @@
 //   3. PITCH   look down until the subject's centre is straight ahead up and down
 //   4. CENTRE  [ down to the slowest speed, then left/right and up/down a step at a time until the centre is within half a step of the middle of the view
 //   5. SHOT    every key let go; the next frame drawn is the stop's shot
+// FAST FRAMES. Level, travel and pitch go in fast frames (the camera counts kKeyOrbitFastSeconds for each: three times a -keys frame's way and turn) while the phase
+// is farther off than half a fast frame's step; the last of it, the centring and the shot go in -keys frames, for the finest place and angle. So a stop takes about
+// 30 frames, and 8 stops fit in a minute on a machine that draws 10 frames a second. The editor counts the frame's time from KeyOrbitDo::fast.
 // A key's effect is seen one frame later (the editor reads a key at the next frame's message pump), so each frame's choice is made from where the camera is now.
 // Which way each turn key turns the numbers is learned from the first frame it is held (a wrong guess costs a frame), so nothing here depends on a sign convention.
 //
@@ -39,6 +42,8 @@ namespace host
 	int const kKeyOrbitMostFrames = kKeyScriptOrbitFrames;   // the most frames one orbit step may take: then it ends where it is, and says so
 	int const kKeyOrbitMostPhaseFrames = 240;  // the most frames one phase of one stop may take: then the next phase starts, and the stop's line says so
 	int const kKeyOrbitMostStops = 36;         // a step of 10 degrees: 36 stops
+	double const kKeyOrbitFastSeconds = 0.1;   // the camera's time for a frame while the orbit levels, travels and pitches: three -keys frames, the most the editor takes for one
+	                                           // (BeginTheFrameStep holds a frame to 0.1 s), so a stop takes about 30 frames; the centring counts 1/30 s, for the finest step
 	int const kKeyOrbitMostSpeed = 60;         // the fastest speed it presses ] up to (inteng's units: 3 a press; 60 is about 9.8 m a second)
 
 	// The camera's keys the orbit holds
@@ -71,7 +76,8 @@ namespace host
 		int32_t right[3];
 		int32_t down[3];
 		bool axes;             // false: no axes (no level drawn yet): no move key is held
-		double stepMm;         // how far a move key carries the camera in one frame at the speed now
+		double stepMm;         // how far a move key carries the camera in one frame at the speed now (a -keys frame, 1/30 s)
+		double fastStepMm;     // and in a fast frame (kKeyOrbitFastSeconds)
 		int speed;             // the speed now, inteng's units
 		int speedLeast;        // the slowest speed ([ goes no lower)
 	};
@@ -83,6 +89,7 @@ namespace host
 		int speedPress;        // +1: press ] once; -1: press [ once; 0: neither
 		bool shot;             // ask for a shot: the next frame drawn is saved (every key is let go this frame)
 		bool done;             // the orbit has ended
+		bool fast;             // the next frame counts kKeyOrbitFastSeconds for the camera (else a -keys frame)
 		std::string said;      // a line for the output, or empty
 	};
 
@@ -108,8 +115,8 @@ namespace host
 		int turnWay = 1;
 		int lookWay = 1;
 		int rollWay = 1;
-		// and how far one frame of each turns (4096ths; the editor's turn keys go about 14 to 19 a frame in a -keys run), learned the same way
-		int turnStep = 16, lookStep = 16, rollStep = 16;
+		// and how far one frame of each turns (4096ths: turn, look, roll; [0] a -keys frame, about 23, [1] a fast frame, about 68), learned the same way
+		int steps[2][3] = { { 16, 16, 16 }, { 48, 48, 48 } };
 		KeyOrbitDo last = {};            // last frame's choice (its keys acted on this frame's camera)
 		int lastTurn = 0, lastLook = 0, lastRoll = 0;
 		int32_t lastPlace[3] = {};

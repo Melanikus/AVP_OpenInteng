@@ -470,6 +470,7 @@ static int CameraSpeedHeld(UINT saved)
 // machine and its frame rate, so the same keys move the camera the same distance on every system (the pictures taken along the way are
 // compared pixel by pixel, Windows against Linux)
 static double const kKeyScriptFrameSeconds = 1.0 / 30.0;
+static double keyScriptFrameSeconds = kKeyScriptFrameSeconds;   // the next frame's: an orbit step's travel counts each frame as host::kKeyOrbitFastSeconds
 static bool keyScriptGiven = false;
 
 // Called once at the top of each frame, before the camera moves: works the frame's step out from the time since the last (at most 0.1 s, as inteng)
@@ -484,7 +485,7 @@ static void BeginTheFrameStep()
 
 	if (keyScriptGiven)
 	{
-		seconds = kKeyScriptFrameSeconds;   // frame-locked (above)
+		seconds = keyScriptFrameSeconds;   // frame-locked (above)
 	}
 
 	stepClock = now;
@@ -681,6 +682,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	seen.roll = theCamera->roll;
 	seen.axes = LevelView_CameraAxes(seen.forward, seen.right, seen.down);
 	seen.stepMm = (double)speedUnits * 16384.0 / 100.0 * kKeyScriptFrameSeconds;   // BeginTheFrameStep's step at this speed, for a -keys frame
+	seen.fastStepMm = (double)speedUnits * 16384.0 / 100.0 * host::kKeyOrbitFastSeconds;   // and for a fast one
 	seen.speed = speedUnits;
 	seen.speedLeast = kSpeedLeast;
 
@@ -714,6 +716,22 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	int const phaseWas = keyOrbit.phase;
 
 	host::KeyOrbit_Frame(&keyOrbit, seen, &todo);
+
+	keyScriptFrameSeconds = todo.fast && !todo.done ? host::kKeyOrbitFastSeconds : kKeyScriptFrameSeconds;
+
+	// frames whose keys moved nothing (a screen that takes those keys for something else): which keys, so the reason can be found
+	if (keyOrbit.still > 0)
+	{
+		std::string held;
+
+		for (size_t k = 0; k < (size_t)host::KeyOrbitKey::Count; k++)
+		{
+			held += keyOrbitHeld[k] ? " " + std::to_string(KeyOfTheOrbit(k)) : std::string();
+		}
+
+		printf("AVP_OpenInteng: keys: orbit %s: frame %d: the keys held (%s) moved nothing: camera %d %d %d turn %d look %d roll %d, speed %d\n", keyOrbit.name.c_str(),
+			keyOrbit.frames, held.empty() ? "none" : held.c_str() + 1, seen.place[0], seen.place[1], seen.place[2], seen.turn, seen.look, seen.roll, seen.speed);
+	}
 
 	// each phase's start, with the camera then: the orbit's way can be followed in the output
 	if (keyOrbit.phase != phaseWas && keyOrbit.phase < 4)

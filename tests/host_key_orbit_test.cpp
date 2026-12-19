@@ -1,6 +1,6 @@
 // The test for -keys' orbit (key_orbit.h): on a camera that moves as the editor's does when its keys are held (a frame late, a step a frame along its
-// own axes, the turn keys a few 4096ths a frame), the orbit drives the camera to every stop round a box and asks a shot there with the box's centre
-// within half a step of the middle of the view. And the orbit step's words are read as written, or refused. Written 2026-12-19 for AVP_OpenInteng.
+// own axes, the turn keys a few 4096ths a frame, three times that in a fast frame), the orbit drives the camera to every stop round a box and asks a shot
+// there, from a -keys frame, with the box's centre within half a step of the middle of the view. And the orbit step's words are read as written, or refused. Written 2026-12-19 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
@@ -32,7 +32,8 @@ namespace
 {
 	double const kPi = 3.14159265358979323846;
 
-	// A camera moved as the editor moves its own: turn keys turn ~16 a frame, a move key carries it a step along its axes, ] and [ change the speed by 3
+	// A camera moved as the editor moves its own: turn keys turn ~16 a frame, a move key carries it a step along its axes, ] and [ change the speed by 3;
+	// a fast frame (KeyOrbitDo::fast) counts three -keys frames' time, so its turns and steps are three times as far
 	struct Camera
 	{
 		double place[3];
@@ -76,6 +77,7 @@ namespace
 		Axes(c, seen.forward, seen.right, seen.down);
 		seen.axes = true;
 		seen.stepMm = StepOf(c.speed);
+		seen.fastStepMm = StepOf(c.speed) * 3.0;
 		seen.speed = c.speed;
 		seen.speedLeast = 3;
 		return seen;
@@ -93,9 +95,10 @@ namespace
 
 		Axes(*c, forward, right, down);   // the axes as drawn last: before this frame's turn
 
-		int const t = (Held(d, KeyOrbitKey::TurnLeft) ? 1 : 0) - (Held(d, KeyOrbitKey::TurnRight) ? 1 : 0);
-		int const l = (Held(d, KeyOrbitKey::LookDown) ? 1 : 0) - (Held(d, KeyOrbitKey::LookUp) ? 1 : 0);
-		int const r = (Held(d, KeyOrbitKey::RollLeft) ? 1 : 0) - (Held(d, KeyOrbitKey::RollRight) ? 1 : 0);
+		int const times = d.fast ? 3 : 1;
+		int const t = (Held(d, KeyOrbitKey::TurnLeft) ? times : 0) - (Held(d, KeyOrbitKey::TurnRight) ? times : 0);
+		int const l = (Held(d, KeyOrbitKey::LookDown) ? times : 0) - (Held(d, KeyOrbitKey::LookUp) ? times : 0);
+		int const r = (Held(d, KeyOrbitKey::RollLeft) ? times : 0) - (Held(d, KeyOrbitKey::RollRight) ? times : 0);
 
 		c->turn = ((c->turn + t * c->turnStep) % 4096 + 4096) % 4096;
 		c->look += l * 16;
@@ -108,7 +111,7 @@ namespace
 			c->roll = 0;
 		}
 
-		double const step = StepOf(c->speed);
+		double const step = StepOf(c->speed) * times;
 		double const f = ((Held(d, KeyOrbitKey::Forward) ? 1 : 0) - (Held(d, KeyOrbitKey::Back) ? 1 : 0)) * step;
 		double const s = ((Held(d, KeyOrbitKey::Right) ? 1 : 0) - (Held(d, KeyOrbitKey::Left) ? 1 : 0)) * step;
 		double const w = ((Held(d, KeyOrbitKey::Down) ? 1 : 0) - (Held(d, KeyOrbitKey::Up) ? 1 : 0)) * step;
@@ -128,6 +131,8 @@ namespace
 		int worstAcross = 0;   // the centre's farthest off the middle at a shot, in millimetres across and up/down, over the half step allowed
 		bool done = false;
 		int frames = 0;
+		int fastFrames = 0;           // frames the orbit asked to count as fast
+		bool fastShot = false;        // a shot asked in a fast frame (never: a shot's frame is a -keys frame on every build)
 		std::vector<double> rounds;   // each shot's degrees round the centre, as the camera stands
 		std::vector<std::string> said;
 	};
@@ -153,6 +158,9 @@ namespace
 			KeyOrbitSeen const seen = Seen(camera);
 
 			KeyOrbit_Frame(&orbit, seen, &d);
+
+			run.fastFrames += d.fast ? 1 : 0;
+			run.fastShot = run.fastShot || (d.shot && d.fast);
 
 			if (!d.said.empty())
 			{
@@ -213,7 +221,8 @@ int main()
 	Check(run.done && run.shots == 8, "the orbit ends with 8 shots round the box (" + std::to_string(run.shots) + " shots, " + std::to_string(run.frames) + " frames)");
 	Check(run.worstAcross <= 1, "at every shot no key is held and the box's centre is within half a step of the middle (worst " + std::to_string(run.worstAcross) + " mm over)");
 	Check(GoesRound(run.rounds, 45.0), "the shots go round 45 degrees at a time");
-	Check(run.frames < 1100, "it takes under 1100 frames (" + std::to_string(run.frames) + ")");
+	Check(run.frames < 400 && run.fastFrames > run.frames / 4 && !run.fastShot, "it takes under 400 frames, the way mostly in fast frames, no shot from one (" + std::to_string(run.frames) + " frames, " +
+		std::to_string(run.fastFrames) + " fast)");
 	Check(run.said.size() == 8 && run.said[0].find("stop 1 of 8") != std::string::npos && run.said[0].find("ran out") == std::string::npos,
 		"each stop says its line, none ran out of frames (" + (run.said.empty() ? std::string("none") : run.said[0]) + ")");
 
@@ -238,7 +247,7 @@ int main()
 
 	Run const farRun = Drive(far, mins, maxs);
 
-	Check(farRun.done && farRun.shots == 8 && farRun.worstAcross <= 1 && farRun.frames < 1400, "from 40 metres away it gets there faster and goes round (" + std::to_string(farRun.frames) + " frames)");
+	Check(farRun.done && farRun.shots == 8 && farRun.worstAcross <= 1 && GoesRound(farRun.rounds, 45.0) && farRun.frames < 600, "from 40 metres away it gets there faster and goes round (" + std::to_string(farRun.frames) + " frames)");
 
 	// the step's words
 	std::vector<KeyStep> steps;

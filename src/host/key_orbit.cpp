@@ -42,8 +42,8 @@ namespace host
 		}
 
 		// The move keys toward a place: along each of the camera's own axes, the key for that way while the place is more than half a step off along it (one step
-		// then lands within half a step). True when it is within half a step along all three.
-		bool MoveToward(KeyOrbitSeen const &seen, double const target[3], KeyOrbitDo *out)
+		// then lands within half a step; stepMm: what a move key carries the camera in the next frame). True when it is within half a step along all three.
+		bool MoveToward(KeyOrbitSeen const &seen, double const target[3], double stepMm, KeyOrbitDo *out)
 		{
 			if (!seen.axes)
 			{
@@ -54,7 +54,7 @@ namespace host
 			double const along[3] = { Along(off, seen.forward), Along(off, seen.right), Along(off, seen.down) };
 			KeyOrbitKey const more[3] = { KeyOrbitKey::Forward, KeyOrbitKey::Right, KeyOrbitKey::Down };
 			KeyOrbitKey const less[3] = { KeyOrbitKey::Back, KeyOrbitKey::Left, KeyOrbitKey::Up };
-			double const half = seen.stepMm / 2.0;
+			double const half = stepMm / 2.0;
 			bool there = true;
 
 			for (int k = 0; k < 3; k++)
@@ -95,16 +95,16 @@ namespace host
 		}
 
 		// ] or [ toward a speed that covers the way left in about kFramesForTheWay frames, never below the speed the orbit began at nor above kKeyOrbitMostSpeed
-		void SpeedFor(KeyOrbit const &orbit, KeyOrbitSeen const &seen, double const target[3], KeyOrbitDo *out)
+		void SpeedFor(KeyOrbit const &orbit, KeyOrbitSeen const &seen, double const target[3], double stepMm, KeyOrbitDo *out)
 		{
-			if (orbit.speedDead || seen.speed <= 0 || seen.stepMm <= 0.0)
+			if (orbit.speedDead || seen.speed <= 0 || stepMm <= 0.0)
 			{
 				return;
 			}
 
 			double const off[3] = { target[0] - seen.place[0], target[1] - seen.place[1], target[2] - seen.place[2] };
 			double const way = sqrt(off[0] * off[0] + off[1] * off[1] + off[2] * off[2]);
-			double const perUnit = seen.stepMm / seen.speed;   // millimetres a frame for each unit of speed
+			double const perUnit = stepMm / seen.speed;   // millimetres a frame for each unit of speed
 			int want = (int)ceil(way / (kFramesForTheWay * perUnit) / 3.0) * 3;
 
 			want = want < orbit.startSpeed ? orbit.startSpeed : (want > kKeyOrbitMostSpeed ? kKeyOrbitMostSpeed : want);
@@ -127,10 +127,11 @@ namespace host
 			return (int)floor(atan2(dy, sqrt(dx * dx + dz * dz)) * kUnitsPerRadian + 0.5);
 		}
 
-		// What last frame's keys did to the angles: which way each turns, and how far a frame
-		void Learn(KeyOrbit *orbit, KeyOrbitSeen const &seen, int steps[3])
+		// What last frame's keys did to the angles: which way each turns, and how far a frame of its kind (a -keys frame or a fast one)
+		void Learn(KeyOrbit *orbit, KeyOrbitSeen const &seen)
 		{
 			KeyOrbitDo const &was = orbit->last;
+			int *const learned = orbit->steps[was.fast ? 1 : 0];
 			int const turned = Wrapped(seen.turn - orbit->lastTurn);
 			int const looked = seen.look - orbit->lastLook;
 			int const rolled = Wrapped(seen.roll - orbit->lastRoll);
@@ -141,19 +142,19 @@ namespace host
 			if (orbit->started && turnKey && turned != 0)
 			{
 				orbit->turnWay = (turned > 0) == was.hold[(size_t)KeyOrbitKey::TurnLeft] ? 1 : -1;
-				orbit->turnStep = turned < 0 ? -turned : turned;
+				learned[0] = turned < 0 ? -turned : turned;
 			}
 
 			if (orbit->started && lookKey && looked != 0)
 			{
 				orbit->lookWay = (looked > 0) == was.hold[(size_t)KeyOrbitKey::LookDown] ? 1 : -1;
-				orbit->lookStep = looked < 0 ? -looked : looked;
+				learned[1] = looked < 0 ? -looked : looked;
 			}
 
 			if (orbit->started && rollKey && rolled != 0)
 			{
 				orbit->rollWay = (rolled > 0) == was.hold[(size_t)KeyOrbitKey::RollLeft] ? 1 : -1;
-				orbit->rollStep = rolled < 0 ? -rolled : rolled;
+				learned[2] = rolled < 0 ? -rolled : rolled;
 			}
 
 			bool anyKey = false;
@@ -172,10 +173,42 @@ namespace host
 			{
 				orbit->speedDead = true;
 			}
+		}
 
-			steps[0] = orbit->turnStep;
-			steps[1] = orbit->lookStep;
-			steps[2] = orbit->rollStep;
+		// The keys of the level, travel or pitch phase toward this stop, at one kind of frame: `steps` what a frame of each angle key turns (turn, look, roll), `stepMm`
+		// what a move key carries the camera. True when the phase is reached as finely as that kind of frame goes.
+		bool PhaseKeys(KeyOrbit const &orbit, KeyOrbitSeen const &seen, OrbitCamera const &stop, double const place[3], int const steps[3], double stepMm, KeyOrbitDo *out)
+		{
+			if (orbit.phase == 0)
+			{
+				// LEVEL, the moves and the speed already under way (the keypad's * is held by the caller); where * does not level the view, the look keys, then the
+				// roll keys (never both at once: rolling while looking down turns the view too)
+				bool level = seen.look <= Near(steps[1]) && seen.look >= -Near(steps[1]);
+				bool upright = Wrapped(seen.roll) <= Near(steps[2]) && Wrapped(seen.roll) >= -Near(steps[2]);
+
+				if (!(level && upright) && orbit.levelDead)
+				{
+					level = AngleToward(-seen.look, Near(steps[1]), orbit.lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
+					upright = level && AngleToward(Wrapped(-seen.roll), Near(steps[2]), orbit.rollWay, KeyOrbitKey::RollLeft, KeyOrbitKey::RollRight, out);
+				}
+
+				MoveToward(seen, place, stepMm, out);
+				SpeedFor(orbit, seen, place, stepMm, out);
+				return level && upright;
+			}
+
+			if (orbit.phase == 1)
+			{
+				// TRAVEL: turned to the stop's way round, and there
+				bool const turned = AngleToward(Wrapped(stop.turn - seen.turn), Near(steps[0]), orbit.turnWay, KeyOrbitKey::TurnLeft, KeyOrbitKey::TurnRight, out);
+				bool const there = MoveToward(seen, place, stepMm, out);
+
+				SpeedFor(orbit, seen, place, stepMm, out);
+				return turned && there;
+			}
+
+			// PITCH: the centre straight ahead up and down
+			return AngleToward(LookAtTheCentre(orbit, seen) - seen.look, Near(steps[1]), orbit.lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
 		}
 
 		std::string CameraWords(KeyOrbitSeen const &seen)
@@ -242,9 +275,7 @@ namespace host
 	{
 		*out = KeyOrbitDo();
 
-		int steps[3];
-
-		Learn(orbit, seen, steps);
+		Learn(orbit, seen);
 
 		int const count = (int)orbit->stops.size();
 
@@ -292,64 +323,52 @@ namespace host
 				orbit->still = 0;
 			}
 
-			if (!out->done && orbit->phase == 0)
+			if (!out->done && orbit->phase <= 2)
 			{
-				// LEVEL, the moves and the speed already under way: the keypad's * (one frame levels the view and takes any roll off); when it does not level
-				// it here, the look keys, then the roll keys (never both at once: rolling while looking down turns the view too)
-				bool const flat = seen.look <= Near(steps[1]) && seen.look >= -Near(steps[1]);
-				bool const unrolled = Wrapped(seen.roll) <= Near(steps[2]) && Wrapped(seen.roll) >= -Near(steps[2]);
-				bool level = flat;
-				bool upright = unrolled;
+				// LEVEL, TRAVEL, PITCH (PhaseKeys). In fast frames while the phase is farther off than a fast frame goes finely; the last of it in -keys frames
+				int const *const slow = orbit->steps[0];
+				bool pressLevel = false;
 
-				if (!(flat && unrolled) && !orbit->levelDead)
+				if (orbit->phase == 0)
 				{
-					if (orbit->levelPresses >= 2)
+					// the keypad's * (one frame levels the view and takes any roll off), at most twice a stop: when it does not level the view, PhaseKeys' look and roll keys do
+					bool const levelNow = seen.look <= Near(slow[1]) && seen.look >= -Near(slow[1]) && Wrapped(seen.roll) <= Near(slow[2]) && Wrapped(seen.roll) >= -Near(slow[2]);
+
+					if (!levelNow && !orbit->levelDead && orbit->levelPresses >= 2)
 					{
 						orbit->levelDead = true;
 					}
-					else
+					else if (!levelNow && !orbit->levelDead)
 					{
-						Hold(out, KeyOrbitKey::Level);
+						pressLevel = true;
 						orbit->levelPresses++;
 					}
 				}
 
-				if (!(flat && unrolled) && orbit->levelDead)
-				{
-					level = AngleToward(-seen.look, Near(steps[1]), orbit->lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
-					upright = level && AngleToward(Wrapped(-seen.roll), Near(steps[2]), orbit->rollWay, KeyOrbitKey::RollLeft, KeyOrbitKey::RollRight, out);
-				}
+				bool reached = seen.fastStepMm > 0.0 && PhaseKeys(*orbit, seen, stop, place, orbit->steps[1], seen.fastStepMm, out);
 
-				MoveToward(seen, place, out);
-				SpeedFor(*orbit, seen, place, out);
+				out->fast = seen.fastStepMm > 0.0 && !reached;
 
-				if ((level && upright) || late)
-				{
-					orbit->phase = 1;
-					orbit->phaseFrames = 0;
-				}
-			}
-			else if (!out->done && orbit->phase == 1)
-			{
-				// TRAVEL: turned to the stop's way round, and there
-				bool const turned = AngleToward(Wrapped(stop.turn - seen.turn), Near(steps[0]), orbit->turnWay, KeyOrbitKey::TurnLeft, KeyOrbitKey::TurnRight, out);
-				bool const there = MoveToward(seen, place, out);
-
-				SpeedFor(*orbit, seen, place, out);
-
-				if ((turned && there) || late)
-				{
-					orbit->phase = 2;
-					orbit->phaseFrames = 0;
-				}
-			}
-			else if (!out->done && orbit->phase == 2)
-			{
-				// PITCH: the centre straight ahead up and down
-				if (AngleToward(LookAtTheCentre(*orbit, seen) - seen.look, Near(steps[1]), orbit->lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out) || late)
+				if (!out->fast)
 				{
 					*out = KeyOrbitDo();
-					orbit->phase = 3;
+					reached = PhaseKeys(*orbit, seen, stop, place, slow, seen.stepMm, out);
+				}
+
+				if (pressLevel)
+				{
+					Hold(out, KeyOrbitKey::Level);
+					reached = false;
+				}
+
+				if (reached || late)
+				{
+					if (orbit->phase == 2)
+					{
+						*out = KeyOrbitDo();   // the centring starts from a still camera
+					}
+
+					orbit->phase++;
 					orbit->phaseFrames = 0;
 				}
 			}
