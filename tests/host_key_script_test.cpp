@@ -58,7 +58,10 @@ int main()
 	Check(KeyScript_Parse("click:640:360,rclick:0:0,dclick:10:20,drag:200:200:260:240*10", &steps, &why) && steps.size() == 4, "clicks and a drag read");
 	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::Click && steps[0].x1 == 640 && steps[0].y1 == 360 && steps[0].frames == 1, "click:640:360 is one frame at 640,360");
 	Check(steps.size() == 4 && steps[1].kind == KeyStepKind::RightClick && steps[2].kind == KeyStepKind::DoubleClick, "rclick and dclick are their kinds");
-	Check(steps.size() == 4 && steps[3].kind == KeyStepKind::Drag && steps[3].x2 == 260 && steps[3].y2 == 240 && steps[3].frames == 10, "the drag goes to 260,240 over 10 frames");
+	Check(steps.size() == 4 && steps[3].kind == KeyStepKind::Drag && steps[3].x2 == 260 && steps[3].y2 == 240 && steps[3].frames == 10 && !steps[3].right,
+		"the drag goes to 260,240 over 10 frames, with the left button");
+	Check(KeyScript_Parse("rdrag:600:300:700:300*20", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Drag && steps[0].right && steps[0].x1 == 600 &&
+		steps[0].x2 == 700 && steps[0].frames == 20, "rdrag is a drag with the right button, 600,300 to 700,300 over 20 frames");
 
 	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
 	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
@@ -83,6 +86,7 @@ int main()
 	Refused("hover:1:2", "a click is", "a verb that isn't one");
 	Refused("drag:1:2:3*5", "drag takes", "a drag with three numbers");
 	Refused("drag:1:2:3:4*0", "its frames", "a drag of 0 frames");
+	Refused("rdrag:1:2:3*5", "rdrag takes", "an rdrag with three numbers");
 	Refused("type:a!b", "type takes letters", "type: with a letter it can't type");
 	Refused("type:", "1 to 128", "type: with nothing");
 	Refused(std::string("type:" + std::string(129, 'a')).c_str(), "1 to 128", "type: past 128 letters");

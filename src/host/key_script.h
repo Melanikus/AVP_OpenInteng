@@ -8,6 +8,7 @@
 //   shift+KEY*N (ctrl+, alt+, joined: ctrl+shift+s)   the modifiers held with the key; a modifier alone is a key too (ctrl*5)
 //   click:X:Y  rclick:X:Y  dclick:X:Y                 a left, right or double click at the window's pixel X,Y, in one frame
 //   drag:X1:Y1:X2:Y2*N      the left button down at 1, moved in a straight line over N frames, up at 2
+//   rdrag:X1:Y1:X2:Y2*N     the same with the right button (the fly camera's mouse turn; Shape Mode's camera turns only so)
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
 //   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
 //   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3), UP degrees above its centre
@@ -61,6 +62,7 @@ namespace host
 		int frames = 1;           // Wait, Key, Drag: how many frames the step takes; Type: one a letter; Click, DoubleClick, Shot: as written below
 		int x1 = 0, y1 = 0;       // Click, RightClick, DoubleClick, Drag: the window's pixel
 		int x2 = 0, y2 = 0;       // Drag: where the button comes up
+		bool right = false;       // Drag: the right button (rdrag), else the left
 		std::string text;         // Type: the letters (a space already put for each _); Orbit: the subject's name (the same)
 		int up = 45;              // Orbit: degrees above the subject's centre
 		int around = 45;          // Orbit: degrees round from one stop to the next

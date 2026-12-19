@@ -209,7 +209,7 @@ namespace host
 				std::string const verb = word.substr(0, colon);
 				std::string const afterColon = word.substr(colon + 1);
 				std::string rest = afterColon;   // the numbers; for a drag, without its *N (Repeated reads one string and writes another: never the same one)
-				bool const drag = verb == "drag";
+				bool const drag = verb == "drag" || verb == "rdrag";
 
 				if (drag)
 				{
@@ -226,7 +226,7 @@ namespace host
 
 				if ((!drag && verb != "click" && verb != "rclick" && verb != "dclick") || parts.size() != wanted)
 				{
-					*why = drag ? "drag takes X1:Y1:X2:Y2 and *N" : "a click is click:X:Y, rclick:X:Y or dclick:X:Y";
+					*why = drag ? verb + " takes X1:Y1:X2:Y2 and *N" : "a click is click:X:Y, rclick:X:Y or dclick:X:Y";
 					return false;
 				}
 
@@ -245,6 +245,7 @@ namespace host
 				step->x2 = numbers[2];
 				step->y2 = numbers[3];
 				step->frames = drag ? frames : 1;
+				step->right = verb == "rdrag";
 				return true;
 			}
 
