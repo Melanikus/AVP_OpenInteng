@@ -787,6 +787,215 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	return false;
 }
 
+// ---- menu:TITLE>ITEM... (key_script.h): a menu of the editor's bar picked the way a mouse picks it ----
+// The bar is hidden until the pointer is at the top edge of the window (y < 3) or Control is held, and shows while the pointer stays in it (BarDecide, editor_panels.cpp),
+// so the step takes the title two frames: the pointer goes to the top edge over the title, and the next frame (the bar is shown by then) presses the title. Each item then takes
+// a frame: the open drop-down is read as it is that frame (the row's place from its box), and the row is pressed. Everything goes through the window's own mouse messages
+// (KeyScriptMouse), so the bar's own code is what is tested, on every system alike. A part the menu has not says which it has, lets go of the menu with Escape, and the step
+// presses nothing more.
+static bool keyMenuStopped = false;   // this step found nothing to press: the rest of its frames press nothing
+static int keyMenuRow = -1;           // the bar row (physical) and the title in it that the step opened
+static int keyMenuTitle = -1;
+
+// A menu's or an item's words as a script names them: lower case, the & mark and any shortcut text after a tab taken out
+static std::string KeyScriptMenuWords(char const *shown)
+{
+	std::string words;
+
+	for (char const *at = shown; at && *at && *at != '\t'; at++)
+	{
+		if (*at != '&')
+		{
+			words += (char)((*at >= 'A' && *at <= 'Z') ? *at - 'A' + 'a' : *at);
+		}
+	}
+
+	while (!words.empty() && words.back() == ' ')
+	{
+		words.pop_back();
+	}
+
+	return words;
+}
+
+// A place in the panels' own pixels (the bar's boxes) as the window's pixel a real mouse would be at: InThePanels backwards (the text scale, then the stretch of the
+// panels' picture over the window, which is none when the two sizes agree)
+static void KeyScriptPanelsToWindow(int32_t ownX, int32_t ownY, int *windowX, int *windowY)
+{
+	int64_t x = host::TextScale_ToWindow(ownX);
+	int64_t y = host::TextScale_ToWindow(ownY);
+	RECT inside = {};
+	int32_t panelsWidth = 0, panelsHeight = 0;
+
+	if (ViewSurface_PanelsSize(&panelsWidth, &panelsHeight) && panelsWidth > 0 && panelsHeight > 0 && EditorWindow_Inside(editorWindow, &inside))
+	{
+		x = x * (inside.right - inside.left) / panelsWidth;
+		y = y * (inside.bottom - inside.top) / panelsHeight;
+	}
+
+	*windowX = (int)x;
+	*windowY = (int)y;
+}
+
+// One left click at a place of the panels' pixels: the pointer there, the button down and up
+static bool KeyScriptPressAt(int32_t ownX, int32_t ownY)
+{
+	int x = 0, y = 0;
+
+	KeyScriptPanelsToWindow(ownX, ownY, &x, &y);
+	return KeyScriptMouse(kMsgMouseMove, 0, x, y) && KeyScriptMouse(kMsgLeftDown, kHeldLeft, x, y) && KeyScriptMouse(kMsgLeftUp, 0, x, y);
+}
+
+static void KeyScriptMenuStop(std::string const &said)
+{
+	printf("AVP_OpenInteng: keys: menu: %s\n", said.c_str());
+	fflush(stdout);
+	KeyScriptKey(kKeyEscape, true, false);   // lets go of a menu that may be open; Escape closes nothing else that matters here
+	KeyScriptKey(kKeyEscape, false, false);
+	keyMenuStopped = true;
+}
+
+static void PlayTheMenu(host::KeyStep const &step, int frame)
+{
+	std::vector<std::string> parts(1);
+
+	for (char const letter : step.text)
+	{
+		if (letter == '>')
+		{
+			parts.emplace_back();
+		}
+		else
+		{
+			parts.back() += letter;
+		}
+	}
+
+	ui::MenuBar &bar = keyMenuRow == 0 ? menuBar : lowerBar[(keyMenuRow > 0 ? keyMenuRow : 1) - 1];
+
+	if (frame == 0)
+	{
+		keyMenuStopped = false;
+		keyMenuRow = -1;
+		keyMenuTitle = -1;
+		std::string titles;
+
+		for (size_t row = 0; row < barRowCount && row < barRows.rowCount && keyMenuRow < 0; row++)
+		{
+			for (size_t m = 0; m < barRows.menuCount[row]; m++)
+			{
+				titles += (titles.empty() ? "" : ", ") + std::string(barRows.menus[row][m].title ? barRows.menus[row][m].title : "?");
+
+				if (KeyScriptMenuWords(barRows.menus[row][m].title) == parts[0])
+				{
+					keyMenuRow = (int)row;
+					keyMenuTitle = (int)m;
+					break;
+				}
+			}
+		}
+
+		if (keyMenuRow < 0)
+		{
+			KeyScriptMenuStop("no menu titled \"" + parts[0] + "\" on the bar; the titles are: " + titles);
+			return;
+		}
+
+		// the pointer to the top edge, over the title: the bar shows while it is there (the title's own row too: the pointer stays inside the bars' height)
+		ui::Box const title = (keyMenuRow == 0 ? menuBar : lowerBar[keyMenuRow - 1]).TitleBox((size_t)keyMenuTitle);
+		int x = 0, y = 0;
+
+		KeyScriptPanelsToWindow(title.x + title.width / 2, 1, &x, &y);
+
+		if (!KeyScriptMouse(kMsgMouseMove, 0, x, 1))
+		{
+			KeyScriptMenuStop("the title \"" + parts[0] + "\" is outside the window");
+		}
+
+		return;
+	}
+
+	if (keyMenuStopped || keyMenuRow < 0)
+	{
+		return;
+	}
+
+	if (frame == 1)
+	{
+		ui::Box const title = bar.TitleBox((size_t)keyMenuTitle);
+
+		if (!KeyScriptPressAt(title.x + title.width / 2, title.y + title.height / 2))
+		{
+			KeyScriptMenuStop("the title \"" + parts[0] + "\" is outside the window");
+			return;
+		}
+
+		printf("AVP_OpenInteng: keys: menu %s: clicked the title at %d,%d\n", step.text.c_str(), (int)(title.x + title.width / 2), (int)(title.y + title.height / 2));
+		fflush(stdout);
+		return;
+	}
+
+	// an item: frame 2 is the second part, and so on
+	std::string const &want = parts[(size_t)frame - 1];
+
+	if (!bar.IsOpen())
+	{
+		KeyScriptMenuStop("\"" + parts[0] + "\" is not open for \"" + want + "\" (the title's press did not open it)");
+		return;
+	}
+
+	ui::Menu const &open = barRows.menus[keyMenuRow][bar.OpenMenu()];
+	std::string rows;
+
+	// a cascade that is shown (an item with rows of its own, pressed the frame before) is looked at first, then the drop-down
+	int const holderAt = bar.CascadeOf();
+
+	if (holderAt >= 0)
+	{
+		ui::Box const cascade = bar.CascadeBox();
+		ui::MenuItem const &holder = open.items[holderAt];
+
+		for (size_t k = 0; k < holder.subCount && cascade.height > 0; k++)
+		{
+			rows += (rows.empty() ? "" : ", ") + std::string(holder.subItems[k].name);
+
+			if (KeyScriptMenuWords(holder.subItems[k].name) == want)
+			{
+				int32_t const x = cascade.x + cascade.width / 2, y = cascade.y + (int32_t)k * bar.ItemHeight() + bar.ItemHeight() / 2;
+
+				KeyScriptPressAt(x, y);
+				printf("AVP_OpenInteng: keys: menu %s: clicked \"%s\" in the cascade at %d,%d\n", step.text.c_str(), want.c_str(), (int)x, (int)y);
+				fflush(stdout);
+				return;
+			}
+		}
+	}
+
+	ui::Box const drop = bar.DropBox();
+
+	for (size_t k = 0; k < bar.ShownItems(); k++)
+	{
+		ui::MenuItem const &item = open.items[bar.FirstShownItem() + k];
+
+		if (holderAt < 0)
+		{
+			rows += (rows.empty() ? "" : ", ") + std::string(item.name);
+		}
+
+		if (KeyScriptMenuWords(item.name) == want)
+		{
+			int32_t const x = drop.x + drop.width / 2, y = drop.y + (int32_t)k * bar.ItemHeight() + bar.ItemHeight() / 2;
+
+			KeyScriptPressAt(x, y);
+			printf("AVP_OpenInteng: keys: menu %s: clicked \"%s\" at %d,%d\n", step.text.c_str(), want.c_str(), (int)x, (int)y);
+			fflush(stdout);
+			return;
+		}
+	}
+
+	KeyScriptMenuStop("no item \"" + want + "\" in \"" + parts[0] + "\"; the items shown are: " + rows);
+}
+
 // One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
 // key's), and a step that has had its frames moves on to the next. A shot asks for the next frame drawn and takes this frame for itself:
 // nothing else is pressed in it, so the next frame (the one saved) shows what the steps before the shot did, and none of what comes after.
@@ -900,6 +1109,9 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 
 				break;
 			}
+			case host::KeyStepKind::Menu:
+				PlayTheMenu(step, keyStepFrame);
+				break;
 			default:   // Wait: nothing pressed
 				break;
 		}

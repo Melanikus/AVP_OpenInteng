@@ -66,6 +66,26 @@ int main()
 	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
 	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
 
+	printf("key_script: menu:TITLE>ITEM (a menu of the bar)\n");
+	Check(KeyScript_Parse("menu:Module>Acoustic_type", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Menu && steps[0].text == "module>acoustic type",
+		"menu:Module>Acoustic_type is a menu step with its parts in lower case and _ made a space");
+	Check(steps.size() == 1 && steps[0].frames == 3 && KeyScript_StepFrames(steps[0]) == 3, "a title and one item take 3 frames (2 for the title, 1 for the item)");
+	Check(KeyScript_Parse("menu:Hierarchy>Sequence>Play,shot,menu:A>b>C>d", &steps, &why) && steps.size() == 3 && steps[0].text == "hierarchy>sequence>play" && steps[0].frames == 4 &&
+		steps[2].text == "a>b>c>d" && steps[2].frames == 5, "three and four parts read (4 and 5 frames), a comma ends the step");
+	Check(KeyScript_Parse("menu:Edit>Repeat_(1.5)/x+y'z-q", &steps, &why) && steps.size() == 1 && steps[0].text == "edit>repeat (1.5)/x+y'z-q", "the letters . - ( ) / + ' are taken in a part");
+	Check(KeyScript_Parse(std::string("menu:T>" + std::string(64, 'a')).c_str(), &steps, &why) && steps.size() == 1 && steps[0].text.size() == 2 + 64, "a part of 64 letters is taken");
+	Refused("menu:", "empty part", "menu: with nothing");
+	Refused("menu:Module", "menu: takes a title", "a title and no item");
+	Refused("menu:Module>", "empty part", "an item that is nothing");
+	Refused("menu:>Acoustic", "empty part", "a title that is nothing");
+	Refused("menu:a>>b", "empty part", "an empty part between two");
+	Refused("menu:a>b>c>d>e", "menu: takes a title", "5 parts");
+	Refused(std::string("menu:T>" + std::string(65, 'a')).c_str(), "1 to 64", "a part of 65 letters");
+	Refused("menu:a>b!", "which '!' is not", "a letter a menu's words do not take");
+	Refused("menu:a>b:c", "which ':' is not", "a colon inside a part");
+	Refused("menu:a>b*2", "which '*' is not", "a star inside a part");
+	Refused("up,menu:a>b?", "step 2", "the step is named when the refusal is a menu's");
+
 	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
 	Refused("", "1 to 4096", "an empty script");
 	Refused("up, left", "a space", "a space anywhere");

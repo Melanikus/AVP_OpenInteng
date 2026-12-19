@@ -202,6 +202,60 @@ namespace host
 				return true;
 			}
 
+			if (word.compare(0, 5, "menu:") == 0)
+			{
+				// menu:TITLE>ITEM[>ITEM...]: 2 to kKeyScriptMostMenuParts parts of 1 to kKeyScriptMostMenuLetters letters each. A part's letters are the ones a menu's words can hold
+				// (letters, digits, _ for a space, . - ( ) / + '), kept in lower case: the editor matches them to the shown words in any case
+				step->kind = KeyStepKind::Menu;
+				step->text.clear();
+
+				size_t parts = 1;
+				size_t letters = 0;
+
+				for (char const letter : word.substr(5))
+				{
+					if (letter == '>')
+					{
+						if (letters == 0)
+						{
+							*why = "menu: has an empty part (menu:TITLE>ITEM)";
+							return false;
+						}
+
+						parts++;
+						letters = 0;
+						step->text += '>';
+						continue;
+					}
+
+					bool const allowed = (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9') || letter == '_' || letter == '.' ||
+						letter == '-' || letter == '(' || letter == ')' || letter == '/' || letter == '+' || letter == '\'';
+
+					if (!allowed)
+					{
+						*why = std::string("menu: takes letters, digits, _ for a space, and . - ( ) / + ' in each part, which '") + letter + "' is not";
+						return false;
+					}
+
+					if (++letters > kKeyScriptMostMenuLetters)
+					{
+						*why = "a menu: part takes 1 to " + std::to_string(kKeyScriptMostMenuLetters) + " letters";
+						return false;
+					}
+
+					step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+				}
+
+				if (letters == 0 || parts < 2 || parts > kKeyScriptMostMenuParts)
+				{
+					*why = letters == 0 ? "menu: has an empty part (menu:TITLE>ITEM)" : "menu: takes a title and 1 to " + std::to_string(kKeyScriptMostMenuParts - 1) + " items, joined by > (menu:TITLE>ITEM)";
+					return false;
+				}
+
+				step->frames = (int)parts + 1;
+				return true;
+			}
+
 			size_t const colon = word.find(':');
 
 			if (colon != std::string::npos)
