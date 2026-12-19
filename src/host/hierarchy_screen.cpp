@@ -704,8 +704,9 @@ bool HierarchyModeKey(WPARAM key)
 		return false;
 	}
 
-	bool const plus = key == kKeyPlus || key == kKeyPadPlus;
-	bool const minus = key == kKeyMinus || key == kKeyPadMinus;
+	// The main keyboard's =/+ and - only (inteng's slots 0xd87afb / 0xd87afd): the numpad's + and - are the camera's (down and up), taken by the camera before a key gets here
+	bool const plus = key == kKeyPlus;
+	bool const minus = key == kKeyMinus;
 
 	if (key == 'H')
 	{
