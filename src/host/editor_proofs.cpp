@@ -1014,8 +1014,9 @@ void RunTheAllKindsProof(long frame)
 
 // -trackproof (a hidden -picture run, nobody at the screen; Track Editing's MAIN JOB in the running editor): the user's way, through the bar and the editor's own functions: Construction > Object Placement >
 // Edit Track on an object that has a track -> Add Section (the track grows by one section) -> a click in each of the three views places its end -> Finish End Pos Edit -> Properties > Section (the time)
-// -> Sound > Edit (a name and numbers) -> Play Track (the game's own track code moves the object: the pose must change) -> Stop track play -> Save a copy -> the game's loader on the copy:
-// the object's track has the new section, with its end where the cursor was, its time and its sound -> Delete > Section -> Stop Track Edit (back on Object Placement). One line per step is printed
+// -> Sound > Edit (a name and numbers) -> Play Track (the game's own track code moves the object: the pose must change) -> Stop track play -> Stop Track Edit (the edit is written into the level)
+// -> Save a copy -> the game's loader on the copy: the object's track has the new section, with its end where the cursor was, its time and its sound -> Edit Track again -> Next Section to
+// the new one -> Delete > Section -> Stop Track Edit (back on Object Placement). The windows on the way (the time, Track Properties, Sound Edit) are answered with their own keys and presses. One line per step is printed
 // ("AVP_OpenInteng: track proof: ..."), and the last says whether the main job works. (Added 2026-11-15 by Melanikus (Frost).)
 // -autolinkshowfeed (a hidden run): STANDS IN FOR THE AUTOLINK DRIVER (Dietrich's, not in yet), feeding the display the way it will (AvP-docs/director/autolink-interfaces-2026-11-16.md
 // section 3): on the fifth frame Begin (the words at (200, 220)), the counter at record 7, and five pictures of stripes of the IDs 1 to 6 (picture k: the stripe 40 pixels wide at x has the ID
@@ -1086,6 +1087,39 @@ static host::TrackEditResult TrackAsEdited(OpenLevelFile *open, uint8_t const *i
 	}
 
 	return host::TrackLoad(open, id, now);
+}
+
+// The open dialog's own keys, as the window's key messages give them (dialogs.h, Dialogs_Key): the track proof answers Track Editing's windows with them, as a user
+// does with the keyboard. Backspace `count` times takes out the words in the box that has the keys (more Backspaces than letters do nothing)
+static void DialogBackspaces(int count)
+{
+	for (int i = 0; i < count; i++)
+	{
+		host::Dialogs_Key(false, kKeyBackspace);
+	}
+}
+
+// The letters typed into the box that has the keys
+static void DialogType(char const *letters)
+{
+	for (char const *p = letters; *p; p++)
+	{
+		host::Dialogs_Key(true, (uint32_t)(unsigned char)*p);
+	}
+}
+
+// A press on the open form's part number `part` (in its spec's order), `fromLeft` pixels in from its left side (0: its middle); false when the form has no such part.
+// A press on a box gives it the keys; a press on a check box ticks or clears it
+static bool DialogPressPart(size_t part, int32_t fromLeft)
+{
+	host::DialogRect box;
+
+	if (!host::Dialogs_FormWidgetBox(part, &box))
+	{
+		return false;
+	}
+
+	return host::Dialogs_Press(box.x + (fromLeft > 0 ? fromLeft : box.width / 2), box.y + box.height / 2);
 }
 
 void RunTheTrackProof(long frame)
@@ -1672,21 +1706,26 @@ void RunTheTrackProof(long frame)
 
 	if (step == 5)
 	{
-		// the time of the section (a prompt), then Properties > Track opens inteng's dialog (four boxes, OK and Cancel)
-		bool pressed1 = PressTheBarItem("Properties: Section");
-		bool ok = pressed1 && promptFor == kPromptTrackTime;
+		// the time of the section: Properties > Section opens inteng's text dialog ("Time for section :", FUN_00474bc0) holding the section's seconds now; they are taken
+		// out, 2.5 typed, and Return is its Ok. Then Properties > Track opens inteng's Track Properties window (four boxes, Ok and Cancel), answered in the next frame
+		bool const pressed1 = PressTheBarItem("Properties: Section");
+		bool const timeAsked = pressed1 && host::Dialogs_IsOpen() && host::Dialogs_State().kind == "text";
 
-		if (ok)
+		if (timeAsked)
 		{
-			promptText = "2.5";
-			RunThePrompt();
+			DialogBackspaces(40);
+			DialogType("2.5");
+			host::Dialogs_Key(false, kKeyEnter);
 		}
 
-		bool pressed2 = ok && PressTheBarItem("Properties: Track");
+		host::TrackLoaded now;
+		bool const timed = timeAsked && !host::Dialogs_IsOpen() && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore + 1 &&
+			now.track.sections[sectionsBefore].time == 163840;   // 2.5 seconds in the game's 65536ths
+		bool const pressed2 = timed && PressTheBarItem("Properties: Track");
+		bool const ok = pressed2 && host::Dialogs_IsOpen() && host::Dialogs_State().title == "Track Properties";
 
-		say("step 5: Properties: Section pressed " + std::string(pressed1 ? "yes" : "NO") + ", its prompt " + std::to_string((long long)promptFor) + " (time prompt is " + std::to_string((long long)kPromptTrackTime) + "); Properties: Track pressed " + (pressed2 ? "yes" : "NO") + ", prompt now " + std::to_string((long long)promptFor) + " (flags prompt is " + std::to_string((long long)kPromptTrackFlags) + "), form rows " + std::to_string((long long)formRows.size()));
-
-		ok = ok && pressed2 && promptFor == kPromptTrackFlags && formRows.size() == 4;
+		say(std::string("step 5: Properties: Section pressed ") + (pressed1 ? "yes" : "NO") + ", its time dialog open " + (timeAsked ? "yes" : "NO") + ", 2.5 seconds taken " +
+			(timed ? "yes" : "NO") + "; Properties: Track pressed " + (pressed2 ? "yes" : "NO") + ", the Track Properties window open " + (ok ? "yes" : "NO"));
 
 		if (!ok)
 		{
@@ -1711,11 +1750,11 @@ void RunTheTrackProof(long frame)
 				}
 			}
 
-			fail("the section's time did not take, or Properties > Track did not open its dialog: " + words() + " [pop-up: " + names + "]");
+			fail("the section's time did not take, or Properties > Track did not open its window: " + words() + " [pop-up: " + names + "]");
 			return;
 		}
 
-		say("Properties > Section: the new section takes 2.5 seconds; Properties > Track: the dialog is open with its four boxes (Loop Track, Loop back and forth, Playing at start, Use Track Smoothing)");
+		say("Properties > Section: the time dialog took 2.5, the new section takes 2.5 seconds; Properties > Track: the Track Properties window is open (Loop Track, Loop back and forth, Playing at start, Use Track Smoothing)");
 		harnessPictureAsked = 7;
 		step = 14;
 		return;
@@ -1723,38 +1762,45 @@ void RunTheTrackProof(long frame)
 
 	if (step == 14)
 	{
-		// in the dialog: each box is ticked or cleared with Space so that Loop Track and Playing at start are on and the others off (the track may have had any flags), Down moves, Enter is OK
+		// in the Track Properties window: a box is pressed where the track's flag is not as wanted, so that Loop Track and Playing at start are on and the others off (the track
+		// may have had any flags), then Return is Ok. The window's parts go box, words, box, words ... (track_edit_screen.cpp), its boxes in the order Loop Track, Loop back and
+		// forth, Playing at start, Use Track Smoothing: the flag bits 1, 4, 2, 8 (track_editor.cpp)
 		static bool const want[4] = { true, false, true, false };
+		static uint32_t const bit[4] = { 1, 4, 2, 8 };
+		host::TrackLoaded before;
+		bool ok = host::Dialogs_IsOpen() && host::Dialogs_State().title == "Track Properties" && TrackAsEdited(open, id, &before) == host::TrackEditResult::Done;
 
-		for (size_t i = 0; i < 4 && formRows.size() == 4; i++)
+		for (size_t i = 0; ok && i < 4; i++)
 		{
-			if (formRows[i].checked != want[i])
+			if (((before.track.flags & bit[i]) != 0) != want[i])
 			{
-				FormKey(kMsgChar, ' ');
+				ok = DialogPressPart(2 * i, 0);
 			}
-
-			FormKey(kMsgKeyDown, kKeyDown);
 		}
 
-		FormKey(kMsgKeyDown, kKeyEnter);
+		if (ok)
+		{
+			host::Dialogs_Key(false, kKeyEnter);
+		}
 
 		host::TrackLoaded now;
-		bool ok = promptFor == kPromptNone && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && (now.track.flags & 0xf) == 3;
+
+		ok = ok && !host::Dialogs_IsOpen() && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && (now.track.flags & 0xf) == 3;
 
 		if (!ok)
 		{
-			fail("the Track Properties dialog did not set Loop Track and Playing at start: " + words());
+			fail("the Track Properties window did not set Loop Track and Playing at start: " + words());
 			return;
 		}
 
-		say("Track Properties dialog: Loop Track and Playing at start ticked, OK: the track's flags are 3");
+		say("Track Properties window: Loop Track and Playing at start ticked, Ok: the track's flags are 3");
 
-		// Start Sound > Edit opens the sound dialog; its name is typed into the first row, the numbers into the next rows
-		ok = PressTheBarItem("Start Sound: Edit") && promptFor == kPromptTrackSound && formRows.size() == 6;
+		// Start Sound > Edit opens the Sound Edit window (inteng's: the wav's name, the two ranges in metres, the pitch, the volume), answered in the next frame
+		ok = PressTheBarItem("Start Sound: Edit") && host::Dialogs_IsOpen() && host::Dialogs_State().title.compare(0, 13, "Sound Edit - ") == 0;
 
 		if (!ok)
 		{
-			fail("Start Sound > Edit did not open the sound dialog: " + words());
+			fail("Start Sound > Edit did not open the Sound Edit window: " + words());
 			return;
 		}
 
@@ -1765,43 +1811,61 @@ void RunTheTrackProof(long frame)
 
 	if (step == 15)
 	{
-		auto const typeInto = [](char const *text)
+		// in the Sound Edit window: the wav's name typed into its list's box (the box takes a name the list hasn't), Inner Range 10 m, Outer Range 20 m, Volume 100 %, then
+		// Return is OK. The window's parts in its order: 1 the name's box, 3 inner, 5 outer, 7 pitch, 9 volume (special_windows.cpp). The list's box takes the keys from a press
+		// left of its arrow, so it is pressed 4 pixels in
+		bool ok = host::Dialogs_IsOpen() && host::Dialogs_State().title.compare(0, 13, "Sound Edit - ") == 0;
+
+		auto const typeInto = [&ok](size_t part, int32_t fromLeft, char const *letters)
 		{
-			for (int i = 0; i < 80; i++)
-			{
-				FormKey(kMsgKeyDown, kKeyBackspace);
-			}
+			ok = ok && DialogPressPart(part, fromLeft);
 
-			for (char const *p = text; *p; p++)
+			if (ok)
 			{
-				FormKey(kMsgChar, (WPARAM)*p);
+				DialogBackspaces(260);
+				DialogType(letters);
 			}
-
-			FormKey(kMsgKeyDown, kKeyDown);
 		};
 
-		typeInto("door_open.wav");
-		typeInto("100000");
-		typeInto("200000");
-		typeInto("100");
-		FormKey(kMsgKeyDown, kKeyEnter);
+		typeInto(1, 4, "door_open.wav");
+		typeInto(3, 0, "10");
+		typeInto(5, 0, "20");
+		typeInto(9, 0, "100");
 
+		if (ok)
+		{
+			host::Dialogs_Key(false, kKeyEnter);
+		}
+
+		// what OK makes of them, as inteng does: a range is the metres x 100000 (sound_edit.cpp SoundEdit_Back) over the level's unit, 100 x its scale (track_edit_screen.cpp);
+		// the volume is (100 + 50 / 127) x 0.01 x 127, cut to 127
+		double const unit = 100.0 * (local_scale > 0.0 ? local_scale : 1.0);
+		uint32_t const wantInner = (uint32_t)(int32_t)(1000000.0 / unit);
+		uint32_t const wantOuter = (uint32_t)(int32_t)(2000000.0 / unit);
 		host::TrackLoaded now;
-		bool ok = promptFor == kPromptNone && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore + 1 && now.track.sections[sectionsBefore].time == 163840;
 		bool hasSound = false;
+		std::string got = "none";
+
+		ok = ok && !host::Dialogs_IsOpen() && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done;
 
 		for (host::TrackSound const &sound : now.sounds)
 		{
-			hasSound = hasSound || (sound.index == 1 && sound.wav == "door_open.wav" && sound.innerRange == 100000 && sound.outerRange == 200000 && sound.maxVolume == 100);
+			if (sound.index == 1)
+			{
+				got = sound.wav + ", inner range " + std::to_string((unsigned long long)sound.innerRange) + ", outer range " + std::to_string((unsigned long long)sound.outerRange) +
+					", volume " + std::to_string((long long)sound.maxVolume);
+				hasSound = sound.wav == "door_open.wav" && sound.innerRange == wantInner && sound.outerRange == wantOuter && sound.maxVolume == 127;
+			}
 		}
 
 		if (!ok || !hasSound)
 		{
-			fail("the sound dialog did not set the start sound: " + words());
+			fail("the Sound Edit window did not set the start sound: " + got + " (wanted door_open.wav, " + std::to_string((unsigned long long)wantInner) + ", " +
+				std::to_string((unsigned long long)wantOuter) + ", 127): " + words());
 			return;
 		}
 
-		say("Start Sound > Edit dialog: door_open.wav, inner range 100000, outer range 200000, volume 100, OK: the start sound is in the track");
+		say("Start Sound > Edit window: door_open.wav, Inner Range 10 m, Outer Range 20 m, Volume 100 %, OK: the start sound is in the track (" + got + ")");
 		step = 11;
 		return;
 	}
@@ -1925,6 +1989,14 @@ void RunTheTrackProof(long frame)
 			return;
 		}
 
+		// Stop Track Edit writes the track as edited into the level (an edit is held in memory until then, track_editor.h), and the copy is saved after it, as a user saves:
+		// the Track Edit screen's menus have no Save
+		if (!PressTheBarItem("Stop Track Edit") || OnTheTrackScreen() || trackEd.state != host::TrackState::Off)
+		{
+			fail("Stop Track Edit (before the save) did not go back to Object Placement: " + words());
+			return;
+		}
+
 		SaveTheCopy();
 
 		if (savedWords.compare(0, 14, "Saved a copy: ") != 0)
@@ -1934,7 +2006,7 @@ void RunTheTrackProof(long frame)
 		}
 
 		copyPath = savedWords.substr(14);
-		say("Stop track play, Save a copy: " + copyPath);
+		say("Stop track play, Stop Track Edit, Save a copy: " + copyPath);
 		harnessPictureAsked = 4;
 		step = 9;
 		return;
@@ -1946,28 +2018,41 @@ void RunTheTrackProof(long frame)
 		OpenLevelFile again;
 		bool good = false;
 		int32_t got[3] = { 0, 0, 0 };
+		std::string found = "the loader REFUSED the copy";   // what the copy was found to hold, said whether or not it is as edited
 
 		if (again.Open(copyPath.c_str()) == LevelOpenResult::Opened)
 		{
 			host::TrackLoaded copy;
 
-			if (host::TrackLoad(&again, id, &copy) == host::TrackEditResult::Done && copy.had && copy.track.sections.size() == sectionsBefore + 1)
-			{
-				host::TrackData_MarkerAt(copy.track, sectionsBefore, true, host::TrackPlay_ObjectPlace, got);
-				good = std::abs(got[0] - cursorSet[0]) <= 4 && std::abs(got[1] - cursorSet[1]) <= 4 && std::abs(got[2] - cursorSet[2]) <= 4 && copy.track.sections[sectionsBefore].time == 163840;
+			found = "the loader takes the copy, but the object's track could NOT be read from it";
 
-				bool hasSound = false;
+			if (host::TrackLoad(&again, id, &copy) == host::TrackEditResult::Done && copy.had)
+			{
+				bool const grown = copy.track.sections.size() == sectionsBefore + 1;
+				bool atCursor = false, timed = false, hasSound = false;
+
+				if (grown)
+				{
+					host::TrackData_MarkerAt(copy.track, sectionsBefore, true, host::TrackPlay_ObjectPlace, got);
+					atCursor = std::abs(got[0] - cursorSet[0]) <= 4 && std::abs(got[1] - cursorSet[1]) <= 4 && std::abs(got[2] - cursorSet[2]) <= 4;
+					timed = copy.track.sections[sectionsBefore].time == 163840;
+				}
 
 				for (host::TrackSound const &sound : copy.sounds)
 				{
 					hasSound = hasSound || (sound.index == 1 && sound.wav == "door_open.wav");
 				}
 
-				good = good && hasSound;
+				good = grown && atCursor && timed && hasSound;
+				found = "the loader takes the copy; its track has " + std::to_string((unsigned long long)copy.track.sections.size()) + " section(s) (" +
+					std::to_string((unsigned long long)(sectionsBefore + 1)) + " wanted)" + (grown ? std::string(", the new one ending at ") + std::to_string((long long)got[0]) + " " +
+					std::to_string((long long)got[1]) + " " + std::to_string((long long)got[2]) + (atCursor ? " = the cursor" : " (NOT the cursor)") + ", taking " +
+					std::to_string((unsigned long long)copy.track.sections[sectionsBefore].time) + " (163840 wanted)" : std::string()) + ", the start sound door_open.wav " +
+					(hasSound ? "there" : "NOT there");
 			}
 		}
 
-		say(std::string("the game's loader on the copy: ") + (good ? "takes it; the object's track has the new section ending at the cursor, taking 2.5 seconds, with the start sound" : "REFUSED it or the track is not as edited"));
+		say(std::string("the game's loader on the copy: ") + (good ? "takes it; the object's track has the new section ending at the cursor, taking 2.5 seconds, with the start sound" : found));
 
 		if (!good)
 		{
@@ -1981,12 +2066,21 @@ void RunTheTrackProof(long frame)
 
 	if (step == 10)
 	{
-		// Delete > Section takes the new section out again; Stop Track Edit goes back to Object Placement
+		// Edit Track again on the object (still selected), Next Section up to the section added, Delete > Section takes it out again; Stop Track Edit goes back to Object Placement
 		host::TrackLoaded now;
-		bool const deleted = PressTheBarItem("Delete: Section") && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore;
+		bool const again = PressTheBarItem("Edit Track") && OnTheTrackScreen() && trackEd.state == host::TrackState::Loaded;
+
+		for (size_t i = 0; again && trackEd.current < sectionsBefore && i < sectionsBefore; i++)
+		{
+			PressTheBarItem("Next Section");
+		}
+
+		bool const onTheNew = again && trackEd.current == sectionsBefore;
+		bool const deleted = onTheNew && PressTheBarItem("Delete: Section") && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore;
 		bool const left = deleted && PressTheBarItem("Stop Track Edit") && !OnTheTrackScreen() && trackEd.state == host::TrackState::Off && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
 
-		say(std::string("Delete > Section: ") + (deleted ? "back to " + std::to_string((unsigned long long)sectionsBefore) + " section(s)" : "did NOT delete") + "; Stop Track Edit: " + (left ? "back on Object Placement" : "did NOT leave the Track Edit screen"));
+		say(std::string("Edit Track again: ") + (again ? "yes" : "NO") + ", Next Section to the section added: " + (onTheNew ? "yes" : "NO") + "; Delete > Section: " +
+			(deleted ? "back to " + std::to_string((unsigned long long)sectionsBefore) + " section(s)" : "did NOT delete") + "; Stop Track Edit: " + (left ? "back on Object Placement" : "did NOT leave the Track Edit screen"));
 		harnessPictureAsked = 5;
 
 		if (!(deleted && left))
