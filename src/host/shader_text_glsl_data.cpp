@@ -71,7 +71,7 @@ namespace host
 		extern unsigned char const kText60[1329];   // surfaceStatic.vsh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText61[1289];   // tallText.psh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText62[1847];   // tallText.vsh.glsl, in shader_text_glsl_data_2.cpp
-		extern unsigned char const kText63[957];   // tint.psh.glsl, in shader_text_glsl_data_2.cpp
+		extern unsigned char const kText63[1026];   // tint.psh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText64[1916];   // underwaterEase.psh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText65[2424];   // underwaterHalf.psh.glsl, in shader_text_glsl_data_2.cpp
 		extern unsigned char const kText66[4918];   // underwaterTone.psh.glsl, in shader_text_glsl_data_2.cpp

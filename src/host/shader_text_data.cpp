@@ -77,7 +77,7 @@ namespace host
 		extern unsigned char const kText66[2798];   // surfaceStatic.vsh, in shader_text_data_3.cpp
 		extern unsigned char const kText67[1091];   // tallText.psh, in shader_text_data_3.cpp
 		extern unsigned char const kText68[1415];   // tallText.vsh, in shader_text_data_3.cpp
-		extern unsigned char const kText69[1554];   // tint.psh, in shader_text_data_3.cpp
+		extern unsigned char const kText69[1725];   // tint.psh, in shader_text_data_3.cpp
 		extern unsigned char const kText70[4335];   // underwater.psh, in shader_text_data_3.cpp
 		extern unsigned char const kText71[1243];   // underwater.vsh, in shader_text_data_3.cpp
 		extern unsigned char const kText72[800];   // underwaterEase.psh, in shader_text_data_3.cpp
