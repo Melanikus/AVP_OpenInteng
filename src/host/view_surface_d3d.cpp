@@ -1,6 +1,8 @@
 // See view_surface.h. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
+// THE DIRECT3D 9 SIDE (view_surface.cpp until 2026-12-19; Windows builds it). The OpenGL side is view_surface_gl.cpp.
+//
 // This is the device keeper's seam to the game's own device (d3d, d3_func.cpp). The game resizes its device in R_ChangeResolution
 // (avpx/avpx/renderer/direct3d9/d3_func.cpp:2152 at the pin c8a5fc16), but the editor can't call that:
 // - it moves the window to its corner and makes it the active one (ChangeWindowsSize, :2199; win_proj.cpp:662), which the editor never does;
@@ -218,6 +220,21 @@ bool ViewSurface_BeforeFrame(int viewWidth, int viewHeight, int windowWidth, int
 IDirect3DSwapChain9 *ViewSurface_PanelsChain()
 {
 	return lastFrameDraws ? theGameDevice.panels : nullptr;
+}
+
+bool ViewSurface_PanelsSize(int32_t *width, int32_t *height)
+{
+	D3DPRESENT_PARAMETERS picture;
+
+	if (!lastFrameDraws || !theGameDevice.panels || FAILED(theGameDevice.panels->GetPresentParameters(&picture)) || picture.BackBufferWidth < 1 || picture.BackBufferHeight < 1 ||
+		picture.BackBufferWidth > 16384 || picture.BackBufferHeight > 16384)
+	{
+		return false;
+	}
+
+	*width = (int32_t)picture.BackBufferWidth;
+	*height = (int32_t)picture.BackBufferHeight;
+	return true;
 }
 
 bool ViewSurface_IsBroken()

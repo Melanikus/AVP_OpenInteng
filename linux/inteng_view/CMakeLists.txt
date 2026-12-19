@@ -50,6 +50,15 @@ set(VIEW_SOURCES
 	main_view.cpp
 	${EDITOR_ROOT}/src/host/level_view.cpp
 	${EDITOR_ROOT}/src/host/editor_render_gl.cpp
+	${EDITOR_ROOT}/src/host/view_surface_gl.cpp
+	${EDITOR_ROOT}/src/host/screen_picture_gl.cpp
+	${EDITOR_ROOT}/src/host/screen_measure.cpp
+	${EDITOR_ROOT}/src/host/shape_thumb.cpp
+	${EDITOR_ROOT}/src/host/shape_thumb_matrices.cpp
+	${EDITOR_ROOT}/src/host/shape_thumb_render_gl.cpp
+	${EDITOR_ROOT}/src/host/shape_picker_pictures.cpp
+	${EDITOR_ROOT}/src/model/shape_model.cpp
+	${EDITOR_ROOT}/src/model/uv_model.cpp
 	${EDITOR_ROOT}/src/host/three_view.cpp
 	${EDITOR_ROOT}/src/host/camera_start.cpp
 	${EDITOR_ROOT}/src/host/hierarchy_view.cpp

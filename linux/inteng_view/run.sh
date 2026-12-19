@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# run.sh <build dir> <level name> [frames] [picture.png]: runs inteng_view in a private folder of links to the shared data (never in the data folder: the game writes its own files where it starts).
+# run.sh <build dir> <level name> [frames] [picture.png] [WIDTHxHEIGHT]: runs inteng_view in a private folder of links to the shared data (never in the data folder: the game writes its own files where it starts).
 # The data is /home/avpx/avp-steam-data; the shaders are the game's (avpx/avpx/shaders, hlsl/ and glsl/ in it), linked as shaders/. Written 2026-12-19 by Vasquez for AVP_OpenInteng.
 set -u
 B=${1:?build dir}; shift

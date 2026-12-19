@@ -10,18 +10,20 @@
 #ifndef EDITOR_COMPAT_H
 #define EDITOR_COMPAT_H
 
+#ifdef __cplusplus
+
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <wchar.h>
+#include <wctype.h>
+#include <locale.h>
 #include <stdarg.h>
 #include <strings.h>
 #include <windows.h>   // the game's Linux stand-in (avpx/avpx/platform/linux/include/windows.h)
 #include "platform_text.h"   // the game's own _snprintf, _snprintf_s, _TRUNCATE, _stricmp and _strnicmp, with Microsoft's answers (avpx/avpx/platform/shared)
-
-#ifdef __cplusplus
 
 // ---- 1. the C library's secure and underscore names (the game's platform_text.h has _snprintf, _snprintf_s, _TRUNCATE, _stricmp, _strnicmp; the rest are here) ----
 #define _wcsicmp wcscasecmp
@@ -116,7 +118,72 @@ template <size_t N> inline int sprintf_s(char (&to)[N], const char *format, ...)
 }
 
 #define sscanf_s sscanf   // the editor reads numbers with it (no %s with a size argument)
-#define swprintf_s(to, room, ...) swprintf((to), (room), __VA_ARGS__)
+inline int swprintf_s(wchar_t *to, size_t room, const wchar_t *format, ...)
+{
+	va_list arguments;
+
+	va_start(arguments, format);
+	int const wrote = vswprintf(to, room, format, arguments);
+	va_end(arguments);
+	return wrote;
+}
+
+template <size_t N> inline int swprintf_s(wchar_t (&to)[N], const wchar_t *format, ...)
+{
+	va_list arguments;
+
+	va_start(arguments, format);
+	int const wrote = vswprintf(to, N, format, arguments);
+	va_end(arguments);
+	return wrote;
+}
+
+inline int _snwprintf_s(wchar_t *to, size_t room, size_t count, const wchar_t *format, ...)
+{
+	va_list arguments;
+	size_t const most = (count == _TRUNCATE || count >= room) ? room : count + 1;
+
+	va_start(arguments, format);
+	int const wrote = vswprintf(to, most < room ? most : room, format, arguments);
+	va_end(arguments);
+	return wrote;
+}
+
+inline int wcscpy_s(wchar_t *to, size_t room, const wchar_t *from)
+{
+	if (!to || !from || wcslen(from) >= room)
+	{
+		return 34;
+	}
+
+	wcscpy(to, from);
+	return 0;
+}
+
+template <size_t N> inline int wcscpy_s(wchar_t (&to)[N], const wchar_t *from)
+{
+	return wcscpy_s(to, N, from);
+}
+
+#define _wcsnicmp wcsncasecmp
+#define _strtoi64 strtoll
+#define _wtoi(text) ((int)wcstol((text), nullptr, 10))
+#define _wtof(text) (wcstod((text), nullptr))
+
+// locale-neutral number text: the program's own locale is the plain one, so the "C locale" calls are the plain calls
+typedef locale_t _locale_t;
+inline _locale_t _create_locale(int, const char *name)
+{
+	return newlocale(LC_ALL_MASK, name, (locale_t)0);
+}
+
+inline int _vsnprintf_s_l(char *to, size_t room, size_t count, const char *format, _locale_t, va_list arguments)
+{
+	size_t const most = (count == _TRUNCATE || count >= room) ? room : count + 1;
+	int const wrote = vsnprintf(to, most < room ? most : room, format, arguments);
+
+	return (wrote < 0 || (size_t)wrote >= most) ? -1 : wrote;
+}
 
 inline int _wfopen_s(FILE **file, const wchar_t *name, const wchar_t *mode)
 {
@@ -180,7 +247,7 @@ typedef struct _WIN32_FIND_DATAW
 
 typedef unsigned char BOOLEAN;
 
-typedef enum { FileRenameInfo = 3, FileDispositionInfo = 4, FileIdInfo = 18 } FILE_INFO_BY_HANDLE_CLASS_E;
+enum { FileRenameInfo = 3, FileDispositionInfo = 4, FileAttributeTagInfo = 9, FileIdInfo = 18, FileRenameInfoEx = 22 };
 
 typedef struct _FILE_ID_INFO { unsigned long long VolumeSerialNumber; unsigned char FileId[16]; } FILE_ID_INFO;
 
@@ -194,8 +261,78 @@ typedef struct _FILE_RENAME_INFO
 	wchar_t FileName[1];
 } FILE_RENAME_INFO;
 
+#define STD_INPUT_HANDLE ((DWORD)-10)
+#define STD_OUTPUT_HANDLE ((DWORD)-11)
+#define STD_ERROR_HANDLE ((DWORD)-12)
+#define OFN_ALLOWMULTISELECT 0x00000200
+#define OFN_EXPLORER 0x00080000
+#define OFN_NODEREFERENCELINKS 0x00100000
+#define OFN_NONETWORKBUTTON 0x00020000
+#define OFN_DONTADDTORECENT 0x02000000
+#define FNERR_BUFFERTOOSMALL 0x3003
+#define MB_OK 0x0
+#define MB_YESNO 0x4
+#define MB_ICONWARNING 0x30
+#define MB_ICONINFORMATION 0x40
+#define MB_TASKMODAL 0x2000
+#define MB_SETFOREGROUND 0x10000
+#define MB_TOPMOST 0x40000
+#define IDYES 6
+#define DRIVE_UNKNOWN 0
+#define DRIVE_NO_ROOT_DIR 1
+#define DRIVE_REMOVABLE 2
+#define DRIVE_FIXED 3
+#define DRIVE_REMOTE 4
+#define DRIVE_CDROM 5
+#define DRIVE_RAMDISK 6
+#define CSIDL_PERSONAL 0x0005
+#define SHGFP_TYPE_CURRENT 0
+#define WC_ERR_INVALID_CHARS 0x00000080
+#define LOCALE_INVARIANT 0x007f
+#define NORM_IGNORECASE 0x00000001
+#define CP_OEMCP 1
+#define WHEEL_DELTA 120
+#define HEAP_ZERO_MEMORY 0x00000008
+#define ERROR_CALL_NOT_IMPLEMENTED 120
+#define ERROR_NOT_SUPPORTED 50
+#define ERROR_FILENAME_EXCED_RANGE 206
+#define ERROR_UNABLE_TO_MOVE_REPLACEMENT 1176
+#ifndef HIWORD
+#define HIWORD(value) ((WORD)(((DWORD_PTR)(value) >> 16) & 0xffff))
+#define LOWORD(value) ((WORD)((DWORD_PTR)(value) & 0xffff))
+#endif
+typedef DWORD COLORREF;
+#define RGB(r, g, b) ((COLORREF)(((BYTE)(r)) | ((WORD)((BYTE)(g)) << 8) | (((DWORD)(BYTE)(b)) << 16)))
+#define GetRValue(rgb) ((BYTE)((rgb) & 0xff))
+#define GetGValue(rgb) ((BYTE)(((rgb) >> 8) & 0xff))
+#define GetBValue(rgb) ((BYTE)(((rgb) >> 16) & 0xff))
+typedef int FILE_INFO_BY_HANDLE_CLASS;
+
 // ---- 3. calls with a stand-in (linux/stand_ins/windows_calls.cpp): each says once, in the log, that it isn't on Linux yet ----
 unsigned long long GetTickCount64();
+BOOL QueryPerformanceCounter(LARGE_INTEGER *count);
+BOOL QueryPerformanceFrequency(LARGE_INTEGER *frequency);
+HANDLE GetStdHandle(DWORD which);
+HANDLE GetProcessHeap();
+void *HeapAlloc(HANDLE heap, DWORD flags, size_t bytes);
+BOOL HeapFree(HANDLE heap, DWORD flags, void *memory);
+UINT GetPrivateProfileIntA(const char *section, const char *key, int fallback, const char *file);
+BOOL GetFileInformationByHandleEx(HANDLE file, FILE_INFO_BY_HANDLE_CLASS what, void *info, DWORD size);
+BOOL CopyFileA(const char *from, const char *to, BOOL failIfExists);
+BOOL CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists);
+BOOL SetFileAttributesW(const wchar_t *name, DWORD attributes);
+BOOL RemoveDirectoryA(const char *name);
+BOOL RemoveDirectoryW(const wchar_t *name);
+BOOL SetCurrentDirectoryA(const char *name);
+DWORD GetTempPathA(DWORD room, char *into);
+DWORD GetTempPathW(DWORD room, wchar_t *into);
+HRESULT SHGetFolderPathA(HWND window, int folder, HANDLE token, DWORD flags, char *into);
+HANDLE FindFirstFileW(const wchar_t *name, WIN32_FIND_DATAW *data);
+UINT GetDriveTypeA(const char *root);
+UINT GetDriveTypeW(const wchar_t *root);
+int CompareStringA(DWORD locale, DWORD flags, const char *first, int firstLength, const char *second, int secondLength);
+DWORD QueryDosDeviceW(const wchar_t *device, wchar_t *into, DWORD room);
+DWORD CharUpperBuffW(wchar_t *text, DWORD length);
 DWORD GetTickCount();
 void Sleep(DWORD milliseconds);
 DWORD GetCurrentProcessId();

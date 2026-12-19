@@ -1,0 +1,22 @@
+# Files of the editor that only Windows builds: the Windows project names them, the Linux build does not (linux/make-sources.js reads this). A file here with a Linux twin in linux_extra.txt or in linux/stand_ins/ is replaced by it.
+src/host/editor_window_win32.cpp   # the editor window on Windows; src/host/editor_window_x11.cpp is the Linux one
+src/host/editor_render_d3d.cpp   # the editor render seam, Direct3D side; editor_render_gl.cpp is the OpenGL one
+
+# ---- Windows-only features (plan, piece D): each gets a stand-in, written when the link says which of its names are asked for ----
+src/host/nobody_watching.cpp   # a Windows hook that sees windows being made
+src/host/one_editor.cpp   # one editor at a time, through a Windows mutex
+src/host/process_counters.cpp   # DXGI memory and Windows' own counters
+src/host/first_launch_screen.cpp   # the folder dialog of Windows' shell
+src/host/image_import.cpp   # reading a picture through Windows Imaging
+src/host/video_import.cpp   # Media Foundation
+src/host/dll_load.cpp   # WinTrust, before loading a DLL
+src/host/oom_guard.cpp   # Windows' crash filter
+src/host/edge/edge_relay_list.cpp   # the relay list's signature, Windows' CNG
+
+# ---- waiting for the render seam (Direct3D lines: they go behind it, and the seam's OpenGL side comes with each) ----
+src/host/autolink_render.cpp
+src/host/shape_thumb_render.cpp
+src/host/shape_pane_gpu.cpp
+src/host/shape_pane_store.cpp
+src/host/screen_picture.cpp
+src/host/screen_measure.cpp   # takes screen_picture.h

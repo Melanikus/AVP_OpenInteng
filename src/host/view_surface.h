@@ -10,7 +10,12 @@
 #pragma once
 
 #include <windows.h>
-#include <d3d9.h>
+
+#include <stdint.h>
+
+// Direct3D 9's swap chain, named only so the pointer below has a type, as the game's own renderer.h names it for R_DrawScreenToChain: no Direct3D header is
+// needed here. Only Direct3D 9's side (view_surface_d3d.cpp) ever has one; the OpenGL side (view_surface_gl.cpp) always gives null.
+struct IDirect3DSwapChain9;
 
 // Once, after InitialiseDirect3D: the parent window, which the panels' swap chain presents to. Until it's called there's no panels' chain,
 // and BeforeFrame works for the view alone.
@@ -33,6 +38,11 @@ bool ViewSurface_BeforeFrame(int viewWidth, int viewHeight, int windowWidth, int
 
 // The panels' swap chain, at the parent's size, or null: before ViewSurface_Start, and whenever BeforeFrame last said false
 IDirect3DSwapChain9 *ViewSurface_PanelsChain();
+
+// The panels' surface's size in pixels, when there is one this frame (the chain above is not null): true with *width and *height both at least 1. False with none:
+// before ViewSurface_Start, after a frame BeforeFrame said false to, and always on OpenGL, where the panels are drawn in the game's own frame over the level (L-1).
+// This is what callers asked of the chain itself (GetPresentParameters), so they need no Direct3D name.
+bool ViewSurface_PanelsSize(int32_t *width, int32_t *height);
 
 // Whether the device can never be drawn with again: TestCooperativeLevel answered something other than fine, lost or not reset yet
 // (such as D3DERR_DRIVERINTERNALERROR). From then on BeforeFrame says false for good, as Microsoft's advice is to stop, and the loop says

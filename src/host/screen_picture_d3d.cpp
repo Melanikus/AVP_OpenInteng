@@ -1,16 +1,18 @@
 // See screen_picture.h. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt,
-// "AVP_OpenInteng's own code".
+// "AVP_OpenInteng's own code". THE DIRECT3D 9 SIDE (screen_picture.cpp until 2026-12-19; Windows builds it): the OpenGL side is screen_picture_gl.cpp.
 
 #include "screen_picture.h"
 
 #include <d3dx9.h>
+
+#include "d3_func.h"   // d3d.lpD3DDevice: the game's own device, which holds the picture
 
 // Windows' own numbers for PrintWindow's two flags (WinUser.h): only the inside of the window, and everything the screen composer shows
 // for it, Direct3D's pictures included. Named here in case the Windows headers in use are older than PW_RENDERFULLCONTENT.
 static UINT const kPrintInsideOnly = 0x00000001;   // PW_CLIENTONLY
 static UINT const kPrintEverything = 0x00000002;   // PW_RENDERFULLCONTENT
 
-bool ScreenPicture_Save(IDirect3DDevice9 *device, HWND window, const char *path, const ui::Box &view, const ui::Box &patch, uint32_t panelsColour,
+bool ScreenPicture_Save(HWND window, const char *path, const ui::Box &view, const ui::Box &patch, uint32_t panelsColour,
 	ScreenPictureReport *report)
 {
 	report->saved = false;
@@ -19,6 +21,7 @@ bool ScreenPicture_Save(IDirect3DDevice9 *device, HWND window, const char *path,
 	report->viewLitShare = 0.0;
 
 	RECT inside = { 0, 0, 0, 0 };
+	IDirect3DDevice9 *const device = d3d.lpD3DDevice;
 
 	if (!device || !window || !path || !GetClientRect(window, &inside))
 	{

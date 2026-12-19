@@ -7,11 +7,11 @@
 #include "d3_func.h"
 #include "d3d_render.h"
 #include "TextureManager.h" // Tex_Create / Tex_Lock: the picture's texture; Tex_GetNamesVector / Tex_GetDimensions: the level's pictures
-#include "logString.h"
+#include "logstring.h"
 
 #include <windows.h>
 
-#include <AL\al.h>
+#include <AL/al.h>
 
 #include <string.h>
 
