@@ -1,0 +1,129 @@
+// key_orbit.h: -keys' orbit step: the camera DRIVEN round a subject with the editor's own movement keys, one shot at each stop. Written 2026-12-19 for AVP_OpenInteng.
+//
+// WHAT IT IS FOR. A test looks at its subject from 45 degrees up and from all round it, as a person checking a piece would: "look at a module from 45 degrees up and
+// rotating 45 degrees around the part in like an orbit motion", and the camera "moving into" the orbit "using the keyboard translate and rotate in relation to what's
+// being tested" (asked 2026-12-19). So the camera is never put anywhere: each frame this works out which of the camera's keys to hold, and the editor moves the camera
+// with them exactly as it does for a person, so the travel is seen in the window and the keys themselves are tested on every build.
+//
+// THE STOPS. The subject's box gives its centre and a distance (camera_orbit.h: 2.5 times the box's half diagonal, 1 to 4 metres, unless given). The stops are spaced
+// `step` degrees round it (8 for 45), each `up` degrees above the centre (CameraOrbit_Place). The first stop is the one nearest to where the camera is when the step
+// starts; the camera then goes round with the turn growing.
+//
+// THE KEYS, AT EACH STOP, in this order (each phase ends when it is reached, or after kKeyOrbitMostPhaseFrames):
+//   1. LEVEL   look up or down until the camera looks level (turning while looking down would tilt the camera onto its side: a turn key turns about the camera's own
+//              up, which leans when it looks down), the roll keys taking any roll off; the moves below already start meanwhile
+//   2. TRAVEL  the turn keys until the camera faces the stop's way round, and the move keys (forward/back, left/right, up/down, along the camera's own axes) until it is at
+//              the stop; ] and [ raise the speed for a long way and bring it back for a short one
+//   3. PITCH   look down until the subject's centre is straight ahead up and down
+//   4. CENTRE  [ down to the slowest speed, then left/right and up/down a step at a time until the centre is within half a step of the middle of the view
+//   5. SHOT    every key let go; the next frame drawn is the stop's shot
+// A key's effect is seen one frame later (the editor reads a key at the next frame's message pump), so each frame's choice is made from where the camera is now.
+// Which way each turn key turns the numbers is learned from the first frame it is held (a wrong guess costs a frame), so nothing here depends on a sign convention.
+//
+// WHAT COMES IN. The step's words were checked by key_script.cpp; the box comes from the level (orbit_command.cpp). The box and the distance are checked again by
+// CameraOrbit_Place, which refuses a place past the camera's limits.
+
+#pragma once
+
+#include <stdint.h>
+
+#include <string>
+#include <vector>
+
+#include "camera_orbit.h"
+#include "key_script.h"   // kKeyScriptOrbitFrames
+
+namespace host
+{
+	int const kKeyOrbitMostFrames = kKeyScriptOrbitFrames;   // the most frames one orbit step may take: then it ends where it is, and says so
+	int const kKeyOrbitMostPhaseFrames = 240;  // the most frames one phase of one stop may take: then the next phase starts, and the stop's line says so
+	int const kKeyOrbitMostStops = 36;         // a step of 10 degrees: 36 stops
+	int const kKeyOrbitMostSpeed = 60;         // the fastest speed it presses ] up to (inteng's units: 3 a press; 60 is about 9.8 m a second)
+
+	// The camera's keys the orbit holds
+	enum class KeyOrbitKey
+	{
+		Forward,
+		Back,
+		Left,
+		Right,
+		Up,
+		Down,
+		TurnLeft,
+		TurnRight,
+		LookUp,
+		LookDown,
+		RollLeft,
+		RollRight,
+		Count
+	};
+
+	// What the editor has this frame
+	struct KeyOrbitSeen
+	{
+		int32_t place[3];      // the camera's place, millimetres (the game's x across, y down, z forward)
+		int turn;              // 4096ths of a turn
+		int look;              // 4096ths, positive looking down
+		int roll;              // 4096ths
+		int32_t forward[3];    // the camera's own axes as the next frame's keys move it along (LevelView_CameraAxes), 65536 long
+		int32_t right[3];
+		int32_t down[3];
+		bool axes;             // false: no axes (no level drawn yet): no move key is held
+		double stepMm;         // how far a move key carries the camera in one frame at the speed now
+		int speed;             // the speed now, inteng's units
+		int speedLeast;        // the slowest speed ([ goes no lower)
+	};
+
+	// What to do this frame
+	struct KeyOrbitDo
+	{
+		bool hold[(size_t)KeyOrbitKey::Count];   // the keys held through the next frame; every other one let go
+		int speedPress;        // +1: press ] once; -1: press [ once; 0: neither
+		bool shot;             // ask for a shot: the next frame drawn is saved (every key is let go this frame)
+		bool done;             // the orbit has ended
+		std::string said;      // a line for the output, or empty
+	};
+
+	// One orbit, from the step's start to its end
+	struct KeyOrbit
+	{
+		std::string name;
+		double centre[3] = {};
+		std::vector<OrbitCamera> stops;
+		double around0 = 0.0;            // the first stop's degrees round
+		double step = 45.0;
+		double up = 45.0;
+		double distance = 0.0;           // as taken
+		int first = 0;                   // the stop nearest the camera at the start
+		int at = 0;                      // stops done
+		int phase = 0;                   // 0 level, 1 travel, 2 pitch, 3 centre, 4 shot asked
+		int phaseFrames = 0;
+		int frames = 0;
+		int startSpeed = 0;
+		bool started = false;
+		std::string late;                // the phases that ran out of frames at this stop
+		// the keys' ways, learned: +1 when TurnLeft makes the turn bigger, LookDown the look, RollLeft the roll
+		int turnWay = 1;
+		int lookWay = 1;
+		int rollWay = 1;
+		// and how far one frame of each turns (4096ths; the editor's turn keys go about 14 to 19 a frame in a -keys run), learned the same way
+		int turnStep = 16, lookStep = 16, rollStep = 16;
+		KeyOrbitDo last = {};            // last frame's choice (its keys acted on this frame's camera)
+		int lastTurn = 0, lastLook = 0, lastRoll = 0;
+		int32_t lastPlace[3] = {};
+		int lastSpeed = 0;
+		int still = 0;                   // frames in a row a key was held and the camera did not move: a screen that does not move the camera by keys
+		bool speedDead = false;          // ] or [ was pressed and the speed did not change: never pressed again
+	};
+
+	// The orbit made ready: the stops round the box (mins, maxs, millimetres), `up` degrees above its centre, `step` degrees apart (360 / step stops, rounded),
+	// `distance` millimetres from the centre (0: from the box's size), the first stop the one nearest the camera seen now. False, with the reason, when no stop can be made.
+	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance,
+		KeyOrbitSeen const &seen, std::string *why);
+
+	// One frame: what to hold, press or ask for, from where the camera is now
+	void KeyOrbit_Frame(KeyOrbit *orbit, KeyOrbitSeen const &seen, KeyOrbitDo *out);
+
+	// The stop's degrees round for the n-th stop done (0 for the first)
+	double KeyOrbit_AroundOf(KeyOrbit const &orbit, int n);
+}

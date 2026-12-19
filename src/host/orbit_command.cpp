@@ -238,6 +238,47 @@ namespace
 	}
 }
 
+bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t maxs[3], std::string *what)
+{
+	Subject subject;
+
+	if (name.empty() || name.size() > kMostName || !Printable(name) || !theCamera || !Find(name, &subject))
+	{
+		return false;
+	}
+
+	for (int k = 0; k < 3; k++)
+	{
+		mins[k] = subject.mins[k];
+		maxs[k] = subject.maxs[k];
+	}
+
+	*what = subject.what;
+	return true;
+}
+
+bool OrbitCommand_MiddleSees(std::string const &name, int32_t viewWidth, int32_t viewHeight, std::string *words)
+{
+	Subject subject;
+
+	if (name.empty() || name.size() > kMostName || !Printable(name) || !theCamera || !Find(name, &subject))
+	{
+		*words = "no subject of that name now";
+		return false;
+	}
+
+	host::PickReport const picked = PickGame_AtClick(viewWidth / 2, viewHeight / 2, viewWidth, viewHeight);
+	bool const itsSubject = subject.light >= 0 ? MiddlePicksTheLight(subject.light, picked, viewWidth, viewHeight)
+		: subject.isObject ? (picked.found == host::PickFound::Object && memcmp(picked.objectId, subject.id, host::kSelectionIdBytes) == 0)
+		: (picked.found == host::PickFound::Module && picked.moduleIndex == subject.module);
+
+	*words = itsSubject ? "the middle of the view picks it"
+		: picked.found == host::PickFound::Module ? "the middle picks module " + std::to_string(picked.moduleIndex) + ", not it: something is in the way"
+		: picked.found == host::PickFound::Object ? std::string("the middle picks another object, not it: something is in the way")
+		: std::string("the middle picks nothing");
+	return itsSubject;
+}
+
 bool OrbitCommand_Run(std::string const &text, std::string *words)
 {
 	words->clear();

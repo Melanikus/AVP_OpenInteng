@@ -24,5 +24,12 @@ bool OrbitCommand_Run(std::string const &text, std::string *words);
 // Every frame, after it is drawn (the view's size in its own pixels): camera-corner's trial, one spot a frame or two; *words are set when the trial ends (the camera line is then printed)
 void OrbitCommand_Frame(int32_t viewWidth, int32_t viewHeight, std::string *words);
 
+// -keys' orbit step (key_orbit.h): the box of the subject of that name, found as camera-orbit finds it (a placed object, else a module, else "light <n>"), and
+// what it is in words ("the object", "the module", ...). False when there is no such subject.
+bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t maxs[3], std::string *what);
+
+// And whether the click in the middle of the frame last drawn picks that subject, as camera-corner tests a spot: *words say what the middle picks
+bool OrbitCommand_MiddleSees(std::string const &name, int32_t viewWidth, int32_t viewHeight, std::string *words);
+
 // The kMsgCopyData tag the harness's camera-orbit and camera-corner send their text with ('ORBT')
 unsigned long const kOrbitCommandTag = 0x4f524254ul;

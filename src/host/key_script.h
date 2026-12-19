@@ -9,7 +9,10 @@
 //   click:X:Y  rclick:X:Y  dclick:X:Y                 a left, right or double click at the window's pixel X,Y, in one frame
 //   drag:X1:Y1:X2:Y2*N      the left button down at 1, moved in a straight line over N frames, up at 2
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
-//   shot                    the frame just drawn is saved as shot-01.png, shot-02.png, ... (takes no frame)
+//   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
+//   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3), UP degrees above its centre
+//                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 180), MM millimetres from the centre (0 or not given:
+//                           from its box's size), with a shot at each stop (key_orbit.h); it takes as many frames as it needs, at most kKeyScriptOrbitFrames
 // KEY names: a-z, 0-9, up down left right pageup pagedown home end insert delete space enter escape tab backspace f1-f12, lbracket rbracket
 // comma period slash semicolon quote minus equals, numpad0-numpad9 numpadplus numpadminus numpadstar numpadslash, shift ctrl alt.
 //
@@ -31,6 +34,9 @@ namespace host
 	int const kKeyScriptMostFrames = 3000;
 	int const kKeyScriptMostPixel = 16383;   // a window's pixel; whether it is inside the window is the editor's check, when the step runs
 	size_t const kKeyScriptMostTyped = 128;
+	int const kKeyScriptOrbitFrames = 1500;   // the most an orbit step takes (the run is made that long; it ends sooner when the orbit does)
+	size_t const kKeyScriptMostOrbitName = 64;
+	int const kKeyScriptMostOrbitMm = 100000;
 
 	enum class KeyStepKind
 	{
@@ -41,7 +47,8 @@ namespace host
 		DoubleClick,
 		Drag,
 		Type,
-		Shot
+		Shot,
+		Orbit
 	};
 
 	struct KeyStep
@@ -54,13 +61,16 @@ namespace host
 		int frames = 1;           // Wait, Key, Drag: how many frames the step takes; Type: one a letter; Click, DoubleClick, Shot: as written below
 		int x1 = 0, y1 = 0;       // Click, RightClick, DoubleClick, Drag: the window's pixel
 		int x2 = 0, y2 = 0;       // Drag: where the button comes up
-		std::string text;         // Type: the letters (a space already put for each _)
+		std::string text;         // Type: the letters (a space already put for each _); Orbit: the subject's name (the same)
+		int up = 45;              // Orbit: degrees above the subject's centre
+		int around = 45;          // Orbit: degrees round from one stop to the next
+		int distance = 0;         // Orbit: millimetres from the centre, 0 for the box's own
 	};
 
 	// The script into *steps; false with *why ("step 3 (\"upp*2\"): ...") on anything the format above doesn't allow, and *steps empty
 	bool KeyScript_Parse(char const *script, std::vector<KeyStep> *steps, std::string *why);
 
-	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none
+	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none, an orbit at most kKeyScriptOrbitFrames
 	int KeyScript_StepFrames(KeyStep const &step);
 
 	// The frames the whole script takes
