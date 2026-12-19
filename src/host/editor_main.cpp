@@ -33,6 +33,9 @@
 // - -screen <name>: the editor starts on that screen's bar (Track Editing, Light Sourcing (with Doors), ...), so a proof run can show
 //   any screen. The name has to be EXACTLY one of the screens' (inteng_menus.h, IntengMenus_ScreenFromCommandWord); anything else is
 //   refused, naming the allowed ones, and nothing opens. (Added 2026-11-15 by Melanikus (Apone).)
+// - -shown, with -picture: the run's window is shown, for someone watching the run rather than using the machine. Everything else stays
+//   as in any -picture run: no message box, no sound, the picture saved and the editor closed after its frames. A shown window can take
+//   the keyboard (it did on Windows, 2026-11-14), which is why a plain -picture run never shows one.
 //
 // NO CONSOLE: the editor is a Windows program, not a console one (the project's SubSystem), so "Open with" and a double-click open its
 // window and nothing else: no black console window flashing up and closing with the reason in it. What it says on its error and normal
@@ -18048,6 +18051,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	long pictureAfter = 0;
 	size_t startScreen = host::kIntengHub;
 	bool screenGiven = false;
+	bool pictureShown = false;   // -shown: a -picture run shows its window, for someone watching the run
 	bool mixedProof = false;   // -mixed: a proof run does Module Linking's Mixed on the fifth frame, with the room the camera is in tinted purple (as the current module is)
 	bool showAllProof = false;   // -showall: a proof run does Module Linking's Show All on the fifth frame and says what it painted
 	bool strategyAllKinds = false;   // -strategyallkinds: one run that edits a field of every kind Assign Strategy can give
@@ -18125,6 +18129,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		else if (wcscmp(args[i], L"-nofile") == 0)
 		{
 			noFileProof = true;
+		}
+		else if (wcscmp(args[i], L"-shown") == 0)
+		{
+			pictureShown = true;
 		}
 		else if (wcscmp(args[i], L"-mixed") == 0)
 		{
@@ -18307,7 +18315,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else
 		{
-			badCommandLine = "the command line takes one level file, -picture <frames>, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
+			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
 		}
 	}
 	if (!badCommandLine && !openAt.place.screen.empty() && !host::OpenAt_Screen(openAt, screenGiven, &startScreen, &openAtWhy))
@@ -18694,7 +18702,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	LogString(startPlace.words);
 	host::OomGuard_LogTo(std::string(GetSaveFolderPath()) + logFilename);   // after the log's first line: the run's own log, never the one moved along
-	EditorWindowStart const windowStart = { startPlace.x, startPlace.y, startPlace.width, startPlace.height, startPlace.popup, pictureAfter != 0 };
+	EditorWindowStart const windowStart = { startPlace.x, startPlace.y, startPlace.width, startPlace.height, startPlace.popup, pictureAfter != 0 && !pictureShown };
 	char const *windowWhy = "";
 
 	if (!EditorWindow_Open(EditorWindowProc, windowStart, &editorWindow, &hWndMain, &windowWhy))
