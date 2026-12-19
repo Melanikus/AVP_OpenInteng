@@ -40,6 +40,8 @@
 #include "star_proof_view.h"
 #include "state_line.h"
 #include "track_view.h"
+#include "editor_keys.h"   // the editor's own key and message names
+#include "editor_window.h"   // EditorWindow_KeyHeld
 
 namespace
 {
@@ -1349,7 +1351,7 @@ bool host::SkyShips_Drag(int32_t x, int32_t y, std::string *words)
 	{
 		double turned = Gizmo_AngleAbout(ringFrame.axis[ringHeld], ringFrom, now);
 
-		if (GetKeyState(VK_SHIFT) & 0x8000)
+		if (EditorWindow_KeyHeld(kKeyShift))
 		{
 			turned = Gizmo_Snap(turned, kGizmoSnapRadians);
 		}

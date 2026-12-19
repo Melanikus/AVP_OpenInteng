@@ -24,6 +24,7 @@
 #include "waypoint_mode.h"
 #include "waypoint_net_level.h"
 #include "world_overlay.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 namespace
 {
@@ -445,7 +446,7 @@ bool WaypointGizmo_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
 
-	if (key == VK_ESCAPE && dragging)
+	if (key == kKeyEscape && dragging)
 	{
 		GiveUp();
 		Say("Waypoint " + std::to_string((long long)dragIndex) + ": the drag was given up; the box is where it was");

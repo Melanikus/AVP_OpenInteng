@@ -92,7 +92,7 @@ namespace host
 	// The screen drew "Loading N%" this frame (counted, for the state line)
 	void VideoMode_LoadingDrawn();
 
-	// FILES HANDED IN, by a drop on the window while on the Video screen (WM_DROPFILES's list, video_drop.h VideoDrop_FromHdrop) or the harness's drop-file
+	// FILES HANDED IN, by a drop on the window while on the Video screen (kMsgDropFiles's list, video_drop.h VideoDrop_FromHdrop) or the harness's drop-file
 	// (VideoDrop_FromHarness): checked (video_drop.h), then read on the worker. `listed`: how many files were handed over in all. False when refused or busy, with the
 	// reason on the status line
 	bool VideoMode_Dropped(std::vector<std::wstring> const &paths, size_t listed);

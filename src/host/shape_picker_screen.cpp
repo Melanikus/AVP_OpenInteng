@@ -45,6 +45,7 @@
 #include "state_line.h"
 #include "text_scale.h"
 #include "texture_window_paint.h"  // ShapePickerPaint_Draw
+#include "editor_keys.h"   // the editor's own key and message names
 
 namespace
 {
@@ -1631,16 +1632,16 @@ bool ShapePickerScreen_Key(WPARAM key)
 
 	switch (key)
 	{
-	case VK_ESCAPE: ShapePickerScreen_Close(true); return true;
-	case VK_RETURN: PlaceSelected(); return true;
-	case VK_LEFT: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Left); break;
-	case VK_RIGHT: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Right); break;
-	case VK_UP: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Up); break;
-	case VK_DOWN: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Down); break;
-	case VK_PRIOR: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::PageUp); break;
-	case VK_NEXT: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::PageDown); break;
-	case VK_HOME: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Home); break;
-	case VK_END: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::End); break;
+	case kKeyEscape: ShapePickerScreen_Close(true); return true;
+	case kKeyEnter: PlaceSelected(); return true;
+	case kKeyLeft: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Left); break;
+	case kKeyRight: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Right); break;
+	case kKeyUp: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Up); break;
+	case kKeyDown: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Down); break;
+	case kKeyPageUp: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::PageUp); break;
+	case kKeyPageDown: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::PageDown); break;
+	case kKeyHome: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::Home); break;
+	case kKeyEnd: view = host::ShapePicker_Key(view, layout, list.tiles.size(), host::ShapePickerKey::End); break;
 	default: break;
 	}
 
@@ -1655,7 +1656,7 @@ void ShapePickerScreen_Click(int32_t x, int32_t y)
 		return;
 	}
 
-	// a thumb still held is let go by any press (Frost's review of b4521891, SHOULD 1: let go outside the window, no WM_LBUTTONUP reached us, and the next press's
+	// a thumb still held is let go by any press (Frost's review of b4521891, SHOULD 1: let go outside the window, no kMsgLeftUp reached us, and the next press's
 	// moves scrolled the rows)
 	dragging = false;
 

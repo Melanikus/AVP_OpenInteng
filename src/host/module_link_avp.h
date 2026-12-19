@@ -4,7 +4,7 @@
 // INTENG (re-tools\projects\vasquez-inteng\out; AvP-docs reassess/module-linking.md, the four Link with AVP rows):
 // - THE SWITCH: FUN_004c1a90 0x4c36b6-0x4c36da flips DAT_0070436c and ticks the item (the menu object's +0x2c with 400 and the flag), and nothing else; Exit clears it (FUN_004c3b90
 //   0x4c3bb3, so Exit + New / All Adjacencies too).
-// - ITS READER is the window procedure, on WM_ACTIVATEAPP (listing-all-4.txt 0x58ba6f-0x58bc26): wParam goes to DAT_00602b20; after the surfaces and the cursor, with the switch on, the
+// - ITS READER is the window procedure, on kMsgActivateApp (listing-all-4.txt 0x58ba6f-0x58bc26): wParam goes to DAT_00602b20; after the surfaces and the cursor, with the switch on, the
 //   program GETTING the focus calls FUN_004c19a0 and LOSING it calls FUN_004c0f00 (dump-all-2.txt 59060 / 58581). (Until 11-18 the docs said the switch was read by nothing.)
 // - FUN_004c0f00, THE FOCUS LOST: the current module's tree is written into the level when it changed (FUN_004c10c0, FUN_004c17a0, its "changed" cleared), then "module.aaa" is made
 //   (CreateFileA, GENERIC_WRITE, not shared, CREATE_ALWAYS): 60 bytes of the level's file name (DAT_0060801c +0x2c, the File_Chunk's), then for every object of the level's list
@@ -85,7 +85,7 @@ namespace host
 	// Module Linking's Exit (FUN_004c3b90 0x4c3bb3): the switch off
 	void ModuleLinkAvp_Off();
 
-	// The window procedure's WM_ACTIVATEAPP (0x58bc04): with the switch on, active false writes the tree and module.aaa, active true takes module.bbb's camera
+	// The window procedure's kMsgActivateApp (0x58bc04): with the switch on, active false writes the tree and module.aaa, active true takes module.bbb's camera
 	void ModuleLinkAvp_AppActive(bool active);
 
 	// The harness's fields, every frame: linkavp (on / off), linkavpaaa (the last module.aaa: what was written or why not), linkavpbbb (the last module.bbb: taken, or why not)

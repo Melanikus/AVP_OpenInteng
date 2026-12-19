@@ -51,7 +51,7 @@ void WaterPictureGrid_Pointer(int32_t x, int32_t y);   // the pointer, in the ed
 bool WaterPictureGrid_Press(int32_t x, int32_t y);     // a left press: true when the grid is open (it takes every press): a tile picks, the bar scrolls
 bool WaterPictureGrid_Drag(int32_t y);                 // the left button held: true while the bar's thumb is dragged (the rows follow it)
 bool WaterPictureGrid_Release();                       // the left button up: true when it let the thumb go
-void WaterPictureGrid_Wheel(int32_t delta);            // the wheel (WM_MOUSEWHEEL's delta): the rows scroll
+void WaterPictureGrid_Wheel(int32_t delta);            // the wheel (kMsgWheel's delta): the rows scroll
 bool WaterPictureGrid_Escape();                        // Esc: true when the grid was open (it closes, the picture kept)
 void WaterPictureGrid_Close();                         // closes it, as Esc does, if it is open
 // The level is going: the grid closes, and every picture the pickers kept (model/picture_keep.h) is let go, before the level is, so the next level's load is

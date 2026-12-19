@@ -25,11 +25,11 @@
 
 namespace host
 {
-	// The WM_COPYDATA tag the scenario harness's drop-file sends its paths with ('DROP'): one path a line, UTF-8, taken by the same check as a real drop
+	// The kMsgCopyData tag the scenario harness's drop-file sends its paths with ('DROP'): one path a line, UTF-8, taken by the same check as a real drop
 	unsigned long const kVideoDropTag = 0x44524f50ul;
 
-	// The files a drop handed over (DragQueryFileW on the WM_DROPFILES handle), each as Windows gives it; at most `most` (the rest counted in *more); the handle is
-	// not released here (the window's WM_DROPFILES does that)
+	// The files a drop handed over (DragQueryFileW on the kMsgDropFiles handle), each as Windows gives it; at most `most` (the rest counted in *more); the handle is
+	// not released here (the window's kMsgDropFiles does that)
 	std::vector<std::wstring> VideoDrop_FromHdrop(HDROP drop, size_t most, size_t *more);
 
 	// The harness's list: UTF-8 text, one path a line (no line, or a line that isn't UTF-8, gives no path for it)

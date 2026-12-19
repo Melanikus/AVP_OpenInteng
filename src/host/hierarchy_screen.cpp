@@ -179,6 +179,7 @@
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
 #include "placement_special_alt.h"   // Alt Locations on the current special object (OP-34..38, OP-91; V-28)
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
+#include "editor_keys.h"   // the editor's own key and message names
 
 static std::string HierarchyFlagName(int bit)
 {
@@ -551,7 +552,7 @@ static void HierarchyPutSequencesOnTheFloor()
 // posted Ctrl got through only while ctrlHeld read the real keyboard and this read the key table (until 2f4e9ff made both read the table). True when the key was one of them.
 bool HierarchyCtrlKey(WPARAM key)
 {
-	if (!onHierarchy || ShiftDown() || !KeyHeldNow(VK_CONTROL) || (key != 'R' && key != 'F'))
+	if (!onHierarchy || ShiftDown() || !KeyHeldNow(kKeyCtrl) || (key != 'R' && key != 'F'))
 	{
 		return false;
 	}
@@ -579,7 +580,7 @@ bool HierarchyModeKey(WPARAM key)
 	bool const vertexKey = key == 'V';   // V: Toggle vertex selection (0x63); Shift + V: Add selected vertices to selected bone (0x61)
 	bool const deltaKey = shift && (key == 'S' || key == 'P' || key == 'O');   // the keys marked * apply to the delta sequence (inteng's help): commands 0x9 (select it), 0xb / 0xc (play / stop it)
 
-	if (!detailKey && !distanceKey && !deltaKey && !vertexKey && (shift || (key != 'T' && key != 'W' && key != 'C' && key != 'B' && key != VK_RETURN)))
+	if (!detailKey && !distanceKey && !deltaKey && !vertexKey && (shift || (key != 'T' && key != 'W' && key != 'C' && key != 'B' && key != kKeyEnter)))
 	{
 		return false;
 	}
@@ -698,13 +699,13 @@ bool HierarchyModeKey(WPARAM key)
 		return true;
 	}
 
-	if (KeyHeldNow(VK_CONTROL))
+	if (KeyHeldNow(kKeyCtrl))
 	{
 		return false;
 	}
 
-	bool const plus = key == VK_OEM_PLUS || key == VK_ADD;
-	bool const minus = key == VK_OEM_MINUS || key == VK_SUBTRACT;
+	bool const plus = key == kKeyPlus || key == kKeyPadPlus;
+	bool const minus = key == kKeyMinus || key == kKeyPadMinus;
 
 	if (key == 'H')
 	{
@@ -781,7 +782,7 @@ bool HierarchyModeKey(WPARAM key)
 		Answer(hierarchyPlayAll ? "Play commands affect the turret and delta sequences as well as the main sequence" : "Play commands affect the main sequence only");
 		hierarchyAnswerUntil = GetTickCount() + 5000;
 	}
-	else if (!shift && key == VK_RETURN)
+	else if (!shift && key == kKeyEnter)
 	{
 		// Return (key code 6 -> 0x47, FUN_004889d0 0x488a37-0x488a80; row C-47): only when the hierarchy code marked the file changed (DAT_00637134; ours: the model differs from its last
 		// save), the words "Saving" (0x5d5730) at (200, 100) (FUN_0057bd40(200, 100, 0, words)), then the save (FUN_00481b60 the sounds, FUN_004719e0 the file) and the collections' text

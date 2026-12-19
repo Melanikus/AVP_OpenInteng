@@ -40,6 +40,7 @@
 #include "dialogs.h"            // Dialogs_Form: the waterfall's own window
 #include "waterfall_sheet_gizmo.h"
 #include "world_overlay.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 namespace
 {
@@ -1473,7 +1474,7 @@ bool WaterfallGizmo_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
 
-	if (key == VK_ESCAPE && dragging)
+	if (key == kKeyEscape && dragging)
 	{
 		GiveUp();
 		Say(Name(dragIndex) + ": the drag was given up; the waterfall is where it was");

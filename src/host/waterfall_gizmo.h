@@ -35,11 +35,11 @@ bool WaterfallGizmo_PickPicture(std::function<void()> const &after);   // Water 
 std::string WaterfallGizmo_CurrentWords();                       // Water Options (AvPx): "<its name>: <its picture>" of the current waterfall, "" when none is
 bool WaterfallGizmo_Edit();                                     // Object > Edit: true when a current waterfall took it (its own window)
 bool WaterfallGizmo_Delete();                                    // Object > Delete: true when a current waterfall took it
-bool WaterfallGizmo_Press(int32_t x, int32_t y);                 // WM_LBUTTONDOWN on the view: true when a handle or a waterfall's cross took the press
+bool WaterfallGizmo_Press(int32_t x, int32_t y);                 // kMsgLeftDown on the view: true when a handle or a waterfall's cross took the press
 bool WaterfallGizmo_PressOutline(int32_t x, int32_t y);          // the same press AFTER every gizmo, just before the pick: true when a waterfall's outline took it
-bool WaterfallGizmo_Pointer(int32_t x, int32_t y, bool shift);   // WM_MOUSEMOVE on the view: true while a drag has the pointer
-bool WaterfallGizmo_Release();                                   // WM_LBUTTONUP: true when a drag ended (and was written)
-void WaterfallGizmo_ButtonUp();                                  // WM_MOUSEMOVE with the left button up: a drag let go outside the window ends there
+bool WaterfallGizmo_Pointer(int32_t x, int32_t y, bool shift);   // kMsgMouseMove on the view: true while a drag has the pointer
+bool WaterfallGizmo_Release();                                   // kMsgLeftUp: true when a drag ended (and was written)
+void WaterfallGizmo_ButtonUp();                                  // kMsgMouseMove with the left button up: a drag let go outside the window ends there
 bool WaterfallGizmo_Key(unsigned key, bool shift, bool ctrl);    // a key's first press: true when the gizmo took it (Esc while dragging, Ctrl+Z)
 void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight);   // each frame, AFTER WaterGizmo_Frame: the gizmo's lines (only while a waterfall is current)
 void WaterfallGizmo_AfterEyes();                                 // the frame's camera is in: the lines made again, AFTER WaterGizmo_AfterEyes

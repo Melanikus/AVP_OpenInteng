@@ -7,8 +7,8 @@
 // The menu bar (src/ui/menu_bar.h) is made from this table, so a command and its menu item can never say different things. The
 // table is Dietrich's; Frost adds the View menu's draw modes and toggles, and Hicks's side the level opening, each as a line here.
 // - Each action's number is above 0 and used once, its menu is one of the four, and its words are the editor's own.
-// - A key is the keyboard's own key (WM_KEYDOWN's virtual key), with Ctrl and Shift held or not. The numeric
-//   keypad's 7 and the main row's 7 are different keys that do different things, which the letter a key types (WM_CHAR) can't tell
+// - A key is the keyboard's own key (kMsgKeyDown's virtual key), with Ctrl and Shift held or not. The numeric
+//   keypad's 7 and the main row's 7 are different keys that do different things, which the letter a key types (kMsgChar) can't tell
 //   apart. Alt is never part of a key: Alt and a key are Windows' (Alt+F4 closes the window) and the menu bar's.
 // - The words beside an item are made from its key, so they can't name a key the item doesn't have. Keys Windows
 //   does itself, such as Alt+F4, are only shown.
@@ -354,7 +354,7 @@ bool EditorActions_MakeMenus(const EditorAction *actions, size_t actionCount, ui
 const EditorAction *EditorActions_Find(int32_t id);
 
 // The action a key does, in a table of actions (the editor's own is kEditorActions), when no menu is open, or null.
-// virtualKey is the key WM_KEYDOWN gives. With Alt held (or AltGr, which Windows gives as Ctrl and Alt together) it's none, as those
+// virtualKey is the key kMsgKeyDown gives. With Alt held (or AltGr, which Windows gives as Ctrl and Alt together) it's none, as those
 // keys are Windows', the menu bar's and typing's.
 const EditorAction *EditorActions_ForKey(const EditorAction *actions, size_t actionCount, uint8_t virtualKey, bool shiftHeld,
 	bool ctrlHeld, bool altHeld);

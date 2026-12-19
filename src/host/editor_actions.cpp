@@ -8,6 +8,7 @@
 #include <windows.h>   // only for the keys' numbers, VK_...
 #include <stdio.h>
 #include <string.h>
+#include "editor_keys.h"   // the editor's own key and message names
 
 const char kEditorAboutWords[] = "AVP_OpenInteng: the map editor for Aliens versus Predator, drawn with the game's own engine (AvPx)";
 const char kEditorOpenNotYetWords[] = "Opening another level isn't here yet: the editor opens the level AVP_OpenInteng.ini names";
@@ -159,16 +160,16 @@ const EditorMoveKeys kEditorMoves[] =
 	// move                  words         key
 	{ EditorMove::Forward,   "forward",    'A' },
 	{ EditorMove::Back,      "back",       'Z' },
-	{ EditorMove::Left,      "left",       VK_NUMPAD1 },
-	{ EditorMove::Right,     "right",      VK_NUMPAD3 },
-	{ EditorMove::Up,        "up",         VK_SUBTRACT },
-	{ EditorMove::Down,      "down",       VK_ADD },
-	{ EditorMove::TurnLeft,  "turn left",  VK_NUMPAD4 },
-	{ EditorMove::TurnRight, "turn right", VK_NUMPAD6 },
-	{ EditorMove::LookUp,    "look up",    VK_NUMPAD2 },
-	{ EditorMove::LookDown,  "look down",  VK_NUMPAD8 },
-	{ EditorMove::RollLeft,  "roll left",  VK_NUMPAD7 },
-	{ EditorMove::RollRight, "roll right", VK_NUMPAD9 },
+	{ EditorMove::Left,      "left",       kKeyPad1 },
+	{ EditorMove::Right,     "right",      kKeyPad3 },
+	{ EditorMove::Up,        "up",         kKeyPadMinus },
+	{ EditorMove::Down,      "down",       kKeyPadPlus },
+	{ EditorMove::TurnLeft,  "turn left",  kKeyPad4 },
+	{ EditorMove::TurnRight, "turn right", kKeyPad6 },
+	{ EditorMove::LookUp,    "look up",    kKeyPad2 },
+	{ EditorMove::LookDown,  "look down",  kKeyPad8 },
+	{ EditorMove::RollLeft,  "roll left",  kKeyPad7 },
+	{ EditorMove::RollRight, "roll right", kKeyPad9 },
 };
 
 static_assert(sizeof(kEditorMoves) / sizeof(kEditorMoves[0]) == (size_t)EditorMove::Count, "the camera's keys have one line for each move");
@@ -186,17 +187,17 @@ static bool KeyName(uint8_t key, char *name, size_t size)
 	{
 		written = snprintf(name, size, "%c", (char)key);
 	}
-	else if (key >= VK_NUMPAD0 && key <= VK_NUMPAD9)
+	else if (key >= kKeyPad0 && key <= kKeyPad9)
 	{
-		written = snprintf(name, size, "Num %d", key - VK_NUMPAD0);
+		written = snprintf(name, size, "Num %d", key - kKeyPad0);
 	}
-	else if (key == VK_ADD || key == VK_SUBTRACT)
+	else if (key == kKeyPadPlus || key == kKeyPadMinus)
 	{
-		written = snprintf(name, size, "Num %c", key == VK_ADD ? '+' : '-');
+		written = snprintf(name, size, "Num %c", key == kKeyPadPlus ? '+' : '-');
 	}
-	else if (key == VK_LEFT || key == VK_RIGHT || key == VK_UP || key == VK_DOWN)
+	else if (key == kKeyLeft || key == kKeyRight || key == kKeyUp || key == kKeyDown)
 	{
-		written = snprintf(name, size, "%s", key == VK_LEFT ? "Left" : key == VK_RIGHT ? "Right" : key == VK_UP ? "Up" : "Down");
+		written = snprintf(name, size, "%s", key == kKeyLeft ? "Left" : key == kKeyRight ? "Right" : key == kKeyUp ? "Up" : "Down");
 	}
 
 	return written > 0;

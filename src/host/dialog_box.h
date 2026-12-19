@@ -121,7 +121,7 @@ namespace host
 
 	int32_t const kDialogScrollBarWidth = 16;   // the list's scroll bar: as wide as the box's arrow (dialogs.cpp)
 	int32_t const kDialogWheelRows = 3;         // rows a notch of the mouse wheel scrolls (Windows' "lines to scroll", as it comes)
-	int32_t const kDialogWheelNotch = 120;      // a notch, as WM_MOUSEWHEEL counts it (WHEEL_DELTA)
+	int32_t const kDialogWheelNotch = 120;      // a notch, as kMsgWheel counts it (WHEEL_DELTA)
 
 	// The keys an open list takes (the dialogs read them as Windows' virtual keys: dialogs.cpp)
 	enum class DialogListKey
@@ -212,7 +212,7 @@ namespace host
 		void NextField();
 
 		// A combo's open list (the list that scrolls, above). Each gives true when an open list took it:
-		// - Wheel: the mouse wheel (delta as WM_MOUSEWHEEL gives it: 120 a notch, more than 0 toward the list's top), 3 rows a notch; the list stays open and nothing is picked;
+		// - Wheel: the mouse wheel (delta as kMsgWheel gives it: 120 a notch, more than 0 toward the list's top), 3 rows a notch; the list stays open and nothing is picked;
 		// - ListKey: Up and Down a row, Page Up and Page Down the rows in view less one, Home and End the first and the last row (as Windows' list boxes move; Wine's listbox.c
 		//   writes the same rules down), the list scrolled so that row is in view;
 		// - ListReturn: picks the row the keys are on, as a press on it does, and closes the list (the dialog stays open);

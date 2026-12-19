@@ -44,6 +44,8 @@
 #include "water_options.h"      // WaterOptions_TypedFloor: the floor plane follows the Floor box as it is typed (added 2026-12-05 for the AvP port)
 #include "avpx_data_rules.h"    // the game's floor depth, its default and bounds, as AvPx holds it (added 2026-12-05 for the AvP port)
 #include "world_overlay.h"
+#include "editor_keys.h"   // the editor's own key and message names
+#include "editor_window.h"   // EditorWindow_DoubleClickRule
 
 namespace
 {
@@ -2085,10 +2087,15 @@ void WaterGizmo_ViewPress(int32_t x, int32_t y, uint32_t time)
 {
 	// Windows' own double click: the second press within its double-click time of the first, and inside its double-click box (that size, centred on the
 	// first press), in the editor's own pixels as the presses are. A third press starts again, as in Windows
-	int32_t const boxX = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CXDOUBLECLK)) / 2;
-	int32_t const boxY = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CYDOUBLECLK)) / 2;
+	uint32_t rule = 0;
+	int ruleWidth = 0, ruleHeight = 0;
 
-	lastWasDouble = havePress && (uint32_t)(time - pressTime) <= (uint32_t)GetDoubleClickTime() && abs(x - pressX) <= boxX && abs(y - pressY) <= boxY;
+	EditorWindow_DoubleClickRule(&rule, &ruleWidth, &ruleHeight);
+
+	int32_t const boxX = host::TextScale_ToOwn((int32_t)ruleWidth) / 2;
+	int32_t const boxY = host::TextScale_ToOwn((int32_t)ruleHeight) / 2;
+
+	lastWasDouble = havePress && (uint32_t)(time - pressTime) <= rule && abs(x - pressX) <= boxX && abs(y - pressY) <= boxY;
 	havePress = !lastWasDouble;
 	pressX = x;
 	pressY = y;
@@ -2156,7 +2163,7 @@ bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
 
-	if (key == VK_ESCAPE && dragging)
+	if (key == kKeyEscape && dragging)
 	{
 		GiveUp();
 		Say(Name(dragIndex) + ": the drag was given up; the surface is where it was");

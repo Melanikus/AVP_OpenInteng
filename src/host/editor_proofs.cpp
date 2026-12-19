@@ -167,6 +167,8 @@
 #include "open_with.h"
 
 #include "editor_shared.h"
+#include "editor_keys.h"   // the editor's own key and message names
+#include "editor_window.h"   // EditorWindow_Send: a step's key or click, handed to the window now
 
 // -strategyproof (a hidden -picture run, nobody at the screen; Strategy mode's MAIN JOB in the running editor): from the fifth frame, a step every second frame, through the editor's own
 // functions and the prompts' own answers: pick a placed object (A) -> Assign Strategy (kind 1 of the list) -> Edit a field of its strategy (the field-edit path the panel uses) -> pick a second
@@ -1394,7 +1396,7 @@ void RunTheTrackProof(long frame)
 				FlyCamera_Hold(theCamera);
 			}
 
-			SendMessage(editorWindow, WM_KEYDOWN, 'F', 0);
+			EditorWindow_Send(editorWindow, kMsgKeyDown, 'F', 0);
 			step = 33;
 			return;
 		}
@@ -1532,16 +1534,16 @@ void RunTheTrackProof(long frame)
 	if (step == 13)
 	{
 		// inteng's keys on the Track Edit screen, through the window as a person's keys: O shows / hides the section's start position (the view's start cross), P switches the turn between about the centre and about the pivot
-		SendMessage(editorWindow, WM_KEYDOWN, 'O', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'O', 0);
 
 		bool const startHidden = !trackShowStart;
 
-		SendMessage(editorWindow, WM_KEYDOWN, 'O', 0);
-		SendMessage(editorWindow, WM_KEYDOWN, 'P', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'O', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'P', 0);
 
 		bool const aboutPivot = trackTurnAboutPivot;
 
-		SendMessage(editorWindow, WM_KEYDOWN, 'P', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'P', 0);
 		say(std::string("keys on the Track Edit screen: O hides the start position (") + (startHidden ? "yes" : "NO") + ") and shows it again (" + (trackShowStart ? "yes" : "NO") + "); P switches to rotation about the pivot (" + (aboutPivot ? "yes" : "NO") +
 			") and back (" + (!trackTurnAboutPivot ? "yes" : "NO") + ")");
 
@@ -1574,15 +1576,15 @@ void RunTheTrackProof(long frame)
 	if (step == 20)
 	{
 		// inteng's way of placing the end: F flies the marker (the cursor takes the camera's place plus its offset), X and B switch Move Rel to Axes and Inc Bounding Box, F lets it go there
-		SendMessage(editorWindow, WM_KEYDOWN, 'F', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'F', 0);
 
 		bool const flying = trackFly && statusWords && strstr(statusWords, "Fly end marker: on") != nullptr;
 
-		SendMessage(editorWindow, WM_KEYDOWN, 'X', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'X', 0);
 
 		bool const xOn = flyRelAxes && statusWords && strstr(statusWords, "Move Rel to Axes: on") != nullptr;
 
-		SendMessage(editorWindow, WM_KEYDOWN, 'B', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'B', 0);
 
 		bool const bOn = flyIncBox && statusWords && strstr(statusWords, "Inc Bounding Box: on") != nullptr;
 
@@ -1609,7 +1611,7 @@ void RunTheTrackProof(long frame)
 
 		say(std::string("the camera moved by 20000 0 -10000: the marker moved to ") + std::to_string((long long)threeCursor[0]) + " " + std::to_string((long long)threeCursor[1]) + " " + std::to_string((long long)threeCursor[2]) + (followed ? " = it followed" : " (NOT following)"));
 
-		SendMessage(editorWindow, WM_KEYDOWN, 'F', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'F', 0);
 
 		bool const let = !trackFly && !flyRelAxes && !flyIncBox && statusWords && strstr(statusWords, "Fly end marker: off") != nullptr;
 
@@ -1715,13 +1717,13 @@ void RunTheTrackProof(long frame)
 		{
 			if (formRows[i].checked != want[i])
 			{
-				FormKey(WM_CHAR, ' ');
+				FormKey(kMsgChar, ' ');
 			}
 
-			FormKey(WM_KEYDOWN, VK_DOWN);
+			FormKey(kMsgKeyDown, kKeyDown);
 		}
 
-		FormKey(WM_KEYDOWN, VK_RETURN);
+		FormKey(kMsgKeyDown, kKeyEnter);
 
 		host::TrackLoaded now;
 		bool ok = promptFor == kPromptNone && host::TrackLoad(open, id, &now) == host::TrackEditResult::Done && (now.track.flags & 0xf) == 3;
@@ -1754,22 +1756,22 @@ void RunTheTrackProof(long frame)
 		{
 			for (int i = 0; i < 80; i++)
 			{
-				FormKey(WM_KEYDOWN, VK_BACK);
+				FormKey(kMsgKeyDown, kKeyBackspace);
 			}
 
 			for (char const *p = text; *p; p++)
 			{
-				FormKey(WM_CHAR, (WPARAM)*p);
+				FormKey(kMsgChar, (WPARAM)*p);
 			}
 
-			FormKey(WM_KEYDOWN, VK_DOWN);
+			FormKey(kMsgKeyDown, kKeyDown);
 		};
 
 		typeInto("door_open.wav");
 		typeInto("100000");
 		typeInto("200000");
 		typeInto("100");
-		FormKey(WM_KEYDOWN, VK_RETURN);
+		FormKey(kMsgKeyDown, kKeyEnter);
 
 		host::TrackLoaded now;
 		bool ok = promptFor == kPromptNone && host::TrackLoad(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore + 1 && now.track.sections[sectionsBefore].time == 163840;
@@ -2397,7 +2399,7 @@ void RunTheModelProof(long frame)
 		HierarchyView_Play(false, false);
 		HierarchyView_SetPosition(0);
 		// C: Use Camera Root (command 0x37): the camera goes to the hierarchy's Camera Root section and looks level
-		SendMessage(editorWindow, WM_KEYDOWN, 'C', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'C', 0);
 		last = frame;
 		step = 6;
 		return;
@@ -2436,7 +2438,7 @@ void RunTheModelProof(long frame)
 	if (step == 7)
 	{
 		// C again (off), then the camera 2 m behind the hierarchy's extent, looking at it: how the same hierarchy looks from outside (picture 5)
-		SendMessage(editorWindow, WM_KEYDOWN, 'C', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'C', 0);
 		last = frame;
 		step = 8;
 		return;
@@ -2608,7 +2610,7 @@ void RunTheModelProof(long frame)
 		{
 			if (step == 14)
 			{
-				SendMessage(editorWindow, WM_KEYDOWN, 'C', 0);
+				EditorWindow_Send(editorWindow, kMsgKeyDown, 'C', 0);
 			}
 
 			HierarchyView_Play(true, true);
@@ -3007,7 +3009,7 @@ void RunTheExitProof(long frame)
 	if (step == 1)
 	{
 		// the keys of the Movement help, through the window as a person's: M selects all modules (Strategy Data), F3 restores the camera position that was saved in F3
-		SendMessage(editorWindow, WM_KEYDOWN, 'M', 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, 'M', 0);
 
 		bool const selected = host::Selection_SetCount() > 0;
 		FlyCamera const before = theCamera ? *theCamera : FlyCamera();
@@ -3021,7 +3023,7 @@ void RunTheExitProof(long frame)
 			FlyCamera_Hold(theCamera);
 		}
 
-		SendMessage(editorWindow, WM_KEYDOWN, VK_F3, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyF3, 0);
 
 		bool const restored = theCamera && theCamera->x == before.x && theCamera->y == before.y && theCamera->z == before.z && theCamera->turn == before.turn;
 
@@ -3292,12 +3294,12 @@ void RunTheExitProof(long frame)
 		// window as a person's key does
 		bool ok = PressTheBarItem("Object Placement") && onScreen("Object Placement");
 
-		SendMessage(editorWindow, WM_KEYDOWN, VK_TAB, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyTab, 0);
 		ok = ok && onScreen("Strategy Data") && strategyFromPlacement;
 
 		bool const entered = ok;
 
-		SendMessage(editorWindow, WM_KEYDOWN, VK_TAB, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyTab, 0);
 		ok = ok && onScreen("Object Placement") && !strategyFromPlacement && promptFor == kPromptNone;
 
 		say(std::string("Tab on Object Placement enters Strategy Data (") + (entered ? "yes" : "NO") + "); Tab there goes back to Object Placement, not the hub (" + (ok ? "yes" : "NO") + ")");
@@ -3413,7 +3415,7 @@ void RunTheMovementProof(long frame)
 	if (step == 0)
 	{
 		start = *theCamera;
-		keyDown[VK_NUMPAD9] = true;
+		keyDown[kKeyPad9] = true;
 		held = 0;
 		step = 1;
 		return;
@@ -3427,7 +3429,7 @@ void RunTheMovementProof(long frame)
 			return;
 		}
 
-		keyDown[VK_NUMPAD9] = false;
+		keyDown[kKeyPad9] = false;
 
 		int const rolled = theCamera->roll;
 
@@ -3440,7 +3442,7 @@ void RunTheMovementProof(long frame)
 		}
 
 		harnessPictureAsked = 1;
-		keyDown[VK_NUMPAD7] = true;
+		keyDown[kKeyPad7] = true;
 		held = 0;
 		step = 2;
 		return;
@@ -3454,7 +3456,7 @@ void RunTheMovementProof(long frame)
 			return;
 		}
 
-		keyDown[VK_NUMPAD7] = false;
+		keyDown[kKeyPad7] = false;
 
 		bool const back = theCamera->roll == start.roll;
 
@@ -3473,7 +3475,7 @@ void RunTheMovementProof(long frame)
 	if (step == 3)
 	{
 		// Insert: the zoom waits for its centre
-		SendMessage(editorWindow, WM_KEYDOWN, VK_INSERT, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyInsert, 0);
 
 		if (zoomStage != 1 || !statusWords || strcmp(statusWords, "Zoom... Choose centre") != 0)
 		{
@@ -3605,7 +3607,7 @@ void RunTheMovementProof(long frame)
 		}
 
 		// a right press: the zoom out; the centre on the middle, a rectangle an eighth of the width wide
-		SendMessage(editorWindow, WM_KEYDOWN, VK_INSERT, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyInsert, 0);
 		ZoomPress(zoomViewBox.x + zoomViewBox.width / 2, zoomViewBox.y + zoomViewBox.height / 2, true);
 		ZoomMove(zoomViewBox.x + zoomViewBox.width / 2 + zoomViewBox.width / 8, zoomViewBox.y + zoomViewBox.height / 2);
 
@@ -3632,14 +3634,14 @@ void RunTheMovementProof(long frame)
 	if (step == 7)
 	{
 		// Home: the default zoom level; Insert then Esc: nothing changes
-		SendMessage(editorWindow, WM_KEYDOWN, VK_HOME, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyHome, 0);
 
 		bool const home = zoomScale == 1.0f;
 		FlyCamera const before = *theCamera;
 
-		SendMessage(editorWindow, WM_KEYDOWN, VK_INSERT, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyInsert, 0);
 		ZoomPress(zoomViewBox.x + zoomViewBox.width / 3, zoomViewBox.y + zoomViewBox.height / 3, false);
-		SendMessage(editorWindow, WM_KEYDOWN, VK_ESCAPE, 0);
+		EditorWindow_Send(editorWindow, kMsgKeyDown, kKeyEscape, 0);
 
 		bool const cancelled = zoomStage == 0 && zoomScale == 1.0f && theCamera->turn == before.turn && theCamera->look == before.look;
 

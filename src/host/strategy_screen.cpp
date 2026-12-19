@@ -175,6 +175,7 @@
 #include "open_with.h"
 
 #include "editor_shared.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 // THE EDIT VIEWS (Edit Strategy 0x7 -> FUN_005286b0 -> the strategy's own method +0x14, one per kind: strategy_views.h). A view is NOT a dialog: it DRAWS lines of text (the first "%s : <Kind>" at (200, 0)) and waits; a left click on a line flips a
 // bit or asks for a number in a text dialog (FUN_00474340 reads a whole number; an answer outside what the view takes leaves the number as it was), the Escape key (slot 0xd87a45) or the right button ends it. A new strategy opens its view at once
@@ -1693,7 +1694,7 @@ void LiftPositionsEnd()
 
 	if (kept.empty())
 	{
-		if (keyDown[VK_ESCAPE])
+		if (keyDown[kKeyEscape])
 		{
 			StrategyViewEnd();   // Escape still held as the collector ends: the view's own check sees it
 		}
@@ -3278,7 +3279,7 @@ void StrategyPickEnd()
 	int32_t const row = strategyPickRow;
 	std::string const request = strategyPickRequest;
 	// the Escape slot (0xd87a45) is set while the key is HELD (FUN_0058c010 sets it, FUN_0058c5e0 clears it when the key comes up): the pick does not read it, and the view ends after the pick only when it is still down
-	bool const escaped = keyDown[VK_ESCAPE];
+	bool const escaped = keyDown[kKeyEscape];
 	uint8_t subject[8];
 	uint8_t picked[8];
 

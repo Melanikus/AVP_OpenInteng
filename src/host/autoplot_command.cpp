@@ -166,6 +166,7 @@
 #include "view_toggles.h"
 #include "view_toggles_game.h"
 #include "window_events.h"
+#include "editor_window.h"   // EditorWindow_BusyPointer
 #include "open_with.h"
 
 #include "editor_shared.h"
@@ -2155,7 +2156,7 @@ bool AutoPlotCommand_BusyCursor()
 		return false;
 	}
 
-	SetCursor(LoadCursor(NULL, IDC_APPSTARTING));
+	EditorWindow_BusyPointer();
 	return true;
 }
 

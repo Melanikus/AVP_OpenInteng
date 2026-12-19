@@ -181,6 +181,7 @@
 #include "shape_identity.h"       // typed placement: ShapeIdentity_PlacedAs, the closed list of what a known shape is made as
 
 #include "editor_shared.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 // ---- CONSTRUCTION, OBJECT: Delete Module's Data and Merge Objects (P11 hosts by Vasquez, wired by Melanikus (Drake) 2026-11-15) ----
 // Both work on inteng's list of selected objects (DAT_00631230; here the selection set, in pick order).
@@ -582,18 +583,18 @@ void ShapeChooserCommand(int32_t what, size_t *screen)
 
 bool ShapeChooserKey(WPARAM key)
 {
-	if (key == VK_RETURN)
+	if (key == kKeyEnter)
 	{
 		ShapeChooserLeave(true, nullptr);
 	}
-	else if (key == VK_ESCAPE)
+	else if (key == kKeyEscape)
 	{
 		ShapeChooserLeave(false, nullptr);
 	}
-	else if ((key == VK_OEM_COMMA || key == VK_OEM_PERIOD) && !chooserList.empty())
+	else if ((key == kKeyComma || key == kKeyPeriod) && !chooserList.empty())
 	{
 		// the key flags DAT_00d87afc / DAT_00d87afe are the virtual keys 0xbc "," and 0xbe "." (the key-down handler FUN_0058c010 stores a key as DAT_00d87a40 + its code): previous and next, wrapping past the list's ends
-		chooserAt = key == VK_OEM_PERIOD ? (chooserAt + 1) % chooserList.size() : (chooserAt + chooserList.size() - 1) % chooserList.size();
+		chooserAt = key == kKeyPeriod ? (chooserAt + 1) % chooserList.size() : (chooserAt + chooserList.size() - 1) % chooserList.size();
 		ShapeChooserShow();
 	}
 	else if (key == 'S' && !chooserList.empty())

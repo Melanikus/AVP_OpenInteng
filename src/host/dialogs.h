@@ -48,12 +48,12 @@ namespace host
 	// That box's width, for a form sized to the screen before it opens (all_stock_maps_ui.h's disclaimer)
 	int32_t Dialogs_ScreenWidth();
 
-	// A left press at (x, y) of the screen's pixels, and a key: isChar for WM_CHAR (key is the letter), else a virtual key. Both return true when a dialog took it.
+	// A left press at (x, y) of the screen's pixels, and a key: isChar for kMsgChar (key is the letter), else a virtual key. Both return true when a dialog took it.
 	bool Dialogs_Press(int32_t x, int32_t y);
 	bool Dialogs_RightPress(int32_t x, int32_t y);   // a RIGHT press: a list's onRight on the row under it; true when a dialog is open (it takes the press)
 	bool Dialogs_Key(bool isChar, uint32_t key);
 
-	// The mouse wheel (delta as WM_MOUSEWHEEL gives it, 120 a notch): an open combo list scrolls by it (dialog_box.h). True when a dialog is open (it takes the wheel). Added 2026-11-21
+	// The mouse wheel (delta as kMsgWheel gives it, 120 a notch): an open combo list scrolls by it (dialog_box.h). True when a dialog is open (it takes the wheel). Added 2026-11-21
 	// by Melanikus (Vasquez).
 	bool Dialogs_Wheel(int32_t delta);
 

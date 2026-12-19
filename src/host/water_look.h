@@ -63,7 +63,7 @@ namespace host
 
 	// The left button in the 3D view, ONLY WATCHED (nothing is taken: the editor goes on with each as before). WaterLook_Press: a press in the view (editor_main.cpp
 	// calls it first, where the press is the view's): its dip, and the button held. WaterLook_Pointer: a move not taken by a gizmo's drag. WaterLook_Release: the
-	// button up (WM_LBUTTONUP, or a move with it up: let go outside the window)
+	// button up (kMsgLeftUp, or a move with it up: let go outside the window)
 	void WaterLook_Press(int32_t x, int32_t y);
 	void WaterLook_Pointer(int32_t x, int32_t y);
 	void WaterLook_Release();

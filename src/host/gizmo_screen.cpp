@@ -27,6 +27,7 @@
 #include "strategy_lookup.h"   // host::ListGenerators: a bad guy's ID, the game's own (issue #171)
 #include "text_scale.h"
 #include "world_overlay.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 namespace
 {
@@ -771,7 +772,7 @@ bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl)
 {
 	(void)shift;
 
-	if (key == VK_ESCAPE && dragging)
+	if (key == kKeyEscape && dragging)
 	{
 		GiveUpTheDrag();
 		Say("Gizmo: the drag was given up; the object is where it was");

@@ -185,6 +185,7 @@
 #include "ground_proof_view.h"   // Sky Map's ground inset: its words over its box
 #include "sky_map_screen.h"    // Sky Map: its main view's lines
 #include "star_proof_view.h"   // the star system's scale, clock and keys, on Sky Map
+#include "editor_keys.h"   // the editor's own key and message names
 
 // A Strategy Edit view's box in the window (the owner's addition, 11-17): half the window each way, never under inteng's 640 x 480 page (the size every view was laid out for), never over the
 // window, centred in it
@@ -255,7 +256,7 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	// FUN_004b7c50: the bar is shown while the pointer is at the top edge (y < 3) or Control is held, and stays while the pointer is inside the bar's height, or a menu is open
 	{
 		bool const open = menuBar.IsOpen() || ALowerMenuIsOpen();
-		bool const control = KeyHeldNow(VK_CONTROL);
+		bool const control = KeyHeldNow(kKeyCtrl);
 		bool const over = barPointerY >= 0 && (barPointerY < 3 || (barVisible && barPointerY < layout.toolbar.y + layout.toolbar.height));
 
 		// a strategy kind's Edit view runs its own loop (S-KC-1: FUN_0052cbb0 and the others clear the window and draw their lines, then FUN_0057bd90): FUN_004b7c50 is not called, so no bar shows over it

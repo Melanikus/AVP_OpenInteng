@@ -179,6 +179,7 @@
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
 #include "placement_special_alt.h"   // Alt Locations on the current special object (OP-34..38, OP-91; V-28)
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
+#include "editor_keys.h"   // the editor's own key and message names
 
 OpenLevelFile *placementRowsOpen = nullptr;
 unsigned placementRowsGeneration = 0;   // and which open of it (Generation(): a level opened in the same sitting may get the same address and Changes() count)
@@ -427,8 +428,8 @@ void PlacedHierarchyFrame(bool here)
 		}
 	}
 
-	bool const comma = keyDown[VK_OEM_COMMA];
-	bool const period = keyDown[VK_OEM_PERIOD];
+	bool const comma = keyDown[kKeyComma];
+	bool const period = keyDown[kKeyPeriod];
 
 	// PH-14: ',' -> FUN_00479290, '.' -> FUN_00479110 on the placed hierarchy's OWN player (+0x5c, made by FUN_00477450 at 0x4e95df). Their "all sequences" test reads that player's +0x88
 	// (FUN_00479110 0x47914a), which FUN_00477450 sets to 0 (0x477603) and nothing of the placed hierarchy writes (Y is Hierarchy mode's, on its own player): all = false, the main only.

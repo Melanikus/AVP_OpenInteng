@@ -39,7 +39,7 @@ namespace host
 	int32_t const kScreenKeyLightHeadlight = 0x7103;   // Light Sourcing, B: the headlight on and off (slot 0xd87a82)
 
 	// What a key does on a screen: the command, or 0 for none. table is the screen's inteng table ("0x5c3508"), or "" for a code-built screen, which is given by name ("Waypoint"); mode is the Waypoint
-	// screen's mode (0 AI modules, 1 waypoints, 2 extents, 3 linking), -1 elsewhere; key is the key's code (a capital letter, a digit, VK_DELETE 0x2e); shift is whether Shift is held.
+	// screen's mode (0 AI modules, 1 waypoints, 2 extents, 3 linking), -1 elsewhere; key is the key's code (a capital letter, a digit, kKeyDelete 0x2e); shift is whether Shift is held.
 	int32_t ScreenKeys_Command(char const *table, char const *name, int mode, uint8_t key, bool shift);
 
 	// The table's rows, for the test and the document: the screen's name, the key, shift, the command, what inteng's handler does
