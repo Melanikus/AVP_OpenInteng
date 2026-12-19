@@ -19,7 +19,7 @@
 #include "level_file.h"
 #include "level_objects.h"
 #include "level_view.h"
-#include "logString.h"
+#include "logstring.h"
 #include "poly_edit.h"
 #include "save_copy.h"
 #include "save_folder.h"

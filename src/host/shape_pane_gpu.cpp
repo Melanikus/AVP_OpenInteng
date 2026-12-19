@@ -31,7 +31,7 @@
 #include "TextureManager.h"
 #include "device_reset_hooks.h"   // what the panes keep on the card alone, let go before a reset (avpx, Melanikus/AvP #299)
 #include "quad_part.h"            // where a region of the atlas lies in the texture's places (avpx, #299)
-#include "logString.h"
+#include "logstring.h"
 
 #include <windows.h>
 #include <string.h>

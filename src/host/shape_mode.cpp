@@ -25,7 +25,7 @@
 #include "shape_mode_read.h"  // what is read from the level for one object (the reading half of this screen)
 #include "shape_model.h"      // model::ShapeModel, model::ReadShapeModel
 #include "shape_pieces_write.h" // ShapePieces_Try / PutBack: the new pieces in the level for a look
-#include "logString.h"           // LogString: the editor's log (settings\avp_log.txt)
+#include "logstring.h"           // LogString: the editor's log (settings\avp_log.txt)
 #include "shape_search.h"        // ShapeSearch_RefreshOrder / Find: where the editor looks for an outside shape's file
 #include "shape_update.h"        // ShapeUpdate_FileName: the file an outside shape comes from
 #include "level_objects.h"     // LevelObjects_OpenForEdit

@@ -8,7 +8,7 @@
 #include "dialogs.h"
 #include "first_launch_screen.h"   // FirstLaunch_ReadIni / FirstLaunch_WriteIni: the ini read whole and written back in one step, as DataFolder= is
 #include "first_launch_ui.h"       // the FOUND form
-#include "logString.h"             // LogString: the editor's log (settings\avp_log.txt)
+#include "logstring.h"             // LogString: the editor's log (settings\avp_log.txt)
 #include "panel_pass.h"            // the letters the dialogs draw with
 #include "shapes_disclaimer_ui.h"  // the disclaimer before a map not by Rebellion has its shapes copied (the owner's, 2026-11-28)
 #include "shapes_scanned.h"

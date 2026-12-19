@@ -24,7 +24,7 @@
 #include "chunk_object.hpp"         // Shape_Chunk (as shape_chooser.cpp)
 #include "chunk_shape.hpp"          // Chunk_With_Children::lookup_single_child
 #include "mishchnk.hpp"             // File_Chunk::list_shapes
-#include "logString.h"
+#include "logstring.h"
 #include "level_file.h"
 #include "level_view.h"            // LevelView_SetPanes: the live panes drawn in the level's frame
 #include "editor_shared.h"         // statusWords, Answer, shapeFolderSetting, theGameFolder, the create's hand-over

@@ -12,7 +12,7 @@
 #include "dialogs.h"
 #include "editor_shared.h"         // statusWords, textPanelText / textPanelNext (inteng's text screen)
 #include "inteng_menus.h"
-#include "logString.h"              // LogString: the editor's log (settings\avp_log.txt)
+#include "logstring.h"              // LogString: the editor's log (settings\avp_log.txt)
 #include "panel_pass.h"            // the letters the dialogs and the text screen draw with
 
 namespace

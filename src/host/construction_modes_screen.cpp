@@ -24,7 +24,7 @@
 #include <math.h>
 #include <string>
 
-#include "logString.h"
+#include "logstring.h"
 #include <memory>
 #include <set>
 #include <utility>
