@@ -91,6 +91,9 @@ void Bink_GotoFrame(BinkHandle &, uint32_t)
 // only made after a film or a piece of music opened (BinkPlayback.cpp:115, SmackerPlayback.cpp:231), which
 // never happens here: Bink never opens (above), and the game's Smacker player, though its decoder is real now, is never
 // started by the editor (none of its ways in, the intro, the menus or a level's film screens, is called; the FMV preview has its own). So every one of them is LOUD. They keep pthread.h's own C names and its __cdecl.
+// WINDOWS ONLY: on Linux the pthreads are the system's own, which the C++ library, X11 and OpenGL use from the program's first moment, so a
+// stand-in with the same name would take their place and stop the editor at its start. (Added 2026-12-19 for the Linux editor.)
+#ifdef _WIN32
 
 int __cdecl pthread_create(pthread_t *, const pthread_attr_t *, void *(__cdecl *)(void *), void *)
 {
@@ -121,3 +124,5 @@ int __cdecl pthread_mutex_unlock(pthread_mutex_t *)
 {
 	EdgeStop("pthread_mutex_unlock");
 }
+
+#endif
