@@ -12,6 +12,10 @@ namespace host
 		double const kPi = 3.14159265358979323846;
 		double const kUnitsPerRadian = 4096.0 / (2.0 * kPi);
 		int const kFramesForTheWay = 40;   // the speed is raised until the way left takes about this many frames
+		// The editor keeps the camera's place in whole millimetres, so a place is seen up to about 0.9 mm off where it is (half a millimetre on each axis).
+		// "Within half a step" allows this much more: with no margin a place just past half a step stepped across and was seen just past it the other way,
+		// and the keys went back and forth for the phase's 240 frames (the orbit's unit test, a camera starting at turn 0, 2026-12-19)
+		double const kPlaceRoundingMm = 1.0;
 
 		// A difference of turns held to -2048..2047 (the shorter way round)
 		int Wrapped(int difference)
@@ -41,8 +45,8 @@ namespace host
 			out->hold[(size_t)key] = true;
 		}
 
-		// The move keys toward a place: along each of the camera's own axes, the key for that way while the place is more than half a step off along it (one step
-		// then lands within half a step; stepMm: what a move key carries the camera in the next frame). True when it is within half a step along all three.
+		// The move keys toward a place: along each of the camera's own axes, the key for that way while the place is more than half a step and kPlaceRoundingMm off
+		// along it (one step then lands within that; stepMm: what a move key carries the camera in the next frame). True when it is within that along all three.
 		bool MoveToward(KeyOrbitSeen const &seen, double const target[3], double stepMm, KeyOrbitDo *out)
 		{
 			if (!seen.axes)
@@ -54,7 +58,7 @@ namespace host
 			double const along[3] = { Along(off, seen.forward), Along(off, seen.right), Along(off, seen.down) };
 			KeyOrbitKey const more[3] = { KeyOrbitKey::Forward, KeyOrbitKey::Right, KeyOrbitKey::Down };
 			KeyOrbitKey const less[3] = { KeyOrbitKey::Back, KeyOrbitKey::Left, KeyOrbitKey::Up };
-			double const half = stepMm / 2.0;
+			double const half = stepMm / 2.0 + kPlaceRoundingMm;
 			bool there = true;
 
 			for (int k = 0; k < 3; k++)
@@ -127,13 +131,26 @@ namespace host
 			return (int)floor(atan2(dy, sqrt(dx * dx + dz * dz)) * kUnitsPerRadian + 0.5);
 		}
 
+		// The look the camera really faces (positive down), from its turn, look and roll. The editor keeps the camera as those three numbers, taken back from its
+		// matrix each frame a key turns it (LevelView_AnglesOfMatrix), and at a turn of a quarter (1024 or 3072) the look and the roll turn about the same axis:
+		// there a look key moves the roll and leaves the look at 0, while the view looks down all the same. This is the facing's own up or down: its look, and
+		// at a turn near a quarter its roll too. Measured 2026-12-19: Waypoint's stop 7 stood at turn 3072, look 0, roll 3549 and faced 547 down, the drop to
+		// the waypoint's centre over its distance across; base2a's stop 7, turn 3070 look 510 roll 4073, faced 533 down where its centre lay 534 down
+		int FacingLook(KeyOrbitSeen const &seen)
+		{
+			double const turn = seen.turn / kUnitsPerRadian, look = seen.look / kUnitsPerRadian, roll = seen.roll / kUnitsPerRadian;
+			double const down = sin(look) * cos(roll) + cos(look) * sin(turn) * sin(roll);
+
+			return (int)floor(asin(down > 1.0 ? 1.0 : (down < -1.0 ? -1.0 : down)) * kUnitsPerRadian + 0.5);
+		}
+
 		// What last frame's keys did to the angles: which way each turns, and how far a frame of its kind (a -keys frame or a fast one)
 		void Learn(KeyOrbit *orbit, KeyOrbitSeen const &seen)
 		{
 			KeyOrbitDo const &was = orbit->last;
 			int *const learned = orbit->steps[was.fast ? 1 : 0];
 			int const turned = Wrapped(seen.turn - orbit->lastTurn);
-			int const looked = seen.look - orbit->lastLook;
+			int const looked = FacingLook(seen) - orbit->lastFacingLook;   // the way it faces, not its look: at a quarter turn a look key moves the roll
 			int const rolled = Wrapped(seen.roll - orbit->lastRoll);
 			bool const turnKey = was.hold[(size_t)KeyOrbitKey::TurnLeft] != was.hold[(size_t)KeyOrbitKey::TurnRight];
 			bool const lookKey = was.hold[(size_t)KeyOrbitKey::LookDown] != was.hold[(size_t)KeyOrbitKey::LookUp];
@@ -207,8 +224,8 @@ namespace host
 				return turned && there;
 			}
 
-			// PITCH: the centre straight ahead up and down
-			return AngleToward(LookAtTheCentre(orbit, seen) - seen.look, Near(steps[1]), orbit.lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
+			// PITCH: the centre straight ahead up and down, as the camera really faces (FacingLook: at a quarter turn its look never moves)
+			return AngleToward(LookAtTheCentre(orbit, seen) - FacingLook(seen), Near(steps[1]), orbit.lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
 		}
 
 		std::string CameraWords(KeyOrbitSeen const &seen)
@@ -379,7 +396,7 @@ namespace host
 			}
 			else if (!out->done && orbit->phase == 3)
 			{
-				// CENTRE: at the slowest speed, a step at a time across and up or down until the centre is within half a step of the middle
+				// CENTRE: at the slowest speed, a step at a time across and up or down until the centre is within half a step (and kPlaceRoundingMm) of the middle
 				if (seen.speed > seen.speedLeast && !late && !orbit->speedDead)
 				{
 					out->speedPress = -1;
@@ -389,7 +406,7 @@ namespace host
 					double const off[3] = { orbit->centre[0] - seen.place[0], orbit->centre[1] - seen.place[1], orbit->centre[2] - seen.place[2] };
 					double const across = seen.axes ? Along(off, seen.right) : 0.0;
 					double const downward = seen.axes ? Along(off, seen.down) : 0.0;
-					double const half = seen.stepMm / 2.0;
+					double const half = seen.stepMm / 2.0 + kPlaceRoundingMm;
 					bool centred = true;
 
 					if (!late && across > half)
@@ -430,8 +447,8 @@ namespace host
 
 		orbit->last = *out;
 		orbit->lastTurn = seen.turn;
-		orbit->lastLook = seen.look;
 		orbit->lastRoll = seen.roll;
+		orbit->lastFacingLook = FacingLook(seen);
 		orbit->lastSpeed = seen.speed;
 
 		for (int k = 0; k < 3; k++)

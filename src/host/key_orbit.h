@@ -15,8 +15,9 @@
 //              below already start meanwhile
 //   2. TRAVEL  the turn keys until the camera faces the stop's way round, and the move keys (forward/back, left/right, up/down, along the camera's own axes) until it is at
 //              the stop; ] and [ raise the speed for a long way and bring it back for a short one
-//   3. PITCH   look down until the subject's centre is straight ahead up and down
-//   4. CENTRE  [ down to the slowest speed, then left/right and up/down a step at a time until the centre is within half a step of the middle of the view
+//   3. PITCH   look down until the subject's centre is straight ahead up and down, as the camera really faces (at a quarter turn the editor's look keys move its roll)
+//   4. CENTRE  [ down to the slowest speed, then left/right and up/down a step at a time until the centre is within half a step (and a millimetre for the
+//              editor's whole-millimetre place) of the middle of the view
 //   5. SHOT    every key let go; the next frame drawn is the stop's shot
 // FAST FRAMES. Level, travel and pitch go in fast frames (the camera counts kKeyOrbitFastSeconds for each: three times a -keys frame's way and turn) while the phase
 // is farther off than half a fast frame's step; the last of it, the centring and the shot go in -keys frames, for the finest place and angle. So a stop takes about
@@ -118,7 +119,8 @@ namespace host
 		// and how far one frame of each turns (4096ths: turn, look, roll; [0] a -keys frame, about 23, [1] a fast frame, about 68), learned the same way
 		int steps[2][3] = { { 16, 16, 16 }, { 48, 48, 48 } };
 		KeyOrbitDo last = {};            // last frame's choice (its keys acted on this frame's camera)
-		int lastTurn = 0, lastLook = 0, lastRoll = 0;
+		int lastTurn = 0, lastRoll = 0;
+		int lastFacingLook = 0;          // the look it really faced (key_orbit.cpp FacingLook: at a quarter turn the editor's look keys move its roll)
 		int32_t lastPlace[3] = {};
 		int lastSpeed = 0;
 		int still = 0;                   // frames in a row a key was held and the camera did not move: a screen that does not move the camera by keys
