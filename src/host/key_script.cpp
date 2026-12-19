@@ -1,0 +1,356 @@
+// key_script.cpp: -keys' reader (key_script.h). Written 2026-12-19 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code".
+
+#include "key_script.h"
+
+#include <string.h>
+
+#include "editor_keys.h"
+
+namespace host
+{
+	namespace
+	{
+		struct KeyName
+		{
+			char const *name;
+			uint8_t key;
+		};
+
+		// Every key a script may name, besides a-z and 0-9 (their own letters are their numbers, as Windows' keys are)
+		KeyName const kKeyNames[] = {
+			{ "up", kKeyUp }, { "down", kKeyDown }, { "left", kKeyLeft }, { "right", kKeyRight },
+			{ "pageup", kKeyPageUp }, { "pagedown", kKeyPageDown }, { "home", kKeyHome }, { "end", kKeyEnd },
+			{ "insert", kKeyInsert }, { "delete", kKeyDelete }, { "space", kKeySpace }, { "enter", kKeyEnter },
+			{ "escape", kKeyEscape }, { "tab", kKeyTab }, { "backspace", kKeyBackspace },
+			{ "f1", kKeyF1 }, { "f2", kKeyF2 }, { "f3", kKeyF3 }, { "f4", kKeyF4 }, { "f5", kKeyF5 }, { "f6", kKeyF6 },
+			{ "f7", kKeyF7 }, { "f8", kKeyF8 }, { "f9", kKeyF9 }, { "f10", kKeyF10 }, { "f11", kKeyF11 }, { "f12", kKeyF12 },
+			{ "lbracket", kKeyOpenBracket }, { "rbracket", kKeyCloseBracket }, { "comma", kKeyComma }, { "period", kKeyPeriod },
+			{ "slash", kKeySlash }, { "semicolon", kKeySemicolon }, { "quote", kKeyQuote }, { "minus", kKeyMinus }, { "equals", kKeyPlus },
+			{ "numpad0", kKeyPad0 }, { "numpad1", kKeyPad1 }, { "numpad2", kKeyPad2 }, { "numpad3", kKeyPad3 }, { "numpad4", kKeyPad4 },
+			{ "numpad5", kKeyPad5 }, { "numpad6", kKeyPad6 }, { "numpad7", kKeyPad7 }, { "numpad8", kKeyPad8 }, { "numpad9", kKeyPad9 },
+			{ "numpadplus", kKeyPadPlus }, { "numpadminus", kKeyPadMinus }, { "numpadstar", kKeyPadStar }, { "numpadslash", kKeyPadSlash },
+			{ "shift", kKeyShift }, { "ctrl", kKeyCtrl }, { "alt", kKeyAlt },
+		};
+
+		// A whole number from 0 to most, all of the word's letters digits; false for anything else (a sign, a space, too many digits)
+		bool Number(std::string const &word, int most, int *out)
+		{
+			if (word.empty() || word.size() > 6)
+			{
+				return false;
+			}
+
+			long value = 0;
+
+			for (char const letter : word)
+			{
+				if (letter < '0' || letter > '9')
+				{
+					return false;
+				}
+
+				value = value * 10 + (letter - '0');
+			}
+
+			if (value > most)
+			{
+				return false;
+			}
+
+			*out = (int)value;
+			return true;
+		}
+
+		// The word split at each ':' (a click's or a drag's numbers)
+		std::vector<std::string> Parts(std::string const &word)
+		{
+			std::vector<std::string> parts(1);
+
+			for (char const letter : word)
+			{
+				if (letter == ':')
+				{
+					parts.emplace_back();
+				}
+				else
+				{
+					parts.back() += letter;
+				}
+			}
+
+			return parts;
+		}
+
+		// "NAME" or "NAME*N": the name and N (1 when not given); false when the N is not a number in bounds
+		bool Repeated(std::string const &word, std::string *name, int *frames)
+		{
+			size_t const star = word.find('*');
+
+			*name = word.substr(0, star);
+			*frames = 1;
+
+			return star == std::string::npos || (Number(word.substr(star + 1), kKeyScriptMostFrames, frames) && *frames >= 1);
+		}
+
+		bool KeyOfName(std::string const &name, uint8_t *key)
+		{
+			if (name.size() == 1 && ((name[0] >= 'a' && name[0] <= 'z') || (name[0] >= '0' && name[0] <= '9')))
+			{
+				*key = (uint8_t)(name[0] >= 'a' ? name[0] - 'a' + 'A' : name[0]);
+				return true;
+			}
+
+			for (KeyName const &one : kKeyNames)
+			{
+				if (name == one.name)
+				{
+					*key = one.key;
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// One step's word into *step; false with *why
+		bool ReadStep(std::string const &word, KeyStep *step, std::string *why)
+		{
+			std::string name;
+			int frames = 1;
+
+			if (word == "shot")
+			{
+				step->kind = KeyStepKind::Shot;
+				step->frames = 0;
+				return true;
+			}
+
+			if (word.compare(0, 5, "wait:") == 0)
+			{
+				step->kind = KeyStepKind::Wait;
+
+				if (!Number(word.substr(5), kKeyScriptMostFrames, &step->frames) || step->frames < 1)
+				{
+					*why = "wait takes a number of frames, 1 to " + std::to_string(kKeyScriptMostFrames);
+					return false;
+				}
+
+				return true;
+			}
+
+			if (word.compare(0, 5, "type:") == 0)
+			{
+				step->kind = KeyStepKind::Type;
+				step->text.clear();
+
+				for (char const letter : word.substr(5))
+				{
+					char const typed = letter == '_' ? ' ' : letter;
+
+					if (KeyScript_KeyOfLetter(typed) == 0)
+					{
+						*why = "type takes letters, digits, . and -, with _ for a space";
+						return false;
+					}
+
+					step->text += typed;
+				}
+
+				if (step->text.empty() || step->text.size() > kKeyScriptMostTyped)
+				{
+					*why = "type takes 1 to " + std::to_string(kKeyScriptMostTyped) + " letters";
+					return false;
+				}
+
+				step->frames = (int)step->text.size();
+				return true;
+			}
+
+			size_t const colon = word.find(':');
+
+			if (colon != std::string::npos)
+			{
+				std::string const verb = word.substr(0, colon);
+				std::string rest = word.substr(colon + 1);
+				bool const drag = verb == "drag";
+
+				if (drag)
+				{
+					if (!Repeated(rest, &rest, &frames))
+					{
+						*why = "a drag's *N is its frames, 1 to " + std::to_string(kKeyScriptMostFrames);
+						return false;
+					}
+				}
+
+				std::vector<std::string> const parts = Parts(rest);
+				size_t const wanted = drag ? 4 : 2;
+				int numbers[4] = {};
+
+				if ((!drag && verb != "click" && verb != "rclick" && verb != "dclick") || parts.size() != wanted)
+				{
+					*why = drag ? "drag takes X1:Y1:X2:Y2 and *N" : "a click is click:X:Y, rclick:X:Y or dclick:X:Y";
+					return false;
+				}
+
+				for (size_t i = 0; i < wanted; i++)
+				{
+					if (!Number(parts[i], kKeyScriptMostPixel, &numbers[i]))
+					{
+						*why = "a pixel is a whole number, 0 to " + std::to_string(kKeyScriptMostPixel);
+						return false;
+					}
+				}
+
+				step->kind = drag ? KeyStepKind::Drag : (verb == "click" ? KeyStepKind::Click : (verb == "rclick" ? KeyStepKind::RightClick : KeyStepKind::DoubleClick));
+				step->x1 = numbers[0];
+				step->y1 = numbers[1];
+				step->x2 = numbers[2];
+				step->y2 = numbers[3];
+				step->frames = drag ? frames : 1;
+				return true;
+			}
+
+			// a key, with its modifiers before it: shift+ctrl+a*3
+			std::string keyWord = word;
+
+			step->kind = KeyStepKind::Key;
+
+			for (;;)
+			{
+				size_t const plus = keyWord.find('+');
+
+				if (plus == std::string::npos)
+				{
+					break;
+				}
+
+				std::string const modifier = keyWord.substr(0, plus);
+
+				if (modifier == "shift" && !step->shift)
+				{
+					step->shift = true;
+				}
+				else if (modifier == "ctrl" && !step->ctrl)
+				{
+					step->ctrl = true;
+				}
+				else if (modifier == "alt" && !step->alt)
+				{
+					step->alt = true;
+				}
+				else
+				{
+					*why = "\"" + modifier + "+\" is not shift+, ctrl+ or alt+ (each at most once)";
+					return false;
+				}
+
+				keyWord = keyWord.substr(plus + 1);
+			}
+
+			if (!Repeated(keyWord, &name, &frames))
+			{
+				*why = "a key's *N is its frames, 1 to " + std::to_string(kKeyScriptMostFrames);
+				return false;
+			}
+
+			if (!KeyOfName(name, &step->key))
+			{
+				*why = "\"" + name + "\" is not a key's name (key_script.h has the list)";
+				return false;
+			}
+
+			step->frames = frames;
+			return true;
+		}
+	}
+
+	uint8_t KeyScript_KeyOfLetter(char letter)
+	{
+		if (letter >= 'a' && letter <= 'z')
+		{
+			return (uint8_t)(letter - 'a' + 'A');
+		}
+
+		if ((letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9'))
+		{
+			return (uint8_t)letter;
+		}
+
+		return letter == '.' ? kKeyPeriod : (letter == '-' ? kKeyMinus : (letter == ' ' ? kKeySpace : 0));
+	}
+
+	bool KeyScript_Parse(char const *script, std::vector<KeyStep> *steps, std::string *why)
+	{
+		steps->clear();
+		why->clear();
+
+		size_t const length = script ? strnlen(script, kKeyScriptMostLetters + 1) : 0;
+
+		if (length == 0 || length > kKeyScriptMostLetters)
+		{
+			*why = "-keys takes a script of 1 to " + std::to_string(kKeyScriptMostLetters) + " letters";
+			return false;
+		}
+
+		std::string word;
+
+		for (size_t i = 0; i <= length; i++)
+		{
+			char const letter = i < length ? script[i] : ',';
+
+			if (letter != ',')
+			{
+				if (letter <= ' ' || letter > '~')
+				{
+					*why = "-keys' script has a letter it can't take (a space, or one that isn't plain printable): step " + std::to_string(steps->size() + 1);
+					steps->clear();
+					return false;
+				}
+
+				word += letter;
+				continue;
+			}
+
+			KeyStep step;
+			std::string stepWhy;
+
+			if (steps->size() >= kKeyScriptMostSteps)
+			{
+				*why = "-keys takes at most " + std::to_string(kKeyScriptMostSteps) + " steps";
+				steps->clear();
+				return false;
+			}
+
+			if (word.empty() || !ReadStep(word, &step, &stepWhy))
+			{
+				*why = "-keys step " + std::to_string(steps->size() + 1) + " (\"" + word + "\"): " + (word.empty() ? std::string("empty (two commas in a row, or one at an end)") : stepWhy);
+				steps->clear();
+				return false;
+			}
+
+			steps->push_back(step);
+			word.clear();
+		}
+
+		return true;
+	}
+
+	int KeyScript_StepFrames(KeyStep const &step)
+	{
+		return step.kind == KeyStepKind::Shot ? 0 : step.frames;
+	}
+
+	long KeyScript_Frames(std::vector<KeyStep> const &steps)
+	{
+		long total = 0;
+
+		for (KeyStep const &step : steps)
+		{
+			total += KeyScript_StepFrames(step);
+		}
+
+		return total;
+	}
+}
