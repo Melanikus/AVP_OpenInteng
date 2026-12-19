@@ -17,7 +17,8 @@
 #include "vision.h"
 #include "static_level.h"
 #include "d3d_render.h"
-#include "d3_func.h"   // the Direct3D 9 renderer's own header: since the game's renderer.h names its card objects only, the headers that describe them come from here
+#include "d3_func.h"   // d3d: the renderer's record (the field of view, the sizes); Direct3D 9's own on Windows, the shared one (render_common.h) on Linux
+#include "editor_render.h"   // what the editor asks of what draws: the screen read back (no Direct3D or OpenGL name here)
 #include "view.h"
 #include "FastFile.h"
 #include "console.h"
@@ -104,7 +105,9 @@ bool LevelView_Start(char *why, size_t whySize)
 	CalculateWidthsOfAAFont();
 	if (MISSING_TEXTURE != AAFontImageNumber)
 	{
-		DeRedTexture((Texture)Tex_GetTextureDetails(AAFontImageNumber));
+		Texture font = (Texture)Tex_GetTextureDetails(AAFontImageNumber);   // a name of its own: a non-const reference cannot be given a temporary (gcc; MSVC allows it)
+
+		DeRedTexture(font);
 	}
 	AVPMENUGFX_SLIDERBAR = Tex_CreateFromRIM("graphics/Menus/SliderBar.RIM");
 	AVPMENUGFX_SLIDER = Tex_CreateFromRIM("graphics/Menus/Slider.RIM");
@@ -305,61 +308,18 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 	return true;
 }
 
-// The frame just drawn, saved as a PNG picture, the way the game's own test player saves one (hudson.cpp:1432-1446): the back buffer is
-// copied into memory the processor can read, and written out from there.
-// A picture's file kind from its name: a BMP for ".bmp" (the Screenshot item's pictures), a PNG for anything else
-static D3DXIMAGE_FILEFORMAT PictureKind(const char *path)
-{
-	size_t const length = strlen(path);
-
-	return length >= 4 && _stricmp(path + length - 4, ".bmp") == 0 ? D3DXIFF_BMP : D3DXIFF_PNG;
-}
-
+// The frame just drawn, saved as a picture: read back from the screen by what draws it (editor_render.h), and said in the log when it can't be
 static bool SaveThePicture(const char *path)
 {
-	LPDIRECT3DDEVICE9 const device = d3d.lpD3DDevice;
-	IDirect3DSurface9 *screen = 0;
-	IDirect3DSurface9 *copy = 0;
-	D3DSURFACE_DESC size;
-	bool saved = false;
+	std::string why;
 
-	// WHICH STEP FAILED, said in the log with its HRESULT and the editor's own free address space (Dietrich's MUST on c76c9cca, 2026-11-23: a picture of
-	// acceptance-all-stock-maps-refusals NOT SAVED during hangar's plot; if it is a 32-bit editor out of memory deep in a run, that is a crash risk to fix, not hide)
-	char const *step = "no device";
-	HRESULT result = E_FAIL;
-
-	if (device && SUCCEEDED(result = device->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &screen)))
+	if (host::EditorRender_SaveScreen(path, &why))
 	{
-		step = "GetDesc";
-
-		if (SUCCEEDED(result = screen->GetDesc(&size)) &&
-			(step = "CreateOffscreenPlainSurface", SUCCEEDED(result = device->CreateOffscreenPlainSurface(size.Width, size.Height, size.Format, D3DPOOL_SYSTEMMEM, &copy, NULL))))
-		{
-			step = "GetRenderTargetData";
-			saved = SUCCEEDED(result = device->GetRenderTargetData(screen, copy)) &&
-				(step = "D3DXSaveSurfaceToFileA", SUCCEEDED(result = D3DXSaveSurfaceToFileA(path, PictureKind(path), copy, NULL, NULL)));
-			copy->Release();
-		}
-		screen->Release();
-	}
-	else if (device)
-	{
-		step = "GetBackBuffer";
+		return true;
 	}
 
-	if (!saved)
-	{
-		MEMORYSTATUSEX memory = {};
-		char words[200];
-
-		memory.dwLength = sizeof(memory);
-		GlobalMemoryStatusEx(&memory);
-		snprintf(words, sizeof(words), "picture not saved: %s failed (HRESULT 0x%08lx); the editor's free address space %llu MB", step, (unsigned long)result,
-			(unsigned long long)(memory.ullAvailVirtual / (1024 * 1024)));
-		LogString(words);
-	}
-
-	return saved;
+	LogString(why);
+	return false;
 }
 
 extern DISPLAYBLOCK *ActiveBlockList[];             // the game's display blocks in play (d3d_render.cpp declares it the same way)
