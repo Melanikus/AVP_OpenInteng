@@ -102,7 +102,7 @@ static std::vector<std::string> const kUntouched = { "temple", "escape", "nost03
 
 static uint64_t const kMostBytes = 64ull * 1024 * 1024;   // the largest stock level is about 3 MB
 
-static std::string Lower(std::string s)
+static std::string LowerText(std::string s)
 {
 	for (char &c : s)
 	{
@@ -274,7 +274,7 @@ static fs::path Find(fs::path const &folder, std::string const &name)
 
 	for (fs::directory_iterator it(folder, e), end; !e && it != end; it.increment(e))
 	{
-		if (Lower(it->path().filename().string()) == Lower(name))
+		if (LowerText(it->path().filename().string()) == LowerText(name))
 		{
 			return it->path();
 		}
@@ -291,7 +291,7 @@ static std::map<std::string, std::string> Listing(fs::path const &rifs)
 
 	for (fs::recursive_directory_iterator it(rifs, fs::directory_options::none, e), end; !e && it != end; it.increment(e))
 	{
-		std::string const relative = Lower(fs::relative(it->path(), rifs, e).string());
+		std::string const relative = LowerText(fs::relative(it->path(), rifs, e).string());
 
 		// (the editor's own folder, and only it: "openedbyeditor" or what is under it, never a file whose name merely starts so: Dietrich's review, 11-23)
 		if (relative == "openedbyeditor" || relative.rfind("openedbyeditor\\", 0) == 0)
@@ -409,9 +409,9 @@ static bool IsShardCopy(fs::path const &data, std::string *why)
 {
 	std::error_code e;
 	fs::path const full = fs::weakly_canonical(fs::absolute(data, e), e);
-	std::string const lv = Lower(full.parent_path().filename().string()), shard = Lower(full.parent_path().parent_path().filename().string());
+	std::string const lv = LowerText(full.parent_path().filename().string()), shard = LowerText(full.parent_path().parent_path().filename().string());
 	std::string const run = full.parent_path().parent_path().parent_path().filename().string();
-	std::string const shards = Lower(full.parent_path().parent_path().parent_path().parent_path().filename().string());
+	std::string const shards = LowerText(full.parent_path().parent_path().parent_path().parent_path().filename().string());
 	bool const shardName = shard.size() >= 2 && shard[0] == 's' && shard.find_first_not_of("0123456789", 1) == std::string::npos;
 	// run-shards' own layout, every part of it (Dietrich's review, 11-23): ...\shards\<run>\s<k>\lv\<folder>, the run's name as run-shards allows one
 	// (letters, digits, '.', '_', '-', 1 to 60), so a folder that only ends like a shard's is no shard's
@@ -572,7 +572,7 @@ int main(int argc, char **argv)
 		{
 			std::string const option = argv[a];
 			size_t const equals = option.find('=');
-			std::string const key = option.substr(0, equals), value = equals == std::string::npos ? "" : Lower(option.substr(equals + 1));
+			std::string const key = option.substr(0, equals), value = equals == std::string::npos ? "" : LowerText(option.substr(equals + 1));
 			std::vector<std::string> pair;   // the levels the option names, each as the table spells it ("" for a name that isn't a campaign level)
 
 			for (std::string const &given : Split(value, ':'))
@@ -727,7 +727,7 @@ int main(int argc, char **argv)
 
 		held.push_back(name);
 		fs::path const level = Find(rifs, name + ".rif");
-		std::string const levelKey = Lower(level.filename().string()), bakKey = levelKey + ".bak";
+		std::string const levelKey = LowerText(level.filename().string()), bakKey = levelKey + ".bak";
 		allowed.insert(levelKey);
 		allowed.insert(bakKey);
 		fs::path const bak = Find(rifs, name + ".rif.bak");
@@ -780,7 +780,7 @@ int main(int argc, char **argv)
 		for (std::string const &name : kUntouched)
 		{
 			fs::path const level = Find(rifs, name + ".rif");
-			std::string const key = Lower(level.filename().string());
+			std::string const key = LowerText(level.filename().string());
 			bool const asItWas = !level.empty() && now.count(key) && before.count(key) && now.at(key) == before.at(key);
 			bool const noBak = Find(rifs, name + ".rif.bak").empty();
 			Check(asItWas && noBak, name + " (Alien campaign): " + (asItWas ? "as it was" : "CHANGED") + (noBak ? ", no .rif.bak" : ", has a .rif.bak"));
@@ -831,7 +831,7 @@ int main(int argc, char **argv)
 		// (Drake's report lines, all_stock_maps_ui.cpp AllStockMaps_LogLines: "All stock maps: the run ended: ...", then one per level in the run's order,
 		// "All stock maps: <CHANGED|SKIPPED|REFUSED|FAILED|NOT STARTED> <file>: ...", the file as the engine builds it, "derelict.RIF". The whole prefix is
 		// matched, case-blind, so the engine's own progress lines, which also name each file, can't stand in for the report.)
-		std::string const text = Lower(std::string(log.begin(), log.end()));
+		std::string const text = LowerText(std::string(log.begin(), log.end()));
 		std::string missing;
 		size_t missingCount = 0;
 		auto has = [&text](std::string const &heading, std::string const &name) { return text.find("all stock maps: " + heading + " " + name + ".rif") != std::string::npos; };
