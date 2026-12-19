@@ -71,7 +71,7 @@ namespace host
 
 	char const *OomGuard_Refusal()
 	{
-		return "";
+		return nullptr;   // no refusal is ever waiting (nothing is refused here): nullptr says so, as the Windows guard does; "" would put empty words over the status line
 	}
 
 	void OomGuard_RefusalShown()

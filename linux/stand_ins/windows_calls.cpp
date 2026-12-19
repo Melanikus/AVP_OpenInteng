@@ -2,7 +2,7 @@
 // Written 2026-12-19 for the Open Inteng Linux proof of concept. Each is one of three kinds, said beside it:
 //   REAL: it does what the Windows call does, with Linux's own calls (a clock, a path, a rename).
 //   WIDE: Windows' two-byte names: the editor's code is handed them, and here they are turned to UTF-8 (the editor's own file functions, piece C, will take UTF-8 from the editor itself).
-//   NOT YET: says once, in plain words, that it isn't on Linux yet, and gives a failure. These are the file pickers, the settings file calls and starting a program.
+//   NOT YET: says once, in plain words, that it isn't on Linux yet, and gives a failure. These are the file pickers, the colour picker and starting a program (the settings (.ini) calls are REAL now).
 #include <errno.h>
 #include <fcntl.h>
 #include <fnmatch.h>
@@ -397,27 +397,255 @@ BOOL FindNextFileW(HANDLE search, WIN32_FIND_DATAW *data)
 	return TRUE;
 }
 
-// ---- NOT YET ----
-DWORD GetPrivateProfileStringA(const char *, const char *, const char *fallback, char *into, DWORD room, const char *)
+// ---- REAL: the settings (.ini) files (WritePrivateProfileStringA and the two that read) ----
+// A settings file is lines of "[section]" and "key=value", names compared without regard to capitals, as Windows reads them. Read whole (at most 1 MB: a bigger one is not read), changed in memory,
+// and written new beside the old and moved over it (never written through a link: the file is opened with O_NOFOLLOW, and the new one is made with O_EXCL).
+static bool ReadIniFile(const char *name, std::string *text)
 {
-	OI_NotOnLinuxYet("reading a settings (.ini) file");
+	std::string spelled;
 
+	if (!name || !Spelled(name, &spelled))
+	{
+		return false;
+	}
+
+	int const file = open(spelled.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+
+	if (file < 0)
+	{
+		return false;
+	}
+
+	char chunk[8192];
+	ssize_t got;
+
+	text->clear();
+
+	while ((got = read(file, chunk, sizeof chunk)) > 0 && text->size() < 1024 * 1024)
+	{
+		text->append(chunk, (size_t)got);
+	}
+
+	close(file);
+	return got == 0;
+}
+
+static std::string Trimmed(std::string text)
+{
+	size_t const from = text.find_first_not_of(" \t\r");
+
+	if (from == std::string::npos)
+	{
+		return std::string();
+	}
+
+	return text.substr(from, text.find_last_not_of(" \t\r") - from + 1);
+}
+
+static bool SameName(const std::string &a, const char *b)
+{
+	return strcasecmp(Trimmed(a).c_str(), Trimmed(b ? b : "").c_str()) == 0;
+}
+
+// The value of key in section, or false when it isn't there. Windows takes a value wrapped in matching quotes without them.
+static bool IniValue(const std::string &text, const char *section, const char *key, std::string *value)
+{
+	bool inSection = false;
+	size_t at = 0;
+
+	while (at <= text.size())
+	{
+		size_t end = text.find('\n', at);
+
+		if (end == std::string::npos)
+		{
+			end = text.size();
+		}
+
+		std::string const line = Trimmed(text.substr(at, end - at));
+
+		at = end + 1;
+
+		if (line.empty() || line[0] == ';')
+		{
+			continue;
+		}
+
+		if (line[0] == '[')
+		{
+			size_t const close = line.find(']');
+
+			inSection = close != std::string::npos && SameName(line.substr(1, close - 1), section);
+			continue;
+		}
+
+		size_t const equals = line.find('=');
+
+		if (inSection && equals != std::string::npos && SameName(line.substr(0, equals), key))
+		{
+			*value = Trimmed(line.substr(equals + 1));
+
+			if (value->size() >= 2 && (((*value)[0] == '"' && value->back() == '"') || ((*value)[0] == '\'' && value->back() == '\'')))
+			{
+				*value = value->substr(1, value->size() - 2);
+			}
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+DWORD GetPrivateProfileStringA(const char *section, const char *key, const char *fallback, char *into, DWORD room, const char *file)
+{
 	if (!into || room == 0)
 	{
 		return 0;
 	}
 
-	strncpy(into, fallback ? fallback : "", room - 1);
-	into[room - 1] = 0;
-	return (DWORD)strlen(into);
+	std::string text, value;
+
+	if (!(ReadIniFile(file, &text) && section && key && IniValue(text, section, key, &value)))
+	{
+		value = fallback ? fallback : "";
+	}
+
+	size_t const copied = value.size() < room - 1 ? value.size() : room - 1;
+
+	memcpy(into, value.data(), copied);
+	into[copied] = 0;
+	return (DWORD)copied;
 }
 
-BOOL WritePrivateProfileStringA(const char *, const char *, const char *, const char *)
+UINT GetPrivateProfileIntA(const char *section, const char *key, int fallback, const char *file)
 {
-	OI_NotOnLinuxYet("writing a settings (.ini) file");
-	return FALSE;
+	std::string text, value;
+
+	if (!(ReadIniFile(file, &text) && section && key && IniValue(text, section, key, &value)) || value.empty())
+	{
+		return (UINT)fallback;
+	}
+
+	return (UINT)strtol(value.c_str(), nullptr, 10);
 }
 
+BOOL WritePrivateProfileStringA(const char *section, const char *key, const char *value, const char *file)
+{
+	std::string spelled, text;
+
+	if (!section || !file || !Spelled(file, &spelled))
+	{
+		return FALSE;
+	}
+
+	ReadIniFile(file, &text);   // a file that isn't there is made
+
+	// the lines again, with the one change
+	std::string out;
+	bool inSection = false, sectionSeen = false, wrote = false;
+	size_t at = 0;
+
+	auto const closeSection = [&]()
+	{
+		if (inSection && !wrote && key && value)
+		{
+			out += std::string(key) + "=" + value + "\n";   // the key was not in its section: added at the section's end
+			wrote = true;
+		}
+	};
+
+	while (at < text.size())
+	{
+		size_t end = text.find('\n', at);
+
+		if (end == std::string::npos)
+		{
+			end = text.size();
+		}
+
+		std::string const raw = text.substr(at, end - at);
+		std::string const line = Trimmed(raw);
+
+		at = end + 1;
+
+		if (!line.empty() && line[0] == '[')
+		{
+			closeSection();
+
+			size_t const close = line.find(']');
+
+			inSection = close != std::string::npos && SameName(line.substr(1, close - 1), section);
+			sectionSeen = sectionSeen || inSection;
+
+			if (inSection && !key)
+			{
+				continue;   // no key given: the whole section goes
+			}
+
+			out += raw + "\n";
+			continue;
+		}
+
+		if (inSection && !key)
+		{
+			continue;
+		}
+
+		size_t const equals = line.find('=');
+
+		if (inSection && !line.empty() && line[0] != ';' && equals != std::string::npos && SameName(line.substr(0, equals), key))
+		{
+			if (value)
+			{
+				out += std::string(key) + "=" + value + "\n";
+			}
+
+			wrote = true;   // (no value given: the key goes)
+			continue;
+		}
+
+		out += raw + "\n";
+	}
+
+	closeSection();
+
+	if (!sectionSeen && key && value)
+	{
+		out += std::string("[") + section + "]\n" + key + "=" + value + "\n";
+	}
+
+	std::string const temporary = spelled + "." + std::to_string((long long)getpid()) + ".tmp";
+	int const made = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
+
+	if (made < 0)
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
+	bool good = true;
+
+	for (size_t done = 0; done < out.size() && good;)
+	{
+		ssize_t const put = write(made, out.data() + done, out.size() - done);
+
+		good = put > 0;
+		done += put > 0 ? (size_t)put : 0;
+	}
+
+	good = (close(made) == 0) && good && rename(temporary.c_str(), spelled.c_str()) == 0;
+
+	if (!good)
+	{
+		unlink(temporary.c_str());
+		SetLastError(ERROR_ACCESS_DENIED);
+	}
+
+	return good ? TRUE : FALSE;
+}
+
+// ---- NOT YET ----
 BOOL GetOpenFileNameW(OPENFILENAMEW *)
 {
 	OI_NotOnLinuxYet("the file picker");
@@ -685,12 +913,6 @@ DWORD CharUpperBuffW(wchar_t *text, DWORD length)
 	}
 
 	return length;
-}
-
-UINT GetPrivateProfileIntA(const char *, const char *, int fallback, const char *)
-{
-	OI_NotOnLinuxYet("reading a settings (.ini) file");
-	return (UINT)fallback;
 }
 
 BOOL AreFileApisANSI()
