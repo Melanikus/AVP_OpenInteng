@@ -29,7 +29,7 @@ namespace host
 		extern unsigned char const kText18[3394];   // lightOne.psh.glsl, in shader_text_glsl_data_1.cpp
 		extern unsigned char const kText19[9395];   // lightOneEcho.psh.glsl, in shader_text_glsl_data_1.cpp
 		extern unsigned char const kText20[4565];   // lightOneEchoWaves.psh.glsl, in shader_text_glsl_data_1.cpp
-		extern unsigned char const kText21[5325];   // lightShapes.fxh.glsl, in shader_text_glsl_data_1.cpp
+		extern unsigned char const kText21[5577];   // lightShapes.fxh.glsl, in shader_text_glsl_data_1.cpp
 		extern unsigned char const kText22[2260];   // lightShare.psh.glsl, in shader_text_glsl_data_1.cpp
 		extern unsigned char const kText23[10958];   // lightSkyAurora.psh.glsl, in shader_text_glsl_data_1.cpp
 		extern unsigned char const kText24[5784];   // lightSkyBody.psh.glsl, in shader_text_glsl_data_1.cpp
