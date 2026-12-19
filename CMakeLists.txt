@@ -105,8 +105,15 @@ foreach(library oi_own oi_game)
 endforeach()
 target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/renderer/opengl)
 
+# The Smacker film encoder (Video mode), as the Windows editor holds it: built here from the game's dependency source as a static library, and declared by SMK_ENCODER_BUILT_IN (src/host/smk_encoder.h)
+add_library(smackerenc STATIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/BitWriter.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/HuffmanTree.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/SmackerEncoder.cpp)
+target_include_directories(smackerenc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
+target_compile_options(smackerenc PRIVATE -m64 -msse2 -mfpmath=sse -ffp-contract=off -O2 -w)
+target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
+target_compile_definitions(oi_own PRIVATE SMK_ENCODER_BUILT_IN)
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
-target_link_libraries(open_inteng PRIVATE oi_own oi_game binkdec smackerdec avp_openal X11 GL pthread dl m)
+target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
 target_link_options(open_inteng PRIVATE -m64)
 set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)

@@ -66,7 +66,7 @@ std::vector<std::string> host::LoosePictures_Below(std::wstring const &folder, s
 		}
 
 		// the name as Windows gives it (wide: the library's own narrow form throws on a letter the code page hasn't got), with '/' between the parts
-		std::wstring wide = walk->path().native();
+		std::wstring wide = walk->path().wstring();   // (.native() is a wide text on Windows only: .wstring() is one on every system)
 		std::string narrow;
 
 		for (wchar_t &letter : wide)

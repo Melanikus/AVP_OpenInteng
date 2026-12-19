@@ -310,6 +310,7 @@ typedef int FILE_INFO_BY_HANDLE_CLASS;
 
 // ---- 3. calls with a stand-in (linux/stand_ins/windows_calls.cpp): each says once, in the log, that it isn't on Linux yet ----
 unsigned long long GetTickCount64();
+BOOL AreFileApisANSI();
 BOOL QueryPerformanceCounter(LARGE_INTEGER *count);
 BOOL QueryPerformanceFrequency(LARGE_INTEGER *frequency);
 HANDLE GetStdHandle(DWORD which);

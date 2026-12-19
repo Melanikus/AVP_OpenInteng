@@ -646,3 +646,19 @@ UINT GetPrivateProfileIntA(const char *, const char *, int fallback, const char 
 	OI_NotOnLinuxYet("reading a settings (.ini) file");
 	return (UINT)fallback;
 }
+
+BOOL AreFileApisANSI()
+{
+	return TRUE;   // the file names the "A" calls take are UTF-8 here
+}
+
+DWORD CommDlgExtendedError()
+{
+	return 0;
+}
+
+BOOL ChooseColorW(CHOOSECOLORW *)
+{
+	OI_NotOnLinuxYet("the colour picker");
+	return FALSE;
+}
