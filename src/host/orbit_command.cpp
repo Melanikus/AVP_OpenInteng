@@ -107,6 +107,27 @@ namespace
 		return true;
 	}
 
+	// the module of that name and its box
+	bool FindModule(std::string const &name, Subject *out)
+	{
+		int32_t const modules = LevelView_ModuleCount();
+
+		for (int32_t m = 0; m < modules; m++)
+		{
+			std::string moduleName;
+			int32_t world[3];
+
+			if (LevelView_ModuleSite(m, &moduleName, world) && moduleName == name && LevelView_ModuleBox(m, out->mins, out->maxs))
+			{
+				out->what = "the module";
+				out->module = m;
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	// the subject by its name: a placed object in play, else a module; its box
 	bool Find(std::string const &name, Subject *out)
 	{
@@ -167,19 +188,16 @@ namespace
 			}
 		}
 
-		int32_t const modules = LevelView_ModuleCount();
-
-		for (int32_t m = 0; m < modules; m++)
+		if (FindModule(name, out))
 		{
-			std::string moduleName;
-			int32_t world[3];
+			return true;
+		}
 
-			if (LevelView_ModuleSite(m, &moduleName, world) && moduleName == name && LevelView_ModuleBox(m, out->mins, out->maxs))
-			{
-				out->what = "the module";
-				out->module = m;
-				return true;
-			}
+		// "module <name>" (2026-12-19): the module, for when a placed object has the same name and so is the one found by the name alone (base2a in Stranded).
+		// Looked for after the objects and modules, as "light <n>" is, so a name that meant one before still means it.
+		if (name.size() > 7 && name.compare(0, 7, "module ") == 0 && FindModule(name.substr(7), out))
+		{
+			return true;
 		}
 
 		// "light <n>" (Dietrich 2026-11-18, Bishop: an ordinary light has no name): the set's light n, counted from 1 as face-light and Light Sourcing's words count; its marker's box

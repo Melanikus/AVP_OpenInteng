@@ -8,7 +8,8 @@
 // (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // THE TEXT IS HOSTILE: at most 256 bytes of printable ASCII, the name 1 to 64 bytes, each number a plain decimal within its bound: around -3600 to 3600 degrees, up -89 to 89, distance 0 (the
-// default) to a kilometre. The subject by its name: a placed object in play (its box: LevelView_ObjectBox), else a module (LevelView_ModuleBox), else "light <n>": the level's light n,
+// default) to a kilometre. The subject by its name: a placed object in play (its box: LevelView_ObjectBox), else a module (LevelView_ModuleBox), else "module <name>": the module even when
+// an object has its name, else "light <n>": the level's light n,
 // counted from 1, its marker's box (LightMarkerBox); camera-corner keeps the spot from which the middle of the view meets that marker with nothing nearer (Light Sourcing's pick).
 
 #pragma once
@@ -24,7 +25,7 @@ bool OrbitCommand_Run(std::string const &text, std::string *words);
 // Every frame, after it is drawn (the view's size in its own pixels): camera-corner's trial, one spot a frame or two; *words are set when the trial ends (the camera line is then printed)
 void OrbitCommand_Frame(int32_t viewWidth, int32_t viewHeight, std::string *words);
 
-// -keys' orbit step (key_orbit.h): the box of the subject of that name, found as camera-orbit finds it (a placed object, else a module, else "light <n>"), and
+// -keys' orbit step (key_orbit.h): the box of the subject of that name, found as camera-orbit finds it (a placed object, else a module, else "module <name>", else "light <n>"), and
 // what it is in words ("the object", "the module", ...). False when there is no such subject.
 bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t maxs[3], std::string *what);
 

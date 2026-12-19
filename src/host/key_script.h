@@ -11,7 +11,8 @@
 //   rdrag:X1:Y1:X2:Y2*N     the same with the right button (the fly camera's mouse turn; Shape Mode's camera turns only so)
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
 //   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
-//   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3), UP degrees above its centre
+//   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
+//                           for the module when an object has its name too), UP degrees above its centre
 //                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 180), MM millimetres from the centre (0 or not given:
 //                           from its box's size), with a shot at each stop (key_orbit.h); it takes as many frames as it needs, at most kKeyScriptOrbitFrames
 //   menu:TITLE>ITEM[>ITEM...]   a menu of the editor's BAR, picked the way a mouse does: the pointer goes to the top edge over the TITLE (the hidden bar shows while it is
