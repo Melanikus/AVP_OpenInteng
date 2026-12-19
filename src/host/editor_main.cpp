@@ -18054,6 +18054,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	bool pictureShown = false;   // -shown: a -picture run shows its window, for someone watching the run
 	bool mixedProof = false;   // -mixed: a proof run does Module Linking's Mixed on the fifth frame, with the room the camera is in tinted purple (as the current module is)
 	bool showAllProof = false;   // -showall: a proof run does Module Linking's Show All on the fifth frame and says what it painted
+	bool fastFilesProof = false;   // -fastfilesproof: a proof run does the hub's Fast Files, Unpack Textures (this level), on the fifth frame: the packs read, the plan shown, nothing written
 	bool strategyAllKinds = false;   // -strategyallkinds: one run that edits a field of every kind Assign Strategy can give
 	bool modelProof = false;   // -modelproof: a proof run on a file with no modules: its objects drawn, one picked, Hierarchy opened on its hierarchy, the sequence playing
 	bool sClickProof = false;   // -sclickproof: a proof run does Strategy Data's S + click (select by texture) and says whether it works
@@ -18141,6 +18142,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		else if (wcscmp(args[i], L"-showall") == 0)
 		{
 			showAllProof = true;
+		}
+		else if (wcscmp(args[i], L"-fastfilesproof") == 0)
+		{
+			fastFilesProof = true;
 		}
 		else if (wcscmp(args[i], L"-strategyallkinds") == 0)
 		{
@@ -19088,6 +19093,13 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			ShowAllTheModules();
 			printf("AVP_OpenInteng: %s\n", statusWords ? statusWords : "");
+		}
+
+		// the Fast Files proof: the same call as the hub's menu item; its plan window stays up (nothing is written until Ok, and a proof run never clicks it)
+		if (fastFilesProof && pictureAfter && frames == 5)
+		{
+			host::FastFiles_Start(false);
+			printf("AVP_OpenInteng: fast files proof: %s\n", statusWords ? statusWords : "");
 		}
 
 		if (strategyAllKinds && pictureAfter)
