@@ -155,13 +155,34 @@ void EditorWindow_Close(HWND editorWindow)
 	DestroyWindow(editorWindow);
 }
 
+// EditorWindow_KeyboardIsTheScripts: the keyboard's keys and letters are left out, counted
+static bool keyboardIsTheScripts = false;
+static int keyboardLeftOut = 0;
+static unsigned int keyboardLeftOutLast = 0;
+
 void EditorWindow_Pump()
 {
 	MSG message;
 
 	while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
 	{
-		TranslateMessage(&message);
+		// a -keys script's key or letter (kScriptKeyMark) is handed on as it is, never made into a letter again; while the keyboard is the script's, the keyboard's own
+		// are left out and counted
+		bool const keyMessage = message.message >= WM_KEYFIRST && message.message <= WM_KEYLAST;
+		bool const scripts = keyMessage && (message.lParam & kScriptKeyMark) != 0;
+
+		if (keyMessage && !scripts && keyboardIsTheScripts)
+		{
+			keyboardLeftOut++;
+			keyboardLeftOutLast = (unsigned int)message.wParam;
+			continue;
+		}
+
+		if (!scripts)
+		{
+			TranslateMessage(&message);
+		}
+
 		DispatchMessageA(&message);
 	}
 }
@@ -181,15 +202,19 @@ void EditorWindow_Post(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 	PostMessageA(window, message, wParam, lParam);
 }
 
-// (editor_window.h: a posted key and the keyboard's come through the same queue here, so nothing is left out)
-void EditorWindow_KeyboardIsTheScripts(bool)
+void EditorWindow_KeyboardIsTheScripts(bool on)
 {
+	keyboardIsTheScripts = on;
 }
 
 int EditorWindow_KeyboardLeftOut(unsigned int *lastCode)
 {
-	*lastCode = 0;
-	return 0;
+	int const count = keyboardLeftOut;
+
+	*lastCode = keyboardLeftOutLast;
+	keyboardLeftOut = 0;
+	keyboardLeftOutLast = 0;
+	return count;
 }
 
 LRESULT EditorWindow_Send(HWND window, UINT message, WPARAM wParam, LPARAM lParam)

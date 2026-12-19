@@ -517,7 +517,7 @@ static void KeyScriptKey(uint8_t key, bool down, bool alt)
 {
 	unsigned int const message = alt ? (down ? kMsgSysKeyDown : kMsgSysKeyUp) : (down ? kMsgKeyDown : kMsgKeyUp);
 
-	EditorWindow_Post(editorWindow, message, key, down ? (LPARAM)1 : (LPARAM)(1u | (1u << 30) | (1u << 31)));
+	EditorWindow_Post(editorWindow, message, key, (down ? (LPARAM)1 : (LPARAM)(1u | (1u << 30) | (1u << 31))) | kScriptKeyMark);   // the mark: editor_window.h
 }
 
 // The letter Windows makes of a key as it is pressed (TranslateMessage, a US keyboard), which the editor also gets; 0 for a key that makes none
@@ -768,7 +768,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 		uint8_t const key = todo.speedPress > 0 ? kKeyCloseBracket : kKeyOpenBracket;
 
 		KeyScriptKey(key, true, false);
-		EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(todo.speedPress > 0 ? ']' : '['), 1);
+		EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(todo.speedPress > 0 ? ']' : '['), 1 | kScriptKeyMark);
 		KeyScriptKey(key, false, false);
 	}
 
@@ -833,7 +833,7 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 
 					if (letter)
 					{
-						EditorWindow_Post(editorWindow, step.alt ? kMsgSysChar : kMsgChar, (WPARAM)letter, 1);
+						EditorWindow_Post(editorWindow, step.alt ? kMsgSysChar : kMsgChar, (WPARAM)letter, 1 | kScriptKeyMark);
 					}
 				}
 
@@ -890,7 +890,7 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 				if (upper) KeyScriptKey(kKeyShift, true, false);
 
 				KeyScriptKey(key, true, false);
-				EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(uint8_t)typed, 1);
+				EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(uint8_t)typed, 1 | kScriptKeyMark);
 				KeyScriptKey(key, false, false);
 
 				if (upper) KeyScriptKey(kKeyShift, false, false);
