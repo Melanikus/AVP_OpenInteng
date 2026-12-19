@@ -187,14 +187,20 @@ inline int _vsnprintf_s_l(char *to, size_t room, size_t count, const char *forma
 
 inline int _wfopen_s(FILE **file, const wchar_t *name, const wchar_t *mode)
 {
-	char narrow[4096], how[16];
+	char narrow[4096], spelled[4096], how[16];
 
 	if (!file || !name || !mode || wcstombs(narrow, name, sizeof narrow) == (size_t)-1 || wcstombs(how, mode, sizeof how) == (size_t)-1)
 	{
 		return 22;
 	}
 
-	*file = fopen(narrow, how);
+	// the path as the game's own file calls take it (backslashes made slashes, the disk's capitals); a name its finder refuses is refused here
+	if (!Posix_SpellPath(narrow, spelled, sizeof spelled))
+	{
+		return 13;
+	}
+
+	*file = fopen(spelled, how);
 	return *file ? 0 : 2;
 }
 
