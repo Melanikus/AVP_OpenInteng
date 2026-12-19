@@ -79,7 +79,8 @@ int main()
 	Refused("menu:a>b>c>d>e", "menu: takes a title", "5 parts");
 	Refused(std::string("menu:T>" + std::string(65, 'a')).c_str(), "1 to 64", "a part of 65 letters");
 	Refused("menu:a>b!", "which '!' is not", "a letter a menu's words do not take");
-	Refused("menu:a>b:c", "which ':' is not", "a colon inside a part");
+	Check(KeyScript_Parse("menu:Options>Polys_Shown:_Textured", &steps, &why) && steps.size() == 1 && steps[0].text == "options>polys shown: textured", "a colon is taken in a part (Texture Map's items have one)");
+	Refused("menu:a>b=c", "which '=' is not", "an equals sign inside a part");
 	Refused("menu:a>b*2", "which '*' is not", "a star inside a part");
 	Refused("up,menu:a>b?", "step 2", "the step is named when the refusal is a menu's");
 

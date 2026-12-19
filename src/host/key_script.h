@@ -15,7 +15,7 @@
 //                           from its box's size), with a shot at each stop (key_orbit.h); it takes as many frames as it needs, at most kKeyScriptOrbitFrames
 //   menu:TITLE>ITEM[>ITEM...]   a menu of the editor's BAR, picked the way a mouse does: the pointer goes to the top edge over the TITLE (the hidden bar shows while it is
 //                           there), the TITLE is clicked, then each ITEM in the open drop-down (a cascade's row after its item). 2 to 4 parts of 1 to 64 letters (letters, digits,
-//                           _ for a space, and . - ( ) / + '), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
+//                           _ for a space, and . - ( ) / + ' :), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
 //                           It takes the title 2 frames and each item 1 (the bar must be shown a frame before it is pressed). A part the menu has not says which it has,
 //                           lets go of the menu (Escape) and the script goes on. Only the bar's menus: the pop-up menus (rclick) are clicked with click.
 // KEY names: a-z, 0-9, up down left right pageup pagedown home end insert delete space enter escape tab backspace f1-f12, lbracket rbracket
