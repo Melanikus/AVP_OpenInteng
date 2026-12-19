@@ -2,6 +2,7 @@
 //
 //   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]
+//   inteng_view --autolink-test [shape file.rif]
 //
 // The editor's start as editor_main.cpp makes it, without its panels: the window (the game's X11 layer), the renderer (the game's OpenGL one), LevelView_Start, LevelView_Open, and frames drawn from
 // the camera the level starts at. With a picture name the last frame is saved there through the editor_render.h seam (the OpenGL side reads the window's back buffer and writes a PNG).
@@ -19,6 +20,9 @@
 #include "shape_thumb.h"
 #include "shape_thumb_render.h"
 #include "shape_picker_screen.h"
+#include "autolink_render.h"
+#include "autolink_portal.h"
+#include "autolink_views.h"
 #include "logstring.h"
 
 #include <math.h>
@@ -181,6 +185,197 @@ static int ThumbMain(char const *shapePath, char const *picturePath, float turnD
 	return saved ? 0 : 7;
 }
 
+// AUTOLINK'S PICTURES, drawn by the OpenGL side of autolink_render.h, checked on what a picture must hold: the nearest record covers the farther ones, a record not shown is
+// not drawn, and an ID comes back exactly, the largest one (1,000,000: all three of its bytes are not zero) included. A real shape's polygons (the file given, else
+// shape_rifs/barrel2.rif) are the records of the first part; the second part is a million records of one triangle. Prints each check; the exit code is 0 when all pass.
+static int checksFailed = 0;
+
+static void Check(bool ok, std::string const &what)
+{
+	printf("inteng_view: %s: %s\n", ok ? "ok" : "FAILED", what.c_str());
+	checksFailed += ok ? 0 : 1;
+}
+
+// The camera looking along the world's z from z = place: right is x, down is y, forward is z (16.16 rows: right, down, forward)
+static host::AutoLinkView LookingAlongZ(int32_t z)
+{
+	host::AutoLinkView view = {};
+
+	view.place[2] = z;
+	view.turn[0] = 65536;   // right = (1, 0, 0)
+	view.turn[4] = 65536;   // down = (0, 1, 0)
+	view.turn[8] = 65536;   // forward = (0, 0, 1)
+	return view;
+}
+
+static int AutolinkTestMain(char const *shapePath)
+{
+	fprintf(stderr, "inteng_view: the window ...\n");
+	InitialiseWindowsSystem(nullptr, 0, WinInitFull);
+	EchoSense_On = false;
+
+	if (!InitialiseDirect3D())
+	{
+		fprintf(stderr, "inteng_view: the renderer didn't start: %s\n", GetLastErrorMessage().c_str());
+		return 4;
+	}
+
+	host::AutoLinkRenderer renderer;
+	std::string why;
+
+	if (!renderer.Open(&why))
+	{
+		fprintf(stderr, "inteng_view: the AutoLink renderer didn't open: %s\n", why.c_str());
+		ReleaseDirect3D();
+		return 5;
+	}
+
+	// ---- (1) a real shape, three of it one behind the other
+	FILE *const handle = fopen(shapePath, "rb");
+	std::vector<char> file;
+
+	if (handle)
+	{
+		char block[65536];
+		size_t got = 0;
+
+		while ((got = fread(block, 1, sizeof(block), handle)) > 0 && file.size() < 64u * 1024u * 1024u)
+		{
+			file.insert(file.end(), block, block + got);
+		}
+
+		fclose(handle);
+	}
+
+	host::ShapeThumbModel model;
+
+	if (!handle || !host::ShapeThumb_Read(file, &model, &why))
+	{
+		fprintf(stderr, "inteng_view: %s can't be used: %s\n", shapePath, handle ? why.c_str() : "not read");
+		renderer.Close();
+		ReleaseDirect3D();
+		return 3;
+	}
+
+	host::PortalShape shape;
+
+	for (float const coordinate : model.points)
+	{
+		shape.points.push_back((int32_t)coordinate);
+	}
+
+	for (host::ShapeThumbPolygon const &polygon : model.polygons)
+	{
+		shape.polygons.push_back(std::vector<int32_t>(polygon.corners, polygon.corners + polygon.cornerCount));
+	}
+
+	int32_t const step = (int32_t)(model.radius * 2.5f);   // the copies are a little more than a width apart in depth
+	std::vector<host::PortalModule> records(3);
+
+	for (int n = 0; n < 3; n++)
+	{
+		host::PortalModule &one = records[(size_t)n];
+
+		memset(&one, 0, sizeof(one));
+		one.place[2] = step * n;
+		one.shape = &shape;
+	}
+
+	size_t leftOut = 0;
+
+	bool const loaded = renderer.Load(records, &leftOut, &why);
+
+	Check(loaded, "three copies of " + std::string(shapePath) + " loaded (" + std::to_string(model.polygons.size()) + " polygons each, " + std::to_string(leftOut) + " left out)");
+
+	host::AutoLinkView const view = LookingAlongZ(-(int32_t)(model.radius * 4.0f));   // the radius is in the same units as the places
+	std::vector<uint32_t> pixels;
+	std::vector<uint8_t> shown(3, 1);
+
+	// how many pixels hold 0, 1, 2, 3, and any other number
+	auto Counts = [&](std::vector<uint32_t> const &picture, size_t out[5]) {
+		out[0] = out[1] = out[2] = out[3] = out[4] = 0;
+
+		for (uint32_t const id : picture)
+		{
+			out[id < 4 ? id : 4]++;
+		}
+	};
+
+	size_t all[5], onlyThird[5], none[5];
+
+	Check(renderer.Picture(view, shown, &pixels, &why) && pixels.size() == 320u * 240u, "a picture of all three: 320 x 240 pixels (" + why + ")");
+	Counts(pixels, all);
+	Check(all[1] > 0 && all[0] > 0, "the nearest copy (ID 1) is in it: " + std::to_string(all[1]) + " pixels; the rest of the picture is empty: " + std::to_string(all[0]));
+
+	shown.assign(3, 0);
+	shown[2] = 1;
+	Check(renderer.Picture(view, shown, &pixels, &why), "a picture of the third alone");
+	Counts(pixels, onlyThird);
+	Check(onlyThird[1] == 0 && onlyThird[2] == 0 && onlyThird[4] == 0 && onlyThird[3] > 0, "only the third's ID (3) is in it, " + std::to_string(onlyThird[3]) + " pixels");
+
+	shown.assign(3, 1);
+	Check(renderer.Picture(view, shown, &pixels, &why), "a picture of all three again");
+	Counts(pixels, all);
+	Check(all[1] + all[2] + all[3] + all[4] >= onlyThird[3] && all[4] == 0, "the three cover at least what the third does alone, and no other number is in it");
+
+	shown.assign(3, 0);
+	Check(renderer.Picture(view, shown, &pixels, &why), "a picture of none");
+	Counts(pixels, none);
+	Check(none[0] == 320u * 240u, "nothing shown: every pixel is 0");
+
+	// ---- (2) a million records of one triangle: the last one's ID is 1,000,000 (0x0F4240), and every pixel of it must come back as exactly that
+	host::PortalShape triangle;
+
+	triangle.points = { -500, -500, 0, 500, -500, 0, 0, 500, 0 };
+	triangle.polygons = { { 0, 1, 2 } };
+
+	std::vector<host::PortalModule> many(host::kAutoLinkMostRecords);
+
+	for (host::PortalModule &one : many)
+	{
+		memset(&one, 0, sizeof(one));
+		one.shape = &triangle;
+	}
+
+	Check(renderer.Load(many, &leftOut, &why), "a million records loaded (" + why + ")");
+
+	std::vector<uint8_t> last(many.size(), 0);
+
+	last.back() = 1;
+	Check(renderer.Picture(LookingAlongZ(-1500), last, &pixels, &why), "a picture of the last one");
+
+	size_t covered = 0, wrong = 0;
+
+	for (uint32_t const id : pixels)
+	{
+		covered += id != 0 ? 1 : 0;
+		wrong += (id != 0 && id != 1000000u) ? 1 : 0;
+	}
+
+	Check(covered > 1000 && wrong == 0, "every pixel it covers (" + std::to_string(covered) + ") is exactly 1000000; others wrong: " + std::to_string(wrong));
+
+	// ---- (3) a level of no records, and a hostile point number
+	host::PortalShape broken;
+
+	broken.points = { 0, 0, 0 };
+	broken.polygons = { { 0, 0, 7 } };
+
+	std::vector<host::PortalModule> bad(1);
+
+	memset(&bad[0], 0, sizeof(bad[0]));
+	bad[0].shape = &broken;
+	leftOut = 0;
+
+	bool const badLoaded = renderer.Load(bad, &leftOut, &why);
+
+	Check(badLoaded && leftOut == 1, "a polygon naming a point that isn't there is left out and counted (" + std::to_string(leftOut) + ")");
+
+	renderer.Close();
+	ReleaseDirect3D();
+	printf("inteng_view: autolink test: %d failed\n", checksFailed);
+	return checksFailed ? 1 : 0;
+}
+
 // The linker's --wrap=main sends the C runtime's call of main here, not to the game's own main (main_posix.cpp, in the game's portable objects, which come first on the link line)
 extern "C" int __wrap_main(int argc, char **argv)
 {
@@ -188,6 +383,11 @@ extern "C" int __wrap_main(int argc, char **argv)
 	{
 		fprintf(stderr, "usage: inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT]\n");
 		return 2;
+	}
+
+	if (strcmp(argv[1], "--autolink-test") == 0)
+	{
+		return AutolinkTestMain(argc > 2 ? argv[2] : "shape_rifs/barrel2.rif");
 	}
 
 	if (strcmp(argv[1], "--thumb") == 0)
