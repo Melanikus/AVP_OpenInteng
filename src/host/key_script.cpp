@@ -205,7 +205,7 @@ namespace host
 			if (word.compare(0, 5, "menu:") == 0)
 			{
 				// menu:TITLE>ITEM[>ITEM...]: 2 to kKeyScriptMostMenuParts parts of 1 to kKeyScriptMostMenuLetters letters each. A part's letters are the ones a menu's words can hold
-				// (letters, digits, _ for a space, . - ( ) / + '), kept in lower case: the editor matches them to the shown words in any case
+				// (letters, digits, _ for a space, . - ( ) / + ' and the colon: Texture Map's items are "Polys Shown: Textured"), kept in lower case: the editor matches them to the shown words in any case
 				step->kind = KeyStepKind::Menu;
 				step->text.clear();
 
@@ -229,11 +229,11 @@ namespace host
 					}
 
 					bool const allowed = (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9') || letter == '_' || letter == '.' ||
-						letter == '-' || letter == '(' || letter == ')' || letter == '/' || letter == '+' || letter == '\'';
+						letter == '-' || letter == '(' || letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':';
 
 					if (!allowed)
 					{
-						*why = std::string("menu: takes letters, digits, _ for a space, and . - ( ) / + ' in each part, which '") + letter + "' is not";
+						*why = std::string("menu: takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '") + letter + "' is not";
 						return false;
 					}
 
