@@ -87,6 +87,12 @@ int main()
 	Refused("menu:a>b*2", "which '*' is not", "a star inside a part");
 	Refused("up,menu:a>b?", "step 2", "the step is named when the refusal is a menu's");
 
+	printf("key_script: camera:X:Y:Z:TURN:LOOK (the camera put at a place)\n");
+	Check(KeyScript_Parse("camera:23698:-7006:108213:3072:0,shot", &steps, &why) && steps.size() == 2 && steps[0].kind == KeyStepKind::Camera && steps[0].place[0] == 23698 &&
+		steps[0].place[1] == -7006 && steps[0].place[2] == 108213 && steps[0].turn == 3072 && steps[0].look == 0 && steps[0].frames == 1,
+		"camera:23698:-7006:108213:3072:0 (the Sulaco's front window) is one frame's camera step, its minus sign taken");
+	Refused("camera:1:2:3:4096:0", "the numbers -at takes", "a turn past 4095 (-at's own bound)");
+
 	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
 	Refused("", "1 to 4096", "an empty script");
 	Refused("up, left", "a space", "a space anywhere");
