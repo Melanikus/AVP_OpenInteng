@@ -20302,7 +20302,7 @@ static int MainAsItWas(int, char **)
 
 				ui::Box const patch = { hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
 
-				ScreenPicture_Save(d3d.lpD3DDevice, editorWindow, harnessScreenPath, layout.view, patch, kPanelPassBackground, &harnessScreen);
+				ScreenPicture_Save(editorWindow, harnessScreenPath, layout.view, patch, kPanelPassBackground, &harnessScreen);
 			}
 
 			printf("AVP_OpenInteng: picture %d %s; the screen %d %s\n", harnessPicture, harnessPathsMade && drawn ? "saved" : "NOT SAVED",
@@ -20850,7 +20850,7 @@ static int MainAsItWas(int, char **)
 
 			ui::Box const patch = { hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
 
-			ScreenPicture_Save(d3d.lpD3DDevice, editorWindow, screenPicture, layout.view, patch, kPanelPassBackground, &screenReport);
+			ScreenPicture_Save(editorWindow, screenPicture, layout.view, patch, kPanelPassBackground, &screenReport);
 		}
 
 		if (lastFrame)

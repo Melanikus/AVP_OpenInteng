@@ -16,7 +16,6 @@
 #include <stdint.h>
 
 #include <windows.h>
-#include <d3d9.h>
 
 #include "panel_layout.h"
 
@@ -37,7 +36,7 @@ int32_t const kScreenPictureColourSlack = 3;
 void ScreenPicture_Measure(const uint32_t *pixels, int32_t width, int32_t height, int32_t rowPixels, const ui::Box &view, const ui::Box &patch,
 	uint32_t panelsColour, ScreenPictureReport *report);
 
-// Takes window's inside as Windows shows it, saves it as a PNG at path, and measures it. A device is needed only to hold the picture and
-// write the PNG. Gives back report->saved && report->panelsSeen.
-bool ScreenPicture_Save(IDirect3DDevice9 *device, HWND window, const char *path, const ui::Box &view, const ui::Box &patch, uint32_t panelsColour,
+// Takes window's inside as the system shows it, saves it as a PNG at path, and measures it. Gives back report->saved && report->panelsSeen.
+// (Windows: PrintWindow, screen_picture_d3d.cpp, which holds the picture on the game's own device; OpenGL: the window's frame read back, screen_picture_gl.cpp.)
+bool ScreenPicture_Save(HWND window, const char *path, const ui::Box &view, const ui::Box &patch, uint32_t panelsColour,
 	ScreenPictureReport *report);
