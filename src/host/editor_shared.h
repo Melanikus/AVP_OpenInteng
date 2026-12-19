@@ -244,6 +244,7 @@ extern bool strategyEditFan;
 
 // made in strategy_screen.cpp
 void StrategyViewEnd();
+void StrategyRecordsChanged();   // the set of the level's records changed (a strategy given or taken away, the object list read again): the next question about targets lists them again
 
 // made in editor_main.cpp
 extern uint8_t strategyEditId[8];
