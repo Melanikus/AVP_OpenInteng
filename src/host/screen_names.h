@@ -10,6 +10,11 @@
 // last part ends at a space, a colon, a quote, a character Windows never allows in a name, a tab, a line's end, a comma or a semicolon. A relative path ("avp_rifs\Invasion.RIF")
 // holds no folder of the user's and is kept. The log file keeps full paths: this is for the screen only (the status line's words, the dialogs' texts, message boxes).
 // HOSTILE WORDS: the text may come from a level or a file name anyone makes. One pass, every index checked against the length; nothing is ever read past the end.
+//
+// LINUX'S WHOLE PATHS (added 2026-12-19): a path from the root, "/home/<name>/...", is a full path too. On Linux Sound Edit's title showed
+// "/home/<name>/.../data\Sound\env\kens-co-op\" whole, the user's name with it, where Windows shows "kens-co-op". It is a '/' that starts a word (nothing
+// before it, or anything but a letter, a digit, a separator, '.', '_' or '-'), then a name with no space that starts with a letter, a digit, '_', '.' or '~',
+// then at least one more '/' or '\': so "A/Z", "1/2", "./x", "../x", "+/- then / again" and a lone "/help" are kept as they are.
 
 #pragma once
 
@@ -40,6 +45,44 @@ namespace host
 		{
 			return c == '"' || c == '\'' || c == '<' || c == '>' || c == '|' || c == '*' || c == '?' || c == '\r' || c == '\n' || c == '\t' || c == ',' || c == ';' || c == 0;
 		}
+
+		// Whether a path from the root starts at words[i] (Linux's: see the top): a '/' that starts a word, a name after it, and a separator after that name
+		inline bool RootPathAt(std::string const &words, size_t i)
+		{
+			size_t const n = words.size();
+
+			if (i + 1 >= n || words[i] != '/')
+			{
+				return false;
+			}
+
+			if (i > 0)
+			{
+				char const before = words[i - 1];
+
+				if (LetterOrDigit(before) || Separator(before) || before == '.' || before == '_' || before == '-')
+				{
+					return false;
+				}
+			}
+
+			char const first = words[i + 1];
+
+			if (!LetterOrDigit(first) && first != '_' && first != '.' && first != '~')
+			{
+				return false;
+			}
+
+			// the first name holds no space ("/home", "/mnt", "/tmp"), so words with a slash in them ("+/- then / again") are never taken for a path
+			size_t end = i + 1;
+
+			while (end < n && !PartEnds(words[end]) && !Separator(words[end]) && words[end] != ':' && words[end] != ' ')
+			{
+				end++;
+			}
+
+			return end < n && Separator(words[end]);
+		}
 	}
 
 	inline std::string ScreenNames_Cut(std::string const &words)
@@ -56,8 +99,9 @@ namespace host
 		{
 			bool const drive = i + 2 < n && Letter(words[i]) && words[i + 1] == ':' && Separator(words[i + 2]) && (i == 0 || !LetterOrDigit(words[i - 1]));
 			bool const network = !drive && i + 2 < n && words[i] == '\\' && words[i + 1] == '\\' && !Separator(words[i + 2]) && !PartEnds(words[i + 2]) && words[i + 2] != ' ';
+			bool const root = !drive && !network && RootPathAt(words, i);
 
-			if (!drive && !network)
+			if (!drive && !network && !root)
 			{
 				out += words[i];
 				i++;
@@ -65,7 +109,7 @@ namespace host
 			}
 
 			// the folders: each part a \ or / follows; the last of them is kept, for a path that ends with a separator
-			size_t part = drive ? i + 3 : i + 2;
+			size_t part = drive ? i + 3 : (root ? i + 1 : i + 2);
 			size_t folder = part, folderEnd = part;
 
 			for (;;)
