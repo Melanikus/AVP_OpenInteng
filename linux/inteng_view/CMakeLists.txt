@@ -51,6 +51,8 @@ set(VIEW_SOURCES
 )
 
 add_executable(inteng_view ${VIEW_SOURCES})
+# include/ first: its d3_func.h stands in for Direct3D 9's, so the editor's files that say #include "d3_func.h" need no change
+target_include_directories(inteng_view BEFORE PRIVATE ${CMAKE_CURRENT_LIST_DIR}/include)
 target_include_directories(inteng_view PRIVATE ${GAME_INCLUDES} "$<TARGET_PROPERTY:avp_openal,INTERFACE_INCLUDE_DIRECTORIES>"
 	${EDITOR_ROOT}/src/host ${EDITOR_ROOT}/src/ui ${EDITOR_ROOT}/src/io ${EDITOR_ROOT}/src/model)
 if(AVP_THIRD_PARTY_INCLUDE)

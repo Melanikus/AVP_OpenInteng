@@ -17,7 +17,7 @@
 #include "vision.h"
 #include "static_level.h"
 #include "d3d_render.h"
-#include "render_common.h"   // RenderCommon d3d: the renderer's record every system shares (the field of view, the sizes): not Direct3D's own
+#include "d3_func.h"   // d3d: the renderer's record (the field of view, the sizes); Direct3D 9's own on Windows, the shared one (render_common.h) on Linux
 #include "editor_render.h"   // what the editor asks of what draws: the screen read back (no Direct3D or OpenGL name here)
 #include "view.h"
 #include "FastFile.h"
