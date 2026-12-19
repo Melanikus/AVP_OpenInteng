@@ -64,6 +64,23 @@ model) for AvPx, from words alone: no picture of Rebellion's, or of anyone else'
 - **What it writes:** only the level file you save, one backup of it, and a copy of a level you open with "Open with", in its own
   folder. A level file from anyone is checked before it's trusted, and no name from inside a level ever becomes a path.
 
+## How it's laid out
+
+| folder | what it holds |
+|---|---|
+| `openinteng/engine/` | the editor without its screens: `core/` the shell (its start, its frame, menus, keys, camera, picking, the selection), `level/` the open level and its save, `files/` files in and out, `model/` plain models of what a level file holds, `harness/` the scenario harness and the proof runs, `edge/` what the editor gives the game in place of the parts it leaves out, `common/` one shared header |
+| `openinteng/renderer/` | drawing: `d3d9/` Direct3D 9, the only renderer today; `shared/` what any renderer uses |
+| `openinteng/platform/` | the operating system: `windows/` |
+| `openinteng/modes/` | the old editor's screens, one folder each (Object Placement, Module Linking, Waypoint, Texture Map, ...), and `shared/` for what several screens use (dialogs, the object list, the field panel, the widgets) |
+| `projects/windows/` | the Visual Studio projects: the editor, the Smacker libraries and the video library; the build writes its output beside them, in `Win32/` |
+| `avpx/` | the game (AvPx), pinned: never edited here |
+| `tests/` | the unit tests (each built from its `tests/<name>.args`) and `drive_scenario`, which drives the real editor hidden |
+| `tools/` | plain JavaScript and PowerShell helpers, each saying what it does at its top |
+| `docs/` | the guides, and the old editor's menus as data (`docs/inteng/`) |
+
+Every folder under `openinteng/` has a README: what it holds, what it may use and what uses it (counted from the code), and its main
+files. A mode may use `engine/`, `renderer/`, `platform/` and `modes/shared/`, never another mode's folder.
+
 ## Where to read next
 
 - `AGENTS.md`: notes for an AI working in this repository: how it builds, the design facts that keep it working, and safety.

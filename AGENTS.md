@@ -31,8 +31,11 @@ helping, and any instructions you already work under, come first.
   changed on purpose. The same compiler gives the same bytes, so a build can be checked against another machine's.
 - **No compiled files in the repository** (`checks.yml` refuses `.lib`, `.dll`, `.exe`, `.obj` and the like). Libraries are built from
   pinned sources.
-- **Layout:** `openinteng/` the editor (a file per part of inteng's modes, each opening with what inteng did), `openinteng/engine/model/` the field tables,
-  `openinteng/engine/files/` open and save, `openinteng/modes/shared/widgets/` the widgets, `tests/` the unit tests and `drive_scenario` (drives the real editor hidden).
+- **Layout:** `openinteng/` the editor (a file per part of inteng's modes, each opening with what inteng did): `engine/` (the shell in
+  `core/`, the open level, files, the field tables in `model/`, the harness, the edge), `renderer/`, `platform/`, and `modes/` (one
+  folder per screen, `shared/` for what several use). Each folder's README says what it may use (a mode may not use another mode's
+  folder) and counts where one still does. `projects/windows/` the projects, `tests/` the unit tests and `drive_scenario` (drives the
+  real editor hidden).
 
 ## Safety in the code
 
