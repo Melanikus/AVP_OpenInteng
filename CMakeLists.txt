@@ -1,0 +1,100 @@
+# The Linux build of Open Inteng, the editor (written 2026-12-19 for the AvP port; a proof of concept: piece F of the Open Inteng beta.0 plan).
+# Windows keeps Visual Studio's build (win32/VS2026/AVP_OpenInteng.vcxproj); this file never builds the Windows editor.
+#
+# WHAT IT BUILDS. The editor's own code (src/) and the game's code it takes (avpx/avpx/), for 64-bit Linux, with gcc. The game's own CMake file (avpx/CMakeLists.txt) is taken in whole as a
+# sub-project, for what it already builds: OpenAL Soft and the two film decoders. Its lists of compile units (avpx/cmake/avp_sources.cmake) say which game files compile on Linux, and
+# its X11 window and OpenGL renderer are the Linux parts of the game this editor stands on. The editor's own list comes from the Windows project (linux/make-sources.js writes it).
+#
+# HOW TO RUN IT (Ubuntu 24.04 in WSL, gcc 13, cmake, ninja, libx11-dev, libgl-dev, libasound2-dev):
+#   cmake -S . -B ~/oi-build -G Ninja -DAVP_THIRD_PARTY_INCLUDE=<folder with AL/, enet/, fmt/ headers>
+#   ninja -C ~/oi-build -k 0 oi_own oi_game 2> ~/oi-build/errors.txt    # -k 0: go on after an error, so the whole list of them is there
+#   ninja -C ~/oi-build open_inteng                                       # the program
+# (the third-party headers are the libraries' own, as the game's build asks for them; OpenAL Soft is built from the pinned source by the game's cmake/openal_soft.cmake.)
+#
+# THE SETTINGS are the game's (avpx/CMakeLists.txt says, for each, which line of the Windows project it matches), in 64 bits: the Linux editor is a 64-bit program, as the only kind that
+# reaches a graphics card from WSL. What the editor changes is named below: it defines OPEN_INTENG_LINUX, and forces linux/include/editor_compat.h into every file.
+
+cmake_minimum_required(VERSION 3.20)
+
+project(OpenInteng LANGUAGES C CXX)
+
+if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	message(FATAL_ERROR "This file builds the editor on Linux only. Windows is built with win32/VS2026/AVP_OpenInteng.vcxproj.")
+endif()
+
+# 64 bits, before the game's file is read: its option, set here, makes every game part in this build 64-bit too
+set(AVP_64BIT ON CACHE BOOL "The Linux editor is 64-bit" FORCE)
+set(AVP_THIRD_PARTY_INCLUDE "" CACHE PATH "Folder with the third-party headers (AL/, enet/, fmt/ ...), until the libraries are built here")
+
+add_subdirectory(avpx EXCLUDE_FROM_ALL)   # OpenAL Soft (avp_openal), binkdec and smackerdec; its objects and programs are built only when asked for
+
+include(avpx/cmake/avp_sources.cmake)
+include(linux/oi_sources.cmake)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS ON)
+
+# The files of the game the Linux editor stands on: the Linux body of each platform interface, the X11 window, the renderer's start-up and the OpenGL renderer (the game's own lists)
+set(OI_GAME_LINUX_PARTS ${AVP_SOURCES_POSIX} ${AVP_SOURCES_WINDOW_X11} ${AVP_SOURCES_RENDERER_START} ${AVP_SOURCES_RENDERER_GL})
+
+function(oi_prefix var prefix)
+	set(listed ${${var}})
+	list(TRANSFORM listed PREPEND "${prefix}")
+	set(${var} ${listed} PARENT_SCOPE)
+endfunction()
+
+set(OI_OWN ${OI_SOURCES_OWN})
+set(OI_GAME ${OI_SOURCES_GAME})
+set(OI_GAME_LINUX ${OI_GAME_LINUX_PARTS})
+oi_prefix(OI_OWN "${CMAKE_CURRENT_SOURCE_DIR}/")
+oi_prefix(OI_GAME "${CMAKE_CURRENT_SOURCE_DIR}/")
+oi_prefix(OI_GAME_LINUX "${CMAKE_CURRENT_SOURCE_DIR}/avpx/")
+
+# A list that names a file that isn't there is wrong, and saying so here is plainer than the compiler's words for it
+foreach(file IN LISTS OI_OWN OI_GAME OI_GAME_LINUX)
+	if(NOT EXISTS "${file}")
+		message(FATAL_ERROR "A list names ${file}, which isn't there (linux/make-sources.js writes linux/oi_sources.cmake)")
+	endif()
+endforeach()
+
+# Files of linux/stand_ins/: what takes the place of the editor's Windows-only features (linux/windows_only.txt) and of the Windows calls with no Linux side yet
+file(GLOB OI_STAND_INS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/linux/stand_ins/*.cpp")
+
+add_library(oi_own OBJECT ${OI_OWN} ${OI_STAND_INS})
+add_library(oi_game OBJECT ${OI_GAME} ${OI_GAME_LINUX})
+
+function(oi_apply_settings target)
+	set(game "${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx")
+	# linux/include FIRST (its d3_func.h takes the place of the game's Direct3D one); then the game's folders, as the game's own CMake has them (avpx/CMakeLists.txt avp_apply_game_settings); the editor's folders; the game's Linux stand-in headers (windows.h) LAST
+	target_include_directories(${target} PRIVATE
+		${CMAKE_CURRENT_SOURCE_DIR}/linux/include
+		${game}/engine/core ${game}/engine/files ${game}/engine/film ${game}/engine/maths ${game}/engine/memory ${game}/engine/network ${game}/engine/sound ${game}/engine/text ${game}/engine/world
+		${game}/game/alien-paths ${game}/game/creatures ${game}/game/effects ${game}/game/hud ${game}/game/level-objects ${game}/game/levels ${game}/game/main ${game}/game/menus
+		${game}/game/player ${game}/game/weapons ${game}/game/weather-water
+		${game}/platform/linux ${game}/platform/shared ${game}/renderer/direct3d9 ${game}/renderer/opengl ${game}/renderer/shared ${game}/testing/hudson ${game}/testing/support
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libbinkdec/include ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerdec/include
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/khronos-opengl/include
+		${CMAKE_CURRENT_SOURCE_DIR}/src/host ${CMAKE_CURRENT_SOURCE_DIR}/src/io ${CMAKE_CURRENT_SOURCE_DIR}/src/model ${CMAKE_CURRENT_SOURCE_DIR}/src/common ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
+		${game}/platform/linux/include
+	)
+	if(AVP_THIRD_PARTY_INCLUDE)
+		target_include_directories(${target} PRIVATE "${AVP_THIRD_PARTY_INCLUDE}")
+	endif()
+	# NDEBUG and USE_OPENAL as the game's Linux build; USE_D3D9 and _WINDOWS left out (no Direct3D here, not a Windows program); USE_NULL_RENDERER is the game's too (renderer.h's handle names)
+	target_compile_definitions(${target} PRIVATE NDEBUG USE_OPENAL USE_NULL_RENDERER OPEN_INTENG_LINUX _FILE_OFFSET_BITS=64 _TIME_BITS=64)
+	# -funsigned-char (AvP.vcxproj /J), SSE sums without fused multiply-add, and gcc kept to MSVC's meaning of aliasing and overflow: the game's reasons, avpx/CMakeLists.txt
+	target_compile_options(${target} PRIVATE -m64 -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -w
+		-include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/editor_compat.h)
+endfunction()
+
+foreach(library oi_own oi_game)
+	oi_apply_settings(${library})
+endforeach()
+target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/renderer/opengl)
+
+# The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
+add_executable(open_inteng)
+target_link_libraries(open_inteng PRIVATE oi_own oi_game binkdec smackerdec avp_openal X11 GL pthread dl m)
+target_link_options(open_inteng PRIVATE -m64)
+set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
