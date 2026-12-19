@@ -13,7 +13,10 @@
 
 cmake_minimum_required(VERSION 3.20)
 
-project(IntengView LANGUAGES C CXX)
+# On its own this file is the project; inside the editor's top-level CMakeLists.txt (which has the game's targets already) it is one more program
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	project(IntengView LANGUAGES C CXX)
+endif()
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	message(FATAL_ERROR "This file builds the editor's viewer on Linux only.")
@@ -25,8 +28,10 @@ set(AVP_64BIT ON CACHE BOOL "" FORCE)
 get_filename_component(EDITOR_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../.." ABSOLUTE)
 set(GAME_ROOT "${EDITOR_ROOT}/avpx")
 
-# Only the targets the viewer links are built (the game's own programs are left out)
-add_subdirectory("${GAME_ROOT}" game EXCLUDE_FROM_ALL)
+# Only the targets the viewer links are built (the game's own programs are left out); not again when a parent file has taken the game in already
+if(NOT TARGET avp_portable)
+	add_subdirectory("${GAME_ROOT}" game EXCLUDE_FROM_ALL)
+endif()
 
 # The game's include folders (the list of avpx/CMakeLists.txt's avp_apply_game_settings: the same ones, in the same order), then the editor's own
 set(GAME_INCLUDES "")
