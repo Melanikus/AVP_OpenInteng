@@ -109,8 +109,7 @@ bool LevelView_Start(char *why, size_t whySize)
 	AVPMENUGFX_SLIDERBAR = Tex_CreateFromRIM("graphics/Menus/SliderBar.RIM");
 	AVPMENUGFX_SLIDER = Tex_CreateFromRIM("graphics/Menus/Slider.RIM");
 
-	// winmain.cpp:933 and :959: the console, and the game's words (the level's names and messages)
-	Con_Init();
+	// winmain.cpp: the game's words (the level's names and messages). The game's second console and its Con_Init() are gone (game #487): there is nothing of it to start
 	InitTextStrings();
 
 	Say(why, whySize, "");
