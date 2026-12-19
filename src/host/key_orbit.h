@@ -10,8 +10,9 @@
 // starts; the camera then goes round with the turn growing.
 //
 // THE KEYS, AT EACH STOP, in this order (each phase ends when it is reached, or after kKeyOrbitMostPhaseFrames):
-//   1. LEVEL   look up or down until the camera looks level (turning while looking down would tilt the camera onto its side: a turn key turns about the camera's own
-//              up, which leans when it looks down), the roll keys taking any roll off; the moves below already start meanwhile
+//   1. LEVEL   the keypad's * held a frame, which levels the view and takes any roll off (turning while looking down would tilt the camera onto its side: a turn
+//              key turns about the camera's own up, which leans when it looks down); where * does not level it, the look keys and then the roll keys; the moves
+//              below already start meanwhile
 //   2. TRAVEL  the turn keys until the camera faces the stop's way round, and the move keys (forward/back, left/right, up/down, along the camera's own axes) until it is at
 //              the stop; ] and [ raise the speed for a long way and bring it back for a short one
 //   3. PITCH   look down until the subject's centre is straight ahead up and down
@@ -55,6 +56,7 @@ namespace host
 		LookDown,
 		RollLeft,
 		RollRight,
+		Level,       // the keypad's * held a frame: the editor levels the view (its forward made level, the heading kept, no roll)
 		Count
 	};
 
@@ -114,6 +116,8 @@ namespace host
 		int lastSpeed = 0;
 		int still = 0;                   // frames in a row a key was held and the camera did not move: a screen that does not move the camera by keys
 		bool speedDead = false;          // ] or [ was pressed and the speed did not change: never pressed again
+		int levelPresses = 0;            // frames the keypad's * was held at this stop
+		bool levelDead = false;          // * was held twice and the view did not come level: the look and roll keys level it instead
 	};
 
 	// The orbit made ready: the stops round the box (mins, maxs, millimetres), `up` degrees above its centre, `step` degrees apart (360 / step stops, rounded),

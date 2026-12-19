@@ -272,6 +272,7 @@ namespace host
 				orbit->phase = 0;
 				orbit->phaseFrames = 1;
 				orbit->late.clear();
+				orbit->levelPresses = 0;
 
 				if (orbit->at >= count)
 				{
@@ -293,9 +294,31 @@ namespace host
 
 			if (!out->done && orbit->phase == 0)
 			{
-				// LEVEL, the moves and the speed already under way
-				bool const level = AngleToward(-seen.look, Near(steps[1]), orbit->lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
-				bool const upright = AngleToward(Wrapped(-seen.roll), Near(steps[2]), orbit->rollWay, KeyOrbitKey::RollLeft, KeyOrbitKey::RollRight, out);
+				// LEVEL, the moves and the speed already under way: the keypad's * (one frame levels the view and takes any roll off); when it does not level
+				// it here, the look keys, then the roll keys (never both at once: rolling while looking down turns the view too)
+				bool const flat = seen.look <= Near(steps[1]) && seen.look >= -Near(steps[1]);
+				bool const unrolled = Wrapped(seen.roll) <= Near(steps[2]) && Wrapped(seen.roll) >= -Near(steps[2]);
+				bool level = flat;
+				bool upright = unrolled;
+
+				if (!(flat && unrolled) && !orbit->levelDead)
+				{
+					if (orbit->levelPresses >= 2)
+					{
+						orbit->levelDead = true;
+					}
+					else
+					{
+						Hold(out, KeyOrbitKey::Level);
+						orbit->levelPresses++;
+					}
+				}
+
+				if (!(flat && unrolled) && orbit->levelDead)
+				{
+					level = AngleToward(-seen.look, Near(steps[1]), orbit->lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
+					upright = level && AngleToward(Wrapped(-seen.roll), Near(steps[2]), orbit->rollWay, KeyOrbitKey::RollLeft, KeyOrbitKey::RollRight, out);
+				}
 
 				MoveToward(seen, place, out);
 				SpeedFor(*orbit, seen, place, out);

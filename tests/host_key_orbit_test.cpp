@@ -102,6 +102,12 @@ namespace
 		c->look = c->look > 1024 ? 1024 : (c->look < -1024 ? -1024 : c->look);
 		c->roll += r * 16;
 
+		if (Held(d, KeyOrbitKey::Level))   // the keypad's *: level, no roll, the heading kept
+		{
+			c->look = 0;
+			c->roll = 0;
+		}
+
 		double const step = StepOf(c->speed);
 		double const f = ((Held(d, KeyOrbitKey::Forward) ? 1 : 0) - (Held(d, KeyOrbitKey::Back) ? 1 : 0)) * step;
 		double const s = ((Held(d, KeyOrbitKey::Right) ? 1 : 0) - (Held(d, KeyOrbitKey::Left) ? 1 : 0)) * step;

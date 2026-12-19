@@ -626,10 +626,15 @@ static int keyOrbitReport = 0;
 
 static uint8_t KeyOfTheOrbit(size_t key)
 {
-	static EditorMove const kMoves[(size_t)host::KeyOrbitKey::Count] = { EditorMove::Forward, EditorMove::Back, EditorMove::Left, EditorMove::Right, EditorMove::Up,
+	static EditorMove const kMoves[(size_t)host::KeyOrbitKey::Level] = { EditorMove::Forward, EditorMove::Back, EditorMove::Left, EditorMove::Right, EditorMove::Up,
 		EditorMove::Down, EditorMove::TurnLeft, EditorMove::TurnRight, EditorMove::LookUp, EditorMove::LookDown, EditorMove::RollLeft, EditorMove::RollRight };
 
-	return key < (size_t)host::KeyOrbitKey::Count ? EditorActions_MoveKey(kMoves[key]) : 0;
+	if (key == (size_t)host::KeyOrbitKey::Level)
+	{
+		return kKeyPadStar;   // held: the view levelled (MoveTheCamera, M-2)
+	}
+
+	return key < (size_t)host::KeyOrbitKey::Level ? EditorActions_MoveKey(kMoves[key]) : 0;
 }
 
 // One frame of an orbit step; true when it has ended (its keys all let go)
@@ -706,8 +711,18 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	}
 
 	host::KeyOrbitDo todo;
+	int const phaseWas = keyOrbit.phase;
 
 	host::KeyOrbit_Frame(&keyOrbit, seen, &todo);
+
+	// each phase's start, with the camera then: the orbit's way can be followed in the output
+	if (keyOrbit.phase != phaseWas && keyOrbit.phase < 4)
+	{
+		static char const *const kPhases[4] = { "level", "travel", "pitch", "centre" };
+
+		printf("AVP_OpenInteng: keys: orbit %s: stop %d, %s from frame %d: camera %d %d %d turn %d look %d roll %d, speed %d\n", keyOrbit.name.c_str(), keyOrbit.at + 1,
+			kPhases[keyOrbit.phase], keyOrbit.frames, seen.place[0], seen.place[1], seen.place[2], seen.turn, seen.look, seen.roll, seen.speed);
+	}
 
 	if (!todo.said.empty())
 	{
