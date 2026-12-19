@@ -32,5 +32,8 @@ bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t m
 // And whether the click in the middle of the frame last drawn picks that subject, as camera-corner tests a spot: *words say what the middle picks
 bool OrbitCommand_MiddleSees(std::string const &name, int32_t viewWidth, int32_t viewHeight, std::string *words);
 
+// Some of the level's names, for the words of a refused orbit step: its first `most` objects' and modules' names (printable, up to 24 letters each)
+std::string OrbitCommand_SomeNames(size_t most);
+
 // The kMsgCopyData tag the harness's camera-orbit and camera-corner send their text with ('ORBT')
 unsigned long const kOrbitCommandTag = 0x4f524254ul;
