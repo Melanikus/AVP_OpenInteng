@@ -1027,6 +1027,7 @@ static void PlayTheCamera(host::KeyStep const &step, size_t number)
 	theCamera->z = step.place[2];
 	theCamera->turn = step.turn;
 	theCamera->look = step.look;
+	theCamera->roll = 0;   // the five numbers name a camera with no roll (as -at's): a roll left by the steps before (an orbit's stop, a roll key) is taken off
 	FlyCamera_Hold(theCamera);
 	printf("AVP_OpenInteng: camera: %d %d %d %d look %d roll %d\n", theCamera->x, theCamera->y, theCamera->z, theCamera->turn, theCamera->look, theCamera->roll);
 	fflush(stdout);

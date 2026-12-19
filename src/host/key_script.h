@@ -21,7 +21,7 @@
 //                           It takes the title 2 frames and each item 1 (the bar must be shown a frame before it is pressed). A part the menu has not says which it has,
 //                           lets go of the menu (Escape) and the script goes on. Only the bar's menus: the pop-up menus (rclick) are clicked with click.
 //   camera:X:Y:Z:TURN:LOOK  the camera put at X,Y,Z (millimetres, a minus sign for less than 0), turned TURN (0 to 4095: 0 looks along z, 1024 along x)
-//                           and LOOK (-1024 to 1024, a quarter turn up or down), in one frame (seen from the next frame drawn, as a key's press is).
+//                           and LOOK (-1024 to 1024, a quarter turn up or down), with no roll, in one frame (seen from the next frame drawn, as a key's press is).
 //                           The numbers are the ones -at takes, read by -at's own reader
 //                           (shot_read.h ShotRead_Numbers), and the editor says "camera: x y z turn look roll" as for a scenario's camera line. So a row
 //                           can start from a place the level's own start doesn't give, such as a player start or a window
