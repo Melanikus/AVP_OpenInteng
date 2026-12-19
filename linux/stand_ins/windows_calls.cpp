@@ -10,7 +10,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
+#include <wctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
 
@@ -419,4 +421,228 @@ void DragFinish(HDROP)
 
 void DragAcceptFiles(HWND, BOOL)
 {
+}
+
+// ---- REAL: the small calls the editor makes on files, folders, time and memory ----
+BOOL QueryPerformanceCounter(LARGE_INTEGER *count)
+{
+	timespec now = {};
+
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	count->QuadPart = (long long)now.tv_sec * 1000000000LL + now.tv_nsec;   // nanoseconds: the frequency says so
+	return TRUE;
+}
+
+BOOL QueryPerformanceFrequency(LARGE_INTEGER *frequency)
+{
+	frequency->QuadPart = 1000000000LL;
+	return TRUE;
+}
+
+HANDLE GetStdHandle(DWORD which)
+{
+	return Posix_HandleOfDescriptor(which == STD_INPUT_HANDLE ? 0 : (which == STD_OUTPUT_HANDLE ? 1 : 2));
+}
+
+HANDLE GetProcessHeap()
+{
+	return (HANDLE)1;   // the one heap there is: the C library's
+}
+
+void *HeapAlloc(HANDLE, DWORD flags, size_t bytes)
+{
+	return (flags & HEAP_ZERO_MEMORY) ? calloc(1, bytes) : malloc(bytes);
+}
+
+BOOL HeapFree(HANDLE, DWORD, void *memory)
+{
+	free(memory);
+	return TRUE;
+}
+
+// REAL for the two things the editor asks of an open file's identity: which file it is (FileIdInfo: the disk and the file's number) and its attributes' tag (FileAttributeTagInfo: no reparse tag here)
+BOOL GetFileInformationByHandleEx(HANDLE file, FILE_INFO_BY_HANDLE_CLASS what, void *info, DWORD size)
+{
+	int const descriptor = Posix_DescriptorOfHandle(file);
+	struct stat now;
+
+	if (descriptor < 0 || fstat(descriptor, &now) != 0 || !info)
+	{
+		SetLastError(ERROR_INVALID_HANDLE);
+		return FALSE;
+	}
+
+	if (what == FileIdInfo && size >= sizeof(FILE_ID_INFO))
+	{
+		FILE_ID_INFO *const id = (FILE_ID_INFO *)info;
+
+		memset(id, 0, sizeof *id);
+		id->VolumeSerialNumber = (unsigned long long)now.st_dev;
+		memcpy(id->FileId, &now.st_ino, sizeof now.st_ino < sizeof id->FileId ? sizeof now.st_ino : sizeof id->FileId);
+		return TRUE;
+	}
+
+	OI_NotOnLinuxYet("this kind of question about an open file");
+	SetLastError(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+static BOOL CopyTheFile(const std::string &from, const std::string &to, BOOL failIfExists)
+{
+	int const source = open(from.c_str(), O_RDONLY | O_CLOEXEC);
+
+	if (source < 0)
+	{
+		SetLastError(ERROR_FILE_NOT_FOUND);
+		return FALSE;
+	}
+
+	int const target = open(to.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC | (failIfExists ? O_EXCL : O_TRUNC), 0644);
+
+	if (target < 0)
+	{
+		close(source);
+		SetLastError(errno == EEXIST ? ERROR_FILE_EXISTS : ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
+	char chunk[65536];
+	ssize_t got;
+	bool good = true;
+
+	while ((got = read(source, chunk, sizeof chunk)) > 0 && good)
+	{
+		for (ssize_t done = 0; done < got && good;)
+		{
+			ssize_t const wrote = write(target, chunk + done, (size_t)(got - done));
+
+			good = wrote > 0;
+			done += wrote > 0 ? wrote : 0;
+		}
+	}
+
+	good = good && got == 0;
+	close(source);
+	good = (close(target) == 0) && good;
+	SetLastError(good ? 0 : ERROR_ACCESS_DENIED);
+	return good ? TRUE : FALSE;
+}
+
+BOOL CopyFileA(const char *from, const char *to, BOOL failIfExists)
+{
+	return CopyTheFile(from, to, failIfExists);
+}
+
+BOOL CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists)
+{
+	return CopyTheFile(Utf8Of(from), Utf8Of(to), failIfExists);
+}
+
+BOOL SetFileAttributesW(const wchar_t *, DWORD)
+{
+	return TRUE;   // the attributes Windows keeps (read only, hidden) have no twin here: nothing is changed, and nothing refused
+}
+
+BOOL RemoveDirectoryA(const char *name)
+{
+	return rmdir(name) == 0 ? TRUE : FALSE;
+}
+
+BOOL RemoveDirectoryW(const wchar_t *name)
+{
+	return rmdir(Utf8Of(name).c_str()) == 0 ? TRUE : FALSE;
+}
+
+BOOL SetCurrentDirectoryA(const char *name)
+{
+	return chdir(name) == 0 ? TRUE : FALSE;
+}
+
+DWORD GetTempPathA(DWORD room, char *into)
+{
+	char const *const folder = "/tmp/";
+
+	if (strlen(folder) + 1 > room)
+	{
+		return (DWORD)strlen(folder) + 1;
+	}
+
+	strcpy(into, folder);
+	return (DWORD)strlen(folder);
+}
+
+DWORD GetTempPathW(DWORD room, wchar_t *into)
+{
+	wchar_t const *const folder = L"/tmp/";
+
+	if (wcslen(folder) + 1 > room)
+	{
+		return (DWORD)wcslen(folder) + 1;
+	}
+
+	wcscpy(into, folder);
+	return (DWORD)wcslen(folder);
+}
+
+// The player's Documents folder: ~/Documents when it is there, else the home folder (the proof of concept's answer; where a player's maps live on Linux is a question of the plan, section 4 I)
+HRESULT SHGetFolderPathA(HWND, int, HANDLE, DWORD, char *into)
+{
+	char const *const home = getenv("HOME");
+	std::string folder = home ? home : "/tmp";
+	struct stat now;
+
+	if (stat((folder + "/Documents").c_str(), &now) == 0 && S_ISDIR(now.st_mode))
+	{
+		folder += "/Documents";
+	}
+
+	strncpy(into, folder.c_str(), MAX_PATH - 1);
+	into[MAX_PATH - 1] = 0;
+	return 0;   // S_OK
+}
+
+HANDLE FindFirstFileW(const wchar_t *name, WIN32_FIND_DATAW *data)
+{
+	return FindFirstFileExW(name, FindExInfoStandard, data, FindExSearchNameMatch, nullptr, 0);
+}
+
+UINT GetDriveTypeA(const char *)
+{
+	return DRIVE_FIXED;   // no drive letters here: every folder is on a fixed disk, as far as the editor asks
+}
+
+UINT GetDriveTypeW(const wchar_t *)
+{
+	return DRIVE_FIXED;
+}
+
+int CompareStringA(DWORD, DWORD flags, const char *first, int firstLength, const char *second, int secondLength)
+{
+	std::string const a = firstLength < 0 ? std::string(first) : std::string(first, (size_t)firstLength);
+	std::string const b = secondLength < 0 ? std::string(second) : std::string(second, (size_t)secondLength);
+	int const order = (flags & NORM_IGNORECASE) ? strcasecmp(a.c_str(), b.c_str()) : strcmp(a.c_str(), b.c_str());
+
+	return order < 0 ? CSTR_LESS_THAN : (order > 0 ? CSTR_GREATER_THAN : CSTR_EQUAL);
+}
+
+DWORD QueryDosDeviceW(const wchar_t *, wchar_t *, DWORD)
+{
+	OI_NotOnLinuxYet("asking for a drive's device name");
+	return 0;
+}
+
+DWORD CharUpperBuffW(wchar_t *text, DWORD length)
+{
+	for (DWORD i = 0; i < length; i++)
+	{
+		text[i] = (wchar_t)towupper((wint_t)text[i]);
+	}
+
+	return length;
+}
+
+UINT GetPrivateProfileIntA(const char *, const char *, int fallback, const char *)
+{
+	OI_NotOnLinuxYet("reading a settings (.ini) file");
+	return (UINT)fallback;
 }

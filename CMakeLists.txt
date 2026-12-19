@@ -35,8 +35,12 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
-# The files of the game the Linux editor stands on: the Linux body of each platform interface, the X11 window, the renderer's start-up and the OpenGL renderer (the game's own lists)
-set(OI_GAME_LINUX_PARTS ${AVP_SOURCES_POSIX} ${AVP_SOURCES_WINDOW_X11} ${AVP_SOURCES_RENDERER_START} ${AVP_SOURCES_RENDERER_GL})
+# The files of the game the Linux editor stands on (the game's own lists): the Linux body of each platform interface, the renderer's start-up and the OpenGL renderer, and of the game's window the X11 window
+# and PlatformGL (platform_window_x11.cpp) with the input that reads nothing (platform_input_headless.cpp): the editor reads its own messages (src/host/editor_window_x11.cpp). NOT taken: the game's own
+# main (main_posix.cpp: the editor has its own), its window pump (platform_window_x11_game.cpp, which defines the names src/host/editor_game_window_x11.cpp defines), its X11 input, and platform_window_posix.cpp
+# (its PlatformGL_ names are platform_window_x11.cpp's).
+set(OI_GAME_LINUX_PARTS ${AVP_SOURCES_POSIX} ${AVP_SOURCES_RENDERER_START} ${AVP_SOURCES_RENDERER_GL} avpx/platform/linux/platform_window_x11.cpp avpx/platform/linux/platform_input_headless.cpp)
+list(REMOVE_ITEM OI_GAME_LINUX_PARTS avpx/platform/linux/main_posix.cpp)
 
 function(oi_prefix var prefix)
 	set(listed ${${var}})
@@ -72,7 +76,7 @@ function(oi_apply_settings target)
 		${game}/engine/core ${game}/engine/files ${game}/engine/film ${game}/engine/maths ${game}/engine/memory ${game}/engine/network ${game}/engine/sound ${game}/engine/text ${game}/engine/world
 		${game}/game/alien-paths ${game}/game/creatures ${game}/game/effects ${game}/game/hud ${game}/game/level-objects ${game}/game/levels ${game}/game/main ${game}/game/menus
 		${game}/game/player ${game}/game/weapons ${game}/game/weather-water
-		${game}/platform/linux ${game}/platform/shared ${game}/renderer/direct3d9 ${game}/renderer/opengl ${game}/renderer/shared ${game}/testing/hudson ${game}/testing/support
+		${game}/platform/linux ${game}/platform/shared ${game}/renderer/opengl ${game}/renderer/shared ${game}/testing/hudson ${game}/testing/support
 		${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libbinkdec/include ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerdec/include
 		${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/khronos-opengl/include
 		${CMAKE_CURRENT_SOURCE_DIR}/src/host ${CMAKE_CURRENT_SOURCE_DIR}/src/io ${CMAKE_CURRENT_SOURCE_DIR}/src/model ${CMAKE_CURRENT_SOURCE_DIR}/src/common ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
