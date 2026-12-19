@@ -1,5 +1,5 @@
 # Written by linux/make-sources.js from win32/VS2026/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node linux/make-sources.js
-# The editor's own compile units for Linux (445; the project names 443, 15 are Windows' own (linux/windows_only.txt) and 17 are Linux' own (linux/linux_extra.txt))
+# The editor's own compile units for Linux (444; the project names 443, 15 are Windows' own (linux/windows_only.txt) and 16 are Linux' own (linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	src/host/acoustic_mode.cpp
 	src/host/adjacency_generate.cpp
@@ -114,7 +114,6 @@ set(OI_SOURCES_OWN
 	src/host/editor_render_gl.cpp
 	src/host/editor_screen_keys.cpp
 	src/host/editor_screen_x11.cpp
-	src/host/editor_sky_map_gl.cpp
 	src/host/editor_window_x11.cpp
 	src/host/entry_markers.cpp
 	src/host/entry_points.cpp
