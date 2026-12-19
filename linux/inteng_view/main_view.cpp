@@ -1,6 +1,6 @@
 // main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
-//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire] [panels]
+//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]
 //   inteng_view --autolink-test [shape file.rif]
 //
@@ -47,6 +47,10 @@ extern bool EchoSense_On;
 extern int RenderSmallFontString(char *textPtr, int sx, int sy, int alpha, int red, int green, int blue);
 extern int WireFrameMode;
 extern int DrawFullBright;
+extern int DrawFilledOutlines;
+extern int DrawFilledOutlinesColour;
+extern int DrawFilledOutlinesLit;
+extern float DrawFilledOutlinesDepthBias;
 extern void R_SetEditorUntextured(bool on, unsigned int colour);   // avpx renderer.h (RenderList.cpp)
 extern void R_SetEditorPlainWhite(bool on);                       // avpx renderer.h
 extern bool bRunning;
@@ -471,6 +475,7 @@ extern "C" int __wrap_main(int argc, char **argv)
 	int wantedWidth = 0, wantedHeight = 0;
 	bool const panelPass = argc > 6 && strcmp(argv[6], "panelpass") == 0;   // the editor's own panel pass instead (panel_pass.cpp)
 	bool const panels = argc > 6 && strcmp(argv[6], "panels") == 0;   // some boxes and a line of text added to the frame, as the editor's panels are
+	bool const outline = argc > 5 && strcmp(argv[5], "outline") == 0;   // the editor's Filled polyline with the textures off: black faces, hard white edges (view_toggles.cpp hiddenLine)
 	bool const wire = argc > 5 && strcmp(argv[5], "wire") == 0;   // the editor's white wire look (view_toggles_game.cpp: the hub and the wire screens)
 
 	if (argc > 4 && sscanf(argv[4], "%dx%d", &wantedWidth, &wantedHeight) != 2)
@@ -516,6 +521,17 @@ extern "C" int __wrap_main(int argc, char **argv)
 	if (panelPass)
 	{
 		MakeTestPanels(wantedWidth ? wantedWidth : 800, wantedHeight ? wantedHeight : 600);
+	}
+
+	if (outline)
+	{
+		R_SetEditorUntextured(true, 0xFF000000u);   // host::kHiddenLineFill
+		DrawFullBright = 1;
+		DrawFilledOutlines = 1;
+		DrawFilledOutlinesColour = 0xFFFFFF;
+		DrawFilledOutlinesLit = 0;
+		DrawFilledOutlinesDepthBias = -0.0001f;   // host::kHiddenLineDepthBias
+		WireFrameMode = 0;
 	}
 
 	if (wire)
