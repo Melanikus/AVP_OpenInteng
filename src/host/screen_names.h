@@ -15,6 +15,13 @@
 // "/home/<name>/.../data\Sound\env\kens-co-op\" whole, the user's name with it, where Windows shows "kens-co-op". It is a '/' that starts a word (nothing
 // before it, or anything but a letter, a digit, a separator, '.', '_' or '-'), then a name with no space that starts with a letter, a digit, '_', '.' or '~',
 // then at least one more '/' or '\': so "A/Z", "1/2", "./x", "../x", "+/- then / again" and a lone "/help" are kept as they are.
+// Two more rules came from a review of it (2026-12-19):
+//   - A path from the root that starts after a space ends the path before it: "Moved /home/<name>/a.rif to /home/<name>/b.rif" is
+//     "Moved a.rif to b.rif". A folder's name may hold spaces, so before this the words "a.rif to " were taken for a folder and lost.
+//   - A user's own folder is not shown by its name: when the part that would be shown comes right after a "home" or "Users" folder (any
+//     case), "~" is shown in its place. So "/home/<name>", "/home/<name>/", "C:\Users\<name>" and "/mnt/c/Users/<name>" are all "~"
+//     (closing brackets and full stops at the name's end are kept: "($HOME=/home/<name>)" is "($HOME=~)").
+//   - A run of slashes is one: "//home/<name>/x.rif" and "file:///home/<name>/x.rif" are cut as "/home/<name>/x.rif" is.
 
 #pragma once
 
@@ -66,7 +73,15 @@ namespace host
 				}
 			}
 
-			char const first = words[i + 1];
+			// a run of slashes is one ("//home/...", "file:///home/...")
+			size_t start = i + 1;
+
+			while (start < n && words[start] == '/')
+			{
+				start++;
+			}
+
+			char const first = start < n ? words[start] : ' ';
 
 			if (!LetterOrDigit(first) && first != '_' && first != '.' && first != '~')
 			{
@@ -74,7 +89,7 @@ namespace host
 			}
 
 			// the first name holds no space ("/home", "/mnt", "/tmp"), so words with a slash in them ("+/- then / again") are never taken for a path
-			size_t end = i + 1;
+			size_t end = start;
 
 			while (end < n && !PartEnds(words[end]) && !Separator(words[end]) && words[end] != ':' && words[end] != ' ')
 			{
@@ -82,6 +97,55 @@ namespace host
 			}
 
 			return end < n && Separator(words[end]);
+		}
+
+		// Whether the separator at words[at] starts a NEW path from the root after a space ("a.rif to /home/..."): the path before it ends there
+		inline bool NewRootPathAt(std::string const &words, size_t at)
+		{
+			return at > 0 && at < words.size() && words[at - 1] == ' ' && RootPathAt(words, at);
+		}
+
+		// Whether words[start, end) is a folder that holds the users' own folders: "home" (Linux) or "Users" (Windows), in any case. The part
+		// right after it is a user's name
+		inline bool HomesFolder(std::string const &words, size_t start, size_t end)
+		{
+			char const *const kNames[] = { "home", "users" };
+
+			for (char const *name : kNames)
+			{
+				size_t k = 0;
+
+				while (start + k < end && start + k < words.size() && name[k] != 0)
+				{
+					char const c = words[start + k];
+
+					if ((c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c) != name[k])
+					{
+						break;
+					}
+
+					k++;
+				}
+
+				if (name[k] == 0 && start + k == end)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		// Where the closing marks at the end of words[start, end) begin (')', ']', '}', '.': a name in brackets or at a sentence's end), so they
+		// are kept when the name itself is not shown; end when there are none
+		inline size_t ClosingMarksAt(std::string const &words, size_t start, size_t end)
+		{
+			while (end > start && end <= words.size() && (words[end - 1] == ')' || words[end - 1] == ']' || words[end - 1] == '}' || words[end - 1] == '.'))
+			{
+				end--;
+			}
+
+			return end;
 		}
 	}
 
@@ -108,9 +172,10 @@ namespace host
 				continue;
 			}
 
-			// the folders: each part a \ or / follows; the last of them is kept, for a path that ends with a separator
+			// the folders: each part a \ or / follows; the last of them is kept, for a path that ends with a separator, and the one before it, for the user's own folder
 			size_t part = drive ? i + 3 : (root ? i + 1 : i + 2);
 			size_t folder = part, folderEnd = part;
+			size_t before = part, beforeEnd = part;
 
 			for (;;)
 			{
@@ -121,10 +186,13 @@ namespace host
 					end++;
 				}
 
-				if (end < n && Separator(words[end]))
+				// a new path after a space ends this one: this part is its last (the file's name is cut at its space below)
+				if (end < n && Separator(words[end]) && !NewRootPathAt(words, end))
 				{
 					if (end > part)
 					{
+						before = folder;
+						beforeEnd = folderEnd;
 						folder = part;
 						folderEnd = end;
 					}
@@ -145,11 +213,30 @@ namespace host
 
 			if (end > part)
 			{
-				out.append(words, part, end - part);   // the file's name
+				// the file's name, or "~" when it is a user's own folder ("/home/<name>")
+				if (folderEnd > folder && HomesFolder(words, folder, folderEnd))
+				{
+					size_t const marks = ClosingMarksAt(words, part, end);
+
+					out += '~';
+					out.append(words, marks, end - marks);
+				}
+				else
+				{
+					out.append(words, part, end - part);
+				}
 			}
 			else if (folderEnd > folder)
 			{
-				out.append(words, folder, folderEnd - folder);   // a folder's path: its last folder's name
+				// a folder's path: its last folder's name, or "~" when it is a user's own folder ("/home/<name>/")
+				if (beforeEnd > before && HomesFolder(words, before, beforeEnd))
+				{
+					out += '~';
+				}
+				else
+				{
+					out.append(words, folder, folderEnd - folder);
+				}
 			}
 			else
 			{

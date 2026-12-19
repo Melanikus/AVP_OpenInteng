@@ -75,6 +75,20 @@ int main()
 	Cut("/", "/", "a slash alone");
 	Cut("/a/", "a", "a root folder of one name, ending with a slash: its name");
 
+	printf("THE REVIEW'S RULES (two paths in a sentence, the user's own folder, a run of slashes)\n");
+	Cut("Moved /home/bob/a.rif to /home/bob/b.rif", "Moved a.rif to b.rif", "two Linux paths in a sentence: the words between them are kept");
+	Cut("/home/bob/x.rif and /tmp/y.rif", "x.rif and y.rif", "a path, words, then a path from another root folder");
+	Cut("/home/bob", "~", "privacy: the user's own folder alone shows ~, not the name");
+	Cut("/home/bob/", "~", "privacy: the same with a slash at its end");
+	Cut("($HOME=/home/bob)", "($HOME=~)", "privacy: the user's own folder in brackets: ~, the bracket kept");
+	Cut("Saved in /home/bob.", "Saved in ~.", "privacy: the user's own folder at a sentence's end: ~, the full stop kept");
+	Cut("C:\\Users\\me", "~", "privacy: Windows' user folder alone shows ~");
+	Cut("C:\\Users\\me\\", "~", "privacy: the same with a backslash at its end");
+	Cut("/mnt/c/Users/me/", "~", "privacy: Windows' user folder seen from Linux");
+	Cut("C:\\Users\\me\\sound\\", "sound", "a folder under the user's own is shown by its name");
+	Cut("file:///home/bob/x.rif", "file:x.rif", "a file: address: its run of slashes is one");
+	Cut("//home/bob/x.rif", "x.rif", "a path that starts with two slashes");
+
 	printf("HOSTILE WORDS\n");
 	{
 		std::string many;
