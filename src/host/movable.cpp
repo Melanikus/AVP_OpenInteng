@@ -28,8 +28,8 @@ namespace host
 			{ "player start", true, true, MovableSpecial_Get, MovableSpecial_Set },
 			{ "particle generator", true, true, MovableSpecial_Get, MovableSpecial_Set },
 			{ "sound", false, true, MovableSpecial_Get, MovableSpecial_Set },
-			{ "AVP generator", false, true, MovableSpecial_Get, MovableSpecial_Set },
-			{ "bad guy", false, true, MovableSpecial_Get, MovableSpecial_Set },
+			{ "AVP generator", true, true, MovableSpecial_Get, MovableSpecial_Set },   // by its heading alone (Movable_HeadingOnly)
+			{ "bad guy", true, true, MovableSpecial_Get, MovableSpecial_Set },         // by its heading alone (Movable_HeadingOnly)
 			{ "virtual object", false, true, MovableVirtualObject_Get, MovableVirtualObject_Set },
 			{ "light", true, true, MovableLight_Get, MovableLight_Set },
 			{ "entry point", false, true, MovableEntryPoint_Get, MovableEntryPoint_Set },
@@ -78,6 +78,22 @@ namespace host
 		KindRow const *const row = RowOf(kind);
 
 		return row != nullptr && row->canRotate;
+	}
+
+	bool Movable_HeadingOnly(MovableKind kind)
+	{
+		// the two kinds an AVPGENER makes (movable.h)
+		return kind == MovableKind::AvpGenerator || kind == MovableKind::BadGuy;
+	}
+
+	bool Movable_TurnShown(OpenLevelFile *file, MovableRef const &ref)
+	{
+		if (!Movable_CanRotate(ref.kind))
+		{
+			return false;
+		}
+
+		return !Movable_HeadingOnly(ref.kind) || MovableSpecial_HeadingRead(file, ref);
 	}
 
 	bool Movable_PoseInLevel(MovableKind kind)

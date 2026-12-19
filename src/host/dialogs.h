@@ -64,6 +64,7 @@ namespace host
 	struct DialogsState
 	{
 		std::string title, rows, row1, kind, buttons, text, checks, fields;
+		std::string pictures;   // a form's pictures: "picture <x> <y> <width> <height>", or "none:_<why> <x> <y> <width> <height>" when there is none to show, separated by | (added 2026-12-18 for the AvP port: the Fast Files window)
 		std::string combos;     // a form's combo boxes: "<picked words>_<x> <y> <width> <height>" ... separated by |, the words with spaces as _ (the harness's click-combo presses one)
 		std::string comborows;  // the rows of the combo whose list is open: "<words>_<x> <y> <width> <height>" separated by | (the harness's click-combo-row presses one)
 		std::string cells;   // a list's rows on the PAGE SHOWN: "<row words>@x,y,width,height|..." (the harness's click-choice clicks one by its words)

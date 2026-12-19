@@ -18,6 +18,9 @@
 //   WaypointBox                no      Waypoints_Translate (new), WaypointMode::Write          movable_waypoint.cpp            Dietrich (P4)
 //   TrackSectionEnd            yes     TrackData_FinishEnd / TrackData_SetEndTurn              movable_track_end.cpp           Frost (P2)
 //
+// Since 2026-12-17 (issue #171) AvpGenerator and BadGuy turn too, by their AVPGENER heading, the turn about the vertical axis alone (Movable_HeadingOnly), written by
+// SpecialObject_Write; Sound still holds no turn. Since 2026-12-18 only those whose heading the game reads (Movable_TurnShown).
+//
 // An adapter not built yet answers MovableResult::NotBuilt, so the gizmo shows nothing for that kind.
 //
 // THE NUMBERS: a place is the game's world in millimetres, y DOWN (as every chunk holds it). A turn is a quaternion x y z w, as OBJHEAD1 holds it (track_edit.h); a kind
@@ -93,6 +96,14 @@ namespace host
 	// Whether the kind holds a turn (the gizmo shows its rings): the table above
 	bool Movable_CanRotate(MovableKind kind);
 
+	// Whether the kind's turn is a heading alone, the turn about the vertical axis (an AVP generator and a bad guy: their AVPGENER keeps one number, movable_special.cpp), so
+	// the gizmo shows the y ring only (y is down in the game's world). Added 2026-12-17 for issue #171. False for the kinds that turn every way and those that don't turn.
+	bool Movable_HeadingOnly(MovableKind kind);
+
+	// Whether this one thing shows its turn rings: Movable_CanRotate for its kind, and for an AVP generator and a bad guy, whether the game reads its heading (a sentry gun, an
+	// alien, a marine, a xenoborg, a generator that is a multiplayer start: MovableSpecial_HeadingRead, which reads the level). Added 2026-12-18 for issue #171.
+	bool Movable_TurnShown(OpenLevelFile *file, MovableRef const &ref);
+
 	// Whether the kind's pose lives in the level's bytes, so it changes only with the level (OpenLevelFile's generation): false for the kinds the editor holds in its own
 	// memory while they are edited (a track's section end: Track Editing keeps the track until Stop, Frost 11-18; a waypoint box: Waypoint mode keeps its boxes until it
 	// writes them), which a reader must read again each time instead of keeping
@@ -127,6 +138,7 @@ namespace host
 	MovableResult MovablePlacedHierarchy_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose);
 	MovableResult MovableSpecial_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose);   // PlayerStart, ParticleGenerator, Sound, AvpGenerator, BadGuy
 	MovableResult MovableSpecial_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose);
+	bool MovableSpecial_HeadingRead(OpenLevelFile *file, MovableRef const &ref);   // whether the game reads an AVP generator's or a bad guy's heading (Movable_TurnShown)
 	MovableResult MovableVirtualObject_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose);
 	MovableResult MovableVirtualObject_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose);
 	MovableResult MovableLight_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose);

@@ -45,5 +45,9 @@ picture 4
 key Esc
 wait 300
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Genshd1-teleport.made.rif {copy} med02J Type 2 also med09
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Genshd1-teleport.made.rif {copy} med09 Type 2 holds med02J also med02J
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Genshd1 that pass
+# changes: area (an area switch, with dead entries taken out of its list, 168 -> 144 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Genshd1-teleport.made.rif {copy} med02J Type 2 also med09 also area
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe {exedir}Genshd1-teleport.made.rif {copy} med09 Type 2 holds med02J also med02J also area

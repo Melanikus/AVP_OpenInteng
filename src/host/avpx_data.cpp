@@ -10,7 +10,7 @@
 
 #include "level_image.h"   // the checked walk of a level's chunks (its OpenLevelFile helpers are not used here)
 #include "avpx_data_rules.h"   // ONE RECORD PER KIND: the game's own walk unpacks a packed record, and its own PackKind packs one (below)
-#include "sha256_stream.h"     // avpx 3dc: the loader's own SHA-256, header only (AvpxData_ViewKey)
+#include "sha256_stream.h"     // avpx/avpx: the loader's own SHA-256, header only (AvpxData_ViewKey)
 
 namespace host
 {

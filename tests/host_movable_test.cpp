@@ -55,6 +55,12 @@ STAND_IN(EntryPoint)
 STAND_IN(Waypoint)
 STAND_IN(TrackEnd)
 
+// movable.cpp's Movable_TurnShown asks this of an AVP generator and a bad guy (movable_special.cpp reads the level for it)
+bool host::MovableSpecial_HeadingRead(OpenLevelFile *, MovableRef const &)
+{
+	return true;
+}
+
 static host::MovableRef Ref(host::MovableKind kind)
 {
 	host::MovableRef ref;
@@ -89,16 +95,20 @@ int main()
 
 	printf("THE KINDS\n");
 	{
-		bool const turns[] = { false, true, true, true, true, false, false, false, false, true, false, false, true };
-		bool all = true;
+		bool const turns[] = { false, true, true, true, true, false, true, true, false, true, false, false, true };
+		bool const headingOnly[] = { false, false, false, false, false, false, true, true, false, false, false, false, false };
+		bool all = true, headings = true;
 
 		for (int k = 0; k < (int)MovableKind::Count; k++)
 		{
 			all = all && host::Movable_CanRotate((MovableKind)k) == turns[k];
+			headings = headings && host::Movable_HeadingOnly((MovableKind)k) == headingOnly[k];
 		}
 
-		Check(all, "the turn table: placed objects, hierarchies, player starts, particle generators, lights and track ends turn; sounds, generators, bad guys, virtual objects, entry points, waypoint boxes don't");
-		Check(!host::Movable_CanRotate(MovableKind::Count) && !host::Movable_CanRotate((MovableKind)200), "Count and past it hold no turn");
+		Check(all, "the turn table: placed objects, hierarchies, player starts, particle generators, AVP generators, bad guys, lights and track ends turn; sounds, virtual objects, entry points, waypoint boxes don't");
+		Check(headings, "AVP generators and bad guys turn by a heading alone (issue #171); no other kind does");
+		Check(!host::Movable_CanRotate(MovableKind::Count) && !host::Movable_CanRotate((MovableKind)200) && !host::Movable_HeadingOnly(MovableKind::Count),
+			"Count and past it hold no turn");
 
 		bool inLevel = true;
 
@@ -176,7 +186,11 @@ int main()
 			"Get reaches the kind's adapter and gives its pose");
 
 		toGive = Pose(0, 0, 0, 0.6f, 0, 0, 0.8f);
-		Check(host::Movable_Get(open, Ref(MovableKind::BadGuy), &pose) == MovableResult::Done && pose.turn[0] == 0.0f && pose.turn[3] == 1.0f, "a bad guy's Get: the identity turn, whatever was read");
+		Check(host::Movable_Get(open, Ref(MovableKind::Sound), &pose) == MovableResult::Done && pose.turn[0] == 0.0f && pose.turn[3] == 1.0f, "a sound's Get: the identity turn, whatever was read");
+
+		toGive = Pose(0, 0, 0, 0, 0.6f, 0, 0.8f);
+		Check(host::Movable_Get(open, Ref(MovableKind::BadGuy), &pose) == MovableResult::Done && fabs(pose.turn[1] - 0.6f) < 1e-6 && fabs(pose.turn[3] - 0.8f) < 1e-6,
+			"a bad guy's Get: the turn its adapter read (its heading, since issue #171)");
 
 		toGive = Pose(host::kMovableMostPlace * 2, 0, 0, 0, 0, 0, 1);
 		pose = Pose(9, 9, 9, 0, 0, 0, 1);

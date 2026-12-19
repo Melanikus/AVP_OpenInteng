@@ -1,0 +1,49 @@
+# A BAD GUY MADE OR CHANGED IN OBJECT PLACEMENT SHOWS ITS REAL MODEL AT ONCE (OI #172). His words, 2026-12-17, testing alpha.14 (as relayed that day): "right now creating a bad
+# guy shows the skull and you have to enter/exit the object placment mode to see the actual object it spawned"; "Skull is offset UP and we render the alien/facehugger/predator/sentry
+# where it would show up". The skull is the editor's icon (shape 7, a head above the place); the bad guy itself is the game's own NPC, made by the view's load of the working bytes. A new
+# placed object has had that load at once (OP-26c, PutTheNewObjectInPlay); a new bad guy had it only at the next screen change. The harness's viewbadguys field (ViewObjectsProbe=1) says,
+# for each bad guy of the level, whether the view holds its block (by the game's own ID, as a placed object's) and its behaviour type. Stat101, whose own bad guys are in play: the control.
+# RED on the editor without the fix: the new bad guy is "newA none" (31 blocks of 47, not 32) until Mode > Exit and Object Placement again. Behaviour types: 4 an Alien, 7 a Predator, 19 a
+# sentry gun (the level's mar3), 9 a Marine.
+#ini ViewObjectsProbe=1
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+wait 400
+state
+expect-number viewbadguys |mar3_behaviour 19 19
+expect-number viewbadguys withblock 31 31
+# MADE: Create > AVP Bad Guy, named; its model is in the view with the skull, not at the next screen change
+click-bar Create > AVP Bad Guy
+expect-dialog Name Object
+form-field 1 newA
+click-button OK
+expect-no-dialog
+expect-status newA
+wait 400
+state
+expect-number viewbadguys withblock 32 32
+expect-number viewbadguys |newA_behaviour 4 4
+picture 1
+# EDITED to a Predator (Object > Edit, the type combo): the model is a Predator's now
+key E
+expect-dialog Edit object properties
+expect-dialog-text Alien|Alien|Random
+click-combo 1
+click-combo-row Predator
+click-button OK
+expect-no-dialog
+wait 400
+state
+expect-number viewbadguys withblock 32 32
+expect-number viewbadguys |newA_behaviour 7 7
+picture 2
+# TAKEN AWAY: Object > Delete (the Yes), its model is gone
+click-bar Object > Delete
+wait 400
+state
+expect-number viewbadguys bad 46 46
+expect-number viewbadguys withblock 31 31
+picture 3

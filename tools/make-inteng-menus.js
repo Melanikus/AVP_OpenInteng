@@ -43,11 +43,11 @@ const kMostBuiltRecords = 400;   // records on one page (Texture Map's biggest h
 
 const kTagWords = { none: '', wip: ' [wip]', blender: ' [Blender]', noavp: ' [no AvP]', unfinished: ' [unfinished in inteng]' };
 const kTagCpp = { none: 'None', wip: 'Wip', blender: 'Blender', noavp: 'NoAvp', unfinished: 'Unfinished' };
-const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub', keys: 'Keys', find: 'Find', moverel: 'MoveRelative', delete: 'DeleteObject', createlike: 'CreateLikeSelected', setbase: 'SetBaseModule', findsmall: 'FindSmallModules', keysmode: 'ConstructionKeys', screenshot: 'Screenshot', copytrack: 'CopyTrack', pastetrackabs: 'PasteTrackAbsolute', findnotdone: 'FindNotDone', writeasc: 'WriteAsc', writeascdoors: 'WriteAscDoorsClosed', writec: 'WriteC', linkcurrent: 'LinkSetCurrent', linknormal: 'LinkNormal', linkbranch: 'LinkBranch', linkdelete: 'LinkDelete', linkclose: 'LinkClose', selectlight: 'SelectLights', selectobject: 'SelectObjects', lighthelp: 'LightHelp', hideall: 'HideAllLights', unhideall: 'UnhideAllLights', quickcreate: 'QuickCreate', altloc: 'AltLocation', screenwhite: 'ToScreenNoTextures', recalcentry: 'RecalcEntryPoints', recalcnormals: 'RecalculateNormals', moverelpoly: 'MoveRelToPoly', replaceshape: 'ReplaceShape', adjadd: 'AdjacentAdd', adjdelete: 'AdjacentDelete', adjsetcurrent: 'AdjacentSetCurrent', deletemoduledata: 'DeleteModuleData', mergeobjects: 'MergeObjects', linkexit: 'LinkExit', viewpolygon: 'ViewPolygon', viewpolyline: 'ViewPolyline', viewfilledpolyline: 'ViewFilledPolyline', linkview: 'LinkView', linkhide: 'LinkHide', deletelinks: 'DeleteLinksPicked', deletelinksall: 'DeleteLinksAll', typemodule: 'ChangeToModule', typeplaced: 'ChangeToPlaced', rescale: 'Rescale', centretop: 'MoveCentreTop', centrebottom: 'MoveCentreBottom', reverselinks: 'ReverseLinksPicked', reverselinksall: 'ReverseLinksAll', linkopen: 'LinkOpen', chooserstart: 'ChooserStart', chooserwith: 'ChooserWith', chooserwithout: 'ChooserWithout', choosercreate: 'ChooserStartCreate', autolinkmodule: 'AutoLinkModule', autolinkenv: 'AutoLinkEnvironment', autolinkmodulenew: 'AutoLinkModuleNew', autolinkenvnew: 'AutoLinkEnvironmentNew', setvisibility: 'SetVisibility', autolinkload: 'AutoLinkLoadFile', linkexitnew: 'LinkExitNew', linkexitall: 'LinkExitAll', linkhelp: 'LinkHelp', linkwithavp: 'LinkWithAvp', viewdistance: 'ViewDistanceToggle', onlylinked: 'OnlyLinkedToggle', selectpoly: 'SelectByPolygons', preferbmp: 'PreferBmp', polyviewdist: 'PolygonViewDistance', showall: 'ShowAllModules', objhide: 'HideObjects', objunhidelast: 'UnhideLastObject', objunhideall: 'UnhideAllObjects', strategy: 'Strategy', findobject: 'FindObject', mixed: 'MixedView', polycounts: 'ShowPolyCounts', selectcentres: 'SelectWithCentres', path: 'PathCommand', hierarchy: 'HierarchyCommand', savecopy: 'SaveCopy', waypoint: 'WaypointCommand', doorsclose: 'DoorsClose', doorsopen: 'DoorsOpen', lighttoggle: 'LightToggle', lightswitchallon: 'LightSwitchAllOn', saveintgame: 'SaveIntensitiesGame', saveinttools: 'SaveIntensitiesTools', special: 'SpecialCommand', soften: 'SoftEdge', lighthier: 'LightHierarchy', lightseq: 'LightSequence', trackedit: 'TrackEdit', texturemap: 'TextureMapCommand', viewlighting: 'ViewLighting', opcounts: 'PlacementPolyCounts', snapvertex: 'SnapToVertex', gravity: 'GravityToggle', splitscreen: 'SplitScreenToggle', moverelmodule: 'MoveRelativeToModule', fixtears: 'FixTearsSelected', fixtearsall: 'FixTearsEvery', recentrepoly: 'RecentrePolygon', pastetrackrel: 'PasteTrackRelative', exitmode: 'ExitMode', adjexit: 'AdjacentExit', adjshowall: 'AdjacentShowAll', adjviewdistance: 'AdjacentViewDistance', moduleoverlaps: 'ModuleOverlaps', placementkeys: 'PlacementKeys', placedhier: 'PlacedHierarchy', acoustic: 'AcousticCommand', textscale: 'TextScale', videomode: 'VideoModeEnter', videobrowse: 'VideoBrowse', skymapenter: 'SkyMapEnter', skymap: 'SkyMap', skyclock: 'SkyClock', textureimport: 'TextureImport', texturerename: 'TextureRename', texturereplace: 'TextureReplace', soundload: 'SoundLoad', watersurface: 'WaterSurface', wateroptions: 'WaterOptions', waterfall: 'Waterfall', predatorpickup: 'PredatorPickup', exportmap: 'ExportMap' };
+const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub', keys: 'Keys', find: 'Find', moverel: 'MoveRelative', delete: 'DeleteObject', createlike: 'CreateLikeSelected', setbase: 'SetBaseModule', findsmall: 'FindSmallModules', keysmode: 'ConstructionKeys', screenshot: 'Screenshot', copytrack: 'CopyTrack', pastetrackabs: 'PasteTrackAbsolute', findnotdone: 'FindNotDone', writeasc: 'WriteAsc', writeascdoors: 'WriteAscDoorsClosed', writec: 'WriteC', linkcurrent: 'LinkSetCurrent', linknormal: 'LinkNormal', linkbranch: 'LinkBranch', linkdelete: 'LinkDelete', linkclose: 'LinkClose', selectlight: 'SelectLights', selectobject: 'SelectObjects', lighthelp: 'LightHelp', hideall: 'HideAllLights', unhideall: 'UnhideAllLights', quickcreate: 'QuickCreate', altloc: 'AltLocation', screenwhite: 'ToScreenNoTextures', recalcentry: 'RecalcEntryPoints', recalcnormals: 'RecalculateNormals', moverelpoly: 'MoveRelToPoly', replaceshape: 'ReplaceShape', adjadd: 'AdjacentAdd', adjdelete: 'AdjacentDelete', adjsetcurrent: 'AdjacentSetCurrent', deletemoduledata: 'DeleteModuleData', mergeobjects: 'MergeObjects', linkexit: 'LinkExit', viewpolygon: 'ViewPolygon', viewpolyline: 'ViewPolyline', viewfilledpolyline: 'ViewFilledPolyline', linkview: 'LinkView', linkhide: 'LinkHide', deletelinks: 'DeleteLinksPicked', deletelinksall: 'DeleteLinksAll', typemodule: 'ChangeToModule', typeplaced: 'ChangeToPlaced', rescale: 'Rescale', centretop: 'MoveCentreTop', centrebottom: 'MoveCentreBottom', reverselinks: 'ReverseLinksPicked', reverselinksall: 'ReverseLinksAll', linkopen: 'LinkOpen', chooserstart: 'ChooserStart', chooserwith: 'ChooserWith', chooserwithout: 'ChooserWithout', choosercreate: 'ChooserStartCreate', autolinkmodule: 'AutoLinkModule', autolinkenv: 'AutoLinkEnvironment', autolinkmodulenew: 'AutoLinkModuleNew', autolinkenvnew: 'AutoLinkEnvironmentNew', setvisibility: 'SetVisibility', autolinkload: 'AutoLinkLoadFile', linkexitnew: 'LinkExitNew', linkexitall: 'LinkExitAll', linkhelp: 'LinkHelp', linkwithavp: 'LinkWithAvp', viewdistance: 'ViewDistanceToggle', onlylinked: 'OnlyLinkedToggle', selectpoly: 'SelectByPolygons', preferbmp: 'PreferBmp', polyviewdist: 'PolygonViewDistance', showall: 'ShowAllModules', objhide: 'HideObjects', objunhidelast: 'UnhideLastObject', objunhideall: 'UnhideAllObjects', strategy: 'Strategy', findobject: 'FindObject', mixed: 'MixedView', polycounts: 'ShowPolyCounts', selectcentres: 'SelectWithCentres', path: 'PathCommand', hierarchy: 'HierarchyCommand', savecopy: 'SaveCopy', waypoint: 'WaypointCommand', doorsclose: 'DoorsClose', doorsopen: 'DoorsOpen', lighttoggle: 'LightToggle', lightswitchallon: 'LightSwitchAllOn', saveintgame: 'SaveIntensitiesGame', saveinttools: 'SaveIntensitiesTools', special: 'SpecialCommand', soften: 'SoftEdge', lighthier: 'LightHierarchy', lightseq: 'LightSequence', trackedit: 'TrackEdit', texturemap: 'TextureMapCommand', viewlighting: 'ViewLighting', opcounts: 'PlacementPolyCounts', snapvertex: 'SnapToVertex', gravity: 'GravityToggle', splitscreen: 'SplitScreenToggle', moverelmodule: 'MoveRelativeToModule', fixtears: 'FixTearsSelected', fixtearsall: 'FixTearsEvery', recentrepoly: 'RecentrePolygon', pastetrackrel: 'PasteTrackRelative', exitmode: 'ExitMode', adjexit: 'AdjacentExit', adjshowall: 'AdjacentShowAll', adjviewdistance: 'AdjacentViewDistance', moduleoverlaps: 'ModuleOverlaps', placementkeys: 'PlacementKeys', placedhier: 'PlacedHierarchy', acoustic: 'AcousticCommand', textscale: 'TextScale', videomode: 'VideoModeEnter', videobrowse: 'VideoBrowse', skymapenter: 'SkyMapEnter', skymap: 'SkyMap', shapemodeenter: 'ShapeModeEnter', shapemode: 'ShapeMode', skyclock: 'SkyClock', textureimport: 'TextureImport', texturerename: 'TextureRename', texturereplace: 'TextureReplace', soundload: 'SoundLoad', watersurface: 'WaterSurface', wateroptions: 'WaterOptions', waterfall: 'Waterfall', predatorpickup: 'PredatorPickup', exportmap: 'ExportMap', unpacklevel: 'FastUnpackLevel', unpackall: 'FastUnpackAll' };
 
 
 // What an item of a stand-in's own menus may do (the ones of the tables' items that need no table, and the strategy mode's)
-const kWorkOfStandIn = ['find', 'hub', 'strategy', 'path', 'savecopy', 'findobject', 'trackedit', 'acoustic', 'videobrowse', 'skymap', 'skyclock'];
+const kWorkOfStandIn = ['find', 'hub', 'strategy', 'path', 'savecopy', 'findobject', 'trackedit', 'acoustic', 'videobrowse', 'skymap', 'skyclock', 'shapemode'];
 
 class Refused extends Error {}
 
@@ -460,7 +460,7 @@ function readStatus(bytes, menus) {
 	status.standIns.forEach((standIn, k) => {
 		// A stand-in may hold menus of its own, for a screen whose menu inteng builds in code (so no table has it): the items we know from
 		// inteng's strings, each with what it does or its tag. Without them the screen is Exit and a "being mapped" line.
-		exactKeys(standIn, 'menus' in standIn ? ['name', 'tag', 'menus'] : 'built' in standIn ? ['name', 'tag', 'built'] : ['name', 'tag'], `stand-in ${k}`);
+		exactKeys(standIn, 'modeItems' in standIn ? ['name', 'tag', 'menus', 'modeItems'] : 'menus' in standIn ? ['name', 'tag', 'menus'] : 'built' in standIn ? ['name', 'tag', 'built'] : ['name', 'tag'], `stand-in ${k}`);
 		text(standIn.name, `stand-in ${k}'s name`);
 
 		// A stand-in whose menus are inteng's own, read from the code that builds them (docs/inteng/inteng-menus-built.json): it names the built screen
@@ -471,6 +471,28 @@ function readStatus(bytes, menus) {
 
 		if (!['wip', 'blender', 'unfinished'].includes(standIn.tag)) {
 			refuse(`stand-in ${k}'s tag is not wip, blender or unfinished`);
+		}
+
+		// the items after Exit in the stand-in's Mode menu (Shape Mode's Help): each one is a name and what it does, with its command number
+		if ('modeItems' in standIn) {
+			if (!('menus' in standIn) || !Array.isArray(standIn.modeItems) || standIn.modeItems.length === 0 || standIn.modeItems.length > kMostItems - 1) {
+				refuse(`stand-in ${k}: its modeItems are not a list of 1 to ${kMostItems - 1} beside its own menus`);
+			}
+
+			standIn.modeItems.forEach((item, i) => {
+				const at = `stand-in ${k}, mode item ${i}`;
+
+				if (Object.keys(item).sort().join(',') !== 'command,does,name') {
+					refuse(`${at}: its fields are not command, does and name`);
+				}
+
+				words(item.name, `${at}'s name`);
+				hex(item.command, `${at}'s command`);
+
+				if (!kWorkOfStandIn.includes(item.does)) {
+					refuse(`${at}: it does ${item.does}`);
+				}
+			});
 		}
 
 		if ('menus' in standIn) {
@@ -943,9 +965,21 @@ function build(menus, status, built) {
 			}),
 		}));
 
-		// a stand-in whose own menus hold its Exit (inteng's own bar, as Acoustic's page 7: Mode > Exit) gets no second one
+		// a stand-in whose own menus hold its Exit (inteng's own bar, as Acoustic's page 7: Mode > Exit) gets no second one. A stand-in may name more items for its Mode menu ("modeItems":
+		// Shape Mode's Help), which follow Exit, each numbered after the screen's own items
 		if (!menus.some((menu) => menu.items.some((item) => item.name === 'Exit'))) {
-			menus.push({ title: 'Mode', items: [exit] });
+			const after = (standIn.modeItems || []).map((item) => {
+				const name = shown(item.name);
+				const tag = 'tag' in item ? item.tag : 'none';
+
+				if (name.length + kTagWords[tag].length > kNameMost) {
+					refuse(`${standIn.name}: "${name}${kTagWords[tag]}" is longer than ${kNameMost} letters`);
+				}
+
+				return { name, action: (s + 1) * 0x10000 + next++, command: 'command' in item ? parseInt(item.command, 16) : 0, tag, work: 'does' in item ? item.does : 'none', toScreen: -1, access: accessIn(name, item.name) };
+			});
+
+			menus.push({ title: 'Mode', items: [exit, ...after] });
 		}
 		screens.push({ name: standIn.name, table: '', menus });
 	});

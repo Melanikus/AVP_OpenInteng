@@ -4,9 +4,9 @@
 # have a ghost quasar and a ghost lbackhole it seems". TWO GHOSTS, ONE KIND OF CAUSE: a look's place on the hole's sky is found from its two ways
 # across the sky (dot(ray, holeX), dot(ray, holeY)), and a look the other way round falls on the same place, so whatever is drawn from that place
 # alone shows a second time half a turn from the hole, on empty sky.
-# - The beams: the pair's pulsar is drawn through its own lens (avpx shaders/lightLensBody.psh). Its bend and the hole's shadow were kept to the
+# - The beams: the pair's pulsar is drawn through its own lens (avpx avpx/shaders/hlsl/lightLensBody.psh). Its bend and the hole's shadow were kept to the
 #   hole's side; its beams were not. Now they are.
-# - The hole: its gas (avpx shaders/holeLook.fxh HoleLookAt) was not kept to that side either, while its disc, shadow and glow were, and in the
+# - The hole: its gas (avpx avpx/shaders/hlsl/holeLook.fxh HoleLookAt) was not kept to that side either, while its disc, shadow and glow were, and in the
 #   hole's pass (lightHole.psh) the gas hides what is behind it: a dark ring with a dark middle. Now the gas is kept to that side too.
 # The reported Sulaco map as saved at 13:50 (the pulsar STAR 2 beside STAR 1), STAR 1 made a black hole, saved into the level; Light Sourcing 400 m
 # above the front window, so open sky all round:

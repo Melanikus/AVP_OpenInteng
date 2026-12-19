@@ -3,7 +3,7 @@
 //
 // WHAT IT CHANGES. The level's bytes as the next save writes them (OpenLevelFile::BuildLevel's: REBINFF2, then its chunks) are given back with:
 //   - one entry more at the end of BMPNAMES, inside the first REBENVDT, made as the game's own Chunk_With_BMPs::fill_data_block writes one
-//     (avpx/3dc/win95/bitmap_names.cpp): flags, index, version, priority, the size word, then the name, its zero, and zeros to a multiple of 4;
+//     (avpx/avpx/engine/files/bitmap_names.cpp): flags, index, version, priority, the size word, then the name, its zero, and zeros to a multiple of 4;
 //   - the list's count one more; BMNAMVER one more (or made, holding 1, at the end of REBENVDT when the level has none, as inc_version_num makes one);
 //   - the sizes of BMPNAMES, REBENVDT and the whole file made right. Every other byte is the same, in the same place before the change and after it.
 // THE ENTRY, as the 1,377 entries of the 63 stock levels all are (measured 2026-11-23, R2 in the plan):

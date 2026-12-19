@@ -2,7 +2,7 @@
 // Hierarchy mode, slice 2. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT IS. A sequence (a child of a hierarchy's animation) may hold an OBASEQSP chunk: after the 12-byte heading, the sequence's speed in millimetres a second (4),
-// its angle in degrees (4, "mainly for tools use") and a spare (4) (avpx 3dc/win95/animation_objects.hpp:186-205, .cpp:431-445; the chunk is read when it holds at
+// its angle in degrees (4, "mainly for tools use") and a spare (4) (avpx avpx/engine/files/animation_objects.hpp:186-205, .cpp:431-445; the chunk is read when it holds at
 // least 12 bytes). inteng's commands (AvP-docs\engine\inteng\p11-shape-handlers.md section 60):
 // - Set speed 0x4a (the case at out\dump-all-2.txt:24024): prompt "Platform speed in mm/s" (default = the last speed typed); on OK a number below 0 is ignored, any other
 //   becomes the last speed; and only when a hierarchy is open, a sequence is selected and the "platform" switch (0x4c, Toggle on/off) is on, FUN_0047db10 writes it.

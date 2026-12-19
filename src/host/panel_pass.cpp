@@ -103,6 +103,18 @@ namespace
 				// cut in the editor's own pixels (the window's size divided by the text scale), drawn in the window's (text_scale.h)
 				int32_t boxX = 0, boxY = 0, boxWidth = 0, boxHeight = 0;
 				host::TextScale_BoxToWindow(cut.x, cut.y, cut.width, cut.height, &boxX, &boxY, &boxWidth, &boxHeight);
+
+				// a picture (PaintBox::texture): the game's own textured quad, the way the texture chooser draws its cells, and only when the window holds all of it
+				if (cut.texture >= 0)
+				{
+					if (cut.width == extras.boxes[i].width && cut.height == extras.boxes[i].height)
+					{
+						DrawQuad((uint32_t)boxX, (uint32_t)boxY, (uint32_t)boxWidth, (uint32_t)boxHeight, (texID_t)cut.texture, 0xFFFFFFFFu, TRANSLUCENCY_OFF);
+					}
+
+					continue;
+				}
+
 				DrawQuad((uint32_t)boxX, (uint32_t)boxY, (uint32_t)boxWidth, (uint32_t)boxHeight, NO_TEXTURE, cut.colour, TRANSLUCENCY_OFF);
 			}
 		}

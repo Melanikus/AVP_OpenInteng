@@ -1,0 +1,673 @@
+// The test of THE MARK THAT A SHAPE'S PIECES WERE SET IN SHAPE MODE (avpx_pieces_mark.h) and of what the outside-shape update does with it (shape_update.h: keepLevelPieces, ShapeUpdate_PiecesKey).
+// Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+// WHY: the mapper chose that the LEVEL's pieces win once they are changed in Shape Mode, so the level remembers it in its AVPXDATA block (AVPXPCES) and the update at every open leaves that shape's
+// pieces alone. Each rule is tried on bytes this test makes itself (its builders are the outside-shape update test's, copied), and every refusal of hostile bytes:
+//  1. THE KEY is the shape's own identity (the outside file's name without .rif and the EXTOBJNM object's name, in lower case), never its number: the same in any capitals; none for a shape that is not
+//     an outside one; none for a name with a control byte, a '|', no end, or longer than 255; two shapes of one level that name the same file and object have ONE key (a level can hold two: both
+//     are then marked together, and both keep their own pieces).
+//  2. THE UPDATE with keepLevelPieces: the level shape's SHPFRAGS is kept byte for byte and the file's is not copied in; the rest of the shape is the update's as ever; a scale that would change is
+//     PiecesKept and nothing changes; without the flag the update is inteng's (the file's pieces replace the level's).
+//  3. THE RECORD: the body made and read back; Add makes the block and the record when a level has none, keeps every other top chunk and every other record, adds a key once, in order; a block
+//     that can't be walked, two blocks, or a record that can't be read are refused and nothing is written over them; a body that lies (version, count, lengths, padding, a duplicate key, a control
+//     byte, bytes left over) is ignored: no mark is honoured and the words say why.
+#include "avpx_pieces_mark.h"
+#include "avpx_data.h"
+#include "shape_update.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <string.h>
+
+#include <functional>
+#include <limits>
+#include <set>
+#include <string>
+#include <vector>
+
+using namespace host;
+
+typedef std::vector<char> Bytes;
+
+static int checksRun = 0, checksFailed = 0;
+
+static void Check(bool good, std::string const &what)
+{
+	checksRun++;
+
+	if (!good)
+	{
+		checksFailed++;
+		printf("  FAILED  %s\n", what.c_str());
+	}
+}
+
+static void AddInt(Bytes *b, int32_t v) { b->insert(b->end(), (char const *)&v, (char const *)&v + 4); }
+static void AddFloat(Bytes *b, float v) { b->insert(b->end(), (char const *)&v, (char const *)&v + 4); }
+static void AddDouble(Bytes *b, double v) { b->insert(b->end(), (char const *)&v, (char const *)&v + 8); }
+static void AddText(Bytes *b, std::string const &t) { b->insert(b->end(), t.begin(), t.end()); b->push_back(0); while (b->size() % 4) b->push_back(0); }
+static int32_t IntAt(Bytes const &b, size_t at) { int32_t v; memcpy(&v, b.data() + at, 4); return v; }
+static float FloatAt(Bytes const &b, size_t at) { float v; memcpy(&v, b.data() + at, 4); return v; }
+static double DoubleAt(Bytes const &b, size_t at) { double v; memcpy(&v, b.data() + at, 8); return v; }
+
+static Bytes Chunk(char const *name, Bytes const &payload)
+{
+	Bytes c(name, name + 8);
+
+	AddInt(&c, (int32_t)(payload.size() + 12));
+	c.insert(c.end(), payload.begin(), payload.end());
+	return c;
+}
+
+static Bytes Join(std::vector<Bytes> const &parts)
+{
+	Bytes all;
+
+	for (Bytes const &p : parts)
+	{
+		all.insert(all.end(), p.begin(), p.end());
+	}
+
+	return all;
+}
+
+// A SHPHEAD1 as the game's chunk library writes it (Shape_Header_Chunk::fill_data_block, chunk_shape.cpp:1663): flags, 16 letters of lock user, number, points, polygons, radius, the box
+// (max/min x, y, z), version, the object count (+64) and the names. FIXED 11-18 (CI on PR #80): a stray word sat between the version and the count, so the count was read as 0 and the
+// update took the file's ENVSDSCL where objects use the shape (TestKeptScale's eight failures)
+static Bytes Header(int32_t points, int32_t polygons, float radius, int32_t const box[6], int32_t version, std::vector<std::string> const &objects, int32_t countGiven = -1)
+{
+	Bytes p;
+
+	AddInt(&p, 0x1000);
+	p.insert(p.end(), 16, 0);
+	AddInt(&p, 7);
+	AddInt(&p, points);
+	AddInt(&p, polygons);
+	AddFloat(&p, radius);
+
+	for (int k = 0; k < 6; k++)
+	{
+		AddInt(&p, box[k]);
+	}
+
+	AddInt(&p, version);
+	AddInt(&p, countGiven >= 0 ? countGiven : (int32_t)objects.size());
+
+	for (std::string const &one : objects)
+	{
+		p.insert(p.end(), one.begin(), one.end());
+		p.push_back(0);
+	}
+
+	while (p.size() % 4)
+	{
+		p.push_back(0);
+	}
+
+	return Chunk("SHPHEAD1", p);
+}
+
+static Bytes Points(std::vector<int32_t> const &xyz)
+{
+	Bytes p;
+
+	for (int32_t v : xyz)
+	{
+		AddInt(&p, v);
+	}
+
+	return Chunk("SHPRAWVT", p);
+}
+
+static Bytes Blob(char const *name, int marker)
+{
+	Bytes p;
+
+	AddInt(&p, marker);
+	return Chunk(name, p);
+}
+
+// One whole SHPPOLYS record (36 bytes, the game's loader reads SHPPOLYS / 36) starting with a marker
+static Bytes Polygons(int marker)
+{
+	Bytes p(36, 0);
+
+	memcpy(p.data(), &marker, 4);
+	return Chunk("SHPPOLYS", p);
+}
+
+// An object of a shape file: RBOBJECT { OBJHEAD1 } with the shape number at +56 and its name at +60 (how the update finds the shape an EXTOBJNM names, FUN_004bf1d0)
+static Bytes Object(std::string const &name, int32_t shapeNumber)
+{
+	Bytes p(56, 0);
+
+	AddInt(&p, shapeNumber);
+	AddText(&p, name);
+
+	while (p.size() % 4)
+	{
+		p.push_back(0);
+	}
+
+	return Chunk("RBOBJECT", Chunk("OBJHEAD1", p));
+}
+
+// The level's shape: header (objectCount objects), SHPEXTFL { SHPEXTFN (rescale, version 3, fileName), [EXTOBJNM], BMPLSTST, RIFFNAME }, old data, an old SHPPRPRO, a chunk of its own
+static Bytes LevelShape(double rescale, std::vector<std::string> const &objects, std::string const &fileName = "C:\\shapes\\Pulse.RIF", std::string const &objectName = "", bool terminated = true)
+{
+	int32_t const box[6] = { 10, -10, 10, -10, 10, -10 };
+	Bytes fn;
+
+	AddDouble(&fn, rescale);
+	AddInt(&fn, 3);
+
+	if (terminated)
+	{
+		AddText(&fn, fileName);
+	}
+	else
+	{
+		fn.insert(fn.end(), fileName.begin(), fileName.end());
+	}
+
+	std::vector<Bytes> ext = { Chunk("SHPEXTFN", fn) };
+
+	if (!objectName.empty())
+	{
+		Bytes on;
+
+		AddInt(&on, 0);
+		AddText(&on, objectName);
+		ext.push_back(Chunk("EXTOBJNM", on));
+	}
+
+	ext.push_back(Blob("BMPLSTST", 11));
+	ext.push_back(Blob("RIFFNAME", 12));
+
+	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Blob("SHPMORPH", 14), Blob("MYCHUNK1", 15) });
+
+	return Chunk("REBSHAPE", body);
+}
+
+// A shape file: REBINFF2 { REBENVDT { [ENVSDSCL], RIFFNAME }, REBSHAPE x shapes }; each shape two points (100, -50, 7) and (-3, 3, 1001), a polygon chunk, a morph, a SHPPRPRO
+static Bytes ShapeFile(int shapes, bool withScale, double scale, std::vector<std::string> const &objects = {}, int32_t pointsInHeader = 2, int32_t bigPoint = 100, bool fragments = false)
+{
+	std::vector<Bytes> env;
+
+	if (withScale)
+	{
+		Bytes s;
+
+		AddDouble(&s, scale);
+		env.push_back(Chunk("ENVSDSCL", s));
+	}
+
+	env.push_back(Blob("RIFFNAME", 99));
+
+	std::vector<Bytes> top = { Chunk("REBENVDT", Join(env)) };
+	int32_t const box[6] = { bigPoint, -3, 3, -50, 1001, 1 };
+
+	for (int i = 0; i < shapes; i++)
+	{
+		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Blob("SHPMORPH", 22), Blob("SHPPRPRO", 23) };
+
+		if (fragments)
+		{
+			Bytes sub;
+
+			AddInt(&sub, 0);
+			AddInt(&sub, 1);
+			AddInt(&sub, 1);
+			AddInt(&sub, 0);
+			AddFloat(&sub, 8.0f);
+
+			for (int32_t v : { 4, -4, 4, -4, 4, -4 })
+			{
+				AddInt(&sub, v);
+			}
+
+			Bytes loc;
+
+			AddInt(&loc, 10);
+			AddInt(&loc, -20);
+			AddInt(&loc, 30);
+			AddInt(&loc, 0);
+			AddInt(&loc, 0);
+			AddInt(&loc, 0);
+
+			Bytes const subshape = Chunk("SUBSHAPE", Join({ Chunk("SUBSHPHD", sub), Points({ 2, -3, 5 }), Chunk("FRAGLOCN", loc) }));
+
+			parts.push_back(Chunk("SHPFRAGS", subshape));
+		}
+
+		top.push_back(Chunk("REBSHAPE", Join(parts)));
+	}
+
+	for (std::string const &one : objects)
+	{
+		top.push_back(Object(one, 7));   // every shape here is number 7: an object is tied to the FIRST of them
+	}
+
+	return Chunk("REBINFF2", Join(top));
+}
+
+// The children of a whole chunk (name, start of payload, size)
+struct Part
+{
+	std::string name;
+	size_t at;
+	size_t size;
+};
+
+static std::vector<Part> PartsOf(Bytes const &chunk, size_t from, size_t to)
+{
+	std::vector<Part> out;
+
+	for (size_t at = from; at + 12 <= to; )
+	{
+		int32_t const size = IntAt(chunk, at + 8);
+
+		if (size < 12 || at + (size_t)size > to)
+		{
+			out.push_back({ "BROKEN", at, 0 });
+			break;
+		}
+
+		out.push_back({ std::string(chunk.data() + at, 8), at, (size_t)size });
+		at += (size_t)size;
+	}
+
+	return out;
+}
+
+static Part Find(std::vector<Part> const &parts, char const *name)
+{
+	for (Part const &p : parts)
+	{
+		if (p.name == name)
+		{
+			return p;
+		}
+	}
+
+	return { "", 0, 0 };
+}
+
+static int Count(std::vector<Part> const &parts, char const *name)
+{
+	int n = 0;
+
+	for (Part const &p : parts)
+	{
+		n += p.name == name ? 1 : 0;
+	}
+
+	return n;
+}
+
+// A level shape that also holds pieces of its own (a SHPFRAGS with two SUBSHAPEs marked 77 and 78), after its SHPMORPH: the update keeps or drops them, never reads them
+static Bytes LevelShapeWithPieces(double rescale, std::vector<std::string> const &objects, std::string const &fileName = "C:\\shapes\\Pulse.RIF", std::string const &objectName = "")
+{
+	Bytes const plain = LevelShape(rescale, objects, fileName, objectName);
+	std::vector<Part> const parts = PartsOf(plain, 12, plain.size());
+	std::vector<Bytes> kids;
+
+	for (Part const &part : parts)
+	{
+		kids.push_back(Bytes(plain.begin() + (std::ptrdiff_t)part.at, plain.begin() + (std::ptrdiff_t)(part.at + part.size)));
+	}
+
+	kids.push_back(Chunk("SHPFRAGS", Join({ Blob("SUBSHAPE", 77), Blob("SUBSHAPE", 78) })));
+	return Chunk("REBSHAPE", Join(kids));
+}
+
+static Bytes BytesOf(Bytes const &chunk, Part const &part)
+{
+	return Bytes(chunk.begin() + (std::ptrdiff_t)part.at, chunk.begin() + (std::ptrdiff_t)(part.at + part.size));
+}
+
+static std::string KeyOf(Bytes const &shape)
+{
+	std::string key;
+
+	return ShapeUpdate_PiecesKey(shape, &key) ? key : std::string("<none>");
+}
+
+static void TestKey()
+{
+	Check(KeyOf(LevelShape(1.0, { "a" }, "C:\\shapes\\Pulse.RIF", "Obj")) == "pulse|obj", "the key is the file's name without .rif, a bar, the object's name, in lower case: " + KeyOf(LevelShape(1.0, { "a" }, "C:\\shapes\\Pulse.RIF", "Obj")));
+	Check(KeyOf(LevelShape(1.0, { "a" }, "D:/other/PULSE.rif", "OBJ")) == "pulse|obj", "the same in any capitals and from any folder");
+	Check(KeyOf(LevelShape(1.0, { "a" }, "Pulse.rif")) == "pulse|", "with no EXTOBJNM the key ends at the bar");
+	Check(KeyOf(LevelShape(1.0, { "a" }, "Pulse.rif", "Obj")) != KeyOf(LevelShape(1.0, { "a" }, "Pulse.rif", "Other")), "another object of the same file is another key");
+
+	// two shapes of one level that name the same file and object: ONE key (a level can hold two, as after a merge of levels): both are marked together
+	Check(KeyOf(LevelShape(1.0, { "first" }, "Pulse.rif", "Obj")) == KeyOf(LevelShape(2.0, { "second", "third" }, "PULSE.RIF", "Obj")), "two shapes naming the same file and object have one key: a mark covers both, and each keeps its own pieces");
+
+	// a shape that is not an outside one has none
+	double const dummy = 0;
+	int32_t const box[6] = { 10, -10, 10, -10, 10, -10 };
+	Bytes const plain = Chunk("REBSHAPE", Join({ Header(1, 1, 17.0f, box, 5, { "a" }), Points({ 1, 1, 1 }) }));
+
+	(void)dummy;
+	Check(KeyOf(plain) == "<none>", "a shape with no SHPEXTFL has no key: nothing refreshes it, so nothing is marked");
+
+	// names are hostile input: a control byte, the key's own bar, a name with no end, one past 255 letters
+	Check(KeyOf(LevelShape(1.0, { "a" }, std::string("Pu\x01lse.rif"))) == "<none>", "a control byte in the file's name: no key");
+	Check(KeyOf(LevelShape(1.0, { "a" }, "Pu|lse.rif")) == "<none>", "the bar in a name: no key (it is the key's own separator)");
+	Check(KeyOf(LevelShape(1.0, { "a" }, "Pulse.rif", std::string("O\x1f") + "bj")) == "<none>", "a control byte in the object's name: no key");
+	Check(KeyOf(LevelShape(1.0, { "a" }, "Pulse.rif", "Obj", false)) == "<none>", "a name with no end inside its chunk: no key (no byte is trusted to end a string)");
+	Check(KeyOf(LevelShape(1.0, { "a" }, std::string(255, 'A') + ".rif")) == std::string(255, 'a') + "|", "a file name of 255 letters is the longest taken");
+	Check(KeyOf(LevelShape(1.0, { "a" }, std::string(256, 'A') + ".rif")) == "<none>", "one letter more: no key");
+}
+
+static void TestKeep()
+{
+	Bytes const level = LevelShapeWithPieces(1.5, { "pulse01" });
+	std::vector<Part> const levelParts = PartsOf(level, 12, level.size());
+	Bytes const levelFrags = BytesOf(level, Find(levelParts, "SHPFRAGS"));
+	Bytes const file = ShapeFile(1, true, 0.75, {}, 2, 100, true);   // the file's shape has pieces of its own too
+	Bytes plainOut, keptOut;
+	std::string why;
+
+	// the update as it always was: the file's pieces replace the level's
+	ShapeUpdateResult const plain = ShapeUpdate_Build(level, file, false, &plainOut, &why);
+	ShapeUpdateResult const kept = ShapeUpdate_Build(level, file, false, 1, &keptOut, &why, nullptr, nullptr, true);
+
+	Check(plain == ShapeUpdateResult::Done && kept == ShapeUpdateResult::Done, std::string("both updates are done: ") + ShapeUpdateWords(plain) + " / " + ShapeUpdateWords(kept));
+
+	std::vector<Part> const plainParts = PartsOf(plainOut, 12, plainOut.size());
+	std::vector<Part> const keptParts = PartsOf(keptOut, 12, keptOut.size());
+
+	Check(Count(plainParts, "SHPFRAGS") == 1 && BytesOf(plainOut, Find(plainParts, "SHPFRAGS")) != levelFrags, "without the flag the file's pieces replace the level's");
+	Check(Count(keptParts, "SHPFRAGS") == 1 && BytesOf(keptOut, Find(keptParts, "SHPFRAGS")) == levelFrags, "with the flag the level's SHPFRAGS is kept byte for byte, and the file's is not copied in");
+	Check(BytesOf(keptOut, Find(keptParts, "SHPRAWVT")) == BytesOf(plainOut, Find(plainParts, "SHPRAWVT")) && BytesOf(keptOut, Find(keptParts, "SHPPOLYS")) == BytesOf(plainOut, Find(plainParts, "SHPPOLYS")) &&
+		BytesOf(keptOut, Find(keptParts, "SHPHEAD1")) == BytesOf(plainOut, Find(plainParts, "SHPHEAD1")), "the rest of the shape is the update's as ever: points, polygons and header are the same as without the flag");
+
+	std::multiset<std::string> plainNames, keptNames;
+
+	for (Part const &part : plainParts) { plainNames.insert(part.name); }
+	for (Part const &part : keptParts) { keptNames.insert(part.name); }
+
+	Check(plainNames == keptNames && Count(keptParts, "BROKEN") == 0 && IntAt(keptOut, 8) == (int32_t)keptOut.size(), "the same chunks are there, with sizes that fit");
+
+	// a file with no pieces: the level's are dropped as inteng does, and kept with the flag
+	Bytes const bare = ShapeFile(1, true, 0.75, {}, 2, 100, false);
+	Bytes bareOut, bareKept;
+
+	Check(ShapeUpdate_Build(level, bare, false, 1, &bareOut, &why) == ShapeUpdateResult::Done && Count(PartsOf(bareOut, 12, bareOut.size()), "SHPFRAGS") == 0, "a file shape with no pieces wipes the level's without the flag");
+	Check(ShapeUpdate_Build(level, bare, false, 1, &bareKept, &why, nullptr, nullptr, true) == ShapeUpdateResult::Done && BytesOf(bareKept, Find(PartsOf(bareKept, 12, bareKept.size()), "SHPFRAGS")) == levelFrags,
+		"and keeps them with it");
+
+	// a scale that would change: the shape is left as it is, said
+	Bytes none;
+	double before = 0, after = 0;
+	ShapeUpdateResult const forced = ShapeUpdate_Build(level, ShapeFile(1, false, 0), true, 1, &none, &why, &before, &after, true);
+
+	Check(forced == ShapeUpdateResult::PiecesKept && none.empty() && !why.empty(), "Take scale (forced: 1.0) on a shape of rescale 1.5 with its pieces kept: PiecesKept, nothing made, and it says why: " + why);
+	Check(ShapeUpdate_Build(level, ShapeFile(1, false, 0), true, 1, &none, &why) == ShapeUpdateResult::Done, "the same without the flag is the update as ever");
+	Check(ShapeUpdate_Build(LevelShapeWithPieces(1.5, {}), ShapeFile(1, true, 2.0), false, 0, &none, &why, nullptr, nullptr, true) == ShapeUpdateResult::PiecesKept, "a shape no object uses takes the file's scale: that changes it, so PiecesKept");
+	Check(ShapeUpdate_Build(LevelShapeWithPieces(1.5, {}), ShapeFile(1, true, 1.5), false, 0, &none, &why, nullptr, nullptr, true) == ShapeUpdateResult::Done, "and the same scale changes nothing: done, pieces kept");
+}
+
+static std::set<std::string> Keys(Bytes const &image, std::string *said = nullptr)
+{
+	std::set<std::string> keys;
+	std::string words;
+
+	PiecesMark_Keys(image, &keys, &words);
+
+	if (said)
+	{
+		*said = words;
+	}
+
+	return keys;
+}
+
+static void TestBody()
+{
+	std::set<std::string> const keys = { "a|b", "pulse|obj", "zz|yy" };
+	Bytes body;
+	std::set<std::string> back;
+	std::string why;
+
+	Check(PiecesMark_MakeBody(keys, &body) && body.size() % 4 == 0 && PiecesMark_ReadBody(body, &back, &why) && back == keys, "a body holding three keys reads back as they were, in whole numbers of 4 bytes");
+	Check(IntAt(body, 0) == 1 && IntAt(body, 4) == 3, "its version is 1 and its count 3");
+
+	struct Case
+	{
+		char const *name;
+		Bytes body;
+	};
+
+	auto const mutated = [&](std::function<void(Bytes *)> const &change)
+	{
+		Bytes copy = body;
+
+		change(&copy);
+		return copy;
+	};
+
+	std::vector<Case> const hostile =
+	{
+		{ "version 2", mutated([](Bytes *b) { int32_t v = 2; memcpy(b->data(), &v, 4); }) },
+		{ "count -1", mutated([](Bytes *b) { int32_t v = -1; memcpy(b->data() + 4, &v, 4); }) },
+		{ "count 4097", mutated([](Bytes *b) { int32_t v = 4097; memcpy(b->data() + 4, &v, 4); }) },
+		{ "count 4 over three keys", mutated([](Bytes *b) { int32_t v = 4; memcpy(b->data() + 4, &v, 4); }) },
+		{ "count 2 over three keys (bytes left over)", mutated([](Bytes *b) { int32_t v = 2; memcpy(b->data() + 4, &v, 4); }) },
+		{ "first key's length 2", mutated([](Bytes *b) { int32_t v = 2; memcpy(b->data() + 8, &v, 4); }) },
+		{ "first key's length 512", mutated([](Bytes *b) { int32_t v = 512; memcpy(b->data() + 8, &v, 4); }) },
+		{ "first key's length past the body", mutated([](Bytes *b) { int32_t v = 4000; memcpy(b->data() + 8, &v, 4); }) },
+		{ "padding not zeros", mutated([](Bytes *b) { (*b)[8 + 4 + 3] = 'x'; }) },
+		{ "a control byte in a key", mutated([](Bytes *b) { (*b)[8 + 4] = '\x01'; }) },
+		{ "four bytes left over", mutated([](Bytes *b) { b->insert(b->end(), 4, '\0'); }) },
+		{ "a size that is not whole numbers of 4", mutated([](Bytes *b) { b->pop_back(); }) },
+		{ "empty", Bytes() },
+		{ "only a version", mutated([](Bytes *b) { b->resize(4); }) },
+	};
+
+	for (Case const &one : hostile)
+	{
+		std::set<std::string> got = { "left over" };
+		std::string reason;
+
+		Check(!PiecesMark_ReadBody(one.body, &got, &reason) && got.empty() && !reason.empty(), std::string("a body that lies is refused with its reason, no key taken: ") + one.name + " (" + reason + ")");
+	}
+
+	// the same key twice
+	{
+		Bytes twice;
+		auto put = [&](int32_t v) { twice.insert(twice.end(), (char const *)&v, (char const *)&v + 4); };
+
+		put(1);
+		put(2);
+		put(3);
+		twice.insert(twice.end(), { 'a', '|', 'b', 0 });
+		put(3);
+		twice.insert(twice.end(), { 'a', '|', 'b', 0 });
+
+		std::set<std::string> got;
+		std::string reason;
+
+		Check(!PiecesMark_ReadBody(twice, &got, &reason) && got.empty(), "a key there twice is refused: " + reason);
+	}
+
+	Check(!PiecesMark_MakeBody({ "ab" }, &body) && !PiecesMark_MakeBody({ std::string("a\x01" "b") }, &body), "a key under 3 letters or with a control byte is not made");
+}
+
+// THE PARSER ON EVERY CUT AND EVERY CHANGED BYTE OF A GOOD BODY (run under the address sanitizer, tools/po/run-units-asan.sh, a read past the body is a report): the body cut at every length, and each of its
+// bytes set in turn to 0, 1, 3, 0x20, 0x7f, 0x80 and 0xff. Whatever the answer, it never reads past the bytes it is given; when it says yes, every key it gives is a good one (3 to 511 bytes, no control byte).
+static void TestEveryCut()
+{
+	std::set<std::string> const keys = { "a|b", "pulse|obj", "zz|yy" };
+	Bytes body;
+
+	PiecesMark_MakeBody(keys, &body);
+
+	size_t tried = 0, said = 0, goodKeys = 0;
+
+	for (size_t length = 0; length <= body.size(); length++)
+	{
+		// each body is a copy of its own size, so a read past its end is a read past a heap block
+		Bytes cut(body.begin(), body.begin() + (std::ptrdiff_t)length);
+		std::set<std::string> got;
+		std::string why;
+		bool const yes = PiecesMark_ReadBody(cut, &got, &why);
+
+		tried++;
+		said += yes ? 0 : (why.empty() ? 0 : 1);
+		goodKeys += (yes && got == keys) ? 1 : 0;
+
+		if (yes)
+		{
+			for (std::string const &key : got)
+			{
+				Check(key.size() >= 3 && key.size() <= kPiecesMarkKeyMost, "a key it gives is 3 to 511 bytes");
+			}
+		}
+	}
+
+	for (size_t at = 0; at < body.size(); at++)
+	{
+		for (unsigned char const value : { 0, 1, 3, 0x20, 0x7f, 0x80, 0xff })
+		{
+			Bytes changed = body;
+
+			changed.shrink_to_fit();
+			changed[at] = (char)value;
+
+			std::set<std::string> got;
+			std::string why;
+			bool const yes = PiecesMark_ReadBody(changed, &got, &why);
+
+			tried++;
+			said += yes ? 0 : (why.empty() ? 0 : 1);
+
+			if (yes)
+			{
+				for (std::string const &key : got)
+				{
+					bool plain = key.size() >= 3 && key.size() <= kPiecesMarkKeyMost;
+
+					for (char const letter : key)
+					{
+						plain = plain && (unsigned char)letter >= 0x20;
+					}
+
+					Check(plain, "a key it gives is plain");
+				}
+			}
+		}
+	}
+
+	Check(goodKeys == 1, "only the whole body gives its three keys, no cut of it does");
+	Check(said > 0 && said + 1 <= tried, "every body it refuses says why (" + std::to_string((unsigned long long)said) + " of " + std::to_string((unsigned long long)tried) + " were refused)");
+}
+
+static Bytes Level(std::vector<Bytes> const &extraTop = {})
+{
+	std::vector<Bytes> top = { Chunk("REBENVDT", Blob("RIFFNAME", 1)), LevelShapeWithPieces(1.0, { "o" }, "Pulse.rif", "Obj") };
+
+	top.insert(top.end(), extraTop.begin(), extraTop.end());
+	return Chunk("REBINFF2", Join(top));
+}
+
+static void TestRecord()
+{
+	Bytes const level = Level();
+	Bytes one, two, again, three;
+	std::string why;
+
+	Check(PiecesMark_Add(level, "pulse|obj", &one, &why) == AvpxDataResult::Done, "a level with no block: Add makes the block and the record: " + why);
+
+	{
+		std::vector<Part> const before = PartsOf(level, 12, level.size());
+		std::vector<Part> const after = PartsOf(one, 12, one.size());
+		bool same = after.size() == before.size() + 1 && after.back().name == "AVPXDATA" && IntAt(one, 8) == (int32_t)one.size() && Count(after, "BROKEN") == 0;
+
+		for (size_t i = 0; same && i < before.size(); i++)
+		{
+			same = BytesOf(level, before[i]) == BytesOf(one, after[i]);
+		}
+
+		Check(same, "every other top chunk is as it was, byte for byte, and AVPXDATA is last, with the file's own size right");
+	}
+
+	Check(Keys(one) == std::set<std::string>({ "pulse|obj" }), "the key is read back");
+	Check(PiecesMark_Add(one, "pulse|obj", &again, &why) == AvpxDataResult::Done && again == one, "the same key again changes nothing, byte for byte");
+	Check(PiecesMark_Add(one, "a|b", &two, &why) == AvpxDataResult::Done && Keys(two) == std::set<std::string>({ "a|b", "pulse|obj" }), "another key is added, the two kept in order");
+	Check(Keys(Level()) == std::set<std::string>(), "a level with no block has no keys, and says nothing is wrong");
+
+	// the block's other records stay
+	{
+		Bytes water;
+
+		AddInt(&water, 5);
+		AddInt(&water, 6);
+
+		Bytes const withWater = Level({ Chunk("AVPXDATA", Chunk("AVPXWATR", water)) });
+		Bytes made;
+
+		Check(PiecesMark_Add(withWater, "pulse|obj", &made, &why) == AvpxDataResult::Done, "a block that holds another kind of record: " + why);
+
+		AvpxBlock block;
+
+		Check(AvpxData_FromImage(made, &block) && block.records.size() == 2 && block.records[0].kind == "AVPXWATR" && block.records[1].kind == "AVPXPCES" && block.records[0].bytes == Chunk("AVPXWATR", water),
+			"the other record is kept as it was, first, and the mark's after it");
+	}
+
+	// a block that can't be walked, two blocks, a record that can't be read: refused, nothing written over them
+	{
+		Bytes junk;
+
+		AddInt(&junk, 1);
+
+		Bytes const damaged = Level({ Chunk("AVPXDATA", junk) });
+		Bytes out = { 'u', 'n', 't', 'o', 'u', 'c', 'h', 'e', 'd' };
+		std::string said;
+
+		Check(PiecesMark_Add(damaged, "pulse|obj", &out, &why) != AvpxDataResult::Done && out.size() == 9 && !why.empty(), "an AVPXDATA whose insides can't be walked: Add is refused and writes nothing: " + why);
+		Keys(damaged, &said);
+		Check(Keys(damaged, &said).empty() && !said.empty(), "and reading it honours no mark and says why: " + said);
+
+		Bytes const twice = Level({ Chunk("AVPXDATA", Chunk("AVPXWATR", Bytes(8, 0))), Chunk("AVPXDATA", Chunk("AVPXWATR", Bytes(8, 0))) });
+
+		Check(PiecesMark_Add(twice, "pulse|obj", &out, &why) != AvpxDataResult::Done && out.size() == 9, "two AVPXDATA: refused: " + why);
+
+		Bytes bad;
+
+		AddInt(&bad, 2);   // a version this does not know
+		AddInt(&bad, 0);
+
+		Bytes const odd = Level({ Chunk("AVPXDATA", Chunk("AVPXPCES", bad)) });
+
+		Check(PiecesMark_Add(odd, "pulse|obj", &out, &why) == AvpxDataResult::BadRecord && out.size() == 9 && why.find("left as it is") != std::string::npos, "an AVPXPCES record this can't read is never written over: " + why);
+		Check(Keys(odd, &said).empty() && said.find("version") != std::string::npos, "and it is read as no mark, saying its version is the reason: " + said);
+	}
+
+	Check(PiecesMark_Add(level, "ab", &three, &why) == AvpxDataResult::BadRecord && PiecesMark_Add(level, std::string(600, 'x'), &three, &why) == AvpxDataResult::BadRecord, "a key too short or too long is refused");
+}
+
+int main(int argc, char **argv)
+{
+	setvbuf(stdout, NULL, _IONBF, 0);
+
+	if (argc >= 2 && strcmp(argv[1], "asan-control") == 0)
+	{
+		// ONE byte past a buffer, on purpose: the address sanitizer build must stop here and say so (the control that shows it is looking); run by hand, never in the list
+		std::vector<unsigned char> sixteen(16, 1);
+		volatile unsigned char const *const bad = sixteen.data();
+
+		printf("  the control reads one byte past a 16-byte buffer\n");
+		printf("  %d\n", (int)bad[16]);
+		return 0;
+	}
+	TestKey();
+	TestKeep();
+	TestBody();
+	TestEveryCut();
+	TestRecord();
+	printf("%d checks, %d failed\n", checksRun, checksFailed);
+	printf("%s\n", checksFailed == 0 ? "All checks passed" : "SOME CHECKS FAILED");
+	return checksFailed == 0 ? 0 : 1;
+}

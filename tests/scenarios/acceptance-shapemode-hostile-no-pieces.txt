@@ -1,0 +1,41 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode, HOSTILE LEVEL: no-pieces; Tao 3, input is hostile; the same fields are tried on the reader alone, under the address sanitizer, by tests/host_shape_mode_read_test.cpp).
+# THE SHAPE'S PIECES CHUNK (SHPFRAGS) IS CALLED XHPFRAGS: a shape with no pieces of its own. The screen says so; Show the pieces in place and Play say there are none and do nothing else.
+# The level is made fresh before every run by shape-mode-hostile/make-hostile-level.js (the stock Sulaco_a with ONE field of the shape of its missile3, 95 pieces, changed; it stops if the field is not there) into the run's own folder. It is entered as a mapper enters it: the picked missile, right click, the last pop-up row.
+# THE POSITIVE CONTROL: make-hostile-level.js stops when the field it is to change is not in the level, and each scene pins the numbers that field makes (the same level unspoiled reads 95 pieces, 19 places, flat=0).
+make-level node "{scenariodir}shape-mode-hostile/make-hostile-level.js" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF {exedir}Sulaco-no-pieces.made.rif no-pieces
+start-args {exedir}Sulaco-no-pieces.made.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile3 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+picture 1
+expect-field-has shapemode pieces=0
+expect-status no pieces of its own
+click-bar Shape > Show the pieces in place
+wait 500
+state
+expect-status this shape has no pieces of its own to show
+expect-field-has shapemode showing=shape
+picture 2
+key P
+wait 400
+state
+expect-field-has shapemode play=off
+expect-field-has shapemode playend=not played: the game holds no pieces for this shape
+picture 3
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement

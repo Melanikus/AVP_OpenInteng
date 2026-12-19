@@ -42,6 +42,18 @@ namespace host
 		Centre,   // the centre ball: Vasquez's surface placement (P3) takes a press on it; hit FIRST, within kGizmoCentrePixels, for every kind
 	};
 
+	// Which rings the gizmo shows (added 2026-12-17 for issue #171): none, all three, or the y ring alone, for a kind whose turn is a heading (movable.h
+	// Movable_HeadingOnly: the turn about the vertical axis, y down in the game's world)
+	enum class GizmoRings : uint8_t
+	{
+		None,
+		All,
+		YOnly,
+	};
+
+	// Whether the ring about that axis (0 x, 1 y, 2 z) is shown
+	bool Gizmo_RingShown(GizmoRings rings, int axis);
+
 	double const kGizmoArrowPixels = 90.0;    // an arrow's length on the screen
 	double const kGizmoRingPixels = 70.0;     // a ring's radius on the screen
 	double const kGizmoHitPixels = 8.0;       // how near the pointer must be to a handle
@@ -73,9 +85,15 @@ namespace host
 	// when the camera is refused or the place is not ahead of it.
 	bool Gizmo_Frame(PickCamera const &camera, int32_t const place[3], int32_t const matrix[9], bool local, GizmoFrame *frame);
 
-	// The handle under the pointer (x, y in the view's pixels); rings only when canRotate. The centre ball first: within kGizmoCentrePixels of the projected centre it is the
+	// The handle under the pointer (x, y in the view's pixels); only the rings shown. The centre ball first: within kGizmoCentrePixels of the projected centre it is the
 	// ball's, before the arrows that all start there
-	GizmoHandle Gizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, double x, double y);
+	GizmoHandle Gizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, GizmoRings rings, double x, double y);
+
+	// The same with all three rings or none (the water, waterfall and waypoint box gizmos turn nothing)
+	inline GizmoHandle Gizmo_Hit(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, double x, double y)
+	{
+		return Gizmo_Hit(camera, frame, canRotate ? GizmoRings::All : GizmoRings::None, x, y);
+	}
 
 	// Where along the axis (millimetres from the centre) the mouse's line at (x, y) passes closest; false when there is no line or it is nearly along the axis
 	bool Gizmo_AlongAxis(PickCamera const &camera, GizmoFrame const &frame, int axis, int32_t x, int32_t y, double *along);
@@ -95,9 +113,15 @@ namespace host
 	// The matrix (16.16, rows the object's axes) with every row turned by radians about axis (1 long), each row made 1 long (65536) again
 	void Gizmo_Turned(int32_t const matrix[9], double const axis[3], double radians, int32_t out[9]);
 
-	// The lines that draw the gizmo (three arrows, the rings when canRotate, then the centre ball: two diamonds facing the camera), the hot handle yellow, scaled toward the
+	// The lines that draw the gizmo (three arrows, the rings shown, then the centre ball: two diamonds facing the camera), the hot handle yellow, scaled toward the
 	// camera to kGizmoNear ahead (see the top)
-	void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, GizmoHandle hot, std::vector<TrackLine> *lines);
+	void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, GizmoRings rings, GizmoHandle hot, std::vector<TrackLine> *lines);
+
+	// The same with all three rings or none (as Gizmo_Hit's)
+	inline void Gizmo_Lines(PickCamera const &camera, GizmoFrame const &frame, bool canRotate, GizmoHandle hot, std::vector<TrackLine> *lines)
+	{
+		Gizmo_Lines(camera, frame, canRotate ? GizmoRings::All : GizmoRings::None, hot, lines);
+	}
 
 	// A world point pulled toward the eye to kGizmoNear ahead along its own line of sight: the copy every gizmo draws, nearer than any wall.
 	// The one rule for it (Tao 1; Vasquez's review of 33fbce2a): false, and nothing written, when the point isn't in front of the view (ahead

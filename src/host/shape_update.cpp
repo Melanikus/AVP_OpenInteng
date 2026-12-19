@@ -1090,6 +1090,7 @@ namespace host
 		case ShapeUpdateResult::BadFile: return "the shape's file isn't one this can read";
 		case ShapeUpdateResult::NoShape: return "the shape's file holds no shape of that name";
 		case ShapeUpdateResult::BadScale: return "the scale is not a real number above 0 and at most 1,000,000, or a point would be too far out";
+		case ShapeUpdateResult::PiecesKept: return "the shape's pieces were set in Shape Mode and the update would change its scale: the shape is left as it is";
 		}
 
 		return "unknown answer";
@@ -1158,7 +1159,7 @@ namespace host
 	}
 
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, int32_t levelUsers, std::vector<char> *newShape, std::string *why,
-		double *before, double *after)
+		double *before, double *after, bool keepLevelPieces)
 	{
 		newShape->clear();
 
@@ -1387,6 +1388,14 @@ namespace host
 			return ShapeUpdateResult::BadScale;
 		}
 
+		// THE PIECES THE MAPPER SET (keepLevelPieces): kept as they are, so the shape must stay the size they were cut at. A scale that changes (Take scale from shape rif, or a shape no object uses taking the
+		// file's) would leave them the wrong size: the shape is left as it is, and the answer says so. The same scale (the usual open of a shape objects use) changes nothing about them.
+		if (keepLevelPieces && rescale != ls.rescale)
+		{
+			Fail(why, "its pieces were set in Shape Mode and the file's scale is not the shape's");
+			return ShapeUpdateResult::PiecesKept;
+		}
+
 		// THE OUTSIDE SHAPE'S PARTS: one header, each data kind and each single extra kind at most once, no CONSHAPE (NAMED: inteng's lookup_single_child stops the program on a second, and its
 		// loader on any CONSHAPE under a shape, 0x50e34f; such a file is refused here)
 		std::vector<Span> oParts;
@@ -1509,7 +1518,7 @@ namespace host
 				shape.insert(shape.end(), centreChunk.begin(), centreChunk.end());
 				centrePut = true;
 			}
-			else if (!IsOneOf(s, part.at, kDataChunks, kDataCount) && !IsOneOf(s, part.at, kDeletedExtras, kDeletedCount))
+			else if (!IsOneOf(s, part.at, kDataChunks, kDataCount) && (!IsOneOf(s, part.at, kDeletedExtras, kDeletedCount) || (keepLevelPieces && NameIs(s, part.at, "SHPFRAGS"))))
 			{
 				AddCopy(&shape, s, part);
 			}
@@ -1553,7 +1562,7 @@ namespace host
 
 		size_t const fragsAt = FirstNamed(o, oParts, "SHPFRAGS");
 
-		if (fragsAt != oParts.size())
+		if (fragsAt != oParts.size() && !keepLevelPieces)
 		{
 			Span const frag = oParts[fragsAt];
 			std::vector<Span> inside;
@@ -1637,12 +1646,48 @@ namespace host
 	}
 
 	ShapeUpdateResult ShapeUpdate_Build(std::vector<char> const &shapeChunk, std::vector<char> const &outside, bool forced, std::vector<char> *newShape, std::string *why,
-		double *before, double *after)
+		double *before, double *after, bool keepLevelPieces)
 	{
 		// the shape alone, its level not at hand: its header's object count (+64) stands for the objects of the level tied to it
 		LevelShape ls;
 		int32_t const users = ReadLevelShape(shapeChunk, &ls, nullptr) == ShapeUpdateResult::Done ? ls.objectCount : 0;
 
-		return ShapeUpdate_Build(shapeChunk, outside, forced, users, newShape, why, before, after);
+		return ShapeUpdate_Build(shapeChunk, outside, forced, users, newShape, why, before, after, keepLevelPieces);
+	}
+
+	bool ShapeUpdate_PiecesKey(std::vector<char> const &shapeChunk, std::string *key)
+	{
+		LevelShape ls;
+		std::string file;
+
+		if (ReadLevelShape(shapeChunk, &ls, nullptr) != ShapeUpdateResult::Done || !ShapeUpdate_FileName(shapeChunk, &file))
+		{
+			return false;
+		}
+
+		if (file.size() > kPiecesKeyPartMost || ls.objectName.size() > kPiecesKeyPartMost)
+		{
+			return false;
+		}
+
+		std::string made;
+
+		for (std::string const *part : { &file, &ls.objectName })
+		{
+			for (char const letter : *part)
+			{
+				if ((unsigned char)letter < 0x20 || letter == '|')
+				{
+					return false;   // a control byte (or the key's own separator) in a name: never made a key
+				}
+
+				made += (letter >= 'A' && letter <= 'Z') ? (char)(letter - 'A' + 'a') : letter;
+			}
+
+			made += part == &file ? "|" : "";
+		}
+
+		*key = made;
+		return true;
 	}
 }

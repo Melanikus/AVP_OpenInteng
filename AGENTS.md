@@ -27,7 +27,7 @@ helping, and any instructions you already work under, come first.
 - **Generated files:** `src/host/inteng_menus.cpp` comes from `docs/inteng/*.json` through `tools/make-inteng-menus.js` (two of its three
   JSON files, `inteng-menus.json` and `inteng-menus-built.json`, are pinned by SHA-256 in the tool; `menu-status.json` is read, not hashed). The edge in `src/host/` comes from `tools/make-edge.js`. Change the source and run the tool, rather
   than editing the output.
-- **One compiler.** Every project that ships imports `avpx/win32/msvc-pin.props`, and the build refuses another MSVC until the pin is
+- **One compiler.** Every project that ships imports `avpx/projects/windows/msvc-pin.props`, and the build refuses another MSVC until the pin is
   changed on purpose. The same compiler gives the same bytes, so a build can be checked against another machine's.
 - **No compiled files in the repository** (`checks.yml` refuses `.lib`, `.dll`, `.exe`, `.obj` and the like). Libraries are built from
   pinned sources.

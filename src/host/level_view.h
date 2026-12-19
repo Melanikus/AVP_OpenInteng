@@ -115,6 +115,9 @@ void LevelView_SetPanes(void (*draw)(void *context), void *context);
 // right after the main view's camera is this frame's (AvpShowViews: Global_VDB_Ptr) and BEFORE the frame's world lines are drawn, so lines made from the camera (the
 // gizmo's, sized to the screen) are made from the camera they are drawn with, not the last frame's. nullptr takes it away. One at a time.
 void LevelView_SetAfterEyes(void (*eyes)(void *context), void *context);
+// AFTER EVERY OPEN (added 2026-12-18 for the AvPx switch, avpx_switch.h): when given, called once each time LevelView_Open has opened a level (a mode
+// change opens it again), after the game's loader has read it. nullptr takes it away. One at a time; the stock proof never sets it
+void LevelView_SetAfterOpen(void (*afterOpen)());
 
 // Which way the camera faced in the frame last drawn, exactly as the game's renderer used it (view.cpp's UpdateCamera, the look up or
 // down included): its forward and its right, each a direction of length 65536 (the game's ONE_FIXED), in the game's world axes (x to the
@@ -123,7 +126,7 @@ void LevelView_SetAfterEyes(void (*eyes)(void *context), void *context);
 // back false if no frame has been drawn.
 // One frame with no level open (inteng's start with no file: its message in its own window): the game's frame begun, addToFrame added to it (as LevelView_Draw), the frame finished, the picture saved to
 // savePictureTo when it's given, and shown. (Added 2026-11-16 by Melanikus (Dietrich).)
-// Whether LevelView_Draw draws AvPx's water surfaces and waterfalls (renderer.h R_EditorWaterFrame), set before each frame by water_look.h: on Object
+// Whether LevelView_Draw draws AvPx's water surfaces and waterfalls (renderer.h R_EditorWaterFrame), set before each frame by water_look.h: on Track Editing and on Object
 // Placement and Strategy Data only, and only while they're shown. False until set. Added 2026-12-01 by Melanikus (Vasquez)
 void LevelView_SetAvPxWater(bool drawn);
 
@@ -400,6 +403,17 @@ void LevelView_FlyEnd();
 bool LevelView_PutObjectAt(const uint8_t *id, const int32_t world[3], const float quat[4]);
 // Where the object's real display block is now (the game's units); false when it has none (for the harness's state line)
 bool LevelView_ObjectBlockAt(const uint8_t *id, int32_t world[3]);
+// The behaviour type of the same block's strategy (I_BehaviourAlien, I_BehaviourPredator ...: the harness's viewbadguys field says it), or -1 when the view holds none for that ID
+int32_t LevelView_ObjectBlockBehaviour(const uint8_t *id);
+// Which way the same block faces (its matrix's third row, in thousandths: "facing" in the harness's viewbadguys field); false when the view holds none for that ID
+bool LevelView_ObjectBlockFacing(const uint8_t *id, int32_t facing[3]);
+// A BAD GUY'S MODEL FOLLOWS THE GIZMO'S DRAG (added 2026-12-17 for issue #171). A bad guy's model is the game's own block, made when the view loads the level, and the view
+// runs no game update, so the block is drawn where its own place and matrix say (DoHModel, kshape.cpp:3223). Begin keeps the block's place and turn as they are (false when
+// the view holds no block for that ID); Put moves it by the drag's distance (from -> to, the world's units) and, when the drag turned it, turns it to that heading for the
+// kinds the game turns by the heading (an alien, a xenoborg, a sentry gun; any other keeps its turn); End puts the kept place and turn back (putBack) or leaves the block as it is.
+bool LevelView_BadGuyLiveBegin(const uint8_t *id);
+void LevelView_BadGuyLivePut(const int32_t from[3], const int32_t to[3], bool turned, int32_t heading);
+void LevelView_BadGuyLiveEnd(bool putBack);
 // The flying copy's display block, for a pick that leaves it out (PickGame_AtClickLeavingOut); null when nothing flies
 void const *LevelView_FlyCopyBlock();
 // The REAL display block of the object whose copy flies (not drawn while it flies, but still on the frame's on-screen list), for a pick that leaves both out; null when nothing
@@ -432,6 +446,28 @@ void LevelView_OrbitOf(const int32_t blockPlace[3], const int32_t blockMatrix[9]
 // chosen ones move, by the game's own gravity, collisions and relocation.
 // Gravity on: every placed inanimate object of type 1 (furniture), 2 (weapon), 3 (ammo), 4 (health), 5 (armour) or 15 (field charge) (inteng's FUN_004e3e30 by the object's +0x44) is chosen:
 // its GravityOn set, its IsStatic cleared; off: both put back, the objects left where the engine took them. False when no level is open or the game has no player block to run with.
+// PLAY THE BREAK (Shape Mode, step 3; the proof's brief of 2026-12-18, section 6; the game's own code, no physics of ours: this level view's old rule, THE ENGINE'S OWN DYNAMICS above). The object with this 8-byte ID is
+// destroyed the way the game destroys it: CauseDamageToObject with certain death, so its explosion flags ask for the explosion timer, the explosion and its damage, then MakeFragments' pieces,
+// the object's strategy block destroyed after. Each frame LevelView_BreakStep runs the behaviours of the parent and of every block made since (the pieces' OneShotBehaveFun, the explosion's),
+// removes the blocks flagged to go, and runs the engine's dynamics on those only (the rest of the level is held still, as Gravity does). The game state is changed (the object, and what the
+// explosion hurt, are gone from it): the caller loads the view again (ShowTheWorkingBytes) after LevelView_BreakStop, so the level is as it was.
+// BreakStart: false, with *why in plain words, when the game would do nothing (no dynamics, no block for the object, no pieces, no room for them, ...). seed starts the game's random numbers
+// (FastRandom_StartFrom), so the same seed throws the same pieces.
+bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why);
+// What the game does with the object that Play cannot show alone, in words, from the last BreakStart that began: for a TRACK OBJECT (a plain one, strategy 72, is never destroyed: BreakStart refuses it with
+// that reason; a destroyable one, strategy 80, breaks by its integrity, 1 to 20, and 0 or less dies at the first hit): its integrity, the destruct target the game would tell as it breaks (named, with its kind
+// and the request) and that Play does NOT tell it, and where its track puts it (Play breaks it where the level starts it, at the start of its track). Empty for an inanimate object
+std::string LevelView_BreakNotes();
+// One frame of it (frameTime: the game's, 65536 = a second). True while it goes on. *words says what the frame saw (pieces in the air, the explosion, why it ended)
+bool LevelView_BreakStep(int frameTime, std::string *words);
+bool LevelView_BreakOn();
+// While a break plays, once a frame INSIDE the frame's drawing: the game's own particle pass (HandleParticleSystem), which moves and draws the explosion the game's break makes
+// (MakeVolumetricExplosionAt: its own list, not strategy blocks) and the particles; the editor runs none of the game's HUD, so without this the explosion is made and never seen
+void LevelView_BreakDrawEffects();
+void LevelView_BreakStop();
+// What the view holds: display blocks and strategy blocks in play, and the most the game's MakeFragments allows before it makes nothing (maxobjects - 5, maxstblocks - 5)
+void LevelView_BlockCounts(int *blocks, int *strategyBlocks, int *mostBlocks, int *mostStrategyBlocks);
+
 bool LevelView_SetGravity(bool on);
 // One frame of it (Object Placement's frame, while Gravity is on)
 void LevelView_GravityStep();

@@ -7382,6 +7382,21 @@ static bool TextureAnimTyped(int ask, std::string const &typed)
 
 	bool const yes = typed == "y" || typed == "Y" || typed == "yes" || typed == "YES" || typed == "Yes";
 
+	// THE POLYGONS A DESTROY TOOK OUT of their animation, by the object each shape was reached through (as Select selected them). After the level has taken the change they are
+	// deselected and the status says what was destroyed. NAMED, ours (2026-12-17, AVP_OpenInteng #73, reported as "Destroy didn't remove"): inteng's FUN_00540100 leaves the
+	// selection as it is, so the polygons Select had lit stayed yellow and the status read "no animation is current" whether Destroy had worked or done nothing; ours lets the
+	// yellow go, so the screen shows the animation is gone. The pictures they show are kept, as inteng keeps them.
+	struct DestroyedPolygon
+	{
+		uint8_t id[8];
+		bool isModule;
+		int32_t moduleIndex;
+		int32_t polygon;
+	};
+
+	std::vector<DestroyedPolygon> destroyed;
+	int32_t const destroyedGroup = animGroup;
+
 	if (ask >= 7)
 	{
 		if (!yes)
@@ -7392,7 +7407,17 @@ static bool TextureAnimTyped(int ask, std::string const &typed)
 
 		if (ask == 7)   // destroy the animation (FUN_00540100)
 		{
-			everyMember([&](AnimShapeState &, model::AnimPolygon &polygon) { polygon.group = -2; });
+			everyMember([&](AnimShapeState &shape, model::AnimPolygon &polygon)
+			{
+				DestroyedPolygon one;
+
+				memcpy(one.id, shape.id, sizeof(one.id));
+				one.isModule = shape.isModule;
+				one.moduleIndex = shape.moduleIndex;
+				one.polygon = polygon.polygon;
+				destroyed.push_back(one);
+				polygon.group = -2;
+			});
 
 			for (AnimShapeState &shape : shapes)
 			{
@@ -7574,11 +7599,26 @@ static bool TextureAnimTyped(int ask, std::string const &typed)
 		AnimShow(open, &shapes);
 	}
 
-	if (AnimCommit(open, &shapes))
+	if (!AnimCommit(open, &shapes))
 	{
-		AnimSay(&shapes, ask == 10 ? textureWords : "");
+		return true;
 	}
 
+	if (destroyed.empty())
+	{
+		AnimSay(&shapes, ask == 10 ? textureWords : "");
+		return true;
+	}
+
+	for (DestroyedPolygon const &one : destroyed)
+	{
+		TextureSelectPolygon(one.id, one.isModule, one.moduleIndex, one.polygon, false);
+	}
+
+	ShowTheTexturePolygons();
+	textureWords = "Anim: animation " + std::to_string(destroyedGroup) + " destroyed: its " + std::to_string(destroyed.size()) + " polygon" + (destroyed.size() == 1 ? " keeps" : "s keep") +
+		" the picture shown now and " + (destroyed.size() == 1 ? "is" : "are") + " deselected; no animation is current";
+	statusWords = textureWords.c_str();
 	return true;
 }
 

@@ -1,7 +1,7 @@
 // ai_modules_edit.h: the AI modules of Waypoint mode: Add Module (command 0x1a, FUN_00589310) and Remove Module (command 0x1b, FUN_00589570) on the open level. Written 2026-11-15 by
 // Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Facts: AvP-docs\engine\inteng\drake-waypoint-facts.md.
 //
-// THE DATA (avpx/3dc/win95/chunk_waypoint.cpp): an AI module is a MASTER module (an AIMODMAS chunk in its MODULEDT, no data) and its SLAVES (an AIMODSLA chunk in theirs, the master's
+// THE DATA (avpx/avpx/engine/files/chunk_waypoint.cpp): an AI module is a MASTER module (an AIMODMAS chunk in its MODULEDT, no data) and its SLAVES (an AIMODSLA chunk in theirs, the master's
 // object number). The master's list of modules is made from the slaves when the level is read. The game's loader refuses a slave that names a module that is not a master or that is a
 // slave itself. The waypoints of an AI module are the WAYPOINT chunk of its master.
 //

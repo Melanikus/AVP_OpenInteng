@@ -42,11 +42,11 @@ const outPath = insideTree(outGiven, 'The edge folder');
 
 // The game's network files: the ones the editor doesn't compile, whose functions get loud stand-ins.
 const networkFiles = [
-	'3dc/avp/win95/pldnet.cpp', '3dc/networking.cpp', '3dc/net_close.cpp', '3dc/relay_list.cpp', '3dc/relay_list_text.cpp',
-	'3dc/relay_auto.cpp', '3dc/net_host.cpp', '3dc/net_crypto_cng.cpp', '3dc/servers_yes_store.cpp', '3dc/net_handshake_a.cpp',
-	'3dc/servers_cfg.cpp', '3dc/servers_cfg_file.cpp', '3dc/servers_trust.cpp', '3dc/net_server_key.cpp', '3dc/net_pq_native.cpp',
-	'3dc/pq_key_exchange.cpp', '3dc/pq_signature_check.cpp', '3dc/avp/win95/frontend/online_screens_page.cpp',
-	'3dc/avp/win95/frontend/online_page.cpp', '3dc/avp/win95/frontend/server_yes_page.cpp', '3dc/avp/win95/winmain.cpp'];
+	'avpx/engine/network/pldnet.cpp', 'avpx/engine/network/networking.cpp', 'avpx/engine/network/net_close.cpp', 'avpx/engine/network/relay_list.cpp', 'avpx/engine/network/relay_list_text.cpp',
+	'avpx/engine/network/relay_auto.cpp', 'avpx/engine/network/net_host.cpp', 'avpx/platform/windows/net_crypto_cng.cpp', 'avpx/engine/network/servers_yes_store.cpp', 'avpx/engine/network/net_handshake_a.cpp',
+	'avpx/engine/network/servers_cfg.cpp', 'avpx/engine/network/servers_cfg_file.cpp', 'avpx/engine/network/servers_trust.cpp', 'avpx/platform/windows/net_server_key.cpp', 'avpx/engine/network/net_pq_native.cpp',
+	'avpx/engine/network/pq_key_exchange.cpp', 'avpx/engine/network/pq_signature_check.cpp', 'avpx/game/menus/online_screens_page.cpp',
+	'avpx/game/menus/online_page.cpp', 'avpx/game/menus/server_yes_page.cpp', 'avpx/game/main/winmain.cpp'];
 
 // 1. The missing names, from the log. A C++ name's line gives its signature in quotes, then its decorated name in brackets.
 const missing = new Map();
@@ -112,7 +112,7 @@ const walk = dir => {
 		else if (/\.(h|hpp)$/i.test(entry.name)) headers.push(full);
 	}
 };
-walk(path.join(avpxDir, '3dc'));
+walk(path.join(avpxDir, 'avpx'));
 const headerText = headers.map(h => [h, fs.readFileSync(h, 'latin1')]);
 const declaredIn = new Set();
 const undeclared = [];
@@ -210,8 +210,8 @@ if (written !== functions.length) {
 //    names it (not "extern") up to its closing ";" outside any braces. Hudson's data comes from Hudson's own files the same way: its first
 //    values are what "Hudson asleep" means. One file per source file, with that file's own includes (net_version_check.h left out, as
 //    above).
-const dataFiles = networkFiles.concat(fs.readdirSync(path.join(avpxDir, '3dc/avp'))
-	.filter(f => /^hudson.*\.cpp$/.test(f)).map(f => '3dc/avp/' + f));
+const dataFiles = networkFiles.concat(fs.readdirSync(path.join(avpxDir, 'avpx/testing/hudson'))
+	.filter(f => /^hudson.*\.cpp$/.test(f)).map(f => 'avpx/testing/hudson/' + f));
 const dataNames = [];
 for (const [decorated, signature] of missing) {
 	if (!/^\?[A-Za-z_][A-Za-z0-9_]*@@[23]/.test(decorated)) continue;
@@ -303,14 +303,14 @@ function closingBrace(blanked, open) {
 //    a false HudsonRunIsOn makes the whole condition true, whatever follows. Each answer keeps the real definition's own first lines,
 //    under that file's own includes, with the real line it came from copied above it for the reader. tests/edge_asleep_test.cpp checks
 //    every answer against the real function by hand, apart from this script.
-const hudsonFiles = fs.readdirSync(path.join(avpxDir, '3dc/avp')).filter(f => /^hudson.*\.cpp$/.test(f)).map(f => '3dc/avp/' + f);
+const hudsonFiles = fs.readdirSync(path.join(avpxDir, 'avpx/testing/hudson')).filter(f => /^hudson.*\.cpp$/.test(f)).map(f => 'avpx/testing/hudson/' + f);
 const hudsonSource = new Map(hudsonFiles.map(rel => [rel, fs.readFileSync(path.join(avpxDir, rel), 'latin1').split(/\r?\n/)]));
 
 // THE OFF-FLAGS (Frost 2026-11-21, for AvPx's SAY marks, whose watch-only hooks start "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)").
 // An off-flag is a switch that is false in the editor, always. HudsonRunIsOn is one: the editor's is the game's own first value, false
 // (step 6). A second switch is one only when nothing the editor compiles could ever see it, let alone set it:
 //   - one of Hudson's files defines it as  bool NAME = false;  alone on its line, at the start of the line;
-//   - and no other file names it at all: no file of the game's 3dc folder but Hudson's own (3dc/avp/hudson*.cpp and .h), and no file of
+//   - and no other file names it at all: no file of the game's avpx folder but Hudson's own (avpx/testing/hudson/hudson*.cpp and .h), and no file of
 //     the editor's own code (the folder above the edge's parent, src/, apart from the edge itself, which this script writes).
 // The editor compiles none of Hudson's files, so such a switch stays at its first value, false, and the editor never even holds it: a
 // hook's asleep answer is what the real hook does with it false. A "//" comment doesn't count as naming it. A "/* */" one does, which
@@ -326,7 +326,7 @@ const offFlagNamedElsewhere = new Map(); // a Hudson switch that starts false bu
 		}
 	}
 	if (startsFalse.size) {
-		const isHudsons = full => /^3dc\/avp\/hudson[^/]*\.(cpp|h)$/.test(path.relative(avpxDir, full).split(path.sep).join('/'));
+		const isHudsons = full => /^avpx\/testing\/hudson\/hudson[^/]*\.(cpp|h)$/.test(path.relative(avpxDir, full).split(path.sep).join('/'));
 		const sources = [];
 		const visit = (dir, leaveOut) => {
 			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -336,8 +336,8 @@ const offFlagNamedElsewhere = new Map(); // a Hudson switch that starts false bu
 				else if (/\.(c|cpp|h|hpp)$/i.test(entry.name) && !isHudsons(full)) sources.push(full);
 			}
 		};
-		// the game's 3dc folder, then the editor's code without the edge (and without avpx, so the game isn't read twice)
-		visit(path.join(avpxDir, '3dc'), []);
+		// the game's avpx folder, then the editor's code without the edge (and without avpx, so the game isn't read twice)
+		visit(path.join(avpxDir, 'avpx'), []);
 		visit(path.resolve(outPath, '..', '..'), [path.resolve(avpxDir), path.resolve(outPath)]);
 		const named = new RegExp('\\b(' + [...startsFalse].join('|') + ')\\b', 'g');
 		for (const file of sources) {

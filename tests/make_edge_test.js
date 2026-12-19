@@ -23,11 +23,11 @@ const { spawnSync } = require('child_process');
 
 const script = path.join(__dirname, '..', 'tools', 'make-edge.js');
 const networkFiles = [
-	'3dc/avp/win95/pldnet.cpp', '3dc/networking.cpp', '3dc/net_close.cpp', '3dc/relay_list.cpp', '3dc/relay_list_text.cpp',
-	'3dc/relay_auto.cpp', '3dc/net_host.cpp', '3dc/net_crypto_cng.cpp', '3dc/net_identity_store.cpp', '3dc/net_handshake_a.cpp',
-	'3dc/servers_cfg.cpp', '3dc/servers_cfg_file.cpp', '3dc/servers_trust.cpp', '3dc/net_server_key.cpp', '3dc/net_pq_native.cpp',
-	'3dc/pq_key_exchange.cpp', '3dc/pq_signature_check.cpp', '3dc/avp/win95/frontend/online_screens_page.cpp',
-	'3dc/avp/win95/frontend/online_page.cpp', '3dc/avp/win95/frontend/server_yes_page.cpp', '3dc/avp/win95/winmain.cpp'];
+	'avpx/engine/network/pldnet.cpp', 'avpx/engine/network/networking.cpp', 'avpx/engine/network/net_close.cpp', 'avpx/engine/network/relay_list.cpp', 'avpx/engine/network/relay_list_text.cpp',
+	'avpx/engine/network/relay_auto.cpp', 'avpx/engine/network/net_host.cpp', 'avpx/platform/windows/net_crypto_cng.cpp', 'avpx/engine/network/net_handshake_a.cpp',
+	'avpx/engine/network/servers_cfg.cpp', 'avpx/engine/network/servers_cfg_file.cpp', 'avpx/engine/network/servers_trust.cpp', 'avpx/platform/windows/net_server_key.cpp', 'avpx/engine/network/net_pq_native.cpp',
+	'avpx/engine/network/pq_key_exchange.cpp', 'avpx/engine/network/pq_signature_check.cpp', 'avpx/game/menus/online_screens_page.cpp',
+	'avpx/game/menus/online_page.cpp', 'avpx/game/menus/server_yes_page.cpp', 'avpx/game/main/winmain.cpp'];
 
 let failed = 0;
 function check(good, what) {
@@ -37,18 +37,18 @@ function check(good, what) {
 
 // One made-up game with one Hudson hook, run through the script. Gives back its answer, what it said, and the files it wrote. given, when
 // there, is the script's three paths instead of the made-up game's own. files, when there, are more files of the made-up game, each path
-// from its root (as "avpx/3dc/avp/console.cpp" or "host/ui.cpp") with its text.
+// from its root (as "avpx/avpx/game/main/console.cpp" or "host/ui.cpp") with its text.
 function run(hookSource, hookSignature, hookDecorated, given, files) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'make-edge-test-'));
 	try {
 		const avpx = path.join(root, 'avpx');
 		for (const rel of networkFiles) {
 			fs.mkdirSync(path.dirname(path.join(avpx, rel)), { recursive: true });
-			fs.writeFileSync(path.join(avpx, rel), rel === '3dc/networking.cpp' ? 'void Net_Something()\n{\n}\n' : '');
+			fs.writeFileSync(path.join(avpx, rel), rel === 'avpx/engine/network/networking.cpp' ? 'void Net_Something()\n{\n}\n' : '');
 		}
-		fs.mkdirSync(path.join(avpx, '3dc', 'avp'), { recursive: true });
-		fs.writeFileSync(path.join(avpx, '3dc', 'avp', 'hudson.cpp'), 'bool HudsonRunIsOn = false;\n\n' + hookSource + '\n');
-		fs.writeFileSync(path.join(avpx, '3dc', 'avp', 'hudson.h'), 'void Net_Something();\n');
+		fs.mkdirSync(path.join(avpx, 'avpx', 'testing', 'hudson'), { recursive: true });
+		fs.writeFileSync(path.join(avpx, 'avpx', 'testing', 'hudson', 'hudson.cpp'), 'bool HudsonRunIsOn = false;\n\n' + hookSource + '\n');
+		fs.writeFileSync(path.join(avpx, 'avpx', 'testing', 'hudson', 'hudson.h'), 'void Net_Something();\n');
 		const host = path.join(root, 'host');
 		fs.mkdirSync(path.join(host, 'edge'), { recursive: true });
 		fs.writeFileSync(path.join(host, 'edge_media.cpp'), '// nothing is left for this file in a made-up game\n');
@@ -154,13 +154,13 @@ const flagRefused = [
 	},
 	{
 		what: 'another game file sets the second switch', name: 'Hudson_BothOff', hook: bothOffHook,
-		files: { 'avpx/3dc/avp/console.cpp': 'void TurnTheMarksOn()\n{\n\tSayMarksAreOn = true;\n}\n' },
-		says: 'SayMarksAreOn is no off-flag: avpx/3dc/avp/console.cpp:3 names it',
+		files: { 'avpx/avpx/game/main/console.cpp': 'void TurnTheMarksOn()\n{\n\tSayMarksAreOn = true;\n}\n' },
+		says: 'SayMarksAreOn is no off-flag: avpx/avpx/game/main/console.cpp:3 names it',
 	},
 	{
 		what: 'a game header names the second switch', name: 'Hudson_BothOff', hook: bothOffHook,
-		files: { 'avpx/3dc/avp/console.h': 'extern bool SayMarksAreOn;\n' },
-		says: 'SayMarksAreOn is no off-flag: avpx/3dc/avp/console.h:1 names it',
+		files: { 'avpx/avpx/game/main/console.h': 'extern bool SayMarksAreOn;\n' },
+		says: 'SayMarksAreOn is no off-flag: avpx/avpx/game/main/console.h:1 names it',
 	},
 	{
 		what: 'a file of the editor\'s own names the second switch', name: 'Hudson_BothOff', hook: bothOffHook,

@@ -244,6 +244,7 @@ extern bool strategyEditFan;
 
 // made in strategy_screen.cpp
 void StrategyViewEnd();
+void StrategyRecordsChanged();   // the set of the level's records changed (a strategy given or taken away, the object list read again): the next question about targets lists them again
 
 // made in editor_main.cpp
 extern uint8_t strategyEditId[8];
@@ -669,6 +670,9 @@ extern std::wstring levelSourcePath;
 void DeleteLinksFrame();
 bool DeleteLinksRunning();
 void ShowTheWorkingBytes();
+void LevelMark_Keep(bool *wasChanged, unsigned *savedAt);               // the level's "changed since save" mark, kept before a Shape Mode trial (editor_main.cpp)
+void LevelMark_FollowAfterPutBack(bool wasChanged, unsigned savedAt);    // ... and followed again after the trial is put back, when nothing was changed or saved since
+void ShowTheWorkingBytesAgain();   // the same, made even when the level was not edited since the view loaded it (Shape Mode's Play gives the game's own state back this way)
 // made in editor_main.cpp: every sound the editor holds let go BEFORE the game's level goes: CloseTheLevel, and ShowTheWorkingBytes before the view reloads
 void LetGoOfTheLevelsSounds();
 void PutTheNewObjectInPlay();   // OP-26c: a new object is in the game's view at once (ShowTheWorkingBytes, not while a live copy flies or a ghost shows)

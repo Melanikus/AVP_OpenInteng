@@ -1,6 +1,6 @@
 // star_air.h (written 2026-12-08 for AVP_OpenInteng): A PLANET'S OR A MOON'S AIR, set in Sky Map's settings form for a
 // body (the star editing's form, star_edit.cpp EditSettings: this file's section sits between its numbers and Ok). AVPXSYST layout 3 (avpx
-// 3dc/star_system.h, Body::airKind and airTint) carries it; the game's sky takes the air of the body the map stands on (avpx sun_light.h,
+// avpx/game/weather-water/star_system.h, Body::airKind and airTint) carries it; the game's sky takes the air of the body the map stands on (avpx sun_light.h,
 // SunSums::AirOfTheHome), and Sky Map's ball draws its rim (avpx editorBall.psh, A RIM OF AIR). AVP_OpenInteng's own code: see License.txt.
 //
 // THE CHOICE: the air combo's item i is air kind i: 0 "VACUUM", no air (the body's ball wears none, avpx sun_light.h BodyWears). Named so

@@ -1,4 +1,4 @@
-// The test of how a level's morph frames are written: the FRMMORPH chunk, Shape_Morphing_Frame_Data_Chunk in avpx/3dc/win95/chunk_shape.cpp. Written 2026-11-17 by Melanikus (Bishop)
+// The test of how a level's morph frames are written: the FRMMORPH chunk, Shape_Morphing_Frame_Data_Chunk in avpx/avpx/engine/files/chunk_shape.cpp. Written 2026-11-17 by Melanikus (Bishop)
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS. A FRMMORPH chunk holds three numbers (flags, speed, the count of frames) and then a list of three numbers for each frame. Before a save, prepare_for_output makes that list

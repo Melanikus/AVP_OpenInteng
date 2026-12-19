@@ -972,6 +972,7 @@ static void BadGuyWindowShow()
 		if (open->Generation() != generation)
 		{
 			LoadTheObjectListAgain();
+			PutTheNewObjectInPlay();   // OI #172: its model is the game's, made by the view's load of the working bytes: the type it was just given shows now, not at the next screen change
 		}
 	});
 }
@@ -1363,6 +1364,8 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 	}
 
 	unsigned const generation = open->Generation();
+	// a bad guy made or taken away (OI #172): its model is the game's own, made by the view's load of the working bytes, so the view loads them at once (below), as for a new placed object
+	bool const badGuyChanged = command == 0x35 || (command == 0x16 && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::BadGuy);
 	host::SpecialStep const step = host::SpecialMode_Command(open, &specialMode, command);
 
 	if (step.passOn)
@@ -1436,6 +1439,11 @@ void SpecialRunCommand(int32_t command, bool soundsScreen)
 	if (open->Generation() != generation)
 	{
 		LoadTheObjectListAgain();
+
+		if (badGuyChanged)
+		{
+			PutTheNewObjectInPlay();
+		}
 	}
 }
 

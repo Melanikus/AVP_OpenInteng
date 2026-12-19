@@ -115,7 +115,7 @@ namespace host
 	// both use it, so a conflict is named the same whichever of them meets it.
 	std::string ShapeExtract_ConflictName(std::string const &plain, std::string const &levelName, int n);
 
-	// The SHA-256 of some bytes as 64 small hex letters (avpx 3dc/sha256_stream.h, the loader's own)
+	// The SHA-256 of some bytes as 64 small hex letters (avpx avpx/engine/files/sha256_stream.h, the loader's own)
 	std::string ShapeExtract_Sha256(std::vector<char> const &bytes);
 
 	// WHAT EACH SHAPE IS (wishlist 9, "auto kinds"; the owner: "tell Open Inteng 'this is a healthpack'"): what the GAME makes of every object a level

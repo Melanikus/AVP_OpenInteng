@@ -387,6 +387,7 @@ void StrategyViewEnd()
 	strategyFormOnRequest = false;
 	strategyPickField.clear();
 	strategyViewPickWords.clear();
+	StrategyRecordsChanged();   // the records listed for this view are let go
 	statusWords = "Strategy Data";
 }
 
@@ -415,6 +416,8 @@ static void SayKeyRefused(char const *why)
 	}
 }
 
+static void StrategyWarnNow();   // what the Save would drop from the strategy in the view, said after a write (below, where the pick ends)
+
 // a Multiple Target Switch's targets written back (StrategyView_MultiWith: the count and the list, the links / pad / flags after them kept); the view draws them again
 static bool MultiWrite(uint8_t const *subject, std::vector<uint8_t> const &payload, std::vector<host::MultiTarget> const &targets)
 {
@@ -428,7 +431,14 @@ static bool MultiWrite(uint8_t const *subject, std::vector<uint8_t> const &paylo
 	}
 
 	// Drake's WriteStrategyBytes: a placed object or module through SetStrategyBytes, a VIRTUAL object (most Multi Switches: Temple's exitmultiswitch, Stat101's trigtospidgen) through its VIOBJECT
-	return WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;
+	bool const done = WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;
+
+	if (done)
+	{
+		StrategyWarnNow();
+	}
+
+	return done;
 }
 
 // S-K61-3: FUN_005282d0 0x528306 -> FUN_0052e000 (dump-full-3, read 11-17): when the level saved is the one open (DAT_0060801c), every record's strategy (DAT_00914954[i] +0x14, its +0x30) goes
@@ -989,6 +999,40 @@ static bool StrategyViewIsADialog(int32_t kind, uint8_t const *id, std::vector<u
 
 // THE OWNER'S ADDITION (11-18, through Bishop: the editor reads the user's FMVs): what the game makes of a Message strategy's number as an FMV, on the status line. Strategy n plays
 // FMVs\message<n>.smk from the data folder (FMV-T-3, FMV-T-5 of reassess/fmv-trace-dietrich.md); fmv_files.h reads the file's header as hostile input and says what it is
+// The words a pick said about its target when the Save would not keep it ("MAIN03 has no strategy, so Save will not keep it as a target"): the Edit Strategy hint says them in its place
+// until the next pick or until the view is opened again (added 2026-12-18 for AVP_OpenInteng: the Save drops such a target and said nothing)
+static std::string strategyWarnWords;
+namespace
+{
+	// One thing the Save would drop, told by WHAT IT POINTS AT and never by its words: two different dead targets can have the same words (a target no record has is only "a target that is no longer in the
+	// level"), and the second one must still be said when the first was already so as the view opened. (Changed 2026-12-19, the review of OI #175: they were compared by their words.)
+	struct StrategyProblem
+	{
+		enum Kind { kDeadTarget, kEmptyEffect, kNothingToAimAt };
+
+		Kind kind = kDeadTarget;
+		std::array<uint8_t, 8> id = {};   // kDeadTarget: the target the Save would not keep
+		int32_t point = 0;                // kEmptyEffect: the track point whose effect has no target
+		char const *whose = "";           // kNothingToAimAt: "event target" or "death target"
+
+		std::string Key() const
+		{
+			if (kind == kDeadTarget)
+			{
+				return "T" + std::string((char const *)id.data(), 8);
+			}
+
+			return kind == kEmptyEffect ? "E" + std::to_string((long long)point) : std::string("N");
+		}
+	};
+}
+
+static std::set<std::string> strategyProblemsAtOpen;   // the keys of what the Save would already have dropped when the view opened: not said again, it was not this edit's
+static std::unique_ptr<host::StrategyTargetsKept> strategyTargets;   // the level's records, listed ONCE for the view (it costs about the objects squared): let go when the set of records changes
+static uint64_t strategyTargetsGeneration = 0;   // the level it was listed from
+static int strategyWarnHeld = 0;   // above 0: StrategyWarnNow waits (a pick writes in several steps and says its warning once, at its end)
+static std::vector<StrategyProblem> StrategyProblems();
+static void StrategyWarnNow();
 static std::string messageFmvWords;   // the last words SayMessageFmv said (the Edit Strategy press shows them in place of its own for a Message's view)
 
 static void SayMessageFmv(int32_t number)
@@ -1045,6 +1089,14 @@ bool StrategyViewOpen()
 		strategyViewLinks = host::StrategyView_SwitchLinks(kind, id, records);
 	}
 
+	StrategyRecordsChanged();   // the records are listed again for this view, once (the question below)
+	strategyProblemsAtOpen.clear();
+
+	for (StrategyProblem const &one : StrategyProblems())
+	{
+		strategyProblemsAtOpen.insert(one.Key());   // what the Save would already drop: not said again by the edits that follow. Only what it points at is kept: nothing is worded here
+	}
+
 	// what the kind's method writes before it draws (a door's times of 0, a door that is neither kind)
 	std::vector<host::StrategyViewFix> fixes;
 
@@ -1059,6 +1111,7 @@ bool StrategyViewOpen()
 	int32_t messageNumber = 0;
 
 	messageFmvWords.clear();
+	strategyWarnWords.clear();
 
 	if (kind == 73 && host::StrategyView_FieldNumber(73, payload, "message_string", &messageNumber))
 	{
@@ -1093,7 +1146,10 @@ static void StrategyViewApplyBody(uint8_t const *id, int32_t kind, char const *f
 
 		refused = std::string("Edit Strategy: the strategy would not take it") + (why ? std::string(" (") + why + ")" : std::string());   // (ours: inteng says nothing)
 		statusWords.Say(refused.c_str(), StatusSayer::StrategyView);   // the view draws it (the owner's call 11-19)
+		return;
 	}
+
+	StrategyWarnNow();
 }
 
 static void StrategyViewApply(uint8_t const *id, int32_t kind, char const *field, double number)
@@ -1310,7 +1366,14 @@ static bool StrategyFieldSetObject(uint8_t const *id, int32_t kind, char const *
 	edit.what = host::EditWhat::Object;
 	memcpy(&edit.first, put, 4);
 	memcpy(&edit.second, put + 4, 4);
-	return host::ApplyStrategyEdit(LevelObjects_Level(), id, kind, edit, &store, &why, &lookup) == host::EditAnswer::Applied;
+	bool const done = host::ApplyStrategyEdit(LevelObjects_Level(), id, kind, edit, &store, &why, &lookup) == host::EditAnswer::Applied;
+
+	if (done)
+	{
+		StrategyWarnNow();
+	}
+
+	return done;
 }
 
 // A strategy's whole bytes written. SetStrategyBytes reaches placed objects and modules; an ID none of them has is a virtual object's (every stock Mission Objective, S-K70-7 / -8, and the
@@ -2307,7 +2370,14 @@ static bool TrackWrite(uint8_t const *subject, std::vector<uint8_t> const &paylo
 		return host::PlacedHierarchyStrategy_Put(LevelObjects_OpenForEdit(), subject, bytes.data(), bytes.size()) == host::PlacedHierarchyStrategyResult::Done;
 	}
 
-	return WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;   // a placed object, or a virtual object (S-K70-7)
+	bool const done = WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;   // a placed object, or a virtual object (S-K70-7)
+
+	if (done)
+	{
+		StrategyWarnNow();
+	}
+
+	return done;
 }
 
 // a Track Object's (72 / 80) or a Hierarchy Object's (76) effects: the same list in the file (point effects; 76's "point" is the flag number, strategy_fields.cpp TrackFields)
@@ -2956,9 +3026,254 @@ void TrackPageBack()
 	}
 }
 
+// WHAT THE SAVE WOULD DROP FROM THE STRATEGY IN THE VIEW, in words (added 2026-12-18 for AVP_OpenInteng). Strategy Data's Save is inteng's own (the repair pass, strategy_repair.h): it clears a
+// target no record answers to (a placed object or module with no strategy and no morph shape is one), deletes a track point's effect that has no target, and turns a request off when there is
+// nothing to send it to. Before, an edit that led to any of those was kept in the view and dropped by the Save with nothing said. Each is said here as the edit is made (the edit is not refused,
+// and the Save stays inteng's): the strategy in the view is looked at after each write.
+// WHAT IT COSTS (changed 2026-12-19, the review of OI #175): listing the level's records costs about the objects squared, so they are listed ONCE for a view and asked as often as an edit needs, and
+// listed again only when the set of records changes (StrategyRecordsChanged); a pick says its warning once, at its end; and only the FIRST new thing is worded (a name is one search of the level), so
+// a file with thousands of dead targets costs one search, not one for each.
+static host::StrategyTargetsKept const *StrategyTargetsNow(OpenLevelFile *open)
+{
+	if (!strategyTargets || strategyTargetsGeneration != LevelObjects_Generation())
+	{
+		strategyTargets.reset(new host::StrategyTargetsKept(open));
+		strategyTargetsGeneration = LevelObjects_Generation();
+	}
+
+	return strategyTargets.get();
+}
+
+void StrategyRecordsChanged()
+{
+	strategyTargets.reset();
+}
+
+// Everything the Save would drop from the strategy in the view, in the order found (the dead targets, then the effects with no target, then a request with nothing to aim at). Nothing is worded here.
+static std::vector<StrategyProblem> StrategyProblems()
+{
+	std::vector<StrategyProblem> said;
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	int32_t kind = 0;
+	std::vector<uint8_t> payload;
+
+	if (!strategyEditFan || !open || !LevelObjects_Level() || !StrategyOfObject(strategyEditId, &kind, &payload))
+	{
+		return said;
+	}
+
+	std::vector<std::array<uint8_t, 8>> aimed;   // every target the strategy holds, the null ID left out
+	std::vector<StrategyProblem> emptyEffects;
+	StrategyProblem nothingToAimAt;
+	bool nothingToAim = false;
+	auto const isNull = [](std::array<uint8_t, 8> const &id)
+	{
+		for (uint8_t const byte : id)
+		{
+			if (byte != 0)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	};
+	char const *idField = nullptr, *requestField = nullptr, *whose = nullptr;
+
+	if (kind == 52 || kind == 61)
+	{
+		idField = "Target";
+	}
+	else if (kind == 62)
+	{
+		idField = "targetID";
+		requestField = "target_request";
+		whose = "event target";
+	}
+	else if (kind == 69)
+	{
+		idField = "DeathTarget";
+		requestField = "request";
+		whose = "death target";
+	}
+	else if (kind == 80)
+	{
+		idField = "targetID";   // the destruct target; the effects are below
+	}
+
+	if (idField)
+	{
+		std::array<uint8_t, 8> id = {};
+		uint8_t raw[8] = { 0 };
+
+		host::StrategyView_FieldObject(kind, payload, idField, raw);
+		memcpy(id.data(), raw, 8);
+
+		if (!isNull(id))
+		{
+			aimed.push_back(id);
+		}
+		else if (requestField)
+		{
+			int32_t request = 0;
+
+			host::StrategyView_FieldNumber(kind, payload, requestField, &request);
+
+			if (request != 0)
+			{
+				nothingToAimAt.kind = StrategyProblem::kNothingToAimAt;
+				nothingToAimAt.whose = whose;
+				nothingToAim = true;
+			}
+		}
+	}
+
+	std::vector<host::MultiTarget> list;
+
+	if ((kind == 66 || kind == 68) && host::StrategyView_MultiTargets(payload, &list))
+	{
+		for (host::MultiTarget const &one : list)
+		{
+			if (!isNull(one.id))
+			{
+				aimed.push_back(one.id);
+			}
+		}
+	}
+
+	std::vector<host::TrackEffect> effects;
+
+	if ((kind == 72 || kind == 76 || kind == 80) && host::StrategyView_TrackEffects(payload, &effects))
+	{
+		for (host::TrackEffect const &effect : effects)
+		{
+			if (effect.targets.empty())
+			{
+				StrategyProblem none;
+
+				none.kind = StrategyProblem::kEmptyEffect;
+				none.point = (int32_t)effect.point;
+				emptyEffects.push_back(none);
+			}
+
+			for (host::TrackTarget const &target : effect.targets)
+			{
+				if (!isNull(target.id))
+				{
+					aimed.push_back(target.id);
+				}
+			}
+		}
+	}
+
+	host::StrategyTargetsKept const *const targets = StrategyTargetsNow(open);
+	std::set<std::string> told;   // each dead target once, whatever the list holds
+
+	for (std::array<uint8_t, 8> const &id : aimed)
+	{
+		StrategyProblem dead;
+
+		dead.kind = StrategyProblem::kDeadTarget;
+		dead.id = id;
+
+		if (!targets->Kept(id) && told.insert(dead.Key()).second)
+		{
+			said.push_back(dead);
+		}
+	}
+
+	said.insert(said.end(), emptyEffects.begin(), emptyEffects.end());
+
+	if (nothingToAim)
+	{
+		said.push_back(nothingToAimAt);
+	}
+
+	return said;
+}
+
+// One problem in words. A dead target is named by one search of the level, so this is only called for the one thing that is said.
+static std::string StrategyProblemWords(StrategyProblem const &problem)
+{
+	if (problem.kind == StrategyProblem::kEmptyEffect)
+	{
+		return "Point " + std::to_string((long long)problem.point) + " has no target, so Save deletes that effect";
+	}
+
+	if (problem.kind == StrategyProblem::kNothingToAimAt)
+	{
+		return std::string("The ") + problem.whose + " is on, but nothing is chosen to aim at, so Save turns it off";
+	}
+
+	host::FoundObject found;
+
+	return host::ObjectEdit_Find(LevelObjects_Level(), editedLevel, HexOf(problem.id.data()).c_str(), &found) && !found.name.empty() ?
+		found.name + " has no strategy, so Save will not keep it as a target" : std::string("A target that is no longer in the level will not be kept by Save");
+}
+
+// The first of what the Save would drop that was not already so when the view opened, said in the view's status; nothing said (and nothing kept) when there is none
+static void StrategyWarnNow()
+{
+	if (strategyWarnHeld > 0)
+	{
+		return;   // inside a pick: it says its warning once, when it ends
+	}
+
+	bool const wasWarning = !strategyWarnWords.empty();
+
+	strategyWarnWords.clear();
+
+	for (StrategyProblem const &one : StrategyProblems())
+	{
+		if (strategyProblemsAtOpen.count(one.Key()) == 0)
+		{
+			strategyWarnWords = StrategyProblemWords(one);   // only this one is worded
+			break;
+		}
+	}
+
+	if (!strategyWarnWords.empty())
+	{
+		statusWords.Say(strategyWarnWords.c_str(), StatusSayer::StrategyView);
+	}
+	else if (wasWarning)
+	{
+		statusWords = "Edit Strategy: click a line to change it; Escape ends";   // the warning is gone: the view's hint is back, as when it opened
+	}
+}
+
+// While one of these lives, StrategyWarnNow waits: a pick writes in several steps, each of which would look at the strategy, and it says its warning once, when it ends (Release)
+struct StrategyWarnHold
+{
+	bool held = true;
+
+	StrategyWarnHold()
+	{
+		strategyWarnHeld++;
+	}
+
+	void Release()
+	{
+		if (held)
+		{
+			held = false;
+			strategyWarnHeld--;
+		}
+	}
+
+	~StrategyWarnHold()
+	{
+		Release();
+	}
+
+	StrategyWarnHold(StrategyWarnHold const &) = delete;
+	StrategyWarnHold &operator=(StrategyWarnHold const &) = delete;
+};
+
 // The end of an object pick (Return or the right button): the row's field takes the picked object, then what the row does more (reassess/strategy-data-kinds.md S-KC-5 and the rows named)
 void StrategyPickEnd()
 {
+	StrategyWarnHold warnHold;   // the pick's steps below each write: the warning is said once, after the last (warnHold.Release)
 	std::string const field = strategyPickField;
 	int32_t const row = strategyPickRow;
 	std::string const request = strategyPickRequest;
@@ -3081,6 +3396,8 @@ void StrategyPickEnd()
 	current.kind = host::SelectedKind::Object;
 	memcpy(current.objectId, subject, 8);
 	host::Selection_Set(current);
+	warnHold.Release();
+	StrategyWarnNow();   // the pick's own edit may have left something the Save would drop (a form's list line, which writes through no helper above, comes here too)
 
 	if (escaped)
 	{
@@ -4834,6 +5151,10 @@ void StrategyModeCommand(int32_t command)
 				{
 					statusWords.Say(messageFmvWords.c_str(), StatusSayer::StrategyView);   // drawn in the view (the owner's call 11-19)
 				}
+				else if (!strategyWarnWords.empty())
+				{
+					statusWords.Say(strategyWarnWords.c_str(), StatusSayer::StrategyView);   // a pick's warning, drawn in the view as the refusals are
+				}
 				else
 				{
 					statusWords = "Edit Strategy: click a line to change it; Escape ends";   // the hint: kept for the harness, not drawn (inteng's view draws none)
@@ -5589,7 +5910,14 @@ static bool FormListWrite(host::StrategyFormRow const &row, uint8_t const *subje
 		return host::PlacedHierarchyStrategy_Put(LevelObjects_OpenForEdit(), subject, bytes.data(), bytes.size()) == host::PlacedHierarchyStrategyResult::Done;
 	}
 
-	return WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;
+	bool const done = WriteStrategyBytes(LevelObjects_OpenForEdit(), subject, bytes) == host::ObjectEditResult::Done;
+
+	if (done)
+	{
+		StrategyWarnNow();
+	}
+
+	return done;
 }
 
 // A List's entries as the record holds them now (false: the row has no reader, or the record can't be read)

@@ -1,6 +1,6 @@
 // avpx_cage.h: SET PARENT'S STORAGE CUBE, the level editor's half: in every file that leaves the editor, the objects that follow a track object (the game's
 // AVPXPRNT links, avpx_parents.h) are parked in ONE cage module far from the level, so Steam's AvP never shows them, and AvPx puts each where it belongs
-// as the level starts (avpx 3dc/avp/avpx_parent.h). Asked for on 2026-12-08 ("Storage cube"; "a little square module to hold them 'caged'"). Written
+// as the level starts (avpx avpx/game/level-objects/avpx_parent.h). Asked for on 2026-12-08 ("Storage cube"; "a little square module to hold them 'caged'"). Written
 // 2026-12-08 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY A CAGE (read at 8674a888, the community's copy of the 1999 code, the nearest to Steam's own exe, which is Rebellion's 2010 build and closed; the

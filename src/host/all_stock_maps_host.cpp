@@ -253,7 +253,7 @@ namespace
 		return std::string();
 	}
 
-	// THE GAME LOADER'S OWN LOG (avpx/3dc/level_log.h): a level that doesn't load, or loads with something refused, leaves <name>_errorlog.txt beside
+	// THE GAME LOADER'S OWN LOG (avpx/avpx/engine/files/level_log.h): a level that doesn't load, or loads with something refused, leaves <name>_errorlog.txt beside
 	// it. The batch's open made it, so the batch tidies it (Bishop 2, 2026-11-22: never left in avp_rifs): a log that wasn't there before the open is
 	// moved into the editor's own folder, logs\all-stock-maps\, under a name of its own, never over a file there. One there before keeps its bytes
 	// (PutBackOldLoaderLog: the loader writes over it).

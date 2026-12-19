@@ -3,7 +3,7 @@
 // mode's face selection). Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
-// WHAT IT IS. A shape (a REBSHAPE chunk) holds, among others, these chunks (avpx 3dc/win95/chunk_shape.cpp):
+// WHAT IT IS. A shape (a REBSHAPE chunk) holds, among others, these chunks (avpx avpx/engine/files/chunk_shape.cpp):
 //   SHPHEAD1  the header: after its 12-byte heading, flags (4), the user who locked it (16), the shape's number (4), the number of points (4),
 //             the number of polygons (4), the radius about the origin (a float, 4), the extents (six whole numbers: max x, min x, max y, min y,
 //             max z, min z), the version (4), and the names of the objects that use it (a count, then each name) (chunk_shape.cpp:1603-1650);

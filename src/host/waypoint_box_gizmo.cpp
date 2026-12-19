@@ -7,7 +7,7 @@
 
 #include "waypoint_net_check.h"
 #include "waypoint_pick.h"
-#include "waypoint_room.h"   // avpx/3dc: the stock room sum
+#include "waypoint_room.h"   // avpx/avpx: the stock room sum
 
 namespace host
 {

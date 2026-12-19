@@ -226,7 +226,7 @@ jobs:
 
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
           $visualStudio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          # THE ONE COMPILER's dumpbin (avpx/win32/msvc-pin.props), never the newest this machine has
+          # THE ONE COMPILER's dumpbin (avpx/projects/windows/msvc-pin.props), never the newest this machine has
           . ./avpx/tools/msvc-pin-version.ps1
           $msvcPin = Get-MsvcPinVersion (Join-Path $PWD 'avpx')
           $dumpbin = Get-Item -LiteralPath (Join-Path (Get-MsvcPinFolder $visualStudio $msvcPin) 'bin\Hostx64\x86\dumpbin.exe') -ErrorAction SilentlyContinue
@@ -388,7 +388,7 @@ jobs:
           # 7 MB: "7mb of texture is ok, let's do it at those sizes"): the planets' and moons' pictures and the sky's clouds, made by us, exactly as AvPx's own
           # package holds them (its package-files, each listed with its hash in its SHA256SUMS.txt, and its check-release-package.ps1 refuses a package
           # missing one the game asks for). They go in graphics\AvPx below the editor, where the editor reads them when the game's folder has none
-          # (avpx 3dc/planet_picture.h, THE SECOND FOLDER). Only these names: a .dds in graphics\AvPx\planets, and graphics\AvPx\sky\clouds.rim. AvPx's
+          # (avpx avpx/game/weather-water/planet_picture.h, THE SECOND FOLDER). Only these names: a .dds in graphics\AvPx\planets, and graphics\AvPx\sky\clouds.rim. AvPx's
           # package without them stops the step: its pin is older than its pictures.
           $pictures = @(Get-ChildItem -LiteralPath "$from\graphics\AvPx\planets" -File -ErrorAction SilentlyContinue | ForEach-Object { "graphics\AvPx\planets\$($_.Name)" } | Sort-Object)
           if ($pictures.Count -eq 0) { throw "AvPx's package has no planet pictures (graphics\AvPx\planets): avpx is pinned before they were in its package" }

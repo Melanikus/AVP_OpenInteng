@@ -1,6 +1,8 @@
 # ACCEPTANCE (red first): THE MOUSE GIZMO ON OBJECT PLACEMENT'S THINGS THAT ONLY MOVE (P2 of Hicks's plan .claude/plans/streamed-twirling-spindle.md; the owner's addition, inteng had none):
-# Invasion's sound sound1, AVP generator generator01 and bad guy badguydroponyou, each made current by Object > Find, the camera put 3 m before it. For each: arrows show and NO rings (the
-# owner's ruling: they hold no turn; a generator's heading is kept as it is); the x arrow moves it along x and the saved copy holds it so (verify_movable against the level as opened: along
+# Invasion's sound sound1, AVP generator generator01 and bad guy badguydroponyou, each made current by Object > Find, the camera put 3 m before it. For each: arrows show; the sound and
+# the generator NO rings (generator01 is not a multiplayer start, so the game doesn't read its heading: since 2026-12-18 the ring shows only where it does), the bad guy (an alien)
+# the y ring alone (since 2026-12-17, issue #171: its heading turns, acceptance-gizmo-sentry-gun-turn; until then no ring, as the plan's line 40
+# put it: "Per your note they get move only; a yaw ring for them is a later add if you want it"); the x arrow moves it along x and the saved copy holds it so (verify_movable against the level as opened: along
 # x only, its turn the identity as before); a drag given up with Esc leaves it where it was. Red on the gizmo without Object Placement's source (drake-gizmo efbeb081): no gizmo for them.
 screen Object Placement
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
@@ -65,7 +67,9 @@ wait 400
 state
 expect-field-has hierarchylines badguydroponyou
 expect-field-has gizmopoints move x
-expect-field-not-has gizmopoints turn
+expect-field-has gizmopoints turn y
+expect-field-not-has gizmopoints turn x
+expect-field-not-has gizmopoints turn z
 remember-field gizmopose
 drag-gizmo move x 60 0
 expect-status Gizmo: the bad guy moved

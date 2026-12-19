@@ -11,7 +11,7 @@
 //     object's strategy, kind 72 or 80), its name the one stored;
 //   - its parent: NONE (#430's parent none: parent index -1, its name all zeros, the place and turn the child's own in the world): no parent to find,
 //     and the child's place in the file inside the cage, the level's one AVPXCAGE module (avpx_cage.h);
-//   - ONE LEVEL ONLY, once every link is read: AvPxRules::ParentChainsWhy.
+//   - CHAINS, once every link is read (asked for on 2026-12-17: "Allow chains"): AvPxRules::ParentChainsWhy (no loop, at most kParentMostDepth links in a chain).
 // Each link is printed: its indices, names, place (the level's units, in its parent's frame) and turn (x y z w), and the game's words on it.
 //   verify_parents <level.rif> <links> [<child name>@<parent name>] ...     (a name's spaces written as _; <child>@none: a link with no parent, so a
 //                                                                              track object named none can't be asked for)

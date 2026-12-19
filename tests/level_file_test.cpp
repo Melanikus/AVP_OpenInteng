@@ -32,12 +32,12 @@
 //   that nobody wrote shows up as 0xA5 in a saved file, never as a zero by luck.
 // - That operator new can be told to refuse every block of at least a size (refuseNewFrom), as a computer out of memory refuses one.
 //   It's this test's own: nothing in the editor changes for it.
-// - The game opens files through avp_CreateFile. Here that's Windows' own CreateFile, as in the game (avpx/3dc/utilities.cpp:293-295),
+// - The game opens files through avp_CreateFile. Here that's Windows' own CreateFile, as in the game (avpx/avpx/engine/files/utilities.cpp:293-295),
 //   except that it refuses to open anything for writing, so every byte written here is written by level_file.cpp itself. It can also
 //   be told to open another file in place of the one asked for: that's how a file that changes in the middle of an open, or a new
 //   file that isn't read back as written, is made without a race.
 //
-// THE FILES IT MAKES, as the game reads them (avpx/3dc/win95/chunk.hpp and mishchnk.cpp): every chunk is an 8-byte name, then a
+// THE FILES IT MAKES, as the game reads them (avpx/avpx/engine/files/chunk.hpp and mishchnk.cpp): every chunk is an 8-byte name, then a
 // 4-byte size, lowest byte first, that counts these 12 bytes too, then what it holds. A level file is one chunk named REBINFF2 whose
 // size is the file's own. A packed level is the game's Huffman package of such a level (huffman.hpp). The kinds used here:
 // - RIFFNAME (RIF_Name_Chunk, mishchnk.cpp:763): a name, its zero byte, then 1 to 4 bytes rounding it up to a multiple of 4
@@ -1431,7 +1431,7 @@ static void TestWhatOpeningRefuses()
 		"be written back as it was read (level_file.cpp:301)" });
 
 	cases.push_back({ "too-deep.rif", Nested(70, NameBytes("ab", 0x55)), LevelOpenResult::LoaderRefused,
-		"holders 70 deep, more than the game takes (64, avpx/3dc/win95/chunk.cpp:520), are refused" });
+		"holders 70 deep, more than the game takes (64, avpx/avpx/engine/files/chunk.cpp:520), are refused" });
 
 	cases.push_back({ "too-short.rif", Bytes{ 'R', 'E', 'B', 'I', 'N', 'F', 'F', '2' }, LevelOpenResult::CantRead,
 		"a file of 8 bytes, too short to hold a level's heading, isn't read (level_file.cpp:79)" });

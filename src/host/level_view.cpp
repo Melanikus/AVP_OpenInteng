@@ -1,7 +1,7 @@
 // level_view.cpp: opening a level and drawing it, the game's own way (level_view.h says why each part is as it is). Written 2026-11-14
 // by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// Every call below is the game's own, in the game's own order, from avpx/3dc/avp/win95/winmain.cpp at the pin (c8a5fc16). Each step
+// Every call below is the game's own, in the game's own order, from avpx/avpx/game/main/winmain.cpp at the pin (c8a5fc16). Each step
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
@@ -11,11 +11,13 @@
 #include "gamedef.h"
 #include "gameplat.h"
 #include "bh_types.h"
+#include "bh_track.h"   // TRACK_OBJECT_BEHAV_BLOCK: Play the break on a track object reads what the game keeps of its destruction
 #include "compiled_shapes.h"
 #include "gammacontrol.h"
 #include "vision.h"
 #include "static_level.h"
 #include "d3d_render.h"
+#include "d3_func.h"   // the Direct3D 9 renderer's own header: since the game's renderer.h names its card objects only, the headers that describe them come from here
 #include "view.h"
 #include "FastFile.h"
 #include "console.h"
@@ -25,6 +27,7 @@
 #include "TextureManager.h"
 #include "renderer.h"
 #include "pvisible.h"
+#include "fast_random.h"   // FastRandom_StartFrom: Play the break starts the game's random numbers from a seed
 #include "kzsort.h"
 #include "extents.h"
 
@@ -106,8 +109,7 @@ bool LevelView_Start(char *why, size_t whySize)
 	AVPMENUGFX_SLIDERBAR = Tex_CreateFromRIM("graphics/Menus/SliderBar.RIM");
 	AVPMENUGFX_SLIDER = Tex_CreateFromRIM("graphics/Menus/Slider.RIM");
 
-	// winmain.cpp:933 and :959: the console, and the game's words (the level's names and messages)
-	Con_Init();
+	// winmain.cpp: the game's words (the level's names and messages). The game's second console and its Con_Init() are gone (game #487): there is nothing of it to start
 	InitTextStrings();
 
 	Say(why, whySize, "");
@@ -150,6 +152,14 @@ bool LevelView_FilePath(char *path, size_t size)
 	}
 
 	return true;
+}
+
+// what is done after every open (LevelView_SetAfterOpen; added 2026-12-18)
+static void (*afterOpen)() = nullptr;
+
+void LevelView_SetAfterOpen(void (*after)())
+{
+	afterOpen = after;
 }
 
 // the pictures the RIM import page gave the open level (LevelView_AddImportedPicture), forgotten when a level opens
@@ -285,6 +295,11 @@ bool LevelView_Open(const char *levelName, FlyCamera *startHere, char *why, size
 		"the level's start %d %d %d; the player's body %d %d %d; its display block %d %d %d; the camera starts at %d %d %d, in room %s%s%s",
 		levelStart.x, levelStart.y, levelStart.z, body.x, body.y, body.z, display.x, display.y, display.z, startHere->x, startHere->y,
 		startHere->z, roomWords, missing ? "; " : "", missing ? missing : "");
+
+	if (afterOpen)
+	{
+		afterOpen();   // the AvPx switch's plain look (avpx_switch.h), when the editor set it
+	}
 
 	Say(why, whySize, "");
 	return true;
@@ -1507,6 +1522,180 @@ bool LevelView_ObjectBlockAt(const uint8_t *id, int32_t world[3])
 	return true;
 }
 
+int32_t LevelView_ObjectBlockBehaviour(const uint8_t *id)
+{
+	if (!id)
+	{
+		return -1;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const block = BlockOfShape(shape);
+
+	return block && block->ObStrategyBlock ? (int32_t)block->ObStrategyBlock->I_SBtype : -1;
+}
+
+bool LevelView_ObjectBlockFacing(const uint8_t *id, int32_t facing[3])
+{
+	if (!id || !facing)
+	{
+		return false;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const block = BlockOfShape(shape);
+
+	if (!block)
+	{
+		return false;
+	}
+
+	// the third row is the way the thing faces (the player's own, bh_agun.cpp:119), each of 16.16 fixed point: 65536 a whole one, given here in thousandths
+	int32_t const row[3] = { block->ObMat.mat31, block->ObMat.mat32, block->ObMat.mat33 };
+
+	for (int i = 0; i < 3; i++)
+	{
+		facing[i] = (int32_t)floor((double)row[i] * 1000.0 / 65536.0 + 0.5);
+	}
+
+	return true;
+}
+
+// THE BAD GUY THE GIZMO DRAGS (LevelView_BadGuyLiveBegin): its ID, and its block's place and turn as they were at the press
+static bool badGuyLiveOn = false;
+static uint8_t badGuyLiveId[8] = {};
+static DISPLAYBLOCK const *badGuyLiveBlock = nullptr;   // the block found at the press: one found later must be the same (a load of the level makes new blocks)
+static VECTORCH badGuyLiveWorld = {};
+static MATRIXCH badGuyLiveMatrix = {};
+static EULER badGuyLiveEuler = {};
+
+// The dragged bad guy's block, found again by its ID; null when the drag is over, or the view holds no block, or another one, for it now
+static DISPLAYBLOCK *BadGuyLiveBlock()
+{
+	if (!badGuyLiveOn)
+	{
+		return nullptr;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, badGuyLiveId, 8);
+
+	// the block is the game's own (BlockOfShape gives it read-only for the picks): its place and turn are set here only, as LevelView_PutObjectAt sets a placed object's
+	DISPLAYBLOCK *const block = const_cast<DISPLAYBLOCK *>(BlockOfShape(shape));
+
+	return block && block == badGuyLiveBlock && block->ObStrategyBlock ? block : nullptr;
+}
+
+// The kinds whose model the game turns by the heading when it makes it: an alien (bh_alien.cpp:671-673), a xenoborg (bh_xeno.cpp:519-521) and a sentry gun
+// (bh_agun.cpp:372-374), each CreateEulerMatrix of (0, heading, 0), transposed. A marine starts unturned (bh_marine.cpp:1817: it turns to its facing point only when it
+// acts), and a predator, a queen and a facehugger read no heading (object_setup.cpp add_predator, add_queen, add_hugger), so a turn leaves theirs as the game has it.
+static bool TurnedByTheHeading(DISPLAYBLOCK const *block)
+{
+	AVP_BEHAVIOUR_TYPE const type = block->ObStrategyBlock->I_SBtype;
+
+	return type == I_BehaviourAlien || type == I_BehaviourXenoborg || type == I_BehaviourAutoGun;
+}
+
+bool LevelView_BadGuyLiveBegin(const uint8_t *id)
+{
+	badGuyLiveOn = false;
+	badGuyLiveBlock = nullptr;
+
+	if (!id)
+	{
+		return false;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const block = BlockOfShape(shape);
+
+	if (!block || !block->ObStrategyBlock)
+	{
+		return false;
+	}
+
+	memcpy(badGuyLiveId, id, 8);
+	badGuyLiveBlock = block;
+	badGuyLiveWorld = block->ObWorld;
+	badGuyLiveMatrix = block->ObMat;
+	badGuyLiveEuler = block->ObEuler;
+	badGuyLiveOn = true;
+	return true;
+}
+
+void LevelView_BadGuyLivePut(const int32_t from[3], const int32_t to[3], bool turned, int32_t heading)
+{
+	DISPLAYBLOCK *const block = from && to ? BadGuyLiveBlock() : nullptr;
+
+	if (!block)
+	{
+		return;
+	}
+
+	// the place kept at the press, moved by the drag's distance; one a million units or more out on an axis is not put (DoHModel, hmodel.cpp:2241, takes no model there)
+	int64_t const kFarthest = 1000000;
+	int64_t const at[3] = { (int64_t)badGuyLiveWorld.vx + ((int64_t)to[0] - from[0]), (int64_t)badGuyLiveWorld.vy + ((int64_t)to[1] - from[1]),
+		(int64_t)badGuyLiveWorld.vz + ((int64_t)to[2] - from[2]) };
+
+	for (int i = 0; i < 3; i++)
+	{
+		if (at[i] <= -kFarthest || at[i] >= kFarthest)
+		{
+			return;
+		}
+	}
+
+	block->ObWorld.vx = (int)at[0];
+	block->ObWorld.vy = (int)at[1];
+	block->ObWorld.vz = (int)at[2];
+
+	if (turned && TurnedByTheHeading(block))
+	{
+		EULER euler;
+
+		euler.EulerX = 0;
+		euler.EulerY = heading & 4095;
+		euler.EulerZ = 0;
+		block->ObEuler = euler;
+		CreateEulerMatrix(&block->ObEuler, &block->ObMat);
+		TransposeMatrixCH(&block->ObMat);
+	}
+	else
+	{
+		block->ObMat = badGuyLiveMatrix;
+		block->ObEuler = badGuyLiveEuler;
+	}
+}
+
+void LevelView_BadGuyLiveEnd(bool putBack)
+{
+	DISPLAYBLOCK *const block = putBack ? BadGuyLiveBlock() : nullptr;
+
+	if (block)
+	{
+		block->ObWorld = badGuyLiveWorld;
+		block->ObMat = badGuyLiveMatrix;
+		block->ObEuler = badGuyLiveEuler;
+	}
+
+	badGuyLiveOn = false;
+	badGuyLiveBlock = nullptr;
+}
+
 void const *LevelView_FlyCopyBlock()
 {
 	return flyOn ? flyCopy : nullptr;
@@ -2710,7 +2899,7 @@ bool LevelView_Draw(const FlyCamera &camera, const char *savePictureTo, void (*a
 	// AvPx's WATER SURFACES AND WATERFALLS, once a frame, now that the main view's world is in (renderer.h R_EditorWaterFrame): the game makes them in its HUD pass,
 	// which the editor doesn't run, so without this none was ever drawn here (Vasquez, 2026-12-01, measured: 0 tiles on every frame). None in a frame with the
 	// plot preview's inset, which draws its own camera last (the frame's last drawing would put the water there: Drake's grey square, 11-23). And none but
-	// on Object Placement or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; the owner, 2026-12-01)
+	// on Object Placement, Track Editing or Strategy Data with the water shown (LevelView_SetAvPxWater, from water_look.h; his words, 2026-12-01, and Track Editing since OI #169)
 	R_EditorWaterFrame(!inset && avpxWaterDrawn);
 
 	// THE LEVEL'S GLASS (renderer.h R_EditorSeeThroughFrame; added 2026-12-14 for the AvP port): the level's see-through polygons, drawn as the game draws
@@ -3632,6 +3821,489 @@ void LevelView_GravityStep()
 	{
 		RunDynamicsOn(IsGravityChosen, nullptr);
 	}
+}
+
+// ---- PLAY THE BREAK (level_view.h; Shape Mode step 3) ----
+extern DAMAGE_PROFILE certainDeath;                                                      // equipment.cpp: more damage than anything can take
+extern int GlobalFrameCounter;                                                           // game.cpp: the game's frame count (an explosion timer notes the frame it started in)
+extern void CauseDamageToObject(STRATEGYBLOCK *sbPtr, DAMAGE_PROFILE *damage, int multiple, VECTORCH *incoming);   // weapons.cpp
+extern int NumActiveStBlocks;
+extern char const *GetLoadedShapeName(int position);                                     // chunk_load.cpp: a loaded shape's name
+extern void HandleParticleSystem(void);                                                  // particle.cpp: moves and draws the particles and the volumetric explosions (the game calls it from its HUD)
+
+namespace
+{
+	struct BeforeBlock
+	{
+		STRATEGYBLOCK *sb;
+		uint8_t name[8];
+		int kind;   // its behaviour kind (I_Behaviour...)
+	};
+
+	struct BreakState
+	{
+		bool on = false;
+		STRATEGYBLOCK *parent = nullptr;
+		std::vector<STRATEGYBLOCK *> before;   // every strategy block the level had when the break began
+		std::vector<BeforeBlock> beforeNamed;  // the same, with each one's name, to tell which are gone (a freed block's place may be given to a piece)
+		int expectedPieces = 0;                // what the object's own list of pieces adds up to (each shape's count)
+		int othersGone = 0;                    // blocks of the level that the blast took with it
+		int othersFirstKind = -1;              // the kind of the first of the other blocks that went (to name them in words)
+		int othersObjects = 0, othersLights = 0, othersOther = 0;   // of those: inanimate objects, placed lights, anything else
+		int frames = 0;
+		int seenPieces = 0;
+		int explosionFrames = 0;
+		bool parentGone = false;
+	};
+
+	BreakState breaking;
+
+	// what the game would also do, and Play cannot show alone, said in words (a track object's: LevelView_BreakNotes). Kept from the break's start to the next one's
+	std::string breakNotes;
+
+	// the kind of a block, for the words about the block a destroyed object tells (its destruct target): plain words for the kinds a level aims a destruct at, "a block of kind N" for the rest
+	std::string KindInWords(int kind)
+	{
+		switch (kind)
+		{
+			case I_BehaviourProximityDoor: return "a proximity door";
+			case I_BehaviourLiftDoor: return "a lift door";
+			case I_BehaviourSwitchDoor: return "a switch door";
+			case I_BehaviourBinarySwitch: return "a switch";
+			case I_BehaviourLinkSwitch: return "a link switch";
+			case I_BehaviourPlatform: return "a platform lift";
+			case I_BehaviourLift: return "a lift";
+			case I_BehaviourTrackObject: return "a track object";
+			case I_BehaviourInanimateObject: return "an inanimate object";
+			case I_BehaviourPlacedLight: return "a placed light";
+			case I_BehaviourLightFX: return "a light effect";
+			case I_BehaviourVideoScreen: return "a video screen";
+			case I_BehaviourMissionComplete: return "the mission-complete trigger";
+			case I_BehaviourMessage: return "a message";
+			case I_BehaviourPlacedSound: return "a placed sound";
+			case I_BehaviourGenerator: return "a generator";
+			case I_BehaviourFan: return "a fan";
+			case I_BehaviourAutoGun: return "an autogun";
+			case I_BehaviourSelfDestruct: return "the self-destruct";
+			case I_BehaviourDeathVolume: return "a death volume";
+			case I_BehaviourParticleGenerator: return "a particle generator";
+			case I_BehaviourPlacedHierarchy: return "a placed hierarchy";
+			default: return "a block of kind " + std::to_string((long long)kind);
+		}
+	}
+
+	// a level's name for a block, as the editor's status line may hold it: plain letters only, single quotes (never double ones: they end the harness's state line), at most 40 of them
+	std::string NameInWords(char const *name)
+	{
+		std::string out = "'";
+
+		for (size_t i = 0; name && name[i] && i < 40; i++)
+		{
+			out += (name[i] >= ' ' && name[i] <= '~' && name[i] != '"') ? name[i] : '?';
+		}
+
+		return out + "'";
+	}
+
+	bool WasThere(STRATEGYBLOCK const *sb)
+	{
+		return std::find(breaking.before.begin(), breaking.before.end(), sb) != breaking.before.end();
+	}
+
+	// the blocks the break runs: the object, the pieces and everything else made since it began (a block of the level's own is held still)
+	bool BreakRuns(STRATEGYBLOCK const *sb)
+	{
+		return sb && (sb == breaking.parent || !WasThere(sb));
+	}
+
+	bool BreakMoves(STRATEGYBLOCK const *sb, void const *)
+	{
+		return BreakRuns(sb);
+	}
+
+	// of the pieces in play, how many are the object's own (their shape is one its own list names) and the shape number of the first that is not
+	int OwnPiecesInPlay(int *strangerShape)
+	{
+		int own = 0;
+
+		if (strangerShape)
+		{
+			*strangerShape = -1;
+		}
+
+		if (!breaking.parent || breaking.parent->shapeIndex < 0 || !mainshapelist[breaking.parent->shapeIndex] || !mainshapelist[breaking.parent->shapeIndex]->sh_fragdesc)
+		{
+			return 0;
+		}
+
+		for (int i = 0; i < NumActiveStBlocks; i++)
+		{
+			STRATEGYBLOCK const *const sb = ActiveStBlockList[i];
+
+			if (!sb || sb->I_SBtype != I_BehaviourFragment || WasThere(sb))
+			{
+				continue;
+			}
+
+			bool listed = false;
+
+			for (SHAPEFRAGMENT const *frag = mainshapelist[breaking.parent->shapeIndex]->sh_fragdesc->sh_frags; frag->ShapeIndex > 0; frag++)
+			{
+				listed = listed || (sb->SBdptr && frag->ShapeIndex == sb->SBdptr->ObShape);
+			}
+
+			own += listed ? 1 : 0;
+
+			if (!listed && strangerShape && *strangerShape < 0)
+			{
+				*strangerShape = sb->SBdptr ? sb->SBdptr->ObShape : -1;
+			}
+		}
+
+		return own;
+	}
+
+	int PiecesInPlay()
+	{
+		int pieces = 0;
+
+		for (int i = 0; i < NumActiveStBlocks; i++)
+		{
+			if (ActiveStBlockList[i] && ActiveStBlockList[i]->I_SBtype == I_BehaviourFragment && !WasThere(ActiveStBlockList[i]))
+			{
+				pieces++;
+			}
+		}
+
+		return pieces;
+	}
+}
+
+void LevelView_BlockCounts(int *blocks, int *strategyBlocks, int *mostBlocks, int *mostStrategyBlocks)
+{
+	if (blocks) { *blocks = NumActiveBlocks; }
+	if (strategyBlocks) { *strategyBlocks = NumActiveStBlocks; }
+	if (mostBlocks) { *mostBlocks = (int)maxobjects - 5; }
+	if (mostStrategyBlocks) { *mostStrategyBlocks = (int)maxstblocks - 5; }
+}
+
+bool LevelView_BreakOn()
+{
+	return breaking.on;
+}
+
+std::string LevelView_BreakNotes()
+{
+	return breakNotes;
+}
+
+bool LevelView_BreakStart(const uint8_t *id, uint32_t seed, std::string *why)
+{
+	std::string never;
+
+	why = why ? why : &never;
+	breaking = BreakState();
+	breakNotes.clear();
+
+	if (!DynamicsCanRun())
+	{
+		*why = "the game's dynamics can't run here (no level in play)";
+		return false;
+	}
+
+	STRATEGYBLOCK *const sb = StrategyBlockOf(id);
+
+	if (!sb)
+	{
+		*why = "the game holds no strategy block for this object, so nothing of it breaks (an object with no strategy is scenery here)";
+		return false;
+	}
+
+	bool const track = sb->I_SBtype == I_BehaviourTrackObject;
+
+	if (sb->I_SBtype != I_BehaviourInanimateObject && !track)
+	{
+		*why = "this object is not one of the game's inanimate objects or track objects (its behaviour is another kind): Play knows only those";
+		return false;
+	}
+
+	if (!sb->DynPtr || !sb->SBdptr || sb->shapeIndex < 0 || !mainshapelist[sb->shapeIndex])
+	{
+		*why = "the game made no dynamics or display block for this object";
+		return false;
+	}
+
+	// A TRACK OBJECT breaks by the game's own TrackObjectIsDamaged (bh_track.cpp): never when it is indestructible (a plain track object, strategy 72, is made with integrity 21; a destroyable one, strategy 80,
+	// is indestructible above 20); else its destruct target is told, MakeFragments throws its pieces and the object is destroyed
+	TRACK_OBJECT_BEHAV_BLOCK *const to = track ? static_cast<TRACK_OBJECT_BEHAV_BLOCK *>(sb->SBdataptr) : nullptr;
+
+	if (track && !to)
+	{
+		*why = "the game made no track behaviour for this object";
+		return false;
+	}
+
+	if (to && to->Indestructable)
+	{
+		*why = "the game never destroys this track object: its integrity is above 20 (a plain track object, strategy 72, always has 21; only a destroyable one, strategy 80, with an integrity of 20 or less, breaks)";
+		return false;
+	}
+
+	if (!mainshapelist[sb->shapeIndex]->sh_fragdesc)
+	{
+		*why = "the game holds no pieces for this shape (no SHPFRAGS of its own and no fragment type)";
+		return false;
+	}
+
+	if (sb->DynPtr->Mass <= 0)
+	{
+		*why = "the object's mass is 0, which the game divides by when it throws the pieces";
+		return false;
+	}
+
+	// ROOM: MakeFragments makes nothing, without a word, when the game holds more than maxobjects - 5 display blocks or maxstblocks - 5 strategy blocks. The editor holds the whole level, where the
+	// game holds only what is near the player, so the room is counted here first and said, in the editor's words, never as the game's own limit
+	if (NumActiveBlocks > (int)maxobjects - 5 || NumActiveStBlocks > (int)maxstblocks - 5)
+	{
+		char words[220];
+
+		_snprintf_s(words, sizeof(words), _TRUNCATE, "the editor holds this whole level in play (%d display blocks, %d strategy blocks) and the break needs room for its pieces (more than %d and %d leave none): the game itself holds only what is near", NumActiveBlocks, NumActiveStBlocks, (int)maxobjects - 5, (int)maxstblocks - 5);
+		*why = words;
+		return false;
+	}
+
+	breaking.parent = sb;
+	breakNotes.clear();
+
+	// what the game also does with a track object that Play cannot show alone: said in words, for the screen and the log
+	if (to)
+	{
+		int const integrity = sb->integrity / DEFAULT_OBJECT_INTEGRITY;   // bh_track.cpp: the level's integrity times 100, 1 for an integrity below 1
+		bool targetNamed = false;
+
+		for (int i = 0; i < SB_NAME_LENGTH; i++)
+		{
+			targetNamed = targetNamed || to->destruct_target_ID[i] != 0;
+		}
+
+		breakNotes = std::string("a track object, ") + (integrity < 1 ? "integrity below 1 (it dies at the first hit)" : "integrity " + std::to_string((long long)integrity)) + "; ";
+
+		if (to->destruct_target_sbptr)
+		{
+			int const request = to->destruct_target_request;
+
+			breakNotes += "the game tells " + NameInWords(to->destruct_target_sbptr->name) + " (" + KindInWords((int)to->destruct_target_sbptr->I_SBtype) + ") '" + ((request & 1) ? "on" : "off") + "'" +
+				((request >> 1) ? " with extra data " + std::to_string((long long)(request >> 1)) : std::string()) + " as it breaks: Play does NOT tell it (what it does belongs to the level, not to this screen)";
+		}
+		else
+		{
+			breakNotes += targetNamed ? "it names a destruct target the game did not find in this level, so nothing is told" : "it names no destruct target, so nothing else is told";
+		}
+
+		if (to->to_track)
+		{
+			breakNotes += to->to_track->playing ? "; its track is moving from the level's start, and Play breaks it there, at the start of its track (the game breaks it wherever its track has taken it)" :
+				"; its track waits for a request, so it stands at the start of its track, where the game breaks it";
+		}
+
+		breakNotes += to->carriesRiders ? "; AvPx has it carry what stands on it, which Play does not show" : "";
+	}
+
+	for (int i = 0; i < NumActiveStBlocks; i++)
+	{
+		if (ActiveStBlockList[i])
+		{
+			BeforeBlock named;
+
+			named.sb = ActiveStBlockList[i];
+			memcpy(named.name, ActiveStBlockList[i]->SBname, 8);
+			named.kind = (int)ActiveStBlockList[i]->I_SBtype;
+			breaking.before.push_back(ActiveStBlockList[i]);
+
+			// a block the level already holds flagged to go (the editor never runs the game's removal, so a dead one or a spent one waits in the list from the load) is not the blast's: the removal
+			// each frame takes it, and it is not counted among the blocks the blast took
+			if (!ActiveStBlockList[i]->SBflags.please_destroy_me)
+			{
+				breaking.beforeNamed.push_back(named);
+			}
+		}
+	}
+
+	// the pieces the game will throw for it: each entry of its list counted as many times as its count says (the same sum MakeFragments makes)
+	for (SHAPEFRAGMENT const *frag = mainshapelist[sb->shapeIndex]->sh_fragdesc->sh_frags; frag->ShapeIndex > 0; frag++)
+	{
+		breaking.expectedPieces += frag->NumFrags > 0 ? frag->NumFrags : 0;
+	}
+
+	// the engine starts from where the view draws the object, as Gravity does
+	sb->DynPtr->Position = sb->SBdptr->ObWorld;
+	sb->DynPtr->PrevPosition = sb->SBdptr->ObWorld;
+	sb->DynPtr->OrientMat = sb->SBdptr->ObMat;
+	sb->DynPtr->PrevOrientMat = sb->SBdptr->ObMat;
+
+	FastRandom_StartFrom(seed);
+
+	// a track object's destruct target is held back for the call (said in the notes, never told): a target may be a door, a light, a message, a sound or the end of the mission, and the level is loaded again after
+	STRATEGYBLOCK *const heldBackTarget = to ? to->destruct_target_sbptr : nullptr;
+
+	if (to)
+	{
+		to->destruct_target_sbptr = nullptr;
+	}
+
+	CauseDamageToObject(sb, &certainDeath, ONE_FIXED, nullptr);   // the game's own way: its explosion timer, its explosion, its pieces (a track object: TrackObjectIsDamaged, its pieces, its block destroyed)
+
+	if (to)
+	{
+		to->destruct_target_sbptr = heldBackTarget;   // the block is only flagged to go, not freed, until the next frame's removal
+	}
+
+	breaking.on = true;
+	return true;
+}
+
+bool LevelView_BreakStep(int frameTime, std::string *words)
+{
+	std::string never;
+
+	words = words ? words : &never;
+
+	if (!breaking.on || !DynamicsCanRun())
+	{
+		*words = "not playing";
+		return false;
+	}
+
+	extern int NormalFrameTime;
+
+	int const kept = NormalFrameTime;
+
+	NormalFrameTime = frameTime < 1 ? 1 : (frameTime > 16384 ? 16384 : frameTime);   // the game's own cap
+	GlobalFrameCounter++;
+	breaking.frames++;
+
+	// the behaviours of what the break runs, in the game's order (game.cpp: ObjectBehaviours, RemoveDestroyedStrategyBlocks, ObjectDynamics). The list may grow as a block makes others: by number
+	for (int i = 0; i < NumActiveStBlocks; i++)
+	{
+		STRATEGYBLOCK *const sb = ActiveStBlockList[i];
+
+		if (sb && BreakRuns(sb))
+		{
+			ExecuteBehaviour(sb);
+		}
+	}
+
+	RemoveDestroyedStrategyBlocks();
+
+	// what the level had, less what the removal took: a freed block's place may be given to a new piece, which must not be taken for the level's own
+	{
+		std::vector<STRATEGYBLOCK *> kept;
+
+		for (STRATEGYBLOCK *was : breaking.before)
+		{
+			bool present = false;
+
+			for (int i = 0; i < NumActiveStBlocks && !present; i++)
+			{
+				present = ActiveStBlockList[i] == was;
+			}
+
+			if (present || was == breaking.parent)
+			{
+				kept.push_back(was);
+			}
+		}
+
+		breaking.before.swap(kept);
+	}
+
+	bool parentThere = false;
+
+	for (int i = 0; i < NumActiveStBlocks; i++)
+	{
+		parentThere = parentThere || ActiveStBlockList[i] == breaking.parent;
+	}
+
+	breaking.parentGone = !parentThere;
+
+	// the level's own blocks the blast took with it (a neighbour its damage destroyed, which the game then breaks into its own pieces)
+	breaking.othersGone = breaking.othersObjects = breaking.othersLights = breaking.othersOther = 0;
+
+	for (BeforeBlock const &was : breaking.beforeNamed)
+	{
+		bool present = false;
+
+		for (int i = 0; i < NumActiveStBlocks && !present; i++)
+		{
+			present = ActiveStBlockList[i] == was.sb && memcmp(ActiveStBlockList[i]->SBname, was.name, 8) == 0;
+		}
+
+		if (!present && was.sb != breaking.parent)
+		{
+			breaking.othersGone++;
+			breaking.othersObjects += was.kind == (int)I_BehaviourInanimateObject ? 1 : 0;
+			breaking.othersLights += was.kind == (int)I_BehaviourPlacedLight ? 1 : 0;
+			breaking.othersOther += (was.kind != (int)I_BehaviourInanimateObject && was.kind != (int)I_BehaviourPlacedLight) ? 1 : 0;
+			breaking.othersFirstKind = (breaking.othersFirstKind < 0 && was.kind != (int)I_BehaviourInanimateObject && was.kind != (int)I_BehaviourPlacedLight) ? was.kind : breaking.othersFirstKind;
+		}
+	}
+
+	if (parentThere || PiecesInPlay() > 0)
+	{
+		RunDynamicsOn(BreakMoves, nullptr);
+	}
+
+	NormalFrameTime = kept;
+
+	int const pieces = PiecesInPlay();
+
+	breaking.seenPieces = pieces > breaking.seenPieces ? pieces : breaking.seenPieces;
+
+	char said[360];
+
+	int stranger = -1;
+	int const own = OwnPiecesInPlay(&stranger);
+
+	_snprintf_s(said, sizeof(said), _TRUNCATE, "frame %d: %s, %d pieces in the air (%d its own, of the %d its list gives%s)%s", breaking.frames, parentThere ? "the object stands" : "the object is gone", pieces, own, breaking.expectedPieces,
+		stranger >= 0 ? (", " + std::to_string((long long)(pieces - own)) + (std::string(GetLoadedShapeName(stranger) ? GetLoadedShapeName(stranger) : "") == "Shell" ?
+			" flaming bits of the explosion (shape \"Shell\": the game's big explosion throws 1 to 8, bh_rubberduck.cpp)" :
+			" of shape " + std::to_string((long long)stranger) + " \"" + (GetLoadedShapeName(stranger) ? GetLoadedShapeName(stranger) : "?") + "\" not from its own list")).c_str() : "",
+		breaking.othersGone > 0 ? (std::string("; the blast also took ") + std::to_string((long long)breaking.othersObjects) + " other objects, " + std::to_string((long long)breaking.othersLights) + " lights and " + std::to_string((long long)breaking.othersOther) + " other blocks (first kind " + std::to_string((long long)breaking.othersFirstKind) + ") with it").c_str() : "");
+	*words = said;
+
+	// it ends when the object is gone and its pieces are all gone; or when nothing came of it in a few frames (an object that does not break); or after a minute
+	if (!parentThere && pieces == 0 && breaking.frames > 3)
+	{
+		*words = breaking.seenPieces > 0 ? "the pieces are gone" : "the object is gone and the game threw no piece (no room, or a break that makes none)";
+		return false;
+	}
+
+	if (parentThere && breaking.frames > 120 && breaking.seenPieces == 0)
+	{
+		*words = "the game did not break the object (it holds, as an object it will not destroy does)";
+		return false;
+	}
+
+	if (breaking.frames > 1500)
+	{
+		*words = "stopped after a minute";
+		return false;
+	}
+
+	return true;
+}
+
+void LevelView_BreakDrawEffects()
+{
+	if (breaking.on)
+	{
+		HandleParticleSystem();
+	}
+}
+
+void LevelView_BreakStop()
+{
+	breaking = BreakState();
 }
 
 void LevelView_GravityMoved(std::vector<LevelViewMovedObject> *moved)

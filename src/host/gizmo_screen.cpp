@@ -19,9 +19,12 @@
 #include "menu_bar.h"
 #include "movable.h"
 #include "movable_live.h"   // Frost's P2 kinds drawn where the drag has them (agreed with Drake 11-19)
+#include "movable_matrix.h"   // Movable_MatrixOfTurn, Movable_HeadingOfMatrix: the heading a turn writes (issue #171)
 #include "pick_game.h"
 #include "selection.h"
+#include "special_objects_edit.h"
 #include "state_line.h"
+#include "strategy_lookup.h"   // host::ListGenerators: a bad guy's ID, the game's own (issue #171)
 #include "text_scale.h"
 #include "world_overlay.h"
 
@@ -81,6 +84,18 @@ namespace
 		return screen != nullptr && (strcmp(screen, "Object Placement") == 0 || SourceOf(screen) != nullptr);
 	}
 
+	// The rings the gizmo shows for the thing: none where its turn isn't shown (Movable_TurnShown: a kind with no turn, and an AVP generator or a bad guy whose heading the
+	// game doesn't read, issue #171), the y ring alone for a heading (Movable_HeadingOnly: the turn about the vertical axis, y down in the game's world), else all three
+	host::GizmoRings RingsOf(OpenLevelFile *open, host::MovableRef const &thing)
+	{
+		if (!host::Movable_TurnShown(open, thing))
+		{
+			return host::GizmoRings::None;
+		}
+
+		return host::Movable_HeadingOnly(thing.kind) ? host::GizmoRings::YOnly : host::GizmoRings::All;
+	}
+
 	// what the last frame drew: the drags and the hits use exactly that
 	bool shown = false;
 	host::PickCamera camera = {};
@@ -88,7 +103,7 @@ namespace
 	host::MovableRef ref;
 	host::MovablePose pose;
 	int32_t matrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
-	bool canRotate = false;
+	host::GizmoRings rings = host::GizmoRings::None;   // the rings shown for the thing (Movable_TurnShown, Movable_HeadingOnly)
 	host::GizmoHandle hover = host::GizmoHandle::None;
 	int32_t pointerX = -1, pointerY = -1;
 	bool pointerMoved = false;           // the pointer moved since the last frame (GizmoScreen_Pointer)
@@ -102,6 +117,7 @@ namespace
 	host::MovableRef readUsed;        // the one that read
 	bool readDone = false;
 	host::MovablePose readPose;
+	host::GizmoRings readRings = host::GizmoRings::None;   // the rings for the one that read (RingsOf), found with the read: a bad guy's need the level read again
 
 	// Frame's last arguments, for AfterEyes (the same frame made again with its own camera), and the arrow's worst measured error in the last 2 seconds (gizmolag)
 	int32_t frameWidth = 0, frameHeight = 0;
@@ -114,6 +130,7 @@ namespace
 	// the drag
 	bool dragging = false;
 	bool flying = false;          // the live copy shows the object as it is dragged (LevelView_FlyBegin)
+	bool badGuyLive = false;      // a bad guy's game model follows the drag (LevelView_BadGuyLiveBegin; issue #171)
 	int32_t viewX = 0, viewY = 0;   // the 3D view's top left in the editor's own pixels: 0 0, or the split screen's bottom right quarter (GizmoScreen_ViewAt)
 	host::GizmoHandle handle = host::GizmoHandle::None;
 	host::PickCamera dragCamera = {};
@@ -193,7 +210,10 @@ namespace
 		return text;
 	}
 
-	// A placed object's real display block put at the pose the level now holds (the file's units in, the world's on the block): LevelView_PutObjectAt
+	// A placed object's real display block put at the pose the level now holds (the file's units in, the world's on the block): LevelView_PutObjectAt.
+	// A bad guy's model (a sentry gun's gun, an alien) is made by the game from the level's bytes when the view loads them, so the view loads them
+	// again (PutTheNewObjectInPlay, as when a bad guy is made). Added 2026-12-17 for issue #171: before, only the drawn icon moved or turned, and
+	// the model stayed where the level was loaded until the next screen change.
 	void PutTheRealObject(host::MovableRef const &which, host::MovablePose const &written)
 	{
 		if (which.kind == host::MovableKind::PlacedObject)
@@ -203,6 +223,58 @@ namespace
 			ToWorld(written.place, world);
 			LevelView_PutObjectAt(which.id, world, written.turn);
 		}
+		else if (which.kind == host::MovableKind::BadGuy)
+		{
+			PutTheNewObjectInPlay();
+		}
+	}
+
+	// A bad guy's game model made ready to follow the drag (added 2026-12-17 for issue #171): its block in the view, found by its generator's ID, the game's own
+	// (host::ListGenerators: AVP_Generator_Chunk::CalculateID; the first of its name, as the game's lookups and the harness's viewbadguys take the first)
+	bool BadGuyLiveBegin(int32_t number)
+	{
+		OpenLevelFile *const open = LevelObjects_OpenForEdit();
+		std::vector<host::SpecialObject> all;
+
+		if (!open || !open->Level() || number < 0 || host::SpecialObjects_Read(open, &all) != host::SpecialResult::Done)
+		{
+			return false;
+		}
+
+		for (host::SpecialObject const &one : all)
+		{
+			if (one.kind == host::SpecialKind::BadGuy && one.number == (size_t)number)
+			{
+				std::vector<host::GeneratorRef> generators;
+
+				host::ListGenerators(open->Level(), &generators);
+
+				for (host::GeneratorRef const &generator : generators)
+				{
+					if (generator.name == one.name)
+					{
+						return LevelView_BadGuyLiveBegin(generator.id);
+					}
+				}
+
+				return false;
+			}
+		}
+
+		return false;
+	}
+
+	// The bad guy's model put where the drag has it now: moved by the drag's distance, and turned to the heading a let-go would write (as movable_special.cpp works it out)
+	void BadGuyLivePut()
+	{
+		int32_t matrix[9];
+		int32_t heading = 0;
+
+		host::Movable_MatrixOfTurn(now.turn, matrix);
+
+		bool const turned = host::Gizmo_IsTurn(handle) && host::Movable_HeadingOfMatrix(matrix, &heading);
+
+		LevelView_BadGuyLivePut(startWorld, nowWorld, turned, heading);
 	}
 
 	void GiveUpTheDrag()
@@ -212,6 +284,12 @@ namespace
 			LevelView_FlyEnd();   // the real object shows again, as the level's own bytes have it
 		}
 
+		if (badGuyLive)
+		{
+			LevelView_BadGuyLiveEnd(true);   // the model put back as it was (a let-go that wrote ends it first and leaves it where the drag had it: GizmoScreen_Release)
+		}
+
+		badGuyLive = false;
 		flying = false;
 		dragging = false;
 		host::MovableLive_Clear();   // Frost's P2 kinds: drawn as the level holds them again (movable_live.h)
@@ -327,7 +405,7 @@ namespace
 				continue;
 			}
 
-			if (host::Gizmo_Hit(camera, frame, canRotate, ox, oy) == wanted)
+			if (host::Gizmo_Hit(camera, frame, rings, ox, oy) == wanted)
 			{
 				return std::string(host::Gizmo_HandleName(wanted)) + " " + std::to_string(wx) + " " + std::to_string(wy);
 			}
@@ -453,6 +531,7 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 			readScreenRef = fromScreen;
 			readDone = (SourceFirst(screen) ? host::Movable_GetFirst(open, fromScreen, fromSelection, &readUsed, &readPose) :
 				host::Movable_GetFirst(open, fromSelection, fromScreen, &readUsed, &readPose)) == host::MovableResult::Done;
+			readRings = readDone ? RingsOf(open, readUsed) : host::GizmoRings::None;
 		}
 
 		selected = readUsed;
@@ -463,7 +542,11 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 	if (shown)
 	{
 		ref = selected;
-		canRotate = host::Movable_CanRotate(ref.kind);
+		if (!dragging)
+		{
+			rings = readRings;   // a drag keeps the rings it was pressed on
+		}
+
 		LevelView_MatrixOfTurn(pose.turn, matrix);
 		int32_t worldPlace[3];
 
@@ -503,7 +586,7 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 	}
 	else if (pointerMoved || SameCamera(camera, hoverCamera))
 	{
-		hover = host::Gizmo_Hit(camera, frame, canRotate, pointerX, pointerY);
+		hover = host::Gizmo_Hit(camera, frame, rings, pointerX, pointerY);
 		hoverCamera = camera;
 	}
 	else
@@ -515,7 +598,7 @@ void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen
 
 	std::vector<host::TrackLine> lines;
 
-	host::Gizmo_Lines(camera, frame, canRotate, hover, &lines);
+	host::Gizmo_Lines(camera, frame, rings, hover, &lines);
 	host::WorldOverlay_Extra(lines);
 }
 
@@ -532,7 +615,7 @@ void GizmoScreen_ViewAt(int32_t x, int32_t y)
 
 bool GizmoScreen_CentreAt(int32_t x, int32_t y)
 {
-	return shown && !dragging && host::Gizmo_Hit(camera, frame, canRotate, x - viewX, y - viewY) == host::GizmoHandle::Centre;
+	return shown && !dragging && host::Gizmo_Hit(camera, frame, rings, x - viewX, y - viewY) == host::GizmoHandle::Centre;
 }
 
 bool GizmoScreen_Press(int32_t x, int32_t y)
@@ -545,7 +628,7 @@ bool GizmoScreen_Press(int32_t x, int32_t y)
 	x -= viewX;   // from the 3D view's top left (the split screen's bottom right quarter), as the frame's camera counts its pixels
 	y -= viewY;
 
-	host::GizmoHandle const hit = host::Gizmo_Hit(camera, frame, canRotate, x, y);
+	host::GizmoHandle const hit = host::Gizmo_Hit(camera, frame, rings, x, y);
 	int const axis = host::Gizmo_AxisOf(hit);
 
 	if (axis < 0)
@@ -572,6 +655,7 @@ bool GizmoScreen_Press(int32_t x, int32_t y)
 	snapped = false;
 	dragging = true;
 	flying = ref.kind == host::MovableKind::PlacedObject && LevelView_FlyBegin(ref.id);
+	badGuyLive = ref.kind == host::MovableKind::BadGuy && BadGuyLiveBegin(ref.number);
 	Say(std::string("Gizmo: dragging the ") + host::Movable_KindName(ref.kind) + "'s " + host::Gizmo_HandleName(handle) + " (let go to keep it, Esc puts it back)");
 	return true;
 }
@@ -638,6 +722,11 @@ bool GizmoScreen_Pointer(int32_t x, int32_t y, bool shift)
 		host::MovableLive_Show(dragRef, now);   // Frost's P2 kinds: their icon (or a placed hierarchy's model) drawn where the drag has it (movable_live.h)
 	}
 
+	if (badGuyLive)
+	{
+		BadGuyLivePut();   // and a bad guy's own model with its icon
+	}
+
 	Say(std::string("Gizmo: the ") + host::Movable_KindName(dragRef.kind) + " " + Amount() + (snapped ? " (15-degree steps)" : "") + " (let go to keep it, Esc puts it back)");
 	return true;
 }
@@ -651,6 +740,12 @@ bool GizmoScreen_Release()
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::MovableResult const result = host::Movable_Set(open, dragRef, now);
+
+	if (badGuyLive && result == host::MovableResult::Done)
+	{
+		LevelView_BadGuyLiveEnd(false);   // the model stays where the drag left it; PutTheRealObject below has the view load the level as written
+		badGuyLive = false;
+	}
 
 	GiveUpTheDrag();   // the live copy away
 	readOpen = nullptr;   // read again
@@ -760,8 +855,13 @@ void GizmoScreen_StateLine()
 		host::GizmoHandle const handles[7] = { host::GizmoHandle::Centre, host::GizmoHandle::MoveX, host::GizmoHandle::MoveY, host::GizmoHandle::MoveZ, host::GizmoHandle::TurnX,
 			host::GizmoHandle::TurnY, host::GizmoHandle::TurnZ };
 
-		for (int h = 0; h < (canRotate ? 7 : 4); h++)
+		for (int h = 0; h < 7; h++)
 		{
+			if (host::Gizmo_IsTurn(handles[h]) && !host::Gizmo_RingShown(rings, host::Gizmo_AxisOf(handles[h])))
+			{
+				continue;
+			}
+
 			std::string const one = GrabPoint(handles[h]);
 
 			if (!one.empty())

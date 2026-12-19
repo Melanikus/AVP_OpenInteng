@@ -1,5 +1,5 @@
 // star_home.h (written 2026-12-08 for the AvP port): Sky Map's HOME, the body of the level's star system the map stands
-// on and where on it, read and written in the level's own star system record (AVPXSYST, avpx 3dc/star_system.h). The ask of 2026-12-08:
+// on and where on it, read and written in the level's own star system record (AVPXSYST, avpx avpx/game/weather-water/star_system.h). The ask of 2026-12-08:
 // "where are... WE? the goal is we're in a planet like any other right, we're not the center of the system, we orbit the stars we have a 'set
 // home' we choose which side of the planet we're looking from and we see the rest of the system".
 //

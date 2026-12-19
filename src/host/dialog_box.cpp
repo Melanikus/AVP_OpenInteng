@@ -601,7 +601,7 @@ namespace host
 			// a part that is off does nothing, but the window may say why (DialogFormSpec::onOffPress); a label is never pressed
 			if (!w.enabled)
 			{
-				if (offPressHook && w.type != DialogWidgetType::Label && w.type != DialogWidgetType::Group)
+				if (offPressHook && w.type != DialogWidgetType::Label && w.type != DialogWidgetType::Group && w.type != DialogWidgetType::Picture)
 				{
 					offPressHook(widgets, i);
 				}

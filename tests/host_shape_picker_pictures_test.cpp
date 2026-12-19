@@ -29,7 +29,7 @@
 #include "shape_thumb.h"
 #include "shape_thumb_render.h"
 
-// THE GAME'S UTILITIES AND CONSOLE the archive reader calls (avpx 3dc/utilities.cpp and console.cpp bring in the whole game), the three it needs as they are there
+// THE GAME'S UTILITIES AND CONSOLE the archive reader calls (avpx avpx/engine/files/utilities.cpp and console.cpp bring in the whole game), the three it needs as they are there
 namespace Util
 {
 	void FtoBslash(std::string &theString)

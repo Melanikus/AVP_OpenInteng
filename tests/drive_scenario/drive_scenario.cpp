@@ -1410,6 +1410,8 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 	if (verb == "close-editor")
 	{
 		bool const quiet = w.size() > 1 && w[1] == "quiet";
+		// close-editor asks <the dialog's title> (2026-12-18, Shape Mode's question about cut pieces not applied): the close is asked a question other than "Save changes?"; the editor must show that dialog
+		std::string const expectedDialog = (w.size() > 2 && w[1] == "asks") ? Rest(line, 2) : std::string("Save changes?");
 
 		if (!s->editor.window || !s->editor.process.hProcess)
 		{
@@ -1440,10 +1442,10 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		AskState(s);
 
-		bool const asking = Field(s->last, "dialog") == "Save changes?";
+		bool const asking = Field(s->last, "dialog") == expectedDialog;
 
 		Check(asking && !quiet, asking ? label + (quiet ? " (it asks \"Save changes?\", where a quiet close was asked: the level counts as changed)" :
-			" (it asks \"Save changes?\")") :
+			" (it asks \"" + expectedDialog + "\")") :
 			label + " (the editor neither closed nor asked \"Save changes?\": " + (s->last.empty() ? std::string("no state line") : From(s->last, "scenario: ")) + ")");
 		PictureAfter(s, line);
 		return true;
@@ -3616,6 +3618,132 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 		return true;
 	}
 
+	// loop <count> | <step> | <step> ...: the steps between the bars are done in order, <count> times (1 to 1000): for a run that must do the same thing many times (the leak and handle runs: enter and leave a
+	// screen, play and take back a break, a hundred times). It stops at the first step that fails, and says in which round
+	if (verb == "loop" && w.size() >= 4)
+	{
+		int const count = atoi(w[1].c_str());
+
+		if (count < 1 || count > 1000)
+		{
+			Check(false, "step " + std::to_string(number) + ": loop (the count is 1 to 1000)");
+			return true;
+		}
+
+		std::vector<std::string> subs;
+		std::string left = Rest(line, 2);
+
+		if (left.compare(0, 2, "| ") == 0)
+		{
+			left = left.substr(2);   // the first step follows the first bar
+		}
+
+		bool more = !left.empty();
+
+		while (more)
+		{
+			size_t const bar = left.find(" | ");
+
+			subs.push_back(left.substr(0, bar));
+			more = bar != std::string::npos;
+
+			if (more)
+			{
+				left = left.substr(bar).substr(3);
+			}
+		}
+
+		int const failedBefore = checksFailed;
+
+		for (int round = 1; round <= count; round++)
+		{
+			for (std::string const &sub : subs)
+			{
+				if (!DoStep(s, sub, number))
+				{
+					return false;
+				}
+
+				if (checksFailed != failedBefore)
+				{
+					Check(false, "step " + std::to_string(number) + ": loop of " + std::to_string(count) + " (stopped in round " + std::to_string(round) + ")");
+					return true;
+				}
+			}
+		}
+
+		Check(true, "step " + std::to_string(number) + ": loop of " + std::to_string(count) + " rounds of " + std::to_string((unsigned long long)subs.size()) + " steps");
+		return true;
+	}
+
+	// keep-number <slot> <field> <label> [n]: keeps the number that follows <label> (a _ is a space) in the state line's <field>, in the slot of that name; expect-grown-within <slot> <field> <label>
+	// <least> <most> [n]: the number now LESS the one kept in the slot lies in the range, ends included. No wrapping (remember-number's is a 16-bit timer's): for the process counters of the leak
+	// and handle runs (the state line's "process": private, handles, gdi, user, gpu), which are sizes in KB and counts
+	if ((verb == "keep-number" && w.size() >= 4) || (verb == "expect-grown-within" && w.size() >= 6))
+	{
+		static std::map<std::string, long long> slots;
+		bool const keep = verb == "keep-number";
+
+		if (!AskState(s))
+		{
+			Check(false, label + " (the editor gave no state line)");
+			return false;
+		}
+
+		std::string const now = Field(s->last, w[2]);
+		std::string wanted = w[3];
+
+		for (char &letter : wanted)
+		{
+			letter = letter == '_' ? ' ' : letter;
+		}
+
+		size_t const nthAt = keep ? 4 : 6;
+		int const nth = w.size() > nthAt ? atoi(w[nthAt].c_str()) : 1;
+
+		if (nth < 1 || nth > 64)
+		{
+			Check(false, label + " (the place is 1 to 64)");
+			return true;
+		}
+
+		size_t at = now.find(wanted);
+
+		for (int i = 1; i < nth && at != std::string::npos; i++)
+		{
+			at = now.find(wanted, at + wanted.size());
+		}
+
+		if (at == std::string::npos)
+		{
+			Check(false, label + " (\"" + wanted + "\" is not in " + w[2] + ": \"" + now.substr(0, 200) + "\")");
+			return true;
+		}
+
+		long long const value = atoll(now.c_str() + at + wanted.size());
+
+		if (keep)
+		{
+			slots[w[1]] = value;
+			printf("  (kept %lld in %s)\n", value, w[1].c_str());
+			return true;
+		}
+
+		long long const least = atoll(w[4].c_str()), most = atoll(w[5].c_str());
+		auto const kept = slots.find(w[1]);
+
+		if (kept == slots.end())
+		{
+			Check(false, label + " (nothing was kept in " + w[1] + ")");
+			return true;
+		}
+
+		long long const grown = value - kept->second;
+
+		Check(grown >= least && grown <= most, label + " (it is " + std::to_string(value) + ", kept " + std::to_string(kept->second) + ": grew " + std::to_string(grown) + ")");
+		return true;
+	}
+
 	if (verb == "repeat" && w.size() >= 6)
 	{
 		// repeat <most> <key> <hold ms> <status words, no spaces: use _ for a space> | <step> | <step> ...: the steps are done in order; if the status line then does not hold the words, the key is held for
@@ -5402,6 +5530,36 @@ int main(int argc, char **argv)
 		if (stateCame && asks > 1)
 		{
 			printf("  (the editor's state came %.1f s after the close, at ask %d: a slow frame)\n", (GetTickCount64() - closeAsked) / 1000.0, asks);
+		}
+
+		// CUT PIECES NOT APPLIED (Shape Mode, 2026-12-18): a scenario that ends with cut pieces on the Shape Mode screen is asked about them at the close; the harness answers Leave out, as a person leaving a
+		// test level does, and the close goes on (to its own question, if the level changed)
+		if (stateCame && Field(s.last, "dialog") == "Shape Mode: cut pieces not applied")
+		{
+			std::string const buttons = Field(s.last, "dialogbuttons");
+			size_t from = 0;
+			bool answered = false;
+
+			while (!answered && from < buttons.size())
+			{
+				size_t const to = buttons.find('|', from);
+				std::vector<std::string> const parts = Words(buttons.substr(from, to == std::string::npos ? std::string::npos : to - from));
+
+				if (parts.size() >= 5 && parts[0] == "Leave_out")
+				{
+					ClickWindow(&s, atoi(parts[1].c_str()) + atoi(parts[3].c_str()) / 2, atoi(parts[2].c_str()) + atoi(parts[4].c_str()) / 2, false, false);
+					answered = true;
+				}
+
+				from = (to == std::string::npos) ? buttons.size() : to + 1;
+			}
+
+			printf(answered ? "  (the editor asked about cut pieces not applied as it closed: Leave out, as a person leaving a test level does)\n" : "  NOTE  the editor asked about cut pieces as it closed, and its Leave out button wasn't found\n");
+
+			if (answered && WaitForSingleObject(s.editor.process.hProcess, 3000) != WAIT_OBJECT_0)
+			{
+				stateCame = AskState(&s, 5000);   // the close went on to its next question, or the editor is closing
+			}
 		}
 
 		if (stateCame && Field(s.last, "dialog") == "Save changes?")

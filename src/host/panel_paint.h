@@ -69,6 +69,7 @@ namespace host
 		uint32_t colour;
 		bool overlay = false;
 		bool top = false;   // drawn after the overlay's boxes AND words: an open drop-down list of a dialog, which covers its window's words as the real list does (Vasquez 11-18, the owner's screenshot)
+		int32_t texture = -1;   // added 2026-12-18 for the AvP port (the Fast Files window's two pictures): the game's texture number drawn in the box in place of the colour (-1: the colour). A picture is drawn only whole: a box cut by the window's edge would stretch it, so it is left out
 	};
 
 	// THE PAINT ORDER (panel_pass.cpp): layer 0, the screen's own, then 1, the overlay, then 2, the top; in each layer every box, then every word, in the order given. So a word is over a box

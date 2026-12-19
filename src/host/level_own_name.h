@@ -2,9 +2,9 @@
 // Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY TWO RULES (the owner, 2026-11-28: "Let Open Inteng open ( )"; Bishop's ruling under Tao 1, so the game is not changed):
-// - A name FROM a level (a texture, a sound, a film's folder) keeps the game's measured rule, avpx 3dc/level_file_name.h: only the letters the game's own
+// - A name FROM a level (a texture, a sound, a film's folder) keeps the game's measured rule, avpx avpx/engine/files/level_file_name.h: only the letters the game's own
 //   2,938 such names use. The game opens every one of them, so widening that rule would widen what a hostile level can name in the game every player runs.
-// - THE LEVEL'S OWN NAME is a custom map's name, and the game has its own rule for that, avpx 3dc/custom_map_name.h: the names it lists, loads and lets -n
+// - THE LEVEL'S OWN NAME is a custom map's name, and the game has its own rule for that, avpx avpx/game/levels/custom_map_name.h: the names it lists, loads and lets -n
 //   name (level_switch.h): 1 to 39 letters, digits, spaces, _ - ( ), no space at either end, no device name. So the editor opens what the game plays:
 //   base(night) and "Kens Co-Op (v2)" open, as Export map already keeps them (export_map_name.cpp).
 // A name passes when the game's rule for a name from a level passes it whole (every name the editor opened before: a stock level, OpenedByEditor/<name>),
@@ -19,8 +19,8 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "custom_map_name.h"   // avpx 3dc: the game's own rule for a custom map's name (CustomMapName_IsSafe)
-#include "level_file_name.h"   // avpx 3dc: the game's rule for a name from a level (LevelFileName_WhyRefused)
+#include "custom_map_name.h"   // avpx/avpx: the game's own rule for a custom map's name (CustomMapName_IsSafe)
+#include "level_file_name.h"   // avpx/avpx: the game's rule for a name from a level (LevelFileName_WhyRefused)
 
 // Why the level's own name can't be opened, in level_file_name.h's words (the rule every other name is held to), or nullptr when it may be
 inline const char *LevelOwnName_WhyRefused(const char *levelName)

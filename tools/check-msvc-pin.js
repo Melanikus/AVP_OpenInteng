@@ -1,9 +1,9 @@
-// check-msvc-pin.js: THE ONE COMPILER, held. Every program this repository ships is built with AvPx's one MSVC (avpx/win32/msvc-pin.props says why:
+// check-msvc-pin.js: THE ONE COMPILER, held. Every program this repository ships is built with AvPx's one MSVC (avpx/projects/windows/msvc-pin.props says why:
 // alpha.3 shipped what a newer runner compiler made, never what had been scanned). Written 2026-11-22 by Melanikus (Frost) for AVP_OpenInteng, Bishop's
 // order after alpha.3 (Tao 2: a fix nothing enforces comes undone). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It refuses, naming the file and why:
-//   1. a project in win32/VS2026 that doesn't import $(MSBuildThisFileDirectory)..\..\avpx\win32\msvc-pin.props exactly once, with no condition, after
+//   1. a project in win32/VS2026 that doesn't import $(MSBuildThisFileDirectory)..\..\avpx\projects\windows\msvc-pin.props exactly once, with no condition, after
 //      Microsoft.Cpp.Default.props and before Microsoft.Cpp.props (a developer prompt clears a value set before the first; the second takes the newest
 //      installed MSVC when it is empty);
 //   2. a GitHub job on Windows whose first building step comes before the pin is installed. Building: MSBuild, "vcpkg.exe ... install", or a script that
@@ -22,7 +22,7 @@ const { insideTree } = require('./tree-path.js');
 
 const root = process.argv[2] ? insideTree(process.argv[2], 'The folder to check') : process.cwd();
 const problems = [];
-const pinImport = '<Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\win32\\msvc-pin.props" />';
+const pinImport = '<Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" />';
 
 // 1. The projects
 const projects = path.join(root, 'win32', 'VS2026');
@@ -65,6 +65,20 @@ for (const file of (fs.existsSync(workflows) ? fs.readdirSync(workflows) : []).f
 				' before installing the one compiler (avpx/tools/install-msvc-pin.ps1)');
 		}
 	});
+}
+
+// 3. The rebuild check never falls back to another compiler (ours, 2026-12-18, Tao 1: a check that cannot run is a failed check). It builds commits from before the game's folder move too, so it
+// looks for the compiler pin at the new place AND at the old one; a commit with the pin at neither FAILS there with both paths named. What it must not do is what it did before: test for ONE place and, when
+// the pin wasn't there, build with the runner image's default compiler without a word, which after a move of the file would have made a pinned commit's bytes with the wrong compiler
+const rebuildCheck = path.join(workflows, 'rebuild-check.yml');
+if (fs.existsSync(rebuildCheck)) {
+	const text = fs.readFileSync(rebuildCheck, 'utf8').split(/\r?\n/).filter(l => !/^\s*#/.test(l)).join('\n');   // comments say what it did; only its steps count
+	const where = '.github/workflows/rebuild-check.yml';
+	const looksAt = place => new RegExp("@\\([^)]*'" + place.replace(/[./]/g, (c) => '\\' + c) + "'[^)]*\\)\\s*\\|\\s*Where-Object").test(text);   // in the list its Where-Object goes through, not only in a message
+	if (!looksAt('avpx/projects/windows/msvc-pin.props')) problems.push(where + ': it does not look for the compiler pin at the new place (avpx/projects/windows/msvc-pin.props)');
+	if (!looksAt('avpx/win32/msvc-pin.props')) problems.push(where + ': it does not look for the compiler pin at the old place (avpx/win32/msvc-pin.props), where the commits from before the folder move have it');
+	if (!/throw\s+"[^"]*has no compiler pin/.test(text)) problems.push(where + ': it does not FAIL ("throw ... has no compiler pin") when the pin is at neither place');
+	if (/the default MSVC"/.test(text) || /elseif\s*\(\s*\$default\b/.test(text)) problems.push(where + ': it falls back to the runner image\'s default compiler when the pin is not there: a check that cannot run must fail');
 }
 
 if (problems.length) {

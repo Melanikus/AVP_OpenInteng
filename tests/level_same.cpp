@@ -49,7 +49,7 @@ int const kMostDepth = 64;
 size_t const kMostNamesInOneChunk = 256;
 
 // THE GAME'S LOADER'S TIME. The loader adds each chunk it makes to the end of the chunks of the chunk that holds it by walking them all
-// from the first (avpx 3dc/win95/chunk.cpp, Chunk::Chunk), so its time grows as the square of the chunks inside one chunk: 100,000 inside
+// from the first (avpx avpx/engine/files/chunk.cpp, Chunk::Chunk), so its time grows as the square of the chunks inside one chunk: 100,000 inside
 // one took it 24 s, 200,000 over a minute, and a 32 MiB level of 12-byte chunks inside one would take it hours (measured 2026-11-18). So
 // before the loader is given a level, what it could make of it is counted (LoaderCouldMake), and the level is refused when more than
 // kMostInOneChunk chunks could sit inside one chunk, or more than kMostChunks in all: the loader then takes at most about 11 s a level
@@ -62,13 +62,13 @@ size_t const kNoCounter = (size_t)-1;
 // THE VERSION COUNTERS every save moves on (each class's prepare_for_output() adds one), and where each is, counted from the start of what
 // the chunk holds (after its 12-byte heading), as the library's own reader and writer have it in avpx (at the pin):
 //   OBJHEAD1, Object_Header_Chunk: flags 4, lock user 16, place 12 (ChunkVectorInt), turn 16 (ChunkQuat), index 4, then version_no: 52
-//            (3dc/win95/chunk_object.cpp: read at 441, written at 508, moved on at 517-520);
+//            (avpx/engine/files/chunk_object.cpp: read at 441, written at 508, moved on at 517-520);
 //   SHPHEAD1, Shape_Header_Chunk: flags 4, lock user 16, file_id_num 4, the counts of points and polygons 8, radius 4, the box 24, then
-//            version_no: 60 (3dc/win95/chunk_shape.cpp: read at 1598, written at 1698, moved on at 1743, the end of prepare_for_output);
-//   ENDTHEAD, Environment_Data_Header_Chunk: flags 4, lock user 16, then version_no: 20 (3dc/win95/environment_chunk.cpp: read at 104,
+//            version_no: 60 (avpx/engine/files/chunk_shape.cpp: read at 1598, written at 1698, moved on at 1743, the end of prepare_for_output);
+//   ENDTHEAD, Environment_Data_Header_Chunk: flags 4, lock user 16, then version_no: 20 (avpx/engine/files/environment_chunk.cpp: read at 104,
 //            written at 137, moved on at 140-143);
-//   ENUMHEAD, Enum_Header_Chunk: the same, 20 (3dc/win95/enum_chunk.cpp: read at 73, written at 106, moved on at 109-112);
-//   ASPRHEAD, AllSprites_Header_Chunk: the same, 20 (3dc/win95/chunk_gsprites.cpp: read at 72, written at 105, moved on at 108-111).
+//   ENUMHEAD, Enum_Header_Chunk: the same, 20 (avpx/engine/files/enum_chunk.cpp: read at 73, written at 106, moved on at 109-112);
+//   ASPRHEAD, AllSprites_Header_Chunk: the same, 20 (avpx/engine/files/chunk_gsprites.cpp: read at 72, written at 105, moved on at 108-111).
 // The kind is the class the game's loader made of the chunk, not its name alone: a chunk of one of these names somewhere the library
 // doesn't make it that class is plain bytes to the library, and a save never moves it on. These five are every prepare_for_output() in the
 // library that changes a number (the others: the shape morphing chunks number a sub-shape only when it has no number, -1, and

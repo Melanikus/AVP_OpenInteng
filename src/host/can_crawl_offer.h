@@ -1,6 +1,6 @@
 // can_crawl_offer.h: THE CAN CRAWL OFFER (the owner 11-21, alpha.3, through Bishop: "let's enable it, when you do it it pops up a message ..."). Waypoint mode's Add Can Crawl
 // (0x16) and the W key (0x27) set the waypoint's own flags bit 0 (wayflag_cancrawl) exactly as inteng does, so the file stays as inteng would write it; but the game reads that bit
-// only inside an "#if 0" in AlienIsEncouragedToCrawl (AvP 3dc/avp/bh_waypoint.cpp 870-883): it does nothing. So, when the bit is turned ON, the editor offers the module's
+// only inside an "#if 0" in AlienIsEncouragedToCrawl (AvP avpx/game/alien-paths/bh_waypoint.cpp 870-883): it does nothing. So, when the bit is turned ON, the editor offers the module's
 // Airduct flag instead (MODULEFLAG_AIRDUCT 0x80000000: aliens crawl there, bh_near.cpp 2013-2018; marines, bh_marine.cpp 10419-10423; predators, bh_predator.cpp 4298-4302).
 // This file: the offer's words, in one place, and its window (Apply Module Flag / No). Pure. Written 2026-11-21 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".

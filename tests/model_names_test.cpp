@@ -17,8 +17,8 @@
 
 #include "name_model.h"
 
-#include "../avpx/3dc/level_file_name.h"
-#include "../avpx/3dc/win95/chunk_object_name.hpp"
+#include "../avpx/avpx/engine/files/level_file_name.h"
+#include "../avpx/avpx/engine/files/chunk_object_name.hpp"
 
 using namespace model;
 

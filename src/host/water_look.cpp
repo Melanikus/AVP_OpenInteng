@@ -9,14 +9,15 @@
 #include <string>
 
 #include "avpx_data.h"         // AvpxData_Read: the level's AVPXDATA records, as the editor holds them
+#include "avpx_switch.h"       // AvPx_Shown: AvPx=0 draws none of AvPx's water or sky (added 2026-12-18)
 #include "avpx_water.h"        // WaterSurfaces_Read: the level's water, for watersame
 #include "level_file.h"
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "level_view.h"        // LevelView_SetAvPxWater: AvPx's water drawn this frame or not
-#include "ship_record.h"       // ShipRecord::kRecordName: a ship's record, AVPXSHIP (avpx/3dc)
+#include "ship_record.h"       // ShipRecord::kRecordName: a ship's record, AVPXSHIP (avpx/avpx)
 #include "pick_game.h"         // PickGame_Camera: the camera the frame was drawn with, for the press's line
 #include "state_line.h"
-#include "sun_settings.h"      // SunSettings::kRecordName: the level's own sun's record, AVPXSUNS (avpx/3dc)
+#include "sun_settings.h"      // SunSettings::kRecordName: the level's own sun's record, AVPXSUNS (avpx/avpx)
 #include "text_scale.h"
 #include "water_surface_gizmo.h"   // WaterGizmo_OnPlane: where the mouse's line meets a flat plane
 #include "water_look.h"
@@ -214,15 +215,40 @@ void host::WaterLook_SetShown(bool on)
 
 bool host::WaterLook_Shown()
 {
-	return shown;
+	return shown && host::AvPx_Shown();
+}
+
+void host::WaterLook_TakeTheAvPxLookOff()
+{
+	std::vector<char> const none;
+
+	host::WaterLookGame_ReadAgain(none);
+	host::WaterLookGame_ReadSkyAgain(none);
+	host::WaterLookGame_ReadShipsAgain(none);
+	handedWater.clear();
+	handedSun.clear();
+	handedShips.clear();
+	seenFor = nullptr;
 }
 
 void host::WaterLook_Frame(bool waterScreen, int32_t width, int32_t height)
 {
+	// AvPx=0 (avpx_switch.h): none of AvPx's water is drawn or handed, and the level's AvPx data is never handed to the game again after the open took it off
+	if (!host::AvPx_Shown())
+	{
+		drawn = false;
+		viewWidth = width;
+		viewHeight = height;
+		LevelView_SetAvPxWater(false);
+		WaterLookGame_Give(false, true);
+		WaterLookGame_LookUnder(false);
+		return;
+	}
+
 	drawn = shown && waterScreen;
 	viewWidth = width;
 	viewHeight = height;
-	LevelView_SetAvPxWater(drawn);   // Object Placement and Strategy Data only: the hub and every other mode draw none of it (the owner, 2026-12-01)
+	LevelView_SetAvPxWater(drawn);   // Object Placement, Track Editing and Strategy Data only: the hub and every other mode draw none of it (his words, 2026-12-01; Track Editing since OI #169)
 	FollowTheEdits();                  // AvPx's water as the level now holds it, before it is drawn
 	WaterLookGame_Give(shown, true);   // flat, always, in the editor (water_look.h)
 	WaterLookGame_LookUnder(drawn);    // the look under the water only where the water is drawn (water_look.h; added 2026-12-08 for the AvP port)

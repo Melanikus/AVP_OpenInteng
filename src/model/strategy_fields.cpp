@@ -2,7 +2,7 @@
 // and choices. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code". field_model.h says what each column means.
 //
-// THE LAYOUT of every kind is the game's own reader at the pinned AvPx commit: 3dc/avp/win95/strategy_chunk.cpp and .hpp, each kind's
+// THE LAYOUT of every kind is the game's own reader at the pinned AvPx commit: avpx/engine/files/strategy_chunk.cpp and .hpp, each kind's
 // constructor and its GetStrategySize. A strategy's payload starts with two numbers of the chunk's own (index and spare2), then the
 // strategy: its kind, a Type and an ExtraData that every kind has, and then the kind's own fields, from payload +20.
 //

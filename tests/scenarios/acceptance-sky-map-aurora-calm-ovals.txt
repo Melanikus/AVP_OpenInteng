@@ -1,4 +1,4 @@
-# THE AURORA'S CALM OVALS (2026-12-14, a proof; avpx 3dc/aurora_sums.h, shaders/lightSkyAurora.psh). His words, of the pulsar air: "this was
+# THE AURORA'S CALM OVALS (2026-12-14, a proof; avpx avpx/game/weather-water/aurora_sums.h, avpx/shaders/hlsl/lightSkyAurora.psh). His words, of the pulsar air: "this was
 # not supposed to be "pulsar" specifically it was supposed to be a magnetic shield, I was going to ask you for a shader with an electrical
 # atmosphere effect throwing aurora borealist", and of the pictures made for it: "I liked the auroras". This first piece is the calm ovals
 # round the poles of a world with a field (one that spins and has an air), by night. His level as he saved it at 05:12:50 (Als-dm, sha256

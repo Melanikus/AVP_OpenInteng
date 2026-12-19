@@ -1,0 +1,63 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: P plays an OPEN shape's pieces with their cuts closed; the slicer's "Close an open shape's cuts too", asked for that day: "Also can we make a
+# slice of the algorithm that caps the cuts?"; the play: "Trial Play and Apply must work on the capped pieces as on the others"). Sulaco_a's missile01 is one of the game's inanimate objects
+# and its shape has an open edge (60 polygons). Cut into 6 pieces with the box ticked, its cuts are closed where it has material and the words count them; P then puts the capped pieces in the
+# level as a TRIAL, the game breaks the missile with them, and when they are gone the level is as it was (no save asked). RED on the editor before this change: the slicer window has no
+# such box (its second tick box is the hull's), and the words never say a cut was closed.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+# the box ticked (the second tick box): the open shape's cuts closed where it has material
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-check 2
+click-button Slice
+wait 1500
+state
+expect-dialog Shape Mode: slice the shape
+expect-field-has shapemode sliced=6
+expect-field-has shapemode openshell=1
+expect-status cuts closed where it has material
+picture 1
+click-button Close
+wait 400
+click-bar Shape > Show the new pieces
+wait 500
+state
+expect-field-has shapemode showing=newpieces
+picture 2
+# P plays the capped pieces: the trial
+key P
+wait 200
+state
+expect-field-has shapemode play=on
+expect-status of the 6 its list gives
+picture 3
+wait 1500
+state
+picture 4
+wait 300
+picture 5
+wait 6000
+state
+picture 6
+expect-field-has shapemode play=off
+# the trial is out of the level again
+expect-field-same levelchanged

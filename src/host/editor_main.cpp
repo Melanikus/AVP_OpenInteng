@@ -61,7 +61,7 @@
 #include "platform.h"
 #include "renderer.h"
 #include "shader_text.h"   // the renderer's shaders, built into the editor (the owner's "baked in", 11-19)
-#include "shader_built_in.h"   // the same shaders, compiled while the editor was built (avpx win32/shader_built_in.h)
+#include "shader_built_in.h"   // the same shaders, compiled while the editor was built (avpx avpx/renderer/shared/shader_built_in.h)
 #include "echo_sense.h"    // the game's echo sense, kept off in the editor (below)
 #include "frame_timing.h"  // FrameTiming_SetStallMilliseconds: the editor's own bound for the stall list (below)
 #include "d3_func.h"
@@ -140,6 +140,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "autoplot_closers.h"   // the auto-plot's gap closers: their switch (AutoPlotClosers=1)
 #include "autoplot_grid.h"   // the alien auto-plot's pathfinder service (the harness's probe)
 #include "autoplot_switch.h"   // the owner's "hide auto pilot": AutoPlot= read at start-up
+#include "avpx_switch.h"      // AvPx= read at start-up: with 0, the tools and looks only AvPx reads are hidden (added 2026-12-18)
 #include "autoplot_budget.h"   // the plot budget's setting, read as text (AutoPlotMostModuleLooks=)
 #include "autoplot_command.h"  // a running auto-plot's busy cursor (the window's WM_SETCURSOR)
 #include "autoplot_preview.h"  // THE PLOT'S PREVIEW: its switch (PlotPreview= read at start-up)
@@ -183,12 +184,17 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "video_drop.h"          // kVideoDropTag: the harness's drop-file
 #include "video_mode.h"          // VideoMode_Browse: the Video screen's Load > Browse...
 #include "export_map.h"              // ExportMap_Run: Construction's File > Export map...
+#include "fast_files_ui.h"           // FastFiles_Start: the hub's Fast Files menu (unpacking the game's textures from its packs)
 #include "sound_import.h"            // SoundImport_Browse: Object Placement's Create > Load sound...
 #include "texture_import_screen.h"   // TextureImportScreen_Browse: Texture Map's Import > Import texture...
 #include "bitmap_edit_screen.h"      // BitmapEditScreen_Rename / _Replace: Texture Map's Import > Rename texture... and Replace texture...
 #include "all_stock_maps_screen.h"   // Waypoint > Alien auto waypoint > All stock maps: its menu waits, its Esc
 #include "shapes_start_screen.h"     // shapes part 3: the FOUND form at the start, the player's maps searched for object shapes, one a frame
 #include "sky_map_screen.h"   // Sky Map (2026-12-08): its screen, its Sky menu's window
+#include "shape_mode.h"   // Shape Mode (2026-12-18): one shape alone and the pieces it breaks into
+#include "shape_mode_help.h"   // its Mode > Help: what each item of the Shape menu does
+#include "shape_mode_window.h"   // Shape Mode's slicer window
+#include "process_counters.h"   // the state line's "process": private bytes, handles, GDI and USER objects, video memory
 #include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
 #include "editor_actions.h"
@@ -548,6 +554,20 @@ static ui::Box threeMainBox = { 0, 0, 0, 0 };   // the bottom right quarter of t
 
 host::WaypointMode waypointMode;   // Waypoint mode's state (waypoint_mode.h)
 
+// The screens AvPx's water is drawn on (water_look.h): Object Placement, Track Editing (which Object Placement enters with a tracked object selected: inteng's two are one menu object,
+// and the water was left out of it, OI #169) and Strategy Data. Not the hub, nor any other screen.
+static bool OnAWaterScreen()
+{
+	if (barScreen >= host::kIntengScreenCount)
+	{
+		return false;
+	}
+
+	char const *const name = host::kIntengScreens[barScreen].name;
+
+	return strcmp(name, "Object Placement") == 0 || strcmp(name, "Track Editing") == 0 || strcmp(name, "Strategy Data") == 0;
+}
+
 bool OnWaypointScreen()
 {
 	return barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Waypoint") == 0;
@@ -636,7 +656,8 @@ static UINT const kHarnessSelectRow = WM_APP + 3;
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
 //   which item it was or that no item has that command;
 // - kHarnessSave: Save a copy, the same SaveTheCopy File > Save a copy does (its status words say where the copy went); on Object Placement every placed shape's save
-//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it);
+//   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it); on Strategy Data its own Save (StrategySave: the repair
+//   pass, every switch's Links, then the copy; added 2026-12-17, OI #159: until then a scenario's copy skipped the first two);
 // - kHarnessScenarioState: one line, on the next frame drawn: the screen, the titles of the bars, the open prompt (its kPrompt number, 0 for none) and the status words. Every item and every save asks for it too.
 static UINT const kHarnessItem = WM_APP + 4;
 static UINT const kHarnessSave = WM_APP + 5;
@@ -1580,10 +1601,154 @@ static void TheObjectsShown(std::vector<host::LevelObject> *rows)
 	rows->resize(kept);
 }
 
+// SET PARENT (AvPx) AND CLEAR PARENT (AvPx) IN THE RIGHT-CLICK POP-UP (OI #170; asked for on 2026-12-17: "remove the 'have to click center of object near gizmo' right click to
+// putting it in the right click menu (when object is selected show the avpx option with the 'create' menus"). With a placed object or a placed sound selected on Object Placement, the
+// screen's own pop-up (the one with the Quick-create Lists) ends with Set Parent (AvPx)..., and with Clear Parent (AvPx) too when the one selected follows a parent now. A right click
+// anywhere opens it: the click need not be near the object. The rows are the same two the near-the-object list has (PlacedObjectRightClick), and do what they do (SetParentChoose,
+// ClearParentNow), the AvPx-only notice first (#161). They are added at the END, so no row of the pop-up changes its place.
+static int32_t const kPopupSetParent = 0x7c000001;     // above every command of the editor's table, below Sky Map's pop-up rows (kSkyPopupFirst, 0x7d000000) and the groups (kEditorPopupGroupBase)
+static int32_t const kPopupClearParent = 0x7c000002;
+static int32_t const kPopupShapeMode = 0x7c000003;    // Shape Mode: the pop-up's row for the selected placed object's shape (shape_mode.h)
+static std::string shapeModeWords;                    // the status line's words for Shape Mode, kept here so the line never points into a temporary
+
+// True when the current one is a placed object or a placed sound on Object Placement, and *hasParent says whether it follows a parent now
+static bool CurrentCanHaveAParent(bool *hasParent)
+{
+	*hasParent = false;
+
+	if (!OnObjectPlacement())
+	{
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (!open)
+	{
+		return false;
+	}
+
+	std::string parentName;
+	host::ParentSound sound;
+
+	if (CurrentPlacedSound(open, &sound))
+	{
+		*hasParent = host::Parents_ParentOfSound(open, sound.name, &parentName);
+		return true;
+	}
+
+	host::Selected const now = host::Selection_Get();
+
+	if (now.kind != host::SelectedKind::Object)
+	{
+		return false;
+	}
+
+	*hasParent = host::Parents_ParentOf(open, now.objectId, &parentName);
+	return true;
+}
+
+// True when the current one is a placed object (not a sound) on Object Placement: the pop-up's Shape Mode row is for it (shape_mode.h)
+static bool CurrentHasAShape()
+{
+	if (!OnObjectPlacement() || host::ShapeModeScreen_Number() >= host::kIntengScreenCount)
+	{
+		return false;
+	}
+
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::ParentSound sound;
+
+	if (!open || CurrentPlacedSound(open, &sound))
+	{
+		return false;
+	}
+
+	return host::Selection_Get().kind == host::SelectedKind::Object;
+}
+
+// The pop-up's Shape Mode: the selected placed object's shape taken and the Shape Mode screen shown; its Exit goes back to Object Placement. Nothing is written
+static void EnterShapeModeFromPlacement()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::Selected const now = host::Selection_Get();
+	size_t const screen = host::ShapeModeScreen_Number();
+
+	if (!open || !open->Level() || now.kind != host::SelectedKind::Object || screen >= host::kIntengScreenCount)
+	{
+		statusWords = "Shape Mode: select a placed object first";
+		return;
+	}
+
+	std::string words;
+
+	if (!host::ShapeMode_Take(open->Level(), open, now.objectId, &words))
+	{
+		shapeModeWords = words;
+		statusWords = shapeModeWords.c_str();
+		return;
+	}
+
+	host::ShapeMode_SetFromPlacement(true);
+	ShowTheScreen(screen);
+	shapeModeWords = host::ShapeMode_Words();
+	statusWords = shapeModeWords.c_str();
+}
+
+// The screen's own pop-up made in popupRoom, with Set Parent (AvPx)... and Clear Parent (AvPx) at its end when they apply (nothing is added when no placed object or sound is current,
+// or when the pop-up has no room for them). False when the screen has no pop-up
+static bool MakeTheScreensPopup()
+{
+	if (!EditorBar_MakePopup(barScreen, &popupRoom))
+	{
+		return false;
+	}
+
+	bool hasParent = false;
+	bool const canHaveAParent = host::AvPx_Shown() && CurrentCanHaveAParent(&hasParent);   // AvPx=0 (avpx_switch.h): no Set Parent row; Shape Mode stays (stock game too)
+	bool const shapeRow = CurrentHasAShape();
+
+	if ((!canHaveAParent && !shapeRow) || popupRoom.menuCount != 1 || popupRoom.menus[0].items != popupRoom.items)
+	{
+		return true;
+	}
+
+	size_t used = popupRoom.menus[0].count;
+	size_t const wanted = (canHaveAParent ? (hasParent ? 2u : 1u) : 0u) + (shapeRow ? 1u : 0u);
+
+	if (used + wanted > ui::kMenuMostItems || used + wanted > kEditorBarMostItems)
+	{
+		return true;
+	}
+
+	ui::MenuItem const setParent = { "Set Parent (AvPx)...", nullptr, kPopupSetParent, nullptr, -1 };
+	ui::MenuItem const clearParent = { "Clear Parent (AvPx)", nullptr, kPopupClearParent, nullptr, -1 };
+
+	ui::MenuItem const shapeMode = { "Shape Mode", nullptr, kPopupShapeMode, nullptr, -1 };
+
+	if (canHaveAParent)
+	{
+		popupRoom.items[used++] = setParent;
+
+		if (hasParent)
+		{
+			popupRoom.items[used++] = clearParent;
+		}
+	}
+
+	if (shapeRow)
+	{
+		popupRoom.items[used++] = shapeMode;
+	}
+
+	popupRoom.menus[0].count = used;
+	return true;
+}
+
 // The screen's own pop-up at the right press's place, as a right click that didn't drag opens it (EditorWindowProc, WM_RBUTTONUP)
 static void OpenTheScreensPopup()
 {
-	if (EditorBar_MakePopup(barScreen, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
+	if (MakeTheScreensPopup() && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
 	{
 		popupAt = rightPressedAt;
 		popupCascadeChosen = -1;   // a new pop-up: no sub-menu chosen yet
@@ -1626,6 +1791,12 @@ static bool PlacedObjectRightClick(HWND window, LPARAM lParam)
 	}
 
 	PlacementClickUse(pick);
+
+	if (!host::AvPx_Shown())
+	{
+		OpenTheScreensPopup();   // AvPx=0 (avpx_switch.h): no Set Parent list; the object made current and the screen's own pop-up opened (its Shape Mode row)
+		return true;
+	}
 
 	// the rows (shown sorted: Clear before Quick-create before Set); Clear Parent only when the object or the sound follows a parent now
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -2342,6 +2513,7 @@ void LoadTheObjectListAgain()
 	showingLevelSettings = false;
 	fieldHost.Clear();
 	shownRecord = host::FieldRecord();
+	StrategyRecordsChanged();   // every strategy given or taken away, and a level swapped in, comes here: Strategy Data lists the records again at its next question (strategy_screen.cpp)
 }
 
 
@@ -4364,6 +4536,12 @@ void SaveTheCopy()
 		return;
 	}
 
+	// CUT PIECES NOT APPLIED on the Shape Mode screen are not in a save made while it is up (no menu of that screen saves; the harness can): the log says so
+	if (host::ShapeMode_HasUnapplied())
+	{
+		LogString("Shape Mode: " + host::ShapeMode_UnappliedNote() + ": the save does not hold them");
+	}
+
 	// whatever stops this save, its words are this save's: an Exit reads them to say whether the level was saved, so the last save's "Saved a copy" must never stand
 	savedWords = "Not saved: the save did not finish";
 	statusWords.Tag(savedWords.c_str(), StatusTag::SaveNotFinished);
@@ -4910,12 +5088,33 @@ void ExitCleanup(size_t screen);
 // "SAVE CHANGES?" on closing (save_changes_form.h): the question is up, and it was answered (then the close goes ahead without asking again)
 static bool closeAsking = false;
 static bool closeAnswered = false;
+static bool shapeCloseAsking = false;      // the question about cut pieces not applied (Shape Mode) is up, or was answered Leave out / Apply: the close goes on to its own questions
+static bool shapeCloseAnswered = false;
 
 bool LevelChangedSinceSave()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	return open && copySavedChanges != ~0u && open->Changes() != copySavedChanges;
+}
+
+// SHAPE MODE'S TRIAL (shape_mode.h): the slicer's pieces are put into the level for a look and taken out again, and each of those is a swap of the level (ReplaceLevel) that moves its Changes(), so the
+// "changed since save" mark would read changed after a trial the mapper never made a change with. As the placement give-up does it (attachedWasChanged): the mark is kept at the Try, and after the
+// put-back, when the level was not changed before and nothing was saved since, the mark follows the level's count again
+void LevelMark_Keep(bool *wasChanged, unsigned *savedAt)
+{
+	*wasChanged = LevelChangedSinceSave();
+	*savedAt = copySavedChanges;
+}
+
+void LevelMark_FollowAfterPutBack(bool wasChanged, unsigned savedAt)
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (open && !wasChanged && copySavedChanges == savedAt)
+	{
+		copySavedChanges = open->Changes();
+	}
 }
 
 // Whether the level's only changes not saved are those "Save changes?" was answered No for (nothing changed since that No): then nothing saves
@@ -5200,6 +5399,42 @@ void ExitTheMode()
 		}
 
 		LeaveTheMode("", false);
+		return;
+	}
+
+	// THE SHAPE MODE SCREEN'S EXIT (shape_mode.h): Apply and Remove are the only things in it that write the level, so nothing is saved and no camera slot is said; it goes back to Object Placement when it was entered from there.
+	// CUT PIECES NOT APPLIED are asked about first (shape_mode_window.h: Apply, Leave out, Go back): leaving threw them away and said "nothing was changed"
+	if (host::ShapeModeScreen_Is(barScreen))
+	{
+		static bool leaveAnswered = false;
+
+		if (!leaveAnswered && host::ShapeMode_HasUnapplied())
+		{
+			host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::LeavingShapeMode, [](bool go)
+			{
+				if (go)
+				{
+					leaveAnswered = true;
+					ExitTheMode();
+					leaveAnswered = false;
+				}
+			});
+			return;
+		}
+
+		bool const back = host::ShapeMode_CameFromPlacement();
+		host::Selected const was = host::Selection_Get();   // LeaveTheMode clears the selection (as every mode's Exit does): the object is selected again, so Object Placement is as it was left
+
+		static std::string exitWords;   // the status line keeps a pointer to its words, so they live here (never a temporary)
+
+		exitWords = host::ShapeMode_ExitWords();
+		LeaveTheMode(exitWords.c_str(), false, back ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+
+		if (back && was.kind == host::SelectedKind::Object)
+		{
+			host::Selection_Set(was);
+		}
+
 		return;
 	}
 
@@ -5564,6 +5799,11 @@ bool onTextureMap = false;
 // Placement, Strategy Data with its flag views, and Texture Map. The wireframe modes draw no surfaces to see it past
 static bool EditingViewShowsSky()
 {
+	if (!host::AvPx_Shown())
+	{
+		return false;   // AvPx=0 (avpx_switch.h): the game draws its sky as it always has, in its sky rooms only
+	}
+
 	if (onTextureMap)
 	{
 		return true;
@@ -6323,6 +6563,21 @@ void OnScreenChanged(size_t was, size_t now)
 		host::StarEdit_LeftSkyMap(theCamera);   // the level's camera given back, if the mode's Exit didn't already (star_edit.h)
 	}
 
+	host::ShapeMode_ScreenChanged(was, now, theCamera);   // Shape Mode entered (the level's camera kept) or left (given back, the shape let go): shape_mode.h
+
+	if (!host::ShapeModeScreen_Is(was) && host::ShapeModeScreen_Is(now))
+	{
+		fieldsOpenedAt = 0;   // the object's field panel and the object list are put away: their fields would change the object from a screen that writes nothing
+		listOpenedAt = 0;
+		fieldsHaveKeys = false;
+	}
+
+	if (!host::ShapeModeScreen_Is(was) && host::ShapeModeScreen_Is(now) && !host::ShapeMode_Has())
+	{
+		shapeModeWords = host::ShapeMode_Words();
+		statusWords = shapeModeWords.c_str();
+	}
+
 	host::VideoModeScreen_ScreenChanged(was, now);   // the Video screen entered (its preview's place) or left by any way (its video let go: video_mode_screen.h)
 	host::BitmapEditScreen_ScreenChanged(was, now);  // Replace texture waiting for a dropped picture gives the wait up (bitmap_edit_screen.h)
 
@@ -6920,7 +7175,7 @@ static void CurrentObjectTextLines(std::function<void(std::string const &)> cons
 			// Track Properties tick as it stands, written at Stop Track Edit), or why AvPx leaves out a record it has (renamed since, no track, past the 32)
 			{
 				bool const edited = trackEditing && trackEd.working && memcmp(trackEd.id, one.id, 8) == 0;
-				host::RideState const riders = edited ? host::RideState() : host::Ride_StateOf(open, one.id);
+				host::RideState const riders = (edited || !host::AvPx_Shown()) ? host::RideState() : host::Ride_StateOf(open, one.id);   // AvPx=0: no riders line (avpx_switch.h)
 
 				if (edited ? trackEd.working->ridersOffered && trackEd.working->carriesRiders : riders.carries)
 				{
@@ -8797,6 +9052,73 @@ void RunAction(int32_t id)
 		PlacedHierarchyCommand(host.placedHierarchyCommand);
 	}
 
+	// Shape Mode's Shape menu (shape_mode.h)
+	if (host.shapeModeCommand == host::kShapeModeResetCommand)
+	{
+		shapeModeWords = host::ShapeMode_ResetView();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModePiecesCommand)
+	{
+		shapeModeWords = host::ShapeMode_TogglePieces();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeSliceCommand)
+	{
+		host::ShapeModeWindow_Open();   // the slicer's window (shape_mode_window.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModePiecesListCommand)
+	{
+		host::ShapeModeWindow_OpenPieces();   // the stack view's list of the shape's own pieces (shape_mode_window.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModePullApartCommand)
+	{
+		shapeModeWords = host::ShapeMode_TogglePullApart();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeEditCommand)
+	{
+		shapeModeWords = host::ShapeMode_ToggleEdit();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeDeleteCommand)
+	{
+		shapeModeWords = host::ShapeMode_DeletePicked();   // the gizmo's picked piece taken out of the working pieces (shape_mode.h)
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeHelpCommand)
+	{
+		host::ShapeModeHelp_Open();   // the table of the Shape menu: what each item does and whether it changes the level (shape_mode_help.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModeRemoveCommand)
+	{
+		host::ShapeModeWindow_OpenRemove();   // the question, then the pieces taken out of the level on the mapper's yes (shape_mode_window.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModeApplyCommand)
+	{
+		host::ShapeModeWindow_OpenApply();   // the question, then the pieces written into the level on the mapper's yes (shape_mode_window.h)
+	}
+	else if (host.shapeModeCommand == host::kShapeModePutBackCommand)
+	{
+		shapeModeWords = host::ShapeMode_PutBackApplied();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModePlayCommand)
+	{
+		shapeModeWords = host::ShapeMode_PlayStart();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeTexturesCommand)
+	{
+		shapeModeWords = host::ShapeMode_ToggleTextures();
+		statusWords = shapeModeWords.c_str();
+	}
+	else if (host.shapeModeCommand == host::kShapeModeNewPiecesCommand)
+	{
+		shapeModeWords = host::ShapeMode_ToggleNewPieces();
+		statusWords = shapeModeWords.c_str();
+	}
+
 	// Sky Map's Sky menu (sky_map_screen.h): the sky window, or one of the three Lighting looks, the same commands and the same looks as Strategy Data's
 	if (host.skyMapCommand == host::kSkyMapSunCommand)
 	{
@@ -8843,6 +9165,11 @@ void RunAction(int32_t id)
 	if (host.exportMap)
 	{
 		host::ExportMap_Run();   // Construction's File > Export map...: the open level's tree, to paste at the AvP root (export_map.h)
+	}
+
+	if (host.fastFiles)
+	{
+		host::FastFiles_Start(host.fastFiles == 2);   // the hub's Fast Files menu: Unpack Textures (this level) / (All maps) (fast_files_ui.h)
 	}
 
 	if (host.waterSurface)
@@ -9548,6 +9875,25 @@ static void PopupPicked(int32_t action)
 		return;
 	}
 
+	// Set Parent (AvPx) and Clear Parent (AvPx), the pop-up's last rows (MakeTheScreensPopup): the AvPx-only notice first, the first time in this run (#161)
+	if (action == kPopupSetParent && host::AvPx_Shown())   // AvPx=0: the row is not shown, and its number does nothing (avpx_switch.h)
+	{
+		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { SetParentChoose(); });
+		return;
+	}
+
+	if (action == kPopupClearParent && host::AvPx_Shown())
+	{
+		host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { ClearParentNow(); });
+		return;
+	}
+
+	if (action == kPopupShapeMode)
+	{
+		EnterShapeModeFromPlacement();
+		return;
+	}
+
 	RunAction(action);
 }
 
@@ -10016,6 +10362,39 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	if ((message == WM_SYSKEYDOWN || message == WM_SYSKEYUP) && wParam == VK_F10)
 	{
 		message = message == WM_SYSKEYDOWN ? WM_KEYDOWN : WM_KEYUP;
+	}
+
+	// DELETE ON THE SHAPE MODE SCREEN takes the piece the gizmo has picked out of the working pieces, and nothing else: the key is the screen's for good, so it never reaches the level behind (a key down
+	// once, not its repeats; its key-up and every other key are dropped below)
+	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == VK_DELETE && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
+	{
+		shapeModeWords = host::ShapeMode_DeletePicked();
+		statusWords = shapeModeWords.c_str();
+		keyDown[wParam & 0xFF] = false;
+		return 0;
+	}
+
+	// THE SHAPE MODE SCREEN'S KEYS (shape_mode.h): with no menu, window or prompt open, a key that is not the screen's own (A, Z, P) does nothing: the level behind is hidden, and Delete, the
+	// zoom (Insert), the fly keys, the camera slots and Object Placement's keys would change it (the report of 2026-12-18: the level was reached through the mode). System keys are the menu bar's
+	if (host::ShapeModeScreen_Is(barScreen) && (message == WM_KEYDOWN || message == WM_KEYUP) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone &&
+		!host::ShapeMode_OwnsKey((int)wParam))
+	{
+		keyDown[wParam & 0xFF] = false;
+		return 0;
+	}
+
+	// Esc gives a piece gizmo's drag up (shape_mode.h)
+	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == VK_ESCAPE && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && host::ShapeMode_EditEscape())
+	{
+		return 0;
+	}
+
+	// P plays the break (shape_mode.h): the key goes down once (not its repeats), with no menu, window or prompt open
+	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == 'P' && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
+	{
+		shapeModeWords = host::ShapeMode_PlayStart();
+		statusWords = shapeModeWords.c_str();
+		return 0;
 	}
 
 	if (message == WM_SETCURSOR && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
@@ -10895,7 +11274,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// with a flag in view, F does the flag's Add on the picked modules, Shift+F its Remove (FUN_00525700 0x525779: the slot 0xd87a86 is F, 0xd87a5e the Shift-like slot)
 						StrategyModeCommand(shiftHeld ? strategyViewAdd + 1 : strategyViewAdd);
 					}
-					else if (wParam == 'L' && !shiftHeld && ((OnStrategyScreen() && !strategyFlagPage) || host::SkyMapScreen_Is(barScreen)))
+					else if (wParam == 'L' && !shiftHeld && host::AvPx_Shown() && ((OnStrategyScreen() && !strategyFlagPage) || host::SkyMapScreen_Is(barScreen)))   // AvPx=0: no lit look (avpx_switch.h)
 					{
 						// Strategy Data's page 0 (and a kind's view) reads no L (strategy-data.md S-58), so ours is free here: the next of AvPx
 						// lighting's three looks (view_toggles.h, AVPX LIGHTING; asked 2026-12-06). Copy Strategy's collector keeps its own L above. Sky Map (2026-12-08) has no L of
@@ -10973,7 +11352,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			{
 				POINT const pressedAt = InThePanels(window, lParam);
 
-				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() &&
+				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() && !host::ShapeModeScreen_Is(barScreen) &&
 					!popupBar.IsOpen() && !WaterPictureGrid_IsOpen() && !ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
 				{
 					host::WaterLook_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
@@ -11190,6 +11569,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// THE SHAPE MODE SCREEN (shape_mode.h): the level is hidden, so a press outside the panels reaches nothing of it: no pick (the module lying behind the shape was picked before this),
+			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (WM_MOUSEMOVE) and is not touched
+			if (answer == ui::MenuAnswer::Nothing && host::ShapeModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
+			{
+				host::ShapeMode_EditPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));   // the piece gizmo: a handle of it, or a pick of a piece (shape_mode.h)
+				return 0;
+			}
+
 			// A press the menu bar took nothing from goes to the panels first (L-1: they are over the level): on a row of the object list it
 			// selects that row's object, even when the row was chosen already, as the selection may be something else by now (Added
 			// 2026-11-14 by Melanikus (Dietrich), F3); on any other panel's gray it does nothing. Only a press outside every panel reaches the
@@ -11325,6 +11712,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (WaterGizmo_Release()) { return 0; }   // a water surface's drag let go: written (water_gizmo.h)
 			if (WaterfallGizmo_Release()) { return 0; }   // a waterfall's drag let go: written (waterfall_gizmo.h)
 			if (WaypointGizmo_Release()) { return 0; }   // a waypoint-box drag let go: written (waypoint_gizmo.h)
+			if (host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditRelease()) { return 0; }   // the piece gizmo's drag let go (shape_mode.h)
 			if (GizmoScreen_Release()) { return 0; }   // a gizmo drag let go: written (gizmo_screen.h)
 			if (OnWaypointScreen() && WaypointMouse_Release(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) { return 0; }   // a waypoint box dragged onto another: linked (waypoint_mouse.h)
 
@@ -11635,7 +12023,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// A right click that didn't drag, on a screen with a second menu table, opens it at the pointer (inteng's pop-up)
 			if (rightButtonDown && !rightDragged && !menuBar.IsOpen() && !ALowerMenuIsOpen() && promptFor == kPromptNone && !textPanelText
-				&& EditorBar_MakePopup(barScreen, &popupRoom) && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
+				&& MakeTheScreensPopup() && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
 			{
 				popupAt = rightPressedAt;
 				popupCascadeChosen = -1;   // a new pop-up: no sub-menu chosen yet
@@ -11726,6 +12114,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
 			if (window == hWndMain && WaterfallGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waterfall's drag has the pointer (waterfall_gizmo.h)
 			if (window == hWndMain && WaypointGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waypoint-box drag has the pointer
+			if (window == hWndMain && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditPointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // the piece gizmo's drag has the pointer (shape_mode.h)
 			if (window == hWndMain && GizmoScreen_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a gizmo drag has the pointer
 			if (window == hWndMain && (wParam & MK_LBUTTON)) { host::WaterLook_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam))); }   // no gizmo's drag: the water's drag follows the pointer (water_look.h: only watched)
 
@@ -11874,14 +12263,22 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (NobodyWatching())
 			{
 				// on Object Placement every placed shape's save first, as its own Save and Exit do (SaveEveryPlacedShape), so a scenario's copy is the one the mapper's Save writes; a
-				// refusal goes on the status line as theirs does
-				std::string const placedRefused = SaveEveryPlacedShape();
-
-				SaveTheCopy();
-
-				if (!placedRefused.empty())
+				// refusal goes on the status line as theirs does. On Strategy Data the screen's own Save, which is the bar's, File > Save a copy's and Exit's Yes (StrategySave: the
+				// repair pass, the Links, then the copy), for the same reason (OI #159)
+				if (OnStrategyScreen())
 				{
-					statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+					StrategySave();
+				}
+				else
+				{
+					std::string const placedRefused = SaveEveryPlacedShape();
+
+					SaveTheCopy();
+
+					if (!placedRefused.empty())
+					{
+						statusWords = AfterThePlacedSave(placedRefused, savedWords).c_str();   // copied (status_words.h)
+					}
 				}
 
 				// said at once (the next frame's own status words may replace them), and the save's OWN words: this line is the harness's, never on the screen, so it keeps the
@@ -12116,6 +12513,31 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 
+			// CUT PIECES NOT APPLIED on the Shape Mode screen are asked about first (shape_mode_window.h): closing threw them away unsaid. Go back keeps the editor open; the close goes on after Apply or Leave out
+			if (!shapeCloseAnswered && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_HasUnapplied())
+			{
+				if (!shapeCloseAsking)
+				{
+					shapeCloseAsking = true;
+					host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
+					{
+						shapeCloseAsking = false;
+
+						if (go)
+						{
+							shapeCloseAnswered = true;
+							PostMessageA(editorWindow, WM_CLOSE, 0, 0);
+						}
+						else
+						{
+							statusWords = "The editor stays open: the cut pieces are not applied yet";
+						}
+					});
+				}
+
+				return 0;
+			}
+
 			// SAVE CHANGES? (save_changes_form.h; asked for on 2026-12-08, after a Sky Map edit was lost on closing): a level with changes not saved asks
 			// before the editor closes. Yes saves (the editor's own save) and closes, or says why not and stays open; No closes; Cancel stays. Asked
 			// once: a second close while the question is up waits for its answer
@@ -12138,12 +12560,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 								notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
 								statusWords = notSavedWords.c_str();
+								shapeCloseAnswered = false;
 								return;
 							}
 						}
 						else if (answer != host::kDialogNo)
 						{
 							statusWords = "The editor stays open: its changes are not saved yet";
+							shapeCloseAnswered = false;
 							return;
 						}
 
@@ -12347,6 +12771,22 @@ static bool SkyMapOrbitFrame(FlyCamera *camera)
 	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
 
 	if (!host::StarProof_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
+	{
+		return false;
+	}
+
+	mouseTurn = 0;
+	mouseLook = 0;
+	return true;
+}
+
+// SHAPE MODE'S ORBIT CAMERA (shape_mode.h): round the shape, the right drag swinging it, A nearer and Z farther as on Sky Map. False when no shape is held: the fly camera moves as before
+static bool ShapeModeOrbitFrame(FlyCamera *camera)
+{
+	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !(GetKeyState(VK_CONTROL) & 0x8000);
+	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
+
+	if (!host::ShapeMode_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
 	{
 		return false;
 	}
@@ -14108,6 +14548,8 @@ void KeepTheShownLocationsInPlay()
 // Without the setting the field is not added: it looks every placed object up in the view each frame.
 static bool viewObjectsProbe = false;
 
+static std::string BadGuyBlocksWords(OpenLevelFile *open);   // the harness's viewbadguys field (below, where the generators' IDs are)
+
 static void SayTheViewsPlacedObjects()
 {
 	OpenLevelFile *const open = viewObjectsProbe ? LevelObjects_OpenForEdit() : nullptr;
@@ -14148,6 +14590,7 @@ static void SayTheViewsPlacedObjects()
 
 	StateLine_Add("viewobjects", "placed " + std::to_string((unsigned long long)placed.size()) + " noblock " + std::to_string((unsigned long long)noBlock) + " elsewhere " +
 		std::to_string((unsigned long long)elsewhere) + list);
+	StateLine_Add("viewbadguys", BadGuyBlocksWords(open));
 }
 
 // A location put on the object (Next, Prev, Delete Current, Change shown location): in the level, then in the view (see above). acceptance-object-altloc-delete-,
@@ -15930,6 +16373,54 @@ static void GeneratorIdsRefresh(OpenLevelFile *open)
 	generatorIdsFor = open->Generation();
 }
 
+// THE VIEW'S BAD GUYS, for the harness only (with viewobjects, ViewObjectsProbe=1; OI #172): each bad guy of the level and the game's block for it in the view (its model, found by the game's own ID,
+// as a placed object's is), "bad <n> withblock <n>", then "|<name> behaviour <n> at <x> <y> <z>" (its strategy's behaviour type: 4 an Alien, 7 a Predator, 19 a sentry gun) or "|<name> none" for each. A bad guy made or changed in the sitting has its block only once the
+// view has loaded the working bytes (PutTheNewObjectInPlay).
+// Since 2026-12-17 (issue #171: the model follows the gizmo's move and turn) each entry with a block ends " facing <x> <y> <z>": which way the block faces, in thousandths
+// (LevelView_ObjectBlockFacing).
+static std::string BadGuyBlocksWords(OpenLevelFile *open)
+{
+	std::vector<host::SpecialObject> all;
+	std::string list;
+	size_t bad = 0, withBlock = 0;
+
+	if (host::SpecialObjects_Read(open, &all) != host::SpecialResult::Done)
+	{
+		return "unread";
+	}
+
+	GeneratorIdsRefresh(open);
+
+	for (host::SpecialObject const &one : all)
+	{
+		if (one.kind != host::SpecialKind::BadGuy)
+		{
+			continue;
+		}
+
+		int32_t at[3] = { 0, 0, 0 };
+		auto const found = generatorIdsByName.find(one.name);
+		bool const haveBlock = found != generatorIdsByName.end() && LevelView_ObjectBlockAt(found->second.data(), at);
+
+		bad++;
+		withBlock += haveBlock ? 1 : 0;
+
+		if (list.size() < 6000)
+		{
+			int32_t facing[3] = { 0, 0, 0 };
+
+			list += "|" + one.name + (haveBlock ? " behaviour " + std::to_string(LevelView_ObjectBlockBehaviour(found->second.data())) + " at " + std::to_string(at[0]) + " " + std::to_string(at[1]) + " " + std::to_string(at[2]) : std::string(" none"));
+
+			if (haveBlock && LevelView_ObjectBlockFacing(found->second.data(), facing))
+			{
+				list += " facing " + std::to_string(facing[0]) + " " + std::to_string(facing[1]) + " " + std::to_string(facing[2]);
+			}
+		}
+	}
+
+	return "bad " + std::to_string((unsigned long long)bad) + " withblock " + std::to_string((unsigned long long)withBlock) + list;
+}
+
 // The special objects as boxes in the world (R_SetEditorWorldLines, depth-tested): the twelve edges of a cube round each place, 300 mm (the current one 500 mm), in the kind's colour. The nearest 120 that the view
 // sees. The text beside them is the panel pass's. Cleared when the screen is left. (inteng gives each a render block of its own: unread, unfinished-in-inteng.md.)
 static std::vector<host::TrackLine> specialWorldLines;
@@ -16584,14 +17075,18 @@ void SpecialIconTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 		double const place[3] = { (isLive ? live.place[0] : o.place[0]) * scale, (isLive ? live.place[1] : o.place[1]) * scale, (isLive ? live.place[2] : o.place[2]) * scale };
 		double axes[9];
 		bool haveAxes = false;
-		float turned[4];
 
 		if (o.kind == host::SpecialKind::Generator || o.kind == host::SpecialKind::BadGuy)
 		{
-			// about the vertical axis by the heading (4096 to a turn), by the game's own Euler matrix
-			float const identity[4] = { 0, 0, 0, 1 };
+			// about the vertical axis by the heading (4096 to a turn), as the game makes the thing's matrix: CreateEulerMatrix turned the other way round
+			// (movable_matrix.h Movable_MatrixOfHeading; bh_agun.cpp:372-374 for a sentry gun). While a drag holds it, by that drag's turn. (Changed 2026-12-17
+			// for issue #171: the icon was drawn by CreateEulerMatrix itself, not turned round, so it faced the mirror of the game's way, (-sin, 0, cos) for
+			// (sin, 0, cos), at every heading but 0 and 2048; and it stood still during a drag.)
+			int32_t headingMatrix[9];
 
-			haveAxes = host::TrackPlay_TurnedBy(identity, (double)(o.heading & 4095) * 360.0 / 4096.0, 0.0, 0.0, turned) && host::TrackPlay_QuatAxes(turned, axes);
+			if (isLive) { host::Movable_MatrixOfTurn(live.turn, headingMatrix); } else { host::Movable_MatrixOfHeading(o.heading, headingMatrix); }
+
+			haveAxes = host::Movable_MatrixAxes(headingMatrix, axes);
 		}
 		else if (o.kind == host::SpecialKind::ParticleGenerator)
 		{
@@ -16962,6 +17457,8 @@ struct FramePanels
 static void AddThePanels(void *context)
 {
 	FramePanels const *const frame = (FramePanels const *)context;
+
+	LevelView_BreakDrawEffects();   // Shape Mode's Play: the game's explosion and particles, moved and drawn inside the frame (level_view.h)
 
 	if (frame)
 	{
@@ -17360,6 +17857,7 @@ static void CloseTheLevel(bool programEnd, long pictureAfter)
 	// THE PLACEMENT PICKER closes before its level goes (Frost's lead, Bishop's order, 2026-11-23): its list and its tiles' shape numbers are this level's, and
 	// left open across a reopen a tile could draw and place another shape than the one it names. (Its check of the level's generation catches any other way.)
 	ShapePickerScreen_Close(false);
+	host::FastFiles_Close();   // a Fast Files window still up: its pictures' textures go back before the renderer's end (fast_files_ui.h)
 	WaterPictureGrid_LevelGoes();   // the picture grid too: its choices are this level's, and the pictures it kept go before the level does (water_picture_grid.h)
 
 	// THE SHAPE CHOOSER is left before its level goes, as its Esc leaves it (Bishop's order 2026-11-24, acceptance-shape-chooser-reopen): its preview is a block of the
@@ -18011,6 +18509,35 @@ static int MainAsItWas(int, char **)
 	host::AutoPlotClosers_Load(layoutSettingsFile);   // the gap closers' switch (autoplot_closers.h): AutoPlotClosers=1, a scored candidate, off unless asked
 	host::AutoPlot_SetShown(GetPrivateProfileIntA("Editor", "AutoPlot", 0, layoutSettingsFile) == 1);   // the owner's "hide auto pilot" (11-19): Waypoint's Auto-plot items only with AutoPlot=1 (autoplot_switch.h)
 	host::PlotPreview_SetOn(GetPrivateProfileIntA("Editor", "PlotPreview", 1, layoutSettingsFile) != 0);   // THE PLOT'S PREVIEW: on unless the ini says 0 (Frost's timing)
+	// THE AVPX SWITCH (avpx_switch.h): AvPx= read as text and judged whole; a line that is missing reads as 1 (the default text has a line break, which no ini
+	// value can hold). With 0: no Carries riders box, AvPx's look taken off after every open, and a start on Sky Map (-screen) starts on Construction
+	{
+		char avpxText[32] = "";
+		std::string avpxWhy;
+
+		GetPrivateProfileStringA("Editor", "AvPx", "\n", avpxText, sizeof(avpxText), layoutSettingsFile);
+		host::AvPx_SetShown(host::AvPx_FromText(avpxText, strcmp(avpxText, "\n") == 0, &avpxWhy));
+
+		if (!avpxWhy.empty())
+		{
+			LogString("settings: " + avpxWhy);
+		}
+
+		if (!host::AvPx_Shown())
+		{
+			LogString("settings: AvPx=0: the tools and the look only AvPx reads are hidden (Sky Map, water, rain, Set Parent, riders, the AvPx lighting); the level's AvPx data is kept as it is");
+			host::TrackEdit_UseRiders(nullptr, nullptr);
+			LevelView_SetAfterOpen(host::WaterLook_TakeTheAvPxLookOff);
+
+			if (host::SkyMapScreen_Is(barScreen))
+			{
+				LogString("settings: AvPx=0: Sky Map is AvPx only, so the editor starts on Construction");
+				barScreen = host::kIntengHub;
+				startScreen = host::kIntengHub;
+				EditorBar_SetPage(0);
+			}
+		}
+	}
 	// THE PLOT'S BUDGET (autoplot_command.h): AutoPlotMostModuleLooks= lowers or raises it, 1 to 16000000. Read as TEXT and judged whole (autoplot_budget.h): the
 	// number read straight from the ini kept a number's leading digits and wrapped past 32 bits, so 8,000,000 gave a budget of 8 (Drake's review of 6774ce25, MUST 1).
 	// One that is refused or held is said in the log now, and on the status line once the first level is open (its own words are made then, and would replace them)
@@ -18503,6 +19030,9 @@ static int MainAsItWas(int, char **)
 
 		}
 		else if (host::SkyMapScreen_Is(barScreen) && host::StarProof_OrbitsShown() && SkyMapOrbitFrame(&camera))
+		{
+		}
+		else if (host::ShapeModeScreen_Is(barScreen) && ShapeModeOrbitFrame(&camera))
 		{
 		}
 		else
@@ -19006,6 +19536,7 @@ static int MainAsItWas(int, char **)
 			WaypointGizmo_Frame(layout.view.width, layout.view.height);   // the waypoint-box gizmo's lines, after Drake's (waypoint_gizmo.h)
 			WaterGizmo_Frame(layout.view.width, layout.view.height);   // the water surface's gizmo lines, after Drake's (water_gizmo.h)
 			WaterfallGizmo_Frame(layout.view.width, layout.view.height);   // the waterfall's gizmo lines, after the water's (waterfall_gizmo.h)
+			host::ShapeMode_EditFrame(threeMainBox.width > 0 ? threeMainBox.x : 0, threeMainBox.width > 0 ? threeMainBox.y : 0, threeMainBox.width > 0 ? threeMainBox.width : layout.view.width, threeMainBox.width > 0 ? threeMainBox.height : layout.view.height);   // Shape Mode's piece gizmo, after the other gizmos' (shape_mode.h)
 
 			// inteng's 3-view screen shows the TRACK of the selected object, in the object's own space, centre at 0, 0, 0 (run 18). Its lines are made again when
 			// the selection changes or the track does.
@@ -19371,14 +19902,33 @@ static int MainAsItWas(int, char **)
 		FlyCamera const drawCamera = PlotPreviewView_Frame(camera, 0, 0, windowWidth, windowHeight);   // THE PLOT'S PREVIEW (plot_preview_view.h): its camera while the plot runs
 		PlotPreviewState_Line();
 		// the gizmo made again once this frame's camera is in, so it is drawn with the camera it was made from (gizmo_screen.h GizmoScreen_AfterEyes; the owner: it "flickers alot")
-		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); }, nullptr);   // the waypoint-box and water gizmos after Drake's: his, with nothing of his own, sends no lines (waypoint_gizmo.h, water_gizmo.h)
+		LevelView_SetAfterEyes([](void *) { GizmoScreen_AfterEyes(); WaypointGizmo_AfterEyes(); WaterGizmo_AfterEyes(); WaterfallGizmo_AfterEyes(); host::ShapeMode_EditAfterEyes(); }, nullptr);   // the waypoint-box, water and piece gizmos after the object gizmo's: each, with nothing of its own, sends no lines (waypoint_gizmo.h, water_gizmo.h, shape_mode.h)
 		KeepTheShownLocationsInPlay();   // an object the game's loader rolled onto another of its alternate locations is drawn where the level shows it (Alt Locations, above)
 		SayTheViewsPlacedObjects();      // the harness's viewobjects field (ViewObjectsProbe=1): every placed object's block in the view, after the keeper above
-		host::WaterLook_Frame(barScreen < host::kIntengScreenCount && (strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 ||
-			strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement and Strategy Data only,
+		host::WaterLook_Frame(OnAWaterScreen(), layout.view.width, layout.view.height);   // the water's look given to AvPx (drawn on Object Placement, Track Editing and Strategy Data only,
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+		if (host::ShapeModeScreen_Is(barScreen))
+		{
+			static std::string playSaid;   // a copy: the status line never points into a temporary
+
+			playSaid = host::ShapeMode_PlayFrame(frameSeconds);   // Play the break: the game's own break stepped a frame, in its room
+
+			if (!playSaid.empty())
+			{
+				statusWords = playSaid.c_str();
+			}
+
+			std::string const playNotes = host::ShapeMode_PlayNotesForWindow();   // a Play on a track object that ended: what the game would also do, too long for the status line
+
+			if (!playNotes.empty())
+			{
+				host::ShapeModeWindow_OpenPlayNotes(playNotes);
+			}
+		}
+
+		host::ShapeMode_Frame(host::ShapeModeScreen_Is(barScreen));   // Shape Mode: the level hidden and the shape's triangles given, or the level shown again (shape_mode.h)
 
 		if (char const *const clockSaid = host::StarProof_ClockNews())
 		{
@@ -19401,6 +19951,7 @@ static int MainAsItWas(int, char **)
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
 		StateLine_Add("plotmessage", AutoPlotCommand_MessageShown().empty() ? std::string("off") : AutoPlotCommand_MessageShown());   // the auto-plot's start message this frame drew
 		StateLine_Add("plotmessagebox", AutoPlotCommand_MessageBox().empty() ? std::string("off") : AutoPlotCommand_MessageBox());   // and its black box
+		StateLine_Add("shapemode", host::ShapeMode_StateWords());   // Shape Mode: off, or the shape's polygons, triangles, pieces and what is shown (shape_mode.h)
 		StateLine_Add("allstockmaps", host::AllStockMaps_StateWords());   // All stock maps: busy or idle, level N of M, file, stage, the last verdict, the worst frame while plotting (all_stock_maps.h)
 		StateLine_Add("plotbudget", std::to_string((unsigned long long)AutoPlotCommand_ModuleBudget()));   // THE PLOT'S BUDGET a run uses: the cells an AI module's searches may look at (autoplot_command.h)
 		StateLine_Add("shapes", host::ShapesStartScreen_StateWords());   // shapes part 3: off, asking, not now, searching N of M, done and its words (shapes_start_screen.h)
@@ -19832,6 +20383,11 @@ static int MainAsItWas(int, char **)
 			StateLine_Add("levelimages", std::to_string(OpenLevelFile::ImagesMade()));   // level images made this run (level_file.h)
 			host::AutoPlotGrid_ProbeStateLine();   // autoplotgrid, autoplotways (only with AutoPlotProbe=1)
 			StateLine_Add("shaders", "built-in " + std::to_string(host::ShaderText_Served()) + " missing " + std::to_string(host::ShaderText_Missing()));   // shader_text.h: the renderer's asks, served from the editor's own set and not
+			{
+				host::ProcessCounters counters;   // process_counters.h: what this process holds, for the leak and handle runs
+
+				StateLine_Add("process", host::ProcessCounters_Read(&counters) ? host::ProcessCounters_Words(counters) : std::string("unreadable"));
+			}
 			StateLine_Add("levelmemory", LevelView_MemoryWords());   // level_view.h: what the open level took of its 40 blocks of memory (Frost 2026-11-21)
 			StateLine_Add("tracksounds", host::TrackPlay_HeldSoundsWords());   // track_play_game.h: the sounds the track player keeps, and whether the game freed them with the level (the reload audit, Frost 2026-11-24)
 			std::string surfaceCopy = GizmoScreen_LiveCopyWords();
@@ -20026,6 +20582,7 @@ static int MainAsItWas(int, char **)
 			StateLine_Add("dialogpast", dialogNow.past);           // a form's parts reaching past its window (dialogs.cpp PastTheWindow), "none" when all fit
 			StateLine_Add("dialogwindow", dialogNow.window);       // a form's own window box, "<x> <y> <width> <height>"
 			StateLine_Add("dialoglabels", dialogNow.labels);       // a form's labels' words, in its order (Dietrich 11-27)
+			StateLine_Add("dialogpictures", dialogNow.pictures);   // a form's pictures and where they are drawn (dialogs.h; added 2026-12-18 for the AvP port)
 			StateLine_Add("dialogfocus", dialogNow.focus);         // a form's box in focus, "<n>" or "<n> whole" (dialogs.h; added 2026-12-04 for the AvP port)
 			StateLine_Add("dialogbuttonsoff", dialogNow.buttonsOff);   // a form's off buttons, drawn grey (dialogs.h; added 2026-12-04 for the AvP port)
 

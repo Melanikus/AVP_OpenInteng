@@ -1,5 +1,6 @@
 // Stand-ins for what the game's maths.cpp takes from plspecfn.cpp: four functions (MakeNormal, Normalise, Magnitude, _Dot) and one value
-// (ll_zero), for the tests that link maths.cpp without plspecfn.cpp: host_parent_sums_test, host_cage_test and tests/scenarios/verify_cage.
+// (ll_zero), for the tests that link maths.cpp without plspecfn.cpp: host_parent_sums_test, host_cage_test, tests/scenarios/verify_cage and
+// host_movable_special_test (its heading checks, since 2026-12-17).
 // Written 2026-12-11 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Why not plspecfn.cpp itself: it needs the game's modules, strategies and drawing order (module.h, strategy_def.h, kzsort.h, ...), and
@@ -27,7 +28,7 @@ LONGLONGCH ll_zero = {0, 0};
 [[noreturn]] static void StandInCalled(char const *name)
 {
 	printf("  FAILED  %s was called, and this test has only a stand-in for it (tests/game_maths_stand_ins.cpp): link the game's own "
-		"(avpx/3dc/win95/plspecfn.cpp) or test that code another way\n", name);
+		"(avpx/avpx/engine/maths/plspecfn.cpp) or test that code another way\n", name);
 	fflush(stdout);
 	_exit(3);
 }

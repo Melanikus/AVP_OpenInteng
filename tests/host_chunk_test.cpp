@@ -1,4 +1,4 @@
-// The test of the block a chunk is written into before a save: Chunk::make_data_block_from_chunk in avpx/3dc/win95/chunk.cpp. Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng.
+// The test of the block a chunk is written into before a save: Chunk::make_data_block_from_chunk in avpx/avpx/engine/files/chunk.cpp. Written 2026-11-17 by Melanikus (Bishop) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS. make_data_block_from_chunk makes a block of the chunk's size and has the chunk's fill_data_block write into it. A save writes the whole level that way (File_Chunk::write_file

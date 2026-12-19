@@ -1,7 +1,7 @@
 // star_proof_view.cpp: see star_proof_view.h. Written 2026-12-08 for the AvP port.
 //
 // THE RECORD is the level's AVPXSYST, taken as the game takes it and read by the game's own hostile reader (star_orbit_sums.h StarOrbit_TakeRecord:
-// avpx's 3dc/star_system.h at the editor's pin; layout 2: each orbit an ellipse with its parent at one focus, its closest and farthest distances, the
+// avpx's avpx/game/weather-water/star_system.h at the editor's pin; layout 2: each orbit an ellipse with its parent at one focus, its closest and farthest distances, the
 // angle of its closest point, its tilt and node).
 //
 // WHAT IS DRAWN (every sum is star_orbit_sums.h's, tested on its own in tests/host_star_orbit_test.cpp), in the system's own frame (x and y on its
@@ -32,7 +32,7 @@
 // way. (Modified 2026-12-08 for the AvP port: F8 jumped the clock by an eighth of the first body's turn at each press, and P held it or let it run.)
 
 #include "sky_ships_view.h"    // the ships on their orbits (SkyShips_Draw)
-#include "star_orbit_sums.h"   // the view's sums, on the game's own reader (avpx 3dc/star_system.h at the pin), as the ground view reads it
+#include "star_orbit_sums.h"   // the view's sums, on the game's own reader (avpx avpx/game/weather-water/star_system.h at the pin), as the ground view reads it
 #include "level_file.h"        // OpenLevelFile::Generation: the record read again after a write changed the level
 #include "sun_light_quiet.h"   // SunLight_SystemQuiet for a drag's steps, and LogString (avpx's logString.h brings in windows.h: not here)
 
@@ -183,7 +183,7 @@ namespace
 	double orbitEye[3] = { 0.0, 0.0, 0.0 };   // where the orbit camera put the eye this frame, in the level's millimetres (it looks at the world's middle)
 	// LINES KEPT IN FRONT OF THE FAR PLANE (added 2026-12-14, a proof; the bug that day: "Zooming in is cutting the orbits"): every line's end
 	// farther ahead of the eye than this is brought in along the eye's line to it (StarOrbit_InFrontOfTheEye), half the camera's farthest
-	// (the game's zFar, 1000 metres: avpx 3dc/d3d_render.cpp); one behind the eye is cut at a little past the camera's nearest (zNear, 64)
+	// (the game's zFar, 1000 metres: avpx avpx/renderer/shared/d3d_render.cpp); one behind the eye is cut at a little past the camera's nearest (zNear, 64)
 	double const kOrbitLinesMost = 500000.0;
 	double const kOrbitLinesNearest = 100.0;
 	double const kOrbitStartUp = 45.0 * 3.14159265358979323846 / 180.0;   // the start view: 45 degrees above the flat (the ask)

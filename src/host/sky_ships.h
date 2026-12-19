@@ -1,4 +1,4 @@
-// sky_ships.h: the ships in a level's sky (the record AVPXSHIP, avpx 3dc/ship_record.h), as the editor shows them. Written 2026-12-14 for
+// sky_ships.h: the ships in a level's sky (the record AVPXSHIP, avpx avpx/game/weather-water/ship_record.h), as the editor shows them. Written 2026-12-14 for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #pragma once
 

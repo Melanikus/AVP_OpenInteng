@@ -89,6 +89,7 @@ struct EditorHostState
 	int32_t hierarchyCommand;  // a Hierarchy mode item's command number (hierarchy_mode.h), or 0
 	int32_t placedHierarchyCommand;   // the current placed hierarchy's pop-up item (0x7d0 Play, 0x7d1 Stop, ...: reassess/object-placement.md PH-2..PH-13), or 0
 	int32_t skyMapCommand;     // the Sky Map screen's Sky menu: its item's command (sky_map_screen.h; editor_main.cpp acts on it), 0 none
+	int32_t shapeModeCommand;  // the Shape Mode screen's Shape menu: its item's command (shape_mode.h; editor_main.cpp acts on it), 0 none
 	bool videoBrowse;          // true: the Video screen's Load, Browse... (video_mode.h VideoMode_Browse: Windows' own Open dialog for one video)
 	bool textureImport;        // true: Texture Map's Import, Import texture... (texture_import_screen.h TextureImportScreen_Browse: the Open dialog, then the form)
 	bool textureRename;        // true: Texture Map's Import, Rename texture... (bitmap_edit_screen.h BitmapEditScreen_Rename)
@@ -100,6 +101,7 @@ struct EditorHostState
 	bool skyClock;            // true: AvPx Sky Map, Play the sky... (sky_clock_window.h SkyClockWindow_Open: the sky's clock, in the modes that show the sky)
 	bool predatorPickup;      // true: Object Placement's Create, Predator Pick-up (AvPx)... (AvP #430: the weapon's list, then the pick-up made at the view)
 	bool exportMap;            // true: Construction's File, Export map... (export_map.h ExportMap_Run: the open level's tree, to paste at the AvP root)
+	int32_t fastFiles;         // the hub's Fast Files menu: 1 = Unpack Textures (this level), 2 = Unpack Textures (All maps) (fast_files_ui.h FastFiles_Start)
 	int32_t fixTears;          // Construction, Miscellaneous, Fix tears: 1 = the two selected objects (0x5a), 2 = all (0x5b)
 	bool recentrePolygon;      // Texture Map, Recentre Shape (0xd6): wait for the click on a polygon
 	bool splitScreen;          // Object Placement, Misc, Toggle Split Screen (0x52)

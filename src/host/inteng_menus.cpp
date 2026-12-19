@@ -39,6 +39,8 @@ namespace host
 			{ "Video", 0x1ff06, 0x0, IntengTag::None, IntengWork::VideoModeEnter, -1, 0 },
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): SKY MAP (2026-12-08, his words that day: "we keep strategy mode with the stock avp things we can change, stars, sky color, etc, the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set AvPx atmospheres there"; sky_map_screen.h): the Sky Map screen. Its number is ours; it has no inteng command
 			{ "Sky Map", 0x1ff08, 0x0, IntengTag::None, IntengWork::SkyMapEnter, -1, 1 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): SHAPE MODE (2026-12-18, asked that day: a POC of shape mode, also reached by right-clicking a shape that may break in Object Placement; shape_mode.h): one shape alone, cut into pieces. Its number is ours; it has no inteng command
+			{ "Shape Mode", 0x1ff0b, 0x0, IntengTag::None, IntengWork::ShapeModeEnter, -1, 3 },
 			{ "Strategy Data", 0x1000e, 0x38, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Normal", 0x1000f, 0x39, IntengTag::None, IntengWork::ToScreen, 19, 0, 2 },
 			{ "No Textures", 0x10010, 0x3a, IntengTag::None, IntengWork::ToScreenNoTextures, 19, 3, 2 },
@@ -83,14 +85,22 @@ namespace host
 			// OURS, NAMED (docs/inteng/menu-status.json, additions): THE OWNER'S ADDITION: the text scale's step 2 (text_scale.h); FontScale= takes up to 3 by hand. Its number is ours; it has no inteng command
 			{ "Text size 2", 0x1ff05, 0x0, IntengTag::None, IntengWork::TextScale, -1, -1 },
 		};
+		IntengItem const kItems0_6[] =
+		{
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-18, asked for that day: a Fast Files menu on the hub, with Unpack Textures (this level) and Unpack Textures (All maps), and a message that says what will be done first): the game's textures taken out of its fast file packs into the game's own graphics folder, loose (fast_files.h). Its number is ours; it has no inteng command
+			{ "Unpack Textures (this level)", 0x1ff09, 0x0, IntengTag::None, IntengWork::FastUnpackLevel, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, additions): ADDITION (2026-12-18, asked for that day, see Unpack Textures (this level)): every picture of every texture pack in the game's fastfile folder (fast_files.h). Its number is ours; it has no inteng command
+			{ "Unpack Textures (All maps)", 0x1ff0a, 0x0, IntengTag::None, IntengWork::FastUnpackAll, -1, 17 },
+		};
 		IntengMenu const kMenus0[] =
 		{
 			{ "File", kItems0_0, 6, 0 },
-			{ "Mode", kItems0_1, 13, 0 },
+			{ "Mode", kItems0_1, 14, 0 },
 			{ "Object", kItems0_2, 10, 0 },
 			{ "Shape", kItems0_3, 3, 0 },
 			{ "Miscellaneous", kItems0_4, 4, 6 },
 			{ "Options", kItems0_5, 7, -1 },
+			{ "Fast Files", kItems0_6, 2, -1 },
 		};
 
 		// 1: Adjacent Modules, inteng's table at 0x5c3508
@@ -2209,11 +2219,39 @@ namespace host
 			{ "Mode", kItems24_1, 1, -1 },
 		};
 
+		// 25: Shape Mode, a stand-in for a menu inteng builds in code
+		IntengItem const kItems25_0[] =
+		{
+			{ "Reset the view", 0x1a0001, 0x7360, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Show the pieces in place", 0x1a0002, 0x7361, IntengTag::None, IntengWork::ShapeMode, -1, 9 },
+			{ "Slice the shape...", 0x1a0003, 0x7362, IntengTag::None, IntengWork::ShapeMode, -1, 1 },
+			{ "Show the new pieces", 0x1a0004, 0x7363, IntengTag::None, IntengWork::ShapeMode, -1, 9 },
+			{ "Textures", 0x1a0005, 0x7364, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Pieces...", 0x1a0006, 0x7365, IntengTag::None, IntengWork::ShapeMode, -1, 1 },
+			{ "Display overlapping shapes", 0x1a0007, 0x7366, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Play the break (P)", 0x1a0008, 0x7367, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Apply the new pieces...", 0x1a0009, 0x7368, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Remove the pieces...", 0x1a000a, 0x736b, IntengTag::None, IntengWork::ShapeMode, -1, 4 },
+			{ "Put the applied pieces back", 0x1a000b, 0x7369, IntengTag::None, IntengWork::ShapeMode, -1, 23 },
+			{ "Edit the pieces (gizmo)", 0x1a000c, 0x736a, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+			{ "Delete the picked piece", 0x1a000d, 0x736d, IntengTag::None, IntengWork::ShapeMode, -1, 14 },
+		};
+		IntengItem const kItems25_1[] =
+		{
+			{ "Exit", 0x1a0000, 0x0, IntengTag::None, IntengWork::ExitMode, -1, -1 },
+			{ "Help", 0x1a000e, 0x736c, IntengTag::None, IntengWork::ShapeMode, -1, 0 },
+		};
+		IntengMenu const kMenus25[] =
+		{
+			{ "Shape", kItems25_0, 13, 0 },
+			{ "Mode", kItems25_1, 2, -1 },
+		};
+
 	}
 
 	IntengScreen const kIntengScreens[] =
 	{
-		{ "Construction", "0x5ced30", kMenus0, 6, nullptr, 0, nullptr, 0 },
+		{ "Construction", "0x5ced30", kMenus0, 7, nullptr, 0, nullptr, 0 },
 		{ "Adjacent Modules", "0x5c3508", kMenus1, 5, nullptr, 0, nullptr, 0 },
 		{ "Light Sourcing (with Doors)", "0x5e1360", kMenus2, 8, nullptr, 0, nullptr, 0 },
 		{ "Light Sourcing (with Hierarchy)", "0x5e1750", kMenus3, 8, nullptr, 0, nullptr, 0 },
@@ -2238,6 +2276,7 @@ namespace host
 		{ "Texture Map", "", kMenus22_1_0, 8, kMenus22_2_0, 11, kPages22, 7 },
 		{ "Video", "", kMenus23, 2, nullptr, 0, nullptr, 0 },
 		{ "Sky Map", "", kMenus24, 2, nullptr, 0, nullptr, 0 },
+		{ "Shape Mode", "", kMenus25, 2, nullptr, 0, nullptr, 0 },
 	};
 
 	size_t const kIntengScreenCount = sizeof(kIntengScreens) / sizeof(kIntengScreens[0]);

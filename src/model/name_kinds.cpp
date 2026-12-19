@@ -16,7 +16,7 @@
 
 // The game's own rule for a file name from a level. It's a plain header that knows nothing about the rest of the game, so the
 // editor uses it as it is, and the editor and the game can never disagree about which names may be opened.
-#include "../../avpx/3dc/level_file_name.h"
+#include "../../avpx/avpx/engine/files/level_file_name.h"
 
 namespace model
 {

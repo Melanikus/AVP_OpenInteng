@@ -44,6 +44,19 @@ namespace host
 		uint32_t const kDialogOffInside = 0xFF404040u;
 		uint32_t const kDialogOffWords = 0xFF909090u;
 
+		// words of more than one line, on one (a new line would break the state line)
+		std::string OneLine(std::string const &words)
+		{
+			std::string one = words;
+
+			for (char &c : one)
+			{
+				c = c == '\n' ? ' ' : c;
+			}
+
+			return one;
+		}
+
 		std::string Word(std::string const &label, DialogRect const &r)
 		{
 			std::string word;
@@ -600,6 +613,48 @@ namespace host
 							text(inteng ? std::string(1, (char)3) : std::string("X"), w.box.x, w.box.y);   // glyph 3: an X across the box (DL-8)
 						}
 					}
+					else if (w.type == DialogWidgetType::Picture)
+					{
+						// a picture (ours, added 2026-12-18 for the AvP port): its box framed white on black, the texture inside the frame; with none, its words (why there is none) in the box
+						framed(w.box, kDialogWhite, kDialogBlack);
+
+						if (w.picture >= 0)
+						{
+							PaintBox pic = { w.box.x + 1, w.box.y + 1, w.box.width - 2, w.box.height - 2, 0xFFFFFFFFu };
+
+							pic.top = onTop;
+							pic.texture = w.picture;
+							boxes->push_back(pic);
+						}
+						else if (!w.text.empty())
+						{
+							// the words (more than one line when they have \n in them) centred down the box
+							int32_t lines = 1;
+
+							for (char c : w.text)
+							{
+								lines += c == '\n' ? 1 : 0;
+							}
+
+							int32_t lineY = w.box.y + w.box.height / 2 - (lines * fontHeight) / 2;
+							size_t lineAt = 0;
+
+							while (lineAt <= w.text.size())
+							{
+								size_t const newline = w.text.find('\n', lineAt);
+
+								text(w.text.substr(lineAt, newline == std::string::npos ? std::string::npos : newline - lineAt), w.box.x + 6, lineY);
+								lineY += fontHeight;
+
+								if (newline == std::string::npos)
+								{
+									break;
+								}
+
+								lineAt = newline + 1;
+							}
+						}
+					}
 					else if (w.type == DialogWidgetType::Tab)
 					{
 						// a tab's head (ours, added 2026-12-06 for the AvP port): the page shown lit as a button is, the others dark with a blue edge, all with white
@@ -898,6 +953,11 @@ namespace host
 					else if (w.type == DialogWidgetType::Check)
 					{
 						s.checks += (s.checks.empty() ? "" : "|") + Word(std::string(w.checked ? "on" : "off"), w.box);
+					}
+					else if (w.type == DialogWidgetType::Picture)
+					{
+						// a picture: "picture" at its box, or "none: <why>" when there is none to show, so a scene can see it is there, where it is drawn and why not
+						s.pictures += (s.pictures.empty() ? "" : "|") + Word(w.picture >= 0 ? std::string("picture") : "none: " + OneLine(w.text), w.box);
 					}
 					else if (w.type == DialogWidgetType::Tab)
 					{

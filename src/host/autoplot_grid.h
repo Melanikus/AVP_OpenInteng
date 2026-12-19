@@ -2,7 +2,7 @@
 // AvP-docs/engine/inteng/reassess/alien-autoplot-design.md: AvPx's "floor is lava" pathfinder, written as STOCK waypoints; the owner's addition, to honour the
 // artists who set the paths by hand). Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// THE GRID: AvPx's own (avpx/3dc/avp npc_grid.h on alien_ways_map.h), built from the level the editor shows. The game builds its own copy at every level's start only
+// THE GRID: AvPx's own (avpx/avpx/game/alien-paths: npc_grid.h on alien_ways_map.h), built from the level the editor shows. The game builds its own copy at every level's start only
 // while FloorIsLavaAsked is set; the editor sets it to 0 once at start-up (32-bit memory: a grid is 28 MB on Derelict, 47 MB on Genshd1), and builds THIS one only when
 // asked (AutoPlotGrid_Start), on a thread of its own (about 2 s on Derelict).
 //

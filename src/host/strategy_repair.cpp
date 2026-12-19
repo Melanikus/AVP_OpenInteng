@@ -565,6 +565,30 @@ namespace host
 		return changed;
 	}
 
+	StrategyTargetsKept::StrategyTargetsKept(OpenLevelFile *open)
+	{
+		std::vector<Record> records;
+
+		Collect(open, &records);   // the listing: made once here
+
+		for (Record const &record : records)
+		{
+			answers.emplace(Key(record.id), record.virt || record.other || record.hasStrategy || record.morph);   // the FIRST record with an ID answers, as in the repair pass
+		}
+	}
+
+	bool StrategyTargetsKept::Kept(std::array<uint8_t, 8> const &id) const
+	{
+		if (IsNull(id.data()))
+		{
+			return false;
+		}
+
+		auto const found = answers.find(Key(id.data()));
+
+		return found != answers.end() && found->second;
+	}
+
 	size_t StrategyRepair_DeleteObsoleteSwitches(OpenLevelFile *open, bool *failed)
 	{
 		if (failed)

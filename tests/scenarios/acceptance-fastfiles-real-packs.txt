@@ -1,0 +1,39 @@
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h): the REAL stock packs of the run's data copy (58 texture packs, 1,028 pictures, 17.8 MB; common.ffl in the
+# folder is no pack and is left alone, and the Snd*.FFL packs hold only sounds): Fast Files > Unpack Textures (All maps) writes every picture loose in graphics\, byte for byte, each one
+# taken by the game's own reader, and none is asked about (no conflicts: the copy has no graphics\ folder). The tool compares every member of every pack with its file.
+# RED on the editor before this change: the hub has no Fast Files menu.
+# changes-data
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup room
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+state
+wait 400
+click-bar Fast Files > Unpack Textures (All maps)
+wait 2000
+state
+expect-dialog Fast Files: Unpack Textures (All maps)
+expect-field-has dialoglabels Also make a PNG beside each RIM that is written
+expect-field-has dialoglabels \graphics\),
+expect-field-has dialoglabels 1028 pictures (.RIM) will be taken out of
+expect-field-has dialoglabels 1028 pictures to write now; 0 already there
+expect-field-has dialoglabels About 17.8 MB in
+expect-field-has dialoglabels Not a pack, left alone: common.ffl
+picture 1
+click-button Ok
+wait 30000
+state
+expect-dialog Fast Files
+expect-field-has dialoglabels 1028 written
+expect-field-has dialoglabels 0 skipped
+expect-status Fast Files: 1028 written, 0 skipped, 0 refused
+picture 2
+click-button Ok
+wait 400
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check all 1028
+# the same again: every picture is there with its own bytes, so nothing is written and nothing is asked
+click-bar Fast Files > Unpack Textures (All maps)
+wait 3000
+state
+expect-field-has dialoglabels 0 pictures to write now; 1028 already there with the same bytes
+click-button Cancel
+wait 400
+expect-status Fast Files: nothing was done

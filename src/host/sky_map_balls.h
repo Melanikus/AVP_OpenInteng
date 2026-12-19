@@ -1,6 +1,6 @@
 // sky_map_balls.h: SKY MAP'S ORBITS AS A LITTLE MODEL OF THE STAR SYSTEM: each body drawn as a small ball with its own look, as the game's
 // sky draws it, and a globe of stars round the whole system in place of the sky's colour (asked for on 2026-12-08: "I want little spheres
-// with versions of the shader, background should be star field"). The drawing is the renderer's (avpx 3dc/editor_sky_map.h, renderer.h
+// with versions of the shader, background should be star field"). The drawing is the renderer's (avpx avpx/renderer/shared/editor_sky_map.h, renderer.h
 // R_SetEditorBalls and R_SetEditorStarGlobe); this says what each ball is. Written 2026-12-08 for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //

@@ -4,7 +4,7 @@
 // "AVP_OpenInteng's own code". Pure: no Windows, no files.
 //
 // WHAT IT CHANGES. The level's bytes as the next save writes them (OpenLevelFile::BuildLevel's: REBINFF2, then its chunks) are given back with one chunk more at
-// the end of the first REBENVDT: SOUNDDIR, made as the game's own Sound_Directory_Chunk::fill_data_block writes one (avpx/3dc/win95/environment_chunk.cpp): its
+// the end of the first REBENVDT: SOUNDDIR, made as the game's own Sound_Directory_Chunk::fill_data_block writes one (avpx/avpx/engine/files/environment_chunk.cpp): its
 // 12-byte heading, then the folder's name, its zero, and zeros to a multiple of 4 (size_chunk: 12 + ((letters + 4) & ~3)). The sizes of REBENVDT and the whole
 // file are made right. Every other byte is the same, in the same place before the change and after it.
 // THE FOLDER'S NAME is the part after "sound\" of where the game opens the level's sounds ("SOUND\" + it + "\" + a sound's name: Rebellion's PSNDPROJ.C:855 and

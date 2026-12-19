@@ -1,7 +1,7 @@
 // THE STAR SYSTEM BROUGHT UP TO DATE AS A LEVEL OPENS, WRITTEN ONLY AT THE NEXT SAVE (star_home.h StarRecords_UpdateAtOpen; layout 4 then 5, 2026-12-14,
 // added a body's tidal lock). A level whose star system record is layout 3 is opened and updated as the editor opens one: the level the editor
 // holds now has the record in the newest layout (its locks 0, its fields as a body starts with one, every other number as it was), while the file on disk is byte for byte as it was until a
-// save. Saved, the file holds the newest layout (5), and the game's own reader (avpx 3dc/star_system.h StarSystem::Read) reads it as the same system.
+// save. Saved, the file holds the newest layout (5), and the game's own reader (avpx avpx/game/weather-water/star_system.h StarSystem::Read) reads it as the same system.
 // Written 2026-12-14 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_star_records_open_test.exe <a stock level .rif> <a scratch folder>. The stock level is only read. Everything written goes in the

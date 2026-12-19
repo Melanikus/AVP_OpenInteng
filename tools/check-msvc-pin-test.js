@@ -14,7 +14,7 @@ function check(good, what) {
 	if (!good) failed++;
 }
 
-const pin = '  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\win32\\msvc-pin.props" />';
+const pin = '  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" />';
 const defaults = '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />';
 const props = '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.props" />';
 const project = middle => ['<Project>', defaults, '  <PropertyGroup Label="Configuration" />'].concat(middle, [props, '</Project>']).join('\r\n');
@@ -45,7 +45,7 @@ const refusals = [
 	{ what: 'a project with no pin', projects: { 'a.vcxproj': project([]) }, says: 'imports msvc-pin.props 0 times' },
 	{ what: 'a project importing it twice', projects: { 'a.vcxproj': project([pin, pin]) }, says: 'imports msvc-pin.props 2 times' },
 	{ what: 'a project importing it under a condition (a tree without the pin would build unpinned)',
-		projects: { 'a.vcxproj': project(['  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\win32\\msvc-pin.props" Condition="Exists(\'x\')" />']) },
+		projects: { 'a.vcxproj': project(['  <Import Project="$(MSBuildThisFileDirectory)..\\..\\avpx\\projects\\windows\\msvc-pin.props" Condition="Exists(\'x\')" />']) },
 		says: 'is not exactly' },
 	{ what: 'a project importing it after Microsoft.Cpp.props (the newest MSVC is taken by then)',
 		projects: { 'a.vcxproj': ['<Project>', defaults, props, pin, '</Project>'].join('\r\n') }, says: 'must be imported after Microsoft.Cpp.Default.props and before Microsoft.Cpp.props' },
@@ -69,6 +69,38 @@ r = run({ 'a.vcxproj': goodProject }, { 'a.yml': ['jobs:', '  lint:', '    runs-
 	'b.yml': ['jobs:', '  scan:', '    runs-on: windows-2025-vs2026', '    steps:', '      - run: echo hello'].join('\n'),
 	'c.yml': ['jobs:', '  pkg:', '    runs-on: windows-2025-vs2026', '    steps:', '      - run: ./tools/build-and-package.ps1 -OutFolder x', '      - run: & $msbuild y'].join('\n') });
 check(r.status === 0, 'an Ubuntu job, a job that builds nothing, and one whose first build is AvPx\'s build-and-package.ps1 (which installs first) pass. It said: ' + r.said.trim());
+
+// THE REBUILD CHECK NEVER FALLS BACK (ours, 2026-12-18): it looks for the pin at the new place and at the old one, fails when it is at neither, and has no default-compiler branch.
+// The control is the shape of its real step; each refusal takes one thing away, and the last is the step as it was before (one place tested, the image's default compiler taken when it was not there)
+const goodRebuild = [
+	'      - name: Check the toolset the commit builds with is the one asked for',
+	'        run: |',
+	"          $pinProps = @('avpx/projects/windows/msvc-pin.props', 'avpx/win32/msvc-pin.props') | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1",
+	'          if (-not $pinProps) {',
+	'            throw "The commit\'s AvPx has no compiler pin: neither avpx/projects/windows/msvc-pin.props nor avpx/win32/msvc-pin.props exists. This check never builds with the image\'s default MSVC, so it fails"',
+	'          }',
+	'          $pin = Get-MsvcPinVersion (Join-Path $PWD \'avpx\')'].join('\n');
+const oldRebuild = [
+	'      - name: Check the toolset the commit builds with is the one asked for',
+	'        run: |',
+	"          if (Test-Path -LiteralPath 'avpx/win32/msvc-pin.props' -PathType Leaf) {",
+	'            $pin = Get-MsvcPinVersion (Join-Path $PWD \'avpx\')',
+	'          } elseif ($default -cne $env:TOOLSET) {',
+	'            throw "The image\'s default MSVC toolset is $default, not $env:TOOLSET"',
+	'          }',
+	'          $builtWith = if (Test-Path -LiteralPath \'avpx/win32/msvc-pin.props\') { "pinned" } else { "the default MSVC" }'].join('\n');
+r = run({ 'a.vcxproj': goodProject }, { 'build.yml': goodJob, 'rebuild-check.yml': goodRebuild });
+check(r.status === 0, 'the control: a rebuild check that looks at both places and fails when the pin is at neither passes. It said: ' + r.said.trim());
+for (const c of [
+	{ what: 'a rebuild check that looks only at the old place', text: goodRebuild.replace("'avpx/projects/windows/msvc-pin.props', ", ''), says: 'does not look for the compiler pin at the new place' },
+	{ what: 'a rebuild check that looks only at the new place (the commits from before the move would fail the wrong way)', text: goodRebuild.replace(", 'avpx/win32/msvc-pin.props'", '').replace('nor avpx/win32/msvc-pin.props ', ''), says: 'does not look for the compiler pin at the old place' },
+	{ what: 'a rebuild check that does not fail when the pin is at neither place', text: goodRebuild.replace('throw "The commit', 'Write-Host "The commit'), says: 'does not FAIL' },
+	{ what: 'a rebuild check that builds with the default compiler when the pin is not there', text: goodRebuild + '\n          if ($default -cne $env:TOOLSET) { "x" }\n          } elseif ($default -cne $env:TOOLSET) {', says: 'falls back to the runner image' },
+	{ what: 'the rebuild check as it was before the folder move (one place tested, the default compiler taken without a word)', text: oldRebuild, says: 'it does not look for the compiler pin at the new place' },
+]) {
+	r = run({ 'a.vcxproj': goodProject }, { 'build.yml': goodJob, 'rebuild-check.yml': c.text });
+	check(r.status === 1 && r.said.includes(c.says), 'refused, saying why: ' + c.what + (r.status === 1 ? '' : ' (it said: ' + r.said.trim() + ')'));
+}
 
 console.log(failed ? 'SOME CHECKS FAILED' : 'All checks passed');
 process.exit(failed ? 1 : 0);

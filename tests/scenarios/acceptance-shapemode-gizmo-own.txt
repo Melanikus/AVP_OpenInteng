@@ -1,0 +1,55 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: the piece gizmo on a shape's OWN pieces: "for existing frags"). On Sulaco_a's missile01 (19 pieces of its own, no slice cut) Shape > Edit the pieces (gizmo) takes a COPY of
+# its pieces for editing; a click picks one, an arrow moves it, Apply writes the edited 19 through the writer on the mapper's yes (the shape still has 19, one moved), and Put the applied pieces back gives the level
+# back: the pieces are the 19 the file had. Nothing is written before Apply. RED on the editor before this change: no Edit the pieces.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+click-bar Shape > Edit the pieces (gizmo)
+wait 500
+state
+expect-field-has shapemode edit=1
+expect-status editing the 19 pieces of its own (a copy)
+click-view 0.501 0.350
+wait 500
+state
+expect-field-not-has shapemode sel=-1
+picture 1
+remember-field shapemode
+drag-view 0.545 0.358 0.620 0.366
+wait 600
+state
+expect-field-has shapemode edited=1
+picture 2
+expect-field-same levelchanged
+click-bar Shape > Apply the new pieces...
+wait 500
+state
+expect-dialog Shape Mode: apply the new pieces
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=19
+expect-field levelchanged 1
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-field-has shapemode pieces=19
+expect-status the applied pieces are put back

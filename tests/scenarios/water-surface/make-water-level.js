@@ -22,7 +22,7 @@
 //
 // THE LEVEL IS HOSTILE (Tao 3): it must be the very level the recipe was written for, known by its SHA-256 (another version of the game's level would put
 // the water in the wrong place, and the scenario would test nothing), and even then it is read within a size limit, unpacked within a size limit to exactly
-// the size its header gives, and every top chunk's size must lie inside the file. The unpacker is the game's own (3dc/win95/huffman.cpp), as check-water.js
+// the size its header gives, and every top chunk's size must lie inside the file. The unpacker is the game's own (avpx/engine/files/huffman.cpp), as check-water.js
 // has it, copied here so the tool travels with its scenarios ({scenariodir}).
 'use strict';
 

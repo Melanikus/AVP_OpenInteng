@@ -4,7 +4,7 @@
 
 #include <string.h>
 
-#include "custom_map_name.h"   // avpx 3dc: the game's own rule for a custom map's name (CustomMapName_IsSafe and its parts)
+#include "custom_map_name.h"   // avpx/avpx: the game's own rule for a custom map's name (CustomMapName_IsSafe and its parts)
 
 namespace host
 {

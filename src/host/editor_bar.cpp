@@ -6,12 +6,21 @@
 #include <string.h>
 
 #include "autoplot_switch.h"   // the owner's "hide auto pilot": the two Auto-plot items left out unless AutoPlot=1
+#include "avpx_switch.h"      // AvPx=0: the tools and looks only AvPx reads left out (added 2026-12-18)
 #include "menu_paint.h"
 #include "sky_map_screen.h"   // SkyMapScreen_Number: the Sky Map screen Mode > Sky Map shows
 #include "video_mode_screen.h"   // VideoModeScreen_Number: the Video screen Mode > Video shows
+#include "shape_mode.h"   // ShapeModeScreen_Number: the Shape Mode screen Mode > Shape Mode shows
 
 using host::kIntengScreenCount;
 using host::kIntengScreens;
+
+// AN ITEM LEFT OUT of the bar and the pop-ups, and its command done nothing: by the AutoPlot switch (autoplot_switch.h) or the AvPx switch (avpx_switch.h,
+// added 2026-12-18)
+static bool ItemHidden(const host::IntengItem &item)
+{
+	return host::AutoPlot_CommandHidden(item.command, host::AutoPlot_Shown()) || host::AvPx_ItemHidden(item.work, item.command, host::AvPx_Shown());
+}
 
 // The editor's own actions inteng's items now do (editor_bar.h)
 static bool LeftOffTheBar(int32_t id)
@@ -188,9 +197,9 @@ static bool AddIntengItems(EditorBarRoom *room, const host::IntengItem *items, s
 			continue;   // a cascade's row: taken with the level-1 item above it
 		}
 
-		if (host::AutoPlot_CommandHidden(item.command, host::AutoPlot_Shown()))
+		if (ItemHidden(item))
 		{
-			continue;   // hidden by the owner's ruling (autoplot_switch.h): not on the bar, not in the pop-up
+			continue;   // hidden by the AutoPlot switch (autoplot_switch.h) or by AvPx=0 (avpx_switch.h): not on the bar, not in the pop-up
 		}
 
 		if (*used >= most)
@@ -270,9 +279,9 @@ bool EditorBar_MakePopupLevel(size_t screen, int32_t group, EditorBarRoom *room)
 				return false;
 			}
 
-			if (menus[m].count == 1 && host::AutoPlot_CommandHidden(menus[m].items[0].command, host::AutoPlot_Shown()))
+			if (menus[m].count == 1 && ItemHidden(menus[m].items[0]))
 			{
-				continue;   // hidden by the owner's ruling (autoplot_switch.h)
+				continue;   // hidden by the AutoPlot switch (autoplot_switch.h), or by AvPx=0 (avpx_switch.h)
 			}
 
 			if (menus[m].count == 1)
@@ -303,7 +312,7 @@ bool EditorBar_MakePopupLevel(size_t screen, int32_t group, EditorBarRoom *room)
 				{
 					host::IntengItem const &row = menus[m].items[k];
 
-					if (host::AutoPlot_CommandHidden(row.command, host::AutoPlot_Shown()))
+					if (ItemHidden(row))
 					{
 						continue;   // hidden by the owner's ruling (autoplot_switch.h), as AddIntengItems leaves it out
 					}
@@ -709,6 +718,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		return false;
 	}
 
+	// AvPx=0 (avpx_switch.h): an item of an AvPx-only tool does nothing, however its number came (it is on no bar and in no pop-up then)
+	if (host::AvPx_ItemHidden(item->work, item->command, host::AvPx_Shown()))
+	{
+		return true;
+	}
+
 	switch (item->work)
 	{
 		case host::IntengWork::Quit:
@@ -869,6 +884,18 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 		case host::IntengWork::SkyMap:
 			host->skyMapCommand = item->command;
 			break;
+		case host::IntengWork::ShapeModeEnter:
+			// Construction's Mode, Shape Mode (ours, 2026-12-18): the Shape Mode screen, found by its name (shape_mode.h). From the hub it holds no shape: it says how to choose one
+			if (host::ShapeModeScreen_Number() < kIntengScreenCount)
+			{
+				host::ShapeMode_SetFromPlacement(false);
+				host->screen = host::ShapeModeScreen_Number();
+				host->statusWords = kIntengScreens[host->screen].name;
+			}
+			break;
+		case host::IntengWork::ShapeMode:
+			host->shapeModeCommand = item->command;
+			break;
 		case host::IntengWork::VideoBrowse:
 			host->videoBrowse = true;
 			break;
@@ -901,6 +928,12 @@ bool EditorBar_Run(int32_t action, EditorHostState *host)
 			break;
 		case host::IntengWork::ExportMap:
 			host->exportMap = true;
+			break;
+		case host::IntengWork::FastUnpackLevel:
+			host->fastFiles = 1;
+			break;
+		case host::IntengWork::FastUnpackAll:
+			host->fastFiles = 2;
 			break;
 		case host::IntengWork::ViewLighting:
 			host->viewMode = 4;

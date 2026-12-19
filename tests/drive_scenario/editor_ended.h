@@ -5,20 +5,20 @@
 // "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0". But wait-moving counts a state the editor doesn't answer as no change, so it sat out its whole
 // 300 s and then said STALLED: the crash read as a stuck run, and the crash's own lines were left in a log nobody quoted.
 // WHAT IT DOES: the editor is dead when its process has ended, OR when its log has a crash line written since the harness started it. (The game's crash
-// writer, avpx 3dc/logString.cpp WriteLogBeforeCrash, writes its lines and then hands the crash on to Windows, whose crash report can keep the process
+// writer, avpx avpx/engine/files/logString.cpp WriteLogBeforeCrash, writes its lines and then hands the crash on to Windows, whose crash report can keep the process
 // alive a while longer: so the log can say it before the process has ended.) Every wait then fails AT ONCE, in one of these:
 //   CRASHED: the editor's log says "crash: code C0000005 at AVP_OpenInteng.exe+1C29F0" / "crash: on the stack: ..." (it has ended, exit code C0000005)
 //   CRASHED: the editor ended with exit code C0000005, Windows' code for a crash, and its log has no crash line
 //   ENDED: the editor ended by itself, exit code 0, with no crash line in its log
 //   NOT A RESULT: Direct3D's device was lost, so the editor stopped: its log says "Error: Could not create Direct3D device" / "DirectX Error! :
-//     D3DERR_DEVICELOST Line: 2881 File: win32/d3_func.cpp" (exit code 1). ... (added 2026-12-14: a program holding the screen in full screen, a game,
+//     D3DERR_DEVICELOST Line: 2881 File: avpx/renderer/direct3d9/d3_func.cpp" (exit code 1). ... (added 2026-12-14: a program holding the screen in full screen, a game,
 //     takes the device from every other program. That morning hidden runs went red as "[no-state-line devicelost]", 22 of 66 files and 8 of 85,
 //     the editor stopped before it ever answered, and no line said why. The run says nothing of the editor, red or green: NotAResult knows these
 //     words, and the harness ends such a run saying NOT A RESULT, exit code 3.) The game's own start writes those two lines, the call that failed and
-//     its line in d3_func.cpp, then the lost device (avpx win32/d3_func.cpp, LogDxError); its log lines start with a tab, let go here.
+//     its line in d3_func.cpp, then the lost device (avpx avpx/renderer/direct3d9/d3_func.cpp, LogDxError); its log lines start with a tab, let go here.
 //     Only an editor that never answered a state line reads so (Reader::answered): one that did had a run, and the checks it failed stand.
 // The log is read a piece at a time as it grows (Take), and only whole lines are judged: a crash line is one that starts with "crash: ", as the
-// crash writer starts each of its lines (avpx 3dc/log_files.h LogFiles_DescribeCrash). Nothing else in the editor writes a line that starts so.
+// crash writer starts each of its lines (avpx avpx/engine/files/log_files.h LogFiles_DescribeCrash). Nothing else in the editor writes a line that starts so.
 // These are the pure parts (no Windows), so tests/harness_editor_ended_test.cpp can check them; drive_scenario.cpp reads the process and the file.
 #pragma once
 
