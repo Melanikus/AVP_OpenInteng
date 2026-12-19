@@ -1,5 +1,5 @@
 # Written by linux/make-sources.js from win32/VS2026/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node linux/make-sources.js
-# The editor's own compile units for Linux (442; the project names 440, 2 are Windows' own (linux/windows_only.txt) and 4 are Linux' own (linux/linux_extra.txt))
+# The editor's own compile units for Linux (433; the project names 441, 15 are Windows' own (linux/windows_only.txt) and 7 are Linux' own (linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	src/host/acoustic_mode.cpp
 	src/host/adjacency_generate.cpp
@@ -21,7 +21,6 @@ set(OI_SOURCES_OWN
 	src/host/autolink_pass.cpp
 	src/host/autolink_portal.cpp
 	src/host/autolink_records.cpp
-	src/host/autolink_render.cpp
 	src/host/autolink_run.cpp
 	src/host/autolink_runner.cpp
 	src/host/autolink_scene.cpp
@@ -94,7 +93,6 @@ set(OI_SOURCES_OWN
 	src/host/edge/edge_online_screens_page.cpp
 	src/host/edge/edge_pldnet.cpp
 	src/host/edge/edge_relay_auto.cpp
-	src/host/edge/edge_relay_list.cpp
 	src/host/edge/edge_server_yes_page.cpp
 	src/host/edge_media.cpp
 	src/host/edge_own.cpp
@@ -126,7 +124,6 @@ set(OI_SOURCES_OWN
 	src/host/field_edit.cpp
 	src/host/field_panel_host.cpp
 	src/host/file_pick.cpp
-	src/host/first_launch_screen.cpp
 	src/host/first_launch_ui.cpp
 	src/host/fix_tears_all.cpp
 	src/host/fmv_files.cpp
@@ -148,7 +145,6 @@ set(OI_SOURCES_OWN
 	src/host/hierarchy_view.cpp
 	src/host/host_frame.cpp
 	src/host/hub_text.cpp
-	src/host/image_import.cpp
 	src/host/inteng_help.cpp
 	src/host/inteng_menus.cpp
 	src/host/inteng_menus_lookup.cpp
@@ -197,7 +193,6 @@ set(OI_SOURCES_OWN
 	src/host/move_rel_poly.cpp
 	src/host/move_rel_poly_edit.cpp
 	src/host/new_file_save.cpp
-	src/host/nobody_watching.cpp
 	src/host/object_base.cpp
 	src/host/object_edit.cpp
 	src/host/object_header.cpp
@@ -206,8 +201,6 @@ set(OI_SOURCES_OWN
 	src/host/object_make.cpp
 	src/host/object_place_edit.cpp
 	src/host/object_type_edit.cpp
-	src/host/one_editor.cpp
-	src/host/oom_guard.cpp
 	src/host/open_at.cpp
 	src/host/open_with.cpp
 	src/host/orbit_camera.cpp
@@ -235,7 +228,6 @@ set(OI_SOURCES_OWN
 	src/host/polygon_items_read.cpp
 	src/host/pred_models.cpp
 	src/host/predator_tiles.cpp
-	src/host/process_counters.cpp
 	src/host/quick_create.cpp
 	src/host/record_edit.cpp
 	src/host/record_join.cpp
@@ -245,7 +237,7 @@ set(OI_SOURCES_OWN
 	src/host/save_copy.cpp
 	src/host/screen_keys.cpp
 	src/host/screen_measure.cpp
-	src/host/screen_picture.cpp
+	src/host/screen_picture_gl.cpp
 	src/host/screenshot_name.cpp
 	src/host/selection.cpp
 	src/host/shader_text.cpp
@@ -268,10 +260,8 @@ set(OI_SOURCES_OWN
 	src/host/shape_mode_origin.cpp
 	src/host/shape_mode_read.cpp
 	src/host/shape_mode_window.cpp
-	src/host/shape_pane_gpu.cpp
 	src/host/shape_pane_pack.cpp
 	src/host/shape_pane_plan.cpp
-	src/host/shape_pane_store.cpp
 	src/host/shape_picker.cpp
 	src/host/shape_picker_pictures.cpp
 	src/host/shape_picker_screen.cpp
@@ -283,7 +273,8 @@ set(OI_SOURCES_OWN
 	src/host/shape_search.cpp
 	src/host/shape_soften_edit.cpp
 	src/host/shape_thumb.cpp
-	src/host/shape_thumb_render.cpp
+	src/host/shape_thumb_matrices.cpp
+	src/host/shape_thumb_render_gl.cpp
 	src/host/shape_update.cpp
 	src/host/shapes_disclaimer_ui.cpp
 	src/host/shapes_scanned.cpp
@@ -357,7 +348,7 @@ set(OI_SOURCES_OWN
 	src/host/video_mode.cpp
 	src/host/video_mode_layout.cpp
 	src/host/video_mode_screen.cpp
-	src/host/view_surface.cpp
+	src/host/view_surface_gl.cpp
 	src/host/view_toggles.cpp
 	src/host/view_toggles_game.cpp
 	src/host/virtual_object.cpp

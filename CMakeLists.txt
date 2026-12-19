@@ -68,6 +68,11 @@ file(GLOB OI_STAND_INS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/linux/stan
 add_library(oi_own OBJECT ${OI_OWN} ${OI_STAND_INS})
 add_library(oi_game OBJECT ${OI_GAME} ${OI_GAME_LINUX})
 
+# OpenAL Soft's headers (AL/al.h): the game's sub-project unpacks the pinned source and says where (AVP_OPENAL_INCLUDE); the objects wait for that unpacking
+get_directory_property(OI_OPENAL_INCLUDE DIRECTORY avpx DEFINITION AVP_OPENAL_INCLUDE)
+add_dependencies(oi_own avp_openal)
+add_dependencies(oi_game avp_openal)
+
 function(oi_apply_settings target)
 	set(game "${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx")
 	# linux/include FIRST (its d3_func.h takes the place of the game's Direct3D one); then the game's folders, as the game's own CMake has them (avpx/CMakeLists.txt avp_apply_game_settings); the editor's folders; the game's Linux stand-in headers (windows.h) LAST
@@ -82,6 +87,9 @@ function(oi_apply_settings target)
 		${CMAKE_CURRENT_SOURCE_DIR}/src/host ${CMAKE_CURRENT_SOURCE_DIR}/src/io ${CMAKE_CURRENT_SOURCE_DIR}/src/model ${CMAKE_CURRENT_SOURCE_DIR}/src/common ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
 		${game}/platform/linux/include
 	)
+	if(OI_OPENAL_INCLUDE)
+		target_include_directories(${target} PRIVATE "${OI_OPENAL_INCLUDE}")   # before any other folder's AL/, as the game's own CMake has it
+	endif()
 	if(AVP_THIRD_PARTY_INCLUDE)
 		target_include_directories(${target} PRIVATE "${AVP_THIRD_PARTY_INCLUDE}")
 	endif()

@@ -3,3 +3,6 @@ src/host/editor_window_x11.cpp   # the editor window on the game's X11 window
 src/host/editor_screen_x11.cpp   # the screen's size before the window opens
 src/host/editor_game_window_x11.cpp   # the game's window names, for the editor, over the editor's window
 src/host/editor_render_gl.cpp   # the editor render seam, OpenGL side
+src/host/view_surface_gl.cpp   # the editor's view surface, OpenGL side
+src/host/screen_picture_gl.cpp   # the screen saved as a picture, OpenGL side
+src/host/shape_thumb_render_gl.cpp   # the shape thumbnails, OpenGL side
