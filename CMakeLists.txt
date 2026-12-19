@@ -22,8 +22,15 @@ if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
 	message(FATAL_ERROR "This file builds the editor on Linux only. Windows is built with win32/VS2026/AVP_OpenInteng.vcxproj.")
 endif()
 
-# 64 bits, before the game's file is read: its option, set here, makes every game part in this build 64-bit too
-set(AVP_64BIT ON CACHE BOOL "The Linux editor is 64-bit" FORCE)
+# 64 bits unless -DOI_32BIT=ON (the editor for 32-bit x86, as the Windows editor is built: a build folder of its own), before the game's file is read: its option, set here, makes every game part in this build the same word size too
+option(OI_32BIT "Build the editor for 32-bit x86, the word size of the Windows editor (needs gcc multilib and the 32-bit X11 and OpenGL libraries)" OFF)
+if(OI_32BIT)
+	set(AVP_64BIT OFF CACHE BOOL "The editor is built 32-bit (OI_32BIT)" FORCE)
+	set(OI_WORD_FLAG -m32)
+else()
+	set(AVP_64BIT ON CACHE BOOL "The Linux editor is 64-bit" FORCE)
+	set(OI_WORD_FLAG -m64)
+endif()
 set(AVP_THIRD_PARTY_INCLUDE "" CACHE PATH "Folder with the third-party headers (AL/, enet/, fmt/ ...), until the libraries are built here")
 
 add_subdirectory(avpx EXCLUDE_FROM_ALL)   # OpenAL Soft (avp_openal), binkdec and smackerdec; its objects and programs are built only when asked for
@@ -98,7 +105,7 @@ function(oi_apply_settings target)
 	# NDEBUG and USE_OPENAL as the game's Linux build; USE_D3D9 and _WINDOWS left out (no Direct3D here, not a Windows program); USE_NULL_RENDERER is the game's too (renderer.h's handle names)
 	target_compile_definitions(${target} PRIVATE NDEBUG USE_OPENAL USE_NULL_RENDERER OPEN_INTENG_LINUX _FILE_OFFSET_BITS=64 _TIME_BITS=64)
 	# -funsigned-char (AvP.vcxproj /J), SSE sums without fused multiply-add, and gcc kept to MSVC's meaning of aliasing and overflow: the game's reasons, avpx/CMakeLists.txt
-	target_compile_options(${target} PRIVATE -m64 -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -w
+	target_compile_options(${target} PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -w
 		-include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/editor_compat.h)
 endfunction()
 
@@ -110,7 +117,7 @@ target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/
 # The Smacker film encoder (Video mode), as the Windows editor holds it: built here from the game's dependency source as a static library, and declared by SMK_ENCODER_BUILT_IN (src/host/smk_encoder.h)
 add_library(smackerenc STATIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/BitWriter.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/HuffmanTree.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/SmackerEncoder.cpp)
 target_include_directories(smackerenc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
-target_compile_options(smackerenc PRIVATE -m64 -msse2 -mfpmath=sse -ffp-contract=off -O2 -w)
+target_compile_options(smackerenc PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -ffp-contract=off -O2 -w)
 target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/include)   # the encoder's own files are Windows calls (CreateFileW ...): the game's Linux stand-in windows.h answers them
 target_compile_definitions(smackerenc PRIVATE _FILE_OFFSET_BITS=64)
 target_compile_options(smackerenc PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/editor_compat.h)
@@ -121,5 +128,5 @@ target_compile_definitions(oi_own PRIVATE SMK_ENCODER_BUILT_IN)
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
-target_link_options(open_inteng PRIVATE -m64)
+target_link_options(open_inteng PRIVATE ${OI_WORD_FLAG})
 set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
