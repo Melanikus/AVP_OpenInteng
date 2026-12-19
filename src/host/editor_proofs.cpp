@@ -1075,6 +1075,19 @@ void FeedTheAutoLinkShow(int frames)
 bool trackSoundOnly = false;   // -tracksoundproof: Edit Track on an object whose track has a sound, Play Track: the game's sound code plays it
 bool trackPoseOnly = false;   // -trackposeproof: Edit Track, a change of the first section's pivot, Stop Track Edit: the object's record is the track's pose at its timer start
 
+// The track as the editor holds it now: while that object's track is edited, the editor's own copy in memory (an edit is written to the level only when Stop Track Edit
+// lets the track go, track_editor.h), else the level's. The checks made during an edit read this; the ones that prove the level is untouched until Stop Track Edit read the level
+static host::TrackEditResult TrackAsEdited(OpenLevelFile *open, uint8_t const *id, host::TrackLoaded *now)
+{
+	if (trackEd.working && memcmp(trackEd.id, id, sizeof(trackEd.id)) == 0)
+	{
+		*now = *trackEd.working;
+		return host::TrackEditResult::Done;
+	}
+
+	return host::TrackLoad(open, id, now);
+}
+
 void RunTheTrackProof(long frame)
 {
 	static int step = 0;
@@ -1520,7 +1533,7 @@ void RunTheTrackProof(long frame)
 
 		host::TrackLoaded now;
 
-		if (!PressTheBarItem("Add Section") || trackEd.state != host::TrackState::EndEdit || host::TrackLoad(open, id, &now) != host::TrackEditResult::Done || now.track.sections.size() != sectionsBefore + 1)
+		if (!PressTheBarItem("Add Section") || trackEd.state != host::TrackState::EndEdit || TrackAsEdited(open, id, &now) != host::TrackEditResult::Done || now.track.sections.size() != sectionsBefore + 1)
 		{
 			fail("Add Section did not add a section: " + words());
 			return;
@@ -1634,7 +1647,7 @@ void RunTheTrackProof(long frame)
 		host::TrackLoaded now;
 		int32_t got[3] = { 0, 0, 0 };
 
-		if (!PressTheBarItem("Finish End Pos Edit") || trackEd.state != host::TrackState::Loaded || host::TrackLoad(open, id, &now) != host::TrackEditResult::Done || now.track.sections.size() != sectionsBefore + 1)
+		if (!PressTheBarItem("Finish End Pos Edit") || trackEd.state != host::TrackState::Loaded || TrackAsEdited(open, id, &now) != host::TrackEditResult::Done || now.track.sections.size() != sectionsBefore + 1)
 		{
 			fail("Finish End Pos Edit did not finish: " + words());
 			return;
@@ -1726,7 +1739,7 @@ void RunTheTrackProof(long frame)
 		FormKey(kMsgKeyDown, kKeyEnter);
 
 		host::TrackLoaded now;
-		bool ok = promptFor == kPromptNone && host::TrackLoad(open, id, &now) == host::TrackEditResult::Done && (now.track.flags & 0xf) == 3;
+		bool ok = promptFor == kPromptNone && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && (now.track.flags & 0xf) == 3;
 
 		if (!ok)
 		{
@@ -1774,7 +1787,7 @@ void RunTheTrackProof(long frame)
 		FormKey(kMsgKeyDown, kKeyEnter);
 
 		host::TrackLoaded now;
-		bool ok = promptFor == kPromptNone && host::TrackLoad(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore + 1 && now.track.sections[sectionsBefore].time == 163840;
+		bool ok = promptFor == kPromptNone && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore + 1 && now.track.sections[sectionsBefore].time == 163840;
 		bool hasSound = false;
 
 		for (host::TrackSound const &sound : now.sounds)
@@ -1800,7 +1813,7 @@ void RunTheTrackProof(long frame)
 		host::TrackLoaded before, after;
 		int32_t startBefore[3], endBefore[3], startAfter[3], endAfter[3];
 
-		bool ok = host::TrackLoad(open, id, &before) == host::TrackEditResult::Done && before.track.sections.size() > trackEd.current;
+		bool ok = TrackAsEdited(open, id, &before) == host::TrackEditResult::Done && before.track.sections.size() > trackEd.current;
 
 		if (ok)
 		{
@@ -1832,7 +1845,7 @@ void RunTheTrackProof(long frame)
 		}
 
 		ok = ok && PressTheBarItem("Move Pivot To Centre") && threeCursor[0] == 0 && threeCursor[1] == 0 && threeCursor[2] == 0;
-		ok = ok && PressTheBarItem("Stop Pivot Edit") && trackEd.state == host::TrackState::EndEdit && host::TrackLoad(open, id, &after) == host::TrackEditResult::Done && after.track.sections.size() > trackEd.current;
+		ok = ok && PressTheBarItem("Stop Pivot Edit") && trackEd.state == host::TrackState::EndEdit && TrackAsEdited(open, id, &after) == host::TrackEditResult::Done && after.track.sections.size() > trackEd.current;
 
 		if (ok)
 		{
@@ -1970,7 +1983,7 @@ void RunTheTrackProof(long frame)
 	{
 		// Delete > Section takes the new section out again; Stop Track Edit goes back to Object Placement
 		host::TrackLoaded now;
-		bool const deleted = PressTheBarItem("Delete: Section") && host::TrackLoad(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore;
+		bool const deleted = PressTheBarItem("Delete: Section") && TrackAsEdited(open, id, &now) == host::TrackEditResult::Done && now.track.sections.size() == sectionsBefore;
 		bool const left = deleted && PressTheBarItem("Stop Track Edit") && !OnTheTrackScreen() && trackEd.state == host::TrackState::Off && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0;
 
 		say(std::string("Delete > Section: ") + (deleted ? "back to " + std::to_string((unsigned long long)sectionsBefore) + " section(s)" : "did NOT delete") + "; Stop Track Edit: " + (left ? "back on Object Placement" : "did NOT leave the Track Edit screen"));
