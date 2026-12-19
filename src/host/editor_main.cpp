@@ -13135,7 +13135,7 @@ static void MoveTheFlyingObjectFree(bool turns)
 	}
 }
 
-// The folder this program is in, with its last "\", or false if it doesn't fit
+// The folder this program is in, with its last "\" (on Linux its last "/"), or false if it doesn't fit
 static bool ProgramFolder(char *folder, size_t size)
 {
 	DWORD const length = GetModuleFileNameA(NULL, folder, (DWORD)size);
@@ -13143,7 +13143,11 @@ static bool ProgramFolder(char *folder, size_t size)
 	{
 		return false;
 	}
+#ifdef _WIN32
 	char *const lastSlash = strrchr(folder, '\\');
+#else
+	char *const lastSlash = strrchr(folder, '/');   // the program's place as Linux gives it (/proc/self/exe). Added 2026-12-19 for the Linux editor
+#endif
 	if (!lastSlash)
 	{
 		return false;
@@ -18832,7 +18836,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		host::ShapesStartSetting shapes;
 		std::string own = folder;
 
-		while (own.size() > 3 && own.back() == '\\')
+		while (own.size() > 3 && (own.back() == '\\' || own.back() == '/'))
 		{
 			own.pop_back();
 		}

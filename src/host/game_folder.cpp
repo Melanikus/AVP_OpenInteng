@@ -16,6 +16,7 @@ namespace host
 
 		gameFolder->clear();
 
+#ifdef _WIN32
 		// Only a plain path on a drive: a letter, a colon and a backslash ("C:\"). A share ("\\server\..."), a device form ("\\?\", "\\.\") or a path without
 		// its drive is refused here, before any file is looked at
 		bool const driveLetter = programFolder.size() >= 3 && ((programFolder[0] >= 'A' && programFolder[0] <= 'Z') || (programFolder[0] >= 'a' && programFolder[0] <= 'z'));
@@ -25,18 +26,30 @@ namespace host
 			return false;
 		}
 
+		char const separator = '\\';
+		size_t const lastOfTheDrive = 2;   // the slash just after the drive's colon: a folder above that would be the whole drive ("C:")
+#else
+		// On Linux a plain path starts at the top of the disk, at "/", and its parts are split by "/". Added 2026-12-19 for the Linux editor
+		if (programFolder.empty() || programFolder[0] != '/')
+		{
+			return false;
+		}
+
+		char const separator = '/';
+		size_t const lastOfTheDrive = 0;   // the "/" at the top: a folder above that would be the whole disk
+#endif
+
 		// The program's folder without its last "\", then without its own name ("Tools"): what is left is the folder above it
 		std::string above = programFolder;
 
-		if (above.back() == '\\')
+		if (above.back() == separator)
 		{
 			above.pop_back();
 		}
 
-		size_t const slash = above.find_last_of('\\');
+		size_t const slash = above.find_last_of(separator);
 
-		// The slash just after the drive's colon is at 2: a folder above that would be the whole drive ("C:")
-		if (slash == std::string::npos || slash <= 2)
+		if (slash == std::string::npos || slash <= lastOfTheDrive)
 		{
 			return false;
 		}
