@@ -1,0 +1,439 @@
+// key_orbit.cpp: -keys' orbit step, the camera driven round a subject by its own keys (key_orbit.h says what and why). Written 2026-12-19 for AVP_OpenInteng.
+
+#include "key_orbit.h"
+
+#include <math.h>
+#include <stdio.h>
+
+namespace host
+{
+	namespace
+	{
+		double const kPi = 3.14159265358979323846;
+		double const kUnitsPerRadian = 4096.0 / (2.0 * kPi);
+		int const kFramesForTheWay = 40;   // the speed is raised until the way left takes about this many frames
+
+		// A difference of turns held to -2048..2047 (the shorter way round)
+		int Wrapped(int difference)
+		{
+			int d = difference % 4096;
+
+			if (d < -2048)
+			{
+				d += 4096;
+			}
+			else if (d >= 2048)
+			{
+				d -= 4096;
+			}
+
+			return d;
+		}
+
+		// How far a difference of places lies along one of the camera's axes (65536 long), in millimetres
+		double Along(double const off[3], int32_t const axis[3])
+		{
+			return (off[0] * axis[0] + off[1] * axis[1] + off[2] * axis[2]) / 65536.0;
+		}
+
+		void Hold(KeyOrbitDo *out, KeyOrbitKey key)
+		{
+			out->hold[(size_t)key] = true;
+		}
+
+		// The move keys toward a place: along each of the camera's own axes, the key for that way while the place is more than half a step off along it (one step
+		// then lands within half a step; stepMm: what a move key carries the camera in the next frame). True when it is within half a step along all three.
+		bool MoveToward(KeyOrbitSeen const &seen, double const target[3], double stepMm, KeyOrbitDo *out)
+		{
+			if (!seen.axes)
+			{
+				return false;
+			}
+
+			double const off[3] = { target[0] - seen.place[0], target[1] - seen.place[1], target[2] - seen.place[2] };
+			double const along[3] = { Along(off, seen.forward), Along(off, seen.right), Along(off, seen.down) };
+			KeyOrbitKey const more[3] = { KeyOrbitKey::Forward, KeyOrbitKey::Right, KeyOrbitKey::Down };
+			KeyOrbitKey const less[3] = { KeyOrbitKey::Back, KeyOrbitKey::Left, KeyOrbitKey::Up };
+			double const half = stepMm / 2.0;
+			bool there = true;
+
+			for (int k = 0; k < 3; k++)
+			{
+				if (along[k] > half)
+				{
+					Hold(out, more[k]);
+					there = false;
+				}
+				else if (along[k] < -half)
+				{
+					Hold(out, less[k]);
+					there = false;
+				}
+			}
+
+			return there;
+		}
+
+		// One of the angle keys toward a number: `way` is +1 when `bigger` makes the number bigger; within `near` of it, nothing is held. True when within.
+		bool AngleToward(int difference, int near, int way, KeyOrbitKey bigger, KeyOrbitKey smaller, KeyOrbitDo *out)
+		{
+			if (difference <= near && difference >= -near)
+			{
+				return true;
+			}
+
+			bool const wantBigger = difference > 0;
+
+			Hold(out, wantBigger == (way > 0) ? bigger : smaller);
+			return false;
+		}
+
+		// Half of what one frame of an angle key turns (seen as the keys were held), at least 2 4096ths
+		int Near(int seenStep)
+		{
+			return seenStep / 2 + 1 > 2 ? seenStep / 2 + 1 : 2;
+		}
+
+		// ] or [ toward a speed that covers the way left in about kFramesForTheWay frames, never below the speed the orbit began at nor above kKeyOrbitMostSpeed
+		void SpeedFor(KeyOrbit const &orbit, KeyOrbitSeen const &seen, double const target[3], double stepMm, KeyOrbitDo *out)
+		{
+			if (orbit.speedDead || seen.speed <= 0 || stepMm <= 0.0)
+			{
+				return;
+			}
+
+			double const off[3] = { target[0] - seen.place[0], target[1] - seen.place[1], target[2] - seen.place[2] };
+			double const way = sqrt(off[0] * off[0] + off[1] * off[1] + off[2] * off[2]);
+			double const perUnit = stepMm / seen.speed;   // millimetres a frame for each unit of speed
+			int want = (int)ceil(way / (kFramesForTheWay * perUnit) / 3.0) * 3;
+
+			want = want < orbit.startSpeed ? orbit.startSpeed : (want > kKeyOrbitMostSpeed ? kKeyOrbitMostSpeed : want);
+
+			if (seen.speed < want)
+			{
+				out->speedPress = 1;
+			}
+			else if (seen.speed > want + 3)
+			{
+				out->speedPress = -1;
+			}
+		}
+
+		// The look that puts the centre straight ahead up and down, from where the camera is (positive down; the game's y points down)
+		int LookAtTheCentre(KeyOrbit const &orbit, KeyOrbitSeen const &seen)
+		{
+			double const dx = orbit.centre[0] - seen.place[0], dy = orbit.centre[1] - seen.place[1], dz = orbit.centre[2] - seen.place[2];
+
+			return (int)floor(atan2(dy, sqrt(dx * dx + dz * dz)) * kUnitsPerRadian + 0.5);
+		}
+
+		// What last frame's keys did to the angles: which way each turns, and how far a frame of its kind (a -keys frame or a fast one)
+		void Learn(KeyOrbit *orbit, KeyOrbitSeen const &seen)
+		{
+			KeyOrbitDo const &was = orbit->last;
+			int *const learned = orbit->steps[was.fast ? 1 : 0];
+			int const turned = Wrapped(seen.turn - orbit->lastTurn);
+			int const looked = seen.look - orbit->lastLook;
+			int const rolled = Wrapped(seen.roll - orbit->lastRoll);
+			bool const turnKey = was.hold[(size_t)KeyOrbitKey::TurnLeft] != was.hold[(size_t)KeyOrbitKey::TurnRight];
+			bool const lookKey = was.hold[(size_t)KeyOrbitKey::LookDown] != was.hold[(size_t)KeyOrbitKey::LookUp];
+			bool const rollKey = was.hold[(size_t)KeyOrbitKey::RollLeft] != was.hold[(size_t)KeyOrbitKey::RollRight];
+
+			if (orbit->started && turnKey && turned != 0)
+			{
+				orbit->turnWay = (turned > 0) == was.hold[(size_t)KeyOrbitKey::TurnLeft] ? 1 : -1;
+				learned[0] = turned < 0 ? -turned : turned;
+			}
+
+			if (orbit->started && lookKey && looked != 0)
+			{
+				orbit->lookWay = (looked > 0) == was.hold[(size_t)KeyOrbitKey::LookDown] ? 1 : -1;
+				learned[1] = looked < 0 ? -looked : looked;
+			}
+
+			if (orbit->started && rollKey && rolled != 0)
+			{
+				orbit->rollWay = (rolled > 0) == was.hold[(size_t)KeyOrbitKey::RollLeft] ? 1 : -1;
+				learned[2] = rolled < 0 ? -rolled : rolled;
+			}
+
+			bool anyKey = false;
+
+			for (bool const held : was.hold)
+			{
+				anyKey = anyKey || held;
+			}
+
+			bool const moved = turned != 0 || looked != 0 || rolled != 0 || seen.place[0] != orbit->lastPlace[0] || seen.place[1] != orbit->lastPlace[1] ||
+				seen.place[2] != orbit->lastPlace[2];
+
+			orbit->still = orbit->started && anyKey && !moved ? orbit->still + 1 : 0;
+
+			if (orbit->started && was.speedPress != 0 && seen.speed == orbit->lastSpeed)
+			{
+				orbit->speedDead = true;
+			}
+		}
+
+		// The keys of the level, travel or pitch phase toward this stop, at one kind of frame: `steps` what a frame of each angle key turns (turn, look, roll), `stepMm`
+		// what a move key carries the camera. True when the phase is reached as finely as that kind of frame goes.
+		bool PhaseKeys(KeyOrbit const &orbit, KeyOrbitSeen const &seen, OrbitCamera const &stop, double const place[3], int const steps[3], double stepMm, KeyOrbitDo *out)
+		{
+			if (orbit.phase == 0)
+			{
+				// LEVEL, the moves and the speed already under way (the keypad's * is held by the caller); where * does not level the view, the look keys, then the
+				// roll keys (never both at once: rolling while looking down turns the view too)
+				bool level = seen.look <= Near(steps[1]) && seen.look >= -Near(steps[1]);
+				bool upright = Wrapped(seen.roll) <= Near(steps[2]) && Wrapped(seen.roll) >= -Near(steps[2]);
+
+				if (!(level && upright) && orbit.levelDead)
+				{
+					level = AngleToward(-seen.look, Near(steps[1]), orbit.lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
+					upright = level && AngleToward(Wrapped(-seen.roll), Near(steps[2]), orbit.rollWay, KeyOrbitKey::RollLeft, KeyOrbitKey::RollRight, out);
+				}
+
+				MoveToward(seen, place, stepMm, out);
+				SpeedFor(orbit, seen, place, stepMm, out);
+				return level && upright;
+			}
+
+			if (orbit.phase == 1)
+			{
+				// TRAVEL: turned to the stop's way round, and there
+				bool const turned = AngleToward(Wrapped(stop.turn - seen.turn), Near(steps[0]), orbit.turnWay, KeyOrbitKey::TurnLeft, KeyOrbitKey::TurnRight, out);
+				bool const there = MoveToward(seen, place, stepMm, out);
+
+				SpeedFor(orbit, seen, place, stepMm, out);
+				return turned && there;
+			}
+
+			// PITCH: the centre straight ahead up and down
+			return AngleToward(LookAtTheCentre(orbit, seen) - seen.look, Near(steps[1]), orbit.lookWay, KeyOrbitKey::LookDown, KeyOrbitKey::LookUp, out);
+		}
+
+		std::string CameraWords(KeyOrbitSeen const &seen)
+		{
+			char line[128];
+
+			snprintf(line, sizeof(line), "camera %d %d %d turn %d look %d roll %d", (int)seen.place[0], (int)seen.place[1], (int)seen.place[2], seen.turn, seen.look, seen.roll);
+			return line;
+		}
+	}
+
+	double KeyOrbit_AroundOf(KeyOrbit const &orbit, int n)
+	{
+		int const count = (int)orbit.stops.size();
+
+		return count > 0 ? fmod((double)((orbit.first + n) % count) * orbit.step, 360.0) : 0.0;
+	}
+
+	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance,
+		KeyOrbitSeen const &seen, std::string *why)
+	{
+		*orbit = KeyOrbit();
+		orbit->name = name;
+		orbit->up = up;
+		orbit->step = step;
+
+		int const count = (int)floor(360.0 / step + 0.5);
+
+		if (!(step >= 360.0 / kKeyOrbitMostStops && step <= 180.0) || count < 2 || count > kKeyOrbitMostStops)
+		{
+			*why = "the step round is not 10 to 180 degrees";
+			return false;
+		}
+
+		for (int k = 0; k < 3; k++)
+		{
+			orbit->centre[k] = ((double)mins[k] + (double)maxs[k]) / 2.0;
+		}
+
+		for (int n = 0; n < count; n++)
+		{
+			OrbitCamera spot = {};
+			double used = 0.0;
+
+			if (!CameraOrbit_Place(mins, maxs, n * step, up, distance, &spot, &used))
+			{
+				*why = "its box gives no place for the camera inside the camera's limits";
+				return false;
+			}
+
+			orbit->stops.push_back(spot);
+			orbit->distance = used;
+		}
+
+		// the first stop: the nearest round to where the camera is (CameraOrbit_Place puts the camera at the centre + (sin a, ., -cos a) across)
+		double const around = atan2((double)seen.place[0] - orbit->centre[0], -((double)seen.place[2] - orbit->centre[2])) * 180.0 / kPi;
+
+		orbit->first = ((int)floor((around < 0.0 ? around + 360.0 : around) / step + 0.5)) % count;
+		orbit->startSpeed = seen.speed;
+		return true;
+	}
+
+	void KeyOrbit_Frame(KeyOrbit *orbit, KeyOrbitSeen const &seen, KeyOrbitDo *out)
+	{
+		*out = KeyOrbitDo();
+
+		Learn(orbit, seen);
+
+		int const count = (int)orbit->stops.size();
+
+		orbit->frames++;
+		orbit->phaseFrames++;
+
+		if (count == 0 || orbit->at >= count)
+		{
+			out->done = true;
+		}
+		else if (orbit->frames > kKeyOrbitMostFrames)
+		{
+			char line[200];
+
+			snprintf(line, sizeof(line), "keys: orbit %s: ended after %d frames, %d of %d stops done; ", orbit->name.c_str(), kKeyOrbitMostFrames, orbit->at, count);
+			out->said = line + CameraWords(seen);
+			out->done = true;
+		}
+		else
+		{
+			// the shot asked last frame has been drawn: on to the next stop (its keys act from the frame after the shot's)
+			if (orbit->phase == 4)
+			{
+				orbit->at++;
+				orbit->phase = 0;
+				orbit->phaseFrames = 1;
+				orbit->late.clear();
+				orbit->levelPresses = 0;
+
+				if (orbit->at >= count)
+				{
+					out->done = true;
+				}
+			}
+
+			OrbitCamera const &stop = orbit->stops[(size_t)((orbit->first + (orbit->at < count ? orbit->at : 0)) % count)];
+			double const place[3] = { (double)stop.place[0], (double)stop.place[1], (double)stop.place[2] };
+			bool const stuck = orbit->still >= 5;   // five frames of keys that moved nothing: this phase can't be done here
+			bool const late = orbit->phaseFrames > kKeyOrbitMostPhaseFrames || stuck;
+			static char const *const kPhaseNames[4] = { "level", "travel", "pitch", "centre" };
+
+			if (!out->done && late && orbit->phase < 4)
+			{
+				orbit->late += std::string(orbit->late.empty() ? "" : ", ") + kPhaseNames[orbit->phase] + (stuck ? " (the keys moved nothing)" : "");
+				orbit->still = 0;
+			}
+
+			if (!out->done && orbit->phase <= 2)
+			{
+				// LEVEL, TRAVEL, PITCH (PhaseKeys). In fast frames while the phase is farther off than a fast frame goes finely; the last of it in -keys frames
+				int const *const slow = orbit->steps[0];
+				bool pressLevel = false;
+
+				if (orbit->phase == 0)
+				{
+					// the keypad's * (one frame levels the view and takes any roll off), at most twice a stop: when it does not level the view, PhaseKeys' look and roll keys do
+					bool const levelNow = seen.look <= Near(slow[1]) && seen.look >= -Near(slow[1]) && Wrapped(seen.roll) <= Near(slow[2]) && Wrapped(seen.roll) >= -Near(slow[2]);
+
+					if (!levelNow && !orbit->levelDead && orbit->levelPresses >= 2)
+					{
+						orbit->levelDead = true;
+					}
+					else if (!levelNow && !orbit->levelDead)
+					{
+						pressLevel = true;
+						orbit->levelPresses++;
+					}
+				}
+
+				bool reached = seen.fastStepMm > 0.0 && PhaseKeys(*orbit, seen, stop, place, orbit->steps[1], seen.fastStepMm, out);
+
+				out->fast = seen.fastStepMm > 0.0 && !reached;
+
+				if (!out->fast)
+				{
+					*out = KeyOrbitDo();
+					reached = PhaseKeys(*orbit, seen, stop, place, slow, seen.stepMm, out);
+				}
+
+				if (pressLevel)
+				{
+					Hold(out, KeyOrbitKey::Level);
+					reached = false;
+				}
+
+				if (reached || late)
+				{
+					if (orbit->phase == 2)
+					{
+						*out = KeyOrbitDo();   // the centring starts from a still camera
+					}
+
+					orbit->phase++;
+					orbit->phaseFrames = 0;
+				}
+			}
+			else if (!out->done && orbit->phase == 3)
+			{
+				// CENTRE: at the slowest speed, a step at a time across and up or down until the centre is within half a step of the middle
+				if (seen.speed > seen.speedLeast && !late && !orbit->speedDead)
+				{
+					out->speedPress = -1;
+				}
+				else
+				{
+					double const off[3] = { orbit->centre[0] - seen.place[0], orbit->centre[1] - seen.place[1], orbit->centre[2] - seen.place[2] };
+					double const across = seen.axes ? Along(off, seen.right) : 0.0;
+					double const downward = seen.axes ? Along(off, seen.down) : 0.0;
+					double const half = seen.stepMm / 2.0;
+					bool centred = true;
+
+					if (!late && across > half)
+					{
+						Hold(out, KeyOrbitKey::Right);
+						centred = false;
+					}
+					else if (!late && across < -half)
+					{
+						Hold(out, KeyOrbitKey::Left);
+						centred = false;
+					}
+
+					if (!late && downward > half)
+					{
+						Hold(out, KeyOrbitKey::Down);
+						centred = false;
+					}
+					else if (!late && downward < -half)
+					{
+						Hold(out, KeyOrbitKey::Up);
+						centred = false;
+					}
+
+					if (centred)
+					{
+						char line[240];
+
+						snprintf(line, sizeof(line), "keys: orbit %s: stop %d of %d, %.0f round, %.0f up, %.0f mm from its centre: ", orbit->name.c_str(), orbit->at + 1, count,
+							KeyOrbit_AroundOf(*orbit, orbit->at), orbit->up, orbit->distance);
+						out->said = line + CameraWords(seen) + (orbit->late.empty() ? std::string() : "; ran out of frames in: " + orbit->late);
+						out->shot = true;
+						orbit->phase = 4;
+					}
+				}
+			}
+		}
+
+		orbit->last = *out;
+		orbit->lastTurn = seen.turn;
+		orbit->lastLook = seen.look;
+		orbit->lastRoll = seen.roll;
+		orbit->lastSpeed = seen.speed;
+
+		for (int k = 0; k < 3; k++)
+		{
+			orbit->lastPlace[k] = seen.place[k];
+		}
+
+		orbit->started = true;
+	}
+}

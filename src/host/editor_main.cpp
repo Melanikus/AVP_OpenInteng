@@ -41,7 +41,9 @@
 //   output, and nothing is selected. The name is read as hostile: 1 to 128 plain printable letters, or the command line is refused.
 // - -keys <script>, with -picture: keys, clicks and shots played a frame at a time (key_script.h has the format), each frame counted as
 //   1/30 s for the camera, so the same script moves the same distance on every system; each shot saves shot-01.png, shot-02.png, ...
-//   beside the program. The run is made long enough for the script.
+//   beside the program. The run is made long enough for the script, and ends two frames after it. The game's own clock counts every
+//   frame as 16 ms in such a run (RenderSeam_FixedTime), so what the game times (a spinning preview, water, a track) is the same too.
+//   Its orbit:NAME step drives the camera round an object or module with the camera's own keys, a shot at each stop (key_orbit.h).
 //
 // NO CONSOLE: the editor is a Windows program, not a console one (the project's SubSystem), so "Open with" and a double-click open its
 // window and nothing else: no black console window flashing up and closing with the reason in it. What it says on its error and normal
@@ -317,6 +319,8 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "pick_game.h"
 #include "selection.h"
 #include "key_script.h"   // -keys: a picture run's keys, clicks and shots, from the command line
+#include "key_orbit.h"    // -keys' orbit step: the camera driven round a subject by its own keys
+#include "pick_ray.h"     // PickRay_Project: where the orbit's subject fell on its shot
 #include "view_surface.h"
 #include "view_toggles.h"
 #include "view_toggles_game.h"
@@ -466,6 +470,7 @@ static int CameraSpeedHeld(UINT saved)
 // machine and its frame rate, so the same keys move the camera the same distance on every system (the pictures taken along the way are
 // compared pixel by pixel, Windows against Linux)
 static double const kKeyScriptFrameSeconds = 1.0 / 30.0;
+static double keyScriptFrameSeconds = kKeyScriptFrameSeconds;   // the next frame's: an orbit step's travel counts each frame as host::kKeyOrbitFastSeconds
 static bool keyScriptGiven = false;
 
 // Called once at the top of each frame, before the camera moves: works the frame's step out from the time since the last (at most 0.1 s, as inteng)
@@ -480,7 +485,7 @@ static void BeginTheFrameStep()
 
 	if (keyScriptGiven)
 	{
-		seconds = kKeyScriptFrameSeconds;   // frame-locked (above)
+		seconds = keyScriptFrameSeconds;   // frame-locked (above)
 	}
 
 	stepClock = now;
@@ -502,6 +507,9 @@ static int keyStepFrame = 0;     // that step's frames played so far
 static int keyShotsTaken = 0;    // shot-01.png, shot-02.png, ...
 static int keyShotAsked = 0;     // a shot asked for: its number; the next frame drawn is saved as it
 static long keyScriptEnd = 0;    // the frame the script ends by (0 until it starts)
+static long keyScriptDoneAt = 0; // the frame the script ended at (0 until then): the run ends two frames later
+static long keyPictureAsked = 0; // the run's own -picture frames, before the script made it longer
+static long keyFrameNow = 0;     // the frame the script is at, for the lines the window's messages print
 
 // A key message as the keyboard gives one, to the editor's own window. The editor's handler records it in keyDown, which a -picture run
 // reads instead of the real keyboard (KeyHeldNow), so the key is held for the editor on every system alike.
@@ -509,7 +517,7 @@ static void KeyScriptKey(uint8_t key, bool down, bool alt)
 {
 	unsigned int const message = alt ? (down ? kMsgSysKeyDown : kMsgSysKeyUp) : (down ? kMsgKeyDown : kMsgKeyUp);
 
-	EditorWindow_Post(editorWindow, message, key, down ? (LPARAM)1 : (LPARAM)(1u | (1u << 30) | (1u << 31)));
+	EditorWindow_Post(editorWindow, message, key, (down ? (LPARAM)1 : (LPARAM)(1u | (1u << 30) | (1u << 31))) | kScriptKeyMark);   // the mark: editor_window.h
 }
 
 // The letter Windows makes of a key as it is pressed (TranslateMessage, a US keyboard), which the editor also gets; 0 for a key that makes none
@@ -611,14 +619,194 @@ static void KeyScriptClick(host::KeyStep const &step)
 	}
 }
 
+// THE ORBIT STEP (key_orbit.h): which camera key each of the orbit's keys is (the ones a person has: EditorActions_MoveKey), the ones it holds now,
+// and the shot whose report is due
+static host::KeyOrbit keyOrbit;
+static bool keyOrbitOn = false;
+static bool keyOrbitHeld[(size_t)host::KeyOrbitKey::Count] = {};
+static int keyOrbitReport = 0;
+
+static uint8_t KeyOfTheOrbit(size_t key)
+{
+	static EditorMove const kMoves[(size_t)host::KeyOrbitKey::Level] = { EditorMove::Forward, EditorMove::Back, EditorMove::Left, EditorMove::Right, EditorMove::Up,
+		EditorMove::Down, EditorMove::TurnLeft, EditorMove::TurnRight, EditorMove::LookUp, EditorMove::LookDown, EditorMove::RollLeft, EditorMove::RollRight };
+
+	if (key == (size_t)host::KeyOrbitKey::Level)
+	{
+		return kKeyPadStar;   // held: the view levelled (MoveTheCamera, M-2)
+	}
+
+	return key < (size_t)host::KeyOrbitKey::Level ? EditorActions_MoveKey(kMoves[key]) : 0;
+}
+
+// One frame of an orbit step; true when it has ended (its keys all let go)
+static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeight)
+{
+	if (!theCamera)
+	{
+		return false;   // no level drawn yet: the orbit waits for one
+	}
+
+	// the shot asked last frame was drawn from the frame before this one (no key moved the camera between): where the subject's centre fell on it, and
+	// whether the middle of the view picks it (a wall or another thing in the way otherwise, as camera-corner tests a spot)
+	if (keyOrbitReport)
+	{
+		host::PickCamera drawn;
+		int32_t const centre[3] = { (int32_t)floor(keyOrbit.centre[0] + 0.5), (int32_t)floor(keyOrbit.centre[1] + 0.5), (int32_t)floor(keyOrbit.centre[2] + 0.5) };
+		double x = 0.0, y = 0.0, ahead = 0.0;
+		std::string sees;
+		bool const placed = PickGame_Camera(viewWidth, viewHeight, &drawn) && host::PickRay_Project(drawn, centre, &x, &y, &ahead);
+
+		OrbitCommand_MiddleSees(keyOrbit.name, viewWidth, viewHeight, &sees);
+
+		if (placed)
+		{
+			printf("AVP_OpenInteng: keys: orbit %s: shot-%02d: its centre is %+.1f, %+.1f pixels from the middle of the view; %s\n", keyOrbit.name.c_str(), keyOrbitReport,
+				x - viewWidth / 2.0, y - viewHeight / 2.0, sees.c_str());
+		}
+		else
+		{
+			printf("AVP_OpenInteng: keys: orbit %s: shot-%02d: its centre is not ahead of the camera; %s\n", keyOrbit.name.c_str(), keyOrbitReport, sees.c_str());
+		}
+
+		fflush(stdout);
+		keyOrbitReport = 0;
+	}
+
+	host::KeyOrbitSeen seen = {};
+
+	seen.place[0] = theCamera->x;
+	seen.place[1] = theCamera->y;
+	seen.place[2] = theCamera->z;
+	seen.turn = theCamera->turn;
+	seen.look = theCamera->look;
+	seen.roll = theCamera->roll;
+	seen.axes = LevelView_CameraAxes(seen.forward, seen.right, seen.down);
+	seen.stepMm = (double)speedUnits * 16384.0 / 100.0 * kKeyScriptFrameSeconds;   // BeginTheFrameStep's step at this speed, for a -keys frame
+	seen.fastStepMm = (double)speedUnits * 16384.0 / 100.0 * host::kKeyOrbitFastSeconds;   // and for a fast one
+	seen.speed = speedUnits;
+	seen.speedLeast = kSpeedLeast;
+
+	if (!keyOrbitOn)
+	{
+		int32_t mins[3], maxs[3];
+		std::string what, why;
+
+		if (!OrbitCommand_SubjectBox(step.text, mins, maxs, &what))
+		{
+			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: no object or module of that name is in the level, nor is it a light (light_<n>)\n", keyStepAt + 1, step.text.c_str());
+			fflush(stdout);
+			return true;
+		}
+
+		if (!host::KeyOrbit_Start(&keyOrbit, step.text, mins, maxs, step.up, step.around, step.distance, seen, &why))
+		{
+			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: %s\n", keyStepAt + 1, step.text.c_str(), why.c_str());
+			fflush(stdout);
+			return true;
+		}
+
+		keyOrbitOn = true;
+		printf("AVP_OpenInteng: keys: orbit %s: %s, its box %d..%d %d..%d %d..%d: %zu stops, %d up, %d round each, %.0f mm from its centre, from the stop at %.0f round; the camera at %d %d %d turn %d look %d\n",
+			step.text.c_str(), what.c_str(), mins[0], maxs[0], mins[1], maxs[1], mins[2], maxs[2], keyOrbit.stops.size(), step.up, step.around, keyOrbit.distance,
+			host::KeyOrbit_AroundOf(keyOrbit, 0), seen.place[0], seen.place[1], seen.place[2], seen.turn, seen.look);
+		fflush(stdout);
+	}
+
+	host::KeyOrbitDo todo;
+	int const phaseWas = keyOrbit.phase;
+
+	host::KeyOrbit_Frame(&keyOrbit, seen, &todo);
+
+	keyScriptFrameSeconds = todo.fast && !todo.done ? host::kKeyOrbitFastSeconds : kKeyScriptFrameSeconds;
+
+	// frames whose keys moved nothing (a screen that takes those keys for something else): which keys, so the reason can be found
+	if (keyOrbit.still > 0)
+	{
+		std::string held;
+
+		for (size_t k = 0; k < (size_t)host::KeyOrbitKey::Count; k++)
+		{
+			held += keyOrbitHeld[k] ? " " + std::to_string(KeyOfTheOrbit(k)) : std::string();
+		}
+
+		printf("AVP_OpenInteng: keys: orbit %s: frame %d: the keys held (%s) moved nothing: camera %d %d %d turn %d look %d roll %d, speed %d\n", keyOrbit.name.c_str(),
+			keyOrbit.frames, held.empty() ? "none" : held.c_str() + 1, seen.place[0], seen.place[1], seen.place[2], seen.turn, seen.look, seen.roll, seen.speed);
+	}
+
+	// each phase's start, with the camera then: the orbit's way can be followed in the output
+	if (keyOrbit.phase != phaseWas && keyOrbit.phase < 4)
+	{
+		static char const *const kPhases[4] = { "level", "travel", "pitch", "centre" };
+
+		printf("AVP_OpenInteng: keys: orbit %s: stop %d, %s from frame %d: camera %d %d %d turn %d look %d roll %d, speed %d\n", keyOrbit.name.c_str(), keyOrbit.at + 1,
+			kPhases[keyOrbit.phase], keyOrbit.frames, seen.place[0], seen.place[1], seen.place[2], seen.turn, seen.look, seen.roll, seen.speed);
+	}
+
+	if (!todo.said.empty())
+	{
+		printf("AVP_OpenInteng: %s\n", todo.said.c_str());
+		fflush(stdout);
+	}
+
+	// the keys as a person's: a key it wants goes down and stays down, one it no longer wants comes up; a shot and the end let every key go
+	for (size_t k = 0; k < (size_t)host::KeyOrbitKey::Count; k++)
+	{
+		bool const want = todo.hold[k] && !todo.shot && !todo.done;
+
+		if (want != keyOrbitHeld[k] && KeyOfTheOrbit(k))
+		{
+			KeyScriptKey(KeyOfTheOrbit(k), want, false);
+		}
+
+		keyOrbitHeld[k] = want;
+	}
+
+	// ] or [: one press, as the speed's keys are read (their letter)
+	if (todo.speedPress != 0 && !todo.shot && !todo.done)
+	{
+		uint8_t const key = todo.speedPress > 0 ? kKeyCloseBracket : kKeyOpenBracket;
+
+		KeyScriptKey(key, true, false);
+		EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(todo.speedPress > 0 ? ']' : '['), 1 | kScriptKeyMark);
+		KeyScriptKey(key, false, false);
+	}
+
+	if (todo.shot)
+	{
+		keyShotAsked = ++keyShotsTaken;
+		keyOrbitReport = keyShotsTaken;
+	}
+
+	if (todo.done)
+	{
+		keyOrbitOn = false;
+		return true;
+	}
+
+	return false;
+}
+
 // One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
 // key's), and a step that has had its frames moves on to the next. A shot asks for the next frame drawn and takes this frame for itself:
 // nothing else is pressed in it, so the next frame (the one saved) shows what the steps before the shot did, and none of what comes after.
-static void PlayTheKeyScript(long frame)
+static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 {
 	while (keyStepAt < keySteps.size())
 	{
 		host::KeyStep const &step = keySteps[keyStepAt];
+
+		if (step.kind == host::KeyStepKind::Orbit)
+		{
+			// as many frames as it needs: the next step starts on the frame after it ends
+			if (PlayTheOrbit(step, viewWidth, viewHeight))
+			{
+				keyStepAt++;
+				keyStepFrame = 0;
+			}
+
+			return;
+		}
 
 		if (step.kind == host::KeyStepKind::Shot)
 		{
@@ -645,7 +833,7 @@ static void PlayTheKeyScript(long frame)
 
 					if (letter)
 					{
-						EditorWindow_Post(editorWindow, step.alt ? kMsgSysChar : kMsgChar, (WPARAM)letter, 1);
+						EditorWindow_Post(editorWindow, step.alt ? kMsgSysChar : kMsgChar, (WPARAM)letter, 1 | kScriptKeyMark);
 					}
 				}
 
@@ -702,7 +890,7 @@ static void PlayTheKeyScript(long frame)
 				if (upper) KeyScriptKey(kKeyShift, true, false);
 
 				KeyScriptKey(key, true, false);
-				EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(uint8_t)typed, 1);
+				EditorWindow_Post(editorWindow, kMsgChar, (WPARAM)(uint8_t)typed, 1 | kScriptKeyMark);
 				KeyScriptKey(key, false, false);
 
 				if (upper) KeyScriptKey(kKeyShift, false, false);
@@ -729,6 +917,7 @@ static void PlayTheKeyScript(long frame)
 		printf("AVP_OpenInteng: keys: done at frame %ld, %zu steps, %d shots\n", frame, keySteps.size(), keyShotsTaken);
 		fflush(stdout);
 		keyStepFrame = -1;   // said once
+		keyScriptDoneAt = frame;
 	}
 }
 
@@ -12037,6 +12226,15 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			host::ModuleLinkAvp_AppActive(wParam != 0);   // Link with AVP (0x58ba6f-0x58bc26, module_link_avp.h)
 			return 0;
 		case kMsgFocusLost:
+			// A -keys run: the script holds the keys, never the keyboard, so another window taking the keyboard lets go of none of them, and Sky Map's clock goes on. (Two
+			// editors on one screen took the keyboard from each other mid-script: the keys held let go, and the rest of a held move moved nothing.) Said with the frame
+			if (keyScriptGiven)
+			{
+				printf("AVP_OpenInteng: keys: frame %ld: the window lost the keyboard; the script's keys are kept\n", keyFrameNow);
+				fflush(stdout);
+				return 0;
+			}
+
 			// A key let go of while another window has the keyboard never reaches this one, so every key counts as up
 			memset(keyDown, 0, sizeof(keyDown));
 
@@ -18515,6 +18713,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 
 			keyScriptGiven = true;
+			EditorWindow_KeyboardIsTheScripts(true);   // the script holds the keys from here: the keyboard's are left out (editor_window.h)
 			i++;
 		}
 		else if (wcscmp(args[i], L"-select") == 0 && i + 1 < argCount)
@@ -20185,13 +20384,38 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				}
 
 				keyScriptEnd = frames + host::KeyScript_Frames(keySteps) + shots;
+				keyPictureAsked = pictureAfter;
 				pictureAfter = pictureAfter > keyScriptEnd + 2 ? pictureAfter : keyScriptEnd + 2;
+
+				// the game's clock: every frame 16 ms from here (render_seam.h's -renderfixedtime), so what it times is the same on every system
+				extern bool RenderSeam_FixedTime;
+
+				RenderSeam_FixedTime = true;
 				printf("AVP_OpenInteng: keys: %zu steps from frame %ld, each frame %.4f s for the camera; the run ends at frame %ld\n", keySteps.size(), frames,
 					kKeyScriptFrameSeconds, pictureAfter);
 				fflush(stdout);
 			}
 
-			PlayTheKeyScript(frames);
+			keyFrameNow = frames;
+			PlayTheKeyScript(frames, view.right - view.left, view.bottom - view.top);
+
+			// a key from the keyboard while the script holds them is left out, and said, so a pair that differs says why
+			unsigned int leftOutCode = 0;
+			int const leftOut = EditorWindow_KeyboardLeftOut(&leftOutCode);
+
+			if (leftOut > 0)
+			{
+				printf("AVP_OpenInteng: keys: frame %ld: %d key events from the keyboard left out (the script holds the keys), the last code %u\n", frames, leftOut, leftOutCode);
+				fflush(stdout);
+			}
+
+			// an orbit takes the frames it needs, less than the most the run was made long enough for: the run ends two frames after the script
+			long const runEnd = keyScriptDoneAt + 2 > keyPictureAsked ? keyScriptDoneAt + 2 : keyPictureAsked;
+
+			if (keyScriptDoneAt && pictureAfter > runEnd)
+			{
+				pictureAfter = runEnd;
+			}
 		}
 
 		if (textureAutoMinutes > 0 && onTextureMap && promptFor == kPromptNone && GetTickCount() - textureAutoLast > (DWORD)textureAutoMinutes * 60000u)

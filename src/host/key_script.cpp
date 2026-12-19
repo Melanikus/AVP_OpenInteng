@@ -167,6 +167,41 @@ namespace host
 				return true;
 			}
 
+			if (word.compare(0, 6, "orbit:") == 0)
+			{
+				// orbit:NAME[:UP[:STEP[:MM]]]: the name's letters as type: takes them, then up to three numbers in their bounds
+				std::vector<std::string> const parts = Parts(word.substr(6));
+
+				step->kind = KeyStepKind::Orbit;
+				step->text.clear();
+
+				for (char const letter : parts[0])
+				{
+					char const named = letter == '_' ? ' ' : letter;
+
+					if (KeyScript_KeyOfLetter(named) == 0 && !(named >= 'A' && named <= 'Z'))
+					{
+						*why = "orbit's name takes letters, digits, . and -, with _ for a space";
+						return false;
+					}
+
+					step->text += named;
+				}
+
+				if (step->text.empty() || step->text.size() > kKeyScriptMostOrbitName || parts.size() > 4 ||
+					(parts.size() > 1 && (!Number(parts[1], 89, &step->up) || step->up < 1)) ||
+					(parts.size() > 2 && (!Number(parts[2], 180, &step->around) || step->around < 10)) ||
+					(parts.size() > 3 && !Number(parts[3], kKeyScriptMostOrbitMm, &step->distance)))
+				{
+					*why = "orbit takes a name of 1 to " + std::to_string(kKeyScriptMostOrbitName) + " letters, then up 1 to 89, step 10 to 180, millimetres 0 to " +
+						std::to_string(kKeyScriptMostOrbitMm);
+					return false;
+				}
+
+				step->frames = kKeyScriptOrbitFrames;
+				return true;
+			}
+
 			size_t const colon = word.find(':');
 
 			if (colon != std::string::npos)

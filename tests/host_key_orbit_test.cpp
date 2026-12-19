@@ -1,0 +1,274 @@
+// The test for -keys' orbit (key_orbit.h): on a camera that moves as the editor's does when its keys are held (a frame late, a step a frame along its
+// own axes, the turn keys a few 4096ths a frame, three times that in a fast frame), the orbit drives the camera to every stop round a box and asks a shot
+// there, from a -keys frame, with the box's centre within half a step of the middle of the view. And the orbit step's words are read as written, or refused. Written 2026-12-19 for AVP_OpenInteng.
+// AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+// It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
+
+#include <math.h>
+#include <stdio.h>
+
+#include <string>
+#include <vector>
+
+#include "key_orbit.h"
+#include "key_script.h"
+
+using namespace host;
+
+static int checksFailed = 0;
+
+static void Check(bool good, std::string const &what)
+{
+	printf("  %s  %s\n", good ? "ok" : "FAILED", what.c_str());
+
+	if (!good)
+	{
+		checksFailed++;
+	}
+}
+
+namespace
+{
+	double const kPi = 3.14159265358979323846;
+
+	// A camera moved as the editor moves its own: turn keys turn ~16 a frame, a move key carries it a step along its axes, ] and [ change the speed by 3;
+	// a fast frame (KeyOrbitDo::fast) counts three -keys frames' time, so its turns and steps are three times as far
+	struct Camera
+	{
+		double place[3];
+		int turn, look, roll;
+		int speed;
+		int turnStep;   // how far a turn key turns it in a frame; a negative one turns the other way, to prove the orbit learns the way
+	};
+
+	void Axes(Camera const &c, int32_t forward[3], int32_t right[3], int32_t down[3])
+	{
+		double const a = c.turn * 2.0 * kPi / 4096.0, l = c.look * 2.0 * kPi / 4096.0;
+		double const f[3] = { -sin(a) * cos(l), sin(l), cos(a) * cos(l) };
+		double const r[3] = { cos(a), 0.0, sin(a) };
+		double const d[3] = { sin(a) * sin(l), cos(l), -cos(a) * sin(l) };
+
+		for (int k = 0; k < 3; k++)
+		{
+			forward[k] = (int32_t)floor(f[k] * 65536.0 + 0.5);
+			right[k] = (int32_t)floor(r[k] * 65536.0 + 0.5);
+			down[k] = (int32_t)floor(d[k] * 65536.0 + 0.5);
+		}
+	}
+
+	double StepOf(int speed)
+	{
+		return speed * 16384.0 / 100.0 / 30.0;
+	}
+
+	KeyOrbitSeen Seen(Camera const &c)
+	{
+		KeyOrbitSeen seen = {};
+
+		for (int k = 0; k < 3; k++)
+		{
+			seen.place[k] = (int32_t)floor(c.place[k] + 0.5);
+		}
+
+		seen.turn = c.turn;
+		seen.look = c.look;
+		seen.roll = c.roll;
+		Axes(c, seen.forward, seen.right, seen.down);
+		seen.axes = true;
+		seen.stepMm = StepOf(c.speed);
+		seen.fastStepMm = StepOf(c.speed) * 3.0;
+		seen.speed = c.speed;
+		seen.speedLeast = 3;
+		return seen;
+	}
+
+	bool Held(KeyOrbitDo const &d, KeyOrbitKey key)
+	{
+		return d.hold[(size_t)key];
+	}
+
+	// The keys chosen last frame, acting on the camera this frame (the editor reads them at the next frame's pump)
+	void Move(Camera *c, KeyOrbitDo const &d)
+	{
+		int32_t forward[3], right[3], down[3];
+
+		Axes(*c, forward, right, down);   // the axes as drawn last: before this frame's turn
+
+		int const times = d.fast ? 3 : 1;
+		int const t = (Held(d, KeyOrbitKey::TurnLeft) ? times : 0) - (Held(d, KeyOrbitKey::TurnRight) ? times : 0);
+		int const l = (Held(d, KeyOrbitKey::LookDown) ? times : 0) - (Held(d, KeyOrbitKey::LookUp) ? times : 0);
+		int const r = (Held(d, KeyOrbitKey::RollLeft) ? times : 0) - (Held(d, KeyOrbitKey::RollRight) ? times : 0);
+
+		c->turn = ((c->turn + t * c->turnStep) % 4096 + 4096) % 4096;
+		c->look += l * 16;
+		c->look = c->look > 1024 ? 1024 : (c->look < -1024 ? -1024 : c->look);
+		c->roll += r * 16;
+
+		if (Held(d, KeyOrbitKey::Level))   // the keypad's *: level, no roll, the heading kept
+		{
+			c->look = 0;
+			c->roll = 0;
+		}
+
+		double const step = StepOf(c->speed) * times;
+		double const f = ((Held(d, KeyOrbitKey::Forward) ? 1 : 0) - (Held(d, KeyOrbitKey::Back) ? 1 : 0)) * step;
+		double const s = ((Held(d, KeyOrbitKey::Right) ? 1 : 0) - (Held(d, KeyOrbitKey::Left) ? 1 : 0)) * step;
+		double const w = ((Held(d, KeyOrbitKey::Down) ? 1 : 0) - (Held(d, KeyOrbitKey::Up) ? 1 : 0)) * step;
+
+		for (int k = 0; k < 3; k++)
+		{
+			c->place[k] += (f * forward[k] + s * right[k] + w * down[k]) / 65536.0;
+		}
+
+		c->speed += d.speedPress * 3;
+		c->speed = c->speed < 3 ? 3 : c->speed;
+	}
+
+	struct Run
+	{
+		int shots = 0;
+		int worstAcross = 0;   // the centre's farthest off the middle at a shot, in millimetres across and up/down, over the half step allowed
+		bool done = false;
+		int frames = 0;
+		int fastFrames = 0;           // frames the orbit asked to count as fast
+		bool fastShot = false;        // a shot asked in a fast frame (never: a shot's frame is a -keys frame on every build)
+		std::vector<double> rounds;   // each shot's degrees round the centre, as the camera stands
+		std::vector<std::string> said;
+	};
+
+	Run Drive(Camera camera, int32_t const mins[3], int32_t const maxs[3])
+	{
+		Run run;
+		KeyOrbit orbit;
+		std::string why;
+		KeyOrbitDo d = {};
+		double const centre[3] = { (mins[0] + maxs[0]) / 2.0, (mins[1] + maxs[1]) / 2.0, (mins[2] + maxs[2]) / 2.0 };
+
+		if (!KeyOrbit_Start(&orbit, "box", mins, maxs, 45.0, 45.0, 0.0, Seen(camera), &why))
+		{
+			run.said.push_back("not started: " + why);
+			return run;
+		}
+
+		for (run.frames = 0; run.frames < 3000 && !run.done; run.frames++)
+		{
+			Move(&camera, d);
+
+			KeyOrbitSeen const seen = Seen(camera);
+
+			KeyOrbit_Frame(&orbit, seen, &d);
+
+			run.fastFrames += d.fast ? 1 : 0;
+			run.fastShot = run.fastShot || (d.shot && d.fast);
+
+			if (!d.said.empty())
+			{
+				run.said.push_back(d.said);
+			}
+
+			if (d.shot)
+			{
+				double const off[3] = { centre[0] - seen.place[0], centre[1] - seen.place[1], centre[2] - seen.place[2] };
+				double const across = (off[0] * seen.right[0] + off[1] * seen.right[1] + off[2] * seen.right[2]) / 65536.0;
+				double const downward = (off[0] * seen.down[0] + off[1] * seen.down[1] + off[2] * seen.down[2]) / 65536.0;
+				double const over = fmax(fabs(across), fabs(downward)) - seen.stepMm / 2.0;
+				bool anyKey = false;
+
+				for (bool const h : d.hold)
+				{
+					anyKey = anyKey || h;
+				}
+
+				run.shots++;
+				run.worstAcross = over > run.worstAcross ? (int)ceil(over) : run.worstAcross;
+				run.worstAcross = anyKey ? 99999 : run.worstAcross;   // a shot with a key held would move during it
+				run.rounds.push_back(fmod(atan2(seen.place[0] - centre[0], -(seen.place[2] - centre[2])) * 180.0 / kPi + 360.0, 360.0));
+			}
+
+			run.done = d.done;
+		}
+
+		return run;
+	}
+
+	// Each shot's round, in order, is about `step` past the one before
+	bool GoesRound(std::vector<double> const &rounds, double step)
+	{
+		for (size_t i = 1; i < rounds.size(); i++)
+		{
+			double const gone = fmod(rounds[i] - rounds[i - 1] + 360.0, 360.0);
+
+			if (fabs(gone - step) > 3.0)
+			{
+				return false;
+			}
+		}
+
+		return !rounds.empty();
+	}
+}
+
+int main()
+{
+	int32_t const mins[3] = { 1000, -1500, 4000 };
+	int32_t const maxs[3] = { 1600, -500, 4800 };
+
+	// the camera a few metres off, looking anywhere, at the editor's starting speed
+	Camera const start = { { -2000.0, -800.0, 1000.0 }, 300, 100, 0, 6, 16 };
+	Run const run = Drive(start, mins, maxs);
+
+	Check(run.done && run.shots == 8, "the orbit ends with 8 shots round the box (" + std::to_string(run.shots) + " shots, " + std::to_string(run.frames) + " frames)");
+	Check(run.worstAcross <= 1, "at every shot no key is held and the box's centre is within half a step of the middle (worst " + std::to_string(run.worstAcross) + " mm over)");
+	Check(GoesRound(run.rounds, 45.0), "the shots go round 45 degrees at a time");
+	Check(run.frames < 400 && run.fastFrames > run.frames / 4 && !run.fastShot, "it takes under 400 frames, the way mostly in fast frames, no shot from one (" + std::to_string(run.frames) + " frames, " +
+		std::to_string(run.fastFrames) + " fast)");
+	Check(run.said.size() == 8 && run.said[0].find("stop 1 of 8") != std::string::npos && run.said[0].find("ran out") == std::string::npos,
+		"each stop says its line, none ran out of frames (" + (run.said.empty() ? std::string("none") : run.said[0]) + ")");
+
+	for (std::string const &line : run.said)
+	{
+		printf("     %s\n", line.c_str());
+	}
+
+	// the turn keys the other way round from the orbit's first guess: it learns, and still goes round
+	Camera backwards = start;
+
+	backwards.turnStep = -16;
+
+	Run const learned = Drive(backwards, mins, maxs);
+
+	Check(learned.done && learned.shots == 8 && learned.worstAcross <= 1 && GoesRound(learned.rounds, 45.0), "with the turn keys turning the other way, it learns and goes round the same");
+
+	// far away (40 metres): ] raises the speed for the way, and it still ends in time
+	Camera far = start;
+
+	far.place[0] = -40000.0;
+
+	Run const farRun = Drive(far, mins, maxs);
+
+	Check(farRun.done && farRun.shots == 8 && farRun.worstAcross <= 1 && GoesRound(farRun.rounds, 45.0) && farRun.frames < 600, "from 40 metres away it gets there faster and goes round (" + std::to_string(farRun.frames) + " frames)");
+
+	// the step's words
+	std::vector<KeyStep> steps;
+	std::string why;
+
+	Check(KeyScript_Parse("orbit:minigun0", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Orbit && steps[0].text == "minigun0" && steps[0].up == 45 &&
+		steps[0].around == 45 && steps[0].distance == 0 && KeyScript_StepFrames(steps[0]) == kKeyScriptOrbitFrames, "orbit:minigun0 is an orbit at 45 up, 45 round, the box's distance");
+	Check(KeyScript_Parse("wait:5,orbit:light_3:30:90:2500,shot", &steps, &why) && steps.size() == 3 && steps[1].text == "light 3" && steps[1].up == 30 && steps[1].around == 90 &&
+		steps[1].distance == 2500, "orbit:light_3:30:90:2500: the light named with its space, 30 up, 90 round, 2.5 m");
+
+	char const *const refused[] = { "orbit:", "orbit:a:0", "orbit:a:90", "orbit:a:45:9", "orbit:a:45:181", "orbit:a:45:45:100001", "orbit:a:45:45:0:1", "orbit:a!b", "orbit:a:-5" };
+
+	for (char const *const script : refused)
+	{
+		bool const read = KeyScript_Parse(script, &steps, &why);   // first, so the words below are this script's
+
+		Check(!read && steps.empty() && why.find("orbit") != std::string::npos, std::string("refused: ") + script + " (said: " + why + ")");
+	}
+
+	Check(!KeyScript_Parse(("orbit:" + std::string(65, 'a')).c_str(), &steps, &why), "refused: a name past 64 letters");
+
+	printf(checksFailed ? "key_orbit: %d checks FAILED\n" : "key_orbit: every check passed\n", checksFailed);
+	return checksFailed ? 1 : 0;
+}

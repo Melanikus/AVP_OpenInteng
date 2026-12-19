@@ -71,6 +71,18 @@ LRESULT EditorWindow_Default(HWND window, UINT message, WPARAM wParam, LPARAM lP
 // A message for the window, handed to its procedure later, at the next EditorWindow_Pump
 void EditorWindow_Post(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
+// A key or letter a -keys script posts carries this bit in its lParam (bit 25, one Windows leaves unused in a key's message). Windows' window makes no letter of it
+// (TranslateMessage would make a second one from the PC's own keyboard layout: on a Brazilian keyboard the US ] key is [, so a script's ] changed the speed by +3 and
+// -3), and while the keyboard is the script's, a key or letter without it came from the keyboard.
+LPARAM const kScriptKeyMark = (LPARAM)1 << 25;
+
+// While on, the keyboard's own keys and letters are not handed to the editor, each one left out is counted: a -keys run, whose script holds the keys (a key from the
+// keyboard, or another window's, would change what the run shows). On Windows a key's message without kScriptKeyMark is the keyboard's.
+void EditorWindow_KeyboardIsTheScripts(bool on);
+
+// The keyboard's keys and letters left out since the last call, and the last one's code (0 for none)
+int EditorWindow_KeyboardLeftOut(unsigned int *lastCode);
+
 // A message for the window, handed to its procedure now; what the procedure gave back
 LRESULT EditorWindow_Send(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
 
