@@ -78,5 +78,10 @@ key Esc
 wait 300
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} bendrm02 type 2 init_state 1 fade_up_speed 98304 fade_down_speed 49152 also trigtospidgen
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 2 target.0 generator02 target.1 bendrm02 target_request.1 1 also bendrm02
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Stat101 that pass
+# changes: minhard (an enemy), with its death target reset to null and its request to 0 where no record answers to the target; todoor (a multi-switch, with dead
+# entries taken out of its list, 64 -> 52 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} bendrm02 type 2 init_state 1 fade_up_speed 98304 fade_down_speed 49152 also trigtospidgen also minhard also todoor
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF {copy} trigtospidgen targets 2 target.0 generator02 target.1 bendrm02 target_request.1 1 also bendrm02 also minhard also todoor

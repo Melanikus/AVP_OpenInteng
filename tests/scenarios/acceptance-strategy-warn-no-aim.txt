@@ -1,0 +1,32 @@
+# ACCEPTANCE (red first): Strategy Data says so at once when an enemy's death target is switched on with nothing to aim at. Added 2026-12-18 for AVP_OpenInteng, from the finding of the harness's own-Save change (#159): the
+# Save (the repair pass, as inteng's own: FUN_00531cd0) turns an enemy's request off when its death target is none, so the check box was kept in the form and dropped by the Save with nothing said.
+# Stat101's mar7 is a marine on Guard with no death target (as acceptance-strategy-enemy-readback): its form's Death Target check box on says it; off, the words are gone.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Stat101.RIF
+pictures on
+state
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is mar7
+expect-no-dialog
+wait 400
+click-win 500 300 right
+click-popup 3
+wait 400
+expect-dialog mar7 : Enemy
+expect-dialog-checks off
+expect-status-not nothing is chosen
+click-check 1
+wait 300
+expect-dialog-checks on
+expect-status The death target is on, but nothing is chosen to aim at, so Save turns it off
+picture 1
+click-check 1
+wait 300
+expect-dialog-checks off
+expect-status-not nothing is chosen
+click-button Ok
+expect-no-dialog
+wait 300
