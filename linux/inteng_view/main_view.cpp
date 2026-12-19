@@ -1,6 +1,6 @@
 // main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
-//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT]
+//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]
 //   inteng_view --autolink-test [shape file.rif]
 //
@@ -38,6 +38,10 @@ extern bool InitialiseWindowsSystem(HINSTANCE hInstance, int nCmdShow, int WinIn
 extern bool InitialiseDirect3D();
 extern void ReleaseDirect3D();
 extern bool EchoSense_On;
+extern int WireFrameMode;
+extern int DrawFullBright;
+extern void R_SetEditorUntextured(bool on, unsigned int colour);   // avpx renderer.h (RenderList.cpp)
+extern void R_SetEditorPlainWhite(bool on);                       // avpx renderer.h
 extern bool bRunning;
 
 // THE PICKER'S PICTURE of one shape file, drawn by the OpenGL side of shape_thumb_render.h: the file read as the picker reads it (ShapeThumb_Read), its pictures read as the
@@ -409,6 +413,7 @@ extern "C" int __wrap_main(int argc, char **argv)
 
 	// the size the view is asked to be each frame (the editor's ViewSurface_BeforeFrame, here the whole window): 0 by 0 leaves the window as it opened. The numbers are held to 1..16384 by it.
 	int wantedWidth = 0, wantedHeight = 0;
+	bool const wire = argc > 5 && strcmp(argv[5], "wire") == 0;   // the editor's white wire look (view_toggles_game.cpp: the hub and the wire screens)
 
 	if (argc > 4 && sscanf(argv[4], "%dx%d", &wantedWidth, &wantedHeight) != 2)
 	{
@@ -449,6 +454,14 @@ extern "C" int __wrap_main(int argc, char **argv)
 	}
 
 	printf("inteng_view: %s open; %s\n", level, LevelView_StartWords());
+
+	if (wire)
+	{
+		R_SetEditorUntextured(true, 0xFFFFFFFFu);
+		R_SetEditorPlainWhite(true);
+		DrawFullBright = 1;
+		WireFrameMode = 3;   // host::kWireFrameEverything
+	}
 
 	fprintf(stderr, "inteng_view: the frames ...\n");
 	int code = 0;
