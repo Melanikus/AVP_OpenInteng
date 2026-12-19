@@ -4,6 +4,7 @@
 #include <windows.h>   // only for the keys' numbers
 
 #include "editor_actions.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 namespace host
 {
@@ -13,12 +14,12 @@ namespace host
 		// PageUp / PageDown (next / previous texture), and in the texture window its arrows, = / - and Esc
 		TextureKeyState state = {};
 
-		if (TextureMapKeyCommand(windowOn ? 1 : 0, key, false, false, state) != 0 || key == 'S' || key == VK_NEXT || key == VK_PRIOR)
+		if (TextureMapKeyCommand(windowOn ? 1 : 0, key, false, false, state) != 0 || key == 'S' || key == kKeyPageDown || key == kKeyPageUp)
 		{
 			return true;
 		}
 
-		return windowOn && (key == VK_LEFT || key == VK_RIGHT || key == VK_UP || key == VK_DOWN || key == VK_OEM_PLUS || key == VK_OEM_MINUS || key == VK_ESCAPE);
+		return windowOn && (key == kKeyLeft || key == kKeyRight || key == kKeyUp || key == kKeyDown || key == kKeyPlus || key == kKeyMinus || key == kKeyEscape);
 	}
 
 	bool TextureMapKeys_OwnInSubMode(uint8_t key, int subMode)
@@ -59,7 +60,7 @@ namespace host
 	int32_t TextureMapKeyCommand(int subMode, uint8_t key, bool shift, bool ctrl, TextureKeyState const &state)
 	{
 		// inteng's own codes for three keys (FUN_00557320's help names them: 7 Tab "Change to texture mode", 6 Return "Save changes", 0x1a Backspace "Undo changes")
-		uint32_t const k = key == VK_RETURN ? 6u : key == VK_TAB ? 7u : key == VK_BACK ? 0x1au : (uint32_t)key;
+		uint32_t const k = key == kKeyEnter ? 6u : key == kKeyTab ? 7u : key == kKeyBackspace ? 0x1au : (uint32_t)key;
 
 		if (shift && ctrl)
 		{

@@ -57,7 +57,7 @@ size_t AutoPlotCommand_ModuleBudget();
 // A run is going (the grid building or the worker searching)
 bool AutoPlotCommand_Busy();
 
-// While a run goes: the busy cursor (the arrow with the hourglass: the editor still answers) set, true; else nothing done, false. The window's WM_SETCURSOR (editor_main.cpp)
+// While a run goes: the busy cursor (the arrow with the hourglass: the editor still answers) set, true; else nothing done, false. The window's kMsgSetCursor (editor_main.cpp)
 // asks it (the owner 11-21, a whole-level plot of about 112 s with nothing shown)
 bool AutoPlotCommand_BusyCursor();
 

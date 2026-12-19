@@ -179,6 +179,7 @@
 #include "water_picture_grid.h"  // the long scrolled picture grid every texture picker uses (Select Texture's since plan step 4)
 
 #include "editor_shared.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 // The live preview of a texture coordinate write: the game's items of those file polygons take the new corners, so the view shows them at once. Only a polygon that is ONE item of the same corner count is shown
 // (a pair of triangles the loader joined into a quad, and an animated texture, keep the old look until the level is opened again: named).
@@ -9449,7 +9450,7 @@ void TexturePolygonClicked(OpenLevelFile *open, uint8_t const *target, bool isMo
 
 	// inteng's selection mode (see TextureMapCommand): by Object, or with Ctrl or Alt, takes the whole object; by Element takes the polygons joined to the one clicked
 	{
-		bool const whole = textureSelectMode == 1 || KeyHeldNow(VK_CONTROL) || KeyHeldNow(VK_MENU);
+		bool const whole = textureSelectMode == 1 || KeyHeldNow(kKeyCtrl) || KeyHeldNow(kKeyAlt);
 
 		if (whole || textureSelectMode == 5)
 		{
@@ -10321,7 +10322,7 @@ void RecalculateTheNormals()
 // (ours had them swapped). Not yet here: the Ctrl keys (the editor's key branch takes Texture Map keys only without Ctrl) and F / Shift+F (ours keeps no View's Add / Remove).
 bool TextureMapKeyCommandRun(uint8_t key, bool shift, bool ctrl)
 {
-	if (textureBasePick && key == VK_ESCAPE)
+	if (textureBasePick && key == kKeyEscape)
 	{
 		textureBasePick = false;   // Select base polygon's question let go (inteng: the right button, 0x557062)
 		statusWords = "Texture Map: no base polygon";

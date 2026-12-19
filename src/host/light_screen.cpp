@@ -171,6 +171,7 @@
 #include "open_with.h"
 
 #include "editor_shared.h"
+#include "editor_keys.h"   // the editor's own key and message names
 
 // ---- Light Sourcing (M-3): a click on the view picks a light, and its numbers are typed in the field panel ----
 // (Added 2026-11-15 by Melanikus (Frost).) On the two Light Sourcing screens a click on the view picks the light nearest to the line it
@@ -1167,8 +1168,8 @@ void LightKeysEveryFrame()
 	}
 
 	// the keys held: the window's own notes of the key messages (a scenario sends messages, not real key states) or the keyboard's state
-	bool const plus = KeyHeldNow(VK_OEM_PLUS) || KeyHeldNow(VK_ADD);
-	bool const minus = KeyHeldNow(VK_OEM_MINUS) || KeyHeldNow(VK_SUBTRACT);
+	bool const plus = KeyHeldNow(kKeyPlus) || KeyHeldNow(kKeyPadPlus);
+	bool const minus = KeyHeldNow(kKeyMinus) || KeyHeldNow(kKeyPadMinus);
 	bool const shift = ShiftDown();
 	int direction = plus && !minus ? 1 : (minus && !plus ? -1 : 0);
 

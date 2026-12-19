@@ -1,7 +1,7 @@
 // key_reader.cpp: see key_reader.h. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "key_reader.h"
 
-#include <windows.h>
+#include "editor_window.h"   // EditorWindow_KeyHeld: the real keyboard, on every system
 
 namespace host
 {
@@ -9,7 +9,7 @@ namespace host
 	{
 		bool RealKeyboard(int vk)
 		{
-			return GetKeyState(vk) < 0;
+			return EditorWindow_KeyHeld(vk);
 		}
 
 		bool (*realReader)(int vk) = RealKeyboard;

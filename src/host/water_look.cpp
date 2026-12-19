@@ -22,6 +22,7 @@
 #include "water_surface_gizmo.h"   // WaterGizmo_OnPlane: where the mouse's line meets a flat plane
 #include "water_look.h"
 #include "water_look_game.h"
+#include "editor_window.h"      // EditorWindow_DragRule
 
 namespace
 {
@@ -156,10 +157,14 @@ namespace
 		}
 	}
 
-	// Windows' own drag box, in the editor's own pixels as the pointer is (Control Panel's mouse settings): a press that moves no further is a click
-	int32_t OwnPixels(int metric)
+	// The system's own drag box (on Windows, Control Panel's mouse settings), in the editor's own pixels as the pointer is: a press that moves no further
+	// is a click. across: the box's width, else its height
+	int32_t DragPixels(bool across)
 	{
-		return host::TextScale_ToOwn((int32_t)GetSystemMetrics(metric));
+		int width = 0, height = 0;
+
+		EditorWindow_DragRule(&width, &height);
+		return host::TextScale_ToOwn((int32_t)(across ? width : height));
 	}
 
 	// WHERE A PRESS AT (x, y) MEETS THE WATER: the line from the camera the frame was drawn with (PickGame_Camera) through that pixel, met with each water
@@ -365,7 +370,7 @@ void host::WaterLook_Pointer(int32_t x, int32_t y)
 	pointerY = y;
 
 	// Past Windows' drag box (its size on either side of the press): a drag
-	if (!dragging && (abs(x - pressX) > OwnPixels(SM_CXDRAG) || abs(y - pressY) > OwnPixels(SM_CYDRAG)))
+	if (!dragging && (abs(x - pressX) > DragPixels(true) || abs(y - pressY) > DragPixels(false)))
 	{
 		dragging = true;
 

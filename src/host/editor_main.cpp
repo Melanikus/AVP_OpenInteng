@@ -142,7 +142,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "autoplot_switch.h"   // the owner's "hide auto pilot": AutoPlot= read at start-up
 #include "avpx_switch.h"      // AvPx= read at start-up: with 0, the tools and looks only AvPx reads are hidden (added 2026-12-18)
 #include "autoplot_budget.h"   // the plot budget's setting, read as text (AutoPlotMostModuleLooks=)
-#include "autoplot_command.h"  // a running auto-plot's busy cursor (the window's WM_SETCURSOR)
+#include "autoplot_command.h"  // a running auto-plot's busy cursor (the window's kMsgSetCursor)
 #include "autoplot_preview.h"  // THE PLOT'S PREVIEW: its switch (PlotPreview= read at start-up)
 #include "plot_preview_state.h"
 #include "plot_preview_view.h"   // its view and its state line, each frame before the level is drawn
@@ -323,6 +323,8 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "placement_special_alt.h"   // Alt Locations on the current special object (OP-34..38, OP-91; V-28)
 #include "placement_hierarchy_fly.h"   // F on a placed hierarchy (V-6)
 #include "star_air.h"   // StarAir_ForgetWinds: the Sky Map winds go with the level (CloseTheLevel, OpenTheLevel)
+#include "editor_keys.h"   // the editor's own key and message names
+#include "editor_window.h"   // its window, messages, keyboard and mouse, on every system
 
 char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
 void AvPxPictures_SetSecondFolder(std::string const &folder);   // avpx planet_picture.h, THE SECOND FOLDER: our pictures' copy beside the editor
@@ -388,22 +390,14 @@ static ui::PanelLayout PlaceTheView(int windowWidth, int windowHeight)
 
 	int const width = realWidth > 0 ? realWidth : 1;   // (the window's pixels: the level is drawn in all of them)
 	int const height = realHeight > 0 ? realHeight : 1;
-	RECT now = { 0, 0, 0, 0 };
-
-	GetWindowRect(hWndMain, &now);
-	MapWindowPoints(HWND_DESKTOP, editorWindow, (POINT *)&now, 2);
-
-	if (now.left != layout.view.x || now.top != layout.view.y || now.right - now.left != width || now.bottom - now.top != height)
-	{
-		SetWindowPos(hWndMain, NULL, layout.view.x, layout.view.y, width, height, SWP_NOZORDER | SWP_NOACTIVATE);
-	}
+	EditorWindow_PlaceView(hWndMain, layout.view.x, layout.view.y, width, height);   // (nothing is done when it is there already)
 
 	return layout;
 }
 
 bool keyDown[256];
 
-// Shift is down: the real key, or the harness's (a hidden run posts messages, which never move GetKeyState: the scenario's `chord Shift D` posts a Shift key-down the table above records, and a posted click carries MK_SHIFT)
+// Shift is down: the real key, or the harness's (a hidden run posts messages, which never move GetKeyState: the scenario's `chord Shift D` posts a Shift key-down the table above records, and a posted click carries kHeldShift)
 // A key held now (key_reader.h): the editor's own table, and the real keyboard only when no scenario drives the editor (a -picture run: then the person at the computer
 // cannot change what the scenario's keys do, Bishop 2026-11-16). Every key the editor reads itself goes through here.
 bool KeyHeldNow(int vk)
@@ -413,7 +407,7 @@ bool KeyHeldNow(int vk)
 
 bool ShiftDown()
 {
-	return KeyHeldNow(VK_SHIFT);
+	return KeyHeldNow(kKeyShift);
 }
 static int screenKeySwallowChar = 0;   // a screen key (screen_keys.h) was done on its key message: the character message that follows it (L types "l", which would also deselect all) is let go of
 static int dialogKeySwallowChar = 0;   // a key opened one of inteng's windows (dialog_box.h): the letter its character message brings is not typed into it, as inteng's modal window never gets it (Vasquez 11-16)
@@ -636,7 +630,7 @@ static int mouseTurn = 0;               // how far the mouse has asked to turn a
 static int mouseLook = 0;
 
 // THE HARNESS'S QUESTIONS. Hicks's simulated-input harness (AvP-docs\review\sim-input-harness-hicks.md) drives a -picture run with posted
-// keys and clicks, and asks three things with three messages of the editor's own (WM_APP is where a program's own messages start):
+// keys and clicks, and asks three things with three messages of the editor's own (kMsgOwn is where a program's own messages start):
 // - kHarnessPicture, with wParam n from 1 to 999: on the next frame drawn, picture-<n>.png (the level's back buffer, as
 //   first-picture.png) and screen-<n>.png (the window as Windows shows it, as first-screen.png, with its self-check) beside the program,
 //   then one line saying so;
@@ -648,9 +642,9 @@ static int mouseLook = 0;
 // Any program can post a message to a window, so they're input from outside: they're answered only in a -picture run, where nobody
 // is at the screen (nobody_watching.h), and otherwise ignored, with nothing saved or printed. An n outside 1 to 999 is refused, saying
 // so. Nothing else in the editor changes for them. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
-static UINT const kHarnessPicture = WM_APP + 1;
-static UINT const kHarnessState = WM_APP + 2;
-static UINT const kHarnessSelectRow = WM_APP + 3;
+static UINT const kHarnessPicture = kMsgOwn + 1;
+static UINT const kHarnessState = kMsgOwn + 2;
+static UINT const kHarnessSelectRow = kMsgOwn + 3;
 // THE SCENARIO HARNESS'S THREE MORE QUESTIONS (tests/drive_scenario; added 2026-11-15 by Melanikus (Apone), Bishop's order: "a mode's MVP claim needs its scenario passing"). Like the three above they are
 // answered only in a -picture run (nobody_watching.h) and ignored otherwise:
 // - kHarnessItem, wParam an inteng command number: the item of the bars on the screen (the first bar, then the second) whose command is that one is done as a click on it is (RunAction), and a line says
@@ -659,48 +653,48 @@ static UINT const kHarnessSelectRow = WM_APP + 3;
 //   first, as its own Save does (SaveEveryPlacedShape; added 2026-12-07: until then a scenario's copy skipped it); on Strategy Data its own Save (StrategySave: the repair
 //   pass, every switch's Links, then the copy; added 2026-12-17, OI #159: until then a scenario's copy skipped the first two);
 // - kHarnessScenarioState: one line, on the next frame drawn: the screen, the titles of the bars, the open prompt (its kPrompt number, 0 for none) and the status words. Every item and every save asks for it too.
-static UINT const kHarnessItem = WM_APP + 4;
-static UINT const kHarnessSave = WM_APP + 5;
-static UINT const kHarnessScenarioState = WM_APP + 6;
+static UINT const kHarnessItem = kMsgOwn + 4;
+static UINT const kHarnessSave = kMsgOwn + 5;
+static UINT const kHarnessScenarioState = kMsgOwn + 6;
 // - kHarnessLocate, wParam a waypoint's number in the active list (Waypoint mode, mode 1), or 0xffff for the current one: one line with where the middle of that waypoint's box is in each of the three
 //   views, in the window's own client pixels (a click posted there is a click on the waypoint; a view the waypoint is not in says -1 -1), so a scenario can click on what it made without knowing the fit.
-static UINT const kHarnessLocate = WM_APP + 7;
-// - kHarnessPage (WM_APP + 9: 8 is Drake's face-light), wParam a page number of the code-built bars: the bars show that page now (a hidden run takes a picture of each page of Track Editing, which only a
+static UINT const kHarnessLocate = kMsgOwn + 7;
+// - kHarnessPage (kMsgOwn + 9: 8 is Drake's face-light), wParam a page number of the code-built bars: the bars show that page now (a hidden run takes a picture of each page of Track Editing, which only a
 //   command of the track's handlers reaches in inteng and the editor has not all of them); the state line follows
-static UINT const kHarnessPage = WM_APP + 9;
+static UINT const kHarnessPage = kMsgOwn + 9;
 static void HarnessShowPage(int page);
 // - kHarnessFaceLight, wParam a light's number from 1 (Light Sourcing): that light is selected and the camera turns on the spot to face it (the turn only: the camera's place and look stay), so a scenario can switch a light
 //   that is in the picture on and off and measure what the picture does. A line "AVP_OpenInteng: face-light: ..." says what was done. Only in a -picture run.
-static UINT const kHarnessFaceLight = WM_APP + 8;
+static UINT const kHarnessFaceLight = kMsgOwn + 8;
 void HarnessFaceLight(size_t light);
 // - kHarnessCamera, wParam 0 to 3 and lParam a whole number: sets the camera's x, y, z (millimetres) or turn (0 to 4095: 0 looks along z, 1024 along x) as the scenario says. Only in a -picture run. A line "AVP_OpenInteng: camera: x y z turn" says where it is.
-static UINT const kHarnessCamera = WM_APP + 10;
-// - kHarnessPickPoly (WM_APP + 13: 10 is Drake's camera), wParam a row of the object list from 0, lParam a polygon number of that object's shape (bit 0x40000000: deselect): what a click on that polygon does in Texture Map, by number, so a scenario need not find the polygon on the screen
-static UINT const kHarnessPickPoly = WM_APP + 13;
+static UINT const kHarnessCamera = kMsgOwn + 10;
+// - kHarnessPickPoly (kMsgOwn + 13: 10 is Drake's camera), wParam a row of the object list from 0, lParam a polygon number of that object's shape (bit 0x40000000: deselect): what a click on that polygon does in Texture Map, by number, so a scenario need not find the polygon on the screen
+static UINT const kHarnessPickPoly = kMsgOwn + 13;
 void TexturePolygonClicked(OpenLevelFile *open, uint8_t const *target, bool isModule, int32_t moduleIndex, int32_t polygon, bool deselect, bool copyNow);
 static void HarnessLocate(int32_t index);
 // - kHarnessPickModule, wParam a module's object number (the number the level file gives its object, as the Adjacent Modules screen counts them): that module is picked, as a click on it would (on the Path screen by
 //   the game's module number, as that screen's click does; on Module Linking into the screen's own picks, as its plain click, LinkClick). A line "AVP_OpenInteng: pick-module: ..." says what was done. Only in a -picture run.
-static UINT const kHarnessPickModule = WM_APP + 11;
+static UINT const kHarnessPickModule = kMsgOwn + 11;
 // - kHarnessPickMarker, wParam an entry point marker's number from 0 (Waypoint, AI modules): that marker is picked, as a click on its cube would (the click's own rule is light_pick.h's, tested there). A line
 //   "AVP_OpenInteng: pick-marker: ..." says what was done. Only in a -picture run.
-static UINT const kHarnessPickMarker = WM_APP + 12;
-// - kHarnessReopen (WM_APP + 14; 13 is the pick-polygon): the open level opened again from its file, as the shapes search's reopen and All stock maps open it
+static UINT const kHarnessPickMarker = kMsgOwn + 12;
+// - kHarnessReopen (kMsgOwn + 14; 13 is the pick-polygon): the open level opened again from its file, as the shapes search's reopen and All stock maps open it
 // (LevelReopen_Open; a failed open is tried once more, as the shapes' reopen does), in a -picture run only: the harness's reopen-level, for the proofs of what a
 // level change does to what is open (the placement picker closes on it: Vasquez; the live panes' picture must never outlive its texture: Frost's safety case,
 // hole 1). Its answer is one line, "reopen: ...". Added 2026-11-23 by Melanikus (Dietrich)
-static UINT const kHarnessReopen = WM_APP + 14;
-// - kHarnessSkyClock (WM_APP + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
+static UINT const kHarnessReopen = kMsgOwn + 14;
+// - kHarnessSkyClock (kMsgOwn + 16; 15 is Set Parent's Pick, kSetParentPicked), wParam a number of eighths: Sky Map's clock at the system's start and that many eighths of its first body's turn on,
 //   held (star_proof_view.h StarProof_ClockToEighths), so a scene's bodies stand in the same places every run. Answered with "skyclock: <words>".
 //   Added 2026-12-08 for the AvP port: F8 stepped the clock by eighths, and P plays it by real time now. lParam 1: hundredths of a system hour;
 //   lParam 2: the sky's drifts held at wParam milliseconds of the machine's clock, or drifting on for a number under 0 (added 2026-12-14)
-static UINT const kHarnessSkyClock = WM_APP + 16;
-// - kHarnessInsetGround (WM_APP + 17), wParam 0 or 1: Sky Map's ground inset with its ground off or on (ground_proof_view.h GroundInset_SetGround), as a ship's home will
+static UINT const kHarnessSkyClock = kMsgOwn + 16;
+// - kHarnessInsetGround (kMsgOwn + 17), wParam 0 or 1: Sky Map's ground inset with its ground off or on (ground_proof_view.h GroundInset_SetGround), as a ship's home will
 //   set it. Answered with "insetground: on" or "insetground: off". Added 2026-12-14
-static UINT const kHarnessInsetGround = WM_APP + 17;
-// - kHarnessSkyDistance (WM_APP + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
+static UINT const kHarnessInsetGround = kMsgOwn + 17;
+// - kHarnessSkyDistance (kMsgOwn + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
 //   scene zooms to the same place on a busy machine, which a zoom key held for a time does not. Answered with "sky-distance: <km> km", or "sky-distance: no orbit camera"
-static UINT const kHarnessSkyDistance = WM_APP + 18;
+static UINT const kHarnessSkyDistance = kMsgOwn + 18;
 void HarnessPickModule(int32_t index);
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
@@ -1006,9 +1000,9 @@ static void SkyMapViewPoint(HWND window, LPARAM lParam, int32_t *x, int32_t *y, 
 	RECT view = { 0, 0, 0, 0 };
 	bool const inBox = threeMainBox.width > 0;
 
-	GetClientRect(hWndMain, &view);
-	*x = inBox ? at.x - threeMainBox.x : host::TextScale_ToOwn(GET_X_LPARAM(lParam));
-	*y = inBox ? at.y - threeMainBox.y : host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+	EditorWindow_Inside(hWndMain, &view);
+	*x = inBox ? at.x - threeMainBox.x : host::TextScale_ToOwn(MsgX(lParam));
+	*y = inBox ? at.y - threeMainBox.y : host::TextScale_ToOwn(MsgY(lParam));
 	*viewWidth = inBox ? threeMainBox.width : view.right - view.left;
 	*viewHeight = inBox ? threeMainBox.height : view.bottom - view.top;
 }
@@ -1023,10 +1017,15 @@ static uint32_t skyPressTime = 0;
 
 static void SkyMapPressed(int32_t x, int32_t y, uint32_t time)
 {
-	int32_t const boxX = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CXDOUBLECLK)) / 2;
-	int32_t const boxY = host::TextScale_ToOwn((int32_t)GetSystemMetrics(SM_CYDOUBLECLK)) / 2;
+	uint32_t rule = 0;
+	int ruleWidth = 0, ruleHeight = 0;
 
-	skyPressTwice = skyPressHad && (uint32_t)(time - skyPressTime) <= (uint32_t)GetDoubleClickTime() && abs(x - skyPressX) <= boxX && abs(y - skyPressY) <= boxY;
+	EditorWindow_DoubleClickRule(&rule, &ruleWidth, &ruleHeight);
+
+	int32_t const boxX = host::TextScale_ToOwn((int32_t)ruleWidth) / 2;
+	int32_t const boxY = host::TextScale_ToOwn((int32_t)ruleHeight) / 2;
+
+	skyPressTwice = skyPressHad && (uint32_t)(time - skyPressTime) <= rule && abs(x - skyPressX) <= boxX && abs(y - skyPressY) <= boxY;
 	skyPressHad = !skyPressTwice;
 	skyPressX = x;
 	skyPressY = y;
@@ -1336,9 +1335,9 @@ static void SkyMapRightClick(HWND window, LPARAM lParam)
 	POINT const at = InThePanels(window, lParam);
 	RECT view = { 0, 0, 0, 0 };
 	bool const inBox = threeMainBox.width > 0;
-	int32_t x = host::TextScale_ToOwn(GET_X_LPARAM(lParam)), y = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+	int32_t x = host::TextScale_ToOwn(MsgX(lParam)), y = host::TextScale_ToOwn(MsgY(lParam));
 
-	GetClientRect(hWndMain, &view);
+	EditorWindow_Inside(hWndMain, &view);
 
 	if (inBox)
 	{
@@ -1378,7 +1377,7 @@ static void SkyMapRightClick(HWND window, LPARAM lParam)
 // is said on the status line, and nothing changes then. A PLACED SOUND takes a parent the same way: a right click near it makes it the current special
 // object, and its list is the same (avpx_parents.h: named in its link by its name alone; no sound file, or a name another sound has, refused).
 static int32_t const kSetParentNear = 32;                   // pixels: a click this near an object's centre on the screen is a click on it
-static UINT const kSetParentPicked = WM_APP + 15;           // Pick's object taken: the link is made when the window reads this
+static UINT const kSetParentPicked = kMsgOwn + 15;           // Pick's object taken: the link is made when the window reads this
 bool setParentPicking = false;                              // Pick: the next left click in Object Placement takes the parent (editor_shared.h)
 static uint8_t setParentChild[8] = {};                      // the child the list or the pick is for
 static uint8_t setParentPickedId[8] = {};                   // the parent Pick took, for kSetParentPicked
@@ -1745,7 +1744,7 @@ static bool MakeTheScreensPopup()
 	return true;
 }
 
-// The screen's own pop-up at the right press's place, as a right click that didn't drag opens it (EditorWindowProc, WM_RBUTTONUP)
+// The screen's own pop-up at the right press's place, as a right click that didn't drag opens it (EditorWindowProc, kMsgRightUp)
 static void OpenTheScreensPopup()
 {
 	if (MakeTheScreensPopup() && popupBar.Load(popupRoom.menus, popupRoom.menuCount))
@@ -1764,14 +1763,14 @@ static bool PlacedObjectRightClick(HWND window, LPARAM lParam)
 	POINT const at = InThePanels(window, lParam);
 	RECT view = { 0, 0, 0, 0 };
 	bool const inBox = threeMainBox.width > 0;
-	int32_t x = host::TextScale_ToOwn(GET_X_LPARAM(lParam)), y = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+	int32_t x = host::TextScale_ToOwn(MsgX(lParam)), y = host::TextScale_ToOwn(MsgY(lParam));
 
 	if (OnAPanel(at.x, at.y) || (inBox && !ui::BoxHolds(threeMainBox, at.x, at.y)))
 	{
 		return false;
 	}
 
-	GetClientRect(hWndMain, &view);
+	EditorWindow_Inside(hWndMain, &view);
 
 	if (inBox)
 	{
@@ -2031,7 +2030,7 @@ static void DialogPress(int32_t x, int32_t y)
 
 static void DialogKey(UINT message, WPARAM key)
 {
-	host::Dialogs_Key(message == WM_CHAR, (uint32_t)key);
+	host::Dialogs_Key(message == kMsgChar, (uint32_t)key);
 }
 
 bool editorHiddenRun = false;           // a -picture run: nobody is at the screen, so nothing is played aloud
@@ -4834,14 +4833,14 @@ static void ShotAsk(bool fromShiftF12)
 	statusWords = shotWords.c_str();
 }
 
-// The screenshot keys, before anything else sees a key: Print Screen's letting go (Windows hands Print Screen to a window as a key-up only, WM_KEYUP, or WM_SYSKEYUP with Alt) and Shift+F12's
+// The screenshot keys, before anything else sees a key: Print Screen's letting go (Windows hands Print Screen to a window as a key-up only, kMsgKeyUp, or kMsgSysKeyUp with Alt) and Shift+F12's
 // press (its repeats ignored). Both are swallowed whole, press and letting go, so no menu, pop-up, dialog, prompt or view gets them. True when the message was one of them.
 static bool ShotKey(UINT message, WPARAM wParam, LPARAM lParam)
 {
-	bool const press = message == WM_KEYDOWN || message == WM_SYSKEYDOWN;
-	bool const letGo = message == WM_KEYUP || message == WM_SYSKEYUP;
+	bool const press = message == kMsgKeyDown || message == kMsgSysKeyDown;
+	bool const letGo = message == kMsgKeyUp || message == kMsgSysKeyUp;
 
-	if (wParam == VK_SNAPSHOT && (press || letGo))
+	if (wParam == kKeyPrintScreen && (press || letGo))
 	{
 		if (letGo)
 		{
@@ -4854,18 +4853,18 @@ static bool ShotKey(UINT message, WPARAM wParam, LPARAM lParam)
 
 	// Shift is followed here too, and let through: with a drop-down or a dialog open, their code takes the key before the editor's table of keys held (keyDown) records it, so ShiftDown()
 	// alone would miss a Shift+F12 pressed over an open menu. Losing the keyboard forgets it (its letting go may go to another window).
-	if (message == WM_KILLFOCUS)
+	if (message == kMsgFocusLost)
 	{
 		shotShiftHeld = false;
 	}
 
-	if ((wParam == VK_SHIFT || wParam == VK_LSHIFT || wParam == VK_RSHIFT) && (press || letGo))
+	if ((wParam == kKeyShift || wParam == kKeyLeftShift || wParam == kKeyRightShift) && (press || letGo))
 	{
 		shotShiftHeld = press;
 		return false;
 	}
 
-	if (wParam == VK_F12 && (press || letGo) && (shotShiftHeld || ShiftDown()))
+	if (wParam == kKeyF12 && (press || letGo) && (shotShiftHeld || ShiftDown()))
 	{
 		if (press && (lParam & (1L << 30)) == 0)
 		{
@@ -4984,7 +4983,7 @@ void FormKey(UINT message, WPARAM key)
 
 	FormRow &row = formRows[formFocus];
 
-	if (message == WM_CHAR)
+	if (message == kMsgChar)
 	{
 		if (key == ' ' && row.isCheck)
 		{
@@ -4998,28 +4997,28 @@ void FormKey(UINT message, WPARAM key)
 		return;
 	}
 
-	if (message != WM_KEYDOWN)
+	if (message != kMsgKeyDown)
 	{
 		return;
 	}
 
-	if (key == VK_ESCAPE)
+	if (key == kKeyEscape)
 	{
 		FormCancel();
 	}
-	else if (key == VK_RETURN)
+	else if (key == kKeyEnter)
 	{
 		FormOk();
 	}
-	else if (key == VK_BACK && !row.isCheck && !row.text.empty())
+	else if (key == kKeyBackspace && !row.isCheck && !row.text.empty())
 	{
 		row.text.pop_back();
 	}
-	else if (key == VK_DOWN || key == VK_TAB)
+	else if (key == kKeyDown || key == kKeyTab)
 	{
 		formFocus = (formFocus + 1) % formRows.size();
 	}
-	else if (key == VK_UP)
+	else if (key == kKeyUp)
 	{
 		formFocus = (formFocus + formRows.size() - 1) % formRows.size();
 	}
@@ -6791,7 +6790,7 @@ static void PlacementFrame()
 	// OP-14: '=' / '-' held scale the current placed shape every frame (Gravity off; Acoustic Mode's frame does not run these keys)
 	if (!acoustic && !AMenuIsOpen() && !host::Dialogs_IsOpen() && !PlacementGravityOn())
 	{
-		ScaleKeysFrame(keyDown[VK_OEM_PLUS], keyDown[VK_OEM_MINUS]);
+		ScaleKeysFrame(keyDown[kKeyPlus], keyDown[kKeyMinus]);
 	}
 
 	host::Selected const selectedNow = host::Selection_Get();
@@ -7469,8 +7468,8 @@ static void UpdateCameraLink(FlyCamera *camera)
 	// orbit's pitch (+0x74) by +50 / -50, numpad 4 / 6 its yaw (+0x78) by -50 / +50, each kept in 0 .. 4095; A / Z bring the camera 50000 of inteng's units (500 mm) nearer / farther (+0x7c), never past the object
 	if (keyDown['C'])
 	{
-		cameraOrbitPitch = (cameraOrbitPitch + (keyDown[VK_NUMPAD8] ? 50 : 0) - (keyDown[VK_NUMPAD2] ? 50 : 0)) & 4095;
-		cameraOrbitYaw = (cameraOrbitYaw - (keyDown[VK_NUMPAD4] ? 50 : 0) + (keyDown[VK_NUMPAD6] ? 50 : 0)) & 4095;
+		cameraOrbitPitch = (cameraOrbitPitch + (keyDown[kKeyPad8] ? 50 : 0) - (keyDown[kKeyPad2] ? 50 : 0)) & 4095;
+		cameraOrbitYaw = (cameraOrbitYaw - (keyDown[kKeyPad4] ? 50 : 0) + (keyDown[kKeyPad6] ? 50 : 0)) & 4095;
 
 		long long distance = (long long)cameraLinkDistance - (keyDown['A'] ? 500 : 0) + (keyDown['Z'] ? 500 : 0);
 
@@ -7894,9 +7893,7 @@ static bool TrackSnapLiveStart()
 	// the pointer where it is now (V is a key: no mouse move need come before the snap's first frame)
 	POINT pointer = { -1, -1 };
 
-	RECT inside = { 0, 0, 0, 0 };
-
-	if (GetCursorPos(&pointer) && ScreenToClient(hWndMain, &pointer) && GetClientRect(hWndMain, &inside) && PtInRect(&inside, pointer))   // (over the view only)
+	if (EditorWindow_PointerOver(hWndMain, &pointer))   // (over the view only)
 	{
 		snapPointerX = host::TextScale_ToOwn(pointer.x);   // the editor's own pixels (text_scale.h)
 		snapPointerY = host::TextScale_ToOwn(pointer.y);
@@ -8063,9 +8060,7 @@ bool PlacementAttachStart(std::string const &shownName, std::string const &place
 	// the pointer where it is now (the press was on the picker's tile: no mouse move need come before the slide's first frame)
 	int pointerX = -1, pointerY = -1;
 	POINT pointer = { -1, -1 };
-	RECT inside = { 0, 0, 0, 0 };
-
-	if (GetCursorPos(&pointer) && ScreenToClient(hWndMain, &pointer) && GetClientRect(hWndMain, &inside) && PtInRect(&inside, pointer))
+	if (EditorWindow_PointerOver(hWndMain, &pointer))
 	{
 		pointerX = host::TextScale_ToOwn(pointer.x);   // the editor's own pixels (text_scale.h)
 		pointerY = host::TextScale_ToOwn(pointer.y);
@@ -8274,7 +8269,7 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 		{
 			double const scale = local_scale > 0.0 ? local_scale : 1.0;
 			double const point[3] = { (double)pick.hitPoint[0] / scale, (double)pick.hitPoint[1] / scale, (double)pick.hitPoint[2] / scale };
-			bool const align = keyDown[VK_SHIFT] || (GetKeyState(VK_SHIFT) & 0x8000) != 0;   // 0x4da8a4: DAT_00d87a5e, the Shift slot
+			bool const align = keyDown[kKeyShift] || EditorWindow_KeyHeld(kKeyShift);   // 0x4da8a4: DAT_00d87a5e, the Shift slot
 			int32_t place[3];
 			float turn[4];
 
@@ -8291,7 +8286,7 @@ static void SnapLiveFrame(int32_t viewX, int32_t viewY, int32_t viewWidth, int32
 
 static bool PlacementKey(WPARAM key, bool shift)
 {
-	if (barScreen >= host::kIntengScreenCount || KeyHeldNow(VK_CONTROL))
+	if (barScreen >= host::kIntengScreenCount || KeyHeldNow(kKeyCtrl))
 	{
 		return false;
 	}
@@ -8306,14 +8301,14 @@ static bool PlacementKey(WPARAM key, bool shift)
 	bool const sounds = strcmp(screen, "Object Placement") != 0;
 
 	// the picker's object following the mouse: none of the screen's own keys runs (the key chain refuses them first; this is for any other way here), the camera's go on
-	if (!IsAMoveKey(key) && key != VK_INSERT && key != VK_HOME && PlacementAttachRefuses())
+	if (!IsAMoveKey(key) && key != kKeyInsert && key != kKeyHome && PlacementAttachRefuses())
 	{
 		return true;
 	}
 
 	// OP-91: ',' and '.' (slots 0xd87afc / 0xd87afe) step the current object's alternate locations: Prev and Next (FUN_004df990 / FUN_004df8c0, OP-37), from the object's +0x34 (FUN_004e01e0),
 	// which runs each frame in mode 0 with Gravity off (0x4dc144). Ours: for a placed object (our Alt Locations' own reach); no current object: nothing, the key goes on
-	if ((key == VK_OEM_COMMA || key == VK_OEM_PERIOD) && !sounds && trackEd.state == host::TrackState::Off && !PlacementGravityOn())
+	if ((key == kKeyComma || key == kKeyPeriod) && !sounds && trackEd.state == host::TrackState::Off && !PlacementGravityOn())
 	{
 		uint8_t id[8];
 
@@ -8322,11 +8317,11 @@ static bool PlacementKey(WPARAM key, bool shift)
 			return false;
 		}
 
-		AltLocationCommand(key == VK_OEM_PERIOD ? 0x67 : 0x68);
+		AltLocationCommand(key == kKeyPeriod ? 0x67 : 0x68);
 		return true;
 	}
 
-	if (key == VK_BACK)
+	if (key == kKeyBackspace)
 	{
 		host::Selection_Clear();
 		specialMode.haveCurrent = false;
@@ -8468,7 +8463,7 @@ static bool PlacementKey(WPARAM key, bool shift)
 		return true;
 	}
 
-	if (key == VK_TAB)
+	if (key == kKeyTab)
 	{
 		// Tab: Enter Strategy Mode (inteng's help): the Construction hub's Strategy Data item
 		ShowTheScreen(host::kIntengHub);
@@ -8547,7 +8542,7 @@ static bool PlacementKey(WPARAM key, bool shift)
 			// OP-90 (V-11): FUN_004e7100 waits for a press on ANY block (FUN_00559720), a module too; a press on nothing keeps it waiting, a right press ends it with nothing changed
 			bool const waiting = host::ClickMode_Start(kClickParentGenerator, host::ClickWants::Polygon, "Click on parent for generator");
 
-			parentWaiting = waiting;   // the right button ends it (WM_RBUTTONUP, FUN_004e7100 0x4e7184)
+			parentWaiting = waiting;   // the right button ends it (kMsgRightUp, FUN_004e7100 0x4e7184)
 			Answer(waiting ? "Click on parent for generator (right button or Esc: cancel)" : "That command can't wait for a click");
 		}
 		else
@@ -8619,7 +8614,7 @@ static bool HierarchyKey(WPARAM key)
 		// N (0x3b, FUN_00479290) / M (0x3a, FUN_00479110): the main to its previous / next key frame; with Y on the turret and the deltas by the same time (HP-78)
 		HierarchyView_StepFrame(key == 'M' ? 1 : -1, hierarchyPlayAll);
 	}
-	else if ((key == VK_OEM_PLUS || key == VK_OEM_MINUS) && shift)
+	else if ((key == kKeyPlus || key == kKeyMinus) && shift)
 	{
 		// Shift + and Shift -: the delta sequence's time (commands 0xf / 0x10), as + and - do the main one's
 		if (!inMode)
@@ -8628,21 +8623,21 @@ static bool HierarchyKey(WPARAM key)
 			return true;
 		}
 
-		HierarchyRunCommand(key == VK_OEM_PLUS ? 0xf : 0x10);
+		HierarchyRunCommand(key == kKeyPlus ? 0xf : 0x10);
 	}
-	else if (key == VK_OEM_PLUS || key == VK_OEM_MINUS)
+	else if (key == kKeyPlus || key == kKeyMinus)
 	{
 		if (inMode)
 		{
-			HierarchyRunCommand(key == VK_OEM_PLUS ? 0xd : 0xe);
+			HierarchyRunCommand(key == kKeyPlus ? 0xd : 0xe);
 			HierarchyView_ChangeTime(hierarchyMode.sequenceMs - HierarchyView_SequenceMilliseconds());
 		}
 		else
 		{
-			HierarchyView_ChangeTime(key == VK_OEM_PLUS ? 100 : -100);
+			HierarchyView_ChangeTime(key == kKeyPlus ? 100 : -100);
 		}
 	}
-	else if (key == VK_OEM_COMMA || key == VK_OEM_PERIOD)
+	else if (key == kKeyComma || key == kKeyPeriod)
 	{
 		// , and . are HELD keys in inteng (key slots 0xd87afc / 0xd87afe read each frame, FUN_004889d0 0x489f9d-0x48a030): the frame loop scrubs (HierarchyScrubEveryFrame); a press does nothing more
 	}
@@ -8709,7 +8704,7 @@ static bool HierarchyKey(WPARAM key)
 		// Placement a placed hierarchy's frame (FUN_004e9cb0) reads only ',' and '.', so there D re-centres the split screen (0x4da131) and F flies it (0x4dc14f, V-6): the keys go on to the mode
 		HierarchyStepSequence(key == 'F' ? 1 : -1);
 	}
-	else if (key == VK_HOME || key == VK_END)
+	else if (key == kKeyHome || key == kKeyEnd)
 	{
 		if (inMode)
 		{
@@ -8719,7 +8714,7 @@ static bool HierarchyKey(WPARAM key)
 			{
 				size_t const now = hierarchyMode.sequenceSelected && hierarchyMode.sequence < sequences.size() ? hierarchyMode.sequence : 0;
 
-				hierarchyMode.sequence = (now + (key == VK_END ? 1 : sequences.size() - 1)) % sequences.size();
+				hierarchyMode.sequence = (now + (key == kKeyEnd ? 1 : sequences.size() - 1)) % sequences.size();
 				hierarchyMode.sequenceSelected = true;
 			}
 		}
@@ -8737,7 +8732,7 @@ static bool HierarchyKey(WPARAM key)
 					at = sequences[i].sequence == sequence && sequences[i].sub == sub ? i : at;
 				}
 
-				at = (at + (key == VK_END ? 1 : sequences.size() - 1)) % sequences.size();
+				at = (at + (key == kKeyEnd ? 1 : sequences.size() - 1)) % sequences.size();
 				HierarchyView_SetSequence(sequences[at].sequence, sequences[at].sub);
 			}
 		}
@@ -9603,12 +9598,12 @@ void RunAction(int32_t id)
 	if (!host.running)
 	{
 		// the hub's Quit (DAT_0091c01c, the main loop's end 0x58d07d): the hub is left (FUN_004476d0), so the level FILE is written when it changed. A window closed writes nothing (inteng:
-		// WM_CLOSE goes to DefWindowProc, WM_DESTROY quits)
+		// kMsgClose goes to DefWindowProc, kMsgDestroy quits)
 		// SAVE CHANGES? (save_changes_form.h): a level whose only changes not saved are those "Save changes?" was answered No for is asked again, as
 		// closing the window asks, never saved unasked: the window's own close asks the question
 		if (barScreen == host::kIntengHub && LevelChangedSinceSave() && OnlyDeclinedChanges())
 		{
-			PostMessageA(editorWindow, WM_CLOSE, 0, 0);
+			EditorWindow_Post(editorWindow, kMsgClose, 0, 0);
 		}
 		else
 		{
@@ -9715,7 +9710,7 @@ static void HarnessLocate(int32_t index)
 		host::PickCentre centre;
 		double vx = 0.0, vy = 0.0;
 
-		if (at >= 0 && (size_t)at < list.size() && GetClientRect(hWndMain, &view) && PickGame_Camera(view.right - view.left, view.bottom - view.top, &camera))
+		if (at >= 0 && (size_t)at < list.size() && EditorWindow_Inside(hWndMain, &view) && PickGame_Camera(view.right - view.left, view.bottom - view.top, &camera))
 		{
 			host::WaypointView_BoxCentre(waypointMode, (size_t)at, local_scale, centre.place);
 
@@ -9723,7 +9718,7 @@ static void HarnessLocate(int32_t index)
 			{
 				POINT point = { (LONG)floor(vx + 0.5), (LONG)floor(vy + 0.5) };
 
-				MapWindowPoints(hWndMain, editorWindow, &point, 1);
+				EditorWindow_MapPoint(hWndMain, editorWindow, &point);
 				printf("AVP_OpenInteng: locate: waypoint %d of %zu; 3d %ld %ld\n", (int)at, list.size(), (long)point.x, (long)point.y);
 				fflush(stdout);
 				return;
@@ -9735,7 +9730,7 @@ static void HarnessLocate(int32_t index)
 		return;
 	}
 
-	if (!WaypointViewsOn() || at < 0 || (size_t)at >= list.size() || !threeViewsFitted || threeBox.width < 64 || !GetClientRect(editorWindow, &inside))
+	if (!WaypointViewsOn() || at < 0 || (size_t)at >= list.size() || !threeViewsFitted || threeBox.width < 64 || !EditorWindow_Inside(editorWindow, &inside))
 	{
 		printf("AVP_OpenInteng: locate: no (waypoint %d, %zu in the list, views %s)\n", (int)at, list.size(), WaypointViewsOn() ? "on" : "off");
 		fflush(stdout);
@@ -10088,18 +10083,18 @@ static bool PressForTheLiveView(HWND window, POINT pressedAt)
 
 static POINT InThePanels(HWND window, LPARAM lParam)
 {
-	POINT at = { GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam) };
+	POINT at = { MsgX(lParam), MsgY(lParam) };
 
 	if (window != editorWindow)
 	{
-		MapWindowPoints(window, editorWindow, &at, 1);
+		EditorWindow_MapPoint(window, editorWindow, &at);
 	}
 
 	RECT inside = { 0, 0, 0, 0 };
 	D3DPRESENT_PARAMETERS picture;
 	IDirect3DSwapChain9 *const panelsChain = ViewSurface_PanelsChain();
 
-	if (panelsChain && GetClientRect(editorWindow, &inside) && SUCCEEDED(panelsChain->GetPresentParameters(&picture)))
+	if (panelsChain && EditorWindow_Inside(editorWindow, &inside) && SUCCEEDED(panelsChain->GetPresentParameters(&picture)))
 	{
 		int32_t panelsX = at.x;
 		int32_t panelsY = at.y;
@@ -10126,19 +10121,19 @@ static LRESULT CALLBACK NoFileProc(HWND window, UINT message, WPARAM wParam, LPA
 {
 	switch (message)
 	{
-		case WM_LBUTTONDOWN:
-			DialogPress(host::TextScale_ToOwn((int32_t)(short)LOWORD(lParam)), host::TextScale_ToOwn((int32_t)(short)HIWORD(lParam)));   // in the editor's own pixels (text_scale.h)
+		case kMsgLeftDown:
+			DialogPress(host::TextScale_ToOwn((int32_t)MsgX(lParam)), host::TextScale_ToOwn((int32_t)MsgY(lParam)));   // in the editor's own pixels (text_scale.h)
 			return 0;
-		case WM_KEYDOWN:
-		case WM_CHAR:
+		case kMsgKeyDown:
+		case kMsgChar:
 			DialogKey(message, wParam);
 			return 0;
-		case WM_CLOSE:
+		case kMsgClose:
 			noFileScreenOpen = false;
 			return 0;
 	}
 
-	return DefWindowProcA(window, message, wParam, lParam);
+	return EditorWindow_Default(window, message, wParam, lParam);
 }
 
 struct NoFileFrame
@@ -10171,13 +10166,7 @@ static int NoFileScreen(int width, int height, char const *picturePath)
 
 	for (long frames = 1; !answered && noFileScreenOpen; frames++)
 	{
-		MSG message;
-
-		while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
-		{
-			TranslateMessage(&message);
-			DispatchMessageA(&message);
-		}
+		EditorWindow_Pump();
 
 		// the game's picture is made the size of the window (as every frame of the editor does it, view_surface.h)
 		if (!ViewSurface_BeforeFrame(width, height, width, height))
@@ -10187,7 +10176,7 @@ static int NoFileScreen(int width, int height, char const *picturePath)
 				break;
 			}
 
-			MsgWaitForMultipleObjects(0, NULL, FALSE, 10, QS_ALLINPUT);
+			EditorWindow_Wait(10);
 			frames--;
 			continue;
 		}
@@ -10245,8 +10234,8 @@ static void RotationPickPress(HWND window, LPARAM lParam)
 	pickCtrl = false;
 	pickDelete = false;
 	pickWithS = false;
-	pickX = host::TextScale_ToOwn(GET_X_LPARAM(lParam));   // the editor's own pixels, as the view's size the pick is made against (text_scale.h)
-	pickY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+	pickX = host::TextScale_ToOwn(MsgX(lParam));   // the editor's own pixels, as the view's size the pick is made against (text_scale.h)
+	pickY = host::TextScale_ToOwn(MsgY(lParam));
 	pickInBox = threeMainBox.width > 0;
 
 	if (pickInBox)
@@ -10273,7 +10262,7 @@ static bool RotationPickButton(HWND window, LPARAM lParam, bool right)
 		return false;
 	}
 
-	if (right || KeyHeldNow(VK_ESCAPE))
+	if (right || KeyHeldNow(kKeyEscape))
 	{
 		RotationPickGiveUp();
 	}
@@ -10295,15 +10284,9 @@ static void WaitWhileTheEditorCloses()
 {
 	while (host::OomGuard_Closing())
 	{
-		MSG message;
+		EditorWindow_Pump();
 
-		while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
-		{
-			TranslateMessage(&message);
-			DispatchMessageA(&message);
-		}
-
-		MsgWaitForMultipleObjects(0, NULL, FALSE, 50, QS_ALLINPUT);
+		EditorWindow_Wait(50);
 	}
 }
 
@@ -10316,7 +10299,7 @@ static LRESULT CALLBACK EditorWindowProc(HWND window, UINT message, WPARAM wPara
 	// while a close's box is up, its messages go to Windows' default: nothing of the editor's reads a level that may be half-changed
 	if (host::OomGuard_Closing())
 	{
-		return DefWindowProcA(window, message, wParam, lParam);
+		return EditorWindow_Default(window, message, wParam, lParam);
 	}
 
 	host::OomGuard_TakeTheReserveAgain();
@@ -10353,20 +10336,20 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	}
 
 	// Alt+P on Sky Map is P (it played the clock back until 2026-12-14; star_proof_view.h): the character Windows sends after it is taken here, or it would ring the bell (2026-12-08)
-	if (message == WM_SYSCHAR && (wParam == 'p' || wParam == 'P') && host::SkyMapScreen_Is(barScreen))
+	if (message == kMsgSysChar && (wParam == 'p' || wParam == 'P') && host::SkyMapScreen_Is(barScreen))
 	{
 		return 0;
 	}
 
 	// F10 is an F key like the others (camera slot 9): Windows sends it as a system key, which the editor takes as the plain key it is
-	if ((message == WM_SYSKEYDOWN || message == WM_SYSKEYUP) && wParam == VK_F10)
+	if ((message == kMsgSysKeyDown || message == kMsgSysKeyUp) && wParam == kKeyF10)
 	{
-		message = message == WM_SYSKEYDOWN ? WM_KEYDOWN : WM_KEYUP;
+		message = message == kMsgSysKeyDown ? kMsgKeyDown : kMsgKeyUp;
 	}
 
 	// DELETE ON THE SHAPE MODE SCREEN takes the piece the gizmo has picked out of the working pieces, and nothing else: the key is the screen's for good, so it never reaches the level behind (a key down
 	// once, not its repeats; its key-up and every other key are dropped below)
-	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == VK_DELETE && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
+	if (host::ShapeModeScreen_Is(barScreen) && message == kMsgKeyDown && wParam == kKeyDelete && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
 	{
 		shapeModeWords = host::ShapeMode_DeletePicked();
 		statusWords = shapeModeWords.c_str();
@@ -10376,7 +10359,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 	// THE SHAPE MODE SCREEN'S KEYS (shape_mode.h): with no menu, window or prompt open, a key that is not the screen's own (A, Z, P) does nothing: the level behind is hidden, and Delete, the
 	// zoom (Insert), the fly keys, the camera slots and Object Placement's keys would change it (the report of 2026-12-18: the level was reached through the mode). System keys are the menu bar's
-	if (host::ShapeModeScreen_Is(barScreen) && (message == WM_KEYDOWN || message == WM_KEYUP) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone &&
+	if (host::ShapeModeScreen_Is(barScreen) && (message == kMsgKeyDown || message == kMsgKeyUp) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone &&
 		!host::ShapeMode_OwnsKey((int)wParam))
 	{
 		keyDown[wParam & 0xFF] = false;
@@ -10384,29 +10367,31 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	}
 
 	// Esc gives a piece gizmo's drag up (shape_mode.h)
-	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == VK_ESCAPE && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && host::ShapeMode_EditEscape())
+	if (host::ShapeModeScreen_Is(barScreen) && message == kMsgKeyDown && wParam == kKeyEscape && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && host::ShapeMode_EditEscape())
 	{
 		return 0;
 	}
 
 	// P plays the break (shape_mode.h): the key goes down once (not its repeats), with no menu, window or prompt open
-	if (host::ShapeModeScreen_Is(barScreen) && message == WM_KEYDOWN && wParam == 'P' && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
+	if (host::ShapeModeScreen_Is(barScreen) && message == kMsgKeyDown && wParam == 'P' && !(lParam & (1 << 30)) && !AMenuIsOpen() && !popupBar.IsOpen() && !ADialogIsOpen() && promptFor == kPromptNone)
 	{
 		shapeModeWords = host::ShapeMode_PlayStart();
 		statusWords = shapeModeWords.c_str();
 		return 0;
 	}
 
-	if (message == WM_SETCURSOR && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
+#ifdef _WIN32
+	if (message == kMsgSetCursor && LOWORD(lParam) == HTCLIENT && AutoPlotCommand_BusyCursor()) return TRUE;   // a running auto-plot: the busy cursor (autoplot_command.h)
+#endif
 
-	if (message == WM_MOUSEMOVE || message == WM_LBUTTONDOWN || message == WM_LBUTTONUP || message == WM_RBUTTONDOWN || message == WM_RBUTTONUP)
+	if (message == kMsgMouseMove || message == kMsgLeftDown || message == kMsgLeftUp || message == kMsgRightDown || message == kMsgRightUp)
 	{
 		barPointerY = InThePanels(window, lParam).y;
 		barPointerX = InThePanels(window, lParam).x;
 	}
 
 	// an open menu's row under the pointer is the pointed one, orange (FUN_004b7dd0 -> FUN_004b7590, view-state-table.md H-5d)
-	if (message == WM_MOUSEMOVE)
+	if (message == kMsgMouseMove)
 	{
 		POINT const pointed = InThePanels(window, lParam);
 
@@ -10461,21 +10446,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 	// Show Poly Counts' screen takes every press and the page keys (FUN_004c0950: it waits for a mouse button, Page Down or Page Up)
 	if (polyScreenOpen)
 	{
-		if (message == WM_KEYDOWN && (wParam == VK_NEXT || wParam == VK_PRIOR))
+		if (message == kMsgKeyDown && (wParam == kKeyPageDown || wParam == kKeyPageUp))
 		{
-			PolyScreenPage(wParam == VK_NEXT ? 1 : -1);
+			PolyScreenPage(wParam == kKeyPageDown ? 1 : -1);
 			return 0;
 		}
 
-		if (message == WM_LBUTTONDOWN || message == WM_RBUTTONDOWN)
+		if (message == kMsgLeftDown || message == kMsgRightDown)
 		{
 			POINT const at = InThePanels(window, lParam);
 
-			PolyScreenPress(at.x, at.y, message == WM_RBUTTONDOWN);
+			PolyScreenPress(at.x, at.y, message == kMsgRightDown);
 			return 0;
 		}
 
-		if (message == WM_KEYDOWN || message == WM_CHAR || message == WM_LBUTTONUP || message == WM_RBUTTONUP)
+		if (message == kMsgKeyDown || message == kMsgChar || message == kMsgLeftUp || message == kMsgRightUp)
 		{
 			return 0;
 		}
@@ -10484,20 +10469,20 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 	switch (message)
 	{
-		case WM_SYSCOMMAND:
+		case kMsgSysCommand:
 			if (WindowEvents_SwallowSysCommand(wParam, lParam))
 			{
 				return 0;
 			}
 			break;
-		case WM_KEYDOWN:
-		case WM_SYSKEYDOWN:
-		case WM_CHAR:
+		case kMsgKeyDown:
+		case kMsgSysKeyDown:
+		case kMsgChar:
 		{
-			if (message == WM_KEYDOWN && wParam == VK_PAUSE) { TakeAScreenshot(); return 0; }   // Pause: a screenshot in every mode (FUN_0058c010 case 0x13 sets DAT_0091c010, the frame loop 0x58cfae calls FUN_00472930; bible-check.md M-1)
+			if (message == kMsgKeyDown && wParam == kKeyPause) { TakeAScreenshot(); return 0; }   // Pause: a screenshot in every mode (FUN_0058c010 case 0x13 sets DAT_0091c010, the frame loop 0x58cfae calls FUN_00472930; bible-check.md M-1)
 
 			// ALL STOCK MAPS running (all_stock_maps_screen.h): Esc stops it after the level it is on, and does nothing else
-			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !ADialogIsOpen() && host::AllStockMapsScreen_Esc())   // not while a dialog is open: its Esc is the dialog's
+			if (message == kMsgKeyDown && wParam == kKeyEscape && !ADialogIsOpen() && host::AllStockMapsScreen_Esc())   // not while a dialog is open: its Esc is the dialog's
 			{
 				return 0;
 			}
@@ -10508,7 +10493,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// key goes to it before anything under it: a help text over the level, a pick or a zoom waiting, the volume editor, Stability flags, the collector.
 			// Before, a help text under "Save changes?" took every key, so the question could not be answered by Enter or Esc
 			// the letter of the key that opened the window (dialogKeySwallowChar): only the one character message that comes next
-			if (message == WM_CHAR && dialogKeySwallowChar != 0)
+			if (message == kMsgChar && dialogKeySwallowChar != 0)
 			{
 				int const swallowed = dialogKeySwallowChar;
 
@@ -10523,12 +10508,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// a dialog of inteng's (dialog_box.h, list_picker.h) takes every key; but under a form whose view stays live (Water Options), Esc during a water surface's
 			// drag puts the surface back, as the drag's own words say, and the window stays open
-			if (ADialogIsOpen() && host::Dialogs_ViewLive() && message == WM_KEYDOWN && wParam == VK_ESCAPE && WaterGizmo_Key(VK_ESCAPE, false, false))
+			if (ADialogIsOpen() && host::Dialogs_ViewLive() && message == kMsgKeyDown && wParam == kKeyEscape && WaterGizmo_Key(kKeyEscape, false, false))
 			{
 				return 0;
 			}
 
-			if (ADialogIsOpen() && message != WM_SYSKEYDOWN)
+			if (ADialogIsOpen() && message != kMsgSysKeyDown)
 			{
 				DialogKey(message, wParam);
 				return 0;
@@ -10538,19 +10523,19 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// which is how Esc held at a press gives the pick up (0x472139) and how keys held through the wait act after it
 			if (rotationPickWaiting)
 			{
-				if (message == WM_KEYDOWN)
+				if (message == kMsgKeyDown)
 				{
 					keyDown[wParam & 0xFF] = true;
 
 					// Esc pressed while a press of the wait is still down: the loop's next round sees the button and Esc together and gives up (0x472139)
-					if (wParam == VK_ESCAPE && rotationPickButtonHeld)
+					if (wParam == kKeyEscape && rotationPickButtonHeld)
 					{
 						RotationPickGiveUp();
 					}
 				}
 
 				// Windows' own system keys go on to it (Alt+F4 closes the window, as it does in inteng's wait: the pump FUN_0058b700 dispatches them)
-				if (message == WM_SYSKEYDOWN)
+				if (message == kMsgSysKeyDown)
 				{
 					break;
 				}
@@ -10562,18 +10547,18 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// included; a key down is only held (a review of S-VOL-11, 11-17: Home, H / N, F keys and the volume editor's keys acted during the wait)
 			if (zoomStage != 0)
 			{
-				if (message == WM_KEYDOWN)
+				if (message == kMsgKeyDown)
 				{
 					keyDown[wParam & 0xFF] = true;
 
-					if (wParam == VK_ESCAPE)
+					if (wParam == kKeyEscape)
 					{
 						ZoomCancel();   // "(escape cancels process)"
 						statusWords = "Zoom cancelled";
 					}
 				}
 
-				if (message == WM_SYSKEYDOWN)
+				if (message == kMsgSysKeyDown)
 				{
 					break;
 				}
@@ -10582,34 +10567,34 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// the live Snap To Vertex: Escape (slot 0xd87a45) puts the object back where it was, nothing written (0x4da8ef-0x4da941)
-			if (snapLive && message == WM_KEYDOWN && wParam == VK_ESCAPE)
+			if (snapLive && message == kMsgKeyDown && wParam == kKeyEscape)
 			{
 				SnapLiveEnd(false);
 				return 0;
 			}
 
 			// Module Linking's Show All is let go by Escape (slot 0x45, FUN_004c1a90 0x4c1aff), which does nothing else (row ML-M-3)
-			if (showAllHeld && OnModuleLinkingScreen() && message == WM_KEYDOWN && wParam == VK_ESCAPE)
+			if (showAllHeld && OnModuleLinkingScreen() && message == kMsgKeyDown && wParam == kKeyEscape)
 			{
 				ShowAllRelease();
 				return 0;
 			}
 
 			// the volume editor (FUN_005277c0): S, X, Return and the keys of the screen it shadows
-			if (volume.on && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && VolumeKey(wParam))
+			if (volume.on && (message == kMsgKeyDown || message == kMsgSysKeyDown) && VolumeKey(wParam))
 			{
 				return 0;
 			}
 
-			if (volume.on && message == WM_CHAR)
+			if (volume.on && message == kMsgChar)
 			{
 				return 0;
 			}
 
 			// Stability flags' keys (FUN_00527370): Return ends (slot 0xd87a46), T switches the polygons / lines (slot 0xd87a94)
-			if (stabilityActive && OnStrategyScreen() && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && (wParam == VK_RETURN || wParam == 'T'))
+			if (stabilityActive && OnStrategyScreen() && (message == kMsgKeyDown || message == kMsgSysKeyDown) && (wParam == kKeyEnter || wParam == 'T'))
 			{
-				if (wParam == VK_RETURN)
+				if (wParam == kKeyEnter)
 				{
 					StabilityEnd();
 				}
@@ -10622,9 +10607,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// the collector's keys (FUN_00526bf0): Return ends (slot 0xd87a46), L empties the list (slot 0xd87a8c)
-			if (copyCollecting && OnStrategyScreen() && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && (wParam == VK_RETURN || wParam == 'L'))
+			if (copyCollecting && OnStrategyScreen() && (message == kMsgKeyDown || message == kMsgSysKeyDown) && (wParam == kKeyEnter || wParam == 'L'))
 			{
-				if (wParam == VK_RETURN)
+				if (wParam == kKeyEnter)
 				{
 					CopyCollectEnd();
 				}
@@ -10638,11 +10623,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// the object pick of a view (S-KC-5) and the Lift's positions collector (FUN_00526bf0): Return (slot 0xd87a46) ends the pick; neither reads Escape: its slot is only HELD (kept in keyDown), and the view
 			// ends after them when it is still down
-			if (strategyEditFan && (!strategyPickField.empty() || copyCollecting) && !ADialogIsOpen() && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && (wParam == VK_RETURN || wParam == VK_ESCAPE))
+			if (strategyEditFan && (!strategyPickField.empty() || copyCollecting) && !ADialogIsOpen() && (message == kMsgKeyDown || message == kMsgSysKeyDown) && (wParam == kKeyEnter || wParam == kKeyEscape))
 			{
-				if (wParam == VK_ESCAPE)
+				if (wParam == kKeyEscape)
 				{
-					keyDown[VK_ESCAPE] = true;
+					keyDown[kKeyEscape] = true;
 				}
 				else if (!strategyPickField.empty())
 				{
@@ -10655,7 +10640,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// the pick (FUN_00527540) and the collector (FUN_00526bf0) are loops of their own: each reads the mouse and Return (the collector also its L, Ctrl and Shift) and runs FUN_00529370's frame
 			// (the view distance, Insert / Home), never the mode's own key reader FUN_00524e90 (E = Edit Strategy 0x524ee7, Tab = back to Object Placement 0x524eca) nor a view's V. So E, V and Tab do
 			// nothing while either waits. Before, they fell through to the mode: E opened the view again and left the pick's choice the selection, drawn red with nothing picked (S-62's review, 11-17)
-			if (OnStrategyScreen() && (!strategyPickField.empty() || copyCollecting) && !ADialogIsOpen() && message == WM_KEYDOWN && (wParam == 'E' || wParam == 'V' || wParam == VK_TAB))
+			if (OnStrategyScreen() && (!strategyPickField.empty() || copyCollecting) && !ADialogIsOpen() && message == kMsgKeyDown && (wParam == 'E' || wParam == 'V' || wParam == kKeyTab))
 			{
 				return 0;
 			}
@@ -10663,7 +10648,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// a kind's Edit view is a loop of its own as well (S-KC-1: its lines drawn, then FUN_0057bd90), which never calls the mode's key reader either: so Tab, the mode's way back to
 			// Object Placement (0x524eca), does nothing while a view is up. A form's window takes every key itself; a view with no form (a Binary Switch's, 52) does not. Before (found
 			// 2026-12-11), Tab there was the mode's Tab: it asked to save first, and the answer left Strategy Data without ending the view (no StrategyViewEnd on that way out)
-			if (OnStrategyScreen() && strategyEditFan && !ADialogIsOpen() && message == WM_KEYDOWN && wParam == VK_TAB)
+			if (OnStrategyScreen() && strategyEditFan && !ADialogIsOpen() && message == kMsgKeyDown && wParam == kKeyTab)
 			{
 				return 0;
 			}
@@ -10671,7 +10656,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// the Mission Objective's P / V (S-K70-8, 0x532dc3: slots 0xd87a90 / 0xd87a96): the alteration row under the POINTER's y has its word bit 2 / bit 1 flipped
 			// a Track Object's main page: P (slot 0xd87a90) acts as a click at y 32 (S-K72-2)
 			// (the "Which ...?" window P opens never gets P's own letter: dialogKeySwallowChar, as for every key that opens one of inteng's windows)
-			if (strategyEditFan && !volume.on && (strategyEditKind == 72 || strategyEditKind == 80) && trackPage < 0 && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && wParam == 'P')
+			if (strategyEditFan && !volume.on && (strategyEditKind == 72 || strategyEditKind == 80) && trackPage < 0 && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && wParam == 'P')
 			{
 				StrategyViewClickAt(0, 32);
 				dialogKeySwallowChar = ADialogIsOpen() ? 'p' : 0;
@@ -10679,7 +10664,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// a Hierarchy Object's main page: P (slot 0xd87a90) acts as a click at y 16 (FUN_00533a40 0x533ba5; S-K76-2)
-			if (strategyEditFan && !volume.on && strategyEditKind == 76 && trackPage < 0 && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && wParam == 'P')
+			if (strategyEditFan && !volume.on && strategyEditKind == 76 && trackPage < 0 && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && wParam == 'P')
 			{
 				StrategyViewClickAt(0, 16);
 				dialogKeySwallowChar = ADialogIsOpen() ? 'p' : 0;
@@ -10687,7 +10672,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// a Binary or Linked Switch's T (slot 0xd87a94, FUN_0052d700 0x52d9ee): the target pick, as a press on its line (S-K52-4); P (slot 0xd87a90, 0x52da56): the Switch Properties form (S-K52-3)
-			if (strategyEditFan && !volume.on && (strategyEditKind == 52 || strategyEditKind == 61) && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && (wParam == 'T' || wParam == 'P'))
+			if (strategyEditFan && !volume.on && (strategyEditKind == 52 || strategyEditKind == 61) && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && (wParam == 'T' || wParam == 'P'))
 			{
 				StrategyViewClickAt(0, wParam == 'T' ? 0x50 : 0x20);
 				dialogKeySwallowChar = wParam == 'P' && ADialogIsOpen() ? 'p' : 0;   // P's letter is not typed into the form's seconds field
@@ -10696,7 +10681,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// a Multiple Target Switch's keys (FUN_0052f700 0x52fbda-0x52feb0; S-K66-3..7), each on the target row under the POINTER (StrategyView_MultiTargetAt): S flips its request's bit 0 (slot 0xd87a93),
 			// D duplicates it, Shift + D removes it (0xd87a84, FUN_00530430 / FUN_005304a0), T flies to it and opens the targets' collector (0xd87a94, FUN_0052ff10), P the form (0xd87a90); E is the common E
-			if (strategyEditFan && !volume.on && (strategyEditKind == 66 || strategyEditKind == 68) && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && (wParam == 'S' || wParam == 'D' || wParam == 'T' || wParam == 'P'))
+			if (strategyEditFan && !volume.on && (strategyEditKind == 66 || strategyEditKind == 68) && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && (wParam == 'S' || wParam == 'D' || wParam == 'T' || wParam == 'P'))
 			{
 				if (wParam == 'P')
 				{
@@ -10712,13 +10697,13 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// a Multiple Target Switch's Space (slot 0xd87a5d, 0x52fdbc-0x52fdcf): the next page of 15 targets, back to the first past the last
-			if (strategyEditFan && !volume.on && (strategyEditKind == 66 || strategyEditKind == 68) && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && wParam == VK_SPACE)
+			if (strategyEditFan && !volume.on && (strategyEditKind == 66 || strategyEditKind == 68) && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && wParam == kKeySpace)
 			{
 				MultiNextPage();
 				return 0;
 			}
 
-			if (strategyEditFan && !volume.on && strategyEditKind == 70 && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && (wParam == 'P' || wParam == 'V'))
+			if (strategyEditFan && !volume.on && strategyEditKind == 70 && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && (wParam == 'P' || wParam == 'V'))
 			{
 				MissionToggleUnderPointer(wParam == 'P' ? 2 : 1);
 				return 0;
@@ -10726,35 +10711,35 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// an Edit view ends with Escape (slot 0xd87a45, FUN_0058c010 case 0x1b; S-KC-3). A dialog open over the view takes the Escape itself (FUN_0057c800 0x57cc91: it answers 1 and clears the slot), so the view goes on
 			// E on a view with a target (S-K62-5, S-K69-6, S-K72-6, the Track main page 0x534a82): the target's extra request data page (S-KC-8)
-			if (strategyEditFan && !volume.on && !requestPageOn && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == WM_KEYDOWN && wParam == 'E')
+			if (strategyEditFan && !volume.on && !requestPageOn && strategyPickField.empty() && !copyCollecting && !ADialogIsOpen() && message == kMsgKeyDown && wParam == 'E')
 			{
 				StrategyRequestE();
 				return 0;
 			}
 
 			// Escape on the page ends it, and only it (INTENG BUG, FIXED: inteng's Mission, Track and Message pages left the Escape slot set and ended the view under them too; StrategyView_RequestEscapeEndsView)
-			if (strategyEditFan && requestPageOn && !ADialogIsOpen() && wParam == VK_ESCAPE && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN))
+			if (strategyEditFan && requestPageOn && !ADialogIsOpen() && wParam == kKeyEscape && (message == kMsgKeyDown || message == kMsgSysKeyDown))
 			{
 				RequestPageEnd(true);
 				return 0;
 			}
 
-			if (strategyEditFan && !ADialogIsOpen() && wParam == VK_ESCAPE && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN))
+			if (strategyEditFan && !ADialogIsOpen() && wParam == kKeyEscape && (message == kMsgKeyDown || message == kMsgSysKeyDown))
 			{
 				StrategyViewEnd();
 				return 0;
 			}
 
 			// A help text over the level waits for a MOUSE BUTTON only ("Click to continue.": FUN_004724f0 loops on the mouse flag _DAT_00d8806a and reads no key): a key does nothing
-			if (textPanelText && (message == WM_KEYDOWN || message == WM_SYSKEYDOWN))
+			if (textPanelText && (message == kMsgKeyDown || message == kMsgSysKeyDown))
 			{
 				return 0;
 			}
 
 			// An open prompt takes every key (M-1)
-			if (promptFor != kPromptNone && message != WM_SYSKEYDOWN)
+			if (promptFor != kPromptNone && message != kMsgSysKeyDown)
 			{
-				if (message == WM_CHAR && promptSwallow)
+				if (message == kMsgChar && promptSwallow)
 				{
 					int const swallowed = promptSwallow;
 
@@ -10779,7 +10764,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// the character of a screen key already done (see screenKeySwallowChar)
-			if (message == WM_CHAR && screenKeySwallowChar != 0)
+			if (message == kMsgChar && screenKeySwallowChar != 0)
 			{
 				int const swallowed = screenKeySwallowChar;
 
@@ -10792,21 +10777,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// The Shape Chooser takes its own keys while it is open (Return: with the shape, Escape: without, Page Up / Page Down: the previous / next shape, S: pick from the list)
-			if (chooserActive && message == WM_KEYDOWN && ShapeChooserKey(wParam))
+			if (chooserActive && message == kMsgKeyDown && ShapeChooserKey(wParam))
 			{
 				return 0;
 			}
 
 			// and the placement picker takes every key while it is open, a dialog or the name's prompt aside (shape_picker_screen.h)
-			if (ShapePickerScreen_IsOpen() && message == WM_KEYDOWN && !host::Dialogs_IsOpen() && promptFor == kPromptNone && ShapePickerScreen_Key(wParam))
+			if (ShapePickerScreen_IsOpen() && message == kMsgKeyDown && !host::Dialogs_IsOpen() && promptFor == kPromptNone && ShapePickerScreen_Key(wParam))
 			{
 				return 0;
 			}
 
 			// M-3 (bar_letter.h; reassess/bible-check.md): while the bar waits (Control held, or the pointer on it; not over a Strategy Edit view, nor Texture Map's own bars, FUN_0057b6f0) and
 			// nothing else has the keyboard, a letter that is a first-row title's underlined one opens that title as a press on it would (inteng's FUN_004b7740, 0x4b7fb0), and is taken
-			if (message == WM_KEYDOWN && !(lParam & (1 << 30)) && !AMenuIsOpen() && !(fieldsHaveKeys && fieldHost.Showing()) && promptFor == kPromptNone && !host::Dialogs_IsOpen() &&
-				!strategyEditFan && !TextureBarsAlwaysShown() && (KeyHeldNow(VK_CONTROL) || barVisible))
+			if (message == kMsgKeyDown && !(lParam & (1 << 30)) && !AMenuIsOpen() && !(fieldsHaveKeys && fieldHost.Showing()) && promptFor == kPromptNone && !host::Dialogs_IsOpen() &&
+				!strategyEditFan && !TextureBarsAlwaysShown() && (KeyHeldNow(kKeyCtrl) || barVisible))
 			{
 				int32_t const title = host::BarLetter_Title(barRows.menus[0], barRows.menuCount[0], (uint32_t)wParam);
 
@@ -10823,8 +10808,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			bool const menuWasOpen = AMenuIsOpen();
 			bool const typingHere = fieldsHaveKeys && fieldHost.Showing();   // the keyboard is in the field panel (S3d)
 			bool const shiftHeld = ShiftDown();
-			bool const ctrlHeld = KeyHeldNow(VK_CONTROL);
-			bool const altHeld = KeyHeldNow(VK_MENU);
+			bool const ctrlHeld = KeyHeldNow(kKeyCtrl);
+			bool const altHeld = KeyHeldNow(kKeyAlt);
 
 			if (WindowEvents_FromMessage(message, wParam, shiftHeld, ctrlHeld, altHeld, &event))
 			{
@@ -10833,41 +10818,41 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			// Esc, with no menu open (an open menu took it: menuWasOpen), closes the panel opened last (L-1)
 			// the mouse gizmo's keys first (gizmo_screen.h): G, Esc while a drag is held, Ctrl+Z (none of them a key of inteng's Object Placement)
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && wParam == 'G' && !ctrlHeld && SurfaceAlignKey()) { return 0; }   // G while the centre ball is held: the align (the owner, 11-19)
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && wParam == 'F' && !ctrlHeld && !shiftHeld && SurfaceFlipKey()) { return 0; }   // F while the object slides: the flip (the owner, 11-24); else Fly selected object
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && wParam == 'G' && !ctrlHeld && SurfaceAlignKey()) { return 0; }   // G while the centre ball is held: the align (the owner, 11-19)
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && wParam == 'F' && !ctrlHeld && !shiftHeld && SurfaceFlipKey()) { return 0; }   // F while the object slides: the flip (the owner, 11-24); else Fly selected object
 			// the picker's object following the mouse: no other key runs anything (PlacementAttachRefuses) but the slide's own (G and F above, Esc before) and the camera's, whose held
 			// state is read each frame (the move keys, Insert's zoom, Home, and Shift, Ctrl and Alt on their own). Frost's MUST 1 on 3270e559: J would fly the very object the slide
 			// moves, ',' and '.' edit its alternate locations, the gizmo's Ctrl+Z undoes a move, and none of them goes through RunAction
-			if (message == WM_KEYDOWN && attachedNew && snapLive && !IsAMoveKey(wParam) && wParam != VK_INSERT && wParam != VK_HOME && wParam != VK_SHIFT && wParam != VK_CONTROL &&
-				wParam != VK_MENU && PlacementAttachRefuses()) { return 0; }
-			if (message == WM_KEYDOWN && WaterPictureGrid_IsOpen()) { if (wParam == VK_ESCAPE) { WaterPictureGrid_Escape(); } return 0; }   // the water's picture grid keeps the keys: Esc keeps the picture (water_picture_grid.h)
-			if (message == WM_KEYDOWN && wParam == VK_F6 && host::SkyMapScreen_Is(barScreen)) { statusWords = shiftHeld ? host::GroundInset_Toggle() : host::GroundInset_AimNext(); return 0; }   // Sky Map's ground inset, F6 the next body, Shift+F6 hide or show (ground_proof_view.h)
+			if (message == kMsgKeyDown && attachedNew && snapLive && !IsAMoveKey(wParam) && wParam != kKeyInsert && wParam != kKeyHome && wParam != kKeyShift && wParam != kKeyCtrl &&
+				wParam != kKeyAlt && PlacementAttachRefuses()) { return 0; }
+			if (message == kMsgKeyDown && WaterPictureGrid_IsOpen()) { if (wParam == kKeyEscape) { WaterPictureGrid_Escape(); } return 0; }   // the water's picture grid keeps the keys: Esc keeps the picture (water_picture_grid.h)
+			if (message == kMsgKeyDown && wParam == kKeyF6 && host::SkyMapScreen_Is(barScreen)) { statusWords = shiftHeld ? host::GroundInset_Toggle() : host::GroundInset_AimNext(); return 0; }   // Sky Map's ground inset, F6 the next body, Shift+F6 hide or show (ground_proof_view.h)
 			// THE CLOCK'S KEYS on Sky Map (star_proof_view.h; his words 2026-12-08, "Also, P, not F8", "O stops, like in hierarchy mode"): P plays, O plays back,
 			// each again faster, the other key stops, Home goes back to the start (his words 2026-12-14: "let's remove the shift and alt stuff and make it
-			// simpler": Shift and Alt change nothing); a key's repeats change nothing. Alt+P comes as WM_SYSKEYDOWN, taken here as P before the
+			// simpler": Shift and Alt change nothing); a key's repeats change nothing. Alt+P comes as kMsgSysKeyDown, taken here as P before the
 			// menus see Alt; F8 is free here again (it jumped the clock, then ran it while held). Ctrl+P is not the clock's (since 2026-12-12: it was slower, and
 			// Ctrl shows the menu bar, so the two clashed): Ctrl with P alone is left to the bar, as any letter with Ctrl (Ctrl+Alt+P, AltGr on some keyboards, is P)
-			if ((message == WM_KEYDOWN || message == WM_SYSKEYDOWN) && wParam == 'P' && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !(lParam & (1 << 30)) &&
-			    !(ctrlHeld && !altHeld && message == WM_KEYDOWN))
+			if ((message == kMsgKeyDown || message == kMsgSysKeyDown) && wParam == 'P' && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !(lParam & (1 << 30)) &&
+			    !(ctrlHeld && !altHeld && message == kMsgKeyDown))
 			{
 				statusWords = host::StarProof_ClockPress(true);   // P forward; Shift and Alt change nothing since 2026-12-14 ("remove the shift and alt stuff")
 				return 0;
 			}
 			// Ctrl+O and Ctrl+Shift+O are not the clock's either (since 2026-12-12, as Ctrl+P): Ctrl with O is left to the bar
-			if (message == WM_KEYDOWN && wParam == 'O' && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !(lParam & (1 << 30)) &&
+			if (message == kMsgKeyDown && wParam == 'O' && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !(lParam & (1 << 30)) &&
 			    !(ctrlHeld && !altHeld))
 			{
 				statusWords = host::StarProof_ClockPress(false);   // O back: stops a clock playing forward, plays back from stopped, faster back again
 				return 0;
 			}
-			if (message == WM_KEYDOWN && wParam == VK_HOME && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere) { statusWords = host::StarProof_ClockToStart(); return 0; }
+			if (message == kMsgKeyDown && wParam == kKeyHome && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere) { statusWords = host::StarProof_ClockToStart(); return 0; }
    // Sky Map's one clock held or run, Shift: back to the system's start, held (star_proof_view.h)
 			// W (was O, which stops the clock now, as in Hierarchy): the orbits or the level (2026-12-08; L is the lighting's look here)
-			if (message == WM_KEYDOWN && wParam == 'W' && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && !ADialogIsOpen() &&
+			if (message == kMsgKeyDown && wParam == 'W' && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && !ADialogIsOpen() &&
 			    host::SkyMapScreen_Is(barScreen)) { host::StarProof_ShowOrbits(!host::StarProof_OrbitsShown()); statusWords = host::StarProof_OrbitsShown() ? "Sky Map: the orbits (W: the level)" : "Sky Map: the level (W: the orbits)"; return 0; }   // the one Sky Map's key to the level view (star_proof_view.h)
-			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && (host::StarProof_HandleDragging() || host::SkyShips_RingsShown() || host::SkyShips_LiningUp())) { std::string words; host::StarProof_HandleEscape(&words); statusWords = words.c_str(); return 0; }   // Sky Map's handle drag given up (star_proof_view.h)
+			if (message == kMsgKeyDown && wParam == kKeyEscape && (host::StarProof_HandleDragging() || host::SkyShips_RingsShown() || host::SkyShips_LiningUp())) { std::string words; host::StarProof_HandleEscape(&words); statusWords = words.c_str(); return 0; }   // Sky Map's handle drag given up (star_proof_view.h)
 			// Esc on Sky Map, with no drag, dialog or menu to give up first: nothing selected, and the ground inset looks free (ground_proof_view.h, LOOKING FREE)
-			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !menuWasOpen && !AMenuIsOpen() &&
+			if (message == kMsgKeyDown && wParam == kKeyEscape && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere && !menuWasOpen && !AMenuIsOpen() &&
 			    !(lParam & (1 << 30)) && host::GroundInset_Shown())
 			{
 				host::StarProof_Select(-1);
@@ -10875,46 +10860,46 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 			// Ctrl+Z on Sky Map takes back its last change, once (star_edit.h StarEdit_TakeBack; added 2026-12-12), not while a handle's drag is held
-			if (message == WM_KEYDOWN && wParam == 'Z' && ctrlHeld && !shiftHeld && !altHeld && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere &&
+			if (message == kMsgKeyDown && wParam == 'Z' && ctrlHeld && !shiftHeld && !altHeld && host::SkyMapScreen_Is(barScreen) && !ADialogIsOpen() && !typingHere &&
 			    !menuWasOpen && !AMenuIsOpen() && !(lParam & (1 << 30)) && !host::StarProof_HandleDragging()) { host::StarEdit_TakeBack(host::StarEditHostNow()); return 0; }
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the water surface's Esc / Ctrl+Z (water_gizmo.h)
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterfallGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waterfall's Esc / Ctrl+Z (waterfall_gizmo.h)
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaypointGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waypoint-box gizmo's Esc / Ctrl+Z first (waypoint_gizmo.h)
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && GizmoScreen_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the water surface's Esc / Ctrl+Z (water_gizmo.h)
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaterfallGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waterfall's Esc / Ctrl+Z (waterfall_gizmo.h)
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && WaypointGizmo_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }   // the waypoint-box gizmo's Esc / Ctrl+Z first (waypoint_gizmo.h)
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !(lParam & (1 << 30)) && GizmoScreen_Key((unsigned)wParam, shiftHeld, ctrlHeld)) { return 0; }
 
 			// Esc in the field panel (S3d) gives up the edit (the panel did, as it got the key) and takes the keyboard out of the panel; it
 			// closes nothing
-			if (message == WM_KEYDOWN && wParam == VK_ESCAPE && typingHere)
+			if (message == kMsgKeyDown && wParam == kKeyEscape && typingHere)
 			{
 				fieldsHaveKeys = false;
 			}
-			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)) && GiveUpTheClickWaits())
+			else if (message == kMsgKeyDown && wParam == kKeyEscape && !menuWasOpen && !(lParam & (1 << 30)) && GiveUpTheClickWaits())
 			{
 				// A command was waiting for a click (P4), or Set Parent's Pick (since 2026-12-12): Esc gave it up and said so, and does nothing else
 			}
-			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)) && host::BitmapEditScreen_CancelWait())
+			else if (message == kMsgKeyDown && wParam == kKeyEscape && !menuWasOpen && !(lParam & (1 << 30)) && host::BitmapEditScreen_CancelWait())
 			{
 				// Replace texture was waiting for a dropped picture (bitmap_edit_screen.h): Esc gives it up, and does nothing else
 				statusWords = "Replace texture: given up, nothing replaced";
 			}
-			else if (message == WM_KEYDOWN && wParam == VK_ESCAPE && !menuWasOpen && !(lParam & (1 << 30)))
+			else if (message == kMsgKeyDown && wParam == kKeyEscape && !menuWasOpen && !(lParam & (1 << 30)))
 			{
 				CloseTheTopPanel();
 			}
 
 			// A key of the layout in use does its action (editor_actions.h), read as the key itself, never as the letter it types. Not while
 			// a menu has the keys, not with Alt (or AltGr, Ctrl and Alt) held, and only on the key's first press: a key held down sends
-			// WM_KEYDOWN again and again, with bit 30 of lParam saying it was down already. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
+			// kMsgKeyDown again and again, with bit 30 of lParam saying it was down already. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
 			bool screenKeyDone = false;
 
 			// A key a SCREEN of inteng reads itself (screen_keys.h): the screen's own key wins over the editor's, as inteng's handler is the one that reads the key there
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)) && !altHeld && !ctrlHeld)
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)) && !altHeld && !ctrlHeld)
 			{
 				screenKeyDone = RunScreenKey((uint8_t)wParam, shiftHeld);
 				screenKeySwallowChar = screenKeyDone && ((wParam >= 'A' && wParam <= 'Z') || (wParam >= '0' && wParam <= '9')) ? tolower((int)wParam) : 0;
 			}
 
-			if (!screenKeyDone && message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
+			if (!screenKeyDone && message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && wParam <= 0xFF && !(lParam & (1 << 30)))
 			{
 				const EditorAction *const action =
 					EditorActions_ForKey(kEditorActions, kEditorActionCount, (uint8_t)wParam, shiftHeld, ctrlHeld, altHeld);
@@ -10926,14 +10911,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// Hierarchy's Ctrl+R / Ctrl+F: the keys below want no Ctrl, so these are read here, with Ctrl held (HierarchyCtrlKey)
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && ctrlHeld)
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && ctrlHeld)
 			{
 				HierarchyCtrlKey(wParam);
 			}
 
 			// The Texture Map's Ctrl keys (TM-A2): inteng's key table gives them as it gives the others (FUN_00557ea0 0x557ee7; texture_map_screen.cpp TextureMapKeyCommandRun),
 			// read here because the keys below want no Ctrl
-			if (message == WM_KEYDOWN && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && ctrlHeld && onTextureMap && !textureChooserOn && wParam <= 0xFF && !(lParam & (1 << 30)))
+			if (message == kMsgKeyDown && !typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && ctrlHeld && onTextureMap && !textureChooserOn && wParam <= 0xFF && !(lParam & (1 << 30)))
 			{
 				TextureMapKeyCommandRun((uint8_t)wParam, shiftHeld, true);
 			}
@@ -10942,7 +10927,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// Shift+Z, on a key's first press
 			if (!typingHere && !menuWasOpen && !AMenuIsOpen() && !altHeld && !ctrlHeld)
 			{
-				if (message == WM_CHAR)
+				if (message == kMsgChar)
 				{
 					if ((wParam == ',' || wParam == '.') && WaypointViewsOn())
 					{
@@ -10983,14 +10968,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						ChangeTheSpeed(-1);
 					}
 				}
-				else if (message == WM_KEYDOWN && !(lParam & (1 << 30)) && !screenKeyDone)   // a key a screen did (screen_keys.h) is not also the editor's
+				else if (message == kMsgKeyDown && !(lParam & (1 << 30)) && !screenKeyDone)   // a key a screen did (screen_keys.h) is not also the editor's
 				{
 					bool multiTookKey = false;   // Copy Texturing > multiple took this key (T and P at its choice, Esc): the mode's own T (wrap) and the others do not hear it
 
-					if (onTextureMap && textureMultiMode != 0 && (wParam == VK_ESCAPE || (textureMultiMode == 5 && (wParam == 'T' || wParam == 'P'))))
+					if (onTextureMap && textureMultiMode != 0 && (wParam == kKeyEscape || (textureMultiMode == 5 && (wParam == 'T' || wParam == 'P'))))
 					{
 						multiTookKey = true;
-						if (wParam == VK_ESCAPE)
+						if (wParam == kKeyEscape)
 						{
 							textureMultiMode = 0;
 							statusWords = "Texture Map: copying multiple polygons was cancelled";
@@ -11000,7 +10985,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							TextureMultiDo(wParam == 'P');
 						}
 					}
-					else if (onTextureMap && textureChooserOn && wParam == VK_ESCAPE)
+					else if (onTextureMap && textureChooserOn && wParam == kKeyEscape)
 					{
 						textureChooserOn = false;
 						statusWords = "Texture Map: the texture chooser was cancelled";
@@ -11023,7 +11008,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// the key only ended the play
 					}
 					else if (onTextureMap && !textureChooserOn && !textureAnimPick && !textureAnimCopyPick && !textureCopyObject && !textureCopyPending && !textureInvertPending &&
-						!(textureSHeld && (wParam == VK_UP || wParam == VK_LEFT || wParam == VK_RIGHT || wParam == VK_DOWN)) && TextureMapKeyCommandRun((uint8_t)wParam, shiftHeld, false))
+						!(textureSHeld && (wParam == kKeyUp || wParam == kKeyLeft || wParam == kKeyRight || wParam == kKeyDown)) && TextureMapKeyCommandRun((uint8_t)wParam, shiftHeld, false))
 					{
 						// inteng's key table took the key (FUN_00557ea0; texture_map_screen.cpp TextureMapKeyCommandRun): the X / Y / E / R, G, U, T, C and L branches below are only
 						// reached by keys it gives no command
@@ -11036,18 +11021,18 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					{
 						// Object Placement's keys (inteng's help)
 					}
-					else if (wParam == VK_INSERT && !(onTextureMap && TextureMapLoopWaits()) && (!OnStrategyScreen() || StrategyInASubLoop()))
+					else if (wParam == kKeyInsert && !(onTextureMap && TextureMapLoopWaits()) && (!OnStrategyScreen() || StrategyInASubLoop()))
 					{
 						// CAM-9: in Texture Map too (WinMain 0x58cff6 after every screen's frame, Texture Map's FUN_00543fa0 included; its key tables give Insert and Home nothing), not while
 						// one of its waits that are loops of their own is up (TextureMapLoopWaits)
 						ZoomStart();   // the Movement help's Insert
 					}
-					else if (wParam == VK_HOME && !(onTextureMap && TextureMapLoopWaits()) && (!OnStrategyScreen() || StrategyInASubLoop()))
+					else if (wParam == kKeyHome && !(onTextureMap && TextureMapLoopWaits()) && (!OnStrategyScreen() || StrategyInASubLoop()))
 					{
 						ZoomReset();   // the Movement help's Home: back to the default zoom level
 						statusWords = "The zoom is back to the default level";
 					}
-					else if (wParam == VK_SCROLL && !(lParam & 0x40000000) && !(OnStrategyScreen() && (StrategyInASubLoop() || strategyEditFan)) && !volume.on && zoomStage == 0 &&
+					else if (wParam == kKeyScrollLock && !(lParam & 0x40000000) && !(OnStrategyScreen() && (StrategyInASubLoop() || strategyEditFan)) && !volume.on && zoomStage == 0 &&
 						!host::ClickMode_Waiting() && !moveRelWaiting && !snapLive && !AutoLinkShow_On())
 					{
 						// nor while another of inteng's modal waits holds the frame (Insert's zoom FUN_00471cb0, a click-mode's or Move rel. to poly's wait, the live Snap To Vertex, AutoLink's run): WinMain
@@ -11059,45 +11044,45 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// key is HELD (a pick made with the key still down starts another); ours, once a press
 						rotationPickWaiting = true;
 					}
-					else if (zoomStage != 0 && wParam == VK_ESCAPE)
+					else if (zoomStage != 0 && wParam == kKeyEscape)
 					{
 						ZoomCancel();   // "(escape cancels process)"
 						statusWords = "Zoom cancelled";
 					}
-					else if (onTextureMap && textureWindowOn && (wParam == VK_LEFT || wParam == VK_RIGHT || wParam == VK_UP || wParam == VK_DOWN))
+					else if (onTextureMap && textureWindowOn && (wParam == kKeyLeft || wParam == kKeyRight || wParam == kKeyUp || wParam == kKeyDown))
 					{
 						float const step = shiftHeld ? 10.0f : 1.0f;
 
-						TextureWindowMoveNode(textureWinNode, wParam == VK_LEFT ? -step : wParam == VK_RIGHT ? step : 0.0f, wParam == VK_UP ? -step : wParam == VK_DOWN ? step : 0.0f, ctrlHeld || textureWinAllNodes);
+						TextureWindowMoveNode(textureWinNode, wParam == kKeyLeft ? -step : wParam == kKeyRight ? step : 0.0f, wParam == kKeyUp ? -step : wParam == kKeyDown ? step : 0.0f, ctrlHeld || textureWinAllNodes);
 						TextureWindowApply();
 					}
-					else if (onTextureMap && textureWindowOn && (wParam == VK_OEM_PLUS || wParam == VK_OEM_MINUS))
+					else if (onTextureMap && textureWindowOn && (wParam == kKeyPlus || wParam == kKeyMinus))
 					{
-						TextureWindowScale(wParam == VK_OEM_PLUS ? 0xf1 : 0xf3);   // ours, kept by the owner's ruling (board 17:52): = / - step the scale as 9 / 7 do
+						TextureWindowScale(wParam == kKeyPlus ? 0xf1 : 0xf3);   // ours, kept by the owner's ruling (board 17:52): = / - step the scale as 9 / 7 do
 					}
-					else if (onTextureMap && textureWindowOn && wParam == VK_ESCAPE)
+					else if (onTextureMap && textureWindowOn && wParam == kKeyEscape)
 					{
 						TextureWindowToggle();
 					}
-					else if (onTextureMap && !textureWindowOn && textureSHeld && (wParam == VK_UP || wParam == VK_LEFT || wParam == VK_RIGHT || wParam == VK_DOWN))
+					else if (onTextureMap && !textureWindowOn && textureSHeld && (wParam == kKeyUp || wParam == kKeyLeft || wParam == kKeyRight || wParam == kKeyDown))
 					{
 						// S and an arrow key: arrow selection
-						textureArrowAsked = wParam == VK_UP ? 1 : wParam == VK_LEFT ? 2 : wParam == VK_RIGHT ? 3 : 4;
+						textureArrowAsked = wParam == kKeyUp ? 1 : wParam == kKeyLeft ? 2 : wParam == kKeyRight ? 3 : 4;
 					}
-					else if (onTextureMap && (textureAnimPick || textureAnimCopyPick || textureCopyObject) && wParam == VK_ESCAPE)
+					else if (onTextureMap && (textureAnimPick || textureAnimCopyPick || textureCopyObject) && wParam == kKeyEscape)
 					{
 						textureAnimPick = false;
 						textureAnimCopyPick = false;
 						textureCopyObject = 0;
 						statusWords = "Anim: cancelled";
 					}
-					else if (onTextureMap && textureCopyPending && wParam == VK_ESCAPE)
+					else if (onTextureMap && textureCopyPending && wParam == kKeyEscape)
 					{
 						textureCopyPending = false;
 						statusWords = "Texture Map: copy texturing cancelled";
 					}
-					else if (onTextureMap && wParam == VK_ESCAPE && TextureAlignCancel()) {}   // Texture Alignment's click stopped (texture_shared.h)
-					else if (onTextureMap && textureInvertPending && (wParam == 'A' || wParam == VK_ESCAPE))
+					else if (onTextureMap && wParam == kKeyEscape && TextureAlignCancel()) {}   // Texture Alignment's click stopped (texture_shared.h)
+					else if (onTextureMap && textureInvertPending && (wParam == 'A' || wParam == kKeyEscape))
 					{
 						textureInvertPending = false;
 
@@ -11115,12 +11100,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							statusWords = "Texture Map: invert cancelled";
 						}
 					}
-					else if (onTextureMap && (wParam == VK_NEXT || wParam == VK_PRIOR))
+					else if (onTextureMap && (wParam == kKeyPageDown || wParam == kKeyPageUp))
 					{
 						// Next Texture / Prev Texture (inteng's items 0xa and 0xb; the keys are ours)
-						TextureMapStepPicture(wParam == VK_NEXT ? 1 : -1);
+						TextureMapStepPicture(wParam == kKeyPageDown ? 1 : -1);
 					}
-					else if (wParam >= VK_F1 && wParam <= VK_F12 && host::SkyMapScreen_Is(barScreen))
+					else if (wParam >= kKeyF1 && wParam <= kKeyF12 && host::SkyMapScreen_Is(barScreen))
 					{
 						// SKY MAP KEEPS NO CAMERA PLACES (added 2026-12-12 by Melanikus): F1 to F12 bring back the level modes' camera places, and Shift with them
 						// keeps one. Over the star system they mean nothing: a level opens with every place at its middle (inteng's, the first frame below), so F8
@@ -11128,9 +11113,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// Map's own F keys are taken above (F6 the ground view), and Shift+F12's screenshot before everything: the rest do nothing
 						statusWords = "Sky Map keeps no camera places: F6 is the ground view's next body";
 					}
-					else if (wParam >= VK_F1 && wParam <= VK_F12)
+					else if (wParam >= kKeyF1 && wParam <= kKeyF12)
 					{
-						CameraKey((int)(wParam - VK_F1) + 1, shiftHeld);
+						CameraKey((int)(wParam - kKeyF1) + 1, shiftHeld);
 					}
 					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == 'M' && !shiftHeld && !strategyFlagPage)
 					{
@@ -11187,12 +11172,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						// Strategy mode's E (FUN_00524e90 0x524ee7: slot 0xd87a85 makes the command 7): Edit Strategy. Shift too: the slot is set whatever Shift is (FUN_0058c010 0x58c182; S-52, Vasquez 11-18)
 						StrategyModeCommand(7);
 					}
-					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == VK_TAB && strategyFromPlacement)
+					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && wParam == kKeyTab && strategyFromPlacement)
 					{
 						// Tab in Strategy mode entered from Object Placement: "Press Tab for Object Placement" (0x5eddac), the same as Exit (FUN_00524e90 0x524eca)
 						ExitTheMode();
 					}
-					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 && wParam == VK_TAB)
+					else if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Object Placement") == 0 && wParam == kKeyTab)
 					{
 						// Object Placement's Tab: "Enter Strategy Mode" (inteng's help): Strategy mode, which Exit and Tab give back Object Placement
 						size_t const strategyScreen = ScreenOfName("Strategy Data");
@@ -11265,9 +11250,9 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						trackEd.markerAboutPivot = trackTurnAboutPivot;
 						statusWords = trackTurnAboutPivot ? "The marker's turn is about the pivot" : "The marker's turn is about the centre (the object stays at its end place)";
 					}
-					else if (OnTheTrackScreen() && trackEd.state != host::TrackState::Off && (wParam == VK_NEXT || wParam == VK_PRIOR))
+					else if (OnTheTrackScreen() && trackEd.state != host::TrackState::Off && (wParam == kKeyPageDown || wParam == kKeyPageUp))
 					{
-						TrackEditCommand(wParam == VK_NEXT ? 0x519 : 0x51a);   // Next / Previous Section: Page Down / Page Up here (inteng's < and > step the section's spin)
+						TrackEditCommand(wParam == kKeyPageDown ? 0x519 : 0x51a);   // Next / Previous Section: Page Down / Page Up here (inteng's < and > step the section's spin)
 					}
 					else if (wParam == 'F' && strategyViewBit != 0 && barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
 					{
@@ -11311,26 +11296,26 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// No window was open when this key came (an open one took the key above): one is open now, so this key opened it (Object Placement's E opens Sound Edit, FUN_004d9af0 -> 0x4ed060)
-			if (message == WM_KEYDOWN && ADialogIsOpen() && ((wParam >= 'A' && wParam <= 'Z') || (wParam >= '0' && wParam <= '9')))
+			if (message == kMsgKeyDown && ADialogIsOpen() && ((wParam >= 'A' && wParam <= 'Z') || (wParam >= '0' && wParam <= '9')))
 			{
 				dialogKeySwallowChar = tolower((int)wParam);
 			}
 
 			// The camera's keys are held only while no menu is open
 			// (in Texture Map the mode's own keys win over the camera's: texture_keys.h)
-			if (message == WM_KEYDOWN && !typingHere && !AMenuIsOpen() && !(onTextureMap && host::TextureMapKeys_OwnInSubMode((uint8_t)(wParam & 0xFF), textureSubMode)))
+			if (message == kMsgKeyDown && !typingHere && !AMenuIsOpen() && !(onTextureMap && host::TextureMapKeys_OwnInSubMode((uint8_t)(wParam & 0xFF), textureSubMode)))
 			{
 				keyDown[wParam & 0xFF] = true;
 			}
 
 			// Windows' own system keys go on to it: Alt+F4 closes the window, and Alt+Space opens its menu for the window
-			if (message == WM_SYSKEYDOWN)
+			if (message == kMsgSysKeyDown)
 			{
 				break;
 			}
 			return 0;
 		}
-		case WM_LBUTTONDOWN:
+		case kMsgLeftDown:
 		{
 			// Scroll Lock's pick waiting takes the press before anything else (CAM-8), but an open dialog (below): the dialog is drawn over the view
 			if (!ADialogIsOpen() && RotationPickButton(window, lParam, false))
@@ -11342,8 +11327,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// click on the water selects it; added 2026-12-05 for the AvP port)
 			if (window == hWndMain)
 			{
-				WaterGizmo_ViewPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (uint32_t)GetMessageTime());
-				SkyMapPressed(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (uint32_t)GetMessageTime());
+				WaterGizmo_ViewPress(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (uint32_t)EditorWindow_MessageTime());
+				SkyMapPressed(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (uint32_t)EditorWindow_MessageTime());
 			}
 
 			// THE WATER'S DIP (water_look.h; the owner, 2026-12-01: "any click that falls within water plane deforms it"): a press in the 3D view whose line meets a
@@ -11355,21 +11340,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y) && (!ADialogIsOpen() || PressForTheLiveView(window, pressedAt)) && !AMenuIsOpen() && !host::ShapeModeScreen_Is(barScreen) &&
 					!popupBar.IsOpen() && !WaterPictureGrid_IsOpen() && !ShapePickerScreen_IsOpen() && strategyViewBox[2] <= 0 && threeMainBox.width <= 0)
 				{
-					host::WaterLook_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
+					host::WaterLook_Press(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));
 				}
 			}
 
 			// the picker's object following the mouse: a press in the view puts it down where the pointer is (the next frame casts there and keeps it, as the centre ball's
 			// release does), before the gizmo or a pick could take the press. A press on a panel (a menu bar, the card) opens nothing: the words say how to finish
-			// (PlacementAttachRefuses). Its release is swallowed with every other while it follows (WM_LBUTTONUP).
+			// (PlacementAttachRefuses). Its release is swallowed with every other while it follows (kMsgLeftUp).
 			if (attachedNew && snapLive && !ADialogIsOpen())   // an open dialog has the press (below)
 			{
 				POINT const pressedAt = InThePanels(window, lParam);
 
 				if (window == hWndMain && !OnAPanel(pressedAt.x, pressedAt.y))
 				{
-					snapPointerX = host::TextScale_ToOwn(GET_X_LPARAM(lParam));
-					snapPointerY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+					snapPointerX = host::TextScale_ToOwn(MsgX(lParam));
+					snapPointerY = host::TextScale_ToOwn(MsgY(lParam));
 					surfaceReleaseWaiting = true;
 					return 0;
 				}
@@ -11392,7 +11377,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 				if (PressForTheLiveView(window, press))
 				{
-					WaterGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));
+					WaterGizmo_Press(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));
 					return 0;
 				}
 
@@ -11570,10 +11555,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// THE SHAPE MODE SCREEN (shape_mode.h): the level is hidden, so a press outside the panels reaches nothing of it: no pick (the module lying behind the shape was picked before this),
-			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (WM_MOUSEMOVE) and is not touched
+			// no drag, no gizmo. The right button's drag, which swings the camera round the shape, is its own (kMsgMouseMove) and is not touched
 			if (answer == ui::MenuAnswer::Nothing && host::ShapeModeScreen_Is(barScreen) && !OnAPanel(at.x, at.y))
 			{
-				host::ShapeMode_EditPress(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));   // the piece gizmo: a handle of it, or a pick of a piece (shape_mode.h)
+				host::ShapeMode_EditPress(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // the piece gizmo: a handle of it, or a pick of a piece (shape_mode.h)
 				return 0;
 			}
 
@@ -11650,28 +11635,28 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				{
 					// Rect (In or On) / Rect (In): the press is the rectangle's first corner (FUN_005590c0); the release picks
 					textureRectActive = true;
-					textureRectShift = ShiftDown() || (wParam & MK_SHIFT) != 0;
-					textureRectX0 = textureRectX1 = host::TextScale_ToOwn(GET_X_LPARAM(lParam));   // the editor's own pixels (text_scale.h)
-					textureRectY0 = textureRectY1 = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+					textureRectShift = ShiftDown() || (wParam & kHeldShift) != 0;
+					textureRectX0 = textureRectX1 = host::TextScale_ToOwn(MsgX(lParam));   // the editor's own pixels (text_scale.h)
+					textureRectY0 = textureRectY1 = host::TextScale_ToOwn(MsgY(lParam));
 				}
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain && host::SkyMapScreen_Is(barScreen) && SkyMapHandlePress(window, lParam)) {}   // Sky Map: a grip of the selected orbit, or a planet or a moon, took it: a drag, no pick (star_proof_view.h)
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a water surface's handle or cross took it: no pick (water_gizmo.h)
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterfallGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a waterfall's handle or cross took it: no pick (waterfall_gizmo.h)
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaypointGizmo_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a waypoint-box handle took it: no pick (waypoint_gizmo.h)
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && GizmoScreen_CentreAt(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam))) &&
-					SurfaceLiveStart(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // P3: the gizmo's centre ball: placement mode (no pick)
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && GizmoScreen_Press(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a gizmo handle took it: no pick
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterGizmo_PressOutline(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a water surface's outline: after every gizmo, so a selected thing's handle wins (water_gizmo.h)
-				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterfallGizmo_PressOutline(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) {}   // a waterfall's outline: after every gizmo (waterfall_gizmo.h)
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterGizmo_Press(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // a water surface's handle or cross took it: no pick (water_gizmo.h)
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterfallGizmo_Press(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // a waterfall's handle or cross took it: no pick (waterfall_gizmo.h)
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaypointGizmo_Press(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // a waypoint-box handle took it: no pick (waypoint_gizmo.h)
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && GizmoScreen_CentreAt(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam))) &&
+					SurfaceLiveStart(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // P3: the gizmo's centre ball: placement mode (no pick)
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && GizmoScreen_Press(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // a gizmo handle took it: no pick
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterGizmo_PressOutline(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // a water surface's outline: after every gizmo, so a selected thing's handle wins (water_gizmo.h)
+				else if (!OnAPanel(at.x, at.y) && window == hWndMain && WaterfallGizmo_PressOutline(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) {}   // a waterfall's outline: after every gizmo (waterfall_gizmo.h)
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain)
 				{
 					pickAsked = true;
-					pickShift = ShiftDown() || (wParam & MK_SHIFT) != 0;
-					pickCtrl = KeyHeldNow(VK_CONTROL) || (wParam & MK_CONTROL) != 0;
-					pickDelete = KeyHeldNow(VK_DELETE);   // Module Linking: Delete + click takes a module off the picks (slot 0x55 = VK 0x2e, FUN_004c3880)
+					pickShift = ShiftDown() || (wParam & kHeldShift) != 0;
+					pickCtrl = KeyHeldNow(kKeyCtrl) || (wParam & kHeldCtrl) != 0;
+					pickDelete = KeyHeldNow(kKeyDelete);   // Module Linking: Delete + click takes a module off the picks (slot 0x55 = VK 0x2e, FUN_004c3880)
 					pickWithS = keyDown['S'] && barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0 && strategyFlagPage && !pickShift;   // S + click is the flag page's (FUN_00525700 0x525db2 / 0x525dbf), but Shift is tested first (0x525cba-0x525cc1: Shift down skips the S read): Shift + S + click is Shift + click (0x525cc7, out of the list, red off 0x525da8; S-69); page 0 takes it as a plain click (S-58)
-					pickX = host::TextScale_ToOwn(GET_X_LPARAM(lParam));   // the editor's own pixels, as the view's size the pick is made against (text_scale.h)
-					pickY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+					pickX = host::TextScale_ToOwn(MsgX(lParam));   // the editor's own pixels, as the view's size the pick is made against (text_scale.h)
+					pickY = host::TextScale_ToOwn(MsgY(lParam));
 					pickInBox = threeMainBox.width > 0 && ui::BoxHolds(threeMainBox, at.x, at.y);
 
 					// With the three views shown, the 3D view is the bottom right quarter: a pick there is from the quarter's own pixels
@@ -11688,7 +11673,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 			return 0;
 		}
-		case WM_LBUTTONUP:
+		case kMsgLeftUp:
 		{
 			host::WaterLook_Release();   // the water's drag ends (water_look.h: only watched; the release goes on below as before)
 
@@ -11703,7 +11688,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			// (the picker's object following the mouse is put down by a press, below: no release is any part of it, the one of the press on the picker's tile neither)
 			if (attachedNew && snapLive) { return 0; }
 
-			if (snapLive && snapForSurface && window == hWndMain) { snapPointerX = host::TextScale_ToOwn(GET_X_LPARAM(lParam)); snapPointerY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam)); surfaceReleaseWaiting = true; return 0; }
+			if (snapLive && snapForSurface && window == hWndMain) { snapPointerX = host::TextScale_ToOwn(MsgX(lParam)); snapPointerY = host::TextScale_ToOwn(MsgY(lParam)); surfaceReleaseWaiting = true; return 0; }
 
 			if (ShapePickerScreen_Release()) { return 0; }   // the placement picker's scroll thumb let go (shape_picker_screen.h)
 			host::GroundInset_LookRelease();   // a press in Sky Map's ground inset let go (ground_proof_view.h)
@@ -11714,7 +11699,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (WaypointGizmo_Release()) { return 0; }   // a waypoint-box drag let go: written (waypoint_gizmo.h)
 			if (host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditRelease()) { return 0; }   // the piece gizmo's drag let go (shape_mode.h)
 			if (GizmoScreen_Release()) { return 0; }   // a gizmo drag let go: written (gizmo_screen.h)
-			if (OnWaypointScreen() && WaypointMouse_Release(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)))) { return 0; }   // a waypoint box dragged onto another: linked (waypoint_mouse.h)
+			if (OnWaypointScreen() && WaypointMouse_Release(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)))) { return 0; }   // a waypoint box dragged onto another: linked (waypoint_mouse.h)
 
 			if (textureWinDrag)
 			{
@@ -11729,8 +11714,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			{
 				// the other corner: the drag is let go and the frame selects with it
 				textureRectActive = false;
-				textureRectX1 = host::TextScale_ToOwn(GET_X_LPARAM(lParam));
-				textureRectY1 = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+				textureRectX1 = host::TextScale_ToOwn(MsgX(lParam));
+				textureRectY1 = host::TextScale_ToOwn(MsgY(lParam));
 				textureRectAsked = true;
 			}
 
@@ -11771,7 +11756,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			return 0;
 		}
-		case WM_KEYUP:
+		case kMsgKeyUp:
 			keyDown[wParam & 0xFF] = false;
 
 
@@ -11780,8 +11765,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				textureSHeld = false;
 			}
 			return 0;
-		case WM_SYSKEYUP:
-			// A key let go of while Alt is down comes as WM_SYSKEYUP, not WM_KEYUP: without this it stayed held in the table (Ctrl let go under Alt, then a plain B ran
+		case kMsgSysKeyUp:
+			// A key let go of while Alt is down comes as kMsgSysKeyUp, not kMsgKeyUp: without this it stayed held in the table (Ctrl let go under Alt, then a plain B ran
 			// Ctrl+B, the Headlight: ML-M-76 of module-linking-map-dietrich.md). inteng reads its key table from the keys' real state, so a key let go is up. The message
 			// still goes on to DefWindowProc, as before. (Added 2026-11-17 by Melanikus (Dietrich).)
 			keyDown[wParam & 0xFF] = false;
@@ -11791,10 +11776,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				textureSHeld = false;
 			}
 			break;
-		case WM_ACTIVATEAPP:
+		case kMsgActivateApp:
 			host::ModuleLinkAvp_AppActive(wParam != 0);   // Link with AVP (0x58ba6f-0x58bc26, module_link_avp.h)
 			return 0;
-		case WM_KILLFOCUS:
+		case kMsgFocusLost:
 			// A key let go of while another window has the keyboard never reaches this one, so every key counts as up
 			memset(keyDown, 0, sizeof(keyDown));
 
@@ -11810,7 +11795,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			rightButtonDown = false;
 			return 0;
-		case WM_MBUTTONDOWN:
+		case kMsgMiddleDown:
 			// Scroll Lock's pick waiting: the middle button picks too (bit 4 is not the cancel's bit 2); not under an open dialog, which is drawn over the view
 			if (!ADialogIsOpen() && RotationPickButton(window, lParam, false))
 			{
@@ -11818,7 +11803,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			break;
-		case WM_MBUTTONUP:
+		case kMsgMiddleUp:
 			if (rotationPickWaiting)
 			{
 				rotationPickButtonHeld = false;
@@ -11826,7 +11811,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			break;
-		case WM_RBUTTONDOWN:
+		case kMsgRightDown:
 			// Scroll Lock's pick waiting takes the press before anything else but an open dialog (below): the right button gives up (CAM-8)
 			if (!ADialogIsOpen() && RotationPickButton(window, lParam, true))
 			{
@@ -11881,7 +11866,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// Edit Extents' Shift + right drag in one of the three views moves them all (FUN_00585750 0x585bc4-0x5861c8; inteng reads no menu while Shift is down, so no pop-up)
-			if (WaypointViewsOn() && (ShiftDown() || (wParam & MK_SHIFT) != 0) && threeBox.width >= 64 && threeBox.height >= 48)
+			if (WaypointViewsOn() && (ShiftDown() || (wParam & kHeldShift) != 0) && threeBox.width >= 64 && threeBox.height >= 48)
 			{
 				POINT const press = InThePanels(window, lParam);
 
@@ -11959,13 +11944,13 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			rightButtonDown = true;
 			rightDragged = false;
 			rightPressedAt = InThePanels(window, lParam);
-			rightRawX = GET_X_LPARAM(lParam);
-			rightRawY = GET_Y_LPARAM(lParam);
-			lastMouseX = GET_X_LPARAM(lParam);
-			lastMouseY = GET_Y_LPARAM(lParam);
+			rightRawX = MsgX(lParam);
+			rightRawY = MsgY(lParam);
+			lastMouseX = MsgX(lParam);
+			lastMouseY = MsgY(lParam);
 			return 0;
-		case WM_RBUTTONUP:
-			if (textureWinRightDrag) { POINT const let = InThePanels(window, lParam); TextureWindowRightDragTo(let.x, let.y, textureWinFrameW, textureWinFrameH, (wParam & MK_CONTROL) != 0); TextureWindowRightRelease(textureWinFrameW, textureWinFrameH); return 0; }   // the texture windows' right drag ends
+		case kMsgRightUp:
+			if (textureWinRightDrag) { POINT const let = InThePanels(window, lParam); TextureWindowRightDragTo(let.x, let.y, textureWinFrameW, textureWinFrameH, (wParam & kHeldCtrl) != 0); TextureWindowRightRelease(textureWinFrameW, textureWinFrameH); return 0; }   // the texture windows' right drag ends
 
 			// Edit Extents' Shift + right drag ends with the button (DAT_0091bf08 = 0, 0x585be1)
 			if (waypointPanning)
@@ -12033,31 +12018,31 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			rightButtonDown = false;
 			return 0;
-		case WM_MOUSEWHEEL:
-			if (ADialogIsOpen() && host::Dialogs_Wheel((int32_t)GET_WHEEL_DELTA_WPARAM(wParam)))   // an open combo list scrolls (dialog_box.h); the editor had no use for the wheel before
+		case kMsgWheel:
+			if (ADialogIsOpen() && host::Dialogs_Wheel((int32_t)MsgWheelTurn(wParam)))   // an open combo list scrolls (dialog_box.h); the editor had no use for the wheel before
 			{
 				return 0;
 			}
 
 			if (ShapePickerScreen_IsOpen() && !ADialogIsOpen())
 			{
-				ShapePickerScreen_Wheel((int)GET_WHEEL_DELTA_WPARAM(wParam));   // the placement picker's rows (shape_picker_screen.h)
+				ShapePickerScreen_Wheel((int)MsgWheelTurn(wParam));   // the placement picker's rows (shape_picker_screen.h)
 				return 0;
 			}
 
 			if (WaterPictureGrid_IsOpen() && !ADialogIsOpen())
 			{
-				WaterPictureGrid_Wheel((int32_t)GET_WHEEL_DELTA_WPARAM(wParam));   // the picture grid's rows (water_picture_grid.h)
+				WaterPictureGrid_Wheel((int32_t)MsgWheelTurn(wParam));   // the picture grid's rows (water_picture_grid.h)
 				return 0;
 			}
 
 			break;
-		case WM_MOUSEMOVE:
+		case kMsgMouseMove:
 			// Scroll Lock's pick waiting with the left or middle button still held: a press that hit nothing picks again where the pointer is now (FUN_004720c0 0x472166 jumps back with the button
 			// bits kept, and the pointer is read again each time round, so dragging onto an object picks it); nothing else follows the pointer meanwhile
 			if (rotationPickWaiting)
 			{
-				if ((wParam & (MK_LBUTTON | MK_MBUTTON)) && !(wParam & MK_RBUTTON) && !KeyHeldNow(VK_ESCAPE) && !ADialogIsOpen())   // a button held on an open dialog picks nothing
+				if ((wParam & (kHeldLeft | kHeldMiddle)) && !(wParam & kHeldRight) && !KeyHeldNow(kKeyEscape) && !ADialogIsOpen())   // a button held on an open dialog picks nothing
 				{
 					RotationPickPress(window, lParam);
 				}
@@ -12066,16 +12051,16 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			if (ShapePickerScreen_IsOpen()) { POINT const at = InThePanels(window, lParam); ShapePickerScreen_Hover(at.x, at.y); }   // the placement picker's tile under the pointer says what it is (typed placement)
-			if ((wParam & MK_LBUTTON) && ShapePickerScreen_IsOpen() && ShapePickerScreen_Drag(InThePanels(window, lParam).y)) { return 0; }   // the placement picker's scroll thumb held: the rows follow it
-			if (!(wParam & MK_LBUTTON)) { ShapePickerScreen_Release(); }   // the left button is up: a thumb still held (let go outside the window) is let go (Frost's SHOULD 1)
-			if ((wParam & MK_LBUTTON) && WaterPictureGrid_IsOpen() && WaterPictureGrid_Drag(InThePanels(window, lParam).y)) { return 0; }   // the picture grid's thumb held: the rows follow it
-			if (!(wParam & MK_LBUTTON)) { WaterPictureGrid_Release(); }   // and the picture grid's, let go outside the window
-			if (!(wParam & MK_LBUTTON)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
-			if (!(wParam & MK_LBUTTON)) { WaterfallGizmo_ButtonUp(); }   // and a waterfall's (waterfall_gizmo.h)
-			if (!(wParam & MK_LBUTTON)) { host::WaterLook_Release(); }   // and the water's drag let go outside the window (water_look.h)
-			if (!(wParam & MK_LBUTTON)) { SkyMapHandleRelease(); }   // and Sky Map's handle drag, let go outside the window: kept as a release keeps it (star_proof_view.h)
-			if (!(wParam & MK_LBUTTON)) { host::GroundInset_LookRelease(); }   // and a press in the ground inset's box (ground_proof_view.h)
-			if ((wParam & MK_LBUTTON) && host::GroundInset_LookHeld() && host::SkyMapScreen_Is(barScreen))
+			if ((wParam & kHeldLeft) && ShapePickerScreen_IsOpen() && ShapePickerScreen_Drag(InThePanels(window, lParam).y)) { return 0; }   // the placement picker's scroll thumb held: the rows follow it
+			if (!(wParam & kHeldLeft)) { ShapePickerScreen_Release(); }   // the left button is up: a thumb still held (let go outside the window) is let go (Frost's SHOULD 1)
+			if ((wParam & kHeldLeft) && WaterPictureGrid_IsOpen() && WaterPictureGrid_Drag(InThePanels(window, lParam).y)) { return 0; }   // the picture grid's thumb held: the rows follow it
+			if (!(wParam & kHeldLeft)) { WaterPictureGrid_Release(); }   // and the picture grid's, let go outside the window
+			if (!(wParam & kHeldLeft)) { WaterGizmo_ButtonUp(); }   // and a water surface's drag let go outside the window ends there (water_gizmo.h; Vasquez's SHOULD 1)
+			if (!(wParam & kHeldLeft)) { WaterfallGizmo_ButtonUp(); }   // and a waterfall's (waterfall_gizmo.h)
+			if (!(wParam & kHeldLeft)) { host::WaterLook_Release(); }   // and the water's drag let go outside the window (water_look.h)
+			if (!(wParam & kHeldLeft)) { SkyMapHandleRelease(); }   // and Sky Map's handle drag, let go outside the window: kept as a release keeps it (star_proof_view.h)
+			if (!(wParam & kHeldLeft)) { host::GroundInset_LookRelease(); }   // and a press in the ground inset's box (ground_proof_view.h)
+			if ((wParam & kHeldLeft) && host::GroundInset_LookHeld() && host::SkyMapScreen_Is(barScreen))
 			{
 				int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
 
@@ -12089,7 +12074,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 				return 0;
 			}
-			if ((wParam & MK_LBUTTON) && host::StarProof_HandleDragging())
+			if ((wParam & kHeldLeft) && host::StarProof_HandleDragging())
 			{
 				int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
 
@@ -12102,7 +12087,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			// Sky Map with no button held: the handle under the pointer is drawn lit (star_proof_view.h StarProof_HandleHover; added 2026-12-14)
-			if (window == hWndMain && !(wParam & (MK_LBUTTON | MK_RBUTTON | MK_MBUTTON)) && host::SkyMapScreen_Is(barScreen))
+			if (window == hWndMain && !(wParam & (kHeldLeft | kHeldRight | kHeldMiddle)) && host::SkyMapScreen_Is(barScreen))
 			{
 				int32_t x = 0, y = 0, viewWidth = 0, viewHeight = 0;
 				POINT const at = InThePanels(window, lParam);
@@ -12111,12 +12096,12 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				host::StarProof_HandleHover((OnAPanel(at.x, at.y) || host::GroundInset_Holds(x, y)) ? -1 : x, y, viewWidth, viewHeight);
 			}
 
-			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
-			if (window == hWndMain && WaterfallGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waterfall's drag has the pointer (waterfall_gizmo.h)
-			if (window == hWndMain && WaypointGizmo_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a waypoint-box drag has the pointer
-			if (window == hWndMain && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditPointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // the piece gizmo's drag has the pointer (shape_mode.h)
-			if (window == hWndMain && GizmoScreen_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)), (wParam & MK_SHIFT) != 0 || ShiftDown())) { return 0; }   // a gizmo drag has the pointer
-			if (window == hWndMain && (wParam & MK_LBUTTON)) { host::WaterLook_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam))); }   // no gizmo's drag: the water's drag follows the pointer (water_look.h: only watched)
+			if (window == hWndMain && WaterGizmo_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (wParam & kHeldShift) != 0 || ShiftDown())) { return 0; }   // a water surface's drag has the pointer
+			if (window == hWndMain && WaterfallGizmo_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (wParam & kHeldShift) != 0 || ShiftDown())) { return 0; }   // a waterfall's drag has the pointer (waterfall_gizmo.h)
+			if (window == hWndMain && WaypointGizmo_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (wParam & kHeldShift) != 0 || ShiftDown())) { return 0; }   // a waypoint-box drag has the pointer
+			if (window == hWndMain && host::ShapeModeScreen_Is(barScreen) && host::ShapeMode_EditPointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (wParam & kHeldShift) != 0 || ShiftDown())) { return 0; }   // the piece gizmo's drag has the pointer (shape_mode.h)
+			if (window == hWndMain && GizmoScreen_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)), (wParam & kHeldShift) != 0 || ShiftDown())) { return 0; }   // a gizmo drag has the pointer
+			if (window == hWndMain && (wParam & kHeldLeft)) { host::WaterLook_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam))); }   // no gizmo's drag: the water's drag follows the pointer (water_look.h: only watched)
 
 			if (WaterPictureGrid_IsOpen())
 			{
@@ -12127,21 +12112,21 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 
 			if (snapLive && window == hWndMain)
 			{
-				snapPointerX = host::TextScale_ToOwn(GET_X_LPARAM(lParam));   // the editor's own pixels (text_scale.h)
-				snapPointerY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+				snapPointerX = host::TextScale_ToOwn(MsgX(lParam));   // the editor's own pixels (text_scale.h)
+				snapPointerY = host::TextScale_ToOwn(MsgY(lParam));
 			}
 
 			if (OnAcousticScreen() && window == hWndMain)
 			{
-				acousticPointerX = host::TextScale_ToOwn(GET_X_LPARAM(lParam));
-				acousticPointerY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+				acousticPointerX = host::TextScale_ToOwn(MsgX(lParam));
+				acousticPointerY = host::TextScale_ToOwn(MsgY(lParam));
 			}
-			if (OnWaypointScreen() && window == hWndMain) WaypointNames_Pointer(host::TextScale_ToOwn(GET_X_LPARAM(lParam)), host::TextScale_ToOwn(GET_Y_LPARAM(lParam)));   // the names under the mouse (Vasquez 11-20)
+			if (OnWaypointScreen() && window == hWndMain) WaypointNames_Pointer(host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // the names under the mouse (Vasquez 11-20)
 
 			if (onTextureMap && textureFlagList && window == hWndMain)
 			{
-				textureHoverX = host::TextScale_ToOwn(GET_X_LPARAM(lParam));
-				textureHoverY = host::TextScale_ToOwn(GET_Y_LPARAM(lParam));
+				textureHoverX = host::TextScale_ToOwn(MsgX(lParam));
+				textureHoverY = host::TextScale_ToOwn(MsgY(lParam));
 				textureHoverSet = true;
 			}
 
@@ -12153,7 +12138,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 
 			if (onTextureMap && textureWindowOn) { POINT const over = InThePanels(window, lParam); TextureWindowMouseAt(over.x, over.y); }   // the scale keys zoom about the mouse (FUN_0055d350)
-			if (textureWinRightDrag) { POINT const turned = InThePanels(window, lParam); TextureWindowRightDragTo(turned.x, turned.y, textureWinFrameW, textureWinFrameH, (wParam & MK_CONTROL) != 0); }   // the texture windows' right drag
+			if (textureWinRightDrag) { POINT const turned = InThePanels(window, lParam); TextureWindowRightDragTo(turned.x, turned.y, textureWinFrameW, textureWinFrameH, (wParam & kHeldCtrl) != 0); }   // the texture windows' right drag
 
 			if (textureWinDrag)
 			{
@@ -12204,7 +12189,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					int32_t file[3];
 
 					host::WaypointView_FileUnits(scratch, local_scale, file);
-					if (ShiftDown() || (wParam & MK_SHIFT) != 0)
+					if (ShiftDown() || (wParam & kHeldShift) != 0)
 					{
 						waypointMode.DragToSnapped(file);   // Shift: onto the nearest side of the other waypoints and of the modules (FUN_00588ac0)
 					}
@@ -12218,8 +12203,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			if (rightButtonDown)
 			{
 				// What the mouse asks for between two frames is held to a whole turn each way, however many moves come in between
-				int const x = GET_X_LPARAM(lParam);
-				int const y = GET_Y_LPARAM(lParam);
+				int const x = MsgX(lParam);
+				int const y = MsgY(lParam);
 
 				if (abs(x - lastMouseX) + abs(y - lastMouseY) > 0 && (abs(x - rightRawX) > 4 || abs(y - rightRawY) > 4))
 				{
@@ -12357,7 +12342,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				harnessScenarioAsked = true;
 			}
 			return 0;
-		case WM_COPYDATA:
+#ifdef _WIN32   // Windows' own messages, which X11's side never sends: a block from the harness, dropped files
+		case kMsgCopyData:
 			// the harness's camera-orbit / camera-corner (orbit_command.h): its text, at most 256 bytes, in a -picture run only
 			if (NobodyWatching() && lParam && ((COPYDATASTRUCT const *)lParam)->dwData == kOrbitCommandTag && ((COPYDATASTRUCT const *)lParam)->lpData && ((COPYDATASTRUCT const *)lParam)->cbData <= 256)
 			{
@@ -12376,10 +12362,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return TRUE;
 			}
 			break;
-		case WM_DROPFILES:
+		case kMsgDropFiles:
 			// files dragged from Explorer and let go over the window: the Video screen's; off it a WAV is the sound import's and a picture the texture import's (video_mode_screen.h); the handle is released there
 			host::VideoModeScreen_DropHandle((void *)wParam, barScreen);
 			return 0;
+#endif
 		case kHarnessCamera:
 			if (NobodyWatching() && theCamera && wParam <= 5)
 			{
@@ -12481,7 +12468,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					break;
 			}
 			return 0;
-		case WM_GETMINMAXINFO:
+#ifdef _WIN32   // Windows' own messages, which X11's side never sends: the least size, a screen of another scale
+		case kMsgGetMinMaxInfo:
 			// The editor's window is never narrower than its widest bar needs, so no title is past the toolbar's edge (editor_bar.h). The
 			// least is of the client area, so the frame's own width is added.
 			if (window == editorWindow && lParam && barMinClientWidth > 0)
@@ -12493,7 +12481,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return 0;
 			}
 			break;
-		case 0x02E0:   // WM_DPICHANGED (WinUser.h)
+		case kMsgDpiChanged:
 			// Moved to a screen with another scaling: Windows suggests the window's place and size there, which keeps it looking as big as it
 			// did. Only the editor's own window takes it; the panels and the view follow its new size on the next frame. (Added 2026-11-14 by
 			// Melanikus (Dietrich), F3.)
@@ -12505,7 +12493,8 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					SWP_NOZORDER | SWP_NOACTIVATE);
 			}
 			return 0;
-		case WM_CLOSE:
+#endif
+		case kMsgClose:
 			// A film being saved on the Video screen holds the close: asked first, and the editor closes once the save has ended (video_mode_screen.h; the owner's
 			// Blind Melon film, 2026-11-30)
 			if (host::VideoModeScreen_Is(barScreen) && host::VideoModeScreen_HoldTheLeave([]() { running = false; bRunning = false; }))
@@ -12526,7 +12515,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						if (go)
 						{
 							shapeCloseAnswered = true;
-							PostMessageA(editorWindow, WM_CLOSE, 0, 0);
+							EditorWindow_Post(editorWindow, kMsgClose, 0, 0);
 						}
 						else
 						{
@@ -12587,7 +12576,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			bRunning = false;
 			return 0;
 	}
-	return DefWindowProcA(window, message, wParam, lParam);
+	return EditorWindow_Default(window, message, wParam, lParam);
 }
 
 // Whether a move's key is held down (Added 2026-11-14 by Melanikus (Dietrich), F3.)
@@ -12604,22 +12593,22 @@ static bool Held(EditorMove move)
 	{
 		if (move == EditorMove::Left)
 		{
-			return keyDown[VK_LEFT];
+			return keyDown[kKeyLeft];
 		}
 
 		if (move == EditorMove::Right)
 		{
-			return keyDown[VK_RIGHT];
+			return keyDown[kKeyRight];
 		}
 
 		if (move == EditorMove::Up)
 		{
-			return keyDown[VK_UP];
+			return keyDown[kKeyUp];
 		}
 
 		if (move == EditorMove::Down)
 		{
-			return keyDown[VK_DOWN];
+			return keyDown[kKeyDown];
 		}
 	}
 
@@ -12767,7 +12756,7 @@ static int const kSkyMapAZooms = -1;
 
 static bool SkyMapOrbitFrame(FlyCamera *camera)
 {
-	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !(GetKeyState(VK_CONTROL) & 0x8000);
+	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !EditorWindow_KeyHeld(kKeyCtrl);
 	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
 
 	if (!host::StarProof_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
@@ -12783,7 +12772,7 @@ static bool SkyMapOrbitFrame(FlyCamera *camera)
 // SHAPE MODE'S ORBIT CAMERA (shape_mode.h): round the shape, the right drag swinging it, A nearer and Z farther as on Sky Map. False when no shape is held: the fly camera moves as before
 static bool ShapeModeOrbitFrame(FlyCamera *camera)
 {
-	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !(GetKeyState(VK_CONTROL) & 0x8000);
+	bool const keysFree = !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !EditorWindow_KeyHeld(kKeyCtrl);
 	int const zoom = (keysFree && keyDown['A'] ? kSkyMapAZooms : 0) - (keysFree && keyDown['Z'] ? kSkyMapAZooms : 0);
 
 	if (!host::ShapeMode_CameraFrame(camera, zoom, frameSeconds, mouseTurn, mouseLook))
@@ -12854,11 +12843,11 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 			// about its own with numpad / (LevelView_OrbitTurn, CAM-3); else it turns where it is (0x53df78). NOT BUILT HERE: DAT_00914afc's turn about a point the camera carries (CAM-4,
 			// Track Editing's, Vasquez). NAMED: while an entry point flies (Waypoint's F, FUN_0058b550: the marker has the mover) inteng would swing the MARKER round the centre; ours turns the
 			// camera in place then (the entry fly takes only the camera's place change, which an orbit of the camera would move the marker by wrongly)
-			if (!entryFlying && (KeyHeldNow(VK_OEM_2) || KeyHeldNow(VK_DIVIDE)))
+			if (!entryFlying && (KeyHeldNow(kKeySlash) || KeyHeldNow(kKeyPadSlash)))
 			{
 				int32_t place[3] = { camera->x, camera->y, camera->z };
 
-				LevelView_OrbitTurn(view, place, rotationCentre, angles, KeyHeldNow(VK_DIVIDE));
+				LevelView_OrbitTurn(view, place, rotationCentre, angles, KeyHeldNow(kKeyPadSlash));
 				camera->x = place[0];
 				camera->y = place[1];
 				camera->z = place[2];
@@ -12925,7 +12914,7 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 		// (A-7b): the view LEVELLED (0x53e41b-0x53e51a: its forward made level, the heading kept, straight down its down; LevelView_LevelMatrix), or with Shift SQUARED to the world's axes
 		// (FUN_0053d1e0 at 0x53e532; LevelView_SquareMatrix). Those take the block's matrix (rows: right, down, forward), which is the view's matrix turned over: so it is turned over,
 		// levelled or squared, turned back, and the camera's angles taken from it (as the turn keys' above). Was: NOT HERE, the flown object's only.
-		if (keyDown[VK_MULTIPLY])
+		if (keyDown[kKeyPadStar])
 		{
 			int32_t view[9];
 			int32_t block[9];
@@ -12955,7 +12944,7 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 		}
 
 		// Space held: the glide stops (0x53e54d)
-		if (keyDown[VK_SPACE])
+		if (keyDown[kKeySpace])
 		{
 			cameraGlide = 0;
 		}
@@ -13106,7 +13095,7 @@ static void MoveTheFlyingObjectFree(bool turns)
 	}
 
 	// A-7b, numpad '*' (0x53e403, the held key: every frame it is held), after the steps and before the glide: levelled, or with Shift snapped to right angles (FUN_0053d1e0); the glide then goes along the new forward
-	if (flyReal && keyDown[VK_MULTIPLY])
+	if (flyReal && keyDown[kKeyPadStar])
 	{
 		if (ShiftDown())
 		{
@@ -13123,7 +13112,7 @@ static void MoveTheFlyingObjectFree(bool turns)
 		}
 	}
 
-	if (keyDown[VK_SPACE])
+	if (keyDown[kKeySpace])
 	{
 		flyGlide = 0;
 	}
@@ -13220,9 +13209,9 @@ static void MenuFontStart()
 // said in the log without the path, and the size stays as with no file.
 struct StartPlace
 {
-	DWORD style = WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN;
-	int x = CW_USEDEFAULT;
-	int y = CW_USEDEFAULT;
+	bool popup = false;   // a popup over the whole monitor, else a framed window (editor_window.h)
+	int x = kEditorWindowAnyPlace;
+	int y = kEditorWindowAnyPlace;
 	int width = 1024;
 	int height = 768;
 	std::string words;   // for the log: the size and where it came from
@@ -13321,30 +13310,19 @@ static StartPlace ChooseTheStartPlace(bool hidden, host::IntengScreenSize size, 
 		break;
 	}
 
-	MONITORINFO monitor;
-	POINT const corner = { 0, 0 };
-	HMONITOR const primary = MonitorFromPoint(corner, MONITOR_DEFAULTTOPRIMARY);
 	RECT whole = { 0, 0, 0, 0 };
 	RECT work = { 0, 0, 0, 0 };
 	RECT frame = { 0, 0, 0, 0 };
 
-	memset(&monitor, 0, sizeof(monitor));
-	monitor.cbSize = sizeof(monitor);
-
-	if (primary && GetMonitorInfoA(primary, &monitor))
-	{
-		whole = monitor.rcMonitor;
-		work = monitor.rcWork;
-	}
-
-	AdjustWindowRectEx(&frame, WS_OVERLAPPEDWINDOW, FALSE, 0);
+	EditorWindow_MainScreen(&whole, &work);
+	EditorWindow_FramedOutside(&frame);
 
 	host::IntengStartWindow const start = host::IntengOptions_StartWindow(size, whole.right - whole.left, whole.bottom - whole.top, work.right - work.left, work.bottom - work.top,
 		frame.right - frame.left, frame.bottom - frame.top, framed);
 
 	if (start.popup)
 	{
-		place.style = WS_POPUP | WS_CLIPCHILDREN;
+		place.popup = true;
 		place.x = whole.left;
 		place.y = whole.top;
 		place.width = start.width;
@@ -13354,7 +13332,7 @@ static StartPlace ChooseTheStartPlace(bool hidden, host::IntengScreenSize size, 
 	{
 		RECT outer = { 0, 0, start.width, start.height };
 
-		AdjustWindowRectEx(&outer, WS_OVERLAPPEDWINDOW, FALSE, 0);
+		EditorWindow_FramedOutside(&outer);
 		place.x = work.left;
 		place.y = work.top;
 		place.width = outer.right - outer.left;
@@ -13378,27 +13356,6 @@ static int Stop(const char *why)
 		MessageBoxA(NULL, host::ScreenNames_Cut(why).c_str(), "AVP_OpenInteng", MB_OK | MB_ICONWARNING);   // on the screen: no full path (screen_names.h); the error output keeps it
 	}
 	return 1;
-}
-
-// DISPLAY SCALING. The editor tells Windows it handles every screen's scaling itself, so Windows never stretches it: its windows, the
-// mouse, and the level's and the panels' pictures are then all in the screen's own pixels, on every screen, at any scaling. A program
-// that doesn't say so is drawn as if at 100% and stretched by Windows on a screen set to 125% or 150%, such as Melanikus's laptop
-// panel. Per-monitor awareness (V2) is Windows 10's, from 1703; on an older Windows only the whole system's kind is there, which still
-// stops the stretching on the main screen. The newer call is looked up by name, so the editor still starts where it's missing. It has
-// to come before any window is made, so it's main's first step. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
-static void NeverStretchedByWindows()
-{
-	// SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2): Windows' number for that context is -4 (WinUser.h)
-	typedef BOOL (WINAPI *SetAwareness)(HANDLE context);
-	HMODULE const user32 = GetModuleHandleA("user32.dll");
-	SetAwareness const setAwareness = user32 ? (SetAwareness)(void *)GetProcAddress(user32, "SetProcessDpiAwarenessContext") : nullptr;
-
-	if (setAwareness && setAwareness((HANDLE)(INT_PTR)-4))
-	{
-		return;
-	}
-
-	SetProcessDPIAware();
 }
 
 // L-1, NO GRAY BORDER (Melanikus, 2026-11-15: "no gray border, we render as much as the window has to render, the buttons/menus just have a
@@ -16273,7 +16230,7 @@ void RunThePrompt()
 
 static void PromptKey(UINT message, WPARAM key)
 {
-	if (message == WM_CHAR)
+	if (message == kMsgChar)
 	{
 		if (key >= 32 && key <= 126 && promptText.size() < host::kObjectEditTextMost)
 		{
@@ -16290,12 +16247,12 @@ static void PromptKey(UINT message, WPARAM key)
 		return;
 	}
 
-	if (message != WM_KEYDOWN)
+	if (message != kMsgKeyDown)
 	{
 		return;
 	}
 
-	if (key == VK_ESCAPE)
+	if (key == kKeyEscape)
 	{
 		bool const wasTypeQuestion = promptFor == kPromptTypeLinks;
 
@@ -16318,11 +16275,11 @@ static void PromptKey(UINT message, WPARAM key)
 			StopTheTypeQuestions();
 		}
 	}
-	else if (key == VK_RETURN)
+	else if (key == kKeyEnter)
 	{
 		RunThePrompt();
 	}
-	else if (key == VK_BACK && !promptText.empty())
+	else if (key == kKeyBackspace && !promptText.empty())
 	{
 		hierarchyPromptFresh = false;
 		specialPromptFresh = false;
@@ -16674,8 +16631,8 @@ static void VolumeFrame()
 	}
 
 	// the main keyboard's =/+ and - keys only (slots 0xd87afb / 0xd87afd = 0xd87a40 + VK 0xbb / 0xbd, FUN_0058c010 0x58c182); the numpad's + and - (slots 0xd87aab / 0xd87aad) stay the camera's
-	bool const plus = keyDown[VK_OEM_PLUS];
-	bool const minus = keyDown[VK_OEM_MINUS];
+	bool const plus = keyDown[kKeyPlus];
+	bool const minus = keyDown[kKeyMinus];
 
 	if (volume.face < 0 || plus == minus || dt <= 0.0 || zoomStage != 0)   // no face moves while Insert's zoom waits (its own loop, S-VOL-11)
 	{
@@ -16762,19 +16719,19 @@ static bool VolumeKey(WPARAM key)
 
 	// Insert's zoom waiting (S-VOL-11): its own loop FUN_00471cb0 reads only the mouse, the pointer and Escape (0x471cda-0x471f71), and a tapped key's slot is cleared at its key-up
 	// (FUN_0058c5e0 0x58c6fe), so the editor's Return, S and X do nothing meanwhile, and Escape gives the zoom up
-	if (zoomStage != 0 && (key == VK_RETURN || key == 'S' || key == 'X'))
+	if (zoomStage != 0 && (key == kKeyEnter || key == 'S' || key == 'X'))
 	{
 		return true;
 	}
 
-	if (zoomStage != 0 && key == VK_ESCAPE)
+	if (zoomStage != 0 && key == kKeyEscape)
 	{
 		ZoomCancel();
 		statusWords = "Zoom cancelled";
 		return true;
 	}
 
-	if (key == VK_RETURN)
+	if (key == kKeyEnter)
 	{
 		VolumeEnd();
 		return true;
@@ -16807,7 +16764,7 @@ static bool VolumeKey(WPARAM key)
 	// Escape: the editor's loop reads none (S-VOL-11). Nor Tab, the mode's way back to Object Placement on a Strategy Data entered from there (FUN_00524e90 0x524eca), a
 	// reader the editor's loop never calls. Before (found 2026-12-11), Tab here was that reader's Tab: with a change it asked to save first, and the screen was left (at
 	// once, or on either answer) with the editor still on
-	return key == 'T' || key == 'V' || key == 'E' || key == VK_ESCAPE || key == VK_TAB;
+	return key == 'T' || key == 'V' || key == 'E' || key == kKeyEscape || key == kKeyTab;
 }
 
 // a click in the volume editor: no Shift picks a module (FUN_00559720; nothing hit lets it go), Shift picks the cube's face the line meets first (FUN_00559a60)
@@ -18058,7 +18015,7 @@ static int MainAsItWas(int, char **)
 	OpenLevelFile::SetFileTransform(host::Cage_ForTheFile);   // every save parks the objects that follow a track object in the storage cube (avpx_cage.h)
 	OpenLevelFile::SetCantPutBack(CloseWithNothingSaved);   // a level an edit couldn't put back is never saved: one log line, then the editor closes
 
-	NeverStretchedByWindows();
+	EditorWindow_NeverStretched();   // before any window is made (editor_window.h)
 
 	// The command line as the wide text Windows keeps for it (open_with.h says why main's narrow argv isn't used). Windows gives the list
 	// back in memory of its own, which is freed as soon as it's read.
@@ -18724,19 +18681,7 @@ static int MainAsItWas(int, char **)
 	// screen. The editor's window clips its children, so the panels never draw over the view. Both windows share one window procedure:
 	// the keyboard stays with the editor's window, and the view only reads the mouse. (Modified 2026-11-14 by Melanikus (Dietrich), F3:
 	// the view used to be the editor's window itself.)
-	WNDCLASSEXA windowClass;
-	memset(&windowClass, 0, sizeof(windowClass));
-	windowClass.cbSize = sizeof(windowClass);
-	windowClass.lpfnWndProc = EditorWindowProc;
-	windowClass.hInstance = GetModuleHandleA(NULL);
-	windowClass.hCursor = LoadCursor(NULL, IDC_ARROW);
-	windowClass.lpszClassName = "AVP_OpenInteng";
-	WNDCLASSEXA viewClass = windowClass;
-	viewClass.lpszClassName = "AVP_OpenInteng_View";
-	if (!RegisterClassExA(&windowClass) || !RegisterClassExA(&viewClass))
-	{
-		return Stop("Windows wouldn't make the editor's window");
-	}
+	// (Both made by editor_window.h's EditorWindow_Open since 2026-12-19, the beta.0 plan's piece C: the Windows side is editor_window_win32.cpp.)
 	// With nobody at the screen the editor's window is made so that it can't become the active one (WS_EX_NOACTIVATE, as the game makes
 	// its own for a test run, win_proj.cpp:593), and it's never shown: the frames are drawn into the view's child window all the same, and
 	// saved from there. That's how the F4 stock proof treats its window, and it never took the keyboard in 63 levels; a -picture run that
@@ -18746,30 +18691,28 @@ static int MainAsItWas(int, char **)
 
 	LogString(startPlace.words);
 	host::OomGuard_LogTo(std::string(GetSaveFolderPath()) + logFilename);   // after the log's first line: the run's own log, never the one moved along
-	editorWindow = CreateWindowExA(pictureAfter ? WS_EX_NOACTIVATE : 0, "AVP_OpenInteng", "AVP_OpenInteng", startPlace.style,
-		startPlace.x, startPlace.y, startPlace.width, startPlace.height, NULL, NULL, windowClass.hInstance, NULL);
-	hWndMain = editorWindow ? CreateWindowExA(0, "AVP_OpenInteng_View", "", WS_CHILD | WS_VISIBLE | WS_CLIPSIBLINGS, 0, 0, 1, 1, editorWindow, NULL,
-		windowClass.hInstance, NULL) : NULL;
-	if (!hWndMain)
+	EditorWindowStart const windowStart = { startPlace.x, startPlace.y, startPlace.width, startPlace.height, startPlace.popup, pictureAfter != 0 };
+	char const *windowWhy = "";
+
+	if (!EditorWindow_Open(EditorWindowProc, windowStart, &editorWindow, &hWndMain, &windowWhy))
 	{
-		return Stop("Windows wouldn't make the editor's window");
+		return Stop(windowWhy);
 	}
 	RECT client = { 0, 0, 0, 0 };
-	GetClientRect(editorWindow, &client);
+	EditorWindow_Inside(editorWindow, &client);
 	PlaceTheView(client.right - client.left, client.bottom - client.top);
 	if (noFile)
 	{
 		// the game's view is the whole window: the message is shown in the middle of it
 		noFileScreenOn = true;
-		MoveWindow(hWndMain, 0, 0, client.right - client.left, client.bottom - client.top, TRUE);
+		EditorWindow_PlaceView(hWndMain, 0, 0, client.right - client.left, client.bottom - client.top);
 	}
 	if (!pictureAfter)
 	{
-		ShowWindow(editorWindow, SW_SHOWNORMAL);
+		EditorWindow_Show(editorWindow);
 	}
-	// Files dropped on either window go to the Video screen (video_mode_screen.h), which takes them only while it is up and checks every path first (video_drop.h)
-	DragAcceptFiles(editorWindow, TRUE);
-	DragAcceptFiles(hWndMain, TRUE);
+	// Files dropped on either window go to the Video screen (video_mode_screen.h), which takes them only while it is up and checks every path first (video_drop.h):
+	// EditorWindow_Open lets both take them
 	WindowMode = WindowModeSubWindow;
 
 	R_SetShaderTextSource(&host::ShaderText_Find);   // the renderer's shaders from the editor itself, never a shaders folder (shader_text.h): set before Direct3D starts
@@ -18924,16 +18867,11 @@ static int MainAsItWas(int, char **)
 
 		// With nobody at the screen, the editor's window must never become the one with the keyboard (nobody_watching.h). If it ever
 		// does, the run says so and fails, so that's never missed. (It's the editor's own window that could: the view is its child.)
-		if (pictureAfter && GetForegroundWindow() == editorWindow)
+		if (pictureAfter && EditorWindow_HasKeyboard(editorWindow))
 		{
 			tookTheKeyboard = true;
 		}
-		MSG message;
-		while (PeekMessageA(&message, NULL, 0, 0, PM_REMOVE))
-		{
-			TranslateMessage(&message);
-			DispatchMessageA(&message);
-		}
+		EditorWindow_Pump();
 		WaitWhileTheEditorCloses();
 		host::VideoModeScreen_TakeTheLeave();   // a leave that waited for a film being saved goes ahead once it has ended (video_mode_screen.h)
 		// a setting the settings file couldn't take, with Windows stopped halfway and files left beside it (put_in_place.h): said on the status line and in the
@@ -18977,11 +18915,11 @@ static int MainAsItWas(int, char **)
 		// editor never spins a whole core waiting. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
 		RECT window = { 0, 0, 0, 0 };
 		RECT view = { 0, 0, 0, 0 };
-		GetClientRect(editorWindow, &window);
+		EditorWindow_Inside(editorWindow, &window);
 		int const windowWidth = window.right - window.left;
 		int const windowHeight = window.bottom - window.top;
 		ui::PanelLayout const layout = PlaceTheView(windowWidth, windowHeight);
-		GetClientRect(hWndMain, &view);
+		EditorWindow_Inside(hWndMain, &view);
 		frameViewWidth = view.right - view.left;   // the camera's wide-view turn (MoveTheCamera)
 		bool const canDraw = ViewSurface_BeforeFrame(view.right - view.left, view.bottom - view.top, windowWidth, windowHeight);
 		view.right = view.left + host::TextScale_ToOwn(view.right - view.left);   // from here the view's size is in the editor's own pixels, as the mouse is (text_scale.h)
@@ -18997,7 +18935,7 @@ static int MainAsItWas(int, char **)
 				break;
 			}
 
-			MsgWaitForMultipleObjects(0, NULL, FALSE, 10, QS_ALLINPUT);
+			EditorWindow_Wait(10);
 			continue;
 		}
 
@@ -19258,18 +19196,18 @@ static int MainAsItWas(int, char **)
 			// , / . HELD (HP-17, FUN_004889d0 0x489f9d-0x48a030): each frame a quarter of the frame time (DAT_00d876dc, 16.16 seconds; (t + (t >> 31 & 3)) >> 2), ',' first then '.'.
 			// No Shift: FUN_0047bb20 / FUN_0047b9c0 move a STOPPED main's timer (and with Y's switch the stopped turret and deltas); Shift: inteng's [2] (the newest delta, else the turret), running or not.
 			// inteng's FUN_0047b9c0 / FUN_0047bb20 add a stopped delta's step to its +0x28 (the running word, 0x47baaa / 0x47bbfd), so it starts running: INTENG BUG, FIXED (section 15, HP-17): its timer moves.
-			if (onHierarchy && !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !ModalWaitOn() && (keyDown[VK_OEM_COMMA] || keyDown[VK_OEM_PERIOD]))
+			if (onHierarchy && !AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && !ModalWaitOn() && (keyDown[kKeyComma] || keyDown[kKeyPeriod]))
 			{
 				int32_t const frameTime = (int32_t)(((int64_t)frameMs * 65536) / 1000);
 				int32_t const quarter = (frameTime + ((frameTime >> 31) & 3)) >> 2;
 
 				// ',' first, then '.', each its own call as inteng's two tests (0x48a018 / 0x48a026): with both held a stopped delta is already running after ',' (Vasquez's review)
-				if (keyDown[VK_OEM_COMMA])
+				if (keyDown[kKeyComma])
 				{
 					ShiftDown() ? HierarchyView_ScrubSecond(-quarter, hierarchyMode.deltaSelected) : HierarchyView_ScrubMain(-quarter, hierarchyPlayAll);
 				}
 
-				if (keyDown[VK_OEM_PERIOD])
+				if (keyDown[kKeyPeriod])
 				{
 					ShiftDown() ? HierarchyView_ScrubSecond(quarter, hierarchyMode.deltaSelected) : HierarchyView_ScrubMain(quarter, hierarchyPlayAll);
 				}
@@ -20194,7 +20132,7 @@ static int MainAsItWas(int, char **)
 						if (placementPick.what == 1 && placementPick.pixels >= 0.0 && placementPick.pixels <= kSetParentNear)
 						{
 							memcpy(setParentPickedId, placementPick.report.objectId, sizeof(setParentPickedId));
-							PostMessage(hWndMain, kSetParentPicked, 0, 0);
+							EditorWindow_Post(hWndMain, kSetParentPicked, 0, 0);
 						}
 						else
 						{
@@ -20300,7 +20238,7 @@ static int MainAsItWas(int, char **)
 
 			if (harnessPathsMade && !harnessHidden)
 			{
-				MsgWaitForMultipleObjects(0, NULL, FALSE, 100, QS_ALLINPUT);
+				EditorWindow_Wait(100);
 
 				ui::Box const patch = { hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
 
@@ -20714,10 +20652,10 @@ static int MainAsItWas(int, char **)
 			// the editor's window (startup-screen-frost.md SS-13): its client's width and height, and whether it is inteng's full screen (a popup over the monitor) or a framed window
 			RECT windowClient = { 0, 0, 0, 0 };
 
-			GetClientRect(editorWindow, &windowClient);
+			EditorWindow_Inside(editorWindow, &windowClient);
 
 			std::string const windowWord = std::to_string(windowClient.right - windowClient.left) + " " + std::to_string(windowClient.bottom - windowClient.top) +
-				((GetWindowLongA(editorWindow, GWL_STYLE) & WS_POPUP) ? " popup" : " window");
+				(startPlace.popup ? " popup" : " window");
 
 			// the flying object's place while one flies (MoveTheFlyingObject: the world's millimetres), else empty
 			std::string const flyAtWords = flyOn ? "x " + std::to_string(flyWorld[0]) + " y " + std::to_string(flyWorld[1]) + " z " + std::to_string(flyWorld[2]) : std::string();
@@ -20822,7 +20760,7 @@ static int MainAsItWas(int, char **)
 				// no panels' swap chain to ask (a hidden run may have none): InThePanels then takes the window's pixels as the panels', so the scale is 1
 				bool const haveChain = panelsChain && SUCCEEDED(panelsChain->GetPresentParameters(&picture)) && picture.BackBufferWidth > 0 && picture.BackBufferHeight > 0;
 
-				if (GetClientRect(editorWindow, &inside))
+				if (EditorWindow_Inside(editorWindow, &inside))
 				{
 					int64_t const cw = inside.right - inside.left, ch = inside.bottom - inside.top;
 					int64_t const pw = haveChain ? (int64_t)picture.BackBufferWidth : cw, ph = haveChain ? (int64_t)picture.BackBufferHeight : ch;
@@ -20849,7 +20787,7 @@ static int MainAsItWas(int, char **)
 
 		if (lastFrame && !screenHidden)
 		{
-			MsgWaitForMultipleObjects(0, NULL, FALSE, 100, QS_ALLINPUT);
+			EditorWindow_Wait(100);
 
 			ui::Box const patch = { hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
 
@@ -20865,7 +20803,7 @@ static int MainAsItWas(int, char **)
 	host::ShapesStartScreen_AtClose();   // the list of maps searched, written if it changed since (an editor closed mid-search keeps what it searched)
 	CloseTheLevel(true, pictureAfter);
 	ReleaseDirect3D();
-	DestroyWindow(editorWindow);   // and the view's child window with it
+	EditorWindow_Close(editorWindow);   // and the view's child window with it
 
 	if (deviceBroken)
 	{

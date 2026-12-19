@@ -24,10 +24,10 @@
 typedef host::MovableRef (*GizmoRefSource)();
 void GizmoScreen_UseRefSource(char const *screen, GizmoRefSource source, bool sourceFirst = false);
 
-bool GizmoScreen_Press(int32_t x, int32_t y);                  // WM_LBUTTONDOWN on the view: true when a handle took the press (nothing else picks); the centre ball's is left alone
+bool GizmoScreen_Press(int32_t x, int32_t y);                  // kMsgLeftDown on the view: true when a handle took the press (nothing else picks); the centre ball's is left alone
 bool GizmoScreen_CentreAt(int32_t x, int32_t y);               // a shown gizmo's centre ball is under the pointer, and no drag is held (Vasquez's surface placement takes that press)
-bool GizmoScreen_Pointer(int32_t x, int32_t y, bool shift);    // WM_MOUSEMOVE on the view: true while a drag has the pointer
-bool GizmoScreen_Release();                                    // WM_LBUTTONUP: true when a drag ended (and was written)
+bool GizmoScreen_Pointer(int32_t x, int32_t y, bool shift);    // kMsgMouseMove on the view: true while a drag has the pointer
+bool GizmoScreen_Release();                                    // kMsgLeftUp: true when a drag ended (and was written)
 bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl);     // a key's first press: true when the gizmo took it (G, Esc while dragging, Ctrl+Z)
 void GizmoScreen_Frame(int32_t viewWidth, int32_t viewHeight, char const *screen);   // each frame, before the level is drawn: the gizmo's lines
 void GizmoScreen_StateLine();                                  // the harness's fields: gizmo, gizmospace, gizmopoints, gizmolast, gizmodrawn, gizmolive, gizmolag
