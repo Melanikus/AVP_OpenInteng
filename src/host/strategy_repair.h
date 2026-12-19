@@ -23,6 +23,8 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <array>
+#include <map>
+#include <string>
 #include <vector>
 
 class OpenLevelFile;
@@ -32,10 +34,21 @@ namespace host
 	// The repair pass: how many strategies it changed. Nothing is written when it changes none.
 	size_t StrategyRepair_Run(OpenLevelFile *open);
 
-	// Whether the repair pass would keep each target ID in the list: some record answers to it (FUN_005219f0, as the repair reads it). false for the null ID, for an ID no record has, and
-	// for a placed object or module that has no strategy and whose own shape has no morph. The records are listed once for the whole list. Reads the level as it stands and changes
-	// nothing (added 2026-12-18 for AVP_OpenInteng, so an edit can say at once what the Save would drop).
-	std::vector<bool> StrategyRepair_TargetsKept(OpenLevelFile *open, std::vector<std::array<uint8_t, 8>> const &ids);
+	// The target IDs the repair pass would keep: some record answers to one, as the repair reads it (FUN_005219f0). Not kept: the null ID, an ID no record has, and a placed object or module that has no
+	// strategy and whose own shape has no morph. THE RECORDS ARE LISTED ONCE, when this is made; asking is then one lookup in a map, never a listing again. Listing them costs about the objects squared
+	// (every object's strategy is looked up), which an edit that asks after every write must not pay each time. It answers for the level as it was when it was made: made again when the set of records
+	// changes. Reads the level and changes nothing. (Added 2026-12-18 for AVP_OpenInteng, so an edit can say at once what the Save would drop; made a class 2026-12-19, the review of that change: it was a
+	// function that listed the records at every call.)
+	class StrategyTargetsKept
+	{
+	public:
+		explicit StrategyTargetsKept(OpenLevelFile *open);
+
+		bool Kept(std::array<uint8_t, 8> const &id) const;
+
+	private:
+		std::map<std::string, bool> answers;   // by the ID's 8 bytes: whether the FIRST record with it is one a target may name
+	};
 
 	// Obsolete Switches: how many virtual objects it destroyed. *failed (when not null) says a destroy was refused (what was done stays).
 	size_t StrategyRepair_DeleteObsoleteSwitches(OpenLevelFile *open, bool *failed);

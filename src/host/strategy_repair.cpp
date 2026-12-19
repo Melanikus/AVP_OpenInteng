@@ -565,32 +565,28 @@ namespace host
 		return changed;
 	}
 
-	std::vector<bool> StrategyRepair_TargetsKept(OpenLevelFile *open, std::vector<std::array<uint8_t, 8>> const &ids)
+	StrategyTargetsKept::StrategyTargetsKept(OpenLevelFile *open)
 	{
-		std::vector<bool> kept(ids.size(), false);
-
-		if (!open || ids.empty())
-		{
-			return kept;
-		}
-
 		std::vector<Record> records;
 
-		Collect(open, &records);
+		Collect(open, &records);   // the listing: made once here
 
-		std::map<std::string, size_t> index;
-
-		for (size_t i = 0; i < records.size(); i++)
+		for (Record const &record : records)
 		{
-			index.emplace(Key(records[i].id), i);   // the FIRST record with an ID answers, as in the repair pass
+			answers.emplace(Key(record.id), record.virt || record.other || record.hasStrategy || record.morph);   // the FIRST record with an ID answers, as in the repair pass
+		}
+	}
+
+	bool StrategyTargetsKept::Kept(std::array<uint8_t, 8> const &id) const
+	{
+		if (IsNull(id.data()))
+		{
+			return false;
 		}
 
-		for (size_t i = 0; i < ids.size(); i++)
-		{
-			kept[i] = Exists(index, records, ids[i].data());
-		}
+		auto const found = answers.find(Key(id.data()));
 
-		return kept;
+		return found != answers.end() && found->second;
 	}
 
 	size_t StrategyRepair_DeleteObsoleteSwitches(OpenLevelFile *open, bool *failed)

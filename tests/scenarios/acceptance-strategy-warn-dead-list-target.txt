@@ -1,6 +1,6 @@
 # ACCEPTANCE (red first): Strategy Data says so at once when a target added to an Area or Multiple Target Switch's list is one the Save will not keep. Added 2026-12-18 for AVP_OpenInteng, from the finding of the
 # harness's own-Save change (#159): the Save (the repair pass, as inteng's own: FUN_00530820) takes a dead entry out of the list, and a module with no strategy and no morph shape is one (MAIN03, as
-# acceptance-strategy-warn-dead-target), so the entry added with the form's "+" was kept in the form and dropped by the Save with nothing said. Genshd1's area is an Area Switch (68).
+# acceptance-strategy-warn-dead-target), so the entry added with the form's "+" was kept in the form and dropped by the Save with nothing said. Genshd1's area is an Area Switch (68). The scene checks the list (the dialog's text) before the "+" and after it: MAIN03 is the one line more, so the edit is kept and never refused, as the other three scenes check that theirs was kept. (2026-12-19, the review of OI #175.)
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 pictures on
 state
@@ -17,6 +17,7 @@ click-popup 3
 wait 400
 expect-dialog area : Area Switch
 expect-status-not has no strategy
+expect-dialog-text Off|Wait|0|Same as switch on|Galien04Galien05 - Generator|alientosmart - Generator|manyaliens - Generator|onceoff - Multi switch|Unknown|mes - Message|Unknown
 click-button +
 wait 300
 expect-dialog Select Object
@@ -24,6 +25,8 @@ click-choice-is MAIN03
 wait 400
 expect-dialog area : Area Switch
 expect-status MAIN03 has no strategy, so Save will not keep it as a target
+# the entry is kept in the list, as the last line of the text: the edit is not refused (the Save is inteng's, and stays so), as the other three scenes check that theirs was kept
+expect-dialog-text Off|Wait|0|Same as switch on|Galien04Galien05 - Generator|alientosmart - Generator|manyaliens - Generator|onceoff - Multi switch|Unknown|mes - Message|Unknown|MAIN03
 picture 1
 click-button Ok
 expect-no-dialog

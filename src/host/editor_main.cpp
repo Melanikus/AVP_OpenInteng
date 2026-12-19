@@ -2440,6 +2440,7 @@ void LoadTheObjectListAgain()
 	showingLevelSettings = false;
 	fieldHost.Clear();
 	shownRecord = host::FieldRecord();
+	StrategyRecordsChanged();   // every strategy given or taken away, and a level swapped in, comes here: Strategy Data lists the records again at its next question (strategy_screen.cpp)
 }
 
 
