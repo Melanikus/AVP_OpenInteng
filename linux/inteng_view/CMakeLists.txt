@@ -53,6 +53,11 @@ set(VIEW_SOURCES
 	${EDITOR_ROOT}/src/host/view_surface_gl.cpp
 	${EDITOR_ROOT}/src/host/screen_picture_gl.cpp
 	${EDITOR_ROOT}/src/host/screen_measure.cpp
+	${EDITOR_ROOT}/src/host/panel_pass.cpp
+	${EDITOR_ROOT}/src/host/panel_paint.cpp
+	${EDITOR_ROOT}/src/host/menu_font.cpp
+	text_scale_one.cpp
+	${EDITOR_ROOT}/src/host/draw_chain_stand_in.cpp
 	${EDITOR_ROOT}/src/host/shape_thumb.cpp
 	${EDITOR_ROOT}/src/host/shape_thumb_matrices.cpp
 	${EDITOR_ROOT}/src/host/shape_thumb_render_gl.cpp

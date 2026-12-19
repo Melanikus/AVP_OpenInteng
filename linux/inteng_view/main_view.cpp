@@ -1,6 +1,6 @@
 // main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
-//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT]
+//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass|-] [tint]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]
 //   inteng_view --autolink-test [shape file.rif]
 //
@@ -10,6 +10,12 @@
 
 #include "3dc.h"
 #include "platform.h"
+#include "renderer.h"
+#include "TextureManager.h"   // NO_TEXTURE
+#include "renderStates.h"      // TRANSLUCENCY_OFF
+#include "panel_pass.h"
+#include "menu_font.h"
+#include "menu_font_data.h"
 
 #include "editor_render.h"
 #include "level_view.h"
@@ -38,6 +44,15 @@ extern bool InitialiseWindowsSystem(HINSTANCE hInstance, int nCmdShow, int WinIn
 extern bool InitialiseDirect3D();
 extern void ReleaseDirect3D();
 extern bool EchoSense_On;
+extern int RenderSmallFontString(char *textPtr, int sx, int sy, int alpha, int red, int green, int blue);
+extern int WireFrameMode;
+extern int DrawFullBright;
+extern int DrawFilledOutlines;
+extern int DrawFilledOutlinesColour;
+extern int DrawFilledOutlinesLit;
+extern float DrawFilledOutlinesDepthBias;
+extern void R_SetEditorUntextured(bool on, unsigned int colour);   // avpx renderer.h (RenderList.cpp)
+extern void R_SetEditorPlainWhite(bool on);                       // avpx renderer.h
 extern bool bRunning;
 
 // THE PICKER'S PICTURE of one shape file, drawn by the OpenGL side of shape_thumb_render.h: the file read as the picker reads it (ShapeThumb_Read), its pictures read as the
@@ -376,6 +391,55 @@ static int AutolinkTestMain(char const *shapePath)
 	return checksFailed ? 1 : 0;
 }
 
+// What the editor's panels do to the game's frame, with the game's own calls and nothing of the editor's panel code: a grey box and a green box (DrawQuad, no picture: what
+// panel_pass.cpp AddBoxes does) and a line of the game's small font (RenderSmallFontString: what its DrawLine does), added after the level and before the frame ends.
+static void AddSomePanels(void *)
+{
+	DrawQuad(0, 0, 400, 32, NO_TEXTURE, 0xFF404060u, TRANSLUCENCY_OFF);
+	DrawQuad(20, 60, 200, 60, NO_TEXTURE, 0xFF20C040u, TRANSLUCENCY_OFF);
+
+	char words[] = "File  Mode  Object  Shape  Miscellaneous  Options";
+
+	RenderSmallFontString(words, 10, 10, ONE_FIXED, ONE_FIXED, ONE_FIXED, ONE_FIXED);
+}
+
+// The same through the editor's own PanelPass_AddToFrame (panel_pass.cpp), with inteng's menu font as the editor sets it (MenuFontStart): an opaque bar, a green box and two lines
+static host::PaintBox testBoxes[2];
+static host::PaintText testLines[2];
+static PanelExtras testExtras = { testBoxes, 2, testLines, 2 };
+static int testWidth = 800, testHeight = 600;
+
+static void AddThePanelPass(void *)
+{
+	PanelPass_AddToFrame(testWidth, testHeight, testExtras);
+}
+
+static void MakeTestPanels(int width, int height)
+{
+	testWidth = width;
+	testHeight = height;
+	testBoxes[0].x = 0; testBoxes[0].y = 0; testBoxes[0].width = 400; testBoxes[0].height = 32; testBoxes[0].colour = 0xFF404060u; testBoxes[0].overlay = true;
+	testBoxes[1].x = 20; testBoxes[1].y = 60; testBoxes[1].width = 200; testBoxes[1].height = 60; testBoxes[1].colour = 0xFF20C040u;
+	testLines[0].text = "File  Mode  Object  Shape  Miscellaneous  Options"; testLines[0].x = 10; testLines[0].y = 10; testLines[0].menuFont = true; testLines[0].overlay = true;
+	testLines[1].text = "a line of the game's small font"; testLines[1].x = 30; testLines[1].y = 80;
+
+	host::MenuFont font;
+	host::MenuFontRefusal why = host::MenuFontRefusal::None;
+
+	if (!host::MenuFont_Read(host::kIntengMenuFont16, sizeof(host::kIntengMenuFont16), &font, &why))
+	{
+		fprintf(stderr, "inteng_view: the menu font was refused: %s\n", host::MenuFont_Why(why));
+	}
+	else if (!PanelPass_SetMenuFont(font))
+	{
+		fprintf(stderr, "inteng_view: the menu font's letters could not be made\n");
+	}
+	else
+	{
+		fprintf(stderr, "inteng_view: the menu font is set (%d high)\n", (int)font.height);
+	}
+}
+
 // The linker's --wrap=main sends the C runtime's call of main here, not to the game's own main (main_posix.cpp, in the game's portable objects, which come first on the link line)
 extern "C" int __wrap_main(int argc, char **argv)
 {
@@ -409,6 +473,11 @@ extern "C" int __wrap_main(int argc, char **argv)
 
 	// the size the view is asked to be each frame (the editor's ViewSurface_BeforeFrame, here the whole window): 0 by 0 leaves the window as it opened. The numbers are held to 1..16384 by it.
 	int wantedWidth = 0, wantedHeight = 0;
+	bool const panelPass = argc > 6 && strcmp(argv[6], "panelpass") == 0;   // the editor's own panel pass instead (panel_pass.cpp)
+	bool const panels = argc > 6 && strcmp(argv[6], "panels") == 0;   // some boxes and a line of text added to the frame, as the editor's panels are
+	bool const tint = argc > 7 && strcmp(argv[7], "tint") == 0;   // three modules tinted (the editor's selected objects' tint pass, level_view.h LevelView_SetModuleTints)
+	bool const outline = argc > 5 && strcmp(argv[5], "outline") == 0;   // the editor's Filled polyline with the textures off: black faces, hard white edges (view_toggles.cpp hiddenLine)
+	bool const wire = argc > 5 && strcmp(argv[5], "wire") == 0;   // the editor's white wire look (view_toggles_game.cpp: the hub and the wire screens)
 
 	if (argc > 4 && sscanf(argv[4], "%dx%d", &wantedWidth, &wantedHeight) != 2)
 	{
@@ -450,6 +519,38 @@ extern "C" int __wrap_main(int argc, char **argv)
 
 	printf("inteng_view: %s open; %s\n", level, LevelView_StartWords());
 
+	if (panelPass)
+	{
+		MakeTestPanels(wantedWidth ? wantedWidth : 800, wantedHeight ? wantedHeight : 600);
+	}
+
+	if (tint)
+	{
+		int32_t const modules[3] = { 59, 58, 60 };
+		uint32_t const colours[3] = { 0xFFFF0000u, 0xFF00FF00u, 0xFFFF7F00u };
+
+		LevelView_SetModuleTints(modules, colours, 3);
+	}
+
+	if (outline)
+	{
+		R_SetEditorUntextured(true, 0xFF000000u);   // host::kHiddenLineFill
+		DrawFullBright = 1;
+		DrawFilledOutlines = 1;
+		DrawFilledOutlinesColour = 0xFFFFFF;
+		DrawFilledOutlinesLit = 0;
+		DrawFilledOutlinesDepthBias = -0.0001f;   // host::kHiddenLineDepthBias
+		WireFrameMode = 0;
+	}
+
+	if (wire)
+	{
+		R_SetEditorUntextured(true, 0xFFFFFFFFu);
+		R_SetEditorPlainWhite(true);
+		DrawFullBright = 1;
+		WireFrameMode = 3;   // host::kWireFrameEverything
+	}
+
 	fprintf(stderr, "inteng_view: the frames ...\n");
 	int code = 0;
 
@@ -466,7 +567,7 @@ extern "C" int __wrap_main(int argc, char **argv)
 
 		char const *const save = (picture && frame == frames) ? picture : nullptr;
 
-		if (!LevelView_Draw(camera, save))
+		if (!LevelView_Draw(camera, save, panelPass ? AddThePanelPass : (panels ? AddSomePanels : nullptr), nullptr))
 		{
 			fprintf(stderr, "inteng_view: frame %ld: the picture wasn't saved\n", frame);
 			code = 6;

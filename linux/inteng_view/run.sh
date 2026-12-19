@@ -31,4 +31,5 @@ if [ -n "${INTENG_COPY_RIF:-}" ]; then
 	echo "run.sh: a copy of $INTENG_COPY_RIF is the level \"$copy\"" >&2
 fi
 cd "$RUN" || exit 2
-exec timeout "${INTENG_SECONDS:-120}" "$B/inteng_view" "$@"
+echo "run.sh: pid $$ runs under timeout -k 5 ${INTENG_SECONDS:-60}" >&2   # exec keeps the pid: it is the timeout's, which kills the program
+exec timeout -k 5 "${INTENG_SECONDS:-60}" "$B/inteng_view" "$@"   # the hard kill is outside the program: TERM at the time, KILL 5 s later
