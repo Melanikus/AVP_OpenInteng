@@ -935,7 +935,12 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 		return;
 	}
 
-	// an item: frame 2 is the second part, and so on
+	// an item: frame 2 is the second part, and so on (the parser gives a menu step parts + 1 frames; the check keeps this read inside the parts however the step was made)
+	if ((size_t)frame - 1 >= parts.size())
+	{
+		return;
+	}
+
 	std::string const &want = parts[(size_t)frame - 1];
 
 	if (!bar.IsOpen())
