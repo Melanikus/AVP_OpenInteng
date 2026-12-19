@@ -146,6 +146,7 @@ namespace host
 
 			// the folders: each part followed by a \ or / (spaces inside a folder's name are part of it); the last part is the file's name
 			size_t part = drive ? i + 3 : network ? i + 2 : root ? i + 1 : named + 1;
+			size_t folder = part, folderEnd = part;   // the last folder, for the user's own folder below
 
 			for (;;)
 			{
@@ -157,8 +158,15 @@ namespace host
 					end++;
 				}
 
-				if (end < n && Separator(words[end]))
+				// so does a new path from the root after a space: "a.rif to /home/..." (screen_names.h, the review's rules of 2026-12-19)
+				if (end < n && Separator(words[end]) && !screen_names_detail::NewRootPathAt(words, end))
 				{
+					if (end > part)
+					{
+						folder = part;
+						folderEnd = end;
+					}
+
 					part = end + 1;
 					continue;
 				}
@@ -174,7 +182,13 @@ namespace host
 			}
 
 			out += "<path>\\";
-			out.append(words, part, end - part);
+
+			// the name, unless it is a user's own folder ("/home/<name>", "C:\Users\<name>"): then nothing, as "/home/<name>/" gives (its closing
+			// brackets and full stop kept)
+			size_t const shownFrom = folderEnd > folder && screen_names_detail::HomesFolder(words, folder, folderEnd) ? screen_names_detail::ClosingMarksAt(words, part, end) : part;
+
+			out.append(words, shownFrom, end - shownFrom);
+
 			i = end;
 		}
 
