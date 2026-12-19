@@ -6,3 +6,6 @@ src/host/editor_render_gl.cpp   # the editor render seam, OpenGL side
 src/host/view_surface_gl.cpp   # the editor's view surface, OpenGL side
 src/host/screen_picture_gl.cpp   # the screen saved as a picture, OpenGL side
 src/host/shape_thumb_render_gl.cpp   # the shape thumbnails, OpenGL side
+src/host/shader_text_glsl_data.cpp   # the OpenGL renderer's shaders built into the editor: the table (tools/make-shader-text.js makes it)
+src/host/shader_text_glsl_data_1.cpp   # and its parts, the texts
+src/host/shader_text_glsl_data_2.cpp
