@@ -14071,6 +14071,47 @@ static bool OnAPanel(int32_t x, int32_t y)
 		|| ui::BoxHolds(hitList, x, y) || ui::BoxHolds(hitFields, x, y) || ui::BoxHolds(hitStatus, x, y);
 }
 
+// THE SCREEN SELF-CHECK'S PATCH (-picture, F3): the small box of the screen picture that has to show a colour the editor knows it drew on this
+// frame, or the picture isn't the editor's window. It has to be part of a panel that IS drawn on this frame, and inteng draws few of them:
+// - the status line, when it is drawn: its left margin, before the first letter, all of the line's height: the panels' own grey (GrayBehind);
+// - else the menu bar, when it shows: its right end, past every menu title: the bar's blue (inteng's look, kMenuBlueColour);
+// - else none. The bar is hidden until the pointer is at the top edge or Control is held, and inteng draws no status line on some screens
+//   (Track Editing while a track is edited, the Shape Chooser, Hierarchy, Module Linking and others) or when there are no words to say. Then
+//   nothing on the frame is known to be the editor's, so the check can't be made: where is nullptr, and the run says so instead of failing.
+// The bar's right end alone was the patch until 2026-12-19; with the bar hidden it held the level or the sky, so every shown run failed.
+// The box is in the window's pixels, as the picture is (the panels are laid out in the editor's own: text_scale.h).
+struct ScreenCheckPatch
+{
+	ui::Box box;
+	uint32_t colour;
+	char const *where;   // "the status line", "the menu bar", or nullptr when no panel is drawn on this frame
+};
+
+static ScreenCheckPatch ScreenCheck_Patch()
+{
+	ScreenCheckPatch patch = { ui::Box{ 0, 0, 0, 0 }, kPanelPassBackground, nullptr };
+	ui::Box own = { 0, 0, 0, 0 };
+
+	if (hitStatus.width > host::kPaintMarginAcross && hitStatus.height > 0)
+	{
+		own = ui::Box{ hitStatus.x, hitStatus.y, host::kPaintMarginAcross, hitStatus.height };
+		patch.where = "the status line";
+	}
+	else if (barVisible && hitBar.width > 10 && hitBar.height > 12)
+	{
+		own = ui::Box{ hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
+		patch.colour = host::kMenuBlueColour;
+		patch.where = "the menu bar";
+	}
+
+	if (patch.where)
+	{
+		host::TextScale_BoxToWindow(own.x, own.y, own.width, own.height, &patch.box.x, &patch.box.y, &patch.box.width, &patch.box.height);
+	}
+
+	return patch;
+}
+
 // A plain gray box behind something, as one box for the panels' pass
 host::PaintBox GrayBehind(int32_t x, int32_t y, int32_t width, int32_t height)
 {
@@ -19596,6 +19637,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	long framesWaited = 0;
 	ScreenPictureReport screenReport = { false, false, 0.0, 0.0 };
 	bool screenHidden = false;         // the window wasn't on the screen, so no screen picture could be taken
+	ScreenCheckPatch screenPatch = { ui::Box{ 0, 0, 0, 0 }, kPanelPassBackground, nullptr };   // where the screen picture was checked (ScreenCheck_Patch)
 	bool firstPanelsSaved = false;     // and the last frame's, as first-panels.png
 	ui::Box drawnTitles[ui::kMenuMostMenus] = {};
 	while (running)
@@ -21068,21 +21110,19 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			harnessPictureHeldSince = 0;
 			ScreenPictureReport harnessScreen = { false, false, 0.0, 0.0 };
+			ScreenCheckPatch const harnessPatch = ScreenCheck_Patch();   // a panel drawn on this frame, or none (above)
 
 			bool const harnessHidden = !EditorWindow_IsShown(editorWindow);
 
 			if (harnessPathsMade && !harnessHidden)
 			{
 				EditorWindow_Wait(100);
-
-				ui::Box const patch = { hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
-
-				ScreenPicture_Save(editorWindow, harnessScreenPath, layout.view, patch, kPanelPassBackground, &harnessScreen);
+				ScreenPicture_Save(editorWindow, harnessScreenPath, layout.view, harnessPatch.box, harnessPatch.colour, &harnessScreen);
 			}
 
 			printf("AVP_OpenInteng: picture %d %s; the screen %d %s\n", harnessPicture, harnessPathsMade && drawn ? "saved" : "NOT SAVED",
 				harnessPicture, harnessHidden ? "not taken, the window is hidden" : !harnessScreen.saved ? "NOT SAVED"
-				: (harnessScreen.panelsSeen ? "ok" : "NOT THE EDITOR'S WINDOW"));
+				: !harnessPatch.where ? "not checked, no panel is drawn on this frame" : (harnessScreen.panelsSeen ? "ok" : "NOT THE EDITOR'S WINDOW"));
 			printf("AVP_OpenInteng: panels %d %s\n", harnessPicture, harnessPathsMade && panelsSavedNow ? "saved" : "NOT SAVED");
 			printf("AVP_OpenInteng: selection: in play %s, green items drawn %d\n", LevelView_SelectedIsInPlay() ? "yes" : "no", LevelView_SelectedItemsDrawn());
 			fflush(stdout);
@@ -21614,6 +21654,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		// (Dietrich), F3.) A hidden run's window is never on the screen, so there's nothing of it to take: that's said on a line of its own
 		// and isn't a failure, so a hidden run's result rests only on what it can prove, the level's and the panels' pictures. A shown run
 		// keeps the self-check exactly as it is. (Modified 2026-11-14 by Melanikus (Dietrich), F3, at Apone's ask.)
+		// Since 2026-12-19 the patch is no longer the toolbar's right end: it is a part of a panel drawn on this last frame, and when no panel is drawn the
+		// check can't be made, which is said and isn't a failure, as for a hidden run (ScreenCheck_Patch says which panel, and why).
 		if (lastFrame)
 		{
 			screenHidden = !EditorWindow_IsShown(editorWindow);
@@ -21622,10 +21664,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		if (lastFrame && !screenHidden)
 		{
 			EditorWindow_Wait(100);
-
-			ui::Box const patch = { hitBar.x + hitBar.width - 10, hitBar.y + 4, 8, 8 };
-
-			ScreenPicture_Save(editorWindow, screenPicture, layout.view, patch, kPanelPassBackground, &screenReport);
+			screenPatch = ScreenCheck_Patch();
+			ScreenPicture_Save(editorWindow, screenPicture, layout.view, screenPatch.box, screenPatch.colour, &screenReport);
 		}
 
 		if (lastFrame)
@@ -21665,12 +21705,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			printf("AVP_OpenInteng: screen: not taken, the window is hidden\n");
 		}
+		else if (!screenPatch.where)
+		{
+			printf("AVP_OpenInteng: the screen as Windows showed it %s; not checked against a panel's colour, as no panel is drawn on the last frame "
+				"(the bar is hidden and this screen draws no status line); in the view's box, a mean brightness of %.1f with %.1f%% of its pixels "
+				"above 16\n", screenReport.saved ? "is first-screen.png" : "COULD NOT BE SAVED", screenReport.viewMean, screenReport.viewLitShare * 100.0);
+		}
 		else
 		{
-			printf("AVP_OpenInteng: the screen as Windows showed it %s; the panels' own colour %s in the toolbar; in the view's box, a mean "
-				"brightness of %.1f with %.1f%% of its pixels above 16\n", screenReport.saved ? "is first-screen.png" : "COULD NOT BE SAVED",
-				screenReport.panelsSeen ? "is there" : "IS NOT THERE, SO THE PICTURE ISN'T THE EDITOR'S WINDOW", screenReport.viewMean,
-				screenReport.viewLitShare * 100.0);
+			printf("AVP_OpenInteng: the screen as Windows showed it %s; the editor's own colour %s in %s at %d,%d (%d by %d); in the view's box, "
+				"a mean brightness of %.1f with %.1f%% of its pixels above 16\n", screenReport.saved ? "is first-screen.png" : "COULD NOT BE SAVED",
+				screenReport.panelsSeen ? "is there" : "IS NOT THERE, SO THE PICTURE ISN'T THE EDITOR'S WINDOW", screenPatch.where, screenPatch.box.x,
+				screenPatch.box.y, screenPatch.box.width, screenPatch.box.height, screenReport.viewMean, screenReport.viewLitShare * 100.0);
 		}
 
 		printf("AVP_OpenInteng: the panels as drawn %s\n", firstPanelsSaved ? "are first-panels.png" : "COULD NOT BE SAVED");
@@ -21692,7 +21738,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 		}
 
-		bool const screenGood = screenHidden || (screenReport.saved && screenReport.panelsSeen);
+		bool const screenGood = screenHidden || (screenReport.saved && (screenReport.panelsSeen || !screenPatch.where));
 
 		return pictureSaved && screenGood && !tookTheKeyboard && dialogs == 0 ? 0 : 1;
 	}
