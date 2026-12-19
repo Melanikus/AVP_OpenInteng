@@ -325,6 +325,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "star_air.h"   // StarAir_ForgetWinds: the Sky Map winds go with the level (CloseTheLevel, OpenTheLevel)
 #include "editor_keys.h"   // the editor's own key and message names
 #include "editor_window.h"   // its window, messages, keyboard and mouse, on every system
+#include "editor_command_line.h"   // the command line as wide text, on every system
 
 char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
 void AvPxPictures_SetSecondFolder(std::string const &folder);   // avpx planet_picture.h, THE SECOND FOLDER: our pictures' copy beside the editor
@@ -18003,7 +18004,7 @@ int main(int argc, char **argv)
 	}
 }
 
-static int MainAsItWas(int, char **)
+static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux only: editor_command_line.h)
 {
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
@@ -18017,10 +18018,10 @@ static int MainAsItWas(int, char **)
 
 	EditorWindow_NeverStretched();   // before any window is made (editor_window.h)
 
-	// The command line as the wide text Windows keeps for it (open_with.h says why main's narrow argv isn't used). Windows gives the list
-	// back in memory of its own, which is freed as soon as it's read.
+	// The command line as wide text (open_with.h says why main's narrow argv isn't used on Windows): Windows' own text of it, or on Linux
+	// argv read as UTF-8 (editor_command_line.h). The list is freed as soon as it's read.
 	int argCount = 0;
-	wchar_t **const args = CommandLineToArgvW(GetCommandLineW(), &argCount);
+	wchar_t **const args = EditorCommandLine_Read(argc, argv, &argCount);
 	if (!args)
 	{
 		// Whether -picture was asked for can't be told, so nobody may be at the screen: the reason goes to the error output only
@@ -18311,7 +18312,7 @@ static int MainAsItWas(int, char **)
 	{
 		badCommandLine = openAtWhy.c_str();   // the screen -at or the shot names, by -screen's own reader (open_at.h)
 	}
-	LocalFree(args);
+	EditorCommandLine_Free(args);
 	if (!badCommandLine && !testDocuments.empty() && !editorHiddenRun)
 	{
 		badCommandLine = "-documents is only for a hidden test run (-picture): the copies of a run with someone at the screen go to their own Documents\\AVP_OpenInteng";
