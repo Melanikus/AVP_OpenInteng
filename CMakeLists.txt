@@ -109,6 +109,10 @@ target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/
 add_library(smackerenc STATIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/BitWriter.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/HuffmanTree.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/SmackerEncoder.cpp)
 target_include_directories(smackerenc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
 target_compile_options(smackerenc PRIVATE -m64 -msse2 -mfpmath=sse -ffp-contract=off -O2 -w)
+target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/include)   # the encoder's own files are Windows calls (CreateFileW ...): the game's Linux stand-in windows.h answers them
+target_compile_definitions(smackerenc PRIVATE _FILE_OFFSET_BITS=64)
+target_compile_options(smackerenc PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/editor_compat.h)
+target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/linux/include ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/shared)
 target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
 target_compile_definitions(oi_own PRIVATE SMK_ENCODER_BUILT_IN)
 

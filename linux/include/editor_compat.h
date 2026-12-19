@@ -205,6 +205,12 @@ inline int _wfopen_s(FILE **file, const wchar_t *name, const wchar_t *mode)
 #ifndef FILE_ATTRIBUTE_DEVICE
 #define FILE_ATTRIBUTE_DEVICE 0x00000040
 #endif
+#ifndef FILE_ATTRIBUTE_TEMPORARY
+#define FILE_ATTRIBUTE_TEMPORARY 0x00000100
+#endif
+#ifndef FILE_FLAG_DELETE_ON_CLOSE
+#define FILE_FLAG_DELETE_ON_CLOSE 0x04000000   // (the game's CreateFileW does not take the file away when it is closed yet: a Video-mode file made with it stays on the disk)
+#endif
 #ifndef ERROR_LOCK_VIOLATION
 #define ERROR_LOCK_VIOLATION 33
 #endif
