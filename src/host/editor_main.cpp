@@ -18877,8 +18877,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		StateLine_NewFrame();   // the state line's added fields are this frame's (state_line.h)
 
 		// With nobody at the screen, the editor's window must never become the one with the keyboard (nobody_watching.h). If it ever
-		// does, the run says so and fails, so that's never missed. (It's the editor's own window that could: the view is its child.)
-		if (pictureAfter && EditorWindow_HasKeyboard(editorWindow))
+		// does, the run says so and fails, so that's never missed. (It's the editor's own window that could: the view is its child.) A -shown run's
+		// window is shown for someone watching, and may take the keyboard, so it isn't checked there.
+		if (pictureAfter && !pictureShown && EditorWindow_HasKeyboard(editorWindow))
 		{
 			tookTheKeyboard = true;
 		}
@@ -20832,7 +20833,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 #endif
 		int const dialogs = NobodyWatching_DialogsRefused();
 		printf("AVP_OpenInteng: %ld frames of %s; the last one %s; the window %s; %d dialogs refused%s%s\n", frames, levelName,
-			pictureSaved ? "is first-picture.png" : "COULD NOT BE SAVED", tookTheKeyboard ? "TOOK THE KEYBOARD" : "never took the keyboard",
+			pictureSaved ? "is first-picture.png" : "COULD NOT BE SAVED", tookTheKeyboard ? "TOOK THE KEYBOARD" : (pictureShown ? "was shown (-shown), so its keyboard isn't checked" : "never took the keyboard"),
 			dialogs, dialogs ? ", the last titled " : "", dialogs ? NobodyWatching_LastDialogTitle() : "");
 		printf("AVP_OpenInteng: the last frame was drawn in a window %d by %d, with the view's box %d by %d at %d,%d and the device's back buffer "
 			"%u by %u; %ld frames waited for the device\n", drawnWindowWidth, drawnWindowHeight, drawnView.width, drawnView.height, drawnView.x,
