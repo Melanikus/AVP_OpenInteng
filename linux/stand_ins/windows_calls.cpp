@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <limits.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -311,8 +312,11 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 }
 
 // REAL, for the two things the editor asks of an open file: that it goes away when closed (FileDispositionInfo: the name is taken off the disk now, the open file stays usable), and that it is
-// renamed (FileRenameInfo: to the new name, over an old one only when ReplaceIfExists says so; renameat2 with RENAME_NOREPLACE refuses to overwrite)
-BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD)
+// renamed (FileRenameInfo: to the new name, over an old one only when ReplaceIfExists says so; renameat2 with RENAME_NOREPLACE refuses to overwrite). FileRenameInfoEx is the same
+// rename asked with a DWORD of flags in the BOOLEAN's place (Windows 10 1607; the level's save asks it first, level_file.cpp RenameHeld): replace if exists (1) and POSIX semantics (2),
+// and Linux's rename IS the POSIX one (it replaces a file another program holds open), so 2 asks nothing more. A flag past those two is refused with ERROR_INVALID_PARAMETER, Windows' own
+// answer for a rename it can't make that way, and the save then asks the plain rename. `size` is the bytes the caller gave: a name said to be longer than they hold is refused
+BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD size)
 {
 	int const descriptor = Posix_DescriptorOfHandle(file);
 	char link[64], path[PATH_MAX];
@@ -350,17 +354,41 @@ BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD)
 		return TRUE;
 	}
 
-	if (what == FileRenameInfo)
+	if (what == FileRenameInfo || what == FileRenameInfoEx)
 	{
 		FILE_RENAME_INFO const *const rename = (FILE_RENAME_INFO *)info;
+		size_t const nameAt = offsetof(FILE_RENAME_INFO, FileName);
 		std::string to;
+
+		if (size < nameAt || rename->FileNameLength > size - nameAt)
+		{
+			SetLastError(ERROR_INVALID_PARAMETER);
+			return FALSE;
+		}
+
+		bool replace = rename->ReplaceIfExists != 0;
+
+		if (what == FileRenameInfoEx)
+		{
+			DWORD flags = 0;
+
+			memcpy(&flags, info, sizeof(flags));
+
+			if ((flags & ~(DWORD)3) != 0)
+			{
+				SetLastError(ERROR_INVALID_PARAMETER);
+				return FALSE;
+			}
+
+			replace = (flags & 1) != 0;
+		}
 
 		if (!Spelled(Utf8Of(rename->FileName, (int)(rename->FileNameLength / sizeof(wchar_t))), &to))
 		{
 			return FALSE;
 		}
 
-		int const done = rename->ReplaceIfExists ? ::rename(path, to.c_str()) : (int)syscall(316 /* renameat2 */, AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
+		int const done = replace ? ::rename(path, to.c_str()) : (int)syscall(316 /* renameat2 */, AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
 
 		if (done != 0)
 		{
