@@ -4,6 +4,8 @@
 
 #include <stdio.h>
 
+#include "screen_names.h"   // RootPathAt: Linux's whole path, from the root (the same rule as the screen's)
+
 namespace host
 {
 	namespace
@@ -132,8 +134,10 @@ namespace host
 			bool const drive = i + 2 < n && Letter(words[i]) && words[i + 1] == ':' && Separator(words[i + 2]) && (i == 0 || !LetterOrDigit(words[i - 1]));
 			bool const network = !drive && i + 2 < n && words[i] == '\\' && words[i + 1] == '\\' && !Separator(words[i + 2]) && !PartEnds(words[i + 2]) && words[i + 2] != ' ';
 			size_t const named = drive || network ? 0 : NamedFolderEnd(words, i);
+			// Linux's whole path, "/home/<name>/..." (added 2026-12-19: on Linux the scrub kept it whole, the user's name with it)
+			bool const root = !drive && !network && named == 0 && screen_names_detail::RootPathAt(words, i);
 
-			if (!drive && !network && named == 0)
+			if (!drive && !network && named == 0 && !root)
 			{
 				out += words[i];
 				i++;
@@ -141,7 +145,7 @@ namespace host
 			}
 
 			// the folders: each part followed by a \ or / (spaces inside a folder's name are part of it); the last part is the file's name
-			size_t part = drive ? i + 3 : network ? i + 2 : named + 1;
+			size_t part = drive ? i + 3 : network ? i + 2 : root ? i + 1 : named + 1;
 
 			for (;;)
 			{

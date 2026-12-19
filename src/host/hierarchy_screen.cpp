@@ -1526,7 +1526,7 @@ static void HierarchySoundFormOpen()
 	host::SoundEditRecord const record = host::SoundEdit_IndexedRecord(hierarchyMode.soundBeingEdited.wav, inner, outer, hierarchyMode.soundBeingEdited.pitch,
 		hierarchyMode.soundBeingEdited.volume, (int32_t)hierarchyMode.soundBeingEdited.flags, false);
 	std::string const soundDirectory = host::TrackLevelSoundDirectory(LevelObjects_OpenForEdit());
-	std::string const folder = std::string(theGameFolder) + "\\Sound\\" + soundDirectory + "\\";
+	std::string const folder = host::TrackLevelSoundFolder(theGameFolder, soundDirectory);   // the system's own separators (track_edit.h)
 
 	SoundEditWindowOpen(record, folder, soundDirectory, [](host::SoundEditRecord const &back, bool ok)
 	{

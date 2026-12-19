@@ -658,7 +658,7 @@ static void TrackEditApply(host::TrackAction const &a)
 		uint32_t const memOuter = a.soundNew ? 1000000u : (uint32_t)ftol((double)sound.outerRange * unit);
 		host::SoundEditRecord const record = host::SoundEdit_IndexedRecord(sound.wav, memInner, memOuter, sound.pitch, sound.maxVolume, sound.flags, true);
 		std::string const soundDirectory = host::TrackLevelSoundDirectory(open);
-		std::string const folder = std::string(theGameFolder) + "\\Sound\\" + soundDirectory + "\\";
+		std::string const folder = host::TrackLevelSoundFolder(theGameFolder, soundDirectory);   // the system's own separators (track_edit.h)
 		int const index = a.soundIndex;
 
 		trackPromptSound = index;

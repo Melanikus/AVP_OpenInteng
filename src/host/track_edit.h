@@ -76,6 +76,11 @@ namespace host
 	// The level's sound directory (its SOUNDDIR chunk: the game finds a track's sounds under it, Rif_Sound_Directory), empty when it has none
 	std::string TrackLevelSoundDirectory(OpenLevelFile *file);
 
+	// The folder a level's loose sounds lie in: the game's folder, "Sound", then the level's sound directory, ending in a separator. Every separator is the
+	// system's own ('\' on Windows, '/' on Linux), the ones inside the level's directory too: the file keeps it as Windows wrote it ("env\kens-co-op"), and a
+	// path that mixed the two showed on Linux as "/.../data\Sound\env\kens-co-op\". Only joined here: what the folder holds is read and checked by its readers.
+	std::string TrackLevelSoundFolder(char const *gameFolder, std::string const &soundDirectory);
+
 	// The numbers written back as the object's OBJTRAK2 and TRAKSOUN chunks (inteng's FUN_004f1300): the game's loader checks the result, and nothing is changed if it refuses
 	TrackEditResult TrackStore(OpenLevelFile *file, uint8_t const *id, TrackLoaded const &loaded);
 

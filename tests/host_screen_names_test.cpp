@@ -58,6 +58,23 @@ int main()
 	Cut("", "", "empty words");
 	Cut("C:", "C:", "a drive letter and a colon only");
 
+	printf("LINUX'S WHOLE PATHS (from the root)\n");
+	Cut("Sound Edit - /home/bob/runs/slot-0/data\\Sound\\env\\kens-co-op\\", "Sound Edit - kens-co-op", "Sound Edit's title on Linux as it was seen (mixed separators): its folder's name");
+	Cut("Sound Edit - /home/bob/AvP/data/Sound/env/kens-co-op/", "Sound Edit - kens-co-op", "the same title with Linux's own separators");
+	Cut("Saved a copy: /home/bob/Documents/AVP_OpenInteng/Invasion.RIF", "Saved a copy: Invasion.RIF", "a save's words on Linux keep the file's name only");
+	Cut("\"/home/bob/x.rif\"", "\"x.rif\"", "a Linux path in quotes");
+	Cut("(/mnt/c/Users/bob/x.rif)", "(x.rif)", "a Linux path after a bracket");
+	Cut("/home/bob/My Level.rif", "My Level.rif", "a Linux name with a space: its first word is the name's, the rest are kept words");
+	Cut("/home/Bob Smith/AvP/x.rif", "x.rif", "a later folder with a space in its name");
+	Cut("A/Z: nearer and farther", "A/Z: nearer and farther", "a slash between two letters is kept");
+	Cut("1/2 of the way", "1/2 of the way", "a slash between two digits is kept");
+	Cut("Speed +/- then / again", "Speed +/- then / again", "slashes in words, the name after one starting with '-' or a space: kept");
+	Cut("see /help", "see /help", "a lone /name has no second slash: kept");
+	Cut("./avp_rifs/x.rif and ../x/y", "./avp_rifs/x.rif and ../x/y", "relative paths are kept");
+	Cut("graphics/Envrnmts/x.RIM", "graphics/Envrnmts/x.RIM", "a game path that starts with a name is kept");
+	Cut("/", "/", "a slash alone");
+	Cut("/a/", "a", "a root folder of one name, ending with a slash: its name");
+
 	printf("HOSTILE WORDS\n");
 	{
 		std::string many;
