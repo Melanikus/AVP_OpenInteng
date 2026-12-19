@@ -1,8 +1,6 @@
 // texture_keys.cpp: see texture_keys.h. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include "texture_keys.h"
 
-#include <windows.h>   // only for the keys' numbers
-
 #include "editor_actions.h"
 #include "editor_keys.h"   // the editor's own key and message names
 

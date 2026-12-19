@@ -5,6 +5,7 @@
 // The editor asks TextureMapKeys_Own for every key press in the mode and does not let the camera have the keys it says are the mode's.
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 
