@@ -50,10 +50,10 @@ void EditorWindow_FramedOutside(RECT *box);
 // to handler. Files may be dropped on both (Windows). False, with *why saying so in words, if it can't be done; nothing is left open then.
 bool EditorWindow_Open(EditorWindowHandler handler, EditorWindowStart const &start, HWND *editorWindow, HWND *viewWindow, char const **why);
 
-// Shows the editor's window (never called in a -picture run)
+// Shows the editor's window (in a -picture run only with -shown)
 void EditorWindow_Show(HWND editorWindow);
 
-// Whether the editor's window is on the screen: false in a hidden run (-picture), whose window is never shown
+// Whether the editor's window is on the screen: false in a hidden run (-picture without -shown), whose window is never shown
 bool EditorWindow_IsShown(HWND editorWindow);
 
 // Closes the editor's window and the view's with it

@@ -19437,7 +19437,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		noFileScreenOn = true;
 		EditorWindow_PlaceView(hWndMain, 0, 0, client.right - client.left, client.bottom - client.top);
 	}
-	if (!pictureAfter)
+	// A -picture run's window stays hidden, unless -shown asks for it to be on the screen for someone watching (on Windows it was made
+	// but never shown until 2026-12-19: -shown only let it become the active window)
+	if (!pictureAfter || pictureShown)
 	{
 		EditorWindow_Show(editorWindow);
 	}
