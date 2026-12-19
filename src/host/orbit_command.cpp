@@ -164,15 +164,22 @@ namespace
 				int32_t place[3];
 				double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
-				if (open && open->Level() && host::ObjectPlace_Get(open, open->Level(), one.id, place) == host::MoveRelPolyEditResult::Done &&
-					host::ShapeEdit_Read(open->Level(), open, one.id, &shape, nullptr, &why) != host::ShapeEditResult::Done)
+				// read once, and branch on what the read says: a shape that is not there (NoShape: a placed sound) is a point; a shape the model refused (BadShape, NoBytes) is bytes worth naming, never a point
+				if (!open || !open->Level() || host::ObjectPlace_Get(open, open->Level(), one.id, place) != host::MoveRelPolyEditResult::Done)
 				{
-					// an object with no shape to read (a placed sound): a box of kPointHalf round its place, so the camera has a middle to go round (2026-12-19: the orbit rows of the sound modes)
+					return false;
+				}
+
+				host::ShapeEditResult const read = host::ShapeEdit_Read(open->Level(), open, one.id, &shape, nullptr, &why);
+
+				if (read == host::ShapeEditResult::NoShape)
+				{
+					// an object with no shape (not in the file as one): a box of kPointHalf round its place, so the camera has a middle to go round (2026-12-19: the orbit rows of the sound modes)
 					bool fitsPoint = true;
 
 					for (int k = 0; k < 3; k++)
 					{
-						double const middle = (double)place[k] * (local_scale > 0.0 ? local_scale : 1.0);
+						double const middle = (double)place[k] * scale;
 
 						fitsPoint = fitsPoint && fabs(middle) < 16777216.0;
 						out->mins[k] = fitsPoint ? (int32_t)floor(middle - kPointHalf) : 0;
@@ -188,8 +195,13 @@ namespace
 					return false;
 				}
 
-				if (open && open->Level() && host::ObjectPlace_Get(open, open->Level(), one.id, place) == host::MoveRelPolyEditResult::Done &&
-					host::ShapeEdit_Read(open->Level(), open, one.id, &shape, nullptr, &why) == host::ShapeEditResult::Done)
+				if (read != host::ShapeEditResult::Done)
+				{
+					printf("AVP_OpenInteng: orbit: the object %s: its shape is refused (%s), so it is not orbited\n", name.c_str(), host::ShapeEditWords(read));
+					fflush(stdout);
+					return false;
+				}
+
 				{
 					int32_t const low[3] = { shape.extents.minX, shape.extents.minY, shape.extents.minZ };
 					int32_t const high[3] = { shape.extents.maxX, shape.extents.maxY, shape.extents.maxZ };
