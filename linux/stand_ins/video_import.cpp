@@ -3,11 +3,8 @@
 // words, that video import isn't on Linux yet, and refuses. Nothing here ever answers that a file was read or that a video is good.
 //
 // WHAT A REAL ONE MUST DO, named by what it replaces:
-//   - VideoImport_ReadPlainFile, VideoImport_ReadFile: THE EDITOR'S OWN RULE FOR READING A FILE A USER NAMES (a security check: its link and folder checks; Tao 3, the file is hostile).
-//     The Windows one refuses a 0 in the name, a device's name, a file's own stream, any folder on the way that is a link, and a file that is a link, a folder or not one plain file;
-//     then reads it whole on that one handle, at most mostBytes. On Linux the same rule is: each folder on the way opened with O_NOFOLLOW from the top (openat), the file opened
-//     with O_NOFOLLOW | O_NONBLOCK on the last folder's handle, fstat saying a regular file with one name, the size read on that handle. Until then it REFUSES, so every feature
-//     that reads a user's file through it (a picture for a texture, a sound, Fast Files, Export Map, New File, a RIM, the films) says that reading isn't on Linux yet.
+//   - VideoImport_ReadFile: the Windows one is VideoImport_ContentType's ending check, then VideoImport_ReadPlainFile. ReadPlainFile, the editor's own rule for reading a
+//     file a user names, is REAL on Linux (linux/stand_ins/read_plain_file.cpp); ReadFile stays NOT YET with the rest of video import, as no ending is taken without a decoder.
 //   - VideoImport_Probe, VideoImport_ReadBytes, VideoImport_Still: a video decoder (Media Foundation on Windows; FFmpeg's libraries, or GStreamer, on Linux), held to the same
 //     bounds (kVideoImportMostSeconds, the picture's size, the sound's rate) and the same refusals.
 //   - VideoImport_ContentType and VideoImport_EndingsWords: the one list of endings the decoder takes (video_import.cpp's kTakenEndings). With no decoder, no ending is taken.
@@ -25,7 +22,6 @@ namespace
 	char const kNotYet[] = "video import isn't on Linux yet";
 
 	char const kVideo[] = "Video import (Windows' Media Foundation)";
-	char const kFileRead[] = "Reading a file you name (the editor's link and folder checks, VideoImport_ReadPlainFile)";
 
 	host::VideoImportResult Refused(char const *part, host::VideoImportResult result, std::string const &words, std::string *why)
 	{
@@ -69,17 +65,6 @@ bool host::VideoImport_SourceRect(uint32_t, uint32_t, uint32_t, uint32_t, VideoI
 std::string host::VideoImport_FitWords(uint32_t, uint32_t, uint32_t, uint32_t, VideoImportFit)
 {
 	return kNotYet;
-}
-
-// THE FILE READ (a security check, above): refused, never read
-host::VideoImportResult host::VideoImport_ReadPlainFile(std::wstring const &, std::vector<uint8_t> *bytes, std::string *why, uint64_t, char const *what, char const *)
-{
-	if (bytes)
-	{
-		bytes->clear();
-	}
-
-	return Refused(kFileRead, VideoImportResult::CantRead, std::string(what ? what : "the file") + ": reading a file you name isn't on Linux yet (its link and folder checks are Windows' own)", why);
 }
 
 host::VideoImportResult host::VideoImport_ReadFile(std::wstring const &, std::vector<uint8_t> *bytes, std::string *why, uint64_t)
