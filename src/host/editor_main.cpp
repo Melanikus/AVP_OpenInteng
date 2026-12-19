@@ -694,7 +694,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 
 		if (!OrbitCommand_SubjectBox(step.text, mins, maxs, &what))
 		{
-			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: no object or module of that name is in the level, nor is it a light (light_<n>) , a sound (sound_<n>) or a special object by its name or, on Waypoint and Path, a waypoint (waypoint_<n>); the level has %s\n", keyStepAt + 1, step.text.c_str(),
+			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: no object or module of that name is in the level, nor is it a light (light_<n>), a sound (sound_<n>) or a special object by its name or, on Waypoint and Path, a waypoint (waypoint_<n>); the level has %s\n", keyStepAt + 1, step.text.c_str(),
 				OrbitCommand_SomeNames(400).c_str());
 			fflush(stdout);
 			return true;
