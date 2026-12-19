@@ -612,8 +612,8 @@ static void KeyScriptClick(host::KeyStep const &step)
 }
 
 // One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
-// key's), a step that has had its frames moves on to the next, and a shot asks for the next frame drawn (it takes no frame of its own; a
-// second shot in a row waits a frame, so each one is a frame of its own).
+// key's), and a step that has had its frames moves on to the next. A shot asks for the next frame drawn and takes this frame for itself:
+// nothing else is pressed in it, so the next frame (the one saved) shows what the steps before the shot did, and none of what comes after.
 static void PlayTheKeyScript(long frame)
 {
 	while (keyStepAt < keySteps.size())
@@ -622,14 +622,9 @@ static void PlayTheKeyScript(long frame)
 
 		if (step.kind == host::KeyStepKind::Shot)
 		{
-			if (keyShotAsked)
-			{
-				return;
-			}
-
 			keyShotAsked = ++keyShotsTaken;
 			keyStepAt++;
-			continue;
+			return;   // the next step starts on the frame the shot is saved at, so its first key is read the frame after
 		}
 
 		bool const first = keyStepFrame == 0;
