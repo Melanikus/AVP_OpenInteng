@@ -1,6 +1,6 @@
 # Open Inteng on Linux (proof of concept)
 
-The Linux build of the editor, 64-bit, with gcc. Written 2026-12-19. Windows keeps Visual Studio's build (`win32/VS2026/AVP_OpenInteng.vcxproj`); nothing here builds
+The Linux build of the editor, 64-bit by default (32-bit with `-DOI_32BIT=ON`, see "32-bit or 64-bit"), with gcc. Written 2026-12-19. Windows keeps Visual Studio's build (`win32/VS2026/AVP_OpenInteng.vcxproj`); nothing here builds
 the Windows editor, and nothing here is tested beyond compiling, linking and one look at a level (see "What is not done").
 
 ## Build (Ubuntu 24.04, in WSL or on a machine)
@@ -17,6 +17,24 @@ build exists here, point CMake at a folder that holds them:
 
 The first build also builds OpenAL Soft from the game's pinned source (the game's own `avpx/cmake/openal_soft.cmake`; it looks for the pinned archives in vcpkg's downloads
 folder and checks their SHA-512). `-k 0` makes ninja go on after an error, so the whole list of them is there.
+
+## 32-bit or 64-bit
+
+The build above is 64-bit. The Windows editor is a 32-bit program, and a 64-bit program holds every pointer in 8 bytes instead of 4, so the same level takes more of the game's
+level memory here. That memory is 40 blocks of 1 MB (`mempool.cpp`), and the editor's status line says how many are taken ("Level memory: 8 of 40 blocks taken, 32.33 MB free").
+Measured on 2026-12-19, the game run on its own with no window (a Hudson run), the 32-bit and the 64-bit program on the same level file:
+
+- On the 32-bit program the numbers are exactly Windows': Colony takes 8 blocks (7.56 MB handed out), and the 32-bit editor's status line on Colony reads "8 of 40 blocks taken,
+  32.33 MB free". The 64-bit program takes 9 blocks (8.46 MB), and its status line reads "9 of 40 blocks taken, 31.42 MB free". It is the pointer size and nothing else.
+- Over all 270 level files tried (63 of the game's own, 207 of the community pack), the 64-bit program takes 7.9% to 14.8% more (the middle one 12.5%), and at most 3 more
+  blocks. The biggest level is Refinery (a 15 MB file): 30 blocks on 32 bits, 32 on 64 bits. The biggest of the game's own is Vaults: 19 and 21. No level comes near 40 on either.
+  The 20 multiplayer and co-op files of the game's own (office, nostromo, hadleyshope, meat_factory ...) were measured too, as a file linked in as a level: the largest is E3demoSP, 11 and 13.
+- What the editor adds while it is used (objects, tracks and so on) takes memory on top of this, and takes more of it on 64 bits. That was not measured.
+
+To build the 32-bit editor, in a build folder of its own, you need gcc multilib and the 32-bit development files (`sudo apt install g++-multilib libx11-dev:i386 libgl-dev:i386 libasound2-dev:i386`):
+
+    cmake -S . -B ~/oi-build32 -G Ninja -DOI_32BIT=ON -DAVP_THIRD_PARTY_INCLUDE=<the same folder as above>
+    ninja -C ~/oi-build32 open_inteng
 
 ## How it is put together
 
