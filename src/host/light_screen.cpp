@@ -1167,9 +1167,10 @@ void LightKeysEveryFrame()
 		}
 	}
 
-	// the keys held: the window's own notes of the key messages (a scenario sends messages, not real key states) or the keyboard's state
-	bool const plus = KeyHeldNow(kKeyPlus) || KeyHeldNow(kKeyPadPlus);
-	bool const minus = KeyHeldNow(kKeyMinus) || KeyHeldNow(kKeyPadMinus);
+	// the keys held: the window's own notes of the key messages (a scenario sends messages, not real key states) or the keyboard's state.
+	// The main keyboard's =/+ and - only (inteng's slots 0xd87afb / 0xd87afd): the numpad's + and - are the camera's, so a camera press must not change the selected light
+	bool const plus = KeyHeldNow(kKeyPlus);
+	bool const minus = KeyHeldNow(kKeyMinus);
 	bool const shift = ShiftDown();
 	int direction = plus && !minus ? 1 : (minus && !plus ? -1 : 0);
 
