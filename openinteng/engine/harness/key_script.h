@@ -9,6 +9,8 @@
 //   click:X:Y  rclick:X:Y  dclick:X:Y                 a left, right or double click at the window's pixel X,Y, in one frame
 //   drag:X1:Y1:X2:Y2*N      the left button down at 1, moved in a straight line over N frames, up at 2
 //   rdrag:X1:Y1:X2:Y2*N     the same with the right button (the fly camera's mouse turn; Shape Mode's camera turns only so)
+//   point:X1:Y1:X2:Y2*N     the pointer moved the same way with NO button down (Object Placement's live Snap To Vertex follows the pointer and
+//                           waits for a click: point: then click: at its end; added 2026-12-20)
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
 //   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
 //   orbit:NAME[:UP[:STEP[:MM[:FROM]]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
@@ -113,6 +115,7 @@ namespace host
 		int x1 = 0, y1 = 0;       // Click, RightClick, DoubleClick, Drag: the window's pixel
 		int x2 = 0, y2 = 0;       // Drag: where the button comes up
 		bool right = false;       // Drag: the right button (rdrag), else the left
+		bool noButton = false;    // Drag: no button at all (point), only the pointer moved
 		std::string text;         // Type: the letters (a space already put for each _); Orbit: the subject's name (the same); Menu: the parts, each in lower case with a space for each _, joined by '>'
 		int up = 45;              // Orbit: degrees above the subject's centre
 		int around = 45;          // Orbit: degrees round from one stop to the next

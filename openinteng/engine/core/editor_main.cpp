@@ -1498,10 +1498,11 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 				break;
 			case host::KeyStepKind::Drag:
 			{
-				// the pointer's place this frame, on the straight line from the first pixel to the second; the left button, or the right for rdrag
+				// the pointer's place this frame, on the straight line from the first pixel to the second; the left button, or the right for rdrag, or
+				// none for point (only the pointer moves: no button goes down or up, and the moves say no button is held)
 				unsigned int const down = step.right ? kMsgRightDown : kMsgLeftDown;
 				unsigned int const up = step.right ? kMsgRightUp : kMsgLeftUp;
-				WPARAM const button = step.right ? kHeldRight : kHeldLeft;
+				WPARAM const button = step.noButton ? 0 : (step.right ? kHeldRight : kHeldLeft);
 				int const along = step.frames > 1 ? keyStepFrame : 1;
 				int const of = step.frames > 1 ? step.frames - 1 : 1;
 				int const x = step.x1 + (step.x2 - step.x1) * along / of;
@@ -1510,12 +1511,12 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 
 				if (first)
 				{
-					sent = KeyScriptMouse(kMsgMouseMove, 0, step.x1, step.y1) && KeyScriptMouse(down, button, step.x1, step.y1);
+					sent = KeyScriptMouse(kMsgMouseMove, 0, step.x1, step.y1) && (step.noButton || KeyScriptMouse(down, button, step.x1, step.y1));
 				}
 
 				sent = sent && (step.frames == 1 || !first ? KeyScriptMouse(kMsgMouseMove, button, x, y) : true);
 
-				if (last)
+				if (last && !step.noButton)
 				{
 					sent = KeyScriptMouse(up, 0, step.x2, step.y2) && sent;
 				}

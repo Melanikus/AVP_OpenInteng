@@ -467,7 +467,7 @@ namespace host
 				std::string const verb = word.substr(0, colon);
 				std::string const afterColon = word.substr(colon + 1);
 				std::string rest = afterColon;   // the numbers; for a drag, without its *N (Repeated reads one string and writes another: never the same one)
-				bool const drag = verb == "drag" || verb == "rdrag";
+				bool const drag = verb == "drag" || verb == "rdrag" || verb == "point";
 
 				if (drag)
 				{
@@ -504,6 +504,7 @@ namespace host
 				step->y2 = numbers[3];
 				step->frames = drag ? frames : 1;
 				step->right = verb == "rdrag";
+				step->noButton = verb == "point";
 				return true;
 			}
 

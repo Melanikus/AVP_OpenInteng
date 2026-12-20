@@ -62,6 +62,9 @@ int main()
 		"the drag goes to 260,240 over 10 frames, with the left button");
 	Check(KeyScript_Parse("rdrag:600:300:700:300*20", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Drag && steps[0].right && steps[0].x1 == 600 &&
 		steps[0].x2 == 700 && steps[0].frames == 20, "rdrag is a drag with the right button, 600,300 to 700,300 over 20 frames");
+	Check(KeyScript_Parse("point:640:360:760:430*30", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Drag && steps[0].noButton && !steps[0].right &&
+		steps[0].x1 == 640 && steps[0].y2 == 430 && steps[0].frames == 30, "point is the pointer moved with no button, 640,360 to 760,430 over 30 frames");
+	Check(KeyScript_Parse("drag:1:2:3:4*2,rdrag:1:2:3:4*2", &steps, &why) && steps.size() == 2 && !steps[0].noButton && !steps[1].noButton, "drag and rdrag still press a button");
 
 	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
 	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
@@ -198,6 +201,8 @@ int main()
 	Refused("drag:1:2:3*5", "drag takes", "a drag with three numbers");
 	Refused("drag:1:2:3:4*0", "its frames", "a drag of 0 frames");
 	Refused("rdrag:1:2:3*5", "rdrag takes", "an rdrag with three numbers");
+	Refused("point:1:2:3*5", "point takes", "a point with three numbers");
+	Refused("point:1:2:3:4*0", "its frames", "a point of 0 frames");
 	Refused("type:a!b", "type takes letters", "type: with a letter it can't type");
 	Refused("type:", "1 to 128", "type: with nothing");
 	Refused(std::string("type:" + std::string(129, 'a')).c_str(), "1 to 128", "type: past 128 letters");
