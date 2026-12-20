@@ -3,7 +3,7 @@
 // THE RULE (the lead's, 2026-12-20, relayed): a baseline picture must be pixel for pixel the same as WIC's where the standard's integer inverse DCT allows it, and where WIC's own rounding differs, no more than 1
 // of 255 on any channel of any pixel; and the test says which case each picture is. Here: IDENTICAL (every channel the same), WITHIN 1 (some channels one level off), OVER 1 (a failure, named by the first pixel).
 // THE PICTURES: (1) the test's own baseline JPEGs (tests/image_fixtures_jpeg.h), every sampling and table kind; (2) JPEGs made by WIC's own encoder at every chroma subsampling and several qualities, of the same
-// pixels; (3) when a file is named on the command line, every JPEG listed in it (one path a line): the real ones of this machine, which are read and never copied. Each picture is written to a file and read by
+// pixels; (3) every .jpg in the folder real-jpegs of the folder the test runs in (a fixed name; nothing is taken from the command line): the real ones of this machine, put there as hard links or copies by whoever runs the test, each at most 16 MiB, at most 20,000 files, symbolic links and junctions skipped. Each picture is written to a file and read by
 // ImageImport_Read, the editor's own call (WIC, from the file), and by ImageDecode_Jpeg from the same bytes.
 #include <stdio.h>
 #include <stdlib.h>
@@ -25,24 +25,24 @@
 
 using namespace host;
 
-static int checksRun = 0, checksFailed = 0;
+static int jpegWicChecksRun = 0, jpegWicChecksFailed = 0;
 
-static void Check(bool good, std::string const &what)
+static void JpegWicCheck(bool good, std::string const &what)
 {
-	checksRun++;
+	jpegWicChecksRun++;
 	printf("  %s  %s\n", good ? "ok" : "FAILED", what.c_str());
 
 	if (!good)
 	{
-		checksFailed++;
+		jpegWicChecksFailed++;
 	}
 }
 
-static std::wstring folder;
+static std::wstring jpegWicFolder;
 
-static std::wstring Wide(std::string const &s) { return std::wstring(s.begin(), s.end()); }
+static std::wstring JpegWicWide(std::string const &s) { return std::wstring(s.begin(), s.end()); }
 
-static bool SaveFile(std::wstring const &path, std::vector<uint8_t> const &bytes)
+static bool JpegWicSaveFile(std::wstring const &path, std::vector<uint8_t> const &bytes)
 {
 	std::ofstream out(path, std::ios::binary | std::ios::trunc);
 
@@ -50,21 +50,55 @@ static bool SaveFile(std::wstring const &path, std::vector<uint8_t> const &bytes
 	return (bool)out;
 }
 
+// A file read WHERE ITS SIZE IS HELD: the size is asked of the file first, a file under 4 bytes or over `most` is refused, and exactly that many bytes are read (never "to the end of whatever there is")
+static bool JpegWicReadBounded(std::wstring const &path, uint64_t most, std::vector<uint8_t> *bytes)
+{
+	bytes->clear();
+
+	std::ifstream in(path, std::ios::binary);
+
+	if (!in)
+	{
+		return false;
+	}
+
+	in.seekg(0, std::ios::end);
+
+	std::streamoff const size = in.tellg();
+
+	if (size < 4 || (uint64_t)size > most)
+	{
+		return false;
+	}
+
+	in.seekg(0, std::ios::beg);
+	bytes->resize((size_t)size);
+	in.read((char *)bytes->data(), (std::streamsize)size);
+
+	if ((std::streamoff)in.gcount() != size)
+	{
+		bytes->clear();
+		return false;
+	}
+
+	return true;
+}
+
 // A JPEG of these BGRA pixels made by WIC's own encoder: quality 0 to 1, subsampling 0 default, 1 4:2:0, 2 4:2:2, 3 4:4:4, 4 4:4:0
-static bool EncodeJpeg(std::wstring const &path, uint32_t width, uint32_t height, std::vector<uint8_t> const &bgra, float quality, int subsampling)
+static bool JpegWicEncode(std::wstring const &path, uint32_t width, uint32_t height, std::vector<uint8_t> const &bgra, float quality, int subsampling)
 {
 	IWICImagingFactory *factory = nullptr;
 	IWICStream *stream = nullptr;
 	IWICBitmapEncoder *encoder = nullptr;
 	IWICBitmapFrameEncode *frame = nullptr;
 	IPropertyBag2 *bag = nullptr;
-	std::vector<uint8_t> rows;
+	std::vector<uint8_t> jpegWicRows;
 
 	for (size_t i = 0; i + 3 < bgra.size(); i += 4)
 	{
-		rows.push_back(bgra[i]);
-		rows.push_back(bgra[i + 1]);
-		rows.push_back(bgra[i + 2]);
+		jpegWicRows.push_back(bgra[i]);
+		jpegWicRows.push_back(bgra[i + 1]);
+		jpegWicRows.push_back(bgra[i + 2]);
 	}
 
 	bool made = SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))) &&
@@ -91,7 +125,7 @@ static bool EncodeJpeg(std::wstring const &path, uint32_t width, uint32_t height
 	WICPixelFormatGUID format = GUID_WICPixelFormat24bppBGR;
 
 	made = made && SUCCEEDED(frame->Initialize(bag)) && SUCCEEDED(frame->SetSize(width, height)) && SUCCEEDED(frame->SetPixelFormat(&format)) && IsEqualGUID(format, GUID_WICPixelFormat24bppBGR) &&
-		SUCCEEDED(frame->WritePixels(height, width * 3, (UINT)rows.size(), rows.data())) && SUCCEEDED(frame->Commit()) && SUCCEEDED(encoder->Commit());
+		SUCCEEDED(frame->WritePixels(height, width * 3, (UINT)jpegWicRows.size(), jpegWicRows.data())) && SUCCEEDED(frame->Commit()) && SUCCEEDED(encoder->Commit());
 
 	if (bag) bag->Release();
 	if (frame) frame->Release();
@@ -102,7 +136,7 @@ static bool EncodeJpeg(std::wstring const &path, uint32_t width, uint32_t height
 }
 
 // the category of a JPEG by its own frame header: "grey", "444", "420", "422", "440", or another sampling as "<comps> <h>x<v>"
-static std::string KindOf(std::vector<uint8_t> const &b)
+static std::string JpegWicKindName(std::vector<uint8_t> const &b)
 {
 	for (size_t i = 2; i + 12 < b.size();)
 	{
@@ -143,24 +177,24 @@ static std::string KindOf(std::vector<uint8_t> const &b)
 	return "no frame";
 }
 
-struct Row
+struct JpegWicRow
 {
 	int pictures = 0, identical = 0, within1 = 0, over1 = 0, weRefuse = 0, theyRefuse = 0;
 	int worst = 0;
 	long long channelsDiffer = 0, channelsTotal = 0;
 };
 
-static std::map<std::string, Row> rows;
-static int shownFirst = 0;
+static std::map<std::string, JpegWicRow> jpegWicRows;
+static int jpegWicShownFirst = 0;
 
-static void Compare(std::string const &what, std::vector<uint8_t> const &bytes)
+static void JpegWicCompare(std::string const &what, std::vector<uint8_t> const &bytes)
 {
-	std::wstring const path = folder + L"\\p.jpg";
-	Row &row = rows[KindOf(bytes)];
+	std::wstring const path = jpegWicFolder + L"\\p.jpg";
+	JpegWicRow &row = jpegWicRows[JpegWicKindName(bytes)];
 
-	if (!SaveFile(path, bytes))
+	if (!JpegWicSaveFile(path, bytes))
 	{
-		Check(false, what + ": the file could not be written");
+		JpegWicCheck(false, what + ": the file could not be written");
 		return;
 	}
 
@@ -181,9 +215,9 @@ static void Compare(std::string const &what, std::vector<uint8_t> const &bytes)
 	{
 		row.weRefuse++;
 
-		if (shownFirst++ < 12)
+		if (jpegWicShownFirst++ < 12)
 		{
-			Check(false, what + ": WIC takes it and we refuse: " + ourWhy);
+			JpegWicCheck(false, what + ": WIC takes it and we refuse: " + ourWhy);
 		}
 
 		return;
@@ -192,7 +226,7 @@ static void Compare(std::string const &what, std::vector<uint8_t> const &bytes)
 	if (theirs.width != ours.width || theirs.height != ours.height || theirs.bgra.size() != ours.bgra.size())
 	{
 		row.over1++;
-		Check(false, what + ": the sizes differ");
+		JpegWicCheck(false, what + ": the sizes differ");
 		return;
 	}
 
@@ -234,25 +268,25 @@ static void Compare(std::string const &what, std::vector<uint8_t> const &bytes)
 	{
 		row.over1++;
 
-		if (shownFirst++ < 12)
+		if (jpegWicShownFirst++ < 12)
 		{
 			size_t const px = first / 4;
 
-			Check(false, what + ": " + std::to_string(worst) + " levels off; the first difference is pixel " + std::to_string(px) + " (x " + std::to_string(px % ours.width) + " y " + std::to_string(px / ours.width) + "), WIC BGR " +
+			JpegWicCheck(false, what + ": " + std::to_string(worst) + " levels off; the first difference is pixel " + std::to_string(px) + " (x " + std::to_string(px % ours.width) + " y " + std::to_string(px / ours.width) + "), WIC BGR " +
 				std::to_string(theirs.bgra[px * 4]) + "," + std::to_string(theirs.bgra[px * 4 + 1]) + "," + std::to_string(theirs.bgra[px * 4 + 2]) + " ours " + std::to_string(ours.bgra[px * 4]) + "," +
 				std::to_string(ours.bgra[px * 4 + 1]) + "," + std::to_string(ours.bgra[px * 4 + 2]));
 		}
 	}
 }
 
-int main(int argc, char **argv)
+int main()
 {
 	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
-	folder = L"host_image_decode_jpeg_wic_test_" + std::to_wstring(GetCurrentProcessId());
+	jpegWicFolder = L"host_image_decode_jpeg_wic_test_" + std::to_wstring(GetCurrentProcessId());
 
-	if (!CreateDirectoryW(folder.c_str(), nullptr))
+	if (!CreateDirectoryW(jpegWicFolder.c_str(), nullptr))
 	{
-		printf("  FAILED  the test's folder can't be made\n");
+		printf("  FAILED  the test's jpegWicFolder can't be made\n");
 		return 1;
 	}
 
@@ -284,7 +318,7 @@ int main(int argc, char **argv)
 						o.quality = quality;
 						o.tables = quality == 40 ? 0 : 2;
 						o.seed = 7000 + (uint32_t)ownCount;
-						Compare("our own JPEG " + std::to_string(size[0]) + "x" + std::to_string(size[1]) + " comps " + std::to_string(comps) + " " + std::to_string(across) + "x" + std::to_string(down) + " q" + std::to_string(quality),
+						JpegWicCompare("our own JPEG " + std::to_string(size[0]) + "x" + std::to_string(size[1]) + " comps " + std::to_string(comps) + " " + std::to_string(across) + "x" + std::to_string(down) + " q" + std::to_string(quality),
 							fixtures::MakeJpeg(size[0], size[1], o).bytes);
 						ownCount++;
 					}
@@ -311,58 +345,60 @@ int main(int argc, char **argv)
 		{
 			for (float quality : { 0.3f, 0.75f, 0.95f })
 			{
-				std::wstring const path = folder + L"\\wic-made.jpg";
+				std::wstring const path = jpegWicFolder + L"\\wic-made.jpg";
 
-				if (!EncodeJpeg(path, size[0], size[1], source.bgra, quality, subsampling))
+				if (!JpegWicEncode(path, size[0], size[1], source.bgra, quality, subsampling))
 				{
 					continue;
 				}
 
-				std::ifstream in(path, std::ios::binary);
-				std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				std::vector<uint8_t> bytes;
 
-				Compare("WIC-made JPEG " + std::to_string(size[0]) + "x" + std::to_string(size[1]) + " subsampling " + std::to_string(subsampling) + " q" + std::to_string((int)(quality * 100)), bytes);
+				if (!JpegWicReadBounded(path, 16u * 1024 * 1024, &bytes))
+				{
+					continue;
+				}
+
+				JpegWicCompare("WIC-made JPEG " + std::to_string(size[0]) + "x" + std::to_string(size[1]) + " subsampling " + std::to_string(subsampling) + " q" + std::to_string((int)(quality * 100)), bytes);
 				wicCount++;
 			}
 		}
 	}
 
-	// (3) the files a list names, when one is given (the machine's real JPEGs, read only)
+	// (3) the real files: every .jpg in the folder real-jpegs (a fixed name, in the folder the test runs in). A link to elsewhere is skipped; a file over 16 MiB is skipped; 20,000 files at most.
 	int listed = 0;
 
-	if (argc > 1)
 	{
-		std::ifstream list(argv[1]);
-		std::string line;
+		WIN32_FIND_DATAW found;
+		HANDLE const search = FindFirstFileW(L"real-jpegs\\*.jpg", &found);
 
-		while (std::getline(list, line))
+		if (search != INVALID_HANDLE_VALUE)
 		{
-			while (!line.empty() && (line.back() == '\r' || line.back() == '\n'))
+			do
 			{
-				line.pop_back();
-			}
+				if (listed >= 20000)
+				{
+					break;
+				}
 
-			if (line.empty() || line.size() > 400)
-			{
-				continue;
-			}
+				if ((found.dwFileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT)) != 0 || found.nFileSizeHigh != 0 || found.nFileSizeLow > 16u * 1024 * 1024)
+				{
+					continue;
+				}
 
-			std::ifstream in(line, std::ios::binary);
+				std::wstring const path = std::wstring(L"real-jpegs\\") + found.cFileName;
+				std::vector<uint8_t> bytes;
 
-			if (!in)
-			{
-				continue;
-			}
+				if (!JpegWicReadBounded(path, 16u * 1024 * 1024, &bytes))
+				{
+					continue;
+				}
 
-			std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+				JpegWicCompare("real file " + std::to_string(listed), bytes);
+				listed++;
+			} while (FindNextFileW(search, &found));
 
-			if (bytes.size() > 16 * 1024 * 1024 || bytes.size() < 4)
-			{
-				continue;
-			}
-
-			Compare("listed file " + line, bytes);
-			listed++;
+			FindClose(search);
 		}
 	}
 
@@ -370,9 +406,9 @@ int main(int argc, char **argv)
 
 	int totalOver = 0, totalWeRefuse = 0;
 
-	for (auto const &entry : rows)
+	for (auto const &entry : jpegWicRows)
 	{
-		Row const &r = entry.second;
+		JpegWicRow const &r = entry.second;
 
 		printf("  %-8s  %8d  %9d  %7d  %5d  %9d  %11d  %5d  %.4f%%\n", entry.first.c_str(), r.pictures, r.identical, r.within1, r.over1, r.weRefuse, r.theyRefuse, r.worst,
 			r.channelsTotal ? 100.0 * (double)r.channelsDiffer / (double)r.channelsTotal : 0.0);
@@ -380,14 +416,14 @@ int main(int argc, char **argv)
 		totalWeRefuse += r.weRefuse;
 	}
 
-	Check(ownCount > 20 && wicCount > 30, "(1) the pictures were made: " + std::to_string(ownCount) + " of ours, " + std::to_string(wicCount) + " by WIC's encoder, " + std::to_string(listed) + " listed files");
-	Check(totalOver == 0, "(2) no picture is more than 1 level a channel from WIC's (" + std::to_string(totalOver) + " are)");
-	Check(totalWeRefuse == 0, "(3) WIC takes no picture that we refuse (" + std::to_string(totalWeRefuse) + " were)");
+	JpegWicCheck(ownCount > 20 && wicCount > 30, "(1) the pictures were made: " + std::to_string(ownCount) + " of ours, " + std::to_string(wicCount) + " by WIC's encoder, " + std::to_string(listed) + " listed files");
+	JpegWicCheck(totalOver == 0, "(2) no picture is more than 1 level a channel from WIC's (" + std::to_string(totalOver) + " are)");
+	JpegWicCheck(totalWeRefuse == 0, "(3) WIC takes no picture that we refuse (" + std::to_string(totalWeRefuse) + " were)");
 
-	// the test's own folder goes
-	DeleteFileW((folder + L"\\p.jpg").c_str());
-	DeleteFileW((folder + L"\\wic-made.jpg").c_str());
-	RemoveDirectoryW(folder.c_str());
-	printf("%d checks, %d failed\n", checksRun, checksFailed);
-	return checksFailed == 0 ? 0 : 1;
+	// the test's own jpegWicFolder goes
+	DeleteFileW((jpegWicFolder + L"\\p.jpg").c_str());
+	DeleteFileW((jpegWicFolder + L"\\wic-made.jpg").c_str());
+	RemoveDirectoryW(jpegWicFolder.c_str());
+	printf("%d checks, %d failed\n", jpegWicChecksRun, jpegWicChecksFailed);
+	return jpegWicChecksFailed == 0 ? 0 : 1;
 }
