@@ -1,0 +1,431 @@
+// crash_report_linux_test.cpp: the test of the Linux editor's crash record (openinteng/platform/linux/stand-ins/crash_report_linux.h). Written 2026-12-20 for AVP_OpenInteng. It is a program of
+// its own and opens no window: CMakeLists.txt builds it with the editor, and "ctest --test-dir <build folder>" runs it.
+//
+// HOW IT WORKS. The program runs ITSELF once for each way of crashing ("child <case> <log file>"): the child installs the handler, opens the log, sets the build, the level and the screen,
+// and then crashes. The parent reads what the child did to its log file and how it ended. Nothing here can hurt the parent, and no crash is made in a test's own process.
+//
+// WHAT IT CHECKS, for each of: a write through a null pointer, a division by zero, abort(), an endless recursion (a stack overflow), and a null write on a second thread:
+//   - the child ended by the signal itself (the exit status is the signal's, not an exit code);
+//   - the log has "crash: code SIGxxx (n) at <place>, address 0x..", a "crash: on the stack:" line with places, the build line and the level and screen line;
+//   - a place is "<file name>+<HEX>" and the crash lines hold no "/" at all: the program's folder, the home folder and the path the level was given with are nowhere in them;
+//   - a POSITIVE CONTROL: the same crash with no handler installed leaves no "crash:" line, so a check that finds none can tell the difference.
+// And the hostile set-ups: the log's name is a link to another file, a pipe, a folder: no descriptor is opened, nothing is written through the link, and the child still dies by its signal.
+// And the chain: a handler that was set before ours still runs, after our lines.
+#include <errno.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "../../openinteng/platform/linux/stand-ins/crash_report_linux.h"
+
+static int checksRun = 0, checksFailed = 0;
+static std::string programName;   // this program's own file name, with no folder: the name a place in it carries
+
+static void Check(bool holds, std::string const &what)
+{
+	checksRun++;
+
+	if (holds)
+	{
+		printf("  ok %s\n", what.c_str());
+	}
+	else
+	{
+		checksFailed++;
+		printf("  FAILED %s\n", what.c_str());
+	}
+}
+
+// ---- the child -----------------------------------------------------------------------------------------------------------------------------------------------
+
+static volatile int zero = 0;
+static volatile char *volatile nothing = nullptr;
+
+static volatile int recursionStops = 0;   // never set: only there so the compiler cannot see the recursion has no end
+
+static int Recurse(int depth)
+{
+	volatile char pad[512];
+
+	pad[0] = (char)depth;
+
+	if (recursionStops)
+	{
+		return pad[0];
+	}
+
+	return Recurse(depth + 1) + pad[0];
+}
+
+static int markerFd = -1;
+
+static void EarlierHandler(int, siginfo_t *, void *)
+{
+	if (markerFd >= 0)
+	{
+		ssize_t const wrote = write(markerFd, "earlier handler ran\n", 20);
+
+		(void)wrote;
+	}
+
+	_exit(77);
+}
+
+static int Child(std::string const &which, char const *logPath)
+{
+	alarm(20);   // a child that hangs is ended by SIGALRM, never left behind
+
+	bool const handlerOn = which.compare(0, 6, "plain-") != 0;
+
+	if (which == "chain")
+	{
+		struct sigaction earlier;
+
+		memset(&earlier, 0, sizeof(earlier));
+		earlier.sa_sigaction = EarlierHandler;
+		earlier.sa_flags = SA_SIGINFO;
+		sigemptyset(&earlier.sa_mask);
+		sigaction(SIGSEGV, &earlier, nullptr);
+		markerFd = open((std::string(logPath) + ".marker").c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600);
+	}
+
+	if (handlerOn)
+	{
+		host::CrashReport_Install();
+
+		char const *why = "";
+
+		host::CrashReport_SetLog(logPath, &why);
+		host::CrashReport_SetBuild("abc1234 test build");
+		host::CrashReport_SetOpen("/home/someone/secret-folder/demo.rif", "Object Placement");
+	}
+
+	std::string what = which;
+
+	if (what.compare(0, 6, "plain-") == 0)
+	{
+		what = what.substr(6);
+	}
+
+	if (what == "null" || what == "chain" || what == "link" || what == "pipe" || what == "folder")
+	{
+		*nothing = 1;
+	}
+	else if (what == "fpe")
+	{
+		return 100 / zero;
+	}
+	else if (what == "abort")
+	{
+		abort();
+	}
+	else if (what == "overflow")
+	{
+		return Recurse(0);
+	}
+	else if (what == "thread")
+	{
+		std::thread crasher([]() { *nothing = 1; });
+
+		crasher.join();
+	}
+
+	return 0;
+}
+
+// ---- the parent ----------------------------------------------------------------------------------------------------------------------------------------------
+
+static std::string ReadWhole(std::string const &path)
+{
+	std::string text;
+	FILE *file = fopen(path.c_str(), "rb");
+
+	if (!file)
+	{
+		return text;
+	}
+
+	char buffer[4096];
+	size_t got;
+
+	while ((got = fread(buffer, 1, sizeof(buffer), file)) > 0)
+	{
+		text.append(buffer, got);
+	}
+
+	fclose(file);
+	return text;
+}
+
+// The child's end: its signal (above 0), or minus its exit code
+static int RunChild(char const *self, std::string const &which, std::string const &log)
+{
+	pid_t const pid = fork();
+
+	if (pid == 0)
+	{
+		int const quiet = open("/dev/null", O_WRONLY);
+
+		if (quiet >= 0)
+		{
+			dup2(quiet, 2);   // the child's own copy of the record on the error output is not needed here
+		}
+
+		execl(self, self, "child", which.c_str(), log.c_str(), (char *)nullptr);
+		_exit(126);
+	}
+
+	int status = 0;
+
+	waitpid(pid, &status, 0);
+	return WIFSIGNALED(status) ? WTERMSIG(status) : -WEXITSTATUS(status);
+}
+
+static std::vector<std::string> Words(std::string const &line)
+{
+	std::vector<std::string> words;
+	size_t at = 0;
+
+	while (at < line.size())
+	{
+		size_t const space = line.find(' ', at);
+		size_t const end = space == std::string::npos ? line.size() : space;
+
+		if (end > at)
+		{
+			words.push_back(line.substr(at, end - at));
+		}
+
+		at = end + 1;
+	}
+
+	return words;
+}
+
+static std::string LineStarting(std::string const &text, std::string const &start)
+{
+	size_t at = 0;
+
+	while (at < text.size())
+	{
+		size_t const end = text.find('\n', at);
+		std::string const line = text.substr(at, end == std::string::npos ? std::string::npos : end - at);
+
+		if (line.compare(0, start.size(), start) == 0)
+		{
+			return line;
+		}
+
+		if (end == std::string::npos)
+		{
+			break;
+		}
+
+		at = end + 1;
+	}
+
+	return std::string();
+}
+
+// "name+HEX": a name with no '/' and no '+', a '+', then capital hex digits
+static bool IsAPlace(std::string const &word)
+{
+	size_t const plus = word.rfind('+');
+
+	if (plus == std::string::npos || plus == 0 || plus + 1 >= word.size() || word.find('/') != std::string::npos)
+	{
+		return false;
+	}
+
+	for (size_t i = plus + 1; i < word.size(); i++)
+	{
+		if (!((word[i] >= '0' && word[i] <= '9') || (word[i] >= 'A' && word[i] <= 'F')))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+static void OneCrash(char const *self, std::string const &folder, char const *which, int signalWanted, char const *signalName)
+{
+	std::string const log = folder + "/avp_log_" + which + ".txt";
+	std::string const label = std::string(which) + ": ";
+
+	{
+		FILE *made = fopen(log.c_str(), "wb");   // the game makes its log at start, before anything can crash: the record is appended to it
+
+		if (made)
+		{
+			fputs("log: the run starts\n", made);
+			fclose(made);
+		}
+	}
+
+	int const ended = RunChild(self, which, log);
+	std::string const text = ReadWhole(log);
+	std::string const first = LineStarting(text, "crash: code ");
+	std::string const stack = LineStarting(text, "crash: on the stack:");
+
+	Check(ended == signalWanted, label + "the child ended by the signal itself (" + signalName + "), not by an exit code: " + std::to_string(ended));
+	Check(text.compare(0, 20, "log: the run starts\n") == 0, label + "what the log held before is still there, first");
+	Check(first.compare(0, strlen("crash: code ") + strlen(signalName) + 2, std::string("crash: code ") + signalName + " (") == 0, label + "the first line names the signal: " + first);
+	Check(first.find(" at ") != std::string::npos && first.find(", address 0x") != std::string::npos, label + "and says where, and the address the signal named");
+
+	std::vector<std::string> const places = Words(stack.substr(stack.empty() ? 0 : strlen("crash: on the stack:")));
+	bool allPlaces = !places.empty();
+	bool mine = false;
+
+	for (std::string const &place : places)
+	{
+		// an address in no file is "? 0x<address>" (the 32-bit system call page is one): two words, the second all hex
+		allPlaces = allPlaces && (IsAPlace(place) || place == "?" || place.compare(0, 2, "0x") == 0);
+		mine = mine || place.compare(0, programName.size() + 1, programName + "+") == 0;
+	}
+
+	Check(places.size() >= 2 && allPlaces, label + "the stack line holds at least two places, each a file name and a hex distance: " + std::to_string(places.size()) + " places");
+	Check(mine, label + "one of them is in this program (its name, no folder)");
+	Check(text.find("abc1234 test build") != std::string::npos && LineStarting(text, "crash: build ") == "crash: build abc1234 test build", label + "the build line");
+	Check(LineStarting(text, "crash: open level ") == "crash: open level demo.rif, screen Object Placement", label + "the level's name is cut to its name (no folder), and the screen: " + LineStarting(text, "crash: open level "));
+
+	// no private words: only the crash lines are looked at (the line before them is the test's own, with no path)
+	size_t const crashAt = text.find("crash: code ");
+	std::string const crashLines = crashAt == std::string::npos ? std::string() : text.substr(crashAt);
+
+	Check(!crashLines.empty() && crashLines.find('/') == std::string::npos && crashLines.find("someone") == std::string::npos && crashLines.find("secret-folder") == std::string::npos
+		&& crashLines.find(folder) == std::string::npos, label + "no '/', no folder, no home and no user word anywhere in the crash lines");
+}
+
+int main(int argc, char **argv)
+{
+	if (argc == 4 && strcmp(argv[1], "child") == 0)
+	{
+		return Child(argv[2], argv[3]);
+	}
+
+	char self[4096];
+	ssize_t const length = readlink("/proc/self/exe", self, sizeof(self) - 1);
+
+	if (length <= 0)
+	{
+		printf("  FAILED the program's own path could not be read\n");
+		return 1;
+	}
+
+	self[length] = '\0';
+	programName = strrchr(self, '/') ? strrchr(self, '/') + 1 : self;
+
+	char folderTemplate[] = "/tmp/oi-crash-test-XXXXXX";
+	char *const made = mkdtemp(folderTemplate);
+
+	if (!made)
+	{
+		printf("  FAILED a folder for the test could not be made\n");
+		return 1;
+	}
+
+	std::string const folder = made;
+
+	puts("A crash leaves its record:");
+	OneCrash(self, folder, "null", SIGSEGV, "SIGSEGV");
+	OneCrash(self, folder, "fpe", SIGFPE, "SIGFPE");
+	OneCrash(self, folder, "abort", SIGABRT, "SIGABRT");
+	OneCrash(self, folder, "overflow", SIGSEGV, "SIGSEGV");
+	OneCrash(self, folder, "thread", SIGSEGV, "SIGSEGV");
+
+	puts("The positive control (no handler set: no crash line):");
+	{
+		std::string const log = folder + "/avp_log_plain-null.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "plain-null", log);
+
+		Check(ended == SIGSEGV && ReadWhole(log).find("crash:") == std::string::npos, "with no handler the child still dies by SIGSEGV and the log has no crash line");
+	}
+
+	puts("The hostile set-ups for the log's name:");
+	{
+		std::string const target = folder + "/target.txt";
+		std::string const linked = folder + "/avp_log_link.txt";
+		FILE *file = fopen(target.c_str(), "wb");
+
+		if (file)
+		{
+			fclose(file);
+		}
+
+		Check(symlink(target.c_str(), linked.c_str()) == 0, "the test made its link");
+
+		int const ended = RunChild(self, "link", linked);
+
+		Check(ended == SIGSEGV, "a log that is a link: the child still dies by its signal");
+		Check(ReadWhole(target).empty(), "and nothing was written through the link to the file it points at");
+
+		std::string const pipe = folder + "/avp_log_pipe.txt";
+
+		Check(mkfifo(pipe.c_str(), 0600) == 0, "the test made its pipe");
+
+		int const reader = open(pipe.c_str(), O_RDONLY | O_NONBLOCK);
+		int const endedPipe = RunChild(self, "pipe", pipe);
+		char buffer[64];
+		ssize_t const got = reader >= 0 ? read(reader, buffer, sizeof(buffer)) : -1;
+
+		Check(endedPipe == SIGSEGV, "a log that is a pipe: the child still dies by its signal, and does not hang on it");
+		Check(got <= 0, "and nothing was written into the pipe");
+
+		if (reader >= 0)
+		{
+			close(reader);
+		}
+
+		std::string const directory = folder + "/avp_log_folder.txt";
+
+		Check(mkdir(directory.c_str(), 0700) == 0, "the test made its folder");
+
+		int const endedFolder = RunChild(self, "folder", directory);
+
+		Check(endedFolder == SIGSEGV, "a log that is a folder: the child still dies by its signal");
+	}
+
+	puts("The handler that was there before ours still runs:");
+	{
+		std::string const log = folder + "/avp_log_chain.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "chain", log);
+
+		Check(ended == -77, "the earlier handler ran (its exit code 77): " + std::to_string(ended));
+		Check(ReadWhole(log + ".marker") == "earlier handler ran\n", "it left its mark");
+		Check(ReadWhole(log).find("crash: code SIGSEGV") != std::string::npos, "and our lines were written before it ran");
+	}
+
+	std::string const clean = std::string("rm -rf ") + folder;
+	int const cleaned = system(clean.c_str());
+
+	(void)cleaned;
+	printf("%s (%d checks, %d failed)\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed", checksRun, checksFailed);
+	return checksFailed ? 1 : 0;
+}

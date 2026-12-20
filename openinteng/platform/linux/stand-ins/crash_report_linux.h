@@ -1,0 +1,41 @@
+// crash_report_linux.h: what the Linux editor leaves behind when it dies on a signal. Written 2026-12-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// "AVP_OpenInteng's own code".
+//
+// WHY. On Windows the game's crash filter writes "crash: code ... at ..." and the places on the stack into the run's log (avpx logString.cpp, log_files.h). On Linux nothing did: a segfault
+// ended the program with the shell's "Segmentation fault" and the log had nothing. This is the Linux twin: when the editor gets SIGSEGV, SIGBUS, SIGFPE, SIGILL or SIGABRT it writes the
+// same kind of lines (the line format is in AvP-docs/tools/apone/crash-record-format-20261220.md), then lets the signal do what it would have done, so the exit status is the signal's.
+//
+// WHAT THE HANDLER MAY DO. It runs in the middle of a program that has just gone wrong, so it uses only the calls POSIX allows in a signal handler (write, open, read, close, raise,
+// sigaction, getpid): no malloc, no printf, no std::string, no lock. Everything it needs is set aside at start, in static memory: the text it builds, the copy of /proc/self/maps it
+// reads, an alternate stack (so a stack overflow is still reported), and the second descriptor of the log, opened BEFORE any crash. The one library call it makes that is not on POSIX's
+// list is glibc's backtrace(); it is called once at start so that its library is loaded and it asks for no memory when it matters.
+//
+// NO PRIVATE WORDS. A place is a file name and a distance into it, never a folder (the folder holds the user's name). The level and the screen are names with no path.
+//
+// THE LEVEL ON DISK IS NOT TOUCHED: the handler saves nothing, deletes nothing and renames nothing.
+#ifndef OPENINTENG_CRASH_REPORT_LINUX_H
+#define OPENINTENG_CRASH_REPORT_LINUX_H
+
+namespace host
+{
+	// Sets the handlers for SIGSEGV, SIGBUS, SIGFPE, SIGILL and SIGABRT, once (a second call does nothing), and the alternate stack of the calling thread. Each handler that was there
+	// before is kept and called after ours has written its lines.
+	void CrashReport_Install();
+
+	// Opens the descriptor the lines go to: path, with O_WRONLY | O_APPEND | O_NOFOLLOW, and only when it is a plain file. Gives back true when the descriptor is open. On false the
+	// reason is in *why (a short plain sentence, static text): the crash lines then go to the error output only.
+	bool CrashReport_SetLog(char const *path, char const **why);
+
+	// The build's words (its commit) for the record's third line, and the open level's name and the screen's name for the fourth. Only names: a path is cut to the part after its
+	// last '/'. Each is kept in a fixed place, written whole into the spare copy before the handler is told to read it, so a crash in the middle of an update still reads a whole text.
+	void CrashReport_SetBuild(char const *words);
+	void CrashReport_SetOpen(char const *level, char const *screen);
+
+#ifdef OI_CRASH_TEST
+	// TEST BUILDS ONLY (CMake -DOI_CRASH_TEST=ON; a release build does not have it): crashes the program on purpose, kind 0 a write through a null pointer, 1 abort(), 2 a division by zero, 3 an endless
+	// recursion, 4 a null write on a second thread. It does not come back.
+	void CrashReport_CrashNow(int kind);
+#endif
+}
+
+#endif

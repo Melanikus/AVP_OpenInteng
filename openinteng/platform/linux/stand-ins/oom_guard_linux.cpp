@@ -8,20 +8,34 @@
 
 #include <string>
 
-#include "oom_guard.h"
+#include "crash_report_linux.h"
 #include "level_file.h"
+#include "logstring.h"
+#include "oom_guard.h"
 
 namespace host
 {
 	static int refusableDepth = 0;
 	static bool nobodyAtTheScreen = false;
 
+	// The crash record (crash_report_linux.h): the handlers are set here, first thing, as the Windows guard is, and the log's second descriptor is opened as soon as the log has its name (OomGuard_LogTo).
 	void OomGuard_Start()
 	{
+		CrashReport_Install();
+
+#ifdef OI_BUILD_COMMIT
+		CrashReport_SetBuild(OI_BUILD_COMMIT);   // the commit CMake read when it was configured
+#endif
 	}
 
-	void OomGuard_LogTo(std::string const &)
+	void OomGuard_LogTo(std::string const &path)
 	{
+		char const *why = "";
+
+		if (!CrashReport_SetLog(path.c_str(), &why))
+		{
+			LogString(std::string("crash record: ") + why);   // one plain line, so a missing record is explained
+		}
 	}
 
 	void OomGuard_NobodyWatching(bool nobody)
