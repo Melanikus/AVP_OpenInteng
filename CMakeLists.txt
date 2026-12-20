@@ -196,6 +196,14 @@ if(OI_PNGFILM_STANDIN)
 	target_compile_definitions(oi_own PRIVATE OI_PNGFILM_STANDIN)
 endif()
 
+# THE GAME'S OWN FILMS (added 2026-12-20): the Linux video import reads the films the game ships, .smk (Smacker) and .bik (Bink), through the game's libsmackerdec and libbinkdec (vendored source, built and
+# scanned with the game; the program links them already), in stand-ins/video_decode_gamefilms.cpp, gamefilm_smk.cpp and gamefilm_bik.cpp. ON for a program, and left out of the PNG-film test build
+# (which has a decoder of its own: exactly one decoder is built).
+option(OI_GAMEFILMS_DECODER "the Linux video import reads the game's own .smk and .bik films" ON)
+if(OI_GAMEFILMS_DECODER AND NOT OI_PNGFILM_STANDIN)
+	target_compile_definitions(oi_own PRIVATE OI_GAMEFILMS_DECODER)
+endif()
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
@@ -376,6 +384,43 @@ oi_apply_settings(video_none_decoder_test)
 target_link_libraries(video_none_decoder_test PRIVATE pthread)
 target_link_options(video_none_decoder_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_none_decoder_test COMMAND video_none_decoder_test)
+
+# video_gamefilms_test (added 2026-12-20): the game's own films' decoder (stand-ins/video_decode_gamefilms.cpp, gamefilm_smk.cpp, gamefilm_bik.cpp) over a film the editor's own Smacker encoder makes, then the whole
+# import path, the name against the bytes, and the hostile films (every number a film can lie with, films cut at every length, films with bytes changed, garbage that begins as a Bink). It opens no window.
+add_executable(video_gamefilms_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_gamefilms_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_gamefilms_test)
+target_compile_definitions(video_gamefilms_test PRIVATE OI_GAMEFILMS_DECODER SMK_ENCODER_BUILT_IN)
+target_link_libraries(video_gamefilms_test PRIVATE smackerenc smackerdec binkdec pthread)
+target_link_options(video_gamefilms_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_gamefilms_test COMMAND video_gamefilms_test)
+# video_gamefilms_proof: a TOOL, not a test (not in ctest): one of the game's own films given by its path, imported through the same path, its sums and (with a second name) the message film written
+add_executable(video_gamefilms_proof
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_gamefilms_proof.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_gamefilms_proof)
+target_compile_definitions(video_gamefilms_proof PRIVATE OI_GAMEFILMS_DECODER SMK_ENCODER_BUILT_IN)
+target_link_libraries(video_gamefilms_proof PRIVATE smackerenc smackerdec binkdec pthread)
+target_link_options(video_gamefilms_proof PRIVATE ${OI_WORD_FLAG})
 
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
