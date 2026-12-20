@@ -15,6 +15,7 @@
 #include <errno.h>
 #include <execinfo.h>
 #include <fcntl.h>
+#include <poll.h>
 #include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -62,6 +63,8 @@ namespace host
 		size_t mapsUsed = 0;
 		size_t mapsLimit = kMapsSize;       // the most letters of the maps text kept (a test build can make it smaller)
 		bool mapsCut = false;               // the text was longer than that: some places may then read "? 0x.."
+		volatile int flusherWake = -1;      // CrashReport_SetFlusher: the log's thread is woken through this one,
+		volatile int flusherAnswer = -1;    // and answers through this one
 		int mapsDescriptor = -1;            // /proc/self/maps, opened at start and read again from its beginning at a crash: a program that has run out of descriptors can still read it
 		alignas(16) char alternateStack[kAltStackSize];
 		volatile int logDescriptor = -1;
@@ -368,6 +371,30 @@ namespace host
 			alarm(kHandlerSeconds);   // a hang in here ends the program by SIGALRM (see the top)
 			recordUsed = 0;
 			LoadMaps();
+
+			// the log's own waiting lines first, by the log's thread (it may take the locks, the handler may not): one byte wakes it, and it answers with one byte, or not at all (300 ms at the most:
+			// its own wait for a lock is 200)
+			if (flusherWake >= 0 && flusherAnswer >= 0)
+			{
+				ssize_t const woke = write(flusherWake, "x", 1);
+
+				if (woke == 1)
+				{
+					struct pollfd answer;
+
+					answer.fd = flusherAnswer;
+					answer.events = POLLIN;
+					answer.revents = 0;
+
+					if (poll(&answer, 1, 300) > 0)
+					{
+						char byte;
+						ssize_t const got = read(flusherAnswer, &byte, 1);
+
+						(void)got;
+					}
+				}
+			}
 
 			uintptr_t counter = 0;
 
@@ -681,6 +708,12 @@ namespace host
 
 		threadStack.memory = memory;
 		threadStack.size = kAltStackSize;
+	}
+
+	void CrashReport_SetFlusher(int wakeDescriptor, int answerDescriptor)
+	{
+		flusherAnswer = answerDescriptor;   // the answer first: the handler reads the wake one to know there is a thread
+		flusherWake = wakeDescriptor;
 	}
 
 	void CrashReport_SetBuild(char const *words)

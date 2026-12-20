@@ -27,6 +27,11 @@ namespace host
 	// reason is in *why (a short plain sentence, static text): the crash lines then go to the error output only.
 	bool CrashReport_SetLog(char const *path, char const **why);
 
+	// The log's own lines that are still waiting in memory (the lines just before a crash) are written by a thread of the game's log, which the handler cannot do itself (it may take no
+	// lock). That thread waits on a pipe: the handler writes one byte to wakeDescriptor, then waits up to 300 milliseconds for one byte on answerDescriptor, and only then writes its own
+	// lines, so the log's lines come before the crash lines. Both descriptors are kept open for good. With none set (or a thread that never answers) the handler goes on alone.
+	void CrashReport_SetFlusher(int wakeDescriptor, int answerDescriptor);
+
 	// The build's words (its commit) for the record's third line, and the open level's name and the screen's name for the fourth. Only names: a path is cut to the part after its
 	// last '/'. Each is kept in a fixed place, written whole into the spare copy before the handler is told to read it, so a crash in the middle of an update still reads a whole text.
 	void CrashReport_SetBuild(char const *words);

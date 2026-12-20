@@ -70,6 +70,30 @@ static int Recurse(int depth)
 
 static int markerFd = -1;
 
+// A stand-in for the game's log thread: on a byte it writes one line into the log (the line that was "still waiting") and answers. mute: it never answers.
+static void FlusherThread(int wakeRead, int answerWrite, std::string log, bool mute)
+{
+	char byte;
+
+	while (read(wakeRead, &byte, 1) == 1)
+	{
+		FILE *file = fopen(log.c_str(), "ab");
+
+		if (file)
+		{
+			fputs("log: the line that was still waiting\n", file);
+			fclose(file);
+		}
+
+		if (!mute)
+		{
+			ssize_t const wrote = write(answerWrite, "k", 1);
+
+			(void)wrote;
+		}
+	}
+}
+
 static void EarlierHandlerThatCrashes(int, siginfo_t *, void *)
 {
 	*nothing = 1;   // a second crash, inside the call our handler makes to the one that was set before it
@@ -149,6 +173,19 @@ static int Child(char const *word)
 		host::CrashReport_SetBuild("abc1234 test build");
 		host::CrashReport_SetOpen("/home/someone/secret-folder/demo.rif", "Object Placement");
 
+		if (which == "flusher" || which == "flusher-mute")
+		{
+			int wake[2], answer[2];
+
+			if (pipe(wake) == 0 && pipe(answer) == 0)
+			{
+				fcntl(wake[1], F_SETFL, O_NONBLOCK);
+				fcntl(answer[0], F_SETFL, O_NONBLOCK);
+				std::thread(FlusherThread, wake[0], answer[1], std::string(logPath), which == "flusher-mute").detach();
+				host::CrashReport_SetFlusher(wake[1], answer[0]);
+			}
+		}
+
 		if (which == "mapscut")
 		{
 			host::CrashReport_ShortMapsForTest(2048);   // the program's mappings are longer than this
@@ -167,7 +204,7 @@ static int Child(char const *word)
 		what = what.substr(6);
 	}
 
-	if (what == "null" || what == "inhandler" || what == "mapscut" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder" || what == "hard")
+	if (what == "null" || what == "inhandler" || what == "flusher" || what == "flusher-mute" || what == "mapscut" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder" || what == "hard")
 	{
 		*nothing = 1;
 	}
@@ -496,6 +533,46 @@ int main(int argc, char **argv)
 		std::string const text = ReadWhole(log);
 
 		Check(ended == SIGSEGV && text.find("crash: places may be wrong: the list of mappings was cut\n") != std::string::npos, "a cut list of mappings is said in the record, on a line of its own");
+	}
+
+	puts("The log's waiting lines come out before the crash lines (a thread of the log is woken by the handler):");
+	{
+		for (int mute = 0; mute < 2; mute++)
+		{
+			std::string const name = mute ? "flusher-mute" : "flusher";
+			std::string const log = folder + "/avp_log_" + name + ".txt";
+			FILE *file = fopen(log.c_str(), "wb");
+
+			if (file)
+			{
+				fputs("log: the run starts\n", file);
+				fclose(file);
+			}
+
+			timespec started, finished;
+
+			clock_gettime(CLOCK_MONOTONIC, &started);
+
+			int const ended = RunChild(self, name, log);
+
+			clock_gettime(CLOCK_MONOTONIC, &finished);
+
+			std::string const text = ReadWhole(log);
+			size_t const waitingAt = text.find("log: the line that was still waiting\n");
+			size_t const crashAt = text.find("crash: code ");
+			double const seconds = (double)(finished.tv_sec - started.tv_sec) + (double)(finished.tv_nsec - started.tv_nsec) / 1e9;
+
+			Check(ended == SIGSEGV && crashAt != std::string::npos, name + ": the child ends by its signal and the record is there");
+
+			if (!mute)
+			{
+				Check(waitingAt != std::string::npos && waitingAt < crashAt, name + ": the line that was still waiting is in the log, BEFORE the crash lines");
+			}
+			else
+			{
+				Check(seconds < 2.5, name + ": a thread that never answers delays the record by well under the alarm: " + std::to_string(seconds) + " s in all");
+			}
+		}
 	}
 
 	puts("A crash inside OUR handler (a test hook, right after the first line):");
