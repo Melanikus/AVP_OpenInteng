@@ -27,6 +27,12 @@
 
 namespace host
 {
+	// THE MEMORY CAP, measured by tests/host_image_decode_test.cpp section 10 (every new and delete of the program counted while the worst pictures of each kind decode): besides the file's own bytes,
+	// a decode holds at most the file's size again (a PNG's compressed data, while it inflates) plus kImageDecodeMostBytesPerPixel bytes for each pixel of the picture: the rows inflated (8 bytes a pixel
+	// at most: 16-bit colour and alpha) and the pixels made (4), the compressed data given back before the pixels are made. A BMP holds the pixels only (4). The caller holds the file to at most
+	// kImageImportMostBytes and the picture to kImageImportMostPixels, so the biggest decode is 16 MiB + 12 x 16 Mi = about 210 MB.
+	uint32_t const kImageDecodeMostBytesPerPixel = 12;
+
 	enum class ImageDecodeResult
 	{
 		Done,

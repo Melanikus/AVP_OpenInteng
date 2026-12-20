@@ -829,6 +829,17 @@ namespace host
 		PngColours colours;
 		std::vector<uint8_t> compressed;
 		size_t at = 8;
+
+		// the compressed data is at most the file's own size, so one place for it is made at once and the vector never doubles (a doubling would hold the old and the new together)
+		try
+		{
+			compressed.reserve(size);
+		}
+		catch (std::bad_alloc const &)
+		{
+			return Refuse(ImageDecodeResult::NoMemory, "there is not the memory for the picture", why);
+		}
+
 		bool sawHeader = false, sawData = false, dataEnded = false, sawEnd = false, sawPalette = false, sawKey = false;
 
 		while (at < size && !sawEnd)
@@ -1021,6 +1032,9 @@ namespace host
 		{
 			return Refuse(ImageDecodeResult::BadPicture, "the picture's data does not match its check number", why);
 		}
+
+		// the compressed data is done with: its memory goes before the pixels are made, so the rows and the pixels are held together, never the compressed data as well
+		std::vector<uint8_t>().swap(compressed);
 
 		// 4. THE PIXELS
 		if (!MakePixels(out, h.width, h.height))
