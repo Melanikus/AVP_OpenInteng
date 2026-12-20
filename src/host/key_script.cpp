@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "editor_keys.h"
+#include "shot_read.h"   // ShotRead_Numbers: camera:'s numbers are read as -at's are
 
 namespace host
 {
@@ -199,6 +200,40 @@ namespace host
 				}
 
 				step->frames = kKeyScriptOrbitFrames;
+				return true;
+			}
+
+			if (word.compare(0, 7, "camera:") == 0)
+			{
+				// camera:X:Y:Z:TURN:LOOK: exactly five numbers, read by -at's own reader, so a script's camera has the bounds the command line's has
+				std::vector<std::string> const parts = Parts(word.substr(7));
+
+				if (parts.size() != 5)
+				{
+					*why = "camera takes five numbers: camera:X:Y:Z:TURN:LOOK";
+					return false;
+				}
+
+				char const *const numbers[5] = { parts[0].c_str(), parts[1].c_str(), parts[2].c_str(), parts[3].c_str(), parts[4].c_str() };
+				ShotPlace place;
+				std::string numbersWhy;
+
+				if (!ShotRead_Numbers(numbers, &place, &numbersWhy))
+				{
+					*why = "camera:X:Y:Z:TURN:LOOK takes the numbers -at takes (" + numbersWhy + ")";
+					return false;
+				}
+
+				step->kind = KeyStepKind::Camera;
+
+				for (int k = 0; k < 3; k++)
+				{
+					step->place[k] = (int)place.pos[k];
+				}
+
+				step->turn = (int)place.turn;
+				step->look = (int)place.look;
+				step->frames = 1;
 				return true;
 			}
 

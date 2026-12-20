@@ -506,6 +506,7 @@ static size_t keyStepAt = 0;     // the step being played
 static int keyStepFrame = 0;     // that step's frames played so far
 static int keyShotsTaken = 0;    // shot-01.png, shot-02.png, ...
 static int keyShotAsked = 0;     // a shot asked for: its number; the next frame drawn is saved as it
+static size_t keyCameraPending = 0;   // a camera: step played last frame (its number, from 1; 0 for none): the camera is put at the start of this frame's script
 static long keyScriptEnd = 0;    // the frame the script ends by (0 until it starts)
 static long keyScriptDoneAt = 0; // the frame the script ended at (0 until then): the run ends two frames later
 static long keyPictureAsked = 0; // the run's own -picture frames, before the script made it longer
@@ -1002,11 +1003,49 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	KeyScriptMenuStop("no item \"" + want + "\" in \"" + parts[0] + "\"; the items shown are: " + rows);
 }
 
+// camera:X:Y:Z:TURN:LOOK (step `number`, from 1): the camera put there, as a scenario's "camera" and "camera-look" lines put it (kHarnessCamera), and the
+// same "camera:" line said. The numbers were bounded when the script was read (key_script.h). It is called at the start of the frame AFTER the step's
+// own (keyCameraPending), as a key pressed in a step is read at the next frame's pump: the frame drawn in the step's own frame (a shot asked just before
+// it) still shows the camera as it was.
+static void PlayTheCamera(host::KeyStep const &step, size_t number)
+{
+	if (!theCamera)
+	{
+		printf("AVP_OpenInteng: keys: step %zu: camera: refused: no level is open, so there is no camera to put\n", number);
+		fflush(stdout);
+		return;
+	}
+
+	// on Sky Map the orbit camera would put its own eye back the next frame: it stands aside while the script holds the camera, as for a scenario's
+	if (host::SkyMapScreen_Is(barScreen))
+	{
+		host::StarProof_HarnessCameraHold();
+	}
+
+	theCamera->x = step.place[0];
+	theCamera->y = step.place[1];
+	theCamera->z = step.place[2];
+	theCamera->turn = step.turn;
+	theCamera->look = step.look;
+	theCamera->roll = 0;   // the five numbers name a camera with no roll (as -at's): a roll left by the steps before (an orbit's stop, a roll key) is taken off
+	FlyCamera_Hold(theCamera);
+	printf("AVP_OpenInteng: camera: %d %d %d %d look %d roll %d\n", theCamera->x, theCamera->y, theCamera->z, theCamera->turn, theCamera->look, theCamera->roll);
+	fflush(stdout);
+}
+
 // One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
 // key's), and a step that has had its frames moves on to the next. A shot asks for the next frame drawn and takes this frame for itself:
 // nothing else is pressed in it, so the next frame (the one saved) shows what the steps before the shot did, and none of what comes after.
 static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 {
+	// a camera: step played last frame is put now, before this frame is drawn (PlayTheCamera says why)
+	if (keyCameraPending > 0 && keyCameraPending <= keySteps.size())
+	{
+		PlayTheCamera(keySteps[keyCameraPending - 1], keyCameraPending);
+	}
+
+	keyCameraPending = 0;
+
 	while (keyStepAt < keySteps.size())
 	{
 		host::KeyStep const &step = keySteps[keyStepAt];
@@ -1117,6 +1156,9 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 			}
 			case host::KeyStepKind::Menu:
 				PlayTheMenu(step, keyStepFrame);
+				break;
+			case host::KeyStepKind::Camera:
+				keyCameraPending = keyStepAt + 1;   // put at the start of the next frame's script
 				break;
 			default:   // Wait: nothing pressed
 				break;

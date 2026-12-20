@@ -42,9 +42,19 @@ namespace
 		int turnStep;   // how far a turn key turns it in a frame; a negative one turns the other way, to prove the orbit learns the way
 	};
 
+	// The look the camera really faces, down positive: its look, and at a turn near a quarter (1024 or 3072) its roll too, which turns about the same axis
+	// there. The editor's own sum, as measured: Waypoint's stop 7 (2026-12-19) stood at turn 3072, look 0, roll 3549 and faced 547 down, the drop to the
+	// waypoint's centre (2972 mm) over its distance across (2661 mm)
+	double FacingLook(Camera const &c)
+	{
+		double const t = c.turn * 2.0 * kPi / 4096.0, l = c.look * 2.0 * kPi / 4096.0, r = c.roll * 2.0 * kPi / 4096.0;
+
+		return asin(fmax(-1.0, fmin(1.0, sin(l) * cos(r) + cos(l) * sin(t) * sin(r))));
+	}
+
 	void Axes(Camera const &c, int32_t forward[3], int32_t right[3], int32_t down[3])
 	{
-		double const a = c.turn * 2.0 * kPi / 4096.0, l = c.look * 2.0 * kPi / 4096.0;
+		double const a = c.turn * 2.0 * kPi / 4096.0, l = FacingLook(c);
 		double const f[3] = { -sin(a) * cos(l), sin(l), cos(a) * cos(l) };
 		double const r[3] = { cos(a), 0.0, sin(a) };
 		double const d[3] = { sin(a) * sin(l), cos(l), -cos(a) * sin(l) };
@@ -100,10 +110,15 @@ namespace
 		int const l = (Held(d, KeyOrbitKey::LookDown) ? times : 0) - (Held(d, KeyOrbitKey::LookUp) ? times : 0);
 		int const r = (Held(d, KeyOrbitKey::RollLeft) ? times : 0) - (Held(d, KeyOrbitKey::RollRight) ? times : 0);
 
-		c->turn = ((c->turn + t * c->turnStep) % 4096 + 4096) % 4096;
-		c->look += l * 16;
+		// at a turn of exactly a quarter the editor's numbers put a look key's turn in the roll (LevelView_AnglesOfMatrix: the look and the roll turn about the
+		// same axis there), while the view looks down or up all the same (FacingLook)
+		bool const quarter = c->turn % 2048 == 1024;
+
+		c->look += quarter ? 0 : l * 16;
 		c->look = c->look > 1024 ? 1024 : (c->look < -1024 ? -1024 : c->look);
-		c->roll += r * 16;
+		c->roll += r * 16 + (quarter ? l * 16 * (c->turn == 1024 ? 1 : -1) : 0);
+		c->roll = (c->roll % 4096 + 4096) % 4096;
+		c->turn = ((c->turn + t * c->turnStep) % 4096 + 4096) % 4096;
 
 		if (Held(d, KeyOrbitKey::Level))   // the keypad's *: level, no roll, the heading kept
 		{
@@ -135,6 +150,7 @@ namespace
 		bool fastShot = false;        // a shot asked in a fast frame (never: a shot's frame is a -keys frame on every build)
 		std::vector<double> rounds;   // each shot's degrees round the centre, as the camera stands
 		std::vector<std::string> said;
+		std::vector<int> saidAt;      // the frame each line was said at
 	};
 
 	Run Drive(Camera camera, int32_t const mins[3], int32_t const maxs[3])
@@ -165,6 +181,7 @@ namespace
 			if (!d.said.empty())
 			{
 				run.said.push_back(d.said);
+				run.saidAt.push_back(run.frames);
 			}
 
 			if (d.shot)
@@ -267,6 +284,32 @@ int main()
 
 	Check(aboveRun.done && aboveRun.shots == 8 && aboveRun.worstAcross <= 1 && GoesRound(aboveRun.rounds, 45.0), "from straight above it goes round the same (" +
 		std::to_string(aboveRun.frames) + " frames)");
+
+	// a stop at a turn of exactly a quarter: there the look keys move the editor's roll, not its look, and the view looks down all the same. The pitch reads the
+	// way the camera faces, so it gets there as at any other stop (it read the look, saw it never move, and pressed for its whole 240 frames: Waypoint's stop 7,
+	// 2026-12-19). From a turn of 0 the turn keys' steps of 16 land on 3072 exactly
+	Camera quarter = start;
+
+	quarter.turn = 0;
+
+	Run const quarterRun = Drive(quarter, mins, maxs);
+	bool atQuarter = false;
+	bool ranOut = false;
+
+	for (std::string const &line : quarterRun.said)
+	{
+		atQuarter = atQuarter || line.find("turn 1024 look") != std::string::npos || line.find("turn 3072 look") != std::string::npos;
+		ranOut = ranOut || line.find("ran out") != std::string::npos;
+	}
+
+	Check(atQuarter, "from a turn of 0 a stop stands at a turn of exactly a quarter, 1024 or 3072 (the case below)");
+	Check(quarterRun.done && quarterRun.shots == 8 && quarterRun.worstAcross <= 1 && GoesRound(quarterRun.rounds, 45.0) && !ranOut && quarterRun.frames < 400,
+		"at a quarter turn, where the look keys move the roll, it still pitches to the centre, none ran out of frames (" + std::to_string(quarterRun.frames) + " frames)");
+
+	for (size_t i = 0; i < quarterRun.said.size(); i++)
+	{
+		printf("     frame %d: %s\n", quarterRun.saidAt[i], quarterRun.said[i].c_str());
+	}
 
 	// the step's words
 	std::vector<KeyStep> steps;

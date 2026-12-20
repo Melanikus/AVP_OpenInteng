@@ -20,6 +20,11 @@
 //                           _ for a space, and . - ( ) / + ' :), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
 //                           It takes the title 2 frames and each item 1 (the bar must be shown a frame before it is pressed). A part the menu has not says which it has,
 //                           lets go of the menu (Escape) and the script goes on. Only the bar's menus: the pop-up menus (rclick) are clicked with click.
+//   camera:X:Y:Z:TURN:LOOK  the camera put at X,Y,Z (millimetres, a minus sign for less than 0), turned TURN (0 to 4095: 0 looks along z, 1024 along x)
+//                           and LOOK (-1024 to 1024, a quarter turn up or down), with no roll, in one frame (seen from the next frame drawn, as a key's press is).
+//                           The numbers are the ones -at takes, read by -at's own reader
+//                           (shot_read.h ShotRead_Numbers), and the editor says "camera: x y z turn look roll" as for a scenario's camera line. So a row
+//                           can start from a place the level's own start doesn't give, such as a player start or a window
 // KEY names: a-z, 0-9, up down left right pageup pagedown home end insert delete space enter escape tab backspace f1-f12, lbracket rbracket
 // comma period slash semicolon quote minus equals, numpad0-numpad9 numpadplus numpadminus numpadstar numpadslash, shift ctrl alt.
 //
@@ -58,7 +63,8 @@ namespace host
 		Type,
 		Shot,
 		Orbit,
-		Menu
+		Menu,
+		Camera
 	};
 
 	struct KeyStep
@@ -76,12 +82,16 @@ namespace host
 		int up = 45;              // Orbit: degrees above the subject's centre
 		int around = 45;          // Orbit: degrees round from one stop to the next
 		int distance = 0;         // Orbit: millimetres from the centre, 0 for the box's own
+		int place[3] = { 0, 0, 0 };   // Camera: where it is put, in millimetres
+		int turn = 0;                 // Camera: its turn, 0 to 4095
+		int look = 0;                 // Camera: its look up or down, -1024 to 1024
 	};
 
 	// The script into *steps; false with *why ("step 3 (\"upp*2\"): ...") on anything the format above doesn't allow, and *steps empty
 	bool KeyScript_Parse(char const *script, std::vector<KeyStep> *steps, std::string *why);
 
-	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none, an orbit at most kKeyScriptOrbitFrames, a menu its parts plus one (2 for the title)
+	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none, an orbit at most kKeyScriptOrbitFrames, a menu its parts plus one (2 for the title),
+	// a camera one
 	int KeyScript_StepFrames(KeyStep const &step);
 
 	// The frames the whole script takes
