@@ -238,6 +238,51 @@ static bool Write(std::string const &target, std::string const &bytes, bool ther
 	return done;
 }
 
+// Runs work in a program of its own and waits at most seconds for it: true when it finished (its exit status in *status), false when it was still going and was ended (a pipe that is waited for)
+static bool FinishesIn(int seconds, int (*work)(), int *status)
+{
+	pid_t const child = fork();
+
+	if (child == 0)
+	{
+		_exit(work());
+	}
+
+	bool finished = false;
+	int raw = 0;
+
+	for (int tenths = 0; tenths < seconds * 10 && child > 0 && !finished; tenths++)
+	{
+		struct timespec tick = { 0, 100000000 };
+
+		finished = waitpid(child, &raw, WNOHANG) == child;
+
+		if (!finished)
+		{
+			nanosleep(&tick, nullptr);
+		}
+	}
+
+	if (!finished && child > 0)
+	{
+		kill(child, SIGKILL);
+		waitpid(child, &raw, 0);
+	}
+
+	*status = WIFEXITED(raw) ? WEXITSTATUS(raw) : -1;
+	return finished;
+}
+
+static std::string fifoPath;
+
+static int WriteASettingToTheFifo()
+{
+	std::string why;
+	bool left = false;
+
+	return host::PutInPlace_WriteSetting(fifoPath.c_str(), "Editor", "CameraSpeed", "9", &why, &left) ? 2 : 0;
+}
+
 // As the editor's own callers write: whether the target is there is asked of the disk (a folder is not a file, so it is "not there")
 static bool WriteAsTheEditorDoes(std::string const &target, std::string const &bytes)
 {
@@ -368,6 +413,21 @@ int main()
 		Check(Write(target, newBytes, true), "a second name: the write is made");
 		Check(Holds(target, newBytes), "a second name: the file holds the new bytes");
 		Check(Holds(other, oldBytes), "a second name: the other name is as it was (the write put a new file in the name's place, it did not change the one the two names share)");
+	}
+
+	if (!superuser)
+	{
+		Case c("a setting asked of a settings file that is a pipe");
+		struct stat seen;
+		int status = -2;
+
+		fifoPath = c.folder + "/AVP_OpenInteng.ini";
+		mkfifo(fifoPath.c_str(), 0644);
+
+		bool const finished = FinishesIn(10, WriteASettingToTheFifo, &status);
+
+		Check(finished && status == 0, std::string("a pipe as the settings file: the setting is refused and nothing waits for a reader") + (finished ? "" : " (IT WAITED: the program was ended after 10 seconds)"));
+		Check(lstat(fifoPath.c_str(), &seen) == 0 && S_ISFIFO(seen.st_mode), "a pipe as the settings file: still a pipe");
 	}
 
 	// 3. THE NEW COPY'S OWN NAME IS TAKEN BY SOMETHING HOSTILE
