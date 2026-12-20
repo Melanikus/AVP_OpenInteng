@@ -228,7 +228,7 @@ DWORD GetFullPathNameW(const wchar_t *name, DWORD room, wchar_t *into, wchar_t *
 // REAL (and WIDE): the path of an open file as the system has it, asked of the descriptor itself (/proc/self/fd), never of a name
 DWORD GetFinalPathNameByHandleW(HANDLE file, wchar_t *into, DWORD room, DWORD)
 {
-	int const descriptor = Posix_DescriptorOfHandle(file);
+	int const descriptor = Posix_PeekDescriptor(file);   // only looks: the HANDLE stays the caller's to use and to close
 	char link[64], path[PATH_MAX];
 
 	snprintf(link, sizeof link, "/proc/self/fd/%d", descriptor);
@@ -321,7 +321,7 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 // answer for a rename it can't make that way, and the save then asks the plain rename. `size` is the bytes the caller gave: a name said to be longer than they hold is refused
 BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD size)
 {
-	int const descriptor = Posix_DescriptorOfHandle(file);
+	int const descriptor = Posix_PeekDescriptor(file);   // only looks: the HANDLE stays the caller's to use and to close
 	char link[64], path[PATH_MAX];
 
 	snprintf(link, sizeof link, "/proc/self/fd/%d", descriptor);
@@ -941,7 +941,7 @@ BOOL HeapFree(HANDLE, DWORD, void *memory)
 // REAL for the two things the editor asks of an open file's identity: which file it is (FileIdInfo: the disk and the file's number) and its attributes' tag (FileAttributeTagInfo: no reparse tag here)
 BOOL GetFileInformationByHandleEx(HANDLE file, FILE_INFO_BY_HANDLE_CLASS what, void *info, DWORD size)
 {
-	int const descriptor = Posix_DescriptorOfHandle(file);
+	int const descriptor = Posix_PeekDescriptor(file);   // only looks: the HANDLE stays the caller's to use and to close
 	struct stat now;
 
 	if (descriptor < 0 || fstat(descriptor, &now) != 0 || !info)
