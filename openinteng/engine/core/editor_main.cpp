@@ -2268,6 +2268,10 @@ static int crashNowFrames = 0;
 // file would be, as the Windows harness's drop-file does (kVideoDropTag), so a hidden Linux run can import a film and show it
 static std::string videoDropPath;
 static int videoDropFrames = 0;
+// -videosave (with -videodrop): once the film is loaded, the Save button is pressed and the Save form is answered Ok at its first free number, as a person would, so a hidden run
+// makes the film's file in the data folder's FMVs folder with the editor's own encoder. 0 = not asked, 1 = waiting for the film, 2 = Save pressed (waiting for the form), 3 = Ok sent
+static int videoSaveStep = 0;
+static int videoSaveWaitFrames = 0;
 #endif
 static bool viewDistanceFromCommandLine = false;   // -viewdistance gave it (a proof run): not read from the ini, not kept (H-7)
 bool onlyDrawLinked = false;
@@ -15210,6 +15214,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		else if (wcscmp(args[i], L"-crashnow=thread") == 0) { crashNowKind = 4; }
 #endif
 #ifdef OI_PNGFILM_STANDIN
+		else if (wcscmp(args[i], L"-videosave") == 0) { videoSaveStep = 1; }
 		else if (wcscmp(args[i], L"-videodrop") == 0 && i + 1 < argCount)
 		{
 			for (wchar_t const *letter = args[i + 1]; *letter; letter++)
@@ -16224,6 +16229,30 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			host::VideoModeScreen_DropText(videoDropPath.data(), videoDropPath.size(), barScreen);   // a test build's own request (-videodrop): the file as a drop of one
 			videoDropPath.clear();
+		}
+
+		if (videoSaveStep > 0 && videoSaveStep < 3 && videoDropPath.empty() && videoDropFrames >= 5 && ++videoSaveWaitFrames > 1)
+		{
+			// one step each frame once the drop is in, never more than ten seconds of frames to wait for any of them (a film that does not load, a form that does not open)
+			std::string const state = host::VideoMode_StateWords();
+
+			if (videoSaveStep == 1 && state.compare(0, 6, "loaded") == 0 && host::VideoMode_Press("Save"))
+			{
+				LogString("videosave: Save pressed (" + state + ")");
+				videoSaveStep = 2;
+				videoSaveWaitFrames = 0;
+			}
+			else if (videoSaveStep == 2 && host::Dialogs_IsOpen())
+			{
+				host::Dialogs_Key(false, 0x0D);   // Return: Ok, with the first number the form lists
+				LogString("videosave: the Save form answered Ok");
+				videoSaveStep = 3;
+			}
+			else if (videoSaveWaitFrames > 600)
+			{
+				LogString("videosave: gave up at step " + std::to_string(videoSaveStep) + " (" + state + ")");
+				videoSaveStep = 4;
+			}
 		}
 #endif
 
