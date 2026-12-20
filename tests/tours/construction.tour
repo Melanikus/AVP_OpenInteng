@@ -1,0 +1,319 @@
+# The first screen's tour, Construction (the hub) (2026-12-20): every row of every menu of its bar, each shown lit and then what it does and says, on Stranded. Six parts, each its own run of the editor on a fresh copy of
+# the level (a hidden run is cut at 120 s on Windows): File; Object; Shape and Miscellaneous; Options and Fast Files; then the Mode rows (each enters its screen, and that screen's Mode > Exit comes back).
+# THE SELECTION: a click on the hub shows what is under the pointer in orange, but the rows that work on "the selected object" (Set Base Module, Delete Module's Data, Write C File, the two Fix tears rows, Merge Objects, Change
+# Object Type, Recentre Shape) take the objects of the selection set, which Object > Find Object fills: it lists every object of the level by name (the modules too) and Enter or a click takes the one asked for. So each part
+# selects through Find Object: Enter takes the first row (Bulb0, a placed light), a press on a name takes that one (base1b, a module).
+# WRITE ASC FILE's and WRITE C FILE's windows start with the level's own name in the edit ("kens-co-op", the level's RIFFNAME; with "b" added for Doors closed), and Enter keeps it: the file goes to the level's folder.
+# FILE > QUIT is not a step: it ends the editor at once with no question, and a tour cannot judge a run that ends on its own step (the judge says "the run ended before this step"). The scenario tests/scenarios/acceptance-hub-save.txt
+# covers the Quit that follows a Save. Fast Files' two rows only open their question here (Cancel leaves everything as it was): an Ok would write pictures into the data folder.
+screen  Construction
+level  Stranded.rif
+subject  minigun0
+wiki  Construction
+
+part  File
+step  Orbit (the format asks for it first)
+do  orbit:minigun0:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  File > Write Asc File
+do  menu:File>Write_Asc_File,wait:5
+expect  window Write asc file
+step  Enter takes the name in the edit
+do  enter,wait:15
+expect  status has Written kens-co-op.asc (79 objects)
+picture
+step  File > Write Asc File (Doors closed)
+do  menu:File>Write_Asc_File_(Doors_closed),wait:5
+expect  window Write asc file (doors closed)
+step  Enter takes its name
+do  enter,wait:15
+expect  status has Written kens-co-opb.asc (79 objects)
+picture
+step  File > Save
+do  menu:File>Save,wait:15
+expect  status has Saved a copy: Stranded-edited.rif
+step  File > Export map...
+do  menu:File>Export_map...,wait:15
+expect  status has Stranded
+step  File > Write C File with nothing selected: nothing happens
+do  menu:File>Write_C_File,wait:8
+expect  window none
+picture
+step  Object > Find Object lists every object by name
+do  menu:Object>Find_Object,wait:5
+expect  window Select Object
+step  Enter takes the first, Bulb0
+do  enter,wait:8
+expect  status has Found Bulb0
+picture
+step  File > Write C File with one object selected
+do  menu:File>Write_C_File,wait:5
+expect  window Write .c file
+step  Cancel
+do  press:Cancel,wait:5
+expect  window none
+step  File > Write C File again, and write it
+do  menu:File>Write_C_File,wait:5,type:hubshape,enter,wait:10
+expect  status has Written hubshape.c (the shape of one object: 12 points, 22 polygons)
+picture
+
+part  Object
+step  Orbit (the format asks for it first)
+do  orbit:minigun0:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  Object > Find Object, then a module by its name
+do  menu:Object>Find_Object,wait:5
+expect  window Select Object
+step  base1b, a module
+do  press:base1b,wait:8
+expect  status has Found base1b
+picture
+step  Object > Set Base Module
+do  menu:Object>Set_Base_Module,wait:8
+expect  status has The selected object is the base module now
+picture
+step  Object > Delete Module's Data
+do  menu:Object>Delete_Module's_Data,wait:8
+expect  status has Module's data deleted: 1 adjacency array
+picture
+step  Object > Find Small Modules
+do  menu:Object>Find_Small_Modules,wait:5
+expect  window Search for modules with x or z extents smaller than what?(in m)
+step  A limit big enough to find some: backspace over 0.5 and type 100
+do  backspace,backspace,backspace,type:100,enter,wait:10
+expect  window Small Modules : Select one to go to
+picture
+step  Enter takes the first
+do  enter,wait:8
+expect  status has Small module
+picture
+step  Object > Find Object, the first row
+do  menu:Object>Find_Object,wait:8
+expect  window Select Object
+step  Bulb0, a placed light
+do  enter,wait:8
+expect  status has Found Bulb0
+step  Object > Change Object Type > Module
+do  menu:Object>Change_Object_Type>Module,wait:8
+expect  status has are modules now
+picture
+step  Object > Change Object Type > Placed
+do  menu:Object>Change_Object_Type>Placed,wait:8
+expect  status has are placed objects now
+picture
+step  Object > Delete Module's Data on a placed object
+do  menu:Object>Delete_Module's_Data,wait:8
+expect  status has the object has no module data to delete
+step  Object > Set Base Module on a placed object
+do  menu:Object>Set_Base_Module,wait:8
+expect  status has a placed object can't be the base module
+step  Object > Fix tears between Objects (Selected), with one object selected
+do  menu:Object>Fix_tears_between_Objects_(Selected),wait:5
+expect  window You need to select two objects for tear fixing
+picture
+step  Enter answers the message
+do  enter,wait:8
+expect  window none
+step  Object > Fix tears between Objects (All)
+do  menu:Object>Fix_tears_between_Objects_(All),wait:5
+expect  window Fixing tears for ALL objects Type in tolerance level for tear fixing (in mm)
+picture
+step  Enter takes the tolerance in the edit
+do  enter,wait:25
+expect  status has Fixing tears for all objects
+picture
+step  Object > Merge Objects
+do  menu:Object>Merge_Objects,wait:8
+expect  status has select the objects to merge
+picture
+
+part  Shape and Miscellaneous
+step  Orbit (the format asks for it first)
+do  orbit:minigun0:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  Object > Find Object, then minigun0
+do  menu:Object>Find_Object,wait:5,press:minigun0,wait:8
+expect  status has Found minigun0
+step  Shape > Recentre Shape > Move centre to top asks first
+do  menu:Shape>Recentre_Shape>Move_centre_to_top,wait:8
+expect  window Recentre selected shapes?
+step  Yes
+do  press:Yes,wait:8
+expect  status has Move centre to top: 1 shape moved
+picture
+step  Shape > Recentre Shape > Move centre to bottom asks first
+do  menu:Shape>Recentre_Shape>Move_centre_to_bottom,wait:8
+expect  window Recentre selected shapes?
+step  Yes
+do  press:Yes,wait:8
+expect  status has Move centre to bottom: 1 shape moved
+picture
+step  Miscellaneous > Keys - Movement
+do  menu:Miscellaneous>Keys_-_Movement,wait:8
+expect  log has menu miscellaneous>keys - movement: clicked "keys - movement"
+expect  picture changes
+picture
+step  A click puts the page away
+do  click:640:360,wait:5
+expect  status has Move centre to bottom
+step  Miscellaneous > Keys - Mode
+do  menu:Miscellaneous>Keys_-_Mode,wait:8
+expect  log has menu miscellaneous>keys - mode: clicked "keys - mode"
+picture
+step  A click puts the page away
+do  click:640:360,wait:5
+expect  status has Move centre to bottom
+step  Miscellaneous > Module Overlaps
+do  menu:Miscellaneous>Module_Overlaps,wait:20
+expect  status has Module Overlaps on
+picture
+step  Module Overlaps again turns it off
+do  menu:Miscellaneous>Module_Overlaps,wait:20
+expect  status has Module Overlaps off
+picture
+step  Miscellaneous > Recalculate Normals and Extents
+do  menu:Miscellaneous>Recalculate_Normals_and_Extents,wait:20
+expect  status has Normals and extents recalculated
+picture
+
+part  Options and Fast Files
+step  Orbit (the format asks for it first)
+do  orbit:minigun0:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  Options > Select by polygons
+do  menu:Options>Select_by_polygons,wait:8
+expect  status has Select by polygons: off
+step  Options > Prefer .BMP over .RIM
+do  menu:Options>Prefer_.BMP_over_.RIM,wait:8
+expect  status has Prefer .BMP over .RIM: on
+step  Options > Use Polygon View Distance
+do  menu:Options>Use_Polygon_View_Distance,wait:8
+expect  status has Use Polygon View Distance: on
+step  Options > Text size 1.25
+do  menu:Options>Text_size_1.25,wait:8
+expect  status has Text size 1.25
+picture
+step  Options > Text size 1.5
+do  menu:Options>Text_size_1.5,wait:8
+expect  status has Text size 1.5
+step  Options > Text size 2
+do  menu:Options>Text_size_2,wait:8
+expect  status has Text size 2
+picture
+step  Options > Text size 1
+do  menu:Options>Text_size_1,wait:8
+expect  status has Text size 1 (
+step  Fast Files > Unpack Textures (this level)
+do  menu:Fast_Files>Unpack_Textures_(this_level),wait:15
+expect  window Fast Files: Unpack Textures (this level)
+step  Cancel
+do  press:Cancel,wait:8
+expect  status has Fast Files: nothing was done
+step  Fast Files > Unpack Textures (All maps)
+do  menu:Fast_Files>Unpack_Textures_(All_maps),wait:15
+expect  window Fast Files: Unpack Textures (All maps)
+picture
+step  Cancel
+do  press:Cancel,wait:8
+expect  status has Fast Files: nothing was done
+
+part  The Mode rows, the first seven
+step  Orbit (the format asks for it first)
+do  orbit:minigun0:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  Mode > Texture Map
+do  menu:Mode>Texture_Map,wait:25
+expect  status has Texture Map
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Module Linking
+do  menu:Mode>Module_Linking,wait:25
+expect  status has Module Linking
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Construction
+step  Mode > Adjacent Modules
+do  menu:Mode>Adjacent_Modules,wait:25
+expect  status has Adjacent Modules
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Construction
+step  Mode > Light Sourcing
+do  menu:Mode>Light_Sourcing,wait:25
+expect  status has Light Sourcing (with Doors)
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Object Placement
+do  menu:Mode>Object_Placement,wait:25
+expect  status has Object Placement
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Waypoint
+do  menu:Mode>Waypoint,wait:25
+expect  status has Waypoint
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Path
+do  menu:Mode>Path,wait:25
+expect  status has Path
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+
+part  The Mode rows, the rest
+step  Orbit (the format asks for it first)
+do  orbit:minigun0:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  Mode > Hierarchy
+do  menu:Mode>Hierarchy,wait:25
+expect  status has Hierarchy
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Video
+do  menu:Mode>Video,wait:25
+expect  status has Video
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Construction
+step  Mode > Sky Map
+do  menu:Mode>Sky_Map,wait:25
+expect  status has Sky Map
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Shape Mode
+do  menu:Mode>Shape_Mode,wait:25
+expect  status has Shape Mode
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Shape Mode left, nothing was changed
+step  Mode > Strategy Data > Normal
+do  menu:Mode>Strategy_Data>Normal,wait:25
+expect  status has Strategy Data
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
+step  Mode > Strategy Data > No Textures
+do  menu:Mode>Strategy_Data>No_Textures,wait:25
+expect  status has Strategy Data
+picture
+step  Mode > Exit comes back
+do  menu:Mode>Exit,wait:15
+expect  status has Camera position saved
