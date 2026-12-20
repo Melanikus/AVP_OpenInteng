@@ -32,6 +32,10 @@ namespace host
 	// lines, so the log's lines come before the crash lines. Both descriptors are kept open for good. With none set (or a thread that never answers) the handler goes on alone.
 	void CrashReport_SetFlusher(int wakeDescriptor, int answerDescriptor);
 
+	// The editor closing ITSELF on purpose (out of memory, an edit it could not undo: oom_guard_linux.cpp), with its words for the player: they are written into the log and onto the error output the
+	// way the record is, after the log's own waiting lines (the flusher thread is woken first), with no memory asked for and no lock taken. It does not end the program: the caller does, with exit 3.
+	void CrashReport_CloseOnPurpose(char const *words);
+
 	// The build's words (its commit) for the record's third line, and the open level's name and the screen's name for the fourth. Only names: a path is cut to the part after its
 	// last '/'. Each is kept in a fixed place, written whole into the spare copy before the handler is told to read it, so a crash in the middle of an update still reads a whole text.
 	void CrashReport_SetBuild(char const *words);

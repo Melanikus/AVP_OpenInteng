@@ -63,8 +63,11 @@ namespace host
 	{
 		char const *const words = why == OomClose::OutOfMemory ? "out of memory" : (why == OomClose::Aborted ? "stopped by abort" : (why == OomClose::LevelHalfMade ? "an edit could not put the level back as it was" : "something nobody expected"));
 
-		fprintf(stderr, "Open Inteng closes on purpose: %s (%s). Nothing was saved over your level.\n", words, where ? where : "?");
-		fflush(stderr);
+		// into the log, after its waiting lines, and onto the error output (crash_report_linux.h); a fixed buffer, because memory may be what has run out
+		char line[400];
+
+		snprintf(line, sizeof(line), "Open Inteng closes on purpose: %s (%s). Nothing was saved over your level.", words, where ? where : "?");
+		CrashReport_CloseOnPurpose(line);
 		_exit(3);
 	}
 

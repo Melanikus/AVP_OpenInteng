@@ -173,7 +173,7 @@ static int Child(char const *word)
 		host::CrashReport_SetBuild("abc1234 test build");
 		host::CrashReport_SetOpen("/home/someone/secret-folder/demo.rif", "Object Placement");
 
-		if (which == "flusher" || which == "flusher-mute")
+		if (which == "flusher" || which == "flusher-mute" || which == "onpurpose")
 		{
 			int wake[2], answer[2];
 
@@ -215,6 +215,11 @@ static int Child(char const *word)
 		}   // every descriptor taken, as a leak of them would: the handler must not need a new one
 
 		*nothing = 1;
+	}
+	else if (what == "onpurpose")
+	{
+		host::CrashReport_CloseOnPurpose("Open Inteng closes on purpose: out of memory (a test). Nothing was saved over your level.");
+		_exit(3);
 	}
 	else if (what == "fpe")
 	{
@@ -436,6 +441,11 @@ static void OneCrash(char const *self, std::string const &folder, char const *wh
 
 	// THE CAP (ours): at most 32 places and a record of less than 8,192 letters, whatever the recursion's depth (an endless recursion has a thousand frames)
 	Check(places.size() <= 32 && crashLines.size() < 8192, label + "the record is capped: " + std::to_string(places.size()) + " places (at most 32), " + std::to_string(crashLines.size()) + " letters (under 8,192)");
+	if (noAddress)
+	{
+		Check(text.find("crash: stopped by abort: the program ended itself on purpose") != std::string::npos, label + "an abort says in plain words that the program stopped itself");
+	}
+
 	Check(!crashLines.empty() && crashLines.find('/') == std::string::npos && crashLines.find("someone") == std::string::npos && crashLines.find("secret-folder") == std::string::npos
 		&& crashLines.find(folder) == std::string::npos, label + "no '/', no folder, no home and no user word anywhere in the crash lines");
 }
@@ -573,6 +583,26 @@ int main(int argc, char **argv)
 				Check(seconds < 2.5, name + ": a thread that never answers delays the record by well under the alarm: " + std::to_string(seconds) + " s in all");
 			}
 		}
+	}
+
+	puts("The editor closing itself on purpose (exit 3) says so in the log, after the log's waiting lines:");
+	{
+		std::string const log = folder + "/avp_log_onpurpose.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "onpurpose", log);
+		std::string const text = ReadWhole(log);
+		size_t const waitingAt = text.find("log: the line that was still waiting\n");
+		size_t const wordsAt = text.find("Open Inteng closes on purpose: out of memory (a test). Nothing was saved over your level.\n");
+
+		Check(ended == -3, "the program ends with exit 3: " + std::to_string(ended));
+		Check(waitingAt != std::string::npos && wordsAt != std::string::npos && waitingAt < wordsAt && text.find("crash:") == std::string::npos, "its words are in the log, after the waiting line, and it is no crash record");
 	}
 
 	puts("A crash inside OUR handler (a test hook, right after the first line):");

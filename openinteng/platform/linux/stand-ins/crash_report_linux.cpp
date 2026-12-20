@@ -364,6 +364,35 @@ namespace host
 
 		// ---- the handler -------------------------------------------------------------------------------------------------------------------------------------
 
+		// The log's own waiting lines first, by the log's thread (it may take the locks, the handler may not): one byte wakes it, and it answers with one byte, or not at all (300 ms at the most:
+		// its own wait for a lock is 200).
+		void AskTheLogToWriteItsWaitingLines()
+		{
+			if (flusherWake < 0 || flusherAnswer < 0)
+			{
+				return;
+			}
+
+			ssize_t const woke = write(flusherWake, "x", 1);
+
+			if (woke == 1)
+			{
+				struct pollfd answer;
+
+				answer.fd = flusherAnswer;
+				answer.events = POLLIN;
+				answer.revents = 0;
+
+				if (poll(&answer, 1, 300) > 0)
+				{
+					char byte;
+					ssize_t const got = read(flusherAnswer, &byte, 1);
+
+					(void)got;
+				}
+			}
+		}
+
 		void Handler(int signalNumber, siginfo_t *info, void *context)
 		{
 			int const savedErrno = errno;
@@ -372,29 +401,7 @@ namespace host
 			recordUsed = 0;
 			LoadMaps();
 
-			// the log's own waiting lines first, by the log's thread (it may take the locks, the handler may not): one byte wakes it, and it answers with one byte, or not at all (300 ms at the most:
-			// its own wait for a lock is 200)
-			if (flusherWake >= 0 && flusherAnswer >= 0)
-			{
-				ssize_t const woke = write(flusherWake, "x", 1);
-
-				if (woke == 1)
-				{
-					struct pollfd answer;
-
-					answer.fd = flusherAnswer;
-					answer.events = POLLIN;
-					answer.revents = 0;
-
-					if (poll(&answer, 1, 300) > 0)
-					{
-						char byte;
-						ssize_t const got = read(flusherAnswer, &byte, 1);
-
-						(void)got;
-					}
-				}
-			}
+			AskTheLogToWriteItsWaitingLines();
 
 			uintptr_t counter = 0;
 
@@ -482,6 +489,13 @@ namespace host
 			Put(", screen ");
 			Put(screenName.copy[screenName.read & 1]);
 			Put("\n");
+
+			if (signalNumber == SIGABRT)
+			{
+				// an abort is the program stopping itself (an error it could not go on from, or a failed check), not a fault: said in words for whoever reads the log
+				Put("crash: stopped by abort: the program ended itself on purpose (an error it could not go on from). Nothing was saved over your level.\n");
+			}
+
 			Flush();
 
 			// 4. the handler that was there before, if there was one
@@ -714,6 +728,15 @@ namespace host
 	{
 		flusherAnswer = answerDescriptor;   // the answer first: the handler reads the wake one to know there is a thread
 		flusherWake = wakeDescriptor;
+	}
+
+	void CrashReport_CloseOnPurpose(char const *words)
+	{
+		recordUsed = 0;
+		AskTheLogToWriteItsWaitingLines();
+		Put(words ? words : "");
+		Put("\n");
+		Flush();
 	}
 
 	void CrashReport_SetBuild(char const *words)
