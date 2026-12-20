@@ -40,8 +40,6 @@ void OI_NotOnLinuxYet(const char *what)
 	}
 }
 
-// A path as the game's own file calls take it: the backslashes turned to slashes and each name spelled as the disk has it, whatever capitals the editor wrote (Windows does not mind them, Linux does).
-// A name the game's finder refuses is refused here, the way its own calls refuse it (false, "access denied").
 // The number of the renameat2 system call (a rename that refuses to replace). It is not the same on every kind of machine: 316 on x86-64 but 353 on 32-bit x86
 // (where 316 is vmsplice), so the system's own name for it is used, and the two known numbers only when an old header lacks that name. On any other machine
 // the answer is -1, and the call then fails ("no such system call") instead of running another one.
@@ -58,6 +56,69 @@ static long RenameAt2Number()
 #endif
 }
 
+// Hooks of the test (tests/linux/stand_ins_handle_test.cpp): 0 is the real thing; 1 makes renameat2 answer as a file system with no rename flags does (EINVAL: 9p, which is what WSL uses for /mnt/c, and NFS);
+// 2 does that and makes hard links answer EPERM too (a disk with neither)
+int OI_TestsRenameMode = 0;
+
+// A RENAME THAT MUST NOT REPLACE: 0 when from is now at to, which was free; else -1 with errno (EEXIST: to is taken, and nothing moved). renameat2 with RENAME_NOREPLACE does it in one step. A machine or a file system
+// that has no such call or no flags for it (ENOSYS, EINVAL, ENOTSUP) gets a hard link made instead (link() never takes a name that is taken: EEXIST), the old name then taken away; and one with no hard links
+// either looks at the name and then renames, which leaves one gap (a file made at that name between the look and the rename is replaced) that only a disk with neither can have.
+static int RenameWithoutReplacing(const char *from, const char *to)
+{
+	if (OI_TestsRenameMode == 0 && syscall(RenameAt2Number(), AT_FDCWD, from, AT_FDCWD, to, 1 /* RENAME_NOREPLACE */) == 0)
+	{
+		return 0;
+	}
+
+	int const why = OI_TestsRenameMode == 0 ? errno : EINVAL;
+
+	if (why != EINVAL && why != ENOSYS && why != ENOTSUP)
+	{
+		errno = why;
+		return -1;
+	}
+
+	if (OI_TestsRenameMode == 2)
+	{
+		errno = EPERM;
+	}
+	else if (link(from, to) == 0)
+	{
+		if (unlink(from) != 0)
+		{
+			int const kept = errno;
+
+			unlink(to);   // the name this call just made: the file keeps its own
+			errno = kept;
+			return -1;
+		}
+
+		return 0;
+	}
+
+	if (errno == EEXIST)
+	{
+		return -1;
+	}
+
+	struct stat taken;
+
+	if (lstat(to, &taken) == 0)
+	{
+		errno = EEXIST;
+		return -1;
+	}
+
+	if (errno != ENOENT)
+	{
+		return -1;
+	}
+
+	return rename(from, to);
+}
+
+// A path as the game's own file calls take it: the backslashes turned to slashes and each name spelled as the disk has it, whatever capitals the editor wrote (Windows does not mind them, Linux does).
+// A name the game's finder refuses is refused here, the way its own calls refuse it (false, "access denied").
 static bool Spelled(const std::string &path, std::string *into)
 {
 	char spelled[4096];
@@ -610,7 +671,7 @@ BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD size)
 			return FALSE;
 		}
 
-		int const done = replace ? ::rename(path, to.c_str()) : (int)syscall(RenameAt2Number(), AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
+		int const done = replace ? ::rename(path, to.c_str()) : RenameWithoutReplacing(path, to.c_str());
 
 		if (done != 0)
 		{

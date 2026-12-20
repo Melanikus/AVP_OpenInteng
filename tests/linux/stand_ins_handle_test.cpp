@@ -31,10 +31,14 @@ host::FilePickerAnswer host::FilePicker_Run(host::FilePickerRequest const &, std
 	return host::FilePickerAnswer::NoFrames;
 }
 
+extern int OI_TestsRenameMode;   // windows_calls.cpp: 0 is the real thing, 1 and 2 make the rename that must not replace go the ways a disk with no rename flags (and no hard links) needs
+
 static int checksRun = 0, checksFailed = 0;
 
-static void HandleTest_Check(bool holds, const char *what)
+static void HandleTest_Check(bool holds, const std::string &words)
 {
+	char const *const what = words.c_str();
+
 	checksRun++;
 
 	if (holds)
@@ -221,8 +225,12 @@ int main()
 
 	// 4. SetFileInformationByHandle, FileRenameInfo and FileRenameInfoEx: a rename that must not replace (renameat2 with RENAME_NOREPLACE) gives the file its new name
 	// when nothing has that name, and refuses, leaving both files as they were, when something has. (The system call is numbered differently on 32-bit x86 and x86-64.)
+	// ... on a machine whose file system has no rename flags (OI_TestsRenameMode 1: renameat2 answers EINVAL, as 9p, the disk WSL shows /mnt/c on, and NFS do) and on one that has no hard links either (2)
+	for (int mode = 0; mode <= 2; mode++)
 	for (int extended = 0; extended <= 1; extended++)
 	{
+		OI_TestsRenameMode = mode;
+		std::string const modeWords = mode == 0 ? "" : mode == 1 ? " (no rename flags)" : " (no rename flags, no hard links)";
 		std::string const taken = folder + "taken.rif";
 		std::string const moved = folder + "moved.rif";
 		std::string const other = "other-bytes";
@@ -237,19 +245,20 @@ int main()
 		BOOL done = file != INVALID_HANDLE_VALUE && HandleTest_RenameTo(file, moved, false, extended != 0, &error);
 		struct stat seen = {};
 
-		HandleTest_Check(made && done && stat(moved.c_str(), &seen) == 0 && stat(name.c_str(), &seen) != 0 && HandleTest_Text(moved) == text, extended ? "the no-replace rename (Ex): to a free name, the file has the new name" : "the no-replace rename: to a free name, the file has the new name");
+		HandleTest_Check(made && done && stat(moved.c_str(), &seen) == 0 && stat(name.c_str(), &seen) != 0 && HandleTest_Text(moved) == text, std::string(extended ? "the no-replace rename (Ex): to a free name, the file has the new name" : "the no-replace rename: to a free name, the file has the new name") + modeWords);
 		CloseHandle(file);
 
 		file = HandleTest_Open(moved);
 		done = file != INVALID_HANDLE_VALUE && HandleTest_RenameTo(file, taken, false, extended != 0, &error);
-		HandleTest_Check(!done && error == ERROR_ALREADY_EXISTS && HandleTest_Text(taken) == other && HandleTest_Text(moved) == text, extended ? "the no-replace rename (Ex): onto a taken name it refuses (already exists), both files as they were" : "the no-replace rename: onto a taken name it refuses (already exists), both files as they were");
+		HandleTest_Check(!done && error == ERROR_ALREADY_EXISTS && HandleTest_Text(taken) == other && HandleTest_Text(moved) == text, std::string(extended ? "the no-replace rename (Ex): onto a taken name it refuses (already exists), both files as they were" : "the no-replace rename: onto a taken name it refuses (already exists), both files as they were") + modeWords);
 
 		done = file != INVALID_HANDLE_VALUE && HandleTest_RenameTo(file, taken, true, extended != 0, &error);
-		HandleTest_Check(done && HandleTest_Text(taken) == text && stat(moved.c_str(), &seen) != 0, extended ? "the replacing rename (Ex): onto a taken name it replaces" : "the replacing rename: onto a taken name it replaces");
+		HandleTest_Check(done && HandleTest_Text(taken) == text && stat(moved.c_str(), &seen) != 0, std::string(extended ? "the replacing rename (Ex): onto a taken name it replaces" : "the replacing rename: onto a taken name it replaces") + modeWords);
 		CloseHandle(file);
 		unlink(taken.c_str());
 	}
 
+	OI_TestsRenameMode = 0;
 	unlink(name.c_str());
 	rmdir(folderMade);
 	printf("checks %d; failed %d\n", checksRun, checksFailed);
