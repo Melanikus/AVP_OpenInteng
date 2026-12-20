@@ -23,6 +23,9 @@ expect   status has Picked: module 59 (base1b)
 step     Edit Module (the pop-up's row): the AI module of the picked module becomes the current one
 do       rclick:640:360,wait:5,popuplit:Edit_Module,popup:Edit_Module,wait:10
 expect   status has Edit Module: Waypoint mode: AI module 1
+step     The module made current, painted, seen from outside the room
+do       orbit:module_base1b:45:360:0:135
+picture
 step     Add Module with nothing picked says what it needs
 do       rclick:640:360,wait:5,popuplit:Add_Module,popup:Add_Module,wait:10
 expect   status has Add Module: pick the module to add in the view
@@ -45,8 +48,8 @@ expect   status has Picked: module 59 (base1b)
 step     Mode, Show Alien Waypoints: the picked module's AI module opens in the waypoints page
 do       menu:Mode>Show_Alien_Waypoints,wait:10
 expect   status has Waypoints of AI module 1: alien list of 63
-step     A waypoint's box, seen from orbit
-do       orbit:waypoint_1:45:360:0:135
+step     The module's waypoints and a waypoint's box, seen from outside the room
+do       orbit:waypoint_1:45:360:9000:135
 picture
 step     Help, on the waypoints page (the pop-up's row)
 do       rclick:640:360,wait:5,popuplit:Help,popup:Help,wait:10
@@ -93,13 +96,13 @@ step     Pick the room's floor, Show Alien Waypoints
 do       camera:-4841:-637:-2361:0:300,wait:5,click:640:360,wait:10,menu:Mode>Show_Alien_Waypoints,wait:10
 expect   status has Waypoints of AI module 1: alien list of 63
 step     Waypoint 1's box in the middle, picked
-do       orbit:waypoint_1:45:360:0:135,click:640:360,wait:10
+do       orbit:waypoint_1:45:360:7000:135,click:640:360,wait:10
 expect   status has Waypoint 0 is the current one
 step     Set Base: waypoint 1 becomes the base and the links page shows
 do       rclick:640:360,wait:5,popuplit:Set_Base,popup:Set_Base,wait:10
 expect   status has Base is waypoint 0: pick another, then an Add Link item
 step     Waypoint 2's box in the middle, picked
-do       orbit:waypoint_2:45:360:0:135,click:640:360,wait:10
+do       orbit:waypoint_2:45:360:7000:135,click:640:360,wait:10
 expect   status has Waypoint 1 is the current one
 step     Add Link: base to the picked waypoint
 do       rclick:640:360,wait:5,popuplit:Add_Link,popup:Add_Link,wait:10
@@ -119,7 +122,7 @@ step     Pick the room's floor, Show Alien Waypoints
 do       camera:-4841:-637:-2361:0:300,wait:5,click:640:360,wait:10,menu:Mode>Show_Alien_Waypoints,wait:10
 expect   status has Waypoints of AI module 1: alien list of 63
 step     Waypoint 1's box in the middle, picked
-do       orbit:waypoint_1:45:360:0:135,click:640:360,wait:10
+do       orbit:waypoint_1:45:360:7000:135,click:640:360,wait:10
 expect   status has Waypoint 0 is the current one
 step     Flags, Add Can Crawl (a cascade of the pop-up): inteng's flag never worked, so a box offers the module's airduct flag instead
 do       rclick:640:360,wait:5,popuplit:Flags,popup:Flags>Add_Can_Crawl,wait:10
@@ -185,6 +188,9 @@ do       orbit:module_base1b:45:360:0:135
 step     Pick the room's floor, Show Alien Waypoints: the count before
 do       camera:-4841:-637:-2361:0:300,wait:5,click:640:360,wait:10,menu:Mode>Show_Alien_Waypoints,wait:10
 expect   status has Waypoints of AI module 1: alien list of 63
+step     The module's 63 waypoints, seen from outside the room
+do       orbit:waypoint_1:45:360:9000:135
+picture
 step     Exit: back to the AI modules page, the module picked again
 do       menu:Mode>Exit,wait:10
 expect   status has AI modules:
@@ -197,6 +203,9 @@ expect   status has Deleted 63 alien waypoints of 1 AI module; not saved yet
 step     Show Alien Waypoints again: the count after
 do       menu:Mode>Show_Alien_Waypoints,wait:10
 expect   status has Waypoints of AI module 1: alien list of 0
+step     The module with no waypoints, seen from outside the room
+do       orbit:module_base1b:45:360:0:135
+picture
 step     Exit again
 do       menu:Mode>Exit,wait:10
 expect   status has AI modules:
