@@ -522,6 +522,19 @@ static long videoNextMs = 0;       // the script time the next frame is due at: 
 static long videoCount = 0;        // the frames saved so far
 static long const kVideoMostFrames = 4000;
 
+// The status line's words as one plain line (a tab, a return or a new line made a space), for the lines a run writes: a shot's, and a film frame's
+static std::string StatusLineOneLine()
+{
+	std::string words = statusWords ? std::string((char const *)statusWords) : std::string();
+
+	for (char &letter : words)
+	{
+		letter = (letter == '\t' || letter == '\r' || letter == '\n') ? ' ' : letter;
+	}
+
+	return words;
+}
+
 // A key message as the keyboard gives one, to the editor's own window. The editor's handler records it in keyDown, which a -picture run
 // reads instead of the real keyboard (KeyHeldNow), so the key is held for the editor on every system alike.
 static void KeyScriptKey(uint8_t key, bool down, bool alt)
@@ -21098,12 +21111,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 				if (tsv)
 				{
-					std::string words = statusWords ? std::string((char const *)statusWords) : std::string();
-
-					for (char &letter : words)
-					{
-						letter = (letter == '\t' || letter == '\r' || letter == '\n') ? ' ' : letter;
-					}
+					std::string const words = StatusLineOneLine();
 
 					if (videoCount == 0)
 					{
@@ -21121,7 +21129,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 		if (keyShot)
 		{
-			printf("AVP_OpenInteng: keys: shot-%02d.png %s at frame %ld\n", keyShot, keyShotPathMade && drawn ? "saved" : "NOT SAVED (the run's last picture or a harness picture had the frame, or it wasn't drawn)", frames);
+			printf("AVP_OpenInteng: keys: shot-%02d.png %s at frame %ld; status: %s\n", keyShot, keyShotPathMade && drawn ? "saved" : "NOT SAVED (the run's last picture or a harness picture had the frame, or it wasn't drawn)", frames, StatusLineOneLine().c_str());
 			fflush(stdout);
 		}
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
