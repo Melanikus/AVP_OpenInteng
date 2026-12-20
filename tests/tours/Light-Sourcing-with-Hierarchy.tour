@@ -1,0 +1,69 @@
+# Light Sourcing (with Hierarchy): its tour (2026-12-20). A level that holds hierarchies (OBJCHIER chunks) gets this screen's bar from the hub's Mode > Light Sourcing: the editor picks the bar by what the level
+# calls for, as inteng does (editor_main.cpp: LevelHasHierarchies), so the Doors screen is only reached on a level with none. The screen is ENTERED THROUGH THE MENU (start Construction, then Mode > Light Sourcing), as a
+# map maker does: started with -screen it does not turn the lit view on (light_screen.cpp, the entry code). It has the Doors screen's rows except Doors > Close and Open, and two of its own: Hierarchy > Hierarchy and
+# Hierarchy > Sequence (task 7 of the screen's task list). Each of those opens a window ("Select Hierarchy", then "Select Sequence" by itself) that Enter answers with its first row. The other rows are run here too,
+# once each, on this screen's own bar (the every-switch check asks for every row of the screen), and their words are the Doors tour's.
+# The level is a HUD file, MelPyth_MarHUD.RIF, which holds 8 weapons' hierarchies (laid out in a row, with two hands and their shells) and ONE module with no vertices: it has no rooms, so the wall rule's "outside the
+# level" is skipped on it (orbit_command.cpp, LevelView_AnyRoomHasShape) and every picture is judged by eye: 4200 mm from light 1 at 135 round, 45 up, shows every weapon whole. In the lit view the weapons are black
+# but for the markers (the file's two lights reach little): the headlight (B) lights what the camera looks at.
+# KNOWN WORDS BUG (reported 2026-12-20): after Mode > Light Sourcing the status line says "Light Sourcing (with Doors)" although the bar is the Hierarchy one (editor_main.cpp sets the bar after the words were made).
+screen  Light Sourcing (with Hierarchy)
+start  Construction
+level  MelPyth_MarHUD.RIF
+subject  light_1
+wiki  Light Sourcing
+
+part  Hierarchy and Sequence
+step  Orbit (the format asks for it first)
+do  orbit:light_1:45:360:4200:135
+expect  log has stop 1 of 1, 135 round
+step  Mode > Light Sourcing
+do  menu:Mode>Light_Sourcing,wait:25
+expect  status has Light Sourcing
+step  The weapons in the lit view
+do  orbit:light_1:45:360:4200:135,wait:5
+expect  log has stop 1 of 1, 135 round
+picture
+step  B: the headlight
+do  b,wait:8
+expect  status has Headlight: on
+picture
+step  Hierarchy > Hierarchy: the list of models
+do  menu:Hierarchy>Hierarchy,wait:3
+expect  status has vertex normals made again
+step  Choose the first model
+do  enter,wait:3
+expect  status has vertex normals made again
+picture
+step  Choose its first sequence
+do  enter,wait:3
+expect  status has Sequence 1 selected
+picture
+step  Hierarchy > Sequence: choose another
+do  menu:Hierarchy>Sequence,wait:3,enter,wait:3
+expect  status has Sequence 1 selected
+
+part  The rows this screen shares with the Doors screen
+# from: the light of this HUD file is a weapon in a small room: at 135 round the stop is outside the level; 315 round at 1783 mm is tried and the orbit turns right to the first clear stop (the log names it)
+step  Orbit (the format asks for it first)
+do  orbit:light_1:45:360:1783:315
+expect  log has stop 1 of 1,
+step  Mode > Light Sourcing
+do  menu:Mode>Light_Sourcing,wait:25
+expect  status has Light Sourcing
+# from: the same stop as the first look
+step  Pick a light, switch it off and on, all on, hide and show all
+do  orbit:light_1:45:360:1783:315,menu:Select>Light,click:640:360,menu:Lights>Toggle_on/off,menu:Lights>Toggle_on/off,menu:Lights>Switch_all_on,menu:Lights>Hide_All,menu:Lights>Unhide_All
+expect  status has lights shown
+step  Save intensities, for the game and for the tools
+do  menu:Mode>Save_Intensities_for_Game,menu:Mode>Save_Intensities_for_Tools
+expect  status has Intensities saved for the tools
+step  Select an object, then Edge > Soft
+do  menu:Select>Object,click:640:360,menu:Edge>Soft,type:120,enter
+expect  log has menu edge>soft: clicked "soft"
+step  Help, screenshot and the sky
+do  menu:Help>General,wait:3,enter,wait:3,enter,wait:3,menu:Screenshot>Screenshot,menu:AvPx_Sky_Map>Play_the_sky...
+expect  log has the title is the row "play the sky..."
+step  Exit
+do  menu:Mode>Exit
+expect  status has Camera position saved
