@@ -27,19 +27,29 @@ The record holds no function names, on purpose: a program that is crashing looks
 
 ## The files of a build
 
-A release holds, beside the `.tar.gz`:
-
-- `open_inteng-<commit>.debug`, the debug text of the program that was built from that commit, and its SHA-256 in the release's `SHA256SUMS`. `<commit>` is the same twelve
-  letters as in the `crash: build` line, so the build line says which file you need.
-
-The `open_inteng` inside the archive has its debug text taken out (it is that much smaller) but keeps its symbol table. So:
+The `open_inteng` inside a release's archive has its debug text taken out (it is that much smaller: 21 MB, not 260 MB) but keeps its **symbol table**. So:
 
 | you have | you get |
 |---|---|
-| only the program from the archive | the **function name** |
-| the `.debug` file of its build | the function name **and the file and line** of the source |
+| only the program from the archive | the **function name**, always |
+| the program's **debug file** | the function name **and the file and line** of the source |
 
-Check that the `.debug` is the right one: `sha256sum open_inteng-<commit>.debug` is the number in `SHA256SUMS`, and `readelf -x .gnu_debuglink open_inteng` starts with its name.
+The debug file is NOT in the release: at 91 MB it is bigger than the 32 MB the release's VirusTotal check accepts, and a file that cannot be scanned is not shipped. Two ways to have it:
+
+1. **The release run's artefact.** The run that made the release keeps it as a workflow artefact called `release-debug-linux` (90 days), with a `SHA256SUMS-debug` beside it. Its name,
+   `open_inteng-<commit>.debug`, has the same twelve letters as the `crash: build` line.
+2. **Make it again** from the commit the build line names, with the compiler the release used. The release's own steps are in `.github/workflows/release.yml` (the job `build-linux`:
+   "Install the packages...", "Configure", "Build the editor", "Keep the debug text apart"); the short form:
+   - `git checkout <the twelve letters>` and `git submodule update --init`;
+   - install what the release installs: on Ubuntu 24.04, `g++-13`, `gcc-13`, `cpp-13`, `libgcc-13-dev` and `libstdc++-13-dev` at the version the release's step names (13.3.0-6ubuntu2~24.04.2 at the time of writing; the exact
+     list is in that step and in the release's BUILD.txt), and `libx11-dev`, `libgl-dev`, `libasound2-dev`, `cmake`, `ninja-build`; the libraries' sources and how the build finds them are in `projects/linux/README.md`;
+   - configure like the release: `cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 "-DCMAKE_C_FLAGS=-g -ffile-prefix-map=$PWD=." "-DCMAKE_CXX_FLAGS=-g -ffile-prefix-map=$PWD=." -DOI_BUILD_COMMIT=<the twelve letters>`
+     with the other words that README gives, then `ninja -C build open_inteng`;
+   - split it: `objcopy --only-keep-debug --compress-debug-sections=zlib build/open_inteng open_inteng-<the twelve letters>.debug`, then `strip --strip-debug build/open_inteng`.
+   - **Check it is the same build:** the stripped `build/open_inteng` must have the same `sha256sum` as the `open_inteng` in the release's archive. If it has, every offset in a crash record is the same in your file, and
+     the `.debug` fits. If it has not (another compiler, other flags, another version of a library), the offsets differ and the lines it gives are wrong: do not read them.
+
+Check an artefact's `.debug` the same way against `SHA256SUMS-debug` (`sha256sum -c`), and see that `readelf -x .gnu_debuglink open_inteng` starts with its name.
 
 ## By hand
 
@@ -50,7 +60,7 @@ addr2line -f -C -e open_inteng 0xA0CFDF
 ```
 
 prints the function's name (`-f` asks for it, `-C` makes a C++ name readable); with the program alone the second line it prints is `??:?`, which only means it has no
-source lines to give. With the debug file:
+source lines to give. With the debug file (above):
 
 ```
 addr2line -f -C -e open_inteng-0123456789ab.debug 0xA0CFDF
@@ -58,7 +68,7 @@ addr2line -f -C -e open_inteng-0123456789ab.debug 0xA0CFDF
 
 prints the name and then `file:line`.
 
-If `open_inteng-<commit>.debug` is in the same folder as `open_inteng`, `addr2line -f -C -e open_inteng 0xA0CFDF` finds it by itself (the program holds a link to it, by name and checksum) and
+If you have the debug file and it is in the same folder as `open_inteng`, `addr2line -f -C -e open_inteng 0xA0CFDF` finds it by itself (the program holds a link to it, by name and checksum) and
 prints the file and line too.
 
 **The callers' places are return addresses.** They point at the instruction after the call, which can belong to the next line of the source. Ask for the offset **one less**
