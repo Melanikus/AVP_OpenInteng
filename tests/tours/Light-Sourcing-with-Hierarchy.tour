@@ -6,7 +6,7 @@
 # The level is a HUD file, MelPyth_MarHUD.RIF, which holds 8 weapons' hierarchies (laid out in a row, with two hands and their shells) and ONE module with no vertices: it has no rooms, so the wall rule's "outside the
 # level" is skipped on it (orbit_command.cpp, LevelView_AnyRoomHasShape) and every picture is judged by eye: 4200 mm from light 1 at 135 round, 45 up, shows every weapon whole. In the lit view the weapons are black
 # but for the markers (the file's two lights reach little): the headlight (B) lights what the camera looks at.
-# KNOWN WORDS BUG (reported 2026-12-20): after Mode > Light Sourcing the status line says "Light Sourcing (with Doors)" although the bar is the Hierarchy one (editor_main.cpp sets the bar after the words were made).
+# THE WORDS: after Mode > Light Sourcing the status line names the screen the level called for ("Light Sourcing (with Hierarchy)"), and Save Intensities says nothing of doors here (this screen has no Doors rows).
 screen  Light Sourcing (with Hierarchy)
 start  Construction
 level  MelPyth_MarHUD.RIF
@@ -19,7 +19,8 @@ do  orbit:light_1:45:360:4200:135
 expect  log has stop 1 of 1, 135 round
 step  Mode > Light Sourcing
 do  menu:Mode>Light_Sourcing,wait:25
-expect  status has Light Sourcing
+expect  status has Light Sourcing (with Hierarchy)
+expect  status lacks with Doors
 step  The weapons in the lit view
 do  orbit:light_1:45:360:4200:135,wait:5
 expect  log has stop 1 of 1, 135 round
@@ -50,7 +51,7 @@ do  orbit:light_1:45:360:1783:315
 expect  log has stop 1 of 1,
 step  Mode > Light Sourcing
 do  menu:Mode>Light_Sourcing,wait:25
-expect  status has Light Sourcing
+expect  status has Light Sourcing (with Hierarchy)
 # from: the same stop as the first look
 step  Pick a light, switch it off and on, all on, hide and show all
 do  orbit:light_1:45:360:1783:315,menu:Select>Light,click:640:360,menu:Lights>Toggle_on/off,menu:Lights>Toggle_on/off,menu:Lights>Switch_all_on,menu:Lights>Hide_All,menu:Lights>Unhide_All
@@ -58,6 +59,7 @@ expect  status has lights shown
 step  Save intensities, for the game and for the tools
 do  menu:Mode>Save_Intensities_for_Game,menu:Mode>Save_Intensities_for_Tools
 expect  status has Intensities saved for the tools
+expect  status lacks doors
 step  Select an object, then Edge > Soft
 do  menu:Select>Object,click:640:360,menu:Edge>Soft,type:120,enter
 expect  log has menu edge>soft: clicked "soft"
