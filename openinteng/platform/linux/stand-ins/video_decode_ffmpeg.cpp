@@ -58,7 +58,7 @@ namespace host
 		// The containers and codecs of the tier (the plan's section 2). The names are FFmpeg's: a demuxer's name list, and a codec's name.
 		char const *const kFormatWhitelist = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi";
 		char const *const kCodecWhitelist = "h264,mpeg4,vp8,vp9,mjpeg,aac,mp3,vorbis,opus,pcm_s16le";   // (check: the names the whitelist matches are the codecs' short names)
-		char const *const kEndingsWords = "mp4, m4v, mov, 3gp, mkv, webm, avi";
+		// THE ENDINGS, in one place: the words the status line says are made from this list (with their dots, as the game's films decoder's ".smk, .bik" has them, so the two lists join as one)
 		char const *const kEndings[] = { ".mp4", ".m4v", ".mov", ".3gp", ".mkv", ".webm", ".avi" };
 
 		VideoImportResult Refused(VideoImportResult result, std::string const &words, std::string *why)
@@ -1169,7 +1169,21 @@ namespace host
 
 	char const *EndingsWords()
 	{
-		return kEndingsWords;
+		// ".mp4, .m4v, .mov, .3gp, .mkv, .webm, .avi": made once from kEndings, so the words and the list cannot drift
+		static std::string const words = []()
+		{
+			std::string made;
+
+			for (char const *const ending : kEndings)
+			{
+				made += made.empty() ? "" : ", ";
+				made += ending;
+			}
+
+			return made;
+		}();
+
+		return words.c_str();
 	}
 
 	bool TakesEnding(std::string const &name)
