@@ -149,10 +149,23 @@ How the code protects its users, so a change can keep it that way.
 - `avpx/`: the game, pinned. The editor compiles most of the game's own files, exactly as the game builds them, and never edits them.
   A change the editor needs in the game's code is made in AvPx and proven there, and then the pin moves.
 - `openinteng/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what the
-  editor does. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own
-  start, its menus, its network). `tools/make-edge.js` writes that from the linker's list.
-- `openinteng/engine/model/`: one table per kind of thing in a level (how each field is read, shown, checked and written). `openinteng/engine/files/`: opening and
-  saving levels. `openinteng/modes/shared/widgets/`: the editor's own widgets.
+  editor does. Every folder in it has a README saying what it holds, what it may use and what uses it (counted from the code), and its
+  main files:
+  - `engine/`: the editor without its screens. `core/` is the shell (its start, its frame, the menus, keys, camera, picking and the
+    selection); `level/` the open level, the edit store and the save; `files/` opening and saving levels and the files around them;
+    `model/` one table per kind of thing in a level (how each field is read, shown, checked and written) and the other plain models of
+    what a level file holds; `harness/` the scenario harness and the proof runs; `edge/` "the edge", what the editor gives the game
+    files that expect the parts of the game it leaves out (its own start, its menus, its network), which `tools/make-edge.js` writes
+    into `edge/generated/` from the linker's list.
+  - `renderer/`: `d3d9/` (Direct3D 9, the Windows editor's), `opengl/` (OpenGL, the Linux editor's) and `shared/` (the seams both
+    answer, and what any renderer uses).
+  - `platform/`: `windows/` (Windows itself), `linux/` (Linux through X11, with `include/`, the Linux build's stand-ins for Windows'
+    and Direct3D's headers, and `stand-ins/`, the Linux bodies of the Windows-only files), and `shared/` (the window seam).
+  - `modes/`: one folder for each screen of inteng, and `shared/` for what several screens use, with `shared/widgets/` (the editor's own
+    widgets) and `shared/fields/` (the field panel). A mode may not use another mode's folder (each README counts where one still
+    does).
+- `projects/windows/`: the Visual Studio projects. The build's output goes beside them, in `Win32/` (never committed).
+- `projects/linux/`: the Linux build's lists, read by `CMakeLists.txt` at the top of the repository; its README says how to build it.
 - `docs/inteng/`: inteng's menus as data, made into `openinteng/engine/core/inteng_menus.cpp` by `tools/make-inteng-menus.js`. Edit the data and run
   the tool; the generated file is never edited by hand.
 - `tests/`: the unit tests, and `drive_scenario`, which drives the real editor hidden, clicks, and reads the screen.
