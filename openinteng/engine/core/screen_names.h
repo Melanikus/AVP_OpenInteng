@@ -248,4 +248,30 @@ namespace host
 
 		return out;
 	}
+
+	// The words for a fixed buffer of `size` bytes (the end mark counted), when they hold full paths: THE PATHS ARE CUT FIRST, and only then the words are made to fit. The
+	// other order cuts the clip, not the path: a clip that lands in the middle of "C:\runs\tour-runs\win\edited\x-edited.rif" leaves "C:\runs\tour-runs\", which is read
+	// as a folder and shown as "tour-runs" (Adjacent Modules' step 11, the status line said "Saved a copy: tour-runs", a folder of the user's where the copy's file
+	// belongs), and one that lands inside a name shows half of it ("edite"). When even the cut words are too long, they are shortened at the end of a clause (the status
+	// line joins its clauses with "; "), so a clause is whole or gone, and only with no clause end before the limit are they cut at the limit.
+	inline std::string ScreenNames_CutFit(std::string const &words, size_t size)
+	{
+		std::string cut(ScreenNames_Cut(words));
+
+		if (size == 0)
+		{
+			return std::string();
+		}
+
+		if (cut.size() < size)
+		{
+			return cut;
+		}
+
+		size_t const limit = size - 1;
+		size_t const clauseEnd = cut.rfind("; ", limit);   // a "; " that starts at or before the limit: what is before it is whole clauses
+
+		cut.resize(clauseEnd != std::string::npos && clauseEnd > 0 ? clauseEnd : limit);
+		return cut;
+	}
 }
