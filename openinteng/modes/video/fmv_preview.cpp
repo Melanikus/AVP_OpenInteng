@@ -15,6 +15,7 @@
 
 #include <string.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -305,6 +306,20 @@ namespace host
 		return due >= (double)(frames - 1) ? frames - 1 : (uint32_t)due;
 	}
 
+	namespace
+	{
+		// The name Barry's decoder is given: it opens it with the C++ library's own file open, which on Linux knows no backslash (the editor's own file calls turn the editor's backslashes into slashes, this
+		// library does not), so there the name is made with slashes. On Windows it is the name as it was. (Found 2026-12-20 by a hidden Linux run: "the decoder would not open FMVs\preview-NNNN.smk".)
+		std::string PathForTheDecoder(std::string const &root, std::string const &name)
+		{
+			std::string path = root + "\\" + name;
+#ifndef _WIN32
+			std::replace(path.begin(), path.end(), '\\', '/');
+#endif
+			return path;
+		}
+	}
+
 	bool FmvPreview_Start(std::string const &folder, std::string const &name, char const *settingsFile, FmvPreviewPlace const &where, std::string *words,
 		FmvPreviewLayer drawnOn)
 	{
@@ -364,7 +379,7 @@ namespace host
 			root.pop_back();
 		}
 
-		SmackerHandle opened = got->Open((root + "\\" + name).c_str());
+		SmackerHandle opened = got->Open(PathForTheDecoder(root, name).c_str());
 
 		lap("picture");
 
@@ -388,7 +403,7 @@ namespace host
 			return false;
 		}
 
-		std::string const soundWords = StartSound(got, root + "\\" + name, header);
+		std::string const soundWords = StartSound(got, PathForTheDecoder(root, name), header);
 
 		lap("sound");
 		steps += " [" + soundSteps + "]";
