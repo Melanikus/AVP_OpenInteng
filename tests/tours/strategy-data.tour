@@ -11,6 +11,11 @@
 # The distance is given by hand (8000 mm) for the small ones: a switch is 448 mm wide, and the orbit's own distance puts the camera a metre from it, inside the bunker's roof.
 # Stops: each subject's four stops (45, 135, 225, 315 round) were looked at before the run counted (probe-stops-1 to 3): bunky0, swtopdr, base, Door 01 are clear at 225 round (outside, above, no wall in front); swtopdr is also clear at 1.5 m at 315.
 # switch 1 and swfl sit INSIDE bunker rooms: at 1.5, 3, 5 and 8 m no stop shows them without a smeared green module plane at the frame's edge, so they are shown at 8 m from the roof (where they are) and by their forms.
+# BASE VIEW (the pick of 2026-12-20: the middle of three clear stops, 135 round, 45 up, and "Base all subsequent on it"): every stop here is 135 round.
+# The wall check (the orbit's own: clear / behind a wall) was read for each: bunky0, swtopdr (8 m and 1.5 m), base and swfl are clear at 135, 45 up.
+# Door 01 at 45 up is behind a wall at every round, so it is looked at from 20 up, 8 m, asking for 135 round: 135, 180 and 225 read behind a wall in this run (the camera also stands near the selected door),
+# so the orbit turned right to 270 round, which is clear (its own log line says so), with the door's leaves and the front stairs.
+# switch 1 on the roof at 8 m reads behind a wall at 135 too (it stands under the roof): kept only as where it is; its form is the picture.
 # A part must start by looking at the header's subject (bunky0), so the other subjects are looked at in the same step. Parts are separate runs of the editor, each from the level again.
 
 screen Strategy Data
@@ -20,7 +25,7 @@ wiki Strategy Data
 
 part The carrier: bunky0, a track object that carries riders, and the switch that sends it
 step The bunker with bunky0 in it, seen from orbit
-do orbit:bunky0:45:360:0:225
+do orbit:bunky0:45:360:0:135
 picture
 step Find Object on the bar, pointed at before it is pressed
 do menulit:Find_Object>Find_Object
@@ -34,7 +39,7 @@ step bunky0 picked from the list
 do press:bunky0
 settle 8
 step bunky0 seen from orbit again, selected
-do orbit:bunky0:45:360:0:225
+do orbit:bunky0:45:360:0:135
 picture
 step Edit Strategy: bunky0 is a Track Object
 do rclick:640:360,wait:5,popup:Edit_Strategy
@@ -47,7 +52,7 @@ do menu:Find_Object>Find_Object,wait:10,press:swfl
 settle 8
 expect   status has Strategy Data
 step swfl seen from orbit, selected
-do orbit:swfl:45:360:8000:225
+do orbit:swfl:45:360:8000:135
 picture
 step Edit Strategy: swfl is a Multiple Target Switch, with bunky0 among its targets
 do rclick:640:360,wait:5,popup:Edit_Strategy
@@ -58,15 +63,15 @@ do escape
 
 part A switch that opens the morph door
 step The bunker, seen from orbit
-do orbit:bunky0:45:360:0:225
+do orbit:bunky0:45:360:0:135
 step The switch: swtopdr, picked from the list
 do menu:Find_Object>Find_Object,wait:10,press:swtopdr
 settle 8
 step swtopdr seen from orbit, selected
-do orbit:swtopdr:45:360:8000:225
+do orbit:swtopdr:45:360:8000:135
 picture
 step swtopdr nearer (1.5 m): the switch is the square frame on the bunker's roof
-do orbit:swtopdr:45:360:1500:315
+do orbit:swtopdr:45:360:1500:135
 picture
 step Edit Strategy: swtopdr is a Multiple Target Switch, with the door among its targets
 do rclick:640:360,wait:5,popup:Edit_Strategy
@@ -79,7 +84,7 @@ do menu:Find_Object>Find_Object,wait:10,press:base
 settle 8
 expect   status has Strategy Data
 step The door seen from orbit, selected
-do orbit:base:45:360:8000:225
+do orbit:base:45:360:8000:135
 picture
 step Edit Strategy: the door's own form
 do rclick:640:360,wait:5,popup:Edit_Strategy
@@ -90,12 +95,12 @@ do escape
 
 part A switch that plays track objects: the bunker's front door
 step The bunker, seen from orbit
-do orbit:bunky0:45:360:0:225
+do orbit:bunky0:45:360:0:135
 step The switch: switch 1, picked from the list
 do menu:Find_Object>Find_Object,wait:10,press:switch_1
 settle 8
 step switch 1 seen from orbit, selected
-do orbit:switch_1:45:360:8000:225
+do orbit:switch_1:45:360:8000:135
 picture
 step Edit Strategy: switch 1 is a Multiple Target Switch, with the two door track objects as targets
 do rclick:640:360,wait:5,popup:Edit_Strategy
@@ -108,7 +113,7 @@ do menu:Find_Object>Find_Object,wait:10,press:Door_01
 settle 8
 expect   status has Strategy Data
 step Door 01 seen from orbit, selected (20 up, 8 m: the wall check calls every 45-up stop behind a wall)
-do orbit:Door_01:20:360:8000:315
+do orbit:Door_01:20:360:8000:135
 picture
 step Edit Strategy: Door 01 is a Track Object
 do rclick:640:360,wait:5,popup:Edit_Strategy
@@ -119,12 +124,12 @@ do escape
 
 part A new virtual switch, made in this run and wired to the front door
 step The bunker, seen from orbit
-do orbit:bunky0:45:360:0:225
+do orbit:bunky0:45:360:0:135
 step bunky0 is picked from the list: a virtual object is made beside a selected object
 do menu:Find_Object>Find_Object,wait:10,press:bunky0
 settle 8
 step bunky0 seen from orbit, selected
-do orbit:bunky0:45:360:0:225
+do orbit:bunky0:45:360:0:135
 picture
 step Create Virtual Object: Front puts it ahead of the view
 do rclick:640:360,wait:5,popup:Create_Virtual_Object>Front
@@ -138,10 +143,10 @@ do press:Ok
 settle 8
 picture
 step The new switch seen from 6 m back at 20 degrees: its marker side on
-do orbit:bunky0:20:360:6000:225
+do orbit:bunky0:20:360:6000:135
 picture
 step The new switch is picked from the list: Create leaves bunky0 selected
-do menu:Find_Object>Find_Object,wait:10,press:sw3,wait:6,orbit:bunky0:20:360:6000:225
+do menu:Find_Object>Find_Object,wait:10,press:sw3,wait:6,orbit:bunky0:20:360:6000:135
 settle 6
 picture
 step Assign Strategy: the kinds a virtual object may take
