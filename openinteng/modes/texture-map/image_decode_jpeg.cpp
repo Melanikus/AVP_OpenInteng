@@ -1,9 +1,11 @@
-// image_decode_jpeg.cpp: our own JPEG decoder, the BASELINE part (image_decode.h says what it takes and the rules it keeps). Written 2026-12-20 for the Open Inteng Linux release, after the PNG and BMP
+// image_decode_jpeg.cpp: our own JPEG decoder (image_decode.h says what it takes and the rules it keeps). Written 2026-12-20 for the Open Inteng Linux release, after the PNG and BMP
 // decoders (image_decode.cpp), and kept in a file of its own. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Plain C++, no call of any operating system.
 //
-// WHAT IT TAKES: JPEG as a sequential Huffman picture (the markers SOF0 and SOF1), 8 bits a sample, one component (grey) or three (YCbCr, or RGB as the file says), any sampling the format allows (1 to 4 across and
-// down), one scan with every component or one scan for each, restart intervals. WHAT IT REFUSES, IN WORDS: progressive (SOF2: a later beta), lossless, hierarchical and arithmetic-coded pictures, 12-bit samples,
-// four components (CMYK and YCCK), a picture whose height is given by a DNL marker later, a picture with a scan missing, one cut short.
+// WHAT IT TAKES: JPEG as a Huffman picture, sequential (the markers SOF0 and SOF1) or progressive (SOF2), 8 bits a sample, one component (grey) or three (YCbCr, or RGB as the file says), any sampling the format allows
+// (1 to 4 across and down), restart intervals. A sequential picture is one scan with every component or one scan for each. A progressive one is a script of scans (ITU T.81 G.1.2): the DC numbers, bands of the
+// AC numbers, each at first with some bits of approximation and then refined bit by bit, with end-of-band runs; its coefficients are held (16 bits each) until the last scan and made into samples then. WHAT IT
+// REFUSES, IN WORDS: lossless, hierarchical and arithmetic-coded pictures, 12-bit samples, four components (CMYK and YCCK), a picture whose height is given by a DNL marker later, a picture with a scan missing
+// (a progressive one must have every number of every component sent and refined down to the last bit), one cut short, a progressive script out of order (a place sent first twice, a refinement of a bit no scan left).
 //
 // THE BYTES ARE HOSTILE INPUT (Tao 3), checked in the order the PNG decoder uses: 1. the sides from the start-of-frame, held to the limits BEFORE any memory for pixels is asked for; 2. every segment's length
 // against what is left of the file, every table number against the tables there are, every count against its bound; 3. a Huffman table that has more codes than its lengths allow, or a code that points past its
@@ -90,6 +92,15 @@ namespace host
 			uint32_t planeWidth = 0, planeHeight = 0;       // padded to whole MCUs
 			std::vector<uint8_t> plane;
 			bool done = false;
+			std::vector<int16_t> coef;                        // a progressive picture's coefficients (natural order, 64 a block, the plane's blocks row by row), put together scan after scan
+			int8_t lastAl[64];                                // a progressive picture: the bit the last scan left each place at (-1: no scan yet)
+			uint32_t quantCopy[64];                           // the component's quantisation table (natural order), taken when its first scan begins
+			bool quantLatched = false;
+			Component()
+			{
+				memset(lastAl, 0xFF, sizeof lastAl);
+				memset(quantCopy, 0, sizeof quantCopy);
+			}
 		};
 
 		// ---- the bits of a scan, read with the stuffing taken out. A marker ends the bytes (zeros after it, and the count of real bits says whether any were used).
@@ -327,6 +338,7 @@ namespace host
 		struct Frame
 		{
 			bool haveFrame = false;
+			bool progressive = false;   // SOF2
 			uint32_t width = 0, height = 0;
 			int count = 0;
 			Component comp[3];
@@ -474,7 +486,7 @@ namespace host
 					return ImageDecodeResult::Done;
 				}
 
-				if (marker == 0xC0 || marker == 0xC1)
+				if (marker == 0xC0 || marker == 0xC1 || marker == 0xC2)
 				{
 					if (f->haveFrame)
 					{
@@ -550,6 +562,7 @@ namespace host
 						f->vMax = std::max(f->vMax, c.v);
 					}
 
+					f->progressive = marker == 0xC2;
 					f->haveFrame = true;
 
 					if (sidesOnly)
@@ -575,10 +588,9 @@ namespace host
 						c.blocksDown = (compHeight + 7) / 8;
 					}
 				}
-				else if (marker == 0xC2 || marker == 0xC3 || (marker >= 0xC5 && marker <= 0xC7) || (marker >= 0xC9 && marker <= 0xCB) || (marker >= 0xCD && marker <= 0xCF))
+				else if (marker == 0xC3 || (marker >= 0xC5 && marker <= 0xC7) || (marker >= 0xC9 && marker <= 0xCB) || (marker >= 0xCD && marker <= 0xCF))
 				{
-					return Refuse(ImageDecodeResult::NotTaken, marker == 0xC2 ? "a progressive JPEG is not read on Linux yet: save it as a PNG or a BMP" :
-						"this kind of JPEG (lossless, hierarchical or arithmetic-coded) is not taken: save it as a PNG or a BMP", why);
+					return Refuse(ImageDecodeResult::NotTaken, "this kind of JPEG (lossless, hierarchical or arithmetic-coded) is not taken: save it as a PNG or a BMP", why);
 				}
 				else if (marker == 0xC4)   // DHT: several tables
 				{
@@ -716,7 +728,237 @@ namespace host
 			}
 		}
 
-		// one scan: the components in it, their tables, the data from dataAt to the next marker. Fills the planes. *after is where the marker after the scan's data is.
+		// A stored coefficient: held to what 16 bits hold (the 8-bit format's own are under 2^12; a hostile file may say more, and is refused).
+		bool Store(int16_t *at, int64_t value)
+		{
+			if (value < -32768 || value > 32767)
+			{
+				return false;
+			}
+
+			*at = (int16_t)value;
+			return true;
+		}
+
+		// ---- ONE BLOCK OF A PROGRESSIVE SCAN (the standard's four kinds, ITU T.81 G.1.2): the DC numbers first (ss = 0, ah = 0), a DC bit more each (ss = 0, ah > 0), the AC numbers of a band first
+		// (ss > 0, ah = 0), and a bit more of each AC number (ss > 0, ah > 0). `al` is the bit this scan is about; *eobrun counts the blocks still to be ended by the last "end of band" run.
+		// Every number that is made is held to what 16 bits hold, every position to the band, and the bits read are counted by Bits, so a scan that is cut short is refused by the caller.
+		bool ProgressiveBlock(Bits *bits, Frame const &f, Component const &c, int16_t *block, int ss, int se, int ah, int al, int32_t *dcPrevious, uint32_t *eobrun, std::string *why)
+		{
+			char const *const tooBig = "a number in the picture's data is bigger than an 8-bit picture has";
+
+			if (ss == 0)
+			{
+				if (ah == 0)   // the DC number, as the difference from the one before
+				{
+					int size = 0;
+
+					if (!DecodeSymbol(bits, f.dc[c.dcTable], &size))
+					{
+						*why = "a DC code in the picture's data is none of its table's";
+						return false;
+					}
+
+					int32_t diff = 0;
+
+					if (size > 0)
+					{
+						diff = Extend(bits->Take(size), size);
+					}
+
+					*dcPrevious += diff;
+
+					if (!Store(&block[0], (int64_t)*dcPrevious * ((int64_t)1 << al)))
+					{
+						*why = tooBig;
+						return false;
+					}
+
+					return true;
+				}
+
+				if (bits->Take(1))   // one more bit of the DC number
+				{
+					if (!Store(&block[0], (int64_t)block[0] | ((int64_t)1 << al)))
+					{
+						*why = tooBig;
+						return false;
+					}
+				}
+
+				return true;
+			}
+
+			if (ah == 0)   // the AC numbers of the band, first time
+			{
+				if (*eobrun > 0)
+				{
+					(*eobrun)--;
+					return true;
+				}
+
+				for (int k = ss; k <= se; k++)
+				{
+					int symbol = 0;
+
+					if (!DecodeSymbol(bits, f.ac[c.acTable], &symbol))
+					{
+						*why = "an AC code in the picture's data is none of its table's";
+						return false;
+					}
+
+					int const run = symbol >> 4, value = symbol & 15;
+
+					if (value != 0)
+					{
+						k += run;
+
+						if (k > se || value > 10)
+						{
+							*why = "a block of the picture's data goes past its band, or has a number of more bits than an 8-bit picture has";
+							return false;
+						}
+
+						if (!Store(&block[kZigzag[k]], (int64_t)Extend(bits->Take(value), value) * ((int64_t)1 << al)))
+						{
+							*why = tooBig;
+							return false;
+						}
+					}
+					else if (run == 15)
+					{
+						k += 15;   // sixteen zeros (the loop's own step is the sixteenth)
+					}
+					else
+					{
+						*eobrun = (uint32_t)1 << run;   // an end of band for this block and the next 2^run - 1 + the bits that follow, less this one
+
+						if (run > 0)
+						{
+							*eobrun += bits->Take(run);
+						}
+
+						(*eobrun)--;
+						break;
+					}
+				}
+
+				return true;
+			}
+
+			// a bit more of each AC number of the band
+			int32_t const p1 = 1 << al, m1 = -(1 << al);
+			int k = ss;
+
+			auto const correct = [&](int16_t *at) -> bool
+			{
+				if (bits->Take(1))
+				{
+					int32_t v = *at;
+
+					if ((v & p1) == 0)
+					{
+						v += v >= 0 ? p1 : m1;
+						return Store(at, v);
+					}
+				}
+
+				return true;
+			};
+
+			if (*eobrun == 0)
+			{
+				for (; k <= se; k++)
+				{
+					int symbol = 0;
+
+					if (!DecodeSymbol(bits, f.ac[c.acTable], &symbol))
+					{
+						*why = "an AC code in the picture's data is none of its table's";
+						return false;
+					}
+
+					int run = symbol >> 4;
+					int32_t newValue = 0;
+					int const value = symbol & 15;
+
+					if (value != 0)
+					{
+						if (value != 1)
+						{
+							*why = "a refining scan gives a number of more than one bit";
+							return false;
+						}
+
+						newValue = bits->Take(1) ? p1 : m1;
+					}
+					else if (run != 15)
+					{
+						*eobrun = (uint32_t)1 << run;
+
+						if (run > 0)
+						{
+							*eobrun += bits->Take(run);
+						}
+
+						break;   // the rest of the band, and the blocks of the run, only get their correction bits
+					}
+
+					// over the numbers there already are (each gets its correction bit) and `run` still-zero places, to the place that is to get the new number (or, for sixteen zeros, past them)
+					do
+					{
+						int16_t *const at = &block[kZigzag[k]];
+
+						if (*at != 0)
+						{
+							if (!correct(at))
+							{
+								*why = tooBig;
+								return false;
+							}
+						}
+						else if (--run < 0)
+						{
+							break;
+						}
+
+						k++;
+					} while (k <= se);
+
+					if (newValue != 0)
+					{
+						if (k > se)
+						{
+							*why = "a number in a refining scan lies past its band";
+							return false;
+						}
+
+						block[kZigzag[k]] = (int16_t)newValue;
+					}
+				}
+			}
+
+			if (*eobrun > 0)
+			{
+				for (; k <= se; k++)
+				{
+					int16_t *const at = &block[kZigzag[k]];
+
+					if (*at != 0 && !correct(at))
+					{
+						*why = tooBig;
+						return false;
+					}
+				}
+
+				(*eobrun)--;
+			}
+
+			return true;
+		}
+
+		// one scan: the components in it, their tables, the data from the scan header to the next marker. A sequential picture's blocks are made into samples at once (the planes); a progressive picture's
+		// coefficients are put together in c.coef, scan after scan, and made into samples when the last scan is read. *after is where the marker after the scan's data is.
 		ImageDecodeResult DecodeScan(uint8_t const *bytes, size_t size, size_t scanAt, Frame *f, size_t *after, std::string *why)
 		{
 			size_t body = 0, length = 0;
@@ -777,24 +1019,72 @@ namespace host
 				found->dcTable = b[2 + 2 * i] >> 4;
 				found->acTable = b[2 + 2 * i] & 15;
 
-				if (found->dcTable > 3 || found->acTable > 3 || !f->dc[found->dcTable].defined || !f->ac[found->acTable].defined)
+				if (found->dcTable > 3 || found->acTable > 3)
 				{
-					return Refuse(ImageDecodeResult::BadPicture, "a scan uses a Huffman table the picture did not define", why);
-				}
-
-				if (!f->quantDefined[found->quantTable])
-				{
-					return Refuse(ImageDecodeResult::BadPicture, "a component uses a quantisation table the picture did not define", why);
+					return Refuse(ImageDecodeResult::BadPicture, "a scan names a Huffman table number outside what the format has", why);
 				}
 
 				scanComps[i] = found;
 			}
 
-			int const ss = b[1 + 2 * inScan], se = b[2 + 2 * inScan], ahAl = b[3 + 2 * inScan];
+			int const ss = b[1 + 2 * inScan], se = b[2 + 2 * inScan], ah = b[3 + 2 * inScan] >> 4, al = b[3 + 2 * inScan] & 15;
 
-			if (ss != 0 || se != 63 || ahAl != 0)
+			if (!f->progressive)
 			{
-				return Refuse(ImageDecodeResult::BadPicture, "a scan that is not a whole sequential one (spectral selection or successive approximation) in a picture that says it is sequential", why);
+				if (ss != 0 || se != 63 || ah != 0 || al != 0)
+				{
+					return Refuse(ImageDecodeResult::BadPicture, "a scan that is not a whole sequential one (spectral selection or successive approximation) in a picture that says it is sequential", why);
+				}
+			}
+			else
+			{
+				// the numbers a progressive scan may have (ITU T.81 G.1.1.1.1): a DC scan is one place (0 to 0), an AC scan one component and a band inside 1 to 63, a refining scan lowers the bit by exactly one
+				if (se > 63 || ss > se || (ss == 0 && se != 0) || (ss > 0 && inScan != 1) || ah > 13 || al > 13 || (ah != 0 && al != ah - 1))
+				{
+					return Refuse(ImageDecodeResult::BadPicture, "a progressive scan's band or bits are not ones the format has", why);
+				}
+
+				// the order of the scans of a component: each place gets its first scan once, and each refinement follows the scan that left it at that bit
+				for (int i = 0; i < inScan; i++)
+				{
+					for (int k = ss; k <= se; k++)
+					{
+						int const last = scanComps[i]->lastAl[k];
+
+						if (ah == 0 ? last != -1 : last != ah)
+						{
+							return Refuse(ImageDecodeResult::BadPicture, ah == 0 ? "a progressive picture has two first scans of one place" : "a progressive scan refines what no scan before it left at the bit before", why);
+						}
+					}
+				}
+			}
+
+			for (int i = 0; i < inScan; i++)
+			{
+				Component *const c = scanComps[i];
+				bool const needDc = ss == 0 && ah == 0, needAc = f->progressive ? ss > 0 : true;
+
+				if ((needDc || !f->progressive) && !f->dc[c->dcTable].defined)
+				{
+					return Refuse(ImageDecodeResult::BadPicture, "a scan uses a Huffman table the picture did not define", why);
+				}
+
+				if (needAc && !f->ac[c->acTable].defined)
+				{
+					return Refuse(ImageDecodeResult::BadPicture, "a scan uses a Huffman table the picture did not define", why);
+				}
+
+				// the component's quantisation table is the one there is when its first scan begins (a table sent again later is for other pictures)
+				if (!c->quantLatched)
+				{
+					if (!f->quantDefined[c->quantTable])
+					{
+						return Refuse(ImageDecodeResult::BadPicture, "a component uses a quantisation table the picture did not define", why);
+					}
+
+					memcpy(c->quantCopy, f->quant[c->quantTable], sizeof c->quantCopy);
+					c->quantLatched = true;
+				}
 			}
 
 			// how many MCUs, and what an MCU is: every block of every component in the scan (interleaved), or one block of the one component (not interleaved)
@@ -821,6 +1111,7 @@ namespace host
 			bits.Start(bytes + body + length, bytes + size);
 
 			int32_t previous[3] = { 0, 0, 0 };
+			uint32_t eobrun = 0;
 			uint32_t untilRestart = f->restartInterval;
 			int nextRestart = 0;
 
@@ -850,6 +1141,7 @@ namespace host
 					nextRestart = (nextRestart + 1) & 7;
 					bits.Start(at + 2, last);
 					previous[0] = previous[1] = previous[2] = 0;
+					eobrun = 0;
 					untilRestart = f->restartInterval;
 				}
 
@@ -875,6 +1167,30 @@ namespace host
 					{
 						for (int bx = 0; bx < across; bx++)
 						{
+							uint32_t const gx = blockX0 + (uint32_t)bx, gy = blockY0 + (uint32_t)by;
+
+							if ((uint64_t)(gx + 1) * 8 > c->planeWidth || (uint64_t)(gy + 1) * 8 > c->planeHeight)
+							{
+								return Refuse(ImageDecodeResult::BadPicture, "a block of the picture's data lies outside its picture", why);
+							}
+
+							if (f->progressive)
+							{
+								int16_t *const stored = c->coef.data() + ((size_t)gy * (c->planeWidth / 8) + gx) * 64;
+
+								if (!ProgressiveBlock(&bits, *f, *c, stored, ss, se, ah, al, &previous[slot], &eobrun, &words))
+								{
+									return Refuse(ImageDecodeResult::BadPicture, words, why);
+								}
+
+								if (bits.Short())
+								{
+									return Refuse(ImageDecodeResult::BadPicture, "the picture's data is cut short", why);
+								}
+
+								continue;
+							}
+
 							int32_t block[64];
 
 							memset(block, 0, sizeof block);
@@ -898,7 +1214,7 @@ namespace host
 
 							// the DC times its quantiser in 64 bits and held to the 32-bit range: a hostile picture can run the DC sum up (400 blocks of +2047 under a 16-bit quantiser of 65535 is past 2^31), and a
 							// 32-bit product would then overflow (undefined, or wrapped to a number of the other sign). Held, such a block is as black or as white as its numbers say.
-							int64_t const dc = (int64_t)previous[slot] * (int64_t)f->quant[c->quantTable][0];
+							int64_t const dc = (int64_t)previous[slot] * (int64_t)c->quantCopy[0];
 
 							block[0] = (int32_t)(std::max)((int64_t)INT32_MIN + 1, (std::min)(dc, (int64_t)INT32_MAX));
 
@@ -932,20 +1248,13 @@ namespace host
 									return Refuse(ImageDecodeResult::BadPicture, "a block of the picture's data goes past its 64 numbers, or has a number of more bits than an 8-bit picture has", why);
 								}
 
-								block[kZigzag[k]] = Extend(bits.Take(value), value) * (int32_t)f->quant[c->quantTable][kZigzag[k]];
+								block[kZigzag[k]] = Extend(bits.Take(value), value) * (int32_t)c->quantCopy[kZigzag[k]];
 								k++;
 							}
 
 							if (bits.Short())
 							{
 								return Refuse(ImageDecodeResult::BadPicture, "the picture's data is cut short", why);
-							}
-
-							uint32_t const gx = blockX0 + (uint32_t)bx, gy = blockY0 + (uint32_t)by;
-
-							if ((uint64_t)(gx + 1) * 8 > c->planeWidth || (uint64_t)(gy + 1) * 8 > c->planeHeight)
-							{
-								return Refuse(ImageDecodeResult::BadPicture, "a block of the picture's data lies outside its picture", why);
 							}
 
 							InverseDct(block, c->plane.data() + (size_t)gy * 8 * c->planeWidth + (size_t)gx * 8, c->planeWidth);
@@ -959,9 +1268,22 @@ namespace host
 				}
 			}
 
-			for (int ci = 0; ci < inScan; ci++)
+			if (!f->progressive)
 			{
-				scanComps[ci]->done = true;
+				for (int ci = 0; ci < inScan; ci++)
+				{
+					scanComps[ci]->done = true;
+				}
+			}
+			else
+			{
+				for (int ci = 0; ci < inScan; ci++)
+				{
+					for (int k = ss; k <= se; k++)
+					{
+						scanComps[ci]->lastAl[k] = (int8_t)al;
+					}
+				}
 			}
 
 			if (bits.Short())
@@ -1131,7 +1453,14 @@ namespace host
 				{
 					for (int i = 0; i < f.count; i++)
 					{
-						f.comp[i].plane.assign((size_t)f.comp[i].planeWidth * f.comp[i].planeHeight, 0);
+						if (f.progressive)
+						{
+							f.comp[i].coef.assign((size_t)(f.comp[i].planeWidth / 8) * (f.comp[i].planeHeight / 8) * 64, 0);
+						}
+						else
+						{
+							f.comp[i].plane.assign((size_t)f.comp[i].planeWidth * f.comp[i].planeHeight, 0);
+						}
 					}
 				}
 				catch (std::bad_alloc const &)
@@ -1276,11 +1605,65 @@ namespace host
 			at = scanAt;
 		}
 
-		for (int i = 0; i < f.count; i++)
+		if (!f.progressive)
 		{
-			if (!f.comp[i].done)
+			for (int i = 0; i < f.count; i++)
 			{
-				return Refuse(ImageDecodeResult::BadPicture, "the picture has a component with no scan", why);
+				if (!f.comp[i].done)
+				{
+					return Refuse(ImageDecodeResult::BadPicture, "the picture has a component with no scan", why);
+				}
+			}
+		}
+		else
+		{
+			// every place of every component must have had its first scan and every refinement down to the last bit: a picture that stops short of that is a cut one, not a coarser one
+			for (int i = 0; i < f.count; i++)
+			{
+				for (int k = 0; k < 64; k++)
+				{
+					if (f.comp[i].lastAl[k] != 0)
+					{
+						return Refuse(ImageDecodeResult::BadPicture, "the progressive picture lacks a scan, or ends before its last refining scan", why);
+					}
+				}
+			}
+
+			// the coefficients are made into samples one component at a time, each one's coefficients let go as its plane is made (so that the most held at once stays under what the baseline has)
+			for (int i = 0; i < f.count; i++)
+			{
+				Component &c = f.comp[i];
+				uint32_t const blocksAcross = c.planeWidth / 8, blocksDown = c.planeHeight / 8;
+
+				try
+				{
+					c.plane.assign((size_t)c.planeWidth * c.planeHeight, 0);
+				}
+				catch (std::bad_alloc const &)
+				{
+					return Refuse(ImageDecodeResult::NoMemory, "there is not the memory for the picture", why);
+				}
+
+				for (uint32_t gy = 0; gy < blocksDown; gy++)
+				{
+					for (uint32_t gx = 0; gx < blocksAcross; gx++)
+					{
+						int16_t const *const stored = c.coef.data() + ((size_t)gy * blocksAcross + gx) * 64;
+						int32_t block[64];
+
+						for (int k = 0; k < 64; k++)
+						{
+							// the 16-bit number times its quantiser, in 64 bits and held to the 32-bit range (as the sequential DC is)
+							int64_t const product = (int64_t)stored[k] * (int64_t)c.quantCopy[k];
+
+							block[k] = (int32_t)(std::max)((int64_t)INT32_MIN + 1, (std::min)(product, (int64_t)INT32_MAX));
+						}
+
+						InverseDct(block, c.plane.data() + (size_t)gy * 8 * c.planeWidth + (size_t)gx * 8, c.planeWidth);
+					}
+				}
+
+				std::vector<int16_t>().swap(c.coef);
 			}
 		}
 

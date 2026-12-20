@@ -16,9 +16,9 @@
 // WHAT IT TAKES: PNG: every colour type (grey, grey and alpha, colour, colour and alpha, palette) at every depth the format has (1, 2, 4, 8, 16), with a palette's see-through (tRNS) and a grey or
 // colour's one see-through colour, interlaced (Adam7) or not, one picture only (an animated PNG is refused). BMP: 1, 4, 8, 16, 24 and 32 bits, with a palette, with bit masks (16 and 32 bits),
 // run-length coded (RLE4, RLE8), bottom-up or top-down, the old OS/2 header and the Windows ones of 40, 52, 56, 108 and 124 bytes; a BMP that holds a JPEG or a PNG inside is refused.
-// JPEG (image_decode_jpeg.cpp): baseline and extended sequential (SOF0, SOF1), 8 bits, Huffman, grey or three components (YCbCr, or RGB when an Adobe part says so), any sampling the format allows, restart intervals,
-// one scan or one a component. REFUSED IN WORDS: progressive (a later beta), CMYK and YCCK, 12 bits, arithmetic-coded, lossless, hierarchical. Its pixels are those of Windows' own decoder, every channel of every
-// pixel (5,339 pictures compared: tests/host_image_decode_jpeg_wic_test.cpp); the memory it asks for is at most 7 bytes a pixel besides the file (the planes, then the pixels).
+// JPEG (image_decode_jpeg.cpp): baseline and extended sequential (SOF0, SOF1) and progressive (SOF2), 8 bits, Huffman, grey or three components (YCbCr, or RGB when an Adobe part says so), any sampling the format allows,
+// restart intervals, one scan or one a component. REFUSED IN WORDS: CMYK and YCCK, 12 bits, arithmetic-coded, lossless, hierarchical. Its pixels are those of Windows' own decoder, every channel of every
+// pixel (5,512 pictures compared, 5,302 of them real files of one machine and 173 progressive: tests/host_image_decode_jpeg_wic_test.cpp); the memory it asks for is at most 7 bytes a pixel besides the file (the planes, then the pixels).
 #pragma once
 
 #include <stddef.h>

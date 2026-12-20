@@ -968,6 +968,131 @@ int main()
 			return f;
 		};
 
+		// the same flat grey as a PROGRESSIVE file: the DC scan of every component (every block: difference 0), then each component's AC scan (every block end-of-band, as runs of up to 32,767 blocks)
+		auto const zeroProgressiveJpeg = [](uint32_t w, uint32_t h, int comps, int across, int down)
+		{
+			using namespace fixtures::jpeg;
+			std::vector<uint8_t> f = { 0xFF, 0xD8, 0xFF, 0xDB, 0x00, 0x43, 0x00 };
+
+			f.insert(f.end(), 64, (uint8_t)16);
+			f.insert(f.end(), { 0xFF, 0xC2 });
+			Put16(&f, 8 + 3u * (uint32_t)comps);
+			f.push_back(8);
+			Put16(&f, h);
+			Put16(&f, w);
+			f.push_back((uint8_t)comps);
+
+			for (int c = 0; c < comps; c++)
+			{
+				f.push_back((uint8_t)(c + 1));
+				f.push_back((uint8_t)(c == 0 ? (across << 4 | down) : 0x11));
+				f.push_back(0);
+			}
+
+			EncTable const dc = DcTable(0);
+			std::vector<uint8_t> symbols;
+			std::vector<int> lengths;
+
+			for (int run = 0; run <= 14; run++)
+			{
+				symbols.push_back((uint8_t)(run * 16));
+				lengths.push_back(4);
+			}
+
+			EncTable const ac = MakeEncTable(symbols, lengths);
+
+			for (int cls = 0; cls < 2; cls++)
+			{
+				EncTable const &t = cls == 0 ? dc : ac;
+
+				f.insert(f.end(), { 0xFF, 0xC4 });
+				Put16(&f, 2 + 1 + 16 + (uint32_t)t.values.size());
+				f.push_back((uint8_t)(cls << 4));
+
+				for (int l = 1; l <= 16; l++)
+				{
+					f.push_back(t.counts[l]);
+				}
+
+				f.insert(f.end(), t.values.begin(), t.values.end());
+			}
+
+			uint32_t const mcusAcross = (w + 8u * (uint32_t)across - 1) / (8u * (uint32_t)across), mcusDown = (h + 8u * (uint32_t)down - 1) / (8u * (uint32_t)down);
+
+			// the DC scan: every component
+			f.insert(f.end(), { 0xFF, 0xDA });
+			Put16(&f, 6 + 2u * (uint32_t)comps);
+			f.push_back((uint8_t)comps);
+
+			for (int c = 0; c < comps; c++)
+			{
+				f.push_back((uint8_t)(c + 1));
+				f.push_back(0x00);
+			}
+
+			f.insert(f.end(), { 0, 0, 0 });
+
+			{
+				Bits bits(&f);
+
+				for (uint64_t m = 0; m < (uint64_t)mcusAcross * mcusDown; m++)
+				{
+					for (int c = 0; c < comps; c++)
+					{
+						for (int b = 0; b < (c == 0 ? across * down : 1); b++)
+						{
+							bits.Put(dc.code[0], dc.length[0]);
+						}
+					}
+				}
+
+				bits.Flush();
+			}
+
+			// each component's AC scan: its blocks (its own size) are all "end of band"
+			for (int c = 0; c < comps; c++)
+			{
+				int const hc = c == 0 ? across : 1, vc = c == 0 ? down : 1;
+				uint32_t const compWidth = (w * (uint32_t)hc + (uint32_t)across - 1) / (uint32_t)across, compHeight = (h * (uint32_t)vc + (uint32_t)down - 1) / (uint32_t)down;
+				uint64_t left = (uint64_t)((compWidth + 7) / 8) * ((compHeight + 7) / 8);
+
+				f.insert(f.end(), { 0xFF, 0xDA });
+				Put16(&f, 6 + 2);
+				f.push_back(1);
+				f.push_back((uint8_t)(c + 1));
+				f.push_back(0x00);
+				f.insert(f.end(), { 1, 63, 0 });
+
+				Bits bits(&f);
+
+				while (left > 0)
+				{
+					uint64_t const take = left > 32767 ? 32767 : left;
+					int run = 0;
+
+					while ((2ull << run) <= take)
+					{
+						run++;
+					}
+
+					bits.Put(ac.code[run * 16], ac.length[run * 16]);
+
+					if (run > 0)
+					{
+						bits.Put((uint32_t)(take - (1ull << run)), run);
+					}
+
+					left -= take;
+				}
+
+				bits.Flush();
+			}
+
+			f.push_back(0xFF);
+			f.push_back(0xD9);
+			return f;
+		};
+
 		struct Case { std::string name; std::vector<uint8_t> bytes; bool png; uint32_t w, h; bool jpeg = false; };
 		uint32_t const side = 2048;   // 4 million pixels: the cap is per pixel, so what holds here holds at 16 million (the biggest legal picture is run below on a 64-bit program)
 		std::vector<Case> cases;
@@ -982,12 +1107,16 @@ int main()
 		cases.push_back({ "JPEG 4:4:4", zeroJpeg(side, side, 3, 1, 1), false, side, side, true });
 		cases.push_back({ "JPEG 4:2:0", zeroJpeg(side, side, 3, 2, 2), false, side, side, true });
 		cases.push_back({ "JPEG grey", zeroJpeg(side, side, 1, 1, 1), false, side, side, true });
+		cases.push_back({ "JPEG progressive 4:4:4", zeroProgressiveJpeg(side, side, 3, 1, 1), false, side, side, true });
+		cases.push_back({ "JPEG progressive 4:2:0", zeroProgressiveJpeg(side, side, 3, 2, 2), false, side, side, true });
+		cases.push_back({ "JPEG progressive grey", zeroProgressiveJpeg(side, side, 1, 1, 1), false, side, side, true });
 
 		if (sizeof(void *) >= 8)
 		{
 			cases.push_back({ "the biggest legal picture: PNG 4096 x 4096 8-bit colour and alpha", zeroPng(4096, 4096, 6, 8, false), true, 4096, 4096 });
 			cases.push_back({ "the biggest legal picture: BMP 4096 x 4096 32-bit", zeroBmp(4096, 4096, 32, false), false, 4096, 4096 });
 			cases.push_back({ "the biggest legal picture: JPEG 4096 x 4096 4:4:4", zeroJpeg(4096, 4096, 3, 1, 1), false, 4096, 4096, true });
+			cases.push_back({ "the biggest legal picture: JPEG progressive 4096 x 4096 4:4:4", zeroProgressiveJpeg(4096, 4096, 3, 1, 1), false, 4096, 4096, true });
 		}
 
 		for (Case const &c : cases)
@@ -1116,8 +1245,8 @@ int main()
 		size_t const sof = sofAt();
 
 		Check(sof > 0 && ImageDecode_Jpeg(good.bytes.data(), good.bytes.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::Done, "(12) the picture the refusals are made from decodes");
-		std::vector<uint8_t> b = with(sof + 1, 0xC2);
-		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken && why.find("progressive") != std::string::npos && px.bgra.empty(), "(12) a progressive JPEG (SOF2): not taken, in words that say so (" + why + ")");
+		std::vector<uint8_t> b = with(sof + 1, 0xC3);
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken && px.bgra.empty(), "(12) a lossless JPEG (SOF3): not taken (" + why + ")");
 		b = with(sof + 1, 0xC9);
 		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken, "(12) an arithmetic-coded JPEG (SOF9): not taken (" + why + ")");
 		b = with(sof + 4, 12);
@@ -1197,22 +1326,24 @@ int main()
 		Check(odd == 0, "(13) " + std::to_string(tried) + " JPEGs with one byte of their headers set to 20 numbers: each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
 	}
 
-	// ---- (14) JPEG: every cut of small pictures, and 30,000 seeded damages to pictures of every layout (a byte set, a bit turned, a stretch cut, repeated, or filled with 0 or 255): never a crash or a hang
+	// ---- (14) JPEG: every cut of small pictures, and 40,000 seeded damages to pictures of every layout (a byte set, a bit turned, a stretch cut, repeated, or filled with 0 or 255): never a crash or a hang
 	{
 		std::vector<std::vector<uint8_t>> corpus;
 
-		for (int kind = 0; kind < 6; kind++)
+		for (int kind = 0; kind < 12; kind++)   // 0 to 5 baseline, 6 to 11 the same layouts progressive (scripts 1 to 4)
 		{
 			fixtures::JpegOptions o;
+			int const layout = kind % 6;
 
-			o.components = kind == 0 ? 1 : 3;
-			o.lumaAcross = (kind == 2 || kind == 4) ? 2 : kind == 3 ? 4 : 1;
-			o.lumaDown = kind == 4 ? 2 : 1;
-			o.restart = (kind == 1 || kind == 5) ? 3 : 0;
-			o.tables = kind % 3;
-			o.separateScans = kind == 5;
+			o.components = layout == 0 ? 1 : 3;
+			o.lumaAcross = (layout == 2 || layout == 4) ? 2 : layout == 3 ? 4 : 1;
+			o.lumaDown = layout == 4 ? 2 : 1;
+			o.restart = (layout == 1 || layout == 5) ? 3 : 0;
+			o.tables = layout % 3;
+			o.separateScans = layout == 5 && kind < 6;
+			o.progressive = kind < 6 ? 0 : 1 + (kind % 4);
 			o.seed = 5000 + (uint32_t)kind;
-			corpus.push_back(fixtures::MakeJpeg(kind == 3 ? 33 : 19, 11, o).bytes);
+			corpus.push_back(fixtures::MakeJpeg(layout == 3 ? 33 : 19, 11, o).bytes);
 		}
 
 		int tried = 0, odd = 0, cutWhole = 0, took = 0;
@@ -1248,7 +1379,7 @@ int main()
 
 		fixtures::Random random(60606);
 
-		for (int round = 0; round < 30000; round++)
+		for (int round = 0; round < 40000; round++)
 		{
 			std::vector<uint8_t> b = corpus[random.Next() % corpus.size()];
 			int const edits = 1 + (int)(random.Next() % 5);
@@ -1404,6 +1535,226 @@ int main()
 			Check(result == ImageDecodeResult::BadPicture && px.bgra.empty() && !why.empty(), "(15) a 4096 x 4096 header with no scan: refused in words, nothing given back (" + why + ")");
 			Check(peak < 1024 * 1024, "(15) and refused without making the pictures' planes (it asked for " + std::to_string(peak) + " bytes; a plane set is 48 MiB)");
 		}
+	}
+
+	// ---- (16) JPEG, progressive: the same pictures sent as scripts of scans (tests/image_fixtures_jpeg.h: JpegOptions::progressive 1 to 4: a libjpeg-like script with successive approximation, bands only,
+	// three bits of approximation with every refinement, one component a scan), in every sampling, with the three kinds of Huffman tables and restart intervals. Each is decoded and (a) laid beside the picture
+	// made from the coefficients the file holds, in double numbers, as the baseline ones are, and (b) compared with the decode of the BASELINE file of the same coefficients: the same numbers have to give
+	// the same bytes, exactly (a progressive file only sends the coefficients in another order).
+	{
+		int made = 0, wrong = 0, notSame = 0, worst = 0;
+		uint32_t const sizes[][2] = { { 1, 1 }, { 7, 5 }, { 8, 8 }, { 16, 16 }, { 17, 9 }, { 33, 17 }, { 64, 48 } };
+		struct Sampling { int across, down; };
+		Sampling const samplings[] = { { 1, 1 }, { 2, 1 }, { 1, 2 }, { 2, 2 }, { 4, 1 } };
+		uint32_t seed = 5000;
+
+		for (auto const &size : sizes)
+		{
+			for (int comps : { 1, 3 })
+			{
+				for (Sampling const &sm : samplings)
+				{
+					if (comps == 1 && (sm.across != 1 || sm.down != 1))
+					{
+						continue;
+					}
+
+					for (int tables = 0; tables < 3; tables++)
+					{
+						fixtures::JpegOptions base;
+
+						base.components = comps;
+						base.lumaAcross = sm.across;
+						base.lumaDown = sm.down;
+						base.quality = (tables == 0) ? 30 : (tables == 1) ? 75 : 95;
+						base.tables = tables;
+						base.seed = seed++;
+
+						fixtures::Picture const baseline = fixtures::MakeJpeg(size[0], size[1], base);
+						ImagePixels baselinePx;
+						std::string baselineWhy;
+
+						if (ImageDecode_Jpeg(baseline.bytes.data(), baseline.bytes.size(), kSide, kPixels, &baselinePx, &baselineWhy) != ImageDecodeResult::Done)
+						{
+							wrong++;
+							printf("  the baseline picture is not decoded: %s\n", baselineWhy.c_str());
+							continue;
+						}
+
+						for (uint32_t restart : { 0u, 3u })
+						{
+							for (int script = 1; script <= 4; script++)
+							{
+								fixtures::JpegOptions o = base;
+
+								o.restart = restart;
+								o.progressive = script;
+
+								fixtures::Picture const picture = fixtures::MakeJpeg(size[0], size[1], o);
+								ImagePixels px;
+								std::string why;
+								ImageDecodeResult const result = ImageDecode_Jpeg(picture.bytes.data(), picture.bytes.size(), kSide, kPixels, &px, &why);
+
+								made++;
+
+								if (result != ImageDecodeResult::Done || px.width != size[0] || px.height != size[1] || px.bgra.size() != picture.bgra.size())
+								{
+									wrong++;
+									printf("  not decoded: progressive %d JPEG %ux%u comps %d sampling %dx%d tables %d restart %u: %s\n", script, size[0], size[1], comps, sm.across, sm.down, tables, restart, why.c_str());
+									continue;
+								}
+
+								int most = 0;
+
+								for (size_t k = 0; k < px.bgra.size(); k++)
+								{
+									int const d = abs((int)px.bgra[k] - (int)picture.bgra[k]);
+
+									most = d > most ? d : most;
+								}
+
+								worst = most > worst ? most : worst;
+
+								if (most > fixtures::kJpegAllowed)
+								{
+									wrong++;
+									printf("  differs by %d: progressive %d JPEG %ux%u comps %d sampling %dx%d tables %d restart %u\n", most, script, size[0], size[1], comps, sm.across, sm.down, tables, restart);
+								}
+
+								if (px.bgra != baselinePx.bgra)
+								{
+									notSame++;
+									printf("  not the baseline's bytes: progressive %d JPEG %ux%u comps %d sampling %dx%d tables %d restart %u\n", script, size[0], size[1], comps, sm.across, sm.down, tables, restart);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		printf("    JPEG progressive: %d pictures, the largest difference from the double-number picture: %d level(s)\n", made, worst);
+		Check(wrong == 0 && made > 400, "(16) JPEG progressive: every script, sampling, table kind and restart interval, " + std::to_string(made) + " pictures, " + std::to_string(wrong) + " not decoded within " + std::to_string(fixtures::kJpegAllowed) + " levels");
+		Check(notSame == 0, "(16) every progressive picture is byte for byte the decode of the baseline file of the same coefficients (" + std::to_string(notSame) + " are not)");
+	}
+
+	// ---- (17) JPEG, progressive: every scan header lied about, the order of the scans broken, and what the scan script must hold. Each ends Done within the limits or refused in words with nothing given back;
+	// a script with a scan dropped or sent twice is never taken
+	{
+		int tried = 0, odd = 0, brokenTaken = 0, brokenTried = 0;
+
+		auto const judge = [&](std::vector<uint8_t> const &b)
+		{
+			ImagePixels px;
+			std::string why;
+			ImageDecodeResult const result = ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why);
+
+			tried++;
+
+			if (result == ImageDecodeResult::Done)
+			{
+				odd += (px.bgra.size() != (size_t)px.width * px.height * 4 || px.width == 0 || px.height == 0 || px.width > kSide || px.height > kSide) ? 1 : 0;
+				return true;
+			}
+
+			odd += (!px.bgra.empty() || px.width != 0 || why.empty()) ? 1 : 0;
+			return false;
+		};
+
+		for (int script = 1; script <= 4; script++)
+		{
+			for (int layout = 0; layout < 2; layout++)
+			{
+				fixtures::JpegOptions o;
+
+				o.components = layout == 0 ? 1 : 3;
+				o.lumaAcross = o.lumaDown = layout == 0 ? 1 : 2;
+				o.restart = script == 2 ? 2 : 0;
+				o.progressive = script;
+				o.seed = 7000 + (uint32_t)(script * 10 + layout);
+
+				std::vector<uint8_t> const good = fixtures::MakeJpeg(16, 16, o).bytes;
+				std::vector<size_t> sos;   // where each scan's marker is
+
+				for (size_t k = 0; k + 1 < good.size(); k++)
+				{
+					if (good[k] == 0xFF && good[k + 1] == 0xDA)
+					{
+						sos.push_back(k);
+					}
+				}
+
+				std::vector<size_t> bounds = sos;
+
+				bounds.push_back(good.size() - 2);   // the end marker
+
+				// (a) every byte of every scan header (the marker's own length, the components and tables, and the four numbers) set to a handful of numbers
+				for (size_t n = 0; n < sos.size(); n++)
+				{
+					size_t const headerEnd = sos[n] + 2 + (((size_t)good[sos[n] + 2] << 8) | good[sos[n] + 3]);
+
+					for (size_t at = sos[n] + 2; at < headerEnd; at++)
+					{
+						for (int value : { 0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 31, 32, 62, 63, 64, 65, 100, 127, 128, 200, 254, 255 })
+						{
+							std::vector<uint8_t> b = good;
+
+							b[at] = (uint8_t)value;
+							judge(b);
+						}
+					}
+
+					// (b) the band and the bits of this scan: every Ss, Se and Ah/Al of a coarse grid
+					for (int ss : { 0, 1, 2, 5, 6, 62, 63, 64, 65 })
+					{
+						for (int se : { 0, 1, 2, 5, 62, 63, 64, 65 })
+						{
+							for (int ah = 0; ah <= 14; ah += 1)
+							{
+								for (int al : { 0, 1, 2, 3, 13, 14, 15 })
+								{
+									std::vector<uint8_t> b = good;
+
+									b[headerEnd - 3] = (uint8_t)ss;
+									b[headerEnd - 2] = (uint8_t)se;
+									b[headerEnd - 1] = (uint8_t)(ah << 4 | al);
+									judge(b);
+								}
+							}
+						}
+					}
+				}
+
+				// (c) the script broken: each scan dropped, each scan sent twice, each pair of neighbours swapped; the first two must never be taken
+				for (size_t n = 0; n < sos.size(); n++)
+				{
+					std::vector<uint8_t> dropped(good.begin(), good.begin() + (ptrdiff_t)sos[n]);
+
+					dropped.insert(dropped.end(), good.begin() + (ptrdiff_t)bounds[n + 1], good.end());
+					brokenTried++;
+					brokenTaken += judge(dropped) ? 1 : 0;
+
+					std::vector<uint8_t> twice(good.begin(), good.begin() + (ptrdiff_t)bounds[n + 1]);
+
+					twice.insert(twice.end(), good.begin() + (ptrdiff_t)sos[n], good.end());
+					brokenTried++;
+					brokenTaken += judge(twice) ? 1 : 0;
+
+					if (n + 1 < sos.size())
+					{
+						std::vector<uint8_t> swapped(good.begin(), good.begin() + (ptrdiff_t)sos[n]);
+
+						swapped.insert(swapped.end(), good.begin() + (ptrdiff_t)sos[n + 1], good.begin() + (ptrdiff_t)bounds[n + 2]);
+						swapped.insert(swapped.end(), good.begin() + (ptrdiff_t)sos[n], good.begin() + (ptrdiff_t)bounds[n + 1]);
+						swapped.insert(swapped.end(), good.begin() + (ptrdiff_t)bounds[n + 2], good.end());
+						judge(swapped);   // the order of two scans may or may not matter: only the usual rule (a picture or words)
+					}
+				}
+			}
+		}
+
+		Check(odd == 0, "(17) " + std::to_string(tried) + " progressive JPEGs with a scan header lied about, or the scan script broken: each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
+		Check(brokenTried > 20 && brokenTaken == 0, "(17) a progressive script with a scan dropped, or one scan sent twice, is never taken (" + std::to_string(brokenTaken) + " of " + std::to_string(brokenTried) + " were)");
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
