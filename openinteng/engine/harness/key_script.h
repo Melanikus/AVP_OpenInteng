@@ -13,7 +13,7 @@
 //                           waits for a click: point: then click: at its end; added 2026-12-20)
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
 //   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
-//   orbit:NAME[:UP[:STEP[:MM[:FROM]]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
+//   orbit:NAME[:UP[:STEP[:MM[:FROM]]]]   the camera DRIVEN by its own keys round the object, module, light, sound or player start NAME (_ for a space: light_3, sound_2, start_1: the n-th player starting position; module_base2a
 //                           for the module when an object has its name too), UP degrees above its centre
 //                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 360; 360: one stop), MM millimetres from the centre (0 or
 //                           not given: from its box's size), the first stop FROM degrees round (0 to 359, 0 when not given: the stops are FROM, FROM + STEP, ...; 0 round
