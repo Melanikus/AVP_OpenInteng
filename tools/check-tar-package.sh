@@ -22,6 +22,9 @@ while [ $# -gt 0 ]; do
 	esac
 done
 case "$maxFiles$maxBytes" in *[!0-9]*|"") echo "refused: a limit is not a whole number" >&2; exit 2 ;; esac
+# A limit of more than 18 digits is refused when it is given: bash's arithmetic is 64 bits and WRAPS without an error, and a sum that stays under a limit of 18 digits
+# (below 10^18) can never reach 2^63 (about 9.2 x 10^18).
+[ "${#maxFiles}" -le 18 ] && [ "${#maxBytes}" -le 18 ] || { echo "refused: a limit has more than 18 digits" >&2; exit 2; }
 refuse() { echo "refused: $1" >&2; exit 1; }
 [ -f "$archive" ] || refuse "no archive at that place"
 [ ! -e "$dest" ] || refuse "the destination folder is there already"
@@ -59,7 +62,11 @@ while IFS= read -r line; do
 	[ -z "${seen[$trimmed]+x}" ] || refuse "the name $trimmed is in the archive twice"
 	seen[$trimmed]=1
 	if [ "$kind" = "-" ]; then
-		files=$((files + 1)); bytes=$((bytes + size))
+		# THE SUM NEVER WRAPS: a size of more than 18 digits is more than any limit allowed above, and one member over the limit is refused on its own before it is added, so the
+		# sum stays under twice the limit (under 2 x 10^18, inside 63 bits). The size is read as a decimal (10#): a leading 0 would make bash read it as octal.
+		[ "${#size}" -le 18 ] || refuse "more bytes than the limit of $maxBytes: a member's size has more than 18 digits (the sizes the list gives)"
+		[ "$((10#$size))" -le "$maxBytes" ] || refuse "more bytes than the limit of $maxBytes: one member is bigger than all of it (the sizes the list gives)"
+		files=$((files + 1)); bytes=$((bytes + 10#$size))
 		[ "$files" -le "$maxFiles" ] || refuse "more files than the limit of $maxFiles"
 		[ "$bytes" -le "$maxBytes" ] || refuse "more bytes than the limit of $maxBytes (the sizes the list gives)"
 	fi
