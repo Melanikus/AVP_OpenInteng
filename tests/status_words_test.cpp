@@ -155,6 +155,27 @@ int main()
 	Check(!StatusWords_ShownWhereIntengHidesIt(StatusSayer::WaypointPlot, false, true) && !StatusWords_ShownWhereIntengHidesIt(StatusSayer::WaypointPlot, false, false),
 		"and only there");
 
+	// WHICH SCREENS DRAW IT (StatusWords_Drawn): inteng's own screens without a status line draw none, whoever said the words; the Waypoint screen and Strategy's edit
+	// view draw their own tools' words only; every other screen draws it
+	{
+		StatusSayer const everySayer[] = { StatusSayer::Other, StatusSayer::WaypointMouse, StatusSayer::StrategyView, StatusSayer::WaypointPlot };
+		bool hubHides = true;
+		bool otherDraws = true;
+
+		for (StatusSayer const sayer : everySayer)
+		{
+			hubHides = hubHides && !StatusWords_Drawn(StatusScreen::Hierarchy, sayer) && !StatusWords_Drawn(StatusScreen::TrackEditing, sayer) &&
+				!StatusWords_Drawn(StatusScreen::Hub, sayer);
+			otherDraws = otherDraws && StatusWords_Drawn(StatusScreen::Other, sayer);
+			Check(StatusWords_Drawn(StatusScreen::Waypoint, sayer) == StatusWords_ShownWhereIntengHidesIt(sayer, true, false) &&
+				StatusWords_Drawn(StatusScreen::StrategyEditView, sayer) == StatusWords_ShownWhereIntengHidesIt(sayer, false, true),
+				"the Waypoint screen and Strategy's edit view draw what StatusWords_ShownWhereIntengHidesIt says, sayer " + std::to_string((int)sayer));
+		}
+
+		Check(hubHides, "the Hierarchy screen, the track being edited and the hub draw no status line, whoever said the words");
+		Check(otherDraws, "every other screen draws it, whoever said the words");
+	}
+
 	// A LEAD FOR ONE SAYER (Dietrich 2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
 	{
 		StatusWords led;

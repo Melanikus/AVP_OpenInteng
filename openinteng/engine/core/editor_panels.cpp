@@ -650,8 +650,16 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	// it there WHILE the words are that screen's mouse tool's (status_words.h StatusSayer), and hides it again at the next words of anything else
 	bool const onWaypointScreen = barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Waypoint") == 0;
 	bool const inStrategyEditView = strategyEditFan && OnStrategyScreen();
-	bool const mouseToolSays = StatusWords_ShownWhereIntengHidesIt(statusWords.Sayer(), onWaypointScreen, inStrategyEditView);
-	texts.status = (onHierarchy || (OnTheTrackScreen() && trackEd.state != host::TrackState::Off) || (onWaypointScreen && !mouseToolSays) || barScreen == host::kIntengHub || OnModuleLinkingScreen() || textPanelText || polyScreenOpen || chooserActive || (inStrategyEditView && !mouseToolSays)) ? "" : (statusWords ? statusWords : "");
+	// Which screen it is decides (status_words.h StatusWords_Drawn); a text panel, a polygon screen or the chooser over the view hides the line on any screen
+	StatusScreen const statusScreen = onHierarchy ? StatusScreen::Hierarchy
+		: (OnTheTrackScreen() && trackEd.state != host::TrackState::Off) ? StatusScreen::TrackEditing
+		: barScreen == host::kIntengHub ? StatusScreen::Hub
+		: onWaypointScreen ? StatusScreen::Waypoint
+		: OnModuleLinkingScreen() ? StatusScreen::ModuleLinking
+		: inStrategyEditView ? StatusScreen::StrategyEditView
+		: StatusScreen::Other;
+	bool const overTheView = textPanelText || polyScreenOpen || chooserActive;
+	texts.status = (!overTheView && StatusWords_Drawn(statusScreen, statusWords.Sayer()) && statusWords) ? statusWords : "";
 	StateLine_Add("statusdrawn", texts.status);   // the harness's: the words the status line draws this frame ("" none); "status" keeps every word, drawn or not
 	hitStatus = ui::Box{ 0, 0, 0, 0 };
 
