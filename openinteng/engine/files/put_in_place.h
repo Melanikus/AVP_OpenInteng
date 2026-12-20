@@ -38,6 +38,7 @@
 // The text of a settings file with one change made, in memory and nothing on the disk (openinteng/platform/linux/stand-ins/windows_calls.cpp); false when the words can't be one line each or the
 // result would be bigger than is read back. PutInPlace_WriteSetting uses it on Linux (below).
 bool OI_IniTextChanged(const std::string &text, const char *section, const char *key, const char *value, std::string *changed);
+bool OI_NewCopyTakesModeOf(HANDLE newCopy, const char *target);   // windows_calls.cpp: the new copy given the mode of the file it will replace, before a byte is written
 #endif
 
 namespace host
@@ -323,6 +324,15 @@ namespace host
 			*why = "its new copy couldn't be made beside it";
 			return false;
 		}
+
+#if defined(OPEN_INTENG_LINUX)
+		// THE NEW COPY IS NEVER WIDER THAN THE FILE IT REPLACES: a private settings file (0600) must not have its new bytes in a file the other users of the machine can read, while they are written or
+		// (when the program ends first) for good. The old file's mode is given to the new copy through the open handle, before a byte is written. (Fixed 2026-12-20: tests/linux/put_in_place_linux_test.cpp.)
+		if (targetThere)
+		{
+			OI_NewCopyTakesModeOf(out, target);
+		}
+#endif
 
 		DWORD wrote = 0;
 		bool const all = WriteFile(out, bytes.data(), (DWORD)bytes.size(), &wrote, nullptr) && wrote == bytes.size() && FlushFileBuffers(out) &&

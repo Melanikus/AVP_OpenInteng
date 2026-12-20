@@ -453,6 +453,24 @@ int main()
 		Check(Absent(ini + ".writing") && !left, "a link as the settings file: no new copy is left beside it");
 	}
 
+	// THE NEW COPY IS NEVER WIDER THAN THE FILE IT REPLACES, from the moment it is made: a settings file of mode 0600 has its new bytes in "<name>.writing" while they are written, flushed
+	// and (when the program ends first) for good; at 0644 another user of the machine could read them there
+	{
+		Case c("the new copy of a private settings file");
+		std::string const target = c.folder + "/AVP_OpenInteng.ini", fresh = target + ".writing";
+		struct stat seen = {};
+		std::string why2;
+
+		SaveTest_Make(target, oldBytes);
+		chmod(target.c_str(), 0600);
+
+		Check(host::PutInPlace_MakeNewCopy(target.c_str(), newBytes, true, &why2), "a private settings file: its new copy is made");
+		bool const statted = stat(fresh.c_str(), &seen) == 0;
+
+		Check(statted && (seen.st_mode & 077) == 0, "a private settings file (0600): its new copy has no bit for the group or others (mode " + std::to_string(seen.st_mode & 0777) + ")");
+		unlink(fresh.c_str());
+	}
+
 	// 3. THE NEW COPY'S OWN NAME IS TAKEN BY SOMETHING HOSTILE
 	{
 		Case c("the new copy's name is a link to a victim file");

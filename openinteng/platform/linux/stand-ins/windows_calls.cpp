@@ -295,6 +295,23 @@ int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *s
 // For a test (tests/linux/put_in_place_linux_test.cpp): called, when set, between the two moves of a replace with a backup, the place where a program that ends leaves the level in its half-way state
 void (*OI_TestsBetweenReplaceMoves)() = nullptr;
 
+// THE NEW COPY TAKES THE OLD FILE'S MODE AT ONCE (put_in_place.h PutInPlace_MakeNewCopy calls this right after it makes "<target>.writing", before a byte is written): a settings file of mode 0600 never has its
+// new bytes in a file of mode 0644, not while they are written, and not for good when the program ends first. The mode is given through the open file (never through a name that could have been swapped for a link).
+// Only a plain file's mode is taken: a target that is a link, a folder or not there gives the new copy the mode it was made with. False when the mode was not given.
+bool OI_NewCopyTakesModeOf(HANDLE newCopy, const char *target)
+{
+	int const descriptor = Posix_PeekDescriptor(newCopy);   // only looks: the HANDLE stays the caller's to use and to close
+	std::string spelled;
+	struct stat old, mine;
+
+	if (descriptor < 0 || !target || !Spelled(target, &spelled) || lstat(spelled.c_str(), &old) != 0 || !S_ISREG(old.st_mode) || fstat(descriptor, &mine) != 0 || !S_ISREG(mine.st_mode))
+	{
+		return false;
+	}
+
+	return fchmod(descriptor, old.st_mode & 07777) == 0;
+}
+
 // REAL: ReplaceFile puts the new file in the old one's place in one step (rename over it), the old one first kept as the backup when a backup is named
 BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const char *backupName, DWORD, void *, void *)
 {
