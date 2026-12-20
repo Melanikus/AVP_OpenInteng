@@ -567,7 +567,8 @@ jobs:
           echo "open_inteng asks for: $needed"
           allowed="libGL.so.1 libX11.so.6 libc.so.6 libgcc_s.so.1 libm.so.6 libopenal.so.1 libstdc++.so.6 "
           [ "$needed" = "$allowed" ] || { echo "::error::the program asks for a library that is not on the list (allowed: $allowed)"; exit 1; }
-          test -f build/third_party/install/lib/libopenal.so.1
+          # the library that ships beside the program gets the same: 64-bit, its own soname, no run path at all, and exactly the libraries a built OpenAL Soft asks for (tools/check-shipped-library.sh)
+          bash tools/check-shipped-library.sh build/third_party/install/lib/libopenal.so.1 libopenal.so.1 "ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libstdc++.so.6"
 
       # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
       # The packer and the checker have tests of their own: they run here first, so that a refusal loosened by an edit stops the run before a package is made
@@ -576,6 +577,7 @@ jobs:
           set -euo pipefail
           bash tools/pack-linux-package-test.sh
           bash tools/check-tar-package-test.sh
+          bash tools/check-shipped-library-test.sh
 
       - name: Make the package
         env:

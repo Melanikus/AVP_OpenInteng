@@ -16,7 +16,8 @@
 #     by Melanikus (Vasquez), Bishop 2's order.)
 #   - The release's own tools: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
 #     job (tools/release-required-checks-test.js; a check not in the list is never looked at, so a new job must be added to both); and the Linux package's packer and checker
-#     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh). (Added 2026-12-20.)
+#     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh), as does the checker of the shipped library (tools/check-shipped-library-test.sh).
+#     (Added 2026-12-20.)
 # A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
 # and what to do if its tool is gone.
 # The build, tests, take-out rows, Snyk, same-flags and coding-standard gates come with the editor's first code (the phase 2 plan, F1-F2).
@@ -305,3 +306,7 @@ jobs:
 
       - name: The checker refuses every archive that is not a plain package, and opens only the rest
         run: bash tools/check-tar-package-test.sh
+
+      # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
+      - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
+        run: bash tools/check-shipped-library-test.sh

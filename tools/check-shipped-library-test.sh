@@ -16,8 +16,8 @@ trap 'rm -rf -- "$work"' EXIT
 [ -f "$CHECK" ] || { bad "tools/check-shipped-library.sh is not there"; echo "SOME CHECKS FAILED ($failed)"; exit 1; }
 command -v gcc > /dev/null || { bad "gcc is not here, so the test cannot make a library"; echo "SOME CHECKS FAILED ($failed)"; exit 1; }
 
-printf 'double half(double x) { return x / 2; }\n' > "$work/lib.c"
-# the libraries asked for in every case below: the C library is always there, and -lm adds libm; the list the check is given names both
+# a library that really uses the C library (puts) and the maths library (sin), so that the linker (which drops what is not used) lists both as asked for
+printf '#include <math.h>\n#include <stdio.h>\ndouble half(double x) { puts("half"); return sin(x) / 2; }\n' > "$work/lib.c"
 ALLOWED="libc.so.6 libm.so.6"
 mk() { # mk NAME EXTRA gcc words...: a shared library named NAME in the work folder
 	local name=$1; shift
@@ -34,7 +34,7 @@ says() { # says WHAT EXPECTED_CODE WORDS ARGS...: run the check, want that exit 
 mk libgood.so.1 -Wl,-soname,libopenal.so.1 && says "a 64-bit library with the soname asked for, no run path, only the libraries on the list: passes" 0 "" "$work/libgood.so.1" libopenal.so.1 "$ALLOWED"
 mk librpath.so.1 -Wl,-soname,libopenal.so.1 -Wl,-rpath,/home/runner/work/build/lib && says "a library with a run path (a folder of the runner's): refused" 1 "run path" "$work/librpath.so.1" libopenal.so.1 "$ALLOWED"
 mk libsoname.so.1 -Wl,-soname,libother.so.1 && says "a library with another soname: refused" 1 "soname" "$work/libsoname.so.1" libopenal.so.1 "$ALLOWED"
-mk libmore.so.1 -Wl,-soname,libopenal.so.1 -lz && says "a library that asks for one more library than the list (libz): refused, and the words name the list" 1 "asks for" "$work/libmore.so.1" libopenal.so.1 "$ALLOWED"
+mk libmore.so.1 -Wl,-soname,libopenal.so.1 -Wl,--no-as-needed -lstdc++ && says "a library that asks for one more library than the list (libstdc++): refused, and the words name the list" 1 "asks for" "$work/libmore.so.1" libopenal.so.1 "$ALLOWED"
 says "a library that asks for fewer than the list says: refused (the list is exact, as the program's is)" 1 "asks for" "$work/libgood.so.1" libopenal.so.1 "libc.so.6 libm.so.6 libdl.so.2"
 if gcc -m32 -shared -fPIC -o "$work/lib32.so.1" "$work/lib.c" -Wl,-soname,libopenal.so.1 2> /dev/null; then
 	says "a 32-bit library: refused" 1 "64-bit" "$work/lib32.so.1" libopenal.so.1 "libc.so.6"
