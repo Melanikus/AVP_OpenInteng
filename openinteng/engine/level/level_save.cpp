@@ -74,6 +74,71 @@ namespace host
 			return std::string(what) + ": " + path + (code ? " (Windows error " + std::to_string((unsigned long)code) + ")" : std::string());
 		}
 
+		// THE SAVE'S OWN LEFTOVERS, taken away at the start of the next save (a program that ended while it saved can leave them), and only these:
+		//   - "<level>.bak.saving.holding" and "<level>.bak.saving.holding.<number>": the copy of the level a replace makes while it keeps the old level (ReplaceFileA). They are the replace's own names, a copy of
+		//     a level that was there, never the only one; only a plain file or a link is taken away (a link only as a name), never a folder;
+		//   - "<level>.bak.saving" when it is byte for byte the level that is there now (a copy of what is already there): it only stands in the way of this save's own backup. One that differs is NEVER
+		//     touched: it can be the only older copy of the level, and the save then says so and writes nothing.
+		// The level itself was judged just before (MayWriteOver): asItWas is its bytes. A leftover that can't be read as a plain file with one name, or can't be taken away, is left, and no word is said of it.
+		// (Added 2026-12-20: tests/linux/level_save_linux_test.cpp.)
+		void RemoveOwnLeftovers(OpenLevelFile *open, std::string const &target, std::vector<char> const &asItWas)
+		{
+			std::string const aside = target + ".bak.saving";
+			std::string const holdingName = aside + ".holding";
+
+			auto const takeAway = [](std::string const &path)
+			{
+				DWORD const attributes = GetFileAttributesA(path.c_str());
+
+				if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0)
+				{
+					DeleteFileA(path.c_str());
+				}
+			};
+
+			takeAway(holdingName);
+
+			// the numbered ones: "<level>.bak.saving.holding." and digits only (at most ten)
+			size_t const slash = holdingName.find_last_of("\\/");
+			std::string const folder = slash == std::string::npos ? std::string(".") : holdingName.substr(0, slash);
+			std::string const prefix = (slash == std::string::npos ? holdingName : holdingName.substr(slash + 1)) + ".";
+			WIN32_FIND_DATAA found;
+			HANDLE const search = FindFirstFileA((folder + "/" + prefix + "*").c_str(), &found);
+
+			if (search != INVALID_HANDLE_VALUE)
+			{
+				std::vector<std::string> names;
+
+				do
+				{
+					std::string const name = found.cFileName;
+					std::string const digits = name.size() > prefix.size() ? name.substr(prefix.size()) : std::string();
+
+					if (name.compare(0, prefix.size(), prefix) == 0 && !digits.empty() && digits.size() <= 10 && digits.find_first_not_of("0123456789") == std::string::npos)
+					{
+						names.push_back(folder + "/" + name);
+					}
+				} while (FindNextFileA(search, &found));
+
+				FindClose(search);
+
+				for (std::string const &path : names)
+				{
+					takeAway(path);
+				}
+			}
+
+			if (PutInPlace_IsThere(aside))
+			{
+				std::vector<char> bytes;
+
+				if (open->MayWriteOver(aside.c_str(), false, &bytes) == LevelSaveResult::Saved && !bytes.empty() && bytes == asItWas)
+				{
+					DeleteFileA(aside.c_str());
+				}
+			}
+		}
+
 		// The target is one the editor writes over: a .rif with room for ".saving" and ".bak" in its path, not a folder, not read-only. *exists: a file is there now.
 		LevelSaveOver TargetIsUsable(OpenLevelFile *open, std::string const &target, bool *exists, std::string *why)
 		{
@@ -459,6 +524,11 @@ namespace host
 		if (mayWrite != LevelSaveOver::Saved)
 		{
 			return mayWrite;
+		}
+
+		if (exists)
+		{
+			RemoveOwnLeftovers(open, target, asItWas);
 		}
 
 		// 1. the temporary file, in the target's own folder (so the last step is a rename on one disk). A "<file>.saving" already there is an earlier save's, and can be
