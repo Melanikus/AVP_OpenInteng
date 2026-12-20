@@ -111,8 +111,10 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $stage 'include') | Out-Null
           foreach ($pattern in 'kcat-openal-soft-*.tar.gz', 'fmtlib-fmt-*.tar.gz', 'fmt-backport-*.patch') {
             $found = @(Get-ChildItem -LiteralPath $env:VCPKG_DOWNLOADS -File -Filter $pattern)
-            if ($found.Count -ne 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds $($found.Count) files named $pattern, and the Linux builds need exactly one" }
-            Copy-Item -LiteralPath $found[0].FullName -Destination (Join-Path $stage 'downloads')
+            # At least one, and every one is taken: the cache restored from an older key may hold the version before the pin's too. The Linux build takes the archive by its exact name and checks
+            # its SHA-512 (avpx/cmake/openal_soft.cmake), so an older one beside it is never used and cannot stop the run.
+            if ($found.Count -lt 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds no file named $pattern, and the Linux builds need one" }
+            Copy-Item -LiteralPath $found.FullName -Destination (Join-Path $stage 'downloads')
           }
           foreach ($name in 'enet', 'mldsa-native', 'mlkem-native') {
             $from = Join-Path $env:GITHUB_WORKSPACE "vcpkg_installed\x86-windows\include\$name"
@@ -242,8 +244,10 @@ jobs:
 
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       # (gl_worker_context_test and gl_picture_failure_test need an X display with GLX: this machine has none, so each says so and ends with 77, which ctest counts as skipped)
+      # (host_level_save_linux_test and level_save_linux_test are only BUILT here, not registered with ctest: they need a stock level to run, a file only a machine with the game has
+      # (tests/linux/run-level-save-tests.sh runs them). Built, so that a change that breaks their compile, in windows_calls.cpp or the Windows test's source list, turns this job red.)
       - name: Build the editor and the tests
-        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test gl_picture_failure_test image_import_linux_test host_image_decode_test
+        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test gl_picture_failure_test image_import_linux_test host_image_decode_test host_level_save_linux_test level_save_linux_test
 
       # What the program is, said by what it is: a 64-bit ELF, and asking for no shared library but these. libopenal.so.1 is ours (built above from the pinned source, in the build folder);
       # libX11 and libGL are the system's; the rest is the C and C++ runtime. A new name here is a library we did not choose: the step fails and says which.
@@ -256,7 +260,8 @@ jobs:
           echo "open_inteng asks for: $needed"
           allowed="libGL.so.1 libX11.so.6 libc.so.6 libgcc_s.so.1 libm.so.6 libopenal.so.1 libstdc++.so.6 "
           [ "$needed" = "$allowed" ] || { echo "::error::the program asks for a library that is not on the list (allowed: $allowed)"; exit 1; }
-          test -f build/third_party/install/lib/libopenal.so.1
+          # the library that ships beside the program gets the same: 64-bit, its own soname, no run path at all, and exactly the libraries a built OpenAL Soft asks for (tools/check-shipped-library.sh)
+          bash tools/check-shipped-library.sh build/third_party/install/lib/libopenal.so.1 libopenal.so.1 "ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libstdc++.so.6"
 
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure

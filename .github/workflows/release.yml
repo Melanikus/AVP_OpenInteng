@@ -73,7 +73,7 @@ jobs:
           if ($tip -cne $env:GITHUB_SHA) { throw "main has moved on to $tip, so this commit is no longer its tip" }
 
           # Every check a pull request into main runs has to have passed on this very commit, by name, each once at least, and none failed.
-          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make"
+          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests"
           $runs = gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the checks of this commit' }
           $runs = @($runs | Where-Object { $_ })
@@ -195,8 +195,10 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $stage 'include') | Out-Null
           foreach ($pattern in 'kcat-openal-soft-*.tar.gz', 'fmtlib-fmt-*.tar.gz', 'fmt-backport-*.patch') {
             $found = @(Get-ChildItem -LiteralPath $env:VCPKG_DOWNLOADS -File -Filter $pattern)
-            if ($found.Count -ne 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds $($found.Count) files named $pattern, and the Linux package needs exactly one" }
-            Copy-Item -LiteralPath $found[0].FullName -Destination (Join-Path $stage 'downloads')
+            # At least one, and every one is taken: the cache restored from an older key may hold the version before the pin's too. The Linux build takes the archive by its exact name and checks
+            # its SHA-512 (avpx/cmake/openal_soft.cmake), so an older one beside it is never used and cannot stop the run.
+            if ($found.Count -lt 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds no file named $pattern, and the Linux package needs one" }
+            Copy-Item -LiteralPath $found.FullName -Destination (Join-Path $stage 'downloads')
           }
           foreach ($name in 'enet', 'mldsa-native', 'mlkem-native') {
             $from = Join-Path $env:GITHUB_WORKSPACE "avpx\vcpkg_installed\x86-windows\include\$name"
@@ -567,7 +569,16 @@ jobs:
           echo "open_inteng asks for: $needed"
           allowed="libGL.so.1 libX11.so.6 libc.so.6 libgcc_s.so.1 libm.so.6 libopenal.so.1 libstdc++.so.6 "
           [ "$needed" = "$allowed" ] || { echo "::error::the program asks for a library that is not on the list (allowed: $allowed)"; exit 1; }
-          test -f build/third_party/install/lib/libopenal.so.1
+          # the library that ships beside the program gets the same: 64-bit, its own soname, no run path at all, and exactly the libraries a built OpenAL Soft asks for (tools/check-shipped-library.sh)
+          bash tools/check-shipped-library.sh build/third_party/install/lib/libopenal.so.1 libopenal.so.1 "ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libstdc++.so.6"
+
+      # The packer and the checker have tests of their own: they run here first, so that a refusal loosened by an edit stops the run before a package is made
+      - name: The packer and the checker refuse what they must
+        run: |
+          set -euo pipefail
+          bash tools/pack-linux-package-test.sh
+          bash tools/check-tar-package-test.sh
+          bash tools/check-shipped-library-test.sh
 
       # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
       - name: Make the package
@@ -583,24 +594,17 @@ jobs:
           install -m 0644 "$real" "$stage/libopenal.so.1"
           install -m 0644 License.txt "$stage/License.txt"
           cp -r shared/licences "$stage/licences"
-          if [ -d shared/graphics ]; then cp -r shared/graphics "$stage/graphics"; fi
+          # the pictures are REQUIRED, as the Windows package requires them (it throws without a planet picture or the clouds): a package without them is not the package the build makes
+          [ -d shared/graphics ] || { echo "::error::the shared files have no graphics folder: the package would ship without its pictures"; exit 1; }
+          cp -r shared/graphics "$stage/graphics"
+          [ -n "$(find "$stage/graphics/AvPx/planets" -maxdepth 1 -type f -name '*.dds' -print -quit)" ] || { echo "::error::no planet picture (graphics/AvPx/planets/*.dds) in the shared files"; exit 1; }
+          [ -f "$stage/graphics/AvPx/sky/clouds.rim" ] || { echo "::error::no graphics/AvPx/sky/clouds.rim in the shared files"; exit 1; }
           # the game's GLSL text, as the pinned game source has it (text only: the HLSL folder is the Windows renderer's and stays out)
           mkdir -p "$stage/shaders"
           cp -r avpx/avpx/shaders/glsl "$stage/shaders/glsl"
           find "$stage" -type d -exec chmod 0755 {} +
           find "$stage" -type f ! -name open_inteng -exec chmod 0644 {} +
           commit_time=$(git log -1 --format=%ct)
-          {
-            echo "AVP_OpenInteng $VERSION for Linux, 64-bit (x86_64)."
-            echo "Built from commit $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
-            echo
-            echo "The compiler: $(g++ --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
-            echo "The packages installed to build it, with their versions:"
-            sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
-            echo
-            echo "The files in this package and their SHA-256:"
-            (cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
-          } > "$stage/BUILD.txt"
           {
             echo "AVP_OpenInteng $VERSION for Linux (64-bit, x86_64)"
             echo
@@ -612,7 +616,27 @@ jobs:
             echo "licences/README.txt was written for the Windows package: where it says AVP_OpenInteng.exe or openal32.dll, read open_inteng or libopenal.so.1. The libraries and how they are linked are the same."
             echo "BUILD.txt says how this package was built."
           } > "$stage/README.txt"
+          # The list of the files and their hashes is made BEFORE BUILD.txt exists (the shell makes the file the moment the redirect opens, so a list made inside it would hash a half-written
+          # BUILD.txt and be a hash that can never match), and after README.txt, so that no file but BUILD.txt itself is left out.
+          listing=$(cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
+          {
+            echo "AVP_OpenInteng $VERSION for Linux, 64-bit (x86_64)."
+            # No run number here: it would make two runs of one commit give two different archives (the same files, the same bytes is the packer's promise). The run is named in the release's notes.
+            echo "Built from commit $GITHUB_SHA."
+            echo
+            echo "The compiler: $(g++ --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
+            echo "The packages installed to build it, with their versions:"
+            sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
+            echo
+            echo "The files in this package and their SHA-256 (every file but this one: a file cannot hold its own hash):"
+            printf '%s\n' "$listing"
+          } > "$stage/BUILD.txt"
           chmod 0644 "$stage/BUILD.txt" "$stage/README.txt"
+          # BUILD.txt's list is read back against the files as they are packed: every file but BUILD.txt once, each with the hash it has
+          (cd "$stage" && sed -n 's/^  \([0-9a-f]\{64\}\)  \(.*\)$/\1  \2/p' BUILD.txt | sha256sum --check --quiet -) || { echo "::error::a hash in BUILD.txt is not the hash of the file it names"; exit 1; }
+          listedNames=$(sed -n 's/^  [0-9a-f]\{64\}  \(.*\)$/\1/p' "$stage/BUILD.txt" | LC_ALL=C sort | tr '\n' ' ')
+          packedNames=$(cd "$stage" && find . -type f ! -name BUILD.txt | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
+          [ "$listedNames" = "$packedNames" ] || { echo "::error::BUILD.txt lists '$listedNames' and the package holds '$packedNames' besides it"; exit 1; }
           # the guard: the package holds exactly these files, and nothing else
           want="open_inteng libopenal.so.1 License.txt BUILD.txt README.txt"
           top=$(cd "$stage" && find . -maxdepth 1 -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
@@ -645,7 +669,7 @@ jobs:
   # know the file, and analysed again if it does, so no verdict older than the run counts. A program is told by its first bytes ("MZ"), never by its
   # name (tools/vt-programs.ps1); every other file is covered by the zip's own scan. What comes back is from outside our code, so AvPx's tools/check-virustotal.ps1 (at the pinned commit) reads every
   # answer before anything here believes it (Tao 3). The owner's ruling, 2026-11-08: if any scanner flags it, the draft is still made, its
-  # text starts by saying so, and the run ends red. The key is in the release environment, and only this job reads it; it can write nothing.
+  # text starts by saying so, and the run ends red. The key is in the release environment, and only the two scan jobs read it (this one for the zip, scan-linux for the Linux tar.gz); it can write nothing.
   scan:
     name: Scan the package on VirusTotal
     needs: build
@@ -898,6 +922,12 @@ jobs:
         shell: pwsh
         run: ./tools/vt-programs-test.ps1
 
+      # The checker that opens the hostile archive (tools/check-tar-package.sh) has a test of its own, a refusal for every way an archive can go wrong: it runs here first, with no key in
+      # reach, so a refusal loosened by an edit stops the run before the archive is opened
+      - name: The checker refuses every archive that is not a plain package
+        shell: bash
+        run: bash tools/check-tar-package-test.sh
+
       # The key reaches only this step, and is taken out of its environment before anything starts. This step starts one program only,
       # the checker, and the key is only ever sent in the x-apikey header to www.virustotal.com. A redirect isn't followed.
       - name: Ask VirusTotal about the package, and every file in it
@@ -1017,7 +1047,7 @@ jobs:
           $programs = @($plan | Where-Object { $_.Alone })
           if ($programs.Count -eq 0) { throw 'No file in the archive starts as a program does, so it is not the package the build makes' }
           $coveredByZip = @($plan | Where-Object { -not $_.Alone })
-          "Sent alone, as programs (their first bytes are MZ or 0x7F ELF): $(@($programs | ForEach-Object { $_.Shown }) -join ', '). Covered by the zip's own scan only: $(if ($coveredByZip.Count) { @($coveredByZip | ForEach-Object { $_.Shown }) -join ', ' } else { 'none' })."
+          "Sent alone, as programs (their first bytes are MZ or 0x7F ELF): $(@($programs | ForEach-Object { $_.Shown }) -join ', '). Covered by the archive's own scan only: $(if ($coveredByZip.Count) { @($coveredByZip | ForEach-Object { $_.Shown }) -join ', ' } else { 'none' })."
           $sent = @()
           foreach ($file in $programs)
           {
@@ -1025,13 +1055,13 @@ jobs:
             $sent += ,@($file.Shown, $fileSha)
             if (-not $started.Contains($fileSha)) { $started[$fileSha] = Send-One $file.Path $fileSha $file.Shown }
           }
-          "Analyses started: $($started.Count) (the zip, and $($started.Count - 1) different programs of the $($plan.Count) files in it). Waiting for them all."
+          "Analyses started: $($started.Count) (the archive, and $($started.Count - 1) different programs of the $($plan.Count) files in it). Waiting for them all."
           $counted = Wait-All $started
 
           $noMark = New-Object System.Text.UTF8Encoding $false
           $counts = $counted[$sha]
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "sha256=$sha`nmalicious=$($counts[0])`nsuspicious=$($counts[1])`nanswered=$($counts[2])`n", $noMark)
-          "the zip: $($counts[0]) malicious, $($counts[1]) suspicious, of $($counts[2]) scanners (sha256 $sha)"
+          "the archive: $($counts[0]) malicious, $($counts[1]) suspicious, of $($counts[2]) scanners (sha256 $sha)"
           $flaggedFiles = 0
           foreach ($s in $sent)
           {
@@ -1042,7 +1072,7 @@ jobs:
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "files=$($plan.Count)`nfiles_flagged=$flaggedFiles`n", $noMark)
 
           if ($flaggedFiles -gt 0) { throw "VirusTotal flagged $flaggedFiles of the $($programs.Count) programs in the package, so no draft is made: a release ships only at zero findings" }
-          "VirusTotal: none of the $($programs.Count) programs in the package was flagged (the zip covers its other $($coveredByZip.Count) files)"
+          "VirusTotal: none of the $($programs.Count) programs in the package was flagged (the archive covers its other $($coveredByZip.Count) files)"
 
 
   publish:
