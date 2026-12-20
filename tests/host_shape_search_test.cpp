@@ -68,7 +68,7 @@ static bool Junction(std::string const &link, std::string const &target)
 	return kind != INVALID_FILE_ATTRIBUTES && (kind & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
 }
 
-static ShapeSearchResult Find(std::string const &setting, std::string const &game, std::string const &name, ShapeSearchFolder *found, std::string *why)
+static ShapeSearchResult FindShapeFile(std::string const &setting, std::string const &game, std::string const &name, ShapeSearchFolder *found, std::string *why)
 {
 	return ShapeSearch_Find(ShapeSearch_Order(setting, game), name, found, why);
 }
@@ -116,7 +116,7 @@ int main(int argc, char **argv)
 
 	// (each look made first, then checked: MSVC builds a check's words before its condition, so words from inside the condition would be the last look's)
 	bool const inGame = Folder(game + "\\shape_rifs") && Shape(game + "\\shape_rifs\\sadar.rif");
-	ShapeSearchResult got = Find("", game, "sadar", &found, &why);
+	ShapeSearchResult got = FindShapeFile("", game, "sadar", &found, &why);
 
 	Check(inGame && got == ShapeSearchResult::Found && found.label == "the game's shape_rifs" && found.path == game + "\\shape_rifs",
 		"(2) only the game's shape_rifs: found there (" + found.label + ")");
@@ -125,21 +125,21 @@ int main(int argc, char **argv)
 
 	bool const inTools = Folder(game + "\\Tools") && Folder(game + "\\Tools\\shape_rifs") && Shape(game + "\\Tools\\shape_rifs\\sadar.rif");
 
-	got = Find("", game, "sadar", &found, &why);
+	got = FindShapeFile("", game, "sadar", &found, &why);
 	Check(inTools && got == ShapeSearchResult::Found && found.label == "the game's Tools\\shape_rifs",
 		"(2) Tools\\shape_rifs holds it too: found there, before the game's shape_rifs (" + found.label + ")");
 
 	bool const inOwn = Shape(own + "\\sadar.rif");
 
-	got = Find(own, game, "sadar", &found, &why);
+	got = FindShapeFile(own, game, "sadar", &found, &why);
 	Check(inOwn && got == ShapeSearchResult::Found && found.label == "ShapeFolder=" && found.path == own, "(2) ShapeFolder= holds it too: found there, before both (" +
 		found.label + ")");
-	got = Find(own, game, "grenade", &found, &why);
+	got = FindShapeFile(own, game, "grenade", &found, &why);
 	Check(got == ShapeSearchResult::NotFound, "(2) a name none holds: not found (" + why + ")");
 	DeleteFileA((own + "\\sadar.rif").c_str());
-	got = Find(own, game, "sadar", &found, &why);
+	got = FindShapeFile(own, game, "sadar", &found, &why);
 	Check(got == ShapeSearchResult::Found && found.label == "the game's Tools\\shape_rifs", "(2) ShapeFolder= without the file: on to the next (" + found.label + ")");
-	got = Find(root + "\\not-there", game, "sadar", &found, &why);
+	got = FindShapeFile(root + "\\not-there", game, "sadar", &found, &why);
 	Check(got == ShapeSearchResult::Found && found.label == "the game's Tools\\shape_rifs" && why.empty(),
 		"(2) a ShapeFolder= that isn't there: passed over without a word (" + found.label + ")");
 
@@ -147,7 +147,7 @@ int main(int argc, char **argv)
 	puts("Fail closed:");
 	auto stopped = [&](std::string const &setting, std::string const &at, ShapeSearchResult want, std::string const &label, std::string const &what)
 	{
-		ShapeSearchResult const got = Find(setting, at, "sadar", &found, &why);
+		ShapeSearchResult const got = FindShapeFile(setting, at, "sadar", &found, &why);
 
 		Check(got == want && found.label == label && why.find(label) != std::string::npos, "(3) " + what + ": stopped at " + found.label + " (" + why + ")");
 	};
@@ -175,12 +175,12 @@ int main(int argc, char **argv)
 
 	// ---- (4) nothing found, and refused before looking
 	puts("Nothing found:");
-	ShapeSearchResult const none = Find(own, game, "grenade", &found, &why);
+	ShapeSearchResult const none = FindShapeFile(own, game, "grenade", &found, &why);
 
 	Check(none == ShapeSearchResult::NotFound && why.find("ShapeFolder=") != std::string::npos && why.find("Tools\\shape_rifs") != std::string::npos &&
 		why.find("the game's shape_rifs") != std::string::npos && why.find(root) == std::string::npos, "(4) the words name the three by label, no folder of the user's: " + why);
-	bool const dotted = Find(own, game, "a.b", &found, &why) == ShapeSearchResult::BadName;
-	bool const device = Find(own, game, "nul", &found, &why) == ShapeSearchResult::BadName;
+	bool const dotted = FindShapeFile(own, game, "a.b", &found, &why) == ShapeSearchResult::BadName;
+	bool const device = FindShapeFile(own, game, "nul", &found, &why) == ShapeSearchResult::BadName;
 
 	Check(dotted && device, "(4) a name with a dot, a device's name: refused before any folder (" + why + ")");
 	got = ShapeSearch_Find({}, "sadar", &found, &why);
