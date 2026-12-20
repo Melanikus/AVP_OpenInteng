@@ -11,6 +11,7 @@
 #include "dynamics.h"        // ColPolyTag, SetupPolygonAccess: the game's own walk through a shape's polygons
 #include "d3_func.h"         // d3d.matProjection
 
+#include <math.h>
 #include <string.h>
 
 // the frame's list of what is on screen, which the game's line of sight walks (los.cpp declares them the same way)
