@@ -27,6 +27,7 @@
 #include "chunk_shape.hpp"
 #include "mishchnk.hpp"
 #include "level_file.h"
+#include "plain_write.h"   // PlainWrite_FOpen: the out file is named on the command line, so it is opened as itself (never through a link, never a second name of another file)
 
 HANDLE avp_CreateFile(const char *name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security, DWORD creation, DWORD flags, HANDLE model)
 {
@@ -171,11 +172,12 @@ static int Make(char const *in, char const *out, bool drop)
 		printf("it is now: %.60s\n", image.data() + name);
 	}
 
-	FILE *file = nullptr;
+	std::string whyNot;
+	FILE *file = PlainWrite_FOpen(out, "wb", &whyNot);
 
-	if (fopen_s(&file, out, "wb") != 0 || !file)
+	if (!file)
 	{
-		return Fail("the out file could not be written");
+		return Fail(("the out file could not be written: " + whyNot).c_str());
 	}
 
 	bool const written = fwrite(image.data(), 1, image.size(), file) == image.size();
