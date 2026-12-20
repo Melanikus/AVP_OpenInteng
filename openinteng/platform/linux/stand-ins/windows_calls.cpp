@@ -295,6 +295,91 @@ int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *s
 // For a test (tests/linux/put_in_place_linux_test.cpp): called, when set, between the two moves of a replace with a backup, the place where a program that ends leaves the level in its half-way state
 void (*OI_TestsBetweenReplaceMoves)() = nullptr;
 
+// All the bytes of the open file source written to the open file target, in pieces, every size worked out checked (SizeSub, SizeAdd); false when a read or a write fails or says something that can't be
+static bool CopyAllBytes(int source, int target)
+{
+	char chunk[65536];
+	ssize_t got;
+	bool good = true;
+
+	while (good && (got = read(source, chunk, sizeof chunk)) > 0)
+	{
+		size_t const have = (size_t)got;   // above 0 here
+
+		if (have > sizeof chunk)
+		{
+			good = false;   // a read that says it gave more than the buffer holds: not trusted
+			break;
+		}
+
+		for (size_t done = 0; done < have && good;)
+		{
+			size_t left = 0;
+
+			// the part of the piece still to write is worked out checked (done is never past the piece); a write that says it wrote more than was left is a failure
+			if (!SizeSub(have, done, &left))
+			{
+				good = false;
+				break;
+			}
+
+			// the byte at place "done" of the piece (under "have" here: the loop asks, and "have" is not more than the buffer) and the "left" bytes from it
+			ssize_t const wrote = write(target, &chunk[done], left);
+
+			if (wrote <= 0 || (size_t)wrote > left || !SizeAdd(done, (size_t)wrote, &done))
+			{
+				good = false;
+			}
+		}
+	}
+
+	return good && got == 0;
+}
+
+// THE OLD FILE KEPT AS A COPY under holding (a name this call makes: O_EXCL, never a link followed), for the backup. The old file is opened as itself and must be the very file that was looked at (there),
+// the copy is made private (0600) while it is written, flushed, and only then given the old file's mode, so it is never wider than the file it copies. 0 when made; else the error number (EEXIST: the name is
+// taken, nothing was made). A copy that fails halfway is taken away again.
+static int CopyOldFileAs(const char *replaced, const struct stat &there, const char *holding)
+{
+	int const source = open(replaced, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+
+	if (source < 0)
+	{
+		return errno ? errno : EIO;
+	}
+
+	struct stat now;
+
+	if (fstat(source, &now) != 0 || !S_ISREG(now.st_mode) || now.st_dev != there.st_dev || now.st_ino != there.st_ino)
+	{
+		close(source);
+		return EIO;
+	}
+
+	int const target = open(holding, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+
+	if (target < 0)
+	{
+		int const why = errno ? errno : EIO;
+
+		close(source);
+		return why;
+	}
+
+	bool good = CopyAllBytes(source, target) && fchmod(target, there.st_mode & 07777) == 0 && fsync(target) == 0;
+
+	close(source);
+	good = (close(target) == 0) && good;
+
+	if (!good)
+	{
+		unlink(holding);   // the name this call just made
+		return EIO;
+	}
+
+	return 0;
+}
+
 // THE NEW COPY TAKES THE OLD FILE'S MODE AT ONCE (put_in_place.h PutInPlace_MakeNewCopy calls this right after it makes "<target>.writing", before a byte is written): a settings file of mode 0600 never has its
 // new bytes in a file of mode 0644, not while they are written, and not for good when the program ends first. The mode is given through the open file (never through a name that could have been swapped for a link).
 // Only a plain file's mode is taken: a target that is a link, a folder or not there gives the new copy the mode it was made with. False when the mode was not given.
@@ -393,7 +478,11 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 
 		for (int attempt = 0; attempt < 2 && !keptByLink; attempt++)
 		{
-			if (link(replaced, holding.c_str()) == 0)
+			// A plain file is kept as a COPY (its own file, with one name: the level has never two names, so a program ended between the moves leaves a level the editor can still save over, which it refuses
+			// for a file with two names); a copy that can't be made (the disk is full) or a link gets the hard link below
+			int const made = S_ISREG(there.st_mode) ? CopyOldFileAs(replaced, there, holding.c_str()) : -1;
+
+			if (made == 0 || (made != EEXIST && link(replaced, holding.c_str()) == 0))
 			{
 				if (rename(holding.c_str(), backup) == 0)
 				{
@@ -406,7 +495,7 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 					return FALSE;
 				}
 			}
-			else if (errno == EEXIST && attempt == 0)
+			else if ((made == EEXIST || errno == EEXIST) && attempt == 0)
 			{
 				unlink(holding.c_str());   // a name this call makes, left by a program that ended: only the name is taken away (a link there is never followed)
 			}
@@ -797,6 +886,7 @@ UINT GetPrivateProfileIntA(const char *section, const char *key, int fallback, c
 // The words a settings line is made of, as the call is given them: a section, a key and a value are each one line's worth. A new-line in any of them would end the line it
 // is written in and begin another that the caller never wrote (a value "a<new-line>[Other]<new-line>x=1" would write a section of its own into the file); a "]" in a section's
 // name, a "=" in a key, or a key that begins with "[" or ";" would be read back as something else than what was written. Such words are refused, and nothing is written.
+// "Begins" is as the READERS see it: both trim blanks and tabs off a line before they look at its first letter, so a key of " [x" or a tab and ";x" is refused too.
 static bool IniWordsAreOneLine(const char *section, const char *key, const char *value)
 {
 	if (strpbrk(section, "\r\n]") != nullptr)
@@ -804,9 +894,14 @@ static bool IniWordsAreOneLine(const char *section, const char *key, const char 
 		return false;
 	}
 
-	if (key && (strpbrk(key, "\r\n=") != nullptr || key[0] == '[' || key[0] == ';'))
+	if (key)
 	{
-		return false;
+		std::string const first = Trimmed(key);   // what the readers see as the line's first letter
+
+		if (strpbrk(key, "\r\n=") != nullptr || (!first.empty() && (first[0] == '[' || first[0] == ';')))
+		{
+			return false;
+		}
 	}
 
 	return !value || strpbrk(value, "\r\n") == nullptr;
@@ -890,12 +985,7 @@ bool OI_IniTextChanged(const std::string &text, const char *section, const char 
 	// A file the reader would not read back is not made: it would leave every setting in it out of reach (kIniMostBytes: the reader's own limit)
 	if (out.size() > kIniMostBytes)
 	{
-		std::string const first = Trimmed(key);   // what the readers see as the line's first letter
-
-		if (strpbrk(key, "\r\n=") != nullptr || (!first.empty() && (first[0] == '[' || first[0] == ';')))
-		{
-			return false;
-		}
+		return false;
 	}
 
 	*changed = out;
@@ -907,7 +997,6 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 	std::string spelled, text;
 
 	if (!section || !file || !Spelled(file, &spelled))
-// "Begins" is as the READERS see it: both trim blanks and tabs off a line before they look at its first letter, so a key of " [x" or a tab and ";x" is refused too.
 	{
 		return FALSE;
 	}
@@ -1272,42 +1361,7 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 		return FALSE;
 	}
 
-	char chunk[65536];
-	ssize_t got;
-	bool good = true;
-
-	while (good && (got = read(source, chunk, sizeof chunk)) > 0)
-	{
-		size_t const have = (size_t)got;   // above 0 here
-
-		if (have > sizeof chunk)
-		{
-			good = false;   // a read that says it gave more than the buffer holds: not trusted
-			break;
-		}
-
-		for (size_t done = 0; done < have && good;)
-		{
-			size_t left = 0;
-
-			// the part of the piece still to write is worked out checked (done is never past the piece); a write that says it wrote more than was left is a failure
-			if (!SizeSub(have, done, &left))
-			{
-				good = false;
-				break;
-			}
-
-			// the byte at place "done" of the piece (under "have" here: the loop asks, and "have" is not more than the buffer) and the "left" bytes from it
-			ssize_t const wrote = write(target, &chunk[done], left);
-
-			if (wrote <= 0 || (size_t)wrote > left || !SizeAdd(done, (size_t)wrote, &done))
-			{
-				good = false;
-			}
-		}
-	}
-
-	good = good && got == 0;
+	bool good = CopyAllBytes(source, target);
 	close(source);
 	good = (close(target) == 0) && good;
 	SetLastError(good ? 0 : ERROR_ACCESS_DENIED);

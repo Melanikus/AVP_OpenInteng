@@ -774,6 +774,10 @@ int main()
 		Check(Holds(target, "old level"), "ended between the moves: the level's name still holds the old level, whole");
 		Check(Holds(fresh, "new level"), "ended between the moves: the new level is whole under its own name");
 		Check(Holds(backup, "old level") || Absent(backup), "ended between the moves: the backup's name holds the old level, or nothing");
+		// ... AND WITH ONE NAME ONLY: a level with two names is one the editor will not save over (the save refuses a hard link's names), so a program ended here must not leave one
+		struct stat named = {};
+		bool const statted = stat(target.c_str(), &named) == 0;
+		Check(statted && named.st_nlink == 1, "ended between the moves: the level's file has one name only (" + std::to_string((long)named.st_nlink) + ")");
 	}
 	{
 		Case c("replace with a backup: the program is killed again and again while it replaces");
