@@ -770,7 +770,19 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 
 		printf("AVP_OpenInteng: keys: orbit %s: stop %d: %s\n", keyOrbit.name.c_str(), stopNumber, wallWords.c_str());
 
-		(void)wall;   // the say part alone: the shot is taken as before
+		if (wall == OrbitWall::Clear || wall == OrbitWall::NoSubject)
+		{
+			keyOrbit.good++;
+		}
+		else
+		{
+			std::string said;
+			host::KeyOrbitReject const what = host::KeyOrbit_NotClear(&keyOrbit, &said);
+
+			printf("AVP_OpenInteng: %s\n", said.c_str());
+			todo.shot = false;
+			todo.done = todo.done || what == host::KeyOrbitReject::Failed;
+		}
 
 		fflush(stdout);
 	}
@@ -835,6 +847,12 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 
 	if (todo.done)
 	{
+		if (!keyOrbit.failed && keyOrbit.good == 0 && keyOrbit.stops.size() > 1)
+		{
+			printf("AVP_OpenInteng: keys: orbit %s: no stop is clear: all %zu were left out for a wall: the step fails\n", keyOrbit.name.c_str(), keyOrbit.stops.size());
+			fflush(stdout);
+		}
+
 		keyOrbitOn = false;
 		return true;
 	}

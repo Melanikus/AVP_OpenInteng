@@ -127,6 +127,15 @@ namespace host
 		bool speedDead = false;          // ] or [ was pressed and the speed did not change: never pressed again
 		int levelPresses = 0;            // frames the keypad's * was held at this stop
 		bool levelDead = false;          // * was held twice and the view did not come level: the look and roll keys level it instead
+		// THE WALL CHECK's state (KeyOrbit_NotClear): the box, the first stop's own round, and how far the search for a clear stop has gone
+		int32_t mins[3] = {}, maxs[3] = {};
+		double askedAround = 0.0;        // the round the step asked for (a one-stop orbit turns away from it and says so)
+		double askedDistance = 0.0;      // the distance as first worked out
+		int turned = 0;                  // a one-stop orbit: the 45-degree turns to the right tried so far, 0 to 7
+		bool movedIn = false;            // a one-stop orbit: the distance has been taken in by a quarter
+		int skipped = 0;                 // stops left out for a wall, no picture taken
+		int good = 0;                    // stops that were clear and had their shot
+		bool failed = false;             // no clear stop was found
 	};
 
 	// The orbit made ready: the stops round the box (mins, maxs, millimetres), `up` degrees above its centre, `step` degrees apart (360 / step stops, rounded;
@@ -134,6 +143,20 @@ namespace host
 	// done the one nearest the camera seen now. False, with the reason, when no stop can be made.
 	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance, double from,
 		KeyOrbitSeen const &seen, std::string *why);
+
+	// What to do with a stop the wall check said is NOT clear (orbit_command.h: OrbitCommand_WallCheck), called in the frame the stop's shot was asked, in place of the shot:
+	//   Skipped  an orbit of several stops: that stop gets no picture and the orbit goes on to the next one
+	//   Retry    a one-stop orbit (a step of 360): the camera goes to the stop 45 degrees further round to the right (the round counts up as the camera goes to its own right) and
+	//            the stop is made again; after the eight turns have been tried it is made again at three quarters of the distance, once; *said names the place taken
+	//   Failed   no clear stop: the orbit ends with its line in *said, and orbit->failed is set
+	enum class KeyOrbitReject
+	{
+		Skipped,
+		Retry,
+		Failed,
+	};
+
+	KeyOrbitReject KeyOrbit_NotClear(KeyOrbit *orbit, std::string *said);
 
 	// One frame: what to hold, press or ask for, from where the camera is now
 	void KeyOrbit_Frame(KeyOrbit *orbit, KeyOrbitSeen const &seen, KeyOrbitDo *out);

@@ -354,6 +354,53 @@ int main()
 
 	Check(!KeyScript_Parse(("orbit:" + std::string(65, 'a')).c_str(), &steps, &why), "refused: a name past 64 letters");
 
+	// THE WALL CHECK's answers (KeyOrbit_NotClear): an orbit of four stops leaves a stop out and goes on; a one-stop orbit goes 45 degrees round to the right at a time, then in by a
+	// quarter, once, and then fails
+	{
+		KeyOrbit four;
+		std::string said;
+
+		Check(KeyOrbit_Start(&four, "box", mins, maxs, 45.0, 90.0, 0.0, 45.0, Seen(start), &why), "a four-stop orbit from 45 starts");
+		four.phase = 4;   // as when a stop's shot was asked
+		Check(KeyOrbit_NotClear(&four, &said) == KeyOrbitReject::Skipped && four.skipped == 1 && four.phase == 4 && four.at == 0 && said.find("left out") != std::string::npos,
+			"a stop that is not clear in an orbit of four is left out (" + said + ")");
+
+		KeyOrbit one;
+		double const asked = 45.0;
+		double const firstDistance = [&]() { KeyOrbit probe; KeyOrbit_Start(&probe, "box", mins, maxs, 45.0, 360.0, 0.0, asked, Seen(start), &why); return probe.distance; }();
+
+		Check(KeyOrbit_Start(&one, "box", mins, maxs, 45.0, 360.0, 0.0, asked, Seen(start), &why) && one.stops.size() == 1, "a one-stop orbit at 45 starts");
+
+		bool turnsRight = true;
+
+		for (int turn = 1; turn <= 7; turn++)
+		{
+			one.phase = 4;
+			KeyOrbitReject const what = KeyOrbit_NotClear(&one, &said);
+
+			turnsRight = turnsRight && what == KeyOrbitReject::Retry && fabs(KeyOrbit_AroundOf(one, 0) - fmod(asked + 45.0 * turn, 360.0)) < 1e-9 && one.phase == 0 && one.at == 0 &&
+				fabs(one.distance - firstDistance) < 1e-6;
+		}
+
+		Check(turnsRight, "a one-stop orbit that is not clear goes 45 degrees further round to the right each time: 90, 135 ... 360 (said last: " + said + ")");
+
+		one.phase = 4;
+		Check(KeyOrbit_NotClear(&one, &said) == KeyOrbitReject::Retry && one.movedIn && fabs(KeyOrbit_AroundOf(one, 0) - asked) < 1e-9 && fabs(one.distance - firstDistance * 0.75) < 1e-6 &&
+			said.find("three quarters") != std::string::npos, "after the eight places it is made again at three quarters of the distance, from the asked place (" + said + ")");
+
+		bool secondRound = true;
+
+		for (int turn = 1; turn <= 7; turn++)
+		{
+			one.phase = 4;
+			secondRound = secondRound && KeyOrbit_NotClear(&one, &said) == KeyOrbitReject::Retry && fabs(one.distance - firstDistance * 0.75) < 1e-6;
+		}
+
+		one.phase = 4;
+		Check(secondRound && KeyOrbit_NotClear(&one, &said) == KeyOrbitReject::Failed && one.failed && said.find("the step fails") != std::string::npos,
+			"at three quarters it tries the 8 places once more and then fails with its line (" + said + ")");
+	}
+
 	printf(checksFailed ? "key_orbit: %d checks FAILED\n" : "key_orbit: every check passed\n", checksFailed);
 	return checksFailed ? 1 : 0;
 }

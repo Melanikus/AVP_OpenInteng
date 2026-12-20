@@ -292,7 +292,78 @@ namespace host
 
 		orbit->first = ((int)floor(fmod(around - from + 720.0, 360.0) / step + 0.5)) % count;   // counted from stop 0, at `from`
 		orbit->startSpeed = seen.speed;
+		for (int k = 0; k < 3; k++)
+		{
+			orbit->mins[k] = mins[k];
+			orbit->maxs[k] = maxs[k];
+		}
+		orbit->askedAround = from;
+		orbit->askedDistance = distance;
 		return true;
+	}
+
+	KeyOrbitReject KeyOrbit_NotClear(KeyOrbit *orbit, std::string *said)
+	{
+		int const count = (int)orbit->stops.size();
+		char line[240];
+
+		if (count > 1)
+		{
+			orbit->skipped++;
+			orbit->phase = 4;   // the stop is over: the next frame goes on to the next one, with no shot taken
+			snprintf(line, sizeof(line), "keys: orbit %s: stop %d of %d (%.0f round) left out: no picture is taken there", orbit->name.c_str(), orbit->at + 1, count, KeyOrbit_AroundOf(*orbit, orbit->at));
+			*said = line;
+			return KeyOrbitReject::Skipped;
+		}
+
+		// a one-stop orbit: the next place. The place is worked out from the box again (the same call as the start's), 45 degrees further round
+		double distance = orbit->askedDistance;
+
+		if (orbit->turned < 7)
+		{
+			orbit->turned++;
+		}
+		else if (!orbit->movedIn)
+		{
+			orbit->movedIn = true;
+			orbit->turned = 0;
+			distance = (orbit->distance > 0.0 ? orbit->distance : distance) * 0.75;
+			orbit->askedDistance = distance;   // the new distance holds from here
+		}
+		else
+		{
+			orbit->failed = true;
+			snprintf(line, sizeof(line), "keys: orbit %s: no stop is clear: not at any of the 8 places round it, nor at three quarters of the distance: the step fails", orbit->name.c_str());
+			*said = line;
+			return KeyOrbitReject::Failed;
+		}
+
+		double const around = fmod(orbit->askedAround + 45.0 * orbit->turned, 360.0);
+		OrbitCamera spot = {};
+		double used = 0.0;
+
+		if (!CameraOrbit_Place(orbit->mins, orbit->maxs, around, orbit->up, orbit->movedIn ? distance : orbit->askedDistance, &spot, &used))
+		{
+			orbit->failed = true;
+			snprintf(line, sizeof(line), "keys: orbit %s: no stop is clear: the next place is past the camera's limits: the step fails", orbit->name.c_str());
+			*said = line;
+			return KeyOrbitReject::Failed;
+		}
+
+		orbit->stops[0] = spot;
+		orbit->distance = used;
+		orbit->around0 = around;
+		orbit->first = 0;
+		orbit->at = 0;
+		orbit->phase = 0;
+		orbit->phaseFrames = 1;
+		orbit->late.clear();
+		orbit->levelPresses = 0;
+		orbit->still = 0;
+		snprintf(line, sizeof(line), "keys: orbit %s: stop 1 is not clear: trying %.0f round (%d turns of 45 to the right from the %.0f asked)%s, %.0f mm from its centre", orbit->name.c_str(), around,
+			orbit->turned, orbit->askedAround, orbit->movedIn ? ", at three quarters of the distance" : "", orbit->distance);
+		*said = line;
+		return KeyOrbitReject::Retry;
 	}
 
 	void KeyOrbit_Frame(KeyOrbit *orbit, KeyOrbitSeen const &seen, KeyOrbitDo *out)
