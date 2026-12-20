@@ -73,6 +73,12 @@ int main()
 	Check(steps.size() == 4 && steps[1].kind == KeyStepKind::MenuLit && steps[1].text == "shape>textures>all on" && steps[1].frames == 4, "a cascade's item is a third part: 4 frames");
 	Check(steps.size() == 4 && steps[3].kind == KeyStepKind::Menu && steps[3].text == "shape>textures", "menu: keeps its own kind beside menulit:");
 
+	printf("key_script: ^ is a comma inside a menu's, a pop-up's or a window part's words\n");
+	Check(KeyScript_Parse("menu:Level>Lighting:_AvPx^_all_lit,popup:Lighting:_AvPx^_marks_unlit,menulit:Level>Lighting:_as_before_(unlit),press:Apply^_then_Ok", &steps, &why) && steps.size() == 4,
+		"a ^ in a menu:, popup:, menulit: or press: part reads, and the comma it stands for does not end the step");
+	Check(steps.size() == 4 && steps[0].text == "level>lighting: avpx, all lit" && steps[1].text == "lighting: avpx, marks unlit" && steps[2].text == "level>lighting: as before (unlit)" && steps[3].text == "apply, then ok",
+		"each ^ is a comma in the kept words, _ a space, the letters in lower case");
+
 	printf("key_script: popup:ROW (a row of the right-click pop-up)\n");
 	Check(KeyScript_Parse("popup:Shape_Mode,popuplit:Shape_Mode,popup:Create_Weapon>Pistol,shot", &steps, &why) && steps.size() == 4, "popup:, popuplit: and a cascade's popup:ROW>ITEM read");
 	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::Popup && steps[0].text == "shape mode" && steps[0].frames == 1 && KeyScript_StepFrames(steps[0]) == 1,

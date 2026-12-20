@@ -23,7 +23,7 @@
 //   menulit:TITLE>ITEM[>ITEM...]   as menu:, but the last part is only pointed at: the title is clicked (and a cascade's row), the pointer is put on the last item and nothing is
 //                           pressed, so that row is lit when the next shot is taken (the menu stays open). The same words, frames and refusals; a part that two rows share is refused too
 //   popup:ROW[>ITEM]        a row of the right-click pop-up that is open (the screen's own: rclick opens it), clicked by its words, as menu: clicks the bar's: ROW is matched to the
-//                           shown words (letters, digits, _ for a space, and . - ( ) / + ' :, in any case, the & mark and any shortcut text after a tab taken out); ROW>ITEM clicks a
+//                           shown words (letters, digits, _ for a space, ^ for a comma (a comma ends a step), and . - ( ) / + ' :, in any case, the & mark and any shortcut text after a tab taken out); ROW>ITEM clicks a
 //                           row that opens a cascade, then the item of that cascade (one frame each). No pop-up open, a row the pop-up has not, or two rows with the same words:
 //                           nothing is clicked, the log says which rows there are, and the pop-up is let go of (Escape)
 //   popuplit:ROW            the pointer put on that pop-up row and nothing pressed, so the row is lit when the next shot is taken (one frame; the same refusals)

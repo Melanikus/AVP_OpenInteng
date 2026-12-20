@@ -118,7 +118,14 @@ namespace host
 		bool MenuLetterAllowed(char letter)
 		{
 			return (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9') || letter == '_' || letter == '.' || letter == '-' || letter == '(' ||
-				letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':';
+				letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':' || letter == '^';
+		}
+
+		// A letter of a menu's, a pop-up's or a window part's words as the step keeps it: _ is a space, ^ is a COMMA (a comma ends a step, and rows such as "Lighting: AvPx, all lit" have one),
+		// the rest in lower case
+		char KeptLetter(char letter)
+		{
+			return letter == '_' ? ' ' : letter == '^' ? ',' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
 		}
 
 		// press:, tick:, untick: and field: (key_script.h): one part's words, kept in lower case with a space for each _, 1 to kKeyScriptMostMenuLetters letters
@@ -135,7 +142,7 @@ namespace host
 					return false;
 				}
 
-				step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+				step->text += KeptLetter(letter);
 			}
 
 			if (step->text.empty() || step->text.size() > kKeyScriptMostMenuLetters)
@@ -186,7 +193,7 @@ namespace host
 					return false;
 				}
 
-				step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+				step->text += KeptLetter(letter);
 			}
 
 			if (letters == 0 || parts > most)
@@ -237,7 +244,7 @@ namespace host
 					return false;
 				}
 
-				step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+				step->text += KeptLetter(letter);
 			}
 
 			if (letters == 0 || parts < 2 || parts > kKeyScriptMostMenuParts)
