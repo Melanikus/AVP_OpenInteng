@@ -621,7 +621,8 @@ jobs:
           listing=$(cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
           {
             echo "AVP_OpenInteng $VERSION for Linux, 64-bit (x86_64)."
-            echo "Built from commit $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+            # No run number here: it would make two runs of one commit give two different archives (the same files, the same bytes is the packer's promise). The run is named in the release's notes.
+            echo "Built from commit $GITHUB_SHA."
             echo
             echo "The compiler: $(g++ --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
             echo "The packages installed to build it, with their versions:"
