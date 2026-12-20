@@ -166,6 +166,7 @@ set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 # openinteng/platform/linux/stand-ins/windows_calls.cpp, and is built with that file and the game's file layer it stands on:
 #   stand_ins_ini_test: the settings (.ini) calls; stand_ins_copy_test: CopyFileA; stand_ins_handle_test: the three calls that ask
 #   something of an open file (GetFileInformationByHandleEx, GetFinalPathNameByHandleW, SetFileInformationByHandle) leave its HANDLE open and whole;
+#   put_in_place_linux_test: a new file put in an old one's place (put_in_place.h) over these stand-ins, every hostile way (links, folders, pipes, a full disk, a program killed at any moment);
 #   checked_size_test: SizeSub and SizeAdd (stand-ins/checked_size.h), which the file reads and writes of the stand-ins work their sizes out with;
 #   read_plain_file_test: VideoImport_ReadPlainFile (stand-ins/read_plain_file.cpp), the one reader of a file a user names;
 #   first_launch_ini_test: FirstLaunch_ReadIni (stand-ins/first_launch_screen.cpp), the read of AVP_OpenInteng.ini.
@@ -183,6 +184,7 @@ endfunction()
 oi_stand_ins_test(stand_ins_ini_test)
 oi_stand_ins_test(stand_ins_copy_test)
 oi_stand_ins_test(stand_ins_handle_test)
+oi_stand_ins_test(put_in_place_linux_test)
 add_executable(checked_size_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/checked_size_test.cpp)
 target_compile_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(checked_size_test PRIVATE ${OI_WORD_FLAG})

@@ -292,11 +292,21 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 	// What Windows' ReplaceFile does, and answers (put_in_place.h reads these numbers): the replaced file must be there, and so must the replacement; a failure before anything moved (1175) leaves both
 	// names as they were. With a backup, the replaced file first moves to it, and a failure of the second move (1177) leaves the old file under the backup's name and the new one under its own.
 	// Without a backup the one rename puts the new file over the old, whole or not at all, so its failure is a 1175.
-	struct stat there;
+	struct stat there, fresh;
 
-	if (lstat(replaced, &there) != 0 || lstat(replacement, &there) != 0)
+	if (lstat(replaced, &there) != 0 || lstat(replacement, &fresh) != 0)
 	{
 		SetLastError(ERROR_FILE_NOT_FOUND);
+		return FALSE;
+	}
+
+	// A FILE is replaced by a FILE, and nothing else moves. What is replaced is a plain file (or a link, whose NAME is then taken over: the file it points at is never written), what replaces it
+	// is a plain file, and they are not the same file. A folder, a pipe, a device or a socket on either side is refused before anything moves (without this a folder named as the target
+	// was moved to the backup's name, and the new file put in its place), and so is a file replaced by itself. 1175: both names keep what they had.
+	// (Fixed 2026-12-20: a folder as the target was moved to the backup. tests/linux/put_in_place_linux_test.cpp.)
+	if (!(S_ISREG(there.st_mode) || S_ISLNK(there.st_mode)) || !S_ISREG(fresh.st_mode) || (there.st_dev == fresh.st_dev && there.st_ino == fresh.st_ino))
+	{
+		SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
 		return FALSE;
 	}
 
@@ -673,33 +683,17 @@ static bool IniWordsAreOneLine(const char *section, const char *key, const char 
 	return !value || strpbrk(value, "\r\n") == nullptr;
 }
 
-BOOL WritePrivateProfileStringA(const char *section, const char *key, const char *value, const char *file)
+// The text of a settings file with ONE change made: key set to value in section (the key and the section added when they are not there), or the key taken out (value null), or the whole
+// section (key null). The lines the change doesn't touch are kept byte for byte. False when the words can't be one line each (IniWordsAreOneLine), or when the result would be bigger than the reader
+// reads back (kIniMostBytes): *changed is then left as it was. Nothing is read or written on the disk: the editor's settings writer on Linux (put_in_place.h) makes its change here, in memory, and
+// puts the whole result in place in one step.
+bool OI_IniTextChanged(const std::string &text, const char *section, const char *key, const char *value, std::string *changed)
 {
-	std::string spelled, text;
-
-	if (!section || !file || !Spelled(file, &spelled))
+	if (!section || !changed || !IniWordsAreOneLine(section, key, value))
 	{
-		return FALSE;
+		return false;
 	}
 
-	if (!IniWordsAreOneLine(section, key, value))
-	{
-		SetLastError(ERROR_INVALID_PARAMETER);
-		return FALSE;
-	}
-
-	// The change is made to the whole file, so the whole file must be read first. A file that isn't there is made. A file that could not be read whole (bigger than
-	// 1 MB, a read that failed, a link, a file this user may not read) is left as it is, and the call fails: written new from the part that was read, the rest of its
-	// settings would be lost. (Fixed 2026-12-20: what the read said was not looked at, and such a file was written new from that part. tests/linux/stand_ins_ini_test.cpp.)
-	bool absent = false;
-
-	if (!ReadIniFile(file, &text, &absent) && !absent)
-	{
-		SetLastError(ERROR_ACCESS_DENIED);
-		return FALSE;
-	}
-
-	// the lines again, with the one change
 	std::string out;
 	bool inSection = false, sectionSeen = false, wrote = false;
 	size_t at = 0;
@@ -764,12 +758,51 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 		out += std::string("[") + section + "]\n" + key + "=" + value + "\n";
 	}
 
-	// A file the reader would not read back is not written: it would leave every setting in it out of reach (kIniMostBytes: the reader's own limit)
+	// A file the reader would not read back is not made: it would leave every setting in it out of reach (kIniMostBytes: the reader's own limit)
 	if (out.size() > kIniMostBytes)
+	{
+		return false;
+	}
+
+	*changed = out;
+	return true;
+}
+
+BOOL WritePrivateProfileStringA(const char *section, const char *key, const char *value, const char *file)
+{
+	std::string spelled, text;
+
+	if (!section || !file || !Spelled(file, &spelled))
+	{
+		return FALSE;
+	}
+
+	if (!IniWordsAreOneLine(section, key, value))
+	{
+		SetLastError(ERROR_INVALID_PARAMETER);
+		return FALSE;
+	}
+
+	// The change is made to the whole file, so the whole file must be read first. A file that isn't there is made. A file that could not be read whole (bigger than
+	// 1 MB, a read that failed, a link, a file this user may not read) is left as it is, and the call fails: written new from the part that was read, the rest of its
+	// settings would be lost. (Fixed 2026-12-20: what the read said was not looked at, and such a file was written new from that part. tests/linux/stand_ins_ini_test.cpp.)
+	bool absent = false;
+
+	if (!ReadIniFile(file, &text, &absent) && !absent)
 	{
 		SetLastError(ERROR_ACCESS_DENIED);
 		return FALSE;
 	}
+
+	// the lines again, with the one change (the same edit the editor's settings writer makes in memory on Linux: put_in_place.h)
+	std::string out;
+
+	if (!OI_IniTextChanged(text, section, key, value, &out))
+	{
+		SetLastError(ERROR_ACCESS_DENIED);   // a file the reader would not read back is not written (kIniMostBytes)
+		return FALSE;
+	}
+
 
 	// The new file is made beside the old one under a name no file has: "<file>.<process number>.tmp", then ".1.tmp" and on. O_EXCL makes it
 	// only when no file or link has that name, so a thing already there is never written, followed or reused. A name that is taken (a file
