@@ -324,6 +324,14 @@ target_compile_definitions(oom_guard_linux_test PRIVATE OI_CRASH_TEST)
 target_link_libraries(oom_guard_linux_test PRIVATE pthread)
 target_link_options(oom_guard_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
+# editor_start_test (added 2026-12-20): starts the REAL editor program (open_inteng) with no display and no game, normal and with -sound, and reads its log and folders: the editor must get through its
+# choice of the settings folder (a log line written before that choice stops it), and nothing may fall back to the folder it was started in. It copies the program into a folder of its own.
+add_executable(editor_start_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/editor_start_test.cpp)
+oi_apply_settings(editor_start_test)
+target_link_options(editor_start_test PRIVATE ${OI_WORD_FLAG})
+add_dependencies(editor_start_test open_inteng)
+add_test(NAME editor_start_test COMMAND editor_start_test $<TARGET_FILE:open_inteng>)
 # video_import_linux_test (added 2026-12-20): Video mode's import on Linux (stand-ins/video_import_linux.cpp) through the PNG-film stand-in decoder, so the whole path is proved with no third-party
 # library: the file read, the ending, the probe, the clip, the still, and the hostile films. It makes its files in a folder of its own (mkdtemp) and opens no window.
 add_executable(video_import_linux_test
