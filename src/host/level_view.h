@@ -72,6 +72,10 @@ inline void FlyCamera_Hold(FlyCamera *camera)
 // Gives back false, with why, if it can't.
 bool LevelView_Start(char *why, size_t whySize);
 
+// LevelView_Start's first part, the one that reads no game file (the renderer's lists and tables, the game's settings): for a window the editor draws before it knows where the game's files are
+// (the Linux first launch asking for the game's folder, file_picker.h). LevelView_Start runs it first, so a start that takes it needs it no more; it is not to be run twice in one program.
+bool LevelView_StartBare(char *why, size_t whySize);
+
 // Opens the level with this name (a file in the game's avp_rifs folder, without ".rif"), as the game starts a level, and gives back where
 // the level puts the player, as a camera. The name is checked by the game's own rule for level file names first.
 // Gives back false, with why, if the name is refused.
