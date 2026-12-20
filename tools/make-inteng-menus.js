@@ -336,7 +336,63 @@ function readStatus(bytes, menus) {
 
 	// "extras" is optional: items of OURS on a built page that inteng has no record for (Track Editing's Turn End). "additions" is optional too: items of OURS put into one of
 	// inteng's tables (the hub's File > Save, the owner's), each NAMED by its note, which the C++ carries as a comment over the item
-	exactKeys(status, ['screens', 'items', 'standIns'].concat('extras' in status ? ['extras'] : [], 'additions' in status ? ['additions'] : []), 'the status file');
+	// "corrections" is optional too: OUR corrections of inteng's own words on an item (a misspelling), each NAMED by its note as an addition is
+	exactKeys(status, ['screens', 'items', 'standIns'].concat('extras' in status ? ['extras'] : [], 'additions' in status ? ['additions'] : [],
+		'corrections' in status ? ['corrections'] : []), 'the status file');
+
+	if ('corrections' in status) {
+		if (!Array.isArray(status.corrections)) {
+			refuse('the status file\'s corrections are not a list');
+		}
+
+		const corrected = new Set();
+
+		status.corrections.forEach((correction, i) => {
+			const at = `status correction ${i}`;
+
+			// A correction names its record by the record's address in inteng.exe and gives the words read there ("from"), so it can never land on another
+			// record, and a change of the read-out it was made for refuses it instead of correcting something else. inteng-menus.json keeps inteng's own words
+			exactKeys(correction, ['record', 'from', 'to', 'note'], at);
+			hex(correction.record, `${at}'s record`);
+
+			const found = menus.tables.flatMap((t) => t.records).filter((r) => r.address === correction.record);
+
+			if (found.length !== 1) {
+				refuse(`${at}: ${found.length} records at ${correction.record}, not 1`);
+			}
+
+			if (corrected.has(correction.record)) {
+				refuse(`${at}: the record at ${correction.record} is corrected twice`);
+			}
+
+			corrected.add(correction.record);
+
+			if (found[0].kind === 0 || found[0].words === '') {
+				refuse(`${at}: the record at ${correction.record} is a menu's title or a blank line, not an item`);
+			}
+
+			if (found[0].words !== correction.from) {
+				refuse(`${at}: the record at ${correction.record} reads "${found[0].words}", not "${correction.from}"`);
+			}
+
+			words(correction.to, `${at}'s to`);
+
+			if (correction.to === correction.from) {
+				refuse(`${at}: its to is its from: it corrects nothing`);
+			}
+
+			if (shown(correction.to).length > kNameMost) {
+				refuse(`${at}: its to is longer than ${kNameMost} letters`);
+			}
+
+			// the note becomes a C++ comment, as an addition's does
+			text(correction.note, `${at}'s note`);
+
+			if (correction.note.length > 400 || correction.note.includes('\\') || correction.note.includes('??')) {
+				refuse(`${at}: its note is longer than 400 letters or holds a "\\" or "??"`);
+			}
+		});
+	}
 
 	if ('additions' in status) {
 		if (!Array.isArray(status.additions)) {
@@ -788,7 +844,8 @@ function build(menus, status, built) {
 		const records = table.records;
 
 		// level: 0 an item, 1 an item that opens a CASCADE (inteng's kind 1 with kind 2 records under it; reassess/dialog-look-drake.md BAR-10), 2 a row of that cascade (kind 2)
-		const addItem = (menu, name, r, command, words, level = 0) => {
+		// correction: OUR correction of inteng's words on this item (status "corrections"), or null; its note goes over the item in the C++
+		const addItem = (menu, name, r, command, words, level = 0, correction = null) => {
 			const said = level === 1 ? [] : itemOf(table.address, command);
 
 			if (said.length > 1) {
@@ -819,7 +876,8 @@ function build(menus, status, built) {
 				refuse(`table ${table.address}, record ${r}: "${name}${kTagWords[tag]}" is longer than ${kNameMost} letters`);
 			}
 
-			menu.items.push({ name, action: (s + 1) * 0x10000 + r, command, tag, work, toScreen, access: accessIn(name, words), level });
+			menu.items.push({ name, action: (s + 1) * 0x10000 + r, command, tag, work, toScreen, access: accessIn(name, words), level,
+				...(correction ? { note: correction.note, noteList: 'corrections' } : {}) });
 		};
 
 		records.forEach((record, r) => {
@@ -838,9 +896,12 @@ function build(menus, status, built) {
 			} else {
 				const menu = screen.menus[screen.menus.length - 1];
 				const next = records[r + 1];
+				// an item's words corrected by the status file (readStatus checked the correction names this record and the words read there)
+				const correction = (status.corrections || []).find((c) => c.record === record.address) || null;
+				const itemWords = correction ? correction.to : record.words;
 
 				if (record.kind === 1 && next && next.kind === 2) {
-					addItem(menu, shown(record.words), r, command, record.words, 1);   // a cascade's own row (BAR-10); its kind-2 rows follow it, level 2
+					addItem(menu, shown(itemWords), r, command, itemWords, 1, correction);   // a cascade's own row (BAR-10); its kind-2 rows follow it, level 2
 					return;
 				}
 
@@ -848,7 +909,7 @@ function build(menus, status, built) {
 					return;   // a blank line: the bar has no separators yet (ours until run 1), so it's left out
 				}
 
-				addItem(menu, shown(record.words), r, command, record.words, record.kind === 2 ? 2 : 0);
+				addItem(menu, shown(itemWords), r, command, itemWords, record.kind === 2 ? 2 : 0, correction);
 			}
 		});
 
@@ -1025,7 +1086,7 @@ function emit(screens) {
 
 			for (const item of menu.items) {
 				if (item.note) {
-					out.push(`\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, additions): ${item.note}`);
+					out.push(`\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, ${item.noteList || 'additions'}): ${item.note}`);
 				}
 
 				out.push(`\t\t\t{ ${cpp(item.name)}, 0x${item.action.toString(16)}, 0x${item.command.toString(16)}, IntengTag::${kTagCpp[item.tag]}, IntengWork::${kWorkCpp[item.work]}, ${item.toScreen}, ${'access' in item ? item.access : -1}${item.level ? `, ${item.level}` : ''} },`);
