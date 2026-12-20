@@ -18,6 +18,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -79,7 +80,7 @@ static int OpenDescriptors()
 	return count - 1;
 }
 
-static bool Make(std::string const &name, std::string const &text, mode_t mode = 0644)
+static bool SaveTest_Make(std::string const &name, std::string const &text, mode_t mode = 0644)
 {
 	int const file = open(name.c_str(), O_WRONLY | O_CREAT | O_TRUNC, mode);
 
@@ -93,7 +94,7 @@ static bool Make(std::string const &name, std::string const &text, mode_t mode =
 	return close(file) == 0 && good && chmod(name.c_str(), mode) == 0;
 }
 
-static bool Text(std::string const &name, std::string *text)
+static bool SaveTest_Text(std::string const &name, std::string *text)
 {
 	FILE *file = fopen(name.c_str(), "rb");
 
@@ -120,7 +121,7 @@ static bool Holds(std::string const &name, std::string const &want)
 {
 	std::string text;
 
-	return Text(name, &text) && text == want;
+	return SaveTest_Text(name, &text) && text == want;
 }
 
 static bool Absent(std::string const &name)
@@ -312,7 +313,7 @@ int main()
 		Case c("a small file is replaced");
 		std::string const target = c.folder + "/settings.ini", why;
 
-		Make(target, oldBytes);
+		SaveTest_Make(target, oldBytes);
 		Check(Write(target, newBytes, true), "replaced: the call says so");
 		Check(Holds(target, newBytes), "replaced: the file holds the new bytes");
 		Check(Listing(c.folder) == "settings.ini", "replaced: nothing is left beside it (" + Listing(c.folder) + ")");
@@ -329,14 +330,14 @@ int main()
 		std::string const target = c.folder + "/private.ini";
 		struct stat seen;
 
-		Make(target, oldBytes, 0600);
+		SaveTest_Make(target, oldBytes, 0600);
 		Write(target, newBytes, true);
 
 		bool const there = stat(target.c_str(), &seen) == 0;
 
 		Check(there && (seen.st_mode & 07777) == 0600, "a settings file of mode 0600 stays 0600 after a write (Windows' replace merges the old file's attributes into the new one, and so does this)");
 
-		Make(target, oldBytes, 0640);
+		SaveTest_Make(target, oldBytes, 0640);
 		Write(target, newBytes, true);
 		Check(stat(target.c_str(), &seen) == 0 && (seen.st_mode & 07777) == 0640, "a settings file of mode 0640 stays 0640");
 	}
@@ -347,7 +348,7 @@ int main()
 		std::string const target = c.folder + "/settings.ini";
 
 		mkdir(target.c_str(), 0755);
-		Make(target + "/inside.txt", "inside");
+		SaveTest_Make(target + "/inside.txt", "inside");
 		Check(!WriteAsTheEditorDoes(target, newBytes), "a folder: the write is refused");
 		Check(IsFolder(target) && Holds(target + "/inside.txt", "inside"), "a folder: it is still a folder, with what was in it");
 		Check(Listing(c.folder) == "settings.ini", "a folder: no new copy is left beside it (" + Listing(c.folder) + ")");
@@ -358,7 +359,7 @@ int main()
 		Case c("the target is a link to a file");
 		std::string const real = c.folder + "/real.ini", target = c.folder + "/settings.ini";
 
-		Make(real, oldBytes);
+		SaveTest_Make(real, oldBytes);
 		symlink("real.ini", target.c_str());
 		Write(target, newBytes, true);
 		Check(Holds(real, oldBytes), "a link: the file it points at is as it was (never written through)");
@@ -391,7 +392,7 @@ int main()
 		Case c("the target is read-only");
 		std::string const target = c.folder + "/settings.ini";
 
-		Make(target, oldBytes, 0444);
+		SaveTest_Make(target, oldBytes, 0444);
 
 		std::string why;
 		bool left = false;
@@ -408,7 +409,7 @@ int main()
 		Case c("the target has a second name");
 		std::string const target = c.folder + "/settings.ini", other = c.folder + "/other-name.ini";
 
-		Make(target, oldBytes);
+		SaveTest_Make(target, oldBytes);
 		link(target.c_str(), other.c_str());
 		Check(Write(target, newBytes, true), "a second name: the write is made");
 		Check(Holds(target, newBytes), "a second name: the file holds the new bytes");
@@ -435,8 +436,8 @@ int main()
 		Case c("the new copy's name is a link to a victim file");
 		std::string const target = c.folder + "/settings.ini", victim = c.folder + "/victim.txt";
 
-		Make(target, oldBytes);
-		Make(victim, "the victim");
+		SaveTest_Make(target, oldBytes);
+		SaveTest_Make(victim, "the victim");
 		symlink("victim.txt", (target + ".writing").c_str());
 		Write(target, newBytes, true);
 		Check(Holds(victim, "the victim"), "a link where the new copy goes: the file it points at is never written");
@@ -446,9 +447,9 @@ int main()
 		Case c("the new copy's name is a folder");
 		std::string const target = c.folder + "/settings.ini";
 
-		Make(target, oldBytes);
+		SaveTest_Make(target, oldBytes);
 		mkdir((target + ".writing").c_str(), 0755);
-		Make(target + ".writing/inside.txt", "inside");
+		SaveTest_Make(target + ".writing/inside.txt", "inside");
 		bool const done = Write(target, newBytes, true);
 
 		Check(!done, "a folder where the new copy goes: the write is refused");
@@ -458,8 +459,8 @@ int main()
 		Case c("an earlier write's new copy is there, and the file is too");
 		std::string const target = c.folder + "/settings.ini";
 
-		Make(target, oldBytes);
-		Make(target + ".writing", "an earlier write's");
+		SaveTest_Make(target, oldBytes);
+		SaveTest_Make(target + ".writing", "an earlier write's");
 		Check(Write(target, newBytes, true), "an earlier copy: the write is made");
 		Check(Holds(target, newBytes) && Listing(c.folder) == "settings.ini", "an earlier copy: the file holds the new bytes and the old copy is cleared");
 	}
@@ -467,7 +468,7 @@ int main()
 		Case c("an earlier write's new copy is there and the file is not (it may be the only copy)");
 		std::string const target = c.folder + "/settings.ini";
 
-		Make(target + ".writing", "the only copy there is");
+		SaveTest_Make(target + ".writing", "the only copy there is");
 		bool const done = Write(target, newBytes, false);
 
 		Check(!done && Holds(target + ".writing", "the only copy there is"), "the only copy: refused, and the copy is not deleted");
@@ -479,7 +480,7 @@ int main()
 		Case c("the folder is not writable");
 		std::string const target = c.folder + "/settings.ini";
 
-		Make(target, oldBytes);
+		SaveTest_Make(target, oldBytes);
 		chmod(c.folder.c_str(), 0555);
 		bool const done = Write(target, newBytes, true);
 
@@ -491,7 +492,7 @@ int main()
 		std::string const target = c.folder + "/settings.ini";
 		struct rlimit before, limit;
 
-		Make(target, oldBytes);
+		SaveTest_Make(target, oldBytes);
 		getrlimit(RLIMIT_FSIZE, &before);
 		limit = before;
 		limit.rlim_cur = 4096;
@@ -538,7 +539,7 @@ int main()
 		Case c("the program ends after the new copy is made, before the swap");
 		std::string const target = c.folder + "/settings.ini";
 
-		Make(target, oldBytes);
+		SaveTest_Make(target, oldBytes);
 
 		pid_t const child = fork();
 
@@ -561,7 +562,7 @@ int main()
 		std::string const a = "[A]\n" + std::string(6000, 'a') + "\n", b = "[B]\n" + std::string(6000, 'b') + "\n";
 		int whole = 0, bad = 0;
 
-		Make(target, a);
+		SaveTest_Make(target, a);
 		srand(12345);
 
 		for (int round = 0; round < 80; round++)
@@ -570,6 +571,7 @@ int main()
 
 			if (child == 0)
 			{
+				prctl(PR_SET_PDEATHSIG, SIGKILL);
 				for (int i = 0; i < 100000; i++)
 				{
 					Write(target, (i & 1) ? a : b, true);
@@ -586,7 +588,7 @@ int main()
 
 			std::string text;
 
-			if (Text(target, &text) && (text == a || text == b))
+			if (SaveTest_Text(target, &text) && (text == a || text == b))
 			{
 				whole++;
 			}
@@ -607,7 +609,7 @@ int main()
 		std::string why;
 		bool left = false;
 
-		Make(target, "[Editor]\nCameraSpeed=6\nFontScale=1.5\n");
+		SaveTest_Make(target, "[Editor]\nCameraSpeed=6\nFontScale=1.5\n");
 		bool const done = host::PutInPlace_WriteSetting(target.c_str(), "Editor", "CameraSpeed", "9", &why, &left);
 
 		Check(done, "a setting: kept (" + std::string(done ? "" : why) + ")");
@@ -630,7 +632,7 @@ int main()
 		std::string why;
 		bool left = false;
 
-		Make(target, "[Editor]\nCameraSpeed=6\n");
+		SaveTest_Make(target, "[Editor]\nCameraSpeed=6\n");
 		bool const done = host::PutInPlace_WriteSetting(target.c_str(), "Editor", "CameraSpeed", "9\n[Evil]\nx=1", &why, &left);
 
 		Check(!done && Holds(target, "[Editor]\nCameraSpeed=6\n"), "a value with a new-line: refused, the file is as it was");
@@ -649,8 +651,8 @@ int main()
 		Case c("replace with a backup: the plain way");
 		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
 
-		Make(target, "old level");
-		Make(fresh, "new level");
+		SaveTest_Make(target, "old level");
+		SaveTest_Make(fresh, "new level");
 		Check(host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str()), "with a backup: replaced");
 		Check(Holds(target, "new level") && Holds(backup, "old level") && Absent(fresh), "with a backup: the new level is in place, the old one is under the backup's name, the new copy's name is free");
 	}
@@ -659,8 +661,8 @@ int main()
 		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
 
 		mkdir(target.c_str(), 0755);
-		Make(target + "/inside.txt", "inside");
-		Make(fresh, "new level");
+		SaveTest_Make(target + "/inside.txt", "inside");
+		SaveTest_Make(fresh, "new level");
 		bool const done = host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str());
 
 		Check(!done, "a folder as the target: the replace is refused (Windows refuses it)");
@@ -670,7 +672,7 @@ int main()
 		Case c("replace: the new copy is a folder");
 		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
 
-		Make(target, "old level");
+		SaveTest_Make(target, "old level");
 		mkdir(fresh.c_str(), 0755);
 		bool const done = host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str());
 
@@ -680,26 +682,41 @@ int main()
 		Case c("replace: a file replaced by itself");
 		std::string const target = c.folder + "/level.rif";
 
-		Make(target, "the level");
+		SaveTest_Make(target, "the level");
 		bool const done = host::PutInPlace_Replace(target.c_str(), target.c_str(), nullptr);
 
 		Check(!done && Holds(target, "the level"), "a file replaced by itself: refused, the file is whole");
 	}
 	{
+		Case c("replace: the backup is the same file as the new copy, or as the file replaced");
+		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", second = c.folder + "/level.rif.second";
+
+		SaveTest_Make(target, "old level");
+		SaveTest_Make(fresh, "new level");
+		Check(!host::PutInPlace_Replace(target.c_str(), fresh.c_str(), fresh.c_str()), "the backup named as the new copy: refused");
+		Check(Holds(target, "old level") && Holds(fresh, "new level"), "the backup named as the new copy: both files are as they were (the new bytes are not lost)");
+		Check(!host::PutInPlace_Replace(target.c_str(), fresh.c_str(), target.c_str()), "the backup named as the file replaced: refused");
+		Check(Holds(target, "old level") && Holds(fresh, "new level"), "the backup named as the file replaced: both files are as they were");
+
+		link(fresh.c_str(), second.c_str());   // the backup is another NAME of the new copy
+		Check(!host::PutInPlace_Replace(target.c_str(), fresh.c_str(), second.c_str()), "the backup is a second name of the new copy: refused");
+		Check(Holds(target, "old level") && Holds(fresh, "new level") && Holds(second, "new level"), "the backup is a second name of the new copy: nothing moved");
+	}
+	{
 		Case c("replace: an older backup is there");
 		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
 
-		Make(target, "old level");
-		Make(fresh, "new level");
-		Make(backup, "an older backup");
+		SaveTest_Make(target, "old level");
+		SaveTest_Make(fresh, "new level");
+		SaveTest_Make(backup, "an older backup");
 		Check(host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str()) && Holds(backup, "old level"), "an older backup: replaced by the level that was there, only now");
 	}
 	{
 		Case c("replace with a backup: the program ends between the two moves");
 		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
 
-		Make(target, "old level");
-		Make(fresh, "new level");
+		SaveTest_Make(target, "old level");
+		SaveTest_Make(fresh, "new level");
 
 		pid_t const child = fork();
 
@@ -723,16 +740,16 @@ int main()
 		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
 		int whole = 0, bad = 0;
 
-		Make(target, "level 0");
+		SaveTest_Make(target, "level 0");
 		srand(777);
 
 		for (int round = 0; round < 80; round++)
 		{
 			std::string const was = "level " + std::to_string(round) + std::string(3000, 'o'), now = "level " + std::to_string(round + 1) + std::string(3000, 'n');
 
-			Make(target, was);
+			SaveTest_Make(target, was);
 			unlink(backup.c_str());
-			Make(fresh, now);
+			SaveTest_Make(fresh, now);
 
 			pid_t const child = fork();
 
@@ -753,7 +770,7 @@ int main()
 
 			std::string text;
 
-			if (Text(target, &text) && (text == was || text == now))
+			if (SaveTest_Text(target, &text) && (text == was || text == now))
 			{
 				whole++;
 			}
