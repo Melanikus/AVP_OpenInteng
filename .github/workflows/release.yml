@@ -668,7 +668,7 @@ jobs:
   # know the file, and analysed again if it does, so no verdict older than the run counts. A program is told by its first bytes ("MZ"), never by its
   # name (tools/vt-programs.ps1); every other file is covered by the zip's own scan. What comes back is from outside our code, so AvPx's tools/check-virustotal.ps1 (at the pinned commit) reads every
   # answer before anything here believes it (Tao 3). The owner's ruling, 2026-11-08: if any scanner flags it, the draft is still made, its
-  # text starts by saying so, and the run ends red. The key is in the release environment, and only this job reads it; it can write nothing.
+  # text starts by saying so, and the run ends red. The key is in the release environment, and only the two scan jobs read it (this one for the zip, scan-linux for the Linux tar.gz); it can write nothing.
   scan:
     name: Scan the package on VirusTotal
     needs: build
@@ -1046,7 +1046,7 @@ jobs:
           $programs = @($plan | Where-Object { $_.Alone })
           if ($programs.Count -eq 0) { throw 'No file in the archive starts as a program does, so it is not the package the build makes' }
           $coveredByZip = @($plan | Where-Object { -not $_.Alone })
-          "Sent alone, as programs (their first bytes are MZ or 0x7F ELF): $(@($programs | ForEach-Object { $_.Shown }) -join ', '). Covered by the zip's own scan only: $(if ($coveredByZip.Count) { @($coveredByZip | ForEach-Object { $_.Shown }) -join ', ' } else { 'none' })."
+          "Sent alone, as programs (their first bytes are MZ or 0x7F ELF): $(@($programs | ForEach-Object { $_.Shown }) -join ', '). Covered by the archive's own scan only: $(if ($coveredByZip.Count) { @($coveredByZip | ForEach-Object { $_.Shown }) -join ', ' } else { 'none' })."
           $sent = @()
           foreach ($file in $programs)
           {
@@ -1054,13 +1054,13 @@ jobs:
             $sent += ,@($file.Shown, $fileSha)
             if (-not $started.Contains($fileSha)) { $started[$fileSha] = Send-One $file.Path $fileSha $file.Shown }
           }
-          "Analyses started: $($started.Count) (the zip, and $($started.Count - 1) different programs of the $($plan.Count) files in it). Waiting for them all."
+          "Analyses started: $($started.Count) (the archive, and $($started.Count - 1) different programs of the $($plan.Count) files in it). Waiting for them all."
           $counted = Wait-All $started
 
           $noMark = New-Object System.Text.UTF8Encoding $false
           $counts = $counted[$sha]
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "sha256=$sha`nmalicious=$($counts[0])`nsuspicious=$($counts[1])`nanswered=$($counts[2])`n", $noMark)
-          "the zip: $($counts[0]) malicious, $($counts[1]) suspicious, of $($counts[2]) scanners (sha256 $sha)"
+          "the archive: $($counts[0]) malicious, $($counts[1]) suspicious, of $($counts[2]) scanners (sha256 $sha)"
           $flaggedFiles = 0
           foreach ($s in $sent)
           {
@@ -1071,7 +1071,7 @@ jobs:
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "files=$($plan.Count)`nfiles_flagged=$flaggedFiles`n", $noMark)
 
           if ($flaggedFiles -gt 0) { throw "VirusTotal flagged $flaggedFiles of the $($programs.Count) programs in the package, so no draft is made: a release ships only at zero findings" }
-          "VirusTotal: none of the $($programs.Count) programs in the package was flagged (the zip covers its other $($coveredByZip.Count) files)"
+          "VirusTotal: none of the $($programs.Count) programs in the package was flagged (the archive covers its other $($coveredByZip.Count) files)"
 
 
   publish:
