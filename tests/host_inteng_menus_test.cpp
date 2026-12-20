@@ -342,6 +342,45 @@ static void TestEveryItemWorksOrSaysWhy()
 			"Object Placement's Edit Track (0x36) goes to the Track Editing screen");
 		Check(found[0] && found[0]->work == IntengWork::TrackEdit && found[1] && found[1]->work == IntengWork::TrackEdit && found[2] && found[2]->work == IntengWork::TrackEdit && found[3] && found[4] && found[4]->work == IntengWork::TrackEdit && found[5] && found[5]->work == IntengWork::TrackEdit,
 			"the Track Editing pages' items work and carry inteng's command numbers (Add Section 0x518, Finish End Pos Edit 0x517, Play Track 0x514, Stop Track Edit 0x51c, Delete Track 0x520, Stop Pivot Edit 0x51e)");
+
+		// Track Editing's Keys (command 0x53) is the same inteng command as Object Placement's Keys, and shows the same page (the text screen FUN_004724f0 with the placement keys, which holds a section on editing track positions): the bar's row and every pop-up page's copy (0xc0006, 0xc0806, 0xc0c06, 0xc1006) are IntengWork::PlacementKeys, never the status-line words (IntengWork::Keys)
+		size_t keysRows = 0, keysPages = 0;
+
+		if (track < kIntengScreenCount)
+		{
+			for (size_t m = 0; m < kIntengScreens[track].count; m++)
+			{
+				for (size_t i = 0; i < kIntengScreens[track].menus[m].count; i++)
+				{
+					const IntengItem &item = kIntengScreens[track].menus[m].items[i];
+
+					if (strcmp(item.name, "Keys") == 0)
+					{
+						keysRows++;
+						keysPages += item.work == IntengWork::PlacementKeys ? 1 : 0;
+					}
+				}
+			}
+
+			for (size_t p = 0; p < kIntengScreens[track].pageCount; p++)
+			{
+				for (size_t m = 0; m < kIntengScreens[track].pages[p].count; m++)
+				{
+					for (size_t i = 0; i < kIntengScreens[track].pages[p].menus[m].count; i++)
+					{
+						const IntengItem &item = kIntengScreens[track].pages[p].menus[m].items[i];
+
+						if (strcmp(item.name, "Keys") == 0)
+						{
+							keysRows++;
+							keysPages += item.work == IntengWork::PlacementKeys ? 1 : 0;
+						}
+					}
+				}
+			}
+		}
+
+		Check(keysRows == 4 && keysPages == keysRows, "Track Editing's Keys rows (the bar's and the three pop-up pages') show Object Placement's keys page, as inteng's one command 0x53 does, and do not only write words on the status line");
 	}
 
 	bool sound = true;
