@@ -215,3 +215,17 @@ picture
 step     Yes
 do       press:Yes,wait:20
 expect   status has Deleted 183 alien waypoints of 7 AI modules; not saved yet
+
+part     A plain click in the 3D quarter, the three views up (Create Waypoint's sizing)
+# from: the start room. The press and the release of a click are in two spaces here (the quarter's own pixels, the window's): the code that told a click from a drag compared them once (fixed in 4362592f1). This mode picks with inteng's own rule (the box nearest the pointer) and returns before that code, so the click links nothing: the step shows the status line keeps its words (no "Link") and that the click picked the nearest waypoint, which a Delete then takes out
+step     The start room, seen from orbit
+do       orbit:module_base1b:45:360:0:135
+step     Pick the room's floor, Show Alien Waypoints, Create Waypoint, and size the new box with the two drags
+do       camera:-4841:-637:-2361:0:300,wait:5,click:640:360,wait:10,menu:Mode>Show_Alien_Waypoints,wait:10,rclick:640:360,wait:5,popuplit:Create_Waypoint,popup:Create_Waypoint,wait:10,drag:322:540:420:600*10,wait:10,drag:370:181:370:150*10,wait:10
+expect   status has Waypoint 63 made
+step     A plain click in the 3D quarter (the button is up before the frame's pick): it makes no link
+do       click:900:400,wait:10
+expect   status has Waypoint 63 made
+step     Delete Waypoint takes out the waypoint the click picked, not the new one
+do       rclick:640:360,wait:5,popuplit:Delete_Waypoint,popup:Delete_Waypoint,wait:10
+expect   status has Waypoint 48 deleted
