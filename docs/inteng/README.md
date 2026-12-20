@@ -68,6 +68,11 @@ It also lists:
 - `additions`: the editor's own items put into one of inteng's tables (the hub's File > Save, for one), each after an item it names, with a
   number of the editor's own (its table's, 0xff00 to 0xffff) and a `note` that says why. The note is written into inteng_menus.cpp as a
   comment over the item, so the file is never edited by hand.
+- `corrections`: the editor's own corrections of inteng's words on one of its items (a misspelling: Module Linking's "Set Visiblity" reads
+  "Set Visibility"). Each names its `record` by the record's address in inteng-menus.json, gives the words read there (`from`), the words the
+  menu shows (`to`) and a `note` that says why, written over the item as an addition's is. inteng-menus.json keeps inteng's own words, so it
+  still matches inteng.exe. The tool refuses a correction whose `from` is not what its record reads, so a correction never lands on
+  another item. A menu's title or a blank line can't be corrected.
 
 An item named "Exit" goes back to the hub unless this file says otherwise.
 

@@ -233,3 +233,15 @@ oi_apply_settings(first_launch_ini_test)
 target_link_libraries(first_launch_ini_test PRIVATE pthread)
 target_link_options(first_launch_ini_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME first_launch_ini_test COMMAND first_launch_ini_test)
+
+# gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
+# PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
+# is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.
+add_executable(gl_worker_context_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/gl_worker_context_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/platform_window_x11.cpp)
+oi_apply_settings(gl_worker_context_test)
+target_link_libraries(gl_worker_context_test PRIVATE X11 GL pthread)
+target_link_options(gl_worker_context_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME gl_worker_context_test COMMAND gl_worker_context_test)
+set_tests_properties(gl_worker_context_test PROPERTIES SKIP_RETURN_CODE 77)

@@ -251,7 +251,8 @@ namespace host
 		{
 			{ "Module", 0x50001, 0xa1, IntengTag::None, IntengWork::AutoLinkModule, -1, 0 },
 			{ "Environment", 0x50002, 0xa2, IntengTag::None, IntengWork::AutoLinkEnvironment, -1, 0 },
-			{ "Set Visiblity", 0x50003, 0xa4, IntengTag::None, IntengWork::SetVisibility, -1, 0 },
+			// OURS, NAMED (docs/inteng/menu-status.json, corrections): A NAMED DIFFERENCE FROM INTENG (the choice of 2026-12-20: "Correct it: Set Visibility"): inteng's own words at this record are "Set Visiblity", misspelt. inteng-menus.json keeps them as read; the menu shows them corrected. The item does what it did (Module Linking's AutoLink, command 0xa4: the view distance box)
+			{ "Set Visibility", 0x50003, 0xa4, IntengTag::None, IntengWork::SetVisibility, -1, 0 },
 			{ "Add Reverse Links", 0x50004, 0x0, IntengTag::None, IntengWork::None, -1, 0, 1 },
 			{ "Environment", 0x50005, 0x12d, IntengTag::None, IntengWork::ReverseLinksAll, -1, 0, 2 },
 			{ "Module", 0x50006, 0x12c, IntengTag::None, IntengWork::ReverseLinksPicked, -1, 0, 2 },

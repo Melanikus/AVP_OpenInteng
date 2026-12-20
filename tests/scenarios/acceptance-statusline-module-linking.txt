@@ -1,0 +1,24 @@
+# ACCEPTANCE (red first; 2026-12-20, the choice of that day: "Bring the status line back"): inteng draws no status line on Module Linking (FUN_004c1a90 draws only its own
+# rows; module-linking-closeout ML-T2). Ours draws it there, a named difference (status_words.h StatusWords_Drawn): a pick, a link and an AutoLink run each say at the foot of the
+# view what they did. The drawn words are the state line's "statusdrawn" (editor_panels.cpp: what the status line draws this frame, "" for none); "status" keeps every word.
+# Genshd1 (Colony), SHED06 = object number 216 (acceptance-autolink-module-count picks it the same way).
+# RED on exe-cache/fff2ea4f.exe: statusdrawn stays empty on Module Linking (the words kept, not drawn).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+wait 400
+# ---- a pick and Set Current: the module and its links, at the foot of the view
+pick-module 216
+key S
+expect-status Current module: SHED06 (20 links)
+expect-field-has statusdrawn Current module: SHED06 (20 links)
+picture 1
+# ---- AutoLink > Module: its end line, at the foot of the view
+pick-module 216
+click-bar AutoLink > Module
+wait-status 60000 AutoLink: 1 modules run
+expect-field-has statusdrawn AutoLink: 1 modules run
+picture 2

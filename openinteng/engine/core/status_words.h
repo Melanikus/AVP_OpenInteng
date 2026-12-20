@@ -155,3 +155,43 @@ inline bool StatusWords_ShownWhereIntengHidesIt(StatusSayer sayer, bool onWaypoi
 {
 	return (onWaypointScreen && (sayer == StatusSayer::WaypointMouse || sayer == StatusSayer::WaypointPlot)) || (inStrategyEditView && sayer == StatusSayer::StrategyView);
 }
+
+// The screen the status line is on, for StatusWords_Drawn. The screens inteng draws no status line on are each named; every other screen is Other. When two fit at
+// once (the Hierarchy screen opened over another), the caller gives the first of them in this list
+enum class StatusScreen
+{
+	Hierarchy,          // the Hierarchy screen: inteng draws only its own text (HierarchyTextLines) and the dialogs
+	TrackEditing,       // the track screen while a track is being edited
+	Hub,                // the hub: FUN_004452b0 draws only the view, the bar and its dialogs (its strings are all prompts)
+	Waypoint,           // the Waypoint screen
+	ModuleLinking,      // Module Linking: FUN_004c1a90 draws only its own rows (the legend, the picks, the counts, the view distance, the follow), and ours draws
+	                    // the status line too (a named difference, StatusWords_Drawn)
+	StrategyEditView,   // Strategy's edit view: FUN_005356b0 draws its own four lines
+	Other,              // any other screen: inteng draws the status line there
+};
+
+// Whether the status line draws its words this frame on that screen, said by that sayer. The words are kept either way (the harness's state line keeps every word,
+// drawn or not). A text panel, a polygon screen or the chooser open over the view hides the line on every screen; the caller asks that itself
+inline bool StatusWords_Drawn(StatusScreen screen, StatusSayer sayer)
+{
+	switch (screen)
+	{
+	case StatusScreen::Waypoint:
+		return StatusWords_ShownWhereIntengHidesIt(sayer, true, false);
+	case StatusScreen::StrategyEditView:
+		return StatusWords_ShownWhereIntengHidesIt(sayer, false, true);
+	case StatusScreen::Other:
+		return true;
+	case StatusScreen::ModuleLinking:
+		// A NAMED DIFFERENCE FROM INTENG (the choice of 2026-12-20: "Bring the status line back"): inteng draws no status line here and its link commands say
+		// nothing (module-linking-closeout ML-T2, ML-M-27). Ours draws every word said here, so a pick, a link and an AutoLink run each say at the foot of the
+		// view what they did: "Current module: SHED06 (0 links)", "Close Branch done", "AutoLink: running"
+		return true;
+	case StatusScreen::Hierarchy:
+	case StatusScreen::TrackEditing:
+	case StatusScreen::Hub:
+		return false;
+	}
+
+	return false;
+}

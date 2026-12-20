@@ -3,8 +3,14 @@
 //
 // THE OPENGL SIDE (Linux; Windows builds autolink_render_d3d.cpp). The same picture: each record's polygons (autolink_render_common.h) in one vertex buffer made once per scene,
 // the records of shown[] drawn from the view's camera into a 320 x 240 picture of our own with a depth buffer, both sides, no light, no texture, each triangle the colour of its ID,
-// read back in 32 bits. No device of its own and no hidden window: the picture is a framebuffer object on the game's context (editor_gl.h says what that means for the settings), so
-// nothing is lost and nothing is reset.
+// read back in 32 bits.
+//
+// A CONTEXT OF ITS OWN, ON THE WORKER (2026-12-20). AutoLink's worker thread draws the pictures while the game's thread goes on drawing the view (autolink_runner.h), and
+// an OpenGL context is current on one thread at a time: the game's is its main thread's. So Open, on the worker, makes a context of the worker's own
+// (platform_gl.h, PlatformGL_OpenWorkerContext), as Direct3D's side makes a device of its own. It has no window (an off-screen surface of 1 x 1), and the picture is a
+// framebuffer object on it. Nothing of the game's is on that context, so nothing is saved or put back, and the game's record of its binds is never touched from here.
+// Open, Load, Picture and Close are all called on the worker, the thread the context is current on. (Before this, the renderer opened on the worker with no context
+// current there, and its first shader came back 0: "OpenGL gave no shader".)
 //
 // THE ID MUST COME BACK EXACT. It is a whole number that goes in as an unsigned integer attribute (a flat one: no triangle is mixed with another), is cut into its three bytes in the
 // shader and written to an 8-bit picture, which comes back as it went in: nothing is blended, dithered or filtered (editor_gl.h SetFlatDrawing).
@@ -16,8 +22,7 @@
 #include "autolink_scene.h"
 
 #include "editor_gl.h"
-#include "platform_gl.h"        // PlatformGL_IsReady
-#include "render_gl_binds.h"    // RenderGL_ForgetTheBinds
+#include "platform_gl.h"        // PlatformGL_OpenWorkerContext, PlatformGL_CloseWorkerContext, PlatformGL_WorkerProcAddress
 
 #include <string.h>
 
@@ -56,6 +61,7 @@ namespace host
 
 	struct AutoLinkRenderer::Parts
 	{
+		PlatformGLWorkerContext *own = nullptr;   // the worker's own context, current on the worker (Open made it there)
 		editor_gl::Functions gl = {};
 		bool found = false;
 		GLuint program = 0, vertexArray = 0, vertexBuffer = 0;
@@ -63,7 +69,7 @@ namespace host
 		editor_gl::Picture target;   // kAutoLinkPictureWidth x kAutoLinkPictureHeight, with its depth
 		AutoLinkHeld scene;          // the scene's triangles, and module n's: scene.firstOf
 
-		// The scene's corners into the card's buffer, with the vertex array's layout (the caller has saved the settings and puts them back)
+		// The scene's corners into the card's buffer, with the vertex array's layout (on the worker's own context: nothing to put back)
 		bool Upload(std::string *why)
 		{
 			if (!vertexArray || !vertexBuffer)
@@ -74,7 +80,7 @@ namespace host
 			gl.BindVertexArray(vertexArray);
 			gl.BindBuffer(GL_ARRAY_BUFFER, vertexBuffer);
 
-			editor_gl::ForgetErrors(gl);   // (errors the game left are not this upload's: counted from here)
+			editor_gl::ForgetErrors(gl);   // (errors before this are not this upload's: counted from here)
 
 			gl.BufferData(GL_ARRAY_BUFFER, (GLsizeiptr)(scene.corners.size() * sizeof(AutoLinkCorner)), scene.corners.empty() ? NULL : scene.corners.data(), GL_STATIC_DRAW);
 			gl.VertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, (GLsizei)sizeof(AutoLinkCorner), (const void *)offsetof(AutoLinkCorner, x));
@@ -91,18 +97,25 @@ namespace host
 			return true;
 		}
 
+		// On the worker, the thread the context is current on: what was made on it is given back, then the context goes
 		void Release()
 		{
-			if (found && PlatformGL_IsReady())
+			if (own != nullptr)
 			{
-				target.Release(gl);
+				if (found)
+				{
+					target.ReleaseOnOwnContext(gl);
 
-				if (vertexBuffer) { gl.DeleteBuffers(1, &vertexBuffer); }
-				if (vertexArray) { gl.DeleteVertexArrays(1, &vertexArray); }
-				if (program) { gl.DeleteProgram(program); }
-				RenderGL_ForgetTheBinds();
+					if (vertexBuffer) { gl.DeleteBuffers(1, &vertexBuffer); }
+					if (vertexArray) { gl.DeleteVertexArrays(1, &vertexArray); }
+					if (program) { gl.DeleteProgram(program); }
+				}
+
+				PlatformGL_CloseWorkerContext(own);
+				own = nullptr;
 			}
 
+			found = false;
 			target = editor_gl::Picture();
 			program = vertexArray = vertexBuffer = 0;
 		}
@@ -126,19 +139,26 @@ namespace host
 		why = why ? why : &ignored;
 		Close();
 
-		if (!editor_gl::Load(&parts->gl, &said))
+		char refused[256] = "";
+
+		parts->own = PlatformGL_OpenWorkerContext(refused, sizeof(refused));
+
+		if (parts->own == nullptr)
+		{
+			*why = std::string("AutoLink: ") + refused;
+			return false;
+		}
+
+		if (!editor_gl::LoadFrom(&parts->gl, PlatformGL_WorkerProcAddress, &said))
 		{
 			*why = "AutoLink: " + said;
+			Close();
 			return false;
 		}
 
 		parts->found = true;
 
 		editor_gl::Functions const &gl = parts->gl;
-		editor_gl::Saved saved;
-
-		editor_gl::Save(gl, &saved);
-
 		bool made = false;
 
 		parts->program = editor_gl::MakeProgram(gl, kVertexShader, kFragmentShader, &said);
@@ -162,8 +182,6 @@ namespace host
 		}
 
 		made = made && parts->target.Make(gl, kAutoLinkPictureWidth, kAutoLinkPictureHeight, &said);
-
-		editor_gl::PutBack(gl, saved);
 
 		if (!made)
 		{
@@ -215,14 +233,7 @@ namespace host
 			return true;   // not open yet: Open puts the corners on the card
 		}
 
-		editor_gl::Saved saved;
-
-		editor_gl::Save(parts->gl, &saved);
-
-		bool const uploaded = parts->Upload(why);
-
-		editor_gl::PutBack(parts->gl, saved);
-		return uploaded;
+		return parts->Upload(why);
 	}
 
 	bool AutoLinkRenderer::Picture(AutoLinkView const &view, std::vector<uint8_t> const &shown, std::vector<uint32_t> *pixels, std::string *why)
@@ -231,7 +242,7 @@ namespace host
 
 		why = why ? why : &ignored;
 
-		if (!pixels || !parts->target.framebuffer || !PlatformGL_IsReady())
+		if (!pixels || !parts->target.framebuffer || parts->own == nullptr)
 		{
 			*why = "AutoLink: no device";
 			return false;
@@ -243,7 +254,18 @@ namespace host
 		AutoLink_PictureMatrices(view, parts->scene, shown, camera, lens);
 		editor_gl::CameraTimesLens(camera, lens, both);
 
-		// EVERY ALLOCATION BEFORE THE DRAWING: the read-back's room, so nothing between the first change of the card's settings and the putting back of them can throw
+		// DIRECT3D 9 SAMPLES A PIXEL AT ITS CORNER, OPENGL AT ITS CENTRE. Direct3D 9 counts pixel n as covered when the point n, n of the screen is inside a triangle;
+		// OpenGL tests the point n + 0.5, n + 0.5. So that each pixel here tests the same point of the view as Direct3D's side does, the picture is moved half a pixel:
+		// right (x on the screen = x on the card), and, as OpenGL's rows count up from the bottom and are turned over below, half a pixel down the screen too. Half a
+		// pixel of a picture W wide is 1 / W in the card's -1 to 1 (clip x over w), so each row of the matrix gets its w column over W added to its x column, and over
+		// H taken from its y column.
+		for (int r = 0; r < 4; r++)
+		{
+			both[r * 4 + 0] += both[r * 4 + 3] / (float)kAutoLinkPictureWidth;
+			both[r * 4 + 1] -= both[r * 4 + 3] / (float)kAutoLinkPictureHeight;
+		}
+
+		// EVERY ALLOCATION BEFORE THE DRAWING: the read-back's room, so nothing between the first change of the card's settings and the read-back can throw
 		size_t const width = (size_t)kAutoLinkPictureWidth, height = (size_t)kAutoLinkPictureHeight;
 		std::vector<uint32_t> raw;
 
@@ -259,9 +281,7 @@ namespace host
 		}
 
 		editor_gl::Functions const &gl = parts->gl;
-		editor_gl::Saved saved;
 
-		editor_gl::Save(gl, &saved);
 		editor_gl::SetFlatDrawing(gl);
 		gl.BindFramebuffer(GL_FRAMEBUFFER, parts->target.framebuffer);
 		gl.Viewport(0, 0, kAutoLinkPictureWidth, kAutoLinkPictureHeight);
@@ -273,7 +293,7 @@ namespace host
 		gl.UniformMatrix4fv(parts->cameraAndLens, 1, GL_FALSE, both);
 		gl.BindVertexArray(parts->vertexArray);
 
-		editor_gl::ForgetErrors(gl);   // (errors the game left are not this picture's: counted from here)
+		editor_gl::ForgetErrors(gl);   // (errors before this are not this picture's: counted from here)
 
 		for (size_t m = 0; m + 1 < parts->scene.firstOf.size() && m < shown.size(); m++)
 		{
@@ -296,8 +316,6 @@ namespace host
 		gl.ReadPixels(0, 0, kAutoLinkPictureWidth, kAutoLinkPictureHeight, GL_BGRA, GL_UNSIGNED_BYTE, raw.data());
 
 		bool const readBack = gl.GetError() == GL_NO_ERROR;
-
-		editor_gl::PutBack(gl, saved);
 
 		if (!drewAll)
 		{

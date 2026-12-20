@@ -64,11 +64,16 @@ namespace host
 				return false;
 			}
 
+			return LoadFrom(gl, PlatformGL_ProcAddress, why);
+		}
+
+		bool LoadFrom(Functions *gl, void *(*addressOf)(char const *name), std::string *why)
+		{
 			bool all = true;
 
 			#define AVP_EDITOR_GL_LOAD(type, name) \
 				{ \
-					void *const address = PlatformGL_ProcAddress("gl" #name); \
+					void *const address = addressOf("gl" #name); \
 					gl->name = reinterpret_cast<type>(address); \
 					all = all && address != NULL; \
 				}
@@ -265,12 +270,17 @@ namespace host
 				return;
 			}
 
+			ReleaseOnOwnContext(gl);
+			RenderGL_ForgetTheBinds();   // something was let go that the renderer may have thought bound
+		}
+
+		void Picture::ReleaseOnOwnContext(Functions const &gl)
+		{
 			if (framebuffer) { gl.DeleteFramebuffers(1, &framebuffer); }
 			if (colour) { gl.DeleteRenderbuffers(1, &colour); }
 			if (depth) { gl.DeleteRenderbuffers(1, &depth); }
 
 			framebuffer = colour = depth = 0;
-			RenderGL_ForgetTheBinds();   // something was let go that the renderer may have thought bound
 		}
 	}
 }
