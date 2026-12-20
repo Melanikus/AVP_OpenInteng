@@ -1937,7 +1937,7 @@ static void SkyMapSetHomeHere()
 		LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone (as the sun window's write)
 		host::GroundInset_AimAgain();   // the ground view turns to the sun from the new home (the body selected is the home now: not on its own sky)
 		host::StarEdit_RecordsChanged(records);   // Ctrl+Z takes it back, a ship's home mark it took off too
-		skyHomeWords += "; the ground view looks from there, at its sun";
+		// the words about the ground view are said a few frames later, when the sky shows the new home (editor_main.cpp, after GroundInset_Frame)
 	}
 
 	statusWords = skyHomeWords.c_str();
@@ -1979,9 +1979,9 @@ static void SkyMapPace(std::string const &typedAgain)
 	host::DialogField field;
 
 	field.text = typedAgain.empty() ? host::StarPace_Shown(pace) : typedAgain;
-	field.label = "times real time (now " + host::StarPace_Words(pace) + "): 1 is real time, 60 a system hour a real minute";
+	field.label = "times real time";   // the window is 400 wide: the rest of the words go in its prompt, over the edit
 
-	host::Dialogs_Text("Sky Map: the system's pace", { field }, [pace](int32_t answer, std::vector<std::string> const &texts)
+	host::Dialogs_Text("Sky Map: the system's pace (now " + host::StarPace_Words(pace) + ")\n1 is real time, 60 a system hour a real minute", { field }, [pace](int32_t answer, std::vector<std::string> const &texts)
 	{
 		if (answer != host::kDialogOk || texts.size() != 1)
 		{
@@ -2036,11 +2036,11 @@ static void SkyMapWhereOnHome(std::vector<std::string> const &typedAgain)
 	host::DialogField latitude, longitude;
 
 	latitude.text = again ? typedAgain[0] : host::StarHome_DegreesWords(home.latitude);
-	latitude.label = "latitude, degrees (-90 south pole to 90 north pole)";
+	latitude.label = "latitude, degrees";
 	longitude.text = again ? typedAgain[1] : host::StarHome_DegreesWords(home.longitude);
-	longitude.label = "longitude, degrees (0 to 359.99)";
+	longitude.label = "longitude, degrees";
 
-	host::Dialogs_Text("Sky Map: where on home (" + host::PanelPaint_SafeText(home.standsOnName) + ") the map stands", { latitude, longitude },
+	host::Dialogs_Text("Sky Map: where on home (" + host::PanelPaint_SafeText(home.standsOnName) + ") the map stands\nlatitude -90 (south pole) to 90 (north pole), longitude 0 to 359.99", { latitude, longitude },
 		[](int32_t answer, std::vector<std::string> const &texts)
 	{
 		if (answer != host::kDialogOk || texts.size() != 2)
@@ -17551,6 +17551,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		LevelView_SkyBehind(EditingViewShowsSky());
 		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
+		{
+			std::string lookWords;
+
+			// Sky > Set home here: its status words then say what the ground view looks at, as the small screen shows it (only if no other words have taken the line since)
+			char const *const standing = statusWords;   // the status line holds its own copy (status_words.h): the words standing are the home's when they read as its string does
+
+			if (host::GroundInset_TakeLookFromHomeWords(&lookWords) && standing && skyHomeWords == standing && skyHomeWords.compare(0, 18, "Sky Map: home set:") == 0)
+			{
+				skyHomeWords += "; " + lookWords;
+				statusWords = skyHomeWords.c_str();   // copied into the status line
+			}
+		}
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
 
 		if (videoPathMade && !drawn)

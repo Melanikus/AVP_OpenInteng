@@ -233,6 +233,8 @@ namespace
 	bool insetOnSkyMap = false;             // the last frame was on Sky Map
 	unsigned insetAimsAsked = 0;            // GroundInset_AimsAsked: F6's and AimAt's, never the opening one
 	int insetAimed = -1;                    // the body it looks at (its number in the system); -1 until there is one: it opens on the sun
+	int homeLookWait = 0;                   // frames to go before the new home's look is said (GroundInset_AimAgain); 0 for none asked
+	std::string homeLookWords;              // those words, made, until the editor takes them (GroundInset_TakeLookFromHomeWords)
 	int insetAimedShip = -1;                // or the ship it looks at (its place among the level's ships), with insetAimed -1; -1 for none
 	int insetBox[4] = { 0, 0, 0, 0 };       // x, y, width, height in window pixels
 	FlyCamera insetCamera = { 0, -kEyeHeight, 0, 0, 0, 0 };   // its own eye, over its own ground at y 0
@@ -325,6 +327,32 @@ namespace
 		return (star >= 0) ? sky.bodies[star].body : (any >= 0) ? sky.bodies[any].body : -1;
 	}
 
+	// What the status line says of the ground view after a new home was set, true to the sky as it is drawn then (added 2026-12-20: it said "at its sun" while the sun
+	// was under the horizon and the small screen read "aimed at nothing yet"): at its sun when a star is above the horizon, at the body it opens on when only a planet or moon
+	// is, and plainly that the sun is under the horizon when nothing is
+	std::string LookFromHomeWords(SkyNow const &sky)
+	{
+		int const body = OpeningBody(sky);
+
+		if (body < 0)
+		{
+			return sky.count > 0 ? "the ground view looks from there; its sun is under the horizon"   // short: the status line is cut at the window's edge
+			                     : "the ground view looks from there; no star system sky yet";
+		}
+
+		for (int i = 0; i < sky.count; i++)
+		{
+			if (sky.bodies[i].body == body)
+			{
+				bool const starKind = sky.bodies[i].kind == StarSystem::kStar || sky.bodies[i].kind == StarSystem::kBlackHole || sky.bodies[i].kind == StarSystem::kPulsar;
+
+				return std::string("the ground view looks from there, at ") + (starKind ? "its sun" : NameOf(body));
+			}
+		}
+
+		return "the ground view looks from there";
+	}
+
 	// THE BODY THE INSET'S EYE LOOKS AT (2026-12-14, his report: "Moving the map's orientation in the planet worked first time and then it stopped
 	// updating", and "I have the planet "noon" aligned to sun at equator and it's not updating"): the aimed one while it is on the sky;
 	// else the opening one, the sun. The home, the body the map stands on, is never on its own sky, so an aim at it (selecting it did that
@@ -400,6 +428,11 @@ void host::GroundInset_Frame(bool onSkyMap, int windowWidth, int windowHeight)
 	SkyNow sky;
 
 	ReadTheSky(&sky);
+
+	if (homeLookWait > 0 && --homeLookWait == 0)
+	{
+		homeLookWords = LookFromHomeWords(sky);
+	}
 
 	if (insetAimed < 0 && insetAimedShip < 0 && !insetFree)
 	{
@@ -551,9 +584,23 @@ std::string host::GroundInset_AimAt(int body)
 
 void host::GroundInset_AimAgain()
 {
+	homeLookWait = 3;   // frames: the sky read is the last draw's, so the words are made once the new home has been drawn
+	homeLookWords.clear();
 	insetAimed = -1;   // the next frame's opening body (OpeningBody), from the new home's sky
 	insetAimedShip = -1;
 	insetFree = false;
+}
+
+bool host::GroundInset_TakeLookFromHomeWords(std::string *words)
+{
+	if (homeLookWords.empty())
+	{
+		return false;
+	}
+
+	*words = homeLookWords;
+	homeLookWords.clear();
+	return true;
 }
 
 void host::GroundInset_AimBack(int body)

@@ -70,6 +70,10 @@ namespace host
 	// there; so the selection is that body too (the old one may be the new home, which the game's sky leaves out)
 	void GroundInset_AimAgain();
 
+	// The words for the status line about the ground view after a new home was set (added 2026-12-20): made a few frames after GroundInset_AimAgain, once the new
+	// home has been drawn, true to what the small screen then shows. True with the words once; false while they are not made yet or were taken
+	bool GroundInset_TakeLookFromHomeWords(std::string *words);
+
 	// The aim put back as it was (a number GroundInset_Aimed gave, -1 too), not counted as one asked for and saying nothing: a double click's first
 	// click turned the ground view, and a double click leaves it as it was (star_proof_view.h StarProof_ClickBody; added 2026-12-14)
 	void GroundInset_AimBack(int body);
