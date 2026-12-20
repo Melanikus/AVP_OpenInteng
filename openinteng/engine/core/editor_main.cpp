@@ -190,6 +190,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "utilities.h"     // SaveFolder_UseThisFolder (SAVE-FOLDER-1)
 extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save folder (the guard's own handle to the log, oom_guard.h)
 #include "save_folder.h"   // SaveFolder_WhyNotUsable, for DataFolder too
+#include "plain_write.h"   // PlainWrite_FOpen: frames.tsv is written as the pictures are, never through a link
 #include "game_folder.h"   // GameFolder_AboveProgram: the data folder when the ini names none (a first start, out of the box)
 #include "first_launch_screen.h"   // the first-launch setup: no game found, so the user is asked where it is
 #include "video_drop.h"          // kVideoDropTag: the harness's drop-file
@@ -521,6 +522,18 @@ static long videoEveryMs = 0;
 static long videoNextMs = 0;       // the script time the next frame is due at: its number x videoEveryMs
 static long videoCount = 0;        // the frames saved so far
 static long const kVideoMostFrames = 4000;
+static bool videoStopped = false;  // the film is over (the most pictures, a folder it must not write in, a picture or the tsv that could not be written): said once, no more pictures, the script goes on
+
+// The film is over: said once in the log, with the reason and the pictures saved (a film cut short must not look whole)
+static void VideoStop(std::string const &why)
+{
+	if (!videoStopped)
+	{
+		videoStopped = true;
+		printf("AVP_OpenInteng: frames: stopped after %ld pictures: %s\n", videoCount, why.c_str());
+		fflush(stdout);
+	}
+}
 
 // The status line's words as one plain line (a tab, a return or a new line made a space), for the lines a run writes: a shot's, and a film frame's
 static std::string StatusLineOneLine()
@@ -20997,7 +21010,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		char const *const shotTo = !askedPicture && !screenshotTo && !shotPending.empty() ? shotPending.c_str() : nullptr;   // #78
 		// -frames: this frame is the next of the run's film when the script's clock has reached its time and no other picture has the frame (the film's frame waits for the next one then)
 		char videoPath[MAX_PATH] = "";
-		bool const videoNow = videoEveryMs && keyScriptGiven && keyScriptEnd && !lastFrame && !askedPicture && !screenshotTo && !shotTo && videoCount < kVideoMostFrames &&
+		if (videoEveryMs && videoCount >= kVideoMostFrames)
+		{
+			VideoStop("the most a run saves (" + std::to_string(kVideoMostFrames) + ")");
+		}
+
+		bool const videoNow = videoEveryMs && !videoStopped && keyScriptGiven && keyScriptEnd && !lastFrame && !askedPicture && !screenshotTo && !shotTo && videoCount < kVideoMostFrames &&
 			keyFrameNow * 16 >= videoNextMs;
 		bool videoPathMade = false;
 
@@ -21005,10 +21023,31 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			char framesFolder[MAX_PATH];
 
-			if (_snprintf_s(framesFolder, sizeof(framesFolder), _TRUNCATE, "%sframes", folder) >= 0)
+			char checkedFolder[MAX_PATH];
+
+			if (_snprintf_s(framesFolder, sizeof(framesFolder), _TRUNCATE, "%sframes", folder) < 0)
 			{
-				CreateDirectoryA(framesFolder, NULL);   // there already is no trouble: the pictures are written into it
+				VideoStop("the path of the frames folder is too long");
+			}
+			else if (!CreateDirectoryA(framesFolder, NULL) && GetLastError() != ERROR_ALREADY_EXISTS)
+			{
+				VideoStop("the folder frames beside the program could not be made");
+			}
+			else if (char const *const notUsable = SaveFolder_WhyNotUsable(framesFolder, checkedFolder, sizeof(checkedFolder)))
+			{
+				// the same rule as the shots folder's: a plain folder, never a link that would send every picture where it points
+				VideoStop(std::string("the folder frames beside the program can't be used: ") + notUsable);
+			}
+			else
+			{
 				videoPathMade = _snprintf_s(videoPath, sizeof(videoPath), _TRUNCATE, "%s\\frame-%05ld.png", framesFolder, videoCount) >= 0;
+
+				// pictures of an earlier run are not taken away: this run's frames.tsv is the list of its own, said once when the first one finds a picture already there
+				if (videoPathMade && videoCount == 0 && GetFileAttributesA(videoPath) != INVALID_FILE_ATTRIBUTES)
+				{
+					printf("AVP_OpenInteng: frames: the folder frames already holds pictures of an earlier run: this run replaces frame-00000.png on, the later old ones stay; frames.tsv lists this run's\n");
+					fflush(stdout);
+				}
 			}
 		}
 
@@ -21210,30 +21249,44 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
 
+		if (videoPathMade && !drawn)
+		{
+			// the picture was not written (the disk is full, the folder can't be written in, or the picture was refused): the same picture would fail every frame to the run's end
+			VideoStop("a picture could not be written (the folder, or the disk)");
+		}
+
 		if (videoPathMade && drawn)
 		{
 			char tsvPath[MAX_PATH];
+			bool tsvWritten = false;
+			std::string tsvWhy = "the path of frames.tsv is too long";
 
 			if (_snprintf_s(tsvPath, sizeof(tsvPath), _TRUNCATE, "%sframes/frames.tsv", folder) >= 0)
 			{
-				FILE *const tsv = fopen(tsvPath, videoCount == 0 ? "wb" : "ab");
+				// opened as the pictures' own writer opens: a link (frames.tsv named as another file, or a second name of one) is refused, never written through
+				FILE *const tsv = PlainWrite_FOpen(tsvPath, videoCount == 0 ? "wb" : "ab", &tsvWhy);
 
 				if (tsv)
 				{
 					std::string const words = StatusLineOneLine();
+					int written = videoCount == 0 ? fprintf(tsv, "frame\tms (the script's clock, 16 ms a script frame)\tstatus line\n") : 0;
 
-					if (videoCount == 0)
-					{
-						fprintf(tsv, "frame\tms\tstatus line\n");
-					}
+					written = written < 0 ? written : fprintf(tsv, "frame-%05ld.png\t%ld\t%s\n", videoCount, keyFrameNow * 16, words.c_str());
 
-					fprintf(tsv, "frame-%05ld.png\t%ld\t%s\n", videoCount, keyFrameNow * 16, words.c_str());
-					fclose(tsv);
+					bool const closed = fclose(tsv) == 0;
+
+					tsvWritten = written >= 0 && closed;
+					tsvWhy = "a line of it could not be written";
 				}
 			}
 
 			videoCount++;
 			videoNextMs = videoCount * videoEveryMs;   // the grid is the clock's, not the last frame's: a frame that came late does not push the next
+
+			if (!tsvWritten)
+			{
+				VideoStop("frames.tsv could not be written: " + tsvWhy);
+			}
 		}
 
 		if (keyShot)
