@@ -17,6 +17,7 @@
 // rule's flags, pulse1 at Medium) while the level held, the opened file and the working bytes' copy keep every true flag; a level with nothing to change writes nothing; the
 // harness's list of placed objects. RED: host_level_save_test does not build on the base, whose level_save.h has none of these.
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -213,11 +214,56 @@ static void RemoveTheFolder(std::string const &folder)
 static void RunTheCases(std::string const &stock, std::string const &folder);
 static void EveryPlacedObjectCases(std::string const &stock, std::string const &folder);
 
+// The path on the command line is only ever COPIED from, but it is still looked at before it is trusted: a name that ends .rif, that is there, that is not a folder and that is not a link
+static bool StockLevelIsUsable(char const *path, std::string *why)
+{
+	std::string const name = path ? path : "";
+	size_t const dot = name.rfind('.');
+	std::string ending = dot == std::string::npos ? "" : name.substr(dot);
+
+	for (char &letter : ending)
+	{
+		letter = (char)tolower((unsigned char)letter);
+	}
+
+	if (name.empty() || name.size() > 260 || name.find('\n') != std::string::npos || name.find('\r') != std::string::npos || ending != ".rif")
+	{
+		*why = "the level's name must end .rif, be at most 260 letters and be on one line";
+		return false;
+	}
+
+	DWORD const kind = GetFileAttributesA(name.c_str());
+
+	if (kind == INVALID_FILE_ATTRIBUTES || (kind & FILE_ATTRIBUTE_DIRECTORY) != 0)
+	{
+		*why = "the level is not there, or is a folder";
+		return false;
+	}
+
+#if !defined(OPEN_INTENG_LINUX)
+	if ((kind & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+	{
+		*why = "the level is a link";
+		return false;
+	}
+#endif
+
+	return true;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 2)
 	{
 		printf("  FAILED  usage: host_level_save_test <Invasion .rif>\n");
+		return 1;
+	}
+
+	std::string whyNot;
+
+	if (!StockLevelIsUsable(argv[1], &whyNot))
+	{
+		printf("  FAILED  %s: %s\n", argv[1], whyNot.c_str());
 		return 1;
 	}
 

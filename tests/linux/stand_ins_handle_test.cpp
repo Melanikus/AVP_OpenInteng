@@ -104,6 +104,50 @@ static bool HandleTest_ReadsTheStart(HANDLE file, const std::string &text)
 	return ReadFile(file, got, (DWORD)text.size(), &read, NULL) && read == text.size() && memcmp(got, text.data(), text.size()) == 0;
 }
 
+// SetFileInformationByHandle with FileRenameInfo (or FileRenameInfoEx with its flags) to the name "to": the answer, and the last error when it is FALSE
+static BOOL HandleTest_RenameTo(HANDLE file, const std::string &to, bool replace, bool extended, DWORD *error)
+{
+	std::wstring wide(to.begin(), to.end());   // the test's names are plain letters
+	std::string buffer(sizeof(FILE_RENAME_INFO) + (wide.size() + 1) * sizeof(wchar_t), '\0');
+	FILE_RENAME_INFO *const rename = (FILE_RENAME_INFO *)&buffer[0];
+
+	if (extended)
+	{
+		DWORD const flags = replace ? 1 : 0;   // the first four bytes are the flags: 1 = replace if it exists
+
+		memcpy(rename, &flags, sizeof flags);
+	}
+	else
+	{
+		rename->ReplaceIfExists = replace ? TRUE : FALSE;
+	}
+
+	rename->FileNameLength = (DWORD)(wide.size() * sizeof(wchar_t));
+	memcpy(rename->FileName, wide.c_str(), wide.size() * sizeof(wchar_t));
+
+	SetLastError(0);
+	BOOL const done = SetFileInformationByHandle(file, extended ? FileRenameInfoEx : FileRenameInfo, rename, (DWORD)buffer.size());
+
+	*error = GetLastError();
+	return done;
+}
+
+static std::string HandleTest_Text(const std::string &name)
+{
+	char got[64] = {};
+	FILE *file = fopen(name.c_str(), "rb");
+
+	if (file)
+	{
+		size_t const n = fread(got, 1, sizeof got - 1, file);
+
+		got[n] = '\0';
+		fclose(file);
+	}
+
+	return got;
+}
+
 int main()
 {
 	char folderMade[] = "stand_ins_handle_test.XXXXXX";
@@ -173,6 +217,37 @@ int main()
 		HandleTest_Check(file != INVALID_HANDLE_VALUE && CloseHandle(file), "the file taken away: CloseHandle closes the HANDLE");
 		HandleTest_Check(before >= 0 && HandleTest_OpenDescriptors() == before, "the file taken away: no file is left open after the close");
 		printf("    open files before %d, after %d\n", before, HandleTest_OpenDescriptors());
+	}
+
+	// 4. SetFileInformationByHandle, FileRenameInfo and FileRenameInfoEx: a rename that must not replace (renameat2 with RENAME_NOREPLACE) gives the file its new name
+	// when nothing has that name, and refuses, leaving both files as they were, when something has. (The system call is numbered differently on 32-bit x86 and x86-64.)
+	for (int extended = 0; extended <= 1; extended++)
+	{
+		std::string const taken = folder + "taken.rif";
+		std::string const moved = folder + "moved.rif";
+		std::string const other = "other-bytes";
+		DWORD error = 0;
+
+		unlink(name.c_str());
+		unlink(taken.c_str());
+		unlink(moved.c_str());
+
+		bool const made = HandleTest_MakeFile(name, text) && HandleTest_MakeFile(taken, other);
+		HANDLE file = HandleTest_Open(name);
+		BOOL done = file != INVALID_HANDLE_VALUE && HandleTest_RenameTo(file, moved, false, extended != 0, &error);
+		struct stat seen = {};
+
+		HandleTest_Check(made && done && stat(moved.c_str(), &seen) == 0 && stat(name.c_str(), &seen) != 0 && HandleTest_Text(moved) == text, extended ? "the no-replace rename (Ex): to a free name, the file has the new name" : "the no-replace rename: to a free name, the file has the new name");
+		CloseHandle(file);
+
+		file = HandleTest_Open(moved);
+		done = file != INVALID_HANDLE_VALUE && HandleTest_RenameTo(file, taken, false, extended != 0, &error);
+		HandleTest_Check(!done && error == ERROR_ALREADY_EXISTS && HandleTest_Text(taken) == other && HandleTest_Text(moved) == text, extended ? "the no-replace rename (Ex): onto a taken name it refuses (already exists), both files as they were" : "the no-replace rename: onto a taken name it refuses (already exists), both files as they were");
+
+		done = file != INVALID_HANDLE_VALUE && HandleTest_RenameTo(file, taken, true, extended != 0, &error);
+		HandleTest_Check(done && HandleTest_Text(taken) == text && stat(moved.c_str(), &seen) != 0, extended ? "the replacing rename (Ex): onto a taken name it replaces" : "the replacing rename: onto a taken name it replaces");
+		CloseHandle(file);
+		unlink(taken.c_str());
 	}
 
 	unlink(name.c_str());
