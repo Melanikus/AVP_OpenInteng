@@ -563,7 +563,7 @@ jobs:
 
       # THE DEBUG TEXT IS KEPT APART (the crash report on Linux: docs/READING-A-CRASH-LINE.md). The program is built with -g, and -ffile-prefix-map turns the runner's build folder into "." in the debug text
       # and in every __FILE__ (so no folder of the runner is in either, and the archive is the same bytes on any run). From the SAME link: the debug text goes to open_inteng-<commit>.debug, in a folder of its
-      # own (never inside the archive, and NOT in the release: at 91 MB it is over the 32 MB the VirusTotal checker takes, and a file that cannot be scanned does not ship; the owner's pick for
+      # own (never inside the archive, and NOT in the release: at 91 MB it is over the 32 MB the VirusTotal checker takes, and a file that cannot be scanned does not ship; decided for
       # 1.0.0-beta.0); the program that ships has its debug text stripped and a link to that file's name and checksum (.gnu_debuglink); its symbol table STAYS, so a crash line can be named by the program
       # alone, and the line numbers need the .debug (a workflow artefact of this run, below, or made again by the page's commands). This is done before the program is read for its hardening and
       # before the package is made.
