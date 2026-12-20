@@ -17,7 +17,7 @@ const fs = require('fs');
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
 const kRainNameBytes = 64;                           // AVPXRAIN's name field: the name, a NUL, then zeros
-const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes; // AVPXRAIN version 1, 84 bytes (src/host/avpx_rain.h, agreed with Frost)
+const kRainRecordBytes = 12 + 2 * 4 + kRainNameBytes; // AVPXRAIN version 1, 84 bytes (openinteng/modes/object-placement/avpx_rain.h, agreed with Frost)
 
 function refuse(why) {
 	console.log('check-rain: FAILED: ' + why);
@@ -178,7 +178,7 @@ const numbers = new Set();
 let named = false, v3Seen = 0;
 rain.forEach((r, i) => {
 	const version = r.size >= 16 ? saved.readInt32LE(r.at + 12) : null;
-	// version 1: 84 bytes, no intensity; version 2: 88, the intensity after the name (src/host/avpx_rain.h); version 3: 96, then the wind (AvPx's)
+	// version 1: 84 bytes, no intensity; version 2: 88, the intensity after the name (openinteng/modes/object-placement/avpx_rain.h); version 3: 96, then the wind (AvPx's)
 	if (!((version === 1 && r.size === kRainRecordBytes) || (version === 2 && r.size === kRainRecordBytes + 4) || (version === 3 && r.size === kRainRecordBytes + 12))) {
 		refuse('rain record ' + (i + 1) + ' is ' + r.size + ' bytes, version ' + version + ': not version 1 of ' + kRainRecordBytes + ', version 2 of ' + (kRainRecordBytes + 4) +
 			' or version 3 of ' + (kRainRecordBytes + 12));

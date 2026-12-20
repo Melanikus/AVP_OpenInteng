@@ -1,4 +1,4 @@
-// The test of the editor's save path: opening a level to edit, and saving it back (src/io/level_file.cpp, the phase 2 plan's F7).
+// The test of the editor's save path: opening a level to edit, and saving it back (openinteng/engine/files/level_file.cpp, the phase 2 plan's F7).
 // Written 2026-11-14 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on level files it makes itself. No file the game comes with is used.

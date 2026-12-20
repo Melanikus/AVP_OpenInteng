@@ -1,4 +1,4 @@
-// The test for a placement picker tile's pictures read as the level's own are (src/host/shape_picker_pictures.cpp). Written 2026-11-23 by Melanikus (Vasquez) for
+// The test for a placement picker tile's pictures read as the level's own are (openinteng/modes/shape-chooser/shape_picker_pictures.cpp). Written 2026-11-23 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It runs on the stock copy's data folder (the folder above {LEVEL:Battle}'s
 // avp_rifs), its pictures read from the game's own fastfile archives by the game's own FileStream and RimLoader, as the editor's level open reads them:
 //   (1) a stock picture (Common\Pikup.rim, Tex1.FFL's graphics/common/pikup.rim) is read and decoded: its size, 4 bytes a pixel, its pixels not all one

@@ -1,22 +1,22 @@
 /std:c++17 /EHsc /MD /J /we4834 /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DUSE_D3D9 /D_WINDOWS /DUSE_OPENAL /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE /D_WIN32_WINNT=0x0602
-/Isrc/host /Isrc/ui /Isrc/io /Isrc/model /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support /Iavpx/avpx/engine/memory /Iavpx/avpx/game/creatures /Iavpx/avpx/game/effects /Iavpx/avpx/game/weapons /Iavpx/avpx/testing/hudson
+/Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/linux /Iopeninteng/platform/shared /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/opengl /Iopeninteng/renderer/shared /Iopeninteng/modes/shared/widgets /Iopeninteng/engine/model /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support /Iavpx/avpx/engine/memory /Iavpx/avpx/game/creatures /Iavpx/avpx/game/effects /Iavpx/avpx/game/weapons /Iavpx/avpx/testing/hudson
 tests/scenarios/verify_survey_merge_pairs.cpp
-src/host/level_objects.cpp
-src/host/object_key.cpp
-src/host/strategy_lookup.cpp
-src/host/shape_edit.cpp
-src/host/poly_edit.cpp
-src/host/polygon_items_read.cpp
-src/host/anim_edit.cpp
-src/host/object_make.cpp
-src/host/shape_import.cpp
-src/host/object_type_edit.cpp
-src/model/uv_model.cpp
-src/model/texture_anim.cpp
-src/model/shape_model.cpp
-src/model/shape_maths.cpp
-src/io/level_file.cpp
+openinteng/engine/level/level_objects.cpp
+openinteng/engine/level/object_key.cpp
+openinteng/engine/level/strategy_lookup.cpp
+openinteng/engine/level/shape_edit.cpp
+openinteng/modes/point-editing/poly_edit.cpp
+openinteng/engine/level/polygon_items_read.cpp
+openinteng/modes/hierarchy/anim_edit.cpp
+openinteng/modes/object-placement/object_make.cpp
+openinteng/engine/files/shape_import.cpp
+openinteng/modes/object-placement/object_type_edit.cpp
+openinteng/engine/model/uv_model.cpp
+openinteng/engine/model/texture_anim.cpp
+openinteng/engine/model/shape_model.cpp
+openinteng/engine/model/shape_maths.cpp
+openinteng/engine/files/level_file.cpp
 avpx/avpx/engine/files/chunk.cpp
 avpx/avpx/engine/files/chunk_light.cpp
 avpx/avpx/engine/files/chunk_object.cpp

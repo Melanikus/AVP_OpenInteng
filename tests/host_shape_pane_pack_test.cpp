@@ -1,4 +1,4 @@
-// The test of the live panes' store, its pure part (src/host/shape_pane_pack.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
+// The test of the live panes' store, its pure part (openinteng/modes/shape-mode/shape_pane_pack.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code". Pure: no card, no file; the triangles are made here.
 //   (1) PACKED: two batches and an empty one: the corners three a triangle in batch order, x y z u v copied, the indices 0 1 2 ..., each batch's run of indices and
 //       corners, the empty batch left out, the triangles counted, the buffers' bytes (corners x 32 + indices x 4)

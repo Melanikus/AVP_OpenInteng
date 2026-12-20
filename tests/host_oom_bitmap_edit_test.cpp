@@ -1,5 +1,5 @@
 // The allocation-failure sweep (tests/oom_sweep.h) over opening a level, Texture Map's Rename texture... and Replace texture..., and Import
-// texture (src/io/level_file.h Open, src/host/bitmap_edit.h, src/host/texture_import.h). Written 2026-12-12 for AVP_OpenInteng.
+// texture (openinteng/engine/files/level_file.h Open, openinteng/modes/texture-map/bitmap_edit.h, openinteng/modes/texture-map/texture_import.h). Written 2026-12-12 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Modified 2026-12-14 for the AvP port: Import texture.
 //
 // USE: host_oom_bitmap_edit_test.exe <a stock level .rif> <a scratch folder>. The level is only read. Everything written goes in the scratch
@@ -12,7 +12,7 @@
 //  4. Import texture: a picture of two halves (a .bmp made in the "game" folder at the start) imported as a new texture of the level's own.
 // Each run passes only when the action is Done, or says no in words with the level and the "game" folder exactly as they were. A bad_alloc
 // that comes out of the action fails: in the editor it would close it.
-// The words of a refusal are never empty for these three actions: OpenWords (below) and BitmapEditWords (src/host/bitmap_edit.cpp) give
+// The words of a refusal are never empty for these three actions: OpenWords (below) and BitmapEditWords (openinteng/modes/texture-map/bitmap_edit.cpp) give
 // words for every result, so the sweep's "said no with no words" can't be met here; the sweep still checks it, for the actions that follow.
 // RED FIRST: at 492577fb, Rename texture and Replace texture fail where BitmapRename_InImage's copy of the level is refused
 // (model/bitmap_add.cpp, the reserve and the inserts): the bad_alloc comes out of BitmapEdit_Rename / BitmapEdit_Replace, and the new

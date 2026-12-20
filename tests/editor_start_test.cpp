@@ -133,7 +133,7 @@ static void TestOneEditor()
 	RemoveDirectoryW(mine.c_str());
 	RemoveDirectoryW(other.c_str());
 
-	std::string const start = FileText("src/host/editor_main.cpp");
+	std::string const start = FileText("openinteng/engine/core/editor_main.cpp");
 	char const *const claim = "OneEditorAnswer const token = OneEditor_Claim();";
 	Check(ComesBefore(start, claim, "ReadSetting(settingsFile, \"DataFolder\"") && ComesBefore(start, claim, "OpenWith_TakeLevel(") &&
 		ComesBefore(start, "if (badCommandLine)", claim),
@@ -181,8 +181,8 @@ static void TestCameraLimits()
 	Check(FlyCamera_HeldTo(1LL << 40, kFlyCameraWholeTurn) == kFlyCameraWholeTurn && FlyCamera_HeldTo(-(1LL << 40), 5) == -5,
 		"FlyCamera_HeldTo holds a number far past an int's reach to its limit, either way");
 
-	std::string const start = FileText("src/host/editor_main.cpp");
-	std::string const view = FileText("src/host/level_view.cpp");
+	std::string const start = FileText("openinteng/engine/core/editor_main.cpp");
+	std::string const view = FileText("openinteng/modes/shared/level_view.cpp");
 	Check(start.find("\tFlyCamera_Hold(camera);\n}") != std::string::npos, "every frame's move ends with the camera held to its limits (editor_main.cpp)");
 	Check(start.find("mouseTurn = FlyCamera_HeldTo(") != std::string::npos && start.find("mouseLook = FlyCamera_HeldTo(") != std::string::npos,
 		"and what the mouse adds between two frames is held too (editor_main.cpp)");
@@ -194,7 +194,7 @@ static void TestCameraLimits()
 // pin where the game stops transposing fails here instead of moving the camera the mirror way.
 static void TestCameraAxes()
 {
-	std::string const view = FileText("src/host/level_view.cpp");
+	std::string const view = FileText("openinteng/modes/shared/level_view.cpp");
 	Check(view.find("forward[0] = view.mat13;\n\tforward[1] = view.mat23;\n\tforward[2] = view.mat33;") != std::string::npos,
 		"the camera's forward is read from the view matrix's third column (level_view.cpp)");
 	Check(view.find("right[0] = view.mat11;\n\tright[1] = view.mat21;\n\tright[2] = view.mat31;") != std::string::npos,
@@ -213,8 +213,8 @@ static void TestCameraAxes()
 // NO CONSOLE, AND THE PLAYER'S GAME SETTINGS NEVER WRITTEN: what the project builds, read from it
 static void TestTheProject()
 {
-	std::string const project = WithoutXmlComments(FileText("win32/VS2026/AVP_OpenInteng.vcxproj"));
-	Check(!project.empty(), "the project file is read (win32/VS2026/AVP_OpenInteng.vcxproj)");
+	std::string const project = WithoutXmlComments(FileText("projects/windows/AVP_OpenInteng.vcxproj"));
+	Check(!project.empty(), "the project file is read (projects/windows/AVP_OpenInteng.vcxproj)");
 	Check(project.find("avpx\\avpx\\engine\\files\\ConfigFile.cpp") == std::string::npos,
 		"the game's ConfigFile.cpp, which writes the player's AliensVsPredator.cfg, is not built into the editor");
 	Check(project.find("<SubSystem Condition=\"'$(StockProof)' != 'true'\">Windows</SubSystem>") != std::string::npos &&
@@ -225,7 +225,7 @@ static void TestTheProject()
 	Check(project.find("<SubSystem>Console</SubSystem>") == std::string::npos, "and no line makes every build a console one");
 
 	// The editor's own answers for the game's settings (edge_own.cpp, from "THE PLAYER'S GAME SETTINGS" on) touch no file at all
-	std::string const own = FileText("src/host/edge_own.cpp");
+	std::string const own = FileText("openinteng/engine/edge/edge_own.cpp");
 	size_t const settingsStart = own.find("// THE PLAYER'S GAME SETTINGS.");
 	Check(settingsStart != std::string::npos, "the editor's own answers for the game's settings are found (edge_own.cpp)");
 	std::string const settings = settingsStart == std::string::npos ? std::string() : own.substr(settingsStart);
@@ -252,7 +252,7 @@ static void TestTheProject()
 // "Direct3D couldn't start" says why: the last error the game noted
 static void TestDirect3DReason()
 {
-	std::string const start = FileText("src/host/editor_main.cpp");
+	std::string const start = FileText("openinteng/engine/core/editor_main.cpp");
 	Check(ComesBefore(start, "if (!InitialiseDirect3D())", "GetLastErrorMessage()") &&
 		ComesBefore(start, "GetLastErrorMessage()", "LevelView_Start(why"),
 		"when Direct3D can't start, the box gives the last error the game noted (editor_main.cpp)");
@@ -263,7 +263,7 @@ static void TestDirect3DReason()
 // call that could reach the game's log or its save folder comes after the setter.
 static void TestOwnSaveFolder()
 {
-	std::string const start = FileText("src/host/editor_main.cpp");
+	std::string const start = FileText("openinteng/engine/core/editor_main.cpp");
 	size_t const mainAt = start.find("int main(");
 	std::string const body = mainAt == std::string::npos ? std::string() : start.substr(mainAt);
 	// (the level's open, LevelView_Open, is in OpenTheLevel since 2c6d3a1b, All stock maps' reopen: main's own call to it is what comes after the setter)
@@ -326,7 +326,7 @@ static std::string FunctionBody(std::string const &text, const char *head)
 
 static void TestTheWindsGoWithTheLevel()
 {
-	std::string const start = FileText("src/host/editor_main.cpp");
+	std::string const start = FileText("openinteng/engine/core/editor_main.cpp");
 	std::string const closer = FunctionBody(start, "static void CloseTheLevel(bool programEnd, long pictureAfter)");
 	std::string const opener = FunctionBody(start, "static bool OpenTheLevel(char const *levelName");
 	size_t const closeAt = start.find("LevelView_Close();");

@@ -1,4 +1,4 @@
-// The test for Track Editing's page state (src/host/track_pages.h) against the menus the editor shows (inteng_menus.h): every command that shows another page is an item of the page it is done on, every page
+// The test for Track Editing's page state (openinteng/modes/track-editing/track_pages.h) against the menus the editor shows (inteng_menus.h): every command that shows another page is an item of the page it is done on, every page
 // it shows exists in the menus, the transitions are the cited ones and no others, and a hostile page or command changes nothing. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 

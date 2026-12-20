@@ -1,4 +1,4 @@
-// The test for src/host/shape_file_parts.h (one shape as a shape file, for the placement picker's tiles: the level's own shapes and, AvP #430, the
+// The test for openinteng/modes/shape-mode/shape_file_parts.h (one shape as a shape file, for the placement picker's tiles: the level's own shapes and, AvP #430, the
 // Predator pick-ups). Written 2026-12-09 for the AvP port.
 //   (1) THE ASSEMBLY: the file's bytes from given parts, compared with the same file built here by hand in the layout the picker's LevelShapeAsFile wrote
 //       before it was shared: the shape's chunks in their order, a missing one left out, an empty one kept as a bare heading; BMPNAMES and RIFFNAME in a

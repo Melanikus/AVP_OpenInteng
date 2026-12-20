@@ -1,4 +1,4 @@
-// The test for the registry of chunk families (src/model/chunk_families.cpp) and for the chunk record over the chunks whose tables are in
+// The test for the registry of chunk families (openinteng/engine/model/chunk_families.cpp) and for the chunk record over the chunks whose tables are in
 // the shape of a ChunkKind (the base table's and the acoustics file's). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

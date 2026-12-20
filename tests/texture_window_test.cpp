@@ -1,4 +1,4 @@
-// texture_window_test.cpp: the Texture Map's texture window as inteng lays it out, and Texture Resize (src/model/texture_window.h; reassess/tm-b-window-layout.md). Written 2026-11-18
+// texture_window_test.cpp: the Texture Map's texture window as inteng lays it out, and Texture Resize (openinteng/engine/model/texture_window.h; reassess/tm-b-window-layout.md). Written 2026-11-18
 // by Melanikus (Dietrich) for AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 

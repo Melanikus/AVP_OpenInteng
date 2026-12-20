@@ -1,4 +1,4 @@
-// The test for src/host's device keeper: a lost device, windows that change size, a minimised window, the panels' swap chain, and resets
+// The test for openinteng/renderer/d3d9's device keeper: a lost device, windows that change size, a minimised window, the panels' swap chain, and resets
 // that fail, against a pretend device. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //

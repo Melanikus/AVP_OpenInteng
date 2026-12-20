@@ -1,4 +1,4 @@
-// The test for Waypoint mode's state machine (host::WaypointMode, src/host/waypoint_mode.cpp) on REAL levels: the commands the code-built menus send (waypoint-menu-pairs.md), through to the
+// The test for Waypoint mode's state machine (host::WaypointMode, openinteng/modes/waypoint/waypoint_mode.cpp) on REAL levels: the commands the code-built menus send (waypoint-menu-pairs.md), through to the
 // level's bytes. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_waypoint_mode_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.

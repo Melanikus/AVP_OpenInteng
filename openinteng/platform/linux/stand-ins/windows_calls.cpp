@@ -1,0 +1,1111 @@
+// windows_calls.cpp: the Windows calls the editor makes that the game's Linux stand-in (avpx/avpx/platform/linux) does not have, with what they do on Linux (declared in openinteng/platform/linux/include/editor_compat.h).
+// Written 2026-12-19 for the Open Inteng Linux proof of concept. Each is one of three kinds, said beside it:
+//   REAL: it does what the Windows call does, with Linux's own calls (a clock, a path, a rename).
+//   WIDE: Windows' two-byte names: the editor's code is handed them, and here they are turned to UTF-8 (the editor's own file functions, piece C, will take UTF-8 from the editor itself).
+//   NOT YET: says once, in plain words, that it isn't on Linux yet, and gives a failure. These are the file pickers, the colour picker and starting a program (the settings (.ini) calls are REAL now).
+#include <errno.h>
+#include <fcntl.h>
+#include <fnmatch.h>
+#include <limits.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <time.h>
+#include <wchar.h>
+#include <wctype.h>
+#include <unistd.h>
+#include <sys/stat.h>
+
+#include <set>
+#include <string>
+#include <vector>
+
+#include <windows.h>
+#include "commdlg.h"
+#include "shellapi.h"
+#include "editor_compat.h"
+#include "file_picker.h"   // the editor's own file picker (openinteng/modes/shared/file_picker.h), behind GetOpenFileNameW and GetSaveFileNameW
+
+void OI_NotOnLinuxYet(const char *what)
+{
+	static std::set<std::string> said;
+
+	if (said.insert(what).second)
+	{
+		fprintf(stderr, "Open Inteng on Linux: %s isn't on Linux yet.\n", what);
+	}
+}
+
+// A path as the game's own file calls take it: the backslashes turned to slashes and each name spelled as the disk has it, whatever capitals the editor wrote (Windows does not mind them, Linux does).
+// A name the game's finder refuses is refused here, the way its own calls refuse it (false, "access denied").
+static bool Spelled(const std::string &path, std::string *into)
+{
+	char spelled[4096];
+
+	if (!Posix_SpellPath(path.c_str(), spelled, sizeof spelled))
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return false;
+	}
+
+	*into = spelled;
+	return true;
+}
+
+// ---- REAL ----
+unsigned long long GetTickCount64()
+{
+	timespec now = {};
+
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	return (unsigned long long)now.tv_sec * 1000ULL + (unsigned long long)now.tv_nsec / 1000000ULL;
+}
+
+DWORD GetTickCount()
+{
+	return (DWORD)GetTickCount64();
+}
+
+void Sleep(DWORD milliseconds)
+{
+	usleep((useconds_t)milliseconds * 1000u);
+}
+
+DWORD GetCurrentProcessId()
+{
+	return (DWORD)getpid();
+}
+
+UINT GetACP()
+{
+	return 65001;   // UTF-8 is the code page here: names and text are UTF-8
+}
+
+void ExitProcess(UINT code)
+{
+	exit((int)code);
+}
+
+int GetSystemMetrics(int index)
+{
+	return (index == SM_CXDOUBLECLK || index == SM_CYDOUBLECLK) ? 4 : 0;   // the double click's box; Windows' other measures are the window layer's
+}
+
+short GetKeyState(int)
+{
+	return 0;   // no key is held: the keys are the window layer's (openinteng/platform/shared/editor_window.h), which says what is down
+}
+
+static std::string Utf8Of(const wchar_t *wide, int length = -1)
+{
+	if (!wide)
+	{
+		return std::string();
+	}
+
+	int const bytes = WideCharToMultiByte(CP_UTF8, 0, wide, length, nullptr, 0, nullptr, nullptr);
+
+	if (bytes <= 0)
+	{
+		return std::string();
+	}
+
+	std::string text((size_t)bytes, '\0');
+
+	WideCharToMultiByte(CP_UTF8, 0, wide, length, &text[0], bytes, nullptr, nullptr);
+
+	if (length == -1 && !text.empty() && text.back() == '\0')
+	{
+		text.pop_back();
+	}
+
+	return text;
+}
+
+static std::wstring WideOf(const std::string &text)
+{
+	int const chars = MultiByteToWideChar(CP_UTF8, 0, text.c_str(), (int)text.size(), nullptr, 0);
+
+	if (chars <= 0)
+	{
+		return std::wstring();
+	}
+
+	std::wstring wide((size_t)chars, L'\0');
+
+	MultiByteToWideChar(CP_UTF8, 0, text.c_str(), (int)text.size(), &wide[0], chars);
+	return wide;
+}
+
+// The whole path of a name, from the folder the program runs in when it isn't one already; "." and ".." parts are taken out as Windows does. No link is followed (as GetFullPathName).
+static std::string FullPathOf(const std::string &name)
+{
+	std::string path = name;
+
+	if (path.empty() || path[0] != '/')
+	{
+		char here[PATH_MAX];
+
+		path = std::string(getcwd(here, sizeof here) ? here : ".") + "/" + path;
+	}
+
+	std::string out;
+	size_t at = 0;
+
+	while (at <= path.size())
+	{
+		size_t end = path.find('/', at);
+
+		if (end == std::string::npos)
+		{
+			end = path.size();
+		}
+
+		std::string const part = path.substr(at, end - at);
+
+		if (part == "..")
+		{
+			size_t const slash = out.find_last_of('/');
+
+			out = slash == std::string::npos ? std::string() : out.substr(0, slash);
+		}
+		else if (!part.empty() && part != ".")
+		{
+			out += "/" + part;
+		}
+
+		at = end + 1;
+	}
+
+	return out.empty() ? std::string("/") : out;
+}
+
+DWORD GetFullPathNameA(const char *name, DWORD room, char *into, char **filePart)
+{
+	std::string const full = FullPathOf(name ? name : "");
+
+	if (full.size() + 1 > room)
+	{
+		return (DWORD)full.size() + 1;   // Windows: the room that is needed
+	}
+
+	memcpy(into, full.c_str(), full.size() + 1);
+
+	if (filePart)
+	{
+		size_t const slash = full.find_last_of('/');
+
+		*filePart = into + (slash == std::string::npos ? 0 : slash + 1);
+	}
+
+	return (DWORD)full.size();
+}
+
+// WIDE
+DWORD GetFullPathNameW(const wchar_t *name, DWORD room, wchar_t *into, wchar_t **filePart)
+{
+	std::wstring const full = WideOf(FullPathOf(Utf8Of(name)));
+
+	if (full.size() + 1 > room)
+	{
+		return (DWORD)full.size() + 1;
+	}
+
+	memcpy(into, full.c_str(), (full.size() + 1) * sizeof(wchar_t));
+
+	if (filePart)
+	{
+		size_t const slash = full.find_last_of(L'/');
+
+		*filePart = into + (slash == std::wstring::npos ? 0 : slash + 1);
+	}
+
+	return (DWORD)full.size();
+}
+
+// REAL (and WIDE): the path of an open file as the system has it, asked of the descriptor itself (/proc/self/fd), never of a name
+DWORD GetFinalPathNameByHandleW(HANDLE file, wchar_t *into, DWORD room, DWORD)
+{
+	int const descriptor = Posix_DescriptorOfHandle(file);
+	char link[64], path[PATH_MAX];
+
+	snprintf(link, sizeof link, "/proc/self/fd/%d", descriptor);
+
+	ssize_t const length = descriptor >= 0 ? readlink(link, path, sizeof path - 1) : -1;
+
+	if (length < 0)
+	{
+		SetLastError(ERROR_INVALID_HANDLE);
+		return 0;
+	}
+
+	path[length] = 0;
+
+	std::wstring const wide = WideOf(path);
+
+	if (wide.size() + 1 > room)
+	{
+		return (DWORD)wide.size() + 1;
+	}
+
+	memcpy(into, wide.c_str(), (wide.size() + 1) * sizeof(wchar_t));
+	return (DWORD)wide.size();
+}
+
+int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *second, int secondLength, BOOL ignoreCase)
+{
+	size_t const a = firstLength < 0 ? wcslen(first) : (size_t)firstLength;
+	size_t const b = secondLength < 0 ? wcslen(second) : (size_t)secondLength;
+	size_t const most = a < b ? a : b;
+
+	for (size_t i = 0; i < most; i++)
+	{
+		wint_t const x = ignoreCase ? towupper((wint_t)first[i]) : (wint_t)first[i];
+		wint_t const y = ignoreCase ? towupper((wint_t)second[i]) : (wint_t)second[i];
+
+		if (x != y)
+		{
+			return x < y ? CSTR_LESS_THAN : CSTR_GREATER_THAN;
+		}
+	}
+
+	return a == b ? CSTR_EQUAL : (a < b ? CSTR_LESS_THAN : CSTR_GREATER_THAN);
+}
+
+// REAL: ReplaceFile puts the new file in the old one's place in one step (rename over it), the old one first kept as the backup when a backup is named
+BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const char *backupName, DWORD, void *, void *)
+{
+	std::string replacedSpelled, replacementSpelled, backupSpelled;
+
+	if (!Spelled(replacedName, &replacedSpelled) || !Spelled(replacementName, &replacementSpelled) || (backupName && *backupName && !Spelled(backupName, &backupSpelled)))
+	{
+		return FALSE;
+	}
+
+	const char *const replaced = replacedSpelled.c_str();
+	const char *const replacement = replacementSpelled.c_str();
+	const char *const backup = backupName && *backupName ? backupSpelled.c_str() : nullptr;
+
+	// What Windows' ReplaceFile does, and answers (put_in_place.h reads these numbers): the replaced file must be there, and so must the replacement; a failure before anything moved (1175) leaves both
+	// names as they were. With a backup, the replaced file first moves to it, and a failure of the second move (1177) leaves the old file under the backup's name and the new one under its own.
+	// Without a backup the one rename puts the new file over the old, whole or not at all, so its failure is a 1175.
+	struct stat there;
+
+	if (lstat(replaced, &there) != 0 || lstat(replacement, &there) != 0)
+	{
+		SetLastError(ERROR_FILE_NOT_FOUND);
+		return FALSE;
+	}
+
+	if (backup && rename(replaced, backup) != 0)
+	{
+		SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
+		return FALSE;
+	}
+
+	if (rename(replacement, replaced) != 0)
+	{
+		SetLastError(backup ? ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 : ERROR_UNABLE_TO_REMOVE_REPLACED);
+		return FALSE;
+	}
+
+	return TRUE;
+}
+
+// REAL, for the two things the editor asks of an open file: that it goes away when closed (FileDispositionInfo: the name is taken off the disk now, the open file stays usable), and that it is
+// renamed (FileRenameInfo: to the new name, over an old one only when ReplaceIfExists says so; renameat2 with RENAME_NOREPLACE refuses to overwrite). FileRenameInfoEx is the same
+// rename asked with a DWORD of flags in the BOOLEAN's place (Windows 10 1607; the level's save asks it first, level_file.cpp RenameHeld): replace if exists (1) and POSIX semantics (2),
+// and Linux's rename IS the POSIX one (it replaces a file another program holds open), so 2 asks nothing more. A flag past those two is refused with ERROR_INVALID_PARAMETER, Windows' own
+// answer for a rename it can't make that way, and the save then asks the plain rename. `size` is the bytes the caller gave: a name said to be longer than they hold is refused
+BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD size)
+{
+	int const descriptor = Posix_DescriptorOfHandle(file);
+	char link[64], path[PATH_MAX];
+
+	snprintf(link, sizeof link, "/proc/self/fd/%d", descriptor);
+
+	ssize_t const length = descriptor >= 0 ? readlink(link, path, sizeof path - 1) : -1;
+
+	if (length < 0 || !info)
+	{
+		SetLastError(ERROR_INVALID_HANDLE);
+		return FALSE;
+	}
+
+	path[length] = 0;
+
+	// The open file is the one asked about; its name is only found by /proc, and a name can be taken by another file between that and the call. So the call is made only when the name is still
+	// that very file (the same disk and file number, and no link: lstat does not follow one), and refused when it is not: never a delete or a rename of some other file.
+	struct stat byName, byHandle;
+
+	if (lstat(path, &byName) != 0 || fstat(descriptor, &byHandle) != 0 || S_ISLNK(byName.st_mode) || byName.st_dev != byHandle.st_dev || byName.st_ino != byHandle.st_ino)
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
+	if (what == FileDispositionInfo)
+	{
+		if (((FILE_DISPOSITION_INFO *)info)->DeleteFile && unlink(path) != 0)
+		{
+			SetLastError(ERROR_ACCESS_DENIED);
+			return FALSE;
+		}
+
+		return TRUE;
+	}
+
+	if (what == FileRenameInfo || what == FileRenameInfoEx)
+	{
+		FILE_RENAME_INFO const *const rename = (FILE_RENAME_INFO *)info;
+		size_t const nameAt = offsetof(FILE_RENAME_INFO, FileName);
+		std::string to;
+
+		if (size < nameAt || rename->FileNameLength > size - nameAt)
+		{
+			SetLastError(ERROR_INVALID_PARAMETER);
+			return FALSE;
+		}
+
+		bool replace = rename->ReplaceIfExists != 0;
+
+		if (what == FileRenameInfoEx)
+		{
+			DWORD flags = 0;
+
+			memcpy(&flags, info, sizeof(flags));
+
+			if ((flags & ~(DWORD)3) != 0)
+			{
+				SetLastError(ERROR_INVALID_PARAMETER);
+				return FALSE;
+			}
+
+			replace = (flags & 1) != 0;
+		}
+
+		if (!Spelled(Utf8Of(rename->FileName, (int)(rename->FileNameLength / sizeof(wchar_t))), &to))
+		{
+			return FALSE;
+		}
+
+		int const done = replace ? ::rename(path, to.c_str()) : (int)syscall(316 /* renameat2 */, AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
+
+		if (done != 0)
+		{
+			SetLastError(errno == EEXIST ? ERROR_ALREADY_EXISTS : ERROR_ACCESS_DENIED);
+			return FALSE;
+		}
+
+		return TRUE;
+	}
+
+	OI_NotOnLinuxYet("this kind of change to an open file");
+	SetLastError(ERROR_CALL_NOT_IMPLEMENTED);
+	return FALSE;
+}
+
+// WIDE: a folder's files, by the game's FindFirstFileA / FindNextFileA / FindClose (os_compat_posix.cpp), with each name turned from UTF-8 to wide
+static void WideFind(WIN32_FIND_DATAA const &from, WIN32_FIND_DATAW *to)
+{
+	memset(to, 0, sizeof *to);
+	to->dwFileAttributes = from.dwFileAttributes;
+	to->ftCreationTime = from.ftCreationTime;
+	to->ftLastAccessTime = from.ftLastAccessTime;
+	to->ftLastWriteTime = from.ftLastWriteTime;
+	to->nFileSizeHigh = from.nFileSizeHigh;
+	to->nFileSizeLow = from.nFileSizeLow;
+
+	std::wstring const name = WideOf(from.cFileName);
+
+	wcsncpy(to->cFileName, name.c_str(), MAX_PATH - 1);
+}
+
+HANDLE FindFirstFileExW(const wchar_t *name, FINDEX_INFO_LEVELS, void *data, FINDEX_SEARCH_OPS, void *, DWORD)
+{
+	WIN32_FIND_DATAA found;
+	HANDLE const search = FindFirstFileA(Utf8Of(name).c_str(), &found);
+
+	if (search != INVALID_HANDLE_VALUE)
+	{
+		WideFind(found, (WIN32_FIND_DATAW *)data);
+	}
+
+	return search;
+}
+
+BOOL FindNextFileW(HANDLE search, WIN32_FIND_DATAW *data)
+{
+	WIN32_FIND_DATAA found;
+
+	if (!FindNextFileA(search, &found))
+	{
+		return FALSE;
+	}
+
+	WideFind(found, data);
+	return TRUE;
+}
+
+// ---- REAL: the settings (.ini) files (WritePrivateProfileStringA and the two that read) ----
+// A settings file is lines of "[section]" and "key=value", names compared without regard to capitals, as Windows reads them. Read whole (at most 1 MB: a bigger one is not read), changed in memory,
+// and written new beside the old and moved over it (never written through a link: the file is opened with O_NOFOLLOW, and the new one is made with O_EXCL).
+static bool ReadIniFile(const char *name, std::string *text)
+{
+	std::string spelled;
+
+	if (!name || !Spelled(name, &spelled))
+	{
+		return false;
+	}
+
+	int const file = open(spelled.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+
+	if (file < 0)
+	{
+		return false;
+	}
+
+	char chunk[8192];
+	ssize_t got;
+
+	text->clear();
+
+	while ((got = read(file, chunk, sizeof chunk)) > 0 && text->size() < 1024 * 1024)
+	{
+		text->append(chunk, (size_t)got);
+	}
+
+	close(file);
+	return got == 0;
+}
+
+static std::string Trimmed(std::string text)
+{
+	size_t const from = text.find_first_not_of(" \t\r");
+
+	if (from == std::string::npos)
+	{
+		return std::string();
+	}
+
+	return text.substr(from, text.find_last_not_of(" \t\r") - from + 1);
+}
+
+static bool SameName(const std::string &a, const char *b)
+{
+	return strcasecmp(Trimmed(a).c_str(), Trimmed(b ? b : "").c_str()) == 0;
+}
+
+// The value of key in section, or false when it isn't there. Windows takes a value wrapped in matching quotes without them.
+static bool IniValue(const std::string &text, const char *section, const char *key, std::string *value)
+{
+	bool inSection = false;
+	size_t at = 0;
+
+	while (at <= text.size())
+	{
+		size_t end = text.find('\n', at);
+
+		if (end == std::string::npos)
+		{
+			end = text.size();
+		}
+
+		std::string const line = Trimmed(text.substr(at, end - at));
+
+		at = end + 1;
+
+		if (line.empty() || line[0] == ';')
+		{
+			continue;
+		}
+
+		if (line[0] == '[')
+		{
+			size_t const close = line.find(']');
+
+			inSection = close != std::string::npos && SameName(line.substr(1, close - 1), section);
+			continue;
+		}
+
+		size_t const equals = line.find('=');
+
+		if (inSection && equals != std::string::npos && SameName(line.substr(0, equals), key))
+		{
+			*value = Trimmed(line.substr(equals + 1));
+
+			if (value->size() >= 2 && (((*value)[0] == '"' && value->back() == '"') || ((*value)[0] == '\'' && value->back() == '\'')))
+			{
+				*value = value->substr(1, value->size() - 2);
+			}
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+DWORD GetPrivateProfileStringA(const char *section, const char *key, const char *fallback, char *into, DWORD room, const char *file)
+{
+	if (!into || room == 0)
+	{
+		return 0;
+	}
+
+	std::string text, value;
+
+	if (!(ReadIniFile(file, &text) && section && key && IniValue(text, section, key, &value)))
+	{
+		value = fallback ? fallback : "";
+	}
+
+	size_t const copied = value.size() < room - 1 ? value.size() : room - 1;
+
+	memcpy(into, value.data(), copied);
+	into[copied] = 0;
+	return (DWORD)copied;
+}
+
+UINT GetPrivateProfileIntA(const char *section, const char *key, int fallback, const char *file)
+{
+	std::string text, value;
+
+	if (!(ReadIniFile(file, &text) && section && key && IniValue(text, section, key, &value)) || value.empty())
+	{
+		return (UINT)fallback;
+	}
+
+	return (UINT)strtol(value.c_str(), nullptr, 10);
+}
+
+BOOL WritePrivateProfileStringA(const char *section, const char *key, const char *value, const char *file)
+{
+	std::string spelled, text;
+
+	if (!section || !file || !Spelled(file, &spelled))
+	{
+		return FALSE;
+	}
+
+	ReadIniFile(file, &text);   // a file that isn't there is made
+
+	// the lines again, with the one change
+	std::string out;
+	bool inSection = false, sectionSeen = false, wrote = false;
+	size_t at = 0;
+
+	auto const closeSection = [&]()
+	{
+		if (inSection && !wrote && key && value)
+		{
+			out += std::string(key) + "=" + value + "\n";   // the key was not in its section: added at the section's end
+			wrote = true;
+		}
+	};
+
+	while (at < text.size())
+	{
+		size_t end = text.find('\n', at);
+
+		if (end == std::string::npos)
+		{
+			end = text.size();
+		}
+
+		std::string const raw = text.substr(at, end - at);
+		std::string const line = Trimmed(raw);
+
+		at = end + 1;
+
+		if (!line.empty() && line[0] == '[')
+		{
+			closeSection();
+
+			size_t const close = line.find(']');
+
+			inSection = close != std::string::npos && SameName(line.substr(1, close - 1), section);
+			sectionSeen = sectionSeen || inSection;
+
+			if (inSection && !key)
+			{
+				continue;   // no key given: the whole section goes
+			}
+
+			out += raw + "\n";
+			continue;
+		}
+
+		if (inSection && !key)
+		{
+			continue;
+		}
+
+		size_t const equals = line.find('=');
+
+		if (inSection && !line.empty() && line[0] != ';' && equals != std::string::npos && SameName(line.substr(0, equals), key))
+		{
+			if (value)
+			{
+				out += std::string(key) + "=" + value + "\n";
+			}
+
+			wrote = true;   // (no value given: the key goes)
+			continue;
+		}
+
+		out += raw + "\n";
+	}
+
+	closeSection();
+
+	if (!sectionSeen && key && value)
+	{
+		out += std::string("[") + section + "]\n" + key + "=" + value + "\n";
+	}
+
+	std::string const temporary = spelled + "." + std::to_string((long long)getpid()) + ".tmp";
+	int const made = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
+
+	if (made < 0)
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
+	bool good = true;
+
+	for (size_t done = 0; done < out.size() && good;)
+	{
+		ssize_t const put = write(made, out.data() + done, out.size() - done);
+
+		good = put > 0;
+		done += put > 0 ? (size_t)put : 0;
+	}
+
+	good = (close(made) == 0) && good && rename(temporary.c_str(), spelled.c_str()) == 0;
+
+	if (!good)
+	{
+		unlink(temporary.c_str());
+		SetLastError(ERROR_ACCESS_DENIED);
+	}
+
+	return good ? TRUE : FALSE;
+}
+
+// ---- THE FILE PICKER (openinteng/modes/shared/file_picker.h): the editor's own, drawn by its dialogs and run by its frames; one file comes back, never several ----
+static DWORD lastPickerError = 0;
+
+// The endings a filter list names ("Sounds (*.wav)\0*.wav\0\0": the description, then its patterns), by the 1-based pair asked for (0: the first); none for "*.*"
+static std::vector<std::string> EndingsOfTheFilter(const wchar_t *filter, DWORD pairAsked)
+{
+	std::vector<std::string> endings;
+
+	if (!filter)
+	{
+		return endings;
+	}
+
+	DWORD pair = 1;
+	size_t at = 0;
+	size_t guard = 0;
+
+	while (filter[at] != L'\0' && guard++ < 64)
+	{
+		std::wstring const description(filter + at);
+
+		at += description.size() + 1;
+
+		if (filter[at] == L'\0')
+		{
+			break;
+		}
+
+		std::string const patterns = Utf8Of(filter + at);
+
+		at += wcslen(filter + at) + 1;
+
+		if (pair++ != (pairAsked == 0 ? 1 : pairAsked))
+		{
+			continue;
+		}
+
+		size_t from = 0;
+
+		while (from <= patterns.size())
+		{
+			size_t const semicolon = patterns.find(';', from);
+			std::string token = patterns.substr(from, semicolon == std::string::npos ? std::string::npos : semicolon - from);
+
+			if (token.size() > 2 && token.compare(0, 2, "*.") == 0 && token.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-", 2) == std::string::npos)
+			{
+				for (char &c : token)
+				{
+					c = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+				}
+
+				endings.push_back(token.substr(1));   // ".wav"
+			}
+			else if (token == "*.*" || token == "*")
+			{
+				endings.clear();   // every file
+				return endings;
+			}
+
+			if (semicolon == std::string::npos)
+			{
+				break;
+			}
+
+			from = semicolon + 1;
+		}
+
+		return endings;
+	}
+
+	return endings;
+}
+
+static BOOL PickWithTheEditorsOwn(OPENFILENAMEW *asked, host::FilePickerMode mode)
+{
+	lastPickerError = 0;
+
+	if (!asked || asked->lStructSize < sizeof(OPENFILENAMEW) || !asked->lpstrFile || asked->nMaxFile < 4)
+	{
+		lastPickerError = 0x3002;   // CDERR_STRUCTSIZE-ish: a call that is not made as Windows takes it
+		return FALSE;
+	}
+
+	host::FilePickerRequest request;
+
+	request.title = asked->lpstrTitle ? Utf8Of(asked->lpstrTitle) : std::string();
+	request.endings = EndingsOfTheFilter(asked->lpstrFilter, asked->nFilterIndex);
+	request.mode = mode;
+	request.startFolder = asked->lpstrInitialDir ? Utf8Of(asked->lpstrInitialDir) : std::string();
+
+	if (mode == host::FilePickerMode::SaveFile)
+	{
+		request.startName = Utf8Of(asked->lpstrFile);
+	}
+
+	std::string picked, words;
+	host::FilePickerAnswer const answer = host::FilePicker_Run(request, &picked, &words);
+
+	if (answer != host::FilePickerAnswer::Picked)
+	{
+		if (answer == host::FilePickerAnswer::NoFrames)
+		{
+			OI_NotOnLinuxYet("the file picker (no editor frame to run it in)");
+		}
+
+		return FALSE;   // cancelled: CommDlgExtendedError says 0, as Windows does
+	}
+
+	std::wstring const wide = WideOf(picked);
+
+	// the path, a zero, and the second zero a list of names ends with (one name here): all of it has to fit, or nothing is given
+	if (wide.empty() || wide.size() + 2 > asked->nMaxFile)
+	{
+		lastPickerError = FNERR_BUFFERTOOSMALL;
+		return FALSE;
+	}
+
+	memset(asked->lpstrFile, 0, (size_t)asked->nMaxFile * sizeof(wchar_t));
+	memcpy(asked->lpstrFile, wide.c_str(), wide.size() * sizeof(wchar_t));
+
+	size_t const slash = wide.rfind(L'/');
+	size_t const dot = wide.rfind(L'.');
+
+	asked->nFileOffset = (WORD)(slash == std::wstring::npos ? 0 : slash + 1);
+	asked->nFileExtension = (WORD)(dot == std::wstring::npos || (slash != std::wstring::npos && dot < slash) ? 0 : dot + 1);
+	return TRUE;
+}
+
+BOOL GetOpenFileNameW(OPENFILENAMEW *asked)
+{
+	return PickWithTheEditorsOwn(asked, host::FilePickerMode::OpenFile);
+}
+
+BOOL GetSaveFileNameW(OPENFILENAMEW *asked)
+{
+	return PickWithTheEditorsOwn(asked, host::FilePickerMode::SaveFile);
+}
+
+// ---- NOT YET ----
+
+HINSTANCE ShellExecuteW(HWND, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, int)
+{
+	OI_NotOnLinuxYet("starting a program or opening a folder");
+	return (HINSTANCE)(uintptr_t)0;   // Windows says 32 or less for a failure
+}
+
+HINSTANCE ShellExecuteA(HWND, const char *, const char *, const char *, const char *, int)
+{
+	OI_NotOnLinuxYet("starting a program or opening a folder");
+	return (HINSTANCE)(uintptr_t)0;
+}
+
+// ---- NOT YET: dropped files (Linux sends none) ----
+UINT DragQueryFileW(HDROP, UINT, wchar_t *, UINT)
+{
+	return 0;
+}
+
+void DragFinish(HDROP)
+{
+}
+
+void DragAcceptFiles(HWND, BOOL)
+{
+}
+
+// ---- REAL: the small calls the editor makes on files, folders, time and memory ----
+BOOL QueryPerformanceCounter(LARGE_INTEGER *count)
+{
+	timespec now = {};
+
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	count->QuadPart = (long long)now.tv_sec * 1000000000LL + now.tv_nsec;   // nanoseconds: the frequency says so
+	return TRUE;
+}
+
+BOOL QueryPerformanceFrequency(LARGE_INTEGER *frequency)
+{
+	frequency->QuadPart = 1000000000LL;
+	return TRUE;
+}
+
+HANDLE GetStdHandle(DWORD which)
+{
+	return Posix_HandleOfDescriptor(which == STD_INPUT_HANDLE ? 0 : (which == STD_OUTPUT_HANDLE ? 1 : 2));
+}
+
+HANDLE GetProcessHeap()
+{
+	return (HANDLE)1;   // the one heap there is: the C library's
+}
+
+void *HeapAlloc(HANDLE, DWORD flags, size_t bytes)
+{
+	return (flags & HEAP_ZERO_MEMORY) ? calloc(1, bytes) : malloc(bytes);
+}
+
+BOOL HeapFree(HANDLE, DWORD, void *memory)
+{
+	free(memory);
+	return TRUE;
+}
+
+// REAL for the two things the editor asks of an open file's identity: which file it is (FileIdInfo: the disk and the file's number) and its attributes' tag (FileAttributeTagInfo: no reparse tag here)
+BOOL GetFileInformationByHandleEx(HANDLE file, FILE_INFO_BY_HANDLE_CLASS what, void *info, DWORD size)
+{
+	int const descriptor = Posix_DescriptorOfHandle(file);
+	struct stat now;
+
+	if (descriptor < 0 || fstat(descriptor, &now) != 0 || !info)
+	{
+		SetLastError(ERROR_INVALID_HANDLE);
+		return FALSE;
+	}
+
+	if (what == FileIdInfo && size >= sizeof(FILE_ID_INFO))
+	{
+		FILE_ID_INFO *const id = (FILE_ID_INFO *)info;
+
+		memset(id, 0, sizeof *id);
+		id->VolumeSerialNumber = (unsigned long long)now.st_dev;
+		memcpy(id->FileId, &now.st_ino, sizeof now.st_ino < sizeof id->FileId ? sizeof now.st_ino : sizeof id->FileId);
+		return TRUE;
+	}
+
+	OI_NotOnLinuxYet("this kind of question about an open file");
+	SetLastError(ERROR_NOT_SUPPORTED);
+	return FALSE;
+}
+
+static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, BOOL failIfExists)
+{
+	std::string from, to;
+
+	if (!Spelled(fromName, &from) || !Spelled(toName, &to))
+	{
+		return FALSE;
+	}
+
+	int const source = open(from.c_str(), O_RDONLY | O_CLOEXEC);
+
+	if (source < 0)
+	{
+		SetLastError(ERROR_FILE_NOT_FOUND);
+		return FALSE;
+	}
+
+	int const target = open(to.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC | (failIfExists ? O_EXCL : O_TRUNC), 0644);
+
+	if (target < 0)
+	{
+		close(source);
+		SetLastError(errno == EEXIST ? ERROR_FILE_EXISTS : ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
+	char chunk[65536];
+	ssize_t got;
+	bool good = true;
+
+	while ((got = read(source, chunk, sizeof chunk)) > 0 && good)
+	{
+		for (ssize_t done = 0; done < got && good;)
+		{
+			ssize_t const wrote = write(target, chunk + done, (size_t)(got - done));
+
+			good = wrote > 0;
+			done += wrote > 0 ? wrote : 0;
+		}
+	}
+
+	good = good && got == 0;
+	close(source);
+	good = (close(target) == 0) && good;
+	SetLastError(good ? 0 : ERROR_ACCESS_DENIED);
+	return good ? TRUE : FALSE;
+}
+
+BOOL CopyFileA(const char *from, const char *to, BOOL failIfExists)
+{
+	return CopyTheFile(from, to, failIfExists);
+}
+
+BOOL CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists)
+{
+	return CopyTheFile(Utf8Of(from), Utf8Of(to), failIfExists);
+}
+
+BOOL SetFileAttributesW(const wchar_t *, DWORD)
+{
+	return TRUE;   // the attributes Windows keeps (read only, hidden) have no twin here: nothing is changed, and nothing refused
+}
+
+BOOL RemoveDirectoryA(const char *name)
+{
+	std::string spelled;
+
+	return Spelled(name, &spelled) && rmdir(spelled.c_str()) == 0 ? TRUE : FALSE;
+}
+
+BOOL RemoveDirectoryW(const wchar_t *name)
+{
+	std::string spelled;
+
+	return Spelled(Utf8Of(name), &spelled) && rmdir(spelled.c_str()) == 0 ? TRUE : FALSE;
+}
+
+BOOL SetCurrentDirectoryA(const char *name)
+{
+	std::string spelled;
+
+	return Spelled(name, &spelled) && chdir(spelled.c_str()) == 0 ? TRUE : FALSE;
+}
+
+DWORD GetTempPathA(DWORD room, char *into)
+{
+	char const *const folder = "/tmp/";
+
+	if (strlen(folder) + 1 > room)
+	{
+		return (DWORD)strlen(folder) + 1;
+	}
+
+	strcpy(into, folder);
+	return (DWORD)strlen(folder);
+}
+
+DWORD GetTempPathW(DWORD room, wchar_t *into)
+{
+	wchar_t const *const folder = L"/tmp/";
+
+	if (wcslen(folder) + 1 > room)
+	{
+		return (DWORD)wcslen(folder) + 1;
+	}
+
+	wcscpy(into, folder);
+	return (DWORD)wcslen(folder);
+}
+
+// The player's Documents folder: ~/Documents when it is there, else the home folder (the proof of concept's answer; where a player's maps live on Linux is a question of the plan, section 4 I)
+HRESULT SHGetFolderPathA(HWND, int, HANDLE, DWORD, char *into)
+{
+	char const *const home = getenv("HOME");
+	std::string folder = home ? home : "/tmp";
+	struct stat now;
+
+	if (stat((folder + "/Documents").c_str(), &now) == 0 && S_ISDIR(now.st_mode))
+	{
+		folder += "/Documents";
+	}
+
+	strncpy(into, folder.c_str(), MAX_PATH - 1);
+	into[MAX_PATH - 1] = 0;
+	return 0;   // S_OK
+}
+
+HANDLE FindFirstFileW(const wchar_t *name, WIN32_FIND_DATAW *data)
+{
+	return FindFirstFileExW(name, FindExInfoStandard, data, FindExSearchNameMatch, nullptr, 0);
+}
+
+UINT GetDriveTypeA(const char *)
+{
+	return DRIVE_FIXED;   // no drive letters here: every folder is on a fixed disk, as far as the editor asks
+}
+
+UINT GetDriveTypeW(const wchar_t *)
+{
+	return DRIVE_FIXED;
+}
+
+int CompareStringA(DWORD, DWORD flags, const char *first, int firstLength, const char *second, int secondLength)
+{
+	std::string const a = firstLength < 0 ? std::string(first) : std::string(first, (size_t)firstLength);
+	std::string const b = secondLength < 0 ? std::string(second) : std::string(second, (size_t)secondLength);
+	int const order = (flags & NORM_IGNORECASE) ? strcasecmp(a.c_str(), b.c_str()) : strcmp(a.c_str(), b.c_str());
+
+	return order < 0 ? CSTR_LESS_THAN : (order > 0 ? CSTR_GREATER_THAN : CSTR_EQUAL);
+}
+
+DWORD QueryDosDeviceW(const wchar_t *, wchar_t *, DWORD)
+{
+	OI_NotOnLinuxYet("asking for a drive's device name");
+	return 0;
+}
+
+DWORD CharUpperBuffW(wchar_t *text, DWORD length)
+{
+	for (DWORD i = 0; i < length; i++)
+	{
+		text[i] = (wchar_t)towupper((wint_t)text[i]);
+	}
+
+	return length;
+}
+
+BOOL AreFileApisANSI()
+{
+	return TRUE;   // the file names the "A" calls take are UTF-8 here
+}
+
+DWORD CommDlgExtendedError()
+{
+	return lastPickerError;   // 0 for a pick that was cancelled; FNERR_BUFFERTOOSMALL when the path did not fit the caller's room
+}
+
+BOOL ChooseColorW(CHOOSECOLORW *)
+{
+	OI_NotOnLinuxYet("the colour picker");
+	return FALSE;
+}

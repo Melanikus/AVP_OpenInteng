@@ -1,4 +1,4 @@
-// The test for src/host/video_mode.cpp, the owner's Video mode's engine, pressed as its screen presses it. Written 2026-11-22 by Melanikus (Dietrich) for
+// The test for openinteng/modes/video/video_mode.cpp, the owner's Video mode's engine, pressed as its screen presses it. Written 2026-11-22 by Melanikus (Dietrich) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: two of the mode's refusals can't be reached from its screen (Frost's acceptance, 11-22: with no video the screen offers no control at all, and Cancel only

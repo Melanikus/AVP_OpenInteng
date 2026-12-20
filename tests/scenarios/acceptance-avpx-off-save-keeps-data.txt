@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-18): WITH AvPx=0 A SAVE KEEPS THE LEVEL'S AvPx DATA BYTE FOR BYTE (src/host/avpx_switch.h; ours, added with the switch:
+# ACCEPTANCE (red first; 2026-12-18): WITH AvPx=0 A SAVE KEEPS THE LEVEL'S AvPx DATA BYTE FOR BYTE (openinteng/engine/level/avpx_switch.h; ours, added with the switch:
 # a mapper in the plain mode must not lose or change AvPx data that mode doesn't show). The level: the game's Derelict with a water surface that reaches past its box
 # (make-water-level.js pool-derelict, as acceptance-water-trim). With AvPx on, the editor trims that surface IN THE RECORD as the level opens, and a save
 # writes the trim (acceptance-water-trim); with AvPx=0 nothing trims it, and Object Placement's Mode > Save writes AVPXDATA exactly as the file held it.

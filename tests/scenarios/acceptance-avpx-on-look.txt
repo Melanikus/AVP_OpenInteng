@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-18): AvPx=1 IN AVP_OpenInteng.ini, THE CONTROL OF acceptance-avpx-off-look.txt (src/host/avpx_switch.h): the same map, camera and
+# ACCEPTANCE (2026-12-18): AvPx=1 IN AVP_OpenInteng.ini, THE CONTROL OF acceptance-avpx-off-look.txt (openinteng/engine/level/avpx_switch.h): the same map, camera and
 # steps, and everything as before the switch: Construction's Mode has Sky Map, Object Placement's bar has Water Options (AvPx) and AvPx Sky Map, its Create
 # Water Surface (AvPx), Strategy Data's Level the Lighting looks, and L there steps to AvPx's lit look (picture 5).
 #ini AvPx=1

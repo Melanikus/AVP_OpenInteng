@@ -1,4 +1,4 @@
-// host_avpx_switch_test.cpp: THE AVPX SWITCH (src/host/avpx_switch.h), AvPx= under [Editor] in AVP_OpenInteng.ini. Two parts:
+// host_avpx_switch_test.cpp: THE AVPX SWITCH (openinteng/engine/level/avpx_switch.h), AvPx= under [Editor] in AVP_OpenInteng.ini. Two parts:
 // 1. the value read: no line is 1, "0" is 0, "1" is 1, and anything else is read as 1 and named in words for the log (input is hostile, Tao 3);
 // 2. every item of every real menu table (kIntengScreens: each screen's bar, its second row and its pages) walked with the switch off and on: with it on
 //    nothing is hidden; with it off exactly the AvPx-only kinds are, and Shape Mode and Fast Files stay (they are stock AvP's too).

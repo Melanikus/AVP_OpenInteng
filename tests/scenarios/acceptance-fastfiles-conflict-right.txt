@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h: the hub's Fast Files menu unpacks the game's textures from its packs into loose files in graphics; asked for
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h: the hub's Fast Files menu unpacks the game's textures from its packs into loose files in graphics; asked for
 # 2026-12-18). Both conflicts answered Use right: a is the second pack's, b is the pack's and the loose file it replaces is kept as b.RIM.bak-<stamp>.
 # On the run's own data copy (never the game's): the stock texture packs are put aside (fastfile\held\) and the packs of fast_files_tool.js stand in their place: TexTestA (a, b, Sub\c),
 # TexTestB (the path a again in other capitals and slashes with other bytes, d), TexHostile (a '..' name, a member past its pack's end, a picture the reader refuses, one that is fine),

@@ -1,4 +1,4 @@
-// status_words_test.cpp: the status line's words are a copy the status line owns (src/host/status_words.h). Twice the status line read freed memory because it held a pointer
+// status_words_test.cpp: the status line's words are a copy the status line owns (openinteng/engine/core/status_words.h). Twice the status line read freed memory because it held a pointer
 // into another string's buffer; these checks set it from strings that are then given new words, moved, cleared and freed, and read it back. Written 2026-11-18 by Melanikus
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>

@@ -1,4 +1,4 @@
-// smk_check_hostile_test.cpp: model::SmkFile_Check (src/model/smk_header.cpp) given crafted films, each in a buffer of exactly its own size (new[]), so a read one byte
+// smk_check_hostile_test.cpp: model::SmkFile_Check (openinteng/engine/model/smk_header.cpp) given crafted films, each in a buffer of exactly its own size (new[]), so a read one byte
 // past the film is the address sanitizer's report (run-units-asan.sh) and a refusal says why in words: one case for each of its in-bounds guards. The Video mode checks
 // every film it saves with it, read back from the disk (the owner's Blind Melon film, 2026-11-30). Written 2026-11-30 by Melanikus (Drake) for AVP_OpenInteng, in his
 // review of vasquez-filmsave 912294c2 (SHOULD 1: the save's own test pinned four of the walk's refusals and none of its guards), folded in by Melanikus (Vasquez).

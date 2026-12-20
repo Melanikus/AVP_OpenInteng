@@ -1,4 +1,4 @@
-// host_dll_load_test.cpp: the pinned DLL loader (src/host/dll_load.h) on a folder of its own: the plain-name and hash rules, SHA-256 on known bytes, and a real load of a renamed
+// host_dll_load_test.cpp: the pinned DLL loader (openinteng/platform/windows/dll_load.h) on a folder of its own: the plain-name and hash rules, SHA-256 on known bytes, and a real load of a renamed
 // copy of a small Windows DLL (msimg32.dll: it exports AlphaBlend) only when its hash is the expected one; refused when the hash differs, the file is missing, a folder, empty, or
 // held open by a writer. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <windows.h>

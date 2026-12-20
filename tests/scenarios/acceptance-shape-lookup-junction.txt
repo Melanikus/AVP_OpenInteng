@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; Vasquez 2026-11-23, THE LOOKUP ORDER, src/host/shape_search.h; Tao 3): the game's shape_rifs is a JUNCTION (mklink /J, made by
+# ACCEPTANCE (red first; Vasquez 2026-11-23, THE LOOKUP ORDER, openinteng/modes/shape-mode/shape_search.h; Tao 3): the game's shape_rifs is a JUNCTION (mklink /J, made by
 # make_shape_game) to a folder holding pulam.rif. A folder of the order that is a link or a junction is refused, and the lookup FAILS CLOSED there: inteng's
 # "Failed to load file", the status naming the folder by its label, and nothing made.
 # RED on f469df90 (it never looked there): "Failed to find the file containing that shape".

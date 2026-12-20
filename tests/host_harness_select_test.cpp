@@ -1,4 +1,4 @@
-// The test for src/host's harness select step (harness_select.h): a normal run ignores it, a row from outside is checked against the list,
+// The test for openinteng/engine/harness's harness select step (harness_select.h): a normal run ignores it, a row from outside is checked against the list,
 // the row's object is selected as a click does, and the printed lines are the panel's, through the safe text. Written 2026-11-14 by
 // Melanikus (Dietrich) for AVP_OpenInteng (checkpoint 1). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

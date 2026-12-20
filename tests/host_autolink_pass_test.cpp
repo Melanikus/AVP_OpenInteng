@@ -1,4 +1,4 @@
-// The oracle for AutoLink's visibility pass: host::AutoLinkPass (src/host/autolink_pass.cpp, inteng's FUN_004c7ab0 views drawn by OUR software rasteriser) on REAL levels. Written 2026-11-15
+// The oracle for AutoLink's visibility pass: host::AutoLinkPass (openinteng/modes/module-linking/autolink_pass.cpp, inteng's FUN_004c7ab0 views drawn by OUR software rasteriser) on REAL levels. Written 2026-11-15
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_autolink_pass_test.exe <a level .rif> [every-nth-module]. With no argument it says so and passes. The level is only read.

@@ -1,4 +1,4 @@
-// The test for src/model/shape_slicer.cpp: a shape broken into pieces by straight cuts (auto-frag). Written 2026-12-18 for AVP_OpenInteng.
+// The test for openinteng/engine/model/shape_slicer.cpp: a shape broken into pieces by straight cuts (auto-frag). Written 2026-12-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Every expected number below is worked out by hand from the shapes made here, never from the code under test:

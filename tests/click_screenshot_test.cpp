@@ -1,4 +1,4 @@
-// The test for src/host's command-then-click (click_mode) and the screenshot's name (screenshot_name). Written 2026-11-15 by Melanikus
+// The test for openinteng/engine's command-then-click (click_mode) and the screenshot's name (screenshot_name). Written 2026-11-15 by Melanikus
 // (Dietrich) for AVP_OpenInteng (P4, P6). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It needs no window and none
 // of the game. The program gives back a non-zero result if any check failed.
 

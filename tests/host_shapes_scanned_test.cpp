@@ -1,4 +1,4 @@
-// The test for the list of maps already searched for object shapes (src/host/shapes_scanned.h) and the ini section it lives in (first_launch_ui.h
+// The test for the list of maps already searched for object shapes (openinteng/engine/files/shapes_scanned.h) and the ini section it lives in (first_launch_ui.h
 // FirstLaunch_IniWithSection): read from the ini's text as Windows would find the section, its bad lines not taken and named, written back with every other
 // byte of the file kept, a round trip, the most it holds, and every refusal. Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng (the owner's rule:
 // "save a list of map shas that it already searched ... whenever any new map not in its ini is found it'll scan it too"). AVP_OpenInteng's own code: see

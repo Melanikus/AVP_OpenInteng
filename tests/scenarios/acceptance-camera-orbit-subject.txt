@@ -1,5 +1,5 @@
 # ACCEPTANCE (Drake 11-18, the owner: test cameras "up/to side like 45 in all axis from subject (like aiming at the corner of a cube), that's how the click algorithms for humans works", "like
-# orbiting the subject, not a straight shot"): the harness's camera-orbit and camera-corner (src/host/orbit_command.h, camera_orbit.h) on Invasion, opened at a place by -at on Object Placement.
+# orbiting the subject, not a straight shot"): the harness's camera-orbit and camera-corner (openinteng/engine/core/orbit_command.h, camera_orbit.h) on Invasion, opened at a place by -at on Object Placement.
 # camera-orbit switch3: 45 round, 45 up, 2.5 half diagonals off, looking at its box's centre: turn 512, look 512 (down) on the state line; with numbers, 135 round and 30 up: turn 1536, look 341.
 # camera-corner: the first upper diagonal spot from which the middle of the view picks the subject (the editor's own pick on a frame drawn from there): none for switch3, set into a console
 # (said, the first spot kept); one for the platform lift liftplt, and a click in the middle of the view then selects it, the human's click on it.

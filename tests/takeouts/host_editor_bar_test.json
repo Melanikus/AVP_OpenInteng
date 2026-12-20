@@ -2,41 +2,43 @@
 	"copy": [
 		"avpx/tests/every_test",
 		"avpx/avpx",
-		"src",
+		"openinteng",
+		"projects",
+		"tools",
 		"tests"
 	],
 	"rows": [
 		{
 			"name": "[bar] the editor's old Quit is put on the bar",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "\treturn id == 2 || id == 301;", "to": "\treturn id == 301;" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\treturn id == 2 || id == 301;", "to": "\treturn id == 301;" } ]
 		},
 		{
 			"name": "[bar] an item of inteng's gets no tag",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "\t\t\tconst host::IntengItem &item = inteng.menus[m].items[i];\n\t\t\tui::MenuItem const shown = { item.name, nullptr, item.action, host::IntengMenus_TagWords(item.tag), item.access };\n\n\t\t\troom->items[used++] = shown;\n\t\t\tmenu.count++;\n", "to": "\t\t\tconst host::IntengItem &item = inteng.menus[m].items[i];\n\t\t\tui::MenuItem const shown = { item.name, nullptr, item.action, nullptr, item.access };\n\n\t\t\troom->items[used++] = shown;\n\t\t\tmenu.count++;\n" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\t\t\tconst host::IntengItem &item = inteng.menus[m].items[i];\n\t\t\tui::MenuItem const shown = { item.name, nullptr, item.action, host::IntengMenus_TagWords(item.tag), item.access };\n\n\t\t\troom->items[used++] = shown;\n\t\t\tmenu.count++;\n", "to": "\t\t\tconst host::IntengItem &item = inteng.menus[m].items[i];\n\t\t\tui::MenuItem const shown = { item.name, nullptr, item.action, nullptr, item.access };\n\n\t\t\troom->items[used++] = shown;\n\t\t\tmenu.count++;\n" } ]
 		},
 		{
 			"name": "[bar] Back to Construction is on a screen's bar again (ruling 10b took it away)",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (menuCount > 0 && used < kEditorBarMostItems)\n\t{\n\t\tui::MenuItem const back = { \"Back to Construction\", nullptr, kActionBackToHub, nullptr, -1 };\n\n\t\troom->items[used++] = back;\n\t\troom->menus[menuCount - 1].count++;\n\t}\n\n\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (menuCount > 0 && used < kEditorBarMostItems)\n\t{\n\t\tui::MenuItem const back = { \"Back to Construction\", nullptr, kActionBackToHub, nullptr, -1 };\n\n\t\troom->items[used++] = back;\n\t\troom->menus[menuCount - 1].count++;\n\t}\n\n\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
 		},
 		{
 			"name": "[bar] a menu of ours is on the hub's bar again (ruling 10b took Screens away)",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (screen == host::kIntengHub && menuCount < ui::kMenuMostMenus)\n\t{\n\t\troom->menus[menuCount].title = \"Screens (ours)\";\n\t\troom->menus[menuCount].items = room->items + used;\n\t\troom->menus[menuCount].count = 0;\n\t\troom->menuCount = menuCount + 1;\n\t\treturn true;\n\t}\n\n\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(", "to": "\tif (screen == host::kIntengHub && menuCount < ui::kMenuMostMenus)\n\t{\n\t\troom->menus[menuCount].title = \"Screens (ours)\";\n\t\troom->menus[menuCount].items = room->items + used;\n\t\troom->menus[menuCount].count = 0;\n\t\troom->menuCount = menuCount + 1;\n\t\treturn true;\n\t}\n\n\troom->menuCount = menuCount;\n\treturn true;\n}\n\nbool EditorBar_MakeSecond(" } ]
 		},
 		{
 			"name": "[bar] a tagged item says nothing of why",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "\t\t\thost->statusWords = host::IntengMenus_Why(item->tag);", "to": "" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\t\t\thost->statusWords = host::IntengMenus_Why(item->tag);", "to": "" } ]
 		},
 		{
 			"name": "[bar] Keys says nothing",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "\t\t\thost->statusWords = EditorActions_KeysWords();", "to": "" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "\t\t\thost->statusWords = EditorActions_KeysWords();", "to": "" } ]
 		},
 		{
 			"name": "[bar] the widest bar is only the last one",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "widest = sum > widest ? sum : widest;", "to": "widest = sum;" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "widest = sum > widest ? sum : widest;", "to": "widest = sum;" } ]
 		},
 		{
 			"name": "[bar] titles past the edge aren't named",
-			"changes": [ { "file": "src/host/editor_bar.cpp", "from": "if (bar.TitleBox(m).width <= 0 && menus[m].title)", "to": "if (false)" } ]
+			"changes": [ { "file": "openinteng/engine/core/editor_bar.cpp", "from": "if (bar.TitleBox(m).width <= 0 && menus[m].title)", "to": "if (false)" } ]
 		}
 	]
 }

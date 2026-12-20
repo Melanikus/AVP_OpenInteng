@@ -1,4 +1,4 @@
-// fast_files_tool.js: the test tool of the Fast Files scenes (src/host/fast_files.h; written 2026-12-18 for AVP_OpenInteng). It makes the data copy's packs and loose files a scene
+// fast_files_tool.js: the test tool of the Fast Files scenes (openinteng/engine/files/fast_files.h; written 2026-12-18 for AVP_OpenInteng). It makes the data copy's packs and loose files a scene
 // needs and checks what the editor wrote. It reads and writes ONLY below the data folder it is given (a run's private copy), never the game's.
 //   node fast_files_tool.js setup <datadir> <mode>
 //       mode "isolate": the stock Tex*.FFL packs moved to fastfile\held\ (the editor does not scan that folder), so "All maps" has only the test packs below

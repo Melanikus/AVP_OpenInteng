@@ -1,4 +1,4 @@
-# A proof (2026-12-08): SET PARENT'S STORAGE CUBE, NOTHING WRITTEN AT AN OPEN (src/host/avpx_cage.h; the record updaters write at the next save,
+# A proof (2026-12-08): SET PARENT'S STORAGE CUBE, NOTHING WRITTEN AT AN OPEN (openinteng/engine/level/avpx_cage.h; the record updaters write at the next save,
 # never on open). The caged trolley map is opened (its four children taken out of the cage in the editor's level) and the editor closed untouched: no
 # "Save changes?" is asked, and the level file is byte for byte what it was.
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentCaged-ecd8750a.rif

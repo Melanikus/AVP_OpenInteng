@@ -1,4 +1,4 @@
-// The test for ShapeMergeEdit_Objects (src/host/shape_merge_edit.cpp, Construction > Object > Merge Objects) with a second shape that has an ANIMATION, TEXTANIM (TB-C8d of
+// The test for ShapeMergeEdit_Objects (openinteng/modes/shape-mode/shape_merge_edit.cpp, Construction > Object > Merge Objects) with a second shape that has an ANIMATION, TEXTANIM (TB-C8d of
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md). inteng's FUN_004492f0(S1, S2, S1's polygon count before the merge) (called at 0x44a14e): only when S2 has records,
 // S1 gets a TEXTANIM if it has none (0x449490-0x4494a8), each of S2's records is copied (FUN_00407240) with its polygon (+4) plus that count (0x449524-0x44952a) and put AFTER S1's
 // (0x449509-0x449516); the group numbers are not changed. On a REAL level (the first program argument) it merges such a pair, saves a COPY, reloads it with the game's own

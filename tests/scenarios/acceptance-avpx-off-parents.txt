@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-18): AvPx=0 ON A LEVEL WITH A TRACK OBJECT TO FOLLOW (src/host/avpx_switch.h). Set Parent is AvPx's, Shape Mode is not (said that day: "it's
+# ACCEPTANCE (2026-12-18): AvPx=0 ON A LEVEL WITH A TRACK OBJECT TO FOLLOW (openinteng/engine/level/avpx_switch.h). Set Parent is AvPx's, Shape Mode is not (said that day: "it's
 # not an AvPx mode it's stock game too"). On the Set Parent trolley level, as acceptance-set-parent-in-popup (the control: no AvPx= line, the same clicks give
 # Set Parent (AvPx)... before Shape Mode), with AvPx=0:
 # - nothing selected, a right click far from the object: the plain pop-up;

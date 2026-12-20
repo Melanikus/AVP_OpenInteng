@@ -1,4 +1,4 @@
-// host_uv_nodes_test.cpp: the test of src/model/uv_nodes.cpp, the Texture Map's cycle (O) and reverse (V) of a polygon's nodes as inteng's FUN_00571310 / FUN_00571910 do them (TM-C H5).
+// host_uv_nodes_test.cpp: the test of openinteng/engine/model/uv_nodes.cpp, the Texture Map's cycle (O) and reverse (V) of a polygon's nodes as inteng's FUN_00571310 / FUN_00571910 do them (TM-C H5).
 // Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // CHECKS, every answer worked by hand from the decompile (uv_nodes.h): a triangle alone (cycle A B C -> B C A, reverse -> A C B: node 0 stays); a file quad (DECIDED: cycle -> B C D A, reverse

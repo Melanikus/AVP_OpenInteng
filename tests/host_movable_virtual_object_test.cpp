@@ -1,4 +1,4 @@
-// host_movable_virtual_object_test.cpp: movable.h's VIRTUAL OBJECT adapter (src/host/movable_virtual_object.cpp, with virtual_object.h VirtualObject_SetPlace) on Vaults: a
+// host_movable_virtual_object_test.cpp: movable.h's VIRTUAL OBJECT adapter (openinteng/modes/strategy-data/movable_virtual_object.cpp, with virtual_object.h VirtualObject_SetPlace) on Vaults: a
 // virtual object's place read (its VOBJPROP's), a new place written through the game's loader and read back, its name, size, ID and strategy kept, the others not moved, a
 // saved copy taken by the loader, no turn, and an unknown ID or a place the loader refuses (past 2^24) changing nothing. Written 2026-11-18 by Melanikus (Frost) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

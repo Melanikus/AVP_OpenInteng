@@ -1,4 +1,4 @@
-// The test for DELETE WAYPOINTS on real levels (host::WaypointMode::DeleteAlienLists and PaintFromFile, src/host/waypoint_mode.cpp). The command on the bar
+// The test for DELETE WAYPOINTS on real levels (host::WaypointMode::DeleteAlienLists and PaintFromFile, openinteng/modes/waypoint/waypoint_mode.cpp). The command on the bar
 // (waypoint_delete_editor.cpp: the count asked first) is the acceptance's (tests/scenarios/acceptance-waypoint-delete-hidden-save.txt). Written 2026-11-21 by Melanikus (Dietrich)
 // for AVP_OpenInteng (the owner's ask, 11-21, through Bishop: "be able to select and delete Waypoint mapping by module, group of modules or envronment"). AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".

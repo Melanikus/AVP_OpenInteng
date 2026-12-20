@@ -1,4 +1,4 @@
-// host_fmv_files_test.cpp: the FMV finder on a folder of its own (src/host/fmv_files.h): which files it lists, the message numbers, the header read of good, odd and hostile
+// host_fmv_files_test.cpp: the FMV finder on a folder of its own (openinteng/modes/video/fmv_files.h): which files it lists, the message numbers, the header read of good, odd and hostile
 // files, and the words the status line gets. Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <windows.h>
 

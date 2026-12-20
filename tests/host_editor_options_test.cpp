@@ -1,4 +1,4 @@
-// The test for the three Options switches (src/host/editor_options.h): the defaults, a round trip through a real settings file, a value that is read only when it is exactly 0 or 1, and hostile input (long, signed,
+// The test for the three Options switches (openinteng/engine/core/editor_options.h): the defaults, a round trip through a real settings file, a value that is read only when it is exactly 0 or 1, and hostile input (long, signed,
 // spaced, empty, binary-looking values, a missing file, no file name, another key). Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 

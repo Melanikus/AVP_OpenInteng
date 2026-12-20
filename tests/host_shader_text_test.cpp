@@ -1,4 +1,4 @@
-// host_shader_text_test.cpp: the renderer's shaders built into the editor (src/host/shader_text.h, the owner's "baked in"): the generated table (shader_text_data.cpp, by
+// host_shader_text_test.cpp: the renderer's shaders built into the editor (openinteng/renderer/shared/shader_text.h, the owner's "baked in"): the generated table (shader_text_data.cpp, by
 // tools/make-shader-text.js) holds EVERY .vsh / .psh / .fxh of the pinned avpx/avpx/shaders/hlsl, each byte for byte as its file (a CRLF read as LF), and nothing else, so an avpx pin
 // that moves its shaders fails here until the table is made again; the source the renderer gets finds a name without case, refuses one it lacks, and counts both.
 // Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

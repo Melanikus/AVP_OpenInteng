@@ -1,4 +1,4 @@
-// The test for src/model's acoustics tables (acoustics_fields.h, chunk_fields_acoustics.cpp): each chunk's layout is the game's reader's,
+// The test for openinteng/engine/model's acoustics tables (acoustics_fields.h, chunk_fields_acoustics.cpp): each chunk's layout is the game's reader's,
 // every limit refuses the value just outside it and any number that isn't one, the 26 rooms are the game's own list in its order, and
 // the rules for a room's echo are the game's. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
@@ -111,7 +111,7 @@ static bool Allowed(Field const &field, double value)
 	return ValueIsAllowed(field, value, 0);
 }
 
-// Whether a text is plain letters the panel's font has (bytes 32 to 126: src/ui/text_field.cpp, IsFontLetter) and at most most long.
+// Whether a text is plain letters the panel's font has (bytes 32 to 126: openinteng/modes/shared/widgets/text_field.cpp, IsFontLetter) and at most most long.
 // An empty text is allowed when mayBeEmpty (a label of "" means the panel skips the field).
 static bool WordsFit(char const *text, size_t most, bool mayBeEmpty)
 {

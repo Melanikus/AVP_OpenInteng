@@ -1,4 +1,4 @@
-// read-shot-context.js: prints the context a screenshot of AVP_OpenInteng carries inside its PNG (GitHub #78; src/io/png_meta.h writes it). Written 2026-11-17 by Melanikus (Dietrich) for
+// read-shot-context.js: prints the context a screenshot of AVP_OpenInteng carries inside its PNG (GitHub #78; openinteng/engine/files/png_meta.h writes it). Written 2026-11-17 by Melanikus (Dietrich) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Use: node tools/read-shot-context.js <picture.png>. Prints the context's JSON, laid out, and gives back 0; a refusal is one line saying why, and gives back 1 (2 for a wrong use).

@@ -1,4 +1,4 @@
-// The test for the palette quantizer (src/model/palette_quantize.h, RIM import step 4): pictures that fit keep their colours exactly, in the order they first
+// The test for the palette quantizer (openinteng/engine/model/palette_quantize.h, RIM import step 4): pictures that fit keep their colours exactly, in the order they first
 // appear; more are reduced by median cut to at most 256 (255 with a transparent colour), each colour on its nearest entry; the same pixels give the same bytes;
 // the transparent colour is last and its red, green and blue are used by no other entry; alpha below 128 is transparent and partial alpha is counted; and
 // every refusal. Written 2026-11-23 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code (MIT): see License.txt.

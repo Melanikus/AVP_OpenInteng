@@ -1,4 +1,4 @@
-// rename-window-names.js: gives the editor's code its own key and message names (src/host/editor_keys.h) in place of Windows' VK_, WM_ and
+// rename-window-names.js: gives the editor's code its own key and message names (openinteng/platform/shared/editor_keys.h) in place of Windows' VK_, WM_ and
 // MK_ names and its GET_X_LPARAM, GET_Y_LPARAM and GET_WHEEL_DELTA_WPARAM. Written 2026-12-19 for AVP_OpenInteng (the beta.0 plan, piece C: the editor off Windows). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
@@ -39,7 +39,7 @@ const names = {
 };
 
 // The files that speak to Windows itself keep Windows' names
-const leftAlone = new Set(['src/host/editor_keys.h', 'src/host/editor_window_win32.cpp', 'src/host/editor_window_x11.cpp']);
+const leftAlone = new Set(['openinteng/platform/shared/editor_keys.h', 'openinteng/platform/windows/editor_window_win32.cpp', 'openinteng/platform/linux/editor_window_x11.cpp']);
 
 const dryRun = process.argv.includes('-n');
 
@@ -69,7 +69,7 @@ function codeOf(line)
 	return at < 0 ? line : line.slice(0, at);
 }
 
-const files = filesUnder('src', []).filter((file) => !leftAlone.has(file));
+const files = filesUnder('openinteng', []).filter((file) => !leftAlone.has(file) && !file.startsWith('openinteng/platform/linux/include/') && !file.startsWith('openinteng/platform/linux/stand-ins/'));
 const unknown = [];
 const changes = [];
 

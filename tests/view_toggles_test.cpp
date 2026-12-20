@@ -1,4 +1,4 @@
-// The test for src/host's view toggles, built to AvP-docs\engine\inteng\view-state-table.md (the old inteng's own draw modes and Gouraud
+// The test for openinteng/engine/core's view toggles, built to AvP-docs\engine\inteng\view-state-table.md (the old inteng's own draw modes and Gouraud
 // switch): the clean start, each mode and the Gouraud switch, the game's switches they set, brightness, the View menu's lines that use
 // them, and the proof runs' -viewmode words. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". (Modified 2026-11-14 by Melanikus (Frost): reshaped to inteng's. Apone's

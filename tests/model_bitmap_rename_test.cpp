@@ -1,4 +1,4 @@
-// The test for a picture's name changed in a level's BMPNAMES list (src/model/bitmap_add.h BitmapRename_InImage: Texture Map's Rename texture... and
+// The test for a picture's name changed in a level's BMPNAMES list (openinteng/engine/model/bitmap_add.h BitmapRename_InImage: Texture Map's Rename texture... and
 // Replace texture..., AvP-docs director/design-vasquez-bitmaps-rename-replace.md). Written 2026-11-27 by Melanikus (Vasquez) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // As model_bitmap_add_test: each level is made by hand, chunk by chunk, and what comes back is compared with the level made by hand WITH the new name, byte for

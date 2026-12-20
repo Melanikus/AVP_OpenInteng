@@ -1,4 +1,4 @@
-// The test for Fix tears (ShapeEdit_FixTears, src/host/shape_edit.cpp; the weld of command 0x5a, FUN_0044ad20), written by someone who did not write it. It
+// The test for Fix tears (ShapeEdit_FixTears, openinteng/engine/level/shape_edit.cpp; the weld of command 0x5a, FUN_0044ad20), written by someone who did not write it. It
 // runs on a REAL level (the first program argument): the level is opened with the game's loader, two objects are chosen by this program, the weld is done,
 // the level is saved as a COPY (never the opened file) and loaded again with the game's loader, and the numbers are checked against sums made HERE from
 // the rules (the rule: a point of the first object's shape whose world place, its point plus its object's place, is within the tolerance on every axis of

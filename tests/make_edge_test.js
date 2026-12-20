@@ -37,7 +37,7 @@ function check(good, what) {
 
 // One made-up game with one Hudson hook, run through the script. Gives back its answer, what it said, and the files it wrote. given, when
 // there, is the script's three paths instead of the made-up game's own. files, when there, are more files of the made-up game, each path
-// from its root (as "avpx/avpx/game/main/console.cpp" or "host/ui.cpp") with its text.
+// from its root (as "avpx/avpx/game/main/console.cpp" or "openinteng/engine/core/ui.cpp") with its text.
 function run(hookSource, hookSignature, hookDecorated, given, files) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'make-edge-test-'));
 	try {
@@ -49,8 +49,8 @@ function run(hookSource, hookSignature, hookDecorated, given, files) {
 		fs.mkdirSync(path.join(avpx, 'avpx', 'testing', 'hudson'), { recursive: true });
 		fs.writeFileSync(path.join(avpx, 'avpx', 'testing', 'hudson', 'hudson.cpp'), 'bool HudsonRunIsOn = false;\n\n' + hookSource + '\n');
 		fs.writeFileSync(path.join(avpx, 'avpx', 'testing', 'hudson', 'hudson.h'), 'void Net_Something();\n');
-		const host = path.join(root, 'host');
-		fs.mkdirSync(path.join(host, 'edge'), { recursive: true });
+		const host = path.join(root, 'openinteng', 'engine', 'edge');
+		fs.mkdirSync(path.join(host, 'generated'), { recursive: true });
 		fs.writeFileSync(path.join(host, 'edge_media.cpp'), '// nothing is left for this file in a made-up game\n');
 		fs.writeFileSync(path.join(host, 'edge_own.cpp'), '// nor for this one\n');
 		for (const [rel, text] of Object.entries(files || {})) {
@@ -62,9 +62,9 @@ function run(hookSource, hookSignature, hookDecorated, given, files) {
 			'a.obj : error LNK2019: unresolved external symbol "void __cdecl Net_Something(void)" (?Net_Something@@YAXXZ) referenced in function x\n' +
 			'b.obj : error LNK2019: unresolved external symbol "' + hookSignature + '" (' + hookDecorated + ') referenced in function y\n');
 		// run from the made-up game's folder, as the script is run from the tree's root: it takes only paths inside the folder it runs in
-		const result = spawnSync(process.execPath, [script, ...(given || ['link.log', 'avpx', 'host/edge'])], { cwd: root, encoding: 'utf8' });
-		const written = fs.readdirSync(path.join(host, 'edge'));
-		const asleep = written.includes('asleep_hudson.cpp') ? fs.readFileSync(path.join(host, 'edge', 'asleep_hudson.cpp'), 'utf8') : '';
+		const result = spawnSync(process.execPath, [script, ...(given || ['link.log', 'avpx', 'openinteng/engine/edge/generated'])], { cwd: root, encoding: 'utf8' });
+		const written = fs.readdirSync(path.join(host, 'generated'));
+		const asleep = written.includes('asleep_hudson.cpp') ? fs.readFileSync(path.join(host, 'generated', 'asleep_hudson.cpp'), 'utf8') : '';
 		return { status: result.status, said: (result.stdout || '') + (result.stderr || ''), written, asleep };
 	} finally {
 		fs.rmSync(root, { recursive: true, force: true });
@@ -78,7 +78,7 @@ check(good.status === 0 && /return 2;/.test(good.asleep), 'the control: a hook o
 // A path that leads out of the folder the script runs in is refused before anything is read or written (tools/tree-path.js): the
 // same made-up game, its log named through "..", and the edge folder as an absolute path somewhere else
 const goodHook = ['int Hudson_Good()\n{\n\treturn HudsonRunIsOn ? 1 : 2;\n}', 'int __cdecl Hudson_Good(void)', '?Hudson_Good@@YAHXZ'];
-const upAndOut = run(...goodHook, ['../link.log', 'avpx', 'host/edge']);
+const upAndOut = run(...goodHook, ['../link.log', 'avpx', 'openinteng/engine/edge/generated']);
 check(upAndOut.status === 2 && upAndOut.said.includes('The link log') && upAndOut.written.length === 0,
 	'refused, naming the log, with nothing written: a log named through ".."');
 const elsewhere = run(...goodHook, ['link.log', 'avpx', path.join(os.tmpdir(), 'edge')]);
@@ -164,8 +164,8 @@ const flagRefused = [
 	},
 	{
 		what: 'a file of the editor\'s own names the second switch', name: 'Hudson_BothOff', hook: bothOffHook,
-		files: { 'host/ui.cpp': 'bool MarksShown()\n{\n\treturn SayMarksAreOn;\n}\n' },
-		says: 'SayMarksAreOn is no off-flag: host/ui.cpp:3 names it',
+		files: { 'openinteng/engine/core/ui.cpp': 'bool MarksShown()\n{\n\treturn SayMarksAreOn;\n}\n' },
+		says: 'SayMarksAreOn is no off-flag: openinteng/engine/core/ui.cpp:3 names it',
 	},
 	{
 		what: 'an "if ((!HudsonRunIsOn || !SayMarksAreOn) && ...)" hook, which the rest of the condition decides', name: 'Hudson_OrThenAnd',

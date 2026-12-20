@@ -1,4 +1,4 @@
-// The test for src/host/shape_pieces_write.cpp: the slicer's pieces put into a REAL level (the first program argument) as one shape's own
+// The test for openinteng/modes/shape-mode/shape_pieces_write.cpp: the slicer's pieces put into a REAL level (the first program argument) as one shape's own
 // pieces, read by the game's own loader, saved as a COPY (never the opened file) and opened again. Written 2026-12-18 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

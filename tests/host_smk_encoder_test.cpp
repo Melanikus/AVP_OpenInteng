@@ -1,4 +1,4 @@
-// The test for src/host/smk_encoder: a user's video handed to the Smacker encoder DLL and written out (the owner's additions, 11-18). Written 2026-11-18 by Melanikus
+// The test for openinteng/modes/video/smk_encoder: a user's video handed to the Smacker encoder DLL and written out (the owner's additions, 11-18). Written 2026-11-18 by Melanikus
 // (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the encoder is a DLL called through three plain C calls, so a field given wrong (a size, a rate, the sound's bytes) or its bytes freed twice or never would go

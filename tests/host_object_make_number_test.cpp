@@ -1,4 +1,4 @@
-// The test for a new object made of the level's shape with a given NUMBER (src/host/object_make.h CreateObjectFromShapeNumber), as inteng's Create Duplicate and Shape Chooser
+// The test for a new object made of the level's shape with a given NUMBER (openinteng/modes/object-placement/object_make.h CreateObjectFromShapeNumber), as inteng's Create Duplicate and Shape Chooser
 // make it. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // USE: host_object_make_number_test.exe <office.rif> (only read; nothing is saved). Office's offbits.rif gives 7 shapes, its parts told apart only by their EXTOBJNM: Aerosol 150,
 // CDBox 151, Game 152, LooRoll 153, Mousemat 154, Mug 155, Speaker 156 (measured 11-23).

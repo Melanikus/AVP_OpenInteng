@@ -1,5 +1,5 @@
 // The test for Delete Links (AutoLink, Module 0xa7 and Environment 0xa8) and for the module flag that the writing of a module's links keeps (Drake's
-// SetModuleObjectFlag, src/host/object_base.cpp, with ModuleData_DeleteLinks, SetModuleLinks and LinkTree), written by someone who did not write them.
+// SetModuleObjectFlag, openinteng/modes/object-placement/object_base.cpp, with ModuleData_DeleteLinks, SetModuleLinks and LinkTree), written by someone who did not write them.
 // It runs on a REAL level (the first program argument): the level is opened with the game's loader, the edits are made through the editor's own host
 // functions in the order the editor makes them, the level is saved as a COPY (never the opened file) and loaded again with the game's loader, and the
 // answers are read with the game's own chunk library, not with the code under test. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng.

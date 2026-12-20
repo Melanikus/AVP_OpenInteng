@@ -1,4 +1,4 @@
-// The test for src/host's places in the editor's window: which panel a click lands in. Written
+// The test for openinteng/engine/core's places in the editor's window: which panel a click lands in. Written
 // 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It opens no window. Each check's words say what it proves. The program gives back a non-zero result if any check failed.

@@ -1,4 +1,4 @@
-// The test of src/host/particle_edit: inteng's "Particle generator properties" window as numbers (reassess/object-placement.md OP-134). Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The test of openinteng/modes/object-placement/particle_edit: inteng's "Particle generator properties" window as numbers (reassess/object-placement.md OP-134). Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_particle_edit_test.exe (no files read)

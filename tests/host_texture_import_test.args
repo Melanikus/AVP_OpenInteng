@@ -1,21 +1,21 @@
 /std:c++17 /EHsc /MD /J /we4834 /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DUSE_D3D9 /D_WINDOWS /DUSE_OPENAL /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE /D_WIN32_WINNT=0x0602
-/Ivcpkg_installed/x86-windows/include /Ivcpkg_installed/x86-windows/include/dxsdk-d3dx /Isrc/host /Isrc/ui /Isrc/io /Isrc/model /Itests /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support /Iavpx/avpx/engine/memory /Iavpx/avpx/game/creatures /Iavpx/avpx/game/effects /Iavpx/avpx/game/weapons /Iavpx/avpx/testing/hudson
+/Ivcpkg_installed/x86-windows/include /Ivcpkg_installed/x86-windows/include/dxsdk-d3dx /Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/linux /Iopeninteng/platform/shared /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/opengl /Iopeninteng/renderer/shared /Iopeninteng/modes/shared/widgets /Iopeninteng/engine/model /Itests /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support /Iavpx/avpx/engine/memory /Iavpx/avpx/game/creatures /Iavpx/avpx/game/effects /Iavpx/avpx/game/weapons /Iavpx/avpx/testing/hudson
 tests/host_texture_import_test.cpp
-src/host/texture_import.cpp
-src/host/rim_save.cpp
-src/host/image_import.cpp
-src/host/video_import.cpp
-src/host/media_parsers.cpp
-src/host/game_folder.cpp
-src/model/image_fit.cpp
-src/model/palette_quantize.cpp
-src/model/rim_write.cpp
-src/model/bitmap_add.cpp
+openinteng/modes/texture-map/texture_import.cpp
+openinteng/engine/files/rim_save.cpp
+openinteng/modes/texture-map/image_import.cpp
+openinteng/modes/video/video_import.cpp
+openinteng/platform/windows/media_parsers.cpp
+openinteng/engine/files/game_folder.cpp
+openinteng/engine/model/image_fit.cpp
+openinteng/engine/model/palette_quantize.cpp
+openinteng/engine/model/rim_write.cpp
+openinteng/engine/model/bitmap_add.cpp
 avpx/avpx/engine/files/RimLoader.cpp
 avpx/avpx/engine/files/FileStream.cpp
 tests/log_string_quiet.cpp
-src/io/level_file.cpp
+openinteng/engine/files/level_file.cpp
 avpx/avpx/engine/files/chunk.cpp
 avpx/avpx/engine/files/chunk_light.cpp
 avpx/avpx/engine/files/chunk_object.cpp

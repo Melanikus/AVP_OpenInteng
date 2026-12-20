@@ -1,4 +1,4 @@
-// The test for a shape's file read on ONE handle (src/host/shape_import.h ShapeImport_Read: Tao 3, for the lookup order of Quick-create). Written 2026-11-23
+// The test for a shape's file read on ONE handle (openinteng/engine/files/shape_import.h ShapeImport_Read: Tao 3, for the lookup order of Quick-create). Written 2026-11-23
 // by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // It runs in a scratch folder of its own:   <a scratch folder>
 //   (1) a plain file is read whole, its name kept as "<name>.rif"; a missing one is NotFound; an unplain name, or no folder, refused as before

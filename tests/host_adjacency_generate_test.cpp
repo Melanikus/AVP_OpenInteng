@@ -1,4 +1,4 @@
-// The test for Exit + New / All Adjacencies (host::Adjacency_Generate, src/host/adjacency_generate.cpp: inteng's FUN_004c5a30) on REAL levels. Written 2026-11-15 by Melanikus (Drake) for
+// The test for Exit + New / All Adjacencies (host::Adjacency_Generate, openinteng/modes/adjacent-modules/adjacency_generate.cpp: inteng's FUN_004c5a30) on REAL levels. Written 2026-11-15 by Melanikus (Drake) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_adjacency_generate_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.

@@ -1,4 +1,4 @@
-// The test for src/model's strategy tables and rules. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code:
+// The test for openinteng/engine/model's strategy tables and rules. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file. It builds strategy payloads in memory, some of them hostile, and checks what the model
@@ -1419,7 +1419,7 @@ static void FieldsAreReadBack()
 	      "the halves are whole words with no sign");
 
 	// An ID's eighth byte (the second half's top byte) is always 0 (Object_Chunk::CalculateID, chunk_object.cpp line 425 at the avpx pin fa5bdb6c); the editor's
-	// own keys for objects with no ID of their own have it set (src/host/object_key.h): one is refused, the bytes as they were (added 2026-12-14)
+	// own keys for objects with no ID of their own have it set (openinteng/engine/level/object_key.h): one is refused, the bytes as they were (added 2026-12-14)
 	std::vector<uint8_t> const beforeKey = freshPlaced;
 
 	Check(object && target && !SetFieldObject(*object, *target, freshPlaced.data(), freshPlaced.size(), 7, 0x80000000u) && freshPlaced == beforeKey,

@@ -8,7 +8,7 @@
 # The 10 Alien campaign levels and every other file under avp_rifs: untouched. The editor's log names the three in its All stock maps lines. On screen (lane G: the owner records
 # the run for instructions): each level open and drawn before its plot (a picture each), the progress line "level N of 22" on every level, and no form or pop-up during the run.
 # RED on exe-cache/d2d2d909's build (bishop-int's head, 2026-11-22): the Alien auto waypoint menu has Environment and Modules, and no All stock maps.
-# THE WORDS are Drake's, as built (drake-allmaps 6b2d0e13, src/host/all_stock_maps_ui.cpp): the progress line "All stock maps: level <N> of <M>, <file>: <stage>" (the file
+# THE WORDS are Drake's, as built (drake-allmaps 6b2d0e13, openinteng/engine/core/all_stock_maps_ui.cpp): the progress line "All stock maps: level <N> of <M>, <file>: <stage>" (the file
 # as Dietrich's engine builds it, so this file waits on the number and reads the open level from the state), and the end line "All stock maps: <n> of <m> levels changed, <k>
 # skipped (the report is open)".
 # THE DATA COPY: run-shards.sh's private copy of hicks-try-run\data, mirrored afresh at every run (its 63 stock levels equal AvP-play-release's, which equal Steam's depot

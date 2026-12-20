@@ -2,7 +2,7 @@
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS. make_data_block_from_chunk makes a block of the chunk's size and has the chunk's fill_data_block write into it. A save writes the whole level that way (File_Chunk::write_file
-// makes the level's block from its file chunk), and the editor reads a strategy's bytes that way (src/host/strategy_lookup.cpp). Some writers leave a few bytes of their block alone: a name
+// makes the level's block from its file chunk), and the editor reads a strategy's bytes that way (openinteng/engine/level/strategy_lookup.cpp). Some writers leave a few bytes of their block alone: a name
 // is written with its one ending zero, while its chunk's size rounds it up to a whole number of 4 bytes. Those bytes must be 0 in the block. This checks it for:
 //   - a chunk of the test's own, whose writer writes only its 12-byte head and leaves the 8 bytes after it;
 //   - the game's own EXTOBJNM chunk (Shape_External_Object_Name_Chunk), with a name of 1 letter (2 bytes left) and of 4 letters (3 bytes left);

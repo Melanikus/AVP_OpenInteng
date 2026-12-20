@@ -1,4 +1,4 @@
-// The test of src/host/bad_guy_edit: edobtype's "Edit object properties" window for a bad guy (resource 129, AvP mode; reassess/object-placement.md OP-132). Written 2026-11-16 by Melanikus (Vasquez)
+// The test of openinteng/modes/object-placement/bad_guy_edit: edobtype's "Edit object properties" window for a bad guy (resource 129, AvP mode; reassess/object-placement.md OP-132). Written 2026-11-16 by Melanikus (Vasquez)
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_bad_guy_edit_test.exe (no files read)

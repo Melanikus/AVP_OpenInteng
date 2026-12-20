@@ -1,9 +1,9 @@
 # The Linux build of Open Inteng, the editor (written 2026-12-19 for the AvP port; a proof of concept: piece F of the Open Inteng beta.0 plan).
-# Windows keeps Visual Studio's build (win32/VS2026/AVP_OpenInteng.vcxproj); this file never builds the Windows editor.
+# Windows keeps Visual Studio's build (projects/windows/AVP_OpenInteng.vcxproj); this file never builds the Windows editor.
 #
-# WHAT IT BUILDS. The editor's own code (src/) and the game's code it takes (avpx/avpx/), for 64-bit Linux, with gcc. The game's own CMake file (avpx/CMakeLists.txt) is taken in whole as a
+# WHAT IT BUILDS. The editor's own code (openinteng/) and the game's code it takes (avpx/avpx/), for 64-bit Linux, with gcc. The game's own CMake file (avpx/CMakeLists.txt) is taken in whole as a
 # sub-project, for what it already builds: OpenAL Soft and the two film decoders. Its lists of compile units (avpx/cmake/avp_sources.cmake) say which game files compile on Linux, and
-# its X11 window and OpenGL renderer are the Linux parts of the game this editor stands on. The editor's own list comes from the Windows project (linux/make-sources.js writes it).
+# its X11 window and OpenGL renderer are the Linux parts of the game this editor stands on. The editor's own list comes from the Windows project (projects/linux/make-sources.js writes it).
 #
 # HOW TO RUN IT (Ubuntu 24.04 in WSL, gcc 13, cmake, ninja, libx11-dev, libgl-dev, libasound2-dev):
 #   cmake -S . -B ~/oi-build -G Ninja -DAVP_THIRD_PARTY_INCLUDE=<folder with AL/, enet/, fmt/ headers>
@@ -12,14 +12,14 @@
 # (the third-party headers are the libraries' own, as the game's build asks for them; OpenAL Soft is built from the pinned source by the game's cmake/openal_soft.cmake.)
 #
 # THE SETTINGS are the game's (avpx/CMakeLists.txt says, for each, which line of the Windows project it matches), in 64 bits: the Linux editor is a 64-bit program, as the only kind that
-# reaches a graphics card from WSL. What the editor changes is named below: it defines OPEN_INTENG_LINUX, and forces linux/include/editor_compat.h into every file.
+# reaches a graphics card from WSL. What the editor changes is named below: it defines OPEN_INTENG_LINUX, and forces openinteng/platform/linux/include/editor_compat.h into every file.
 
 cmake_minimum_required(VERSION 3.20)
 
 project(OpenInteng LANGUAGES C CXX)
 
 if(NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
-	message(FATAL_ERROR "This file builds the editor on Linux only. Windows is built with win32/VS2026/AVP_OpenInteng.vcxproj.")
+	message(FATAL_ERROR "This file builds the editor on Linux only. Windows is built with projects/windows/AVP_OpenInteng.vcxproj.")
 endif()
 
 # 64 bits unless -DOI_32BIT=ON (the editor for 32-bit x86, as the Windows editor is built: a build folder of its own), before the game's file is read: its option, set here, makes every game part in this build the same word size too
@@ -36,15 +36,15 @@ set(AVP_THIRD_PARTY_INCLUDE "" CACHE PATH "Folder with the third-party headers (
 add_subdirectory(avpx EXCLUDE_FROM_ALL)   # OpenAL Soft (avp_openal), binkdec and smackerdec; its objects and programs are built only when asked for
 
 include(avpx/cmake/avp_sources.cmake)
-include(linux/oi_sources.cmake)
+include(projects/linux/oi_sources.cmake)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
 # The files of the game the Linux editor stands on (the game's own lists): the Linux body of each platform interface, the renderer's start-up and the OpenGL renderer, and of the game's window the X11 window
-# and PlatformGL (platform_window_x11.cpp) with the input that reads nothing (platform_input_headless.cpp): the editor reads its own messages (src/host/editor_window_x11.cpp). NOT taken: the game's own
-# main (main_posix.cpp: the editor has its own), its window pump (platform_window_x11_game.cpp, which defines the names src/host/editor_game_window_x11.cpp defines), its X11 input, and platform_window_posix.cpp
+# and PlatformGL (platform_window_x11.cpp) with the input that reads nothing (platform_input_headless.cpp): the editor reads its own messages (openinteng/platform/linux/editor_window_x11.cpp). NOT taken: the game's own
+# main (main_posix.cpp: the editor has its own), its window pump (platform_window_x11_game.cpp, which defines the names openinteng/platform/linux/editor_game_window_x11.cpp defines), its X11 input, and platform_window_posix.cpp
 # (its PlatformGL_ names are platform_window_x11.cpp's).
 set(OI_GAME_LINUX_PARTS ${AVP_SOURCES_POSIX} ${AVP_SOURCES_RENDERER_START} ${AVP_SOURCES_RENDERER_GL} avpx/platform/linux/platform_window_x11.cpp avpx/platform/linux/platform_input_headless.cpp)
 list(REMOVE_ITEM OI_GAME_LINUX_PARTS avpx/platform/linux/main_posix.cpp)
@@ -67,12 +67,12 @@ oi_prefix(OI_GAME_LINUX "${CMAKE_CURRENT_SOURCE_DIR}/avpx/")
 # A list that names a file that isn't there is wrong, and saying so here is plainer than the compiler's words for it
 foreach(file IN LISTS OI_OWN OI_GAME OI_GAME_LINUX)
 	if(NOT EXISTS "${file}")
-		message(FATAL_ERROR "A list names ${file}, which isn't there (linux/make-sources.js writes linux/oi_sources.cmake)")
+		message(FATAL_ERROR "A list names ${file}, which isn't there (projects/linux/make-sources.js writes projects/linux/oi_sources.cmake)")
 	endif()
 endforeach()
 
-# Files of linux/stand_ins/: what takes the place of the editor's Windows-only features (linux/windows_only.txt) and of the Windows calls with no Linux side yet
-file(GLOB OI_STAND_INS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/linux/stand_ins/*.cpp")
+# Files of openinteng/platform/linux/stand-ins/: what takes the place of the editor's Windows-only features (projects/linux/windows_only.txt) and of the Windows calls with no Linux side yet
+file(GLOB OI_STAND_INS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/*.cpp")
 
 add_library(oi_own OBJECT ${OI_OWN} ${OI_STAND_INS})
 add_library(oi_game OBJECT ${OI_GAME} ${OI_GAME_LINUX})
@@ -84,16 +84,16 @@ add_dependencies(oi_game avp_openal)
 
 function(oi_apply_settings target)
 	set(game "${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx")
-	# linux/include FIRST (its d3_func.h takes the place of the game's Direct3D one); then the game's folders, as the game's own CMake has them (avpx/CMakeLists.txt avp_apply_game_settings); the editor's folders; the game's Linux stand-in headers (windows.h) LAST
+	# openinteng/platform/linux/include FIRST (its d3_func.h takes the place of the game's Direct3D one); then the game's folders, as the game's own CMake has them (avpx/CMakeLists.txt avp_apply_game_settings); the editor's folders; the game's Linux stand-in headers (windows.h) LAST
 	target_include_directories(${target} PRIVATE
-		${CMAKE_CURRENT_SOURCE_DIR}/linux/include
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include
 		${game}/engine/core ${game}/engine/files ${game}/engine/film ${game}/engine/maths ${game}/engine/memory ${game}/engine/network ${game}/engine/sound ${game}/engine/text ${game}/engine/world
 		${game}/game/alien-paths ${game}/game/creatures ${game}/game/effects ${game}/game/hud ${game}/game/level-objects ${game}/game/levels ${game}/game/main ${game}/game/menus
 		${game}/game/player ${game}/game/weapons ${game}/game/weather-water
 		${game}/platform/linux ${game}/platform/shared ${game}/renderer/opengl ${game}/renderer/shared ${game}/testing/hudson ${game}/testing/support
 		${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libbinkdec/include ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerdec/include
 		${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/khronos-opengl/include
-		${CMAKE_CURRENT_SOURCE_DIR}/src/host ${CMAKE_CURRENT_SOURCE_DIR}/src/io ${CMAKE_CURRENT_SOURCE_DIR}/src/model ${CMAKE_CURRENT_SOURCE_DIR}/src/common ${CMAKE_CURRENT_SOURCE_DIR}/src/ui
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/edge ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/files ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/harness ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/level ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/acoustic ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/adjacent-modules ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/construction ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/hierarchy ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/light-sourcing ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/module-linking ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/path ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/point-editing ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/shape-chooser ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/shape-mode ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/shared ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/shared/fields ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/strategy-data ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/track-editing ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/waypoint ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/shared ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/windows ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/renderer/d3d9 ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/renderer/opengl ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/renderer/shared ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/model ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/common ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/shared/widgets
 		${game}/platform/linux/include
 	)
 	if(OI_OPENAL_INCLUDE)
@@ -106,22 +106,52 @@ function(oi_apply_settings target)
 	target_compile_definitions(${target} PRIVATE NDEBUG USE_OPENAL USE_NULL_RENDERER OPEN_INTENG_LINUX _FILE_OFFSET_BITS=64 _TIME_BITS=64)
 	# -funsigned-char (AvP.vcxproj /J), SSE sums without fused multiply-add, and gcc kept to MSVC's meaning of aliasing and overflow: the game's reasons, avpx/CMakeLists.txt
 	target_compile_options(${target} PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -w
-		-include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/editor_compat.h)
+		-include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h)
 endfunction()
 
 foreach(library oi_own oi_game)
 	oi_apply_settings(${library})
 endforeach()
+# Added by the folder move (2026-12-20). Before it, these files found avpx_data.h, game_folder.h BESIDE them (all in one folder), ahead of
+# every folder of the list; the game's folders of the list hold headers of the same names, and the files are in other folders now.
+# -iquote puts the folders that hold them now first for these files' #include "..." lines only (gcc looks there after the asking
+# file's own folder and before every -I folder), so each line finds the file it found before.
+set_source_files_properties(
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/shape-mode/shape_search.cpp
+	PROPERTIES COMPILE_OPTIONS "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/files")
+set_source_files_properties(
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core/editor_main.cpp
+	PROPERTIES COMPILE_OPTIONS "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/files;-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/level")
+set_source_files_properties(
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core/editor_screen_keys.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_rain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_rain_level.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_water_level.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_waterfall.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/avpx_waterfall_level.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/water_look.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/avpx_sun.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/avpx_sun_level.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/ground_proof_view.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/sky_map_balls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/sky_map_handles.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/sky_ships_view.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/star_edit.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/star_home.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/star_orbit_sums.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/star_proof_view.cpp
+	PROPERTIES COMPILE_OPTIONS "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/level")
 target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/renderer/opengl)
 
-# The Smacker film encoder (Video mode), as the Windows editor holds it: built here from the game's dependency source as a static library, and declared by SMK_ENCODER_BUILT_IN (src/host/smk_encoder.h)
+# The Smacker film encoder (Video mode), as the Windows editor holds it: built here from the game's dependency source as a static library, and declared by SMK_ENCODER_BUILT_IN (openinteng/modes/video/smk_encoder.h)
 add_library(smackerenc STATIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/BitWriter.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/HuffmanTree.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/SmackerEncoder.cpp)
 target_include_directories(smackerenc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
 target_compile_options(smackerenc PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -ffp-contract=off -O2 -w)
 target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/include)   # the encoder's own files are Windows calls (CreateFileW ...): the game's Linux stand-in windows.h answers them
 target_compile_definitions(smackerenc PRIVATE _FILE_OFFSET_BITS=64)
-target_compile_options(smackerenc PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/linux/include/editor_compat.h)
-target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/linux/include ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/shared)
+target_compile_options(smackerenc PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h)
+target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/shared)
 target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
 target_compile_definitions(oi_own PRIVATE SMK_ENCODER_BUILT_IN)
 

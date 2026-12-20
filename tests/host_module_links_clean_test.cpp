@@ -1,4 +1,4 @@
-// The test of Module Linking's start taking out the links that name no module (src/host/module_links_clean.cpp; inteng's FUN_004c90c0, row ML-E-12 of
+// The test of Module Linking's start taking out the links that name no module (openinteng/modes/module-linking/module_links_clean.cpp; inteng's FUN_004c90c0, row ML-E-12 of
 // AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md). Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

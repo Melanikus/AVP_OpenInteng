@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h): on Genshd1 and the REAL stock packs, Fast Files > Unpack Textures (this level) takes out only the pictures the
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h): on Genshd1 and the REAL stock packs, Fast Files > Unpack Textures (this level) takes out only the pictures the
 # level names that live in a pack (BMPNAMES: 29 of them), says so before it writes, and leaves every other picture of the packs where it is. The tool compares each file written with its member.
 # RED on the editor before this change: the hub has no Fast Files menu.
 # changes-data

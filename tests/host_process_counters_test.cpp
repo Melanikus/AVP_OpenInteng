@@ -1,4 +1,4 @@
-// The test for src/host/process_counters.cpp: the numbers the leak and handle runs read. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for openinteng/engine/harness/process_counters.cpp: the numbers the leak and handle runs read. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: a leak run that reads "flat" proves nothing unless the same numbers are known to READ a leak. So this is the positive control (the team's rule: a measure that reads 0 needs a positive
 // control): it plants a leak in each of the four numbers it can plant one in (memory, kernel handles, GDI objects, USER objects), and each must read at least what was planted; it gives them back,

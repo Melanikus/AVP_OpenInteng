@@ -1,4 +1,4 @@
-// The test of the level's own settings, editable (src/host/level_settings.cpp; design-vasquez-oi-envgen.md). Written 2026-11-27 by Melanikus
+// The test of the level's own settings, editable (openinteng/engine/level/level_settings.cpp; design-vasquez-oi-envgen.md). Written 2026-11-27 by Melanikus
 // (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_level_settings_test.exe <Temple .rif> <Base .rif> <Area52 .rif> <a folder for its copies>. The levels are only read; the copies are

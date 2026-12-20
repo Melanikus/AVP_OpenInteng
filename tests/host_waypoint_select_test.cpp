@@ -1,4 +1,4 @@
-// The test for Waypoint mode's MULTI-MODULE SELECTION (host::WaypointMode SelectToggle / Selection / ShowSelection, src/host/waypoint_mode.cpp; the lines in src/host/waypoint_view.cpp) on a
+// The test for Waypoint mode's MULTI-MODULE SELECTION (host::WaypointMode SelectToggle / Selection / ShowSelection, openinteng/modes/waypoint/waypoint_mode.cpp; the lines in openinteng/modes/waypoint/waypoint_view.cpp) on a
 // real level. Written 2026-11-19 by Melanikus (Vasquez) for AVP_OpenInteng (the owner's ask through Bishop: "select multiple modules and apply to them", "Inteng hides unselected modules").
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

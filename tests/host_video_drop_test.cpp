@@ -1,4 +1,4 @@
-// The test for src/host/video_drop (a video file handed to the editor by a drop or by Browse..., checked before anything opens it). Written 2026-11-22 by Melanikus
+// The test for openinteng/modes/video/video_drop (a video file handed to the editor by a drop or by Browse..., checked before anything opens it). Written 2026-11-22 by Melanikus
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: a dropped path is hostile (Tao 3; Bishop 2's brief for the owner's Video mode). Opening \\server\share\... makes Windows contact that computer and can hand it the

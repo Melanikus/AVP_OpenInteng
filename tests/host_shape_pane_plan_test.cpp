@@ -1,4 +1,4 @@
-// The test for the live panes' frame worked out before anything is drawn (src/host/shape_pane_plan.cpp). Written 2026-11-23 by Melanikus (Frost) for
+// The test for the live panes' frame worked out before anything is drawn (openinteng/modes/shape-mode/shape_pane_plan.cpp). Written 2026-11-23 by Melanikus (Frost) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //   (1) THE PLAN, shelf by shelf: three 96 x 96 panes in a 200 x 200 atlas at (0, 0), (96, 0), then a new shelf at (0, 96)
 //   (2) THE FRAME'S TRIANGLES: of 150,000, 60,000 and 40,000 with 200,000 the most, the second isn't drawn (saying so) and takes no room, the third is

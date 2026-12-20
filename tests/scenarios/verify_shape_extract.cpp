@@ -1,4 +1,4 @@
-// verify_shape_extract.cpp: Option C's stock check and report (src/host/shape_extract.h): every outside shape the given levels place, made back into its
+// verify_shape_extract.cpp: Option C's stock check and report (openinteng/engine/files/shape_extract.h): every outside shape the given levels place, made back into its
 // shape file by the editor's own extractor, written into a scratch folder, and compared with the old tools' package file of the same name. Written
 // 2026-11-23 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

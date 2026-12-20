@@ -1,4 +1,4 @@
-# ACCEPTANCE (2026-12-18): AvPx=0 IN AVP_OpenInteng.ini (src/host/avpx_switch.h; asked that day: "it'll hide everything that's "AvPx only" any
+# ACCEPTANCE (2026-12-18): AvPx=0 IN AVP_OpenInteng.ini (openinteng/engine/level/avpx_switch.h; asked that day: "it'll hide everything that's "AvPx only" any
 # functionality like sky map, parent set, water, etc dissappears, the player loads and sees the map with all the modes (Gourand, polyline, filled polyline)
 # but not AvPx renderer (shadows, water, etc)"). The binary map with its own star system, water and rain (BinaryColonyRoof.rif, sha256 48d98632..., a
 # frozen copy; nothing is saved), looking up at its sky as proof-sky-night-stars does:

@@ -19,7 +19,7 @@
 # anything under licences/sources.
 # Barry Duncan's two Smacker libraries are LINKED INTO the programs, not shipped beside them (the owner's order 11-21, "STATIC LINK,
 # SEPARATE BARRY'S LIBS", after alpha.3's VirusTotal finding): both into AVP_OpenInteng.exe, libsmackerdec for its FMV preview and
-# libsmackerenc for its Video mode's films. Each is a static library of its own, built from avpx's pinned source with its own settings (win32/VS2026/
+# libsmackerenc for its Video mode's films. Each is a static library of its own, built from avpx's pinned source with its own settings (projects/windows/
 # libsmackerdec_static.vcxproj, libsmackerenc_static.vcxproj), so the zip has no libsmacker*.dll and no program loads one; the package step
 # refuses a package where one is there or a program names one. As the GNU LGPL 2.1 asks of a library linked in, each one's licence goes in
 # the zip with the program that holds it, and licences/README.txt says where its whole source (as avpx pins it) and the program's own source
@@ -190,11 +190,11 @@ jobs:
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
           $msbuild = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1
           if (-not $msbuild) { throw 'MSBuild was not found' }
-          & $msbuild win32\VS2026\AVP_OpenInteng.vcxproj /nologo /v:minimal /m /nodeReuse:false /p:Configuration=Release /p:Platform=Win32 `
+          & $msbuild projects\windows\AVP_OpenInteng.vcxproj /nologo /v:minimal /m /nodeReuse:false /p:Configuration=Release /p:Platform=Win32 `
             /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false /p:VcpkgManifestInstall=false /p:VcpkgApplocalDeps=false `
             "/p:VcpkgInstalledDir=$env:GITHUB_WORKSPACE/avpx/vcpkg_installed/" /p:VcpkgTriplet=x86-windows
           if ($LASTEXITCODE -ne 0) { throw "The editor didn't build (MSBuild exit $LASTEXITCODE)" }
-          if (-not (Test-Path -LiteralPath 'win32\VS2026\Win32\Release\AVP_OpenInteng.exe')) { throw 'MSBuild gave back 0 but made no AVP_OpenInteng.exe' }
+          if (-not (Test-Path -LiteralPath 'projects\windows\Win32\Release\AVP_OpenInteng.exe')) { throw 'MSBuild gave back 0 but made no AVP_OpenInteng.exe' }
 
       # The editor a player gets takes code only from the libraries it's allowed, and never from the network's (R-INT-15; tools/check-edge-link.js
       # says how), checked on this very build, as build.yml checks its own (added 2026-11-27 by Melanikus (Frost), from Vasquez's review: the release
@@ -204,7 +204,7 @@ jobs:
       - name: The editor takes code only from the libraries it is allowed (R-INT-15)
         shell: pwsh
         run: |
-          node tools/check-edge-link.js win32/VS2026/Win32/Release/AVP_OpenInteng.map win32/VS2026/Win32/Release/AVP_OpenInteng.exe
+          node tools/check-edge-link.js projects/windows/Win32/Release/AVP_OpenInteng.map projects/windows/Win32/Release/AVP_OpenInteng.exe
           if ($LASTEXITCODE -ne 0) { throw "check-edge-link.js failed (exit $LASTEXITCODE): the editor takes code from a library not on its list" }
 
       # The package: the editor, and every file of AvPx's bin it asks for (and what those ask for in turn), read from the programs' own
@@ -219,7 +219,7 @@ jobs:
           $from = "$env:RUNNER_TEMP\avpx-package"
           $package = "$env:RUNNER_TEMP\package"
           New-Item -ItemType Directory -Force $package | Out-Null
-          Copy-Item 'win32\VS2026\Win32\Release\AVP_OpenInteng.exe' $package
+          Copy-Item 'projects\windows\Win32\Release\AVP_OpenInteng.exe' $package
           # Each Smacker library linked into a program in this package, with the programs that hold it: its licence and its source's line go with it (below).
           # The editor holds both since the owner's Video mode (11-22): the decoder for its FMV preview, the encoder for its films (videomake_static)
           $linked = [ordered]@{ 'libsmackerdec' = @('AVP_OpenInteng.exe'); 'libsmackerenc' = @('AVP_OpenInteng.exe') }
@@ -254,7 +254,7 @@ jobs:
           if (-not $avpxBin.ContainsKey('d3dcompiler_43.dll')) { throw "AvPx's package has no D3DCompiler_43.dll" }
           Copy-Item -LiteralPath $avpxBin['d3dcompiler_43.dll'] -Destination (Join-Path $package 'D3DCompiler_43.dll')
           $chosen += 'D3DCompiler_43.dll'
-          # Barry's Smacker libraries are linked into the programs (win32/VS2026/libsmacker*_static.vcxproj), so none of their DLLs may be here and no
+          # Barry's Smacker libraries are linked into the programs (projects/windows/libsmacker*_static.vcxproj), so none of their DLLs may be here and no
           # program may name one: an import would have brought the DLL in above, from AvPx's bin, and its name in a program's bytes is a DLL the program
           # would load while it runs (the retired DLL way: dll_load's LoadLibraryExW took L"libsmackerdec.dll"). Either fails the package, with its reason.
           $latin1 = [System.Text.Encoding]::GetEncoding(28591)
@@ -331,7 +331,7 @@ jobs:
 
           # Each Smacker library linked into a program here, as the GNU LGPL 2.1 asks of a library linked in: its licence (its own COPYING, which must
           # say it is that licence, as licences/<name>.txt), and a line saying where its complete source is (avpx/dependencies/<name> at that
-          # commit), which project built it (win32/VS2026/<name>_static.vcxproj, in this release's own source), and how to use your own build of it.
+          # commit), which project built it (projects/windows/<name>_static.vcxproj, in this release's own source), and how to use your own build of it.
           $whatLinked = @{
             'libsmackerdec' = "Barry Duncan's player for Smacker films, the editor's FMV preview"
             'libsmackerenc' = "a Smacker film encoder made from Barry Duncan's libsmackerdec for Open Inteng, the level editor's Video mode"
@@ -341,11 +341,11 @@ jobs:
             Test-InAvpx "dependencies/$library/COPYING"
             $licence = @(Get-Content -LiteralPath "avpx\dependencies\$library\COPYING" -TotalCount 3 | ForEach-Object { $_.Trim() })
             if (-not ($licence -ccontains 'GNU LESSER GENERAL PUBLIC LICENSE') -or -not ($licence -ccontains 'Version 2.1, February 1999')) { throw "$library's COPYING is not the GNU LGPL 2.1 this package says it is" }
-            if (-not (Test-Path -LiteralPath "win32\VS2026\$($library)_static.vcxproj")) { throw "this commit has no win32/VS2026/$($library)_static.vcxproj, the project licences/README.txt says built $library" }
+            if (-not (Test-Path -LiteralPath "projects\windows\$($library)_static.vcxproj")) { throw "this commit has no projects/windows/$($library)_static.vcxproj, the project licences/README.txt says built $library" }
             Copy-Item -LiteralPath "avpx\dependencies\$library\COPYING" -Destination (Join-Path $licenceFolder "$library.txt") -Force
             $lines += "$($library): $($whatLinked[$library]), linked into $program (licences/$library.txt, the GNU Lesser General Public License, version 2.1). " +
               "Its complete source, as AvPx pins it: https://github.com/Melanikus/AvP/tree/$avpxCommit/dependencies/$library. It is built by " +
-              "win32/VS2026/$($library)_static.vcxproj in this release's own source (https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA); " +
+              "projects/windows/$($library)_static.vcxproj in this release's own source (https://github.com/$env:GITHUB_REPOSITORY/tree/$env:GITHUB_SHA); " +
               "to use your own build of it, build $(@($linked[$library]) -join ' or ') again from that source with yours in its place."
           }
 
@@ -376,7 +376,7 @@ jobs:
           # BUILD.txt and AVP_OpenInteng.ini. No README.md, no SHA256SUMS.txt (the release page keeps the zip's own SHA256SUMS, the Zip step's) and
           # no notices folder.
           Copy-Item -LiteralPath License.txt -Destination $package
-          # The editor's own settings file, as the owner wants it shipped (11-18): its window starts framed, 1280 x 720 (StartWidth, StartHeight, Windowed: src/host/editor_options.h).
+          # The editor's own settings file, as the owner wants it shipped (11-18): its window starts framed, 1280 x 720 (StartWidth, StartHeight, Windowed: openinteng/engine/core/editor_options.h).
           # It names no DataFolder: each mapper adds his own, and the editor says so at its start until he has. tests/host_editor_options_test reads it.
           # Without it AutoPlot is 0 and the Alien auto waypoint menu is hidden (the owner, 11-22).
           if (-not (Test-Path -LiteralPath 'dist\AVP_OpenInteng.ini')) { throw 'dist\AVP_OpenInteng.ini, the settings file the zip ships, is not there' }

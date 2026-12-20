@@ -1,4 +1,4 @@
-// host_screen_names_test.cpp: what the editor draws never shows a full path (src/host/screen_names.h, Bishop's privacy item for alpha.1: Sound Edit's title and "Saved a copy:"
+// host_screen_names_test.cpp: what the editor draws never shows a full path (openinteng/engine/core/screen_names.h, Bishop's privacy item for alpha.1: Sound Edit's title and "Saved a copy:"
 // showed C:\Users\<name>\... in screenshots). Every full path in the words is cut to its file's or folder's name; the rest of the words, relative paths and colons that are not a
 // drive's stay as they were; hostile words (a level's names) never read past their end. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

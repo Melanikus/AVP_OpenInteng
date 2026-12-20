@@ -1,4 +1,4 @@
-// The test of src/host/autolink_records: AutoLink's records numbered as inteng's Module Linking holds them (reassess/autolink-meet-vasquez.md AM-13, AM-24): the stand-in box of a door
+// The test of openinteng/modes/module-linking/autolink_records: AutoLink's records numbered as inteng's Module Linking holds them (reassess/autolink-meet-vasquez.md AM-13, AM-24): the stand-in box of a door
 // (FUN_00447f10), then on stock levels the modules in the file's order with each door's stand-in after them, last door first. Written 2026-11-16 by Melanikus (Vasquez) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

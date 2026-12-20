@@ -1,4 +1,4 @@
-// The test for src/host/strategy_lookup: from an object's 8-byte ID to its strategy, in a level made in memory. Written 2026-11-14 by
+// The test for openinteng/engine/level/strategy_lookup: from an object's 8-byte ID to its strategy, in a level made in memory. Written 2026-11-14 by
 // Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It reads no file. It builds levels with the game's own chunk library, the way avpx/tests/rebeccas_test.cpp does: a level (File_Chunk)

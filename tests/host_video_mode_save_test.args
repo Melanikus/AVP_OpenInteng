@@ -1,18 +1,18 @@
 /std:c++17 /EHsc /MD /J /we4834 /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE /D_WIN32_WINNT=0x0602 /DUNICODE /D_UNICODE /DSMK_ENCODER_BUILT_IN
-/Isrc/host /Isrc/ui /Isrc/io /Isrc/model /Iavpx/dependencies/libsmackerenc/include
+/Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/linux /Iopeninteng/platform/shared /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/opengl /Iopeninteng/renderer/shared /Iopeninteng/modes/shared/widgets /Iopeninteng/engine/model /Iavpx/dependencies/libsmackerenc/include
 tests/host_video_mode_save_test.cpp
 tests/video_test_clip.cpp
-src/host/video_mode.cpp
-src/host/video_import.cpp
-src/host/media_parsers.cpp
-src/host/video_make.cpp
-src/host/video_drop.cpp
-src/host/smk_encoder.cpp
-src/host/fmv_files.cpp
-src/model/message_numbers.cpp
-src/model/message_numbers_table.cpp
-src/model/smk_header.cpp
+openinteng/modes/video/video_mode.cpp
+openinteng/modes/video/video_import.cpp
+openinteng/platform/windows/media_parsers.cpp
+openinteng/modes/video/video_make.cpp
+openinteng/modes/video/video_drop.cpp
+openinteng/modes/video/smk_encoder.cpp
+openinteng/modes/video/fmv_files.cpp
+openinteng/engine/model/message_numbers.cpp
+openinteng/engine/model/message_numbers_table.cpp
+openinteng/engine/model/smk_header.cpp
 avpx/dependencies/libsmackerenc/src/BitWriter.cpp
 avpx/dependencies/libsmackerenc/src/HuffmanTree.cpp
 avpx/dependencies/libsmackerenc/src/SmackerEncoder.cpp

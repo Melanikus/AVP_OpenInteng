@@ -1,7 +1,7 @@
 # docs/inteng: the old editor's menus, as data
 
-The editor shows every menu of the old editor, Rebellion's inteng (2000), in its own words and order (src/host/inteng_menus.h). Two
-files here are where those menus come from. tools/make-inteng-menus.js turns them into src/host/inteng_menus.cpp. Never edit that
+The editor shows every menu of the old editor, Rebellion's inteng (2000), in its own words and order (openinteng/engine/core/inteng_menus.h). Two
+files here are where those menus come from. tools/make-inteng-menus.js turns them into openinteng/engine/core/inteng_menus.cpp. Never edit that
 file by hand.
 
 ## inteng-menus.json: the old editor's 16 menu tables
@@ -74,7 +74,7 @@ An item named "Exit" goes back to the hub unless this file says otherwise.
 ## Making it again
 
 From the repository's root:
-1. `node tools/make-inteng-menus.js` writes src/host/inteng_menus.cpp.
+1. `node tools/make-inteng-menus.js` writes openinteng/engine/core/inteng_menus.cpp.
 2. `node tools/make-inteng-menus.js --check` says whether it's what the two files make. CI runs this on every change
    (`.github/workflows/checks.yml`).
 3. `node tools/make-inteng-menus-test.js` runs the tool's own tests.

@@ -1,4 +1,4 @@
-// The test of a save whose replace fails (src/host/level_save.cpp, AfterAFailedReplace), and of a save while the editor closes on purpose. Written 2026-12-12 for AVP_OpenInteng.
+// The test of a save whose replace fails (openinteng/engine/level/level_save.cpp, AfterAFailedReplace), and of a save while the editor closes on purpose. Written 2026-12-12 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_level_save_replace_test.exe <Invasion .rif> <a scratch folder>. The stock level is only copied: every file written is in a folder of the test's own inside the scratch

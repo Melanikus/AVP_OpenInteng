@@ -1,4 +1,4 @@
-// The test for src/host's menu drawing plan: what the menu bar shows, and where. Written 2026-11-14 by Melanikus (Dietrich) for
+// The test for openinteng/engine/core's menu drawing plan: what the menu bar shows, and where. Written 2026-11-14 by Melanikus (Dietrich) for
 // AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor, and draws nothing: it checks the boxes and lines the panel pass would draw. The font is made up: every

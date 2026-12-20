@@ -1,27 +1,27 @@
 // make-shader-text.js: THE RENDERER'S SHADERS, BUILT INTO THE EDITOR (the owner's "baked in", 2026-11-19, Bishop's order). Every .vsh, .psh and .fxh of avpx/avpx/shaders/hlsl (the
-// pinned AvPx's own) becomes the editor's text of it: src/host/shader_text_data.cpp holds the table, every file by the name the renderer asks for it, and
-// src/host/shader_text_data_1.cpp, _2.cpp and on hold each file's text as a byte array. A CRLF is read as LF, so every checkout makes the same files (the compile's
+// pinned AvPx's own) becomes the editor's text of it: openinteng/renderer/shared/shader_text_data.cpp holds the table, every file by the name the renderer asks for it, and
+// openinteng/renderer/shared/shader_text_data_1.cpp, _2.cpp and on hold each file's text as a byte array. A CRLF is read as LF, so every checkout makes the same files (the compile's
 // code doesn't depend on it). NEVER EDIT them BY HAND: run this from the tree's root after the avpx pin moves.
 //   node tools/make-shader-text.js            writes them, and takes away a part file no longer needed
 //   node tools/make-shader-text.js --check    exit 0 when they are what avpx/avpx/shaders/hlsl (and glsl) make, 1 (and why) when not
 // WHY PARTS (modified 2026-12-06 for the AvP port): Snyk Code skips a source file over about 1 MiB without saying so, and the checks fail any over 900 KB
 // (.github/workflows/checks.yml), so nothing goes unscanned. With the black hole's and the water's shaders the one file reached 1.27 MB. Now the arrays are laid
 // into parts in the files' order, a new part started when the next array would take one past kPartBudget bytes. Every part must be built, and a part that is
-// no longer made must be gone: both commands refuse, and say which to add or take out, when the editor's project (win32/VS2026/AVP_OpenInteng.vcxproj) or
+// no longer made must be gone: both commands refuse, and say which to add or take out, when the editor's project (projects/windows/AVP_OpenInteng.vcxproj) or
 // host_shader_text_test's list (tests/host_shader_text_test.args) doesn't name exactly the parts made.
 // host_shader_text_test checks the same against the files. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 // THE LINUX EDITOR'S SHADERS (added 2026-12-19): the OpenGL renderer asks for the GLSL twins ("vertex.vsh.glsl", its #include's "lightShapes.fxh.glsl"), so the
-// 69 files of avpx/avpx/shaders/glsl itself are baked in the same way, into src/host/shader_text_glsl_data.cpp and its parts, which only the Linux build compiles
-// (linux/linux_extra.txt must name the table and exactly the parts made). Its own folder avpx/ (the card layer's 8 files) is not: the renderer reads those itself.
+// 69 files of avpx/avpx/shaders/glsl itself are baked in the same way, into openinteng/renderer/shared/shader_text_glsl_data.cpp and its parts, which only the Linux build compiles
+// (projects/linux/linux_extra.txt must name the table and exactly the parts made). Its own folder avpx/ (the card layer's 8 files) is not: the renderer reads those itself.
 'use strict';
 const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const host = path.join(root, 'src', 'host');
-const project = path.join(root, 'win32', 'VS2026', 'AVP_OpenInteng.vcxproj');
+const host = path.join(root, 'openinteng', 'renderer', 'shared');
+const project = path.join(root, 'projects', 'windows', 'AVP_OpenInteng.vcxproj');
 const testList = path.join(root, 'tests', 'host_shader_text_test.args');
-const linuxList = path.join(root, 'linux', 'linux_extra.txt');
+const linuxList = path.join(root, 'projects', 'linux', 'linux_extra.txt');
 const check = process.argv.includes('--check');
 
 // The most bytes of arrays in one part file: well under the checks' 900 KB, so a pin move that adds a few shaders still fits before a part is added
@@ -45,8 +45,8 @@ const sets = [
 		entries: 'kShaderTexts',
 		count: 'kShaderTextCount',
 		lists: [
-			{ file: project, pattern: /ClCompile Include="\.\.\\\.\.\\src\\host\\shader_text_data_([0-9]+)\.cpp"/g },
-			{ file: testList, pattern: /^src\/host\/shader_text_data_([0-9]+)\.cpp\r?$/gm },
+			{ file: project, pattern: /ClCompile Include="\.\.\\\.\.\\openinteng\\renderer\\shared\\shader_text_data_([0-9]+)\.cpp"/g },
+			{ file: testList, pattern: /^openinteng\/renderer\/shared\/shader_text_data_([0-9]+)\.cpp\r?$/gm },
 		],
 	},
 	{
@@ -59,7 +59,7 @@ const sets = [
 		entries: 'kShaderTextsGlsl',
 		count: 'kShaderTextGlslCount',
 		lists: [
-			{ file: linuxList, pattern: /^src\/host\/shader_text_glsl_data_([0-9]+)\.cpp\b/gm, table: /^src\/host\/shader_text_glsl_data\.cpp\b/m },
+			{ file: linuxList, pattern: /^openinteng\/renderer\/shared\/shader_text_glsl_data_([0-9]+)\.cpp\b/gm, table: /^openinteng\/renderer\/shared\/shader_text_glsl_data\.cpp\b/m },
 		],
 	},
 ];

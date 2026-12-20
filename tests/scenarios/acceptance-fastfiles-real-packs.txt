@@ -1,4 +1,4 @@
-# ACCEPTANCE (red first; 2026-12-18, Fast Files, src/host/fast_files.h): the REAL stock packs of the run's data copy (58 texture packs, 1,028 pictures, 17.8 MB; common.ffl in the
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h): the REAL stock packs of the run's data copy (58 texture packs, 1,028 pictures, 17.8 MB; common.ffl in the
 # folder is no pack and is left alone, and the Snd*.FFL packs hold only sounds): Fast Files > Unpack Textures (All maps) writes every picture loose in graphics\, byte for byte, each one
 # taken by the game's own reader, and none is asked about (no conflicts: the copy has no graphics\ folder). The tool compares every member of every pack with its file.
 # RED on the editor before this change: the hub has no Fast Files menu.

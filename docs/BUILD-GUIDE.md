@@ -36,7 +36,7 @@ Check what your copy says: these files are the source of truth, and this table i
 |---|---|---|
 | The game's code (AvPx) | commit `7509ae662400237b66f92c1c9a8bf51ee925606c` | the `avpx` submodule (`git ls-tree HEAD avpx`) |
 | The compiler (MSVC) | toolset folder 14.51.36231, compiler build 36263 (the third number of `cl.exe`'s and `link.exe`'s version) | `avpx/projects/windows/msvc-pin.props`, installed by `avpx/tools/install-msvc-pin.ps1` |
-| Visual Studio | 2026, MSBuild with the "Desktop development with C++" parts | `win32/VS2026/*.vcxproj` |
+| Visual Studio | 2026, MSBuild with the "Desktop development with C++" parts | `projects/windows/*.vcxproj` |
 | vcpkg (the library builder) | commit `afa249f12f52ed8a3b919f195495ba8b330288d1` | `avpx/vcpkg.json`, `builtin-baseline` |
 | OpenAL Soft (sound) | 1.25.2, source by SHA-512 | `avpx/vcpkg-overlay-ports/openal-soft/` |
 | fmt (text formatting) | 12.2.0, source by SHA-512 | `avpx/vcpkg-overlay-ports/fmt/` |
@@ -68,11 +68,11 @@ scripts), and Node.js (for the checks and the generated files in `tools/`, not f
      each library's SOURCE, checks it against the SHA-512 in its port, and builds it.
 4. **Build the editor**, from a Visual Studio developer prompt (or find MSBuild with `vswhere`, as `build.yml` does):
    ```
-   MSBuild win32\VS2026\AVP_OpenInteng.vcxproj /m /p:Configuration=Release /p:Platform=Win32 ^
+   MSBuild projects\windows\AVP_OpenInteng.vcxproj /m /p:Configuration=Release /p:Platform=Win32 ^
      /p:VcpkgManifestInstall=false /p:VcpkgApplocalDeps=false /p:VcpkgInstalledDir=<the folder from step 3>/ /p:VcpkgTriplet=x86-windows ^
      /p:ImportDirectoryBuildProps=false /p:ImportDirectoryBuildTargets=false /nodeReuse:false
    ```
-   The program is `win32\VS2026\Win32\Release\AVP_OpenInteng.exe`. Note its SHA-256.
+   The program is `projects\windows\Win32\Release\AVP_OpenInteng.exe`. Note its SHA-256.
 5. **Run the unit tests** in `pwsh`: `tools/run-unit-tests.ps1 -OutFolder <a folder> -Libraries with` (and `-Libraries without`). They're plain
    C++ test programs, each built from a `tests/*.cpp` and its `.args` file.
 6. **The first real test:** put the editor in `<your game>\Tools\`, open a stock level, save it without changing anything, and compare the
@@ -129,7 +129,7 @@ answering rather than a step to skip. How you answer it is up to you and the per
 | `build.yml`: Snyk Code | No finding in the editor's own code. It scans the repository without `avpx/`: the game's files are scanned by AvPx's own Snyk gate, which the pin check (below) requires to be green. |
 | `checks.yml`: No precompiled code, no scanner told to look away | No compiled file (`.lib`, `.dll`, `.exe`, `.obj`...) is committed, and nothing in the repository silences a scanner. |
 | `checks.yml`: The AvPx pin (`tools/check-pin.sh`) | The pin is a commit on `avpx_main`, every check GitHub ran on it is green (AvPx's required ones among them), and it's newer than the last pin unless it's a stated revert. |
-| `checks.yml`: inteng's menus are what their two files make | `src/host/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
+| `checks.yml`: inteng's menus are what their two files make | `openinteng/engine/core/inteng_menus.cpp` is exactly what `tools/make-inteng-menus.js` makes from the two pinned files. |
 | `checks.yml`: Every program is built with the one compiler | `tools/check-msvc-pin.js`: every project that ships uses `msvc-pin.props`. |
 | `rebuild-check.yml`: Rebuild a commit's release programs | It rebuilds a release's programs on a fresh machine, with the release's own steps, and records each one's SHA-256. It scans and compares nothing itself: the byte-for-byte comparison with the release's own programs is then run by hand (`node tools/check-binaries.js same`). Its one allowed exception (`--allow-clock`): a program linked without `/Brepro`, whose time stamp and `.pdb` GUID come from the clock. |
 | `release.yml`: check, sca, build, scan, publish | The commit may be released; AvPx's own `RELEASE-BLOCKERS.md` at the pin says `Nothing.`, as AvPx's release needs, and AvPx's full library scan of the pin passed less than 24 hours before (both `tools/sca-gate.ps1`); the package; zero VirusTotal findings on the zip and every program in it; then a DRAFT only, published by a person. |
@@ -148,12 +148,12 @@ How the code protects its users, so a change can keep it that way.
 
 - `avpx/`: the game, pinned. The editor compiles most of the game's own files, exactly as the game builds them, and never edits them.
   A change the editor needs in the game's code is made in AvPx and proven there, and then the pin moves.
-- `src/host/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what the
+- `openinteng/`: the editor itself, one file per part of inteng's modes, each opening with a plain comment on what inteng did and what the
   editor does. It also holds "the edge": what the editor gives the game files that expect the parts of the game it leaves out (its own
   start, its menus, its network). `tools/make-edge.js` writes that from the linker's list.
-- `src/model/`: one table per kind of thing in a level (how each field is read, shown, checked and written). `src/io/`: opening and
-  saving levels. `src/ui/`: the editor's own widgets.
-- `docs/inteng/`: inteng's menus as data, made into `src/host/inteng_menus.cpp` by `tools/make-inteng-menus.js`. Edit the data and run
+- `openinteng/engine/model/`: one table per kind of thing in a level (how each field is read, shown, checked and written). `openinteng/engine/files/`: opening and
+  saving levels. `openinteng/modes/shared/widgets/`: the editor's own widgets.
+- `docs/inteng/`: inteng's menus as data, made into `openinteng/engine/core/inteng_menus.cpp` by `tools/make-inteng-menus.js`. Edit the data and run
   the tool; the generated file is never edited by hand.
 - `tests/`: the unit tests, and `drive_scenario`, which drives the real editor hidden, clicks, and reads the screen.
 - `tools/`: plain JavaScript (no packages) and PowerShell helpers, each saying what it does at its top. `tools/track-import/` turns

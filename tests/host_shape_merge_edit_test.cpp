@@ -1,4 +1,4 @@
-// The test for ShapeMergeEdit_Objects (src/host/shape_merge_edit.cpp, Construction > Object > Merge Objects) with TEXTURED shapes (TB-C8a of
+// The test for ShapeMergeEdit_Objects (openinteng/modes/shape-mode/shape_merge_edit.cpp, Construction > Object > Merge Objects) with TEXTURED shapes (TB-C8a of
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): on a REAL level (the first program argument) it finds two objects that Merge Objects takes and at least one of which has
 // UV lists (SHPUVCRD), merges the second into the first through the edit store, saves a COPY (never the opened file), loads the copy with the game's own loader, and checks the numbers.
 // Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

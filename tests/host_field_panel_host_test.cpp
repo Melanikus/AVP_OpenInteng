@@ -1,4 +1,4 @@
-// The test for src/host's field panel host: the selected thing's record, shown read-only in the fields place. Written 2026-11-14 by
+// The test for openinteng/modes/shared/fields's field panel host: the selected thing's record, shown read-only in the fields place. Written 2026-11-14 by
 // Melanikus (Dietrich) for AVP_OpenInteng (the two-dev sprint). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
@@ -364,7 +364,7 @@ static void TestTheMarkIsNeverCut()
 }
 
 // A door's record as the strategy adapter gives it: the five flags by their own words, then the two times in tenths of a second (the
-// labels are src/model/strategy_fields.cpp's door fields, in the order tests/host_strategy_record_test.cpp proves). Only the switch is
+// labels are openinteng/engine/model/strategy_fields.cpp's door fields, in the order tests/host_strategy_record_test.cpp proves). Only the switch is
 // on, and the times are 5 and 30, the values of the door checkpoint 1 found cut at 150 pixels (Invasion, row 103).
 enum
 {

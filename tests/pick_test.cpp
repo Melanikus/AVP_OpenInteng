@@ -1,4 +1,4 @@
-// The test for src/host's click-picking: the line from the camera through a click (pick_ray), and the editor's one selection with the
+// The test for openinteng/engine/core's click-picking: the line from the camera through a click (pick_ray), and the editor's one selection with the
 // status line's words (selection). Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //

@@ -1,4 +1,4 @@
-// The test for src/host/shape_mode_help.cpp: Shape Mode's Mode > Help table. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for openinteng/modes/shape-mode/shape_mode_help.cpp: Shape Mode's Mode > Help table. Written 2026-12-18 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the help says what each item of the Shape menu does. A help that can fall behind its menu is worse than none (an item with no row; a row for an item that was renamed or taken out).
 // So this holds the two together, from the menu's own table (inteng_menus.cpp, made by tools/make-inteng-menus.js): every item of the Shape menu has a row, in the menu's order and by the

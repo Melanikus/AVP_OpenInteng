@@ -1,4 +1,4 @@
-// The test for host::TextureMapKeyCommand (src/host/texture_keys.cpp): the Texture Map's keys as inteng's key table FUN_00557ea0 gives them (TM-A of
+// The test for host::TextureMapKeyCommand (openinteng/modes/texture-map/texture_keys.cpp): the Texture Map's keys as inteng's key table FUN_00557ea0 gives them (TM-A of
 // AvP-docs/engine/inteng/reassess/texture-map-closeout-frost.md; the table read in reassess/texture-map-closeout-drake.md section K and dump-orphans-4.txt).
 // Written 2026-11-17 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

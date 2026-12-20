@@ -22,7 +22,7 @@
 // It gives back 0 when every level was opened, 1 otherwise, 2 for a bad call.
 //
 // WHY THE NUMBERS ARE THE EDITOR'S OWN. Nothing here re-makes a rule; it links the editor's code and calls it:
-// - THE ROWS are LevelObjects_Read's (src/host/level_objects.cpp), on the level opened by the editor's own OpenLevelFile: the very list the
+// - THE ROWS are LevelObjects_Read's (openinteng/engine/level/level_objects.cpp), on the level opened by the editor's own OpenLevelFile: the very list the
 //   harness's pick-poly takes its row from (editor_main.cpp, kHarnessPickPoly: everyObject[row].id).
 // - THE OBJECT a row stands for is found by its ID, the first object with that ID in the level's order, as Merge finds it (PolyEdit_Merge's
 //   ObjectWithId in poly_edit.cpp). A later row with the same ID (two objects of one name) acts on that same first object, so it is not listed.

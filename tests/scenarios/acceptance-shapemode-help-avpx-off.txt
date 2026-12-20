@@ -1,7 +1,7 @@
 # ACCEPTANCE (2026-12-18, OI, Shape Mode: MODE > HELP WITH AvPx=0). A mapper using Shape Mode asked what each item of its Shape menu does, as a table (menu entry, what it does), and then to "put this under mode - help".
 # The Shape Mode screen's Mode menu holds Help beside Exit; it opens a window with the table (the menu entry, what it does, whether it changes the level), a page at a time when it is long: Back and Next turn
 # the pages, Close or Esc shuts it, and it changes nothing (the level's changed mark stays as it was). The words are in one place (shape_mode_help.cpp), held to the Shape menu by tests/host_shape_mode_help_test.cpp.
-# On Sulaco_a's missile01, with AvPx=0 (src/host/avpx_switch.h: Shape Mode is stock AvP's too, so its Help stays). RED on the editor before this change: no Help in the Mode menu.
+# On Sulaco_a's missile01, with AvPx=0 (openinteng/engine/level/avpx_switch.h: Shape Mode is stock AvP's too, so its Help stays). RED on the editor before this change: no Help in the Mode menu.
 #ini AvPx=0
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF

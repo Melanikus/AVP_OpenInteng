@@ -1,4 +1,4 @@
-// The test for src/model's OBJTRAK2 and ALTLOCAT tables and rules (tracks_fields.h): a moving object's track, and the other places an
+// The test for openinteng/engine/model's OBJTRAK2 and ALTLOCAT tables and rules (tracks_fields.h): a moving object's track, and the other places an
 // object may start in. Written 2026-11-14 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

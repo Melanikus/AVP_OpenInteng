@@ -4,30 +4,30 @@
 Release|Win32, at the pin), exactly as the game compiles them (the project file's first comment), **except the files below, each with its
 reason.** A file left out with no reason here is a mistake, and so is one left in that's listed here.
 
-Nothing in `avpx/` is ever edited. What the files left out would have given the rest of the game is "the edge", in `src/host/`, and
+Nothing in `avpx/` is ever edited. What the files left out would have given the rest of the game is "the edge", in `openinteng/engine/edge/`, and
 `docs/host-symbols.md` says what the editor gives in their place.
 
 **At the pin b26bf244** the game's project compiles 328 files, and the editor 290 of them. It leaves out these 38. To count them again: the
-`ClCompile` entries of `avpx/projects/windows/AvP.vcxproj`, against those under `avpx\` in `win32/VS2026/AVP_OpenInteng.vcxproj`, with the two
+`ClCompile` entries of `avpx/projects/windows/AvP.vcxproj`, against those under `avpx\` in `projects/windows/AVP_OpenInteng.vcxproj`, with the two
 lists' paths made alike.
 
 ## The game's start (1)
 
 | File (under `avpx/`) | Why it's left out |
 |---|---|
-| `avpx/game/main/winmain.cpp` | The game's own start: its window, its loop, its command line. The editor has its own start (`main` in `src/host/editor_main.cpp`). The pieces of the game's data it holds come word for word (`src/host/edge/data_winmain.cpp`) |
+| `avpx/game/main/winmain.cpp` | The game's own start: its window, its loop, its command line. The editor has its own start (`main` in `openinteng/engine/core/editor_main.cpp`). The pieces of the game's data it holds come word for word (`openinteng/engine/edge/generated/data_winmain.cpp`) |
 
 ## The player's game settings (1)
 
 | File (under `avpx/`) | Why it's left out |
 |---|---|
-| `avpx/engine/files/ConfigFile.cpp` | It reads and writes the player's own game settings, `AliensVsPredator.cfg` in the game's save folder, and the editor must never write that file. Until 2026-11-14 it did: the game's `ReleaseDirect3D` saves the settings (`avpx/renderer/direct3d9/d3_func.cpp`, its `Config_Save()` call), and the editor's close wrote its few settings over the player's whole file. `src/host/edge_own.cpp` keeps the game's settings in memory instead, by the game's own rules, and `tests/editor_start_test.cpp` checks that it names no file call |
+| `avpx/engine/files/ConfigFile.cpp` | It reads and writes the player's own game settings, `AliensVsPredator.cfg` in the game's save folder, and the editor must never write that file. Until 2026-11-14 it did: the game's `ReleaseDirect3D` saves the settings (`avpx/renderer/direct3d9/d3_func.cpp`, its `Config_Save()` call), and the editor's close wrote its few settings over the player's whole file. `openinteng/engine/edge/edge_own.cpp` keeps the game's settings in memory instead, by the game's own rules, and `tests/editor_start_test.cpp` checks that it names no file call |
 
 ## The game's folder (1)
 
 | File (under `avpx/`) | Why it's left out |
 |---|---|
-| `avpx/engine/files/game_folder.cpp` | The game's choice of the folder it reads from: with its program in the game's `bin` folder, the folder above. The editor makes its own choice, for a program in the game's `Tools` folder or named by its settings, in `src/host/game_folder.cpp` (tested by `tests/host_game_folder_test.cpp`) |
+| `avpx/engine/files/game_folder.cpp` | The game's choice of the folder it reads from: with its program in the game's `bin` folder, the folder above. The editor makes its own choice, for a program in the game's `Tools` folder or named by its settings, in `openinteng/engine/files/game_folder.cpp` (tested by `tests/host_game_folder_test.cpp`) |
 
 ## The network game and its layer (17)
 
@@ -66,7 +66,7 @@ Menus for playing online, which the editor never shows.
 ## Hudson, the game's test player (15 of its 16 files)
 
 Hudson plays the game by itself, for the game's tests: it moves, shoots, takes pictures, writes reports and moves the window. The editor
-runs it asleep: each of its hooks that the rest of the game calls answers what it answers with Hudson off (`src/host/edge/asleep_*.cpp`).
+runs it asleep: each of its hooks that the rest of the game calls answers what it answers with Hudson off (`openinteng/engine/edge/generated/asleep_*.cpp`).
 
 `avpx/testing/hudson/hudson_vision.cpp` **is** compiled: it's plain arithmetic on a picture that's handed to it, with no hook of Hudson's of its own,
 so the game's own code is the most exact answer.

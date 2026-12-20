@@ -1,4 +1,4 @@
-// The test for src/host/camera_file: inteng's camera file (<RIFFNAME>.cam, FUN_00470950 reads, FUN_00470610 writes) and the CAMORIGN offset. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
+// The test for openinteng/engine/core/camera_file: inteng's camera file (<RIFFNAME>.cam, FUN_00470950 reads, FUN_00470610 writes) and the CAMORIGN offset. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: no stock level has a CAMORIGN chunk, so the offset path can't be seen in any real run. This builds small levels in memory the way the game reads them (REBINFF2 > REBENVDT > RIFFNAME, ENVSDSCL, SPECLOBJ > CAMORIGN

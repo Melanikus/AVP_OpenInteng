@@ -1,4 +1,4 @@
-// The test of the strategy views' clicks (src/host/strategy_views.cpp, StrategyView_Click): what a left click on a line of a kind's Edit view does, for the rows of
+// The test of the strategy views' clicks (openinteng/modes/strategy-data/strategy_views.cpp, StrategyView_Click): what a left click on a line of a kind's Edit view does, for the rows of
 // AvP-docs\engine\inteng\reassess\strategy-data-kinds.md a picture can't show (a door with both kind bits only a hand-made file has, the bounds of a row, a number's limits). Written 2026-11-16 by Melanikus (Drake)
 // for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

@@ -1,4 +1,4 @@
-// The test for Waypoint mode's entry point markers and the write-back of a moved one (src/host/entry_markers.*, inteng's FUN_00588260 / FUN_0058a6b0), on a REAL level (the first argument), saved as a COPY
+// The test for Waypoint mode's entry point markers and the write-back of a moved one (openinteng/modes/waypoint/entry_markers.*, inteng's FUN_00588260 / FUN_0058a6b0), on a REAL level (the first argument), saved as a COPY
 // (the second is the folder) and loaded again with the game's own loader. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_entry_markers_test.exe <a level .rif> <a folder for the copy>. With no arguments it says so and passes. The level is only read.
