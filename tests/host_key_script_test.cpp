@@ -73,6 +73,12 @@ int main()
 	Check(steps.size() == 4 && steps[1].kind == KeyStepKind::MenuLit && steps[1].text == "shape>textures>all on" && steps[1].frames == 4, "a cascade's item is a third part: 4 frames");
 	Check(steps.size() == 4 && steps[3].kind == KeyStepKind::Menu && steps[3].text == "shape>textures", "menu: keeps its own kind beside menulit:");
 
+	printf("key_script: ^ is a comma inside a menu's, a pop-up's or a window part's words\n");
+	Check(KeyScript_Parse("menu:Level>Lighting:_AvPx^_all_lit,popup:Lighting:_AvPx^_marks_unlit,menulit:Level>Lighting:_as_before_(unlit),press:Apply^_then_Ok", &steps, &why) && steps.size() == 4,
+		"a ^ in a menu:, popup:, menulit: or press: part reads, and the comma it stands for does not end the step");
+	Check(steps.size() == 4 && steps[0].text == "level>lighting: avpx, all lit" && steps[1].text == "lighting: avpx, marks unlit" && steps[2].text == "level>lighting: as before (unlit)" && steps[3].text == "apply, then ok",
+		"each ^ is a comma in the kept words, _ a space, the letters in lower case");
+
 	printf("key_script: popup:ROW (a row of the right-click pop-up)\n");
 	Check(KeyScript_Parse("popup:Shape_Mode,popuplit:Shape_Mode,popup:Create_Weapon>Pistol,shot", &steps, &why) && steps.size() == 4, "popup:, popuplit: and a cascade's popup:ROW>ITEM read");
 	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::Popup && steps[0].text == "shape mode" && steps[0].frames == 1 && KeyScript_StepFrames(steps[0]) == 1,
@@ -108,6 +114,28 @@ int main()
 		steps[0].place[1] == -7006 && steps[0].place[2] == 108213 && steps[0].turn == 3072 && steps[0].look == 0 && steps[0].frames == 1,
 		"camera:23698:-7006:108213:3072:0 (the Sulaco's front window) is one frame's camera step, its minus sign taken");
 	Refused("camera:1:2:3:4096:0", "the numbers -at takes", "a turn past 4095 (-at's own bound)");
+
+	printf("key_script: press:, tick:, untick:, field: (a part of our open window, by its words)\n");
+	Check(KeyScript_Parse("field:Pieces,type:50,tick:Close_an_open_shape's_cuts_too,press:Slice,untick:Close_each_cut_with_caps,press:Close", &steps, &why) && steps.size() == 6,
+		"the slicer's steps by name read: field, type, tick, press, untick, press");
+	Check(steps.size() == 6 && steps[0].kind == KeyStepKind::Field && steps[0].text == "pieces" && steps[0].frames == 1 && KeyScript_StepFrames(steps[0]) == 1,
+		"field:Pieces is the field with the words \"pieces\", one frame");
+	Check(steps.size() == 6 && steps[2].kind == KeyStepKind::Tick && steps[2].text == "close an open shape's cuts too" && steps[2].frames == 1,
+		"tick: keeps the ' and makes each _ a space, in lower case");
+	Check(steps.size() == 6 && steps[3].kind == KeyStepKind::Press && steps[3].text == "slice" && steps[4].kind == KeyStepKind::Untick && steps[5].kind == KeyStepKind::Press &&
+		steps[5].text == "close", "press: and untick: are their own kinds");
+	Check(KeyScript_Parse("press:Another_seed,press:OK,press:Set_Parent_(AvPx)...,field:Seed,_chooses_the_planes", &steps, &why) == false, "a comma ends a step, so a label's comma can't be written (its first words are)");
+	Check(KeyScript_Parse("press:Another_seed,press:OK,press:Set_Parent_(AvPx)...,field:Seed", &steps, &why) && steps.size() == 4 && steps[0].text == "another seed" &&
+		steps[2].text == "set parent (avpx)..." && steps[3].text == "seed", "( ) . and a word's start are taken");
+	Check(KeyScript_Parse(std::string("press:" + std::string(64, 'a')).c_str(), &steps, &why) && steps.size() == 1 && steps[0].text.size() == 64, "64 letters are taken");
+	Refused("press:", "1 to 64", "press: with no words");
+	Refused("tick:", "1 to 64", "tick: with no words");
+	Refused(std::string("field:" + std::string(65, 'a')).c_str(), "1 to 64", "field: with 65 letters");
+	Refused("press:a>b", "which '>' is not", "press: with a > (a window's part is one part, not a menu's path)");
+	Refused("untick:a!", "which '!' is not", "untick: with a letter a label can't be written with");
+	Refused("press:a=b", "which '=' is not", "press: with an equals sign");
+	Refused("up,field:a*2", "step 2", "the step is named when the refusal is a window part's");
+	Refused("pres:ok", "a click is", "a verb that is almost press: is not one");
 
 	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
 	Refused("", "1 to 4096", "an empty script");

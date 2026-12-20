@@ -1,0 +1,216 @@
+# Strategy Data's tour: the MVP trial, the main tasks of the screen once each, on Genshd1 (the colony). Written 2026-12-20 for AVP_OpenInteng.
+# Not a finished tour: the steps run with no expect words yet (RAN, not proven); a record run gives the words, then each task's edge cases follow.
+# Every part starts with an orbit stop of the camera rule of 2026-12-20 ("45 degreees of an axis (best view) and 45 degrees up, like n orbit camera"):
+# 225 round, 45 up, at the distance that holds the subject's box whole (the orbit's own). The subjects are ones a map maker knows: a chair and the platform lift (placed objects), the shed entrance (a room, a module). A room is seen from inside: the colony is dense, from outside it is hidden by other buildings (probed at 4, 12, 25 and 40 m).
+# A part must start by looking at the header's subject (chair01), so the lift and room parts look at the chair first and go on to their subject in the same step. Parts are separate runs of the editor, each from the level again. Tasks are numbered as in AvP-docs/tools/vasquez/strategy-data-tasks-20261220.md.
+# Where the bar changes: the first page has Mode, Find Object, Find Errors, Misc, Level, AvPx Sky Map; the module flags page (Mode > Module flags) has Mode (one row: Exit),
+# Help, Rain (AvPx), AvPx Sky Map and the pop-up's Add / Remove / View Flag; Stability flags has its own page, and ends on Return. Not here yet: Play the sky (Genshd1 has no star
+# system the game reads: it says so; needs a level with a sky, which a part cannot choose yet), the other kinds' forms, a virtual object moved with its gizmo.
+
+screen Strategy Data
+level Genshd1.RIF
+subject chair01
+wiki Strategy Data
+
+part Tasks 1, 2, 3, 5, 6: find an object, give it a strategy, edit it, copy it, take it away
+step A chair, a placed object, seen from orbit
+do orbit:chair01:45:360:0:225
+picture
+step Find Object lists the level's objects by name
+do menu:Find_Object>Find_Object
+settle 10
+expect window Select Object
+step The name picked: the chair is selected (Find Object takes the camera to it)
+do press:chair01
+settle 8
+step The chair seen from orbit again, selected: red, with its gizmo
+do orbit:chair01:45:360:0:225
+picture
+step Assign Strategy: an object that has one is asked first
+do rclick:640:360,wait:5,popup:Assign_Strategy
+settle 8
+step Yes: replace it, and the kinds a placed object may take are listed
+do press:Yes
+settle 8
+picture
+step A Multi Switch: its Edit view opens at once
+do press:Multi_Switch
+settle 8
+picture
+step The Edit view closed (Escape)
+do escape
+step Edit Strategy opens the same form again
+do rclick:640:360,wait:5,popup:Edit_Strategy
+settle 8
+step The form closed again
+do escape
+step Copy Strategy: the chair is the source, the desk is clicked as the target
+do rclick:640:360,wait:5,popup:Copy_Strategy,wait:6,click:200:300
+settle 6
+picture
+step Copy ended (Return): the desk already has a strategy, so Copy asks to replace it (Yes All, Yes, No, No All)
+do enter
+settle 6
+picture
+step Yes: the desk gets the chair's strategy
+do press:Yes
+settle 6
+picture
+step Delete Strategy asks to be sure
+do rclick:640:360,wait:5,popup:Delete_Strategy
+settle 8
+step Yes: the strategy is gone
+do press:Yes
+settle 8
+picture
+
+part Tasks 2, 3: a platform lift (a placed object) takes a strategy of its own kind, and a room (a module) a Door
+step The platform lift, seen from orbit
+do orbit:chair01:45:360:0:225,orbit:SHDLFT:45:360:0:225
+picture
+step A click picks the platform lift
+do click:640:360
+settle 6
+picture
+step Assign Strategy: a placed object has one already, so it asks first
+do rclick:640:360,wait:5,popup:Assign_Strategy
+settle 8
+step Yes: replace it, and the kinds a placed object may take are listed
+do press:Yes
+settle 8
+expect window Select Strategy
+step A Platform Lift: its Edit view opens at once
+do press:Platform_Lift
+settle 8
+picture
+step The Edit view closed (Escape)
+do escape
+step The shed's entrance (a room, a module), seen from orbit
+do orbit:module_shedent03:45:360:0:225
+step A click picks the room
+do click:640:360
+settle 6
+step Assign Strategy: the kinds a room may take
+do rclick:640:360,wait:5,popup:Assign_Strategy
+settle 8
+expect window Select Strategy
+step A Door: its Edit view opens at once
+do press:Door
+settle 8
+picture
+
+part Task 7: a virtual object, made and named
+step A chair, seen from orbit
+do orbit:chair01:45:360:0:225
+step Find Object: the chair (a virtual object is made beside a selected object)
+do menu:Find_Object>Find_Object,wait:10,press:chair01
+settle 8
+step The chair seen from orbit again
+do orbit:chair01:45:360:0:225
+step Create Virtual Object: Front puts it ahead of the view
+do rclick:640:360,wait:5,popup:Create_Virtual_Object>Front
+settle 8
+step Its name
+do type:vo1
+settle 4
+step Ok
+do press:Ok
+settle 8
+picture
+
+part Tasks 9, 10, 16, 8: flags on a room, rain, help, and Find Errors
+step The shed entrance, a room, seen from orbit
+do orbit:chair01:45:360:0:225,orbit:module_shedent03:45:360:0:225
+step Module flags: the flag page
+do menu:Mode>Module_flags
+settle 8
+step A click picks the room
+do click:640:360
+settle 4
+step Add Flag, Airduct
+do rclick:640:360,wait:5,popup:Add_Flag>Airduct
+settle 6
+step View Flag, Airduct
+do rclick:640:360,wait:5,popup:View_Flag>Airduct
+settle 8
+picture
+step Stop Flag View
+do rclick:640:360,wait:5,popup:View_Flag>Stop_Flag_View
+settle 6
+step Remove Flag, Airduct
+do rclick:640:360,wait:5,popup:Remove_Flag>Airduct
+settle 6
+step Rain (AvPx): every room
+do menu:Rain_(AvPx)>Every_room...
+settle 8
+step Closed (Escape)
+do escape
+step Rain (AvPx): the wind on every rain room
+do menu:Rain_(AvPx)>Wind_on_every_rain_room...
+settle 8
+step Closed (Escape)
+do escape
+step Help
+do menu:Help>Help
+settle 8
+step Closed (a click: Escape does not close the full-screen help)
+do click:640:360
+settle 6
+step Back to the first page (Mode > Exit)
+do menu:Mode>Exit
+settle 8
+step Find Errors
+do menu:Find_Errors>Find_Errors
+settle 10
+picture
+
+part Tasks 12, 13: the level's own settings, and how it is lit
+step A chair, seen from orbit
+do orbit:chair01:45:360:0:225
+step AvP Environment Settings
+do menu:Level>AvP_Environment_Settings...
+settle 8
+step Closed (Escape)
+do escape
+step AvP Generator Properties
+do menu:Level>AvP_Generator_Properties...
+settle 8
+step Closed (Escape)
+do escape
+step Lighting: AvPx, all lit
+do menu:Level>Lighting:_AvPx^_all_lit
+settle 8
+picture
+step Lighting: AvPx, marks unlit
+do menu:Level>Lighting:_AvPx^_marks_unlit
+settle 8
+picture
+step Lighting: as before (unlit)
+do menu:Level>Lighting:_as_before_(unlit)
+settle 8
+picture
+
+part Tasks 4, 11, 15: a fan's wind, stability, save
+step The shed entrance, a room, seen from orbit
+do orbit:chair01:45:360:0:225,orbit:module_shedent03:45:360:0:225
+step Reset fan wind speed
+do menu:Misc>Reset_fan_wind_speed
+settle 8
+step Answered no (Escape)
+do escape
+step A click picks the room
+do click:640:360
+settle 4
+step Stability flags
+do menu:Mode>Stability_flags
+settle 8
+picture
+step Left again (Return): it asks to keep the changes
+do enter
+settle 6
+step No: nothing kept
+do press:No
+settle 6
+step Save (the pop-up's)
+do rclick:640:360,wait:5,popup:Save
+settle 8

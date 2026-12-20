@@ -255,4 +255,31 @@ namespace host
 		                           // or a Backspace
 		void FocusOn(size_t index);   // a form's focus to that part, its words taken whole when it is an edit that takes them
 	};
+
+	// A PART OF THE OPEN WINDOW FOUND BY ITS WORDS (added 2026-12-20 for -keys' press:, tick:, untick: and field:, key_script.h): a script names what it
+	// clicks, so a window that moves or grows doesn't send the click elsewhere, and a reader of the script knows what was clicked.
+	//   Button: a button or a tab's head, by its words (a message's, a question's and a text window's buttons too);
+	//   Check:  a tick box, by its own words, or else by the label BESIDE it (a form draws a box alone and its words as a label to its right);
+	//   Field:  a box that takes letters (an edit, or the letters part of a drop-down list that takes them), by the label on its ROW (a text window's
+	//           field by its own label).
+	// The words are matched in any case, the & mark taken out and the spaces run together: a part whose words are exactly these wins; when none is, the
+	// one part whose words START with them, up to the end of a word. A part not shown is never found.
+	enum class DialogPartKind
+	{
+		Button,
+		Check,
+		Field,
+	};
+
+	struct DialogFoundPart
+	{
+		DialogRect box;        // the part's box, in the screen's pixels (as a press takes them)
+		std::string words;     // its words as shown (a tick box's or a field's: its label's)
+		bool checked = false;  // a tick box: ticked
+		bool enabled = true;   // off parts are found too: a click on one does what a real one does (the window may say why it is off)
+	};
+
+	// The part of that kind in the open window with those words (already in lower case, as -keys keeps them). False, with *why saying which parts of that
+	// kind the window has, when no window is open, none has the words, or two have them equally
+	bool DialogBox_FindPart(InDialog const &box, DialogPartKind kind, std::string const &words, DialogFoundPart *found, std::string *why);
 }

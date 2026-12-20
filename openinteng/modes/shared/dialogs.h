@@ -96,4 +96,13 @@ namespace host
 	// An open form's label (the part's place in the form's widgets) given other words: false when no form is open, or that part is not a label. For a window that
 	// keeps time (sky_clock_window.h), once a frame
 	bool Dialogs_SetFormLabel(size_t index, std::string const &words);
+
+	// -keys' press:, tick:, untick: and field: (key_script.h): the open window's part of that kind with those words (dialog_box.h DialogBox_FindPart), its box
+	// in the screen's pixels as Dialogs_Press takes them. False with *why when no window of ours is open, when a LIST window is (its rows are picked by their
+	// words in other ways, not as parts), or when the words name no part or two. Added 2026-12-20 for the AvP port
+	bool Dialogs_FindPart(DialogPartKind kind, std::string const &words, DialogFoundPart *found, std::string *why);
+
+	// The open window's name for the log (a -keys shot names the window it shows): a form's or a list's title, a message's or a question's words, on one line
+	// and cut to 120 letters; "" when no window of ours is open. Added 2026-12-20 for the AvP port
+	std::string Dialogs_OpenName();
 }

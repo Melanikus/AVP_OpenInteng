@@ -835,6 +835,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 static bool keyMenuStopped = false;   // this step found nothing to press: the rest of its frames press nothing
 static int keyMenuRow = -1;           // the bar row (physical) and the title in it that the step opened
 static int keyMenuTitle = -1;
+static bool keyMenuDirect = false;    // the title's menu has ONE row: pressing the title runs it, no drop-down opens (Strategy Data's Find Object, Find Errors, Help, and Mode > Exit on the flag page)
 
 // A menu's or an item's words as a script names them: lower case, the & mark and any shortcut text after a tab taken out
 static std::string KeyScriptMenuWords(char const *shown)
@@ -944,6 +945,7 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 				{
 					keyMenuRow = (int)row;
 					keyMenuTitle = (int)m;
+					keyMenuDirect = barRows.menus[row][m].count == 1;
 					break;
 				}
 			}
@@ -953,6 +955,18 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 		{
 			KeyScriptMenuStop("no menu titled \"" + parts[0] + "\" on the bar; the titles are: " + titles);
 			return;
+		}
+
+		// a title that is its own row: its press runs it, so the row asked for is checked BEFORE the press, never after
+		if (keyMenuDirect && parts.size() == 2)
+		{
+			ui::Menu const &only = barRows.menus[keyMenuRow][keyMenuTitle];
+
+			if (KeyScriptMenuWords(only.items[0].name) != parts[1])
+			{
+				KeyScriptMenuStop("no item \"" + parts[1] + "\" in \"" + parts[0] + "\"; its one row is: " + std::string(only.items[0].name) + " (nothing pressed)");
+				return;
+			}
 		}
 
 		// the pointer to the top edge, over the title: the bar shows while it is there (the title's own row too: the pointer stays inside the bars' height)
@@ -978,6 +992,18 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	{
 		ui::Box const title = bar.TitleBox((size_t)keyMenuTitle);
 		char const *const verbWord = step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu";
+
+		// a title that is its own row, only pointed at (menulit:): the pointer goes on the title and nothing is pressed
+		if (keyMenuDirect && step.kind == host::KeyStepKind::MenuLit && parts.size() == 2)
+		{
+			int pointX = 0, pointY = 0;
+
+			KeyScriptPanelsToWindow(title.x + title.width / 2, title.y + title.height / 2, &pointX, &pointY);
+			KeyScriptMouse(kMsgMouseMove, 0, pointX, pointY);
+			printf("AVP_OpenInteng: keys: menulit %s: pointer on the title \"%s\", which is the row itself\n", step.text.c_str(), parts[0].c_str());
+			fflush(stdout);
+			return;
+		}
 
 		// the title's menu is open already (a menulit: left it open with its row lit): a press on the title would close it, so a menu: step after it goes on from the open menu
 		if (bar.IsOpen() && bar.OpenMenu() == keyMenuTitle)
@@ -1005,6 +1031,24 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	}
 
 	std::string const &want = parts[(size_t)frame - 1];
+
+	// A TITLE THAT IS ITS OWN ROW (one row, no drop-down): its press already ran it, or menulit's pointer is on it: the row's words must be its own, and there is nothing more to press
+	if (keyMenuDirect && parts.size() == 2 && !bar.IsOpen())
+	{
+		ui::Menu const &only = barRows.menus[keyMenuRow][keyMenuTitle];
+
+		if (only.count != 1 || KeyScriptMenuWords(only.items[0].name) != want)
+		{
+			KeyScriptMenuStop("no item \"" + want + "\" in \"" + parts[0] + "\"; its one row is: " + std::string(only.count ? only.items[0].name : "?"));
+			return;
+		}
+
+		printf("AVP_OpenInteng: keys: %s %s: the title is the row \"%s\": %s\n", step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu", step.text.c_str(), want.c_str(),
+			step.kind == host::KeyStepKind::MenuLit ? "only pointed at" : "its press ran it");
+		fflush(stdout);
+		return;
+	}
+
 	// menulit:'s last part is only pointed at (the row is lit for the next shot), and the row must be the only one with those words; every other part is clicked as menu: does
 	bool const lit = step.kind == host::KeyStepKind::MenuLit && (size_t)frame == parts.size();
 	char const *const verb = step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu";
@@ -1127,6 +1171,148 @@ static void PlayTheCamera(host::KeyStep const &step, size_t number)
 // One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
 // key's), and a step that has had its frames moves on to the next. A shot asks for the next frame drawn and takes this frame for itself:
 // nothing else is pressed in it, so the next frame (the one saved) shows what the steps before the shot did, and none of what comes after.
+// A pixel of the editor's window as a place of the panels' own pixels (a press's place, as InThePanels gives it): KeyScriptPanelsToWindow backwards
+static void KeyScriptWindowToPanels(int windowX, int windowY, int32_t *ownX, int32_t *ownY)
+{
+	int64_t x = windowX;
+	int64_t y = windowY;
+	RECT inside = {};
+	int32_t panelsWidth = 0, panelsHeight = 0;
+
+	if (ViewSurface_PanelsSize(&panelsWidth, &panelsHeight) && panelsWidth > 0 && panelsHeight > 0 && EditorWindow_Inside(editorWindow, &inside) && inside.right > inside.left &&
+		inside.bottom > inside.top)
+	{
+		x = x * panelsWidth / (inside.right - inside.left);
+		y = y * panelsHeight / (inside.bottom - inside.top);
+	}
+
+	*ownX = host::TextScale_ToOwn((int32_t)x);
+	*ownY = host::TextScale_ToOwn((int32_t)y);
+}
+
+// A click:, rclick: or dclick: whose pixel lands in a window of ours is said (before the click is handled), so a tour can warn that the step clicks by pixel
+// what press:, tick:, untick: or field: would name: a pixel misses when the window moves or grows, and a reader can't tell what it clicked
+static void KeyScriptClickInWindow(host::KeyStep const &step)
+{
+	int32_t x = 0, y = 0;
+
+	KeyScriptWindowToPanels(step.x1, step.y1, &x, &y);
+
+	if (host::Dialogs_InWindow(x, y))
+	{
+		printf("AVP_OpenInteng: keys: step %zu's click at %d,%d is inside the window \"%s\": press:, tick:, untick: or field: would name what it clicks\n", keyStepAt + 1, step.x1,
+			step.y1, host::Dialogs_OpenName().c_str());
+		fflush(stdout);
+	}
+}
+
+// press:, tick:, untick: and field: (key_script.h): the open window's part found BY ITS WORDS (dialogs.h Dialogs_FindPart), then one left click at its middle
+// through the same path a real click takes (KeyScriptPressAt: the pointer put there, the button down and up, as the window's own messages). The log says what
+// was hit and where, or why nothing was clicked. tick: on a box that is ticked already (untick: on one that isn't) leaves it as it is and says so
+// A LIST window's row picked by its words (press: on a list, as the scenarios' click-choice does): the rows of the page shown are the state's cells, "words@x,y,width,height" separated
+// by |. An exact match of the words wins, else the start of the words at a word boundary; no row, or two rows with them, picks nothing and says which. false when no list is open
+static bool PressAListRow(std::string const &want)
+{
+	std::string const cells = host::Dialogs_State().cells;
+	std::string const window = host::Dialogs_OpenName();
+
+	if (cells.empty())
+	{
+		return false;
+	}
+
+	std::vector<std::string> exact, starts;
+	std::string boxes[2];
+	size_t at = 0;
+
+	while (at <= cells.size())
+	{
+		size_t const end = cells.find('|', at) == std::string::npos ? cells.size() : cells.find('|', at);
+		std::string const cell = cells.substr(at, end - at);
+		size_t const mark = cell.rfind('@');
+
+		at = end + 1;
+
+		if (mark == std::string::npos)
+		{
+			continue;
+		}
+
+		std::string const words = KeyScriptMenuWords(cell.substr(0, mark).c_str());
+
+		if (words == want)
+		{
+			exact.push_back(cell);
+		}
+		else if (words.compare(0, want.size(), want) == 0 && words.size() > want.size() && words[want.size()] == ' ')
+		{
+			starts.push_back(cell);
+		}
+	}
+
+	std::vector<std::string> const &found = exact.empty() ? starts : exact;
+
+	if (found.size() != 1)
+	{
+		printf("AVP_OpenInteng: keys: press %s: %s in the list \"%s\": nothing clicked\n", want.c_str(), found.empty() ? "no row has those words" : (std::to_string(found.size()) + " rows have those words").c_str(), window.c_str());
+		fflush(stdout);
+		return true;
+	}
+
+	int x = 0, y = 0, w = 0, h = 0;
+	size_t const mark = found[0].rfind('@');
+
+	if (sscanf(found[0].c_str() + mark + 1, "%d,%d,%d,%d", &x, &y, &w, &h) != 4)
+	{
+		printf("AVP_OpenInteng: keys: press %s: the list's row has no place: nothing clicked\n", want.c_str());
+		fflush(stdout);
+		return true;
+	}
+
+	bool const sent = KeyScriptPressAt(x + w / 2, y + h / 2);
+
+	printf("AVP_OpenInteng: keys: press %s: %s the row \"%s\" at %d,%d in the list \"%s\"\n", want.c_str(), sent ? "picked" : "nothing picked, its middle is outside the editor's window:",
+		found[0].substr(0, mark).c_str(), x + w / 2, y + h / 2, window.c_str());
+	fflush(stdout);
+	return true;
+}
+
+static void PlayTheWidget(host::KeyStep const &step)
+{
+	if (step.kind == host::KeyStepKind::Press && PressAListRow(step.text))
+	{
+		return;
+	}
+
+	bool const tick = step.kind == host::KeyStepKind::Tick;
+	bool const untick = step.kind == host::KeyStepKind::Untick;
+	char const *const verb = step.kind == host::KeyStepKind::Press ? "press" : tick ? "tick" : untick ? "untick" : "field";
+	host::DialogPartKind const kind = step.kind == host::KeyStepKind::Press ? host::DialogPartKind::Button : (tick || untick) ? host::DialogPartKind::Check : host::DialogPartKind::Field;
+	std::string const window = host::Dialogs_OpenName();
+	host::DialogFoundPart part;
+	std::string why;
+
+	if (!host::Dialogs_FindPart(kind, step.text, &part, &why))
+	{
+		printf("AVP_OpenInteng: keys: %s %s: %s: nothing clicked\n", verb, step.text.c_str(), why.c_str());
+	}
+	else if ((tick && part.checked) || (untick && !part.checked))
+	{
+		printf("AVP_OpenInteng: keys: %s %s: \"%s\" is %s already: left as it is\n", verb, step.text.c_str(), part.words.c_str(), tick ? "ticked" : "not ticked");
+	}
+	else
+	{
+		int32_t const x = part.box.x + part.box.width / 2;
+		int32_t const y = part.box.y + part.box.height / 2;
+		bool const sent = KeyScriptPressAt(x, y);
+
+		printf("AVP_OpenInteng: keys: %s %s: %s \"%s\" at %d,%d in \"%s\"%s\n", verb, step.text.c_str(), sent ? "clicked" : "nothing clicked, its middle is outside the editor's window:",
+			part.words.c_str(), (int)x, (int)y, window.c_str(), part.enabled ? "" : " (it is off: a click on it does what a real one does, and the window may say why)");
+	}
+
+	fflush(stdout);
+}
+
 static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 {
 	// a camera: step played last frame is put now, before this frame is drawn (PlayTheCamera says why)
@@ -1195,6 +1381,7 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 			case host::KeyStepKind::Click:
 			case host::KeyStepKind::RightClick:
 			case host::KeyStepKind::DoubleClick:
+				KeyScriptClickInWindow(step);
 				KeyScriptClick(step);
 				break;
 			case host::KeyStepKind::Drag:
@@ -1255,6 +1442,12 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 				break;
 			case host::KeyStepKind::Camera:
 				keyCameraPending = keyStepAt + 1;   // put at the start of the next frame's script
+				break;
+			case host::KeyStepKind::Press:
+			case host::KeyStepKind::Tick:
+			case host::KeyStepKind::Untick:
+			case host::KeyStepKind::Field:
+				PlayTheWidget(step);
 				break;
 			default:   // Wait: nothing pressed
 				break;
@@ -21290,6 +21483,11 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		if (keyShot)
 		{
 			printf("AVP_OpenInteng: keys: shot-%02d.png %s at frame %ld; status: %s\n", keyShot, keyShotPathMade && drawn ? "saved" : "NOT SAVED (the run's last picture or a harness picture had the frame, or it wasn't drawn)", frames, StatusLineOneLine().c_str());
+
+			// the window of ours the shot shows, on a line of its own so the shot's line stays as its readers know it (a tour checks "expect window" by it)
+			std::string const window = host::Dialogs_OpenName();
+
+			printf("AVP_OpenInteng: keys: shot-%02d.png: window %s\n", keyShot, window.empty() ? "none" : ("\"" + window + "\"").c_str());
 			fflush(stdout);
 		}
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)

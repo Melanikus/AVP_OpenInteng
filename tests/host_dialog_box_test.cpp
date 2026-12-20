@@ -370,6 +370,77 @@ int main()
 		Check(box.Press(q.x + 5, q.y + 5, &answer) && answer == 11, "a press on the button beside it answers the button's number");
 	}
 
+	// A PART OF THE OPEN WINDOW BY ITS WORDS (DialogBox_FindPart, for -keys' press:, tick:, untick: and field:): a form laid out as Shape Mode's slicer is,
+	// labels from the window's edge to the field, tick boxes drawn alone with their words as a label beside them
+	{
+		host::InDialog box;
+		host::DialogFormSpec spec;
+		auto label = [](std::string const &text, int32_t x, int32_t y, int32_t w) { host::DialogWidget l; l.type = host::DialogWidgetType::Label; l.text = text; l.box = { x, y, w, 18 }; return l; };
+		auto edit = [](std::string const &text, int32_t y) { host::DialogWidget e; e.type = host::DialogWidgetType::Edit; e.text = text; e.box = { 372, y - 2, 96, 20 }; return e; };
+		auto tick = [](bool on, int32_t x, int32_t y) { host::DialogWidget c; c.type = host::DialogWidgetType::Check; c.checked = on; c.box = { x, y, 12, 12 }; return c; };
+		auto button = [](std::string const &text, int32_t x) { host::DialogWidget b; b.type = host::DialogWidgetType::Button; b.text = text; b.answer = 10; b.box = { x, 392, 90, 22 }; return b; };
+
+		spec.title = "Shape Mode: slice the shape";
+		spec.width = 480;
+		spec.height = 432;
+		spec.widgets = { label("Pieces (2 to 100):", 12, 62, 456), edit("16", 62), label("Seed, chooses the planes (0 to 4294967295):", 12, 92, 456), edit("1", 92),
+			tick(false, 12, 186), label("Close each cut with caps", 30, 183, 438), tick(true, 30, 206), label("Close an open shape's cuts too (fill each cut's outline)", 48, 203, 420),
+			button("Slice", 12), button("Another seed", 112), button("&Close", 378), tick(false, 12, 236), label("The solid is the hull (for rocks)", 30, 233, 438) };
+		spec.widgets[10].answer = 1;
+		box.OpenForm(spec, screen, width);
+
+		host::DialogFoundPart part;
+		std::string why;
+		std::vector<host::DialogWidget> const &w = box.Widgets();
+
+		// (each call made before its Check, so the words a check prints are the call's own: a function's arguments are worked out in no set order)
+		bool found = host::DialogBox_FindPart(box, host::DialogPartKind::Field, "pieces", &part, &why);
+
+		Check(found && Is(part.box, w[1].box.x, w[1].box.y, 96, 20) && part.words == "Pieces (2 to 100):", "field: \"pieces\" is the box on the row whose label starts with Pieces");
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Field, "seed", &part, &why) && Is(part.box, w[3].box.x, w[3].box.y, 96, 20), "field: \"seed\" is the second box");
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Check, "close an open shape's cuts too", &part, &why) && Is(part.box, w[6].box.x, w[6].box.y, 12, 12) && part.checked,
+			"tick: finds the box by the label beside it, and says it is ticked");
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Check, "close each cut with caps", &part, &why) && Is(part.box, w[4].box.x, w[4].box.y, 12, 12) && !part.checked,
+			"the other box by its own label, not ticked");
+		found = host::DialogBox_FindPart(box, host::DialogPartKind::Check, "close", &part, &why);
+		Check(!found && why.find("2 tick boxes have the words \"close\"") != std::string::npos && why.find("\"close each cut with caps\"") != std::string::npos &&
+			why.find("\"close an open shape's cuts too") != std::string::npos && why.find("hull") == std::string::npos,
+			"two boxes whose words start with \"close\": refused, the two named and not the third box (" + why + ")");
+		found = host::DialogBox_FindPart(box, host::DialogPartKind::Check, "open", &part, &why);
+		Check(!found && why.find("none of the window's tick boxes") != std::string::npos && why.find("hull") != std::string::npos,
+			"no box has the words: every box of the window named (" + why + ")");
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Button, "close", &part, &why) && Is(part.box, w[10].box.x, w[10].box.y, 90, 22),
+			"press: \"close\" is the Close button (its & mark taken out), not a box whose label starts with Close");
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Button, "slice", &part, &why) && Is(part.box, w[8].box.x, w[8].box.y, 90, 22), "press: \"slice\" is Slice, not Another seed");
+		found = host::DialogBox_FindPart(box, host::DialogPartKind::Button, "sli", &part, &why);
+		Check(!found && why.find("none of the window's buttons") != std::string::npos && why.find("\"another seed\"") != std::string::npos,
+			"a word's start that stops inside a word finds nothing, and the window's buttons are named (" + why + ")");
+		Check(!host::DialogBox_FindPart(box, host::DialogPartKind::Button, "pieces", &part, &why), "press: never takes a label");
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Button, "another", &part, &why) && Is(part.box, w[9].box.x, w[9].box.y, 90, 22), "a button by its first word");
+		box.Close();
+		Check(!host::DialogBox_FindPart(box, host::DialogPartKind::Button, "close", &part, &why) && why == "no window of ours is open", "no window open: refused, said");
+	}
+
+	// a question's buttons and a text window's fields (labels to their right, as inteng's text window puts them)
+	{
+		host::InDialog box;
+		host::DialogFoundPart part;
+		std::string why;
+
+		box.OpenConfirm("Delete it?", screen, width);
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Button, "yes", &part, &why) && Is(part.box, box.Buttons()[0].box.x, box.Buttons()[0].box.y, box.Buttons()[0].box.width,
+			box.Buttons()[0].box.height), "press: \"yes\" is a question's Yes");
+		Check(!host::DialogBox_FindPart(box, host::DialogPartKind::Check, "yes", &part, &why) && why == "the window has no tick boxes", "a question has no tick boxes: said");
+
+		host::DialogField a, b;
+
+		a.label = "Width";
+		b.label = "Height";
+		box.OpenText("Size", { a, b }, screen, width);
+		Check(host::DialogBox_FindPart(box, host::DialogPartKind::Field, "height", &part, &why) && Is(part.box, box.Fields()[1].edit.x, box.Fields()[1].edit.y, box.Fields()[1].edit.width,
+			box.Fields()[1].edit.height), "field: \"height\" is the text window's second field");
+	}
+
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "ALL CHECKS PASSED");
 	return checksFailed ? 1 : 0;
 }

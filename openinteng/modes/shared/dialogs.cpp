@@ -878,6 +878,29 @@ namespace host
 		return box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
 	}
 
+	bool Dialogs_FindPart(DialogPartKind kind, std::string const &words, DialogFoundPart *found, std::string *why)
+	{
+		if (!box.IsOpen() && list.IsOpen())
+		{
+			*why = "the window open is a list (\"" + list.Title() + "\"): its rows are not buttons, tick boxes or fields";
+			return false;
+		}
+
+		return DialogBox_FindPart(box, kind, words, found, why);
+	}
+
+	std::string Dialogs_OpenName()
+	{
+		std::string name = box.IsOpen() ? (box.Kind() == DialogKind::Form ? box.Title() : box.Text()) : list.IsOpen() ? list.Title() : std::string();
+
+		for (char &c : name)
+		{
+			c = (c == '"' || c == '\n' || c == '\r' || c == '\t') ? ' ' : c;
+		}
+
+		return name.size() > 120 ? name.substr(0, 120) : name;
+	}
+
 	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out)
 	{
 		if (!out || !box.IsOpen() || box.Kind() != DialogKind::Form || index >= box.Widgets().size())

@@ -31,6 +31,7 @@
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "avpx_parents.h"      // Parents_ChildrenOf: the objects that follow a track object Play breaks
 #include "shape_slicer.h"     // model::PieceMeshFromShape, model::SliceShape
+#include "play_hold.h"        // the half second the object stands whole before Play breaks it
 #include "world_overlay.h"     // the cut lines
 #include "uv_model.h"         // model::PolygonUv
 
@@ -140,7 +141,8 @@ namespace host
 		host::ShapePiecesWayBack appliedBack;
 		bool appliedWasChanged = false;   // the level's "changed since save" mark before the last Apply or Remove, and the last save's count then: the way back must leave the mark as it was
 		unsigned appliedSavedAt = 0;
-		int playWait = 0;             // frames to wait after the trial's reload before the break starts: the view shows each object only after its first drawing
+		PlayHold playHold;            // Play shows the object whole for about half a second before the break (play_hold.h); it also waits for the view's first drawing of the object after a trial's reload
+		bool playAimed = false;       // the camera round the object in its room is set (playOrbit): from the start of the hold, never the origin
 
 		std::string EndTrial();       // below: the trial pieces out of the level and the view loaded as it was
 		std::string EditWords();      // below: the status line while the pieces are edited
@@ -748,7 +750,7 @@ namespace host
 			" showing=" + (held.showing == Held::Showing::OwnPieces ? "pieces" : held.showing == Held::Showing::NewPieces ? "newpieces" : "shape") + " users=" + std::to_string((unsigned long long)held.users) +
 			" edit=" + (held.editing ? "1" : "0") + " sel=" + std::to_string((long long)held.selectedPiece) + " edited=" + (held.editedByHand ? "1" : "0") + " drag=" + (dragging ? "1" : "0") + " hot=" + Gizmo_HandleName(hotHandle) + " gizmo=" + (gizmoPixels.empty() ? std::string("-") : gizmoPixels) + " rings=" + (ringPixels.empty() ? std::string("-") : ringPixels) +
 			" selplace=" + (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size() ? std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].place.x) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].place.y) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].place.z) : std::string("-")) +
-			" selpoint=" + (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size() && !held.result.pieces[(size_t)held.selectedPiece].mesh.points.empty() ? std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].x) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].y) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].z) : std::string("-")) + " play=" + (playing ? "on" : "off") + " playframes=" + std::to_string((long long)playFrames) + " playend=" + (playEnd.empty() ? std::string("-") : playEnd) + " stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
+			" selpoint=" + (held.selectedPiece >= 0 && (size_t)held.selectedPiece < held.result.pieces.size() && !held.result.pieces[(size_t)held.selectedPiece].mesh.points.empty() ? std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].x) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].y) + "," + std::to_string((long long)held.result.pieces[(size_t)held.selectedPiece].mesh.points[0].z) : std::string("-")) + " play=" + (playing ? "on" : "off") + " playhold=" + std::to_string((long long)(playing && !playHold.begun && playHold.left > 0.0 ? playHold.left * 1000.0 : 0.0)) + " playframes=" + std::to_string((long long)playFrames) + " playend=" + (playEnd.empty() ? std::string("-") : playEnd) + " stack=" + std::to_string((unsigned long long)held.places) + "/" + std::to_string((unsigned long long)held.mostAtPlace) + "/" + std::to_string((unsigned long long)held.different) + "/" + std::to_string((unsigned long long)held.setSize) + "x" + std::to_string((unsigned long long)held.setRepeats) + " lit=" + std::to_string((long long)held.lit) + " spread=" + (held.spread ? "1" : "0") + " atorigin=" + std::to_string((unsigned long long)held.atOrigin) + " miss=" + (held.piecesMissTheShape ? "1" : "0") + " piecefaces=" + std::to_string((unsigned long long)held.pieceFacesTextured) + "/" + std::to_string((unsigned long long)held.pieceFacesOfTexturedKind) + "/" + std::to_string((unsigned long long)held.pieceLists) + " flat=" + std::to_string((unsigned long long)held.flatFaces) + " outside=" + (held.outsideShape ? "1" : "0") + " lost=" + std::to_string((unsigned long long)held.lost.size()) + (held.lost.empty() ? std::string() : "(" + std::to_string((long long)held.lost.begin()->first) + ":" + held.lost.begin()->second + ")") + " names=" + std::to_string((unsigned long long)held.names.size()) + " pictures=" + std::to_string((unsigned long long)held.pictures.size()) + " textures=" + (held.textures ? "1" : "0") +
 			" meshok=" + (held.meshOk ? "1" : "0") + " sliced=" + std::to_string((unsigned long long)(held.sliced ? held.result.pieces.size() : 0)) + " cutlines=" + std::to_string((unsigned long long)held.cutLines.size()) +
 			" newtriangles=" + std::to_string((unsigned long long)held.newPieceTriangles.size()) + " openshell=" + (held.sliced && held.result.openShell ? "1" : "0");
 	}
@@ -1058,6 +1060,35 @@ namespace host
 			return words;
 		}
 
+		char const kPlayAboutToBreak[] = "Shape Mode: Play: the object stands whole in its room, about to break";
+
+		// The camera for Play: round the middle of the shape's box where the object stands in its room, at true size, the game's units. False when the view holds no block for the object yet
+		// (the view shows an object only after its first drawing). Set as the hold begins, so the person sees the object whole, never the room from its origin
+		bool AimPlayCamera()
+		{
+			int32_t world[3];
+
+			if (!LevelView_ObjectBlockAt(held.id, world))
+			{
+				return false;
+			}
+
+			double const scale = local_scale > 0.0 ? local_scale : 1.0;
+			double const reach = (held.radius * scale > 400.0 ? held.radius * scale : 400.0);   // in the game's units
+			// the camera looks at the middle of the shape's box where the object stands (its origin is often its foot), not turned with the object: near enough to frame it
+			double const centre[3] = { (double)world[0] + held.centre[0] * scale, (double)world[1] + held.centre[1] * scale, (double)world[2] + held.centre[2] * scale };
+
+			playOrbit = OrbitCameraState();
+			playOrbit.distance = 2.6 * reach;
+			playOrbit.around = 0.7;
+			playOrbit.up = 0.5;
+			playOrbit.nearest = 0.6 * reach;
+			playOrbit.farthest = 60.0 * reach;
+			OrbitCamera_Aim(&playOrbit, centre, false);
+			playAimed = true;
+			return true;
+		}
+
 		// The break itself: the game's own, on the object the screen took, with the camera round it. False, with why
 		bool BeginPlayNow(std::string *words)
 		{
@@ -1069,27 +1100,12 @@ namespace host
 				return false;
 			}
 
-			int32_t world[3];
-
-			if (!LevelView_ObjectBlockAt(held.id, world))
+			if (!playAimed && !AimPlayCamera())
 			{
 				LevelView_BreakStop();
 				*words = "the view holds no block for the object";
 				return false;
 			}
-
-		double const scale = local_scale > 0.0 ? local_scale : 1.0;
-		double const reach = (held.radius * scale > 400.0 ? held.radius * scale : 400.0);   // in the game's units
-		// the camera looks at the middle of the shape's box where the object stands (its origin is often its foot), not turned with the object: near enough to frame it
-		double const centre[3] = { (double)world[0] + held.centre[0] * scale, (double)world[1] + held.centre[1] * scale, (double)world[2] + held.centre[2] * scale };
-
-		playOrbit = OrbitCameraState();
-		playOrbit.distance = 2.6 * reach;
-		playOrbit.around = 0.7;
-		playOrbit.up = 0.5;
-		playOrbit.nearest = 0.6 * reach;
-		playOrbit.farthest = 60.0 * reach;
-		OrbitCamera_Aim(&playOrbit, centre, false);
 
 			playing = true;
 			playFrames = 0;
@@ -1991,6 +2007,8 @@ namespace host
 			std::string tw;
 
 			LevelMark_Keep(&trialWasChanged, &trialSavedAt);
+			playAimed = false;
+			AimPlayCamera();   // before the reload: the object's place is known now, and the camera is round it from the first frame
 
 			if (!open || !ShapePieces_Try(open, held.shape.number, held.result, &trialBack, &tw))
 			{
@@ -2001,22 +2019,27 @@ namespace host
 			LogString("Shape Mode: play: " + WhoWords() + ", a trial of the " + std::to_string((unsigned long long)held.result.pieces.size()) + " cut pieces (in the level for a look, taken out again after)");
 			ShowTheWorkingBytesAgain();   // the game loads the level with the trial pieces
 			playing = true;
-			playWait = 4;
+			PlayHold_Start(&playHold);
 			playFrames = 0;
 			playEnd.clear();
 			return "Shape Mode: trial: the " + std::to_string((unsigned long long)held.result.pieces.size()) + " new pieces are in the level for a look, taken out again after; the game is loading them";
 		}
 
-		std::string said;
+		playAimed = false;
 
-		if (!BeginPlayNow(&said))
+		if (!AimPlayCamera())
 		{
-			playEnd = "not played: " + said;
-			return "Shape Mode: Play: " + said;
+			playEnd = "not played: the view holds no block for the object";
+			return "Shape Mode: Play: the view holds no block for the object";
 		}
 
+		// the object stands whole for about half a second (play_hold.h), then the break begins in ShapeMode_PlayFrame
 		LogString("Shape Mode: play: " + WhoWords() + ", the " + std::to_string((unsigned long long)held.pieces.size()) + " pieces the level holds");
-		return "Shape Mode: " + said;
+		playing = true;
+		PlayHold_Start(&playHold);
+		playFrames = 0;
+		playEnd.clear();
+		return kPlayAboutToBreak;
 	}
 
 	std::string ShapeMode_PlayFrame(double seconds)
@@ -2026,14 +2049,19 @@ namespace host
 			return std::string();
 		}
 
-		// after a trial's reload: a few frames for the view to show the object, then the break
-		if (playWait > 0)
+		// the object stands whole in its room for about half a second (play_hold.h), the camera round it from the first frame; after a trial's reload the hold also waits for the view's first drawing of the object
+		if (!playHold.begun)
 		{
-			playWait--;
+			int32_t where[3];
 
-			if (playWait > 0)
+			if (!playAimed)
 			{
-				return "Shape Mode: trial: loading the new pieces into the game...";
+				AimPlayCamera();
+			}
+
+			if (PlayHold_Step(&playHold, seconds, LevelView_ObjectBlockAt(held.id, where)) == PlayHoldStep::Hold)
+			{
+				return kPlayAboutToBreak;
 			}
 
 			std::string started;
@@ -2043,10 +2071,15 @@ namespace host
 				playing = false;
 				playEnd = "not played: " + started;
 
+				if (!trialHeld)
+				{
+					return "Shape Mode: Play: " + started;
+				}
+
 				return "Shape Mode: Play: " + started + EndTrial() + "; the trial pieces are out again and the level is loaded as it was";
 			}
 
-			return "Shape Mode: trial: " + started;
+			return "Shape Mode: " + (trialHeld ? "trial: " : std::string()) + started;
 		}
 
 		std::string words;
