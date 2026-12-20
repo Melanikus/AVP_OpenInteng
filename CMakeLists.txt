@@ -56,8 +56,8 @@ function(oi_prefix var prefix)
 endfunction()
 
 # The editor's own PNG and BMP decoders (image_decode.cpp): no operating system's call in them, so the Windows project, which decodes with Windows' own imaging, does not list them; the Linux
-# picture import (stand-ins/image_import.cpp) stands on them
-set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp)
+# picture import (stand-ins/image_import.cpp) stands on them. The video import's plain sums (video_import_plain.cpp) are in the Windows project's videomake_static library, and the Linux editor compiles them too
+set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp openinteng/modes/video/video_import_plain.cpp)
 set(OI_OWN ${OI_SOURCES_OWN} ${OI_OWN_EXTRA})
 # Game files the editor's Windows project does not name, that the game's Linux parts call (hudson_film_raw_posix.cpp asks hudson_video.cpp for its queue and its size rules)
 set(OI_GAME_EXTRA avpx/avpx/testing/hudson/hudson_video.cpp)

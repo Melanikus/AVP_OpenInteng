@@ -7,6 +7,7 @@ openinteng/engine/level/strategy_lookup.cpp
 openinteng/engine/level/level_chunks.cpp
 openinteng/engine/files/game_folder.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 openinteng/engine/model/message_numbers.cpp
 openinteng/engine/model/message_numbers_table.cpp

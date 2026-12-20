@@ -8,9 +8,8 @@
 //   - VideoImport_Probe, VideoImport_ReadBytes, VideoImport_Still: a video decoder (Media Foundation on Windows; FFmpeg's libraries, or GStreamer, on Linux), held to the same
 //     bounds (kVideoImportMostSeconds, the picture's size, the sound's rate) and the same refusals.
 //   - VideoImport_ContentType and VideoImport_EndingsWords: the one list of endings the decoder takes (video_import.cpp's kTakenEndings). With no decoder, no ending is taken.
-//   - VideoImport_SourceRect, VideoImport_FitWords, VideoImport_Words: plain sums and words (video_import.cpp), compiled as they are once the file's Windows parts are apart from them.
-//   - VideoImport_LevelGain, VideoImport_SoundTo8Gained, VideoImport_Loudness8: the same, plain sums on a clip's sound (Video mode's volume, video_make.cpp's VideoMake_Level).
-//     Only a loaded clip asks them, and no clip loads on Linux yet (the reads above refuse); here they change nothing: a gain of 1, no sound made, a loudness of 0.
+//   - The plain sums (VideoImport_SourceRect, VideoImport_FitWords, the letterbox, the ticks, VideoImport_LevelGain, VideoImport_SoundTo8Gained, VideoImport_Loudness8 and the rest) are in
+//     openinteng/modes/video/video_import_plain.cpp, which Windows and Linux both compile (moved word for word 2026-12-20): they are no longer here.
 #include <string>
 #include <vector>
 
@@ -50,21 +49,6 @@ char const *host::VideoImport_EndingsWords()
 wchar_t const *host::VideoImport_ContentType(std::wstring const &)
 {
 	return nullptr;
-}
-
-bool host::VideoImport_SourceRect(uint32_t, uint32_t, uint32_t, uint32_t, VideoImportFit, double rect[4])
-{
-	if (rect)
-	{
-		rect[0] = rect[1] = rect[2] = rect[3] = 0.0;
-	}
-
-	return false;
-}
-
-std::string host::VideoImport_FitWords(uint32_t, uint32_t, uint32_t, uint32_t, VideoImportFit)
-{
-	return kNotYet;
 }
 
 host::VideoImportResult host::VideoImport_ReadFile(std::wstring const &, std::vector<uint8_t> *bytes, std::string *why, uint64_t)
@@ -107,22 +91,4 @@ host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &, wc
 	}
 
 	return Refused(kVideo, VideoImportResult::NoMediaFoundation, kNotYet, why);
-}
-
-// THE SOUND'S SUMS (above): never asked on Linux yet, as no clip loads; they change nothing
-double host::VideoImport_LevelGain(int16_t const *, size_t, double)
-{
-	OI_NotOnLinuxYet(kVideo);
-	return 1.0;
-}
-
-void host::VideoImport_SoundTo8Gained(int16_t const *, size_t, double, std::vector<uint8_t> *)
-{
-	OI_NotOnLinuxYet(kVideo);
-}
-
-double host::VideoImport_Loudness8(std::vector<uint8_t> const &)
-{
-	OI_NotOnLinuxYet(kVideo);
-	return 0.0;
 }
