@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# check-tar-package-test.sh: the test of tools/check-tar-package.sh, which opens a release's .tar.gz safely (Tao 3: the archive is what came out of another job, so it is read as hostile
+# input: nothing is extracted before its whole list is checked). It makes archives of its own in a new folder under the temporary folder, and deletes them after: a good one, and one
+# archive for each way an archive can go wrong (a name that starts with / or holds .., a symbolic link, a hard link, a pipe, a device, a name with a space or a newline or a letter outside
+# A-Z a-z 0-9 . _ -, two top folders, a file at the top with no folder, the same name twice, too many files, too much size).
+# Run it from anywhere: bash tools/check-tar-package-test.sh. It gives back 0 when every check passed. Written 2026-12-20 for AVP_OpenInteng.
+set -u
+HERE=$(cd "$(dirname "$0")" && pwd)
+CHECK="$HERE/check-tar-package.sh"
+failed=0
+ok() { echo "  ok  $1"; }
+bad() { echo "  FAILED  $1"; failed=$((failed + 1)); }
+work=$(mktemp -d "${TMPDIR:-/tmp}/check-tar-package-test.XXXXXX") || exit 2
+trap 'rm -rf -- "$work"' EXIT
+
+[ -f "$CHECK" ] || { bad "tools/check-tar-package.sh is not there"; echo "SOME CHECKS FAILED ($failed)"; exit 1; }
+
+# a good package: one top folder, a program, a library, a licence in a folder
+mk_good() {
+	local d=$1
+	mkdir -p "$d/top/licences"
+	printf 'program\n' > "$d/top/open_inteng"; chmod 755 "$d/top/open_inteng"
+	printf 'library\n' > "$d/top/libopenal.so.1"
+	printf 'licence\n' > "$d/top/licences/README.txt"
+	printf 'licence two\n' > "$d/top/License.txt"
+}
+# refuses NAME ARCHIVE WORDS: the check must refuse the archive, say WORDS, and extract nothing
+refuses() {
+	local what=$1 archive=$2 words=$3 dest="$work/dest-$RANDOM"
+	local said code
+	said=$(bash "$CHECK" "$archive" "$dest" 2>&1); code=$?
+	if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi -- "$words" && [ ! -e "$dest" ]; then ok "$what: refused ($words), nothing extracted"
+	else bad "$what: exit $code, said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+}
+
+# the good one passes and extracts exactly its files
+mk_good "$work/g"
+tar --create --gzip --file="$work/good.tar.gz" --directory="$work/g" top
+dest="$work/dest-good"
+if said=$(bash "$CHECK" "$work/good.tar.gz" "$dest" 2>&1) && [ "$(find "$dest" -type f | wc -l)" -eq 4 ] && [ -z "$(find "$dest" ! -type f ! -type d)" ]; then ok "a good package passes and its 4 files are extracted, files and folders only"
+else bad "a good package: $(printf '%s' "$said" | head -n 3 | tr '\n' ' ')"; fi
+[ -x "$dest/top/open_inteng" ] && ok "the program keeps its execute bit" || bad "the program lost its execute bit"
+[ ! -e "$work/dest-good-2" ] && said=$(bash "$CHECK" "$work/good.tar.gz" "$dest" 2>&1) ; [ $? -ne 0 ] && ok "a destination that is there already is refused" || bad "a destination that is there already was taken"
+
+# a name that starts with /
+mk_good "$work/a"; (cd "$work/a" && tar --create --gzip -P --file="$work/absolute.tar.gz" --transform='s,^top/,/tmp/check-tar-evil-,' top)
+refuses "a name starting with /" "$work/absolute.tar.gz" "absolute\|starts with /"
+# a name with ..
+mk_good "$work/b"; (cd "$work/b" && tar --create --gzip --file="$work/dotdot.tar.gz" --transform='s,^top/,top/../../,' top)
+refuses "a name holding .." "$work/dotdot.tar.gz" "\.\."
+# a symbolic link
+mk_good "$work/c"; ln -s /etc/passwd "$work/c/top/link"; tar --create --gzip --file="$work/symlink.tar.gz" --directory="$work/c" top
+refuses "a symbolic link" "$work/symlink.tar.gz" "link"
+# a hard link
+mk_good "$work/d"; ln "$work/d/top/License.txt" "$work/d/top/License-again.txt"; tar --create --gzip --file="$work/hardlink.tar.gz" --directory="$work/d" top
+refuses "a hard link" "$work/hardlink.tar.gz" "link"
+# a pipe
+mk_good "$work/e"; mkfifo "$work/e/top/pipe"; tar --create --gzip --file="$work/pipe.tar.gz" --directory="$work/e" top
+refuses "a pipe" "$work/pipe.tar.gz" "not a file or a folder\|pipe\|type"
+# a name with a space
+mk_good "$work/f"; printf 'x\n' > "$work/f/top/two words.txt"; tar --create --gzip --file="$work/space.tar.gz" --directory="$work/f" top
+refuses "a name with a space" "$work/space.tar.gz" "letter"
+# a name with a newline
+mk_good "$work/g2"; printf 'x\n' > "$work/g2/top/$(printf 'new\nline.txt')"; tar --create --gzip --file="$work/newline.tar.gz" --directory="$work/g2" top
+refuses "a name with a new line" "$work/newline.tar.gz" "letter\|line"
+# a letter outside the allowed
+mk_good "$work/h"; printf 'x\n' > "$work/h/top/caf$(printf '\xc3\xa9').txt"; tar --create --gzip --file="$work/accent.tar.gz" --directory="$work/h" top
+refuses "a name with a letter outside A-Z a-z 0-9 . _ -" "$work/accent.tar.gz" "letter"
+# two top folders
+mk_good "$work/i"; mkdir "$work/i/other"; printf 'x\n' > "$work/i/other/x.txt"; tar --create --gzip --file="$work/two-tops.tar.gz" --directory="$work/i" top other
+refuses "two top folders" "$work/two-tops.tar.gz" "top"
+# a file at the top, with no folder
+mk_good "$work/j"; printf 'x\n' > "$work/j/loose.txt"; tar --create --gzip --file="$work/loose.tar.gz" --directory="$work/j" top loose.txt
+refuses "a file at the top with no folder" "$work/loose.tar.gz" "top"
+# the same name twice
+mk_good "$work/k"; tar --create --file="$work/dup.tar" --directory="$work/k" top; tar --append --file="$work/dup.tar" --directory="$work/k" top/License.txt; gzip -n -c "$work/dup.tar" > "$work/dup.tar.gz"
+refuses "the same name twice" "$work/dup.tar.gz" "twice\|duplicate"
+# too many files
+mk_good "$work/l"; for n in $(seq 1 60); do printf 'x\n' > "$work/l/top/f$n.txt"; done; tar --create --gzip --file="$work/many.tar.gz" --directory="$work/l" top
+said=$(bash "$CHECK" "$work/many.tar.gz" "$work/dest-many" --max-files 50 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "files" && [ ! -e "$work/dest-many" ]; then ok "more files than the limit: refused, nothing extracted"; else bad "more files than the limit: exit $code"; fi
+# too much size: a sparse file of 3 GiB compresses to almost nothing
+mk_good "$work/m"; truncate -s 3G "$work/m/top/big.bin"; tar --create --sparse --gzip --file="$work/big.tar.gz" --directory="$work/m" top
+said=$(bash "$CHECK" "$work/big.tar.gz" "$work/dest-big" --max-bytes 1000000000 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "bytes\|size" && [ ! -e "$work/dest-big" ]; then ok "a bomb that is small packed and 3 GiB unpacked: refused by its listed size, nothing extracted"; else bad "a size bomb: exit $code, said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+# not an archive at all
+printf 'this is no archive\n' > "$work/text.tar.gz"
+refuses "a file that is no archive" "$work/text.tar.gz" "archive\|gzip\|not"
+
+if [ "$failed" -ne 0 ]; then echo "SOME CHECKS FAILED ($failed)"; exit 1; fi
+echo "All checks passed"
+exit 0

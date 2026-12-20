@@ -7,7 +7,7 @@
 #   - Unit tests (1 of 4 .. 4 of 4): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
 #     needs the game's own levels or models can't run here (Rebellion's files never go on a public machine): it is listed by name and never
 #     counted as passed, and the team runs it where the game is installed.
-#   - Build the editor on Linux (32-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
+#   - Build the editor on Linux (64-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
 #     It takes the pinned sources and headers the first job fetched (the artifact), so it needs no network of its own but the distribution's package archive.
 #   - Snyk Code (SAST): this repository's own code. avpx/ is scanned in AvPx itself, and so are the libraries (its "Snyk on the vcpkg
 #     libraries"). The editor has no package list of its own, so there is nothing for Snyk Open Source here.
@@ -187,20 +187,20 @@ jobs:
           PART: ${{ matrix.part }}
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4
 
-  # THE EDITOR ON LINUX, 32-bit (the build the Windows editor's own word size matches: the game's level memory is the same blocks on both), from projects/linux's CMake as the team builds it: the pinned
+  # THE EDITOR ON LINUX, 64-bit only (the project's decision of 2026-12-20, "64-bit only": the Linux editor and its package are 64-bit; the 32-bit build, the Windows editor's own word size, stays a check a developer
+  # makes on a machine with gcc's multilib), from projects/linux's CMake as the team builds it: the pinned
   # sources and headers the Windows build job fetched (the artifact above), gcc 13 of the runner image, and the packages below. It builds the editor and the two tests CMake knows, checks WHAT
   # the program is (its word size, and that it asks for no shared library but the allowed ones), and runs the tests. It needs no game file, so it can run on a public machine.
   #
   # THE PACKAGES, by name and version (Ubuntu 24.04, "noble"). They are the DISTRIBUTION'S OWN SYSTEM LIBRARIES AND TOOLCHAIN PARTS, never code of ours:
-  #   libx11-dev (+ :i386)       the X11 client library's headers and link file, and its shared library libX11.so.6 comes with it
-  #   libgl-dev (+ :i386)        the OpenGL headers and link file (GLVND); libGL.so.1 is what the program asks for when it runs
-  #   libasound2-dev (+ :i386)   ALSA's headers: OpenAL Soft (built here, from the pinned source) loads ALSA when it runs, it is not linked
-  #   g++-multilib               gcc's 32-bit support (the 32-bit C library's headers and start files, libstdc++ and libgcc for 32 bits)
+  #   libx11-dev                 the X11 client library's headers and link file, and its shared library libX11.so.6 comes with it
+  #   libgl-dev                  the OpenGL headers and link file (GLVND); libGL.so.1 is what the program asks for when it runs
+  #   libasound2-dev             ALSA's headers: OpenAL Soft (built here, from the pinned source) loads ALSA when it runs, it is not linked
   # What is built from source and never installed: OpenAL Soft and fmt (the pinned archives, by avpx/cmake/openal_soft.cmake), ENet, ML-DSA and ML-KEM (the patched headers, compiled into the game's
   # own files). cmake, ninja and g++ are the runner image's (this job's log prints their versions). A security update that takes one of the versions below out of the distribution's archive stops this
   # job at the install step, in plain words; the pin is then moved by hand, after the update's notes are read (Tao 1: nothing newer is ever taken unseen).
   linux-editor:
-    name: Build the editor on Linux (32-bit) and run its tests
+    name: Build the editor on Linux (64-bit) and run its tests
     needs: build
     runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes what is built
     timeout-minutes: 90     # the runner has few cores: OpenAL Soft and the editor are about 700 files to compile
@@ -220,13 +220,11 @@ jobs:
       - name: Install the packages the build needs, each at its pinned version
         env:
           PACKAGES: >-
-            g++-multilib=4:13.2.0-7ubuntu1
-            libx11-dev=2:1.8.7-1ubuntu0.1 libx11-dev:i386=2:1.8.7-1ubuntu0.1
-            libgl-dev=1.7.0-1build1 libgl-dev:i386=1.7.0-1build1
-            libasound2-dev=1.2.11-1ubuntu0.6 libasound2-dev:i386=1.2.11-1ubuntu0.6
+            libx11-dev=2:1.8.7-1ubuntu0.1
+            libgl-dev=1.7.0-1build1
+            libasound2-dev=1.2.11-1ubuntu0.6
         run: |
           set -euo pipefail
-          sudo dpkg --add-architecture i386
           sudo apt-get update
           before="$RUNNER_TEMP/packages-before.txt"
           dpkg-query -W -f='${binary:Package} ${Version}\n' | sort > "$before"
@@ -237,22 +235,22 @@ jobs:
           ninja --version
           g++ --version | head -n 1
 
-      - name: Configure (32-bit)
+      - name: Configure (64-bit)
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DOI_32BIT=ON -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
+          cmake -S . -B build -G Ninja -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
 
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       - name: Build the editor and the tests
         run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test
 
-      # What the program is, said by what it is: a 32-bit ELF, and asking for no shared library but these. libopenal.so.1 is ours (built above from the pinned source, in the build folder);
+      # What the program is, said by what it is: a 64-bit ELF, and asking for no shared library but these. libopenal.so.1 is ours (built above from the pinned source, in the build folder);
       # libX11 and libGL are the system's; the rest is the C and C++ runtime. A new name here is a library we did not choose: the step fails and says which.
       - name: Say what was built, and what it asks for
         run: |
           set -euo pipefail
           readelf -h build/open_inteng | grep -E "Class|Machine"
-          readelf -h build/open_inteng | grep -q "Class: *ELF32"
+          readelf -h build/open_inteng | grep -q "Class: *ELF64"
           needed=$(readelf -d build/open_inteng | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | tr '\n' ' ')
           echo "open_inteng asks for: $needed"
           allowed="libGL.so.1 libX11.so.6 libc.so.6 libgcc_s.so.1 libm.so.6 libopenal.so.1 libstdc++.so.6 "
