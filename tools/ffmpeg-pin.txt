@@ -1,0 +1,7 @@
+# The FFmpeg release the Linux editor's Video mode is built with, and the only one the build takes. One line a word; # starts a note. Read by tools/build-ffmpeg.sh and nothing else.
+# SHA-256 and size as the plan of 2026-12-20 (section 1) records them; nobody has fetched this tarball on this branch, so the first real run is also the first time the pinned bytes meet a real download (a mismatch refuses, in words). Re-check by hand against ffmpeg.org's signature before the first yes.
+# Re-pin = a new version, the new hash and size, and the configure switches read against that tarball's own `configure --help`: one commit, never an edit of the hash alone.
+version 9.1
+url https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
+size 12557532
+sha256 1a4d394ae63d190a526cd052eb4415c156b5c5e2df37efab41a7de0b8fde2433
