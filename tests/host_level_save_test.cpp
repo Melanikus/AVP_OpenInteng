@@ -18,6 +18,9 @@
 // harness's list of placed objects. RED: host_level_save_test does not build on the base, whose level_save.h has none of these.
 
 #include <ctype.h>
+#if defined(OPEN_INTENG_LINUX)
+#include <sys/stat.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -240,10 +243,19 @@ static bool StockLevelIsUsable(char const *path, std::string *why)
 		return false;
 	}
 
-#if !defined(OPEN_INTENG_LINUX)
 	if ((kind & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
 	{
 		*why = "the level is a link";
+		return false;
+	}
+
+#if defined(OPEN_INTENG_LINUX)
+	// Linux's attributes call answers "normal" for a pipe or a device, so the kind is asked of the disk itself: only a plain file is a level to copy
+	struct stat plain = {};
+
+	if (lstat(name.c_str(), &plain) != 0 || !S_ISREG(plain.st_mode))
+	{
+		*why = "the level is not a plain file (a pipe, a device or another kind of file)";
 		return false;
 	}
 #endif
