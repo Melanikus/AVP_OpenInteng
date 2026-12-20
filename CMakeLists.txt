@@ -164,7 +164,8 @@ set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 # The tests of the Linux parts that open no window (added 2026-12-20): each is a program of its own, built with the editor, and
 # "ctest --test-dir <build folder>" runs them all. Each tests/linux/<name>.cpp below tests some of the calls in
 # openinteng/platform/linux/stand-ins/windows_calls.cpp, and is built with that file and the game's file layer it stands on:
-#   stand_ins_ini_test: the settings (.ini) calls; stand_ins_copy_test: CopyFileA.
+#   stand_ins_ini_test: the settings (.ini) calls; stand_ins_copy_test: CopyFileA; stand_ins_handle_test: the three calls that ask
+#   something of an open file (GetFileInformationByHandleEx, GetFinalPathNameByHandleW, SetFileInformationByHandle) leave its HANDLE open and whole.
 enable_testing()
 function(oi_stand_ins_test name)
 	add_executable(${name}
@@ -178,3 +179,4 @@ function(oi_stand_ins_test name)
 endfunction()
 oi_stand_ins_test(stand_ins_ini_test)
 oi_stand_ins_test(stand_ins_copy_test)
+oi_stand_ins_test(stand_ins_handle_test)
