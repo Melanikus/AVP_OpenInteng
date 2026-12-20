@@ -174,6 +174,17 @@ int main()
 
 		Check(hubHides, "the Hierarchy screen, the track being edited and the hub draw no status line, whoever said the words");
 		Check(otherDraws, "every other screen draws it, whoever said the words");
+
+		// MODULE LINKING DRAWS IT (a named difference from inteng, the choice of 2026-12-20: "Bring the status line back"): its picks, links and AutoLink runs say
+		// what they did at the foot of the view ("Current module: SHED06 (0 links)", "Close Branch done", "AutoLink: running")
+		bool linkingDraws = true;
+
+		for (StatusSayer const sayer : everySayer)
+		{
+			linkingDraws = linkingDraws && StatusWords_Drawn(StatusScreen::ModuleLinking, sayer);
+		}
+
+		Check(linkingDraws, "Module Linking draws the status line, whoever said the words");
 	}
 
 	// A LEAD FOR ONE SAYER (Dietrich 2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
