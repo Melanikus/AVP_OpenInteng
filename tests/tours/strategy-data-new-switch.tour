@@ -1,0 +1,91 @@
+# Strategy Data on Stranded, the new physical switch: a switch made in Object Placement (Create > With shape > Selected), then given a Multi Switch strategy aimed at the front door's two track objects
+# in Strategy Data. Written 2026-12-20 for AVP_OpenInteng. The story the level's own examples tell (strategy-data.tour): switch 1 opens Door 01 and Door 02; this one is a second switch for the same doors.
+# The run opens on Object Placement (the header's start); Mode > Exit goes to the first screen, whose Mode menu lists the screens (Strategy Data > Normal), as inteng does.
+# Not here yet: Copy Strategy's target. A click on a small object in Copy mode is taken by the module under the pointer, and Find Object in Copy mode adds nothing ("0 object(s) got the strategy").
+# Base view 135 round, 45 up (the pick of 2026-12-20); a subject whose stop the orbit's wall check calls not clear is turned right to the first clear one by the orbit itself, and its log says which.
+
+screen Strategy Data
+start Object Placement
+level Stranded.rif
+subject bunky0
+wiki Strategy Data
+
+part A new switch, made in Object Placement and given a strategy in Strategy Data
+step The bunker, seen from orbit
+do orbit:bunky0:45:360:0:135
+picture
+step switch 1, the front door's switch, seen from 1 m (20 up: the orbit's wall check calls it clear)
+do orbit:switch_1:20:360:1000:135
+picture
+step A left click picks it
+do click:640:360
+settle 6
+picture
+step Create > With shape > Selected: a copy of the picked object, and a window for its name
+do menu:Create>With_shape>Selected
+settle 10
+picture
+expect   status has Picked: object C43D1045D4209300, 0.9 m away
+step It is named sw3, and Return puts it at the view
+do type:sw3,enter
+settle 10
+picture
+step Mode > Exit goes back to the first screen
+do menu:Mode>Exit
+settle 15
+picture
+expect   status has Saved a copy: Stranded-edited.rif; Camera position saved
+step Mode > Strategy Data > Normal
+do menu:Mode>Strategy_Data>Normal
+settle 20
+picture
+expect   status has Strategy Data
+step Find Object lists the level's objects by name: the new one is there
+do menu:Find_Object>Find_Object,wait:10,press:sw3
+settle 8
+picture
+expect   status has Strategy Data
+step The bunker again, seen from orbit: the new switch is selected inside it, and the forms that follow open over this view
+do orbit:bunky0:45:360:0:135
+picture
+step Assign Strategy: the copy has one already, so it asks first
+do rclick:640:360,wait:5,popup:Assign_Strategy
+settle 8
+step Yes: replace it, and the kinds a placed object may take are listed
+do press:Yes
+settle 8
+picture
+step A Multi Switch: its Edit view opens at once
+do press:Multi_Switch
+settle 8
+picture
+step Add a target: the list of the level's objects opens
+do press:+
+settle 8
+picture
+step The front door's first track object is the target
+do press:Door_01
+settle 6
+step Add a second target
+do press:+
+settle 8
+step The second track object is the target too
+do press:Door_02
+settle 6
+picture
+step Ok: the new switch now opens the same two doors as switch 1
+do press:Ok
+settle 8
+picture
+step Edit Strategy: the form shows what was set
+do rclick:640:360,wait:5,popup:Edit_Strategy
+settle 8
+picture
+expect   status has Edit Strategy: click a line to change it; Escape ends
+step The form closed (Escape)
+do escape
+step Save (the pop-up's)
+do rclick:640:360,wait:5,popup:Save
+settle 8
+picture
+expect   status has Saved a copy: Stranded-edited.rif
