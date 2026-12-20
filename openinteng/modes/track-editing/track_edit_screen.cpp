@@ -425,13 +425,21 @@ static void TrackPlayBeginRiders()
 {
 	trackPlayRiders.clear();
 
+	std::string told;
+
 	for (host::ParentRider const &rider : host::Parents_RidersOf(LevelObjects_OpenForEdit(), trackEd.id))
 	{
-		if (LevelView_RiderBegin(rider.id))
+		bool const begun = LevelView_RiderBegin(rider.id);
+
+		told += (told.empty() ? "" : ", ") + rider.name + (begun ? " carried" : " not drawn (no object block in play, a hierarchy, or no shape)");
+
+		if (begun)
 		{
 			trackPlayRiders.push_back(rider);
 		}
 	}
+
+	LogString("Play Track: riders of the playing object: " + (told.empty() ? std::string("none") : told));
 }
 
 static void TrackPlayPutRiders()
