@@ -34,6 +34,12 @@
 #include <atomic>
 #include <string>
 
+#if defined(OPEN_INTENG_LINUX)
+// The text of a settings file with one change made, in memory and nothing on the disk (openinteng/platform/linux/stand-ins/windows_calls.cpp); false when the words can't be one line each or the
+// result would be bigger than is read back. PutInPlace_WriteSetting uses it on Linux (below).
+bool OI_IniTextChanged(const std::string &text, const char *section, const char *key, const char *value, std::string *changed);
+#endif
+
 namespace host
 {
 	// The replace step's shape: ReplaceFileA's own arguments and answer, GetLastError set on a failure
@@ -278,6 +284,22 @@ namespace host
 	// its target. made (when not null) gets the new copy's numbers on the disk, read through the handle it was made with
 	inline bool PutInPlace_MakeNewCopy(char const *target, std::string const &bytes, bool targetThere, std::string *why, BY_HANDLE_FILE_INFORMATION *made = nullptr)
 	{
+#if defined(OPEN_INTENG_LINUX)
+		// A READ-ONLY FILE IS NOT WRITTEN OVER. Linux's rename takes a name over whatever the file's own mode says (only the folder's mode is asked), so the refusal is made here, with words, as the
+		// level's save asks the mode itself (OpenLevelFile::MayWriteOver). The mode is the stand-in's own word for it: no write bit at all (GetFileAttributesA). (Added 2026-12-20:
+		// tests/linux/put_in_place_linux_test.cpp.)
+		if (targetThere)
+		{
+			DWORD const attributes = GetFileAttributesA(target);
+
+			if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) != 0)
+			{
+				*why = "\"" + PutInPlace_NameOf(target) + "\" is read-only, so it is left as it is";
+				return false;
+			}
+		}
+#endif
+
 		std::string const newCopy = std::string(target) + ".writing";
 		HANDLE out = CreateFileA(newCopy.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
 
@@ -443,10 +465,17 @@ namespace host
 		// it was seen to be there, so a short name is never read past its end
 		bool const drive = ((file[0] >= 'A' && file[0] <= 'Z') || (file[0] >= 'a' && file[0] <= 'z')) && file[1] == ':' && file[2] == '\\';
 		bool const share = file[0] == '\\' && file[1] == '\\' && file[2] != '.' && file[2] != '?';
+#if defined(OPEN_INTENG_LINUX)
+		// On Linux a whole path is one that begins at the root: "/" and a name. (Until 2026-12-20 only the Windows two were taken, so no setting the Linux editor keeps was ever written:
+		// every one was refused as "not a whole path". tests/linux/put_in_place_linux_test.cpp.) A name that begins "//" is refused as the Windows share's twin is not here.
+		bool const root = file[0] == '/' && file[1] != '/' && file[1] != '\0';
+#else
+		bool const root = false;
+#endif
 
-		if (!drive && !share)
+		if (!drive && !share && !root)
 		{
-			*why = named + "the settings file isn't named by a whole path (a drive or a network share), so nothing is written";
+			*why = named + "the settings file isn't named by a whole path (a drive, a network share or, on Linux, a path from the root), so nothing is written";
 			return false;
 		}
 
@@ -478,6 +507,34 @@ namespace host
 				return false;
 			}
 		}
+
+#if defined(OPEN_INTENG_LINUX)
+		// ON LINUX the key is put in the bytes IN MEMORY (OI_IniTextChanged, the same edit the settings call makes), and the whole result is put in place by the two halves above: the new copy made
+		// and flushed, then swapped in one step. Windows' way (its writer pointed at the new copy, then the copy's numbers checked) needs a writer that changes the copy IN PLACE; the Linux call
+		// writes a new file and moves it over (never half a file), which is a new file for the check, so it could never pass. (Until 2026-12-20 no setting was kept on Linux at all.
+		// tests/linux/put_in_place_linux_test.cpp.) Nothing is written but the one new copy, so there is no gap for another writer to put a one-key file in.
+		std::string changed;
+
+		if (!OI_IniTextChanged(bytes, section, key, value, &changed))
+		{
+			*why = named + "the setting can't be written as one line of a settings file, or the file would be bigger than is read back, so it is as it was";
+			return false;
+		}
+
+		if (PutInPlace_WriteSmallFile(file, changed, there, why, filesLeft))
+		{
+			return true;
+		}
+
+		*why = named + *why;
+
+		if (*filesLeft)
+		{
+			PutInPlace_SettingsLeftWords() = *why;
+		}
+
+		return false;
+#endif
 
 		BY_HANDLE_FILE_INFORMATION made;
 

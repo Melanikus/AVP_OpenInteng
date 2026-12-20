@@ -166,6 +166,8 @@ set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 # openinteng/platform/linux/stand-ins/windows_calls.cpp, and is built with that file and the game's file layer it stands on:
 #   stand_ins_ini_test: the settings (.ini) calls; stand_ins_copy_test: CopyFileA; stand_ins_handle_test: the three calls that ask
 #   something of an open file (GetFileInformationByHandleEx, GetFinalPathNameByHandleW, SetFileInformationByHandle) leave its HANDLE open and whole;
+#   put_in_place_linux_test: a new file put in an old one's place (put_in_place.h) over these stand-ins, every hostile way (links, folders, pipes, a full disk, a program killed at any moment);
+#   save_folders_linux_test: the folders the editor writes in (SaveFolder_WhyNotUsable, CreateDirectoryA) and what is written in them (PlainWrite_FOpen, PlainWrite_WriteWholeFile, PlainWrite_CopyFile);
 #   checked_size_test: SizeSub and SizeAdd (stand-ins/checked_size.h), which the file reads and writes of the stand-ins work their sizes out with;
 #   read_plain_file_test: VideoImport_ReadPlainFile (stand-ins/read_plain_file.cpp), the one reader of a file a user names;
 #   first_launch_ini_test: FirstLaunch_ReadIni (stand-ins/first_launch_screen.cpp), the read of AVP_OpenInteng.ini.
@@ -183,10 +185,35 @@ endfunction()
 oi_stand_ins_test(stand_ins_ini_test)
 oi_stand_ins_test(stand_ins_copy_test)
 oi_stand_ins_test(stand_ins_handle_test)
+oi_stand_ins_test(put_in_place_linux_test)
+oi_stand_ins_test(save_folders_linux_test)
 add_executable(checked_size_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/checked_size_test.cpp)
 target_compile_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME checked_size_test COMMAND checked_size_test)
+
+# THE LEVEL'S SAVE ON LINUX: the Windows test of it (tests/host_level_save_test.cpp), the same file, built from the same list of sources its .args names (the Windows time file taken for its POSIX twin),
+# over the Linux stand-ins, with the Windows names it uses given by tests/linux/win_test_compat.h. It needs a stock level (the game's own, a file this machine has only where the game is), so it is NOT built with the
+# rest and not run by ctest: ninja host_level_save_linux_test level_save_linux_test, then run each with the level's path (tests/linux/run-level-save-tests.sh does both). level_save_linux_test is the hostile
+# cases the Windows test does not make (a folder, a pipe, a full disk, a program killed while it saves). Added 2026-12-20.
+file(READ ${CMAKE_CURRENT_SOURCE_DIR}/tests/host_level_save_test.args LEVEL_SAVE_ARGS)
+string(REGEX MATCHALL "[A-Za-z0-9_/.-]+\\.cpp" LEVEL_SAVE_FILES "${LEVEL_SAVE_ARGS}")
+list(REMOVE_ITEM LEVEL_SAVE_FILES tests/host_level_save_test.cpp avpx/avpx/platform/windows/platform_time_win32.cpp)
+list(TRANSFORM LEVEL_SAVE_FILES PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
+function(oi_level_save_target name testfile)
+	add_executable(${name} EXCLUDE_FROM_ALL ${testfile} ${LEVEL_SAVE_FILES}
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/platform_time_posix.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/platform_text_posix.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/engine/files/md5.c ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+	oi_apply_settings(${name})
+	target_include_directories(${name} BEFORE PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/win_compat)
+	target_compile_options(${name} PRIVATE "SHELL:-include ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/win_test_compat.h")
+	target_link_libraries(${name} PRIVATE pthread)
+	target_link_options(${name} PRIVATE ${OI_WORD_FLAG})
+endfunction()
+oi_level_save_target(host_level_save_linux_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/host_level_save_test.cpp)
+oi_level_save_target(level_save_linux_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/level_save_linux_test.cpp)
 # read_plain_file_test is built with the Linux reader it tests (stand-ins/read_plain_file.cpp), not with windows_calls.cpp
 add_executable(read_plain_file_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/read_plain_file_test.cpp
