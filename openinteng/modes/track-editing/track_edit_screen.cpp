@@ -590,9 +590,11 @@ static void TrackStopPlaying()
 	trackPlayRiderPoses.clear();
 }
 
-// THE LEVEL GOES UNDER A RUNNING PLAY (a level opened again, or closed): the play holds copies of its own, but the game's track code it runs reads the game's own state for the level (the player's
-// block, in the sounds' distance sums, and the sounds the level loaded, which its end frees), so a play of a level that is gone is stopped when the level's close begins (LevelView_OnClose), with its sounds and
-// every rider copy and player, never stepped again. A play that has ended (the track ran out) but still holds its copies is let go the same way
+// THE LEVEL GOES UNDER A PLAY (a level opened again, or closed): ONE PLACE stops everything the screen has running on the level, before the view lets go of anything and before the memory pool
+// is cleared (LevelView_OnClose): the play, its sounds, every rider copy and every rider's own player. The editor's own close paths already let the DEFAULT play go first (LetGoOfTheLevelsSounds,
+// editor_main.cpp, before LevelView_Close and before LevelView_ShowFile), and a run with a sound set on the track and the level opened again mid-play showed no crash (that a sound was loaded in it was not shown); this does not repair a bug that was seen. It makes the stop
+// certain for the parts that call knows nothing of (the riders' players, the copies) and for a close that does not come through it, and says so in the log. Whether a rider's player stepped on a gone
+// level before this was NOT seen in any run. A play that has ended (the track ran out) but still holds its copies is let go the same way, and the line then says the play had ended
 static void TrackPlayLevelGone()
 {
 	if (!trackPlaying && !trackPlayFlying && LevelView_RiderCount() == 0 && trackPlayRiders.empty())
@@ -600,11 +602,13 @@ static void TrackPlayLevelGone()
 		return;
 	}
 
+	bool const wasPlaying = trackPlaying || trackPlayFlying;
 	size_t const copies = LevelView_RiderCount();
 
 	TrackStopPlaying();
-	TrackRidersSay(std::string("Play Track: the level was opened again during the play: the play was stopped") + (copies > 0 ? " (" + std::to_string(copies) + " rider copies let go with it)" : std::string()));
-	trackEditWords = "Play Track: the level was opened again, so its play was stopped";
+	TrackRidersSay(wasPlaying ? std::string("Play Track: the level was opened again or closed during the play: the play was stopped") + (copies > 0 ? " (" + std::to_string(copies) + " rider copies let go with it)" : std::string()) :
+									"Play Track: the level was opened again or closed after the play had ended: " + std::to_string(copies) + " rider copies let go");
+	trackEditWords = wasPlaying ? "Play Track: the level was opened again or closed, so its play was stopped" : "Play Track: the level was opened again or closed, so what the play had left was let go";
 	statusWords = trackEditWords.c_str();
 }
 
