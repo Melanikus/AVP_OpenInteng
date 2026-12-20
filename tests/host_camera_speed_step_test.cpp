@@ -133,6 +133,10 @@ int main(int, char **)
 		Check(same, "along a line: for the four key states and steps from 0 to the most, what (plus ? step : 0) - (minus ? step : 0) gave before");
 		Check(host::CameraStep_Along(true, false, 49153) == 49153 && host::CameraStep_Along(false, true, 49153) == -49153 && host::CameraStep_Along(true, true, 49153) == 0
 			&& host::CameraStep_Along(false, false, 49153) == 0, "along a line at the most: one key the step, the other the step turned round, both or neither 0");
+		// the helper holds its own step to 0 .. the most, so turning it round can never wrap, whatever a caller gives it (the smallest number's turned-round is not a number)
+		Check(host::CameraStep_Along(true, false, INT_MIN) == 0 && host::CameraStep_Along(false, true, INT_MIN) == 0 && host::CameraStep_Along(true, false, -7) == 0
+			&& host::CameraStep_Along(false, true, INT_MAX) == -49153 && host::CameraStep_Along(true, false, INT_MAX) == 49153,
+			"a step outside 0 .. 49,153 is held to it first: the smallest number and a minus give 0, the biggest gives the most, and none of them wraps");
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);

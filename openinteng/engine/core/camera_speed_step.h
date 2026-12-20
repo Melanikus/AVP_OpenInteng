@@ -86,8 +86,8 @@ namespace host
 	}
 
 	// The camera's move along one line this frame, from that line's two keys (forward and back, right and left, down and up): one key held gives the step, the other the step
-	// turned round, and both held or neither give 0. It is what (plus ? step : 0) - (minus ? step : 0) gave, written without a take-away. The step is 0 .. the most
-	// (CameraStep_Held), so turning it round always fits.
+	// turned round, and both held or neither give 0. It is what (plus ? step : 0) - (minus ? step : 0) gave, written without a take-away. The step is meant to be 0 .. the most
+	// (CameraStep_Held), and is HELD to that here too, so that turning it round can never wrap whatever a caller gives (minus the smallest number is not a number).
 	inline int CameraStep_Along(bool plus, bool minus, int step)
 	{
 		if (plus == minus)
@@ -95,7 +95,9 @@ namespace host
 			return 0;
 		}
 
-		return plus ? step : -step;
+		int const held = step < 0 ? 0 : (step > kCameraStepMostMillimetres ? kCameraStepMostMillimetres : step);
+
+		return plus ? held : -held;
 	}
 }
 
