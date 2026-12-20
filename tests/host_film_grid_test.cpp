@@ -65,6 +65,22 @@ int main(int, char **)
 	Check(host::Film_DueAtMs(5000, 5000) == 20000000L && host::Film_DueAtMs(-5, 250) == 0 && host::Film_DueAtMs(10, 1) == 160 && host::Film_DueAtMs(10, 6000) == 50000, "past a top the top is used, under a least the least");
 	Check(!host::Film_SpacingIsGood(15) && host::Film_SpacingIsGood(16) && host::Film_SpacingIsGood(5000) && !host::Film_SpacingIsGood(5001) && !host::Film_SpacingIsGood(0) && !host::Film_SpacingIsGood(-250) && !host::Film_SpacingIsGood(LONG_MAX), "the command line may give 16 to 5000, nothing else");
 
+	// 5. the checked product the due time is worked out with (checked_int.h)
+	{
+		long answer = -7;
+
+		Check(host::kFilmMostDueMs == host::kFilmMostFrames * host::kFilmMostMs, "the latest a picture can be due is the most pictures times the longest spacing");
+		Check(host::Long_Product(4000, 5000, 20000000L, &answer) && answer == 20000000L && host::Long_Product(0, 5000, 20000000L, &answer) && answer == 0
+			&& host::Long_Product(7, 32, 224, &answer) && answer == 224, "a product that fits: the most itself, 0 times a number, and one exactly at its most");
+
+		answer = -7;
+
+		Check(!host::Long_Product(4001, 5000, 20000000L, &answer) && !host::Long_Product(7, 32, 223, &answer) && !host::Long_Product(LONG_MAX, LONG_MAX, LONG_MAX, &answer)
+			&& !host::Long_Product(LONG_MAX, 2, LONG_MAX, &answer) && !host::Long_Product(-1, 5, 100, &answer) && !host::Long_Product(5, 0, 100, &answer)
+			&& !host::Long_Product(5, -1, 100, &answer) && !host::Long_Product(LONG_MIN, LONG_MIN, 100, &answer) && !host::Long_Product(1, 1, -1, &answer) && answer == -7,
+			"a product over its most (one over, the biggest numbers), of a negative number, or by 0 or less: no, and the answer is left alone");
+	}
+
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }

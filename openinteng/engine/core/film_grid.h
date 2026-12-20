@@ -8,11 +8,14 @@
 #ifndef OPENINTENG_FILM_GRID_H
 #define OPENINTENG_FILM_GRID_H
 
+#include "checked_int.h"   // Long_Product: a product that says "no" where the answer would be over the most
+
 namespace host
 {
 	long const kFilmLeastMs = 16;        // one script frame
 	long const kFilmMostMs = 5000;       // five seconds
 	long const kFilmMostFrames = 4000;   // the most pictures one run saves
+	long const kFilmMostDueMs = 20000000;   // the latest a picture can be due: 4000 pictures, 5000 ms apart
 
 	// True for a spacing the command line may give
 	inline bool Film_SpacingIsGood(long everyMs)
@@ -43,7 +46,16 @@ namespace host
 			everyMs = kFilmMostMs;
 		}
 
-		return count * everyMs;   // 1 to 4000 times 16 to 5000
+		// 1 to 4000 times 16 to 5000: multiplied only when the product is not over the latest a picture can be due (Long_Product asks, checked_int.h). Both are held above, so
+		// it always says yes; were it ever to say no, the picture is due at once.
+		long due = 0;
+
+		if (!Long_Product(count, everyMs, kFilmMostDueMs, &due))
+		{
+			return 0;
+		}
+
+		return due;
 	}
 }
 
