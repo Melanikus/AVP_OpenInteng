@@ -17,6 +17,8 @@
 
 #include <stdint.h>
 
+#include "checked_int.h"   // Int_TakeAway: a take-away that says "no" where the answer would be below 0
+
 namespace host
 {
 	int32_t const kViewDistanceMostUnits = 2147000000;   // the top: see above
@@ -49,12 +51,15 @@ namespace host
 			return held + kViewDistanceStepUnits;
 		}
 
-		if (held < kViewDistanceStepUnits)
+		// the step down: taken away only when the distance holds a whole step (Int_TakeAway asks, checked_int.h); under one step it stops at 0
+		int32_t left = 0;
+
+		if (!Int_TakeAway(held, kViewDistanceStepUnits, &left))
 		{
 			return 0;
 		}
 
-		return held - kViewDistanceStepUnits;
+		return left;
 	}
 }
 

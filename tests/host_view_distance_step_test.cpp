@@ -112,6 +112,20 @@ int main(int, char **)
 	Check(host::ViewDistance_Held((int64_t)top + 1) == top && host::ViewDistance_Held(INT64_MAX) == top, "held: the top + 1 and the biggest 64-bit number: the top");
 	Check(host::ViewDistance_Held(0) == 0 && host::ViewDistance_Held(top) == top && host::ViewDistance_Held(86500000) == 86500000, "held: 0, the top and a distance of 86,500,000 are as they are");
 
+	// 5. the checked take-away the step down is worked out with (checked_int.h)
+	{
+		int32_t left = -7;
+
+		Check(host::Int_TakeAway(5, 3, &left) && left == 2 && host::Int_TakeAway(3, 3, &left) && left == 0 && host::Int_TakeAway(INT32_MAX, INT32_MAX, &left) && left == 0
+			&& host::Int_TakeAway(INT32_MAX, 0, &left) && left == INT32_MAX, "a take-away that fits: 5 - 3, the same number twice, the biggest number less itself and less 0");
+
+		left = -7;
+
+		Check(!host::Int_TakeAway(0, 1, &left) && !host::Int_TakeAway(2, 3, &left) && !host::Int_TakeAway(INT32_MIN, 1, &left) && !host::Int_TakeAway(-1, 0, &left)
+			&& !host::Int_TakeAway(5, -1, &left) && !host::Int_TakeAway(INT32_MAX, INT32_MIN, &left) && left == -7,
+			"a take-away that would go below 0 (0 - 1, 2 - 3, the smallest number less 1, -1 less 0), or of a negative amount: no, and the answer is left alone");
+	}
+
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }
