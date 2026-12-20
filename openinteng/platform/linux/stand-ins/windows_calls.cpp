@@ -17,6 +17,7 @@
 #include <wctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 
 #include <set>
 #include <string>
@@ -41,6 +42,22 @@ void OI_NotOnLinuxYet(const char *what)
 
 // A path as the game's own file calls take it: the backslashes turned to slashes and each name spelled as the disk has it, whatever capitals the editor wrote (Windows does not mind them, Linux does).
 // A name the game's finder refuses is refused here, the way its own calls refuse it (false, "access denied").
+// The number of the renameat2 system call (a rename that refuses to replace). It is not the same on every kind of machine: 316 on x86-64 but 353 on 32-bit x86
+// (where 316 is vmsplice), so the system's own name for it is used, and the two known numbers only when an old header lacks that name. On any other machine
+// the answer is -1, and the call then fails ("no such system call") instead of running another one.
+static long RenameAt2Number()
+{
+#if defined(SYS_renameat2)
+	return SYS_renameat2;
+#elif defined(__x86_64__)
+	return 316;
+#elif defined(__i386__)
+	return 353;
+#else
+	return -1;
+#endif
+}
+
 static bool Spelled(const std::string &path, std::string *into)
 {
 	char spelled[4096];
@@ -487,7 +504,7 @@ BOOL SetFileInformationByHandle(HANDLE file, int what, void *info, DWORD size)
 			return FALSE;
 		}
 
-		int const done = replace ? ::rename(path, to.c_str()) : (int)syscall(316 /* renameat2 */, AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
+		int const done = replace ? ::rename(path, to.c_str()) : (int)syscall(RenameAt2Number(), AT_FDCWD, path, AT_FDCWD, to.c_str(), 1 /* RENAME_NOREPLACE */);
 
 		if (done != 0)
 		{
