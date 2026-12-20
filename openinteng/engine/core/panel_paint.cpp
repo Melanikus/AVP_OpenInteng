@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "online_screens.h"
+#include "screen_names.h"
 
 namespace host
 {
@@ -14,6 +15,13 @@ namespace host
 		char safe[kPaintMostLetters + 1];
 		OnlineScreens_SafeName(text.data(), text.size(), safe, sizeof(safe));
 		return std::string(safe);
+	}
+
+	std::string PanelPaint_AnswerText(const std::string &words, size_t size)
+	{
+		// The paths are cut and the words fit first, then made safe: the safe text is at most kPaintMostLetters (255) and the buffers are smaller, so it clips nothing here, and it
+		// still makes every letter outside the font a '?' and ends the words at the first 0
+		return PanelPaint_SafeText(ScreenNames_CutFit(words, size < kPaintMostLetters + 1 ? size : kPaintMostLetters + 1));
 	}
 
 	bool PanelPaint_FitText(const std::string &text, const ui::Box &box, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *out)

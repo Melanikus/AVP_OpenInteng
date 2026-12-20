@@ -252,8 +252,9 @@ namespace host
 	// The words for a fixed buffer of `size` bytes (the end mark counted), when they hold full paths: THE PATHS ARE CUT FIRST, and only then the words are made to fit. The
 	// other order cuts the clip, not the path: a clip that lands in the middle of "C:\runs\tour-runs\win\edited\x-edited.rif" leaves "C:\runs\tour-runs\", which is read
 	// as a folder and shown as "tour-runs" (Adjacent Modules' step 11, the status line said "Saved a copy: tour-runs", a folder of the user's where the copy's file
-	// belongs), and one that lands inside a name shows half of it ("edite"). When even the cut words are too long, they are shortened at the end of a clause (the status
-	// line joins its clauses with "; "), so a clause is whole or gone, and only with no clause end before the limit are they cut at the limit.
+	// belongs), and one that lands inside a name shows half of it ("edite"). When even the cut words are too long, the EARLIER clauses go (the status line joins its clauses
+	// with "; ", the newest last: "...; Saved a copy: <file>"), whole ones, until the rest fits: the line may lose what was said first, never the newest words, which a save's
+	// "Saved a copy" is. Only a LAST clause that is itself longer than the buffer is cut, at its end.
 	inline std::string ScreenNames_CutFit(std::string const &words, size_t size)
 	{
 		std::string cut(ScreenNames_Cut(words));
@@ -269,9 +270,27 @@ namespace host
 		}
 
 		size_t const limit = size - 1;
-		size_t const clauseEnd = cut.rfind("; ", limit);   // a "; " that starts at or before the limit: what is before it is whole clauses
+		size_t start = 0;   // where the clauses kept begin
 
-		cut.resize(clauseEnd != std::string::npos && clauseEnd > 0 ? clauseEnd : limit);
+		while (cut.size() - start > limit)
+		{
+			size_t const next = cut.find("; ", start);
+
+			if (next == std::string::npos)
+			{
+				break;
+			}
+
+			start = next + 2;
+		}
+
+		cut.erase(0, start);
+
+		if (cut.size() > limit)
+		{
+			cut.resize(limit);
+		}
+
 		return cut;
 	}
 }

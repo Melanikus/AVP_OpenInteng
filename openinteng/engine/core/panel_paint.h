@@ -94,6 +94,11 @@ namespace host
 	// 32..126 a '?'
 	std::string PanelPaint_SafeText(const std::string &text);
 
+	// The words of the status line's Answer (editor_main.cpp), for a buffer of `size` bytes: every full path in them cut to its name and the words made to fit FIRST (screen_names.h,
+	// ScreenNames_CutFit), and only then made safe. The safe text is clipped at kPaintMostLetters too, so made safe first it would clip a long line before the paths were cut, and a clip
+	// that lands in a path is read as a folder or half a name ("Saved a copy: A").
+	std::string PanelPaint_AnswerText(const std::string &words, size_t size);
+
 	// text, made safe and cut to fit inside box, at its top left inside the margin, for a font whose letters are widthOf wide and whose
 	// lines are lineHeight tall. Gives back false, with nothing in *out, when the box has no room for one line, there's no font measure,
 	// or nothing of the text is left to show.
