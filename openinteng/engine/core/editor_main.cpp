@@ -9674,6 +9674,7 @@ void RunAction(int32_t id)
 	if (host.screen != barScreen && host.screen == ScreenOfTable("0x5e1360") && host::LevelHasHierarchies(LevelObjects_Level()))
 	{
 		host.screen = ScreenOfTable("0x5e1750");
+		host.statusWords = host::kIntengScreens[host.screen].name;   // the words name the bar the level called for, not the one the row named (the pick set them before the swap)
 	}
 
 	// A pick that went to another screen: that screen's bar is made and shown
