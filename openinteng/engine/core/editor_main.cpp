@@ -874,6 +874,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 // -fpsorbit <seconds>: when the -keys script has ended, the camera goes once round the centre of the script's last orbit step, at that step's height and distance,
 // by the WALL clock: each frame it is put at 360 degrees times the seconds gone over the seconds asked, so a fast machine and a slow one, and a run with the cap and
 // one without, see the same views in the same seconds. The camera is PUT there (CameraOrbit_Place), not driven by keys: this is a measure, not a test of the keys.
+// A script with no orbit step is measured still: the view as the script left it, for the same seconds.
 // When the seconds are up the log says the frames drawn and the seconds they took, and the run ends two frames later.
 using FrameRateClock = std::chrono::steady_clock;
 
@@ -914,7 +915,7 @@ static void FrameRate_Count(bool capOff)
 
 static bool fpsOrbitOver = false;   // -fpsorbit's measure has ended (or could not start): the run ends
 
-// A frame of the -fpsorbit measure, called once the script has ended: the camera put round the last orbit's centre. True while it goes round.
+// A frame of the -fpsorbit measure, called once the script has ended: the camera put round the last orbit's centre (or held still). True while it goes on.
 static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 {
 	static bool started = false;
@@ -922,6 +923,7 @@ static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 	static long drawn = 0;
 	static double around0 = 0.0;
 	static int32_t centre[3] = {};
+	static bool still = false;   // no orbit in the script: the view is not moved
 
 	if (fpsOrbitOver || seconds <= 0)
 	{
@@ -930,25 +932,29 @@ static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 
 	if (!started)
 	{
-		// the script's last orbit step gives the centre, the height and the distance; a script with none gives nothing to go round
-		if (keyOrbit.stops.empty() || keyOrbit.at <= 0 || !(keyOrbit.distance > 0.0))
-		{
-			printf("AVP_OpenInteng: fps orbit: the script made no orbit, so there is no centre to go round: no measure\n");
-			fflush(stdout);
-			fpsOrbitOver = true;
-			return false;
-		}
+		// the script's last orbit step gives the centre, the height and the distance. A script with none (Sky Map's main view is the star system's own camera,
+		// turned by right drags, not the fly camera an orbit drives) is measured STILL: the view as the script left it, for the same seconds
+		still = keyOrbit.stops.empty() || keyOrbit.at <= 0 || !(keyOrbit.distance > 0.0);
 
-		for (int axis = 0; axis < 3; axis++)
+		for (int axis = 0; axis < 3 && !still; axis++)
 		{
 			centre[axis] = (int32_t)lround(keyOrbit.centre[axis]);   // inside the level's box: CameraOrbit_Place refuses a place past the camera's limits
 		}
 
-		around0 = host::KeyOrbit_AroundOf(keyOrbit, keyOrbit.at - 1);   // where the last stop left the camera
+		around0 = still ? 0.0 : host::KeyOrbit_AroundOf(keyOrbit, keyOrbit.at - 1);   // where the last stop left the camera
 		started = true;
 		start = FrameRateClock::now();
-		printf("AVP_OpenInteng: fps orbit: round %s's centre %d %d %d, %.0f mm away, %.0f degrees up, from %.0f degrees round, once in %ld s, the frame cap %s\n",
-			keyOrbit.name.c_str(), centre[0], centre[1], centre[2], keyOrbit.distance, keyOrbit.up, around0, seconds, capOff ? "off" : "on");
+
+		if (still)
+		{
+			printf("AVP_OpenInteng: fps orbit: the script made no orbit: the view is measured still, as the script left it, for %ld s, the frame cap %s\n", seconds, capOff ? "off" : "on");
+		}
+		else
+		{
+			printf("AVP_OpenInteng: fps orbit: round %s's centre %d %d %d, %.0f mm away, %.0f degrees up, from %.0f degrees round, once in %ld s, the frame cap %s\n",
+				keyOrbit.name.c_str(), centre[0], centre[1], centre[2], keyOrbit.distance, keyOrbit.up, around0, seconds, capOff ? "off" : "on");
+		}
+
 		fflush(stdout);
 	}
 
@@ -956,7 +962,8 @@ static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 
 	if (gone >= (double)seconds)
 	{
-		printf("AVP_OpenInteng: fps orbit: %ld frames in %.3f s, %.2f a second (the frame cap %s)\n", drawn, gone, (double)drawn / gone, capOff ? "off" : "on");
+		printf("AVP_OpenInteng: fps orbit: %ld frames in %.3f s, %.2f a second (%s, the frame cap %s)\n", drawn, gone, (double)drawn / gone, still ? "still" : "round",
+			capOff ? "off" : "on");
 		fflush(stdout);
 		fpsOrbitOver = true;
 		return false;
@@ -964,7 +971,7 @@ static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 
 	host::OrbitCamera place = {};
 
-	if (host::CameraOrbit_Place(centre, centre, fmod(around0 + 360.0 * gone / (double)seconds, 360.0), keyOrbit.up, keyOrbit.distance, &place, nullptr))
+	if (!still && host::CameraOrbit_Place(centre, centre, fmod(around0 + 360.0 * gone / (double)seconds, 360.0), keyOrbit.up, keyOrbit.distance, &place, nullptr))
 	{
 		camera->x = place.place[0];
 		camera->y = place.place[1];
