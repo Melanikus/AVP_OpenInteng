@@ -1,0 +1,51 @@
+// view_distance_step.h: the VIEW DISTANCE after one frame of its keys, worked out so that no step can pass either end. Written 2026-12-20 for AVP_OpenInteng.
+// AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+// WHAT IT IS. The view distance (inteng's DAT_005fd678, in inteng's units: 100 to the game's millimetre) is how far from the camera a module is still drawn. It starts at 1,000,000 (10 m),
+// is read from ViewDistance= in the settings file (a file anyone can write: hostile input), and is moved by the keys of five screens: H and J add 500,000 a frame, N and M take 500,000 away
+// (inteng: never below 0). Inteng's own keys have no top, so a held key wraps its signed int past 2^31 and every module is hidden; ours stops at kViewDistanceMostUnits, the one top for the keys,
+// the settings file and the command line (a FAULT GUARD, the only difference from inteng).
+//
+// THE RANGE, STATED ONCE: 0 to 2,147,000,000: the largest multiple of the key's step below 2^31, which is 21,470 m of the game's world, far over any level (the one the editor ships with is
+// a few hundred metres across). A bigger number would not fit the int the distance is kept in, and no level needs it; a smaller top would stop a person who has a reason for it, so the
+// top is the biggest one the int allows.
+//
+// THE STEP IS CHECKED, NOT ONLY CLAMPED: each step first asks whether it would pass the end (a comparison against the end, in the number's own type), and takes the end instead of passing it,
+// so nothing is added or taken away that would not fit. tests/host_view_distance_step_test.cpp checks it against the plain sum clamped, over the whole of the held range's ends.
+#ifndef OPENINTENG_VIEW_DISTANCE_STEP_H
+#define OPENINTENG_VIEW_DISTANCE_STEP_H
+
+#include <stdint.h>
+
+namespace host
+{
+	int32_t const kViewDistanceMostUnits = 2147000000;   // the top: see above
+	int32_t const kViewDistanceStepUnits = 500000;       // one frame of a key
+
+	// A number held to 0 .. the top (a settings file's or a command line's number, or a step's sum worked out in a wider type)
+	inline int32_t ViewDistance_Held(int64_t number)
+	{
+		return number < 0 ? 0 : (number > kViewDistanceMostUnits ? kViewDistanceMostUnits : (int32_t)number);
+	}
+
+	// The distance after a frame in which "more" (H, J) and / or "less" (N, M) is held: both held cancel (+500,000 and -500,000); one held moves it by the step, held to the ends. A
+	// distance outside the range (it cannot be: every way in holds it) is brought into it first.
+	inline int32_t ViewDistance_Stepped(int32_t now, bool more, bool less)
+	{
+		int32_t const held = ViewDistance_Held(now);
+
+		if (more == less)
+		{
+			return held;
+		}
+
+		if (more)
+		{
+			return held > kViewDistanceMostUnits - kViewDistanceStepUnits ? kViewDistanceMostUnits : held + kViewDistanceStepUnits;
+		}
+
+		return held < kViewDistanceStepUnits ? 0 : held - kViewDistanceStepUnits;
+	}
+}
+
+#endif

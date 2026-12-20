@@ -2615,7 +2615,7 @@ void TextureMapCommand(int32_t command)
 			break;
 		case 0xe5: case 0xe6:
 			// H / N (0x54f676 / 0x54f691): the view distance 500,000 more or less, never below 0
-			viewDistance = ViewDistanceHeld((int64_t)viewDistance + (command == 0xe5 ? 500000 : -500000));
+			viewDistance = host::ViewDistance_Stepped(viewDistance, command == 0xe5, command != 0xe5);   // one step, checked against the ends first (view_distance_step.h)
 			textureWords = "Texture Map: View Distance :" + std::to_string(viewDistance / 500000) + " (H and N change it; the objects beyond it are not drawn, but those with a selected polygon)";
 			statusWords = textureWords.c_str();
 			break;

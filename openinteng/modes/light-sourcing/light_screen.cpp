@@ -1223,9 +1223,8 @@ void LightKeysEveryFrame()
 	// the shared distance starts at 1,000,000). NAMED: the modules near the SELECTED light stay drawn in inteng (its second test), here only the camera's distance counts.
 	if (keyDown['H'] || keyDown['N'])
 	{
-		int64_t const next = (int64_t)viewDistance + (keyDown['H'] ? 500000 : 0) - (keyDown['N'] ? 500000 : 0);
-
-		viewDistance = ViewDistanceHeld(next);
+		// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
 		lightWords = "View Distance: " + std::to_string(viewDistance / 500000);
 		statusWords = lightWords.c_str();
 	}

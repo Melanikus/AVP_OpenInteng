@@ -1,0 +1,113 @@
+// The test for openinteng/engine/core/camera_speed_step.h: the camera's speed after a press of ] or [, the speed a settings file's number gives, and one frame's step. Written
+// 2026-12-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+//  1. a press gives what the plain sum gave before (speed + 3 or - 3, never under 3) for every speed up to the top, and at the top it stays at the top (the code before had NO top:
+//     that is the gap this closes);
+//  2. hostile speeds (the smallest and biggest int, 0, negatives, past the top) are brought into the range before a press, and a million presses of ] never leave it;
+//  3. the settings file's number: 0, 1, 2 give 3; 3 to 3000 are as they are; 3001 and the biggest number give 3000;
+//  4. one frame's step: negatives, zero, not-a-number and infinities, the most and past it, and a fraction (cut, not rounded up).
+
+#include <limits.h>
+#include <math.h>
+#include <stdio.h>
+
+#include "camera_speed_step.h"
+
+static int checksRun = 0, checksFailed = 0;
+
+static void Check(bool good, const char *what)
+{
+	checksRun++;
+	printf("  %s  %s\n", good ? "ok" : "FAILED", what);
+
+	if (!good)
+	{
+		checksFailed++;
+	}
+}
+
+// What the code did before, for a speed in the range: no top
+static int PlainPress(int now, bool faster)
+{
+	int const wanted = now + (faster ? 3 : -3);
+
+	return wanted < 3 ? 3 : wanted;
+}
+
+int main(int, char **)
+{
+	int const least = host::kCameraSpeedLeast, most = host::kCameraSpeedMost, by = host::kCameraSpeedStepBy;
+
+	Check(host::kCameraSpeedStart == 6 && least == 3 && by == 3 && most == 3000, "the start is 6, the least 3, a press 3 and the top 3000");
+	Check(host::kCameraStepMostMillimetres == 49153, "one frame moves the camera 49,153 mm at the most (3000 x 163.84 x 0.1 s, and a carried fraction)");
+
+	// 1. a press against the plain sum
+	{
+		bool sameBelowTheTop = true, heldAtTheTop = true;
+
+		for (int now = least; now <= most; now++)
+		{
+			sameBelowTheTop = sameBelowTheTop && host::CameraSpeed_Pressed(now, false) == PlainPress(now, false);
+
+			if (now <= most - by)
+			{
+				sameBelowTheTop = sameBelowTheTop && host::CameraSpeed_Pressed(now, true) == PlainPress(now, true);
+			}
+			else
+			{
+				heldAtTheTop = heldAtTheTop && host::CameraSpeed_Pressed(now, true) == most;
+			}
+		}
+
+		Check(sameBelowTheTop, "every speed from 3 to 3000: a press gives what speed + 3 or - 3 (never under 3) gave before");
+		Check(heldAtTheTop, "within one press of the top, ] gives the top and never passes it");
+	}
+
+	Check(host::CameraSpeed_Pressed(3, false) == 3 && host::CameraSpeed_Pressed(4, false) == 3 && host::CameraSpeed_Pressed(5, false) == 3 && host::CameraSpeed_Pressed(6, false) == 3, "[ at 3, 4, 5 and 6: 3");
+	Check(host::CameraSpeed_Pressed(7, false) == 4, "[ at 7: 4");
+
+	// 2. hostile speeds, and a held key
+	{
+		int const hostile[] = { INT_MIN, INT_MIN + 1, -3000, -1, 0, 1, 2, most + 1, INT_MAX - 1, INT_MAX };
+		bool inRange = true;
+
+		for (int now : hostile)
+		{
+			int const up = host::CameraSpeed_Pressed(now, true), down = host::CameraSpeed_Pressed(now, false);
+
+			inRange = inRange && up >= least && up <= most && down >= least && down <= most;
+		}
+
+		Check(inRange, "a speed outside the range (the smallest and biggest int, 0, negatives, the top + 1): a press gives a speed in 3 .. 3000");
+
+		int speed = host::kCameraSpeedStart;
+
+		for (int press = 0; press < 1000000; press++)
+		{
+			speed = host::CameraSpeed_Pressed(speed, true);
+		}
+
+		Check(speed == most, "a million presses of ] end at the top");
+
+		for (int press = 0; press < 1000000; press++)
+		{
+			speed = host::CameraSpeed_Pressed(speed, false);
+		}
+
+		Check(speed == least, "and a million presses of [ end at 3");
+	}
+
+	// 3. the settings file's number
+	Check(host::CameraSpeed_Held(0) == 3 && host::CameraSpeed_Held(1) == 3 && host::CameraSpeed_Held(2) == 3, "held: 0, 1 and 2 give 3");
+	Check(host::CameraSpeed_Held(3) == 3 && host::CameraSpeed_Held(6) == 6 && host::CameraSpeed_Held(3000) == 3000, "held: 3, 6 and 3000 are as they are");
+	Check(host::CameraSpeed_Held(3001) == 3000 && host::CameraSpeed_Held(UINT_MAX) == 3000 && host::CameraSpeed_Held((unsigned int)INT_MAX + 1u) == 3000, "held: 3001, the biggest number and one past the biggest int give 3000");
+
+	// 4. one frame's step
+	Check(host::CameraStep_Held(-1.0) == 0 && host::CameraStep_Held(0.0) == 0 && host::CameraStep_Held(-1e300) == 0, "the step: a negative number and zero give 0");
+	Check(host::CameraStep_Held(nan("")) == 0 && host::CameraStep_Held(-HUGE_VAL) == 0, "the step: not-a-number and minus infinity give 0");
+	Check(host::CameraStep_Held(HUGE_VAL) == 49153 && host::CameraStep_Held(1e300) == 49153 && host::CameraStep_Held(49153.0) == 49153 && host::CameraStep_Held(49154.0) == 49153, "the step: the most, past it, and infinity give the most");
+	Check(host::CameraStep_Held(983.9) == 983 && host::CameraStep_Held(0.9) == 0 && host::CameraStep_Held(49152.99) == 49152, "the step: a fraction is cut, as the plain cast did");
+
+	printf("%d checks, %d failed\n", checksRun, checksFailed);
+	return checksFailed == 0 ? 0 : 1;
+}

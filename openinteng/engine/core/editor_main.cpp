@@ -335,6 +335,8 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "open_at.h"   // -at / -shot: the editor opened at a place (Drake 11-18)
 #include "orbit_command.h"   // the harness's camera-orbit / camera-corner (Drake 11-18)
 #include "editor_shared.h"   // what this file shares with the files moved out of it (editor_shared.h names them)
+#include "camera_speed_step.h"   // the camera's speed and its step for one frame, each held to a stated range
+#include "film_grid.h"           // when the next picture of a -frames film is due
 #include "placement_lighting.h"   // Object Placement's lighting (OP-3, OP-44)
 #include "state_line.h"   // the state line's fields added by their owners (StateLine_Add)
 #include "surface_place.h"   // P3 placement mode's pose (the owner's addition 11-18)
@@ -454,9 +456,8 @@ static int32_t cameraGlide = 0;              // the camera block's +0x168: inten
 // .data; the text shows it divided by 3, FUN_00471bcb), the component is +-65536 (a unit vector in 16.16) and t is the FRAME TIME DAT_00d876dc in 16.16 seconds, held to 0x199a (0.1 s). So the distance is speed x 16384
 // engine units for each second held; the engine's units are 100 to the game's millimetre, so at the start the camera moves 6 x 163.84 = 983 mm a second, whatever the frame rate. ] and [ are the speed keys (one
 // takes 3 off and holds it at 3 at the least, the other adds 3, no limit). Shift and Space: THE CAMERA'S MOVER above (the glide). (Frost 2026-11-16: the step is time-based; Dietrich 2026-11-16: the live mover.)
-static int const kSpeedStart = 6;
-static int const kSpeedLeast = 3;
-static int const kSpeedStepBy = 3;
+static int const kSpeedStart = host::kCameraSpeedStart;   // the speed's numbers are stated once, in camera_speed_step.h
+static int const kSpeedLeast = host::kCameraSpeedLeast;
 int speedUnits = kSpeedStart;       // inteng's DAT_005f071c
 static double stepMillimetres = 0.0;       // this frame's distance in whole millimetres, from the frame's time
 static double stepCarry = 0.0;             // what is left of a fraction of a millimetre, carried to the next frame
@@ -468,7 +469,7 @@ static char speedWords[80];
 // hold it, and 3000 at the most
 static int CameraSpeedHeld(UINT saved)
 {
-	return saved < (UINT)kSpeedLeast ? kSpeedLeast : (saved > 3000 ? 3000 : (int)saved);
+	return host::CameraSpeed_Held(saved);
 }
 
 // -keys (key_script.h): in a run that plays a script, every frame counts as this long for the camera's step and its glide, whatever the
@@ -521,7 +522,7 @@ static long keyFrameNow = 0;     // the frame the script is at, for the lines th
 static long videoEveryMs = 0;
 static long videoNextMs = 0;       // the script time the next frame is due at: its number x videoEveryMs
 static long videoCount = 0;        // the frames saved so far
-static long const kVideoMostFrames = 4000;
+static long const kVideoMostFrames = host::kFilmMostFrames;   // stated once, in film_grid.h
 static bool videoStopped = false;  // the film is over (the most pictures, a folder it must not write in, a picture or the tsv that could not be written): said once, no more pictures, the script goes on
 
 // The film is over: said once in the log, with the reason and the pictures saved (a film cut short must not look whole)
@@ -1279,9 +1280,10 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 	}
 }
 
+// This frame's step in whole millimetres, held to the range one frame can move the camera (camera_speed_step.h)
 static int StepAtTheSpeed()
 {
-	return (int)stepMillimetres;
+	return host::CameraStep_Held(stepMillimetres);
 }
 
 static void SaySpeed()
@@ -1292,12 +1294,13 @@ static void SaySpeed()
 	statusWords = speedWords;
 }
 
-// A change of speed, by 3 a press as inteng, 3 at the least; says the speed
+// A change of speed, by 3 a press as inteng, 3 at the least and 3000 at the most (camera_speed_step.h: inteng has no top); says the speed
 static void ChangeTheSpeed(int by)
 {
-	int const wanted = speedUnits + by * kSpeedStepBy;
-
-	speedUnits = wanted < kSpeedLeast ? kSpeedLeast : wanted;
+	if (by != 0)
+	{
+		speedUnits = host::CameraSpeed_Pressed(speedUnits, by > 0);
+	}
 
 	// kept for the next start (inteng writes it when it ends); the settings file is the editor's own, written over only whole (put_in_place.h): a failure
 	// leaves it as it was and says nothing here, as before, unless Windows stopped halfway (then the next frame says so)
@@ -3052,11 +3055,11 @@ int32_t viewDistance = 1000000;
 // THE DISTANCE'S UPPER BOUND (Bishop's ruling 2026-11-16, row ML-E-8 of module-linking-map-dietrich.md): 2,147,000,000, the largest multiple of 500,000 below 2^31, for every key
 // that changes it, the ini and the command line. A FAULT GUARD, the only difference from inteng: inteng's keys have no bound, so a held key wraps its signed int past 2^31 and
 // every record is hidden (signed overflow is undefined behaviour in C++).
-static int32_t const kViewDistanceMost = 2147000000;
+static int32_t const kViewDistanceMost = host::kViewDistanceMostUnits;   // stated once, in view_distance_step.h
 
 int32_t ViewDistanceHeld(int64_t next)
 {
-	return next < 0 ? 0 : (next > kViewDistanceMost ? kViewDistanceMost : (int32_t)next);
+	return host::ViewDistance_Held(next);
 }
 static bool viewDistanceFromCommandLine = false;   // -viewdistance gave it (a proof run): not read from the ini, not kept (H-7)
 bool onlyDrawLinked = false;
@@ -3153,9 +3156,8 @@ static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)
 
 		if (adjacentViewDistanceOn && (keyDown['J'] || keyDown['M']))
 		{
-			int64_t const next = (int64_t)viewDistance + (keyDown['J'] ? 500000 : 0) - (keyDown['M'] ? 500000 : 0);
-
-			viewDistance = ViewDistanceHeld(next);
+			// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+			viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['J'] != 0, keyDown['M'] != 0);
 			viewWords = "View Distance :" + std::to_string(viewDistance / 500000);
 			statusWords = viewWords.c_str();
 		}
@@ -3184,9 +3186,8 @@ static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)
 
 	if (viewDistanceOn && !onlyDrawLinked && (keyDown['J'] || keyDown['M']))
 	{
-		int64_t const next = (int64_t)viewDistance + (keyDown['J'] ? 500000 : 0) - (keyDown['M'] ? 500000 : 0);
-
-		viewDistance = ViewDistanceHeld(next);
+		// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['J'] != 0, keyDown['M'] != 0);
 		SayTheViewDistance();
 	}
 
@@ -7646,9 +7647,8 @@ static void PlacementFrame()
 
 	if (!acoustic && !AMenuIsOpen() && !host::Dialogs_IsOpen() && (keyDown['H'] || keyDown['N']))
 	{
-		int64_t const next = (int64_t)viewDistance + (keyDown['H'] ? 500000 : 0) - (keyDown['N'] ? 500000 : 0);
-
-		viewDistance = ViewDistanceHeld(next);
+		// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
 	}
 
 	// OP-14: '=' / '-' held scale the current placed shape every frame (Gravity off; Acoustic Mode's frame does not run these keys)
@@ -17881,9 +17881,8 @@ static void StrategyViewDistanceEveryFrame()
 
 	if (!AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && (keyDown['H'] || keyDown['N']))
 	{
-		int64_t const next = (int64_t)viewDistance + (keyDown['H'] ? 500000 : 0) - (keyDown['N'] ? 500000 : 0);
-
-		viewDistance = ViewDistanceHeld(next);
+		// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
 	}
 
 	LevelView_HideBeyond(true, viewDistance / 100);   // inteng's DAT_005fd678 is 100 to the millimetre (H-6, merged 399a933); the hiding is in millimetres: 1,000,000 = 10 m
@@ -17924,9 +17923,8 @@ static void HubViewDistanceEveryFrame()
 
 	if (!AMenuIsOpen() && !ADialogIsOpen() && promptFor == kPromptNone && (keyDown['H'] || keyDown['N']))
 	{
-		int64_t const next = (int64_t)viewDistance + (keyDown['H'] ? 500000 : 0) - (keyDown['N'] ? 500000 : 0);
-
-		viewDistance = ViewDistanceHeld(next);
+		// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+		viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
 	}
 
 	LevelView_HideBeyond(true, viewDistance / 100);
@@ -19258,7 +19256,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 			long const asked = digits && length <= 4 ? (long)wcstol(text, nullptr, 10) : 0;
 
-			if (asked < 16 || asked > 5000)
+			if (!host::Film_SpacingIsGood(asked))
 			{
 				badCommandLine = "-frames takes milliseconds, 16 to 5000 (digits only)";
 			}
@@ -20540,9 +20538,8 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// Path mode's H and N (FUN_004f9d10 0x4f9e74: slots 0xd87a88 / 0xd87a8e): the view distance +500000 for each frame H is held, -500000 for N (never below 0)
 			if (OnThePathScreen() && !AMenuIsOpen() && !ModalWaitOn())
 			{
-				int64_t const next = (int64_t)viewDistance + (keyDown['H'] ? 500000 : 0) - (keyDown['N'] ? 500000 : 0);
-
-				viewDistance = ViewDistanceHeld(next);
+				// one frame of the keys: the step asks first whether it would pass an end (view_distance_step.h)
+				viewDistance = host::ViewDistance_Stepped(viewDistance, keyDown['H'] != 0, keyDown['N'] != 0);
 			}
 
 			// Object Placement's H and N, its view distance rule and the data of its text lines (PlacementFrame: OP-80, OP-4 (5)); off that screen it takes its rule away
@@ -21281,7 +21278,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 
 			videoCount++;
-			videoNextMs = videoCount * videoEveryMs;   // the grid is the clock's, not the last frame's: a frame that came late does not push the next
+			videoNextMs = host::Film_DueAtMs(videoCount, videoEveryMs);   // the grid is the clock's, not the last frame's: a frame that came late does not push the next
 
 			if (!tsvWritten)
 			{

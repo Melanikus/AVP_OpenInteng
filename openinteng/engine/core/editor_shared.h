@@ -26,6 +26,7 @@
 #include "editor_icons.h"           // host::IconWorldTriangle (IconForPick's triangles)
 #include "object_edit.h"            // host::ObjectEditResult (an enum, used by value)
 #include "selection.h"              // host::PickReport (PlacementPick's report); host::Selected
+#include "view_distance_step.h"    // the view distance's range and its checked step (ViewDistanceHeld's users step it with these)
 #include "special_objects_edit.h"   // host::SpecialKind (PlacementPick's kind, and its value Generator)
 #include "status_words.h"           // StatusWords (statusWords, used by value)
 #include "tool_buttons.h"           // host::kToolButtonMost (an array's size); host::ToolButton
