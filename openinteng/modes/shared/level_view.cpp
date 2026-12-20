@@ -3290,11 +3290,44 @@ bool LevelView_CameraQuaternion(float q[4])
 	return false;
 }
 
+static void (*closeHooks[kLevelViewMostCloseHooks])() = { nullptr, nullptr, nullptr, nullptr };
+
+bool LevelView_OnClose(void (*hook)())
+{
+	for (void (*&slot)() : closeHooks)
+	{
+		if (slot == hook)
+		{
+			return true;   // already given
+		}
+	}
+
+	for (void (*&slot)() : closeHooks)
+	{
+		if (!slot)
+		{
+			slot = hook;
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void LevelView_Close()
 {
 	if (!levelIsOpen)
 	{
 		return;
+	}
+
+	// what plays on the level stops first, while the level it plays on is still there (its sounds, the game's track code reading the player's block)
+	for (void (*hook)() : closeHooks)
+	{
+		if (hook)
+		{
+			hook();
+		}
 	}
 
 	// what this file keeps of the level's own memory goes first: a flying object's copy, the blocks given to hide (the level is loaded again by LevelView_ShowFile, its blocks new)

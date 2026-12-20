@@ -570,11 +570,6 @@ static void TrackStopPlaying()
 		trackPlayFlying = false;
 	}
 
-	if (LevelView_RiderCount() == 0 && !trackPlayRiders.empty())
-	{
-		TrackRidersSay("Play Track: the level was opened again during the play: its " + std::to_string(trackPlayRiders.size()) + " rider copies were let go with it");
-	}
-
 	if (LevelView_RiderCount() > 0)
 	{
 		size_t const taken = LevelView_RiderCount();
@@ -594,6 +589,26 @@ static void TrackStopPlaying()
 	trackPlayRiderPlayers.clear();
 	trackPlayRiderPoses.clear();
 }
+
+// THE LEVEL GOES UNDER A RUNNING PLAY (a level opened again, or closed): the play holds copies of its own, but the game's track code it runs reads the game's own state for the level (the player's
+// block, in the sounds' distance sums, and the sounds the level loaded, which its end frees), so a play of a level that is gone is stopped when the level's close begins (LevelView_OnClose), with its sounds and
+// every rider copy and player, never stepped again. A play that has ended (the track ran out) but still holds its copies is let go the same way
+static void TrackPlayLevelGone()
+{
+	if (!trackPlaying && !trackPlayFlying && LevelView_RiderCount() == 0 && trackPlayRiders.empty())
+	{
+		return;
+	}
+
+	size_t const copies = LevelView_RiderCount();
+
+	TrackStopPlaying();
+	TrackRidersSay(std::string("Play Track: the level was opened again during the play: the play was stopped") + (copies > 0 ? " (" + std::to_string(copies) + " rider copies let go with it)" : std::string()));
+	trackEditWords = "Play Track: the level was opened again, so its play was stopped";
+	statusWords = trackEditWords.c_str();
+}
+
+static bool const trackPlayHookGiven = LevelView_OnClose(&TrackPlayLevelGone);
 
 void ShowTheScreen(size_t screen)
 {
