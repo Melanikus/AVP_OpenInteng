@@ -19,37 +19,37 @@
 
 #include "sound_device.h"
 
-static int checksRun = 0, checksFailed = 0;
+static int soundDeviceChecksRun = 0, soundDeviceChecksFailed = 0;
 
-static void Check(bool good, std::string const &what)
+static void SoundDeviceCheck(bool good, std::string const &what)
 {
-	checksRun++;
+	soundDeviceChecksRun++;
 	printf("  %s  %s\n", good ? "ok" : "FAILED", what.c_str());
 
 	if (!good)
 	{
-		checksFailed++;
+		soundDeviceChecksFailed++;
 	}
 }
 
-static int sayerCalls = 0;
-static std::string sayerWords;
+static int soundDeviceSayerCalls = 0;
+static std::string soundDeviceSayerWords;
 
-static void Sayer(char const *words)
+static void SoundDeviceTestSayer(char const *words)
 {
-	sayerCalls++;
-	sayerWords = words;
+	soundDeviceSayerCalls++;
+	soundDeviceSayerWords = words;
 }
 
 // the child's work: prints on stdout what the parent checks, after the parent has read stderr (two pipes)
-static int Child(int which)
+static int SoundDeviceTestChild(int which)
 {
-	host::SoundDevice_SetStatusSayer(Sayer);
+	host::SoundDevice_SetStatusSayer(SoundDeviceTestSayer);
 
 	if (which == 4)
 	{
 		host::SoundDevice_SayNone();   // before any Prepare
-		printf("calls %d none %d\n", sayerCalls, host::SoundDevice_None() ? 1 : 0);
+		printf("calls %d none %d\n", soundDeviceSayerCalls, host::SoundDevice_None() ? 1 : 0);
 		return 0;
 	}
 
@@ -60,11 +60,24 @@ static int Child(int which)
 
 	char const *const drivers = getenv("ALSOFT_DRIVERS");
 
-	printf("none %d drivers %s calls %d words [%s]\n", host::SoundDevice_None() ? 1 : 0, drivers ? drivers : "-", sayerCalls, sayerWords.c_str());
+	printf("none %d drivers %s calls %d words [%s]\n", host::SoundDevice_None() ? 1 : 0, drivers ? drivers : "-", soundDeviceSayerCalls, soundDeviceSayerWords.c_str());
 	return 0;
 }
 
-static void RunCase(int which, char const *drivers, bool emptyAlsaConfig, std::string *out, std::string *err)
+// Everything a pipe holds, until it is closed: each read's count is checked against the buffer (0 < count <= its size) before the bytes are taken, and they are taken by that count, so the text made is
+// exactly what was read, with an end byte of its own (a std::string), never a buffer used as a string
+static void SoundDeviceReadAll(int fd, std::string *into)
+{
+	char buffer[512] = {};
+	ssize_t got;
+
+	while ((got = read(fd, buffer, sizeof buffer)) > 0 && (size_t)got <= sizeof buffer)
+	{
+		into->append(buffer, (size_t)got);
+	}
+}
+
+static void SoundDeviceRunCase(int which, char const *drivers, bool emptyAlsaConfig, std::string *out, std::string *err)
 {
 	int outPipe[2], errPipe[2];
 
@@ -95,7 +108,7 @@ static void RunCase(int which, char const *drivers, bool emptyAlsaConfig, std::s
 			setenv("ALSA_CONFIG_PATH", "/dev/null", 1);
 		}
 
-		int const result = Child(which);
+		int const result = SoundDeviceTestChild(which);
 
 		fflush(stdout);
 		fflush(stderr);
@@ -105,18 +118,8 @@ static void RunCase(int which, char const *drivers, bool emptyAlsaConfig, std::s
 	close(outPipe[1]);
 	close(errPipe[1]);
 
-	char buffer[512];
-	ssize_t got;
-
-	while ((got = read(outPipe[0], buffer, sizeof buffer)) > 0)
-	{
-		out->append(buffer, (size_t)got);
-	}
-
-	while ((got = read(errPipe[0], buffer, sizeof buffer)) > 0)
-	{
-		err->append(buffer, (size_t)got);
-	}
+	SoundDeviceReadAll(outPipe[0], out);
+	SoundDeviceReadAll(errPipe[0], err);
 
 	close(outPipe[0]);
 	close(errPipe[0]);
@@ -126,7 +129,7 @@ static void RunCase(int which, char const *drivers, bool emptyAlsaConfig, std::s
 	waitpid(child, &status, 0);
 }
 
-static int Lines(std::string const &text)
+static int SoundDeviceLines(std::string const &text)
 {
 	int n = 0;
 
@@ -143,23 +146,23 @@ int main()
 	std::string out, err;
 	std::string const words = "no sound device: the editor runs without sound";
 
-	RunCase(1, nullptr, true, &out, &err);
-	Check(out.find("none 1 drivers null calls 1 words [" + words + "]") != std::string::npos, "(1) no device: none, the null system chosen, the status words given once (" + out + ")");
-	Check(err.find("ALSA lib") == std::string::npos, "(1) and not one line of ALSA's own on the terminal (" + std::to_string(Lines(err)) + " lines)");
-	Check(Lines(err) == 2 && err.find("AVP_OpenInteng: " + words) != std::string::npos && err.find("[sound]") != std::string::npos, "(1) two lines: the game's \"[sound]\" line and the editor's own, once (" + err + ")");
+	SoundDeviceRunCase(1, nullptr, true, &out, &err);
+	SoundDeviceCheck(out.find("none 1 drivers null calls 1 words [" + words + "]") != std::string::npos, "(1) no device: none, the null system chosen, the status words given once (" + out + ")");
+	SoundDeviceCheck(err.find("ALSA lib") == std::string::npos, "(1) and not one line of ALSA's own on the terminal (" + std::to_string(SoundDeviceLines(err)) + " lines)");
+	SoundDeviceCheck(SoundDeviceLines(err) == 2 && err.find("AVP_OpenInteng: " + words) != std::string::npos && err.find("[sound]") != std::string::npos, "(1) two lines: the game's \"[sound]\" line and the editor's own, once (" + err + ")");
 
 	out.clear(); err.clear();
-	RunCase(2, "null", true, &out, &err);
-	Check(out.find("none 0 drivers null calls 0") != std::string::npos && err.find(words) == std::string::npos, "(2) ALSOFT_DRIVERS=null set by whoever started the editor: kept, not \"no device\", the editor says nothing");
+	SoundDeviceRunCase(2, "null", true, &out, &err);
+	SoundDeviceCheck(out.find("none 0 drivers null calls 0") != std::string::npos && err.find(words) == std::string::npos, "(2) ALSOFT_DRIVERS=null set by whoever started the editor: kept, not \"no device\", the editor says nothing");
 
 	out.clear(); err.clear();
-	RunCase(3, "alsa", true, &out, &err);
-	Check(out.find("none 0 drivers alsa calls 0") != std::string::npos && err.find(words) == std::string::npos, "(3) ALSOFT_DRIVERS=alsa set by whoever started the editor: kept, not \"no device\", the editor says nothing");
+	SoundDeviceRunCase(3, "alsa", true, &out, &err);
+	SoundDeviceCheck(out.find("none 0 drivers alsa calls 0") != std::string::npos && err.find(words) == std::string::npos, "(3) ALSOFT_DRIVERS=alsa set by whoever started the editor: kept, not \"no device\", the editor says nothing");
 
 	out.clear(); err.clear();
-	RunCase(4, nullptr, true, &out, &err);
-	Check(out.find("calls 0 none 0") != std::string::npos && err.empty(), "(4) SayNone before any choice was made says nothing");
+	SoundDeviceRunCase(4, nullptr, true, &out, &err);
+	SoundDeviceCheck(out.find("calls 0 none 0") != std::string::npos && err.empty(), "(4) SayNone before any choice was made says nothing");
 
-	printf("checks %d; failed %d\n", checksRun, checksFailed);
-	return checksFailed == 0 ? 0 : 1;
+	printf("checks %d; failed %d\n", soundDeviceChecksRun, soundDeviceChecksFailed);
+	return soundDeviceChecksFailed == 0 ? 0 : 1;
 }
