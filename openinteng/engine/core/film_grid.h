@@ -16,6 +16,7 @@ namespace host
 	long const kFilmMostMs = 5000;       // five seconds
 	long const kFilmMostFrames = 4000;   // the most pictures one run saves
 	long const kFilmMostDueMs = 20000000;   // the latest a picture can be due: 4000 pictures, 5000 ms apart
+	static_assert(kFilmMostDueMs == kFilmMostFrames * kFilmMostMs, "the latest due time is the most pictures times the longest spacing");
 
 	// True for a spacing the command line may give
 	inline bool Film_SpacingIsGood(long everyMs)

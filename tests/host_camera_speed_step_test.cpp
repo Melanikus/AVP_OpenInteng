@@ -48,7 +48,9 @@ int main(int, char **)
 	{
 		bool sameBelowTheTop = true, heldAtTheTop = true;
 
-		for (int now = least; now <= most; now++)
+		// from 0, not from the least: the FLY speed is a real speed of 2 (editor_main.cpp flySpeedUnits), under the least of 3, and ] and [ reach ChangeTheSpeed while flying, so 0, 1 and 2
+		// must press as the plain sum did (2 + 3 = 5, never 6). A range that started at 3 never compared them (review of 2026-12-20, A1).
+		for (int now = 0; now <= most; now++)
 		{
 			sameBelowTheTop = sameBelowTheTop && host::CameraSpeed_Pressed(now, false) == PlainPress(now, false);
 
@@ -62,7 +64,9 @@ int main(int, char **)
 			}
 		}
 
-		Check(sameBelowTheTop, "every speed from 3 to 3000: a press gives what speed + 3 or - 3 (never under 3) gave before");
+		Check(sameBelowTheTop, "every speed from 0 to 3000: a press gives what speed + 3 or - 3 (never under 3) gave before");
+		Check(host::CameraSpeed_Pressed(2, true) == 5 && host::CameraSpeed_Pressed(1, true) == 4 && host::CameraSpeed_Pressed(0, true) == 3 && host::CameraSpeed_Pressed(2, false) == 3 && host::CameraSpeed_Pressed(5, true) == 8,
+			"the fly speed 2: ] gives 5, as inteng's, then 8 (not 6 and 9); 1 gives 4, 0 gives 3; [ from 2 gives 3");
 		Check(heldAtTheTop, "within one press of the top, ] gives the top and never passes it");
 	}
 
@@ -129,6 +133,10 @@ int main(int, char **)
 		Check(same, "along a line: for the four key states and steps from 0 to the most, what (plus ? step : 0) - (minus ? step : 0) gave before");
 		Check(host::CameraStep_Along(true, false, 49153) == 49153 && host::CameraStep_Along(false, true, 49153) == -49153 && host::CameraStep_Along(true, true, 49153) == 0
 			&& host::CameraStep_Along(false, false, 49153) == 0, "along a line at the most: one key the step, the other the step turned round, both or neither 0");
+		// the helper holds its own step to 0 .. the most, so turning it round can never wrap, whatever a caller gives it (the smallest number's turned-round is not a number)
+		Check(host::CameraStep_Along(true, false, INT_MIN) == 0 && host::CameraStep_Along(false, true, INT_MIN) == 0 && host::CameraStep_Along(true, false, -7) == 0
+			&& host::CameraStep_Along(false, true, INT_MAX) == -49153 && host::CameraStep_Along(true, false, INT_MAX) == 49153,
+			"a step outside 0 .. 49,153 is held to it first: the smallest number and a minus give 0, the biggest gives the most, and none of them wraps");
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);

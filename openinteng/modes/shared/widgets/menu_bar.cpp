@@ -3,6 +3,8 @@
 
 #include "menu_bar.h"
 
+#include <string.h>
+
 #include <algorithm>
 #include <vector>
 
@@ -61,7 +63,7 @@ namespace ui
 		return value < 0 ? 0 : value;
 	}
 
-	MenuBar::MenuBar() : menus(0), count(0), open(-1), lit(-1), first(0), picked(0), refused(0), openedByPress(false), itemHeight(0), subLit(-1)
+	MenuBar::MenuBar() : menus(0), count(0), open(-1), pointedTitle(-1), lit(-1), first(0), picked(0), refused(0), openedByPress(false), itemHeight(0), subLit(-1)
 	{
 		Box const none = { 0, 0, 0, 0 };
 
@@ -92,6 +94,7 @@ namespace ui
 		menus = 0;
 		count = 0;
 		open = -1;
+		pointedTitle = -1;
 		openedByPress = false;
 		lit = -1;
 		first = 0;
@@ -275,10 +278,33 @@ namespace ui
 
 	bool MenuBar::PointAt(int32_t x, int32_t y)
 	{
-		if (!menus || open < 0 || itemHeight <= 0)
+		if (!menus || itemHeight <= 0)
 		{
 			return false;
 		}
+
+		// With NO menu open the pointer opens nothing (BAR-4), but a BARE TITLE under it is pointed at: a title whose menu is one row with the title's own words has no drop-down (its press
+		// runs that row), so it would show in plain letters until pressed. OUR DIFFERENCE FROM INTENG, whose bar lights nothing until a press: it is lit as an open title is, so a picture
+		// taken before the press shows which entry is about to be pressed (Added 2026-12-20 for the AvP port).
+		if (open < 0)
+		{
+			int now = -1;
+
+			for (size_t m = 0; m < count && now < 0; m++)
+			{
+				if (BoxHolds(TitleBox(m), x, y) && menus[m].count == 1 && menus[m].items && menus[m].title && menus[m].items[0].name && strcmp(menus[m].title, menus[m].items[0].name) == 0)
+				{
+					now = (int)m;
+				}
+			}
+
+			bool const changed = now != pointedTitle;
+
+			pointedTitle = now;
+			return changed;
+		}
+
+		pointedTitle = -1;
 
 		// With a menu open, the pointer on ANOTHER title opens that title's menu, with no press: inteng's menu loop opens the drop-down of the item under the pointer as soon as it
 		// differs from the one before (FUN_004b7dd0 0x4b81de-0x4b82da; reassess/dialog-look-drake.md BAR-5). Nothing is lit in it yet; a press's gesture goes on, so its release on an item
@@ -387,6 +413,7 @@ namespace ui
 	{
 		openedByPress = false;
 		open = -1;
+		pointedTitle = -1;   // lit again by the next pointer move
 		lit = -1;
 		subLit = -1;
 		first = 0;
@@ -667,9 +694,11 @@ namespace ui
 		// an item that opens a cascade picks nothing (BAR-12): the press lights it, so its cascade shows
 		if (menus[open].items[item].subCount > 0)
 		{
+			// With the pointer already on the item (a mouse comes onto a row before it presses it, and that lit it and showed its cascade), the press changes nothing, but the bar
+			// still TAKES it: "Nothing" would send it on to the 3D view behind the drop-down as a pick of the module drawn there.
 			if ((int)item == lit)
 			{
-				return MenuAnswer::Nothing;
+				return MenuAnswer::Moved;
 			}
 
 			lit = (int)item;
