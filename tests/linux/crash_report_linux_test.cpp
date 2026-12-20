@@ -86,8 +86,31 @@ static void EarlierHandler(int, siginfo_t *, void *)
 	_exit(77);
 }
 
-static int Child(std::string const &which, char const *logPath)
+// THE CASES a child may be told by name. The word on the command line is only compared with these, and the child's own name for the case is the entry of this list, never the word given.
+static char const *const kCases[] = { "null", "fpe", "abort", "overflow", "thread", "threadoverflow", "threadoverflow-bare", "doublefree", "link", "pipe", "folder", "hard", "chain", "chaincrash",
+	"inhandler", "mapscut", "nofiles", "flusher", "flusher-mute", "onpurpose", "plain-null" };
+
+// The child is given no path: it starts in the test's folder (the parent changed to it) and its log has the name avp_log_<case>.txt there
+static int Child(char const *word)
 {
+	std::string which;
+
+	for (char const *known : kCases)
+	{
+		if (strcmp(known, word) == 0)
+		{
+			which = known;
+		}
+	}
+
+	if (which.empty())
+	{
+		return 2;
+	}
+
+	std::string const logName = "avp_log_" + which + ".txt";
+	char const *const logPath = logName.c_str();
+
 	alarm(20);   // a child that hangs is ended by SIGALRM, never left behind
 
 	bool const handlerOn = which.compare(0, 6, "plain-") != 0;
@@ -224,12 +247,19 @@ static std::string ReadWhole(std::string const &path)
 }
 
 // The child's end: its signal (above 0), or minus its exit code
-static int RunChild(char const *self, std::string const &which, std::string const &log)
+static std::string testFolder;   // made by main; every child starts in it
+
+static int RunChild(char const *self, std::string const &which)
 {
 	pid_t const pid = fork();
 
 	if (pid == 0)
 	{
+		if (chdir(testFolder.c_str()) != 0)
+		{
+			_exit(125);
+		}
+
 		int const quiet = open("/dev/null", O_WRONLY);
 
 		if (quiet >= 0)
@@ -237,7 +267,7 @@ static int RunChild(char const *self, std::string const &which, std::string cons
 			dup2(quiet, 2);   // the child's own copy of the record on the error output is not needed here
 		}
 
-		execl(self, self, "child", which.c_str(), log.c_str(), (char *)nullptr);
+		execl(self, self, "child", which.c_str(), (char *)nullptr);
 		_exit(126);
 	}
 
@@ -329,7 +359,7 @@ static void OneCrash(char const *self, std::string const &folder, char const *wh
 		}
 	}
 
-	int const ended = RunChild(self, which, log);
+	int const ended = RunChild(self, which);
 	std::string const text = ReadWhole(log);
 	std::string const first = LineStarting(text, "crash: code ");
 	std::string const stack = LineStarting(text, "crash: on the stack:");
@@ -370,9 +400,9 @@ static void OneCrash(char const *self, std::string const &folder, char const *wh
 
 int main(int argc, char **argv)
 {
-	if (argc == 4 && strcmp(argv[1], "child") == 0)
+	if (argc == 3 && strcmp(argv[1], "child") == 0)
 	{
-		return Child(argv[2], argv[3]);
+		return Child(argv[2]);
 	}
 
 	char self[4096];
@@ -398,6 +428,8 @@ int main(int argc, char **argv)
 
 	std::string const folder = made;
 
+	testFolder = folder;
+
 	puts("A crash leaves its record:");
 	OneCrash(self, folder, "null", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "fpe", SIGFPE, "SIGFPE");
@@ -421,7 +453,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "threadoverflow-bare", log);
+		int const ended = RunChild(self, "threadoverflow-bare");
 
 		Check(ended == SIGSEGV && ReadWhole(log).find("crash:") == std::string::npos, "without the call the child still dies by SIGSEGV, and no record can be made (the handler has no stack to run on): the control for the check above");
 	}
@@ -438,7 +470,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "nofiles", log);
+		int const ended = RunChild(self, "nofiles");
 		std::string const stack = LineStarting(ReadWhole(log), "crash: on the stack:");
 
 		Check(ended == SIGSEGV && stack.find(programName + "+") != std::string::npos && stack.find("? 0x") == std::string::npos, "with no descriptor left, the record still names its places (none is \"? 0x..\"): " + stack);
@@ -455,7 +487,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "mapscut", log);
+		int const ended = RunChild(self, "mapscut");
 		std::string const text = ReadWhole(log);
 
 		Check(ended == SIGSEGV && text.find("crash: places may be wrong: the list of mappings was cut\n") != std::string::npos, "a cut list of mappings is said in the record, on a line of its own");
@@ -472,7 +504,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "inhandler", log);
+		int const ended = RunChild(self, "inhandler");
 		std::string const text = ReadWhole(log);
 
 		Check(ended == SIGSEGV, "the child ends at once by the signal, no loop and no hang: " + std::to_string(ended));
@@ -491,7 +523,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "plain-null", log);
+		int const ended = RunChild(self, "plain-null");
 
 		Check(ended == SIGSEGV && ReadWhole(log).find("crash:") == std::string::npos, "with no handler the child still dies by SIGSEGV and the log has no crash line");
 	}
@@ -509,7 +541,7 @@ int main(int argc, char **argv)
 
 		Check(symlink(target.c_str(), linked.c_str()) == 0, "the test made its link");
 
-		int const ended = RunChild(self, "link", linked);
+		int const ended = RunChild(self, "link");
 
 		Check(ended == SIGSEGV, "a log that is a link: the child still dies by its signal");
 		Check(ReadWhole(target).empty(), "and nothing was written through the link to the file it points at");
@@ -519,7 +551,7 @@ int main(int argc, char **argv)
 		Check(mkfifo(pipe.c_str(), 0600) == 0, "the test made its pipe");
 
 		int const reader = open(pipe.c_str(), O_RDONLY | O_NONBLOCK);
-		int const endedPipe = RunChild(self, "pipe", pipe);
+		int const endedPipe = RunChild(self, "pipe");
 		char buffer[64];
 		ssize_t const got = reader >= 0 ? read(reader, buffer, sizeof(buffer)) : -1;
 
@@ -535,7 +567,7 @@ int main(int argc, char **argv)
 
 		Check(mkdir(directory.c_str(), 0700) == 0, "the test made its folder");
 
-		int const endedFolder = RunChild(self, "folder", directory);
+		int const endedFolder = RunChild(self, "folder");
 
 		Check(endedFolder == SIGSEGV, "a log that is a folder: the child still dies by its signal");
 
@@ -552,7 +584,7 @@ int main(int argc, char **argv)
 
 		Check(link(hard.c_str(), otherName.c_str()) == 0, "the test made a second name for the log");
 
-		int const endedHard = RunChild(self, "hard", hard);
+		int const endedHard = RunChild(self, "hard");
 
 		Check(endedHard == SIGSEGV, "a log with two names (a hard link): the child still dies by its signal");
 		Check(ReadWhole(hard) == "log: the run starts\n" && ReadWhole(otherName) == "log: the run starts\n", "and nothing was written into it: the file the other name points at is as it was");
@@ -569,7 +601,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "chain", log);
+		int const ended = RunChild(self, "chain");
 
 		Check(ended == -77, "the earlier handler ran (its exit code 77): " + std::to_string(ended));
 		Check(ReadWhole(log + ".marker") == "earlier handler ran\n", "it left its mark");
@@ -587,7 +619,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "chaincrash", log);
+		int const ended = RunChild(self, "chaincrash");
 		std::string const text = ReadWhole(log);
 		size_t firstAt = text.find("crash: code ");
 
