@@ -2,6 +2,7 @@
 # in Strategy Data. Written 2026-12-20 for AVP_OpenInteng. The story the level's own examples tell (strategy-data.tour): switch 1 opens Door 01 and Door 02; this one is a second switch for the same doors.
 # The run opens on Object Placement (the header's start); Mode > Exit goes to the first screen, whose Mode menu lists the screens (Strategy Data > Normal), as inteng does.
 # Not here yet: Copy Strategy's target. A click on a small object in Copy mode is taken by the module under the pointer, and Find Object in Copy mode adds nothing ("0 object(s) got the strategy").
+# Mode > Exit from Object Placement shows "Saved a copy: Stranded-edited.rif": that is the test harness saving a copy instead of the level (the same words as Mode > Save in a tour), not the editor: Exit does not save, and the wiki must not say it does.
 # Base view 135 round, 45 up (the pick of 2026-12-20); a subject whose stop the orbit's wall check calls not clear is turned right to the first clear one by the orbit itself, and its log says which.
 
 screen Strategy Data
