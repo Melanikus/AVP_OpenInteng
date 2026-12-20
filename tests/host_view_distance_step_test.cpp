@@ -39,6 +39,8 @@ int main(int, char **)
 	int32_t const step = host::kViewDistanceStepUnits;
 
 	Check(top == 2147000000 && step == 500000, "the top is 2,147,000,000 and the step 500,000 (the numbers of the code before)");
+	Check(host::kViewDistanceOneStepBelowTop == top - step && host::ViewDistance_Stepped(top - step, true, false) == top && host::ViewDistance_Stepped(top - step + 1, true, false) == top && host::ViewDistance_Stepped(top - step - 1, true, false) == top - 1,
+		"one step below the top is the top less a step: from there a step up reaches the top, from one over it a step up stops at the top, from one under it a step up stops one short");
 
 	// 1. the same answers as the plain sum, over the range
 	{

@@ -24,6 +24,11 @@ namespace host
 	int32_t const kViewDistanceMostUnits = 2147000000;   // the top: see above
 	int32_t const kViewDistanceStepUnits = 500000;       // one frame of a key
 
+	// The highest distance from which one more step still fits under the top (the top less one step). It is written out as a number and the compiler checks it against the two
+	// named ones above, so the sum is proved when the editor is built, and the key's test below is a plain comparison with it.
+	int32_t const kViewDistanceOneStepBelowTop = 2146500000;
+	static_assert(kViewDistanceOneStepBelowTop == kViewDistanceMostUnits - kViewDistanceStepUnits, "one step below the top is the top less one step");
+
 	// A number held to 0 .. the top (a settings file's or a command line's number, or a step's sum worked out in a wider type)
 	inline int32_t ViewDistance_Held(int64_t number)
 	{
@@ -43,7 +48,7 @@ namespace host
 
 		if (more)
 		{
-			if (held > kViewDistanceMostUnits - kViewDistanceStepUnits)
+			if (held > kViewDistanceOneStepBelowTop)
 			{
 				return kViewDistanceMostUnits;
 			}
