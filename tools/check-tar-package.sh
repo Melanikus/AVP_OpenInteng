@@ -35,13 +35,15 @@ refuse() { echo "refused: $1" >&2; exit 1; }
 list=$(mktemp) || exit 2
 trap 'rm -f -- "$list"' EXIT
 gzip -t -- "$archive" 2>/dev/null || refuse "this is not a gzip archive"
-# Only the first maxEntries + 1 lines of the list are kept (head ends the pipe, and tar then dies of SIGPIPE, 141: that is not a fault of the archive): a list of millions of folders
-# is never written whole to the disk or read into the memory of this script.
+# Only the first maxEntries + 1 lines of the list are kept: head ends the pipe when it has them, and tar's own answer is then NOT to be read (how it ends depends on who started this: it dies of
+# SIGPIPE, 141, when SIGPIPE is left as it is, and ends with exit 2 and "Broken pipe" when the caller ignores SIGPIPE, as GitHub's runner does for every step). So the number of lines is looked at
+# FIRST: more than the limit is a refusal for the entries whatever tar said; and when the list is whole (head never cut it), tar's answer must be 0 or the archive is no archive tar can read.
+# A list of millions of lines is never written whole to the disk or read whole into the memory of this script.
 LC_ALL=C tar --list --verbose --gzip --file="$archive" 2>/dev/null | head -n "$((maxEntries + 1))" > "$list"
 tarCode=${PIPESTATUS[0]}
-case "$tarCode" in 0|141) ;; *) refuse "this is not a tar archive tar can read" ;; esac
-[ -s "$list" ] || refuse "the archive holds nothing"
 [ "$(wc -l < "$list")" -le "$maxEntries" ] || refuse "more entries (files and folders together) than the limit of $maxEntries"
+[ "$tarCode" -eq 0 ] || refuse "this is not a tar archive tar can read"
+[ -s "$list" ] || refuse "the archive holds nothing"
 
 files=0; bytes=0; top=""
 declare -A seen

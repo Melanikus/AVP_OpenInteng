@@ -16,7 +16,7 @@
 #     by Melanikus (Vasquez), Bishop 2's order.)
 #   - The release's own tools: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
 #     job (tools/release-required-checks-test.js; a check not in the list is never looked at, so a new job must be added to both); and the Linux package's packer and checker
-#     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh), as does the checker of the shipped library (tools/check-shipped-library-test.sh).
+#     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh), as do the checker of the shipped library (tools/check-shipped-library-test.sh) and the checker of the built program's hardening (tools/check-elf-hardening-test.sh).
 #     (Added 2026-12-20.)
 # A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
 # and what to do if its tool is gone.
@@ -315,3 +315,7 @@ jobs:
       # a pipe at the copy's name is never written through or waited for, and a test that was not tried fails the run. It needs no level and no build.
       - name: The level-save script makes its copy new and fails a test that was not tried
         run: bash tests/linux/run-level-save-tests-test.sh
+
+      # The built program is read for its hardening (tools/check-elf-hardening.sh); its test makes small programs with the runner's gcc, one without each protection
+      - name: The hardening checker refuses a program without PIE, full RELRO, a non-executable stack, the stack protector or fortified calls
+        run: bash tools/check-elf-hardening-test.sh

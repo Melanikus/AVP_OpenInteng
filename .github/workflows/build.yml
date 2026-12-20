@@ -225,6 +225,11 @@ jobs:
             libx11-dev=2:1.8.7-1ubuntu0.1
             libgl-dev=1.7.0-1build1
             libasound2-dev=1.2.11-1ubuntu0.6
+            g++-13=13.3.0-6ubuntu2~24.04.2
+            gcc-13=13.3.0-6ubuntu2~24.04.2
+            cpp-13=13.3.0-6ubuntu2~24.04.2
+            libgcc-13-dev=13.3.0-6ubuntu2~24.04.2
+            libstdc++-13-dev=13.3.0-6ubuntu2~24.04.2
         run: |
           set -euo pipefail
           sudo apt-get update
@@ -240,7 +245,7 @@ jobs:
       - name: Configure (64-bit)
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
 
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       # (gl_worker_context_test and gl_picture_failure_test need an X display with GLX: this machine has none, so each says so and ends with 77, which ctest counts as skipped)
@@ -262,6 +267,11 @@ jobs:
           [ "$needed" = "$allowed" ] || { echo "::error::the program asks for a library that is not on the list (allowed: $allowed)"; exit 1; }
           # the library that ships beside the program gets the same: 64-bit, its own soname, no run path at all, and exactly the libraries a built OpenAL Soft asks for (tools/check-shipped-library.sh)
           bash tools/check-shipped-library.sh build/third_party/install/lib/libopenal.so.1 libopenal.so.1 "ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libstdc++.so.6"
+          # the program's own hardening, read from the file (tools/check-elf-hardening.sh): a position-independent executable, full RELRO, a stack that is not executable, the stack protector,
+          # fortified calls. CMakeLists.txt sets the flags that make them; this fails the job when the built program lacks one
+          bash tools/check-elf-hardening.sh build/open_inteng
+          # and the program was made by the PINNED compiler: its own .comment section says which one (what is in the file, not what a log says)
+          readelf -p .comment build/open_inteng | grep -qF 'GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0' || { echo "::error::the program was not made by the pinned g++-13 (13.3.0-6ubuntu2~24.04.2)"; exit 1; }
 
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure

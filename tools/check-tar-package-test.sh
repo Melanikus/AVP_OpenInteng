@@ -148,6 +148,19 @@ if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "more entries" && [ ! -e 
 said=$(bash "$CHECK" "$work/good.tar.gz" "$work/dest-entries-bad" --max-entries 1x 2>&1); code=$?
 if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "whole number" && [ ! -e "$work/dest-entries-bad" ]; then ok "a limit of entries that is not a whole number is refused"; else bad "a bad entries limit was taken"; fi
 
+# ---- the checker is started by programs that IGNORE SIGPIPE (GitHub's runner starts every step's shell that way; an ignored signal is inherited by everything it starts). tar, with its output cut off by
+# `head` once the limit of entries is passed, then does not die of SIGPIPE (exit 141): it gets "Broken pipe" and ends with exit 2. A checker that took only 0 and 141 for a good listing said "this is not
+# a tar archive tar can read" for an archive that was only too long. So the limit cases run again here with SIGPIPE ignored.
+ignoring() { ( trap '' PIPE; bash "$@" ); }
+said=$(ignoring "$CHECK" "$work/folders.tar.gz" "$work/dest-folders-ign" 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "more entries" && [ ! -e "$work/dest-folders-ign" ]; then ok "1,500 empty folders with SIGPIPE ignored: refused for the entries, nothing extracted"; else bad "1,500 folders with SIGPIPE ignored: exit $code, said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+said=$(ignoring "$CHECK" "$work/good.tar.gz" "$work/dest-entries-ign" --max-entries 3 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "more entries" && [ ! -e "$work/dest-entries-ign" ]; then ok "a limit of 3 entries with SIGPIPE ignored: refused for the entries"; else bad "limit 3 with SIGPIPE ignored: exit $code, said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+said=$(ignoring "$CHECK" "$work/good.tar.gz" "$work/dest-good-ign" 2>&1); code=$?
+if [ "$code" -eq 0 ] && [ -f "$work/dest-good-ign/top/License.txt" ]; then ok "a good package with SIGPIPE ignored: passes and is extracted"; else bad "a good package with SIGPIPE ignored: exit $code, said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+said=$(ignoring "$CHECK" "$work/text.tar.gz" "$work/dest-text-ign" 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "archive\|gzip\|not" && [ ! -e "$work/dest-text-ign" ]; then ok "a file that is no archive, with SIGPIPE ignored: still refused as no archive"; else bad "no archive with SIGPIPE ignored: exit $code"; fi
+
 if [ "$failed" -ne 0 ]; then echo "SOME CHECKS FAILED ($failed)"; exit 1; fi
 echo "All checks passed"
 exit 0
