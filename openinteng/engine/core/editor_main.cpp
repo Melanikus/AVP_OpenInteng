@@ -8807,6 +8807,159 @@ static bool HierarchyKey(WPARAM key)
 }
 // (TEXTURE MAPPING: in texture_map_screen.cpp)
 
+// A SCREEN CHANGE, whoever makes it: the bar's pick of another screen (the frame's screen change, RunAction) and a program's START ON A SCREEN (-screen, EnterTheStartScreen): the one place where every mode's
+// entry and leave run, so that a screen started by the command line is in the state the Mode menu's row would have made (2026-12-20: Light Sourcing's start turns Gouraud on and lights the view, Object Placement's turns
+// its look on, Sky Map's moves the camera and makes the draft sun; a -screen start used to skip all of it and showed a view no map maker sees). `atStart`: the program's own start, which saves nothing (the hub's leave
+// writes the camera file and the level) and has no selected object for Track Editing's entry to take (the screen then starts as -screen always started it, with no track loaded). Called with barScreen the
+// screen being left and host.screen the one to enter.
+static void ChangeTheScreen(EditorHostState &host, bool atStart)
+{
+	bool const intoTextureMap = !IsTheTextureMapScreen(barScreen) && IsTheTextureMapScreen(host.screen), outOfTextureMap = IsTheTextureMapScreen(barScreen) && !IsTheTextureMapScreen(host.screen);
+	bool const intoLight = !IsALightScreen(barScreen) && IsALightScreen(host.screen), outOfLight = IsALightScreen(barScreen) && !IsALightScreen(host.screen);
+	bool const intoHierarchy = !IsTheHierarchyScreen(barScreen) && IsTheHierarchyScreen(host.screen), outOfHierarchy = IsTheHierarchyScreen(barScreen) && !IsTheHierarchyScreen(host.screen);
+
+	// the mode left lets go of its own first (Texture Map's removed polygons go into the bytes), then the view loads the working bytes when they changed (the view gap), then the mode
+	// entered starts on that view
+	if (outOfTextureMap)
+	{
+		LeaveTextureMap();
+	}
+
+	if (outOfLight)
+	{
+		LeaveLightSourcing();
+	}
+
+	if (outOfHierarchy)
+	{
+		LeaveHierarchy();
+	}
+
+	ShowTheWorkingBytes();
+
+	if (intoTextureMap)
+	{
+		EnterTextureMap();
+	}
+
+	size_t const wasScreen = barScreen;
+
+	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
+	if (wasScreen == host::kIntengHub && host.screen != host::kIntengHub)
+	{
+		if (!atStart)
+		{
+			CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand, so it saves nothing)
+		}
+
+		SmallModulesForget();   // and its first loop empties Find Small Modules' list (DAT_00631250, 0x4476f1; TB-C4)
+	}
+	else if (host.screen == host::kIntengHub && wasScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[wasScreen].name, "Shape Morph") != 0)
+	{
+		// a mode left for Construction by an item of its own that is not the exit sweep's (Object Placement's Acoustic page Exit: FUN_004d9820 0x4d9925): every mode's exit but Shape Morph's
+		// runs FUN_004704d0(10) (CS-5 .. CS-16; Shape Morph FUN_004ca190 does not)
+		CameraPositionSaved(10);
+	}
+
+	// every arrival at Construction is the hub's set-up FUN_00447550, which puts the rotation centre back on the objects' average (0x447652, CAM-7), Shape Morph's way back too
+	if (host.screen == host::kIntengHub && wasScreen != host::kIntengHub)
+	{
+		RotationCentreDefault();
+	}
+
+	if (intoLight)
+	{
+		EnterLightSourcing();
+	}
+
+	if (intoHierarchy)
+	{
+		EnterHierarchy();
+	}
+
+	barScreen = host.screen;
+
+	OnScreenChanged(wasScreen, barScreen);   // every mode's start and leave hooks (also run by ShowTheScreen, a mode's own Exit or Tab)
+
+	// leaving the hub for a mode: the hub's selection lists are freed (FUN_004476d0) and the mode builds its own (SEL-2): nothing selected in the hub is current in the mode. First, with the
+	// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
+	if (wasScreen == host::kIntengHub)
+	{
+		// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
+		if (!atStart && LevelChangedSinceSave() && !OnlyDeclinedChanges())
+		{
+			SaveAtIntengsPoint();
+		}
+
+		host::Selection_Clear();
+	}
+
+	if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
+	{
+		StrategyCleanNow();   // FUN_00524cc0 -> FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on entry from the hub (W-3)
+	}
+
+	// a screen starts on its first page (Track Editing on page 2: a track is loaded when it is entered, host::kTrackPageEntry); Waypoint mode starts in its first mode
+	EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);
+	waypointMode.Enter();
+
+	if (!LoadTheMenus())
+	{
+		LogString("menus: the bar of screen " + std::to_string(barScreen) + " couldn't be made (editor_bar.cpp), so the editor closed");
+		host.running = false;
+	}
+
+	// Object Placement's Edit Track (0x36) goes to the Track Edit screen: the selected object's track is loaded there, or the screen does not change
+	if (OnTheTrackScreen() && trackEd.state == host::TrackState::Off && !atStart)
+	{
+		if (!TrackEditEnter())
+		{
+			barScreen = wasScreen;
+			LoadTheMenus();
+		}
+
+		host.statusWords = nullptr;   // Edit Track's own words stay on the status line
+	}
+	else if (!OnTheTrackScreen() && trackEd.state != host::TrackState::Off)
+	{
+		TrackEditLeftByOtherWay();
+	}
+
+	// Acoustic Mode: entered (AC-1, FUN_004f5620), or left by its Exit or any other way (AC-8, FUN_004f56c0: the picks let go of)
+	if (IsTheAcousticScreen(barScreen) && !IsTheAcousticScreen(wasScreen))
+	{
+		AcousticEnter();
+	}
+	else if (!IsTheAcousticScreen(barScreen) && IsTheAcousticScreen(wasScreen))
+	{
+		AcousticLeave();
+	}
+}
+
+
+// THE START ON A SCREEN (-screen, -at's screen): the program starts on the hub as a person does and goes to the screen asked for through the same entry as the Mode menu's row (ChangeTheScreen). Called once, with the level
+// open. barScreen is the screen asked for until then (the bars and the ini checks before the level read it).
+// The hub's Light Sourcing row is not the start's: the row goes to the Doors bar or the Hierarchy bar by what the level holds (the redirect in RunAction, before the screen change), and a -screen start names its
+// bar exactly, so it gets that bar and no other. That is the start's meaning, not a gap.
+static void EnterTheStartScreen()
+{
+	size_t const want = barScreen;
+
+	if (want == host::kIntengHub || want >= host::kIntengScreenCount)
+	{
+		return;
+	}
+
+	barScreen = host::kIntengHub;
+
+	EditorHostState host = {};
+
+	host.running = running;
+	host.screen = want;
+	ChangeTheScreen(host, true);
+	running = host.running;
+}
+
 void RunAction(int32_t id)
 {
 	if (PlacementAttachRefuses()) return;   // the picker's object follows the mouse: no command runs until it is put down or given up (PlacementAttachRefuses)
@@ -9526,122 +9679,7 @@ void RunAction(int32_t id)
 	// A pick that went to another screen: that screen's bar is made and shown
 	if (host.screen != barScreen)
 	{
-		bool const intoTextureMap = !IsTheTextureMapScreen(barScreen) && IsTheTextureMapScreen(host.screen), outOfTextureMap = IsTheTextureMapScreen(barScreen) && !IsTheTextureMapScreen(host.screen);
-		bool const intoLight = !IsALightScreen(barScreen) && IsALightScreen(host.screen), outOfLight = IsALightScreen(barScreen) && !IsALightScreen(host.screen);
-		bool const intoHierarchy = !IsTheHierarchyScreen(barScreen) && IsTheHierarchyScreen(host.screen), outOfHierarchy = IsTheHierarchyScreen(barScreen) && !IsTheHierarchyScreen(host.screen);
-
-		// the mode left lets go of its own first (Texture Map's removed polygons go into the bytes), then the view loads the working bytes when they changed (the view gap), then the mode
-		// entered starts on that view
-		if (outOfTextureMap)
-		{
-			LeaveTextureMap();
-		}
-
-		if (outOfLight)
-		{
-			LeaveLightSourcing();
-		}
-
-		if (outOfHierarchy)
-		{
-			LeaveHierarchy();
-		}
-
-		ShowTheWorkingBytes();
-
-		if (intoTextureMap)
-		{
-			EnterTextureMap();
-		}
-
-		size_t const wasScreen = barScreen;
-
-		// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
-		if (wasScreen == host::kIntengHub && host.screen != host::kIntengHub)
-		{
-			CameraPositionSaved(10);
-			SmallModulesForget();   // and its first loop empties Find Small Modules' list (DAT_00631250, 0x4476f1; TB-C4)
-		}
-		else if (host.screen == host::kIntengHub && wasScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[wasScreen].name, "Shape Morph") != 0)
-		{
-			// a mode left for Construction by an item of its own that is not the exit sweep's (Object Placement's Acoustic page Exit: FUN_004d9820 0x4d9925): every mode's exit but Shape Morph's
-			// runs FUN_004704d0(10) (CS-5 .. CS-16; Shape Morph FUN_004ca190 does not)
-			CameraPositionSaved(10);
-		}
-
-		// every arrival at Construction is the hub's set-up FUN_00447550, which puts the rotation centre back on the objects' average (0x447652, CAM-7), Shape Morph's way back too
-		if (host.screen == host::kIntengHub && wasScreen != host::kIntengHub)
-		{
-			RotationCentreDefault();
-		}
-
-		if (intoLight)
-		{
-			EnterLightSourcing();
-		}
-
-		if (intoHierarchy)
-		{
-			EnterHierarchy();
-		}
-
-		barScreen = host.screen;
-
-		OnScreenChanged(wasScreen, barScreen);   // every mode's start and leave hooks (also run by ShowTheScreen, a mode's own Exit or Tab)
-
-		// leaving the hub for a mode: the hub's selection lists are freed (FUN_004476d0) and the mode builds its own (SEL-2): nothing selected in the hub is current in the mode. First, with the
-		// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
-		if (wasScreen == host::kIntengHub)
-		{
-			// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
-			if (LevelChangedSinceSave() && !OnlyDeclinedChanges())
-			{
-				SaveAtIntengsPoint();
-			}
-
-			host::Selection_Clear();
-		}
-
-		if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
-		{
-			StrategyCleanNow();   // FUN_00524cc0 -> FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on entry from the hub (W-3)
-		}
-
-		// a screen starts on its first page (Track Editing on page 2: a track is loaded when it is entered, host::kTrackPageEntry); Waypoint mode starts in its first mode
-		EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);
-		waypointMode.Enter();
-
-		if (!LoadTheMenus())
-		{
-			LogString("menus: the bar of screen " + std::to_string(barScreen) + " couldn't be made (editor_bar.cpp), so the editor closed");
-			host.running = false;
-		}
-
-		// Object Placement's Edit Track (0x36) goes to the Track Edit screen: the selected object's track is loaded there, or the screen does not change
-		if (OnTheTrackScreen() && trackEd.state == host::TrackState::Off)
-		{
-			if (!TrackEditEnter())
-			{
-				barScreen = wasScreen;
-				LoadTheMenus();
-			}
-
-			host.statusWords = nullptr;   // Edit Track's own words stay on the status line
-		}
-		else if (!OnTheTrackScreen() && trackEd.state != host::TrackState::Off)
-		{
-			TrackEditLeftByOtherWay();
-		}
-
-		// Acoustic Mode: entered (AC-1, FUN_004f5620), or left by its Exit or any other way (AC-8, FUN_004f56c0: the picks let go of)
-		if (IsTheAcousticScreen(barScreen) && !IsTheAcousticScreen(wasScreen))
-		{
-			AcousticEnter();
-		}
-		else if (!IsTheAcousticScreen(barScreen) && IsTheAcousticScreen(wasScreen))
-		{
-			AcousticLeave();
-		}
+		ChangeTheScreen(host, false);
 	}
 
 	if (host.statusWords)
@@ -15952,6 +15990,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	AvPxPictures_SetSecondFolder(ownFolder);
 
 	// A run started on the Hierarchy screen is IN the mode as one that moved there is (its models listed from the data folder's avp_huds, the view ready): the hidden scenario runs start so
+	// (and once more in EnterTheStartScreen, with the level open: EnterHierarchy does nothing the second time, onHierarchy is set)
 	if (IsTheHierarchyScreen(startScreen))
 	{
 		EnterHierarchy();
@@ -16145,6 +16184,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 
 	// A proof run that starts on the Texture Map screen is in the mode, as if its item had been used (the draw mode is Polygon, the previous one kept for the way out)
+	// (the entry runs once more when the level is open, in EnterTheStartScreen: EnterTextureMap does nothing the second time, onTextureMap is set)
 	if (IsTheTextureMapScreen(barScreen))
 	{
 		EnterTextureMap();
@@ -16202,6 +16242,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		host::ShapesStartScreen_Begin(shapes);
 		ShapesSearchTheOpenedLevel();
 	}
+
+	// THE SCREEN ASKED FOR BY -screen is entered as the Mode menu's row enters it (every mode's entry: ChangeTheScreen), now that the level is open
+	EnterTheStartScreen();
 
 	long frames = 0;
 	bool pictureSaved = false;
@@ -17552,6 +17595,15 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			std::string const window = host::Dialogs_OpenName();
 
 			printf("AVP_OpenInteng: keys: shot-%02d.png: window %s\n", keyShot, window.empty() ? "none" : ("\"" + window + "\"").c_str());
+
+			// and the look the shot was drawn in, on a line of its own: the draw mode, "+unlit" with the Gouraud switch off, "+headlight", and ", placement look" while Object Placement's own look is on (a state a screen's
+			// entry makes: a -screen start must read as the Mode menu's row does)
+			{
+				auto const view = ViewToggles_Now();
+				char const *const draw = view.drawMode == host::DrawMode::Polyline ? "polyline" : view.drawMode == host::DrawMode::FilledPolyline ? "filledpolyline" : view.drawMode == host::DrawMode::WireTextured ? "wire-textured" : "polygon";
+
+				printf("AVP_OpenInteng: keys: shot-%02d.png: view %s%s%s%s\n", keyShot, draw, view.gouraud == host::Gouraud::Off ? "+unlit" : "", view.headlight ? "+headlight" : "", PlacementLighting_LookOn() ? ", placement look" : "");
+			}
 			fflush(stdout);
 		}
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)

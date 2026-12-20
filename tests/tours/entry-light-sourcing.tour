@@ -1,0 +1,13 @@
+# A screen's ENTRY, started by -screen (2026-12-20): Light Sourcing's entry turns Gouraud on and lights the view (light_screen.cpp EnterLightSourcing), as the Mode menu's row does. A tour starts a screen by
+# -screen, so this tour is the control that the start goes through the same entry: the shot's view line must not read "+unlit".
+screen   Light Sourcing (with Doors)
+level    Stranded.rif
+subject  module_base
+wiki     Light Sourcing
+
+part     the view at the start
+# from: the control: the first look from the base view
+step     the first look is lit
+do       orbit:module_base:45:360:0:135
+expect   log has view polygon
+expect   log lacks +unlit

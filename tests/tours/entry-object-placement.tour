@@ -1,0 +1,17 @@
+# A screen's ENTRY, started by -screen (2026-12-20): Object Placement's entry turns the mode's look on (the modules plain, the objects as Lighting says: editor_main.cpp OnScreenChanged, placement_lighting.cpp), as
+# the Mode menu's row does. A tour starts a screen by -screen, so this tour is the control that the start goes through the same entry: the shot's view line must say "placement look".
+screen   Object Placement
+level    Stranded.rif
+subject  module_base
+wiki     Object Placement
+
+part     the view at the start
+# from: the control: the first look from the base view
+step     the first look has the mode's look
+do       orbit:module_base:45:360:0:135
+expect   log has placement look
+
+step     the Lighting row flips that look (it was the Gouraud switch on a start that skipped the entry)
+do       menu:Misc>Lighting
+settle   10
+expect   status has Lighting: on (the placed objects are lit

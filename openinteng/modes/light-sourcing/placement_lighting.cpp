@@ -49,6 +49,11 @@ bool PlacementLightingOn()
 	return placementLighting;
 }
 
+bool PlacementLighting_LookOn()
+{
+	return placementLook;
+}
+
 void PlacementLighting_Frame(char const *screen)
 {
 	// any way out of the mode ends the look (inteng loads the level again): its Exit and Tab set the screen themselves (LeaveTheMode -> ShowTheScreen), past the editor's screen change
