@@ -871,6 +871,21 @@ static bool KeyScriptPressAt(int32_t ownX, int32_t ownY)
 	return KeyScriptMouse(kMsgMouseMove, 0, x, y) && KeyScriptMouse(kMsgLeftDown, kHeldLeft, x, y) && KeyScriptMouse(kMsgLeftUp, 0, x, y);
 }
 
+// A place of the panels' pixels: the pointer put there and nothing pressed (menulit:), or one left click there (menu:)
+static void KeyScriptPointOrPress(bool pointOnly, int32_t ownX, int32_t ownY)
+{
+	int x = 0, y = 0;
+
+	if (!pointOnly)
+	{
+		KeyScriptPressAt(ownX, ownY);
+		return;
+	}
+
+	KeyScriptPanelsToWindow(ownX, ownY, &x, &y);
+	KeyScriptMouse(kMsgMouseMove, 0, x, y);
+}
+
 static void KeyScriptMenuStop(std::string const &said)
 {
 	printf("AVP_OpenInteng: keys: menu: %s\n", said.c_str());
@@ -948,6 +963,15 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	if (frame == 1)
 	{
 		ui::Box const title = bar.TitleBox((size_t)keyMenuTitle);
+		char const *const verbWord = step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu";
+
+		// the title's menu is open already (a menulit: left it open with its row lit): a press on the title would close it, so a menu: step after it goes on from the open menu
+		if (bar.IsOpen() && bar.OpenMenu() == keyMenuTitle)
+		{
+			printf("AVP_OpenInteng: keys: %s %s: the menu is open already, its title not pressed\n", verbWord, step.text.c_str());
+			fflush(stdout);
+			return;
+		}
 
 		if (!KeyScriptPressAt(title.x + title.width / 2, title.y + title.height / 2))
 		{
@@ -955,7 +979,7 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 			return;
 		}
 
-		printf("AVP_OpenInteng: keys: menu %s: clicked the title at %d,%d\n", step.text.c_str(), (int)(title.x + title.width / 2), (int)(title.y + title.height / 2));
+		printf("AVP_OpenInteng: keys: %s %s: clicked the title at %d,%d\n", verbWord, step.text.c_str(), (int)(title.x + title.width / 2), (int)(title.y + title.height / 2));
 		fflush(stdout);
 		return;
 	}
@@ -967,6 +991,9 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	}
 
 	std::string const &want = parts[(size_t)frame - 1];
+	// menulit:'s last part is only pointed at (the row is lit for the next shot), and the row must be the only one with those words; every other part is clicked as menu: does
+	bool const lit = step.kind == host::KeyStepKind::MenuLit && (size_t)frame == parts.size();
+	char const *const verb = step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu";
 
 	if (!bar.IsOpen())
 	{
@@ -985,6 +1012,19 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 		ui::Box const cascade = bar.CascadeBox();
 		ui::MenuItem const &holder = open.items[holderAt];
 
+		size_t same = 0;
+
+		for (size_t k = 0; lit && k < holder.subCount && cascade.height > 0; k++)
+		{
+			same += KeyScriptMenuWords(holder.subItems[k].name) == want ? 1u : 0u;
+		}
+
+		if (same > 1)
+		{
+			KeyScriptMenuStop(std::to_string(same) + " rows of the cascade have the words \"" + want + "\": refused, the pointer not moved");
+			return;
+		}
+
 		for (size_t k = 0; k < holder.subCount && cascade.height > 0; k++)
 		{
 			rows += (rows.empty() ? "" : ", ") + std::string(holder.subItems[k].name);
@@ -993,8 +1033,8 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 			{
 				int32_t const x = cascade.x + cascade.width / 2, y = cascade.y + (int32_t)k * bar.ItemHeight() + bar.ItemHeight() / 2;
 
-				KeyScriptPressAt(x, y);
-				printf("AVP_OpenInteng: keys: menu %s: clicked \"%s\" in the cascade at %d,%d\n", step.text.c_str(), want.c_str(), (int)x, (int)y);
+				KeyScriptPointOrPress(lit, x, y);
+				printf("AVP_OpenInteng: keys: %s %s: %s \"%s\" in the cascade at %d,%d\n", verb, step.text.c_str(), lit ? "pointer on" : "clicked", want.c_str(), (int)x, (int)y);
 				fflush(stdout);
 				return;
 			}
@@ -1002,6 +1042,18 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	}
 
 	ui::Box const drop = bar.DropBox();
+	size_t sameShown = 0;
+
+	for (size_t k = 0; lit && k < bar.ShownItems(); k++)
+	{
+		sameShown += KeyScriptMenuWords(open.items[bar.FirstShownItem() + k].name) == want ? 1u : 0u;
+	}
+
+	if (sameShown > 1)
+	{
+		KeyScriptMenuStop(std::to_string(sameShown) + " rows of \"" + parts[0] + "\" have the words \"" + want + "\": refused, the pointer not moved");
+		return;
+	}
 
 	for (size_t k = 0; k < bar.ShownItems(); k++)
 	{
@@ -1016,8 +1068,8 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 		{
 			int32_t const x = drop.x + drop.width / 2, y = drop.y + (int32_t)k * bar.ItemHeight() + bar.ItemHeight() / 2;
 
-			KeyScriptPressAt(x, y);
-			printf("AVP_OpenInteng: keys: menu %s: clicked \"%s\" at %d,%d\n", step.text.c_str(), want.c_str(), (int)x, (int)y);
+			KeyScriptPointOrPress(lit, x, y);
+			printf("AVP_OpenInteng: keys: %s %s: %s \"%s\" at %d,%d\n", verb, step.text.c_str(), lit ? "pointer on" : "clicked", want.c_str(), (int)x, (int)y);
 			fflush(stdout);
 			return;
 		}
@@ -1180,6 +1232,7 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 				break;
 			}
 			case host::KeyStepKind::Menu:
+			case host::KeyStepKind::MenuLit:
 				PlayTheMenu(step, keyStepFrame);
 				break;
 			case host::KeyStepKind::Popup:

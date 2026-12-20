@@ -20,6 +20,8 @@
 //                           _ for a space, and . - ( ) / + ' :), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
 //                           It takes the title 2 frames and each item 1 (the bar must be shown a frame before it is pressed). A part the menu has not says which it has,
 //                           lets go of the menu (Escape) and the script goes on. Only the bar's menus: the pop-up menus (rclick) are clicked with click.
+//   menulit:TITLE>ITEM[>ITEM...]   as menu:, but the last part is only pointed at: the title is clicked (and a cascade's row), the pointer is put on the last item and nothing is
+//                           pressed, so that row is lit when the next shot is taken (the menu stays open). The same words, frames and refusals; a part that two rows share is refused too
 //   popup:ROW[>ITEM]        a row of the right-click pop-up that is open (the screen's own: rclick opens it), clicked by its words, as menu: clicks the bar's: ROW is matched to the
 //                           shown words (letters, digits, _ for a space, and . - ( ) / + ' :, in any case, the & mark and any shortcut text after a tab taken out); ROW>ITEM clicks a
 //                           row that opens a cascade, then the item of that cascade (one frame each). No pop-up open, a row the pop-up has not, or two rows with the same words:
@@ -71,7 +73,8 @@ namespace host
 		Menu,
 		Camera,
 		Popup,       // popup:ROW[>ITEM]: text is the parts joined by '>', as a Menu step's
-		PopupLit     // popuplit:ROW
+		PopupLit,    // popuplit:ROW
+		MenuLit      // menulit:TITLE>ITEM[>ITEM...]: text and frames as a Menu step's
 	};
 
 	struct KeyStep

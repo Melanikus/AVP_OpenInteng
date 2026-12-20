@@ -172,6 +172,57 @@ namespace host
 			return true;
 		}
 
+		// menu:TITLE>ITEM[>ITEM...] and menulit:TITLE>ITEM[>ITEM...]: 2 to kKeyScriptMostMenuParts parts of 1 to kKeyScriptMostMenuLetters letters each. A part's letters are the ones a menu's words can hold
+		// (letters, digits, _ for a space, . - ( ) / + ' and the colon: Texture Map's items are "Polys Shown: Textured"), kept in lower case: the editor matches them to the shown words in any case.
+		// verb is the step's word with its colon ("menu:"), for the refusal's words
+		bool ReadMenuParts(std::string const &text, std::string const &verb, KeyStep *step, std::string *why)
+		{
+			step->text.clear();
+
+			size_t parts = 1;
+			size_t letters = 0;
+
+			for (char const letter : text)
+			{
+				if (letter == '>')
+				{
+					if (letters == 0)
+					{
+						*why = verb + " has an empty part (" + verb + "TITLE>ITEM)";
+						return false;
+					}
+
+					parts++;
+					letters = 0;
+					step->text += '>';
+					continue;
+				}
+
+				if (!MenuLetterAllowed(letter))
+				{
+					*why = verb + " takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
+					return false;
+				}
+
+				if (++letters > kKeyScriptMostMenuLetters)
+				{
+					*why = "a " + verb + " part takes 1 to " + std::to_string(kKeyScriptMostMenuLetters) + " letters";
+					return false;
+				}
+
+				step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+			}
+
+			if (letters == 0 || parts < 2 || parts > kKeyScriptMostMenuParts)
+			{
+				*why = letters == 0 ? verb + " has an empty part (" + verb + "TITLE>ITEM)" : verb + " takes a title and 1 to " + std::to_string(kKeyScriptMostMenuParts - 1) + " items, joined by > (" + verb + "TITLE>ITEM)";
+				return false;
+			}
+
+			step->frames = (int)parts + 1;
+			return true;
+		}
+
 		// One step's word into *step; false with *why
 		bool ReadStep(std::string const &word, KeyStep *step, std::string *why)
 		{
@@ -303,55 +354,16 @@ namespace host
 				return ReadPopupParts(word.substr(lit ? 9 : 6), lit ? "popuplit:" : "popup:", lit ? 1 : 2, step, why);
 			}
 
+			if (word.compare(0, 8, "menulit:") == 0)
+			{
+				step->kind = KeyStepKind::MenuLit;
+				return ReadMenuParts(word.substr(8), "menulit:", step, why);
+			}
+
 			if (word.compare(0, 5, "menu:") == 0)
 			{
-				// menu:TITLE>ITEM[>ITEM...]: 2 to kKeyScriptMostMenuParts parts of 1 to kKeyScriptMostMenuLetters letters each. A part's letters are the ones a menu's words can hold
-				// (letters, digits, _ for a space, . - ( ) / + ' and the colon: Texture Map's items are "Polys Shown: Textured"), kept in lower case: the editor matches them to the shown words in any case
 				step->kind = KeyStepKind::Menu;
-				step->text.clear();
-
-				size_t parts = 1;
-				size_t letters = 0;
-
-				for (char const letter : word.substr(5))
-				{
-					if (letter == '>')
-					{
-						if (letters == 0)
-						{
-							*why = "menu: has an empty part (menu:TITLE>ITEM)";
-							return false;
-						}
-
-						parts++;
-						letters = 0;
-						step->text += '>';
-						continue;
-					}
-
-					if (!MenuLetterAllowed(letter))
-					{
-						*why = std::string("menu: takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '") + letter + "' is not";
-						return false;
-					}
-
-					if (++letters > kKeyScriptMostMenuLetters)
-					{
-						*why = "a menu: part takes 1 to " + std::to_string(kKeyScriptMostMenuLetters) + " letters";
-						return false;
-					}
-
-					step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
-				}
-
-				if (letters == 0 || parts < 2 || parts > kKeyScriptMostMenuParts)
-				{
-					*why = letters == 0 ? "menu: has an empty part (menu:TITLE>ITEM)" : "menu: takes a title and 1 to " + std::to_string(kKeyScriptMostMenuParts - 1) + " items, joined by > (menu:TITLE>ITEM)";
-					return false;
-				}
-
-				step->frames = (int)parts + 1;
-				return true;
+				return ReadMenuParts(word.substr(5), "menu:", step, why);
 			}
 
 			size_t const colon = word.find(':');

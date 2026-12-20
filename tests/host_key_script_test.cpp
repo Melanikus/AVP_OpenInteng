@@ -66,6 +66,13 @@ int main()
 	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
 	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
 
+	printf("key_script: menulit:TITLE>ITEM (the pointer on a row of the bar's menu, nothing pressed)\n");
+	Check(KeyScript_Parse("menulit:Shape>Show_the_new_pieces,menulit:Shape>Textures>All_on,shot,menu:Shape>Textures", &steps, &why) && steps.size() == 4, "menulit: reads as menu: does, two to four parts");
+	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::MenuLit && steps[0].text == "shape>show the new pieces" && steps[0].frames == 3 && KeyScript_StepFrames(steps[0]) == 3,
+		"menulit:Shape>Show_the_new_pieces is the title clicked and the pointer put on the item: 3 frames, as menu: takes");
+	Check(steps.size() == 4 && steps[1].kind == KeyStepKind::MenuLit && steps[1].text == "shape>textures>all on" && steps[1].frames == 4, "a cascade's item is a third part: 4 frames");
+	Check(steps.size() == 4 && steps[3].kind == KeyStepKind::Menu && steps[3].text == "shape>textures", "menu: keeps its own kind beside menulit:");
+
 	printf("key_script: popup:ROW (a row of the right-click pop-up)\n");
 	Check(KeyScript_Parse("popup:Shape_Mode,popuplit:Shape_Mode,popup:Create_Weapon>Pistol,shot", &steps, &why) && steps.size() == 4, "popup:, popuplit: and a cascade's popup:ROW>ITEM read");
 	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::Popup && steps[0].text == "shape mode" && steps[0].frames == 1 && KeyScript_StepFrames(steps[0]) == 1,
@@ -120,6 +127,12 @@ int main()
 	Refused("click:1:2:3", "a click is", "a click with three numbers");
 	Refused("click:16384:0", "0 to 16383", "a click past the most pixel");
 	Refused("hover:1:2", "a click is", "a verb that isn't one");
+	Refused("menulit:", "menulit: has an empty part", "menulit: with nothing");
+	Refused("menulit:Shape", "menulit: takes a title", "menulit: with a title and no item");
+	Refused("menulit:Shape>", "menulit: has an empty part", "menulit: with an item that is nothing");
+	Refused("menulit:a>b>c>d>e", "menulit: takes a title", "menulit: with 5 parts");
+	Refused("menulit:a>b!", "which '!' is not", "menulit: with a letter a menu's words do not take");
+	Refused(std::string("menulit:T>" + std::string(65, 'a')).c_str(), "1 to 64", "menulit: with a part of 65 letters");
 	Refused("popup:", "popup:", "popup: with no row");
 	Refused("popup:a>", "popup:", "popup: with an empty second part");
 	Refused("popup:a>b>c", "popup:", "popup: with three parts");
