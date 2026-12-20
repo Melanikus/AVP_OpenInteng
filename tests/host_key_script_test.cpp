@@ -131,6 +131,8 @@ int main()
 	Check(KeyScript_Parse("press:Another_seed,press:OK,press:Set_Parent_(AvPx)...,field:Seed", &steps, &why) && steps.size() == 4 && steps[0].text == "another seed" &&
 		steps[2].text == "set parent (avpx)..." && steps[3].text == "seed", "( ) . and a word's start are taken");
 	Check(KeyScript_Parse(std::string("press:" + std::string(64, 'a')).c_str(), &steps, &why) && steps.size() == 1 && steps[0].text.size() == 64, "64 letters are taken");
+	Check(KeyScript_Parse("press:bunky0_#98^_carries_riders,press:bunky0_#98", &steps, &why) && steps.size() == 2 && steps[0].text == "bunky0 #98, carries riders" && steps[1].text == "bunky0 #98",
+		"a # is a letter of a part's words (Set Parent's rows are \"bunky0 #98, carries riders\"), kept as typed, so a row can be pressed by its number");
 	Refused("press:", "1 to 64", "press: with no words");
 	Refused("tick:", "1 to 64", "tick: with no words");
 	Refused(std::string("field:" + std::string(65, 'a')).c_str(), "1 to 64", "field: with 65 letters");
