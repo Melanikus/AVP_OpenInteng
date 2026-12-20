@@ -295,6 +295,20 @@ target_compile_definitions(crash_report_linux_test PRIVATE OI_CRASH_TEST)   # th
 target_link_libraries(crash_report_linux_test PRIVATE pthread)
 target_link_options(crash_report_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME crash_report_linux_test COMMAND crash_report_linux_test)
+# oom_guard_linux_test (added 2026-12-20): the Linux editor's out-of-memory guard (stand-ins/oom_guard_linux.cpp): a refusal when nothing changed, the reserve, and the close that waits for a level save's replace.
+# It runs itself once for each case, in a folder of its own, and opens no window. Linked with the crash record (the close writes its lines through it) and the stand-ins the replace uses.
+add_executable(oom_guard_linux_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/oom_guard_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/oom_guard_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/crash_report_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(oom_guard_linux_test)
+target_compile_definitions(oom_guard_linux_test PRIVATE OI_CRASH_TEST)
+target_link_libraries(oom_guard_linux_test PRIVATE pthread)
+target_link_options(oom_guard_linux_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
 
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
