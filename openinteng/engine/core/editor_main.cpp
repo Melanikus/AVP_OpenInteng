@@ -16259,6 +16259,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 #ifdef OI_CRASH_TEST
 		if (crashNowKind >= 0 && ++crashNowFrames == 3)
 		{
+			LogString("crash test: the last words, still waiting in the list of the log when the crash comes");   // the record must come after this line, not instead of it
 			host::CrashReport_CrashNow(crashNowKind);   // a test build's own request (-crashnow): it does not come back
 		}
 #endif

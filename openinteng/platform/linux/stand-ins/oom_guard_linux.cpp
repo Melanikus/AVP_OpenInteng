@@ -114,6 +114,15 @@ namespace host
 		if (!CrashReport_SetLog(path.c_str(), &why))
 		{
 			LogString(std::string("crash record: ") + why);   // one plain line, so a missing record is explained
+			return;
+		}
+
+		// the log's own thread that writes its waiting lines for the handler (logstring.h): the lines just before a crash come out before the record
+		int wake = -1, answer = -1;
+
+		if (LogStartCrashFlush(&wake, &answer))
+		{
+			CrashReport_SetFlusher(wake, answer);
 		}
 	}
 
