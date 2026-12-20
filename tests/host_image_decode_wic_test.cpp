@@ -577,6 +577,14 @@ int main()
 		Check(tally.differ == 0 && tally.weRefuse == 0, "(3) PNGs made by WIC's own encoder: every pixel the same (" + std::to_string(tally.same) + " same, " + std::to_string(tally.differ) + " differ, " + std::to_string(tally.weRefuse) + " WIC takes and we refuse)");
 	}
 
+	// the test's own folder goes: the files it made in it by name (a file of it that is not there is no matter), then the folder
+	for (wchar_t const *name : { L"p.png", L"p.bmp", L"probe.png", L"probe.bmp", L"wic.png" })
+	{
+		DeleteFileW((folder + L"\\" + name).c_str());
+	}
+
+	RemoveDirectoryW(folder.c_str());
+
 	printf("the biggest difference on a 16-bit PNG: %d level(s) of 255 (WIC's narrowing of 16 bits is not a formula: 4 percent of the samples land one level off the rounded one)\n", worstSixteen);
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
