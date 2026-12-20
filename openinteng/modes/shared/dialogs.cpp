@@ -312,6 +312,16 @@ namespace host
 		screen.height = height > 0 ? height : 480;
 	}
 
+	int32_t Dialogs_ScreenHeight()
+	{
+		return screen.height;
+	}
+
+	int32_t Dialogs_TextWidth(std::string const &text)
+	{
+		return TextWidth(text);
+	}
+
 	int32_t Dialogs_ScreenWidth()
 	{
 		return screen.width;

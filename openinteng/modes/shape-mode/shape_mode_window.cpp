@@ -13,6 +13,7 @@
 #include "editor_shared.h"   // statusWords: the status line
 #include "shape_mode.h"      // the screen's slicer calls
 #include "shape_pieces.h"
+#include "text_wrap.h"       // the result words cut to the window's width
 
 namespace
 {
@@ -62,7 +63,7 @@ namespace
 		return true;
 	}
 
-	// The words cut into lines of at most `width` letters, at spaces (a window label is one line)
+	// The words cut into lines of at most `width` letters, at spaces (a window label is one line). The slicer's result words use host::TextWrap (by pixels) instead; the other windows below keep this
 	std::vector<std::string> Wrapped(std::string const &words, size_t width, size_t most)
 	{
 		std::vector<std::string> lines;
@@ -96,6 +97,12 @@ namespace
 
 		return lines;
 	}
+
+	int32_t const kLabelWidth = 456;      // a result line's width: the label's box
+	int32_t const kLineHeight = 18;
+	int32_t const kWindowHeight = 432;    // the window with 7 result lines (what 640 x 480 holds)
+	size_t const kLeastLines = 7;
+	size_t const kMostExtraLines = 20;
 
 	host::DialogWidget Label(std::string const &text, int32_t y)
 	{
@@ -185,20 +192,26 @@ namespace
 		hullWords.box = { 30, 223, 438, 18 };
 		widgets.push_back(hullWords);                                                                    // 15
 
-		std::vector<std::string> const lines = Wrapped(told, 70, 7);
+		// the result words, cut to the label's width in the dialogs' own font, in as many lines as the screen has room for (7 on a 640 x 480 one, more on a bigger window): none runs past
+		// the window's edge, and words left out for want of lines are said by a "..." (the whole words are on the status line, and in the log)
+		int32_t const room = host::Dialogs_ScreenHeight() - 40 - kWindowHeight;
+		size_t const extraLines = room <= 0 ? 0 : (size_t)(room / kLineHeight) > kMostExtraLines ? kMostExtraLines : (size_t)(room / kLineHeight);
+		size_t const lineCount = kLeastLines + extraLines;
+		int32_t const buttonsAt = 392 + (int32_t)extraLines * kLineHeight;
+		std::vector<std::string> const lines = host::TextWrap(told, kLabelWidth, lineCount, host::Dialogs_TextWidth, nullptr);
 
-		for (size_t l = 0; l < 7; l++)
+		for (size_t l = 0; l < lineCount; l++)
 		{
-			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 254 + (int32_t)l * 18));   // 16 to 22
+			widgets.push_back(Label(l < lines.size() ? lines[l] : std::string(), 254 + (int32_t)l * kLineHeight));   // 16 on
 		}
 
-		widgets.push_back(Button("Slice", kSliceAnswer, 12, 90, 392));
-		widgets.push_back(Button("Another seed", kAnotherAnswer, 112, 120, 392));
-		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, 392));
+		widgets.push_back(Button("Slice", kSliceAnswer, 12, 90, buttonsAt));
+		widgets.push_back(Button("Another seed", kAnotherAnswer, 112, 120, buttonsAt));
+		widgets.push_back(Button("Close", host::kDialogEscape, 378, 90, buttonsAt));
 
 		spec.title = "Shape Mode: slice the shape";
 		spec.width = 480;
-		spec.height = 432;
+		spec.height = kWindowHeight + (int32_t)extraLines * kLineHeight;
 		spec.returnAnswer = kSliceAnswer;
 		spec.viewStaysLive = true;   // the shape and its cut lines are seen as they are made
 		spec.widgets = widgets;

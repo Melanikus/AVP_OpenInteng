@@ -48,6 +48,10 @@ namespace host
 	// That box's width, for a form sized to the screen before it opens (all_stock_maps_ui.h's disclaimer)
 	int32_t Dialogs_ScreenWidth();
 
+	// Its height, for a form that takes the room the screen has (the slicer window's result words), and the width of a text in the dialogs' own font, for words cut to a window's width
+	int32_t Dialogs_ScreenHeight();
+	int32_t Dialogs_TextWidth(std::string const &text);
+
 	// A left press at (x, y) of the screen's pixels, and a key: isChar for kMsgChar (key is the letter), else a virtual key. Both return true when a dialog took it.
 	bool Dialogs_Press(int32_t x, int32_t y);
 	bool Dialogs_RightPress(int32_t x, int32_t y);   // a RIGHT press: a list's onRight on the row under it; true when a dialog is open (it takes the press)
