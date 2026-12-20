@@ -246,6 +246,7 @@ static bool FinishesIn(int seconds, int (*work)(), int *status)
 
 	if (child == 0)
 	{
+		prctl(PR_SET_PDEATHSIG, SIGKILL);   // a child that waits in open() must not outlive a test that was stopped
 		_exit(work());
 	}
 

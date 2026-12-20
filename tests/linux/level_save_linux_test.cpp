@@ -301,8 +301,8 @@ int main()
 
 	if (lstat(kStockLevelName, &stockSeen) != 0 || !S_ISREG(stockSeen.st_mode))
 	{
-		printf("  not tried: no stock level (a plain file \"%s\" in this folder: tests/linux/run-level-save-tests.sh puts one there)\n", kStockLevelName);
-		return 0;
+		printf("  NOT TRIED: no stock level (a plain file \"%s\" in this folder: tests/linux/run-level-save-tests.sh puts one there)\n", kStockLevelName);
+		return 77;   // not 0: a test that ran nothing is not one that passed (77 is what ctest calls a skip)
 	}
 
 	char folderMade[] = "level_save_linux_test.XXXXXX";
@@ -367,6 +367,7 @@ int main()
 
 		if (child == 0)
 		{
+			prctl(PR_SET_PDEATHSIG, SIGKILL);   // a child that waits in open() must not outlive a test that was stopped
 			std::string why, backup;
 			host::LevelSaveSitting sitting;
 			OpenLevelFile open;
