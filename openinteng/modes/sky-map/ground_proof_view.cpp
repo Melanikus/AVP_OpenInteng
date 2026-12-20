@@ -401,6 +401,8 @@ namespace
 
 void host::GroundInset_Frame(bool onSkyMap, int windowWidth, int windowHeight)
 {
+	StateLine_Add("homelookwait", std::to_string((long long)homeLookWait));   // frames to go before a new home's look is said; 0 when none is asked (a scenario checks a request does not outlive its screen)
+
 	bool const wasOn = insetOnSkyMap && insetShown;
 
 	insetOnSkyMap = onSkyMap;
@@ -408,6 +410,8 @@ void host::GroundInset_Frame(bool onSkyMap, int windowWidth, int windowHeight)
 	if (!onSkyMap || !insetShown)
 	{
 		// the plot's preview set its own inset (or none) this frame before this was called: nothing of this one's is left for it
+		homeLookWait = 0;   // a request for the home's words can't outlive the screen or the inset (it counted down only while the inset was drawn)
+		homeLookWords.clear();
 		if (wasOn)
 		{
 			LetTheInsetGo();
@@ -582,10 +586,14 @@ std::string host::GroundInset_AimAt(int body)
 	return NameOf(body) + ": the map stands on it, so the ground view looks at " + (sun >= 0 ? NameOf(sun) : std::string("nothing above the horizon"));
 }
 
-void host::GroundInset_AimAgain()
+void host::GroundInset_AskLookFromHomeWords()
 {
 	homeLookWait = 3;   // frames: the sky read is the last draw's, so the words are made once the new home has been drawn
 	homeLookWords.clear();
+}
+
+void host::GroundInset_AimAgain()
+{
 	insetAimed = -1;   // the next frame's opening body (OpeningBody), from the new home's sky
 	insetAimedShip = -1;
 	insetFree = false;

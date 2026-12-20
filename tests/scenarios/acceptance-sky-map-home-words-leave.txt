@@ -1,0 +1,28 @@
+# SET HOME HERE'S WORDS ABOUT THE GROUND VIEW come about 3 frames after the click, from the sky as drawn (ground_proof_view.h). A request for them must not outlive
+# the inset: with the small screen hidden (Shift+F6) GroundInset_Frame returns early and never counts it down, so before the fix the request sat at 3 frames, and
+# counted down on the next visit, perhaps on another level. The state field homelookwait is the frames to go; it reads 0 when none is asked.
+# On a fresh Colony (genshd1): two planets, the small screen hidden, Set home on the second: nothing may be left asking.
+start-args genshd1 -at 0 0 0 0 0
+pictures on
+state
+click-bar Mode > Sky Map
+expect-screen Sky Map
+wait 600
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+click-win 950 100 right
+wait 300
+click-popup 2
+wait 900
+expect-status PLANET 3 added round STAR 1
+expect-field homelookwait 0
+chord Shift F6
+wait 600
+expect-status The ground inset: hidden
+click-bar Sky > Set home here
+wait 900
+state
+expect-status home set: PLANET 3
+expect-field homelookwait 0

@@ -1937,7 +1937,7 @@ static void SkyMapSetHomeHere()
 		LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone (as the sun window's write)
 		host::GroundInset_AimAgain();   // the ground view turns to the sun from the new home (the body selected is the home now: not on its own sky)
 		host::StarEdit_RecordsChanged(records);   // Ctrl+Z takes it back, a ship's home mark it took off too
-		// the words about the ground view are said a few frames later, when the sky shows the new home (editor_main.cpp, after GroundInset_Frame)
+		host::GroundInset_AskLookFromHomeWords();   // its words are said a few frames later, when the sky shows the new home (after GroundInset_Frame, below)
 	}
 
 	statusWords = skyHomeWords.c_str();

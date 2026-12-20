@@ -74,6 +74,9 @@ namespace host
 	// home has been drawn, true to what the small screen then shows. True with the words once; false while they are not made yet or were taken
 	bool GroundInset_TakeLookFromHomeWords(std::string *words);
 
+	// Asks for those words: only a PLANET or moon made the home (a ship home says its own: the ground view looks from the ship, with no ground)
+	void GroundInset_AskLookFromHomeWords();
+
 	// The aim put back as it was (a number GroundInset_Aimed gave, -1 too), not counted as one asked for and saying nothing: a double click's first
 	// click turned the ground view, and a double click leaves it as it was (star_proof_view.h StarProof_ClickBody; added 2026-12-14)
 	void GroundInset_AimBack(int body);
