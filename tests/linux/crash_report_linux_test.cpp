@@ -124,6 +124,11 @@ static int Child(std::string const &which, char const *logPath)
 		host::CrashReport_SetLog(logPath, &why);
 		host::CrashReport_SetBuild("abc1234 test build");
 		host::CrashReport_SetOpen("/home/someone/secret-folder/demo.rif", "Object Placement");
+
+		if (which == "inhandler")
+		{
+			host::CrashReport_CrashInTheHandler(true);   // OUR handler crashes itself, after its first line
+		}
 	}
 
 	std::string what = which;
@@ -133,7 +138,7 @@ static int Child(std::string const &which, char const *logPath)
 		what = what.substr(6);
 	}
 
-	if (what == "null" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder")
+	if (what == "null" || what == "inhandler" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder")
 	{
 		*nothing = 1;
 	}
@@ -155,6 +160,21 @@ static int Child(std::string const &which, char const *logPath)
 	else if (what == "overflow")
 	{
 		return Recurse(0);
+	}
+	else if (what == "threadoverflow" || what == "threadoverflow-bare")
+	{
+		bool const helper = what == "threadoverflow";
+		std::thread crasher([helper]()
+		{
+			if (helper)
+			{
+				host::CrashReport_ThisThread();   // what every thread the editor starts does first
+			}
+
+			Recurse(0);
+		});
+
+		crasher.join();
 	}
 	else if (what == "thread")
 	{
@@ -326,6 +346,8 @@ static void OneCrash(char const *self, std::string const &folder, char const *wh
 	size_t const crashAt = text.find("crash: code ");
 	std::string const crashLines = crashAt == std::string::npos ? std::string() : text.substr(crashAt);
 
+	// THE CAP (ours): at most 32 places and a record of less than 8,192 letters, whatever the recursion's depth (an endless recursion has a thousand frames)
+	Check(places.size() <= 32 && crashLines.size() < 8192, label + "the record is capped: " + std::to_string(places.size()) + " places (at most 32), " + std::to_string(crashLines.size()) + " letters (under 8,192)");
 	Check(!crashLines.empty() && crashLines.find('/') == std::string::npos && crashLines.find("someone") == std::string::npos && crashLines.find("secret-folder") == std::string::npos
 		&& crashLines.find(folder) == std::string::npos, label + "no '/', no folder, no home and no user word anywhere in the crash lines");
 }
@@ -366,9 +388,47 @@ int main(int argc, char **argv)
 	OneCrash(self, folder, "abort", SIGABRT, "SIGABRT");
 	OneCrash(self, folder, "overflow", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "thread", SIGSEGV, "SIGSEGV");
+	OneCrash(self, folder, "threadoverflow", SIGSEGV, "SIGSEGV");   // a stack overflow on a second thread that gave itself an alternate stack: reported as the main thread's is
 #ifndef __SANITIZE_ADDRESS__   // under ASan a double free is ASan's own report and exit, not glibc's abort: this case is for the plain build
 	OneCrash(self, folder, "doublefree", SIGABRT, "SIGABRT");   // a crash inside malloc's own machinery: the handler asks for no memory
 #endif
+
+#ifndef __SANITIZE_ADDRESS__   // ASan gives every thread an alternate stack of its own, so the control does not apply under it
+	puts("A stack overflow on a thread that did not give itself an alternate stack is not reported (why the call exists):");
+	{
+		std::string const log = folder + "/avp_log_threadoverflow-bare.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "threadoverflow-bare", log);
+
+		Check(ended == SIGSEGV && ReadWhole(log).find("crash:") == std::string::npos, "without the call the child still dies by SIGSEGV, and no record can be made (the handler has no stack to run on): the control for the check above");
+	}
+#endif
+
+	puts("A crash inside OUR handler (a test hook, right after the first line):");
+	{
+		std::string const log = folder + "/avp_log_inhandler.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "inhandler", log);
+		std::string const text = ReadWhole(log);
+
+		Check(ended == SIGSEGV, "the child ends at once by the signal, no loop and no hang: " + std::to_string(ended));
+		Check(text.find("crash: code SIGSEGV") != std::string::npos && text.find("crash: code ", text.find("crash: code ") + 1) == std::string::npos && text.find("crash: on the stack:") == std::string::npos,
+			"the first line is in the log, once, and nothing after it: the handler was stopped where it crashed");
+	}
 
 	puts("The positive control (no handler set: no crash line):");
 	{

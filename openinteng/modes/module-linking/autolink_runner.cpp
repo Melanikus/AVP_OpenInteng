@@ -18,6 +18,9 @@
 #include "autolink_render.h"
 #include "autolink_run.h"
 #include "module_links.h"
+#ifndef _WIN32
+#include "../../platform/linux/stand-ins/crash_report_linux.h"   // Linux: a worker thread gives itself an alternate stack first, so a stack overflow on it is reported (CrashReport_ThisThread)
+#endif
 
 namespace host
 {
@@ -81,6 +84,10 @@ namespace host
 		// The worker: FUN_004c8930's loop, the pictures drawn by a renderer of its own
 		void Work()
 		{
+			#ifndef _WIN32
+			host::CrashReport_ThisThread();   // first thing on this thread: its own alternate stack for the crash record
+			#endif
+
 			try
 			{
 				AutoLinkRenderer renderer;

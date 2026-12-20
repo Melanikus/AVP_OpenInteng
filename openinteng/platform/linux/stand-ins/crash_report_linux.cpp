@@ -18,7 +18,9 @@
 #include <signal.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <ucontext.h>
@@ -62,6 +64,10 @@ namespace host
 		volatile int logDescriptor = -1;
 		bool installed = false;
 		struct sigaction before[kSignalCount];
+
+#ifdef OI_CRASH_TEST
+		volatile bool crashInTheHandler = false;   // TEST ONLY (CrashReport_CrashInTheHandler)
+#endif
 
 		// ---- text, with no allocation -------------------------------------------------------------------------------------------------------------------------
 
@@ -360,6 +366,15 @@ namespace host
 			Put("\n");
 			Flush();
 
+#ifdef OI_CRASH_TEST
+			if (crashInTheHandler)
+			{
+				volatile char *volatile nothing = nullptr;
+
+				*nothing = 1;   // a crash inside the handler: the default takes it at once (SA_RESETHAND, and the signal is blocked while the handler runs)
+			}
+#endif
+
 			// 2. the places on the stack: the crashing instruction first, then the callers (the frames before the crashing instruction are the handler's own and the signal's)
 			void *frames[kMostPlaces + 8];
 			int const count = backtrace(frames, kMostPlaces + 8);
@@ -567,6 +582,63 @@ namespace host
 		return false;
 	}
 
+	namespace
+	{
+		// A thread's own alternate stack: taken from the system when the thread asks for it, given back (and the thread's alternate stack taken away) when the thread ends, which runs this destructor
+		struct ThreadStack
+		{
+			void *memory = nullptr;
+			size_t size = 0;
+
+			~ThreadStack()
+			{
+				if (memory)
+				{
+					stack_t off;
+
+					memset(&off, 0, sizeof(off));
+					off.ss_flags = SS_DISABLE;
+					sigaltstack(&off, nullptr);
+					munmap(memory, size);
+				}
+			}
+		};
+
+		thread_local ThreadStack threadStack;
+	}
+
+	void CrashReport_ThisThread()
+	{
+		stack_t current;
+
+		if (sigaltstack(nullptr, &current) == 0 && !(current.ss_flags & SS_DISABLE))
+		{
+			return;   // this thread has one already
+		}
+
+		void *const memory = mmap(nullptr, kAltStackSize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+
+		if (memory == MAP_FAILED)
+		{
+			return;   // no memory for it: the thread is reported as before, except for a stack overflow
+		}
+
+		stack_t alternate;
+
+		memset(&alternate, 0, sizeof(alternate));
+		alternate.ss_sp = memory;
+		alternate.ss_size = kAltStackSize;
+
+		if (sigaltstack(&alternate, nullptr) != 0)
+		{
+			munmap(memory, kAltStackSize);
+			return;
+		}
+
+		threadStack.memory = memory;
+		threadStack.size = kAltStackSize;
+	}
+
 	void CrashReport_SetBuild(char const *words)
 	{
 		Keep(buildWords, words, "unknown", false);
@@ -598,6 +670,11 @@ namespace host
 
 			return RecurseForTheTest(depth + 1) + pad[0];
 		}
+	}
+
+	void CrashReport_CrashInTheHandler(bool on)
+	{
+		crashInTheHandler = on;
 	}
 
 	void CrashReport_CrashNow(int kind)

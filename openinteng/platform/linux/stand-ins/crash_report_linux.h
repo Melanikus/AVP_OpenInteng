@@ -31,7 +31,15 @@ namespace host
 	void CrashReport_SetBuild(char const *words);
 	void CrashReport_SetOpen(char const *level, char const *screen);
 
+	// For a thread the editor starts (a std::thread or a pthread): called FIRST THING on that thread, it gives the thread an alternate stack of its own (the main thread's is made by
+	// CrashReport_Install), so that a stack overflow on it is reported as the main thread's is: the handler runs on that stack, not on the one that is full. The stack is taken from the system
+	// here and given back when the thread ends. Does nothing for a thread that has an alternate stack already. Without the call a crash on the thread is still reported, except a stack overflow.
+	void CrashReport_ThisThread();
+
 #ifdef OI_CRASH_TEST
+	// TEST BUILDS ONLY: when on, the handler itself crashes (a write through a null pointer) right after it has written the first line, to show that a crash inside it ends the program at once
+	void CrashReport_CrashInTheHandler(bool on);
+
 	// TEST BUILDS ONLY (CMake -DOI_CRASH_TEST=ON; a release build does not have it): crashes the program on purpose, kind 0 a write through a null pointer, 1 abort(), 2 a division by zero, 3 an endless
 	// recursion, 4 a null write on a second thread. It does not come back.
 	void CrashReport_CrashNow(int kind);

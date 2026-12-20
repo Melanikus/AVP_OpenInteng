@@ -26,6 +26,9 @@
 #include "smk_header.h"
 #include "video_drop.h"
 #include "video_make.h"
+#ifndef _WIN32
+#include "../../platform/linux/stand-ins/crash_report_linux.h"   // Linux: a worker thread gives itself an alternate stack first, so a stack overflow on it is reported (CrashReport_ThisThread)
+#endif
 
 namespace
 {
@@ -431,6 +434,10 @@ namespace
 	// the encoder throw) would otherwise end the editor (an exception leaving a thread is std::terminate). It ends as a refusal in words instead
 	void Work(Job *j)
 	{
+		#ifndef _WIN32
+		host::CrashReport_ThisThread();   // first thing on this thread: its own alternate stack for the crash record
+		#endif
+
 		try
 		{
 			WorkOn(j);

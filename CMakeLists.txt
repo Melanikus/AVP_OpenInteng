@@ -259,6 +259,7 @@ add_executable(crash_report_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/crash_report_linux_test.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/crash_report_linux.cpp)
 oi_apply_settings(crash_report_linux_test)
+target_compile_definitions(crash_report_linux_test PRIVATE OI_CRASH_TEST)   # the test's own copy of the handler has its test hook (crash inside the handler); the editor's has it only in a test build
 target_link_libraries(crash_report_linux_test PRIVATE pthread)
 target_link_options(crash_report_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME crash_report_linux_test COMMAND crash_report_linux_test)
