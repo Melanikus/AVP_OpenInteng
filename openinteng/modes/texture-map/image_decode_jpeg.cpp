@@ -895,7 +895,12 @@ namespace host
 							}
 
 							previous[slot] += diff;
-							block[0] = previous[slot] * (int32_t)f->quant[c->quantTable][0];
+
+							// the DC times its quantiser in 64 bits and held to the 32-bit range: a hostile picture can run the DC sum up (400 blocks of +2047 under a 16-bit quantiser of 65535 is past 2^31), and a
+							// 32-bit product would then overflow (undefined, or wrapped to a number of the other sign). Held, such a block is as black or as white as its numbers say.
+							int64_t const dc = (int64_t)previous[slot] * (int64_t)f->quant[c->quantTable][0];
+
+							block[0] = (int32_t)(std::max)((int64_t)INT32_MIN + 1, (std::min)(dc, (int64_t)INT32_MAX));
 
 							// the AC numbers
 							for (int k = 1; k < 64;)

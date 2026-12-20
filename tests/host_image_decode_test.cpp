@@ -1276,6 +1276,96 @@ int main()
 		Check(cutWhole == 0, "(14) a JPEG cut anywhere is never taken as whole (" + std::to_string(cutWhole) + " were)");
 	}
 
+	// ---- (15) JPEG: two things a hostile file must not be able to make the decoder do (found by a reader of the decoder's source, then written here first and shown red on the old code)
+	{
+		ImagePixels px;
+		std::string why;
+
+		// (a) A DC number that does not fit in 32 bits once the quantiser is applied. A grey 8 x 3200 picture (400 blocks), every quantiser 65535 (16-bit table), every block's DC difference +2047: the
+		// running DC reaches 400 * 2047, times 65535 is 5e10, far past 2^31. The mathematically right picture is white everywhere (the DC is enormous and positive); a number that wrapped at 32 bits would
+		// make some blocks black and others grey, and in a build without -fwrapv it is a signed overflow (undefined). The sums are in 64 bits and held to the 32-bit range.
+		{
+			std::vector<uint8_t> f = { 0xFF, 0xD8 };
+			auto const put16 = [&](uint32_t v) { f.push_back((uint8_t)(v >> 8)); f.push_back((uint8_t)v); };
+
+			f.insert(f.end(), { 0xFF, 0xDB });
+			put16(2 + 1 + 128);
+			f.push_back(0x10);   // 16-bit precision, table 0
+			f.insert(f.end(), 128, 0xFF);
+			f.insert(f.end(), { 0xFF, 0xC0 });
+			put16(8 + 3);
+			f.push_back(8);
+			put16(3200);   // height
+			put16(8);      // width
+			f.insert(f.end(), { 1, 1, 0x11, 0 });
+			f.insert(f.end(), { 0xFF, 0xC4 });   // the DC table: one code of one bit (0), for the symbol 11
+			put16(2 + 1 + 16 + 1);
+			f.push_back(0x00);
+			f.push_back(1);
+			f.insert(f.end(), 15, 0);
+			f.push_back(11);
+			f.insert(f.end(), { 0xFF, 0xC4 });   // the AC table: one code of one bit (0), for the symbol 0 (end of block)
+			put16(2 + 1 + 16 + 1);
+			f.push_back(0x10);
+			f.push_back(1);
+			f.insert(f.end(), 15, 0);
+			f.push_back(0);
+			f.insert(f.end(), { 0xFF, 0xDA });
+			put16(6 + 2);
+			f.insert(f.end(), { 1, 1, 0x00, 0, 63, 0 });
+
+			uint32_t buffer = 0;
+			int held = 0;
+			auto const putBit = [&](uint32_t bit)
+			{
+				buffer = (buffer << 1) | bit;
+
+				if (++held == 8)
+				{
+					f.push_back((uint8_t)buffer);
+
+					if ((buffer & 0xFF) == 0xFF)
+					{
+						f.push_back(0);
+					}
+
+					buffer = 0;
+					held = 0;
+				}
+			};
+
+			for (int block = 0; block < 400; block++)
+			{
+				putBit(0);   // the DC code: size 11
+
+				for (int bit = 0; bit < 11; bit++)
+				{
+					putBit(1);   // the value 2047
+				}
+
+				putBit(0);   // the AC code: end of block
+			}
+
+			while (held != 0)
+			{
+				putBit(1);
+			}
+
+			f.insert(f.end(), { 0xFF, 0xD9 });
+
+			ImageDecodeResult const result = ImageDecode_Jpeg(f.data(), f.size(), kSide, kPixels, &px, &why);
+			size_t notWhite = 0;
+
+			for (size_t k = 0; k < px.bgra.size(); k++)
+			{
+				notWhite += (k % 4 == 3) ? 0 : (px.bgra[k] != 255 ? 1 : 0);
+			}
+
+			Check(result == ImageDecodeResult::Done && px.width == 8 && px.height == 3200, "(15) a DC that overflows 32 bits once its quantiser is applied: still a picture (" + why + ")");
+			Check(notWhite == 0, "(15) and that picture is white everywhere, as the numbers say (" + std::to_string(notWhite) + " channels of " + std::to_string(px.bgra.size()) + " are not)");
+		}
+	}
+
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }
