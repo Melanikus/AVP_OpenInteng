@@ -483,9 +483,29 @@ namespace host
 		std::string bytes;
 		bool const there = PutInPlace_IsThere(file);
 
+#if defined(OPEN_INTENG_LINUX)
+		// A SETTINGS FILE THAT IS A LINK IS NOT READ THROUGH. Its bytes would be read from the file the link points at (any file of the user's of up to 1 MiB: a key, a password store), and put, with the
+		// setting, into a plain file of the settings file's own name, readable by others. A link is refused with words, as the editor's two readers of the same file refuse it; a link put there since the
+		// look (a race) is refused by the open itself: FILE_FLAG_OPEN_REPARSE_POINT is O_NOFOLLOW on Linux. (Fixed 2026-12-20: tests/linux/put_in_place_linux_test.cpp.)
 		if (there)
 		{
-			HANDLE const in = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+			DWORD const kind = GetFileAttributesA(file);
+
+			if (kind != INVALID_FILE_ATTRIBUTES && (kind & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+			{
+				*why = named + "the settings file is a link (a shortcut to another file): it is never read through or written, so it is as it was; make it a plain file to keep settings";
+				return false;
+			}
+		}
+
+		DWORD const readFlags = FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OPEN_REPARSE_POINT;
+#else
+		DWORD const readFlags = FILE_ATTRIBUTE_NORMAL;
+#endif
+
+		if (there)
+		{
+			HANDLE const in = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, readFlags, nullptr);
 			LARGE_INTEGER size;
 			DWORD got = 0;
 			bool read = in != INVALID_HANDLE_VALUE && GetFileSizeEx(in, &size) && size.QuadPart >= 0 && size.QuadPart <= (LONGLONG)kPutInPlaceMostSettingsBytes;

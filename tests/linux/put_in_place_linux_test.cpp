@@ -431,6 +431,28 @@ int main()
 		Check(lstat(fifoPath.c_str(), &seen) == 0 && S_ISFIFO(seen.st_mode), "a pipe as the settings file: still a pipe");
 	}
 
+	// A SETTING ASKED OF A SETTINGS FILE THAT IS A LINK TO A PRIVATE FILE (a link planted in the program's folder, or unpacked from a downloaded archive): the setting is refused with words, the link is
+	// still a link, the private file is as it was, and its bytes are never copied into a file of the settings file's name
+	if (!superuser)
+	{
+		Case c("a setting asked of a settings file that is a link to a private file");
+		std::string const secret = "PRIVATE-KEY-BYTES\nnot for anyone else\n", privateFile = c.folder + "/private.key", ini = c.folder + "/AVP_OpenInteng.ini";
+		struct stat seen = {};
+
+		SaveTest_Make(privateFile, secret);
+		chmod(privateFile.c_str(), 0600);
+		symlink("private.key", ini.c_str());
+
+		std::string why2;
+		bool left = false;
+
+		Check(!host::PutInPlace_WriteSetting(ini.c_str(), "Editor", "CameraSpeed", "9", &why2, &left), "a link as the settings file: the setting is refused (" + why2 + ")");
+		Check(!why2.empty() && why2.find("link") != std::string::npos, "a link as the settings file: the words say it is a link");
+		Check(lstat(ini.c_str(), &seen) == 0 && S_ISLNK(seen.st_mode), "a link as the settings file: still a link, never taken over");
+		Check(Holds(privateFile, secret) && stat(privateFile.c_str(), &seen) == 0 && (seen.st_mode & 0777) == 0600, "a link as the settings file: the private file is as it was, mode 0600");
+		Check(Absent(ini + ".writing") && !left, "a link as the settings file: no new copy is left beside it");
+	}
+
 	// 3. THE NEW COPY'S OWN NAME IS TAKEN BY SOMETHING HOSTILE
 	{
 		Case c("the new copy's name is a link to a victim file");
