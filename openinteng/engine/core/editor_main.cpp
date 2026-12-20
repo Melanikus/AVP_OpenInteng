@@ -2263,6 +2263,12 @@ int32_t ViewDistanceHeld(int64_t next)
 static int crashNowKind = -1;   // -1: not asked, else host::CrashReport_CrashNow's kind
 static int crashNowFrames = 0;
 #endif
+#ifdef OI_PNGFILM_STANDIN
+// -videodrop PATH (a TEST build with the PNG-film stand-in only: the switch does not exist in a release build, it is compiled out): the file is handed to Video mode a few frames into the run as a drop of one
+// file would be, as the Windows harness's drop-file does (kVideoDropTag), so a hidden Linux run can import a film and show it
+static std::string videoDropPath;
+static int videoDropFrames = 0;
+#endif
 static bool viewDistanceFromCommandLine = false;   // -viewdistance gave it (a proof run): not read from the ini, not kept (H-7)
 bool onlyDrawLinked = false;
 std::vector<int32_t> linkedGameModules;   // the game's numbers of the modules the link tree colours, from UpdateModuleTints
@@ -15203,6 +15209,17 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		else if (wcscmp(args[i], L"-crashnow=overflow") == 0) { crashNowKind = 3; }
 		else if (wcscmp(args[i], L"-crashnow=thread") == 0) { crashNowKind = 4; }
 #endif
+#ifdef OI_PNGFILM_STANDIN
+		else if (wcscmp(args[i], L"-videodrop") == 0 && i + 1 < argCount)
+		{
+			for (wchar_t const *letter = args[i + 1]; *letter; letter++)
+			{
+				videoDropPath.push_back(*letter > 0 && *letter < 127 ? (char)*letter : '?');   // a plain path's letters only: anything else is refused by the drop's own checks
+			}
+
+			i++;
+		}
+#endif
 		else if (wcscmp(args[i], L"-viewdistance") == 0 && i + 1 < argCount)
 		{
 			// a proof run: the view distance starts at this many of inteng's units (100 to the millimetre, row ML-E-7; 0 to kViewDistanceMost) instead of 1,000,000
@@ -16199,6 +16216,14 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				shownLevel = openLevelName;
 				host::CrashReport_SetOpen(openLevelName.c_str(), barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : "none");
 			}
+		}
+#endif
+
+#ifdef OI_PNGFILM_STANDIN
+		if (!videoDropPath.empty() && ++videoDropFrames == 5)
+		{
+			host::VideoModeScreen_DropText(videoDropPath.data(), videoDropPath.size(), barScreen);   // a test build's own request (-videodrop): the file as a drop of one
+			videoDropPath.clear();
 		}
 #endif
 
