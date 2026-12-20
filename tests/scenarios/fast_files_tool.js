@@ -1,6 +1,8 @@
 // fast_files_tool.js: the test tool of the Fast Files scenes (openinteng/engine/files/fast_files.h; written 2026-12-18 for AVP_OpenInteng). It makes the data copy's packs and loose files a scene
-// needs and checks what the editor wrote. It reads and writes ONLY below the data folder it is given (a run's private copy), never the game's.
-//   node fast_files_tool.js setup <datadir> <mode>
+// needs and checks what the editor wrote. It reads and writes ONLY below the folder it runs IN, the run's private data copy, never the game's: a scene starts it as
+//   cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" ...   (as water-surface/make-water-level.js), and no folder is taken from its command line or
+// the environment (changed 2026-12-19: the data folder was the second word of the command line).
+//   node fast_files_tool.js setup <mode>
 //       mode "isolate": the stock Tex*.FFL packs moved to fastfile\held\ (the editor does not scan that folder), so "All maps" has only the test packs below
 //       mode "tests":   TexTestA.FFL, TexTestB.FFL (a path in both, other bytes and other capitals and slashes), TexHostile.FFL (a '..' name, a member past its pack's end, a
 //                       picture the reader refuses, one fine), TexJunk.FFL (no pack), and ONE loose file graphics\FastTest\b.RIM with other bytes (a community pack's)
@@ -8,7 +10,7 @@
 //                       picture to show
 //       mode "room":    the data copy's disk has more than the 20 GB Fast Files keeps free, with 300 MB over, or it says so and exits 1 (the editor refuses to write below its floor, so a
 //                       scene that writes real pictures on a disk near that floor would fail for that reason alone: this names the reason first)
-//   node fast_files_tool.js check <datadir> <what> [args...]   exit 0 when it holds, 1 (with a line saying what) when not
+//   node fast_files_tool.js check <what> [args...]   exit 0 when it holds, 1 (with a line saying what) when not
 //       left | right | rename | overwrite | cancel : the end state of the two conflicts (a, b) for that way of answering
 //       plain   : the three unconflicted pictures and none of the refused, no temp file, nothing outside graphics\
 //       png     : a PNG (a signature and an IHDR) beside each RIM written
@@ -17,7 +19,8 @@
 const fs = require('fs');
 const path = require('path');
 
-const [mode, datadir, what, ...rest] = process.argv.slice(2);
+const [mode, what, ...rest] = process.argv.slice(2);
+const datadir = process.cwd();   // the folder it runs in (the head says why)
 
 function fail(why) {
   console.log('FAILED: ' + why);

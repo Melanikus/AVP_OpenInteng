@@ -3,10 +3,10 @@
 # On the run's own data copy (never the game's): the same packs as the other Fast Files scenes (fast_files_tool.js) and one more loose file, graphics\FastTest\d.RIM, that is no picture.
 # RED on the editor before this change: the hub has no Fast Files menu.
 # changes-data
-make-level node "{scenariodir}fast_files_tool.js" setup {datadir} tests
-make-level node "{scenariodir}fast_files_tool.js" setup {datadir} badloose
-make-level node "{scenariodir}fast_files_tool.js" setup {datadir} isolate
-make-level node "{scenariodir}fast_files_tool.js" setup {datadir} room
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup tests
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup badloose
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup isolate
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup room
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 state
 wait 400
@@ -19,7 +19,7 @@ click-button Ok
 wait 1500
 state
 expect-dialog Fast Files: FastTest\a.RIM is there twice
-verify node "{scenariodir}fast_files_tool.js" check {datadir} nolooks
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check nolooks
 click-button Use_left
 wait 1500
 state
@@ -42,4 +42,4 @@ expect-field-has dialoglabels use right 1 (1 old files kept as .bak)
 picture 9
 click-button Ok
 wait 400
-verify node "{scenariodir}fast_files_tool.js" check {datadir} nopicture
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check nopicture

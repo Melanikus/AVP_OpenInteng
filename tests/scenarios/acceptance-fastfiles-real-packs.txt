@@ -3,7 +3,7 @@
 # taken by the game's own reader, and none is asked about (no conflicts: the copy has no graphics\ folder). The tool compares every member of every pack with its file.
 # RED on the editor before this change: the hub has no Fast Files menu.
 # changes-data
-make-level node "{scenariodir}fast_files_tool.js" setup {datadir} room
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup room
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
 state
 wait 400
@@ -28,7 +28,7 @@ expect-status Fast Files: 1028 written, 0 skipped, 0 refused
 picture 2
 click-button Ok
 wait 400
-verify node "{scenariodir}fast_files_tool.js" check {datadir} all 1028
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check all 1028
 # the same again: every picture is there with its own bytes, so nothing is written and nothing is asked
 click-bar Fast Files > Unpack Textures (All maps)
 wait 3000
