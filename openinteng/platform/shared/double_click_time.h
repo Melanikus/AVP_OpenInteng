@@ -8,8 +8,26 @@
 
 #include <stdint.h>
 
+// THE DRAG BOX (Windows: the box round a press, this wide and high, that a press may move in and still be a click). The desktop's distance (X's Net/DndDragThreshold) is how far from the press a pointer
+// may go: the box is twice it, held to 2 to 64 pixels (our range: a box of 200 would make a drag impossible); nothing set, or below 1, is Windows' own default, 4.
 namespace host
 {
+	int const kDragBoxLeast = 2;
+	int const kDragBoxMost = 64;
+	int const kDragBoxDefault = 4;
+
+	inline int DragBox_Held(int thresholdFromOutside)
+	{
+		if (thresholdFromOutside < 1)
+		{
+			return kDragBoxDefault;
+		}
+
+		int const box = thresholdFromOutside > kDragBoxMost ? kDragBoxMost : thresholdFromOutside * 2;   // (above 64 the doubling is not made: no overflow from a huge number)
+
+		return box < kDragBoxLeast ? kDragBoxLeast : (box > kDragBoxMost ? kDragBoxMost : box);
+	}
+
 	uint32_t const kDoubleClickLeast = 200;
 	uint32_t const kDoubleClickMost = 900;
 	uint32_t const kDoubleClickDefault = 500;

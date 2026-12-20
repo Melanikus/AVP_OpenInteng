@@ -32,6 +32,10 @@ int main()
 	DoubleClickCheck(DoubleClickTime_Held(900) == 900 && DoubleClickTime_Held(901) == 900, "900 is the most: 901 gives 900");
 	DoubleClickCheck(DoubleClickTime_Held(100000) == 900 && DoubleClickTime_Held(INT_MAX) == 900, "a huge number is held to 900");
 
+	DoubleClickCheck(DragBox_Held(0) == 4 && DragBox_Held(-3) == 4 && DragBox_Held(INT_MIN) == 4, "the drag box: none set is Windows' 4");
+	DoubleClickCheck(DragBox_Held(1) == 2 && DragBox_Held(2) == 4 && DragBox_Held(8) == 16, "the drag box is twice the distance: 1 gives 2, 2 gives 4, GTK's 8 gives 16");
+	DoubleClickCheck(DragBox_Held(32) == 64 && DragBox_Held(33) == 64 && DragBox_Held(1000) == 64 && DragBox_Held(INT_MAX) == 64, "the drag box is held to 64 (and a huge number does not overflow)");
+
 	printf("%d ok, %d failed\n", checksRun - checksFailed, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }
