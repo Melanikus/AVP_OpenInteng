@@ -354,6 +354,12 @@ target_link_libraries(video_film_golden_test PRIVATE smackerenc pthread)
 target_link_options(video_film_golden_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_film_golden_test COMMAND video_film_golden_test)
 
+# double_click_time_test (added 2026-12-20): the double-click time from the X server's database (outside input) held to 200 to 900 ms (platform/shared/double_click_time.h). Pure: no window, no X server.
+add_executable(double_click_time_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/double_click_time_test.cpp)
+oi_apply_settings(double_click_time_test)
+target_link_options(double_click_time_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME double_click_time_test COMMAND double_click_time_test)
 # video_none_decoder_test (added 2026-12-20): the same import with NO decoder built (stand-ins/video_decode_none.cpp, what a release is until the FFmpeg decoder is in): the refusals are plain sentences
 # of their own, with no empty list of endings in them.
 add_executable(video_none_decoder_test

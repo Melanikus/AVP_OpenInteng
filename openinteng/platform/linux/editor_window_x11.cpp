@@ -16,11 +16,12 @@
 // WHAT COMES FROM OUTSIDE IS NOT TRUSTED (Tao 3): platform_window_x11.cpp checked every number of an event before it was made (a key code
 // is 8 to 255, a button 1 to 9, a place within 16 bits); this file checks again before it indexes its own tables.
 //
-// NOT DONE YET (the proof of concept's, 2026-12-19): the double-click and drag rules of the person's own desktop (Windows' defaults are used), files dropped on the window, and a window placed by x and y.
-// (The busy pointer is done: 2026-12-20.)
+// NOT DONE YET (the proof of concept's, 2026-12-19): the drag rule of the person's own desktop (Windows' default is used), files dropped on the window, and a window placed by x and y. (The busy pointer
+// and the double-click time are done: 2026-12-20.)
 
 #include "editor_window.h"
 
+#include "double_click_time.h"
 #include "editor_keys.h"
 #include "editor_screen_x11.h"
 #include "platform_gl.h"
@@ -523,8 +524,8 @@ uint32_t EditorWindow_MessageTime()
 
 void EditorWindow_DoubleClickRule(uint32_t *milliseconds, int *boxWidth, int *boxHeight)
 {
-	// Windows' defaults (the person's own desktop's are not read yet)
-	*milliseconds = 500;
+	// The time is the person's desktop's where X gives one (the resource "multiClickTime"), held to the range Windows' own setting has (double_click_time.h: it comes from outside); the box is Windows' default
+	*milliseconds = host::DoubleClickTime_Held(X11Window_MultiClickMilliseconds());
 	*boxWidth = 4;
 	*boxHeight = 4;
 }
