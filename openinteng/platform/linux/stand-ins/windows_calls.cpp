@@ -452,9 +452,15 @@ BOOL FindNextFileW(HANDLE search, WIN32_FIND_DATAW *data)
 // ---- REAL: the settings (.ini) files (WritePrivateProfileStringA and the two that read) ----
 // A settings file is lines of "[section]" and "key=value", names compared without regard to capitals, as Windows reads them. Read whole (at most 1 MB: a bigger one is not read), changed in memory,
 // and written new beside the old and moved over it (never written through a link: the file is opened with O_NOFOLLOW, and the new one is made with O_EXCL).
-static bool ReadIniFile(const char *name, std::string *text)
+// False when the file was not read whole. *absent then says whether that was because no file has that name (the one case where the writer makes a new file).
+static bool ReadIniFile(const char *name, std::string *text, bool *absent = nullptr)
 {
 	std::string spelled;
+
+	if (absent)
+	{
+		*absent = false;
+	}
 
 	if (!name || !Spelled(name, &spelled))
 	{
@@ -465,6 +471,11 @@ static bool ReadIniFile(const char *name, std::string *text)
 
 	if (file < 0)
 	{
+		if (absent)
+		{
+			*absent = errno == ENOENT;
+		}
+
 		return false;
 	}
 
@@ -591,7 +602,16 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 		return FALSE;
 	}
 
-	ReadIniFile(file, &text);   // a file that isn't there is made
+	// The change is made to the whole file, so the whole file must be read first. A file that isn't there is made. A file that could not be read whole (bigger than
+	// 1 MB, a read that failed, a link, a file this user may not read) is left as it is, and the call fails: written new from the part that was read, the rest of its
+	// settings would be lost. (Fixed 2026-12-20: what the read said was not looked at, and such a file was written new from that part. tests/linux/stand_ins_ini_test.cpp.)
+	bool absent = false;
+
+	if (!ReadIniFile(file, &text, &absent) && !absent)
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
 
 	// the lines again, with the one change
 	std::string out;
