@@ -563,7 +563,7 @@ int main(int argc, char **argv)
 
 			clock_gettime(CLOCK_MONOTONIC, &started);
 
-			int const ended = RunChild(self, name, log);
+			int const ended = RunChild(self, name);
 
 			clock_gettime(CLOCK_MONOTONIC, &finished);
 
@@ -596,7 +596,7 @@ int main(int argc, char **argv)
 			fclose(file);
 		}
 
-		int const ended = RunChild(self, "onpurpose", log);
+		int const ended = RunChild(self, "onpurpose");
 		std::string const text = ReadWhole(log);
 		size_t const waitingAt = text.find("log: the line that was still waiting\n");
 		size_t const wordsAt = text.find("Open Inteng closes on purpose: out of memory (a test). Nothing was saved over your level.\n");
