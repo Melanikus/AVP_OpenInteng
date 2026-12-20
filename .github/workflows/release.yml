@@ -555,10 +555,34 @@ jobs:
         run: |
           set -euo pipefail
           cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
-            -DCMAKE_SKIP_BUILD_RPATH=ON "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,'\$ORIGIN'"
+            -DCMAKE_SKIP_BUILD_RPATH=ON "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,'\$ORIGIN'" \
+            "-DCMAKE_C_FLAGS=-g -ffile-prefix-map=$PWD=." "-DCMAKE_CXX_FLAGS=-g -ffile-prefix-map=$PWD=." "-DOI_BUILD_COMMIT=${GITHUB_SHA:0:12}"
 
       - name: Build the editor
         run: ninja -C build open_inteng
+
+      # THE DEBUG TEXT IS KEPT APART (the crash report on Linux: docs/READING-A-CRASH-LINE.md). The program is built with -g, and -ffile-prefix-map turns the runner's build folder into "." in the debug text
+      # and in every __FILE__ (so no folder of the runner is in either, and the archive is the same bytes on any run). From the SAME link: the debug text goes to open_inteng-<commit>.debug, a release file
+      # BESIDE the archive (never inside it); the program that ships has its debug text stripped and a link to that file's name and checksum (.gnu_debuglink); its symbol table STAYS, so a crash line
+      # can be named by the program alone, and the line numbers need the .debug. This is done before the program is read for its hardening and before the package is made.
+      - name: Keep the debug text apart, and strip it from the program
+        run: |
+          set -euo pipefail
+          commit="${GITHUB_SHA:0:12}"   # the same twelve letters as the build line of a crash record (-DOI_BUILD_COMMIT), the debug file's name and BUILD.txt
+          mkdir -p "$RUNNER_TEMP/release-linux"
+          debug="$RUNNER_TEMP/release-linux/open_inteng-$commit.debug"
+          objcopy --only-keep-debug --compress-debug-sections=zlib build/open_inteng "$debug"
+          strip --strip-debug build/open_inteng
+          objcopy --add-gnu-debuglink="$debug" build/open_inteng
+          # read back: the program has its symbol table and no debug text, and a link to the .debug; the .debug has the debug text; and no folder of this runner is in the debug text
+          readelf -S -W build/open_inteng | grep -q '\.symtab' || { echo "::error::the shipped program has no symbol table"; exit 1; }
+          ! readelf -S -W build/open_inteng | grep -q '\.debug_info' || { echo "::error::the shipped program still has its debug text"; exit 1; }
+          readelf -x .gnu_debuglink build/open_inteng | grep -q 'open_inteng-' || { echo "::error::the shipped program has no link to its .debug file"; exit 1; }
+          readelf -S -W "$debug" 2>/dev/null | grep -q '\.debug_info' || { echo "::error::the .debug file has no debug text"; exit 1; }
+          ! strings -a "$debug" | grep -qF "$GITHUB_WORKSPACE" || { echo "::error::the debug text names a folder of this runner"; exit 1; }
+          printf '%s  %s\n' "$(sha256sum < "$debug" | cut -d' ' -f1)" "open_inteng-$commit.debug" > "$RUNNER_TEMP/release-linux/SHA256SUMS-debug"
+          ls -l "$debug" "$RUNNER_TEMP/release-linux/SHA256SUMS-debug"
+          cat "$RUNNER_TEMP/release-linux/SHA256SUMS-debug"
 
       # What the program is: the word size asked for, a run path of $ORIGIN alone, and no shared library but these (libopenal.so.1 is ours, built above; libX11 and libGL are the system's; the rest
       # is the C and C++ runtime). A new name here is a library nobody chose: the step fails and says which.
@@ -634,6 +658,7 @@ jobs:
             echo "AVP_OpenInteng $VERSION for Linux, 64-bit (x86_64)."
             # No run number here: it would make two runs of one commit give two different archives (the same files, the same bytes is the packer's promise). The run is named in the release's notes.
             echo "Built from commit $GITHUB_SHA."
+            echo "Build: ${GITHUB_SHA:0:12} (the words after 'crash: build' in a crash record; this build's debug file is open_inteng-${GITHUB_SHA:0:12}.debug, a file of this release)"
             echo
             echo "The compiler: $(g++-13 --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
             echo "The compiler's packages, pinned (the same versions every release is built with):"
@@ -1199,15 +1224,17 @@ jobs:
           if ([int]$env:SCAN_FILES_FLAGGED -gt 0) { throw "VirusTotal flagged $env:SCAN_FILES_FLAGGED of the Linux package's files: no draft is made" }
           if ([int]$env:SCAN_MALICIOUS + [int]$env:SCAN_SUSPICIOUS -gt 0) { throw "VirusTotal: $env:SCAN_MALICIOUS malicious and $env:SCAN_SUSPICIOUS suspicious of $env:SCAN_ANSWERED engines on the Linux archive, so no draft is made: a release ships only at zero findings" }
 
-      # ONE SHA256SUMS for the release, a line for each file: the zip's, then the Linux archive's (LF, no byte-order mark). The attestation below and the draft take this file; each package's own file is still
+      # ONE SHA256SUMS for the release, a line for each file: the zip's, then the Linux archive's, then the Linux program's debug file (LF, no byte-order mark). The attestation below and the draft take this file; each package's own file is still
       # what the checks above read.
       - name: Put the two packages' sums together
         shell: pwsh
         run: |
           $zipLine = @(Get-Content release/SHA256SUMS)
           $linuxLine = @(Get-Content release-linux/SHA256SUMS)
-          if ($zipLine.Count -ne 1 -or $linuxLine.Count -ne 1) { throw 'Each package has one line in its own SHA256SUMS' }
-          [System.IO.File]::WriteAllText('release/SHA256SUMS', "$($zipLine[0])`n$($linuxLine[0])`n", [System.Text.UTF8Encoding]::new($false))
+          # the Linux program's debug file has a one-line file of its own (SHA256SUMS-debug), apart from the archive's one line: the checks that read the archive's file expect ONE line
+          $debugLine = @(Get-Content release-linux/SHA256SUMS-debug)
+          if ($zipLine.Count -ne 1 -or $linuxLine.Count -ne 1 -or $debugLine.Count -ne 1) { throw 'Each package has one line in its own SHA256SUMS, and the debug file has one in SHA256SUMS-debug' }
+          [System.IO.File]::WriteAllText('release/SHA256SUMS', "$($zipLine[0])`n$($linuxLine[0])`n$($debugLine[0])`n", [System.Text.UTF8Encoding]::new($false))
           $bytes = [System.IO.File]::ReadAllBytes('release/SHA256SUMS')
           if ($bytes -contains 13 -or $bytes[0] -eq 0xEF) { throw 'SHA256SUMS must be LF with no byte-order mark' }
           Get-Content release/SHA256SUMS
@@ -1253,7 +1280,7 @@ jobs:
           $tag = $env:TAG
           $preRelease = $env:PRERELEASE -ceq 'true'
           $sums = @(Get-Content release/SHA256SUMS)
-          if ($sums.Count -ne 2) { throw 'SHA256SUMS should have two lines, one for the zip and one for the Linux archive' }
+          if ($sums.Count -ne 3) { throw 'SHA256SUMS should have three lines: the zip, the Linux archive, and the Linux program''s debug file' }
           $hash, $name = $sums[0] -split '  ', 2
           if ($hash -cnotmatch '^[0-9a-f]{64}\z') { throw 'The hash in SHA256SUMS is not a SHA-256' }
           if ($name -cne "AVP_OpenInteng-$env:VERSION-windows-x86.zip") { throw 'SHA256SUMS names a file that is not the zip this version makes' }
@@ -1261,6 +1288,11 @@ jobs:
           if ($linuxHash -cnotmatch '^[0-9a-f]{64}\z') { throw 'The Linux hash in SHA256SUMS is not a SHA-256' }
           if ($linuxName -cnotmatch ('^AVP_OpenInteng-' + [regex]::Escape($env:VERSION) + '-linux-x86_64\.tar\.gz\z')) { throw 'SHA256SUMS names a second file that is not the Linux archive this version makes' }
           if ((Get-FileHash -Algorithm SHA256 "release-linux/$linuxName").Hash.ToLower() -cne $linuxHash) { throw 'The Linux archive is not what the sums say' }
+          # the third line: the debug file of the Linux program, named for THIS commit (the twelve letters a crash record's "crash: build" line holds)
+          $debugHash, $debugName = $sums[2] -split '  ', 2
+          if ($debugHash -cnotmatch '^[0-9a-f]{64}\z') { throw 'The debug file''s hash in SHA256SUMS is not a SHA-256' }
+          if ($debugName -cne "open_inteng-$($env:GITHUB_SHA.Substring(0, 12)).debug") { throw 'SHA256SUMS names a third file that is not the debug file of this commit''s Linux program' }
+          if ((Get-FileHash -Algorithm SHA256 "release-linux/$debugName").Hash.ToLower() -cne $debugHash) { throw 'The debug file is not what the sums say' }
 
           $report = "https://www.virustotal.com/gui/file/$hash"
           # The step above already refused any finding; this says it again where the draft is made, so no later edit can lose it.
@@ -1276,17 +1308,18 @@ jobs:
             $scanned,
             '',
             "SHA-256 of ${linuxName}: $linuxHash",
+            "SHA-256 of ${debugName}: $debugHash (the Linux program's debug text, for reading a crash report: docs/READING-A-CRASH-LINE.md; it is attested with the rest, and it is NOT scanned by VirusTotal: at this size it is over the 32 MB the scan's checker accepts)",
             '',
             "VirusTotal: none of $env:SCAN_LINUX_ANSWERED engines flagged this archive: $linuxReport",
             '',
-            "To check that a file is what that run built: gh attestation verify $name --repo $env:GITHUB_REPOSITORY (the same for $linuxName)",
+            "To check that a file is what that run built: gh attestation verify $name --repo $env:GITHUB_REPOSITORY (the same for $linuxName and $debugName)",
             '',
             'The owner writes what changed here before publishing.'
           )) | Out-File -Encoding utf8 notes.md
 
           $alsoSay = @()
           if ($preRelease) { $alsoSay += '--prerelease' }
-          gh release create $tag "release/$name" "release-linux/$linuxName" release/SHA256SUMS --repo $env:GITHUB_REPOSITORY --draft --target $env:GITHUB_SHA --title "AVP_OpenInteng $tag" --notes-file notes.md @alsoSay
+          gh release create $tag "release/$name" "release-linux/$linuxName" "release-linux/$debugName" release/SHA256SUMS --repo $env:GITHUB_REPOSITORY --draft --target $env:GITHUB_SHA --title "AVP_OpenInteng $tag" --notes-file notes.md @alsoSay
           if ($LASTEXITCODE -ne 0) { throw 'The draft could not be made' }
           $made = gh release view $tag --repo $env:GITHUB_REPOSITORY --json isDraft,isPrerelease,targetCommitish | ConvertFrom-Json
           if (-not $made.isDraft) { throw 'The release is not a draft' }
