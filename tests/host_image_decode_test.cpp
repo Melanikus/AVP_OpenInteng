@@ -9,10 +9,13 @@
 //       one, a part the format needs and this does not know; a BMP with fewer pixels than its header says, a run that goes past its row, a palette cut short, a JPEG inside;
 //   (5) EVERY SINGLE-BYTE CHANGE and EVERY CUT of small pictures of each kind is decoded: each ends Done or refused in words, never a crash (the run under AddressSanitizer is the proof) and never a hang;
 //   (6) a picture of more pixels than asked for is made smaller in proportion.
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <algorithm>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -22,6 +25,51 @@
 using namespace host;
 
 static int checksRun = 0, checksFailed = 0;
+
+// THE LIVE BYTES OF THIS PROGRAM, counted: every new and delete goes through here (a header of 16 bytes holds the size), so section (10) can say how much memory a decode asks for at most.
+// Counting starts at ImageDecodeMemory_Arm and the peak is what was live above that start; nothing else of the test changes.
+static size_t liveBytes = 0, armedAt = 0, peakBytes = 0;
+static bool armed = false;
+
+static void ImageDecodeMemory_Arm() { armedAt = liveBytes; peakBytes = 0; armed = true; }
+static size_t ImageDecodeMemory_Peak() { return peakBytes; }
+static void ImageDecodeMemory_Disarm() { armed = false; }
+
+void *operator new(size_t size)
+{
+	size_t *const block = (size_t *)malloc(size + 16);
+
+	if (!block)
+	{
+		throw std::bad_alloc();
+	}
+
+	block[0] = size;
+	liveBytes += size;
+
+	if (armed && liveBytes > armedAt && liveBytes - armedAt > peakBytes)
+	{
+		peakBytes = liveBytes - armedAt;
+	}
+
+	return (char *)block + 16;
+}
+
+void operator delete(void *p) noexcept
+{
+	if (p)
+	{
+		size_t *const block = (size_t *)((char *)p - 16);
+
+		liveBytes -= block[0];
+		free(block);
+	}
+}
+
+void operator delete(void *p, size_t) noexcept
+{
+	operator delete(p);
+}
 
 static void Check(bool good, std::string const &what)
 {
@@ -523,6 +571,364 @@ int main()
 		}
 
 		Check(allSame, "(6) a picture of one colour made smaller stays that colour, every pixel");
+	}
+
+	// ---- (7) header fields of a PNG, every combination of the ones a hostile file can lie about, over the data of a real 7 x 5 picture (the part's check number made right again each time, so the
+	// decode gets as far as the header's words allow): colour type, depth, interlace, the two method bytes, and the sides, zero among them. Each ends Done or refused in words with nothing given back.
+	{
+		fixtures::PngOptions o;
+		o.seed = 700;
+		fixtures::Picture const good = fixtures::MakePng(7, 5, o);
+		int tried = 0, odd = 0, zeroTaken = 0;
+		uint32_t const sides[][2] = { { 7, 5 }, { 0, 5 }, { 7, 0 }, { 0, 0 }, { 1, 1 }, { 8, 8 }, { 100, 3 }, { 4097, 1 }, { 1, 4097 } };
+
+		for (int colour = 0; colour <= 7; colour++)
+		{
+			for (int depth : { 0, 1, 2, 3, 4, 8, 15, 16, 17, 255 })
+			{
+				for (int interlace = 0; interlace <= 2; interlace++)
+				{
+					for (int method = 0; method <= 1; method++)
+					{
+						for (int filter = 0; filter <= 1; filter++)
+						{
+							for (auto const &side : sides)
+							{
+								std::vector<uint8_t> b = good.bytes;
+
+								b[16] = (uint8_t)(side[0] >> 24); b[17] = (uint8_t)(side[0] >> 16); b[18] = (uint8_t)(side[0] >> 8); b[19] = (uint8_t)side[0];
+								b[20] = (uint8_t)(side[1] >> 24); b[21] = (uint8_t)(side[1] >> 16); b[22] = (uint8_t)(side[1] >> 8); b[23] = (uint8_t)side[1];
+								b[24] = (uint8_t)depth;
+								b[25] = (uint8_t)colour;
+								b[26] = (uint8_t)method;
+								b[27] = (uint8_t)filter;
+								b[28] = (uint8_t)interlace;
+								SetCrcOfHeader(&b);
+
+								ImagePixels px;
+								std::string why;
+								ImageDecodeResult const result = DecodePng(b, &px, &why);
+
+								tried++;
+
+								if (result == ImageDecodeResult::Done)
+								{
+									zeroTaken += (side[0] == 0 || side[1] == 0) ? 1 : 0;
+									odd += (px.width != side[0] || px.height != side[1] || px.bgra.size() != (size_t)px.width * px.height * 4 || px.width > kSide || px.height > kSide) ? 1 : 0;
+								}
+								else
+								{
+									odd += (!px.bgra.empty() || px.width != 0 || why.empty()) ? 1 : 0;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		Check(odd == 0, "(7) " + std::to_string(tried) + " PNGs with their header's fields all ways over a real picture's data: each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
+		Check(zeroTaken == 0, "(7) a PNG with a side of 0 is never taken (" + std::to_string(zeroTaken) + " were)");
+	}
+
+	// ---- (8) a BMP's header fields, every one of the ones a hostile file can lie about, over a real picture's data: the header's own size (0 to 200), the sides (zero, negative, the
+	// most a 32-bit number holds), planes, depth, packing, colours used, and where the pixels start. Never a crash or a hang; a header size the decoder does not take is refused.
+	{
+		int tried = 0, odd = 0, wrongSize = 0, zeroTaken = 0;
+
+		for (int kind = 0; kind < 3; kind++)
+		{
+			fixtures::BmpOptions o;
+			o.bits = kind == 0 ? 24 : kind == 1 ? 8 : 4;
+			o.compression = kind == 2 ? 2 : 0;
+			o.topDown = kind == 0;
+			o.seed = 800 + kind;
+			fixtures::Picture const good = fixtures::MakeBmp(9, 6, o);
+
+			auto const put32 = [](std::vector<uint8_t> *b, size_t at, uint32_t v) { for (int i = 0; i < 4; i++) (*b)[at + (size_t)i] = (uint8_t)(v >> (8 * i)); };
+			auto const put16 = [](std::vector<uint8_t> *b, size_t at, uint32_t v) { (*b)[at] = (uint8_t)v; (*b)[at + 1] = (uint8_t)(v >> 8); };
+			auto const judge = [&](std::vector<uint8_t> const &b, bool sizeIsTaken, uint32_t w, bool w0, bool h0)
+			{
+				ImagePixels px;
+				std::string why;
+				ImageDecodeResult const result = DecodeBmp(b, &px, &why);
+
+				tried++;
+
+				if (result == ImageDecodeResult::Done)
+				{
+					zeroTaken += (w0 || h0) ? 1 : 0;
+					wrongSize += sizeIsTaken ? 0 : 1;
+					odd += (px.bgra.size() != (size_t)px.width * px.height * 4 || px.width == 0 || px.height == 0 || px.width > kSide || px.height > kSide || (uint64_t)px.width * px.height > kPixels) ? 1 : 0;
+				}
+				else
+				{
+					odd += (!px.bgra.empty() || px.width != 0 || why.empty()) ? 1 : 0;
+				}
+
+				(void)w;
+			};
+
+			// the header's own size, 0 to 200 (the data stays where it was)
+			for (uint32_t dib = 0; dib <= 200; dib++)
+			{
+				std::vector<uint8_t> b = good.bytes;
+
+				put32(&b, 14, dib);
+				judge(b, dib == 12 || dib == 40 || dib == 52 || dib == 56 || dib == 108 || dib == 124, 9, false, false);
+			}
+
+			// the other fields one at a time, and then seeded random pairs of them
+			struct Field { size_t at; int bytes; std::vector<uint32_t> values; };
+			std::vector<Field> const fields = {
+				{ 18, 4, { 0, 1, 7, 9, 0xffffffffu, 0x80000000u, 65536, 4097, 0x7fffffffu } },                  // width (as a signed number: -1, the most negative ...)
+				{ 22, 4, { 0, 1, 6, 0xfffffffau, 0xffffffffu, 0x80000000u, 0x7fffffffu, 4097, 0x80000001u } },    // height: negative is top-down
+				{ 26, 2, { 0, 1, 2, 65535 } },                                                                    // planes
+				{ 28, 2, { 0, 1, 2, 3, 4, 5, 8, 15, 16, 24, 32, 33, 64, 65535 } },                                // bits
+				{ 30, 4, { 0, 1, 2, 3, 4, 5, 6, 13, 0xffffffffu } },                                              // packing
+				{ 34, 4, { 0, 1, 100, 0xffffffffu } },                                                            // size of the pixel data
+				{ 46, 4, { 0, 1, 2, 256, 257, 0xffffffffu, 0x80000000u } },                                       // colours used
+				{ 10, 4, { 0, 13, 14, 53, 54, 55, 100, 0xffffffffu, 0x80000000u } },                              // where the pixels start
+				{ 2, 4, { 0, 1, 0xffffffffu } },                                                                  // the file's own size field
+			};
+
+			for (Field const &f : fields)
+			{
+				for (uint32_t v : f.values)
+				{
+					std::vector<uint8_t> b = good.bytes;
+
+					if (f.bytes == 4) put32(&b, f.at, v); else put16(&b, f.at, v);
+					judge(b, true, 9, f.at == 18 && v == 0, f.at == 22 && v == 0);
+				}
+			}
+
+			fixtures::Random random(900 + (uint64_t)kind);
+
+			for (int round = 0; round < 6000; round++)
+			{
+				std::vector<uint8_t> b = good.bytes;
+				bool w0 = false, h0 = false;
+
+				for (int pick = 0; pick < 3; pick++)
+				{
+					Field const &f = fields[random.Next() % fields.size()];
+					uint32_t const v = f.values[random.Next() % f.values.size()];
+
+					if (f.bytes == 4) put32(&b, f.at, v); else put16(&b, f.at, v);
+					w0 = w0 || (f.at == 18 && v == 0);
+					h0 = h0 || (f.at == 22 && v == 0);
+				}
+
+				judge(b, true, 9, false, false);
+				(void)w0; (void)h0;
+			}
+		}
+
+		Check(odd == 0, "(8) " + std::to_string(tried) + " BMPs with their header's fields lied about: each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
+		Check(wrongSize == 0, "(8) a header size of none of 12, 40, 52, 56, 108 and 124 is never taken (" + std::to_string(wrongSize) + " were)");
+		Check(zeroTaken == 0, "(8) a BMP with a side of 0 is never taken (" + std::to_string(zeroTaken) + " were)");
+	}
+
+	// ---- (9) seeded random damage to whole pictures of every kind: 1 to 6 edits each (a byte set, a bit turned, a stretch cut out, a stretch repeated, a stretch of 0s or 255s put in). The PNG's part check
+	// numbers are made right again afterwards in half of them, so the damage reaches the decode and is not turned back at the first check number. Each ends Done within the limits or refused in words.
+	{
+		std::vector<std::vector<uint8_t>> corpus;
+		std::vector<bool> isPng;
+
+		for (int kind = 0; kind < 8; kind++)
+		{
+			fixtures::PngOptions o;
+
+			o.colour = kind == 0 ? 6 : kind == 1 ? 3 : kind == 2 ? 0 : kind == 3 ? 2 : kind == 4 ? 4 : kind == 5 ? 6 : kind == 6 ? 0 : 3;
+			o.depth = kind == 2 ? 4 : kind == 5 ? 16 : kind == 6 ? 1 : kind == 7 ? 2 : 8;
+			o.interlace = kind % 2 == 1;
+			o.compress = kind % 3 == 0 || kind == 1 || kind == 7;
+			o.see = kind == 1 || kind == 6;
+			o.seed = 1000 + (uint32_t)kind;
+			corpus.push_back(fixtures::MakePng(11, 9, o).bytes);
+			isPng.push_back(true);
+		}
+
+		for (int kind = 0; kind < 8; kind++)
+		{
+			fixtures::BmpOptions o;
+
+			o.bits = kind == 0 ? 1 : kind == 1 ? 4 : kind == 2 ? 8 : kind == 3 ? 16 : kind == 4 ? 24 : kind == 5 ? 32 : kind == 6 ? 8 : 4;
+			o.compression = kind == 6 ? 1 : kind == 7 ? 2 : 0;
+			o.topDown = kind == 2 || kind == 4;
+			o.seed = 1100 + (uint32_t)kind;
+			corpus.push_back(fixtures::MakeBmp(13, 7, o).bytes);
+			isPng.push_back(false);
+		}
+
+		fixtures::Random random(31337);
+		int tried = 0, odd = 0, took = 0;
+
+		for (int round = 0; round < 40000; round++)
+		{
+			size_t const which = random.Next() % corpus.size();
+			std::vector<uint8_t> b = corpus[which];
+			int const edits = 1 + (int)(random.Next() % 6);
+
+			for (int e = 0; e < edits && !b.empty(); e++)
+			{
+				size_t const at = random.Next() % b.size();
+				size_t const length = 1 + random.Next() % 12;
+
+				switch (random.Next() % 6)
+				{
+				case 0: b[at] = (uint8_t)random.Next(); break;
+				case 1: b[at] = (uint8_t)(b[at] ^ (1u << (random.Next() % 8))); break;
+				case 2: b.erase(b.begin() + (std::ptrdiff_t)at, b.begin() + (std::ptrdiff_t)(std::min)(b.size(), at + length)); break;
+				case 3: { std::vector<uint8_t> part(b.begin() + (std::ptrdiff_t)at, b.begin() + (std::ptrdiff_t)(std::min)(b.size(), at + length)); b.insert(b.begin() + (std::ptrdiff_t)at, part.begin(), part.end()); break; }
+				case 4: b.insert(b.begin() + (std::ptrdiff_t)at, length, (uint8_t)0); break;
+				default: b.insert(b.begin() + (std::ptrdiff_t)at, length, (uint8_t)255); break;
+				}
+			}
+
+			if (isPng[which] && random.Next() % 2 == 0)
+			{
+				// each part's check number made right again (a part's length that runs past the file ends the walk)
+				for (size_t at = 8; at + 12 <= b.size();)
+				{
+					size_t const length = ((size_t)b[at] << 24) | ((size_t)b[at + 1] << 16) | ((size_t)b[at + 2] << 8) | b[at + 3];
+
+					if (length > b.size() || at + 12 + length > b.size())
+					{
+						break;
+					}
+
+					uint32_t const crc = fixtures::Crc(&b[at + 4], length + 4);
+
+					b[at + 8 + length] = (uint8_t)(crc >> 24);
+					b[at + 9 + length] = (uint8_t)(crc >> 16);
+					b[at + 10 + length] = (uint8_t)(crc >> 8);
+					b[at + 11 + length] = (uint8_t)crc;
+					at += 12 + length;
+				}
+			}
+
+			ImagePixels px;
+			std::string why;
+			ImageDecodeResult const result = isPng[which] ? DecodePng(b, &px, &why) : DecodeBmp(b, &px, &why);
+
+			tried++;
+
+			if (result == ImageDecodeResult::Done)
+			{
+				took++;
+				odd += (px.bgra.size() != (size_t)px.width * px.height * 4 || px.width == 0 || px.height == 0 || px.width > kSide || px.height > kSide || (uint64_t)px.width * px.height > kPixels) ? 1 : 0;
+			}
+			else
+			{
+				odd += (!px.bgra.empty() || px.width != 0 || why.empty()) ? 1 : 0;
+			}
+		}
+
+		Check(odd == 0, "(9) " + std::to_string(tried) + " randomly damaged pictures (" + std::to_string(took) + " still decoded): each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
+	}
+
+	// ---- (10) THE MEMORY CAP. image_decode.h says what a decode asks for besides the file's own bytes: at most kImageDecodeMostBytesPerPixel for each pixel of the picture. Here the live bytes
+	// (every new and delete of this program counted) are watched while the worst pictures of each kind decode: the PNG kinds that inflate to most (16-bit colour and alpha, interlaced 8-bit colour
+	// and alpha, a 1-bit grey that makes 32 bytes of output for each byte of rows) and the BMP ones (32-bit, 24-bit top-down). The pictures are made of zeros (the cap does not depend on the pixels).
+	{
+		auto const zeroPng = [](uint32_t w, uint32_t h, int colour, int depth, bool interlace)
+		{
+			int const channels = fixtures::PngChannels(colour);
+			size_t const bitsPerPixel = (size_t)channels * (size_t)depth;
+			size_t rawSize = 0;
+
+			if (!interlace)
+			{
+				rawSize = (size_t)h * (1 + ((size_t)w * bitsPerPixel + 7) / 8);
+			}
+			else
+			{
+				uint32_t const pass[7][4] = { { 0, 0, 8, 8 }, { 4, 0, 8, 8 }, { 0, 4, 4, 8 }, { 2, 0, 4, 4 }, { 0, 2, 2, 4 }, { 1, 0, 2, 2 }, { 0, 1, 1, 2 } };
+
+				for (auto const &p : pass)
+				{
+					size_t const pw = w > p[0] ? (w - p[0] + p[2] - 1) / p[2] : 0, ph = h > p[1] ? (h - p[1] + p[3] - 1) / p[3] : 0;
+
+					rawSize += (pw && ph) ? ph * (1 + (pw * bitsPerPixel + 7) / 8) : 0;
+				}
+			}
+
+			std::vector<uint8_t> file = { 0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a };
+			std::vector<uint8_t> header(13, 0);
+
+			header[0] = (uint8_t)(w >> 24); header[1] = (uint8_t)(w >> 16); header[2] = (uint8_t)(w >> 8); header[3] = (uint8_t)w;
+			header[4] = (uint8_t)(h >> 24); header[5] = (uint8_t)(h >> 16); header[6] = (uint8_t)(h >> 8); header[7] = (uint8_t)h;
+			header[8] = (uint8_t)depth;
+			header[9] = (uint8_t)colour;
+			header[12] = interlace ? 1 : 0;
+			fixtures::Chunk(&file, "IHDR", header);
+
+			{
+				std::vector<uint8_t> const z = fixtures::Zlib(std::vector<uint8_t>(rawSize, 0), false);
+
+				for (size_t at = 0; at < z.size(); at += 60000)
+				{
+					fixtures::Chunk(&file, "IDAT", std::vector<uint8_t>(z.begin() + (std::ptrdiff_t)at, z.begin() + (std::ptrdiff_t)(std::min)(z.size(), at + 60000)));
+				}
+			}
+
+			fixtures::Chunk(&file, "IEND", std::vector<uint8_t>());
+			return file;
+		};
+
+		auto const zeroBmp = [](uint32_t w, uint32_t h, int bits, bool topDown)
+		{
+			size_t const stride = (((size_t)w * (size_t)bits + 31) / 32) * 4;
+			std::vector<uint8_t> b(54 + stride * h, 0);
+			auto const put32 = [&](size_t at, uint32_t v) { for (int i = 0; i < 4; i++) b[at + (size_t)i] = (uint8_t)(v >> (8 * i)); };
+
+			b[0] = 'B'; b[1] = 'M';
+			put32(2, (uint32_t)b.size());
+			put32(10, 54);
+			put32(14, 40);
+			put32(18, w);
+			put32(22, topDown ? (uint32_t)(0u - h) : h);
+			b[26] = 1;
+			b[28] = (uint8_t)bits;
+			return b;
+		};
+
+		struct Case { std::string name; std::vector<uint8_t> bytes; bool png; uint32_t w, h; };
+		uint32_t const side = 2048;   // 4 million pixels: the cap is per pixel, so what holds here holds at 16 million (the biggest legal picture is run below on a 64-bit program)
+		std::vector<Case> cases;
+
+		cases.push_back({ "PNG 16-bit colour and alpha", zeroPng(side, side, 6, 16, false), true, side, side });
+		cases.push_back({ "PNG 8-bit colour and alpha, interlaced", zeroPng(side, side, 6, 8, true), true, side, side });
+		cases.push_back({ "PNG 16-bit colour and alpha, interlaced", zeroPng(side, side, 6, 16, true), true, side, side });
+		cases.push_back({ "PNG 1-bit grey", zeroPng(side, side, 0, 1, false), true, side, side });
+		cases.push_back({ "PNG 1-bit grey, interlaced", zeroPng(side, side, 0, 1, true), true, side, side });
+		cases.push_back({ "BMP 32-bit", zeroBmp(side, side, 32, false), false, side, side });
+		cases.push_back({ "BMP 24-bit top-down", zeroBmp(side, side, 24, true), false, side, side });
+
+		if (sizeof(void *) >= 8)
+		{
+			cases.push_back({ "the biggest legal picture: PNG 4096 x 4096 8-bit colour and alpha", zeroPng(4096, 4096, 6, 8, false), true, 4096, 4096 });
+			cases.push_back({ "the biggest legal picture: BMP 4096 x 4096 32-bit", zeroBmp(4096, 4096, 32, false), false, 4096, 4096 });
+		}
+
+		for (Case const &c : cases)
+		{
+			ImagePixels px;
+			std::string why;
+
+			ImageDecodeMemory_Arm();
+			ImageDecodeResult const result = c.png ? DecodePng(c.bytes, &px, &why) : DecodeBmp(c.bytes, &px, &why);
+			size_t const peak = ImageDecodeMemory_Peak();
+			ImageDecodeMemory_Disarm();
+
+			double const perPixel = (double)peak / ((double)c.w * (double)c.h);
+
+			printf("    %s: %s, file %.1f MB, peak %.1f MB, %.2f bytes a pixel (the file's size taken off: %.2f)\n", c.name.c_str(), result == ImageDecodeResult::Done ? "decoded" : why.c_str(), (double)c.bytes.size() / (1024.0 * 1024.0), (double)peak / (1024.0 * 1024.0), perPixel, ((double)peak - (double)c.bytes.size()) / ((double)c.w * (double)c.h));
+			Check(result == ImageDecodeResult::Done && px.width == c.w && px.height == c.h, "(10) " + c.name + ": decoded");
+			Check(peak <= c.bytes.size() + (size_t)kImageDecodeMostBytesPerPixel * c.w * c.h + 65536, "(10) " + c.name + ": its peak memory is within the file's size and " + std::to_string(kImageDecodeMostBytesPerPixel) + " bytes a pixel");
+		}
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
