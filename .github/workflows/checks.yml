@@ -310,3 +310,8 @@ jobs:
       # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
       - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
         run: bash tools/check-shipped-library-test.sh
+
+      # The script that runs the two level-save tests over a copy of a stock level (tests/linux/run-level-save-tests.sh) has a test of its own, with a made-up ninja and made-up test programs: a link or
+      # a pipe at the copy's name is never written through or waited for, and a test that was not tried fails the run. It needs no level and no build.
+      - name: The level-save script makes its copy new and fails a test that was not tried
+        run: bash tests/linux/run-level-save-tests-test.sh
