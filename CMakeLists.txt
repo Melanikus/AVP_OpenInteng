@@ -124,6 +124,8 @@ set_source_files_properties(
 	PROPERTIES COMPILE_OPTIONS "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/files")
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core/editor_main.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core/editor_questions.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/harness/editor_keys_runner.cpp
 	PROPERTIES COMPILE_OPTIONS "-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/files;-iquote;${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/level")
 set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/engine/core/editor_screen_keys.cpp

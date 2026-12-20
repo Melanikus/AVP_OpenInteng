@@ -18,11 +18,16 @@
 
 #include <array>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
 
 #include "editor_bar.h"             // kEditorBarMostRows (an array's size); EditorBarRows, EditorBarRoom
+#include "film_grid.h"               // host::kFilmMostFrames (kVideoMostFrames)
+#include "key_script.h"              // host::KeyStep (keySteps)
+#include "level_view.h"              // FlyCamera (FpsOrbit_Frame)
+#include "camera_speed_step.h"       // host::kCameraSpeedStart and Least (kSpeedStart, kSpeedLeast below)
 #include "editor_icons.h"           // host::IconWorldTriangle (IconForPick's triangles)
 #include "object_edit.h"            // host::ObjectEditResult (an enum, used by value)
 #include "selection.h"              // host::PickReport (PlacementPick's report); host::Selected
@@ -415,6 +420,7 @@ void TextureMergeClicked(uint8_t const *id, bool isModule, int32_t moduleIndex, 
 bool TextureMergeFrame(std::vector<LevelViewTriangle> *triangles);
 void TextureMergeLines(std::vector<std::pair<int32_t, std::string>> *lines);
 namespace model { struct TextureWindowState; }
+namespace model { struct AltLocations; }   // alt_locations.h (PlacementAltShown's answer)
 extern model::TextureWindowState textureWin;   // the texture window's layout and Texture Resize (texture_map_screen.cpp; model/texture_window.h)
 void TextureWindowScale(int32_t command);   // 0xec-0xf4: the window's scale
 void TextureWindowMouseAt(int32_t x, int32_t y);   // the mouse over the frame, for the scale keys
@@ -1189,3 +1195,114 @@ int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onl
 extern std::string outsideShapesWords;
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed);
 OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why);
+
+// made in editor_main.cpp: the camera's step for the frame (BeginTheFrameStep's, in editor_keys_runner.cpp, works them out; MoveTheCamera and the orbit step read them)
+static int const kSpeedStart = host::kCameraSpeedStart;   // the speed's numbers are stated once, in camera_speed_step.h
+static int const kSpeedLeast = host::kCameraSpeedLeast;
+extern double stepMillimetres;
+extern double stepCarry;
+extern LARGE_INTEGER stepClock;
+extern double frameSeconds;
+
+// made in editor_keys_runner.cpp
+static long const kVideoMostFrames = host::kFilmMostFrames;   // stated once, in film_grid.h
+static double const kKeyScriptFrameSeconds = 1.0 / 30.0;
+extern bool keyScriptGiven;
+void VideoStop(std::string const &why);
+extern long videoEveryMs;
+extern long keyFrameNow;
+extern std::vector<host::KeyStep> keySteps;
+extern long keyScriptDoneAt;
+extern bool keyMenuStopped;
+extern int keyShotAsked;
+extern long keyPictureAsked;
+std::string StatusLineOneLine();
+void PlayTheKeyScript(long frame, int viewWidth, int viewHeight);
+extern bool videoStopped;
+extern long videoNextMs;
+extern long videoCount;
+extern long keyScriptEnd;
+extern bool fpsOrbitOver;
+bool KeyScriptPressAt(int32_t ownX, int32_t ownY);
+void KeyScriptPanelsToWindow(int32_t ownX, int32_t ownY, int *windowX, int *windowY);
+bool KeyScriptMouse(unsigned int message, WPARAM held, int x, int y);
+std::string KeyScriptMenuWords(char const *shown);
+void KeyScriptKey(uint8_t key, bool down, bool alt);
+void FrameRate_Count(bool capOff);
+bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff);
+void BeginTheFrameStep();
+
+// made in editor_main.cpp: the pop-up's own step, with the pop-up's variables (PlayTheKeyScript, in editor_keys_runner.cpp, plays it)
+void PlayThePopup(host::KeyStep const &step, int frame);
+
+// made in editor_main.cpp: Stability's and Acoustic Mode's own state, which their commands (editor_questions.cpp) keep
+extern int32_t stabilityMin[3], stabilityMax[3];
+extern int acousticPointerX, acousticPointerY;
+
+// made in editor_questions.cpp
+void AltAssignGroup(int64_t typed);
+void AltChangeShown(int64_t typed);
+
+// made in editor_main.cpp
+extern bool stabilityPolygons;
+extern uint32_t stabilityFaces;
+extern uint8_t stabilityObject[8];
+extern size_t copyDone;
+extern bool acousticPointerOn;
+extern uint8_t acousticPointerId[8];
+extern bool flyOn;
+void ZoomCancel();
+void RunExitSavePrompt(std::string const &typed);
+void PlacementFlyStop();
+void FixTearsDo(std::string const &typed);
+void AdjacencyWithMessage(bool newOnly);
+
+// made in editor_questions.cpp: Acoustic Mode's commands
+void AcousticEnter();
+void AcousticLeave();
+void AcousticCommand(int32_t command);
+void AcousticClick(host::PickReport const &used, bool shift);
+void AcousticPointerFrame(int32_t viewWidth, int32_t viewHeight);
+
+// made in editor_questions.cpp
+extern std::vector<host::SpecialObject> specialMarkers;
+extern OpenLevelFile *specialMarkersOpen;
+extern unsigned specialMarkersGeneration;
+extern unsigned specialMarkersFor;
+extern bool viewObjectsProbe;
+extern std::vector<host::TrackLine> specialWorldLines;
+extern std::map<std::string, std::array<uint8_t, 8>> generatorIdsByName;
+void VolumeFrame();
+void VolumeAddLines();
+void StabilityShapes(std::vector<host::TrackLine> *lines, std::vector<LevelViewTriangle> *triangles);
+void StabilityClick(int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
+void SayTheViewsPlacedObjects();
+std::string LinkTreeStateWords();
+void GeneratorIdsRefresh(OpenLevelFile *open);
+void CopyCollectClick(host::PickReport const &report, bool shift, bool ctrl, int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
+void AddCubeLines(int32_t const centre[3], int32_t half, uint32_t colour);
+struct SpecialWorldLinesFlush   // made in editor_questions.cpp: when one goes out of scope the special objects' boxes are given to the world overlay (or taken away)
+{
+	~SpecialWorldLinesFlush();
+};
+void KeepTheShownLocationsInPlay();
+
+// made in editor_questions.cpp: the commands of the questions that editor_main.cpp calls (they were forward declarations in editor_main.cpp)
+bool SmallModuleStep(bool back);
+void SmallModulesForget();
+void TurnTheSelectedQuarter();
+void SetTheBaseModule();
+void ChangeTheObjectType(int32_t which);
+void RunVirtualName(std::string const &typed);
+void StopTheTypeQuestions();
+void AltLocationCommand(int32_t command);
+void PromptKey(UINT message, WPARAM key);
+void CopyCollectEnd();
+void StabilityEnd();
+void StabilityToggleLines();
+void VolumeEnd();
+bool VolumeKey(WPARAM key);
+void VolumeClick(host::PickReport const &report, bool shift, int32_t x, int32_t y, int32_t viewWidth, int32_t viewHeight);
+std::string AcousticShown(float value);
+bool AcousticTyped(std::string const &typed, float *value);
+model::AltLocations const *PlacementAltShown(OpenLevelFile *open, uint8_t const *id);
