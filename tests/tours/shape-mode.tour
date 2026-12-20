@@ -1,0 +1,196 @@
+# Shape Mode's tour: every row of its bar, each shown lit and then its result, on Stranded's bunk (bunky0).
+# Written 2026-12-20 for AVP_OpenInteng. The rows in the order that gives each one something to show: the shape's own rows
+# before it is sliced, then the slicer and the new pieces, then applying and taking them off, then the break played.
+# Each part is its own run of the editor (a hidden Linux run is cut at 60 s): each starts from the level again, looks at the
+# bunk from orbit, picks it with a left click and opens Shape Mode from the right-click pop-up.
+# The slicer's boxes and buttons are clicked at their pixels in a 1280 x 720 window for now (measured on the 2026-12-20 shown
+# run): press:, tick: and field: will name them.
+# The expect words are the editor's own status lines from that run; a row it never clicked has none yet (RAN, not proven)
+# until a record run gives its words.
+
+# base own: his word on the base view (135 round, 45 up) was "Base all subsequent on it (except shape mode and what's already in)": this tour keeps its own orbits
+base     own
+screen Shape Mode
+start Object Placement
+level Stranded.rif
+subject bunky0
+wiki Shape Mode
+
+part The shape as the level has it
+step The bunk, seen from orbit
+do orbit:bunky0:35:90
+picture
+expect log has the middle of the view picks it
+step A left click picks it
+do click:640:360
+expect status has Picked: object 34A0E86F616C5600
+step A right click on it, and the pop-up's Shape Mode
+do rclick:640:360,wait:5,popup:Shape_Mode
+settle 15
+expect status has Shape Mode: 394 polygons, this object only
+step Reset the view
+do menu:Shape>Reset_the_view
+settle 10
+expect status has Shape Mode: the view is as it began
+step Show the pieces in place
+do menu:Shape>Show_the_pieces_in_place
+settle 10
+expect status has 52 places, one at each; 52 different (shown)
+step Textures
+do menu:Shape>Textures
+settle 10
+expect status has Shape Mode: textures off, flat tints
+step The shape's own pieces, in their window
+do menu:Shape>Pieces...
+settle 10
+expect window Shape Mode: the shape's own pieces
+step The pieces window closed (Escape, as its Close)
+do escape
+expect window none
+expect status has Shape Mode: 52 pieces; 52 places, one at each; 52 different
+step Display overlapping shapes
+do menu:Shape>Display_overlapping_shapes
+settle 10
+expect status has the pieces that share a place are drawn side by side
+step Help
+do menu:Mode>Help
+settle 10
+expect window Shape Mode: help
+step Help closed (Escape)
+do escape
+expect window none
+
+part Slicing it, and the new pieces
+step The bunk, seen from orbit
+do orbit:bunky0:35:180
+expect log has the middle of the view picks it
+step A left click picks it
+do click:640:360
+expect status has Picked: object 34A0E86F616C5600
+step A right click on it, and the pop-up's Shape Mode
+do rclick:640:360,wait:5,popup:Shape_Mode
+settle 15
+expect status has Shape Mode: 394 polygons, this object only
+step The slicer
+do menu:Shape>Slice_the_shape...
+settle 10
+expect window Shape Mode: slice the shape
+step 50 pieces, the open shape's cuts closed too, and Slice
+do field:Pieces,type:50,wait:3,tick:Close_an_open_shape's_cuts_too,wait:3,press:Slice
+settle 14
+picture
+expect status has Shape Mode: 50 pieces, seed 1, 867 cut lines
+expect window Shape Mode: slice the shape
+expect status has 27 of its 46 cuts closed where it has material (1013 cap polygons)
+step The slicer closed
+do press:Close
+settle 10
+expect window none
+expect status has Shape Mode: slice window closed; 50 pieces, seed 1, 867 cut lines
+step Show the new pieces
+do menu:Shape>Show_the_new_pieces
+settle 12
+expect status has Shape Mode: the 50 new pieces, pulled apart a little to be seen
+step Edit the pieces (gizmo)
+do menu:Shape>Edit_the_pieces_(gizmo)
+settle 12
+expect status has Shape Mode: editing the 50 new pieces
+step A piece picked, then Delete the picked piece (its entry picture shows the pick)
+do click:620:330,wait:12,menu:Shape>Delete_the_picked_piece
+settle 12
+expect status has deleted: 49 pieces left
+
+part Applying the pieces, taking them off and putting them back
+step The bunk, seen from orbit
+do orbit:bunky0:35:180
+expect log has the middle of the view picks it
+step A left click picks it
+do click:640:360
+expect status has Picked: object 34A0E86F616C5600
+step A right click on it, and the pop-up's Shape Mode
+do rclick:640:360,wait:5,popup:Shape_Mode
+settle 15
+expect status has Shape Mode: 394 polygons, this object only
+step The slicer
+do menu:Shape>Slice_the_shape...
+settle 10
+expect window Shape Mode: slice the shape
+step 50 pieces, the open shape's cuts closed too, and Slice
+do field:Pieces,type:50,wait:3,tick:Close_an_open_shape's_cuts_too,wait:3,press:Slice
+settle 14
+expect status has Shape Mode: 50 pieces, seed 1, 867 cut lines
+expect window Shape Mode: slice the shape
+step The slicer closed
+do press:Close
+settle 10
+expect window none
+expect status has Shape Mode: slice window closed
+step Apply the new pieces
+do menu:Shape>Apply_the_new_pieces...
+settle 12
+expect window Shape Mode: apply the new pieces
+step Its Apply
+do press:Apply
+settle 15
+expect status has Shape Mode: Shape 309: 50 pieces written in place of its 52
+step Remove the pieces
+do menu:Shape>Remove_the_pieces...
+settle 12
+expect window Shape Mode: remove the pieces
+step Its window let go (Escape, as its Cancel)
+do escape
+expect window none
+expect status has Shape Mode: nothing removed: the level is as it was
+step Put the applied pieces back
+do menu:Shape>Put_the_applied_pieces_back
+settle 12
+expect status has Shape Mode: the applied pieces are put back: the level is as it was before them
+step Exit, back to Object Placement
+do menu:Mode>Exit
+settle 25
+expect status has Shape Mode left, nothing was changed
+step Save
+do menu:Mode>Save
+settle 25
+expect status has Saved a copy: Stranded-edited.rif
+
+part The break, played
+step The bunk, seen from orbit
+do orbit:bunky0:35:180
+expect log has the middle of the view picks it
+step A left click picks it
+do click:640:360
+expect status has Picked: object 34A0E86F616C5600
+step A right click on it, and the pop-up's Shape Mode
+do rclick:640:360,wait:5,popup:Shape_Mode
+settle 15
+expect status has Shape Mode: 394 polygons, this object only
+step The slicer
+do menu:Shape>Slice_the_shape...
+settle 10
+expect window Shape Mode: slice the shape
+step 50 pieces, the open shape's cuts closed too, and Slice
+do field:Pieces,type:50,wait:3,tick:Close_an_open_shape's_cuts_too,wait:3,press:Slice
+settle 14
+expect status has Shape Mode: 50 pieces, seed 1, 867 cut lines
+expect window Shape Mode: slice the shape
+step The slicer closed
+do press:Close
+settle 10
+expect window none
+expect status has Shape Mode: slice window closed
+step Play the break: the bunk stands whole for half a second, about to break
+do menu:Shape>Play_the_break_(P)
+film 2
+settle 8
+expect status has the object stands whole in its room, about to break
+step The break played out
+do wait:150
+film 2
+settle 0
+expect status has Shape Mode: Play ended: the pieces are gone; the level is loaded again, everything as it was
+expect window Shape Mode: what the game would also do
+step What the game would also do: OK (Escape)
+do escape
+settle 10
+expect window none
