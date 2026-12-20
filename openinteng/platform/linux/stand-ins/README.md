@@ -16,6 +16,7 @@ Today, counted from the code (a file here that includes a header of another fold
 
 Each in its own words (the first sentence of its header).
 
+- `checked_size` (.h): sums and differences of sizes and places that say "no" where a plain + or - would wrap round; the file reads and writes here work their sizes out with it
 - `first_launch_screen` (.cpp): the first-launch setup's own part: AVP_OpenInteng.ini read and written, and what the editor says when it finds no game
 - `image_import` (.cpp): a user's picture read for a texture, which Windows decodes with its own imaging in openinteng/modes/texture-map/image_import.cpp
 - `nobody_watching_linux` (.cpp): nobody_watching.h on Linux

@@ -29,6 +29,7 @@
 
 #include "video_import.h"
 #include "editor_compat.h"
+#include "checked_size.h"   // SizeSub and SizeAdd: a size or a place worked out from a file says "no" where a plain - or + would wrap round
 
 namespace
 {
@@ -328,10 +329,19 @@ host::VideoImportResult host::VideoImport_ReadPlainFile(std::wstring const &path
 	}
 
 	size_t done = 0;
+	size_t const total = read.size();   // the size said, already held to mostBytes above
 
-	while (done < read.size())
+	while (done < total)
 	{
-		size_t const ask = read.size() - done > (1u << 24) ? (1u << 24) : read.size() - done;
+		size_t left = 0;
+
+		// what is left to read is worked out checked (done is never past the total), and asked for in pieces of at most 16 MB
+		if (!SizeSub(total, done, &left))
+		{
+			return Refuse(VideoImportResult::CantRead, say + "Linux gave more of " + leaf + " than it said it held", why);
+		}
+
+		size_t const ask = left > (1u << 24) ? (size_t)(1u << 24) : left;
 		ssize_t const part = ::read(file.fd, read.data() + done, ask);
 
 		if (part < 0 && errno == EINTR)
@@ -344,7 +354,11 @@ host::VideoImportResult host::VideoImport_ReadPlainFile(std::wstring const &path
 			return Refuse(VideoImportResult::CantRead, say + "Linux stopped reading " + leaf + " after " + std::to_string((unsigned long long)done) + " bytes", why);
 		}
 
-		done += (size_t)part;
+		// a read that says it gave more than was asked is not believed; the place reached is worked out checked, and never passes the total
+		if ((size_t)part > ask || !SizeAdd(done, (size_t)part, &done) || done > total)
+		{
+			return Refuse(VideoImportResult::CantRead, say + "Linux gave more of " + leaf + " than it said it held", why);
+		}
 	}
 
 	bytes->swap(read);

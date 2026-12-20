@@ -23,6 +23,7 @@
 #include "save_folder.h"       // SaveFolder_WhyNotUsable: the data folder's own rule
 #include "put_in_place.h"   // PutInPlace_WriteSmallFile: the ini written over in one step, nothing deleted that could be its only copy
 #include "editor_compat.h"
+#include "checked_size.h"   // SizeSub and SizeAdd: a size or a place worked out from a file says "no" where a plain - or + would wrap round
 
 namespace
 {
@@ -109,30 +110,39 @@ bool host::FirstLaunch_ReadIni(char const *settingsFile, std::string *text, bool
 		return false;
 	}
 
-	text->resize((size_t)about.st_size);
+	size_t const total = (size_t)about.st_size;   // not above kSettingsMostBytes: held just above
+
+	text->resize(total);
 
 	size_t done = 0;
 
-	while (done < text->size())
+	while (done < total)
 	{
-		ssize_t const got = read(file, &(*text)[done], text->size() - done);
+		size_t left = 0;
+
+		// what is left to read is worked out checked (done is never past the total)
+		if (!SizeSub(total, done, &left))
+		{
+			break;
+		}
+
+		ssize_t const got = read(file, &(*text)[done], left);
 
 		if (got < 0 && errno == EINTR)
 		{
 			continue;
 		}
 
-		if (got <= 0)
+		// no more to read, a failure, or a read that says it gave more than was asked: the file was not read whole
+		if (got <= 0 || (size_t)got > left || !SizeAdd(done, (size_t)got, &done))
 		{
 			break;
 		}
-
-		done += (size_t)got;
 	}
 
 	close(file);
 
-	if (done != text->size())
+	if (done != total)
 	{
 		text->clear();
 		*why = "it couldn't be read whole";

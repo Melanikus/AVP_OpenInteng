@@ -259,6 +259,192 @@ int main()
 		unlink(name.c_str());
 	}
 
+	// THE HOSTILE FILES AND VALUES (added 2026-12-20 with the checked sizes in windows_calls.cpp). The reader reads at most kLimit bytes (1 MB): a file of exactly that is read whole,
+	// one byte more is refused; a line with no end, a value longer than the buffer it is copied into, a buffer of 0 or 1, and numbers past what a 32-bit value holds must each end
+	// in a plain answer and never in a copy or a step past the end of anything.
+	size_t const kLimit = 1024 * 1024;
+	std::string const comment64 = ";" + std::string(62, 'c') + "\n";   // one comment line of exactly 64 bytes
+
+	// a file of exactly `total` bytes: firstLines, comment lines, lastLines
+	auto const filled = [&](size_t total)
+	{
+		std::string text = firstLines;
+		size_t pad = total - firstLines.size() - lastLines.size();
+
+		while (pad > 65)
+		{
+			text += comment64;
+			pad -= 64;
+		}
+
+		if (pad == 1)
+		{
+			text += "\n";
+		}
+		else if (pad >= 2)
+		{
+			text += ";" + std::string(pad - 2, 'x') + "\n";
+		}
+
+		return text + lastLines;
+	};
+
+	// 9. A file of exactly 1 MB is read whole (the last section is found, and the key is changed in place); one byte more is not read, and is left as it is
+	{
+		std::string const name = folder + "limit.ini";
+		std::string const exact = filled(kLimit);
+		std::string after;
+		char kept[16] = {};
+		bool const made = IniTest_MakeFile(name, exact);
+
+		GetPrivateProfileStringA("Last", "Kept", "none", kept, sizeof kept, name.c_str());
+		IniTest_Check(made && exact.size() == kLimit && strcmp(kept, "yes") == 0, "a file of exactly 1 MB: the reader finds the key in its last section");
+
+		BOOL const wrote = WritePrivateProfileStringA("Look", "Speed", "2", name.c_str());
+
+		IniTest_Check(wrote && IniTest_TextOfFile(name, &after) && after.size() == kLimit && after.compare(0, 15, "[Look]\nSpeed=2\n") == 0, "a file of exactly 1 MB: the change is made, the file is the same size");
+		unlink(name.c_str());
+
+		std::string const over = filled(kLimit + 1);
+		char keptOver[16] = {};
+
+		IniTest_MakeFile(name, over);
+		GetPrivateProfileStringA("Last", "Kept", "none", keptOver, sizeof keptOver, name.c_str());
+		IniTest_Check(over.size() == kLimit + 1 && strcmp(keptOver, "none") == 0, "a file of 1 MB and one byte: the reader does not read it (the fallback comes back)");
+		IniTest_Check(!WritePrivateProfileStringA("Look", "Speed", "2", name.c_str()) && IniTest_TextOfFile(name, &after) && after == over, "a file of 1 MB and one byte: the change is refused, the file is as it was");
+		unlink(name.c_str());
+	}
+
+	// 10. A line with no end: the file is one line, 1 MB of letters after "Speed=", with no new-line anywhere
+	{
+		std::string const name = folder + "noend.ini";
+		std::string const text = "[Look]\nSpeed=" + std::string(kLimit - 20, 'a');
+		char small[16] = {};
+		IniTest_MakeFile(name, text);
+
+		DWORD const got = GetPrivateProfileStringA("Look", "Speed", "none", small, sizeof small, name.c_str());
+
+		IniTest_Check(got == 15 && strcmp(small, std::string(15, 'a').c_str()) == 0, "a line with no end: the value is cut to the buffer, with its closing 0");
+		unlink(name.c_str());
+
+		// and a file of nothing but new-lines, a whole megabyte of empty lines, with no key in it
+		IniTest_MakeFile(name, std::string(kLimit, '\n'));
+		GetPrivateProfileStringA("Look", "Speed", "none", small, sizeof small, name.c_str());
+		IniTest_Check(strcmp(small, "none") == 0, "a megabyte of empty lines: no key, the fallback comes back");
+		unlink(name.c_str());
+	}
+
+	// 11. The buffer the value is copied into: its size is held to, whatever the value and whatever size is claimed
+	{
+		std::string const name = folder + "buffer.ini";
+		char buffer[64];
+		IniTest_MakeFile(name, "[Look]\nSpeed=abcdefghij\n");
+
+		memset(buffer, 'Z', sizeof buffer);
+		DWORD got = GetPrivateProfileStringA("Look", "Speed", "", buffer, 6, name.c_str());
+		IniTest_Check(got == 5 && strcmp(buffer, "abcde") == 0 && buffer[6] == 'Z', "a buffer of 6: five letters and the closing 0, nothing after it touched");
+
+		memset(buffer, 'Z', sizeof buffer);
+		got = GetPrivateProfileStringA("Look", "Speed", "", buffer, 1, name.c_str());
+		IniTest_Check(got == 0 && buffer[0] == '\0' && buffer[1] == 'Z', "a buffer of 1: only the closing 0");
+
+		memset(buffer, 'Z', sizeof buffer);
+		got = GetPrivateProfileStringA("Look", "Speed", "", buffer, 0, name.c_str());
+		IniTest_Check(got == 0 && buffer[0] == 'Z', "a buffer of 0: nothing is written");
+
+		memset(buffer, 'Z', sizeof buffer);
+		got = GetPrivateProfileStringA("Look", "Speed", "", buffer, 11, name.c_str());
+		IniTest_Check(got == 10 && strcmp(buffer, "abcdefghij") == 0 && buffer[11] == 'Z', "a buffer of exactly the value and its 0: all of it");
+
+		memset(buffer, 'Z', sizeof buffer);
+		got = GetPrivateProfileStringA("Look", "Speed", "", buffer, 0xFFFFFFFFu, name.c_str());
+		IniTest_Check(got == 10 && strcmp(buffer, "abcdefghij") == 0 && buffer[11] == 'Z', "a buffer said to hold 4 billion: only the value's own letters are copied");
+
+		memset(buffer, 'Z', sizeof buffer);
+		got = GetPrivateProfileStringA("Look", "Missing", "0123456789", buffer, 4, name.c_str());
+		IniTest_Check(got == 3 && strcmp(buffer, "012") == 0 && buffer[4] == 'Z', "a missing key and a longer fallback: the fallback is cut to the buffer too");
+
+		IniTest_Check(GetPrivateProfileStringA("Look", "Speed", "", nullptr, 16, name.c_str()) == 0, "no buffer at all: nothing is copied");
+		unlink(name.c_str());
+	}
+
+	// 12. A number: what fits in 32 bits is read as it always was; a number past that (or past a long) is not wrapped into another number, the fallback comes back
+	{
+		std::string const name = folder + "numbers.ini";
+		IniTest_MakeFile(name, "[N]\nMax=2147483647\nMaxU=4294967295\nNeg=-1\nMinInt=-2147483648\nOverU=4294967296\nUnderInt=-2147483649\nHuge=99999999999999999999\nJunk=abc\nTrail=12abc\nEmpty=\nPlus=+5\nSpace=  42  \n");
+		auto const number = [&](const char *key) { return (unsigned long long)GetPrivateProfileIntA("N", key, 7, name.c_str()); };
+
+		IniTest_Check(number("Max") == 2147483647ull, "a number: the biggest int is read");
+		IniTest_Check(number("MaxU") == 4294967295ull, "a number: the biggest unsigned value is read");
+		IniTest_Check(number("Neg") == 4294967295ull, "a number: -1 is read as before (the unsigned value of -1)");
+		IniTest_Check(number("MinInt") == 2147483648ull, "a number: the smallest int is read");
+		IniTest_Check(number("OverU") == 7, "a number: 4294967296 is past 32 bits, the fallback comes back");
+		IniTest_Check(number("UnderInt") == 7, "a number: -2147483649 is past 32 bits, the fallback comes back");
+		IniTest_Check(number("Huge") == 7, "a number: twenty nines is past any size, the fallback comes back");
+		IniTest_Check(number("Junk") == 0, "a number: letters are 0, as before");
+		IniTest_Check(number("Trail") == 12, "a number: digits then letters are the digits, as before");
+		IniTest_Check(number("Empty") == 7, "a number: nothing after the = is the fallback, as before");
+		IniTest_Check(number("Plus") == 5 && number("Space") == 42, "a number: a plus sign and spaces round it are read, as before");
+		unlink(name.c_str());
+	}
+
+	// 13. A change that would leave a file the reader will not read back is refused, and the file is left as it was
+	{
+		std::string const name = folder + "grow.ini";
+		std::string after;
+		bool const made = IniTest_MakeFile(name, firstLines + lastLines);
+		BOOL const huge = WritePrivateProfileStringA("Look", "Speed", std::string(kLimit + 1, 'v').c_str(), name.c_str());
+
+		IniTest_Check(made && !huge && IniTest_TextOfFile(name, &after) && after == firstLines + lastLines, "a value bigger than 1 MB: the change is refused, the file is as it was");
+
+		std::string const exact = filled(kLimit);
+
+		IniTest_MakeFile(name, exact);
+		BOOL const one = WritePrivateProfileStringA("Look", "Speed", "22", name.c_str());
+
+		IniTest_Check(!one && IniTest_TextOfFile(name, &after) && after == exact, "a file of exactly 1 MB and a change that makes it one byte more: refused, the file is as it was");
+		unlink(name.c_str());
+	}
+
+	// 14. Words that would make more than the one line asked for, or a line read back as something else, are refused, and the file is left as it was
+	{
+		std::string const name = folder + "words.ini";
+		std::string after;
+		bool const made = IniTest_MakeFile(name, firstLines + lastLines);
+		bool untouched = true;
+
+		struct Case { const char *section; const char *key; const char *value; const char *what; };
+		Case const refused[] = {
+			{ "Look", "Speed", "1\n[Other]\nx=1", "a value with a new-line in it (it would write a section of its own)" },
+			{ "Look", "Speed", "1\rx=1", "a value with a carriage return in it" },
+			{ "Look", "Spe\ned", "1", "a key with a new-line in it" },
+			{ "Look", "Spe=ed", "1", "a key with an = in it" },
+			{ "Look", "[Speed", "1", "a key that begins with [" },
+			{ "Look", ";Speed", "1", "a key that begins with ;" },
+			{ "Lo]ok", "Speed", "1", "a section with a ] in it" },
+			{ "Lo\nok", "Speed", "1", "a section with a new-line in it" },
+		};
+
+		for (Case const &one : refused)
+		{
+			bool const no = !WritePrivateProfileStringA(one.section, one.key, one.value, name.c_str());
+
+			untouched = IniTest_TextOfFile(name, &after) && after == firstLines + lastLines && untouched;
+			IniTest_Check(made && no, one.what);
+		}
+
+		IniTest_Check(untouched, "words that make more than one line: the file is as it was after every one");
+
+		// the controls: a value with spaces, a ; and an = inside it is one line and is written; so is the key's removal (no value)
+		char value[32] = {};
+
+		IniTest_Check(WritePrivateProfileStringA("Look", "Speed", "a b;c=d", name.c_str()), "a value with a space, a ; and an = inside: written");
+		GetPrivateProfileStringA("Look", "Speed", "", value, sizeof value, name.c_str());
+		IniTest_Check(strcmp(value, "a b;c=d") == 0, "a value with a space, a ; and an = inside: read back as it was written");
+		IniTest_Check(WritePrivateProfileStringA("Look", "Speed", nullptr, name.c_str()) && IniTest_TextOfFile(name, &after) && after == "[Look]\n" + lastLines, "no value: the key goes");
+		unlink(name.c_str());
+	}
+
 	rmdir(folderMade);
 	printf("checks %d; failed %d\n", checksRun, checksFailed);
 	return checksFailed == 0 ? 0 : 1;

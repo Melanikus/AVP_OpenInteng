@@ -26,6 +26,7 @@
 #include "commdlg.h"
 #include "shellapi.h"
 #include "editor_compat.h"
+#include "checked_size.h"   // SizeSub and SizeAdd: a size or a place worked out from a file says "no" where a plain - or + would wrap round
 #include "file_picker.h"   // the editor's own file picker (openinteng/modes/shared/file_picker.h), behind GetOpenFileNameW and GetSaveFileNameW
 
 void OI_NotOnLinuxYet(const char *what)
@@ -450,9 +451,11 @@ BOOL FindNextFileW(HANDLE search, WIN32_FIND_DATAW *data)
 }
 
 // ---- REAL: the settings (.ini) files (WritePrivateProfileStringA and the two that read) ----
-// A settings file is lines of "[section]" and "key=value", names compared without regard to capitals, as Windows reads them. Read whole (at most 1 MB: a bigger one is not read), changed in memory,
+// A settings file is lines of "[section]" and "key=value", names compared without regard to capitals, as Windows reads them. Read whole (at most 1 MB, exactly: a file of 1 MB is read, one byte more is not), changed in memory,
 // and written new beside the old and moved over it (never written through a link: the file is opened with O_NOFOLLOW, and the new one is made with O_EXCL).
 // False when the file was not read whole. *absent then says whether that was because no file has that name (the one case where the writer makes a new file).
+static size_t const kIniMostBytes = 1024 * 1024;   // the most a settings file holds: a bigger one is not read, and a change that would make one is not written
+
 static bool ReadIniFile(const char *name, std::string *text, bool *absent = nullptr)
 {
 	std::string spelled;
@@ -481,28 +484,76 @@ static bool ReadIniFile(const char *name, std::string *text, bool *absent = null
 
 	char chunk[8192];
 	ssize_t got;
+	bool whole = true;
 
 	text->clear();
 
-	while ((got = read(file, chunk, sizeof chunk)) > 0 && text->size() < 1024 * 1024)
+	while (whole && (got = read(file, chunk, sizeof chunk)) > 0)
 	{
-		text->append(chunk, (size_t)got);
+		size_t const have = (size_t)got;   // above 0 here, and read gives no more than the 8192 asked
+		size_t room = 0;
+
+		// what is already held, and what this piece adds, stay within the most: a piece that would pass it means the file is bigger than that, and it is not read
+		if (have > sizeof chunk || !SizeSub(kIniMostBytes, text->size(), &room) || have > room)
+		{
+			whole = false;
+			break;
+		}
+
+		text->append(chunk, have);
 	}
 
 	close(file);
-	return got == 0;
+
+	if (!whole || got != 0)
+	{
+		text->clear();   // never hand back part of a file
+		return false;
+	}
+
+	return true;
 }
 
 static std::string Trimmed(std::string text)
 {
 	size_t const from = text.find_first_not_of(" \t\r");
+	size_t const last = text.find_last_not_of(" \t\r");
+	size_t length = 0;
 
-	if (from == std::string::npos)
+	// no letter that is not a blank, or a last one before the first (cannot be): nothing is left
+	if (from == std::string::npos || last == std::string::npos || !SizeSub(last, from, &length) || !SizeAdd(length, 1, &length))
 	{
 		return std::string();
 	}
 
-	return text.substr(from, text.find_last_not_of(" \t\r") - from + 1);
+	return text.substr(from, length);
+}
+
+// The next line of the text from *at, with no new-line in it, and *at moved to the start of the line after it; false when *at is at or past the end (no line left).
+// The line's end is the next "\n", or the end of the text; its length is worked out checked, and the place after it is checked not to wrap.
+static bool NextLine(const std::string &text, size_t *at, std::string *line)
+{
+	if (*at >= text.size())
+	{
+		return false;
+	}
+
+	size_t end = text.find('\n', *at);
+	size_t length = 0, next = 0;
+
+	if (end == std::string::npos)
+	{
+		end = text.size();
+	}
+
+	if (!SizeSub(end, *at, &length) || !SizeAdd(end, 1, &next))
+	{
+		return false;
+	}
+
+	*line = text.substr(*at, length);
+	*at = next;
+	return true;
 }
 
 static bool SameName(const std::string &a, const char *b)
@@ -515,19 +566,11 @@ static bool IniValue(const std::string &text, const char *section, const char *k
 {
 	bool inSection = false;
 	size_t at = 0;
+	std::string raw;
 
-	while (at <= text.size())
+	while (NextLine(text, &at, &raw))
 	{
-		size_t end = text.find('\n', at);
-
-		if (end == std::string::npos)
-		{
-			end = text.size();
-		}
-
-		std::string const line = Trimmed(text.substr(at, end - at));
-
-		at = end + 1;
+		std::string const line = Trimmed(raw);
 
 		if (line.empty() || line[0] == ';')
 		{
@@ -574,7 +617,15 @@ DWORD GetPrivateProfileStringA(const char *section, const char *key, const char 
 		value = fallback ? fallback : "";
 	}
 
-	size_t const copied = value.size() < room - 1 ? value.size() : room - 1;
+	// The buffer holds room bytes; its last is for the closing 0 (room is at least 1 here: 0 was refused above). The copy is the value's own length, or what the buffer holds
+	// less that 0 when the value is longer: never more than the buffer, whatever the file said.
+	size_t const holds = (size_t)room - 1;
+	size_t copied = value.size();
+
+	if (copied > holds)
+	{
+		copied = holds;
+	}
 
 	memcpy(into, value.data(), copied);
 	into[copied] = 0;
@@ -590,7 +641,36 @@ UINT GetPrivateProfileIntA(const char *section, const char *key, int fallback, c
 		return (UINT)fallback;
 	}
 
-	return (UINT)strtol(value.c_str(), nullptr, 10);
+	// The number is held to what a 32-bit value holds: from -2147483648 to 4294967295 (a negative one comes back as its unsigned value, as it always did). A number past
+	// that, or past what a long long holds, is not wrapped round into another number: the fallback comes back.
+	errno = 0;
+
+	long long const number = strtoll(value.c_str(), nullptr, 10);
+
+	if (errno == ERANGE || number < -2147483648LL || number > 4294967295LL)
+	{
+		return (UINT)fallback;
+	}
+
+	return (UINT)number;
+}
+
+// The words a settings line is made of, as the call is given them: a section, a key and a value are each one line's worth. A new-line in any of them would end the line it
+// is written in and begin another that the caller never wrote (a value "a<new-line>[Other]<new-line>x=1" would write a section of its own into the file); a "]" in a section's
+// name, a "=" in a key, or a key that begins with "[" or ";" would be read back as something else than what was written. Such words are refused, and nothing is written.
+static bool IniWordsAreOneLine(const char *section, const char *key, const char *value)
+{
+	if (strpbrk(section, "\r\n]") != nullptr)
+	{
+		return false;
+	}
+
+	if (key && (strpbrk(key, "\r\n=") != nullptr || key[0] == '[' || key[0] == ';'))
+	{
+		return false;
+	}
+
+	return !value || strpbrk(value, "\r\n") == nullptr;
 }
 
 BOOL WritePrivateProfileStringA(const char *section, const char *key, const char *value, const char *file)
@@ -599,6 +679,12 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 
 	if (!section || !file || !Spelled(file, &spelled))
 	{
+		return FALSE;
+	}
+
+	if (!IniWordsAreOneLine(section, key, value))
+	{
+		SetLastError(ERROR_INVALID_PARAMETER);
 		return FALSE;
 	}
 
@@ -617,6 +703,7 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 	std::string out;
 	bool inSection = false, sectionSeen = false, wrote = false;
 	size_t at = 0;
+	std::string raw;
 
 	auto const closeSection = [&]()
 	{
@@ -627,19 +714,9 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 		}
 	};
 
-	while (at < text.size())
+	while (NextLine(text, &at, &raw))
 	{
-		size_t end = text.find('\n', at);
-
-		if (end == std::string::npos)
-		{
-			end = text.size();
-		}
-
-		std::string const raw = text.substr(at, end - at);
 		std::string const line = Trimmed(raw);
-
-		at = end + 1;
 
 		if (!line.empty() && line[0] == '[')
 		{
@@ -687,6 +764,13 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 		out += std::string("[") + section + "]\n" + key + "=" + value + "\n";
 	}
 
+	// A file the reader would not read back is not written: it would leave every setting in it out of reach (kIniMostBytes: the reader's own limit)
+	if (out.size() > kIniMostBytes)
+	{
+		SetLastError(ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
 	// The new file is made beside the old one under a name no file has: "<file>.<process number>.tmp", then ".1.tmp" and on. O_EXCL makes it
 	// only when no file or link has that name, so a thing already there is never written, followed or reused. A name that is taken (a file
 	// left by a run that stopped before it could tidy up, or anything else) is passed over for the next one, up to kIniTemporaryTries names;
@@ -718,10 +802,21 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 
 	for (size_t done = 0; done < out.size() && good;)
 	{
-		ssize_t const put = write(made, out.data() + done, out.size() - done);
+		size_t left = 0;
 
-		good = put > 0;
-		done += put > 0 ? (size_t)put : 0;
+		// what is left to write is worked out checked (done is never past the end); a write that says it wrote more than was left is a failure, not a step further
+		if (!SizeSub(out.size(), done, &left))
+		{
+			good = false;
+			break;
+		}
+
+		ssize_t const put = write(made, out.data() + done, left);
+
+		if (put <= 0 || (size_t)put > left || !SizeAdd(done, (size_t)put, &done))
+		{
+			good = false;
+		}
 	}
 
 	good = (close(made) == 0) && good && rename(temporary.c_str(), spelled.c_str()) == 0;
@@ -1012,14 +1107,33 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 	ssize_t got;
 	bool good = true;
 
-	while ((got = read(source, chunk, sizeof chunk)) > 0 && good)
+	while (good && (got = read(source, chunk, sizeof chunk)) > 0)
 	{
-		for (ssize_t done = 0; done < got && good;)
-		{
-			ssize_t const wrote = write(target, chunk + done, (size_t)(got - done));
+		size_t const have = (size_t)got;   // above 0 here
 
-			good = wrote > 0;
-			done += wrote > 0 ? wrote : 0;
+		if (have > sizeof chunk)
+		{
+			good = false;   // a read that says it gave more than the buffer holds: not trusted
+			break;
+		}
+
+		for (size_t done = 0; done < have && good;)
+		{
+			size_t left = 0;
+
+			// the part of the piece still to write is worked out checked (done is never past the piece); a write that says it wrote more than was left is a failure
+			if (!SizeSub(have, done, &left))
+			{
+				good = false;
+				break;
+			}
+
+			ssize_t const wrote = write(target, chunk + done, left);
+
+			if (wrote <= 0 || (size_t)wrote > left || !SizeAdd(done, (size_t)wrote, &done))
+			{
+				good = false;
+			}
 		}
 	}
 

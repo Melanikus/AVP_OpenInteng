@@ -165,7 +165,10 @@ set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 # "ctest --test-dir <build folder>" runs them all. Each tests/linux/<name>.cpp below tests some of the calls in
 # openinteng/platform/linux/stand-ins/windows_calls.cpp, and is built with that file and the game's file layer it stands on:
 #   stand_ins_ini_test: the settings (.ini) calls; stand_ins_copy_test: CopyFileA; stand_ins_handle_test: the three calls that ask
-#   something of an open file (GetFileInformationByHandleEx, GetFinalPathNameByHandleW, SetFileInformationByHandle) leave its HANDLE open and whole.
+#   something of an open file (GetFileInformationByHandleEx, GetFinalPathNameByHandleW, SetFileInformationByHandle) leave its HANDLE open and whole;
+#   checked_size_test: SizeSub and SizeAdd (stand-ins/checked_size.h), which the file reads and writes of the stand-ins work their sizes out with;
+#   read_plain_file_test: VideoImport_ReadPlainFile (stand-ins/read_plain_file.cpp), the one reader of a file a user names;
+#   first_launch_ini_test: FirstLaunch_ReadIni (stand-ins/first_launch_screen.cpp), the read of AVP_OpenInteng.ini.
 enable_testing()
 function(oi_stand_ins_test name)
 	add_executable(${name}
@@ -180,3 +183,26 @@ endfunction()
 oi_stand_ins_test(stand_ins_ini_test)
 oi_stand_ins_test(stand_ins_copy_test)
 oi_stand_ins_test(stand_ins_handle_test)
+add_executable(checked_size_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/checked_size_test.cpp)
+target_compile_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
+target_link_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME checked_size_test COMMAND checked_size_test)
+# read_plain_file_test is built with the Linux reader it tests (stand-ins/read_plain_file.cpp), not with windows_calls.cpp
+add_executable(read_plain_file_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/read_plain_file_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(read_plain_file_test)
+target_link_libraries(read_plain_file_test PRIVATE pthread)
+target_link_options(read_plain_file_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME read_plain_file_test COMMAND read_plain_file_test)
+# first_launch_ini_test is built with the Linux first-launch part it tests (stand-ins/first_launch_screen.cpp) and the editor's files that part stands on
+add_executable(first_launch_ini_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/first_launch_ini_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/first_launch_screen.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(first_launch_ini_test)
+target_link_libraries(first_launch_ini_test PRIVATE pthread)
+target_link_options(first_launch_ini_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME first_launch_ini_test COMMAND first_launch_ini_test)
