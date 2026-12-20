@@ -316,6 +316,45 @@ namespace host
 		return true;
 	}
 
+	bool ParentSums_TrackRiderPoseNow(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
+		int32_t const ownWorld[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9])
+	{
+		long long const kMost = 1LL << 30;
+
+		if (!(levelScale > 0.0) || levelScale > 1.0e6)
+		{
+			return false;
+		}
+
+		for (int i = 0; i < 3; i++)
+		{
+			double const s = (double)carrierStartPlace[i] * levelScale;
+
+			if (!(s <= (double)kMost) || !(s >= -(double)kMost) || carrierNowWorld[i] > kMost || carrierNowWorld[i] < -kMost || ownWorld[i] > kMost || ownWorld[i] < -kMost)
+			{
+				return false;
+			}
+		}
+
+		VECTORCH start, own, now;
+
+		start.vx = (int)((double)carrierStartPlace[0] * levelScale); start.vy = (int)((double)carrierStartPlace[1] * levelScale); start.vz = (int)((double)carrierStartPlace[2] * levelScale);
+		own.vx = ownWorld[0]; own.vy = ownWorld[1]; own.vz = ownWorld[2];
+		now.vx = carrierNowWorld[0]; now.vy = carrierNowWorld[1]; now.vz = carrierNowWorld[2];
+
+		MATRIXCH const startTurn = FromNine(carrierStartMatrix), nowTurn = FromNine(carrierNowMatrix), ownTurn = FromNine(ownMatrix);
+		VECTORCH placed;
+		MATRIXCH turned;
+
+		AvPxParent_TrackChildInWorld(start, startTurn, now, nowTurn, own, ownTurn, &placed, &turned);
+
+		world[0] = placed.vx; world[1] = placed.vy; world[2] = placed.vz;
+		matrix[0] = turned.mat11; matrix[1] = turned.mat12; matrix[2] = turned.mat13;
+		matrix[3] = turned.mat21; matrix[4] = turned.mat22; matrix[5] = turned.mat23;
+		matrix[6] = turned.mat31; matrix[7] = turned.mat32; matrix[8] = turned.mat33;
+		return true;
+	}
+
 	bool ParentSums_TrackRiderPose(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
 		int32_t const ownPlace[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9])
 	{

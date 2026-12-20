@@ -402,6 +402,8 @@ namespace host
 					if (TrackLoad(file, key, &own) == TrackEditResult::Done && own.had && TrackPlay_PoseAtStart(own.track, rider.ownPlace, rider.ownMatrix))
 					{
 						rider.ownMotion = true;
+						rider.ownTrack = own.track;
+						rider.ownPlaysAtStart = (own.track.flags & 0x2u) != 0;
 					}
 				}
 			}

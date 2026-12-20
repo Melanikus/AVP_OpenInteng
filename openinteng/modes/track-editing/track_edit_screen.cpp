@@ -421,6 +421,10 @@ static int32_t trackPlayFirst[3] = { 0, 0, 0 }, trackPlayLast[3] = { 0, 0, 0 };
 // to the level, and every copy goes when the play stops or the screen is left (TrackStopPlaying). A rider that has a track of its own is not moved by it here (it stands where it is carried).
 static int32_t trackPlayCarrierStartPlace[3] = { 0, 0, 0 };                        // where the playing object stands at its track's start (file units), and its turn (the game's 16.16): a rider on its own track is carried from there
 static int32_t trackPlayCarrierStartMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+// A rider on its OWN track whose track plays at the level's start is played along it while its carrier plays, as the game does (a TrackPlayer of its own, stepped with the carrier's time), and
+// carried by the carrier from there; the pose it is at now is kept beside it. Aligned with trackPlayRiders: a null player is a rider that stands at its own start pose
+static std::vector<std::unique_ptr<host::TrackPlayer>> trackPlayRiderPlayers;
+static std::vector<host::TrackPose> trackPlayRiderPoses;
 static std::vector<host::ParentRider> trackPlayRiders;   // the ones whose copies are up, in the order of LevelView_RiderPutMatrix's index
 
 // what the play says of its riders goes to the editor's log and, for a harness run (tests/tours/track-riders.tour reads it), to the line the harness reads
@@ -445,6 +449,8 @@ static void TrackPlayBeginRiders()
 	}
 
 	trackPlayRiders.clear();
+	trackPlayRiderPlayers.clear();
+	trackPlayRiderPoses.clear();
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -463,11 +469,25 @@ static void TrackPlayBeginRiders()
 		size_t ownMore = 0;
 		bool const hasOwn = begun && (!host::Parents_RidersOf(LevelObjects_OpenForEdit(), rider.id, 1, &ownMore).empty() || ownMore > 0);
 
-		told += (told.empty() ? "" : ", ") + rider.name + (begun ? std::string(" carried") + (hasOwn ? " (its own riders are not carried)" : "") : std::string(" not drawn (") + LevelView_RiderRefused() + ")");
+		told += (told.empty() ? "" : ", ") + rider.name + (begun ? std::string(" carried") + (rider.ownMotion ? (rider.ownPlaysAtStart ? " and played on its own track" : " (its own track does not play at start)") : "") + (hasOwn ? " (its own riders are not carried)" : "") : std::string(" not drawn (") + LevelView_RiderRefused() + ")");
 
 		if (begun)
 		{
+			extern double local_scale;
+
 			trackPlayRiders.push_back(rider);
+			trackPlayRiderPlayers.emplace_back();
+			trackPlayRiderPoses.emplace_back();
+
+			if (rider.ownMotion && rider.ownPlaysAtStart)
+			{
+				std::unique_ptr<host::TrackPlayer> player(new host::TrackPlayer());
+
+				if (player->Start(rider.ownTrack, local_scale > 0.0 ? local_scale : 1.0, &trackPlayRiderPoses.back()))
+				{
+					trackPlayRiderPlayers.back() = std::move(player);
+				}
+			}
 		}
 	}
 
@@ -489,7 +509,20 @@ static void TrackPlayPutRiders()
 
 		if (trackPlayRiders[k].ownMotion)
 		{
-			// a rider on its own track keeps its own motion: carried from where its carrier stood at the start, as the game does (not played here yet: it stands at its own start pose, carried)
+			// a rider on its own track keeps its own motion: carried from where its carrier stood at the start, as the game does; played along its own track when that plays at the start, else at its start pose
+			host::TrackPose const &own = trackPlayRiderPoses[k];
+
+			if (k < trackPlayRiderPlayers.size() && trackPlayRiderPlayers[k])
+			{
+				if (host::ParentSums_TrackRiderPoseNow(trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix, trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, own.world,
+					own.turned ? own.matrix : trackPlayRiders[k].ownMatrix, local_scale > 0.0 ? local_scale : 1.0, world, matrix))
+				{
+					LevelView_RiderPutMatrix(k, world, matrix);
+				}
+
+				continue;
+			}
+
 			if (host::ParentSums_TrackRiderPose(trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix, trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, trackPlayRiders[k].ownPlace, trackPlayRiders[k].ownMatrix,
 				local_scale > 0.0 ? local_scale : 1.0, world, matrix))
 			{
@@ -550,12 +583,16 @@ static void TrackStopPlaying()
 
 		LevelView_RiderEnd();
 		trackPlayRiders.clear();
+		trackPlayRiderPlayers.clear();
+		trackPlayRiderPoses.clear();
 		TrackRidersSay("Play Track: " + std::to_string(taken) + " rider copies taken away; the level's edit count was " + std::to_string(trackPlayChangesAtStart) + " when they came up and " + std::to_string(changesNow) +
 			" now (" + (trackPlayLevelTouched ? "THE LEVEL CHANGED DURING THE PLAY" : "nothing written to the level during the play") + ")");
 	}
 
 	LevelView_RiderEnd();
 	trackPlayRiders.clear();
+	trackPlayRiderPlayers.clear();
+	trackPlayRiderPoses.clear();
 }
 
 void ShowTheScreen(size_t screen)
@@ -1373,6 +1410,15 @@ void TrackPlayFrame()
 	}
 
 	bool const goesOn = host::TrackPlay_Step((int32_t)(elapsed * 65536 / 1000), &trackPose);
+
+	// the riders that move on their own track, a step of the same time: the game runs every track object's controller with the frame's time
+	for (size_t k = 0; k < trackPlayRiderPlayers.size() && k < trackPlayRiderPoses.size(); k++)
+	{
+		if (trackPlayRiderPlayers[k])
+		{
+			trackPlayRiderPlayers[k]->Step((int32_t)(elapsed * 65536 / 1000), &trackPlayRiderPoses[k]);
+		}
+	}
 
 	if (!trackPlayRiders.empty() && LevelObjects_OpenForEdit() && LevelObjects_OpenForEdit()->Changes() != trackPlayChangesAtStart)
 	{
