@@ -1336,14 +1336,122 @@ HINSTANCE ShellExecuteA(HWND, const char *, const char *, const char *, const ch
 	return (HINSTANCE)(uintptr_t)0;
 }
 
-// ---- NOT YET: dropped files (Linux sends none) ----
-UINT DragQueryFileW(HDROP, UINT, wchar_t *, UINT)
+// ---- REAL: dropped files (X11's drag and drop gives a list: editor_window_x11.cpp makes it with OI_DropMake) ----
+namespace
 {
-	return 0;
+	uint32_t const kDropListMagic = 0xD20D1157u;   // a handle that is not a list (or one freed) is told from one by this
+	size_t const kMostDroppedNames = 256;          // platform_drop_uri.h's kDropMostLines: the window layer never gives more
+
+	struct DropList
+	{
+		uint32_t magic = kDropListMagic;
+		std::vector<std::wstring> names;
+		std::string why;
+	};
+
+	DropList *ListOf(HDROP drop)
+	{
+		DropList *const list = static_cast<DropList *>(drop);
+
+		return list != nullptr && list->magic == kDropListMagic ? list : nullptr;
+	}
 }
 
-void DragFinish(HDROP)
+HDROP OI_DropMake(const char *names, size_t bytes, const char *why)
 {
+	DropList *const list = new (std::nothrow) DropList();
+
+	if (list == nullptr)
+	{
+		return nullptr;
+	}
+
+	if (why != nullptr)
+	{
+		list->why = why;
+	}
+
+	size_t at = 0;
+
+	while (names != nullptr && at < bytes && list->names.size() < kMostDroppedNames)
+	{
+		size_t end = at;
+
+		while (end < bytes && names[end] != '\n')
+		{
+			end++;
+		}
+
+		// UTF-8 only: a name that is not (or has none) is an empty place, refused later with the others
+		int const chars = end > at ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, names + at, (int)(end - at), nullptr, 0) : 0;
+		std::wstring wide((size_t)(chars > 0 ? chars : 0), L'\0');
+
+		if (chars > 0)
+		{
+			MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, names + at, (int)(end - at), &wide[0], chars);
+		}
+
+		list->names.push_back(wide);
+		at = end + 1;
+	}
+
+	return list;
+}
+
+const char *OI_DropWhy(HDROP drop)
+{
+	DropList const *const list = ListOf(drop);
+
+	return list != nullptr ? list->why.c_str() : "";
+}
+
+UINT DragQueryFileW(HDROP drop, UINT index, wchar_t *into, UINT room)
+{
+	DropList const *const list = ListOf(drop);
+
+	if (list == nullptr)
+	{
+		return 0;
+	}
+
+	if (index == 0xFFFFFFFFu)
+	{
+		return (UINT)list->names.size();   // as Windows: how many files
+	}
+
+	if (index >= list->names.size())
+	{
+		return 0;
+	}
+
+	std::wstring const &name = list->names[index];
+
+	if (into == nullptr)
+	{
+		return (UINT)name.size();   // as Windows: the length, without the end
+	}
+
+	if (room == 0)
+	{
+		return 0;
+	}
+
+	size_t const copied = name.size() < (size_t)room - 1 ? name.size() : (size_t)room - 1;
+
+	wmemcpy(into, name.data(), copied);
+	into[copied] = L'\0';
+	return (UINT)copied;
+}
+
+void DragFinish(HDROP drop)
+{
+	DropList *const list = ListOf(drop);
+
+	if (list != nullptr)
+	{
+		list->magic = 0;
+		delete list;
+	}
 }
 
 void DragAcceptFiles(HWND, BOOL)

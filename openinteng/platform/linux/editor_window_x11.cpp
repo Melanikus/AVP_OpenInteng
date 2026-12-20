@@ -16,19 +16,30 @@
 // WHAT COMES FROM OUTSIDE IS NOT TRUSTED (Tao 3): platform_window_x11.cpp checked every number of an event before it was made (a key code
 // is 8 to 255, a button 1 to 9, a place within 16 bits); this file checks again before it indexes its own tables.
 //
-// NOT DONE YET (the proof of concept's, 2026-12-19): files dropped on the window, and a window placed by x and y. (The busy pointer, the double-click time and the drag distance of the person's own desktop
+// - FILES DROPPED ON THE WINDOW (2026-12-20): the window layer takes X11's drag and drop (XDND) and reads the list; each name is looked at here (a
+//   plain file only: no link on the way, no folder, no device or pipe), and the list is handed to the editor's window as kMsgDropFiles, the message
+//   Windows' Explorer makes, so the same code takes it (video_mode_screen.h).
+//
+// NOT DONE YET (the proof of concept's, 2026-12-19): a window placed by x and y. (The busy pointer, the double-click time and the drag distance of the person's own desktop
 // are done: 2026-12-20.)
 
 #include "editor_window.h"
 
 #include "double_click_time.h"
+#include "drop_plain_file.h"
 #include "editor_keys.h"
 #include "editor_screen_x11.h"
+#include "platform_drop_uri.h"
 #include "platform_gl.h"
 #include "platform_x11.h"
 
+#include <shellapi.h>   // OI_DropMake (the stand-in's list of dropped files)
+
 #include <deque>
+#include <stdio.h>
 #include <string.h>
+#include <string>
+#include <sys/stat.h>
 #include <time.h>
 
 namespace
@@ -366,6 +377,9 @@ bool EditorWindow_Open(EditorWindowHandler handler, EditorWindowStart const &sta
 		return false;
 	}
 
+	X11Window_AcceptDrops(true);   // files dragged from a file manager and let go over the window (HandTheDrop)
+	fprintf(stderr, "[window] X11 window %lu opened (the editor's), %s\n", X11Window_Id(), start.hidden ? "not shown (hidden)" : "shown");   // as the game's says it: a test that drops a file names the window by it
+
 	state = State();
 	state.handler = handler;
 	state.open = true;
@@ -393,6 +407,63 @@ void EditorWindow_Close(HWND)
 	state.open = false;
 }
 
+// A drop the window layer has taken (X11's drag and drop: the list's letters were checked there), made into Windows' drop: each name is looked at (NotPlainWhy), a name that is not a plain file is
+// an empty place with its words (the first one's words are the list's), and the editor's window gets kMsgDropFiles with the list's handle, which its handler frees (DragFinish)
+static void HandTheDrop()
+{
+	static char names[kDropMostListBytes + kDropMostLines + 8];
+	char layerWhy[200];
+	size_t bytes = 0;
+
+	if (!X11Window_TakeDrop(names, sizeof(names), &bytes, layerWhy, sizeof(layerWhy)))
+	{
+		return;
+	}
+
+	std::string why = layerWhy;
+	std::string lines;
+	size_t at = 0;
+
+	while (at < bytes)
+	{
+		size_t end = at;
+
+		while (end < bytes && names[end] != '\n')
+		{
+			end++;
+		}
+
+		std::string name(names + at, end - at);
+		std::string const plainWhy = name.empty() ? std::string() : (DropWellFormedUtf8(name) ? DropNotPlainWhy(name) : std::string("a dropped name that is not written in UTF-8"));
+
+		if (!plainWhy.empty())
+		{
+			name.clear();
+
+			if (why.empty())
+			{
+				why = plainWhy;
+			}
+		}
+
+		lines += name;
+		lines += '\n';
+		at = end + 1;
+	}
+
+	if (lines.empty() && why.empty())
+	{
+		return;
+	}
+
+	HDROP const drop = OI_DropMake(lines.data(), lines.size(), why.c_str());
+
+	if (drop != nullptr)
+	{
+		Hand(kEditorHandle, kMsgDropFiles, (WPARAM)drop, 0);
+	}
+}
+
 void EditorWindow_Pump()
 {
 	while (!state.posted.empty())
@@ -408,6 +479,11 @@ void EditorWindow_Pump()
 	while (state.open && X11Window_NextEvent(&event))
 	{
 		Translate(event);
+	}
+
+	if (state.open)
+	{
+		HandTheDrop();
 	}
 }
 

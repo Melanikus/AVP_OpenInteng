@@ -242,6 +242,14 @@ target_compile_definitions(path_conversion_flag_test PRIVATE OI_SOURCE_ROOT="${C
 target_compile_options(path_conversion_flag_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(path_conversion_flag_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME path_conversion_flag_test COMMAND path_conversion_flag_test)
+
+oi_stand_ins_test(drop_list_test)   # a dropped file's list (OI_DropMake / DragQueryFileW) and the look at its name (drop_plain_file.h)
+
+# x11_drop_send: a program that drops files on a window, as a file manager does (plain Xlib), for a hidden run to try the editor's drop with. Not a test of its own: the rows that use it are in tools.
+add_executable(x11_drop_send ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/x11_drop_send.cpp)
+oi_apply_settings(x11_drop_send)
+target_link_libraries(x11_drop_send PRIVATE X11)
+target_link_options(x11_drop_send PRIVATE ${OI_WORD_FLAG})
 add_executable(checked_size_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/checked_size_test.cpp)
 target_compile_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
