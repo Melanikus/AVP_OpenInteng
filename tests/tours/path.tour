@@ -1,0 +1,93 @@
+# Path mode's tour (2026-12-20): a patrol route on Stranded, then every other row of its bar and its pop-up once. A path is a list of MODULES (rooms), not of points: Create Path names a new one, a click picks the
+# module the camera is in and L (Add Module) puts it on the path, the next module picked and added brings the modules between with it, Delete Module takes the last off, Select Path chooses one of the level's paths,
+# Properties sets Loop path or Go back and forth, Delete Path takes the whole path away, Keys shows inteng's key page, 8 and 9 draw the level as lines or filled lines, Mode > Exit leaves.
+# THE SCREEN IS ENTERED THROUGH THE MENU (start Construction, then Mode > Path), as a map maker does. The camera is put in the start room (camera:-4841:-637:-2361:1024:0, which the Light Sourcing tour uses too): there a click picks
+# the module the camera is in ("Picked: module 59 (base1b)"), and the camera is moved on with A held (a*300) to the next room ("Picked: module 2 (grd4)"). Path mode picks modules by the ray from the camera, so a camera outside a room picks nothing.
+# The words are the editor's own, from path_screen.cpp: "Path :N  name (K module(s))" after an add, "Path: pick a module first (click on it)", "Path: Create Path or Select Path first".
+# Add Module with the module the camera is already in puts it on the path a second time (the route between a module and itself is empty, as inteng's notes read it); the tour moves on to the next room instead.
+screen  Path
+start  Construction
+level  Stranded.rif
+subject  module_grd4
+wiki  Path
+
+part  Making a patrol route
+step  Orbit (the format asks for it first)
+do  orbit:module_grd4:45:360:0:135
+expect  log has stop 1 of 1, 135 round
+step  The camera goes into the start room
+do  camera:-4841:-637:-2361:1024:0,wait:8
+expect  status has Camera
+step  Mode > Path
+do  menu:Mode>Path,wait:25
+expect  status has Path
+step  A click picks the module the camera is in
+do  click:640:360,wait:5
+expect  status has Picked: module
+picture
+step  Create Path
+do  rclick:640:360,wait:5,popup:Create_Path,wait:5
+expect  window Name of path (optional)
+picture
+step  Name the path
+do  type:Patrol,enter,wait:5
+expect  status has a new path
+picture
+step  Pick the room, L: Add Module
+do  click:640:360,wait:3,l,wait:5
+expect  status has 1 module(s)
+picture
+step  Move on to the next room: a click picks it
+do  a*300,wait:5,click:640:360,wait:5
+expect  status has Picked: module 2 (grd4)
+picture
+step  The pop-up's Add Module: the rooms between come with it
+do  rclick:640:360,wait:5,popup:Add_Module,wait:5
+expect  status has Patrol (2 module(s))
+picture
+step  Properties
+do  rclick:640:360,wait:5,popup:Properties,wait:5
+expect  window Path Properties
+picture
+step  Properties: Go back and forth, then Ok
+do  tick:Go_back_and_forth,wait:3,press:Ok,wait:5
+expect  status has Patrol (2 module(s))
+picture
+step  Delete Module takes the last one off
+do  rclick:640:360,wait:5,popup:Delete_Module,wait:5
+expect  status has 1 module(s)
+picture
+step  Select Path
+do  rclick:640:360,wait:5,popup:Select_Path,wait:5
+expect  window Select Path
+picture
+step  Choose it
+do  enter,wait:5
+expect  status has Patrol
+picture
+step  Delete Path
+do  rclick:640:360,wait:5,popup:Delete_Path,wait:5
+expect  window Delete this path?
+picture
+step  Yes
+do  press:Yes,wait:5
+expect  status has is deleted from the level
+picture
+step  Keys > Keys
+do  menu:Keys>Keys,wait:5
+expect  status has is deleted from the level
+picture
+step  Any key puts the page away
+do  click:640:360,wait:5
+expect  status has is deleted from the level
+step  8: the level as lines
+do  8,wait:5
+expect  status has Draw mode: polyline
+picture
+step  9: the level as filled lines
+do  9,wait:5
+expect  status has Draw mode: filled polyline
+picture
+step  Mode > Exit
+do  menu:Mode>Exit,wait:10
+expect  status has Camera position saved
