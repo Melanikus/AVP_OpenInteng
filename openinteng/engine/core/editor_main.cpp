@@ -13822,9 +13822,9 @@ static void MoveTheCamera(FlyCamera *camera, bool moves = true)
 			// Shift NOT held (0x53e216-0x53e3ee): A forward, Z back, Left / Right along the right axis, Up / Down along the up axis (Up rises), each by the step; every one of
 			// them stops the glide
 			int const step = StepAtTheSpeed();
-			int const forward = (Held(EditorMove::Forward) ? step : 0) - (Held(EditorMove::Back) ? step : 0);
-			int const sideways = (Held(EditorMove::Right) ? step : 0) - (Held(EditorMove::Left) ? step : 0);
-			int const downwards = (Held(EditorMove::Down) ? step : 0) - (Held(EditorMove::Up) ? step : 0);
+			int const forward = host::CameraStep_Along(Held(EditorMove::Forward), Held(EditorMove::Back), step);
+			int const sideways = host::CameraStep_Along(Held(EditorMove::Right), Held(EditorMove::Left), step);
+			int const downwards = host::CameraStep_Along(Held(EditorMove::Down), Held(EditorMove::Up), step);
 
 			if (Held(EditorMove::Forward) || Held(EditorMove::Back) || Held(EditorMove::Left) || Held(EditorMove::Right) || Held(EditorMove::Up) || Held(EditorMove::Down))
 			{
@@ -14009,9 +14009,10 @@ static void MoveTheFlyingObjectFree(bool turns)
 
 	if (!ShiftDown())
 	{
-		double const forward = (Held(EditorMove::Forward) ? step : 0) - (Held(EditorMove::Back) ? step : 0);
-		double const sideways = (Held(EditorMove::Right) ? step : 0) - (Held(EditorMove::Left) ? step : 0);
-		double const down = (Held(EditorMove::Down) ? step : 0) - (Held(EditorMove::Up) ? step : 0);
+		// each a whole number of millimetres (-step, 0 or step), made a double here, in so many words, for the products with the axes below
+		double const forward = (double)host::CameraStep_Along(Held(EditorMove::Forward), Held(EditorMove::Back), step);
+		double const sideways = (double)host::CameraStep_Along(Held(EditorMove::Right), Held(EditorMove::Left), step);
+		double const down = (double)host::CameraStep_Along(Held(EditorMove::Down), Held(EditorMove::Up), step);
 
 		if (Held(EditorMove::Forward) || Held(EditorMove::Back) || Held(EditorMove::Left) || Held(EditorMove::Right) || Held(EditorMove::Up) || Held(EditorMove::Down))
 		{

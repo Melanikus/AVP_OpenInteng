@@ -8,7 +8,7 @@
 // THE RANGE, STATED ONCE: the speed is 3 to 3000. Inteng's ] key has no top; ours stops at 3000, the same top the settings file's number has had since 2026-11-16, so a held key can
 // never run the number up until it wraps (a FAULT GUARD, the only difference from inteng). At 3000 the camera moves 491 metres a second, far over what any level needs.
 // THE STEP'S RANGE follows from it: 3000 x 163.84 x 0.1 s = 49,152 millimetres a frame, and a carried fraction under one millimetre, so 0 to 49,153. Everything that uses the step
-// (the move keys add and take away one step along each axis) can rely on that range.
+// (the move keys add and take away one step along each axis: CameraStep_Along) can rely on that range.
 //
 // EACH CHANGE IS CHECKED, NOT ONLY CLAMPED: a press first asks whether it would pass an end (a comparison against the end) and takes the end instead of passing it.
 // tests/host_camera_speed_step_test.cpp checks every speed and both keys against the plain sum, and the hostile numbers.
@@ -77,6 +77,19 @@ namespace host
 		}
 
 		return millimetres >= (double)kCameraStepMostMillimetres ? kCameraStepMostMillimetres : (int)millimetres;
+	}
+
+	// The camera's move along one line this frame, from that line's two keys (forward and back, right and left, down and up): one key held gives the step, the other the step
+	// turned round, and both held or neither give 0. It is what (plus ? step : 0) - (minus ? step : 0) gave, written without a take-away. The step is 0 .. the most
+	// (CameraStep_Held), so turning it round always fits.
+	inline int CameraStep_Along(bool plus, bool minus, int step)
+	{
+		if (plus == minus)
+		{
+			return 0;
+		}
+
+		return plus ? step : -step;
 	}
 }
 

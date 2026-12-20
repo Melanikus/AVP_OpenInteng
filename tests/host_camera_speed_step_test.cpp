@@ -108,6 +108,26 @@ int main(int, char **)
 	Check(host::CameraStep_Held(HUGE_VAL) == 49153 && host::CameraStep_Held(1e300) == 49153 && host::CameraStep_Held(49153.0) == 49153 && host::CameraStep_Held(49154.0) == 49153, "the step: the most, past it, and infinity give the most");
 	Check(host::CameraStep_Held(983.9) == 983 && host::CameraStep_Held(0.9) == 0 && host::CameraStep_Held(49152.99) == 49152, "the step: a fraction is cut, as the plain cast did");
 
+	// 5. the move along one line, from its two keys
+	{
+		int const steps[] = { 0, 1, 2, 983, 49152, 49153 };
+		bool same = true;
+
+		for (int step : steps)
+		{
+			for (int keys = 0; keys < 4; keys++)
+			{
+				bool const plus = (keys & 1) != 0, minus = (keys & 2) != 0;
+
+				same = same && host::CameraStep_Along(plus, minus, step) == (plus ? step : 0) - (minus ? step : 0);
+			}
+		}
+
+		Check(same, "along a line: for the four key states and steps from 0 to the most, what (plus ? step : 0) - (minus ? step : 0) gave before");
+		Check(host::CameraStep_Along(true, false, 49153) == 49153 && host::CameraStep_Along(false, true, 49153) == -49153 && host::CameraStep_Along(true, true, 49153) == 0
+			&& host::CameraStep_Along(false, false, 49153) == 0, "along a line at the most: one key the step, the other the step turned round, both or neither 0");
+	}
+
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }
