@@ -1,0 +1,75 @@
+# The Play Track's riders: what is parented to the playing track object is carried with it for the time of the play, and every copy goes with the play.
+# Written 2026-12-20 for AVP_OpenInteng. bunky0 (Stranded) carries fmvscreen1 and Bulb0. The editor's own log is what is read: the riders it found and made copies of, the copies it took
+# away at Stop track play, and the level's own count of edits before and after (a play writes nothing to the level). The base view (135 round, 45 up) from 12 m, where the hull's whole
+# path is in the picture; the pop-up is opened on the hull's gizmo.
+# Not here: a second Play while one runs (the page of a play offers Stop track play alone, so a second Play cannot be asked for; the guard in TrackPlayBeginRiders is read, not run).
+screen   Object Placement
+level    Stranded.rif
+subject  bunky0
+wiki     none
+
+part     Play Track with its riders
+step     The bunk, seen from 135 round and 45 up, 12 m back
+do       orbit:bunky0:45:360:12000:135
+picture
+step     A left click picks it
+do       click:640:360
+settle   6
+step     Object > Edit Track
+do       menu:Object>Edit_Track
+settle   15
+step     Play Track, from the right-click pop-up: the riders are found and made copies of
+do       rclick:620:230,wait:5,popuplit:Play_Track,popup:Play_Track,wait:150
+expect   log has Play Track: riders of the playing object: fmvscreen1 carried, Bulb0 carried (2 copies up)
+settle   10
+picture
+step     Stop track play, from the right-click pop-up: every copy is taken away, and the level was not touched
+do       rclick:620:230,wait:5,popuplit:Stop_track_play,popup:Stop_track_play,wait:20
+settle   10
+expect   log has Play Track: 2 rider copies taken away
+expect   log has nothing written to the level during the play
+expect   log lacks THE LEVEL CHANGED DURING THE PLAY
+picture
+
+part     Leaving the screen while the play runs
+step     The bunk, seen from 135 round and 45 up, 12 m back
+do       orbit:bunky0:45:360:12000:135
+step     A left click picks it
+do       click:640:360
+settle   6
+step     Object > Edit Track
+do       menu:Object>Edit_Track
+settle   15
+step     Play Track, from the right-click pop-up
+do       rclick:620:230,wait:5,popuplit:Play_Track,popup:Play_Track,wait:60
+expect   log has Play Track: riders of the playing object: fmvscreen1 carried, Bulb0 carried (2 copies up)
+settle   10
+step     Mode > Stop Track Edit while the track plays: the play ends, every copy is taken away, and the level was not touched
+do       menu:Mode>Stop_Track_Edit
+settle   10
+expect   log has Play Track: 2 rider copies taken away
+expect   log has nothing written to the level during the play
+expect   log lacks THE LEVEL CHANGED DURING THE PLAY
+picture
+
+part     The level opened again while the play runs
+step     The bunk, seen from 135 round and 45 up, 12 m back
+do       orbit:bunky0:45:360:12000:135
+step     A left click picks it
+do       click:640:360
+settle   6
+step     Object > Edit Track
+do       menu:Object>Edit_Track
+settle   15
+step     Play Track, from the right-click pop-up
+do       rclick:620:230,wait:5,popuplit:Play_Track,popup:Play_Track,wait:60
+expect   log has Play Track: riders of the playing object: fmvscreen1 carried, Bulb0 carried (2 copies up)
+step     The level opened again from its file while the track plays, a few frames more
+do       reopen,wait:20
+settle   10
+expect   log has reopen: the level OpenedByEditor/Stranded opened again
+step     Mode > Stop Track Edit: the editor still answers, and what was left of the play is let go
+do       menu:Mode>Stop_Track_Edit
+settle   10
+expect   log has Play Track: the level was opened again during the play: its 2 rider copies were let go with it
+picture

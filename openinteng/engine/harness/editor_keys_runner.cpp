@@ -1482,6 +1482,13 @@ void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 
 				break;
 			}
+			case host::KeyStepKind::Reopen:
+				if (first)
+				{
+					EditorWindow_Post(editorWindow, kMsgOwn + 14, 0, 0);   // kHarnessReopen (editor_main.cpp): it answers with the line "reopen: ..."
+				}
+
+				break;
 			case host::KeyStepKind::Type:
 			{
 				char const typed = step.text[(size_t)keyStepFrame];

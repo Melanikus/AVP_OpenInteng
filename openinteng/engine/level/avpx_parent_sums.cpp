@@ -7,6 +7,7 @@
 #include <stdlib.h>
 
 #include "avpx_parent_sums.h"
+#include "avpx_parent_track.h"   // the game's own sums for a rider that keeps moving on its own track (needs 3dc.h and inline.h first)
 
 namespace host
 {
@@ -245,6 +246,111 @@ namespace host
 			place[i] = (int32_t)made[i];
 		}
 
+		return true;
+	}
+
+	bool ParentSums_CarriedPose(int32_t const parentWorld[3], int32_t const parentMatrix[9], int32_t const storedPlace[3], float const storedTurn[4], double levelScale,
+		int32_t world[3], int32_t matrix[9])
+	{
+		if (!(levelScale > 0.0) || levelScale > 1.0e6)
+		{
+			return false;
+		}
+
+		// the loader's ScaledWithin: the stored number times the scale, cut toward 0 to a whole number, within 2^24 either way
+		long long const kMostStored = 1LL << 24;
+		int32_t scaled[3];
+
+		for (int i = 0; i < 3; i++)
+		{
+			double const product = (double)storedPlace[i] * levelScale;
+
+			if (!(product <= (double)kMostStored) || !(product >= -(double)kMostStored))
+			{
+				return false;
+			}
+
+			scaled[i] = (int32_t)product;
+		}
+
+		// the stored turn is four floats out of a level file: the game's own cast of each to a whole number in 65536ths (GameQuat) is undefined for a NaN, an infinity and anything of 32768 or more, so
+		// none of those reach it; and a turn of no length (all four 0) is no turn
+		double length2 = 0.0;
+
+		for (int i = 0; i < 4; i++)
+		{
+			if (!(fabs((double)storedTurn[i]) < 32768.0))   // false for a NaN too
+			{
+				return false;
+			}
+
+			length2 += (double)storedTurn[i] * storedTurn[i];
+		}
+
+		if (!(length2 > 1.0e-12))
+		{
+			return false;
+		}
+
+		int32_t placed[3];
+
+		if (!ParentSums_PlaceFromParentFrame(parentWorld, parentMatrix, scaled, placed))
+		{
+			return false;
+		}
+
+		MATRIXCH s = PlacedTurn(storedTurn);
+		MATRIXCH p = FromNine(parentMatrix);
+		MATRIXCH turn;
+
+		MatrixMultiply(&s, &p, &turn);
+
+		for (int i = 0; i < 3; i++)
+		{
+			world[i] = placed[i];
+		}
+
+		matrix[0] = turn.mat11; matrix[1] = turn.mat12; matrix[2] = turn.mat13;
+		matrix[3] = turn.mat21; matrix[4] = turn.mat22; matrix[5] = turn.mat23;
+		matrix[6] = turn.mat31; matrix[7] = turn.mat32; matrix[8] = turn.mat33;
+		return true;
+	}
+
+	bool ParentSums_TrackRiderPose(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
+		int32_t const ownPlace[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9])
+	{
+		long long const kMost = 1LL << 30;
+
+		if (!(levelScale > 0.0) || levelScale > 1.0e6)
+		{
+			return false;
+		}
+
+		VECTORCH start, own, now;
+		for (int i = 0; i < 3; i++)
+		{
+			double const s = (double)carrierStartPlace[i] * levelScale, o = (double)ownPlace[i] * levelScale;
+
+			if (!(s <= (double)kMost) || !(s >= -(double)kMost) || !(o <= (double)kMost) || !(o >= -(double)kMost) || carrierNowWorld[i] > kMost || carrierNowWorld[i] < -kMost)
+			{
+				return false;
+			}
+		}
+
+		start.vx = (int)((double)carrierStartPlace[0] * levelScale); start.vy = (int)((double)carrierStartPlace[1] * levelScale); start.vz = (int)((double)carrierStartPlace[2] * levelScale);
+		own.vx = (int)((double)ownPlace[0] * levelScale); own.vy = (int)((double)ownPlace[1] * levelScale); own.vz = (int)((double)ownPlace[2] * levelScale);
+		now.vx = carrierNowWorld[0]; now.vy = carrierNowWorld[1]; now.vz = carrierNowWorld[2];
+
+		MATRIXCH const startTurn = FromNine(carrierStartMatrix), nowTurn = FromNine(carrierNowMatrix), ownTurn = FromNine(ownMatrix);
+		VECTORCH placed;
+		MATRIXCH turned;
+
+		AvPxParent_TrackChildInWorld(start, startTurn, now, nowTurn, own, ownTurn, &placed, &turned);
+
+		world[0] = placed.vx; world[1] = placed.vy; world[2] = placed.vz;
+		matrix[0] = turned.mat11; matrix[1] = turned.mat12; matrix[2] = turned.mat13;
+		matrix[3] = turned.mat21; matrix[4] = turned.mat22; matrix[5] = turned.mat23;
+		matrix[6] = turned.mat31; matrix[7] = turned.mat32; matrix[8] = turned.mat33;
 		return true;
 	}
 }

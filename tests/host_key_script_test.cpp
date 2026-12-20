@@ -49,6 +49,9 @@ int main()
 	Check(steps.size() == 8 && steps[2].kind == KeyStepKind::Shot && KeyScript_StepFrames(steps[2]) == 0, "a shot takes no frame");
 	Check(KeyScript_Frames(steps) == 5 + 20 + 20 + 20 + 20, "the script's frames are its steps' frames added up (85)");
 
+	Check(KeyScript_Parse("wait:3,reopen,wait:2", &steps, &why) && steps.size() == 3 && steps[1].kind == KeyStepKind::Reopen && steps[1].frames == 1 && KeyScript_Frames(steps) == 3 + 1 + 2, "reopen is one step of one frame: the level opened again");
+	Check(!KeyScript_Parse("reopen:2", &steps, &why) && !why.empty(), "reopen takes no number: refused, in words");
+
 	Check(KeyScript_Parse("ctrl+shift+s,alt+f4*2,a,ctrl*5,numpadplus*3,rbracket", &steps, &why) && steps.size() == 6, "modifiers, a modifier alone, and named keys read");
 	Check(steps.size() == 6 && steps[0].ctrl && steps[0].shift && !steps[0].alt && steps[0].key == 'S' && steps[0].frames == 1, "ctrl+shift+s holds Ctrl and Shift with S, 1 frame");
 	Check(steps.size() == 6 && steps[1].alt && steps[1].key == kKeyF4 && steps[1].frames == 2, "alt+f4*2 holds Alt with F4 for 2 frames");

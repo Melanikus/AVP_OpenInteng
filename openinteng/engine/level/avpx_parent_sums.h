@@ -33,4 +33,18 @@ namespace host
 	// turn (the game's RotateVector) plus the parent's place, as avpx_parent.cpp Place does. Level (file) units. False, with nothing given, when a stored
 	// place's part is past the record's own limit (2^24) or the place made would be past 2^30
 	bool ParentSums_PlaceFromParentFrame(int32_t const parentPlace[3], int32_t const parentMatrix[9], int32_t const storedPlace[3], int32_t place[3]);
+
+	// THE POSE THE GAME PUTS A CHILD AT EVERY FRAME (avpx_parent.cpp Place; 2026-12-20: the editor's Play Track carries a track object's riders by it): the stored place (the
+	// level's units) times the level's scale, cut to a whole number as the loader does, turned by the parent's matrix, from the parent's world place; and the stored turn (as the game
+	// loads a placed object's) times the parent's matrix. parentWorld and the pose put are in the game's units (the dynamics block's Position), the matrices the game's 16.16 (mat11 .. mat33).
+	// False, with nothing given, for a scale that is not above 0, or a stored place past the record's limit (2^24) or a place made past 2^30, or a stored turn with a number that is not finite or is 32768 or more, or of no length
+	bool ParentSums_CarriedPose(int32_t const parentWorld[3], int32_t const parentMatrix[9], int32_t const storedPlace[3], float const storedTurn[4], double levelScale,
+		int32_t world[3], int32_t matrix[9]);
+
+	// A RIDER THAT MOVES ON ITS OWN TRACK (the game's avpx_parent_track.h AvPxParent_TrackChildInWorld, which this calls: the same sums): where the rider stands when its carrier is at carrierNow, given
+	// where the carrier stood at its start and where the rider's own track puts it (ownPlace and ownMatrix: here its pose at its track's start, the rider not being played). All places in the game's units
+	// (file units times the level's scale, cut toward 0 as the loader does), the matrices the game's 16.16. At the start (carrierNow equal to carrierStart) the rider is exactly at its own pose.
+	// False, with nothing given, for a scale that is not above 0 or a place past 2^30 either way
+	bool ParentSums_TrackRiderPose(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
+		int32_t const ownPlace[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9]);
 }

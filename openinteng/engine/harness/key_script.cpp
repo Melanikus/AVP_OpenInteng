@@ -263,6 +263,13 @@ namespace host
 			std::string name;
 			int frames = 1;
 
+			if (word == "reopen")
+			{
+				step->kind = KeyStepKind::Reopen;
+				step->frames = 1;
+				return true;
+			}
+
 			if (word == "shot")
 			{
 				step->kind = KeyStepKind::Shot;
