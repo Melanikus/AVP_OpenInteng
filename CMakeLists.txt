@@ -245,3 +245,15 @@ target_link_libraries(gl_worker_context_test PRIVATE X11 GL pthread)
 target_link_options(gl_worker_context_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME gl_worker_context_test COMMAND gl_worker_context_test)
 set_tests_properties(gl_worker_context_test PROPERTIES SKIP_RETURN_CODE 77)
+
+# gl_picture_failure_test (added 2026-12-20): a picture that cannot be made on AutoLink's worker (editor_gl::Picture::Make) gives back what it made on the worker's own context and leaves the
+# game renderer alone. Built with the editor's picture file and the game's X11 window file; needs an X display with GLX (77 = skipped without one).
+add_executable(gl_picture_failure_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/gl_picture_failure_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/renderer/opengl/editor_gl.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/platform_window_x11.cpp)
+oi_apply_settings(gl_picture_failure_test)
+target_link_libraries(gl_picture_failure_test PRIVATE X11 GL pthread)
+target_link_options(gl_picture_failure_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME gl_picture_failure_test COMMAND gl_picture_failure_test)
+set_tests_properties(gl_picture_failure_test PROPERTIES SKIP_RETURN_CODE 77)
