@@ -1327,11 +1327,23 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 		return FALSE;
 	}
 
-	int const source = open(from.c_str(), O_RDONLY | O_CLOEXEC);
+	// The source is opened with O_NONBLOCK (a pipe at that name would otherwise make the open wait for ever for someone to write to it) and O_NOCTTY, and must be a PLAIN FILE once it is open: a
+	// pipe, a device (a link to /dev/zero gives bytes without end), a folder or a socket is refused. (A link to a plain file is followed, as Windows' CopyFile follows one.) The editor copies a level
+	// named on its command line, so the source can be anything a hostile folder holds. (Fixed 2026-12-20: tests/linux/stand_ins_copy_test.cpp.)
+	int const source = open(from.c_str(), O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
 
 	if (source < 0)
 	{
 		SetLastError(ERROR_FILE_NOT_FOUND);
+		return FALSE;
+	}
+
+	struct stat sourceKind;
+
+	if (fstat(source, &sourceKind) != 0 || !S_ISREG(sourceKind.st_mode))
+	{
+		close(source);
+		SetLastError(ERROR_ACCESS_DENIED);
 		return FALSE;
 	}
 
@@ -1340,7 +1352,14 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 	// lost before it was read. "Itself" is the same file on the disk (the same device and inode) by any path: the same name, a link, a second
 	// name of the file, a linked folder. The two compared are the very files opened, so nothing can swap a file in between the look and the copy.
 	// (Fixed 2026-12-20: the target was opened with O_TRUNC, which emptied it at once. tests/linux/stand_ins_copy_test.cpp.)
-	int const target = open(to.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC | (failIfExists ? O_EXCL : 0), 0644);
+	// A file this call MAKES is taken away again when the copy fails halfway (never a half file left under a name that looked like a copy); a file that was there already is only written into
+	int target = open(to.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0644);
+	bool const made = target >= 0;
+
+	if (target < 0 && errno == EEXIST && !failIfExists)
+	{
+		target = open(to.c_str(), O_WRONLY | O_CLOEXEC);   // a link there is followed, as Windows' CopyFile follows one (the same-file check below sees where it leads)
+	}
 
 	if (target < 0)
 	{
@@ -1364,6 +1383,12 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 	bool good = CopyAllBytes(source, target);
 	close(source);
 	good = (close(target) == 0) && good;
+
+	if (!good && made)
+	{
+		unlink(to.c_str());   // the name this call made: a half copy is never left under it
+	}
+
 	SetLastError(good ? 0 : ERROR_ACCESS_DENIED);
 	return good ? TRUE : FALSE;
 }
