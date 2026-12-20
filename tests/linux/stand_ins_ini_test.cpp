@@ -438,6 +438,9 @@ int main()
 			{ "Look", "Spe=ed", "1", "a key with an = in it" },
 			{ "Look", "[Speed", "1", "a key that begins with [" },
 			{ "Look", ";Speed", "1", "a key that begins with ;" },
+			{ "Look", " [Speed", "1", "a key that begins with a blank and then [" },
+			{ "Look", "\t;Speed", "1", "a key that begins with a tab and then ;" },
+			{ "Look", " \t [Speed", "1", "a key that begins with blanks and then [" },
 			{ "Lo]ok", "Speed", "1", "a section with a ] in it" },
 			{ "Lo\nok", "Speed", "1", "a section with a new-line in it" },
 		};

@@ -873,7 +873,12 @@ bool OI_IniTextChanged(const std::string &text, const char *section, const char 
 	// A file the reader would not read back is not made: it would leave every setting in it out of reach (kIniMostBytes: the reader's own limit)
 	if (out.size() > kIniMostBytes)
 	{
-		return false;
+		std::string const first = Trimmed(key);   // what the readers see as the line's first letter
+
+		if (strpbrk(key, "\r\n=") != nullptr || (!first.empty() && (first[0] == '[' || first[0] == ';')))
+		{
+			return false;
+		}
 	}
 
 	*changed = out;
@@ -885,6 +890,7 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 	std::string spelled, text;
 
 	if (!section || !file || !Spelled(file, &spelled))
+// "Begins" is as the READERS see it: both trim blanks and tabs off a line before they look at its first letter, so a key of " [x" or a tab and ";x" is refused too.
 	{
 		return FALSE;
 	}
