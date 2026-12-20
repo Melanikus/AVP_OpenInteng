@@ -1,4 +1,4 @@
-// image_fixtures_jpeg.h: BASELINE JPEGs MADE BY THE TEST ITSELF, with the pixels each must decode to worked out beside them by a different road from the decoder's (the decoder under test uses the standard's
+// image_fixtures_jpeg.h: BASELINE AND PROGRESSIVE JPEGs MADE BY THE TEST ITSELF, with the pixels each must decode to worked out beside them by a different road from the decoder's (the decoder under test uses the standard's
 // integer inverse DCT and fixed-point colour change; the road here is the plain cosine sum in double numbers). Written 2026-12-20 for the Open Inteng Linux release. Header only; the PNG and BMP makers
 // are in image_fixtures.h, whose Picture and Random this uses. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
@@ -29,6 +29,8 @@ namespace fixtures
 		bool separateScans = false;  // one scan a component instead of one scan
 		bool rgbAdobe = false;       // three components that are R, G, B (an Adobe marker saying so), no colour change; sampling forced to 1 x 1
 		bool jfif = true;
+		int progressive = 0;         // 0: baseline; 1: a progressive file with a libjpeg-like script (successive approximation, spectral bands); 2: spectral selection only; 3: deep successive approximation (3 bits, every refining scan);
+		                             // 4: DC one component a scan, AC whole bands one component a scan, no approximation. The coefficients are the baseline file's own, so the decoded picture is the same
 		uint32_t seed = 1;
 	};
 
@@ -118,7 +120,7 @@ namespace fixtures
 			return MakeEncTable(symbols, lengths);
 		}
 
-		inline EncTable AcTable(int kind)
+inline EncTable AcTable(int kind, bool progressive = false)
 		{
 			std::vector<uint8_t> symbols = { 0x00, 0x01, 0x02, 0x03, 0x11, 0x04, 0x21, 0x05, 0x12, 0x31, 0x41, 0x06, 0x13, 0x51, 0x61, 0x07 };
 			bool seen[256] = { false };
@@ -143,6 +145,14 @@ namespace fixtures
 			}
 
 			symbols.push_back(0xF0);   // sixteen zeros
+
+			if (progressive)
+			{
+				for (int run = 1; run <= 14; run++)
+				{
+					symbols.push_back((uint8_t)(run * 16));   // an end-of-band run of 2^run blocks and more (a progressive file's)
+				}
+			}
 
 			std::vector<int> lengths;
 
@@ -534,7 +544,7 @@ namespace fixtures
 			}
 		}
 
-		f.insert(f.end(), { 0xFF, 0xC0 });
+		f.insert(f.end(), { 0xFF, (uint8_t)(o.progressive ? 0xC2 : 0xC0) });
 		Put16(&f, 8 + 3u * (uint32_t)nComp);
 		f.push_back(8);
 		Put16(&f, height);
@@ -548,7 +558,7 @@ namespace fixtures
 			f.push_back((uint8_t)((c == 0 || o.rgbAdobe) ? 0 : 1));
 		}
 
-		EncTable dc[2] = { DcTable(o.tables % 3), DcTable((o.tables + 1) % 3) }, ac[2] = { AcTable(o.tables % 3), AcTable((o.tables + 1) % 3) };
+		EncTable dc[2] = { DcTable(o.tables % 3), DcTable((o.tables + 1) % 3) }, ac[2] = { AcTable(o.tables % 3, o.progressive != 0), AcTable((o.tables + 1) % 3, o.progressive != 0) };
 
 		for (int t = 0; t < (grey ? 1 : 2); t++)
 		{
@@ -692,7 +702,331 @@ namespace fixtures
 			bits.Flush();
 		};
 
-		if (o.separateScans && nComp > 1)
+		// ---- the progressive scans (ITU T.81 G.1.2): the same coefficients the baseline file holds, sent as a script of scans
+		struct ProgScan { std::vector<int> comps; int ss, se, ah, al; };
+
+		if (o.progressive)
+		{
+			std::vector<ProgScan> script;
+			std::vector<int> every;
+
+			for (int c = 0; c < nComp; c++)
+			{
+				every.push_back(c);
+			}
+
+			if (o.progressive == 1)   // the way libjpeg's default progressive script goes
+			{
+				script.push_back({ every, 0, 0, 0, 1 });
+				script.push_back({ { 0 }, 1, 5, 0, 2 });
+
+				for (int c = nComp - 1; c >= 1; c--)
+				{
+					script.push_back({ { c }, 1, 63, 0, 1 });
+				}
+
+				script.push_back({ { 0 }, 6, 63, 0, 2 });
+				script.push_back({ { 0 }, 1, 63, 2, 1 });
+				script.push_back({ every, 0, 0, 1, 0 });
+
+				for (int c = nComp - 1; c >= 1; c--)
+				{
+					script.push_back({ { c }, 1, 63, 1, 0 });
+				}
+
+				script.push_back({ { 0 }, 1, 63, 1, 0 });
+			}
+			else if (o.progressive == 2)   // bands only
+			{
+				script.push_back({ every, 0, 0, 0, 0 });
+
+				for (int c = 0; c < nComp; c++)
+				{
+					script.push_back({ { c }, 1, 5, 0, 0 });
+					script.push_back({ { c }, 6, 63, 0, 0 });
+				}
+			}
+			else if (o.progressive == 3)   // three bits of approximation, every refinement
+			{
+				script.push_back({ every, 0, 0, 0, 3 });
+
+				for (int c = 0; c < nComp; c++)
+				{
+					script.push_back({ { c }, 1, 63, 0, 3 });
+				}
+
+				for (int al = 2; al >= 0; al--)
+				{
+					script.push_back({ every, 0, 0, al + 1, al });
+
+					for (int c = 0; c < nComp; c++)
+					{
+						script.push_back({ { c }, 1, 63, al + 1, al });
+					}
+				}
+			}
+			else   // 4: every scan one component's, DC alone, then all its AC
+			{
+				for (int c = 0; c < nComp; c++)
+				{
+					script.push_back({ { c }, 0, 0, 0, 0 });
+				}
+
+				for (int c = 0; c < nComp; c++)
+				{
+					script.push_back({ { c }, 1, 63, 0, 0 });
+				}
+			}
+
+			for (ProgScan const &sc : script)
+			{
+				f.insert(f.end(), { 0xFF, 0xDA });
+				Put16(&f, 6 + 2u * (uint32_t)sc.comps.size());
+				f.push_back((uint8_t)sc.comps.size());
+
+				for (int c : sc.comps)
+				{
+					int const t = (c == 0 || o.rgbAdobe) ? 0 : 1;
+
+					f.push_back((uint8_t)(o.rgbAdobe ? "RGB"[c] : c + 1));
+					f.push_back((uint8_t)(t << 4 | t));
+				}
+
+				f.push_back((uint8_t)sc.ss);
+				f.push_back((uint8_t)sc.se);
+				f.push_back((uint8_t)(sc.ah << 4 | sc.al));
+
+				Bits bits(&f);
+				int pred[3] = { 0, 0, 0 };
+				uint32_t eobrun = 0;
+				std::vector<int> pending;   // correction bits that belong to the end-of-band run
+				int const sizeAcross = (int)sc.comps.size();
+				uint64_t count, columns;
+
+				if (sizeAcross == 1)
+				{
+					int const c = sc.comps[0];
+					uint32_t const compWidth = (width * (uint32_t)h[c] + (uint32_t)hMax - 1) / (uint32_t)hMax, compHeight = (height * (uint32_t)v[c] + (uint32_t)vMax - 1) / (uint32_t)vMax;
+
+					columns = (compWidth + 7) / 8;
+					count = columns * ((compHeight + 7) / 8);
+				}
+				else
+				{
+					columns = mcusAcross;
+					count = (uint64_t)mcusAcross * mcusDown;
+				}
+
+				auto const emitEobrun = [&](EncTable const &acTable)
+				{
+					if (eobrun > 0)
+					{
+						int bitsOfRun = 0;
+
+						for (uint32_t r = eobrun; r > 1; r >>= 1)
+						{
+							bitsOfRun++;
+						}
+
+						bits.Put(acTable.code[bitsOfRun << 4], acTable.length[bitsOfRun << 4]);
+
+						if (bitsOfRun > 0)
+						{
+							bits.Put(eobrun & ((1u << bitsOfRun) - 1), bitsOfRun);
+						}
+
+						eobrun = 0;
+
+						for (int bit : pending)
+						{
+							bits.Put((uint32_t)bit, 1);
+						}
+
+						pending.clear();
+					}
+				};
+
+				auto const codeProgBlock = [&](int c, uint32_t bx, uint32_t by)
+				{
+					int const t = (c == 0 || o.rgbAdobe) ? 0 : 1;
+					uint32_t const blocksAcross = planes[c].w / 8;
+					int const *co = &coefficient[c][((size_t)by * blocksAcross + bx) * 64];
+					EncTable const &dcTable = dc[t], &acTable = ac[t];
+
+					if (sc.ss == 0)
+					{
+						if (sc.ah == 0)
+						{
+							int const value = co[0] >> sc.al, diff = value - pred[c];
+							int const category = Category(diff);
+
+							pred[c] = value;
+							bits.Put(dcTable.code[category], dcTable.length[category]);
+							PutValue(&bits, diff, category);
+						}
+						else
+						{
+							bits.Put((uint32_t)((co[0] >> sc.al) & 1), 1);
+						}
+
+						return;
+					}
+
+					if (sc.ah == 0)
+					{
+						int run = 0;
+
+						for (int k = sc.ss; k <= sc.se; k++)
+						{
+							int const raw = co[Zigzag()[k]];
+							int const magnitude = (raw < 0 ? -raw : raw) >> sc.al;
+
+							if (magnitude == 0)
+							{
+								run++;
+								continue;
+							}
+
+							emitEobrun(acTable);
+
+							while (run > 15)
+							{
+								bits.Put(acTable.code[0xF0], acTable.length[0xF0]);
+								run -= 16;
+							}
+
+							int const category = Category(magnitude);
+							int const symbol = run * 16 + category;
+
+							bits.Put(acTable.code[symbol], acTable.length[symbol]);
+							PutValue(&bits, raw < 0 ? -magnitude : magnitude, category);
+							run = 0;
+						}
+
+						if (run > 0)
+						{
+							eobrun++;
+
+							if (eobrun == 0x7FFF)
+							{
+								emitEobrun(acTable);
+							}
+						}
+
+						return;
+					}
+
+					// a refining scan of an AC band
+					int absolute[64];
+					int lastNew = 0;
+
+					for (int k = sc.ss; k <= sc.se; k++)
+					{
+						int const raw = co[Zigzag()[k]];
+
+						absolute[k] = (raw < 0 ? -raw : raw) >> sc.al;
+
+						if (absolute[k] == 1)
+						{
+							lastNew = k;
+						}
+					}
+
+					int run = 0;
+					std::vector<int> mine;   // this block's own correction bits, not yet sent
+
+					for (int k = sc.ss; k <= sc.se; k++)
+					{
+						if (absolute[k] == 0)
+						{
+							run++;
+							continue;
+						}
+
+						while (run > 15 && k <= lastNew)
+						{
+							emitEobrun(acTable);
+							bits.Put(acTable.code[0xF0], acTable.length[0xF0]);
+							run -= 16;
+
+							for (int bit : mine)
+							{
+								bits.Put((uint32_t)bit, 1);
+							}
+
+							mine.clear();
+						}
+
+						if (absolute[k] > 1)
+						{
+							mine.push_back(absolute[k] & 1);
+							continue;
+						}
+
+						emitEobrun(acTable);
+						bits.Put(acTable.code[run * 16 + 1], acTable.length[run * 16 + 1]);
+						bits.Put(co[Zigzag()[k]] < 0 ? 0u : 1u, 1);
+
+						for (int bit : mine)
+						{
+							bits.Put((uint32_t)bit, 1);
+						}
+
+						mine.clear();
+						run = 0;
+					}
+
+					if (run > 0 || !mine.empty())
+					{
+						eobrun++;
+						pending.insert(pending.end(), mine.begin(), mine.end());
+
+						if (eobrun == 0x7FFF || pending.size() > 900)
+						{
+							emitEobrun(acTable);
+						}
+					}
+				};
+
+				int restartNumber = 0;
+				int const lastT = (sc.comps[0] == 0 || o.rgbAdobe) ? 0 : 1;
+
+				for (uint64_t m = 0; m < count; m++)
+				{
+					if (o.restart && m > 0 && m % o.restart == 0)
+					{
+						emitEobrun(ac[lastT]);
+						bits.Flush();
+						f.push_back(0xFF);
+						f.push_back((uint8_t)(0xD0 + restartNumber));
+						restartNumber = (restartNumber + 1) & 7;
+						pred[0] = pred[1] = pred[2] = 0;
+					}
+
+					if (sizeAcross == 1)
+					{
+						codeProgBlock(sc.comps[0], (uint32_t)(m % columns), (uint32_t)(m / columns));
+					}
+					else
+					{
+						for (int c : sc.comps)
+						{
+							for (int by = 0; by < v[c]; by++)
+							{
+								for (int bx = 0; bx < h[c]; bx++)
+								{
+									codeProgBlock(c, (uint32_t)(m % columns) * (uint32_t)h[c] + (uint32_t)bx, (uint32_t)(m / columns) * (uint32_t)v[c] + (uint32_t)by);
+								}
+							}
+						}
+					}
+				}
+
+				emitEobrun(ac[lastT]);
+				bits.Flush();
+			}
+		}
+		else if (o.separateScans && nComp > 1)
 		{
 			for (int c = 0; c < nComp; c++)
 			{
@@ -715,5 +1049,166 @@ namespace fixtures
 		f.push_back(0xD9);
 		p.bytes = f;
 		return p;
+	}
+
+	// THE WORST SMALL PROGRESSIVE FILES the order rules allow: components 4:4:4 (1 or 3), every one of the 64 places of each its own scan, first at bit scansPerPlace - 1 and then refined down bit by bit to bit 0
+	// (3 components, 14 scans a place: 2,688 scans in all), every AC scan end-of-band runs over the whole picture (a few bytes), every DC scan one symbol or one bit a block. All the numbers are zero, so the picture
+	// is flat grey; what is measured is the work the decoder does: each scan visits every block of its component. restart: blocks between restart markers (0: none; each interval holds its own runs).
+	// runExtra: blocks the FIRST run of each AC scan claims past the ones there are (a lie: a run does not go past its scan or its interval).
+	struct WorstProgressiveOptions
+	{
+		int components = 3;
+		int scansPerPlace = 14;
+		uint32_t restart = 0;
+		uint32_t runExtra = 0;
+	};
+
+	inline std::vector<uint8_t> WorstProgressiveJpeg(uint32_t width, uint32_t height, WorstProgressiveOptions o)
+	{
+		using namespace jpeg;
+		std::vector<uint8_t> f = { 0xFF, 0xD8, 0xFF, 0xDB, 0x00, 0x43, 0x00 };
+
+		f.insert(f.end(), 64, (uint8_t)16);
+		f.insert(f.end(), { 0xFF, 0xC2 });
+		Put16(&f, 8 + 3u * (uint32_t)o.components);
+		f.push_back(8);
+		Put16(&f, height);
+		Put16(&f, width);
+		f.push_back((uint8_t)o.components);
+
+		for (int c = 0; c < o.components; c++)
+		{
+			f.push_back((uint8_t)(c + 1));
+			f.push_back(0x11);
+			f.push_back(0);
+		}
+
+		EncTable const dc = DcTable(0);
+		std::vector<uint8_t> symbols;
+		std::vector<int> lengths;
+
+		for (int run = 0; run <= 14; run++)
+		{
+			symbols.push_back((uint8_t)(run * 16));
+			lengths.push_back(4);
+		}
+
+		EncTable const ac = MakeEncTable(symbols, lengths);
+
+		for (int cls = 0; cls < 2; cls++)
+		{
+			EncTable const &t = cls == 0 ? dc : ac;
+
+			f.insert(f.end(), { 0xFF, 0xC4 });
+			Put16(&f, 2 + 1 + 16 + (uint32_t)t.values.size());
+			f.push_back((uint8_t)(cls << 4));
+
+			for (int l = 1; l <= 16; l++)
+			{
+				f.push_back(t.counts[l]);
+			}
+
+			f.insert(f.end(), t.values.begin(), t.values.end());
+		}
+
+		if (o.restart)
+		{
+			f.insert(f.end(), { 0xFF, 0xDD, 0x00, 0x04 });
+			Put16(&f, o.restart);
+		}
+
+		uint64_t const blocks = (uint64_t)((width + 7) / 8) * ((height + 7) / 8);
+
+		for (int c = 0; c < o.components; c++)
+		{
+			for (int place = 0; place < 64; place++)
+			{
+				for (int al = o.scansPerPlace - 1; al >= 0; al--)
+				{
+					int const ah = al == o.scansPerPlace - 1 ? 0 : al + 1;
+
+					f.insert(f.end(), { 0xFF, 0xDA });
+					Put16(&f, 6 + 2);
+					f.push_back(1);
+					f.push_back((uint8_t)(c + 1));
+					f.push_back(0x00);
+					f.push_back((uint8_t)place);
+					f.push_back((uint8_t)place);
+					f.push_back((uint8_t)(ah << 4 | al));
+
+					Bits bits(&f);
+					int restartNumber = 0;
+					bool firstRun = true;
+
+					for (uint64_t from = 0; from < blocks; from += o.restart ? o.restart : blocks)
+					{
+						uint64_t const inInterval = o.restart ? (std::min)((uint64_t)o.restart, blocks - from) : blocks;
+
+						if (from > 0)
+						{
+							bits.Flush();
+							f.push_back(0xFF);
+							f.push_back((uint8_t)(0xD0 + restartNumber));
+							restartNumber = (restartNumber + 1) & 7;
+						}
+
+						if (place == 0)
+						{
+							for (uint64_t b = 0; b < inInterval; b++)
+							{
+								if (ah == 0)
+								{
+									bits.Put(dc.code[0], dc.length[0]);   // a difference of 0
+								}
+								else
+								{
+									bits.Put(0, 1);   // the next bit of a DC number, 0
+								}
+							}
+						}
+						else
+						{
+							uint64_t left = inInterval + (firstRun ? o.runExtra : 0);
+
+							firstRun = false;
+
+							while (left > 0)
+							{
+								uint64_t const take = left > 32767 ? 32767 : left;
+								int run = 0;
+
+								while ((2ull << run) <= take)
+								{
+									run++;
+								}
+
+								bits.Put(ac.code[run * 16], ac.length[run * 16]);
+
+								if (run > 0)
+								{
+									bits.Put((uint32_t)(take - (1ull << run)), run);
+								}
+
+								left -= take;
+							}
+						}
+					}
+
+					bits.Flush();
+				}
+			}
+		}
+
+		f.push_back(0xFF);
+		f.push_back(0xD9);
+		return f;
+	}
+
+	inline std::vector<uint8_t> WorstProgressiveJpeg(uint32_t width, uint32_t height, int scansPerPlace)
+	{
+		WorstProgressiveOptions o;
+
+		o.scansPerPlace = scansPerPlace;
+		return WorstProgressiveJpeg(width, height, o);
 	}
 }

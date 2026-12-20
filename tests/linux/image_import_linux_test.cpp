@@ -9,7 +9,7 @@
 //   (4) refused, and nothing given back: a .gif's name; a .png whose bytes are a BMP's; an empty .png; a .bmp over 16 MiB; a PNG 5000 x 8 (a side over 4096); half a BMP; half a PNG;
 //       a PNG with a byte after its end; a folder named like a picture; a file that isn't there; a symbolic link to a picture; a picture with a second name (hard link); a pipe
 //   (5) the name's kind, whatever its capitals
-//   (6) a JPEG: a baseline one read back within the double-number picture's levels; a cut one, one with a byte after its end, a PNG's bytes under a .jpg name, and a progressive one refused in words
+//   (6) a JPEG: a baseline one read back within the double-number picture's levels; a cut one, one with a byte after its end, a PNG's bytes under a .jpg name, and a baseline file under a progressive frame header refused in words
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -389,20 +389,42 @@ int main()
 		Save(folder + "/lying.jpg", png.bytes);
 		refused(folder + "/lying.jpg", ImageImportResult::NotThatPicture, "a .jpg whose bytes are a PNG's");
 
-		std::vector<uint8_t> progressive = jpeg.bytes;
+		// a progressive JPEG (a script of scans, libjpeg-like) is read back like a baseline one; one cut to half, and a baseline file whose frame header says progressive, are refused in words
+		fixtures::JpegOptions po;
 
-		for (size_t i = 0; i + 1 < progressive.size(); i++)
+		po.progressive = 1;
+		po.components = 3;
+		fixtures::Picture const prog = fixtures::MakeJpeg(24, 16, po);
+		bool const savedProg = Save(folder + "/progressive.jpg", prog.bytes);
+		ImageImportResult const readProg = ImageImport_Read(Wide(folder + "/progressive.jpg"), &got, &why);
+		int mostProg = 0;
+
+		for (size_t i = 0; readProg == ImageImportResult::Done && i < got.bgra.size() && i < prog.bgra.size(); i++)
 		{
-			if (progressive[i] == 0xFF && progressive[i + 1] == 0xC0)
+			mostProg = (std::max)(mostProg, abs((int)got.bgra[i] - (int)prog.bgra[i]));
+		}
+
+		Check(savedProg && readProg == ImageImportResult::Done && got.width == 24 && got.height == 16 && got.bgra.size() == prog.bgra.size() && mostProg <= fixtures::kJpegAllowed,
+			std::string("(6) a 24 x 16 progressive JPEG is read back within ") + std::to_string(fixtures::kJpegAllowed) + " levels (largest " + std::to_string(mostProg) + "): " + ImageImport_Words(readProg) + " " + why);
+
+		std::vector<uint8_t> halfProg(prog.bytes.begin(), prog.bytes.begin() + (ptrdiff_t)(prog.bytes.size() / 2));
+
+		Save(folder + "/half-progressive.jpg", halfProg);
+		refused(folder + "/half-progressive.jpg", ImageImportResult::BadPicture, "half a progressive JPEG");
+
+		std::vector<uint8_t> flagged = jpeg.bytes;
+
+		for (size_t i = 0; i + 1 < flagged.size(); i++)
+		{
+			if (flagged[i] == 0xFF && flagged[i + 1] == 0xC0)
 			{
-				progressive[i + 1] = 0xC2;
+				flagged[i + 1] = 0xC2;
 				break;
 			}
 		}
 
-		Save(folder + "/progressive.jpg", progressive);
-		refused(folder + "/progressive.jpg", ImageImportResult::BadPicture, "a progressive JPEG");
-		Check(why.find("progressive") != std::string::npos, "(6) and the words say it is a progressive one");
+		Save(folder + "/flagged.jpg", flagged);
+		refused(folder + "/flagged.jpg", ImageImportResult::BadPicture, "a baseline JPEG's data under a progressive frame header");
 	}
 
 	TakeAway(folder);

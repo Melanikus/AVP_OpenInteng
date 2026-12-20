@@ -2,7 +2,7 @@
 // Written 2026-12-20 for the Open Inteng Linux release. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // THE RULE (the lead's, 2026-12-20, relayed): a baseline picture must be pixel for pixel the same as WIC's where the standard's integer inverse DCT allows it, and where WIC's own rounding differs, no more than 1
 // of 255 on any channel of any pixel; and the test says which case each picture is. Here: IDENTICAL (every channel the same), WITHIN 1 (some channels one level off), OVER 1 (a failure, named by the first pixel).
-// THE PICTURES: (1) the test's own baseline JPEGs (tests/image_fixtures_jpeg.h), every sampling and table kind; (2) JPEGs made by WIC's own encoder at every chroma subsampling and several qualities, of the same
+// THE PICTURES: (1) the test's own JPEGs, baseline and progressive (tests/image_fixtures_jpeg.h), every sampling and table kind; (2) JPEGs made by WIC's own encoder at every chroma subsampling and several qualities, of the same
 // pixels; (3) every .jpg in the folder real-jpegs of the folder the test runs in (a fixed name; nothing is taken from the command line): the real ones of this machine, put there as hard links or copies by whoever runs the test, each at most 16 MiB, at most 20,000 files, symbolic links and junctions skipped. Each picture is written to a file and read by
 // ImageImport_Read, the editor's own call (WIC, from the file), and by ImageDecode_Jpeg from the same bytes.
 #include <stdio.h>
@@ -92,13 +92,13 @@ static bool JpegWicEncode(std::wstring const &path, uint32_t width, uint32_t hei
 	IWICBitmapEncoder *encoder = nullptr;
 	IWICBitmapFrameEncode *frame = nullptr;
 	IPropertyBag2 *bag = nullptr;
-	std::vector<uint8_t> jpegWicRows;
+	std::vector<uint8_t> bgr;
 
 	for (size_t i = 0; i + 3 < bgra.size(); i += 4)
 	{
-		jpegWicRows.push_back(bgra[i]);
-		jpegWicRows.push_back(bgra[i + 1]);
-		jpegWicRows.push_back(bgra[i + 2]);
+		bgr.push_back(bgra[i]);
+		bgr.push_back(bgra[i + 1]);
+		bgr.push_back(bgra[i + 2]);
 	}
 
 	bool made = SUCCEEDED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory))) &&
@@ -125,7 +125,7 @@ static bool JpegWicEncode(std::wstring const &path, uint32_t width, uint32_t hei
 	WICPixelFormatGUID format = GUID_WICPixelFormat24bppBGR;
 
 	made = made && SUCCEEDED(frame->Initialize(bag)) && SUCCEEDED(frame->SetSize(width, height)) && SUCCEEDED(frame->SetPixelFormat(&format)) && IsEqualGUID(format, GUID_WICPixelFormat24bppBGR) &&
-		SUCCEEDED(frame->WritePixels(height, width * 3, (UINT)jpegWicRows.size(), jpegWicRows.data())) && SUCCEEDED(frame->Commit()) && SUCCEEDED(encoder->Commit());
+		SUCCEEDED(frame->WritePixels(height, width * 3, (UINT)bgr.size(), bgr.data())) && SUCCEEDED(frame->Commit()) && SUCCEEDED(encoder->Commit());
 
 	if (bag) bag->Release();
 	if (frame) frame->Release();
@@ -151,19 +151,20 @@ static std::string JpegWicKindName(std::vector<uint8_t> const &b)
 		if (m == 0xC0 || m == 0xC1 || m == 0xC2)
 		{
 			int const comps = b[i + 9];
+			std::string const kind = m == 0xC2 ? "prog " : "";
 
 			if (comps == 1)
 			{
-				return "grey";
+				return kind + "grey";
 			}
 
 			int const h = b[i + 11] >> 4, v = b[i + 11] & 15;
 
-			if (comps == 3 && h == 1 && v == 1) return "444";
-			if (comps == 3 && h == 2 && v == 2) return "420";
-			if (comps == 3 && h == 2 && v == 1) return "422";
-			if (comps == 3 && h == 1 && v == 2) return "440";
-			return std::to_string(comps) + " comps " + std::to_string(h) + "x" + std::to_string(v);
+			if (comps == 3 && h == 1 && v == 1) return kind + "444";
+			if (comps == 3 && h == 2 && v == 2) return kind + "420";
+			if (comps == 3 && h == 2 && v == 1) return kind + "422";
+			if (comps == 3 && h == 1 && v == 2) return kind + "440";
+			return kind + std::to_string(comps) + " comps " + std::to_string(h) + "x" + std::to_string(v);
 		}
 
 		if (m == 0xDA)
@@ -208,7 +209,13 @@ static void JpegWicCompare(std::string const &what, std::vector<uint8_t> const &
 	if (wic != ImageImportResult::Done)
 	{
 		row.theyRefuse++;
-		return;   // WIC will not take it: nothing to lay beside
+
+		if (jpegWicShownFirst++ < 12)   // said, never a failure: a picture WIC will not take has nothing to be laid beside
+		{
+			printf("    WIC refuses %s: %s; ours: %s\n", what.c_str(), theirWhy.c_str(), mine == ImageDecodeResult::Done ? "decoded" : ourWhy.c_str());
+		}
+
+		return;
 	}
 
 	if (mine != ImageDecodeResult::Done)
@@ -286,11 +293,11 @@ int main()
 
 	if (!CreateDirectoryW(jpegWicFolder.c_str(), nullptr))
 	{
-		printf("  FAILED  the test's jpegWicFolder can't be made\n");
+		printf("  FAILED  the test's folder can't be made\n");
 		return 1;
 	}
 
-	// (1) our own baseline JPEGs
+	// (1) our own JPEGs, baseline and progressive (the four scripts of tests/image_fixtures_jpeg.h)
 	int ownCount = 0;
 
 	uint32_t const ownSizes[][2] = { { 16, 16 }, { 33, 17 }, { 64, 48 } };
@@ -310,17 +317,22 @@ int main()
 
 					for (int quality : { 40, 90 })
 					{
-						fixtures::JpegOptions o;
+						for (int script = 0; script <= 4; script++)   // 0: baseline
+						{
+							fixtures::JpegOptions o;
 
-						o.components = comps;
-						o.lumaAcross = across;
-						o.lumaDown = down;
-						o.quality = quality;
-						o.tables = quality == 40 ? 0 : 2;
-						o.seed = 7000 + (uint32_t)ownCount;
-						JpegWicCompare("our own JPEG " + std::to_string(size[0]) + "x" + std::to_string(size[1]) + " comps " + std::to_string(comps) + " " + std::to_string(across) + "x" + std::to_string(down) + " q" + std::to_string(quality),
-							fixtures::MakeJpeg(size[0], size[1], o).bytes);
-						ownCount++;
+							o.components = comps;
+							o.lumaAcross = across;
+							o.lumaDown = down;
+							o.quality = quality;
+							o.tables = quality == 40 ? 0 : 2;
+							o.progressive = script;
+							o.restart = (script == 2 || script == 3) ? 3 : 0;
+							o.seed = 7000 + (uint32_t)(ownCount / 5);
+							JpegWicCompare("our own JPEG " + std::to_string(size[0]) + "x" + std::to_string(size[1]) + " comps " + std::to_string(comps) + " " + std::to_string(across) + "x" + std::to_string(down) + " q" + std::to_string(quality) +
+								" script " + std::to_string(script), fixtures::MakeJpeg(size[0], size[1], o).bytes);
+							ownCount++;
+						}
 					}
 				}
 			}
@@ -416,7 +428,7 @@ int main()
 		totalWeRefuse += r.weRefuse;
 	}
 
-	JpegWicCheck(ownCount > 20 && wicCount > 30, "(1) the pictures were made: " + std::to_string(ownCount) + " of ours, " + std::to_string(wicCount) + " by WIC's encoder, " + std::to_string(listed) + " listed files");
+	JpegWicCheck(ownCount > 100 && wicCount > 30, "(1) the pictures were made: " + std::to_string(ownCount) + " of ours, " + std::to_string(wicCount) + " by WIC's encoder, " + std::to_string(listed) + " listed files");
 	JpegWicCheck(totalOver == 0, "(2) no picture is more than 1 level a channel from WIC's (" + std::to_string(totalOver) + " are)");
 	JpegWicCheck(totalWeRefuse == 0, "(3) WIC takes no picture that we refuse (" + std::to_string(totalWeRefuse) + " were)");
 

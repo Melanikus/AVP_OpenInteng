@@ -9,7 +9,7 @@
 //   4. each side is read from the header and held to 1 .. kImageImportMostSide and kImageImportMostPixels in all BEFORE any pixel is decoded (ImageDecode_* does this itself, first);
 //   5. the whole picture is decoded to 32-bit BGRA, then scaled down (area average, every pixel counted) to at most mostPixels, its own size kept for the words.
 // Every refusal says why, for the status line, and gives nothing back.
-// A JPEG (.jpg, .jpeg) is taken when it is a baseline one (image_decode_jpeg.cpp); a progressive, four-colour or 12-bit one is refused in words that say so.
+// A JPEG (.jpg, .jpeg) is taken when it is a baseline or a progressive one (image_decode_jpeg.cpp); a four-colour, 12-bit, arithmetic-coded or lossless one is refused in words that say so.
 #include <ctype.h>
 #include <stdint.h>
 #include <string.h>
