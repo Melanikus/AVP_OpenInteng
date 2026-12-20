@@ -11,6 +11,9 @@ screen Strategy Data
 level Genshd1.RIF
 subject chair01
 wiki Strategy Data
+# base own: this is the first trial's tour (the colony), made before the base view (135 round, 45 up) was picked; its orbits are its own, at 225 round. It is kept for the rows it covers that
+# strategy-data.tour (Stranded, on the base view) does not yet: flags, rain, help, lighting, stability, settings. When those rows move onto Stranded this file goes.
+base own
 
 part Tasks 1, 2, 3, 5, 6: find an object, give it a strategy, edit it, copy it, take it away
 step A chair, a placed object, seen from orbit
