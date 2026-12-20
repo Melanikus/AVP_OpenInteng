@@ -787,7 +787,7 @@ int main()
 		struct stat seen = {};
 
 		SaveTest_Make(target, "old level");
-		chmod(target.c_str(), 0666);
+		chmod(target.c_str(), 0660);
 		SaveTest_Make(fresh, "new level");
 		chmod(fresh.c_str(), 0600);
 		link(fresh.c_str(), second.c_str());
@@ -796,7 +796,7 @@ int main()
 		bool const statted = stat(fresh.c_str(), &seen) == 0;
 
 		Check(!done, "a refused replace: refused");
-		Check(statted && (seen.st_mode & 0777) == 0600, "a refused replace: the new file's mode is as it was (0600), not the replaced file's (" + std::to_string(seen.st_mode & 0777) + ")");
+		Check(statted && (seen.st_mode & 0777) == 0600, "a refused replace: the new file's mode is as it was (0600), not the replaced file's (0660: " + std::to_string(seen.st_mode & 0777) + ")");
 	}
 	{
 		// The replaced file's mode goes to the new one, its set-user-id, set-group-id and sticky bits never do
@@ -805,17 +805,17 @@ int main()
 		struct stat seen = {};
 
 		SaveTest_Make(target, "old level");
-		chmod(target.c_str(), 04755);
+		chmod(target.c_str(), 06750);   // set-user-id and set-group-id, and nothing for others
 		SaveTest_Make(fresh, "new level");
 
 		bool const done = host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str());
 		bool const statted = stat(target.c_str(), &seen) == 0;
 
 		Check(done && Holds(target, "new level"), "a set-user-id file replaced: the replace is made");
-		Check(statted && (seen.st_mode & 07000) == 0 && (seen.st_mode & 0777) == 0755, "a set-user-id file replaced: the new file has its rwxr-xr-x and no set-user-id bit (mode " + std::to_string(seen.st_mode & 07777) + ")");
+		Check(statted && (seen.st_mode & 07000) == 0 && (seen.st_mode & 0777) == 0750, "a set-user-id and set-group-id file replaced: the new file has its rwxr-x--- and neither bit (mode " + std::to_string(seen.st_mode & 07777) + ")");
 		bool const backupStatted = stat(backup.c_str(), &seen) == 0;
 
-		Check(backupStatted && (seen.st_mode & 07000) == 0, "a set-user-id file replaced: the backup's copy has no set-user-id bit either");
+		Check(backupStatted && (seen.st_mode & 07000) == 0 && (seen.st_mode & 0777) == 0750, "a set-user-id file replaced: the backup's copy has neither bit either, and the same rwxr-x---");
 	}
 	{
 		// A FOLDER OR A FILE OF THE NAME THE BACKUP IS FIRST MADE UNDER ("<backup>.holding") does not take the level's safety away: the backup is made under another name of this call's, so the level
