@@ -297,12 +297,14 @@ namespace
 			OpenLevelFile *const open = LevelObjects_OpenForEdit();
 			std::vector<host::SpecialObject> specials;
 			bool const soundNumber = name.size() > 6 && name.size() <= 13 && name.compare(0, 6, "sound ") == 0 && name.find_first_not_of("0123456789", 6) == std::string::npos && name[6] != '0';
+			// "start <n>": the n-th player starting position in the file's order, counted from 1 (a start has no name of its own: 2026-12-20, the Create row's picture of the marker it made)
+			bool const startNumber = name.size() > 6 && name.size() <= 13 && name.compare(0, 6, "start ") == 0 && name.find_first_not_of("0123456789", 6) == std::string::npos && name[6] != '0';
 
-			if (open && (soundNumber || !name.empty()) && host::SpecialObjects_Read(open, &specials) == host::SpecialResult::Done)
+			if (open && (soundNumber || startNumber || !name.empty()) && host::SpecialObjects_Read(open, &specials) == host::SpecialResult::Done)
 			{
-				long const wanted = soundNumber ? atol(name.c_str() + 6) : 0;
+				long const wanted = soundNumber || startNumber ? atol(name.c_str() + 6) : 0;
 				host::SpecialObject const *found = nullptr;
-				long sounds = 0;
+				long sounds = 0, starts = 0;
 
 				for (host::SpecialObject const &one : specials)
 				{
@@ -312,7 +314,13 @@ namespace
 						break;
 					}
 
-					if (!soundNumber && one.name == name)
+					if (one.kind == host::SpecialKind::PlayerStart && ++starts == wanted && startNumber)
+					{
+						found = &one;
+						break;
+					}
+
+					if (!soundNumber && !startNumber && one.name == name)
 					{
 						found = &one;
 						break;
