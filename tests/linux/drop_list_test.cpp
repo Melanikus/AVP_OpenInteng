@@ -9,6 +9,7 @@
 // a named pipe with nobody on its other end (an open would wait for ever: the test says the look came back at once), a device, a name that is not there, a name that is not full, and the
 // words never carry a letter that is not plain ASCII and are at most 60 letters (+ "...").
 #include <dirent.h>
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -134,6 +135,21 @@ static void TestList()
 	DragFinish(none);
 }
 
+// A file of one byte, made and closed; false (with errno) when it could not be
+static bool Touch(const std::string &path)
+{
+	FILE *const made = fopen(path.c_str(), "wb");
+
+	if (made == nullptr)
+	{
+		return false;
+	}
+
+	bool const wrote = fputs("x", made) >= 0;
+
+	return fclose(made) == 0 && wrote;
+}
+
 static std::string Make(const std::string &folder, const char *name)
 {
 	return folder + "/" + name;
@@ -176,16 +192,24 @@ static void TestLook()
 	std::string const linkedFolder = Make(home, "linked-folder");
 	std::string const pipe = Make(home, "pipe.png");
 
-	FILE *const made = fopen(file.c_str(), "wb");
+	if (!Touch(file))
+	{
+		Check(false, "the plain file could not be made (" + std::string(strerror(errno)) + "), so the rows that need it are not tried");
+		rmdir(home.c_str());
+		return;
+	}
 
-	fputs("x", made);
-	fclose(made);
 	symlink("plain.png", link.c_str());
 	mkdir(folder.c_str(), 0700);
-	FILE *const inside = fopen(Make(folder, "inside.png").c_str(), "wb");
+	if (!Touch(Make(folder, "inside.png")))
+	{
+		Check(false, "the file in the folder could not be made (" + std::string(strerror(errno)) + "), so the rows that need it are not tried");
+		unlink(file.c_str());
+		rmdir(folder.c_str());
+		rmdir(home.c_str());
+		return;
+	}
 
-	fputs("x", inside);
-	fclose(inside);
 	symlink("folder", linkedFolder.c_str());
 	mkfifo(pipe.c_str(), 0600);
 
