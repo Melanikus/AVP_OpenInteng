@@ -61,7 +61,7 @@ expect   status has Edit Strategy: click a line to change it; Escape ends
 step The form closed (Escape)
 do escape
 
-part A switch that opens the door base (the "morph door" of the level's own description: nothing the editor shows says morph: its form reads Door, Proximity door, Door is locked, Door is vertical)
+part A switch that opens the door base ("morph door" is the word of the request quoted at the top, process-log 2026-12-20 05:01; nothing the editor shows says morph: the form reads Door, Proximity door, Door is locked, Door is vertical)
 step The bunker, seen from orbit
 do orbit:bunky0:45:360:0:135
 step The switch: swtopdr, picked from the list
