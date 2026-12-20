@@ -964,12 +964,29 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 		return FALSE;
 	}
 
-	int const target = open(to.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC | (failIfExists ? O_EXCL : O_TRUNC), 0644);
+	// The target is opened WITHOUT emptying it, so that it can first be told apart from the source. A copy of a file onto itself is refused,
+	// as Windows' CopyFile refuses it (ERROR_SHARING_VIOLATION, measured on Windows 11 on 2026-12-20): emptied first, the one file would be
+	// lost before it was read. "Itself" is the same file on the disk (the same device and inode) by any path: the same name, a link, a second
+	// name of the file, a linked folder. The two compared are the very files opened, so nothing can swap a file in between the look and the copy.
+	// (Fixed 2026-12-20: the target was opened with O_TRUNC, which emptied it at once. tests/linux/stand_ins_copy_test.cpp.)
+	int const target = open(to.c_str(), O_WRONLY | O_CREAT | O_CLOEXEC | (failIfExists ? O_EXCL : 0), 0644);
 
 	if (target < 0)
 	{
 		close(source);
 		SetLastError(errno == EEXIST ? ERROR_FILE_EXISTS : ERROR_ACCESS_DENIED);
+		return FALSE;
+	}
+
+	struct stat sourceIs, targetIs;
+	bool const told = fstat(source, &sourceIs) == 0 && fstat(target, &targetIs) == 0;
+	bool const itself = told && sourceIs.st_dev == targetIs.st_dev && sourceIs.st_ino == targetIs.st_ino;
+
+	if (!told || itself || ftruncate(target, 0) != 0)
+	{
+		close(source);
+		close(target);
+		SetLastError(itself ? ERROR_SHARING_VIOLATION : ERROR_ACCESS_DENIED);
 		return FALSE;
 	}
 

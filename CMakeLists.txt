@@ -162,14 +162,19 @@ target_link_options(open_inteng PRIVATE ${OI_WORD_FLAG})
 set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 
 # The tests of the Linux parts that open no window (added 2026-12-20): each is a program of its own, built with the editor, and
-# "ctest --test-dir <build folder>" runs them all. tests/linux/stand_ins_ini_test.cpp tests the settings (.ini) calls of
-# openinteng/platform/linux/stand-ins/windows_calls.cpp; it is built with that file and the game's file layer it stands on.
+# "ctest --test-dir <build folder>" runs them all. Each tests/linux/<name>.cpp below tests some of the calls in
+# openinteng/platform/linux/stand-ins/windows_calls.cpp, and is built with that file and the game's file layer it stands on:
+#   stand_ins_ini_test: the settings (.ini) calls; stand_ins_copy_test: CopyFileA.
 enable_testing()
-add_executable(stand_ins_ini_test
-	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/stand_ins_ini_test.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
-oi_apply_settings(stand_ins_ini_test)
-target_link_libraries(stand_ins_ini_test PRIVATE pthread)
-target_link_options(stand_ins_ini_test PRIVATE ${OI_WORD_FLAG})
-add_test(NAME stand_ins_ini_test COMMAND stand_ins_ini_test)
+function(oi_stand_ins_test name)
+	add_executable(${name}
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/${name}.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+	oi_apply_settings(${name})
+	target_link_libraries(${name} PRIVATE pthread)
+	target_link_options(${name} PRIVATE ${OI_WORD_FLAG})
+	add_test(NAME ${name} COMMAND ${name})
+endfunction()
+oi_stand_ins_test(stand_ins_ini_test)
+oi_stand_ins_test(stand_ins_copy_test)
