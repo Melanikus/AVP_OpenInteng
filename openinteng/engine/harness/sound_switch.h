@@ -22,6 +22,6 @@ namespace host
 
 	inline char const *SoundSwitch_LogWords()
 	{
-		return "sound: ON in this picture run (-sound): its sounds are played aloud, as in a run with someone at the screen";
+		return "sound: ON in this picture run (-sound): its sounds are played aloud, as in a run with someone at the screen (when the machine has a sound device)";
 	}
 }

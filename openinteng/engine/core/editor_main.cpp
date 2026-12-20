@@ -15551,10 +15551,6 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	{
 		badCommandLine = host::SoundSwitch_Refusal(editorSoundOn, pictureAfter != 0);
 	}
-	if (!badCommandLine && editorSoundOn)
-	{
-		LogString(host::SoundSwitch_LogWords());
-	}
 	if (!badCommandLine && keyScriptGiven && !pictureAfter)
 	{
 		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";
@@ -15638,6 +15634,13 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// it the editor's log only grew: one from real use had reached 129 MB. Only one editor runs from this folder (above), so no other is
 	// writing it. Added 2026-12-14 for the AvP port.
 	ClearLog();
+
+	// -sound is said in the log here and not where the command line is read: a log line written before the settings folder above is
+	// chosen makes the game keep the folder it would have used, and the editor then stops on the settings folder (found 2026-12-20 on Linux).
+	if (editorSoundOn)
+	{
+		LogString(host::SoundSwitch_LogWords());
+	}
 
 	// The game lists a frame of 33 ms or more as a stall (frame_timing.cpp). The editor's frames are often slower than that with nothing
 	// wrong, and in that log most of the lines were these. A tenth of a second, a pause a person notices, is the editor's bound: our choice.
