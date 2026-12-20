@@ -312,6 +312,16 @@ int main()
 
 		VideoTestCheck(result == VideoImportResult::NotAVideo && smkOverBink.find(".smk") != std::string::npos && smkOverBink.find("Bink") != std::string::npos, "the ending .smk over Bink bytes: " + smkOverBink);
 
+		// WITH ONLY THE GAME'S FILMS BUILT (this test is built with OI_GAMEFILMS_DECODER alone, no second decoder): every file goes to the game's decoder, and an MP4 is refused in words under any name, never decoded
+		std::vector<uint8_t> const mp4 = { 0, 0, 0, 0x18, 'f', 't', 'y', 'p', 'm', 'p', '4', '2', 0, 0, 0, 0, 'm', 'p', '4', '2', 'i', 's', 'o', 'm' };
+		std::string const mp4Words = VideoTestOpenAndReadAll(mp4, ".mp4", &result);
+
+		VideoTestCheck(result == VideoImportResult::NotAVideo && mp4Words.find("neither") != std::string::npos, "an MP4 under .mp4, with no second decoder built: refused in words, not decoded: " + mp4Words);
+
+		std::string const mp4AsSmk = VideoTestOpenAndReadAll(mp4, ".smk", &result);
+
+		VideoTestCheck(result == VideoImportResult::NotAVideo && mp4AsSmk.find("neither") != std::string::npos, "an MP4 under a .smk name: the same: " + mp4AsSmk);
+
 		std::vector<uint8_t> neither = { 'R', 'I', 'F', 'F', 0, 0, 0, 0, 'A', 'V', 'I', ' ' };
 		std::string const words = VideoTestOpenAndReadAll(neither, ".smk", &result);
 
