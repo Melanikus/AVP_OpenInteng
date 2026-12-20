@@ -835,7 +835,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 static bool keyMenuStopped = false;   // this step found nothing to press: the rest of its frames press nothing
 static int keyMenuRow = -1;           // the bar row (physical) and the title in it that the step opened
 static int keyMenuTitle = -1;
-static bool keyMenuDirect = false;    // the title's menu has ONE row: pressing the title runs it, no drop-down opens (Strategy Data's Find Object, Find Errors, Help)
+static bool keyMenuDirect = false;    // the title's menu has ONE row with the title's own words: pressing the title runs it, no drop-down opens (Strategy Data's Find Object, Find Errors, Help; not Mode > Exit)
 
 // A menu's or an item's words as a script names them: lower case, the & mark and any shortcut text after a tab taken out
 static std::string KeyScriptMenuWords(char const *shown)
@@ -945,7 +945,7 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 				{
 					keyMenuRow = (int)row;
 					keyMenuTitle = (int)m;
-					keyMenuDirect = barRows.menus[row][m].count == 1;
+					keyMenuDirect = barRows.menus[row][m].count == 1 && KeyScriptMenuWords(barRows.menus[row][m].items[0].name) == parts[0];
 					break;
 				}
 			}
@@ -1209,8 +1209,81 @@ static void KeyScriptClickInWindow(host::KeyStep const &step)
 // press:, tick:, untick: and field: (key_script.h): the open window's part found BY ITS WORDS (dialogs.h Dialogs_FindPart), then one left click at its middle
 // through the same path a real click takes (KeyScriptPressAt: the pointer put there, the button down and up, as the window's own messages). The log says what
 // was hit and where, or why nothing was clicked. tick: on a box that is ticked already (untick: on one that isn't) leaves it as it is and says so
+// A LIST window's row picked by its words (press: on a list, as the scenarios' click-choice does): the rows of the page shown are the state's cells, "words@x,y,width,height" separated
+// by |. An exact match of the words wins, else the start of the words at a word boundary; no row, or two rows with them, picks nothing and says which. false when no list is open
+static bool PressAListRow(std::string const &want)
+{
+	std::string const cells = host::Dialogs_State().cells;
+	std::string const window = host::Dialogs_OpenName();
+
+	if (cells.empty())
+	{
+		return false;
+	}
+
+	std::vector<std::string> exact, starts;
+	std::string boxes[2];
+	size_t at = 0;
+
+	while (at <= cells.size())
+	{
+		size_t const end = cells.find('|', at) == std::string::npos ? cells.size() : cells.find('|', at);
+		std::string const cell = cells.substr(at, end - at);
+		size_t const mark = cell.rfind('@');
+
+		at = end + 1;
+
+		if (mark == std::string::npos)
+		{
+			continue;
+		}
+
+		std::string const words = KeyScriptMenuWords(cell.substr(0, mark).c_str());
+
+		if (words == want)
+		{
+			exact.push_back(cell);
+		}
+		else if (words.compare(0, want.size(), want) == 0 && words.size() > want.size() && words[want.size()] == ' ')
+		{
+			starts.push_back(cell);
+		}
+	}
+
+	std::vector<std::string> const &found = exact.empty() ? starts : exact;
+
+	if (found.size() != 1)
+	{
+		printf("AVP_OpenInteng: keys: press %s: %s in the list \"%s\": nothing clicked\n", want.c_str(), found.empty() ? "no row has those words" : (std::to_string(found.size()) + " rows have those words").c_str(), window.c_str());
+		fflush(stdout);
+		return true;
+	}
+
+	int x = 0, y = 0, w = 0, h = 0;
+	size_t const mark = found[0].rfind('@');
+
+	if (sscanf(found[0].c_str() + mark + 1, "%d,%d,%d,%d", &x, &y, &w, &h) != 4)
+	{
+		printf("AVP_OpenInteng: keys: press %s: the list's row has no place: nothing clicked\n", want.c_str());
+		fflush(stdout);
+		return true;
+	}
+
+	bool const sent = KeyScriptPressAt(x + w / 2, y + h / 2);
+
+	printf("AVP_OpenInteng: keys: press %s: %s the row \"%s\" at %d,%d in the list \"%s\"\n", want.c_str(), sent ? "picked" : "nothing picked, its middle is outside the editor's window:",
+		found[0].substr(0, mark).c_str(), x + w / 2, y + h / 2, window.c_str());
+	fflush(stdout);
+	return true;
+}
+
 static void PlayTheWidget(host::KeyStep const &step)
 {
+	if (step.kind == host::KeyStepKind::Press && PressAListRow(step.text))
+	{
+		return;
+	}
+
 	bool const tick = step.kind == host::KeyStepKind::Tick;
 	bool const untick = step.kind == host::KeyStepKind::Untick;
 	char const *const verb = step.kind == host::KeyStepKind::Press ? "press" : tick ? "tick" : untick ? "untick" : "field";
