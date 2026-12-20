@@ -60,6 +60,12 @@ static long RenameAt2Number()
 // 2 does that and makes hard links answer EPERM too (a disk with neither)
 int OI_TestsRenameMode = 0;
 
+// The number the rename above asks for, for the test (tests/linux/stand_ins_handle_test.cpp): it must be the system's own SYS_renameat2 on every kind of machine
+long OI_TestsRenameAt2Number()
+{
+	return RenameAt2Number();
+}
+
 // A RENAME THAT MUST NOT REPLACE: 0 when from is now at to, which was free; else -1 with errno (EEXIST: to is taken, and nothing moved). renameat2 with RENAME_NOREPLACE does it in one step. A machine or a file system
 // that has no such call or no flags for it (ENOSYS, EINVAL, ENOTSUP) gets a hard link made instead (link() never takes a name that is taken: EEXIST), the old name then taken away; and one with no hard links
 // either looks at the name and then renames, which leaves one gap (a file made at that name between the look and the rename is replaced) that only a disk with neither can have.
