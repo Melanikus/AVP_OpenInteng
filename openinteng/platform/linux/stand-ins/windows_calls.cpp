@@ -1264,12 +1264,14 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 	return good ? TRUE : FALSE;
 }
 
-BOOL CopyFileA(const char *from, const char *to, BOOL failIfExists)
+// CopyFileA on Linux (editor_compat.h sends the editor's CopyFileA calls here, and says why the name is its own)
+BOOL EditorStandIn_CopyFileA(const char *from, const char *to, BOOL failIfExists)
 {
 	return CopyTheFile(from, to, failIfExists);
 }
 
-BOOL CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists)
+// CopyFileW on Linux, the same way
+BOOL EditorStandIn_CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists)
 {
 	return CopyTheFile(Utf8Of(from), Utf8Of(to), failIfExists);
 }

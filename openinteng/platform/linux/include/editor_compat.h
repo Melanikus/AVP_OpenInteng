@@ -339,8 +339,14 @@ void *HeapAlloc(HANDLE heap, DWORD flags, size_t bytes);
 BOOL HeapFree(HANDLE heap, DWORD flags, void *memory);
 UINT GetPrivateProfileIntA(const char *section, const char *key, int fallback, const char *file);
 BOOL GetFileInformationByHandleEx(HANDLE file, FILE_INFO_BY_HANDLE_CLASS what, void *info, DWORD size);
-BOOL CopyFileA(const char *from, const char *to, BOOL failIfExists);
-BOOL CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists);
+// The two copy calls have names of their own here, as the game's Linux stand-ins have (PosixShim_CreateFileA and its #define, avpx/platform/linux/include/windows.h).
+// Why: Snyk Code joins functions by NAME across the whole repository, so a function of ours named like a Windows file call would turn every call of the Windows
+// one into a call of ours (checks.yml refuses such a name: "Fail on a function of ours named like a Windows file call"). The editor's code still writes CopyFileA
+// and CopyFileW; on Linux the two #defines below send those calls to the stand-ins.
+BOOL EditorStandIn_CopyFileA(const char *from, const char *to, BOOL failIfExists);
+BOOL EditorStandIn_CopyFileW(const wchar_t *from, const wchar_t *to, BOOL failIfExists);
+#define CopyFileA EditorStandIn_CopyFileA
+#define CopyFileW EditorStandIn_CopyFileW
 BOOL SetFileAttributesW(const wchar_t *name, DWORD attributes);
 BOOL RemoveDirectoryA(const char *name);
 BOOL RemoveDirectoryW(const wchar_t *name);
