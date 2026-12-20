@@ -280,6 +280,9 @@ jobs:
   # THE 32-BIT BUILD, which the 64-bit job above does not make. The Windows editor is 32-bit and the Linux editor's tests carry numbers that differ at 32 bits (the system call number of renameat2 is 353 here and
   # 316 on x86-64, a long is 32 bits wide, size_t wraps at 4 G, the JPEG and UTF-8 tests run their own size limits at both widths); until this job they were run at 32 bits by hand. It builds EVERYTHING the CMake
   # file makes by default (the editor program and every test: no list of targets to fall out of step with the 64-bit job's) with -DOI_32BIT=ON, says what the program is, and runs ctest.
+  # WHAT THE FIRST RUN TAUGHT (2026-12-20): the packages installed, but every source failed with "asm/errno.h: No such file or directory": a 32-bit compile finds the kernel's asm/ headers only through the link
+  # /usr/include/asm -> x86_64-linux-gnu/asm, which the METAPACKAGE gcc-multilib makes (it holds that one link and nothing else); gcc-13-multilib and libc6-dev-i386 do not. WSL had it, the runner did not.
+  # gcc-multilib is in the list now, at its version.
   # WHAT THE RUNNER LACKS, and how it is given, by name and version, from the distribution's own archive and nothing else: the i386 architecture (dpkg --add-architecture), gcc's and g++'s 32-bit parts
   # (gcc-13-multilib, g++-13-multilib: lib32gcc-13-dev, lib32stdc++-13-dev), the 32-bit C library's headers (libc6-dev-i386) and the three 32-bit development libraries of the 64-bit job (libx11-dev,
   # libgl-dev, libasound2-dev, :i386). The check that makes the program hard to attack (tools/check-elf-hardening.sh, tools/check-shipped-library.sh) reads 64-bit files only, and the release is 64-bit only
@@ -310,6 +313,7 @@ jobs:
             libgl-dev:i386=1.7.0-1build1
             libasound2-dev:i386=1.2.11-1ubuntu0.6
             libc6-dev-i386=2.39-0ubuntu8.13
+            gcc-multilib=4:13.2.0-7ubuntu1
             g++-13=13.3.0-6ubuntu2~24.04.2
             gcc-13=13.3.0-6ubuntu2~24.04.2
             cpp-13=13.3.0-6ubuntu2~24.04.2
