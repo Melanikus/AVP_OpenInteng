@@ -32,14 +32,33 @@ namespace host
 	// The speed after one press: faster (]) or slower ([). A speed outside the range (it cannot be: every way in holds it) is brought into it first.
 	inline int CameraSpeed_Pressed(int now, bool faster)
 	{
-		int const held = now < kCameraSpeedLeast ? kCameraSpeedLeast : (now > kCameraSpeedMost ? kCameraSpeedMost : now);
-
-		if (faster)
+		if (now <= kCameraSpeedLeast)
 		{
-			return held > kCameraSpeedMost - kCameraSpeedStepBy ? kCameraSpeedMost : held + kCameraSpeedStepBy;
+			return faster ? kCameraSpeedLeast + kCameraSpeedStepBy : kCameraSpeedLeast;   // at the least, or under it: brought to the least first
 		}
 
-		return held < kCameraSpeedLeast + kCameraSpeedStepBy ? kCameraSpeedLeast : held - kCameraSpeedStepBy;
+		if (now >= kCameraSpeedMost)
+		{
+			return faster ? kCameraSpeedMost : kCameraSpeedMost - kCameraSpeedStepBy;   // at the top, or over it: brought to the top first
+		}
+
+		// here the speed is over the least and under the top
+		if (faster)
+		{
+			if (now > kCameraSpeedMost - kCameraSpeedStepBy)
+			{
+				return kCameraSpeedMost;
+			}
+
+			return now + kCameraSpeedStepBy;
+		}
+
+		if (now < kCameraSpeedLeast + kCameraSpeedStepBy)
+		{
+			return kCameraSpeedLeast;
+		}
+
+		return now - kCameraSpeedStepBy;
 	}
 
 	// One frame's distance in whole millimetres, from the number the frame's time gave: held to 0 .. the most (a number that is not a number at all gives 0)

@@ -23,10 +23,27 @@ namespace host
 	// The script time, in milliseconds, at which picture number `count` is due: count x everyMs, each held to its range first
 	inline long Film_DueAtMs(long count, long everyMs)
 	{
-		long const heldCount = count < 0 ? 0 : (count > kFilmMostFrames ? kFilmMostFrames : count);
-		long const heldMs = everyMs < kFilmLeastMs ? kFilmLeastMs : (everyMs > kFilmMostMs ? kFilmMostMs : everyMs);
+		if (count <= 0)
+		{
+			return 0;   // picture 0, or a count that is no count: due at once
+		}
 
-		return heldCount * heldMs;
+		if (count > kFilmMostFrames)
+		{
+			count = kFilmMostFrames;
+		}
+
+		if (everyMs < kFilmLeastMs)
+		{
+			everyMs = kFilmLeastMs;
+		}
+
+		if (everyMs > kFilmMostMs)
+		{
+			everyMs = kFilmMostMs;
+		}
+
+		return count * everyMs;   // 1 to 4000 times 16 to 5000
 	}
 }
 

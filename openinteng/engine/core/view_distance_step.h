@@ -41,10 +41,20 @@ namespace host
 
 		if (more)
 		{
-			return held > kViewDistanceMostUnits - kViewDistanceStepUnits ? kViewDistanceMostUnits : held + kViewDistanceStepUnits;
+			if (held > kViewDistanceMostUnits - kViewDistanceStepUnits)
+			{
+				return kViewDistanceMostUnits;
+			}
+
+			return held + kViewDistanceStepUnits;
 		}
 
-		return held < kViewDistanceStepUnits ? 0 : held - kViewDistanceStepUnits;
+		if (held < kViewDistanceStepUnits)
+		{
+			return 0;
+		}
+
+		return held - kViewDistanceStepUnits;
 	}
 }
 
