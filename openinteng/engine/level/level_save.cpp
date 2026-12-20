@@ -43,6 +43,30 @@ namespace host
 			return path.size() > 4 && _stricmp(path.c_str() + path.size() - 4, ".rif") == 0;
 		}
 
+		// A path with a ".." part (between two slashes, or at the end) goes up a folder. A save is written where its path says, and a ".." can only have come from a command line, a key script or a file:
+		// the editor's own paths come from the level it opened, and a path typed in a Save window is cleaned of ".." by the picker. A part that only begins with two dots ("..x") is a name.
+		bool HasGoesUpPart(std::string const &path)
+		{
+			for (size_t start = 0; start <= path.size();)
+			{
+				size_t end = path.find_first_of("\\/", start);
+
+				if (end == std::string::npos)
+				{
+					end = path.size();
+				}
+
+				if (end - start == 2 && path[start] == '.' && path[start + 1] == '.')
+				{
+					return true;
+				}
+
+				start = end + 1;
+			}
+
+			return false;
+		}
+
 		std::string Reason(char const *what, std::string const &path)
 		{
 			DWORD const code = GetLastError();
@@ -56,6 +80,12 @@ namespace host
 			if (!open || !open->Level() || target.empty() || !EndsWithRif(target) || target.size() + 16 >= MAX_PATH)
 			{
 				*why = "no level, or the file to save over is not a .rif: " + target;
+				return LevelSaveOver::BadTarget;
+			}
+
+			if (HasGoesUpPart(target))
+			{
+				*why = "the path to save to has a \"..\" part (it goes up a folder), which is never written to: " + target;
 				return LevelSaveOver::BadTarget;
 			}
 

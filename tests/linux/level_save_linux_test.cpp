@@ -464,10 +464,15 @@ int main()
 
 		Check(Listing(c.folder + "/sub").empty(), "a path with ..: nothing is made in the folder it passed through");
 
-		if (up == host::LevelSaveOver::Saved)
-		{
-			Found("a level saved to a path with \"..\" is written where the path points (the folder above): Save asks only that the name ends .rif; the editor's own paths for a save come from the level it opened");
-		}
+		// A ".." PART IS REFUSED: the editor's own paths for a save come from the level it opened, and a path typed in a Save window is made whole and cleaned of ".." by the picker, so a ".." that
+		// reaches Save came from a command line, a key script or a file, and is written where it points (the folder above) only by a program that was handed it
+		Check(up == host::LevelSaveOver::BadTarget, "a path with ..: refused (" + why + ")");
+		Check(why.find("..") != std::string::npos, "a path with ..: the words say it has a .. part");
+		Check(Absent(c.folder + "/Up.rif"), "a path with ..: nothing is written in the folder above");
+
+		host::LevelSaveOver const dots = sitting.Save(&open, (c.folder + "/sub/..x/Fine.rif").c_str(), &backup, &why);
+
+		Check(dots != host::LevelSaveOver::BadTarget || why.find("..") == std::string::npos, "a part that only begins with two dots (..x) is not a .. part");
 	}
 
 	// ---- THE PROGRAM ENDED, again and again, while it saves: the level is the old one or the new one, never half, and opens
