@@ -14,8 +14,9 @@
 #     what had been scanned. (Added 2026-11-22 by Melanikus (Frost), Bishop's order.)
 #     The AvPx pin job also runs the test of the release's gate on the pin's library scan (tools/sca-gate-test.ps1). (Added 2026-11-22
 #     by Melanikus (Vasquez), Bishop 2's order.)
-#   - The release's list: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
-#     job (tools/release-required-checks-test.js). A check not in the list is never looked at, so a new job must be added to both. (Added 2026-12-20.)
+#   - The release's own tools: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
+#     job (tools/release-required-checks-test.js; a check not in the list is never looked at, so a new job must be added to both); and the Linux package's packer and checker
+#     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh). (Added 2026-12-20.)
 # A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
 # and what to do if its tool is gone.
 # The build, tests, take-out rows, Snyk, same-flags and coding-standard gates come with the editor's first code (the phase 2 plan, F1-F2).
@@ -283,11 +284,11 @@ jobs:
           node tools/check-msvc-pin.js
           node tools/check-msvc-pin-test.js
 
-  release-checks:
-    name: The release asks for every check a pull request runs
+  release-tools:
+    name: The release's own tools pass their tests
     runs-on: ubuntu-24.04   # pinned, as above
     steps:
-      - name: Check out the repository (the submodule isn't needed; the check reads the workflows)
+      - name: Check out the repository (the submodule isn't needed; the tests read the workflows and the tools)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -295,3 +296,12 @@ jobs:
       # The runner's own Node.js: the test uses only its built-in fs and path, and installs nothing
       - name: Every job of build.yml and checks.yml is in the release's list of required checks, and every name in the list is a job
         run: node tools/release-required-checks-test.js
+
+      # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
+      # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it
+      # makes and before it opens a package. They use the runner's own bash, tar and gzip.
+      - name: The packer makes the same bytes for the same files and refuses what it must
+        run: bash tools/pack-linux-package-test.sh
+
+      - name: The checker refuses every archive that is not a plain package, and opens only the rest
+        run: bash tools/check-tar-package-test.sh

@@ -73,7 +73,7 @@ jobs:
           if ($tip -cne $env:GITHUB_SHA) { throw "main has moved on to $tip, so this commit is no longer its tip" }
 
           # Every check a pull request into main runs has to have passed on this very commit, by name, each once at least, and none failed.
-          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', 'The release asks for every check a pull request runs'
+          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests"
           $runs = gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the checks of this commit' }
           $runs = @($runs | Where-Object { $_ })
@@ -570,6 +570,13 @@ jobs:
           test -f build/third_party/install/lib/libopenal.so.1
 
       # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
+      # The packer and the checker have tests of their own: they run here first, so that a refusal loosened by an edit stops the run before a package is made
+      - name: The packer and the checker refuse what they must
+        run: |
+          set -euo pipefail
+          bash tools/pack-linux-package-test.sh
+          bash tools/check-tar-package-test.sh
+
       - name: Make the package
         env:
           VERSION: ${{ inputs.version }}
@@ -897,6 +904,12 @@ jobs:
       - name: Check the pick of the programs that are sent alone
         shell: pwsh
         run: ./tools/vt-programs-test.ps1
+
+      # The checker that opens the hostile archive (tools/check-tar-package.sh) has a test of its own, a refusal for every way an archive can go wrong: it runs here first, with no key in
+      # reach, so a refusal loosened by an edit stops the run before the archive is opened
+      - name: The checker refuses every archive that is not a plain package
+        shell: bash
+        run: bash tools/check-tar-package-test.sh
 
       # The key reaches only this step, and is taken out of its environment before anything starts. This step starts one program only,
       # the checker, and the key is only ever sent in the x-apikey header to www.virustotal.com. A redirect isn't followed.
