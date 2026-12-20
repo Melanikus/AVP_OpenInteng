@@ -316,6 +316,11 @@ jobs:
       - name: The FFmpeg build script refuses what it must
         run: bash tools/build-ffmpeg-test.sh
 
+      # The Linux package's LGPL duties for FFmpeg (the licence text, the notice of where the exact source and our configure line are, the facts in BUILD.txt): a package with the decoder lacking any of them fails,
+      # one without the decoder is unchanged (tools/ffmpeg-package-duties.sh)
+      - name: The FFmpeg package duties are checked
+        run: bash tools/ffmpeg-package-duties-test.sh
+
       # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
       - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
         run: bash tools/check-shipped-library-test.sh

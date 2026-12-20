@@ -14,7 +14,9 @@
 #   6. configures OUT OF THE SOURCE TREE (the source folder is never written), with the pinned switches, a prefix inside the work folder, and one switch of this script's own: -ffile-prefix-map, so that no folder of
 #      this machine is in the libraries and the same tarball gives the same bytes on any machine;
 #   7. builds (make, make install) with a fixed SOURCE_DATE_EPOCH and the C locale, and refuses unless exactly libavcodec.a, libavformat.a, libavutil.a and libswresample.a, and their headers, are in <work>/inst;
-#   8. writes <work>/inst/SHA256SUMS-libs (the four libraries' hashes: what BUILD.txt and the same-bytes check read).
+#   8. writes <work>/inst/SHA256SUMS-libs (the four libraries' hashes: what BUILD.txt and the same-bytes check read), copies the LGPL 2.1 text the tarball carries (COPYING.LGPLv2.1: refuses when it has none) to
+#      <work>/inst/COPYING.LGPLv2.1, and writes <work>/inst/FFMPEG-FACTS.txt (version, address, size and SHA-256 of the tarball, the SHA-256 of the switches file, the SHA-256 of SHA256SUMS-libs): what the Linux package
+#      says where FFmpeg's exact source and our configure line are (tools/ffmpeg-package-duties.sh reads these three files and nothing else of the build).
 # --twice builds a second time in a second folder from the same verified tarball and refuses unless the four libraries are the same bytes: a build that cannot be repeated cannot be audited.
 # THE TESTS: tools/build-ffmpeg-test.sh runs every refusal above with a stand-in tarball (a configure that only writes down what it was given), never FFmpeg's own configure and never the network.
 # FFMPEG_PIN_FILE and FFMPEG_SWITCHES_FILE name other files in place of the two above: for that test only; no workflow sets them.
@@ -121,6 +123,17 @@ build_into() {
 	[ "$libs" = "libavcodec.a libavformat.a libavutil.a libswresample.a " ] || refuse "the build made these libraries: '$libs', and it should make libavcodec.a libavformat.a libavutil.a libswresample.a"
 	[ -f "$dir/inst/include/libavutil/avutil.h" ] || refuse "the build has no libavutil/avutil.h in its include folder"
 	( cd "$dir/inst/lib" && sha256sum libavcodec.a libavformat.a libavutil.a libswresample.a > "$dir/inst/SHA256SUMS-libs" )
+	# the licence the tarball carries, and the facts the package says (LGPL: where the exact source and the configure line are)
+	[ -f "$src/COPYING.LGPLv2.1" ] && [ ! -L "$src/COPYING.LGPLv2.1" ] || refuse "the tarball has no COPYING.LGPLv2.1 (the licence text the package must carry)"
+	cp -- "$src/COPYING.LGPLv2.1" "$dir/inst/COPYING.LGPLv2.1"
+	{
+		echo "version $version"
+		echo "url $url"
+		echo "tarball-size $size"
+		echo "tarball-sha256 $sha"
+		echo "switches-sha256 $(sha256sum < "$switchesFile" | cut -d' ' -f1)"
+		echo "libs-sha256 $(sha256sum < "$dir/inst/SHA256SUMS-libs" | cut -d' ' -f1)"
+	} > "$dir/inst/FFMPEG-FACTS.txt"
 	echo "built in $dir/inst:"; sed 's/^/  /' "$dir/inst/SHA256SUMS-libs"
 }
 
@@ -134,4 +147,4 @@ else
 	build_into "$work/one"
 	ln -s one "$work/result"
 fi
-echo "FFmpeg is in $work/result/inst (lib, include): pass it to the editor's CMake as -DOI_FFMPEG_ROOT=$work/result/inst"
+echo "FFmpeg is in $work/result/inst (lib, include): pass it to the editor's CMake as -DOI_FFMPEG_INSTALL=$work/result/inst"

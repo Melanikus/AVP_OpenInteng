@@ -47,6 +47,7 @@ MK
 CFG
 	chmod +x "$into/$top/configure"
 	echo "source of the stand-in" > "$into/$top/README"
+	printf 'GNU LESSER GENERAL PUBLIC LICENSE\n                       Version 2.1, February 1999\n(stand-in text)\n' > "$into/$top/COPYING.LGPLv2.1"
 }
 sha_of() { sha256sum < "$1" | cut -d' ' -f1; }
 mk_pin() {      # <tarball>
@@ -82,6 +83,14 @@ if [ -f "$t/w1/one/build/configure.args" ]; then
 	[ ! -e "$t/w1/source/ffmpeg-9.1/configure.args" ] && [ ! -e "$t/w1/source/ffmpeg-9.1/Makefile" ] && ok "the source folder was not written" || bad "the source folder was written"
 else bad "no configure.args after the good build"; fi
 [ -f "$t/w1/result/inst/SHA256SUMS-libs" ] && [ "$(wc -l < "$t/w1/result/inst/SHA256SUMS-libs")" -eq 4 ] && ok "SHA256SUMS-libs lists four libraries" || bad "SHA256SUMS-libs missing or not four lines"
+# the licence and the facts the package's duties read
+[ "$(cat "$t/w1/result/inst/COPYING.LGPLv2.1")" = "$(cat "$t/good-src/ffmpeg-9.1/COPYING.LGPLv2.1")" ] && ok "the tarball's LGPL text was copied to inst/COPYING.LGPLv2.1" || bad "inst/COPYING.LGPLv2.1 is missing or changed"
+facts=$t/w1/result/inst/FFMPEG-FACTS.txt
+if [ -f "$facts" ]; then
+	grep -qx "version 9.1" "$facts" && grep -qx "url https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz" "$facts" && grep -qx "tarball-size $(stat -c %s "$t/good.tar.xz")" "$facts" && grep -qx "tarball-sha256 $(sha_of "$t/good.tar.xz")" "$facts" && ok "FFMPEG-FACTS.txt has the version, address, size and SHA-256 of the pinned tarball" || bad "FFMPEG-FACTS.txt lacks the pinned tarball's facts: $(cat "$facts")"
+	grep -qx "switches-sha256 $(sha_of "$t/switches.txt")" "$facts" && ok "FFMPEG-FACTS.txt has the switches file's SHA-256" || bad "FFMPEG-FACTS.txt has no right switches-sha256"
+	grep -qx "libs-sha256 $(sha_of "$t/w1/result/inst/SHA256SUMS-libs")" "$facts" && ok "FFMPEG-FACTS.txt has the libraries' list SHA-256" || bad "FFMPEG-FACTS.txt has no right libs-sha256"
+else bad "no FFMPEG-FACTS.txt after the good build"; fi
 
 # 2. a changed byte is refused BEFORE unpacking (the work folder holds the tarball and nothing else)
 cp "$t/good.tar.xz" "$t/flip.tar.xz"; printf '\x00' | dd of="$t/flip.tar.xz" bs=1 seek=100 conv=notrunc 2>/dev/null
@@ -115,6 +124,10 @@ hostile symlink "not a file or a folder (l)" bash -c 'ln -s /etc/passwd ffmpeg-9
 hostile hardlink "not a file or a folder (h)" bash -c 'ln ffmpeg-9.1/README ffmpeg-9.1/README2 && tar -cJf ../h.tar.xz ffmpeg-9.1'
 hostile oddname "outside A-Z" bash -c 'echo x > "ffmpeg-9.1/we ird;name" && tar -cJf ../h.tar.xz ffmpeg-9.1'
 hostile nocfg "no ffmpeg-9.1/configure" bash -c 'rm ffmpeg-9.1/configure && tar -cJf ../h.tar.xz ffmpeg-9.1'
+# a tarball with no LGPL text: the build is refused (the package could not carry the licence)
+d="$t/h-nolicence"; mkdir -p "$d/src"; mk_source ffmpeg-9.1 "$d/src"; rm "$d/src/ffmpeg-9.1/COPYING.LGPLv2.1"; ( cd "$d/src" && tar -cJf ../h.tar.xz ffmpeg-9.1 ); mk_pin "$d/h.tar.xz"
+run "a tarball with no COPYING.LGPLv2.1 refused" refuse "no COPYING.LGPLv2.1" --tarball "$d/h.tar.xz" "$d/w"
+mk_pin "$t/good.tar.xz"
 # not an xz file at all, hash matching
 echo "plain text, not xz" > "$t/plain.tar.xz"; mk_pin "$t/plain.tar.xz"
 run "not an xz file refused" refuse "not a good xz" --tarball "$t/plain.tar.xz" "$t/w5"

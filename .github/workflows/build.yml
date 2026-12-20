@@ -265,7 +265,8 @@ jobs:
           curl --version | head -n 1
           bash tools/build-ffmpeg.sh "$RUNNER_TEMP/ffmpeg"
           cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
-          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_ROOT=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
+          echo "OI_FFMPEG_INSTALL=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
+          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_INSTALL=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
 
       - name: Configure (64-bit)
         run: |
