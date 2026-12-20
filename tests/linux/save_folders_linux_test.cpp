@@ -17,6 +17,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -75,7 +76,7 @@ static int OpenDescriptors()
 	return count - 1;
 }
 
-static bool Make(std::string const &name, std::string const &text, mode_t mode = 0644)
+static bool SaveTest_Make(std::string const &name, std::string const &text, mode_t mode = 0644)
 {
 	int const file = open(name.c_str(), O_WRONLY | O_CREAT | O_TRUNC, mode);
 
@@ -292,7 +293,7 @@ int main()
 		mkdir(real.c_str(), 0755);
 		symlink("real", link.c_str());
 		symlink("nowhere", dangling.c_str());
-		Make(file, "a file");
+		SaveTest_Make(file, "a file");
 
 		Check(Why(c.folder + "/missing") == kSaveFolderGivenNotThere, "a folder that is not there: refused (there's no folder there)");
 		Check(Why(file) == kSaveFolderGivenAFile, "a file: refused (that's a file, not a folder)");
@@ -367,7 +368,7 @@ int main()
 
 		Check(MadeAndUsable(fresh) && IsFolder(fresh), "a new folder: made, and usable");
 		Check(MadeAndUsable(fresh), "the same folder again: usable (already there)");
-		Make(file, "x");
+		SaveTest_Make(file, "x");
 		symlink("frames", link.c_str());
 		Check(!MadeAndUsable(file) && Holds(file, "x"), "a file where the folder goes: not usable, and the file is as it was");
 		Check(!MadeAndUsable(link) && IsLink(link), "a link where the folder goes: not usable, and still a link");
@@ -421,7 +422,7 @@ int main()
 		std::string const name = c.folder + "/frames.tsv", victim = c.folder + "/victim.txt", dangling = c.folder + "/dangling.tsv";
 		std::string reason;
 
-		Make(victim, "the victim");
+		SaveTest_Make(victim, "the victim");
 		symlink("victim.txt", name.c_str());
 		symlink("target-that-is-not-there", dangling.c_str());
 		Check(PlainWrite_FOpen(name, "wb", &reason) == nullptr, "a link: refused (" + reason + ")");
@@ -434,7 +435,7 @@ int main()
 		std::string const name = c.folder + "/shot.png", other = c.folder + "/other.png";
 		std::string reason;
 
-		Make(name, "the picture");
+		SaveTest_Make(name, "the picture");
 		link(name.c_str(), other.c_str());
 		Check(PlainWrite_FOpen(name, "wb", &reason) == nullptr, "a second name: refused (" + reason + ")");
 		Check(Holds(name, "the picture") && Holds(other, "the picture"), "a second name: both names hold what they held");
@@ -465,7 +466,7 @@ int main()
 		std::string const name = c.folder + "/frames.tsv";
 		std::string reason;
 
-		Make(name, "kept", 0444);
+		SaveTest_Make(name, "kept", 0444);
 		Check(PlainWrite_FOpen(name, "wb", &reason) == nullptr && Holds(name, "kept"), "read-only: refused, the file as it was");
 	}
 	if (!superuser)
@@ -567,10 +568,10 @@ int main()
 		std::string const from = c.folder + "/from.rif", to = c.folder + "/to.rif", victim = c.folder + "/victim.txt", linked = c.folder + "/linked.rif";
 		std::string reason;
 
-		Make(from, std::string(200000, 'L'));
+		SaveTest_Make(from, std::string(200000, 'L'));
 		Check(PlainWrite_CopyFile(from, to, true, &reason) && Holds(to, std::string(200000, 'L')), "a copy of a new name: made, byte for byte");
 		Check(!PlainWrite_CopyFile(from, to, true, &reason) && Holds(to, std::string(200000, 'L')), "a copy over a name that is there, only-new: refused, the file as it was");
-		Make(victim, "the victim");
+		SaveTest_Make(victim, "the victim");
 		symlink("victim.txt", linked.c_str());
 		Check(!PlainWrite_CopyFile(from, linked, false, &reason) && Holds(victim, "the victim"), "a copy onto a link: refused, the file it points at as it was");
 		Check(!PlainWrite_CopyFile(c.folder + "/not-there.rif", c.folder + "/x.rif", true, &reason) && Absent(c.folder + "/x.rif"), "a file to copy that is not there: refused, nothing is made");
@@ -579,12 +580,13 @@ int main()
 		Case c("a program killed while it writes a picture");
 		std::string const name = c.folder + "/shot.png";
 
-		Make(name, std::string(50000, 'o'));
+		SaveTest_Make(name, std::string(50000, 'o'));
 
 		pid_t const child = fork();
 
 		if (child == 0)
 		{
+			prctl(PR_SET_PDEATHSIG, SIGKILL);
 			std::string reason;
 
 			for (int i = 0; i < 100000; i++)

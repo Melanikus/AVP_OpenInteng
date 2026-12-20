@@ -13,6 +13,7 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
+#include <sys/prctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
@@ -103,7 +104,7 @@ static int OpenDescriptors()
 	return count - 1;
 }
 
-static bool Copy(std::string const &from, std::string const &to)
+static bool SaveTest_Copy(std::string const &from, std::string const &to)
 {
 	FILE *in = fopen(from.c_str(), "rb");
 	FILE *out = fopen(to.c_str(), "wb");
@@ -124,7 +125,7 @@ static bool Copy(std::string const &from, std::string const &to)
 	return out && fclose(out) == 0 && good;
 }
 
-static std::vector<char> Bytes(std::string const &path)
+static std::vector<char> SaveTest_Bytes(std::string const &path)
 {
 	std::vector<char> out;
 	FILE *in = fopen(path.c_str(), "rb");
@@ -263,6 +264,67 @@ static bool CutLinks(OpenLevelFile *open, size_t keep, int32_t garage = 54)
 	return host::SetModuleLinks(open, id, kept.data(), kept.size()) == host::ObjectEditResult::Done;
 }
 
+// THE LEVEL NAMED ON THE COMMAND LINE IS INPUT TOO (Tao 3): it is used only when it is a plain file (not a link, not a pipe, not a folder), named like a level (.rif), with no ".." part and no control
+// letter in its path, and not longer than a path may be. Nothing is opened to find out but the file's own attributes (lstat). Empty: fine; else the reason.
+static std::string WhyNotAStockLevel(char const *path)
+{
+	if (!path || !path[0])
+	{
+		return "no path was given";
+	}
+
+	size_t const length = strnlen(path, 4096);
+
+	if (length >= 4096)
+	{
+		return "the path is too long";
+	}
+
+	std::string const text(path, length);
+
+	for (char letter : text)
+	{
+		if ((unsigned char)letter < 0x20 || letter == 0x7F)
+		{
+			return "the path holds a control letter";
+		}
+	}
+
+	size_t at = 0;
+
+	while (at <= text.size())
+	{
+		size_t const slash = text.find('/', at);
+		std::string const part = text.substr(at, (slash == std::string::npos ? text.size() : slash) - at);
+
+		if (part == "..")
+		{
+			return "the path has a \"..\" part";
+		}
+
+		if (slash == std::string::npos)
+		{
+			break;
+		}
+
+		at = slash + 1;
+	}
+
+	if (text.size() < 5 || strcasecmp(text.c_str() + text.size() - 4, ".rif") != 0)
+	{
+		return "the path does not end in .rif";
+	}
+
+	struct stat seen;
+
+	if (lstat(text.c_str(), &seen) != 0 || !S_ISREG(seen.st_mode))
+	{
+		return "the path is not a plain file";
+	}
+
+	return std::string();
+}
+
 static std::string root, stock;
 static int caseNumber = 0;
 
@@ -308,10 +370,18 @@ int main(int argc, char **argv)
 	}
 
 	root = std::string(here) + "/" + folderMade;
+	std::string const whyNot = WhyNotAStockLevel(argv[1]);
+
+	if (!whyNot.empty())
+	{
+		printf("  FAILED the stock level can't be used: %s\n", whyNot.c_str());
+		return 1;
+	}
+
 	stock = argv[1];
 
 	bool const superuser = geteuid() == 0;
-	std::vector<char> const asOpened = Bytes(stock);
+	std::vector<char> const asOpened = SaveTest_Bytes(stock);
 
 	Check(!asOpened.empty(), "the stock level is there: " + std::to_string(asOpened.size()) + " bytes");
 
@@ -322,10 +392,10 @@ int main(int argc, char **argv)
 		host::LevelSaveSitting sitting;
 		OpenLevelFile open;
 
-		Check(Copy(stock, c.target) && open.Open(c.target.c_str()) == LevelOpenResult::Opened, "a copy of the stock level opens");
+		Check(SaveTest_Copy(stock, c.target) && open.Open(c.target.c_str()) == LevelOpenResult::Opened, "a copy of the stock level opens");
 		Check(CutLinks(&open, 6) && sitting.Save(&open, c.target.c_str(), &backup, &why) == host::LevelSaveOver::Saved, "saved: " + why);
 		Check(Listing(c.folder) == "Saved-over.rif Saved-over.rif.bak", "only the level and its .bak are in the folder (" + Listing(c.folder) + ")");
-		Check(Bytes(c.target + ".bak") == asOpened, "the .bak is the file as it was, byte for byte");
+		Check(SaveTest_Bytes(c.target + ".bak") == asOpened, "the .bak is the file as it was, byte for byte");
 	}
 
 	// ---- the file saved over is not a plain file
@@ -336,7 +406,7 @@ int main(int argc, char **argv)
 		OpenLevelFile open;
 		std::string const real = c.folder + "/Real.rif";
 
-		Copy(stock, real);
+		SaveTest_Copy(stock, real);
 		open.Open(real.c_str());
 		mkdir(c.target.c_str(), 0755);
 		CutLinks(&open, 6);
@@ -353,7 +423,7 @@ int main(int argc, char **argv)
 		std::string const real = c.folder + "/Real.rif";
 		struct stat seen;
 
-		Copy(stock, real);
+		SaveTest_Copy(stock, real);
 		mkfifo(c.target.c_str(), 0644);
 
 		pid_t const child = fork();
@@ -401,14 +471,14 @@ int main(int argc, char **argv)
 		host::LevelSaveSitting sitting;
 		OpenLevelFile open;
 
-		Copy(stock, c.target);
+		SaveTest_Copy(stock, c.target);
 		open.Open(c.target.c_str());
 		CutLinks(&open, 6);
 		chmod(c.folder.c_str(), 0555);
 		host::LevelSaveOver const result = sitting.Save(&open, c.target.c_str(), &backup, &why);
 
 		chmod(c.folder.c_str(), 0755);
-		Check(result != host::LevelSaveOver::Saved && Bytes(c.target) == asOpened && Listing(c.folder) == "Saved-over.rif", "a folder that can't be written: not saved, the level as it was, nothing left (" + why + ")");
+		Check(result != host::LevelSaveOver::Saved && SaveTest_Bytes(c.target) == asOpened && Listing(c.folder) == "Saved-over.rif", "a folder that can't be written: not saved, the level as it was, nothing left (" + why + ")");
 	}
 	{
 		Case c("the disk is full (a limit on a file's size)");
@@ -417,7 +487,7 @@ int main(int argc, char **argv)
 		OpenLevelFile open;
 		struct rlimit before, limit;
 
-		Copy(stock, c.target);
+		SaveTest_Copy(stock, c.target);
 		open.Open(c.target.c_str());
 		CutLinks(&open, 6);
 		getrlimit(RLIMIT_FSIZE, &before);
@@ -428,7 +498,7 @@ int main(int argc, char **argv)
 
 		setrlimit(RLIMIT_FSIZE, &before);
 		Check(result != host::LevelSaveOver::Saved, "a full disk: not saved, and the words say so (" + why + ")");
-		Check(Bytes(c.target) == asOpened, "a full disk: the level is as it was, byte for byte");
+		Check(SaveTest_Bytes(c.target) == asOpened, "a full disk: the level is as it was, byte for byte");
 		Check(Listing(c.folder) == "Saved-over.rif", "a full disk: the half-written new file is not left (" + Listing(c.folder) + ")");
 
 		// and the next save, with room, is made
@@ -443,7 +513,7 @@ int main(int argc, char **argv)
 		OpenLevelFile open;
 		std::string const real = c.folder + "/Real.rif";
 
-		Copy(stock, real);
+		SaveTest_Copy(stock, real);
 		open.Open(real.c_str());
 		CutLinks(&open, 6);
 
@@ -467,7 +537,7 @@ int main(int argc, char **argv)
 		Case c("the program is killed again and again while it saves");
 		int whole = 0, bad = 0, leftover = 0;
 
-		Copy(stock, c.target);
+		SaveTest_Copy(stock, c.target);
 		srand(2468);
 
 		for (int round = 0; round < 40; round++)
@@ -476,6 +546,7 @@ int main(int argc, char **argv)
 
 			if (child == 0)
 			{
+				prctl(PR_SET_PDEATHSIG, SIGKILL);   // the child saves in a loop: it must not outlive a test that was stopped
 				std::string why, backup;
 				OpenLevelFile open;
 				host::LevelSaveSitting sitting;
