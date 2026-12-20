@@ -69,6 +69,11 @@ static int Recurse(int depth)
 
 static int markerFd = -1;
 
+static void EarlierHandlerThatCrashes(int, siginfo_t *, void *)
+{
+	*nothing = 1;   // a second crash, inside the call our handler makes to the one that was set before it
+}
+
 static void EarlierHandler(int, siginfo_t *, void *)
 {
 	if (markerFd >= 0)
@@ -86,6 +91,17 @@ static int Child(std::string const &which, char const *logPath)
 	alarm(20);   // a child that hangs is ended by SIGALRM, never left behind
 
 	bool const handlerOn = which.compare(0, 6, "plain-") != 0;
+
+	if (which == "chaincrash")
+	{
+		struct sigaction earlier;
+
+		memset(&earlier, 0, sizeof(earlier));
+		earlier.sa_sigaction = EarlierHandlerThatCrashes;
+		earlier.sa_flags = SA_SIGINFO;
+		sigemptyset(&earlier.sa_mask);
+		sigaction(SIGSEGV, &earlier, nullptr);
+	}
 
 	if (which == "chain")
 	{
@@ -117,7 +133,7 @@ static int Child(std::string const &which, char const *logPath)
 		what = what.substr(6);
 	}
 
-	if (what == "null" || what == "chain" || what == "link" || what == "pipe" || what == "folder")
+	if (what == "null" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder")
 	{
 		*nothing = 1;
 	}
@@ -128,6 +144,13 @@ static int Child(std::string const &which, char const *logPath)
 	else if (what == "abort")
 	{
 		abort();
+	}
+	else if (what == "doublefree")
+	{
+		void *volatile block = malloc(48);
+
+		free(block);
+		free(block);   // glibc finds it and aborts while it holds its own memory lock
 	}
 	else if (what == "overflow")
 	{
@@ -343,6 +366,9 @@ int main(int argc, char **argv)
 	OneCrash(self, folder, "abort", SIGABRT, "SIGABRT");
 	OneCrash(self, folder, "overflow", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "thread", SIGSEGV, "SIGSEGV");
+#ifndef __SANITIZE_ADDRESS__   // under ASan a double free is ASan's own report and exit, not glibc's abort: this case is for the plain build
+	OneCrash(self, folder, "doublefree", SIGABRT, "SIGABRT");   // a crash inside malloc's own machinery: the handler asks for no memory
+#endif
 
 	puts("The positive control (no handler set: no crash line):");
 	{
@@ -420,6 +446,25 @@ int main(int argc, char **argv)
 		Check(ended == -77, "the earlier handler ran (its exit code 77): " + std::to_string(ended));
 		Check(ReadWhole(log + ".marker") == "earlier handler ran\n", "it left its mark");
 		Check(ReadWhole(log).find("crash: code SIGSEGV") != std::string::npos, "and our lines were written before it ran");
+	}
+
+	puts("A crash inside the handler (the earlier handler that ours calls crashes):");
+	{
+		std::string const log = folder + "/avp_log_chaincrash.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "chaincrash", log);
+		std::string const text = ReadWhole(log);
+		size_t firstAt = text.find("crash: code ");
+
+		Check(ended == SIGSEGV, "the child ends at once by the signal, no loop, no hang: " + std::to_string(ended));
+		Check(firstAt != std::string::npos && text.find("crash: code ", firstAt + 1) == std::string::npos, "and the record is there once");
 	}
 
 	std::string const clean = std::string("rm -rf ") + folder;
