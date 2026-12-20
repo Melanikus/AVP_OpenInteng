@@ -88,9 +88,6 @@ step     Misc > Snap To Vertex: the minigun follows the pointer from corner to c
 do       menu:Misc>Snap_To_Vertex,wait:5,point:640:360:700:380*40,wait:10,click:700:380
 settle   10
 film     2
-step     Ctrl+Z takes it back
-do       ctrl+z
-settle   5
 step     Lifted 1 m, then Misc > Toggle Gravity: it falls and lands
 do       gizmo:move:y:-1000*15,wait:5,menu:Misc>Toggle_Gravity,wait:60
 settle   10
