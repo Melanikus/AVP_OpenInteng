@@ -25,6 +25,7 @@
 
 #include "png_film_maker.h"
 #include "video_decode.h"
+#include "video_drop.h"
 #include "video_import.h"
 
 using namespace host;
@@ -225,6 +226,13 @@ int main()
 
 		VideoTestWriteFile("clip.mp4", VideoTestFilm({ VideoTestSolidPng(16, 12, 1, 2, 3) }, 15, 0, 0));
 		VideoTestCheck(VideoImport_ReadFile(VideoTestWide(videoTestFolder + "/clip.mp4"), &bytes, &why) == VideoImportResult::NotAVideoName && why.find(".pngfilm") != std::string::npos, "a .mp4 is refused by name, and the words name what is taken: " + why);
+
+		// the same file dropped on Video mode: the same words after its own front (video_import.h: one place makes them)
+		std::wstring dropped;
+		std::string dropWhy;
+		bool const dropRefused = !VideoDrop_Check({ VideoTestWide(videoTestFolder + "/clip.mp4") }, 1, &dropped, &dropWhy);
+
+		VideoTestCheck(dropRefused && dropWhy.compare(0, 11, "Not taken: ") == 0 && why.compare(0, 14, "Import video: ") == 0 && dropWhy.substr(11) == why.substr(14), "a drop of it says the same words as Import: " + dropWhy);
 	}
 
 	puts("The hostile films, each refused in words and never a crash:");

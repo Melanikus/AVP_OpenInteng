@@ -31,14 +31,6 @@ namespace
 		return text.size() >= length && _wcsnicmp(text.c_str(), start, length) == 0;
 	}
 
-	// The file's own name, after the last slash
-	std::wstring NameOf(std::wstring const &path)
-	{
-		size_t const slash = path.find_last_of(L"\\/");
-
-		return slash == std::wstring::npos ? path : path.substr(slash + 1);
-	}
-
 	// Whether drive `letter` stands for this computer's own storage: its name in this computer's table (QueryDosDevice, which asks no other computer) is no share,
 	// a SUBST of another letter's folder is followed to that letter, and only then is the drive's kind asked (GetDriveType). *why says which part refused
 	bool DriveIsLocal(wchar_t letter, std::string *why)
@@ -303,7 +295,7 @@ bool host::VideoDrop_Check(std::vector<std::wstring> const &paths, size_t listed
 	// the ONE list of endings (video_import.h, the owner's ruling 11-22: Media Foundation's common containers)
 	if (!VideoImport_ContentType(full))
 	{
-		*why = "Not taken: " + VideoDrop_Words(NameOf(full)) + " is not a video the editor takes (" + VideoImport_EndingsWords() + ")";
+		*why = "Not taken: " + VideoImport_NameRefusedWords(full);   // the same words Import video gives for the same file (video_import.h)
 		return false;
 	}
 

@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "video_decode.h"
+#include "video_drop.h"
 #include "video_import.h"
 
 using namespace host;
@@ -52,6 +53,23 @@ int main()
 		NoneCheck(result == VideoImportResult::NotAVideoName && bytes.empty(), std::string(name) + ": refused by name, nothing read");
 		NoneCheck(why == "Import video: a video can't be read on Linux yet", std::string(name) + ": the words are the sentence of its own: " + why);
 		NoneCheck(why.find("ends in one of") == std::string::npos, std::string(name) + ": no list of endings in the words");
+	}
+
+	puts("A file dropped on Video mode gets the same sentence as Import video, behind its own front:");
+
+	for (char const *name : { "/tmp/film.mp4", "/tmp/film.AVI", "/tmp/film" })
+	{
+		std::vector<uint8_t> bytes;
+		std::string importWhy, dropWhy;
+		std::wstring taken;
+
+		VideoImport_ReadFile(NoneWide(name), &bytes, &importWhy);
+
+		bool const refused = !VideoDrop_Check({ NoneWide(name) }, 1, &taken, &dropWhy);
+
+		NoneCheck(refused && dropWhy.compare(0, 11, "Not taken: ") == 0 && importWhy.compare(0, 14, "Import video: ") == 0, std::string(name) + ": the drop is refused, behind \"Not taken: \" (\"" + dropWhy + "\")");
+		NoneCheck(refused && dropWhy.substr(11) == importWhy.substr(14), std::string(name) + ": the same words after the front as Import's: \"" + importWhy.substr(14) + "\"");
+		NoneCheck(dropWhy == "Not taken: a video can't be read on Linux yet", std::string(name) + ": the drop says that a video can't be read on Linux yet");
 	}
 
 	NoneCheck(std::string(VideoImport_Words(VideoImportResult::NotAVideoName)).find("one of") == std::string::npos, std::string("the result's own words hold no list: ") + VideoImport_Words(VideoImportResult::NotAVideoName));

@@ -26,10 +26,6 @@ namespace
 
 	char const kNoDecoder[] = "video import isn't on Linux yet";
 
-	// With NO decoder built the list of endings is empty, and a sentence that says "a video's name ends in one of <the list>" would have nothing to list. This is the sentence then: one plain
-	// refusal of its own (a video can't be read at all on this build), with no list in it
-	char const kNoDecoderSentence[] = "Import video: a video can't be read on Linux yet";
-
 	bool NoEndingTaken()
 	{
 		char const *const endings = VideoDecode_EndingsWords();
@@ -131,6 +127,12 @@ char const *host::VideoImport_Words(VideoImportResult result)
 	return "unknown";
 }
 
+// With NO decoder built the list of endings is empty, and a sentence that lists them would have nothing to list: VideoImport_NameRefusedWords says one plain sentence then
+bool host::VideoImport_TakesAnyEnding()
+{
+	return !NoEndingTaken();
+}
+
 // The endings the decoder built in takes; with none built, the old words ("video import isn't on Linux yet"), which the drop says after "Not taken: <name> is not a video the editor takes ("
 char const *host::VideoImport_EndingsWords()
 {
@@ -162,7 +164,7 @@ host::VideoImportResult host::VideoImport_ReadFile(std::wstring const &path, std
 
 	if (!VideoImport_ContentType(path))
 	{
-		return Refuse(VideoImportResult::NotAVideoName, NoEndingTaken() ? std::string(kNoDecoderSentence) : std::string("Import video: a video's name ends in one of ") + VideoImport_EndingsWords(), why);
+		return Refuse(VideoImportResult::NotAVideoName, "Import video: " + VideoImport_NameRefusedWords(path), why);   // the sentence a drop gives too (video_import.h)
 	}
 
 	return VideoImport_ReadPlainFile(path, bytes, why, mostBytes, "Import video", "the video");
