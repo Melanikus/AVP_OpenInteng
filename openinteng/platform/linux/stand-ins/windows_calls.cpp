@@ -811,7 +811,8 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 			break;
 		}
 
-		ssize_t const put = write(made, out.data() + done, left);
+		// the byte at place "done" (under the text's length here: the loop asks) and the "left" bytes from it
+		ssize_t const put = write(made, &out[done], left);
 
 		if (put <= 0 || (size_t)put > left || !SizeAdd(done, (size_t)put, &done))
 		{
@@ -1128,7 +1129,8 @@ static BOOL CopyTheFile(const std::string &fromName, const std::string &toName, 
 				break;
 			}
 
-			ssize_t const wrote = write(target, chunk + done, left);
+			// the byte at place "done" of the piece (under "have" here: the loop asks, and "have" is not more than the buffer) and the "left" bytes from it
+			ssize_t const wrote = write(target, &chunk[done], left);
 
 			if (wrote <= 0 || (size_t)wrote > left || !SizeAdd(done, (size_t)wrote, &done))
 			{
