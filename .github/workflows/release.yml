@@ -531,6 +531,11 @@ jobs:
             libx11-dev=2:1.8.7-1ubuntu0.1
             libgl-dev=1.7.0-1build1
             libasound2-dev=1.2.11-1ubuntu0.6
+            g++-13=13.3.0-6ubuntu2~24.04.2
+            gcc-13=13.3.0-6ubuntu2~24.04.2
+            cpp-13=13.3.0-6ubuntu2~24.04.2
+            libgcc-13-dev=13.3.0-6ubuntu2~24.04.2
+            libstdc++-13-dev=13.3.0-6ubuntu2~24.04.2
         run: |
           set -euo pipefail
           packages="$PACKAGES"
@@ -549,7 +554,7 @@ jobs:
       - name: Configure
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
             -DCMAKE_SKIP_BUILD_RPATH=ON "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,'\$ORIGIN'"
 
       - name: Build the editor
@@ -574,6 +579,8 @@ jobs:
           # the program's own hardening, read from the file (tools/check-elf-hardening.sh): a position-independent executable, full RELRO, a stack that is not executable, the stack protector,
           # fortified calls. CMakeLists.txt sets the flags that make them; this fails the job when the built program lacks one
           bash tools/check-elf-hardening.sh build/open_inteng
+          # and the program was made by the PINNED compiler: its own .comment section says which one (what is in the file, not what a log says)
+          readelf -p .comment build/open_inteng | grep -qF 'GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0' || { echo "::error::the program was not made by the pinned g++-13 (13.3.0-6ubuntu2~24.04.2)"; exit 1; }
 
       # The packer and the checker have tests of their own: they run here first, so that a refusal loosened by an edit stops the run before a package is made
       - name: The packer and the checker refuse what they must
@@ -628,7 +635,9 @@ jobs:
             # No run number here: it would make two runs of one commit give two different archives (the same files, the same bytes is the packer's promise). The run is named in the release's notes.
             echo "Built from commit $GITHUB_SHA."
             echo
-            echo "The compiler: $(g++ --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
+            echo "The compiler: $(g++-13 --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
+            echo "The compiler's packages, pinned (the same versions every release is built with):"
+            dpkg-query -W -f='  ${binary:Package} ${Version}\n' g++-13 gcc-13 cpp-13 libgcc-13-dev libstdc++-13-dev
             echo "The packages installed to build it, with their versions:"
             sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
             echo
