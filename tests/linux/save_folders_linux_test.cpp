@@ -598,8 +598,8 @@ int main()
 		struct timespec wait = { 0, 7000000 };
 
 		nanosleep(&wait, nullptr);
-		kill(child, SIGKILL);
-		waitpid(child, nullptr, 0);
+		if (child > 0) kill(child, SIGKILL);   // never kill(-1): a failed fork must not end every process of the user
+		if (child > 0) waitpid(child, nullptr, 0);
 
 		struct stat seen;
 		bool const exists = stat(name.c_str(), &seen) == 0;

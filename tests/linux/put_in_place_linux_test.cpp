@@ -490,7 +490,7 @@ int main()
 			_exit(0);   // the program ends here: the new copy is made and flushed, the swap never comes
 		}
 
-		waitpid(child, nullptr, 0);
+		if (child > 0) waitpid(child, nullptr, 0);
 		Check(Holds(target, oldBytes), "ended before the swap: the file is the old one, whole");
 		Check(Holds(target + ".writing", newBytes), "ended before the swap: the new copy is whole beside it");
 		Check(Write(target, newBytes, true) && Holds(target, newBytes) && Listing(c.folder) == "settings.ini", "the next write: made, and it clears the copy the crash left");
@@ -521,8 +521,8 @@ int main()
 			struct timespec wait = { 0, (long)(rand() % 6000000 + 200000) };
 
 			nanosleep(&wait, nullptr);
-			kill(child, SIGKILL);
-			waitpid(child, nullptr, 0);
+			if (child > 0) kill(child, SIGKILL);   // never kill(-1): a failed fork must not end every process of the user
+			if (child > 0) waitpid(child, nullptr, 0);
 
 			std::string text;
 
@@ -651,7 +651,7 @@ int main()
 			_exit(1);
 		}
 
-		waitpid(child, nullptr, 0);
+		if (child > 0) waitpid(child, nullptr, 0);
 
 		// THE LEVEL'S NAME IS NEVER EMPTY: ended between the moves, the level's name holds a whole level (the old one: the new one is still beside it), and the backup's name holds the old one too
 		Check(Holds(target, "old level"), "ended between the moves: the level's name still holds the old level, whole");
@@ -688,8 +688,8 @@ int main()
 			struct timespec wait = { 0, (long)(rand() % 150000) };
 
 			nanosleep(&wait, nullptr);
-			kill(child, SIGKILL);
-			waitpid(child, nullptr, 0);
+			if (child > 0) kill(child, SIGKILL);   // never kill(-1): a failed fork must not end every process of the user
+			if (child > 0) waitpid(child, nullptr, 0);
 
 			std::string text;
 

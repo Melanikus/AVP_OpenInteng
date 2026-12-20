@@ -26,7 +26,9 @@
 #include <vector>
 
 #include <windows.h>
+#if !defined(OPEN_INTENG_LINUX)
 #include <winioctl.h>
+#endif
 
 #include "chunk.hpp"
 #include "chunk_object.hpp"
@@ -115,6 +117,7 @@ static bool WriteBytes(std::string const &path, std::vector<uint8_t> const &byte
 	return fclose(out) == 0 && wrote;
 }
 
+#if !defined(OPEN_INTENG_LINUX)   // a reparse point is Windows' own: on Linux (tests/linux, win_test_compat.h) case (9) is left out and a link is a symbolic link, case (10)
 // A file made a link of a made-up kind (tag 0x00001234), or made a plain file again. Any user may set such a reparse point: only a symbolic link needs the privilege
 // (host_video_folder_links_test does the same to a folder)
 static bool TagAsLink(std::string const &path, bool on)
@@ -138,6 +141,7 @@ static bool TagAsLink(std::string const &path, bool on)
 	CloseHandle(file);
 	return done != 0;
 }
+#endif
 
 // The .bak and the temporary file of a save over path are not there
 static bool NoBackupNorTemporary(std::string const &path)
@@ -435,6 +439,7 @@ static void RunTheCases(std::string const &stock, std::string const &folder)
 	}
 
 	// ---- (9) the file is made a link (a reparse point) after the level was opened from it
+#if !defined(OPEN_INTENG_LINUX)
 	{
 		std::string const tagged = folder + "\\Tagged.rif";
 		OpenLevelFile level;
@@ -452,6 +457,7 @@ static void RunTheCases(std::string const &stock, std::string const &folder)
 		Check(cut && result != host::LevelSaveOver::Saved && why.find("plain file") != std::string::npos, "(9) it is NOT saved over, and the words say why: " + why);
 		Check(TagAsLink(tagged, false) && Bytes(tagged) == asOpened && NoBackupNorTemporary(tagged), "(9) made plain again, it still holds the stock bytes, with no .bak and no temporary file");
 	}
+#endif
 
 	// ---- (10) the file to save over is a symbolic link to another file. Windows makes one only with the privilege (an administrator, or Developer Mode): where it can't be made, the
 	// case says so and isn't counted (GitHub's runner makes it)
