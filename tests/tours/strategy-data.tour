@@ -101,7 +101,7 @@ step The switch: switch 1, picked from the list
 do menu:Find_Object>Find_Object,wait:10,press:switch_1
 settle 8
 step switch 1 seen from orbit, selected
-do orbit:switch_1:45:360:8000:135
+do orbit:switch_1:45:360:2500:135
 picture
 step Edit Strategy: switch 1 is a Multiple Target Switch, with the two door track objects as targets
 do rclick:640:360,wait:5,popup:Edit_Strategy
