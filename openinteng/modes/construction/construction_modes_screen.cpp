@@ -840,7 +840,8 @@ static void AdjacentShowAll()
 
 	static std::string words;
 
-	words = "Show All: " + std::to_string(with) + " modules have adjacent modules (blue), " + std::to_string(without) + " have none (white)";
+	// (the counts say their verbs: "1 module has", "2 modules have", "1 has none", "2 have none")
+	words = "Show All: " + std::to_string(with) + (with == 1 ? " module has" : " modules have") + " adjacent modules (blue), " + std::to_string(without) + (without == 1 ? " has none (white)" : " have none (white)");
 	statusWords = words.c_str();
 }
 

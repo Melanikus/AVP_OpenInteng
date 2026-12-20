@@ -1,0 +1,89 @@
+# Adjacent Modules: its tour, first trial (2026-12-20), for the wiki's Adjacent Modules section, by the method of Shape Mode's tour: each menu row shown lit, then its result.
+# HOW THE SCREEN IS DRIVEN (read from the code and from probe runs on Stranded): a module is picked by a click from a camera inside the start room (camera: puts it there, the turn chooses the module the
+# middle of the view meets: turn 1024 is base1b, 2048 base1c, 0 base1a); the rows then work on the pick. Set Current makes the picked module the current one and writes the list (its words say how many
+# modules are adjacent to it); Add and Delete work on a second pick, which each lets go of, so every Add or Delete is preceded by its own pick. The bar's twelve rows are Mode > Exit, Link > Add, Delete,
+# Copy from VModules, Base > Set Current, Show All, Find Not Done, View Mode > Polyline, Filled Polyline, Misc > Select by polygons, Toggle View Distance, Recalculate Entry Points.
+screen   Adjacent Modules
+level    Stranded.rif
+subject  module_base1b
+wiki     Adjacent Modules
+
+part     The basic path: pick a module, make it current, see its neighbours, remove one and add it back
+# from: the start room is module 59 (base1b), where the player starts; its base view is checked by the wall rule at its first run
+step     The start room, seen from orbit
+do       orbit:module_base1b:45:360:0:135
+step     Pick base1b (the start room)
+do       camera:-4841:-637:-2361:1024:0,wait:5,click:640:360,wait:10
+expect   status has Picked: module 59 (base1b)
+step     Base, Set Current: the picked module is the current one, and its list is written
+do       menu:Base>Set_Current,wait:10
+expect   status has Current module: base1b (4 adjacent modules)
+step     The current module and its neighbours, seen from outside the room
+do       orbit:module_base1b:45:360:0:135
+picture
+step     Pick base1c, a neighbour
+do       camera:-4841:-637:-2361:2048:0,wait:5,click:640:360,wait:10
+expect   status has Picked: module 55 (base1c)
+step     Link, Add: it is on the list already
+do       menu:Link>Add,wait:10
+expect   status has Add: that module is on the list already
+step     Link, Delete: base1c is taken off the list
+do       menu:Link>Delete,wait:10
+expect   status has Delete: base1c is not adjacent any more
+step     Delete again: nothing is picked now
+do       menu:Link>Delete,wait:10
+expect   status has Delete: pick a module that is on the list
+step     Pick base1c again
+do       camera:-4841:-637:-2361:2048:0,wait:5,click:640:360,wait:10
+expect   status has Picked: module 55 (base1c)
+step     Link, Add: base1c is a neighbour again
+do       menu:Link>Add,wait:10
+expect   status has Add: base1c is adjacent to base1b now
+step     Pick base1b and Set Current again: the list is written
+do       camera:-4841:-637:-2361:1024:0,wait:5,click:640:360,wait:10,menu:Base>Set_Current,wait:10
+expect   status has Current module: base1b (4 adjacent modules)
+step     Base, Show All: which modules have a list
+do       menu:Base>Show_All,wait:10
+expect   status has Show All: 66 modules have adjacent modules (blue), 1 has none (white)
+
+part     Find Not Done, the views and the rest of the Misc menu
+# from: the start room
+step     The start room, seen from orbit
+do       orbit:module_base1b:45:360:0:135
+step     Base, Find Not Done: the modules that have no neighbours are listed
+do       menu:Base>Find_Not_Done,wait:60
+expect   window Modules without adjacent modules
+picture
+step     Escape: the list is given up, nothing chosen
+do       escape,wait:10
+expect   window none
+step     Misc, Toggle View Distance
+do       menu:Misc>Toggle_View_Distance,wait:10
+expect   status has View Distance
+step     Misc, Select by polygons
+do       menu:Misc>Select_by_polygons,wait:10
+expect   status has Select by polygons
+step     View Mode, Polyline
+do       menu:View_Mode>Polyline,wait:10
+expect   status has Draw mode: polyline
+step     View Mode, Filled Polyline
+do       menu:View_Mode>Filled_Polyline,wait:10
+expect   status has Draw mode: filled polyline
+step     Link, Copy from VModules (the old editor never finished it)
+do       menu:Link>Copy_from_VModules,wait:10
+expect   status has The old editor never finished this item
+
+part     Recalculate Entry Points, and the way out
+# from: the start room
+step     The start room, seen from orbit
+do       orbit:module_base1b:45:360:0:135
+step     Misc, Recalculate Entry Points: the entry points are worked out
+do       menu:Misc>Recalculate_Entry_Points,wait:15
+expect   window Entry points calculated
+picture
+step     Ok: the level is saved (a copy, in the editor's own folder)
+do       press:Ok,wait:30
+expect   status has Entry points calculated
+step     Mode, Exit: back to Construction
+do       menu:Mode>Exit,wait:15
+expect   status has Construction
