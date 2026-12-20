@@ -19,6 +19,9 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
+#include <signal.h>
+#include <time.h>
 
 #include <string>
 
@@ -87,6 +90,20 @@ static bool IniTest_MakeFile(const std::string &name, const std::string &text)
 	bool const good = fwrite(text.data(), 1, text.size(), file) == text.size();
 
 	return (fclose(file) == 0) && good;
+}
+
+static std::string pipeName;
+
+// What a program that is asked about a settings file that is a pipe does: it reads, asks for a number, and writes. A reader that waits for the other end of the pipe never comes back.
+static int AskAboutThePipe()
+{
+	char value[32] = {};
+	DWORD const got = GetPrivateProfileStringA("Look", "Speed", "dflt", value, sizeof value, pipeName.c_str());
+	UINT const number = GetPrivateProfileIntA("Look", "Speed", 7, pipeName.c_str());
+	BOOL const wrote = WritePrivateProfileStringA("Look", "Speed", "2", pipeName.c_str());
+
+	// 0: came back with the default, the default number, and no write (the pipe is not a settings file)
+	return (got == 4 && strcmp(value, "dflt") == 0 && number == 7 && !wrote) ? 0 : 3;
 }
 
 int main()
@@ -443,6 +460,44 @@ int main()
 		IniTest_Check(strcmp(value, "a b;c=d") == 0, "a value with a space, a ; and an = inside: read back as it was written");
 		IniTest_Check(WritePrivateProfileStringA("Look", "Speed", nullptr, name.c_str()) && IniTest_TextOfFile(name, &after) && after == "[Look]\n" + lastLines, "no value: the key goes");
 		unlink(name.c_str());
+	}
+
+	// 3. A pipe at the settings file's name: the three calls come back (with the defaults, no write) and do not wait for ever for the other end of the pipe
+	{
+		pipeName = folder + "pipe.ini";
+
+		bool const made = mkfifo(pipeName.c_str(), 0644) == 0;
+		pid_t const child = made ? fork() : -1;
+
+		if (child == 0)
+		{
+			_exit(AskAboutThePipe());
+		}
+
+		bool finished = false;
+		int raw = 0;
+
+		for (int tenths = 0; tenths < 100 && child > 0 && !finished; tenths++)
+		{
+			struct timespec tick = { 0, 100000000 };
+
+			finished = waitpid(child, &raw, WNOHANG) == child;
+
+			if (!finished)
+			{
+				nanosleep(&tick, nullptr);
+			}
+		}
+
+		if (!finished && child > 0)
+		{
+			kill(child, SIGKILL);
+			waitpid(child, &raw, 0);
+		}
+
+		IniTest_Check(made && finished, "a pipe as the settings file: the three calls come back (10 seconds allowed)");
+		IniTest_Check(finished && WIFEXITED(raw) && WEXITSTATUS(raw) == 0, "a pipe as the settings file: the defaults come back and nothing is written");
+		unlink(pipeName.c_str());
 	}
 
 	rmdir(folderMade);

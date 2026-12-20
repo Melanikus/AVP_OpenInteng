@@ -582,7 +582,8 @@ static bool ReadIniFile(const char *name, std::string *text, bool *absent = null
 		return false;
 	}
 
-	int const file = open(spelled.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC);
+	// O_NONBLOCK: a pipe at this name would otherwise make the open wait for ever for someone to write to it; O_NOCTTY: a terminal is never taken as ours
+	int const file = open(spelled.c_str(), O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK | O_NOCTTY);
 
 	if (file < 0)
 	{
@@ -591,6 +592,15 @@ static bool ReadIniFile(const char *name, std::string *text, bool *absent = null
 			*absent = errno == ENOENT;
 		}
 
+		return false;
+	}
+
+	// only a plain file is a settings file (not a pipe, a device or a folder)
+	struct stat what = {};
+
+	if (fstat(file, &what) != 0 || !S_ISREG(what.st_mode))
+	{
+		close(file);
 		return false;
 	}
 
