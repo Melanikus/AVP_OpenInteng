@@ -61,7 +61,8 @@ expect   status has Edit Strategy: click a line to change it; Escape ends
 step The form closed (Escape)
 do escape
 
-part A switch that opens the door base ("morph door" is the word of the request quoted at the top, process-log 2026-12-20 05:01; nothing the editor shows says morph: the form reads Door, Proximity door, Door is locked, Door is vertical)
+# "morph door" is the word of the request quoted at the top (process-log 2026-12-20 05:01); nothing the editor shows says morph: the form of base reads Door, Proximity door, Door is locked, Door is vertical
+part A switch that opens the door base
 step The bunker, seen from orbit
 do orbit:bunky0:45:360:0:135
 step The switch: swtopdr, picked from the list
@@ -196,5 +197,32 @@ settle 8
 picture
 step Save (the pop-up's)
 do rclick:640:360,wait:5,popup:Save
+settle 8
+picture
+
+part Copy a strategy from switch 1 to switch 2
+step The bunker, seen from orbit
+do orbit:bunky0:45:360:0:135
+step The source: switch 1, picked from the list
+do menu:Find_Object>Find_Object,wait:10,press:switch_1
+settle 8
+step Copy Strategy: the pop-up's row, then switch 2 seen from 1 m (20 up; the camera's check calls it clear)
+do rclick:640:360,wait:5,popup:Copy_Strategy,wait:6,orbit:switch_2:20:360:1000:135
+settle 6
+picture
+step The target is clicked on the frame's left stroke: switch 2 is a square frame with a hole, and a click in the hole goes through to the room's wall (the module base is picked instead)
+do click:520:300
+settle 6
+picture
+step Return ends the selection: one object got the strategy
+do enter
+settle 8
+expect   status has Copy Strategy: 1 object(s) got the strategy
+picture
+step switch 2 picked from the list
+do menu:Find_Object>Find_Object,wait:10,press:switch_2
+settle 8
+step Edit Strategy: switch 2 now holds a Multi Switch with the two doors as targets
+do rclick:640:360,wait:5,popup:Edit_Strategy
 settle 8
 picture
