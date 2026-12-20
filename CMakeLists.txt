@@ -57,7 +57,7 @@ endfunction()
 
 # The editor's own PNG and BMP decoders (image_decode.cpp): no operating system's call in them, so the Windows project, which decodes with Windows' own imaging, does not list them; the Linux
 # picture import (stand-ins/image_import.cpp) stands on them. The video import's plain sums (video_import_plain.cpp) are in the Windows project's videomake_static library, and the Linux editor compiles them too
-set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp openinteng/modes/video/video_import_plain.cpp)
+set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp openinteng/modes/texture-map/image_decode_jpeg.cpp openinteng/modes/video/video_import_plain.cpp)
 set(OI_OWN ${OI_SOURCES_OWN} ${OI_OWN_EXTRA})
 # Game files the editor's Windows project does not name, that the game's Linux parts call (hudson_film_raw_posix.cpp asks hudson_video.cpp for its queue and its size rules)
 set(OI_GAME_EXTRA avpx/avpx/testing/hudson/hudson_video.cpp)
@@ -270,6 +270,7 @@ add_executable(image_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/image_import.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
 oi_apply_settings(image_import_linux_test)
 target_link_libraries(image_import_linux_test PRIVATE pthread)
@@ -278,7 +279,8 @@ add_test(NAME image_import_linux_test COMMAND image_import_linux_test)
 # host_image_decode_test (the same file the Windows run compiles): our PNG and BMP decoders against the pixels the test's pictures were made from, and against hostile and cut-short bytes
 add_executable(host_image_decode_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/host_image_decode_test.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp)
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp)
 oi_apply_settings(host_image_decode_test)
 target_link_options(host_image_decode_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME host_image_decode_test COMMAND host_image_decode_test)
@@ -326,6 +328,7 @@ add_executable(video_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
@@ -345,6 +348,7 @@ add_executable(video_film_golden_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_make.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)

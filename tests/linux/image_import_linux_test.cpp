@@ -9,7 +9,7 @@
 //   (4) refused, and nothing given back: a .gif's name; a .png whose bytes are a BMP's; an empty .png; a .bmp over 16 MiB; a PNG 5000 x 8 (a side over 4096); half a BMP; half a PNG;
 //       a PNG with a byte after its end; a folder named like a picture; a file that isn't there; a symbolic link to a picture; a picture with a second name (hard link); a pipe
 //   (5) the name's kind, whatever its capitals
-//   (6) a JPEG is known by its name and refused in words that say it is not on Linux yet (NOT YET: the JPEG decoder)
+//   (6) a JPEG: a baseline one read back within the double-number picture's levels; a cut one, one with a byte after its end, a PNG's bytes under a .jpg name, and a progressive one refused in words
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -28,6 +28,7 @@
 
 #include "image_import.h"
 #include "../image_fixtures.h"
+#include "../image_fixtures_jpeg.h"
 
 using namespace host;
 
@@ -356,15 +357,52 @@ int main()
 	Check(ImageImport_KindOfName(L".png") == 0 && ImageImport_KindOfName(L"a/.png") == 0 && ImageImport_KindOfName(L"a.png/wall") == 0 && ImageImport_KindOfName(L"wall.gif") == 0 &&
 		ImageImport_KindOfName(L"wall") == 0 && ImageImport_KindOfName(L"") == 0, "(5) no kind for \".png\" alone, a folder after the dot, another ending, no ending, no name");
 
-	// ---- (6) a JPEG: known by its name, refused in words
+	// ---- (6) a JPEG: a baseline one is read back within the double-number picture's levels; a cut one, one whose bytes are a PNG's, and the kinds not taken are refused in words
 	{
-		std::vector<uint8_t> jpeg = { 0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0xFF, 0xD9 };
+		fixtures::JpegOptions o;
+		fixtures::Picture const jpeg = fixtures::MakeJpeg(24, 16, o);
+		std::string const jpgPath = folder + "/picture.jpg", upperPath = folder + "/PICTURE.JPEG";
+		bool const saved = Save(jpgPath, jpeg.bytes) && Save(upperPath, jpeg.bytes);
+		ImageImportResult const read = ImageImport_Read(Wide(jpgPath), &got, &why);
+		int most = 0;
 
-		Save(folder + "/picture.jpg", jpeg);
-		refused(folder + "/picture.jpg", ImageImportResult::BadPicture, "a .jpg (NOT YET on Linux)");
-		Check(why.find("Linux") != std::string::npos, "(6) and the words say it is not on Linux yet");
+		for (size_t i = 0; read == ImageImportResult::Done && i < got.bgra.size() && i < jpeg.bgra.size(); i++)
+		{
+			most = (std::max)(most, abs((int)got.bgra[i] - (int)jpeg.bgra[i]));
+		}
+
+		Check(saved && read == ImageImportResult::Done && got.width == 24 && got.height == 16 && got.bgra.size() == jpeg.bgra.size() && most <= fixtures::kJpegAllowed,
+			std::string("(6) a 24 x 16 JPEG is read back within ") + std::to_string(fixtures::kJpegAllowed) + " levels (largest " + std::to_string(most) + "): " + ImageImport_Words(read) + " " + why);
+		Check(ImageImport_Read(Wide(upperPath), &got, &why) == ImageImportResult::Done, "(6) the same named .JPEG in capitals");
+
+		std::vector<uint8_t> cut(jpeg.bytes.begin(), jpeg.bytes.begin() + (ptrdiff_t)(jpeg.bytes.size() / 2));
+
+		Save(folder + "/half.jpg", cut);
+		refused(folder + "/half.jpg", ImageImportResult::BadPicture, "half a JPEG (no end marker)");
+
+		std::vector<uint8_t> after = jpeg.bytes;
+
+		after.push_back(0);
+		Save(folder + "/after.jpg", after);
+		refused(folder + "/after.jpg", ImageImportResult::BadPicture, "a JPEG with a byte after its end marker");
+
 		Save(folder + "/lying.jpg", png.bytes);
 		refused(folder + "/lying.jpg", ImageImportResult::NotThatPicture, "a .jpg whose bytes are a PNG's");
+
+		std::vector<uint8_t> progressive = jpeg.bytes;
+
+		for (size_t i = 0; i + 1 < progressive.size(); i++)
+		{
+			if (progressive[i] == 0xFF && progressive[i + 1] == 0xC0)
+			{
+				progressive[i + 1] = 0xC2;
+				break;
+			}
+		}
+
+		Save(folder + "/progressive.jpg", progressive);
+		refused(folder + "/progressive.jpg", ImageImportResult::BadPicture, "a progressive JPEG");
+		Check(why.find("progressive") != std::string::npos, "(6) and the words say it is a progressive one");
 	}
 
 	TakeAway(folder);

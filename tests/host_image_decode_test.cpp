@@ -21,6 +21,7 @@
 
 #include "image_decode.h"
 #include "image_fixtures.h"
+#include "image_fixtures_jpeg.h"
 
 using namespace host;
 
@@ -895,7 +896,79 @@ int main()
 			return b;
 		};
 
-		struct Case { std::string name; std::vector<uint8_t> bytes; bool png; uint32_t w, h; };
+		// a JPEG of one flat grey (every block: DC difference 0, end of block), made without the encoder's cosine sums: the cap does not depend on the pixels. across x down: the luma's sampling
+		auto const zeroJpeg = [](uint32_t w, uint32_t h, int comps, int across, int down)
+		{
+			using namespace fixtures::jpeg;
+			std::vector<uint8_t> f = { 0xFF, 0xD8, 0xFF, 0xDB, 0x00, 0x43, 0x00 };
+
+			f.insert(f.end(), 64, (uint8_t)16);
+			f.insert(f.end(), { 0xFF, 0xC0 });
+			Put16(&f, 8 + 3u * (uint32_t)comps);
+			f.push_back(8);
+			Put16(&f, h);
+			Put16(&f, w);
+			f.push_back((uint8_t)comps);
+
+			for (int c = 0; c < comps; c++)
+			{
+				f.push_back((uint8_t)(c + 1));
+				f.push_back((uint8_t)(c == 0 ? (across << 4 | down) : 0x11));
+				f.push_back(0);
+			}
+
+			EncTable const dc = DcTable(0), ac = AcTable(0);
+
+			for (int cls = 0; cls < 2; cls++)
+			{
+				EncTable const &t = cls == 0 ? dc : ac;
+
+				f.insert(f.end(), { 0xFF, 0xC4 });
+				Put16(&f, 2 + 1 + 16 + (uint32_t)t.values.size());
+				f.push_back((uint8_t)(cls << 4));
+
+				for (int l = 1; l <= 16; l++)
+				{
+					f.push_back(t.counts[l]);
+				}
+
+				f.insert(f.end(), t.values.begin(), t.values.end());
+			}
+
+			f.insert(f.end(), { 0xFF, 0xDA });
+			Put16(&f, 6 + 2u * (uint32_t)comps);
+			f.push_back((uint8_t)comps);
+
+			for (int c = 0; c < comps; c++)
+			{
+				f.push_back((uint8_t)(c + 1));
+				f.push_back(0x00);
+			}
+
+			f.insert(f.end(), { 0, 63, 0 });
+
+			uint32_t const mcusAcross = (w + 8u * (uint32_t)across - 1) / (8u * (uint32_t)across), mcusDown = (h + 8u * (uint32_t)down - 1) / (8u * (uint32_t)down);
+			Bits bits(&f);
+
+			for (uint64_t m = 0; m < (uint64_t)mcusAcross * mcusDown; m++)
+			{
+				for (int c = 0; c < comps; c++)
+				{
+					for (int b = 0; b < (c == 0 ? across * down : 1); b++)
+					{
+						bits.Put(dc.code[0], dc.length[0]);
+						bits.Put(ac.code[0], ac.length[0]);
+					}
+				}
+			}
+
+			bits.Flush();
+			f.push_back(0xFF);
+			f.push_back(0xD9);
+			return f;
+		};
+
+		struct Case { std::string name; std::vector<uint8_t> bytes; bool png; uint32_t w, h; bool jpeg = false; };
 		uint32_t const side = 2048;   // 4 million pixels: the cap is per pixel, so what holds here holds at 16 million (the biggest legal picture is run below on a 64-bit program)
 		std::vector<Case> cases;
 
@@ -906,11 +979,15 @@ int main()
 		cases.push_back({ "PNG 1-bit grey, interlaced", zeroPng(side, side, 0, 1, true), true, side, side });
 		cases.push_back({ "BMP 32-bit", zeroBmp(side, side, 32, false), false, side, side });
 		cases.push_back({ "BMP 24-bit top-down", zeroBmp(side, side, 24, true), false, side, side });
+		cases.push_back({ "JPEG 4:4:4", zeroJpeg(side, side, 3, 1, 1), false, side, side, true });
+		cases.push_back({ "JPEG 4:2:0", zeroJpeg(side, side, 3, 2, 2), false, side, side, true });
+		cases.push_back({ "JPEG grey", zeroJpeg(side, side, 1, 1, 1), false, side, side, true });
 
 		if (sizeof(void *) >= 8)
 		{
 			cases.push_back({ "the biggest legal picture: PNG 4096 x 4096 8-bit colour and alpha", zeroPng(4096, 4096, 6, 8, false), true, 4096, 4096 });
 			cases.push_back({ "the biggest legal picture: BMP 4096 x 4096 32-bit", zeroBmp(4096, 4096, 32, false), false, 4096, 4096 });
+			cases.push_back({ "the biggest legal picture: JPEG 4096 x 4096 4:4:4", zeroJpeg(4096, 4096, 3, 1, 1), false, 4096, 4096, true });
 		}
 
 		for (Case const &c : cases)
@@ -919,7 +996,7 @@ int main()
 			std::string why;
 
 			ImageDecodeMemory_Arm();
-			ImageDecodeResult const result = c.png ? DecodePng(c.bytes, &px, &why) : DecodeBmp(c.bytes, &px, &why);
+			ImageDecodeResult const result = c.jpeg ? ImageDecode_Jpeg(c.bytes.data(), c.bytes.size(), kSide, kPixels, &px, &why) : c.png ? DecodePng(c.bytes, &px, &why) : DecodeBmp(c.bytes, &px, &why);
 			size_t const peak = ImageDecodeMemory_Peak();
 			ImageDecodeMemory_Disarm();
 
@@ -928,6 +1005,404 @@ int main()
 			printf("    %s: %s, file %.1f MB, peak %.1f MB, %.2f bytes a pixel (the file's size taken off: %.2f)\n", c.name.c_str(), result == ImageDecodeResult::Done ? "decoded" : why.c_str(), (double)c.bytes.size() / (1024.0 * 1024.0), (double)peak / (1024.0 * 1024.0), perPixel, ((double)peak - (double)c.bytes.size()) / ((double)c.w * (double)c.h));
 			Check(result == ImageDecodeResult::Done && px.width == c.w && px.height == c.h, "(10) " + c.name + ": decoded");
 			Check(peak <= c.bytes.size() + (size_t)kImageDecodeMostBytesPerPixel * c.w * c.h + 65536, "(10) " + c.name + ": its peak memory is within the file's size and " + std::to_string(kImageDecodeMostBytesPerPixel) + " bytes a pixel");
+		}
+	}
+
+	// ---- (11) JPEG, baseline: pictures made by the test (tests/image_fixtures_jpeg.h) in every sampling, with the three kinds of Huffman tables, restart intervals, one scan or one a component, grey, YCbCr and RGB;
+	// each decoded and laid beside the picture made from the coefficients the file holds, in double numbers. A channel may differ by kJpegAllowed levels (the integer maths against double ones); the largest seen is printed.
+	{
+		int made = 0, wrong = 0, worst = 0;
+		uint32_t const sizes[][2] = { { 1, 1 }, { 7, 5 }, { 8, 8 }, { 16, 16 }, { 17, 9 }, { 33, 17 }, { 64, 48 } };
+		struct Sampling { int across, down; };
+		Sampling const samplings[] = { { 1, 1 }, { 2, 1 }, { 1, 2 }, { 2, 2 }, { 4, 1 } };
+
+		for (auto const &size : sizes)
+		{
+			for (int comps : { 1, 3 })
+			{
+				for (Sampling const &sm : samplings)
+				{
+					if (comps == 1 && (sm.across != 1 || sm.down != 1))
+					{
+						continue;
+					}
+
+					for (int tables = 0; tables < 3; tables++)
+					{
+						for (uint32_t restart : { 0u, 1u, 3u })
+						{
+							for (bool separate : { false, true })
+							{
+								if (separate && (restart == 3 || comps == 1))
+								{
+									continue;
+								}
+
+								fixtures::JpegOptions o;
+
+								o.components = comps;
+								o.lumaAcross = sm.across;
+								o.lumaDown = sm.down;
+								o.quality = (tables == 0) ? 30 : (tables == 1) ? 75 : 95;
+								o.restart = restart;
+								o.tables = tables;
+								o.separateScans = separate;
+								o.seed = 3000 + (uint32_t)made;
+
+								fixtures::Picture const picture = fixtures::MakeJpeg(size[0], size[1], o);
+								ImagePixels px;
+								std::string why;
+								ImageDecodeResult const result = ImageDecode_Jpeg(picture.bytes.data(), picture.bytes.size(), kSide, kPixels, &px, &why);
+								int most = 0;
+
+								made++;
+
+								if (result != ImageDecodeResult::Done || px.width != size[0] || px.height != size[1] || px.bgra.size() != picture.bgra.size())
+								{
+									wrong++;
+									printf("  not decoded: JPEG %ux%u comps %d sampling %dx%d tables %d restart %u separate %d: %s\n", size[0], size[1], comps, sm.across, sm.down, tables, restart, separate ? 1 : 0, why.c_str());
+									continue;
+								}
+
+								for (size_t i = 0; i < px.bgra.size(); i++)
+								{
+									int const d = abs((int)px.bgra[i] - (int)picture.bgra[i]);
+
+									most = d > most ? d : most;
+								}
+
+								worst = most > worst ? most : worst;
+
+								if (most > fixtures::kJpegAllowed)
+								{
+									wrong++;
+									printf("  differs by %d: JPEG %ux%u comps %d sampling %dx%d tables %d restart %u separate %d\n", most, size[0], size[1], comps, sm.across, sm.down, tables, restart, separate ? 1 : 0);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		fixtures::JpegOptions rgb;
+
+		rgb.rgbAdobe = true;
+		rgb.quality = 90;
+		fixtures::Picture const rgbPicture = fixtures::MakeJpeg(21, 13, rgb);
+		ImagePixels rgbPx;
+		std::string rgbWhy;
+		bool rgbSame = ImageDecode_Jpeg(rgbPicture.bytes.data(), rgbPicture.bytes.size(), kSide, kPixels, &rgbPx, &rgbWhy) == ImageDecodeResult::Done && rgbPx.bgra.size() == rgbPicture.bgra.size();
+
+		for (size_t i = 0; rgbSame && i < rgbPx.bgra.size(); i++)
+		{
+			rgbSame = abs((int)rgbPx.bgra[i] - (int)rgbPicture.bgra[i]) <= fixtures::kJpegAllowed;
+		}
+
+		printf("    JPEG baseline: %d pictures, the largest difference from the double-number picture: %d level(s)\n", made, worst);
+		Check(wrong == 0 && made > 300, "(11) JPEG baseline: every sampling, table kind, restart interval and scan layout, " + std::to_string(made) + " pictures, " + std::to_string(wrong) + " not decoded within " + std::to_string(fixtures::kJpegAllowed) + " levels");
+		Check(rgbSame, "(11) JPEG baseline: three components marked RGB by an Adobe part are taken as they are (no colour change): " + rgbWhy);
+	}
+
+	// ---- (12) JPEG: what is refused in words, and the sides held to the limits before any memory is asked for
+	{
+		fixtures::JpegOptions o;
+		fixtures::Picture const good = fixtures::MakeJpeg(16, 16, o);
+		ImagePixels px;
+		std::string why;
+
+		auto const with = [&](size_t at, uint8_t value) { std::vector<uint8_t> b = good.bytes; b[at] = value; return b; };
+		auto const sofAt = [&]() { for (size_t i = 0; i + 1 < good.bytes.size(); i++) { if (good.bytes[i] == 0xFF && good.bytes[i + 1] == 0xC0) return i; } return (size_t)0; };
+		size_t const sof = sofAt();
+
+		Check(sof > 0 && ImageDecode_Jpeg(good.bytes.data(), good.bytes.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::Done, "(12) the picture the refusals are made from decodes");
+		std::vector<uint8_t> b = with(sof + 1, 0xC2);
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken && why.find("progressive") != std::string::npos && px.bgra.empty(), "(12) a progressive JPEG (SOF2): not taken, in words that say so (" + why + ")");
+		b = with(sof + 1, 0xC9);
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken, "(12) an arithmetic-coded JPEG (SOF9): not taken (" + why + ")");
+		b = with(sof + 4, 12);
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken && why.find("12 bits") != std::string::npos, "(12) 12 bits a sample: not taken (" + why + ")");
+		b = with(sof + 9, 4);
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken && why.find("CMYK") != std::string::npos, "(12) four components (CMYK): not taken, and the words say CMYK (" + why + ")");
+		b = with(sof + 5, 0);
+		b[sof + 6] = 0;
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::NotTaken, "(12) a height of 0 (left to a later DNL part): not taken (" + why + ")");
+		b = with(sof + 7, 0xFF);
+		b[sof + 8] = 0xFF;
+		b[sof + 5] = 0xFF;
+		b[sof + 6] = 0xFF;
+		Check(ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::TooLarge && px.bgra.empty(), "(12) 65535 x 65535: TooLarge from the header, no memory asked for (" + why + ")");
+		Check(ImageDecode_Jpeg(good.bytes.data(), good.bytes.size(), 15, kPixels, &px, &why) == ImageDecodeResult::TooLarge, "(12) a side over the most side: TooLarge");
+		Check(ImageDecode_Jpeg(good.bytes.data(), good.bytes.size(), kSide, 255, &px, &why) == ImageDecodeResult::TooLarge, "(12) more pixels than the most: TooLarge");
+		uint32_t w = 0, h2 = 0;
+		Check(ImageDecode_JpegSides(good.bytes.data(), good.bytes.size(), &w, &h2, &why) && w == 16 && h2 == 16, "(12) the sides from the header alone: 16 x 16");
+		std::vector<uint8_t> noEnd(good.bytes.begin(), good.bytes.begin() + (ptrdiff_t)(good.bytes.size() / 2));
+		Check(ImageDecode_Jpeg(noEnd.data(), noEnd.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::BadPicture && px.bgra.empty() && !why.empty(), "(12) half a JPEG: refused in words, nothing given back (" + why + ")");
+	}
+
+	// ---- (13) JPEG: the fields of the frame header, the scan header and the tables, every one of them lied about over real pictures' data; each ends Done within the limits or refused in words with nothing given back
+	{
+		int tried = 0, odd = 0;
+
+		for (int kind = 0; kind < 3; kind++)
+		{
+			fixtures::JpegOptions o;
+
+			o.components = kind == 0 ? 1 : 3;
+			o.lumaAcross = kind == 2 ? 2 : 1;
+			o.lumaDown = kind == 2 ? 2 : 1;
+			o.restart = kind == 1 ? 2 : 0;
+			o.seed = 4000 + (uint32_t)kind;
+			fixtures::Picture const good = fixtures::MakeJpeg(16, 16, o);
+			fixtures::Random random(4100 + (uint64_t)kind);
+
+			// each byte of the header part of the file (up to the first scan's data) set to a handful of numbers
+			size_t headerEnd = 0;
+
+			for (size_t i = 0; i + 1 < good.bytes.size(); i++)
+			{
+				if (good.bytes[i] == 0xFF && good.bytes[i + 1] == 0xDA)
+				{
+					headerEnd = i + 2 + (((size_t)good.bytes[i + 2] << 8) | good.bytes[i + 3]);
+					break;
+				}
+			}
+
+			for (size_t at = 0; at < headerEnd; at++)
+			{
+				for (int value : { 0, 1, 2, 3, 4, 7, 8, 11, 12, 15, 16, 17, 63, 64, 100, 127, 128, 200, 254, 255 })
+				{
+					std::vector<uint8_t> b = good.bytes;
+
+					b[at] = (uint8_t)value;
+
+					ImagePixels px;
+					std::string why;
+					ImageDecodeResult const result = ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why);
+
+					tried++;
+
+					if (result == ImageDecodeResult::Done)
+					{
+						odd += (px.bgra.size() != (size_t)px.width * px.height * 4 || px.width == 0 || px.height == 0 || px.width > kSide || px.height > kSide) ? 1 : 0;
+					}
+					else
+					{
+						odd += (!px.bgra.empty() || px.width != 0 || why.empty()) ? 1 : 0;
+					}
+				}
+			}
+		}
+
+		Check(odd == 0, "(13) " + std::to_string(tried) + " JPEGs with one byte of their headers set to 20 numbers: each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
+	}
+
+	// ---- (14) JPEG: every cut of small pictures, and 30,000 seeded damages to pictures of every layout (a byte set, a bit turned, a stretch cut, repeated, or filled with 0 or 255): never a crash or a hang
+	{
+		std::vector<std::vector<uint8_t>> corpus;
+
+		for (int kind = 0; kind < 6; kind++)
+		{
+			fixtures::JpegOptions o;
+
+			o.components = kind == 0 ? 1 : 3;
+			o.lumaAcross = (kind == 2 || kind == 4) ? 2 : kind == 3 ? 4 : 1;
+			o.lumaDown = kind == 4 ? 2 : 1;
+			o.restart = (kind == 1 || kind == 5) ? 3 : 0;
+			o.tables = kind % 3;
+			o.separateScans = kind == 5;
+			o.seed = 5000 + (uint32_t)kind;
+			corpus.push_back(fixtures::MakeJpeg(kind == 3 ? 33 : 19, 11, o).bytes);
+		}
+
+		int tried = 0, odd = 0, cutWhole = 0, took = 0;
+
+		auto const judge = [&](std::vector<uint8_t> const &b)
+		{
+			ImagePixels px;
+			std::string why;
+			ImageDecodeResult const result = ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why);
+
+			tried++;
+
+			if (result == ImageDecodeResult::Done)
+			{
+				took++;
+				odd += (px.bgra.size() != (size_t)px.width * px.height * 4 || px.width == 0 || px.height == 0 || px.width > kSide || px.height > kSide) ? 1 : 0;
+				return true;
+			}
+
+			odd += (!px.bgra.empty() || px.width != 0 || why.empty()) ? 1 : 0;
+			return false;
+		};
+
+		for (auto const &whole : corpus)
+		{
+			for (size_t cut = 0; cut < whole.size(); cut++)
+			{
+				std::vector<uint8_t> const b(whole.begin(), whole.begin() + (ptrdiff_t)cut);
+
+				cutWhole += judge(b) ? 1 : 0;   // a cut JPEG taken as whole: it must never be
+			}
+		}
+
+		fixtures::Random random(60606);
+
+		for (int round = 0; round < 30000; round++)
+		{
+			std::vector<uint8_t> b = corpus[random.Next() % corpus.size()];
+			int const edits = 1 + (int)(random.Next() % 5);
+
+			for (int e = 0; e < edits && !b.empty(); e++)
+			{
+				size_t const at = random.Next() % b.size();
+				size_t const length = 1 + random.Next() % 10;
+
+				switch (random.Next() % 6)
+				{
+				case 0: b[at] = (uint8_t)random.Next(); break;
+				case 1: b[at] = (uint8_t)(b[at] ^ (1u << (random.Next() % 8))); break;
+				case 2: b.erase(b.begin() + (std::ptrdiff_t)at, b.begin() + (std::ptrdiff_t)(std::min)(b.size(), at + length)); break;
+				case 3: { std::vector<uint8_t> part(b.begin() + (std::ptrdiff_t)at, b.begin() + (std::ptrdiff_t)(std::min)(b.size(), at + length)); b.insert(b.begin() + (std::ptrdiff_t)at, part.begin(), part.end()); break; }
+				case 4: b.insert(b.begin() + (std::ptrdiff_t)at, length, (uint8_t)0); break;
+				default: b.insert(b.begin() + (std::ptrdiff_t)at, length, (uint8_t)255); break;
+				}
+			}
+
+			judge(b);
+		}
+
+		Check(odd == 0, "(14) " + std::to_string(tried) + " cut or damaged JPEGs (" + std::to_string(took) + " still decoded): each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
+		Check(cutWhole == 0, "(14) a JPEG cut anywhere is never taken as whole (" + std::to_string(cutWhole) + " were)");
+	}
+
+	// ---- (15) JPEG: two things a hostile file must not be able to make the decoder do (found by a reader of the decoder's source, then written here first and shown red on the old code)
+	{
+		ImagePixels px;
+		std::string why;
+
+		// (a) A DC number that does not fit in 32 bits once the quantiser is applied. A grey 8 x 3200 picture (400 blocks), every quantiser 65535 (16-bit table), every block's DC difference +2047: the
+		// running DC reaches 400 * 2047, times 65535 is 5e10, far past 2^31. The mathematically right picture is white everywhere (the DC is enormous and positive); a number that wrapped at 32 bits would
+		// make some blocks black and others grey, and in a build without -fwrapv it is a signed overflow (undefined). The sums are in 64 bits and held to the 32-bit range.
+		{
+			std::vector<uint8_t> f = { 0xFF, 0xD8 };
+			auto const put16 = [&](uint32_t v) { f.push_back((uint8_t)(v >> 8)); f.push_back((uint8_t)v); };
+
+			f.insert(f.end(), { 0xFF, 0xDB });
+			put16(2 + 1 + 128);
+			f.push_back(0x10);   // 16-bit precision, table 0
+			f.insert(f.end(), 128, 0xFF);
+			f.insert(f.end(), { 0xFF, 0xC0 });
+			put16(8 + 3);
+			f.push_back(8);
+			put16(3200);   // height
+			put16(8);      // width
+			f.insert(f.end(), { 1, 1, 0x11, 0 });
+			f.insert(f.end(), { 0xFF, 0xC4 });   // the DC table: one code of one bit (0), for the symbol 11
+			put16(2 + 1 + 16 + 1);
+			f.push_back(0x00);
+			f.push_back(1);
+			f.insert(f.end(), 15, 0);
+			f.push_back(11);
+			f.insert(f.end(), { 0xFF, 0xC4 });   // the AC table: one code of one bit (0), for the symbol 0 (end of block)
+			put16(2 + 1 + 16 + 1);
+			f.push_back(0x10);
+			f.push_back(1);
+			f.insert(f.end(), 15, 0);
+			f.push_back(0);
+			f.insert(f.end(), { 0xFF, 0xDA });
+			put16(6 + 2);
+			f.insert(f.end(), { 1, 1, 0x00, 0, 63, 0 });
+
+			uint32_t buffer = 0;
+			int held = 0;
+			auto const putBit = [&](uint32_t bit)
+			{
+				buffer = (buffer << 1) | bit;
+
+				if (++held == 8)
+				{
+					f.push_back((uint8_t)buffer);
+
+					if ((buffer & 0xFF) == 0xFF)
+					{
+						f.push_back(0);
+					}
+
+					buffer = 0;
+					held = 0;
+				}
+			};
+
+			for (int block = 0; block < 400; block++)
+			{
+				putBit(0);   // the DC code: size 11
+
+				for (int bit = 0; bit < 11; bit++)
+				{
+					putBit(1);   // the value 2047
+				}
+
+				putBit(0);   // the AC code: end of block
+			}
+
+			while (held != 0)
+			{
+				putBit(1);
+			}
+
+			f.insert(f.end(), { 0xFF, 0xD9 });
+
+			ImageDecodeResult const result = ImageDecode_Jpeg(f.data(), f.size(), kSide, kPixels, &px, &why);
+			size_t notWhite = 0;
+
+			for (size_t k = 0; k < px.bgra.size(); k++)
+			{
+				notWhite += (k % 4 == 3) ? 0 : (px.bgra[k] != 255 ? 1 : 0);
+			}
+
+			Check(result == ImageDecodeResult::Done && px.width == 8 && px.height == 3200, "(15) a DC that overflows 32 bits once its quantiser is applied: still a picture (" + why + ")");
+			Check(notWhite == 0, "(15) and that picture is white everywhere, as the numbers say (" + std::to_string(notWhite) + " channels of " + std::to_string(px.bgra.size()) + " are not)");
+		}
+
+		// (b) A header that says 4096 x 4096 and then no scan at all costs nothing: no plane is made before the first scan begins
+		{
+			fixtures::JpegOptions o;
+
+			o.components = 3;
+			o.lumaAcross = o.lumaDown = 1;
+			fixtures::Picture const good = fixtures::MakeJpeg(16, 16, o);
+			std::vector<uint8_t> b = good.bytes;
+			size_t sof = 0, sos = 0;
+
+			for (size_t k = 0; k + 1 < b.size(); k++)
+			{
+				if (b[k] == 0xFF && b[k + 1] == 0xC0 && sof == 0)
+				{
+					sof = k;
+				}
+
+				if (b[k] == 0xFF && b[k + 1] == 0xDA && sos == 0)
+				{
+					sos = k;
+				}
+			}
+
+			Check(sof > 0 && sos > sof, "(15) the picture the header-only file is made from has a frame header and a scan");
+
+			b.resize(sos);
+			b[sof + 5] = 0x10; b[sof + 6] = 0x00;   // height 4096
+			b[sof + 7] = 0x10; b[sof + 8] = 0x00;   // width 4096
+			b.push_back(0xFF);
+			b.push_back(0xD9);
+
+			ImageDecodeMemory_Arm();
+			ImageDecodeResult const result = ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why);
+			size_t const peak = ImageDecodeMemory_Peak();
+			ImageDecodeMemory_Disarm();
+
+			Check(result == ImageDecodeResult::BadPicture && px.bgra.empty() && !why.empty(), "(15) a 4096 x 4096 header with no scan: refused in words, nothing given back (" + why + ")");
+			Check(peak < 1024 * 1024, "(15) and refused without making the pictures' planes (it asked for " + std::to_string(peak) + " bytes; a plane set is 48 MiB)");
 		}
 	}
 
