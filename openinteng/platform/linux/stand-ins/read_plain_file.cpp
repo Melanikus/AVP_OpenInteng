@@ -80,7 +80,7 @@ namespace
 			return false;
 		}
 
-		int const bytes = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
+		int const bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
 
 		if (bytes <= 0)
 		{
@@ -88,7 +88,7 @@ namespace
 		}
 
 		text->assign((size_t)bytes, '\0');
-		return WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), &(*text)[0], bytes, nullptr, nullptr) == bytes;
+		return WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.c_str(), (int)wide.size(), &(*text)[0], bytes, nullptr, nullptr) == bytes;
 	}
 
 	// The name made whole, by its letters only (nothing on the disk is asked): '\' read as '/', the program's folder in front of a name that doesn't start at "/",

@@ -177,7 +177,7 @@ namespace
 
 		// the game's folder is ANSI text (as every path the editor opens from it), kept here with a \ at its end for ReadOneWrap
 		std::wstring folder;
-		int const wide = MultiByteToWideChar(CP_ACP, 0, theGameFolder, (int)length, nullptr, 0);
+		int const wide = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, theGameFolder, (int)length, nullptr, 0);
 
 		if (wide <= 0)
 		{
@@ -186,7 +186,7 @@ namespace
 		}
 
 		folder.resize((size_t)wide);
-		MultiByteToWideChar(CP_ACP, 0, theGameFolder, (int)length, &folder[0], wide);
+		MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, theGameFolder, (int)length, &folder[0], wide);
 
 		folder += (folder.back() == L'\\' || folder.back() == L'/') ? L"" : L"\\";
 		wrapsFolder = folder;

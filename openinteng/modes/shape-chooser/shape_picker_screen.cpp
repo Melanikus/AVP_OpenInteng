@@ -364,10 +364,10 @@ namespace
 	{
 		WIN32_FIND_DATAW found;
 		std::string const pattern = f->folder.path + "\\*.rif";
-		int const wide = MultiByteToWideChar(CP_ACP, 0, pattern.c_str(), -1, nullptr, 0);
+		int const wide = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, pattern.c_str(), -1, nullptr, 0);
 		std::wstring w(wide > 0 ? (size_t)wide : 1, L'\0');
 
-		if (wide <= 0 || !MultiByteToWideChar(CP_ACP, 0, pattern.c_str(), -1, &w[0], wide))
+		if (wide <= 0 || !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, pattern.c_str(), -1, &w[0], wide))
 		{
 			f->refused = "its path can't be read";
 			return;

@@ -76,12 +76,12 @@ namespace
 
 	std::wstring Wide(std::string const &narrow)
 	{
-		int const letters = MultiByteToWideChar(CP_ACP, 0, narrow.c_str(), (int)narrow.size(), nullptr, 0);
+		int const letters = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), nullptr, 0);
 		std::wstring wide(letters > 0 ? (size_t)letters : 0, L'\0');
 
 		if (letters > 0)
 		{
-			MultiByteToWideChar(CP_ACP, 0, narrow.c_str(), (int)narrow.size(), &wide[0], letters);
+			MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, narrow.c_str(), (int)narrow.size(), &wide[0], letters);
 		}
 
 		return wide;

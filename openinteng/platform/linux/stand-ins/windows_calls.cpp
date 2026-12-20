@@ -190,7 +190,7 @@ static std::string Utf8Of(const wchar_t *wide, int length = -1)
 		return std::string();
 	}
 
-	int const bytes = WideCharToMultiByte(CP_UTF8, 0, wide, length, nullptr, 0, nullptr, nullptr);
+	int const bytes = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, length, nullptr, 0, nullptr, nullptr);
 
 	if (bytes <= 0)
 	{
@@ -199,7 +199,7 @@ static std::string Utf8Of(const wchar_t *wide, int length = -1)
 
 	std::string text((size_t)bytes, '\0');
 
-	WideCharToMultiByte(CP_UTF8, 0, wide, length, &text[0], bytes, nullptr, nullptr);
+	WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide, length, &text[0], bytes, nullptr, nullptr);
 
 	if (length == -1 && !text.empty() && text.back() == '\0')
 	{

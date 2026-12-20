@@ -26,12 +26,12 @@ namespace host
 				return std::string();
 			}
 
-			int const need = WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
+			int const need = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.c_str(), (int)wide.size(), nullptr, 0, nullptr, nullptr);
 			std::string narrow(need > 0 ? (size_t)need : 0, '\0');
 
 			if (need > 0)
 			{
-				WideCharToMultiByte(CP_UTF8, 0, wide.c_str(), (int)wide.size(), &narrow[0], need, nullptr, nullptr);
+				WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, wide.c_str(), (int)wide.size(), &narrow[0], need, nullptr, nullptr);
 			}
 
 			return narrow;
