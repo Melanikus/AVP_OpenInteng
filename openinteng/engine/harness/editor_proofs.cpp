@@ -1379,7 +1379,7 @@ void RunTheTrackProof(long frame)
 
 				// 0.00001 is the game's volume 0 (VOLUME_MIN, openal_audio.cpp vol_to_gain_table[0]): nothing heard
 				snprintf(gainWords, sizeof(gainWords), "the output volume (OpenAL's listener gain) at most %.6f on the %ld frames since Play: ", (double)loudest, (long)(frame - playedAt));
-				say(std::string(gainWords) + (!editorHiddenRun ? "a shown run, heard" : (loudest >= 0.0f && loudest <= 0.00001f ? "SILENT on every frame (a hidden run)" : "HEARD: a hidden run is NOT silent")));
+				say(std::string(gainWords) + (!host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn) ? "a shown run, heard" : (loudest >= 0.0f && loudest <= 0.00001f ? "SILENT on every frame (a hidden run)" : "HEARD: a hidden run is NOT silent")));
 			}
 
 			bool const loaded = host::TrackPlay_SoundsLoaded() > 0;

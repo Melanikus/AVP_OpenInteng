@@ -331,6 +331,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "selection.h"
 #include "key_script.h"   // -keys: a picture run's keys, clicks and shots, from the command line
 #include "key_orbit.h"    // -keys' orbit step: the camera driven round a subject by its own keys
+#include "sound_switch.h"   // -sound: a -picture run that keeps its sound on
 #include "frame_rate.h"   // -fps, -nocap, -fpsorbit: the cap's wait, the switch's seconds, the log's lines
 #include "pick_ray.h"     // PickRay_Project: where the orbit's subject fell on its shot
 #include "view_surface.h"
@@ -2099,6 +2100,7 @@ static void DialogKey(UINT message, WPARAM key)
 }
 
 bool editorHiddenRun = false;           // a -picture run: nobody is at the screen, so nothing is played aloud
+bool editorSoundOn = false;             // -sound (with -picture only): its sounds ARE played aloud (sound_switch.h)
 FlyCamera *theCamera = nullptr;          // the editor's camera: Find moves it (S8, M-1) and the edits that put something at the view's place use it (S5). Set in main once the level is open, and null again before it goes.
 OpenLevelFile *editedLevel = nullptr;    // the level as the editor holds it, which Move and Name change
 const char *textPanelText = nullptr;      // a help text of inteng's, shown over the level until a key or a press (Keys - Mode)
@@ -6959,7 +6961,7 @@ static void PlacementFrame()
 	// THE PLACED SOUNDS (placed_sounds_game.h): made when the screen shows them (FUN_004d68e0 -> FUN_004ecd40) and when the level's objects changed, then FUN_004ed7e0 for each, every frame
 	if (open && placementRowsOpen == open && (placedSoundsOpen != open || placedSoundsFor != placementRowsFor || placedSoundsGeneration != placementRowsGeneration))
 	{
-		host::SoundGame_UseSilence(editorHiddenRun);
+		host::SoundGame_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 		host::SoundGame_UseSoundDirectory(host::TrackLevelSoundDirectory(open));
 		host::PlacedSounds_Sync(PlacedSoundsOfLevel(placementSpecials));
 		placedSoundsOpen = open;
@@ -15261,6 +15263,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			pictureShown = true;
 		}
+		else if (wcscmp(args[i], L"-sound") == 0)
+		{
+			editorSoundOn = true;
+		}
 		else if (wcscmp(args[i], L"-nocap") == 0)
 		{
 			frameCapOff = true;
@@ -15541,6 +15547,14 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		badCommandLine = openAtWhy.c_str();   // the screen -at or the shot names, by -screen's own reader (open_at.h)
 	}
 	EditorCommandLine_Free(args);
+	if (!badCommandLine)
+	{
+		badCommandLine = host::SoundSwitch_Refusal(editorSoundOn, pictureAfter != 0);
+	}
+	if (!badCommandLine && editorSoundOn)
+	{
+		LogString(host::SoundSwitch_LogWords());
+	}
 	if (!badCommandLine && keyScriptGiven && !pictureAfter)
 	{
 		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";

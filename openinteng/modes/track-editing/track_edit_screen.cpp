@@ -528,7 +528,7 @@ static void TrackEditApply(host::TrackAction const &a)
 
 		host::TrackPlay_UseLevelScale(local_scale > 0.0 ? local_scale : 1.0);
 		host::TrackPlay_UseSoundDirectory(host::TrackLevelSoundDirectory(LevelObjects_OpenForEdit()));
-		host::TrackPlay_UseSilence(editorHiddenRun);
+		host::TrackPlay_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 		trackPlaying = host::TrackPlay_Start(a.playData, local_scale > 0.0 ? local_scale : 1.0, &trackPose, &a.playSounds);
 		trackPlayTick = GetTickCount64();
 		trackPlayBaseWanted = true;

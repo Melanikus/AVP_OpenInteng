@@ -368,6 +368,12 @@ add_executable(double_click_time_test
 oi_apply_settings(double_click_time_test)
 target_link_options(double_click_time_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME double_click_time_test COMMAND double_click_time_test)
+# sound_switch_test (added 2026-12-20): -sound (engine/harness/sound_switch.h): refused without -picture, and a hidden run is silent unless it was given. Pure: no window.
+add_executable(sound_switch_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/host_sound_switch_test.cpp)
+oi_apply_settings(sound_switch_test)
+target_link_options(sound_switch_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME sound_switch_test COMMAND sound_switch_test)
 # video_none_decoder_test (added 2026-12-20): the same import with NO decoder built (stand-ins/video_decode_none.cpp, what a release is until the FFmpeg decoder is in): the refusals are plain sentences
 # of their own, with no empty list of endings in them.
 add_executable(video_none_decoder_test

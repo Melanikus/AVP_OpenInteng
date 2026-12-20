@@ -19,6 +19,7 @@
 #include <string>
 #include <vector>
 
+#include "sound_switch.h"   // SoundSwitch_Silent (-sound)
 #include "fmv_files.h"
 #include "fmv_preview.h"
 #include "fmv_sound_stream.h"
@@ -29,7 +30,8 @@
 
 extern int SoundSwitchedOn;         // avp/psnd.cpp: 1 once the game's sound system started (there is a sound device)
 extern void SoundSys_Start(void);   // avp/psnd.cpp: it makes the OpenAL device and context the preview's sound plays in
-extern bool editorHiddenRun;        // a hidden run (the harness's): every sound silent
+extern bool editorHiddenRun;        // a hidden run (the harness's): every sound silent, unless -sound was given
+extern bool editorSoundOn;          // -sound (sound_switch.h)
 
 namespace host
 {
@@ -191,7 +193,7 @@ namespace host
 			alGenSources(1, &soundSource);
 			alSourcei(soundSource, AL_SOURCE_RELATIVE, AL_TRUE);
 			alSource3f(soundSource, AL_POSITION, 0.0f, 0.0f, 0.0f);
-			alSourcef(soundSource, AL_GAIN, editorHiddenRun ? 0.0f : 1.0f);
+			alSourcef(soundSource, AL_GAIN, host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn) ? 0.0f : 1.0f);
 
 			if (alGetError() != AL_NO_ERROR)
 			{
