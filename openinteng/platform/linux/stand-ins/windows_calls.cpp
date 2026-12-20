@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 #include <sys/syscall.h>
 
+#include <mutex>
 #include <set>
 #include <string>
 #include <vector>
@@ -1339,21 +1340,25 @@ HINSTANCE ShellExecuteA(HWND, const char *, const char *, const char *, const ch
 // ---- REAL: dropped files (X11's drag and drop gives a list: editor_window_x11.cpp makes it with OI_DropMake) ----
 namespace
 {
-	uint32_t const kDropListMagic = 0xD20D1157u;   // a handle that is not a list (or one freed) is told from one by this
 	size_t const kMostDroppedNames = 256;          // platform_drop_uri.h's kDropMostLines: the window layer never gives more
+	size_t const kMostDroppedLetters = 16384;      // a name longer than this (in bytes) is no name: the converter below is given an int, and no file of this computer has such a name to a plain read
 
 	struct DropList
 	{
-		uint32_t magic = kDropListMagic;
 		std::vector<std::wstring> names;
 		std::string why;
 	};
 
+	// EVERY LIST THAT IS ALIVE, by its address and nothing else: a handle is looked up here and never read before it is found, so a handle that was freed (or never was one) gives nothing and no freed
+	// memory is touched. Made by OI_DropMake, taken out by DragFinish.
+	std::mutex dropMutex;
+	std::set<const void *> liveDrops;
+
 	DropList *ListOf(HDROP drop)
 	{
-		DropList *const list = static_cast<DropList *>(drop);
+		std::lock_guard<std::mutex> hold(dropMutex);
 
-		return list != nullptr && list->magic == kDropListMagic ? list : nullptr;
+		return drop != nullptr && liveDrops.count(drop) != 0 ? static_cast<DropList *>(drop) : nullptr;
 	}
 }
 
@@ -1382,8 +1387,10 @@ HDROP OI_DropMake(const char *names, size_t bytes, const char *why)
 			end++;
 		}
 
-		// UTF-8 only: a name that is not (or has none) is an empty place, refused later with the others
-		int const chars = end > at ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, names + at, (int)(end - at), nullptr, 0) : 0;
+		// A NAME IS AN EMPTY PLACE (refused later with the others) when it is longer than a name can be, has a zero inside (the look at it and its ending would read different names), or is not
+		// UTF-8; the length given to the converter is an int, so no length over kMostDroppedLetters ever reaches it
+		bool usable = end > at && end - at <= kMostDroppedLetters && memchr(names + at, '\0', end - at) == nullptr;
+		int const chars = usable ? MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, names + at, (int)(end - at), nullptr, 0) : 0;
 		std::wstring wide((size_t)(chars > 0 ? chars : 0), L'\0');
 
 		if (chars > 0)
@@ -1395,7 +1402,18 @@ HDROP OI_DropMake(const char *names, size_t bytes, const char *why)
 		at = end + 1;
 	}
 
+	{
+		std::lock_guard<std::mutex> hold(dropMutex);
+
+		liveDrops.insert(list);
+	}
+
 	return list;
+}
+
+bool OI_DropIsLive(HDROP drop)
+{
+	return ListOf(drop) != nullptr;
 }
 
 const char *OI_DropWhy(HDROP drop)
@@ -1445,13 +1463,18 @@ UINT DragQueryFileW(HDROP drop, UINT index, wchar_t *into, UINT room)
 
 void DragFinish(HDROP drop)
 {
-	DropList *const list = ListOf(drop);
+	DropList *list = nullptr;
 
-	if (list != nullptr)
 	{
-		list->magic = 0;
-		delete list;
+		std::lock_guard<std::mutex> hold(dropMutex);
+
+		if (drop != nullptr && liveDrops.erase(drop) != 0)
+		{
+			list = static_cast<DropList *>(drop);
+		}
 	}
+
+	delete list;   // (nothing for a handle that was freed already, or never was one)
 }
 
 void DragAcceptFiles(HWND, BOOL)

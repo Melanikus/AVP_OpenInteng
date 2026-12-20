@@ -90,6 +90,16 @@ inline std::string DropNotPlainWhy(std::string const &path)
 		return shown + " is not a full name";
 	}
 
+	// no letter below a space, no DEL, and no zero (a zero would end the name for lstat and not for the extension check that reads the wide one): the window layer refuses them already; this is the
+	// second guard at the editor's own boundary
+	for (unsigned char const letter : path)
+	{
+		if (letter < 0x20 || letter == 0x7f)
+		{
+			return shown + " has a control character in its name";
+		}
+	}
+
 	size_t at = 1;
 
 	for (;;)

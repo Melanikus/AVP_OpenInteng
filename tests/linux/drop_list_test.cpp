@@ -91,6 +91,31 @@ static void TestList()
 	DragFinish((HDROP)fake);
 	Check(true, "finishing nothing, or what is not a list, does nothing");
 
+	// A HANDLE THAT WAS FREED answers 0 and is never read (run under the address sanitizer, a read of the freed list is a report)
+	HDROP const gone = OI_DropMake("/a\n", 3, "words");
+
+	Check(OI_DropIsLive(gone) && !OI_DropIsLive(nullptr), "a list is alive until it is finished");
+	DragFinish(gone);
+	Check(!OI_DropIsLive(gone), "and not after");
+	Check(DragQueryFileW(gone, 0xFFFFFFFFu, nullptr, 0) == 0 && DragQueryFileW(gone, 0, big, 64) == 0, "a list that was freed gives 0");
+	Check(std::string(OI_DropWhy(gone)).empty(), "and no words");
+	DragFinish(gone);
+	Check(true, "and finishing it again does nothing");
+
+	// A LONG NAME is an empty place (the length handed to the converter is an int: a name of 20000 letters is no name), the others stay
+	std::string const longLine = "/" + std::string(20000, 'a') + "\n/b\n";
+	HDROP const longs = OI_DropMake(longLine.data(), longLine.size(), "");
+
+	Check(DragQueryFileW(longs, 0xFFFFFFFFu, nullptr, 0) == 2 && DragQueryFileW(longs, 0, nullptr, 0) == 0 && DragQueryFileW(longs, 1, nullptr, 0) == 2, "a name of 20000 letters is an empty place and the next name is read");
+	DragFinish(longs);
+
+	// A ZERO INSIDE A NAME is an empty place (the look at the name and the extension check would read different names)
+	std::string const withZero("/a\0.png\n/b\n", 11);
+	HDROP const zeros = OI_DropMake(withZero.data(), withZero.size(), "");
+
+	Check(DragQueryFileW(zeros, 0xFFFFFFFFu, nullptr, 0) == 2 && DragQueryFileW(zeros, 0, nullptr, 0) == 0 && DragQueryFileW(zeros, 1, nullptr, 0) == 2, "a zero inside a name makes it an empty place and the next name is read");
+	DragFinish(zeros);
+
 	std::string many;
 
 	for (int i = 0; i < 300; i++)
@@ -197,11 +222,24 @@ static void TestLook()
 	Check(why.find("not a full name") != std::string::npos, "a name that is not full is refused: " + why);
 	why = DropNotPlainWhy("");
 	Check(why.find("not a full name") != std::string::npos, "no name is refused: " + why);
+	why = DropNotPlainWhy(std::string("/tmp/a\0b.png", 13));
+	Check(why.find("control character") != std::string::npos, "a zero inside a name is refused: " + why);
+	why = DropNotPlainWhy("/tmp/a\x01" "b.png");
+	Check(why.find("control character") != std::string::npos, "a letter below a space is refused: " + why);
+	why = DropNotPlainWhy("/tmp/a\x7f" "b.png");
+	Check(why.find("control character") != std::string::npos, "a DEL is refused: " + why);
+	why = DropNotPlainWhy("/tmp/a\nb.png");
+	Check(why.find("control character") != std::string::npos, "a new line is refused: " + why);
 
 	std::string const odd = Make(home, "t\x01\xc3\xa9.png");
 
 	why = DropNotPlainWhy(odd);
-	Check(why.find("can't be found") != std::string::npos && why.find('\x01') == std::string::npos && why.find('\xc3') == std::string::npos, "the words carry no letter that is not plain ASCII: " + why);
+	Check(why.find("control character") != std::string::npos && why.find('\x01') == std::string::npos && why.find('\xc3') == std::string::npos, "the words carry no letter that is not plain ASCII: " + why);
+
+	std::string const accented = Make(home, "caf\xc3\xa9.png");
+
+	why = DropNotPlainWhy(accented);
+	Check(why.find("can't be found") != std::string::npos && why.find('\xc3') == std::string::npos, "a UTF-8 letter is no control character, and the words show it as ?: " + why);
 
 	std::string const longName = "/" + std::string(500, 'a');
 

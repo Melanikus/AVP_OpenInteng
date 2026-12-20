@@ -420,6 +420,11 @@ static void HandTheDrop()
 		return;
 	}
 
+	if (bytes > sizeof(names) - 1)
+	{
+		bytes = sizeof(names) - 1;   // the editor's own bound at its boundary: the layer's count is not trusted
+	}
+
 	std::string why = layerWhy;
 	std::string lines;
 	size_t at = 0;
@@ -461,11 +466,30 @@ static void HandTheDrop()
 	if (drop != nullptr)
 	{
 		Hand(kEditorHandle, kMsgDropFiles, (WPARAM)drop, 0);
+
+		// THE HANDLER FREES THE LIST (DragFinish), as on Windows. Where no handler took it (the no-file screen's procedure has no case for a drop, a window that is closing hands it to the default one), the
+		// list is still alive here and is freed now: no drop leaks a list
+		if (OI_DropIsLive(drop))
+		{
+			DragFinish(drop);
+		}
 	}
 }
 
+// HOW MANY PUMPS ARE RUNNING, one inside another: a handler can run a frame of its own that pumps (the file picker's), and a drop must not be handed into the middle of a handler. A drop that comes
+// while a pump is nested stays in the window layer's one place (a second drop is refused there, told "not taken" to its source) and is handed by the outermost pump, once the nested frame has closed:
+// HELD, not refused, because a drop is answered when nothing is running inside the editor, and a window that is open and a menu or a prompt (which the editor's own drop code looks for: video_mode_screen.cpp
+// DropTakenNow) refuse it in words. Dropping while the picker's frame is up and having the file taken when it closes is what the person dropped it for.
+static int pumpDepth = 0;
+
 void EditorWindow_Pump()
 {
+	struct Depth
+	{
+		Depth() { pumpDepth++; }
+		~Depth() { pumpDepth--; }
+	} const depth;
+
 	while (!state.posted.empty())
 	{
 		Message const message = state.posted.front();
@@ -481,7 +505,7 @@ void EditorWindow_Pump()
 		Translate(event);
 	}
 
-	if (state.open)
+	if (state.open && pumpDepth == 1)
 	{
 		HandTheDrop();
 	}
