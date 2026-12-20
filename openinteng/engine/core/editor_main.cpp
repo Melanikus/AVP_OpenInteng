@@ -2350,6 +2350,29 @@ static bool CurrentPlacedSound(OpenLevelFile *open, host::ParentSound *sound)
 	return open && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::Sound && host::Parents_SoundOf(open, specialMode.number, sound);
 }
 
+// The name of the placed object or placed sound that is current on Object Placement, "" when none (the state line's selectedname: a scene says which one a click took, as the
+// title of the list a right click near an object used to open said it)
+static std::string CurrentPlacedName()
+{
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+	host::ParentSound sound;
+	host::RideObject named;
+
+	if (!open || !OnObjectPlacement())
+	{
+		return std::string();
+	}
+
+	if (CurrentPlacedSound(open, &sound))
+	{
+		return sound.name;
+	}
+
+	host::Selected const now = host::Selection_Get();
+
+	return now.kind == host::SelectedKind::Object && host::RideObject_Of(open, now.objectId, &named) ? named.name : std::string();
+}
+
 // Set Parent (AvPx)...: the current object must be one that can follow; then the list of the level's track objects, and Pick
 static void SetParentChoose()
 {
@@ -20536,6 +20559,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			LevelView_SetSelectedColour(selectedColour);
 			snprintf(selectedColourWord, sizeof(selectedColourWord), "%06x", (unsigned)(selectedColour & 0xFFFFFFu));
 			StateLine_Add("selectedcolour", selectedColour ? selectedColourWord : "");   // the harness's: the colour the selected objects are drawn in ("" none)
+			StateLine_Add("selectedname", CurrentPlacedName());   // the harness's: the name of the placed object or sound that is current on Object Placement ("" none)
 
 			bool const iconsWanted = !OnALightScreen() && !(stabilityActive && OnStrategyScreen()) && (OnAPlacementScreen() || OnStrategyScreen()) && !placementSplit;   // (inteng's Edit view's black screen showed none, S-KC-1; the owner's box draws the level, its icons too, round the view's box, which covers what is behind it)
 
