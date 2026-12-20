@@ -40,6 +40,9 @@ int main(int, char **)
 
 	Check(host::kCameraSpeedStart == 6 && least == 3 && by == 3 && most == 3000, "the start is 6, the least 3, a press 3 and the top 3000");
 	Check(host::kCameraStepMostMillimetres == 49153, "one frame moves the camera 49,153 mm at the most (3000 x 163.84 x 0.1 s, and a carried fraction)");
+	Check(host::kCameraSpeedOneStepAboveLeast == least + by && host::kCameraSpeedOneStepBelowTop == most - by && host::CameraSpeed_Pressed(least, true) == least + by && host::CameraSpeed_Pressed(most, false) == most - by
+		&& host::CameraSpeed_Pressed(most - by, true) == most && host::CameraSpeed_Pressed(most - by + 1, true) == most,
+		"one step above the least is 6 and one step below the top 2997: a step up from the least gives 6, a step down from the top gives 2997, a step up from 2997 or from 2998 gives the top");
 
 	// 1. a press against the plain sum
 	{

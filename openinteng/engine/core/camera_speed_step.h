@@ -27,6 +27,13 @@ namespace host
 	int const kCameraSpeedStepBy = 3;      // one press of ] or [
 	int const kCameraStepMostMillimetres = 49153;   // the most one frame moves the camera: see above
 
+	// The speed one step over the least, and the speed one step under the top. Each is written out as a number and the compiler checks it against the named ones above, so the
+	// sums are proved when the editor is built, and the key's tests below are plain comparisons with them.
+	int const kCameraSpeedOneStepAboveLeast = 6;
+	int const kCameraSpeedOneStepBelowTop = 2997;
+	static_assert(kCameraSpeedOneStepAboveLeast == kCameraSpeedLeast + kCameraSpeedStepBy, "one step above the least is the least plus a step");
+	static_assert(kCameraSpeedOneStepBelowTop == kCameraSpeedMost - kCameraSpeedStepBy, "one step below the top is the top less a step");
+
 	// The speed a number from outside gives (the settings file's CameraSpeed=): held to the range
 	inline int CameraSpeed_Held(unsigned int number)
 	{
@@ -38,18 +45,18 @@ namespace host
 	{
 		if (now <= kCameraSpeedLeast)
 		{
-			return faster ? kCameraSpeedLeast + kCameraSpeedStepBy : kCameraSpeedLeast;   // at the least, or under it: brought to the least first
+			return faster ? kCameraSpeedOneStepAboveLeast : kCameraSpeedLeast;   // at the least, or under it: brought to the least first
 		}
 
 		if (now >= kCameraSpeedMost)
 		{
-			return faster ? kCameraSpeedMost : kCameraSpeedMost - kCameraSpeedStepBy;   // at the top, or over it: brought to the top first
+			return faster ? kCameraSpeedMost : kCameraSpeedOneStepBelowTop;   // at the top, or over it: brought to the top first
 		}
 
 		// here the speed is over the least and under the top
 		if (faster)
 		{
-			if (now > kCameraSpeedMost - kCameraSpeedStepBy)
+			if (now > kCameraSpeedOneStepBelowTop)
 			{
 				return kCameraSpeedMost;
 			}
