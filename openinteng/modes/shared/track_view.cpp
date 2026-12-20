@@ -5,6 +5,8 @@
 
 #include <string.h>
 
+#include <algorithm>
+
 namespace host
 {
 	namespace
@@ -132,4 +134,65 @@ namespace host
 
 		return true;
 	}
+}
+
+bool host::TrackView_ShapeOutline(int32_t const *xyz, size_t pointCount, OutlinePolygon const *polygons, size_t polygonCount, uint32_t colour, size_t most, std::vector<TrackLine> *lines, int32_t maxAbs[3])
+{
+	size_t const kMostInAFile = (size_t)1 << 20;   // the most points or polygons a level's shape is read to (model/shape_model.h kMostShapePoints, kMostShapePolygons)
+
+	if (!lines || !maxAbs || pointCount > kMostInAFile || polygonCount > kMostInAFile || (pointCount && !xyz) || (polygonCount && !polygons))
+	{
+		return false;
+	}
+
+	std::vector<uint64_t> sides;   // each side once: its lower point number in the high half, its higher in the low half
+
+	for (size_t i = 0; i < polygonCount; i++)
+	{
+		OutlinePolygon const &polygon = polygons[i];
+		int32_t const count = polygon.count;
+		bool whole = count >= 2 && count <= 5;
+
+		for (int32_t k = 0; whole && k < count; k++)
+		{
+			whole = polygon.corners[k] >= 0 && (size_t)polygon.corners[k] < pointCount;
+		}
+
+		for (int32_t e = 0; whole && e < count; e++)
+		{
+			int32_t const a = polygon.corners[e], b = polygon.corners[(e + 1) % count];
+
+			if (a != b)
+			{
+				sides.push_back(((uint64_t)(uint32_t)std::min(a, b) << 32) | (uint64_t)(uint32_t)std::max(a, b));
+			}
+		}
+	}
+
+	std::sort(sides.begin(), sides.end());
+	sides.erase(std::unique(sides.begin(), sides.end()), sides.end());
+
+	for (size_t i = 0; i < sides.size() && i < most; i++)
+	{
+		size_t const ends[2] = { (size_t)(sides[i] >> 32), (size_t)(sides[i] & 0xffffffffu) };
+		TrackLine line = {};
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			line.from[axis] = xyz[3 * ends[0] + (size_t)axis];
+			line.to[axis] = xyz[3 * ends[1] + (size_t)axis];
+
+			// the distance from the centre, held to a whole number (the farthest a number can be is -2^31, whose distance is 2^31: held at 2^31 - 1)
+			int64_t const a = line.from[axis] < 0 ? -(int64_t)line.from[axis] : (int64_t)line.from[axis];
+			int64_t const b = line.to[axis] < 0 ? -(int64_t)line.to[axis] : (int64_t)line.to[axis];
+			int64_t const farther = std::min<int64_t>(a > b ? a : b, INT32_MAX);
+
+			maxAbs[axis] = farther > maxAbs[axis] ? (int32_t)farther : maxAbs[axis];
+		}
+
+		line.colour = colour;
+		lines->push_back(line);
+	}
+
+	return true;
 }

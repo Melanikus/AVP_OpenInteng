@@ -20562,6 +20562,48 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				if (shown.kind == host::SelectedKind::Object && TrackPivotEditing())
 				{
 					LevelView_ObjectShapeLines(shown.objectId, 0xFF00FF00u, 4000, &shapeLines, shapeAbs);   // (4000: the views take 4096 lines, the rest is the track's)
+
+					// THE GAME HOLDS NO BLOCK FOR EVERY OBJECT (reported 2026-12-20: the pivot edit's views still black but for the track's crosses). The lookup above finds an object's block by its strategy's name,
+					// the object's ID, and the game keeps no such block for 68 of Stranded's 107 objects (the ground, the canyon walls, ...), so it gave nothing and the views had only the crosses to show. Such an
+					// object's shape is read from the level file instead, as Shape Mode and the orbit read it (the shape's own points and polygons, unturned, about the object's place), and drawn the same
+					// green. An object with no shape in the file either (a trigger volume) has none to show: the views have the crosses alone, as they had.
+					if (shapeLines.empty())
+					{
+						OpenLevelFile *const shapeFile = LevelObjects_OpenForEdit();
+						model::ShapeModel fileShape;
+						std::string shapeWhy;
+
+						if (shapeFile && shapeFile->Level() && host::ShapeEdit_Read(shapeFile->Level(), shapeFile, shown.objectId, &fileShape, nullptr, &shapeWhy) == host::ShapeEditResult::Done)
+						{
+							std::vector<int32_t> xyz;
+							std::vector<host::OutlinePolygon> polygons;
+
+							xyz.reserve(fileShape.points.size() * 3);
+							polygons.reserve(fileShape.polygons.size());
+
+							for (model::ShapePoint const &point : fileShape.points)
+							{
+								xyz.push_back(point.x);
+								xyz.push_back(point.y);
+								xyz.push_back(point.z);
+							}
+
+							for (model::ShapePolygon const &polygon : fileShape.polygons)
+							{
+								host::OutlinePolygon one = {};
+
+								for (int k = 0; k < 5; k++)
+								{
+									one.corners[k] = polygon.corners[k];
+								}
+
+								one.count = polygon.cornerCount;
+								polygons.push_back(one);
+							}
+
+							host::TrackView_ShapeOutline(xyz.data(), fileShape.points.size(), polygons.data(), polygons.size(), 0xFF00FF00u, 4000, &shapeLines, shapeAbs);
+						}
+					}
 				}
 
 				if (shown.kind == host::SelectedKind::Object && TrackClipNow(LevelObjects_OpenForEdit(), shown.objectId, &clip) == host::TrackEditResult::Done
