@@ -19,6 +19,10 @@ void WaypointMouseClick(host::PickReport const &picked, int32_t x, int32_t y, in
 // (it asks that pick: true); else false and nothing happens
 bool WaypointMouse_Release(int32_t x, int32_t y);
 
+// The left button's own press and release with the pointer's place, told as they come (the editor's press that asks the pick, and its release): a press is taken by the NEXT frame's pick, and the release may come first
+// (a script's click, a quick hand at a low frame rate): waypoint_press.h says what the pick then makes of it (a click: no drag begun; a drag already let go of: ended at once; the button still down: armed)
+void WaypointMouse_LeftButton(bool down, int32_t x, int32_t y);
+
 // THE WAYPOINT DISPLAY'S CLICK (Vasquez 2026-11-19, the owner's "see and be able to edit all alien paths and volumes across all modules"; named): on the AI modules page (mode 0), where
 // every AI module's alien network is drawn, a plain click on a box of the AI module ALREADY PICKED (the first click is inteng's pick, unchanged) takes the box the line from the camera meets first among EVERY network (in front of the wall the game's line of sight met;
 // not one the camera is inside: WaypointPick_BoxOnRay) and opens its AI module in mode 1 with that box current (WaypointMode::OpenAt), so inteng's editing works on it. False when it

@@ -11823,6 +11823,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain)
 				{
 					pickAsked = true;
+					WaypointMouse_LeftButton(true, host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // (waypoint_mouse.h: told with its release, so the pick can tell a click from a drag already let go of)
 					pickShift = ShiftDown() || (wParam & kHeldShift) != 0;
 					pickCtrl = KeyHeldNow(kKeyCtrl) || (wParam & kHeldCtrl) != 0;
 					pickDelete = KeyHeldNow(kKeyDelete);   // Module Linking: Delete + click takes a module off the picks (slot 0x55 = VK 0x2e, FUN_004c3880)
@@ -11847,6 +11848,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		}
 		case kMsgLeftUp:
 		{
+			WaypointMouse_LeftButton(false, host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // (before every other release handling: see waypoint_mouse.h)
 			host::WaterLook_Release();   // the water's drag ends (water_look.h: only watched; the release goes on below as before)
 
 			// Scroll Lock's pick waiting: the release is the wait's own (its press was), and a miss now waits for a new press (0x472119)
