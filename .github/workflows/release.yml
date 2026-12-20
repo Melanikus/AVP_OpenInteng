@@ -579,7 +579,10 @@ jobs:
           ! readelf -S -W build/open_inteng | grep -q '\.debug_info' || { echo "::error::the shipped program still has its debug text"; exit 1; }
           readelf -x .gnu_debuglink build/open_inteng | grep -q 'open_inteng-' || { echo "::error::the shipped program has no link to its .debug file"; exit 1; }
           readelf -S -W "$debug" 2>/dev/null | grep -q '\.debug_info' || { echo "::error::the .debug file has no debug text"; exit 1; }
-          ! strings -a "$debug" | grep -qF "$GITHUB_WORKSPACE" || { echo "::error::the debug text names a folder of this runner"; exit 1; }
+          # The folders named in the debug text are read with readelf, which DECOMPRESSES the sections with -z (the file is compressed, so `strings` would see nothing of them, and readelf -p without -z prints the compressed bytes): the string tables hold the file
+          # names and the build folder. grep reads ALL of readelf's output, no -q: with -q it would stop at the first match, readelf would be killed by SIGPIPE, and under pipefail the negation
+          # of that failure is "true", so a match in a file this big would pass unseen.
+          if readelf -z -W -p .debug_str -p .debug_line_str "$debug" 2>/dev/null | grep -F "$GITHUB_WORKSPACE" > /dev/null; then echo "::error::the debug text names a folder of this runner"; exit 1; fi
           printf '%s  %s\n' "$(sha256sum < "$debug" | cut -d' ' -f1)" "open_inteng-$commit.debug" > "$RUNNER_TEMP/release-linux/SHA256SUMS-debug"
           ls -l "$debug" "$RUNNER_TEMP/release-linux/SHA256SUMS-debug"
           cat "$RUNNER_TEMP/release-linux/SHA256SUMS-debug"
