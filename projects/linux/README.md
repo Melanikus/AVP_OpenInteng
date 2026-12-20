@@ -50,6 +50,6 @@ To build the 32-bit editor, in a build folder of its own, you need gcc multilib 
 
 ## What is not done
 
-The file pickers, the colour picker, starting a program, the Video mode (Media Foundation), picture import of a JPEG (a PNG and a BMP are read by the editor's own decoders, stand-ins/image_import.cpp), the relay list's signature check (Windows' CNG) and
+The file pickers, the colour picker, starting a program, the Video mode (Media Foundation), picture import of a progressive JPEG (a PNG, a BMP and a baseline JPEG are read by the editor's own decoders, stand-ins/image_import.cpp), the relay list's signature check (Windows' CNG) and
 the Windows crash filter are not on Linux. The editor's file functions still go through the Windows calls (with their Linux bodies in `windows_calls.cpp`); the careful ones
 (`put_in_place.h`, `new_file_save.cpp`) have not had their no-overwrite and no-link tests run on Linux yet.

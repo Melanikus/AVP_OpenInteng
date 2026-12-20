@@ -4,6 +4,7 @@
 tests/host_image_decode_wic_test.cpp
 openinteng/modes/texture-map/image_import.cpp
 openinteng/modes/texture-map/image_decode.cpp
+openinteng/modes/texture-map/image_decode_jpeg.cpp
 openinteng/modes/video/video_import.cpp
 openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
