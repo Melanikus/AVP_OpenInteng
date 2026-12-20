@@ -15105,7 +15105,6 @@ int main(int argc, char **argv)
 
 static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux only: editor_command_line.h)
 {
-	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
 	host::TrackEdit_UseRiders(host::Ride_TrackRead, host::Ride_TrackWrite);   // AvPx's riders: Track Properties' fifth box, written at Stop Track Edit (avpx_ride.h)
@@ -15626,6 +15625,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// it the editor's log only grew: one from real use had reached 129 MB. Only one editor runs from this folder (above), so no other is
 	// writing it. Added 2026-12-14 for the AvP port.
 	ClearLog();
+
+	// The words of "no sound device" go to the status line and the log file when sound is first opened, long after the start: given here, AFTER the settings folder is chosen and the log cleared, because any line
+	// of the game's log written before that makes the game keep the folder it would have used (tests/editor_start_test.cpp reads that no LogString comes before the choice)
+	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
 
 	// The game lists a frame of 33 ms or more as a stall (frame_timing.cpp). The editor's frames are often slower than that with nothing
 	// wrong, and in that log most of the lines were these. A tenth of a second, a pause a person notices, is the editor's bound: our choice.
