@@ -21,9 +21,17 @@ namespace host
 	{
 		VideoImportResult Refused(VideoImportResult result, std::string const &words, std::string *why)
 		{
+			// a refusal is made on the way out of a failed allocation too: it never throws itself (the sentence is then just empty)
 			if (why)
 			{
-				*why = "Import video: " + words;
+				try
+				{
+					*why = "Import video: " + words;
+				}
+				catch (...)
+				{
+					why->clear();
+				}
 			}
 
 			return result;
@@ -164,6 +172,20 @@ namespace host
 			if (!(rate >= 1.0) || !(rate <= (double)kMostFramesPerSecond) || !std::isfinite(rate))
 			{
 				return Refused(VideoImportResult::BadPicture, "the " + name + " film's rate is not 1 to " + std::to_string((long long)kMostFramesPerSecond) + " pictures a second", why);
+			}
+
+			// the work: pixels in a picture, and in all of them (the open walks every picture once)
+			if ((int64_t)width * (int64_t)height > kMostPixelsAPicture)
+			{
+				return Refused(VideoImportResult::TooLarge, "its picture is " + std::to_string((unsigned long long)width) + " x " + std::to_string((unsigned long long)height) + ", which is more than " + std::to_string((long long)kMostPixelsAPicture) +
+					" pixels (4096 x 4096)", why);
+			}
+
+			if ((int64_t)width * (int64_t)height * (int64_t)frames > kMostPixelsInAll)
+			{
+				return Refused(VideoImportResult::TooLong, "its " + std::to_string((unsigned long long)frames) + " pictures of " + std::to_string((unsigned long long)width) + " x " + std::to_string((unsigned long long)height) +
+					" are more work than the reader takes: about " + std::to_string((long long)(((int64_t)width * height * frames) / kPixelsASecondMeasured)) + " seconds of waiting here, and at most " +
+					std::to_string((long long)(kMostPixelsInAll / kPixelsASecondMeasured)) + " are taken", why);
 			}
 
 			double const seconds = (double)frames / rate;

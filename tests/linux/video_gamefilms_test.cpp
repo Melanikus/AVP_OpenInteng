@@ -25,6 +25,7 @@
 #include <string>
 #include <vector>
 
+#include "gamefilm.h"
 #include "smk_encoder.h"
 #include "video_decode.h"
 #include "video_import.h"
@@ -226,6 +227,39 @@ int main()
 			VideoTestCheck(!film->Sound(0, kVideoDecodeMostSoundCall + 1, &past, &reason), "a sound call over the most one call may ask is refused");
 		}
 	}
+
+	// ---- the work a film may ask (CheckHeader): a small file that claims a big picture and many of them
+	{
+		VideoDecodeLimits limits;
+		VideoDecodeInfo info;
+		std::string why;
+
+		limits.mostSeconds = 600;
+		limits.mostSide = 8192;
+
+		VideoImportResult const hugePicture = gamefilm::CheckHeader("Smacker", 8192, 8192, 1, 15.0, 72000, limits, &info, &why);
+
+		VideoTestCheck(hugePicture == VideoImportResult::TooLarge && why.find("16777216") != std::string::npos, "a picture of 8192 x 8192 is refused as over 16,777,216 pixels: " + why);
+
+		limits.mostSide = 4096;
+
+		VideoImportResult const manyBig = gamefilm::CheckHeader("Smacker", 4096, 4096, 72000, 120.0, 72000, limits, &info, &why);
+
+		VideoTestCheck(manyBig == VideoImportResult::TooLong && why.find("seconds of waiting") != std::string::npos && why.find("55") != std::string::npos, "a 72 KB film that claims 72,000 pictures of 4096 x 4096 is refused, with the waiting said in seconds: " + why);
+
+		VideoImportResult const measured = gamefilm::CheckHeader("Bink", 640, 360, 809, 30.0, 5000000, limits, &info, &why);
+
+		VideoTestCheck(measured == VideoImportResult::Done && info.frames == 809, "the real film that was measured (640 x 360, 809 pictures) is taken");
+
+		VideoImportResult const edge = gamefilm::CheckHeader("Bink", 1000, 1000, 1500, 30.0, 5000000, limits, &info, &why);
+		VideoImportResult const over = gamefilm::CheckHeader("Bink", 1000, 1000, 1501, 30.0, 5000000, limits, &info, &why);
+
+		VideoTestCheck(edge == VideoImportResult::Done && over == VideoImportResult::TooLong, "the bound is 1,500,000,000 pixels in all: 1500 pictures of 1000 x 1000 are taken, 1501 are not");
+	}
+
+	// ---- the sound a library counts for a frame is the sound it copied: at most its ideal buffer
+	VideoTestCheck(gamefilm::SoundBytesToTake(100, 4000) == 100 && gamefilm::SoundBytesToTake(4000, 4000) == 4000 && gamefilm::SoundBytesToTake(4001, 4000) == 4000 && gamefilm::SoundBytesToTake(0xFFFFFFFFu, 4000) == 4000,
+		"a frame that counts more sound than the ideal buffer is held to the ideal buffer");
 
 	// ---- the whole path: read the file, the ending's content type, then the clip
 	VideoTestWriteFile("three.smk", smk);

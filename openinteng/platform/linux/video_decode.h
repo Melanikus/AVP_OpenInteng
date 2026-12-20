@@ -22,6 +22,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -39,6 +40,9 @@ namespace host
 		// What the file's NAME ended in, in small letters with its dot (".smk"), or "" when it is not known. A decoder that takes more than one kind of film picks by it first, and then
 		// holds it to the file's own first bytes: a name that says one kind over bytes of another is refused in words (added 2026-12-20 for the game's own films)
 		std::string ending;
+		// Asked now and then while a decoder does the work of the open (a film's sound comes with its pictures, so the open walks every picture once): false stops the open, which then gives
+		// VideoImportResult::Stopped. Empty: never asked (added 2026-12-20, after the review of the game's films decoder)
+		std::function<bool()> keepGoing;
 	};
 
 	// What the file says about itself, copied out ONCE at the open: every number is checked and held by the decoder, and is never read from the file again

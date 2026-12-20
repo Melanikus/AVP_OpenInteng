@@ -4,6 +4,9 @@
 // The film is opened from the caller's bytes (Smacker_OpenMemory, the game's patch SM-P30: the library reads through a reader that never goes past the size, and never copies). At the open the picture's
 // sides, its rate and its number of pictures are held to the limits (CheckHeader), and the sound (the film's first track, which is the one the game plays) is decoded once, whole, into 22,050 Hz mono, and
 // kept: Smacker's sound comes with the pictures, frame by frame, so there is no other way to it. Then the film is opened again for the pictures, which are decoded in order when asked for.
+// KNOWN LIMIT (to be fixed in the library): a film whose picture data is shorter than its header's count of pictures gives the LAST GOOD picture again after the data ends. The
+// library's read fails and skips the picture and says nothing (Smacker_GetNextFrame gives only the number), so this decoder cannot tell it from a picture that did not change. No crash, no extra time; the clip
+// then holds a repeated picture. A patch to the library that says "failed" (its stream's Is_Failed) would let this decoder refuse the film as cut short.
 #ifdef OI_GAMEFILMS_DECODER
 
 #include "gamefilm.h"
@@ -231,16 +234,30 @@ namespace host
 						return Refused(VideoImportResult::CantRead, "there was no memory for its sound", why);
 					}
 
-					for (int64_t k = 0; k < film->info.frames && !maker->TooLong(); k++)
+					// each frame's share is taken inside a try: the sound maker grows its vectors (up to 26 MB), and a memory that runs out is a refusal, never an exception out of the open
+					try
 					{
-						Smacker_GetNextFrame(film->handle);
+						for (int64_t k = 0; k < film->info.frames && !maker->TooLong(); k++)
+						{
+							// the open walks every picture once: the editor's stop is asked every 8 pictures
+							if ((k & 7) == 0 && limits.keepGoing && !limits.keepGoing())
+							{
+								return Refused(VideoImportResult::Stopped, "the read was stopped", why);
+							}
 
-						uint32_t const got = Smacker_GetAudioData(film->handle, 0, (int16_t *)block.data());
+							Smacker_GetNextFrame(film->handle);
 
-						maker->Add(block.data(), got > block.size() ? block.size() : got);
+							uint32_t const got = Smacker_GetAudioData(film->handle, 0, (int16_t *)block.data());
+
+							maker->Add(block.data(), SoundBytesToTake(got, sound.idealBufferSize));
+						}
+
+						maker->Finish();
 					}
-
-					maker->Finish();
+					catch (std::bad_alloc const &)
+					{
+						return Refused(VideoImportResult::CantRead, "there was no memory for its sound", why);
+					}
 
 					if (maker->TooLong())
 					{

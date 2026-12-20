@@ -26,6 +26,19 @@ namespace host
 	{
 		int64_t const kMostFramesPerSecond = 120;
 
+		// THE WORK A FILM MAY ASK AT THE OPEN. A film's sound comes with its pictures, so the open decodes every picture once (and a read decodes them again): a small file may claim a picture of 4096 x 4096 and
+		// 72,000 of them, and the editor would stand still for minutes. So the pixels of one picture, and the pixels of all of them, are held. Measured 2026-12-20 on the real films, in WSL on this PC: a
+		// Bink film of 640 x 360 and 809 pictures (186 million pixels in all) opened in 6.8 s, about 27 million pixels a second; the bound is 1,500,000,000, about a minute on that PC.
+		int64_t const kMostPixelsAPicture = 16777216;          // 4096 x 4096, the most the libraries make a picture of themselves (SM-P2)
+		int64_t const kMostPixelsInAll = 1500000000;
+		int64_t const kPixelsASecondMeasured = 27000000;
+
+		// How many of the bytes a library counted for one frame's sound are the sound: the library copies at most its ideal buffer's size, whatever it counts, so a larger count is not more sound
+		inline size_t SoundBytesToTake(uint32_t counted, uint32_t idealBufferSize)
+		{
+			return counted > idealBufferSize ? (size_t)idealBufferSize : (size_t)counted;
+		}
+
 		// A refusal: the result, and its sentence for the status line
 		VideoImportResult Refused(VideoImportResult result, std::string const &words, std::string *why);
 
@@ -63,6 +76,10 @@ namespace host
 		// The checks every kind makes of what the film says about itself, in one place: the picture's sides (1 to the limits' mostSide), its rate (1 to 120 a second) and how many pictures there are
 		// against its length. Fills `info` (width, height, frames, framesPerSecond, lengthMs); the sound is the caller's.
 		VideoImportResult CheckHeader(char const *kind, uint32_t width, uint32_t height, uint32_t frames, double rate, size_t fileSize, VideoDecodeLimits const &limits, VideoDecodeInfo *info, std::string *why);
+
+		// Bink's three planes made BGRA with the game shader's own numbers (see gamefilm_bik.cpp): y is width x height (a row yPitch bytes on), u and v are chromaWidth x chromaHeight (a row uPitch
+		// and vPitch on), each chroma sample taken for the 2 x 2 pixels it covers (the last one for any beyond the plane), out is width x height x 4 bytes (B, G, R, 255). The caller has held the planes to those sizes.
+		void Yuv420ToBgra(uint8_t const *y, size_t yPitch, uint8_t const *u, size_t uPitch, uint8_t const *v, size_t vPitch, uint32_t width, uint32_t height, uint32_t chromaWidth, uint32_t chromaHeight, uint8_t *out);
 
 		// Each kind's open: the bytes are of that kind already (their first four letters have been looked at)
 		VideoImportResult OpenSmacker(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why);

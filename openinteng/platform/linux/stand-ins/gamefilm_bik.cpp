@@ -5,9 +5,10 @@
 // sides, its rate and its number of pictures are held to the limits (CheckHeader), and the sound (the film's first track, the one the game plays) is decoded once, whole, into 22,050 Hz mono and kept.
 // Then the film is opened again for the pictures, which are decoded in order when asked for.
 //
-// THE COLOURS: the library gives three planes (Y whole size, U and V half of it each way). The game's own shader (shaders/hlsl/fmvPixel.psh) turns them into red, green and blue with these numbers, and
-// so does this, in whole-number arithmetic, so a Bink film looks here as it does in the game: the same coefficients, the same offsets (Y less 16/256 of full, U and V less 128/256 of full), each chroma
-// sample used for the 2 x 2 pixels it covers (the game's chroma is stretched by the video card; here it is the nearest sample).
+// THE COLOURS are made by gamefilm_colours.cpp (Yuv420ToBgra).
+// KNOWN LIMIT (to be fixed in the library): a film whose picture data is shorter than its header's count of pictures gives the LAST GOOD picture again after the data ends. The
+// library's read fails and skips the picture and says nothing (Bink_GetNextFrame gives only the number), so this decoder cannot tell it from a picture that did not change. No crash, no extra time; the clip
+// then holds a repeated picture. A patch to the library that says "failed" (its stream's Is_Failed) would let this decoder refuse the film as cut short.
 #ifdef OI_GAMEFILMS_DECODER
 
 #include "gamefilm.h"
@@ -24,18 +25,6 @@ namespace host
 		namespace
 		{
 			uint32_t const kMostSoundBytesAFrame = 4u * 1024 * 1024;
-
-			// the shader's numbers (each times 255), as 16.16 whole numbers
-			int64_t const kYFor = (int64_t)(0.00456621 * 255.0 * 65536.0 + 0.5);
-			int64_t const kVForRed = (int64_t)(0.00625893 * 255.0 * 65536.0 + 0.5);
-			int64_t const kUForGreen = (int64_t)(0.00153632 * 255.0 * 65536.0 + 0.5);     // taken away
-			int64_t const kVForGreen = (int64_t)(0.00318811 * 255.0 * 65536.0 + 0.5);     // taken away
-			int64_t const kUForBlue = (int64_t)(0.00791071 * 255.0 * 65536.0 + 0.5);
-
-			uint8_t Clamp8(int64_t value)
-			{
-				return (uint8_t)(value < 0 ? 0 : (value > 255 ? 255 : value));
-			}
 
 			class BinkFilm : public VideoDecoder
 			{
@@ -127,30 +116,7 @@ namespace host
 						return Fail("there was no memory for a picture", why);
 					}
 
-					uint8_t *to = bgra->data();
-
-					for (uint32_t y = 0; y < info.height; y++)
-					{
-						uint32_t const cy = std::min(y / 2, chromaHeight - 1);
-						uint8_t const *const lumaRow = planes[0].data + (size_t)y * planes[0].pitch;
-						uint8_t const *const uRow = planes[1].data + (size_t)cy * planes[1].pitch;
-						uint8_t const *const vRow = planes[2].data + (size_t)cy * planes[2].pitch;
-
-						for (uint32_t x = 0; x < info.width; x++)
-						{
-							uint32_t const cx = std::min(x / 2, chromaWidth - 1);
-							// the shader's own offsets: Y less 16/256 of full scale, U and V less 128/256 (a value v of 0 to 255 is v / 255 there), all times 256 here
-							int64_t const y256 = (int64_t)lumaRow[x] * 256 - 16 * 255;
-							int64_t const u256 = (int64_t)uRow[cx] * 256 - 128 * 255;
-							int64_t const v256 = (int64_t)vRow[cx] * 256 - 128 * 255;
-							int64_t const scale = 65536 * 256;
-
-							*to++ = Clamp8((kYFor * y256 + kUForBlue * u256 + scale / 2) / scale);                          // blue
-							*to++ = Clamp8((kYFor * y256 - kUForGreen * u256 - kVForGreen * v256 + scale / 2) / scale);      // green
-							*to++ = Clamp8((kYFor * y256 + kVForRed * v256 + scale / 2) / scale);                           // red
-							*to++ = 255;
-						}
-					}
+					Yuv420ToBgra(planes[0].data, planes[0].pitch, planes[1].data, planes[1].pitch, planes[2].data, planes[2].pitch, info.width, info.height, chromaWidth, chromaHeight, bgra->data());
 
 					*timeUnits = (int64_t)((double)n * (double)kVideoImportTimeUnitsPerSecond / info.framesPerSecond);
 
@@ -267,16 +233,30 @@ namespace host
 					return Refused(VideoImportResult::CantRead, "there was no memory for its sound", why);
 				}
 
-				for (int64_t k = 0; k < film->info.frames && !maker->TooLong(); k++)
+				// each frame's share is taken inside a try: the sound maker grows its vectors (up to 26 MB), and a memory that runs out is a refusal, never an exception out of the open
+				try
 				{
-					Bink_GetNextFrame(film->handle, film->planes);
+					for (int64_t k = 0; k < film->info.frames && !maker->TooLong(); k++)
+					{
+						// the open walks every picture once: the editor's stop is asked every 8 pictures
+						if ((k & 7) == 0 && limits.keepGoing && !limits.keepGoing())
+						{
+							return Refused(VideoImportResult::Stopped, "the read was stopped", why);
+						}
 
-					uint32_t const got = Bink_GetAudioData(film->handle, 0, (int16_t *)block.data());
+						Bink_GetNextFrame(film->handle, film->planes);
 
-					maker->Add(block.data(), got > block.size() ? block.size() : got);
+						uint32_t const got = Bink_GetAudioData(film->handle, 0, (int16_t *)block.data());
+
+						maker->Add(block.data(), SoundBytesToTake(got, sound.idealBufferSize));
+					}
+
+					maker->Finish();
 				}
-
-				maker->Finish();
+				catch (std::bad_alloc const &)
+				{
+					return Refused(VideoImportResult::CantRead, "there was no memory for its sound", why);
+				}
 
 				if (maker->TooLong())
 				{

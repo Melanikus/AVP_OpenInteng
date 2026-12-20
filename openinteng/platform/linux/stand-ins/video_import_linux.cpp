@@ -85,7 +85,7 @@ namespace
 		return ending;
 	}
 
-	VideoImportResult OpenForRead(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t mostSeconds, std::unique_ptr<VideoDecoder> *decoder, std::string *why)
+	VideoImportResult OpenForRead(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t mostSeconds, std::unique_ptr<VideoDecoder> *decoder, std::string *why, std::function<bool()> const &keepGoing = std::function<bool()>())
 	{
 		if (bytes.empty())
 		{
@@ -108,6 +108,7 @@ namespace
 		limits.mostSeconds = mostSeconds;
 		limits.mostSide = kVideoImportMostSide;
 		limits.ending = EndingOfContentType(contentType);
+		limits.keepGoing = keepGoing;
 
 		VideoImportResult const opened = VideoDecode_Open(bytes.data(), bytes.size(), limits, decoder, why);
 
@@ -254,7 +255,7 @@ host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &
 	}
 
 	std::unique_ptr<VideoDecoder> decoder;
-	VideoImportResult const opened = OpenForRead(bytes, contentType, mostSeconds, &decoder, why);
+	VideoImportResult const opened = OpenForRead(bytes, contentType, mostSeconds, &decoder, why, [&progress]() { return !progress || progress(0); });
 
 	if (opened != VideoImportResult::Done)
 	{
