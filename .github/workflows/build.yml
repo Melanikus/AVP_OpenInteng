@@ -243,7 +243,7 @@ jobs:
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       # (gl_worker_context_test and gl_picture_failure_test need an X display with GLX: this machine has none, so each says so and ends with 77, which ctest counts as skipped)
       - name: Build the editor and the tests
-        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test gl_picture_failure_test
+        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test gl_picture_failure_test image_import_linux_test host_image_decode_test
 
       # What the program is, said by what it is: a 64-bit ELF, and asking for no shared library but these. libopenal.so.1 is ours (built above from the pinned source, in the build folder);
       # libX11 and libGL are the system's; the rest is the C and C++ runtime. A new name here is a library we did not choose: the step fails and says which.
