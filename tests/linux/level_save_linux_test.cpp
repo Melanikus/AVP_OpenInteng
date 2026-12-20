@@ -458,6 +458,7 @@ int main()
 		host::LevelSaveOver const longName = sitting.Save(&open, (c.folder + "/" + std::string(300, 'n') + ".rif").c_str(), &backup, &why);
 
 		Check(longName != host::LevelSaveOver::Saved && Listing(c.folder) == "Real.rif", "a name of 300 letters: not saved, nothing is made (" + why + ")");
+		Check(why.find("too long") != std::string::npos && why.find("at most 243 letters") != std::string::npos, "a name of 300 letters: the words say the path is too long, and how long it may be (" + why + ")");
 
 		mkdir((c.folder + "/sub").c_str(), 0755);
 		host::LevelSaveOver const up = sitting.Save(&open, (c.folder + "/sub/../Up.rif").c_str(), &backup, &why);

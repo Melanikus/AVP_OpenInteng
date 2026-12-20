@@ -142,9 +142,16 @@ namespace host
 		// The target is one the editor writes over: a .rif with room for ".saving" and ".bak" in its path, not a folder, not read-only. *exists: a file is there now.
 		LevelSaveOver TargetIsUsable(OpenLevelFile *open, std::string const &target, bool *exists, std::string *why)
 		{
-			if (!open || !open->Level() || target.empty() || !EndsWithRif(target) || target.size() + 16 >= MAX_PATH)
+			if (!open || !open->Level() || target.empty() || !EndsWithRif(target))
 			{
 				*why = "no level, or the file to save over is not a .rif: " + target;
+				return LevelSaveOver::BadTarget;
+			}
+
+			// room for ".saving" and ".bak.saving" after the path, all within MAX_PATH (260): a path of 244 letters or more is refused, and the words say so (they said "not a .rif" for it until 2026-12-20)
+			if (target.size() + 16 >= MAX_PATH)
+			{
+				*why = "the path to save to is too long (at most " + std::to_string(MAX_PATH - 17) + " letters, to leave room for the editor's .saving and .bak files beside it): " + target;
 				return LevelSaveOver::BadTarget;
 			}
 
