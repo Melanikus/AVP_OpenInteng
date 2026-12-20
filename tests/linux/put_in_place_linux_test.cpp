@@ -34,6 +34,9 @@ host::FilePickerAnswer host::FilePicker_Run(host::FilePickerRequest const &, std
 	return host::FilePickerAnswer::NoFrames;
 }
 
+// windows_calls.cpp's ReplaceFileA calls this, when a test has set it, between the two moves of a replace with a backup (a place where a program can end): see the test below
+extern void (*OI_TestsBetweenReplaceMoves)();
+
 static int checksRun = 0, checksFailed = 0, found = 0;
 
 static void Check(bool holds, std::string const &what)
@@ -284,17 +287,13 @@ int main()
 		Make(target, oldBytes, 0600);
 		Write(target, newBytes, true);
 
-		if (stat(target.c_str(), &seen) == 0 && (seen.st_mode & 0777) != 0600)
-		{
-			char words[160];
+		bool const there = stat(target.c_str(), &seen) == 0;
 
-			snprintf(words, sizeof words, "a settings file of mode 0600 comes back as 0%o after a write (the new copy is made with the default mode): a private file can become readable by others", (unsigned)(seen.st_mode & 0777));
-			Found(words);
-		}
-		else
-		{
-			Check(true, "the mode of the file is kept");
-		}
+		Check(there && (seen.st_mode & 07777) == 0600, "a settings file of mode 0600 stays 0600 after a write (Windows' replace merges the old file's attributes into the new one, and so does this)");
+
+		Make(target, oldBytes, 0640);
+		Write(target, newBytes, true);
+		Check(stat(target.c_str(), &seen) == 0 && (seen.st_mode & 07777) == 0640, "a settings file of mode 0640 stays 0640");
 	}
 
 	// 2. THE TARGET IS NOT A PLAIN FILE
@@ -318,11 +317,9 @@ int main()
 		symlink("real.ini", target.c_str());
 		Write(target, newBytes, true);
 		Check(Holds(real, oldBytes), "a link: the file it points at is as it was (never written through)");
-
-		if (!IsLink(target))
-		{
-			Found("a link standing in the settings file's place is REPLACED by a plain file with the new bytes (the link is gone, the file it pointed at untouched): the write never goes through a link, but a dotfile link is lost");
-		}
+		// THE CHOICE, kept: a link standing in the settings file's place is a NAME, and the name is taken over by a plain file with the new bytes (the link is gone, the file it pointed at untouched).
+		// The write never goes through a link; a settings file that is a link (a dotfile kept elsewhere) becomes a plain file the first time the editor keeps a setting.
+		Check(!IsLink(target) && Holds(target, newBytes), "a link: its name is taken over by a plain file with the new bytes");
 	}
 	{
 		Case c("the target is a link to nothing");
@@ -350,16 +347,17 @@ int main()
 		std::string const target = c.folder + "/settings.ini";
 
 		Make(target, oldBytes, 0444);
-		bool const done = Write(target, newBytes, true);
 
-		if (done && Holds(target, newBytes))
-		{
-			Found("a read-only (0444) settings file is REPLACED: Linux's rename ignores the file's own mode (only the folder's matters). The level's save asks the mode itself and refuses (MayWriteOver); the settings writer does not ask");
-		}
-		else
-		{
-			Check(!done && Holds(target, oldBytes), "read-only: refused, the file is as it was");
-		}
+		std::string why;
+		bool left = false;
+		bool const done = host::PutInPlace_WriteSmallFile(target.c_str(), newBytes, true, &why, &left);
+
+		Check(!done && Holds(target, oldBytes), "read-only: refused, the file is as it was (Linux's rename would ignore the file's own mode)");
+		Check(why.find("read-only") != std::string::npos, "read-only: the words say so (" + why + ")");
+		Check(Listing(c.folder) == "settings.ini", "read-only: no new copy is left beside it (" + Listing(c.folder) + ")");
+
+		std::string why2;
+		Check(!host::PutInPlace_WriteSetting(target.c_str(), "Editor", "CameraSpeed", "9", &why2, &left) && Holds(target, oldBytes) && why2.find("read-only") != std::string::npos, "read-only, a setting: refused with words, the file as it was");
 	}
 	{
 		Case c("the target has a second name");
@@ -647,26 +645,65 @@ int main()
 
 		if (child == 0)
 		{
-			// the replace's first move done and its second not: a step of the test's that does what the stand-in's first half does, then ends the program
-			host::PutInPlace_TestsStep() = [](LPCSTR replaced, LPCSTR, LPCSTR backupName, DWORD, LPVOID, LPVOID) -> BOOL
-			{
-				rename(replaced, backupName);
-				_exit(0);
-			};
+			// the program ends between the two moves of the replace, at the place the stand-in says it can
+			OI_TestsBetweenReplaceMoves = []() { _exit(0); };
 			host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str());
 			_exit(1);
 		}
 
 		waitpid(child, nullptr, 0);
 
-		bool const missing = Absent(target);
+		// THE LEVEL'S NAME IS NEVER EMPTY: ended between the moves, the level's name holds a whole level (the old one: the new one is still beside it), and the backup's name holds the old one too
+		Check(Holds(target, "old level"), "ended between the moves: the level's name still holds the old level, whole");
+		Check(Holds(fresh, "new level"), "ended between the moves: the new level is whole under its own name");
+		Check(Holds(backup, "old level") || Absent(backup), "ended between the moves: the backup's name holds the old level, or nothing");
+	}
+	{
+		Case c("replace with a backup: the program is killed again and again while it replaces");
+		std::string const target = c.folder + "/level.rif", fresh = c.folder + "/level.rif.saving", backup = c.folder + "/level.rif.bak.saving";
+		int whole = 0, bad = 0;
 
-		Check(Holds(backup, "old level") && Holds(fresh, "new level"), "ended between the moves: the old level is whole under the backup's name and the new one whole under its own");
+		Make(target, "level 0");
+		srand(777);
 
-		if (missing)
+		for (int round = 0; round < 80; round++)
 		{
-			Found("a program that ends BETWEEN the two moves of a replace with a backup leaves NO file at the level's name until the next start looks (both levels are whole beside it): the same window Windows' ReplaceFile has. Linux could keep the name filled the whole time (a hard link to the backup's name, then one rename over the target): a choice, not made here");
+			std::string const was = "level " + std::to_string(round) + std::string(3000, 'o'), now = "level " + std::to_string(round + 1) + std::string(3000, 'n');
+
+			Make(target, was);
+			unlink(backup.c_str());
+			Make(fresh, now);
+
+			pid_t const child = fork();
+
+			if (child == 0)
+			{
+				struct timespec pause = { 0, (long)(rand() % 40000) };
+
+				nanosleep(&pause, nullptr);
+				host::PutInPlace_Replace(target.c_str(), fresh.c_str(), backup.c_str());
+				_exit(0);
+			}
+
+			struct timespec wait = { 0, (long)(rand() % 150000) };
+
+			nanosleep(&wait, nullptr);
+			kill(child, SIGKILL);
+			waitpid(child, nullptr, 0);
+
+			std::string text;
+
+			if (Text(target, &text) && (text == was || text == now))
+			{
+				whole++;
+			}
+			else
+			{
+				bad++;
+			}
 		}
+
+		Check(bad == 0 && whole == 80, "killed 80 times at random moments: the level's name always held a whole level, the old or the new one (" + std::to_string(whole) + " of 80)");
 	}
 
 	rmdir(folderMade);

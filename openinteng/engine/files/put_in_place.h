@@ -284,6 +284,22 @@ namespace host
 	// its target. made (when not null) gets the new copy's numbers on the disk, read through the handle it was made with
 	inline bool PutInPlace_MakeNewCopy(char const *target, std::string const &bytes, bool targetThere, std::string *why, BY_HANDLE_FILE_INFORMATION *made = nullptr)
 	{
+#if defined(OPEN_INTENG_LINUX)
+		// A READ-ONLY FILE IS NOT WRITTEN OVER. Linux's rename takes a name over whatever the file's own mode says (only the folder's mode is asked), so the refusal is made here, with words, as the
+		// level's save asks the mode itself (OpenLevelFile::MayWriteOver). The mode is the stand-in's own word for it: no write bit at all (GetFileAttributesA). (Added 2026-12-20:
+		// tests/linux/put_in_place_linux_test.cpp.)
+		if (targetThere)
+		{
+			DWORD const attributes = GetFileAttributesA(target);
+
+			if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) != 0)
+			{
+				*why = "\"" + PutInPlace_NameOf(target) + "\" is read-only, so it is left as it is";
+				return false;
+			}
+		}
+#endif
+
 		std::string const newCopy = std::string(target) + ".writing";
 		HANDLE out = CreateFileA(newCopy.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
 

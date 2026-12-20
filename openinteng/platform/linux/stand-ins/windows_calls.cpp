@@ -275,6 +275,9 @@ int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *s
 	return a == b ? CSTR_EQUAL : (a < b ? CSTR_LESS_THAN : CSTR_GREATER_THAN);
 }
 
+// For a test (tests/linux/put_in_place_linux_test.cpp): called, when set, between the two moves of a replace with a backup, the place where a program that ends leaves the level in its half-way state
+void (*OI_TestsBetweenReplaceMoves)() = nullptr;
+
 // REAL: ReplaceFile puts the new file in the old one's place in one step (rename over it), the old one first kept as the backup when a backup is named
 BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const char *backupName, DWORD, void *, void *)
 {
@@ -310,14 +313,75 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 		return FALSE;
 	}
 
-	if (backup && rename(replaced, backup) != 0)
+	// THE OLD FILE'S MODE goes to the new one, as Windows' ReplaceFile merges the replaced file's attributes into the replacement (REPLACEFILE_IGNORE_MERGE_ERRORS, which the editor passes, says a failure of
+	// that merge is not a failure of the replace): a settings file of mode 0600 stays 0600, a level of 0664 stays so. A link has no mode of its own to give. (Fixed 2026-12-20: the new file came with the
+	// default mode, so a private settings file became readable by others. tests/linux/put_in_place_linux_test.cpp.)
+	if (S_ISREG(there.st_mode))
 	{
-		SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
-		return FALSE;
+		chmod(replacement, there.st_mode & 07777);
+	}
+
+	bool keptByLink = false;
+	bool backupWas = false;
+
+	if (backup)
+	{
+		struct stat older;
+
+		backupWas = lstat(backup, &older) == 0;
+
+		// THE LEVEL'S NAME IS NEVER EMPTY. Windows' ReplaceFile moves the old file to the backup's name first and the new one into its name second, and a program that ends between the two leaves no
+		// file under the level's name (both are whole, beside it). Here the old file is first given a SECOND name, a hard link under "<backup>.holding", which is moved over the backup's name in one step (an
+		// older backup replaced in that step, never deleted first); then the new file is renamed over the level's name, in one step. At every moment the level's name holds a whole file, the old one or the
+		// new one. A disk with no hard links (FAT and some network shares) gets the two plain moves instead, with the window Windows has. (Closed 2026-12-20: tests/linux/put_in_place_linux_test.cpp.)
+		std::string const holding = std::string(backup) + ".holding";
+
+		for (int attempt = 0; attempt < 2 && !keptByLink; attempt++)
+		{
+			if (link(replaced, holding.c_str()) == 0)
+			{
+				if (rename(holding.c_str(), backup) == 0)
+				{
+					keptByLink = true;
+				}
+				else
+				{
+					unlink(holding.c_str());
+					SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
+					return FALSE;
+				}
+			}
+			else if (errno == EEXIST && attempt == 0)
+			{
+				unlink(holding.c_str());   // a name this call makes, left by a program that ended: only the name is taken away (a link there is never followed)
+			}
+			else
+			{
+				break;
+			}
+		}
+
+		if (!keptByLink && rename(replaced, backup) != 0)
+		{
+			SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
+			return FALSE;
+		}
+	}
+
+	if (backup && OI_TestsBetweenReplaceMoves)
+	{
+		OI_TestsBetweenReplaceMoves();
 	}
 
 	if (rename(replacement, replaced) != 0)
 	{
+		if (keptByLink && !backupWas)
+		{
+			unlink(backup);   // the backup's name was made by this call and the old file never left its own: nothing moved
+			SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
+			return FALSE;
+		}
+
 		SetLastError(backup ? ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 : ERROR_UNABLE_TO_REMOVE_REPLACED);
 		return FALSE;
 	}
