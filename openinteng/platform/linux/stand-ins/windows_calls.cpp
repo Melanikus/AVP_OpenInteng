@@ -627,7 +627,7 @@ DWORD GetPrivateProfileStringA(const char *section, const char *key, const char 
 		copied = holds;
 	}
 
-	memcpy(into, value.data(), copied);
+	value.copy(into, copied);   // the string's own copy of its first "copied" characters: the same bytes memcpy put there, and it adds no closing 0, so that is written below
 	into[copied] = 0;
 	return (DWORD)copied;
 }
