@@ -835,6 +835,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 static bool keyMenuStopped = false;   // this step found nothing to press: the rest of its frames press nothing
 static int keyMenuRow = -1;           // the bar row (physical) and the title in it that the step opened
 static int keyMenuTitle = -1;
+static bool keyMenuDirect = false;    // the title's menu has ONE row: pressing the title runs it, no drop-down opens (Strategy Data's Find Object, Find Errors, Help)
 
 // A menu's or an item's words as a script names them: lower case, the & mark and any shortcut text after a tab taken out
 static std::string KeyScriptMenuWords(char const *shown)
@@ -944,6 +945,7 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 				{
 					keyMenuRow = (int)row;
 					keyMenuTitle = (int)m;
+					keyMenuDirect = barRows.menus[row][m].count == 1;
 					break;
 				}
 			}
@@ -953,6 +955,18 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 		{
 			KeyScriptMenuStop("no menu titled \"" + parts[0] + "\" on the bar; the titles are: " + titles);
 			return;
+		}
+
+		// a title that is its own row: its press runs it, so the row asked for is checked BEFORE the press, never after
+		if (keyMenuDirect && parts.size() == 2)
+		{
+			ui::Menu const &only = barRows.menus[keyMenuRow][keyMenuTitle];
+
+			if (KeyScriptMenuWords(only.items[0].name) != parts[1])
+			{
+				KeyScriptMenuStop("no item \"" + parts[1] + "\" in \"" + parts[0] + "\"; its one row is: " + std::string(only.items[0].name) + " (nothing pressed)");
+				return;
+			}
 		}
 
 		// the pointer to the top edge, over the title: the bar shows while it is there (the title's own row too: the pointer stays inside the bars' height)
@@ -978,6 +992,18 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	{
 		ui::Box const title = bar.TitleBox((size_t)keyMenuTitle);
 		char const *const verbWord = step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu";
+
+		// a title that is its own row, only pointed at (menulit:): the pointer goes on the title and nothing is pressed
+		if (keyMenuDirect && step.kind == host::KeyStepKind::MenuLit && parts.size() == 2)
+		{
+			int pointX = 0, pointY = 0;
+
+			KeyScriptPanelsToWindow(title.x + title.width / 2, title.y + title.height / 2, &pointX, &pointY);
+			KeyScriptMouse(kMsgMouseMove, 0, pointX, pointY);
+			printf("AVP_OpenInteng: keys: menulit %s: pointer on the title \"%s\", which is the row itself\n", step.text.c_str(), parts[0].c_str());
+			fflush(stdout);
+			return;
+		}
 
 		// the title's menu is open already (a menulit: left it open with its row lit): a press on the title would close it, so a menu: step after it goes on from the open menu
 		if (bar.IsOpen() && bar.OpenMenu() == keyMenuTitle)
@@ -1005,6 +1031,24 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	}
 
 	std::string const &want = parts[(size_t)frame - 1];
+
+	// A TITLE THAT IS ITS OWN ROW (one row, no drop-down): its press already ran it, or menulit's pointer is on it: the row's words must be its own, and there is nothing more to press
+	if (keyMenuDirect && parts.size() == 2 && !bar.IsOpen())
+	{
+		ui::Menu const &only = barRows.menus[keyMenuRow][keyMenuTitle];
+
+		if (only.count != 1 || KeyScriptMenuWords(only.items[0].name) != want)
+		{
+			KeyScriptMenuStop("no item \"" + want + "\" in \"" + parts[0] + "\"; its one row is: " + std::string(only.count ? only.items[0].name : "?"));
+			return;
+		}
+
+		printf("AVP_OpenInteng: keys: %s %s: the title is the row \"%s\": %s\n", step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu", step.text.c_str(), want.c_str(),
+			step.kind == host::KeyStepKind::MenuLit ? "only pointed at" : "its press ran it");
+		fflush(stdout);
+		return;
+	}
+
 	// menulit:'s last part is only pointed at (the row is lit for the next shot), and the row must be the only one with those words; every other part is clicked as menu: does
 	bool const lit = step.kind == host::KeyStepKind::MenuLit && (size_t)frame == parts.size();
 	char const *const verb = step.kind == host::KeyStepKind::MenuLit ? "menulit" : "menu";
