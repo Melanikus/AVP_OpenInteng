@@ -114,6 +114,64 @@ namespace host
 			return false;
 		}
 
+		// A letter a menu's or a pop-up's words can hold (letters, digits, _ for a space, . - ( ) / + ' and the colon: Texture Map's items are "Polys Shown: Textured")
+		bool MenuLetterAllowed(char letter)
+		{
+			return (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9') || letter == '_' || letter == '.' || letter == '-' || letter == '(' ||
+				letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':';
+		}
+
+		// popup:ROW[>ITEM] and popuplit:ROW (key_script.h): the parts kept in lower case with a space for each _, joined by '>', 1 to most parts of 1 to kKeyScriptMostMenuLetters letters.
+		// verb is the step's word with its colon ("popup:"), for the refusal's words
+		bool ReadPopupParts(std::string const &text, std::string const &verb, size_t most, KeyStep *step, std::string *why)
+		{
+			std::string const form = most == 1 ? verb + "ROW" : verb + "ROW or " + verb + "ROW>ITEM";
+			size_t parts = 1;
+			size_t letters = 0;
+
+			step->text.clear();
+
+			for (char const letter : text)
+			{
+				if (letter == '>')
+				{
+					if (letters == 0)
+					{
+						*why = verb + " has an empty part (" + form + ")";
+						return false;
+					}
+
+					parts++;
+					letters = 0;
+					step->text += '>';
+					continue;
+				}
+
+				if (!MenuLetterAllowed(letter))
+				{
+					*why = verb + " takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
+					return false;
+				}
+
+				if (++letters > kKeyScriptMostMenuLetters)
+				{
+					*why = "a " + verb + " part takes 1 to " + std::to_string(kKeyScriptMostMenuLetters) + " letters";
+					return false;
+				}
+
+				step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+			}
+
+			if (letters == 0 || parts > most)
+			{
+				*why = letters == 0 ? verb + " has an empty part (" + form + ")" : verb + " takes " + (most == 1 ? "one row" : "a row, or a row and an item of its cascade, joined by >") + " (" + form + ")";
+				return false;
+			}
+
+			step->frames = (int)parts;
+			return true;
+		}
+
 		// One step's word into *step; false with *why
 		bool ReadStep(std::string const &word, KeyStep *step, std::string *why)
 		{
@@ -237,6 +295,14 @@ namespace host
 				return true;
 			}
 
+			if (word.compare(0, 6, "popup:") == 0 || word.compare(0, 9, "popuplit:") == 0)
+			{
+				bool const lit = word[5] == 'l';
+
+				step->kind = lit ? KeyStepKind::PopupLit : KeyStepKind::Popup;
+				return ReadPopupParts(word.substr(lit ? 9 : 6), lit ? "popuplit:" : "popup:", lit ? 1 : 2, step, why);
+			}
+
 			if (word.compare(0, 5, "menu:") == 0)
 			{
 				// menu:TITLE>ITEM[>ITEM...]: 2 to kKeyScriptMostMenuParts parts of 1 to kKeyScriptMostMenuLetters letters each. A part's letters are the ones a menu's words can hold
@@ -263,10 +329,7 @@ namespace host
 						continue;
 					}
 
-					bool const allowed = (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9') || letter == '_' || letter == '.' ||
-						letter == '-' || letter == '(' || letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':';
-
-					if (!allowed)
+					if (!MenuLetterAllowed(letter))
 					{
 						*why = std::string("menu: takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '") + letter + "' is not";
 						return false;

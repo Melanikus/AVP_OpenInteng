@@ -20,6 +20,11 @@
 //                           _ for a space, and . - ( ) / + ' :), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
 //                           It takes the title 2 frames and each item 1 (the bar must be shown a frame before it is pressed). A part the menu has not says which it has,
 //                           lets go of the menu (Escape) and the script goes on. Only the bar's menus: the pop-up menus (rclick) are clicked with click.
+//   popup:ROW[>ITEM]        a row of the right-click pop-up that is open (the screen's own: rclick opens it), clicked by its words, as menu: clicks the bar's: ROW is matched to the
+//                           shown words (letters, digits, _ for a space, and . - ( ) / + ' :, in any case, the & mark and any shortcut text after a tab taken out); ROW>ITEM clicks a
+//                           row that opens a cascade, then the item of that cascade (one frame each). No pop-up open, a row the pop-up has not, or two rows with the same words:
+//                           nothing is clicked, the log says which rows there are, and the pop-up is let go of (Escape)
+//   popuplit:ROW            the pointer put on that pop-up row and nothing pressed, so the row is lit when the next shot is taken (one frame; the same refusals)
 //   camera:X:Y:Z:TURN:LOOK  the camera put at X,Y,Z (millimetres, a minus sign for less than 0), turned TURN (0 to 4095: 0 looks along z, 1024 along x)
 //                           and LOOK (-1024 to 1024, a quarter turn up or down), with no roll, in one frame (seen from the next frame drawn, as a key's press is).
 //                           The numbers are the ones -at takes, read by -at's own reader
@@ -64,7 +69,9 @@ namespace host
 		Shot,
 		Orbit,
 		Menu,
-		Camera
+		Camera,
+		Popup,       // popup:ROW[>ITEM]: text is the parts joined by '>', as a Menu step's
+		PopupLit     // popuplit:ROW
 	};
 
 	struct KeyStep
@@ -91,7 +98,7 @@ namespace host
 	bool KeyScript_Parse(char const *script, std::vector<KeyStep> *steps, std::string *why);
 
 	// The frames a step takes: Wait / Key / Drag their N, Type one a letter, a click one, a shot none, an orbit at most kKeyScriptOrbitFrames, a menu its parts plus one (2 for the title),
-	// a camera one
+	// a camera one, a popup: one a frame for each of its parts, a popuplit: one
 	int KeyScript_StepFrames(KeyStep const &step);
 
 	// The frames the whole script takes

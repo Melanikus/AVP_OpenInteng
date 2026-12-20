@@ -1026,6 +1026,8 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 	KeyScriptMenuStop("no item \"" + want + "\" in \"" + parts[0] + "\"; the items shown are: " + rows);
 }
 
+static void PlayThePopup(host::KeyStep const &step, int frame);   // below, with the pop-up's own variables
+
 // camera:X:Y:Z:TURN:LOOK (step `number`, from 1): the camera put there, as a scenario's "camera" and "camera-look" lines put it (kHarnessCamera), and the
 // same "camera:" line said. The numbers were bounded when the script was read (key_script.h). It is called at the start of the frame AFTER the step's
 // own (keyCameraPending), as a key pressed in a step is read at the next frame's pump: the frame drawn in the step's own frame (a shot asked just before
@@ -1180,6 +1182,10 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 			case host::KeyStepKind::Menu:
 				PlayTheMenu(step, keyStepFrame);
 				break;
+			case host::KeyStepKind::Popup:
+			case host::KeyStepKind::PopupLit:
+				PlayThePopup(step, keyStepFrame);
+				break;
 			case host::KeyStepKind::Camera:
 				keyCameraPending = keyStepAt + 1;   // put at the start of the next frame's script
 				break;
@@ -1256,6 +1262,127 @@ static POINT rightPressedAt = { 0, 0 }; // where the right button went down
 static bool rightDragged = false;       // the pointer moved while the right button was down
 static int rightRawX = 0;               // where the right button went down, in the window that got the message
 static int rightRawY = 0;
+
+// A pop-up row's words as the script names them (KeyScriptMenuWords), the cascade's own mark " >" (editor_bar.cpp) taken out
+static std::string KeyScriptPopupWords(char const *shown)
+{
+	std::string words = shown ? shown : "";
+
+	if (words.size() > 2 && words.compare(words.size() - 2, 2, " >") == 0)
+	{
+		words.resize(words.size() - 2);
+	}
+
+	return KeyScriptMenuWords(words.c_str());
+}
+
+// popup:ROW[>ITEM] and popuplit:ROW (key_script.h), a row of the right-click pop-up that is open, found by its words in the shown rows (as the bar's menu: step finds its items): clicked,
+// or only the pointer put on it so that it is lit. A part is one frame: the first is a row of the pop-up, the second an item of the cascade that row's click opened. Refused (nothing
+// clicked, the log says why, Escape lets go of whatever is open): no pop-up open, no row with those words, or more than one
+static void PlayThePopup(host::KeyStep const &step, int frame)
+{
+	std::vector<std::string> parts(1);
+
+	for (char const letter : step.text)
+	{
+		if (letter == '>')
+		{
+			parts.emplace_back();
+		}
+		else
+		{
+			parts.back() += letter;
+		}
+	}
+
+	if (frame == 0)
+	{
+		keyMenuStopped = false;
+	}
+
+	if (keyMenuStopped || (size_t)frame >= parts.size())
+	{
+		return;
+	}
+
+	std::string const &want = parts[(size_t)frame];
+	bool const lit = step.kind == host::KeyStepKind::PopupLit;
+	auto const stop = [&](std::string const &said)
+	{
+		printf("AVP_OpenInteng: keys: %s %s: %s\n", lit ? "popuplit" : "popup", step.text.c_str(), said.c_str());
+		fflush(stdout);
+		KeyScriptKey(kKeyEscape, true, false);   // lets go of the pop-up (or whatever is open instead of it)
+		KeyScriptKey(kKeyEscape, false, false);
+		keyMenuStopped = true;
+	};
+
+	if (!popupBar.IsOpen() || popupRoom.menuCount != 1)
+	{
+		stop(std::string("no pop-up is open for \"") + want + "\"" + (ADialogIsOpen() ? " (a list window is open instead)" : ""));
+		return;
+	}
+
+	// the rows shown now: the cascade's when a row's click chose it (frame 1 on), else the pop-up's own
+	ui::MenuItem const *rowItems = popupRoom.menus[0].items;
+	size_t rowCount = popupRoom.menus[0].count, firstShown = popupBar.FirstShownItem(), shown = popupBar.ShownItems();
+	ui::Box drop = popupBar.DropBox();
+	int const holder = popupBar.LitItem();
+
+	if (frame > 0)
+	{
+		ui::Box const cascade = popupBar.CascadeBox();
+
+		if (!(cascade.width > 0 && cascade.height > 0 && holder >= 0 && holder == popupCascadeChosen && (size_t)holder < rowCount && rowItems[holder].subCount > 0))
+		{
+			stop(std::string("the row \"") + parts[0] + "\" opened no cascade for \"" + want + "\"");
+			return;
+		}
+
+		rowCount = rowItems[holder].subCount;
+		rowItems = rowItems[holder].subItems;
+		firstShown = 0;
+		shown = rowCount;
+		drop = cascade;
+	}
+
+	std::string rows;
+	size_t found = 0, at = 0;
+
+	for (size_t k = 0; k < shown && firstShown + k < rowCount; k++)
+	{
+		std::string const words = KeyScriptPopupWords(rowItems[firstShown + k].name);
+
+		rows += (rows.empty() ? "" : ", ") + std::string(rowItems[firstShown + k].name ? rowItems[firstShown + k].name : "?");
+
+		if (words == want)
+		{
+			found++;
+			at = k;
+		}
+	}
+
+	if (found != 1)
+	{
+		stop(found == 0 ? "no row \"" + want + "\"; the rows shown are: " + rows : std::to_string(found) + " rows have the words \"" + want + "\": refused, nothing clicked");
+		return;
+	}
+
+	int32_t const x = drop.x + drop.width / 2, y = drop.y + (int32_t)at * popupBar.ItemHeight() + popupBar.ItemHeight() / 2;
+	int windowX = 0, windowY = 0;
+
+	KeyScriptPanelsToWindow(x, y, &windowX, &windowY);
+
+	bool const sent = lit ? KeyScriptMouse(kMsgMouseMove, 0, windowX, windowY) : KeyScriptPressAt(x, y);
+
+	if (!sent)
+	{
+		stop(std::string("the row \"") + want + "\" is outside the window");
+		return;
+	}
+
+	printf("AVP_OpenInteng: keys: %s %s: %s \"%s\" at %d,%d\n", lit ? "popuplit" : "popup", step.text.c_str(), lit ? "pointer on" : "clicked", want.c_str(), (int)x, (int)y);
+	fflush(stdout);
+}
 
 // THE BUTTONS (A8, tool_buttons.h): the tool row at the top of the view and the action buttons above the status line. Planned each frame, with the
 // boxes kept for the presses.

@@ -66,6 +66,15 @@ int main()
 	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
 	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
 
+	printf("key_script: popup:ROW (a row of the right-click pop-up)\n");
+	Check(KeyScript_Parse("popup:Shape_Mode,popuplit:Shape_Mode,popup:Create_Weapon>Pistol,shot", &steps, &why) && steps.size() == 4, "popup:, popuplit: and a cascade's popup:ROW>ITEM read");
+	Check(steps.size() == 4 && steps[0].kind == KeyStepKind::Popup && steps[0].text == "shape mode" && steps[0].frames == 1 && KeyScript_StepFrames(steps[0]) == 1,
+		"popup:Shape_Mode is the pop-up row \"shape mode\" clicked, one frame");
+	Check(steps.size() == 4 && steps[1].kind == KeyStepKind::PopupLit && steps[1].text == "shape mode" && steps[1].frames == 1, "popuplit:Shape_Mode is the pointer put on that row, nothing pressed, one frame");
+	Check(steps.size() == 4 && steps[2].kind == KeyStepKind::Popup && steps[2].text == "create weapon>pistol" && steps[2].frames == 2, "popup:Create_Weapon>Pistol is the row, then the item of its cascade: two frames");
+	Check(KeyScript_Parse("popup:Set_Parent_(AvPx)...", &steps, &why) && steps.size() == 1 && steps[0].text == "set parent (avpx)...", "a row's ( ) and . are taken, in lower case");
+	Check(KeyScript_Parse("menu:Shape>Slice_the_shape...,popup:Shape_Mode", &steps, &why) && steps.size() == 2 && steps[0].kind == KeyStepKind::Menu && steps[1].kind == KeyStepKind::Popup, "menu: and popup: side by side keep their own kinds");
+
 	printf("key_script: menu:TITLE>ITEM (a menu of the bar)\n");
 	Check(KeyScript_Parse("menu:Module>Acoustic_type", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Menu && steps[0].text == "module>acoustic type",
 		"menu:Module>Acoustic_type is a menu step with its parts in lower case and _ made a space");
@@ -111,6 +120,13 @@ int main()
 	Refused("click:1:2:3", "a click is", "a click with three numbers");
 	Refused("click:16384:0", "0 to 16383", "a click past the most pixel");
 	Refused("hover:1:2", "a click is", "a verb that isn't one");
+	Refused("popup:", "popup:", "popup: with no row");
+	Refused("popup:a>", "popup:", "popup: with an empty second part");
+	Refused("popup:a>b>c", "popup:", "popup: with three parts");
+	Refused("popup:a!b", "popup:", "popup: with a letter a row can't have");
+	Refused(std::string("popup:" + std::string(65, 'a')).c_str(), "1 to 64", "popup: with a part of 65 letters");
+	Refused("popuplit:", "popuplit:", "popuplit: with no row");
+	Refused("popuplit:a>b", "popuplit:", "popuplit: with two parts (it only lights a row of the pop-up itself)");
 	Refused("drag:1:2:3*5", "drag takes", "a drag with three numbers");
 	Refused("drag:1:2:3:4*0", "its frames", "a drag of 0 frames");
 	Refused("rdrag:1:2:3*5", "rdrag takes", "an rdrag with three numbers");
