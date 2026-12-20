@@ -19,6 +19,7 @@
 #include "level_file.h"
 #include "light_edit.h"
 #include "light_keys.h"
+#include "light_scene.h"
 
 static int checksFailed = 0;
 
@@ -324,6 +325,32 @@ int main(int argc, char **argv)
 
 	Check(ReadWholeFile(argv[1], &originalAfter) && originalAfter == original, "the opened file is byte for byte what it was");
 	DeleteFileA(copyPath.c_str());
+
+	// THE LIGHTING READS WHAT AN EDIT LEFT. An edit puts new bytes in the chunk (OpenLevelFile::SetPayload); the lit view and Save Intensities light from LightScene_ReadLights, which has to see those
+	// numbers and not the ones the file was loaded with (before, a colour, a brightness or the ambience changed in Light Sourcing left the lit view as it was). Done on the open level in memory only.
+	{
+		host::LightSceneLights scene;
+		std::string why;
+		int percent = 0;
+
+		Check(host::LightAttribute_Change(&open, 2, 8, 300) == host::LightEditResult::Done && host::LightAttribute_Change(&open, 2, 9, -300) == host::LightEditResult::Done &&
+			host::LightAttribute_Change(&open, 2, 10, -300) == host::LightEditResult::Done && host::LightAttribute_Change(&open, 2, 0, 1234) == host::LightEditResult::Done, "a light is made pure red and its brightness is changed");
+
+		int32_t const brightness = At(Light(&open, 2), 52);
+
+		Check(host::Ambience_Change(&open, 3, &percent) == host::LightEditResult::Done, "the ambience is changed");
+		Check(host::LightScene_ReadLights(&open, &scene, &why), "the scene's lights are read after the edits: " + why);
+
+		bool found = false;
+
+		for (size_t i = 0; i < scene.lights.size(); i++)
+		{
+			found = found || ((scene.lights[i].colour & 0xffffff) == 0xff0000 && scene.lights[i].brightness == brightness);
+		}
+
+		Check(found, "a light of the scene has the edited colour (pure red) and the edited brightness");
+		Check((int)((int64_t)scene.ambience * 100 / 0x10000) == percent, "the scene's ambience is the edited one: " + std::to_string(percent) + " percent");
+	}
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");
 	return checksFailed ? 1 : 0;

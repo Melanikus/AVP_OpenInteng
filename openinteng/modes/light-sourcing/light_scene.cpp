@@ -92,6 +92,53 @@ namespace host
 			return 1.0;
 		}
 
+		// WHAT AN EDIT LEAVES. Light Sourcing edits a light, a placed light or the ambience as BYTES (OpenLevelFile::SetPayload): the chunk's own parsed numbers (Light_Data and the rest) still hold what the
+		// file was loaded with. The lighting has to work with the numbers the editor holds NOW, so they are taken from the bytes, at the places light_keys.cpp edits (STDLIGHT: brightness 52, spread 56,
+		// range 60, colour 64, engine flags 68, local flags 72; PLOBJLIT: brightness 0, spread 4, range 8, up colour 12, engine flags 20, local flags 24; AMBIENCE: 0). A chunk whose bytes can't be
+		// had, or are too short, keeps its parsed numbers.
+		int32_t NumberAt(std::vector<unsigned char> const &bytes, size_t at)
+		{
+			int32_t value = 0;
+
+			memcpy(&value, bytes.data() + at, sizeof(value));
+			return value;
+		}
+
+		void TakeEditedNumbers(OpenLevelFile *open, Light_Chunk *chunk, Light_Data *numbers)
+		{
+			std::vector<unsigned char> bytes;
+
+			if (!open->PayloadOf(chunk, &bytes) || bytes.size() < 76)
+			{
+				return;
+			}
+
+			numbers->brightness = NumberAt(bytes, 52);
+			numbers->spread = NumberAt(bytes, 56);
+			numbers->range = NumberAt(bytes, 60);
+			numbers->colour = NumberAt(bytes, 64);
+			numbers->engine_light_flags = NumberAt(bytes, 68);
+			numbers->local_light_flags = NumberAt(bytes, 72);
+		}
+
+		void TakeEditedNumbers(OpenLevelFile *open, Placed_Object_Light_Chunk *chunk, Placed_Object_Light_Data *numbers)
+		{
+			std::vector<unsigned char> bytes;
+
+			if (!open->PayloadOf(chunk, &bytes) || bytes.size() < 28)
+			{
+				return;
+			}
+
+			numbers->brightness = NumberAt(bytes, 0);
+			numbers->spread = NumberAt(bytes, 4);
+			numbers->range = NumberAt(bytes, 8);
+			numbers->up_colour = NumberAt(bytes, 12);
+			numbers->down_colour = NumberAt(bytes, 16);
+			numbers->engine_light_flags = NumberAt(bytes, 20);
+			numbers->local_light_flags = NumberAt(bytes, 24);
+		}
+
 		// A light as FUN_004ae5d0 makes one from a STDLIGHT (0x4aecc6-0x4aee8f)
 		light::Light MakeLight(Light_Data const &d, double scale)
 		{
@@ -270,7 +317,15 @@ namespace host
 
 			if (one)
 			{
+				std::vector<unsigned char> bytes;
+
 				out->ambience = (int32_t)one->ambience;
+
+				if (open->PayloadOf(one, &bytes) && bytes.size() >= 4)
+				{
+					out->ambience = NumberAt(bytes, 0);   // the ambience as it is edited now (WHAT AN EDIT LEAVES, above)
+				}
+
 				break;
 			}
 		}
@@ -284,7 +339,10 @@ namespace host
 
 			if (one)
 			{
-				out->lights.push_back(MakeLight(one->light, out->scale));
+				Light_Data numbers = one->light;
+
+				TakeEditedNumbers(open, one, &numbers);
+				out->lights.push_back(MakeLight(numbers, out->scale));
 			}
 		}
 
@@ -314,16 +372,19 @@ namespace host
 				}
 
 				light::Light one;
+				Placed_Object_Light_Data numbers = placed->light;
+
+				TakeEditedNumbers(open, placed, &numbers);
 
 				one.place[0] = AutoLinkPlace((int32_t)object->object_data.location.x, out->scale);
 				one.place[1] = AutoLinkPlace((int32_t)object->object_data.location.y, out->scale);
 				one.place[2] = AutoLinkPlace((int32_t)object->object_data.location.z, out->scale);
-				one.brightness = (int32_t)placed->light.brightness;
-				one.range = AutoLinkPlace((int32_t)placed->light.range, out->scale);
-				one.colour = (uint32_t)placed->light.up_colour;
-				one.flags = (uint32_t)placed->light.engine_light_flags | 0x300;
-				one.noPreLight = (placed->light.local_light_flags & LOFlag_NoPreLight) != 0;
-				one.shadows = (placed->light.local_light_flags & LOFlag_ShadowData) != 0;
+				one.brightness = (int32_t)numbers.brightness;
+				one.range = AutoLinkPlace((int32_t)numbers.range, out->scale);
+				one.colour = (uint32_t)numbers.up_colour;
+				one.flags = (uint32_t)numbers.engine_light_flags | 0x300;
+				one.noPreLight = (numbers.local_light_flags & LOFlag_NoPreLight) != 0;
+				one.shadows = (numbers.local_light_flags & LOFlag_ShadowData) != 0;
 
 				if (!one.shadows)
 				{
