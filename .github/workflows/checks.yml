@@ -298,6 +298,10 @@ jobs:
       - name: Every job of build.yml and checks.yml is in the release's list of required checks, and every name in the list is a job
         run: node tools/release-required-checks-test.js
 
+      # The helper that reads a crash log from standard input and prints the addr2line commands (tools/crash-lines.js) opens no file and starts no program; its test reads its source to prove that too
+      - name: The crash-line helper reads only standard input, prints only commands it wrote itself, and refuses a hostile log
+        run: node tools/crash-lines-test.js
+
       # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
       # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it
       # makes and before it opens a package. They use the runner's own bash, tar and gzip.

@@ -78,3 +78,20 @@ Places in a library (`libc.so.6+29D90`) are the system's own. No file of ours co
 
 If a line `crash: places may be wrong: the list of mappings was cut` follows the stack, the handler could not read the whole list of where files were loaded, and a place it names may be
 wrong: read the names with care.
+
+## With the tool
+
+`tools/crash-lines.js` does the reading for you, and nothing more: it takes the log on **standard input**, opens no file and starts no program. You run the commands it prints yourself.
+
+```
+node tools/crash-lines.js < avpx.log
+```
+
+It prints each crash record and, under it, **one** `addr2line` command with the places of the program (a caller's place one byte before, as explained above). Run that command on the program or its
+`.debug` file, and keep addr2line's output in a file. To put the names beside the places, give the tool the log, then a line `--- addr2line`, then that output:
+
+```
+( cat avpx.log; echo "--- addr2line"; cat names.txt ) | node tools/crash-lines.js --names
+```
+
+Places in a library are shown as the system's own, with no name. If the output does not fit the places (another count of lines), the tool says so and writes nothing beside them.
