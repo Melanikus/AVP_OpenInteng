@@ -475,6 +475,64 @@ int main()
 		Check(dots != host::LevelSaveOver::BadTarget || why.find("..") == std::string::npos, "a part that only begins with two dots (..x) is not a .. part");
 	}
 
+	// ---- THE NEXT SAVE REMOVES ITS OWN LEFTOVERS, and only those: the copies a save makes while it keeps the old level ("<level>.bak.saving.holding" and one with a number after it, plain files), and a
+	// "<level>.bak.saving" that is byte for byte the level now there (a copy of what is already there); never a ".bak.saving" that differs (it can be the only older copy), never a folder
+	{
+		Case c("the next save removes its own leftovers");
+		std::string why, backup;
+		host::LevelSaveSitting sitting;
+		OpenLevelFile open;
+		std::string const aside = c.target + ".bak.saving", holding = aside + ".holding", numbered = aside + ".holding.4242";
+
+		Check(SaveTest_Copy(stock, c.target) && SaveTest_Copy(stock, aside) && SaveTest_Copy(stock, holding) && SaveTest_Copy(stock, numbered), "the level, and the leftovers of an ended save beside it");
+		Check(open.Open(c.target.c_str()) == LevelOpenResult::Opened && CutLinks(&open, 6), "the level opens and is changed");
+
+		host::LevelSaveOver const result = sitting.Save(&open, c.target.c_str(), &backup, &why);
+
+		Check(result == host::LevelSaveOver::Saved, "saved: " + why);
+		Check(Listing(c.folder) == "Saved-over.rif Saved-over.rif.bak", "the equal .bak.saving and both holding copies are gone, the level and its .bak are left (" + Listing(c.folder) + ")");
+		Check(SaveTest_Bytes(c.target + ".bak") == asOpened, "the .bak is the level as it was, byte for byte");
+	}
+	{
+		Case c("a .bak.saving that differs from the level is kept");
+		std::string why, backup;
+		host::LevelSaveSitting sitting;
+		OpenLevelFile open;
+		std::string const aside = c.target + ".bak.saving";
+		std::vector<char> older = asOpened;
+
+		older.push_back('X');   // an older copy of the level: it differs, so it may be the only one
+		Check(SaveTest_Copy(stock, c.target) && SaveTest_Copy(stock, aside), "the level, and a .bak.saving that is not the level");
+		{
+			FILE *file = fopen(aside.c_str(), "ab");
+
+			if (file)
+			{
+				fputc('X', file);
+				fclose(file);
+			}
+		}
+		Check(open.Open(c.target.c_str()) == LevelOpenResult::Opened && CutLinks(&open, 6), "the level opens and is changed");
+
+		host::LevelSaveOver const result = sitting.Save(&open, c.target.c_str(), &backup, &why);
+
+		Check(result != host::LevelSaveOver::Saved && SaveTest_Bytes(aside) == older, "a differing .bak.saving: nothing is written and it is left as it was (" + why + ")");
+		Check(SaveTest_Bytes(c.target) == asOpened, "a differing .bak.saving: the level is as it was");
+	}
+	{
+		Case c("a folder where a holding copy goes is left");
+		std::string why, backup;
+		host::LevelSaveSitting sitting;
+		OpenLevelFile open;
+		std::string const holding = c.target + ".bak.saving.holding.7";
+
+		Check(SaveTest_Copy(stock, c.target) && mkdir(holding.c_str(), 0755) == 0, "the level, and a folder with a holding copy's name");
+		Check(open.Open(c.target.c_str()) == LevelOpenResult::Opened && CutLinks(&open, 6), "the level opens and is changed");
+		Check(sitting.Save(&open, c.target.c_str(), &backup, &why) == host::LevelSaveOver::Saved, "saved: " + why);
+		Check(IsFolder(holding), "the folder is still there, never taken away");
+		rmdir(holding.c_str());
+	}
+
 	// ---- THE PROGRAM ENDED, again and again, while it saves: the level is the old one or the new one, never half, and opens
 	{
 		Case c("the program is killed again and again while it saves");
