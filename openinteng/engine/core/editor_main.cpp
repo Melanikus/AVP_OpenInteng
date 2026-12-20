@@ -782,6 +782,12 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 			printf("AVP_OpenInteng: %s\n", said.c_str());
 			todo.shot = false;
 			todo.done = todo.done || what == host::KeyOrbitReject::Failed;
+
+			// a stop left out still uses its shot's number (no picture is made), so the numbers of the steps after it stay where a plan counted them
+			if (what != host::KeyOrbitReject::Retry)
+			{
+				printf("AVP_OpenInteng: keys: shot-%02d.png skipped at frame %ld; status: not clear: %s\n", ++keyShotsTaken, keyFrameNow, wallWords.c_str());
+			}
 		}
 
 		fflush(stdout);
