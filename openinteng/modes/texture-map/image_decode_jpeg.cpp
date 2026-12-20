@@ -28,6 +28,9 @@ namespace host
 	{
 		uint32_t Be16(uint8_t const *at) { return ((uint32_t)at[0] << 8) | (uint32_t)at[1]; }
 
+		// the most scans a picture may have: each scan visits every block of its component (see where it is held)
+		int const kMostScans = 64;
+
 		ImageDecodeResult Refuse(ImageDecodeResult result, std::string const &words, std::string *why)
 		{
 			if (why)
@@ -724,7 +727,7 @@ namespace host
 				}
 				else
 				{
-					return Refuse(ImageDecodeResult::BadPicture, "a part of the picture that is not one a baseline JPEG has", why);
+					return Refuse(ImageDecodeResult::BadPicture, "a part of the picture that is not one a JPEG of this decoder has", why);
 				}
 
 				at = next;
@@ -1122,6 +1125,12 @@ namespace host
 			{
 				if (f->restartInterval && untilRestart == 0)
 				{
+					// an end-of-band run does not go past the end of its interval (ITU T.81 G.1.2.2): one that claims blocks that are not there is a lie, not a picture
+					if (eobrun != 0)
+					{
+						return Refuse(ImageDecodeResult::BadPicture, "an end-of-band run in the picture's data goes past the last block of its restart interval", why);
+					}
+
 					// the data of the interval ends, byte aligned, with a restart marker RSTn, n counting up from 0: found where the reader stopped, and the bits it was holding allowed for
 					if (bits.Short() || bits.added - bits.taken >= 8)
 					{
@@ -1269,6 +1278,12 @@ namespace host
 				{
 					untilRestart--;
 				}
+			}
+
+			// and past the end of the scan
+			if (eobrun != 0)
+			{
+				return Refuse(ImageDecodeResult::BadPicture, "an end-of-band run in the picture's data goes past the last block of its scan", why);
 			}
 
 			if (!f->progressive)
@@ -1441,6 +1456,7 @@ namespace host
 
 		// the scans, one after another, with the parts between them (tables may come again)
 		bool planesMade = false;
+		int scansRead = 0;
 
 		for (;;)
 		{
@@ -1449,9 +1465,28 @@ namespace host
 				break;
 			}
 
+			// the number of scans is held: each scan visits every block of its component, so a small file of thousands of one-place scans costs seconds (measured: 2,688 scans of a 4096 x 4096 picture, a file of 1.7 MB, 9.2 s;
+			// 3.4 ms a scan); the biggest real progressive pictures have 14 scans (the 53 on one machine: 7 to 14; libjpeg's own script for three components has 10)
+			if (++scansRead > kMostScans)
+			{
+				return Refuse(ImageDecodeResult::BadPicture, "the picture has more than " + std::to_string(kMostScans) + " scans, which is more than any picture has any use for (the biggest real ones have 14)", why);
+			}
+
 			// the planes, asked for only now, at the FIRST scan (the sides were allowed above): a picture with a header and no scan costs nothing
 			if (!planesMade)
 			{
+				// what the stores hold, worked out in 64 bits and held to a stated cap before any is asked for (a padded plane is at most 31 more across and down than the picture: 4096 x 4096 allows 4127 x 4127 numbers a plane)
+				for (int c = 0; c < f.count; c++)
+				{
+					uint64_t const numbers = (uint64_t)f.comp[c].planeWidth * (uint64_t)f.comp[c].planeHeight;
+					uint64_t const most = (uint64_t)mostPixels + 64 * (uint64_t)mostSide + 1024;
+
+					if (numbers > most)
+					{
+						return Refuse(ImageDecodeResult::TooLarge, "the picture's planes would hold more numbers (" + std::to_string((unsigned long long)numbers) + ") than the limits allow (" + std::to_string((unsigned long long)most) + ")", why);
+					}
+				}
+
 				try
 				{
 					for (int i = 0; i < f.count; i++)
@@ -1599,7 +1634,7 @@ namespace host
 				}
 				else
 				{
-					return Refuse(ImageDecodeResult::BadPicture, "a part of the picture that is not one a baseline JPEG has, between its scans", why);
+					return Refuse(ImageDecodeResult::BadPicture, "a part of the picture that is not one a JPEG of this decoder has, between its scans", why);
 				}
 
 				cursor = body + length;

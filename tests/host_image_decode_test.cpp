@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <new>
+#include <chrono>
 #include <string>
 #include <vector>
 
@@ -1755,6 +1756,59 @@ int main()
 
 		Check(odd == 0, "(17) " + std::to_string(tried) + " progressive JPEGs with a scan header lied about, or the scan script broken: each Done within the limits or refused in words with nothing given back (" + std::to_string(odd) + " did not)");
 		Check(brokenTried > 20 && brokenTaken == 0, "(17) a progressive script with a scan dropped, or one scan sent twice, is never taken (" + std::to_string(brokenTaken) + " of " + std::to_string(brokenTried) + " were)");
+	}
+
+	// ---- (18) JPEG, progressive: the work a small file can ask for is held. Each scan visits every block of its component, so thousands of one-place scans were seconds of work (measured on the PC this was written on,
+	// before the cap: 2,688 scans of a 4096 x 4096 picture, a file of 1.7 MB, 9.2 s). The scans are held to kMostScans (64; the biggest real progressive pictures have 14); an end-of-band run is held to its scan and
+	// to its restart interval.
+	{
+		ImagePixels px;
+		std::string why;
+
+		fixtures::WorstProgressiveOptions worst;
+		std::vector<uint8_t> const bomb = fixtures::WorstProgressiveJpeg(4096, 4096, worst);   // 3 components, 14 scans a place: 2,688 scans
+		auto const started = std::chrono::steady_clock::now();
+		ImageDecodeResult const refused = ImageDecode_Jpeg(bomb.data(), bomb.size(), kSide, kPixels, &px, &why);
+		double const seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - started).count();
+
+		printf("    the worst small progressive file (4096 x 4096, %zu bytes, 2,688 scans): %s in %.2f s\n", bomb.size(), why.c_str(), seconds);
+		Check(refused == ImageDecodeResult::BadPicture && px.bgra.empty() && why.find("more than 64 scans") != std::string::npos, "(18) 2,688 scans over a 4096 x 4096 picture: refused in words, nothing given back (" + why + ")");
+		Check(seconds < 5.0, "(18) and refused in under 5 seconds (it is " + std::to_string(seconds) + "; uncapped it was 9.2)");
+
+		fixtures::WorstProgressiveOptions atCap;
+
+		atCap.components = 1;
+		atCap.scansPerPlace = 1;   // 1 DC scan and 63 first scans of one place each: 64 scans
+		std::vector<uint8_t> const sixtyFour = fixtures::WorstProgressiveJpeg(64, 64, atCap);
+
+		Check(ImageDecode_Jpeg(sixtyFour.data(), sixtyFour.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::Done && px.width == 64 && px.height == 64, "(18) a picture of exactly 64 scans still decodes (" + why + ")");
+
+		atCap.scansPerPlace = 2;   // 128 scans
+		std::vector<uint8_t> const oneTwentyEight = fixtures::WorstProgressiveJpeg(64, 64, atCap);
+
+		Check(ImageDecode_Jpeg(oneTwentyEight.data(), oneTwentyEight.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::BadPicture && why.find("more than 64 scans") != std::string::npos, "(18) 128 scans: refused in words (" + why + ")");
+
+		fixtures::WorstProgressiveOptions run;
+
+		run.components = 1;
+		run.scansPerPlace = 1;
+		run.runExtra = 1;
+		std::vector<uint8_t> const longRun = fixtures::WorstProgressiveJpeg(16, 16, run);
+
+		Check(ImageDecode_Jpeg(longRun.data(), longRun.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::BadPicture && why.find("past the last block of its scan") != std::string::npos && px.bgra.empty(),
+			"(18) an end-of-band run one block past the last: refused in words (" + why + ")");
+
+		run.runExtra = 0;
+		run.restart = 2;
+		std::vector<uint8_t> const restarted = fixtures::WorstProgressiveJpeg(16, 16, run);
+
+		Check(ImageDecode_Jpeg(restarted.data(), restarted.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::Done, "(18) the same picture with restart intervals, every run inside its interval: decodes (" + why + ")");
+
+		run.runExtra = 1;
+		std::vector<uint8_t> const acrossRestart = fixtures::WorstProgressiveJpeg(16, 16, run);
+
+		Check(ImageDecode_Jpeg(acrossRestart.data(), acrossRestart.size(), kSide, kPixels, &px, &why) == ImageDecodeResult::BadPicture && why.find("restart interval") != std::string::npos,
+			"(18) an end-of-band run that goes over a restart marker: refused in words (" + why + ")");
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);

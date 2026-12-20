@@ -1050,4 +1050,165 @@ inline EncTable AcTable(int kind, bool progressive = false)
 		p.bytes = f;
 		return p;
 	}
+
+	// THE WORST SMALL PROGRESSIVE FILES the order rules allow: components 4:4:4 (1 or 3), every one of the 64 places of each its own scan, first at bit scansPerPlace - 1 and then refined down bit by bit to bit 0
+	// (3 components, 14 scans a place: 2,688 scans in all), every AC scan end-of-band runs over the whole picture (a few bytes), every DC scan one symbol or one bit a block. All the numbers are zero, so the picture
+	// is flat grey; what is measured is the work the decoder does: each scan visits every block of its component. restart: blocks between restart markers (0: none; each interval holds its own runs).
+	// runExtra: blocks the FIRST run of each AC scan claims past the ones there are (a lie: a run does not go past its scan or its interval).
+	struct WorstProgressiveOptions
+	{
+		int components = 3;
+		int scansPerPlace = 14;
+		uint32_t restart = 0;
+		uint32_t runExtra = 0;
+	};
+
+	inline std::vector<uint8_t> WorstProgressiveJpeg(uint32_t width, uint32_t height, WorstProgressiveOptions o)
+	{
+		using namespace jpeg;
+		std::vector<uint8_t> f = { 0xFF, 0xD8, 0xFF, 0xDB, 0x00, 0x43, 0x00 };
+
+		f.insert(f.end(), 64, (uint8_t)16);
+		f.insert(f.end(), { 0xFF, 0xC2 });
+		Put16(&f, 8 + 3u * (uint32_t)o.components);
+		f.push_back(8);
+		Put16(&f, height);
+		Put16(&f, width);
+		f.push_back((uint8_t)o.components);
+
+		for (int c = 0; c < o.components; c++)
+		{
+			f.push_back((uint8_t)(c + 1));
+			f.push_back(0x11);
+			f.push_back(0);
+		}
+
+		EncTable const dc = DcTable(0);
+		std::vector<uint8_t> symbols;
+		std::vector<int> lengths;
+
+		for (int run = 0; run <= 14; run++)
+		{
+			symbols.push_back((uint8_t)(run * 16));
+			lengths.push_back(4);
+		}
+
+		EncTable const ac = MakeEncTable(symbols, lengths);
+
+		for (int cls = 0; cls < 2; cls++)
+		{
+			EncTable const &t = cls == 0 ? dc : ac;
+
+			f.insert(f.end(), { 0xFF, 0xC4 });
+			Put16(&f, 2 + 1 + 16 + (uint32_t)t.values.size());
+			f.push_back((uint8_t)(cls << 4));
+
+			for (int l = 1; l <= 16; l++)
+			{
+				f.push_back(t.counts[l]);
+			}
+
+			f.insert(f.end(), t.values.begin(), t.values.end());
+		}
+
+		if (o.restart)
+		{
+			f.insert(f.end(), { 0xFF, 0xDD, 0x00, 0x04 });
+			Put16(&f, o.restart);
+		}
+
+		uint64_t const blocks = (uint64_t)((width + 7) / 8) * ((height + 7) / 8);
+
+		for (int c = 0; c < o.components; c++)
+		{
+			for (int place = 0; place < 64; place++)
+			{
+				for (int al = o.scansPerPlace - 1; al >= 0; al--)
+				{
+					int const ah = al == o.scansPerPlace - 1 ? 0 : al + 1;
+
+					f.insert(f.end(), { 0xFF, 0xDA });
+					Put16(&f, 6 + 2);
+					f.push_back(1);
+					f.push_back((uint8_t)(c + 1));
+					f.push_back(0x00);
+					f.push_back((uint8_t)place);
+					f.push_back((uint8_t)place);
+					f.push_back((uint8_t)(ah << 4 | al));
+
+					Bits bits(&f);
+					int restartNumber = 0;
+					bool firstRun = true;
+
+					for (uint64_t from = 0; from < blocks; from += o.restart ? o.restart : blocks)
+					{
+						uint64_t const inInterval = o.restart ? (std::min)((uint64_t)o.restart, blocks - from) : blocks;
+
+						if (from > 0)
+						{
+							bits.Flush();
+							f.push_back(0xFF);
+							f.push_back((uint8_t)(0xD0 + restartNumber));
+							restartNumber = (restartNumber + 1) & 7;
+						}
+
+						if (place == 0)
+						{
+							for (uint64_t b = 0; b < inInterval; b++)
+							{
+								if (ah == 0)
+								{
+									bits.Put(dc.code[0], dc.length[0]);   // a difference of 0
+								}
+								else
+								{
+									bits.Put(0, 1);   // the next bit of a DC number, 0
+								}
+							}
+						}
+						else
+						{
+							uint64_t left = inInterval + (firstRun ? o.runExtra : 0);
+
+							firstRun = false;
+
+							while (left > 0)
+							{
+								uint64_t const take = left > 32767 ? 32767 : left;
+								int run = 0;
+
+								while ((2ull << run) <= take)
+								{
+									run++;
+								}
+
+								bits.Put(ac.code[run * 16], ac.length[run * 16]);
+
+								if (run > 0)
+								{
+									bits.Put((uint32_t)(take - (1ull << run)), run);
+								}
+
+								left -= take;
+							}
+						}
+					}
+
+					bits.Flush();
+				}
+			}
+		}
+
+		f.push_back(0xFF);
+		f.push_back(0xD9);
+		return f;
+	}
+
+	inline std::vector<uint8_t> WorstProgressiveJpeg(uint32_t width, uint32_t height, int scansPerPlace)
+	{
+		WorstProgressiveOptions o;
+
+		o.scansPerPlace = scansPerPlace;
+		return WorstProgressiveJpeg(width, height, o);
+	}
 }

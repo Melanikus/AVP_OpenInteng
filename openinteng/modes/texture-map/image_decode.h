@@ -53,7 +53,7 @@ namespace host
 	// The picture decoded, all of it, as 32-bit BGRA. mostSide and mostPixels hold as above.
 	ImageDecodeResult ImageDecode_Png(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);
 	ImageDecodeResult ImageDecode_Bmp(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);
-	ImageDecodeResult ImageDecode_Jpeg(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);   // image_decode_jpeg.cpp: baseline only
+	ImageDecodeResult ImageDecode_Jpeg(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);   // image_decode_jpeg.cpp: sequential and progressive
 
 	// A picture of more than mostPixels made smaller in proportion (each new pixel the average of the old ones it covers, every old pixel counted once), to
 	// (width x scale) by (height x scale) with scale = sqrt(mostPixels / (width x height)), each side at least 1; fileWidth and fileHeight stay as they were. A picture within mostPixels (or
