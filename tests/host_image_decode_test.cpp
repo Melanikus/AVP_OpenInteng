@@ -1364,6 +1364,46 @@ int main()
 			Check(result == ImageDecodeResult::Done && px.width == 8 && px.height == 3200, "(15) a DC that overflows 32 bits once its quantiser is applied: still a picture (" + why + ")");
 			Check(notWhite == 0, "(15) and that picture is white everywhere, as the numbers say (" + std::to_string(notWhite) + " channels of " + std::to_string(px.bgra.size()) + " are not)");
 		}
+
+		// (b) A header that says 4096 x 4096 and then no scan at all costs nothing: no plane is made before the first scan begins
+		{
+			fixtures::JpegOptions o;
+
+			o.components = 3;
+			o.lumaAcross = o.lumaDown = 1;
+			fixtures::Picture const good = fixtures::MakeJpeg(16, 16, o);
+			std::vector<uint8_t> b = good.bytes;
+			size_t sof = 0, sos = 0;
+
+			for (size_t k = 0; k + 1 < b.size(); k++)
+			{
+				if (b[k] == 0xFF && b[k + 1] == 0xC0 && sof == 0)
+				{
+					sof = k;
+				}
+
+				if (b[k] == 0xFF && b[k + 1] == 0xDA && sos == 0)
+				{
+					sos = k;
+				}
+			}
+
+			Check(sof > 0 && sos > sof, "(15) the picture the header-only file is made from has a frame header and a scan");
+
+			b.resize(sos);
+			b[sof + 5] = 0x10; b[sof + 6] = 0x00;   // height 4096
+			b[sof + 7] = 0x10; b[sof + 8] = 0x00;   // width 4096
+			b.push_back(0xFF);
+			b.push_back(0xD9);
+
+			ImageDecodeMemory_Arm();
+			ImageDecodeResult const result = ImageDecode_Jpeg(b.data(), b.size(), kSide, kPixels, &px, &why);
+			size_t const peak = ImageDecodeMemory_Peak();
+			ImageDecodeMemory_Disarm();
+
+			Check(result == ImageDecodeResult::BadPicture && px.bgra.empty() && !why.empty(), "(15) a 4096 x 4096 header with no scan: refused in words, nothing given back (" + why + ")");
+			Check(peak < 1024 * 1024, "(15) and refused without making the pictures' planes (it asked for " + std::to_string(peak) + " bytes; a plane set is 48 MiB)");
+		}
 	}
 
 	printf("%d checks, %d failed\n", checksRun, checksFailed);

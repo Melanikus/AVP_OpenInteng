@@ -1114,25 +1114,32 @@ namespace host
 			return Refuse(ImageDecodeResult::BadPicture, "the picture has no frame header", why);
 		}
 
-		// the planes, asked for only now: the sides were allowed above
-		try
-		{
-			for (int i = 0; i < f.count; i++)
-			{
-				f.comp[i].plane.assign((size_t)f.comp[i].planeWidth * f.comp[i].planeHeight, 0);
-			}
-		}
-		catch (std::bad_alloc const &)
-		{
-			return Refuse(ImageDecodeResult::NoMemory, "there is not the memory for the picture", why);
-		}
-
 		// the scans, one after another, with the parts between them (tables may come again)
+		bool planesMade = false;
+
 		for (;;)
 		{
 			if (bytes[at + 1] == 0xD9)
 			{
 				break;
+			}
+
+			// the planes, asked for only now, at the FIRST scan (the sides were allowed above): a picture with a header and no scan costs nothing
+			if (!planesMade)
+			{
+				try
+				{
+					for (int i = 0; i < f.count; i++)
+					{
+						f.comp[i].plane.assign((size_t)f.comp[i].planeWidth * f.comp[i].planeHeight, 0);
+					}
+				}
+				catch (std::bad_alloc const &)
+				{
+					return Refuse(ImageDecodeResult::NoMemory, "there is not the memory for the picture", why);
+				}
+
+				planesMade = true;
 			}
 
 			size_t after = 0;
