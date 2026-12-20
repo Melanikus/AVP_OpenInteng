@@ -26,6 +26,17 @@ namespace
 
 	char const kNoDecoder[] = "video import isn't on Linux yet";
 
+	// With NO decoder built the list of endings is empty, and a sentence that says "a video's name ends in one of <the list>" would have nothing to list. This is the sentence then: one plain
+	// refusal of its own (a video can't be read at all on this build), with no list in it
+	char const kNoDecoderSentence[] = "Import video: a video can't be read on Linux yet";
+
+	bool NoEndingTaken()
+	{
+		char const *const endings = VideoDecode_EndingsWords();
+
+		return !endings || !*endings;
+	}
+
 	VideoImportResult Refuse(VideoImportResult result, std::string const &words, std::string *why)
 	{
 		if (why)
@@ -100,7 +111,7 @@ char const *host::VideoImport_Words(VideoImportResult result)
 	case VideoImportResult::NotAFile: return "not a plain file";
 	case VideoImportResult::NotAVideoName:
 	{
-		static std::string const words = std::string("not a video's name (") + VideoImport_EndingsWords() + ")";
+		static std::string const words = NoEndingTaken() ? std::string("a video can't be read on Linux yet") : std::string("not a video's name (") + VideoImport_EndingsWords() + ")";
 
 		return words.c_str();
 	}
@@ -151,7 +162,7 @@ host::VideoImportResult host::VideoImport_ReadFile(std::wstring const &path, std
 
 	if (!VideoImport_ContentType(path))
 	{
-		return Refuse(VideoImportResult::NotAVideoName, std::string("Import video: a video's name ends in one of ") + VideoImport_EndingsWords(), why);
+		return Refuse(VideoImportResult::NotAVideoName, NoEndingTaken() ? std::string(kNoDecoderSentence) : std::string("Import video: a video's name ends in one of ") + VideoImport_EndingsWords(), why);
 	}
 
 	return VideoImport_ReadPlainFile(path, bytes, why, mostBytes, "Import video", "the video");

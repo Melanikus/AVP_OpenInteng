@@ -333,6 +333,21 @@ target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN)
 target_link_libraries(video_import_linux_test PRIVATE pthread)
 target_link_options(video_import_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_import_linux_test COMMAND video_import_linux_test)
+# video_none_decoder_test (added 2026-12-20): the same import with NO decoder built (stand-ins/video_decode_none.cpp, what a release is until the FFmpeg decoder is in): the refusals are plain sentences
+# of their own, with no empty list of endings in them.
+add_executable(video_none_decoder_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_none_decoder_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_none_decoder_test)
+target_link_libraries(video_none_decoder_test PRIVATE pthread)
+target_link_options(video_none_decoder_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_none_decoder_test COMMAND video_none_decoder_test)
 
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
