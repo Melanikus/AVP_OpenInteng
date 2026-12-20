@@ -77,6 +77,7 @@ namespace host
 			{ "0x5e1360", "", -1, 'L', false, kScreenKeyLightFly, "Fly light on / off (not built)" },
 			{ "0x5e1360", "", -1, 'T', false, kScreenKeyLightPlacedColour, "Toggle up / down colour of a placed-object light" },
 			{ "0x5e1360", "", -1, 'P', false, kScreenKeyLightPlacedProperties, "Edit a placed-object light's properties" },
+			{ "0x5e1360", "", -1, 'K', false, kScreenKeyLightColour, "Pick the selected light's colour (ours)" },
 			{ "0x5e1750", "", -1, 'C', false, kScreenKeyLightCopy, "Copy light" },
 			{ "0x5e1750", "", -1, 'D', false, kScreenKeyLightDrop, "Drop light at the camera" },
 			{ "0x5e1750", "", -1, 'V', false, kScreenKeyLightPaste, "Paste the copied light at the camera" },
@@ -93,6 +94,7 @@ namespace host
 			{ "0x5e1750", "", -1, 'L', false, kScreenKeyLightFly, "Fly light on / off (not built)" },
 			{ "0x5e1750", "", -1, 'T', false, kScreenKeyLightPlacedColour, "Toggle up / down colour of a placed-object light" },
 			{ "0x5e1750", "", -1, 'P', false, kScreenKeyLightPlacedProperties, "Edit a placed-object light's properties" },
+			{ "0x5e1750", "", -1, 'K', false, kScreenKeyLightColour, "Pick the selected light's colour (ours)" },
 		};
 
 		size_t const kRowCount = sizeof(kRows) / sizeof(kRows[0]);

@@ -283,7 +283,7 @@ bool RunScreenKey(uint8_t key, bool shift)
 		return true;
 	}
 
-	if (command >= host::kScreenKeyLightCopy && command <= host::kScreenKeyLightPlacedProperties && RunLightKey(command))
+	if (command >= host::kScreenKeyLightCopy && command <= host::kScreenKeyLightColour && RunLightKey(command))
 	{
 		return true;
 	}

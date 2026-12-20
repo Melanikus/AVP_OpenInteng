@@ -36,6 +36,7 @@ namespace host
 	int32_t const kScreenKeyLightFly = 0x710f;         // L: fly light (NOT BUILT)
 	int32_t const kScreenKeyLightPlacedColour = 0x7110;       // T: a placed-object light's colour edits are its up or its down colour (FUN_004acf30 0x4ad4bf)
 	int32_t const kScreenKeyLightPlacedProperties = 0x7113;   // P: a placed-object light's properties (FUN_004b0470)
+	int32_t const kScreenKeyLightColour = 0x7114;      // K (ours, 2026-12-19): the editor's own colour picker (colour_picker.h) on the selected light's red, green and blue
 	int32_t const kScreenKeyLightHeadlight = 0x7103;   // Light Sourcing, B: the headlight on and off (slot 0xd87a82)
 
 	// What a key does on a screen: the command, or 0 for none. table is the screen's inteng table ("0x5c3508"), or "" for a code-built screen, which is given by name ("Waypoint"); mode is the Waypoint

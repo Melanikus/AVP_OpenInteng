@@ -33,6 +33,7 @@
 #include "inteng_menus.h"
 #include "level_file.h"
 #include "field_descriptor_from_model.h"
+#include "colour_picker.h"   // the editor's own colour picker: K on the selected light
 #include "light_edit.h"
 #include "light_paste.h"
 #include "light_intensities_edit.h"
@@ -801,6 +802,41 @@ static void PasteThePlacedLight()
 }
 
 // The Light key a screen key is (screen_keys.h); true when it was one
+// THE LIGHT'S COLOUR (ours, 2026-12-19): the three numbers the attributes Red, Green and Blue show, read from their words ("Red: 255"), for a light of the set (placed false) or a placed object's (its up
+// colour, or its down colour when down), and set to other numbers by the same attribute changes the + and - keys make (each change held to 0 to 255 there)
+static void LightColourNow(OpenLevelFile *open, bool placed, size_t light, uint8_t const *placedId, bool down, int32_t colour[3])
+{
+	for (int part = 0; part < 3; part++)
+	{
+		std::string const words = placed ? host::PlacedLightAttribute_Words(open, placedId, 8 + part, down) : host::LightAttribute_Words(open, light, 8 + part);
+		size_t const colon = words.find(": ");
+
+		colour[part] = colon == std::string::npos ? 0 : (int32_t)atoi(words.c_str() + colon + 2);
+	}
+}
+
+static bool LightColourSet(OpenLevelFile *open, bool placed, size_t light, uint8_t const *placedId, bool down, int32_t const wanted[3])
+{
+	int32_t now[3] = { 0, 0, 0 };
+	bool done = true;
+
+	LightColourNow(open, placed, light, placedId, down, now);
+
+	for (int part = 0; part < 3; part++)
+	{
+		int const steps = (int)(wanted[part] - now[part]);
+
+		if (steps == 0)
+		{
+			continue;
+		}
+
+		done = (placed ? host::PlacedLightAttribute_Change(open, placedId, 8 + part, steps, down) : host::LightAttribute_Change(open, light, 8 + part, steps)) == host::LightEditResult::Done && done;
+	}
+
+	return done;
+}
+
 bool RunLightKey(int32_t command)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -1059,6 +1095,53 @@ bool RunLightKey(int32_t command)
 			SetPlacedColourDown(placedId, !PlacedColourDown(placedId));   // the SELECTED light's own [5] (0x4ad54c)
 			lightWords = PlacedColourDown(placedId) ? "The colour keys now change the placed light's DOWN colour" : "The colour keys now change the placed light's UP colour";
 			statusWords = lightWords.c_str();
+			return true;
+		}
+		case host::kScreenKeyLightColour:
+		{
+			// K (ours, 2026-12-19): the editor's own colour picker (colour_picker.h) opened on the selected light's colour; Ok puts the three numbers it holds into the light, as the Red, Green and Blue
+			// attributes would (a placed light's up colour, or its down colour when T has chosen it)
+			std::array<uint8_t, 8> placedId = {};
+			bool const placedTarget = !haveLight && SelectedPlacedLight(placedId.data());
+
+			if (!haveLight && !placedTarget)
+			{
+				statusWords = "K: pick a light first (Select, Light, then click one)";
+				return true;
+			}
+
+			bool const down = placedTarget && PlacedColourDown(placedId.data());
+			int32_t now[3] = { 0, 0, 0 };
+
+			LightColourNow(open, placedTarget, light, placedId.data(), down, now);
+
+			std::string const subject = placedTarget ? std::string("the placed light") : "light " + std::to_string(light + 1);
+
+			host::ColourPicker_Open(subject, now[0], now[1], now[2], [placedTarget, light, placedId, down, subject](bool picked, int32_t red, int32_t green, int32_t blue)
+			{
+				if (!picked)
+				{
+					lightWords = "Colour: not changed";
+					statusWords = lightWords.c_str();
+					return;
+				}
+
+				int32_t const wanted[3] = { red, green, blue };
+
+				if (LightColourSet(LevelObjects_OpenForEdit(), placedTarget, light, placedId.data(), down, wanted))
+				{
+					lightWords = "The colour of " + subject + " is red " + std::to_string((long long)red) + ", green " + std::to_string((long long)green) + ", blue " + std::to_string((long long)blue);
+					lightNeedsRelight = true;
+				}
+				else
+				{
+					lightWords = "Colour: not changed (the light is gone, or the level refused it)";
+				}
+
+				statusWords = lightWords.c_str();
+			});
+
+			statusWords = "K: the colour picker (Ok puts its colour into the light, Escape leaves it as it is)";
 			return true;
 		}
 		case host::kScreenKeyLightPlacedProperties:

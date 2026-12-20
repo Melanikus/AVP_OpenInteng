@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (446; the project names 444, 15 are Windows' own (projects/linux/windows_only.txt) and 17 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (447; the project names 445, 15 are Windows' own (projects/linux/windows_only.txt) and 17 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/modes/acoustic/acoustic_mode.cpp
 	openinteng/modes/adjacent-modules/adjacency_generate.cpp
@@ -78,6 +78,7 @@ set(OI_SOURCES_OWN
 	openinteng/engine/core/camera_start.cpp
 	openinteng/modes/shared/fields/chunk_record.cpp
 	openinteng/engine/core/click_mode.cpp
+	openinteng/modes/shared/colour_picker.cpp
 	openinteng/modes/construction/construction_modes_screen.cpp
 	openinteng/renderer/d3d9/device_keeper.cpp
 	openinteng/modes/shared/dialog_box.cpp
