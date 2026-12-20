@@ -1,0 +1,82 @@
+# Reading a crash line
+
+When the Linux editor dies on a signal (a segmentation fault, an abort, ...), it writes a few lines to its log before it ends. This page says what they are
+and how to turn a place in them into the name of a function, and a line of the source. The exact shape of every line is in
+[CRASH-RECORD-FORMAT.md](CRASH-RECORD-FORMAT.md); this page is about using them.
+
+## What you have
+
+The log is `avp_log.txt` in the editor's save folder. After a crash its last lines look like this:
+
+```
+crash: code SIGSEGV (11) at open_inteng+A0CFDF, address 0x0
+crash: on the stack: open_inteng+A0CFDF open_inteng+9F00 libc.so.6+29D90 open_inteng+4C
+crash: build 0123456789ab
+crash: open level Demo.rif, screen Object Placement
+```
+
+- The first line says which signal, the **place** of the instruction that failed, and the address it touched (`0x0` is a null pointer).
+- The second line is the stack: the place of the failing instruction, then the places that called it, newest first.
+- The third line says which build it was: the first twelve letters of the commit the release was built from.
+- The fourth line says which level and screen were open (names only; no folder, no user name, no machine name is ever written).
+
+A **place** is `file+offset`: the file the address was in (the program, or a library of the system) and how far from the start of that file's code it is, in
+hexadecimal. `open_inteng+A0CFDF` means "0xA0CFDF bytes into the program". A place the program could not name is written `? 0x<address>`.
+
+The record holds no function names, on purpose: a program that is crashing looks nothing up. You do that afterwards, with the files of the same build.
+
+## The files of a build
+
+A release holds, beside the `.tar.gz`:
+
+- `open_inteng-<commit>.debug`, the debug text of the program that was built from that commit, and its SHA-256 in the release's `SHA256SUMS`. `<commit>` is the same twelve
+  letters as in the `crash: build` line, so the build line says which file you need.
+
+The `open_inteng` inside the archive has its debug text taken out (it is that much smaller) but keeps its symbol table. So:
+
+| you have | you get |
+|---|---|
+| only the program from the archive | the **function name** |
+| the `.debug` file of its build | the function name **and the file and line** of the source |
+
+Check that the `.debug` is the right one: `sha256sum open_inteng-<commit>.debug` is the number in `SHA256SUMS`, and `readelf -x .gnu_debuglink open_inteng` starts with its name.
+
+## By hand
+
+For the failing place, the offset is the part after the `+`:
+
+```
+addr2line -f -C -e open_inteng 0xA0CFDF
+```
+
+prints the function's name (`-f` asks for it, `-C` makes a C++ name readable); with the program alone the second line it prints is `??:?`, which only means it has no
+source lines to give. With the debug file:
+
+```
+addr2line -f -C -e open_inteng-0123456789ab.debug 0xA0CFDF
+```
+
+prints the name and then `file:line`.
+
+If `open_inteng-<commit>.debug` is in the same folder as `open_inteng`, `addr2line -f -C -e open_inteng 0xA0CFDF` finds it by itself (the program holds a link to it, by name and checksum) and
+prints the file and line too.
+
+**The callers' places are return addresses.** They point at the instruction after the call, which can belong to the next line of the source. Ask for the offset **one less**
+(`0x9EFF` for `open_inteng+9F00`) and the line is the one that made the call. The first place (the one that failed) is asked as it is.
+
+Places in a library (`libc.so.6+29D90`) are the system's own. No file of ours covers them: they tell you where the program was (inside the C library, say), and that is all.
+
+If a line `crash: places may be wrong: the list of mappings was cut` follows the stack, the handler could not read the whole list of where files were loaded, and a place it names may be
+wrong: read the names with care.
+
+## With the tool
+
+`tools/crash-lines.js` does the same for every record in a log:
+
+```
+node tools/crash-lines.js --binary open_inteng-0123456789ab.debug avp_log.txt
+```
+
+It reads only the lines that begin `crash: `, checks each against the format, and refuses (and says once) any line that does not fit: a log comes from someone else's machine, so
+every word of it is treated as hostile. It starts `addr2line` with a fixed list of words and never through a shell. With no `--binary` it only checks the lines and writes them again.
+A library's places are looked up only if you give its file with `--lib <file name>=<its file>`.
