@@ -239,7 +239,7 @@ namespace host
 			if (!framebuffer || !colour || !depth)
 			{
 				*why = "OpenGL could not make a picture to draw on";
-				Release(gl);
+				ReleaseOnOwnContext(gl);   // on the context as it is now, whichever thread: Release asks the game's window and wipes the game renderer's record, which a worker must not
 				return false;
 			}
 
@@ -255,7 +255,7 @@ namespace host
 			if (gl.CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
 			{
 				*why = "OpenGL could not make a picture to draw on";
-				Release(gl);
+				ReleaseOnOwnContext(gl);   // on the context as it is now, whichever thread: Release asks the game's window and wipes the game renderer's record, which a worker must not
 				return false;
 			}
 
