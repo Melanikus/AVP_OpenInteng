@@ -177,6 +177,7 @@
 #include "chunk.hpp"          // the level's object names (WaypointNames_Lines)
 #include "chunk_object.hpp"
 #include "mishchnk.hpp"
+#include "waypoint_press.h"   // what a press makes once the frame's pick has taken it (a click, a drag, a drag already let go of)
 #include "waypoint_all.h"   // THE WAYPOINT DISPLAY: every AI module's alien list (WaypointAllClick)
 #include "autoplot_command.h"   // AN EDIT WAITS FOR THE PLOT: a click in the view while a run is going (AutoPlotCommand_Waits)
 #include "all_stock_maps_screen.h"   // ... and while All stock maps runs (AllStockMapsScreen_Waits)
@@ -188,10 +189,12 @@ namespace
 	// ITEM 3, THE DRAG: a press that took a box remembers it and its keys; a release far enough from it asks the next frame's pick there (linkEndAsked), which ends the drag
 	int32_t pressBox = -1;
 	int32_t pressX = 0, pressY = 0;
-	bool leftIsDown = false;   // the left button is down now (WaypointMouse_LeftButton); a press taken after its own release begins no drag
+	bool pickPending = false;     // a left press asked the pick and it has not been taken yet (WaypointMouse_LeftButton)
+	bool releasedEarly = false;   // ... and the button came up before the pick, at releaseX, releaseY
+	int32_t releaseX = 0, releaseY = 0;
 	bool pressShift = false, pressCtrl = false;
 	bool linkEndAsked = false;
-	int32_t const kDragLeast = 6;   // pixels the pointer must move between the press and the release for a drag (less is a click)
+	int32_t const kDragLeast = host::kWaypointDragLeast;
 
 	// said by Waypoint by mouse: the Waypoint screen draws them (the owner's call 11-19, status_words.h)
 	void Say(std::string const &words)
@@ -201,15 +204,25 @@ namespace
 	}
 }
 
-void WaypointMouse_LeftButton(bool down)
+void WaypointMouse_LeftButton(bool down, int32_t x, int32_t y)
 {
-	leftIsDown = down;
+	if (down)
+	{
+		pickPending = true;
+		releasedEarly = false;
+		return;
+	}
+
+	if (pickPending)
+	{
+		releasedEarly = true;   // the button is up and the pick has not come: where, for the pick to tell a drag from a click
+		releaseX = x;
+		releaseY = y;
+	}
 }
 
 bool WaypointMouse_Release(int32_t x, int32_t y)
 {
-	leftIsDown = false;
-
 	int32_t const from = pressBox;
 
 	pressBox = -1;
@@ -240,6 +253,12 @@ void WaypointMouseClick(host::PickReport const &picked, int32_t x, int32_t y, in
 	{
 		return;
 	}
+
+	bool const early = pickPending && releasedEarly;   // the press this pick takes was let go of before it
+	int32_t const earlyX = releaseX, earlyY = releaseY;
+
+	pickPending = false;
+	releasedEarly = false;
 
 	bool const linkEnd = linkEndAsked;
 	int32_t const linkFrom = pressBox;
@@ -372,12 +391,23 @@ void WaypointMouseClick(host::PickReport const &picked, int32_t x, int32_t y, in
 		waypointMode.MousePick(box);
 		Say("Waypoint " + std::to_string((long long)box) + " is the current one");
 
-		// a drag may start here (WaypointMouse_Release), when the button is still down: a click already let go of leaves no press behind (it would turn the next click's release into the drag's end)
-		pressBox = leftIsDown ? box : -1;
+		// a drag may start here (WaypointMouse_Release), if the button is still down; if it came up before this pick it is a click (nothing armed) or a drag already let go of (ended at once)
+		host::WaypointPressKind const kind = host::WaypointPress_Kind(early, x, y, earlyX, earlyY);
+
+		pressBox = kind == host::WaypointPressKind::Click ? -1 : box;
 		pressX = x;
 		pressY = y;
 		pressShift = shift;
 		pressCtrl = ctrl;
+
+		if (kind == host::WaypointPressKind::DragEnd)
+		{
+			linkEndAsked = true;   // the next frame's pick, where the button was let go (as WaypointMouse_Release asks it)
+			pickX = earlyX;
+			pickY = earlyY;
+			pickInBox = false;
+			pickAsked = true;
+		}
 		return;
 	}
 
