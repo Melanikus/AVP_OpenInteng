@@ -6,6 +6,9 @@
 // THE GAME'S CONTEXT, NOT A CONTEXT OF OUR OWN: one OpenGL 3.3 core context, current on the game's thread only (platform_gl.h). The game's renderer keeps a record of what it has
 // bound and set (render_gl_binds.h), so a file that draws here changes what it must, puts every setting back exactly as it was (Save, PutBack), and PutBack wipes the
 // renderer's record (RenderGL_ForgetTheBinds), so its next draw binds all it needs again.
+// ONE EXCEPTION (2026-12-20): AutoLink's renderer draws on its worker thread, while the game's thread draws the view, so it has a context of its own there
+// (platform_gl.h, PlatformGL_OpenWorkerContext). It finds the functions with LoadFrom and gives its picture back with ReleaseOnOwnContext. Nothing of the game's
+// is on that context, so it saves nothing and puts nothing back.
 #pragma once
 
 #ifdef _WIN32
@@ -97,6 +100,9 @@ namespace host
 		// Finds every function above. False, with *why, when there is no context yet or a name is not there.
 		bool Load(Functions *gl, std::string *why);
 
+		// The same, with the addresses from addressOf (a worker's own context: PlatformGL_WorkerProcAddress). False, with *why, when a name is not there.
+		bool LoadFrom(Functions *gl, void *(*addressOf)(char const *name), std::string *why);
+
 		// Everything the files change on the card, as it was, to put back
 		struct Saved
 		{
@@ -137,6 +143,9 @@ namespace host
 
 			// Gives them back (with a context; with none the context's own end has taken them)
 			void Release(Functions const &gl);
+
+			// Gives them back on a context of the caller's own, current on this thread, with no record of the game's to wipe
+			void ReleaseOnOwnContext(Functions const &gl);
 		};
 	}
 }
