@@ -93,13 +93,16 @@ namespace host
 			std::vector<uint8_t> plane;
 			bool done = false;
 			std::vector<int16_t> coef;                        // a progressive picture's coefficients (natural order, 64 a block, the plane's blocks row by row), put together scan after scan
-			int8_t lastAl[64];                                // a progressive picture: the bit the last scan left each place at (-1: no scan yet)
-			uint32_t quantCopy[64];                           // the component's quantisation table (natural order), taken when its first scan begins
+			int8_t lastAl[64];                                // a progressive picture: the bit the last scan left each place at (-1: no scan yet); read by the order checks of every scan and by the check at the end
+			uint32_t quantCopy[64] = {};                      // the component's quantisation table (natural order), taken when its first scan begins; read when its blocks are made into samples
 			bool quantLatched = false;
+
 			Component()
 			{
-				memset(lastAl, 0xFF, sizeof lastAl);
-				memset(quantCopy, 0, sizeof quantCopy);
+				for (int8_t &bit : lastAl)
+				{
+					bit = -1;
+				}
 			}
 		};
 
