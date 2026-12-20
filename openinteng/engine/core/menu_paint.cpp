@@ -171,6 +171,12 @@ namespace host
 		{
 			AddBox(bar.TitleBox((size_t)open), kMenuPointedColour, boxes, mostBoxes, boxCount);
 		}
+		else if (bar.PointedTitle() >= 0)
+		{
+			// a bare title (its menu is one row with its own words) under the pointer, no menu open: lit as an open title is. Our difference from inteng, which lights nothing until a
+			// press (BAR-4); it lets a picture taken before the press show the entry about to be pressed (Added 2026-12-20 for the AvP port).
+			AddBox(bar.TitleBox((size_t)bar.PointedTitle()), kMenuPointedColour, boxes, mostBoxes, boxCount);
+		}
 
 		for (size_t m = 0; m < ui::kMenuMostMenus && bar.TitleBox(m).height > 0; m++)
 		{

@@ -129,6 +129,10 @@ namespace ui
 
 		// The open menu, and its lit item, or -1 for none
 		int OpenMenu() const { return open; }
+		// The BARE TITLE the pointer is on while no menu is open, or -1: a title whose menu is one row with the title's own words (it has no drop-down: its press runs that row, as
+		// inteng's bar does). Our difference from inteng, which lights nothing while no menu is open (BAR-4: only a press counts): a bare title is shown lit under the pointer, as an open
+		// title is, so a picture taken before the press shows which entry is about to be pressed. The view paints it like the open title (menu_paint.cpp).
+		int PointedTitle() const { return pointedTitle; }
 		int LitItem() const { return lit; }
 
 		// The action the last Picked answer picked, or 0
@@ -167,6 +171,7 @@ namespace ui
 		bool enabled[kMenuMostMenus][kMenuMostItems];
 		bool checked[kMenuMostMenus][kMenuMostItems];
 		int open;
+		int pointedTitle;   // PointedTitle()
 		int lit;
 		size_t first;
 		int32_t picked;
