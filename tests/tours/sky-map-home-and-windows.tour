@@ -1,0 +1,53 @@
+# Sky Map: the home's words must say what the small screen shows, and the two Sky windows must not print under the ground caption.
+# RED on main ea730f8e70: Set home here says "looks from there, at its sun" while the sun is under the horizon (the small screen: "aimed at nothing yet"); the Where on home and Pace
+# windows' labels run out of the window and the caption "FROM THE GROUND" prints over them. Entered from the menu (Mode > Sky Map), as a map maker does.
+screen Sky Map
+start Construction
+level Stranded.rif
+subject bunky0
+wiki none
+
+part A. Set home here, a planet whose sun is under the horizon at hour 0
+step The level from orbit (the format asks for it first)
+do orbit:bunky0:45:360
+expect status has Camera speed: 1 (491 mm a second)
+step Mode > Sky Map
+do menu:Mode>Sky_Map,wait:30
+expect status has Sky Map
+step Right click the star, Add a planet: the home
+do rclick:640:360,wait:5,popup:Add_a_planet,wait:100
+expect status has Sky Map: PLANET 2 added round STAR 1, 149598 thousand km out
+step Right click, Add a planet again
+do rclick:640:360,wait:5,popup:Add_a_planet,wait:100
+expect status has Sky Map: PLANET 3 added round STAR 1, 239357 thousand km out
+step Sky > Set home here: the words say the sun is under the horizon
+do menu:Sky>Set_home_here,wait:30
+expect status has the ground view looks from there; its sun is under the horizon
+step F6 agrees with the words
+do f6,wait:30
+expect status has no body is above the horizon
+
+part B. The two windows keep clear of the ground caption
+step The level from orbit (the format asks for it first)
+do orbit:bunky0:45:360
+expect status has Camera speed: 1 (491 mm a second)
+step Mode > Sky Map
+do menu:Mode>Sky_Map,wait:30
+expect status has Sky Map
+step Right click the star, Add a planet
+do rclick:640:360,wait:5,popup:Add_a_planet,wait:100
+expect status has Sky Map: PLANET 2 added round STAR 1, 149598 thousand km out
+step Sky > Where on home...
+do menu:Sky>Where_on_home...,wait:30
+picture
+expect status has Sky Map: PLANET 2 added round STAR 1, 149598 thousand km out
+step Cancel
+do press:Cancel,wait:10
+expect status has Sky Map: where on home: nothing changed
+step Sky > Pace of the system...
+do menu:Sky>Pace_of_the_system...,wait:30
+picture
+expect status has Sky Map: where on home: nothing changed
+step Cancel
+do press:Cancel,wait:10
+expect status has Sky Map: the system's pace: nothing changed (real time, 1 se
