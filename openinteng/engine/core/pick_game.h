@@ -42,3 +42,20 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 // the point it meets, that face's normal (either way round, as the game gives it) and whether the face is the level's own (a module's block); false, with
 // the three untouched, when nothing is met that near
 bool PickGame_Down(int32_t const point[3], int32_t most, bool *moduleHit, int32_t hitPoint[3], int32_t hitNormal[3]);
+
+// THE LINE BETWEEN TWO POINTS, BOTH FACES COUNTED (added 2026-12-20 for the AvP port, for the orbit's wall check): what the game's own line of sight meets first going from one point
+// of the game's world to another, over every block the game has active (not only those drawn last frame, and a face is met from either side: a wall whose back faces the camera is
+// met too, which a click's pick, made over the drawn polygons only, passes through). False when the points are the same, or past the game's range. Else true, with what the first
+// face is: hit false when the line meets nothing; the distance to it in the game's units; the module it belongs to (-1 when it is no module's); the 8-byte ID of the object whose block it
+// is (hasId, when the object has one); and the polygon's number.
+struct PickLineHit
+{
+	bool hit = false;
+	double distance = 0.0;
+	int32_t moduleIndex = -1;
+	bool hasId = false;
+	uint8_t objectId[host::kSelectionIdBytes] = {};
+	int32_t polygon = -1;
+};
+
+bool PickGame_Line(int32_t const from[3], int32_t const to[3], PickLineHit *out);

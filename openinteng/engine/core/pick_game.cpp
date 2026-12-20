@@ -321,3 +321,53 @@ bool PickGame_Down(int32_t const point[3], int32_t most, bool *moduleHit, int32_
 	hitNormal[2] = LOS_ObjectNormal.vz;
 	return true;
 }
+
+bool PickGame_Line(int32_t const from[3], int32_t const to[3], PickLineHit *out)
+{
+	if (!from || !to || !out)
+	{
+		return false;
+	}
+
+	*out = PickLineHit();
+
+	double const across[3] = { (double)to[0] - (double)from[0], (double)to[1] - (double)from[1], (double)to[2] - (double)from[2] };
+	double const length = sqrt(across[0] * across[0] + across[1] * across[1] + across[2] * across[2]);
+
+	if (!(length >= 1.0) || length > 1.0e8)
+	{
+		return false;
+	}
+
+	// handed copies, as in the pick above: the game's line of sight may change what it is given. Its 0: every active block. The direction is ONE_FIXED long, so the lambda is a distance
+	VECTORCH start = { from[0], from[1], from[2] };
+	VECTORCH direction = { (int32_t)floor(across[0] / length * (double)ONE_FIXED + 0.5), (int32_t)floor(across[1] / length * (double)ONE_FIXED + 0.5),
+		(int32_t)floor(across[2] / length * (double)ONE_FIXED + 0.5) };
+
+	FindPolygonInLineOfSight(&direction, &start, 0, Player);
+
+	DISPLAYBLOCK const *const block = LOS_ObjectHitPtr;
+
+	if (!block || LOS_Lambda < 0)
+	{
+		return true;
+	}
+
+	out->hit = true;
+	out->distance = (double)LOS_Lambda;
+	out->polygon = LOS_PolygonNumber;
+	out->moduleIndex = block->ObMyModule ? block->ObMyModule->m_index : -1;
+
+	STRATEGYBLOCK const *const strategy = block->ObStrategyBlock;
+
+	if (strategy)
+	{
+		for (size_t i = 0; i < host::kSelectionIdBytes; i++)
+		{
+			out->objectId[i] = (uint8_t)strategy->SBname[i];
+			out->hasId = out->hasId || out->objectId[i] != 0;
+		}
+	}
+
+	return true;
+}

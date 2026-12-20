@@ -403,6 +403,102 @@ bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t m
 	return true;
 }
 
+namespace
+{
+	double const kOrbitWallMargin = 150.0;   // millimetres: a hit this close to the target (a floor the box's foot lies under) is not "in the way"
+}
+
+OrbitWall OrbitCommand_WallCheck(std::string const &name, int32_t const camera[3], std::string *words)
+{
+	Subject subject;
+
+	if (name.empty() || name.size() > kMostName || !Printable(name) || !camera || !Find(name, &subject))
+	{
+		*words = "no subject of that name now";
+		return OrbitWall::NoSubject;
+	}
+
+	if (LevelView_ModuleAt(camera) < 0)
+	{
+		*words = "outside the level";
+		return OrbitWall::Outside;
+	}
+
+	// the targets: the box's centre, then its 8 corners
+	int32_t targets[9][3];
+
+	for (int k = 0; k < 3; k++)
+	{
+		targets[0][k] = (int32_t)(((int64_t)subject.mins[k] + (int64_t)subject.maxs[k]) / 2);
+	}
+
+	for (int corner = 0; corner < 8; corner++)
+	{
+		for (int k = 0; k < 3; k++)
+		{
+			targets[1 + corner][k] = (corner >> k) & 1 ? subject.maxs[k] : subject.mins[k];
+		}
+	}
+
+	PickLineHit first = {};   // the first thing in the way of the centre's line; else of the first corner's line that has one
+	int blockedCorners = 0;
+	bool centreBlocked = false;
+
+	for (int t = 0; t < 9; t++)
+	{
+		PickLineHit hit;
+
+		if (!PickGame_Line(camera, targets[t], &hit))
+		{
+			continue;   // the camera is on the target (a line of no length): nothing between
+		}
+
+		double const toTarget = sqrt(pow((double)targets[t][0] - camera[0], 2) + pow((double)targets[t][1] - camera[1], 2) + pow((double)targets[t][2] - camera[2], 2));
+		bool const itsSubject = subject.isObject ? (hit.hasId && memcmp(hit.objectId, subject.id, host::kSelectionIdBytes) == 0)
+			: subject.module >= 0 ? hit.moduleIndex == subject.module : false;
+		bool const inTheWay = hit.hit && !itsSubject && hit.distance < toTarget - kOrbitWallMargin;
+
+		if (!inTheWay)
+		{
+			continue;
+		}
+
+		if (t == 0)
+		{
+			centreBlocked = true;
+			first = hit;
+		}
+		else
+		{
+			blockedCorners++;
+
+			if (!centreBlocked && blockedCorners == 8)
+			{
+				first = hit;
+			}
+		}
+	}
+
+	if (!centreBlocked && blockedCorners < 8)
+	{
+		*words = "clear";
+		return OrbitWall::Clear;
+	}
+
+	std::string what = first.moduleIndex >= 0 ? "module " + std::to_string(first.moduleIndex) : std::string("an object");
+	std::string moduleName;
+	int32_t world[3];
+
+	if (first.moduleIndex >= 0 && LevelView_ModuleSite(first.moduleIndex, &moduleName, world) && !moduleName.empty())
+	{
+		what += " " + moduleName;
+	}
+
+	*words = std::string(first.moduleIndex >= 0 ? "behind a wall (" : "behind an object (") + what + ", polygon " + std::to_string(first.polygon) + ", " + std::to_string((long)floor(first.distance + 0.5)) +
+		" mm from the camera" + (centreBlocked ? "" : "; its centre is clear but all 8 corners of its box are blocked") + ")";
+	return OrbitWall::Behind;
+}
+
 std::string OrbitCommand_SomeNames(size_t most)
 {
 	std::string words;

@@ -759,6 +759,22 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 
 	keyScriptFrameSeconds = todo.fast && !todo.done ? host::kKeyOrbitFastSeconds : kKeyScriptFrameSeconds;
 
+	// THE WALL CHECK: a stop is only good when nothing solid lies between the camera and the subject (orbit_command.h). It is made at the stop, where the camera really is, in place of the
+	// shot: a stop that is not clear gets no picture (an orbit of several stops goes on to the next one; a one-stop orbit goes 45 degrees further round to the right and tries again)
+	if (todo.shot)
+	{
+		int32_t const here[3] = { seen.place[0], seen.place[1], seen.place[2] };
+		std::string wallWords;
+		OrbitWall const wall = OrbitCommand_WallCheck(keyOrbit.name, here, &wallWords);
+		int const stopNumber = keyOrbit.at + 1;
+
+		printf("AVP_OpenInteng: keys: orbit %s: stop %d: %s\n", keyOrbit.name.c_str(), stopNumber, wallWords.c_str());
+
+		(void)wall;   // the say part alone: the shot is taken as before
+
+		fflush(stdout);
+	}
+
 	// frames whose keys moved nothing (a screen that takes those keys for something else): which keys, so the reason can be found
 	if (keyOrbit.still > 0)
 	{

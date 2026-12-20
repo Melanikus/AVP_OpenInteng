@@ -32,6 +32,21 @@ bool OrbitCommand_SubjectBox(std::string const &name, int32_t mins[3], int32_t m
 // And whether the click in the middle of the frame last drawn picks that subject, as camera-corner tests a spot: *words say what the middle picks
 bool OrbitCommand_MiddleSees(std::string const &name, int32_t viewWidth, int32_t viewHeight, std::string *words);
 
+// THE WALL CHECK (added 2026-12-20): whether a camera at `camera` (the game's millimetres) sees the subject of that name with nothing solid between, as a person standing there would not
+// be behind a wall. The camera's point must be inside a module of the level; then lines are cast from it to the subject's centre and to the 8 corners of its box with the game's own line of
+// sight, BOTH faces counted (a click's pick passes through a wall whose back faces the camera; this does not). Not clear when the line to the centre meets another thing first, or all
+// 8 corner lines do (a corner of a box that stands on a floor lies a little under it, so one corner is not held against it); a hit within kOrbitWallMargin of the target does not count.
+// *words say it in one line: "clear", "behind a wall (module 12 SHED06, polygon 7, 1830 mm from the camera)", "behind an object (...)" or "outside the level".
+enum class OrbitWall
+{
+	Clear,
+	Behind,
+	Outside,
+	NoSubject,
+};
+
+OrbitWall OrbitCommand_WallCheck(std::string const &name, int32_t const camera[3], std::string *words);
+
 // Some of the level's names, for the words of a refused orbit step: its first `most` objects' and modules' names (printable, up to 24 letters each)
 std::string OrbitCommand_SomeNames(size_t most);
 
