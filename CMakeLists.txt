@@ -85,6 +85,14 @@ get_directory_property(OI_OPENAL_INCLUDE DIRECTORY avpx DEFINITION AVP_OPENAL_IN
 add_dependencies(oi_own avp_openal)
 add_dependencies(oi_game avp_openal)
 
+# THE HARDENING IS OURS, NOT THE RUNNER'S (Tao 1; added 2026-12-20): a position-independent executable, the stack protector on every function, fortified library calls (-U first, so that no
+# default of the distribution's gcc, which defines its own, decides), a stack that is not executable, full RELRO with immediate binding. They are the family of FFmpeg's own hardened toolchain
+# (--toolchain=hardened: -D_FORTIFY_SOURCE=2 -fstack-protector-all -Wl,-z,relro -Wl,-z,now) so that the Linux package has one policy. Ubuntu's gcc defaults happen to give most of them already;
+# written here they hold on any compiler and any runner, and tools/check-elf-hardening.sh (run in the Linux build job and the release) reads the BUILT PROGRAM for every one of them and fails the job
+# when one is missing.
+set(OI_HARDENING_COMPILE -fPIE -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2)
+set(OI_HARDENING_LINK -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack)
+
 function(oi_apply_settings target)
 	set(game "${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx")
 	# openinteng/platform/linux/include FIRST (its d3_func.h takes the place of the game's Direct3D one); then the game's folders, as the game's own CMake has them (avpx/CMakeLists.txt avp_apply_game_settings); the editor's folders; the game's Linux stand-in headers (windows.h) LAST
@@ -109,7 +117,8 @@ function(oi_apply_settings target)
 	target_compile_definitions(${target} PRIVATE NDEBUG USE_OPENAL USE_NULL_RENDERER OPEN_INTENG_LINUX _FILE_OFFSET_BITS=64 _TIME_BITS=64)
 	# -funsigned-char (AvP.vcxproj /J), SSE sums without fused multiply-add, and gcc kept to MSVC's meaning of aliasing and overflow: the game's reasons, avpx/CMakeLists.txt
 	target_compile_options(${target} PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -w
-		-include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h)
+		-include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h
+		${OI_HARDENING_COMPILE})
 endfunction()
 
 foreach(library oi_own oi_game)
@@ -161,7 +170,7 @@ target_compile_definitions(oi_own PRIVATE SMK_ENCODER_BUILT_IN)
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
-target_link_options(open_inteng PRIVATE ${OI_WORD_FLAG})
+target_link_options(open_inteng PRIVATE ${OI_WORD_FLAG} ${OI_HARDENING_LINK})
 set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 
 # The tests of the Linux parts that open no window (added 2026-12-20): each is a program of its own, built with the editor, and
