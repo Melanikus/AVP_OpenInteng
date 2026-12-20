@@ -72,6 +72,9 @@ step     Drag in the strip above it: the third axis, and the box is made
 do       drag:370:181:370:150*10,wait:10
 expect   status has Waypoint 63 made
 picture
+step     The new waypoint's box, seen from outside the room
+do       orbit:waypoint_64:45:360:0:135
+picture
 step     Reset Waypoint Centre
 do       rclick:640:360,wait:5,popuplit:Reset_Waypoint_Centre,popup:Reset_Waypoint_Centre,wait:10
 expect   status has Waypoint 63: the aim point is back in the middle of the box
@@ -94,16 +97,19 @@ do       orbit:waypoint_1:45:360:0:135,click:640:360,wait:10
 expect   status has Waypoint 0 is the current one
 step     Set Base: waypoint 1 becomes the base and the links page shows
 do       rclick:640:360,wait:5,popuplit:Set_Base,popup:Set_Base,wait:10
-expect   status has Link: let go on another waypoint's box to link it with waypoint 0
+expect   status has Base is waypoint 0: pick another, then an Add Link item
 step     Waypoint 2's box in the middle, picked
 do       orbit:waypoint_2:45:360:0:135,click:640:360,wait:10
 expect   status has Waypoint 1 is the current one
 step     Add Link: base to the picked waypoint
 do       rclick:640:360,wait:5,popuplit:Add_Link,popup:Add_Link,wait:10
-expect   status has Link 1 - 2: both ways, aliens only
+expect   status has Link between 0 and 1
+step     The two waypoints and the link, seen from outside the room
+do       orbit:waypoint_1:45:360:6000:135
+picture
 step     Delete Link: the link just made goes
 do       rclick:640:360,wait:5,popuplit:Delete_Link,popup:Delete_Link,wait:10
-expect   status has Link between 1 and 2 deleted
+expect   status has Link between 0 and 1 deleted
 
 part     The flags, and the link highlights
 # from: the start room
@@ -120,10 +126,10 @@ do       rclick:640:360,wait:5,popuplit:Flags,popup:Flags>Add_Can_Crawl,wait:10
 expect   window Can Crawl
 step     The box is answered No: the module is left as it is
 do       press:No,wait:10
-expect   status has Can Crawl: the module left as it is (no Airduct)
+expect   status has Can Crawl on for waypoint 0: the module left as it is (no Airduct)
 step     Flags, Remove Can Crawl (no box: it only takes the flag off the waypoint)
 do       rclick:640:360,wait:5,popuplit:Flags,popup:Flags>Remove_Can_Crawl,wait:10
-expect   status has Can Crawl off for waypoint 1
+expect   status has Can Crawl off for waypoint 0
 step     Highlight link flag, Alien
 do       rclick:640:360,wait:5,popuplit:Hightlight_link_flag,popup:Hightlight_link_flag>Alien,wait:10
 expect   status has Highlight Alien Link
@@ -157,7 +163,46 @@ do       menu:Entry_points>Recalculate_all,wait:20
 expect   status has Recalculate all: Entry points calculated
 step     Alien auto waypoint, Environment: the row lit only (it starts a plot of every AI module)
 do       menulit:Alien_auto_waypoint>Environment
-step     Alien auto waypoint, Modules: the row lit only
-do       menulit:Alien_auto_waypoint>Modules
 step     Alien auto waypoint, All stock maps: the row lit only
 do       menulit:Alien_auto_waypoint>All_stock_maps
+
+part     Alien auto waypoint > Modules, pressed with one module's name
+# from: the start room; the plot has its own tests: what is shown here is the row's dialog, its words and that it ends. base1b's AI module is already linked, so the planner keeps it and says so
+step     The start room, seen from orbit
+do       orbit:module_base1b:45:360:0:135
+step     Alien auto waypoint, Modules: its dialog asks for the names and the counts
+do       menu:Alien_auto_waypoint>Modules,wait:15
+expect   window Alien auto waypoint
+picture
+step     One module's name typed, Ok: the plot ends at once, the module being already linked
+do       type:base1b,wait:5,press:Ok,wait:30
+expect   status has Auto-plot: 0 AI modules written, 0 refused, 1 kept, already linked
+
+part     Delete Waypoints and Delete All Waypoints (last: they empty the tour's own copy of the level)
+# from: the start room
+step     The start room, seen from orbit
+do       orbit:module_base1b:45:360:0:135
+step     Pick the room's floor, Show Alien Waypoints: the count before
+do       camera:-4841:-637:-2361:0:300,wait:5,click:640:360,wait:10,menu:Mode>Show_Alien_Waypoints,wait:10
+expect   status has Waypoints of AI module 1: alien list of 63
+step     Exit: back to the AI modules page, the module picked again
+do       menu:Mode>Exit,wait:10
+expect   status has AI modules:
+step     Delete Waypoints (the pop-up's row): the count is asked first
+do       rclick:640:360,wait:5,popuplit:Delete_Waypoints,popup:Delete_Waypoints,wait:15
+picture
+step     Yes: the 63 waypoints of the picked AI module are taken out
+do       press:Yes,wait:15
+expect   status has Deleted 63 alien waypoints of 1 AI module; not saved yet
+step     Show Alien Waypoints again: the count after
+do       menu:Mode>Show_Alien_Waypoints,wait:10
+expect   status has Waypoints of AI module 1: alien list of 0
+step     Exit again
+do       menu:Mode>Exit,wait:10
+expect   status has AI modules:
+step     Delete All Waypoints (the pop-up's row): the count of every AI module is asked
+do       rclick:640:360,wait:5,popuplit:Delete_All_Waypoints,popup:Delete_All_Waypoints,wait:15
+picture
+step     Yes
+do       press:Yes,wait:20
+expect   status has Deleted 183 alien waypoints of 7 AI modules; not saved yet
