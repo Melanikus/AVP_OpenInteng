@@ -18,6 +18,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/stat.h>
+#include <sys/syscall.h>
 
 #include <string>
 
@@ -32,6 +33,7 @@ host::FilePickerAnswer host::FilePicker_Run(host::FilePickerRequest const &, std
 }
 
 extern int OI_TestsRenameMode;   // windows_calls.cpp: 0 is the real thing, 1 and 2 make the rename that must not replace go the ways a disk with no rename flags (and no hard links) needs
+extern long OI_TestsRenameAt2Number();   // windows_calls.cpp: the number of the system call the rename that must not replace asks for
 
 static int checksRun = 0, checksFailed = 0;
 
@@ -222,6 +224,19 @@ int main()
 		HandleTest_Check(before >= 0 && HandleTest_OpenDescriptors() == before, "the file taken away: no file is left open after the close");
 		printf("    open files before %d, after %d\n", before, HandleTest_OpenDescriptors());
 	}
+
+	// 3b. THE NUMBER OF THE SYSTEM CALL the rename that must not replace asks for (renameat2) is the system's own on this build: 316 on x86-64 but 353 on 32-bit x86 (where 316 is vmsplice).
+	// A wrong number runs another system call. The rows below pass on a wrong number on a machine that happens to reject it, so the number itself is pinned here, for whichever word size this build is.
+#if defined(SYS_renameat2)
+	HandleTest_Check(OI_TestsRenameAt2Number() == (long)SYS_renameat2, "the rename that must not replace asks for the system's own renameat2 number (" + std::to_string(OI_TestsRenameAt2Number()) + ")");
+#else
+	HandleTest_Check(false, "this system's header names no renameat2 (the stand-in then relies on its two written numbers)");
+#endif
+#if defined(__x86_64__)
+	HandleTest_Check(OI_TestsRenameAt2Number() == 316, "on x86-64 the renameat2 number is 316");
+#elif defined(__i386__)
+	HandleTest_Check(OI_TestsRenameAt2Number() == 353, "on 32-bit x86 the renameat2 number is 353");
+#endif
 
 	// 4. SetFileInformationByHandle, FileRenameInfo and FileRenameInfoEx: a rename that must not replace (renameat2 with RENAME_NOREPLACE) gives the file its new name
 	// when nothing has that name, and refuses, leaving both files as they were, when something has. (The system call is numbered differently on 32-bit x86 and x86-64.)

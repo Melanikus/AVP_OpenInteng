@@ -659,7 +659,7 @@ namespace host
 		};
 		IntengItem const kItems11_2[] =
 		{
-			{ "Keys", 0xc0006, 0x53, IntengTag::None, IntengWork::Keys, -1, 0 },
+			{ "Keys", 0xc0006, 0x53, IntengTag::None, IntengWork::PlacementKeys, -1, 0 },
 			{ "Move rel. to poly", 0xc0007, 0x51, IntengTag::None, IntengWork::MoveRelToPoly, -1, 0 },
 			{ "Lighting", 0xc0008, 0x54, IntengTag::None, IntengWork::ViewLighting, -1, 0 },
 			{ "Toggle Split Screen", 0xc0009, 0x52, IntengTag::None, IntengWork::SplitScreenToggle, -1, 7 },
@@ -683,7 +683,7 @@ namespace host
 		};
 		IntengItem const kItems11_1_2_2[] =
 		{
-			{ "Keys", 0xc0806, 0x53, IntengTag::None, IntengWork::Keys, -1, 0 },
+			{ "Keys", 0xc0806, 0x53, IntengTag::None, IntengWork::PlacementKeys, -1, 0 },
 			{ "Move rel. to poly", 0xc0807, 0x51, IntengTag::None, IntengWork::MoveRelToPoly, -1, 0 },
 			{ "Lighting", 0xc0808, 0x54, IntengTag::None, IntengWork::ViewLighting, -1, 0 },
 			{ "Toggle Split Screen", 0xc0809, 0x52, IntengTag::None, IntengWork::SplitScreenToggle, -1, 7 },
@@ -707,7 +707,7 @@ namespace host
 		};
 		IntengItem const kItems11_1_3_2[] =
 		{
-			{ "Keys", 0xc0c06, 0x53, IntengTag::None, IntengWork::Keys, -1, 0 },
+			{ "Keys", 0xc0c06, 0x53, IntengTag::None, IntengWork::PlacementKeys, -1, 0 },
 			{ "Move rel. to poly", 0xc0c07, 0x51, IntengTag::None, IntengWork::MoveRelToPoly, -1, 0 },
 			{ "Lighting", 0xc0c08, 0x54, IntengTag::None, IntengWork::ViewLighting, -1, 0 },
 			{ "Toggle Split Screen", 0xc0c09, 0x52, IntengTag::None, IntengWork::SplitScreenToggle, -1, 7 },
@@ -731,7 +731,7 @@ namespace host
 		};
 		IntengItem const kItems11_1_4_2[] =
 		{
-			{ "Keys", 0xc1006, 0x53, IntengTag::None, IntengWork::Keys, -1, 0 },
+			{ "Keys", 0xc1006, 0x53, IntengTag::None, IntengWork::PlacementKeys, -1, 0 },
 			{ "Move rel. to poly", 0xc1007, 0x51, IntengTag::None, IntengWork::MoveRelToPoly, -1, 0 },
 			{ "Lighting", 0xc1008, 0x54, IntengTag::None, IntengWork::ViewLighting, -1, 0 },
 			{ "Toggle Split Screen", 0xc1009, 0x52, IntengTag::None, IntengWork::SplitScreenToggle, -1, 7 },

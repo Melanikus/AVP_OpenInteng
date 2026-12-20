@@ -38,6 +38,9 @@ host::FilePickerAnswer host::FilePicker_Run(host::FilePickerRequest const &, std
 // windows_calls.cpp's ReplaceFileA calls this, when a test has set it, between the two moves of a replace with a backup (a place where a program can end): see the test below
 extern void (*OI_TestsBetweenReplaceMoves)();
 
+// ... and GiveOldMode calls this with the new file's name just before it opens that file to give it the old file's mode: a name can be swapped for a link there
+extern void (*OI_TestsBeforeGiveMode)(const char *replacement);
+
 static int checksRun = 0, checksFailed = 0, found = 0;
 
 static void Check(bool holds, std::string const &what)
@@ -470,6 +473,63 @@ int main()
 
 		Check(statted && (seen.st_mode & 077) == 0, "a private settings file (0600): its new copy has no bit for the group or others (mode " + std::to_string(seen.st_mode & 0777) + ")");
 		unlink(fresh.c_str());
+	}
+
+	// THE REPLACED FILE'S MODE IS GIVEN THROUGH THE OPEN NEW FILE, NEVER THROUGH ITS NAME (ReplaceFileA's GiveOldMode opens the new file with O_NOFOLLOW and uses fchmod): a name can be swapped for a link to
+	// another file after it was looked at, and a chmod by name would then change that other file's mode. Here the new file's name is made a link to a victim (mode 0604) at that very place (the hook),
+	// the replaced file has a third mode (0640) and the new file a fourth (0600): the victim must stay 0604 with its bytes. The modes differ so that a chmod by name, which would give the victim 0640, shows.
+	{
+		Case c("the new file's name is swapped for a link before the old mode is given");
+		static std::string victimName;
+		std::string const replaced = c.folder + "/replaced.ini", replacement = c.folder + "/replacement.ini", victim = c.folder + "/victim.txt";
+		struct stat seen = {};
+
+		SaveTest_Make(replaced, oldBytes);
+		chmod(replaced.c_str(), 0640);
+		SaveTest_Make(replacement, newBytes);
+		chmod(replacement.c_str(), 0600);
+		SaveTest_Make(victim, "the victim");
+		chmod(victim.c_str(), 0604);
+		victimName = "victim.txt";
+		OI_TestsBeforeGiveMode = [](const char *name) { unlink(name); symlink(victimName.c_str(), name); };
+		ReplaceFileA(replaced.c_str(), replacement.c_str(), nullptr, 0, nullptr, nullptr);
+		OI_TestsBeforeGiveMode = nullptr;
+
+		bool const victimThere = stat(victim.c_str(), &seen) == 0;   // (read before the words are made: the order a call's arguments are worked out in is not fixed)
+
+		Check(victimThere && (seen.st_mode & 0777) == 0604 && Holds(victim, "the victim"), "a new file's name swapped for a link: the victim keeps its mode, 0604 (mode " + std::to_string(seen.st_mode & 0777) + "), and its bytes");
+	}
+
+	// THE MODE IS GIVEN THROUGH THE OPEN NEW COPY, NEVER THROUGH ITS NAME (OI_NewCopyTakesModeOf uses fchmod on the file it holds): a name can be swapped for a link to another file after the copy
+	// is made, and a chmod by name would then change that other file's mode. Here the held copy is moved away and its name made a link to a victim of ANOTHER mode (0604), and the settings file
+	// has a third (0640): the held copy must end at 0640 and the victim stay at 0604. The three modes differ so that a chmod by name, which would give the victim 0640, shows.
+	{
+		Case c("the new copy's name is swapped for a link before its mode is given");
+		std::string const target = c.folder + "/settings.ini", fresh = target + ".writing", moved = target + ".moved", victim = c.folder + "/victim.txt";
+		struct stat seen = {};
+
+		SaveTest_Make(target, oldBytes);
+		chmod(target.c_str(), 0640);
+		SaveTest_Make(victim, "the victim");
+		chmod(victim.c_str(), 0604);
+
+		HANDLE const held = CreateFileA(fresh.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+		bool const swapped = held != INVALID_HANDLE_VALUE && rename(fresh.c_str(), moved.c_str()) == 0 && symlink("victim.txt", fresh.c_str()) == 0;
+		bool const given = swapped && OI_NewCopyTakesModeOf(held, target.c_str());
+
+		Check(swapped && given, "a name swapped for a link: the mode is still given (through the open copy)");
+		bool const movedThere = stat(moved.c_str(), &seen) == 0;
+		int const movedMode = (int)(seen.st_mode & 0777);
+		bool const victimThere = stat(victim.c_str(), &seen) == 0;
+		int const victimMode = (int)(seen.st_mode & 0777);
+
+		Check(movedThere && movedMode == 0640, "a name swapped for a link: the open copy took the settings file's mode, 0640 (mode " + std::to_string(movedMode) + ")");
+		Check(victimThere && victimMode == 0604 && Holds(victim, "the victim"), "a name swapped for a link: the victim's mode is still 0604 (mode " + std::to_string(victimMode) + "), its bytes as they were");
+
+		if (held != INVALID_HANDLE_VALUE)
+		{
+			CloseHandle(held);
+		}
 	}
 
 	// 3. THE NEW COPY'S OWN NAME IS TAKEN BY SOMETHING HOSTILE

@@ -3333,6 +3333,34 @@ bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3])
 	return true;
 }
 
+// Whether the level has any room with a shape that has points: an ordinary level does; a file of model objects (a hierarchy's own file, such as MelPyth_MarHUD.RIF) holds one module with no vertices at all
+bool LevelView_AnyRoomHasShape()
+{
+	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
+
+	if (!scene || !scene->sm_marray)
+	{
+		return false;
+	}
+
+	for (int index = 0; index < ModuleArraySize; index++)
+	{
+		MODULE *const room = scene->sm_marray[index];
+
+		if (room && room->m_dptr && room->m_dptr->ObShape >= 0)
+		{
+			SHAPEHEADER *const shape = GetShapeData(room->m_dptr->ObShape);
+
+			if (shape && shape->numpoints > 0)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
 bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3])
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
