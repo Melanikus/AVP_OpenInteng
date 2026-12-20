@@ -85,6 +85,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include <chrono>   // -fps and -fpsorbit: the wall clock a frame-rate measure counts in (steady_clock)
 #include <map>
 #include <array>
 #include <functional>
@@ -198,6 +199,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #ifdef __linux__
 #include <unistd.h>                // execv: the first launch starts the editor again
 #include "file_picker.h"         // the editor's own file picker (Linux): the frame it runs is below
+#include "platform_gl.h"         // PlatformGL_Describe: -fps says which OpenGL context draws (its version, renderer and vendor)
 #endif
 #include "export_map.h"              // ExportMap_Run: Construction's File > Export map...
 #include "fast_files_ui.h"           // FastFiles_Start: the hub's Fast Files menu (unpacking the game's textures from its packs)
@@ -864,6 +866,117 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	}
 
 	return false;
+}
+
+// ---- -fps, -nocap and -fpsorbit <seconds>: a measure of the frame rate on a graphics card (written 2026-12-20) ----
+// -fps: the log says once which renderer draws (on Linux the OpenGL context's own words: its version, renderer and vendor, as glGetString gives them), then every
+// second how many frames were drawn in it. -nocap: THE FRAME CAP (in the main loop) is not waited for, so the frames come as fast as the machine draws them.
+// -fpsorbit <seconds>: when the -keys script has ended, the camera goes once round the centre of the script's last orbit step, at that step's height and distance,
+// by the WALL clock: each frame it is put at 360 degrees times the seconds gone over the seconds asked, so a fast machine and a slow one, and a run with the cap and
+// one without, see the same views in the same seconds. The camera is PUT there (CameraOrbit_Place), not driven by keys: this is a measure, not a test of the keys.
+// When the seconds are up the log says the frames drawn and the seconds they took, and the run ends two frames later.
+using FrameRateClock = std::chrono::steady_clock;
+
+static void FrameRate_Count(bool capOff)
+{
+	static bool said = false;
+	static FrameRateClock::time_point secondStart;
+	static long secondFrames = 0;
+
+	if (!said)
+	{
+		said = true;
+#ifdef __linux__
+		char const *const describe = PlatformGL_Describe();
+
+		printf("AVP_OpenInteng: fps: renderer: %s\n", describe && describe[0] ? describe : "(the OpenGL context has not said)");
+#else
+		printf("AVP_OpenInteng: fps: renderer: Direct3D 9\n");
+#endif
+		printf("AVP_OpenInteng: fps: the frame cap is %s\n", capOff ? "off (-nocap)" : "on (25 frames a second at most)");
+		fflush(stdout);
+		secondStart = FrameRateClock::now();
+		return;
+	}
+
+	secondFrames++;
+
+	double const seconds = std::chrono::duration<double>(FrameRateClock::now() - secondStart).count();
+
+	if (seconds >= 1.0)
+	{
+		printf("AVP_OpenInteng: fps: %ld frames in %.3f s, %.1f a second\n", secondFrames, seconds, (double)secondFrames / seconds);
+		fflush(stdout);
+		secondFrames = 0;
+		secondStart = FrameRateClock::now();
+	}
+}
+
+static bool fpsOrbitOver = false;   // -fpsorbit's measure has ended (or could not start): the run ends
+
+// A frame of the -fpsorbit measure, called once the script has ended: the camera put round the last orbit's centre. True while it goes round.
+static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
+{
+	static bool started = false;
+	static FrameRateClock::time_point start;
+	static long drawn = 0;
+	static double around0 = 0.0;
+	static int32_t centre[3] = {};
+
+	if (fpsOrbitOver || seconds <= 0)
+	{
+		return false;
+	}
+
+	if (!started)
+	{
+		// the script's last orbit step gives the centre, the height and the distance; a script with none gives nothing to go round
+		if (keyOrbit.stops.empty() || keyOrbit.at <= 0 || !(keyOrbit.distance > 0.0))
+		{
+			printf("AVP_OpenInteng: fps orbit: the script made no orbit, so there is no centre to go round: no measure\n");
+			fflush(stdout);
+			fpsOrbitOver = true;
+			return false;
+		}
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			centre[axis] = (int32_t)lround(keyOrbit.centre[axis]);   // inside the level's box: CameraOrbit_Place refuses a place past the camera's limits
+		}
+
+		around0 = host::KeyOrbit_AroundOf(keyOrbit, keyOrbit.at - 1);   // where the last stop left the camera
+		started = true;
+		start = FrameRateClock::now();
+		printf("AVP_OpenInteng: fps orbit: round %s's centre %d %d %d, %.0f mm away, %.0f degrees up, from %.0f degrees round, once in %ld s, the frame cap %s\n",
+			keyOrbit.name.c_str(), centre[0], centre[1], centre[2], keyOrbit.distance, keyOrbit.up, around0, seconds, capOff ? "off" : "on");
+		fflush(stdout);
+	}
+
+	double const gone = std::chrono::duration<double>(FrameRateClock::now() - start).count();
+
+	if (gone >= (double)seconds)
+	{
+		printf("AVP_OpenInteng: fps orbit: %ld frames in %.3f s, %.2f a second (the frame cap %s)\n", drawn, gone, (double)drawn / gone, capOff ? "off" : "on");
+		fflush(stdout);
+		fpsOrbitOver = true;
+		return false;
+	}
+
+	host::OrbitCamera place = {};
+
+	if (host::CameraOrbit_Place(centre, centre, fmod(around0 + 360.0 * gone / (double)seconds, 360.0), keyOrbit.up, keyOrbit.distance, &place, nullptr))
+	{
+		camera->x = place.place[0];
+		camera->y = place.place[1];
+		camera->z = place.place[2];
+		camera->turn = place.turn;
+		camera->look = place.look;
+		camera->roll = 0;
+		FlyCamera_Hold(camera);   // held to the camera's limits, as after every move
+	}
+
+	drawn++;
+	return true;
 }
 
 // ---- menu:TITLE>ITEM... (key_script.h): a menu of the editor's bar picked the way a mouse picks it ----
@@ -19381,6 +19494,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	size_t startScreen = host::kIntengHub;
 	bool screenGiven = false;
 	bool pictureShown = false;   // -shown: a -picture run shows its window, for someone watching the run
+	bool frameCapOff = false;   // -nocap: THE FRAME CAP is not waited for (a frame-rate measure: FrameRate_Count)
+	bool frameRateSaid = false;   // -fps: the renderer once, then the frames drawn every second, in the log
+	long fpsOrbitSeconds = 0;   // -fpsorbit <seconds>: after the -keys script, once round its last orbit by the wall clock, then the frames and seconds (FpsOrbit_Frame)
 	bool mixedProof = false;   // -mixed: a proof run does Module Linking's Mixed on the fifth frame, with the room the camera is in tinted purple (as the current module is)
 	bool showAllProof = false;   // -showall: a proof run does Module Linking's Show All on the fifth frame and says what it painted
 	bool fastFilesProof = false;   // -fastfilesproof: a proof run does the hub's Fast Files, Unpack Textures (this level), on the fifth frame: the packs read, the plan shown, nothing written
@@ -19464,6 +19580,40 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		else if (wcscmp(args[i], L"-shown") == 0)
 		{
 			pictureShown = true;
+		}
+		else if (wcscmp(args[i], L"-nocap") == 0)
+		{
+			frameCapOff = true;
+		}
+		else if (wcscmp(args[i], L"-fps") == 0)
+		{
+			frameRateSaid = true;
+		}
+		else if (wcscmp(args[i], L"-fpsorbit") == 0 && i + 1 < argCount)
+		{
+			// seconds, digits only, 1 to 600: a run's own switch, read as hostile input like every other
+			wchar_t const *const text = args[i + 1];
+			bool digits = text[0] != L'\0';
+			size_t length = 0;
+
+			for (; text[length] != L'\0' && length < 8; length++)
+			{
+				digits = digits && text[length] >= L'0' && text[length] <= L'9';
+			}
+
+			long const asked = digits && length <= 3 ? (long)wcstol(text, nullptr, 10) : 0;
+
+			if (asked < 1 || asked > 600)
+			{
+				badCommandLine = "-fpsorbit takes seconds, 1 to 600 (digits only)";
+			}
+			else
+			{
+				fpsOrbitSeconds = asked;
+				frameRateSaid = true;   // the measure's own lines come with the renderer's
+			}
+
+			i++;
 		}
 		else if (wcscmp(args[i], L"-mixed") == 0)
 		{
@@ -19723,6 +19873,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	if (!badCommandLine && keyScriptGiven && !pictureAfter)
 	{
 		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";
+	}
+	if (!badCommandLine && fpsOrbitSeconds > 0 && !keyScriptGiven)
+	{
+		badCommandLine = "-fpsorbit goes round the last orbit of a -keys script: it needs -keys";
 	}
 	if (!badCommandLine && videoEveryMs && !(keyScriptGiven && pictureAfter))
 	{
@@ -20518,6 +20672,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		HierarchySaveIfAsked();
 
+		// -fpsorbit: once the script has ended, the camera is put round its last orbit by the wall clock (FpsOrbit_Frame), over what the keys did this frame
+		if (fpsOrbitSeconds > 0 && keyScriptDoneAt != 0)
+		{
+			FpsOrbit_Frame(&camera, fpsOrbitSeconds, frameCapOff);
+		}
+
 		if (chooserActive)
 		{
 			// the preview: the camera is where FUN_004dd6f0 puts it, 2 x the shape's maxx behind the origin, level
@@ -20546,12 +20706,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			static DWORD lastFrameTick = 0;
 			DWORD const sinceLast = GetTickCount() - lastFrameTick;
 
-			if (lastFrameTick != 0 && sinceLast < 40)
+			if (lastFrameTick != 0 && sinceLast < 40 && !frameCapOff)   // -nocap: no wait, for a frame-rate measure
 			{
 				Sleep(40 - sinceLast);
 			}
 
 			lastFrameTick = GetTickCount();
+		}
+
+		// -fps: the renderer once, then the frames drawn every second (FrameRate_Count)
+		if (frameRateSaid)
+		{
+			FrameRate_Count(frameCapOff);
 		}
 
 		// the view distance, kept for the next start whenever it changed (H-7; inteng writes it at the end, FUN_004732a0: kept at once here, as the speed is). When the settings file can't
@@ -21514,7 +21680,11 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// an orbit takes the frames it needs, less than the most the run was made long enough for: the run ends two frames after the script
 			long const runEnd = keyScriptDoneAt + 2 > keyPictureAsked ? keyScriptDoneAt + 2 : keyPictureAsked;
 
-			if (keyScriptDoneAt && pictureAfter > runEnd)
+			if (keyScriptDoneAt && fpsOrbitSeconds > 0 && !fpsOrbitOver)
+			{
+				pictureAfter = frames + 3;   // -fpsorbit: the run goes on while the measure goes round (FpsOrbit_Frame), and ends after it
+			}
+			else if (keyScriptDoneAt && pictureAfter > runEnd)
 			{
 				pictureAfter = runEnd;
 			}
