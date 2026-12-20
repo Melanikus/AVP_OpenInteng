@@ -22,6 +22,7 @@ namespace host
 	// before is kept and called after ours has written its lines.
 	void CrashReport_Install();
 
+	// The path is the editor's own (the game's save folder, judged usable by the game before any log is made, and the log's file name: oom_guard_linux.cpp, OomGuard_LogTo), not a name from outside.
 	// Opens the descriptor the lines go to: path, with O_WRONLY | O_APPEND | O_NOFOLLOW, and only when it is a plain file. Gives back true when the descriptor is open. On false the
 	// reason is in *why (a short plain sentence, static text): the crash lines then go to the error output only.
 	bool CrashReport_SetLog(char const *path, char const **why);

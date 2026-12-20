@@ -28,6 +28,8 @@ namespace host
 #endif
 	}
 
+	// The path comes from the editor, never from outside: it is the game's save folder (GetSaveFolderPath, which the game has judged usable before it makes any log: not a link, a file or
+	// a folder it cannot use) and the log's own name (logFilename), put together in editor_main.cpp where this is called. CrashReport_SetLog still opens it only as a plain file of one name.
 	void OomGuard_LogTo(std::string const &path)
 	{
 		char const *why = "";
