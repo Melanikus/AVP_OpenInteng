@@ -16295,6 +16295,24 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			tookTheKeyboard = true;
 		}
 		EditorWindow_Pump();
+#ifndef _WIN32
+		// the busy pointer while a plot runs (Windows asks for it when the window is asked for the pointer's picture, kMsgSetCursor above; X11 is told: the same pointer, given each frame, set when it changes)
+		{
+			static bool pointerWasBusy = false;
+			bool const busy = AutoPlotCommand_BusyCursor();
+
+			if (!busy)
+			{
+				EditorWindow_NormalPointer();
+			}
+
+			if (busy != pointerWasBusy)
+			{
+				LogString(busy ? "pointer: busy while a plot runs" : "pointer: the window's own again");
+				pointerWasBusy = busy;
+			}
+		}
+#endif
 		WaitWhileTheEditorCloses();
 		host::VideoModeScreen_TakeTheLeave();   // a leave that waited for a film being saved goes ahead once it has ended (video_mode_screen.h)
 		// a setting the settings file couldn't take, with Windows stopped halfway and files left beside it (put_in_place.h): said on the status line and in the

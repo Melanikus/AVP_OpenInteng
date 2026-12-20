@@ -16,8 +16,8 @@
 // WHAT COMES FROM OUTSIDE IS NOT TRUSTED (Tao 3): platform_window_x11.cpp checked every number of an event before it was made (a key code
 // is 8 to 255, a button 1 to 9, a place within 16 bits); this file checks again before it indexes its own tables.
 //
-// NOT DONE YET (the proof of concept's, 2026-12-19): the busy pointer, the double-click and drag rules of the person's own desktop (Windows'
-// defaults are used), files dropped on the window, and a window placed by x and y.
+// NOT DONE YET (the proof of concept's, 2026-12-19): the double-click and drag rules of the person's own desktop (Windows' defaults are used), files dropped on the window, and a window placed by x and y.
+// (The busy pointer is done: 2026-12-20.)
 
 #include "editor_window.h"
 
@@ -538,5 +538,10 @@ void EditorWindow_DragRule(int *boxWidth, int *boxHeight)
 
 void EditorWindow_BusyPointer()
 {
-	// not done yet on X11 (the proof of concept's): the pointer stays the arrow
+	X11Window_SetBusyPointer(true);
+}
+
+void EditorWindow_NormalPointer()
+{
+	X11Window_SetBusyPointer(false);   // does something only when the pointer was busy
 }
