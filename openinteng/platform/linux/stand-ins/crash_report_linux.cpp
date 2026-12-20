@@ -69,7 +69,7 @@ namespace host
 		struct sigaction before[kSignalCount];
 
 #ifdef OI_CRASH_TEST
-		volatile bool crashInTheHandler = false;   // TEST ONLY (CrashReport_CrashInTheHandler)
+		char *volatile faultPage = nullptr;   // TEST ONLY (CrashReport_CrashInTheHandler): a page that cannot be written, so a write to it is a real fault; null while the hook is off
 #endif
 
 		// ---- text, with no allocation -------------------------------------------------------------------------------------------------------------------------
@@ -401,11 +401,9 @@ namespace host
 			Flush();
 
 #ifdef OI_CRASH_TEST
-			if (crashInTheHandler)
+			if (faultPage)
 			{
-				volatile char *volatile nothing = nullptr;
-
-				*nothing = 1;   // a crash inside the handler: the default takes it at once (SA_RESETHAND, and the signal is blocked while the handler runs)
+				faultPage[0] = 1;   // a crash inside the handler: the default takes it at once (SA_RESETHAND, and the signal is blocked while the handler runs)
 			}
 #endif
 
@@ -725,7 +723,19 @@ namespace host
 
 	void CrashReport_CrashInTheHandler(bool on)
 	{
-		crashInTheHandler = on;
+		if (on && !faultPage)
+		{
+			void *const page = mmap(nullptr, 4096, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);   // taken here, in the ordinary way, so the handler asks for nothing
+
+			if (page != MAP_FAILED)
+			{
+				faultPage = (char *)page;
+			}
+		}
+		else if (!on)
+		{
+			faultPage = nullptr;
+		}
 	}
 
 	void CrashReport_CrashNow(int kind)
