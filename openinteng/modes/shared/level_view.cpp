@@ -3290,11 +3290,14 @@ bool LevelView_CameraQuaternion(float q[4])
 	return false;
 }
 
-static void (*closeHooks[kLevelViewMostCloseHooks])() = { nullptr, nullptr, nullptr, nullptr };
+// One name for "a function that takes nothing and gives nothing back", so the loops below read plainly.
+typedef void (*LevelViewCloseHook)();
+
+static LevelViewCloseHook closeHooks[kLevelViewMostCloseHooks] = { nullptr, nullptr, nullptr, nullptr };
 
 bool LevelView_OnClose(void (*hook)())
 {
-	for (void (*&slot)() : closeHooks)
+	for (LevelViewCloseHook &slot : closeHooks)
 	{
 		if (slot == hook)
 		{
@@ -3302,7 +3305,7 @@ bool LevelView_OnClose(void (*hook)())
 		}
 	}
 
-	for (void (*&slot)() : closeHooks)
+	for (LevelViewCloseHook &slot : closeHooks)
 	{
 		if (!slot)
 		{
@@ -3322,7 +3325,7 @@ void LevelView_Close()
 	}
 
 	// what plays on the level stops first, while the level it plays on is still there (its sounds, the game's track code reading the player's block)
-	for (void (*hook)() : closeHooks)
+	for (LevelViewCloseHook const hook : closeHooks)
 	{
 		if (hook)
 		{
