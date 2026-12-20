@@ -4,9 +4,13 @@
 set -u
 level="${1:?a stock level (.rif)}"; build="${2:-build}"
 ninja -C "$build" host_level_save_linux_test level_save_linux_test || exit 2
+# the level is only used as a copy, and only when it is a plain .rif file (a link, a pipe or a folder is refused); the new test is given no path at all: it opens "stock-level.rif" in its own folder
+case "$level" in *.rif|*.RIF|*.Rif) ;; *) echo "run-level-save-tests: $level is not named .rif"; exit 2 ;; esac
+[ -f "$level" ] && [ ! -L "$level" ] || { echo "run-level-save-tests: $level is not a plain file"; exit 2; }
+cp -- "$level" "$build/stock-level.rif" || exit 2
 status=0
-for t in host_level_save_linux_test level_save_linux_test; do
-	echo "== $t"
-	(cd "$build" && ./$t "$level") || status=1
-done
+echo "== host_level_save_linux_test"
+(cd "$build" && ./host_level_save_linux_test stock-level.rif) || status=1
+echo "== level_save_linux_test"
+(cd "$build" && ./level_save_linux_test) || status=1
 exit $status

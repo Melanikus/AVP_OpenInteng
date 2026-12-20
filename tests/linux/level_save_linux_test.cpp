@@ -1,7 +1,7 @@
 // level_save_linux_test.cpp: the hostile cases of the level's SAVE on Linux that the Windows test of it (tests/host_level_save_test.cpp, which also runs here, through tests/linux/win_test_compat.h) does not
 // make: the file saved over is a folder, a pipe, in a folder that can't be written; the disk is full (a limit on a file's size); a name too long; a path with ".."; and a program killed again and again while it
 // saves, between the new file and the swap (the level must be the old one or the new one, never half, and must open). Written 2026-12-20 for the Open Inteng Linux release.
-// USE: level_save_linux_test <a stock .rif>. The stock level is only copied; every file written is in a folder of the test's own, in the folder it runs in, removed at the end. It is not run by ctest (a stock
+// USE: tests/linux/run-level-save-tests.sh <a stock .rif> (it puts a copy as stock-level.rif beside the program and runs it with no argument). The stock level is only copied; every file written is in a folder of the test's own, in the folder it runs in, removed at the end. It is not run by ctest (a stock
 // level is a file only a machine with the game has): tests/linux/run-level-save-tests.sh builds and runs it and the Windows test. It counts the program's open files before and after each case; the run under
 // AddressSanitizer, UndefinedBehaviorSanitizer and LeakSanitizer is the leak test. Choices that are not mistakes are printed as "FOUND:" and do not fail the test.
 #include <dirent.h>
@@ -264,66 +264,9 @@ static bool CutLinks(OpenLevelFile *open, size_t keep, int32_t garage = 54)
 	return host::SetModuleLinks(open, id, kept.data(), kept.size()) == host::ObjectEditResult::Done;
 }
 
-// THE LEVEL NAMED ON THE COMMAND LINE IS INPUT TOO (Tao 3): it is used only when it is a plain file (not a link, not a pipe, not a folder), named like a level (.rif), with no ".." part and no control
-// letter in its path, and not longer than a path may be. Nothing is opened to find out but the file's own attributes (lstat). Empty: fine; else the reason.
-static std::string WhyNotAStockLevel(char const *path)
-{
-	if (!path || !path[0])
-	{
-		return "no path was given";
-	}
-
-	size_t const length = strnlen(path, 4096);
-
-	if (length >= 4096)
-	{
-		return "the path is too long";
-	}
-
-	std::string const text(path, length);
-
-	for (char letter : text)
-	{
-		if ((unsigned char)letter < 0x20 || letter == 0x7F)
-		{
-			return "the path holds a control letter";
-		}
-	}
-
-	size_t at = 0;
-
-	while (at <= text.size())
-	{
-		size_t const slash = text.find('/', at);
-		std::string const part = text.substr(at, (slash == std::string::npos ? text.size() : slash) - at);
-
-		if (part == "..")
-		{
-			return "the path has a \"..\" part";
-		}
-
-		if (slash == std::string::npos)
-		{
-			break;
-		}
-
-		at = slash + 1;
-	}
-
-	if (text.size() < 5 || strcasecmp(text.c_str() + text.size() - 4, ".rif") != 0)
-	{
-		return "the path does not end in .rif";
-	}
-
-	struct stat seen;
-
-	if (lstat(text.c_str(), &seen) != 0 || !S_ISREG(seen.st_mode))
-	{
-		return "the path is not a plain file";
-	}
-
-	return std::string();
-}
+// THE STOCK LEVEL IS NOT NAMED ON THE COMMAND LINE: this test takes no path from outside. The level it saves is a copy under a name it builds itself, "stock-level.rif" in the folder it runs in, which
+// tests/linux/run-level-save-tests.sh puts there (a copy of the level the person running it names, checked there to be a plain .rif file). The name is looked at before it is used: a plain file, no link.
+static char const *const kStockLevelName = "stock-level.rif";
 
 static std::string root, stock;
 static int caseNumber = 0;
@@ -350,13 +293,15 @@ struct Case
 	}
 };
 
-int main(int argc, char **argv)
+int main()
 {
 	signal(SIGXFSZ, SIG_IGN);
 
-	if (argc < 2)
+	struct stat stockSeen;
+
+	if (lstat(kStockLevelName, &stockSeen) != 0 || !S_ISREG(stockSeen.st_mode))
 	{
-		printf("  not tried: no stock level given (level_save_linux_test <a stock .rif>)\n");
+		printf("  not tried: no stock level (a plain file \"%s\" in this folder: tests/linux/run-level-save-tests.sh puts one there)\n", kStockLevelName);
 		return 0;
 	}
 
@@ -370,15 +315,7 @@ int main(int argc, char **argv)
 	}
 
 	root = std::string(here) + "/" + folderMade;
-	std::string const whyNot = WhyNotAStockLevel(argv[1]);
-
-	if (!whyNot.empty())
-	{
-		printf("  FAILED the stock level can't be used: %s\n", whyNot.c_str());
-		return 1;
-	}
-
-	stock = argv[1];
+	stock = kStockLevelName;
 
 	bool const superuser = geteuid() == 0;
 	std::vector<char> const asOpened = SaveTest_Bytes(stock);
