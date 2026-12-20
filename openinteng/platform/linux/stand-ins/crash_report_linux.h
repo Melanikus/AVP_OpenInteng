@@ -37,6 +37,9 @@ namespace host
 	void CrashReport_ThisThread();
 
 #ifdef OI_CRASH_TEST
+	// TEST BUILDS ONLY: the most letters of /proc/self/maps the handler keeps (0: the usual), to show what a record says when that text was cut
+	void CrashReport_ShortMapsForTest(unsigned long most);
+
 	// TEST BUILDS ONLY: when on, the handler itself crashes (a write through a null pointer) right after it has written the first line, to show that a crash inside it ends the program at once
 	void CrashReport_CrashInTheHandler(bool on);
 

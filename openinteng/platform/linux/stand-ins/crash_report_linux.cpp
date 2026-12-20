@@ -60,6 +60,9 @@ namespace host
 		size_t recordUsed = 0;
 		char mapsText[kMapsSize];
 		size_t mapsUsed = 0;
+		size_t mapsLimit = kMapsSize;       // the most letters of the maps text kept (a test build can make it smaller)
+		bool mapsCut = false;               // the text was longer than that: some places may then read "? 0x.."
+		int mapsDescriptor = -1;            // /proc/self/maps, opened at start and read again from its beginning at a crash: a program that has run out of descriptors can still read it
 		alignas(16) char alternateStack[kAltStackSize];
 		volatile int logDescriptor = -1;
 		bool installed = false;
@@ -161,17 +164,28 @@ namespace host
 		void LoadMaps()
 		{
 			mapsUsed = 0;
+			mapsCut = false;
 
-			int const file = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
+			int file = mapsDescriptor;
+			bool const mine = file < 0;   // not opened at start (it failed then): try now, and close it again
+
+			if (mine)
+			{
+				file = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);
+			}
+			else if (lseek(file, 0, SEEK_SET) < 0)
+			{
+				return;
+			}
 
 			if (file < 0)
 			{
 				return;
 			}
 
-			while (mapsUsed < kMapsSize - 1)
+			while (mapsUsed < mapsLimit - 1)
 			{
-				ssize_t const got = read(file, mapsText + mapsUsed, kMapsSize - 1 - mapsUsed);
+				ssize_t const got = read(file, mapsText + mapsUsed, mapsLimit - 1 - mapsUsed);
 
 				if (got < 0 && errno == EINTR)
 				{
@@ -186,7 +200,18 @@ namespace host
 				mapsUsed += (size_t)got;
 			}
 
-			close(file);
+			if (mapsUsed >= mapsLimit - 1)
+			{
+				char more;
+
+				mapsCut = read(file, &more, 1) > 0;   // the buffer is full: is there more?
+			}
+
+			if (mine)
+			{
+				close(file);
+			}
+
 			mapsText[mapsUsed] = '\0';
 		}
 
@@ -361,8 +386,17 @@ namespace host
 			PutNumber((uintmax_t)signalNumber, 10, false);
 			Put(") at ");
 			PutPlace(counter);
-			Put(", address 0x");
-			PutNumber((uintptr_t)(info ? info->si_addr : nullptr), 16, false);
+			// a signal the program sent itself (abort, kill, raise) has si_code 0 or below, and what is in the address place is then the sender's process number, not an address
+			if (info && info->si_code > 0)
+			{
+				Put(", address 0x");
+				PutNumber((uintptr_t)info->si_addr, 16, false);
+			}
+			else
+			{
+				Put(", address none");
+			}
+
 			Put("\n");
 			Flush();
 
@@ -409,6 +443,11 @@ namespace host
 			}
 
 			Put("\n");
+
+			if (mapsCut)
+			{
+				Put("crash: places may be wrong: the list of mappings was cut\n");
+			}
 
 			// 3. the build, and what was open
 			Put("crash: build ");
@@ -510,6 +549,7 @@ namespace host
 		void *warm[4];
 
 		backtrace(warm, 4);
+		mapsDescriptor = open("/proc/self/maps", O_RDONLY | O_CLOEXEC);   // kept open for the handler (see mapsDescriptor)
 
 		stack_t alternate;
 
@@ -676,6 +716,11 @@ namespace host
 
 			return RecurseForTheTest(depth + 1) + pad[0];
 		}
+	}
+
+	void CrashReport_ShortMapsForTest(unsigned long most)
+	{
+		mapsLimit = (most > 1 && most < kMapsSize) ? (size_t)most : kMapsSize;
 	}
 
 	void CrashReport_CrashInTheHandler(bool on)

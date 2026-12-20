@@ -125,6 +125,11 @@ static int Child(std::string const &which, char const *logPath)
 		host::CrashReport_SetBuild("abc1234 test build");
 		host::CrashReport_SetOpen("/home/someone/secret-folder/demo.rif", "Object Placement");
 
+		if (which == "mapscut")
+		{
+			host::CrashReport_ShortMapsForTest(2048);   // the program's mappings are longer than this
+		}
+
 		if (which == "inhandler")
 		{
 			host::CrashReport_CrashInTheHandler(true);   // OUR handler crashes itself, after its first line
@@ -138,8 +143,16 @@ static int Child(std::string const &which, char const *logPath)
 		what = what.substr(6);
 	}
 
-	if (what == "null" || what == "inhandler" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder" || what == "hard")
+	if (what == "null" || what == "inhandler" || what == "mapscut" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder" || what == "hard")
 	{
+		*nothing = 1;
+	}
+	else if (what == "nofiles")
+	{
+		while (open("/dev/null", O_RDONLY) >= 0)
+		{
+		}   // every descriptor taken, as a leak of them would: the handler must not need a new one
+
 		*nothing = 1;
 	}
 	else if (what == "fpe")
@@ -324,7 +337,10 @@ static void OneCrash(char const *self, std::string const &folder, char const *wh
 	Check(ended == signalWanted, label + "the child ended by the signal itself (" + signalName + "), not by an exit code: " + std::to_string(ended));
 	Check(text.compare(0, 20, "log: the run starts\n") == 0, label + "what the log held before is still there, first");
 	Check(first.compare(0, strlen("crash: code ") + strlen(signalName) + 2, std::string("crash: code ") + signalName + " (") == 0, label + "the first line names the signal: " + first);
-	Check(first.find(" at ") != std::string::npos && first.find(", address 0x") != std::string::npos, label + "and says where, and the address the signal named");
+	// a signal a program sends itself (abort, a double free's abort) has no address: the number in that place is the sender's process number, so it is not shown as an address
+	bool const noAddress = strcmp(which, "abort") == 0 || strcmp(which, "doublefree") == 0;
+
+	Check(first.find(" at ") != std::string::npos && (noAddress ? first.find(", address none") != std::string::npos : first.find(", address 0x") != std::string::npos), label + "and says where, and the address the signal named (none for abort): " + first);
 
 	std::vector<std::string> const places = Words(stack.substr(stack.empty() ? 0 : strlen("crash: on the stack:")));
 	bool allPlaces = !places.empty();
@@ -410,6 +426,40 @@ int main(int argc, char **argv)
 		Check(ended == SIGSEGV && ReadWhole(log).find("crash:") == std::string::npos, "without the call the child still dies by SIGSEGV, and no record can be made (the handler has no stack to run on): the control for the check above");
 	}
 #endif
+
+	puts("The places still have names when every descriptor is taken (the maps file was opened at start):");
+	{
+		std::string const log = folder + "/avp_log_nofiles.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "nofiles", log);
+		std::string const stack = LineStarting(ReadWhole(log), "crash: on the stack:");
+
+		Check(ended == SIGSEGV && stack.find(programName + "+") != std::string::npos && stack.find("? 0x") == std::string::npos, "with no descriptor left, the record still names its places (none is \"? 0x..\"): " + stack);
+	}
+
+	puts("When the maps text was cut the record says so:");
+	{
+		std::string const log = folder + "/avp_log_mapscut.txt";
+		FILE *file = fopen(log.c_str(), "wb");
+
+		if (file)
+		{
+			fputs("log: the run starts\n", file);
+			fclose(file);
+		}
+
+		int const ended = RunChild(self, "mapscut", log);
+		std::string const text = ReadWhole(log);
+
+		Check(ended == SIGSEGV && text.find("crash: places may be wrong: the list of mappings was cut\n") != std::string::npos, "a cut list of mappings is said in the record, on a line of its own");
+	}
 
 	puts("A crash inside OUR handler (a test hook, right after the first line):");
 	{
