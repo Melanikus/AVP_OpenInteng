@@ -318,7 +318,20 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 	// default mode, so a private settings file became readable by others. tests/linux/put_in_place_linux_test.cpp.)
 	if (S_ISREG(there.st_mode))
 	{
-		chmod(replacement, there.st_mode & 07777);
+		// the new file is opened as itself (never a link put there since it was looked at) and must be the very file looked at, and the mode is given through that open file
+		int const held = open(replacement, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+
+		if (held >= 0)
+		{
+			struct stat now;
+
+			if (fstat(held, &now) == 0 && S_ISREG(now.st_mode) && now.st_dev == fresh.st_dev && now.st_ino == fresh.st_ino)
+			{
+				fchmod(held, there.st_mode & 07777);
+			}
+
+			close(held);
+		}
 	}
 
 	bool keptByLink = false;
@@ -329,6 +342,14 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 		struct stat older;
 
 		backupWas = lstat(backup, &older) == 0;
+
+		// The backup is not the file replaced, and not the new file, nor another name of either: a backup that is the new file would take the new bytes into the backup's name and then lose them under the
+		// level's (Windows refuses these too). Nothing has moved: 1175. (Fixed 2026-12-20: tests/linux/put_in_place_linux_test.cpp.)
+		if (backupWas && ((older.st_dev == there.st_dev && older.st_ino == there.st_ino) || (older.st_dev == fresh.st_dev && older.st_ino == fresh.st_ino)))
+		{
+			SetLastError(ERROR_UNABLE_TO_REMOVE_REPLACED);
+			return FALSE;
+		}
 
 		// THE LEVEL'S NAME IS NEVER EMPTY. Windows' ReplaceFile moves the old file to the backup's name first and the new one into its name second, and a program that ends between the two leaves no
 		// file under the level's name (both are whole, beside it). Here the old file is first given a SECOND name, a hard link under "<backup>.holding", which is moved over the backup's name in one step (an
