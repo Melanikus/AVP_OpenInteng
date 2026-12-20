@@ -138,7 +138,7 @@ static int Child(std::string const &which, char const *logPath)
 		what = what.substr(6);
 	}
 
-	if (what == "null" || what == "inhandler" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder")
+	if (what == "null" || what == "inhandler" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder" || what == "hard")
 	{
 		*nothing = 1;
 	}
@@ -488,6 +488,24 @@ int main(int argc, char **argv)
 		int const endedFolder = RunChild(self, "folder", directory);
 
 		Check(endedFolder == SIGSEGV, "a log that is a folder: the child still dies by its signal");
+
+		// a HARD link: a second name for the same file. O_NOFOLLOW does not stop it and fstat says a plain file, so the file's link count is what refuses it (as the game's own log open does)
+		std::string const hard = folder + "/avp_log_hard.txt";
+		std::string const otherName = folder + "/some-other-name.txt";
+		FILE *hardFile = fopen(hard.c_str(), "wb");
+
+		if (hardFile)
+		{
+			fputs("log: the run starts\n", hardFile);
+			fclose(hardFile);
+		}
+
+		Check(link(hard.c_str(), otherName.c_str()) == 0, "the test made a second name for the log");
+
+		int const endedHard = RunChild(self, "hard", hard);
+
+		Check(endedHard == SIGSEGV, "a log with two names (a hard link): the child still dies by its signal");
+		Check(ReadWhole(hard) == "log: the run starts\n" && ReadWhole(otherName) == "log: the run starts\n", "and nothing was written into it: the file the other name points at is as it was");
 	}
 
 	puts("The handler that was there before ours still runs:");

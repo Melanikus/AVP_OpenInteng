@@ -558,6 +558,12 @@ namespace host
 					close(descriptor);
 					reason = "the log is not a plain file: no descriptor for the crash record, which goes to the error output only";
 				}
+				else if (kind.st_nlink != 1)
+				{
+					// O_NOFOLLOW stops a symbolic link, not a second name for the same file; the game's own log open refuses it too (log_files.h, LogFiles_HandleIsPlainFile)
+					close(descriptor);
+					reason = "the log has more than one name (a hard link): no descriptor for the crash record, which goes to the error output only";
+				}
 				else
 				{
 					int const old = logDescriptor;
