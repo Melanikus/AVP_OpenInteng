@@ -7,7 +7,7 @@
 // notice-161-draft-20261209.md): Sky Map (Mode > Sky Map, and its Sky > Sun, air and day (AvPx)...), Rain (Strategy Data's Module flags rain items; Sky Map
 // had a Rain menu too, 2026-12-08 to 2026-12-12), Water Surface (Object Placement's Create > Water Surface (AvPx), and Water Options (AvPx) > Water Options...), Waterfall (Create >
 // Waterfall (AvPx)), Carries riders (Track Properties' "Carries riders (AvPx)" box, at the window's Ok with it ticked), Set Parent (a placed object's or a
-// placed sound's right-click list: Set Parent (AvPx)... and Clear Parent (AvPx)).
+// placed sound's right-click pop-up: its Set Parent (AvPx)... and Clear Parent (AvPx) rows).
 //
 // HOW IT IS SHOWN: a window with the title "AvPx only: <tool>", its line or two below, and Ok; Ok or Escape closes it, and the tool then runs.
 //

@@ -16,7 +16,7 @@
 // - KEPT: everything of the level's file. A save writes the file's AVPXDATA as it was read (nothing at a save rewrites it), and Set Parent's storage cube is
 //   still put in at every save and taken out at every open, so a Steam player never sees an object that follows a track object out of its place.
 // - STAYS SHOWN, as not AvPx only: Shape Mode (said 2026-12-18: "it's not an AvPx mode it's stock game too"; its pieces are stock pieces, and a
-//   right click on a placed object makes it current and opens the screen's own pop-up, with Shape Mode in it), Fast Files (it unpacks the game's own textures), Video, Export map, Load sound, the text sizes, Environment Settings and
+//   right click, with a placed object selected, opens the screen's own pop-up, with Shape Mode in it), Fast Files (it unpacks the game's own textures), Video, Export map, Load sound, the text sizes, Environment Settings and
 //   Generator Properties (stock AvP's own), the texture import.
 //
 // OURS, NAMED (added with the switch, 2026-12-18, to be overruled): (1) a settings file with no AvPx= line reads as 1, so nothing changes until the line says 0; (2) with AvPx=0

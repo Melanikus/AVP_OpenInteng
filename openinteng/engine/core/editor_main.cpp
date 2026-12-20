@@ -2228,16 +2228,14 @@ static void SkyMapRightClick(HWND window, LPARAM lParam)
 	OpenSkyMapPopup();
 }
 
-// SET PARENT (AvPx) (avpx_parents.h; asked for on 2026-12-08: "right click it, 'Set Parent (AvPx)'"). In Object Placement, a right click that didn't
-// drag NEAR a placed object (its centre within kSetParentNear pixels of the pointer on the screen; the left click's own pick, PlacementClickPick, takes the
-// nearest one wherever it is, so a right click elsewhere still opens the screen's pop-up as before) makes it the current object and opens its list:
-// Set Parent (AvPx)..., Quick-create Lists... (the screen's own pop-up), and Clear Parent (AvPx) when it follows one (its title then names the parent).
-// Set Parent's list: every track object of the level (the ones that carry riders
+// SET PARENT (AvPx) (avpx_parents.h; asked for on 2026-12-08: "right click it, 'Set Parent (AvPx)'"). In Object Placement, with a placed object or a placed sound
+// selected (a left click selects it), a right click that didn't drag, wherever it lands, opens the screen's own pop-up, and the pop-up's last rows are Set Parent
+// (AvPx)..., Clear Parent (AvPx) when it follows one, and Shape Mode (MakeTheScreensPopup). Set Parent's list: every track object of the level (the ones that carry riders
 // marked * and so listed first), and Pick, which takes the object of the next left click in the 3D view (the right button gives it up). The link is written
 // from a message of the editor's own (kSetParentPicked), never in the middle of the frame's pick: the write puts the level together again. Every refusal
-// is said on the status line, and nothing changes then. A PLACED SOUND takes a parent the same way: a right click near it makes it the current special
-// object, and its list is the same (avpx_parents.h: named in its link by its name alone; no sound file, or a name another sound has, refused).
-static int32_t const kSetParentNear = 32;                   // pixels: a click this near an object's centre on the screen is a click on it
+// is said on the status line, and nothing changes then. A PLACED SOUND takes a parent the same way: selected by a left click, then the pop-up's row
+// (avpx_parents.h: named in its link by its name alone; no sound file, or a name another sound has, refused).
+static int32_t const kSetParentNear = 32;                   // pixels: Pick's left click this near an object's centre on the screen is a click on it
 static UINT const kSetParentPicked = kMsgOwn + 15;           // Pick's object taken: the link is made when the window reads this
 bool setParentPicking = false;                              // Pick: the next left click in Object Placement takes the parent (editor_shared.h)
 static uint8_t setParentChild[8] = {};                      // the child the list or the pick is for
@@ -2248,7 +2246,6 @@ static bool setParentChildIsASound = false;
 static size_t setParentSoundNumber = 0;
 static std::string setParentSoundName;
 void LoadTheObjectListAgain();                              // below
-static bool OnAPanel(int32_t x, int32_t y);                 // below: a place on one of the panels, not the 3D view
 
 static bool OnObjectPlacement()
 {
@@ -2292,9 +2289,9 @@ static void SetParentTo(uint8_t const *parentId)
 }
 
 // The current special object when it is a placed sound (Object Placement's pick makes a special object current, not the selection): true, with it.
-// SetParentChoose and ClearParentNow ask this BEFORE the object selection, which is safe only because their one way in is the right click's list, and
-// that click's PlacementClickUse makes exactly one thing current (a placed object clears specialMode.haveCurrent, a special one the selection). A second
-// way in (a bar item, a key) must hand them the child instead, or a stale special object would win over a fresh object selection.
+// SetParentChoose and ClearParentNow ask this BEFORE the object selection, which is safe only because their one way in is the pop-up's rows, which are shown by the
+// same question (CurrentCanHaveAParent), and because the left click's PlacementClickUse makes exactly one thing current (a placed object clears specialMode.haveCurrent,
+// a special one the selection). A second way in (a bar item, a key) must hand them the child instead, or a stale special object would win over a fresh object selection.
 static bool CurrentPlacedSound(OpenLevelFile *open, host::ParentSound *sound)
 {
 	return open && specialMode.haveCurrent && specialMode.kind == host::SpecialKind::Sound && host::Parents_SoundOf(open, specialMode.number, sound);
@@ -2464,8 +2461,9 @@ static void TheObjectsShown(std::vector<host::LevelObject> *rows)
 // SET PARENT (AvPx) AND CLEAR PARENT (AvPx) IN THE RIGHT-CLICK POP-UP (OI #170; asked for on 2026-12-17: "remove the 'have to click center of object near gizmo' right click to
 // putting it in the right click menu (when object is selected show the avpx option with the 'create' menus"). With a placed object or a placed sound selected on Object Placement, the
 // screen's own pop-up (the one with the Quick-create Lists) ends with Set Parent (AvPx)..., and with Clear Parent (AvPx) too when the one selected follows a parent now. A right click
-// anywhere opens it: the click need not be near the object. The rows are the same two the near-the-object list has (PlacedObjectRightClick), and do what they do (SetParentChoose,
-// ClearParentNow), the AvPx-only notice first (#161). They are added at the END, so no row of the pop-up changes its place.
+// anywhere opens it: the click need not be near the object, and a click on the object opens the same pop-up (the list a right click near an object used to open, with only Set Parent
+// and Quick-create Lists, is gone: asked for on 2026-12-17 in the words above, and again on 2026-12-20: "remove that damn 'if clicked in the middle set parent' we have menu
+// entry"). The rows do what they do (SetParentChoose, ClearParentNow), the AvPx-only notice first (#161). They are added at the END, so no row of the pop-up changes its place.
 static int32_t const kPopupSetParent = 0x7c000001;     // above every command of the editor's table, below Sky Map's pop-up rows (kSkyPopupFirst, 0x7d000000) and the groups (kEditorPopupGroupBase)
 static int32_t const kPopupClearParent = 0x7c000002;
 static int32_t const kPopupShapeMode = 0x7c000003;    // Shape Mode: the pop-up's row for the selected placed object's shape (shape_mode.h)
@@ -2615,90 +2613,6 @@ static void OpenTheScreensPopup()
 		popupBar.Handle(ui::KeyEvent(ui::Key::Menu));
 		memset(keyDown, 0, sizeof(keyDown));
 	}
-}
-
-// A right click that didn't drag, in Object Placement's 3D view: near a placed object, that object made current and its list opened (true); else false,
-// and the screen's own pop-up opens as before. The click's place and the view's size as the left click's pick makes them (SkyMapRightClick)
-static bool PlacedObjectRightClick(HWND window, LPARAM lParam)
-{
-	POINT const at = InThePanels(window, lParam);
-	RECT view = { 0, 0, 0, 0 };
-	bool const inBox = threeMainBox.width > 0;
-	int32_t x = host::TextScale_ToOwn(MsgX(lParam)), y = host::TextScale_ToOwn(MsgY(lParam));
-
-	if (OnAPanel(at.x, at.y) || (inBox && !ui::BoxHolds(threeMainBox, at.x, at.y)))
-	{
-		return false;
-	}
-
-	EditorWindow_Inside(hWndMain, &view);
-
-	if (inBox)
-	{
-		x = at.x - threeMainBox.x;
-		y = at.y - threeMainBox.y;
-	}
-
-	int32_t const viewWidth = inBox ? threeMainBox.width : view.right - view.left, viewHeight = inBox ? threeMainBox.height : view.bottom - view.top;
-	PlacementPick const pick = PlacementClickPick(x, y, viewWidth, viewHeight);
-
-	// a placed object, or a placed sound (a special object: the one kind of them the game carries)
-	bool const aSound = pick.what == 2 && pick.kind == host::SpecialKind::Sound;
-
-	if ((pick.what != 1 && !aSound) || pick.pixels < 0.0 || pick.pixels > kSetParentNear)
-	{
-		return false;
-	}
-
-	PlacementClickUse(pick);
-
-	if (!host::AvPx_Shown())
-	{
-		OpenTheScreensPopup();   // AvPx=0 (avpx_switch.h): no Set Parent list; the object made current and the screen's own pop-up opened (its Shape Mode row)
-		return true;
-	}
-
-	// the rows (shown sorted: Clear before Quick-create before Set); Clear Parent only when the object or the sound follows a parent now
-	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-	host::ParentSound sound;
-	std::string parentName;
-	bool const hasParent = aSound ? (host::Parents_SoundOf(open, pick.number, &sound) && host::Parents_ParentOfSound(open, sound.name, &parentName)) :
-		host::Parents_ParentOf(open, pick.report.objectId, &parentName);
-	std::vector<std::string> rows = { "Set Parent (AvPx)...", "Quick-create Lists..." };
-
-	if (hasParent)
-	{
-		rows.push_back("Clear Parent (AvPx)");
-	}
-
-	// its name: a sound's from the pick (the sound's own); a placed shape's from its ID, as a record names it (PlacementClickPick leaves pick.name empty
-	// for a placed shape)
-	host::RideObject named;
-	std::string const name = aSound ? (pick.name.empty() ? std::string("(no name)") : pick.name) :
-		(host::RideObject_Of(open, pick.report.objectId, &named) && !named.name.empty() ? named.name : (pick.name.empty() ? std::string("(no name)") : pick.name));
-
-	// a link with parent none (AvP #430: a Predator pick-up AvPx alone places) has no parent's name
-	std::string const followsWords = !hasParent ? std::string() : parentName.empty() ? ", AvPx only: placed by AvPx as the level starts" : ", follows " + parentName;
-
-	host::Dialogs_List(std::string(aSound ? "Sound: " : "Object: ") + name + followsWords, rows,
-		[](int32_t place)
-	{
-		// Set Parent and Clear Parent: the AvPx-only notice first, the first time in this run (#161, avpx_only_notice.h)
-		if (place == 0)
-		{
-			host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { SetParentChoose(); });
-		}
-		else if (place == 1)
-		{
-			OpenTheScreensPopup();
-		}
-		else if (place == 2)
-		{
-			host::AvpxOnlyNotice_Then(host::AvpxOnlyTool::SetParent, []() { ClearParentNow(); });
-		}
-	});
-
-	return true;
 }
 
 // Sky > Set home here: the body selected on the orbits (the one the ground inset follows) becomes the body the map stands on, where on it as it was.
@@ -12941,15 +12855,6 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			{
 				setParentPicking = false;
 				statusWords = "Set Parent (AvPx): Pick given up, nothing changed";
-				rightButtonDown = false;
-				return 0;
-			}
-
-			// SET PARENT (AvPx): a right click that didn't drag near a placed object in Object Placement is that object's (PlacedObjectRightClick);
-			// anywhere else it opens the screen's pop-up below, as before
-			if (rightButtonDown && !rightDragged && window == hWndMain && OnObjectPlacement() && !menuBar.IsOpen() && !ALowerMenuIsOpen() && !ADialogIsOpen() &&
-				promptFor == kPromptNone && !textPanelText && PlacedObjectRightClick(window, lParam))
-			{
 				rightButtonDown = false;
 				return 0;
 			}
