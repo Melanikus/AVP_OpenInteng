@@ -570,7 +570,6 @@ jobs:
           # the library that ships beside the program gets the same: 64-bit, its own soname, no run path at all, and exactly the libraries a built OpenAL Soft asks for (tools/check-shipped-library.sh)
           bash tools/check-shipped-library.sh build/third_party/install/lib/libopenal.so.1 libopenal.so.1 "ld-linux-x86-64.so.2 libc.so.6 libgcc_s.so.1 libm.so.6 libstdc++.so.6"
 
-      # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
       # The packer and the checker have tests of their own: they run here first, so that a refusal loosened by an edit stops the run before a package is made
       - name: The packer and the checker refuse what they must
         run: |
@@ -579,6 +578,7 @@ jobs:
           bash tools/check-tar-package-test.sh
           bash tools/check-shipped-library-test.sh
 
+      # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
       - name: Make the package
         env:
           VERSION: ${{ inputs.version }}
@@ -592,24 +592,17 @@ jobs:
           install -m 0644 "$real" "$stage/libopenal.so.1"
           install -m 0644 License.txt "$stage/License.txt"
           cp -r shared/licences "$stage/licences"
-          if [ -d shared/graphics ]; then cp -r shared/graphics "$stage/graphics"; fi
+          # the pictures are REQUIRED, as the Windows package requires them (it throws without a planet picture or the clouds): a package without them is not the package the build makes
+          [ -d shared/graphics ] || { echo "::error::the shared files have no graphics folder: the package would ship without its pictures"; exit 1; }
+          cp -r shared/graphics "$stage/graphics"
+          [ -n "$(find "$stage/graphics/AvPx/planets" -maxdepth 1 -type f -name '*.dds' -print -quit)" ] || { echo "::error::no planet picture (graphics/AvPx/planets/*.dds) in the shared files"; exit 1; }
+          [ -f "$stage/graphics/AvPx/sky/clouds.rim" ] || { echo "::error::no graphics/AvPx/sky/clouds.rim in the shared files"; exit 1; }
           # the game's GLSL text, as the pinned game source has it (text only: the HLSL folder is the Windows renderer's and stays out)
           mkdir -p "$stage/shaders"
           cp -r avpx/avpx/shaders/glsl "$stage/shaders/glsl"
           find "$stage" -type d -exec chmod 0755 {} +
           find "$stage" -type f ! -name open_inteng -exec chmod 0644 {} +
           commit_time=$(git log -1 --format=%ct)
-          {
-            echo "AVP_OpenInteng $VERSION for Linux, 64-bit (x86_64)."
-            echo "Built from commit $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
-            echo
-            echo "The compiler: $(g++ --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
-            echo "The packages installed to build it, with their versions:"
-            sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
-            echo
-            echo "The files in this package and their SHA-256:"
-            (cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
-          } > "$stage/BUILD.txt"
           {
             echo "AVP_OpenInteng $VERSION for Linux (64-bit, x86_64)"
             echo
@@ -621,7 +614,26 @@ jobs:
             echo "licences/README.txt was written for the Windows package: where it says AVP_OpenInteng.exe or openal32.dll, read open_inteng or libopenal.so.1. The libraries and how they are linked are the same."
             echo "BUILD.txt says how this package was built."
           } > "$stage/README.txt"
+          # The list of the files and their hashes is made BEFORE BUILD.txt exists (the shell makes the file the moment the redirect opens, so a list made inside it would hash a half-written
+          # BUILD.txt and be a hash that can never match), and after README.txt, so that no file but BUILD.txt itself is left out.
+          listing=$(cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
+          {
+            echo "AVP_OpenInteng $VERSION for Linux, 64-bit (x86_64)."
+            echo "Built from commit $GITHUB_SHA by run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+            echo
+            echo "The compiler: $(g++ --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
+            echo "The packages installed to build it, with their versions:"
+            sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
+            echo
+            echo "The files in this package and their SHA-256 (every file but this one: a file cannot hold its own hash):"
+            printf '%s\n' "$listing"
+          } > "$stage/BUILD.txt"
           chmod 0644 "$stage/BUILD.txt" "$stage/README.txt"
+          # BUILD.txt's list is read back against the files as they are packed: every file but BUILD.txt once, each with the hash it has
+          (cd "$stage" && sed -n 's/^  \([0-9a-f]\{64\}\)  \(.*\)$/\1  \2/p' BUILD.txt | sha256sum --check --quiet -) || { echo "::error::a hash in BUILD.txt is not the hash of the file it names"; exit 1; }
+          listedNames=$(sed -n 's/^  [0-9a-f]\{64\}  \(.*\)$/\1/p' "$stage/BUILD.txt" | LC_ALL=C sort | tr '\n' ' ')
+          packedNames=$(cd "$stage" && find . -type f ! -name BUILD.txt | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
+          [ "$listedNames" = "$packedNames" ] || { echo "::error::BUILD.txt lists '$listedNames' and the package holds '$packedNames' besides it"; exit 1; }
           # the guard: the package holds exactly these files, and nothing else
           want="open_inteng libopenal.so.1 License.txt BUILD.txt README.txt"
           top=$(cd "$stage" && find . -maxdepth 1 -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
