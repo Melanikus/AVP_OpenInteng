@@ -129,6 +129,11 @@ namespace host
 		{ L".webm", L"video/webm" }, { L".avi", L"video/avi" }, { L".wmv", L"video/x-ms-wmv" }, { L".mpg", L"video/mpeg" }, { L".mpeg", L"video/mpeg" },
 		{ L".vob", L"video/mpeg" }, { L".ts", L"video/mpeg" }, { L".m2ts", L"video/mpeg" }, { L".3gp", L"video/3gpp" } };
 
+	bool VideoImport_TakesAnyEnding()
+	{
+		return true;
+	}
+
 	char const *VideoImport_EndingsWords()
 	{
 		static std::string const words = []()
@@ -336,7 +341,7 @@ namespace host
 
 		if (!VideoImport_ContentType(path))
 		{
-			return Refuse(VideoImportResult::NotAVideoName, std::string("Import video: a video's name ends in one of ") + VideoImport_EndingsWords(), why);
+			return Refuse(VideoImportResult::NotAVideoName, "Import video: " + VideoImport_NameRefusedWords(path), why);
 		}
 
 		return VideoImport_ReadPlainFile(path, bytes, why, mostBytes, "Import video", "the video");

@@ -143,6 +143,16 @@ int main()
 		Check(!host::VideoDrop_Check({ level }, 1, &path, &why) && why == std::string("Not taken: Genshd1.rif is not a video the editor takes (") + host::VideoImport_EndingsWords() + ")",
 			"a level file is refused, by its own name (it said \"" + why + "\")");
 
+		{
+			// Import video says the same words for the same file, behind its own front (video_import.h: one place makes them)
+			std::vector<uint8_t> bytes;
+			std::string importWhy, dropWhy;
+
+			host::VideoImport_ReadFile(level, &bytes, &importWhy);
+			host::VideoDrop_Check({ level }, 1, &path, &dropWhy);
+			Check(importWhy.compare(0, 14, "Import video: ") == 0 && dropWhy.compare(0, 11, "Not taken: ") == 0 && importWhy.substr(14) == dropWhy.substr(11), "a level file is refused with the same words by Import video and by a drop (\"" + importWhy + "\")");
+		}
+
 		for (wchar_t const *ending : { L".exe", L".mkv.exe", L".smk", L".mp4.exe", L".mp4.exe.", L"" })
 		{
 			Check(!host::VideoDrop_Check({ folder + L"\\clip" + ending }, 1, &path, &why) && why.find("is not a video the editor takes") != std::string::npos,

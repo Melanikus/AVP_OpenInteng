@@ -524,3 +524,23 @@ namespace host
 		return sqrt(power / (double)sound.size());
 	}
 }
+
+// the sentence for a name that is not taken (video_import.h): ONE place, called by Import video and by a drop on Video mode, on both systems
+std::string host::VideoImport_NameRefusedWords(std::wstring const &path)
+{
+	if (!VideoImport_TakesAnyEnding())
+	{
+		return "a video can't be read on Linux yet";
+	}
+
+	size_t const slash = path.find_last_of(L"\\/");
+	std::wstring const name = slash == std::wstring::npos ? path : path.substr(slash + 1);
+	std::string shown;
+
+	for (wchar_t const c : name)
+	{
+		shown.push_back(c >= 0x20 && c < 0x7f ? (char)c : '?');
+	}
+
+	return shown + " is not a video the editor takes (" + VideoImport_EndingsWords() + ")";
+}

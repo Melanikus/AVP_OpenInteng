@@ -426,18 +426,20 @@ OrbitWall OrbitCommand_WallCheck(std::string const &name, int32_t const camera[3
 		return OrbitWall::NoSubject;
 	}
 
-	if (LevelView_ModuleAt(camera) < 0)
-	{
-		*words = "outside the level";
-		return OrbitWall::Outside;
-	}
-
 	// the targets: the box's centre, then its 8 corners
 	int32_t targets[9][3];
 
 	for (int k = 0; k < 3; k++)
 	{
 		targets[0][k] = (int32_t)(((int64_t)subject.mins[k] + (int64_t)subject.maxs[k]) / 2);
+	}
+
+	// The camera must be inside a room, when the subject is in one: a file of model objects (a hierarchy's own file) has no rooms at all, so no camera could be inside one there, and the
+	// test would turn every stop of every orbit away (2026-12-20: Light Sourcing with Hierarchy, on MelPyth_MarHUD.RIF)
+	if (LevelView_ModuleAt(targets[0]) >= 0 && LevelView_ModuleAt(camera) < 0)
+	{
+		*words = "outside the level";
+		return OrbitWall::Outside;
 	}
 
 	for (int corner = 0; corner < 8; corner++)

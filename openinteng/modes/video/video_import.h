@@ -79,6 +79,14 @@ namespace host
 	// ".mp4, .m4v, .mov, .mkv, .webm, .avi, .wmv, .mpg, .mpeg, .vob, .ts, .m2ts, .3gp". Which ones decode depends on the codecs each Windows has (VideoImport_CodecWords)
 	char const *VideoImport_EndingsWords();
 
+	// Whether the build takes any ending at all: always on Windows; on Linux false when no video decoder is built (a release until the FFmpeg decoder is in), when the list above is empty of real endings
+	bool VideoImport_TakesAnyEnding();
+
+	// THE ONE SENTENCE for a name that is not taken, said without a front: Import video puts "Import video: " before it, a file dropped on Video mode "Not taken: " (video_drop.cpp), so the same refused
+	// file gets the same words from both. "<the file's name> is not a video the editor takes (<the list of endings>)", and with no ending taken at all, "a video can't be read on Linux yet". The name is
+	// the last part of the path, in plain ASCII letters only (every other is a "?"): a name from outside is never shown as it came
+	std::string VideoImport_NameRefusedWords(std::wstring const &path);
+
 	// What a stream Windows can't decode is, in words for the status line, with the Microsoft extension that adds its decoder where there is one (the owner's ruling
 	// 11-22: never a bare error code): "HEVC picture: Microsoft's HEVC Video Extension adds it"; one not known: "ABCD picture (Windows has no decoder for it)".
 	// subtype: the stream's own MF_MT_SUBTYPE; picture: a picture stream (else a sound stream)

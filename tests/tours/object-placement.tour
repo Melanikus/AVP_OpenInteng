@@ -252,8 +252,8 @@ step     Create > Player starting position: made at the view
 do       menu:Create>Player_starting_position
 settle   10
 expect   status has Player starting position made at the view
-step     The start, seen from 45 degrees up and 135 round, 3.5 m back so the whole marker shows
-do       orbit:start_1:45:360:3500
+step     The start from a camera: view 3.2 m back (the orbit finds no clear stop in this room); the marker is taller than the room
+do       camera:2772:-3400:6057:1534:380,wait:5
 picture
 step     A left click picks the minigun, then Create > With shape > Choose: the shape chooser
 do       orbit:minigun0:45:360,click:640:360,menu:Create>With_shape>Choose

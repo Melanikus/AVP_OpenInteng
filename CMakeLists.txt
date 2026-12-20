@@ -320,6 +320,7 @@ add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
 # library: the file read, the ending, the probe, the clip, the still, and the hostile films. It makes its files in a folder of its own (mkdtemp) and opens no window.
 add_executable(video_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_import_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_drop.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_pngfilm.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
@@ -357,6 +358,7 @@ add_test(NAME video_film_golden_test COMMAND video_film_golden_test)
 # of their own, with no empty list of endings in them.
 add_executable(video_none_decoder_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_none_decoder_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_drop.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp

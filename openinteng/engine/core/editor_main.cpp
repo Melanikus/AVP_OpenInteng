@@ -283,6 +283,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "waypoint_view.h"
 #include "waypoint_mouse.h"   // Waypoint mode by mouse (the owner's addition 11-18)
 #include "fmv_preview.h"   // the FMV preview, drawn over its window (the owner's addition 11-18)
+#include "fmv_files.h"     // FmvFiles_Folder (a test build's -fmvplay)
 #include "track_pages.h"
 #include "editor_options.h"
 #include "shape_chooser.h"
@@ -2271,6 +2272,8 @@ static int videoDropFrames = 0;
 // -videosave (with -videodrop): once the film is loaded, the Save button is pressed and the Save form is answered Ok at its first free number, as a person would, so a hidden run
 // makes the film's file in the data folder's FMVs folder with the editor's own encoder. 0 = not asked, 1 = waiting for the film, 2 = Save pressed (waiting for the form), 3 = Ok sent
 static int videoSaveStep = 0;
+static std::string fmvPlayName;   // -fmvplay NAME (a test build): the game's own film FMVs\NAME is played by the preview on the fifth frame, as Strategy's Message window plays one (the run says what it said)
+static bool videoPreviewInstead = false;   // -videopreview (with -videodrop): the Preview button is pressed in place of Save, and nothing more is done (the film plays in the preview, which the run then shows)
 static int videoSaveWaitFrames = 0;
 #endif
 static bool viewDistanceFromCommandLine = false;   // -viewdistance gave it (a proof run): not read from the ini, not kept (H-7)
@@ -15215,6 +15218,16 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 #endif
 #ifdef OI_PNGFILM_STANDIN
 		else if (wcscmp(args[i], L"-videosave") == 0) { videoSaveStep = 1; }
+		else if (wcscmp(args[i], L"-videopreview") == 0) { videoSaveStep = 1; videoPreviewInstead = true; }
+		else if (wcscmp(args[i], L"-fmvplay") == 0 && i + 1 < argCount)
+		{
+			for (wchar_t const *letter = args[i + 1]; *letter; letter++)
+			{
+				fmvPlayName.push_back((*letter >= L'0' && *letter <= L'9') || (*letter >= L'a' && *letter <= L'z') || (*letter >= L'A' && *letter <= L'Z') || *letter == L'.' || *letter == L'_' ? (char)*letter : '?');   // a plain file name's letters only
+			}
+
+			i++;
+		}
 		else if (wcscmp(args[i], L"-videodrop") == 0 && i + 1 < argCount)
 		{
 			for (wchar_t const *letter = args[i + 1]; *letter; letter++)
@@ -16231,15 +16244,25 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			videoDropPath.clear();
 		}
 
+		if (!fmvPlayName.empty() && videoDropFrames == 0 && ++videoSaveWaitFrames == 5)
+		{
+			static std::string playWords;   // static: the status line points at it
+			bool const playing = host::FmvPreview_Start(host::FmvFiles_Folder(theGameFolder), fmvPlayName, layoutSettingsFile, [](int32_t *x, int32_t *y, int32_t *w, int32_t *h) { *x = 100; *y = 100; *w = 640; *h = 480; return true; }, &playWords);
+
+			LogString(std::string("fmvplay: ") + (playing ? "playing: " : "not played: ") + playWords);
+			statusWords = playWords.c_str();
+			fmvPlayName.clear();
+		}
+
 		if (videoSaveStep > 0 && videoSaveStep < 3 && videoDropPath.empty() && videoDropFrames >= 5 && ++videoSaveWaitFrames > 1)
 		{
 			// one step each frame once the drop is in, never more than ten seconds of frames to wait for any of them (a film that does not load, a form that does not open)
 			std::string const state = host::VideoMode_StateWords();
 
-			if (videoSaveStep == 1 && state.compare(0, 6, "loaded") == 0 && host::VideoMode_Press("Save"))
+			if (videoSaveStep == 1 && state.compare(0, 6, "loaded") == 0 && host::VideoMode_Press(videoPreviewInstead ? "Preview" : "Save"))
 			{
-				LogString("videosave: Save pressed (" + state + ")");
-				videoSaveStep = 2;
+				LogString(std::string("videosave: ") + (videoPreviewInstead ? "Preview" : "Save") + " pressed (" + state + ")");
+				videoSaveStep = videoPreviewInstead ? 3 : 2;
 				videoSaveWaitFrames = 0;
 			}
 			else if (videoSaveStep == 2 && host::Dialogs_IsOpen())
