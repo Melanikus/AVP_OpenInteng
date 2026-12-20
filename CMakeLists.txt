@@ -331,7 +331,8 @@ add_executable(editor_start_test
 oi_apply_settings(editor_start_test)
 target_link_options(editor_start_test PRIVATE ${OI_WORD_FLAG})
 add_dependencies(editor_start_test open_inteng)
-add_test(NAME editor_start_test COMMAND editor_start_test $<TARGET_FILE:open_inteng>)
+target_compile_definitions(editor_start_test PRIVATE "OI_EDITOR_PATH=\"$<TARGET_FILE:open_inteng>\"" "OI_OPENAL_PATH=\"${CMAKE_BINARY_DIR}/third_party/install/lib/libopenal.so.1\"")   # the program it starts is fixed when the test is built: no path from the command line is opened
+add_test(NAME editor_start_test COMMAND editor_start_test)
 # video_import_linux_test (added 2026-12-20): Video mode's import on Linux (stand-ins/video_import_linux.cpp) through the PNG-film stand-in decoder, so the whole path is proved with no third-party
 # library: the file read, the ending, the probe, the clip, the still, and the hostile films. It makes its files in a folder of its own (mkdtemp) and opens no window.
 add_executable(video_import_linux_test
@@ -346,7 +347,7 @@ add_executable(video_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
 oi_apply_settings(video_import_linux_test)
-target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN)
+target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN OI_VIDEO_IMPORT_TEST)
 target_link_libraries(video_import_linux_test PRIVATE pthread)
 target_link_options(video_import_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_import_linux_test COMMAND video_import_linux_test)

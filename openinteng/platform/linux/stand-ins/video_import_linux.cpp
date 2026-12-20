@@ -38,8 +38,13 @@ namespace
 		return !endings || !*endings;
 	}
 
-	int64_t const kStillMostSeconds = 15;   // the most a still may take to reach its picture (VideoImport_Still has no stop of the editor's)
-
+	// the most a still may take to reach its picture (VideoImport_Still has no stop of the editor's). Only video_import_linux_test can change it (OI_VIDEO_IMPORT_TEST, a test build of its own), to show
+	// the give-up for a film that makes the walk long without making such a film: in the editor it is a constant.
+#ifdef OI_VIDEO_IMPORT_TEST
+	int64_t kStillMostSeconds = 15;
+#else
+	int64_t const kStillMostSeconds = 15;
+#endif
 	VideoImportResult Refuse(VideoImportResult result, std::string const &words, std::string *why)
 	{
 		if (why)
@@ -407,6 +412,18 @@ host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &
 
 	return VideoImportResult::Done;
 }
+
+#ifdef OI_VIDEO_IMPORT_TEST
+namespace host
+{
+	void VideoImport_StillMostSecondsForTest(int64_t seconds);
+}
+
+void host::VideoImport_StillMostSecondsForTest(int64_t seconds)   // video_import_linux_test only (see kStillMostSeconds)
+{
+	kStillMostSeconds = seconds;
+}
+#endif
 
 host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t at, uint32_t mostSide, std::vector<uint8_t> *rgb, uint32_t *width,
 	uint32_t *height, std::string *why)

@@ -4,7 +4,7 @@
 // folder it would have used, and the editor then stops: "the editor's own settings folder beside the program can't be used ...". The -sound switch (sound_switch.h) did exactly that: its log line was
 // written while the command line was read, so every -sound run stopped at start, and nothing in the Linux job started the editor with the switch, so the job was green. This test starts the real program.
 //
-// WHAT IT CHECKS, in a folder of its own (mkdtemp), with the program copied in (the settings folder is made beside the program, never in the build folder), with DISPLAY unset (so the run ends by itself
+// WHAT IT CHECKS, in a folder of its own (mkdtemp), with the program copied in (with the libopenal.so.1 that is beside it, when there is one: the package's layout, which a $ORIGIN run path needs) (the settings folder is made beside the program, never in the build folder), with DISPLAY unset (so the run ends by itself
 // at the first thing it needs from the game's folder: where there is a display and a game it would go on, which is not what is tested here):
 //   normal:   a start with -picture and no -sound: the editor does not stop on the settings folder (its log may hold no line at all: it ends at once), the program's folder holds only
 //             the program and settings/, and the folder the program was started in is EMPTY (a log line written too early would have made the game fall back to the folder it started in, where it makes
@@ -122,6 +122,22 @@ namespace
 		return names;
 	}
 
+	// The package's layout: the program and its OpenAL library side by side. A release-style link has the run path $ORIGIN only, so a copy of the program finds the library only if the library is next to it
+	// (the release job does the same: it puts build/third_party/install/lib/libopenal.so.1 beside the program); the job's link names that library by its full path, and it is copied all the same.
+	// The library's path is fixed when the test is built (OI_OPENAL_PATH, from CMakeLists.txt): none is taken from outside. A missing library is not hidden: the program then says so itself, and exit 127 is read as that.
+	bool CopyLibraryBeside(std::string const &toFolder)
+	{
+		struct stat st;
+		std::string const from = OI_OPENAL_PATH;
+
+		if (stat(from.c_str(), &st) != 0)
+		{
+			return true;   // none there: the program's own run path may still lead to one, or it will say it cannot
+		}
+
+		return CopyProgram(from, toFolder + "/libopenal.so.1");
+	}
+
 	// One start of the program: its own program folder and its own start folder, DISPLAY unset, a hard kill after 60 s. Gives back how it ended (the exit code, or -1 for a signal or the kill).
 	struct Start
 	{
@@ -138,7 +154,7 @@ namespace
 		s.output = base + "/output.txt";
 
 		if (mkdir(base.c_str(), 0700) != 0 || mkdir(s.program.c_str(), 0700) != 0 || mkdir(s.work.c_str(), 0700) != 0 ||
-			mkdir((base + "/home").c_str(), 0700) != 0 || !CopyProgram(binary, s.program + "/open_inteng"))
+			mkdir((base + "/home").c_str(), 0700) != 0 || !CopyProgram(binary, s.program + "/open_inteng") || !CopyLibraryBeside(s.program))
 		{
 			printf("  FAILED: could not set up the folders for %s (%s)\n", name.c_str(), strerror(errno));
 			failures++;
@@ -201,12 +217,18 @@ namespace
 		std::string out, log;
 		ReadAll(s.output, &out);
 		bool const hasLog = ReadAll(s.program + "/settings/avp_log.txt", &log) && !log.empty();
-		Check(s.ended >= 0 && s.ended < 120, name + ": the program ended by itself (exit " + std::to_string(s.ended) + ")");
+		if (s.ended == 127)
+		{
+			printf("    exit 127: the loader could not find a library the program needs (or the program could not be started); its words: %.300s\n", out.c_str());
+		}
+
+		Check(s.ended >= 0 && s.ended < 120 && s.ended != 127, name + ": the program ended by itself (exit " + std::to_string(s.ended) + ")");
 		Check(out.find("settings folder") == std::string::npos, name + ": the editor did not stop on its settings folder");
 		// a start that ends at once may have written no line at all (then there is no log file, which is fine): what it must NOT have done is put one anywhere but here
 		Check(hasLog || !wantLog, name + ": the log, where the run wrote lines, is in <program folder>/settings/avp_log.txt");
-		std::set<std::string> const inProgram = NamesIn(s.program);
-		Check(inProgram == std::set<std::string>({"open_inteng", "settings"}), name + ": the program's folder holds only the program and settings/");
+		std::set<std::string> inProgram = NamesIn(s.program);
+		inProgram.erase("libopenal.so.1");   // the library the package keeps beside the program, when the copy was given one
+		Check(inProgram == std::set<std::string>({"open_inteng", "settings"}), name + ": the program's folder holds only the program (and its library) and settings/");
 		Check(NamesIn(s.work).empty(), name + ": the folder the program was started in is still empty (nothing fell back to it)");
 
 		if (!out.empty() && out.find("settings folder") != std::string::npos)
@@ -216,19 +238,27 @@ namespace
 	}
 }
 
+#if !defined(OI_EDITOR_PATH) || !defined(OI_OPENAL_PATH)
+#error "OI_EDITOR_PATH and OI_OPENAL_PATH (full paths) are given by CMakeLists.txt"
+#endif
+
 int main(int argc, char **argv)
 {
-	if (argc != 2)
+	(void)argv;
+
+	if (argc != 1)
 	{
-		printf("editor_start_test <the editor program (open_inteng)>\n");
+		printf("editor_start_test takes no words: the editor program it starts is named when it is built (OI_EDITOR_PATH, CMake's $<TARGET_FILE:open_inteng>)\n");
 		return 2;
 	}
 
+	std::string const editor = OI_EDITOR_PATH;
+
 	struct stat st;
 
-	if (stat(argv[1], &st) != 0 || !S_ISREG(st.st_mode))
+	if (stat(editor.c_str(), &st) != 0 || !S_ISREG(st.st_mode))
 	{
-		printf("  FAILED: %s is not a file\n", argv[1]);
+		printf("  FAILED: %s is not a file\n", editor.c_str());
 		return 1;
 	}
 
@@ -245,24 +275,24 @@ int main(int argc, char **argv)
 	char const *const soundLine = "sound: ON in this picture run (-sound)";
 
 	printf("normal start (-picture, no -sound):\n");
-	Start const normal = Run(argv[1], root, "normal", {none, "-picture", "3"});
+	Start const normal = Run(editor.c_str(), root, "normal", {none, "-picture", "3"});
 	CheckSettingsChosen(normal, "normal", false);
 	std::string normalLog;
 	ReadAll(normal.program + "/settings/avp_log.txt", &normalLog);
 	Check(normalLog.find(soundLine) == std::string::npos, "normal: the log does NOT hold the sound line (control for the next case)");
 
 	printf("-sound start:\n");
-	Start const sound = Run(argv[1], root, "sound", {none, "-picture", "3", "-sound"});
+	Start const sound = Run(editor.c_str(), root, "sound", {none, "-picture", "3", "-sound"});
 	CheckSettingsChosen(sound, "sound", true);
 	std::string soundLog;
 	ReadAll(sound.program + "/settings/avp_log.txt", &soundLog);
 	Check(soundLog.find(soundLine) != std::string::npos, "sound: the log holds the line that says the sound is on");
 
 	printf("-sound without -picture:\n");
-	Start const nopic = Run(argv[1], root, "nopic", {none, "-sound"});
+	Start const nopic = Run(editor.c_str(), root, "nopic", {none, "-sound"});
 	std::string nopicOut;
 	ReadAll(nopic.output, &nopicOut);
-	Check(nopic.ended > 0 && nopic.ended < 120, "nopic: refused (exit " + std::to_string(nopic.ended) + ")");
+	Check(nopic.ended > 0 && nopic.ended < 120 && nopic.ended != 127, "nopic: refused (exit " + std::to_string(nopic.ended) + ")" + (nopic.ended == 127 ? ": the loader could not find a library the program needs" : ""));
 	Check(nopicOut.find("-sound is only for a -picture run") != std::string::npos, "nopic: refused in words");
 
 	// The test's own folder goes (nothing in it is wanted: the copies of the program are 20 MB each)

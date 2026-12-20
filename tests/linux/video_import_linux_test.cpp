@@ -28,6 +28,11 @@
 #include "video_drop.h"
 #include "video_import.h"
 
+namespace host
+{
+	void VideoImport_StillMostSecondsForTest(int64_t seconds);   // stand-ins/video_import_linux.cpp, built with OI_VIDEO_IMPORT_TEST
+}
+
 using namespace host;
 
 static int videoTestChecksRun = 0, videoTestChecksFailed = 0;
@@ -214,6 +219,16 @@ int main()
 		VideoImportResult const late = VideoImport_Still(bytes, L"video/taken", 5 * kVideoImportTimeUnitsPerSecond, 4096, &rgb, &width, &height, &why);
 
 		VideoTestCheck(late == VideoImportResult::NotAVideo && !why.empty(), "a time past the end is refused in words: " + why);
+
+		// THE STILL'S GIVE-UP (a film that makes the walk to its picture long): the limit is lowered to -1 s, which any walk has already passed at its first look, and the same still that was taken above is refused
+		// in words as too long, with nothing made; with the limit back at 15 s it is taken again (the control: it was the limit that refused it)
+		VideoImport_StillMostSecondsForTest(-1);
+		rgb.clear();
+		VideoImportResult const slow = VideoImport_Still(bytes, L"video/taken", 70 * (kVideoImportTimeUnitsPerSecond / 1000), 4096, &rgb, &width, &height, &why);
+		VideoTestCheck(slow == VideoImportResult::TooLong && rgb.empty() && why.find("too far into the film") != std::string::npos, "a still whose walk passes the time limit is refused as too long, in words, with no picture: " + why);
+		VideoImport_StillMostSecondsForTest(15);
+		VideoImportResult const again = VideoImport_Still(bytes, L"video/taken", 70 * (kVideoImportTimeUnitsPerSecond / 1000), 4096, &rgb, &width, &height, &why);
+		VideoTestCheck(again == VideoImportResult::Done && !rgb.empty(), "with the limit back at 15 s the same still is taken (the control)");
 	}
 
 	puts("The name's ending:");
