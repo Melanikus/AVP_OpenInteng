@@ -267,6 +267,25 @@ int main()
 		Check(aloneFar.back().goes && (step * (int64_t)frames < 4 * 65536 || !aloneDefault.back().goes), "step " + std::to_string(step) + ": the near track has stopped playing once its 3.75 s are past, the far one (a loop) still plays");
 	}
 
+	// A TrackPlayer started at another scale never moves the editor's own scale (what TrackPlay_ObjectPlace reads): the editor's play at 1.0, a player at 0.37 beside it, ObjectPlace still reads at 1.0
+	{
+		TrackPose pose;
+		int32_t before[3], after[3];
+
+		TrackData const odd = MakeTrack(12345, -6789, 40, false);   // places that a scale other than 1 cuts to a whole number differently, so a changed scale shows in PoseAtStart
+
+		TrackPlay_Start(near, 1.0, &pose, nullptr);
+		TrackPlay_ObjectPlace(odd, 1, true, before);
+
+		TrackPlayer other;
+
+		other.Start(near, 0.37, &pose);
+		TrackPlay_ObjectPlace(odd, 1, true, after);
+		TrackPlay_Stop();
+
+		Check(memcmp(before, after, sizeof(before)) == 0 && before[0] != 0, "a TrackPlayer started at scale 0.37 beside the editor's play at 1 leaves the level scale the editor's play set (what ObjectPlace reads) at 1 (" + std::to_string(before[0]) + " before and " + std::to_string(after[0]) + " after)");
+	}
+
 	// let go, and again; and a track of no section
 	{
 		TrackPlayer player;

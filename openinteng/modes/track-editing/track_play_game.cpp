@@ -307,11 +307,16 @@ namespace host
 		return sounding;
 	}
 
-	static bool StartPlayer(PlayerState &p, TrackData const &track, double levelScale, TrackPose *pose, std::vector<TrackSound> const *sounds)
+	static bool StartPlayer(PlayerState &p, bool editorsOwn, TrackData const &track, double levelScale, TrackPose *pose, std::vector<TrackSound> const *sounds)
 	{
 		LetGo(p);
-		scale = levelScale > 0.0 ? levelScale : 1.0;
-		p.scale = scale;
+		p.scale = levelScale > 0.0 ? levelScale : 1.0;
+
+		// the shared level scale (what PoseAtStart and the other asks of the game's code use) is the editor's own play's to set, as it was: another player started at another scale never moves it
+		if (editorsOwn)
+		{
+			scale = p.scale;
+		}
 		memset(&p.block, 0, sizeof(p.block));
 		memset(&p.dynamics, 0, sizeof(p.dynamics));
 		p.block.DynPtr = &p.dynamics;
@@ -404,7 +409,7 @@ namespace host
 
 	bool TrackPlay_Start(TrackData const &track, double levelScale, TrackPose *pose, std::vector<TrackSound> const *sounds)
 	{
-		return StartPlayer(defaultPlayer, track, levelScale, pose, sounds);
+		return StartPlayer(defaultPlayer, true, track, levelScale, pose, sounds);
 	}
 
 	namespace
@@ -891,7 +896,7 @@ namespace host
 
 	bool TrackPlayer::Start(TrackData const &track, double levelScale, TrackPose *pose)
 	{
-		return StartPlayer(impl->state, track, levelScale, pose, nullptr);
+		return StartPlayer(impl->state, false, track, levelScale, pose, nullptr);
 	}
 
 	bool TrackPlayer::Step(int32_t frameTime, TrackPose *pose)
