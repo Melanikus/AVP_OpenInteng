@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -87,7 +88,7 @@ static void EarlierHandler(int, siginfo_t *, void *)
 }
 
 // THE CASES a child may be told by name. The word on the command line is only compared with these, and the child's own name for the case is the entry of this list, never the word given.
-static char const *const kCases[] = { "null", "fpe", "abort", "overflow", "thread", "threadoverflow", "threadoverflow-bare", "doublefree", "link", "pipe", "folder", "hard", "chain", "chaincrash",
+static char const *const kCases[] = { "null", "fpe", "abort", "overflow", "thread", "threadoverflow", "threadoverflow-bare", "nomemory", "link", "pipe", "folder", "hard", "chain", "chaincrash",
 	"inhandler", "mapscut", "nofiles", "flusher", "flusher-mute", "onpurpose", "plain-null" };
 
 // The child is given no path: it starts in the test's folder (the parent changed to it) and its log has the name avp_log_<case>.txt there
@@ -186,12 +187,16 @@ static int Child(char const *word)
 	{
 		abort();
 	}
-	else if (what == "doublefree")
+	else if (what == "nomemory")
 	{
-		void *volatile block = malloc(48);
+		// no memory left: the address space is limited to less than the program already uses, so any new mapping or block asked for from now on is refused. The handler must write its record without asking.
+		struct rlimit most;
 
-		free(block);
-		free(block);   // glibc finds it and aborts while it holds its own memory lock
+		most.rlim_cur = 1 << 20;
+		most.rlim_max = RLIM_INFINITY;
+		setrlimit(RLIMIT_AS, &most);
+
+		*nothing = 1;
 	}
 	else if (what == "overflow")
 	{
@@ -368,7 +373,7 @@ static void OneCrash(char const *self, std::string const &folder, char const *wh
 	Check(text.compare(0, 20, "log: the run starts\n") == 0, label + "what the log held before is still there, first");
 	Check(first.compare(0, strlen("crash: code ") + strlen(signalName) + 2, std::string("crash: code ") + signalName + " (") == 0, label + "the first line names the signal: " + first);
 	// a signal a program sends itself (abort, a double free's abort) has no address: the number in that place is the sender's process number, so it is not shown as an address
-	bool const noAddress = strcmp(which, "abort") == 0 || strcmp(which, "doublefree") == 0;
+	bool const noAddress = strcmp(which, "abort") == 0;
 
 	Check(first.find(" at ") != std::string::npos && (noAddress ? first.find(", address none") != std::string::npos : first.find(", address 0x") != std::string::npos), label + "and says where, and the address the signal named (none for abort): " + first);
 
@@ -437,8 +442,8 @@ int main(int argc, char **argv)
 	OneCrash(self, folder, "overflow", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "thread", SIGSEGV, "SIGSEGV");
 	OneCrash(self, folder, "threadoverflow", SIGSEGV, "SIGSEGV");   // a stack overflow on a second thread that gave itself an alternate stack: reported as the main thread's is
-#ifndef __SANITIZE_ADDRESS__   // under ASan a double free is ASan's own report and exit, not glibc's abort: this case is for the plain build
-	OneCrash(self, folder, "doublefree", SIGABRT, "SIGABRT");   // a crash inside malloc's own machinery: the handler asks for no memory
+#ifndef __SANITIZE_ADDRESS__   // ASan needs a very large address space of its own: a limit would stop it before the case could run
+	OneCrash(self, folder, "nomemory", SIGSEGV, "SIGSEGV");   // with no memory to be had the handler must still write the whole record: it asks for none
 #endif
 
 #ifndef __SANITIZE_ADDRESS__   // ASan gives every thread an alternate stack of its own, so the control does not apply under it
