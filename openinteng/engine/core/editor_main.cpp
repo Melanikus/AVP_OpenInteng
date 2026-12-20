@@ -15105,7 +15105,7 @@ int main(int argc, char **argv)
 
 static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux only: editor_command_line.h)
 {
-	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; });   // a copy the status line owns (status_words.h)
+	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
 	host::TrackEdit_UseRiders(host::Ride_TrackRead, host::Ride_TrackWrite);   // AvPx's riders: Track Properties' fifth box, written at Stop Track Edit (avpx_ride.h)

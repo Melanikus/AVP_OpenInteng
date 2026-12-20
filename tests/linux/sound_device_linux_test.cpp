@@ -7,7 +7,8 @@
 //       SayNone and a second Prepare add nothing;
 //   (2) ALSOFT_DRIVERS set to "null" by whoever started the editor: kept, not "no device", nothing said by the editor;
 //   (3) ALSOFT_DRIVERS set to "alsa": kept, not "no device", nothing said by the editor;
-//   (4) SayNone before Prepare says nothing (no choice was made, so there is nothing to say).
+//   (4) SayNone before Prepare says nothing (no choice was made, so there is nothing to say);
+//   (5) A DEVICE THAT OPENS (ALSA_CONFIG_PATH names a file that makes the PCM "default" the null one, which ALSA opens everywhere): not "no device", ALSA chosen, the editor says nothing: with a device nothing changes.
 // A case that needs a real sound device to be heard is not here (a machine with a card is not assumed; the test never opens a device for playing).
 #include <stdio.h>
 #include <stdlib.h>
@@ -77,7 +78,7 @@ static void SoundDeviceReadAll(int fd, std::string *into)
 	}
 }
 
-static void SoundDeviceRunCase(int which, char const *drivers, bool emptyAlsaConfig, std::string *out, std::string *err)
+static void SoundDeviceRunCase(int which, char const *drivers, char const *alsaConfig, std::string *out, std::string *err)
 {
 	int outPipe[2], errPipe[2];
 
@@ -85,6 +86,9 @@ static void SoundDeviceRunCase(int which, char const *drivers, bool emptyAlsaCon
 	{
 		return;
 	}
+
+	fflush(stdout);   // what this program has printed so far must not be in the child's copy of the buffer (the child would print it again)
+	fflush(stderr);
 
 	pid_t const child = fork();
 
@@ -103,9 +107,9 @@ static void SoundDeviceRunCase(int which, char const *drivers, bool emptyAlsaCon
 			unsetenv("ALSOFT_DRIVERS");
 		}
 
-		if (emptyAlsaConfig)
+		if (alsaConfig)
 		{
-			setenv("ALSA_CONFIG_PATH", "/dev/null", 1);
+			setenv("ALSA_CONFIG_PATH", alsaConfig, 1);
 		}
 
 		int const result = SoundDeviceTestChild(which);
@@ -146,22 +150,47 @@ int main()
 	std::string out, err;
 	std::string const words = "no sound device: the editor runs without sound";
 
-	SoundDeviceRunCase(1, nullptr, true, &out, &err);
+	SoundDeviceRunCase(1, nullptr, "/dev/null", &out, &err);
 	SoundDeviceCheck(out.find("none 1 drivers null calls 1 words [" + words + "]") != std::string::npos, "(1) no device: none, the null system chosen, the status words given once (" + out + ")");
 	SoundDeviceCheck(err.find("ALSA lib") == std::string::npos, "(1) and not one line of ALSA's own on the terminal (" + std::to_string(SoundDeviceLines(err)) + " lines)");
 	SoundDeviceCheck(SoundDeviceLines(err) == 2 && err.find("AVP_OpenInteng: " + words) != std::string::npos && err.find("[sound]") != std::string::npos, "(1) two lines: the game's \"[sound]\" line and the editor's own, once (" + err + ")");
 
 	out.clear(); err.clear();
-	SoundDeviceRunCase(2, "null", true, &out, &err);
+	SoundDeviceRunCase(2, "null", "/dev/null", &out, &err);
 	SoundDeviceCheck(out.find("none 0 drivers null calls 0") != std::string::npos && err.find(words) == std::string::npos, "(2) ALSOFT_DRIVERS=null set by whoever started the editor: kept, not \"no device\", the editor says nothing");
 
 	out.clear(); err.clear();
-	SoundDeviceRunCase(3, "alsa", true, &out, &err);
+	SoundDeviceRunCase(3, "alsa", "/dev/null", &out, &err);
 	SoundDeviceCheck(out.find("none 0 drivers alsa calls 0") != std::string::npos && err.find(words) == std::string::npos, "(3) ALSOFT_DRIVERS=alsa set by whoever started the editor: kept, not \"no device\", the editor says nothing");
 
 	out.clear(); err.clear();
-	SoundDeviceRunCase(4, nullptr, true, &out, &err);
+	SoundDeviceRunCase(4, nullptr, "/dev/null", &out, &err);
 	SoundDeviceCheck(out.find("calls 0 none 0") != std::string::npos && err.empty(), "(4) SayNone before any choice was made says nothing");
+
+	// (5) a device that opens: a config file that makes "default" the null PCM, which ALSA opens on every machine
+	{
+		char config[] = "/tmp/sound_device_test_XXXXXX";
+		int const made = mkstemp(config);
+		char const text[] = "pcm.!default {\n\ttype null\n}\n";
+
+		if (made >= 0)
+		{
+			ssize_t const wrote = write(made, text, sizeof text - 1);
+
+			close(made);
+			out.clear(); err.clear();
+
+			if (wrote == (ssize_t)(sizeof text - 1))
+			{
+				SoundDeviceRunCase(5, nullptr, config, &out, &err);
+			}
+
+			unlink(config);
+		}
+
+		SoundDeviceCheck(out.find("none 0 drivers alsa calls 0") != std::string::npos && err.find(words) == std::string::npos && err.find("ALSA lib") == std::string::npos,
+			"(5) a device that opens (ALSA's default made the null PCM): not \"no device\", ALSA chosen, the editor says nothing (" + out + ")");
+	}
 
 	printf("checks %d; failed %d\n", soundDeviceChecksRun, soundDeviceChecksFailed);
 	return soundDeviceChecksFailed == 0 ? 0 : 1;
