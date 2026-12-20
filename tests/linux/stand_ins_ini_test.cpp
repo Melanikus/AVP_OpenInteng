@@ -11,6 +11,8 @@
 //   3. a file this user may not read.
 // Two controls show that the writer still writes when it should: a file that isn't there is made, and a small file has its one key
 // changed and every other line kept.
+// And the name of the new file the writer makes beside the old one: something left under that name (a file, a link) does not stop the
+// change and is never written, followed or reused; the limit on how many names are tried has its own control.
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -185,6 +187,75 @@ int main()
 		GetPrivateProfileStringA("Look", "Speed", "", speed, sizeof speed, name.c_str());
 		GetPrivateProfileStringA("Last", "Kept", "", kept, sizeof kept, name.c_str());
 		IniTest_Check(strcmp(speed, "2") == 0 && strcmp(kept, "yes") == 0, "a small file: the reader finds the new value and the kept line");
+		unlink(name.c_str());
+	}
+
+	// THE NEW FILE'S NAME. The writer makes the new file beside the old one as "<file>.<process number>.tmp", then "<file>.<process number>.1.tmp"
+	// and on, up to 16 names (kIniTemporaryTries in windows_calls.cpp), and takes the first that no file or link has. Something left under a
+	// name (a run that stopped before it could tidy up) must not stop the change, and must never be written, followed or reused.
+	std::string const pid = std::to_string((long long)getpid());
+
+	// 6. A file left under the first name: the change is made under the next name, and the left file is untouched
+	{
+		std::string const name = folder + "left.ini";
+		std::string const left = name + "." + pid + ".tmp";
+		std::string after, leftAfter;
+		bool const made = IniTest_MakeFile(name, firstLines + lastLines) && IniTest_MakeFile(left, "left by an earlier run");
+		BOOL const wrote = WritePrivateProfileStringA("Look", "Speed", "2", name.c_str());
+
+		IniTest_Check(made && wrote, "a file left under the new file's name: the change is made");
+		IniTest_Check(IniTest_TextOfFile(name, &after) && after == "[Look]\nSpeed=2\n" + lastLines, "a file left under the new file's name: the key is changed and the other lines are kept");
+		IniTest_Check(IniTest_TextOfFile(left, &leftAfter) && leftAfter == "left by an earlier run", "a file left under the new file's name: the left file is untouched");
+		unlink(left.c_str());
+		unlink(name.c_str());
+	}
+
+	// 7. A link left under the first name, pointing at another file: the change is made, the link is not followed, and the file it points at is untouched
+	{
+		std::string const name = folder + "linked.ini";
+		std::string const left = name + "." + pid + ".tmp";
+		std::string const pointedAt = folder + "not_settings.txt";
+		std::string after, pointedAfter;
+		struct stat seen = {};
+		bool const made = IniTest_MakeFile(name, firstLines + lastLines) && IniTest_MakeFile(pointedAt, "not settings") &&
+			symlink("not_settings.txt", left.c_str()) == 0;
+		BOOL const wrote = WritePrivateProfileStringA("Look", "Speed", "2", name.c_str());
+
+		IniTest_Check(made && wrote, "a link left under the new file's name: the change is made");
+		IniTest_Check(IniTest_TextOfFile(name, &after) && after == "[Look]\nSpeed=2\n" + lastLines, "a link left under the new file's name: the key is changed and the other lines are kept");
+		IniTest_Check(lstat(left.c_str(), &seen) == 0 && S_ISLNK(seen.st_mode), "a link left under the new file's name: the link is still there");
+		IniTest_Check(IniTest_TextOfFile(pointedAt, &pointedAfter) && pointedAfter == "not settings", "a link left under the new file's name: the file it points at is untouched");
+		unlink(left.c_str());
+		unlink(pointedAt.c_str());
+		unlink(name.c_str());
+	}
+
+	// 8. The control for the limit: with all 16 names taken, the change is refused, and the settings file and the 16 left files are untouched
+	{
+		std::string const name = folder + "full.ini";
+		std::string names[16];
+		std::string after;
+		bool made = IniTest_MakeFile(name, firstLines + lastLines);
+
+		for (int i = 0; i < 16; i++)
+		{
+			names[i] = name + "." + pid + (i == 0 ? std::string() : "." + std::to_string(i)) + ".tmp";
+			made = IniTest_MakeFile(names[i], "taken") && made;
+		}
+
+		BOOL const wrote = WritePrivateProfileStringA("Look", "Speed", "2", name.c_str());
+		bool leftUntouched = true;
+
+		for (int i = 0; i < 16; i++)
+		{
+			std::string leftAfter;
+
+			leftUntouched = IniTest_TextOfFile(names[i], &leftAfter) && leftAfter == "taken" && leftUntouched;
+			unlink(names[i].c_str());
+		}
+
+		IniTest_Check(made && !wrote, "all 16 names taken: the change is refused");
+		IniTest_Check(IniTest_TextOfFile(name, &after) && after == firstLines + lastLines && leftUntouched, "all 16 names taken: the settings file and the 16 left files are untouched");
 		unlink(name.c_str());
 	}
 

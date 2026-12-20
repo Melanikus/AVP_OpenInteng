@@ -687,8 +687,26 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 		out += std::string("[") + section + "]\n" + key + "=" + value + "\n";
 	}
 
-	std::string const temporary = spelled + "." + std::to_string((long long)getpid()) + ".tmp";
-	int const made = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
+	// The new file is made beside the old one under a name no file has: "<file>.<process number>.tmp", then ".1.tmp" and on. O_EXCL makes it
+	// only when no file or link has that name, so a thing already there is never written, followed or reused. A name that is taken (a file
+	// left by a run that stopped before it could tidy up, or anything else) is passed over for the next one, up to kIniTemporaryTries names;
+	// the call fails only when every one of them is taken, or when the folder refuses a new file for another reason (no room, no right to write).
+	// (Fixed 2026-12-20: there was one name only, so one file left under it made every later change of this file fail.
+	// tests/linux/stand_ins_ini_test.cpp.)
+	int const kIniTemporaryTries = 16;
+	std::string temporary;
+	int made = -1;
+
+	for (int attempt = 0; attempt < kIniTemporaryTries && made < 0; attempt++)
+	{
+		temporary = spelled + "." + std::to_string((long long)getpid()) + (attempt == 0 ? std::string() : "." + std::to_string(attempt)) + ".tmp";
+		made = open(temporary.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0644);
+
+		if (made < 0 && errno != EEXIST)
+		{
+			break;   // not a taken name: another name would be refused for the same reason
+		}
+	}
 
 	if (made < 0)
 	{
