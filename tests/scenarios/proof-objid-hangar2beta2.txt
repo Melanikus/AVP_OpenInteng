@@ -17,35 +17,37 @@ expect-screen Object Placement
 camera 35103 703 2549 512
 camera-look 341 0
 wait 600
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 picture 1
-expect-dialog Object: QueenAmmo2
-key Esc
+expect-field selectedname QueenAmmo2
 wait 300
 # C. QueenAmmo5 at 27519 3449 3408
 camera 28437 2699 2490 512
 camera-look 341 0
 wait 600
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 picture 2
-expect-dialog Object: QueenAmmo5
-key Esc
+expect-field selectedname QueenAmmo5
 wait 300
 # B. pulse rifle1 at 39907 2854 -31434
 camera 40825 2104 -32352 512
 camera-look 341 0
 wait 600
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 picture 3
 expect-status Picked: object
-expect-dialog Object: pulse rifle1
-click-choice Set Parent (AvPx)...
+expect-field selectedname pulse rifle1
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 state
 picture 4

@@ -3,7 +3,7 @@
 # Set Parent (AvPx)... before Shape Mode), with AvPx=0:
 # - nothing selected, a right click far from the object: the plain pop-up;
 # - the pick-up selected by a left click, a right click far from it: the four Create rows and Shape Mode, no Set Parent row;
-# - a right click ON the pick-up: no Set Parent list, the object made current and the same pop-up; its Shape Mode row shows the Shape Mode screen.
+# - a left click on the pick-up, then a right click ON it: the same pop-up (no Set Parent row; 2026-12-20: a right click no longer selects what is under it); its Shape Mode row shows the Shape Mode screen.
 #ini AvPx=0
 level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
@@ -39,11 +39,14 @@ wait 300
 key Back
 wait 300
 expect-status Deselected
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object B1A2A0A1BB81A700
 click-view 0.5 0.5 right
 wait 600
 state
 expect-no-dialog
-expect-status Picked: object B1A2A0A1BB81A700
 expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Shape Mode
 picture 3
 click-popup 5

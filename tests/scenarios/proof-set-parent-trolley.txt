@@ -28,14 +28,17 @@ key Esc
 wait 300
 expect-field-empty popup
 # 2. a right click on Pboost3 (mid-view), Set Parent (AvPx)..., Bag11 from the list
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Picked: object B1A2A0A1BB81A700
-expect-dialog Object: Pboost3
-expect-dialog-rows Quick-create Lists...|Set Parent (AvPx)...
+expect-field selectedname Pboost3
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 picture 2
-click-choice Set Parent (AvPx)...
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow
@@ -54,12 +57,16 @@ camera 76842 10440 7320 0
 camera-look 0 0
 wait 600
 picture 5
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Picked: object B30ABA3672C78300
-expect-dialog Object: Bag11
-click-choice Set Parent (AvPx)...
+expect-field selectedname Bag11
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow
@@ -70,12 +77,16 @@ expect-no-dialog
 # the prop ChrLIB04
 camera-orbit ChrLIB04 45 30 2500
 wait 600
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Picked: object CC52A40B57044900
-expect-dialog Object: ChrLIB04
-click-choice Set Parent (AvPx)...
+expect-field selectedname ChrLIB04
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow
@@ -87,13 +98,16 @@ expect-no-dialog
 # 4. Pboost3 again: it follows Bag11, so Clear Parent is offered; cleared, saved, read back: no link
 camera-orbit Pboost3 45 30 2500
 wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-field selectedname Pboost3
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Object: Pboost3, follows Bag11
-expect-dialog-rows Clear Parent (AvPx)|Quick-create Lists...|Set Parent (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
 picture 7
-click-choice Clear Parent (AvPx)
+click-popup 6
 wait 800
 state
 expect-no-dialog
@@ -104,8 +118,9 @@ verify verify_parents.exe {copy} 0
 # 5. Pick given up by the right button: nothing changed
 click-view 0.5 0.5 right
 wait 500
-expect-dialog Object: Pboost3
-click-choice Set Parent (AvPx)...
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 click-choice (Pick it in the 3D view)
 wait 500
@@ -120,7 +135,9 @@ expect-no-dialog
 # 6. Pick: a left click on Bag11's pivot in the 3D view; saved, read back: one link
 click-view 0.5 0.5 right
 wait 500
-click-choice Set Parent (AvPx)...
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 click-choice (Pick it in the 3D view)
 wait 500

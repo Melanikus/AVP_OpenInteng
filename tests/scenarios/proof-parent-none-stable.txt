@@ -16,10 +16,14 @@ click-bar Mode > Object Placement
 expect-screen Object Placement
 camera-orbit WPDISC1 30 25 1200
 wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-field selectedname WPDISC1
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Object: WPDISC1, AvPx only: placed by AvPx as the level starts
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
 picture 1
 key Esc
 wait 300

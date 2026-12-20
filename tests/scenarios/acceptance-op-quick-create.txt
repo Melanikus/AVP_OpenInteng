@@ -4,21 +4,24 @@
 # shape's file, and none: the message "Failed to find the file containing that shape". The pop-up's 4 lists are Create Weapon (8), Create Ammo (8), Create Light (3), Create Other (3). Invasion
 # holds 11 of the 22 shapes (pulse, smart, flame, pistol, skeeter, smrtam01, flam01, Simple, Mine, armour01, medbox01). File > Save a copy: the game's loader reads the 11 made objects back.
 # RED on bishop-int 056fed50: a shape the level does not hold gave a status line ("shape not in this level"), not inteng's confirm.
-# 2026-12-12, Set Parent (AvPx): a right click near a placed object opens that object's list, and its Quick-create Lists... row opens this same pop-up;
-# elsewhere the right click opens the pop-up as before. The scene does both: the first item from medbox015's list, the rest from the plain pop-up.
+# 2026-12-20: a right click anywhere opens the pop-up (the list a right click near an object used to open is gone). The scene does both: the first item with medbox015 selected
+# by a left click and the right click ON it, the rest from the pop-up with the object a left click took in the turned view.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
 click-bar Mode > Object Placement
 expect-screen Object Placement
 wait 400
-# as the file opens (the camera at 0 0 0, turned 0), 500 300 is on medbox015: the right click opens its list, and Quick-create Lists... opens the pop-up
+# as the file opens (the camera at 0 0 0, turned 0), 500 300 is on medbox015: a left click selects it, the right click on it opens the pop-up
+click-win 500 300
+wait 300
+state
+expect-field selectedname medbox015
 click-win 500 300 right
 wait 300
-expect-dialog Object: medbox015
-expect-dialog-rows Quick-create Lists...|Set Parent (AvPx)...
-click-choice Quick-create Lists...
-wait 200
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 click-popup 1
 wait 200
 click-popup 1

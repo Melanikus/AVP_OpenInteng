@@ -19,14 +19,17 @@ camera 74055 14613 11007 0
 camera-look 0 0
 wait 600
 picture 1
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Selected: s laundent
-expect-dialog Sound: s laundent
-expect-dialog-rows Quick-create Lists...|Set Parent (AvPx)...
+expect-field selectedname s laundent
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
 picture 2
-click-choice Set Parent (AvPx)...
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow
@@ -43,9 +46,8 @@ verify verify_parents.exe {copy} 1 s_laundent@Bag11
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Sound: s laundent, follows Bag11
-expect-dialog-rows Clear Parent (AvPx)|Quick-create Lists...|Set Parent (AvPx)...
-click-choice Clear Parent (AvPx)
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)
+click-popup 6
 wait 800
 state
 expect-no-dialog
@@ -55,8 +57,9 @@ verify verify_parents.exe {copy} 0
 # 3. Pick: a left click on Bag11's pivot (the camera level with it, 3 m in front, looking along z); saved, read back: one link
 click-view 0.5 0.5 right
 wait 500
-expect-dialog Sound: s laundent
-click-choice Set Parent (AvPx)...
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
+click-popup 5
 wait 500
 click-choice (Pick it in the 3D view)
 wait 500

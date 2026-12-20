@@ -20,8 +20,9 @@ expect-field-has gizmopoints centre ball
 # 1. THE PICK, then Esc
 click-view 0.5 0.5 right
 wait 500
-expect-dialog Object: Pboost3
-click-choice Set Parent (AvPx)...
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 click-choice (Pick it in the 3D view)
 wait 500
@@ -41,7 +42,9 @@ wait 400
 # 2. THE PICK, then the screen left and entered again
 click-view 0.5 0.5 right
 wait 500
-click-choice Set Parent (AvPx)...
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 click-choice (Pick it in the 3D view)
 wait 500
