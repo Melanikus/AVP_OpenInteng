@@ -23,6 +23,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <string>
 #include <vector>
 
 #include "pick_ray.h"
@@ -128,4 +129,25 @@ namespace host
 	// not above 1 mm, as the gizmos' Projected asks) or a number isn't one; else each number held to the world's range and made whole by
 	// PickRay_Whole, rounded to the nearest
 	bool Gizmo_Pull(double const eye[3], double const point[3], double ahead, int32_t out[3]);
+
+	// THE GIZMO A TEST SCRIPT DRAGS (key_script.h gizmo:move and gizmo:turn; added 2026-12-20). What a screen's gizmo shows now: the camera its frame was made with,
+	// the frame, the rings it shows, and the 3D view's top left in the editor's own pixels (the frame's pixels are counted from there)
+	struct GizmoShown
+	{
+		PickCamera camera = {};
+		GizmoFrame frame;
+		GizmoRings rings = GizmoRings::None;
+		int32_t viewX = 0;
+		int32_t viewY = 0;
+	};
+
+	// The most a script may turn a ring in one drag: a ring's angle is read between -180 and 180 degrees, and near 180 a pixel either side flips its sign
+	double const kGizmoScriptMostDegrees = 170.0;
+
+	// A script's drag of one handle, worked out the way a person would do it: press on a pixel of the arrow or ring that the hit test gives that handle, and let go where
+	// the drag's own sums (Gizmo_AlongAxis, Gizmo_AngleAbout) read amount: millimetres along an arrow's axis, degrees about a ring's. press and release are in the
+	// frame's pixels; *got is what those two whole pixels give, as near the amount as a whole pixel allows (of the handle's pixels, the press that comes nearest).
+	// False, with *why, when the handle is a ring this thing doesn't show, when no pixel of the handle is on the view, or when every end is off the view or somewhere
+	// the drag can't read (a ring seen edge-on, a line along the arrow)
+	bool Gizmo_ScriptDrag(GizmoShown const &shown, GizmoHandle handle, double amount, int32_t press[2], int32_t release[2], double *got, std::string *why);
 }

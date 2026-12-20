@@ -139,6 +139,13 @@ namespace host
 	bool ShapeMode_EditRelease();                                       // the left button let go: true when a drag ended
 	bool ShapeMode_EditEscape();
 
+	// For a test script's gizmo:move and gizmo:turn (key_script.h; added 2026-12-20): the piece gizmo shown now, with the camera a press is read by (false when none is
+	// shown, a drag is held, or a press can't start one now); and the picked piece as the screen holds it: "piece N at X Y Z, first point X Y Z" (a turn lives in the
+	// points, so the first point says where the turn has left it), "" when none is picked
+	struct GizmoShown;
+	bool ShapeMode_GizmoShown(GizmoShown *shown);
+	std::string ShapeMode_PickedPieceWords();
+
 	// DELETE THE PICKED PIECE (the gizmo's: Shape > Delete the picked piece, and the Delete key on this screen): the piece picked with the gizmo is taken out of the working pieces (the shape's own, shown for
 	// editing, or the sliced ones), nothing is written to the level before Apply (a deleted piece comes back when Shape Mode is left without applying, or by slicing again). The words say what was done, or why
 	// not: not editing, no piece picked, a drag going, a play running, or it is the last piece (Shape > Remove the pieces... takes all of them out). Never touches the level behind.

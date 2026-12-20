@@ -1313,8 +1313,120 @@ static void PlayTheWidget(host::KeyStep const &step)
 	fflush(stdout);
 }
 
+// gizmo:move and gizmo:turn (key_script.h). On the step's first frame the drag is worked out from the gizmo shown then (Shape Mode's piece gizmo on that screen, else
+// the screen's own: gizmo_screen.h), with the gizmo's own sums (gizmo.h Gizmo_ScriptDrag); then it is played as drag: plays its pixels, the left button held from the
+// press to the release. A turn of a whole number of 15 degrees is dragged with Shift held, the gizmo's own snap, so the turn is exactly that and a turn back is exact
+// too. A refused step presses nothing. A few frames after the release (the release is read in between) the log says where the thing is and how it is turned
+struct KeyGizmoDrag
+{
+	bool on = false;
+	bool shift = false;
+	int x1 = 0, y1 = 0, x2 = 0, y2 = 0;   // the editor's window's pixels, as click: and drag: take them
+};
+
+static KeyGizmoDrag keyGizmoDrag;
+static int keyGizmoPoseIn = 0;            // frames until the place and turn after a gizmo: drag are logged
+static std::string keyGizmoPoseWhat;      // that step's words, for the line
+
+// A place in the editor's own pixels of the 3D view's window as the pixel of the editor's window a real mouse would be at: the text scale undone, then the view
+// window's place in the editor's (the way KeyScriptMouse maps it back)
+static void KeyScriptViewToWindow(int32_t ownX, int32_t ownY, int *x, int *y)
+{
+	POINT at = { (LONG)host::TextScale_ToWindow(ownX), (LONG)host::TextScale_ToWindow(ownY) };
+
+	if (hWndMain && hWndMain != editorWindow)
+	{
+		EditorWindow_MapPoint(hWndMain, editorWindow, &at);
+	}
+
+	*x = (int)at.x;
+	*y = (int)at.y;
+}
+
+static std::string KeyGizmoPoseWords()
+{
+	std::string const words = host::ShapeModeScreen_Is(barScreen) ? host::ShapeMode_PickedPieceWords() : GizmoScreen_PoseWords();
+
+	return words.empty() ? std::string("nothing is picked") : words;
+}
+
+static void PlayTheGizmo(host::KeyStep const &step, int at, bool first, bool last)
+{
+	host::GizmoHandle const handle = (host::GizmoHandle)((int)(step.gizmoTurn ? host::GizmoHandle::TurnX : host::GizmoHandle::MoveX) + step.gizmoAxis);
+	std::string const what = std::string("gizmo ") + (step.gizmoTurn ? "turn " : "move ") + (char)('x' + step.gizmoAxis) + " " + std::to_string(step.amount);
+
+	if (first)
+	{
+		host::GizmoShown shown;
+		bool const has = host::ShapeModeScreen_Is(barScreen) ? host::ShapeMode_GizmoShown(&shown) : GizmoScreen_Shown(&shown);
+		std::string why = "no gizmo is shown (a thing must be picked; none shows while a window, a menu or one of the screen's waits is up)";
+		int32_t press[2] = { 0, 0 }, release[2] = { 0, 0 };
+		double got = 0.0;
+
+		keyGizmoDrag = KeyGizmoDrag();
+
+		if (has && host::Gizmo_ScriptDrag(shown, handle, (double)step.amount, press, release, &got, &why))
+		{
+			KeyScriptViewToWindow(press[0] + shown.viewX, press[1] + shown.viewY, &keyGizmoDrag.x1, &keyGizmoDrag.y1);
+			KeyScriptViewToWindow(release[0] + shown.viewX, release[1] + shown.viewY, &keyGizmoDrag.x2, &keyGizmoDrag.y2);
+			keyGizmoDrag.shift = step.gizmoTurn && step.amount % 15 == 0 && fabs(got - (double)step.amount) < 7.5;
+			keyGizmoDrag.on = true;
+			printf("AVP_OpenInteng: keys: %s: pressing \"%s\" at %d,%d, letting go at %d,%d over %d frames%s; those pixels give %.1f %s; before it, %s\n", what.c_str(),
+				host::Gizmo_HandleName(handle), keyGizmoDrag.x1, keyGizmoDrag.y1, keyGizmoDrag.x2, keyGizmoDrag.y2, step.frames,
+				keyGizmoDrag.shift ? " with Shift held (15-degree steps)" : "", got, step.gizmoTurn ? "degrees" : "mm", KeyGizmoPoseWords().c_str());
+		}
+		else
+		{
+			printf("AVP_OpenInteng: keys: %s: %s: nothing pressed\n", what.c_str(), why.c_str());
+		}
+
+		fflush(stdout);
+	}
+
+	if (!keyGizmoDrag.on)
+	{
+		return;
+	}
+
+	// as drag: plays it (PlayTheKeyScript), the pointer on the straight line from the press to the release
+	WPARAM const held = kHeldLeft | (keyGizmoDrag.shift ? kHeldShift : 0);
+	int const along = step.frames > 1 ? at : 1;
+	int const of = step.frames > 1 ? step.frames - 1 : 1;
+	int const x = keyGizmoDrag.x1 + (keyGizmoDrag.x2 - keyGizmoDrag.x1) * along / of;
+	int const y = keyGizmoDrag.y1 + (keyGizmoDrag.y2 - keyGizmoDrag.y1) * along / of;
+	bool sent = true;
+
+	if (first)
+	{
+		sent = KeyScriptMouse(kMsgMouseMove, 0, keyGizmoDrag.x1, keyGizmoDrag.y1) && KeyScriptMouse(kMsgLeftDown, kHeldLeft, keyGizmoDrag.x1, keyGizmoDrag.y1);
+	}
+
+	sent = sent && (step.frames == 1 || !first ? KeyScriptMouse(kMsgMouseMove, held, x, y) : true);
+
+	if (last)
+	{
+		sent = KeyScriptMouse(kMsgLeftUp, keyGizmoDrag.shift ? kHeldShift : 0, keyGizmoDrag.x2, keyGizmoDrag.y2) && sent;
+		keyGizmoDrag.on = false;
+		keyGizmoPoseIn = 3;
+		keyGizmoPoseWhat = what;
+	}
+
+	if (!sent)
+	{
+		printf("AVP_OpenInteng: keys: %s: a part of the drag was outside the editor's window and refused\n", what.c_str());
+		fflush(stdout);
+	}
+}
+
 static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 {
+	// a gizmo: drag let go a few frames ago: where the thing is now (PlayTheGizmo)
+	if (keyGizmoPoseIn > 0 && --keyGizmoPoseIn == 0)
+	{
+		printf("AVP_OpenInteng: keys: %s: after it, %s\n", keyGizmoPoseWhat.c_str(), KeyGizmoPoseWords().c_str());
+		fflush(stdout);
+	}
+
 	// a camera: step played last frame is put now, before this frame is drawn (PlayTheCamera says why)
 	if (keyCameraPending > 0 && keyCameraPending <= keySteps.size())
 	{
@@ -1448,6 +1560,9 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 			case host::KeyStepKind::Untick:
 			case host::KeyStepKind::Field:
 				PlayTheWidget(step);
+				break;
+			case host::KeyStepKind::Gizmo:
+				PlayTheGizmo(step, keyStepFrame, first, last);
 				break;
 			default:   // Wait: nothing pressed
 				break;

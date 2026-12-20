@@ -879,3 +879,32 @@ void GizmoScreen_StateLine()
 
 	StateLine_Add("gizmolag", "tenths " + std::to_string((long long)floor(lagShown * 10.0 + 0.5)));
 }
+
+bool GizmoScreen_Shown(host::GizmoShown *out)
+{
+	if (!out || !shown || dragging)
+	{
+		return false;
+	}
+
+	out->camera = camera;   // the camera and frame a press is read with (GizmoScreen_Press), so the script's drag is read by the same sums
+	out->frame = frame;
+	out->rings = rings;
+	out->viewX = viewX;
+	out->viewY = viewY;
+	return true;
+}
+
+std::string GizmoScreen_PoseWords()
+{
+	if (!shown)
+	{
+		return std::string();
+	}
+
+	char words[200] = "";
+
+	_snprintf_s(words, sizeof(words), _TRUNCATE, "%s at %d %d %d, turn %d %d %d %d", host::Movable_KindName(ref.kind), (int)pose.place[0], (int)pose.place[1], (int)pose.place[2],
+		(int)floor(pose.turn[0] * 10000.0f + 0.5f), (int)floor(pose.turn[1] * 10000.0f + 0.5f), (int)floor(pose.turn[2] * 10000.0f + 0.5f), (int)floor(pose.turn[3] * 10000.0f + 0.5f));
+	return words;
+}

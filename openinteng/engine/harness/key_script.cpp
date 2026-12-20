@@ -331,6 +331,45 @@ namespace host
 				}
 			}
 
+			if (word.compare(0, 6, "gizmo:") == 0)
+			{
+				// gizmo:move:AXIS:MM[*N] and gizmo:turn:AXIS:DEGREES[*N]: the shown gizmo's arrow or ring, by its name, dragged over N frames (kKeyScriptGizmoFrames when not given)
+				std::string rest;
+				int gizmoFrames = kKeyScriptGizmoFrames;
+
+				if (!Repeated(word.substr(6), &rest, &gizmoFrames))
+				{
+					*why = "a gizmo drag's *N is its frames, 1 to " + std::to_string(kKeyScriptMostFrames);
+					return false;
+				}
+
+				if (word.find('*') == std::string::npos)
+				{
+					gizmoFrames = kKeyScriptGizmoFrames;
+				}
+
+				std::vector<std::string> const parts = Parts(rest);
+				bool const turn = parts.size() == 3 && parts[0] == "turn";
+				int const most = turn ? kKeyScriptMostGizmoDegrees : kKeyScriptMostGizmoMm;
+				bool const minus = parts.size() == 3 && !parts[2].empty() && parts[2][0] == '-';
+				int size = 0;
+
+				if (parts.size() != 3 || (parts[0] != "move" && parts[0] != "turn") || (parts[1] != "x" && parts[1] != "y" && parts[1] != "z") ||
+					!Number(minus ? parts[2].substr(1) : parts[2], most, &size) || size < 1)
+				{
+					*why = "gizmo takes move:x|y|z:MILLIMETRES (1 to " + std::to_string(kKeyScriptMostGizmoMm) + ") or turn:x|y|z:DEGREES (1 to " +
+						std::to_string(kKeyScriptMostGizmoDegrees) + "), a minus sign for the other way, then *N frames";
+					return false;
+				}
+
+				step->kind = KeyStepKind::Gizmo;
+				step->gizmoTurn = turn;
+				step->gizmoAxis = parts[1][0] - 'x';
+				step->amount = minus ? -size : size;
+				step->frames = gizmoFrames;
+				return true;
+			}
+
 			if (word.compare(0, 6, "orbit:") == 0)
 			{
 				// orbit:NAME[:UP[:STEP[:MM]]]: the name's letters as type: takes them, then up to three numbers in their bounds

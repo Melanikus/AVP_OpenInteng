@@ -137,6 +137,25 @@ int main()
 	Refused("up,field:a*2", "step 2", "the step is named when the refusal is a window part's");
 	Refused("pres:ok", "a click is", "a verb that is almost press: is not one");
 
+	printf("key_script: gizmo:move and gizmo:turn (the shown gizmo's arrow or ring, by its name)\n");
+	Check(KeyScript_Parse("gizmo:move:y:-300*15,gizmo:move:x:300,gizmo:turn:z:30*20,gizmo:turn:x:-30", &steps, &why) && steps.size() == 4, "the gizmo demo's steps are read (" + why + ")");
+	Check(steps.size() == 4 && steps[0].kind == host::KeyStepKind::Gizmo && !steps[0].gizmoTurn && steps[0].gizmoAxis == 1 && steps[0].amount == -300 && steps[0].frames == 15,
+		"move y -300 over 15 frames");
+	Check(steps.size() == 4 && steps[1].gizmoAxis == 0 && steps[1].amount == 300 && steps[1].frames == host::kKeyScriptGizmoFrames, "no *N: the gizmo drag's own 15 frames");
+	Check(steps.size() == 4 && steps[2].gizmoTurn && steps[2].gizmoAxis == 2 && steps[2].amount == 30 && steps[2].frames == 20 && steps[3].amount == -30, "turn z 30 over 20, turn x -30");
+	Check(KeyScript_Parse("gizmo:move:z:100000,gizmo:turn:y:170", &steps, &why) && steps.size() == 2, "the most: 100 m, 170 degrees");
+	Refused("gizmo:move:y:0", "gizmo takes", "no amount");
+	Refused("gizmo:turn:y:171", "gizmo takes", "a turn past 170 degrees (a ring reads -180 to 180)");
+	Refused("gizmo:move:y:100001", "gizmo takes", "a move past 100 m");
+	Refused("gizmo:move:w:30", "gizmo takes", "an axis that isn't x, y or z");
+	Refused("gizmo:slide:x:30", "gizmo takes", "a handle kind that isn't move or turn");
+	Refused("gizmo:move:x:+30", "gizmo takes", "a plus sign (only a minus is written)");
+	Refused("gizmo:move:x:--30", "gizmo takes", "two minus signs");
+	Refused("gizmo:move:x", "gizmo takes", "no amount at all");
+	Refused("gizmo:move:x:30:5", "gizmo takes", "a number too many");
+	Refused("gizmo:move:x:30*0", "frames, 1 to", "a drag of no frames");
+	Refused("gizmo:move:X:30", "gizmo takes", "an axis in capitals (the words are written as the log writes them)");
+
 	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
 	Refused("", "1 to 4096", "an empty script");
 	Refused("up, left", "a space", "a space anywhere");
