@@ -15,6 +15,10 @@
 #ifndef OPENINTENG_CAMERA_SPEED_STEP_H
 #define OPENINTENG_CAMERA_SPEED_STEP_H
 
+#include <stdint.h>
+
+#include "checked_int.h"   // Int_TakeAway: a take-away that says "no" where the answer would be below 0
+
 namespace host
 {
 	int const kCameraSpeedStart = 6;       // inteng's start (.data)
@@ -53,12 +57,15 @@ namespace host
 			return now + kCameraSpeedStepBy;
 		}
 
-		if (now < kCameraSpeedLeast + kCameraSpeedStepBy)
+		// slower: the step is taken away only when the speed holds it (Int_TakeAway asks, checked_int.h), and what is left is never under the least
+		int32_t left = 0;
+
+		if (!Int_TakeAway(now, kCameraSpeedStepBy, &left) || left < kCameraSpeedLeast)
 		{
 			return kCameraSpeedLeast;
 		}
 
-		return now - kCameraSpeedStepBy;
+		return left;
 	}
 
 	// One frame's distance in whole millimetres, from the number the frame's time gave: held to 0 .. the most (a number that is not a number at all gives 0)
