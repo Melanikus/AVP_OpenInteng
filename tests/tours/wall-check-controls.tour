@@ -1,0 +1,20 @@
+# The wall check's controls on Stranded (2026-12-20): two orbits the editor's wall check must turn away, each for its own reason. They are controls: a tour that
+# can only pass when the check says "no" shows the check still says "no". (The third control, a file of model objects where every stop is clear, has its own
+# level and so its own tour: wall-check-controls-model-file.tour.) `expect refused: <reason>` passes when the FIRST stop the editor looked at reads that
+# reason, and every other stop that is not clear reads it too (tour-format.md). A one-stop orbit then turns to the right on its own; where it lands is not judged here.
+screen   Object Placement
+level    Stranded.rif
+subject  minigun0
+wiki     Object Placement
+
+part     a stop behind a wall of the room
+# from: the control: the minigun seen from 45 round is behind a wall (module 57, polygon 6, about 1800 mm from the camera) and must stay so; this is the one-stop form, so the editor turns right to a clear stop afterwards
+step     the minigun from 45 round is behind a wall
+do       orbit:minigun0:45:360:0:45
+expect   refused: behind a wall
+
+part     the camera outside every room
+# from: the control: four stops 40 m away, all outside every room of the level; with several stops the editor leaves each bad stop out instead of turning, so the step ends in the orbit's own "no stop is clear" line, which this expect answers
+step     four stops 40 m away are outside the level
+do       orbit:minigun0:45:90:40000:135
+expect   refused: outside the level
