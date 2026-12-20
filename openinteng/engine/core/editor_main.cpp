@@ -515,6 +515,12 @@ static long keyScriptEnd = 0;    // the frame the script ends by (0 until it sta
 static long keyScriptDoneAt = 0; // the frame the script ended at (0 until then): the run ends two frames later
 static long keyPictureAsked = 0; // the run's own -picture frames, before the script made it longer
 static long keyFrameNow = 0;     // the frame the script is at, for the lines the window's messages print
+// -frames <ms> (a -keys run): the editor's own picture of the whole run every <ms> of the script's clock (16 ms a script frame, as the game's fixed clock counts), saved as frames\\frame-NNNNN.png beside the program with a
+// frames.tsv (frame, ms, the status line's words), so a person can make a film of the run. Written 2026-12-20 for the Shape Mode wiki run. The pictures are the same readback as a shot's, never a screen grab.
+static long videoEveryMs = 0;
+static long videoNextMs = 0;       // the script time the next frame is due at: its number x videoEveryMs
+static long videoCount = 0;        // the frames saved so far
+static long const kVideoMostFrames = 4000;
 
 // A key message as the keyboard gives one, to the editor's own window. The editor's handler records it in keyDown, which a -picture run
 // reads instead of the real keyboard (KeyHeldNow), so the key is held for the editor on every system alike.
@@ -19104,6 +19110,31 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			EditorWindow_KeyboardIsTheScripts(true);   // the script holds the keys from here: the keyboard's are left out (editor_window.h)
 			i++;
 		}
+		else if (wcscmp(args[i], L"-frames") == 0 && i + 1 < argCount)
+		{
+			// milliseconds, digits only, 16 to 5000 (the script's clock is 16 ms a frame): a run's own switch, read as hostile input like every other
+			wchar_t const *const text = args[i + 1];
+			bool digits = text[0] != L'\0';
+			size_t length = 0;
+
+			for (; text[length] != L'\0' && length < 8; length++)
+			{
+				digits = digits && text[length] >= L'0' && text[length] <= L'9';
+			}
+
+			long const asked = digits && length <= 4 ? (long)wcstol(text, nullptr, 10) : 0;
+
+			if (asked < 16 || asked > 5000)
+			{
+				badCommandLine = "-frames takes milliseconds, 16 to 5000 (digits only)";
+			}
+			else
+			{
+				videoEveryMs = asked;
+			}
+
+			i++;
+		}
 		else if (wcscmp(args[i], L"-select") == 0 && i + 1 < argCount)
 		{
 			// An object's name as the level keeps one. A letter that isn't plain printable ASCII is kept as 0x01, which no name has, so the
@@ -19210,6 +19241,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	if (!badCommandLine && keyScriptGiven && !pictureAfter)
 	{
 		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";
+	}
+	if (!badCommandLine && videoEveryMs && !(keyScriptGiven && pictureAfter))
+	{
+		badCommandLine = "-frames is only for a -picture run with -keys (the script's clock times the frames)";
 	}
 	if (!badCommandLine && !startSelect.empty() && !pictureAfter)
 	{
@@ -20838,6 +20873,23 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		char const *const askedPicture = lastFrame ? picture : (harnessPathsMade ? harnessPicturePath : (keyShotPathMade ? keyShotPath : nullptr));
 		char const *const screenshotTo = !askedPicture && !screenshotPending.empty() ? screenshotPending.c_str() : nullptr;
 		char const *const shotTo = !askedPicture && !screenshotTo && !shotPending.empty() ? shotPending.c_str() : nullptr;   // #78
+		// -frames: this frame is the next of the run's film when the script's clock has reached its time and no other picture has the frame (the film's frame waits for the next one then)
+		char videoPath[MAX_PATH] = "";
+		bool const videoNow = videoEveryMs && keyScriptGiven && keyScriptEnd && !lastFrame && !askedPicture && !screenshotTo && !shotTo && videoCount < kVideoMostFrames &&
+			keyFrameNow * 16 >= videoNextMs;
+		bool videoPathMade = false;
+
+		if (videoNow)
+		{
+			char framesFolder[MAX_PATH];
+
+			if (_snprintf_s(framesFolder, sizeof(framesFolder), _TRUNCATE, "%sframes", folder) >= 0)
+			{
+				CreateDirectoryA(framesFolder, NULL);   // there already is no trouble: the pictures are written into it
+				videoPathMade = _snprintf_s(videoPath, sizeof(videoPath), _TRUNCATE, "%s\\frame-%05ld.png", framesFolder, videoCount) >= 0;
+			}
+		}
+
 		if ((openAt.at || openAt.shot) && !openAt.applied && LevelObjects_OpenForEdit())
 		{
 			std::string openedAt;
@@ -20985,7 +21037,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		// editor (FUN_005277c0) draws the level with its red cube and the picked module red (S-VOL-1)
 		// Object Placement's look (OP-3 / OP-44): the call does only what changed since the last frame (the look's start or end, a Lighting flip, a level opened again)
 		PlacementLighting_Frame(barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : nullptr);
-		char const *const savedTo = askedPicture ? askedPicture : (screenshotTo ? screenshotTo : shotTo);
+		char const *const savedTo = askedPicture ? askedPicture : (screenshotTo ? screenshotTo : (shotTo ? shotTo : (videoPathMade ? videoPath : nullptr)));
 		FlyCamera const drawCamera = PlotPreviewView_Frame(camera, 0, 0, windowWidth, windowHeight);   // THE PLOT'S PREVIEW (plot_preview_view.h): its camera while the plot runs
 		PlotPreviewState_Line();
 		// the gizmo made again once this frame's camera is in, so it is drawn with the camera it was made from (gizmo_screen.h GizmoScreen_AfterEyes; the owner: it "flickers alot")
@@ -21035,6 +21087,37 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		LevelView_SkyBehind(EditingViewShowsSky());
 		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
+
+		if (videoPathMade && drawn)
+		{
+			char tsvPath[MAX_PATH];
+
+			if (_snprintf_s(tsvPath, sizeof(tsvPath), _TRUNCATE, "%sframes\\frames.tsv", folder) >= 0)
+			{
+				FILE *const tsv = fopen(tsvPath, videoCount == 0 ? "wb" : "ab");
+
+				if (tsv)
+				{
+					std::string words = statusWords ? std::string((char const *)statusWords) : std::string();
+
+					for (char &letter : words)
+					{
+						letter = (letter == '\t' || letter == '\r' || letter == '\n') ? ' ' : letter;
+					}
+
+					if (videoCount == 0)
+					{
+						fprintf(tsv, "frame\tms\tstatus line\n");
+					}
+
+					fprintf(tsv, "frame-%05ld.png\t%ld\t%s\n", videoCount, keyFrameNow * 16, words.c_str());
+					fclose(tsv);
+				}
+			}
+
+			videoCount++;
+			videoNextMs = videoCount * videoEveryMs;   // the grid is the clock's, not the last frame's: a frame that came late does not push the next
+		}
 
 		if (keyShot)
 		{
