@@ -1,4 +1,4 @@
-// The test for src/host's menu drawing plan: what the menu bar shows, and where. Written 2026-11-14 by Melanikus (Dietrich) for
+// The test for openinteng/engine/core's menu drawing plan: what the menu bar shows, and where. Written 2026-11-14 by Melanikus (Dietrich) for
 // AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor, and draws nothing: it checks the boxes and lines the panel pass would draw. The font is made up: every
@@ -125,6 +125,26 @@ static void TestPlan()
 
 	MenuPaint_Plan(bar, kBar, SixWide, 15, lines, 3, &lineCount, boxes, 2, &boxCount);
 	Check(lineCount == 3 && boxCount == 2, "it never writes more lines or boxes than it has room for");
+
+	// a BARE TITLE (its menu is one row with its own words) under the pointer, no menu open, is banded like an open title: our difference from inteng, which lights nothing until a press
+	static const MenuItem kHelpRow[] = { { "Help", 0, 4 } };
+	static const Menu kBareBar[] = { { "File", kFile, 2 }, { "Help", kHelpRow, 1 } };
+	MenuBar bare;
+	int32_t bareTitles[2];
+	int32_t bareDrops[2];
+
+	MenuPaint_Measure(kBareBar, 2, SixWide, bareTitles, bareDrops);
+	bare.Load(kBareBar, 2);
+	bare.LayOut(Box{ 0, 0, 1024, 32 }, Box{ 0, 32, 260, 700 }, bareTitles, bareDrops, MenuPaint_ItemHeight(15));
+	MenuPaint_Plan(bare, kBareBar, SixWide, 15, lines, 64, &lineCount, boxes, 64, &boxCount);
+	Check(boxCount == 0, "a bare title with the pointer elsewhere: no band");
+	bare.PointAt(bare.TitleBox(1).x + 2, 10);
+	MenuPaint_Plan(bare, kBareBar, SixWide, 15, lines, 64, &lineCount, boxes, 64, &boxCount);
+	Check(boxCount == 1 && BoxIs(boxes[0], bare.TitleBox(1).x, bare.TitleBox(1).y, bare.TitleBox(1).width, bare.TitleBox(1).height, kMenuPointedColour) && lineCount == 2,
+		"the pointer on Help (a bare title, no menu open): its band is orange, as an open title's is, and no drop-down is drawn");
+	bare.PointAt(2, 10);
+	MenuPaint_Plan(bare, kBareBar, SixWide, 15, lines, 64, &lineCount, boxes, 64, &boxCount);
+	Check(boxCount == 0, "the pointer on File (a title with a drop-down), no menu open: no band");
 
 	MenuBar empty;
 	MenuPaint_Plan(empty, kBar, SixWide, 15, lines, 64, &lineCount, boxes, 64, &boxCount);

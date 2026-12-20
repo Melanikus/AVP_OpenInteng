@@ -1,5 +1,5 @@
 // P2 of the out-of-memory catch at the editor's ways in (the catch's design, section 6: the tests): the guard itself,
-// src/host/oom_guard.h, on its own. Written 2026-12-12 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
+// openinteng/platform/windows/oom_guard.h, on its own. Written 2026-12-12 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own
 // code".
 //
 // USE: host_oom_guard_test.exe <a scratch folder>. It needs nothing of the game's, so CI runs it too.
@@ -36,7 +36,7 @@
 //      Red: with abort's handler not set again, the second abort takes the C runtime's default, and there is no second stop's line (exit 3
 //      too: the report is off in every test program, so the default is a plain exit 3, where the editor's would be __fastfail);
 //  22. OomGuard_Start turns abort's Windows error report off (exit 25), even when it was on before (red: 26). Nothing aborts in it;
-//  23. THE REPLACE UNDER WAY (src/host/put_in_place.h): the close comes while another thread's replace of a file is under way, the old file
+//  23. THE REPLACE UNDER WAY (openinteng/engine/files/put_in_place.h): the close comes while another thread's replace of a file is under way, the old file
 //      moved aside and the new one held 2 s before it goes in (a test's replace step, as a slow disk or a virus scanner holds Windows' own).
 //      The close waits for it: the file is in place with the new bytes, and the lines say a save was under way and finished. Red (the guard
 //      before the mark): the close cuts the replace, and NOTHING is under the file's name;
@@ -261,6 +261,9 @@ namespace
 
 	// The filters set in the editor's order (the guard's at the start, the game's writer at the log's first line, then OomGuard_LogTo), and
 	// the one on top called as Windows calls it for a crash with this code. Called here, so no crash is raised, and no report
+	// THE CHILD'S LOG: a name of its own in the child's working folder, which the parent makes the scratch folder (RunTheChild): the child is given no path on its command line, only which case to run
+	char const *const kChildLogName = "child.log";
+
 	[[noreturn]] void CrashUnderTheGamesWriter(std::string const &logPath, DWORD code)
 	{
 		SetUnhandledExceptionFilter(nullptr);   // main's NothingCaught taken off: what the chain hands on at its end comes back here
@@ -285,8 +288,10 @@ namespace
 	}
 
 	// ---- THE CHILD: one case, which ends the program. Exit code 0 means the case didn't end it, which the parent fails
-	[[noreturn]] void Child(std::string const &which, std::string const &logPath)
+	[[noreturn]] void Child(std::string const &which)
 	{
+		std::string const logPath = kChildLogName;
+
 		host::OomGuard_NobodyWatching(true);   // (no error report either: main called oom::NoErrorReports first)
 
 		if (which == "filter-chain")
@@ -480,8 +485,8 @@ namespace
 			return end;
 		}
 
-		std::string const logPath = scratch + "\\child-" + which + ".log";
-		std::string const words = "\"" + std::string(self) + "\" child " + which + " \"" + logPath + "\"";
+		std::string const logPath = scratch + "\\" + kChildLogName;
+		std::string const words = "\"" + std::string(self) + "\" child " + which;
 		std::vector<char> commandLine(words.begin(), words.end());
 		STARTUPINFOA start = {};
 		PROCESS_INFORMATION child = {};
@@ -493,7 +498,7 @@ namespace
 		ULONGLONG const started = GetTickCount64();
 
 		// no console of its own (CREATE_NO_WINDOW): the close's words on stderr go nowhere, and only the log is read
-		if (!CreateProcessA(self, commandLine.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &start, &child))
+		if (!CreateProcessA(self, commandLine.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, scratch.c_str(), &start, &child))   // the child starts IN the scratch folder
 		{
 			return end;
 		}
@@ -579,9 +584,9 @@ int main(int argc, char **argv)
 	setvbuf(stdout, NULL, _IONBF, 0);
 	oom::NoErrorReports();   // first of all, in the children too: no test raises a Windows error report
 
-	if (argc >= 4 && strcmp(argv[1], "child") == 0)
+	if (argc >= 3 && strcmp(argv[1], "child") == 0)
 	{
-		Child(argv[2], argv[3]);
+		Child(argv[2]);
 	}
 
 	std::string scratch;

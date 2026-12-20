@@ -1,4 +1,4 @@
-// The test of the placement picker's pictures drawn on the card (src/host/shape_thumb_render.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng.
+// The test of the placement picker's pictures drawn on the card (openinteng/renderer/shared/shape_thumb_render.h). Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". It reads no file; like host_autolink_render_test it needs a Direct3D 9 device (a
 // hidden window of its own, never in front), so it runs only where a display is free.
 //   (1) THE MATRICES, pure: the view puts the target straight ahead at its distance, the world's +x to the right and its +y (down) down the picture; the 45-degree

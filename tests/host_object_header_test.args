@@ -1,20 +1,20 @@
 /std:c++17 /EHsc /MD /J /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE
-/Isrc/host /Isrc/ui /Isrc/model /Isrc/common /Iavpx/3dc /Iavpx/3dc/avp/win95/frontend
+/Iopeninteng/engine/core /Iopeninteng/engine/edge /Iopeninteng/engine/files /Iopeninteng/engine/harness /Iopeninteng/engine/level /Iopeninteng/modes/acoustic /Iopeninteng/modes/adjacent-modules /Iopeninteng/modes/construction /Iopeninteng/modes/hierarchy /Iopeninteng/modes/light-sourcing /Iopeninteng/modes/module-linking /Iopeninteng/modes/object-placement /Iopeninteng/modes/path /Iopeninteng/modes/point-editing /Iopeninteng/modes/shape-chooser /Iopeninteng/modes/shape-mode /Iopeninteng/modes/shared /Iopeninteng/modes/shared/fields /Iopeninteng/modes/sky-map /Iopeninteng/modes/strategy-data /Iopeninteng/modes/texture-map /Iopeninteng/modes/track-editing /Iopeninteng/modes/video /Iopeninteng/modes/waypoint /Iopeninteng/platform/linux /Iopeninteng/platform/shared /Iopeninteng/platform/windows /Iopeninteng/renderer/d3d9 /Iopeninteng/renderer/opengl /Iopeninteng/renderer/shared /Iopeninteng/modes/shared/widgets /Iopeninteng/engine/model /Iopeninteng/engine/common /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support
 tests/host_object_header_test.cpp
-src/host/object_header.cpp
-src/host/field_descriptor_from_model.cpp
-src/host/field_panel_host.cpp
-src/host/panel_paint.cpp
-src/model/strategy_fields.cpp
-src/model/strategy_rules.cpp
-src/ui/field_panel.cpp
-src/ui/field_descriptor.cpp
-src/ui/choice_box.cpp
-src/ui/focus_ring.cpp
-src/ui/number_box.cpp
-src/ui/panel_layout.cpp
-src/ui/small_widgets.cpp
-src/ui/text_field.cpp
-avpx/3dc/avp/win95/frontend/online_screens.cpp
-avpx/3dc/shoulder_lamp.cpp
+openinteng/engine/level/object_header.cpp
+openinteng/modes/shared/fields/field_descriptor_from_model.cpp
+openinteng/modes/shared/fields/field_panel_host.cpp
+openinteng/engine/core/panel_paint.cpp
+openinteng/engine/model/strategy_fields.cpp
+openinteng/engine/model/strategy_rules.cpp
+openinteng/modes/shared/widgets/field_panel.cpp
+openinteng/modes/shared/widgets/field_descriptor.cpp
+openinteng/modes/shared/widgets/choice_box.cpp
+openinteng/modes/shared/widgets/focus_ring.cpp
+openinteng/modes/shared/widgets/number_box.cpp
+openinteng/modes/shared/widgets/panel_layout.cpp
+openinteng/modes/shared/widgets/small_widgets.cpp
+openinteng/modes/shared/widgets/text_field.cpp
+avpx/avpx/game/menus/online_screens.cpp
+avpx/avpx/game/player/shoulder_lamp.cpp

@@ -1,5 +1,5 @@
 # A proof (2026-12-14): THE NEBULA FROM A SHIP. Asked that day: "Siren me when this is fixed and the nebula shows from the ship". Sky Map draws
-# a globe of stars and gas clouds round the system (avpx 3dc/star_globe.h, shaders/starGlobe.psh: made from the system's own number, no
+# a globe of stars and gas clouds round the system (avpx avpx/renderer/shared/star_globe.h, avpx/shaders/hlsl/starGlobe.psh: made from the system's own number, no
 # picture shipped); the game's sky round a ship showed only its plain stars. Now, with a ship as the map's home, the same globe is the sky's
 # backdrop (sun_light.h SunLight_DrawTheNebula), behind the bodies, and the game's own starfield is not drawn over it (one set of stars).
 # The level and its ship are made here (make_ship_level: a wedge going round the first planet of a two-star system, no air).

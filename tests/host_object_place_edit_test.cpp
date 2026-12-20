@@ -1,4 +1,4 @@
-// The test for src/host/object_place_edit: finding an object by what was typed, moving it, and naming it, through the edit store (OpenLevelFile), on
+// The test for openinteng/modes/object-placement/object_place_edit: finding an object by what was typed, moving it, and naming it, through the edit store (OpenLevelFile), on
 // levels it writes itself. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (M-1, object placement). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //

@@ -1,0 +1,45 @@
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h): a conflict whose LEFT side is a loose file the game's reader refuses (it is no picture): the window still opens, the left slot says why there is no
+# picture to show, the right side's picture is there, and Use right puts the pack's picture in the place of the loose file, keeping what was there as .bak. The other conflicts (a, b) are answered Use left.
+# On the run's own data copy (never the game's): the same packs as the other Fast Files scenes (fast_files_tool.js) and one more loose file, graphics\FastTest\d.RIM, that is no picture.
+# RED on the editor before this change: the hub has no Fast Files menu.
+# changes-data
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup tests
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup badloose
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup isolate
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup room
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+state
+wait 400
+click-bar Fast Files > Unpack Textures (All maps)
+wait 1500
+state
+expect-dialog Fast Files: Unpack Textures (All maps)
+expect-field-has dialoglabels 6 pictures (.RIM) will be taken out of 3 fast file packs
+click-button Ok
+wait 1500
+state
+expect-dialog Fast Files: FastTest\a.RIM is there twice
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check nolooks
+click-button Use_left
+wait 1500
+state
+expect-dialog Fast Files: FastTest\b.RIM is there twice
+click-button Use_left
+wait 1500
+state
+expect-dialog Fast Files: FastTest\d.RIM is there twice
+expect-field-has dialogpictures none:_can't_show_it:_
+expect-field-has dialogpictures picture
+expect-field-has dialoglabels 36 bytes
+expect-field-has dialoglabels RIGHT: TexTestB.FFL
+expect-field dialogpast none
+picture 4
+click-button Use_right
+wait 1500
+state
+expect-dialog Fast Files
+expect-field-has dialoglabels use right 1 (1 old files kept as .bak)
+picture 9
+click-button Ok
+wait 400
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check nopicture

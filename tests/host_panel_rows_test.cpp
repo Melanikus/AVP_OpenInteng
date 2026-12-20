@@ -1,4 +1,4 @@
-// The test for one row put on a panel's list of lines (src/host/panel_rows.h, Frost's NIT 2 on acce9e99, Bishop's order 12-01): a row is put while there is
+// The test for one row put on a panel's list of lines (openinteng/engine/core/panel_rows.h, Frost's NIT 2 on acce9e99, Bishop's order 12-01): a row is put while there is
 // room and counted; at the array's end it is left out, counted in leftOut, and nothing is written past the array. The array here is ONE LONGER than the size it
 // is given (most), its last place a sentinel, so a row written past the end shows as the sentinel changed, never as memory outside the array. Written
 // 2026-12-01 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

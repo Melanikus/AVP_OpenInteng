@@ -1,0 +1,42 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: CUT PIECES NOT APPLIED, THE WINDOW'S CLOSE; the other half of acceptance-shapemode-unapplied). Closing the editor's window (its X, Alt + F4) while Shape Mode holds
+# cut pieces that are not applied asks the same question before anything else (before "Save changes?"): Go back keeps the editor open with the pieces, Leave out closes without them and says so in the
+# log, Apply writes them first. On Sulaco_a's missile01 the slicer cuts 6. RED on the editor before this change: the close ended the editor with the pieces thrown away, unsaid.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+close-editor asks Shape Mode: cut pieces not applied
+picture 1
+click-button Go_back
+wait 400
+state
+expect-no-dialog
+expect-screen Shape Mode
+expect-field-not-has shapemode sliced=0
+expect-log-lines 1 when closing the editor
+# the close again, and Leave out: the editor closes, the pieces left out are in the log
+close-editor asks Shape Mode: cut pieces not applied
+picture 2

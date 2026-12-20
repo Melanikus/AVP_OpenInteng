@@ -1,4 +1,4 @@
-// The test for src/host/pred_models.h (AvP #430: the Predator's pistol and speargun cut from the Predator's own model as one shape each). Written
+// The test for openinteng/engine/files/pred_models.h (AvP #430: the Predator's pistol and speargun cut from the Predator's own model as one shape each). Written
 // 2026-12-09 for the AvP port.
 //
 // It makes small model files in memory (REBINFF2: a picture list and a name, one hierarchy whose sections name boxes, and the boxes' objects and

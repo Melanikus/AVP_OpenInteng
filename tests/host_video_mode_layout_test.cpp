@@ -1,4 +1,4 @@
-// The test for where the Video screen puts things (src/host/video_mode_layout.h): the controls in rows inside the view, none over another, the frame round them at
+// The test for where the Video screen puts things (openinteng/modes/video/video_mode_layout.h): the controls in rows inside the view, none over another, the frame round them at
 // the view's foot; the source's picture with its shape kept and THE RECTANGLE (the part that becomes the game's 128 x 96) over it, Fit's reaching past it, both
 // whole inside the room; the lines of words at the top; and hostile numbers (no size, a rectangle that is not a number, a view too small, a label wider than the
 // view) giving no box outside the view. Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,

@@ -1,4 +1,4 @@
-// host_waypoint_pick_test.cpp: Waypoint mode by mouse's sums (src/host/waypoint_pick.h): the line into a box, the box a click takes, a floor, the new box on a floor.
+// host_waypoint_pick_test.cpp: Waypoint mode by mouse's sums (openinteng/modes/waypoint/waypoint_pick.h): the line into a box, the box a click takes, a floor, the new box on a floor.
 // Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>
 #include <stdio.h>

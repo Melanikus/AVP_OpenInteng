@@ -1,4 +1,4 @@
-// The test for Module Overlaps (src/host/module_overlaps.*). Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The test for Module Overlaps (openinteng/modes/construction/module_overlaps.*). Written 2026-11-15 by Melanikus (Hicks) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_module_overlaps_test.exe <stock level .rif> ...  With no arguments it says so and passes.
 //  1. the numbers (worked by hand from FUN_00444c80): boxes that overlap by more than 1000 on every axis are Large, 101..1000 Medium, 3..100 Small, 1..2 Touching, 0 or less on any axis None; the smallest axis decides; every

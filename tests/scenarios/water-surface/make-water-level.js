@@ -14,7 +14,7 @@
 //   pool-genshd1     Genshd1 unpacked, with one water surface added at its end (x -57755 to -17755, z 108424 to 128424, at y -16758, the stock picture
 //                    4 repeated every 16 m), into water-made/pool/Genshd1.rif. Its edge at z 108424 runs through the sound shftrn2
 // The two surfaces are byte for byte the ones in the copies made by hand (an AVPXWATR version 1 record each, in one AVPXDATA chunk, the layout
-// src/host/avpx_water.h reads; tests/scenarios/water-surface/check-water.js reads it back the same way). The plain levels are byte for byte the copies
+// openinteng/modes/object-placement/avpx_water.h reads; tests/scenarios/water-surface/check-water.js reads it back the same way). The plain levels are byte for byte the copies
 // made by hand. The pool levels are the game's own levels unpacked (REBINFF2), as AvPx and the editor read them, every chunk but the new one byte for byte
 // the game's. They are not byte for byte the copies made by hand: those had been saved by an editor first (Derelict's packed again), and that save moved
 // every chunk's save counter on, changed a few numbers in most objects, and wrote 340 of Genshd1's shapes in a bigger form. So a scenario moved onto a made
@@ -22,7 +22,7 @@
 //
 // THE LEVEL IS HOSTILE (Tao 3): it must be the very level the recipe was written for, known by its SHA-256 (another version of the game's level would put
 // the water in the wrong place, and the scenario would test nothing), and even then it is read within a size limit, unpacked within a size limit to exactly
-// the size its header gives, and every top chunk's size must lie inside the file. The unpacker is the game's own (3dc/win95/huffman.cpp), as check-water.js
+// the size its header gives, and every top chunk's size must lie inside the file. The unpacker is the game's own (avpx/engine/files/huffman.cpp), as check-water.js
 // has it, copied here so the tool travels with its scenarios ({scenariodir}).
 'use strict';
 

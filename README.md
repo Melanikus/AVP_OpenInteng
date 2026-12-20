@@ -64,6 +64,24 @@ model) for AvPx, from words alone: no picture of Rebellion's, or of anyone else'
 - **What it writes:** only the level file you save, one backup of it, and a copy of a level you open with "Open with", in its own
   folder. A level file from anyone is checked before it's trusted, and no name from inside a level ever becomes a path.
 
+## How it's laid out
+
+| folder | what it holds |
+|---|---|
+| `openinteng/engine/` | the editor without its screens: `core/` the shell (its start, its frame, menus, keys, camera, picking, the selection), `level/` the open level and its save, `files/` files in and out, `model/` plain models of what a level file holds, `harness/` the scenario harness and the proof runs, `edge/` what the editor gives the game in place of the parts it leaves out, `common/` one shared header |
+| `openinteng/renderer/` | drawing: `d3d9/` Direct3D 9 (the Windows editor), `opengl/` OpenGL (the Linux editor), and `shared/`, the seams both answer and what any renderer uses |
+| `openinteng/platform/` | the operating system: `windows/`, `linux/` (with `include/`, the Linux build's stand-ins for Windows' and Direct3D's headers, and `stand-ins/`, the Linux bodies of the Windows-only files), and `shared/`, the window seam every system answers |
+| `openinteng/modes/` | the old editor's screens, one folder each (Object Placement, Module Linking, Waypoint, Texture Map, ...), and `shared/` for what several screens use (the level view, dialogs, the object list, the field panel, the widgets) |
+| `projects/windows/` | the Visual Studio projects: the editor, the Smacker libraries and the video library; the build writes its output beside them, in `Win32/` |
+| `projects/linux/` | the Linux build's lists and its README: `oi_sources.cmake` (the editor's compile units, written by `make-sources.js` from the Windows project), `windows_only.txt` and `linux_extra.txt`; `CMakeLists.txt`, at the top, is the build itself |
+| `avpx/` | the game (AvPx), pinned: never edited here |
+| `tests/` | the unit tests (each built from its `tests/<name>.args`) and `drive_scenario`, which drives the real editor hidden |
+| `tools/` | plain JavaScript and PowerShell helpers, each saying what it does at its top; `inteng-view/`, the editor's level view as a small Linux program |
+| `docs/` | the guides, and the old editor's menus as data (`docs/inteng/`) |
+
+Every folder under `openinteng/` has a README: what it holds, what it may use and what uses it (counted from the code), and its main
+files. A mode may use `engine/`, `renderer/`, `platform/` and `modes/shared/`, never another mode's folder.
+
 ## Where to read next
 
 - `AGENTS.md`: notes for an AI working in this repository: how it builds, the design facts that keep it working, and safety.

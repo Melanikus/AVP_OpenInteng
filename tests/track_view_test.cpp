@@ -86,6 +86,40 @@ int main()
 	Put(edge, 4 + 56, INT32_MAX);
 	Check(TrackView_Lines(edge.data(), edge.size(), 100, &lines, maxAbs) && lines[7].to[0] == INT32_MAX && maxAbs[0] == INT32_MAX, "a cross at the end of the range is held, never wrapped");
 
+	puts("The sides of a shape in the three views (the pivot edit's object):");
+
+	// a box: 8 points, 6 quads; every side is shared by two quads, so 12 sides and not 24
+	int32_t const box[24] = { -10, -20, -30,  10, -20, -30,  10, 20, -30,  -10, 20, -30,  -10, -20, 30,  10, -20, 30,  10, 20, 30,  -10, 20, 30 };
+	OutlinePolygon const quads[6] = { { { 0, 1, 2, 3, -1 }, 4 }, { { 4, 5, 6, 7, -1 }, 4 }, { { 0, 1, 5, 4, -1 }, 4 }, { { 3, 2, 6, 7, -1 }, 4 }, { { 0, 3, 7, 4, -1 }, 4 }, { { 1, 2, 6, 5, -1 }, 4 } };
+	int32_t outline[3] = { 0, 0, 0 };
+	lines.clear();
+	Check(TrackView_ShapeOutline(box, 8, quads, 6, 0xFF00FF00u, 4000, &lines, outline) && lines.size() == 12, "a box of six quads has twelve sides, each once");
+	Check(outline[0] == 10 && outline[1] == 20 && outline[2] == 30, "the distances from the centre are the box's half sizes");
+	Check(lines[0].colour == 0xFF00FF00u && lines[0].from[0] == -10 && lines[0].to[0] == 10 && lines[0].from[1] == -20 && lines[0].to[1] == -20, "the first side runs from the lowest point number to its higher one, in the colour given");
+
+	lines.clear();
+	Check(TrackView_ShapeOutline(box, 8, quads, 6, 1u, 5, &lines, outline) && lines.size() == 5, "no more sides than asked for are made");
+
+	OutlinePolygon const triangle[1] = { { { 0, 1, 2, -1, -1 }, 3 } };
+	lines.clear();
+	Check(TrackView_ShapeOutline(box, 8, triangle, 1, 1u, 4000, &lines, outline) && lines.size() == 3, "a triangle has three sides");
+
+	OutlinePolygon const bad[5] = { { { 0, 1, 8, -1, -1 }, 3 }, { { 0, -1, 2, -1, -1 }, 3 }, { { 0, 0, 0, -1, -1 }, 3 }, { { 0, 1, 2, 3, 4 }, 6 }, { { 0, 1, 2, -1, -1 }, 1 } };
+	lines.clear();
+	Check(TrackView_ShapeOutline(box, 8, bad, 5, 1u, 4000, &lines, outline) && lines.empty(), "a corner that is not a point, a negative one, a count of 1 or over 5 leaves the polygon out; a polygon of one point three times makes no side");
+
+	lines.clear();
+	Check(!TrackView_ShapeOutline(nullptr, 8, quads, 6, 1u, 4000, &lines, outline) && !TrackView_ShapeOutline(box, 8, nullptr, 6, 1u, 4000, &lines, outline) && !TrackView_ShapeOutline(box, 8, quads, 6, 1u, 4000, nullptr, outline) &&
+		!TrackView_ShapeOutline(box, 8, quads, 6, 1u, 4000, &lines, nullptr) && lines.empty(), "a null pointer for a count above 0, or no place to put the answer, is refused");
+	Check(!TrackView_ShapeOutline(box, (size_t)1 << 21, quads, 6, 1u, 4000, &lines, outline) && !TrackView_ShapeOutline(box, 8, quads, (size_t)1 << 21, 1u, 4000, &lines, outline) && lines.empty(), "a count past what a file can hold is refused");
+	Check(TrackView_ShapeOutline(nullptr, 0, nullptr, 0, 1u, 4000, &lines, outline) && lines.empty(), "a shape of nothing is right, and has no sides");
+
+	int32_t const farPoints[6] = { INT32_MIN, INT32_MAX, 0, 5, 5, 5 };
+	OutlinePolygon const twoCorners[1] = { { { 0, 1, -1, -1, -1 }, 2 } };
+	int32_t farAbs[3] = { 0, 0, 0 };
+	lines.clear();
+	Check(TrackView_ShapeOutline(farPoints, 2, twoCorners, 1, 1u, 4000, &lines, farAbs) && lines.size() == 1 && farAbs[0] == INT32_MAX && farAbs[2] == 5, "a point at the end of the range is held, never wrapped (the distance of -2^31 is held at 2^31 - 1)");
+
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "all checks ok");
 	return checksFailed ? 1 : 0;
 }

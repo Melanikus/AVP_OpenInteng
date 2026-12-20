@@ -1,4 +1,4 @@
-// The test for All stock maps' words, form, progress line and report (src/host/all_stock_maps_ui.h). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng
+// The test for All stock maps' words, form, progress line and report (openinteng/engine/core/all_stock_maps_ui.h). Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng
 // (the owner's wishlist item 5: "Give them the full options bellow our disclaimer, make our disclaimer shorter"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

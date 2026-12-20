@@ -1,4 +1,4 @@
-// host_movable_placed_hierarchy_test.cpp: movable.h's PLACED HIERARCHY adapter (src/host/movable_placed_hierarchy.cpp) on the stock levels that hold one (Invasion, Furyall,
+// host_movable_placed_hierarchy_test.cpp: movable.h's PLACED HIERARCHY adapter (openinteng/modes/object-placement/movable_placed_hierarchy.cpp) on the stock levels that hold one (Invasion, Furyall,
 // odobenus): its place and turn read by ID and by number, a new pose written through PlacedHierarchy_WritePlace and read back, its name, index, sequences and sounds kept,
 // a saved copy taken by the game's own loader with the new pose, and an ID or number no placed hierarchy has refused. Written 2026-11-18 by Melanikus (Frost) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

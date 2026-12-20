@@ -1,4 +1,4 @@
-// The test for the placement picker's ORDER BY KIND (src/host/shape_picker.h ShapePicker_KindGroup, ShapePicker_KindOrder). Written 2026-11-24 by Melanikus
+// The test for the placement picker's ORDER BY KIND (openinteng/modes/shape-chooser/shape_picker.h ShapePicker_KindGroup, ShapePicker_KindOrder). Written 2026-11-24 by Melanikus
 // (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The owner, via Bishop: "1 weapons & pickups, lights,
 // screens, furniture, props, switches, tracks, fans and rest, fragment, debirs and unkonw last"; the data and Bishop's ruling (fragments & debris one group):
 // AvP-docs tools/frost/picker-sort/PLAN.md. No file is touched: the identity table is the built-in one.

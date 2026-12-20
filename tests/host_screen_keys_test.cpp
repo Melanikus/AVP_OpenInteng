@@ -1,4 +1,4 @@
-// The test for the screen keys table (src/host/screen_keys.*): each screen's keys give the commands inteng's handlers read them as, a key that is not one of the screen gives none, the same key on another screen or
+// The test for the screen keys table (openinteng/engine/core/screen_keys.*): each screen's keys give the commands inteng's handlers read them as, a key that is not one of the screen gives none, the same key on another screen or
 // in another Waypoint mode gives its own command. Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include <stdio.h>

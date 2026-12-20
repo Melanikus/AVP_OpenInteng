@@ -1,4 +1,4 @@
-// host_waypoint_box_gizmo_test.cpp: the waypoint-box gizmo's sums (src/host/waypoint_box_gizmo.h): its handles' names, the box's points in the world at the level's scale, the hit
+// host_waypoint_box_gizmo_test.cpp: the waypoint-box gizmo's sums (openinteng/modes/waypoint/waypoint_box_gizmo.h): its handles' names, the box's points in the world at the level's scale, the hit
 // test (the centre ball, a face, an arrow), the lines (the gizmo's own and the six face diamonds, pulled toward the camera), and the three edits: the whole box moved with its aim
 // point, a face moved (never past the other one, the room the stock game needs kept, the aim point as inteng's Edit Extents has it), the aim point moved (the user's, held inside the
 // box by the checker's own test), with the refusals. A camera at the world's middle looking along +z at a 1024 x 768 view; the expected pixels come from PickRay_Project, the game's

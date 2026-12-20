@@ -107,6 +107,29 @@ int main()
 	Check(!host::MovableLive_PoseOfVirtual(idB, &got), "kind None: nothing is dragged");
 	host::MovableLive_Clear();
 
+	// added 2026-12-17: Track Editing draws its live copy of the tracked object at the dragged section end (track_edit_screen.cpp TrackEndDragged)
+	printf("A TRACK SECTION END\n");
+	ref = host::MovableRef();
+	ref.kind = host::MovableKind::TrackSectionEnd;
+	memcpy(ref.id, idA, 8);
+	ref.number = 2;
+	host::MovableLive_Show(ref, PoseAt(122, -376, 2643));
+	Check(host::MovableLive_PoseOfTrackEnd(idA, 2, &got) && got.place[0] == 122 && got.place[2] == 2643 && got.turn[3] == 0.866f, "the tracked object's ID and the section: the drag's pose, its turn too");
+	Check(!host::MovableLive_PoseOfTrackEnd(idA, 1, &got) && !host::MovableLive_PoseOfTrackEnd(idB, 2, &got) && !host::MovableLive_PoseOfTrackEnd(nullptr, 2, &got),
+		"another section, another object, or no ID: as the track holds it");
+	Check(!host::MovableLive_PoseOfVirtual(idA, &got) && !host::MovableLive_PoseOfHierarchy(idA, 2, &got), "a track section end is no virtual object nor placed hierarchy");
+	ref.number = -1;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	Check(!host::MovableLive_PoseOfTrackEnd(idA, (size_t)-1, &got), "a ref with no section: not it");
+	ref.number = 2;
+	ref.kind = host::MovableKind::VirtualObject;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	Check(!host::MovableLive_PoseOfTrackEnd(idA, 2, &got), "a virtual object with that ID: not a track end");
+	ref.kind = host::MovableKind::TrackSectionEnd;
+	host::MovableLive_Show(ref, PoseAt(1, 1, 1));
+	host::MovableLive_Clear();
+	Check(!host::MovableLive_PoseOfTrackEnd(idA, 2, &got), "Clear: drawn as the track holds it again");
+
 	printf("THE STATE LINE\n");
 	{
 		double const at[3] = { 10.4, -20.6, 30.5 };

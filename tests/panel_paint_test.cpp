@@ -1,8 +1,8 @@
-// The test for src/host's panel paint: each panel's text made safe, cut to fit its box, and placed, with a pretend font. Written 2026-11-14
+// The test for openinteng/engine/core's panel paint: each panel's text made safe, cut to fit its box, and placed, with a pretend font. Written 2026-11-14
 // by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It draws nothing and needs no window: it checks the text the panel pass would draw, and where. The layout is the real one
-// (src/ui/panel_layout.cpp), and the safe-text rules are the game's own (avpx's online_screens.cpp). Each check's words say what it
+// (openinteng/modes/shared/widgets/panel_layout.cpp), and the safe-text rules are the game's own (avpx's online_screens.cpp). Each check's words say what it
 // proves. The program gives back a non-zero result if any check failed. tests/takeouts/panel_paint_test.json proves each check can fail.
 
 #include <limits.h>
@@ -273,6 +273,14 @@ static void TestCutBox()
 	Check(!PanelPaint_CutBox(empty, 800, 600, &cut) && !PanelPaint_CutBox(negative, 800, 600, &cut), "a box of no size, or of a size below 0, is nothing");
 	Check(!PanelPaint_CutBox(inside, 0, 600, &cut) && !PanelPaint_CutBox(inside, 800, -1, &cut), "and so is any box in a window of no size");
 	Check(!PanelPaint_CutBox(inside, 800, 600, nullptr), "and nowhere to put it is nothing");
+
+	// A PICTURE'S BOX (2026-12-18, the Fast Files window): a box that carries a game texture keeps its number through the cut; a plain box has none (-1)
+	PaintBox picture = { 10, 20, 100, 50, 0xFFFFFFFFu };
+
+	Check(picture.texture == -1 && PanelPaint_CutBox(picture, 800, 600, &cut) && cut.texture == -1, "a plain box has no texture, and none comes out of the cut");
+
+	picture.texture = 42;
+	Check(PanelPaint_CutBox(picture, 800, 600, &cut) && Is(cut, 10, 20, 100, 50) && cut.texture == 42, "a box with a texture keeps its number through the cut");
 
 	PaintBox const huge = { INT32_MAX - 5, INT32_MAX - 5, INT32_MAX, INT32_MAX, 1u };
 	PaintBox const wide = { INT32_MIN, INT32_MIN, INT32_MAX, INT32_MAX, 1u };

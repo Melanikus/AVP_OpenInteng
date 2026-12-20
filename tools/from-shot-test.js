@@ -1,4 +1,4 @@
-// from-shot-test.js: the test of the shot reader (src/host/shot_read.cpp: the editor's -shot and the harness's from-shot), through the harness's --shot-to-scenario mode, which reads a shot with
+// from-shot-test.js: the test of the shot reader (openinteng/engine/harness/shot_read.cpp: the editor's -shot and the harness's from-shot), through the harness's --shot-to-scenario mode, which reads a shot with
 // that same code. Each field the shot gives is held to its bounds (the picture is hostile, Tao 3): a picture made wrong in one way each, and one made right. Written 2026-11-18 by Melanikus
 // (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

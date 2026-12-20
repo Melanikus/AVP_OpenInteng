@@ -1,4 +1,4 @@
-// host_autoplot_repair_test.cpp: THE REPAIR of a planned alien list (src/host/autoplot_repair.h AutoPlot_Repair) on made lists, one for each of Genshd1's three refusal
+// host_autoplot_repair_test.cpp: THE REPAIR of a planned alien list (openinteng/modes/waypoint/autoplot_repair.h AutoPlot_Repair) on made lists, one for each of Genshd1's three refusal
 // kinds (69c0f1a0's whole run: 24 overlapping centres in 3 shapes, 14 islands), each checked by Frost's own checker (Waypoints_Check) after the pass; then what it must never
 // do (take out or trim away an exit, touch a clean list) and the hostile lists. Written 2026-11-20 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".

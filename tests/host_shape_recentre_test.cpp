@@ -1,4 +1,4 @@
-// The test for ShapeEdit_Recentre (src/host/shape_edit.cpp, Recentre Shape, "Move centre to top"): on a REAL level (the first program argument),
+// The test for ShapeEdit_Recentre (openinteng/engine/level/shape_edit.cpp, Recentre Shape, "Move centre to top"): on a REAL level (the first program argument),
 // it recentres one shape through the edit store, saves a COPY (never the opened file), loads the copy with the game's own loader, and checks the
 // numbers. Written 2026-11-15 by Melanikus (Apone) for AVP_OpenInteng (P11, Vasquez's slice 7, which had no test). AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".

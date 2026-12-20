@@ -5,7 +5,7 @@
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
 //   - exactly ONE top chunk is AVPXDATA, and it is the LAST (Frost's rule: design-frost-ghost-chunk.md section 2);
 //   - AVPXDATA holds that many AVPXWATR records and that many AVPXFALL records (no other kind), every size honest and a multiple of 4;
-//   - each AVPXFALL is version 1 of 192 bytes (agreed with Frost, 11-29; src/host/avpx_waterfall.h), its picture field as AVPXWATR's (1 to 127 printable letters, a
+//   - each AVPXFALL is version 1 of 192 bytes (agreed with Frost, 11-29; openinteng/modes/object-placement/avpx_waterfall.h), its picture field as AVPXWATR's (1 to 127 printable letters, a
 //     NUL and zeros with stock 0; all zeros with stock 1 to 5);
 //   - given the 12 numbers (along, lip from, lip to, lip at, top y, bottom y, pours, scroll, alpha, spray, texture repeat, stock), the first waterfall holds exactly them;
 //   - given a name after them (stock 0: the level's own picture, picked in the window Create opens, acceptance-waterfall-pick.txt), its texture is exactly that name, as

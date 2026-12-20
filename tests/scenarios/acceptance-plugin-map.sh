@@ -13,7 +13,7 @@
 #   3. OPEN INTENG OPENS IT as a mapper does, double-clicking the file Blender wrote outside the game (start-args): the hardened loader holds the level, by its name.
 #   4. EXPORT MAP (File > Export map...) writes the tree a player pastes into their AvP folder: avp_rifs\Custom\<name>.RIF, the level's own files, README-<name>.txt.
 #      The exported level must be the plugin's level, chunk for chunk (verify_level_same, the game's loader again), and the README must hold no whole path.
-#   2b. WHAT IT IS MADE FOR, by the game's own rule (verify_level_kind: avpx 3dc/level_kind.h, at least one multiplayer start = a multiplayer map): kept beside
+#   2b. WHAT IT IS MADE FOR, by the game's own rule (verify_level_kind: avpx avpx/game/levels/level_kind.h, at least one multiplayer start = a multiplayer map): kept beside
 #      the tree as <name>.kind, so the game's half plays a single-player map and says plainly that a multiplayer one isn't played (the single-player page
 #      leaves it out by design, custom_maps.cpp, and logs nothing about it).
 #   5. THE TREE IS KEPT for the game's half (AvP-docs/tools/dietrich/plugin-map/play-plugin-map.sh: the game loads it from avp_rifs\Custom as a custom map, on lane G,
@@ -109,7 +109,7 @@ while IFS= read -r map; do
 	case "$name" in " "*|*" ") bad "its name \"$name\" starts or ends with a space, which the game's custom maps don't take"; continue ;; esac
 	if [[ "${name^^}" =~ $DEVICE_NAME ]]; then bad "its name \"$name\" is one Windows keeps for a device"; continue; fi
 	# ( ) in the name goes on to the open like any other letter: the game takes it and loads it (measured 11-28: base(night) reached its level), and since
-	# 11-29 Open Inteng opens it too (src/host/level_own_name.h: the game's custom-map rule for the level's own name; the owner, 11-28: "Let Open Inteng open
+	# 11-29 Open Inteng opens it too (openinteng/engine/level/level_own_name.h: the game's custom-map rule for the level's own name; the owner, 11-28: "Let Open Inteng open
 	# ( )"). Until then this step refused it here, in words, because the open held the name to level_file_name.h:50-53 (920401a2)
 	if [ ! -f "$map" ] || [ -L "$map" ]; then bad "not a regular file: $map"; continue; fi
 	bytes=$(stat -c %s "$map")

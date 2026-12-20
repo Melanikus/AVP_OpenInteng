@@ -1,0 +1,396 @@
+# Object Placement's tour: every working row of the screen, each shown lit and then its result, on Stranded's minigun (minigun0) and bunky0.
+# Written 2026-12-20 for AVP_OpenInteng. Trial 5: the Create rows each name what they make and show it picked; the number windows (Rescale, Group Number, Shown location)
+# are typed and answered; the track rows run on bunky0. The tasks are the 18 of the project's Object Placement task list; the water surface and the waterfall (task 10)
+# are in object-placement-water.tour, on another level. Some steps have no expect words yet (RAN, not proven); the status words each step ends on come from the record runs.
+# Each part is its own run of the editor: it starts from the level again and looks at its subject from the BASE VIEW (135 round, 45 up: tour-format.md; his pick, 2026-12-20),
+# and picks it with a left click in the middle of the view. While it stays picked, no second click is made there:
+# the middle of the view is then its gizmo's centre ball, and a press on that puts the minigun down on the surface under the pointer.
+
+screen   Object Placement
+level    Stranded.rif
+subject  minigun0
+wiki     Object Placement
+
+part     Find an object, and see the level better while placing (tasks 1 and 16)
+step     The minigun, seen from 45 degrees up and 45 round
+do       orbit:minigun0:45:360
+picture
+step     A left click picks it
+do       click:640:360
+picture
+step     Object > Find
+do       menu:Object>Find
+settle   10
+step     The Find window closed again
+do       escape
+settle   5
+step     Show Polygon Counts on
+do       menu:Misc>Show_Polygon_Counts
+expect   status has Show Polygon Counts: on
+step     Show Polygon Counts off
+do       menu:Misc>Show_Polygon_Counts
+expect   status has Show Polygon Counts: off
+step     Lighting
+do       menu:Misc>Lighting
+settle   10
+expect   status has Gouraud: on
+step     Lighting again, back as it was
+do       menu:Misc>Lighting
+settle   10
+expect   status has Gouraud: off, textures at 100%, unshaded
+step     Toggle Split Screen on
+do       menu:Misc>Toggle_Split_Screen
+settle   10
+expect   status has Toggle Split Screen: on
+step     Toggle Split Screen off
+do       menu:Misc>Toggle_Split_Screen
+settle   10
+expect   status has Toggle Split Screen: off
+step     Keys: the placement keys, on a page of their own
+do       menu:Misc>Keys
+settle   10
+step     A key closes the keys page
+do       escape
+settle   5
+
+part     Move it and turn it with the mouse: the gizmo (task 3)
+step     The minigun, seen from 45 degrees up and 45 round
+do       orbit:minigun0:45:360
+step     A left click picks it, and its gizmo shows
+do       click:640:360
+picture
+step     Lifted 30 cm by its up arrow, slid 30 cm along x, turned 30 degrees about y and about x, both turns back, both moves back
+do       gizmo:move:y:-300*15,wait:5,gizmo:move:x:300*15,wait:5,gizmo:turn:y:30*20,wait:5,gizmo:turn:x:30*20,wait:10,gizmo:turn:x:-30*20,wait:5,gizmo:turn:y:-30*20,wait:5,gizmo:move:x:-300*15,wait:5,gizmo:move:y:300*15,wait:10
+film     2
+
+part     Put it exactly (task 4)
+step     The minigun, seen from 45 degrees up and 45 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Object > Move relative (to its module)
+do       menu:Object>Move_relative
+settle   10
+step     The window closed again
+do       escape
+settle   5
+step     Misc > Move rel. to poly, then a click on the floor beside it: it asks how far from that floor
+do       menu:Misc>Move_rel._to_poly,wait:5,click:900:420
+settle   10
+expect   window distance to move from the poly in metres :
+step     2 metres typed, and Return: the VIEW goes 2 m above that floor, looking at it (the object moves only while it is flying, as in inteng)
+do       backspace*12,type:2,enter
+settle   10
+picture
+step     Back to the minigun, seen from 45 degrees up and 135 round, 4 m back so the whole move stays in the frame, and picked
+do       orbit:minigun0:45:360:4000,click:640:360
+step     Misc > Snap To Vertex: the minigun follows the pointer from corner to corner of the floor, and a click puts it down there
+do       menu:Misc>Snap_To_Vertex,wait:5,point:640:360:700:380*40,wait:10,click:700:380
+settle   10
+film     2
+step     Lifted 1 m, then Misc > Toggle Gravity: it falls and lands
+do       gizmo:move:y:-1000*15,wait:5,menu:Misc>Toggle_Gravity,wait:60
+settle   10
+film     2
+step     Toggle Gravity off again
+do       menu:Misc>Toggle_Gravity
+expect   status has Toggle Gravity: off
+
+part     Change its size: a number typed (task 5)
+subject  bunky0
+step     The bunk, seen from 45 degrees up and 135 round
+do       orbit:bunky0:45:360:4000
+step     A left click picks it
+do       click:640:360
+picture
+step     Object > Rescale: it asks the scale to give it
+do       menu:Object>Rescale
+settle   10
+step     2 typed
+do       backspace*8,type:2
+picture
+step     Return: the shape is twice the size
+do       enter
+settle   10
+expect   status has every point of the shape is 2.000000 times what it was
+picture
+step     Object > Rescale again: it asks the NEW scale of the shape (the shape has scale 2 now)
+do       menu:Object>Rescale
+settle   10
+step     1 typed: its original scale
+do       backspace*8,type:1
+picture
+step     Return: the shape is back to its size (half of what it is now)
+do       enter
+settle   10
+expect   status has Rescaled: every point of the shape is 0.500000 times what it was
+picture
+
+part     Change its shape and its settings, then take it out (tasks 6 and 7)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Object > Replace shape: the shape chooser
+do       menu:Object>Replace_shape
+settle   15
+step     The chooser closed again
+do       escape
+settle   5
+step     Leaving the chooser let go of the minigun: a left click picks it again
+do       click:640:360
+step     Object > Edit: its settings
+do       menu:Object>Edit
+settle   10
+step     The window closed again
+do       escape
+settle   5
+step     Object > Delete: the minigun is gone
+do       menu:Object>Delete
+settle   10
+
+part     Place a copy of the minigun: named, made, picked and seen (tasks 2 and 8)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Create > With shape > Selected: a copy of the minigun, and a window for its name
+do       menu:Create>With_shape>Selected
+settle   10
+step     It is named tourcopy
+do       type:tourcopy
+picture
+step     Return places it at the view, picked
+do       enter
+settle   10
+expect   status has Object tourcopy made at the view
+picture
+step     The copy, seen from 45 degrees up and 135 round
+do       orbit:tourcopy:45:360:1500
+picture
+part     Place a generator (tasks 8 and 11)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Create > AVP generator: a window for its name
+do       menu:Create>AVP_generator
+settle   10
+step     It is named gen1
+do       type:gen1
+picture
+step     Return makes it at the view, picked
+do       enter
+settle   10
+expect   status has AVP generator (gen1) made at the view
+picture
+step     The generator, seen from 45 degrees up and 135 round
+do       orbit:gen1:45:360
+picture
+part     Place a bad guy (tasks 8 and 11)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Create > AVP Bad Guy: a window for its name
+do       menu:Create>AVP_Bad_Guy
+settle   10
+step     It is named bad1
+do       type:bad1
+picture
+step     Return makes it at the view, picked
+do       enter
+settle   10
+expect   status has AVP Bad Guy (bad1) made at the view
+picture
+step     The bad guy, seen from 45 degrees up and 135 round
+do       orbit:bad1:45:360
+picture
+part     Place a particle generator (tasks 8 and 11)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Create > Particle Generator: a window for its name
+do       menu:Create>Particle_Generator
+settle   10
+step     It is named part1
+do       type:part1
+picture
+step     Return makes it at the view, picked
+do       enter
+settle   10
+expect   status has Particle generator (part1) made at the view
+picture
+step     The particle generator, seen from 45 degrees up and 135 round
+do       orbit:part1:45:360
+picture
+part     Place a sound (tasks 8 and 11)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Create > Sound: a window for its name
+do       menu:Create>Sound
+settle   10
+step     It is named snd1
+do       type:snd1
+picture
+step     Return makes it at the view, picked
+do       enter
+settle   10
+expect   status has Sound (snd1) made at the view
+picture
+step     The sound, seen from 45 degrees up and 135 round
+do       orbit:snd1:45:360
+picture
+
+part     Place the player's start and the game's own pieces (tasks 2 and 11)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     Create > Player starting position: made at the view
+do       menu:Create>Player_starting_position
+settle   10
+expect   status has Player starting position made at the view
+step     The start, seen from 45 degrees up and 135 round, 3.5 m back so the whole marker shows
+do       orbit:start_1:45:360:3500
+picture
+step     A left click picks the minigun, then Create > With shape > Choose: the shape chooser
+do       orbit:minigun0:45:360,click:640:360,menu:Create>With_shape>Choose
+settle   15
+step     The chooser closed again
+do       escape
+settle   5
+step     The right-click pop-up's Create Weapon
+do       click:640:360,rclick:640:360,wait:5,popuplit:Create_Weapon
+settle   5
+step     The pop-up closed again
+do       escape,escape
+settle   5
+step     Create > Predator Pick-up (AvPx)...
+do       menu:Create>Predator_Pick-up_(AvPx)...
+settle   10
+step     Its window closed again
+do       escape
+settle   5
+
+part     Alternative places, a sound file and the group number (tasks 9 and 12)
+step     The minigun, seen from 45 degrees up and 135 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     Create > Load sound... (only shown lit: it opens the system's own Open window)
+do       menulit:Create>Load_sound...,shot,escape,escape
+covers   Create>Load sound...
+say      Create > Load sound... opens the system's own Open window, where you pick a WAV file; the sound is placed where you are looking.
+step     Alt Locations > Add new
+do       menu:Alt_Locations>Add_new
+settle   10
+expect   status has Location added
+step     Alt Locations > Next
+do       menu:Alt_Locations>Next
+settle   10
+step     Alt Locations > Prev
+do       menu:Alt_Locations>Prev
+settle   10
+step     Alt Locations > Assign Group Number: a window asks for the number
+do       menu:Alt_Locations>Assign_Group_Number
+settle   10
+step     3 typed
+do       backspace*8,type:3
+picture
+step     Return: the group number is 3
+do       enter
+settle   10
+expect   status has the group number is 3
+picture
+step     Alt Locations > Change shown location (all objects): a window asks for the location
+do       menu:Alt_Locations>Change_shown_location_(all_objects)
+settle   10
+step     2 typed
+do       backspace*8,type:2
+picture
+step     Return: the objects show their location 2
+do       enter
+settle   10
+expect   status has show their location 2
+picture
+step     Alt Locations > Delete Current
+do       menu:Alt_Locations>Delete_Current
+settle   10
+
+part     Make it move on a track: bunky0 (task 13)
+subject  bunky0
+step     The bunk, seen from 45 degrees up and 135 round, 4 m back
+do       orbit:bunky0:45:360:4000
+step     A left click picks it
+do       click:640:360
+picture
+step     Object > Edit Track: Track Editing opens on bunky0's track
+do       menu:Object>Edit_Track
+settle   15
+expect   status has Edit Track: section 1 of 5
+picture
+step     Mode > Stop Track Edit: back to placing
+do       menu:Mode>Stop_Track_Edit
+settle   10
+step     Object > Copy Track: bunky0's track is copied
+do       menu:Object>Copy_Track
+settle   10
+expect   status has Track copied
+step     Its message closed again
+do       enter
+settle   5
+step     The minigun picked
+do       orbit:minigun0:45:360,click:640:360
+step     Object > Paste Track Relative: the minigun gets bunky0's track
+do       menu:Object>Paste_Track_Relative
+settle   10
+expect   status has Track pasted
+picture
+step     Its message closed again
+do       enter
+settle   5
+part     Follow another object, break it into pieces, and the sky (tasks 14, 15 and 17)
+step     The minigun, seen from 45 degrees up and 45 round
+do       orbit:minigun0:45:360
+step     A left click picks it
+do       click:640:360
+step     The right-click pop-up's Set Parent (AvPx)...: the track objects it can follow
+do       rclick:640:360,wait:5,popup:Set_Parent_(AvPx)...
+settle   15
+step     The list closed again
+do       escape
+settle   5
+step     Water Options (AvPx) > Water Options...
+do       menu:Water_Options_(AvPx)>Water_Options...
+settle   10
+step     Its window closed again
+do       escape
+settle   5
+step     AvPx Sky Map > Play the sky...
+do       menu:AvPx_Sky_Map>Play_the_sky...
+settle   15
+step     Its window closed again
+do       escape
+settle   5
+step     The right-click pop-up's Shape Mode
+do       rclick:640:360,wait:5,popup:Shape_Mode
+settle   15
+
+part     Keep the work, or go elsewhere (task 18)
+step     The minigun, seen from 45 degrees up and 45 round
+do       orbit:minigun0:45:360
+step     Mode > Save: a copy of the level, beside the run
+do       menu:Mode>Save
+settle   15
+step     Mode > Acoustic Mode
+do       menu:Mode>Acoustic_Mode
+settle   15
+
+part     Leave the screen (task 18)
+step     The minigun, seen from 45 degrees up and 45 round
+do       orbit:minigun0:45:360
+step     Mode > Exit: back to the editor's first screen
+do       menu:Mode>Exit
+settle   15

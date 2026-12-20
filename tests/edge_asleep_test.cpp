@@ -32,7 +32,7 @@
 #include "nobody_watching.h"
 #include "ConfigFile.h"
 
-// Declared in no header: weapons.cpp declares it with "extern" itself (avpx/3dc/avp/weapons.cpp:2273). The linker checks this matches.
+// Declared in no header: weapons.cpp declares it with "extern" itself (avpx/avpx/game/weapons/weapons.cpp:2273). The linker checks this matches.
 bool Hudson_SiegeTurnsAwayHit(struct strategyblock const *player, struct DAMAGE_PROFILE const *damage, int multiple);
 
 static int checksFailed = 0;
@@ -52,7 +52,7 @@ static bool Same(const char *text, const char *wanted)
 	return text && strcmp(text, wanted) == 0;
 }
 
-// Hudson's data starts where the game starts it (avpx/3dc/avp/hudson.cpp:255-261), and those first values are what "asleep" rests on
+// Hudson's data starts where the game starts it (avpx/avpx/testing/hudson/hudson.cpp:255-261), and those first values are what "asleep" rests on
 static void TestHudsonsData()
 {
 	Check(!HudsonRunIsOn, "HudsonRunIsOn starts false (hudson.cpp:255)");

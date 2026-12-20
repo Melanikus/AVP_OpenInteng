@@ -1,4 +1,4 @@
-// The test for src/host's editor bar (editor_bar.h): every screen's bar is made and loads into the menu bar, inteng's items show their
+// The test for openinteng/engine/core's editor bar (editor_bar.h): every screen's bar is made and loads into the menu bar, inteng's items show their
 // words alone (no tag after a name, as inteng draws them), the editor's own menu and the hub's Screens menu are where they should be, every pick does what it says, the widest bar is
 // measured, and titles past the toolbar's edge are named. Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".
@@ -170,8 +170,8 @@ static void TestTheHub()
 {
 	puts("The hub's bar:");
 
-	Check(EditorBar_Make(host::kIntengHub, &room) && room.menuCount == 6, "the hub has inteng's 6 menus and nothing of ours (no View (ours), no Screens (ours))");
-	Check(room.menuCount == 6 && Is(room.menus[0].title, "File") && Is(room.menus[5].title, "Options"), "File first, Options last");
+	Check(EditorBar_Make(host::kIntengHub, &room) && room.menuCount == 7, "the hub has inteng's 6 menus and one of ours, Fast Files (2026-12-18), and nothing else (no View (ours), no Screens (ours))");
+	Check(room.menuCount == 7 && Is(room.menus[0].title, "File") && Is(room.menus[5].title, "Options") && Is(room.menus[6].title, "Fast Files"), "File first, inteng's Options last of its own, and Fast Files after them");
 	Check(ItemFor(kActionBackToHub) == nullptr && ItemFor(2) == nullptr && ItemFor(301) == nullptr,
 		"the hub has no way back to itself, and the editor's old Quit and Help, Keys are left off: inteng's own do them");
 

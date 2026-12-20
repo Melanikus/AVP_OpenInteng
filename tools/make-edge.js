@@ -4,17 +4,17 @@
 // WHY: the editor compiles most of the game (option A), but not the game's start, its network game, its network layer, its online pages
 // or Hudson, the game's test player. The rest of the game still calls into those, so the linker names each such function and each such
 // piece of data as missing. The edge is what the editor puts in their place, and this script writes all of it but one hand-written file:
-//   - each network function: a stand-in that STOPS THE EDITOR, loudly, if it's ever reached (EdgeStop, src/host/edge_stop.cpp). The
+//   - each network function: a stand-in that STOPS THE EDITOR, loudly, if it's ever reached (EdgeStop, openinteng/engine/edge/edge_stop.cpp). The
 //     editor never plays online, so none of them is ever a silent no-op (step 5);
 //   - each piece of data: the game's own definition, copied word for word with its first value (step 6);
 //   - each Hudson hook: "Hudson asleep", the answer its real definition gives with Hudson off, as he always is in the editor (step 7);
-//   - the film decoders' and the music libraries' calls: by hand, in src/host/edge_media.cpp, which step 8 checks name for name.
+//   - the film decoders' and the music libraries' calls: by hand, in openinteng/engine/edge/edge_media.cpp, which step 8 checks name for name.
 //
 // HOW, so a stranger can redo it at every pin move:
-//   1. Build win32/VS2026/AVP_OpenInteng.vcxproj with /p:NoEdge=true, which leaves the whole edge out, and keep the build's log inside
-//      the tree: win32/VS2026/Win32/ is build output, never committed.
-//   2. From the tree's root: node tools/make-edge.js <that log> avpx src/host/edge. All three must be inside the tree (tree-path.js).
-//   3. git diff src/host/edge, review every change, and build again without NoEdge: it must link.
+//   1. Build projects/windows/AVP_OpenInteng.vcxproj with /p:NoEdge=true, which leaves the whole edge out, and keep the build's log inside
+//      the tree: projects/windows/Win32/ is build output, never committed.
+//   2. From the tree's root: node tools/make-edge.js <that log> avpx openinteng/engine/edge/generated. All three must be inside the tree (tree-path.js).
+//   3. git diff openinteng/engine/edge/generated, review every change, and build again without NoEdge: it must link.
 //
 // What it reads:
 //   - the linker's "unresolved external symbol" lines, which give each name's exact signature as text;
@@ -31,7 +31,7 @@ const { insideTree } = require('./tree-path.js');
 
 const [logGiven, avpxGiven, outGiven] = process.argv.slice(2);
 if (!logGiven || !avpxGiven || !outGiven) {
-	console.error('usage: node tools/make-edge.js <link log of a NoEdge build> <avpx folder> <src/host/edge folder>, from the tree\'s root');
+	console.error('usage: node tools/make-edge.js <link log of a NoEdge build> <avpx folder> <openinteng/engine/edge/generated folder>, from the tree\'s root');
 	process.exit(2);
 }
 
@@ -42,11 +42,11 @@ const outPath = insideTree(outGiven, 'The edge folder');
 
 // The game's network files: the ones the editor doesn't compile, whose functions get loud stand-ins.
 const networkFiles = [
-	'3dc/avp/win95/pldnet.cpp', '3dc/networking.cpp', '3dc/net_close.cpp', '3dc/relay_list.cpp', '3dc/relay_list_text.cpp',
-	'3dc/relay_auto.cpp', '3dc/net_host.cpp', '3dc/net_crypto_cng.cpp', '3dc/servers_yes_store.cpp', '3dc/net_handshake_a.cpp',
-	'3dc/servers_cfg.cpp', '3dc/servers_cfg_file.cpp', '3dc/servers_trust.cpp', '3dc/net_server_key.cpp', '3dc/net_pq_native.cpp',
-	'3dc/pq_key_exchange.cpp', '3dc/pq_signature_check.cpp', '3dc/avp/win95/frontend/online_screens_page.cpp',
-	'3dc/avp/win95/frontend/online_page.cpp', '3dc/avp/win95/frontend/server_yes_page.cpp', '3dc/avp/win95/winmain.cpp'];
+	'avpx/engine/network/pldnet.cpp', 'avpx/engine/network/networking.cpp', 'avpx/engine/network/net_close.cpp', 'avpx/engine/network/relay_list.cpp', 'avpx/engine/network/relay_list_text.cpp',
+	'avpx/engine/network/relay_auto.cpp', 'avpx/engine/network/net_host.cpp', 'avpx/platform/windows/net_crypto_cng.cpp', 'avpx/engine/network/servers_yes_store.cpp', 'avpx/engine/network/net_handshake_a.cpp',
+	'avpx/engine/network/servers_cfg.cpp', 'avpx/engine/network/servers_cfg_file.cpp', 'avpx/engine/network/servers_trust.cpp', 'avpx/platform/windows/net_server_key.cpp', 'avpx/engine/network/net_pq_native.cpp',
+	'avpx/engine/network/pq_key_exchange.cpp', 'avpx/engine/network/pq_signature_check.cpp', 'avpx/game/menus/online_screens_page.cpp',
+	'avpx/game/menus/online_page.cpp', 'avpx/game/menus/server_yes_page.cpp', 'avpx/game/main/winmain.cpp'];
 
 // 1. The missing names, from the log. A C++ name's line gives its signature in quotes, then its decorated name in brackets.
 const missing = new Map();
@@ -99,7 +99,7 @@ functions.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 // A log from a build that already has the stand-ins names none of the network functions, and would leave old files in place as if they
 // were current. That's always the wrong log, so it's refused.
 if (functions.length === 0) {
-	console.error('make-edge.js: this log names no network function. It must come from a build WITHOUT src/host/edge (step 1 above)');
+	console.error('make-edge.js: this log names no network function. It must come from a build WITHOUT openinteng/engine/edge/generated (step 1 above)');
 	process.exit(1);
 }
 
@@ -112,7 +112,7 @@ const walk = dir => {
 		else if (/\.(h|hpp)$/i.test(entry.name)) headers.push(full);
 	}
 };
-walk(path.join(avpxDir, '3dc'));
+walk(path.join(avpxDir, 'avpx'));
 const headerText = headers.map(h => [h, fs.readFileSync(h, 'latin1')]);
 const declaredIn = new Set();
 const undeclared = [];
@@ -210,8 +210,8 @@ if (written !== functions.length) {
 //    names it (not "extern") up to its closing ";" outside any braces. Hudson's data comes from Hudson's own files the same way: its first
 //    values are what "Hudson asleep" means. One file per source file, with that file's own includes (net_version_check.h left out, as
 //    above).
-const dataFiles = networkFiles.concat(fs.readdirSync(path.join(avpxDir, '3dc/avp'))
-	.filter(f => /^hudson.*\.cpp$/.test(f)).map(f => '3dc/avp/' + f));
+const dataFiles = networkFiles.concat(fs.readdirSync(path.join(avpxDir, 'avpx/testing/hudson'))
+	.filter(f => /^hudson.*\.cpp$/.test(f)).map(f => 'avpx/testing/hudson/' + f));
 const dataNames = [];
 for (const [decorated, signature] of missing) {
 	if (!/^\?[A-Za-z_][A-Za-z0-9_]*@@[23]/.test(decorated)) continue;
@@ -303,15 +303,15 @@ function closingBrace(blanked, open) {
 //    a false HudsonRunIsOn makes the whole condition true, whatever follows. Each answer keeps the real definition's own first lines,
 //    under that file's own includes, with the real line it came from copied above it for the reader. tests/edge_asleep_test.cpp checks
 //    every answer against the real function by hand, apart from this script.
-const hudsonFiles = fs.readdirSync(path.join(avpxDir, '3dc/avp')).filter(f => /^hudson.*\.cpp$/.test(f)).map(f => '3dc/avp/' + f);
+const hudsonFiles = fs.readdirSync(path.join(avpxDir, 'avpx/testing/hudson')).filter(f => /^hudson.*\.cpp$/.test(f)).map(f => 'avpx/testing/hudson/' + f);
 const hudsonSource = new Map(hudsonFiles.map(rel => [rel, fs.readFileSync(path.join(avpxDir, rel), 'latin1').split(/\r?\n/)]));
 
 // THE OFF-FLAGS (Frost 2026-11-21, for AvPx's SAY marks, whose watch-only hooks start "if ((!HudsonRunIsOn && !SayMarksAreOn) || ...)").
 // An off-flag is a switch that is false in the editor, always. HudsonRunIsOn is one: the editor's is the game's own first value, false
 // (step 6). A second switch is one only when nothing the editor compiles could ever see it, let alone set it:
 //   - one of Hudson's files defines it as  bool NAME = false;  alone on its line, at the start of the line;
-//   - and no other file names it at all: no file of the game's 3dc folder but Hudson's own (3dc/avp/hudson*.cpp and .h), and no file of
-//     the editor's own code (the folder above the edge's parent, src/, apart from the edge itself, which this script writes).
+//   - and no other file names it at all: no file of the game's avpx folder but Hudson's own (avpx/testing/hudson/hudson*.cpp and .h), and no file of
+//     the editor's own code (the folder two above the edge's parent, openinteng/, apart from the edge itself, which this script writes).
 // The editor compiles none of Hudson's files, so such a switch stays at its first value, false, and the editor never even holds it: a
 // hook's asleep answer is what the real hook does with it false. A "//" comment doesn't count as naming it. A "/* */" one does, which
 // only ever refuses more. SayMarksAreOn is one (hudson_saymarks.cpp, set only by HudsonSayMarks_ReadCommandLine in that same file).
@@ -326,7 +326,7 @@ const offFlagNamedElsewhere = new Map(); // a Hudson switch that starts false bu
 		}
 	}
 	if (startsFalse.size) {
-		const isHudsons = full => /^3dc\/avp\/hudson[^/]*\.(cpp|h)$/.test(path.relative(avpxDir, full).split(path.sep).join('/'));
+		const isHudsons = full => /^avpx\/testing\/hudson\/hudson[^/]*\.(cpp|h)$/.test(path.relative(avpxDir, full).split(path.sep).join('/'));
 		const sources = [];
 		const visit = (dir, leaveOut) => {
 			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -336,9 +336,9 @@ const offFlagNamedElsewhere = new Map(); // a Hudson switch that starts false bu
 				else if (/\.(c|cpp|h|hpp)$/i.test(entry.name) && !isHudsons(full)) sources.push(full);
 			}
 		};
-		// the game's 3dc folder, then the editor's code without the edge (and without avpx, so the game isn't read twice)
-		visit(path.join(avpxDir, '3dc'), []);
-		visit(path.resolve(outPath, '..', '..'), [path.resolve(avpxDir), path.resolve(outPath)]);
+		// the game's avpx folder, then the editor's code without the edge (and without avpx, so the game isn't read twice)
+		visit(path.join(avpxDir, 'avpx'), []);
+		visit(path.resolve(outPath, '..', '..', '..'), [path.resolve(avpxDir), path.resolve(outPath)]);
 		const named = new RegExp('\\b(' + [...startsFalse].join('|') + ')\\b', 'g');
 		for (const file of sources) {
 			const lines = fs.readFileSync(file, 'latin1').split(/\r?\n/);
@@ -493,8 +493,8 @@ for (const [rel, items] of asleepBySource) {
 }
 
 // 8. The whole list, each name answered exactly once. Every missing name is now a network stand-in (step 5), the game's data (step 6),
-//    or a Hudson hook asleep (step 7). The rest must be answered by hand: in src/host/edge_media.cpp, the Bink decoder's (films, and
-//    since AvPx #348 the level music) and pthreads' calls, because each one's answer needs a person to read the real library; in src/host/edge_own.cpp, the few functions
+//    or a Hudson hook asleep (step 7). The rest must be answered by hand: in openinteng/engine/edge/edge_media.cpp, the Bink decoder's (films, and
+//    since AvPx #348 the level music) and pthreads' calls, because each one's answer needs a person to read the real library; in openinteng/engine/edge/edge_own.cpp, the few functions
 //    the game keeps in its network files but calls in a game played alone. Each file says why for each name. Together they must define
 //    exactly the names left: one missing fails this, and so does one there that the game no longer calls, so the edge can't keep a
 //    stand-in nothing needs. The C names (pthreads') come in the log without quotes, as the

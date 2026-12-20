@@ -1,4 +1,4 @@
-// The test for a user's picture read for a texture (src/host/image_import.h: the RIM import's steps 1 and 2). Written 2026-11-23 by Melanikus (Vasquez) for
+// The test for a user's picture read for a texture (openinteng/modes/texture-map/image_import.h: the RIM import's steps 1 and 2). Written 2026-11-23 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Pictures are made by the test itself, in a folder of its own in the folder it runs in: PNGs by Windows' own WIC encoder, BMPs byte by byte.
 //   (1) a 32 x 16 PNG with see-through, half and whole alpha: read back exactly, every byte of BGRA

@@ -1,4 +1,4 @@
-// The test of Export map's films (src/host/export_films.cpp; design-vasquez-export-films.md). Written 2026-11-27 by Melanikus (Vasquez) for
+// The test of Export map's films (openinteng/engine/files/export_films.cpp; design-vasquez-export-films.md). Written 2026-11-27 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_export_films_test.exe <Invasion .rif>. The level is only read. The test makes its own data folder, export_films_test_<process id>, in the

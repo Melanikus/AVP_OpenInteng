@@ -71,7 +71,7 @@ mode makes films with it): there is no DLL beside it, and none is loaded. The ed
 way. Each library's licence is in the zip's `licences` folder, and `licences/README.txt` links its whole source, at the very commit the
 release was built from (the sources are not in the zip, so each release scans fewer files on VirusTotal). To use your own
 build of either, as the LGPL allows, build the program again from this project's source with yours in its place
-(`win32/VS2026/libsmackerenc_static.vcxproj` and `libsmackerdec_static.vcxproj` build them).
+(`projects/windows/libsmackerenc_static.vcxproj` and `libsmackerdec_static.vcxproj` build them).
 
 ## Your own textures (Import texture)
 

@@ -1,4 +1,4 @@
-// host_autoplot_preview_test.cpp: THE PLOT'S PREVIEW (src/host/autoplot_preview.h; the owner 11-21: "the module being linked at the bottom right/bottom 40% of the
+// host_autoplot_preview_test.cpp: THE PLOT'S PREVIEW (openinteng/modes/waypoint/autoplot_preview.h; the owner 11-21: "the module being linked at the bottom right/bottom 40% of the
 // screen space with aspet ratio"): the inset's rectangle (the view's bottom right, 40% of each side, its aspect kept, none in a view too small), and which module it
 // shows when (the newest planned, drawn anew once a module, never twice for one; nothing after the plot ends).
 // Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

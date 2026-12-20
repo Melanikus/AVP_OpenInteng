@@ -1,4 +1,4 @@
-// The test for Add Reverse Links (host::AddReverseLinks, src/host/reverse_links.cpp; LinkTree::ReverseVisits and AddReversePath, src/host/module_links.cpp).
+// The test for Add Reverse Links (host::AddReverseLinks, openinteng/modes/module-linking/reverse_links.cpp; LinkTree::ReverseVisits and AddReversePath, openinteng/modes/module-linking/module_links.cpp).
 // Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_reverse_links_test.exe <a level .rif> <a folder it may write its copies into (made if it isn't there)>. With no arguments only the small trees

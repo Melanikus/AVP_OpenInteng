@@ -1,0 +1,62 @@
+# ACCEPTANCE (red first): issue #168, his words "Add section (2 sections) does not to seem to work properly all of the time and suffers from the problem we don't see
+# the correct previous/next image or moving" (the alpha.14 regression test, 2026-12-17). Add Section opens the END EDIT of the new section, which starts and ends at the
+# old end ("from the old end"); the gizmo there moved the end the track held while the object stayed at the end marker, and Finish End Pos Edit put the end back at
+# the marker (issue #167, acceptance-track-end-edit-gizmo). So the new section kept no length: its start and its object were drawn at one place, and Previous Section /
+# Next Section showed nothing moving. Red on his Tools' alpha.14 (sha256 863f5ba5): after the drag and after Finish, trackobjects (the object at the section's end and
+# the start marker) is as Add Section left it. On kens-co-op's switch 1 (1 section): Edit Track, Add Section, the gizmo's x arrow, Finish End Pos Edit, Previous Section
+# (section 1 as it was), Next Section (section 2 as finished).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+camera-orbit "switch 1"
+wait 400
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+state
+expect-field trackobjects end 0 -376 2643 start 0 -832 2643
+
+# ---- Add Section: section 2 of 2, in its end edit, from the old end
+item 0x518
+wait 500
+state
+expect-status Add Section: section 2 of 2
+expect-hierarchy-text Section 1/2
+picture 1
+remember-field trackobjects
+
+# ---- the x arrow, 60 px along: the new section's end moves, the object drawn with it
+drag-gizmo move x 60 0
+wait 400
+state
+expect-field-changed trackobjects
+picture 2
+
+# ---- Finish End Pos Edit: the new section ends where it was put, not where it started (compared with Add Section's, remembered above)
+item 0x517
+wait 400
+state
+expect-status Finish End Pos Edit: section 2 of 2
+expect-field-changed trackobjects
+remember-field trackobjects
+picture 3
+
+# ---- Previous Section: section 1 as it was; Next Section: section 2 as it was finished
+item 0x51a
+wait 400
+state
+expect-hierarchy-text Section 0/2
+expect-field trackobjects end 0 -376 2643 start 0 -832 2643
+picture 4
+item 0x519
+wait 400
+state
+expect-hierarchy-text Section 1/2
+expect-field-same trackobjects
+picture 5

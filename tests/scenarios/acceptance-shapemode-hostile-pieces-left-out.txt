@@ -1,0 +1,66 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode, HOSTILE LEVEL: pieces-left-out; Tao 3, input is hostile; the same fields are tried on the reader alone, under the address sanitizer, by tests/host_shape_mode_read_test.cpp).
+# THE FIRST SUBSHAPE'S HEADER, THE SECOND'S PLACE AND THE THIRD'S COUNT ARE CHUNKS THE GAME DOES NOT KNOW (SUBSHPHD, FRAGLOCN and FRAGDATA each called X...). A piece with no header cannot be read: the screen leaves it out and says so; a piece with no place is at place 0, 0, 0 (the game
+# throws it from a random spot in the shape's box) and one with no count is thrown once. The game's loader takes this level (its own chunk reading ignores a chunk it does not know), so Shape Mode's reader is the door.
+# The level is made fresh before every run by shape-mode-hostile/make-hostile-level.js (the stock Sulaco_a with ONE field of the shape of its missile3, 95 pieces, changed; it stops if the field is not there) into the run's own folder. It is entered as a mapper enters it: the picked missile, right click, the last pop-up row.
+# THE POSITIVE CONTROL: make-hostile-level.js stops when the field it is to change is not in the level, and each scene pins the numbers that field makes (the same level unspoiled reads 95 pieces, 19 places, flat=0).
+make-level node "{scenariodir}shape-mode-hostile/make-hostile-level.js" C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF {exedir}Sulaco-pieces-left-out.made.rif pieces-left-out
+start-args {exedir}Sulaco-pieces-left-out.made.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile3 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+picture 1
+expect-field-has shapemode pieces=94
+expect-status 1 of its pieces could not be read and are left out
+expect-status 1 at place 0, 0, 0
+# the pieces shown in place, their list, side by side: each answers and the screen stays whole
+click-bar Shape > Show the pieces in place
+wait 500
+state
+expect-field-has shapemode showing=pieces
+picture 2
+click-bar Shape > Pieces...
+wait 600
+state
+expect-dialog Shape Mode: the shape's own pieces
+expect-field-has dialoglabels 94 pieces
+picture 3
+click-button Close
+wait 400
+state
+expect-no-dialog
+click-bar Shape > Display overlapping shapes
+wait 500
+state
+expect-field-has shapemode spread=1
+picture 4
+click-bar Shape > Display overlapping shapes
+wait 300
+# PLAY (P), the game's own break with what the level holds, then out
+key P
+wait 60
+state
+expect-field-has shapemode play=on
+picture 5
+wait 6000
+state
+expect-field-has shapemode play=off
+expect-field-has shapemode playend=the pieces are gone
+expect-status the level is loaded again
+picture 6
+click-bar Mode > Exit
+wait 1500
+state
+expect-screen Object Placement

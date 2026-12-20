@@ -1,4 +1,4 @@
-// The test of the screenshot's context in its PNG (src/io/png_meta.cpp; GitHub #78). Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
+// The test of the screenshot's context in its PNG (openinteng/engine/files/png_meta.cpp; GitHub #78). Written 2026-11-17 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // THE CASES: a known 1x1 PNG (its CRCs checked by this test's own bitwise CRC, not the code's table) holds no context; a round trip (UTF-8 text kept byte for byte, the chunk before IEND, the

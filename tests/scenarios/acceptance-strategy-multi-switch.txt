@@ -116,4 +116,10 @@ expect-no-dialog
 # sound"), rows 0 and 1 with request 0, rows 2 and 3 with request 1, and its 4 links; every other strategy byte for byte the original's. RED on the stock file read as the copy: Rest State
 # 1, flags 0x80000000, requests 1 and 1.
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF {copy} exitmultiswitch RestState 0 Mode 1 flags 0x80000002 targets 4 target.0 downdoor02 target.1 downdoor01 target.2 S363 target.3 "delay temple sealed sound" target_request.0 0 target_request.1 0 target_request.2 1 target_request.3 1 NumLinks 4
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Temple that pass
+# changes: 10 enemies (flame1, civvie3, smguard4 and the rest), each with its death target reset to null and its request to 0 where no record answers to the target;
+# generon2 (an area switch, with dead entries taken out of its list, 96 -> 84 bytes); generoff1 (an area switch, with dead entries taken out of its list, 96 -> 84 bytes);
+# generon1 (an area switch, with dead entries taken out of its list, 96 -> 84 bytes); generoff2 (an area switch, with dead entries taken out of its list, 96 -> 84 bytes).
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/drake-proofs/verifiers/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Temple.RIF {copy} exitmultiswitch RestState 0 Mode 1 flags 0x80000002 targets 4 target.0 downdoor02 target.1 downdoor01 target.2 S363 target.3 "delay temple sealed sound" target_request.0 0 target_request.1 0 target_request.2 1 target_request.3 1 NumLinks 4 also flame1 also generon2 also generoff1 also civvie3 also generon1 also smguard4 also endpulse also generoff2 also smguard1 also captive also civvie1 also marine also civvie2 also smart1

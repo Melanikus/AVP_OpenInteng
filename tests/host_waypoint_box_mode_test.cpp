@@ -1,4 +1,4 @@
-// host_waypoint_box_mode_test.cpp: WaypointMode's two calls for the waypoint-box gizmo (src/host/waypoint_box_mode.cpp: MouseShowBox, MouseSetBox) on a stock level, Invasion: module 54
+// host_waypoint_box_mode_test.cpp: WaypointMode's two calls for the waypoint-box gizmo (openinteng/modes/waypoint/waypoint_box_mode.cpp: MouseShowBox, MouseSetBox) on a stock level, Invasion: module 54
 // picked and its AI module's alien list opened (Show Alien Waypoints, as on the screen), box 14 shown moved (in memory only: the level as it was), then its aim point written inside it
 // (the level's WAYPOINT holds it, the links as they were, the checker's report for the AI module is clean), a box the game's loader refuses (a room of 0 on x) not written (the list and
 // the level as they were, the words say why), the calls refused outside mode 1 or past the list, and the copy saved and taken by the loader. Written 2026-11-18 by Melanikus (Frost) for

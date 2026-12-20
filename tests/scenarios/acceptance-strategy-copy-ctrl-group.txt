@@ -39,5 +39,9 @@ expect-status Copy Strategy: 6 object(s) got the strategy
 expect-status got the strategy (kept in the editor's bytes until Save > Save)
 
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF {copy} screen1 Type 2 also screen2 also screen3 also screen4 also screen5 also screen6
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF {copy} screen6 Type 2 also screen1 also screen2 also screen3 also screen4 also screen5
+# OI #159: this scene's save-copy on Strategy Data now runs the screen's own Save (the repair pass first, as the bar's Save does), not only the copy. On Fall that pass
+# changes: 22 enemies (mar9, mar1, mar7 and the rest), each with its death target reset to null and its request to 0 where no record answers to the target.
+# Those holders are listed with "also" on the verify lines below, so "every other strategy is the original's" still holds for everything else
+# (host_strategy_stock_roundtrip_test's repair-changes.tsv lists them).
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF {copy} screen1 Type 2 also screen2 also screen3 also screen4 also screen5 also screen6 also mar9 also mar1 also mar7 also mar8 also mar5 also mar18 also mar17 also mar16 also mar11 also mar20 also mar19 also mar10 also mar13 also mar24 also mar3 also mar6 also mar14 also mar25 also mar2 also mar22 also mar12 also mar15
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_strategy/verify_strategy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Fall.RIF {copy} screen6 Type 2 also screen1 also screen2 also screen3 also screen4 also screen5 also mar9 also mar1 also mar7 also mar8 also mar5 also mar18 also mar17 also mar16 also mar11 also mar20 also mar19 also mar10 also mar13 also mar24 also mar3 also mar6 also mar14 also mar25 also mar2 also mar22 also mar12 also mar15

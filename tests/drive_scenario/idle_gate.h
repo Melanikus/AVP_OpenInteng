@@ -3,7 +3,7 @@
 // own code".
 //
 // WHAT IT DOES: a run is started only when nobody has touched the machine (mouse, keyboard, any input Windows counts) for the seconds asked in the
-// environment's IDLE_SECONDS (run-shards.sh sets it), as AvPx's Hudson does for itself (avpx 3dc/avp/hudson.cpp, GetLastInputInfo). Too recent a
+// environment's IDLE_SECONDS (run-shards.sh sets it), as AvPx's Hudson does for itself (avpx avpx/testing/hudson/hudson.cpp, GetLastInputInfo). Too recent a
 // touch: the editor is not started, and the harness gives back kIdleNotStarted, which run-shards takes as "try again later", as it takes run-hudson's 24.
 // A touch while the run goes makes it "touched": a FAILED check, never green. Without IDLE_SECONDS the harness runs as it always did.
 // The harness itself never makes input (it only posts messages to the editor's own windows), so its own steps never count as a touch.

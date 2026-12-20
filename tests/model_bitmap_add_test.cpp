@@ -1,4 +1,4 @@
-// The test for a new picture named in a level's BMPNAMES list (src/model/bitmap_add.h: the RIM import's step 7). Written 2026-11-23 by Melanikus (Vasquez) for
+// The test for a new picture named in a level's BMPNAMES list (openinteng/engine/model/bitmap_add.h: the RIM import's step 7). Written 2026-11-23 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Each level here is made by hand, chunk by chunk, and what comes back is compared with the level made by hand WITH the entry, byte for byte: so every size,
 // the entry's every number, its name's zeros, and every byte that mustn't move, are checked at once.

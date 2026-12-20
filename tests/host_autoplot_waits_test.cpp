@@ -1,4 +1,4 @@
-// host_autoplot_waits_test.cpp: AN EDIT WAITS FOR THE PLOT (src/host/autoplot_waits.h; the owner 11-21, "Full map + inset on top", and Bishop's spec: "Edits that
+// host_autoplot_waits_test.cpp: AN EDIT WAITS FOR THE PLOT (openinteng/modes/waypoint/autoplot_waits.h; the owner 11-21, "Full map + inset on top", and Bishop's spec: "Edits that
 // would touch the level being written wait until the plot ends, and the status line says so"). Which menu items wait while Alien auto waypoint plots: the ones
 // that change the level or leave the Waypoint screen wait, the ones that only look are done, Quit is done, and a kind the rule does not know waits.
 // Written 2026-11-21 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

@@ -1,4 +1,4 @@
-// host_autoplot_grid_test.cpp: the auto-plot's pathfinder service (src/host/autoplot_grid.h) on a level made of polygons, no game: two rooms side by side, each a
+// host_autoplot_grid_test.cpp: the auto-plot's pathfinder service (openinteng/modes/waypoint/autoplot_grid.h) on a level made of polygons, no game: two rooms side by side, each a
 // game module of its own, joined by an open doorway. The grid is AvPx's own (npc_grid), built on the test's thread; the searches are StartSearch + Work. An alien's
 // way keeps off the floor (floor is lava), a marine's stays on it; every point says its module, through map polygon -> the listing's place -> module; the stand spots
 // are a module's own, spread out; the refusals. The polygon helpers are avpx/tests/npc_grid_test.cpp's. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.

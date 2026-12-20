@@ -1,4 +1,4 @@
-// The test of Path mode's data effects (src/host/path_mode.cpp): read the paths of a level, make a path through the module graph, change its flags, delete it, and have the
+// The test of Path mode's data effects (openinteng/modes/path/path_mode.cpp): read the paths of a level, make a path through the module graph, change its flags, delete it, and have the
 // game's own loader take the saved level. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT TESTS, on the game's own levels, given on the command line. The files are only read: every edit is made in memory (OpenLevelFile::ReplaceLevel) and the one save goes to

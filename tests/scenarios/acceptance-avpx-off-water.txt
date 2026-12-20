@@ -1,0 +1,30 @@
+# ACCEPTANCE (2026-12-18): AvPx=0 DRAWS NONE OF AvPx'S WATER (openinteng/engine/level/avpx_switch.h). The private Genshd1 with ONE water surface (make-water-level.js
+# pool-genshd1, as acceptance-water-modes, which is the control: there, with no AvPx= line, Object Placement and Strategy Data draw it), 2 m above it,
+# looking down at 45 degrees: with AvPx=0 neither screen draws it (watertiles 0), and a click on it makes no dip.
+#ini AvPx=0
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-genshd1
+screen Object Placement
+level {datadir}/water-made/pool/Genshd1.rif
+start-args {datadir}/water-made/pool/Genshd1.rif
+pictures on
+state
+expect-screen Object Placement
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field watertiles tiles 0 sheets 0
+remember-field waterrippled
+click-view 0.5 0.75
+expect-field-same waterrippled
+picture 1
+click-bar Mode > Exit
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+camera -37755 -18758 110424 0
+camera-look 512 0
+wait 400
+state
+expect-field watertiles tiles 0 sheets 0
+picture 2

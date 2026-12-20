@@ -1,4 +1,4 @@
-// The test for src/host/video_import: Import Video's parts that need no Media Foundation (the owner's addition 11-18, Bishop's order). Written 2026-11-18 by Melanikus (Vasquez) for
+// The test for openinteng/modes/video/video_import: Import Video's parts that need no Media Foundation (the owner's addition 11-18, Bishop's order). Written 2026-11-18 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the user's file is hostile input, and the frames go straight into a Smacker encoder, so a slip here is either a read of something that isn't the user's video (a device, a

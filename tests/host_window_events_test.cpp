@@ -1,4 +1,4 @@
-// The test for src/host's window messages turned into the UI kit's events. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng
+// The test for openinteng/platform/windows's window messages turned into the UI kit's events. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng
 // (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It opens no window: it hands the translator the messages a window would get. Each check's words say what it proves. The program gives

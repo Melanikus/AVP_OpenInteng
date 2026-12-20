@@ -1,4 +1,4 @@
-// The test for Load > Browse... and a SHORTCUT (src/host/video_mode.cpp VideoMode_Browse; Vasquez's Video mode review, the NIT; Drake 11-22). Windows' Open dialog, asked
+// The test for Load > Browse... and a SHORTCUT (openinteng/modes/video/video_mode.cpp VideoMode_Browse; Vasquez's Video mode review, the NIT; Drake 11-22). Windows' Open dialog, asked
 // without OFN_NODEREFERENCELINKS, gives back a picked shortcut (.lnk) as its TARGET, and checks that target is there itself first: for a target on \\server\..., the dialog
 // contacts that computer before any check of ours sees the path. With the flag, the .lnk comes back as itself, and the drop's check (video_drop.h, the one list of endings)
 // refuses it as no video.
@@ -49,7 +49,7 @@ static std::string FileText(char const *path)
 
 int main()
 {
-	std::string const source = FileText("src/host/video_mode.cpp");
+	std::string const source = FileText("openinteng/modes/video/video_mode.cpp");
 	size_t const browse = source.find("void host::VideoMode_Browse(void *owner)");
 	size_t const flagsAt = browse == std::string::npos ? std::string::npos : source.find("open.Flags =", browse);
 	std::string const flags = flagsAt == std::string::npos ? std::string() : source.substr(flagsAt, source.find(';', flagsAt) - flagsAt);

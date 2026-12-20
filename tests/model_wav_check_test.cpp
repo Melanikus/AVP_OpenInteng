@@ -1,4 +1,4 @@
-// The test for the sound import's WAV check (src/model/wav_check.h) and its sound folder adder (src/model/sound_dir_add.h). Written 2026-11-27 by Melanikus
+// The test for the sound import's WAV check (openinteng/engine/model/wav_check.h) and its sound folder adder (openinteng/engine/model/sound_dir_add.h). Written 2026-11-27 by Melanikus
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Every file here is made by hand, so it needs none of
 // the game's files and GitHub's runner runs it.
 //   (1) a good WAV (PCM, 16 bits, mono, 22,050 a second) is taken, with what it holds; 8 bits stereo too; one with an even chunk between the format and the data

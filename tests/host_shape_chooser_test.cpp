@@ -1,4 +1,4 @@
-// The test for the Shape Chooser's list (host::ShapeChooser_List, ShapeChooser_ObjectIsPlaced, ShapeChooser_ShapeOfObject, src/host/shape_chooser.cpp) and for giving a placed
+// The test for the Shape Chooser's list (host::ShapeChooser_List, ShapeChooser_ObjectIsPlaced, ShapeChooser_ShapeOfObject, openinteng/modes/shape-chooser/shape_chooser.cpp) and for giving a placed
 // object a shape from it (host::ShapeReplace_ByNumber), on a REAL level (the first program argument); the level is saved as a COPY and loaded again with the game's own loader.
 // Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

@@ -1,4 +1,4 @@
-// The test for placement mode's FLIP (src/host/surface_turn.h SurfaceFlip_Turn, SurfaceFlip_DownAxis, SurfaceFlip_Words, SurfaceTurn_Then). Written 2026-11-24 by Melanikus
+// The test for placement mode's FLIP (openinteng/modes/object-placement/surface_turn.h SurfaceFlip_Turn, SurfaceFlip_DownAxis, SurfaceFlip_Words, SurfaceTurn_Then). Written 2026-11-24 by Melanikus
 // (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The owner: "I want "F" for "Flip" each press rotates 90% around an axis, after
 // 4 presses goes to next axis ... (first in up axis) then left/right/front/back and down", "So 6x "faces" of a cube times 4x angles". Every direction is read through
 // SurfaceAxis_World, the slide's own (and tested) way of turning a local axis, so the flips mean what the slide will draw.

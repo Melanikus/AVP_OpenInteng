@@ -6,12 +6,12 @@
 // exchange and signatures). This one goes further. Every library the program took any code from must be on the list below, so a
 // library nobody reviewed can't come in quietly either. Adding one is a reviewed change to this file.
 //
-// HOW: the linker's map file (/MAP, set in win32/VS2026/AVP_OpenInteng.vcxproj) lists every function and piece of data in the program,
+// HOW: the linker's map file (/MAP, set in projects/windows/AVP_OpenInteng.vcxproj) lists every function and piece of data in the program,
 // each with the object it came from, written "library:object" when that object came out of a library. This reads those library names.
 // A search for the words alone wouldn't do: the game's own names contain them ("DamageNetworkGhost" holds "enet").
 //
 // Usage, from the tree's root: node tools/check-edge-link.js <the program's .map> <the program's .exe>. Both must be inside the tree
-// (tree-path.js): win32/VS2026/Win32/Release/AVP_OpenInteng.map and .exe.
+// (tree-path.js): projects/windows/Win32/Release/AVP_OpenInteng.map and .exe.
 // It answers 0 when every library is allowed, and 1 with the reasons when not.
 
 'use strict';
@@ -47,7 +47,7 @@ const kAllowed = new Map([
 	['d3d9', 'Direct3D 9, the game\'s renderer'],
 	['d3dx9', 'Direct3D 9\'s helpers, the game\'s shaders and textures'],
 	['OpenAL32', 'sound effects (R-INT-10, R-INT-15): built from the pinned AvPx source and scanned there'],
-	['libsmackerdec_static', 'Barry\'s Smacker decoder, for the FMV preview (the owner\'s order 11-21): built from the pinned AvPx source by win32/VS2026/libsmackerdec_static.vcxproj'],
+	['libsmackerdec_static', 'Barry\'s Smacker decoder, for the FMV preview (the owner\'s order 11-21): built from the pinned AvPx source by projects/windows/libsmackerdec_static.vcxproj'],
 	// Added 2026-11-27 by Melanikus (Frost), on Bishop's order: the twelve the editor had come to take code from since this list was last
 	// changed (54918d9d, 11-21), with the video and picture imports, while nothing ran this check, so nobody saw it fail. Each was read in
 	// the map (the functions named) and found in the code that calls it.
@@ -61,8 +61,8 @@ const kAllowed = new Map([
 	['wmcodecdspuuid', 'the ID of Windows\' own sound resampler (CLSID_CResamplerMediaObject: video_import.cpp), which makes a video\'s sound the rate a message film plays at'],
 	['wintrust', 'Windows\' signature check (WinVerifyTrust and the catalog lookups: media_parsers.cpp): a video is parsed only by a decoder Microsoft signed, checked on this PC only (ba78588d)'],
 	['crypt32', 'the signer\'s name from that signature (CertGetNameStringW: media_parsers.cpp), so the decoder must be Microsoft\'s'],
-	['libsmackerenc_static', 'the Smacker encoder, for Video mode\'s message films: built from the pinned AvPx source (avpx/dependencies/libsmackerenc) by win32/VS2026/libsmackerenc_static.vcxproj'],
-	['videomake_static', 'the one library that makes a user\'s video into a message film, linked by the Video mode: our own source (media_parsers.cpp, smk_encoder.cpp, video_import.cpp, video_make.cpp) built by win32/VS2026/videomake_static.vcxproj'],
+	['libsmackerenc_static', 'the Smacker encoder, for Video mode\'s message films: built from the pinned AvPx source (avpx/dependencies/libsmackerenc) by projects/windows/libsmackerenc_static.vcxproj'],
+	['videomake_static', 'the one library that makes a user\'s video into a message film, linked by the Video mode: our own source (media_parsers.cpp, smk_encoder.cpp, video_import.cpp, video_import_plain.cpp, video_make.cpp) built by projects/windows/videomake_static.vcxproj'],
 ]);
 
 // The map and the program must come from the same link: a map left over from an older link would prove nothing about this program

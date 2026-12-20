@@ -14,12 +14,16 @@ click-bar Mode > Object Placement
 expect-screen Object Placement
 camera-orbit Pboost3 45 30 2500
 wait 600
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Picked: object B1A2A0A1BB81A700
-expect-dialog Object: Pboost3
-click-choice Set Parent (AvPx)...
+expect-field selectedname Pboost3
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow

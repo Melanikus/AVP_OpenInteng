@@ -1,4 +1,4 @@
-// The test for the pictures the texture pickers keep (src/model/picture_keep.h; a mapper's report, 2026-12-12: the picker "reloads the textures and locks
+// The test for the pictures the texture pickers keep (openinteng/engine/model/picture_keep.h; a mapper's report, 2026-12-12: the picker "reloads the textures and locks
 // everything up as I scroll up and down, instead of loading and keeping them cached"). Written 2026-12-12 for the AvP port. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //   (1) the way back: every picture kept is found again by its name, with its texture, and one never kept isn't

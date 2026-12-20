@@ -1,4 +1,4 @@
-// The test for a shape file made ready to draw small (src/host/shape_thumb.h), the placement picker's tiles. Written 2026-11-23 by Melanikus (Vasquez) for
+// The test for a shape file made ready to draw small (openinteng/renderer/shared/shape_thumb.h), the placement picker's tiles. Written 2026-11-23 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Pure: the files are made here, byte by byte.
 //   (1) A FILE OF ONE SHAPE: its points, polygons, middle and radius; a textured quad's picture found by its list entry's own INDEX, its path "<RIFFNAME>/<name>",
 //       its corners' texels; a plain triangle shaded; the triangles grouped by picture, the texels over the picture's size, both sides lit alike, a picture that

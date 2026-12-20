@@ -1,4 +1,4 @@
-// The test for an imported texture saved as a new RIM file of the mapper's own (src/host/rim_save.h: the RIM import's step 6). Written 2026-11-23 by Melanikus
+// The test for an imported texture saved as a new RIM file of the mapper's own (openinteng/engine/files/rim_save.h: the RIM import's step 6). Written 2026-11-23 by Melanikus
 // (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //   (1) the name: "Genshd1.RIF" and "Wall01" make Custom\Genshd1\Wall01.RIM; a whole path, a ".rif" in small letters and a texture named with ".rim" make
 //       Custom\My Map\brick.RIM

@@ -1,0 +1,24 @@
+# ACCEPTANCE (red first; 2026-12-18): WITH AvPx=0 A SAVE KEEPS THE LEVEL'S AvPx DATA BYTE FOR BYTE (openinteng/engine/level/avpx_switch.h; ours, added with the switch:
+# a mapper in the plain mode must not lose or change AvPx data that mode doesn't show). The level: the game's Derelict with a water surface that reaches past its box
+# (make-water-level.js pool-derelict, as acceptance-water-trim). With AvPx on, the editor trims that surface IN THE RECORD as the level opens, and a save
+# writes the trim (acceptance-water-trim); with AvPx=0 nothing trims it, and Object Placement's Mode > Save writes AVPXDATA exactly as the file held it.
+# The saved copy (a hidden run's stand-in for the opened file, edited\Derelict-edited.rif) and the made level are compared by check-avpxdata-same.js.
+# RED, NOT YET SEEN: on exe-cache/19a1b66c.exe (the base, which has no switch) the surface should be trimmed, so AVPXDATA differs.
+#ini AvPx=0
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}water-surface\make-water-level.js" pool-derelict
+level {datadir}/water-made/pool/Derelict.RIF
+start-args {datadir}/water-made/pool/Derelict.RIF
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif.bak" "{exedir}AVP_OpenInteng\edited\saved.rif" "{exedir}AVP_OpenInteng\edited\opened.rif" 2>nul & exit 0
+wait 1500
+state
+expect-screen Construction
+expect-status-not trimmed
+picture 1
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Mode > Save
+wait 1500
+state
+expect-status Derelict-edited.rif
+verify cmd /c copy /y "{exedir}AVP_OpenInteng\edited\Derelict-edited.rif" "{exedir}AVP_OpenInteng\edited\saved.rif" && copy /y "{datadir}\water-made\pool\Derelict.RIF" "{exedir}AVP_OpenInteng\edited\opened.rif" && cd /d "{exedir}AVP_OpenInteng\edited" && node "{scenariodir}avpx-switch\check-avpxdata-same.js"

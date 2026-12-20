@@ -1,4 +1,4 @@
-// The test of Save over the opened file with a backup (src/host/level_save.cpp; THE OWNER'S RULING, Melanikus 2026-11-16: "Overwrite, with backup"). Written 2026-11-16 by Melanikus
+// The test of Save over the opened file with a backup (openinteng/engine/level/level_save.cpp; THE OWNER'S RULING, Melanikus 2026-11-16: "Overwrite, with backup"). Written 2026-11-16 by Melanikus
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_level_save_test.exe <Invasion .rif>. The stock level is only copied: every file written is in a folder of the test's own, host_level_save_test_<process id> in the folder
@@ -17,6 +17,10 @@
 // rule's flags, pulse1 at Medium) while the level held, the opened file and the working bytes' copy keep every true flag; a level with nothing to change writes nothing; the
 // harness's list of placed objects. RED: host_level_save_test does not build on the base, whose level_save.h has none of these.
 
+#include <ctype.h>
+#if defined(OPEN_INTENG_LINUX)
+#include <sys/stat.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +30,9 @@
 #include <vector>
 
 #include <windows.h>
+#if !defined(OPEN_INTENG_LINUX)
 #include <winioctl.h>
+#endif
 
 #include "chunk.hpp"
 #include "chunk_object.hpp"
@@ -115,6 +121,7 @@ static bool WriteBytes(std::string const &path, std::vector<uint8_t> const &byte
 	return fclose(out) == 0 && wrote;
 }
 
+#if !defined(OPEN_INTENG_LINUX)   // a reparse point is Windows' own: on Linux (tests/linux, win_test_compat.h) case (9) is left out and a link is a symbolic link, case (10)
 // A file made a link of a made-up kind (tag 0x00001234), or made a plain file again. Any user may set such a reparse point: only a symbolic link needs the privilege
 // (host_video_folder_links_test does the same to a folder)
 static bool TagAsLink(std::string const &path, bool on)
@@ -138,6 +145,7 @@ static bool TagAsLink(std::string const &path, bool on)
 	CloseHandle(file);
 	return done != 0;
 }
+#endif
 
 // The .bak and the temporary file of a save over path are not there
 static bool NoBackupNorTemporary(std::string const &path)
@@ -209,11 +217,65 @@ static void RemoveTheFolder(std::string const &folder)
 static void RunTheCases(std::string const &stock, std::string const &folder);
 static void EveryPlacedObjectCases(std::string const &stock, std::string const &folder);
 
+// The path on the command line is only ever COPIED from, but it is still looked at before it is trusted: a name that ends .rif, that is there, that is not a folder and that is not a link
+static bool StockLevelIsUsable(char const *path, std::string *why)
+{
+	std::string const name = path ? path : "";
+	size_t const dot = name.rfind('.');
+	std::string ending = dot == std::string::npos ? "" : name.substr(dot);
+
+	for (char &letter : ending)
+	{
+		letter = (char)tolower((unsigned char)letter);
+	}
+
+	if (name.empty() || name.size() > 260 || name.find('\n') != std::string::npos || name.find('\r') != std::string::npos || ending != ".rif")
+	{
+		*why = "the level's name must end .rif, be at most 260 letters and be on one line";
+		return false;
+	}
+
+	DWORD const kind = GetFileAttributesA(name.c_str());
+
+	if (kind == INVALID_FILE_ATTRIBUTES || (kind & FILE_ATTRIBUTE_DIRECTORY) != 0)
+	{
+		*why = "the level is not there, or is a folder";
+		return false;
+	}
+
+	if ((kind & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
+	{
+		*why = "the level is a link";
+		return false;
+	}
+
+#if defined(OPEN_INTENG_LINUX)
+	// Linux's attributes call answers "normal" for a pipe or a device, so the kind is asked of the disk itself: only a plain file is a level to copy
+	struct stat plain = {};
+
+	if (lstat(name.c_str(), &plain) != 0 || !S_ISREG(plain.st_mode))
+	{
+		*why = "the level is not a plain file (a pipe, a device or another kind of file)";
+		return false;
+	}
+#endif
+
+	return true;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 2)
 	{
 		printf("  FAILED  usage: host_level_save_test <Invasion .rif>\n");
+		return 1;
+	}
+
+	std::string whyNot;
+
+	if (!StockLevelIsUsable(argv[1], &whyNot))
+	{
+		printf("  FAILED  %s: %s\n", argv[1], whyNot.c_str());
 		return 1;
 	}
 
@@ -435,6 +497,7 @@ static void RunTheCases(std::string const &stock, std::string const &folder)
 	}
 
 	// ---- (9) the file is made a link (a reparse point) after the level was opened from it
+#if !defined(OPEN_INTENG_LINUX)
 	{
 		std::string const tagged = folder + "\\Tagged.rif";
 		OpenLevelFile level;
@@ -452,6 +515,7 @@ static void RunTheCases(std::string const &stock, std::string const &folder)
 		Check(cut && result != host::LevelSaveOver::Saved && why.find("plain file") != std::string::npos, "(9) it is NOT saved over, and the words say why: " + why);
 		Check(TagAsLink(tagged, false) && Bytes(tagged) == asOpened && NoBackupNorTemporary(tagged), "(9) made plain again, it still holds the stock bytes, with no .bak and no temporary file");
 	}
+#endif
 
 	// ---- (10) the file to save over is a symbolic link to another file. Windows makes one only with the privilege (an administrator, or Developer Mode): where it can't be made, the
 	// case says so and isn't counted (GitHub's runner makes it)

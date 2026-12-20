@@ -1,0 +1,69 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: Apply; the last step of the proof: the slicer's pieces written to the level on the mapper's yes). On Sulaco_a's missile01 (19 pieces of its own) the slicer
+# cuts 6; Shape > Apply the new pieces... asks first (what it changes: every object that uses the shape, what it replaces: its 19 pieces), Cancel leaves the level as it was, Apply writes the 6 pieces
+# (the shape now has 6 of its own) and marks the level changed (it is the mapper's edit, saved with the level), and Shape > Put the applied pieces back gives the 19 back. RED on the editor before
+# this change: no Apply in the Shape menu.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+# nothing is cut yet: Apply says so
+click-bar Shape > Apply the new pieces...
+wait 400
+state
+expect-no-dialog
+expect-status nothing to apply: nothing is cut yet
+click-bar Shape > Slice the shape...
+wait 600
+type 6
+click-button Slice
+wait 1500
+click-button Close
+wait 400
+state
+expect-field-not-has shapemode sliced=0
+remember-field levelchanged
+# the question; Cancel changes nothing
+click-bar Shape > Apply the new pieces...
+wait 500
+state
+expect-dialog Shape Mode: apply the new pieces
+picture 1
+click-button Cancel
+wait 400
+state
+expect-no-dialog
+expect-status nothing applied
+expect-field-same levelchanged
+expect-field-has shapemode pieces=19
+# Apply: the shape now has the 6 pieces, replacing its 19
+click-bar Shape > Apply the new pieces...
+wait 500
+click-button Apply
+wait 3000
+state
+expect-no-dialog
+expect-field-has shapemode pieces=6
+expect-field levelchanged 1
+picture 2
+# the way back
+click-bar Shape > Put the applied pieces back
+wait 3000
+state
+expect-field-has shapemode pieces=19
+expect-status the applied pieces are put back
+picture 3

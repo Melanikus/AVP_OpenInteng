@@ -1,4 +1,4 @@
-// host_media_parsers_test: WHOSE CODE READS A VIDEO (src/host/media_parsers.h, its use in video_import.cpp). Written 2026-11-22 by Melanikus (Vasquez) for
+// host_media_parsers_test: WHOSE CODE READS A VIDEO (openinteng/platform/windows/media_parsers.h, its use in video_import.cpp). Written 2026-11-22 by Melanikus (Vasquez) for
 // AVP_OpenInteng, on Bishop 2's order (Vasquez's Video mode review (a)). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Part 1 asks media_parsers itself: the signer names, files (Windows' own, another publisher's, a changed copy, this test), the module an object's code is in,

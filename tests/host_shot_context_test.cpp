@@ -77,6 +77,15 @@ static void PathsCase()
 	Check(host::Shot_ScrubPaths("ratio 3:2, not a path; ABC:\\x") == "ratio 3:2, not a path; ABC:\\x", "a colon that starts no drive path (a ratio, a word before it) is left alone");
 	Check(host::Shot_ScrubPaths("no path here") == "no path here", "words with no path are untouched");
 
+	// LINUX'S WHOLE PATHS, from the root (screen_names.h RootPathAt): the user's name in /home/<name> goes with the rest
+	Check(host::Shot_ScrubPaths("Saved a copy: /home/bob/Documents/AVP_OpenInteng/Invasion.RIF") == "Saved a copy: <path>\\Invasion.RIF", "privacy: a Linux path keeps only the file");
+	Check(host::Shot_ScrubPaths("Sound Edit - /home/bob/data\\Sound\\env\\kens-co-op\\") == "Sound Edit - <path>\\", "privacy: a Linux folder with mixed separators is cut whole");
+	Check(host::Shot_ScrubPaths("keys A/Z, 1/2, +/- then / again, ./x and see /help") == "keys A/Z, 1/2, +/- then / again, ./x and see /help", "slashes in words and relative paths are left alone");
+	Check(host::Shot_ScrubPaths("Moved /home/bob/a.rif to /home/bob/b.rif") == "Moved <path>\\a.rif to <path>\\b.rif", "two Linux paths in a sentence: the words between them are kept");
+	Check(host::Shot_ScrubPaths("/home/bob") == "<path>\\" && host::Shot_ScrubPaths("/home/bob/") == "<path>\\", "privacy: the user's own folder alone keeps no name, with or without its slash");
+	Check(host::Shot_ScrubPaths("($HOME=/home/bob)") == "($HOME=<path>\\)", "privacy: the user's own folder in brackets: no name, the bracket kept");
+	Check(host::Shot_ScrubPaths("file:///home/bob/x.rif") == "file:<path>\\x.rif", "a file: address: its run of slashes is one");
+
 	// THE LOG'S OWN FORMS (log_files.h writes the player's folders as these): a line read back from the log keeps no folder after them. A run of 2026-12-15 put
 	// "%USERPROFILE%\source\AvP-builds-excluded\...\OpenedByEditor\View\Invasion.rif" into a shot, every folder below the profile kept
 	char const *const forms[] = { "%USERPROFILE%", "%APPDATA%", "%LOCALAPPDATA%", "%TEMP%", "%OneDrive%", "<game folder>", "<save folder>" };

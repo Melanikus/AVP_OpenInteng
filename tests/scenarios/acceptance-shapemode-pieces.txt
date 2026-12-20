@@ -1,0 +1,59 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode step 1: the pieces a shape already has). ChrLIB01 is a chair whose shape holds its own pieces (REBSHAPE > SHPFRAGS > SUBSHAPE, each with a FRAGDATA and a
+# FRAGLOCN). Shape Mode takes them with the shape: the status line says how many, the state line counts them, and Shape > Show the pieces in place draws the pieces where they sit (then back
+# to the shape), in the shape's pictures (Shape > Textures turns them off and on). Nothing in the level changes. RED on the editor before this change: no such screen.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit ChrLIB01 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object
+click-view 0.1 0.12 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 6
+wait 800
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=9
+# the chair (an outside shape) is drawn in the pictures its own file lists (3 of them), its pieces too: no face is left flat. It has 9 pieces, 6 of them different.
+expect-field-has shapemode textures=1
+expect-field-has shapemode pictures=3
+expect-field-has shapemode flat=0
+expect-field-has shapemode showing=shape
+expect-status 9 pieces; 9 places, one at each; 6 different
+picture 1
+click-bar Shape > Show the pieces in place
+wait 500
+state
+expect-field-has shapemode showing=pieces
+expect-status (shown)
+picture 2
+click-bar Shape > Show the pieces in place
+wait 500
+state
+expect-field-has shapemode showing=shape
+picture 3
+# Shape > Textures puts the flat tints back, and again
+click-bar Shape > Textures
+wait 500
+state
+expect-field-has shapemode textures=0
+expect-status textures off
+picture 4
+click-bar Shape > Textures
+wait 500
+state
+expect-field-has shapemode textures=1
+expect-status textures on
+click-bar Mode > Exit
+wait 800
+state
+expect-screen Object Placement
+expect-field shapemode off

@@ -1,4 +1,4 @@
-// The test for src/ui's menu bar. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see
+// The test for openinteng/modes/shared/widgets's menu bar. Written 2026-11-14 by Melanikus (Dietrich) for AVP_OpenInteng (F3). AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor. Each check's words say what it proves. The program gives back a non-zero result if any check failed.
@@ -401,6 +401,17 @@ static void TestCascade()
 	Check(bar.PointAt(10, 32 + 5) && bar.CascadeOf() == -1 && BoxIs(bar.CascadeBox(), 0, 0, 0, 0), "the pointer on Construction: the cascade goes");
 	bar.Handle(KeyEvent(Key::Escape));
 
+	// THE ORDER A MOUSE MAKES: the pointer comes onto the item first (which lights it and shows the cascade), then the button goes down on it. That press is the bar's too: it must never
+	// answer Nothing, which the editor reads as "the bar took nothing" and passes to the 3D view behind the drop-down as a pick of the module drawn there. Found 2026-12-20 (Module Linking's
+	// AutoLink > Delete Links > Module also picked the module under the menu).
+	bar.Press(5, 10);
+	bar.PointAt(10, 32 + 25);
+	Check(bar.LitItem() == 1 && bar.CascadeOf() == 1, "the pointer on Strategy Data lights it and shows its cascade before the button goes down");
+	Check(bar.Press(10, 32 + 25) != MenuAnswer::Nothing && bar.IsOpen() && bar.CascadeOf() == 1 && bar.Picked() == 0,
+		"a press on Strategy Data with the pointer already on it is taken by the bar: the menu stays open, the cascade stays shown, nothing is picked");
+	Check(bar.Press(10, 32 + 25) != MenuAnswer::Nothing && bar.IsOpen() && bar.CascadeOf() == 1, "and a second press on it is taken too");
+	bar.Handle(KeyEvent(Key::Escape));
+
 	// to the LEFT when the room's right edge is in the way and it fits there (0x4b7003-0x4b7028): Mode's title at 150 .. 200, its drop-down 150 .. 270, the room ends at 300
 	Menu const shiftedBar[] = { { "Help", kHelp, 2 }, { "Mode", modeItems, 2 } };
 	static int32_t shiftedWidths[kMenuMostMenus * kMenuMostItems] = {};
@@ -456,6 +467,42 @@ static void TestCascade()
 	Check(!bar.Load(sameBar, 1), "refused: a cascade's row with an action the bar already has (41)");
 }
 
+// A BARE TITLE (a menu of one row with the title's own words: Find Object, Help in Strategy Data) is shown lit under the pointer while no menu is open, as an open title is; a title with a
+// drop-down is not (our difference from inteng, whose bar lights nothing until a press: BAR-4). Found 2026-12-20: a wiki picture of "Find Object" showed it in plain letters before the press.
+static void TestBareTitle()
+{
+	puts("A bare title lit under the pointer:");
+
+	static const MenuItem modeItems[] = { { "Construction", 0, 40 }, { "Texture Map", 0, 41 } };
+	static const MenuItem findItems[] = { { "Find Object", 0, 42 } };
+	static const MenuItem helpItems[] = { { "Help", 0, 43 } };
+	static const MenuItem otherItems[] = { { "Not the title's words", 0, 44 } };
+	Menu const bareBar[] = { { "Mode", modeItems, 2 }, { "Find Object", findItems, 1 }, { "Help", helpItems, 1 }, { "Other", otherItems, 1 } };
+	MenuBar bar;
+	Box const toolbar = { 0, 0, 1024, 32 };
+	Box const room = { 0, 32, 1024, 716 };
+	int32_t const titles[] = { 50, 50, 50, 50 };
+	int32_t const drops[] = { 160, 120, 120, 120 };
+
+	Check(bar.Load(bareBar, 4), "a bar with two bare titles loads");
+	bar.LayOut(toolbar, room, titles, drops, 20);
+	Check(bar.PointedTitle() == -1, "nothing is pointed at first");
+	Check(bar.PointAt(60, 10) && bar.PointedTitle() == 1 && !bar.IsOpen(), "the pointer on Find Object (a title that is its own row, no menu open) lights it, and opens nothing");
+	Check(!bar.PointAt(65, 12) && bar.PointedTitle() == 1, "the pointer moving inside the same title changes nothing");
+	Check(bar.PointAt(110, 10) && bar.PointedTitle() == 2, "the pointer on Help lights Help, not Find Object");
+	Check(bar.PointAt(10, 10) && bar.PointedTitle() == -1 && !bar.IsOpen(), "the pointer on Mode (a title with a drop-down) lights nothing: it is lit when it is open");
+	Check(bar.PointAt(60, 10) && bar.PointAt(500, 500) && bar.PointedTitle() == -1, "the pointer off the bar puts the light out");
+	bar.PointAt(160, 10);
+	Check(bar.PointedTitle() == -1, "a one-row title whose row has other words is a drop-down: not lit by the pointer");
+
+	// a press opens it as before, and closing it leaves no light behind
+	bar.PointAt(60, 10);
+	Check(bar.Press(60, 10) == MenuAnswer::Opened && bar.IsOpen() && bar.OpenMenu() == 1, "a press on Find Object opens it as before");
+	Check(bar.PointAt(110, 10) && bar.OpenMenu() == 2 && bar.PointedTitle() == -1, "with a menu open, the pointer on another title opens that one (as before): the light is the open title's own then, not a pointed one");
+	bar.Handle(KeyEvent(Key::Escape));
+	Check(!bar.IsOpen() && bar.PointedTitle() == -1, "closed again: no title is pointed until the pointer moves");
+}
+
 int main()
 {
 	TestLoading();
@@ -464,6 +511,7 @@ int main()
 	TestMouse();
 	TestSmallRooms();
 	TestCascade();
+	TestBareTitle();
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");
 	return checksFailed ? 1 : 0;

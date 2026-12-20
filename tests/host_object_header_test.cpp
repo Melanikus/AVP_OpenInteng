@@ -1,4 +1,4 @@
-// The test for src/host's object header record (object_header.h): the six boxes the old editor's dialog 129 shows for an object's header,
+// The test for openinteng/engine/level's object header record (object_header.h): the six boxes the old editor's dialog 129 shows for an object's header,
 // and only those, read-only, with each difficulty's box the opposite of the bit the file keeps. Written 2026-11-14 by Melanikus (Dietrich)
 // for AVP_OpenInteng (the two-dev sprint, D1). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //

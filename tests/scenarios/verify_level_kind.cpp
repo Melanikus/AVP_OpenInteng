@@ -1,4 +1,4 @@
-// verify_level_kind: what a level file is made for, single player or multiplayer, by THE GAME'S OWN RULE (avpx 3dc/level_kind.h LevelKind_Of: a level with at least
+// verify_level_kind: what a level file is made for, single player or multiplayer, by THE GAME'S OWN RULE (avpx avpx/game/levels/level_kind.h LevelKind_Of: a level with at least
 // one multiplayer start, a type-0 generator with the multiplayer-start flag, is a multiplayer one; the single-player Custom maps page lists only the others,
 // custom_maps.cpp). Written 2026-11-28 by Melanikus (Dietrich) for AVP_OpenInteng, for acceptance-plugin-map.sh: a plugin-made multiplayer map is told apart
 // from one the game refuses before the game's half plays it. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".

@@ -1,4 +1,4 @@
-// The test for the "Alien auto waypoint" menu's typed words (host::AlienAutoWaypoint_Parse / _StartWords, src/host/alien_auto_waypoint.cpp). Written 2026-11-20 by Melanikus (Vasquez) for
+// The test for the "Alien auto waypoint" menu's typed words (host::AlienAutoWaypoint_Parse / _StartWords, openinteng/modes/waypoint/alien_auto_waypoint.cpp). Written 2026-11-20 by Melanikus (Vasquez) for
 // AVP_OpenInteng (the owner's ask through Bishop: "a drop down with environment or modules and accept a string of multiple modules"). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

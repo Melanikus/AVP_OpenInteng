@@ -1599,7 +1599,7 @@ static std::string FileText(char const *path)
 // past about 42,900 objects, or 5f's made one), so the words are followed through the code, from the save to the status line.
 static void TestSaidOnTheScreen()
 {
-	std::string const editor = FileText("src/host/editor_main.cpp");
+	std::string const editor = FileText("openinteng/engine/core/editor_main.cpp");
 	std::string const call = "SaveEveryPlacedShape();";
 	std::string const keep = "std::string const placedRefused = ";
 	size_t calls = 0, kept = 0;
@@ -1638,7 +1638,7 @@ static void TestSaidOnTheScreen()
 // count is let go on the next line
 static void TestDeclinedGoesWithItsLevel()
 {
-	std::string const editor = FileText("src/host/editor_main.cpp");
+	std::string const editor = FileText("openinteng/engine/core/editor_main.cpp");
 	std::string const atOpen = "\tcopySavedChanges = openLevel->Changes();";
 	std::string const atSave = "\tstatusWords = savedWords.c_str();\n\tcopySavedChanges = open->Changes();";
 	std::string const letGo = "\n\tdeclinedChanges = ~0u;";
@@ -1658,7 +1658,7 @@ static void TestDeclinedGoesWithItsLevel()
 //     ObjectMake_NextShapeNumber, which says the level is full when it is, never that it can't be read. RED: the call before, with no words
 static void TestPickupSaysWhyNoNumber()
 {
-	std::string const editor = FileText("src/host/editor_main.cpp");
+	std::string const editor = FileText("openinteng/engine/core/editor_main.cpp");
 
 	Check(editor.find("host::ObjectMake_NextShapeNumber(open, &number, &why)") != std::string::npos &&
 		editor.find("host::ObjectMake_NextShapeNumber(open, &number)") == std::string::npos,

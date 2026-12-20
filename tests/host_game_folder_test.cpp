@@ -1,4 +1,4 @@
-// The test for the game's folder above the editor's (src/host/game_folder.h): the data folder a first start takes when AVP_OpenInteng.ini names none. A program
+// The test for the game's folder above the editor's (openinteng/engine/files/game_folder.h): the data folder a first start takes when AVP_OpenInteng.ini names none. A program
 // folder <the game>\Tools\ whose folder above holds avp_rifs gives that folder; every other one gives nothing: no avp_rifs above, an avp_rifs that is a file, the
 // folder above being a whole drive, and the paths that are not a plain one on a drive (a share, Windows' device forms, a relative path), which are refused before
 // anything is read. Folders are made in the temp folder and taken away again. Written 2026-11-22 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code:

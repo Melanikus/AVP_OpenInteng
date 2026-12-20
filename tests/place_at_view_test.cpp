@@ -1,4 +1,4 @@
-// The test for src/host's place function (place_at_view). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P3). AVP_OpenInteng's
+// The test for openinteng/engine/core's place function (place_at_view). Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (P3). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code". It needs no window and none of the game. The program gives back a non-zero result if
 // any check failed.
 

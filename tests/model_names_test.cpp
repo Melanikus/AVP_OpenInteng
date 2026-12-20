@@ -1,4 +1,4 @@
-// The test for src/model's name kinds: each name's bound is never more than the game's own limit, and the length rule refuses what
+// The test for openinteng/engine/model's name kinds: each name's bound is never more than the game's own limit, and the length rule refuses what
 // the game would cut, refuse or fail to open. Written 2026-11-14 by Melanikus for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".
 //
@@ -17,8 +17,8 @@
 
 #include "name_model.h"
 
-#include "../avpx/3dc/level_file_name.h"
-#include "../avpx/3dc/win95/chunk_object_name.hpp"
+#include "../avpx/avpx/engine/files/level_file_name.h"
+#include "../avpx/avpx/engine/files/chunk_object_name.hpp"
 
 using namespace model;
 

@@ -6,19 +6,19 @@
 //   - the file reads: packed (REBCRIF1, unpacked the game's way) or plain (REBINFF2), its own size and every top chunk's honest;
 //   - exactly ONE top chunk is AVPXDATA, and it is the LAST (Frost's rule: design-frost-ghost-chunk.md section 2);
 //   - AVPXDATA holds that many AVPXWATR records, each version 1 to 6 of its version's exact size (172, 188, 224 for 3 to 5, 232 for 6), every size
-//     honest and a multiple of 4, and each written as the OLDEST layout that holds its numbers (the editor's rule, src/host/avpx_water.h
+//     honest and a multiple of 4, and each written as the OLDEST layout that holds its numbers (the editor's rule, openinteng/modes/object-placement/avpx_water.h
 //     WaterSurface_WrittenVersion: 6 when a wind, colour or view number isn't 0, else 5 for a sharpness or ring edge, 4 for a floor, 3 for a height, 2
 //     for one of the four, else 1).
 // It prints each surface's numbers. Read only: it writes nothing.
-// Added 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (src/host/avpx_water.h) is read too, and "four <quad> <spread> <fade> <swell>" checks surface 1's
+// Added 2026-12-04 for the AvP port: AVPXWATR VERSION 2 (openinteng/modes/object-placement/avpx_water.h) is read too, and "four <quad> <spread> <fade> <swell>" checks surface 1's
 // four as the record holds them (changed 2026-12-05 for the AvP port: its version is the oldest layout that holds the record's numbers, so a surface Create
 // made with a floor is version 4 with its four at 0).
-// Added 2026-12-05 for the AvP port: layouts 3 to 6 (src/host/avpx_water.h): version 3's height and eight reserved numbers (224 bytes), layout 4's floor in
+// Added 2026-12-05 for the AvP port: layouts 3 to 6 (openinteng/modes/object-placement/avpx_water.h): version 3's height and eight reserved numbers (224 bytes), layout 4's floor in
 // the first, layout 5's sharpness and ring edge in the next two, layout 6's wind (toward, strength, its sea's size), colour flags and tint in the last
 // five, then its tint amount and view distance (232 bytes). "six <toward> <strength> <size> <flags> <tint> <amount> <view>" checks surface 1's layout
 // 6 numbers as the record holds them (all 0 for a record before layout 6).
 // THE FILES ARE HOSTILE (Tao 3): each is read within a size limit, the unpack is bounded and must give exactly the size its header says, and every chunk's size
-// must lie inside its parent. The unpacker is the game's own (3dc/win95/huffman.cpp), as tools/make-message-numbers.js has it (Vasquez's port), copied here so the
+// must lie inside its parent. The unpacker is the game's own (avpx/engine/files/huffman.cpp), as tools/make-message-numbers.js has it (Vasquez's port), copied here so the
 // check travels with its scenario ({scenariodir}).
 'use strict';
 
@@ -27,7 +27,7 @@ const fs = require('fs');
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
 const kWaterTextureBytes = 128;                            // AVPXWATR's texture field: the name, a NUL, then zeros
-const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;  // AVPXWATR version 1, 172 bytes (Frost's design table; src/host/avpx_water.h)
+const kWaterRecordBytes = 12 + 8 * 4 + kWaterTextureBytes;  // AVPXWATR version 1, 172 bytes (Frost's design table; openinteng/modes/object-placement/avpx_water.h)
 const kWaterRecordBytesV2 = kWaterRecordBytes + 4 * 4;      // version 2: version 1's, then quad size, ripple spread, ripple fade, swell speed (188)
 const kWaterRecordBytesV3 = kWaterRecordBytesV2 + 9 * 4;    // version 3 (and layouts 4, 5): the height, then eight reserved numbers (224; added 2026-12-05)
 const kWaterRecordBytesL6 = kWaterRecordBytesV3 + 2 * 4;    // layout 6: then the tint amount and the view distance (232; added 2026-12-05)

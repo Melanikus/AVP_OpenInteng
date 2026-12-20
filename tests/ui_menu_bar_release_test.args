@@ -1,8 +1,8 @@
 /std:c++17 /EHsc /MD /J /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
 /DNDEBUG /D_CRT_SECURE_NO_DEPRECATE
-/Isrc/ui /Iavpx/3dc /Iavpx/3dc/win95 /Iavpx/3dc/avp/win95/frontend
+/Iopeninteng/modes/shared/widgets /Iavpx/avpx/engine/core /Iavpx/avpx/engine/files /Iavpx/avpx/engine/film /Iavpx/avpx/engine/maths /Iavpx/avpx/engine/network /Iavpx/avpx/engine/sound /Iavpx/avpx/engine/text /Iavpx/avpx/engine/world /Iavpx/avpx/game/alien-paths /Iavpx/avpx/game/hud /Iavpx/avpx/game/level-objects /Iavpx/avpx/game/levels /Iavpx/avpx/game/main /Iavpx/avpx/game/menus /Iavpx/avpx/game/player /Iavpx/avpx/game/weather-water /Iavpx/avpx/platform/linux /Iavpx/avpx/platform/shared /Iavpx/avpx/platform/windows /Iavpx/avpx/renderer/direct3d9 /Iavpx/avpx/renderer/opengl /Iavpx/avpx/renderer/shared /Iavpx/avpx/testing/support
 tests/ui_menu_bar_release_test.cpp
-src/ui/menu_bar.cpp
-src/ui/panel_layout.cpp
-src/ui/text_field.cpp
-avpx/3dc/avp/win95/frontend/online_screens.cpp
+openinteng/modes/shared/widgets/menu_bar.cpp
+openinteng/modes/shared/widgets/panel_layout.cpp
+openinteng/modes/shared/widgets/text_field.cpp
+avpx/avpx/game/menus/online_screens.cpp

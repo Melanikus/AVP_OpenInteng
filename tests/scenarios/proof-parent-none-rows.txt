@@ -14,14 +14,17 @@ expect-screen Object Placement
 camera-orbit WPDISC1 30 25 1200
 wait 600
 # 1. the right click
+click-view 0.5 0.5
+wait 500
+state
+expect-field selectedname WPDISC1
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Object: WPDISC1, AvPx only: placed by AvPx as the level starts
-expect-dialog-rows Clear Parent (AvPx)|Quick-create Lists...|Set Parent (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
 picture 1
 # 2. Clear Parent refused, nothing written
-click-choice Clear Parent (AvPx)
+click-popup 6
 wait 800
 state
 expect-no-dialog
@@ -30,7 +33,9 @@ expect-field levelchanged 0
 # 3. Set Parent > Bag11
 click-view 0.5 0.5 right
 wait 500
-click-choice Set Parent (AvPx)...
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow
@@ -47,8 +52,8 @@ verify verify_cage.exe {copy} caged 1
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Object: WPDISC1, follows Bag11
-click-choice Clear Parent (AvPx)
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
+click-popup 6
 wait 800
 state
 expect-no-dialog

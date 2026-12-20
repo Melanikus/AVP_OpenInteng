@@ -1,7 +1,7 @@
 # docs/inteng: the old editor's menus, as data
 
-The editor shows every menu of the old editor, Rebellion's inteng (2000), in its own words and order (src/host/inteng_menus.h). Two
-files here are where those menus come from. tools/make-inteng-menus.js turns them into src/host/inteng_menus.cpp. Never edit that
+The editor shows every menu of the old editor, Rebellion's inteng (2000), in its own words and order (openinteng/engine/core/inteng_menus.h). Two
+files here are where those menus come from. tools/make-inteng-menus.js turns them into openinteng/engine/core/inteng_menus.cpp. Never edit that
 file by hand.
 
 ## inteng-menus.json: the old editor's 16 menu tables
@@ -68,13 +68,18 @@ It also lists:
 - `additions`: the editor's own items put into one of inteng's tables (the hub's File > Save, for one), each after an item it names, with a
   number of the editor's own (its table's, 0xff00 to 0xffff) and a `note` that says why. The note is written into inteng_menus.cpp as a
   comment over the item, so the file is never edited by hand.
+- `corrections`: the editor's own corrections of inteng's words on one of its items (a misspelling: Module Linking's "Set Visiblity" reads
+  "Set Visibility"). Each names its `record` by the record's address in inteng-menus.json, gives the words read there (`from`), the words the
+  menu shows (`to`) and a `note` that says why, written over the item as an addition's is. inteng-menus.json keeps inteng's own words, so it
+  still matches inteng.exe. The tool refuses a correction whose `from` is not what its record reads, so a correction never lands on
+  another item. A menu's title or a blank line can't be corrected.
 
 An item named "Exit" goes back to the hub unless this file says otherwise.
 
 ## Making it again
 
 From the repository's root:
-1. `node tools/make-inteng-menus.js` writes src/host/inteng_menus.cpp.
+1. `node tools/make-inteng-menus.js` writes openinteng/engine/core/inteng_menus.cpp.
 2. `node tools/make-inteng-menus.js --check` says whether it's what the two files make. CI runs this on every change
    (`.github/workflows/checks.yml`).
 3. `node tools/make-inteng-menus-test.js` runs the tool's own tests.

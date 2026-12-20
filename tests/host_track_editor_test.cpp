@@ -1,4 +1,4 @@
-// The test for src/host/track_sections, track_edit (TrackLoad / TrackStore / TrackRemove) and track_editor: inteng's Track Editing commands over the STOCK levels, each result put
+// The test for openinteng/modes/track-editing/track_sections, track_edit (TrackLoad / TrackStore / TrackRemove) and track_editor: inteng's Track Editing commands over the STOCK levels, each result put
 // through the game's own loader (OpenLevelFile::ReplaceLevel). Written 2026-11-15 by Melanikus (Frost) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
@@ -522,6 +522,20 @@ static void ShiftT(char const *path, std::string const &where)
 int main(int argc, char **argv)
 {
 	int levels = 0, tracks = 0, edited = 0, offsets = 0;
+
+	// The folder of a level's loose sounds: every separator the system's own, the level's directory's ("env\kens-co-op", as the file keeps it) too
+#ifdef _WIN32
+	Check(host::TrackLevelSoundFolder("C:\\Games\\AvP", "env\\kens-co-op") == "C:\\Games\\AvP\\Sound\\env\\kens-co-op\\", "the sound folder on Windows: its own '\\' throughout");
+	Check(host::TrackLevelSoundFolder("C:\\Games\\AvP", "env/kens-co-op") == "C:\\Games\\AvP\\Sound\\env\\kens-co-op\\", "the sound folder on Windows: a '/' in the level's directory made '\\'");
+	Check(host::TrackLevelSoundFolder("C:\\Games\\AvP", "") == "C:\\Games\\AvP\\Sound\\\\", "a level with no sound directory: the folder as the joining always made it");
+#else
+	Check(host::TrackLevelSoundFolder("/home/u/AvP", "env\\kens-co-op") == "/home/u/AvP/Sound/env/kens-co-op/", "the sound folder on Linux: '/' throughout, none of the file's '\\' left");
+#endif
+	{
+		std::string const slash(1, host::TrackLevelSoundFolder("", "").back());   // the system's separator, as the helper writes it
+
+		Check(host::TrackLevelSoundFolder(nullptr, "env") == slash + "Sound" + slash + "env" + slash, "no game folder given: the rest joined, nothing read through a null pointer");
+	}
 
 	for (int a = 1; a < argc; a++)
 	{

@@ -1,0 +1,59 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: the stack view of a shape's own pieces; asked for that day: "I want to open that 95 pice rocket and see how many pieces are on top of each other").
+# On Sulaco_a, the missile missile3 has 95 pieces of its own: one set of 19 held five times over, 19 places with 5 pieces at each. The words and the state line say so; Shape > Pieces...
+# lists them (a row each: its number, faces, place, how many are there, which earlier one it is the same as) and the one picked in the list is lit on the shape; Shape > Display overlapping shapes
+# draws the pieces that share a place side by side (only drawn). missile01 reads one set of 19 pieces at 19 places, one at each. RED on the editor before this change: no Pieces... in the Shape menu.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile3 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+click-view 0.96 0.9 right
+wait 500
+click-popup 6
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=95
+expect-field-has shapemode stack=19/5/19/19x5
+expect-status 95 pieces: one set of 19, 5 times over; 19 places, up to 5 in one; 19 different
+picture 1
+click-bar Shape > Pieces...
+wait 600
+state
+expect-dialog Shape Mode: the shape's own pieces
+expect-field-has dialoglabels 95 pieces: one set of 19
+picture 2
+# a piece picked in the list (the list's keys: Down, Down, Enter) is lit on the shape
+click-combo 1
+wait 300
+key Down
+key Down
+key Enter
+wait 300
+state
+expect-field-has shapemode lit=1
+picture 3
+click-button Close
+wait 400
+state
+expect-no-dialog
+expect-field-has shapemode lit=-1
+# the pieces that share a place drawn side by side
+click-bar Shape > Display overlapping shapes
+wait 500
+state
+expect-field-has shapemode spread=1
+expect-field-has shapemode showing=pieces
+expect-status side by side
+picture 4
+click-bar Shape > Display overlapping shapes
+wait 400
+state
+expect-field-has shapemode spread=0

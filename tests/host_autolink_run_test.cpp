@@ -1,4 +1,4 @@
-// The test of AutoLink's driver (src/host/autolink_run.cpp) against inteng's FUN_004c8930 / FUN_004c7ab0 / FUN_004c6fb0 (rows ML-A-1 and ML-A-7 of
+// The test of AutoLink's driver (openinteng/modes/module-linking/autolink_run.cpp) against inteng's FUN_004c8930 / FUN_004c7ab0 / FUN_004c6fb0 (rows ML-A-1 and ML-A-7 of
 // AvP-docs\engine\inteng\reassess\module-linking-map-dietrich.md, read on listing-all-2). No level, no device: the records are boxes and the "picture" is
 // scripted from the shown flags, as a renderer would draw them. Written 2026-11-16 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code".

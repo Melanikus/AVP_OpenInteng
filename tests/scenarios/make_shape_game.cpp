@@ -1,4 +1,4 @@
-// make_shape_game.cpp: a scenario's own small game folder for the shape lookup order (src/host/shape_search.h): one level, the files the editor needs to open
+// make_shape_game.cpp: a scenario's own small game folder for the shape lookup order (openinteng/modes/shape-mode/shape_search.h): one level, the files the editor needs to open
 // it, and a shape's file put where the scenario says. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //

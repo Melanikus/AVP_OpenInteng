@@ -1,4 +1,4 @@
-// The test for the first-launch setup form (src/host/first_launch_ui.h): its three things said whether the game is found or not, the question and its buttons,
+// The test for the first-launch setup form (openinteng/engine/core/first_launch_ui.h): its three things said whether the game is found or not, the question and its buttons,
 // every line inside the window, hostile names, and the one ini line it writes (DataFolder=) with every other byte of the file kept. Written 2026-11-23 by
 // Melanikus (Drake) for AVP_OpenInteng (the owner: the community can't set up maps without avptools' shape_rifs, and doesn't know the folders). AVP_OpenInteng's
 // own code: see License.txt, "AVP_OpenInteng's own code".

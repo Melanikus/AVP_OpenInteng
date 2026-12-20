@@ -63,9 +63,12 @@ jobs:
           persist-credentials: false
           submodules: true
 
-      # Which MSVC builds the commit, and it must be the one asked for, or the bytes can't be compared. A commit whose AvPx pins THE ONE COMPILER
-      # (avpx/win32/msvc-pin.props; Frost 2026-11-22) builds with that one, whatever the image's default (AvPx's build-and-package.ps1 installs it
-      # first, and every project imports it); an older commit, alpha.3's among them, builds with the image's default (release.yml named none).
+      # Which MSVC builds the commit, and it must be the one asked for, or the bytes can't be compared. The commit's AvPx pins THE ONE COMPILER
+      # (avpx/projects/windows/msvc-pin.props, or avpx/win32/msvc-pin.props in a commit from before the folder move; Frost 2026-11-22) and it is built with that
+      # one, whatever the image's default (AvPx's build-and-package.ps1 installs it first, and every project imports it). THIS CHECK NEVER FALLS BACK to the
+      # image's default compiler (ours, 2026-12-18, Tao 1: a check that cannot run is a failed check): a commit with the pin at neither place fails here, with both paths named.
+      # A commit from before the compiler pin existed is REFUSED here, never built with the image's default compiler (ours, 2026-12-18, Tao 1): a rebuild that cannot prove
+      # its compiler proves nothing, and alpha.3 and the releases before the pin already have their record.
       - name: Check the toolset the commit builds with is the one asked for
         shell: pwsh
         env:
@@ -76,14 +79,15 @@ jobs:
           $vsVersion = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
           $default = (Get-Content -LiteralPath (Join-Path $visualStudio 'VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt') -Raw).Trim()
           "Runner image $env:ImageOS $env:ImageVersion; Visual Studio $vsVersion at $visualStudio; its default MSVC toolset $default"
-          if (Test-Path -LiteralPath 'avpx/win32/msvc-pin.props' -PathType Leaf) {
-            . ./avpx/tools/msvc-pin-version.ps1
-            $pin = Get-MsvcPinVersion (Join-Path $PWD 'avpx')
-            "The commit's AvPx pins MSVC $pin (avpx/win32/msvc-pin.props): it is built with that one"
-            if ($pin -cne $env:TOOLSET) { throw "The commit builds with MSVC $pin (its pin), not $env:TOOLSET: this run can't make the bytes asked for" }
-          } elseif ($default -cne $env:TOOLSET) {
-            throw "The image's default MSVC toolset is $default, not $env:TOOLSET: this run can't make the bytes asked for"
+          # the pin at the new place (the game's folder move) or at the old one (this check also builds commits from before it): found at neither, it FAILS
+          $pinProps = @('avpx/projects/windows/msvc-pin.props', 'avpx/win32/msvc-pin.props') | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+          if (-not $pinProps) {
+            throw "The commit's AvPx has no compiler pin: neither avpx/projects/windows/msvc-pin.props nor avpx/win32/msvc-pin.props exists. This check never builds with the image's default MSVC (toolset $default), so it fails"
           }
+          . ./avpx/tools/msvc-pin-version.ps1
+          $pin = Get-MsvcPinVersion (Join-Path $PWD 'avpx')
+          "The commit's AvPx pins MSVC $pin ($pinProps): it is built with that one"
+          if ($pin -cne $env:TOOLSET) { throw "The commit builds with MSVC $pin (its pin), not $env:TOOLSET: this run can't make the bytes asked for" }
 
       # ---- From here to the next line of dashes: release.yml's own build, package, zip and upload steps, copied from release.yml at the commit
       # rebuild-check.txt names, word for word but for the env lines release.yml takes from its run's inputs, which a pull request has not:
@@ -159,7 +163,7 @@ jobs:
 
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
           $visualStudio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-          # THE ONE COMPILER's dumpbin (avpx/win32/msvc-pin.props), never the newest this machine has
+          # THE ONE COMPILER's dumpbin (the commit's msvc-pin.props, checked above), never the newest this machine has
           . ./avpx/tools/msvc-pin-version.ps1
           $msvcPin = Get-MsvcPinVersion (Join-Path $PWD 'avpx')
           $dumpbin = Get-Item -LiteralPath (Join-Path (Get-MsvcPinFolder $visualStudio $msvcPin) 'bin\Hostx64\x86\dumpbin.exe') -ErrorAction SilentlyContinue
@@ -366,8 +370,9 @@ jobs:
           $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
           $visualStudio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           $default = (Get-Content -LiteralPath (Join-Path $visualStudio 'VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt') -Raw).Trim()
-          # the MSVC that built them: the commit's pin when its AvPx has one (the check above), else the image's default
-          $builtWith = if (Test-Path -LiteralPath 'avpx/win32/msvc-pin.props' -PathType Leaf) { . ./avpx/tools/msvc-pin-version.ps1; "pinned MSVC $(Get-MsvcPinVersion (Join-Path $PWD 'avpx'))" } else { "the default MSVC" }
+          # the MSVC that built them: the commit's pin (the check above fails a commit that has none, so there is no other)
+          . ./avpx/tools/msvc-pin-version.ps1
+          $builtWith = "pinned MSVC $(Get-MsvcPinVersion (Join-Path $PWD 'avpx'))"
           $folder = "$env:RUNNER_TEMP\record"
           New-Item -ItemType Directory -Force $folder | Out-Null
           $record = @(

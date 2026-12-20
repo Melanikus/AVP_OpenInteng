@@ -1,4 +1,4 @@
-// host_screen_names_test.cpp: what the editor draws never shows a full path (src/host/screen_names.h, Bishop's privacy item for alpha.1: Sound Edit's title and "Saved a copy:"
+// host_screen_names_test.cpp: what the editor draws never shows a full path (openinteng/engine/core/screen_names.h, Bishop's privacy item for alpha.1: Sound Edit's title and "Saved a copy:"
 // showed C:\Users\<name>\... in screenshots). Every full path in the words is cut to its file's or folder's name; the rest of the words, relative paths and colons that are not a
 // drive's stay as they were; hostile words (a level's names) never read past their end. Written 2026-11-18 by Melanikus (Drake) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
@@ -57,6 +57,37 @@ int main()
 	Cut("C:\\", "C:\\", "a drive alone names no one");
 	Cut("", "", "empty words");
 	Cut("C:", "C:", "a drive letter and a colon only");
+
+	printf("LINUX'S WHOLE PATHS (from the root)\n");
+	Cut("Sound Edit - /home/bob/runs/slot-0/data\\Sound\\env\\kens-co-op\\", "Sound Edit - kens-co-op", "Sound Edit's title on Linux as it was seen (mixed separators): its folder's name");
+	Cut("Sound Edit - /home/bob/AvP/data/Sound/env/kens-co-op/", "Sound Edit - kens-co-op", "the same title with Linux's own separators");
+	Cut("Saved a copy: /home/bob/Documents/AVP_OpenInteng/Invasion.RIF", "Saved a copy: Invasion.RIF", "a save's words on Linux keep the file's name only");
+	Cut("\"/home/bob/x.rif\"", "\"x.rif\"", "a Linux path in quotes");
+	Cut("(/mnt/c/Users/bob/x.rif)", "(x.rif)", "a Linux path after a bracket");
+	Cut("/home/bob/My Level.rif", "My Level.rif", "a Linux name with a space: its first word is the name's, the rest are kept words");
+	Cut("/home/Bob Smith/AvP/x.rif", "x.rif", "a later folder with a space in its name");
+	Cut("A/Z: nearer and farther", "A/Z: nearer and farther", "a slash between two letters is kept");
+	Cut("1/2 of the way", "1/2 of the way", "a slash between two digits is kept");
+	Cut("Speed +/- then / again", "Speed +/- then / again", "slashes in words, the name after one starting with '-' or a space: kept");
+	Cut("see /help", "see /help", "a lone /name has no second slash: kept");
+	Cut("./avp_rifs/x.rif and ../x/y", "./avp_rifs/x.rif and ../x/y", "relative paths are kept");
+	Cut("graphics/Envrnmts/x.RIM", "graphics/Envrnmts/x.RIM", "a game path that starts with a name is kept");
+	Cut("/", "/", "a slash alone");
+	Cut("/a/", "a", "a root folder of one name, ending with a slash: its name");
+
+	printf("THE REVIEW'S RULES (two paths in a sentence, the user's own folder, a run of slashes)\n");
+	Cut("Moved /home/bob/a.rif to /home/bob/b.rif", "Moved a.rif to b.rif", "two Linux paths in a sentence: the words between them are kept");
+	Cut("/home/bob/x.rif and /tmp/y.rif", "x.rif and y.rif", "a path, words, then a path from another root folder");
+	Cut("/home/bob", "~", "privacy: the user's own folder alone shows ~, not the name");
+	Cut("/home/bob/", "~", "privacy: the same with a slash at its end");
+	Cut("($HOME=/home/bob)", "($HOME=~)", "privacy: the user's own folder in brackets: ~, the bracket kept");
+	Cut("Saved in /home/bob.", "Saved in ~.", "privacy: the user's own folder at a sentence's end: ~, the full stop kept");
+	Cut("C:\\Users\\me", "~", "privacy: Windows' user folder alone shows ~");
+	Cut("C:\\Users\\me\\", "~", "privacy: the same with a backslash at its end");
+	Cut("/mnt/c/Users/me/", "~", "privacy: Windows' user folder seen from Linux");
+	Cut("C:\\Users\\me\\sound\\", "sound", "a folder under the user's own is shown by its name");
+	Cut("file:///home/bob/x.rif", "file:x.rif", "a file: address: its run of slashes is one");
+	Cut("//home/bob/x.rif", "x.rif", "a path that starts with two slashes");
 
 	printf("HOSTILE WORDS\n");
 	{

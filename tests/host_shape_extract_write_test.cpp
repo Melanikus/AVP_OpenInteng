@@ -1,4 +1,4 @@
-// The test for the writer of src/host/shape_extract_files.h (ShapeExtract_WriteMapShapes, ShapeExtract_LevelToFolder): a map's shapes written into the
+// The test for the writer of openinteng/engine/files/shape_extract_files.h (ShapeExtract_WriteMapShapes, ShapeExtract_LevelToFolder): a map's shapes written into the
 // game's shape_rifs, never over a file, with their lines in shapes.txt. Real folders, in one this test makes in the temp folder and takes away again:
 //   - a new folder is made, the shape written, its bytes the scan's, its line in shapes.txt (with the file's heading);
 //   - the SAME map again writes nothing ("already there"), and shapes.txt keeps its lines;

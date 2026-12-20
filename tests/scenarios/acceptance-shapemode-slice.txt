@@ -1,0 +1,91 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode step 2: the slicer's controls and the cut lines; asked for that day: a tunable algorithm that slices the part and shows how it breaks). On the pick-up
+# of the trolley map (Pboost3, one shape in one piece, 206 polygons), Shape > Slice the shape... opens a window with the slicer's numbers (pieces, seed, off centre, thinnest, close the cuts). Slice cuts the shape: the state line
+# counts the new pieces and the cut lines, the cut lines are on the screen in yellow, and Shape > Show the new pieces draws the pieces, pulled apart a little. The same numbers cut the same
+# pieces again. A number the slicer can't take (1 piece) cuts nothing, says why, and the earlier cut stays. Another seed makes the
+# next seed's cut. Nothing in the level changes. NOT ASSERTED YET: that the cut lines are drawn: on this open shell the slicer gives 0 cut lines and splits no polygon (asked of its author). RED on the editor before this change: no Slice the shape... in the Shape menu.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object
+click-view 0.1 0.12 right
+wait 500
+click-popup 6
+wait 800
+state
+expect-screen Shape Mode
+expect-field-has shapemode meshok=1
+expect-field-has shapemode sliced=0
+# the slicer's window
+click-bar Shape > Slice the shape...
+wait 600
+state
+expect-dialog Shape Mode: slice the shape
+expect-field-has dialoglabels Press Slice to cut the shape.
+picture 1
+# 5 pieces, seed 7
+type 5
+key Tab
+type 7
+click-button Slice
+wait 1000
+state
+expect-dialog Shape Mode: slice the shape
+expect-field-not-has shapemode sliced=0
+expect-field-has dialoglabels seed 7
+picture 2
+remember-field shapemode
+click-button Close
+wait 500
+state
+expect-status Shape Mode: slice window closed
+picture 3
+# the new pieces, pulled apart
+click-bar Shape > Show the new pieces
+wait 500
+state
+expect-field-has shapemode showing=newpieces
+expect-status new pieces, pulled apart
+picture 4
+click-bar Shape > Show the new pieces
+wait 500
+state
+expect-field-has shapemode showing=shape
+# the same numbers again cut the same pieces
+click-bar Shape > Slice the shape...
+wait 600
+click-button Slice
+wait 1000
+state
+expect-field-same shapemode
+picture 5
+# a number the slicer can't take: 1 piece cuts nothing, says why, and the earlier cut stays
+remember-field shapemode
+type 1
+click-button Slice
+wait 800
+state
+expect-field-has dialoglabels pieces are 2 to 100
+expect-field-same shapemode
+expect-field-has dialoglabels the earlier cut stays
+picture 6
+click-button Close
+wait 400
+state
+# the cut pieces are not applied: leaving asks, and Leave out goes on (acceptance-shapemode-unapplied)
+click-bar Mode > Exit
+wait 600
+state
+expect-dialog Shape Mode: cut pieces not applied
+click-button Leave_out
+wait 800
+state
+expect-screen Object Placement
+expect-field shapemode off

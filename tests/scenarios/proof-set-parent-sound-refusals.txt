@@ -21,12 +21,16 @@ camera 93580 16466 10126 0
 camera-look 0 0
 wait 600
 picture 1
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Selected: s cans01
-expect-dialog Sound: s cans01
-click-choice Set Parent (AvPx)...
+expect-field selectedname s cans01
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
+click-popup 5
 wait 500
 state
 expect-no-dialog
@@ -36,12 +40,16 @@ picture 2
 camera 75106 1295 1142 0
 camera-look 0 0
 wait 600
-click-view 0.5 0.5 right
+click-view 0.5 0.5
 wait 500
 state
 expect-status Selected: s gante
-expect-dialog Sound: s gante
-click-choice Set Parent (AvPx)...
+expect-field selectedname s gante
+click-view 0.5 0.5 right
+wait 500
+state
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
+click-popup 5
 wait 500
 state
 expect-no-dialog
@@ -68,11 +76,16 @@ expect-field-empty popup
 camera 74055 14613 11007 0
 camera-look 0 0
 wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-status Selected: s laundent
+expect-field selectedname s laundent
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Sound: s laundent
-click-choice Set Parent (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...
+click-popup 5
 wait 500
 state
 expect-dialog Set Parent (AvPx): the track object to follow

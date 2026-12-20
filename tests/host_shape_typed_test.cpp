@@ -1,6 +1,6 @@
 // The test for TYPED PLACEMENT (Dietrich 2026-11-23, Bishop's card for beta.0; the owner: "Yes, set the known type"): a new object of a shape the identity table
-// knows is made as the game object its kind says, only ever one of the closed list's (src/host/shape_identity.h ShapeIdentity_PlacedAs), and a tile of the
-// level's own shape is known by the file that shape makes (src/host/shape_extract.h ShapeExtract_FileSums). Written 2026-11-23 by Melanikus (Dietrich) for
+// knows is made as the game object its kind says, only ever one of the closed list's (openinteng/engine/files/shape_identity.h ShapeIdentity_PlacedAs), and a tile of the
+// level's own shape is known by the file that shape makes (openinteng/engine/files/shape_extract.h ShapeExtract_FileSums). Written 2026-11-23 by Melanikus (Dietrich) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 // Modified 2026-12-09 for the AvP port: (6) the old tools' package's own files known too, and the special pickup on the closed list.
 // USE: host_shape_typed_test.exe <Invasion.RIF> (only read; nothing is saved). Stock Invasion holds smrtam01 (ammo: smartgun) and pistol (weapon: marine pistol)

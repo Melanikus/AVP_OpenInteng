@@ -1,4 +1,4 @@
-// The test for src/host/field_edit: a value changed in the field panel is checked by the field model and put into the bytes of its chunk.
+// The test for openinteng/modes/shared/fields/field_edit: a value changed in the field panel is checked by the field model and put into the bytes of its chunk.
 // Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // It runs none of the editor and reads no file, and it needs no chunk library: a chunk is only a name the store knows it by, so a test's

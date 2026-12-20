@@ -1,0 +1,28 @@
+# ACCEPTANCE (red first; 2026-12-18, Fast Files, openinteng/engine/files/fast_files.h): on Genshd1 and the REAL stock packs, Fast Files > Unpack Textures (this level) takes out only the pictures the
+# level names that live in a pack (BMPNAMES: 29 of them), says so before it writes, and leaves every other picture of the packs where it is. The tool compares each file written with its member.
+# RED on the editor before this change: the hub has no Fast Files menu.
+# changes-data
+make-level cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" setup room
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+state
+wait 400
+click-bar Fast Files > Unpack Textures (this level)
+wait 1500
+state
+expect-dialog Fast Files: Unpack Textures (this level)
+expect-field-has dialoglabels Also make a PNG beside each RIM that is written
+expect-field-has dialoglabels \graphics\),
+expect-field-has dialoglabels 29 pictures (.RIM) will be taken out of 3 fast file packs
+expect-field-has dialoglabels 29 pictures to write now; 0 already there
+expect-field-has dialoglabels 0 of the level's pictures are already loose and in no pack
+picture 1
+click-button Ok
+wait 3000
+state
+expect-dialog Fast Files
+expect-field-has dialoglabels 29 written
+expect-status Fast Files: 29 written, 0 skipped, 0 refused
+picture 2
+click-button Ok
+wait 400
+verify cmd /c cd /d "{datadir}" && node "{scenariodir}fast_files_tool.js" check count 29

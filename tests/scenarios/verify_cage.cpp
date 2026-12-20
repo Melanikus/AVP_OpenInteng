@@ -1,4 +1,4 @@
-// verify_cage: Set Parent's storage cube in a level file a scenario saved (src/host/avpx_cage.h). Written 2026-12-08 for AVP_OpenInteng.
+// verify_cage: Set Parent's storage cube in a level file a scenario saved (openinteng/engine/level/avpx_cage.h). Written 2026-12-08 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: verify_cage.exe <level.rif> caged <links>     the level holds ONE AVPXCAGE module, its AVPXPRNT holds <links> links, and every linked child is

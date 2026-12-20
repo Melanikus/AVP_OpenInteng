@@ -1,4 +1,4 @@
-// The test for ShapeMergeEdit_Objects (src/host/shape_merge_edit.cpp, Construction > Object > Merge Objects) with shapes that have MERGE DATA, SHPMRGDT (TB-C8c of
+// The test for ShapeMergeEdit_Objects (openinteng/modes/shape-mode/shape_merge_edit.cpp, Construction > Object > Merge Objects) with shapes that have MERGE DATA, SHPMRGDT (TB-C8c of
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): on a REAL level (the first program argument) it finds two objects Merge Objects takes, at least one with SHPMRGDT,
 // merges the second into the first through the edit store, saves a COPY, loads it with the game's own loader, and checks the merged SHPMRGDT: the first's entries, then the second's, each -1
 // kept and any other plus the first's count (FUN_00449cf0 0x44a466-0x44a4ba); a shape without SHPMRGDT counts as all -1 (INTENG BUG, FIXED: inteng reads an empty list).

@@ -4,7 +4,7 @@
 // "AVP_OpenInteng's own code".
 //
 // WHY IT IS NEEDED. Two saves of the same untouched level are never the same bytes, by design: every save runs inteng's prepare_for_output
-// (File_Chunk::write_file, avpx 3dc/win95/mishchnk.cpp), which moves on the version counter of every object header (OBJHEAD1), shape header
+// (File_Chunk::write_file, avpx avpx/engine/files/mishchnk.cpp), which moves on the version counter of every object header (OBJHEAD1), shape header
 // (SHPHEAD1), environment header (ENDTHEAD), enum header (ENUMHEAD) and sprite header (ASPRHEAD); and the game's levels are packed
 // (Huffman-coded, "REBCRIF1"), so one changed byte spreads over the whole file. Two developers lost 45 minutes to this on 2026-11-17 and
 // each wrote a check of their own for it; this is the one check for everyone.

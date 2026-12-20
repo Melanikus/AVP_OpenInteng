@@ -1,4 +1,4 @@
-// The test for a picture made a square texture's size (src/model/image_fit.h: the RIM import's step 3). Written 2026-11-23 by Melanikus (Vasquez) for
+// The test for a picture made a square texture's size (openinteng/engine/model/image_fit.h: the RIM import's step 3). Written 2026-11-23 by Melanikus (Vasquez) for
 // AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //   (1) Fit, 300 x 200 of one colour into 128: the picture 128 x 85 in the middle (rows 21 to 105), that colour exactly; the bars black and opaque, or
 //       see-through when asked

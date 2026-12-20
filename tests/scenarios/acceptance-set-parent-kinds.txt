@@ -1,0 +1,163 @@
+# ACCEPTANCE (2026-12-17, OI #170 item 1 and AvP #468: which placed objects follow a track object). On the trolley map (editor-scene-maps/set-parent/SetParentTrolley.rif, Area52; Bag11
+# is the trolley, ticked "carries riders"), each object chosen with Object > Find and given its parent from the right-click pop-up (Set Parent (AvPx)...):
+#   - a PROP (vent01, a static placed object) follows the trolley (before this change: "not yet in AvPx")
+#   - a TRACK OBJECT (Bag01) follows the trolley and keeps moving along its own track (before: "a track object can't follow another")
+#   - a CHAIN: Bag02 follows Bag01, and the prop medcab02 follows Bag02, depth three (before: refused, one level only)
+#   - a SWITCH THAT MOVES ON ITS OWN TRACK (brge-swch) follows the trolley (before: not offered)
+#   - a LOOP is refused in words (Bag01 made to follow Bag02, which follows Bag01)
+#   - a kind that never follows is refused in words, named: a platform lift (CANSLIFT; the others, a door, a lift, a console ..., in host_parent_kind_test)
+#   - the saved copy, read back as the game reads it, holds the five links
+# RED on the editor before this change: the first step got "not yet in AvPx".
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+# 1. a prop: vent01 follows the trolley
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is vent01
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status (a prop) follows
+picture 1
+# 2. a track object: Bag01 follows the trolley
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Bag01
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status keeps moving along its own track
+expect-status follows
+picture 2
+# 3. a chain: Bag02 follows Bag01
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Bag02
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag01 #358
+wait 800
+state
+expect-no-dialog
+expect-status keeps moving along its own track
+picture 3
+# 4. depth three: the prop medcab02 follows Bag02
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is medcab02
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag02 #357
+wait 800
+state
+expect-no-dialog
+expect-status (a prop) follows
+picture 4
+# 5. a switch that moves on its own track: brge-swch follows the trolley
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is brge-swch
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag11 #348
+wait 800
+state
+expect-no-dialog
+expect-status a switch that moves on its own track
+expect-status follows
+picture 5
+# 6. a loop is refused in words: Bag01 made to follow Bag02, which follows Bag01
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is Bag01
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
+click-popup 5
+wait 500
+state
+expect-dialog Set Parent (AvPx): the track object to follow
+click-choice Bag02 #357
+wait 800
+state
+expect-no-dialog
+expect-status in a loop
+picture 6
+# 7. a kind that never follows: a platform lift, named
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is CANSLIFT
+expect-no-dialog
+wait 400
+click-view 0.1 0.12 right
+wait 500
+state
+expect-no-dialog
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
+wait 500
+state
+expect-status a platform lift never follows a track object
+picture 7
+# 8. the saved copy, read back as the game reads it: five links
+save-copy
+verify verify_parents.exe {copy} 5 vent01@Bag11 Bag01@Bag11 Bag02@Bag01 medcab02@Bag02 brge-swch@Bag11

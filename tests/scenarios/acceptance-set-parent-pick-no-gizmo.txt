@@ -14,11 +14,15 @@ expect-screen Object Placement
 camera-orbit Pboost3 45 30 2500
 wait 600
 remember-field camera
+click-view 0.5 0.5
+wait 500
+state
+expect-field selectedname Pboost3
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Object: Pboost3
-click-choice Set Parent (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 click-choice (Pick it in the 3D view)
 wait 500
@@ -35,8 +39,12 @@ picture 2
 camera-orbit Pboost3 45 30 2500
 wait 600
 expect-field-same camera
-# the Pick is over: a right click on the pick-up is its own again
+# the Pick is over: a left click selects the pick-up again (or lands on its gizmo, if it stayed selected), and a right click on it opens the pop-up with Set Parent
+click-view 0.5 0.5
+wait 500
+state
+expect-field selectedname Pboost3
 click-view 0.5 0.5 right
 wait 500
 state
-expect-dialog Object: Pboost3
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode

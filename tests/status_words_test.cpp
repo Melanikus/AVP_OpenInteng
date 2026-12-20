@@ -1,4 +1,4 @@
-// status_words_test.cpp: the status line's words are a copy the status line owns (src/host/status_words.h). Twice the status line read freed memory because it held a pointer
+// status_words_test.cpp: the status line's words are a copy the status line owns (openinteng/engine/core/status_words.h). Twice the status line read freed memory because it held a pointer
 // into another string's buffer; these checks set it from strings that are then given new words, moved, cleared and freed, and read it back. Written 2026-11-18 by Melanikus
 // (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
@@ -154,6 +154,38 @@ int main()
 	Check(StatusWords_ShownWhereIntengHidesIt(StatusSayer::WaypointPlot, true, false), "the Waypoint screen draws the auto-plot's progress and end line");
 	Check(!StatusWords_ShownWhereIntengHidesIt(StatusSayer::WaypointPlot, false, true) && !StatusWords_ShownWhereIntengHidesIt(StatusSayer::WaypointPlot, false, false),
 		"and only there");
+
+	// WHICH SCREENS DRAW IT (StatusWords_Drawn): inteng's own screens without a status line draw none, whoever said the words; the Waypoint screen and Strategy's edit
+	// view draw their own tools' words only; every other screen draws it
+	{
+		StatusSayer const everySayer[] = { StatusSayer::Other, StatusSayer::WaypointMouse, StatusSayer::StrategyView, StatusSayer::WaypointPlot };
+		bool hubHides = true;
+		bool otherDraws = true;
+
+		for (StatusSayer const sayer : everySayer)
+		{
+			hubHides = hubHides && !StatusWords_Drawn(StatusScreen::Hierarchy, sayer) && !StatusWords_Drawn(StatusScreen::TrackEditing, sayer) &&
+				!StatusWords_Drawn(StatusScreen::Hub, sayer);
+			otherDraws = otherDraws && StatusWords_Drawn(StatusScreen::Other, sayer);
+			Check(StatusWords_Drawn(StatusScreen::Waypoint, sayer) == StatusWords_ShownWhereIntengHidesIt(sayer, true, false) &&
+				StatusWords_Drawn(StatusScreen::StrategyEditView, sayer) == StatusWords_ShownWhereIntengHidesIt(sayer, false, true),
+				"the Waypoint screen and Strategy's edit view draw what StatusWords_ShownWhereIntengHidesIt says, sayer " + std::to_string((int)sayer));
+		}
+
+		Check(hubHides, "the Hierarchy screen, the track being edited and the hub draw no status line, whoever said the words");
+		Check(otherDraws, "every other screen draws it, whoever said the words");
+
+		// MODULE LINKING DRAWS IT (a named difference from inteng, the choice of 2026-12-20: "Bring the status line back"): its picks, links and AutoLink runs say
+		// what they did at the foot of the view ("Current module: SHED06 (0 links)", "Close Branch done", "AutoLink: running")
+		bool linkingDraws = true;
+
+		for (StatusSayer const sayer : everySayer)
+		{
+			linkingDraws = linkingDraws && StatusWords_Drawn(StatusScreen::ModuleLinking, sayer);
+		}
+
+		Check(linkingDraws, "Module Linking draws the status line, whoever said the words");
+	}
 
 	// A LEAD FOR ONE SAYER (Dietrich 2026-11-23, the alpha.6 cut: All stock maps' level in front of the plot's own progress, which it says later in the frame)
 	{

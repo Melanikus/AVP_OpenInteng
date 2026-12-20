@@ -17,13 +17,17 @@ expect-screen Object Placement
 camera -2530 10179 -159997 512
 camera-look 341 0
 wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-status Picked: object
+expect-field selectedname PACK
 click-view 0.5 0.5 right
 wait 500
 state
 picture 1
-expect-status Picked: object
-expect-dialog Object: PACK
-click-choice Set Parent (AvPx)...
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
+click-popup 5
 wait 500
 state
 picture 2
@@ -47,18 +51,21 @@ click-view 0.5 0.5 right
 wait 500
 state
 picture 4
-expect-dialog Object: PACK, follows cam01
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Clear Parent (AvPx)|Shape Mode
 key Esc
 wait 300
 # PACK 130 at -32 1704 -187960, the last of the six: it follows nothing
 camera 886 954 -188878 512
 camera-look 341 0
 wait 600
+click-view 0.5 0.5
+wait 500
+state
+expect-field selectedname PACK
 click-view 0.5 0.5 right
 wait 500
 state
 picture 5
-expect-dialog Object: PACK
-expect-field-not-has dialog follows
+expect-popup-rows Create Weapon|Create Ammo|Create Light|Create Other|Set Parent (AvPx)...|Shape Mode
 key Esc
 wait 300

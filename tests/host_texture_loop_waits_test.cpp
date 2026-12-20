@@ -1,4 +1,4 @@
-// host_texture_loop_waits_test.cpp: CAM-9's rule (src/host/texture_loop_waits.h): which of Texture Map's waits keep Home and Insert out, as inteng runs them as loops of their
+// host_texture_loop_waits_test.cpp: CAM-9's rule (openinteng/modes/texture-map/texture_loop_waits.h): which of Texture Map's waits keep Home and Insert out, as inteng runs them as loops of their
 // own. Each wait alone keeps them out, none lets them in, and both plane modes count. Written 2026-11-19 by Melanikus (Drake) for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>

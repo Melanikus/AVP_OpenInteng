@@ -1,0 +1,100 @@
+# Light Sourcing (with Doors): its tour (2026-12-20), from the 13 tasks of the screen's task list, in the tour format (tools/*/tour-format.md of the AvP-docs repository, which the runner reads).
+# Run hidden on Linux (the fold tip 43bcf2763e) and on Windows (the fold exe 2ea7cb36) with the tour runners: PASS 19 of 19 on both, every-switch PASS.
+# THE LIGHT: light_5 of Stranded, at 135 round, 45 up, 3000 mm: the orbit's wall check says that stop is clear and the marker and the landed ship it lights are both in the view.
+#   (light_1, the first try, sits in a tight bay where all eight stops at 4000 mm are behind a wall or an object, and only 315 round at 3000 mm is clear.)
+# THE WORDS, read from the runs, not guessed: Select > Light "A click on the view picks a light"; the pick "Picked: light 5, its marker under the pointer" (the marker turns red, a gizmo shows, the
+#   fields panel draws top left); the next attribute (period) "Spread: 180.00 deg (+ and - change it)", minus*20 "Spread: 151.35 deg" (plus does nothing at the 180 maximum); Doors "Doors open: the doors
+#   are drawn open and Save Intensities lights them so"; Save Intensities "Intensities saved for the game (doors open): 63 modules, 2867 vertices, 0 lights off, 1 placed lights that follow a parent (AvPx) left out";
+#   Help > General shows two texts that each end "Click to continue." (Enter twice).
+# EDGE > SOFT works on a MODULE's shape only: every placed object tried (a weapon, a tree, a grenade, a skeeter, a medical box) says "this shape is one inteng leaves alone (its header flag 0x1000)".
+#   canyon 02 is a module: 120 degrees changes 35 points, which the picture does not show (the status words do).
+screen  Light Sourcing (with Doors)
+level  Stranded.rif
+subject  light_5
+wiki  Light Sourcing
+
+part  Pick a light and read it
+step  Look at the light
+do  orbit:light_5:45:360:3000:135
+expect  log has stop 1 of 1, 135 round
+picture
+step  Select > Light, then click the light
+do  menu:Select>Light
+expect  status has A click on the view picks a light
+step  Click the light
+do  click:640:360
+expect  status has Picked: light 5, its marker under the pointer
+picture
+
+part  Change what a light does
+step  Choose an attribute and change it
+do  orbit:light_5:45:360:3000:135,menu:Select>Light,click:640:360,period,minus*20
+expect  status has Spread
+picture
+step  Hide it, show it, update it
+do  i,i,u
+expect  status has Light 5 updated
+say  I flips the light invisible; U clears its "changed" bit so it stops rotating.
+
+part  Move a light
+step  Pick the light to move
+do  orbit:light_5:45:360:3000:135,menu:Select>Light,click:640:360
+expect  status has Picked: light 5
+picture
+step  Fly the light, then put it down
+do  l,wait:2,camera:30059:-12301:12150:1534:516,wait:3,l,wait:2,camera:33059:-12301:10150:1534:516,wait:3
+film  4
+expect  status has Fly light off
+say  L flies the picked light with the camera (inteng's Help): it rides with the camera, so it is not in the view while it is flown; L again puts it down where the camera is. The step jumps the camera 3 m aside with the light, puts it down, and jumps back: the light is then seen at its new place (the camera keys 1, 3 and the arrows did not move the camera in a -keys run). The film starts from the still of the picked light.
+
+part  Choose which lights count
+step  Switch one off, then all on
+do  orbit:light_5:45:360:3000:135,menu:Select>Light,click:640:360,menu:Lights>Toggle_on/off,menu:Lights>Switch_all_on
+expect  status has Every light is on
+step  Hide all, unhide all
+do  menu:Lights>Toggle_on/off,menu:Lights>Hide_All,menu:Lights>Unhide_All
+expect  status has lights shown
+
+part  Doors
+step  Close the doors, open them
+do  orbit:light_5:45:360:3000:135,menu:Doors>Close,menu:Doors>Open
+expect  status has Doors open
+
+part  Work the light out and keep it
+step  The view before saving
+do  orbit:light_5:45:360:3000:135
+expect  log has stop 1 of 1, 135 round
+picture
+step  Save intensities for the game
+do  menu:Mode>Save_Intensities_for_Game
+expect  status has Intensities saved for the game
+say  Before and after on one view: the same stop as the first picture of this part, taken after the save.
+step  Switch the light off, save, switch it on again
+do  menu:Select>Light,click:640:360,menu:Lights>Toggle_on/off,menu:Mode>Save_Intensities_for_Game,menu:Lights>Toggle_on/off
+expect  status has Light 5 is on
+say  The save counts the lights that were off: "1 lights off" in its words. On Stranded the shading in the picture does not change (the level's stored light is what the view draws), so the words are the proof.
+step  Save intensities for the tools
+do  menu:Mode>Save_Intensities_for_Tools
+expect  status has Intensities saved for the tools
+
+part  Smooth an object's edges
+step  Pick a module, then Edge > Soft
+do  orbit:light_5:45:360:3000:135,orbit:module_canyon_02:45:360:0:135,menu:Select>Object,click:640:360,menu:Edge>Soft,type:120,enter
+expect  status has Soft edges at 120 degrees: 35 points have a new normal
+say  Edge > Soft works on a module's shape; a placed object's shape (a weapon, a tree) is refused: "this shape is one inteng leaves alone (its header flag 0x1000)". The shading hardly changes on screen: it is the status words that show the work.
+say  Types a maximum angle in the box that opens (flat is 0); one object before and after.
+
+part  Help, screenshot, the sky and leaving
+step  Help > General
+do  orbit:light_5:45:360:3000:135,menu:Help>General,wait:3,enter,wait:3,enter
+expect  log has menu help>general: clicked "general"
+step  Screenshot
+do  menu:Screenshot>Screenshot
+expect  log has the title is the row "screenshot"
+step  Play the sky (AvPx)
+do  menu:AvPx_Sky_Map>Play_the_sky...
+expect  log has the title is the row "play the sky..."
+film  6
+step  Exit
+do  menu:Mode>Exit
+expect  status has Camera position saved

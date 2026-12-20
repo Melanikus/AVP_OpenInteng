@@ -1,4 +1,4 @@
-// The test for the RIM writer (src/model/rim_write.h): a paletted picture written in the stock form and read back through the GAME'S OWN reader (avpx's
+// The test for the RIM writer (openinteng/engine/model/rim_write.h): a paletted picture written in the stock form and read back through the GAME'S OWN reader (avpx's
 // RimLoader, the one the editor and the game load pictures with), pixel for pixel. Written 2026-11-23 by Melanikus (Vasquez) for AVP_OpenInteng, the RIM
 // import's step 5 (AvP-docs director/plan-rim-import.md). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //   (1) 128 x 128, 256 colours, no transparency: the first 88 bytes are a stock level texture's own, byte for byte (graphics\Envrnmts\GenShd1\Airvent01.RIM

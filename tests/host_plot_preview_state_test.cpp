@@ -1,4 +1,4 @@
-// host_plot_preview_state_test.cpp: THE PLOT'S PREVIEW's state line (src/host/plot_preview_state.h; the owner 11-21: "draw the module being linked at the bottom
+// host_plot_preview_state_test.cpp: THE PLOT'S PREVIEW's state line (openinteng/modes/waypoint/plot_preview_state.h; the owner 11-21: "draw the module being linked at the bottom
 // right/bottom 40% of the screen space with aspet ratio"): the "plotpreview" field's words for each thing the preview can show (off before a plot, on with its inset,
 // off after a plot with its count kept), the field on the state line, and every number found by the harness's own rule (expect-number: the first place the label's
 // words appear in the field, then the whole number after them), so no label is found inside another.

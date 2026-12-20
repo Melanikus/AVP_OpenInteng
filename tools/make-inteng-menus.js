@@ -1,11 +1,11 @@
-// make-inteng-menus.js: writes src/host/inteng_menus.cpp, every menu of the old editor (Rebellion's inteng, 2000) as the editor shows
+// make-inteng-menus.js: writes openinteng/engine/core/inteng_menus.cpp, every menu of the old editor (Rebellion's inteng, 2000) as the editor shows
 // them, from docs/inteng/inteng-menus.json (inteng.exe's 16 menu tables) and docs/inteng/menu-status.json (what the editor does of them).
 // Written 2026-11-15 by Melanikus (Dietrich) for AVP_OpenInteng (A6, the all-menus build). AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
 //
 // Use, from the repository's root:
-//   node tools/make-inteng-menus.js           writes src/host/inteng_menus.cpp
-//   node tools/make-inteng-menus.js --check   writes nothing: says whether src/host/inteng_menus.cpp is what the two files make, byte for
+//   node tools/make-inteng-menus.js           writes openinteng/engine/core/inteng_menus.cpp
+//   node tools/make-inteng-menus.js --check   writes nothing: says whether openinteng/engine/core/inteng_menus.cpp is what the two files make, byte for
 //                                             byte (the gate runs this), and gives back 1 when it isn't
 //
 // THE MENUS FILE IS HOSTILE (Tao 3): it was read out of a program we didn't write. So before anything is made of it, its sha256 has to be
@@ -23,7 +23,7 @@ const crypto = require('crypto');
 // The menus file's sha256, as Vasquez's read wrote it (docs/inteng/README.md says which read and how to make it again)
 const kMenusSha256 = 'bf0cdf842d5b52b9a48d9598cb86848e6826d8721ff35bdd84ffe9702d3527ee';
 
-// The menu bar's limits (src/ui/menu_bar.h): the generated file checks them again with static_assert, so the two can never drift apart
+// The menu bar's limits (openinteng/modes/shared/widgets/menu_bar.h): the generated file checks them again with static_assert, so the two can never drift apart
 const kNameMost = 64;
 const kTagMost = 24;
 // (96 items under one title: Texture Map's longest drop-down has 61 and the drop-down scrolls; 16 titles on one bar: Waypoint's second row, page 3, has 14)
@@ -43,11 +43,11 @@ const kMostBuiltRecords = 400;   // records on one page (Texture Map's biggest h
 
 const kTagWords = { none: '', wip: ' [wip]', blender: ' [Blender]', noavp: ' [no AvP]', unfinished: ' [unfinished in inteng]' };
 const kTagCpp = { none: 'None', wip: 'Wip', blender: 'Blender', noavp: 'NoAvp', unfinished: 'Unfinished' };
-const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub', keys: 'Keys', find: 'Find', moverel: 'MoveRelative', delete: 'DeleteObject', createlike: 'CreateLikeSelected', setbase: 'SetBaseModule', findsmall: 'FindSmallModules', keysmode: 'ConstructionKeys', screenshot: 'Screenshot', copytrack: 'CopyTrack', pastetrackabs: 'PasteTrackAbsolute', findnotdone: 'FindNotDone', writeasc: 'WriteAsc', writeascdoors: 'WriteAscDoorsClosed', writec: 'WriteC', linkcurrent: 'LinkSetCurrent', linknormal: 'LinkNormal', linkbranch: 'LinkBranch', linkdelete: 'LinkDelete', linkclose: 'LinkClose', selectlight: 'SelectLights', selectobject: 'SelectObjects', lighthelp: 'LightHelp', hideall: 'HideAllLights', unhideall: 'UnhideAllLights', quickcreate: 'QuickCreate', altloc: 'AltLocation', screenwhite: 'ToScreenNoTextures', recalcentry: 'RecalcEntryPoints', recalcnormals: 'RecalculateNormals', moverelpoly: 'MoveRelToPoly', replaceshape: 'ReplaceShape', adjadd: 'AdjacentAdd', adjdelete: 'AdjacentDelete', adjsetcurrent: 'AdjacentSetCurrent', deletemoduledata: 'DeleteModuleData', mergeobjects: 'MergeObjects', linkexit: 'LinkExit', viewpolygon: 'ViewPolygon', viewpolyline: 'ViewPolyline', viewfilledpolyline: 'ViewFilledPolyline', linkview: 'LinkView', linkhide: 'LinkHide', deletelinks: 'DeleteLinksPicked', deletelinksall: 'DeleteLinksAll', typemodule: 'ChangeToModule', typeplaced: 'ChangeToPlaced', rescale: 'Rescale', centretop: 'MoveCentreTop', centrebottom: 'MoveCentreBottom', reverselinks: 'ReverseLinksPicked', reverselinksall: 'ReverseLinksAll', linkopen: 'LinkOpen', chooserstart: 'ChooserStart', chooserwith: 'ChooserWith', chooserwithout: 'ChooserWithout', choosercreate: 'ChooserStartCreate', autolinkmodule: 'AutoLinkModule', autolinkenv: 'AutoLinkEnvironment', autolinkmodulenew: 'AutoLinkModuleNew', autolinkenvnew: 'AutoLinkEnvironmentNew', setvisibility: 'SetVisibility', autolinkload: 'AutoLinkLoadFile', linkexitnew: 'LinkExitNew', linkexitall: 'LinkExitAll', linkhelp: 'LinkHelp', linkwithavp: 'LinkWithAvp', viewdistance: 'ViewDistanceToggle', onlylinked: 'OnlyLinkedToggle', selectpoly: 'SelectByPolygons', preferbmp: 'PreferBmp', polyviewdist: 'PolygonViewDistance', showall: 'ShowAllModules', objhide: 'HideObjects', objunhidelast: 'UnhideLastObject', objunhideall: 'UnhideAllObjects', strategy: 'Strategy', findobject: 'FindObject', mixed: 'MixedView', polycounts: 'ShowPolyCounts', selectcentres: 'SelectWithCentres', path: 'PathCommand', hierarchy: 'HierarchyCommand', savecopy: 'SaveCopy', waypoint: 'WaypointCommand', doorsclose: 'DoorsClose', doorsopen: 'DoorsOpen', lighttoggle: 'LightToggle', lightswitchallon: 'LightSwitchAllOn', saveintgame: 'SaveIntensitiesGame', saveinttools: 'SaveIntensitiesTools', special: 'SpecialCommand', soften: 'SoftEdge', lighthier: 'LightHierarchy', lightseq: 'LightSequence', trackedit: 'TrackEdit', texturemap: 'TextureMapCommand', viewlighting: 'ViewLighting', opcounts: 'PlacementPolyCounts', snapvertex: 'SnapToVertex', gravity: 'GravityToggle', splitscreen: 'SplitScreenToggle', moverelmodule: 'MoveRelativeToModule', fixtears: 'FixTearsSelected', fixtearsall: 'FixTearsEvery', recentrepoly: 'RecentrePolygon', pastetrackrel: 'PasteTrackRelative', exitmode: 'ExitMode', adjexit: 'AdjacentExit', adjshowall: 'AdjacentShowAll', adjviewdistance: 'AdjacentViewDistance', moduleoverlaps: 'ModuleOverlaps', placementkeys: 'PlacementKeys', placedhier: 'PlacedHierarchy', acoustic: 'AcousticCommand', textscale: 'TextScale', videomode: 'VideoModeEnter', videobrowse: 'VideoBrowse', skymapenter: 'SkyMapEnter', skymap: 'SkyMap', skyclock: 'SkyClock', textureimport: 'TextureImport', texturerename: 'TextureRename', texturereplace: 'TextureReplace', soundload: 'SoundLoad', watersurface: 'WaterSurface', wateroptions: 'WaterOptions', waterfall: 'Waterfall', predatorpickup: 'PredatorPickup', exportmap: 'ExportMap' };
+const kWorkCpp = { none: 'None', quit: 'Quit', screen: 'ToScreen', hub: 'ToHub', keys: 'Keys', find: 'Find', moverel: 'MoveRelative', delete: 'DeleteObject', createlike: 'CreateLikeSelected', setbase: 'SetBaseModule', findsmall: 'FindSmallModules', keysmode: 'ConstructionKeys', screenshot: 'Screenshot', copytrack: 'CopyTrack', pastetrackabs: 'PasteTrackAbsolute', findnotdone: 'FindNotDone', writeasc: 'WriteAsc', writeascdoors: 'WriteAscDoorsClosed', writec: 'WriteC', linkcurrent: 'LinkSetCurrent', linknormal: 'LinkNormal', linkbranch: 'LinkBranch', linkdelete: 'LinkDelete', linkclose: 'LinkClose', selectlight: 'SelectLights', selectobject: 'SelectObjects', lighthelp: 'LightHelp', hideall: 'HideAllLights', unhideall: 'UnhideAllLights', quickcreate: 'QuickCreate', altloc: 'AltLocation', screenwhite: 'ToScreenNoTextures', recalcentry: 'RecalcEntryPoints', recalcnormals: 'RecalculateNormals', moverelpoly: 'MoveRelToPoly', replaceshape: 'ReplaceShape', adjadd: 'AdjacentAdd', adjdelete: 'AdjacentDelete', adjsetcurrent: 'AdjacentSetCurrent', deletemoduledata: 'DeleteModuleData', mergeobjects: 'MergeObjects', linkexit: 'LinkExit', viewpolygon: 'ViewPolygon', viewpolyline: 'ViewPolyline', viewfilledpolyline: 'ViewFilledPolyline', linkview: 'LinkView', linkhide: 'LinkHide', deletelinks: 'DeleteLinksPicked', deletelinksall: 'DeleteLinksAll', typemodule: 'ChangeToModule', typeplaced: 'ChangeToPlaced', rescale: 'Rescale', centretop: 'MoveCentreTop', centrebottom: 'MoveCentreBottom', reverselinks: 'ReverseLinksPicked', reverselinksall: 'ReverseLinksAll', linkopen: 'LinkOpen', chooserstart: 'ChooserStart', chooserwith: 'ChooserWith', chooserwithout: 'ChooserWithout', choosercreate: 'ChooserStartCreate', autolinkmodule: 'AutoLinkModule', autolinkenv: 'AutoLinkEnvironment', autolinkmodulenew: 'AutoLinkModuleNew', autolinkenvnew: 'AutoLinkEnvironmentNew', setvisibility: 'SetVisibility', autolinkload: 'AutoLinkLoadFile', linkexitnew: 'LinkExitNew', linkexitall: 'LinkExitAll', linkhelp: 'LinkHelp', linkwithavp: 'LinkWithAvp', viewdistance: 'ViewDistanceToggle', onlylinked: 'OnlyLinkedToggle', selectpoly: 'SelectByPolygons', preferbmp: 'PreferBmp', polyviewdist: 'PolygonViewDistance', showall: 'ShowAllModules', objhide: 'HideObjects', objunhidelast: 'UnhideLastObject', objunhideall: 'UnhideAllObjects', strategy: 'Strategy', findobject: 'FindObject', mixed: 'MixedView', polycounts: 'ShowPolyCounts', selectcentres: 'SelectWithCentres', path: 'PathCommand', hierarchy: 'HierarchyCommand', savecopy: 'SaveCopy', waypoint: 'WaypointCommand', doorsclose: 'DoorsClose', doorsopen: 'DoorsOpen', lighttoggle: 'LightToggle', lightswitchallon: 'LightSwitchAllOn', saveintgame: 'SaveIntensitiesGame', saveinttools: 'SaveIntensitiesTools', special: 'SpecialCommand', soften: 'SoftEdge', lighthier: 'LightHierarchy', lightseq: 'LightSequence', trackedit: 'TrackEdit', texturemap: 'TextureMapCommand', viewlighting: 'ViewLighting', opcounts: 'PlacementPolyCounts', snapvertex: 'SnapToVertex', gravity: 'GravityToggle', splitscreen: 'SplitScreenToggle', moverelmodule: 'MoveRelativeToModule', fixtears: 'FixTearsSelected', fixtearsall: 'FixTearsEvery', recentrepoly: 'RecentrePolygon', pastetrackrel: 'PasteTrackRelative', exitmode: 'ExitMode', adjexit: 'AdjacentExit', adjshowall: 'AdjacentShowAll', adjviewdistance: 'AdjacentViewDistance', moduleoverlaps: 'ModuleOverlaps', placementkeys: 'PlacementKeys', placedhier: 'PlacedHierarchy', acoustic: 'AcousticCommand', textscale: 'TextScale', videomode: 'VideoModeEnter', videobrowse: 'VideoBrowse', skymapenter: 'SkyMapEnter', skymap: 'SkyMap', shapemodeenter: 'ShapeModeEnter', shapemode: 'ShapeMode', skyclock: 'SkyClock', textureimport: 'TextureImport', texturerename: 'TextureRename', texturereplace: 'TextureReplace', soundload: 'SoundLoad', watersurface: 'WaterSurface', wateroptions: 'WaterOptions', waterfall: 'Waterfall', predatorpickup: 'PredatorPickup', exportmap: 'ExportMap', unpacklevel: 'FastUnpackLevel', unpackall: 'FastUnpackAll' };
 
 
 // What an item of a stand-in's own menus may do (the ones of the tables' items that need no table, and the strategy mode's)
-const kWorkOfStandIn = ['find', 'hub', 'strategy', 'path', 'savecopy', 'findobject', 'trackedit', 'acoustic', 'videobrowse', 'skymap', 'skyclock'];
+const kWorkOfStandIn = ['find', 'hub', 'strategy', 'path', 'savecopy', 'findobject', 'trackedit', 'acoustic', 'videobrowse', 'skymap', 'skyclock', 'shapemode'];
 
 class Refused extends Error {}
 
@@ -336,7 +336,63 @@ function readStatus(bytes, menus) {
 
 	// "extras" is optional: items of OURS on a built page that inteng has no record for (Track Editing's Turn End). "additions" is optional too: items of OURS put into one of
 	// inteng's tables (the hub's File > Save, the owner's), each NAMED by its note, which the C++ carries as a comment over the item
-	exactKeys(status, ['screens', 'items', 'standIns'].concat('extras' in status ? ['extras'] : [], 'additions' in status ? ['additions'] : []), 'the status file');
+	// "corrections" is optional too: OUR corrections of inteng's own words on an item (a misspelling), each NAMED by its note as an addition is
+	exactKeys(status, ['screens', 'items', 'standIns'].concat('extras' in status ? ['extras'] : [], 'additions' in status ? ['additions'] : [],
+		'corrections' in status ? ['corrections'] : []), 'the status file');
+
+	if ('corrections' in status) {
+		if (!Array.isArray(status.corrections)) {
+			refuse('the status file\'s corrections are not a list');
+		}
+
+		const corrected = new Set();
+
+		status.corrections.forEach((correction, i) => {
+			const at = `status correction ${i}`;
+
+			// A correction names its record by the record's address in inteng.exe and gives the words read there ("from"), so it can never land on another
+			// record, and a change of the read-out it was made for refuses it instead of correcting something else. inteng-menus.json keeps inteng's own words
+			exactKeys(correction, ['record', 'from', 'to', 'note'], at);
+			hex(correction.record, `${at}'s record`);
+
+			const found = menus.tables.flatMap((t) => t.records).filter((r) => r.address === correction.record);
+
+			if (found.length !== 1) {
+				refuse(`${at}: ${found.length} records at ${correction.record}, not 1`);
+			}
+
+			if (corrected.has(correction.record)) {
+				refuse(`${at}: the record at ${correction.record} is corrected twice`);
+			}
+
+			corrected.add(correction.record);
+
+			if (found[0].kind === 0 || found[0].words === '') {
+				refuse(`${at}: the record at ${correction.record} is a menu's title or a blank line, not an item`);
+			}
+
+			if (found[0].words !== correction.from) {
+				refuse(`${at}: the record at ${correction.record} reads "${found[0].words}", not "${correction.from}"`);
+			}
+
+			words(correction.to, `${at}'s to`);
+
+			if (correction.to === correction.from) {
+				refuse(`${at}: its to is its from: it corrects nothing`);
+			}
+
+			if (shown(correction.to).length > kNameMost) {
+				refuse(`${at}: its to is longer than ${kNameMost} letters`);
+			}
+
+			// the note becomes a C++ comment, as an addition's does
+			text(correction.note, `${at}'s note`);
+
+			if (correction.note.length > 400 || correction.note.includes('\\') || correction.note.includes('??')) {
+				refuse(`${at}: its note is longer than 400 letters or holds a "\\" or "??"`);
+			}
+		});
+	}
 
 	if ('additions' in status) {
 		if (!Array.isArray(status.additions)) {
@@ -460,7 +516,7 @@ function readStatus(bytes, menus) {
 	status.standIns.forEach((standIn, k) => {
 		// A stand-in may hold menus of its own, for a screen whose menu inteng builds in code (so no table has it): the items we know from
 		// inteng's strings, each with what it does or its tag. Without them the screen is Exit and a "being mapped" line.
-		exactKeys(standIn, 'menus' in standIn ? ['name', 'tag', 'menus'] : 'built' in standIn ? ['name', 'tag', 'built'] : ['name', 'tag'], `stand-in ${k}`);
+		exactKeys(standIn, 'modeItems' in standIn ? ['name', 'tag', 'menus', 'modeItems'] : 'menus' in standIn ? ['name', 'tag', 'menus'] : 'built' in standIn ? ['name', 'tag', 'built'] : ['name', 'tag'], `stand-in ${k}`);
 		text(standIn.name, `stand-in ${k}'s name`);
 
 		// A stand-in whose menus are inteng's own, read from the code that builds them (docs/inteng/inteng-menus-built.json): it names the built screen
@@ -471,6 +527,28 @@ function readStatus(bytes, menus) {
 
 		if (!['wip', 'blender', 'unfinished'].includes(standIn.tag)) {
 			refuse(`stand-in ${k}'s tag is not wip, blender or unfinished`);
+		}
+
+		// the items after Exit in the stand-in's Mode menu (Shape Mode's Help): each one is a name and what it does, with its command number
+		if ('modeItems' in standIn) {
+			if (!('menus' in standIn) || !Array.isArray(standIn.modeItems) || standIn.modeItems.length === 0 || standIn.modeItems.length > kMostItems - 1) {
+				refuse(`stand-in ${k}: its modeItems are not a list of 1 to ${kMostItems - 1} beside its own menus`);
+			}
+
+			standIn.modeItems.forEach((item, i) => {
+				const at = `stand-in ${k}, mode item ${i}`;
+
+				if (Object.keys(item).sort().join(',') !== 'command,does,name') {
+					refuse(`${at}: its fields are not command, does and name`);
+				}
+
+				words(item.name, `${at}'s name`);
+				hex(item.command, `${at}'s command`);
+
+				if (!kWorkOfStandIn.includes(item.does)) {
+					refuse(`${at}: it does ${item.does}`);
+				}
+			});
 		}
 
 		if ('menus' in standIn) {
@@ -766,7 +844,8 @@ function build(menus, status, built) {
 		const records = table.records;
 
 		// level: 0 an item, 1 an item that opens a CASCADE (inteng's kind 1 with kind 2 records under it; reassess/dialog-look-drake.md BAR-10), 2 a row of that cascade (kind 2)
-		const addItem = (menu, name, r, command, words, level = 0) => {
+		// correction: OUR correction of inteng's words on this item (status "corrections"), or null; its note goes over the item in the C++
+		const addItem = (menu, name, r, command, words, level = 0, correction = null) => {
 			const said = level === 1 ? [] : itemOf(table.address, command);
 
 			if (said.length > 1) {
@@ -797,7 +876,8 @@ function build(menus, status, built) {
 				refuse(`table ${table.address}, record ${r}: "${name}${kTagWords[tag]}" is longer than ${kNameMost} letters`);
 			}
 
-			menu.items.push({ name, action: (s + 1) * 0x10000 + r, command, tag, work, toScreen, access: accessIn(name, words), level });
+			menu.items.push({ name, action: (s + 1) * 0x10000 + r, command, tag, work, toScreen, access: accessIn(name, words), level,
+				...(correction ? { note: correction.note, noteList: 'corrections' } : {}) });
 		};
 
 		records.forEach((record, r) => {
@@ -816,9 +896,12 @@ function build(menus, status, built) {
 			} else {
 				const menu = screen.menus[screen.menus.length - 1];
 				const next = records[r + 1];
+				// an item's words corrected by the status file (readStatus checked the correction names this record and the words read there)
+				const correction = (status.corrections || []).find((c) => c.record === record.address) || null;
+				const itemWords = correction ? correction.to : record.words;
 
 				if (record.kind === 1 && next && next.kind === 2) {
-					addItem(menu, shown(record.words), r, command, record.words, 1);   // a cascade's own row (BAR-10); its kind-2 rows follow it, level 2
+					addItem(menu, shown(itemWords), r, command, itemWords, 1, correction);   // a cascade's own row (BAR-10); its kind-2 rows follow it, level 2
 					return;
 				}
 
@@ -826,7 +909,7 @@ function build(menus, status, built) {
 					return;   // a blank line: the bar has no separators yet (ours until run 1), so it's left out
 				}
 
-				addItem(menu, shown(record.words), r, command, record.words, record.kind === 2 ? 2 : 0);
+				addItem(menu, shown(itemWords), r, command, itemWords, record.kind === 2 ? 2 : 0, correction);
 			}
 		});
 
@@ -943,9 +1026,21 @@ function build(menus, status, built) {
 			}),
 		}));
 
-		// a stand-in whose own menus hold its Exit (inteng's own bar, as Acoustic's page 7: Mode > Exit) gets no second one
+		// a stand-in whose own menus hold its Exit (inteng's own bar, as Acoustic's page 7: Mode > Exit) gets no second one. A stand-in may name more items for its Mode menu ("modeItems":
+		// Shape Mode's Help), which follow Exit, each numbered after the screen's own items
 		if (!menus.some((menu) => menu.items.some((item) => item.name === 'Exit'))) {
-			menus.push({ title: 'Mode', items: [exit] });
+			const after = (standIn.modeItems || []).map((item) => {
+				const name = shown(item.name);
+				const tag = 'tag' in item ? item.tag : 'none';
+
+				if (name.length + kTagWords[tag].length > kNameMost) {
+					refuse(`${standIn.name}: "${name}${kTagWords[tag]}" is longer than ${kNameMost} letters`);
+				}
+
+				return { name, action: (s + 1) * 0x10000 + next++, command: 'command' in item ? parseInt(item.command, 16) : 0, tag, work: 'does' in item ? item.does : 'none', toScreen: -1, access: accessIn(name, item.name) };
+			});
+
+			menus.push({ title: 'Mode', items: [exit, ...after] });
 		}
 		screens.push({ name: standIn.name, table: '', menus });
 	});
@@ -991,7 +1086,7 @@ function emit(screens) {
 
 			for (const item of menu.items) {
 				if (item.note) {
-					out.push(`\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, additions): ${item.note}`);
+					out.push(`\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, ${item.noteList || 'additions'}): ${item.note}`);
 				}
 
 				out.push(`\t\t\t{ ${cpp(item.name)}, 0x${item.action.toString(16)}, 0x${item.command.toString(16)}, IntengTag::${kTagCpp[item.tag]}, IntengWork::${kWorkCpp[item.work]}, ${item.toScreen}, ${'access' in item ? item.access : -1}${item.level ? `, ${item.level}` : ''} },`);
@@ -1074,7 +1169,7 @@ module.exports = { readMenus, readBuilt, livePages, readStatus, build, emit, cpp
 
 if (require.main === module) {
 	const root = path.join(__dirname, '..');
-	const target = path.join(root, 'src', 'host', 'inteng_menus.cpp');
+	const target = path.join(root, 'openinteng', 'engine', 'core', 'inteng_menus.cpp');
 	const check = process.argv.includes('--check');
 
 	try {
@@ -1084,14 +1179,14 @@ if (require.main === module) {
 			const now = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
 
 			if (now !== made) {
-				console.error('make-inteng-menus: src/host/inteng_menus.cpp is NOT what the two files make: run the tool and commit what it writes');
+				console.error('make-inteng-menus: openinteng/engine/core/inteng_menus.cpp is NOT what the two files make: run the tool and commit what it writes');
 				process.exit(1);
 			}
 
-			console.log('make-inteng-menus: src/host/inteng_menus.cpp is what the two files make');
+			console.log('make-inteng-menus: openinteng/engine/core/inteng_menus.cpp is what the two files make');
 		} else {
 			fs.writeFileSync(target, made);
-			console.log('make-inteng-menus: wrote src/host/inteng_menus.cpp');
+			console.log('make-inteng-menus: wrote openinteng/engine/core/inteng_menus.cpp');
 		}
 	} catch (e) {
 		if (e instanceof Refused) {

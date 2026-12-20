@@ -1,4 +1,4 @@
-// The test of src/host/generator_settings: edobtype's "Generator Settings" window as numbers (resource 133; reassess/object-placement.md OP-131, edobtype-dialogs.md section 2). Written 2026-11-16 by
+// The test of openinteng/modes/object-placement/generator_settings: edobtype's "Generator Settings" window as numbers (resource 133; reassess/object-placement.md OP-131, edobtype-dialogs.md section 2). Written 2026-11-16 by
 // Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_generator_settings_test.exe (no files read)

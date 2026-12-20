@@ -1,4 +1,4 @@
-// texture_colour_test.cpp: the Texture Map's Select Colour grid and colour word (src/model/texture_colour.h; inteng FUN_00560620). Written 2026-11-18 by Melanikus (Dietrich) for
+// texture_colour_test.cpp: the Texture Map's Select Colour grid and colour word (openinteng/engine/model/texture_colour.h; inteng FUN_00560620). Written 2026-11-18 by Melanikus (Dietrich) for
 // AVP_OpenInteng (TM-B). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <stdio.h>
 

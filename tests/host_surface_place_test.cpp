@@ -1,4 +1,4 @@
-// The test for src/host/surface_place: placement mode's pose (an object dragged over walls and floors, its base flat on the surface; the owner's addition 11-18, Hicks's plan section 5).
+// The test for openinteng/modes/object-placement/surface_place: placement mode's pose (an object dragged over walls and floors, its base flat on the surface; the owner's addition 11-18, Hicks's plan section 5).
 // Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: the pose is pure maths, and a sign slip (the world is y DOWN) or a turn read the wrong way round would stand an object on its head or sink it into the floor, which no picture shows

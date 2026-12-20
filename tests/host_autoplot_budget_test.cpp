@@ -1,4 +1,4 @@
-// The test for the plot budget's setting read as text (src/host/autoplot_budget.h, AutoPlotBudget_FromText; Drake's review of 6774ce25, MUST 1). Written 2026-11-23 by
+// The test for the plot budget's setting read as text (openinteng/modes/waypoint/autoplot_budget.h, AutoPlotBudget_FromText; Drake's review of 6774ce25, MUST 1). Written 2026-11-23 by
 // Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //   NONE OR 0: the budget as it is (4000000), no words. A PLAIN NUMBER: that number, spaces round it let go. PAST THE MOST: held at 16000000, said. ANYTHING ELSE
 //   (Drake's measured cases: 4294967297 wrapped to 1, 12abc read as 12, 8,000,000 as 8, -1 wrapped; and pt-BR's 8.000.000): the budget as it is, and words that

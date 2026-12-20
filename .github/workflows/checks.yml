@@ -1,12 +1,12 @@
 # The first gates of AVP_OpenInteng (Tao 1: security is paramount; a failing check blocks the merge for everyone, admins included).
 #
-# Four jobs, for every pull request into main and every push to it:
+# Six jobs, for every pull request into main and every push to it:
 #   - No precompiled code: no library, DLL, executable or object file is committed. The libraries the editor uses are built from
 #     pinned sources, and this keeps it that way.
 #   - No scanner told to look away: nothing in the repository switches off or silences a scanner (the same rule as AvPx).
 #   - The AvPx pin: avpx/ is pinned to a commit on AvPx's avpx_main, every check that ran on that commit passed (the required ones
 #     included, by name), and a pin only moves forward unless the pull request says it's a revert. tools/check-pin.sh says how.
-#   - inteng's menus: src/host/inteng_menus.cpp is exactly what tools/make-inteng-menus.js makes of docs/inteng's two files (the menus
+#   - inteng's menus: openinteng/engine/core/inteng_menus.cpp is exactly what tools/make-inteng-menus.js makes of docs/inteng's two files (the menus
 #     file checked as hostile input first), and every refusal of the tool has its test (tools/make-inteng-menus-test.js). (Added
 #     2026-11-15, A6.)
 #   - The one compiler: every project imports AvPx's msvc-pin.props in its place, and every Windows job installs that MSVC before it builds
@@ -14,6 +14,10 @@
 #     what had been scanned. (Added 2026-11-22 by Melanikus (Frost), Bishop's order.)
 #     The AvPx pin job also runs the test of the release's gate on the pin's library scan (tools/sca-gate-test.ps1). (Added 2026-11-22
 #     by Melanikus (Vasquez), Bishop 2's order.)
+#   - The release's own tools: every job of build.yml and checks.yml is named in release.yml's list of checks a release requires, and every name in the list is a
+#     job (tools/release-required-checks-test.js; a check not in the list is never looked at, so a new job must be added to both); and the Linux package's packer and checker
+#     pass their own tests (tools/pack-linux-package-test.sh, tools/check-tar-package-test.sh), as do the checker of the shipped library (tools/check-shipped-library-test.sh) and the checker of the built program's hardening (tools/check-elf-hardening-test.sh).
+#     (Added 2026-12-20.)
 # A check that can't run (GitHub's API down, say) fails, and nothing merges. docs/BUILD-GUIDE.md, section 4, says what each check proved
 # and what to do if its tool is gone.
 # The build, tests, take-out rows, Snyk, same-flags and coding-standard gates come with the editor's first code (the phase 2 plan, F1-F2).
@@ -113,7 +117,7 @@ jobs:
             echo "::error::Snyk Code skips a file with a for loop whose variable is named 'in': rename the variable"
             exit 1
           fi
-          # A fourth, found 2026-11-18 (bisected by commit and by variant: src/host/poly_edit.cpp skipped whole from 490a70a2, PR #80): a lambda's
+          # A fourth, found 2026-11-18 (bisected by commit and by variant: openinteng/modes/point-editing/poly_edit.cpp skipped whole from 490a70a2, PR #80): a lambda's
           # trailing return type written east-const with a pointer ("-> model::UvList const *"). Const-first ("-> const model::UvList *") means the same.
           trailing=$(git grep -n -E -e '->[[:space:]]*[A-Za-z_][A-Za-z0-9_:<>]*[[:space:]]+const[[:space:]]*\*' -- '*.cpp' '*.h' ':!avpx' || true)
           if [ -n "$trailing" ]; then
@@ -196,7 +200,7 @@ jobs:
           echo "Looked in $looked C and C++ files. Functions of ours named like a Windows file call: $found"
           if [ "$found" -gt 0 ]; then exit 1; fi
 
-      # Snyk Code also skips, without saying so, a file over about 1 MiB: src/host/editor_main.cpp was left out at 1,057,726 bytes (read at
+      # Snyk Code also skips, without saying so, a file over about 1 MiB: openinteng/engine/core/editor_main.cpp was left out at 1,057,726 bytes (read at
       # 1,027,933), found 2026-11-17, twice. This fails at 900 KB, before Snyk would skip the file, and names it, so it's split in time.
       - name: Fail on a source file too big for Snyk Code to read
         run: |
@@ -276,7 +280,46 @@ jobs:
           persist-credentials: false
 
       # The runner's own Node.js: the check and its test use only its built-in fs, path, os and child_process, and install nothing
-      - name: Every project imports avpx/win32/msvc-pin.props in its place, every Windows job installs it before it builds, and every refusal is tested
+      - name: Every project imports avpx/projects/windows/msvc-pin.props in its place, every Windows job installs it before it builds, and every refusal is tested
         run: |
           node tools/check-msvc-pin.js
           node tools/check-msvc-pin-test.js
+
+  release-tools:
+    name: The release's own tools pass their tests
+    runs-on: ubuntu-24.04   # pinned, as above
+    steps:
+      - name: Check out the repository (the submodule isn't needed; the tests read the workflows and the tools)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner's own Node.js: the test uses only its built-in fs and path, and installs nothing
+      - name: Every job of build.yml and checks.yml is in the release's list of required checks, and every name in the list is a job
+        run: node tools/release-required-checks-test.js
+
+      # The helper that reads a crash log from standard input and prints the addr2line commands (tools/crash-lines.js) opens no file and starts no program; its test reads its source to prove that too
+      - name: The crash-line helper reads only standard input, prints only commands it wrote itself, and refuses a hostile log
+        run: node tools/crash-lines-test.js
+
+      # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
+      # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it
+      # makes and before it opens a package. They use the runner's own bash, tar and gzip.
+      - name: The packer makes the same bytes for the same files and refuses what it must
+        run: bash tools/pack-linux-package-test.sh
+
+      - name: The checker refuses every archive that is not a plain package, and opens only the rest
+        run: bash tools/check-tar-package-test.sh
+
+      # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
+      - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
+        run: bash tools/check-shipped-library-test.sh
+
+      # The script that runs the two level-save tests over a copy of a stock level (tests/linux/run-level-save-tests.sh) has a test of its own, with a made-up ninja and made-up test programs: a link or
+      # a pipe at the copy's name is never written through or waited for, and a test that was not tried fails the run. It needs no level and no build.
+      - name: The level-save script makes its copy new and fails a test that was not tried
+        run: bash tests/linux/run-level-save-tests-test.sh
+
+      # The built program is read for its hardening (tools/check-elf-hardening.sh); its test makes small programs with the runner's gcc, one without each protection
+      - name: The hardening checker refuses a program without PIE, full RELRO, a non-executable stack, the stack protector or fortified calls
+        run: bash tools/check-elf-hardening-test.sh

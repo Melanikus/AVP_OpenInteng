@@ -1,4 +1,4 @@
-// The test for Hierarchy's vertex selection click (host::VertexPick_*, src/host/vertex_pick.cpp; hierarchy-closeout-frost.md TB-2, inteng's FUN_00485290). Written 2026-11-17 by Melanikus
+// The test for Hierarchy's vertex selection click (host::VertexPick_*, openinteng/modes/point-editing/vertex_pick.cpp; hierarchy-closeout-frost.md TB-2, inteng's FUN_00485290). Written 2026-11-17 by Melanikus
 // (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // CHECKS: the click's line crosses a square face in front of the camera and misses beside it; a face behind the camera is not crossed; the nearest point on the screen is taken, strictly (the

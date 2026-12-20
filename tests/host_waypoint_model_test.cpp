@@ -1,4 +1,4 @@
-// The test for the WAYPOINT chunk model (src/host/waypoint_model.cpp) and the module child edit (host::SetModuleChildrenMany, src/host/object_edit.cpp). Written 2026-11-15 by Melanikus
+// The test for the WAYPOINT chunk model (openinteng/modes/waypoint/waypoint_model.cpp) and the module child edit (host::SetModuleChildrenMany, openinteng/modes/object-placement/object_edit.cpp). Written 2026-11-15 by Melanikus
 // (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_waypoint_model_test.exe [<a level .rif> <a folder it may write its copy into>]. With no arguments only the hand-made cases run. The level is only read; the copy is the only file written.

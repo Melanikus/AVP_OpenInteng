@@ -1,4 +1,4 @@
-// The test for "Open with" (src/host/open_with.h): the copy into the data folder's avp_rifs\OpenedByEditor, and the user's own file as it was taken.
+// The test for "Open with" (openinteng/engine/files/open_with.h): the copy into the data folder's avp_rifs\OpenedByEditor, and the user's own file as it was taken.
 // (Vasquez's find F-d, and Frost's review of F-a, SHOULDs 1 and 2, 2026-11-22; Tao 1.)
 //   (1) a level file taken: its copy holds its bytes, and OpenWith_StillAsTaken says yes for it (and for any other file: not its business)
 //   (2) the user's file changed by another program after the take: no (so its first save doesn't write over that change)

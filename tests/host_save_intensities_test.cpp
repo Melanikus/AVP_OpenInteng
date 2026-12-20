@@ -1,4 +1,4 @@
-// The test of Light Sourcing's Save Intensities (src/host/light_intensities_edit.*, light_state.*): on a real level the lighting calculation is run and every lit module's SHPVTINT chunk made again, as inteng's
+// The test of Light Sourcing's Save Intensities (openinteng/modes/light-sourcing/light_intensities_edit.*, light_state.*): on a real level the lighting calculation is run and every lit module's SHPVTINT chunk made again, as inteng's
 // Save Intensities for Game / Tools does (FUN_004aef90). Written 2026-11-15 by Melanikus (Drake) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_save_intensities_test.exe <a level .rif> <a folder it may write its copy into>. With no arguments it says so and passes. The level is only read; the copy is the only file written.

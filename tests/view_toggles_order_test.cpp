@@ -1,4 +1,4 @@
-// The order test of the View menu's draw modes and switches (src/host/view_toggles.h). Written 2026-11-14 by Melanikus (Apone) for
+// The order test of the View menu's draw modes and switches (openinteng/engine/core/view_toggles.h). Written 2026-11-14 by Melanikus (Apone) for
 // AVP_OpenInteng (F3). AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHY: Melanikus, 2026-11-14 21:35: "clicking polyline first time didn't change anything, i had to siwtch modes and come back". Each mode

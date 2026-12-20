@@ -1,4 +1,4 @@
-// The test of Acoustic Mode's data side (src/host/acoustic_mode.cpp; reassess/object-placement.md section 2, AC-3 .. AC-7 and AC-9). Written 2026-11-17
+// The test of Acoustic Mode's data side (openinteng/modes/acoustic/acoustic_mode.cpp; reassess/object-placement.md section 2, AC-3 .. AC-7 and AC-9). Written 2026-11-17
 // by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // USE: host_acoustic_mode_test.exe <Invasion .rif> <a level with no ENVACOUS: Battle .rif>. The levels are only read. Their edited copies are written into a folder of the test's own,

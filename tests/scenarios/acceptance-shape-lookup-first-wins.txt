@@ -1,4 +1,4 @@
-# ACCEPTANCE (Vasquez 2026-11-23, THE LOOKUP ORDER, src/host/shape_search.h): the FIRST folder holding the file wins. ShapeFolder= (AVP_OpenInteng.ini) and
+# ACCEPTANCE (Vasquez 2026-11-23, THE LOOKUP ORDER, openinteng/modes/shape-mode/shape_search.h): the FIRST folder holding the file wins. ShapeFolder= (AVP_OpenInteng.ini) and
 # the game's shape_rifs both hold pulam.rif (the same bytes, made by make_shape_game from Statue): Quick-create's import takes it from ShapeFolder=, and the
 # status says so by its label (never the folder's path: the owner records his screen).
 # RED on f469df90: the object is made, but the status doesn't say where its shape came from.

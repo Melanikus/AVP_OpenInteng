@@ -1,0 +1,113 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: its screen owns every click and key; a report of that day: "I could seemingly rotate the object but click in modules behind
+# the mode"). In Shape Mode the level is hidden, so a click on the empty stage or on the shape, left or right or double, a drag, the wheel, Delete and the Object Placement keys change nothing
+# outside the mode: no selection, no pick, no status, the level not changed, the screen still Shape Mode. RED on the editor of the first Shape Mode (step 1): a left click on the stage picked
+# the module lying behind it.
+level C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/set-parent/SetParentTrolley.rif
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit Pboost3 45 30 2500
+wait 600
+click-view 0.5 0.5
+wait 600
+state
+expect-status Picked: object B1A2A0A1BB81A700
+click-view 0.1 0.12 right
+wait 500
+click-popup 6
+wait 800
+state
+expect-screen Shape Mode
+remember-field selection
+remember-field selected
+remember-field status
+remember-field levelchanged
+remember-field levelbytes
+# FIRST the keys, with the placed object still selected: Delete would delete it in Object Placement; on this screen it is the gizmo's Delete and says what it does; the other keys of Object Placement are not Shape Mode's
+key Delete
+wait 400
+key Q
+wait 300
+key F
+wait 300
+key Enter
+wait 300
+key Esc
+wait 300
+key Tab
+wait 300
+key X
+wait 300
+key Insert
+wait 300
+state
+expect-screen Shape Mode
+expect-field-same selection
+expect-field-same selected
+expect-field-same levelchanged
+expect-field-same levelbytes
+# Delete is the screen's own key now (the gizmo's Delete): with nothing being edited it says so on the status line, and still does not reach the level behind (the level, its selection and its bytes above are as they were)
+expect-status Edit the pieces (gizmo) first
+remember-field status
+# a left click on the empty stage, where the level has modules behind it
+click-view 0.15 0.2
+wait 500
+state
+expect-screen Shape Mode
+expect-field-same selection
+expect-field-same selected
+expect-field-same status
+expect-field-same levelchanged
+# a left click on the shape
+click-view 0.5 0.45
+wait 500
+state
+expect-screen Shape Mode
+expect-field-same selection
+expect-field-same selected
+expect-field-same status
+# a right click on the stage opens no list and changes nothing
+click-view 0.15 0.2 right
+wait 500
+state
+expect-screen Shape Mode
+expect-field-empty popup
+expect-field-same selection
+expect-field-same status
+# a double click on the stage
+double-view 0.15 0.2
+wait 500
+state
+expect-screen Shape Mode
+expect-field-same selection
+expect-field-same selected
+expect-field-same status
+# a left drag across the stage (a box pick, or a gizmo, in the level)
+drag-view 0.3 0.3 0.7 0.6
+wait 500
+state
+expect-screen Shape Mode
+expect-field-same selection
+expect-field-same status
+expect-field-same levelchanged
+# the wheel
+wheel up 200
+wait 300
+wheel down 200
+wait 300
+state
+expect-screen Shape Mode
+expect-field-same selection
+expect-field-same status
+picture 1
+click-bar Mode > Exit
+wait 800
+state
+expect-screen Object Placement
+expect-field-same levelchanged
+expect-field-same levelbytes
+# the object is selected again when Object Placement comes back (an Exit clears the selection; this one gives it back)
+expect-field-same selection
+expect-field-same selected

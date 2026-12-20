@@ -1,4 +1,4 @@
-// The test for the auto-plot's start guard (src/host/autoplot_command.cpp, Begin): A RUN GOING IS NEVER STARTED AGAIN (Bishop 2, 11-22, from Vasquez's review of
+// The test for the auto-plot's start guard (openinteng/modes/waypoint/autoplot_command.cpp, Begin): A RUN GOING IS NEVER STARTED AGAIN (Bishop 2, 11-22, from Vasquez's review of
 // alpha.5 item 1, AvP-docs\review\drake-item1-plotstart-review.md). Begin makes the run's state new (its StartingRun, its jobs cleared, its stage set); called while a run
 // goes, it would clear the jobs the worker thread may be reading, a crash. Its callers are the Run (which checks the stage itself) and the replace question's Yes (which
 // relied on the question being modal), so the guard is Begin's own: its FIRST statement, before any of its state is touched, refuses unless the stage is Idle, says so,
@@ -63,9 +63,9 @@ static std::string Body(std::string const &text, std::string const &from)
 
 int main()
 {
-	std::string const source = FileText("src/host/autoplot_command.cpp");
+	std::string const source = FileText("openinteng/modes/waypoint/autoplot_command.cpp");
 
-	Check(!source.empty(), "src/host/autoplot_command.cpp is read (" + std::to_string(source.size()) + " bytes)");
+	Check(!source.empty(), "openinteng/modes/waypoint/autoplot_command.cpp is read (" + std::to_string(source.size()) + " bytes)");
 
 	std::string const begin = Body(source, "\tvoid Begin(OpenLevelFile *open, std::vector<int32_t> const &heads, std::map<int32_t, std::vector<int32_t> > const &groups)\n\t{\n");
 

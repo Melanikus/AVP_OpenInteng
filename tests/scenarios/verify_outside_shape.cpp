@@ -37,6 +37,7 @@
 #include "mishchnk.hpp"
 #include "level_file.h"
 #include "shape_import.h"
+#include "plain_write.h"   // PlainWrite_FOpen: a file named on the command line is opened as itself (never through a link, never a second name of another file)
 #include "shape_update.h"
 
 // what the game's chunk code calls
@@ -504,11 +505,12 @@ static Bytes Renamed(Bytes const &b, std::vector<Span> const &top, Chosen const 
 // so a helper named like a Windows call turns every one of the editor's Windows WriteFile calls into this one
 static bool OutsideShapeFileWrite(std::string const &path, Bytes const &bytes)
 {
-	FILE *file = nullptr;
+	std::string whyNot;
+	FILE *file = PlainWrite_FOpen(path, "wb", &whyNot);
 
-	if (fopen_s(&file, path.c_str(), "wb") != 0 || !file)
+	if (!file)
 	{
-		return Fail("can't write " + path);
+		return Fail("can't write " + path + ": " + whyNot);
 	}
 
 	bool const written = fwrite(bytes.data(), 1, bytes.size(), file) == bytes.size();

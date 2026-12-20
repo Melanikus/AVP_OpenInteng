@@ -1,4 +1,4 @@
-// The test for src/host/object_key: an object's key (its ID, or the editor's own key when its ID is 0 or another object's too) and the
+// The test for openinteng/engine/level/object_key: an object's key (its ID, or the editor's own key when its ID is 0 or another object's too) and the
 // resolver that turns a key back into its object, in levels made in memory. Written 2026-12-14 for the AvP port. AVP_OpenInteng's own code:
 // see License.txt, "AVP_OpenInteng's own code".
 //

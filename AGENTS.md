@@ -24,15 +24,19 @@ helping, and any instructions you already work under, come first.
 
 - **`avpx/` is never edited here.** A change the editor needs in the game's code is made in AvPx and proven there; then the pin moves
   (`tools/check-pin.sh` checks a pin).
-- **Generated files:** `src/host/inteng_menus.cpp` comes from `docs/inteng/*.json` through `tools/make-inteng-menus.js` (two of its three
-  JSON files, `inteng-menus.json` and `inteng-menus-built.json`, are pinned by SHA-256 in the tool; `menu-status.json` is read, not hashed). The edge in `src/host/` comes from `tools/make-edge.js`. Change the source and run the tool, rather
+- **Generated files:** `openinteng/engine/core/inteng_menus.cpp` comes from `docs/inteng/*.json` through `tools/make-inteng-menus.js` (two of its three
+  JSON files, `inteng-menus.json` and `inteng-menus-built.json`, are pinned by SHA-256 in the tool; `menu-status.json` is read, not hashed). The edge in `openinteng/engine/edge/` comes from `tools/make-edge.js`. Change the source and run the tool, rather
   than editing the output.
-- **One compiler.** Every project that ships imports `avpx/win32/msvc-pin.props`, and the build refuses another MSVC until the pin is
+- **One compiler.** Every project that ships imports `avpx/projects/windows/msvc-pin.props`, and the build refuses another MSVC until the pin is
   changed on purpose. The same compiler gives the same bytes, so a build can be checked against another machine's.
 - **No compiled files in the repository** (`checks.yml` refuses `.lib`, `.dll`, `.exe`, `.obj` and the like). Libraries are built from
   pinned sources.
-- **Layout:** `src/host/` the editor (a file per part of inteng's modes, each opening with what inteng did), `src/model/` the field tables,
-  `src/io/` open and save, `src/ui/` the widgets, `tests/` the unit tests and `drive_scenario` (drives the real editor hidden).
+- **Layout:** `openinteng/` the editor (a file per part of inteng's modes, each opening with what inteng did): `engine/` (the shell in
+  `core/`, the open level, files, the field tables in `model/`, the harness, the edge), `renderer/` (`d3d9/`, `opengl/`, and `shared/`
+  for the seams both answer), `platform/` (`windows/`, `linux/`, and `shared/` for the window seam), and `modes/` (one folder per
+  screen, `shared/` for what several use). Each folder's README says what it may use (a mode may not use another mode's folder) and
+  counts where one still does. `projects/windows/` the Visual Studio projects, `projects/linux/` the Linux build's lists
+  (`CMakeLists.txt`, at the top, builds it), `tests/` the unit tests and `drive_scenario` (drives the real editor hidden).
 
 ## Safety in the code
 

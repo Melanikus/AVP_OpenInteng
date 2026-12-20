@@ -1,4 +1,4 @@
-// host_autoplot_lane_test.cpp: THE LANES (src/host/autoplot_lane.h, autoplot_plan.h; Bishop 11-19, the owner's "continuous lanes"): the stock route choice copied from
+// host_autoplot_lane_test.cpp: THE LANES (openinteng/modes/waypoint/autoplot_lane.h, autoplot_plan.h; Bishop 11-19, the owner's "continuous lanes"): the stock route choice copied from
 // bh_waypoint.cpp on made-up lists, and two made-up corridors planned with their doorways, a hanging alien carried through the doorway between them by the stock choice.
 // Written 2026-11-19 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>

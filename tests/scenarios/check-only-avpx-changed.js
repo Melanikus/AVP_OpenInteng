@@ -1,6 +1,6 @@
 // check-only-avpx-changed.js: two copies of a level, each saved by the editor, one save apart, are the same level: every byte past the AvPx
 // records (the top chunk AVPXDATA, avpx_data.h) is the same, except the save counters the level's own chunk library moves by one at each
-// write (avpx 3dc/win95/chunk_object.cpp Object_Header_Chunk::prepare_for_output, "version_no ++"; the shape's and the environment's
+// write (avpx avpx/engine/files/chunk_object.cpp Object_Header_Chunk::prepare_for_output, "version_no ++"; the shape's and the environment's
 // headers alike): each must be exactly one more in the later copy. Then the AVPXSHIP record's rooms numbers (avpx ship_record.h layout 3)
 // are checked against the ones given, and with "sized" its size must be other than the size as made (1000). Written 2026-12-14 for
 // acceptance-sky-ship-lineup.txt (lining the rooms up with the home ship).

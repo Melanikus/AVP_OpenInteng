@@ -1,4 +1,4 @@
-// host_autoplot_plan_test.cpp: Auto-plot alien ways' generator (src/host/autoplot_plan.h) on made-up ways, no grid and no level: the stock rules each plan must keep (at most 99 boxes,
+// host_autoplot_plan_test.cpp: Auto-plot alien ways' generator (openinteng/modes/waypoint/autoplot_plan.h) on made-up ways, no grid and no level: the stock rules each plan must keep (at most 99 boxes,
 // every exit inside a box, one network, each centre inside its own box only, links both ways inside the list, 0x4 where a wall or a ceiling is), and the steps that make it.
 // Written 2026-11-18 by Melanikus (Dietrich) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 #include <math.h>

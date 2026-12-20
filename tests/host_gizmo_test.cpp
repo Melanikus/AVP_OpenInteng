@@ -1,4 +1,4 @@
-// host_gizmo_test.cpp: the mouse gizmo's maths (src/host/gizmo.h): the frame's size on the screen, the hit test, an arrow's drag, a ring's drag and its angle, Shift's
+// host_gizmo_test.cpp: the mouse gizmo's maths (openinteng/modes/shared/gizmo.h): the frame's size on the screen, the hit test, an arrow's drag, a ring's drag and its angle, Shift's
 // 15-degree snap, the moved place and the turned matrix, the lines and their pull toward the camera, and the refusals. A camera at the world's middle looking along +z
 // (the identity turn) at a 1024 x 768 view; the expected pixels come from PickRay_Project, the game's own drawing, so the checks hold whatever its signs are. THE
 // HIT looks from the owner's cube corner (45 degrees on every axis, 11-18), where no ring lies edge-on on an arrow's line, and each of its checks wins by 2 px or
@@ -471,6 +471,115 @@ int main()
 		out[0] = 9;
 		Check(!host::Gizmo_Pull(eye, point, 1.0, out) && !host::Gizmo_Pull(eye, point, 0.5, out) && !host::Gizmo_Pull(eye, point, nan, out) && out[0] == 9,
 			"a point not in front of the view (1 mm ahead or less, or no number): not pulled, nothing written");
+	}
+
+	printf("A SCRIPT'S DRAG (Gizmo_ScriptDrag, for -keys' gizmo:move and gizmo:turn), from the cube-corner camera: the press is on the handle, and the drag's own sums read the amount\n");
+	{
+		host::GizmoShown shown;
+
+		shown.camera = CornerCamera(place);
+		shown.rings = host::GizmoRings::All;
+
+		bool const framed = host::Gizmo_Frame(shown.camera, place, nullptr, false, &shown.frame);
+
+		Check(framed, "the gizmo 4 m ahead of the cube-corner camera has a frame");
+
+		host::GizmoHandle const moves[3] = { host::GizmoHandle::MoveX, host::GizmoHandle::MoveY, host::GizmoHandle::MoveZ };
+		host::GizmoHandle const turns[3] = { host::GizmoHandle::TurnX, host::GizmoHandle::TurnY, host::GizmoHandle::TurnZ };
+
+		for (int a = 0; a < 3; a++)
+		{
+			for (int sign = -1; sign <= 1; sign += 2)
+			{
+				int32_t press[2] = { -1, -1 }, release[2] = { -1, -1 };
+				double got = 0.0, s0 = 0.0, s1 = 0.0;
+				std::string why;
+				double const mm = 300.0 * sign;
+				bool const made = host::Gizmo_ScriptDrag(shown, moves[a], mm, press, release, &got, &why);
+				bool const read = made && host::Gizmo_AlongAxis(shown.camera, shown.frame, a, press[0], press[1], &s0) &&
+					host::Gizmo_AlongAxis(shown.camera, shown.frame, a, release[0], release[1], &s1);
+
+				Check(made && host::Gizmo_Hit(shown.camera, shown.frame, shown.rings, press[0], press[1]) == moves[a] && read && fabs((s1 - s0) - got) < 1e-6 &&
+					fabs(got - mm) < 15.0, std::string("the ") + host::Gizmo_HandleName(moves[a]) + " arrow by " + N(mm) + " mm: pressed on that arrow, and the drag reads " +
+					N(got) + " (" + why + ")");
+			}
+
+			for (int sign = -1; sign <= 1; sign += 2)
+			{
+				int32_t press[2] = { -1, -1 }, release[2] = { -1, -1 };
+				double got = 0.0, from[3], to[3];
+				std::string why;
+				double const degrees = 30.0 * sign;
+				bool const made = host::Gizmo_ScriptDrag(shown, turns[a], degrees, press, release, &got, &why);
+				bool const read = made && host::Gizmo_OnRingPlane(shown.camera, shown.frame, a, press[0], press[1], from) &&
+					host::Gizmo_OnRingPlane(shown.camera, shown.frame, a, release[0], release[1], to);
+				double const angle = read ? host::Gizmo_AngleAbout(shown.frame.axis[a], from, to) * 180.0 / 3.14159265358979323846 : 999.0;
+
+				Check(made && host::Gizmo_Hit(shown.camera, shown.frame, shown.rings, press[0], press[1]) == turns[a] && read && fabs(angle - got) < 1e-6 && fabs(got - degrees) < 2.0,
+					std::string("the ") + host::Gizmo_HandleName(turns[a]) + " ring by " + N(degrees) + " degrees: pressed on that ring, and the drag reads " + N(got) + " (" + why + ")");
+			}
+		}
+
+		int32_t press[2], release[2];
+		double got = 0.0;
+		std::string why;
+		host::GizmoShown heading = shown;
+
+		heading.rings = host::GizmoRings::YOnly;
+
+		bool const hidden = host::Gizmo_ScriptDrag(heading, host::GizmoHandle::TurnX, 30.0, press, release, &got, &why);
+
+		Check(!hidden && why.find("is not shown") != std::string::npos, "a ring the thing doesn't show (a heading-only kind's x ring): refused, said (" + why + ")");
+
+		bool const yRing = host::Gizmo_ScriptDrag(heading, host::GizmoHandle::TurnY, 30.0, press, release, &got, &why);
+
+		Check(yRing, "its y ring still turns");
+
+		bool const far = host::Gizmo_ScriptDrag(shown, host::GizmoHandle::MoveX, 100000.0, press, release, &got, &why);
+
+		Check(!far && why.find("off the view") != std::string::npos, "a move of 100 m ends off the view: refused, said (" + why + ")");
+
+		bool const none = host::Gizmo_ScriptDrag(shown, host::GizmoHandle::Centre, 30.0, press, release, &got, &why);
+
+		Check(!none && why.find("only an arrow") != std::string::npos, "the centre ball is not dragged by a script: refused");
+
+		bool const zero = host::Gizmo_ScriptDrag(shown, host::GizmoHandle::MoveX, 0.0, press, release, &got, &why);
+		bool const wide = host::Gizmo_ScriptDrag(shown, host::GizmoHandle::TurnZ, 171.0, press, release, &got, &why);
+		bool const notNumber = host::Gizmo_ScriptDrag(shown, host::GizmoHandle::TurnZ, std::numeric_limits<double>::quiet_NaN(), press, release, &got, &why);
+
+		Check(!zero && !wide && !notNumber, "no amount, a turn past 170 degrees, or no number: refused");
+
+		host::GizmoShown behind = shown;
+
+		behind.frame.centre[0] = shown.camera.place[0] - 4000.0;   // the gizmo moved off the view to the side: no pixel of it is on the view
+		behind.frame.centre[2] = shown.camera.place[2] + 1.0;
+
+		bool const offView = host::Gizmo_ScriptDrag(behind, host::GizmoHandle::MoveY, 300.0, press, release, &got, &why);
+
+		Check(!offView && why.find("no pixel") != std::string::npos, "a gizmo with no pixel on the view: refused, said (" + why + ")");
+
+		// the x arrow turned to point straight at the camera: seen end-on, every pixel of it is under the centre ball, so a press there takes the ball
+		// (the 2026-12-20 run's first camera looked along an arrow like this, and the refusal then said "no pixel ... is on the view", which was wrong)
+		host::GizmoShown endOn = shown;
+		double toCamera[3], length = 0.0;
+
+		for (int i = 0; i < 3; i++)
+		{
+			toCamera[i] = shown.camera.place[i] - shown.frame.centre[i];
+			length += toCamera[i] * toCamera[i];
+		}
+
+		length = sqrt(length);
+
+		for (int i = 0; i < 3; i++)
+		{
+			endOn.frame.axis[0][i] = toCamera[i] / length;
+		}
+
+		bool const underBall = host::Gizmo_ScriptDrag(endOn, host::GizmoHandle::MoveX, 300.0, press, release, &got, &why);
+
+		Check(!underBall && why.find("is on the view, but") != std::string::npos && why.find("centre ball is nearer") != std::string::npos,
+			"an arrow seen end-on: refused, and the words say it is on the view under the centre ball (" + why + ")");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);

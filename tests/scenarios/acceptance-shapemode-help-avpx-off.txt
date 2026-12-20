@@ -1,0 +1,92 @@
+# ACCEPTANCE (2026-12-18, OI, Shape Mode: MODE > HELP WITH AvPx=0). A mapper using Shape Mode asked what each item of its Shape menu does, as a table (menu entry, what it does), and then to "put this under mode - help".
+# The Shape Mode screen's Mode menu holds Help beside Exit; it opens a window with the table (the menu entry, what it does, whether it changes the level), a page at a time when it is long: Back and Next turn
+# the pages, Close or Esc shuts it, and it changes nothing (the level's changed mark stays as it was). The words are in one place (shape_mode_help.cpp), held to the Shape menu by tests/host_shape_mode_help_test.cpp.
+# On Sulaco_a's missile01, with AvPx=0 (openinteng/engine/level/avpx_switch.h: Shape Mode is stock AvP's too, so its Help stays). RED on the editor before this change: no Help in the Mode menu.
+#ini AvPx=0
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+camera-orbit missile01 45 30 6000
+wait 800
+click-view 0.5 0.5
+wait 800
+state
+expect-status Picked: object
+# with AvPx=0 a right click ON the object opens the screen's own pop-up (no Set Parent rows): Shape Mode is its last row
+click-view 0.5 0.5 right
+wait 500
+click-popup 5
+wait 1200
+state
+expect-screen Shape Mode
+expect-field-has shapemode pieces=19
+remember-field levelchanged
+click-bar Mode > Help
+wait 500
+state
+expect-dialog Shape Mode: help
+expect-field-has dialoglabels Menu entry
+expect-field-has dialoglabels What it does
+expect-field-has dialoglabels Changes the level?
+expect-field-has dialoglabels Reset the view
+expect-field-has dialoglabels Puts the camera back to the starting view of the shape.
+expect-field-has dialoglabels Page 1 of
+expect-field-has dialoglabels Display overlapping
+expect-field-has dialoglabels shapes
+expect-field-has dialoglabels Pieces that share one place are drawn side by side
+picture 1
+# the pages: Next turns to the rest of the table (it is off on the last page, so extra presses change nothing: the scene does not depend on how many pages the table takes), and the last page holds
+# the keys; Back comes back to the first
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+click-button Next
+wait 250
+state
+expect-dialog Shape Mode: help
+expect-field-has dialoglabels Edit the pieces
+expect-field-has dialoglabels Keys on the screen: right mouse drags the camera round, A nearer, Z farther, P plays.
+picture 2
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+click-button Back
+wait 250
+state
+expect-field-has dialoglabels Page 1 of
+expect-field-has dialoglabels Reset the view
+# Esc shuts it, and nothing changed
+key Esc
+wait 300
+state
+expect-no-dialog
+expect-screen Shape Mode
+expect-field-same levelchanged
+expect-field-has shapemode pieces=19
+# the Close button does the same
+click-bar Mode > Help
+wait 400
+state
+expect-dialog Shape Mode: help
+click-button Close
+wait 300
+state
+expect-no-dialog
+expect-field-same levelchanged

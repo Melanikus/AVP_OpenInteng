@@ -61,7 +61,7 @@ const menus = tool.readMenus(goodBytes, tool.kMenusSha256);
 const built = tool.readBuilt(builtBytes, tool.kBuiltSha256);
 const screens = tool.build(menus, tool.readStatus(statusBytes, menus), built);
 
-check(menus.tables.length === 16 && screens.length === 25, 'its 16 tables make 16 screens, and the status file adds 9 stand-ins');
+check(menus.tables.length === 16 && screens.length === 26, 'its 16 tables make 16 screens, and the status file adds 10 stand-ins');
 
 // WAYPOINT MODE'S "ALIEN AUTO WAYPOINT" (ours, alien_auto_waypoint.h) ENDS WITH "ALL STOCK MAPS" (the owner's wishlist item 5, 2026-11-22; Drake): after
 // Environment and Modules, its command 0x7338 (all_stock_maps_ui.h), handed to the Waypoint screen's commands as the other two are
@@ -81,8 +81,8 @@ check(video && video.name === 'Video' && video.table === '' && video.menus.lengt
 	video.menus[0].items[0].name === 'Browse...' && video.menus[0].items[0].work === 'videobrowse' && video.menus[1].title === 'Mode' && video.menus[1].items.length === 1 &&
 	video.menus[1].items[0].name === 'Exit' && video.menus[1].items[0].work === 'exitmode', 'the 8th stand-in, screen 23, is Video: Load > Browse... and Mode > Exit, nothing else');
 check(screens.slice(16, 23).map((s) => s.name).join('|') === 'Waypoint|Path|Hierarchy|Strategy Data|Acoustic|Flag View|Texture Map', 'the 7 stand-ins before it keep their places (16 to 22)');
-check(hubMode && hubMode.items.length === 13 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
-	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy, and Sky Map (below)");
+check(hubMode && hubMode.items.length === 14 && hierarchyAt >= 0 && hubMode.items[hierarchyAt + 1].name === 'Video' && hubMode.items[hierarchyAt + 1].action === 0x1ff06 &&
+	hubMode.items[hierarchyAt + 1].work === 'videomode', "the hub's Mode has inteng's 11 and ours, Video (0x1ff06), right after Hierarchy, and Sky Map and Shape Mode (below)");
 
 // THE 9TH STAND-IN IS SKY MAP (2026-12-08, his words that day: "the dome and its configurations (which we'll improve) goes into the Sky Map mode, we'll set
 // AvPx atmospheres there"; sky_map_screen.h): last, so screens 0-23 keep
@@ -283,6 +283,44 @@ statusRefusedFor((f) => { f.additions[0].note = 'a note ending in \\'; }, 'holds
 statusRefusedFor((f) => { f.additions[0].note = 'what??/'; }, 'holds a "\\" or "??"', 'a note with "??" (a trigraph)');
 statusRefusedFor((f) => { f.additions[0].note = 'line one\nline two'; }, 'outside 0x20 to 0x7E', 'a note of two lines (the second would be C++, not comment)');
 statusRefusedFor((f) => { f.additions[0].note = 'N'.repeat(401); }, 'longer than 400', 'a note longer than 400 letters');
+
+// The status file's corrections (OUR corrections of inteng's own words on an item, each named by its note): the menus file keeps inteng's words as read, the
+// menu shows the corrected ones. THE ONE THERE (the choice of 2026-12-20: "Correct it: Set Visibility"): Module Linking's AutoLink item 0xa4, "Set Visiblity" in inteng
+console.log('The status file\'s corrections:');
+const linking = screens.find((s) => s.name === 'Module Linking');
+const linkingAutoLink = linking ? linking.menus.find((m) => m.title === 'AutoLink') : null;
+const setVisibility = linkingAutoLink ? linkingAutoLink.items.find((i) => i.command === 0xa4) : null;
+const visibilityRecord = menus.tables.flatMap((t) => t.records).find((r) => r.address === '0x5e2ec8');
+
+check(setVisibility && setVisibility.name === 'Set Visibility' && setVisibility.access === 0 && setVisibility.work === 'setvisibility',
+	`Module Linking's AutoLink item 0xa4 reads "Set Visibility", its S underlined, and still sets the visibility (it reads "${setVisibility ? setVisibility.name : 'nothing'}")`);
+check(visibilityRecord && visibilityRecord.words === '&Set Visiblity', 'the menus file keeps inteng\'s own words at 0x5e2ec8, "&Set Visiblity"');
+check(written.includes('\t\t\t// OURS, NAMED (docs/inteng/menu-status.json, corrections): ') && written.includes('{ "Set Visibility", ') && !written.includes('{ "Set Visiblity"'),
+	'the C++ carries the correction\'s note over the item, and only the corrected words');
+
+const everyRecord = menus.tables.flatMap((t) => t.records);
+const titleRecord = everyRecord.find((r) => r.kind === 0);
+const blankRecord = everyRecord.find((r) => r.words === '');
+
+statusRefusedFor((f) => { f.corrections = {}; }, 'corrections are not a list', 'corrections that are not a list');
+statusRefusedFor((f) => { f.corrections[0].extra = 1; }, 'its fields are', 'a correction with a field too many');
+statusRefusedFor((f) => { delete f.corrections[0].note; }, 'its fields are', 'a correction with no note (every correction is named)');
+statusRefusedFor((f) => { f.corrections[0].record = 5975752; }, 'not a number written 0x', "a correction's record of the wrong type");
+statusRefusedFor((f) => { f.corrections[0].record = '0x123456'; }, '0 records at 0x123456', 'a correction of a record the menus file has not');
+statusRefusedFor((f) => { f.corrections[0].from = '&Set Visibility'; }, 'reads "&Set Visiblity"', 'a correction whose from is not the words read at its record');
+statusRefusedFor((f) => { f.corrections.push(JSON.parse(JSON.stringify(f.corrections[0]))); }, 'corrected twice', 'two corrections of one record');
+statusRefusedFor((f) => { f.corrections[0].record = titleRecord.address; f.corrections[0].from = titleRecord.words; }, 'a menu\'s title or a blank line',
+	`a correction of a menu's title (${titleRecord.address}, "${titleRecord.words}")`);
+statusRefusedFor((f) => { f.corrections[0].record = blankRecord.address; f.corrections[0].from = ''; }, 'a menu\'s title or a blank line', `a correction of a blank line (${blankRecord.address})`);
+statusRefusedFor((f) => { f.corrections[0].to = f.corrections[0].from; }, 'corrects nothing', 'a correction to the same words');
+statusRefusedFor((f) => { f.corrections[0].to = '&Set &Visibility'; }, 'more than one "&"', "a correction's words with two \"&\"");
+statusRefusedFor((f) => { f.corrections[0].to = 'Set\x01Visibility'; }, 'outside 0x20 to 0x7E', "a control letter in a correction's words");
+statusRefusedFor((f) => { f.corrections[0].to = ''; }, 'empty', "a correction to no words");
+statusRefusedFor((f) => { f.corrections[0].to = 'S'.repeat(65); }, 'longer than', "a correction's words too long for the bar");
+statusRefusedFor((f) => { f.corrections[0].note = 'a note ending in \\'; }, 'holds a "\\" or "??"', "a correction's note with a \"\\\"");
+statusRefusedFor((f) => { f.corrections[0].note = 'what??/'; }, 'holds a "\\" or "??"', "a correction's note with \"??\" (a trigraph)");
+statusRefusedFor((f) => { f.corrections[0].note = 'line one\nline two'; }, 'outside 0x20 to 0x7E', "a correction's note of two lines");
+statusRefusedFor((f) => { f.corrections[0].note = 'N'.repeat(401); }, 'longer than 400', "a correction's note longer than 400 letters");
 
 console.log('The C++ written can\'t be broken out of:');
 check(tool.cpp('a"b') === '"a\\"b"', 'a double quote is escaped');

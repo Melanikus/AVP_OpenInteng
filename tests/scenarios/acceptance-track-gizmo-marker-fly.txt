@@ -1,0 +1,79 @@
+# ACCEPTANCE: THE GIZMO WHILE THE END MARKER FLIES (F in Track Editing's end edit). From a review of c4b1b969b (2026-12-17, a SHOULD from reading): the gizmo stays usable while
+# F carries the marker with the camera, and the fly put the marker from the camera EVERY frame (editor_main.cpp UpdateCameraLink: threeCursor = the camera's place + the offset
+# taken at F, markerTurn = the camera's turn since F). So a gizmo move was put on the marker and put back by the next frame, and a ring turn made the end's turn the marker's
+# (which held the camera's turn since F), to which the fly then added the camera's turn since F again. Now the fly counts again from where the gizmo put the marker
+# (track_edit_screen.cpp TrackMarkerPut). RED on e6bae678c's exe: 57 ok, 4 FAILED: step 28 (gizmopose still "0 -376 2643 0 0 0 -10000" after "the track section end
+# moved": the move undone; steps 46 and 56 the same, the place 0) and step 45 (the turn doubled: its first number 702 held, 1394 let go). GREEN on the fix: 61 ok, twice.
+# gizmopose "x y z tx ty tz tw" is the pose the gizmo shows: in the end edit the marker's (its place, and its turn x y z w in ten-thousandths).
+# kens-co-op's switch 1 (its own track, 1 section), as acceptance-track-gizmo-drag-live.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/kens-co-op.RIF
+pictures on
+state
+click-bar Mode > Object Placement
+expect-screen Object Placement
+click-bar Object > Find
+expect-dialog Select Object
+click-choice-is switch 1
+expect-no-dialog
+expect-status Selected: switch 1
+camera-orbit "switch 1"
+wait 400
+click-bar Object > Edit Track
+wait 600
+expect-screen Track Editing
+
+# ---- the end edit, the marker flown (F)
+item 0x516
+wait 300
+expect-hierarchy-text Track Edit : Edit Section End
+key F
+expect-status Fly end marker: on
+wait 400
+state
+expect-field-has gizmopose 0 -376 2643
+remember-field gizmopose
+picture 1
+
+# ---- 1. a move while it flies: the x arrow 60 px along, let go: the marker keeps the move
+drag-gizmo move x 60 0
+expect-status Gizmo: the track section end moved
+wait 400
+state
+expect-field-changed gizmopose
+remember-field gizmopose
+picture 2
+
+# ---- 2. the camera looks down a little while it flies (the marker pitches with it), then a turn on the y ring, held: the marker as the drag has it; let go: the same.
+# The turn's first number (after the place's z, 2643) is what the camera's pitch doubled (616 held, 1222 let go): let go, it is within 2 of the held one, as the track keeps
+# a turn in floats and the field shows ten-thousandths (one run gave 252 held and 251 let go in its third number); the place stays the move's
+hold Numpad8 120
+wait 400
+state
+remember-field gizmopose
+picture 3
+drag-gizmo turn y 40 30 hold
+expect-field-has gizmo dragging turn y
+expect-field-changed gizmopose
+remember-number gizmopose 2643_
+picture 4
+release-gizmo
+expect-status Gizmo: the track section end turned
+wait 400
+state
+expect-number-moved gizmopose 2643_ -2 2
+expect-field-has gizmopose 123 -376 2643
+picture 5
+
+# ---- 3. F lets it go; Finish End Pos Edit takes the marker as the section's end: the turn as the gizmo left it (the first of its four numbers, after the place's z,
+# 2643, which a move along x never changes), within 2 ten-thousandths as in step 2 (the turn is kept in floats; one run gave 790 let go and 791 after Finish), and the
+# place the move gave it (123) within the track's own slack (track_sections.cpp kMarkerSlack, 3 units: it lands on 122)
+remember-number gizmopose 2643_
+key F
+expect-status Fly end marker: off
+item 0x517
+wait 400
+state
+expect-screen Track Editing
+expect-number-moved gizmopose 2643_ -2 2
+expect-number trackobjects end_ 120 126
+picture 6

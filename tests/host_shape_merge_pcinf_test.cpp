@@ -1,4 +1,4 @@
-// The test for ShapeMergeEdit_Objects (src/host/shape_merge_edit.cpp, Construction > Object > Merge Objects) with a first shape that has SHPPCINF (TB-C8g of
+// The test for ShapeMergeEdit_Objects (openinteng/modes/shape-mode/shape_merge_edit.cpp, Construction > Object > Merge Objects) with a first shape that has SHPPCINF (TB-C8g of
 // AvP-docs/engine/inteng/reassess/construction-closeout-frost.md): inteng takes the first shape's SHPPCINF list and deletes its FIRST entry only (FUN_00449cf0: EBP = the first entry,
 // 0x44a5f0, destroyed at 0x44a769-0x44a774); the second's list is read (0x44a5f3-0x44a601) and nothing is done with it. On a REAL level (the first program argument) it merges a
 // pair whose first shape has SHPPCINF, saves a COPY, reloads it with the game's own loader and counts the merged shape's SHPPCINF chunks: one fewer than the first had.
