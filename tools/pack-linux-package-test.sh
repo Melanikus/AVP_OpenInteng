@@ -46,6 +46,13 @@ bash "$PACK" "$work/n" "$work/n.tar.gz" AVP_OpenInteng "" > /dev/null 2>&1 && ba
 bash "$PACK" "$work/n" "$work/n.tar.gz" "bad top" "$epoch" > /dev/null 2>&1 && bad "a top folder with a space was used" || ok "a top folder name with a space is refused"
 mk_a "$work/o"; bash "$PACK" "$work/o" "$work/o.tar.gz" AVP_OpenInteng "$epoch" > /dev/null 2>&1; bash "$PACK" "$work/o" "$work/o.tar.gz" AVP_OpenInteng "$epoch" > /dev/null 2>&1 && bad "an archive that is there was written over" || ok "an archive that is there already is not written over"
 
+# ---- a tar that fails must stop the pack: the pipe is tar | gzip, and without pipefail only gzip's answer counted, so a file tar could not put in the archive (ustar holds a name part of at
+# most 100 letters) was left out and the tool still said "made". The package must not be made, and no half archive left behind.
+mk_a "$work/long"; longname=$(printf 'a%.0s' $(seq 1 120)); printf 'x\n' > "$work/long/$longname.txt"
+said=$(bash "$PACK" "$work/long" "$work/long.tar.gz" AVP_OpenInteng "$epoch" 2>&1); code=$?
+if [ "$code" -ne 0 ] && ! printf '%s' "$said" | grep -q '^made ' && [ ! -e "$work/long.tar.gz" ]; then ok "a file tar cannot put in the archive (a name part of 120 letters): refused, not made, no half archive left"; else bad "a file tar could not hold: exit $code, archive there: $([ -e "$work/long.tar.gz" ] && echo yes || echo no), said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+printf '%s' "$said" | grep -qi "tar" && ok "the words name tar as the one that failed" || bad "the words do not say tar failed: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"
+
 if [ "$failed" -ne 0 ]; then echo "SOME CHECKS FAILED ($failed)"; exit 1; fi
 echo "All checks passed"
 exit 0
