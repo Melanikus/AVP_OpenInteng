@@ -121,6 +121,33 @@ namespace host
 				letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':';
 		}
 
+		// press:, tick:, untick: and field: (key_script.h): one part's words, kept in lower case with a space for each _, 1 to kKeyScriptMostMenuLetters letters
+		// of the ones a menu's words can hold (a window's buttons and labels are written with the same letters). verb is the step's word with its colon
+		bool ReadWidgetWords(std::string const &text, std::string const &verb, KeyStep *step, std::string *why)
+		{
+			step->text.clear();
+
+			for (char const letter : text)
+			{
+				if (!MenuLetterAllowed(letter))
+				{
+					*why = verb + " takes letters, digits, _ for a space, and . - ( ) / + ' :, which '" + letter + "' is not";
+					return false;
+				}
+
+				step->text += letter == '_' ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+			}
+
+			if (step->text.empty() || step->text.size() > kKeyScriptMostMenuLetters)
+			{
+				*why = verb + " takes 1 to " + std::to_string(kKeyScriptMostMenuLetters) + " letters (" + verb + "WORDS)";
+				return false;
+			}
+
+			step->frames = 1;
+			return true;
+		}
+
 		// popup:ROW[>ITEM] and popuplit:ROW (key_script.h): the parts kept in lower case with a space for each _, joined by '>', 1 to most parts of 1 to kKeyScriptMostMenuLetters letters.
 		// verb is the step's word with its colon ("popup:"), for the refusal's words
 		bool ReadPopupParts(std::string const &text, std::string const &verb, size_t most, KeyStep *step, std::string *why)
@@ -275,6 +302,26 @@ namespace host
 
 				step->frames = (int)step->text.size();
 				return true;
+			}
+
+			// press:WORDS, tick:WORDS, untick:WORDS, field:WORDS: a part of the open window, by its words
+			struct WidgetVerb
+			{
+				char const *verb;
+				KeyStepKind kind;
+			};
+
+			static WidgetVerb const kWidgetVerbs[] = { { "press:", KeyStepKind::Press }, { "tick:", KeyStepKind::Tick }, { "untick:", KeyStepKind::Untick }, { "field:", KeyStepKind::Field } };
+
+			for (WidgetVerb const &one : kWidgetVerbs)
+			{
+				size_t const length = strlen(one.verb);
+
+				if (word.compare(0, length, one.verb) == 0)
+				{
+					step->kind = one.kind;
+					return ReadWidgetWords(word.substr(length), one.verb, step, why);
+				}
 			}
 
 			if (word.compare(0, 6, "orbit:") == 0)

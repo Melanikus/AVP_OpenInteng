@@ -807,4 +807,240 @@ namespace host
 			focus = (focus + 1) % fields.size();
 		}
 	}
+
+	namespace
+	{
+		// Words as a part is matched by them: lower case, the & mark out, what follows a tab (a shortcut) out, the spaces run together
+		std::string PartFold(std::string const &words)
+		{
+			std::string folded;
+
+			for (char const letter : words.substr(0, words.find('\t')))
+			{
+				if (letter == '&')
+				{
+					continue;
+				}
+
+				char const plain = (letter == '\n' || letter == '\r') ? ' ' : (char)((letter >= 'A' && letter <= 'Z') ? letter - 'A' + 'a' : letter);
+
+				if (plain == ' ' && (folded.empty() || folded.back() == ' '))
+				{
+					continue;
+				}
+
+				folded += plain;
+			}
+
+			while (!folded.empty() && folded.back() == ' ')
+			{
+				folded.pop_back();
+			}
+
+			return folded;
+		}
+
+		bool PartLetter(char letter)
+		{
+			return (letter >= 'a' && letter <= 'z') || (letter >= '0' && letter <= '9');
+		}
+
+		// A label's place in the form that is shown and has words, on the row through the part's middle (its box holds that height)
+		bool LabelOnRow(DialogWidget const &label, DialogRect const &part)
+		{
+			int32_t const middle = part.y + part.height / 2;
+
+			return label.type == DialogWidgetType::Label && label.visible && !label.text.empty() && middle >= label.box.y && middle < label.box.y + label.box.height;
+		}
+
+		// A form's tick box's words: its own, or the label beside it on its right (the nearest one that starts within 40 pixels of the box's right edge)
+		std::string CheckWords(std::vector<DialogWidget> const &widgets, size_t index)
+		{
+			DialogWidget const &check = widgets[index];
+
+			if (!check.text.empty())
+			{
+				return check.text;
+			}
+
+			int32_t const right = check.box.x + check.box.width;
+			std::string words;
+			int32_t best = 41;
+
+			for (DialogWidget const &label : widgets)
+			{
+				int32_t const gap = label.box.x - right;
+
+				if (LabelOnRow(label, check.box) && gap >= -2 && gap < best)
+				{
+					best = gap;
+					words = label.text;
+				}
+			}
+
+			return words;
+		}
+
+		// A form's field's words: the label on its row, the nearest one starting to its left (a label from the window's edge to the box, as Shape Mode's slicer
+		// has), or else the nearest one to its right (inteng's text window puts the label after the box)
+		std::string FieldWords(std::vector<DialogWidget> const &widgets, DialogRect const &field)
+		{
+			std::string left, right;
+			int32_t leftX = -1, rightX = 0;
+
+			for (DialogWidget const &label : widgets)
+			{
+				if (!LabelOnRow(label, field))
+				{
+					continue;
+				}
+
+				if (label.box.x < field.x && label.box.x > leftX)
+				{
+					leftX = label.box.x;
+					left = label.text;
+				}
+				else if (label.box.x >= field.x && (right.empty() || label.box.x < rightX))
+				{
+					rightX = label.box.x;
+					right = label.text;
+				}
+			}
+
+			return left.empty() ? right : left;
+		}
+	}
+
+	bool DialogBox_FindPart(InDialog const &box, DialogPartKind kind, std::string const &words, DialogFoundPart *found, std::string *why)
+	{
+		char const *const kindWords = kind == DialogPartKind::Button ? "buttons" : kind == DialogPartKind::Check ? "tick boxes" : "fields";
+
+		if (!box.IsOpen())
+		{
+			*why = "no window of ours is open";
+			return false;
+		}
+
+		// the window's parts of that kind, with their words
+		std::vector<DialogFoundPart> parts;
+
+		if (box.Kind() == DialogKind::Form)
+		{
+			std::vector<DialogWidget> const &widgets = box.Widgets();
+
+			for (size_t i = 0; i < widgets.size(); i++)
+			{
+				DialogWidget const &w = widgets[i];
+				DialogFoundPart part;
+
+				part.box = w.box;
+				part.checked = w.checked;
+				part.enabled = w.enabled;
+
+				if (!w.visible)
+				{
+					continue;
+				}
+
+				if (kind == DialogPartKind::Button && (w.type == DialogWidgetType::Button || w.type == DialogWidgetType::Tab))
+				{
+					part.words = w.text;
+				}
+				else if (kind == DialogPartKind::Check && w.type == DialogWidgetType::Check)
+				{
+					part.words = CheckWords(widgets, i);
+				}
+				else if (kind == DialogPartKind::Field && (w.type == DialogWidgetType::Edit || (w.type == DialogWidgetType::Combo && w.editable)))
+				{
+					// an editable drop-down's letters are left of its arrow (its right 16 pixels), as dialogs.cpp gives the harness its field
+					if (w.type == DialogWidgetType::Combo && part.box.width > 16)
+					{
+						part.box.width -= 16;
+					}
+
+					part.words = FieldWords(widgets, part.box);
+				}
+				else
+				{
+					continue;
+				}
+
+				parts.push_back(part);
+			}
+		}
+		else if (kind == DialogPartKind::Button)
+		{
+			for (DialogButton const &b : box.Buttons())
+			{
+				DialogFoundPart part;
+
+				part.box = b.box;
+				part.words = b.label;
+				parts.push_back(part);
+			}
+		}
+		else if (kind == DialogPartKind::Field)
+		{
+			for (DialogField const &f : box.Fields())
+			{
+				DialogFoundPart part;
+
+				part.box = f.edit;
+				part.words = f.label;
+				parts.push_back(part);
+			}
+		}
+
+		// exactly the words first; else the parts whose words start with them, up to a word's end
+		std::string const want = PartFold(words);
+		std::vector<size_t> same, starting;
+
+		for (size_t i = 0; i < parts.size() && !want.empty(); i++)
+		{
+			std::string const has = PartFold(parts[i].words);
+
+			if (has == want)
+			{
+				same.push_back(i);
+			}
+			else if (has.size() > want.size() && has.compare(0, want.size(), want) == 0 && !(PartLetter(want.back()) && PartLetter(has[want.size()])))
+			{
+				starting.push_back(i);
+			}
+		}
+
+		std::vector<size_t> const &chosen = same.empty() ? starting : same;
+
+		if (chosen.size() == 1)
+		{
+			*found = parts[chosen[0]];
+			return true;
+		}
+
+		// the refusal names parts (at most 12, each cut to 48 letters), so the script can be put right from the log alone: when more than one has the words,
+		// the ones that have them; when none has, every part of that kind the window has
+		std::vector<size_t> named = chosen;
+
+		if (named.empty())
+		{
+			for (size_t i = 0; i < parts.size(); i++)
+			{
+				named.push_back(i);
+			}
+		}
+
+		std::string listed;
+
+		for (size_t n = 0; n < named.size() && n < 12; n++)
+		{
+			size_t const i = named[n];
+			std::string one = parts[i].words.empty() ? std::string("(no words)") : PartFold(parts[i].words);
+
+			listed += (listed.empty() ? "" : ", ") + std::string("\"") + (one.size() > 48 ? one.substr(0, 48) + "..." : one) + "\"";
+		}
+
+		*why = chosen.empty() ? (parts.empty() ? std::string("the window has no ") + kindWords : std::string("none of the window's ") + kindWords + " has the words \"" + want + "\"; they are: " + listed) :
+			std::to_string(chosen.size()) + " " + kindWords + " have the words \"" + want + "\": refused; they are: " + listed;
+		return false;
+	}
 }

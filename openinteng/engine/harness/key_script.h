@@ -32,6 +32,14 @@
 //                           The numbers are the ones -at takes, read by -at's own reader
 //                           (shot_read.h ShotRead_Numbers), and the editor says "camera: x y z turn look roll" as for a scenario's camera line. So a row
 //                           can start from a place the level's own start doesn't give, such as a player start or a window
+//   press:WORDS  tick:WORDS  untick:WORDS  field:WORDS   a part of the window of ours that is open (a message, a question, a text window or a form; not a
+//                           list window), found BY ITS WORDS and clicked at its middle the way a mouse clicks it, through the same path a real click takes:
+//                           press: a button (or a tab's head), tick:/untick: a tick box (its words are the label beside it), field: a box that takes
+//                           letters (its words are the label on its row), so the type: after it types there. WORDS: 1 to 64 letters (letters, digits,
+//                           _ for a space, and . - ( ) / + ' :), matched to the part's words in any case, the & mark taken out: a part whose words are
+//                           exactly these wins, else the one part whose words START with them ("tick:close_an_open_shape's_cuts_too"). No window of ours
+//                           open, no part with the words, or two parts with them: nothing is clicked and the log says which parts there are. tick: on a
+//                           box already ticked (untick: on one not ticked) clicks nothing and says so. One frame each; the log says what was hit and where
 // KEY names: a-z, 0-9, up down left right pageup pagedown home end insert delete space enter escape tab backspace f1-f12, lbracket rbracket
 // comma period slash semicolon quote minus equals, numpad0-numpad9 numpadplus numpadminus numpadstar numpadslash, shift ctrl alt.
 //
@@ -70,6 +78,10 @@ namespace host
 		Type,
 		Shot,
 		Orbit,
+		Press,       // press:WORDS: text is the words, in lower case with a space for each _
+		Tick,        // tick:WORDS
+		Untick,      // untick:WORDS
+		Field,       // field:WORDS
 		Menu,
 		Camera,
 		Popup,       // popup:ROW[>ITEM]: text is the parts joined by '>', as a Menu step's

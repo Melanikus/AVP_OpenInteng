@@ -1171,6 +1171,75 @@ static void PlayTheCamera(host::KeyStep const &step, size_t number)
 // One frame of the script. The step being played gets this frame's messages (the editor reads them at the next frame's pump, as a real
 // key's), and a step that has had its frames moves on to the next. A shot asks for the next frame drawn and takes this frame for itself:
 // nothing else is pressed in it, so the next frame (the one saved) shows what the steps before the shot did, and none of what comes after.
+// A pixel of the editor's window as a place of the panels' own pixels (a press's place, as InThePanels gives it): KeyScriptPanelsToWindow backwards
+static void KeyScriptWindowToPanels(int windowX, int windowY, int32_t *ownX, int32_t *ownY)
+{
+	int64_t x = windowX;
+	int64_t y = windowY;
+	RECT inside = {};
+	int32_t panelsWidth = 0, panelsHeight = 0;
+
+	if (ViewSurface_PanelsSize(&panelsWidth, &panelsHeight) && panelsWidth > 0 && panelsHeight > 0 && EditorWindow_Inside(editorWindow, &inside) && inside.right > inside.left &&
+		inside.bottom > inside.top)
+	{
+		x = x * panelsWidth / (inside.right - inside.left);
+		y = y * panelsHeight / (inside.bottom - inside.top);
+	}
+
+	*ownX = host::TextScale_ToOwn((int32_t)x);
+	*ownY = host::TextScale_ToOwn((int32_t)y);
+}
+
+// A click:, rclick: or dclick: whose pixel lands in a window of ours is said (before the click is handled), so a tour can warn that the step clicks by pixel
+// what press:, tick:, untick: or field: would name: a pixel misses when the window moves or grows, and a reader can't tell what it clicked
+static void KeyScriptClickInWindow(host::KeyStep const &step)
+{
+	int32_t x = 0, y = 0;
+
+	KeyScriptWindowToPanels(step.x1, step.y1, &x, &y);
+
+	if (host::Dialogs_InWindow(x, y))
+	{
+		printf("AVP_OpenInteng: keys: step %zu's click at %d,%d is inside the window \"%s\": press:, tick:, untick: or field: would name what it clicks\n", keyStepAt + 1, step.x1,
+			step.y1, host::Dialogs_OpenName().c_str());
+		fflush(stdout);
+	}
+}
+
+// press:, tick:, untick: and field: (key_script.h): the open window's part found BY ITS WORDS (dialogs.h Dialogs_FindPart), then one left click at its middle
+// through the same path a real click takes (KeyScriptPressAt: the pointer put there, the button down and up, as the window's own messages). The log says what
+// was hit and where, or why nothing was clicked. tick: on a box that is ticked already (untick: on one that isn't) leaves it as it is and says so
+static void PlayTheWidget(host::KeyStep const &step)
+{
+	bool const tick = step.kind == host::KeyStepKind::Tick;
+	bool const untick = step.kind == host::KeyStepKind::Untick;
+	char const *const verb = step.kind == host::KeyStepKind::Press ? "press" : tick ? "tick" : untick ? "untick" : "field";
+	host::DialogPartKind const kind = step.kind == host::KeyStepKind::Press ? host::DialogPartKind::Button : (tick || untick) ? host::DialogPartKind::Check : host::DialogPartKind::Field;
+	std::string const window = host::Dialogs_OpenName();
+	host::DialogFoundPart part;
+	std::string why;
+
+	if (!host::Dialogs_FindPart(kind, step.text, &part, &why))
+	{
+		printf("AVP_OpenInteng: keys: %s %s: %s: nothing clicked\n", verb, step.text.c_str(), why.c_str());
+	}
+	else if ((tick && part.checked) || (untick && !part.checked))
+	{
+		printf("AVP_OpenInteng: keys: %s %s: \"%s\" is %s already: left as it is\n", verb, step.text.c_str(), part.words.c_str(), tick ? "ticked" : "not ticked");
+	}
+	else
+	{
+		int32_t const x = part.box.x + part.box.width / 2;
+		int32_t const y = part.box.y + part.box.height / 2;
+		bool const sent = KeyScriptPressAt(x, y);
+
+		printf("AVP_OpenInteng: keys: %s %s: %s \"%s\" at %d,%d in \"%s\"%s\n", verb, step.text.c_str(), sent ? "clicked" : "nothing clicked, its middle is outside the editor's window:",
+			part.words.c_str(), (int)x, (int)y, window.c_str(), part.enabled ? "" : " (it is off: a click on it does what a real one does, and the window may say why)");
+	}
+
+	fflush(stdout);
+}
+
 static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 {
 	// a camera: step played last frame is put now, before this frame is drawn (PlayTheCamera says why)
@@ -1239,6 +1308,7 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 			case host::KeyStepKind::Click:
 			case host::KeyStepKind::RightClick:
 			case host::KeyStepKind::DoubleClick:
+				KeyScriptClickInWindow(step);
 				KeyScriptClick(step);
 				break;
 			case host::KeyStepKind::Drag:
@@ -1299,6 +1369,12 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 				break;
 			case host::KeyStepKind::Camera:
 				keyCameraPending = keyStepAt + 1;   // put at the start of the next frame's script
+				break;
+			case host::KeyStepKind::Press:
+			case host::KeyStepKind::Tick:
+			case host::KeyStepKind::Untick:
+			case host::KeyStepKind::Field:
+				PlayTheWidget(step);
 				break;
 			default:   // Wait: nothing pressed
 				break;
@@ -21334,6 +21410,11 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		if (keyShot)
 		{
 			printf("AVP_OpenInteng: keys: shot-%02d.png %s at frame %ld; status: %s\n", keyShot, keyShotPathMade && drawn ? "saved" : "NOT SAVED (the run's last picture or a harness picture had the frame, or it wasn't drawn)", frames, StatusLineOneLine().c_str());
+
+			// the window of ours the shot shows, on a line of its own so the shot's line stays as its readers know it (a tour checks "expect window" by it)
+			std::string const window = host::Dialogs_OpenName();
+
+			printf("AVP_OpenInteng: keys: shot-%02d.png: window %s\n", keyShot, window.empty() ? "none" : ("\"" + window + "\"").c_str());
 			fflush(stdout);
 		}
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)
