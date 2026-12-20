@@ -37,21 +37,3 @@ BOOL GetOpenFileNameW(OPENFILENAMEW *picked);
 BOOL GetSaveFileNameW(OPENFILENAMEW *picked);
 
 DWORD CommDlgExtendedError();
-
-struct CHOOSECOLORW
-{
-	DWORD lStructSize;
-	HWND hwndOwner;
-	HWND hInstance;
-	COLORREF rgbResult;
-	COLORREF *lpCustColors;
-	DWORD Flags;
-	LPARAM lCustData;
-	void *lpfnHook;
-	const wchar_t *lpTemplateName;
-};
-
-#define CC_RGBINIT 0x00000001
-#define CC_FULLOPEN 0x00000002
-
-BOOL ChooseColorW(CHOOSECOLORW *chosen);

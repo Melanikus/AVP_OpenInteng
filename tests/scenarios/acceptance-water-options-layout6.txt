@@ -12,8 +12,8 @@
 #   13: SET, its picture and the tint; the tint 0x00102030, 1056816);
 # - Ctrl+Z, once the window is closed, takes them back: written as layout 4 again, and AvPx holds the defaults again;
 # - Defaults types the defaults back into every box and tick, and writes nothing.
-# The tint's Pick... (Windows' own colour picker, ChooseColorW) is not pressed here: it is a window of Windows' own, so a scenario types into the tint's box
-# instead; what the picker gives is held to 0 to 255 by the same code (water_options.cpp PickTint).
+# The tint's Pick... (the editor's own colour picker, colour_picker.h) is not pressed here: a scenario types into the tint's box instead; the picker has its own
+# test (host_colour_picker_test), and what it gives is held to 0 to 255 by the same code.
 # RED on the editor before this change: the window has eight boxes (dialogtext eight numbers), no colour ticks, and the state line has no watersix.
 screen Object Placement
 level {datadir}/avp_rifs/Genshd1.RIF

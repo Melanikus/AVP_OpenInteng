@@ -2,7 +2,6 @@
 // "AVP_OpenInteng's own code".
 
 #include <windows.h>
-#include <commdlg.h>   // ChooseColorW: the tint's Pick... (added 2026-12-05 for the AvP port)
 
 #include <stdint.h>
 
@@ -14,6 +13,7 @@
 #include "avpx_data_rules.h"   // the game's own floor depth: its default and bounds, one place for both programs (AvPxRules::kWaterFloorDepth; added 2026-12-05)
 #include "editor_shared.h"     // statusWords: the status line
 #include "dialogs.h"           // Dialogs_Form: the window
+#include "colour_picker.h"     // the tint's Pick...: the editor's own colour picker
 #include "water_gizmo.h"       // the selected water surface, and its picture's grid
 #include "waterfall_gizmo.h"   // the selected waterfall, and its picture's grid
 #include "water_look.h"        // Vasquez's: every pool and waterfall shown or hidden
@@ -24,7 +24,7 @@ namespace
 	int32_t const kPickAnswer = 10;    // the window's "Pick texture..." (inteng's answers are 1 to 3: dialog_box.h)
 	int32_t const kApplyAnswer = 11;   // its "Apply", and Return's (added 2026-12-04 for the AvP port): written, and the window closes; a refusal keeps it open, saying why in it
 	int32_t const kDefaultsAnswer = 12; // its "Defaults" (added 2026-12-04 for the AvP port): the defaults typed into the boxes, nothing written; the window opens again
-	int32_t const kPickTintAnswer = 13; // the tint's "Pick..." (added 2026-12-05 for the AvP port): Windows' own colour picker, into the tint's box; the window opens again
+	int32_t const kPickTintAnswer = 13; // the tint's "Pick..." (added 2026-12-05 for the AvP port): the editor's own colour picker, into the tint's box; the window opens again
 
 	std::string said;
 
@@ -249,35 +249,6 @@ namespace
 		NumberBox const box = { "the tint amount", "", "%", 0, AvPxRules::kWaterMostTintAmount, AvPxRules::kWaterTintAmount, kTintAmountAt };
 
 		return WholeNumber(typed, box, amount);
-	}
-
-	// THE TINT BY WINDOWS' OWN COLOUR PICKER (ChooseColorW, from the comdlg32 the editor's file pickers use; asked for as "a colour picker", 2026-12-05):
-	// opened on the colour given, and true with the one picked; false when it is closed without one. What comes back is held to 0 to 255 each all the
-	// same (Tao 3)
-	bool PickTint(host::WaterColour *c)
-	{
-		static COLORREF custom[16] = {};   // the picker's own 16 custom colours, kept while the editor runs
-		auto const held = [](int32_t value)
-		{
-			return value < 0 ? 0 : (value > 255 ? 255 : value);
-		};
-		CHOOSECOLORW choose = {};
-
-		choose.lStructSize = sizeof(choose);
-		choose.hwndOwner = editorWindow;
-		choose.rgbResult = RGB(held(c->red), held(c->green), held(c->blue));
-		choose.lpCustColors = custom;
-		choose.Flags = CC_RGBINIT | CC_FULLOPEN;
-
-		if (!ChooseColorW(&choose))
-		{
-			return false;
-		}
-
-		c->red = held((int32_t)GetRValue(choose.rgbResult));
-		c->green = held((int32_t)GetGValue(choose.rgbResult));
-		c->blue = held((int32_t)GetBValue(choose.rgbResult));
-		return true;
 	}
 
 	// A colour in words, for the status line: "the light + its picture + the tint, tint 120 170 255 at 15%"
@@ -836,24 +807,35 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 			return;
 		}
 
-		// THE TINT'S PICK... (added 2026-12-05 for the AvP port): Windows' own colour picker, opened on the tint as typed (the default when the box holds no
-		// colour); the one picked goes into the box, nothing written until Apply; the window again, the rest as typed
+		// THE TINT'S PICK... (added 2026-12-05 for the AvP port; the picker is the editor's own since 2026-12-20, colour_picker.h, the same on every system): opened
+		// on the tint as typed (the default when the box holds no colour); the one picked goes into the box, nothing written until Apply; the window again, the
+		// rest as typed. The picker's window is the editor's own, so it answers later: this window comes back from its answer
 		if (answer == kPickTintAnswer && sets != Sets::None && typedNow.size() == kTyped)
 		{
-			host::WaterColour c;
-			std::vector<std::string> picked = typedNow;
+			host::WaterColour start;
 
-			TintNumbers(typedNow[kTintEdit], &c);   // c stays the default when the box holds no colour
+			TintNumbers(typedNow[kTintEdit], &start);   // start stays the default when the box holds no colour
 
-			if (!PickTint(&c))
+			host::ColourPicker_Open("the water's tint", start.red, start.green, start.blue, [typedNow](bool picked, int32_t red, int32_t green, int32_t blue)
 			{
-				OpenWindow(&picked, "No tint picked: the tint is as it was");
-				return;
-			}
+				std::vector<std::string> next = typedNow;
 
-			picked[kTintEdit] = TintWords(c);
-			Say("Water Options (AvPx): the tint " + TintWords(c) + " picked: Apply writes it");
-			OpenWindow(&picked, "Tint " + TintWords(c) + " picked: Apply writes it, Close leaves the colour in use");
+				if (!picked)
+				{
+					OpenWindow(&next, "No tint picked: the tint is as it was");
+					return;
+				}
+
+				host::WaterColour c;
+
+				TintNumbers(typedNow[kTintEdit], &c);
+				c.red = red;
+				c.green = green;
+				c.blue = blue;
+				next[kTintEdit] = TintWords(c);
+				Say("Water Options (AvPx): the tint " + TintWords(c) + " picked: Apply writes it");
+				OpenWindow(&next, "Tint " + TintWords(c) + " picked: Apply writes it, Close leaves the colour in use");
+			});
 			return;
 		}
 

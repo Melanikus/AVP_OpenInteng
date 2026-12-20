@@ -1158,9 +1158,3 @@ DWORD CommDlgExtendedError()
 {
 	return lastPickerError;   // 0 for a pick that was cancelled; FNERR_BUFFERTOOSMALL when the path did not fit the caller's room
 }
-
-BOOL ChooseColorW(CHOOSECOLORW *)
-{
-	OI_NotOnLinuxYet("the colour picker");
-	return FALSE;
-}
