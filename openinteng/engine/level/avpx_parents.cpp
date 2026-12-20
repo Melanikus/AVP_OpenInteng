@@ -318,6 +318,82 @@ namespace host
 		return names;
 	}
 
+	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId)
+	{
+		std::vector<ParentRider> riders;
+		RideObject parent;
+		AvpxBlock block;
+
+		if (!file || !file->Level() || !parentId || !RideObject_Of(file, parentId, &parent) || AvpxData_Read(file, &block) != AvpxDataResult::Done || block.damaged)
+		{
+			return riders;
+		}
+
+		List<Object_Chunk *> objects;
+
+		file->Level()->list_objects(&objects);
+
+		ObjectKeys const keys(file->Level());
+		std::vector<AvPxRules::ParentRecord> earlier;
+
+		for (AvpxRecord const &record : block.records)
+		{
+			AvPxRules::ParentRecord link;
+			std::string why;
+
+			// the same reading as Parents_ChildrenOf: a record the game would leave out is not a link, whoever it names
+			if (record.kind != "AVPXPRNT" || !LinkOf(record, earlier, &link, &why))
+			{
+				continue;
+			}
+
+			earlier.push_back(link);
+
+			if (link.parentIndex != parent.index || link.parentName != parent.name || link.childIndex < 0)
+			{
+				continue;
+			}
+
+			// the child as the game finds it: the FIRST object of the level with the number (LinkFindsIt says why a link is written only for that one)
+			Object_Chunk *child = nullptr;
+
+			for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+			{
+				if (each() && each()->object_data.index_num == link.childIndex)
+				{
+					child = each();
+					break;
+				}
+			}
+
+			uint8_t key[kObjectKeyBytes];
+
+			if (!child || !keys.KeyOf(child, key))
+			{
+				continue;
+			}
+
+			ParentRider rider;
+
+			memcpy(rider.id, key, 8);
+			rider.name = link.childName;
+
+			for (int i = 0; i < 3; i++)
+			{
+				rider.place[i] = link.place[i];
+			}
+
+			for (int i = 0; i < 4; i++)
+			{
+				rider.turn[i] = link.turn[i];
+			}
+
+			riders.push_back(rider);
+		}
+
+		return riders;
+	}
+
 	ParentChildKind Parents_ChildKind(OpenLevelFile *file, uint8_t const *childId, std::string *words)
 	{
 		Object_Chunk *const object = file && file->Level() ? ObjectWithId(file, childId) : nullptr;

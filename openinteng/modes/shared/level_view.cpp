@@ -1318,10 +1318,27 @@ static MODULE ghostModule;
 static DISPLAYBLOCK *ghostCopy = nullptr;
 static bool ghostOn = false;
 
+// THE RIDERS' COPIES (card 14; level_view.h): each its own module and block, as the flying copy has
+struct RiderCopy
+{
+	MODULE module;
+	DISPLAYBLOCK *copy = nullptr;
+	uint8_t objectId[8] = {};
+};
+
+static RiderCopy riderCopies[kLevelViewMostRiders];
+static size_t riderCount = 0;
+
+// whether any live copy needs the draw outside modules: the editor's own want, the flying copy, the ghost, or a rider
+static void SetDrawOutsideModules()
+{
+	R_SetEditorDrawObjectsOutsideModules(outsideModulesWanted || flyOn || ghostOn || riderCount > 0);
+}
+
 void LevelView_DrawObjectsOutsideModules(bool on)
 {
 	outsideModulesWanted = on;
-	R_SetEditorDrawObjectsOutsideModules(on || flyOn || ghostOn);
+	SetDrawOutsideModules();
 }
 
 extern MODULEMAPBLOCK VisibilityDefaultObjectMap;   // pvisible.cpp, as hierarchy_view.cpp has it
@@ -2021,7 +2038,7 @@ void LevelView_FlyEnd()
 		flyCopy = nullptr;
 	}
 
-	R_SetEditorDrawObjectsOutsideModules(outsideModulesWanted || ghostOn);
+	SetDrawOutsideModules();
 }
 
 bool LevelView_GhostBegin(const uint8_t *id)
@@ -2096,7 +2113,7 @@ void LevelView_GhostEnd()
 		ghostCopy = nullptr;
 	}
 
-	R_SetEditorDrawObjectsOutsideModules(outsideModulesWanted || flyOn);
+	SetDrawOutsideModules();
 }
 
 bool LevelView_GhostActive()
@@ -2115,6 +2132,95 @@ bool LevelView_GhostWorld(int32_t world[3])
 	world[1] = ghostCopy->ObWorld.vy;
 	world[2] = ghostCopy->ObWorld.vz;
 	return true;
+}
+
+bool LevelView_RiderBegin(const uint8_t *id)
+{
+	if (!id || riderCount >= kLevelViewMostRiders)
+	{
+		return false;
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const original = BlockOfShape(shape);
+
+	if (!original || original->HModelControlBlock || original->ObShape < 0)
+	{
+		return false;
+	}
+
+	RiderCopy &rider = riderCopies[riderCount];
+
+	// as LevelView_FlyBegin's copy, with a module of its own for each rider
+	VisibilityDefaultObjectMap.MapShape = original->ObShape;
+	rider.module.m_mapptr = &VisibilityDefaultObjectMap;
+	rider.module.m_sbptr = (STRATEGYBLOCK *)NULL;
+	rider.module.m_numlights = 0;
+	rider.module.m_lightarray = (struct lightblock *)0;
+	rider.module.m_extraitemdata = (struct extraitemdata *)0;
+	rider.module.m_dptr = NULL;
+	rider.module.name = NULL;
+	AllocateModuleObject(&rider.module);
+	rider.copy = rider.module.m_dptr;
+
+	if (!rider.copy)
+	{
+		return false;
+	}
+
+	rider.copy->ObStrategyBlock = nullptr;
+	rider.copy->ObMyModule = nullptr;
+	rider.copy->ObWorld = original->ObWorld;
+	rider.copy->ObEuler = original->ObEuler;
+	rider.copy->ObMat = original->ObMat;
+	rider.copy->ObFlags = original->ObFlags;
+	rider.copy->ObFlags2 = original->ObFlags2;
+	rider.copy->ObFlags3 = original->ObFlags3;
+	memcpy(rider.objectId, id, 8);
+	riderCount++;
+	SetDrawOutsideModules();
+	return true;
+}
+
+void LevelView_RiderPutMatrix(size_t index, const int32_t world[3], const int32_t matrix[9])
+{
+	if (index >= riderCount || !riderCopies[index].copy)
+	{
+		return;
+	}
+
+	DISPLAYBLOCK *const copy = riderCopies[index].copy;
+
+	copy->ObWorld.vx = world[0];
+	copy->ObWorld.vy = world[1];
+	copy->ObWorld.vz = world[2];
+	copy->ObMat = MatrixOf(matrix);
+	MatrixToEuler(&copy->ObMat, &copy->ObEuler);
+}
+
+size_t LevelView_RiderCount()
+{
+	return riderCount;
+}
+
+void LevelView_RiderEnd()
+{
+	while (riderCount > 0)
+	{
+		RiderCopy &rider = riderCopies[--riderCount];
+
+		if (rider.copy)
+		{
+			DeallocateModuleObject(&rider.module);
+			rider.copy = nullptr;
+		}
+	}
+
+	SetDrawOutsideModules();
 }
 
 int32_t LevelView_ModuleCount()
@@ -2591,6 +2697,20 @@ static void PutTheHiddenBlocks(const FlyCamera &camera)
 		memcpy(flying.objectId, flyObjectId, 8);
 
 		if (const DISPLAYBLOCK *const block = BlockOfShape(flying))
+		{
+			hidden.push_back(block);
+		}
+	}
+
+	// a rider's real block is left out while its copy is carried
+	for (size_t k = 0; k < riderCount; k++)
+	{
+		LevelViewShapeOf rider = {};
+
+		rider.isModule = false;
+		memcpy(rider.objectId, riderCopies[k].objectId, 8);
+
+		if (const DISPLAYBLOCK *const block = BlockOfShape(rider))
 		{
 			hidden.push_back(block);
 		}

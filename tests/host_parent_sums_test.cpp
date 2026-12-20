@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include <limits>
 #include <string>
 
 #include "avpx_parent_sums.h"
@@ -122,6 +123,91 @@ int main()
 		host::ParentSums_TrackTurn(kTurns[5], p);
 		Check(!host::ParentSums_ChildInParentFrame(parentAt, p, far, kTurns[1], place, turn) && place[0] == 7 && turn[0] == 7,
 			"a child 2^26 units from its parent: refused, nothing given (the game's RotateVector would run past a whole number)");
+	}
+
+	// CARD 14, THE POSE THE GAME PUTS A CHILD AT EVERY FRAME (ParentSums_CarriedPose; the editor's Play Track carries riders by it)
+	// 1. the same 36 pairs the other way: the stored turn and place the game's test gives, carried from the parent's pose at its start, put the child back where it was and as it was turned
+	{
+		int carried = 0;
+
+		for (int parent = 0; parent < 6; parent++)
+		{
+			for (int child = 0; child < 6; child++)
+			{
+				int32_t p[9], c[9], stored[3], world[3], matrix[9];
+				float storedTurn[4];
+
+				host::ParentSums_TrackTurn(kTurns[parent], p);
+				host::ParentSums_TrackTurn(kTurns[child], c);   // a placed object's turn is QuatToMat's own matrix of its quaternion (avpx_parent_sums.h)
+
+				bool const made = host::ParentSums_ChildInParentFrame(parentAt, p, childAt, kTurns[child], stored, storedTurn) && host::ParentSums_CarriedPose(parentAt, p, stored, storedTurn, 1.0, world, matrix);
+				bool back = made;
+
+				// the library's own give for a place: kParentPlaceGive and 1% of the offset's length
+				double const length = sqrt(500.0 * 500.0 + 500.0 * 500.0 + 1200.0 * 1200.0);
+
+				for (int i = 0; i < 3; i++)
+				{
+					back = back && fabs((double)world[i] - childAt[i]) <= host::kParentPlaceGive + length / 100.0;
+				}
+
+				for (int i = 0; i < 9; i++)
+				{
+					// a placed object's turn is made through Euler angles of 4096 steps to a turn (the game's loader), so it is the quaternion's own matrix only to about 210 in 65536ths (found: 202 to 210 for the
+					// 30 degree and the three-axis turns); twice kParentTurnGive holds that, and still refuses a turn that is really another
+					back = back && abs(matrix[i] - c[i]) <= 2 * host::kParentTurnGive;
+				}
+
+				carried += back ? 1 : 0;
+			}
+		}
+
+		Check(carried == 36, "carried from the parent's start pose, all 36 pairs of the game's test come back to the child's own place (within the library's own give) and turn (within twice kParentTurnGive, the Euler steps of a placed turn): " + std::to_string(carried) + " of 36");
+	}
+
+	// 2. an unturned parent that has moved, a level scale of 2 and a turned child: the child's place is the parent's and the stored place times 2, its turn the stored turn's own matrix
+	{
+		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+		int32_t const moved[3] = { 10000, -20000, 30000 };
+		int32_t const stored[3] = { 500, -500, 1200 };
+		int32_t world[3], matrix[9], own[9];
+		bool const made = host::ParentSums_CarriedPose(moved, identity, stored, kTurns[3], 2.0, world, matrix);
+
+		host::ParentSums_TrackTurn(kTurns[3], own);
+
+		bool same = made && world[0] == 10000 + 1000 && world[1] == -20000 - 1000 && world[2] == 30000 + 2400;
+
+		for (int i = 0; i < 9; i++)
+		{
+			same = same && abs(matrix[i] - own[i]) <= 2 * host::kParentTurnGive;
+		}
+
+		Check(same, "an unturned parent moved to 10000 -20000 30000, a scale of 2: the child is 1000 -1000 2400 from it, turned as stored");
+	}
+
+	// 3. the scale cuts toward 0 as the loader's ScaledWithin does: 3 times 0.5 is 1, -3 times 0.5 is -1
+	{
+		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+		int32_t const origin[3] = { 0, 0, 0 };
+		int32_t const stored[3] = { 3, -3, 5 };
+		int32_t world[3], matrix[9];
+
+		Check(host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], 0.5, world, matrix) && world[0] == 1 && world[1] == -1 && world[2] == 2, "a scale of 0.5 cuts toward 0: 3 -3 5 become 1 -1 2");
+	}
+
+	// 4. hostile: a scale that is not above 0 or not a number, an endless one, and a stored place past the record's limit, each refused with nothing given
+	{
+		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+		int32_t const origin[3] = { 0, 0, 0 };
+		int32_t const stored[3] = { 1, 2, 3 };
+		int32_t const huge[3] = { (1 << 24) + 1, 0, 0 };
+		int32_t world[3] = { 7, 7, 7 }, matrix[9] = { 7, 7, 7, 7, 7, 7, 7, 7, 7 };
+		double const notANumber = std::numeric_limits<double>::quiet_NaN();
+		double const endless = std::numeric_limits<double>::infinity();
+
+		Check(!host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], 0.0, world, matrix) && !host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], -1.0, world, matrix) &&
+			!host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], notANumber, world, matrix) && !host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], endless, world, matrix) &&
+			!host::ParentSums_CarriedPose(origin, identity, huge, kTurns[0], 1.0, world, matrix) && world[0] == 7 && matrix[0] == 7, "a scale of 0, below 0, a NaN or endless, and a stored place past 2^24: refused, nothing given");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);

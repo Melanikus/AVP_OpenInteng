@@ -30,6 +30,8 @@
 #include <utility>
 #include <vector>
 
+#include "avpx_parent_sums.h"   // card 14: a rider's carried pose, by the game's own maths
+#include "avpx_parents.h"       // card 14: the objects parented to the track object that plays
 #include "avpx_only_notice.h"   // #161: Carries riders (AvPx)'s notice, the first time it is ticked in a run
 #include "inteng_menus.h"
 #include "level_file.h"
@@ -414,11 +416,45 @@ static int32_t trackPlayOwnMatrix[9];
 static int32_t trackPlayMoves = 0;
 static int32_t trackPlayFirst[3] = { 0, 0, 0 }, trackPlayLast[3] = { 0, 0, 0 };
 
+// CARD 14, the riders: the objects parented to the track object that plays (Set Parent, AvPx) are carried with it, for the time of the play, as the game carries them (avpx_parent.cpp Place): each
+// a live copy beside the object's own (level_view.h's riders), put every frame at its stored place and turn from the object's pose by the game's own sums (ParentSums_CarriedPose). Nothing is written
+// to the level, and every copy goes when the play stops or the screen is left (TrackStopPlaying). A rider that has a track of its own is not moved by it here (it stands where it is carried).
+static std::vector<host::ParentRider> trackPlayRiders;   // the ones whose copies are up, in the order of LevelView_RiderPutMatrix's index
+
+static void TrackPlayBeginRiders()
+{
+	trackPlayRiders.clear();
+
+	for (host::ParentRider const &rider : host::Parents_RidersOf(LevelObjects_OpenForEdit(), trackEd.id))
+	{
+		if (LevelView_RiderBegin(rider.id))
+		{
+			trackPlayRiders.push_back(rider);
+		}
+	}
+}
+
+static void TrackPlayPutRiders()
+{
+	extern double local_scale;
+
+	for (size_t k = 0; k < trackPlayRiders.size(); k++)
+	{
+		int32_t world[3], matrix[9];
+
+		if (host::ParentSums_CarriedPose(trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, trackPlayRiders[k].place, trackPlayRiders[k].turn, local_scale > 0.0 ? local_scale : 1.0, world, matrix))
+		{
+			LevelView_RiderPutMatrix(k, world, matrix);
+		}
+	}
+}
+
 static void TrackPlayPutCopy()
 {
 	if (trackPlayFlying)
 	{
 		LevelView_FlyPutMatrix(trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix);
+		TrackPlayPutRiders();
 
 		if (trackPlayMoves == 0)
 		{
@@ -443,6 +479,9 @@ static void TrackStopPlaying()
 		LevelView_FlyEnd();
 		trackPlayFlying = false;
 	}
+
+	LevelView_RiderEnd();
+	trackPlayRiders.clear();
 }
 
 void ShowTheScreen(size_t screen)
@@ -545,6 +584,7 @@ static void TrackEditApply(host::TrackAction const &a)
 
 			if (trackPlayFlying)
 			{
+				TrackPlayBeginRiders();
 				TrackPlayPutCopy();
 			}
 			else if (begun)
@@ -1239,6 +1279,7 @@ void TrackPlayFrame()
 {
 	StateLine_Add("trackplayed", trackPlayMoves > 0 ? "moves " + std::to_string(trackPlayMoves) + " from " + std::to_string(trackPlayFirst[0]) + " " + std::to_string(trackPlayFirst[1]) + " " +
 		std::to_string(trackPlayFirst[2]) + " to " + std::to_string(trackPlayLast[0]) + " " + std::to_string(trackPlayLast[1]) + " " + std::to_string(trackPlayLast[2]) : std::string());   // TE-4
+	StateLine_Add("trackriders", trackPlayRiders.empty() ? std::string() : std::to_string(trackPlayRiders.size()) + " carried, " + std::to_string(LevelView_RiderCount()) + " copies up");   // card 14
 	StateLine_Add("tracklines", trackLinesWords);   // the track's lines as the last frame drew them (TrackWorldLines); empty off the screen
 
 	if (!trackPlaying)
