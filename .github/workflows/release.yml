@@ -548,13 +548,31 @@ jobs:
           ninja --version
           g++ --version | head -n 1
 
+      # FFMPEG, THE VIDEO DECODER'S LIBRARIES (draft, 2026-12-20; plan: the Linux FFmpeg plan, tools/ffmpeg-pin.txt holds the pin). THIS STEP RUNS ONLY WHEN tools/ffmpeg-go.txt EXISTS in the repository:
+      # that file is the go-ahead for the first real run (nobody runs FFmpeg's configure, here or on a developer's machine, until the project has said yes), and it is added in the same change that says so.
+      # What the script does, each refusal in words (tools/build-ffmpeg.sh, tested by tools/build-ffmpeg-test.sh in checks.yml): fetches the pinned tarball over https, REFUSES unless its size and SHA-256 are the pinned ones,
+      # reads its list before opening it (files and folders only, plain names, one top folder), configures OUT OF THE SOURCE TREE with the switches of tools/ffmpeg-configure-switches.txt (LGPL only, static, nothing
+      # outside, only the formats and decoders the editor imports), builds with a fixed date, and reads back exactly four libraries. --twice builds a second time and refuses unless the bytes are the same: a release is built twice, the pull request once.
+      # It uses the runner's own make, xz, tar and curl (their versions are printed below; the runner image is pinned, so they only move with it).
+      - name: FFmpeg's libraries, from the pinned tarball
+        if: ${{ hashFiles('tools/ffmpeg-go.txt') != '' }}
+        run: |
+          set -euo pipefail
+          make --version | head -n 1
+          xz --version | head -n 1
+          tar --version | head -n 1
+          curl --version | head -n 1
+          bash tools/build-ffmpeg.sh --twice "$RUNNER_TEMP/ffmpeg"
+          cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
+          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_ROOT=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
+
       # The run path is $ORIGIN and nothing else (CMAKE_SKIP_BUILD_RPATH drops the build folder's, the linker flag puts the program's own folder; the $ is quoted so that neither ninja nor the shell
       # that runs the link takes it for a variable: tested, it reads back as the run path [$ORIGIN]): the editor finds libopenal.so.1 beside itself, wherever
       # the player unpacks it, and never in a folder of this machine's.
       - name: Configure
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" ${OI_FFMPEG_ARGS:-} \
             -DCMAKE_SKIP_BUILD_RPATH=ON "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,'\$ORIGIN'" \
             "-DCMAKE_C_FLAGS=-g -ffile-prefix-map=$PWD=." "-DCMAKE_CXX_FLAGS=-g -ffile-prefix-map=$PWD=." "-DOI_BUILD_COMMIT=${GITHUB_SHA:0:12}"
 

@@ -1,0 +1,32 @@
+# THE CONFIGURE LINE for FFmpeg (the plan's section 10, one switch a line, the reason after the #). tools/build-ffmpeg.sh passes these, in this order, and --prefix; nothing else is added but the one
+# switch the script itself says is its own (a build folder's path mapped out of the files, so the same source gives the same bytes). Nothing outside the tarball and the compiler is used.
+--toolchain=hardened                 # 9.1's own: -D_FORTIFY_SOURCE=2 -fno-strict-overflow -fstack-protector-all -Wl,-z,relro -Wl,-z,now (there is no --enable-hardened)
+--extra-cflags=-fPIE                 # the editor is a position-independent program: the static libraries linked into it are too
+--extra-ldflags=-Wl,-z,noexecstack   # and say their stack is not executable (the release reads the built program for both)
+--enable-pic
+--disable-everything                 # every component off first; only the named ones come back
+--disable-autodetect                 # no system library is found and used behind our back: the build is the tarball and the compiler only
+--disable-programs                   # no ffmpeg, ffprobe or ffplay: we link libraries
+--disable-doc
+--disable-network                    # the file is read from our own memory; no socket code is built
+--disable-protocols                  # nor file or pipe code: libavformat reads our bytes through a memory IO
+--disable-avdevice                   # no capture devices
+--disable-avfilter                   # no filter graph
+--disable-swscale                    # the picture to B, G, R, A is our own code for the pixel shapes the tier has
+--disable-encoders                   # we only read
+--disable-muxers
+--disable-hwaccels
+--disable-bsfs                       # come back only if a decoder selects one itself (the component list says which)
+--disable-asm                        # assembly is the one thing our scanners cannot read, and a blind spot fails the gate: slower, scannable
+--disable-pthreads                   # one thread, nothing to race
+--disable-zlib                       # a compressed header in an old file is refused in words instead
+--disable-iconv
+--disable-xlib
+--disable-bzlib
+--disable-lzma
+--disable-sdl2
+--disable-debug                      # no debug information in the libraries
+--enable-demuxer=mov,matroska,avi    # mp4 m4v mov 3gp; mkv webm; avi
+--enable-decoder=h264,mpeg4,vp8,vp9,mjpeg,aac,mp3float,vorbis,opus,pcm_s16le   # the tier's pictures and sounds
+--enable-parser=h264,aac,mpegaudio,mpeg4video,vp8,vp9,opus,vorbis              # the parsers those demuxers and decoders ask for
+# NOT given, and refused by the script if they ever appear: --enable-gpl --enable-version3 --enable-nonfree (LGPL 2.1 or later only), --enable-shared (static only), --enable-libXXX (no external library)
