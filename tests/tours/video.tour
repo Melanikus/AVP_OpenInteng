@@ -1,0 +1,28 @@
+# Video mode's tour: the rows of its bar that a -keys script reaches (2026-12-20). Video mode's bar is only Load > Browse... and Mode > Exit (and the entry, the hub's Mode > Video):
+# its other controls are ON-SCREEN BUTTONS under the video (Fit, Crop, Expand, Start-, Start+, End-, End+, Volume-, Volume+, Preview, Save), which need a video that has been read in.
+# A -keys script cannot bring one in on Windows: Load > Browse... opens Windows' own Open dialog (a window of Windows, not of the editor) and -keys has no drop; so this tour shows the
+# screen with no video, the Browse row lit but NOT pressed (pressing it would open Windows' dialog in a hidden run, which nobody can answer), and the way out. Everything that
+# needs a video (a real MP4 dropped on the window, the buttons, Preview, Save) is run by the scenario harness (its drop-file and click-video words).
+# The expect words are the editor's own status lines of the first run, not guessed; a row with no words yet is RAN (not proven).
+base     own
+screen Video
+start Construction
+level Stranded.rif
+subject bunky0
+wiki Video
+
+part Opening Video mode and leaving it
+step The level, seen from orbit (the format asks for it first)
+do orbit:bunky0:45:360:0:135
+expect log has the middle of the view picks it
+step Mode > Video
+do menu:Mode>Video,wait:25
+expect status has Video
+step Load > Browse... lit, not pressed
+do menulit:Load>Browse...,wait:5
+covers Load>Browse...
+picture
+expect status has Video
+step Mode > Exit
+do menu:Mode>Exit,wait:25
+expect status has Construction
