@@ -1,6 +1,6 @@
 // main_view.cpp: the viewer's main. Written 2026-12-19 by Vasquez for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". See CMakeLists.txt.
 //
-//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass|-] [tint]
+//   inteng_view <level name> [frames] [picture.png] [WIDTHxHEIGHT] [wire|outline|-] [panels|panelpass|-] [tint|-] [sky|box|skybox]
 //   inteng_view --thumb <shape file.rif> <picture.png> [turn in degrees]
 //   inteng_view --autolink-test [shape file.rif]
 //
@@ -44,6 +44,7 @@ extern bool InitialiseWindowsSystem(HINSTANCE hInstance, int nCmdShow, int WinIn
 extern bool InitialiseDirect3D();
 extern void ReleaseDirect3D();
 extern bool EchoSense_On;
+char const *D3D_BackdropWay();   // avpx d3d_render.cpp: what the last backdrop did, in words
 extern int RenderSmallFontString(char *textPtr, int sx, int sy, int alpha, int red, int green, int blue);
 extern int WireFrameMode;
 extern int DrawFullBright;
@@ -475,6 +476,8 @@ extern "C" int __wrap_main(int argc, char **argv)
 	int wantedWidth = 0, wantedHeight = 0;
 	bool const panelPass = argc > 6 && strcmp(argv[6], "panelpass") == 0;   // the editor's own panel pass instead (panel_pass.cpp)
 	bool const panels = argc > 6 && strcmp(argv[6], "panels") == 0;   // some boxes and a line of text added to the frame, as the editor's panels are
+	bool const sky = argc > 8 && (strcmp(argv[8], "sky") == 0 || strcmp(argv[8], "skybox") == 0);   // the sky behind the level, as the editor's lit and textured views have it (a level with no star system: the nebula)
+	bool const box = argc > 8 && (strcmp(argv[8], "box") == 0 || strcmp(argv[8], "skybox") == 0);   // the 3D view in a box of the window (the bottom right: the Sky Map's ground inset's place)
 	bool const tint = argc > 7 && strcmp(argv[7], "tint") == 0;   // three modules tinted (the editor's selected objects' tint pass, level_view.h LevelView_SetModuleTints)
 	bool const outline = argc > 5 && strcmp(argv[5], "outline") == 0;   // the editor's Filled polyline with the textures off: black faces, hard white edges (view_toggles.cpp hiddenLine)
 	bool const wire = argc > 5 && strcmp(argv[5], "wire") == 0;   // the editor's white wire look (view_toggles_game.cpp: the hub and the wire screens)
@@ -524,6 +527,11 @@ extern "C" int __wrap_main(int argc, char **argv)
 		MakeTestPanels(wantedWidth ? wantedWidth : 800, wantedHeight ? wantedHeight : 600);
 	}
 
+	if (sky)
+	{
+		LevelView_SkyBehind(true);
+	}
+
 	if (tint)
 	{
 		int32_t const modules[3] = { 59, 58, 60 };
@@ -558,6 +566,11 @@ extern "C" int __wrap_main(int argc, char **argv)
 	{
 		CheckForWindowsMessages();
 
+		if (box)
+		{
+			LevelView_MainBox(true, (wantedWidth ? wantedWidth : 800) * 5 / 8, (wantedHeight ? wantedHeight : 600) * 5 / 8, (wantedWidth ? wantedWidth : 800) * 3 / 8, (wantedHeight ? wantedHeight : 600) * 3 / 8);
+		}
+
 		if (wantedWidth != 0 && !ViewSurface_BeforeFrame(wantedWidth, wantedHeight, wantedWidth, wantedHeight))
 		{
 			fprintf(stderr, "inteng_view: frame %ld: the view surface says no to %dx%d\n", frame, wantedWidth, wantedHeight);
@@ -574,6 +587,7 @@ extern "C" int __wrap_main(int argc, char **argv)
 		}
 	}
 
+	printf("inteng_view: the last frame's backdrop: %s\n", D3D_BackdropWay());
 	printf("inteng_view: %ld frames drawn%s\n", frames, picture ? (code ? "; the picture was NOT saved" : "; the last one saved") : "");
 	ReleaseDirect3D();
 	return code;
