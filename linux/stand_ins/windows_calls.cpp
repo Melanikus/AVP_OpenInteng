@@ -13,17 +13,20 @@
 #include <string.h>
 #include <strings.h>
 #include <time.h>
+#include <wchar.h>
 #include <wctype.h>
 #include <unistd.h>
 #include <sys/stat.h>
 
 #include <set>
 #include <string>
+#include <vector>
 
 #include <windows.h>
 #include "commdlg.h"
 #include "shellapi.h"
 #include "editor_compat.h"
+#include "file_picker.h"   // the editor's own file picker (src/host/file_picker.h), behind GetOpenFileNameW and GetSaveFileNameW
 
 void OI_NotOnLinuxYet(const char *what)
 {
@@ -694,18 +697,145 @@ BOOL WritePrivateProfileStringA(const char *section, const char *key, const char
 	return good ? TRUE : FALSE;
 }
 
-// ---- NOT YET ----
-BOOL GetOpenFileNameW(OPENFILENAMEW *)
+// ---- THE FILE PICKER (src/host/file_picker.h): the editor's own, drawn by its dialogs and run by its frames; one file comes back, never several ----
+static DWORD lastPickerError = 0;
+
+// The endings a filter list names ("Sounds (*.wav)\0*.wav\0\0": the description, then its patterns), by the 1-based pair asked for (0: the first); none for "*.*"
+static std::vector<std::string> EndingsOfTheFilter(const wchar_t *filter, DWORD pairAsked)
 {
-	OI_NotOnLinuxYet("the file picker");
-	return FALSE;
+	std::vector<std::string> endings;
+
+	if (!filter)
+	{
+		return endings;
+	}
+
+	DWORD pair = 1;
+	size_t at = 0;
+	size_t guard = 0;
+
+	while (filter[at] != L'\0' && guard++ < 64)
+	{
+		std::wstring const description(filter + at);
+
+		at += description.size() + 1;
+
+		if (filter[at] == L'\0')
+		{
+			break;
+		}
+
+		std::string const patterns = Utf8Of(filter + at);
+
+		at += wcslen(filter + at) + 1;
+
+		if (pair++ != (pairAsked == 0 ? 1 : pairAsked))
+		{
+			continue;
+		}
+
+		size_t from = 0;
+
+		while (from <= patterns.size())
+		{
+			size_t const semicolon = patterns.find(';', from);
+			std::string token = patterns.substr(from, semicolon == std::string::npos ? std::string::npos : semicolon - from);
+
+			if (token.size() > 2 && token.compare(0, 2, "*.") == 0 && token.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-", 2) == std::string::npos)
+			{
+				for (char &c : token)
+				{
+					c = (c >= 'A' && c <= 'Z') ? (char)(c - 'A' + 'a') : c;
+				}
+
+				endings.push_back(token.substr(1));   // ".wav"
+			}
+			else if (token == "*.*" || token == "*")
+			{
+				endings.clear();   // every file
+				return endings;
+			}
+
+			if (semicolon == std::string::npos)
+			{
+				break;
+			}
+
+			from = semicolon + 1;
+		}
+
+		return endings;
+	}
+
+	return endings;
 }
 
-BOOL GetSaveFileNameW(OPENFILENAMEW *)
+static BOOL PickWithTheEditorsOwn(OPENFILENAMEW *asked, host::FilePickerMode mode)
 {
-	OI_NotOnLinuxYet("the file picker");
-	return FALSE;
+	lastPickerError = 0;
+
+	if (!asked || asked->lStructSize < sizeof(OPENFILENAMEW) || !asked->lpstrFile || asked->nMaxFile < 4)
+	{
+		lastPickerError = 0x3002;   // CDERR_STRUCTSIZE-ish: a call that is not made as Windows takes it
+		return FALSE;
+	}
+
+	host::FilePickerRequest request;
+
+	request.title = asked->lpstrTitle ? Utf8Of(asked->lpstrTitle) : std::string();
+	request.endings = EndingsOfTheFilter(asked->lpstrFilter, asked->nFilterIndex);
+	request.mode = mode;
+	request.startFolder = asked->lpstrInitialDir ? Utf8Of(asked->lpstrInitialDir) : std::string();
+
+	if (mode == host::FilePickerMode::SaveFile)
+	{
+		request.startName = Utf8Of(asked->lpstrFile);
+	}
+
+	std::string picked, words;
+	host::FilePickerAnswer const answer = host::FilePicker_Run(request, &picked, &words);
+
+	if (answer != host::FilePickerAnswer::Picked)
+	{
+		if (answer == host::FilePickerAnswer::NoFrames)
+		{
+			OI_NotOnLinuxYet("the file picker (no editor frame to run it in)");
+		}
+
+		return FALSE;   // cancelled: CommDlgExtendedError says 0, as Windows does
+	}
+
+	std::wstring const wide = WideOf(picked);
+
+	// the path, a zero, and the second zero a list of names ends with (one name here): all of it has to fit, or nothing is given
+	if (wide.empty() || wide.size() + 2 > asked->nMaxFile)
+	{
+		lastPickerError = FNERR_BUFFERTOOSMALL;
+		return FALSE;
+	}
+
+	memset(asked->lpstrFile, 0, (size_t)asked->nMaxFile * sizeof(wchar_t));
+	memcpy(asked->lpstrFile, wide.c_str(), wide.size() * sizeof(wchar_t));
+
+	size_t const slash = wide.rfind(L'/');
+	size_t const dot = wide.rfind(L'.');
+
+	asked->nFileOffset = (WORD)(slash == std::wstring::npos ? 0 : slash + 1);
+	asked->nFileExtension = (WORD)(dot == std::wstring::npos || (slash != std::wstring::npos && dot < slash) ? 0 : dot + 1);
+	return TRUE;
 }
+
+BOOL GetOpenFileNameW(OPENFILENAMEW *asked)
+{
+	return PickWithTheEditorsOwn(asked, host::FilePickerMode::OpenFile);
+}
+
+BOOL GetSaveFileNameW(OPENFILENAMEW *asked)
+{
+	return PickWithTheEditorsOwn(asked, host::FilePickerMode::SaveFile);
+}
+
+// ---- NOT YET ----
 
 HINSTANCE ShellExecuteW(HWND, const wchar_t *, const wchar_t *, const wchar_t *, const wchar_t *, int)
 {
@@ -971,7 +1101,7 @@ BOOL AreFileApisANSI()
 
 DWORD CommDlgExtendedError()
 {
-	return 0;
+	return lastPickerError;   // 0 for a pick that was cancelled; FNERR_BUFFERTOOSMALL when the path did not fit the caller's room
 }
 
 BOOL ChooseColorW(CHOOSECOLORW *)

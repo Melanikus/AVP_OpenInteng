@@ -194,6 +194,10 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "first_launch_screen.h"   // the first-launch setup: no game found, so the user is asked where it is
 #include "video_drop.h"          // kVideoDropTag: the harness's drop-file
 #include "video_mode.h"          // VideoMode_Browse: the Video screen's Load > Browse...
+#ifdef __linux__
+#include <unistd.h>                // execv: the first launch starts the editor again
+#include "file_picker.h"         // the editor's own file picker (Linux): the frame it runs is below
+#endif
 #include "export_map.h"              // ExportMap_Run: Construction's File > Export map...
 #include "fast_files_ui.h"           // FastFiles_Start: the hub's Fast Files menu (unpacking the game's textures from its packs)
 #include "sound_import.h"            // SoundImport_Browse: Object Placement's Create > Load sound...
@@ -10957,6 +10961,86 @@ static void WaitWhileTheEditorCloses()
 	}
 }
 
+#ifdef __linux__
+static bool ProgramFolder(char *folder, size_t size);   // below: the folder the program is in, ending in a separator
+static bool firstLaunchWindowMade = false;     // the first launch's own window (main, FilePicker_UseScreen) is up
+static bool firstLaunchRendererMade = false;   // and its renderer
+
+// THE FILE PICKER'S FRAME (file_picker.h; Linux only: Windows has its own dialogs). The picker is modal for its caller, so it runs this frame over and over until its answer is given: the window's
+// messages are pumped (a key or a click reaches the open dialog as it reaches any other), a -keys shot asked for is saved with the frame that follows it, the open dialogs are drawn over a plain frame
+// (as the screen with no file draws its box), and the script goes on (the step in hand was the one that opened the picker). False: the editor is closing, or the script has ended and the run would
+// otherwise never end, so the picker is given up. Nothing of the level is touched: the main loop comes back to the frame it was in.
+static bool EditorPickerFrame(void *)
+{
+	static long frames = 0;
+
+	if (!running || host::OomGuard_Closing())
+	{
+		return false;
+	}
+
+	if (frames == 0)
+	{
+		frames = keyFrameNow;
+	}
+
+	frames++;
+	EditorWindow_Pump();
+	WaitWhileTheEditorCloses();
+
+	RECT client = { 0, 0, 0, 0 };
+
+	EditorWindow_Inside(editorWindow, &client);
+
+	int const width = client.right - client.left, height = client.bottom - client.top;
+
+	if (!running || width < 64 || height < 48)
+	{
+		return running;
+	}
+
+	// a run whose script has ended while the picker is still open is over: the picker is given up so the main loop can end it
+	if (keyScriptDoneAt && frames > keyScriptDoneAt + 3)
+	{
+		return false;
+	}
+
+	host::Dialogs_SetScreen(0, 0, width, height);
+
+	if (!ViewSurface_BeforeFrame(width, height, width, height))
+	{
+		if (ViewSurface_IsBroken())
+		{
+			return false;
+		}
+
+		EditorWindow_Wait(10);
+		return true;
+	}
+
+	// the shot the script asked for on the frame before is this frame (as the main loop saves it)
+	int const keyShot = keyShotAsked;
+	char shotPath[MAX_PATH] = "";
+	char programFolder[MAX_PATH];
+
+	keyShotAsked = 0;
+
+	bool const shotMade = keyShot && ProgramFolder(programFolder, sizeof(programFolder)) && _snprintf_s(shotPath, sizeof(shotPath), _TRUNCATE, "%sshot-%02d.png", programFolder, keyShot) >= 0;
+	NoFileFrame frame = { width, height };
+
+	LevelView_DrawNoLevel(shotMade ? shotPath : nullptr, AddTheNoFilePanels, &frame);
+
+	if (keyScriptGiven)
+	{
+		keyFrameNow = frames;
+		PlayTheKeyScript(frames, width, height);
+	}
+
+	Sleep(15);
+	return true;
+}
+#endif   // __linux__
+
 // THE WAY IN FROM WINDOWS (both windows, the editor's and the view, and every message: keys, mouse, menus, dropped files, painting). What comes out of
 // the procedure as it was is caught here, inside, so no exception ever crosses Windows' own code (in a 32-bit program on 64-bit Windows one
 // can be swallowed there without a word). A bad_alloc that reaches here wasn't proven safe to refuse (an action that was is refused inside it,
@@ -19125,6 +19209,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// So before any of the game's code can ask for that folder, or write a line of its log, the editor gives it its own:
 	// <the program's folder>\settings\, made if it isn't there. If the game won't take it, the editor stops: it never falls back to the
 	// player's folder.
+#ifdef __linux__
+	host::FilePicker_UseFrame(EditorPickerFrame, nullptr);   // the file picker runs the editor's own frames (file_picker.h): set before any picker is asked for, the first launch's too
+#endif
 	// The table of actions and the camera's keys, checked whole (editor_actions.h). A table that isn't sound is a mistake in the editor's
 	// own code, so the editor doesn't start. (Added 2026-11-14 by Melanikus (Dietrich), F3.)
 	if (const char *const tableWrong = EditorActions_CheckTable(kEditorActions, kEditorActionCount, kEditorMoves, (size_t)EditorMove::Count))
@@ -19183,6 +19270,112 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	{
 		return Stop("DataFolder= in AVP_OpenInteng.ini beside the program is too long: it has to be shorter than 259 letters");
 	}
+#ifdef __linux__
+	// THE FIRST LAUNCH'S WINDOW (Linux; file_picker.h FilePicker_UseScreen). Windows asks the first launch's question in its own boxes; here the editor draws it, so it needs a window and a renderer
+	// before it knows the game's folder. They are made as every start makes them (below), with the editor's own font (no game file is read), and what the first launch needs is handed over: the
+	// window, taking it away, and starting the editor again once the folder is written (the one start every run takes, so the window and the renderer are never made twice in one program).
+	// A hidden test run (-picture) with no -keys script has nobody at the screen to ask, as on Windows; a script stands in for the person.
+	{
+		host::FilePickerScreen screen;
+
+		screen.open = [&](std::string *whyNot) -> bool
+		{
+			if (NobodyWatching() && !keyScriptGiven)
+			{
+				*whyNot = "nobody at the screen";
+				return false;
+			}
+
+			StartPlace const place = ChooseTheStartPlace(pictureAfter != 0, startSize, startSizeGiven, startFramed, optionsFolder);
+			EditorWindowStart const windowStart = { place.x, place.y, place.width, place.height, place.popup, pictureAfter != 0 && !pictureShown };
+			char const *windowWhy = "";
+
+			LogString(place.words);
+
+			if (!EditorWindow_Open(EditorWindowProc, windowStart, &editorWindow, &hWndMain, &windowWhy))
+			{
+				*whyNot = windowWhy;
+				return false;
+			}
+
+			firstLaunchWindowMade = true;
+
+			RECT inside = { 0, 0, 0, 0 };
+
+			EditorWindow_Inside(editorWindow, &inside);
+			PlaceTheView(inside.right - inside.left, inside.bottom - inside.top);
+			noFileScreenOn = true;   // the windows' procedure is the dialogs' alone, as for the screen with no file
+			EditorWindow_PlaceView(hWndMain, 0, 0, inside.right - inside.left, inside.bottom - inside.top);
+			EditorWindow_Show(editorWindow);
+			WindowMode = WindowModeSubWindow;
+			R_SetShaderTextSource(&host::ShaderText_Find);
+
+			size_t shaderCount = 0;
+			const BuiltInShader *const shaders = BuiltInShaders(&shaderCount);
+
+			R_SetBuiltInShaders(shaders, shaderCount);
+			EchoSense_On = false;
+
+			char startWhy[300];
+
+			if (!InitialiseDirect3D())
+			{
+				*whyNot = "the editor's renderer could not start";
+				return false;
+			}
+
+			firstLaunchRendererMade = true;
+
+			// the part of the game's start that reads no game file: language.txt and the game's font are in the folder that isn't known yet
+			if (!LevelView_StartBare(startWhy, sizeof(startWhy)))
+			{
+				*whyNot = startWhy;
+				return false;
+			}
+
+			MenuFontStart();
+			return true;
+		};
+
+		screen.close = []()
+		{
+			if (firstLaunchRendererMade)
+			{
+				ReleaseDirect3D();
+				firstLaunchRendererMade = false;
+			}
+
+			if (firstLaunchWindowMade)
+			{
+				EditorWindow_Close(editorWindow);
+				firstLaunchWindowMade = false;
+			}
+		};
+
+		screen.startAgain = [&]()
+		{
+			// the same arguments but the key script, which was for this run's own boxes (its steps would be typed into the level the next start opens)
+			std::vector<char *> again;
+
+			for (int a = 0; a < argc; a++)
+			{
+				if (strcmp(argv[a], "-keys") == 0 && a + 1 < argc)
+				{
+					a++;
+					continue;
+				}
+
+				again.push_back(argv[a]);
+			}
+
+			again.push_back(nullptr);
+			fflush(nullptr);
+			execv("/proc/self/exe", again.data());   // the program itself, never found by a name on a path; it comes back here only when it could not
+		};
+
+		host::FilePicker_UseScreen(screen);
+	}
+#endif
 	if (!dataFolderWritten)
 	{
 		std::string gameFolder;

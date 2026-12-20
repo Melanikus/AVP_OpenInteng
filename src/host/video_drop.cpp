@@ -3,6 +3,9 @@
 #include "video_drop.h"
 
 #include "video_import.h"
+#ifdef __linux__
+#include "file_picker.h"   // FilePicker_Clean: a POSIX path cleaned in its text (the Linux branch of VideoDrop_CheckPath)
+#endif
 
 #include <wchar.h>
 
@@ -205,6 +208,43 @@ bool host::VideoDrop_CheckPath(std::vector<std::wstring> const &paths, size_t li
 	}
 
 	std::string const shown = VideoDrop_Words(given);
+
+#ifdef __linux__
+	// ON LINUX a full name is a POSIX path (added 2026-12-19, the file picker: file_picker.h): it starts with one "/", is plain letters only (the ones the editor draws), and is cleaned of "." and ".." parts
+	// in its text alone, as the picker cleans what it hands over, so a name from the picker and one dropped or typed are held to the same rule. There are no drives to ask about; no link is looked through here
+	// (the file is opened by the plain-file rules of whoever reads it)
+	{
+		std::string narrow;
+
+		for (wchar_t const c : given)
+		{
+			if (c < 0x20 || c > 0x7e)
+			{
+				*why = "Not taken: " + shown + " has letters the editor can't take";
+				return false;
+			}
+
+			narrow.push_back((char)c);
+		}
+
+		if (narrow.size() >= 2 && narrow[0] == '/' && narrow[1] == '/')
+		{
+			*why = "Not taken: " + shown + " begins with two slashes, which the editor never takes";
+			return false;
+		}
+
+		std::string clean, cleanWhy;
+
+		if (narrow[0] != '/' || !FilePicker_Clean(narrow, "/", &clean, &cleanWhy))
+		{
+			*why = "Not taken: " + shown + " is not a full name on this computer (it has to start with /)";
+			return false;
+		}
+
+		path->assign(clean.begin(), clean.end());
+		return true;
+	}
+#endif
 
 	// FROM THE LETTERS ALONE, before any call: another computer, a device, Windows' own prefixes
 	if ((given.size() >= 2 && IsSlash(given[0]) && IsSlash(given[1])) || StartsWithNoCase(given, L"\\??\\"))
