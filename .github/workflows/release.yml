@@ -195,8 +195,10 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $stage 'include') | Out-Null
           foreach ($pattern in 'kcat-openal-soft-*.tar.gz', 'fmtlib-fmt-*.tar.gz', 'fmt-backport-*.patch') {
             $found = @(Get-ChildItem -LiteralPath $env:VCPKG_DOWNLOADS -File -Filter $pattern)
-            if ($found.Count -ne 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds $($found.Count) files named $pattern, and the Linux package needs exactly one" }
-            Copy-Item -LiteralPath $found[0].FullName -Destination (Join-Path $stage 'downloads')
+            # At least one, and every one is taken: the cache restored from an older key may hold the version before the pin's too. The Linux build takes the archive by its exact name and checks
+            # its SHA-512 (avpx/cmake/openal_soft.cmake), so an older one beside it is never used and cannot stop the run.
+            if ($found.Count -lt 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds no file named $pattern, and the Linux package needs one" }
+            Copy-Item -LiteralPath $found.FullName -Destination (Join-Path $stage 'downloads')
           }
           foreach ($name in 'enet', 'mldsa-native', 'mlkem-native') {
             $from = Join-Path $env:GITHUB_WORKSPACE "avpx\vcpkg_installed\x86-windows\include\$name"
