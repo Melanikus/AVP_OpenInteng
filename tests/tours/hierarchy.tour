@@ -305,6 +305,20 @@ picture
 step     Escape gives it up (if a window is open)
 do       escape,wait:10
 
+part     Mode, Exit saves a changed model (on the tour's own copy), and says so
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     Add keyframe flag 3: a change that stays in the model
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>3,wait:10
+expect   status has Add keyframe flag 3 Invincible (frame 1)
+step     Mode, Exit: the changed model is saved without asking
+do       menu:Mode>Exit,wait:30
+expect   status has Saved a copy: MelPyth_MarHUD-edited.rif
+
 part     Mode, Exit
 # from: the HUD file's light 1
 step     The HUD file, seen from orbit
