@@ -538,6 +538,9 @@ bool LevelView_ModuleName(int32_t moduleIndex, std::string *name);
 // seen from where the level starts, until the view's first draw shows every module. Vasquez 11-20, the 13-module paint (path_screen.cpp GameModuleOfNumber)
 bool LevelView_ModuleOwnName(int32_t moduleIndex, std::string *name);
 int32_t LevelView_ModuleAt(const int32_t place[3]);
+
+// Whether any room of the level has a shape with points. False for a file of model objects (a hierarchy's own file: one module with no vertices), where no camera is ever "inside the level"
+bool LevelView_AnyRoomHasShape();
 bool LevelView_ModuleRadius(int32_t moduleIndex, int32_t *radius);   // the module's shape radius (shaperadius), in the game's units (mm)
 bool LevelView_ModuleWorld(int32_t moduleIndex, int32_t world[3]);   // where the game puts module m, in millimetres (MODULE.m_world)
 
