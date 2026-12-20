@@ -1,6 +1,8 @@
 # Strategy Data on Stranded, the new physical switch: a switch made in Object Placement (Create > With shape > Selected), then given a Multi Switch strategy aimed at the front door's two track objects
 # in Strategy Data. Written 2026-12-20 for AVP_OpenInteng. The story the level's own examples tell (strategy-data.tour): switch 1 opens Door 01 and Door 02; this one is a second switch for the same doors.
 # The run opens on Object Placement (the header's start); Mode > Exit goes to the first screen, whose Mode menu lists the screens (Strategy Data > Normal), as inteng does.
+# sw3 is a copy of the whole of switch 1, its strategy too: after the replace the new Multi Switch form starts at the defaults, not at switch 1's settings.
+# base is picked by Find Object although the wall check says the middle of the view picks another object, not it (something is in the way): its red shape is plainly seen.
 # Not here yet: Copy Strategy's target. A click on a small object in Copy mode is taken by the module under the pointer, and Find Object in Copy mode adds nothing ("0 object(s) got the strategy").
 # Mode > Exit from Object Placement shows "Saved a copy: Stranded-edited.rif": that is the test harness saving a copy instead of the level (the same words as Mode > Save in a tour), not the editor: Exit does not save, and the wiki must not say it does.
 # Base view 135 round, 45 up (the pick of 2026-12-20); a subject whose stop the orbit's wall check calls not clear is turned right to the first clear one by the orbit itself, and its log says which.
@@ -49,7 +51,7 @@ expect   status has Strategy Data
 step The bunker again, seen from orbit: the new switch is selected inside it, and the forms that follow open over this view
 do orbit:bunky0:45:360:0:135
 picture
-step Assign Strategy: the copy has one already, so it asks first
+step Assign Strategy: the copy carries switch 1's own strategy (a Multi Switch: Toggle, Door 01 and Door 02), so it asks first
 do rclick:640:360,wait:5,popup:Assign_Strategy
 settle 8
 step Yes: replace it, and the kinds a placed object may take are listed
@@ -74,7 +76,7 @@ step The second track object is the target too
 do press:Door_02
 settle 6
 picture
-step Ok: the new switch now opens the same two doors as switch 1
+step Ok: the new switch aims at the same two doors as switch 1 (its other settings are the defaults: Mode Wait and Switch off message Reversed, where switch 1 is Toggle and Same as switch on)
 do press:Ok
 settle 8
 picture

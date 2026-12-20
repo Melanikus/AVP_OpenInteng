@@ -61,7 +61,7 @@ expect   status has Edit Strategy: click a line to change it; Escape ends
 step The form closed (Escape)
 do escape
 
-part A switch that opens the morph door
+part A switch that opens the door base (the "morph door" of the level's own description: nothing the editor shows says morph: its form reads Door, Proximity door, Door is locked, Door is vertical)
 step The bunker, seen from orbit
 do orbit:bunky0:45:360:0:135
 step The switch: swtopdr, picked from the list
@@ -171,7 +171,7 @@ step The second track object is the target too
 do press:Door_02
 settle 6
 picture
-step Ok: the new switch now opens the same two doors as switch 1
+step Ok: the new switch aims at the same two doors as switch 1 (its other settings are the defaults: Mode Wait and Switch off message Reversed, where switch 1 is Toggle and Same as switch on)
 do press:Ok
 settle 8
 picture
