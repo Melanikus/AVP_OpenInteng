@@ -81,6 +81,12 @@ namespace host
 		// and vPitch on), each chroma sample taken for the 2 x 2 pixels it covers (the last one for any beyond the plane), out is width x height x 4 bytes (B, G, R, 255). The caller has held the planes to those sizes.
 		void Yuv420ToBgra(uint8_t const *y, size_t yPitch, uint8_t const *u, size_t uPitch, uint8_t const *v, size_t vPitch, uint32_t width, uint32_t height, uint32_t chromaWidth, uint32_t chromaHeight, uint8_t *out);
 
+		// THE GAME'S FILMS DECODER AS A WHOLE (video_decode_gamefilms.cpp): what video_decode_dispatch.cpp calls. The kind is the name's ending first (limits.ending), then held to the file's own first bytes.
+		char const *EndingsWords();                                   // ".smk, .bik"
+		bool TakesEnding(std::string const &name);                    // a name that ends in one of them (capitals or not)
+		bool TakesBytes(uint8_t const *bytes, size_t size);           // the file's first bytes are a Smacker or Bink film's (old Bink revisions too: Open says why they are refused)
+		VideoImportResult Open(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why);
+
 		// Each kind's open: the bytes are of that kind already (their first four letters have been looked at)
 		VideoImportResult OpenSmacker(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why);
 		VideoImportResult OpenBink(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why);

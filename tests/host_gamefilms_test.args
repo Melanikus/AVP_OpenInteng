@@ -3,6 +3,7 @@
 /Iopeninteng/platform/linux/stand-ins /Iopeninteng/platform/linux /Iopeninteng/modes/video /Iavpx/dependencies/libsmackerdec/include
 tests/host_gamefilms_test.cpp
 openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
 openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
 openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
 avpx/dependencies/libsmackerdec/src/BitReader.cpp

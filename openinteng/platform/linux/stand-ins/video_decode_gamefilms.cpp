@@ -1,6 +1,6 @@
 // video_decode_gamefilms.cpp: THE LINUX VIDEO DECODER FOR THE GAME'S OWN FILMS, .smk (Smacker) and .bik (Bink) (platform/linux/video_decode.h). Written 2026-12-20 for AVP_OpenInteng.
-// AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Built only with the CMake option OI_GAMEFILMS_DECODER; with it the four VideoDecode_ names are these, and
-// video_decode_none.cpp is not built. The parts are in gamefilm.h.
+// AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". Built only with the CMake option OI_GAMEFILMS_DECODER; with it, video_decode_dispatch.cpp's four VideoDecode_ names use these
+// (gamefilm::Open, TakesEnding, TakesBytes, EndingsWords). The parts are in gamefilm.h.
 //
 // WHICH KIND: by the name's ending first (limits.ending, ".smk" or ".bik"), and then by the file's own first four letters ("SMK2" or "SMK4"; "BIK" and f, g, h or i). When the name says one
 // kind and the bytes are the other, or are neither, the film is refused in words and nothing is decoded: a name is only a claim.
@@ -262,63 +262,68 @@ namespace host
 				return lower;
 			}
 		}
-	}
 
-	char const *VideoDecode_EndingsWords()
-	{
-		return ".smk, .bik";
-	}
-
-	bool VideoDecode_TakesEnding(std::string const &name)
-	{
-		std::string const lower = gamefilm::Lower(name);
-
-		return lower.size() > 4 && (lower.compare(lower.size() - 4, 4, ".smk") == 0 || lower.compare(lower.size() - 4, 4, ".bik") == 0);
-	}
-
-	VideoImportResult VideoDecode_Open(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why)
-	{
-		using namespace gamefilm;
-
-		if (out)
+		char const *EndingsWords()
 		{
-			out->reset();
+			return ".smk, .bik";
 		}
 
-		if (!out || (!bytes && size > 0))
+		bool TakesEnding(std::string const &name)
 		{
-			return Refused(VideoImportResult::BadCall, "nothing to read", why);
+			std::string const lower = Lower(name);
+
+			return lower.size() > 4 && (lower.compare(lower.size() - 4, 4, ".smk") == 0 || lower.compare(lower.size() - 4, 4, ".bik") == 0);
 		}
 
-		if (size == 0)
+		bool TakesBytes(uint8_t const *bytes, size_t size)
 		{
-			return Refused(VideoImportResult::Empty, "the file is empty", why);
+			Kind const kind = KindOfBytes(bytes, size);
+
+			return kind == Kind::Smacker || kind == Kind::Bink || kind == Kind::BinkOldRevision;
 		}
 
-		if ((uint64_t)size > limits.mostBytes)
+		VideoImportResult Open(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why)
 		{
-			return Refused(VideoImportResult::TooBig, "the file is too big", why);
+			if (out)
+			{
+				out->reset();
+			}
+
+			if (!out || (!bytes && size > 0))
+			{
+				return Refused(VideoImportResult::BadCall, "nothing to read", why);
+			}
+
+			if (size == 0)
+			{
+				return Refused(VideoImportResult::Empty, "the file is empty", why);
+			}
+
+			if ((uint64_t)size > limits.mostBytes)
+			{
+				return Refused(VideoImportResult::TooBig, "the file is too big", why);
+			}
+
+			Kind const byBytes = KindOfBytes(bytes, size);
+			Kind const byEnding = KindOfEnding(Lower(limits.ending));
+
+			if (byBytes == Kind::BinkOldRevision)
+			{
+				return Refused(VideoImportResult::NotAVideo, "this Bink film is of an old revision (BIK" + std::string(1, (char)bytes[3]) + "), which the reader doesn't take; the game's own films are BIKi", why);
+			}
+
+			if (byBytes == Kind::None)
+			{
+				return Refused(VideoImportResult::NotAVideo, "it is not a Smacker (.smk) or Bink (.bik) film: its first bytes are neither", why);
+			}
+
+			if (byEnding != Kind::None && byEnding != byBytes)
+			{
+				return Refused(VideoImportResult::NotAVideo, std::string("the name ends in ") + (byEnding == Kind::Smacker ? ".smk" : ".bik") + " but the film inside is " + (byBytes == Kind::Smacker ? "Smacker (.smk)" : "Bink (.bik)"), why);
+			}
+
+			return byBytes == Kind::Smacker ? OpenSmacker(bytes, size, limits, out, why) : OpenBink(bytes, size, limits, out, why);
 		}
-
-		Kind const byBytes = KindOfBytes(bytes, size);
-		Kind const byEnding = KindOfEnding(Lower(limits.ending));
-
-		if (byBytes == Kind::BinkOldRevision)
-		{
-			return Refused(VideoImportResult::NotAVideo, "this Bink film is of an old revision (BIK" + std::string(1, (char)bytes[3]) + "), which the reader doesn't take; the game's own films are BIKi", why);
-		}
-
-		if (byBytes == Kind::None)
-		{
-			return Refused(VideoImportResult::NotAVideo, "it is not a Smacker (.smk) or Bink (.bik) film: its first bytes are neither", why);
-		}
-
-		if (byEnding != Kind::None && byEnding != byBytes)
-		{
-			return Refused(VideoImportResult::NotAVideo, std::string("the name ends in ") + (byEnding == Kind::Smacker ? ".smk" : ".bik") + " but the film inside is " + (byBytes == Kind::Smacker ? "Smacker (.smk)" : "Bink (.bik)"), why);
-		}
-
-		return byBytes == Kind::Smacker ? OpenSmacker(bytes, size, limits, out, why) : OpenBink(bytes, size, limits, out, why);
 	}
 }
 

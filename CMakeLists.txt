@@ -391,6 +391,7 @@ add_executable(video_gamefilms_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_gamefilms_test.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
@@ -406,6 +407,21 @@ target_include_directories(video_gamefilms_test PRIVATE ${CMAKE_CURRENT_SOURCE_D
 target_link_libraries(video_gamefilms_test PRIVATE smackerenc smackerdec binkdec pthread)
 target_link_options(video_gamefilms_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_gamefilms_test COMMAND video_gamefilms_test)
+# video_dispatch_test (added 2026-12-20): the dispatcher (stand-ins/video_decode_dispatch.cpp) choosing between the game's films decoder and a stand-in second decoder made in the test, in the place the FFmpeg
+# wrapper will take (both defines are set here: OI_GAMEFILMS_DECODER and OI_FFMPEG_DECODER). It opens no window.
+add_executable(video_dispatch_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_dispatch_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp)
+oi_apply_settings(video_dispatch_test)
+target_compile_definitions(video_dispatch_test PRIVATE OI_GAMEFILMS_DECODER OI_FFMPEG_DECODER)
+target_include_directories(video_dispatch_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+target_link_libraries(video_dispatch_test PRIVATE smackerdec binkdec pthread)
+target_link_options(video_dispatch_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_dispatch_test COMMAND video_dispatch_test)
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
 # is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.
