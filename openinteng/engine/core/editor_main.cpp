@@ -354,6 +354,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "editor_keys.h"   // the editor's own key and message names
 #include "editor_window.h"   // its window, messages, keyboard and mouse, on every system
 #include "editor_command_line.h"   // the command line as wide text, on every system
+#include "sound_device.h"   // SoundDevice_SetStatusSayer: the editor says "no sound device" once, on its status line, where it first opens sound (Linux; nothing on Windows)
 
 char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
 void AvPxPictures_SetSecondFolder(std::string const &folder);   // avpx planet_picture.h, THE SECOND FOLDER: our pictures' copy beside the editor
@@ -15624,6 +15625,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// it the editor's log only grew: one from real use had reached 129 MB. Only one editor runs from this folder (above), so no other is
 	// writing it. Added 2026-12-14 for the AvP port.
 	ClearLog();
+
+	// The words of "no sound device" go to the status line and the log file when sound is first opened, long after the start: given here, AFTER the settings folder is chosen and the log cleared, because any line
+	// of the game's log written before that makes the game keep the folder it would have used (tests/editor_start_test.cpp reads that no LogString comes before the choice)
+	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
 
 	// The game lists a frame of 33 ms or more as a stall (frame_timing.cpp). The editor's frames are often slower than that with nothing
 	// wrong, and in that log most of the lines were these. A tenth of a second, a pause a person notices, is the editor's bound: our choice.

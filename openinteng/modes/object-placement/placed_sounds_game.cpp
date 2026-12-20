@@ -16,6 +16,7 @@
 
 #include "placed_sounds_game.h"
 #include "psndplat.h"   // ActiveSounds, GameSounds: every sound the game plays, for the state line (PlacedSounds_GameSoundsWords)
+#include "sound_device.h"   // SoundDevice_Prepare, SoundDevice_SayNone: a machine with no sound device
 
 extern int SoundSwitchedOn;                   // avp/psnd.cpp: 1 once the sound system started (there is a sound device)
 extern int EffectsSoundVolume;                // avp/psnd.cpp: the volume SoundSys_Management puts the sound system back to every frame
@@ -50,7 +51,13 @@ namespace host
 		{
 			if (!SoundSwitchedOn)
 			{
+				host::SoundDevice_Prepare();   // the game's own choice of sound system first (ALSA, or the null one with no device: sound_device.h)
 				SoundSys_Start();
+			}
+
+			if (SoundSwitchedOn && host::SoundDevice_None())
+			{
+				host::SoundDevice_SayNone();   // once: "no sound device: the editor runs without sound"
 			}
 
 			if (!SoundSwitchedOn)
