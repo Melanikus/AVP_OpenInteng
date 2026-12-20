@@ -191,7 +191,8 @@ namespace
 	int32_t pressX = 0, pressY = 0;
 	bool pickPending = false;     // a left press asked the pick and it has not been taken yet (WaypointMouse_LeftButton)
 	bool releasedEarly = false;   // ... and the button came up before the pick, at releaseX, releaseY
-	int32_t releaseX = 0, releaseY = 0;
+	int32_t releaseX = 0, releaseY = 0;   // (the window's own pixels, as the press's below)
+	int32_t pressAbsX = 0, pressAbsY = 0;   // the left press's place in the window's own pixels (the pick place the click is handed is the quarter's own with the three views shown)
 	bool pressShift = false, pressCtrl = false;
 	bool linkEndAsked = false;
 	int32_t const kDragLeast = host::kWaypointDragLeast;
@@ -210,6 +211,8 @@ void WaypointMouse_LeftButton(bool down, int32_t x, int32_t y)
 	{
 		pickPending = true;
 		releasedEarly = false;
+		pressAbsX = x;
+		pressAbsY = y;
 		return;
 	}
 
@@ -392,7 +395,9 @@ void WaypointMouseClick(host::PickReport const &picked, int32_t x, int32_t y, in
 		Say("Waypoint " + std::to_string((long long)box) + " is the current one");
 
 		// a drag may start here (WaypointMouse_Release), if the button is still down; if it came up before this pick it is a click (nothing armed) or a drag already let go of (ended at once)
-		host::WaypointPressKind const kind = host::WaypointPress_Kind(early, x, y, earlyX, earlyY);
+		host::WaypointPressDecision const decision = host::WaypointPress_Decide(early, pressAbsX, pressAbsY, x, y, earlyX, earlyY);
+		host::WaypointPressKind const kind = decision.kind;
+		bool const inQuarter = pickInBox;   // the press's own space, kept for the pick of a drag's end
 
 		pressBox = kind == host::WaypointPressKind::Click ? -1 : box;
 		pressX = x;
@@ -403,9 +408,9 @@ void WaypointMouseClick(host::PickReport const &picked, int32_t x, int32_t y, in
 		if (kind == host::WaypointPressKind::DragEnd)
 		{
 			linkEndAsked = true;   // the next frame's pick, where the button was let go (as WaypointMouse_Release asks it)
-			pickX = earlyX;
-			pickY = earlyY;
-			pickInBox = false;
+			pickX = decision.pickX;   // the release, in the press's own space
+			pickY = decision.pickY;
+			pickInBox = inQuarter;
 			pickAsked = true;
 		}
 		return;

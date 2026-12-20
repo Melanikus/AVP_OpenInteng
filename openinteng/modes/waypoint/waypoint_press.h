@@ -8,6 +8,10 @@
 //   press, release, pick       near the press: a CLICK that was already let go of: no drag is begun (a stale one would turn the next click's release, anywhere, into a drag's end and its link hint
 //                              would cover what that click chose: Set Base's words)
 // A release that never comes (the window lost the pointer) leaves the button down: the drag is armed, as it always was, and the next press begins afresh.
+//
+// TWO SPACES, ONE RULE: a press is picked in the PICK's space (the window's own pixels, or the 3D quarter's own pixels when the three views are shown), while the release the editor tells
+// waypoint_mouse of is the window's own pixel. WaypointPress_Kind is given places in ONE space (both the window's own), and WaypointPress_Decide is the pair the wiring makes: the press's and the
+// release's window places for the distance, and the press's own pick place moved by the pointer's movement for the pick of a drag's end, so the release's pick place is in the press's space.
 #pragma once
 
 #include <stdint.h>
@@ -35,5 +39,27 @@ namespace host
 		int64_t const moved = llabs((int64_t)releaseX - (int64_t)pressX) + llabs((int64_t)releaseY - (int64_t)pressY);
 
 		return moved >= kWaypointDragLeast ? WaypointPressKind::DragEnd : WaypointPressKind::Click;
+	}
+
+	struct WaypointPressDecision
+	{
+		WaypointPressKind kind = WaypointPressKind::Arm;
+		int32_t pickX = 0, pickY = 0;   // for a DragEnd: where the release is, in the SAME space the press's pick place is in
+	};
+
+	// The wiring's pair: the press and the release in the window's own pixels (pressAbs, releaseAbs), the press's pick place (pickAtPress: the window's own, or the quarter's own with the three views shown)
+	inline WaypointPressDecision WaypointPress_Decide(bool releasedBeforeThePick, int32_t pressAbsX, int32_t pressAbsY, int32_t pickAtPressX, int32_t pickAtPressY, int32_t releaseAbsX, int32_t releaseAbsY)
+	{
+		WaypointPressDecision decision;
+
+		decision.kind = WaypointPress_Kind(releasedBeforeThePick, pressAbsX, pressAbsY, releaseAbsX, releaseAbsY);
+
+		// the release in the press's space: the press's pick place and the pointer's movement since the press, in 64 bits and held to 32
+		int64_t const x = (int64_t)pickAtPressX + ((int64_t)releaseAbsX - (int64_t)pressAbsX);
+		int64_t const y = (int64_t)pickAtPressY + ((int64_t)releaseAbsY - (int64_t)pressAbsY);
+
+		decision.pickX = (int32_t)(x > INT32_MAX ? INT32_MAX : x < INT32_MIN ? INT32_MIN : x);
+		decision.pickY = (int32_t)(y > INT32_MAX ? INT32_MAX : y < INT32_MIN ? INT32_MIN : y);
+		return decision;
 	}
 }

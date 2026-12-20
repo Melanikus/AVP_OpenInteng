@@ -41,6 +41,19 @@ int main()
 	Check(WaypointPress_Kind(true, INT32_MAX, INT32_MAX, INT32_MIN, INT32_MIN) == WaypointPressKind::DragEnd, "the extremes of the range make a drag's end, without a wrap that reads as a click");
 	Check(WaypointPress_Kind(true, INT32_MIN, 0, INT32_MIN, 0) == WaypointPressKind::Click, "the same extreme place is a click");
 
+	// THE TWO SPACES (the three views: the 3D quarter at (640, 360) makes the press's pick place quarter-relative while the release is the window's own pixel): the press and the release are compared in ONE space,
+	// and a DragEnd's pick place is put in the press's space
+	{
+		int32_t const quarterX = 640, quarterY = 360;
+		WaypointPressDecision const click = WaypointPress_Decide(true, 700, 400, 700 - quarterX, 400 - quarterY, 702, 401);
+		WaypointPressDecision const drag = WaypointPress_Decide(true, 700, 400, 700 - quarterX, 400 - quarterY, 760, 460);
+
+		Check(click.kind == WaypointPressKind::Click, "a press at (700, 400) with the quarter at (640, 360) (pick place (60, 40)) and a release at (702, 401): a click, not a drag's end");
+		Check(drag.kind == WaypointPressKind::DragEnd && drag.pickX == 120 && drag.pickY == 100, "a release 60 pixels away: a drag's end, its pick place (120, 100) in the quarter's own pixels like the press's");
+		Check(WaypointPress_Decide(true, 700, 400, 700, 400, 760, 460).pickX == 760, "with no quarter (the pick place is the window's own) the release's place is the window's own");
+		Check(WaypointPress_Decide(false, 700, 400, 60, 40, 0, 0).kind == WaypointPressKind::Arm, "the button still down at the pick: armed, whatever the spaces");
+	}
+
 	printf("host_waypoint_press_test: %s\n", checksFailed == 0 ? "all ok" : "FAILED");
 	return checksFailed == 0 ? 0 : 1;
 }
