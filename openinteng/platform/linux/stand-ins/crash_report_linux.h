@@ -3,7 +3,7 @@
 //
 // WHY. On Windows the game's crash filter writes "crash: code ... at ..." and the places on the stack into the run's log (avpx logString.cpp, log_files.h). On Linux nothing did: a segfault
 // ended the program with the shell's "Segmentation fault" and the log had nothing. This is the Linux twin: when the editor gets SIGSEGV, SIGBUS, SIGFPE, SIGILL or SIGABRT it writes the
-// same kind of lines (the line format is in AvP-docs/tools/apone/crash-record-format-20261220.md), then lets the signal do what it would have done, so the exit status is the signal's.
+// same kind of lines (the line format is in docs/CRASH-RECORD-FORMAT.md), then lets the signal do what it would have done, so the exit status is the signal's.
 //
 // WHAT THE HANDLER MAY DO. It runs in the middle of a program that has just gone wrong, so it uses only the calls POSIX allows in a signal handler (write, open, read, close, raise,
 // sigaction, getpid): no malloc, no printf, no std::string, no lock. Everything it needs is set aside at start, in static memory: the text it builds, the copy of /proc/self/maps it
