@@ -63,41 +63,6 @@ namespace
 		return true;
 	}
 
-	// The words cut into lines of at most `width` letters, at spaces (a window label is one line). The slicer's result words use host::TextWrap (by pixels) instead; the other windows below keep this
-	std::vector<std::string> Wrapped(std::string const &words, size_t width, size_t most)
-	{
-		std::vector<std::string> lines;
-		std::string line;
-		size_t at = 0;
-
-		while (at < words.size() && lines.size() < most)
-		{
-			size_t const space = words.find(' ', at);
-			std::string const word = words.substr(at, space == std::string::npos ? std::string::npos : space - at);
-
-			if (!line.empty() && line.size() + 1 + word.size() > width)
-			{
-				lines.push_back(line);
-				line.clear();
-
-				if (lines.size() >= most)
-				{
-					break;
-				}
-			}
-
-			line += (line.empty() ? "" : " ") + word;
-			at = space == std::string::npos ? words.size() : space + 1;
-		}
-
-		if (!line.empty() && lines.size() < most)
-		{
-			lines.push_back(line);
-		}
-
-		return lines;
-	}
-
 	int32_t const kLabelWidth = 456;      // a result line's width: the label's box
 	int32_t const kLineHeight = 18;
 	int32_t const kWindowHeight = 432;    // the window with 7 result lines (what 640 x 480 holds)
@@ -290,7 +255,7 @@ namespace
 	{
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
-		std::vector<std::string> const lines = Wrapped(host::ShapeMode_PiecesSummary(), 70, 5);
+		std::vector<std::string> const lines = host::TextWrap(host::ShapeMode_PiecesSummary(), kLabelWidth, 5, host::Dialogs_TextWidth, nullptr);
 
 		for (size_t l = 0; l < 5; l++)
 		{
@@ -369,7 +334,7 @@ namespace
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
 		size_t const lineCount = 14;   // the question can be long: what Apply replaces, which objects it reaches, and what the next open does with an outside shape
-		std::vector<std::string> const lines = Wrapped(question, 70, lineCount);
+		std::vector<std::string> const lines = host::TextWrap(question, kLabelWidth, lineCount, host::Dialogs_TextWidth, nullptr);
 
 		for (size_t l = 0; l < lineCount; l++)
 		{
@@ -411,7 +376,7 @@ namespace
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
 		size_t const lineCount = 14;
-		std::vector<std::string> const lines = Wrapped(question, 70, lineCount);
+		std::vector<std::string> const lines = host::TextWrap(question, kLabelWidth, lineCount, host::Dialogs_TextWidth, nullptr);
 
 		for (size_t l = 0; l < lineCount; l++)
 		{
@@ -471,7 +436,7 @@ namespace
 
 		host::DialogFormSpec spec;
 		std::vector<host::DialogWidget> widgets;
-		std::vector<std::string> const lines = Wrapped(words, 70, 17);
+		std::vector<std::string> const lines = host::TextWrap(words, kLabelWidth, 17, host::Dialogs_TextWidth, nullptr);
 		size_t const lineCount = lines.size() < 6 ? 6 : lines.size();   // as many lines as the words take (at least 6)
 
 		for (size_t l = 0; l < lineCount; l++)
@@ -587,7 +552,7 @@ void host::ShapeModeWindow_OpenPlayNotes(std::string const &notes)
 
 	for (std::string const &one : clauses)
 	{
-		std::vector<std::string> const wrapped = Wrapped("- " + one, 68, 6);
+		std::vector<std::string> const wrapped = host::TextWrap("- " + one, kLabelWidth - host::Dialogs_TextWidth("  "), 6, host::Dialogs_TextWidth, nullptr);   // room kept for the two spaces a later line starts with
 
 		for (size_t k = 0; k < wrapped.size() && lines.size() < 18; k++)
 		{
