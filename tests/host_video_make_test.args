@@ -4,6 +4,7 @@
 tests/host_video_make_test.cpp
 openinteng/modes/video/video_make.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 openinteng/modes/video/smk_encoder.cpp
 /link mfplat.lib mfreadwrite.lib mfuuid.lib ole32.lib wmcodecdspuuid.lib wintrust.lib crypt32.lib advapi32.lib

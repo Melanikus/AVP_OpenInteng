@@ -56,8 +56,8 @@ function(oi_prefix var prefix)
 endfunction()
 
 # The editor's own PNG and BMP decoders (image_decode.cpp): no operating system's call in them, so the Windows project, which decodes with Windows' own imaging, does not list them; the Linux
-# picture import (stand-ins/image_import.cpp) stands on them
-set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp)
+# picture import (stand-ins/image_import.cpp) stands on them. The video import's plain sums (video_import_plain.cpp) are in the Windows project's videomake_static library, and the Linux editor compiles them too
+set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp openinteng/modes/video/video_import_plain.cpp)
 set(OI_OWN ${OI_SOURCES_OWN} ${OI_OWN_EXTRA})
 # Game files the editor's Windows project does not name, that the game's Linux parts call (hudson_film_raw_posix.cpp asks hudson_video.cpp for its queue and its size rules)
 set(OI_GAME_EXTRA avpx/avpx/testing/hudson/hudson_video.cpp)
@@ -189,6 +189,13 @@ target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openin
 target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
 target_compile_definitions(oi_own PRIVATE SMK_ENCODER_BUILT_IN)
 
+# TEST BUILDS ONLY: -DOI_PNGFILM_STANDIN=ON makes the Linux video import read a PNG film (stand-ins/video_decode_pngfilm.cpp: one file of numbered PNG pictures and a sound, decoded with the editor's own PNG
+# decoder) in place of a video decoder, so the whole import path is proved end to end with no third-party library. A release build leaves it OFF and has stand-ins/video_decode_none.cpp's refusal.
+option(OI_PNGFILM_STANDIN "a test build whose video import reads PNG films" OFF)
+if(OI_PNGFILM_STANDIN)
+	target_compile_definitions(oi_own PRIVATE OI_PNGFILM_STANDIN)
+endif()
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
@@ -309,6 +316,23 @@ target_compile_definitions(oom_guard_linux_test PRIVATE OI_CRASH_TEST)
 target_link_libraries(oom_guard_linux_test PRIVATE pthread)
 target_link_options(oom_guard_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
+# video_import_linux_test (added 2026-12-20): Video mode's import on Linux (stand-ins/video_import_linux.cpp) through the PNG-film stand-in decoder, so the whole path is proved with no third-party
+# library: the file read, the ending, the probe, the clip, the still, and the hostile films. It makes its files in a folder of its own (mkdtemp) and opens no window.
+add_executable(video_import_linux_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_import_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_pngfilm.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_import_linux_test)
+target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN)
+target_link_libraries(video_import_linux_test PRIVATE pthread)
+target_link_options(video_import_linux_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_import_linux_test COMMAND video_import_linux_test)
 
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface

@@ -4,5 +4,6 @@
 tests/host_video_import_read_test.cpp
 tests/video_test_clip.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 /link mfplat.lib mfreadwrite.lib mfuuid.lib ole32.lib wmcodecdspuuid.lib wintrust.lib crypt32.lib advapi32.lib

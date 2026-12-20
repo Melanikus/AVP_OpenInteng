@@ -7,6 +7,7 @@ openinteng/engine/files/rim_save.cpp
 openinteng/engine/model/bitmap_add.cpp
 openinteng/engine/files/game_folder.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 openinteng/engine/files/level_file.cpp
 avpx/avpx/engine/files/avp_chunk.cpp

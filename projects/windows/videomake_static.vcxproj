@@ -75,6 +75,7 @@
     <ClCompile Include="..\..\openinteng\platform\windows\media_parsers.cpp" />
     <ClCompile Include="..\..\openinteng\modes\video\smk_encoder.cpp" />
     <ClCompile Include="..\..\openinteng\modes\video\video_import.cpp" />
+    <ClCompile Include="..\..\openinteng\modes\video\video_import_plain.cpp" />
     <ClCompile Include="..\..\openinteng\modes\video\video_make.cpp" />
   </ItemGroup>
   <ItemGroup>

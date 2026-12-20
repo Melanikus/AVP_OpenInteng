@@ -6,5 +6,6 @@ openinteng/engine/files/fast_files.cpp
 openinteng/engine/files/new_file_save.cpp
 openinteng/engine/files/game_folder.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 /link mfplat.lib mfreadwrite.lib mfuuid.lib ole32.lib wmcodecdspuuid.lib wintrust.lib crypt32.lib advapi32.lib

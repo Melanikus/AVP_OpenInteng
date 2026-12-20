@@ -6,6 +6,7 @@ openinteng/modes/texture-map/texture_import.cpp
 openinteng/engine/files/rim_save.cpp
 openinteng/modes/texture-map/image_import.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 openinteng/engine/files/game_folder.cpp
 openinteng/engine/model/image_fit.cpp

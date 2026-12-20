@@ -5,6 +5,7 @@ tests/host_video_mode_test.cpp
 tests/video_test_clip.cpp
 openinteng/modes/video/video_mode.cpp
 openinteng/modes/video/video_import.cpp
+openinteng/modes/video/video_import_plain.cpp
 openinteng/platform/windows/media_parsers.cpp
 openinteng/modes/video/video_make.cpp
 openinteng/modes/video/video_drop.cpp
