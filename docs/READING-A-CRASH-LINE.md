@@ -78,15 +78,3 @@ Places in a library (`libc.so.6+29D90`) are the system's own. No file of ours co
 
 If a line `crash: places may be wrong: the list of mappings was cut` follows the stack, the handler could not read the whole list of where files were loaded, and a place it names may be
 wrong: read the names with care.
-
-## With the tool
-
-`tools/crash-lines.js` does the same for every record in a log:
-
-```
-node tools/crash-lines.js --binary open_inteng-0123456789ab.debug avp_log.txt
-```
-
-It reads only the lines that begin `crash: `, checks each against the format, and refuses (and says once) any line that does not fit: a log comes from someone else's machine, so
-every word of it is treated as hostile. It starts `addr2line` with a fixed list of words and never through a shell. With no `--binary` it only checks the lines and writes them again.
-A library's places are looked up only if you give its file with `--lib <file name>=<its file>`.
