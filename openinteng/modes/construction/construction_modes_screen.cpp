@@ -2127,12 +2127,17 @@ void DoWaypointCommand(int32_t command, EditorHostState &host)
 	if (outcome.offerAirduct)
 	{
 		int32_t const module = waypointMode.CurrentModule();
+		int32_t const waypoint = waypointMode.CurrentWaypoint();
 
-		host::Dialogs_Form(host::CanCrawlOffer_Form(), [module](int32_t answer, std::vector<host::DialogWidget> const &)
+		host::Dialogs_Form(host::CanCrawlOffer_Form(), [module, waypoint](int32_t answer, std::vector<host::DialogWidget> const &)
 		{
 			if (answer != host::kDialogOk)
 			{
-				Answer("Can Crawl: the module left as it is (no Airduct)");
+				// the waypoint's own bit was turned on, and written, before the box (inteng's bit, which the game never reads): the words keep saying so after No
+				static std::string noWords;
+
+				noWords = "Can Crawl on for waypoint " + std::to_string((long long)waypoint) + ": the module left as it is (no Airduct)";
+				Answer(noWords);
 				return;
 			}
 

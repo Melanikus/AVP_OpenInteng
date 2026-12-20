@@ -188,6 +188,7 @@ namespace
 	// ITEM 3, THE DRAG: a press that took a box remembers it and its keys; a release far enough from it asks the next frame's pick there (linkEndAsked), which ends the drag
 	int32_t pressBox = -1;
 	int32_t pressX = 0, pressY = 0;
+	bool leftIsDown = false;   // the left button is down now (WaypointMouse_LeftButton); a press taken after its own release begins no drag
 	bool pressShift = false, pressCtrl = false;
 	bool linkEndAsked = false;
 	int32_t const kDragLeast = 6;   // pixels the pointer must move between the press and the release for a drag (less is a click)
@@ -200,8 +201,15 @@ namespace
 	}
 }
 
+void WaypointMouse_LeftButton(bool down)
+{
+	leftIsDown = down;
+}
+
 bool WaypointMouse_Release(int32_t x, int32_t y)
 {
+	leftIsDown = false;
+
 	int32_t const from = pressBox;
 
 	pressBox = -1;
@@ -364,8 +372,8 @@ void WaypointMouseClick(host::PickReport const &picked, int32_t x, int32_t y, in
 		waypointMode.MousePick(box);
 		Say("Waypoint " + std::to_string((long long)box) + " is the current one");
 
-		// a drag may start here (WaypointMouse_Release)
-		pressBox = box;
+		// a drag may start here (WaypointMouse_Release), when the button is still down: a click already let go of leaves no press behind (it would turn the next click's release into the drag's end)
+		pressBox = leftIsDown ? box : -1;
 		pressX = x;
 		pressY = y;
 		pressShift = shift;
