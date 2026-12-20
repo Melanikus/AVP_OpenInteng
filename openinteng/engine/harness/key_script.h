@@ -11,10 +11,12 @@
 //   rdrag:X1:Y1:X2:Y2*N     the same with the right button (the fly camera's mouse turn; Shape Mode's camera turns only so)
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
 //   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
-//   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
+//   orbit:NAME[:UP[:STEP[:MM[:FROM]]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
 //                           for the module when an object has its name too), UP degrees above its centre
-//                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 180), MM millimetres from the centre (0 or not given:
-//                           from its box's size), with a shot at each stop (key_orbit.h); it takes as many frames as it needs, at most kKeyScriptOrbitFrames
+//                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 360; 360: one stop), MM millimetres from the centre (0 or
+//                           not given: from its box's size), the first stop FROM degrees round (0 to 359, 0 when not given: the stops are FROM, FROM + STEP, ...; 0 round
+//                           looks along the map's z, so orbit:NAME:45:360:0:45 is one stop between the map's axes, 45 up), with a shot at each stop (key_orbit.h); it
+//                           takes as many frames as it needs, at most kKeyScriptOrbitFrames
 //   menu:TITLE>ITEM[>ITEM...]   a menu of the editor's BAR, picked the way a mouse does: the pointer goes to the top edge over the TITLE (the hidden bar shows while it is
 //                           there), the TITLE is clicked, then each ITEM in the open drop-down (a cascade's row after its item). 2 to 4 parts of 1 to 64 letters (letters, digits,
 //                           _ for a space, and . - ( ) / + ' :), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
@@ -115,6 +117,7 @@ namespace host
 		int up = 45;              // Orbit: degrees above the subject's centre
 		int around = 45;          // Orbit: degrees round from one stop to the next
 		int distance = 0;         // Orbit: millimetres from the centre, 0 for the box's own
+		int from = 0;             // Orbit: the first stop's degrees round
 		int place[3] = { 0, 0, 0 };   // Camera: where it is put, in millimetres
 		int turn = 0;                 // Camera: its turn, 0 to 4095
 		int look = 0;                 // Camera: its look up or down, -1024 to 1024

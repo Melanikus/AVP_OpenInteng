@@ -738,7 +738,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 			return true;
 		}
 
-		if (!host::KeyOrbit_Start(&keyOrbit, step.text, mins, maxs, step.up, step.around, step.distance, seen, &why))
+		if (!host::KeyOrbit_Start(&keyOrbit, step.text, mins, maxs, step.up, step.around, step.distance, step.from, seen, &why))
 		{
 			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: %s\n", keyStepAt + 1, step.text.c_str(), why.c_str());
 			fflush(stdout);

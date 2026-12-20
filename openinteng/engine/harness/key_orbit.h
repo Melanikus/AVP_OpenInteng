@@ -100,7 +100,7 @@ namespace host
 		std::string name;
 		double centre[3] = {};
 		std::vector<OrbitCamera> stops;
-		double around0 = 0.0;            // the first stop's degrees round
+		double around0 = 0.0;            // the degrees round of stop 0 (FROM): stop n is around0 + n x step
 		double step = 45.0;
 		double up = 45.0;
 		double distance = 0.0;           // as taken
@@ -129,9 +129,10 @@ namespace host
 		bool levelDead = false;          // * was held twice and the view did not come level: the look and roll keys level it instead
 	};
 
-	// The orbit made ready: the stops round the box (mins, maxs, millimetres), `up` degrees above its centre, `step` degrees apart (360 / step stops, rounded),
-	// `distance` millimetres from the centre (0: from the box's size), the first stop the one nearest the camera seen now. False, with the reason, when no stop can be made.
-	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance,
+	// The orbit made ready: the stops round the box (mins, maxs, millimetres), `up` degrees above its centre, `step` degrees apart (360 / step stops, rounded;
+	// a step of 360 is one stop), stop 0 at `from` degrees round (0 to under 360), `distance` millimetres from the centre (0: from the box's size), the first stop
+	// done the one nearest the camera seen now. False, with the reason, when no stop can be made.
+	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance, double from,
 		KeyOrbitSeen const &seen, std::string *why);
 
 	// One frame: what to hold, press or ask for, from where the camera is now

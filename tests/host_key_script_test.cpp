@@ -156,6 +156,14 @@ int main()
 	Refused("gizmo:move:x:30*0", "frames, 1 to", "a drag of no frames");
 	Refused("gizmo:move:X:30", "gizmo takes", "an axis in capitals (the words are written as the log writes them)");
 
+	printf("key_script: orbit's first stop and its one-stop step (orbit:NAME:UP:STEP:MM:FROM)\n");
+	Check(KeyScript_Parse("orbit:minigun0:45:360:0:45", &steps, &why) && steps.size() == 1 && steps[0].up == 45 && steps[0].around == 360 && steps[0].distance == 0 &&
+		steps[0].from == 45, "one stop, 45 up, 45 round is read (" + why + ")");
+	Check(KeyScript_Parse("orbit:bunky0:35:90", &steps, &why) && steps.size() == 1 && steps[0].from == 0, "with no FROM the first stop is at 0, as before");
+	Refused("orbit:a:45:45:0:360", "the first stop 0 to 359", "a first stop of 360 degrees");
+	Refused("orbit:a:45:361", "step 10 to 360", "a step past 360");
+	Refused("orbit:a:45:45:0:45:1", "orbit takes", "a number too many");
+
 	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
 	Refused("", "1 to 4096", "an empty script");
 	Refused("up, left", "a space", "a space anywhere");

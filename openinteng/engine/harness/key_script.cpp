@@ -372,7 +372,7 @@ namespace host
 
 			if (word.compare(0, 6, "orbit:") == 0)
 			{
-				// orbit:NAME[:UP[:STEP[:MM]]]: the name's letters as type: takes them, then up to three numbers in their bounds
+				// orbit:NAME[:UP[:STEP[:MM[:FROM]]]]: the name's letters as type: takes them, then up to four numbers in their bounds
 				std::vector<std::string> const parts = Parts(word.substr(6));
 
 				step->kind = KeyStepKind::Orbit;
@@ -391,13 +391,14 @@ namespace host
 					step->text += named;
 				}
 
-				if (step->text.empty() || step->text.size() > kKeyScriptMostOrbitName || parts.size() > 4 ||
+				if (step->text.empty() || step->text.size() > kKeyScriptMostOrbitName || parts.size() > 5 ||
 					(parts.size() > 1 && (!Number(parts[1], 89, &step->up) || step->up < 1)) ||
-					(parts.size() > 2 && (!Number(parts[2], 180, &step->around) || step->around < 10)) ||
-					(parts.size() > 3 && !Number(parts[3], kKeyScriptMostOrbitMm, &step->distance)))
+					(parts.size() > 2 && (!Number(parts[2], 360, &step->around) || step->around < 10)) ||
+					(parts.size() > 3 && !Number(parts[3], kKeyScriptMostOrbitMm, &step->distance)) ||
+					(parts.size() > 4 && !Number(parts[4], 359, &step->from)))
 				{
-					*why = "orbit takes a name of 1 to " + std::to_string(kKeyScriptMostOrbitName) + " letters, then up 1 to 89, step 10 to 180, millimetres 0 to " +
-						std::to_string(kKeyScriptMostOrbitMm);
+					*why = "orbit takes a name of 1 to " + std::to_string(kKeyScriptMostOrbitName) + " letters, then up 1 to 89, step 10 to 360, millimetres 0 to " +
+						std::to_string(kKeyScriptMostOrbitMm) + ", the first stop 0 to 359 degrees round";
 					return false;
 				}
 

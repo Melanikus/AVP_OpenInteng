@@ -241,22 +241,24 @@ namespace host
 	{
 		int const count = (int)orbit.stops.size();
 
-		return count > 0 ? fmod((double)((orbit.first + n) % count) * orbit.step, 360.0) : 0.0;
+		return count > 0 ? fmod(orbit.around0 + (double)((orbit.first + n) % count) * orbit.step, 360.0) : 0.0;
 	}
 
-	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance,
+	bool KeyOrbit_Start(KeyOrbit *orbit, std::string const &name, int32_t const mins[3], int32_t const maxs[3], double up, double step, double distance, double from,
 		KeyOrbitSeen const &seen, std::string *why)
 	{
 		*orbit = KeyOrbit();
 		orbit->name = name;
 		orbit->up = up;
 		orbit->step = step;
+		orbit->around0 = from;
 
 		int const count = (int)floor(360.0 / step + 0.5);
 
-		if (!(step >= 360.0 / kKeyOrbitMostStops && step <= 180.0) || count < 2 || count > kKeyOrbitMostStops)
+		// a step of 360 is one stop: a single view (the tours' pictures are taken from one place between the map's axes, 45 degrees up)
+		if (!(step >= 360.0 / kKeyOrbitMostStops && step <= 360.0) || count < 1 || count > kKeyOrbitMostStops || !(from >= 0.0 && from < 360.0))
 		{
-			*why = "the step round is not 10 to 180 degrees";
+			*why = "the step round is not 10 to 360 degrees, or the first stop not 0 to 359";
 			return false;
 		}
 
@@ -270,7 +272,7 @@ namespace host
 			OrbitCamera spot = {};
 			double used = 0.0;
 
-			if (!CameraOrbit_Place(mins, maxs, n * step, up, distance, &spot, &used))
+			if (!CameraOrbit_Place(mins, maxs, fmod(from + n * step, 360.0), up, distance, &spot, &used))
 			{
 				*why = "its box gives no place for the camera inside the camera's limits";
 				return false;
@@ -288,7 +290,7 @@ namespace host
 		double const along = (double)seen.place[2] - orbit->centre[2];
 		double const around = fabs(across) < 1.0 && fabs(along) < 1.0 ? 0.0 : atan2(across, -along) * 180.0 / kPi;
 
-		orbit->first = ((int)floor((around < 0.0 ? around + 360.0 : around) / step + 0.5)) % count;
+		orbit->first = ((int)floor(fmod(around - from + 720.0, 360.0) / step + 0.5)) % count;   // counted from stop 0, at `from`
 		orbit->startSpeed = seen.speed;
 		return true;
 	}
