@@ -427,7 +427,7 @@ static int CopyOldFileAs(const char *replaced, const struct stat &there, const c
 		return why;
 	}
 
-	bool good = CopyAllBytes(source, target) && fchmod(target, there.st_mode & 07777) == 0 && fsync(target) == 0;
+	bool good = CopyAllBytes(source, target) && fchmod(target, there.st_mode & 0777) == 0 && fsync(target) == 0;
 
 	close(source);
 	good = (close(target) == 0) && good;
@@ -456,6 +456,33 @@ bool OI_NewCopyTakesModeOf(HANDLE newCopy, const char *target)
 	}
 
 	return fchmod(descriptor, old.st_mode & 07777) == 0;
+}
+
+// THE OLD FILE'S MODE goes to the new one, as Windows' ReplaceFile merges the replaced file's attributes into the replacement (REPLACEFILE_IGNORE_MERGE_ERRORS, which the editor passes, says a failure of
+// that merge is not a failure of the replace): a settings file of mode 0600 stays 0600, a level of 0664 stays so. A link has no mode of its own to give. The permission bits only: the set-user-id, set-group-id
+// and sticky bits of the replaced file never go to the new one. It is given only after every refusal has been made, so that a refused replace changes nothing, the new file's mode included. The new file is
+// opened as itself (never a link put there since it was looked at) and must be the very file looked at, and the mode is given through that open file. (Fixed 2026-12-20: the new file came with the
+// default mode, so a private settings file became readable by others; tests/linux/put_in_place_linux_test.cpp.)
+static void GiveOldMode(const char *replacement, const struct stat &there, const struct stat &fresh)
+{
+	if (!S_ISREG(there.st_mode))
+	{
+		return;
+	}
+
+	int const held = open(replacement, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+
+	if (held >= 0)
+	{
+		struct stat now;
+
+		if (fstat(held, &now) == 0 && S_ISREG(now.st_mode) && now.st_dev == fresh.st_dev && now.st_ino == fresh.st_ino)
+		{
+			fchmod(held, there.st_mode & 0777);
+		}
+
+		close(held);
+	}
 }
 
 // REAL: ReplaceFile puts the new file in the old one's place in one step (rename over it), the old one first kept as the backup when a backup is named
@@ -493,29 +520,13 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 		return FALSE;
 	}
 
-	// THE OLD FILE'S MODE goes to the new one, as Windows' ReplaceFile merges the replaced file's attributes into the replacement (REPLACEFILE_IGNORE_MERGE_ERRORS, which the editor passes, says a failure of
-	// that merge is not a failure of the replace): a settings file of mode 0600 stays 0600, a level of 0664 stays so. A link has no mode of its own to give. (Fixed 2026-12-20: the new file came with the
-	// default mode, so a private settings file became readable by others. tests/linux/put_in_place_linux_test.cpp.)
-	if (S_ISREG(there.st_mode))
-	{
-		// the new file is opened as itself (never a link put there since it was looked at) and must be the very file looked at, and the mode is given through that open file
-		int const held = open(replacement, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
-
-		if (held >= 0)
-		{
-			struct stat now;
-
-			if (fstat(held, &now) == 0 && S_ISREG(now.st_mode) && now.st_dev == fresh.st_dev && now.st_ino == fresh.st_ino)
-			{
-				fchmod(held, there.st_mode & 07777);
-			}
-
-			close(held);
-		}
-	}
-
 	bool keptByLink = false;
 	bool backupWas = false;
+
+	if (!backup)
+	{
+		GiveOldMode(replacement, there, fresh);
+	}
 
 	if (backup)
 	{
@@ -531,16 +542,18 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 			return FALSE;
 		}
 
-		// THE LEVEL'S NAME IS NEVER EMPTY. Windows' ReplaceFile moves the old file to the backup's name first and the new one into its name second, and a program that ends between the two leaves no
-		// file under the level's name (both are whole, beside it). Here the old file is first given a SECOND name, a hard link under "<backup>.holding", which is moved over the backup's name in one step (an
-		// older backup replaced in that step, never deleted first); then the new file is renamed over the level's name, in one step. At every moment the level's name holds a whole file, the old one or the
-		// new one. A disk with no hard links (FAT and some network shares) gets the two plain moves instead, with the window Windows has. (Closed 2026-12-20: tests/linux/put_in_place_linux_test.cpp.)
-		std::string const holding = std::string(backup) + ".holding";
+		GiveOldMode(replacement, there, fresh);   // every refusal is behind us
 
+		// THE LEVEL'S NAME IS NEVER EMPTY, AND HAS ONE NAME. Windows' ReplaceFile moves the old file to the backup's name first and the new one into its name second, and a program that ends between the two leaves no
+		// file under the level's name (both are whole, beside it). Here the old file is first COPIED to "<backup>.holding", which is moved over the backup's name in one step (an older backup replaced in that step,
+		// never deleted first); then the new file is renamed over the level's name, in one step. At every moment the level's name holds a whole file, the old one or the new one, with one name (a file with two
+		// names is one the editor refuses to save over). A copy that can't be made (the disk is full) gets a hard link (a second name for a moment, and the editor's save over it refused if the program ends
+		// then: the lesser harm), and a disk that gives neither (nor a name for the copy to be made under) gets the two plain moves, with the window Windows has. (Closed 2026-12-20: tests/linux/put_in_place_linux_test.cpp.)
+		// The first name is the same every time, so a copy a program that ended left is found again and its name taken away (only the name: a link there is never followed); a name that can't be cleared
+		// (a folder is there) is not fought over: the second try is under a name made with this program's number.
 		for (int attempt = 0; attempt < 2 && !keptByLink; attempt++)
 		{
-			// A plain file is kept as a COPY (its own file, with one name: the level has never two names, so a program ended between the moves leaves a level the editor can still save over, which it refuses
-			// for a file with two names); a copy that can't be made (the disk is full) or a link gets the hard link below
+			std::string const holding = std::string(backup) + (attempt == 0 ? ".holding" : ".holding." + std::to_string((long)getpid()));
 			int const made = S_ISREG(there.st_mode) ? CopyOldFileAs(replaced, there, holding.c_str()) : -1;
 
 			if (made == 0 || (made != EEXIST && link(replaced, holding.c_str()) == 0))
@@ -556,9 +569,16 @@ BOOL ReplaceFileA(const char *replacedName, const char *replacementName, const c
 					return FALSE;
 				}
 			}
-			else if ((made == EEXIST || errno == EEXIST) && attempt == 0)
+			else if (made == EEXIST || (made == -1 && errno == EEXIST))
 			{
-				unlink(holding.c_str());   // a name this call makes, left by a program that ended: only the name is taken away (a link there is never followed)
+				unlink(holding.c_str());   // a name this call makes, left by a program that ended: only the name is taken away
+
+				if (attempt == 0)
+				{
+					continue;
+				}
+
+				break;
 			}
 			else
 			{
