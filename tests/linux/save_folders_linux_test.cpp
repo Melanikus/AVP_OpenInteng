@@ -338,10 +338,17 @@ int main()
 		mkdir((real + "/inside").c_str(), 0755);
 		symlink("real", (c.folder + "/link").c_str());
 
-		if (Why(odd) == nullptr)
-		{
-			Found("a folder whose name holds a new-line is judged usable (Linux allows it); every word the editor says about that folder would carry the new-line into a log line");
-		}
+		// A CONTROL CHARACTER IN A FOLDER'S PATH (a new-line, a tab, an escape ...) is refused: Linux allows such names, but every word the editor says about the folder would carry it into a log line
+		// or a status line, and one line of a log could then pass for two
+		Check(Why(odd) == kSaveFolderGivenControl, std::string("a folder whose name holds a new-line: refused (") + (Why(odd) ? Why(odd) : "judged usable") + ")");
+
+		std::string const tabbed = c.folder + "/tab\there", escaped = c.folder + "/esc\x1b[2Jx", deleted = c.folder + "/del\x7f";
+
+		mkdir(tabbed.c_str(), 0755);
+		mkdir(escaped.c_str(), 0755);
+		mkdir(deleted.c_str(), 0755);
+		Check(Why(tabbed) == kSaveFolderGivenControl && Why(escaped) == kSaveFolderGivenControl && Why(deleted) == kSaveFolderGivenControl, "a tab, an escape and a delete in a folder's name: each refused");
+		Check(Why(sub) == nullptr, "a plain folder is still usable");
 
 		if (Why(viaLink) == nullptr)
 		{
