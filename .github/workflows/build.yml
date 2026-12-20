@@ -244,8 +244,10 @@ jobs:
 
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       # (gl_worker_context_test needs an X display with GLX: this machine has none, so it says so and ends with 77, which ctest counts as skipped)
+      # (host_level_save_linux_test and level_save_linux_test are only BUILT here, not registered with ctest: they need a stock level to run, a file only a machine with the game has
+      # (tests/linux/run-level-save-tests.sh runs them). Built, so that a change that breaks their compile, in windows_calls.cpp or the Windows test's source list, turns this job red.)
       - name: Build the editor and the tests
-        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test
+        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test host_level_save_linux_test level_save_linux_test
 
       # What the program is, said by what it is: a 64-bit ELF, and asking for no shared library but these. libopenal.so.1 is ours (built above from the pinned source, in the build folder);
       # libX11 and libGL are the system's; the rest is the C and C++ runtime. A new name here is a library we did not choose: the step fails and says which.
