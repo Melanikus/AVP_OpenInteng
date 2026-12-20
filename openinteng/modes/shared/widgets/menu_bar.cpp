@@ -667,9 +667,11 @@ namespace ui
 		// an item that opens a cascade picks nothing (BAR-12): the press lights it, so its cascade shows
 		if (menus[open].items[item].subCount > 0)
 		{
+			// With the pointer already on the item (a mouse comes onto a row before it presses it, and that lit it and showed its cascade), the press changes nothing, but the bar
+			// still TAKES it: "Nothing" would send it on to the 3D view behind the drop-down as a pick of the module drawn there.
 			if ((int)item == lit)
 			{
-				return MenuAnswer::Nothing;
+				return MenuAnswer::Moved;
 			}
 
 			lit = (int)item;

@@ -401,6 +401,17 @@ static void TestCascade()
 	Check(bar.PointAt(10, 32 + 5) && bar.CascadeOf() == -1 && BoxIs(bar.CascadeBox(), 0, 0, 0, 0), "the pointer on Construction: the cascade goes");
 	bar.Handle(KeyEvent(Key::Escape));
 
+	// THE ORDER A MOUSE MAKES: the pointer comes onto the item first (which lights it and shows the cascade), then the button goes down on it. That press is the bar's too: it must never
+	// answer Nothing, which the editor reads as "the bar took nothing" and passes to the 3D view behind the drop-down as a pick of the module drawn there. Found 2026-12-20 (Module Linking's
+	// AutoLink > Delete Links > Module also picked the module under the menu).
+	bar.Press(5, 10);
+	bar.PointAt(10, 32 + 25);
+	Check(bar.LitItem() == 1 && bar.CascadeOf() == 1, "the pointer on Strategy Data lights it and shows its cascade before the button goes down");
+	Check(bar.Press(10, 32 + 25) != MenuAnswer::Nothing && bar.IsOpen() && bar.CascadeOf() == 1 && bar.Picked() == 0,
+		"a press on Strategy Data with the pointer already on it is taken by the bar: the menu stays open, the cascade stays shown, nothing is picked");
+	Check(bar.Press(10, 32 + 25) != MenuAnswer::Nothing && bar.IsOpen() && bar.CascadeOf() == 1, "and a second press on it is taken too");
+	bar.Handle(KeyEvent(Key::Escape));
+
 	// to the LEFT when the room's right edge is in the way and it fits there (0x4b7003-0x4b7028): Mode's title at 150 .. 200, its drop-down 150 .. 270, the room ends at 300
 	Menu const shiftedBar[] = { { "Help", kHelp, 2 }, { "Mode", modeItems, 2 } };
 	static int32_t shiftedWidths[kMenuMostMenus * kMenuMostItems] = {};
