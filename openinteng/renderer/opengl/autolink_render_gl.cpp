@@ -254,6 +254,17 @@ namespace host
 		AutoLink_PictureMatrices(view, parts->scene, shown, camera, lens);
 		editor_gl::CameraTimesLens(camera, lens, both);
 
+		// DIRECT3D 9 SAMPLES A PIXEL AT ITS CORNER, OPENGL AT ITS CENTRE. Direct3D 9 counts pixel n as covered when the point n, n of the screen is inside a triangle;
+		// OpenGL tests the point n + 0.5, n + 0.5. So that each pixel here tests the same point of the view as Direct3D's side does, the picture is moved half a pixel:
+		// right (x on the screen = x on the card), and, as OpenGL's rows count up from the bottom and are turned over below, half a pixel down the screen too. Half a
+		// pixel of a picture W wide is 1 / W in the card's -1 to 1 (clip x over w), so each row of the matrix gets its w column over W added to its x column, and over
+		// H taken from its y column.
+		for (int r = 0; r < 4; r++)
+		{
+			both[r * 4 + 0] += both[r * 4 + 3] / (float)kAutoLinkPictureWidth;
+			both[r * 4 + 1] -= both[r * 4 + 3] / (float)kAutoLinkPictureHeight;
+		}
+
 		// EVERY ALLOCATION BEFORE THE DRAWING: the read-back's room, so nothing between the first change of the card's settings and the read-back can throw
 		size_t const width = (size_t)kAutoLinkPictureWidth, height = (size_t)kAutoLinkPictureHeight;
 		std::vector<uint32_t> raw;
