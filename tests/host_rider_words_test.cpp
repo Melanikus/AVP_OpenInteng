@@ -1,4 +1,4 @@
-// host_rider_words_test.cpp: the sentences of why a rider's copy was not made (openinteng/modes/shared/rider_words.h, card 14). Written 2026-12-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see
+// host_rider_words_test.cpp: the sentences of why a rider's copy was not made (openinteng/modes/shared/rider_words.h). Written 2026-12-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see
 // License.txt, "AVP_OpenInteng's own code". The function is pure, so each sentence is said here, with the numbers it names, without a level or a view; the Play Track log line puts the sentence in
 // brackets after the rider's name. The program gives back a non-zero result if any check failed.
 #include <stdio.h>

@@ -1,4 +1,4 @@
-// rider_words.h: WHY A RIDER'S COPY WAS NOT MADE, in words (card 14, 2026-12-20; level_view.h's riders). Written for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// rider_words.h: WHY A RIDER'S COPY WAS NOT MADE, in words (2026-12-20; level_view.h's riders). Written for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // A pure function, so that a test says each sentence without a level or a view: level_view.cpp (LevelView_RiderBegin) gives the reason and the numbers, and the Play Track log line names them.
 #pragma once

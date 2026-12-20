@@ -126,7 +126,7 @@ int main()
 			"a child 2^26 units from its parent: refused, nothing given (the game's RotateVector would run past a whole number)");
 	}
 
-	// CARD 14, THE POSE THE GAME PUTS A CHILD AT EVERY FRAME (ParentSums_CarriedPose; the editor's Play Track carries riders by it)
+	// THE POSE THE GAME PUTS A CHILD AT EVERY FRAME (ParentSums_CarriedPose; the editor's Play Track carries riders by it)
 	// 1. the same 36 pairs the other way: the stored turn and place the game's test gives, carried from the parent's pose at its start, put the child back where it was and as it was turned
 	{
 		int carried = 0;
@@ -211,7 +211,7 @@ int main()
 			!host::ParentSums_CarriedPose(origin, identity, huge, kTurns[0], 1.0, world, matrix) && world[0] == 7 && matrix[0] == 7, "a scale of 0, below 0, a NaN or endless, and a stored place past 2^24: refused, nothing given");
 	}
 
-	// CARD 14, A RIDER ON ITS OWN TRACK (ParentSums_TrackRiderPose, the game's AvPxParent_TrackChildInWorld)
+	// A RIDER ON ITS OWN TRACK (ParentSums_TrackRiderPose, the game's AvPxParent_TrackChildInWorld)
 	{
 		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
 		int32_t const startPlace[3] = { 1000, 2000, 3000 };      // the carrier at its start, file units

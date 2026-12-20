@@ -5,7 +5,7 @@
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
-#include "rider_words.h"   // card 14: why a rider's copy was not made
+#include "rider_words.h"   // why a rider's copy was not made
 #include "module.h"
 #include "inline.h"
 #include "strategy_def.h"
@@ -1319,7 +1319,7 @@ static MODULE ghostModule;
 static DISPLAYBLOCK *ghostCopy = nullptr;
 static bool ghostOn = false;
 
-// THE RIDERS' COPIES (card 14; level_view.h): each its own module and block, as the flying copy has
+// THE RIDERS' COPIES (level_view.h): each its own module and block, as the flying copy has
 struct RiderCopy
 {
 	MODULE module;

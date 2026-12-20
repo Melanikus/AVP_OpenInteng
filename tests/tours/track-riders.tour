@@ -1,4 +1,4 @@
-# The Play Track's riders (card 14): what is parented to the playing track object is carried with it for the time of the play, and every copy goes with the play.
+# The Play Track's riders: what is parented to the playing track object is carried with it for the time of the play, and every copy goes with the play.
 # Written 2026-12-20 for AVP_OpenInteng. bunky0 (Stranded) carries fmvscreen1 and Bulb0. The editor's own log is what is read: the riders it found and made copies of, the copies it took
 # away at Stop track play, and the level's own count of edits before and after (a play writes nothing to the level). The base view (135 round, 45 up) from 12 m, where the hull's whole
 # path is in the picture; the pop-up is opened on the hull's gizmo.

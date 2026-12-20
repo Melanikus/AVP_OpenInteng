@@ -34,7 +34,7 @@ namespace host
 	// place's part is past the record's own limit (2^24) or the place made would be past 2^30
 	bool ParentSums_PlaceFromParentFrame(int32_t const parentPlace[3], int32_t const parentMatrix[9], int32_t const storedPlace[3], int32_t place[3]);
 
-	// THE POSE THE GAME PUTS A CHILD AT EVERY FRAME (avpx_parent.cpp Place; card 14, 2026-12-20: the editor's Play Track carries a track object's riders by it): the stored place (the
+	// THE POSE THE GAME PUTS A CHILD AT EVERY FRAME (avpx_parent.cpp Place; 2026-12-20: the editor's Play Track carries a track object's riders by it): the stored place (the
 	// level's units) times the level's scale, cut to a whole number as the loader does, turned by the parent's matrix, from the parent's world place; and the stored turn (as the game
 	// loads a placed object's) times the parent's matrix. parentWorld and the pose put are in the game's units (the dynamics block's Position), the matrices the game's 16.16 (mat11 .. mat33).
 	// False, with nothing given, for a scale that is not above 0, or a stored place past the record's limit (2^24) or a place made past 2^30

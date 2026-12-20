@@ -88,7 +88,7 @@ namespace host
 	// the game finds a parent the way it finds a child). Empty when it has none, or the object is not in the level. Shape Mode's Play says them: they lose their parent when it breaks
 	std::vector<std::string> Parents_ChildrenOf(OpenLevelFile *file, uint8_t const *parentId);
 
-	// THE RIDERS OF A TRACK OBJECT, for the editor's Play Track (card 14, 2026-12-20): each placed object whose link the game keeps has the object parentId as its parent, with the object's
+	// THE RIDERS OF A TRACK OBJECT, for the editor's Play Track (2026-12-20): each placed object whose link the game keeps has the object parentId as its parent, with the object's
 	// ID (its key: the 8 bytes the view finds its block by), the link's stored place (the level's units, in the parent's own frame as it stands at its track's start) and its stored turn
 	// (x y z w, the file's). A placed sound is no rider here (it has no block to draw). Empty when none, or the object is not in the level
 	struct ParentRider

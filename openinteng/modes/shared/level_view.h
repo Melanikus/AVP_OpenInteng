@@ -425,7 +425,7 @@ void const *LevelView_FlyCopyBlock();
 void const *LevelView_FlyOriginalBlock();
 bool LevelView_FlyActive();
 
-// RIDERS (card 14, added 2026-12-20): more live copies beside the flying one, for what is parented to the object that plays its track (the game carries them: avpx_parent.cpp). Each Begin
+// RIDERS (added 2026-12-20): more live copies beside the flying one, for what is parented to the object that plays its track (the game carries them: avpx_parent.cpp). Each Begin
 // hides the rider's real block and puts a copy of it, drawn live wherever it is put (the place in the game's units, the turn as the game's 16.16 matrix, as LevelView_FlyPutMatrix takes them); End
 // takes every copy away and shows the real ones again. At most kLevelViewMostRiders. Nothing is written to the level. Begin false when the object is not in play, is a hierarchy, has no shape, or
 // the most are up.
