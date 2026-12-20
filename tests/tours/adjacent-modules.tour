@@ -44,7 +44,7 @@ do       camera:-4841:-637:-2361:1024:0,wait:5,click:640:360,wait:10,menu:Base>S
 expect   status has Current module: base1b (4 adjacent modules)
 step     Base, Show All: which modules have a list
 do       menu:Base>Show_All,wait:10
-expect   status has Show All: 66 modules have adjacent modules (blue), 1 have none (white)
+expect   status has Show All: 66 modules have adjacent modules (blue), 1 has none (white)
 
 part     Find Not Done, the views and the rest of the Misc menu
 # from: the start room
