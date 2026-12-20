@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <limits>
 #include <string>
@@ -208,6 +209,43 @@ int main()
 		Check(!host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], 0.0, world, matrix) && !host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], -1.0, world, matrix) &&
 			!host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], notANumber, world, matrix) && !host::ParentSums_CarriedPose(origin, identity, stored, kTurns[0], endless, world, matrix) &&
 			!host::ParentSums_CarriedPose(origin, identity, huge, kTurns[0], 1.0, world, matrix) && world[0] == 7 && matrix[0] == 7, "a scale of 0, below 0, a NaN or endless, and a stored place past 2^24: refused, nothing given");
+	}
+
+	// CARD 14, A RIDER ON ITS OWN TRACK (ParentSums_TrackRiderPose, the game's AvPxParent_TrackChildInWorld)
+	{
+		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+		int32_t const startPlace[3] = { 1000, 2000, 3000 };      // the carrier at its start, file units
+		int32_t const ownPlace[3] = { 1500, 2000, 3800 };        // the rider's own pose at its track's start
+		int32_t world[3], matrix[9];
+
+		// 1. the carrier still at its start (scale 1): the rider is exactly at its own pose
+		int32_t const startWorld[3] = { 1000, 2000, 3000 };
+
+		Check(host::ParentSums_TrackRiderPose(startPlace, identity, startWorld, identity, ownPlace, identity, 1.0, world, matrix) && world[0] == 1500 && world[1] == 2000 && world[2] == 3800 && memcmp(matrix, identity, sizeof(identity)) == 0,
+			"the carrier at its start: the rider on its own track is exactly at its own pose");
+
+		// 2. the carrier moved by (700, -300, 50), unturned: the rider moves by the same, at a scale of 2 the places are twice (game units)
+		int32_t const moved[3] = { 2000 + 700, 4000 - 300, 6000 + 50 };
+
+		Check(host::ParentSums_TrackRiderPose(startPlace, identity, moved, identity, ownPlace, identity, 2.0, world, matrix) && world[0] == 3000 + 700 && world[1] == 4000 - 300 && world[2] == 7600 + 50,
+			"the carrier moved: the rider is carried by the same move (at a scale of 2, from its place doubled)");
+
+		// 3. the carrier turned a quarter turn about y at its place: the rider's offset from the carrier turns with it (its length stays), its own turn is carried too
+		int32_t p[9];
+		int32_t const quarter[3] = { 1000, 2000, 3000 };
+
+		host::ParentSums_TrackTurn(kTurns[1], p);   // 90 degrees about y
+
+		bool const made = host::ParentSums_TrackRiderPose(startPlace, identity, quarter, p, ownPlace, identity, 1.0, world, matrix);
+		double const before = sqrt(500.0 * 500.0 + 800.0 * 800.0), after = sqrt((double)(world[0] - 1000) * (world[0] - 1000) + (double)(world[2] - 3000) * (world[2] - 3000));
+
+		Check(made && world[1] == 2000 && fabs(before - after) < 3.0 && (abs(world[0] - 1500) > 100 || abs(world[2] - 3800) > 100), "the carrier turned: the rider swings round it at the same distance, and is no longer where it was");
+
+		// 4. hostile: a scale that is not above 0, a place past 2^30
+		int32_t const far[3] = { 2000000000, 0, 0 };
+
+		Check(!host::ParentSums_TrackRiderPose(startPlace, identity, startWorld, identity, ownPlace, identity, 0.0, world, matrix) && !host::ParentSums_TrackRiderPose(startPlace, identity, far, identity, ownPlace, identity, 1.0, world, matrix),
+			"a scale of 0 and a carrier place past 2^30: refused");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);

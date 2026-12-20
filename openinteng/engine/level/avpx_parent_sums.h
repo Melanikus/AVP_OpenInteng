@@ -40,4 +40,11 @@ namespace host
 	// False, with nothing given, for a scale that is not above 0, or a stored place past the record's limit (2^24) or a place made past 2^30
 	bool ParentSums_CarriedPose(int32_t const parentWorld[3], int32_t const parentMatrix[9], int32_t const storedPlace[3], float const storedTurn[4], double levelScale,
 		int32_t world[3], int32_t matrix[9]);
+
+	// A RIDER THAT MOVES ON ITS OWN TRACK (the game's avpx_parent_track.h AvPxParent_TrackChildInWorld, which this calls: the same sums): where the rider stands when its carrier is at carrierNow, given
+	// where the carrier stood at its start and where the rider's own track puts it (ownPlace and ownMatrix: here its pose at its track's start, the rider not being played). All places in the game's units
+	// (file units times the level's scale, cut toward 0 as the loader does), the matrices the game's 16.16. At the start (carrierNow equal to carrierStart) the rider is exactly at its own pose.
+	// False, with nothing given, for a scale that is not above 0 or a place past 2^30 either way
+	bool ParentSums_TrackRiderPose(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
+		int32_t const ownPlace[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9]);
 }

@@ -419,6 +419,8 @@ static int32_t trackPlayFirst[3] = { 0, 0, 0 }, trackPlayLast[3] = { 0, 0, 0 };
 // CARD 14, the riders: the objects parented to the track object that plays (Set Parent, AvPx) are carried with it, for the time of the play, as the game carries them (avpx_parent.cpp Place): each
 // a live copy beside the object's own (level_view.h's riders), put every frame at its stored place and turn from the object's pose by the game's own sums (ParentSums_CarriedPose). Nothing is written
 // to the level, and every copy goes when the play stops or the screen is left (TrackStopPlaying). A rider that has a track of its own is not moved by it here (it stands where it is carried).
+static int32_t trackPlayCarrierStartPlace[3] = { 0, 0, 0 };                        // where the playing object stands at its track's start (file units), and its turn (the game's 16.16): a rider on its own track is carried from there
+static int32_t trackPlayCarrierStartMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
 static std::vector<host::ParentRider> trackPlayRiders;   // the ones whose copies are up, in the order of LevelView_RiderPutMatrix's index
 
 // what the play says of its riders goes to the editor's log and, for a harness run (tests/tours/track-riders.tour reads it), to the line the harness reads
@@ -470,6 +472,18 @@ static void TrackPlayPutRiders()
 	for (size_t k = 0; k < trackPlayRiders.size(); k++)
 	{
 		int32_t world[3], matrix[9];
+
+		if (trackPlayRiders[k].ownMotion)
+		{
+			// a rider on its own track keeps its own motion: carried from where its carrier stood at the start, as the game does (not played here yet: it stands at its own start pose, carried)
+			if (host::ParentSums_TrackRiderPose(trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix, trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, trackPlayRiders[k].ownPlace, trackPlayRiders[k].ownMatrix,
+				local_scale > 0.0 ? local_scale : 1.0, world, matrix))
+			{
+				LevelView_RiderPutMatrix(k, world, matrix);
+			}
+
+			continue;
+		}
 
 		if (host::ParentSums_CarriedPose(trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, trackPlayRiders[k].place, trackPlayRiders[k].turn, local_scale > 0.0 ? local_scale : 1.0, world, matrix))
 		{
@@ -610,6 +624,7 @@ static void TrackEditApply(host::TrackAction const &a)
 		host::TrackPlay_UseSoundDirectory(host::TrackLevelSoundDirectory(LevelObjects_OpenForEdit()));
 		host::TrackPlay_UseSilence(editorHiddenRun);
 		trackPlaying = host::TrackPlay_Start(a.playData, local_scale > 0.0 ? local_scale : 1.0, &trackPose, &a.playSounds);
+		host::TrackPlay_PoseAtStart(a.playData, trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix);   // card 14: riders on their own track are carried from here
 		trackPlayTick = GetTickCount64();
 		trackPlayBaseWanted = true;
 		trackDirty = true;

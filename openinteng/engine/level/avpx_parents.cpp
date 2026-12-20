@@ -378,6 +378,23 @@ namespace host
 			memcpy(rider.id, key, 8);
 			rider.name = link.childName;
 
+			// the game's rule (avpx_parent.cpp KindOf): a track object (72, 80) or a switch that moves on its own track (52, 61, 66) with a track keeps moving on it
+			{
+				int32_t kind = -1, simpleType = -1;
+
+				StrategyOf(file, key, &kind, &simpleType);
+
+				if ((kind == 72 || kind == 80 || kind == 52 || kind == 61 || kind == 66) && TrackExists(file, key))
+				{
+					TrackLoaded own;
+
+					if (TrackLoad(file, key, &own) == TrackEditResult::Done && own.had && TrackPlay_PoseAtStart(own.track, rider.ownPlace, rider.ownMatrix))
+					{
+						rider.ownMotion = true;
+					}
+				}
+			}
+
 			for (int i = 0; i < 3; i++)
 			{
 				rider.place[i] = link.place[i];

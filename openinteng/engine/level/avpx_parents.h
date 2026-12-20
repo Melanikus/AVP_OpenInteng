@@ -97,6 +97,11 @@ namespace host
 		std::string name;
 		int32_t place[3] = { 0, 0, 0 };
 		float turn[4] = { 0, 0, 0, 1 };
+		// A rider that keeps moving on its OWN track (the game's TrackOwn: a small track object, or a switch that moves on its own track): its stored place and turn are not read; its own pose at
+		// its track's start is, in file units and the game's 16.16 matrix (TrackPlay_PoseAtStart), for ParentSums_TrackRiderPose
+		bool ownMotion = false;
+		int32_t ownPlace[3] = { 0, 0, 0 };
+		int32_t ownMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
 	};
 
 	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId);
