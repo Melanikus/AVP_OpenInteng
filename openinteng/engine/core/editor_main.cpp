@@ -835,7 +835,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 static bool keyMenuStopped = false;   // this step found nothing to press: the rest of its frames press nothing
 static int keyMenuRow = -1;           // the bar row (physical) and the title in it that the step opened
 static int keyMenuTitle = -1;
-static bool keyMenuDirect = false;    // the title's menu has ONE row with the title's own words: pressing the title runs it, no drop-down opens (Strategy Data's Find Object, Find Errors, Help; not Mode > Exit)
+static bool keyMenuDirect = false;    // the title's menu has ONE row: pressing the title runs it, no drop-down opens (Strategy Data's Find Object, Find Errors, Help, and Mode > Exit on the flag page)
 
 // A menu's or an item's words as a script names them: lower case, the & mark and any shortcut text after a tab taken out
 static std::string KeyScriptMenuWords(char const *shown)
@@ -945,7 +945,7 @@ static void PlayTheMenu(host::KeyStep const &step, int frame)
 				{
 					keyMenuRow = (int)row;
 					keyMenuTitle = (int)m;
-					keyMenuDirect = barRows.menus[row][m].count == 1 && KeyScriptMenuWords(barRows.menus[row][m].items[0].name) == parts[0];
+					keyMenuDirect = barRows.menus[row][m].count == 1;
 					break;
 				}
 			}

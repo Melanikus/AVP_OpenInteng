@@ -138,7 +138,7 @@ namespace host
 			{
 				if (!MenuLetterAllowed(letter))
 				{
-					*why = verb + " takes letters, digits, _ for a space, and . - ( ) / + ' :, which '" + letter + "' is not";
+					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' :, which '" + letter + "' is not";
 					return false;
 				}
 
@@ -183,7 +183,7 @@ namespace host
 
 				if (!MenuLetterAllowed(letter))
 				{
-					*why = verb + " takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
+					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
 					return false;
 				}
 
@@ -234,7 +234,7 @@ namespace host
 
 				if (!MenuLetterAllowed(letter))
 				{
-					*why = verb + " takes letters, digits, _ for a space, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
+					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
 					return false;
 				}
 
