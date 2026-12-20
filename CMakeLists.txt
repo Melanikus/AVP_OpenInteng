@@ -333,6 +333,25 @@ target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN)
 target_link_libraries(video_import_linux_test PRIVATE pthread)
 target_link_options(video_import_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_import_linux_test COMMAND video_import_linux_test)
+# video_film_golden_test (added 2026-12-20): the SAME FILM on both systems. tests/video_film_golden_test.cpp makes a clip (here through the Linux import path from a PNG film), levels its sound as Video mode
+# does, encodes it with the built-in Smacker encoder, and checks the SHA-256 of the clip's bytes and of the film's bytes against the golden numbers the Windows editor's build of the same test made.
+add_executable(video_film_golden_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/video_film_golden_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_pngfilm.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_make.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_film_golden_test)
+target_compile_definitions(video_film_golden_test PRIVATE OI_PNGFILM_STANDIN SMK_ENCODER_BUILT_IN)
+target_link_libraries(video_film_golden_test PRIVATE smackerenc pthread)
+target_link_options(video_film_golden_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_film_golden_test COMMAND video_film_golden_test)
 
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
