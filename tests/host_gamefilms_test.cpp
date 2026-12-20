@@ -65,10 +65,7 @@ void operator delete(void *place) noexcept
 	free(place);
 }
 
-void operator delete(void *place, size_t) noexcept
-{
-	free(place);
-}
+// (the sized delete is not replaced: its default calls the one above, so there is one place that frees)
 
 static int checks = 0, checksFailed = 0;
 

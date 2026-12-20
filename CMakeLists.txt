@@ -406,25 +406,6 @@ target_include_directories(video_gamefilms_test PRIVATE ${CMAKE_CURRENT_SOURCE_D
 target_link_libraries(video_gamefilms_test PRIVATE smackerenc smackerdec binkdec pthread)
 target_link_options(video_gamefilms_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_gamefilms_test COMMAND video_gamefilms_test)
-# video_gamefilms_proof: a TOOL, not a test (not in ctest): one of the game's own films given by its path, imported through the same path, its sums and (with a second name) the message film written
-add_executable(video_gamefilms_proof
-	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_gamefilms_proof.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
-oi_apply_settings(video_gamefilms_proof)
-target_compile_definitions(video_gamefilms_proof PRIVATE OI_GAMEFILMS_DECODER SMK_ENCODER_BUILT_IN)
-target_link_libraries(video_gamefilms_proof PRIVATE smackerenc smackerdec binkdec pthread)
-target_link_options(video_gamefilms_proof PRIVATE ${OI_WORD_FLAG})
-
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
 # is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.

@@ -2,8 +2,7 @@
 // gamefilm_bik.cpp, through the game's libsmackerdec and libbinkdec). Written 2026-12-20 for AVP_OpenInteng. It is a program of its own and opens no window: CMakeLists.txt builds it with the editor,
 // and "ctest --test-dir <build folder>" runs it. It works in a folder it makes with mkdtemp and takes no path from anywhere.
 //
-// THE FILMS ARE MADE HERE, by the editor's own Smacker encoder (smk_encoder.h), so no film of the game's is needed to run it (the game's own films are read by video_gamefilms_proof, a tool that is
-// given a path, not by this test). Bink has no encoder in this tree, so its rows are the hostile ones: a film that says anything at all is refused in words or opened, and never a crash.
+// THE FILMS ARE MADE HERE, by the editor's own Smacker encoder (smk_encoder.h), so no film of the game's is needed to run it (the game's own films were read by a proof tool kept outside the repository: it takes paths from its command line). Bink has no encoder in this tree, so its rows are the hostile ones: a film that says anything at all is refused in words or opened, and never a crash.
 //
 // WHAT IT CHECKS:
 //   - a film of 3 solid pictures (red, green, blue, 128 x 96, 15 a second) and 4410 samples of 8-bit sound is opened from memory; it says 3 pictures, 15 a second, 4410 samples of sound at 22,050 Hz mono,
