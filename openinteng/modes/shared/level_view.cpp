@@ -3301,6 +3301,7 @@ void LevelView_Close()
 	LevelView_FlyEnd();
 	LevelView_SetGravity(false);   // the blocks Gravity chose go with the level
 	LevelView_GhostEnd();
+	LevelView_RiderEnd();   // a Play Track's rider copies are blocks of this level's memory too: let go before the pool is cleared, never after (a level opened again while a play runs)
 	hiddenBlocksAsGiven.clear();
 	placementLightKept.clear();   // Object Placement's lighting: its kept words go with the shapes (a level opened next comes in with its own bits)
 	placementLightOn = false;

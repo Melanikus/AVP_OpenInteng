@@ -318,7 +318,7 @@ namespace host
 		return names;
 	}
 
-	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId)
+	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId, size_t most, size_t *more)
 	{
 		std::vector<ParentRider> riders;
 		RideObject parent;
@@ -351,6 +351,17 @@ namespace host
 
 			if (link.parentIndex != parent.index || link.parentName != parent.name || link.childIndex < 0)
 			{
+				continue;
+			}
+
+			// past the most asked for, a link is only counted: its object and its track are never read (a level may name a thousand riders of one object)
+			if (riders.size() >= most)
+			{
+				if (more)
+				{
+					(*more)++;
+				}
+
 				continue;
 			}
 

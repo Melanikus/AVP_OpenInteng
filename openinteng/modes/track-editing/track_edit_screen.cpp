@@ -437,11 +437,14 @@ static bool trackPlayLevelTouched = false;   // the level's edit count moved whi
 static void TrackPlayBeginRiders()
 {
 	// a second Play while one runs: the copies that are up stay, and are put at the pose from the start again by the caller (never a second set on top of the first)
-	if (!trackPlayRiders.empty() || LevelView_RiderCount() > 0)
+	// the copies that are up, not this file's list of them, say whether a play is on: a level opened again lets the copies go (LevelView_Close) and leaves the list
+	if (LevelView_RiderCount() > 0)
 	{
 		TrackRidersSay("Play Track: a play is on already, so its " + std::to_string(LevelView_RiderCount()) + " rider copies stay and are put at the start again");
 		return;
 	}
+
+	trackPlayRiders.clear();
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -450,16 +453,27 @@ static void TrackPlayBeginRiders()
 
 	std::string told;
 
-	for (host::ParentRider const &rider : host::Parents_RidersOf(LevelObjects_OpenForEdit(), trackEd.id))
+	size_t more = 0;
+
+	for (host::ParentRider const &rider : host::Parents_RidersOf(LevelObjects_OpenForEdit(), trackEd.id, kLevelViewMostRiders, &more))
 	{
 		bool const begun = LevelView_RiderBegin(rider.id);
 
-		told += (told.empty() ? "" : ", ") + rider.name + (begun ? std::string(" carried") : std::string(" not drawn (") + LevelView_RiderRefused() + ")");
+		// a rider that has riders of its own (a chain): the game carries those too; here they are not, and the words say so
+		size_t ownMore = 0;
+		bool const hasOwn = begun && (!host::Parents_RidersOf(LevelObjects_OpenForEdit(), rider.id, 1, &ownMore).empty() || ownMore > 0);
+
+		told += (told.empty() ? "" : ", ") + rider.name + (begun ? std::string(" carried") + (hasOwn ? " (its own riders are not carried)" : "") : std::string(" not drawn (") + LevelView_RiderRefused() + ")");
 
 		if (begun)
 		{
 			trackPlayRiders.push_back(rider);
 		}
+	}
+
+	if (more > 0)
+	{
+		told += ", and " + std::to_string(more) + " more not drawn (the most riders is " + std::to_string(kLevelViewMostRiders) + ")";
 	}
 
 	TrackRidersSay("Play Track: riders of the playing object: " + (told.empty() ? std::string("none") : told) + (trackPlayRiders.empty() ? std::string() : " (" + std::to_string(LevelView_RiderCount()) + " copies up)"));
@@ -469,7 +483,7 @@ static void TrackPlayPutRiders()
 {
 	extern double local_scale;
 
-	for (size_t k = 0; k < trackPlayRiders.size(); k++)
+	for (size_t k = 0; k < trackPlayRiders.size() && k < LevelView_RiderCount(); k++)
 	{
 		int32_t world[3], matrix[9];
 
@@ -521,6 +535,11 @@ static void TrackStopPlaying()
 	{
 		LevelView_FlyEnd();
 		trackPlayFlying = false;
+	}
+
+	if (LevelView_RiderCount() == 0 && !trackPlayRiders.empty())
+	{
+		TrackRidersSay("Play Track: the level was opened again during the play: its " + std::to_string(trackPlayRiders.size()) + " rider copies were let go with it");
 	}
 
 	if (LevelView_RiderCount() > 0)

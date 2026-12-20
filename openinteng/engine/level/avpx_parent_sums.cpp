@@ -273,6 +273,25 @@ namespace host
 			scaled[i] = (int32_t)product;
 		}
 
+		// the stored turn is four floats out of a level file: the game's own cast of each to a whole number in 65536ths (GameQuat) is undefined for a NaN, an infinity and anything of 32768 or more, so
+		// none of those reach it; and a turn of no length (all four 0) is no turn
+		double length2 = 0.0;
+
+		for (int i = 0; i < 4; i++)
+		{
+			if (!(fabs((double)storedTurn[i]) < 32768.0))   // false for a NaN too
+			{
+				return false;
+			}
+
+			length2 += (double)storedTurn[i] * storedTurn[i];
+		}
+
+		if (!(length2 > 1.0e-12))
+		{
+			return false;
+		}
+
 		int32_t placed[3];
 
 		if (!ParentSums_PlaceFromParentFrame(parentWorld, parentMatrix, scaled, placed))

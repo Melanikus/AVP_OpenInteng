@@ -51,3 +51,25 @@ expect   log has Play Track: 2 rider copies taken away
 expect   log has nothing written to the level during the play
 expect   log lacks THE LEVEL CHANGED DURING THE PLAY
 picture
+
+part     The level opened again while the play runs
+step     The bunk, seen from 135 round and 45 up, 12 m back
+do       orbit:bunky0:45:360:12000:135
+step     A left click picks it
+do       click:640:360
+settle   6
+step     Object > Edit Track
+do       menu:Object>Edit_Track
+settle   15
+step     Play Track, from the right-click pop-up
+do       rclick:620:230,wait:5,popuplit:Play_Track,popup:Play_Track,wait:60
+expect   log has Play Track: riders of the playing object: fmvscreen1 carried, Bulb0 carried (2 copies up)
+step     The level opened again from its file while the track plays, a few frames more
+do       reopen,wait:20
+settle   10
+expect   log has reopen: the level OpenedByEditor/Stranded opened again
+step     Mode > Stop Track Edit: the editor still answers, and what was left of the play is let go
+do       menu:Mode>Stop_Track_Edit
+settle   10
+expect   log has Play Track: the level was opened again during the play: its 2 rider copies were let go with it
+picture

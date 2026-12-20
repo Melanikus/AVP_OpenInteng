@@ -104,7 +104,8 @@ namespace host
 		int32_t ownMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
 	};
 
-	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId);
+	// most: how many riders are read in full (their keys, and the tracks of those that move on their own); the links past it are only counted, into *more when it is given, and read no further
+	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId, size_t most = 1024, size_t *more = nullptr);
 
 	// The rule above for the object with that ID in the open level; *words says what it is, and why not when it can't
 	ParentChildKind Parents_ChildKind(OpenLevelFile *file, uint8_t const *childId, std::string *words);

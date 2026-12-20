@@ -211,6 +211,26 @@ int main()
 			!host::ParentSums_CarriedPose(origin, identity, huge, kTurns[0], 1.0, world, matrix) && world[0] == 7 && matrix[0] == 7, "a scale of 0, below 0, a NaN or endless, and a stored place past 2^24: refused, nothing given");
 	}
 
+	// A stored turn that is no number: the game's cast of it to a whole number is undefined, so none of these reach it (nothing given, the outputs untouched)
+	{
+		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+		int32_t const origin[3] = { 0, 0, 0 };
+		int32_t const stored[3] = { 1, 2, 3 };
+		float const nan = std::numeric_limits<float>::quiet_NaN(), endless = std::numeric_limits<float>::infinity();
+		float const turns[][4] = { { nan, 0, 0, 1 }, { 0, endless, 0, 1 }, { 0, 0, -endless, 1 }, { 0, 0, 0, nan }, { 1e30f, 0, 0, 1 }, { 0, 0, 0, 32768.0f }, { 0, 0, 0, 0 } };
+		float const biggest[4] = { 0, 0, 0, 32767.0f };
+		int refused = 0;
+		int32_t world[3] = { 7, 7, 7 }, matrix[9] = { 7, 7, 7, 7, 7, 7, 7, 7, 7 };
+
+		for (float const *turn : turns)
+		{
+			refused += !host::ParentSums_CarriedPose(origin, identity, stored, turn, 1.0, world, matrix) ? 1 : 0;
+		}
+
+		Check(refused == 7 && world[0] == 7 && matrix[0] == 7, "a stored turn with a NaN, an infinity (either sign), 1e30, 32768 or no length: 7 of 7 refused, nothing given");
+		Check(host::ParentSums_CarriedPose(origin, identity, stored, kTurns[1], 1.0, world, matrix) && host::ParentSums_CarriedPose(origin, identity, stored, biggest, 1.0, world, matrix), "and an ordinary turn, and one of 32767, are still taken");
+	}
+
 	// A RIDER ON ITS OWN TRACK (ParentSums_TrackRiderPose, the game's AvPxParent_TrackChildInWorld)
 	{
 		int32_t identity[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
