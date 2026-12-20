@@ -136,6 +136,18 @@ if [ "$code" -ne 0 ] && [ ! -e "$work/dest-biglimit" ]; then ok "a byte limit of
 said=$(bash "$CHECK" "$work/claims-max.tar.gz" "$work/dest-wrap-with-room" --max-bytes 999999999999999999 2>&1); code=$?
 if [ "$code" -ne 0 ] && [ ! -e "$work/dest-wrap-with-room" ]; then ok "with the biggest limit allowed (18 digits) the 2^63 - 1 member is still refused"; else bad "the 2^63 - 1 member passed an 18-digit limit: exit $code"; fi
 
+# ---- folders count too (Tao 3): a file and thousands of EMPTY folders gave files=1 and bytes small, so every limit was met, while each folder is an inode on the runner's disk, a line of the
+# list and a place in the checker's memory. The number of entries (files and folders together) is limited.
+mk_good "$work/q"; mkdir -p "$work/q/top/many"; for n in $(seq 1 1500); do mkdir "$work/q/top/many/d$n"; done
+tar --create --gzip --file="$work/folders.tar.gz" --directory="$work/q" top
+refuses "1,500 empty folders and four files (the default limit of entries is 1,000)" "$work/folders.tar.gz" "more entries\|entries"
+said=$(bash "$CHECK" "$work/folders.tar.gz" "$work/dest-folders-ok" --max-entries 2000 2>&1); code=$?
+if [ "$code" -eq 0 ] && [ -d "$work/dest-folders-ok/top/many/d1500" ]; then ok "the same archive passes when the limit of entries is raised to 2,000 (the limit, not the folders, was the reason)"; else bad "the 1,500 folders did not pass a limit of 2,000: exit $code, said: $(printf '%s' "$said" | head -n 2 | tr '\n' ' ')"; fi
+said=$(bash "$CHECK" "$work/good.tar.gz" "$work/dest-entries-word" --max-entries 3 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "more entries" && [ ! -e "$work/dest-entries-word" ]; then ok "a good package of 4 files and 2 folders is refused under a limit of 3 entries"; else bad "the entry limit of 3 was not kept: exit $code"; fi
+said=$(bash "$CHECK" "$work/good.tar.gz" "$work/dest-entries-bad" --max-entries 1x 2>&1); code=$?
+if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "whole number" && [ ! -e "$work/dest-entries-bad" ]; then ok "a limit of entries that is not a whole number is refused"; else bad "a bad entries limit was taken"; fi
+
 if [ "$failed" -ne 0 ]; then echo "SOME CHECKS FAILED ($failed)"; exit 1; fi
 echo "All checks passed"
 exit 0
