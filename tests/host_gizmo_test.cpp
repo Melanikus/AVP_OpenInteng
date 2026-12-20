@@ -557,6 +557,29 @@ int main()
 		bool const offView = host::Gizmo_ScriptDrag(behind, host::GizmoHandle::MoveY, 300.0, press, release, &got, &why);
 
 		Check(!offView && why.find("no pixel") != std::string::npos, "a gizmo with no pixel on the view: refused, said (" + why + ")");
+
+		// the x arrow turned to point straight at the camera: seen end-on, every pixel of it is under the centre ball, so a press there takes the ball
+		// (the 2026-12-20 run's first camera looked along an arrow like this, and the refusal then said "no pixel ... is on the view", which was wrong)
+		host::GizmoShown endOn = shown;
+		double toCamera[3], length = 0.0;
+
+		for (int i = 0; i < 3; i++)
+		{
+			toCamera[i] = shown.camera.place[i] - shown.frame.centre[i];
+			length += toCamera[i] * toCamera[i];
+		}
+
+		length = sqrt(length);
+
+		for (int i = 0; i < 3; i++)
+		{
+			endOn.frame.axis[0][i] = toCamera[i] / length;
+		}
+
+		bool const underBall = host::Gizmo_ScriptDrag(endOn, host::GizmoHandle::MoveX, 300.0, press, release, &got, &why);
+
+		Check(!underBall && why.find("is on the view, but") != std::string::npos && why.find("centre ball is nearer") != std::string::npos,
+			"an arrow seen end-on: refused, and the words say it is on the view under the centre ball (" + why + ")");
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);

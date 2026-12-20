@@ -611,7 +611,9 @@ namespace host
 		double const *const a = frame.axis[axis];
 		double const radians = amount * 3.14159265358979323846 / 180.0;
 		double bestMiss = -1.0;
-		bool onView = false;
+		bool seen = false;     // some pixel of the handle is on the view
+		bool onView = false;   // and the hit test gives this handle there
+		GizmoHandle nearer = GizmoHandle::None;   // the handle the hit test gave instead, at the last pixel of this one on the view
 
 		for (int k = 0; k < kGizmoRingSegments; k++)
 		{
@@ -641,8 +643,18 @@ namespace host
 
 			int32_t x1 = 0, y1 = 0;
 
-			if (!pixelOf(point, &x1, &y1) || Gizmo_Hit(camera, frame, shown.rings, x1, y1) != handle)
+			if (!pixelOf(point, &x1, &y1))
 			{
+				continue;
+			}
+
+			seen = true;
+
+			GizmoHandle const there = Gizmo_Hit(camera, frame, shown.rings, x1, y1);
+
+			if (there != handle)
+			{
+				nearer = there;   // another handle is nearer the pointer at this pixel: a press there would take that one
 				continue;
 			}
 
@@ -722,7 +734,12 @@ namespace host
 
 		if (bestMiss < 0.0)
 		{
-			*why = !onView ? "no pixel of the " + name + " is on the view" : "every drag of the " + name + " by that much ends off the view, or where the drag can't read it (" +
+			// three ways to fail, each said: the handle is off the view; it is on the view but another handle is nearer at each of its pixels (an arrow seen
+			// end-on sits under the centre ball, a ring seen edge-on lies along an arrow), so a press there would take that one; or every drag ends off the view
+			*why = !seen ? "no pixel of the " + name + " is on the view" :
+				!onView ? "the " + name + " is on the view, but at each of its pixels the " + Gizmo_HandleName(nearer) + " is nearer the pointer, so a press there" +
+				" would take that one (seen from here it is end-on or under another handle): turn the camera" :
+				"every drag of the " + name + " by that much ends off the view, or where the drag can't read it (" +
 				(turn ? "the ring seen edge-on" : "the arrow seen end-on") + ")";
 			return false;
 		}
