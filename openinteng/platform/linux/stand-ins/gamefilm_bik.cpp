@@ -222,6 +222,23 @@ namespace host
 					return Refused(VideoImportResult::BadSound, "its sound's buffer is not a size the reader takes", why);
 				}
 
+				if (!limits.needSound)
+				{
+					// A LOOK AT THE FILM (Probe) or ONE PICTURE OF IT (Still) needs no sound: decoding it would walk every picture of the film. The sound is found to be there and one the reader takes (above), not decoded;
+					// Sound() of this decoder gives silence, and nobody asks it (limits.needSound is false for those two only)
+					film->info.hasSound = true;
+					film->info.soundRate = (uint32_t)kVideoImportSoundRate;
+					film->info.soundChannels = 1;
+					*out = std::move(film);
+
+					if (why)
+					{
+						why->clear();
+					}
+
+					return VideoImportResult::Done;
+				}
+
 				std::vector<uint8_t> block;
 
 				try

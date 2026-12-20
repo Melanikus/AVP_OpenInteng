@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <chrono>
 #include <mutex>
 #include <new>
 #include <set>
@@ -36,6 +37,8 @@ namespace
 
 		return !endings || !*endings;
 	}
+
+	int64_t const kStillMostSeconds = 15;   // the most a still may take to reach its picture (VideoImport_Still has no stop of the editor's)
 
 	VideoImportResult Refuse(VideoImportResult result, std::string const &words, std::string *why)
 	{
@@ -85,7 +88,7 @@ namespace
 		return ending;
 	}
 
-	VideoImportResult OpenForRead(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t mostSeconds, std::unique_ptr<VideoDecoder> *decoder, std::string *why, std::function<bool()> const &keepGoing = std::function<bool()>())
+	VideoImportResult OpenForRead(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t mostSeconds, std::unique_ptr<VideoDecoder> *decoder, std::string *why, std::function<bool()> const &keepGoing = std::function<bool()>(), bool needSound = true)
 	{
 		if (bytes.empty())
 		{
@@ -109,6 +112,7 @@ namespace
 		limits.mostSide = kVideoImportMostSide;
 		limits.ending = EndingOfContentType(contentType);
 		limits.keepGoing = keepGoing;
+		limits.needSound = needSound;
 
 		VideoImportResult const opened = VideoDecode_Open(bytes.data(), bytes.size(), limits, decoder, why);
 
@@ -221,7 +225,8 @@ host::VideoImportResult host::VideoImport_Probe(std::vector<uint8_t> const &byte
 	}
 
 	std::unique_ptr<VideoDecoder> decoder;
-	VideoImportResult const opened = OpenForRead(bytes, contentType, mostSeconds, &decoder, why);
+	// a look at the film wants no sound decoded (it would walk every picture: a hostile film could hold the editor a minute, with no stop on this path)
+	VideoImportResult const opened = OpenForRead(bytes, contentType, mostSeconds, &decoder, why, std::function<bool()>(), false);
 
 	if (opened != VideoImportResult::Done)
 	{
@@ -412,13 +417,15 @@ host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &byte
 	}
 
 	std::unique_ptr<VideoDecoder> decoder;
-	VideoImportResult const opened = OpenForRead(bytes, contentType, kVideoImportLongestSeconds, &decoder, why);
+	// a still wants no sound either, and its walk to the picture is bounded by time (this call has no stop of the editor's): kStillMostSeconds
+	VideoImportResult const opened = OpenForRead(bytes, contentType, kVideoImportLongestSeconds, &decoder, why, std::function<bool()>(), false);
 
 	if (opened != VideoImportResult::Done)
 	{
 		return opened;
 	}
 
+	std::chrono::steady_clock::time_point const began = std::chrono::steady_clock::now();
 	VideoDecodeInfo const &film = decoder->Info();
 	int64_t const length = film.lengthMs > 0 ? film.lengthMs * (kVideoImportTimeUnitsPerSecond / 1000) : -1;
 
@@ -436,6 +443,12 @@ host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &byte
 		{
 			std::string reason;
 			int64_t start = 0;
+
+			// the walk decodes every picture before the one asked for: a film that makes it long is let go, in words (every 8 pictures the clock is read)
+			if ((n & 7) == 0 && std::chrono::steady_clock::now() - began > std::chrono::seconds(kStillMostSeconds))
+			{
+				return Refuse(VideoImportResult::TooLong, "Import video: its picture at that time is too far into the film to reach in " + std::to_string((long long)kStillMostSeconds) + " seconds, so it is not shown", why);
+			}
 
 			if (!decoder->Frame(n, &picture, &start, &reason))
 			{

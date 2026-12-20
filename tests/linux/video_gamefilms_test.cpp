@@ -227,6 +227,38 @@ int main()
 		}
 	}
 
+	// ---- a LOOK at the film or ONE PICTURE of it (needSound false: VideoImport_Probe and VideoImport_Still) decodes no sound, which would walk every picture: the stop is never asked (it is asked while the sound is
+	// walked), the sound is said to be there, and the pictures are as good
+	{
+		int asked = 0;
+		VideoDecodeLimits limits;
+		std::unique_ptr<VideoDecoder> film;
+		std::string why;
+
+		limits.ending = ".smk";
+		limits.keepGoing = [&asked]() { asked++; return true; };
+		limits.needSound = false;
+
+		VideoImportResult const looked = VideoDecode_Open(smk.data(), smk.size(), limits, &film, &why);
+
+		VideoTestCheck(looked == VideoImportResult::Done && film && film->Info().hasSound && film->Info().width == 128 && film->Info().frames == 3, "a look at the film (no sound wanted) opens it and says it has a sound: " + why);
+		VideoTestCheck(asked == 0 && film && film->Info().soundSamples == 0, "no picture was walked for the sound: the stop was never asked (" + std::to_string(asked) + " times) and no sound was made");
+
+		std::vector<uint8_t> picture;
+		int64_t start = -1;
+		std::string reason;
+
+		VideoTestCheck(film && film->Frame(0, &picture, &start, &reason) && picture.size() == (size_t)128 * 96 * 4 && abs((int)picture[2] - 255) <= 8 && picture[1] <= 8, "its first picture is the red one, as when the sound is wanted");
+
+		film.reset();
+		asked = 0;
+		limits.needSound = true;
+
+		VideoImportResult const heard = VideoDecode_Open(smk.data(), smk.size(), limits, &film, &why);
+
+		VideoTestCheck(heard == VideoImportResult::Done && film && film->Info().soundSamples >= 4410 && asked >= 1, "the same with the sound wanted: it is made (4410 samples) and the stop is asked while the pictures are walked (" + std::to_string(asked) + " times)");
+	}
+
 	// ---- the work a film may ask (CheckHeader): a small file that claims a big picture and many of them
 	{
 		VideoDecodeLimits limits;
