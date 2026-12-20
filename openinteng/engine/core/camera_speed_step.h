@@ -5,7 +5,7 @@
 // speed is also read from CameraSpeed= in the settings file, a file anyone can write: hostile input. Each frame the camera moves speed x 163.84 millimetres for each second of the
 // frame, and a frame counts for a tenth of a second at the most.
 //
-// THE RANGE, STATED ONCE: the speed is 3 to 3000. Inteng's ] key has no top; ours stops at 3000, the same top the settings file's number has had since 2026-11-16, so a held key can
+// THE RANGE, STATED ONCE: the speed is 3 to 3000 (the FLY camera's own speed, 2, is under it: CameraSpeed_Pressed). Inteng's ] key has no top; ours stops at 3000, the same top the settings file's number has had since 2026-11-16, so a held key can
 // never run the number up until it wraps (a FAULT GUARD, the only difference from inteng). At 3000 the camera moves 491 metres a second, far over what any level needs.
 // THE STEP'S RANGE follows from it: 3000 x 163.84 x 0.1 s = 49,152 millimetres a frame, and a carried fraction under one millimetre, so 0 to 49,153. Everything that uses the step
 // (the move keys add and take away one step along each axis: CameraStep_Along) can rely on that range.
@@ -40,28 +40,27 @@ namespace host
 		return number < (unsigned int)kCameraSpeedLeast ? kCameraSpeedLeast : (number > (unsigned int)kCameraSpeedMost ? kCameraSpeedMost : (int)number);
 	}
 
-	// The speed after one press: faster (]) or slower ([). A speed outside the range (it cannot be: every way in holds it) is brought into it first.
+	// The speed after one press: faster (]) or slower ([). The speed given may be UNDER the range's least: the fly camera runs at a real speed of 2 (editor_main.cpp flySpeedUnits), and ]
+	// and [ reach this while flying. A press from there is what it always was (inteng's ChangeTheSpeed): ] adds 3 (2 gives 5, 1 gives 4, 0 gives 3), [ takes 3 away and stops at 3. The
+	// only difference from inteng is the top: ] stops at 3000. A speed over the top is brought to it.
 	inline int CameraSpeed_Pressed(int now, bool faster)
 	{
-		if (now <= kCameraSpeedLeast)
-		{
-			return faster ? kCameraSpeedOneStepAboveLeast : kCameraSpeedLeast;   // at the least, or under it: brought to the least first
-		}
-
 		if (now >= kCameraSpeedMost)
 		{
 			return faster ? kCameraSpeedMost : kCameraSpeedOneStepBelowTop;   // at the top, or over it: brought to the top first
 		}
 
-		// here the speed is over the least and under the top
 		if (faster)
 		{
 			if (now > kCameraSpeedOneStepBelowTop)
 			{
-				return kCameraSpeedMost;
+				return kCameraSpeedMost;   // a press would pass the top: the top
 			}
 
-			return now + kCameraSpeedStepBy;
+			// the sum fits: the speed is under the top less a step here. Never under the least (a speed under 0 cannot be reached by a key, only brought in as hostile)
+			int const sum = now + kCameraSpeedStepBy;
+
+			return sum < kCameraSpeedLeast ? kCameraSpeedLeast : sum;
 		}
 
 		// slower: the step is taken away only when the speed holds it (Int_TakeAway asks, checked_int.h), and what is left is never under the least

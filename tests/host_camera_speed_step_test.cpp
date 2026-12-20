@@ -48,7 +48,9 @@ int main(int, char **)
 	{
 		bool sameBelowTheTop = true, heldAtTheTop = true;
 
-		for (int now = least; now <= most; now++)
+		// from 0, not from the least: the FLY speed is a real speed of 2 (editor_main.cpp flySpeedUnits), under the least of 3, and ] and [ reach ChangeTheSpeed while flying, so 0, 1 and 2
+		// must press as the plain sum did (2 + 3 = 5, never 6). A range that started at 3 never compared them (review of 2026-12-20, A1).
+		for (int now = 0; now <= most; now++)
 		{
 			sameBelowTheTop = sameBelowTheTop && host::CameraSpeed_Pressed(now, false) == PlainPress(now, false);
 
@@ -62,7 +64,9 @@ int main(int, char **)
 			}
 		}
 
-		Check(sameBelowTheTop, "every speed from 3 to 3000: a press gives what speed + 3 or - 3 (never under 3) gave before");
+		Check(sameBelowTheTop, "every speed from 0 to 3000: a press gives what speed + 3 or - 3 (never under 3) gave before");
+		Check(host::CameraSpeed_Pressed(2, true) == 5 && host::CameraSpeed_Pressed(1, true) == 4 && host::CameraSpeed_Pressed(0, true) == 3 && host::CameraSpeed_Pressed(2, false) == 3 && host::CameraSpeed_Pressed(5, true) == 8,
+			"the fly speed 2: ] gives 5, as inteng's, then 8 (not 6 and 9); 1 gives 4, 0 gives 3; [ from 2 gives 3");
 		Check(heldAtTheTop, "within one press of the top, ] gives the top and never passes it");
 	}
 
