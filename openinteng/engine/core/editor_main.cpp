@@ -327,6 +327,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "selection.h"
 #include "key_script.h"   // -keys: a picture run's keys, clicks and shots, from the command line
 #include "key_orbit.h"    // -keys' orbit step: the camera driven round a subject by its own keys
+#include "frame_rate.h"   // -fps, -nocap, -fpsorbit: the cap's wait, the switch's seconds, the log's lines
 #include "pick_ray.h"     // PickRay_Project: where the orbit's subject fell on its shot
 #include "view_surface.h"
 #include "view_toggles.h"
@@ -906,7 +907,7 @@ static void FrameRate_Count(bool capOff)
 
 	if (seconds >= 1.0)
 	{
-		printf("AVP_OpenInteng: fps: %ld frames in %.3f s, %.1f a second\n", secondFrames, seconds, (double)secondFrames / seconds);
+		printf("AVP_OpenInteng: %s\n", host::FrameRate_SecondLine(secondFrames, seconds).c_str());
 		fflush(stdout);
 		secondFrames = 0;
 		secondStart = FrameRateClock::now();
@@ -962,8 +963,7 @@ static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 
 	if (gone >= (double)seconds)
 	{
-		printf("AVP_OpenInteng: fps orbit: %ld frames in %.3f s, %.2f a second (%s, the frame cap %s)\n", drawn, gone, (double)drawn / gone, still ? "still" : "round",
-			capOff ? "off" : "on");
+		printf("AVP_OpenInteng: %s\n", host::FrameRate_OrbitLine(drawn, gone, still, capOff).c_str());
 		fflush(stdout);
 		fpsOrbitOver = true;
 		return false;
@@ -971,7 +971,7 @@ static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
 
 	host::OrbitCamera place = {};
 
-	if (!still && host::CameraOrbit_Place(centre, centre, fmod(around0 + 360.0 * gone / (double)seconds, 360.0), keyOrbit.up, keyOrbit.distance, &place, nullptr))
+	if (!still && host::CameraOrbit_Place(centre, centre, host::FrameRate_AroundAt(around0, gone, seconds), keyOrbit.up, keyOrbit.distance, &place, nullptr))
 	{
 		camera->x = place.place[0];
 		camera->y = place.place[1];
@@ -19598,19 +19598,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else if (wcscmp(args[i], L"-fpsorbit") == 0 && i + 1 < argCount)
 		{
-			// seconds, digits only, 1 to 600: a run's own switch, read as hostile input like every other
-			wchar_t const *const text = args[i + 1];
-			bool digits = text[0] != L'\0';
-			size_t length = 0;
+			// seconds, digits only, 1 to 600: a run's own switch, read as hostile input like every other (frame_rate.h)
+			long asked = 0;
 
-			for (; text[length] != L'\0' && length < 8; length++)
-			{
-				digits = digits && text[length] >= L'0' && text[length] <= L'9';
-			}
-
-			long const asked = digits && length <= 3 ? (long)wcstol(text, nullptr, 10) : 0;
-
-			if (asked < 1 || asked > 600)
+			if (!host::FrameRate_ParseSeconds(args[i + 1], &asked))
 			{
 				badCommandLine = "-fpsorbit takes seconds, 1 to 600 (digits only)";
 			}
@@ -19869,7 +19860,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else
 		{
-			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, -keys <script>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
+			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, -keys <script>, -fps, -nocap, -fpsorbit <seconds>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
 		}
 	}
 	if (!badCommandLine && !openAt.place.screen.empty() && !host::OpenAt_Screen(openAt, screenGiven, &startScreen, &openAtWhy))
@@ -20713,9 +20704,11 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			static DWORD lastFrameTick = 0;
 			DWORD const sinceLast = GetTickCount() - lastFrameTick;
 
-			if (lastFrameTick != 0 && sinceLast < 40 && !frameCapOff)   // -nocap: no wait, for a frame-rate measure
+			long const capWait = lastFrameTick != 0 ? host::FrameRate_CapWaitMs(sinceLast, frameCapOff) : 0;   // -nocap: no wait, for a frame-rate measure
+
+			if (capWait > 0)
 			{
-				Sleep(40 - sinceLast);
+				Sleep((DWORD)capWait);
 			}
 
 			lastFrameTick = GetTickCount();
