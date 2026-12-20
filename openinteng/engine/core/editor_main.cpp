@@ -21092,7 +21092,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			char tsvPath[MAX_PATH];
 
-			if (_snprintf_s(tsvPath, sizeof(tsvPath), _TRUNCATE, "%sframes\\frames.tsv", folder) >= 0)
+			if (_snprintf_s(tsvPath, sizeof(tsvPath), _TRUNCATE, "%sframes/frames.tsv", folder) >= 0)
 			{
 				FILE *const tsv = fopen(tsvPath, videoCount == 0 ? "wb" : "ab");
 
