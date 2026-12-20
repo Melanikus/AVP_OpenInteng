@@ -78,6 +78,26 @@ endforeach()
 file(GLOB OI_STAND_INS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/*.cpp")
 
 add_library(oi_own OBJECT ${OI_OWN} ${OI_STAND_INS})
+
+# The crash record (stand-ins/crash_report_linux.h) names the build's commit: read here, when CMake is configured, so a record can be matched with the unstripped copy of the same build.
+# Nothing is claimed when git is not there: the record then says "unknown".
+set(OI_BUILD_COMMIT "" CACHE STRING "the commit the crash record names (empty: read from git here; a source copy with no .git folder gives it with -DOI_BUILD_COMMIT=<hash>)")
+if(OI_BUILD_COMMIT STREQUAL "")
+	execute_process(COMMAND git -C ${CMAKE_CURRENT_SOURCE_DIR} rev-parse --short=12 HEAD OUTPUT_VARIABLE OI_BUILD_COMMIT_TEXT OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET RESULT_VARIABLE OI_BUILD_COMMIT_RESULT)
+else()
+	set(OI_BUILD_COMMIT_TEXT "${OI_BUILD_COMMIT}")
+	set(OI_BUILD_COMMIT_RESULT 0)
+endif()
+if(OI_BUILD_COMMIT_RESULT EQUAL 0 AND OI_BUILD_COMMIT_TEXT MATCHES "^[0-9a-f]+$")
+	target_compile_definitions(oi_own PRIVATE OI_BUILD_COMMIT="${OI_BUILD_COMMIT_TEXT}")
+endif()
+
+# TEST BUILDS ONLY: -DOI_CRASH_TEST=ON adds the editor's -crashnow switch (it crashes itself three frames in, to show the crash record of a real run). A release build never sets it, so the switch is
+# compiled out and the editor does not know the word.
+option(OI_CRASH_TEST "a test build whose editor has the -crashnow switch" OFF)
+if(OI_CRASH_TEST)
+	target_compile_definitions(oi_own PRIVATE OI_CRASH_TEST)
+endif()
 add_library(oi_game OBJECT ${OI_GAME} ${OI_GAME_LINUX})
 
 # OpenAL Soft's headers (AL/al.h): the game's sub-project unpacks the pinned source and says where (AVP_OPENAL_INCLUDE); the objects wait for that unpacking
@@ -265,6 +285,16 @@ oi_apply_settings(first_launch_ini_test)
 target_link_libraries(first_launch_ini_test PRIVATE pthread)
 target_link_options(first_launch_ini_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME first_launch_ini_test COMMAND first_launch_ini_test)
+# crash_report_linux_test (added 2026-12-20): the handler that writes the Linux editor's crash record (stand-ins/crash_report_linux.cpp). The program runs itself once for each way of crashing and reads
+# what the child left in its log; it opens no window.
+add_executable(crash_report_linux_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/crash_report_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/crash_report_linux.cpp)
+oi_apply_settings(crash_report_linux_test)
+target_compile_definitions(crash_report_linux_test PRIVATE OI_CRASH_TEST)   # the test's own copy of the handler has its test hook (crash inside the handler); the editor's has it only in a test build
+target_link_libraries(crash_report_linux_test PRIVATE pthread)
+target_link_options(crash_report_linux_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME crash_report_linux_test COMMAND crash_report_linux_test)
 
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface

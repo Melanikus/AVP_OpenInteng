@@ -196,6 +196,9 @@ static AutoPlotResult gLast;
 #include "autoplot_volume_repair.h"
 #include "autoplot_volumes.h"
 #include "waypoint_net_check.h"
+#ifndef _WIN32
+#include "../../platform/linux/stand-ins/crash_report_linux.h"   // Linux: a worker thread gives itself an alternate stack first, so a stack overflow on it is reported (CrashReport_ThisThread)
+#endif
 
 namespace
 {
@@ -724,6 +727,10 @@ namespace
 
 	void Work()
 	{
+		#ifndef _WIN32
+		host::CrashReport_ThisThread();   // first thing on this thread: its own alternate stack for the crash record
+		#endif
+
 		// the preparation first (Prepare: never on the window's thread), then each AI module in turn. Out of memory there (nothing else in it throws): no module is
 		// searched, each one says why, and the worker ends as it does after the last (an exception left to leave a thread would end the editor)
 		preparing = true;

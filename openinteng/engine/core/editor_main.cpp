@@ -186,6 +186,9 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "put_in_place.h"      // PutInPlace_RefuseWhile: no replace starts once a close has begun; PutInPlace_WriteSetting: the settings file written over only whole
 #include "nobody_watching.h"
 #include "oom_guard.h"         // the out-of-memory guard at every way in: refuse when proven, else close on purpose
+#ifndef _WIN32
+#include "../../platform/linux/stand-ins/crash_report_linux.h"   // Linux only: the crash record names the open level and the screen (set below, once a frame)
+#endif
 #include "key_reader.h"
 #include "one_editor.h"
 #include "utilities.h"     // SaveFolder_UseThisFolder (SAVE-FOLDER-1)
@@ -2255,6 +2258,11 @@ int32_t ViewDistanceHeld(int64_t next)
 {
 	return host::ViewDistance_Held(next);
 }
+#ifdef OI_CRASH_TEST
+// -crashnow[=KIND] (a TEST build only: the switch does not exist in a release build, it is compiled out): the editor crashes itself, three frames into its run, to show the crash record of a real run
+static int crashNowKind = -1;   // -1: not asked, else host::CrashReport_CrashNow's kind
+static int crashNowFrames = 0;
+#endif
 static bool viewDistanceFromCommandLine = false;   // -viewdistance gave it (a proof run): not read from the ini, not kept (H-7)
 bool onlyDrawLinked = false;
 std::vector<int32_t> linkedGameModules;   // the game's numbers of the modules the link tree colours, from UpdateModuleTints
@@ -15188,6 +15196,13 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			editorHiddenRun = true;   // a -picture run: nobody at the screen, and no sound (the sound system's volume is 0)
 			i++;
 		}
+#ifdef OI_CRASH_TEST
+		else if (wcscmp(args[i], L"-crashnow") == 0 || wcscmp(args[i], L"-crashnow=null") == 0) { crashNowKind = 0; }
+		else if (wcscmp(args[i], L"-crashnow=abort") == 0) { crashNowKind = 1; }
+		else if (wcscmp(args[i], L"-crashnow=fpe") == 0) { crashNowKind = 2; }
+		else if (wcscmp(args[i], L"-crashnow=overflow") == 0) { crashNowKind = 3; }
+		else if (wcscmp(args[i], L"-crashnow=thread") == 0) { crashNowKind = 4; }
+#endif
 		else if (wcscmp(args[i], L"-viewdistance") == 0 && i + 1 < argCount)
 		{
 			// a proof run: the view distance starts at this many of inteng's units (100 to the millimetre, row ML-E-7; 0 to kViewDistanceMost) instead of 1,000,000
@@ -16171,6 +16186,28 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	while (running)
 	{
 		StateLine_NewFrame();   // the state line's added fields are this frame's (state_line.h)
+
+#ifndef _WIN32
+		// what the crash record names as open: the level's name and the screen's, told to it when either changes (the handler only reads them: crash_report_linux.h)
+		{
+			static size_t shownScreen = (size_t)-1;
+			static std::string shownLevel = "\x01";
+
+			if (barScreen != shownScreen || openLevelName != shownLevel)
+			{
+				shownScreen = barScreen;
+				shownLevel = openLevelName;
+				host::CrashReport_SetOpen(openLevelName.c_str(), barScreen < host::kIntengScreenCount ? host::kIntengScreens[barScreen].name : "none");
+			}
+		}
+#endif
+
+#ifdef OI_CRASH_TEST
+		if (crashNowKind >= 0 && ++crashNowFrames == 3)
+		{
+			host::CrashReport_CrashNow(crashNowKind);   // a test build's own request (-crashnow): it does not come back
+		}
+#endif
 
 		// With nobody at the screen, the editor's window must never become the one with the keyboard (nobody_watching.h). If it ever
 		// does, the run says so and fails, so that's never missed. (It's the editor's own window that could: the view is its child.) A -shown run's
