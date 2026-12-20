@@ -82,7 +82,9 @@ static void Say(char *why, size_t whySize, const char *what)
 	}
 }
 
-bool LevelView_Start(char *why, size_t whySize)
+// The first part of the game's own start, the part that reads no game file (LevelView_StartBare in level_view.h): the first launch asks for the game's folder in a window of the editor's own before
+// any of the game's files can be read, and needs the renderer up for it.
+bool LevelView_StartBare(char *why, size_t whySize)
 {
 	// The editor shows a whole level at once, so it needs room for more display blocks than the game's 750 (the biggest stock level has 608
 	// modules alone). Asked before any level is loaded, because the lists are made when it is (object.cpp).
@@ -98,6 +100,17 @@ bool LevelView_Start(char *why, size_t whySize)
 
 	// winmain.cpp:892: the renderer's lists of objects, strategies, lights and views
 	InitialiseRenderer();
+
+	Say(why, whySize, "");
+	return true;
+}
+
+bool LevelView_Start(char *why, size_t whySize)
+{
+	if (!LevelView_StartBare(why, whySize))
+	{
+		return false;
+	}
 
 	// winmain.cpp:916-934: the font the game writes all its words in, and the menus' two slider pictures. The game's loading screen
 	// draws a level's briefing in that font while the level loads (menus.cpp's RenderBriefingText), so it has to be in first.

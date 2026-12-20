@@ -1,9 +1,10 @@
 // first_launch_screen.cpp (Linux): the first-launch setup's own part (src/host/first_launch_screen.h): AVP_OpenInteng.ini read and written, and what the editor says when it finds
 // no game. Written 2026-12-19 for the Open Inteng Linux proof of concept. Each part is one of the kinds of linux/stand_ins/windows_calls.cpp:
 //   REAL: FirstLaunch_ReadIni, by the Windows one's rule with Linux's own calls; FirstLaunch_WriteIni, the very same call as on Windows (put_in_place.h, which the level's save uses too).
-//   NOT YET: FirstLaunch_NotFound. On Windows it asks in Windows' own box and opens Windows' own folder picker; here it says the same words on the error output, says how to write
-//   DataFolder= by hand, and answers Not now (the editor closes), as the Windows one does when nobody is at the screen. A real one asks in the editor's own window and checks the
-//   folder picked by SaveFolder_WhyNotUsable and its avp_rifs (never a link) before it writes a byte, as first_launch_screen.cpp's WhyNotTheGame does.
+//   REAL, from 2026-12-19: FirstLaunch_NotFound. On Windows it asks in Windows' own box and opens Windows' own folder picker. Here the editor opens a window of its own for the question (the editor's
+//   font, no game file needed: file_picker.h FilePicker_UseScreen), shows the same words in its own form (first_launch_ui.h: Browse... / Not now), and Browse... opens the editor's own folder picker
+//   (file_picker.h). The folder picked is held to the data folder's checks (SaveFolder_WhyNotUsable, then its avp_rifs, never a link) before a byte is written, as first_launch_screen.cpp's
+//   WhyNotTheGame does, written as DataFolder= in the ini as WriteDataFolder does, and the editor then starts itself again (one start for every run), now finding the folder.
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -12,8 +13,14 @@
 
 #include <string>
 
+#include "dialogs.h"
+#include "file_picker.h"       // the editor's own picker and the window it asks in (the first launch has none yet)
 #include "first_launch_screen.h"
 #include "first_launch_ui.h"
+#include "nobody_watching.h"
+#include "panel_paint.h"       // PanelPaint_SafeText: the editor's one rule for safe text
+#include "panel_pass.h"        // the letters the dialogs draw with
+#include "save_folder.h"       // SaveFolder_WhyNotUsable: the data folder's own rule
 #include "put_in_place.h"   // PutInPlace_WriteSmallFile: the ini written over in one step, nothing deleted that could be its only copy
 #include "editor_compat.h"
 
@@ -149,8 +156,65 @@ bool host::FirstLaunch_WriteIni(char const *settingsFile, std::string const &wri
 	return done;
 }
 
-// NOT YET (above): the words, then Not now
-bool host::FirstLaunch_NotFound(char const *programFolder, char const *settingsFile, std::string *)
+namespace
+{
+	// The data folder's checks, before anything is written: the same as the start makes of a written DataFolder= (editor_main.cpp), and the Windows setup's WhyNotTheGame. A link is never followed:
+	// the folder and its avp_rifs are asked with lstat.
+	char const *WhyNotTheGame(std::string const &folder, std::string *checked)
+	{
+		char usable[4096];
+
+		if (char const *const why = SaveFolder_WhyNotUsable(folder.c_str(), usable, sizeof(usable)))
+		{
+			return why;
+		}
+
+		std::string clean = usable;
+
+		while (clean.size() > 1 && clean.back() == '/')
+		{
+			clean.pop_back();
+		}
+
+		switch (host::FilePicker_Check(clean + "/avp_rifs"))
+		{
+			case host::FilePickerKind::Folder:
+				break;
+			case host::FilePickerKind::Other:
+				return "its avp_rifs folder is a link, or another special file, not a plain folder";
+			default:
+				return "it has no avp_rifs folder in it, so it isn't the game's folder";
+		}
+
+		*checked = clean;
+		return nullptr;
+	}
+
+	// DataFolder=<folder> into AVP_OpenInteng.ini, every other byte kept (first_launch_ui.h), read and written as FirstLaunch_ReadIni and FirstLaunch_WriteIni do
+	bool WriteDataFolder(char const *settingsFile, std::string const &folder, std::string *why, bool *filesLeft)
+	{
+		std::string text;
+		std::string written;
+		bool there = false;
+
+		if (!host::FirstLaunch_ReadIni(settingsFile, &text, &there, why))
+		{
+			return false;
+		}
+
+		if (!host::FirstLaunch_IniWithLine(text, "Editor", "DataFolder", folder, &written))
+		{
+			*why = "the folder's name can't be written as one line";
+			return false;
+		}
+
+		return host::FirstLaunch_WriteIni(settingsFile, written, there, why, filesLeft);
+	}
+}
+
+// The words (and the error output's lines), the editor's own window with the form, Browse... to the folder picker, the checks, the line written, and the editor started again. Not now, or a closed
+// window, or a refusal that can't be answered: false, as the Windows one does when nobody is at the screen.
+bool host::FirstLaunch_NotFound(char const *programFolder, char const *settingsFile, std::string *dataFolder)
 {
 	FirstLaunchFacts facts;
 
@@ -164,8 +228,97 @@ bool host::FirstLaunch_NotFound(char const *programFolder, char const *settingsF
 	}
 
 	Say(FirstLaunch_Words(facts));
-	OI_NotOnLinuxYet("The first launch's folder picker");
-	Say(std::string("Not now: picking the game's folder isn't on Linux yet. Write DataFolder=<the folder that holds avp_rifs> under [Editor] in ") +
-		(settingsFile ? settingsFile : "AVP_OpenInteng.ini") + ", then start the editor again");
+
+	if (!dataFolder || !settingsFile)
+	{
+		Say("Not now");
+		return false;
+	}
+
+	std::string why;
+
+	if (!FilePicker_OpenScreen(&why))
+	{
+		Say("Not now (" + why + ")");
+		FilePicker_CloseScreen();
+		return false;
+	}
+
+	bool const inteng = PanelPass_HasMenuFont();
+	int32_t const fontHeight = inteng ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
+	DialogFormSpec const form = FirstLaunch_Form(facts, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, fontHeight, Dialogs_ScreenWidth());
+
+	for (;;)
+	{
+		int32_t answer = kFirstLaunchNotNow;
+
+		// Return is the form's own Ok (dialog_box.h), and the one button that is not Not now is Browse...: Return takes it, as a click does
+		if (!FilePicker_AskForm(form, &answer) || (answer != kFirstLaunchBrowse && answer != kDialogOk))
+		{
+			Say("Not now");
+			FilePicker_CloseScreen();
+			return false;
+		}
+
+		FilePickerRequest request;
+		std::string picked;
+		std::string pickWords;
+
+		request.title = "The game's folder";
+		request.mode = FilePickerMode::Folder;
+		request.startFolder = above;
+
+		if (FilePicker_Run(request, &picked, &pickWords) != FilePickerAnswer::Picked)
+		{
+			if (!pickWords.empty() && !FilePicker_Say(pickWords))
+			{
+				break;
+			}
+
+			continue;   // cancelled: the form is asked again, as Windows' is
+		}
+
+		std::string checked;
+
+		if (char const *const whyNot = WhyNotTheGame(picked, &checked))
+		{
+			std::string const words = "That folder can't be used: " + std::string(whyNot) + ". Nothing was written.\n\n" + PanelPaint_SafeText(picked);
+
+			Say(words);
+
+			if (!FilePicker_Say(words))
+			{
+				break;
+			}
+
+			continue;
+		}
+
+		bool filesLeft = false;
+
+		if (!WriteDataFolder(settingsFile, checked, &why, &filesLeft))
+		{
+			std::string const words = "That folder is right, but AVP_OpenInteng.ini couldn't be written: " + why + (filesLeft ? "." : ". Nothing was written.");
+
+			Say(words);
+
+			if (!FilePicker_Say(words))
+			{
+				break;
+			}
+
+			continue;
+		}
+
+		Say("DataFolder=" + PanelPaint_SafeText(checked) + " written in AVP_OpenInteng.ini");
+		*dataFolder = checked;
+		FilePicker_StartAgain();   // the editor starts itself again, now finding the folder; it comes back here only when it could not
+		Say("The folder is written, but the editor could not start itself again: start it again by hand");
+		FilePicker_CloseScreen();
+		return false;
+	}
+
+	Say("Not now");
+	FilePicker_CloseScreen();
 	return false;
 }
