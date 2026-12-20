@@ -87,6 +87,55 @@ if [ "$code" -ne 0 ] && printf '%s' "$said" | grep -qi "bytes\|size" && [ ! -e "
 printf 'this is no archive\n' > "$work/text.tar.gz"
 refuses "a file that is no archive" "$work/text.tar.gz" "archive\|gzip\|not"
 
+# ---- the byte sum must not wrap (Tao 3): tar itself will not make an archive whose list claims a member of 2^63 - 1 bytes, so the bytes are written here by hand. The archive is a few hundred
+# bytes: the folder top/, a file top/a.txt of one byte, and a sparse file top/big.bin (the pax 1.0 sparse form) that claims the biggest size a file can have and holds nothing (all hole).
+# `tar --list --verbose` gives that size as the member's size, which is what the check adds up. In bash's 64-bit arithmetic 1 + (2^63 - 1) wraps to a NEGATIVE number, and a negative sum is
+# under every limit.
+strsum() { local s=$1 i t=0 c; for ((i = 0; i < ${#s}; i++)); do printf -v c '%d' "'${s:i:1}"; t=$((t + c)); done; echo "$t"; }
+zeros() { head -c "$1" /dev/zero; }
+# tar_header NAME SIZE TYPE: one 512-byte ustar header on stdout (type 0 a file, 5 a folder, x a pax extended header)
+tar_header() {
+	local name=$1 size=$2 type=$3 mode=0000644 sizef sum sumf
+	[ "$type" = 5 ] && mode=0000755
+	printf -v sizef '%011o' "$size"
+	sum=$(( $(strsum "$name") + $(strsum "$mode") + $(strsum 0000000) * 2 + $(strsum "$sizef") + $(strsum 00000000000) + 256 + $(strsum "$type") + $(strsum ustar) + $(strsum 00) ))
+	printf -v sumf '%06o' "$sum"
+	printf '%s' "$name"; zeros $((100 - ${#name}))
+	printf '%s\0' "$mode"; printf '0000000\0'; printf '0000000\0'
+	printf '%s\0' "$sizef"; printf '00000000000\0'
+	printf '%s\0 ' "$sumf"
+	printf '%s' "$type"; zeros 100
+	printf 'ustar\0'; printf '00'; zeros 247
+}
+# a pax record is "<length> <keyword>=<value>\n", the length counting the whole record, its own digits too
+pax_record() { local body=" $1=$2"$'\n' len; len=$(( ${#body} + 1 )); while [ $(( ${#len} + ${#body} )) -ne "$len" ]; do len=$(( ${#len} + ${#body} )); done; printf '%s%s' "$len" "$body"; }
+# make_claiming_tar ARCHIVE BYTES: the archive described above, the big file claiming BYTES
+make_claiming_tar() {
+	local archive=$1 claims=$2 pax="$work/pax-$RANDOM" n r
+	{ pax_record GNU.sparse.major 1; pax_record GNU.sparse.minor 0; pax_record GNU.sparse.name top/big.bin; pax_record GNU.sparse.realsize "$claims"; } > "$pax"
+	n=$(stat -c %s "$pax"); r=$((n % 512))
+	{
+		tar_header top/ 0 5
+		tar_header top/a.txt 1 0; printf x; zeros 511
+		tar_header PaxHeaders/big.bin "$n" x; cat "$pax"; [ "$r" -eq 0 ] || zeros $((512 - r))
+		tar_header top/GNUSparseFile.0/big.bin 512 0; printf '0\n'; zeros 510
+		zeros 1024
+	} | gzip -n > "$archive"
+	rm -f -- "$pax"
+}
+make_claiming_tar "$work/claims-max.tar.gz" 9223372036854775807
+tar_says=$(LC_ALL=C tar --list --verbose --gzip --file="$work/claims-max.tar.gz" 2>&1)
+printf '%s' "$tar_says" | grep -q ' 9223372036854775807 .*top/big.bin' && ok "the made archive lists a member of 9223372036854775807 bytes (the maker works: the next case means something)" || bad "the made archive is not what the next case needs: $(printf '%s' "$tar_says" | head -n 2 | tr '\n' ' ')"
+refuses "a member that claims 2^63 - 1 bytes, after a 1-byte file (the byte sum would wrap negative)" "$work/claims-max.tar.gz" "more bytes\|limit"
+make_claiming_tar "$work/claims-big.tar.gz" 9000000000000000000
+refuses "a member that claims 9 x 10^18 bytes" "$work/claims-big.tar.gz" "more bytes\|limit"
+# a limit that is itself too big for the sum to stay inside 64 bits is refused when it is given, not used
+said=$(bash "$CHECK" "$work/good.tar.gz" "$work/dest-biglimit" --max-bytes 9223372036854775807 2>&1); code=$?
+if [ "$code" -ne 0 ] && [ ! -e "$work/dest-biglimit" ]; then ok "a byte limit of 2^63 - 1 is refused (no sum could stay under it)"; else bad "a byte limit of 2^63 - 1 was taken: exit $code"; fi
+# a size field of more than 18 digits is not a number the sum can hold
+said=$(bash "$CHECK" "$work/claims-max.tar.gz" "$work/dest-wrap-with-room" --max-bytes 999999999999999999 2>&1); code=$?
+if [ "$code" -ne 0 ] && [ ! -e "$work/dest-wrap-with-room" ]; then ok "with the biggest limit allowed (18 digits) the 2^63 - 1 member is still refused"; else bad "the 2^63 - 1 member passed an 18-digit limit: exit $code"; fi
+
 if [ "$failed" -ne 0 ]; then echo "SOME CHECKS FAILED ($failed)"; exit 1; fi
 echo "All checks passed"
 exit 0
