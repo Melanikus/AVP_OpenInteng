@@ -564,7 +564,8 @@ jobs:
           curl --version | head -n 1
           bash tools/build-ffmpeg.sh --twice "$RUNNER_TEMP/ffmpeg"
           cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
-          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_ROOT=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
+          echo "OI_FFMPEG_INSTALL=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
+          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_INSTALL=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
 
       # The run path is $ORIGIN and nothing else (CMAKE_SKIP_BUILD_RPATH drops the build folder's, the linker flag puts the program's own folder; the $ is quoted so that neither ninja nor the shell
       # that runs the link takes it for a variable: tested, it reads back as the run path [$ORIGIN]): the editor finds libopenal.so.1 beside itself, wherever
@@ -637,6 +638,7 @@ jobs:
           bash tools/pack-linux-package-test.sh
           bash tools/check-tar-package-test.sh
           bash tools/check-shipped-library-test.sh
+          bash tools/ffmpeg-package-duties-test.sh
           bash tools/check-elf-hardening-test.sh
 
       # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
@@ -653,6 +655,8 @@ jobs:
           install -m 0644 "$real" "$stage/libopenal.so.1"
           install -m 0644 License.txt "$stage/License.txt"
           cp -r shared/licences "$stage/licences"
+          # FFmpeg's LGPL duties (tools/ffmpeg-package-duties.sh): only when this build has the decoder (OI_FFMPEG_INSTALL is set by the FFmpeg step above): the licence text and the notice of where its exact source and our configure line are
+          if [ -n "${OI_FFMPEG_INSTALL:-}" ]; then bash tools/ffmpeg-package-duties.sh licence "$OI_FFMPEG_INSTALL" "$stage"; fi
           # the pictures are REQUIRED, as the Windows package requires them (it throws without a planet picture or the clouds): a package without them is not the package the build makes
           [ -d shared/graphics ] || { echo "::error::the shared files have no graphics folder: the package would ship without its pictures"; exit 1; }
           cp -r shared/graphics "$stage/graphics"
@@ -675,6 +679,7 @@ jobs:
             echo "licences/README.txt was written for the Windows package: where it says AVP_OpenInteng.exe or openal32.dll, read open_inteng or libopenal.so.1. The libraries and how they are linked are the same."
             echo "BUILD.txt says how this package was built."
           } > "$stage/README.txt"
+          if [ -n "${OI_FFMPEG_INSTALL:-}" ]; then bash tools/ffmpeg-package-duties.sh readme "$OI_FFMPEG_INSTALL" >> "$stage/README.txt"; fi
           # The list of the files and their hashes is made BEFORE BUILD.txt exists (the shell makes the file the moment the redirect opens, so a list made inside it would hash a half-written
           # BUILD.txt and be a hash that can never match), and after README.txt, so that no file but BUILD.txt itself is left out.
           listing=$(cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
@@ -689,6 +694,7 @@ jobs:
             dpkg-query -W -f='  ${binary:Package} ${Version}\n' g++-13 gcc-13 cpp-13 libgcc-13-dev libstdc++-13-dev
             echo "The packages installed to build it, with their versions:"
             sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
+            if [ -n "${OI_FFMPEG_INSTALL:-}" ]; then bash tools/ffmpeg-package-duties.sh buildlines "$OI_FFMPEG_INSTALL"; echo; fi
             echo
             echo "The files in this package and their SHA-256 (every file but this one: a file cannot hold its own hash):"
             printf '%s\n' "$listing"
@@ -699,6 +705,8 @@ jobs:
           listedNames=$(sed -n 's/^  [0-9a-f]\{64\}  \(.*\)$/\1/p' "$stage/BUILD.txt" | LC_ALL=C sort | tr '\n' ' ')
           packedNames=$(cd "$stage" && find . -type f ! -name BUILD.txt | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
           [ "$listedNames" = "$packedNames" ] || { echo "::error::BUILD.txt lists '$listedNames' and the package holds '$packedNames' besides it"; exit 1; }
+          # FFmpeg's duties are all there when the decoder is, and nothing of FFmpeg is there when it is not (tools/ffmpeg-package-duties.sh check)
+          bash tools/ffmpeg-package-duties.sh check "$stage" "$([ -n "${OI_FFMPEG_INSTALL:-}" ] && echo with || echo without)"
           # the guard: the package holds exactly these files, and nothing else
           want="open_inteng libopenal.so.1 License.txt BUILD.txt README.txt"
           top=$(cd "$stage" && find . -maxdepth 1 -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
