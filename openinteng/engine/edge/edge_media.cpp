@@ -25,6 +25,11 @@
 
 // Bink (avpx/dependencies/libbinkdec)
 
+// LEFT OUT WHEN THE REAL DECODER IS LINKED (added 2026-12-20): the Linux editor reads the game's own .smk and .bik films through the real libbinkdec (OI_GAMEFILMS_DECODER, set by CMake: it opens a film from
+// memory, Bink_OpenMemory), so the library's own BinkDecoder object is linked whole and defines every name below: these stand-ins would be a second definition of each (the link stops, "multiple
+// definition of Bink_Open"). The Windows editor and a Linux build without the films decoder do not define it, and keep them.
+#ifndef OI_GAMEFILMS_DECODER
+
 // QUIET. The real one starts its handle as { not valid, place -1 } and hands back exactly that when the file doesn't open
 // (libbinkdec/src/BinkDecoder.cpp:86-88). BinkPlayback::Open stops at once on it (avpx/avpx/engine/film/BinkPlayback.cpp:78-83).
 BinkHandle Bink_Open(const char *)
@@ -86,6 +91,8 @@ void Bink_GotoFrame(BinkHandle &, uint32_t)
 {
 	EdgeStop("Bink_GotoFrame");
 }
+
+#endif   // OI_GAMEFILMS_DECODER
 
 // pthreads (pthreads4w). The game's only thread user here is its streamed sound (avpx/avpx/engine/sound/openal_stream.cpp), and a stream is
 // only made after a film or a piece of music opened (BinkPlayback.cpp:115, SmackerPlayback.cpp:231), which
