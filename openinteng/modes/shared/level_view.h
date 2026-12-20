@@ -431,6 +431,7 @@ bool LevelView_FlyActive();
 // the most are up.
 size_t const kLevelViewMostRiders = 8;
 bool LevelView_RiderBegin(const uint8_t *id);
+char const *LevelView_RiderRefused();   // why the last LevelView_RiderBegin gave false, in words (rider_words.h); "" after one that gave true
 void LevelView_RiderPutMatrix(size_t index, const int32_t world[3], const int32_t matrix[9]);
 size_t LevelView_RiderCount();
 void LevelView_RiderEnd();

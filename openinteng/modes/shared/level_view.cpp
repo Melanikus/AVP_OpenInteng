@@ -5,6 +5,7 @@
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
+#include "rider_words.h"   // card 14: why a rider's copy was not made
 #include "module.h"
 #include "inline.h"
 #include "strategy_def.h"
@@ -1328,6 +1329,7 @@ struct RiderCopy
 
 static RiderCopy riderCopies[kLevelViewMostRiders];
 static size_t riderCount = 0;
+static char riderRefused[160] = "";   // why the last LevelView_RiderBegin gave false
 
 // whether any live copy needs the draw outside modules: the editor's own want, the flying copy, the ghost, or a rider
 static void SetDrawOutsideModules()
@@ -2134,11 +2136,29 @@ bool LevelView_GhostWorld(int32_t world[3])
 	return true;
 }
 
+char const *LevelView_RiderRefused()
+{
+	return riderRefused;
+}
+
 bool LevelView_RiderBegin(const uint8_t *id)
 {
-	if (!id || riderCount >= kLevelViewMostRiders)
+	auto refuse = [](host::RiderRefusal why)
 	{
+		_snprintf_s(riderRefused, sizeof(riderRefused), _TRUNCATE, "%s", host::RiderRefusal_Words(why, riderCount, kLevelViewMostRiders, NumActiveBlocks, (int)maxobjects).c_str());
 		return false;
+	};
+
+	riderRefused[0] = 0;
+
+	if (!id)
+	{
+		return refuse(host::RiderRefusal::NoObject);
+	}
+
+	if (riderCount >= kLevelViewMostRiders)
+	{
+		return refuse(host::RiderRefusal::TooManyRiders);
 	}
 
 	LevelViewShapeOf shape = {};
@@ -2148,9 +2168,19 @@ bool LevelView_RiderBegin(const uint8_t *id)
 
 	DISPLAYBLOCK const *const original = BlockOfShape(shape);
 
-	if (!original || original->HModelControlBlock || original->ObShape < 0)
+	if (!original)
 	{
-		return false;
+		return refuse(host::RiderRefusal::NoBlock);
+	}
+
+	if (original->HModelControlBlock)
+	{
+		return refuse(host::RiderRefusal::Hierarchy);
+	}
+
+	if (original->ObShape < 0)
+	{
+		return refuse(host::RiderRefusal::NoShape);
 	}
 
 	RiderCopy &rider = riderCopies[riderCount];
@@ -2169,7 +2199,7 @@ bool LevelView_RiderBegin(const uint8_t *id)
 
 	if (!rider.copy)
 	{
-		return false;
+		return refuse(host::RiderRefusal::NoFreeBlock);
 	}
 
 	rider.copy->ObStrategyBlock = nullptr;
