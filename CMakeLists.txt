@@ -55,7 +55,10 @@ function(oi_prefix var prefix)
 	set(${var} ${listed} PARENT_SCOPE)
 endfunction()
 
-set(OI_OWN ${OI_SOURCES_OWN})
+# The editor's own PNG and BMP decoders (image_decode.cpp): no operating system's call in them, so the Windows project, which decodes with Windows' own imaging, does not list them; the Linux
+# picture import (stand-ins/image_import.cpp) stands on them
+set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp)
+set(OI_OWN ${OI_SOURCES_OWN} ${OI_OWN_EXTRA})
 # Game files the editor's Windows project does not name, that the game's Linux parts call (hudson_film_raw_posix.cpp asks hudson_video.cpp for its queue and its size rules)
 set(OI_GAME_EXTRA avpx/avpx/testing/hudson/hudson_video.cpp)
 set(OI_GAME ${OI_SOURCES_GAME} ${OI_GAME_EXTRA})
@@ -223,6 +226,24 @@ oi_apply_settings(read_plain_file_test)
 target_link_libraries(read_plain_file_test PRIVATE pthread)
 target_link_options(read_plain_file_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME read_plain_file_test COMMAND read_plain_file_test)
+# image_import_linux_test: the Linux picture import (stand-ins/image_import.cpp) with the editor's own decoders, over pictures the test makes itself (tests/image_fixtures.h)
+add_executable(image_import_linux_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/image_import_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/image_import.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(image_import_linux_test)
+target_link_libraries(image_import_linux_test PRIVATE pthread)
+target_link_options(image_import_linux_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME image_import_linux_test COMMAND image_import_linux_test)
+# host_image_decode_test (the same file the Windows run compiles): our PNG and BMP decoders against the pixels the test's pictures were made from, and against hostile and cut-short bytes
+add_executable(host_image_decode_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/host_image_decode_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp)
+oi_apply_settings(host_image_decode_test)
+target_link_options(host_image_decode_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME host_image_decode_test COMMAND host_image_decode_test)
 # first_launch_ini_test is built with the Linux first-launch part it tests (stand-ins/first_launch_screen.cpp) and the editor's files that part stands on
 add_executable(first_launch_ini_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/first_launch_ini_test.cpp
