@@ -16,7 +16,7 @@ namespace host
 {
 	namespace ffmpeg
 	{
-		char const *EndingsWords();                                   // ".mp4, .m4v, .mov, .mkv, .webm, .avi"
+		char const *EndingsWords();                                   // ".mp4, .m4v, .mov, .3gp, .mkv, .webm, .avi": with their dots, as the game's films decoder's ".smk, .bik" has them, so the two lists join as one
 		bool TakesEnding(std::string const &name);                    // a name that ends in one of them (capitals or not)
 		VideoImportResult Open(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why);
 	}
