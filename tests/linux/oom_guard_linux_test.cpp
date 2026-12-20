@@ -40,6 +40,54 @@ void LogString(const std::string &)
 {
 }
 
+// The game's log also has a thread that writes its waiting lines for the crash handler (logString.cpp, LogStartCrashFlush), which OomGuard_LogTo starts and whose two descriptors it hands to the
+// crash record. The game's own file is not linked here (it needs the game's whole log); this stand-in has the same protocol: it makes the two pipes and a thread that, on a byte, writes what the
+// case below looks for (a file "flush-woken.txt" holding how many times it was started) and answers with a byte. The real one is tried by the game's tests/linux/log_crash_flush_test.cpp.
+static int flushStarts = 0;
+
+bool LogStartCrashFlush(int *wakeDescriptor, int *answerDescriptor)
+{
+	int wake[2], answer[2];
+
+	flushStarts++;
+
+	if (!wakeDescriptor || !answerDescriptor || pipe2(wake, O_CLOEXEC) != 0)
+	{
+		return false;
+	}
+
+	if (pipe2(answer, O_CLOEXEC | O_NONBLOCK) != 0)
+	{
+		close(wake[0]);
+		close(wake[1]);
+		return false;
+	}
+
+	fcntl(wake[1], F_SETFL, O_NONBLOCK);
+
+	std::thread([readEnd = wake[0], answerEnd = answer[1], starts = flushStarts]()
+	{
+		char byte;
+
+		while (read(readEnd, &byte, 1) == 1)
+		{
+			if (FILE *file = fopen("flush-woken.txt", "wb"))
+			{
+				fprintf(file, "woken after %d start(s)\n", starts);
+				fclose(file);
+			}
+
+			ssize_t const wrote = write(answerEnd, "k", 1);
+
+			(void)wrote;
+		}
+	}).detach();
+
+	*wakeDescriptor = wake[1];
+	*answerDescriptor = answer[0];
+	return true;
+}
+
 static int checksRun = 0, checksFailed = 0;
 
 static void Check(bool holds, std::string const &what)
@@ -59,7 +107,7 @@ static void Check(bool holds, std::string const &what)
 
 // ---- the child -----------------------------------------------------------------------------------------------------------------------------------------------
 
-static char const *const kCases[] = { "refuse", "changed", "reserve", "closewait", "closestuck" };
+static char const *const kCases[] = { "refuse", "changed", "reserve", "closewait", "closestuck", "flushstart" };
 
 // a replace the way level_save.cpp does it with a backup name: the old file first moves aside, the new one then takes the name: two moves, with the level's name under NO file between them.
 // The pause between them is the window. pauseMs 0 would be the real one (microseconds); here it is long enough to close the editor inside it.
@@ -116,6 +164,16 @@ static int Child(char const *word)
 	host::OomGuard_NobodyWatching(true);
 
 	OpenLevelFile *level = nullptr;
+
+	if (which == "flushstart")
+	{
+		// the editor's start: OomGuard_LogTo starts the log's flush thread once and hands both descriptors to the crash record; then a crash must wake that thread (the record's lines wait for it)
+		host::OomGuard_LogTo("avp_log.txt");
+		printf("  %s the guard started the log's flush thread once (%d)\n", flushStarts == 1 ? "ok" : "FAILED", flushStarts);
+		fflush(stdout);
+		host::CrashReport_CrashNow(0);
+		return 0;   // not reached: the crash does not come back
+	}
 
 	if (which == "refuse")
 	{
@@ -335,6 +393,17 @@ int main(int argc, char **argv)
 
 		Check(ended == -3, "exit 3, closed on purpose: " + std::to_string(ended));
 		Check(log.find("Open Inteng closes on purpose: out of memory (Save)") != std::string::npos, "and its line is in the log");
+	}
+
+	puts("The editor's start asks the log for its flush thread and gives the crash record both descriptors, so a crash wakes it:");
+	{
+		RunChild(self, "flushstart", nullptr);
+
+		std::string const woken = ReadWhole(testFolder + "/flush-woken.txt");
+		std::string const log = ReadWhole(testFolder + "/avp_log.txt");
+
+		Check(woken == "woken after 1 start(s)\n", "the crash woke the flush thread the guard started: " + woken);
+		Check(log.find("crash: ") != std::string::npos, "and the crash record is in the log");
 	}
 
 	puts("The reserve:");
