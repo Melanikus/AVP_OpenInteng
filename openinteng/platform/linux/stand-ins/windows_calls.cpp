@@ -362,6 +362,10 @@ int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *s
 // For a test (tests/linux/put_in_place_linux_test.cpp): called, when set, between the two moves of a replace with a backup, the place where a program that ends leaves the level in its half-way state
 void (*OI_TestsBetweenReplaceMoves)() = nullptr;
 
+// Called by GiveOldMode (below) with the new file's name, just before the file is opened to be given the old one's mode, when a test has set it: the place where a name can be swapped for a link
+// after it was looked at (tests/linux/put_in_place_linux_test.cpp)
+void (*OI_TestsBeforeGiveMode)(const char *replacement) = nullptr;
+
 // All the bytes of the open file source written to the open file target, in pieces, every size worked out checked (SizeSub, SizeAdd); false when a read or a write fails or says something that can't be
 static bool CopyAllBytes(int source, int target)
 {
@@ -474,6 +478,11 @@ static void GiveOldMode(const char *replacement, const struct stat &there, const
 	if (!S_ISREG(there.st_mode))
 	{
 		return;
+	}
+
+	if (OI_TestsBeforeGiveMode)
+	{
+		OI_TestsBeforeGiveMode(replacement);
 	}
 
 	int const held = open(replacement, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
