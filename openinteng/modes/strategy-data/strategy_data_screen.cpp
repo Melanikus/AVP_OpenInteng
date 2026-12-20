@@ -1040,6 +1040,16 @@ PlacementPick PlacementClickPick(int32_t clickX, int32_t clickY, int32_t viewWid
 	memcpy(out.centre, centres[(size_t)taken].place, sizeof(out.centre));
 	out.pixels = host::PickCentre_Distance(camera, clickX, clickY, centres[(size_t)taken]);
 
+	// How far the taken one is from the camera, for the status line's "Picked: object ..., 4.2 m away". In the other screens' picks that number is a
+	// line of sight's length; this pick has no line, it takes the nearest centre, so it is the straight distance from the camera to that centre, in
+	// millimetres, held to the most the words show (selection.h). Before 2026-12-20 nothing set it here, and every placement pick said "0.0 m away".
+	double const dx = (double)out.centre[0] - (double)camera.place[0];
+	double const dy = (double)out.centre[1] - (double)camera.place[1];
+	double const dz = (double)out.centre[2] - (double)camera.place[2];
+	double const away = sqrt(dx * dx + dy * dy + dz * dz);
+
+	out.report.distance = away < (double)host::kSelectionMostDistance ? (int32_t)away : host::kSelectionMostDistance;
+
 	if ((size_t)taken >= beforeHierarchies)
 	{
 		host::PlacedHierarchyInfo const &hierarchy = hierarchies[(size_t)taken - beforeHierarchies];

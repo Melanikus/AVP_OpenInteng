@@ -9,12 +9,16 @@
 //   click:X:Y  rclick:X:Y  dclick:X:Y                 a left, right or double click at the window's pixel X,Y, in one frame
 //   drag:X1:Y1:X2:Y2*N      the left button down at 1, moved in a straight line over N frames, up at 2
 //   rdrag:X1:Y1:X2:Y2*N     the same with the right button (the fly camera's mouse turn; Shape Mode's camera turns only so)
+//   point:X1:Y1:X2:Y2*N     the pointer moved the same way with NO button down (Object Placement's live Snap To Vertex follows the pointer and
+//                           waits for a click: point: then click: at its end; added 2026-12-20)
 //   type:TEXT               typed one letter a frame: letters, digits, . and -; _ types a space
 //   shot                    the next frame drawn is saved as shot-01.png, shot-02.png, ... (it takes that frame for itself: nothing else is pressed in it)
-//   orbit:NAME[:UP[:STEP[:MM]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
+//   orbit:NAME[:UP[:STEP[:MM[:FROM]]]]   the camera DRIVEN by its own keys round the object, module or light NAME (_ for a space: light_3; module_base2a
 //                           for the module when an object has its name too), UP degrees above its centre
-//                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 180), MM millimetres from the centre (0 or not given:
-//                           from its box's size), with a shot at each stop (key_orbit.h); it takes as many frames as it needs, at most kKeyScriptOrbitFrames
+//                           (45 when not given, 1 to 89), one stop every STEP degrees round (45: 8 stops, 10 to 360; 360: one stop), MM millimetres from the centre (0 or
+//                           not given: from its box's size), the first stop FROM degrees round (0 to 359, 0 when not given: the stops are FROM, FROM + STEP, ...; 0 round
+//                           looks along the map's z, so orbit:NAME:45:360:0:45 is one stop between the map's axes, 45 up), with a shot at each stop (key_orbit.h); it
+//                           takes as many frames as it needs, at most kKeyScriptOrbitFrames
 //   menu:TITLE>ITEM[>ITEM...]   a menu of the editor's BAR, picked the way a mouse does: the pointer goes to the top edge over the TITLE (the hidden bar shows while it is
 //                           there), the TITLE is clicked, then each ITEM in the open drop-down (a cascade's row after its item). 2 to 4 parts of 1 to 64 letters (letters, digits,
 //                           _ for a space, and . - ( ) / + ' :), each matched to the shown words with the & mark and any shortcut text after a tab taken out, in any case.
@@ -40,6 +44,13 @@
 //                           exactly these wins, else the one part whose words START with them ("tick:close_an_open_shape's_cuts_too"). No window of ours
 //                           open, no part with the words, or two parts with them: nothing is clicked and the log says which parts there are. tick: on a
 //                           box already ticked (untick: on one not ticked) clicks nothing and says so. One frame each; the log says what was hit and where
+//   gizmo:move:AXIS:MM*N  gizmo:turn:AXIS:DEGREES*N   the gizmo shown now (Object Placement's, the other screens', Shape Mode's piece gizmo) dragged BY ITS HANDLE'S
+//                           NAME, the way a mouse drags it: the arrow of AXIS (x, y or z) moves the thing MM millimetres along it, the ring of AXIS turns it DEGREES
+//                           about it (a minus sign for the other way; 1 to kKeyScriptMostGizmoMm, 1 to kKeyScriptMostGizmoDegrees), over N frames (15 when not given).
+//                           The editor works out, with the gizmo's own sums, a pixel of that handle to press and the pixel to let go at (gizmo.h Gizmo_ScriptDrag);
+//                           a turn of a whole number of 15 degrees is made with Shift held, the gizmo's own snap, so it is exactly that turn. No gizmo shown, a
+//                           ring the thing has not, or no drag of it on the view: nothing is pressed and the log says why. Else the log says the handle, the press
+//                           and the release, what those pixels give, and the thing's place and turn after
 // KEY names: a-z, 0-9, up down left right pageup pagedown home end insert delete space enter escape tab backspace f1-f12, lbracket rbracket
 // comma period slash semicolon quote minus equals, numpad0-numpad9 numpadplus numpadminus numpadstar numpadslash, shift ctrl alt.
 //
@@ -66,6 +77,9 @@ namespace host
 	size_t const kKeyScriptMostMenuParts = 4;       // menu:'s title and its items
 	size_t const kKeyScriptMostMenuLetters = 64;    // one part of a menu: step
 	int const kKeyScriptMostOrbitMm = 100000;
+	int const kKeyScriptMostGizmoMm = 100000;       // gizmo:move's most millimetres
+	int const kKeyScriptMostGizmoDegrees = 170;     // gizmo:turn's most degrees (gizmo.h kGizmoScriptMostDegrees: a ring reads -180 to 180)
+	int const kKeyScriptGizmoFrames = 15;           // a gizmo drag's frames when no *N is given
 
 	enum class KeyStepKind
 	{
@@ -86,7 +100,8 @@ namespace host
 		Camera,
 		Popup,       // popup:ROW[>ITEM]: text is the parts joined by '>', as a Menu step's
 		PopupLit,    // popuplit:ROW
-		MenuLit      // menulit:TITLE>ITEM[>ITEM...]: text and frames as a Menu step's
+		MenuLit,     // menulit:TITLE>ITEM[>ITEM...]: text and frames as a Menu step's
+		Gizmo        // gizmo:move|turn:AXIS:AMOUNT*N: gizmoTurn, gizmoAxis, amount, frames
 	};
 
 	struct KeyStep
@@ -100,13 +115,18 @@ namespace host
 		int x1 = 0, y1 = 0;       // Click, RightClick, DoubleClick, Drag: the window's pixel
 		int x2 = 0, y2 = 0;       // Drag: where the button comes up
 		bool right = false;       // Drag: the right button (rdrag), else the left
+		bool noButton = false;    // Drag: no button at all (point), only the pointer moved
 		std::string text;         // Type: the letters (a space already put for each _); Orbit: the subject's name (the same); Menu: the parts, each in lower case with a space for each _, joined by '>'
 		int up = 45;              // Orbit: degrees above the subject's centre
 		int around = 45;          // Orbit: degrees round from one stop to the next
 		int distance = 0;         // Orbit: millimetres from the centre, 0 for the box's own
+		int from = 0;             // Orbit: the first stop's degrees round
 		int place[3] = { 0, 0, 0 };   // Camera: where it is put, in millimetres
 		int turn = 0;                 // Camera: its turn, 0 to 4095
 		int look = 0;                 // Camera: its look up or down, -1024 to 1024
+		bool gizmoTurn = false;       // Gizmo: a ring (a turn), else an arrow (a move)
+		int gizmoAxis = 0;            // Gizmo: 0 x, 1 y, 2 z
+		int amount = 0;               // Gizmo: millimetres along the arrow or degrees about the ring, a minus for the other way
 	};
 
 	// The script into *steps; false with *why ("step 3 (\"upp*2\"): ...") on anything the format above doesn't allow, and *steps empty

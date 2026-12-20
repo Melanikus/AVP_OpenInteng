@@ -62,6 +62,9 @@ int main()
 		"the drag goes to 260,240 over 10 frames, with the left button");
 	Check(KeyScript_Parse("rdrag:600:300:700:300*20", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Drag && steps[0].right && steps[0].x1 == 600 &&
 		steps[0].x2 == 700 && steps[0].frames == 20, "rdrag is a drag with the right button, 600,300 to 700,300 over 20 frames");
+	Check(KeyScript_Parse("point:640:360:760:430*30", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Drag && steps[0].noButton && !steps[0].right &&
+		steps[0].x1 == 640 && steps[0].y2 == 430 && steps[0].frames == 30, "point is the pointer moved with no button, 640,360 to 760,430 over 30 frames");
+	Check(KeyScript_Parse("drag:1:2:3:4*2,rdrag:1:2:3:4*2", &steps, &why) && steps.size() == 2 && !steps[0].noButton && !steps[1].noButton, "drag and rdrag still press a button");
 
 	Check(KeyScript_Parse("type:Box_01.a-b", &steps, &why) && steps.size() == 1 && steps[0].text == "Box 01.a-b" && steps[0].frames == 10, "type: keeps its letters, _ is a space, a frame each");
 	Check(KeyScript_KeyOfLetter('q') == 'Q' && KeyScript_KeyOfLetter('7') == '7' && KeyScript_KeyOfLetter('.') == kKeyPeriod && KeyScript_KeyOfLetter('!') == 0, "a typed letter's key, and none for a letter type: can't type");
@@ -137,6 +140,33 @@ int main()
 	Refused("up,field:a*2", "step 2", "the step is named when the refusal is a window part's");
 	Refused("pres:ok", "a click is", "a verb that is almost press: is not one");
 
+	printf("key_script: gizmo:move and gizmo:turn (the shown gizmo's arrow or ring, by its name)\n");
+	Check(KeyScript_Parse("gizmo:move:y:-300*15,gizmo:move:x:300,gizmo:turn:z:30*20,gizmo:turn:x:-30", &steps, &why) && steps.size() == 4, "the gizmo demo's steps are read (" + why + ")");
+	Check(steps.size() == 4 && steps[0].kind == host::KeyStepKind::Gizmo && !steps[0].gizmoTurn && steps[0].gizmoAxis == 1 && steps[0].amount == -300 && steps[0].frames == 15,
+		"move y -300 over 15 frames");
+	Check(steps.size() == 4 && steps[1].gizmoAxis == 0 && steps[1].amount == 300 && steps[1].frames == host::kKeyScriptGizmoFrames, "no *N: the gizmo drag's own 15 frames");
+	Check(steps.size() == 4 && steps[2].gizmoTurn && steps[2].gizmoAxis == 2 && steps[2].amount == 30 && steps[2].frames == 20 && steps[3].amount == -30, "turn z 30 over 20, turn x -30");
+	Check(KeyScript_Parse("gizmo:move:z:100000,gizmo:turn:y:170", &steps, &why) && steps.size() == 2, "the most: 100 m, 170 degrees");
+	Refused("gizmo:move:y:0", "gizmo takes", "no amount");
+	Refused("gizmo:turn:y:171", "gizmo takes", "a turn past 170 degrees (a ring reads -180 to 180)");
+	Refused("gizmo:move:y:100001", "gizmo takes", "a move past 100 m");
+	Refused("gizmo:move:w:30", "gizmo takes", "an axis that isn't x, y or z");
+	Refused("gizmo:slide:x:30", "gizmo takes", "a handle kind that isn't move or turn");
+	Refused("gizmo:move:x:+30", "gizmo takes", "a plus sign (only a minus is written)");
+	Refused("gizmo:move:x:--30", "gizmo takes", "two minus signs");
+	Refused("gizmo:move:x", "gizmo takes", "no amount at all");
+	Refused("gizmo:move:x:30:5", "gizmo takes", "a number too many");
+	Refused("gizmo:move:x:30*0", "frames, 1 to", "a drag of no frames");
+	Refused("gizmo:move:X:30", "gizmo takes", "an axis in capitals (the words are written as the log writes them)");
+
+	printf("key_script: orbit's first stop and its one-stop step (orbit:NAME:UP:STEP:MM:FROM)\n");
+	Check(KeyScript_Parse("orbit:minigun0:45:360:0:45", &steps, &why) && steps.size() == 1 && steps[0].up == 45 && steps[0].around == 360 && steps[0].distance == 0 &&
+		steps[0].from == 45, "one stop, 45 up, 45 round is read (" + why + ")");
+	Check(KeyScript_Parse("orbit:bunky0:35:90", &steps, &why) && steps.size() == 1 && steps[0].from == 0, "with no FROM the first stop is at 0, as before");
+	Refused("orbit:a:45:45:0:360", "the first stop 0 to 359", "a first stop of 360 degrees");
+	Refused("orbit:a:45:361", "step 10 to 360", "a step past 360");
+	Refused("orbit:a:45:45:0:45:1", "orbit takes", "a number too many");
+
 	printf("key_script: a script the format doesn't allow is refused whole, the step named\n");
 	Refused("", "1 to 4096", "an empty script");
 	Refused("up, left", "a space", "a space anywhere");
@@ -171,6 +201,8 @@ int main()
 	Refused("drag:1:2:3*5", "drag takes", "a drag with three numbers");
 	Refused("drag:1:2:3:4*0", "its frames", "a drag of 0 frames");
 	Refused("rdrag:1:2:3*5", "rdrag takes", "an rdrag with three numbers");
+	Refused("point:1:2:3*5", "point takes", "a point with three numbers");
+	Refused("point:1:2:3:4*0", "its frames", "a point of 0 frames");
 	Refused("type:a!b", "type takes letters", "type: with a letter it can't type");
 	Refused("type:", "1 to 128", "type: with nothing");
 	Refused(std::string("type:" + std::string(129, 'a')).c_str(), "1 to 128", "type: past 128 letters");

@@ -567,4 +567,183 @@ namespace host
 			}
 		}
 	}
+
+	// THE SCRIPT'S DRAG (gizmo.h Gizmo_ScriptDrag). Each pixel of the handle is tried as the press: an arrow from its middle outwards, a ring all the way round, each
+	// point taken in the middle of one of the straight pieces the ring is drawn with, so it lies on the drawn line. A pixel counts only when the hit test gives that
+	// handle there (not a nearer arrow or ring) and the drag can start there. The release is the point the drag should reach (the press's place on the axis moved by
+	// amount, or the press's place on the ring's plane turned by amount about the axis, Rodrigues' sum), seen on the view and made whole; then the drag's own sums read
+	// those two pixels, and the press whose release reads nearest the amount is kept
+	bool Gizmo_ScriptDrag(GizmoShown const &shown, GizmoHandle handle, double amount, int32_t press[2], int32_t release[2], double *got, std::string *why)
+	{
+		PickCamera const &camera = shown.camera;
+		GizmoFrame const &frame = shown.frame;
+		int const axis = Gizmo_AxisOf(handle);
+		bool const turn = Gizmo_IsTurn(handle);
+		std::string const name = std::string(Gizmo_HandleName(handle)) + (turn ? " ring" : " arrow");
+
+		if (axis < 0)
+		{
+			*why = "only an arrow (move x, y or z) or a ring (turn x, y or z) is dragged";
+			return false;
+		}
+
+		if (!Real(amount) || amount == 0.0 || (turn && fabs(amount) > kGizmoScriptMostDegrees) || (!turn && fabs(amount) > (double)kPickMostPlace))
+		{
+			*why = "the amount is not one a drag can make";
+			return false;
+		}
+
+		if (turn && !Gizmo_RingShown(shown.rings, axis))
+		{
+			*why = "the " + name + " is not shown for this thing";
+			return false;
+		}
+
+		// a world point as the whole pixel it is drawn at, inside the view; false when it is behind the camera or off the view
+		auto pixelOf = [&camera](double const point[3], int32_t *x, int32_t *y)
+		{
+			double px = 0.0, py = 0.0;
+
+			return Project(camera, point, &px, &py) && PickRay_Whole(floor(px + 0.5), x) && PickRay_Whole(floor(py + 0.5), y) && *x >= 0 && *y >= 0 &&
+				*x < camera.viewWidth && *y < camera.viewHeight;
+		};
+
+		double const *const a = frame.axis[axis];
+		double const radians = amount * 3.14159265358979323846 / 180.0;
+		double bestMiss = -1.0;
+		bool seen = false;     // some pixel of the handle is on the view
+		bool onView = false;   // and the hit test gives this handle there
+		GizmoHandle nearer = GizmoHandle::None;   // the handle the hit test gave instead, at the last pixel of this one on the view
+
+		for (int k = 0; k < kGizmoRingSegments; k++)
+		{
+			double point[3];
+
+			if (turn)
+			{
+				double p0[3], p1[3];
+
+				RingPoint(frame, axis, k, p0);
+				RingPoint(frame, axis, (k + 1) % kGizmoRingSegments, p1);
+
+				for (int i = 0; i < 3; i++)
+				{
+					point[i] = (p0[i] + p1[i]) / 2.0;
+				}
+			}
+			else
+			{
+				double const along = 0.5 + 0.4 * (double)(k % 2 == 0 ? k / 2 : -(k + 1) / 2) / (double)kGizmoRingSegments;   // the middle, then either side of it
+
+				for (int i = 0; i < 3; i++)
+				{
+					point[i] = frame.centre[i] + a[i] * frame.length * along;
+				}
+			}
+
+			int32_t x1 = 0, y1 = 0;
+
+			if (!pixelOf(point, &x1, &y1))
+			{
+				continue;
+			}
+
+			seen = true;
+
+			GizmoHandle const there = Gizmo_Hit(camera, frame, shown.rings, x1, y1);
+
+			if (there != handle)
+			{
+				nearer = there;   // another handle is nearer the pointer at this pixel: a press there would take that one
+				continue;
+			}
+
+			onView = true;
+
+			// where the drag starts at that pixel, read as the editor reads a press
+			double startAlong = 0.0, startOn[3] = { 0.0, 0.0, 0.0 }, end[3];
+
+			if (turn ? !Gizmo_OnRingPlane(camera, frame, axis, x1, y1, startOn) : !Gizmo_AlongAxis(camera, frame, axis, x1, y1, &startAlong))
+			{
+				continue;
+			}
+
+			if (turn)
+			{
+				double cross[3];
+				double const c = cos(radians), s = sin(radians), d = Dot(a, startOn);
+
+				Cross(a, startOn, cross);
+
+				for (int i = 0; i < 3; i++)
+				{
+					end[i] = frame.centre[i] + startOn[i] * c + cross[i] * s + a[i] * d * (1.0 - c);
+				}
+			}
+			else
+			{
+				for (int i = 0; i < 3; i++)
+				{
+					end[i] = frame.centre[i] + a[i] * (startAlong + amount);
+				}
+			}
+
+			int32_t x2 = 0, y2 = 0;
+			double reached = 0.0;
+
+			if (!pixelOf(end, &x2, &y2))
+			{
+				continue;
+			}
+
+			if (turn)
+			{
+				double endOn[3];
+
+				if (!Gizmo_OnRingPlane(camera, frame, axis, x2, y2, endOn))
+				{
+					continue;
+				}
+
+				reached = Gizmo_AngleAbout(a, startOn, endOn) * 180.0 / 3.14159265358979323846;
+			}
+			else
+			{
+				double along = 0.0;
+
+				if (!Gizmo_AlongAxis(camera, frame, axis, x2, y2, &along))
+				{
+					continue;
+				}
+
+				reached = along - startAlong;
+			}
+
+			double const miss = fabs(reached - amount);
+
+			if (Real(miss) && (bestMiss < 0.0 || miss < bestMiss))
+			{
+				bestMiss = miss;
+				press[0] = x1;
+				press[1] = y1;
+				release[0] = x2;
+				release[1] = y2;
+				*got = reached;
+			}
+		}
+
+		if (bestMiss < 0.0)
+		{
+			// three ways to fail, each said: the handle is off the view; it is on the view but another handle is nearer at each of its pixels (an arrow seen
+			// end-on sits under the centre ball, a ring seen edge-on lies along an arrow), so a press there would take that one; or every drag ends off the view
+			*why = !seen ? "no pixel of the " + name + " is on the view" :
+				!onView ? "the " + name + " is on the view, but at each of its pixels the " + Gizmo_HandleName(nearer) + " is nearer the pointer, so a press there" +
+				" would take that one (seen from here it is end-on or under another handle): turn the camera" :
+				"every drag of the " + name + " by that much ends off the view, or where the drag can't read it (" +
+				(turn ? "the ring seen edge-on" : "the arrow seen end-on") + ")";
+			return false;
+		}
+
+		return true;
+	}
 }

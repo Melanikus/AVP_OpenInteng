@@ -1644,6 +1644,42 @@ namespace host
 		return true;
 	}
 
+	bool ShapeMode_GizmoShown(GizmoShown *shown)
+	{
+		// the same tests ShapeMode_EditPress makes before a handle can take a press
+		if (!shown || !gizmoShown || dragging || !held.has || !held.editing || playing || trialHeld || !gizmoCameraKnown || held.selectedPiece < 0 ||
+			(size_t)held.selectedPiece >= held.result.pieces.size())
+		{
+			return false;
+		}
+
+		shown->camera = gizmoCamera;
+		shown->frame = gizmoFrame;
+		shown->rings = GizmoRings::All;
+		shown->viewX = gizmoViewX;
+		shown->viewY = gizmoViewY;
+		return true;
+	}
+
+	std::string ShapeMode_PickedPieceWords()
+	{
+		if (!held.has || held.selectedPiece < 0 || (size_t)held.selectedPiece >= held.result.pieces.size())
+		{
+			return std::string();
+		}
+
+		model::ShapePiece const &piece = held.result.pieces[(size_t)held.selectedPiece];
+		std::string words = "piece " + std::to_string((long long)held.selectedPiece + 1) + " at " + std::to_string((long long)piece.place.x) + " " + std::to_string((long long)piece.place.y) + " " +
+			std::to_string((long long)piece.place.z);
+
+		if (!piece.mesh.points.empty())
+		{
+			words += ", first point " + std::to_string((long long)piece.mesh.points[0].x) + " " + std::to_string((long long)piece.mesh.points[0].y) + " " + std::to_string((long long)piece.mesh.points[0].z);
+		}
+
+		return words;
+	}
+
 	namespace
 	{
 		// WHAT THE EDITOR DOES TO AN OUTSIDE SHAPE'S PIECES AT EVERY OPEN (shape_update.h, inteng's own rule, FUN_00512fc0): it looks for the shape's file in the shape folder (ShapeFolder=, then the game's

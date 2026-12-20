@@ -331,9 +331,48 @@ namespace host
 				}
 			}
 
+			if (word.compare(0, 6, "gizmo:") == 0)
+			{
+				// gizmo:move:AXIS:MM[*N] and gizmo:turn:AXIS:DEGREES[*N]: the shown gizmo's arrow or ring, by its name, dragged over N frames (kKeyScriptGizmoFrames when not given)
+				std::string rest;
+				int gizmoFrames = kKeyScriptGizmoFrames;
+
+				if (!Repeated(word.substr(6), &rest, &gizmoFrames))
+				{
+					*why = "a gizmo drag's *N is its frames, 1 to " + std::to_string(kKeyScriptMostFrames);
+					return false;
+				}
+
+				if (word.find('*') == std::string::npos)
+				{
+					gizmoFrames = kKeyScriptGizmoFrames;
+				}
+
+				std::vector<std::string> const parts = Parts(rest);
+				bool const turn = parts.size() == 3 && parts[0] == "turn";
+				int const most = turn ? kKeyScriptMostGizmoDegrees : kKeyScriptMostGizmoMm;
+				bool const minus = parts.size() == 3 && !parts[2].empty() && parts[2][0] == '-';
+				int size = 0;
+
+				if (parts.size() != 3 || (parts[0] != "move" && parts[0] != "turn") || (parts[1] != "x" && parts[1] != "y" && parts[1] != "z") ||
+					!Number(minus ? parts[2].substr(1) : parts[2], most, &size) || size < 1)
+				{
+					*why = "gizmo takes move:x|y|z:MILLIMETRES (1 to " + std::to_string(kKeyScriptMostGizmoMm) + ") or turn:x|y|z:DEGREES (1 to " +
+						std::to_string(kKeyScriptMostGizmoDegrees) + "), a minus sign for the other way, then *N frames";
+					return false;
+				}
+
+				step->kind = KeyStepKind::Gizmo;
+				step->gizmoTurn = turn;
+				step->gizmoAxis = parts[1][0] - 'x';
+				step->amount = minus ? -size : size;
+				step->frames = gizmoFrames;
+				return true;
+			}
+
 			if (word.compare(0, 6, "orbit:") == 0)
 			{
-				// orbit:NAME[:UP[:STEP[:MM]]]: the name's letters as type: takes them, then up to three numbers in their bounds
+				// orbit:NAME[:UP[:STEP[:MM[:FROM]]]]: the name's letters as type: takes them, then up to four numbers in their bounds
 				std::vector<std::string> const parts = Parts(word.substr(6));
 
 				step->kind = KeyStepKind::Orbit;
@@ -352,13 +391,14 @@ namespace host
 					step->text += named;
 				}
 
-				if (step->text.empty() || step->text.size() > kKeyScriptMostOrbitName || parts.size() > 4 ||
+				if (step->text.empty() || step->text.size() > kKeyScriptMostOrbitName || parts.size() > 5 ||
 					(parts.size() > 1 && (!Number(parts[1], 89, &step->up) || step->up < 1)) ||
-					(parts.size() > 2 && (!Number(parts[2], 180, &step->around) || step->around < 10)) ||
-					(parts.size() > 3 && !Number(parts[3], kKeyScriptMostOrbitMm, &step->distance)))
+					(parts.size() > 2 && (!Number(parts[2], 360, &step->around) || step->around < 10)) ||
+					(parts.size() > 3 && !Number(parts[3], kKeyScriptMostOrbitMm, &step->distance)) ||
+					(parts.size() > 4 && !Number(parts[4], 359, &step->from)))
 				{
-					*why = "orbit takes a name of 1 to " + std::to_string(kKeyScriptMostOrbitName) + " letters, then up 1 to 89, step 10 to 180, millimetres 0 to " +
-						std::to_string(kKeyScriptMostOrbitMm);
+					*why = "orbit takes a name of 1 to " + std::to_string(kKeyScriptMostOrbitName) + " letters, then up 1 to 89, step 10 to 360, millimetres 0 to " +
+						std::to_string(kKeyScriptMostOrbitMm) + ", the first stop 0 to 359 degrees round";
 					return false;
 				}
 
@@ -427,7 +467,7 @@ namespace host
 				std::string const verb = word.substr(0, colon);
 				std::string const afterColon = word.substr(colon + 1);
 				std::string rest = afterColon;   // the numbers; for a drag, without its *N (Repeated reads one string and writes another: never the same one)
-				bool const drag = verb == "drag" || verb == "rdrag";
+				bool const drag = verb == "drag" || verb == "rdrag" || verb == "point";
 
 				if (drag)
 				{
@@ -464,6 +504,7 @@ namespace host
 				step->y2 = numbers[3];
 				step->frames = drag ? frames : 1;
 				step->right = verb == "rdrag";
+				step->noButton = verb == "point";
 				return true;
 			}
 

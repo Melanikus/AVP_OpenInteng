@@ -893,6 +893,26 @@ namespace host
 	{
 		std::string name = box.IsOpen() ? (box.Kind() == DialogKind::Form ? box.Title() : box.Text()) : list.IsOpen() ? list.Title() : std::string();
 
+		// A form with no title (inteng's one-line text windows, such as Move rel. to poly's "distance to move from the poly in metres :") is
+		// named by its first label's words, and an open window with no words at all says so, so a window that is up is never named as none
+		// (added 2026-12-20: a tour's shot said "window none" with that distance window on the screen)
+		if (name.empty() && box.IsOpen() && box.Kind() == DialogKind::Form)
+		{
+			for (DialogWidget const &widget : box.Widgets())
+			{
+				if (widget.type == DialogWidgetType::Label && !widget.text.empty())
+				{
+					name = widget.text;
+					break;
+				}
+			}
+		}
+
+		if (name.empty() && (box.IsOpen() || list.IsOpen()))
+		{
+			name = "(a window with no title)";
+		}
+
 		for (char &c : name)
 		{
 			c = (c == '"' || c == '\n' || c == '\r' || c == '\t') ? ' ' : c;

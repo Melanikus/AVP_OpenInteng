@@ -153,7 +153,7 @@ namespace
 		std::vector<int> saidAt;      // the frame each line was said at
 	};
 
-	Run Drive(Camera camera, int32_t const mins[3], int32_t const maxs[3])
+	Run Drive(Camera camera, int32_t const mins[3], int32_t const maxs[3], double step = 45.0, double from = 0.0)
 	{
 		Run run;
 		KeyOrbit orbit;
@@ -161,7 +161,7 @@ namespace
 		KeyOrbitDo d = {};
 		double const centre[3] = { (mins[0] + maxs[0]) / 2.0, (mins[1] + maxs[1]) / 2.0, (mins[2] + maxs[2]) / 2.0 };
 
-		if (!KeyOrbit_Start(&orbit, "box", mins, maxs, 45.0, 45.0, 0.0, Seen(camera), &why))
+		if (!KeyOrbit_Start(&orbit, "box", mins, maxs, 45.0, step, 0.0, from, Seen(camera), &why))
 		{
 			run.said.push_back("not started: " + why);
 			return run;
@@ -238,6 +238,30 @@ int main()
 	Check(run.done && run.shots == 8, "the orbit ends with 8 shots round the box (" + std::to_string(run.shots) + " shots, " + std::to_string(run.frames) + " frames)");
 	Check(run.worstAcross <= 1, "at every shot no key is held and the box's centre is within half a step of the middle (worst " + std::to_string(run.worstAcross) + " mm over)");
 	Check(GoesRound(run.rounds, 45.0), "the shots go round 45 degrees at a time");
+
+	// ONE STOP BETWEEN THE MAP'S AXES (added 2026-12-20: the tours' pictures are taken 45 degrees up and 45 degrees round from an axis, never along one):
+	// a step of 360 is a single stop, and FROM puts it where asked
+	Run const one = Drive(start, mins, maxs, 360.0, 45.0);
+
+	Check(one.done && one.shots == 1 && one.rounds.size() == 1 && fabs(one.rounds[0] - 45.0) < 3.0 && one.worstAcross <= 1,
+		"orbit step 360 from 45: one shot, 45 degrees round (" + std::to_string(one.shots) + " shots, at " + (one.rounds.empty() ? std::string("none") : std::to_string(one.rounds[0])) + ")");
+
+	Run const offset = Drive(start, mins, maxs, 90.0, 45.0);
+	bool offAxes = offset.rounds.size() == 4;
+
+	for (double const r : offset.rounds)
+	{
+		offAxes = offAxes && fabs(fmod(r, 90.0) - 45.0) < 3.0;
+	}
+
+	Check(offset.done && offAxes && GoesRound(offset.rounds, 90.0), "orbit step 90 from 45: four shots, at 45, 135, 225 and 315 round, none on an axis");
+
+	KeyOrbit pastRound;
+	std::string pastRoundWhy;
+
+	bool const pastRoundMade = KeyOrbit_Start(&pastRound, "box", mins, maxs, 45.0, 45.0, 0.0, 360.0, Seen(start), &pastRoundWhy);   // first, so the words are its own
+
+	Check(!pastRoundMade && pastRoundWhy.find("first stop") != std::string::npos, "a first stop of 360 degrees is refused (" + pastRoundWhy + ")");
 	Check(run.frames < 400 && run.fastFrames > run.frames / 4 && !run.fastShot, "it takes under 400 frames, the way mostly in fast frames, no shot from one (" + std::to_string(run.frames) + " frames, " +
 		std::to_string(run.fastFrames) + " fast)");
 	Check(run.said.size() == 8 && run.said[0].find("stop 1 of 8") != std::string::npos && run.said[0].find("ran out") == std::string::npos,
@@ -277,7 +301,7 @@ int main()
 
 	KeyOrbit aboveOrbit;
 
-	Check(KeyOrbit_Start(&aboveOrbit, "box", mins, maxs, 45.0, 45.0, 0.0, Seen(above), &why) && aboveOrbit.first == 0, "a camera straight above the centre starts at stop 0 (" +
+	Check(KeyOrbit_Start(&aboveOrbit, "box", mins, maxs, 45.0, 45.0, 0.0, 0.0, Seen(above), &why) && aboveOrbit.first == 0, "a camera straight above the centre starts at stop 0 (" +
 		std::to_string(aboveOrbit.first) + ")");
 
 	Run const aboveRun = Drive(above, mins, maxs);
@@ -319,7 +343,7 @@ int main()
 	Check(KeyScript_Parse("wait:5,orbit:light_3:30:90:2500,shot", &steps, &why) && steps.size() == 3 && steps[1].text == "light 3" && steps[1].up == 30 && steps[1].around == 90 &&
 		steps[1].distance == 2500, "orbit:light_3:30:90:2500: the light named with its space, 30 up, 90 round, 2.5 m");
 
-	char const *const refused[] = { "orbit:", "orbit:a:0", "orbit:a:90", "orbit:a:45:9", "orbit:a:45:181", "orbit:a:45:45:100001", "orbit:a:45:45:0:1", "orbit:a!b", "orbit:a:-5" };
+	char const *const refused[] = { "orbit:", "orbit:a:0", "orbit:a:90", "orbit:a:45:9", "orbit:a:45:361", "orbit:a:45:45:100001", "orbit:a:45:45:0:360", "orbit:a:45:45:0:1:2", "orbit:a!b", "orbit:a:-5" };
 
 	for (char const *const script : refused)
 	{
@@ -329,6 +353,53 @@ int main()
 	}
 
 	Check(!KeyScript_Parse(("orbit:" + std::string(65, 'a')).c_str(), &steps, &why), "refused: a name past 64 letters");
+
+	// THE WALL CHECK's answers (KeyOrbit_NotClear): an orbit of four stops leaves a stop out and goes on; a one-stop orbit goes 45 degrees round to the right at a time, then in by a
+	// quarter, once, and then fails
+	{
+		KeyOrbit four;
+		std::string said;
+
+		Check(KeyOrbit_Start(&four, "box", mins, maxs, 45.0, 90.0, 0.0, 45.0, Seen(start), &why), "a four-stop orbit from 45 starts");
+		four.phase = 4;   // as when a stop's shot was asked
+		Check(KeyOrbit_NotClear(&four, &said) == KeyOrbitReject::Skipped && four.skipped == 1 && four.phase == 4 && four.at == 0 && said.find("left out") != std::string::npos,
+			"a stop that is not clear in an orbit of four is left out (" + said + ")");
+
+		KeyOrbit one;
+		double const asked = 45.0;
+		double const firstDistance = [&]() { KeyOrbit probe; KeyOrbit_Start(&probe, "box", mins, maxs, 45.0, 360.0, 0.0, asked, Seen(start), &why); return probe.distance; }();
+
+		Check(KeyOrbit_Start(&one, "box", mins, maxs, 45.0, 360.0, 0.0, asked, Seen(start), &why) && one.stops.size() == 1, "a one-stop orbit at 45 starts");
+
+		bool turnsRight = true;
+
+		for (int turn = 1; turn <= 7; turn++)
+		{
+			one.phase = 4;
+			KeyOrbitReject const what = KeyOrbit_NotClear(&one, &said);
+
+			turnsRight = turnsRight && what == KeyOrbitReject::Retry && fabs(KeyOrbit_AroundOf(one, 0) - fmod(asked + 45.0 * turn, 360.0)) < 1e-9 && one.phase == 0 && one.at == 0 &&
+				fabs(one.distance - firstDistance) < 1e-6;
+		}
+
+		Check(turnsRight, "a one-stop orbit that is not clear goes 45 degrees further round to the right each time: 90, 135 ... 360 (said last: " + said + ")");
+
+		one.phase = 4;
+		Check(KeyOrbit_NotClear(&one, &said) == KeyOrbitReject::Retry && one.movedIn && fabs(KeyOrbit_AroundOf(one, 0) - asked) < 1e-9 && fabs(one.distance - firstDistance * 0.75) < 1e-6 &&
+			said.find("three quarters") != std::string::npos, "after the eight places it is made again at three quarters of the distance, from the asked place (" + said + ")");
+
+		bool secondRound = true;
+
+		for (int turn = 1; turn <= 7; turn++)
+		{
+			one.phase = 4;
+			secondRound = secondRound && KeyOrbit_NotClear(&one, &said) == KeyOrbitReject::Retry && fabs(one.distance - firstDistance * 0.75) < 1e-6;
+		}
+
+		one.phase = 4;
+		Check(secondRound && KeyOrbit_NotClear(&one, &said) == KeyOrbitReject::Failed && one.failed && said.find("the step fails") != std::string::npos,
+			"at three quarters it tries the 8 places once more and then fails with its line (" + said + ")");
+	}
 
 	printf(checksFailed ? "key_orbit: %d checks FAILED\n" : "key_orbit: every check passed\n", checksFailed);
 	return checksFailed ? 1 : 0;

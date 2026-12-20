@@ -12,6 +12,9 @@
 
 #include <stdint.h>
 
+#include <string>
+
+#include "gizmo.h"
 #include "movable.h"
 
 // THE OTHER SCREENS' THINGS (P2: Frost's kinds): a screen gives the gizmo its own current thing through a source, the ref of what that screen is working on (Object Placement's
@@ -41,3 +44,7 @@ void GizmoScreen_AfterDraw();
 bool GizmoScreen_HoldsTheCopy();                               // a drag holds the live copy that shows the object moving: no one else takes it away meanwhile
 void GizmoScreen_ViewAt(int32_t x, int32_t y);                 // the 3D view's top left in the editor's own pixels (the split screen's bottom right quarter), before each Frame
 char const *GizmoScreen_LiveCopyWords();                       // the live copy that stands for a moving object: "<x> <y> <z> drawn <0|1>" (the world's units), "" when none
+// For a test script's gizmo:move and gizmo:turn (key_script.h; added 2026-12-20): the gizmo shown now, as it was last made (false when none is, a drag is held, or the
+// screen can't take a press on it now); and what it works on, as the level holds it: "<kind> at X Y Z, turn X Y Z W" (the turn in ten-thousandths), "" when nothing
+bool GizmoScreen_Shown(host::GizmoShown *shown);
+std::string GizmoScreen_PoseWords();

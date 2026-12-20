@@ -85,6 +85,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <wchar.h>
+#include <chrono>   // -fps and -fpsorbit: the wall clock a frame-rate measure counts in (steady_clock)
 #include <map>
 #include <array>
 #include <functional>
@@ -198,6 +199,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #ifdef __linux__
 #include <unistd.h>                // execv: the first launch starts the editor again
 #include "file_picker.h"         // the editor's own file picker (Linux): the frame it runs is below
+#include "platform_gl.h"         // PlatformGL_Describe: -fps says which OpenGL context draws (its version, renderer and vendor)
 #endif
 #include "export_map.h"              // ExportMap_Run: Construction's File > Export map...
 #include "fast_files_ui.h"           // FastFiles_Start: the hub's Fast Files menu (unpacking the game's textures from its packs)
@@ -325,6 +327,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "selection.h"
 #include "key_script.h"   // -keys: a picture run's keys, clicks and shots, from the command line
 #include "key_orbit.h"    // -keys' orbit step: the camera driven round a subject by its own keys
+#include "frame_rate.h"   // -fps, -nocap, -fpsorbit: the cap's wait, the switch's seconds, the log's lines
 #include "pick_ray.h"     // PickRay_Project: where the orbit's subject fell on its shot
 #include "view_surface.h"
 #include "view_toggles.h"
@@ -738,7 +741,7 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 			return true;
 		}
 
-		if (!host::KeyOrbit_Start(&keyOrbit, step.text, mins, maxs, step.up, step.around, step.distance, seen, &why))
+		if (!host::KeyOrbit_Start(&keyOrbit, step.text, mins, maxs, step.up, step.around, step.distance, step.from, seen, &why))
 		{
 			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: %s\n", keyStepAt + 1, step.text.c_str(), why.c_str());
 			fflush(stdout);
@@ -758,6 +761,40 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	host::KeyOrbit_Frame(&keyOrbit, seen, &todo);
 
 	keyScriptFrameSeconds = todo.fast && !todo.done ? host::kKeyOrbitFastSeconds : kKeyScriptFrameSeconds;
+
+	// THE WALL CHECK: a stop is only good when nothing solid lies between the camera and the subject (orbit_command.h). It is made at the stop, where the camera really is, in place of the
+	// shot: a stop that is not clear gets no picture (an orbit of several stops goes on to the next one; a one-stop orbit goes 45 degrees further round to the right and tries again)
+	if (todo.shot)
+	{
+		int32_t const here[3] = { seen.place[0], seen.place[1], seen.place[2] };
+		std::string wallWords;
+		OrbitWall const wall = OrbitCommand_WallCheck(keyOrbit.name, here, &wallWords);
+		int const stopNumber = keyOrbit.at + 1;
+
+		printf("AVP_OpenInteng: keys: orbit %s: stop %d: %s\n", keyOrbit.name.c_str(), stopNumber, wallWords.c_str());
+
+		if (wall == OrbitWall::Clear || wall == OrbitWall::NoSubject)
+		{
+			keyOrbit.good++;
+		}
+		else
+		{
+			std::string said;
+			host::KeyOrbitReject const what = host::KeyOrbit_NotClear(&keyOrbit, &said);
+
+			printf("AVP_OpenInteng: %s\n", said.c_str());
+			todo.shot = false;
+			todo.done = todo.done || what == host::KeyOrbitReject::Failed;
+
+			// a stop left out still uses its shot's number (no picture is made), so the numbers of the steps after it stay where a plan counted them
+			if (what != host::KeyOrbitReject::Retry)
+			{
+				printf("AVP_OpenInteng: keys: shot-%02d.png skipped at frame %ld; status: not clear: %s\n", ++keyShotsTaken, keyFrameNow, wallWords.c_str());
+			}
+		}
+
+		fflush(stdout);
+	}
 
 	// frames whose keys moved nothing (a screen that takes those keys for something else): which keys, so the reason can be found
 	if (keyOrbit.still > 0)
@@ -819,11 +856,134 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 
 	if (todo.done)
 	{
+		if (!keyOrbit.failed && keyOrbit.good == 0 && keyOrbit.stops.size() > 1)
+		{
+			printf("AVP_OpenInteng: keys: orbit %s: no stop is clear: all %zu were left out for a wall: the step fails\n", keyOrbit.name.c_str(), keyOrbit.stops.size());
+			fflush(stdout);
+		}
+
 		keyOrbitOn = false;
 		return true;
 	}
 
 	return false;
+}
+
+// ---- -fps, -nocap and -fpsorbit <seconds>: a measure of the frame rate on a graphics card (written 2026-12-20) ----
+// -fps: the log says once which renderer draws (on Linux the OpenGL context's own words: its version, renderer and vendor, as glGetString gives them), then every
+// second how many frames were drawn in it. -nocap: THE FRAME CAP (in the main loop) is not waited for, so the frames come as fast as the machine draws them.
+// -fpsorbit <seconds>: when the -keys script has ended, the camera goes once round the centre of the script's last orbit step, at that step's height and distance,
+// by the WALL clock: each frame it is put at 360 degrees times the seconds gone over the seconds asked, so a fast machine and a slow one, and a run with the cap and
+// one without, see the same views in the same seconds. The camera is PUT there (CameraOrbit_Place), not driven by keys: this is a measure, not a test of the keys.
+// A script with no orbit step is measured still: the view as the script left it, for the same seconds.
+// When the seconds are up the log says the frames drawn and the seconds they took, and the run ends two frames later.
+using FrameRateClock = std::chrono::steady_clock;
+
+static void FrameRate_Count(bool capOff)
+{
+	static bool said = false;
+	static FrameRateClock::time_point secondStart;
+	static long secondFrames = 0;
+
+	if (!said)
+	{
+		said = true;
+#ifdef __linux__
+		char const *const describe = PlatformGL_Describe();
+
+		printf("AVP_OpenInteng: fps: renderer: %s\n", describe && describe[0] ? describe : "(the OpenGL context has not said)");
+#else
+		printf("AVP_OpenInteng: fps: renderer: Direct3D 9\n");
+#endif
+		printf("AVP_OpenInteng: fps: the frame cap is %s\n", capOff ? "off (-nocap)" : "on (25 frames a second at most)");
+		fflush(stdout);
+		secondStart = FrameRateClock::now();
+		return;
+	}
+
+	secondFrames++;
+
+	double const seconds = std::chrono::duration<double>(FrameRateClock::now() - secondStart).count();
+
+	if (seconds >= 1.0)
+	{
+		printf("AVP_OpenInteng: %s\n", host::FrameRate_SecondLine(secondFrames, seconds).c_str());
+		fflush(stdout);
+		secondFrames = 0;
+		secondStart = FrameRateClock::now();
+	}
+}
+
+static bool fpsOrbitOver = false;   // -fpsorbit's measure has ended (or could not start): the run ends
+
+// A frame of the -fpsorbit measure, called once the script has ended: the camera put round the last orbit's centre (or held still). True while it goes on.
+static bool FpsOrbit_Frame(FlyCamera *camera, long seconds, bool capOff)
+{
+	static bool started = false;
+	static FrameRateClock::time_point start;
+	static long drawn = 0;
+	static double around0 = 0.0;
+	static int32_t centre[3] = {};
+	static bool still = false;   // no orbit in the script: the view is not moved
+
+	if (fpsOrbitOver || seconds <= 0)
+	{
+		return false;
+	}
+
+	if (!started)
+	{
+		// the script's last orbit step gives the centre, the height and the distance. A script with none (Sky Map's main view is the star system's own camera,
+		// turned by right drags, not the fly camera an orbit drives) is measured STILL: the view as the script left it, for the same seconds
+		still = keyOrbit.stops.empty() || keyOrbit.at <= 0 || !(keyOrbit.distance > 0.0);
+
+		for (int axis = 0; axis < 3 && !still; axis++)
+		{
+			centre[axis] = (int32_t)lround(keyOrbit.centre[axis]);   // inside the level's box: CameraOrbit_Place refuses a place past the camera's limits
+		}
+
+		around0 = still ? 0.0 : host::KeyOrbit_AroundOf(keyOrbit, keyOrbit.at - 1);   // where the last stop left the camera
+		started = true;
+		start = FrameRateClock::now();
+
+		if (still)
+		{
+			printf("AVP_OpenInteng: fps orbit: the script made no orbit: the view is measured still, as the script left it, for %ld s, the frame cap %s\n", seconds, capOff ? "off" : "on");
+		}
+		else
+		{
+			printf("AVP_OpenInteng: fps orbit: round %s's centre %d %d %d, %.0f mm away, %.0f degrees up, from %.0f degrees round, once in %ld s, the frame cap %s\n",
+				keyOrbit.name.c_str(), centre[0], centre[1], centre[2], keyOrbit.distance, keyOrbit.up, around0, seconds, capOff ? "off" : "on");
+		}
+
+		fflush(stdout);
+	}
+
+	double const gone = std::chrono::duration<double>(FrameRateClock::now() - start).count();
+
+	if (gone >= (double)seconds)
+	{
+		printf("AVP_OpenInteng: %s\n", host::FrameRate_OrbitLine(drawn, gone, still, capOff).c_str());
+		fflush(stdout);
+		fpsOrbitOver = true;
+		return false;
+	}
+
+	host::OrbitCamera place = {};
+
+	if (!still && host::CameraOrbit_Place(centre, centre, host::FrameRate_AroundAt(around0, gone, seconds), keyOrbit.up, keyOrbit.distance, &place, nullptr))
+	{
+		camera->x = place.place[0];
+		camera->y = place.place[1];
+		camera->z = place.place[2];
+		camera->turn = place.turn;
+		camera->look = place.look;
+		camera->roll = 0;
+		FlyCamera_Hold(camera);   // held to the camera's limits, as after every move
+	}
+
+	drawn++;
+	return true;
 }
 
 // ---- menu:TITLE>ITEM... (key_script.h): a menu of the editor's bar picked the way a mouse picks it ----
@@ -1313,8 +1473,120 @@ static void PlayTheWidget(host::KeyStep const &step)
 	fflush(stdout);
 }
 
+// gizmo:move and gizmo:turn (key_script.h). On the step's first frame the drag is worked out from the gizmo shown then (Shape Mode's piece gizmo on that screen, else
+// the screen's own: gizmo_screen.h), with the gizmo's own sums (gizmo.h Gizmo_ScriptDrag); then it is played as drag: plays its pixels, the left button held from the
+// press to the release. A turn of a whole number of 15 degrees is dragged with Shift held, the gizmo's own snap, so the turn is exactly that and a turn back is exact
+// too. A refused step presses nothing. A few frames after the release (the release is read in between) the log says where the thing is and how it is turned
+struct KeyGizmoDrag
+{
+	bool on = false;
+	bool shift = false;
+	int x1 = 0, y1 = 0, x2 = 0, y2 = 0;   // the editor's window's pixels, as click: and drag: take them
+};
+
+static KeyGizmoDrag keyGizmoDrag;
+static int keyGizmoPoseIn = 0;            // frames until the place and turn after a gizmo: drag are logged
+static std::string keyGizmoPoseWhat;      // that step's words, for the line
+
+// A place in the editor's own pixels of the 3D view's window as the pixel of the editor's window a real mouse would be at: the text scale undone, then the view
+// window's place in the editor's (the way KeyScriptMouse maps it back)
+static void KeyScriptViewToWindow(int32_t ownX, int32_t ownY, int *x, int *y)
+{
+	POINT at = { (LONG)host::TextScale_ToWindow(ownX), (LONG)host::TextScale_ToWindow(ownY) };
+
+	if (hWndMain && hWndMain != editorWindow)
+	{
+		EditorWindow_MapPoint(hWndMain, editorWindow, &at);
+	}
+
+	*x = (int)at.x;
+	*y = (int)at.y;
+}
+
+static std::string KeyGizmoPoseWords()
+{
+	std::string const words = host::ShapeModeScreen_Is(barScreen) ? host::ShapeMode_PickedPieceWords() : GizmoScreen_PoseWords();
+
+	return words.empty() ? std::string("nothing is picked") : words;
+}
+
+static void PlayTheGizmo(host::KeyStep const &step, int at, bool first, bool last)
+{
+	host::GizmoHandle const handle = (host::GizmoHandle)((int)(step.gizmoTurn ? host::GizmoHandle::TurnX : host::GizmoHandle::MoveX) + step.gizmoAxis);
+	std::string const what = std::string("gizmo ") + (step.gizmoTurn ? "turn " : "move ") + (char)('x' + step.gizmoAxis) + " " + std::to_string(step.amount);
+
+	if (first)
+	{
+		host::GizmoShown shown;
+		bool const has = host::ShapeModeScreen_Is(barScreen) ? host::ShapeMode_GizmoShown(&shown) : GizmoScreen_Shown(&shown);
+		std::string why = "no gizmo is shown (a thing must be picked; none shows while a window, a menu or one of the screen's waits is up)";
+		int32_t press[2] = { 0, 0 }, release[2] = { 0, 0 };
+		double got = 0.0;
+
+		keyGizmoDrag = KeyGizmoDrag();
+
+		if (has && host::Gizmo_ScriptDrag(shown, handle, (double)step.amount, press, release, &got, &why))
+		{
+			KeyScriptViewToWindow(press[0] + shown.viewX, press[1] + shown.viewY, &keyGizmoDrag.x1, &keyGizmoDrag.y1);
+			KeyScriptViewToWindow(release[0] + shown.viewX, release[1] + shown.viewY, &keyGizmoDrag.x2, &keyGizmoDrag.y2);
+			keyGizmoDrag.shift = step.gizmoTurn && step.amount % 15 == 0 && fabs(got - (double)step.amount) < 7.5;
+			keyGizmoDrag.on = true;
+			printf("AVP_OpenInteng: keys: %s: pressing \"%s\" at %d,%d, letting go at %d,%d over %d frames%s; those pixels give %.1f %s; before it, %s\n", what.c_str(),
+				host::Gizmo_HandleName(handle), keyGizmoDrag.x1, keyGizmoDrag.y1, keyGizmoDrag.x2, keyGizmoDrag.y2, step.frames,
+				keyGizmoDrag.shift ? " with Shift held (15-degree steps)" : "", got, step.gizmoTurn ? "degrees" : "mm", KeyGizmoPoseWords().c_str());
+		}
+		else
+		{
+			printf("AVP_OpenInteng: keys: %s: %s: nothing pressed\n", what.c_str(), why.c_str());
+		}
+
+		fflush(stdout);
+	}
+
+	if (!keyGizmoDrag.on)
+	{
+		return;
+	}
+
+	// as drag: plays it (PlayTheKeyScript), the pointer on the straight line from the press to the release
+	WPARAM const held = kHeldLeft | (keyGizmoDrag.shift ? kHeldShift : 0);
+	int const along = step.frames > 1 ? at : 1;
+	int const of = step.frames > 1 ? step.frames - 1 : 1;
+	int const x = keyGizmoDrag.x1 + (keyGizmoDrag.x2 - keyGizmoDrag.x1) * along / of;
+	int const y = keyGizmoDrag.y1 + (keyGizmoDrag.y2 - keyGizmoDrag.y1) * along / of;
+	bool sent = true;
+
+	if (first)
+	{
+		sent = KeyScriptMouse(kMsgMouseMove, 0, keyGizmoDrag.x1, keyGizmoDrag.y1) && KeyScriptMouse(kMsgLeftDown, kHeldLeft, keyGizmoDrag.x1, keyGizmoDrag.y1);
+	}
+
+	sent = sent && (step.frames == 1 || !first ? KeyScriptMouse(kMsgMouseMove, held, x, y) : true);
+
+	if (last)
+	{
+		sent = KeyScriptMouse(kMsgLeftUp, keyGizmoDrag.shift ? kHeldShift : 0, keyGizmoDrag.x2, keyGizmoDrag.y2) && sent;
+		keyGizmoDrag.on = false;
+		keyGizmoPoseIn = 3;
+		keyGizmoPoseWhat = what;
+	}
+
+	if (!sent)
+	{
+		printf("AVP_OpenInteng: keys: %s: a part of the drag was outside the editor's window and refused\n", what.c_str());
+		fflush(stdout);
+	}
+}
+
 static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 {
+	// a gizmo: drag let go a few frames ago: where the thing is now (PlayTheGizmo)
+	if (keyGizmoPoseIn > 0 && --keyGizmoPoseIn == 0)
+	{
+		printf("AVP_OpenInteng: keys: %s: after it, %s\n", keyGizmoPoseWhat.c_str(), KeyGizmoPoseWords().c_str());
+		fflush(stdout);
+	}
+
 	// a camera: step played last frame is put now, before this frame is drawn (PlayTheCamera says why)
 	if (keyCameraPending > 0 && keyCameraPending <= keySteps.size())
 	{
@@ -1386,10 +1658,11 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 				break;
 			case host::KeyStepKind::Drag:
 			{
-				// the pointer's place this frame, on the straight line from the first pixel to the second; the left button, or the right for rdrag
+				// the pointer's place this frame, on the straight line from the first pixel to the second; the left button, or the right for rdrag, or
+				// none for point (only the pointer moves: no button goes down or up, and the moves say no button is held)
 				unsigned int const down = step.right ? kMsgRightDown : kMsgLeftDown;
 				unsigned int const up = step.right ? kMsgRightUp : kMsgLeftUp;
-				WPARAM const button = step.right ? kHeldRight : kHeldLeft;
+				WPARAM const button = step.noButton ? 0 : (step.right ? kHeldRight : kHeldLeft);
 				int const along = step.frames > 1 ? keyStepFrame : 1;
 				int const of = step.frames > 1 ? step.frames - 1 : 1;
 				int const x = step.x1 + (step.x2 - step.x1) * along / of;
@@ -1398,12 +1671,12 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 
 				if (first)
 				{
-					sent = KeyScriptMouse(kMsgMouseMove, 0, step.x1, step.y1) && KeyScriptMouse(down, button, step.x1, step.y1);
+					sent = KeyScriptMouse(kMsgMouseMove, 0, step.x1, step.y1) && (step.noButton || KeyScriptMouse(down, button, step.x1, step.y1));
 				}
 
 				sent = sent && (step.frames == 1 || !first ? KeyScriptMouse(kMsgMouseMove, button, x, y) : true);
 
-				if (last)
+				if (last && !step.noButton)
 				{
 					sent = KeyScriptMouse(up, 0, step.x2, step.y2) && sent;
 				}
@@ -1448,6 +1721,9 @@ static void PlayTheKeyScript(long frame, int viewWidth, int viewHeight)
 			case host::KeyStepKind::Untick:
 			case host::KeyStepKind::Field:
 				PlayTheWidget(step);
+				break;
+			case host::KeyStepKind::Gizmo:
+				PlayTheGizmo(step, keyStepFrame, first, last);
 				break;
 			default:   // Wait: nothing pressed
 				break;
@@ -19225,6 +19501,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	size_t startScreen = host::kIntengHub;
 	bool screenGiven = false;
 	bool pictureShown = false;   // -shown: a -picture run shows its window, for someone watching the run
+	bool frameCapOff = false;   // -nocap: THE FRAME CAP is not waited for (a frame-rate measure: FrameRate_Count)
+	bool frameRateSaid = false;   // -fps: the renderer once, then the frames drawn every second, in the log
+	long fpsOrbitSeconds = 0;   // -fpsorbit <seconds>: after the -keys script, once round its last orbit by the wall clock, then the frames and seconds (FpsOrbit_Frame)
 	bool mixedProof = false;   // -mixed: a proof run does Module Linking's Mixed on the fifth frame, with the room the camera is in tinted purple (as the current module is)
 	bool showAllProof = false;   // -showall: a proof run does Module Linking's Show All on the fifth frame and says what it painted
 	bool fastFilesProof = false;   // -fastfilesproof: a proof run does the hub's Fast Files, Unpack Textures (this level), on the fifth frame: the packs read, the plan shown, nothing written
@@ -19308,6 +19587,31 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		else if (wcscmp(args[i], L"-shown") == 0)
 		{
 			pictureShown = true;
+		}
+		else if (wcscmp(args[i], L"-nocap") == 0)
+		{
+			frameCapOff = true;
+		}
+		else if (wcscmp(args[i], L"-fps") == 0)
+		{
+			frameRateSaid = true;
+		}
+		else if (wcscmp(args[i], L"-fpsorbit") == 0 && i + 1 < argCount)
+		{
+			// seconds, digits only, 1 to 600: a run's own switch, read as hostile input like every other (frame_rate.h)
+			long asked = 0;
+
+			if (!host::FrameRate_ParseSeconds(args[i + 1], &asked))
+			{
+				badCommandLine = "-fpsorbit takes seconds, 1 to 600 (digits only)";
+			}
+			else
+			{
+				fpsOrbitSeconds = asked;
+				frameRateSaid = true;   // the measure's own lines come with the renderer's
+			}
+
+			i++;
 		}
 		else if (wcscmp(args[i], L"-mixed") == 0)
 		{
@@ -19556,7 +19860,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		else
 		{
-			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, -keys <script>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
+			badCommandLine = "the command line takes one level file, -picture <frames>, -shown, -viewmode <mode>, -screen <name>, -r<width>x<height>, -w, -select <name>, -keys <script>, -fps, -nocap, -fpsorbit <seconds>, <level> -at <x> <y> <z> <turn> <look> [<screen>] and -shot <png>";
 		}
 	}
 	if (!badCommandLine && !openAt.place.screen.empty() && !host::OpenAt_Screen(openAt, screenGiven, &startScreen, &openAtWhy))
@@ -19567,6 +19871,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	if (!badCommandLine && keyScriptGiven && !pictureAfter)
 	{
 		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";
+	}
+	if (!badCommandLine && fpsOrbitSeconds > 0 && !keyScriptGiven)
+	{
+		badCommandLine = "-fpsorbit goes round the last orbit of a -keys script: it needs -keys";
 	}
 	if (!badCommandLine && videoEveryMs && !(keyScriptGiven && pictureAfter))
 	{
@@ -20362,6 +20670,12 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		HierarchySaveIfAsked();
 
+		// -fpsorbit: once the script has ended, the camera is put round its last orbit by the wall clock (FpsOrbit_Frame), over what the keys did this frame
+		if (fpsOrbitSeconds > 0 && keyScriptDoneAt != 0)
+		{
+			FpsOrbit_Frame(&camera, fpsOrbitSeconds, frameCapOff);
+		}
+
 		if (chooserActive)
 		{
 			// the preview: the camera is where FUN_004dd6f0 puts it, 2 x the shape's maxx behind the origin, level
@@ -20390,12 +20704,20 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			static DWORD lastFrameTick = 0;
 			DWORD const sinceLast = GetTickCount() - lastFrameTick;
 
-			if (lastFrameTick != 0 && sinceLast < 40)
+			long const capWait = lastFrameTick != 0 ? host::FrameRate_CapWaitMs(sinceLast, frameCapOff) : 0;   // -nocap: no wait, for a frame-rate measure
+
+			if (capWait > 0)
 			{
-				Sleep(40 - sinceLast);
+				Sleep((DWORD)capWait);
 			}
 
 			lastFrameTick = GetTickCount();
+		}
+
+		// -fps: the renderer once, then the frames drawn every second (FrameRate_Count)
+		if (frameRateSaid)
+		{
+			FrameRate_Count(frameCapOff);
 		}
 
 		// the view distance, kept for the next start whenever it changed (H-7; inteng writes it at the end, FUN_004732a0: kept at once here, as the speed is). When the settings file can't
@@ -21358,7 +21680,11 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// an orbit takes the frames it needs, less than the most the run was made long enough for: the run ends two frames after the script
 			long const runEnd = keyScriptDoneAt + 2 > keyPictureAsked ? keyScriptDoneAt + 2 : keyPictureAsked;
 
-			if (keyScriptDoneAt && pictureAfter > runEnd)
+			if (keyScriptDoneAt && fpsOrbitSeconds > 0 && !fpsOrbitOver)
+			{
+				pictureAfter = frames + 3;   // -fpsorbit: the run goes on while the measure goes round (FpsOrbit_Frame), and ends after it
+			}
+			else if (keyScriptDoneAt && pictureAfter > runEnd)
 			{
 				pictureAfter = runEnd;
 			}
