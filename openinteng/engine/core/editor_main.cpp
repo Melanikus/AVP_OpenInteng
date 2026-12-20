@@ -354,6 +354,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "editor_keys.h"   // the editor's own key and message names
 #include "editor_window.h"   // its window, messages, keyboard and mouse, on every system
 #include "editor_command_line.h"   // the command line as wide text, on every system
+#include "sound_device.h"   // SoundDevice_SetStatusSayer: the editor says "no sound device" once, on its status line, where it first opens sound (Linux; nothing on Windows)
 
 char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
 void AvPxPictures_SetSecondFolder(std::string const &folder);   // avpx planet_picture.h, THE SECOND FOLDER: our pictures' copy beside the editor
@@ -15104,6 +15105,7 @@ int main(int argc, char **argv)
 
 static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux only: editor_command_line.h)
 {
+	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; });   // a copy the status line owns (status_words.h)
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
 	host::TrackEdit_UsePose(host::TrackPlay_PoseAtStartAsFile);   // Stop Track Edit gives the object the pose its track has at the timer start (inteng FUN_004eff90 0x4effba)
 	host::TrackEdit_UseRiders(host::Ride_TrackRead, host::Ride_TrackWrite);   // AvPx's riders: Track Properties' fifth box, written at Stop Track Edit (avpx_ride.h)

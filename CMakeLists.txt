@@ -318,6 +318,16 @@ target_compile_definitions(oom_guard_linux_test PRIVATE OI_CRASH_TEST)
 target_link_libraries(oom_guard_linux_test PRIVATE pthread)
 target_link_options(oom_guard_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
+# sound_device_linux_test (added 2026-12-20): the editor's part of "no sound device" (stand-ins/sound_device.cpp, platform/shared/sound_device.h) with the game's own choice of sound system
+# (avpx/platform/linux/platform_sound_posix.cpp). It runs a child of itself for each case, with the environment the case is about, and reads what the child wrote on the terminal. It opens no sound device for playing.
+add_executable(sound_device_linux_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/sound_device_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/sound_device.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/platform_sound_posix.cpp)
+oi_apply_settings(sound_device_linux_test)
+target_link_libraries(sound_device_linux_test PRIVATE dl)
+target_link_options(sound_device_linux_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME sound_device_linux_test COMMAND sound_device_linux_test)
 # video_import_linux_test (added 2026-12-20): Video mode's import on Linux (stand-ins/video_import_linux.cpp) through the PNG-film stand-in decoder, so the whole path is proved with no third-party
 # library: the file read, the ending, the probe, the clip, the still, and the hostile films. It makes its files in a folder of its own (mkdtemp) and opens no window.
 add_executable(video_import_linux_test
