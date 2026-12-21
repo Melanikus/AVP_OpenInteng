@@ -216,7 +216,8 @@ int main(int argc, char **argv)
 
 	std::string const versionNow = good->VersionWords();
 
-	Check(versionNow == "stub library, closed 0", "its version words", versionNow);
+	// the library the keep-alive block above loaded and closed one film of is STILL IN MEMORY (a loaded library is never unloaded in a run: FFmpeg's tree is not made to be), so its count carries over: 1 here
+	Check(versionNow == "stub library, closed 1", "its version words, and the library was still loaded after its last handle went (the count of closed films carries over)", versionNow);
 
 	{
 		std::vector<uint8_t> const file = Bytes("FAKE film");
@@ -258,7 +259,7 @@ int main(int argc, char **argv)
 
 	std::string const closedWords = good ? good->VersionWords() : std::string("-");
 
-	Check(closedWords == "stub library, closed 1", "the film was closed, once", closedWords);
+	Check(closedWords == "stub library, closed 2", "the film was closed, once more", closedWords);
 
 	if (!good)
 	{
@@ -303,6 +304,17 @@ int main(int argc, char **argv)
 		limits.keepGoing = [&asked]() { return ++asked < 4; };
 		file = Bytes("FAKS");
 		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Stopped && asked == 4, "keepGoing is asked 4 times, and its no gives Stopped", std::to_string(asked));
+
+		// a LOOK at a film (needSound false) leaves the sound unwalked: it says there is a sound and counts none, and that is allowed; asked for the sound, a count of none is not
+		limits = VideoDecodeLimits();
+		limits.needSound = false;
+		file = Bytes("FAKE");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && film->Info().hasSound && film->Info().soundSamples == 0, "a look at a film (no sound wanted): a sound that is counted as none is taken", words);
+		film.reset();
+
+		limits = VideoDecodeLimits();
+		file = Bytes("FAKZ");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::BadPicture && !film, "with the sound wanted, a sound counted as none is refused", words);
 
 		limits = VideoDecodeLimits();
 		file = Bytes("FAKW");

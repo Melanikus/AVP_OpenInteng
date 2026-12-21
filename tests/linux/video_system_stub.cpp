@@ -5,7 +5,7 @@
 //   STUB_ABI2       the table says ABI 2;            STUB_SHORT      the table says it is 16 bytes;     STUB_NULL_CALL   the table has no frame call;
 //   STUB_NULL_TABLE the export gives no table;       STUB_CHECK_FAILS the version check says no (with a sentence full of control characters and too long);
 //   STUB_NO_ENTRY   no oi_video_system_table at all (the file is a library, not ours).
-// The good one reads a few more first bytes: "FAKX" is refused as too long, "FAKR" as not readable (CANT_READ), "FAKB" opens with a picture bigger than the limits, "FAKS" asks keepGoing and gives Stopped when it says no, "FAKW" opens and
+// The good one reads a few more first bytes: "FAKX" is refused as too long, "FAKR" as not readable (CANT_READ), "FAKB" opens with a picture bigger than the limits, "FAKZ" says it has a sound and counts none, "FAKS" asks keepGoing and gives Stopped when it says no, "FAKW" opens and
 // then every picture is refused with a very long sentence of control characters, "FAKE" is the normal film; anything else is refused as not a video. The film's length is 100 + the ending's length, so
 // a test can see the ending crossed. versionWords says how many films were closed ("stub library, closed N"), so a test can see the close.
 #include "oi_video_system.h"
@@ -23,6 +23,8 @@ namespace
 	struct StubFilm
 	{
 		bool refusesEveryPicture = false;
+		bool look = false;         // opened with needSound false: the sound is not walked, so it says there is one and counts none
+		bool soundCountsZero = false;   // "FAKZ": says there is a sound and counts none, whatever was asked
 		uint32_t width = 8;
 		uint32_t height = 8;
 		uint32_t endingLength = 0;
@@ -99,6 +101,8 @@ namespace
 		}
 
 		made->refusesEveryPicture = bytes[3] == 'W';
+		made->look = limits->needSound == 0;
+		made->soundCountsZero = bytes[3] == 'Z';
 		*film = reinterpret_cast<OiVideoSystemFilm *>(made);
 		*result = OI_VIDEO_SYSTEM_DONE;
 		return 1;
@@ -119,7 +123,7 @@ namespace
 		info->hasSound = 1;
 		info->soundRate = 22050;
 		info->soundChannels = 1;
-		info->soundSamples = 1000;
+		info->soundSamples = own->look || own->soundCountsZero ? 0 : 1000;
 		return 1;
 	}
 
