@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 #include <string>
+#include <vector>
 
 #include "panel_paint.h"
 #include "screen_names.h"
@@ -208,6 +209,104 @@ int main()
 		Check(gotLevel == wanted && gotLevel.size() < size, "a 50-letter level name: the clause between goes (\"the one before\"), the first (the module) and the newest \"Saved a copy: " + level + "\" stay (" + std::to_string(gotLevel.size()) + " letters)");
 		Check(host::PanelPaint_AnswerText("Saved a copy: C:\\Users\\bob\\tour-runs\\Stranded-edited.rif", size) == "Saved a copy: Stranded-edited.rif", "a short line is the cut words, as they were");
 		Check(host::PanelPaint_AnswerText(std::string("a") + '\0' + "b", size) == "a" && host::PanelPaint_AnswerText("tab\there", size) == "tab?here", "the safe text's rules stay: the first 0 ends the words, a letter outside the font is a '?'");
+	}
+
+	printf("WHAT THE STATUS LINE COULD NOT KEEP GOES TO THE LOG, WHOLE AND SAFE (Answer: PanelPaint_AnswerText's wholeForLog)\n");
+	{
+		size_t const size = 240;
+
+		// Genshd1, Module Linking's Exit + New Adjacencies: three clauses, 296 letters once the path is cut; the buffer keeps the first and the newest, and the one between (the
+		// summary of the 22 windows just answered) goes to the log with the rest, whole
+		std::string const made = "Adjacent module data for the new modules: 0 modules made (0 entries), 174 had no module data, 9 found no adjacent module";
+		std::string const entry = "Entry points calculated: 768 worked out, 6 changed, 17 pairs of modules do not touch (0 taken out), 5 failed to place in the adjacent module";
+		std::string const saved = "Saved a copy: Genshd1-edited.rif";
+		std::string whole = "(not set)";
+		std::string const shown = host::PanelPaint_AnswerText(made + "; " + entry + "; Saved a copy: C:\\Users\\bob\\Documents\\AVP_OpenInteng\\edited\\Genshd1-edited.rif", size, &whole);
+
+		Check(shown == made + "; " + saved, "Genshd1's Exit + New: the status line keeps the first clause and the newest (\"" + shown + "\")");
+		Check(whole == made + "; " + entry + "; " + saved, "the log gets the whole words, the clause between too, with the path cut to its name as on the status line (\"" + whole + "\")");
+		Check(host::PanelPaint_AnswerText(made + "; " + entry + "; " + saved, size, nullptr) == shown, "with no place for the log words, the status line's words are the same");
+
+		// words that fit: nothing extra
+		std::string const a(100, 'a'), b(100, 'b'), c(100, 'c');
+
+		whole = "(not set)";
+		Check(host::PanelPaint_AnswerText(a + "; " + b, size, &whole) == a + "; " + b && whole.empty(), "two clauses that fit: the status line has them all, and nothing goes to the log");
+		whole = "(not set)";
+		Check(host::PanelPaint_AnswerText("Saved a copy: C:\\Users\\bob\\tour-runs\\Stranded-edited.rif", size, &whole) == "Saved a copy: Stranded-edited.rif" && whole.empty(), "a short line with a path: the path cut to its name is not a loss, nothing goes to the log");
+		whole = "(not set)";
+		Check(host::PanelPaint_AnswerText("", size, &whole).empty() && whole.empty(), "no words: nothing to the log");
+
+		// one clause longer than the buffer: its end was cut, so the log has it whole
+		whole.clear();
+		Check(host::PanelPaint_AnswerText(std::string(300, 'x'), size, &whole) == std::string(239, 'x') && whole == std::string(300, 'x'), "one clause of 300: the status line cuts its end at 239, the log has all 300");
+
+		// HOSTILE: a level's name can hold any byte; in the log every letter outside 32..126 is a '?', so a line break can't start a line of its own and nothing moves the log's text
+		std::string const odd = std::string("line\r\nbreak \x07 bell \x7f del ") + (char)0xff + " high";
+
+		whole.clear();
+		host::PanelPaint_AnswerText(std::string(200, 'a') + "; " + odd + "; " + std::string(100, 'c'), size, &whole);
+		Check(whole == std::string(200, 'a') + "; line??break ? bell ? del ? high; " + std::string(100, 'c'), "a line break, a control byte, 127 and 255 in the words: each a '?' in the log (\"" + (whole.size() > 200 ? whole.substr(200, 40) : whole) + "\")");
+		Check(whole.find('\n') == std::string::npos && whole.find('\r') == std::string::npos, "the log words hold no line break: they are one line of the log");
+
+		// a zero byte ends the status line's words (the safe text's rule), so what came after it is lost on the screen: the log has it, the zero a '?'
+		whole.clear();
+		Check(host::PanelPaint_AnswerText(std::string("before") + '\0' + "after", size, &whole) == "before" && whole == "before?after", "a zero byte: the status line ends there, the log has the rest with a '?' for the zero");
+
+		// THE CAP: at most kPaintMostLogLetters letters, and when it cuts, the words say so
+		std::string const note = " ... (the words were cut at " + std::to_string(host::kPaintMostLogLetters) + " letters)";
+
+		whole.clear();
+		host::PanelPaint_AnswerText(std::string(5000, 'x'), size, &whole);
+		Check(whole == std::string(host::kPaintMostLogLetters, 'x') + note, "words of 5000 letters: the log has the first " + std::to_string(host::kPaintMostLogLetters) + " and says they were cut (" + std::to_string(whole.size()) + " letters)");
+		whole.clear();
+		host::PanelPaint_AnswerText(std::string(host::kPaintMostLogLetters, 'x'), size, &whole);
+		Check(whole == std::string(host::kPaintMostLogLetters, 'x'), "words of exactly the cap: all of them, with no note");
+	}
+
+	printf("THE SAME LONG ANSWER TWICE IN A ROW GOES TO THE LOG ONCE (Answer: PanelPaint_AnswerLogWanted)\n");
+	{
+		// A GUARD, written 2026-12-21 for the AvP port: no caller gives the same long answer every frame today, but one that did would write a log line a frame. These rows play
+		// answers in order, as Answer() does (the words cut for the status line, then the question whether the whole words go to the log), and count the lines the log would get.
+		size_t const size = 240;
+		std::string const longA = std::string(200, 'a') + "; " + std::string(100, 'b');
+		std::string const longB = std::string(200, 'c') + "; " + std::string(100, 'd');
+		std::string const shortOne = "Saved a copy: Genshd1-edited.rif";
+
+		auto linesLogged = [size](std::vector<std::string> const &answers) {
+			std::string last;
+			int lines = 0;
+
+			for (std::string const &words : answers)
+			{
+				std::string whole;
+
+				host::PanelPaint_AnswerText(words, size, &whole);
+				if (host::PanelPaint_AnswerLogWanted(whole, &last))
+				{
+					++lines;
+				}
+			}
+			return lines;
+		};
+
+		int const twice = linesLogged({longA, longA});
+		int const aba = linesLogged({longA, longB, longA});
+		int const aShortA = linesLogged({longA, shortOne, longA});
+		int const many = linesLogged(std::vector<std::string>(100, longA));
+		int const shortOnly = linesLogged({shortOne, shortOne, ""});
+
+		Check(twice == 1, "the same long answer twice: one line in the log (" + std::to_string(twice) + ")");
+		Check(aba == 3, "A, B, A: three lines, A goes again after B (" + std::to_string(aba) + ")");
+		Check(aShortA == 2, "A, a short answer, A: two lines, the short one in between lets A go again (" + std::to_string(aShortA) + ")");
+		Check(many == 1, "the same long answer 100 times, as a caller every frame would: one line (" + std::to_string(many) + ")");
+		Check(shortOnly == 0, "short answers and no words: never a line (" + std::to_string(shortOnly) + ")");
+
+		// the kept words are the last answer's, logged or not
+		std::string last = "(not set)";
+
+		host::PanelPaint_AnswerLogWanted("", &last);
+		Check(last.empty(), "after a short answer the kept words are empty, so the next long one goes");
 	}
 
 	printf("THE STATUS LINE\n");
