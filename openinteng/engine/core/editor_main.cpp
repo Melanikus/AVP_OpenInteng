@@ -13627,7 +13627,9 @@ host::PaintBox GrayBehind(int32_t x, int32_t y, int32_t width, int32_t height)
 // What a prompt's status line says, in the buffer the status line reads from
 void Answer(const std::string &words)
 {
-	_snprintf_s(answerWords, sizeof(answerWords), _TRUNCATE, "%s", host::PanelPaint_SafeText(words).c_str());
+	// The full paths are cut to their names BEFORE the words are made safe (which clips at 255 letters) and fit the buffer (panel_paint.h PanelPaint_AnswerText). The other way
+	// round, a clip inside a path left "...\tour-runs\", "...\edite" or "...\A" for the cut to read, and the status line said "Saved a copy: tour-runs" (a folder of the user's) where the copy's file belongs
+	_snprintf_s(answerWords, sizeof(answerWords), _TRUNCATE, "%s", host::PanelPaint_AnswerText(words, sizeof(answerWords)).c_str());
 	statusWords = answerWords;
 }
 
