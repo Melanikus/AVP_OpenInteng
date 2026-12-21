@@ -288,6 +288,19 @@ static void TestCutBox()
 		"boxes at the ends of the numbers, whose edges would wrap round in 32 bits, are worked out right: both outside");
 }
 
+static void TestAnswerTextBuffers()
+{
+	puts("The answer's words for a buffer (editor_main.cpp Answer):");
+
+	std::string const long400(400, 'x');
+
+	// PanelPaint_AnswerText holds the buffer to kPaintMostLetters + 1 bytes: the words it fits keep at most kPaintMostLetters letters, so the safe text after it clips nothing
+	Check(PanelPaint_AnswerText(long400, 300) == std::string(kPaintMostLetters, 'x'), "a buffer of 300 bytes holds the words to 255 letters, the safe text's own most");
+	Check(PanelPaint_AnswerText(long400, 256) == std::string(255, 'x') && PanelPaint_AnswerText(long400, 255) == std::string(254, 'x') && PanelPaint_AnswerText(long400, 240) == std::string(239, 'x'),
+		"and a buffer of 256, 255 and 240 bytes holds 255, 254 and 239 letters");
+	Check(PanelPaint_AnswerText(long400, 0).empty() && PanelPaint_AnswerText(long400, 1).empty(), "a buffer of no bytes or of the end mark only holds nothing");
+}
+
 static void TestStatusFit()
 {
 	puts("The status line, too wide for its window: the earlier clauses go, the newest stays whole:");
@@ -344,6 +357,7 @@ int main()
 	TestHostileFonts();
 	TestPlan();
 	TestStatusFit();
+	TestAnswerTextBuffers();
 	TestCutBox();
 
 	printf("%s: %d check(s) failed\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed", checksFailed);
