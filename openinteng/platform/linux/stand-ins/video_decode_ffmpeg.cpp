@@ -468,6 +468,8 @@ namespace host
 						if (packet->duration > 0)
 						{
 							// the sum is held under the bound before it is made: each duration may be up to 2^61 (above), and a few of them would pass the biggest number (signed overflow is undefined)
+							// WHAT THIS STANDS ON: a MOV's durations are 32-bit, so at most 2^32 each, and the packets are held to kMostPackets (4,000,000, checked above before any is used): 4e6 x 2^32 is about 1.7e16, below 2^63,
+							// so for a MOV this check cannot fire, and the sum cannot overflow with or without it. Nobody should raise kMostPackets (or take a container with 64-bit durations) without looking here first.
 							if (packet->duration > kMostTimeUnits - scan->durationSum)
 							{
 								av_packet_unref(packet);
