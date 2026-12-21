@@ -161,6 +161,16 @@ namespace host
 				out->reset();
 			}
 
+			if (sizeof(void *) < 8)   // the library is 64-bit only: a 32-bit editor says so first (turning the switch on would change nothing)
+			{
+				if (why)
+				{
+					*why = VideoSystem_WordsSmallEditor();
+				}
+
+				return VideoImportResult::NotAVideo;
+			}
+
 			if (!VideoSystem_IsOn())
 			{
 				if (why)
