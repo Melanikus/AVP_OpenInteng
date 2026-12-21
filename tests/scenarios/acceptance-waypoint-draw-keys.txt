@@ -1,0 +1,27 @@
+# ACCEPTANCE (red first): 7 ON Waypoint'S SCREEN DRAWS THE SOLID LOOK ITS STATUS WORDS SAY, as on the hub (acceptance-hub-draw-keys.txt). Waypoint starts as the white wire with the draw mode already
+# Polygon (view-state-table.md R-9 / R-11), and the screen-look pass only reacted to a CHANGE of the mode, so 7 there said "the polygons solid" and left the lines. 7 here is the editor's own
+# key (editor_actions.cpp: the draw modes' keys on every 3D screen); inteng's notes list only 8 and 9 for Waypoint (R-10 for Path), none for 7. The editor's on-screen draw-mode buttons (Polygon,
+# Polyline, Filled polyline: tool_buttons.cpp) run the same three commands, so they change the look the same way. This screen's bar has no View menu.
+# RED on main b97ff68c5: 7 on a fresh screen changed 0.000 of the picture (step 9), and 8 after it 0.000 (step 14).
+screen Waypoint
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Waypoint
+wait 400
+picture 1
+key 7
+wait 300
+expect-status Draw mode: polygon, the polygons solid
+picture 2
+expect-pixels-changed-since 1 picture 0 0 1008 700 0.05
+key 8
+wait 300
+expect-status Draw mode: polyline
+picture 3
+expect-pixels-changed-since 2 picture 0 0 1008 700 0.05
+expect-pixels-same-since 1 picture 0 0 1008 700 0.01
+key 7
+wait 300
+picture 4
+expect-pixels-same-since 2 picture 0 0 1008 700 0.01
