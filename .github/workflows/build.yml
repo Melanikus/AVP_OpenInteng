@@ -220,6 +220,12 @@ jobs:
           name: pinned-sources
           path: pinned-sources
 
+      # THE LIST OF COMPILE UNITS IS MADE, NOT TYPED: projects/linux/oi_sources.cmake is what projects/linux/make-sources.js makes from the Windows project and the game's lists. This step runs the tool in its
+      # --check mode (it writes nothing) and fails, in words, when the file is not what the tool makes now: a file added to the Windows project, or a line typed into the list by hand, is then caught here and
+      # not by a Linux build that quietly lacks the file. The runner's own Node.js; the tool uses only its built-in fs, and installs nothing.
+      - name: The Linux editor's source list is what its generator makes
+        run: node projects/linux/make-sources.js --check
+
       - name: Install the packages the build needs, each at its pinned version
         env:
           PACKAGES: >-
