@@ -1,0 +1,84 @@
+// check-vcpkg-no-cache.js: NO COMPILED CODE FROM ANOTHER RUN, HELD. Written 2026-12-21 for AVP_OpenInteng (Tao 1). AVP_OpenInteng's own code: see
+// License.txt, "AVP_OpenInteng's own code".
+//
+// WHY: until 2026-12-21 the editor's workflows restored a cache of vcpkg's kept builds (its binary archives) from main's earlier runs, the release's among them. vcpkg takes
+// such an archive whenever the hash of its INPUTS (port, version, triplet, compiler) matches and never looks inside it, so a library built by an earlier run went into what
+// ships. The libraries are now built from source in every run, with no binary source at all. This keeps it so (Tao 2: a fix nothing enforces comes undone).
+//
+// It refuses, naming the file and the line:
+//   1. an actions/cache step (cache, cache/restore or cache/save) that has anything to do with vcpkg, or any text naming vcpkg-archives;
+//   2. a VCPKG_BINARY_SOURCES setting that is not exactly "clear", and a --binarysource word that is not clear (files, nuget, x-gha, http: any provider brings built code in);
+//   3. a step that builds the libraries (vcpkg.exe ... install, or AvPx's build-and-package.ps1) that does not set VCPKG_BINARY_SOURCES: clear in its own env: with none,
+//      vcpkg uses its default cache folder of the machine it runs on.
+// Lines that are only a comment are not read. It reads the workflows (and the repository's own actions) line by line, as they are written here: a check of our own files, not
+// a YAML reader.
+//
+// Run from the repository's root: node tools/check-vcpkg-no-cache.js. It answers 0 when everything holds, 1 (and why) when not. Its refusals are shown by
+// tools/check-vcpkg-no-cache-test.js.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const root = process.cwd();
+const problems = [];
+
+function filesUnder(folder, pattern) {
+	if (!fs.existsSync(folder)) return [];
+	const found = [];
+	for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+		const full = path.join(folder, entry.name);
+		if (entry.isDirectory()) found.push(...filesUnder(full, pattern));
+		else if (pattern.test(entry.name)) found.push(full);
+	}
+	return found.sort();
+}
+
+const files = [
+	...filesUnder(path.join(root, '.github', 'workflows'), /\.ya?ml$/i),
+	...filesUnder(path.join(root, '.github', 'actions'), /\.ya?ml$/i),
+];
+if (files.length === 0) problems.push('there are no workflows to read in .github/workflows');
+
+for (const file of files) {
+	const where = path.relative(root, file).split(path.sep).join('/');
+	// The lines, with each one's number, and the comment lines left out
+	const lines = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n').map((text, i) => ({ text, n: i + 1 })).filter(l => !/^\s*#/.test(l.text));
+
+	// A step starts at "- " and goes to the next line with the same or less indent (a step's own lines are indented more than its dash)
+	const steps = [];
+	let current = null;
+	for (const line of lines) {
+		const dash = /^(\s*)- /.exec(line.text);
+		if (dash && (current === null || dash[1].length <= current.indent)) {
+			current = { indent: dash[1].length, lines: [line] };
+			steps.push(current);
+		} else if (current && line.text.trim() !== '' && /^\s*/.exec(line.text)[0].length <= current.indent && !dash) {
+			current = null;
+		} else if (current) {
+			current.lines.push(line);
+		}
+	}
+
+	for (const line of lines) {
+		if (/vcpkg-archives/i.test(line.text)) problems.push(`${where}:${line.n} names vcpkg-archives, the folder of kept vcpkg builds`);
+
+		const binary = /VCPKG_BINARY_SOURCES\s*[:=]\s*(.*?)\s*$/.exec(line.text);
+		if (binary && binary[1].replace(/^['"]|['"]$/g, '') !== 'clear') problems.push(`${where}:${line.n} sets VCPKG_BINARY_SOURCES to "${binary[1]}", and it must be exactly clear (no provider: nothing built is taken from anywhere)`);
+
+		const flag = /--binarysource[= ]\s*([^\s`'"]+)/.exec(line.text);
+		if (flag && flag[1] !== 'clear') problems.push(`${where}:${line.n} gives vcpkg --binarysource ${flag[1]}, and it must be clear`);
+	}
+
+	for (const step of steps) {
+		const text = step.lines.map(l => l.text).join('\n');
+		if (/actions\/cache(\/restore|\/save)?@/.test(text) && /vcpkg/i.test(text)) problems.push(`${where}:${step.lines[0].n} uses actions/cache for vcpkg: a kept build of another run would be taken as built here`);
+		const builds = /vcpkg\.exe'?\)?\s+install\b/.test(text) || /build-and-package\.ps1/.test(text) && /^\s*(run:|-\s*run:)/m.test(text);
+		if (builds && !/VCPKG_BINARY_SOURCES\s*:\s*clear\s*$/m.test(text)) problems.push(`${where}:${step.lines[0].n} builds the libraries and doesn't set VCPKG_BINARY_SOURCES: clear in its own env`);
+	}
+}
+
+if (problems.length > 0) {
+	for (const p of problems) console.log('REFUSED: ' + p);
+	process.exit(1);
+}
+console.log(`ok: ${files.length} workflow files read; no kept vcpkg build, no binary source but clear, every step that builds the libraries says clear`);

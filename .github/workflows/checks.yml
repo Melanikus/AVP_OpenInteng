@@ -285,6 +285,12 @@ jobs:
           node tools/check-msvc-pin.js
           node tools/check-msvc-pin-test.js
 
+      # No compiled code from another run (Tao 1, 2026-12-21): no workflow restores vcpkg's kept builds or sets a binary source but clear, and every step that builds the libraries says clear
+      - name: No workflow takes a library built by another run, and every refusal is tested
+        run: |
+          node tools/check-vcpkg-no-cache.js
+          node tools/check-vcpkg-no-cache-test.js
+
   release-tools:
     name: The release's own tools pass their tests
     runs-on: ubuntu-24.04   # pinned, as above

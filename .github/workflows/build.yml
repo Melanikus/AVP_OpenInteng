@@ -110,16 +110,11 @@ jobs:
         shell: pwsh
         run: ./avpx/tools/install-msvc-pin.ps1
 
-      # The key is AvPx's library list and its own ports and triplets. When it changes, the newest older cache is still taken, and vcpkg
-      # uses from it only what its hashes match.
-      - name: Take vcpkg's kept builds and downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ${{ runner.temp }}\vcpkg-archives
-            ${{ runner.temp }}\vcpkg-downloads
-          key: vcpkg-x86-windows-vs2026-${{ hashFiles('avpx/vcpkg.json', 'avpx/vcpkg-configuration.json', 'avpx/vcpkg-overlay-ports/**', 'avpx/vcpkg-overlay-triplets/**') }}
-          restore-keys: vcpkg-x86-windows-vs2026-
+      # NOTHING COMPILED OR EXECUTED IS TAKEN FROM ANOTHER RUN (Tao 1, 2026-12-21). Until today a cache of vcpkg's kept builds (its binary archives) was restored here, from main's own runs,
+      # and vcpkg takes such an archive whenever the hash of its INPUTS (port, version, triplet, compiler) matches: it never looks inside. So a library built by an earlier run
+      # went into what ships. The libraries are built from source in this run, with no binary cache at all (VCPKG_BINARY_SOURCES clear), and the downloads folder is a plain
+      # folder of this run: vcpkg fetches each source archive and each of its own tools again, checking every download's SHA-512. tools/check-vcpkg-no-cache.js fails the pull
+      # request if a workflow brings back a kept vcpkg build, or any binary source but clear.
 
       # The registry commit is the builtin-baseline in AvPx's vcpkg.json, so the library versions never drift, and AvPx's own
       # vcpkg-configuration.json brings its overlay ports and triplets. bootstrap-vcpkg fetches vcpkg.exe from GitHub over HTTPS with
@@ -127,10 +122,10 @@ jobs:
       - name: Build AvPx's libraries with vcpkg, at its manifest's baseline
         shell: pwsh
         env:
-          VCPKG_BINARY_SOURCES: clear;files,${{ runner.temp }}\vcpkg-archives,readwrite
+          VCPKG_BINARY_SOURCES: clear
           VCPKG_DOWNLOADS: ${{ runner.temp }}\vcpkg-downloads
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\vcpkg-archives", $env:VCPKG_DOWNLOADS | Out-Null
+          New-Item -ItemType Directory -Force $env:VCPKG_DOWNLOADS | Out-Null
           $baseline = (Get-Content avpx/vcpkg.json -Raw | ConvertFrom-Json).'builtin-baseline'
           if ("$baseline" -cnotmatch '^[0-9a-f]{40}$') { throw "avpx/vcpkg.json's builtin-baseline isn't a commit's full hash: $baseline" }
           $root = Join-Path $env:RUNNER_TEMP 'vcpkg'
@@ -155,7 +150,7 @@ jobs:
           New-Item -ItemType Directory -Force (Join-Path $stage 'include') | Out-Null
           foreach ($pattern in 'kcat-openal-soft-*.tar.gz', 'fmtlib-fmt-*.tar.gz', 'fmt-backport-*.patch') {
             $found = @(Get-ChildItem -LiteralPath $env:VCPKG_DOWNLOADS -File -Filter $pattern)
-            # At least one, and every one is taken: the cache restored from an older key may hold the version before the pin's too. The Linux build takes the archive by its exact name and checks
+            # At least one, and every one is taken: there is no kept cache any more, so this is the pin's own; every one found is taken. The Linux build takes the archive by its exact name and checks
             # its SHA-512 (avpx/cmake/openal_soft.cmake), so an older one beside it is never used and cannot stop the run.
             if ($found.Count -lt 1) { throw "vcpkg's downloads folder $env:VCPKG_DOWNLOADS holds no file named $pattern, and the Linux builds need one" }
             Copy-Item -LiteralPath $found.FullName -Destination (Join-Path $stage 'downloads')
