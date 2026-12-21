@@ -83,6 +83,20 @@ int main()
 	Check(VideoWords_FileTooBig(300ull * 1024 * 1024, 256ull * 1024 * 1024) == "is 300 MB; at most 256 MB is taken", "300 MB: its own size, as before");
 	Check(VideoWords_FileTooBig(0, 0) == "is more than 0 MB; at most 0 MB is taken" && VideoWords_FileTooBig(~0ull, 1) == "is 17592186044415 MB; at most 0 MB is taken", "the extremes give words and never read past anything");
 
+	// THE EMPTY SCREEN'S WORDS (2026-12-21): Windows says its words as they were, byte for byte; Linux says the same sentence with the endings it reads, the game's own films last, and never one it refuses (.mkv)
+	using host::VideoWords_EmptyScreen;
+
+	std::string const windowsEmpty = VideoWords_EmptyScreen(false, true, "ignored: Windows says its own list");
+	std::string const linuxEmpty = VideoWords_EmptyScreen(true, true, ".smk, .bik, .mp4, .m4v, .mov");
+
+	Check(windowsEmpty == "Drag and drop a video (.mp4, .mkv, .mov, ...) or use Load -> Browse", "Windows: its words, unchanged (said: \"" + windowsEmpty + "\")");
+	Check(linuxEmpty == "Drag and drop a video (.mp4, .m4v, .mov, .smk, .bik) or use Load -> Browse", "Linux: only what it reads, the game's own films last (said: \"" + linuxEmpty + "\")");
+	Check(linuxEmpty.find(".mkv") == std::string::npos && linuxEmpty.find("...") == std::string::npos, "...no .mkv, and no \"...\" that promises more");
+	Check(VideoWords_EmptyScreen(true, true, ".mp4") == "Drag and drop a video (.mp4) or use Load -> Browse", "one ending: one ending");
+	Check(VideoWords_EmptyScreen(true, true, ".smk, .bik") == "Drag and drop a video (.smk, .bik) or use Load -> Browse", "only the game's films: as they come");
+	Check(VideoWords_EmptyScreen(true, false, "video import isn't on Linux yet") == "Video import isn't on Linux yet: this build has no video decoder", "no decoder built: it says so, and names no ending");
+	Check(VideoWords_EmptyScreen(true, true, "").find("Load -> Browse") != std::string::npos, "an empty list still gives words that end in Load -> Browse");
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed ? 1 : 0;
 }

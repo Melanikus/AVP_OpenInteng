@@ -27,6 +27,7 @@ namespace host
 	size_t const kVideoModeControlCount = sizeof(kVideoModeControls) / sizeof(kVideoModeControls[0]);
 
 	// The black screen's words (the owner's, with the types his ruling 11-22 widened)
+	// (On Linux the screen says the endings it reads: VideoWords_EmptyScreen, video_words.h; this is Windows', and the tests' one form of "Load -> Browse".)
 	char const *const kVideoModeEmptyWords = "Drag and drop a video (.mp4, .mkv, .mov, ...) or use Load -> Browse";
 
 	// The cut's step for Start- / Start+ / End- / End+: half a second (the nearest frame)
