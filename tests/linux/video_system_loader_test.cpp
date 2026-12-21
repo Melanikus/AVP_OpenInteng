@@ -1,12 +1,12 @@
 // video_system_loader_test.cpp: THE EDITOR'S SIDE OF THE VIDEO LIBRARY (platform/linux/stand-ins/video_system_loader.h, video_decode_system.cpp, oi_video_system.h), against STAND-IN LIBRARIES made by CMake
 // from tests/linux/video_system_stub.cpp: a good one and one for each way a library can be wrong, real files that dlopen really loads or refuses. No FFmpeg is built or needed. Written 2026-12-21 for
-// AVP_OpenInteng. It is a program of its own and opens no window: CMakeLists.txt builds it with the editor, and "ctest --test-dir <build folder>" runs it (the folder of the stand-in libraries is its one argument).
+// AVP_OpenInteng. It is a program of its own and opens no window: CMakeLists.txt builds it with the editor, and "ctest --test-dir <build folder>" runs it (the folder of the stand-in libraries is given at build time).
 //
 // WHAT IT CHECKS: (1) the load's refusals, each in words: no file, a folder, a link, a file others may write, a file that is no library, a library that needs a system library this computer does not have
 // (named), a library with no entry, none or another ABI number, a short table, a missing call, a failing version check (its words cut to plain characters); (2) a good library: a film opens, its numbers
 // are held to the limits, a picture and a sound come across in the room the editor made, the end of the film is a refusal with no words, a refused picture's long words are cut, keepGoing is asked and a
 // stop gives Stopped, the ending crosses, each result number maps to the editor's, a film keeps the library loaded after its handle is dropped, and every film is closed; (3) the three ffmpeg:: names the
-// dispatcher calls: OFF refuses in words, ON with no library says where it looked, ON with the good library decodes.
+// dispatcher calls: there is NO SWITCH (an MP4 always tries the library), so with no library they say where it looked, with the good library a film decodes, with one that is wrong its words come through.
 #include <dlfcn.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,12 +18,10 @@
 #include <string>
 #include <vector>
 
-#include <windows.h>
-
 #include "ffmpeg_decoder.h"
 #include "video_decode.h"
 #include "video_system_loader.h"
-#include "video_system_switch.h"
+#include "video_system_test_path.h"
 
 using namespace host;
 
@@ -88,15 +86,18 @@ static std::string WriteStandInFile(std::string const &path, char const *text, m
 	return path;
 }
 
-int main(int argc, char **argv)
+int main()
 {
-	if (argc < 2)
+	// THE FOLDER OF THE STAND-IN LIBRARIES is given at BUILD time (CMake: the folder the stand-ins are built into), not on the command line: this program takes no path from outside
+	std::string const stubs = std::string(OI_STUB_FOLDER) + "/";
+	struct stat stubFolder;
+
+	if (stat(OI_STUB_FOLDER, &stubFolder) != 0 || !S_ISDIR(stubFolder.st_mode))
 	{
-		printf("video_system_loader_test needs the folder of the stand-in libraries\n");
+		printf("video_system_loader_test needs the folder of the stand-in libraries (%s): build the stand-ins first\n", OI_STUB_FOLDER);
 		return 2;
 	}
 
-	std::string const stubs = std::string(argv[1]) + "/";
 	char madeFolder[] = "/tmp/oi_video_system_test_XXXXXX";
 
 	if (!mkdtemp(madeFolder))
@@ -110,7 +111,7 @@ int main(int argc, char **argv)
 
 	if (sizeof(void *) < 8)
 	{
-		// THE 32-BIT EDITOR: the video library is 64-bit only, so a load is refused in words before any file is looked at, and so is an MP4 through the three names, switch or no switch
+		// THE 32-BIT EDITOR: the video library is 64-bit only, so a load is refused in words before any file is looked at, and so is an MP4 through the three names
 		printf("the 32-bit editor:\n");
 		Check(!Load(stubs + "stub_good.so", &words) && Has(words, "32-bit editor") && Has(words, "64-bit"), "no library is loaded", words);
 
@@ -118,11 +119,8 @@ int main(int argc, char **argv)
 		VideoDecodeLimits limits;
 		std::unique_ptr<VideoDecoder> film;
 
-		VideoSystem_SetOn(true);
 		VideoSystem_UsePathForTests(stubs + "stub_good.so");
-		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "32-bit editor") && !film, "an MP4 is refused in words, the switch on", words);
-		VideoSystem_SetOn(false);
-		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "32-bit editor"), "and with the switch off it says the 32-bit editor first", words);
+		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "32-bit editor") && !film, "an MP4 is refused in words, whatever library is there", words);
 
 		unlink((work + "x").c_str());
 		rmdir(madeFolder);
@@ -347,21 +345,17 @@ int main(int argc, char **argv)
 		VideoDecodeLimits limits;
 		std::unique_ptr<VideoDecoder> film;
 
-		VideoSystem_SetOn(false);
-		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "switched off") && Has(words, "VideoLibrary"), "OFF: refused in words that name the setting", words);
-
 		VideoSystem_UsePathForTests(work + "nothing.so");
-		VideoSystem_SetOn(true);
-		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "not beside the editor"), "ON with no library: says it is not there", words);
+		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "not beside the editor"), "no library: says it is not there (and there is no switch to look for first)", words);
 
 		VideoSystem_UsePathForTests(stubs + "stub_good.so");
-		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && film->Info().frames == 2, "ON with the good library: a film decodes through the three names");
+		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && film->Info().frames == 2, "the good library: a film decodes through the three names, with nothing turned on");
 		film.reset();
 
 		VideoSystem_UsePathForTests(stubs + "stub_checkfails.so");
 		VideoImportResult const checkResult = ffmpeg::Open(file.data(), file.size(), limits, &film, &words);
 
-		Check(checkResult == VideoImportResult::NotAVideo && Has(words, "FFmpeg 7"), "ON with a library whose FFmpeg check fails: its words reach the status line", words);
+		Check(checkResult == VideoImportResult::NotAVideo && Has(words, "FFmpeg 7"), "a library whose FFmpeg check fails: its words reach the status line", words);
 
 		VideoSystem_UsePathForTests(work + "later.so");
 		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo, "a library that is not there yet");
@@ -381,41 +375,11 @@ int main(int argc, char **argv)
 		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done, "put there later, the next MP4 loads it (a failed load is tried again)");
 		film.reset();
 		VideoSystem_UsePathForTests("");
-		VideoSystem_SetOn(false);
-	}
-
-	printf("the switch's own setting:\n");
-	{
-		std::string why;
-		std::string const ini = work + "AVP_OpenInteng.ini";
-
-		Check(!VideoSystem_ReadSwitch(nullptr, &why) && !VideoSystem_ReadSwitch("", &why) && !VideoSystem_ReadSwitch((work + "no.ini").c_str(), &why) && why.empty(), "no file, or no key: OFF");
-
-		WriteStandInFile(ini, "[Editor]\nVideoLibrary=1\n", 0644);
-		Check(VideoSystem_ReadSwitch(ini.c_str(), &why) && why.empty(), "VideoLibrary=1: ON");
-
-		WriteStandInFile(ini, "[Editor]\nVideoLibrary=0\n", 0644);
-		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why.empty(), "VideoLibrary=0: OFF");
-
-		WriteStandInFile(ini, "[Editor]\nVideoLibrary=yes\n", 0644);
-		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "VideoLibrary=yes: OFF, and the key is named", why);
-
-		why.clear();
-		WriteStandInFile(ini, "[Editor]\nVideoLibrary=2\n", 0644);
-		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "VideoLibrary=2: OFF, named");
-
-		why.clear();
-		WriteStandInFile(ini, "[Editor]\nVideoLibrary=11111111111111111111111\n", 0644);
-		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "a long value is cut and is neither 0 nor 1: OFF");
-
-		why.clear();
-		WriteStandInFile(ini, "[Other]\nVideoLibrary=1\n", 0644);
-		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why), "the key in another section does not count");
 	}
 
 	// the files made for the test go, then its folder
 	{
-		char const *const made[] = { "link.so", "loose.so", "text.so", "later.so", "AVP_OpenInteng.ini" };
+		char const *const made[] = { "link.so", "loose.so", "text.so", "later.so" };
 
 		for (char const *const name : made)
 		{

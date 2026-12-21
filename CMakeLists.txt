@@ -206,8 +206,8 @@ endif()
 
 # THE VIDEO LIBRARY, oi_video_system.so (added 2026-12-21): the Linux editor ships NO FFmpeg. An MP4 (.mp4, .m4v, .mov) is read by this small library of our own code (stand-ins/oi_video_system_library.cpp,
 # and the FFmpeg wrapper stand-ins/video_decode_ffmpeg.cpp behind it), linked against the FFmpeg of the user's own Linux: the four libraries of its signed packages (libavformat, libavcodec,
-# libavutil, libswresample). The editor loads it with dlopen, beside its own file, only when the user has switched it on (the loader: OI_VIDEO_SYSTEM_LOADER below; the seam:
-# stand-ins/oi_video_system.h). OFF unless asked: the editor itself is built with no FFmpeg header or library at all. ON needs the four packages' -dev files (pkg-config finds them), of
+# libavutil, libswresample). The editor loads it with dlopen, beside its own file, the first time an MP4 is opened, with no setting to turn on (the loader: OI_VIDEO_SYSTEM_LOADER below; the seam:
+# stand-ins/oi_video_system.h). The editor itself is built with no FFmpeg header or library at all. ON needs the four packages' -dev files (pkg-config finds them), of
 # FFmpeg 6.1 or later (the oldest it is built and run against: Ubuntu 24.04's 6.1.1; it compiles against 9.1 too). Its one exported name is oi_video_system_table: -fvisibility=hidden, and the
 # version script stand-ins/oi_video_system.map keeps every other name local, so the editor and the library can never take each other's names.
 option(OI_VIDEO_SYSTEM_LIBRARY "build oi_video_system.so, the video library linked against the system's FFmpeg (needs its four -dev packages)" OFF)
@@ -249,18 +249,17 @@ if(OI_VIDEO_SYSTEM_LIBRARY)
 endif()
 
 # THE VIDEO LIBRARY, LOADED (added 2026-12-21): the editor ships NO FFmpeg. With OI_VIDEO_SYSTEM_LOADER the Linux video import reads an MP4 through oi_video_system.so, a library of our own code linked against the
-# FFmpeg of the user's own Linux, which the editor loads with dlopen only when the user has switched it on ([Editor] VideoLibrary=1 in AVP_OpenInteng.ini; OFF otherwise). The seam is
+# FFmpeg of the user's own Linux, which the editor loads with dlopen the first time an MP4 is opened (there is no switch: when it cannot be loaded, Video mode says why). The seam is
 # stand-ins/oi_video_system.h; the loader (video_system_loader.cpp) and the three ffmpeg:: names (video_decode_system.cpp) are built into the editor and need no FFmpeg header or library. Never
 # built together with a second decoder of the same three names.
-# ON for a program (the loader holds no FFmpeg, and an editor without it could never be switched on), and left out of the PNG-film test build, as the game's films decoder is (changed 2026-12-21,
+# ON for a program (the loader holds no FFmpeg, and an editor without it could never read an MP4), and left out of the PNG-film test build, as the game's films decoder is (changed 2026-12-21,
 # when the static wrapper left: the jobs build the editor with its defaults).
-option(OI_VIDEO_SYSTEM_LOADER "the Linux video import reads MP4 through the video library oi_video_system.so, loaded when the user has switched it on" ON)
+option(OI_VIDEO_SYSTEM_LOADER "the Linux video import reads MP4 through the video library oi_video_system.so, loaded the first time an MP4 is opened" ON)
 if(OI_VIDEO_SYSTEM_LOADER AND NOT OI_PNGFILM_STANDIN)
 	if(NOT OI_GAMEFILMS_DECODER)
 		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two)")
 	endif()
 	target_compile_definitions(oi_own PRIVATE OI_VIDEO_SYSTEM_LOADER)
-	target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)   # video_system_switch.h, for the editor's start
 endif()
 
 # video_system_clip_run (only with OI_VIDEO_SYSTEM_LIBRARY): ONE REAL VIDEO FILE through Video mode's import (tests/linux/video_system_clip_run.cpp), with the video library loaded by the editor's own
@@ -588,16 +587,14 @@ add_executable(video_system_loader_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_loader_test.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_system_loader.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_system.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+	)
 oi_apply_settings(video_system_loader_test)
-target_compile_definitions(video_system_loader_test PRIVATE OI_VIDEO_SYSTEM_LOADER)
+target_compile_definitions(video_system_loader_test PRIVATE OI_VIDEO_SYSTEM_LOADER OI_STUB_FOLDER="${OI_STUB_FOLDER}")
 target_include_directories(video_system_loader_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
 target_link_libraries(video_system_loader_test PRIVATE pthread dl)
 target_link_options(video_system_loader_test PRIVATE ${OI_WORD_FLAG})
 add_dependencies(video_system_loader_test stub_good stub_abi2 stub_short stub_nullcall stub_nulltable stub_checkfails stub_noentry stub_missingdep)
-add_test(NAME video_system_loader_test COMMAND video_system_loader_test ${OI_STUB_FOLDER})
+add_test(NAME video_system_loader_test COMMAND video_system_loader_test)
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
 # is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.

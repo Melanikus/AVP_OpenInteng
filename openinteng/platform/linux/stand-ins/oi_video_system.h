@@ -1,7 +1,7 @@
 /* oi_video_system.h: THE SEAM BETWEEN THE EDITOR AND ITS VIDEO LIBRARY (oi_video_system.so). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
  *
  * WHAT IT IS. The editor ships no FFmpeg. A film that is an MP4 (.mp4, .m4v, .mov) is read by a small library of OUR code, oi_video_system.so, which is linked against the FFmpeg the user's own
- * Linux has (its signed packages), and which the editor loads with dlopen only when the user has switched it on. This file is the whole of what the two sides know of each other: plain C
+ * Linux has (its signed packages), and which the editor loads with dlopen the first time an MP4 is opened. This file is the whole of what the two sides know of each other: plain C
  * types, no C++ standard library, no FFmpeg header, so that a library built by another compiler, or years from now, is read the same way. It is the C form of platform/linux/video_decode.h
  * (VideoDecodeLimits, VideoDecodeInfo, VideoDecoder: read that file for what each number means; this one only fixes how it crosses).
  *

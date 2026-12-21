@@ -7,7 +7,7 @@
 //   video_system_clip_run <a video file> --ppm <n>   writes the clip's n-th picture (0 is the first; one past the end gives the last) to the STANDARD OUTPUT as a P6 picture, to be looked at (redirect it);
 //   it writes no file of its own and takes no path but the one it reads.
 // THE LIBRARY. It is loaded by the editor's own loader (stand-ins/video_system_loader.cpp) from the one place the editor looks, beside this program, with every check the editor makes. This TEST
-// TOOL switches it on for itself (VideoSystem_SetOn): the editor takes the switch only from the user's settings file. When the library cannot be used, its words are what the import says.
+// TOOL has no switch to turn on either (the editor has none: the first MP4 loads the library). When the library cannot be used, its words are what the import says.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +18,6 @@
 
 #include "video_decode.h"
 #include "video_import.h"
-#include "video_system_switch.h"
 
 using namespace host;
 
@@ -42,8 +41,6 @@ int main(int argc, char **argv)
 		printf("usage: video_system_clip_run <a video file> [--ppm <picture number>]\n");
 		return 2;
 	}
-
-	VideoSystem_SetOn(true);   // a test tool's own switch (see above)
 
 	std::wstring const path = Wide(argv[1]);
 

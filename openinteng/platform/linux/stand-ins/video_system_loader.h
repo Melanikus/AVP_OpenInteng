@@ -1,8 +1,8 @@
 // video_system_loader.h: THE EDITOR'S SIDE OF THE VIDEO LIBRARY (oi_video_system.h): load it, check it, and make a VideoDecoder (video_decode.h) of one of its films. Written 2026-12-21 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// The editor ships no FFmpeg. An MP4 is read by oi_video_system.so, a small library of our own that is linked against the FFmpeg of the user's own Linux, and that the editor loads only when the user
-// has switched it on (video_decode_system.cpp holds the switch and the words; this file is the loading, and knows nothing of the switch).
+// The editor ships no FFmpeg. An MP4 is read by oi_video_system.so, a small library of our own that is linked against the FFmpeg of the user's own Linux, and that the editor loads the first time an MP4 is
+// opened, with no setting to turn on (video_decode_system.cpp makes the three names the dispatcher calls; this file is the loading and the words).
 //
 // WHAT LOADING CHECKS, in this order, each refusing in words (VideoSystem_Words below has every sentence):
 //   0. the editor is a 64-bit program: the video library is 64-bit only, and a 32-bit editor (OI_32BIT) refuses in words before it looks at any file;

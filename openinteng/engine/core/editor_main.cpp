@@ -287,9 +287,6 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "fmv_files.h"     // FmvFiles_Folder (a test build's -fmvplay)
 #include "track_pages.h"
 #include "editor_options.h"
-#ifdef OI_VIDEO_SYSTEM_LOADER
-#include "video_system_switch.h"
-#endif
 #include "shape_chooser.h"
 #include "shape_pane_gpu.h"        // the live panes' test switch (ShapePaneGpu_RefuseQueries)
 #include "shape_picker_screen.h"   // the placement picker: Create > With shape > Choose (Vasquez 2026-11-23)
@@ -15882,18 +15879,6 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			LogString(std::string("settings: ") + optionWhy + " is not 0 or 1 in the settings file, so its start value is used");
 		}
 	}
-#ifdef OI_VIDEO_SYSTEM_LOADER
-	{	// the video library switch (video_system_switch.h): OFF unless [Editor] VideoLibrary=1
-		std::string switchWhy;
-
-		host::VideoSystem_SetOn(host::VideoSystem_ReadSwitch(settingsFile, &switchWhy));
-
-		if (!switchWhy.empty())
-		{
-			LogString("settings: " + switchWhy + " is not 0 or 1 in the settings file, so the video library stays off");
-		}
-	}
-#endif
 	// The keys are inteng's (A and Z forward and back, 1 / 3 or Left / Right strafe, - / + or Up / Down strafe up and down, 4 6 8 2 turn and pitch, 7 9 roll), nothing else: the owner's word 11-16 ~10:45, "Let's us
 	// remove the wasd layout", and 11-24 "WASD mode is off". A KeyLayout= line in the ini is never read (acceptance-keys-modern-off).
 
