@@ -210,6 +210,59 @@ int main()
 		Check(host::PanelPaint_AnswerText(std::string("a") + '\0' + "b", size) == "a" && host::PanelPaint_AnswerText("tab\there", size) == "tab?here", "the safe text's rules stay: the first 0 ends the words, a letter outside the font is a '?'");
 	}
 
+	printf("WHAT THE STATUS LINE COULD NOT KEEP GOES TO THE LOG, WHOLE AND SAFE (Answer: PanelPaint_AnswerText's wholeForLog)\n");
+	{
+		size_t const size = 240;
+
+		// Genshd1, Module Linking's Exit + New Adjacencies: three clauses, 296 letters once the path is cut; the buffer keeps the first and the newest, and the one between (the
+		// summary of the 22 windows just answered) goes to the log with the rest, whole
+		std::string const made = "Adjacent module data for the new modules: 0 modules made (0 entries), 174 had no module data, 9 found no adjacent module";
+		std::string const entry = "Entry points calculated: 768 worked out, 6 changed, 17 pairs of modules do not touch (0 taken out), 5 failed to place in the adjacent module";
+		std::string const saved = "Saved a copy: Genshd1-edited.rif";
+		std::string whole = "(not set)";
+		std::string const shown = host::PanelPaint_AnswerText(made + "; " + entry + "; Saved a copy: C:\\Users\\bob\\Documents\\AVP_OpenInteng\\edited\\Genshd1-edited.rif", size, &whole);
+
+		Check(shown == made + "; " + saved, "Genshd1's Exit + New: the status line keeps the first clause and the newest (\"" + shown + "\")");
+		Check(whole == made + "; " + entry + "; " + saved, "the log gets the whole words, the clause between too, with the path cut to its name as on the status line (\"" + whole + "\")");
+		Check(host::PanelPaint_AnswerText(made + "; " + entry + "; " + saved, size, nullptr) == shown, "with no place for the log words, the status line's words are the same");
+
+		// words that fit: nothing extra
+		std::string const a(100, 'a'), b(100, 'b'), c(100, 'c');
+
+		whole = "(not set)";
+		Check(host::PanelPaint_AnswerText(a + "; " + b, size, &whole) == a + "; " + b && whole.empty(), "two clauses that fit: the status line has them all, and nothing goes to the log");
+		whole = "(not set)";
+		Check(host::PanelPaint_AnswerText("Saved a copy: C:\\Users\\bob\\tour-runs\\Stranded-edited.rif", size, &whole) == "Saved a copy: Stranded-edited.rif" && whole.empty(), "a short line with a path: the path cut to its name is not a loss, nothing goes to the log");
+		whole = "(not set)";
+		Check(host::PanelPaint_AnswerText("", size, &whole).empty() && whole.empty(), "no words: nothing to the log");
+
+		// one clause longer than the buffer: its end was cut, so the log has it whole
+		whole.clear();
+		Check(host::PanelPaint_AnswerText(std::string(300, 'x'), size, &whole) == std::string(239, 'x') && whole == std::string(300, 'x'), "one clause of 300: the status line cuts its end at 239, the log has all 300");
+
+		// HOSTILE: a level's name can hold any byte; in the log every letter outside 32..126 is a '?', so a line break can't start a line of its own and nothing moves the log's text
+		std::string const odd = std::string("line\r\nbreak \x07 bell \x7f del ") + (char)0xff + " high";
+
+		whole.clear();
+		host::PanelPaint_AnswerText(std::string(200, 'a') + "; " + odd + "; " + std::string(100, 'c'), size, &whole);
+		Check(whole == std::string(200, 'a') + "; line??break ? bell ? del ? high; " + std::string(100, 'c'), "a line break, a control byte, 127 and 255 in the words: each a '?' in the log (\"" + (whole.size() > 200 ? whole.substr(200, 40) : whole) + "\")");
+		Check(whole.find('\n') == std::string::npos && whole.find('\r') == std::string::npos, "the log words hold no line break: they are one line of the log");
+
+		// a zero byte ends the status line's words (the safe text's rule), so what came after it is lost on the screen: the log has it, the zero a '?'
+		whole.clear();
+		Check(host::PanelPaint_AnswerText(std::string("before") + '\0' + "after", size, &whole) == "before" && whole == "before?after", "a zero byte: the status line ends there, the log has the rest with a '?' for the zero");
+
+		// THE CAP: at most kPaintMostLogLetters letters, and when it cuts, the words say so
+		std::string const note = " ... (the words were cut at " + std::to_string(host::kPaintMostLogLetters) + " letters)";
+
+		whole.clear();
+		host::PanelPaint_AnswerText(std::string(5000, 'x'), size, &whole);
+		Check(whole == std::string(host::kPaintMostLogLetters, 'x') + note, "words of 5000 letters: the log has the first " + std::to_string(host::kPaintMostLogLetters) + " and says they were cut (" + std::to_string(whole.size()) + " letters)");
+		whole.clear();
+		host::PanelPaint_AnswerText(std::string(host::kPaintMostLogLetters, 'x'), size, &whole);
+		Check(whole == std::string(host::kPaintMostLogLetters, 'x'), "words of exactly the cap: all of them, with no note");
+	}
+
 	printf("THE STATUS LINE\n");
 	{
 		StatusWords status;

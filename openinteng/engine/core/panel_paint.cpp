@@ -24,6 +24,45 @@ namespace host
 		return PanelPaint_SafeText(ScreenNames_CutFit(words, size < kPaintMostLetters + 1 ? size : kPaintMostLetters + 1));
 	}
 
+	std::string PanelPaint_AnswerText(const std::string &words, size_t size, std::string *wholeForLog)
+	{
+		std::string const shown = PanelPaint_AnswerText(words, size);
+
+		if (!wholeForLog)
+		{
+			return shown;
+		}
+
+		wholeForLog->clear();
+
+		// The whole words as the status line would show them if it had the room: the paths cut to their names, and each letter by the safe text's own rule (32 to 126 as they
+		// are, any other a '?'), but going on past a zero byte, so nothing after one is lost either, and with no cap but the log's own
+		std::string const cut = ScreenNames_Cut(words);
+		std::string whole;
+
+		whole.reserve(cut.size() < kPaintMostLogLetters ? cut.size() : kPaintMostLogLetters);
+
+		for (size_t i = 0; i < cut.size() && i < kPaintMostLogLetters; i++)
+		{
+			unsigned char const letter = (unsigned char)cut[i];
+
+			whole += (letter >= 32 && letter <= 126) ? (char)letter : '?';
+		}
+
+		if (cut.size() > kPaintMostLogLetters)
+		{
+			whole += " ... (the words were cut at " + std::to_string(kPaintMostLogLetters) + " letters)";
+		}
+
+		// the status line has them all: nothing extra for the log
+		if (whole != shown)
+		{
+			*wholeForLog = whole;
+		}
+
+		return shown;
+	}
+
 	std::string PanelPaint_StatusFit(const std::string &text, int64_t room, PaintLetterWidth widthOf)
 	{
 		// the clauses go to the byte cap first (the safe text clips at kPaintMostLetters letters, and a clip would take the newest clause), then the words are made safe

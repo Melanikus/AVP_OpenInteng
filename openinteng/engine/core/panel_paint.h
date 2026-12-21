@@ -99,6 +99,17 @@ namespace host
 	// that lands in a path is read as a folder or half a name ("Saved a copy: A").
 	std::string PanelPaint_AnswerText(const std::string &words, size_t size);
 
+	// The most letters of a status line's whole words that go to the editor's log. The words are the editor's own with names from a level in them (a level's name is at most 63
+	// letters), so a real line is far shorter; longer words are cut here, and the log line says so.
+	size_t const kPaintMostLogLetters = 2000;
+
+	// The same words for the status line as above; and, when they are NOT the whole words (a clause between the first and the newest went, or the end was cut, to fit the buffer),
+	// the whole words for the editor's log in *wholeForLog, so what the screen could not keep is not lost ("Entry points calculated: ..." between "Adjacent module data ..." and
+	// "Saved a copy: ..."). They are made safe the way the status line's are, since they can hold a level's names (hostile text): every full path cut to its name, and every
+	// letter outside 32..126 a '?' (a zero byte, a line break or a control byte too, so the words stay ONE line of the log). At most kPaintMostLogLetters letters, and when that
+	// cuts them they end with " ... (the words were cut at <n> letters)". Empty when the words were kept whole: nothing extra goes to the log. wholeForLog may be null.
+	std::string PanelPaint_AnswerText(const std::string &words, size_t size, std::string *wholeForLog);
+
 	// text, made safe and cut to fit inside box, at its top left inside the margin, for a font whose letters are widthOf wide and whose
 	// lines are lineHeight tall. Gives back false, with nothing in *out, when the box has no room for one line, there's no font measure,
 	// or nothing of the text is left to show.
