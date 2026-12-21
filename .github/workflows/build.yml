@@ -395,6 +395,14 @@ jobs:
           bash tools/ffmpeg-grain-check.sh "$RUNNER_TEMP/grain_probe" build-asan/video_system_clip_run "$made/out"
           gcc-13 -std=c11 -O1 -Wall -Wextra -Werror tests/ffmpeg-hostile/whitelist_probe.c -o "$RUNNER_TEMP/whitelist_probe" $(pkg-config --cflags --libs libavformat libavcodec libavutil)
           bash tools/ffmpeg-whitelist-check.sh "$RUNNER_TEMP/whitelist_probe" "$made/out"
+          # A SOUND THE EDITOR DOES NOT TAKE IS SAID (not left out in silence): through our library and the system's FFmpeg, a film whose sound is MP3, AC-3 or ALAC comes in silent and its info says what the
+          # sound is; the unbroken clip, whose sound is AAC, says nothing of the kind (the positive control: a tool that always said it would pass the first three)
+          for codec in mp3 ac3 alac; do
+            said=$(build-asan/video_system_clip_run "$made/out/swap-audio-$codec.mp4" 2>&1) || { echo "::error::the clip tool failed on swap-audio-$codec.mp4"; printf '%s\n' "$said" | tail -n 5; exit 1; }
+            printf '%s\n' "$said" | grep -qF "sound left out: its sound ($codec) is left out: the Linux editor reads only AAC sound" || { echo "::error::swap-audio-$codec.mp4 was imported with no word about its sound"; printf '%s\n' "$said" | tail -n 8; exit 1; }
+          done
+          said=$(build-asan/video_system_clip_run "$made/source/clip.mp4" 2>&1)
+          ! printf '%s\n' "$said" | grep -qF "left out" || { echo "::error::the unbroken clip, whose sound is AAC, was said to have its sound left out"; exit 1; }
 
       - name: Keep the hostile-file reports
         if: ${{ !cancelled() }}

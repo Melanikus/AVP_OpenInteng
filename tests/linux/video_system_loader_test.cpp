@@ -182,7 +182,7 @@ int main()
 	{
 		Check(!Load(stubs + "stub_noentry.so", &words) && Has(words, "not a video library of this editor") && Has(words, "oi_video_system_table"), "a library with no entry", words);
 		Check(!Load(stubs + "stub_nulltable.so", &words) && Has(words, "does not speak"), "an entry that gives no table", words);
-		Check(!Load(stubs + "stub_abi2.so", &words) && Has(words, "number 2") && Has(words, "needs number 1"), "a table of another ABI number", words);
+		Check(!Load(stubs + "stub_abi2.so", &words) && Has(words, "number 3") && Has(words, "needs number 2"), "a table of another ABI number", words);
 		Check(!Load(stubs + "stub_short.so", &words) && Has(words, "incomplete") && Has(words, "16 bytes"), "a table that says it is 16 bytes", words);
 		Check(!Load(stubs + "stub_nullcall.so", &words) && Has(words, "incomplete"), "a table with a call missing", words);
 		Check(!Load(stubs + "stub_checkfails.so", &words) && Has(words, "FFmpeg 7") && IsPlain(words) && words.size() < 400, "a failing version check: its words come cut to plain characters", words);
@@ -323,6 +323,19 @@ int main()
 		film.reset();
 		file = Bytes("FAKM");
 		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::TooLong && !film && Has(words, "4,000,000"), "a film of 4,000,001 pictures is refused in words that say the number", words);
+
+		// A SOUND THE LIBRARY DOES NOT TAKE: its codec's short name crosses the seam and reaches the info (2026-12-21); a name that does not end inside its room is no name, and a name's
+		// other letters are dropped
+		limits = VideoDecodeLimits();
+		file = Bytes("FAKA");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && !film->Info().hasSound && film->Info().soundCodec == "mp3", "a film with a sound of another kind: no sound, and the library's name for it (mp3)", words);
+		film.reset();
+		file = Bytes("FAKH");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && !film->Info().hasSound && film->Info().soundCodec.empty(), "a name that does not end inside its room is no name: the film imports, with none", words);
+		film.reset();
+		file = Bytes("FAKU");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && film->Info().soundCodec == "p3b", "a name with capitals, control letters, a tag and a high byte keeps only its plain lower-case letters and digits", film ? film->Info().soundCodec : words);
+		film.reset();
 
 		limits = VideoDecodeLimits();
 		file = Bytes("FAKZ");

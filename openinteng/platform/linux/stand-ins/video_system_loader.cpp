@@ -236,6 +236,24 @@ namespace host
 			info.soundSamples = raw.hasSound ? raw.soundSamples : 0;
 			info.declaredLengthMs = raw.declaredLengthMs;
 			info.soundUnread = raw.soundUnread != 0;
+
+			// THE NAME OF A SOUND NOT TAKEN is input too: it is taken only when it ends inside its room, and only its plain letters (a-z, 0-9, . _ -); anything else in it is dropped. A name that does not end
+			// is no name (the film still imports, silent, with no word about its sound)
+			info.soundCodec.clear();
+
+			if (memchr(raw.soundCodec, 0, sizeof(raw.soundCodec)))
+			{
+				for (size_t k = 0; raw.soundCodec[k] != 0; k++)
+				{
+					char const letter = raw.soundCodec[k];
+
+					if ((letter >= 'a' && letter <= 'z') || (letter >= '0' && letter <= '9') || letter == '.' || letter == '_' || letter == '-')
+					{
+						info.soundCodec.push_back(letter);
+					}
+				}
+			}
+
 			info.declaredSoundSamples = raw.declaredSoundSamples;
 			return true;
 		}

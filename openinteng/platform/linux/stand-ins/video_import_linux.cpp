@@ -248,6 +248,7 @@ host::VideoImportResult host::VideoImport_Probe(std::vector<uint8_t> const &byte
 	info->parHeight = film.parHeight;
 	info->length = film.lengthMs > 0 ? film.lengthMs * (kVideoImportTimeUnitsPerSecond / 1000) : -1;
 	info->hasSound = film.hasSound;
+	info->soundLeftOut = film.hasSound || film.soundCodec.empty() ? std::string() : VideoWords_SoundNotTaken(film.soundCodec);   // a sound there that is not taken: Video mode says "silent: ..."
 
 	if (why)
 	{
@@ -435,6 +436,7 @@ host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &
 
 	// a cut or damaged file: imported with what could be read, and said so (Video mode puts these words after the clip's own)
 	read.lostWords = VideoDecode_LostWords(film, read.frameCount);
+	read.soundLeftOut = film.hasSound || film.soundCodec.empty() ? std::string() : VideoWords_SoundNotTaken(film.soundCodec);
 	*clip = std::move(read);
 
 	if (why)

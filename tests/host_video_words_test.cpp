@@ -97,6 +97,13 @@ int main()
 	Check(VideoWords_EmptyScreen(true, false, "video import isn't on Linux yet") == "Video import isn't on Linux yet: this build has no video decoder", "no decoder built: it says so, and names no ending");
 	Check(VideoWords_EmptyScreen(true, true, "").find("Load -> Browse") != std::string::npos, "an empty list still gives words that end in Load -> Browse");
 
+	// A SOUND THE EDITOR DOES NOT TAKE (2026-12-21): the film imports silent and says what its sound is, in the words Video mode puts after "silent: "
+	Check(host::VideoWords_SoundNotTaken("mp3") == "its sound (mp3) is left out: the Linux editor reads only AAC sound", "a sound that is not AAC: its codec is named");
+	Check(host::VideoWords_SoundNotTaken("") == "its sound (of a kind not known) is left out: the Linux editor reads only AAC sound", "a sound whose codec has no name: still said");
+	Check(host::VideoWords_SoundNotTaken("aac") == "its sound (aac) is left out: the FFmpeg on this computer has no AAC decoder", "AAC itself left out: it is the computer's FFmpeg that cannot, and the words say so, not 'only AAC is read'");
+	Check(host::VideoWords_SoundNotTaken("aac").find("reads only AAC") == std::string::npos, "and they do not contradict themselves");
+	Check(host::VideoWords_ForThePerson(host::VideoWords_SoundNotTaken("opus")).find("Import video") == std::string::npos, "and the words hold no inside label");
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed ? 1 : 0;
 }
