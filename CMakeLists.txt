@@ -248,6 +248,22 @@ if(OI_VIDEO_SYSTEM_LIBRARY)
 	target_link_options(oi_video_system PRIVATE ${OI_WORD_FLAG} -Wl,--version-script=${OI_VIDEO_SYSTEM_MAP} -Wl,--no-undefined -Wl,-z,relro,-z,now -Wl,-z,noexecstack)
 endif()
 
+# THE VIDEO LIBRARY, LOADED (added 2026-12-21): the editor ships NO FFmpeg. With OI_VIDEO_SYSTEM_LOADER the Linux video import reads an MP4 through oi_video_system.so, a library of our own code linked against the
+# FFmpeg of the user's own Linux, which the editor loads with dlopen only when the user has switched it on ([Editor] VideoLibrary=1 in AVP_OpenInteng.ini; OFF otherwise). The seam is
+# stand-ins/oi_video_system.h; the loader (video_system_loader.cpp) and the three ffmpeg:: names (video_decode_system.cpp) are built into the editor and need no FFmpeg header or library. OFF unless asked, and never
+# together with OI_FFMPEG_DECODER (the static wrapper): both give the same three names.
+option(OI_VIDEO_SYSTEM_LOADER "the Linux video import reads MP4 through the video library oi_video_system.so, loaded when the user has switched it on" OFF)
+if(OI_VIDEO_SYSTEM_LOADER)
+	if(OI_FFMPEG_DECODER)
+		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER and OI_FFMPEG_DECODER give the same decoder names: build one of them")
+	endif()
+	if(NOT OI_GAMEFILMS_DECODER OR OI_PNGFILM_STANDIN)
+		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two) and not with the PNG-film test build")
+	endif()
+	target_compile_definitions(oi_own PRIVATE OI_VIDEO_SYSTEM_LOADER)
+	target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)   # video_system_switch.h, for the editor's start
+endif()
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
@@ -514,6 +530,45 @@ target_include_directories(video_dispatch_test PRIVATE ${CMAKE_CURRENT_SOURCE_DI
 target_link_libraries(video_dispatch_test PRIVATE smackerdec binkdec pthread)
 target_link_options(video_dispatch_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_dispatch_test COMMAND video_dispatch_test)
+# video_system_loader_test (added 2026-12-21): the editor's side of the video library (stand-ins/video_system_loader.cpp, video_decode_system.cpp, oi_video_system.h) against STAND-IN LIBRARIES made here from
+# tests/linux/video_system_stub.cpp (a good one, and one for each way a library can be wrong; no FFmpeg anywhere). The libraries are built into one folder, which the test is given. It opens no window.
+set(OI_STUB_FOLDER ${CMAKE_BINARY_DIR}/video_system_stubs)
+set(OI_STUB_DEP_FOLDER ${CMAKE_BINARY_DIR}/video_system_stub_dep)
+add_library(vs_nothere SHARED ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_stub_dep.cpp)   # the system library a stand-in needs and the test does not let it find (libvs_nothere.so.99)
+set_target_properties(vs_nothere PROPERTIES VERSION 99.0 SOVERSION 99 LIBRARY_OUTPUT_DIRECTORY ${OI_STUB_DEP_FOLDER})
+target_compile_options(vs_nothere PRIVATE ${OI_WORD_FLAG} -fPIC)
+target_link_options(vs_nothere PRIVATE ${OI_WORD_FLAG})
+foreach(variant good:NONE abi2:STUB_ABI2 short:STUB_SHORT nullcall:STUB_NULL_CALL nulltable:STUB_NULL_TABLE checkfails:STUB_CHECK_FAILS noentry:STUB_NO_ENTRY missingdep:NONE)
+	string(REPLACE ":" ";" parts "${variant}")
+	list(GET parts 0 stubName)
+	list(GET parts 1 stubDefine)
+	add_library(stub_${stubName} SHARED ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_stub.cpp)
+	set_target_properties(stub_${stubName} PROPERTIES PREFIX "" SUFFIX ".so" LIBRARY_OUTPUT_DIRECTORY ${OI_STUB_FOLDER})
+	target_include_directories(stub_${stubName} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+	target_compile_options(stub_${stubName} PRIVATE ${OI_WORD_FLAG} -fPIC -fvisibility=hidden -O2)
+	target_link_options(stub_${stubName} PRIVATE ${OI_WORD_FLAG})
+	if(NOT stubDefine STREQUAL "NONE")
+		target_compile_definitions(stub_${stubName} PRIVATE ${stubDefine})
+	endif()
+endforeach()
+# the one that needs a library the loader cannot find: linked to vs_nothere (so its file lists libvs_nothere.so.99), with no search folder in the file
+target_link_libraries(stub_missingdep PRIVATE vs_nothere)
+target_link_options(stub_missingdep PRIVATE -Wl,--no-as-needed)
+set_target_properties(stub_missingdep PROPERTIES SKIP_BUILD_RPATH TRUE INSTALL_RPATH "" BUILD_WITH_INSTALL_RPATH TRUE)
+add_executable(video_system_loader_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_loader_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_system_loader.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_system.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_system_loader_test)
+target_compile_definitions(video_system_loader_test PRIVATE OI_VIDEO_SYSTEM_LOADER)
+target_include_directories(video_system_loader_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+target_link_libraries(video_system_loader_test PRIVATE pthread dl)
+target_link_options(video_system_loader_test PRIVATE ${OI_WORD_FLAG})
+add_dependencies(video_system_loader_test stub_good stub_abi2 stub_short stub_nullcall stub_nulltable stub_checkfails stub_noentry stub_missingdep)
+add_test(NAME video_system_loader_test COMMAND video_system_loader_test ${OI_STUB_FOLDER})
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
 # is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.

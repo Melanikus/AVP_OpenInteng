@@ -11,7 +11,12 @@
 //   2. the name's ending is the game's films' (.smk, .bik), or the first bytes are theirs: the game's films decoder opens it (it holds the ending against the bytes itself);
 //   3. otherwise FFmpeg opens it, when it is built; when it is not, the game's films decoder refuses it in words.
 // The words of the endings are the lists joined: ".smk, .bik, .mp4, ...".
-#if !defined(OI_PNGFILM_STANDIN) && (defined(OI_GAMEFILMS_DECODER) || defined(OI_FFMPEG_DECODER))
+// The second decoder is the static FFmpeg wrapper (OI_FFMPEG_DECODER) or the loader of the video library (OI_VIDEO_SYSTEM_LOADER): the same three ffmpeg:: names (ffmpeg_decoder.h) either way
+#if defined(OI_FFMPEG_DECODER) || defined(OI_VIDEO_SYSTEM_LOADER)
+#define OI_SECOND_DECODER
+#endif
+
+#if !defined(OI_PNGFILM_STANDIN) && (defined(OI_GAMEFILMS_DECODER) || defined(OI_SECOND_DECODER))
 
 #include "video_decode.h"
 
@@ -21,7 +26,7 @@
 #include "gamefilm.h"
 #endif
 
-#ifdef OI_FFMPEG_DECODER
+#ifdef OI_SECOND_DECODER
 #include "ffmpeg_decoder.h"
 #endif
 
@@ -37,7 +42,7 @@ namespace host
 			words = gamefilm::EndingsWords();
 #endif
 
-#ifdef OI_FFMPEG_DECODER
+#ifdef OI_SECOND_DECODER
 			words += words.empty() ? "" : ", ";
 			words += ffmpeg::EndingsWords();
 #endif
@@ -75,7 +80,7 @@ namespace host
 		}
 #endif
 
-#ifdef OI_FFMPEG_DECODER
+#ifdef OI_SECOND_DECODER
 		if (ffmpeg::TakesEnding(name))
 		{
 			return true;
@@ -90,7 +95,7 @@ namespace host
 #ifdef OI_GAMEFILMS_DECODER
 		bool const gameBytes = bytes && gamefilm::TakesBytes(bytes, size);
 		bool const gameEnding = !limits.ending.empty() && gamefilm::TakesEnding(AsName(limits.ending));
-#ifdef OI_FFMPEG_DECODER
+#ifdef OI_SECOND_DECODER
 		bool const otherEnding = !limits.ending.empty() && ffmpeg::TakesEnding(AsName(limits.ending));
 
 		// 1. a name of the other decoder over a game film's bytes
@@ -116,12 +121,12 @@ namespace host
 			return gamefilm::Open(bytes, size, limits, out, why);
 		}
 
-#ifndef OI_FFMPEG_DECODER
+#ifndef OI_SECOND_DECODER
 		return gamefilm::Open(bytes, size, limits, out, why);
 #endif
 #endif
 
-#ifdef OI_FFMPEG_DECODER
+#ifdef OI_SECOND_DECODER
 		// 3. FFmpeg opens everything else
 		return ffmpeg::Open(bytes, size, limits, out, why);
 #endif
