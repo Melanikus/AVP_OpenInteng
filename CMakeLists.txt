@@ -204,9 +204,62 @@ if(OI_GAMEFILMS_DECODER AND NOT OI_PNGFILM_STANDIN)
 	target_compile_definitions(oi_own PRIVATE OI_GAMEFILMS_DECODER)
 endif()
 
+# FFMPEG'S DECODER (added 2026-12-21): the Linux video import reads an MP4 and its kin (stand-ins/video_decode_ffmpeg.cpp) through FFmpeg's libraries, built ONLY from the pinned source with the smallest
+# configure line (tools/build-ffmpeg.sh: the MOV demuxer, the H.264 and AAC decoders, no protocol, no parser, no filter), as static libraries. OFF unless asked: a build that is not given the two folders
+# below stays as it was, and its import says in words that no decoder for the ending is built. OI_FFMPEG_SOURCE is the unpacked source folder (its public headers), OI_FFMPEG_BUILD the folder configure
+# was run in (avconfig.h and the four libraries libavformat.a, libavcodec.a, libswresample.a, libavutil.a). The wrapper is the one file given the FFmpeg include folders.
+option(OI_FFMPEG_DECODER "the Linux video import reads MP4 through FFmpeg's static libraries" OFF)
+set(OI_FFMPEG_SOURCE "" CACHE PATH "the FFmpeg source folder (for its headers)")
+set(OI_FFMPEG_BUILD "" CACHE PATH "the folder FFmpeg was configured and built in")
+if(OI_FFMPEG_DECODER)
+	if(NOT OI_GAMEFILMS_DECODER OR OI_PNGFILM_STANDIN)
+		message(FATAL_ERROR "OI_FFMPEG_DECODER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two) and not with the PNG-film test build")
+	endif()
+	foreach(piece libavformat/libavformat.a libavcodec/libavcodec.a libswresample/libswresample.a libavutil/libavutil.a)
+		if(NOT EXISTS "${OI_FFMPEG_BUILD}/${piece}")
+			message(FATAL_ERROR "OI_FFMPEG_DECODER: ${OI_FFMPEG_BUILD}/${piece} is not there: build FFmpeg first (tools/build-ffmpeg.sh)")
+		endif()
+	endforeach()
+	if(NOT EXISTS "${OI_FFMPEG_SOURCE}/libavcodec/avcodec.h")
+		message(FATAL_ERROR "OI_FFMPEG_DECODER: OI_FFMPEG_SOURCE has no libavcodec/avcodec.h")
+	endif()
+	target_compile_definitions(oi_own PRIVATE OI_FFMPEG_DECODER)
+	set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_ffmpeg.cpp PROPERTIES INCLUDE_DIRECTORIES "${OI_FFMPEG_SOURCE};${OI_FFMPEG_BUILD}")
+endif()
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
+if(OI_FFMPEG_DECODER)   # the four static libraries, the ones that need the others after them
+	target_link_libraries(open_inteng PRIVATE ${OI_FFMPEG_BUILD}/libavformat/libavformat.a ${OI_FFMPEG_BUILD}/libavcodec/libavcodec.a ${OI_FFMPEG_BUILD}/libswresample/libswresample.a ${OI_FFMPEG_BUILD}/libavutil/libavutil.a)
+endif()
+
+# video_ffmpeg_clip_run (only with OI_FFMPEG_DECODER): ONE REAL VIDEO FILE through Video mode's import (tests/linux/video_ffmpeg_clip_run.cpp), run by hand on the file to look at; it opens no window and is
+# not in ctest (which has no video of its own to give it).
+if(OI_FFMPEG_DECODER)
+	add_executable(video_ffmpeg_clip_run
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_ffmpeg_clip_run.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_drop.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_ffmpeg.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+	oi_apply_settings(video_ffmpeg_clip_run)
+	target_compile_definitions(video_ffmpeg_clip_run PRIVATE OI_GAMEFILMS_DECODER OI_FFMPEG_DECODER)
+	target_include_directories(video_ffmpeg_clip_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+	target_link_libraries(video_ffmpeg_clip_run PRIVATE smackerdec binkdec ${OI_FFMPEG_BUILD}/libavformat/libavformat.a ${OI_FFMPEG_BUILD}/libavcodec/libavcodec.a ${OI_FFMPEG_BUILD}/libswresample/libswresample.a ${OI_FFMPEG_BUILD}/libavutil/libavutil.a pthread m)
+	target_link_options(video_ffmpeg_clip_run PRIVATE ${OI_WORD_FLAG})
+endif()
 target_link_options(open_inteng PRIVATE ${OI_WORD_FLAG} ${OI_HARDENING_LINK})
 set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 
