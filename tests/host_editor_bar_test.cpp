@@ -224,6 +224,11 @@ static void TestPicks()
 	// Write C File with the wrong number of objects selected says why, in the words the other rows use (inteng says nothing; ours does)
 	Check(Is(WriteC_NeedWords(0), "Write C File: select an object first") && Is(WriteC_NeedWords(2), "Write C File: select just one object") && Is(WriteC_NeedWords(40), "Write C File: select just one object") && WriteC_NeedWords(1) == nullptr,
 		"Write C File with none selected says to select an object first, with several to select just one, and with exactly one says nothing (the dialog opens)");
+	// A module picked by a click is taken when no object is selected (write_c_file.h); one that no object of the file matches is said as Set Base Module says it.
+	// The flag counts only with none selected: several selected are still "select just one", exactly one still says nothing
+	Check(Is(WriteC_NeedWords(0, true), "Write C File: the picked module is not found as an object of the file") && Is(WriteC_NeedWords(0, false), "Write C File: select an object first") &&
+		Is(WriteC_NeedWords(2, true), "Write C File: select just one object") && WriteC_NeedWords(1, true) == nullptr,
+		"Write C File with a picked module that is no object of the file says so; with several selected or exactly one the picked module changes nothing");
 	host.prompt = 0;
 	Check(EditorBar_Run(kActionScreenFirst + 12, &host) && host.screen == 12 && Is(host.statusWords, kIntengScreens[12].name),
 		"a Screens item opens that screen");

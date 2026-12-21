@@ -160,10 +160,25 @@ namespace host
 	}
 }
 
-bool WriteC_TheObject(uint8_t id[8])
+bool WriteC_TheObject(uint8_t id[8], char const **why)
 {
-	// DAT_00631234 == 1 (0x445870): exactly one object in the set
-	return host::Selection_SetCount() == 1 && host::Selection_SetMember(0, id);
+	// DAT_00631234 == 1 (0x445870): exactly one object in the set. OURS: with none, the module a click picked (write_c_file.h says why)
+	size_t const selected = host::Selection_SetCount();
+	bool moduleNotFound = false;
+
+	if (selected == 1 ? host::Selection_SetMember(0, id) : selected == 0 && SelectedObjectOrModule(id, nullptr, &moduleNotFound))
+	{
+		return true;
+	}
+
+	if (why)
+	{
+		char const *const needed = WriteC_NeedWords(selected, moduleNotFound);
+
+		*why = needed ? needed : "Write C File: the selected object can't be read";   // one object selected, but not read back from the selection
+	}
+
+	return false;
 }
 
 // After Ok with a name (0x4458eb-0x44595f): the file written, or why not
@@ -179,9 +194,13 @@ void WriteTheC(std::string const &typed)
 		return;
 	}
 
-	if (!WriteC_TheObject(id))
+	char const *noObject = nullptr;
+
+	if (!WriteC_TheObject(id, &noObject))
 	{
-		Answer("Write C File: select one object");   // the selection changed while the question was open
+		// the selection changed while the question was open: the row's own words, in a message box too (the hub draws no status line)
+		Answer(noObject);
+		DialogMessage(noObject);
 		return;
 	}
 

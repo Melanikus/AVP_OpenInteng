@@ -1175,13 +1175,15 @@ static bool OpenAsDialog(int32_t kind)
 		return true;
 	}
 
-	// Write C File (0x445867-0x4458eb, write_c_file.h): only with exactly one object selected, else nothing happens (OURS: the status line says why); FUN_00447bc0's "Write .c file", "Type filename for shape
-	// (without .c extension)", an edit of 200 letters (0x447c61: 300 x 40), nothing in it at the start; Ok with a name writes the file
+	// Write C File (0x445867-0x4458eb, write_c_file.h): only with exactly one object selected, else nothing happens (OURS: a click-picked module is taken when no object
+	// is selected, and with neither a message box says why); FUN_00447bc0's "Write .c file", "Type filename for shape (without .c extension)", an edit of 200 letters
+	// (0x447c61: 300 x 40), nothing in it at the start; Ok with a name writes the file
 	if (kind == kPromptWriteC)
 	{
 		uint8_t id[8];
+		char const *noObject = nullptr;
 
-		if (WriteC_TheObject(id))
+		if (WriteC_TheObject(id, &noObject))
 		{
 			DialogLine("Write .c file", "Type filename for shape (without .c extension)", std::string(), 200, 0x28, [](std::string const &typed)
 			{
@@ -1193,9 +1195,12 @@ static bool OpenAsDialog(int32_t kind)
 				}
 			});
 		}
-		else if (char const *const needed = WriteC_NeedWords(host::Selection_SetCount()))
+		else
 		{
-			Answer(needed);   // inteng does nothing here; ours says why
+			// inteng does nothing here; ours says why. In a message box, as inteng's own hub rows refuse ("Please select an object first"): the hub draws no
+			// status line (status_words.h), so words there alone are never seen. The state line keeps them too
+			Answer(noObject);
+			DialogMessage(noObject);
 		}
 
 		return true;

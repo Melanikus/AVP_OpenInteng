@@ -25,18 +25,27 @@ namespace host
 	bool WriteC_Source(OpenLevelFile *open, uint8_t const id[8], std::string const &name, model::CShapeSource *out, std::string *why);
 }
 
-// The editor's side: the one object of the selection (false when there isn't exactly one: the command does nothing), and the file written for what was typed
-bool WriteC_TheObject(uint8_t id[8]);
+// The editor's side: the object whose shape is written. The one object of the selection; or, with no object selected, the module a click on the hub picked (a module
+// is an object of the file too, found by its name and place, as Set Base Module and Delete Module's Data take it). Taking the picked module is OUR choice (2026-12-21,
+// in the review of these rows): inteng's help text says a left click on the hub selects an object, so a module clicked there is the one object inteng writes; how
+// inteng's click treats a module is not in the notes we hold. False when there is no such object, with *why (when asked for) saying why: WriteC_NeedWords' words.
+bool WriteC_TheObject(uint8_t id[8], char const **why = nullptr);
 
-// The words the status line says when Write C File finds the wrong number of objects selected (inteng says nothing; ours says why, as Set Base Module and Delete Module's Data do): none, or several. Null
-// for exactly one: the dialog opens and there is nothing to say.
-inline char const *WriteC_NeedWords(size_t selected)
+// The words Write C File says when it has no object to write (inteng says nothing; ours says why, as Set Base Module and Delete Module's Data do): nothing selected,
+// a picked module no object of the file matches, or several objects selected. Null for exactly one: the question opens and there is nothing to say. The hub draws no
+// status line (status_words.h), so the editor shows these in a message box as well
+inline char const *WriteC_NeedWords(size_t selected, bool moduleNotFound = false)
 {
 	if (selected == 1)
 	{
 		return nullptr;
 	}
 
-	return selected == 0 ? "Write C File: select an object first" : "Write C File: select just one object";
+	if (selected == 0)
+	{
+		return moduleNotFound ? "Write C File: the picked module is not found as an object of the file" : "Write C File: select an object first";
+	}
+
+	return "Write C File: select just one object";
 }
 void WriteTheC(std::string const &typed);

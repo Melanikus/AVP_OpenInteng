@@ -1,0 +1,37 @@
+# ACCEPTANCE (red first; 2026-12-21, a review of PR 194 asked whether Write C File takes a module picked by a click, as Set Base Module and Delete Module's Data now do):
+# WRITE C FILE WRITES THE MODULE A CLICK PICKED when no object is selected. A click on the hub picks a module ("Picked: module 16 (gARAGDOR)") but the object selection
+# holds objects only, so the row said "select an object first" about a module selected on the screen. A module is an object of the file too, found by its name and place
+# (write_c_file.h; taking it is our choice: inteng's help text says a left click on the hub selects an object, and how inteng's click treats a module is not in the notes
+# we hold). Invasion's gARAGDOR, the module acceptance-hub-module-click-rows.txt picks. With nothing picked the row still refuses, in a message box.
+# NOT TESTED HERE: a picked module that no object of the file matches says "the picked module is not found as an object of the file" (host_editor_bar_test checks the
+# words); it needs a level with two modules of one name and place.
+# RED on c9c852b09: no message box with nothing picked (steps 7-9), and after the click the row refused, "Write C File: select an object first", with no question
+# (steps 16-24).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\garagdor.c" 2>nul & exit 0
+state
+expect-screen Construction
+wait 400
+# ---- nothing picked: the row refuses, in a message box
+item 0xc
+wait 300
+expect-dialog-kind message
+expect-dialog Write C File: select an object first
+click-button Ok
+expect-no-dialog
+# ---- a module picked by a click: the question opens, and Ok writes the module's shape
+click-win 504 364
+wait 300
+expect-status Picked: module
+item 0xc
+wait 300
+expect-dialog Write .c file
+expect-dialog-kind form
+type garagdor
+click-button Ok
+expect-no-dialog
+expect-status-not select an object first
+expect-status Written
+expect-status garagdor.c
+verify verify_c_file.exe {orig} gARAGDOR {exedir}AVP_OpenInteng\edited\garagdor.c garagdor
