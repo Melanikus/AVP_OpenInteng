@@ -226,6 +226,10 @@ namespace host
 
 			if (gone > 0)
 			{
+				// Every entry taken out: the chunk itself goes. That is the one rule for an empty list here (an empty write-back above, and Exit + New / All Adjacencies'
+				// "found no adjacent modules"), and the game reads a module with no ADJMDLEP as having no neighbours from it. Before 2026-12-21 the list was sent as an
+				// empty list that is not a removal, which the writer skips, so a module's LAST entry stayed and the editor said "could not be taken out".
+				edit.remove = edit.entries.empty();
 				edits.push_back(edit);
 				goneOf.push_back(gone);
 			}

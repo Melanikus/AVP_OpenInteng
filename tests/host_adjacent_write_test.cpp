@@ -10,7 +10,9 @@
 //  3. ADD: a module that touches the current one put on the end: the chunk has one entry more, the old ones first in their order, the new one has its flags and point worked out (not 0 and 0);
 //  4. EMPTY: an empty list takes the chunk out; written again nothing is to take out; the other modules are as they were;
 //  5. the written level is saved as a copy, loaded again by the game's loader and read the same; the opened file is byte for byte what it was;
-//  6. hostile: no level, a module that is none, a member that names no object: refused or harmless, never a broken level.
+//  6. hostile: no level, a module that is none, a member that names no object: refused or harmless, never a broken level;
+//  7. TAKE OUT (DeleteAdjacencyEntries, a Yes to "modules don't touch"): one of two entries taken out leaves the other as it was; the LAST one taken out takes the chunk out, the same rule as
+//     an empty list in 4. and in Exit + New / All Adjacencies; the saved copy, read by the game's loader, has no ADJMDLEP for the module.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -139,6 +141,28 @@ static std::vector<int32_t> Members(host::ModuleSnapshot const &one)
 static bool SameEntry(host::ModuleAdjacencyEntry const &a, host::ModuleAdjacencyEntry const &b)
 {
 	return a.objectIndex == b.objectIndex && a.flags == b.flags && a.point[0] == b.point[0] && a.point[1] == b.point[1] && a.point[2] == b.point[2];
+}
+
+// The ADJMDLEP chunk of the module with that object number, in the level as it is now (each write makes a new image, so it is looked up again before each use); null when it has none
+static Chunk *AdjacencyChunkOf(OpenLevelFile *open, int32_t index)
+{
+	List<Object_Chunk *> objects;
+
+	open->Level()->list_objects(&objects);
+
+	for (LIF<Object_Chunk *> each(&objects); !each.done(); each.next())
+	{
+		if ((int32_t)each()->object_data.index_num != index)
+		{
+			continue;
+		}
+
+		Object_Module_Data_Chunk *const data = (Object_Module_Data_Chunk *)each()->lookup_single_child("MODULEDT");
+
+		return data ? data->lookup_single_child("ADJMDLEP") : nullptr;
+	}
+
+	return nullptr;
 }
 
 // Every module but `except` has the adjacency it had
@@ -449,6 +473,63 @@ int main(int argc, char **argv)
 
 			Check(!after.empty() && Find(after, current) != nullptr, "6. taken: the level still reads");
 		}
+	}
+
+	// 7. TAKE OUT: the second of two entries, then the last. Before 2026-12-21 the last one stayed: the list left was empty, and the writer skips an empty list that is not a removal, so
+	// the editor said "could not be taken out" (Genshd1, every "don't touch" answered Yes: proplant's and sky03's only entry, to apcend, stayed). (Added 2026-12-21 for the AvP port.)
+	{
+		std::vector<int32_t> const two(oldList.begin(), oldList.begin() + 2);
+		host::AdjacentWriteCounts counts;
+
+		Check(host::AdjacentWriteBack(&open, current, two, &counts) == host::AdjacentWriteResult::Done, "7. the module is given a list of two");
+
+		std::vector<host::ModuleSnapshot> const before = Snapshots(&open);
+		host::ModuleSnapshot const *const was = Find(before, current);
+
+		Check(was && was->hasAdjacency && Members(*was) == two, "7. its chunk names the two");
+
+		host::EntryDelete const second = { AdjacencyChunkOf(&open, current), current, two[1], 1 };
+		size_t deleted = 0;
+		host::AdjacentWriteResult const first = second.adjacency ? host::DeleteAdjacencyEntries(&open, std::vector<host::EntryDelete>(1, second), &deleted) : host::AdjacentWriteResult::NothingOpen;
+
+		Check(first == host::AdjacentWriteResult::Done && deleted == 1, "7. the second entry is taken out (" + std::to_string(deleted) + " taken out)");
+
+		std::vector<host::ModuleSnapshot> const middle = Snapshots(&open);
+		host::ModuleSnapshot const *const left = Find(middle, current);
+
+		Check(was && left && left->hasAdjacency && Members(*left) == std::vector<int32_t>(1, two[0]) && SameEntry(left->adjacency[0], was->adjacency[0]), "7. the first entry is left as it was");
+		Check(OthersAsTheyWere(before, middle, current), "7. every other module's adjacency is as it was");
+
+		host::EntryDelete const last = { AdjacencyChunkOf(&open, current), current, two[0], 0 };
+
+		deleted = 0;
+
+		host::AdjacentWriteResult const lastResult = last.adjacency ? host::DeleteAdjacencyEntries(&open, std::vector<host::EntryDelete>(1, last), &deleted) : host::AdjacentWriteResult::NothingOpen;
+
+		Check(lastResult == host::AdjacentWriteResult::Done && deleted == 1, "7. the LAST entry is taken out (" + std::to_string(deleted) + " taken out)");
+
+		std::vector<host::ModuleSnapshot> const after = Snapshots(&open);
+		host::ModuleSnapshot const *const now = Find(after, current);
+
+		Check(now && !now->hasAdjacency && AdjacencyChunkOf(&open, current) == nullptr, "7. the module has no ADJMDLEP any more");
+		Check(OthersAsTheyWere(middle, after, current), "7. every other module's adjacency is as it was after the last");
+
+		// the saved copy, read by the game's own loader
+		std::string const copyPath = copyFolder + (copyFolder.empty() || copyFolder.back() == '\\' || copyFolder.back() == '/' ? "" : "\\") + "adjacent-take-out-copy.rif";
+
+		CreateDirectoryA(copyFolder.c_str(), NULL);
+		DeleteFileA(copyPath.c_str());
+		Check(open.SaveAs(copyPath.c_str()) == LevelSaveResult::Saved, "7. the level is saved as a COPY: " + copyPath);
+
+		OpenLevelFile copy;
+
+		Check(copy.Open(copyPath.c_str()) == LevelOpenResult::Opened && copy.Level(), "7. the game's loader takes the copy");
+
+		std::vector<host::ModuleSnapshot> const reread = Snapshots(&copy);
+		host::ModuleSnapshot const *const inCopy = Find(reread, current);
+
+		Check(inCopy && !inCopy->hasAdjacency && OthersAsTheyWere(after, reread, -12345), "7. in the copy the module has no ADJMDLEP, and every module is what the editor held");
+		DeleteFileA(copyPath.c_str());
 	}
 
 	// INFO for the scenarios: modules that touch the current one although they are not on its list, found by trying them
