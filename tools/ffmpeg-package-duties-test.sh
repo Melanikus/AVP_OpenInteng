@@ -81,7 +81,7 @@ broken "another licence text" "is missing or is not the GNU Lesser" 'echo "MIT L
 broken "no notice in licences/README.txt" "has 0 notices" 'grep -v "^ffmpeg: FFmpeg" licences/README.txt > r && mv r licences/README.txt'
 broken "the notice without the source" "where FFmpeg's complete source is" 'sed -i "s/Its complete source: /Its source: /" licences/README.txt'
 broken "the notice without the configure line" "where the configure line is" 'sed -i "s|tools/ffmpeg-configure-switches.txt|the switches|" licences/README.txt'
-broken "the notice without how to put another build in" "how another FFmpeg build is put in" 'sed -i "s/-DOI_FFMPEG_INSTALL=/-D..=/" licences/README.txt'
+broken "the notice without how to put another build in" "how another FFmpeg build is put in" 'sed -i "s/-DOI_FFMPEG_DECODER=ON/-D..=ON/" licences/README.txt'
 broken "the notice without where our patches are" "where our patches are" 'sed -i "s|tools/ffmpeg-patches/|the patches|" licences/README.txt'
 broken "the notice twice" "2 notices" 'grep "^ffmpeg: FFmpeg" licences/README.txt > n && cat n >> licences/README.txt && rm n'
 broken "BUILD.txt without the version line" "no line 'FFmpeg <version>" 'grep -v "^FFmpeg 9.1" BUILD.txt > b && mv b BUILD.txt'
