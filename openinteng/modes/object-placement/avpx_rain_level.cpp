@@ -10,6 +10,7 @@
 
 #include <map>
 
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no room that rains
 #include "avpx_data.h"
 #include "chunk_object.hpp"   // Object_Chunk
 #include "chunk_shape.hpp"    // Shape_Chunk, SHAPE_FLAG_EXTERNALFILE: a module on an imported shape is no room the game makes
@@ -85,7 +86,7 @@ namespace host
 		Shape_Header_Chunk *const shapeHeader = shape ? shape->get_header() : nullptr;
 		bool const ownShape = shapeHeader && !(shapeHeader->flags & SHAPE_FLAG_EXTERNALFILE);
 
-		return (flags & OBJECT_FLAG_MODULE_OBJECT) && !(flags & OBJECT_FLAG_PLACED_OBJECT) && ownShape;
+		return (flags & OBJECT_FLAG_MODULE_OBJECT) && !(flags & OBJECT_FLAG_PLACED_OBJECT) && ownShape && !host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name));   // (the storage cube, avpx_cage.h, is no room that rains)
 	}
 
 	// The number and name a rain record would hold for this object: its own, the name cut at its first zero byte
@@ -143,9 +144,9 @@ namespace host
 			Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
 			int32_t const flags = header ? header->flags : 0;
 
-			if (!(flags & OBJECT_FLAG_MODULE_OBJECT) || (flags & OBJECT_FLAG_PLACED_OBJECT))
+			if (!(flags & OBJECT_FLAG_MODULE_OBJECT) || (flags & OBJECT_FLAG_PLACED_OBJECT) || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
 			{
-				continue;   // no module flag, or a placed object: Every room never counts it as a room
+				continue;   // no module flag, or a placed object: Every room never counts it as a room; nor does it count the storage cube (avpx_cage.h)
 			}
 
 			left += RainRoom(object) && RainModule_Usable(RecordOf(object)) ? 0 : 1;

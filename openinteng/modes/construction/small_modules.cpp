@@ -13,6 +13,7 @@
 #include "chunk_shape.hpp"    // Shape_Chunk (shape_data: max, min)
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no module to look for
 #include "level_file.h"
 
 namespace host
@@ -73,9 +74,9 @@ namespace host
 
 				memcpy(&flags, payload.data(), 4);
 
-				if (flags & PlacedObjectFlag)
+				if ((flags & PlacedObjectFlag) || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
 				{
-					continue;   // inteng tests the objects whose +0x2c word has 0x400 CLEAR
+					continue;   // inteng tests the objects whose +0x2c word has 0x400 CLEAR; the storage cube (avpx_cage.h) is the editor's, never a small module of the map
 				}
 
 				// the extent on each axis: the shape's max less its min (FUN_0042f8a0 on the two points), as whole numbers without wrapping

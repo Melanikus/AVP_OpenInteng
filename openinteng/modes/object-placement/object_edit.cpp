@@ -17,6 +17,7 @@
 #include "mishchnk.hpp"       // File_Chunk::list_objects
 
 #include "field_model.h"      // model::MakeNewStrategy: a new strategy of a kind the old editor offered
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no module of the map (ReadSnapshots)
 #include "level_file.h"
 #include "object_number.h"   // V-27b: a new object's number and lock user
 
@@ -1385,7 +1386,7 @@ namespace host
 				ModuleSnapshot snapshot;
 
 				snapshot.index = object.index;
-				snapshot.module = object.module;
+				snapshot.module = object.module && !host::Cage_IsName(object.name.c_str(), object.name.size());   // the storage cube is the editor's, never a room: Show All, Find Not Done, the AI nets and the links all read this
 				snapshot.hasAdjacency = object.hasAdj && ReadAdjacencyChunk(image, object.adj, &snapshot.adjacency);
 				snapshot.hasLinks = object.hasLinks && ReadLinksChunk(image, object.links, &snapshot.links);
 				snapshot.isMaster = false;

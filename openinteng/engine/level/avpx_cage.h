@@ -41,6 +41,7 @@
 
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 #include <string>
 #include <vector>
@@ -55,6 +56,21 @@ namespace host
 	};
 
 	char const kCageName[] = "AVPXCAGE";
+
+	// THE ONE RULE FOR EVERY LIST, COUNT AND PICK (2026-12-21): the cage is the editor's own storage cube, never a room of the map. Whatever walks a level's modules to list them, count them, pick one
+	// under the pointer or link them leaves the module with this name out. `name` is an object's name as its fixed array holds it (up to `most` letters, ended by a 0 or by the array's end).
+	// What matches the game's module NUMBERS (GameModuleNumbers) does not leave it out: the cube is a module of the game's, and the numbers after it count it.
+	inline bool Cage_IsName(char const *name, size_t most)
+	{
+		size_t length = 0;
+
+		while (name && length < most && name[length] != 0)
+		{
+			length++;
+		}
+
+		return name && length == sizeof(kCageName) - 1 && memcmp(name, kCageName, length) == 0;
+	}
 
 	// The pose of a track object at its track's start, from its OBJTRAK2's body: its place in level (file) units and its turn as the game's 16.16 matrix
 	// (mat11 .. mat33). The editor passes the game's own (TrackData_Parse, then TrackPlay_PoseAtStart); false when it can't be made

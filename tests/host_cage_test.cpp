@@ -375,6 +375,20 @@ int main()
 		Check(host::Cage_Take(plain, Pose, &out, &why) == CageResult::Unchanged && out.size() == 1, "and Take changes nothing");
 	}
 
+	// 1b. THE ONE RULE FOR EVERY LIST, COUNT AND PICK (Cage_IsName): exactly the cube's name, as an object's fixed array holds it
+	{
+		char const exact[16] = { 'A', 'V', 'P', 'X', 'C', 'A', 'G', 'E' };   // a 0 ends it, the rest of the array is 0
+		char const noEnd[8] = { 'A', 'V', 'P', 'X', 'C', 'A', 'G', 'E' };    // the name fills the array: the array's end ends it
+		char const longer[16] = { 'A', 'V', 'P', 'X', 'C', 'A', 'G', 'E', '2' };
+		char const shorter[16] = { 'A', 'V', 'P', 'X', 'C', 'A', 'G' };
+		char const lower[16] = { 'a', 'v', 'p', 'x', 'c', 'a', 'g', 'e' };
+
+		Check(host::Cage_IsName(exact, sizeof(exact)), "AVPXCAGE is the storage cube");
+		Check(host::Cage_IsName(noEnd, sizeof(noEnd)), "...also when the name fills its array (no 0 to read past)");
+		Check(!host::Cage_IsName(longer, sizeof(longer)) && !host::Cage_IsName(shorter, sizeof(shorter)) && !host::Cage_IsName(lower, sizeof(lower)), "a longer, a shorter and a lower-case name are a room's names");
+		Check(!host::Cage_IsName(nullptr, 16) && !host::Cage_IsName(exact, 0) && !host::Cage_IsName(exact, 7), "no name, no room to read, or an array cut short: not the cube");
+	}
+
 	// 2. A LINK: one cage, linking to nothing, its box clear of the level and within the limit, the child in it, its turn kept
 	std::vector<char> const linked = make({}, { screenLink, soundLink }, 1000, {});
 	std::vector<char> caged;

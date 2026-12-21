@@ -10,6 +10,7 @@
 #include "chunk_object.hpp"   // Object_Chunk
 #include "chunk_shape.hpp"    // Shape_Chunk, Shape_Merge_Data_Chunk
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no row of the map's counts
 #include "object_key.h"       // a row's key: the object's ID, or the editor's own key when its ID is 0 or another object's too
 
 namespace host
@@ -109,9 +110,9 @@ namespace host
 				Object_Chunk *const object = objects[at];
 				Shape_Chunk *const shape = object->get_assoc_shape();
 
-				if (!shape)
+				if (!shape || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
 				{
-					continue;
+					continue;   // (no shape: nothing to count; the storage cube, avpx_cage.h: the editor's, never the map's)
 				}
 
 				PolyCountRow row;
