@@ -134,7 +134,8 @@ namespace host
 
 	std::string VideoSystem_WordsMissingFile(std::string const &file)
 	{
-		return "Import video: the video library " OI_VIDEO_SYSTEM_LIBRARY_NAME " needs " + PlainString(file) + ", which this computer does not have: install FFmpeg's libraries from your system's packages (libavformat, libavcodec, libavutil and libswresample)";
+		// SHORT ON PURPOSE: the status line is one line, and at 1280 x 720 it holds about 185 letters, the "Not loaded: " the screen puts first among them; a longer sentence is cut off at its end, where the command is
+		return "Import video: FFmpeg's libraries are missing (" + PlainString(file) + "). Install them (Ubuntu 24.04): sudo apt install libavformat60 libavcodec60 libavutil58 libswresample4 (README.txt)";
 	}
 
 	std::string VideoSystem_WordsNotLoadable(std::string const &text)
