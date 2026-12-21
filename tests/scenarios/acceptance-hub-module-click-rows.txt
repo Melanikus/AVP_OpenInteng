@@ -1,0 +1,21 @@
+# ACCEPTANCE (red first): A MODULE PICKED BY A CLICK IS THE OBJECT SET BASE MODULE AND DELETE MODULE'S DATA WORK ON. A click on the hub picks a module ("Picked: module 16 (gARAGDOR)") but
+# the object selection holds objects only, so both rows said "select ... object first" about a module that was selected on the screen. A module is an object of the file too (found by its name and
+# place, as Light Sourcing's Edge > Soft and Rotate object 90 degrees already take it), and these two rows are for modules: inteng's Set Base Module (0x140) and Delete Module's Data (0x50, the
+# MODULEDT's adjacency arrays) read the object the hub's click selected; whether inteng's click list holds a module as an object is not in the notes we hold, so this is our reading.
+# RED on main b97ff68c5: step 9 "Set Base Module: select one object first", step 13 "Delete Module's Data: select an object first".
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+wait 400
+click-win 504 364
+wait 300
+expect-status Picked: module
+item 0x140
+wait 300
+expect-status-not select one object first
+expect-status is the base module now
+item 0x50
+wait 300
+expect-status-not select an object first
+expect-status Module's data deleted
