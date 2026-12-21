@@ -325,6 +325,11 @@ jobs:
       - name: The FFmpeg scan set is made from what the build compiled, and refuses a build that is not finished
         run: bash tools/ffmpeg-scan-set-test.sh
 
+      # The gate on that scan set (tools/ffmpeg-scan-gate.sh) fails on a finding in the code, a finding in the tarball, a C or C++ file not analysed, a scan that recognised nothing and a scanner error that does not clear:
+      # its test uses a stand-in scanner, one row for each way to fail, and a clean row as the positive control
+      - name: The FFmpeg scan gate fails on every finding and every file not read
+        run: bash tools/ffmpeg-scan-gate-test.sh
+
       # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
       - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
         run: bash tools/check-shipped-library-test.sh
