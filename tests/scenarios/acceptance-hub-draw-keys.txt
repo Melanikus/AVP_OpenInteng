@@ -1,0 +1,51 @@
+# ACCEPTANCE (red first): THE DRAW KEYS ON THE HUB DRAW WHAT THEIR STATUS WORDS SAY. The hub starts as the white wire (view-state-table.md R-1: every shape a white line, FUN_0046daa0) with the
+# draw mode already Polygon, so 7 there chose the mode it was in: the status said "the polygons solid" and the picture stayed the wire (7 drew solid only after 8). inteng's View Mode items run their
+# function on every use, whatever the mode was (ML-M-22 to 24), and ours now does the same on the hub: 7 solid, 8 the wire, 9 the hidden-line look. Key 0 (Mixed) is Module Linking's own key
+# (screen_keys.cpp): on the hub it changes nothing, in Module Linking it says Mixed.
+# RED on main b97ff68c5: 7 on a fresh hub changed 0.000 of the picture (step 9), and 8 after it changed 0.000 too (step 14).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+wait 400
+picture 1
+# ---- 7 on a fresh hub: the status says solid, the picture must be solid
+key 7
+wait 300
+expect-status Draw mode: polygon, the polygons solid
+picture 2
+expect-pixels-changed-since 1 picture 0 0 1008 700 0.05
+# ---- 8: the wire again, as it started
+key 8
+wait 300
+expect-status Draw mode: polyline
+picture 3
+expect-pixels-changed-since 2 picture 0 0 1008 700 0.05
+expect-pixels-same-since 1 picture 0 0 1008 700 0.01
+# ---- 7 after 8: solid again, the same picture as the first 7
+key 7
+wait 300
+picture 4
+expect-pixels-changed-since 3 picture 0 0 1008 700 0.05
+expect-pixels-same-since 2 picture 0 0 1008 700 0.01
+# ---- 9: the hidden-line look, which is not the solid one
+key 9
+wait 300
+expect-status Draw mode: filled polyline
+picture 5
+expect-pixels-changed-since 4 picture 0 0 1008 700 0.02
+# ---- 0 on the hub: nothing (the status and the picture stay)
+remember-field status
+key 0
+wait 300
+expect-field-same status
+picture 6
+expect-pixels-same-since 5 picture 0 0 1008 700 0.005
+# ---- 0 in Module Linking: Mixed
+click-bar Mode > Module Linking
+expect-screen Module Linking
+wait 300
+key 0
+wait 300
+expect-status Mixed:
+picture 7

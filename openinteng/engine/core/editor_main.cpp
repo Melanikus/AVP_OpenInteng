@@ -2350,6 +2350,26 @@ static void ScreenLookPass()
 	ViewToggles_SetStrategyData(group == "Strategy Data" || group == "Sky Map");   // where AvPx lighting works (view_toggles.h, AVPX LIGHTING): Sky Map shows the level's sky by it
 }
 
+// A draw mode CHOSEN (the 7, 8 and 9 keys, the View menu's items, the tool buttons) on a screen that starts as the white wire sets that screen's look at once: Polyline is the wire, Polygon and Filled
+// polyline leave it. inteng's View Mode items do the same on every use, whatever the mode was before (FUN_0046db20 / FUN_0046daa0 / FUN_0046dae0 on every shape). ScreenLookPass above only sees a
+// CHANGE of the draw mode, and the hub starts as the wire with the mode already Polygon, so 7 there said "the polygons solid" and drew the wire (a run of the wiki's opening, 2026-12-20).
+static void ScreenLookDrawModeChosen(int32_t id)
+{
+	if (!ScreenStartsAsWire(ScreenLookGroup(barScreen)))
+	{
+		return;
+	}
+
+	host::DrawMode const wanted = id == kActionViewPolyline ? host::DrawMode::Polyline : id == kActionViewFilledPolyline ? host::DrawMode::FilledPolyline : host::DrawMode::Polygon;
+
+	if (ViewToggles_Now().drawMode != wanted)
+	{
+		return;   // refused (the game cannot show white lines yet): the look stays as it was
+	}
+
+	screenWire = wanted == host::DrawMode::Polyline;
+}
+
 static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)
 {
 	static bool applied = false;
@@ -8994,6 +9014,11 @@ void RunAction(int32_t id)
 	if (!EditorBar_Run(id, &host))
 	{
 		return;
+	}
+
+	if (id == kActionViewPolygon || id == kActionViewPolyline || id == kActionViewFilledPolyline)
+	{
+		ScreenLookDrawModeChosen(id);
 	}
 
 	// An Options text size (the owner's addition, text_scale.h): set at once and kept; the next frame lays the panels out again; its tick is drawn from the scale every frame
