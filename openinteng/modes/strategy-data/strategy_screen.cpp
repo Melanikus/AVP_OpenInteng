@@ -2044,7 +2044,7 @@ static void MissionTextWindow(uint8_t const *subject, int32_t which, int32_t wan
 			}
 			else
 			{
-				host::FmvPreview_Start(folder, model::MessageFmvName(playNumber), layoutSettingsFile, [](int32_t *x, int32_t *y, int32_t *w, int32_t *h)
+				host::FmvPreview_Start(folder, model::MessageFmvName(playNumber), host::VideoFilmFrom::GameFmvs, layoutSettingsFile, [](int32_t *x, int32_t *y, int32_t *w, int32_t *h)
 				{
 					// this window only: its text area (part 4) and its Play (part 5)
 					host::DialogRect area, play;

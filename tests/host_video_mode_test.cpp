@@ -68,7 +68,8 @@ void host::Dialogs_Confirm(std::string const &text, std::function<void(bool)> co
 	questionsAsked++;
 }
 
-bool host::FmvPreview_Start(std::string const &, std::string const &, char const *, host::FmvPreviewPlace const &, std::string *words, host::FmvPreviewLayer)
+bool host::FmvPreview_Start(std::string const &, std::string const &, host::VideoFilmFrom, char const *, host::FmvPreviewPlace const &, std::string *words,
+	host::FmvPreviewLayer)
 {
 	if (words)
 	{

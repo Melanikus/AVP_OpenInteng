@@ -641,7 +641,7 @@ namespace
 
 			// drawn ON THE SCREEN, under every panel, the bar and every dialog (the owner 11-22: Save pressed during a preview opened its form under the film)
 			bool const hadAPlace = (bool)previewPlace;
-			bool const playing = previewPlace && host::FmvPreview_Start(folderForPlayer, nameForPlayer, layoutSettingsFile, previewPlace, &playWords,
+			bool const playing = previewPlace && host::FmvPreview_Start(folderForPlayer, nameForPlayer, host::VideoFilmFrom::PreviewTemp, layoutSettingsFile, previewPlace, &playWords,
 				host::FmvPreviewLayer::UnderThePanels);
 
 			previewStarted = playing;

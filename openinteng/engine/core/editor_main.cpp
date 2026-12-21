@@ -16331,7 +16331,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		if (!fmvPlayName.empty() && videoDropFrames == 0 && ++videoSaveWaitFrames == 5)
 		{
 			static std::string playWords;   // static: the status line points at it
-			bool const playing = host::FmvPreview_Start(host::FmvFiles_Folder(theGameFolder), fmvPlayName, layoutSettingsFile, [](int32_t *x, int32_t *y, int32_t *w, int32_t *h) { *x = 100; *y = 100; *w = 640; *h = 480; return true; }, &playWords);
+			bool const playing = host::FmvPreview_Start(host::FmvFiles_Folder(theGameFolder), fmvPlayName, host::VideoFilmFrom::GameFmvs, layoutSettingsFile, [](int32_t *x, int32_t *y, int32_t *w, int32_t *h) { *x = 100; *y = 100; *w = 640; *h = 480; return true; }, &playWords);
 
 			LogString(std::string("fmvplay: ") + (playing ? "playing: " : "not played: ") + playWords);
 			statusWords = playWords.c_str();
