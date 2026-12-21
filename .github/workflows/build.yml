@@ -33,10 +33,6 @@ on:
 permissions:
   contents: read
 
-# No library built by another run goes into a build (Tao 1): vcpkg has no binary source at all, in every step of every job here (tools/check-vcpkg-no-cache.js)
-env:
-  VCPKG_BINARY_SOURCES: clear
-
 # One run at a time for each pull request: a newer head cancels the run it replaces. A push to main, or a run started by hand, has a group of its
 # own (its commit), so it is never queued behind another or cancelled: GitHub cancels a waiting run in a shared group even when
 # cancel-in-progress is false.
@@ -49,7 +45,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' && !(github.head_ref == 'integration' && github.event.pull_request.head.repo.full_name == github.repository)) && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' && !(github.head_ref == 'integration' && github.event.pull_request.head.repo.full_name == github.repository) }}
 
+# No library built by another run goes into a build (Tao 1): vcpkg has no binary source at all, in every step of every job here (tools/check-vcpkg-no-cache.js).
+# (ONE env: block: a second one makes GitHub refuse the whole file, tools/check-workflow-keys.js)
 env:
+  VCPKG_BINARY_SOURCES: clear
   SNYK_CLI_VERSION: v1.1308.3
   SNYK_CLI_SHA256: 5f323f45885341ea1473639859271925912ece82a2f77bc146bb4468f9838840
 

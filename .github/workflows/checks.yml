@@ -295,6 +295,12 @@ jobs:
           node tools/check-vcpkg-no-cache.js
           node tools/check-vcpkg-no-cache-test.js
 
+      # GitHub refuses a workflow file with a key twice in one mapping (two env: blocks at the top, say) and runs nothing, so no required check reports; most YAML readers accept it
+      - name: No workflow has a key twice in one mapping, and every refusal is tested
+        run: |
+          node tools/check-workflow-keys.js
+          node tools/check-workflow-keys-test.js
+
   release-tools:
     name: The release's own tools pass their tests
     runs-on: ubuntu-24.04   # pinned, as above
