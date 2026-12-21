@@ -222,4 +222,4 @@ else
 	build_into "$work/one"
 	ln -s one "$work/result"
 fi
-echo "FFmpeg is in $work/result/inst (lib, include): pass it to the editor's CMake as -DOI_FFMPEG_INSTALL=$work/result/inst"
+echo "FFmpeg is built in $work/result/build (and installed in $work/result/inst): pass it to the editor's CMake as -DOI_FFMPEG_DECODER=ON -DOI_FFMPEG_SOURCE=$src -DOI_FFMPEG_BUILD=$work/result/build"
