@@ -23,3 +23,4 @@ Each in its own words (the first sentence of its header).
 - `adjacent_write` (.cpp, .h): Adjacent Modules' WRITE-BACK: the list of the current module's adjacent modules is put into the module's ADJMDLEP chunk
 - `entry_recalc` (.cpp, .h): inteng's Recalculate Entry Points on the open level: every entry of every module's ADJMDLEP is worked out again with entry_points.h
 - `entry_points` (.cpp, .h): where the entry point between two adjacent modules goes, EXACTLY as inteng's FUN_00402ae0 works it out
+- `entry_answers` (.cpp, .h): ONE WINDOW FOR A WHOLE ENTRY-POINT PASS (issue #199): the entries that need an answer listed in one window, with Ask one by one, Keep all and Take out all

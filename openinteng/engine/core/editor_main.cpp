@@ -181,6 +181,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "quick_create.h"
 #include "level_store.h"
 #include "entry_recalc.h"
+#include "entry_answers.h"   // one window for a whole entry-point pass (issue #199)
 #include "record_edit.h"
 #include "save_copy.h"
 #include "level_save.h"
@@ -14063,6 +14064,70 @@ static void RecalculateEntryPointsAsk(std::shared_ptr<EntryRecalcRun> const &run
 	});
 }
 
+// ONE WINDOW FOR THE WHOLE PASS (issue #199; entry_answers.h): from two entries that need an answer on, one window lists them all first and offers
+// Ask one by one (inteng's windows above, as before; Return), Keep all (every No; Escape) and Take out all (every Yes). One entry keeps inteng's own
+// window, and none goes straight to the writing. Every entry is written into the editor's log, with the choice, whichever way it goes. Added 2026-12-21
+// for the AvP port: on Genshd1 Exit + New Adjacencies put up 22 windows in a row.
+static void RecalculateEntryPointsBegin(std::shared_ptr<EntryRecalcRun> const &run)
+{
+	if (!host::EntryAnswers_OneWindow(run->asks.size()))
+	{
+		RecalculateEntryPointsAsk(run, 0);
+		return;
+	}
+
+	std::vector<host::EntryAsk> asks;
+
+	for (size_t k = 0; k < run->asks.size(); k++)
+	{
+		host::EntryChange const &change = run->changes[run->asks[k]];
+		host::EntryAsk ask;
+
+		ask.mainName = change.mainName;
+		ask.adjacentName = change.adjacentName;
+		ask.notTouching = change.notTouching;
+		ask.failedToPlace = change.failedToPlace;
+		asks.push_back(ask);
+	}
+
+	// at most kEntryAnswersMostLogged entries, then one line for the rest: a crafted level's entries would flood the log
+	for (const std::string &line : host::EntryAnswers_LogLines(run->who, asks))
+	{
+		LogString(line);
+	}
+
+	bool const ownLetters = PanelPass_HasMenuFont();
+	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
+	// held to the area the dialogs are put in the middle of: a crafted level's long names never push the buttons off it
+	host::DialogFormSpec spec = host::EntryAnswers_Form(asks, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight,
+		host::Dialogs_ScreenWidth(), host::Dialogs_ScreenHeight());
+
+	spec.onOffPress = [](std::vector<host::DialogWidget> &, size_t)
+	{
+		Answer("Take out all is off: no entry is between modules that don't touch");
+	};
+
+	host::Dialogs_Form(spec, [run](int32_t answer, std::vector<host::DialogWidget> const &)
+	{
+		host::EntryAnswersChoice const choice = host::EntryAnswers_ChoiceOf(answer);
+
+		if (choice == host::EntryAnswersChoice::AskOneByOne)
+		{
+			LogString(run->who + ": Ask one by one");
+			RecalculateEntryPointsAsk(run, 0);
+			return;
+		}
+
+		for (size_t k = 0; k < run->asks.size(); k++)
+		{
+			run->takeOut[run->asks[k]] = choice == host::EntryAnswersChoice::TakeOutAll && run->changes[run->asks[k]].notTouching;
+		}
+
+		LogString(run->who + (choice == host::EntryAnswersChoice::TakeOutAll ? ": Take out all" : ": Keep all"));
+		RecalculateEntryPointsFinish(run);
+	});
+}
+
 bool StartEntryRecalc(std::string const &who, std::function<void(std::string const &)> const &done, int32_t onlyModule)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -14095,7 +14160,7 @@ bool StartEntryRecalc(std::string const &who, std::function<void(std::string con
 		}
 	}
 
-	RecalculateEntryPointsAsk(run, 0);
+	RecalculateEntryPointsBegin(run);
 	return true;
 }
 

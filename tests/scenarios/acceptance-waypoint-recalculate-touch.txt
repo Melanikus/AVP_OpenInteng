@@ -13,6 +13,11 @@ click-bar Mode > Waypoint
 expect-screen Waypoint
 wait 400
 click-bar Entry points > Recalculate all
+# issue #199: with two entries to answer, one window lists them first; Ask one by one gives inteng's questions below, as before
+expect-dialog-kind form
+expect-dialog Entry points
+expect-field-has dialoglabels 2 entries need an answer: 2 between modules that don't touch, 0 failed to place in the adjacent module.
+click-button Ask_one_by_one
 expect-dialog-kind confirm
 expect-dialog Warning adjacent modules don't touch
 expect-dialog From DR-CAVERNC To CAVERNC-04
