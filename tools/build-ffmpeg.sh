@@ -153,8 +153,9 @@ build_into() {
 read_components() {
 	local dir=$1 b="$1/build" out="$work/components" f
 	mkdir -p -- "$out"
-	for f in config.h config_components.h ffbuild/config.mak libavcodec/codec_list.c libavcodec/parser_list.c libavformat/demuxer_list.c libavformat/protocol_list.c libavcodec/bsf_list.c; do
-		if [ -f "$b/$f" ] && [ ! -L "$b/$f" ]; then cp -- "$b/$f" "$out/$(echo "$f" | tr / _)"; else echo "note: configure wrote no $f"; fi
+	for f in config.h config_components.h ffbuild/config.mak libavutil/avconfig.h libavcodec/codec_list.c libavcodec/parser_list.c libavcodec/bsf_list.c libavformat/demuxer_list.c libavformat/muxer_list.c libavformat/protocol_list.c; do
+		# each copied with its path kept under components/ (libavcodec/codec_list.c stays libavcodec/codec_list.c), so a reader of the headers finds them where the build has them
+		if [ -f "$b/$f" ] && [ ! -L "$b/$f" ]; then mkdir -p -- "$out/$(dirname "$f")" && cp -- "$b/$f" "$out/$f"; else echo "note: configure wrote no $f"; fi
 	done
 	echo "configure only: nothing was built or installed. What configure wrote to read is in $out"
 	local kind
