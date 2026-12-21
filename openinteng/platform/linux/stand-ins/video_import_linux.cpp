@@ -24,6 +24,7 @@
 #include "video_import_plain.h"
 
 #include "video_decode.h"
+#include "video_words.h"
 
 namespace
 {
@@ -256,6 +257,35 @@ host::VideoImportResult host::VideoImport_Probe(std::vector<uint8_t> const &byte
 	return VideoImportResult::Done;
 }
 
+// WHAT COULD NOT BE READ, in words (video_decode.h): the decoder says how long the file's own tables make it and whether its sound could be read; the clip holds what could be read
+std::string host::VideoDecode_LostWords(VideoDecodeInfo const &film, int64_t picturesTaken)
+{
+	// the pictures there: the declared length at 15 a second, rounded to the nearest (held to the longest read, so no sum here can overflow whatever a decoder gives)
+	int64_t picturesThere = 0;
+
+	if (film.declaredLengthMs > film.lengthMs && film.declaredLengthMs > 0)
+	{
+		int64_t const declared = std::min<int64_t>(film.declaredLengthMs, kVideoImportLongestSeconds * 1000);
+
+		picturesThere = (declared * kVideoImportFramesPerSecond + 500) / 1000;
+	}
+
+	// the sound: none of it read; or part of it, when what was read ends more than one picture before the clip does (a sound read in full, or one that covers the pictures read, is not "part")
+	VideoSoundLost sound = VideoSoundLost::Nothing;
+	int64_t const taken = std::max<int64_t>(0, std::min<int64_t>(picturesTaken, kVideoImportLongestSeconds * kVideoImportFramesPerSecond));
+
+	if (film.soundUnread)
+	{
+		sound = VideoSoundLost::All;
+	}
+	else if (film.hasSound && film.declaredSoundSamples > film.soundSamples && film.soundSamples >= 0 && film.soundSamples + kVideoImportSamplesPerFrame < taken * kVideoImportSamplesPerFrame)
+	{
+		sound = VideoSoundLost::Part;
+	}
+
+	return VideoWords_ImportLost((long long)picturesTaken, (long long)picturesThere, sound);
+}
+
 host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &bytes, wchar_t const *contentType, VideoImportFit fit, VideoImportClip *clip, std::string *why, int64_t mostSeconds,
 	VideoImportProgress const &progress)
 {
@@ -403,6 +433,8 @@ host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &
 		return Refuse(VideoImportResult::Stopped, "Import video: the read was stopped", why);
 	}
 
+	// a cut or damaged file: imported with what could be read, and said so (Video mode puts these words after the clip's own)
+	read.lostWords = VideoDecode_LostWords(film, read.frameCount);
 	*clip = std::move(read);
 
 	if (why)

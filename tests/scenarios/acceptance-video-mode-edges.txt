@@ -1,5 +1,5 @@
 # ACCEPTANCE (red first; Frost 2026-11-22, for Dietrich, alpha.5 ITEM 2, THE OWNER'S VIDEO MODE: its HOSTILE AND EDGE cases; acceptance-video-mode.txt is the
-# straight path). Each clip is made fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no video):
+# straight path). Each clip is made fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no game video; its only video is our own test clip in tests/ffmpeg-hostile):
 #   a43.mp4    320 x 240, 4:3 like AvP's 128 x 96, 6 s, with sound: Fit fills the whole 128 x 96, no black bars
 #   tall.mp4   180 x 320, standing up, 6 s, with sound: Fit puts it in 54 x 96 (96 x 180 / 320), black bars at the sides
 #   quiet.mp4  320 x 180, 6 s, no sound track at all: its words say "no sound", and the film saved from it has no sound track

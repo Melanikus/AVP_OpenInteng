@@ -207,6 +207,94 @@ if(OI_GAMEFILMS_DECODER AND NOT OI_PNGFILM_STANDIN)
 	target_compile_definitions(oi_own PRIVATE OI_GAMEFILMS_DECODER)
 endif()
 
+# THE VIDEO LIBRARY, oi_video_system.so (added 2026-12-21): the Linux editor ships NO FFmpeg. An MP4 (.mp4, .m4v, .mov) is read by this small library of our own code (stand-ins/oi_video_system_library.cpp,
+# and the FFmpeg wrapper stand-ins/video_decode_ffmpeg.cpp behind it), linked against the FFmpeg of the user's own Linux: the four libraries of its signed packages (libavformat, libavcodec,
+# libavutil, libswresample). The editor loads it with dlopen, beside its own file, the first time an MP4 is opened, with no setting to turn on (the loader: OI_VIDEO_SYSTEM_LOADER below; the seam:
+# stand-ins/oi_video_system.h). The editor itself is built with no FFmpeg header or library at all. ON needs the four packages' -dev files (pkg-config finds them), of
+# FFmpeg 6.1 or later (the oldest it is built and run against: Ubuntu 24.04's 6.1.1; it compiles against 9.1 too). Its one exported name is oi_video_system_table: -fvisibility=hidden, and the
+# version script stand-ins/oi_video_system.map keeps every other name local, so the editor and the library can never take each other's names.
+option(OI_VIDEO_SYSTEM_LIBRARY "build oi_video_system.so, the video library linked against the system's FFmpeg (needs its four -dev packages)" OFF)
+if(OI_VIDEO_SYSTEM_LIBRARY)
+	if(OI_32BIT)
+		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LIBRARY: the video library is built 64-bit only for now (a 32-bit one needs the system's 32-bit FFmpeg packages and their .pc files)")
+	endif()
+	if(OI_PNGFILM_STANDIN)
+		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LIBRARY is not built with the PNG-film test build")
+	endif()
+	find_package(PkgConfig REQUIRED)
+	pkg_check_modules(OI_SYSTEM_FFMPEG REQUIRED IMPORTED_TARGET libavformat>=60.16 libavcodec>=60.31 libavutil>=58.29 libswresample>=4.12)
+	message(STATUS "OI_VIDEO_SYSTEM_LIBRARY: the system's FFmpeg: libavformat ${OI_SYSTEM_FFMPEG_libavformat_VERSION}, libavcodec ${OI_SYSTEM_FFMPEG_libavcodec_VERSION}, libavutil ${OI_SYSTEM_FFMPEG_libavutil_VERSION}, libswresample ${OI_SYSTEM_FFMPEG_libswresample_VERSION}")
+	set(OI_VIDEO_SYSTEM_MAP ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/oi_video_system.map)
+	add_library(oi_video_system MODULE
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/oi_video_system_library.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_ffmpeg.cpp)
+	# the file is oi_video_system.so (no "lib" in front: the name the loader asks for, OI_VIDEO_SYSTEM_LIBRARY_NAME), written beside the editor in the build folder
+	set_target_properties(oi_video_system PROPERTIES PREFIX "" SUFFIX ".so" POSITION_INDEPENDENT_CODE ON CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON
+		LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR} LINK_DEPENDS ${OI_VIDEO_SYSTEM_MAP})
+	target_compile_definitions(oi_video_system PRIVATE OI_VIDEO_SYSTEM_LIBRARY NDEBUG _FILE_OFFSET_BITS=64 _TIME_BITS=64)
+	# only the folders its files read: the seam and the wrapper (stand-ins), video_decode.h (platform/linux), video_import.h (modes/video), and the names editor_compat.h gives the editor's
+	# headers (the stand-in folders of the editor and the game: windows.h, guiddef.h, platform_text.h)
+	target_include_directories(oi_video_system PRIVATE
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/shared
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/include)
+	# the editor's word size and meaning of chars and overflow (oi_apply_settings), and the hardening of the program (OI_HARDENING_COMPILE, with -fPIC in place of -fPIE: this is a library).
+	# Its warnings are ON, unlike the editor's files: it is built with none (-Wall -Wextra), and a new one shows in the build's log
+	target_compile_options(oi_video_system PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -Wall -Wextra
+		-include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h
+		-fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3)   # the same checks and the same fortify level as OI_HARDENING_COMPILE gives the program
+	target_link_libraries(oi_video_system PRIVATE PkgConfig::OI_SYSTEM_FFMPEG)
+	# every name it uses must be found when it is linked (--no-undefined), only the version script's one is exported, full RELRO with immediate binding, a stack that is not executable
+	target_link_options(oi_video_system PRIVATE ${OI_WORD_FLAG} -Wl,--version-script=${OI_VIDEO_SYSTEM_MAP} -Wl,--no-undefined -Wl,-z,relro,-z,now -Wl,-z,noexecstack)
+endif()
+
+# THE VIDEO LIBRARY, LOADED (added 2026-12-21): the editor ships NO FFmpeg. With OI_VIDEO_SYSTEM_LOADER the Linux video import reads an MP4 through oi_video_system.so, a library of our own code linked against the
+# FFmpeg of the user's own Linux, which the editor loads with dlopen the first time an MP4 is opened (there is no switch: when it cannot be loaded, Video mode says why). The seam is
+# stand-ins/oi_video_system.h; the loader (video_system_loader.cpp) and the three ffmpeg:: names (video_decode_system.cpp) are built into the editor and need no FFmpeg header or library. Never
+# built together with a second decoder of the same three names.
+# ON for a program (the loader holds no FFmpeg, and an editor without it could never read an MP4), and left out of the PNG-film test build, as the game's films decoder is (changed 2026-12-21,
+# when the static wrapper left: the jobs build the editor with its defaults).
+option(OI_VIDEO_SYSTEM_LOADER "the Linux video import reads MP4 through the video library oi_video_system.so, loaded the first time an MP4 is opened" ON)
+if(OI_VIDEO_SYSTEM_LOADER AND NOT OI_PNGFILM_STANDIN)
+	if(NOT OI_GAMEFILMS_DECODER)
+		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two)")
+	endif()
+	target_compile_definitions(oi_own PRIVATE OI_VIDEO_SYSTEM_LOADER)
+endif()
+
+# video_system_clip_run (only with OI_VIDEO_SYSTEM_LIBRARY): ONE REAL VIDEO FILE through Video mode's import (tests/linux/video_system_clip_run.cpp), with the video library loaded by the editor's own
+# loader from beside the tool, as the editor loads it; run by hand on the file to look at, and by the jobs on the hostile files and the grain clip. It opens no window and is not in ctest (which has
+# no video of its own to give it). It holds no FFmpeg: the library does.
+if(OI_VIDEO_SYSTEM_LIBRARY)
+	add_executable(video_system_clip_run
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_clip_run.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_drop.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_system.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_system_loader.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+	oi_apply_settings(video_system_clip_run)
+	target_compile_definitions(video_system_clip_run PRIVATE OI_GAMEFILMS_DECODER OI_VIDEO_SYSTEM_LOADER OI_VIDEO_SYSTEM_TEST_PATH)
+	target_include_directories(video_system_clip_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+	target_link_libraries(video_system_clip_run PRIVATE smackerdec binkdec pthread dl m)
+	target_link_options(video_system_clip_run PRIVATE ${OI_WORD_FLAG} ${OI_HARDENING_LINK})
+	add_dependencies(video_system_clip_run oi_video_system)   # the library it loads is built with it, beside it
+endif()
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
@@ -221,6 +309,7 @@ set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 #   put_in_place_linux_test: a new file put in an old one's place (put_in_place.h) over these stand-ins, every hostile way (links, folders, pipes, a full disk, a program killed at any moment);
 #   save_folders_linux_test: the folders the editor writes in (SaveFolder_WhyNotUsable, CreateDirectoryA) and what is written in them (PlainWrite_FOpen, PlainWrite_WriteWholeFile, PlainWrite_CopyFile);
 #   checked_size_test: SizeSub and SizeAdd (stand-ins/checked_size.h), which the file reads and writes of the stand-ins work their sizes out with;
+#   yuv_to_bgra_test: YuvToBgra (stand-ins/yuv_to_bgra.h), a decoded film picture's Y, U and V made into B, G, R, A, against the colour standards' own sums, and its refusal of hostile planes;
 #   read_plain_file_test: VideoImport_ReadPlainFile (stand-ins/read_plain_file.cpp), the one reader of a file a user names;
 #   first_launch_ini_test: FirstLaunch_ReadIni (stand-ins/first_launch_screen.cpp), the read of AVP_OpenInteng.ini.
 enable_testing()
@@ -264,6 +353,15 @@ add_executable(checked_size_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/checked
 target_compile_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME checked_size_test COMMAND checked_size_test)
+add_executable(yuv_to_bgra_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/yuv_to_bgra_test.cpp)
+target_compile_options(yuv_to_bgra_test PRIVATE ${OI_WORD_FLAG})
+target_link_options(yuv_to_bgra_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME yuv_to_bgra_test COMMAND yuv_to_bgra_test)
+# video_system_versions_test (added 2026-12-21): which FFmpeg, found at run time, the video library may use (stand-ins/oi_video_system_versions.h): the same major and not older, tried on numbers. No FFmpeg in it.
+add_executable(video_system_versions_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_versions_test.cpp)
+target_compile_options(video_system_versions_test PRIVATE ${OI_WORD_FLAG})
+target_link_options(video_system_versions_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_system_versions_test COMMAND video_system_versions_test)
 
 # THE LEVEL'S SAVE ON LINUX: the Windows test of it (tests/host_level_save_test.cpp), the same file, built from the same list of sources its .args names (the Windows time file taken for its POSIX twin),
 # over the Linux stand-ins, with the Windows names it uses given by tests/linux/win_test_compat.h. It needs a stock level (the game's own, a file this machine has only where the game is), so it is NOT built with the
@@ -475,6 +573,43 @@ target_include_directories(video_dispatch_test PRIVATE ${CMAKE_CURRENT_SOURCE_DI
 target_link_libraries(video_dispatch_test PRIVATE smackerdec binkdec pthread)
 target_link_options(video_dispatch_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_dispatch_test COMMAND video_dispatch_test)
+# video_system_loader_test (added 2026-12-21): the editor's side of the video library (stand-ins/video_system_loader.cpp, video_decode_system.cpp, oi_video_system.h) against STAND-IN LIBRARIES made here from
+# tests/linux/video_system_stub.cpp (a good one, and one for each way a library can be wrong; no FFmpeg anywhere). The libraries are built into one folder, which the test is given. It opens no window.
+set(OI_STUB_FOLDER ${CMAKE_BINARY_DIR}/video_system_stubs)
+set(OI_STUB_DEP_FOLDER ${CMAKE_BINARY_DIR}/video_system_stub_dep)
+add_library(vs_nothere SHARED ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_stub_dep.cpp)   # the system library a stand-in needs and the test does not let it find (libvs_nothere.so.99)
+set_target_properties(vs_nothere PROPERTIES VERSION 99.0 SOVERSION 99 LIBRARY_OUTPUT_DIRECTORY ${OI_STUB_DEP_FOLDER})
+target_compile_options(vs_nothere PRIVATE ${OI_WORD_FLAG} -fPIC)
+target_link_options(vs_nothere PRIVATE ${OI_WORD_FLAG})
+foreach(variant good:NONE abi2:STUB_ABI2 short:STUB_SHORT nullcall:STUB_NULL_CALL nulltable:STUB_NULL_TABLE checkfails:STUB_CHECK_FAILS noentry:STUB_NO_ENTRY missingdep:NONE)
+	string(REPLACE ":" ";" parts "${variant}")
+	list(GET parts 0 stubName)
+	list(GET parts 1 stubDefine)
+	add_library(stub_${stubName} SHARED ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_stub.cpp)
+	set_target_properties(stub_${stubName} PROPERTIES PREFIX "" SUFFIX ".so" LIBRARY_OUTPUT_DIRECTORY ${OI_STUB_FOLDER})
+	target_include_directories(stub_${stubName} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+	target_compile_options(stub_${stubName} PRIVATE ${OI_WORD_FLAG} -fPIC -fvisibility=hidden -O2)
+	target_link_options(stub_${stubName} PRIVATE ${OI_WORD_FLAG})
+	if(NOT stubDefine STREQUAL "NONE")
+		target_compile_definitions(stub_${stubName} PRIVATE ${stubDefine})
+	endif()
+endforeach()
+# the one that needs a library the loader cannot find: linked to vs_nothere (so its file lists libvs_nothere.so.99), with no search folder in the file
+target_link_libraries(stub_missingdep PRIVATE vs_nothere)
+target_link_options(stub_missingdep PRIVATE -Wl,--no-as-needed)
+set_target_properties(stub_missingdep PROPERTIES SKIP_BUILD_RPATH TRUE INSTALL_RPATH "" BUILD_WITH_INSTALL_RPATH TRUE)
+add_executable(video_system_loader_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_loader_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_system_loader.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_system.cpp
+	)
+oi_apply_settings(video_system_loader_test)
+target_compile_definitions(video_system_loader_test PRIVATE OI_VIDEO_SYSTEM_LOADER OI_VIDEO_SYSTEM_TEST_PATH OI_STUB_FOLDER="${OI_STUB_FOLDER}")
+target_include_directories(video_system_loader_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+target_link_libraries(video_system_loader_test PRIVATE pthread dl)
+target_link_options(video_system_loader_test PRIVATE ${OI_WORD_FLAG})
+add_dependencies(video_system_loader_test stub_good stub_abi2 stub_short stub_nullcall stub_nulltable stub_checkfails stub_noentry stub_missingdep)
+add_test(NAME video_system_loader_test COMMAND video_system_loader_test)
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
 # is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.

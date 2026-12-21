@@ -27,6 +27,16 @@ int main()
 	Check(VideoWords_ForThePerson("Not taken: x.mp4 is not a video the editor takes (.smk, .bik)") == "Not taken: x.mp4 is not a video the editor takes (.smk, .bik)", "words without it are as they were");
 	Check(VideoWords_ForThePerson("") == "" && VideoWords_ForThePerson("Import video") == "Import video", "an empty text and the label's name with no colon are left alone");
 
+	// what an import could not read (2026-12-21): a cut or damaged file is imported with what could be read, and says what it lost
+	Check(host::VideoWords_ImportLost(90, 90, host::VideoSoundLost::Nothing).empty(), "all read: no words");
+	Check(host::VideoWords_ImportLost(90, 0, host::VideoSoundLost::Nothing).empty(), "no count of pictures there, nothing lost: no words");
+	Check(host::VideoWords_ImportLost(16, 90, host::VideoSoundLost::Nothing) == "Imported 16 of 90 pictures: the rest of the file could not be read", "pictures lost: how many of how many");
+	Check(host::VideoWords_ImportLost(16, 90, host::VideoSoundLost::All) == "Imported 16 of 90 pictures, without its sound: the rest of the file could not be read", "pictures and the sound lost");
+	Check(host::VideoWords_ImportLost(16, 90, host::VideoSoundLost::Part) == "Imported 16 of 90 pictures, with only part of its sound: the rest of the file could not be read", "pictures and part of the sound lost");
+	Check(host::VideoWords_ImportLost(90, 90, host::VideoSoundLost::All) == "Imported without its sound: the sound could not be read", "only the sound lost");
+	Check(host::VideoWords_ImportLost(90, 90, host::VideoSoundLost::Part) == "Imported with only part of its sound: the rest of the sound could not be read", "only part of the sound lost");
+	Check(host::VideoWords_ImportLost(100, 90, host::VideoSoundLost::Nothing).empty(), "more taken than the tables say (a table that undercounts): nothing said lost");
+
 	Check(VideoWords_NotPreviewed("the decoder would not open FMVs\\x.smk", true) == "Not previewed: the decoder would not open FMVs\\x.smk", "a reason the decoder gave is the reason said");
 	Check(VideoWords_NotPreviewed("", true) == "Not previewed: the decoder gave no reason", "no words from the decoder: said so, never an empty reason");
 	Check(VideoWords_NotPreviewed("", false) == "Not previewed: the screen has no place to show it", "no place to show it: said so");

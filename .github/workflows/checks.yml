@@ -310,6 +310,32 @@ jobs:
 
       - name: The checker refuses every archive that is not a plain package, and opens only the rest
         run: bash tools/check-tar-package-test.sh
+      - name: The FFmpeg hostile-file runner fails on every crash, leak, hang, a lock's file that is imported and a control that does not import
+        run: bash tools/ffmpeg-hostile-run-test.sh
+      - name: The FFmpeg whitelist check fails on a codec the probe did not refuse, a control that is refused and a container that is opened
+        run: bash tools/ffmpeg-whitelist-check-test.sh
+      # The check above measures FFmpeg with the codec whitelist given to each stream's probe; this holds the library to do the same, so the two cannot drift apart
+      - name: The library gives each stream's probe the codec whitelist
+        run: grep -qF 'av_dict_set(&perStream[i], "codec_whitelist", kCodecWhitelist, 0) >= 0' openinteng/platform/linux/stand-ins/video_decode_ffmpeg.cpp
+      # A "# comment" inside a folded PACKAGES list is part of the list, and apt-get is handed its words as package names (it stopped a build once): every line must be a package at a version
+      - name: Every line of a PACKAGES list in the workflows is a package at a version
+        run: |
+          bash tools/check-package-lists-test.sh
+          bash tools/check-package-lists.sh
+
+      # The box-tree dump of the hostile-file generator takes only a folder name it holds itself and the files that folder lists: the test shows that a path, an absolute path, an odd name and a link are refused before anything is opened
+      - name: The hostile-file generator's box dump reads only a plain file of its own folders
+        run: node tests/ffmpeg-hostile/boxes-test.js
+
+      # The film-grain check (tools/ffmpeg-grain-check.sh) needs the real decoder, so it runs in the build job; its rows are tested here against stand-in tools: one that is right, one that applies the grain when asked for it
+      # as side data, one that ignores the SEI (the positive control fails), one that never reads it, and an editor decoder that gives another picture
+      - name: The film-grain check fails when the grain is applied, when the SEI is not read and when its positive control fails
+        run: bash tools/ffmpeg-grain-check-test.sh
+
+      # The package check that proves the Linux package ships no FFmpeg (tools/check-system-ffmpeg-package.sh): its test makes stand-in files (stubs of the four libraries, a program, our library) and refuses each way a package
+      # can hold FFmpeg or hold a library that is not ours as it should be
+      - name: The package check refuses every FFmpeg file, every FFmpeg library asked for and a library that is not ours as it should be
+        run: bash tools/check-system-ffmpeg-package-test.sh
 
       # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
       - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file

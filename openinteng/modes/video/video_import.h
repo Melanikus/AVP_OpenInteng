@@ -190,6 +190,7 @@ namespace host
 		uint32_t sourceHeight = 0;
 		int64_t length = -1;           // the length the file gives (100 ns), -1 when it gives none
 		std::string soundLeftOut;      // a sound in the file that isn't taken (media_parsers.h): why, in words; the clip is then silent. Empty otherwise
+		std::string lostWords;         // what of a cut or damaged file could not be read, in words (video_words.h VideoWords_ImportLost); the clip holds the rest. Empty when all was read
 	};
 
 	// What the file says of itself before anything is decoded (for the question)

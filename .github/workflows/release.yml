@@ -73,7 +73,7 @@ jobs:
           if ($tip -cne $env:GITHUB_SHA) { throw "main has moved on to $tip, so this commit is no longer its tip" }
 
           # Every check a pull request into main runs has to have passed on this very commit, by name, each once at least, and none failed.
-          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Build the editor on Linux (32-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests"
+          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Build the editor on Linux (32-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests", "The editor says what to install when the system's FFmpeg is missing"
           $runs = gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the checks of this commit' }
           $runs = @($runs | Where-Object { $_ })
@@ -526,11 +526,21 @@ jobs:
           path: shared
 
       - name: Install the packages the build needs, each at its pinned version
+        # the system's FFmpeg 6.1.1 (Ubuntu 24.04's own, from its signed archive): ONLY our video library is built against it (headers, and the four libraries it asks for by name); nothing of FFmpeg is built here or shipped
+        # (a comment is written here, never inside the folded list below: its words would be handed to apt-get as package names)
         env:
           PACKAGES: >-
             libx11-dev=2:1.8.7-1ubuntu0.1
             libgl-dev=1.7.0-1build1
             libasound2-dev=1.2.11-1ubuntu0.6
+            libavformat-dev=7:6.1.1-3ubuntu5
+            libavcodec-dev=7:6.1.1-3ubuntu5
+            libavutil-dev=7:6.1.1-3ubuntu5
+            libswresample-dev=7:6.1.1-3ubuntu5
+            libavformat60=7:6.1.1-3ubuntu5
+            libavcodec60=7:6.1.1-3ubuntu5
+            libavutil58=7:6.1.1-3ubuntu5
+            libswresample4=7:6.1.1-3ubuntu5
             g++-13=13.3.0-6ubuntu2~24.04.2
             gcc-13=13.3.0-6ubuntu2~24.04.2
             cpp-13=13.3.0-6ubuntu2~24.04.2
@@ -554,12 +564,19 @@ jobs:
       - name: Configure
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" -DOI_VIDEO_SYSTEM_LIBRARY=ON \
             -DCMAKE_SKIP_BUILD_RPATH=ON "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,'\$ORIGIN'" \
             "-DCMAKE_C_FLAGS=-g -ffile-prefix-map=$PWD=." "-DCMAKE_CXX_FLAGS=-g -ffile-prefix-map=$PWD=." "-DOI_BUILD_COMMIT=${GITHUB_SHA:0:12}"
 
-      - name: Build the editor
-        run: ninja -C build open_inteng
+      - name: Build the editor and our video library
+        run: ninja -C build open_inteng oi_video_system
+
+      # Our video library is stripped as the program is, but keeps its dynamic symbols (the one it exports must be there for the loader); the debug text of it is not shipped.
+      - name: Strip our video library
+        run: |
+          set -euo pipefail
+          strip --strip-unneeded build/oi_video_system.so
+          ! readelf -S -W build/oi_video_system.so | grep -q '\.debug_info' || { echo "::error::our video library still has its debug text"; exit 1; }
 
       # THE DEBUG TEXT IS KEPT APART (the crash report on Linux: docs/READING-A-CRASH-LINE.md). The program is built with -g, and -ffile-prefix-map turns the runner's build folder into "." in the debug text
       # and in every __FILE__ (so no folder of the runner is in either, and the archive is the same bytes on any run). From the SAME link: the debug text goes to open_inteng-<commit>.debug, in a folder of its
@@ -620,6 +637,7 @@ jobs:
           bash tools/check-tar-package-test.sh
           bash tools/check-shipped-library-test.sh
           bash tools/check-elf-hardening-test.sh
+          bash tools/check-system-ffmpeg-package-test.sh
 
       # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
       - name: Make the package
@@ -633,6 +651,8 @@ jobs:
           # the library under its own name (its soname), a regular file: a package holds no link
           real=$(readlink -f build/third_party/install/lib/libopenal.so.1)
           install -m 0644 "$real" "$stage/libopenal.so.1"
+          # our video library (no FFmpeg in it: it loads the user's own at run time), a regular file beside the program
+          install -m 0644 build/oi_video_system.so "$stage/oi_video_system.so"
           install -m 0644 License.txt "$stage/License.txt"
           cp -r shared/licences "$stage/licences"
           # the pictures are REQUIRED, as the Windows package requires them (it throws without a planet picture or the clouds): a package without them is not the package the build makes
@@ -656,6 +676,13 @@ jobs:
             echo "shaders/glsl/ holds the game's GLSL shaders (text) and must stay beside open_inteng."
             echo "licences/README.txt was written for the Windows package: where it says AVP_OpenInteng.exe or openal32.dll, read open_inteng or libopenal.so.1. The libraries and how they are linked are the same."
             echo "BUILD.txt says how this package was built."
+            echo
+            echo "MP4 FILMS IN VIDEO MODE (.mp4, .m4v, .mov)"
+            echo "The editor reads the game's own films (.smk, .bik) by itself. An MP4 is read with your computer's own FFmpeg libraries, which this package does not include: oi_video_system.so (our code, beside open_inteng) loads them the first time an MP4 is opened. On Ubuntu 24.04:"
+            echo "  1. Install FFmpeg's libraries (you have them already if the ffmpeg command is installed):"
+            echo "       sudo apt install libavformat60 libavcodec60 libavutil58 libswresample4"
+            echo "  2. Start the editor again."
+            echo "Without them the editor works as before, and Video mode says in its status line what is missing."
           } > "$stage/README.txt"
           # The list of the files and their hashes is made BEFORE BUILD.txt exists (the shell makes the file the moment the redirect opens, so a list made inside it would hash a half-written
           # BUILD.txt and be a hash that can never match), and after README.txt, so that no file but BUILD.txt itself is left out.
@@ -669,6 +696,8 @@ jobs:
             echo "The compiler: $(g++-13 --version | head -n 1). CMake: $(cmake --version | head -n 1). Ninja: $(ninja --version)."
             echo "The compiler's packages, pinned (the same versions every release is built with):"
             dpkg-query -W -f='  ${binary:Package} ${Version}\n' g++-13 gcc-13 cpp-13 libgcc-13-dev libstdc++-13-dev
+            echo "The system FFmpeg our video library was built against (headers only; they are NOT in this package, and the library uses the user's own at run time):"
+            dpkg-query -W -f='  ${binary:Package} ${Version}\n' libavformat-dev libavcodec-dev libavutil-dev libswresample-dev
             echo "The packages installed to build it, with their versions:"
             sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
             echo
@@ -682,19 +711,23 @@ jobs:
           packedNames=$(cd "$stage" && find . -type f ! -name BUILD.txt | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
           [ "$listedNames" = "$packedNames" ] || { echo "::error::BUILD.txt lists '$listedNames' and the package holds '$packedNames' besides it"; exit 1; }
           # the guard: the package holds exactly these files, and nothing else
-          want="open_inteng libopenal.so.1 License.txt BUILD.txt README.txt"
+          want="open_inteng libopenal.so.1 oi_video_system.so License.txt BUILD.txt README.txt"
           top=$(cd "$stage" && find . -maxdepth 1 -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
           expect=$(printf '%s\n' $want | LC_ALL=C sort | tr '\n' ' ')
           [ "$top" = "$expect" ] || { echo "::error::the package's top files are '$top', and should be '$expect'"; exit 1; }
           odd=$(cd "$stage" && find . -mindepth 2 -type f | sed 's|^\./||' | grep -v -E '^(licences/[A-Za-z0-9._-]+\.txt|graphics/AvPx/.+|shaders/glsl/[A-Za-z0-9._/-]+)$' || true)
           [ -n "$(find "$stage/shaders/glsl" -name '*.glsl' | head -n 1)" ] || { echo "::error::no GLSL shader is in the package"; exit 1; }
           [ -z "$odd" ] || { echo "::error::the package holds files nobody asked for: $odd"; exit 1; }
+          # the package ships no FFmpeg, read from what is in the files (tools/check-system-ffmpeg-package.sh)
+          bash tools/check-system-ffmpeg-package.sh "$stage" oi_video_system.so
           name="AVP_OpenInteng-$VERSION-linux-x86_64.tar.gz"
           mkdir -p "$RUNNER_TEMP/release-linux"
           bash tools/pack-linux-package.sh "$stage" "$RUNNER_TEMP/release-linux/$name" AVP_OpenInteng "$commit_time"
           # the archive is opened again the way the scan job will open it, and what comes out is what went in
           bash tools/check-tar-package.sh "$RUNNER_TEMP/release-linux/$name" "$RUNNER_TEMP/linux-check"
           diff -r "$stage" "$RUNNER_TEMP/linux-check/AVP_OpenInteng"
+          # and the same proof on the archive itself: its list holds no file of FFmpeg's and ours exactly once
+          bash tools/check-system-ffmpeg-package.sh "$stage" oi_video_system.so --tar "$RUNNER_TEMP/release-linux/$name"
           hash=$(sha256sum "$RUNNER_TEMP/release-linux/$name" | cut -d' ' -f1)
           printf '%s  %s\n' "$hash" "$name" > "$RUNNER_TEMP/release-linux/SHA256SUMS"
           cat "$RUNNER_TEMP/release-linux/SHA256SUMS"

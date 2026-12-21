@@ -8,7 +8,7 @@
 // about one of Rebellion's films no level plays already did.
 //
 // The windows the engine opens are stand-ins here (Dialogs_Form, Dialogs_Confirm, FmvPreview_Start/Stop, below): each keeps what it was asked, and the test
-// answers as a user would. The video is made by the test (tests/video_test_clip.h: the repository holds no video): 2 s, 320 x 180, with a tone, in the test's own
+// answers as a user would. The video is made by the test (tests/video_test_clip.h: the test makes its own clip, and the repository's only video is our own test clip in tests/ffmpeg-hostile, made by verify_videomake, so no game video is ever held): 2 s, 320 x 180, with a tone, in the test's own
 // folder, which is also the "game folder" whose FMVs\ the Save looks in. No film is made or written (every question is answered No).
 //
 // Each check's words say what it proves. The program gives back a non-zero result if any check failed.
