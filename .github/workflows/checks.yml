@@ -42,11 +42,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# THE WORDS THAT TELL A SCANNER TO LOOK AWAY, named here and in no other file of the repository (the guard below refuses them everywhere else). The FFmpeg scan gate and its test are HANDED them: build.yml
-# and release.yml read this one line (the key and its single quotes, on one line) and pass the value in LOOK_AWAY_WORDS, so no script holds a copy of them.
-env:
-  LOOK_AWAY_WORDS: 'deepcode ignore|snyk:ignore|lgtm\[|codeql\[|NOSONAR|nolint'
-
 jobs:
   no-precompiled:
     name: No precompiled code, no scanner told to look away
@@ -83,7 +78,7 @@ jobs:
         run: |
           # The same words AvPx's gate refuses (its snyk.yml), outside the workflows that name them.
           said=0
-          found=$(git grep -n -i -E "$LOOK_AWAY_WORDS" -- . ':!.github') || said=$?
+          found=$(git grep -n -i -E 'deepcode ignore|snyk:ignore|lgtm\[|codeql\[|NOSONAR|nolint' -- . ':!.github') || said=$?
           if [ "$said" -gt 1 ]; then echo "::error::git grep couldn't look through the files"; exit 1; fi
           all=$(mktemp)
           list=$(mktemp)
@@ -315,32 +310,10 @@ jobs:
 
       - name: The checker refuses every archive that is not a plain package, and opens only the rest
         run: bash tools/check-tar-package-test.sh
-
-      # FFmpeg's libraries are built by tools/build-ffmpeg.sh from a pinned tarball; its test uses a stand-in tarball and a stand-in configure (never FFmpeg's own, never the network): a changed byte, a wrong size,
-      # a hostile name or link, a forbidden switch, a pin that is not https://ffmpeg.org, and a build that is not the same bytes twice each make it refuse
-      - name: The FFmpeg build script refuses what it must
-        run: bash tools/build-ffmpeg-test.sh
-
-      # The Linux package's LGPL duties for FFmpeg (the licence text, the notice of where the exact source and our configure line are, the facts in BUILD.txt): a package with the decoder lacking any of them fails,
-      # one without the decoder is unchanged (tools/ffmpeg-package-duties.sh)
-      - name: The FFmpeg package duties are checked
-        run: bash tools/ffmpeg-package-duties-test.sh
-
-      # The scan set of FFmpeg (tools/ffmpeg-scan-set.sh) is made from the build's own dependency files: the test runs it on a stand-in finished build (no FFmpeg code runs)
-      - name: The FFmpeg scan set is made from what the build compiled, and refuses a build that is not finished
-        run: bash tools/ffmpeg-scan-set-test.sh
-
-      # The gate on that scan set (tools/ffmpeg-scan-gate.sh) fails on a finding in the code, a finding in the tarball, a C or C++ file not analysed, a scan that recognised nothing and a scanner error that does not clear:
-      # its test uses a stand-in scanner, one row for each way to fail, and a clean row as the positive control
-      - name: The FFmpeg scan gate fails on every finding and every file not read
-        run: bash tools/ffmpeg-scan-gate-test.sh
-
-      # The runner of the hostile MP4 files (tools/ffmpeg-hostile-run.sh): a verdict for each file, a positive control that must import, and a failing exit for any crash, undefined behaviour, leak, hang or unexpected exit;
-      # its test uses a stand-in tool that answers as each file's name says
       - name: The FFmpeg hostile-file runner fails on every crash, leak, hang and a control that does not import
         run: bash tools/ffmpeg-hostile-run-test.sh
 
-      # The box-tree dump of the hostile-file generator reads one file, named by its command line: the test shows that a path that leaves its folder, an absolute path, an odd name and a link are refused before anything is opened
+      # The box-tree dump of the hostile-file generator takes only a folder name it holds itself and the files that folder lists: the test shows that a path, an absolute path, an odd name and a link are refused before anything is opened
       - name: The hostile-file generator's box dump reads only a plain file of its own folders
         run: node tests/ffmpeg-hostile/boxes-test.js
 

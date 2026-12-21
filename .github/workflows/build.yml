@@ -249,42 +249,10 @@ jobs:
           ninja --version
           g++ --version | head -n 1
 
-      # FFMPEG, THE VIDEO DECODER'S LIBRARIES (plan: the Linux FFmpeg plan; tools/ffmpeg-pin.txt holds the pin, tools/ffmpeg-configure-switches.txt the configure line, tools/ffmpeg-patches/ our patches).
-      # The same step, word for word, is in the release's Linux job (a player's build and CI's are the same build). What tools/build-ffmpeg.sh does, each refusal in words (tested without FFmpeg's own code by tools/build-ffmpeg-test.sh in checks.yml):
-      # fetches the pinned tarball over https, REFUSES unless its size and SHA-256 are the pinned ones (before opening it), reads its list before unpacking (files and folders only, plain names, one top folder),
-      # applies our patches in number order with no fuzz, configures OUT OF THE SOURCE TREE with the pinned switches (LGPL only, static, nothing outside, only the formats and decoders the editor imports), builds with a fixed
-      # date, reads back exactly four libraries, and (--twice) builds a SECOND time and refuses unless the four libraries are the same bytes. The next step changes one byte of the real tarball and wants the refusal.
-      # The runner's own make, xz, tar, patch and curl are used (their versions are printed here; the runner image is pinned, so they only move with it). Only the 64-bit program has the FFmpeg decoder; the 32-bit build has the refusal in words.
-      - name: FFmpeg's libraries, from the pinned tarball
-        run: |
-          set -euo pipefail
-          make --version | head -n 1
-          xz --version | head -n 1
-          tar --version | head -n 1
-          patch --version | head -n 1
-          curl --version | head -n 1
-          bash tools/build-ffmpeg.sh --twice "$RUNNER_TEMP/ffmpeg"
-          cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
-          cat "$RUNNER_TEMP/ffmpeg/result/inst/FFMPEG-FACTS.txt"
-          {
-            echo "### FFmpeg's four libraries (built twice, the same bytes)"
-            echo '```'
-            cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "FFMPEG_INSTALL_DIR=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
-          src=$(echo "$RUNNER_TEMP"/ffmpeg/source/ffmpeg-*)   # the one folder the script unpacked (it refuses a tarball with more than one top folder)
-          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_DECODER=ON -DOI_FFMPEG_SOURCE=$src -DOI_FFMPEG_BUILD=$RUNNER_TEMP/ffmpeg/result/build" >> "$GITHUB_ENV"
-
-      # THE REFUSAL, ON THE REAL TARBALL: one byte of a copy of the tarball the build just checked is changed (the size stays the same), and tools/build-ffmpeg.sh must refuse it by the SHA-256 and unpack nothing.
-      # A build that took any tarball would fail this step (tools/build-ffmpeg-test.sh runs the same proof against a script that does, and wants it to fail).
-      - name: The build refuses the pinned tarball with one byte changed
-        run: bash tools/ffmpeg-refusal-proof.sh "$RUNNER_TEMP/ffmpeg/ffmpeg.tar.xz" "$RUNNER_TEMP/ffmpeg-refusal"
-
       - name: Configure (64-bit)
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" ${OI_FFMPEG_ARGS:-}
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
 
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       # (gl_worker_context_test and gl_picture_failure_test need an X display with GLX: this machine has none, so each says so and ends with 77, which ctest counts as skipped)
@@ -314,40 +282,6 @@ jobs:
 
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure
-
-      # THE HOSTILE MP4 FILES, UNDER THE SANITIZERS (a required step): a player's MP4 goes straight into FFmpeg's decoder, so 82 files made from one clip by editing its bytes (tests/ffmpeg-hostile: the generator and the clip;
-      # nothing else is stored) are each put through Video mode's import with the decoder built with AddressSanitizer and UndefinedBehaviorSanitizer (FFmpeg's own libraries are the ones built above, not sanitized:
-      # what is checked is our code and every byte it reads from them). The unbroken clip is the positive control and must import. Any crash, undefined behaviour, leak, hang or unexpected exit fails the job; a file
-      # refused in words is the right answer. The kill is 120 s a file, so a slow runner cannot turn a pass into a hang (the slowest honest file takes 23 s on a developer machine).
-      - name: Hostile MP4 files through the decoder under ASan and UBSan
-        run: |
-          set -euo pipefail
-          flags="-g -ffile-prefix-map=$PWD=. -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
-          cmake -S . -B build-asan -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
-            ${OI_FFMPEG_ARGS:?the FFmpeg step did not set the switches} "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_CXX_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
-          ninja -C build-asan video_ffmpeg_clip_run
-          made="$RUNNER_TEMP/ffmpeg-hostile-made"
-          mkdir -p "$made"
-          cp -r tests/ffmpeg-hostile/. "$made/"
-          ( cd "$made" && node make-hostile-mp4.js )
-          [ "$(ls "$made/out" | wc -l)" -eq 83 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 83"; exit 1; }
-          bash tools/ffmpeg-hostile-run.sh build-asan/video_ffmpeg_clip_run "$made/out" "$RUNNER_TEMP/ffmpeg-hostile-reports" "$made/source/clip.mp4"
-          # FILM GRAIN IS NEVER APPLIED, shown on the clip with a film-grain SEI (tools/ffmpeg-grain-check.sh): the probe is built against the same FFmpeg libraries, and the check runs it on the control clip and on
-          # the SEI clip, asked for the grain as side data (the editor's way) and not asked for (the positive control: the decoder DOES apply it then), and then runs the editor's own decoder on both
-          ffsrc=$(echo "$RUNNER_TEMP"/ffmpeg/source/ffmpeg-*)
-          ffbuild="$RUNNER_TEMP/ffmpeg/result/build"
-          gcc-13 -std=c11 -O1 -Wall -Wextra -Werror -I"$ffsrc" -I"$ffbuild" tests/ffmpeg-hostile/grain_probe.c -o "$RUNNER_TEMP/grain_probe" \
-            "$ffbuild/libavformat/libavformat.a" "$ffbuild/libavcodec/libavcodec.a" "$ffbuild/libswresample/libswresample.a" "$ffbuild/libavutil/libavutil.a" -lm
-          bash tools/ffmpeg-grain-check.sh "$RUNNER_TEMP/grain_probe" build-asan/video_ffmpeg_clip_run "$made/out"
-
-      - name: Keep the hostile-file reports
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ffmpeg-hostile-reports
-          path: ${{ runner.temp }}/ffmpeg-hostile-reports
-          if-no-files-found: ignore
-          retention-days: 14
 
   # THE 32-BIT BUILD, which the 64-bit job above does not make. The Windows editor is 32-bit and the Linux editor's tests carry numbers that differ at 32 bits (the system call number of renameat2 is 353 here and
   # 316 on x86-64, a long is 32 bits wide, size_t wraps at 4 G, the JPEG and UTF-8 tests run their own size limits at both widths); until this job they were run at 32 bits by hand. It builds EVERYTHING the CMake
@@ -492,37 +426,3 @@ jobs:
         with:
           sarif_file: snyk-code.sarif
           category: snyk-code
-
-      # FFMPEG'S SCAN SET AND ITS GATE (pull request), LAST in this job and run even when a step before it failed, so that a red here never hides the red of the scan above it and the other way round. The libraries are built here from the pinned tarball with our patches (one build: the Linux job builds it twice and proves the bytes the same), and tools/ffmpeg-scan-set.sh
-      # makes the two folders the scanners read from what that build compiled: code/ (the files the compiler's own dependency files name, as patched) and sca/ (the whole unpatched tarball, none removed).
-      # tools/ffmpeg-scan-gate.sh then runs Snyk Code on code/ and Snyk Open Source (unmanaged) on sca/ and FAILS on any finding, on any C or C++ file Snyk Code did not analyse (its count must be the number
-      # SCAN-SET.txt lists) and on a scan that recognised nothing. A finding fixed by a patch is gone from the next run; there is no way to make this pass but to fix the code.
-      - name: FFmpeg, built from the pinned tarball for the scan
-        if: ${{ !cancelled() }}
-        run: |
-          set -euo pipefail
-          bash tools/build-ffmpeg.sh "$RUNNER_TEMP/ffmpeg"
-          bash tools/ffmpeg-scan-set.sh "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/ffmpeg-scan-set"
-
-      - name: Snyk on FFmpeg (Code on what is compiled, Open Source on the whole tarball)
-        if: ${{ !cancelled() }}
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: |
-          set -euo pipefail
-          # the look-away words are named once, in checks.yml: this step reads that one line and hands the value to the gate
-          LOOK_AWAY_WORDS=$(sed -n "s/^  LOOK_AWAY_WORDS: '\(.*\)'\$/\1/p" .github/workflows/checks.yml)
-          [ "$(printf '%s\n' "$LOOK_AWAY_WORDS" | grep -c .)" -eq 1 ] || { echo "::error::checks.yml names the look-away words on one line, and this step did not find it"; exit 1; }
-          export LOOK_AWAY_WORDS
-          bash tools/ffmpeg-scan-gate.sh "$RUNNER_TEMP/ffmpeg-scan-set" "$RUNNER_TEMP/ffmpeg-scan-reports"
-
-      - name: Keep FFmpeg's scan set and its reports
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ffmpeg-scan-set
-          path: |
-            ${{ runner.temp }}/ffmpeg-scan-set
-            ${{ runner.temp }}/ffmpeg-scan-reports
-          if-no-files-found: error
-          retention-days: 14

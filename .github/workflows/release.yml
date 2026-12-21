@@ -39,11 +39,6 @@ on:
 # Nothing by default: each job says what it needs, and only the last one can write anything.
 permissions: {}
 
-# The Snyk CLI, pinned: the same version and SHA-256 as build.yml's.
-env:
-  SNYK_CLI_VERSION: v1.1308.3
-  SNYK_CLI_SHA256: 5f323f45885341ea1473639859271925912ece82a2f77bc146bb4468f9838840
-
 # One at a time, so that two runs can't be checking the same version at once.
 concurrency:
   group: release
@@ -553,45 +548,13 @@ jobs:
           ninja --version
           g++ --version | head -n 1
 
-      # FFMPEG, THE VIDEO DECODER'S LIBRARIES (plan: the Linux FFmpeg plan; tools/ffmpeg-pin.txt holds the pin, tools/ffmpeg-configure-switches.txt the configure line, tools/ffmpeg-patches/ our patches).
-      # The same step, word for word, is in the pull request's Linux job (a player's build and CI's are the same build). What tools/build-ffmpeg.sh does, each refusal in words (tested without FFmpeg's own code by tools/build-ffmpeg-test.sh in checks.yml):
-      # fetches the pinned tarball over https, REFUSES unless its size and SHA-256 are the pinned ones (before opening it), reads its list before unpacking (files and folders only, plain names, one top folder),
-      # applies our patches in number order with no fuzz, configures OUT OF THE SOURCE TREE with the pinned switches (LGPL only, static, nothing outside, only the formats and decoders the editor imports), builds with a fixed
-      # date, reads back exactly four libraries, and (--twice) builds a SECOND time and refuses unless the four libraries are the same bytes. The next step changes one byte of the real tarball and wants the refusal.
-      # The runner's own make, xz, tar, patch and curl are used (their versions are printed here; the runner image is pinned, so they only move with it). Only the 64-bit program has the FFmpeg decoder; the 32-bit build has the refusal in words.
-      - name: FFmpeg's libraries, from the pinned tarball
-        run: |
-          set -euo pipefail
-          make --version | head -n 1
-          xz --version | head -n 1
-          tar --version | head -n 1
-          patch --version | head -n 1
-          curl --version | head -n 1
-          bash tools/build-ffmpeg.sh --twice "$RUNNER_TEMP/ffmpeg"
-          cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
-          cat "$RUNNER_TEMP/ffmpeg/result/inst/FFMPEG-FACTS.txt"
-          {
-            echo "### FFmpeg's four libraries (built twice, the same bytes)"
-            echo '```'
-            cat "$RUNNER_TEMP/ffmpeg/result/inst/SHA256SUMS-libs"
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "FFMPEG_INSTALL_DIR=$RUNNER_TEMP/ffmpeg/result/inst" >> "$GITHUB_ENV"
-          src=$(echo "$RUNNER_TEMP"/ffmpeg/source/ffmpeg-*)   # the one folder the script unpacked (it refuses a tarball with more than one top folder)
-          echo "OI_FFMPEG_ARGS=-DOI_FFMPEG_DECODER=ON -DOI_FFMPEG_SOURCE=$src -DOI_FFMPEG_BUILD=$RUNNER_TEMP/ffmpeg/result/build" >> "$GITHUB_ENV"
-
-      # THE REFUSAL, ON THE REAL TARBALL: one byte of a copy of the tarball the build just checked is changed (the size stays the same), and tools/build-ffmpeg.sh must refuse it by the SHA-256 and unpack nothing.
-      # A build that took any tarball would fail this step (tools/build-ffmpeg-test.sh runs the same proof against a script that does, and wants it to fail).
-      - name: The build refuses the pinned tarball with one byte changed
-        run: bash tools/ffmpeg-refusal-proof.sh "$RUNNER_TEMP/ffmpeg/ffmpeg.tar.xz" "$RUNNER_TEMP/ffmpeg-refusal"
-
       # The run path is $ORIGIN and nothing else (CMAKE_SKIP_BUILD_RPATH drops the build folder's, the linker flag puts the program's own folder; the $ is quoted so that neither ninja nor the shell
       # that runs the link takes it for a variable: tested, it reads back as the run path [$ORIGIN]): the editor finds libopenal.so.1 beside itself, wherever
       # the player unpacks it, and never in a folder of this machine's.
       - name: Configure
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" ${OI_FFMPEG_ARGS:-} \
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
             -DCMAKE_SKIP_BUILD_RPATH=ON "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-rpath,'\$ORIGIN'" \
             "-DCMAKE_C_FLAGS=-g -ffile-prefix-map=$PWD=." "-DCMAKE_CXX_FLAGS=-g -ffile-prefix-map=$PWD=." "-DOI_BUILD_COMMIT=${GITHUB_SHA:0:12}"
 
@@ -656,7 +619,6 @@ jobs:
           bash tools/pack-linux-package-test.sh
           bash tools/check-tar-package-test.sh
           bash tools/check-shipped-library-test.sh
-          bash tools/ffmpeg-package-duties-test.sh
           bash tools/check-elf-hardening-test.sh
 
       # The package: exactly these files, in one folder. Modes are put here (the packer keeps the execute bit of the program and takes write from group and others).
@@ -673,8 +635,6 @@ jobs:
           install -m 0644 "$real" "$stage/libopenal.so.1"
           install -m 0644 License.txt "$stage/License.txt"
           cp -r shared/licences "$stage/licences"
-          # FFmpeg's LGPL duties (tools/ffmpeg-package-duties.sh): only when this build has the decoder (FFMPEG_INSTALL_DIR is set by the FFmpeg step above): the licence text and the notice of where its exact source and our configure line are
-          if [ -n "${FFMPEG_INSTALL_DIR:-}" ]; then bash tools/ffmpeg-package-duties.sh licence "$FFMPEG_INSTALL_DIR" "$stage"; fi
           # the pictures are REQUIRED, as the Windows package requires them (it throws without a planet picture or the clouds): a package without them is not the package the build makes
           [ -d shared/graphics ] || { echo "::error::the shared files have no graphics folder: the package would ship without its pictures"; exit 1; }
           cp -r shared/graphics "$stage/graphics"
@@ -697,7 +657,6 @@ jobs:
             echo "licences/README.txt was written for the Windows package: where it says AVP_OpenInteng.exe or openal32.dll, read open_inteng or libopenal.so.1. The libraries and how they are linked are the same."
             echo "BUILD.txt says how this package was built."
           } > "$stage/README.txt"
-          if [ -n "${FFMPEG_INSTALL_DIR:-}" ]; then bash tools/ffmpeg-package-duties.sh readme "$FFMPEG_INSTALL_DIR" >> "$stage/README.txt"; fi
           # The list of the files and their hashes is made BEFORE BUILD.txt exists (the shell makes the file the moment the redirect opens, so a list made inside it would hash a half-written
           # BUILD.txt and be a hash that can never match), and after README.txt, so that no file but BUILD.txt itself is left out.
           listing=$(cd "$stage" && find . -type f | LC_ALL=C sort | while read -r f; do printf '  %s  %s\n' "$(sha256sum < "$f" | cut -d' ' -f1)" "${f#./}"; done)
@@ -712,7 +671,6 @@ jobs:
             dpkg-query -W -f='  ${binary:Package} ${Version}\n' g++-13 gcc-13 cpp-13 libgcc-13-dev libstdc++-13-dev
             echo "The packages installed to build it, with their versions:"
             sed 's/^/  /' "$RUNNER_TEMP/packages-installed.txt"
-            if [ -n "${FFMPEG_INSTALL_DIR:-}" ]; then bash tools/ffmpeg-package-duties.sh buildlines "$FFMPEG_INSTALL_DIR"; echo; fi
             echo
             echo "The files in this package and their SHA-256 (every file but this one: a file cannot hold its own hash):"
             printf '%s\n' "$listing"
@@ -723,8 +681,6 @@ jobs:
           listedNames=$(sed -n 's/^  [0-9a-f]\{64\}  \(.*\)$/\1/p' "$stage/BUILD.txt" | LC_ALL=C sort | tr '\n' ' ')
           packedNames=$(cd "$stage" && find . -type f ! -name BUILD.txt | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
           [ "$listedNames" = "$packedNames" ] || { echo "::error::BUILD.txt lists '$listedNames' and the package holds '$packedNames' besides it"; exit 1; }
-          # FFmpeg's duties are all there when the decoder is, and nothing of FFmpeg is there when it is not (tools/ffmpeg-package-duties.sh check)
-          bash tools/ffmpeg-package-duties.sh check "$stage" "$([ -n "${FFMPEG_INSTALL_DIR:-}" ] && echo with || echo without)"
           # the guard: the package holds exactly these files, and nothing else
           want="open_inteng libopenal.so.1 License.txt BUILD.txt README.txt"
           top=$(cd "$stage" && find . -maxdepth 1 -type f | sed 's|^\./||' | LC_ALL=C sort | tr '\n' ' ')
@@ -768,58 +724,6 @@ jobs:
   # name (tools/vt-programs.ps1); every other file is covered by the zip's own scan. What comes back is from outside our code, so AvPx's tools/check-virustotal.ps1 (at the pinned commit) reads every
   # answer before anything here believes it (Tao 3). The owner's ruling, 2026-11-08: if any scanner flags it, the draft is still made, its
   # text starts by saying so, and the run ends red. The key is in the release environment, and only the two scan jobs read it (this one for the zip, scan-linux for the Linux tar.gz); it can write nothing.
-  scan-ffmpeg:
-    name: FFmpeg's code and tarball are scanned clean
-    needs: [check, sca]
-    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the security gate
-    timeout-minutes: 60
-    permissions:
-      contents: read
-    steps:
-      - name: Check out the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Install the pinned Snyk CLI
-        run: |
-          curl -fsSL "https://downloads.snyk.io/cli/$SNYK_CLI_VERSION/snyk-linux" -o "$RUNNER_TEMP/snyk"
-          echo "$SNYK_CLI_SHA256  $RUNNER_TEMP/snyk" | sha256sum -c -
-          chmod +x "$RUNNER_TEMP/snyk"
-          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
-
-      # FFMPEG'S SCAN SET AND ITS GATE (release). The libraries are built here from the pinned tarball with our patches (one build: the Linux job builds it twice and proves the bytes the same), and tools/ffmpeg-scan-set.sh
-      # makes the two folders the scanners read from what that build compiled: code/ (the files the compiler's own dependency files name, as patched) and sca/ (the whole unpatched tarball, none removed).
-      # tools/ffmpeg-scan-gate.sh then runs Snyk Code on code/ and Snyk Open Source (unmanaged) on sca/ and FAILS on any finding, on any C or C++ file Snyk Code did not analyse (its count must be the number
-      # SCAN-SET.txt lists) and on a scan that recognised nothing. A finding fixed by a patch is gone from the next run; there is no way to make this pass but to fix the code.
-      - name: FFmpeg, built from the pinned tarball for the scan
-        run: |
-          set -euo pipefail
-          bash tools/build-ffmpeg.sh "$RUNNER_TEMP/ffmpeg"
-          bash tools/ffmpeg-scan-set.sh "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/ffmpeg-scan-set"
-
-      - name: Snyk on FFmpeg (Code on what is compiled, Open Source on the whole tarball)
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: |
-          set -euo pipefail
-          # the look-away words are named once, in checks.yml: this step reads that one line and hands the value to the gate
-          LOOK_AWAY_WORDS=$(sed -n "s/^  LOOK_AWAY_WORDS: '\(.*\)'\$/\1/p" .github/workflows/checks.yml)
-          [ "$(printf '%s\n' "$LOOK_AWAY_WORDS" | grep -c .)" -eq 1 ] || { echo "::error::checks.yml names the look-away words on one line, and this step did not find it"; exit 1; }
-          export LOOK_AWAY_WORDS
-          bash tools/ffmpeg-scan-gate.sh "$RUNNER_TEMP/ffmpeg-scan-set" "$RUNNER_TEMP/ffmpeg-scan-reports"
-
-      - name: Keep FFmpeg's scan set and its reports
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ffmpeg-scan-set
-          path: |
-            ${{ runner.temp }}/ffmpeg-scan-set
-            ${{ runner.temp }}/ffmpeg-scan-reports
-          if-no-files-found: error
-          retention-days: 14
-
   scan:
     name: Scan the package on VirusTotal
     needs: build
@@ -1243,7 +1147,7 @@ jobs:
 
   publish:
     name: Make the draft release
-    needs: [check, build, scan, sca, build-linux, scan-linux, scan-ffmpeg]
+    needs: [check, build, scan, sca, build-linux, scan-linux]
     runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
     timeout-minutes: 15
     environment: release
