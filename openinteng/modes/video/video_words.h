@@ -6,6 +6,8 @@
 // A refusal always says why: where a decoder gave no words, the words of the place that asked are used instead of an empty reason ("Not previewed: " and nothing after it).
 #pragma once
 
+#include <stdint.h>
+
 #include <string>
 
 namespace host
@@ -44,6 +46,16 @@ namespace host
 	inline std::string VideoWords_NoDecoder(std::string const &why)
 	{
 		return why.empty() ? std::string("Not played: the game's film decoder could not be started") : why;
+	}
+
+	// A FILE OVER THE MOST A READ TAKES: how big it is, in whole megabytes, and the most. A file that is over by less than a megabyte has the same whole number as the most, and "is 256 MB; at most 256
+	// MB is taken" is not a refusal anyone can follow, so it says "is more than 256 MB" (true: it is over the most). Words only
+	inline std::string VideoWords_FileTooBig(uint64_t size, uint64_t most)
+	{
+		uint64_t const sizeMegabytes = size >> 20, mostMegabytes = most >> 20;
+
+		return "is " + (sizeMegabytes > mostMegabytes ? std::to_string((unsigned long long)sizeMegabytes) : "more than " + std::to_string((unsigned long long)mostMegabytes)) + " MB; at most " +
+			std::to_string((unsigned long long)mostMegabytes) + " MB is taken";
 	}
 
 	// WHERE THE FILM THE PREVIEW PLAYS COMES FROM (added 2026-12-21). The film preview (fmv_preview.h) plays a film from one of two places, and the one who starts it
