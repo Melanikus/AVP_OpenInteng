@@ -308,24 +308,25 @@ namespace host
 		return fits(clauses.back()) ? clauses.back() : std::string();
 	}
 
-	// The newest clause with something in it, for the caller that must cut it
+	// The newest clause with something in it, for the caller that must cut it. The separators at the end are taken off first, so what is left holds no "; " at its end, and
+	// begin (0, or the place after a "; " that was found) is never past it: the clause is the rest from begin, with no subtraction of places
 	inline std::string ScreenNames_NewestClause(std::string const &words)
 	{
-		size_t end = words.size();
+		std::string trimmed(words);
 
-		while (end >= 2 && words.compare(end - 2, 2, "; ") == 0)
+		while (trimmed.size() >= 2 && trimmed.compare(trimmed.size() - 2, 2, "; ") == 0)
 		{
-			end -= 2;   // separators at the end are no clause
+			trimmed.erase(trimmed.size() - 2);   // separators at the end are no clause
 		}
 
 		size_t begin = 0;
 
-		for (size_t at = words.find("; "); at != std::string::npos && at + 2 <= end; at = words.find("; ", at + 2))
+		for (size_t at = trimmed.find("; "); at != std::string::npos; at = trimmed.find("; ", at + 2))
 		{
-			begin = at + 2 < end ? at + 2 : begin;
+			begin = at + 2;
 		}
 
-		return words.substr(begin, end - begin);
+		return trimmed.substr(begin);
 	}
 
 	// The words for a fixed buffer of `size` bytes (the end mark counted), when they hold full paths: THE PATHS ARE CUT FIRST, and only then the words are made to fit. The

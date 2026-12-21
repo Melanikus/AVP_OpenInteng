@@ -178,6 +178,16 @@ int main()
 		Check(host::ScreenNames_CutFit("abc", 1).empty() && host::ScreenNames_CutFit("abc", 0).empty() && host::ScreenNames_CutFit("", 240).empty(), "a buffer of one byte or none holds nothing; empty words stay empty");
 	}
 
+	printf("THE NEWEST CLAUSE OF HOSTILE WORDS (separators only, empty, at the very start, at the very end)\n");
+	{
+		Check(host::ScreenNames_NewestClause("").empty(), "no words: no clause");
+		Check(host::ScreenNames_NewestClause("; ").empty() && host::ScreenNames_NewestClause("; ; ").empty() && host::ScreenNames_NewestClause("; ; ; ").empty(), "only separators: no clause, nothing read past the end");
+		Check(host::ScreenNames_NewestClause("; x") == "x" && host::ScreenNames_NewestClause("; ; x") == "x", "a separator at the very start: the clause after it");
+		Check(host::ScreenNames_NewestClause("x; ") == "x" && host::ScreenNames_NewestClause("x; ; ") == "x", "separators at the very end are no clause: the one before them");
+		Check(host::ScreenNames_NewestClause("x; ; y") == "y" && host::ScreenNames_NewestClause("a; b; c") == "c" && host::ScreenNames_NewestClause("abc") == "abc", "an empty clause between, three clauses, and one");
+		Check(host::ScreenNames_NewestClause(std::string("a; ") + std::string(1, '\0') + "; b") == "b", "a zero byte in the words is an ordinary letter here");
+	}
+
 	printf("THE ANSWER'S OWN ORDER (editor_main.cpp Answer: PanelPaint_AnswerText, whose safe text clips at 255 letters too)\n");
 	{
 		std::string const lead = "Current module: base1b (4 adjacent modules); the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; Saved a copy: ";
