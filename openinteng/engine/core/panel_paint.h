@@ -110,6 +110,11 @@ namespace host
 	// cuts them they end with " ... (the words were cut at <n> letters)". Empty when the words were kept whole: nothing extra goes to the log. wholeForLog may be null.
 	std::string PanelPaint_AnswerText(const std::string &words, size_t size, std::string *wholeForLog);
 
+	// Whether the whole words of an answer (wholeForLog above) go to the log, given the whole words of the answer before it in *last, which this then keeps for the next. Empty words
+	// (kept whole on the status line) never go; the very words of the answer before do not go again, so a caller that gave the same long answer every frame would write one line, not
+	// one a frame. Any other answer in between, logged or not, lets the same words go again: A, B, A gives three lines; A, a short answer, A gives two. last may not be null.
+	bool PanelPaint_AnswerLogWanted(const std::string &whole, std::string *last);
+
 	// text, made safe and cut to fit inside box, at its top left inside the margin, for a font whose letters are widthOf wide and whose
 	// lines are lineHeight tall. Gives back false, with nothing in *out, when the box has no room for one line, there's no font measure,
 	// or nothing of the text is left to show.

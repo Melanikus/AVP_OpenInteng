@@ -13631,13 +13631,15 @@ void Answer(const std::string &words)
 {
 	// The full paths are cut to their names BEFORE the words are made safe (which clips at 255 letters) and fit the buffer (panel_paint.h PanelPaint_AnswerText). The other way
 	// round, a clip inside a path left "...\tour-runs\", "...\edite" or "...\A" for the cut to read, and the status line said "Saved a copy: tour-runs" (a folder of the user's) where the copy's file belongs
-	// When the buffer could not hold them all (a clause between the first and the newest went, or the end was cut), the whole words go to the log, made safe (panel_paint.h)
+	// When the buffer could not hold them all (a clause between the first and the newest went, or the end was cut), the whole words go to the log, made safe (panel_paint.h),
+	// but not the very words of the answer before again: lastWhole keeps them, so a caller that gave the same long answer every frame would write one line, not one a frame
+	static std::string lastWhole;
 	std::string whole;
 
 	_snprintf_s(answerWords, sizeof(answerWords), _TRUNCATE, "%s", host::PanelPaint_AnswerText(words, sizeof(answerWords), &whole).c_str());
 	statusWords = answerWords;
 
-	if (!whole.empty())
+	if (host::PanelPaint_AnswerLogWanted(whole, &lastWhole))
 	{
 		LogString("status line: the words were longer than it holds; the whole words: " + whole);
 	}

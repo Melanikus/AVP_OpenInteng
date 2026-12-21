@@ -63,6 +63,14 @@ namespace host
 		return shown;
 	}
 
+	bool PanelPaint_AnswerLogWanted(const std::string &whole, std::string *last)
+	{
+		bool const wanted = !whole.empty() && whole != *last;
+
+		*last = whole;   // every answer is kept, logged or not, so any other answer in between lets the same words go again
+		return wanted;
+	}
+
 	std::string PanelPaint_StatusFit(const std::string &text, int64_t room, PaintLetterWidth widthOf)
 	{
 		// the clauses go to the byte cap first (the safe text clips at kPaintMostLetters letters, and a clip would take the newest clause), then the words are made safe

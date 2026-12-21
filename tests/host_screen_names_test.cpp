@@ -5,6 +5,7 @@
 #include <stdio.h>
 
 #include <string>
+#include <vector>
 
 #include "panel_paint.h"
 #include "screen_names.h"
@@ -261,6 +262,51 @@ int main()
 		whole.clear();
 		host::PanelPaint_AnswerText(std::string(host::kPaintMostLogLetters, 'x'), size, &whole);
 		Check(whole == std::string(host::kPaintMostLogLetters, 'x'), "words of exactly the cap: all of them, with no note");
+	}
+
+	printf("THE SAME LONG ANSWER TWICE IN A ROW GOES TO THE LOG ONCE (Answer: PanelPaint_AnswerLogWanted)\n");
+	{
+		// A GUARD, written 2026-12-21 for the AvP port: no caller gives the same long answer every frame today, but one that did would write a log line a frame. These rows play
+		// answers in order, as Answer() does (the words cut for the status line, then the question whether the whole words go to the log), and count the lines the log would get.
+		size_t const size = 240;
+		std::string const longA = std::string(200, 'a') + "; " + std::string(100, 'b');
+		std::string const longB = std::string(200, 'c') + "; " + std::string(100, 'd');
+		std::string const shortOne = "Saved a copy: Genshd1-edited.rif";
+
+		auto linesLogged = [size](std::vector<std::string> const &answers) {
+			std::string last;
+			int lines = 0;
+
+			for (std::string const &words : answers)
+			{
+				std::string whole;
+
+				host::PanelPaint_AnswerText(words, size, &whole);
+				if (host::PanelPaint_AnswerLogWanted(whole, &last))
+				{
+					++lines;
+				}
+			}
+			return lines;
+		};
+
+		int const twice = linesLogged({longA, longA});
+		int const aba = linesLogged({longA, longB, longA});
+		int const aShortA = linesLogged({longA, shortOne, longA});
+		int const many = linesLogged(std::vector<std::string>(100, longA));
+		int const shortOnly = linesLogged({shortOne, shortOne, ""});
+
+		Check(twice == 1, "the same long answer twice: one line in the log (" + std::to_string(twice) + ")");
+		Check(aba == 3, "A, B, A: three lines, A goes again after B (" + std::to_string(aba) + ")");
+		Check(aShortA == 2, "A, a short answer, A: two lines, the short one in between lets A go again (" + std::to_string(aShortA) + ")");
+		Check(many == 1, "the same long answer 100 times, as a caller every frame would: one line (" + std::to_string(many) + ")");
+		Check(shortOnly == 0, "short answers and no words: never a line (" + std::to_string(shortOnly) + ")");
+
+		// the kept words are the last answer's, logged or not
+		std::string last = "(not set)";
+
+		host::PanelPaint_AnswerLogWanted("", &last);
+		Check(last.empty(), "after a short answer the kept words are empty, so the next long one goes");
 	}
 
 	printf("THE STATUS LINE\n");
