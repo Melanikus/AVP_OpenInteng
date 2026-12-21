@@ -26,7 +26,7 @@ int main(int argc, char **argv)
 	return 0;
 }
 C
-GOOD="-O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now -Wl,-z,noexecstack"
+GOOD="-O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wl,-z,relro,-z,now -Wl,-z,noexecstack"
 mk() { local name=$1; shift; gcc "$@" -o "$work/$name" "$work/p.c" 2> "$work/gcc.err" || { bad "gcc could not make $name: $(head -n 2 "$work/gcc.err" | tr '\n' ' ')"; return 1; }; }
 says() { # says WHAT WANT WORDS ARGS...
 	local what=$1 want=$2 words=$3; shift 3
@@ -37,11 +37,11 @@ says() { # says WHAT WANT WORDS ARGS...
 }
 
 mk good $GOOD && says "a program with all five: passes" 0 "" "$work/good"
-mk nopie -O2 -fno-pie -no-pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now -Wl,-z,noexecstack && says "not position-independent: refused" 1 "position-independent" "$work/nopie"
-mk norelro -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wl,-z,norelro -Wl,-z,now -Wl,-z,noexecstack && says "no RELRO segment: refused" 1 "relro" "$work/norelro"
-mk lazy -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,lazy -Wl,-z,noexecstack && says "lazy binding (RELRO but not BIND_NOW): refused" 1 "now\|bind" "$work/lazy"
-mk execstack -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now -Wl,-z,execstack && says "an executable stack: refused" 1 "stack is executable\|executable" "$work/execstack"
-mk nossp -O2 -fPIE -pie -fno-stack-protector -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2 -Wl,-z,relro,-z,now -Wl,-z,noexecstack && says "no stack protector: refused" 1 "stack protector" "$work/nossp"
+mk nopie -O2 -fno-pie -no-pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wl,-z,relro,-z,now -Wl,-z,noexecstack && says "not position-independent: refused" 1 "position-independent" "$work/nopie"
+mk norelro -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wl,-z,norelro -Wl,-z,now -Wl,-z,noexecstack && says "no RELRO segment: refused" 1 "relro" "$work/norelro"
+mk lazy -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wl,-z,relro,-z,lazy -Wl,-z,noexecstack && says "lazy binding (RELRO but not BIND_NOW): refused" 1 "now\|bind" "$work/lazy"
+mk execstack -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wl,-z,relro,-z,now -Wl,-z,execstack && says "an executable stack: refused" 1 "stack is executable\|executable" "$work/execstack"
+mk nossp -O2 -fPIE -pie -fno-stack-protector -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3 -Wl,-z,relro,-z,now -Wl,-z,noexecstack && says "no stack protector: refused" 1 "stack protector" "$work/nossp"
 mk nofortify -O2 -fPIE -pie -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -Wl,-z,relro,-z,now -Wl,-z,noexecstack && says "no fortified calls: refused" 1 "fortif" "$work/nofortify"
 printf 'this is not a program\n' > "$work/text"
 says "a plain text file: refused" 1 "elf" "$work/text"
