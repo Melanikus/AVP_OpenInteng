@@ -232,6 +232,15 @@ jobs:
             libx11-dev=2:1.8.7-1ubuntu0.1
             libgl-dev=1.7.0-1build1
             libasound2-dev=1.2.11-1ubuntu0.6
+            # the system's FFmpeg 6.1.1 (Ubuntu 24.04's own, from its signed archive): ONLY our video library is built against it (headers, and the four libraries it asks for by name); nothing of FFmpeg is built here or shipped
+            libavformat-dev=7:6.1.1-3ubuntu5
+            libavcodec-dev=7:6.1.1-3ubuntu5
+            libavutil-dev=7:6.1.1-3ubuntu5
+            libswresample-dev=7:6.1.1-3ubuntu5
+            libavformat60=7:6.1.1-3ubuntu5
+            libavcodec60=7:6.1.1-3ubuntu5
+            libavutil58=7:6.1.1-3ubuntu5
+            libswresample4=7:6.1.1-3ubuntu5
             g++-13=13.3.0-6ubuntu2~24.04.2
             gcc-13=13.3.0-6ubuntu2~24.04.2
             cpp-13=13.3.0-6ubuntu2~24.04.2
@@ -252,14 +261,14 @@ jobs:
       - name: Configure (64-bit)
         run: |
           set -euo pipefail
-          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" -DOI_VIDEO_SYSTEM_LIBRARY=ON
 
       # every test CMakeLists.txt registers is built here: ctest below runs them all, and one that was not built is a failure of its own
       # (gl_worker_context_test and gl_picture_failure_test need an X display with GLX: this machine has none, so each says so and ends with 77, which ctest counts as skipped)
       # (host_level_save_linux_test and level_save_linux_test are only BUILT here, not registered with ctest: they need a stock level to run, a file only a machine with the game has
       # (tests/linux/run-level-save-tests.sh runs them). Built, so that a change that breaks their compile, in windows_calls.cpp or the Windows test's source list, turns this job red.)
       - name: Build the editor and the tests
-        run: ninja -C build -k 0 open_inteng stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test gl_picture_failure_test image_import_linux_test host_image_decode_test host_level_save_linux_test level_save_linux_test crash_report_linux_test oom_guard_linux_test video_import_linux_test video_none_decoder_test video_film_golden_test video_gamefilms_test video_dispatch_test sound_switch_test double_click_time_test editor_start_test sound_device_linux_test path_conversion_flag_test drop_list_test
+        run: ninja -C build -k 0 open_inteng oi_video_system video_system_clip_run stand_ins_ini_test stand_ins_copy_test stand_ins_handle_test checked_size_test read_plain_file_test first_launch_ini_test put_in_place_linux_test save_folders_linux_test gl_worker_context_test gl_picture_failure_test image_import_linux_test host_image_decode_test host_level_save_linux_test level_save_linux_test crash_report_linux_test oom_guard_linux_test video_import_linux_test video_none_decoder_test video_film_golden_test video_gamefilms_test video_dispatch_test sound_switch_test double_click_time_test editor_start_test sound_device_linux_test path_conversion_flag_test drop_list_test
 
       # What the program is, said by what it is: a 64-bit ELF, and asking for no shared library but these. libopenal.so.1 is ours (built above from the pinned source, in the build folder);
       # libX11 and libGL are the system's; the rest is the C and C++ runtime. A new name here is a library we did not choose: the step fails and says which.
@@ -282,6 +291,111 @@ jobs:
 
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure
+
+      # THE PACKAGE'S SHAPE, read from what the build made: the program and our video library are put in a folder the way the package will hold them, and tools/check-system-ffmpeg-package.sh proves from what
+      # is in the files that no file of FFmpeg's is there, that the program asks for none of its libraries, and that our library asks for exactly the system's four (and the C and C++ runtime) and exports one symbol.
+      - name: The program and our video library hold no FFmpeg
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/package-shape"
+          mkdir -p "$stage"
+          install -m 0755 build/open_inteng "$stage/open_inteng"
+          install -m 0644 build/oi_video_system.so "$stage/oi_video_system.so"
+          bash tools/check-system-ffmpeg-package.sh "$stage" oi_video_system.so
+
+      # THE HOSTILE MP4 FILES AND THE FILM GRAIN, THROUGH WHAT SHIPS: a player's MP4 goes straight into the system's FFmpeg through our library. 83 files made from one clip by editing its bytes (tests/ffmpeg-hostile: the
+      # generator and the clip; nothing else is stored) are each put through Video mode's import by video_system_clip_run, which loads oi_video_system.so from beside itself as the editor does, with our code built
+      # with AddressSanitizer and UndefinedBehaviorSanitizer (the system's own FFmpeg libraries are not sanitized: what is checked is our code and every byte it reads from them). The unbroken clip is the positive
+      # control and must import. Any crash, undefined behaviour, leak, hang or unexpected exit fails the job; a file refused in words is the right answer. The kill is 120 s a file, so a slow runner cannot turn a
+      # pass into a hang. Then the film-grain check (tools/ffmpeg-grain-check.sh): the probe is built against the system's headers and libraries and the check shows that the grain is never applied.
+      - name: Hostile MP4 files and the film grain, through our library and the system's FFmpeg, under ASan and UBSan
+        run: |
+          set -euo pipefail
+          flags="-g -ffile-prefix-map=$PWD=. -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+          san="-fsanitize=address,undefined"
+          cmake -S . -B build-asan -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
+            -DOI_VIDEO_SYSTEM_LIBRARY=ON "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_CXX_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=$san" "-DCMAKE_MODULE_LINKER_FLAGS=$san" "-DCMAKE_SHARED_LINKER_FLAGS=$san"
+          ninja -C build-asan oi_video_system video_system_clip_run
+          made="$RUNNER_TEMP/ffmpeg-hostile-made"
+          mkdir -p "$made"
+          cp -r tests/ffmpeg-hostile/. "$made/"
+          ( cd "$made" && node make-hostile-mp4.js )
+          [ "$(ls "$made/out" | wc -l)" -eq 83 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 83"; exit 1; }
+          bash tools/ffmpeg-hostile-run.sh build-asan/video_system_clip_run "$made/out" "$RUNNER_TEMP/ffmpeg-hostile-reports" "$made/source/clip.mp4"
+          gcc-13 -std=c11 -O1 -Wall -Wextra -Werror tests/ffmpeg-hostile/grain_probe.c -o "$RUNNER_TEMP/grain_probe" $(pkg-config --cflags --libs libavformat libavcodec libavutil)
+          bash tools/ffmpeg-grain-check.sh "$RUNNER_TEMP/grain_probe" build-asan/video_system_clip_run "$made/out"
+
+      - name: Keep the hostile-file reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg-hostile-reports
+          path: ${{ runner.temp }}/ffmpeg-hostile-reports
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # what the next job needs: the program, our library and the clip tool as built here (the run that must have no FFmpeg on it)
+      - name: Keep the program, our library and the clip tool for the runner that has no FFmpeg
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: video-system-binaries
+          path: |
+            build/open_inteng
+            build/oi_video_system.so
+            build/video_system_clip_run
+          if-no-files-found: error
+          retention-days: 3
+
+  # THE RUNNER THAT HAS NO FFMPEG. The editor and its library are built here WITH the system's FFmpeg headers; a player may have none of the libraries. This job takes the binaries the job above built to a
+  # fresh runner, makes sure none of the system's four FFmpeg libraries is on it, and runs the clip tool on the unbroken clip: it must REFUSE, in words that name the packages to install (libavformat60,
+  # libavcodec60, libavutil58 and libswresample4), and must not crash. The loader's other rows (a library that loads but is the wrong version) are its own unit test's, with stand-in libraries.
+  video-system-absent:
+    name: The editor says what to install when the system's FFmpeg is missing
+    needs: linux-editor
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the program, our library and the clip tool
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: video-system-binaries
+          path: ${{ runner.temp }}/vs
+
+      - name: Make sure this runner has none of the system's FFmpeg libraries
+        run: |
+          set -euo pipefail
+          present() { ldconfig -p | grep -E 'lib(avformat|avcodec|avutil|swresample)\.so\.' || true; }
+          if [ -n "$(present)" ]; then
+            echo "This runner image has FFmpeg libraries; they are taken off for this job:"; present
+            sudo apt-get remove -y libavformat60 libavcodec60 libavutil58 libswresample4 || true
+            sudo ldconfig
+          fi
+          [ -z "$(present)" ] || { echo "::error::the system's FFmpeg libraries are still on this runner, so the test would prove nothing:"; present; exit 1; }
+          echo "none of libavformat, libavcodec, libavutil or libswresample is on this runner"
+
+      - name: The clip tool refuses in words that name what to install, and does not crash
+        run: |
+          set -euo pipefail
+          made="$RUNNER_TEMP/clip-made"
+          mkdir -p "$made"
+          cp -r tests/ffmpeg-hostile/. "$made/"
+          ( cd "$made" && node make-hostile-mp4.js control-clip )
+          chmod +x "$RUNNER_TEMP/vs/video_system_clip_run" "$RUNNER_TEMP/vs/open_inteng"
+          code=0
+          out=$("$RUNNER_TEMP/vs/video_system_clip_run" "$made/out/control-clip.mp4" 2>&1) || code=$?
+          printf '%s\n' "$out" | head -n 12
+          [ "$code" -ne 0 ] || { echo "::error::the clip tool went on without the system's FFmpeg"; exit 1; }
+          [ "$code" -lt 126 ] || { echo "::error::the clip tool died (exit $code) instead of refusing in words"; exit 1; }
+          for p in libavformat60 libavcodec60 libavutil58 libswresample4; do
+            printf '%s' "$out" | grep -q "$p" || { echo "::error::the words do not name $p as a package to install"; exit 1; }
+          done
+          echo "refused in words that name the four packages (exit $code)"
 
   # THE 32-BIT BUILD, which the 64-bit job above does not make. The Windows editor is 32-bit and the Linux editor's tests carry numbers that differ at 32 bits (the system call number of renameat2 is 353 here and
   # 316 on x86-64, a long is 32 bits wide, size_t wraps at 4 G, the JPEG and UTF-8 tests run their own size limits at both widths); until this job they were run at 32 bits by hand. It builds EVERYTHING the CMake
