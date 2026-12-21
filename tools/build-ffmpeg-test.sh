@@ -33,6 +33,7 @@ mk_source() {   # <top folder name> <into folder>
 # stand-in: writes down what it was given and where it ran, then makes a Makefile
 printf '%s\n' "$@" > configure.args
 pwd > configure.pwd
+printf '%s\n' '#define CONFIG_H264_DECODER 1' '#define CONFIG_HEVC_DECODER 0' '#define CONFIG_MOV_DEMUXER 1' > config_components.h
 src=$(cd "$(dirname "$0")" && pwd)
 prefix=""
 for a in "$@"; do case "$a" in --prefix=*) prefix=${a#--prefix=};; esac; done
@@ -153,6 +154,15 @@ cp "$t/pin-good.txt" "$t/pin.txt"
 # 8. same bytes twice: the stand-in is steady so --twice passes; a stand-in that writes the time into the libraries must FAIL it
 run "--twice passes on steady libraries" pass "" --twice --tarball "$t/good.tar.xz" "$t/w8"
 STUB_TIME=1 run "--twice refuses libraries that differ" refuse "different libraries" --twice --tarball "$t/good.tar.xz" "$t/w9"
+
+# 8b. --configure-only (added 2026-12-21): ends after configure, builds and installs nothing, hands out what configure wrote and lists the enabled components by name
+run "--configure-only passes" pass "" --configure-only --tarball "$t/good.tar.xz" "$t/w13"
+co=$LAST
+[ -f "$t/w13/one/build/configure.args" ] && ok "--configure-only: configure ran, out of the tree" || bad "--configure-only: configure did not run"
+[ ! -e "$t/w13/one/inst" ] && [ ! -e "$t/w13/one/build/make.log" ] && [ ! -e "$t/w13/result" ] && ok "--configure-only: nothing was built or installed" || bad "--configure-only: something was built or installed"
+[ -f "$t/w13/components/config_components.h" ] && ok "--configure-only: what configure wrote is copied out to read" || bad "--configure-only: no components folder"
+printf '%s' "$co" | grep -q "enabled DECODER (1): H264 " && printf '%s' "$co" | grep -q "enabled DEMUXER (1): MOV " && ok "--configure-only: the enabled decoders and demuxers are listed by name, the one set to 0 is not" || bad "--configure-only: the component list is wrong: $co"
+run "--twice with --configure-only is refused" refuse "cannot be given together" --twice --configure-only --tarball "$t/good.tar.xz" "$t/w14"
 
 # 9. words on the command line
 run "an unknown word is refused" refuse "unknown word" --bogus "$t/w10"

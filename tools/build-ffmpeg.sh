@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build-ffmpeg.sh: builds FFmpeg's four libraries for the Linux editor's Video mode from the PINNED tarball, and nothing else. Written 2026-12-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
 #
-#   bash tools/build-ffmpeg.sh [--tarball <file>] [--twice] <work folder>
+#   bash tools/build-ffmpeg.sh [--tarball <file>] [--twice | --configure-only] <work folder>
 #
 # THE ONE PLACE this is done: the pull request's Linux job and the release's Linux job both run this script, so a player's build and CI's are the same steps (the plan of 2026-12-20, kept with the project's documents).
 # WHAT IT DOES, IN THIS ORDER, each step refusing in words and stopping everything after it:
@@ -17,6 +17,11 @@
 #   8. writes <work>/inst/SHA256SUMS-libs (the four libraries' hashes: what BUILD.txt and the same-bytes check read), copies the LGPL 2.1 text the tarball carries (COPYING.LGPLv2.1: refuses when it has none) to
 #      <work>/inst/COPYING.LGPLv2.1, and writes <work>/inst/FFMPEG-FACTS.txt (version, address, size and SHA-256 of the tarball, the SHA-256 of the switches file, the SHA-256 of SHA256SUMS-libs): what the Linux package
 #      says where FFmpeg's exact source and our configure line are (tools/ffmpeg-package-duties.sh reads these three files and nothing else of the build).
+# --configure-only STOPS AFTER CONFIGURE (added 2026-12-21, the plan's "read the component list before the first make"): steps 1 to 6 run (the pin, the checks, the unpacking, configure out of the tree, in <work>/one/build) and then it ENDS: nothing is built
+#   (no make, not even make -n), nothing is installed, no library exists. It copies what configure wrote to read into <work>/components/ (config.h, config_components.h, ffbuild/config.mak, the four lists configure makes: codec_list.c, parser_list.c,
+#   demuxer_list.c, protocol_list.c, and bsf_list.c) and prints the enabled decoders, demuxers, parsers, protocols and bitstream filters by name with their counts. The compile list is read afterwards, by a person, from
+#   <work>/one/build with make -n (it prints the compile commands and runs none; read the Makefile's own includes first) or from the Makefiles' object lists. It cannot be given with --twice. The same script
+#   without the flag later runs the whole build in a NEW empty work folder (a work folder is never reused).
 # --twice builds a second time in a second folder from the same verified tarball and refuses unless the four libraries are the same bytes: a build that cannot be repeated cannot be audited.
 # THE TESTS: tools/build-ffmpeg-test.sh runs every refusal above with a stand-in tarball (a configure that only writes down what it was given), never FFmpeg's own configure and never the network.
 # FFMPEG_PIN_FILE and FFMPEG_SWITCHES_FILE name other files in place of the two above: for that test only; no workflow sets them.
@@ -27,16 +32,18 @@ switchesFile=${FFMPEG_SWITCHES_FILE:-$here/ffmpeg-configure-switches.txt}
 export LC_ALL=C SOURCE_DATE_EPOCH=1700000000
 refuse() { echo "refused: $1" >&2; exit 1; }
 
-tarball=""; twice=0; work=""
+tarball=""; twice=0; configureOnly=0; work=""
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--tarball) tarball=${2:-}; [ -n "$tarball" ] || refuse "--tarball needs a file"; shift 2 ;;
 		--twice) twice=1; shift ;;
+		--configure-only) configureOnly=1; shift ;;
 		-*) refuse "unknown word $1" ;;
 		*) [ -z "$work" ] || refuse "two work folders were given"; work=$1; shift ;;
 	esac
 done
-[ -n "$work" ] || { echo "usage: build-ffmpeg.sh [--tarball <file>] [--twice] <work folder>" >&2; exit 2; }
+[ -n "$work" ] || { echo "usage: build-ffmpeg.sh [--tarball <file>] [--twice | --configure-only] <work folder>" >&2; exit 2; }
+[ "$twice" -eq 0 ] || [ "$configureOnly" -eq 0 ] || refuse "--twice and --configure-only cannot be given together: nothing is built after configure"
 
 # ---- 1. the pin and the switches
 [ -f "$pinFile" ] || refuse "no pin file $pinFile"
@@ -114,10 +121,15 @@ echo "unpacked: $entries entries, $bytes bytes"
 extraC="${cflags[*]:-} -ffile-prefix-map=$work=. "    # (the last is this script's own)
 extraL="${ldflags[*]:-}"
 
-build_into() {
+configure_into() {
 	local dir=$1
 	mkdir -p -- "$dir/build"
 	( cd "$dir/build" && "$src/configure" --prefix="$dir/inst" "${switches[@]}" --extra-cflags="$extraC" --extra-ldflags="$extraL" > configure.log 2>&1 ) || { tail -n 20 "$dir/build/configure.log" >&2; refuse "configure failed (the log is $dir/build/configure.log)"; }
+}
+
+build_into() {
+	local dir=$1
+	configure_into "$dir"
 	( cd "$dir/build" && make -j"$(nproc)" > make.log 2>&1 && make install > install.log 2>&1 ) || { tail -n 20 "$dir/build/make.log" >&2; refuse "the build failed (the logs are in $dir/build)"; }
 	local libs; libs=$(cd "$dir/inst/lib" 2>/dev/null && ls -1 -- *.a 2>/dev/null | LC_ALL=C sort | tr '\n' ' ')
 	[ "$libs" = "libavcodec.a libavformat.a libavutil.a libswresample.a " ] || refuse "the build made these libraries: '$libs', and it should make libavcodec.a libavformat.a libavutil.a libswresample.a"
@@ -136,6 +148,29 @@ build_into() {
 	} > "$dir/inst/FFMPEG-FACTS.txt"
 	echo "built in $dir/inst:"; sed 's/^/  /' "$dir/inst/SHA256SUMS-libs"
 }
+
+# --configure-only: what configure made, copied out to read and listed by name; nothing is built or installed
+read_components() {
+	local dir=$1 b="$1/build" out="$work/components" f
+	mkdir -p -- "$out"
+	for f in config.h config_components.h ffbuild/config.mak libavcodec/codec_list.c libavcodec/parser_list.c libavformat/demuxer_list.c libavformat/protocol_list.c libavcodec/bsf_list.c; do
+		if [ -f "$b/$f" ] && [ ! -L "$b/$f" ]; then cp -- "$b/$f" "$out/$(echo "$f" | tr / _)"; else echo "note: configure wrote no $f"; fi
+	done
+	echo "configure only: nothing was built or installed. What configure wrote to read is in $out"
+	local kind
+	for kind in DECODER DEMUXER PARSER PROTOCOL BSF HWACCEL ENCODER MUXER; do
+		local names=""
+		[ -f "$b/config_components.h" ] && names=$(grep -E "^#define CONFIG_[A-Z0-9_]+_$kind 1\$" "$b/config_components.h" | sed -E "s/^#define CONFIG_(.*)_$kind 1\$/\1/" | LC_ALL=C sort | tr "\n" " " || true)
+		echo "enabled $kind ($(printf "%s" "$names" | wc -w)): $names"
+	done
+	echo "the compile list is read from $b with: make -n  (prints the compile commands, runs none; read the Makefile's includes first), or from the Makefiles' object lists; the four libraries to be built are libavutil, libavcodec, libavformat and libswresample"
+}
+
+if [ "$configureOnly" -eq 1 ]; then
+	configure_into "$work/one"
+	read_components "$work/one"
+	exit 0
+fi
 
 if [ "$twice" -eq 1 ]; then
 	build_into "$work/one"
