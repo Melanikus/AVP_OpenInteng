@@ -104,9 +104,10 @@ namespace host
 	// or nothing of the text is left to show.
 	bool PanelPaint_FitText(const std::string &text, const ui::Box &box, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *out);
 
-	// The status line's words made to fit `room` pixels BEFORE the width fit cuts them at their end: the words are made safe, and while they are wider than the room the EARLIER clauses (the
-	// words before a "; ") go, whole, so the newest clause stays whole ("...; Saved a copy: Stranded-edited.rif" was drawn "...; Saved a copy: Stran"). Only a last clause wider than the room
-	// on its own is left to the width fit. With no room or no font measure the safe words come back as they are.
+	// The status line's words made to fit `room` pixels BEFORE the width fit cuts them at their end: the clauses go to the byte cap first (PanelPaint_AnswerText: the safe text clips at
+	// 255 letters, which would take the newest clause), then, while the words are wider than the room, the clauses BETWEEN the first and the newest go, whole (screen_names.h
+	// ScreenNames_ClausesThatFit): the first says what the line is about ("Current module: X"), the newest is what just happened ("Saved a copy: <file>"). Only a newest clause wider than
+	// the room on its own is left to the width fit. With no room or no font measure the words come back made safe and to the byte cap.
 	std::string PanelPaint_StatusFit(const std::string &text, int64_t room, PaintLetterWidth widthOf);
 
 	// Every line the panels show this frame, in this order: the toolbar's, the list's, the field panel's, then the status line's, which

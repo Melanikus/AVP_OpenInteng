@@ -26,7 +26,8 @@ namespace host
 
 	std::string PanelPaint_StatusFit(const std::string &text, int64_t room, PaintLetterWidth widthOf)
 	{
-		std::string const safe = PanelPaint_SafeText(text);
+		// the clauses go to the byte cap first (the safe text clips at kPaintMostLetters letters, and a clip would take the newest clause), then the words are made safe
+		std::string const safe = PanelPaint_AnswerText(text, kPaintMostLetters + 1);
 
 		if (!widthOf || room <= 0)
 		{
@@ -34,13 +35,13 @@ namespace host
 		}
 
 		// the width as the game's cutter counts it: each letter's width from 0 to 1000 (a font that says more or less is held to it), summed in 64 bits
-		auto const widthFrom = [&](size_t from)
+		auto const widthOfWords = [&](std::string const &words)
 		{
 			int64_t width = 0;
 
-			for (size_t i = from; i < safe.size(); i++)
+			for (char const letter : words)
 			{
-				int const one = widthOf((unsigned char)safe[i]);
+				int const one = widthOf((unsigned char)letter);
 
 				width += one < 0 ? 0 : one > 1000 ? 1000 : one;
 			}
@@ -48,22 +49,10 @@ namespace host
 			return width;
 		};
 
-		size_t start = 0;   // where the clauses kept begin
+		std::string const kept = ScreenNames_ClausesThatFit(safe, [&](std::string const &candidate) { return widthOfWords(candidate) <= room; });
 
-		while (widthFrom(start) > room)
-		{
-			size_t const next = safe.find("; ", start);
-
-			// no clause after this one, or only an empty one: what is left is the width fit's to cut at its end
-			if (next == std::string::npos || next + 2 >= safe.size())
-			{
-				break;
-			}
-
-			start = next + 2;
-		}
-
-		return safe.substr(start);
+		// not even the newest clause fits: it is the one the width fit cuts at its end
+		return kept.empty() ? ScreenNames_NewestClause(safe) : kept;
 	}
 
 	bool PanelPaint_FitText(const std::string &text, const ui::Box &box, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *out)
@@ -163,10 +152,12 @@ namespace host
 
 		size_t count = 0;
 
+		size_t const kStatusLine = 3;   // the last of the four: the status line
+
 		for (size_t i = 0; i < 4 && count < mostItems; i++)
 		{
 			// the status line's earlier clauses go before the width fit cuts its end (PanelPaint_StatusFit)
-			std::string const text = i == 3 && layout.roomy ? PanelPaint_StatusFit(*lines[i].text, (int64_t)lines[i].box->width - 2 * kPaintMarginAcross, widthOf) : *lines[i].text;
+			std::string const text = i == kStatusLine && layout.roomy ? PanelPaint_StatusFit(*lines[i].text, (int64_t)lines[i].box->width - 2 * kPaintMarginAcross, widthOf) : *lines[i].text;
 
 			if (PanelPaint_FitText(text, *lines[i].box, widthOf, lineHeight, &items[count]))
 			{
