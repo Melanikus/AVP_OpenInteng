@@ -15,6 +15,10 @@
 
 #include <mutex>
 
+#ifndef OI_VIDEO_SYSTEM_TEST_PATH
+#include "logstring.h"
+#endif
+
 namespace host
 {
 	namespace
@@ -33,17 +37,20 @@ namespace host
 			return system;
 		}
 
+#ifdef OI_VIDEO_SYSTEM_TEST_PATH
 		std::string &PathForTests()
 		{
 			static std::string path;
 
 			return path;
 		}
+#endif
 
 		// THE ENDINGS, in one place: the words of the status line are made from this list (with their dots, as the game's films decoder's ".smk, .bik" has them)
 		char const *const kEndings[] = { ".mp4", ".m4v", ".mov" };
 	}
 
+#ifdef OI_VIDEO_SYSTEM_TEST_PATH
 	void VideoSystem_UsePathForTests(std::string const &path)
 	{
 		std::lock_guard<std::mutex> hold(LoadLock());
@@ -51,6 +58,7 @@ namespace host
 		PathForTests() = path;
 		Loaded().reset();
 	}
+#endif
 
 	namespace ffmpeg
 	{
@@ -121,10 +129,26 @@ namespace host
 
 				if (!Loaded())
 				{
+#ifdef OI_VIDEO_SYSTEM_TEST_PATH
 					std::string const path = PathForTests().empty() ? VideoSystem_DefaultPath() : PathForTests();
+#else
+					std::string const path = VideoSystem_DefaultPath();
+#endif
 					std::string words;
 
 					Loaded() = VideoSystem_Load(path, &words);
+
+#ifndef OI_VIDEO_SYSTEM_TEST_PATH   // the editor logs which FFmpeg it runs on, and a load that had something to say (a test has no log)
+					if (Loaded())
+					{
+						LogString("video library: loaded, " + Loaded()->VersionWords());
+
+						if (!Loaded()->LoadNote().empty())
+						{
+							LogString("video library: " + Loaded()->LoadNote());
+						}
+					}
+#endif
 
 					if (!Loaded())
 					{

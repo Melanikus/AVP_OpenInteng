@@ -40,6 +40,9 @@ namespace host
 		// Opens bytes[0 .. size) through the library, as VideoDecode_Open does: Done with *out set, or the result that says why not, and *why a sentence for the status line
 		VideoImportResult Open(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, std::unique_ptr<VideoDecoder> *out, std::string *why);
 
+		// What the load had to say that is not a refusal (empty when nothing): for the editor's log
+		std::string LoadNote() const;
+
 		// The library's words about what it runs on (its versionWords), for a log line; "" when it has none
 		std::string VersionWords() const;
 
@@ -50,12 +53,13 @@ namespace host
 
 		void *handle = nullptr;
 		OiVideoSystemTable const *table = nullptr;
+		std::string note;
 	};
 
 	// Loads the library at `path` (a full path), checks it as above. Null with *why (a sentence) when it is refused.
 	std::shared_ptr<VideoSystem> VideoSystem_Load(std::string const &path, std::string *why);
 
-	// THE RULE THAT A FILE OTHERS MAY CHANGE IS NOT LOADED, as a function of the file's mode bits alone (st_mode, the permission bits): true when the group or anyone else may write it (0020 or 0002). The loader asks it of the
+	// THE RULE THAT A FILE OTHERS MAY CHANGE IS NOT LOADED, as a function of the file's mode bits alone (st_mode, the permission bits): true when the group or anyone else may write it (0020 or 0002). IT READS THE PERMISSION BITS ONLY, not an ACL or an extended attribute: a file system that grants write by those is not seen by it. The loader asks it of the
 	// mode of the file it has open, and the test asks it of mode VALUES, so no file the test makes is ever writable by everyone.
 	bool VideoSystem_ModeMayBeChangedByOthers(uint32_t mode);
 

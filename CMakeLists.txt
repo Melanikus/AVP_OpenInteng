@@ -288,7 +288,7 @@ if(OI_VIDEO_SYSTEM_LIBRARY)
 		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
 	oi_apply_settings(video_system_clip_run)
-	target_compile_definitions(video_system_clip_run PRIVATE OI_GAMEFILMS_DECODER OI_VIDEO_SYSTEM_LOADER)
+	target_compile_definitions(video_system_clip_run PRIVATE OI_GAMEFILMS_DECODER OI_VIDEO_SYSTEM_LOADER OI_VIDEO_SYSTEM_TEST_PATH)
 	target_include_directories(video_system_clip_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
 	target_link_libraries(video_system_clip_run PRIVATE smackerdec binkdec pthread dl m)
 	target_link_options(video_system_clip_run PRIVATE ${OI_WORD_FLAG} ${OI_HARDENING_LINK})
@@ -604,7 +604,7 @@ add_executable(video_system_loader_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_system.cpp
 	)
 oi_apply_settings(video_system_loader_test)
-target_compile_definitions(video_system_loader_test PRIVATE OI_VIDEO_SYSTEM_LOADER OI_STUB_FOLDER="${OI_STUB_FOLDER}")
+target_compile_definitions(video_system_loader_test PRIVATE OI_VIDEO_SYSTEM_LOADER OI_VIDEO_SYSTEM_TEST_PATH OI_STUB_FOLDER="${OI_STUB_FOLDER}")
 target_include_directories(video_system_loader_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
 target_link_libraries(video_system_loader_test PRIVATE pthread dl)
 target_link_options(video_system_loader_test PRIVATE ${OI_WORD_FLAG})

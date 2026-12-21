@@ -208,6 +208,7 @@ int main()
 	std::shared_ptr<VideoSystem> good = Load(stubs + "stub_good.so", &words);
 
 	Check(good != nullptr, "loads", words);
+	Check(good && good->LoadNote().empty(), "a load that went as it should has no note (the never-unload flag took)");
 
 	if (!good)
 	{
@@ -313,6 +314,15 @@ int main()
 		file = Bytes("FAKE");
 		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && film->Info().hasSound && film->Info().soundSamples == 0, "a look at a film (no sound wanted): a sound that is counted as none is taken", words);
 		film.reset();
+
+		// the most pictures a film may have is 4,000,000, the library's own cap (its packet limit): at it is taken, one over is refused in words
+		limits = VideoDecodeLimits();
+		limits.mostSeconds = 1000000;
+		file = Bytes("FAKN");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::Done && film && film->Info().frames == 4000000, "a film of exactly 4,000,000 pictures is taken", words);
+		film.reset();
+		file = Bytes("FAKM");
+		Check(good->Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::TooLong && !film && Has(words, "4,000,000"), "a film of 4,000,001 pictures is refused in words that say the number", words);
 
 		limits = VideoDecodeLimits();
 		file = Bytes("FAKZ");

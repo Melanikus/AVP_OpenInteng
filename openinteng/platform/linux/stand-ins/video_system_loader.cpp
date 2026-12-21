@@ -25,6 +25,7 @@ namespace host
 {
 	namespace
 	{
+		int64_t const kMostFrames = 4000000;                  // the most pictures a film may have: the library's own cap on the packets it reads (kMostPackets in its wrapper), the same number here, so a library that says more is refused
 		unsigned const kMostLoads = 3000;                     // loads in one run (each is asked for by a name of its own: see VideoSystem_Load)
 		size_t const kWordsRoom = 512;                        // the room of a sentence the library writes
 		size_t const kMostWordsShown = 300;                   // the most characters of a library's or the system's text that reach a sentence of ours
@@ -190,8 +191,9 @@ namespace host
 		}
 
 		// The library's numbers, held to what the editor asked for. False with *why when one is outside.
-		bool TakeInfo(VideoDecodeLimits const &limits, std::string *why)
+		bool TakeInfo(VideoDecodeLimits const &limits, std::string *why, VideoImportResult *result)
 		{
+			*result = VideoImportResult::BadPicture;
 			OiVideoSystemInfo raw;
 
 			memset(&raw, 0, sizeof(raw));
@@ -199,6 +201,13 @@ namespace host
 			if (!system->table->info(film, &raw))
 			{
 				*why = "Import video: the video library gave no numbers for the film";
+				return false;
+			}
+
+			if (raw.frames > kMostFrames)
+			{
+				*why = "Import video: the film has more than 4,000,000 pictures, more than this editor takes";
+				*result = VideoImportResult::TooLong;
 				return false;
 			}
 
@@ -334,6 +343,11 @@ namespace host
 		}
 	}
 
+	std::string VideoSystem::LoadNote() const
+	{
+		return note;
+	}
+
 	std::string VideoSystem::VersionWords() const
 	{
 		char const *const words = table->versionWords();
@@ -410,15 +424,16 @@ namespace host
 		}
 
 		std::string numbers;
+		VideoImportResult numbersResult = VideoImportResult::BadPicture;
 
-		if (!made->TakeInfo(limits, &numbers))
+		if (!made->TakeInfo(limits, &numbers, &numbersResult))
 		{
 			if (why)
 			{
 				*why = numbers;
 			}
 
-			return VideoImportResult::BadPicture;
+			return numbersResult;
 		}
 
 		if (out)
@@ -429,6 +444,8 @@ namespace host
 		return VideoImportResult::Done;
 	}
 
+	// (The rule reads the permission bits ONLY: it does not read an ACL or an extended attribute, which a file system can use to let someone write a file whose bits say only its user may write it. The editor does not
+	// look for them; a user who gave write access that way gave it on purpose.)
 	bool VideoSystem_ModeMayBeChangedByOthers(uint32_t mode)
 	{
 		return (mode & 0022) != 0;   // 0020: the group may write, 0002: anyone else may
@@ -621,6 +638,11 @@ namespace host
 		if (kept)
 		{
 			dlclose(kept);   // the extra count that the call above took; the flag stays
+		}
+		else
+		{
+			// the library is used all the same, and unloaded at the end of the run as any library is; what is lost is only the quiet of a leak checker, so it is said, not refused
+			system->note = "the library could not be marked never-unload (RTLD_NODELETE), so the system may count some of its memory as lost when the editor ends";
 		}
 
 		system->table = table;
