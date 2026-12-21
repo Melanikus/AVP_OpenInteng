@@ -44,6 +44,7 @@
 //   beside the program. The run is made long enough for the script, and ends two frames after it. The game's own clock counts every
 //   frame as 16 ms in such a run (RenderSeam_FixedTime), so what the game times (a spinning preview, water, a track) is the same too.
 //   Its orbit:NAME step drives the camera round an object or module with the camera's own keys, a shot at each stop (key_orbit.h).
+//   orbit:-selected goes round the one object selected when the step starts (what Find Small Modules or Find Object chose), by its name.
 //
 // NO CONSOLE: the editor is a Windows program, not a console one (the project's SubSystem), so "Open with" and a double-click open its
 // window and nothing else: no black console window flashing up and closing with the reason in it. What it says on its error and normal

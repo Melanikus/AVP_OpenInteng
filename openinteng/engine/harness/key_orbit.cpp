@@ -4,6 +4,7 @@
 
 #include <math.h>
 #include <stdio.h>
+#include <string.h>   // memcmp: the selected key against each object's
 
 namespace host
 {
@@ -530,5 +531,64 @@ namespace host
 		}
 
 		orbit->started = true;
+	}
+
+	std::string KeyOrbit_SelectedName(size_t selectedObjects, uint8_t const selectedId[8], std::vector<KeyOrbitObject> const &objects, std::string *why)
+	{
+		if (selectedObjects == 0)
+		{
+			*why = "nothing is selected, or what is selected is not an object";
+			return std::string();
+		}
+
+		if (selectedObjects > 1)
+		{
+			*why = std::to_string((unsigned long long)selectedObjects) + " objects are selected: it goes round one";
+			return std::string();
+		}
+
+		KeyOrbitObject const *found = nullptr;
+
+		for (KeyOrbitObject const &one : objects)
+		{
+			if (memcmp(one.id, selectedId, sizeof(one.id)) == 0)
+			{
+				found = &one;
+				break;
+			}
+		}
+
+		if (!found)
+		{
+			*why = "the one selected is not among the level's objects";
+			return std::string();
+		}
+
+		// the name is the level file's: hostile. It must be one the orbit itself takes (orbit_command.cpp: 1 to 64 printable letters)
+		std::string const name = found->name ? found->name : "";
+		bool printable = !name.empty() && name.size() <= kKeyScriptMostOrbitName;
+
+		for (char const letter : name)
+		{
+			printable = printable && (unsigned char)letter >= 32 && (unsigned char)letter <= 126;
+		}
+
+		if (!printable)
+		{
+			*why = "the one selected has no name an orbit takes (none, empty, longer than " + std::to_string((unsigned long long)kKeyScriptMostOrbitName) + " letters, or not printable)";
+			return std::string();
+		}
+
+		for (KeyOrbitObject const &other : objects)
+		{
+			if (&other != found && other.name && name == other.name)
+			{
+				*why = "the one selected, " + name + ", has the name of another object too: the orbit finds its subject by its name, so it could go round the other one";
+				return std::string();
+			}
+		}
+
+		why->clear();
+		return name;
 	}
 }
