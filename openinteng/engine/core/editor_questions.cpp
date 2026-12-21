@@ -1494,11 +1494,13 @@ void SetTheBaseModule()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	uint8_t id[8];
+	std::string moduleName;
+	bool moduleNotFound = false;
 
 	// the selected object, or the module a click picked: a module is an object of the file too (found by its name and place), and it is what this row is for
-	if (!open || !SelectedObjectOrModuleId(id))
+	if (!open || !SelectedObjectOrModule(id, &moduleName, &moduleNotFound))
 	{
-		statusWords = "Set Base Module: select one object first";
+		statusWords = moduleNotFound ? "Set Base Module: the picked module is not found as an object of the file" : "Set Base Module: select one object first";
 		return;
 	}
 
@@ -1512,7 +1514,7 @@ void SetTheBaseModule()
 		return;
 	}
 
-	baseWords = "The selected object is the base module now (" + std::to_string(changed) + " headers changed; kept in the editor's bytes until File > Save)";
+	baseWords = (moduleName.empty() ? std::string("The selected object") : "The module " + moduleName) + " is the base module now (" + std::to_string(changed) + " headers changed; kept in the editor's bytes until File > Save)";
 	statusWords = baseWords.c_str();
 }
 

@@ -13745,21 +13745,61 @@ bool SelectedObjectId(uint8_t *id)
 	return true;
 }
 
-// The object Light Sourcing's Edge > Soft works on: the selected object, or the module picked in Select Object mode (a module is an object of the file too, found by its name and place)
-bool SelectedObjectOrModuleId(uint8_t *id)
+// The object a row works on: the selected object, or the module picked by a click (a module is an object of the file too, found by its name and place). A picked module's NAME is given back
+// (moduleName, empty for an object), so the row's words can say which one it changed; and when a module IS picked but no object of the file is found for it (two modules of one name and place,
+// or a name that can't be matched) *moduleNotFound is set, so the row says that and not "select an object first" about a module that is selected. A picked light, or nothing, is neither.
+bool SelectedObjectOrModule(uint8_t *id, std::string *moduleName, bool *moduleNotFound)
 {
+	if (moduleName)
+	{
+		moduleName->clear();
+	}
+
+	if (moduleNotFound)
+	{
+		*moduleNotFound = false;
+	}
+
 	if (SelectedObjectId(id))
 	{
 		return true;
 	}
 
 	host::Selected const selected = host::Selection_Get();
+
+	if (selected.kind != host::SelectedKind::Module)
+	{
+		return false;
+	}
+
 	std::string name;
 	int32_t world[3];
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	return selected.kind == host::SelectedKind::Module && open && open->Level() && LevelView_ModuleSite(selected.moduleIndex, &name, world) &&
+	bool const found = open && open->Level() && LevelView_ModuleSite(selected.moduleIndex, &name, world) &&
 		host::ModuleObjectBySite(open->Level(), name.c_str(), world, local_scale > 0.0 ? local_scale : 1.0, id);
+
+	if (!found)
+	{
+		if (moduleNotFound)
+		{
+			*moduleNotFound = true;
+		}
+
+		return false;
+	}
+
+	if (moduleName)
+	{
+		*moduleName = name;
+	}
+
+	return true;
+}
+
+// The object Light Sourcing's Edge > Soft works on: the selected object, or the module picked in Select Object mode
+bool SelectedObjectOrModuleId(uint8_t *id)
+{
+	return SelectedObjectOrModule(id, nullptr, nullptr);
 }
 
 std::string HexOf(const uint8_t *id)

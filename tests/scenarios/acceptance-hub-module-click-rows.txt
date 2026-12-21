@@ -2,20 +2,46 @@
 # the object selection holds objects only, so both rows said "select ... object first" about a module that was selected on the screen. A module is an object of the file too (found by its name and
 # place, as Light Sourcing's Edge > Soft and Rotate object 90 degrees already take it), and these two rows are for modules: inteng's Set Base Module (0x140) and Delete Module's Data (0x50, the
 # MODULEDT's adjacency arrays) read the object the hub's click selected; whether inteng's click list holds a module as an object is not in the notes we hold, so this is our reading.
-# RED on main b97ff68c5: step 9 "Set Base Module: select one object first", step 13 "Delete Module's Data: select an object first".
+# The words NAME the module they changed (Delete Module's Data asks nothing and destroys the module's adjacency arrays, so a person must be able to see which module a click took).
+# With nothing picked both rows still say "select ... first". NOT TESTED HERE: a picked module that no object of the file matches (two modules of one name and place) says "the picked module is
+# not found as an object of the file"; it needs such a level.
+# RED on main b97ff68c5: "Set Base Module: select one object first" and "Delete Module's Data: select an object first" after the click (steps 9 and 13).
 level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
 wait 400
+# ---- nothing picked: both rows still ask for a pick
+item 0x140
+wait 200
+expect-status Set Base Module: select one object first
+item 0x50
+wait 200
+expect-status Delete Module's Data: select an object first
+# ---- a module picked by a click
 click-win 504 364
 wait 300
 expect-status Picked: module
 item 0x140
 wait 300
 expect-status-not select one object first
-expect-status is the base module now
+expect-status The module gARAGDOR is the base module now
 item 0x50
 wait 300
 expect-status-not select an object first
-expect-status Module's data deleted
+expect-status Module's data deleted from gARAGDOR: 1 adjacency array
+# ---- a LIGHT picked in Light Sourcing is no module and no object: back on the hub nothing is selected (the hub's selection is cleared when it is left), and both rows ask for a pick again
+click-bar Mode > Light Sourcing
+wait 400
+click-win 504 364
+wait 300
+expect-status Picked: light
+click-bar Mode > Exit
+wait 400
+expect-screen Construction
+item 0x140
+wait 200
+expect-status Set Base Module: select one object first
+item 0x50
+wait 200
+expect-status Delete Module's Data: select an object first
