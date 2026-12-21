@@ -28,6 +28,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <mutex>
 #include <new>
 
 extern "C"
@@ -52,6 +53,7 @@ namespace host
 		int const kIoBufferBytes = 32768;              // the memory reader's own buffer
 		int64_t const kScanProbeBytes = 8 * 1024 * 1024;   // how far FFmpeg may read to find the streams (probesize)
 		int64_t const kScanAnalyzeMicroseconds = 5000000;  // and how much film (analyzeduration)
+		int const kMostStreams = 64;                   // streams a file may hold (a real film has a handful); more is refused before any is probed
 		int const kMostChannels = 8;
 		int const kMostSoundRate = 192000;
 		int64_t const kMostSamplesOneFrame = 1 << 20;   // one frame of sound, as the codec gives it (a hostile one may claim a great deal)
@@ -62,7 +64,17 @@ namespace host
 		char const *const kCodecWhitelist = "h264,aac";   // (check: the names the whitelist matches are the codecs' short names)
 		int64_t const kMostTimeUnits = INT64_C(1) << 61;   // the file's own pts, dts and duration are int64: past this they are not times, and adding two of them could overflow   // (check: the names the whitelist matches are the codecs' short names)
 		// THE ENDINGS, in one place: the words the status line says are made from this list (with their dots, as the game's films decoder's ".smk, .bik" has them, so the two lists join as one)
-		char const *const kEndings[] = { ".mp4", ".m4v", ".mov", ".3gp", ".mkv", ".webm", ".avi" };
+		char const *const kEndings[] = { ".mp4", ".m4v", ".mov" };   // the tier that is BUILT (configure: the MOV demuxer, H.264 and AAC); .mkv, .webm and .avi are not read on Linux
+
+		// ONE LOCK FOR EVERY CALL INTO FFMPEG (a recursive one: Open frees its film, whose destructor takes it again). The build has no threads (configure's own warning: the libraries "MUST NOT be used in a multi-threaded environment": its one-time set-ups, the codec
+		// registry and the log level are not guarded). The editor's import runs on one worker, but a thread that is not that one (a Still or a Probe asked for by the screen) must never be in the
+		// library with it, so Open, Frame, Sound and the destructor each hold this lock for the whole of their call.
+		std::recursive_mutex &FfmpegLock()
+		{
+			static std::recursive_mutex lock;
+
+			return lock;
+		}
 
 		VideoImportResult Refused(VideoImportResult result, std::string const &words, std::string *why)
 		{
@@ -131,10 +143,20 @@ namespace host
 			}
 			else if (whence == SEEK_CUR)
 			{
+				if (offset > INT64_MAX - (int64_t)reader->at)   // (a sum that would pass the biggest number is no place: signed overflow is undefined)
+				{
+					return -1;
+				}
+
 				target = (int64_t)reader->at + offset;
 			}
 			else if (whence == SEEK_END)
 			{
+				if (offset > INT64_MAX - (int64_t)reader->size)
+				{
+					return -1;
+				}
+
 				target = (int64_t)reader->size + offset;
 			}
 
@@ -205,11 +227,17 @@ namespace host
 
 				AVDictionary *options = nullptr;
 
-				av_dict_set(&options, "format_whitelist", kFormatWhitelist, 0);
-				av_dict_set(&options, "codec_whitelist", kCodecWhitelist, 0);
-				av_dict_set(&options, "protocol_whitelist", "", 0);   // no protocol at all (the build has none; io_open refuses too)
-				av_dict_set_int(&options, "probesize", kScanProbeBytes, 0);
-				av_dict_set_int(&options, "analyzeduration", kScanAnalyzeMicroseconds, 0);
+				// every one of these is checked: an option that did not get in would leave a lock open (a whitelist missing) without a word
+				bool const optionsSet = av_dict_set(&options, "format_whitelist", kFormatWhitelist, 0) >= 0 && av_dict_set(&options, "codec_whitelist", kCodecWhitelist, 0) >= 0 &&
+					av_dict_set(&options, "protocol_whitelist", "", 0) >= 0 &&   // no protocol at all (the build has none; io_open refuses too)
+					av_dict_set_int(&options, "probesize", kScanProbeBytes, 0) >= 0 && av_dict_set_int(&options, "analyzeduration", kScanAnalyzeMicroseconds, 0) >= 0;
+
+				if (!optionsSet)
+				{
+					av_dict_free(&options);
+					Close();
+					return Refused(VideoImportResult::CantRead, "there was no memory to read it", why);
+				}
 
 				int const opened = avformat_open_input(&format, nullptr, nullptr, &options);   // (on a failure it frees `format` and sets it to null; the IO is ours to free)
 
@@ -218,10 +246,44 @@ namespace host
 				if (opened < 0)
 				{
 					Close();
-					return Refused(VideoImportResult::NotAVideo, "it is not a film of a kind this editor reads (mp4, mov, mkv, webm or avi with a picture and sound the editor takes)", why);
+					return Refused(VideoImportResult::NotAVideo, "it is not a film of a kind this editor reads on Linux (mp4, mov or m4v, H.264 picture, AAC sound)", why);
 				}
 
-				if (avformat_find_stream_info(format, nullptr) < 0)
+				// THE PROBE RUNS THE DECODERS TOO (avformat_find_stream_info opens each stream's codec and decodes the first pictures to learn their shape: demux.c, try_decode_frame). They must be held to the
+				// same rules as the decoder opened below, or a hostile file's picture size is allocated and its film grain applied before any limit of ours is looked at: for every stream, the most pixels
+				// (the limit's side squared), the film grain asked as side data (so the grain code never runs), and one thread. A file with more streams than any film has is refused first.
+				if (format->nb_streams > (unsigned)kMostStreams)
+				{
+					Close();
+					return Refused(VideoImportResult::NotAVideo, "it has more streams in it than this editor takes", why);
+				}
+
+				unsigned const streamCount = format->nb_streams;
+				AVDictionary **const perStream = static_cast<AVDictionary **>(av_calloc(streamCount > 0 ? streamCount : 1, sizeof(AVDictionary *)));
+				bool probeOptions = perStream != nullptr;
+
+				for (unsigned i = 0; probeOptions && i < streamCount; i++)
+				{
+					probeOptions = av_dict_set_int(&perStream[i], "max_pixels", (int64_t)limits.mostSide * (int64_t)limits.mostSide, 0) >= 0 && av_dict_set(&perStream[i], "export_side_data", "film_grain", 0) >= 0 &&
+						av_dict_set_int(&perStream[i], "threads", 1, 0) >= 0;
+				}
+
+				int const probed = probeOptions ? avformat_find_stream_info(format, perStream) : AVERROR(ENOMEM);
+
+				for (unsigned i = 0; perStream && i < streamCount; i++)
+				{
+					av_dict_free(&perStream[i]);
+				}
+
+				av_free(perStream);
+
+				if (!probeOptions)
+				{
+					Close();
+					return Refused(VideoImportResult::CantRead, "there was no memory to read it", why);
+				}
+
+				if (probed < 0)
 				{
 					Close();
 					return Refused(VideoImportResult::NotAVideo, "its streams could not be read", why);
@@ -382,7 +444,7 @@ namespace host
 							// a time past the limits' seconds is a film that is too long, said now, before anything is decoded
 							int64_t const micro = av_rescale_q(time - (scan->firstPts == INT64_MIN ? 0 : scan->firstPts), stream->time_base, microseconds);
 
-							if (micro > limits.mostSeconds * 1000000 + 1000000)
+							if (micro == INT64_MIN || micro > limits.mostSeconds * 1000000 + 1000000)   // (INT64_MIN: av_rescale_q's word for "it does not fit")
 							{
 								av_packet_unref(packet);
 								return Refused(VideoImportResult::TooLong, "it is longer than " + std::to_string((long long)limits.mostSeconds) + " s, the most that is taken", why);
@@ -391,6 +453,13 @@ namespace host
 
 						if (packet->duration > 0)
 						{
+							// the sum is held under the bound before it is made: each duration may be up to 2^61 (above), and a few of them would pass the biggest number (signed overflow is undefined)
+							if (packet->duration > kMostTimeUnits - scan->durationSum)
+							{
+								av_packet_unref(packet);
+								return Refused(VideoImportResult::NotAVideo, "its times are not numbers this editor takes", why);
+							}
+
 							scan->durationSum += packet->duration;
 						}
 					}
@@ -441,7 +510,14 @@ namespace host
 						if (read < 0)
 						{
 							ended = true;
-							avcodec_send_packet(codecContext, nullptr);
+
+							int const flushResult = avcodec_send_packet(codecContext, nullptr);   // the end, sent once, to let the codec give back what it still holds
+
+							if (flushResult < 0 && flushResult != AVERROR_EOF)
+							{
+								return Refused(kind == AVMEDIA_TYPE_VIDEO ? VideoImportResult::BadPicture : VideoImportResult::BadSound, "its codec could not be told the film has ended", why);
+							}
+
 							sent = true;
 						}
 						else if (packet->stream_index == streamIndex)
@@ -580,6 +656,11 @@ namespace host
 
 			~FfmpegFilm()
 			{
+				std::lock_guard<std::recursive_mutex> guard(FfmpegLock());
+
+				// the tracks are closed here, inside the lock (their own destructors run after this body, and close nothing twice)
+				videoTrack.Close();
+				soundTrack.Close();
 				swr_free(&resampler);
 				av_channel_layout_uninit(&inLayout);
 			}
@@ -646,6 +727,11 @@ namespace host
 				if (scan.endPts != INT64_MIN && scan.firstPts != INT64_MIN)
 				{
 					lengthMs = av_rescale_q(scan.endPts - scan.firstPts, time, milliseconds);
+
+					if (lengthMs == INT64_MIN)   // (av_rescale_q's word for "it does not fit")
+					{
+						return Refused(VideoImportResult::TooLong, "its length is more than a number this editor takes", why);
+					}
 				}
 
 				// the pictures a second: the container's average if it is a number in bounds, else the pictures over the length
@@ -718,6 +804,11 @@ namespace host
 						int64_t const ticks = soundScan.durationSum > 0 ? soundScan.durationSum : (soundScan.endPts != INT64_MIN && soundScan.firstPts != INT64_MIN ? soundScan.endPts - soundScan.firstPts : 0);
 						int64_t const samples = ticks > 0 ? av_rescale_q(ticks, soundTime, AVRational{ 1, kVideoImportSoundRate }) : 0;
 
+						if (samples == INT64_MIN)   // (av_rescale_q's word for "it does not fit")
+						{
+							return Refused(VideoImportResult::TooLong, "its sound is longer than a number this editor takes", why);
+						}
+
 						if (samples > 0)
 						{
 							info.hasSound = true;
@@ -740,6 +831,8 @@ namespace host
 
 			bool Frame(int64_t n, std::vector<uint8_t> *bgra, int64_t *timeUnits, std::string *why) override
 			{
+				std::lock_guard<std::recursive_mutex> guard(FfmpegLock());
+
 				if (why)
 				{
 					why->clear();
@@ -792,6 +885,11 @@ namespace host
 						if (stamp != AV_NOPTS_VALUE && stamp <= kMostTimeUnits && stamp >= -kMostTimeUnits)   // (a time past the bound is no time: the picture's place by its number is used)
 						{
 							*timeUnits = av_rescale_q(stamp - firstPts, timeBase, hundredNanoseconds);
+
+							if (*timeUnits == INT64_MIN)   // (av_rescale_q's word for "it does not fit": the picture's place by its number is used)
+							{
+								*timeUnits = (int64_t)((double)index * 10000000.0 / info.framesPerSecond);
+							}
 						}
 						else
 						{
@@ -820,6 +918,8 @@ namespace host
 
 			bool Sound(int64_t from, int64_t count, std::vector<int16_t> *samples, std::string *why) override
 			{
+				std::lock_guard<std::recursive_mutex> guard(FfmpegLock());
+
 				if (why)
 				{
 					why->clear();
@@ -1063,8 +1163,16 @@ namespace host
 							return false;
 						}
 
-						av_channel_layout_copy(&inLayout, &layout);
+						int const keptLayout = av_channel_layout_copy(&inLayout, &layout);
+
 						av_channel_layout_uninit(&layout);
+
+						if (keptLayout < 0)
+						{
+							*why = "Import video: there was no memory for its sound";
+							return false;
+						}
+
 						inRate = frame->sample_rate;
 						inFormat = frame->format;
 						resamplerReady = true;
@@ -1157,6 +1265,8 @@ namespace host
 		{
 			return Refused(VideoImportResult::TooBig, "the file is larger than this editor can read", why);
 		}
+
+		std::lock_guard<std::recursive_mutex> guard(FfmpegLock());   // held for the whole open (declared before the film, so the film is freed while it is still held)
 
 		static std::atomic<bool> loudnessSet(false);
 

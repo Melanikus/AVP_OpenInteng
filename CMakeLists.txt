@@ -212,6 +212,12 @@ option(OI_FFMPEG_DECODER "the Linux video import reads MP4 through FFmpeg's stat
 set(OI_FFMPEG_SOURCE "" CACHE PATH "the FFmpeg source folder (for its headers)")
 set(OI_FFMPEG_BUILD "" CACHE PATH "the folder FFmpeg was configured and built in")
 if(OI_FFMPEG_DECODER)
+	# the two folders go into compile and link lines: plain characters only (letters, digits and / . _ + -), so a folder name cannot carry a flag or a quote into them
+	foreach(folder OI_FFMPEG_SOURCE OI_FFMPEG_BUILD)
+		if(NOT "${${folder}}" MATCHES "^[A-Za-z0-9_./+-]+$")
+			message(FATAL_ERROR "OI_FFMPEG_DECODER: ${folder} has a character that is not a letter, a digit or one of / . _ + -")
+		endif()
+	endforeach()
 	if(NOT OI_GAMEFILMS_DECODER OR OI_PNGFILM_STANDIN)
 		message(FATAL_ERROR "OI_FFMPEG_DECODER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two) and not with the PNG-film test build")
 	endif()
