@@ -24,6 +24,48 @@ namespace host
 		return PanelPaint_SafeText(ScreenNames_CutFit(words, size < kPaintMostLetters + 1 ? size : kPaintMostLetters + 1));
 	}
 
+	std::string PanelPaint_StatusFit(const std::string &text, int64_t room, PaintLetterWidth widthOf)
+	{
+		std::string const safe = PanelPaint_SafeText(text);
+
+		if (!widthOf || room <= 0)
+		{
+			return safe;
+		}
+
+		// the width as the game's cutter counts it: each letter's width from 0 to 1000 (a font that says more or less is held to it), summed in 64 bits
+		auto const widthFrom = [&](size_t from)
+		{
+			int64_t width = 0;
+
+			for (size_t i = from; i < safe.size(); i++)
+			{
+				int const one = widthOf((unsigned char)safe[i]);
+
+				width += one < 0 ? 0 : one > 1000 ? 1000 : one;
+			}
+
+			return width;
+		};
+
+		size_t start = 0;   // where the clauses kept begin
+
+		while (widthFrom(start) > room)
+		{
+			size_t const next = safe.find("; ", start);
+
+			// no clause after this one, or only an empty one: what is left is the width fit's to cut at its end
+			if (next == std::string::npos || next + 2 >= safe.size())
+			{
+				break;
+			}
+
+			start = next + 2;
+		}
+
+		return safe.substr(start);
+	}
+
 	bool PanelPaint_FitText(const std::string &text, const ui::Box &box, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *out)
 	{
 		if (!out || !widthOf)
@@ -123,7 +165,10 @@ namespace host
 
 		for (size_t i = 0; i < 4 && count < mostItems; i++)
 		{
-			if (PanelPaint_FitText(*lines[i].text, *lines[i].box, widthOf, lineHeight, &items[count]))
+			// the status line's earlier clauses go before the width fit cuts its end (PanelPaint_StatusFit)
+			std::string const text = i == 3 && layout.roomy ? PanelPaint_StatusFit(*lines[i].text, (int64_t)lines[i].box->width - 2 * kPaintMarginAcross, widthOf) : *lines[i].text;
+
+			if (PanelPaint_FitText(text, *lines[i].box, widthOf, lineHeight, &items[count]))
 			{
 				count++;
 			}

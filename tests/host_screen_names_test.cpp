@@ -170,6 +170,8 @@ int main()
 		Check(host::ScreenNames_CutFit(a + "; " + b, 240) == a + "; " + b, "two clauses that fit are kept");
 		Check(host::ScreenNames_CutFit(std::string(300, 'x'), 240) == std::string(239, 'x'), "one long clause with no clause end before the limit: cut at the limit (239 and the end mark)");
 		Check(host::ScreenNames_CutFit("; " + std::string(300, 'x'), 240) == std::string(239, 'x'), "a clause end at the very start: the empty clause goes, the long one is cut at the limit");
+		Check(host::ScreenNames_CutFit(std::string(300, 'x') + "; ", 240) == std::string(239, 'x'), "words that END in \"; \" (an empty last clause): never dropped to nothing, the long clause is cut at the limit");
+		Check(host::ScreenNames_CutFit(std::string(100, 'a') + "; " + std::string(100, 'b') + "; " + std::string(100, 'c') + "; ", 240) == std::string(100, 'b') + "; " + std::string(100, 'c') + "; ", "three clauses and an empty last one: the first goes, the rest stay with the end");
 		Check(host::ScreenNames_CutFit(std::string(239, 'x'), 240) == std::string(239, 'x'), "239 letters fit 240 bytes whole");
 		Check(host::ScreenNames_CutFit(std::string(240, 'x'), 240) == std::string(239, 'x'), "240 letters do not: 239 and the end mark");
 		Check(host::ScreenNames_CutFit("abc", 1).empty() && host::ScreenNames_CutFit("abc", 0).empty() && host::ScreenNames_CutFit("", 240).empty(), "a buffer of one byte or none holds nothing; empty words stay empty");
