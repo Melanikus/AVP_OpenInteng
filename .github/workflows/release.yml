@@ -44,6 +44,10 @@ concurrency:
   group: release
   cancel-in-progress: false
 
+# No library built by another run goes into a build (Tao 1): vcpkg has no binary source at all, in every step of every job here (tools/check-vcpkg-no-cache.js)
+env:
+  VCPKG_BINARY_SOURCES: clear
+
 jobs:
   check:
     name: Check this commit may be released

@@ -7,9 +7,11 @@
 //
 // It refuses, naming the file and the line:
 //   1. an actions/cache step (cache, cache/restore or cache/save) that has anything to do with vcpkg, or any text naming vcpkg-archives;
-//   2. a VCPKG_BINARY_SOURCES setting that is not exactly "clear", and a --binarysource word that is not clear (files, nuget, x-gha, http: any provider brings built code in);
-//   3. a step that builds the libraries (vcpkg.exe ... install, or AvPx's build-and-package.ps1) that does not set VCPKG_BINARY_SOURCES: clear in its own env: with none,
-//      vcpkg uses its default cache folder of the machine it runs on.
+//   2. a VCPKG_BINARY_SOURCES setting that is not exactly "clear", and any --binarysource that is not written exactly --binarysource=clear or --binarysource clear (files, nuget,
+//      x-gha, http: any provider brings built code in; a quoted value, or one that goes on after clear, is refused too, so no shape of the flag hides one);
+//   3. a workflow file that mentions vcpkg and does not set VCPKG_BINARY_SOURCES: clear in its WORKFLOW-level env (every step of every job inherits it, whatever the step runs: a
+//      variable that holds vcpkg.exe, a plain "vcpkg install", a script that calls it); with none, vcpkg uses its default cache folder of the machine it runs on;
+//   4. as an extra, a step that builds the libraries (vcpkg.exe ... install, or AvPx's build-and-package.ps1) that does not set VCPKG_BINARY_SOURCES: clear in its own env.
 // Lines that are only a comment are not read. It reads the workflows (and the repository's own actions) line by line, as they are written here: a check of our own files, not
 // a YAML reader.
 //
@@ -65,8 +67,21 @@ for (const file of files) {
 		const binary = /VCPKG_BINARY_SOURCES\s*[:=]\s*(.*?)\s*$/.exec(line.text);
 		if (binary && binary[1].replace(/^['"]|['"]$/g, '') !== 'clear') problems.push(`${where}:${line.n} sets VCPKG_BINARY_SOURCES to "${binary[1]}", and it must be exactly clear (no provider: nothing built is taken from anywhere)`);
 
-		const flag = /--binarysource[= ]\s*([^\s`'"]+)/.exec(line.text);
-		if (flag && flag[1] !== 'clear') problems.push(`${where}:${line.n} gives vcpkg --binarysource ${flag[1]}, and it must be clear`);
+		// Every --binarysource on the line is read, and each must be followed by exactly =clear or a space and clear, and nothing that goes on after the word
+		for (const after of line.text.split(/--binarysource/i).slice(1)) {
+			if (!/^(=|\s+)clear(?![A-Za-z0-9_;,.:\\\/-])/.test(after)) problems.push(`${where}:${line.n} gives vcpkg --binarysource${after.slice(0, 60)}, and it must be written exactly --binarysource=clear or --binarysource clear`);
+		}
+	}
+
+	// The workflow-level env: the lines of a top-level "env:" (no indent), up to the next top-level key
+	if (/^\.github\/workflows\//.test(where) && lines.some(l => /vcpkg/i.test(l.text))) {
+		let inEnv = false, clear = false;
+		for (const line of lines) {
+			if (/^env:\s*$/.test(line.text)) { inEnv = true; continue; }
+			if (inEnv && /^\S/.test(line.text)) inEnv = false;
+			if (inEnv && /^\s+VCPKG_BINARY_SOURCES\s*:\s*clear\s*$/.test(line.text)) clear = true;
+		}
+		if (!clear) problems.push(`${where} mentions vcpkg and doesn't set VCPKG_BINARY_SOURCES: clear in its workflow-level env (a top-level env: block), which every step of every job would inherit`);
 	}
 
 	for (const step of steps) {
@@ -81,4 +96,4 @@ if (problems.length > 0) {
 	for (const p of problems) console.log('REFUSED: ' + p);
 	process.exit(1);
 }
-console.log(`ok: ${files.length} workflow files read; no kept vcpkg build, no binary source but clear, every step that builds the libraries says clear`);
+console.log(`ok: ${files.length} workflow files read; no kept vcpkg build, no binary source but clear, every workflow that mentions vcpkg says clear for all its steps`);

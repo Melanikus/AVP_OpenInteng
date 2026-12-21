@@ -33,6 +33,10 @@ on:
 permissions:
   contents: read
 
+# No library built by another run goes into a build (Tao 1): vcpkg has no binary source at all, in every step of every job here (tools/check-vcpkg-no-cache.js)
+env:
+  VCPKG_BINARY_SOURCES: clear
+
 # One run at a time for each pull request: a newer head cancels the run it replaces. A push to main, or a run started by hand, has a group of its
 # own (its commit), so it is never queued behind another or cancelled: GitHub cancels a waiting run in a shared group even when
 # cancel-in-progress is false.
