@@ -64,6 +64,15 @@ int main()
 	Check(VideoWords_Film(VideoFilmFrom::PreviewTemp, "folder\\") == "the preview film  in the temp folder" && VideoWords_Film(VideoFilmFrom::GameFmvs, "") == "FMVs\\",
 		"a name that is all folder, or none: no folder is said, nothing is read past its end");
 
+	// A FILE OVER THE MOST (2026-12-21): one byte over the 256 MB a read takes said "is 256 MB; at most 256 MB is taken"
+	using host::VideoWords_FileTooBig;
+
+	Check(VideoWords_FileTooBig(256ull * 1024 * 1024 + 1, 256ull * 1024 * 1024) == "is more than 256 MB; at most 256 MB is taken", "one byte over the most: \"is more than 256 MB\"");
+	Check(VideoWords_FileTooBig(257ull * 1024 * 1024 - 1, 256ull * 1024 * 1024) == "is more than 256 MB; at most 256 MB is taken", "just under the next megabyte: still more than the most");
+	Check(VideoWords_FileTooBig(257ull * 1024 * 1024, 256ull * 1024 * 1024) == "is 257 MB; at most 256 MB is taken", "a whole megabyte over: its own size, as before");
+	Check(VideoWords_FileTooBig(300ull * 1024 * 1024, 256ull * 1024 * 1024) == "is 300 MB; at most 256 MB is taken", "300 MB: its own size, as before");
+	Check(VideoWords_FileTooBig(0, 0) == "is more than 0 MB; at most 0 MB is taken" && VideoWords_FileTooBig(~0ull, 1) == "is 17592186044415 MB; at most 0 MB is taken", "the extremes give words and never read past anything");
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed ? 1 : 0;
 }
