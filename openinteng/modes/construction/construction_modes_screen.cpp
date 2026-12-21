@@ -202,10 +202,13 @@ void DeleteTheModuleData()
 		return;
 	}
 
-	// nothing in the object selection: the module a click picked is the object this row is for (a module is an object of the file too, found by its name and place)
-	if (count == 0 ? !SelectedObjectOrModuleId(id) : !host::Selection_SetMember(0, id))
+	// nothing in the object selection: the module a click picked is the object this row is for (a module is an object of the file too, found by its name and place); its name goes in the words
+	std::string moduleName;
+	bool moduleNotFound = false;
+
+	if (count == 0 ? !SelectedObjectOrModule(id, &moduleName, &moduleNotFound) : !host::Selection_SetMember(0, id))
 	{
-		Answer("Delete Module's Data: select an object first");
+		Answer(moduleNotFound ? "Delete Module's Data: the picked module is not found as an object of the file" : "Delete Module's Data: select an object first");
 		return;
 	}
 
@@ -225,7 +228,7 @@ void DeleteTheModuleData()
 	}
 
 	LoadTheObjectListAgain();
-	Answer("Module's data deleted: " + std::to_string(removed) + " adjacency array" + (removed == 1 ? "" : "s") + " (kept in the editor's bytes until File > Save)");
+	Answer((moduleName.empty() ? std::string("Module's data deleted: ") : "Module's data deleted from " + moduleName + ": ") + std::to_string(removed) + " adjacency array" + (removed == 1 ? "" : "s") + " (kept in the editor's bytes until File > Save)");
 }
 
 // Merge Objects (FUN_0044a950, menu-reads-5.txt, called from FUN_004452b0 0x445d03): the FIRST selected object's shape takes in each other selected

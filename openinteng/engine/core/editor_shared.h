@@ -1108,6 +1108,7 @@ bool PlacementFlyHoldsTheCopy();   // Object Placement's F is flying the object 
 bool TrackMarkerSnapping();        // V snaps the track's flying end marker now (T-3b; defined with the snap state)
 size_t PlacementObjectCount();   // "Num Objects" (inteng's DAT_008f4ef4): the placement list's size, the same in Object Placement and Track Editing (T-4b; defined with the list)
 bool SelectedObjectOrModuleId(uint8_t *id);
+bool SelectedObjectOrModule(uint8_t *id, std::string *moduleName, bool *moduleNotFound);   // with the picked module's name, and whether a picked module was found as no object
 extern int32_t smallLimit;
 extern std::vector<host::ObjectTypeCall> typeCalls;
 extern size_t typeAsking;
