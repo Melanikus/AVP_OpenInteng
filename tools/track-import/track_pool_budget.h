@@ -7,7 +7,7 @@
 // The import must never need more than the level has free.
 //
 // WHERE THE NUMBER COMES FROM: open the level in the editor; its state line's "levelmemory" says "taken N of 40 left X ..." (level_view.cpp, LevelView_MemoryWords). The
-// level's free memory is (40 - N) + X MiB: whole free blocks, and X left in the block in use. Stock Colony: taken 6, left 0.63, so 34.63.
+// level's free memory is (40 - N) + X MiB: whole free blocks, and X left in the block in use. Stock Colony: taken 6, left 0.23, so 34.23 (it was 0.63 and 34.63 before the game's pool began to start every piece on a multiple of 16).
 //
 // WHAT IS COUNTED: each track's sections, the one large allocation (180 bytes a section). Each track object also takes a few small pieces from the same memory (its
 // controller, object_setup.cpp:262; its tools template, :934; its strategy's block and name, :607-619), and the tracks are allocated while the level is built, among its

@@ -117,7 +117,7 @@ An animation baked in Blender becomes a set of **track objects** that move toget
    - `smooth` lets the game smooth the motion through the keys. The game then ignores the part's offset, so each part turns about
      its own origin.
    - `--pool-free-mib` is the level's free memory, as the editor's status line shows it when the level opens: on Rebellion's Colony,
-     **Level memory: 6 of 40 blocks taken, 34.63 MB free**, so `--pool-free-mib 34.63`. The tracks are fitted into it the way the
+     **Level memory: 6 of 40 blocks taken, 34.23 MB free**, so `--pool-free-mib 34.23`. The tracks are fitted into it the way the
      game packs them, and an import that wouldn't fit is refused, naming the first track that doesn't. Without it, the import keeps
      to 4 MB.
 5. **Check.** `track-import check <final.rif> <anim.json>` plays every part together with the game's own track code, 100 loops at

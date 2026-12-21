@@ -80,7 +80,8 @@ expect-hierarchy-text Can Crawl
 expect-dialog Can Crawl
 click-button No
 expect-no-dialog
-expect-status Can Crawl: the module left as it is
+# the words keep the waypoint since 6bbbf7054 (Can Crawl on for waypoint N: ...): the scene was left with the old ones
+expect-status Can Crawl on for waypoint 0: the module left as it is
 key W
 expect-status Can Crawl off for waypoint
 expect-hierarchy-count 0 Can Crawl
