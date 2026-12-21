@@ -281,19 +281,6 @@ jobs:
       - name: The build refuses the pinned tarball with one byte changed
         run: bash tools/ffmpeg-refusal-proof.sh "$RUNNER_TEMP/ffmpeg/ffmpeg.tar.xz" "$RUNNER_TEMP/ffmpeg-refusal"
 
-      # THE SCAN SET (tools/ffmpeg-scan-set.sh): code/ holds exactly the files the build compiled or read (the compiler's own dependency files name them), as patched, for the code scanner; sca/ holds the whole unpatched
-      # tarball, none removed, for the composition scanner. SCAN-SET.txt counts them and lists the SHA-256 of every file of code/. They are the same files on every run of the same build.
-      - name: FFmpeg's scan set, made from the build
-        run: bash tools/ffmpeg-scan-set.sh "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/ffmpeg-scan-set"
-
-      - name: FFmpeg's scan set, kept
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ffmpeg-scan-set
-          path: ${{ runner.temp }}/ffmpeg-scan-set
-          if-no-files-found: error
-          retention-days: 14
-
       - name: Configure (64-bit)
         run: |
           set -euo pipefail
@@ -432,6 +419,32 @@ jobs:
           echo "$SNYK_CLI_SHA256  $RUNNER_TEMP/snyk" | sha256sum -c -
           chmod +x "$RUNNER_TEMP/snyk"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      # FFMPEG'S SCAN SET AND ITS GATE (pull request). The libraries are built here from the pinned tarball with our patches (one build: the Linux job builds it twice and proves the bytes the same), and tools/ffmpeg-scan-set.sh
+      # makes the two folders the scanners read from what that build compiled: code/ (the files the compiler's own dependency files name, as patched) and sca/ (the whole unpatched tarball, none removed).
+      # tools/ffmpeg-scan-gate.sh then runs Snyk Code on code/ and Snyk Open Source (unmanaged) on sca/ and FAILS on any finding, on any C or C++ file Snyk Code did not analyse (its count must be the number
+      # SCAN-SET.txt lists) and on a scan that recognised nothing. A finding fixed by a patch is gone from the next run; there is no way to make this pass but to fix the code.
+      - name: FFmpeg, built from the pinned tarball for the scan
+        run: |
+          set -euo pipefail
+          bash tools/build-ffmpeg.sh "$RUNNER_TEMP/ffmpeg"
+          bash tools/ffmpeg-scan-set.sh "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/ffmpeg-scan-set"
+
+      - name: Snyk on FFmpeg (Code on what is compiled, Open Source on the whole tarball)
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: bash tools/ffmpeg-scan-gate.sh "$RUNNER_TEMP/ffmpeg-scan-set" "$RUNNER_TEMP/ffmpeg-scan-reports"
+
+      - name: Keep FFmpeg's scan set and its reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg-scan-set
+          path: |
+            ${{ runner.temp }}/ffmpeg-scan-set
+            ${{ runner.temp }}/ffmpeg-scan-reports
+          if-no-files-found: error
+          retention-days: 14
 
       # Exit 1 is findings, which fail at once. Exit 2 or more is an error, retried; it fails if it never clears.
       - name: Snyk Code (SAST)

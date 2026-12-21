@@ -39,6 +39,11 @@ on:
 # Nothing by default: each job says what it needs, and only the last one can write anything.
 permissions: {}
 
+# The Snyk CLI, pinned: the same version and SHA-256 as build.yml's.
+env:
+  SNYK_CLI_VERSION: v1.1308.3
+  SNYK_CLI_SHA256: 5f323f45885341ea1473639859271925912ece82a2f77bc146bb4468f9838840
+
 # One at a time, so that two runs can't be checking the same version at once.
 concurrency:
   group: release
@@ -763,6 +768,52 @@ jobs:
   # name (tools/vt-programs.ps1); every other file is covered by the zip's own scan. What comes back is from outside our code, so AvPx's tools/check-virustotal.ps1 (at the pinned commit) reads every
   # answer before anything here believes it (Tao 3). The owner's ruling, 2026-11-08: if any scanner flags it, the draft is still made, its
   # text starts by saying so, and the run ends red. The key is in the release environment, and only the two scan jobs read it (this one for the zip, scan-linux for the Linux tar.gz); it can write nothing.
+  scan-ffmpeg:
+    name: FFmpeg's code and tarball are scanned clean
+    needs: [check, sca]
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the security gate
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install the pinned Snyk CLI
+        run: |
+          curl -fsSL "https://downloads.snyk.io/cli/$SNYK_CLI_VERSION/snyk-linux" -o "$RUNNER_TEMP/snyk"
+          echo "$SNYK_CLI_SHA256  $RUNNER_TEMP/snyk" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/snyk"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      # FFMPEG'S SCAN SET AND ITS GATE (release). The libraries are built here from the pinned tarball with our patches (one build: the Linux job builds it twice and proves the bytes the same), and tools/ffmpeg-scan-set.sh
+      # makes the two folders the scanners read from what that build compiled: code/ (the files the compiler's own dependency files name, as patched) and sca/ (the whole unpatched tarball, none removed).
+      # tools/ffmpeg-scan-gate.sh then runs Snyk Code on code/ and Snyk Open Source (unmanaged) on sca/ and FAILS on any finding, on any C or C++ file Snyk Code did not analyse (its count must be the number
+      # SCAN-SET.txt lists) and on a scan that recognised nothing. A finding fixed by a patch is gone from the next run; there is no way to make this pass but to fix the code.
+      - name: FFmpeg, built from the pinned tarball for the scan
+        run: |
+          set -euo pipefail
+          bash tools/build-ffmpeg.sh "$RUNNER_TEMP/ffmpeg"
+          bash tools/ffmpeg-scan-set.sh "$RUNNER_TEMP/ffmpeg" "$RUNNER_TEMP/ffmpeg-scan-set"
+
+      - name: Snyk on FFmpeg (Code on what is compiled, Open Source on the whole tarball)
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: bash tools/ffmpeg-scan-gate.sh "$RUNNER_TEMP/ffmpeg-scan-set" "$RUNNER_TEMP/ffmpeg-scan-reports"
+
+      - name: Keep FFmpeg's scan set and its reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg-scan-set
+          path: |
+            ${{ runner.temp }}/ffmpeg-scan-set
+            ${{ runner.temp }}/ffmpeg-scan-reports
+          if-no-files-found: error
+          retention-days: 14
+
   scan:
     name: Scan the package on VirusTotal
     needs: build
@@ -1186,7 +1237,7 @@ jobs:
 
   publish:
     name: Make the draft release
-    needs: [check, build, scan, sca, build-linux, scan-linux]
+    needs: [check, build, scan, sca, build-linux, scan-linux, scan-ffmpeg]
     runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
     timeout-minutes: 15
     environment: release
