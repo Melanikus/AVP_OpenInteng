@@ -269,8 +269,8 @@ int main()
 
 			if (f >= 2)
 			{
-				Check(lower(helps).find("more") != std::string::npos && lower(helps).find("less") != std::string::npos, which + ": " + fields[f].name + "'s help says what more and what less do ('" +
-					helps + "')");
+				// (what LESS does is not said: each size's least is its default, so less cannot be typed; the along size says why in the refusal for a number under it)
+				Check(lower(helps).find("more") != std::string::npos, which + ": " + fields[f].name + "'s help says what more does ('" + helps + "')");
 			}
 
 			if (f + 1 < fieldCount)
@@ -304,9 +304,8 @@ int main()
 		Check(overLabelled && overLabel.text == "Overwrite already linked modules" && overLabel.box.x == over.x + 0x10 && overLabel.box.y == over.y, which +
 			": its label to its right: '" + overLabel.text + "'");
 		Check(overLabelled && overHelp.box.y == over.y && overHelp.box.x >= overLabel.box.x + (int32_t)overLabel.text.size() * 7 && !overHelp.text.empty() &&
-			overHelp.text.size() <= host::kAlienAutoWaypointHelpLetters && overHelp.text.find('\n') == std::string::npos && overHelp.text.find("Rebellion") != std::string::npos &&
-			lower(overHelp.text).find("kept") != std::string::npos && lower(overHelp.text).find("ticked") != std::string::npos, which + ": its help on its row, past its label: "
-			"unticked, the linked modules are kept, most likely Rebellion's own ('" + overHelp.text + "')");
+			overHelp.text.size() <= host::kAlienAutoWaypointHelpLetters && overHelp.text.find('\n') == std::string::npos && overHelp.text == "unticked: modules with alien waypoints are kept", which + ": its help on its row, past its label: "
+			"unticked, the modules with alien waypoints are kept ('" + overHelp.text + "')");
 
 		// inside the window: each part's box, and a label's longest line at inteng's ~7 px a letter (a label's words are drawn from its x on, not cut at its box)
 		bool inside = true;
@@ -453,8 +452,69 @@ int main()
 	Check(!host::AlienAutoWaypoint_PlotCounts(answers, nullptr, &why), "no counts given: false");
 
 	// THE OWNER'S SIZES read on Ok (autoplot_volumes.h): the fields as they open are the defaults; a number out of its range is REFUSED, named, with the reason (Vasquez's
-	// dialog-knobs-2026-11-21.md: under 2500 along every value tried broke the climb; up and under were scored only as the pairs 1000 / 300 and 1200 / 550), and nothing is
+	// dialog-knobs-2026-11-21.md: along: below 2500 a climbing alien can get stuck in the crease; up and under: only the ranges shown), and nothing is
 	// changed; nothing typed is the default (-1)
+	// EVERY WORD OF THE WINDOW, EXACTLY (#202): a map maker reads these, so no tuning note, score, test name or level name of ours can come back unseen. The labels in the window's order
+	{
+		std::vector<std::string> const expected = {
+			"Every AI module of the level, plotted with these counts and sizes\n(each field starts with its default)",
+			"Climb-ins (0 to 8, default 1)",
+			"The most floor-to-ceiling climbs in each AI module. 0: it has none of its own.",
+			"Get-outs (0 to 8, default 1)",
+			"0: none, entries drop to the floor. 1 or more: one at most, none in a low room.",
+			"Airduct on the modules it plots (aliens crawl there)",
+			"Overwrite already linked modules",
+			"unticked: modules with alien waypoints are kept",
+			"Corridor aim along (mm): 2500 to 10000, default 2500",
+			"Waypoint's distance along the corridor from the climb's middle. More: farther.",
+			"Kept about 1 m from the ends. Unused if the climb is well inside the corridor.",
+			"Upper-face aim, up (mm): 1000 to 1200, default 1000",
+			"How far up the sloped ceiling face, from the crease, the waypoint is put. More:",
+			"the alien is turned into the face and backs off. A face shorter than up and",
+			"under together, or an aim that misses the lower piece: the face's edge instead.",
+			"Upper-face aim, under (mm): 300 to 550, default 300",
+			"How far under that face the waypoint is put. More: a hanging alien's body may",
+			"not hold it."
+		};
+		host::DialogFormSpec const plain = host::AlienAutoWaypoint_PlotForm(false, std::string());
+		std::vector<std::string> got;
+
+		for (host::DialogWidget const &w : plain.widgets)
+		{
+			if (w.type == host::DialogWidgetType::Label)
+			{
+				got.push_back(w.text);
+			}
+		}
+
+		std::string firstDifference = "none";
+
+		for (size_t i = 0; i < expected.size() || i < got.size(); i++)
+		{
+			if (i >= expected.size() || i >= got.size() || expected[i] != got[i])
+			{
+				firstDifference = "line " + std::to_string((unsigned long long)i) + ": '" + (i < got.size() ? got[i] : std::string("(none)")) + "'";
+				break;
+			}
+		}
+
+		Check(got == expected, "the window's words, every label and help line, are exactly the plain ones (first difference: " + firstDifference + ")");
+
+		host::DialogFormSpec const named = host::AlienAutoWaypoint_PlotForm(true, "SHED05");
+		std::string intro;
+
+		for (host::DialogWidget const &w : named.widgets)
+		{
+			if (w.type == host::DialogWidgetType::Label)
+			{
+				intro = w.text;
+				break;
+			}
+		}
+
+		Check(intro == "Type the modules' names (spaces between them), then the counts and sizes\neach AI module is plotted with (each field starts with its default)", "the window with names: its first words are the plain ones");
+	}
+
 	form = host::AlienAutoWaypoint_PlotForm(false, std::string());
 	ok = host::AlienAutoWaypoint_ReadPlotForm(false, form.widgets, &answers);
 	Check(ok && answers.highAlong == "2500" && answers.highUp == "1000" && answers.highUnder == "300", "the sizes read as the form opens: 2500, 1000, 300 ('" + answers.highAlong + "', '" +
@@ -469,14 +529,16 @@ int main()
 	};
 
 	Refused const refused[] = {
-		{ "2499", "1000", "300", "Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 every value tried broke the climb)" },
-		{ "600", "1000", "300", "Corridor aim along (mm): '600' is not a whole number from 2500 to 10000 (under 2500 every value tried broke the climb)" },
-		{ "10001", "1000", "300", "Corridor aim along (mm): '10001' is not a whole number from 2500 to 10000 (under 2500 every value tried broke the climb)" },
-		{ "2500", "1300", "300", "Upper-face aim, up (mm): '1300' is not a whole number from 1000 to 1200 (only 1000 with 300 and 1200 with 550 were tested)" },
-		{ "2500", "999", "300", "Upper-face aim, up (mm): '999' is not a whole number from 1000 to 1200 (only 1000 with 300 and 1200 with 550 were tested)" },
-		{ "2500", "1000", "200", "Upper-face aim, under (mm): '200' is not a whole number from 300 to 550 (only 1000 with 300 and 1200 with 550 were tested)" },
-		{ "2500", "1000", "-5", "Upper-face aim, under (mm): '-5' is not a whole number from 300 to 550 (only 1000 with 300 and 1200 with 550 were tested)" },
-		{ "2500", "1000", "551", "Upper-face aim, under (mm): '551' is not a whole number from 300 to 550 (only 1000 with 300 and 1200 with 550 were tested)" },
+		{ "2499", "1000", "300", "Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)" },
+		{ "600", "1000", "300", "Corridor aim along (mm): '600' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)" },
+		{ "10001", "1000", "300", "Corridor aim along (mm): '10001' is not a whole number from 2500 to 10000" },
+		{ "-5", "1000", "300", "Corridor aim along (mm): '-5' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)" },
+		{ "abc", "1000", "300", "Corridor aim along (mm): 'abc' is not a whole number from 2500 to 10000" },
+		{ "2500", "1300", "300", "Upper-face aim, up (mm): '1300' is not a whole number from 1000 to 1200" },
+		{ "2500", "999", "300", "Upper-face aim, up (mm): '999' is not a whole number from 1000 to 1200" },
+		{ "2500", "1000", "200", "Upper-face aim, under (mm): '200' is not a whole number from 300 to 550" },
+		{ "2500", "1000", "-5", "Upper-face aim, under (mm): '-5' is not a whole number from 300 to 550" },
+		{ "2500", "1000", "551", "Upper-face aim, under (mm): '551' is not a whole number from 300 to 550" },
 	};
 
 	for (Refused const &r : refused)

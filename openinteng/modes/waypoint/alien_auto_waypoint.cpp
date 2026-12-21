@@ -313,7 +313,7 @@ namespace host
 		}
 
 		// One count or size of the dialog: its label's name, its range and default, the help lines under it (plain words, each at most kAlienAutoWaypointHelpLetters
-		// letters: what it is, what more and what less do, with the scored runs' numbers), and the reason a refusal of it gives (none for the counts)
+		// letters: what it is, what more and what less do, in plain words with no test numbers), and the reason a refusal of it gives (none for the counts)
 		struct PlotField
 		{
 			char const *name;
@@ -329,19 +329,19 @@ namespace host
 		{
 			static std::vector<PlotField> const fields = {
 				{ "Climb-ins", kAutoPlotLeastClimbIns, kAutoPlotMostClimbIns, kAutoPlotDefaultClimbIns, false,
-					{ "The most floor-to-ceiling climbs per AI module; 0: each floor goes straight up." }, nullptr },
+					{ "The most floor-to-ceiling climbs in each AI module. 0: it has none of its own." }, nullptr },
 				{ "Get-outs", kAutoPlotLeastGetOuts, kAutoPlotMostGetOuts, kAutoPlotDefaultGetOuts, false,
-					{ "The most ceiling-to-floor attack drops per AI module; 0: drop where lanes end." }, nullptr },
+					{ "0: none, entries drop to the floor. 1 or more: one at most, none in a low room." }, nullptr },
 				{ "Corridor aim along (mm)", kAutoPlotLeastHighAlong, kAutoPlotMostHighAlong, kAutoPlotVolumeHighAlong, true,
-					{ "How far along a corridor a climber aims after a sloped side. Less: it wedges in",
-						"the crease (600: 1,636 stalled frames, 2500: 26); more slides it to the far end." }, "under 2500 every value tried broke the climb" },
+					{ "Waypoint's distance along the corridor from the climb's middle. More: farther.",
+						"Kept about 1 m from the ends. Unused if the climb is well inside the corridor." }, "under 2500 a climbing alien can get stuck in the crease" },
 				{ "Upper-face aim, up (mm)", kAutoPlotLeastHighUp, kAutoPlotMostHighUp, kAutoPlotVolumeHighUp, true,
-					{ "How far up the sloped ceiling face the aim sits. More turns the climber into",
-						"the face (it backs off). Less, or a face shorter than up + under: the edge.",
-						"Scored only as 1000 with 300 and 1200 with 550: better on stretch 1, worse on 2." }, "only 1000 with 300 and 1200 with 550 were tested" },
+					{ "How far up the sloped ceiling face, from the crease, the waypoint is put. More:",
+						"the alien is turned into the face and backs off. A face shorter than up and",
+						"under together, or an aim that misses the lower piece: the face's edge instead." }, nullptr },
 				{ "Upper-face aim, under (mm)", kAutoPlotLeastHighUnder, kAutoPlotMostHighUnder, kAutoPlotVolumeHighUnder, true,
-					{ "How far under that face the aim sits (tested only with up). More: the body may",
-						"never hold it; less nears the face, where no box holds it (the gencor01 loop)." }, "only 1000 with 300 and 1200 with 550 were tested" },
+					{ "How far under that face the waypoint is put. More: a hanging alien's body may",
+						"not hold it." }, nullptr },
 			};
 
 			return fields;
@@ -405,10 +405,10 @@ namespace host
 		// take the Modules dialog past inteng's 480: the two box rows are a line each, 0x12, where the Airduct row alone was 0x18)
 		DialogWidget overwrite = Part(DialogWidgetType::Check, { 0x1e, y, 12, 12 }, std::string());
 
-		overwrite.checked = false;   // off: the modules that have alien waypoints, most likely Rebellion's own, are kept
+		overwrite.checked = false;   // off: the modules that have alien waypoints are kept as they are
 		spec.widgets.push_back(overwrite);
 		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x1e + 0x10, y, 0xe0, 0x12 }, "Overwrite already linked modules"));
-		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x118, y, 0x150, 0x12 }, "unticked: kept, most likely Rebellion's own"));
+		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x118, y, 0x150, 0x12 }, "unticked: modules with alien waypoints are kept"));
 		y += 0x12;
 
 		// THE OWNER'S SIZES (autoplot_volumes.h): where a climber aims after a sloped side
@@ -500,6 +500,49 @@ namespace host
 		return kept == 0 ? std::string() : ", " + std::to_string((unsigned long long)kept) + " kept, already linked";
 	}
 
+	namespace
+	{
+		// whether what was typed is a number (an optional minus sign and up to 9 digits, spaces and tabs round it left out) below `least`
+		bool TypedIsUnder(std::string const &typed, int32_t least)
+		{
+			size_t first = 0, last = typed.size();
+
+			while (first < last && (typed[first] == ' ' || typed[first] == '\t'))
+			{
+				first++;
+			}
+
+			while (last > first && (typed[last - 1] == ' ' || typed[last - 1] == '\t'))
+			{
+				last--;
+			}
+
+			bool const minus = first < last && typed[first] == '-';
+
+			if (minus)
+			{
+				first++;
+			}
+
+			if (first == last || last - first > 9)
+			{
+				return false;
+			}
+
+			for (size_t at = first; at < last; at++)
+			{
+				if (typed[at] < '0' || typed[at] > '9')
+				{
+					return false;
+				}
+			}
+
+			long long const number = std::stoll(typed.substr(first, last - first));
+
+			return (minus ? -number : number) < (long long)least;
+		}
+	}
+
 	bool AlienAutoWaypoint_PlotCounts(AlienAutoWaypointPlotAnswers const &answers, AutoPlotVolumeCounts *counts, std::string *why)
 	{
 		if (!counts)
@@ -517,7 +560,7 @@ namespace host
 		{
 			if (!AlienAutoWaypoint_ParseCount(*typed[f], fields[f].least, fields[f].most, -1, fields[f].name, into[f], why))
 			{
-				if (why && fields[f].refusalReason)
+				if (why && fields[f].refusalReason && TypedIsUnder(*typed[f], fields[f].least))   // (the reason says why the range starts where it does: given only for a number under it)
 				{
 					*why += std::string(" (") + fields[f].refusalReason + ")";
 				}
