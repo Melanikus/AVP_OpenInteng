@@ -332,8 +332,8 @@ namespace host
 		}
 	}
 
-	bool FmvPreview_Start(std::string const &folder, std::string const &name, char const *settingsFile, FmvPreviewPlace const &where, std::string *words,
-		FmvPreviewLayer drawnOn)
+	bool FmvPreview_Start(std::string const &folder, std::string const &name, VideoFilmFrom from, char const *settingsFile, FmvPreviewPlace const &where,
+		std::string *words, FmvPreviewLayer drawnOn)
 	{
 		ULONGLONG const asked = GetTickCount64();   // how long the start takes, for the harness (fmvpreview "started in")
 		ULONGLONG mark = asked;
@@ -349,7 +349,7 @@ namespace host
 		FmvPreview_Stop();
 		lap("stop");
 
-		std::string const shown = "FMVs\\" + name;
+		std::string const shown = VideoWords_Film(from, name);   // the film named where it really is (a game film in FMVs, or Preview's own in the temp folder)
 		model::SmkHeader header;
 		std::string why;
 
@@ -358,7 +358,7 @@ namespace host
 		case FmvFileRead::Read:
 			break;
 		case FmvFileRead::Missing:
-			*words = "No " + shown + " to play: copy it into the game folder's FMVs";
+			*words = VideoWords_FilmMissing(from, name);
 			return false;
 		default:
 			*words = "Not played: " + shown + " is not a Smacker video the game can play";

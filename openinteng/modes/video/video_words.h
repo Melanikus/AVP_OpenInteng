@@ -45,4 +45,41 @@ namespace host
 	{
 		return why.empty() ? std::string("Not played: the game's film decoder could not be started") : why;
 	}
+
+	// WHERE THE FILM THE PREVIEW PLAYS COMES FROM (added 2026-12-21). The film preview (fmv_preview.h) plays a film from one of two places, and the one who starts it
+	// says which, so that its words name the place the film is really in. Before, every film was named "FMVs\<name>": a Video mode Preview that could not start said
+	// "the decoder would not open FMVs\preview-5421.smk", a file that was never there, because Preview's own film is in the temp folder.
+	enum class VideoFilmFrom
+	{
+		GameFmvs,      // the game's own FMVs folder: Strategy's Message window, and a test build's -fmvplay
+		PreviewTemp,   // Video mode's Preview: its own film, made a moment before in the temp folder (video_mode.h VideoMode_PreviewFolder)
+	};
+
+	// the film's own name, without any folder in front of it: the words never show a folder's whole path (a temp folder's path holds the user's own name)
+	inline std::string VideoWords_FilmOwnName(std::string const &name)
+	{
+		size_t const lastSeparator = name.find_last_of("\\/");
+
+		return lastSeparator == std::string::npos ? name : name.substr(lastSeparator + 1);
+	}
+
+	// the film as the preview's words name it: "FMVs\message47.smk" for a game film, "the preview film preview-5421.smk in the temp folder" for Preview's own.
+	// Words only: nothing is ever opened by them
+	inline std::string VideoWords_Film(VideoFilmFrom from, std::string const &name)
+	{
+		std::string const own = VideoWords_FilmOwnName(name);
+
+		return from == VideoFilmFrom::GameFmvs ? "FMVs\\" + own : "the preview film " + own + " in the temp folder";
+	}
+
+	// the words when the film isn't there: a game film can be copied into the game's FMVs; Preview's own film was made a moment before, so something took it away
+	inline std::string VideoWords_FilmMissing(VideoFilmFrom from, std::string const &name)
+	{
+		if (from == VideoFilmFrom::GameFmvs)
+		{
+			return "No " + VideoWords_Film(from, name) + " to play: copy it into the game folder's FMVs";
+		}
+
+		return "Not played: " + VideoWords_Film(from, name) + " is not there any more";
+	}
 }
