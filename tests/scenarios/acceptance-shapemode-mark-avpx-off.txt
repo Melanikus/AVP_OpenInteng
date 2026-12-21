@@ -44,9 +44,11 @@ click-bar Shape > Apply the new pieces...
 wait 600
 state
 expect-dialog Shape Mode: apply the new pieces
-expect-field-has dialoglabels OpenOutsideTest.rif IS in
+# a phrase lies inside ONE line of the dialog: the text is broken by pixels (c4970e330, 12-20), so a phrase across two lines is no match; each is one fragment of a line
+expect-field-has dialoglabels OpenOutsideTest.rif
+expect-field-has dialoglabels IS in the shape folder
 expect-field-has dialoglabels the shape folder (ShapeFolder=)
-expect-field-has dialoglabels the level remembers these pieces
+expect-field-has dialoglabels the level remembers these
 picture 1
 click-button Apply
 wait 3000
