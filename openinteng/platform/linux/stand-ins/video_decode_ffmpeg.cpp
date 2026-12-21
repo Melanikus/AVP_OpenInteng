@@ -282,7 +282,8 @@ namespace host
 				for (unsigned i = 0; probeOptions && i < streamCount; i++)
 				{
 					probeOptions = av_dict_set_int(&perStream[i], "max_pixels", (int64_t)limits.mostSide * (int64_t)limits.mostSide, 0) >= 0 && av_dict_set(&perStream[i], "export_side_data", "film_grain", 0) >= 0 &&
-						av_dict_set_int(&perStream[i], "threads", 1, 0) >= 0 && av_dict_set(&perStream[i], "codec_whitelist", kCodecWhitelist, 0) >= 0;
+						av_dict_set_int(&perStream[i], "threads", 1, 0) >= 0 && av_dict_set(&perStream[i], "codec_whitelist", kCodecWhitelist, 0) >= 0 &&
+						av_dict_set_int(&perStream[i], "ec", 0, 0) >= 0;   // ("ec": no repair of damaged pictures in the probe's own decoding either; said where the decoder is opened below)
 				}
 
 				int const probed = probeOptions ? avformat_find_stream_info(format, perStream) : AVERROR(ENOMEM);
@@ -386,6 +387,11 @@ namespace host
 					codecContext->export_side_data |= AV_CODEC_EXPORT_DATA_FILM_GRAIN;
 					// ONE THREAD ONLY: the decoder starts no threads of its own, so a hostile file's decode stays on the calling thread, held by the lock (FfmpegLock).
 					codecContext->max_pixels = (int64_t)limits.mostSide * (int64_t)limits.mostSide;
+					// DAMAGED PICTURES ARE NOT REPAIRED BY THE DECODER (added 2026-12-21). When a picture's data is damaged, FFmpeg by default guesses the lost blocks from their neighbours and from the pictures
+					// before ("error concealment": error_concealment, the option "ec", is 3 by default). On a hostile film that claims 4096 x 4084 over broken data, FFmpeg 6.1 spent about 90 ms a picture in that
+					// guessing: 16 to 20 s for its 180 pictures, measured, against 0.13 s with it off, and the import of a 104 KB file took 98 s under the sanitizers. It is also a large piece of code that
+					// runs only on damaged input. With 0 the decoder leaves a damaged block as it decoded it; a sound film has no damaged block, so its pictures are the same to the byte.
+					codecContext->error_concealment = 0;
 
 					AVDictionary *decoderOptions = nullptr;
 
