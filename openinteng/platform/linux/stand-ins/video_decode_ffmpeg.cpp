@@ -21,6 +21,7 @@
 
 #include "ffmpeg_decoder.h"
 #include "video_decode.h"
+#include "yuv_to_bgra.h"
 
 #include <errno.h>
 #include <string.h>
@@ -491,51 +492,41 @@ namespace host
 			int64_t packetsRead = 0;
 		};
 
-		// ---- the picture to B, G, R, A, from the pixel shapes of the tier (our own sums, no libswscale)
-		struct Matrix
-		{
-			int rv, gu, gv, bu;   // 16.16: the red from V, the green from U and from V, the blue from U
-		};
-
-		inline uint8_t Clamp8(int value)
-		{
-			return value < 0 ? 0 : (value > 255 ? 255 : (uint8_t)value);
-		}
+		// ---- the picture to B, G, R, A: the pixel shapes of the tier, handed to our own sums in yuv_to_bgra.h (no libswscale)
 
 		// false, with *why, for a shape not taken or a frame whose planes do not hold what the size says
 		bool ConvertToBgra(AVFrame const *frame, uint32_t width, uint32_t height, std::vector<uint8_t> *bgra, std::string *why)
 		{
 			int const format = frame->format;
-			int chromaShiftX = 1;
-			int chromaShiftY = 1;
-			bool gray = false;
-			bool fullRange = frame->color_range == AVCOL_RANGE_JPEG;
+			YuvPicture picture;
+
+			picture.fullRange = frame->color_range == AVCOL_RANGE_JPEG;
 
 			switch (format)
 			{
 				case AV_PIX_FMT_YUV420P:
 					break;
 				case AV_PIX_FMT_YUVJ420P:
-					fullRange = true;
+					picture.fullRange = true;
 					break;
 				case AV_PIX_FMT_YUV422P:
-					chromaShiftY = 0;
+					picture.chromaShiftY = 0;
 					break;
 				case AV_PIX_FMT_YUVJ422P:
-					chromaShiftY = 0;
-					fullRange = true;
+					picture.chromaShiftY = 0;
+					picture.fullRange = true;
 					break;
 				case AV_PIX_FMT_YUV444P:
-					chromaShiftX = 0;
-					chromaShiftY = 0;
+					picture.chromaShiftX = 0;
+					picture.chromaShiftY = 0;
 					break;
 				case AV_PIX_FMT_YUVJ444P:
-					chromaShiftX = 0;
-					chromaShiftY = 0;
-					fullRange = true;
+					picture.chromaShiftX = 0;
+					picture.chromaShiftY = 0;
+					picture.fullRange = true;
 					break;
 				case AV_PIX_FMT_GRAY8:
-					gray = true;
+					picture.gray = true;
 					break;
 				default:
 				{
@@ -552,60 +543,33 @@ namespace host
 				return false;
 			}
 
-			uint32_t const chromaWidth = (width + (chromaShiftX ? 1u : 0u)) >> chromaShiftX;
-			uint32_t const chromaHeight = (height + (chromaShiftY ? 1u : 0u)) >> chromaShiftY;
+			picture.width = width;
+			picture.height = height;
 
-			if (!frame->data[0] || frame->linesize[0] < (int)width || (!gray && (!frame->data[1] || !frame->data[2] || frame->linesize[1] < (int)chromaWidth || frame->linesize[2] < (int)chromaWidth)))
+			// the matrix: the frame's own colour space where it says one, else the picture's size decides
+			picture.matrix = YuvMatrix_For(frame->colorspace == AVCOL_SPC_BT709, frame->colorspace == AVCOL_SPC_SMPTE170M || frame->colorspace == AVCOL_SPC_BT470BG, height);
+
+			// each plane with the bytes that are really there: from the plane's start to the end of the buffer FFmpeg holds it in. A row step below one (a picture stored
+			// bottom row first) is not taken; yuv_to_bgra.h then checks every row the picture needs fits inside those bytes before it reads one.
+			int const planeCount = picture.gray ? 1 : 3;
+
+			for (int i = 0; i < planeCount; i++)
 			{
-				*why = "Import video: a picture's rows are not the size it says (or turned over: not taken)";
-				return false;
-			}
+				AVBufferRef const *const buffer = av_frame_get_plane_buffer(frame, i);
+				uint8_t const *const start = frame->data[i];
 
-			// the matrix: the frame's own colour space where it says one, else the picture's size decides (a high-definition picture is 709, any other 601)
-			bool const hd = frame->colorspace == AVCOL_SPC_BT709 || (frame->colorspace != AVCOL_SPC_SMPTE170M && frame->colorspace != AVCOL_SPC_BT470BG && height >= 720);
-			Matrix const matrix = hd ? Matrix{ 103206, -12276, -30679, 121609 } : Matrix{ 91881, -22554, -46802, 116130 };   // 1.5748, -0.1873, -0.4681, 1.8556 (709) / 1.402, -0.3441, -0.7141, 1.772 (601), x 65536
-			int const lumaOffset = fullRange ? 0 : 16;
-			int const lumaScale = fullRange ? 65536 : 76309;   // 255 / 219 x 65536
-			int const chromaScale = fullRange ? 65536 : 74898; // 255 / 224 x 65536
-
-			bgra->assign((size_t)width * (size_t)height * 4u, 0);
-
-			for (uint32_t y = 0; y < height; y++)
-			{
-				uint8_t const *const luma = frame->data[0] + (size_t)y * (size_t)frame->linesize[0];
-				uint8_t const *const blue = gray ? nullptr : frame->data[1] + (size_t)(y >> chromaShiftY) * (size_t)frame->linesize[1];
-				uint8_t const *const red = gray ? nullptr : frame->data[2] + (size_t)(y >> chromaShiftY) * (size_t)frame->linesize[2];
-				uint8_t *const out = &(*bgra)[(size_t)y * (size_t)width * 4u];
-
-				(void)chromaHeight;
-
-				for (uint32_t x = 0; x < width; x++)
+				if (!buffer || !buffer->data || !start || frame->linesize[i] < 1 || start < buffer->data || (size_t)(start - buffer->data) >= buffer->size)
 				{
-					int const yy = ((int)luma[x] - lumaOffset) * lumaScale;
-
-					if (gray)
-					{
-						int const v = Clamp8((yy + 32768) >> 16);
-
-						out[x * 4 + 0] = (uint8_t)v;
-						out[x * 4 + 1] = (uint8_t)v;
-						out[x * 4 + 2] = (uint8_t)v;
-					}
-					else
-					{
-						int const u = (((int)blue[x >> chromaShiftX]) - 128) * chromaScale >> 16;
-						int const v = (((int)red[x >> chromaShiftX]) - 128) * chromaScale >> 16;
-
-						out[x * 4 + 0] = Clamp8((yy + matrix.bu * u + 32768) >> 16);
-						out[x * 4 + 1] = Clamp8((yy + matrix.gu * u + matrix.gv * v + 32768) >> 16);
-						out[x * 4 + 2] = Clamp8((yy + matrix.rv * v + 32768) >> 16);
-					}
-
-					out[x * 4 + 3] = 255;
+					*why = "Import video: a picture's rows are not the size it says (or turned over: not taken)";
+					return false;
 				}
+
+				picture.planes[i] = start;
+				picture.strides[i] = (size_t)frame->linesize[i];
+				picture.planeBytes[i] = buffer->size - (size_t)(start - buffer->data);
 			}
 
-			return true;
+			return YuvToBgra(picture, bgra, why);
 		}
 
 		// ---- the decoder
@@ -726,7 +690,16 @@ namespace host
 					return result;
 				}
 
-				if (soundFound)
+				if (soundFound && !limits.needSound)
+				{
+					// A LOOK AT THE FILM (Probe) or ONE PICTURE OF IT (Still) needs no sound: its length would take a second walk over every packet of the file. The sound is found to be
+					// there and one the editor takes (its rate and channels, checked by the Open above), not walked: its length stays 0, no sound decoder is opened, and Sound() gives
+					// silence (as the game's films do, gamefilm_smk.cpp). A sound track with no packets says hasSound here and not on a full open; what is imported is the full open's.
+					info.hasSound = true;
+					info.soundRate = (uint32_t)kVideoImportSoundRate;
+					info.soundChannels = 1;
+				}
+				else if (soundFound)
 				{
 					ScanResult soundScan;
 
@@ -858,9 +831,9 @@ namespace host
 					return false;
 				}
 
-				if (!info.hasSound)
+				if (!info.hasSound || !limits.needSound)
 				{
-					samples->insert(samples->end(), (size_t)count, 0);   // no sound: silence
+					samples->insert(samples->end(), (size_t)count, 0);   // no sound, or a sound not asked for at the open: silence
 					return true;
 				}
 
@@ -909,7 +882,7 @@ namespace host
 
 				nextFrame = 0;
 
-				if (info.hasSound)
+				if (info.hasSound && limits.needSound)
 				{
 					return OpenSoundDecoder(why);
 				}
