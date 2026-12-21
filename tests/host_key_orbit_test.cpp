@@ -401,6 +401,53 @@ int main()
 			"at three quarters it tries the 8 places once more and then fails with its line (" + said + ")");
 	}
 
+	// THE SUBJECT "-selected" (added 2026-12-21 for the AvP port): the orbit goes round the one object selected when its step starts, by that object's name, so a tour that orbits what
+	// Find Small Modules chose follows the module it chose (the Construction tour orbited the storage cube by name, and went stale when the cube left every list)
+	{
+		KeyOrbitObject const cage = { "AVPXCAGE", { 1, 0, 0, 0, 0, 0, 0, 0 } };
+		KeyOrbitObject const newbs1 = { "NEWBS1", { 2, 0, 0, 0, 0, 0, 0, 0 } };
+		KeyOrbitObject const base1b = { "base1b", { 3, 0, 0, 0, 0, 0, 0, 0 } };
+		std::vector<KeyOrbitObject> const level = { cage, newbs1, base1b };
+		std::string said;
+
+		Check(KeyScript_Parse("orbit:-selected:45:360:3000:135", &steps, &why) && steps.size() == 1 && steps[0].kind == KeyStepKind::Orbit && steps[0].text == kKeyOrbitSelected,
+			"orbit:-selected:45:360:3000:135 is an orbit step whose subject is the word -selected");
+
+		std::string const name = KeyOrbit_SelectedName(1, newbs1.id, level, &said);
+
+		Check(name == "NEWBS1", "one object selected (NEWBS1, as Find Small Modules leaves it): the orbit's subject is its name (\"" + name + "\", said: " + said + ")");
+		Check(KeyOrbit_SelectedName(1, cage.id, level, &said) == "AVPXCAGE", "the same word follows the selection: AVPXCAGE when that one is selected");
+
+		Check(KeyOrbit_SelectedName(0, newbs1.id, level, &said).empty() && said.find("nothing") != std::string::npos, "refused: nothing selected, or not an object (" + said + ")");
+		Check(KeyOrbit_SelectedName(2, newbs1.id, level, &said).empty() && said.find("2 objects") != std::string::npos, "refused: two objects selected (" + said + ")");
+
+		uint8_t const stranger[8] = { 9, 9, 9, 9, 9, 9, 9, 9 };
+
+		Check(KeyOrbit_SelectedName(1, stranger, level, &said).empty() && said.find("not among") != std::string::npos, "refused: a key no object of the level has (" + said + ")");
+
+		// HOSTILE: the names are the level file's
+		std::string const tooLong(kKeyScriptMostOrbitName + 1, 'a');
+		KeyOrbitObject const unnamed = { nullptr, { 4, 0, 0, 0, 0, 0, 0, 0 } };
+		KeyOrbitObject const empty = { "", { 5, 0, 0, 0, 0, 0, 0, 0 } };
+		KeyOrbitObject const control = { "bad\nname", { 6, 0, 0, 0, 0, 0, 0, 0 } };
+		KeyOrbitObject const longName = { tooLong.c_str(), { 7, 0, 0, 0, 0, 0, 0, 0 } };
+		std::vector<KeyOrbitObject> const odd = { unnamed, empty, control, longName };
+		bool allRefused = true;
+
+		for (KeyOrbitObject const &one : odd)
+		{
+			allRefused = allRefused && KeyOrbit_SelectedName(1, one.id, odd, &said).empty() && said.find("name") != std::string::npos;
+		}
+
+		Check(allRefused, "refused: a selected object with no name, an empty one, a line break in it, or one past " + std::to_string(kKeyScriptMostOrbitName) + " letters (" + said + ")");
+
+		// two objects with the selected one's name: the orbit finds its subject by name, so it could go round the other one
+		KeyOrbitObject const twin = { "NEWBS1", { 8, 0, 0, 0, 0, 0, 0, 0 } };
+		std::vector<KeyOrbitObject> const twins = { cage, newbs1, twin };
+
+		Check(KeyOrbit_SelectedName(1, newbs1.id, twins, &said).empty() && said.find("another object") != std::string::npos, "refused: another object has the selected one's name (" + said + ")");
+	}
+
 	printf(checksFailed ? "key_orbit: %d checks FAILED\n" : "key_orbit: every check passed\n", checksFailed);
 	return checksFailed ? 1 : 0;
 }

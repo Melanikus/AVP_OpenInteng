@@ -526,25 +526,57 @@ static bool PlayTheOrbit(host::KeyStep const &step, int viewWidth, int viewHeigh
 	{
 		int32_t mins[3], maxs[3];
 		std::string what, why;
+		std::string subject = step.text;
 
-		if (!OrbitCommand_SubjectBox(step.text, mins, maxs, &what))
+		// "-selected" (key_orbit.h): the one object selected now, by its name, so the orbit follows what a step before it chose (Find Small Modules, Find Object)
+		if (step.text == host::kKeyOrbitSelected)
 		{
-			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: no object or module of that name is in the level, nor is it a light (light_<n>), a sound (sound_<n>) or a special object by its name or, on Waypoint and Path, a waypoint (waypoint_<n>); the level has %s\n", keyStepAt + 1, step.text.c_str(),
+			host::Selected const now = host::Selection_Get();
+			size_t const selectedObjects = now.kind == host::SelectedKind::Object ? host::Selection_SetCount() : 0;
+			std::vector<host::LevelObject> rows;
+			std::vector<host::KeyOrbitObject> objects;
+
+			if (LevelObjects_Read(&rows))
+			{
+				for (host::LevelObject const &row : rows)
+				{
+					host::KeyOrbitObject one = { row.name, {} };
+
+					memcpy(one.id, row.id, sizeof(one.id));
+					objects.push_back(one);
+				}
+			}
+
+			subject = host::KeyOrbit_SelectedName(selectedObjects, now.objectId, objects, &why);
+
+			if (subject.empty())
+			{
+				printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: %s\n", keyStepAt + 1, host::kKeyOrbitSelected, why.c_str());
+				fflush(stdout);
+				return true;
+			}
+
+			printf("AVP_OpenInteng: keys: orbit %s: the one selected now is %s\n", host::kKeyOrbitSelected, subject.c_str());
+		}
+
+		if (!OrbitCommand_SubjectBox(subject, mins, maxs, &what))
+		{
+			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: no object or module of that name is in the level, nor is it a light (light_<n>), a sound (sound_<n>) or a special object by its name or, on Waypoint and Path, a waypoint (waypoint_<n>); the level has %s\n", keyStepAt + 1, subject.c_str(),
 				OrbitCommand_SomeNames(400).c_str());
 			fflush(stdout);
 			return true;
 		}
 
-		if (!host::KeyOrbit_Start(&keyOrbit, step.text, mins, maxs, step.up, step.around, step.distance, step.from, seen, &why))
+		if (!host::KeyOrbit_Start(&keyOrbit, subject, mins, maxs, step.up, step.around, step.distance, step.from, seen, &why))
 		{
-			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: %s\n", keyStepAt + 1, step.text.c_str(), why.c_str());
+			printf("AVP_OpenInteng: keys: step %zu: orbit %s: refused: %s\n", keyStepAt + 1, subject.c_str(), why.c_str());
 			fflush(stdout);
 			return true;
 		}
 
 		keyOrbitOn = true;
 		printf("AVP_OpenInteng: keys: orbit %s: %s, its box %d..%d %d..%d %d..%d: %zu stops, %d up, %d round each, %.0f mm from its centre, from the stop at %.0f round; the camera at %d %d %d turn %d look %d\n",
-			step.text.c_str(), what.c_str(), mins[0], maxs[0], mins[1], maxs[1], mins[2], maxs[2], keyOrbit.stops.size(), step.up, step.around, keyOrbit.distance,
+			subject.c_str(), what.c_str(), mins[0], maxs[0], mins[1], maxs[1], mins[2], maxs[2], keyOrbit.stops.size(), step.up, step.around, keyOrbit.distance,
 			host::KeyOrbit_AroundOf(keyOrbit, 0), seen.place[0], seen.place[1], seen.place[2], seen.turn, seen.look);
 		fflush(stdout);
 	}

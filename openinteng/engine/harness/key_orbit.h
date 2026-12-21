@@ -163,4 +163,23 @@ namespace host
 
 	// The stop's degrees round for the n-th stop done (0 for the first)
 	double KeyOrbit_AroundOf(KeyOrbit const &orbit, int n);
+
+	// THE SUBJECT "-selected" (added 2026-12-21 for the AvP port): an orbit step named kKeyOrbitSelected (orbit:-selected:45:360:3000:135) goes round the ONE object selected when
+	// the step starts, by its name in the level. So a tour can look at whatever a step before it chose (Find Small Modules' module, Find Object's row), and cannot go stale when the
+	// level's lists change: the Construction tour named the storage cube AVPXCAGE in its orbit after Find Small Modules, and when the storage cube was taken out of every list, Find
+	// Small Modules went to another module while the orbit still flew to the cube. A level name starting with '-' is not likely; this word is read as the selection first, always.
+	char const kKeyOrbitSelected[] = "-selected";
+
+	// One of the level's objects, as KeyOrbit_SelectedName reads it: its name (null: none) and its 8-byte key (LevelObjects_Read's rows, level_objects.h)
+	struct KeyOrbitObject
+	{
+		char const *name;
+		uint8_t id[8];
+	};
+
+	// The name to orbit for "-selected": the object of the level whose key is selectedId, when exactly one object is selected (selectedObjects: the count of objects selected, 0 when
+	// what is selected is not an object). "" with *why when nothing or more than one is selected, no object of the level has that key, its name is empty, longer than
+	// kKeyScriptMostOrbitName or not printable (the names are the level file's: hostile), or another object has the same name (the orbit finds its subject by its name, so it could
+	// go round the other one).
+	std::string KeyOrbit_SelectedName(size_t selectedObjects, uint8_t const selectedId[8], std::vector<KeyOrbitObject> const &objects, std::string *why);
 }

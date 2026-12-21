@@ -93,7 +93,8 @@ step  Enter takes the first
 do  enter,wait:8
 expect  status has Small module
 step  The module it went to, seen from orbit
-do  orbit:AVPXCAGE:45:360:3000:135
+# -selected is the one module Find Small Modules chose and selected, by its name: never a fixed name, which went stale once before (2026-12-21: AVPXCAGE, the storage cube, left every list)
+do  orbit:-selected:45:360:3000:135
 expect  log has stop 1 of 1, 135 round
 picture
 step  Object > Find Object, the first row
