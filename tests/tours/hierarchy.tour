@@ -298,12 +298,18 @@ expect   window You must select a shape collection first
 picture
 step     Escape gives it up (if a window is open)
 do       escape,wait:10
+# the window Remove from Collection opened is gone, and its words stay on the status line
+expect   window none
+expect   status has You must select a shape collection first
 step     Shape Sets, Rename Collection
 do       menu:Shape_Sets>Rename_Collection,wait:15
 expect   status has Please select a shape set collection first
 picture
 step     Escape gives it up (if a window is open)
 do       escape,wait:10
+# Rename Collection opened no window (it says so on the status line only), so Escape changes nothing: still no window, the same words
+expect   window none
+expect   status has Please select a shape set collection first
 
 part     Mode, Exit saves a changed model (on the tour's own copy), and says so
 # from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
