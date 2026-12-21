@@ -331,17 +331,17 @@ namespace host
 				{ "Climb-ins", kAutoPlotLeastClimbIns, kAutoPlotMostClimbIns, kAutoPlotDefaultClimbIns, false,
 					{ "The most floor-to-ceiling climbs in each AI module. 0: it has none of its own." }, nullptr },
 				{ "Get-outs", kAutoPlotLeastGetOuts, kAutoPlotMostGetOuts, kAutoPlotDefaultGetOuts, false,
-					{ "The most attack drops per AI module. 0: none: aliens drop where their way ends." }, nullptr },
+					{ "0: none, entries drop to the floor. 1 or more: one drop, in the biggest room." }, nullptr },
 				{ "Corridor aim along (mm)", kAutoPlotLeastHighAlong, kAutoPlotMostHighAlong, kAutoPlotVolumeHighAlong, true,
-					{ "How far along the corridor, from the middle of the climb, a climbing alien's",
-						"waypoint is put. Less: it can stick in the corner; more: it goes farther on." }, "under 2500 a climbing alien can get stuck in the corner" },
+					{ "How far from the middle of the climb, along the corridor, the waypoint is put.",
+						"More: farther. Kept 1 m from the ends; over the climb if the corridor passes it." }, "under 2500 a climbing alien can get stuck in the crease" },
 				{ "Upper-face aim, up (mm)", kAutoPlotLeastHighUp, kAutoPlotMostHighUp, kAutoPlotVolumeHighUp, true,
-					{ "How far up the sloped ceiling face, from the wall, the waypoint is put. More:",
-						"the alien is turned into the face and backs off. Less, or a face shorter than",
-						"up and under together: the waypoint goes at the face's edge instead." }, nullptr },
+					{ "How far up the sloped ceiling face, from the crease, the waypoint is put. More:",
+						"the alien is turned into the face and backs off. A face shorter than up and",
+						"under together, or an aim that misses the lower piece: the face's edge instead." }, nullptr },
 				{ "Upper-face aim, under (mm)", kAutoPlotLeastHighUnder, kAutoPlotMostHighUnder, kAutoPlotVolumeHighUnder, true,
 					{ "How far under that face the waypoint is put. More: a hanging alien's body may",
-						"not hold it; less: it sits against the face, where no alien's box holds it." }, nullptr },
+						"not hold it." }, nullptr },
 			};
 
 			return fields;
@@ -500,6 +500,49 @@ namespace host
 		return kept == 0 ? std::string() : ", " + std::to_string((unsigned long long)kept) + " kept, already linked";
 	}
 
+	namespace
+	{
+		// whether what was typed is a number (an optional minus sign and up to 9 digits, spaces and tabs round it left out) below `least`
+		bool TypedIsUnder(std::string const &typed, int32_t least)
+		{
+			size_t first = 0, last = typed.size();
+
+			while (first < last && (typed[first] == ' ' || typed[first] == '\t'))
+			{
+				first++;
+			}
+
+			while (last > first && (typed[last - 1] == ' ' || typed[last - 1] == '\t'))
+			{
+				last--;
+			}
+
+			bool const minus = first < last && typed[first] == '-';
+
+			if (minus)
+			{
+				first++;
+			}
+
+			if (first == last || last - first > 9)
+			{
+				return false;
+			}
+
+			for (size_t at = first; at < last; at++)
+			{
+				if (typed[at] < '0' || typed[at] > '9')
+				{
+					return false;
+				}
+			}
+
+			long long const number = std::stoll(typed.substr(first, last - first));
+
+			return (minus ? -number : number) < (long long)least;
+		}
+	}
+
 	bool AlienAutoWaypoint_PlotCounts(AlienAutoWaypointPlotAnswers const &answers, AutoPlotVolumeCounts *counts, std::string *why)
 	{
 		if (!counts)
@@ -517,7 +560,7 @@ namespace host
 		{
 			if (!AlienAutoWaypoint_ParseCount(*typed[f], fields[f].least, fields[f].most, -1, fields[f].name, into[f], why))
 			{
-				if (why && fields[f].refusalReason)
+				if (why && fields[f].refusalReason && TypedIsUnder(*typed[f], fields[f].least))   // (the reason says why the range starts where it does: given only for a number under it)
 				{
 					*why += std::string(" (") + fields[f].refusalReason + ")";
 				}

@@ -269,8 +269,8 @@ int main()
 
 			if (f >= 2)
 			{
-				Check(lower(helps).find("more") != std::string::npos && lower(helps).find("less") != std::string::npos, which + ": " + fields[f].name + "'s help says what more and what less do ('" +
-					helps + "')");
+				// (what LESS does is not said: each size's least is its default, so less cannot be typed; the along size says why in the refusal for a number under it)
+				Check(lower(helps).find("more") != std::string::npos, which + ": " + fields[f].name + "'s help says what more does ('" + helps + "')");
 			}
 
 			if (f + 1 < fieldCount)
@@ -452,7 +452,7 @@ int main()
 	Check(!host::AlienAutoWaypoint_PlotCounts(answers, nullptr, &why), "no counts given: false");
 
 	// THE OWNER'S SIZES read on Ok (autoplot_volumes.h): the fields as they open are the defaults; a number out of its range is REFUSED, named, with the reason (Vasquez's
-	// dialog-knobs-2026-11-21.md: along: below 2500 a climbing alien can get stuck in the corner; up and under: only the ranges shown), and nothing is
+	// dialog-knobs-2026-11-21.md: along: below 2500 a climbing alien can get stuck in the crease; up and under: only the ranges shown), and nothing is
 	// changed; nothing typed is the default (-1)
 	// EVERY WORD OF THE WINDOW, EXACTLY (#202): a map maker reads these, so no tuning note, score, test name or level name of ours can come back unseen. The labels in the window's order
 	{
@@ -461,20 +461,20 @@ int main()
 			"Climb-ins (0 to 8, default 1)",
 			"The most floor-to-ceiling climbs in each AI module. 0: it has none of its own.",
 			"Get-outs (0 to 8, default 1)",
-			"The most attack drops per AI module. 0: none: aliens drop where their way ends.",
+			"0: none, entries drop to the floor. 1 or more: one drop, in the biggest room.",
 			"Airduct on the modules it plots (aliens crawl there)",
 			"Overwrite already linked modules",
 			"unticked: modules with alien waypoints are kept",
 			"Corridor aim along (mm): 2500 to 10000, default 2500",
-			"How far along the corridor, from the middle of the climb, a climbing alien's",
-			"waypoint is put. Less: it can stick in the corner; more: it goes farther on.",
+			"How far from the middle of the climb, along the corridor, the waypoint is put.",
+			"More: farther. Kept 1 m from the ends; over the climb if the corridor passes it.",
 			"Upper-face aim, up (mm): 1000 to 1200, default 1000",
-			"How far up the sloped ceiling face, from the wall, the waypoint is put. More:",
-			"the alien is turned into the face and backs off. Less, or a face shorter than",
-			"up and under together: the waypoint goes at the face's edge instead.",
+			"How far up the sloped ceiling face, from the crease, the waypoint is put. More:",
+			"the alien is turned into the face and backs off. A face shorter than up and",
+			"under together, or an aim that misses the lower piece: the face's edge instead.",
 			"Upper-face aim, under (mm): 300 to 550, default 300",
 			"How far under that face the waypoint is put. More: a hanging alien's body may",
-			"not hold it; less: it sits against the face, where no alien's box holds it."
+			"not hold it."
 		};
 		host::DialogFormSpec const plain = host::AlienAutoWaypoint_PlotForm(false, std::string());
 		std::vector<std::string> got;
@@ -529,9 +529,11 @@ int main()
 	};
 
 	Refused const refused[] = {
-		{ "2499", "1000", "300", "Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the corner)" },
-		{ "600", "1000", "300", "Corridor aim along (mm): '600' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the corner)" },
-		{ "10001", "1000", "300", "Corridor aim along (mm): '10001' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the corner)" },
+		{ "2499", "1000", "300", "Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)" },
+		{ "600", "1000", "300", "Corridor aim along (mm): '600' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)" },
+		{ "10001", "1000", "300", "Corridor aim along (mm): '10001' is not a whole number from 2500 to 10000" },
+		{ "-5", "1000", "300", "Corridor aim along (mm): '-5' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)" },
+		{ "abc", "1000", "300", "Corridor aim along (mm): 'abc' is not a whole number from 2500 to 10000" },
 		{ "2500", "1300", "300", "Upper-face aim, up (mm): '1300' is not a whole number from 1000 to 1200" },
 		{ "2500", "999", "300", "Upper-face aim, up (mm): '999' is not a whole number from 1000 to 1200" },
 		{ "2500", "1000", "200", "Upper-face aim, under (mm): '200' is not a whole number from 300 to 550" },

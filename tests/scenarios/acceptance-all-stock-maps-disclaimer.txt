@@ -43,6 +43,6 @@ form-field 3 2499
 click-button Ok
 wait 300
 expect-no-dialog
-expect-status All stock maps: nothing changed: Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the corner)
+expect-status All stock maps: nothing changed: Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)
 expect-status-not All stock maps: level
 expect-screen Waypoint

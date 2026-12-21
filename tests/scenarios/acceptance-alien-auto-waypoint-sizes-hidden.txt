@@ -19,7 +19,7 @@ expect-dialog-checks off,off
 form-field 3 2499
 click-button Ok
 expect-no-dialog
-expect-status Alien auto waypoint: nothing plotted: Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the corner)
+expect-status Alien auto waypoint: nothing plotted: Corridor aim along (mm): '2499' is not a whole number from 2500 to 10000 (under 2500 a climbing alien can get stuck in the crease)
 wait 1000
 expect-status-not Auto-plot:
 # up 1300, past its most: named with why

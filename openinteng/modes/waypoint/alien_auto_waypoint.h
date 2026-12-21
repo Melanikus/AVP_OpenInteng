@@ -98,7 +98,7 @@ namespace host
 
 	// The answers' two counts and three sizes (AlienAutoWaypoint_ParseCount, in the planner's ranges, empty is the default) and the tick, into the planner's counts. False,
 	// with *why naming the field and what was typed, when one is refused; a size's refusal may also give the reason for its range (along: "under 2500 a climbing alien can get
-	// stuck in the corner"; up and under: none). *counts is then not changed
+	// stuck in the crease"; up and under: none). *counts is then not changed
 	bool AlienAutoWaypoint_PlotCounts(AlienAutoWaypointPlotAnswers const &answers, AutoPlotVolumeCounts *counts, std::string *why);
 
 	// THE EDITOR'S SIDE (alien_auto_waypoint_editor.cpp, not in the pure tests): Waypoint mode's command for Modules (true when it was it): the line dialog, then the run on Ok.
