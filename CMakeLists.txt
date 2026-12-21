@@ -271,6 +271,7 @@ set_target_properties(open_inteng PROPERTIES LINKER_LANGUAGE CXX)
 #   put_in_place_linux_test: a new file put in an old one's place (put_in_place.h) over these stand-ins, every hostile way (links, folders, pipes, a full disk, a program killed at any moment);
 #   save_folders_linux_test: the folders the editor writes in (SaveFolder_WhyNotUsable, CreateDirectoryA) and what is written in them (PlainWrite_FOpen, PlainWrite_WriteWholeFile, PlainWrite_CopyFile);
 #   checked_size_test: SizeSub and SizeAdd (stand-ins/checked_size.h), which the file reads and writes of the stand-ins work their sizes out with;
+#   yuv_to_bgra_test: YuvToBgra (stand-ins/yuv_to_bgra.h), a decoded film picture's Y, U and V made into B, G, R, A, against the colour standards' own sums, and its refusal of hostile planes;
 #   read_plain_file_test: VideoImport_ReadPlainFile (stand-ins/read_plain_file.cpp), the one reader of a file a user names;
 #   first_launch_ini_test: FirstLaunch_ReadIni (stand-ins/first_launch_screen.cpp), the read of AVP_OpenInteng.ini.
 enable_testing()
@@ -307,6 +308,10 @@ add_executable(checked_size_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/checked
 target_compile_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(checked_size_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME checked_size_test COMMAND checked_size_test)
+add_executable(yuv_to_bgra_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/yuv_to_bgra_test.cpp)
+target_compile_options(yuv_to_bgra_test PRIVATE ${OI_WORD_FLAG})
+target_link_options(yuv_to_bgra_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME yuv_to_bgra_test COMMAND yuv_to_bgra_test)
 
 # THE LEVEL'S SAVE ON LINUX: the Windows test of it (tests/host_level_save_test.cpp), the same file, built from the same list of sources its .args names (the Windows time file taken for its POSIX twin),
 # over the Linux stand-ins, with the Windows names it uses given by tests/linux/win_test_compat.h. It needs a stock level (the game's own, a file this machine has only where the game is), so it is NOT built with the
