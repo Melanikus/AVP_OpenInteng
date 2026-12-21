@@ -330,8 +330,15 @@ jobs:
           mkdir -p "$made"
           cp -r tests/ffmpeg-hostile/. "$made/"
           ( cd "$made" && node make-hostile-mp4.js )
-          [ "$(ls "$made/out" | wc -l)" -eq 82 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 82"; exit 1; }
+          [ "$(ls "$made/out" | wc -l)" -eq 83 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 83"; exit 1; }
           bash tools/ffmpeg-hostile-run.sh build-asan/video_ffmpeg_clip_run "$made/out" "$RUNNER_TEMP/ffmpeg-hostile-reports" "$made/source/clip.mp4"
+          # FILM GRAIN IS NEVER APPLIED, shown on the clip with a film-grain SEI (tools/ffmpeg-grain-check.sh): the probe is built against the same FFmpeg libraries, and the check runs it on the control clip and on
+          # the SEI clip, asked for the grain as side data (the editor's way) and not asked for (the positive control: the decoder DOES apply it then), and then runs the editor's own decoder on both
+          ffsrc=$(echo "$RUNNER_TEMP"/ffmpeg/source/ffmpeg-*)
+          ffbuild="$RUNNER_TEMP/ffmpeg/result/build"
+          gcc-13 -std=c11 -O1 -Wall -Wextra -Werror -I"$ffsrc" -I"$ffbuild" tests/ffmpeg-hostile/grain_probe.c -o "$RUNNER_TEMP/grain_probe" \
+            "$ffbuild/libavformat/libavformat.a" "$ffbuild/libavcodec/libavcodec.a" "$ffbuild/libswresample/libswresample.a" "$ffbuild/libavutil/libavutil.a" -lm
+          bash tools/ffmpeg-grain-check.sh "$RUNNER_TEMP/grain_probe" build-asan/video_ffmpeg_clip_run "$made/out"
 
       - name: Keep the hostile-file reports
         if: ${{ !cancelled() }}

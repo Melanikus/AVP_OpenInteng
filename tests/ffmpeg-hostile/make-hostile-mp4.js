@@ -194,6 +194,95 @@ const nal = (b, k) => ({ s: samples(b, vt(b))[k] });
 
 add('control-clip', 'the clip unbroken: the positive control (it must decode)', 'a copy of source/clip.mp4', () => copy());
 
+// -- a valid film-grain SEI (H.264 payload type 19), put first in the first picture's sample: a decoder that applies it changes the picture, and ours must not (it asks for the grain as side data, so the grain code never runs).
+// One luma model, model 0 (frequency filtering), additive blending, one intensity interval 0 to 255, three model values (the intensity scale, the horizontal and the vertical cut-off), a repetition period of 0
+// (this picture only). The bits are those of H.264 annex D.2.21 / D.3.21 and of FFmpeg's reader (h2645_sei.c decode_film_grain_characteristics); the NAL is made the way the clip's own NALs are
+// (a length in front, as many bytes as the avcC says), with emulation prevention.
+function filmGrainSeiNal() {
+	let bits = '';
+	const u = (v, n) => { bits += v.toString(2).padStart(n, '0'); };
+	const ue = (v) => { bits += ueBits(v); };
+	const se = (v) => ue(v > 0 ? 2 * v - 1 : -2 * v);
+
+	u(0, 1);                // film_grain_characteristics_cancel_flag: 0, the characteristics follow
+	u(0, 2);                // film_grain_model_id: 0, frequency filtering
+	u(0, 1);                // separate_colour_description_present_flag: 0
+	u(0, 2);                // blending_mode_id: 0, additive
+	u(6, 4);                // log2_scale_factor
+	u(1, 1); u(0, 1); u(0, 1);   // comp_model_present_flag: luma only
+	u(0, 8);                // num_intensity_intervals_minus1: one interval
+	u(2, 3);                // num_model_values_minus1: three values
+	u(0, 8); u(255, 8);     // the interval: lower and upper bound
+	se(40); se(8); se(8);   // the model values: intensity scale, horizontal cut-off, vertical cut-off
+	ue(0);                  // film_grain_characteristics_repetition_period: this picture only
+	bits += '1';            // the payload's own byte alignment: a one, then zeros
+	while (bits.length % 8) bits += '0';
+
+	const payload = [];
+
+	for (let i = 0; i < bits.length; i += 8) payload.push(parseInt(bits.slice(i, i + 8), 2));
+
+	if (payload.length > 254) throw new Error('the film-grain payload is longer than one size byte');
+
+	// sei_message: payload type 19, payload size, the payload; then rbsp_trailing_bits (0x80)
+	const rbsp = Buffer.from([19, payload.length, ...payload, 0x80]);
+
+	return Buffer.concat([Buffer.from([0x06]), escape(rbsp)]);   // NAL header: nal_ref_idc 0, nal_unit_type 6 (SEI)
+}
+
+add('film-grain-sei', 'the clip with one valid film-grain SEI in front of its first picture: a decoder that applies the grain changes the picture, and ours must not (the grain is asked as side data)', 'one SEI NAL (type 19: luma only, model 0, intensity scale 40) first in the first picture\'s sample; that sample\'s size, every chunk offset after it and the mdat\'s size are moved to fit', () => {
+	const b = copy();
+	const trak = videoTrak(b);
+	const before = samples(b, trak).concat(samples(b, audioTrak(b)));
+	const first = samples(b, trak)[0];
+	const lengthSize = (b[body(sub(trak, 'mdia/minf/stbl/stsd/avc1/avcC')) + 4] & 3) + 1;
+	const nalBytes = filmGrainSeiNal();
+	const piece = Buffer.alloc(lengthSize + nalBytes.length);
+
+	piece.writeUIntBE(nalBytes.length, 0, lengthSize);
+	nalBytes.copy(piece, lengthSize);
+
+	const delta = piece.length;
+	const stsz = sub(trak, 'mdia/minf/stbl/stsz');
+
+	if (b.readUInt32BE(body(stsz) + 4) !== 0) throw new Error('the video stsz has one size for every sample: not handled');
+	b.writeUInt32BE(b.readUInt32BE(body(stsz) + 12) + delta, body(stsz) + 12);
+
+	for (const t of All(tree(b), 'trak')) {
+		const stco = sub(t, 'mdia/minf/stbl/stco');
+		const n = b.readUInt32BE(body(stco) + 4);
+
+		for (let i = 0; i < n; i++) {
+			const at = body(stco) + 8 + i * 4;
+			const offset = b.readUInt32BE(at);
+
+			if (offset > first.off) b.writeUInt32BE(offset + delta, at);
+		}
+	}
+
+	const mdat = box(b, 'mdat');
+
+	if (mdat.head !== 8) throw new Error('the mdat has a 64-bit size: not handled');
+	b.writeUInt32BE(mdat.size + delta, mdat.at);
+
+	const out = Buffer.concat([b.subarray(0, first.off), piece, b.subarray(first.off)]);
+
+	// SELF-CHECK, from what the made file itself says: the first sample is our NAL then the old sample, every other sample is where it was, `delta` later
+	const after = samples(out, videoTrak(out)).concat(samples(out, audioTrak(out)));
+
+	if (after.length !== before.length || after[0].off !== first.off || after[0].size !== before[0].size + delta || out.readUIntBE(after[0].off, lengthSize) !== nalBytes.length || out[after[0].off + lengthSize] !== 0x06) {
+		throw new Error('the film-grain clip does not read back as made (first sample)');
+	}
+
+	for (let i = 1; i < before.length; i++) {
+		if (after[i].size !== before[i].size || (before[i].off > first.off ? after[i].off !== before[i].off + delta : after[i].off !== before[i].off)) {
+			throw new Error('the film-grain clip does not read back as made (sample ' + i + ')');
+		}
+	}
+
+	return out;
+});
+
 // -- empty, tiny, cut short
 add('empty', 'an empty file', '0 bytes', () => Buffer.alloc(0));
 add('one-byte', 'one byte', 'the clip\'s first byte', () => source.subarray(0, 1));
