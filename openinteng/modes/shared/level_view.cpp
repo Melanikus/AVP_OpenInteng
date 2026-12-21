@@ -2255,8 +2255,8 @@ void LevelView_RiderEnd()
 	SetDrawOutsideModules();
 }
 
-// THE STORAGE CUBE IS NO ROOM (avpx_cage.h Cage_IsName: the one rule): the game holds it as a module like any other, so the lists, picks and boxes the editor gives out leave it
-// out here, at the one place they all read the game's modules from. Its number stays a number of the game's (the modules after it count it), only the answers about it say "no room".
+// THE STORAGE CUBE IS NO ROOM (avpx_cage.h Cage_IsName: the one rule): the game holds it as a module like any other, so the ACCESSORS below (name, own name, radius, world, site, box, module at a place) leave it
+// out: the one place the editor reads the game's modules from. The loops over the level FILE's objects are separate readers (level_chunks.cpp and the others named in the commit that added this). Its number stays a number of the game's (the modules after it count it), only the answers about it say "no room".
 static bool IsTheCage(MODULE const *room)
 {
 	return room && room->name && host::Cage_IsName(room->name, strnlen(room->name, 255));

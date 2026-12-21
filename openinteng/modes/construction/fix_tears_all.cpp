@@ -1,6 +1,7 @@
 // See fix_tears_all.h. Written 2026-11-15 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "fix_tears_all.h"
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no shape of the map
 
 #include <string.h>
 
@@ -47,6 +48,12 @@ namespace host
 			Boxed one;
 
 			memcpy(one.id, &each()->object_data.ID, 8);
+
+			// the storage cube is the editor's, never a shape of the map to weld or to count (avpx_cage.h)
+			if (host::Cage_IsName(each()->object_data.o_name, sizeof(each()->object_data.o_name)))
+			{
+				continue;
+			}
 
 			// placed objects (header flag 0x400) are left out, as inteng leaves them out
 			Object_Header_Chunk *const header = each()->get_header();
