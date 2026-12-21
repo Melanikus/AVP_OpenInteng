@@ -40,50 +40,32 @@ static void Says(std::string const &saved, std::string const &reasonSaid, std::s
 
 int main()
 {
-	// ---- the words a save really gives (editor_main.cpp SaveTheCopy)
+	// ---- the words a save really gives (editor_main.cpp SaveTheCopy): said whole, as the save returned them, between the two parts
 	Says("Not saved: the folder for copies can't be used: the editor couldn't make AVP_OpenInteng (Windows error 3)",
-		"the folder for copies can't be used: the editor couldn't make AVP_OpenInteng (Windows error 3)", "a plain refusal: its \"Not saved: \" goes, the reason is said once");
+		"Not saved: the folder for copies can't be used: the editor couldn't make AVP_OpenInteng (Windows error 3)", "a plain refusal: the save's words whole, its \"Not saved: \" too");
 	Says("Not saved (the file is as it was): the level file was changed on disk by another program",
-		"the level file was changed on disk by another program (the file is as it was)", "a refusal with a note: the prefix goes, the note follows the reason");
+		"Not saved (the file is as it was): the level file was changed on disk by another program", "a refusal with a note: the save's words whole, the note where the save put it");
 	Says("Saved a copy: Invasion-edited.rif", "Saved a copy: Invasion-edited.rif", "words of another shape are said as they are");
 
-	// ---- the prefixes alone, cut short, or not quite the prefix
+	// ---- no words, short words, the prefixes alone: nothing is looked for in them, nothing taken off
 	Says("", "", "no words: the two parts alone");
-	Says("Not sav", "Not sav", "words shorter than either prefix are said as they are");
-	Says("Not saved: ", "", "the plain prefix and nothing after it: an empty reason");
-	Says("Not saved:", "Not saved:", "the plain prefix without its space is not the prefix: said as it is");
-	Says("Not saved (", "Not saved (", "the noted prefix alone, with no \"): \" after it: said as it is");
+	Says("Not sav", "Not sav", "words shorter than a prefix are said as they are");
+	Says("Not saved: ", "Not saved: ", "the plain prefix alone is said as it is");
+	Says("Not saved (", "Not saved (", "the noted prefix alone is said as it is");
+	Says("Not saved (a): b): c", "Not saved (a): b): c", "HOSTILE: two \"): \" in the words: said as they are");
+	Says("Not saved (x): ", "Not saved (x): ", "words that end with \"): \": said as they are");
 
-	// ---- the note's end ("): ") missing, empty, twice, or at the very end
-	Says("Not saved (the file is as it was", "Not saved (the file is as it was", "HOSTILE: a note with no closing \"): \" is said as it is, nothing cut");
-	Says("Not saved (x)", "Not saved (x)", "HOSTILE: a closing bracket with no colon after it is no note's end: said as it is");
-	Says("Not saved (): ", "", "an empty note and an empty reason: neither is said");
-	Says("Not saved (): x", "x", "an empty note: no empty brackets after the reason");
-	Says("Not saved (a): b): c", "b): c (a)", "HOSTILE: two \"): \": the note ends at the first, the rest is the reason");
-	Says("Not saved ((the file is as it was)): x", "x ((the file is as it was))", "HOSTILE: a bracket inside the note: the note ends at the first \"): \"");
-	Says("Not saved (x): ", " (x)", "the note's end at the very end of the words: an empty reason, then the note");
-
-	// ---- a name from a level's path: a 0 byte, control letters, high bytes, great lengths
-	Says(std::string("Not saved (\0): x", 16), "x (" + std::string(1, '\0') + ")", "HOSTILE: a 0 byte inside the note is kept as a letter of it, nothing read past the words");
-	Says(std::string("Not sa\0ved (x): y", 17), std::string("Not sa\0ved (x): y", 17), "HOSTILE: a 0 byte inside the prefix makes it no prefix: said as it is");
-	Says("Not saved (\x01\x7f\xff): \t\n\xfe", "\t\n\xfe (\x01\x7f\xff)", "HOSTILE: control letters and high bytes are moved as they are, nothing dropped or added");
+	// ---- a name from a level's path: a 0 byte, control letters, high bytes
+	Says(std::string("Not saved (\0): x", 16), std::string("Not saved (\0): x", 16), "HOSTILE: a 0 byte inside the words is kept as a letter of them, nothing read past the words");
+	Says("Not saved (\x01\x7f\xff): \t\n\xfe", "Not saved (\x01\x7f\xff): \t\n\xfe", "HOSTILE: control letters and high bytes are said as they are, nothing dropped or added");
 
 	// ---- THE CAP: at most kNotSavedMostLetters letters of the save's words are said; a longer one is cut there, its rest is in the log (the caller writes it)
 	size_t const most = host::kNotSavedMostLetters;
-	size_t const plain = std::string("Not saved: ").size();
-	Says("Not saved: " + std::string(most - plain - 1, 'r'), std::string(most - plain - 1, 'r'), "words one letter under the cap: said whole, nothing to the log");
-	Says("Not saved: " + std::string(most - plain, 'r'), std::string(most - plain, 'r'), "words exactly at the cap: said whole, nothing to the log");
-	Says("Not saved: " + std::string(most - plain + 1, 'r'), std::string(most - plain, 'r') + kRestInLog, "words one letter over the cap: cut at it, the rest is in the log", true);
-	Says("Not saved: " + std::string(100000, 'r'), std::string(most - plain, 'r') + kRestInLog, "HOSTILE: a reason of 100,000 letters: cut at the cap, the rest is in the log", true);
-	Says("Not saved (" + std::string(100000, 'n') + "): y", "Not saved (" + std::string(most - plain, 'n') + kRestInLog,
-		"HOSTILE: a note of 100,000 letters: its end is past the cap, so the words kept are said as they are, cut", true);
-	Says("Not saved (" + std::string(100000, 'n'), "Not saved (" + std::string(most - plain, 'n') + kRestInLog, "HOSTILE: 100,000 letters with no note's end: cut at the cap", true);
-	// the note's "): " ends one letter before the cap, so one letter of the reason is kept
-	std::string const noteInside(most - plain - 3 - 1, 'n');
-	Says("Not saved (" + noteInside + "): " + std::string(10, 'y'), "y" + kRestInLog + " (" + noteInside + ")",
-		"a note that ends just inside the cap: the note is kept whole, the reason after it is cut", true);
-	Says("Not saved (" + std::string(most - plain - 2, 'n') + "): y", "Not saved (" + std::string(most - plain - 2, 'n') + ")" + ":" + kRestInLog,
-		"HOSTILE: a note whose end straddles the cap: no note's end in the words kept, they are said as they are, cut", true);
+	Says(std::string(most - 1, 'r'), std::string(most - 1, 'r'), "words one letter under the cap: said whole, nothing to the log");
+	Says(std::string(most, 'r'), std::string(most, 'r'), "words exactly at the cap: said whole, nothing to the log");
+	Says(std::string(most + 1, 'r'), std::string(most, 'r') + kRestInLog, "words one letter over the cap: cut at it, the rest is in the log", true);
+	Says("Not saved: " + std::string(100000, 'r'), ("Not saved: " + std::string(100000, 'r')).substr(0, most) + kRestInLog,
+		"HOSTILE: words of 100,000 letters: cut at the cap, the rest is in the log", true);
 
 	// ---- THE LONGEST WORDS A REAL SAVE GIVES (the cap's reason, not_saved_words.h): a replace that failed partway names four files (level_save.cpp AfterAFailedReplace),
 	// each a whole path at the most the save takes (243 letters), and the longest Windows error number. 1,247 letters: under the cap, said whole
@@ -94,7 +76,7 @@ int main()
 	std::string const longest = "Not saved (" + note + "): " + why;
 	Check(path.size() == 243 && longest.size() == 1247 && longest.size() < most, "the longest real save words are " + std::to_string(longest.size()) + " letters (a path of " +
 		std::to_string(path.size()) + "), under the cap of " + std::to_string(most));
-	Says(longest, why + " (" + note + ")", "the longest words a real save gives: said whole, nothing to the log");
+	Says(longest, longest, "the longest words a real save gives: said whole, nothing to the log");
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
