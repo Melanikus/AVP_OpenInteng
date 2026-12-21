@@ -156,6 +156,22 @@ inline bool StatusWords_ShownWhereIntengHidesIt(StatusSayer sayer, bool onWaypoi
 	return (onWaypointScreen && (sayer == StatusSayer::WaypointMouse || sayer == StatusSayer::WaypointPlot)) || (inStrategyEditView && sayer == StatusSayer::StrategyView);
 }
 
+// The words the status line says now with one more clause after them: "now; clause", or the clause alone when the line says nothing (null or empty); with no clause (null or empty),
+// the words as they are. For words said BESIDE the line's own, never in their place: "no sound device: the editor runs without sound" is said when a screen first opens sound, which is
+// the frame after the screen said its own name, and a person with no sound device must still read which screen this is (2026-12-21: on Linux with no sound device, Mode > Object
+// Placement left only the sound words on the status line). The clause is the newest, so a line too long for its buffer keeps it, and the first (panel_paint.h, PanelPaint_AnswerText).
+inline std::string StatusWords_WithClause(char const *now, char const *clause)
+{
+	std::string const words = now ? now : "";
+
+	if (!clause || !clause[0])
+	{
+		return words;
+	}
+
+	return words.empty() ? std::string(clause) : words + "; " + clause;
+}
+
 // The screen the status line is on, for StatusWords_Drawn. The screens inteng draws no status line on are each named; every other screen is Other. When two fit at
 // once (the Hierarchy screen opened over another), the caller gives the first of them in this list
 enum class StatusScreen

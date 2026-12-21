@@ -15699,7 +15699,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 
 	// The words of "no sound device" go to the status line and the log file when sound is first opened, long after the start: given here, AFTER the settings folder is chosen and the log cleared, because any line
 	// of the game's log written before that makes the game keep the folder it would have used (tests/editor_start_test.cpp reads that no LogString comes before the choice)
-	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
+	// The words go BESIDE what the status line says, as a clause after it (status_words.h StatusWords_WithClause), never in its place: the sound is first opened the frame after a screen
+	// said its own name (Object Placement's), and a person with no sound device must still read which screen this is. Said once a run (sound_device.cpp)
+	host::SoundDevice_SetStatusSayer([](char const *words) { Answer(StatusWords_WithClause(statusWords, words)); LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
 
 	// The game lists a frame of 33 ms or more as a stall (frame_timing.cpp). The editor's frames are often slower than that with nothing
 	// wrong, and in that log most of the lines were these. A tenth of a second, a pause a person notices, is the editor's bound: our choice.
