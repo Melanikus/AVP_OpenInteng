@@ -428,6 +428,11 @@ namespace host
 		return VideoImportResult::Done;
 	}
 
+	bool VideoSystem_ModeMayBeChangedByOthers(uint32_t mode)
+	{
+		return (mode & 0022) != 0;   // 0020: the group may write, 0002: anyone else may
+	}
+
 	std::string VideoSystem_DefaultPath()
 	{
 		char path[PATH_MAX];
@@ -511,7 +516,7 @@ namespace host
 			return nullptr;
 		}
 
-		if ((details.st_mode & (S_IWGRP | S_IWOTH)) != 0)
+		if (VideoSystem_ModeMayBeChangedByOthers((uint32_t)details.st_mode))
 		{
 			close(file);
 			*why = VideoSystem_WordsNotSafe("other users may write to it");
