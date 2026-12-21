@@ -1,0 +1,62 @@
+h264_mvpred.h: SET_DIAG_MV written out at its two calls
+
+Scanner rewrite, no behaviour change. SET_DIAG_MV(MV_OP, REF_OP, XY, Y4) was defined inside fetch_diagonal_mv and called twice
+with operator pieces as arguments ("* 2", ">> 1"; "/ 2", "*2"), which a source scanner cannot read (probe p82 fails, its
+written-out twin p83 parses). Each call is replaced by the text the preprocessor made from it, inside the same braces, so the
+declarations of xy, y4 and mb_type keep their block. The only token left out is the empty ";" each call put after the macro's
+final return statement, which makes no code. The #define and #undef go, and one comment says what was there.
+
+--- a/libavcodec/h264_mvpred.h
++++ b/libavcodec/h264_mvpred.h
+@@ -175,16 +175,9 @@
+     /* there is no consistent mapping of mvs to neighboring locations that will
+      * make mbaff happy, so we can't move all this logic to fill_caches */
+     if (FRAME_MBAFF(h)) {
+-#define SET_DIAG_MV(MV_OP, REF_OP, XY, Y4)                              \
+-        const int xy = XY, y4 = Y4;                                     \
+-        const int mb_type = mb_types[xy + (y4 >> 2) * h->mb_stride];    \
+-        if (!USES_LIST(mb_type, list))                                  \
+-            return LIST_NOT_USED;                                       \
+-        mv = h->cur_pic_ptr->motion_val[list][h->mb2b_xy[xy] + 3 + y4 * h->b_stride]; \
+-        sl->mv_cache[list][scan8[0] - 2][0] = mv[0];                     \
+-        sl->mv_cache[list][scan8[0] - 2][1] = mv[1] MV_OP;               \
+-        return h->cur_pic_ptr->ref_index[list][4 * xy + 1 + (y4 & ~1)] REF_OP;
+-
++        /* The two cases below were one macro, SET_DIAG_MV(MV_OP, REF_OP, XY, Y4), called with operator pieces
++         * ("* 2", ">> 1"); they are written out here as the preprocessor wrote them (less the empty ";" each call
++         * left after its return), so a source scanner can read them. */
+         if (topright_ref == PART_NOT_AVAILABLE
+             && i >= scan8[0] + 8 && (i & 7) == 4
+             && sl->ref_cache[list][scan8[0] - 1] != PART_NOT_AVAILABLE) {
+@@ -194,15 +187,27 @@
+             *C = sl->mv_cache[list][scan8[0] - 2];
+ 
+             if (!MB_FIELD(sl) && IS_INTERLACED(sl->left_type[0])) {
+-                SET_DIAG_MV(* 2, >> 1, sl->left_mb_xy[0] + h->mb_stride,
+-                            (sl->mb_y & 1) * 2 + (i >> 5));
++                const int xy = sl->left_mb_xy[0] + h->mb_stride, y4 = (sl->mb_y & 1) * 2 + (i >> 5);
++                const int mb_type = mb_types[xy + (y4 >> 2) * h->mb_stride];
++                if (!USES_LIST(mb_type, list))
++                    return LIST_NOT_USED;
++                mv = h->cur_pic_ptr->motion_val[list][h->mb2b_xy[xy] + 3 + y4 * h->b_stride];
++                sl->mv_cache[list][scan8[0] - 2][0] = mv[0];
++                sl->mv_cache[list][scan8[0] - 2][1] = mv[1] * 2;
++                return h->cur_pic_ptr->ref_index[list][4 * xy + 1 + (y4 & ~1)] >> 1;
+             }
+             if (MB_FIELD(sl) && !IS_INTERLACED(sl->left_type[0])) {
+                 // left shift will turn LIST_NOT_USED into PART_NOT_AVAILABLE, but that's OK.
+-                SET_DIAG_MV(/ 2, *2, sl->left_mb_xy[i >= 36], ((i >> 2)) & 3);
++                const int xy = sl->left_mb_xy[i >= 36], y4 = ((i >> 2)) & 3;
++                const int mb_type = mb_types[xy + (y4 >> 2) * h->mb_stride];
++                if (!USES_LIST(mb_type, list))
++                    return LIST_NOT_USED;
++                mv = h->cur_pic_ptr->motion_val[list][h->mb2b_xy[xy] + 3 + y4 * h->b_stride];
++                sl->mv_cache[list][scan8[0] - 2][0] = mv[0];
++                sl->mv_cache[list][scan8[0] - 2][1] = mv[1] / 2;
++                return h->cur_pic_ptr->ref_index[list][4 * xy + 1 + (y4 & ~1)] *2;
+             }
+         }
+-#undef SET_DIAG_MV
+     }
+ 
+     if (topright_ref != PART_NOT_AVAILABLE) {

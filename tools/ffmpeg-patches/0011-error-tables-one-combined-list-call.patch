@@ -1,0 +1,49 @@
+error.c: the two tables built from one combined list call
+
+Scanner rewrite, no behaviour change. error_stringtable and error_entries each put AVERROR_LIST(...) and, under
+#if !HAVE_STRERROR_R, STRERROR_LIST(...) side by side; a source scanner cannot read two calls side by side (probes p87 and p92
+fail, one call p93 parses). A new ALL_ERRORS_LIST(E, E2, ES) is defined under the same #if: AVERROR_LIST(E, E2) followed by
+STRERROR_LIST(ES) when !HAVE_STRERROR_R, else AVERROR_LIST(E, E2) alone. Each table now makes one call. For the entries, the
+strerror form that the #if used to get by #undef/#define of ENTRY is named ENTRY_STRERROR, with the same body. The preprocessor
+writes the same tokens before and after, in both branches of the #if (probes p94 and p95 parse). The enum of offsets has the
+same pair but parses (pieces-4 e1), so it is left as it is.
+
+--- a/libavutil/error.c
++++ b/libavutil/error.c
+@@ -109,12 +109,17 @@
+ #endif
+ };
+ 
+-#define STRING(CODE, DESC) DESC "\0"
+-static const char error_stringtable[] =
+-    AVERROR_LIST(STRING, NOTHING)
++/* Both tables below are built from one list call, so a source scanner reads each as a single expression; it cannot
++ * read two list calls side by side. ES makes the strerror entries, which use AVERROR(CODE). */
+ #if !HAVE_STRERROR_R
+-    STRERROR_LIST(STRING)
++#define ALL_ERRORS_LIST(E, E2, ES) AVERROR_LIST(E, E2) STRERROR_LIST(ES)
++#else
++#define ALL_ERRORS_LIST(E, E2, ES) AVERROR_LIST(E, E2)
+ #endif
++
++#define STRING(CODE, DESC) DESC "\0"
++static const char error_stringtable[] =
++    ALL_ERRORS_LIST(STRING, NOTHING, STRING)
+ ;
+ 
+ static const struct ErrorEntry {
+@@ -123,12 +128,8 @@
+ } error_entries[] = {
+ #define ENTRY(CODE, DESC) { .num = AVERROR_ ## CODE, .offset = ERROR_ ## CODE ## _OFFSET },
+ #define ENTRY2(CODE, CODE2, DESC) { .num = AVERROR_ ## CODE, .offset = ERROR_ ## CODE2 ## _OFFSET },
+-    AVERROR_LIST(ENTRY, ENTRY2)
+-#if !HAVE_STRERROR_R
+-#undef ENTRY
+-#define ENTRY(CODE, DESC) { .num = AVERROR(CODE), .offset = ERROR_ ## CODE ## _OFFSET },
+-    STRERROR_LIST(ENTRY)
+-#endif
++#define ENTRY_STRERROR(CODE, DESC) { .num = AVERROR(CODE), .offset = ERROR_ ## CODE ## _OFFSET },
++    ALL_ERRORS_LIST(ENTRY, ENTRY2, ENTRY_STRERROR)
+ };
+ 
+ int av_strerror(int errnum, char *errbuf, size_t errbuf_size)

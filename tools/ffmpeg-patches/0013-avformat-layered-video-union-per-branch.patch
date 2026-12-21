@@ -1,0 +1,30 @@
+avformat.h: AVStreamGroupLayeredVideo's union written whole in each branch of FF_API_LCEVC_STRUCT
+
+Scanner rewrite, no behaviour change. The anonymous union was opened in one #if FF_API_LCEVC_STRUCT block and closed in a second
+one, with el_index between them, which a source scanner cannot read (probe p80 fails). Now the #if branch holds the whole union
+(el_index and the deprecated lcevc_index alias, with its doc comment), and the #else branch holds el_index alone (p129 parses).
+FFmpeg's API switch is kept, and the preprocessor writes the same tokens as before in both branches: the struct layout, the
+member names and the public API do not change.
+
+--- a/libavformat/avformat.h
++++ b/libavformat/avformat.h
+@@ -1110,16 +1110,17 @@
+      * Index of the enhancement layer stream in AVStreamGroup.
+      */
+ #if FF_API_LCEVC_STRUCT
++    /* Each branch written whole: a source scanner cannot read a union that two #if blocks open and close. */
+     union {
+-#endif
+         unsigned int el_index;
+-#if FF_API_LCEVC_STRUCT
+         /**
+          * Alias for @ref el_index, kept for backward compatibility.
+          */
+         attribute_deprecated
+         unsigned int lcevc_index;
+     };
++#else
++        unsigned int el_index;
+ #endif
+     /**
+      * Width of the final stream for presentation.

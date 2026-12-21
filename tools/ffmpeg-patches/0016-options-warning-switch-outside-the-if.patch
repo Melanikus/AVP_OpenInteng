@@ -1,0 +1,34 @@
+options.c: stream_group_add_stream's first warning switch moved just outside its #if
+
+Scanner rewrite, no behaviour change in our build. Inside #if FF_API_STREAM_GROUP_ENTRIES, the word
+FF_DISABLE_DEPRECATION_WARNINGS directly followed by a two-star declaration is a shape a source scanner cannot read (probes p136,
+p187 and p197 fail; without the word, p188, or without the declaration, p189, they parse; comments, blank lines and spacing do
+not help, p198 to p201). The FF_DISABLE / FF_ENABLE_DEPRECATION_WARNINGS pair now sits just outside that #if (p202 parses).
+FF_API_STREAM_GROUP_ENTRIES is (LIBAVFORMAT_VERSION_MAJOR < 64) (libavformat/version_major.h:52) and the major version is 63
+(line 32), so in our build the #if is on and the preprocessor writes the same tokens as before. When a later FFmpeg turns it off,
+the pair is left around nothing: a GCC diagnostic push and pop with no code between them, which makes no code. The second #if
+block of the same function parses as it is (p135) and is left alone. The pair's two lines swap places and one comment line
+is added; no __LINE__ user sits below it (options.c's only av_assert0 is at line 118).
+
+--- a/libavformat/options.c
++++ b/libavformat/options.c
+@@ -550,16 +550,17 @@
+ 
+ static int stream_group_add_stream(AVStreamGroup *stg, AVStream *st)
+ {
+-#if FF_API_STREAM_GROUP_ENTRIES
++    /* The warning switch sits outside the #if (a source scanner cannot read it inside, before this declaration). */
+ FF_DISABLE_DEPRECATION_WARNINGS
++#if FF_API_STREAM_GROUP_ENTRIES
+     AVStream **streams = av_realloc_array(stg->streams, stg->nb_streams + 1,
+                                           sizeof(*stg->streams));
+     if (!streams)
+         return AVERROR(ENOMEM);
+ 
+     stg->streams = streams;
+-FF_ENABLE_DEPRECATION_WARNINGS
+ #endif
++FF_ENABLE_DEPRECATION_WARNINGS
+ 
+     AVStreamGroupEntry **entries = av_realloc_array(stg->entries, stg->nb_entries + 1,
+                                                     sizeof(*stg->entries));

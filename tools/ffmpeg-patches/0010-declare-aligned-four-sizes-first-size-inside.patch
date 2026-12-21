@@ -1,0 +1,70 @@
+DECLARE_ALIGNED with four sizes: the first size inside the macro's last argument
+
+Scanner rewrite, no behaviour change. A source scanner cannot read DECLARE_ALIGNED(n, t, v) followed by four [] sizes (probes
+m13, m28, p96 and p97 fail; three sizes parse, m26 and m27; TABLE_CONST before the macro is not a cause, p98 parses). The five
+such lines in our build (sbr.h:95 and :199, aacps.h:76, aacps_tablegen.h:49, aacps_fixed_tablegen.h:60) move their first size
+into v: DECLARE_ALIGNED(16, INTFLOAT, Y)[2][38][64][2] becomes DECLARE_ALIGNED(16, INTFLOAT, Y[2])[38][64][2]. Every form of
+DECLARE_ALIGNED_T in libavutil/mem_internal.h (lines 80, 84, 88) ends with "t v", so the preprocessor writes the same tokens,
+"alignas(16) INTFLOAT Y[2][38][64][2]", before and after (probes p99 and p100 parse).
+
+--- a/libavcodec/sbr.h
++++ b/libavcodec/sbr.h
+@@ -92,7 +92,9 @@
+     INTFLOAT              W[2][32][32][2];
+     ///QMF output of the HF adjustor
+     int                Ypos;
+-    DECLARE_ALIGNED(16, INTFLOAT, Y)[2][38][64][2];
++    /* The first size sits inside DECLARE_ALIGNED's last argument: the macro puts that argument last, so the
++     * preprocessor writes the same declaration; a source scanner cannot read the macro followed by four sizes. */
++    DECLARE_ALIGNED(16, INTFLOAT, Y[2])[38][64][2];
+     DECLARE_ALIGNED(16, AAC_FLOAT, g_temp)[42][48];
+     AAC_FLOAT          q_temp[42][48];
+     uint8_t            s_indexmapped[9][48];
+@@ -196,7 +198,7 @@
+     ///QMF output of the HF generator
+     DECLARE_ALIGNED(16, INTFLOAT, X_high)[64][40][2];
+     ///QMF values of the reconstructed signal
+-    DECLARE_ALIGNED(16, INTFLOAT, X)[2][2][38][64];
++    DECLARE_ALIGNED(16, INTFLOAT, X[2])[2][38][64];
+     ///Zeroth coefficient used to filter the subband signals
+     DECLARE_ALIGNED(16, INTFLOAT, alpha0)[64][2];
+     ///First coefficient used to filter the subband signals
+--- a/libavcodec/aacps.h
++++ b/libavcodec/aacps.h
+@@ -73,7 +73,9 @@
+ 
+     DECLARE_ALIGNED(16, INTFLOAT, in_buf)[5][44][2];
+     DECLARE_ALIGNED(16, INTFLOAT, delay)[PS_MAX_SSB][PS_QMF_TIME_SLOTS + PS_MAX_DELAY][2];
+-    DECLARE_ALIGNED(16, INTFLOAT, ap_delay)[PS_MAX_AP_BANDS][PS_AP_LINKS][PS_QMF_TIME_SLOTS + PS_MAX_AP_DELAY][2];
++    /* The first size sits inside DECLARE_ALIGNED's last argument: the macro puts that argument last, so the
++     * preprocessor writes the same declaration; a source scanner cannot read the macro followed by four sizes. */
++    DECLARE_ALIGNED(16, INTFLOAT, ap_delay[PS_MAX_AP_BANDS])[PS_AP_LINKS][PS_QMF_TIME_SLOTS + PS_MAX_AP_DELAY][2];
+     DECLARE_ALIGNED(16, INTFLOAT, peak_decay_nrg)[34];
+     DECLARE_ALIGNED(16, INTFLOAT, power_smooth)[34];
+     DECLARE_ALIGNED(16, INTFLOAT, peak_decay_diff_smooth)[34];
+--- a/libavcodec/aacps_tablegen.h
++++ b/libavcodec/aacps_tablegen.h
+@@ -46,7 +46,9 @@
+ static DECLARE_ALIGNED(16, float, f34_0_12)[12][8][2];
+ static DECLARE_ALIGNED(16, float, f34_1_8) [ 8][8][2];
+ static DECLARE_ALIGNED(16, float, f34_2_4) [ 4][8][2];
+-static TABLE_CONST DECLARE_ALIGNED(16, float, Q_fract_allpass)[2][50][3][2];
++/* The first size sits inside DECLARE_ALIGNED's last argument: the macro puts that argument last, so the
++ * preprocessor writes the same declaration; a source scanner cannot read the macro followed by four sizes. */
++static TABLE_CONST DECLARE_ALIGNED(16, float, Q_fract_allpass[2])[50][3][2];
+ static DECLARE_ALIGNED(16, float, phi_fract)[2][50][2];
+ 
+ static const float g0_Q8[] = {
+--- a/libavcodec/aacps_fixed_tablegen.h
++++ b/libavcodec/aacps_fixed_tablegen.h
+@@ -57,7 +57,9 @@
+ static DECLARE_ALIGNED(16, int, f34_0_12)[12][8][2];
+ static DECLARE_ALIGNED(16, int, f34_1_8) [ 8][8][2];
+ static DECLARE_ALIGNED(16, int, f34_2_4) [ 4][8][2];
+-static TABLE_CONST DECLARE_ALIGNED(16, int, Q_fract_allpass)[2][50][3][2];
++/* The first size sits inside DECLARE_ALIGNED's last argument: the macro puts that argument last, so the
++ * preprocessor writes the same declaration; a source scanner cannot read the macro followed by four sizes. */
++static TABLE_CONST DECLARE_ALIGNED(16, int, Q_fract_allpass[2])[50][3][2];
+ static DECLARE_ALIGNED(16, int, phi_fract)[2][50][2];
+ 
+ static const int g0_Q8[] = {

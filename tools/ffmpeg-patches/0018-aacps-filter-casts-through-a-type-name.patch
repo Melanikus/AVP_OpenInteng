@@ -1,0 +1,49 @@
+aacps.c: the two filter casts written with a type name, PSFilterTapsConst
+
+Scanner rewrite, no behaviour change, under the higher bar: the same type, not the same tokens. Applies after 0015.
+hybrid6_cx and hybrid4_8_12_cx pass their filter to dsp->hybrid_analysis, whose parameter is const INTFLOAT (*filter)[8][2]
+(aacpsdsp.h:36-38), through the cast (const INTFLOAT (*)[8][2]) filter. A source scanner cannot read the whole file with that
+cast as a call argument (pieces-11: with the two casts dropped the whole file parses; every other probe fails), and it reads
+none of the same-token forms either: the whole argument in parentheses, the operand in parentheses, no spaces, or the cast in
+a local's initializer (probes-22, q03 to q08, q11, q12, all fail). Dropping the cast is not a fix: it is FFmpeg's own code and
+without it the compiler is given a pointer conversion it may warn about.
+The new typedef names the cast's own type. typedef const INTFLOAT PSFilterTapsConst[8][2] is an array of 8 arrays of 2 const
+INTFLOAT, so PSFilterTapsConst * is a pointer to an array of 8 arrays of 2 const INTFLOAT, which is exactly
+const INTFLOAT (*)[8][2]. That holds for both definitions of INTFLOAT (int in aacps_fixed.c, float in aacps_float.c, the two
+files that include aacps.c, each its own unit). The pointer value is the same, so the compiler makes the same code; the proof is
+identical objects (step 2 of the proof plan), and until then the patch is not proven. The typedef's name is used nowhere else
+in the 9.1 source. 0015 stays: without it no form of the casts parses (probes-22, every no-0015 file fails). The patch adds 5
+lines above hybrid6_cx; aacps.c has no __LINE__ user, so no number moves.
+
+--- a/libavcodec/aacps.c
++++ b/libavcodec/aacps.c
+@@ -76,6 +76,11 @@
+     }
+ }
+ 
++/* The filter taps as dsp->hybrid_analysis reads them (aacpsdsp.h): a pointer to this type is the same type as
++ * const INTFLOAT (*)[8][2]. The two casts below use this name because a source scanner cannot read that cast
++ * as a call argument. */
++typedef const INTFLOAT PSFilterTapsConst[8][2];
++
+ /** Split one subband into 6 subsubbands with a complex filter */
+ /* The header once per branch of the switch that sets TABLE_CONST (const or nothing, aacps_tablegen.h): a source
+  * scanner cannot read a parameter that starts with a word defined as nothing. The same for hybrid4_8_12_cx below. */
+@@ -95,7 +100,7 @@
+     INTFLOAT (*temp)[2] = la_temp;
+ 
+     for (i = 0; i < len; i++, in++) {
+-        dsp->hybrid_analysis(temp, in, (const INTFLOAT (*)[8][2]) filter, 1, N);
++        dsp->hybrid_analysis(temp, in, (PSFilterTapsConst *) filter, 1, N);
+         out[0][i][0] = temp[6][0];
+         out[0][i][1] = temp[6][1];
+         out[1][i][0] = temp[7][0];
+@@ -124,7 +129,7 @@
+     int i;
+ 
+     for (i = 0; i < len; i++, in++) {
+-        dsp->hybrid_analysis(out[0] + i, in, (const INTFLOAT (*)[8][2]) filter, 32, N);
++        dsp->hybrid_analysis(out[0] + i, in, (PSFilterTapsConst *) filter, 32, N);
+     }
+ }
+ 

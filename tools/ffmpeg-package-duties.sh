@@ -30,7 +30,8 @@ fact() {
 		version) shape='^[0-9]+\.[0-9]+(\.[0-9]+)?$' ;;
 		url) shape='^https://ffmpeg\.org/releases/ffmpeg-[0-9.]+\.tar\.xz$' ;;
 		tarball-size) shape='^[0-9]{1,9}$' ;;
-		tarball-sha256|switches-sha256|libs-sha256) shape='^[0-9a-f]{64}$' ;;
+		tarball-sha256|switches-sha256|patches-sha256|libs-sha256) shape='^[0-9a-f]{64}$' ;;
+		patches) shape='^[1-9][0-9]{0,2}$' ;;
 		*) refuse "no shape for $2" ;;
 	esac
 	[[ "$v" =~ $shape ]] || refuse "FFMPEG-FACTS.txt's '$2' is not in the shape a plain $2 has"
@@ -47,11 +48,11 @@ case "$cmd" in
 		[ -d "$inst" ] && [ -d "$stage/licences" ] && [ -f "$stage/licences/README.txt" ] || refuse "usage: licence <install folder> <package folder holding licences/README.txt>"
 		lgpl_ok "$inst/COPYING.LGPLv2.1" || refuse "$inst/COPYING.LGPLv2.1 is not the GNU Lesser General Public License, version 2.1"
 		[ ! -e "$stage/licences/$licenceName" ] || refuse "licences/$licenceName is there already"
-		version=$(fact "$inst" version); url=$(fact "$inst" url); tsha=$(fact "$inst" tarball-sha256); ssha=$(fact "$inst" switches-sha256)
+		version=$(fact "$inst" version); url=$(fact "$inst" url); tsha=$(fact "$inst" tarball-sha256); ssha=$(fact "$inst" switches-sha256); pcount=$(fact "$inst" patches); psha=$(fact "$inst" patches-sha256)
 		install -m 0644 "$inst/COPYING.LGPLv2.1" "$stage/licences/$licenceName"
 		{
 			echo
-			echo "ffmpeg: FFmpeg $version (the libraries libavformat, libavcodec, libavutil and libswresample), linked into open_inteng as static libraries, to read the videos Video mode imports (licences/$licenceName, the GNU Lesser General Public License, version 2.1; FFmpeg is built without any GPL, version 3 or non-free part). Its complete source: $url (SHA-256 $tsha). Its exact configure line: tools/ffmpeg-configure-switches.txt in the source of this release (SHA-256 $ssha; BUILD.txt says it again). The libraries are static: to put another build of FFmpeg in, rebuild open_inteng from this release's source (the commit in BUILD.txt, https://github.com/Melanikus/AVP_OpenInteng) with -DOI_FFMPEG_INSTALL=<your FFmpeg install folder>."
+			echo "ffmpeg: FFmpeg $version (the libraries libavformat, libavcodec, libavutil and libswresample), linked into open_inteng as static libraries, to read the videos Video mode imports (licences/$licenceName, the GNU Lesser General Public License, version 2.1; FFmpeg is built without any GPL, version 3 or non-free part). Its complete source: $url (SHA-256 $tsha). Its exact configure line: tools/ffmpeg-configure-switches.txt in the source of this release (SHA-256 $ssha; BUILD.txt says it again). Our changes to it: the patches in tools/ffmpeg-patches/ in the source of this release ($pcount patches, applied in number order, list SHA-256 $psha), applied to that source before it is built. The libraries are static: to put another build of FFmpeg in, rebuild open_inteng from this release's source (the commit in BUILD.txt, https://github.com/Melanikus/AVP_OpenInteng) with -DOI_FFMPEG_INSTALL=<your FFmpeg install folder>."
 		} >> "$stage/licences/README.txt"
 		echo "made licences/$licenceName and the FFmpeg notice in licences/README.txt"
 		;;
@@ -65,11 +66,12 @@ case "$cmd" in
 		sums=$inst/SHA256SUMS-libs
 		[ -f "$sums" ] && [ "$(wc -l < "$sums")" -eq 4 ] || refuse "no SHA256SUMS-libs of four libraries in $inst"
 		# every fact is read first, each on a line of its own (a refusal inside the text of an echo would end only the sub-shell, and the line would be made with the word missing)
-		version=$(fact "$inst" version); url=$(fact "$inst" url); size=$(fact "$inst" tarball-size); tsha=$(fact "$inst" tarball-sha256); ssha=$(fact "$inst" switches-sha256); lsha=$(fact "$inst" libs-sha256)
+		version=$(fact "$inst" version); url=$(fact "$inst" url); size=$(fact "$inst" tarball-size); tsha=$(fact "$inst" tarball-sha256); ssha=$(fact "$inst" switches-sha256); pcount=$(fact "$inst" patches); psha=$(fact "$inst" patches-sha256); lsha=$(fact "$inst" libs-sha256)
 		[ "$(sha256sum < "$sums" | cut -d' ' -f1)" = "$lsha" ] || refuse "SHA256SUMS-libs is not the file FFMPEG-FACTS.txt says (its libs-sha256)"
 		echo "FFmpeg $version (LGPL 2.1 or later), four static libraries linked into open_inteng:"
 		echo "  source: $url, $size bytes, SHA-256 $tsha"
 		echo "  configure switches: tools/ffmpeg-configure-switches.txt, SHA-256 $ssha"
+		echo "  patches: tools/ffmpeg-patches/, $pcount patches applied in number order, list SHA-256 $psha"
 		echo "  the libraries' SHA-256:"
 		sed 's/^\([0-9a-f]\{64\}\)  \(lib[a-z]*\.a\)$/    \1  \2/' "$sums"
 		;;
@@ -92,6 +94,7 @@ case "$cmd" in
 		url="https://ffmpeg.org/releases/ffmpeg-$version.tar.xz"
 		grep -q "^  source: $url, [0-9]\{1,9\} bytes, SHA-256 [0-9a-f]\{64\}\$" "$stage/BUILD.txt" || refuse "BUILD.txt does not say the tarball's address, size and SHA-256 of FFmpeg $version"
 		grep -q "^  configure switches: tools/ffmpeg-configure-switches.txt, SHA-256 [0-9a-f]\{64\}\$" "$stage/BUILD.txt" || refuse "BUILD.txt does not say the configure switches file and its SHA-256"
+		grep -q "^  patches: tools/ffmpeg-patches/, [1-9][0-9]* patches applied in number order, list SHA-256 [0-9a-f]\{64\}\$" "$stage/BUILD.txt" || refuse "BUILD.txt does not say our patches (tools/ffmpeg-patches/, their number and the SHA-256 of their list)"
 		for lib in libavcodec.a libavformat.a libavutil.a libswresample.a; do
 			grep -q "^    [0-9a-f]\{64\}  $lib\$" "$stage/BUILD.txt" || refuse "BUILD.txt does not say the SHA-256 of $lib"
 		done
@@ -101,6 +104,7 @@ case "$cmd" in
 		case "$line" in *"licences/$licenceName"*) ;; *) refuse "the notice does not name licences/$licenceName" ;; esac
 		case "$line" in *"Its complete source: $url (SHA-256 "*) ;; *) refuse "the notice does not say where FFmpeg's complete source is (its address and SHA-256)" ;; esac
 		case "$line" in *"tools/ffmpeg-configure-switches.txt"*"(SHA-256 "*) ;; *) refuse "the notice does not say where the configure line is (tools/ffmpeg-configure-switches.txt and its SHA-256)" ;; esac
+		case "$line" in *"tools/ffmpeg-patches/"*"list SHA-256 "*) ;; *) refuse "the notice does not say where our patches are (tools/ffmpeg-patches/ and the SHA-256 of their list)" ;; esac
 		case "$line" in *"-DOI_FFMPEG_INSTALL="*) ;; *) refuse "the notice does not say how another FFmpeg build is put in (-DOI_FFMPEG_INSTALL=)" ;; esac
 		# the notice and BUILD.txt say the same hashes
 		for h in $(printf '%s' "$line" | grep -o 'SHA-256 [0-9a-f]\{64\}' | cut -d' ' -f2); do
