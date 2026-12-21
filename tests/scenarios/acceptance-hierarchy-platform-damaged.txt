@@ -1,0 +1,47 @@
+# ACCEPTANCE (red first; 2026-12-21): A DAMAGED Platform.rim IS REFUSED IN WORDS AND THE FLOOR STAYS WHITE (platform_floor.h). The picture is a file from outside: here the first 100
+# bytes of a good one (hierarchy-platform/make-platform-rim.js truncated), put beside the editor's program. The editor reads it with the game's own RIM reader, which checks every count and size in it
+# before anything is used; the file is refused, the log and the status line say why (no path in the words), the state line says "white (Platform.rim is not used: ...)", the floor is the plain white
+# one inteng shows with no picture, and the editor goes on working (Toggle off and on again: refused again, still no crash). The unit test (host_platform_floor_test) refuses six kinds of damage;
+# this is the editor's own path.
+# The file ShotgunBot (its marine); the camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower part of the view, white. Toggled on and off and on again, the refusal is shown each time but the log says it ONCE (a held key would write a line each time).
+make-level cmd /c cd /d "{exedir}" && node "{scenariodir}hierarchy-platform\make-platform-rim.js" truncated
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/oi-scenario-inputs/ShotgunBot.RIF
+pictures on
+state
+expect-screen Construction
+camera 0 -1000 -3000 0 0
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Sequence
+click-choice-is MarineStand_Standard
+expect-no-dialog
+wait 600
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-has platformfloor white (Platform.rim is not used:
+expect-status Platform.rim is not used: its colour table runs past the end of the file; the plain white floor is shown
+expect-status Platform: on;
+# the screen draws no status line: the refusal is in its own text, beside the speed
+expect-hierarchy-text Platform floor: white (Platform.rim is not used: its colour table runs past the end of the file)
+expect-hierarchy-text Platform speed
+picture 1
+expect-colour picture 320 560 360 160 ffffff 0.50 8
+# off and on again: refused again, nothing breaks, and the log still holds ONE line of it
+click-bar Platform > Toggle on/off
+wait 300
+expect-field-empty platformfloor
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-has platformfloor white (Platform.rim is not used:
+expect-status Platform.rim is not used: its colour table runs past the end of the file; the plain white floor is shown
+picture 2
+expect-colour picture 320 560 360 160 ffffff 0.50 8
+click-bar Platform > Toggle on/off
+wait 300
+click-bar Platform > Toggle on/off
+wait 400
+expect-log-lines 1 Platform.rim is not used:
+# the file is taken away again: the next scenario in this folder starts with none
+verify cmd /c del /q "{exedir}Platform.rim" & exit 0

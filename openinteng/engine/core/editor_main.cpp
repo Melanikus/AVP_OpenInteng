@@ -250,6 +250,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "polygon_items.h"
 #include "module_poly_count.h"
 #include "hierarchy_mode.h"
+#include "platform_floor.h"   // Hierarchy's platform floor: Platform.rim when it is there (issue #205), the pure offset and corners, the file read
 #include "list_picker.h"
 #include "dialog_box.h"
 #include "dialogs.h"
@@ -16932,8 +16933,92 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// either side across x and 1,000,000 along z at y 0 (1 m and 10 m of the world's), the texture "Platform.rim" (FUN_0057a850 0x57a978: DAT_00915078) loaded through CL_LoadImageOnce,
 			// and when that finds no file a flat WHITE polygon (0x48d30e: kind 2, colour 0xffffff); FUN_0048d5c0 shows it while the platform is on (Toggle on/off, DAT_00637118) and hides it
 			// when it is off, scrolling the texture's v by the speed. His Tools folder (and the tools' own install) has no Platform.rim, so inteng draws the white floor: ours draws that.
-			// NAMED: a Platform.rim is never looked for here (no textured floor, so no scrolling).
+			// THE TEXTURED CASE (issue #205, 2026-12-21; platform_floor.h): when Platform.rim is beside this program (inteng looks in the folder it was started from: Tools) the floor wears it, and while the
+			// platform is on its offset moves on by the frame's time times the speed Platform > Set speed gave, the picture running along the floor. A missing file is the white floor; a damaged or too
+			// large one is refused in words (the log, the status line, the state line) and the floor stays white.
 			bool const platformWanted = onHierarchy && hierarchyMode.platformOn;
+			static bool platformWasOn = false;
+			static bool platformPictureUsed = false;
+			static host::PlatformFloorPicture platformPicture;
+			static std::string platformRefusal;
+			static std::string platformWords;
+			static bool platformNoFile = false;   // the last Toggle on found no Platform.rim at all
+			static std::string platformLogged;   // the words last written to the log: one line for a file, not one for every Toggle on
+			static int32_t platformOffsetMm = 0;
+			static ULONGLONG platformTick = 0;
+			int32_t const kPlatformPictureSlot = kLevelViewMostPictures - 1;   // (Shape Mode's pictures take the first slots, and give theirs up when its screen is left)
+
+			if (platformWanted && !platformWasOn)
+			{
+				char folder[MAX_PATH];
+
+				host::PlatformFloorFile platformFile = host::PlatformFloorFile::NoFile;
+
+				platformPictureUsed = false;
+				platformNoFile = false;
+				platformRefusal.clear();
+				platformWords.clear();
+
+				if (ProgramFolder(folder, sizeof(folder)))
+				{
+					platformFile = host::PlatformFloor_Load(folder, &platformPicture, &platformRefusal);
+					platformPictureUsed = platformFile == host::PlatformFloorFile::Loaded;
+				}
+
+				if (platformPictureUsed)
+				{
+					LevelView_SetPicture(kPlatformPictureSlot, platformPicture.argb.data(), platformPicture.width, platformPicture.height);
+				}
+				else if (!platformRefusal.empty())
+				{
+					platformWords = platformRefusal + "; the plain white floor is shown";
+				}
+				else
+				{
+					// no Platform.rim: inteng's white floor, said in words, so the white is no mystery (the file goes in the folder this program is in)
+					platformNoFile = true;
+					platformWords = "no Platform.rim beside the editor: the floor is drawn white";
+				}
+
+				if (!platformWords.empty())
+				{
+					if (host::PlatformFloor_IsNewWords(&platformLogged, platformWords))
+					{
+						LogString(platformWords);
+					}
+
+					std::string const platformStatus = "Platform: on; " + platformWords;   // beside the toggle's own words, not instead of them
+
+					statusWords = platformStatus.c_str();   // StatusWords::operator= COPIES the text (status_words.h), so this string may end here
+				}
+				else
+				{
+					platformLogged.clear();
+				}
+
+				platformTick = GetTickCount64();
+			}
+			else if (!platformWanted && platformWasOn)
+			{
+				LevelView_SetPicture(kPlatformPictureSlot, nullptr, 0, 0);   // the renderer lets the floor's picture go
+				platformPictureUsed = false;
+			}
+
+			platformWasOn = platformWanted;
+
+			if (platformWanted)
+			{
+				ULONGLONG const platformNow = GetTickCount64();
+
+				platformOffsetMm = host::PlatformFloor_Advance(platformOffsetMm, hierarchyMode.platform.lastSpeed, (int64_t)(platformNow - platformTick));
+				platformTick = platformNow;
+			}
+
+			StateLine_Add("platformfloor", host::PlatformFloor_Words(platformWanted, platformPictureUsed, platformPicture.width, platformPicture.height, platformOffsetMm, platformRefusal));
+			// the Hierarchy screen draws no status line, so the floor says what it is in the screen's own text, beside the platform's speed (hierarchy_screen.cpp)
+			hierarchyMode.platformFloorWords = !platformWanted ? std::string() : platformPictureUsed ? "picture " + std::to_string((long long)platformPicture.width) + " x " + std::to_string((long long)platformPicture.height) :
+				!platformRefusal.empty() ? "white (" + platformRefusal + ")" : platformNoFile ? std::string("white (no Platform.rim beside the editor)") : std::string("white");
+			StateLine_Add("platformoffset", platformWanted ? std::to_string((long long)platformOffsetMm) : std::string());   // the offset alone, mm, for the harness to measure how far and which way the floor ran
 			std::vector<LevelViewTriangle> mergeTriangles;
 			bool const mergeWanted = TextureMergeFrame(&mergeTriangles);   // Texture Map's Merge viewing: the shape's polygons in their colours (texture_submodes.cpp)
 
@@ -16960,6 +17045,26 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				}
 
 				floor[0].colour = floor[1].colour = 0xFFFFFFFFu;
+
+				float cornerU[4], cornerV[4];
+
+				if (platformPictureUsed && host::PlatformFloor_Corners(platformOffsetMm, platformPicture.width, platformPicture.height, cornerU, cornerV))
+				{
+					// the picture on both triangles by the corners' places (inteng's corner order 0 1 2 3: the first triangle has corners 0 1 2, the second 0 2 3)
+					int const corners[2][3] = { { 0, 1, 2 }, { 0, 2, 3 } };
+
+					for (int t = 0; t < 2; t++)
+					{
+						floor[t].picture = kPlatformPictureSlot;
+
+						for (int k = 0; k < 3; k++)
+						{
+							floor[t].u[k] = cornerU[corners[t][k]];
+							floor[t].v[k] = cornerV[corners[t][k]];
+						}
+					}
+				}
+
 				trianglesShown = true;
 				LevelView_WorldTriangles(floor, 2);
 			}
