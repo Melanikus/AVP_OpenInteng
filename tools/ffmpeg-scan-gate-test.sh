@@ -5,6 +5,8 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 gate=$here/ffmpeg-scan-gate.sh
+# the words that tell a scanner to look away are handed in by the workflow (checks.yml names them once); this test holds no copy of them
+: "${LOOK_AWAY_WORDS:?the workflow hands in LOOK_AWAY_WORDS (checks.yml names the words)}"
 t=$(mktemp -d); trap 'rm -r -- "$t"' EXIT
 fails=0
 ok() { echo "ok:   $1"; }
@@ -70,10 +72,12 @@ out=$(FAKE_CODE=findings FAKE_SCA=findings FAKE_COUNT=$t/count SNYK_BIN=$t/fake-
 printf '%s' "$out" | grep -q "findings in FFmpeg's code" && printf '%s' "$out" | grep -q "findings in the FFmpeg tarball" && ok "a failure in the code does not hide a failure in the tarball" || bad "only one of two failures was said: $out"
 
 # a comment that tells a scanner to look away, and a file that does
-mkset "$t/set-ign"; echo '/* deepcode ignore XSS: x */' >> "$t/set-ign/code/source/libavcodec/a.c"
+mkset "$t/set-ign"; printf '/* %s XSS: x */\n' "${LOOK_AWAY_WORDS%%|*}" >> "$t/set-ign/code/source/libavcodec/a.c"   # the first of the handed-in words, in a comment
 gate "a comment that suppresses a scanner fails" "suppresses a scanner" clean clean "$t/set-ign"
 mkset "$t/set-dc"; : > "$t/set-dc/sca/ffmpeg-9.1/.snyk"
 gate "a file that tells a scanner to look away fails" "look away" clean clean "$t/set-dc"
+rc=0; out=$(env -u LOOK_AWAY_WORDS bash "$gate" "$t/set" "$t/rep-w" 2>&1) || rc=$?
+[ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q "hands in the words" && ok "a gate that is handed no look-away words is refused" || bad "the gate ran without the look-away words (exit $rc): $out"
 # a folder that is not a scan set, and a scan set that lists no C file
 rc=0; out=$(bash "$gate" "$t/nothing" "$t/rep-y" 2>&1) || rc=$?
 [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q "not a scan set" && ok "a folder that is not a scan set is refused" || bad "not-a-scan-set was not refused: $out"

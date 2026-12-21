@@ -11,6 +11,7 @@
 #   4. a scan of <set>/sca/ that tested no dependency (a scan that recognised nothing is not a clean scan);
 #   5. a scanner error that does not clear after three tries, a missing report, a comment or a file that tells a scanner to look away.
 # Exit 1 from a scanner is findings: not retried. Exit 2 or more is an error such as a service failure: retried twice more, and it fails if it never clears.
+# LOOK_AWAY_WORDS (a pattern for grep -E) is handed in by the workflow: the words that tell a scanner to look away are named in checks.yml and nowhere else.
 # The scanner is the one on the path (the workflow installs the pinned CLI and checks its SHA-256); SNYK_BIN and SNYK_RETRY_SLEEP name another program and a shorter wait, for tools/ffmpeg-scan-gate-test.sh only.
 # The reports are kept in <reports>: code.sarif, sca.log, sca.json.
 set -uo pipefail
@@ -18,6 +19,9 @@ snyk=${SNYK_BIN:-snyk}
 nap=${SNYK_RETRY_SLEEP:-30}
 [ $# -eq 2 ] || { echo "usage: bash tools/ffmpeg-scan-gate.sh <scan-set folder> <reports folder>" >&2; exit 2; }
 set=$1; reports=$2
+# the words that tell a scanner to look away are handed in by the workflow (checks.yml names them, once): no script of the repository holds a copy
+words=${LOOK_AWAY_WORDS:-}
+[ -n "$words" ] || { echo "refused: the workflow hands in the words that tell a scanner to look away (LOOK_AWAY_WORDS), and none were given" >&2; exit 2; }
 failed=0
 bad() { echo "::error::$1"; failed=1; }
 
@@ -31,7 +35,7 @@ expected=$(sed -n 's/^  [0-9a-f]\{64\}  \(.*\)$/\1/p' "$set/SCAN-SET.txt" | grep
 [ "$expected" -gt 0 ] || bad "SCAN-SET.txt lists no C or C++ file: there is nothing to scan"
 
 # nothing may tell a scanner to look away
-if grep -rIliE 'deepcode ignore|snyk:ignore' "$set/code" > "$reports/ignore-comments.txt" 2>/dev/null && [ -s "$reports/ignore-comments.txt" ]; then
+if grep -rIliE -- "$words" "$set/code" > "$reports/ignore-comments.txt" 2>/dev/null && [ -s "$reports/ignore-comments.txt" ]; then
 	cat "$reports/ignore-comments.txt"; bad "a file of the scan set has a comment that suppresses a scanner"
 fi
 settings=$(find "$set/code" "$set/sca" \( -name .snyk -o -name .dcignore \) -print)

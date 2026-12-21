@@ -42,6 +42,11 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# THE WORDS THAT TELL A SCANNER TO LOOK AWAY, named here and in no other file of the repository (the guard below refuses them everywhere else). The FFmpeg scan gate and its test are HANDED them: build.yml
+# and release.yml read this one line (the key and its single quotes, on one line) and pass the value in LOOK_AWAY_WORDS, so no script holds a copy of them.
+env:
+  LOOK_AWAY_WORDS: 'deepcode ignore|snyk:ignore|lgtm\[|codeql\[|NOSONAR|nolint'
+
 jobs:
   no-precompiled:
     name: No precompiled code, no scanner told to look away
@@ -78,7 +83,7 @@ jobs:
         run: |
           # The same words AvPx's gate refuses (its snyk.yml), outside the workflows that name them.
           said=0
-          found=$(git grep -n -i -E 'deepcode ignore|snyk:ignore|lgtm\[|codeql\[|NOSONAR|nolint' -- . ':!.github') || said=$?
+          found=$(git grep -n -i -E "$LOOK_AWAY_WORDS" -- . ':!.github') || said=$?
           if [ "$said" -gt 1 ]; then echo "::error::git grep couldn't look through the files"; exit 1; fi
           all=$(mktemp)
           list=$(mktemp)

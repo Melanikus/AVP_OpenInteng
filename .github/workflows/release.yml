@@ -801,7 +801,13 @@ jobs:
       - name: Snyk on FFmpeg (Code on what is compiled, Open Source on the whole tarball)
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        run: bash tools/ffmpeg-scan-gate.sh "$RUNNER_TEMP/ffmpeg-scan-set" "$RUNNER_TEMP/ffmpeg-scan-reports"
+        run: |
+          set -euo pipefail
+          # the look-away words are named once, in checks.yml: this step reads that one line and hands the value to the gate
+          LOOK_AWAY_WORDS=$(sed -n "s/^  LOOK_AWAY_WORDS: '\(.*\)'\$/\1/p" .github/workflows/checks.yml)
+          [ "$(printf '%s\n' "$LOOK_AWAY_WORDS" | grep -c .)" -eq 1 ] || { echo "::error::checks.yml names the look-away words on one line, and this step did not find it"; exit 1; }
+          export LOOK_AWAY_WORDS
+          bash tools/ffmpeg-scan-gate.sh "$RUNNER_TEMP/ffmpeg-scan-set" "$RUNNER_TEMP/ffmpeg-scan-reports"
 
       - name: Keep FFmpeg's scan set and its reports
         if: ${{ !cancelled() }}
