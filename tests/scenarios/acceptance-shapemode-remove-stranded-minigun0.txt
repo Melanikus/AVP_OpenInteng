@@ -27,7 +27,9 @@ wait 600
 state
 expect-dialog Shape Mode: remove the pieces
 expect-field-has dialoglabels It has 14 pieces of its own
-expect-field-has dialoglabels every one of the 2
+# the dialog's text is broken by pixels (c4970e330, 12-20): "every one of the|2 objects" is two lines, so each part is its own fragment
+expect-field-has dialoglabels every one of the
+expect-field-has dialoglabels 2 objects that use
 expect-field-has dialoglabels minigun0, minigun2
 expect-field-has dialoglabels minigun.rif is not in the shape folder
 expect-field-has dialoglabels level remembers

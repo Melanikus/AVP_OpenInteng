@@ -166,15 +166,26 @@ int main()
 	{
 		std::string const a(100, 'a'), b(100, 'b'), c(100, 'c');
 
-		Check(host::ScreenNames_CutFit(a + "; " + b + "; " + c, 240) == b + "; " + c, "three clauses of 100 for 240: the first goes whole, the last two stay (never half of a clause)");
+		Check(host::ScreenNames_CutFit(a + "; " + b + "; " + c, 240) == a + "; " + c, "three clauses of 100 for 240: the FIRST (what the line is about) and the newest stay, the one between goes whole (never half of a clause)");
 		Check(host::ScreenNames_CutFit(a + "; " + b, 240) == a + "; " + b, "two clauses that fit are kept");
 		Check(host::ScreenNames_CutFit(std::string(300, 'x'), 240) == std::string(239, 'x'), "one long clause with no clause end before the limit: cut at the limit (239 and the end mark)");
 		Check(host::ScreenNames_CutFit("; " + std::string(300, 'x'), 240) == std::string(239, 'x'), "a clause end at the very start: the empty clause goes, the long one is cut at the limit");
 		Check(host::ScreenNames_CutFit(std::string(300, 'x') + "; ", 240) == std::string(239, 'x'), "words that END in \"; \" (an empty last clause): never dropped to nothing, the long clause is cut at the limit");
-		Check(host::ScreenNames_CutFit(std::string(100, 'a') + "; " + std::string(100, 'b') + "; " + std::string(100, 'c') + "; ", 240) == std::string(100, 'b') + "; " + std::string(100, 'c') + "; ", "three clauses and an empty last one: the first goes, the rest stay with the end");
+		Check(host::ScreenNames_CutFit(std::string(100, 'a') + "; " + std::string(100, 'b') + "; " + std::string(100, 'c') + "; ", 240) == std::string(100, 'a') + "; " + std::string(100, 'c'), "three clauses and an empty last one: the first and the third stay, the one between goes, the empty one is no clause");
+		Check(host::ScreenNames_CutFit("x; ; ", 4) == "x", "an empty clause between and after: never kept, so the words are \"x\", not \"; \"");
 		Check(host::ScreenNames_CutFit(std::string(239, 'x'), 240) == std::string(239, 'x'), "239 letters fit 240 bytes whole");
 		Check(host::ScreenNames_CutFit(std::string(240, 'x'), 240) == std::string(239, 'x'), "240 letters do not: 239 and the end mark");
 		Check(host::ScreenNames_CutFit("abc", 1).empty() && host::ScreenNames_CutFit("abc", 0).empty() && host::ScreenNames_CutFit("", 240).empty(), "a buffer of one byte or none holds nothing; empty words stay empty");
+	}
+
+	printf("THE NEWEST CLAUSE OF HOSTILE WORDS (separators only, empty, at the very start, at the very end)\n");
+	{
+		Check(host::ScreenNames_NewestClause("").empty(), "no words: no clause");
+		Check(host::ScreenNames_NewestClause("; ").empty() && host::ScreenNames_NewestClause("; ; ").empty() && host::ScreenNames_NewestClause("; ; ; ").empty(), "only separators: no clause, nothing read past the end");
+		Check(host::ScreenNames_NewestClause("; x") == "x" && host::ScreenNames_NewestClause("; ; x") == "x", "a separator at the very start: the clause after it");
+		Check(host::ScreenNames_NewestClause("x; ") == "x" && host::ScreenNames_NewestClause("x; ; ") == "x", "separators at the very end are no clause: the one before them");
+		Check(host::ScreenNames_NewestClause("x; ; y") == "y" && host::ScreenNames_NewestClause("a; b; c") == "c" && host::ScreenNames_NewestClause("abc") == "abc", "an empty clause between, three clauses, and one");
+		Check(host::ScreenNames_NewestClause(std::string("a; ") + std::string(1, '\0') + "; b") == "b", "a zero byte in the words is an ordinary letter here");
 	}
 
 	printf("THE ANSWER'S OWN ORDER (editor_main.cpp Answer: PanelPaint_AnswerText, whose safe text clips at 255 letters too)\n");
@@ -189,12 +200,12 @@ int main()
 
 		Check(got == lead + file, "a 300-letter path: the copy's file name, whole (\"" + got + "\")");
 
-		// a level named with 50 letters: the line is 243 letters after the cut, past the buffer: the FIRST clause goes, the save's stays (a run's line once said nothing about the save)
+		// a level named with 50 letters: the line is 243 letters after the cut, past the buffer: the clause between goes, the first (which module) and the save's stay (a run's line once said nothing about the save)
 		std::string const level = std::string(50, 'L') + "-edited.rif";
 		std::string const gotLevel = host::PanelPaint_AnswerText(lead + "C:\\Users\\bob\\Documents\\AVP_OpenInteng\\edited\\" + level, size);
-		std::string const wanted = "the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; Saved a copy: " + level;
+		std::string const wanted = "Current module: base1b (4 adjacent modules); Entry points calculated: 4 worked out, 1 changed; Saved a copy: " + level;
 
-		Check(gotLevel == wanted && gotLevel.size() < size, "a 50-letter level name: the first clause goes, \"Saved a copy: " + level + "\" stays (" + std::to_string(gotLevel.size()) + " letters)");
+		Check(gotLevel == wanted && gotLevel.size() < size, "a 50-letter level name: the clause between goes (\"the one before\"), the first (the module) and the newest \"Saved a copy: " + level + "\" stay (" + std::to_string(gotLevel.size()) + " letters)");
 		Check(host::PanelPaint_AnswerText("Saved a copy: C:\\Users\\bob\\tour-runs\\Stranded-edited.rif", size) == "Saved a copy: Stranded-edited.rif", "a short line is the cut words, as they were");
 		Check(host::PanelPaint_AnswerText(std::string("a") + '\0' + "b", size) == "a" && host::PanelPaint_AnswerText("tab\there", size) == "tab?here", "the safe text's rules stay: the first 0 ends the words, a letter outside the font is a '?'");
 	}

@@ -319,9 +319,17 @@ static void TestStatusFit()
 	std::string const fit = PanelPaint_StatusFit(words, room, PretendWidth);
 
 	Check(WidthOf(fit) <= room && fit.size() >= saved.size() && fit.compare(fit.size() - saved.size(), saved.size(), saved) == 0, "the line fits and ends with the save's clause, whole (\"" + fit + "\")");
-	Check(fit == "Entry points calculated: 4 worked out, 1 changed; " + saved || fit == "the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; " + saved,
-		"it starts at a clause's start, never inside one");
+	Check(fit == "Current module: base1b (4 adjacent modules); Entry points calculated: 4 worked out, 1 changed; " + saved, "it keeps the FIRST clause (which module became current) and the newest, and drops the one between (\"the one before: ...\") whole");
 	Check(PanelPaint_StatusFit(saved, room, PretendWidth) == saved, "words that fit are left as they were");
+
+	// a status that is past the safe text's 255 letters before the width fit sees it (the save's own words are set into the status line uncapped): the newest clause must still be there
+	{
+		std::string const ask = "keep the one you want as Stranded-edited.rif";
+		std::string const longWords = std::string(130, 'a') + "; " + std::string(130, 'b') + "; " + ask;
+		std::string const wideFit = PanelPaint_StatusFit(longWords, 100000, PretendWidth);
+
+		Check(longWords.size() > 255 && wideFit.size() >= ask.size() && wideFit.compare(wideFit.size() - ask.size(), ask.size(), ask) == 0 && wideFit[0] == 'a', "a 306-letter status in a wide room: the first clause and the newest, whole, the one between gone (\"" + wideFit.substr(0, 20) + "..." + wideFit.substr(wideFit.size() - 20) + "\")");
+	}
 
 	// the same through the plan, as drawn
 	PanelTexts texts;

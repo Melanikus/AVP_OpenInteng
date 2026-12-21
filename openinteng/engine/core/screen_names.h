@@ -28,6 +28,7 @@
 #include <stddef.h>
 
 #include <string>
+#include <vector>
 
 namespace host
 {
@@ -249,12 +250,90 @@ namespace host
 		return out;
 	}
 
+	// THE CLAUSES THAT STAY WHEN WORDS ARE TOO LONG (the status line joins its clauses with "; ": "Current module: X (3 adjacent modules); the one before: ...; Entry points
+	// calculated: ...; Saved a copy: <file>"). The FIRST clause says what the line is about and the LAST is the newest news, so they stay, and the ones between go first, whole,
+	// one at a time from the second on, until the rest fits (fits(candidate) says so, in bytes or in pixels). When the first and the last together do not fit, the last stays
+	// alone. An EMPTY clause (nothing between two "; ", or after the last) is no news and is not kept. Gives back the words that fit, or an empty string when even the last clause
+	// alone does not fit (or there is only one): the caller then cuts that clause's end.
+	template <class Fits>
+	inline std::string ScreenNames_ClausesThatFit(std::string const &words, Fits const &fits)
+	{
+		if (fits(words))
+		{
+			return words;
+		}
+
+		std::vector<std::string> clauses;   // the clauses with something in them, in order
+
+		for (size_t from = 0; from <= words.size();)
+		{
+			size_t const at = words.find("; ", from);
+			size_t const to = at == std::string::npos ? words.size() : at;
+
+			if (to > from)
+			{
+				clauses.push_back(words.substr(from, to - from));
+			}
+
+			if (at == std::string::npos)
+			{
+				break;
+			}
+
+			from = at + 2;
+		}
+
+		if (clauses.size() < 2)
+		{
+			return std::string();
+		}
+
+		// the first clause, then the newest ones from the k-th on (k = 2 drops one clause, the second; the last k keeps the first and the last only)
+		for (size_t k = 2; k < clauses.size(); k++)
+		{
+			std::string candidate = clauses[0];
+
+			for (size_t j = k; j < clauses.size(); j++)
+			{
+				candidate += "; " + clauses[j];
+			}
+
+			if (fits(candidate))
+			{
+				return candidate;
+			}
+		}
+
+		// the first and the newest clause as they are, with the clauses between them gone: that is what the last k was; this is the newest alone
+		return fits(clauses.back()) ? clauses.back() : std::string();
+	}
+
+	// The newest clause with something in it, for the caller that must cut it. The separators at the end are taken off first, so what is left holds no "; " at its end, and
+	// begin (0, or the place after a "; " that was found) is never past it: the clause is the rest from begin, with no subtraction of places
+	inline std::string ScreenNames_NewestClause(std::string const &words)
+	{
+		std::string trimmed(words);
+
+		while (trimmed.size() >= 2 && trimmed.compare(trimmed.size() - 2, 2, "; ") == 0)
+		{
+			trimmed.erase(trimmed.size() - 2);   // separators at the end are no clause
+		}
+
+		size_t begin = 0;
+
+		for (size_t at = trimmed.find("; "); at != std::string::npos; at = trimmed.find("; ", at + 2))
+		{
+			begin = at + 2;
+		}
+
+		return trimmed.substr(begin);
+	}
+
 	// The words for a fixed buffer of `size` bytes (the end mark counted), when they hold full paths: THE PATHS ARE CUT FIRST, and only then the words are made to fit. The
 	// other order cuts the clip, not the path: a clip that lands in the middle of "C:\runs\tour-runs\win\edited\x-edited.rif" leaves "C:\runs\tour-runs\", which is read
 	// as a folder and shown as "tour-runs" (Adjacent Modules' step 11, the status line said "Saved a copy: tour-runs", a folder of the user's where the copy's file
-	// belongs), and one that lands inside a name shows half of it ("edite"). When even the cut words are too long, the EARLIER clauses go (the status line joins its clauses
-	// with "; ", the newest last: "...; Saved a copy: <file>"), whole ones, until the rest fits: the line may lose what was said first, never the newest words, which a save's
-	// "Saved a copy" is. Only a LAST clause that is itself longer than the buffer is cut, at its end.
+	// belongs), and one that lands inside a name shows half of it ("edite"). When even the cut words are too long, the clauses between the first and the newest go (see
+	// ScreenNames_ClausesThatFit); only a newest clause that is itself longer than the buffer is cut, at its end.
 	inline std::string ScreenNames_CutFit(std::string const &words, size_t size)
 	{
 		std::string cut(ScreenNames_Cut(words));
@@ -264,34 +343,19 @@ namespace host
 			return std::string();
 		}
 
-		if (cut.size() < size)
-		{
-			return cut;
-		}
-
 		size_t const limit = size - 1;
-		size_t start = 0;   // where the clauses kept begin
+		std::string kept = ScreenNames_ClausesThatFit(cut, [&](std::string const &candidate) { return candidate.size() <= limit; });
 
-		while (cut.size() - start > limit)
+		if (kept.empty())
 		{
-			size_t const next = cut.find("; ", start);
-
-			// no further clause to go to, or only an empty one after this (words that end in "; "): what is left is kept, and cut at the limit below, never dropped to nothing
-			if (next == std::string::npos || next + 2 >= cut.size())
-			{
-				break;
-			}
-
-			start = next + 2;
+			kept = ScreenNames_NewestClause(cut);   // one clause, or not even the newest fits: its beginning, cut at the limit below
 		}
 
-		cut.erase(0, start);
-
-		if (cut.size() > limit)
+		if (kept.size() > limit)
 		{
-			cut.resize(limit);
+			kept.resize(limit);
 		}
 
-		return cut;
+		return kept;
 	}
 }
