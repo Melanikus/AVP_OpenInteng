@@ -335,6 +335,11 @@ jobs:
         run: bash tools/ci-proven-test.sh
       - name: The pin check reads a skipped check only with that proof
         run: bash tools/check-pin-test.sh
+      - name: The Unit tests result job passes a proven skip and nothing else that is skipped, failed or cancelled
+        run: bash tools/unit-tests-result-test.sh
+      # The release's own check of a commit's checks, run against a stand-in GitHub with the answers of a proven push: a skipped matrix job is listed under its unexpanded name, so the release asks for the result job above
+      - name: The release reads the checks of a proven push, and refuses the ones it must
+        run: bash tools/release-check-test.sh
       # The check above measures FFmpeg with the codec whitelist given to each stream's probe; this holds the library to do the same, so the two cannot drift apart
       - name: The library gives each stream's probe the codec whitelist
         run: grep -qF 'av_dict_set(&perStream[i], "codec_whitelist", kCodecWhitelist, 0) >= 0' openinteng/platform/linux/stand-ins/video_decode_ffmpeg.cpp

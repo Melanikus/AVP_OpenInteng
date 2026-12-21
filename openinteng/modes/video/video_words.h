@@ -113,6 +113,21 @@ namespace host
 		return "";
 	}
 
+	// A SOUND THE EDITOR DOES NOT TAKE (added 2026-12-21): the film has a sound, of a kind this editor does not read, so the clip comes in silent and says so. `codec` is the sound's short name
+	// ("mp3", "opus": letters, digits, . _ - only; "" when it is not known). Words only. Windows says the same thing for a sound Media Foundation does not take, in the same place
+	// (VideoImportInfo::soundLeftOut), in its own words (video_import.cpp: "its sound (MP3) is left out: ..."); both are read by Video mode's status line after "silent: "
+	inline std::string VideoWords_SoundNotTaken(std::string const &codec)
+	{
+		// The sound is AAC and is still left out: the editor reads AAC, so it is the FFmpeg on this computer that has no decoder for it (the library says so at its start when it has none, so this is
+		// a last word, not a usual one). Said so, not "AAC is left out because only AAC is read"
+		if (codec == "aac")
+		{
+			return "its sound (aac) is left out: the FFmpeg on this computer has no AAC decoder";
+		}
+
+		return "its sound (" + (codec.empty() ? std::string("of a kind not known") : codec) + ") is left out: the Linux editor reads only AAC sound";
+	}
+
 	// the status words after a preview that did not start: the decoder's own reason when it gave one, else the reason this program knows
 	inline std::string VideoWords_NotPreviewed(std::string const &decoderWhy, bool hadAPlace)
 	{

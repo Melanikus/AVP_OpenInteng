@@ -84,7 +84,7 @@ jobs:
           if ($tip -cne $env:GITHUB_SHA) { throw "main has moved on to $tip, so this commit is no longer its tip" }
 
           # Every check a pull request into main runs has to have passed on this very commit, by name, each once at least, and none failed.
-          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Build the editor on Linux (32-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests", "The editor says what to install when the system's FFmpeg is missing", 'Was this code proven by its pull request?'
+          $required = 'Build the editor', 'Unit tests', 'Build the editor on Linux (64-bit) and run its tests', 'Build the editor on Linux (32-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests", "The editor says what to install when the system's FFmpeg is missing", 'Was this code proven by its pull request?'
           $runs = gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the checks of this commit' }
           $runs = @($runs | Where-Object { $_ })
