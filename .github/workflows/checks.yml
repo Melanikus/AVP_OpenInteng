@@ -335,6 +335,10 @@ jobs:
       - name: The FFmpeg hostile-file runner fails on every crash, leak, hang and a control that does not import
         run: bash tools/ffmpeg-hostile-run-test.sh
 
+      # The box-tree dump of the hostile-file generator reads one file, named by its command line: the test shows that a path that leaves its folder, an absolute path, an odd name and a link are refused before anything is opened
+      - name: The hostile-file generator's box dump reads only a plain file of its own folders
+        run: node tests/ffmpeg-hostile/boxes-test.js
+
       # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
       - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
         run: bash tools/check-shipped-library-test.sh

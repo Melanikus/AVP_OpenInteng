@@ -26,11 +26,78 @@ function Find(boxes, path) {   // path 'moov/trak/mdia' : first match at each st
 	return box;
 }
 function All(boxes, type, acc = []) { for (const b of boxes) { if (b.type === type) acc.push(b); All(b.kids, type, acc); } return acc; }
-module.exports = { Parse, Find, All };
+const fs = require('fs');
+const path = require('path');
+
+// THE ONE FILE READ OF THIS TOOL (the box-tree dump below): the argument is hostile text, so it is checked before anything is opened. It must be "out/<name>" or "source/<name>", the two folders beside this file,
+// and the name must be plain (a letter or digit first, then A-Z a-z 0-9 . _ - only, and not a name Windows reads as a device): no "..", no absolute path, no third folder, no space or other letter. The file must be
+// a plain file of at most 64 MB in a folder that is not a link, it is not a link itself, and it is opened with O_NOFOLLOW where the system has it, so a link made after the check is not opened either.
+// Gives { bytes } or { refuse: words }.
+const kMostDumpBytes = 64 * 1024 * 1024;
+function ReadInside(root, argument) {
+	if (typeof argument !== 'string' || argument === '') {
+		return { refuse: 'give a file as out/<name> or source/<name>' };
+	}
+	const parts = argument.split('/');
+	if (parts.length !== 2 || !(parts[0] === 'out' || parts[0] === 'source')) {
+		return { refuse: 'the file must be out/<name> or source/<name>, beside this script (no other folder, no absolute path, no "..")' };
+	}
+	if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(parts[1]) || /^(con|prn|aux|nul|com[0-9]|lpt[0-9])(\.|$)/i.test(parts[1])) {
+		return { refuse: 'the name must begin with a letter or a digit and have only A-Z a-z 0-9 . _ - in it' };
+	}
+	const base = path.resolve(root);
+	const folder = path.join(base, parts[0]);
+	const full = path.join(folder, parts[1]);
+	if (!full.startsWith(folder + path.sep) || !folder.startsWith(base + path.sep)) {
+		return { refuse: 'the file is not inside the folder it belongs to' };
+	}
+	let s;
+	try {
+		const f = fs.lstatSync(folder);
+		if (f.isSymbolicLink() || !f.isDirectory()) {
+			return { refuse: parts[0] + ' is not a plain folder (a link is never followed)' };
+		}
+		s = fs.lstatSync(full);
+	} catch (e) {
+		return { refuse: 'there is no such file' };
+	}
+	if (s.isSymbolicLink() || !s.isFile()) {
+		return { refuse: 'it is not a plain file (a link is never followed)' };
+	}
+	if (s.size > kMostDumpBytes) {
+		return { refuse: 'it is bigger than 64 MB' };
+	}
+	let fd;
+	try {
+		fd = fs.openSync(full, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
+	} catch (e) {
+		return { refuse: 'it cannot be opened' };
+	}
+	try {
+		const bytes = Buffer.alloc(s.size);
+		let got = 0;
+		while (got < bytes.length) {
+			const n = fs.readSync(fd, bytes, got, bytes.length - got, null);
+			if (n === 0) {
+				break;
+			}
+			got += n;
+		}
+		return { bytes: bytes.subarray(0, got) };
+	} finally {
+		fs.closeSync(fd);
+	}
+}
+
+module.exports = { Parse, Find, All, ReadInside };
 if (require.main === module) {
-	const fs = require('fs');
-	const buf = fs.readFileSync(process.argv[2]);
-	const tree = Parse(buf, 0, buf.length, 0, []);
-	const show = (bs) => { for (const b of bs) { console.log('  '.repeat(b.depth) + b.type + ' at ' + b.at + ' size ' + b.size); show(b.kids); } };
-	show(tree);
+	const read = ReadInside(__dirname, process.argv.length === 3 ? process.argv[2] : undefined);
+	if (read.refuse) {
+		process.stderr.write('usage: node boxes.js out/<name> | source/<name>\nrefused: ' + read.refuse + '\n');
+		process.exitCode = 2;
+	} else {
+		const tree = Parse(read.bytes, 0, read.bytes.length, 0, []);
+		const show = (bs) => { for (const b of bs) { console.log('  '.repeat(b.depth) + b.type + ' at ' + b.at + ' size ' + b.size); show(b.kids); } };
+		show(tree);
+	}
 }
