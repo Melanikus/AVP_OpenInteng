@@ -1,13 +1,19 @@
-sdp.c: the two string copies in extradata2psets carry their end marks
+sdp.c: extradata2psets carries its end marks and counts only inside its buffer
 
-A real fix: the end mark is made explicit at the copy. extradata2psets copied pset_string and profile_string with
-strlen(...) bytes, no end mark, and the strlen(p) after each copy found one only because av_mallocz had zero-filled psets. Both
-copies now take sizeof(the string), which is the string and its end mark (both are static const char arrays). The first copy
-lands at the start of a fresh 1024-byte psets; the second is inside the check just above it, which leaves room for the string,
-6 hex digits and an end mark. The extra byte each copy writes is a zero over a byte that av_mallocz had already zeroed, so
-psets ends up byte for byte the same. The scanner's findings sdp.c:247 and 252 are the reason; the gate confirms.
-Both lines sit inside #if CONFIG_RTP_MUXER, which our build turns off: sdp.c compiles to the same object, and the block is
-checked by a gcc -fsyntax-only with CONFIG_RTP_MUXER on. The patch adds 2 comment lines; sdp.c has no __LINE__ user.
+A real fix: the end marks and the lengths are made explicit where psets is written. (Revised 2026-12-21: the first form left
+two open strlen calls the scanner still read as unbounded; this one has none.)
+- The two string copies, pset_string and profile_string, took strlen(...) bytes, no end mark, and the strlen(p) after each one
+  found an end mark only because av_mallocz had zero-filled psets. Both copies now take sizeof(the string), the string and its
+  end mark (both are static const char arrays). The first lands at the start of a fresh 1024-byte psets; the second is inside
+  the check just above it, which leaves room for the string, 6 hex digits and an end mark. The extra byte each copy writes is a
+  zero over a byte av_mallocz had already zeroed.
+- After the profile copy, p moves by sizeof(profile_string) - 1, exactly the bytes copied, instead of strlen(p).
+- After av_base64_encode, p moves by av_strnlen(p, the room the encoder was given) instead of strlen(p). The encoder returned
+  non-NULL, so it ended its output inside that room, and the count is the same.
+psets ends up byte for byte the same, and p at the same place, for every input. The scanner's findings sdp.c:247 and 252 (and,
+after the first form, 248 and 254) are the reason; the gate confirms. All of it sits inside #if CONFIG_RTP_MUXER, which our
+build turns off: sdp.c compiles to the same object, and the block is checked by a gcc -fsyntax-only with CONFIG_RTP_MUXER on.
+The patch adds 3 comment lines; sdp.c has no __LINE__ user.
 
 --- a/libavformat/sdp.c
 +++ b/libavformat/sdp.c
@@ -21,13 +27,21 @@ checked by a gcc -fsyntax-only with CONFIG_RTP_MUXER on. The patch adds 2 commen
      p = psets + strlen(pset_string);
      r = ff_nal_find_startcode(extradata, extradata + extradata_size);
      while (r < extradata + extradata_size) {
-@@ -248,7 +249,8 @@
+@@ -244,12 +245,14 @@
+ 
+             return AVERROR_INVALIDDATA;
+         }
+-        p += strlen(p);
++        /* av_base64_encode ended its output inside the room it was given, so the count stops inside that room. */
++        p += av_strnlen(p, MAX_PSET_SIZE - (p - psets));
          r = r1;
      }
      if (sps && sps_end - sps >= 4 && p - psets <= MAX_PSET_SIZE - strlen(profile_string) - 7) {
 -        memcpy(p, profile_string, strlen(profile_string));
+-        p += strlen(p);
 +        /* With its end mark (sizeof): the check above leaves room for the string, 6 hex digits and the end mark. */
 +        memcpy(p, profile_string, sizeof(profile_string));
-         p += strlen(p);
++        p += sizeof(profile_string) - 1;   /* past the string, onto its end mark: exactly the bytes copied */
          ff_data_to_hex(p, sps + 1, 3, 0);
      }
+     av_free(tmpbuf);
