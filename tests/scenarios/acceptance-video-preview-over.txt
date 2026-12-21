@@ -8,7 +8,7 @@
 # at the film's own end it reads Preview again (the last frame stays on, as before).
 # WHY THE ROUND MISSED IT: acceptance-video-mode pressed Save right after Preview, but the harness reads a form from the state line and clicks it by its coordinates;
 # nothing read what was drawn inside the form while a film played. Here the colours inside the form are read.
-# HIS PATH: his own Genshd1, his FMVs (message-fmv\make-fmvs.cmd), two clips made fresh by the run (verify_videomake: the repository holds no video): 30 s and 3 s,
+# HIS PATH: his own Genshd1, his FMVs (message-fmv\make-fmvs.cmd), two clips made fresh by the run (verify_videomake: the repository holds no game video; its only video is our own test clip in tests/ffmpeg-hostile): 30 s and 3 s,
 # 320 x 180, red then blue above green, with a 440 Hz tone.
 # RED on bishop-int 951ef25f (exe-cache/951ef25f.exe): the button never reads Stop, and inside the Save form is the film's red.
 #ini IntengTools=C:\Program Files (x86)\Fox\Aliens versus Predator\Tools

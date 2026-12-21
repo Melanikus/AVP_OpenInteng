@@ -3,7 +3,7 @@ rem make-fmvs-long.cmd <data folder> <his FMVs folder>: for acceptance-strategy-
 rem Fills the run's own data folder's FMVs\ (run-shards' {datadir}: only that copy is written; its scenario says changes-data, so run-shards makes the shard's data afresh right after it, before a later scenario of the shard could list these files) with HIS LIST: one file for every message
 rem FMV his game folder holds (53, read, never written), so the Message window's number list holds his numbers, plus message450.smk at its end (54 rows; 450 is the highest
 rem number the game lets through, and the editor never lists his 1001). The editor lists a number by its file's NAME (fmv_files.cpp FmvFiles_MessageNumbers), so every file but two is a 50-byte stand-in made by fmv-hostile.js
-rem beside this file (the repository holds no video; a run's folder stays small): message47.smk and message450.smk are copies of his message47.smk, a real AvP message
+rem beside this file (the repository holds no game video; a run's folder stays small): message47.smk and message450.smk are copies of his message47.smk, a real AvP message
 rem video (SMK2 128 x 96, 15 fps), so Play shows a frame of the one the test picks.
 rem Gives back 0 when every file was made.
 setlocal

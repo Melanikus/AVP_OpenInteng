@@ -12,7 +12,7 @@ It was made by our own maker, `verify_videomake` (source: `tests/scenarios/verif
 
     verify_videomake.exe make clip.mp4 6
 
-Said plainly: the encoder is Microsoft's and its output is not promised to be the same bytes on every Windows version. A clip made again is an equivalent clip with another SHA-256; then `make-hostile-mp4.js` stops at its first check, and its one `kSource` hash is changed with the new clip in the same commit. The clip is why this folder holds a video at all, against the scenarios' "the repository holds no video": it is 104 KB, and it is the one thing the files cannot be made without.
+Said plainly: the encoder is Microsoft's and its output is not promised to be the same bytes on every Windows version. A clip made again is an equivalent clip with another SHA-256; then `make-hostile-mp4.js` stops at its first check, and its one `kSource` hash is changed with the new clip in the same commit. This clip is the repository's only video: ours, 104 KB, and the one thing the hostile files cannot be made without. No game video is ever held.
 
 ## Who runs it
 

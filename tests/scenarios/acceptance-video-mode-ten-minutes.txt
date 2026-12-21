@@ -1,7 +1,7 @@
 # ACCEPTANCE (red first; Drake 2026-11-29): THE OWNER'S "Also remove the 180s limit now". Bishop's plan, Tao 1: the length keeps a bound, raised to the 32-bit
 # editor's own ceiling (video_import.h kVideoImportLongestSeconds, 600 s: 9000 frames of 128 x 96, 332 MB, that the encoder takes whole), so a longer video is
 # still refused in words (acceptance-video-mode-edges, case 3: 601 s). Here, on his path (Mode > Video, a video dropped, Save as a message film), two clips made
-# fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no video), at 2 pictures a second so the clips stay small
+# fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no game video; its only video is our own test clip in tests/ffmpeg-hostile), at 2 pictures a second so the clips stay small
 # while the film is full length (the editor makes 15 a second from them), and with NO SOUND, so each is exactly as long as asked: at 2 a second the maker's tone
 # runs a little past the picture (its 181 s clip with sound read 181.1 s, measured 11-29), so a 600 s one with sound would be 600.1 s, and rightly refused. The
 # pictures are what take the memory (9000 frames, 332 MB); a film's sound is acceptance-video-mode's.

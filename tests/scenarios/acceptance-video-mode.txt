@@ -7,7 +7,7 @@
 # FMVs\message<N>.smk for a number from the free list, with the encoder linked into the editor (videomake_static), and touches no level. Strategy's Message window, unchanged,
 # then lists and plays it.
 # HIS PATH: his own Genshd1 and Message 47 on message13 (as acceptance-strategy-message-fmv-play), his FMVs and two hostile ones in the run's own {datadir}\FMVs
-# (message-fmv\make-fmvs.cmd), and a 6 s test clip made fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no video): 320 x 180,
+# (message-fmv\make-fmvs.cmd), and a 6 s test clip made fresh by the run with Windows' own Media Foundation (verify_videomake make: the repository holds no game video; its only video is our own test clip in tests/ffmpeg-hostile): 320 x 180,
 # not 4:3, red then blue above green, with a 440 Hz tone. The dropped paths are hostile: a level file and two files at once are refused in words (the path rules' unit test,
 # host_video_drop_test, tries every other: other computers, devices, streams).
 # RED on the build before it (bishop-int cca02724): the Mode menu has no Video.
