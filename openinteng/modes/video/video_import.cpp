@@ -1,6 +1,7 @@
 // See video_import.h. Written 2026-11-18 by Melanikus (Vasquez) for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 
 #include "video_import.h"
+#include "video_words.h"
 #include "video_import_plain.h"   // Share and Shares, the letterbox's own sharing, which the picture of the fitted rectangle uses too
 
 #include <memory>
@@ -466,8 +467,7 @@ namespace host
 		if ((uint64_t)size.QuadPart > mostBytes)
 		{
 			// (the words name no program's switch: the editor says them, and it has none)
-			return Refuse(VideoImportResult::TooBig, say + "" + Narrow(leaf) + " is " + std::to_string((unsigned long long)(size.QuadPart >> 20)) + " MB; at most " +
-				std::to_string((unsigned long long)(mostBytes >> 20)) + " MB is taken", why);
+			return Refuse(VideoImportResult::TooBig, say + "" + Narrow(leaf) + " " + VideoWords_FileTooBig((uint64_t)size.QuadPart, mostBytes), why);
 		}
 
 		// read whole: no more than the size said (a file growing meanwhile is cut there), and all of it

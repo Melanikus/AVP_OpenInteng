@@ -247,6 +247,12 @@ void HierarchyTextLines(std::vector<HierarchyTextLine> *out)
 		}
 	}
 
+	// The floor's own words, beside the speed (this screen draws no status line, so words said there are never seen here): white and why, or the picture
+	if (hierarchyMode.platformOn && !hierarchyMode.platformFloorWords.empty())
+	{
+		put(0, row++, "Platform floor: " + hierarchyMode.platformFloorWords);
+	}
+
 	put(0, row++, "Poly Count 0");
 
 	if (hierarchyCameraRoot)

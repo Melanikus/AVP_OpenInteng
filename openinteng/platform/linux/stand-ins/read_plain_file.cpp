@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "video_import.h"
+#include "video_words.h"
 #include "editor_compat.h"
 #include "checked_size.h"   // SizeSub and SizeAdd: a size or a place worked out from a file says "no" where a plain - or + would wrap round
 
@@ -312,8 +313,7 @@ host::VideoImportResult host::VideoImport_ReadPlainFile(std::wstring const &path
 
 	if ((uint64_t)opened.st_size > mostBytes)
 	{
-		return Refuse(VideoImportResult::TooBig, say + leaf + " is " + std::to_string((unsigned long long)((uint64_t)opened.st_size >> 20)) + " MB; at most " +
-			std::to_string((unsigned long long)(mostBytes >> 20)) + " MB is taken", why);
+		return Refuse(VideoImportResult::TooBig, say + leaf + " " + VideoWords_FileTooBig((uint64_t)opened.st_size, mostBytes), why);
 	}
 
 	// read whole: no more than the size said (a file growing meanwhile is cut there), and all of it

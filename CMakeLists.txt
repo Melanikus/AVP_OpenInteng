@@ -110,7 +110,10 @@ add_dependencies(oi_game avp_openal)
 # (--toolchain=hardened: -D_FORTIFY_SOURCE=2 -fstack-protector-all -Wl,-z,relro -Wl,-z,now) so that the Linux package has one policy. Ubuntu's gcc defaults happen to give most of them already;
 # written here they hold on any compiler and any runner, and tools/check-elf-hardening.sh (run in the Linux build job and the release) reads the BUILT PROGRAM for every one of them and fails the job
 # when one is missing.
-set(OI_HARDENING_COMPILE -fPIE -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2)
+# FORTIFY AT 3, NOT 2 (2026-12-21): Ubuntu 24.04's gcc-13, the pinned compiler, already fortifies at 3 by itself at -O2, so the 2 set here from 2026-12-20 LOWERED it: a copy into
+# a buffer whose size is known only at run time is checked (__memcpy_chk) at 3 and left a plain memcpy at 2. ctest's fortify_level_test (below) fails at 2, since check-elf-hardening.sh
+# can't see the level in a built program. glibc treats 3 as 2 on a gcc older than 12 (features.h), so an older compiler still builds the editor.
+set(OI_HARDENING_COMPILE -fPIE -fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3)
 set(OI_HARDENING_LINK -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack)
 
 function(oi_apply_settings target)
@@ -181,7 +184,7 @@ target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/
 # The Smacker film encoder (Video mode), as the Windows editor holds it: built here from the game's dependency source as a static library, and declared by SMK_ENCODER_BUILT_IN (openinteng/modes/video/smk_encoder.h)
 add_library(smackerenc STATIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/BitWriter.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/HuffmanTree.cpp ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/src/SmackerEncoder.cpp)
 target_include_directories(smackerenc PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/avpx/dependencies/libsmackerenc/include)
-target_compile_options(smackerenc PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -ffp-contract=off -O2 -w)
+target_compile_options(smackerenc PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -ffp-contract=off -O2 -w ${OI_HARDENING_COMPILE})   # the hardening too (added 2026-12-21): it is linked into the program
 target_include_directories(smackerenc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/include)   # the encoder's own files are Windows calls (CreateFileW ...): the game's Linux stand-in windows.h answers them
 target_compile_definitions(smackerenc PRIVATE _FILE_OFFSET_BITS=64)
 target_compile_options(smackerenc PRIVATE -include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h)
@@ -333,6 +336,13 @@ target_link_options(path_conversion_flag_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME path_conversion_flag_test COMMAND path_conversion_flag_test)
 
 oi_stand_ins_test(drop_list_test)   # a dropped file's list (OI_DropMake / DragQueryFileW) and the look at its name (drop_plain_file.h)
+
+# fortify_level_test (added 2026-12-21): the editor's files are fortified at level 3 (OI_HARDENING_COMPILE above). tests/linux/fortify_level_probe.cpp, compiled with
+# the editor's own settings, copies into a buffer whose size is known only at run time; tests/linux/fortify_level_test.cmake reads its object with nm and fails
+# unless that copy is a checked one (__memcpy_chk), which level 2 leaves a plain memcpy.
+add_library(fortify_level_probe OBJECT ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/fortify_level_probe.cpp)
+oi_apply_settings(fortify_level_probe)
+add_test(NAME fortify_level_test COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} "-DPROBE=$<TARGET_OBJECTS:fortify_level_probe>" -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/fortify_level_test.cmake)
 
 # x11_drop_send: a program that drops files on a window, as a file manager does (plain Xlib), for a hidden run to try the editor's drop with. Not a test of its own: the rows that use it are in tools.
 add_executable(x11_drop_send ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/x11_drop_send.cpp)

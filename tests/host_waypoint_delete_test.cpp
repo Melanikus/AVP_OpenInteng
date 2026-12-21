@@ -53,6 +53,7 @@ static host::ModuleSnapshot Module(int32_t index, int32_t master, bool isMaster,
 	s.index = index;
 	s.module = true;
 	s.hasAdjacency = false;
+	s.adjacencyChunk = false;
 	s.hasLinks = false;
 	s.isMaster = isMaster;
 	s.masterIndex = master;

@@ -199,7 +199,7 @@ int main(int argc, char **argv)
 			continue;
 		}
 
-		otherChunksSame = otherChunksSame && now[i].module && was[i].index == now[i].index && was[i].hasAdjacency == now[i].hasAdjacency && was[i].isMaster == now[i].isMaster && was[i].masterIndex == now[i].masterIndex
+		otherChunksSame = otherChunksSame && now[i].module && was[i].index == now[i].index && was[i].hasAdjacency == now[i].hasAdjacency && was[i].adjacencyChunk == now[i].adjacencyChunk && was[i].isMaster == now[i].isMaster && was[i].masterIndex == now[i].masterIndex
 			&& was[i].hasWaypoint == now[i].hasWaypoint && was[i].waypoint == now[i].waypoint && was[i].adjacency.size() == now[i].adjacency.size();
 
 		bool linksSame = was[i].hasLinks == now[i].hasLinks && was[i].links.size() == now[i].links.size();

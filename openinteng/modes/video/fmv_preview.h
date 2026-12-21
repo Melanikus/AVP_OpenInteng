@@ -12,6 +12,8 @@
 #include <functional>
 #include <string>
 
+#include "video_words.h"   // VideoFilmFrom: where the film comes from, so its words name the place it is really in
+
 namespace host
 {
 	int32_t const kFmvPreviewMostSide = 1024;
@@ -34,8 +36,10 @@ namespace host
 
 	// Starts folder\name (stopping one that played), its picture fitted into the place with its shape kept, drawn on `layer`. False with *words (for the status line) when it
 	// can't; true with *words saying what plays ("Playing FMVs\message47.smk: SMK2 128 x 96, ... (libsmackerdec.dll, the one this editor was built with)").
-	bool FmvPreview_Start(std::string const &folder, std::string const &name, char const *settingsFile, FmvPreviewPlace const &place, std::string *words,
-		FmvPreviewLayer layer = FmvPreviewLayer::OverItsWindow);
+	// `from` says where the film is, and the words name it there (video_words.h VideoWords_Film): a game film as FMVs\<name>, Video mode's Preview film as "the preview
+	// film <name> in the temp folder". Only folder and name are opened; the words are never used to open anything
+	bool FmvPreview_Start(std::string const &folder, std::string const &name, VideoFilmFrom from, char const *settingsFile, FmvPreviewPlace const &place,
+		std::string *words, FmvPreviewLayer layer = FmvPreviewLayer::OverItsWindow);
 
 	void FmvPreview_Stop();
 	bool FmvPreview_On();

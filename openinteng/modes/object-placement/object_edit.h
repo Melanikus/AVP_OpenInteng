@@ -163,7 +163,12 @@ namespace host
 	{
 		int32_t index;
 		bool module;
+		// hasAdjacency: the module has adjacent modules, its ADJMDLEP read whole AND holding at least one entry. An ADJMDLEP with no entries (count 0, 16 bytes:
+		// 20 of 207 community levels hold 39 of them) is a module with NONE, the same as no chunk at all, everywhere the editor counts or lists (Show All's white,
+		// Find Not Done, Recalculate New Only). adjacencyChunk: the chunk is in the file and was read, entries or not; only what takes the chunk out asks this
+		// (a write-back of an empty list, a Recalculate that finds none), so an empty chunk is left as it is until an edit of that module.
 		bool hasAdjacency;
+		bool adjacencyChunk;
 		std::vector<ModuleAdjacencyEntry> adjacency;
 		bool hasLinks;
 		std::vector<ModuleLinkItem> links;

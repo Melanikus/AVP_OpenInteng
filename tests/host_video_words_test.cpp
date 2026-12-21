@@ -45,6 +45,44 @@ int main()
 	Check(VideoWords_NoDecoder("") == "Not played: the game's film decoder could not be started", "a decoder that could not start and said nothing: said");
 	Check(VideoWords_NoDecoder("its own words") == "its own words", "its own words when it had them");
 
+	// WHERE THE PREVIEW'S FILM IS (2026-12-21): the words name the film where it really is. A game film keeps its words byte for byte (the Strategy Message window's
+	// scenarios expect them: acceptance-strategy-message-fmv-play.txt); Video mode's Preview film is in the temp folder, never in FMVs, and no folder's path is said
+	using host::VideoFilmFrom;
+	using host::VideoWords_Film;
+	using host::VideoWords_FilmMissing;
+
+	std::string const previewFilm = VideoWords_Film(VideoFilmFrom::PreviewTemp, "preview-5421.smk");
+	std::string const previewGone = VideoWords_FilmMissing(VideoFilmFrom::PreviewTemp, "preview-5421.smk");
+
+	Check(VideoWords_Film(VideoFilmFrom::GameFmvs, "message47.smk") == "FMVs\\message47.smk", "a game film is named FMVs\\message47.smk, as before");
+	Check(VideoWords_FilmMissing(VideoFilmFrom::GameFmvs, "message48.smk") == "No FMVs\\message48.smk to play: copy it into the game folder's FMVs",
+		"a game film not there: the words of before, byte for byte");
+	Check(previewFilm == "the preview film preview-5421.smk in the temp folder", "Preview's own film is named in the temp folder (said: \"" + previewFilm + "\")");
+	Check(previewFilm.find("FMVs") == std::string::npos, "...and never in FMVs, where it never is");
+	Check(previewGone == "Not played: the preview film preview-5421.smk in the temp folder is not there any more", "Preview's own film not there: said where it was (said: \"" +
+		previewGone + "\")");
+	Check(previewGone.find("FMVs") == std::string::npos && previewGone.find("copy it") == std::string::npos, "...with no word of FMVs and no copying into it");
+
+	// HOSTILE: a name that comes with a folder in front of it (a temp folder's path holds the user's own name) is said by its own name only, either separator
+	std::string const fromWindowsPath = VideoWords_Film(VideoFilmFrom::PreviewTemp, "C:\\Users\\someone\\Temp\\AVP_OpenInteng-video-preview\\preview-1.smk");
+	std::string const fromLinuxPath = VideoWords_Film(VideoFilmFrom::PreviewTemp, "/home/someone/tmp/AVP_OpenInteng-video-preview/preview-1.smk");
+	std::string const gameFromPath = VideoWords_FilmMissing(VideoFilmFrom::GameFmvs, "D:\\Games\\someone\\FMVs\\message9.smk");
+
+	Check(fromWindowsPath == "the preview film preview-1.smk in the temp folder", "a Windows path: only the film's own name is said (said: \"" + fromWindowsPath + "\")");
+	Check(fromLinuxPath == "the preview film preview-1.smk in the temp folder", "a Linux path: only the film's own name is said (said: \"" + fromLinuxPath + "\")");
+	Check(gameFromPath == "No FMVs\\message9.smk to play: copy it into the game folder's FMVs", "a game film given with a path: FMVs and its own name only");
+	Check(VideoWords_Film(VideoFilmFrom::PreviewTemp, "folder\\") == "the preview film  in the temp folder" && VideoWords_Film(VideoFilmFrom::GameFmvs, "") == "FMVs\\",
+		"a name that is all folder, or none: no folder is said, nothing is read past its end");
+
+	// A FILE OVER THE MOST (2026-12-21): one byte over the 256 MB a read takes said "is 256 MB; at most 256 MB is taken"
+	using host::VideoWords_FileTooBig;
+
+	Check(VideoWords_FileTooBig(256ull * 1024 * 1024 + 1, 256ull * 1024 * 1024) == "is more than 256 MB; at most 256 MB is taken", "one byte over the most: \"is more than 256 MB\"");
+	Check(VideoWords_FileTooBig(257ull * 1024 * 1024 - 1, 256ull * 1024 * 1024) == "is more than 256 MB; at most 256 MB is taken", "just under the next megabyte: still more than the most");
+	Check(VideoWords_FileTooBig(257ull * 1024 * 1024, 256ull * 1024 * 1024) == "is 257 MB; at most 256 MB is taken", "a whole megabyte over: its own size, as before");
+	Check(VideoWords_FileTooBig(300ull * 1024 * 1024, 256ull * 1024 * 1024) == "is 300 MB; at most 256 MB is taken", "300 MB: its own size, as before");
+	Check(VideoWords_FileTooBig(0, 0) == "is more than 0 MB; at most 0 MB is taken" && VideoWords_FileTooBig(~0ull, 1) == "is 17592186044415 MB; at most 0 MB is taken", "the extremes give words and never read past anything");
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed ? 1 : 0;
 }

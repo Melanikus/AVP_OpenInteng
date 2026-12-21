@@ -14,7 +14,8 @@
 //  7. TAKE OUT (DeleteAdjacencyEntries, a Yes to "modules don't touch"): one of two entries taken out leaves the other as it was; the LAST one taken out takes the chunk out, the same rule as
 //     an empty list in 4. and in Exit + New / All Adjacencies; the saved copy, read by the game's loader, has no ADJMDLEP for the module;
 //  8. both entries of a two-entry module taken out in ONE call: the chunk goes;
-//  9. two modules in one call, one emptied (its chunk goes) and one that keeps an entry (as it was): both counted, every other module as it was.
+//  9. two modules in one call, one emptied (its chunk goes) and one that keeps an entry (as it was): both counted, every other module as it was;
+// 10. an ADJMDLEP with no entry is NONE: the module counts as having no adjacent modules, Find Not Done lists it, and an empty list written for it takes the empty chunk out.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -182,7 +183,7 @@ static bool OthersAsTheyWere(std::vector<host::ModuleSnapshot> const &before, st
 			continue;
 		}
 
-		if (before[i].index != after[i].index || before[i].hasAdjacency != after[i].hasAdjacency || before[i].adjacency.size() != after[i].adjacency.size())
+		if (before[i].index != after[i].index || before[i].hasAdjacency != after[i].hasAdjacency || before[i].adjacencyChunk != after[i].adjacencyChunk || before[i].adjacency.size() != after[i].adjacency.size())
 		{
 			return false;
 		}
@@ -444,7 +445,7 @@ int main(int argc, char **argv)
 		std::vector<host::ModuleSnapshot> const after = Snapshots(&open);
 		host::ModuleSnapshot const *const now = Find(after, current);
 
-		Check(now && !now->hasAdjacency, "4. the module has no ADJMDLEP any more");
+		Check(now && !now->hasAdjacency && !now->adjacencyChunk, "4. the module has no ADJMDLEP any more");
 		Check(OthersAsTheyWere(before, after, current), "4. every other module's adjacency is as it was");
 
 		host::AdjacentWriteCounts again;
@@ -536,7 +537,7 @@ int main(int argc, char **argv)
 		std::vector<host::ModuleSnapshot> const reread = Snapshots(&copy);
 		host::ModuleSnapshot const *const inCopy = Find(reread, current);
 
-		Check(inCopy && !inCopy->hasAdjacency && OthersAsTheyWere(after, reread, -12345), "7. in the copy the module has no ADJMDLEP, and every module is what the editor held");
+		Check(inCopy && !inCopy->hasAdjacency && !inCopy->adjacencyChunk && OthersAsTheyWere(after, reread, -12345), "7. in the copy the module has no ADJMDLEP, and every module is what the editor held");
 		DeleteFileA(copyPath.c_str());
 	}
 
@@ -610,6 +611,65 @@ int main(int argc, char **argv)
 			Check(firstNow && !firstNow->hasAdjacency && AdjacencyChunkOf(&open, current) == nullptr, "9. the emptied module has no ADJMDLEP any more");
 			Check(otherWas && otherNow && otherNow->hasAdjacency && Members(*otherNow) == otherLeft && SameEntry(otherNow->adjacency[0], otherWas->adjacency[0]), "9. the other keeps its first entry, as it was");
 			Check(OthersAsTheyWere(before, after, std::set<int32_t>{ current, other }), "9. every other module's adjacency is as it was");
+		}
+	}
+
+	// 10. AN EMPTY LIST IS NONE: a module whose ADJMDLEP holds no entry (count 0, 16 bytes, as 20 of 207 community levels have; the game's own entry deletion
+	// can leave one, chunk_object.cpp) counts as having no adjacent modules: its snapshot says none, Find Not Done lists it, and a write-back of an empty
+	// list still takes the empty chunk out. Made here by emptying a real module's list through the game's chunk class, so the next image holds the 16 bytes.
+	{
+		std::vector<host::ModuleSnapshot> const before = Snapshots(&open);
+		int32_t emptied = -1;
+
+		for (host::ModuleSnapshot const &one : before)
+		{
+			if (one.module && one.hasAdjacency && one.index != current)
+			{
+				emptied = one.index;
+				break;
+			}
+		}
+
+		Adjacent_Module_Entry_Points_Chunk *const chunk = emptied >= 0 ? dynamic_cast<Adjacent_Module_Entry_Points_Chunk *>(AdjacencyChunkOf(&open, emptied)) : nullptr;
+
+		Check(chunk != nullptr, "10. the level has another module with an ADJMDLEP (" + std::to_string(emptied) + ")");
+
+		if (chunk)
+		{
+			while (chunk->adjacent_modules_list.size() > 0)
+			{
+				chunk->adjacent_modules_list.delete_first_entry();
+			}
+
+			// said to the open file as every mode says it (level_file.h MarkChanged): only a chunk marked changed is written from the library's list
+			Check(open.MarkChanged(chunk), "10. the emptied chunk is marked changed");
+
+			std::vector<host::ModuleSnapshot> const after = Snapshots(&open);
+			host::ModuleSnapshot const *const now = Find(after, emptied);
+
+			Check(AdjacencyChunkOf(&open, emptied) != nullptr, "10. the module's ADJMDLEP is still there, with no entry");
+			Check(now && !now->hasAdjacency && now->adjacency.empty(), "10. the module counts as having NO adjacent modules");
+			Check(OthersAsTheyWere(before, after, emptied), "10. every other module's adjacency is as it was");
+
+			uint8_t id[8] = {};
+			std::vector<host::ModuleWithoutAdjacency> notDone;
+			bool listed = false;
+
+			Check(host::ModuleIdOfIndex(open.Level(), emptied, id), "10. the module's ID is found");
+			host::FindModulesWithoutAdjacency(open.Level(), &notDone);
+
+			for (host::ModuleWithoutAdjacency const &row : notDone)
+			{
+				listed = listed || memcmp(row.id, id, sizeof(id)) == 0;
+			}
+
+			Check(listed, "10. Find Not Done lists it (" + std::to_string(notDone.size()) + " listed)");
+
+			host::AdjacentWriteCounts counts;
+			host::AdjacentWriteResult const result = host::AdjacentWriteBack(&open, emptied, std::vector<int32_t>(), &counts);
+
+			Check(result == host::AdjacentWriteResult::Done && counts.removed && AdjacencyChunkOf(&open, emptied) == nullptr, "10. an empty list written for it takes the empty chunk out");
+			Check(OthersAsTheyWere(before, Snapshots(&open), emptied), "10. every other module's adjacency is still as it was");
 		}
 	}
 

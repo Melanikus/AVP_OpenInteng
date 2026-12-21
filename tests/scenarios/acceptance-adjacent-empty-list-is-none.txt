@@ -1,0 +1,26 @@
+# ACCEPTANCE (2026-12-21): a module whose ADJMDLEP holds no entry (count 0, 16 bytes) has NO adjacent modules, everywhere the editor counts (object_edit.h,
+# ModuleSnapshot). Azure.RIF is a community level (sha256 02534473ec70b75a) with 14 ADJMDLEP chunks, 2 of them empty: Base > Show All counts those two white, and
+# Base > Find Not Done lists them. Opening the level changes nothing in it: the empty chunks stay until that module is edited.
+# Red first: the editor before this fix (main 9a3bcac7d) counted an empty chunk as adjacency. Its Show All said "14 modules have adjacent modules (blue),
+# 0 have none (white)", and Find Not Done said "All modules have adjacent modules", with no list.
+screen Adjacent Modules
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/editor-scene-maps/adjacent-empty/Azure.RIF
+state
+expect-screen Adjacent Modules
+expect-no-dialog
+
+# ---- Base > Show All (0x66): the two empty chunks count white
+item 0x66
+expect-status Show All: 12 modules have adjacent modules (blue), 2 have none (white)
+
+# ---- Base > Find Not Done (0x68): the list names them
+item 0x68
+expect-dialog-kind list
+expect-dialog Modules without adjacent modules
+expect-dialog-rows Object11|Object12
+key Esc
+expect-no-dialog
+
+# ---- Exit (0xa) back to the hub
+item 0xa
+expect-screen Construction

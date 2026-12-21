@@ -118,6 +118,7 @@ namespace
 	std::thread worker;
 	host::FmvPreviewPlace previewPlace;
 	bool previewStarted = false;   // the preview that is on is this mode's own (started by Preview's end; FmvPreview_On says whether it still is)
+	bool previewEndSaid = false;   // the words of this preview's end were said (once), or the preview was started again: VideoMode_Frame
 	std::string previewSaid;       // the status line's words as that preview's start left them ("Previewing what the game will play: ..."): VideoMode_Frame reads them
 
 	// AT THE PROGRAM'S END a job still going is told to stop and waited for: a std::thread still running when it is destroyed ends the program (std::terminate).
@@ -643,10 +644,11 @@ namespace
 
 			// drawn ON THE SCREEN, under every panel, the bar and every dialog (the owner 11-22: Save pressed during a preview opened its form under the film)
 			bool const hadAPlace = (bool)previewPlace;
-			bool const playing = previewPlace && host::FmvPreview_Start(folderForPlayer, nameForPlayer, layoutSettingsFile, previewPlace, &playWords,
+			bool const playing = previewPlace && host::FmvPreview_Start(folderForPlayer, nameForPlayer, host::VideoFilmFrom::PreviewTemp, layoutSettingsFile, previewPlace, &playWords,
 				host::FmvPreviewLayer::UnderThePanels);
 
 			previewStarted = playing;
+			previewEndSaid = false;
 			Say(playing ? "Previewing what the game will play: " + FilmWords(ended->smk) : host::VideoWords_NotPreviewed(playWords, hadAPlace));
 
 			char const *const said = statusWords;   // as the status line holds them (its copy: a full path cut to its name)
@@ -866,7 +868,7 @@ void host::VideoMode_Frame()
 	// button already read Preview again (VideoMode_Previewing), but the status line still said "Previewing what the game will play: ..." with nothing playing; a
 	// reopen only adds its level memory after those words. So the first frame that finds this mode's preview no longer on says "Preview stopped", the words Stop
 	// says, in the place of the preview's own words, and keeps whatever was said after them (the open's "; Level memory: ..."). If the line says something else
-	// by then, someone spoke since, and it is left as it is. A preview that reaches its own end is still on (FmvPreview_Ended), so this doesn't touch it
+	// by then, someone spoke since, and it is left as it is. A preview that reaches its own end is still on (FmvPreview_Ended), so this doesn't touch it (the block below does)
 	if (previewStarted && !FmvPreview_On())
 	{
 		previewStarted = false;
@@ -880,6 +882,22 @@ void host::VideoMode_Frame()
 		}
 
 		previewSaid.clear();
+	}
+
+	// A PREVIEW THAT REACHES ITS OWN END (2026-12-21): the film has played to its last picture, which is held on the screen (the preview is still on, FmvPreview_Ended), and the button
+	// reads Preview again, but the status line said "Previewing what the game will play: ..." for as long as nobody spoke. The first frame that finds it ended says "Preview ended" in the place of
+	// those words, once, as "Preview stopped" does for a stop, and keeps whatever was said after them; if the line says something else by then, someone spoke since, and it is left as it is
+	if (previewStarted && !previewEndSaid && FmvPreview_On() && FmvPreview_Ended())
+	{
+		previewEndSaid = true;
+
+		char const *const now = statusWords;
+		std::string const words = now ? now : "";
+
+		if (!previewSaid.empty() && words.compare(0, previewSaid.size(), previewSaid) == 0)
+		{
+			Say("Preview ended" + words.substr(previewSaid.size()));
+		}
 	}
 }
 

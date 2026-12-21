@@ -53,7 +53,8 @@ namespace host
 		struct State
 		{
 			bool module;
-			bool hasAdjacency;
+			bool hasAdjacency;    // entries in its list (an empty ADJMDLEP is none: object_edit.h)
+			bool chunk;           // an ADJMDLEP is in the file, entries or not
 			std::vector<ModuleAdjacencyEntry> adjacency;
 			bool hasLinks;
 			std::vector<ModuleLinkItem> links;
@@ -132,6 +133,7 @@ namespace host
 
 				one.module = snapshot.module;
 				one.hasAdjacency = snapshot.hasAdjacency;
+				one.chunk = snapshot.adjacencyChunk;
 				one.adjacency = snapshot.adjacency;
 				one.hasLinks = snapshot.hasLinks;
 				one.links = snapshot.links;
@@ -140,7 +142,7 @@ namespace host
 				order.push_back(snapshot.index);
 			}
 
-			// the list: every object, or (newOnly) those that do not have both a MODULEDT and an ADJMDLEP
+			// the list: every object, or (newOnly) those that do not have both a MODULEDT and an ADJMDLEP with entries (an empty one is none, as Find Not Done says)
 			std::vector<int32_t> list;
 
 			for (int32_t const index : order)
@@ -169,7 +171,8 @@ namespace host
 
 				std::vector<ModuleAdjacencyEntry> keep;
 
-				if (self.hasAdjacency)
+				// an empty ADJMDLEP is renewed too (a list that finds none then takes the chunk out, as before): only the counting reads it as none
+				if (self.hasAdjacency || self.chunk)
 				{
 					for (ModuleAdjacencyEntry const &entry : self.adjacency)
 					{
