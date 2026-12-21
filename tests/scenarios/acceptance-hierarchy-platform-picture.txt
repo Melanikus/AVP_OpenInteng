@@ -1,0 +1,58 @@
+# ACCEPTANCE (red first; 2026-12-21): HIERARCHY'S PLATFORM FLOOR WITH ITS PICTURE (platform_floor.h; inteng FUN_0048d230 / FUN_0048d5c0).
+# inteng textures the floor with "Platform.rim" when that is in the folder it started from (Tools) and then scrolls the picture along the floor at the speed Platform > Set speed gave while Platform >
+# Toggle on/off has the platform on; with no such file the floor is flat white (acceptance-hierarchy-platform). Here a Platform.rim of eight bright bands (none white; made by
+# hierarchy-platform/make-platform-rim.js, the repository holds no picture) is put beside the editor's program, and the floor must (1) wear it, not be white, (2) run: two pictures a moment apart differ
+# (the default speed is 3000 mm a second) and the state line's offset changes, (3) stand still at speed 0: two pictures apart are the same, (4) go when the platform is off.
+# His file MelPyth_MarHUD, the Shotgun frozen at its reload's start; the camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower half.
+# RED before: the floor was always white (the editor never looked for the picture): the state line has no picture, the white test fails.
+make-level node {scenariodir}hierarchy-platform\make-platform-rim.js {exedir}Platform.rim good
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
+pictures on
+state
+expect-screen Construction
+camera 0 -1000 -3000 0 0
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Hierarchy
+click-row 6
+expect-dialog Select Sequence
+click-row 4
+expect-no-dialog
+wait 600
+expect-field-empty platformfloor
+# Platform > Toggle on/off: the floor, and it wears the picture
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-has platformfloor picture 128 x 128, offset
+picture 1
+expect-colour-at-most picture 0 420 1000 300 ffffff 0.05 8
+# it runs: the picture's bands moved by the speed, and the offset says so
+remember-field platformfloor
+wait 700
+picture 2
+expect-field-changed platformfloor
+expect-pixels-changed-since 1 picture 0 420 1000 300 0.05
+# Platform > Set speed 0: it stands still
+click-bar Platform > Set speed
+expect-dialog Platform speed in mm/s
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Enter
+expect-no-dialog
+wait 600
+picture 3
+wait 700
+picture 4
+expect-pixels-same-since 3 picture 0 420 1000 300 0.01
+# and off again: gone
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-empty platformfloor
+picture 5
+expect-colour-at-most picture 0 420 1000 300 ffffff 0.05 8

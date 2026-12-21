@@ -1,0 +1,37 @@
+# ACCEPTANCE (red first; 2026-12-21): A DAMAGED Platform.rim IS REFUSED IN WORDS AND THE FLOOR STAYS WHITE (platform_floor.h). The picture is a file from outside: here the first 100
+# bytes of a good one (hierarchy-platform/make-platform-rim.js truncated), put beside the editor's program. The editor reads it with the game's own RIM reader, which checks every count and size in it
+# before anything is used; the file is refused, the log and the status line say why (no path in the words), the state line says "white (Platform.rim is not used: ...)", the floor is the plain white
+# one inteng shows with no picture, and the editor goes on working (Toggle off and on again: refused again, still no crash). The unit test (host_platform_floor_test) refuses six kinds of damage;
+# this is the editor's own path.
+# His file MelPyth_MarHUD, the Shotgun frozen at its reload's start; the camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower half's white.
+make-level node {scenariodir}hierarchy-platform\make-platform-rim.js {exedir}Platform.rim truncated
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
+pictures on
+state
+expect-screen Construction
+camera 0 -1000 -3000 0 0
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+click-win 500 300 right
+click-popup 1
+expect-dialog Select Hierarchy
+click-row 6
+expect-dialog Select Sequence
+click-row 4
+expect-no-dialog
+wait 600
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-has platformfloor white (Platform.rim is not used:
+expect-status Platform.rim is not used: its colour table runs past the end of the file; the plain white floor is shown
+picture 1
+expect-colour picture 0 420 1000 300 ffffff 0.20 8
+# off and on again: refused again, nothing breaks
+click-bar Platform > Toggle on/off
+wait 300
+expect-field-empty platformfloor
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-has platformfloor white (Platform.rim is not used:
+picture 2
+expect-colour picture 0 420 1000 300 ffffff 0.20 8
