@@ -1,0 +1,38 @@
+# ACCEPTANCE (red first): issue #199, one window for a whole entry-point pass (openinteng/modes/adjacent-modules/entry_answers.h). On Genshd1 (Colony), Module Linking's
+# Exit + New Adjacencies (0x66) ends with the entry-point pass, and inteng puts up one window per entry that needs an answer: 22 in a row (4 "Failed to placed entrypoint"
+# boxes, 17 "Warning adjacent modules don't touch" questions, 1 more Failed box). Ours now puts up ONE window first: its words count the 22 (17 don't touch, 5 failed to
+# place), it lists the 22 rows, and it has three buttons: Ask one by one (inteng's windows, as before), Keep all and Take out all. Keep all answers every question No:
+# nothing is taken out, the pass writes the rest and the level is saved, as inteng saves it after Exit + New. RED before: the first window is inteng's Failed box (a
+# message), not the form.
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Genshd1.RIF
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif" "{exedir}AVP_OpenInteng\edited\Genshd1-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+wait 400
+item 0x66
+wait 12000
+expect-dialog-kind form
+expect-dialog Entry points
+expect-field-has dialoglabels 22 entries need an answer: 17 between modules that don't touch, 5 failed to place in the adjacent module.
+expect-field-has dialoglabels Take out all: the 17 entries between modules that don't touch are taken out.
+expect-field-has dialoglabels From apcend To proplant: the modules don't touch
+expect-field-has dialoglabels From proplant To apcend: the modules don't touch
+expect-field-has dialoglabels From strwll01 To opsstr01: the modules don't touch
+expect-field-has dialoglabels : failed to place
+state
+click-button Keep_all
+expect-no-dialog
+wait 2000
+state
+expect-screen Construction
+expect-status Saved a copy
+# the pass's own words: Exit + New's answer is longer than the status line holds, so the editor writes the whole words into its log (Answer)
+expect-log-lines 1 17 pairs of modules do not touch (0 taken out), 5 failed to place in the adjacent module
+# the log has every entry and the choice: the count, the 22 rows and Keep all
+expect-log-lines 1 Exit + New Adjacencies: 22 entries need an answer: 17 between modules that don't touch, 5 failed to place in the adjacent module.
+expect-log-lines 22 Exit + New Adjacencies: From
+expect-log-lines 1 Exit + New Adjacencies: Keep all

@@ -1,0 +1,31 @@
+# ACCEPTANCE: issue #199, the one window's Take out all (openinteng/modes/adjacent-modules/entry_answers.h). Caverns has two entries between modules that don't touch (DR-CAVERNC
+# to CAVERNC-04, CAVERNA-02 to TUNNELA-01) and none that fails to place. Adjacent Modules, Misc > Recalculate Entry Points: the one window lists both; Take out all answers both
+# questions Yes, so both entries are taken out (as two Yes answers in inteng's windows would), no question window follows, and the run ends as before with "Entry points
+# calculated" and the save.
+screen Construction
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Caverns.RIF
+pictures on
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif" "{exedir}AVP_OpenInteng\edited\Caverns-edited.rif.bak" 2>nul & exit 0
+state
+expect-screen Construction
+click-bar Mode > Adjacent Modules
+expect-screen Adjacent Modules
+wait 400
+click-bar Misc > Recalculate Entry Points
+expect-dialog-kind form
+expect-dialog Entry points
+expect-field-has dialoglabels 2 entries need an answer: 2 between modules that don't touch, 0 failed to place in the adjacent module.
+expect-field-has dialoglabels From DR-CAVERNC To CAVERNC-04: the modules don't touch
+expect-field-has dialoglabels From CAVERNA-02 To TUNNELA-01: the modules don't touch
+state
+click-button Take_out_all
+expect-dialog-kind message
+expect-dialog Entry points calculated
+click-button Ok
+expect-no-dialog
+wait 400
+state
+expect-status 2 pairs of modules do not touch (2 taken out)
+expect-status-not could not be taken out
+expect-status Saved
+expect-log-lines 1 Recalculate Entry Points: Take out all
