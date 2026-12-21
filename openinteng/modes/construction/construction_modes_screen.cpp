@@ -202,7 +202,8 @@ void DeleteTheModuleData()
 		return;
 	}
 
-	if (count == 0 || !host::Selection_SetMember(0, id))
+	// nothing in the object selection: the module a click picked is the object this row is for (a module is an object of the file too, found by its name and place)
+	if (count == 0 ? !SelectedObjectOrModuleId(id) : !host::Selection_SetMember(0, id))
 	{
 		Answer("Delete Module's Data: select an object first");
 		return;

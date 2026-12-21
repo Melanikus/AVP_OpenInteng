@@ -1495,7 +1495,8 @@ void SetTheBaseModule()
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	uint8_t id[8];
 
-	if (!open || !SelectedObjectId(id))
+	// the selected object, or the module a click picked: a module is an object of the file too (found by its name and place), and it is what this row is for
+	if (!open || !SelectedObjectOrModuleId(id))
 	{
 		statusWords = "Set Base Module: select one object first";
 		return;
