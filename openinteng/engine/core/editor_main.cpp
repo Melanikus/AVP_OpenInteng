@@ -16974,7 +16974,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 						LogString(platformWords);
 					}
 
-					statusWords = ("Platform: on; " + platformWords).c_str();   // beside the toggle's own words, not instead of them
+					std::string const platformStatus = "Platform: on; " + platformWords;   // beside the toggle's own words, not instead of them
+
+					statusWords = platformStatus.c_str();   // StatusWords::operator= COPIES the text (status_words.h), so this string may end here
 				}
 				else
 				{

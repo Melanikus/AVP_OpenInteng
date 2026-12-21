@@ -4,8 +4,8 @@
 # made by hierarchy-platform/make-platform-rim.js into the editor's own folder, the repository holds no picture) is put beside the editor's program, and the floor must:
 #   (1) wear it, not be white, and stand BEHIND the model: the marine of the file ShotgunBot (hierarchy "Marine with Shotgun", sequence MarineStand_Standard) stands on the floor, its legs are the same
 #       pixels with the floor on as with it off (a floor drawn over the model would change them);
-#   (2) run at the SET speed, 200 mm a second here, slow enough that two pictures show WHICH WAY and HOW FAR. The speed is 0 until the first picture, so the offset STARTS at exactly 0 and that picture is
-#       the same at every run; then Platform > Set speed 200, and about a second later the second picture: the offset (the state line's platformoffset) has grown by 60 to 450 mm since the speed was set,
+#   (2) run at the SET speed, 200 mm a second here, slow enough that two pictures show WHICH WAY. The RATE is not pinned here: host_platform_floor_test pins it (Advance at 200 mm a second: 50 mm in a frame of 250 ms, 20 in 100 ms), and this scene pins the direction only. The speed is 0 until the first picture, so the offset STARTS at exactly 0 and that picture is
+#       the same at every run; then Platform > Set speed 200, and about a second later the second picture: the offset (the state line's platformoffset) has grown (60 to 450 mm: a wide window, about 0.3 to 2.2 times the set speed over the second, only to say it runs and that it went up, not how fast),
 #       and the bands have run DOWN the screen, toward a camera at -z (inteng: a positive speed lowers every v, platform_floor.h): the rows 612 to 616 are in the blue band in the first picture and in the
 #       band that was above it, green, in the second (the bands go red green blue yellow down the screen, 500 mm of floor and about 58 px each there, and 0.12 px a mm, read from a run: so a move of
 #       100 to 600 mm gives green in those rows, and a floor that ran the other way would give yellow);
