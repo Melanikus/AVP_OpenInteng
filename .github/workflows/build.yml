@@ -4,7 +4,7 @@
 # Seven jobs, side by side:
 #   - Build the editor: AvPx's libraries by vcpkg, at the commit AvPx's vcpkg.json names (as AvPx's own build does), then the editor
 #     with the same MSBuild settings the team builds with, then the unit tests that need those libraries.
-#   - Unit tests (1 of 4 .. 4 of 4): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
+#   - Unit tests (1 of 4 .. 4 of 4), and the one result job named "Unit tests" after them (it is the only name anything reads): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
 #     needs the game's own levels or models can't run here (Rebellion's files never go on a public machine): it is listed by name and never
 #     counted as passed, and the team runs it where the game is installed.
 #   - Build the editor on Linux (64-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
@@ -81,7 +81,7 @@ jobs:
           proven=false
           answer="not proven: this is not a push to main"
           if [ "$EVENT" = "push" ]; then
-            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests (1 of 4)' 'Unit tests (2 of 4)' 'Unit tests (3 of 4)' 'Unit tests (4 of 4)' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
+            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
               proven=true
               set -- $answer
               answer="proven by PR #$3, head $2: every check below that this run skips was a success there"
@@ -235,6 +235,29 @@ jobs:
           PART: ${{ matrix.part }}
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4
 
+  # THE ONE NAME THE UNIT TESTS ANSWER TO (2026-12-21). A job with a matrix that is SKIPPED never expands its name: a push to main that skipped the four parts (the first job proved
+  # their code) shows ONE check called "Unit tests (${{ matrix.part }} of 4)", and none called "Unit tests (1 of 4)" .. "(4 of 4)", which the release and the proof would then
+  # find missing. So nothing reads the parts' names. This job, with a name that is the same every time, is what the release and the proof read. "if: always()": it is never skipped
+  # (a skipped required check counts as passed), it passes when every part did, and a skip is a pass ONLY when the first job proved this exact code. tools/unit-tests-result-test.sh
+  # takes its script out of this file and tries it against each answer.
+  unit-tests-result:
+    name: Unit tests
+    needs: [proven, unit-tests]
+    if: always()
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
+    timeout-minutes: 5
+    steps:
+      - name: Say how it went
+        env:
+          PARTS: ${{ needs.unit-tests.result }}
+          PROVEN: ${{ needs.proven.outputs.proven }}
+        run: |
+          echo "The four parts of the unit tests: $PARTS. Proven by the pull request: ${PROVEN:-no}."
+          # Skipped is a pass ONLY when the first job proved this exact code (tools/ci-proven.sh): every part was a success on the pull request. Skipped any other way is a failure.
+          if [ "$PROVEN" = "true" ] && [ "$PARTS" = "skipped" ]; then echo "Every unit test passed on the pull request this code came from, and this run did not repeat them (the first job's line says which pull request)"; exit 0; fi
+          if [ "$PARTS" != "success" ]; then echo "At least one part of the unit tests failed, didn't run or was cancelled. The part's own job says which, and why."; exit 1; fi
+          echo "Every unit test passed"
+
   # THE EDITOR ON LINUX, 64-bit only (the project's decision of 2026-12-20, "64-bit only": the Linux editor and its package are 64-bit; the 32-bit build, the Windows editor's own word size, stays a check a developer
   # makes on a machine with gcc's multilib), from projects/linux's CMake as the team builds it: the pinned
   # sources and headers the Windows build job fetched (the artifact above), gcc 13 of the runner image, and the packages below. It builds the editor and the two tests CMake knows, checks WHAT
@@ -372,6 +395,14 @@ jobs:
           bash tools/ffmpeg-grain-check.sh "$RUNNER_TEMP/grain_probe" build-asan/video_system_clip_run "$made/out"
           gcc-13 -std=c11 -O1 -Wall -Wextra -Werror tests/ffmpeg-hostile/whitelist_probe.c -o "$RUNNER_TEMP/whitelist_probe" $(pkg-config --cflags --libs libavformat libavcodec libavutil)
           bash tools/ffmpeg-whitelist-check.sh "$RUNNER_TEMP/whitelist_probe" "$made/out"
+          # A SOUND THE EDITOR DOES NOT TAKE IS SAID (not left out in silence): through our library and the system's FFmpeg, a film whose sound is MP3, AC-3 or ALAC comes in silent and its info says what the
+          # sound is; the unbroken clip, whose sound is AAC, says nothing of the kind (the positive control: a tool that always said it would pass the first three)
+          for codec in mp3 ac3 alac; do
+            said=$(build-asan/video_system_clip_run "$made/out/swap-audio-$codec.mp4" 2>&1) || { echo "::error::the clip tool failed on swap-audio-$codec.mp4"; printf '%s\n' "$said" | tail -n 5; exit 1; }
+            printf '%s\n' "$said" | grep -qF "sound left out: its sound ($codec) is left out: the Linux editor reads only AAC sound" || { echo "::error::swap-audio-$codec.mp4 was imported with no word about its sound"; printf '%s\n' "$said" | tail -n 8; exit 1; }
+          done
+          said=$(build-asan/video_system_clip_run "$made/source/clip.mp4" 2>&1)
+          ! printf '%s\n' "$said" | grep -qF "left out" || { echo "::error::the unbroken clip, whose sound is AAC, was said to have its sound left out"; exit 1; }
 
       - name: Keep the hostile-file reports
         if: ${{ !cancelled() }}

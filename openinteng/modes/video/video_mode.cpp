@@ -31,6 +31,8 @@
 #include "../../platform/linux/stand-ins/crash_report_linux.h"   // Linux: a worker thread gives itself an alternate stack first, so a stack overflow on it is reported (CrashReport_ThisThread)
 #endif
 
+void LogString(const std::string &logString);   // avpx logString.cpp: the editor's log
+
 namespace
 {
 	enum class JobKind
@@ -561,6 +563,11 @@ namespace
 			view.sourceWords = view.name + ": " + std::to_string(heldInfo.width) + " x " + std::to_string(heldInfo.height) + ", " + Seconds(LengthSeconds()) + ", " +
 				(heldInfo.hasSound && !heldClip->sound.empty() ? "with sound" : heldInfo.soundLeftOut.empty() ? "no sound" : "silent: " + heldInfo.soundLeftOut) +
 				(heldClip->lostWords.empty() ? "" : ". " + heldClip->lostWords);
+			if (!heldInfo.hasSound && !heldInfo.soundLeftOut.empty())
+			{
+				LogString("Video mode: " + view.name + " comes in silent: " + heldInfo.soundLeftOut);   // the status line says it too (above); the log keeps it
+			}
+
 			view.still = std::move(ended->still);
 			view.stillWidth = ended->stillWidth;
 			view.stillHeight = ended->stillHeight;

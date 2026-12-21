@@ -2,7 +2,7 @@
 // It speaks oi_video_system.h and holds no FFmpeg. CMake builds it several times, each with one STUB_ define, as a library of its own: a good one, and one for each way a library can be wrong, so the loader's
 // refusals are tried against real files that dlopen really loads (or refuses).
 //   (none)          the good one: reads a file that begins "FAKE" as 2 pictures of 8 x 8 (picture n is filled with n + 1), with sound;
-//   STUB_ABI2       the table says ABI 2;            STUB_SHORT      the table says it is 16 bytes;     STUB_NULL_CALL   the table has no frame call;
+//   STUB_ABI2       the table says ABI 3 (another number than the editor's 2);            STUB_SHORT      the table says it is 16 bytes;     STUB_NULL_CALL   the table has no frame call;
 //   STUB_NULL_TABLE the export gives no table;       STUB_CHECK_FAILS the version check says no (with a sentence full of control characters and too long);
 //   STUB_NO_ENTRY   no oi_video_system_table at all (the file is a library, not ours).
 // The good one reads a few more first bytes: "FAKX" is refused as too long, "FAKR" as not readable (CANT_READ), "FAKB" opens with a picture bigger than the limits, "FAKN" and "FAKM" say 4,000,000 and 4,000,001 pictures, "FAKZ" says it has a sound and counts none, "FAKS" asks keepGoing and gives Stopped when it says no, "FAKW" opens and
@@ -29,6 +29,7 @@ namespace
 		uint32_t width = 8;
 		uint32_t height = 8;
 		uint32_t endingLength = 0;
+		char otherSound = 0;       // "FAKA": the file has a sound of another kind ("mp3") and none the library takes; "FAKH": the same with a name no editor should believe
 	};
 
 	void Say(char *why, size_t room, char const *text)
@@ -104,6 +105,7 @@ namespace
 		made->refusesEveryPicture = bytes[3] == 'W';
 		made->look = limits->needSound == 0;
 		made->soundCountsZero = bytes[3] == 'Z';
+		made->otherSound = bytes[3] == 'A' || bytes[3] == 'H' || bytes[3] == 'U' ? (char)bytes[3] : 0;
 		made->frames = bytes[3] == 'N' ? 4000000 : (bytes[3] == 'M' ? 4000001 : 2);
 		*film = reinterpret_cast<OiVideoSystemFilm *>(made);
 		*result = OI_VIDEO_SYSTEM_DONE;
@@ -122,10 +124,23 @@ namespace
 		info->frames = own->frames;
 		info->lengthMs = 100 + own->endingLength;
 		info->framesPerSecond = 15;
-		info->hasSound = 1;
-		info->soundRate = 22050;
-		info->soundChannels = 1;
-		info->soundSamples = own->look || own->soundCountsZero ? 0 : 1000;
+		info->hasSound = own->otherSound ? 0 : 1;
+		info->soundRate = own->otherSound ? 0 : 22050;
+		info->soundChannels = own->otherSound ? 0 : 1;
+		info->soundSamples = own->look || own->soundCountsZero || own->otherSound ? 0 : 1000;
+
+		if (own->otherSound == 'A')
+		{
+			memcpy(info->soundCodec, "mp3", 4);
+		}
+		else if (own->otherSound == 'H')
+		{
+			memset(info->soundCodec, 'x', sizeof(info->soundCodec));   // no NUL inside its room: no name at all
+		}
+		else if (own->otherSound == 'U')
+		{
+			memcpy(info->soundCodec, "M\x01p\n3<b>\xff", 11);   // capitals, a control letter, a new line, a tag and a high byte: only the plain lower-case letters and digits stay
+		}
 		return 1;
 	}
 
@@ -197,7 +212,7 @@ namespace
 	OiVideoSystemTable const theTable =
 	{
 #ifdef STUB_ABI2
-		2,
+		3,
 #else
 		OI_VIDEO_SYSTEM_ABI,
 #endif
