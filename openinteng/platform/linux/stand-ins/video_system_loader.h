@@ -5,6 +5,7 @@
 // has switched it on (video_decode_system.cpp holds the switch and the words; this file is the loading, and knows nothing of the switch).
 //
 // WHAT LOADING CHECKS, in this order, each refusing in words (VideoSystem_Words below has every sentence):
+//   0. the editor is a 64-bit program: the video library is 64-bit only, and a 32-bit editor (OI_32BIT) refuses in words before it looks at any file;
 //   1. the file is there, is a plain file (no link, no folder), belongs to the user running the editor or to root, and nobody else can write to it: code is never loaded from a place others can change;
 //      the file is opened ONCE and the loader takes it by that open file (/proc/self/fd), so what was checked is what is loaded and nothing can be swapped between the check and the load;
 //   2. dlopen (RTLD_NOW | RTLD_LOCAL: every name the library needs is found now, none of its names joins the editor's): when a system library it needs is missing, the words name the missing file;
@@ -66,5 +67,6 @@ namespace host
 	std::string VideoSystem_WordsNoEntry();                                               // it has no oi_video_system_table
 	std::string VideoSystem_WordsWrongAbi(uint32_t found, uint32_t wanted);               // the table is of another ABI number, or none
 	std::string VideoSystem_WordsShortTable(uint32_t size);                               // the table is too small, or a call in it is missing
+	std::string VideoSystem_WordsSmallEditor();                                           // this editor is 32-bit: the video library is 64-bit only, so a 32-bit editor reads no MP4 (refused before any file is looked at)
 	std::string VideoSystem_WordsWrongFfmpeg(std::string const &librarysWords);           // the library's own version check said no (its words, cut to plain characters)
 }

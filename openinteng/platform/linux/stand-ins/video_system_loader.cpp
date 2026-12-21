@@ -164,6 +164,11 @@ namespace host
 		return "Import video: " OI_VIDEO_SYSTEM_LIBRARY_NAME " is incomplete (its table of calls is " + std::to_string((unsigned)size) + " bytes, or one of its calls is missing)";
 	}
 
+	std::string VideoSystem_WordsSmallEditor()
+	{
+		return "Import video: this is the 32-bit editor, and an MP4 is read only by the 64-bit editor (its video library is 64-bit only)";
+	}
+
 	std::string VideoSystem_WordsWrongFfmpeg(std::string const &librarysWords)
 	{
 		return "Import video: " + PlainString(librarysWords);
@@ -441,6 +446,12 @@ namespace host
 		if (!why)
 		{
 			why = &ignored;
+		}
+
+		if (sizeof(void *) < 8)
+		{
+			*why = VideoSystem_WordsSmallEditor();
+			return nullptr;
 		}
 
 		std::string const folder = path.substr(0, path.find_last_of('/') == std::string::npos ? 0 : path.find_last_of('/') + 1);

@@ -108,6 +108,28 @@ int main(int argc, char **argv)
 	std::string const work = std::string(madeFolder) + "/";
 	std::string words;
 
+	if (sizeof(void *) < 8)
+	{
+		// THE 32-BIT EDITOR: the video library is 64-bit only, so a load is refused in words before any file is looked at, and so is an MP4 through the three names, switch or no switch
+		printf("the 32-bit editor:\n");
+		Check(!Load(stubs + "stub_good.so", &words) && Has(words, "32-bit editor") && Has(words, "64-bit"), "no library is loaded", words);
+
+		std::vector<uint8_t> const file = Bytes("FAKE");
+		VideoDecodeLimits limits;
+		std::unique_ptr<VideoDecoder> film;
+
+		VideoSystem_SetOn(true);
+		VideoSystem_UsePathForTests(stubs + "stub_good.so");
+		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "32-bit editor") && !film, "an MP4 is refused in words, the switch on", words);
+		VideoSystem_SetOn(false);
+		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo && Has(words, "32-bit editor"), "and with the switch off it says the 32-bit editor first", words);
+
+		unlink((work + "x").c_str());
+		rmdir(madeFolder);
+		printf("%d checks, %d failed\n", checks, checksFailed);
+		return checksFailed == 0 ? 0 : 1;
+	}
+
 	printf("the load's refusals:\n");
 	{
 		std::shared_ptr<VideoSystem> const none = Load(work + "nothing.so", &words);
