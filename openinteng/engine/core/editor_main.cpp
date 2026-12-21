@@ -9741,7 +9741,14 @@ void RunAction(int32_t id)
 				{
 					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
-					notSavedWords = host::StaysOpenNotSavedWords(saved);   // not_saved_words.h
+					bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
+					notSavedWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+
+					if (wordsCut)
+					{
+						LogString("not saved: the save's whole words, said cut on the screen: " + saved);
+					}
+
 					statusWords = notSavedWords.c_str();
 					DialogMessage(notSavedWords);
 					return;
@@ -12764,7 +12771,14 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
 								// the words Quit says for the same failed save, in a message box as there: the screen the close came from may draw no status line
-								notSavedWords = host::StaysOpenNotSavedWords(saved);   // not_saved_words.h
+								bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
+								notSavedWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+
+								if (wordsCut)
+								{
+									LogString("not saved: the save's whole words, said cut on the screen: " + saved);
+								}
+
 								statusWords = notSavedWords.c_str();
 								DialogMessage(notSavedWords);
 								shapeCloseAnswered = false;
