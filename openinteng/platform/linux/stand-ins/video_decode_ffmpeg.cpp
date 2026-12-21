@@ -22,6 +22,7 @@
 #include "ffmpeg_decoder.h"
 #include "video_decode.h"
 
+#include <errno.h>
 #include <string.h>
 
 #include <algorithm>
@@ -78,6 +79,14 @@ namespace host
 			size_t size = 0;
 			size_t at = 0;
 		};
+
+		// THE LIBRARY OPENS NO SECOND FILE, EVER (found by reading 9.1: libavformat/mov.c 5490 and 5496 open a MOV's "data reference" -- a file name inside the file -- through AVFormatContext.io_open
+		// (avformat.h 2024), which by default goes to the protocol layer). The build has no protocols, but this is the second lock: the callback refuses every open, so a hostile file naming another
+		// file reads nothing of the disk whatever the build holds.
+		int RefuseEveryOpen(AVFormatContext *, AVIOContext **, char const *, int, AVDictionary **)
+		{
+			return AVERROR(EACCES);
+		}
 
 		int ReadBytes(void *opaque, uint8_t *buffer, int wanted)
 		{
@@ -189,6 +198,7 @@ namespace host
 				}
 
 				format->pb = io;
+				format->io_open = RefuseEveryOpen;   // (see above: no second file is ever opened)
 				format->flags |= AVFMT_FLAG_CUSTOM_IO;
 
 				AVDictionary *options = nullptr;
