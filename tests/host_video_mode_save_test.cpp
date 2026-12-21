@@ -12,7 +12,7 @@
 //    refused on reading back, with the reason in words; the whole one is taken.
 //
 // The encoder is the real one (avpx dependencies/libsmackerenc, compiled in as the editor holds it); the video is the test's own (tests/video_test_clip.h: 2 s,
-// 320 x 180, a tone, made with Media Foundation: the repository holds no video); the windows are stand-ins that answer as a user would. Every film goes in the
+// 320 x 180, a tone, made with Media Foundation: each run makes its own clip, and the repository's only video is our own test clip in tests/ffmpeg-hostile, made by verify_videomake, so no game video is ever held); the windows are stand-ins that answer as a user would. Every film goes in the
 // test's own folder, which is also the "game folder" whose FMVs\ the Save writes in. Each check's words say what it proves; a non-zero result if any failed.
 
 #include <stdint.h>
