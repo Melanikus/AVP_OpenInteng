@@ -1,0 +1,13 @@
+/std:c++17 /EHsc /MD /W3 /sdl /FC /O2 /fp:fast /D_MSVC_STL_HARDENING=1 /Iavpx/tests/every_test /FIevery_test.h
+/DNDEBUG /D_CRT_SECURE_NO_DEPRECATE /D_WIN32_WINNT=0x0602 /DOI_GAMEFILMS_DECODER
+/Iopeninteng/platform/linux/stand-ins /Iopeninteng/platform/linux /Iopeninteng/modes/video /Iavpx/dependencies/libsmackerdec/include
+tests/host_gamefilms_test.cpp
+openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
+avpx/dependencies/libsmackerdec/src/BitReader.cpp
+avpx/dependencies/libsmackerdec/src/FileStream.cpp
+avpx/dependencies/libsmackerdec/src/HuffmanVLC.cpp
+avpx/dependencies/libsmackerdec/src/LogError.cpp
+avpx/dependencies/libsmackerdec/src/SmackerDecoder.cpp

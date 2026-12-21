@@ -22,6 +22,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -36,6 +37,15 @@ namespace host
 		uint64_t mostBytes = kVideoImportMostBytes;
 		int64_t mostSeconds = kVideoImportMostSeconds;
 		uint32_t mostSide = kVideoImportMostSide;
+		// What the file's NAME ended in, in small letters with its dot (".smk"), or "" when it is not known. A decoder that takes more than one kind of film picks by it first, and then
+		// holds it to the file's own first bytes: a name that says one kind over bytes of another is refused in words (added 2026-12-20 for the game's own films)
+		std::string ending;
+		// Asked now and then while a decoder does the work of the open (a film's sound comes with its pictures, so the open walks every picture once): false stops the open, which then gives
+		// VideoImportResult::Stopped. Empty: never asked (added 2026-12-20, after the review of the game's films decoder)
+		std::function<bool()> keepGoing;
+		// Whether the sound is wanted: false for a LOOK at the film (VideoImport_Probe) and for ONE PICTURE of it (VideoImport_Still), which need no sound. A film's sound comes with its pictures, so decoding it walks
+		// every picture of the film: a decoder that does so (the game's films) then leaves it undone, says only whether there is a sound it takes (Info().hasSound) and gives silence if asked (added 2026-12-20)
+		bool needSound = true;
 	};
 
 	// What the file says about itself, copied out ONCE at the open: every number is checked and held by the decoder, and is never read from the file again

@@ -196,6 +196,14 @@ if(OI_PNGFILM_STANDIN)
 	target_compile_definitions(oi_own PRIVATE OI_PNGFILM_STANDIN)
 endif()
 
+# THE GAME'S OWN FILMS (added 2026-12-20): the Linux video import reads the films the game ships, .smk (Smacker) and .bik (Bink), through the game's libsmackerdec and libbinkdec (vendored source, built and
+# scanned with the game; the program links them already), in stand-ins/video_decode_gamefilms.cpp, gamefilm_smk.cpp and gamefilm_bik.cpp. ON for a program, and left out of the PNG-film test build
+# (which has a decoder of its own: exactly one decoder is built).
+option(OI_GAMEFILMS_DECODER "the Linux video import reads the game's own .smk and .bik films" ON)
+if(OI_GAMEFILMS_DECODER AND NOT OI_PNGFILM_STANDIN)
+	target_compile_definitions(oi_own PRIVATE OI_GAMEFILMS_DECODER)
+endif()
+
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
 add_executable(open_inteng)
 target_link_libraries(open_inteng PRIVATE oi_own oi_game smackerenc binkdec smackerdec avp_openal X11 GL pthread dl m)
@@ -318,6 +326,15 @@ target_compile_definitions(oom_guard_linux_test PRIVATE OI_CRASH_TEST)
 target_link_libraries(oom_guard_linux_test PRIVATE pthread)
 target_link_options(oom_guard_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
+# editor_start_test (added 2026-12-20): starts the REAL editor program (open_inteng) with no display and no game, normal and with -sound, and reads its log and folders: the editor must get through its
+# choice of the settings folder (a log line written before that choice stops it), and nothing may fall back to the folder it was started in. It copies the program into a folder of its own.
+add_executable(editor_start_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/editor_start_test.cpp)
+oi_apply_settings(editor_start_test)
+target_link_options(editor_start_test PRIVATE ${OI_WORD_FLAG})
+add_dependencies(editor_start_test open_inteng)
+target_compile_definitions(editor_start_test PRIVATE "OI_EDITOR_PATH=\"$<TARGET_FILE:open_inteng>\"" "OI_OPENAL_PATH=\"${CMAKE_BINARY_DIR}/third_party/install/lib/libopenal.so.1\"")   # the program it starts is fixed when the test is built: no path from the command line is opened
+add_test(NAME editor_start_test COMMAND editor_start_test)
 # sound_device_linux_test (added 2026-12-20): the editor's part of "no sound device" (stand-ins/sound_device.cpp, platform/shared/sound_device.h) with the game's own choice of sound system
 # (avpx/platform/linux/platform_sound_posix.cpp). It runs a child of itself for each case, with the environment the case is about, and reads what the child wrote on the terminal. It opens no sound device for playing.
 add_executable(sound_device_linux_test
@@ -343,7 +360,7 @@ add_executable(video_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
 oi_apply_settings(video_import_linux_test)
-target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN)
+target_compile_definitions(video_import_linux_test PRIVATE OI_PNGFILM_STANDIN OI_VIDEO_IMPORT_TEST)
 target_link_libraries(video_import_linux_test PRIVATE pthread)
 target_link_options(video_import_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_import_linux_test COMMAND video_import_linux_test)
@@ -368,6 +385,18 @@ target_link_libraries(video_film_golden_test PRIVATE smackerenc pthread)
 target_link_options(video_film_golden_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_film_golden_test COMMAND video_film_golden_test)
 
+# double_click_time_test (added 2026-12-20): the double-click time from the X server's database (outside input) held to 200 to 900 ms (platform/shared/double_click_time.h). Pure: no window, no X server.
+add_executable(double_click_time_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/double_click_time_test.cpp)
+oi_apply_settings(double_click_time_test)
+target_link_options(double_click_time_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME double_click_time_test COMMAND double_click_time_test)
+# sound_switch_test (added 2026-12-20): -sound (engine/harness/sound_switch.h): refused without -picture, and a hidden run is silent unless it was given. Pure: no window.
+add_executable(sound_switch_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/host_sound_switch_test.cpp)
+oi_apply_settings(sound_switch_test)
+target_link_options(sound_switch_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME sound_switch_test COMMAND sound_switch_test)
 # video_none_decoder_test (added 2026-12-20): the same import with NO decoder built (stand-ins/video_decode_none.cpp, what a release is until the FFmpeg decoder is in): the refusals are plain sentences
 # of their own, with no empty list of endings in them.
 add_executable(video_none_decoder_test
@@ -385,6 +414,43 @@ target_link_libraries(video_none_decoder_test PRIVATE pthread)
 target_link_options(video_none_decoder_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME video_none_decoder_test COMMAND video_none_decoder_test)
 
+# video_gamefilms_test (added 2026-12-20): the game's own films' decoder (stand-ins/video_decode_gamefilms.cpp, gamefilm_smk.cpp, gamefilm_bik.cpp) over a film the editor's own Smacker encoder makes, then the whole
+# import path, the name against the bytes, and the hostile films (every number a film can lie with, films cut at every length, films with bytes changed, garbage that begins as a Bink). It opens no window.
+add_executable(video_gamefilms_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_gamefilms_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+oi_apply_settings(video_gamefilms_test)
+target_compile_definitions(video_gamefilms_test PRIVATE OI_GAMEFILMS_DECODER SMK_ENCODER_BUILT_IN)
+target_include_directories(video_gamefilms_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)   # gamefilm.h, the decoder's own parts, which the test reads
+target_link_libraries(video_gamefilms_test PRIVATE smackerenc smackerdec binkdec pthread)
+target_link_options(video_gamefilms_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_gamefilms_test COMMAND video_gamefilms_test)
+# video_dispatch_test (added 2026-12-20): the dispatcher (stand-ins/video_decode_dispatch.cpp) choosing between the game's films decoder and a stand-in second decoder made in the test, in the place the FFmpeg
+# wrapper will take (both defines are set here: OI_GAMEFILMS_DECODER and OI_FFMPEG_DECODER). It opens no window.
+add_executable(video_dispatch_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_dispatch_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp)
+oi_apply_settings(video_dispatch_test)
+target_compile_definitions(video_dispatch_test PRIVATE OI_GAMEFILMS_DECODER OI_FFMPEG_DECODER)
+target_include_directories(video_dispatch_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+target_link_libraries(video_dispatch_test PRIVATE smackerdec binkdec pthread)
+target_link_options(video_dispatch_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_dispatch_test COMMAND video_dispatch_test)
 # gl_worker_context_test (added 2026-12-20): the second OpenGL context AutoLink's worker draws with (avpx/platform/shared/platform_gl.h,
 # PlatformGL_OpenWorkerContext), opened and closed on threads of its own, built with the game's X11 window file that makes it. It makes no window (its surface
 # is off-screen), but it needs an X display with GLX: on a machine with none it says so and ends with 77, which ctest counts as skipped, not passed.

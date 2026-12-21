@@ -1666,7 +1666,7 @@ void SoundEditWindowOpen(host::SoundEditRecord const &record, std::string const 
 	soundEditWindow.wavs = host::SoundEdit_MergeNames(rawFolder ? host::SoundEdit_WavNames(folder) : std::vector<std::string>(),
 		host::SoundEdit_WavNamesFromFiles(prefix, host::SoundGame_FastFileNames(prefix)));
 	soundEditWindow.done = done;
-	host::SoundGame_UseSilence(editorHiddenRun);
+	host::SoundGame_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 	host::SoundGame_UseSoundDirectory(soundDirectory);
 
 	host::SoundEditShown const shown = host::SoundEdit_Shown(record);

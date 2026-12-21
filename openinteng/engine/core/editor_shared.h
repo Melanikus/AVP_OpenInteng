@@ -124,7 +124,9 @@ void DialogMessage(std::string const &text, std::function<void()> const &then = 
 void DialogConfirm(std::string const &text, std::function<void(bool)> const &then);
 void DialogText(std::string const &text, std::vector<host::DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
 void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
+#include "sound_switch.h"   // SoundSwitch_Silent: whether a hidden run's sounds are silent (-sound)
 extern bool editorHiddenRun;
+extern bool editorSoundOn;   // -sound: a -picture run keeps its sound on (sound_switch.h)
 extern FlyCamera *theCamera;
 extern OpenLevelFile *editedLevel;
 extern const char *textPanelText;

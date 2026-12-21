@@ -43,6 +43,14 @@ What happens to the file:
 - A file opened before under the same name is replaced by the new copy, since that folder is the editor's own. Opening that copy
   itself simply opens it.
 
+## Runs with nobody at the screen (switches for tests and measuring)
+
+A run started with `-picture <frames>` opens a level, takes a picture and ends, with nobody at the screen: it takes no keyboard, writes its copies in a folder of its own, and **plays no sound** (every sound is silent). Beside it:
+
+- `-shown`: the window is shown on the screen (a hidden run's window is made and never shown).
+- `-keys <script>`: keys, clicks and pictures played a frame at a time (only with `-picture`; the steps are listed in `openinteng/engine/harness/key_script.h`).
+- `-sound`: a `-picture` run keeps its **sound on**: the sounds the run makes (a film's preview, a track's sounds, a sound placed in a level) are played aloud, as in a run with someone at the screen, and the log says `sound: ON in this picture run (-sound)`. It is for one job, showing that the sound leaves the program (a recording of the sound card made by a script); without `-picture` it is refused (a run with someone at the screen has its sound on already). Nothing else of the hidden run changes.
+
 ## Your own videos (Mode > Video)
 
 AvP plays its in-game videos (the messages on a level's monitors) as Smacker `.smk` files. The editor makes them itself: Mode > Video.
