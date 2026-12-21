@@ -218,6 +218,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "shape_mode_window.h"   // Shape Mode's slicer window
 #include "process_counters.h"   // the state line's "process": private bytes, handles, GDI and USER objects, video memory
 #include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
+#include "not_saved_words.h"   // the words when a save asked for on leaving did not work and the editor stays open (Quit, the close's Yes)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
 #include "editor_actions.h"
 #include "hidden_objects.h"
@@ -4849,36 +4850,6 @@ std::string SaveAtIntengsPoint()
 {
 	SaveTheCopy();
 	return savedWords;   // the save's own words, "Not saved: ..." with the path and the reason when it was not (b3d3e16)
-}
-
-// The words when a save asked for on leaving did not work, so the editor stays open (the hub's File > Quit, and Yes to the window close's "Save changes?"). The
-// save's own reason is said once: its "Not saved: " or "Not saved (<note>): " is taken off (else the words nest: "not saved (Not saved: ...)"), and its note
-// follows the reason. Then the way out, since a save that keeps failing must never shut a person in: the window's close asks "Save changes?", and No closes
-// without saving. Shown in a message box by both callers: the hub draws no status line (status_words.h)
-static std::string StaysOpenNotSavedWords(std::string const &saved)
-{
-	static char const kPlain[] = "Not saved: ";
-	static char const kNoted[] = "Not saved (";
-	std::string reason = saved;
-	std::string note;
-
-	if (reason.compare(0, sizeof(kPlain) - 1, kPlain) == 0)
-	{
-		reason.erase(0, sizeof(kPlain) - 1);
-	}
-	else if (reason.compare(0, sizeof(kNoted) - 1, kNoted) == 0)
-	{
-		size_t const noteEnd = reason.find("): ", sizeof(kNoted) - 1);
-
-		if (noteEnd != std::string::npos)
-		{
-			note = reason.substr(sizeof(kNoted) - 1, noteEnd - (sizeof(kNoted) - 1));
-			reason.erase(0, noteEnd + 3);
-		}
-	}
-
-	return "The editor stays open because the level was not saved: " + reason + (note.empty() ? std::string() : " (" + note + ")") +
-		". To leave without saving: close the window, then No";
 }
 
 // (LIGHT SOURCING: in light_screen.cpp)
@@ -9770,7 +9741,7 @@ void RunAction(int32_t id)
 				{
 					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
-					notSavedWords = StaysOpenNotSavedWords(saved);
+					notSavedWords = host::StaysOpenNotSavedWords(saved);   // not_saved_words.h
 					statusWords = notSavedWords.c_str();
 					DialogMessage(notSavedWords);
 					return;
@@ -12793,7 +12764,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
 								// the words Quit says for the same failed save, in a message box as there: the screen the close came from may draw no status line
-								notSavedWords = StaysOpenNotSavedWords(saved);
+								notSavedWords = host::StaysOpenNotSavedWords(saved);   // not_saved_words.h
 								statusWords = notSavedWords.c_str();
 								DialogMessage(notSavedWords);
 								shapeCloseAnswered = false;
