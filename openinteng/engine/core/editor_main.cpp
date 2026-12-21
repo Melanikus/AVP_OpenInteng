@@ -9732,7 +9732,17 @@ void RunAction(int32_t id)
 		{
 			if (barScreen == host::kIntengHub && LevelChangedSinceSave())
 			{
-				SaveAtIntengsPoint();
+				std::string const saved = SaveAtIntengsPoint();
+
+				// A save that did not work keeps the editor open and says why, as the window's close does (Yes on "Save changes?"): leaving would lose the changes with no word
+				if (LevelChangedSinceSave())
+				{
+					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
+
+					notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
+					statusWords = notSavedWords.c_str();
+					return;
+				}
 			}
 
 			running = false;
