@@ -1035,7 +1035,7 @@ namespace host
 
 					if (!resamplerReady)
 					{
-						AVChannelLayout layout;
+						AVChannelLayout layout = {};   // zeroed: av_channel_layout_copy uninits its destination first (channel_layout.h 599, channel_layout.c 454)
 						AVChannelLayout mono = AV_CHANNEL_LAYOUT_MONO;
 
 						if (frame->ch_layout.order == AV_CHANNEL_ORDER_UNSPEC)
