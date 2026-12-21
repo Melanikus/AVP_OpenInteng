@@ -19,14 +19,48 @@ namespace host
 
 		int32_t WidthOf(std::string const &words, std::function<int32_t(unsigned char)> const &widthOf)
 		{
-			int32_t width = 0;
+			int64_t width = 0;   // 64 bits: a crafted name can be long, and a sum of letter widths must not wrap
 
 			for (char letter : words)
 			{
 				width += widthOf ? widthOf((unsigned char)letter) : 8;
+
+				if (width > INT32_MAX)
+				{
+					return INT32_MAX;
+				}
 			}
 
-			return width;
+			return (int32_t)width;
+		}
+
+		// The words as they fit in most pixels: whole when they do, else as many letters as fit with "..." after them (the log keeps them whole)
+		std::string Fitted(std::string const &words, std::function<int32_t(unsigned char)> const &widthOf, int32_t most)
+		{
+			if (WidthOf(words, widthOf) <= most)
+			{
+				return words;
+			}
+
+			std::string const dots = "...";
+			int64_t const room = (int64_t)most - WidthOf(dots, widthOf);
+			int64_t used = 0;
+			size_t kept = 0;
+
+			while (kept < words.size())
+			{
+				int64_t const next = widthOf ? widthOf((unsigned char)words[kept]) : 8;
+
+				if (used + next > room)
+				{
+					break;
+				}
+
+				used += next;
+				kept++;
+			}
+
+			return words.substr(0, kept) + dots;
 		}
 
 		DialogWidget Label(std::string const &words, int32_t y, int32_t width, int32_t height)
@@ -77,27 +111,11 @@ namespace host
 		return lines;
 	}
 
-	DialogFormSpec EntryAnswers_Form(std::vector<EntryAsk> const &asks, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight)
+	DialogFormSpec EntryAnswers_Form(std::vector<EntryAsk> const &asks, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight, int32_t screenWidth,
+		int32_t screenHeight)
 	{
 		int32_t const lineHeight = fontHeight > 0 ? fontHeight : 15;
 		std::vector<std::string> const lines = EntryAnswers_Lines(asks);
-		std::vector<std::string> rows;
-		bool anyToTakeOut = false;
-
-		for (size_t i = 0; i < asks.size(); i++)
-		{
-			anyToTakeOut = anyToTakeOut || asks[i].notTouching;
-
-			if (i < kEntryAnswersMostRows)
-			{
-				rows.push_back(EntryAnswers_Row(asks[i]));
-			}
-		}
-
-		if (asks.size() > kEntryAnswersMostRows)
-		{
-			rows.push_back("... and " + Count(asks.size() - kEntryAnswersMostRows) + " more: every entry is in the editor's log");
-		}
 
 		struct Press
 		{
@@ -117,8 +135,42 @@ namespace host
 			buttonsWidth += buttonWidths[b] + (b > 0 ? kButtonGap : 0);
 		}
 
-		// the window as wide as its longest line, the buttons' row included, and never narrower than inteng's 400
-		int32_t widest = buttonsWidth;
+		// HOW MANY ROWS: at most kEntryAnswersMostRows, and no more than the screen's height holds round the words and the buttons. When not all are
+		// listed, the last line of the list says how many more there are, so it takes the place of a row
+		int32_t const fixedHeight = kMargin + (int32_t)lines.size() * lineHeight + kGap + kGap + kButtonHeight + kMargin + kGap;
+		size_t listLines = kEntryAnswersMostRows + 1;
+
+		if (screenHeight > 0)
+		{
+			int32_t const room = (screenHeight - fixedHeight) / lineHeight;
+			size_t const fits = room > 1 ? (size_t)room : 1;   // always the one line that says how many: a window a little taller than a tiny screen, never none
+
+			listLines = fits < listLines ? fits : listLines;
+		}
+
+		size_t const shown = asks.size() <= listLines && asks.size() <= kEntryAnswersMostRows ? asks.size() : listLines - 1;
+		std::vector<std::string> rows;
+		bool anyToTakeOut = false;
+
+		for (size_t i = 0; i < asks.size(); i++)
+		{
+			anyToTakeOut = anyToTakeOut || asks[i].notTouching;
+
+			if (i < shown)
+			{
+				rows.push_back(EntryAnswers_Row(asks[i]));
+			}
+		}
+
+		if (shown < asks.size())
+		{
+			rows.push_back("... and " + Count(asks.size() - shown) + " more: " + (asks.size() <= kEntryAnswersMostLogged ? std::string("every entry is in the editor's log") :
+				"the first " + Count(kEntryAnswersMostLogged) + " entries are in the editor's log"));
+		}
+
+		// HOW WIDE: as wide as its longest line, never narrower than inteng's 400 or than the buttons need, and never wider than the screen unless the
+		// buttons need it. The words and rows are then cut to the width there is
+		int64_t widest = buttonsWidth;
 
 		for (std::string const &line : lines)
 		{
@@ -132,10 +184,22 @@ namespace host
 			widest = width > widest ? width : widest;
 		}
 
+		int64_t width = widest + 2 * kMargin > 400 ? widest + 2 * kMargin : 400;
+
+		if (screenWidth > 0 && width > screenWidth)
+		{
+			width = screenWidth;
+		}
+
+		if (width < buttonsWidth + 2 * kMargin)
+		{
+			width = buttonsWidth + 2 * kMargin;
+		}
+
 		DialogFormSpec spec;
 
 		spec.title = "Entry points";
-		spec.width = widest + 2 * kMargin > 400 ? widest + 2 * kMargin : 400;
+		spec.width = (int32_t)width;
 		spec.returnAnswer = kDialogOk;   // Return: Ask one by one, inteng's way
 
 		int32_t const textWidth = spec.width - 2 * kMargin;
@@ -143,7 +207,7 @@ namespace host
 
 		for (std::string const &line : lines)
 		{
-			spec.widgets.push_back(Label(line, y, textWidth, lineHeight));
+			spec.widgets.push_back(Label(Fitted(line, widthOf, textWidth), y, textWidth, lineHeight));
 			y += lineHeight;
 		}
 
@@ -151,7 +215,7 @@ namespace host
 
 		for (std::string const &row : rows)
 		{
-			spec.widgets.push_back(Label(row, y, textWidth, lineHeight));
+			spec.widgets.push_back(Label(Fitted(row, widthOf, textWidth), y, textWidth, lineHeight));
 			y += lineHeight;
 		}
 
@@ -176,6 +240,25 @@ namespace host
 
 		spec.height = height > 200 ? height : 200;
 		return spec;
+	}
+
+	std::vector<std::string> EntryAnswers_LogLines(std::string const &who, std::vector<EntryAsk> const &asks)
+	{
+		std::vector<std::string> log;
+
+		log.push_back(who + ": " + EntryAnswers_Lines(asks)[0]);
+
+		for (size_t i = 0; i < asks.size() && i < kEntryAnswersMostLogged; i++)
+		{
+			log.push_back(who + ": " + EntryAnswers_Row(asks[i]));
+		}
+
+		if (asks.size() > kEntryAnswersMostLogged)
+		{
+			log.push_back(who + ": ... " + Count(asks.size() - kEntryAnswersMostLogged) + " more not logged");
+		}
+
+		return log;
 	}
 
 	EntryAnswersChoice EntryAnswers_ChoiceOf(int32_t answer)

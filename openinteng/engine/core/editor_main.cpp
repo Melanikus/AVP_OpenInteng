@@ -13996,16 +13996,17 @@ static void RecalculateEntryPointsBegin(std::shared_ptr<EntryRecalcRun> const &r
 		asks.push_back(ask);
 	}
 
-	LogString(run->who + ": " + host::EntryAnswers_Lines(asks)[0]);
-
-	for (host::EntryAsk const &ask : asks)
+	// at most kEntryAnswersMostLogged entries, then one line for the rest: a crafted level's entries would flood the log
+	for (const std::string &line : host::EntryAnswers_LogLines(run->who, asks))
 	{
-		LogString(run->who + ": " + host::EntryAnswers_Row(ask));
+		LogString(line);
 	}
 
 	bool const ownLetters = PanelPass_HasMenuFont();
 	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
-	host::DialogFormSpec spec = host::EntryAnswers_Form(asks, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight);
+	// held to the area the dialogs are put in the middle of: a crafted level's long names never push the buttons off it
+	host::DialogFormSpec spec = host::EntryAnswers_Form(asks, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight,
+		host::Dialogs_ScreenWidth(), host::Dialogs_ScreenHeight());
 
 	spec.onOffPress = [](std::vector<host::DialogWidget> &, size_t)
 	{

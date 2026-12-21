@@ -47,8 +47,12 @@ namespace host
 	int32_t const kEntryAnswersKeepAll = 4;
 	int32_t const kEntryAnswersTakeOutAll = 5;
 
-	// The most rows the window lists; past it, one more row says how many are left out (every one is in the editor's log all the same)
+	// The most rows the window lists; past it, one more row says how many are left out (they are in the editor's log all the same)
 	size_t const kEntryAnswersMostRows = 24;
+
+	// The most entries written into the editor's log, one line each; past it, one line says how many more there were. A level's names and lists are HOSTILE
+	// INPUT: a crafted one could give hundreds of thousands of entries, and one line each would flood the log
+	size_t const kEntryAnswersMostLogged = 2000;
 
 	// From two entries on, the one window comes first; one entry keeps inteng's own window, and none puts up nothing
 	bool EntryAnswers_OneWindow(size_t asks);
@@ -61,8 +65,17 @@ namespace host
 
 	// The window: its words, the rows (at most kEntryAnswersMostRows, then "... and N more"), and the three buttons under them. widthOf gives a letter's
 	// width in the editor's font, fontHeight its line's height (15 if 0 or less). The window is at least inteng's 400 x 200 and grows to hold the
-	// longest line. Take out all is OFF (drawn darker, a press does nothing) when no entry is between modules that don't touch: there is nothing to take out
-	DialogFormSpec EntryAnswers_Form(std::vector<EntryAsk> const &asks, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight);
+	// longest line. Take out all is OFF (drawn darker, a press does nothing) when no entry is between modules that don't touch: there is nothing to take out.
+	// HELD TO THE SCREEN (screenWidth x screenHeight, the area the dialogs are put in the middle of; 0 or less: not held). The names come from the level, so a
+	// row can be as wide as a crafted level makes it: the window grows no wider than the screen, and a line that doesn't fit is cut with "..." (the log keeps
+	// the whole row). When the rows don't fit the screen's height, fewer are listed and the last row says how many more there are. The three buttons always
+	// fit, so the window is never narrower than they need, even on a screen narrower than that
+	DialogFormSpec EntryAnswers_Form(std::vector<EntryAsk> const &asks, std::function<int32_t(unsigned char)> const &widthOf, int32_t fontHeight, int32_t screenWidth,
+		int32_t screenHeight);
+
+	// The editor's log lines for a pass, each starting "<who>: ": the count, then one line for each entry up to kEntryAnswersMostLogged, then, past it, one
+	// line "... N more not logged"
+	std::vector<std::string> EntryAnswers_LogLines(std::string const &who, std::vector<EntryAsk> const &asks);
 
 	// The window's answer read as a choice: kDialogOk = Ask one by one, kEntryAnswersTakeOutAll = Take out all, anything else (Keep all, Escape) = Keep all
 	EntryAnswersChoice EntryAnswers_ChoiceOf(int32_t answer);
