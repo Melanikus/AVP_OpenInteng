@@ -78,6 +78,20 @@ int main()
 		std::to_string(path.size()) + "), under the cap of " + std::to_string(most));
 	Says(longest, longest, "the longest words a real save gives: said whole, nothing to the log");
 
+	// ---- A CUT NEVER SPLITS A LETTER (2026-12-21): the words are bytes, and on Linux a path's letters are UTF-8, so the cap can fall inside one. What is said keeps whole letters only
+	// (the whole words, with every byte, are in the log). Nothing here decodes: the cut looks at the bytes round the cap and never goes past the words
+	std::string const fill(most - 1, 'r');
+	Says(fill + "\xc3\xa9" + "tail", fill + kRestInLog, "a 2-byte letter that starts one letter before the cap: the cut keeps none of it, so no half letter is said", true);
+	Says(fill + "\xe2\x82\xac" + "tail", fill + kRestInLog, "a 3-byte letter split after its first byte: none of it is kept", true);
+	Says(std::string(most - 2, 'r') + "\xe2\x82\xac" + "tail", std::string(most - 2, 'r') + kRestInLog, "a 3-byte letter split after its second byte: none of it is kept", true);
+	Says(std::string(most - 3, 'r') + "\xf0\x9f\x98\x80" + "tail", std::string(most - 3, 'r') + kRestInLog, "a 4-byte letter split after its third byte: none of it is kept", true);
+	Says(std::string(most - 2, 'r') + "\xc3\xa9" + "tail", std::string(most - 2, 'r') + "\xc3\xa9" + kRestInLog, "a 2-byte letter that ends exactly at the cap: kept whole", true);
+	Says(std::string(most - 4, 'r') + "\xf0\x9f\x98\x80" + "tail", std::string(most - 4, 'r') + "\xf0\x9f\x98\x80" + kRestInLog, "a 4-byte letter that ends exactly at the cap: kept whole", true);
+	Says(fill + "\xc3" + "tail", fill + "\xc3" + kRestInLog, "HOSTILE: a lone first byte that no second byte follows is no letter split by the cut: kept as it is", true);
+	Says(std::string(most + 500, '\x80'), std::string(most, '\x80') + kRestInLog, "HOSTILE: 2,100 second bytes in a row: no letter starts, so the cut stays at the cap (it never walks back through them)", true);
+	Says(std::string(most - 6, 'r') + std::string(2, '\x80') + "\xe2\x82\xac" + std::string(8, 'r'), std::string(most - 6, 'r') + std::string(2, '\x80') + "\xe2\x82\xac" + std::string(1, 'r') + kRestInLog,
+		"HOSTILE: stray second bytes before a letter that fits whole: nothing is dropped", true);
+
 	printf("%d checks, %d failed\n", checks, checksFailed);
 	return checksFailed == 0 ? 0 : 1;
 }
