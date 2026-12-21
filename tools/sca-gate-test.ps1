@@ -329,7 +329,7 @@ $askAt = [array]::FindIndex([string[]]$publish, [Predicate[string]] { param($l) 
 $attestAt = [array]::FindIndex([string[]]$publish, [Predicate[string]] { param($l) $l -cmatch '- name: Record how the package was built' })
 $draftAt = [array]::FindIndex([string[]]$publish, [Predicate[string]] { param($l) $l -cmatch '- name: Make the draft\s*$' })
 Check ($askAt -ge 0 -and $attestAt -gt $askAt -and $draftAt -gt $askAt) "the draft's job asks the gate again before the package is attested and the draft made (lines $askAt, $attestAt, $draftAt of the job)"
-Check (@($publish | Where-Object { $_ -cmatch '^    needs: \[check, build, scan, sca, build-linux, scan-linux, scan-ffmpeg\]\s*$' }).Count -eq 1) "the draft's job needs sca too, and the scan of FFmpeg (scan-ffmpeg)"
+Check (@($publish | Where-Object { $_ -cmatch '^    needs: \[check, build, scan, sca, build-linux, scan-linux\]\s*$' }).Count -eq 1) "the draft's job needs sca too"
 
 if ($failed) { Write-Host "SOME CHECKS FAILED ($failed)"; exit 1 }
 Write-Host 'All checks passed'

@@ -4,7 +4,5 @@
 *.sln text eol=crlf
 *.vcxproj text eol=crlf
 *.vcxproj.filters text eol=crlf
-# Our patches to FFmpeg are applied byte for byte to the pinned tarball (LF, no conversion of any kind): they are never touched by line-end rules.
-tools/ffmpeg-patches/*.patch -text
 # The hostile-file generator's one clip is a video, kept byte for byte.
 tests/ffmpeg-hostile/source/*.mp4 -text

@@ -22,7 +22,7 @@ TOOL=$1; FOLDER=$2; R=$3; CONTROL=$4
 nap=${FFH_TIMEOUT:-120}
 [[ "$nap" =~ ^[0-9]{1,4}$ ]] || { echo "ffh: FFH_TIMEOUT is a number of seconds" >&2; exit 2; }
 [ -x "$TOOL" ] && [ ! -L "$TOOL" ] || { echo "ffh: no tool $TOOL" >&2; exit 2; }
-[ -n "${FFH_TOOL_IS_PLAIN:-}" ] || grep -q 'AddressSanitizer' "$TOOL" || { echo "ffh: $TOOL is not an AddressSanitizer build" >&2; exit 2; }
+[ -n "${FFH_TOOL_IS_PLAIN:-}" ] || LC_ALL=C grep -q -a '__asan_init' "$TOOL" || { echo "ffh: $TOOL is not an AddressSanitizer build" >&2; exit 2; }   # gcc's sanitizer is a shared library the program names: what is in the file is the call __asan_init, not the words AddressSanitizer
 [ -d "$FOLDER" ] && [ -f "$CONTROL" ] || { echo "ffh: no folder $FOLDER, or no clip $CONTROL" >&2; exit 2; }
 [ ! -e "$R" ] || { echo "ffh: the reports folder $R is there already" >&2; exit 2; }
 mkdir -p "$R/logs"

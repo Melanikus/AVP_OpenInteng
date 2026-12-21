@@ -45,6 +45,15 @@ CONTROL="$t/refuse-control.mp4" go "a control that is refused fails the whole ru
 printf '#!/usr/bin/env bash\nexit 0\n' > "$t/plain-tool"; chmod +x "$t/plain-tool"
 rc=0; out=$(bash "$run" "$t/plain-tool" "$t/f" "$t/rep-plain" "$t/ok-control.mp4" 2>&1) || rc=$?
 [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q "not an AddressSanitizer build" && ok "a tool that is not a sanitizer build is refused" || bad "a plain tool was accepted (exit $rc): $out"
+# a REAL sanitizer build of gcc is taken: its file holds the call __asan_init (the sanitizer is a shared library it names), not the words AddressSanitizer
+printf 'int main(void) { return 0; }\n' > "$t/real.c"
+if gcc -fsanitize=address,undefined -o "$t/real-asan-tool" "$t/real.c" 2> /dev/null; then
+	mk ok1.mp4
+	rc=0; out=$(bash "$run" "$t/real-asan-tool" "$t/f" "$t/rep-real" "$t/ok-control.mp4" 2>&1) || rc=$?
+	[ "$rc" -eq 0 ] && ok "a real gcc sanitizer build is accepted as the tool" || bad "a real sanitizer build was refused (exit $rc): $out"
+else
+	echo "  (gcc here makes no sanitizer build: that row is not run)"
+fi
 mkdir "$t/there"; rc=0; out=$(FFH_TOOL_IS_PLAIN=1 bash "$run" "$t/tool" "$t/f" "$t/there" "$t/ok-control.mp4" 2>&1) || rc=$?
 [ "$rc" -eq 2 ] && ok "a reports folder that is there is refused" || bad "an existing reports folder was accepted (exit $rc)"
 if [ "$fails" -ne 0 ]; then echo "ffmpeg-hostile-run-test: $fails FAILED" >&2; exit 1; fi
