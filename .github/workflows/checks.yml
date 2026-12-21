@@ -318,6 +318,11 @@ jobs:
       - name: The crash-line helper reads only standard input, prints only commands it wrote itself, and refuses a hostile log
         run: node tools/crash-lines-test.js
 
+      # The list of the scenarios' outside inputs (tests/scenario-inputs.txt) and its checker (tools/check-scenario-inputs.js): the test makes its own little folders and needs no game data. It proves that a scenario
+      # naming a file with no row fails, that a copy with one byte changed is refused, and that the checker reads the scenario files as hostile text and never follows a link
+      - name: The scenario-inputs checker fails a file with no row, refuses a changed file, and reads the scenarios as hostile text
+        run: node tools/check-scenario-inputs-test.js
+
       # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
       # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it
       # makes and before it opens a package. They use the runner's own bash, tar and gzip.

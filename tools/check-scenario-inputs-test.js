@@ -1,0 +1,220 @@
+// check-scenario-inputs-test.js: the test of tools/check-scenario-inputs.js (issue #203). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// It makes its own little inputs folder, game folder, scenarios and list in a new temporary folder, and runs the checker on them as a person would (the command line): no game data is needed and
+// nothing outside the temporary folder is touched. RED FIRST: the first rows are the ones the issue asks for: a scenario that names a file with no row FAILS the "rows" check, in words, and the
+// same scenario with its row passes; a copy with ONE BYTE CHANGED is REFUSED by "files", in words; "restore" puts a lost file back and never writes over one that is there.
+// Gives back 0 when every check held.
+'use strict';
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const crypto = require('crypto');
+const childProcess = require('child_process');
+
+const tool = path.join(__dirname, 'check-scenario-inputs.js');
+let failed = 0;
+
+function Check(good, what) {
+	console.log('  ' + (good ? 'ok' : 'FAILED') + '  ' + what);
+	failed += good ? 0 : 1;
+}
+
+const sha = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex');
+const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'scenario-inputs-test-')).replace(/\\/g, '/');
+const inputs = temp + '/inputs';
+const game = temp + '/game';
+const scenarios = temp + '/scenarios';
+const listFile = temp + '/list.txt';
+
+for (const folder of [inputs, game, scenarios]) {
+	fs.mkdirSync(folder, { recursive: true });
+}
+
+function Run(command, extra) {
+	const args = [tool, command, '--inputs-root', inputs, '--game-root', game, '--list', listFile, '--scenarios', scenarios].concat(extra || []);
+	const result = childProcess.spawnSync(process.execPath, args, { encoding: 'utf8' });
+
+	return { code: result.status, text: (result.stdout || '') + (result.stderr || '') };
+}
+
+function Row(name, hash, extra) {
+	return 'input: ' + name + '\nwhat: a test level\nkind: kept\n' + (extra && extra.tree ? 'tree-sha256: ' : 'sha256: ') + hash + '\nfrom: made by this test\n' + ((extra && extra.lines) || '') + '\n';
+}
+
+// the files of the test
+const levelBytes = Buffer.from('LEVEL-ONE-0123456789');
+const otherBytes = Buffer.from('LEVEL-TWO-abcdefghij');
+fs.mkdirSync(inputs + '/maps', { recursive: true });
+fs.mkdirSync(inputs + '/pack/sub', { recursive: true });
+fs.writeFileSync(inputs + '/maps/one.rif', levelBytes);
+fs.writeFileSync(inputs + '/pack/a.txt', 'aaa');
+fs.writeFileSync(inputs + '/pack/sub/b.txt', 'bbb');
+fs.mkdirSync(game + '/avp_rifs', { recursive: true });
+fs.writeFileSync(game + '/avp_rifs/One.RIF', levelBytes);
+fs.writeFileSync(scenarios + '/acceptance-one.txt', '# a scene\nlevel ' + inputs + '/maps/one.rif\nstart-args ' + inputs + '/maps/one.rif\nverify ' + inputs + '/tools/verify_x.exe ' + inputs + '/maps/one.rif {copy}\n');
+
+// ---- (1) RED FIRST: a scenario that names a file with no row fails, in words
+fs.writeFileSync(listFile, '# an empty list\n');
+let r = Run('rows');
+Check(r.code === 1 && r.text.includes('acceptance-one.txt:2') && r.text.includes('inputs:maps/one.rif') && r.text.includes('the list has no row for it'), '(1) a scenario naming a file with no row FAILS "rows", in words: file, line, name (' + r.text.split('\n')[0] + ')');
+Check(!r.text.includes('verify_x.exe'), '(1) a program (*.exe) a scenario names is not an input');
+
+// the same scenario with its row passes
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)));
+r = Run('rows');
+Check(r.code === 0 && r.text.includes('every outside file a scenario names has a row'), '(1) the same scenario with its row passes "rows"');
+
+// a second scenario with a new, unlisted file: red again, and only that one
+fs.writeFileSync(scenarios + '/acceptance-two.txt', 'level ' + inputs + '/maps/two.rif\n');
+r = Run('rows');
+Check(r.code === 1 && r.text.includes('acceptance-two.txt:1') && r.text.includes('inputs:maps/two.rif') && !r.text.includes('acceptance-one.txt'), '(1) a new scenario with a new unlisted file fails, and names only that one');
+fs.unlinkSync(scenarios + '/acceptance-two.txt');
+
+// spellings: case and slashes do not make a second name
+fs.writeFileSync(scenarios + '/acceptance-case.txt', 'level ' + (inputs + '/Maps/ONE.rif').replace(/\//g, '\\') + '\n');
+r = Run('rows');
+Check(r.code === 0, '(1) the same file spelled with other capitals and backslashes is the same row');
+fs.unlinkSync(scenarios + '/acceptance-case.txt');
+
+// ---- (2) HOSTILE TEXT: a path with .., a path outside both roots, placeholders, quotes, #ini values
+fs.writeFileSync(scenarios + '/acceptance-dots.txt', 'level ' + inputs + '/maps/../../secret.rif\n');
+r = Run('rows');
+Check(r.code === 1 && r.text.includes('has ".." in it'), '(2) a path with ".." is refused in words');
+fs.unlinkSync(scenarios + '/acceptance-dots.txt');
+
+fs.writeFileSync(scenarios + '/acceptance-out.txt', 'level C:/somewhere/else/x.rif\nstart-args D:\\other\\y.rif\n');
+r = Run('rows');
+Check(r.code === 1 && r.text.includes('in neither the inputs folder nor the game\'s folder') && r.text.includes('x.rif') && r.text.includes('y.rif'), '(2) a path in neither root is refused in words (a drive other than C too)');
+fs.unlinkSync(scenarios + '/acceptance-out.txt');
+
+fs.writeFileSync(scenarios + '/acceptance-holder.txt', 'make-level node {scenariodir}x.js ' + inputs + '/made/{name}.rif\nlevel {datadir}/a.rif\n');
+r = Run('rows');
+Check(r.code === 0, '(2) a path with a {placeholder} is made for each run, and is not an input');
+fs.unlinkSync(scenarios + '/acceptance-holder.txt');
+
+fs.writeFileSync(scenarios + '/acceptance-quoted.txt', 'make-level cmd /c x.cmd "' + game + '/Some Folder"\n#ini IntengTools=' + game + '/Tools\n# a comment naming ' + inputs + '/nothing.rif\n');
+r = Run('rows');
+Check(r.code === 1 && r.text.includes('game:Some Folder') && r.text.includes('game:Tools') && !r.text.includes('nothing.rif'), '(2) a quoted path with a space and an #ini value are read; a comment is not');
+fs.unlinkSync(scenarios + '/acceptance-quoted.txt');
+
+fs.writeFileSync(scenarios + '/acceptance-evil.txt', 'level ' + inputs + '/maps/\u001b[31mred.rif\nlevel ' + inputs + '/con.rif\nlevel ' + inputs + '/maps/x\n');
+r = Run('rows');
+Check(r.code === 1 && !r.text.includes('\u001b'), '(2) a control character in a hostile path never reaches the screen');
+Check(r.text.includes('con.rif') && r.text.includes('does not take'), '(2) a device name (con) is refused in words');
+fs.unlinkSync(scenarios + '/acceptance-evil.txt');
+
+// an "absent" folder is allowed by name, and "files" refuses it when it is there
+fs.writeFileSync(scenarios + '/acceptance-nowhere.txt', '#ini IntengTools=' + temp + '/Nowhere-test\n');
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: ' + temp + '/Nowhere-test\nwhy: a settings value naming a folder that is not there, on purpose\n');
+r = Run('rows');
+Check(r.code === 0, '(2) a folder the list names as absent on purpose is allowed in a scenario');
+fs.mkdirSync(temp + '/Nowhere-test');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('the scenarios mean it NOT to be'), '(2) "files" refuses an absent folder that is there');
+fs.rmdirSync(temp + '/Nowhere-test');
+fs.unlinkSync(scenarios + '/acceptance-nowhere.txt');
+
+// ---- (3) THE LIST ITSELF is hostile text too
+const badLists = [
+	['a name with ..', Row('inputs:maps/../one.rif', sha(levelBytes))],
+	['a name that is a full path', Row('C:/maps/one.rif', sha(levelBytes))],
+	['a backslash', Row('inputs:maps\\one.rif', sha(levelBytes))],
+	['a short hash', Row('inputs:maps/one.rif', 'abcd')],
+	['a row twice', Row('inputs:maps/one.rif', sha(levelBytes)) + Row('inputs:MAPS/one.rif', sha(levelBytes))],
+	['a kind that is not one', Row('inputs:maps/one.rif', sha(levelBytes)).replace('kind: kept', 'kind: whatever')],
+	['no "from"', Row('inputs:maps/one.rif', sha(levelBytes)).replace('from: made by this test\n', '')],
+	['a remake with no words', Row('inputs:maps/one.rif', sha(levelBytes)).replace('kind: kept', 'kind: remade')],
+	['a key that is not one', Row('inputs:maps/one.rif', sha(levelBytes), { lines: 'colour: red\n' })],
+	['both hashes', Row('inputs:maps/one.rif', sha(levelBytes), { lines: 'tree-sha256: ' + sha(levelBytes) + '\n' })],
+];
+
+for (const [what, text] of badLists) {
+	fs.writeFileSync(listFile, text);
+	r = Run('rows');
+	Check(r.code === 1 && r.text.includes('LIST'), '(3) a list with ' + what + ' is refused in words (' + (r.text.split('\n')[0] || '').slice(0, 90) + ')');
+}
+
+// ---- (4) THE FILES: the right bytes pass, ONE BYTE CHANGED is REFUSED
+const treeText = (a, b) => sha(Buffer.from('aaa')) + '  3  a.txt\n' + sha(Buffer.from('bbb')) + '  3  sub/b.txt\n';
+const treeHash = sha(Buffer.from(treeText()));
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + Row('inputs:pack', treeHash, { tree: true }) + Row('game:avp_rifs/One.RIF', sha(levelBytes)));
+r = Run('files');
+Check(r.code === 0 && r.text.includes('3 of 3 rows are as the list says'), '(4) the right file, the right folder (its tree hash) and the right game file pass "files"');
+
+const changed = Buffer.from(levelBytes);
+changed[7] ^= 0x01;   // ONE bit of one byte
+fs.writeFileSync(inputs + '/maps/one.rif', changed);
+r = Run('files');
+Check(r.code === 1 && r.text.includes('REFUSED inputs:maps/one.rif') && r.text.includes('the list says ' + sha(levelBytes)) && r.text.includes('its sha256 is ' + sha(changed)), '(4) a copy with ONE BYTE CHANGED is REFUSED, in words, with both hashes');
+Check(fs.readFileSync(inputs + '/maps/one.rif').equals(changed), '(4) the refused file is left as it was (nothing was changed or deleted)');
+fs.writeFileSync(inputs + '/maps/one.rif', levelBytes);
+
+fs.writeFileSync(inputs + '/pack/sub/b.txt', 'bbc');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('REFUSED inputs:pack') && r.text.includes('tree-sha256'), '(4) a folder with one file changed inside it is REFUSED');
+fs.writeFileSync(inputs + '/pack/sub/b.txt', 'bbb');
+
+fs.writeFileSync(inputs + '/pack/extra.txt', 'x');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('REFUSED inputs:pack'), '(4) a folder with one file more is REFUSED');
+fs.unlinkSync(inputs + '/pack/extra.txt');
+
+fs.unlinkSync(inputs + '/maps/one.rif');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('MISSING inputs:maps/one.rif') && r.text.includes('It comes from: made by this test'), '(4) a missing file is reported, in words, with what it is and where it comes from');
+
+// ---- (5) A LINK is never followed (when this machine lets the test make one)
+let linked = false;
+
+try {
+	fs.mkdirSync(temp + '/elsewhere');
+	fs.writeFileSync(temp + '/elsewhere/one.rif', levelBytes);
+	fs.symlinkSync(temp + '/elsewhere', inputs + '/maps-link', 'junction');
+	linked = true;
+} catch (e) {
+	console.log('  (the machine does not let this test make a link: the link rows are not run)');
+}
+
+if (linked) {
+	fs.writeFileSync(listFile, Row('inputs:maps-link/one.rif', sha(levelBytes)));
+	r = Run('files');
+	Check(r.code === 1 && r.text.includes('is a link'), '(5) a file reached through a link is REFUSED, never read');
+	fs.rmdirSync(inputs + '/maps-link');
+}
+
+// ---- (6) RESTORE: a lost file is put back from a source whose hash is the row's, never from another, never over a file that is there
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes), { lines: 'copy-from: game:avp_rifs/One.RIF\n' }));
+fs.writeFileSync(game + '/avp_rifs/One.RIF', otherBytes);   // the source is NOT the file the row is
+r = Run('restore');
+Check(r.code === 1 && r.text.includes('no source in copy-from') && !fs.existsSync(inputs + '/maps/one.rif'), '(6) a source whose hash is not the row\'s is never used');
+fs.writeFileSync(game + '/avp_rifs/One.RIF', levelBytes);
+r = Run('restore');
+Check(r.code === 0 && fs.existsSync(inputs + '/maps/one.rif') && fs.readFileSync(inputs + '/maps/one.rif').equals(levelBytes), '(6) a source with the row\'s hash puts the file back');
+r = Run('files');
+Check(r.code === 0, '(6) and "files" passes on it');
+fs.writeFileSync(inputs + '/maps/one.rif', changed);
+r = Run('restore');
+Check(r.code === 1 && fs.readFileSync(inputs + '/maps/one.rif').equals(changed), '(6) restore never writes over a file that is there, even a wrong one: it says so');
+
+// a folder row restored from a folder with the same tree hash
+fs.writeFileSync(inputs + '/maps/one.rif', levelBytes);
+fs.mkdirSync(game + '/pack/sub', { recursive: true });
+fs.writeFileSync(game + '/pack/a.txt', 'aaa');
+fs.writeFileSync(game + '/pack/sub/b.txt', 'bbb');
+fs.writeFileSync(listFile, Row('inputs:pack2', treeHash, { tree: true, lines: 'copy-from: game:pack\n' }));
+r = Run('restore');
+Check(r.code === 0 && fs.readFileSync(inputs + '/pack2/sub/b.txt', 'utf8') === 'bbb', '(6) a folder row is put back from a folder with the same tree hash');
+
+// ---- (7) hash: what a row takes
+r = Run('hash', []);
+const direct = childProcess.spawnSync(process.execPath, [tool, 'hash', inputs + '/maps/one.rif'], { encoding: 'utf8' });
+Check(direct.status === 0 && direct.stdout.trim() === 'sha256: ' + sha(levelBytes), '(7) "hash <file>" prints the hash a row takes');
+const directTree = childProcess.spawnSync(process.execPath, [tool, 'hash', inputs + '/pack2'], { encoding: 'utf8' });
+Check(directTree.status === 0 && directTree.stdout.trim() === 'tree-sha256: ' + treeHash, '(7) "hash <folder>" prints the tree hash');
+
+// ---- (8) the tool opens no scenario's path and starts no program, downloads nothing: its source says so
+const source = fs.readFileSync(tool, 'utf8');
+Check(!/require\(['"](child_process|http|https|net|dns)['"]\)/.test(source) && !/\bfetch\(/.test(source) && !/\beval\(|new Function\(/.test(source), '(8) the checker requires no network, no child process, no eval');
+
+fs.rmSync(temp, { recursive: true, force: true });
+console.log(failed + ' failed');
+process.exitCode = failed === 0 ? 0 : 1;

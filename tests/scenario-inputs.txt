@@ -1,0 +1,1202 @@
+# scenario-inputs.txt: THE OUTSIDE INPUTS OF THE SCENARIOS (issue #203). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+#
+# Many scenario files open levels and read folders that are kept OUTSIDE this repository: in one folder of their own ("inputs") and in the game's folder ("game"). This is the list of them: one row
+# for each, saying what it is, its SHA-256 and where it comes from or how it is made again. The game's own data stays out of the repository: for a stock level a row names the stock file and its
+# hash, never its bytes. tools/check-scenario-inputs.js reads this list:
+#   rows     every full path a scenario names has a row here (the scenarios are read as hostile text; no game data is needed)      node tools/check-scenario-inputs.js rows ...
+#   files    every row's file or folder is there and its hash is the one written here; a different file is REFUSED, in words      node tools/check-scenario-inputs.js files ...
+#   restore  a missing one is put back from a source named in its row, only a source whose hash is the row's                       node tools/check-scenario-inputs.js restore ...
+# The roots are given at run time (--inputs-root <the folder the outside inputs are kept in> --game-root <the game's folder>): this list holds no private path. A row is named inputs:<path under
+# the inputs folder> or game:<path under the game's folder>.
+#
+# A ROW (a block, with an empty line between blocks):
+#   input:       the name (inputs:... or game:...)
+#   what:        what it is
+#   kind:        release-file (a file of the game or of the release folder), saved-by-editor, copy, made (made by a tool a scenario runs), remade (made again after it was lost: "remade:" says how),
+#                install (a file or folder of the game's own install), kept (kept for the scenarios, origin not recorded: the row says so)
+#   sha256:      a file's SHA-256; or tree-sha256: a folder's. A tree hash is the SHA-256 of one text: a line "<sha256 of a file>  <its size>  <its path under the folder, with />" for every file,
+#                sorted by that path, each ending in LF. (node tools/check-scenario-inputs.js hash <file or folder> prints it.)
+#   from:        where it comes from, or how it is made
+#   copy-from:   (zero or more) another row's name that holds the same bytes; restore uses the first one whose hash is this row's
+#   remade:      for kind remade: how it was made again
+#   used-by:     the scenario files that name it (for the reader; the check reads the scenarios themselves)
+# WHEN A ROW'S HASH IS "NOT THE ONE THE SCENARIO WAS WRITTEN FOR": the hashes here are of the files as they were on 2026-12-21, when every scenario of this tree passed on them (every row marked
+# "kept" says where the origin is not recorded). A scenario that needs different bytes names a different file; it does not change a row.
+# A NEW SCENARIO THAT NAMES A NEW OUTSIDE FILE FAILS "rows" until its row is here.
+
+input: game:FMVs
+what: the game's FMVs folder (77 files, the game's own videos)
+kind: install
+tree-sha256: dfb5812f7b7a37d0d63b04900ee9a98e273374cba73ea36b4a1e15580c189d13
+from: the game folder (a make-level step copies the videos it needs from here); not in the repository
+copy-from: inputs:AvP-play-release/FMVs
+used-by: acceptance-strategy-message-fmv, acceptance-strategy-message-fmv-list-over, acceptance-strategy-message-fmv-play and 8 more
+
+input: game:Tools
+what: inteng's Tools folder of the game folder: the editor's settings point IntengTools at it (#ini IntengTools=)
+kind: install
+tree-sha256: d25ef14d7bf3b9046315bbcac246795761b33f2457a5a12150475719ad472fe6
+from: the game folder's Tools (46 files); not in the repository
+used-by: acceptance-acoustic-mode, acceptance-all-stock-maps-disclaimer, acceptance-autolink-autosave and 54 more
+
+input: inputs:autoplot-genshd1/Genshd1.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 2785b0091cbe7b06a08f1c4ac1b3973958f357176bd8ead64f06ed58167fe817
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-shapemode-colony, acceptance-shapemode-gizmo
+
+input: inputs:AvP-play-alienways/avp_rifs/Area52.RIF
+what: the game's own level file Area52.RIF, unchanged
+kind: release-file
+sha256: 160fe765bcb32d0b296de8650b96f13b61f11126a8a359ac4b82df9046bcbfcc
+from: the game data folder AvP-play-alienways, from which the release folder was made on 2026-11-08; its hash is the one the release's FILES-SHA256.txt gives for avp_rifs/Area52.RIF
+copy-from: inputs:AvP-play-release/avp_rifs/Area52.RIF
+copy-from: game:avp_rifs/Area52.RIF
+used-by: acceptance-shapemode-play-track-never, acceptance-shapemode-play-track-room
+
+input: inputs:AvP-play-alienways/avp_rifs/Hangar.RIF
+what: the game's own level file Hangar.RIF, unchanged
+kind: release-file
+sha256: 1e217e5708d3e9658db974e2344ec5d65c58dd765081e28fa483078b9d170284
+from: the game data folder AvP-play-alienways, from which the release folder was made on 2026-11-08; its hash is the one the release's FILES-SHA256.txt gives for avp_rifs/Hangar.RIF
+copy-from: inputs:AvP-play-release/avp_rifs/Hangar.RIF
+copy-from: game:avp_rifs/Hangar.RIF
+copy-from: inputs:vasquez-try-run/data/avp_rifs/Hangar.RIF
+used-by: acceptance-leak-shapemode-apply, acceptance-leak-shapemode-enter-leave, acceptance-leak-shapemode-play and 3 more
+
+input: inputs:AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+what: the game's own level file Sulaco_a.RIF, unchanged
+kind: release-file
+sha256: 7457a9837839001ebb7ac57ec45a86a703b810150fe3b12329647e955fcab778
+from: the game data folder AvP-play-alienways, from which the release folder was made on 2026-11-08; its hash is the one the release's FILES-SHA256.txt gives for avp_rifs/Sulaco_a.RIF
+copy-from: inputs:AvP-play-release/avp_rifs/Sulaco_a.RIF
+copy-from: game:avp_rifs/Sulaco_a.RIF
+used-by: acceptance-leak-shapemode-play-missile, acceptance-shapemode-apply, acceptance-shapemode-delete and 19 more
+
+input: inputs:AvP-play-release/avp_huds/hnpcalien.rif
+what: a level file of the release folder: avp_huds/hnpcalien.rif (the game's own or the MelPyth set's)
+kind: copy
+sha256: 60e9e0f9a898aeaee217a5462846c732a040a002444445add516f6b1645ac4f8
+from: a copy of the release folder's avp_huds/hnpcalien.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/hnpcalien.rif
+copy-from: game:avp_huds/hnpcalien.rif
+copy-from: inputs:vasquez-try-run/data/avp_rifs/hnpcalien.rif
+used-by: hierarchy-main-job, hierarchy-save-edits
+
+input: inputs:AvP-play-release/avp_rifs
+what: the release folder's avp_rifs: the stock levels and the community maps of the release (a verify step names the whole folder)
+kind: release-file
+tree-sha256: 94553da707dbdd3d9a677f2892679def3825a77f041fa224bf709e14a01299cb
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash)
+used-by: acceptance-all-stock-maps-all, acceptance-all-stock-maps-autoplot-off, acceptance-all-stock-maps-old-loader-log and 4 more
+
+input: inputs:AvP-play-release/avp_rifs/Als-dm.RIF
+what: the game's own level file Als-dm.RIF, unchanged
+kind: release-file
+sha256: 93d78444fa1fa904847fe37ddd467f9451072ba6f1011517851fe795e8fe0640
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Als-dm.RIF where the game folder holds that
+copy-from: game:avp_rifs/Als-dm.RIF
+used-by: acceptance-gizmo-ring-multiplayer-start
+
+input: inputs:AvP-play-release/avp_rifs/Area52.RIF
+what: the game's own level file Area52.RIF, unchanged
+kind: release-file
+sha256: 160fe765bcb32d0b296de8650b96f13b61f11126a8a359ac4b82df9046bcbfcc
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Area52.RIF where the game folder holds that
+copy-from: game:avp_rifs/Area52.RIF
+copy-from: inputs:AvP-play-alienways/avp_rifs/Area52.RIF
+used-by: acceptance-hub-write-c-file, acceptance-op-every-object-area52, acceptance-strategy-level-settings-keep and 10 more
+
+input: inputs:AvP-play-release/avp_rifs/Base.RIF
+what: the game's own level file Base.RIF, unchanged
+kind: release-file
+sha256: 772247586af67f32e2e709064a2aae5a698af1c7f1cc269f4ce09d0631620913
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Base.RIF where the game folder holds that
+copy-from: game:avp_rifs/Base.RIF
+used-by: acceptance-sound-import-new-folder, acceptance-strategy-level-settings-make
+
+input: inputs:AvP-play-release/avp_rifs/Battle.RIF
+what: the game's own level file Battle.RIF, unchanged
+kind: release-file
+sha256: 9feca2421cff447a3317e005583a4a381dd4b9a3c7268173355574c08f19724d
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Battle.RIF where the game folder holds that
+copy-from: game:avp_rifs/Battle.RIF
+used-by: acceptance-op-every-object-battle, acceptance-sky-map-moon-drag-fine
+
+input: inputs:AvP-play-release/avp_rifs/Breakout.RIF
+what: the game's own level file Breakout.RIF, unchanged
+kind: release-file
+sha256: 74c9522d0e47919e52f862db41f6c72bdc5c8e45a4c775f83dc9047cb6643f6b
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Breakout.RIF where the game folder holds that
+copy-from: game:avp_rifs/Breakout.RIF
+used-by: acceptance-strategy-epages-made, acceptance-strategy-find-errors-mission, acceptance-strategy-mission-alterations and 1 more
+
+input: inputs:AvP-play-release/avp_rifs/Caverns.RIF
+what: the game's own level file Caverns.RIF, unchanged
+kind: release-file
+sha256: 627cac0592b6b9bb92196df0ba25b988ac64f7862e92b68dcfa86deabc2bc86b
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Caverns.RIF where the game folder holds that
+copy-from: game:avp_rifs/Caverns.RIF
+used-by: acceptance-adjacent-find-not-done-again, acceptance-adjacent-recalc-touch, acceptance-adjacent-writeback-touch and 5 more
+
+input: inputs:AvP-play-release/avp_rifs/Caverns_A.RIF
+what: the game's own level file Caverns_A.RIF, unchanged
+kind: release-file
+sha256: 6ae033df19f5d9298222396e1bc1a0448daada879a559003497c1afe0f04c174
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Caverns_A.RIF where the game folder holds that
+copy-from: game:avp_rifs/Caverns_A.RIF
+used-by: acceptance-module-linking-clean
+
+input: inputs:AvP-play-release/avp_rifs/colony_c.rif
+what: the game's own level file colony_c.rif, unchanged
+kind: release-file
+sha256: f1919cadbf7217bd54c58ca9634cca6220e313c67a1cdc3b91018a80096b313b
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/colony_c.rif where the game folder holds that
+copy-from: game:avp_rifs/colony_c.rif
+used-by: acceptance-autoplot-colony, acceptance-autoplot-grid-colony
+
+input: inputs:AvP-play-release/avp_rifs/Derelict.RIF
+what: the game's own level file Derelict.RIF, unchanged
+kind: release-file
+sha256: c4866febe73d3f54f1b8ff135220dcf20340a8fab7d302473b2ef279fab72b00
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Derelict.RIF where the game folder holds that
+copy-from: game:avp_rifs/Derelict.RIF
+used-by: acceptance-autoplot-grid-derelict, acceptance-op-every-object-derelict, acceptance-op-every-object-derelict-pictures and 12 more
+
+input: inputs:AvP-play-release/avp_rifs/E3demoSP.rif
+what: the game's own level file E3demoSP.rif, unchanged
+kind: release-file
+sha256: 34ec8cc12ec3091aef03d3daeaf3ec10b0ed02b7a14887bcec3a4abd278ea4df
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/E3demoSP.rif where the game folder holds that
+copy-from: game:avp_rifs/E3demoSP.rif
+used-by: acceptance-op-lighting, acceptance-op-lighting-look
+
+input: inputs:AvP-play-release/avp_rifs/Fall.RIF
+what: the game's own level file Fall.RIF, unchanged
+kind: release-file
+sha256: f9221c185898b14cf56cd60a297426fa4530005d9240f9fb28fa0ca93b9c76c6
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Fall.RIF where the game folder holds that
+copy-from: game:avp_rifs/Fall.RIF
+used-by: acceptance-adjacent-recalc-failed, acceptance-op-every-object-fall, acceptance-save-autosave-then-edit and 5 more
+
+input: inputs:AvP-play-release/avp_rifs/Furyall.RIF
+what: the game's own level file Furyall.RIF, unchanged
+kind: release-file
+sha256: 952077850fc3bafd223bc7039252a6fa95281cd57a1d05204cdc65071401155b
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Furyall.RIF where the game folder holds that
+copy-from: game:avp_rifs/Furyall.RIF
+used-by: acceptance-op-every-object-furyall, acceptance-op-exit-save
+
+input: inputs:AvP-play-release/avp_rifs/furyall_a.rif
+what: the game's own level file furyall_a.rif, unchanged
+kind: release-file
+sha256: 5b571fa949342c36ea5bbad55a38afcd7128250398dc5f1061e87e87161a1c10
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/furyall_a.rif where the game folder holds that
+copy-from: game:avp_rifs/furyall_a.rif
+used-by: level-same-morph-furyall_a
+
+input: inputs:AvP-play-release/avp_rifs/Genshd1.RIF
+what: the game's own level file Genshd1.RIF, unchanged
+kind: release-file
+sha256: 19f00eae1125a541f1e52b8246656775bfb525f3f0ba5c63d70fbf277a7ed9a2
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Genshd1.RIF where the game folder holds that
+copy-from: game:avp_rifs/Genshd1.RIF
+used-by: acceptance-autolink-autosave, acceptance-autolink-module-count, acceptance-autoplot-environment-pictures and 81 more
+
+input: inputs:AvP-play-release/avp_rifs/Hangar.RIF
+what: the game's own level file Hangar.RIF, unchanged
+kind: release-file
+sha256: 1e217e5708d3e9658db974e2344ec5d65c58dd765081e28fa483078b9d170284
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Hangar.RIF where the game folder holds that
+copy-from: game:avp_rifs/Hangar.RIF
+copy-from: inputs:AvP-play-alienways/avp_rifs/Hangar.RIF
+copy-from: inputs:vasquez-try-run/data/avp_rifs/Hangar.RIF
+used-by: acceptance-adjacent-recalc-group, acceptance-autoplot-all, acceptance-autoplot-hidden and 26 more
+
+input: inputs:AvP-play-release/avp_rifs/Invasion.RIF
+what: the game's own level file Invasion.RIF, unchanged
+kind: release-file
+sha256: 8d0a4050a213e45d62503d87ec5566d7cbe7ab523eab5b1d7edcc1ea6ad27749
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Invasion.RIF where the game folder holds that
+copy-from: game:avp_rifs/Invasion.RIF
+copy-from: inputs:dietrich-harness-out/openwith/Derelict.rif
+copy-from: inputs:hicks-try-run/data/avp_rifs/Invasion.RIF
+used-by: acceptance-acoustic-mode, acceptance-adjacent-add, acceptance-adjacent-delete and 279 more
+
+input: inputs:AvP-play-release/avp_rifs/Invasion_A.RIF
+what: the game's own level file Invasion_A.RIF, unchanged
+kind: release-file
+sha256: ee6081d312ac473981b7e25ee67acea21b6dc8da4fefe38c4ed383bb85e6a3a4
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Invasion_A.RIF where the game folder holds that
+copy-from: game:avp_rifs/Invasion_A.RIF
+used-by: acceptance-gizmo-ring-marine
+
+input: inputs:AvP-play-release/avp_rifs/kens-co-op.RIF
+what: the game's own level file kens-co-op.RIF, unchanged
+kind: release-file
+sha256: f238f3ec76dd9080a6058d6b7c99a5a30b55715bde71cc01e35e08148ecb2d87
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/kens-co-op.RIF where the game folder holds that
+copy-from: game:avp_rifs/kens-co-op.RIF
+used-by: acceptance-gizmo-place-start, acceptance-kens-bunker-switch, acceptance-track-add-section-gizmo and 7 more
+
+input: inputs:AvP-play-release/avp_rifs/odobenus.rif
+what: the game's own level file odobenus.rif, unchanged
+kind: release-file
+sha256: d0f6d00a64adfa03371d6b3a3c8b882fff603604262693ffbaedb941429649b0
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/odobenus.rif where the game folder holds that
+copy-from: game:avp_rifs/odobenus.rif
+used-by: acceptance-op-every-object-odobenus, level-same-morph-odobenus
+
+input: inputs:AvP-play-release/avp_rifs/Stat101.RIF
+what: the game's own level file Stat101.RIF, unchanged
+kind: release-file
+sha256: fcfaa2dc440f68aac83d29e61de871841cef770bee717308feb1ee89d020be21
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Stat101.RIF where the game folder holds that
+copy-from: game:avp_rifs/Stat101.RIF
+used-by: acceptance-object-badguy-model-at-once, acceptance-op-chain-enemy, acceptance-op-chain-generator and 15 more
+
+input: inputs:AvP-play-release/avp_rifs/Stat101_M.rif
+what: the game's own level file Stat101_M.rif, unchanged
+kind: release-file
+sha256: ae1e0db42b7860b77e52a803e4d0067ca68f029020faed5c460f86563e174b91
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Stat101_M.rif where the game folder holds that
+copy-from: game:avp_rifs/Stat101_M.rif
+used-by: acceptance-strategy-find-errors-keeps-stat101m, level-same-morph-Stat101_M
+
+input: inputs:AvP-play-release/avp_rifs/Statue.RIF
+what: the game's own level file Statue.RIF, unchanged
+kind: release-file
+sha256: e1e3c17da36e53ce70ab8f829b64cbadd852a21c762428c16a874a0b34fddc32
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Statue.RIF where the game folder holds that
+copy-from: game:avp_rifs/Statue.RIF
+used-by: acceptance-all-stock-maps-all, acceptance-all-stock-maps-autoplot-off, acceptance-all-stock-maps-old-loader-log and 27 more
+
+input: inputs:AvP-play-release/avp_rifs/Sulaco.RIF
+what: the game's own level file Sulaco.RIF, unchanged
+kind: release-file
+sha256: 07c2c8a9c0bdd75425f05303d7e9c4c03cf5a30d4466b27364dc2dddb6f17698
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Sulaco.RIF where the game folder holds that
+copy-from: game:avp_rifs/Sulaco.RIF
+used-by: acceptance-gizmo-sentry-gun-turn, acceptance-op-every-object-sulaco, acceptance-sky-behind-views and 1 more
+
+input: inputs:AvP-play-release/avp_rifs/Sulaco_a.RIF
+what: the game's own level file Sulaco_a.RIF, unchanged
+kind: release-file
+sha256: 7457a9837839001ebb7ac57ec45a86a703b810150fe3b12329647e955fcab778
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Sulaco_a.RIF where the game folder holds that
+copy-from: game:avp_rifs/Sulaco_a.RIF
+copy-from: inputs:AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+used-by: level-same-morph-Sulaco_a
+
+input: inputs:AvP-play-release/avp_rifs/Sulaco_p.RIF
+what: the game's own level file Sulaco_p.RIF, unchanged
+kind: release-file
+sha256: 25aee45191b97b27999396874a77ec5df9532658f672c233ee8052ae930816e9
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Sulaco_p.RIF where the game folder holds that
+copy-from: game:avp_rifs/Sulaco_p.RIF
+used-by: level-same-morph-Sulaco_p
+
+input: inputs:AvP-play-release/avp_rifs/Temple.RIF
+what: the game's own level file Temple.RIF, unchanged
+kind: release-file
+sha256: 26d83405dc1c0c23763455689180b43156ac185fd8513bba09be5c751e5b92e1
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Temple.RIF where the game folder holds that
+copy-from: game:avp_rifs/Temple.RIF
+used-by: acceptance-strategy-level-settings, acceptance-strategy-multi-switch
+
+input: inputs:AvP-play-release/avp_rifs/Vaults.RIF
+what: the game's own level file Vaults.RIF, unchanged
+kind: release-file
+sha256: 7f89336d7b1ddd4b9e57fafad8b300e271db4e2e8a9ad84f0f4b214d4fc3711b
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Vaults.RIF where the game folder holds that
+copy-from: game:avp_rifs/Vaults.RIF
+used-by: acceptance-gizmo-virtual-object, acceptance-object-particle-sound, acceptance-op-every-object-vaults and 4 more
+
+input: inputs:AvP-play-release/avp_rifs/Vaults_M.RIF
+what: the game's own level file Vaults_M.RIF, unchanged
+kind: release-file
+sha256: 153353cf1c2ba2ea48b7386e29b8cafc5529c2ffabd116439698c607ec8f7c81
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash); the same bytes as the game's own avp_rifs/Vaults_M.RIF where the game folder holds that
+copy-from: game:avp_rifs/Vaults_M.RIF
+used-by: level-same-morph-Vaults_M
+
+input: inputs:AvP-play-release/FMVs
+what: the release folder's FMVs (the same 77 videos as the game folder's)
+kind: release-file
+tree-sha256: dfb5812f7b7a37d0d63b04900ee9a98e273374cba73ea36b4a1e15580c189d13
+from: the release folder AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it; its FILES-SHA256.txt lists this file with this hash)
+copy-from: game:FMVs
+used-by: acceptance-export-map-films
+
+input: inputs:bishop-colony/openwith/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+copy-from: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
+copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
+used-by: acceptance-open-inteng-saved
+
+input: inputs:demo-mech/Genshd1.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 5ece2a8e8d36eb76d66e4e78be181a5700e99a27b7fc8c77515a84e32186c4c3
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-mech-tracks, acceptance-mech-view-t0
+
+input: inputs:demo-mech/pose-0.5.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 01861fbfaeddda9b9da76beaf6d2fd1a6c2be440b061a537715466b6b1a31f06
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-mech-view-t05
+
+input: inputs:demo-mech/pose-1.0.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 7e59905c5366409df148384f76b8daf6d4794d627c87f1ff5cdfd22de0016d08
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-mech-view-t10
+
+input: inputs:demo-mech/pose-1.5.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 25a0118b9c57ddc1e50008c767a1d2de62be1d08d69e2cc6e3013d2fecbfebfa
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-mech-view-t15
+
+input: inputs:demo-track-pool/Genshd1.RIF
+what: the Colony level with 20 tracks of 3000 sections (540000 bytes each), 19 of its 34 free blocks, for the track pool scenario
+kind: remade
+sha256: 46b0e10695af1919ed96a5f0d6e2b97d40433adfe1b94083acc7de20e4cf40a2
+from: the stock Colony (avp_rifs/Genshd1.RIF, sha256 19f00eae…) with the track-import tool's import command at --pool-free-mib 34.63 and 20 tracks of 3000 sections
+remade: REMADE on 2026-12-21: the first file (its hash began 001b8dcc) was lost in a clean-up; this one was made again from the stock Colony with the same tool and numbers, and gives the same words ("20 tracks of 3000 sections ... 19 of its 34 free blocks") on two runs; the scenario's own checks pass on it
+used-by: acceptance-track-pool-colony
+
+input: inputs:dietrich-capcuts-level/Stranded.rif
+what: a copy of the mapper's Stranded level, from the backup taken before the mapper's Apply
+kind: copy
+sha256: 25d551b5d3139a344217806106bb19891a23bc7be35e4f78dc52fd3f502aef09
+from: the mapper's Stranded.rif.bak of 2026-12-18 (the same bytes as other copies kept for other scenarios); NOT proven to be the very bytes the scenario was first written on: its own checks (bunky0 polygons=394, sliced=12) hold on it
+used-by: acceptance-shapemode-open-caps
+
+input: inputs:dietrich-chain/Genshd1-v2d.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:vasquez-wpall-level/Genshd1.RIF
+used-by: acceptance-autoplot-chain-a, acceptance-autoplot-series-office
+
+input: inputs:dietrich-harness-out/openwith/Derelict.rif
+what: a level file of the release folder: avp_rifs/Invasion.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: 8d0a4050a213e45d62503d87ec5566d7cbe7ab523eab5b1d7edcc1ea6ad27749
+from: a copy of the release folder's avp_rifs/Invasion.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_rifs/Invasion.RIF
+copy-from: game:avp_rifs/Invasion.RIF
+copy-from: inputs:hicks-try-run/data/avp_rifs/Invasion.RIF
+used-by: acceptance-startup-openwith
+
+input: inputs:dietrich-oi73/xtranded/XTRANDED-opened-1614.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: fcef8dd17e47560f7a6e9419974bd38b8241102919b122e7c6de3a93fb3864b5
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: texture-map-anim-destroy-deselects
+
+input: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:bishop-colony/openwith/Genshd1.rif
+copy-from: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
+copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
+used-by: acceptance-film-preview-reopen, acceptance-fmv-screen-still, acceptance-strategy-message-fmv and 11 more
+
+input: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:bishop-colony/openwith/Genshd1.rif
+copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
+used-by: acceptance-alien-auto-waypoint, acceptance-alien-auto-waypoint-overwrite-hidden, acceptance-alien-auto-waypoint-sizes-hidden and 13 more
+
+input: inputs:dietrich-pace-map/his-OpenedByEditor-Sulaco.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: a4d66e4dc46cc9d425334e9db65db49a60141f6d3287185e8b5b02b2ef3befd6
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: proof-verify-his-packed-save
+
+input: inputs:dietrich-pace-map/his-Sulaco-RIF-328a9b6b.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 9b80a8ec409f82bb015bf51b8d5ce602b968ba24a6f48861197ca3dcd939cd26
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: proof-verify-his-packed-save
+
+input: inputs:dietrich-pace-map/Sulaco.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 04ab75f08f65c9d54211fcd4a01e9b35746d27be6c660d6d09eaa4af700d7abd
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif
+used-by: acceptance-sky-map-wind-follows-remove, acceptance-sky-map-wind-only-exit, proof-sky-pace-light-sourcing-control and 3 more
+
+input: inputs:dietrich-page23/avp_rifs/Custom/xColony_a.RIF
+what: the mapper's xColony_a level (one of his 207 maps)
+kind: copy
+sha256: 2b56e47273f3b5ac51b7b8e4f22db3570fd80c6b0826dcc8babcd8143fc6f80f
+from: a byte-identical copy of the mapper's map; the hash is the same as in his own game folder today
+used-by: acceptance-rain-imported-shape
+
+input: inputs:dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: da5959d2838eea774bb0aab95a2663a20131fe98ed67dddf50bb8cb92631cf1a
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+used-by: proof-sky-inset-planet2, proof-sky-nearest-planet2
+
+input: inputs:dietrich-proofs/mlf/Invasion-mlf.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: a178c236652b1b37df504e58f1b179e93e85fbde2136eeef30a6fb82cfc04e3d
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-autolink-file
+
+input: inputs:dietrich-proofs/planets-512/graphics/AvPx
+what: a folder of pictures and files kept for scenarios (43 files, 7.4 MB)
+kind: kept
+tree-sha256: 32a6aafa8bbef25fa6d788c0aeec20a2cdef917f3126d538565aebd67369988b
+from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+used-by: proof-sky-pictures-a-tools-copy, proof-sky-pictures-b-both-copies, proof-sky-pictures-c-game-copy
+
+input: inputs:dietrich-proofs/planets-512/graphics/AvPx/sky/clouds.rim
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 80228e736693c8f15b03f0602d89a0e41cfd652dac4210e2b72d83db96a894e1
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-sky-pulsar-no-mirror, proof-sky-inset-clouds, proof-sky-night-stars
+
+input: inputs:dietrich-proofs/ship-maps/SulacoSky15deg-ef18d5da.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: ef18d5da167c38f2d2dc036a51b8710b065af244a582f59b9cc1f7e09acac9ce
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-ship-aim, proof-sky-ship-day, proof-sky-ship-night
+
+input: inputs:dietrich-proofs/tb3/ShotgunBot.RIF
+what: the mapper's ShotgunBot: a Marine with Shotgun hierarchy (MarineStand_Standard among its sequences)
+kind: copy
+sha256: 9db7e70a6951c6f90a0255ddbf3eeec81bc05f993af801210863900e58824937
+from: the mapper's own ShotgunBot.RIF from his MelPyth HUD set; one of the two copies was changed in a proof (the hashes differ), this row is the bytes the scenarios named it with
+used-by: acceptance-hierarchy-bone-offsets, acceptance-hierarchy-vertex-pick
+
+input: inputs:dietrich-water-proof/Stranded.rif
+what: a private copy of the mapper's Custom\Stranded.rif for the water scenarios
+kind: copy
+sha256: 52e925b8769fdb1dd553cbbf042d6075b8666c755ec3afa6854f7c86eba9d257
+from: the mapper's own Stranded.rif; the hash is the one the water-look scenario records for it (52e925b8)
+copy-from: inputs:drake-rain-level/Stranded.rif
+used-by: acceptance-water-edit-grid, acceptance-water-look, acceptance-waterfall-snap
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
+used-by: acceptance-ownerpath-acoustic
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
+used-by: acceptance-ownerpath-adjacent
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
+used-by: acceptance-ownerpath-autolink
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
+used-by: acceptance-ownerpath-hub-save
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-gizmo-drag-live, acceptance-gizmo-place-flip, acceptance-gizmo-place-live and 13 more
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-light-sourcing/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-ownerpath-light-sourcing
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-module-linking/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-ownerpath-module-linking
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-object-placement/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-ownerpath-object-placement
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
+used-by: acceptance-ownerpath-path
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-shape-chooser/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-ownerpath-shape-chooser
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-track-editing/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-gizmo-track-end, acceptance-ownerpath-track-editing
+
+input: inputs:drake-ownerpath/his/acceptance-ownerpath-waypoint/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
+copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
+used-by: acceptance-ownerpath-waypoint
+
+input: inputs:drake-pickfix-owner-files/bcrates_fbcrates.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 2368db8aeea25fb2bf1f819ba90be641e26b033b09a4e53c2bbe1279202abd6a
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-picker-owner-sequence
+
+input: inputs:drake-pickfix-owner-files/crate01_tembarrl.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 966624ee03996da846359ddbb8823370c59e64e243fe9d6f035442d7d70b001d
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-picker-owner-sequence
+
+input: inputs:drake-pickfix-owner-files/crates_fcrates.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: a359889910d876dd5f705fecc8b5594b993253ef5abe5543f6e258d7607de003
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-picker-owner-sequence
+
+input: inputs:drake-pickfix-owner-files/edlock_edlock.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 1811a8f9242a32d654085149d7a1bd4b66a8f103157729638625a3d7500c0e24
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-picker-owner-sequence
+
+input: inputs:drake-rain-level/Stranded.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 52e925b8769fdb1dd553cbbf042d6075b8666c755ec3afa6854f7c86eba9d257
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:dietrich-water-proof/Stranded.rif
+used-by: acceptance-rain-flag, acceptance-rain-sky, acceptance-rain-sky-bar and 1 more
+
+input: inputs:drake-rain-level2/StrandedRain.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: becd1d4b32ea915caa08b557fc55220d3ab2f66c92b232abf194d070d7b80b78
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-rain-heavy, acceptance-rain-look, acceptance-rain-preview and 1 more
+
+input: inputs:drake-shield-data/Als-dm-8fd1ca20.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 8fd1ca20359a581cc673c3cacd15bada3f58d52987118300effd1890cbea3442
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif
+used-by: probe-sky-shield-dome-start, proof-sky-shield-dome
+
+input: inputs:editor-scene-maps/adjacent-empty/Azure.RIF
+what: the community level Azure.RIF, as it was when the scenario was written (it has 14 ADJMDLEP chunks, 2 of them empty)
+kind: kept
+sha256: 02534473ec70b75acb12f642853c71e1c65817c98e257989fab5176d7dc728ca
+from: a community map the scenario names by the first 16 digits of this hash (02534473ec70b75a); where the file came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-adjacent-empty-list-is-none
+
+input: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:bishop-colony/openwith/Genshd1.rif
+copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
+copy-from: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
+used-by: acceptance-click-mode-wait-no-gizmo
+
+input: inputs:editor-scene-maps/panel-boxes/hnpcmarine.rif
+what: a level file of the release folder: avp_huds/hnpcmarine.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: ccef5877df8f73423598bb79329b0c03b3fcbc23f2a06a07bd99eeb408c6617c
+from: a copy of the release folder's avp_huds/hnpcmarine.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/hnpcmarine.RIF
+copy-from: game:avp_huds/hnpcmarine.RIF
+used-by: acceptance-panel-boxes-textured-level
+
+input: inputs:editor-scene-maps/panel-boxes/MelPyth_hnpcmarine.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 44b6c3dd176559b063b51775ef02a9afeddd2778e64f673841fd10769e3f5f78
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:vasquez-try-run/data/avp_rifs/MelPyth_hnpcmarine.RIF
+used-by: acceptance-panel-boxes-lines-level
+
+input: inputs:editor-scene-maps/plain-white/Shotgun.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 5122bb7c27cfd2a70989496b3eab6c577ab500e71310cecfe342224a0ae32a42
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: proof-hub-plain-white-shotgun
+
+input: inputs:editor-scene-maps/planet-pictures-512
+what: a folder of pictures and files kept for scenarios (42 files, 7.3 MB)
+kind: kept
+tree-sha256: 129fcc860d942561c560b99fe7c9329cc7be3c047f0351731cbe7134dc61d5d4
+from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+used-by: acceptance-sky-pulsar-no-mirror, proof-sky-halo-thin-thick, proof-sky-inset and 6 more
+
+input: inputs:editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: f57fa9bb0bc42674c4b62dd8915d00cd75ab1068a04b2b760dd5c92642b716be
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: proof-parent-none-tool-map
+
+input: inputs:editor-scene-maps/pred430/NoneEditorCaged-0f37711e.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 0f37711e99b2d0ebb3a7714e02178c2cc368bb66f84dc99580afeda1ec54e900
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-parent-none-rows, proof-parent-none-stable
+
+input: inputs:editor-scene-maps/pred430/PistolSpearEditorCaged-df66b69d.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: df66b69d8fc39e4eb76428b58433f74a86a5c618ab3dffbb3e7a7cda9a11140d
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-predator-pickup-pistol-spear-stable
+
+input: inputs:editor-scene-maps/rain-shared-number/BreakoutB.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 7d523411b838e4901980ddff408f0c3336eb61b21b56782ca3aebc7299d55deb
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:ground-proof-maps/breakoutb-community-7d523411.rif
+used-by: acceptance-rain-shared-number
+
+input: inputs:editor-scene-maps/set-parent/SetParentCaged-9c860fc7.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 9c860fc74fee34ccbcf23024ef8b75a5a292760c30cf9a7b9b179efe173c8b7b
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-set-parent-cage-open
+
+input: inputs:editor-scene-maps/set-parent/SetParentCaged-ecd8750a.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: ecd8750afc55515e256f7bc57fb49ab618e88c5a915b5558f441d17449fc27cf
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-set-parent-cage-close, proof-set-parent-cage-save
+
+input: inputs:editor-scene-maps/set-parent/SetParentEditorCaged-a61636a3.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: a61636a394b4aaebc271e4d7a807af120d58bcc35d23cb18c3f1de861d9682bf
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-set-parent-cage-stable
+
+input: inputs:editor-scene-maps/set-parent/SetParentSoundRefusals.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: c9c9c5ade02649de98915ab09640349d284374191e9da35bfac35432f0a72a5a
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: proof-set-parent-sound-refusals
+
+input: inputs:editor-scene-maps/set-parent/SetParentTrolley-Pboost3-follows-Bag11.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 51ee938fcf7a02741609bd2f962142b556b7486dd3dd920c24e7fbfa286883ff
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: proof-set-parent-cage-old-save
+
+input: inputs:editor-scene-maps/set-parent/SetParentTrolley.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: d3560c5ea2e5c62dec4bfcf0a57d5eefe8da61c8b7ccfa048e27d1cc9441e84e
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-avpx-off-parents, acceptance-click-wait-given-up, acceptance-set-parent-in-popup and 14 more
+
+input: inputs:editor-scene-maps/shapes-sulaco
+what: a folder of pictures and files kept for scenarios (2 files, 0.8 MB)
+kind: kept
+tree-sha256: a8cc32fdb1fa884cafc00b5937926aaf7b54bfd1e258fb49ad7dd342306b85ff
+from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+used-by: proof-sky-from-scratch, proof-sky-front-window, proof-sky-new-system-real-time and 1 more
+
+input: inputs:editor-scene-maps/star-system/Als-dm-2b978b06.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 2b978b0642df7bb537985e0f484759c07f718e6576b105f3c0ce134021416afc
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-aurora-calm-ovals, acceptance-sky-map-eclipse-no-ring, acceptance-sky-map-eclipse-no-spokes and 8 more
+
+input: inputs:editor-scene-maps/star-system/Als-dm-c170bea7.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: c170bea7506e08bb630e48df7580fe667893c12a3677c0ef3326681acac3ad76
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-inset-sky-indoors
+
+input: inputs:editor-scene-maps/star-system/Als-dm-hisbeams-25aea1c9.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 25aea1c90cf686dc25f88a08dc7d799bf83a55add16ba75634c278411ec35b0a
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-ship-horizon
+
+input: inputs:editor-scene-maps/star-system/Als-dm-hisbeams-unpacked-8fd1ca20.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 8fd1ca20359a581cc673c3cacd15bada3f58d52987118300effd1890cbea3442
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:drake-shield-data/Als-dm-8fd1ca20.rif
+used-by: proof-sky-clock-modes, proof-sky-ship-air, proof-sky-ship-horizon-star and 1 more
+
+input: inputs:editor-scene-maps/star-system/BinaryAirNone-2893a80f.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 2893a80f7e10b13bb90ecaab111eb972fa70956ad9d60481a3ed6c180f3c7158
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-map-air-none, proof-sky-map-pair-tilt-kept
+
+input: inputs:editor-scene-maps/star-system/BinaryAirNoneDay-bc06e42a.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: bc06e42a9d7c0fb9e2b8ab50e84ca0e95390ee6f23887fce7a860c46a42ecbf6
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-add-remove-selection, acceptance-sky-map-click-front-body, acceptance-sky-map-numbers-as-typed and 22 more
+
+input: inputs:editor-scene-maps/star-system/BinaryAirSodium-7b1b198f.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 7b1b198fc174581e725f572290ff7d2151d8440ae7440e8d2d43c951838f306b
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-wind-reopen, proof-sky-halo-thin-thick, proof-sky-inset and 6 more
+
+input: inputs:editor-scene-maps/star-system/BinaryColonyRoof-48d98632.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 48d986329f1180484e858bf78b3fe02a183e506921968c74471ab7b2de9cf79f
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:ground-proof-maps/BinaryColonyRoof-48d98632.rif
+used-by: proof-star-system
+
+input: inputs:editor-scene-maps/star-system/Fall-8dc343a6.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 8dc343a6f0c99ada7b713ce3649e25621979b9cc85a90dbcaaa20c6f61aa2959
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-axis-field
+
+input: inputs:editor-scene-maps/star-system/StarTestEclipseCrescent-504be5b1.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 504be5b1774534ab836aa20853acc7c31e06a9f6263663ead861cf16357aaad7
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-stars-ramp-crescent
+
+input: inputs:editor-scene-maps/star-system/StarTestEclipseHalfIn-a4805491.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: a4805491d3774f350d3c407b6ce99523941033dac41ff4041c5197762883b44a
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-stars-ramp-half
+
+input: inputs:editor-scene-maps/star-system/StarTestEclipseTenthIn-1902af56.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 1902af5653b89c6718c622d86cf6c5fb21a8392e11d992886969a99b8da3af44
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-stars-ramp-tenth
+
+input: inputs:editor-scene-maps/star-system/XTRANDED-Custom-da5959d2.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: da5959d2838eea774bb0aab95a2663a20131fe98ed67dddf50bb8cb92631cf1a
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
+used-by: acceptance-sky-map-place-drag-sun, acceptance-sky-map-star-grow-cancel, acceptance-sky-map-star-to-pulsar and 4 more
+
+input: inputs:editor-scene-maps/sulaco-glass/Sulaco-b137d895.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: b137d895530df0a6a42ff484bceee4893d4133c661543c05df90aa756342aceb
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-glass-over-sun
+
+input: inputs:editor-scene-maps/sulaco-home/SulacoHome-4794d78a.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 4794d78a2da383790bbf07e07ef0b5e9f82dcdb8c0c82cfb00cfc81c7578e49a
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-inset-night-ground, proof-sky-ship-lineup-sulaco
+
+input: inputs:editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 04ab75f08f65c9d54211fcd4a01e9b35746d27be6c660d6d09eaa4af700d7abd
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:dietrich-pace-map/Sulaco.rif
+used-by: proof-sky-map-kept-change
+
+input: inputs:frost-ownercopy/Sulaco-1350.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 0bd07868dd0eaed904577b22de783afb022f319afab9837a3dfe59178d003613
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-sky-pulsar-no-mirror, proof-sky-seen-front
+
+input: inputs:frost-rain-level/ColonyStormAll.rif
+what: the mapper's rain map ColonyStormAll.rif
+kind: copy
+sha256: c9ae310a352873642f46b796548b682c921f82b676f2fd997f2fc206a2fb3879
+from: the mapper's own map; the hash is the one recorded for it in the beta package check
+used-by: acceptance-rain-preview-overlap
+
+input: inputs:frost-rain-level/StrandedWeather.rif
+what: the mapper's rain map StrandedWeather.rif
+kind: copy
+sha256: 7b42ad0ce5c70ab864585f690f34642263c4e7c780b8cde5c95986b83a5f162e
+from: the mapper's own map; the hash is the one recorded for it in the beta package check
+used-by: acceptance-rain-wind-kept
+
+input: inputs:ground-proof-maps/BinaryColonyRoof-48d98632.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 48d986329f1180484e858bf78b3fe02a183e506921968c74471ab7b2de9cf79f
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:editor-scene-maps/star-system/BinaryColonyRoof-48d98632.rif
+used-by: acceptance-avpx-off-look, acceptance-avpx-on-look, acceptance-close-over-help-text and 21 more
+
+input: inputs:ground-proof-maps/BinaryColonyRoofCopia-7387a6c9.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 7387a6c9968f8ade731cc8ae9f687a3e24a66f9a4b33cc65faf5a9b8dedc8de1
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-editor-no-sun-label
+
+input: inputs:ground-proof-maps/BinaryColonyRoofCopia-dd6d3961.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: dd6d396175802179758565f2549baef734a4408e1578d1a16befaa162c532e70
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-map-clock-play, proof-sky-map-clock-start
+
+input: inputs:ground-proof-maps/breakoutb-community-7d523411.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 7d523411b838e4901980ddff408f0c3336eb61b21b56782ca3aebc7299d55deb
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+copy-from: inputs:editor-scene-maps/rain-shared-number/BreakoutB.RIF
+used-by: proof-objid-breakoutb-shared
+
+input: inputs:ground-proof-maps/hangar2beta2-community-a7f28b3d.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: a7f28b3d24069bc97b240b6c455b051a2fba6fa07c77908f9f6acfc908b0456c
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-objid-h2b-find, proof-objid-h2b-flags, proof-objid-hangar2beta2
+
+input: inputs:ground-proof-maps/HolePulsarFarColonyRoof-2680329a.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 2680329a6a28e48f1a22c240da1593a1047fd56fc1ce10ce5ea07a2d2808ff12
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-map-balls-hole, proof-sky-map-balls-holepulsar, proof-sky-map-pulsar and 1 more
+
+input: inputs:ground-proof-maps/HolePulsarFarLayout3-043ad5a8.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 043ad5a86db447e21abd3c89ca8a1b34f2a8a2e5314816fbcaa3bb36796f5141
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-pulsar-beam-grip, acceptance-sky-map-pulsar-jets-set, proof-sky-map-layout3-beams and 2 more
+
+input: inputs:ground-proof-maps/HolePulsarFarLayout3NoBeams-5861d6e9.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 5861d6e91627c47ccab38af8d4a4e140af182d63751655f7011656e2b350ea43
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-map-layout3-nobeams
+
+input: inputs:ground-proof-maps/outpost-community-197b14a5.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: 197b14a5387e5aca2dcfa2441c4f174a9254fcd640164bdda50fa2913fa17026
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: acceptance-sky-map-form-ok-fits
+
+input: inputs:ground-proof-maps/StarTestEclipseHeldWhole-faad9d93.rif
+what: a level saved by the editor in a proof run, named with the first 8 hex digits of its own SHA-256
+kind: saved-by-editor
+sha256: faad9d931894e5fdbe4435abe72f6a36da4c1d22ec38849b01cd3225cc65e178
+from: made by the editor (a save in a proof run); the level it was saved from is not recorded here; the 8 digits of the name agree with the hash of this row
+used-by: proof-sky-map-eclipse
+
+input: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
+what: a level file of the release folder: avp_huds/MelPyth_MarHUD.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: 563f91808286fffa96824b03e49707114d16e97a4819bdded3565ac5545a46c5
+from: a copy of the release folder's avp_huds/MelPyth_MarHUD.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/MelPyth_MarHUD.RIF
+copy-from: game:avp_huds/MelPyth_MarHUD.RIF
+copy-from: inputs:vasquez-try-run/data/avp_rifs/MelPyth_MarHUD.rif
+used-by: acceptance-dialog-look, acceptance-hierarchy-deltas, acceptance-hierarchy-edit and 18 more
+
+input: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
+what: the mapper's ShotgunBot: a Marine with Shotgun hierarchy (MarineStand_Standard among its sequences)
+kind: copy
+sha256: 864a907a6ff67cf8278704f120a96576b342f6c73c6d66b9a07467ec595d909a
+from: the mapper's own ShotgunBot.RIF from his MelPyth HUD set; one of the two copies was changed in a proof (the hashes differ), this row is the bytes the scenarios named it with
+used-by: acceptance-hierarchy-attach, acceptance-hierarchy-exit-save, acceptance-hierarchy-shapesets and 1 more
+
+input: inputs:hicks-try-run/data/avp_huds/marwep.rif
+what: a level file of the release folder: avp_huds/marwep.rif (the game's own or the MelPyth set's)
+kind: copy
+sha256: 8de4bc9d6c9ca35f3260d042c5befaac341781f421dbf76f55833d64126a0f4e
+from: a copy of the release folder's avp_huds/marwep.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/marwep.rif
+copy-from: game:avp_huds/marwep.rif
+copy-from: inputs:vasquez-try-run/data/avp_rifs/marwep.rif
+used-by: acceptance-startup-openwith-hud
+
+input: inputs:hicks-try-run/data/avp_rifs/Invasion.RIF
+what: a level file of the release folder: avp_rifs/Invasion.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: 8d0a4050a213e45d62503d87ec5566d7cbe7ab523eab5b1d7edcc1ea6ad27749
+from: a copy of the release folder's avp_rifs/Invasion.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_rifs/Invasion.RIF
+copy-from: game:avp_rifs/Invasion.RIF
+copy-from: inputs:dietrich-harness-out/openwith/Derelict.rif
+used-by: acceptance-adjacent-dialogs, acceptance-adjacent-find-not-done, acceptance-adjacent-pick-colour and 48 more
+
+input: inputs:hicks-try-run/data/avp_rifs/office.rif
+what: a level file of the release folder: avp_rifs/office.rif (the game's own or the MelPyth set's)
+kind: copy
+sha256: 9e2788c9738c8c078ec8ac433725f7f2d67512581ea5fab5f23de9b84ecf1c05
+from: a copy of the release folder's avp_rifs/office.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_rifs/office.rif
+copy-from: game:avp_rifs/office.rif
+used-by: acceptance-shape-part-by-number
+
+input: inputs:his-level-backups/Stranded-20261218-0852-before-apply.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: f173fec8f4a3d36e9664eca7f4a382f6f1a54dc3d986849be0f969374d958eba
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-shapemode-outside-file-absent, acceptance-shapemode-play-track-stranded, acceptance-shapemode-remove-stranded-bulb0 and 1 more
+
+input: inputs:oi-scenario-inputs/Genshd1-restored.RIF
+what: the game's stock Genshd1 (Colony), a copy of the release folder's file kept for the far-pick scenario
+kind: copy
+sha256: 19f00eae1125a541f1e52b8246656775bfb525f3f0ba5c63d70fbf277a7ed9a2
+from: a copy of the release folder's avp_rifs/Genshd1.RIF (the same bytes)
+copy-from: inputs:AvP-play-release/avp_rifs/Genshd1.RIF
+used-by: acceptance-pick-far-modules
+
+input: inputs:oi-scenario-inputs/ShotgunBot.RIF
+what: the mapper's ShotgunBot: a Marine with Shotgun hierarchy, the copy the Hierarchy platform-floor scenarios open
+kind: copy
+sha256: 864a907a6ff67cf8278704f120a96576b342f6c73c6d66b9a07467ec595d909a
+from: a copy of the mapper's own ShotgunBot.RIF from his MelPyth HUD set (the same bytes as the melpyth-m5 copy)
+copy-from: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
+used-by: acceptance-hierarchy-platform, acceptance-hierarchy-platform-damaged, acceptance-hierarchy-platform-picture
+
+input: inputs:owner-films
+what: a folder of pictures and files kept for scenarios (2 files, 21.8 MB)
+kind: kept
+tree-sha256: 60dfba4deb5194a198522d1ec3d6fcb644392af1b0382c830da5e3ea73bbee21
+from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+used-by: acceptance-strategy-message-fmv-long
+
+input: inputs:owner-pack-copy/Pboost.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 61e6ee8e85f8d7f6af6baf83aac65a0dfd5d49af58f1c9d45225244cd8457819
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-picker-fold, acceptance-picker-resized
+
+input: inputs:owner-pack-copy/SADAR.rif
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 882ceac1a05deb23b1f06161c0532730aa8436cc3d6a3f81d388f5eb9e3e3684
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+used-by: acceptance-picker-resized
+
+input: inputs:picker-his-game
+what: a folder of pictures and files kept for scenarios (866 files, 78.6 MB)
+kind: kept
+tree-sha256: c281b96e1422aed2093beaff646241f02799bdcd238d0b677bb7c6d9677bc04b
+from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+used-by: proof-picker-hover-wrap, proof-picker-package-colony, proof-picker-package-control
+
+input: inputs:vasquez-try-run/data/avp_rifs/Hangar.RIF
+what: a level file of the release folder: avp_rifs/Hangar.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: 1e217e5708d3e9658db974e2344ec5d65c58dd765081e28fa483078b9d170284
+from: a copy of the release folder's avp_rifs/Hangar.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_rifs/Hangar.RIF
+copy-from: game:avp_rifs/Hangar.RIF
+copy-from: inputs:AvP-play-alienways/avp_rifs/Hangar.RIF
+used-by: owner-path-strategy-hangar
+
+input: inputs:vasquez-try-run/data/avp_rifs/hnpcalien.rif
+what: a level file of the release folder: avp_huds/hnpcalien.rif (the game's own or the MelPyth set's)
+kind: copy
+sha256: 60e9e0f9a898aeaee217a5462846c732a040a002444445add516f6b1645ac4f8
+from: a copy of the release folder's avp_huds/hnpcalien.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/hnpcalien.rif
+copy-from: game:avp_huds/hnpcalien.rif
+used-by: hierarchy-main-job, hierarchy-popup, hierarchy-save-edits and 2 more
+
+input: inputs:vasquez-try-run/data/avp_rifs/marwep.rif
+what: a level file of the release folder: avp_huds/marwep.rif (the game's own or the MelPyth set's)
+kind: copy
+sha256: 8de4bc9d6c9ca35f3260d042c5befaac341781f421dbf76f55833d64126a0f4e
+from: a copy of the release folder's avp_huds/marwep.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/marwep.rif
+copy-from: game:avp_huds/marwep.rif
+copy-from: inputs:hicks-try-run/data/avp_huds/marwep.rif
+used-by: acceptance-texture-map-model-highlight, hierarchy-dialog-marwep
+
+input: inputs:vasquez-try-run/data/avp_rifs/MelPyth_hnpcmarine.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 44b6c3dd176559b063b51775ef02a9afeddd2778e64f673841fd10769e3f5f78
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:editor-scene-maps/panel-boxes/MelPyth_hnpcmarine.RIF
+used-by: owner-path-texture-map-hnpcmarine
+
+input: inputs:vasquez-try-run/data/avp_rifs/MelPyth_MarHUD.rif
+what: a level file of the release folder: avp_huds/MelPyth_MarHUD.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: 563f91808286fffa96824b03e49707114d16e97a4819bdded3565ac5545a46c5
+from: a copy of the release folder's avp_huds/MelPyth_MarHUD.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/MelPyth_MarHUD.RIF
+copy-from: game:avp_huds/MelPyth_MarHUD.RIF
+copy-from: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
+used-by: hierarchy-dialog-marhud, owner-path-texture-map-marhud
+
+input: inputs:vasquez-try-run/data/avp_rifs/MelPyth_MarWep.rif
+what: a level file of the release folder: avp_huds/MelPyth_MarWep.rif (the game's own or the MelPyth set's)
+kind: copy
+sha256: e8642b3cac470bd2efceb1c0ed778fca162e304e3fec8f00e58ee232baf6034c
+from: a copy of the release folder's avp_huds/MelPyth_MarWep.rif (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/MelPyth_MarWep.rif
+copy-from: game:avp_huds/MelPyth_MarWep.rif
+used-by: acceptance-texture-map-model-highlight-melpyth, owner-path-texture-map-marwep
+
+input: inputs:vasquez-try-run/data/avp_rifs/pred_hud.rif
+what: a level file of the release folder: avp_huds/pred_hud.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: efa17f5661ae172d0c5728564c323de1f69e0958c5d03e592f314586fddf6548
+from: a copy of the release folder's avp_huds/pred_hud.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/pred_hud.RIF
+copy-from: game:avp_huds/pred_hud.RIF
+used-by: hierarchy-dialog-pred
+
+input: inputs:vasquez-try-run/data/avp_rifs/sentry.rif
+what: a level file of the release folder: avp_huds/sentry.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: e9c19f94cdb8953d1f177cf7eb8a1a3a322df36725c6cb94ff12542884d1c95a
+from: a copy of the release folder's avp_huds/sentry.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/sentry.RIF
+copy-from: game:avp_huds/sentry.RIF
+used-by: hierarchy-turret-sentry
+
+input: inputs:vasquez-try-run/data/avp_rifs/Staff_Hud.rif
+what: a level file of the release folder: avp_huds/Staff_Hud.RIF (the game's own or the MelPyth set's)
+kind: copy
+sha256: 504d5d684086abc4a5e0efba597cb7436324543ddaf6a8bad0945957f9c59b43
+from: a copy of the release folder's avp_huds/Staff_Hud.RIF (AvP-play-release (made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it); same bytes as that file
+copy-from: inputs:AvP-play-release/avp_huds/Staff_Hud.RIF
+copy-from: game:avp_huds/Staff_Hud.RIF
+used-by: hierarchy-dialog-staff
+
+input: inputs:vasquez-wpall-level/Genshd1.RIF
+what: a level or data file kept for the scenarios
+kind: kept
+sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
+from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:dietrich-chain/Genshd1-v2d.RIF
+used-by: acceptance-waypoint-all-edit, acceptance-waypoint-all-gizmo, acceptance-waypoint-all-networks and 2 more
+
+# Folders and files the scenarios mean NOT to be there (the check "files" refuses one that is)
+absent: C:/Nowhere-AVP_OpenInteng-test
+why: a settings value that names a Tools folder which does not exist, to see the editor refuse to start with no Tools; it is not an input
