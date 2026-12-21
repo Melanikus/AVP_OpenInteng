@@ -5,6 +5,7 @@
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
+#include "close_hooks.h"   // the rule for giving a function to the level's close
 #include "rider_words.h"   // why a rider's copy was not made
 #include "module.h"
 #include "inline.h"
@@ -3297,24 +3298,7 @@ static LevelViewCloseHook closeHooks[kLevelViewMostCloseHooks] = { nullptr, null
 
 bool LevelView_OnClose(void (*hook)())
 {
-	for (LevelViewCloseHook &slot : closeHooks)
-	{
-		if (slot == hook)
-		{
-			return true;   // already given
-		}
-	}
-
-	for (LevelViewCloseHook &slot : closeHooks)
-	{
-		if (!slot)
-		{
-			slot = hook;
-			return true;
-		}
-	}
-
-	return false;
+	return host::CloseHooks_Give(closeHooks, (LevelViewCloseHook)hook);   // close_hooks.h: the rule, seen by its own test; false when the list is full (or the function empty)
 }
 
 void LevelView_Close()

@@ -613,6 +613,7 @@ static void TrackPlayLevelGone()
 }
 
 static bool const trackPlayHookGiven = LevelView_OnClose(&TrackPlayLevelGone);
+// A refused hook (the view's list is full) means nothing would stop this screen's play when the level goes: so no play is started, and the screen says why (Play Track's start, below)
 
 void ShowTheScreen(size_t screen)
 {
@@ -691,7 +692,16 @@ static void TrackEditApply(host::TrackAction const &a)
 		splitCentreOn = false;
 	}
 
-	if (a.startPlay)
+	if (a.startPlay && !trackPlayHookGiven)
+	{
+		// the view has no room for this screen's close hook: a play started now would not be stopped when the level goes, so none is started
+		trackEditWords = "Play Track: not started: the view has no room for the play's close hook (level_view.h kLevelViewMostCloseHooks)";
+		statusWords = trackEditWords.c_str();
+		TrackRidersSay(trackEditWords);
+		host::TrackEdit_PlayEnded(&trackEd);
+	}
+
+	if (a.startPlay && trackPlayHookGiven)
 	{
 		extern double local_scale;
 
