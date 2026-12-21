@@ -20,6 +20,7 @@
 #include <string.h>
 
 #include <atomic>
+#include <filesystem>
 #include <functional>
 #include <string>
 #include <thread>
@@ -315,10 +316,28 @@ int main()
 		return 1;
 	}
 
-	std::wstring const folder = std::wstring(temp) + L"host_video_mode_save_test_" + std::to_wstring(GetCurrentProcessId());
+	// A folder of this run's own. Its name is the process's number, and Windows gives a number out again: a folder an earlier run left (it ended
+	// early, or was run before the clean-up at the end below was added, 2026-12-21) can have the same name, so the next free name is taken
+	// (until then this failed "the test's folders can't be made" whenever two runs' numbers met)
+	std::wstring folder;
+
+	for (int attempt = 0; attempt < 100 && folder.empty(); attempt++)
+	{
+		std::wstring const tried = std::wstring(temp) + L"host_video_mode_save_test_" + std::to_wstring(GetCurrentProcessId()) + L"_" + std::to_wstring(attempt);
+
+		if (CreateDirectoryW(tried.c_str(), nullptr))
+		{
+			folder = tried;
+		}
+		else if (GetLastError() != ERROR_ALREADY_EXISTS)
+		{
+			break;
+		}
+	}
+
 	std::wstring const clip = folder + L"\\clip.mp4";
 
-	if (!CreateDirectoryW(folder.c_str(), nullptr) || !CreateDirectoryW((folder + L"\\FMVs").c_str(), nullptr))
+	if (folder.empty() || !CreateDirectoryW((folder + L"\\FMVs").c_str(), nullptr))
 	{
 		puts("  FAILED  the test's folders can't be made");
 		return 1;
@@ -670,6 +689,15 @@ int main()
 	if (com)
 	{
 		CoUninitialize();
+	}
+
+	// The run's folder goes, with what it made in it, so runs don't pile up in the temporary folder (remove_all takes a link away without going through it)
+	std::error_code removeFailed;
+	std::filesystem::remove_all(folder, removeFailed);
+
+	if (removeFailed)
+	{
+		printf("  (the test's folder could not be removed: %s)\n", removeFailed.message().c_str());
 	}
 
 	printf("%d checks, %d failed\n", checks, checksFailed);
