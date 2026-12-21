@@ -21,12 +21,13 @@ for pair in avformat:60 avcodec:60 avutil:58 swresample:4; do
 	gcc -shared -fPIC -o "$work/stubs/lib$n.so.$v" "$work/stubs/$n.c" -Wl,-soname,"lib$n.so.$v" || { bad "could not make a stub of lib$n"; exit 1; }
 done
 S="$work/stubs"
-# our stand-in library: it asks for the four by their sonames (no-as-needed keeps them listed), exports one table and nothing else
+# our stand-in library: it asks for the four by their sonames (no-as-needed keeps them listed), exports one table and nothing else; the libraries g++ adds by itself
+# after them are taken only when used (--as-needed at the end, as the distribution's gcc links the real library: so no libm, which it does not use)
 cat > "$work/oi.cpp" <<'C'
 extern "C" { int stub_avformat(void); int stub_avcodec(void); int stub_avutil(void); int stub_swresample(void); }
-#include <math.h>
 #include <stdio.h>
-static int use() { puts("x"); return stub_avformat() + stub_avcodec() + stub_avutil() + stub_swresample() + (int)sin(1.0); }
+static thread_local int calls = 0;   // a thread-local number, as the real library has one: it makes the file ask for the dynamic loader (ld-linux-x86-64.so.2)
+static int use() { puts("x"); return stub_avformat() + stub_avcodec() + stub_avutil() + stub_swresample() + ++calls; }
 extern "C" __attribute__((visibility("default"))) const int oi_video_system_table[2] = { 1, 2 };
 extern "C" __attribute__((visibility("default"))) int (*oi_second_symbol)(void) = &use;
 C
@@ -34,7 +35,7 @@ C
 sed 's/^extern "C" __attribute__((visibility("default"))) int (\*oi_second_symbol)(void) = &use;/extern "C" int (*oi_second_symbol)(void) = \&use;/' "$work/oi.cpp" > "$work/oi-good.cpp"
 mklib() { # mklib FILE SOURCE EXTRA...
 	local out=$1 src=$2; shift 2
-	g++ -shared -fPIC -fvisibility=hidden -o "$out" "$src" -L"$S" -Wl,--no-as-needed -l:libavformat.so.60 -l:libavcodec.so.60 -l:libavutil.so.58 -l:libswresample.so.4 -lm -lgcc_s "$@" 2> "$work/gpp.err" || { bad "g++ could not make $out: $(head -n 2 "$work/gpp.err" | tr '\n' ' ')"; return 1; }
+	g++ -shared -fPIC -fvisibility=hidden -o "$out" "$src" -L"$S" -Wl,--no-as-needed -l:libavformat.so.60 -l:libavcodec.so.60 -l:libavutil.so.58 -l:libswresample.so.4 -lgcc_s "$@" -Wl,--as-needed 2> "$work/gpp.err" || { bad "g++ could not make $out: $(head -n 2 "$work/gpp.err" | tr '\n' ' ')"; return 1; }
 }
 printf 'int main(void) { return 0; }\n' > "$work/prog.c"
 mkprog() { gcc -o "$1" "$work/prog.c" "${@:2}" 2> "$work/gcc.err" || bad "gcc could not make $1: $(head -n 2 "$work/gcc.err")"; }
@@ -75,7 +76,7 @@ says "a package with no library is refused" 1 "has no $LIB" "$work/p8" "$LIB"
 
 printf 'int stub_swscale(void) { return 7; }\n' > "$S/swscale.c"; gcc -shared -fPIC -o "$S/libswscale.so.7" "$S/swscale.c" -Wl,-soname,libswscale.so.7
 mklib "$work/more.so" "$work/oi-good.cpp" -Wl,--no-as-needed -lstdc++ -l:libswscale.so.7 && { mkpkg p9; cp "$work/more.so" "$work/p9/$LIB"; says "a library that asks for libswscale as well is refused" 1 "asks for" "$work/p9" "$LIB"; }
-mkpkg p10; g++ -shared -fPIC -fvisibility=hidden -o "$work/p10/$LIB" "$work/oi-good.cpp" -L"$S" -Wl,--no-as-needed -l:libavformat.so.60 -l:libavcodec.so.60 -l:libavutil.so.58 -lm -lgcc_s -lstdc++ 2> /dev/null
+mkpkg p10; g++ -shared -fPIC -fvisibility=hidden -o "$work/p10/$LIB" "$work/oi-good.cpp" -L"$S" -Wl,--no-as-needed -l:libavformat.so.60 -l:libavcodec.so.60 -l:libavutil.so.58 -lgcc_s -lstdc++ -Wl,--as-needed 2> /dev/null
 says "a library that asks for fewer (no libswresample) is refused: the list is exact" 1 "asks for" "$work/p10" "$LIB"
 mklib "$work/two.so" "$work/oi.cpp" -Wl,--no-as-needed -lstdc++ && { mkpkg p11; cp "$work/two.so" "$work/p11/$LIB"; says "a library that exports a second symbol is refused" 1 "exports" "$work/p11" "$LIB"; }
 mklib "$work/rp.so" "$work/oi-good.cpp" -Wl,--no-as-needed -lstdc++ -Wl,-rpath,/home/runner/work/build && { mkpkg p12; cp "$work/rp.so" "$work/p12/$LIB"; says "a library with a run path is refused" 1 "run path" "$work/p12" "$LIB"; }

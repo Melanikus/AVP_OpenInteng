@@ -9,7 +9,7 @@
 #   1. NO FILE named like FFmpeg's (libav*, libsw*, libpostproc*, anything with ffmpeg in its name, in any case, a link too) is in the folder, and none in the tar's list;
 #   2. the program asks for no library of FFmpeg's (readelf's NEEDED holds no libav*, libsw* or libpostproc*);
 #   3. our library is a 64-bit shared object with NO run path (so no folder of the build machine is searched), asks for EXACTLY libavformat.so.60, libavcodec.so.60, libavutil.so.58, libswresample.so.4
-#      and the C and C++ runtime (libc.so.6, libm.so.6, libstdc++.so.6, libgcc_s.so.1), has no soname other than its own file name, and is not bigger than OI_VIDEO_SYSTEM_MOST_BYTES (default 2 MiB:
+#      and the C and C++ runtime (libc.so.6, the dynamic loader ld-linux-x86-64.so.2, which holds the thread-local storage call, libstdc++.so.6, libgcc_s.so.1), has no soname other than its own file name, and is not bigger than OI_VIDEO_SYSTEM_MOST_BYTES (default 2 MiB:
 #      a library that holds a copy of FFmpeg would be far bigger);
 #   4. our library EXPORTS exactly one symbol, oi_video_system_table (nm -D --defined-only): the loader asks for that one thing and nothing else leaks out.
 # Gives back 0, or 1 saying why, or 2 when it is not used right. The test is tools/check-system-ffmpeg-package-test.sh.
@@ -62,7 +62,7 @@ if [ -f "$path" ] && [ ! -L "$path" ]; then
 		soname=$(printf '%s\n' "$dynamic" | sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p')
 		[ -z "$soname" ] || [ "$soname" = "$lib" ] || bad "$lib has the soname '$soname': none, or its own name"
 		needed=$(printf '%s\n' "$dynamic" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | LC_ALL=C sort | tr '\n' ' ')
-		want=$(printf '%s\n' libavformat.so.60 libavcodec.so.60 libavutil.so.58 libswresample.so.4 libc.so.6 libm.so.6 libstdc++.so.6 libgcc_s.so.1 | LC_ALL=C sort | tr '\n' ' ')
+		want=$(printf '%s\n' libavformat.so.60 libavcodec.so.60 libavutil.so.58 libswresample.so.4 libc.so.6 ld-linux-x86-64.so.2 libstdc++.so.6 libgcc_s.so.1 | LC_ALL=C sort | tr '\n' ' ')
 		[ "$needed" = "$want" ] || bad "$lib asks for: $needed and the list is exactly: $want"
 		size=$(stat -c %s -- "$path")
 		[ "$size" -le "$most" ] || bad "$lib is $size bytes, more than $most: a copy of FFmpeg may be inside it"
