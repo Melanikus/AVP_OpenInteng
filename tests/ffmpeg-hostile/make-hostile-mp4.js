@@ -405,16 +405,40 @@ const sameExcept = (made, allowed) => {
 	return made;
 };
 const entryAt = (trak, video) => sub(trak, video ? 'mdia/minf/stbl/stsd/avc1' : 'mdia/minf/stbl/stsd/mp4a');
-function swapEntry(fourcc, video) {
+// The place of the object type byte inside the sound's esds box, found by reading its descriptors (tag 3 the ES descriptor, tag 4 the decoder configuration, whose first byte is the object type). FFmpeg's MOV reader
+// takes an MPEG-4 sound's codec from that byte (0x40 is AAC) and lets it overrule the four letters of the sample entry, so swapping the letters alone leaves the sound AAC (found by measuring, 2026-12-21).
+function objectTypeAt(b, esds) {
+	let p = body(esds) + 4;                 // past the box's version and flags
+	const end = esds.at + esds.size;
+	const length = () => { let n = 0; for (let k = 0; k < 4; k++) { if (p >= end) throw new Error('the esds is cut short'); const c = b[p++]; n = (n << 7) | (c & 0x7f); if (!(c & 0x80)) return n; } throw new Error('an esds length of more than 4 bytes'); };
+	if (b[p++] !== 0x03) throw new Error('the esds has no ES descriptor first');
+	length();
+	p += 2;                                 // ES_ID
+	const flags = b[p++];
+	if (flags & 0x80) p += 2;
+	if (flags & 0x40) p += 1 + b[p];
+	if (flags & 0x20) p += 2;
+	if (b[p++] !== 0x04) throw new Error('the esds has no decoder configuration after the ES descriptor');
+	length();
+	if (p >= end || b[p] !== 0x40) throw new Error('the esds object type is not AAC (0x40) as the clip has it');
+	return p;
+}
+// swapEntry(letters, video, objectType): the sample entry's four letters, and for a sound the esds object type byte too (null leaves it)
+function swapEntry(fourcc, video, objectType) {
 	const b = copy(), tr = video ? videoTrak(b) : audioTrak(b), e = entryAt(tr, video);
+	let oti = -1;
 	b.write(fourcc, e.at + 4, 'latin1');
-	return sameExcept(b, (i) => i >= e.at + 4 && i < e.at + 8);
+	if (objectType !== null && objectType !== undefined) {
+		oti = objectTypeAt(b, sub(tr, 'mdia/minf/stbl/stsd/mp4a/esds'));
+		b[oti] = objectType;
+	}
+	return sameExcept(b, (i) => (i >= e.at + 4 && i < e.at + 8) || i === oti);
 }
 for (const [name, fourcc, what] of [['mp4v', 'mp4v', 'MPEG-4 part 2'], ['vp09', 'vp09', 'VP9'], ['hvc1', 'hvc1', 'HEVC'], ['mjpa', 'mjpa', 'Motion JPEG']]) {
 	add('lock-video-' + name, 'the picture\'s sample entry names ' + what + ' ("' + fourcc + '") over H.264 data: the editor takes H.264 only, and its decoder must never be reached', 'the video sample entry\'s four letters avc1 -> ' + fourcc, () => swapEntry(fourcc, true));
 }
-for (const [name, fourcc, what] of [['mp3', '.mp3', 'MP3'], ['alac', 'alac', 'Apple Lossless'], ['ac3', 'ac-3', 'AC-3']]) {
-	add('swap-audio-' + name, 'the sound\'s sample entry names ' + what + ' ("' + fourcc + '") over AAC data: no sound the editor takes, so the film imports silent', 'the sound sample entry\'s four letters mp4a -> ' + fourcc, () => swapEntry(fourcc, false));
+for (const [name, fourcc, what, oti] of [['mp3', '.mp3', 'MP3', 0x6b], ['alac', 'alac', 'Apple Lossless', 0xff], ['ac3', 'ac-3', 'AC-3', 0xa5]]) {
+	add('swap-audio-' + name, 'the sound\'s sample entry names ' + what + ' ("' + fourcc + '", and its esds object type 0x' + oti.toString(16) + ', which FFmpeg lets overrule the letters) over AAC data: no sound the editor takes, so the film imports silent', 'the sound sample entry\'s four letters mp4a -> ' + fourcc + ' and the esds object type 0x40 -> 0x' + oti.toString(16), () => swapEntry(fourcc, false, oti));
 }
 
 // a second picture stream, of MPEG-4: the video trak copied whole into the moov with its sample entry swapped and a track number of its own. Its samples are the first stream's bytes (the same chunks).

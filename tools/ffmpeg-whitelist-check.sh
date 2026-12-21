@@ -7,7 +7,8 @@
 #   1. control-clip           no refusal in either mode, and it opens: our own codecs (H.264, AAC) are never refused, so the rows below cannot pass because the whitelist refuses everything
 #   2. lock-video-*           a picture stream whose sample entry names another codec (MPEG-4, VP9, HEVC, Motion JPEG): with the whitelist given to each stream's probe ("perstream") FFmpeg refuses its decoder at least once
 #   3. probe-second-video-*   a second picture stream of another codec beside the H.264 one: refused in the probe the same way
-#   4. swap-audio-*           a sound stream of another codec (MP3, ALAC, AC-3): refused in the probe the same way
+#   4. swap-audio-*           a sound stream of another codec (MP3, ALAC, AC-3): refused in the probe the same way. It also holds when FFmpeg did not take the swap at all (every codec it names is h264 or aac: no other
+#                             decoder was asked for, so there was nothing to refuse); the row says which of the two it was, and the pictures' rows never hold that way
 #   5. lock-container-*       another demuxer's file under an .mp4 name (Matroska, FLV, MPEG-TS, GIF): not opened at all (the format whitelist)
 # The same files are also opened with the whitelist given to the format only ("formatonly"), the way the library did until the per-stream option was added: NOT a row. What it says is printed, as a hint
 # for whoever reads the log: when it is 0 refusals, the format's whitelist does not reach the probe's decoders on this FFmpeg and the per-stream option is the only thing that holds the lock.
@@ -21,9 +22,10 @@ ok() { echo "ok:   $1"; }
 bad() { echo "FAIL: $1" >&2; failed=$((failed + 1)); }
 seen=0
 
-# run <mode> <file>: sets line, opened, refusals; false when the probe did not print a line this check reads
+# run <mode> <file>: sets line, opened, refusals, codecs; false when the probe did not print a line this check reads
 run() {
-	line=$("$probe" "$1" < "$2" 2>&1) || { opened=""; refusals=""; return 1; }
+	line=$("$probe" "$1" < "$2" 2>&1) || { opened=""; refusals=""; codecs=""; return 1; }
+	codecs=$(printf '%s\n' "$line" | sed -n 's/^probe [a-z]* opened [01] streams [0-9]* refusals [0-9]* codecs \(.*\)$/\1/p')
 	opened=$(printf '%s\n' "$line" | sed -n 's/^probe [a-z]* opened \([01]\) streams [0-9]* refusals \([0-9]*\) codecs .*$/\1/p')
 	refusals=$(printf '%s\n' "$line" | sed -n 's/^probe [a-z]* opened \([01]\) streams [0-9]* refusals \([0-9]*\) codecs .*$/\2/p')
 	[ -n "$opened" ] && [ -n "$refusals" ]
@@ -40,6 +42,7 @@ for file in "$folder"/lock-video-*.mp4 "$folder"/probe-second-video-*.mp4 "$fold
 	[ -f "$file" ] || continue
 	name=$(basename "$file"); seen=$((seen + 1))
 	if run perstream "$file" && [ "$opened" = 1 ] && [ "$refusals" -ge 1 ]; then ok "$name (perstream): the probe's decoder open was refused by the whitelist ($refusals time(s))"
+	elif [[ "$name" == swap-audio-* ]] && [ "$opened" = 1 ] && [ "$refusals" = 0 ] && [ -n "$codecs" ] && [ -z "$(printf '%s' "$codecs" | tr ',' '\n' | grep -vx -e h264 -e aac)" ]; then ok "$name (perstream): FFmpeg did not take the swap (it names only $codecs), so no other decoder was asked for: nothing to refuse"
 	else bad "$name (perstream): wanted opened 1 and at least one refusal, got '${line:0:200}': THE WHITELIST DID NOT STOP THE PROBE'S DECODER"; fi
 	if run formatonly "$file"; then
 		if [ "$refusals" -ge 1 ]; then echo "note: $name (formatonly): $refusals refusal(s): the format's whitelist reaches the probe on this FFmpeg"
