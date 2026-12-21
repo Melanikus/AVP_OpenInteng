@@ -1,0 +1,21 @@
+internal.h: FF_PTR_ADD tests its offset against 0 in words (W1 and W2: the two -Wint-in-bool-context warnings in h264dec.c)
+
+A compiler warning, no behaviour change. FF_PTR_ADD(ptr, off) is ((off) ? (ptr) + (off) : (ptr)): it tests its offset as a
+condition, so that 0 is never added to a null pointer. h264dec.c:1041 and :1042 give it a product, (field^1)*f->linesize[p] and
+field*f->linesize[p], and gcc says "'*' in boolean context, suggest '&&' instead" for each. The macro now writes the test as
+((off) != 0), which is the same test for every integer or pointer-size offset (a condition is "not 0" by definition), and a
+product compared with 0 is not a boolean-context use. The offset is still evaluated twice, as before. Nothing in a call changes.
+It is one line in place, so no line moves (h264dec.c's av_assert0 calls keep their __LINE__, and internal.h has no __LINE__
+user). The proof is identical objects for every unit that reads internal.h (ff_proof.py), and the h264dec.c unit gives 0 warnings.
+
+--- a/libavutil/internal.h
++++ b/libavutil/internal.h
+@@ -80,7 +80,7 @@
+ #define FF_ALLOC_TYPED_ARRAY(p, nelem)  (p = av_malloc_array(nelem, sizeof(*p)))
+ #define FF_ALLOCZ_TYPED_ARRAY(p, nelem) (p = av_calloc(nelem, sizeof(*p)))
+ 
+-#define FF_PTR_ADD(ptr, off) ((off) ? (ptr) + (off) : (ptr))
++#define FF_PTR_ADD(ptr, off) (((off) != 0) ? (ptr) + (off) : (ptr))
+ 
+ /**
+  * Access a field in a structure by its offset.
