@@ -57,8 +57,9 @@ namespace host
 		double const kMostFramesPerSecond = 120.0;
 
 		// The containers and codecs of the tier (the plan's section 2). The names are FFmpeg's: a demuxer's name list, and a codec's name.
-		char const *const kFormatWhitelist = "mov,mp4,m4a,3gp,3g2,mj2,matroska,webm,avi";
-		char const *const kCodecWhitelist = "h264,mpeg4,vp8,vp9,mjpeg,aac,mp3,vorbis,opus,pcm_s16le";   // (check: the names the whitelist matches are the codecs' short names)
+		char const *const kFormatWhitelist = "mov,mp4,m4a,3gp,3g2,mj2";   // the working tier (2026-12-21): MP4 and the MOV family, h264 + aac; the build compiles exactly these (tools/ffmpeg-configure-switches.txt) and these are the second lock
+		char const *const kCodecWhitelist = "h264,aac";   // (check: the names the whitelist matches are the codecs' short names)
+		int64_t const kMostTimeUnits = INT64_C(1) << 61;   // the file's own pts, dts and duration are int64: past this they are not times, and adding two of them could overflow   // (check: the names the whitelist matches are the codecs' short names)
 		// THE ENDINGS, in one place: the words the status line says are made from this list (with their dots, as the game's films decoder's ".smk, .bik" has them, so the two lists join as one)
 		char const *const kEndings[] = { ".mp4", ".m4v", ".mov", ".3gp", ".mkv", ".webm", ".avi" };
 
@@ -205,6 +206,7 @@ namespace host
 
 				av_dict_set(&options, "format_whitelist", kFormatWhitelist, 0);
 				av_dict_set(&options, "codec_whitelist", kCodecWhitelist, 0);
+				av_dict_set(&options, "protocol_whitelist", "", 0);   // no protocol at all (the build has none; io_open refuses too)
 				av_dict_set_int(&options, "probesize", kScanProbeBytes, 0);
 				av_dict_set_int(&options, "analyzeduration", kScanAnalyzeMicroseconds, 0);
 
@@ -349,6 +351,13 @@ namespace host
 						scan->packets++;
 
 						int64_t const time = packet->pts != AV_NOPTS_VALUE ? packet->pts : packet->dts;
+
+						// a time or a duration that is not a number of this size is refused before any sum is made of it (signed overflow is undefined)
+						if ((time != AV_NOPTS_VALUE && (time > kMostTimeUnits || time < -kMostTimeUnits)) || packet->duration > kMostTimeUnits || packet->duration < -kMostTimeUnits)
+						{
+							av_packet_unref(packet);
+							return Refused(VideoImportResult::NotAVideo, "its times are not numbers this editor takes", why);
+						}
 
 						if (time != AV_NOPTS_VALUE)
 						{
@@ -802,7 +811,7 @@ namespace host
 						bool const converted = ConvertToBgra(frame, info.width, info.height, bgra, &convertWhy);
 						int64_t const stamp = frame->best_effort_timestamp != AV_NOPTS_VALUE ? frame->best_effort_timestamp : frame->pts;
 
-						if (stamp != AV_NOPTS_VALUE)
+						if (stamp != AV_NOPTS_VALUE && stamp <= kMostTimeUnits && stamp >= -kMostTimeUnits)   // (a time past the bound is no time: the picture's place by its number is used)
 						{
 							*timeUnits = av_rescale_q(stamp - firstPts, timeBase, hundredNanoseconds);
 						}
@@ -1031,6 +1040,25 @@ namespace host
 					{
 						*why = "Import video: a piece of its sound has a size, a rate or a number of channels that is not allowed";
 						return false;
+					}
+
+					// the sample format is the codec's own number: only one that FFmpeg knows (a size above 0) goes on to be cast and used, and the sample planes it names must be there
+					if (av_get_bytes_per_sample((AVSampleFormat)frame->format) <= 0 || !frame->extended_data || !frame->extended_data[0])
+					{
+						*why = "Import video: a piece of its sound is in a form this editor does not take";
+						return false;
+					}
+
+					if (av_sample_fmt_is_planar((AVSampleFormat)frame->format))
+					{
+						for (int plane = 1; plane < frame->ch_layout.nb_channels; plane++)
+						{
+							if (!frame->extended_data[plane])
+							{
+								*why = "Import video: a piece of its sound is missing a channel";
+								return false;
+							}
+						}
 					}
 
 					if (!resamplerReady)
