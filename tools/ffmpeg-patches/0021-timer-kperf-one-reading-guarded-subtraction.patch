@@ -1,0 +1,27 @@
+timer.h: the macOS kperf STOP_TIMER reads the counter once and guards its subtraction
+
+A real fix: the guard is made explicit at the subtraction. With CONFIG_MACOS_KPERF, STOP_TIMER passed
+ff_kperf_cycles() - tperf to TIMER_REPORT, which uses its tdiff four times, so the counter was read up to four times and each
+reading was subtracted from tperf unchecked. The counter only counts up, so for every correct run tnow >= tperf; now the counter
+is read once into tnow, and a reading below the start counts as 0 instead of wrapping to a huge number. For every run where the
+counter counts up, the time reported is the same. The scanner's finding timer.h:153 (IntegerOverflow) is the reason; the gate
+confirms. START_TIMER and STOP_TIMER are used by no unit we compile and CONFIG_MACOS_KPERF is off in our build: every object is
+the same, and the branch is checked by a gcc -fsyntax-only with CONFIG_MACOS_KPERF on. timer.h has no __LINE__ user; the 5 lines
+it adds move no line number in a file that includes it.
+
+--- a/libavutil/timer.h
++++ b/libavutil/timer.h
+@@ -150,7 +150,12 @@
+     tperf = ff_kperf_cycles();
+ 
+ #define STOP_TIMER(id)                                                      \
+-    TIMER_REPORT(id, ff_kperf_cycles() - tperf);
++    {                                                                       \
++        /* One reading of the counter. It only counts up, so a reading      \
++         * below the start counts as 0, never as a wrapped huge number. */  \
++        uint64_t tnow = ff_kperf_cycles();                                  \
++        TIMER_REPORT(id, tnow >= tperf ? tnow - tperf : 0);                 \
++    }
+ 
+ #elif defined(AV_READ_TIME)
+ #define START_TIMER                             \

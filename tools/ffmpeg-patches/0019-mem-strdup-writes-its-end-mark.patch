@@ -1,0 +1,31 @@
+mem.c: av_strdup writes its copy's end mark itself
+
+A real fix: the end mark is made explicit where the copy is made. Before, av_strdup copied strlen(s) + 1 bytes, so the copy's
+end mark was the byte of s that strlen had stopped at, a promise a source scanner cannot see (and one the copy loses if s
+changes between the strlen and the memcpy). Now it copies the strlen(s) bytes and writes the end mark at ptr[len] itself,
+inside the len + 1 bytes it allocated, the way av_strndup just below already does. For every string the copy is byte for byte
+the same as before. The scanner's 9 ImproperNullTermination flows on the compiled set that start at this copy (mem.c:385:
+avio.c:223, 227 and 246, dict.c:98, 115 and 135, opt.c:1264, channel_layout.c:277 and 401) are the reason; the gate confirms.
+mem.o changes by design: av_strdup's code, and the line number of the one av_assert0 below it (mem.c:638 is 642 after the
+patch's 4 lines). No other object changes.
+
+--- a/libavutil/mem.c
++++ b/libavutil/mem.c
+@@ -379,10 +379,14 @@
+ {
+     char *ptr = NULL;
+     if (s) {
+-        size_t len = strlen(s) + 1;
+-        ptr = av_realloc(NULL, len);
+-        if (ptr)
++        size_t len = strlen(s);
++        ptr = av_realloc(NULL, len + 1);
++        if (ptr) {
++            /* The copy's end mark is written here, inside the copy's own len + 1 bytes, as av_strndup below
++             * does: the copy is a string even if s changed after strlen read it. */
+             memcpy(ptr, s, len);
++            ptr[len] = 0;
++        }
+     }
+     return ptr;
+ }
