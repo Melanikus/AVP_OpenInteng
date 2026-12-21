@@ -33,11 +33,11 @@ expect   status has Show Polygon Counts: off
 step     Lighting
 do       menu:Misc>Lighting
 settle   10
-expect   status has Gouraud: on
+expect   status has Lighting: on (the placed objects are lit
 step     Lighting again, back as it was
 do       menu:Misc>Lighting
 settle   10
-expect   status has Gouraud: off, textures at 100%, unshaded
+expect   status has Lighting: off (the placed objects are drawn unlit
 step     Toggle Split Screen on
 do       menu:Misc>Toggle_Split_Screen
 settle   10

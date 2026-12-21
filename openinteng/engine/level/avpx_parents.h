@@ -88,6 +88,25 @@ namespace host
 	// the game finds a parent the way it finds a child). Empty when it has none, or the object is not in the level. Shape Mode's Play says them: they lose their parent when it breaks
 	std::vector<std::string> Parents_ChildrenOf(OpenLevelFile *file, uint8_t const *parentId);
 
+	// THE RIDERS OF A TRACK OBJECT, for the editor's Play Track (2026-12-20): each placed object whose link the game keeps has the object parentId as its parent, with the object's
+	// ID (its key: the 8 bytes the view finds its block by), the link's stored place (the level's units, in the parent's own frame as it stands at its track's start) and its stored turn
+	// (x y z w, the file's). A placed sound is no rider here (it has no block to draw). Empty when none, or the object is not in the level
+	struct ParentRider
+	{
+		uint8_t id[8] = {};
+		std::string name;
+		int32_t place[3] = { 0, 0, 0 };
+		float turn[4] = { 0, 0, 0, 1 };
+		// A rider that keeps moving on its OWN track (the game's TrackOwn: a small track object, or a switch that moves on its own track): its stored place and turn are not read; its own pose at
+		// its track's start is, in file units and the game's 16.16 matrix (TrackPlay_PoseAtStart), for ParentSums_TrackRiderPose
+		bool ownMotion = false;
+		int32_t ownPlace[3] = { 0, 0, 0 };
+		int32_t ownMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+	};
+
+	// most: how many riders are read in full (their keys, and the tracks of those that move on their own); the links past it are only counted, into *more when it is given, and read no further
+	std::vector<ParentRider> Parents_RidersOf(OpenLevelFile *file, uint8_t const *parentId, size_t most = 1024, size_t *more = nullptr);
+
 	// The rule above for the object with that ID in the open level; *words says what it is, and why not when it can't
 	ParentChildKind Parents_ChildKind(OpenLevelFile *file, uint8_t const *childId, std::string *words);
 

@@ -60,6 +60,12 @@ static long RenameAt2Number()
 // 2 does that and makes hard links answer EPERM too (a disk with neither)
 int OI_TestsRenameMode = 0;
 
+// The number the rename above asks for, for the test (tests/linux/stand_ins_handle_test.cpp): it must be the system's own SYS_renameat2 on every kind of machine
+long OI_TestsRenameAt2Number()
+{
+	return RenameAt2Number();
+}
+
 // A RENAME THAT MUST NOT REPLACE: 0 when from is now at to, which was free; else -1 with errno (EEXIST: to is taken, and nothing moved). renameat2 with RENAME_NOREPLACE does it in one step. A machine or a file system
 // that has no such call or no flags for it (ENOSYS, EINVAL, ENOTSUP) gets a hard link made instead (link() never takes a name that is taken: EEXIST), the old name then taken away; and one with no hard links
 // either looks at the name and then renames, which leaves one gap (a file made at that name between the look and the rename is replaced) that only a disk with neither can have.
@@ -356,6 +362,10 @@ int CompareStringOrdinal(const wchar_t *first, int firstLength, const wchar_t *s
 // For a test (tests/linux/put_in_place_linux_test.cpp): called, when set, between the two moves of a replace with a backup, the place where a program that ends leaves the level in its half-way state
 void (*OI_TestsBetweenReplaceMoves)() = nullptr;
 
+// Called by GiveOldMode (below) with the new file's name, just before the file is opened to be given the old one's mode, when a test has set it: the place where a name can be swapped for a link
+// after it was looked at (tests/linux/put_in_place_linux_test.cpp)
+void (*OI_TestsBeforeGiveMode)(const char *replacement) = nullptr;
+
 // All the bytes of the open file source written to the open file target, in pieces, every size worked out checked (SizeSub, SizeAdd); false when a read or a write fails or says something that can't be
 static bool CopyAllBytes(int source, int target)
 {
@@ -468,6 +478,11 @@ static void GiveOldMode(const char *replacement, const struct stat &there, const
 	if (!S_ISREG(there.st_mode))
 	{
 		return;
+	}
+
+	if (OI_TestsBeforeGiveMode)
+	{
+		OI_TestsBeforeGiveMode(replacement);
 	}
 
 	int const held = open(replacement, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);

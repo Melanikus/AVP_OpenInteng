@@ -44,6 +44,8 @@
 //                           exactly these wins, else the one part whose words START with them ("tick:close_an_open_shape's_cuts_too"). No window of ours
 //                           open, no part with the words, or two parts with them: nothing is clicked and the log says which parts there are. tick: on a
 //                           box already ticked (untick: on one not ticked) clicks nothing and says so. One frame each; the log says what was hit and where
+//   reopen                  the open level opened again from its file, as the scenarios' reopen-level does it (a -picture run only; refused, in the log's words, while a plot, AutoLink, a links
+//                           delete or All stock maps runs on the level). One frame. For the proofs of what a level change does to what is open (a Play Track's rider copies)
 //   gizmo:move:AXIS:MM*N  gizmo:turn:AXIS:DEGREES*N   the gizmo shown now (Object Placement's, the other screens', Shape Mode's piece gizmo) dragged BY ITS HANDLE'S
 //                           NAME, the way a mouse drags it: the arrow of AXIS (x, y or z) moves the thing MM millimetres along it, the ring of AXIS turns it DEGREES
 //                           about it (a minus sign for the other way; 1 to kKeyScriptMostGizmoMm, 1 to kKeyScriptMostGizmoDegrees), over N frames (15 when not given).
@@ -101,7 +103,8 @@ namespace host
 		Popup,       // popup:ROW[>ITEM]: text is the parts joined by '>', as a Menu step's
 		PopupLit,    // popuplit:ROW
 		MenuLit,     // menulit:TITLE>ITEM[>ITEM...]: text and frames as a Menu step's
-		Gizmo        // gizmo:move|turn:AXIS:AMOUNT*N: gizmoTurn, gizmoAxis, amount, frames
+		Gizmo,       // gizmo:move|turn:AXIS:AMOUNT*N: gizmoTurn, gizmoAxis, amount, frames
+		Reopen       // reopen: the open level opened again from its file (the harness's reopen-level, editor_main.cpp kHarnessReopen)
 	};
 
 	struct KeyStep

@@ -5,6 +5,7 @@
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
+#include "rider_words.h"   // why a rider's copy was not made
 #include "module.h"
 #include "inline.h"
 #include "strategy_def.h"
@@ -1318,10 +1319,28 @@ static MODULE ghostModule;
 static DISPLAYBLOCK *ghostCopy = nullptr;
 static bool ghostOn = false;
 
+// THE RIDERS' COPIES (level_view.h): each its own module and block, as the flying copy has
+struct RiderCopy
+{
+	MODULE module;
+	DISPLAYBLOCK *copy = nullptr;
+	uint8_t objectId[8] = {};
+};
+
+static RiderCopy riderCopies[kLevelViewMostRiders];
+static size_t riderCount = 0;
+static char riderRefused[160] = "";   // why the last LevelView_RiderBegin gave false
+
+// whether any live copy needs the draw outside modules: the editor's own want, the flying copy, the ghost, or a rider
+static void SetDrawOutsideModules()
+{
+	R_SetEditorDrawObjectsOutsideModules(outsideModulesWanted || flyOn || ghostOn || riderCount > 0);
+}
+
 void LevelView_DrawObjectsOutsideModules(bool on)
 {
 	outsideModulesWanted = on;
-	R_SetEditorDrawObjectsOutsideModules(on || flyOn || ghostOn);
+	SetDrawOutsideModules();
 }
 
 extern MODULEMAPBLOCK VisibilityDefaultObjectMap;   // pvisible.cpp, as hierarchy_view.cpp has it
@@ -2021,7 +2040,7 @@ void LevelView_FlyEnd()
 		flyCopy = nullptr;
 	}
 
-	R_SetEditorDrawObjectsOutsideModules(outsideModulesWanted || ghostOn);
+	SetDrawOutsideModules();
 }
 
 bool LevelView_GhostBegin(const uint8_t *id)
@@ -2096,7 +2115,7 @@ void LevelView_GhostEnd()
 		ghostCopy = nullptr;
 	}
 
-	R_SetEditorDrawObjectsOutsideModules(outsideModulesWanted || flyOn);
+	SetDrawOutsideModules();
 }
 
 bool LevelView_GhostActive()
@@ -2115,6 +2134,123 @@ bool LevelView_GhostWorld(int32_t world[3])
 	world[1] = ghostCopy->ObWorld.vy;
 	world[2] = ghostCopy->ObWorld.vz;
 	return true;
+}
+
+char const *LevelView_RiderRefused()
+{
+	return riderRefused;
+}
+
+bool LevelView_RiderBegin(const uint8_t *id)
+{
+	auto refuse = [](host::RiderRefusal why)
+	{
+		_snprintf_s(riderRefused, sizeof(riderRefused), _TRUNCATE, "%s", host::RiderRefusal_Words(why, riderCount, kLevelViewMostRiders, NumActiveBlocks, (int)maxobjects).c_str());
+		return false;
+	};
+
+	riderRefused[0] = 0;
+
+	if (!id)
+	{
+		return refuse(host::RiderRefusal::NoObject);
+	}
+
+	if (riderCount >= kLevelViewMostRiders)
+	{
+		return refuse(host::RiderRefusal::TooManyRiders);
+	}
+
+	LevelViewShapeOf shape = {};
+
+	shape.isModule = false;
+	memcpy(shape.objectId, id, 8);
+
+	DISPLAYBLOCK const *const original = BlockOfShape(shape);
+
+	if (!original)
+	{
+		return refuse(host::RiderRefusal::NoBlock);
+	}
+
+	if (original->HModelControlBlock)
+	{
+		return refuse(host::RiderRefusal::Hierarchy);
+	}
+
+	if (original->ObShape < 0)
+	{
+		return refuse(host::RiderRefusal::NoShape);
+	}
+
+	RiderCopy &rider = riderCopies[riderCount];
+
+	// as LevelView_FlyBegin's copy, with a module of its own for each rider
+	VisibilityDefaultObjectMap.MapShape = original->ObShape;
+	rider.module.m_mapptr = &VisibilityDefaultObjectMap;
+	rider.module.m_sbptr = (STRATEGYBLOCK *)NULL;
+	rider.module.m_numlights = 0;
+	rider.module.m_lightarray = (struct lightblock *)0;
+	rider.module.m_extraitemdata = (struct extraitemdata *)0;
+	rider.module.m_dptr = NULL;
+	rider.module.name = NULL;
+	AllocateModuleObject(&rider.module);
+	rider.copy = rider.module.m_dptr;
+
+	if (!rider.copy)
+	{
+		return refuse(host::RiderRefusal::NoFreeBlock);
+	}
+
+	rider.copy->ObStrategyBlock = nullptr;
+	rider.copy->ObMyModule = nullptr;
+	rider.copy->ObWorld = original->ObWorld;
+	rider.copy->ObEuler = original->ObEuler;
+	rider.copy->ObMat = original->ObMat;
+	rider.copy->ObFlags = original->ObFlags;
+	rider.copy->ObFlags2 = original->ObFlags2;
+	rider.copy->ObFlags3 = original->ObFlags3;
+	memcpy(rider.objectId, id, 8);
+	riderCount++;
+	SetDrawOutsideModules();
+	return true;
+}
+
+void LevelView_RiderPutMatrix(size_t index, const int32_t world[3], const int32_t matrix[9])
+{
+	if (index >= riderCount || !riderCopies[index].copy)
+	{
+		return;
+	}
+
+	DISPLAYBLOCK *const copy = riderCopies[index].copy;
+
+	copy->ObWorld.vx = world[0];
+	copy->ObWorld.vy = world[1];
+	copy->ObWorld.vz = world[2];
+	copy->ObMat = MatrixOf(matrix);
+	MatrixToEuler(&copy->ObMat, &copy->ObEuler);
+}
+
+size_t LevelView_RiderCount()
+{
+	return riderCount;
+}
+
+void LevelView_RiderEnd()
+{
+	while (riderCount > 0)
+	{
+		RiderCopy &rider = riderCopies[--riderCount];
+
+		if (rider.copy)
+		{
+			DeallocateModuleObject(&rider.module);
+			rider.copy = nullptr;
+		}
+	}
+
+	SetDrawOutsideModules();
 }
 
 int32_t LevelView_ModuleCount()
@@ -2591,6 +2727,20 @@ static void PutTheHiddenBlocks(const FlyCamera &camera)
 		memcpy(flying.objectId, flyObjectId, 8);
 
 		if (const DISPLAYBLOCK *const block = BlockOfShape(flying))
+		{
+			hidden.push_back(block);
+		}
+	}
+
+	// a rider's real block is left out while its copy is carried
+	for (size_t k = 0; k < riderCount; k++)
+	{
+		LevelViewShapeOf rider = {};
+
+		rider.isModule = false;
+		memcpy(rider.objectId, riderCopies[k].objectId, 8);
+
+		if (const DISPLAYBLOCK *const block = BlockOfShape(rider))
 		{
 			hidden.push_back(block);
 		}
@@ -3151,6 +3301,7 @@ void LevelView_Close()
 	LevelView_FlyEnd();
 	LevelView_SetGravity(false);   // the blocks Gravity chose go with the level
 	LevelView_GhostEnd();
+	LevelView_RiderEnd();   // a Play Track's rider copies are blocks of this level's memory too: let go before the pool is cleared, never after (a level opened again while a play runs)
 	hiddenBlocksAsGiven.clear();
 	placementLightKept.clear();   // Object Placement's lighting: its kept words go with the shapes (a level opened next comes in with its own bits)
 	placementLightOn = false;
@@ -3331,6 +3482,34 @@ bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3])
 	mins[0] = room->m_world.vx + shape->shapeminx; mins[1] = room->m_world.vy + shape->shapeminy; mins[2] = room->m_world.vz + shape->shapeminz;
 	maxs[0] = room->m_world.vx + shape->shapemaxx; maxs[1] = room->m_world.vy + shape->shapemaxy; maxs[2] = room->m_world.vz + shape->shapemaxz;
 	return true;
+}
+
+// Whether the level has any room with a shape that has points: an ordinary level does; a file of model objects (a hierarchy's own file, such as MelPyth_MarHUD.RIF) holds one module with no vertices at all
+bool LevelView_AnyRoomHasShape()
+{
+	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
+
+	if (!scene || !scene->sm_marray)
+	{
+		return false;
+	}
+
+	for (int index = 0; index < ModuleArraySize; index++)
+	{
+		MODULE *const room = scene->sm_marray[index];
+
+		if (room && room->m_dptr && room->m_dptr->ObShape >= 0)
+		{
+			SHAPEHEADER *const shape = GetShapeData(room->m_dptr->ObShape);
+
+			if (shape && shape->numpoints > 0)
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
 }
 
 bool LevelView_LevelBox(int32_t mins[3], int32_t maxs[3])

@@ -25,6 +25,7 @@
 #include "fmv_sound_stream.h"
 #include "smacker_dll.h"
 #include "smk_header.h"
+#include "sound_device.h"   // SoundDevice_Prepare, SoundDevice_SayNone: a machine with no sound device
 #include "state_line.h"
 #include "text_scale.h"     // the editor's own pixels to the window's
 
@@ -165,8 +166,16 @@ namespace host
 
 			if (!SoundSwitchedOn)
 			{
+				host::SoundDevice_Prepare();   // the game's own choice of sound system first (ALSA, or the null one with no device: sound_device.h)
 				SoundSys_Start();
 				lap("device");
+			}
+
+			// no device on Linux: the sound system is the null one (silent, no ALSA lines), and the film plays as a picture only, as it does where the device would not open
+			if (SoundSwitchedOn && host::SoundDevice_None())
+			{
+				host::SoundDevice_SayNone();
+				return "picture only: no sound device";
 			}
 
 			if (!SoundSwitchedOn)

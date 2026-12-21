@@ -57,7 +57,7 @@ endfunction()
 
 # The editor's own PNG and BMP decoders (image_decode.cpp): no operating system's call in them, so the Windows project, which decodes with Windows' own imaging, does not list them; the Linux
 # picture import (stand-ins/image_import.cpp) stands on them. The video import's plain sums (video_import_plain.cpp) are in the Windows project's videomake_static library, and the Linux editor compiles them too
-set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp openinteng/modes/video/video_import_plain.cpp)
+set(OI_OWN_EXTRA openinteng/modes/texture-map/image_decode.cpp openinteng/modes/texture-map/image_decode_jpeg.cpp openinteng/modes/video/video_import_plain.cpp)
 set(OI_OWN ${OI_SOURCES_OWN} ${OI_OWN_EXTRA})
 # Game files the editor's Windows project does not name, that the game's Linux parts call (hudson_film_raw_posix.cpp asks hudson_video.cpp for its queue and its size rules)
 set(OI_GAME_EXTRA avpx/avpx/testing/hudson/hudson_video.cpp)
@@ -278,6 +278,7 @@ add_executable(image_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/image_import.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
 oi_apply_settings(image_import_linux_test)
 target_link_libraries(image_import_linux_test PRIVATE pthread)
@@ -286,7 +287,8 @@ add_test(NAME image_import_linux_test COMMAND image_import_linux_test)
 # host_image_decode_test (the same file the Windows run compiles): our PNG and BMP decoders against the pixels the test's pictures were made from, and against hostile and cut-short bytes
 add_executable(host_image_decode_test
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/host_image_decode_test.cpp
-	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp)
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp)
 oi_apply_settings(host_image_decode_test)
 target_link_options(host_image_decode_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME host_image_decode_test COMMAND host_image_decode_test)
@@ -333,6 +335,16 @@ target_link_options(editor_start_test PRIVATE ${OI_WORD_FLAG})
 add_dependencies(editor_start_test open_inteng)
 target_compile_definitions(editor_start_test PRIVATE "OI_EDITOR_PATH=\"$<TARGET_FILE:open_inteng>\"" "OI_OPENAL_PATH=\"${CMAKE_BINARY_DIR}/third_party/install/lib/libopenal.so.1\"")   # the program it starts is fixed when the test is built: no path from the command line is opened
 add_test(NAME editor_start_test COMMAND editor_start_test)
+# sound_device_linux_test (added 2026-12-20): the editor's part of "no sound device" (stand-ins/sound_device.cpp, platform/shared/sound_device.h) with the game's own choice of sound system
+# (avpx/platform/linux/platform_sound_posix.cpp). It runs a child of itself for each case, with the environment the case is about, and reads what the child wrote on the terminal. It opens no sound device for playing.
+add_executable(sound_device_linux_test
+	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/sound_device_linux_test.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/sound_device.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/platform_sound_posix.cpp)
+oi_apply_settings(sound_device_linux_test)
+target_link_libraries(sound_device_linux_test PRIVATE dl)
+target_link_options(sound_device_linux_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME sound_device_linux_test COMMAND sound_device_linux_test)
 # video_import_linux_test (added 2026-12-20): Video mode's import on Linux (stand-ins/video_import_linux.cpp) through the PNG-film stand-in decoder, so the whole path is proved with no third-party
 # library: the file read, the ending, the probe, the clip, the still, and the hostile films. It makes its files in a folder of its own (mkdtemp) and opens no window.
 add_executable(video_import_linux_test
@@ -343,6 +355,7 @@ add_executable(video_import_linux_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
@@ -362,6 +375,7 @@ add_executable(video_film_golden_test
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_make.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/smk_encoder.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)

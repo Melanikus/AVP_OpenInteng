@@ -6,6 +6,7 @@
 
 #include <string>
 
+#include "panel_paint.h"
 #include "screen_names.h"
 #include "status_words.h"
 
@@ -128,6 +129,72 @@ int main()
 		std::string const got = host::ScreenNames_Cut(ends);
 
 		Check(got.find("bob") == std::string::npos, "a zero byte inside the words: both paths cut, nothing past the end read");
+	}
+
+	printf("A BUFFER'S CLIP NEVER LANDS IN A PATH (Adjacent Modules, step 11: the line said \"Saved a copy: tour-runs\", a folder where the copy's file belongs)\n");
+	{
+		// the words as Module Linking builds them (clauses joined with "; ", the save's the last), for the 240-byte buffer of editor_main.cpp's Answer
+		std::string const lead = "Current module: base1b (4 adjacent modules); the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; Saved a copy: ";
+		size_t const size = 240;
+		std::string const file = "Stranded-edited.rif";
+
+		// the copy's whole path with the run's folder (the padding) made as long as the clip must fall where it was seen: just after a folder's separator (the log's
+		// "tour-runs"), or inside a name (the log's "edite")
+		auto const words = [&](std::string const &root, char sep, bool clipAfterSeparator)
+		{
+			std::string const middle = std::string("AVP_OpenInteng");
+			size_t const base = lead.size() + root.size();
+			size_t const pad = clipAfterSeparator ? 238 - base : 232 - base - middle.size();
+
+			return lead + root + std::string(pad, 'x') + sep + middle + sep + "edited" + sep + file;
+		};
+
+		std::string const windowsAfter = words("C:\\Users\\bob\\", '\\', true);
+		std::string const windowsInside = words("C:\\Users\\bob\\", '\\', false);
+		std::string const linuxAfter = words("/home/bob/", '/', true);
+		std::string const linuxInside = words("/home/bob/", '/', false);
+
+		Check(windowsAfter.size() > size && windowsInside.size() > size && linuxAfter.size() > size && linuxInside.size() > size, "the four paths run past the buffer, as the run's did");
+		Check(host::ScreenNames_CutFit(windowsAfter, size) == lead + file, "Windows, the clip just after a folder's separator: the copy's file, not the folder (\"" + host::ScreenNames_CutFit(windowsAfter, size) + "\")");
+		Check(host::ScreenNames_CutFit(windowsInside, size) == lead + file, "Windows, the clip inside a name: the copy's file, not half a name (\"" + host::ScreenNames_CutFit(windowsInside, size) + "\")");
+		Check(host::ScreenNames_CutFit(linuxAfter, size) == lead + file, "Linux, the clip just after a folder's separator: the copy's file (\"" + host::ScreenNames_CutFit(linuxAfter, size) + "\")");
+		Check(host::ScreenNames_CutFit(linuxInside, size) == lead + file, "Linux, the clip inside a name: the copy's file (\"" + host::ScreenNames_CutFit(linuxInside, size) + "\")");
+		Check(host::ScreenNames_CutFit("Saved a copy: C:\\Users\\bob\\runs\\tour-runs\\Stranded-edited.rif", size) == "Saved a copy: Stranded-edited.rif", "a level sitting directly in a run folder: the file's name, not the folder's");
+		Check(host::ScreenNames_CutFit(lead + "C:\\Users\\bob\\runs\\tour-runs\\", size) == lead + "tour-runs", "a path that ends with a separator is a FOLDER's, and is still named as one (Sound Edit's title): a save never says one, its path ends with the file's name");
+	}
+	printf("WORDS THAT ARE STILL TOO LONG LOSE THEIR EARLIER CLAUSES, NEVER THE LAST (the newest: a save's)\n");
+	{
+		std::string const a(100, 'a'), b(100, 'b'), c(100, 'c');
+
+		Check(host::ScreenNames_CutFit(a + "; " + b + "; " + c, 240) == b + "; " + c, "three clauses of 100 for 240: the first goes whole, the last two stay (never half of a clause)");
+		Check(host::ScreenNames_CutFit(a + "; " + b, 240) == a + "; " + b, "two clauses that fit are kept");
+		Check(host::ScreenNames_CutFit(std::string(300, 'x'), 240) == std::string(239, 'x'), "one long clause with no clause end before the limit: cut at the limit (239 and the end mark)");
+		Check(host::ScreenNames_CutFit("; " + std::string(300, 'x'), 240) == std::string(239, 'x'), "a clause end at the very start: the empty clause goes, the long one is cut at the limit");
+		Check(host::ScreenNames_CutFit(std::string(239, 'x'), 240) == std::string(239, 'x'), "239 letters fit 240 bytes whole");
+		Check(host::ScreenNames_CutFit(std::string(240, 'x'), 240) == std::string(239, 'x'), "240 letters do not: 239 and the end mark");
+		Check(host::ScreenNames_CutFit("abc", 1).empty() && host::ScreenNames_CutFit("abc", 0).empty() && host::ScreenNames_CutFit("", 240).empty(), "a buffer of one byte or none holds nothing; empty words stay empty");
+	}
+
+	printf("THE ANSWER'S OWN ORDER (editor_main.cpp Answer: PanelPaint_AnswerText, whose safe text clips at 255 letters too)\n");
+	{
+		std::string const lead = "Current module: base1b (4 adjacent modules); the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; Saved a copy: ";
+		size_t const size = 240;
+		std::string const file = "Stranded-edited.rif";
+
+		// a path of 300 letters in a folder's name: the safe text clips the whole line at 255, inside the path, when it comes first
+		std::string const longPath = lead + "C:\\Users\\bob\\" + std::string(300, 'x') + "\\AVP_OpenInteng\\edited\\" + file;
+		std::string const got = host::PanelPaint_AnswerText(longPath, size);
+
+		Check(got == lead + file, "a 300-letter path: the copy's file name, whole (\"" + got + "\")");
+
+		// a level named with 50 letters: the line is 243 letters after the cut, past the buffer: the FIRST clause goes, the save's stays (a run's line once said nothing about the save)
+		std::string const level = std::string(50, 'L') + "-edited.rif";
+		std::string const gotLevel = host::PanelPaint_AnswerText(lead + "C:\\Users\\bob\\Documents\\AVP_OpenInteng\\edited\\" + level, size);
+		std::string const wanted = "the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; Saved a copy: " + level;
+
+		Check(gotLevel == wanted && gotLevel.size() < size, "a 50-letter level name: the first clause goes, \"Saved a copy: " + level + "\" stays (" + std::to_string(gotLevel.size()) + " letters)");
+		Check(host::PanelPaint_AnswerText("Saved a copy: C:\\Users\\bob\\tour-runs\\Stranded-edited.rif", size) == "Saved a copy: Stranded-edited.rif", "a short line is the cut words, as they were");
+		Check(host::PanelPaint_AnswerText(std::string("a") + '\0' + "b", size) == "a" && host::PanelPaint_AnswerText("tab\there", size) == "tab?here", "the safe text's rules stay: the first 0 ends the words, a letter outside the font is a '?'");
 	}
 
 	printf("THE STATUS LINE\n");

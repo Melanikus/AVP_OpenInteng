@@ -19,6 +19,7 @@
 #include <AL/al.h>   // alGetListenerf: the output volume the sound system set, read back for the proofs
 
 #include "track_play_game.h"
+#include "sound_device.h"   // SoundDevice_Prepare, SoundDevice_SayNone: a machine with no sound device
 
 extern int NormalFrameTime;
 extern int SoundSwitchedOn;                   // avp/psnd.cpp: 1 once the sound system started (there is a sound device)
@@ -320,7 +321,13 @@ namespace host
 		{
 			if (!SoundSwitchedOn)
 			{
+				host::SoundDevice_Prepare();
 				SoundSys_Start();
+			}
+
+			if (SoundSwitchedOn && host::SoundDevice_None())
+			{
+				host::SoundDevice_SayNone();
 			}
 
 			if (SoundSwitchedOn)
@@ -785,7 +792,13 @@ namespace host
 
 		if (!SoundSwitchedOn)
 		{
+			host::SoundDevice_Prepare();
 			SoundSys_Start();
+		}
+
+		if (SoundSwitchedOn && host::SoundDevice_None())
+		{
+			host::SoundDevice_SayNone();
 		}
 
 		if (!SoundSwitchedOn)

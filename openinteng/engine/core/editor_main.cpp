@@ -355,6 +355,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "editor_keys.h"   // the editor's own key and message names
 #include "editor_window.h"   // its window, messages, keyboard and mouse, on every system
 #include "editor_command_line.h"   // the command line as wide text, on every system
+#include "sound_device.h"   // SoundDevice_SetStatusSayer: the editor says "no sound device" once, on its status line, where it first opens sound (Linux; nothing on Windows)
 
 char const *SkyClouds_From();   // avpx d3d_hud.h (its header needs the game's HUD types): which picture the sky's clouds are
 void AvPxPictures_SetSecondFolder(std::string const &folder);   // avpx planet_picture.h, THE SECOND FOLDER: our pictures' copy beside the editor
@@ -1937,7 +1938,7 @@ static void SkyMapSetHomeHere()
 		LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone (as the sun window's write)
 		host::GroundInset_AimAgain();   // the ground view turns to the sun from the new home (the body selected is the home now: not on its own sky)
 		host::StarEdit_RecordsChanged(records);   // Ctrl+Z takes it back, a ship's home mark it took off too
-		skyHomeWords += "; the ground view looks from there, at its sun";
+		host::GroundInset_AskLookFromHomeWords();   // its words are said a few frames later, when the sky shows the new home (after GroundInset_Frame, below)
 	}
 
 	statusWords = skyHomeWords.c_str();
@@ -1979,9 +1980,9 @@ static void SkyMapPace(std::string const &typedAgain)
 	host::DialogField field;
 
 	field.text = typedAgain.empty() ? host::StarPace_Shown(pace) : typedAgain;
-	field.label = "times real time (now " + host::StarPace_Words(pace) + "): 1 is real time, 60 a system hour a real minute";
+	field.label = "times real time";   // the window is 400 wide: the rest of the words go in its prompt, over the edit
 
-	host::Dialogs_Text("Sky Map: the system's pace", { field }, [pace](int32_t answer, std::vector<std::string> const &texts)
+	host::Dialogs_Text("Sky Map: the system's pace (now " + host::StarPace_Words(pace) + ")\n1 is real time, 60 a system hour a real minute", { field }, [pace](int32_t answer, std::vector<std::string> const &texts)
 	{
 		if (answer != host::kDialogOk || texts.size() != 1)
 		{
@@ -2036,11 +2037,11 @@ static void SkyMapWhereOnHome(std::vector<std::string> const &typedAgain)
 	host::DialogField latitude, longitude;
 
 	latitude.text = again ? typedAgain[0] : host::StarHome_DegreesWords(home.latitude);
-	latitude.label = "latitude, degrees (-90 south pole to 90 north pole)";
+	latitude.label = "latitude, degrees";
 	longitude.text = again ? typedAgain[1] : host::StarHome_DegreesWords(home.longitude);
-	longitude.label = "longitude, degrees (0 to 359.99)";
+	longitude.label = "longitude, degrees";
 
-	host::Dialogs_Text("Sky Map: where on home (" + host::PanelPaint_SafeText(home.standsOnName) + ") the map stands", { latitude, longitude },
+	host::Dialogs_Text("Sky Map: where on home (" + host::PanelPaint_SafeText(home.standsOnName) + ") the map stands\nlatitude -90 (south pole) to 90 (north pole), longitude 0 to 359.99", { latitude, longitude },
 		[](int32_t answer, std::vector<std::string> const &texts)
 	{
 		if (answer != host::kDialogOk || texts.size() != 2)
@@ -8809,6 +8810,159 @@ static bool HierarchyKey(WPARAM key)
 }
 // (TEXTURE MAPPING: in texture_map_screen.cpp)
 
+// A SCREEN CHANGE, whoever makes it: the bar's pick of another screen (the frame's screen change, RunAction) and a program's START ON A SCREEN (-screen, EnterTheStartScreen): the one place where every mode's
+// entry and leave run, so that a screen started by the command line is in the state the Mode menu's row would have made (2026-12-20: Light Sourcing's start turns Gouraud on and lights the view, Object Placement's turns
+// its look on, Sky Map's moves the camera and makes the draft sun; a -screen start used to skip all of it and showed a view no map maker sees). `atStart`: the program's own start, which saves nothing (the hub's leave
+// writes the camera file and the level) and has no selected object for Track Editing's entry to take (the screen then starts as -screen always started it, with no track loaded). Called with barScreen the
+// screen being left and host.screen the one to enter.
+static void ChangeTheScreen(EditorHostState &host, bool atStart)
+{
+	bool const intoTextureMap = !IsTheTextureMapScreen(barScreen) && IsTheTextureMapScreen(host.screen), outOfTextureMap = IsTheTextureMapScreen(barScreen) && !IsTheTextureMapScreen(host.screen);
+	bool const intoLight = !IsALightScreen(barScreen) && IsALightScreen(host.screen), outOfLight = IsALightScreen(barScreen) && !IsALightScreen(host.screen);
+	bool const intoHierarchy = !IsTheHierarchyScreen(barScreen) && IsTheHierarchyScreen(host.screen), outOfHierarchy = IsTheHierarchyScreen(barScreen) && !IsTheHierarchyScreen(host.screen);
+
+	// the mode left lets go of its own first (Texture Map's removed polygons go into the bytes), then the view loads the working bytes when they changed (the view gap), then the mode
+	// entered starts on that view
+	if (outOfTextureMap)
+	{
+		LeaveTextureMap();
+	}
+
+	if (outOfLight)
+	{
+		LeaveLightSourcing();
+	}
+
+	if (outOfHierarchy)
+	{
+		LeaveHierarchy();
+	}
+
+	ShowTheWorkingBytes();
+
+	if (intoTextureMap)
+	{
+		EnterTextureMap();
+	}
+
+	size_t const wasScreen = barScreen;
+
+	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
+	if (wasScreen == host::kIntengHub && host.screen != host::kIntengHub)
+	{
+		if (!atStart)
+		{
+			CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand, so it saves nothing)
+		}
+
+		SmallModulesForget();   // and its first loop empties Find Small Modules' list (DAT_00631250, 0x4476f1; TB-C4)
+	}
+	else if (host.screen == host::kIntengHub && wasScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[wasScreen].name, "Shape Morph") != 0)
+	{
+		// a mode left for Construction by an item of its own that is not the exit sweep's (Object Placement's Acoustic page Exit: FUN_004d9820 0x4d9925): every mode's exit but Shape Morph's
+		// runs FUN_004704d0(10) (CS-5 .. CS-16; Shape Morph FUN_004ca190 does not)
+		CameraPositionSaved(10);
+	}
+
+	// every arrival at Construction is the hub's set-up FUN_00447550, which puts the rotation centre back on the objects' average (0x447652, CAM-7), Shape Morph's way back too
+	if (host.screen == host::kIntengHub && wasScreen != host::kIntengHub)
+	{
+		RotationCentreDefault();
+	}
+
+	if (intoLight)
+	{
+		EnterLightSourcing();
+	}
+
+	if (intoHierarchy)
+	{
+		EnterHierarchy();
+	}
+
+	barScreen = host.screen;
+
+	OnScreenChanged(wasScreen, barScreen);   // every mode's start and leave hooks (also run by ShowTheScreen, a mode's own Exit or Tab)
+
+	// leaving the hub for a mode: the hub's selection lists are freed (FUN_004476d0) and the mode builds its own (SEL-2): nothing selected in the hub is current in the mode. First, with the
+	// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
+	if (wasScreen == host::kIntengHub)
+	{
+		// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
+		if (!atStart && LevelChangedSinceSave() && !OnlyDeclinedChanges())
+		{
+			SaveAtIntengsPoint();
+		}
+
+		host::Selection_Clear();
+	}
+
+	if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
+	{
+		StrategyCleanNow();   // FUN_00524cc0 -> FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on entry from the hub (W-3)
+	}
+
+	// a screen starts on its first page (Track Editing on page 2: a track is loaded when it is entered, host::kTrackPageEntry); Waypoint mode starts in its first mode
+	EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);
+	waypointMode.Enter();
+
+	if (!LoadTheMenus())
+	{
+		LogString("menus: the bar of screen " + std::to_string(barScreen) + " couldn't be made (editor_bar.cpp), so the editor closed");
+		host.running = false;
+	}
+
+	// Object Placement's Edit Track (0x36) goes to the Track Edit screen: the selected object's track is loaded there, or the screen does not change
+	if (OnTheTrackScreen() && trackEd.state == host::TrackState::Off && !atStart)
+	{
+		if (!TrackEditEnter())
+		{
+			barScreen = wasScreen;
+			LoadTheMenus();
+		}
+
+		host.statusWords = nullptr;   // Edit Track's own words stay on the status line
+	}
+	else if (!OnTheTrackScreen() && trackEd.state != host::TrackState::Off)
+	{
+		TrackEditLeftByOtherWay();
+	}
+
+	// Acoustic Mode: entered (AC-1, FUN_004f5620), or left by its Exit or any other way (AC-8, FUN_004f56c0: the picks let go of)
+	if (IsTheAcousticScreen(barScreen) && !IsTheAcousticScreen(wasScreen))
+	{
+		AcousticEnter();
+	}
+	else if (!IsTheAcousticScreen(barScreen) && IsTheAcousticScreen(wasScreen))
+	{
+		AcousticLeave();
+	}
+}
+
+
+// THE START ON A SCREEN (-screen, -at's screen): the program starts on the hub as a person does and goes to the screen asked for through the same entry as the Mode menu's row (ChangeTheScreen). Called once, with the level
+// open. barScreen is the screen asked for until then (the bars and the ini checks before the level read it).
+// The hub's Light Sourcing row is not the start's: the row goes to the Doors bar or the Hierarchy bar by what the level holds (the redirect in RunAction, before the screen change), and a -screen start names its
+// bar exactly, so it gets that bar and no other. That is the start's meaning, not a gap.
+static void EnterTheStartScreen()
+{
+	size_t const want = barScreen;
+
+	if (want == host::kIntengHub || want >= host::kIntengScreenCount)
+	{
+		return;
+	}
+
+	barScreen = host::kIntengHub;
+
+	EditorHostState host = {};
+
+	host.running = running;
+	host.screen = want;
+	ChangeTheScreen(host, true);
+	running = host.running;
+}
+
 void RunAction(int32_t id)
 {
 	if (PlacementAttachRefuses()) return;   // the picker's object follows the mouse: no command runs until it is put down or given up (PlacementAttachRefuses)
@@ -9523,127 +9677,13 @@ void RunAction(int32_t id)
 	if (host.screen != barScreen && host.screen == ScreenOfTable("0x5e1360") && host::LevelHasHierarchies(LevelObjects_Level()))
 	{
 		host.screen = ScreenOfTable("0x5e1750");
+		host.statusWords = host::kIntengScreens[host.screen].name;   // the words name the bar the level called for, not the one the row named (the pick set them before the swap)
 	}
 
 	// A pick that went to another screen: that screen's bar is made and shown
 	if (host.screen != barScreen)
 	{
-		bool const intoTextureMap = !IsTheTextureMapScreen(barScreen) && IsTheTextureMapScreen(host.screen), outOfTextureMap = IsTheTextureMapScreen(barScreen) && !IsTheTextureMapScreen(host.screen);
-		bool const intoLight = !IsALightScreen(barScreen) && IsALightScreen(host.screen), outOfLight = IsALightScreen(barScreen) && !IsALightScreen(host.screen);
-		bool const intoHierarchy = !IsTheHierarchyScreen(barScreen) && IsTheHierarchyScreen(host.screen), outOfHierarchy = IsTheHierarchyScreen(barScreen) && !IsTheHierarchyScreen(host.screen);
-
-		// the mode left lets go of its own first (Texture Map's removed polygons go into the bytes), then the view loads the working bytes when they changed (the view gap), then the mode
-		// entered starts on that view
-		if (outOfTextureMap)
-		{
-			LeaveTextureMap();
-		}
-
-		if (outOfLight)
-		{
-			LeaveLightSourcing();
-		}
-
-		if (outOfHierarchy)
-		{
-			LeaveHierarchy();
-		}
-
-		ShowTheWorkingBytes();
-
-		if (intoTextureMap)
-		{
-			EnterTextureMap();
-		}
-
-		size_t const wasScreen = barScreen;
-
-		// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
-		if (wasScreen == host::kIntengHub && host.screen != host::kIntengHub)
-		{
-			CameraPositionSaved(10);
-			SmallModulesForget();   // and its first loop empties Find Small Modules' list (DAT_00631250, 0x4476f1; TB-C4)
-		}
-		else if (host.screen == host::kIntengHub && wasScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[wasScreen].name, "Shape Morph") != 0)
-		{
-			// a mode left for Construction by an item of its own that is not the exit sweep's (Object Placement's Acoustic page Exit: FUN_004d9820 0x4d9925): every mode's exit but Shape Morph's
-			// runs FUN_004704d0(10) (CS-5 .. CS-16; Shape Morph FUN_004ca190 does not)
-			CameraPositionSaved(10);
-		}
-
-		// every arrival at Construction is the hub's set-up FUN_00447550, which puts the rotation centre back on the objects' average (0x447652, CAM-7), Shape Morph's way back too
-		if (host.screen == host::kIntengHub && wasScreen != host::kIntengHub)
-		{
-			RotationCentreDefault();
-		}
-
-		if (intoLight)
-		{
-			EnterLightSourcing();
-		}
-
-		if (intoHierarchy)
-		{
-			EnterHierarchy();
-		}
-
-		barScreen = host.screen;
-
-		OnScreenChanged(wasScreen, barScreen);   // every mode's start and leave hooks (also run by ShowTheScreen, a mode's own Exit or Tab)
-
-		// leaving the hub for a mode: the hub's selection lists are freed (FUN_004476d0) and the mode builds its own (SEL-2): nothing selected in the hub is current in the mode. First, with the
-		// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
-		if (wasScreen == host::kIntengHub)
-		{
-			// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
-			if (LevelChangedSinceSave() && !OnlyDeclinedChanges())
-			{
-				SaveAtIntengsPoint();
-			}
-
-			host::Selection_Clear();
-		}
-
-		if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
-		{
-			StrategyCleanNow();   // FUN_00524cc0 -> FUN_00522ab0 0x522ae2: DAT_00914950 = 0 on entry from the hub (W-3)
-		}
-
-		// a screen starts on its first page (Track Editing on page 2: a track is loaded when it is entered, host::kTrackPageEntry); Waypoint mode starts in its first mode
-		EditorBar_SetPage(IsTheTrackScreen(barScreen) ? host::kTrackPageEntry : 0);
-		waypointMode.Enter();
-
-		if (!LoadTheMenus())
-		{
-			LogString("menus: the bar of screen " + std::to_string(barScreen) + " couldn't be made (editor_bar.cpp), so the editor closed");
-			host.running = false;
-		}
-
-		// Object Placement's Edit Track (0x36) goes to the Track Edit screen: the selected object's track is loaded there, or the screen does not change
-		if (OnTheTrackScreen() && trackEd.state == host::TrackState::Off)
-		{
-			if (!TrackEditEnter())
-			{
-				barScreen = wasScreen;
-				LoadTheMenus();
-			}
-
-			host.statusWords = nullptr;   // Edit Track's own words stay on the status line
-		}
-		else if (!OnTheTrackScreen() && trackEd.state != host::TrackState::Off)
-		{
-			TrackEditLeftByOtherWay();
-		}
-
-		// Acoustic Mode: entered (AC-1, FUN_004f5620), or left by its Exit or any other way (AC-8, FUN_004f56c0: the picks let go of)
-		if (IsTheAcousticScreen(barScreen) && !IsTheAcousticScreen(wasScreen))
-		{
-			AcousticEnter();
-		}
-		else if (!IsTheAcousticScreen(barScreen) && IsTheAcousticScreen(wasScreen))
-		{
-			AcousticLeave();
-		}
+		ChangeTheScreen(host, false);
 	}
 
 	if (host.statusWords)
@@ -11785,6 +11825,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				else if (!OnAPanel(at.x, at.y) && window == hWndMain)
 				{
 					pickAsked = true;
+					WaypointMouse_LeftButton(true, host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // (waypoint_mouse.h: told with its release, so the pick can tell a click from a drag already let go of)
 					pickShift = ShiftDown() || (wParam & kHeldShift) != 0;
 					pickCtrl = KeyHeldNow(kKeyCtrl) || (wParam & kHeldCtrl) != 0;
 					pickDelete = KeyHeldNow(kKeyDelete);   // Module Linking: Delete + click takes a module off the picks (slot 0x55 = VK 0x2e, FUN_004c3880)
@@ -11809,6 +11850,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 		}
 		case kMsgLeftUp:
 		{
+			WaypointMouse_LeftButton(false, host::TextScale_ToOwn(MsgX(lParam)), host::TextScale_ToOwn(MsgY(lParam)));   // (before every other release handling: see waypoint_mouse.h)
 			host::WaterLook_Release();   // the water's drag ends (water_look.h: only watched; the release goes on below as before)
 
 			// Scroll Lock's pick waiting: the release is the wait's own (its press was), and a miss now waits for a new press (0x472119)
@@ -13587,7 +13629,9 @@ host::PaintBox GrayBehind(int32_t x, int32_t y, int32_t width, int32_t height)
 // What a prompt's status line says, in the buffer the status line reads from
 void Answer(const std::string &words)
 {
-	_snprintf_s(answerWords, sizeof(answerWords), _TRUNCATE, "%s", host::PanelPaint_SafeText(words).c_str());
+	// The full paths are cut to their names BEFORE the words are made safe (which clips at 255 letters) and fit the buffer (panel_paint.h PanelPaint_AnswerText). The other way
+	// round, a clip inside a path left "...\tour-runs\", "...\edite" or "...\A" for the cut to read, and the status line said "Saved a copy: tour-runs" (a folder of the user's) where the copy's file belongs
+	_snprintf_s(answerWords, sizeof(answerWords), _TRUNCATE, "%s", host::PanelPaint_AnswerText(words, sizeof(answerWords)).c_str());
 	statusWords = answerWords;
 }
 
@@ -15642,6 +15686,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		LogString(host::SoundSwitch_LogWords());
 	}
 
+	// The words of "no sound device" go to the status line and the log file when sound is first opened, long after the start: given here, AFTER the settings folder is chosen and the log cleared, because any line
+	// of the game's log written before that makes the game keep the folder it would have used (tests/editor_start_test.cpp reads that no LogString comes before the choice)
+	host::SoundDevice_SetStatusSayer([](char const *words) { statusWords = words; LogString(words); });   // the status line (a copy it owns: status_words.h) and the editor's log file (avp_log.txt), besides the terminal line
+
 	// The game lists a frame of 33 ms or more as a stall (frame_timing.cpp). The editor's frames are often slower than that with nothing
 	// wrong, and in that log most of the lines were these. A tenth of a second, a pause a person notices, is the editor's bound: our choice.
 	FrameTiming_SetStallMilliseconds(100.0f);
@@ -15969,6 +16017,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	AvPxPictures_SetSecondFolder(ownFolder);
 
 	// A run started on the Hierarchy screen is IN the mode as one that moved there is (its models listed from the data folder's avp_huds, the view ready): the hidden scenario runs start so
+	// (and once more in EnterTheStartScreen, with the level open: EnterHierarchy does nothing the second time, onHierarchy is set)
 	if (IsTheHierarchyScreen(startScreen))
 	{
 		EnterHierarchy();
@@ -16162,6 +16211,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	}
 
 	// A proof run that starts on the Texture Map screen is in the mode, as if its item had been used (the draw mode is Polygon, the previous one kept for the way out)
+	// (the entry runs once more when the level is open, in EnterTheStartScreen: EnterTextureMap does nothing the second time, onTextureMap is set)
 	if (IsTheTextureMapScreen(barScreen))
 	{
 		EnterTextureMap();
@@ -16219,6 +16269,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		host::ShapesStartScreen_Begin(shapes);
 		ShapesSearchTheOpenedLevel();
 	}
+
+	// THE SCREEN ASKED FOR BY -screen is entered as the Mode menu's row enters it (every mode's entry: ChangeTheScreen), now that the level is open
+	EnterTheStartScreen();
 
 	long frames = 0;
 	bool pictureSaved = false;
@@ -17537,6 +17590,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		}
 		LevelView_SkyBehind(EditingViewShowsSky());
 		host::GroundInset_Frame(host::SkyMapScreen_Is(barScreen), windowWidth, windowHeight);   // Sky Map's ground inset, after the plot's preview set its own (ground_proof_view.h)
+		{
+			std::string lookWords;
+
+			// Sky > Set home here: its status words then say what the ground view looks at, as the small screen shows it (only if no other words have taken the line since)
+			char const *const standing = statusWords;   // the status line holds its own copy (status_words.h): the words standing are the home's when they read as its string does
+
+			if (host::GroundInset_TakeLookFromHomeWords(&lookWords) && standing && skyHomeWords == standing && skyHomeWords.compare(0, 18, "Sky Map: home set:") == 0)
+			{
+				skyHomeWords += "; " + lookWords;
+				statusWords = skyHomeWords.c_str();   // copied into the status line
+			}
+		}
 		bool const drawn = LevelView_Draw(drawCamera, savedTo, AddThePanels, &framePanels);
 
 		if (videoPathMade && !drawn)
@@ -17587,6 +17652,15 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			std::string const window = host::Dialogs_OpenName();
 
 			printf("AVP_OpenInteng: keys: shot-%02d.png: window %s\n", keyShot, window.empty() ? "none" : ("\"" + window + "\"").c_str());
+
+			// and the look the shot was drawn in, on a line of its own: the draw mode, "+unlit" with the Gouraud switch off, "+headlight", and ", placement look" while Object Placement's own look is on (a state a screen's
+			// entry makes: a -screen start must read as the Mode menu's row does)
+			{
+				auto const view = ViewToggles_Now();
+				char const *const draw = view.drawMode == host::DrawMode::Polyline ? "polyline" : view.drawMode == host::DrawMode::FilledPolyline ? "filledpolyline" : view.drawMode == host::DrawMode::WireTextured ? "wire-textured" : "polygon";
+
+				printf("AVP_OpenInteng: keys: shot-%02d.png: view %s%s%s%s\n", keyShot, draw, view.gouraud == host::Gouraud::Off ? "+unlit" : "", view.headlight ? "+headlight" : "", PlacementLighting_LookOn() ? ", placement look" : "");
+			}
 			fflush(stdout);
 		}
 		GizmoScreen_AfterDraw();   // how far its arrow is off its length on the screen, with the camera the frame was drawn from (gizmolag)

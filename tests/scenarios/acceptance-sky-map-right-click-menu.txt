@@ -57,7 +57,8 @@ click-popup 6
 wait 900
 state
 expect-status home set: PLANET 3
-expect-status the ground view looks from there, at its sun
+# PLANET 3 at latitude 0, hour 0: its sun is under the horizon, and the small screen says so (the words come about 3 frames after the click, from the sky as drawn)
+expect-status the ground view looks from there; its sun is under the horizon
 # the star selected (a double click: one aims the ground view since 39603d59): Set home is off, in the game's words
 # the camera goes round PLANET 3, the selected one: the sun is drawn above it
 click-win 482 143 twice

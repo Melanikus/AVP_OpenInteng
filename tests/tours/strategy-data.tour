@@ -18,6 +18,9 @@
 # switch 1 on the roof at 8 m reads behind a wall at 135 too (it stands under the roof): kept only as where it is; its form is the picture.
 # A part must start by looking at the header's subject (bunky0), so the other subjects are looked at in the same step. Parts are separate runs of the editor, each from the level again.
 
+# A LINUX RUN'S KILL FOR EACH PART: 180 s, not the 60 of the other tours. Measured 2026-12-20 on a build of main with the screen entry, hidden, llvmpipe: the first part draws 445 frames every run and took 30 s on a quiet machine (load 9 on 32
+# processors) and 125 s on a busy one (load 21 to 41, other runs at the same time): the frames do not change, the machine's load does, so this is slowness and not a hang. The other four parts took 14 to 37 s.
+linuxseconds 180
 screen Strategy Data
 level Stranded.rif
 subject bunky0
@@ -101,7 +104,7 @@ step The switch: switch 1, picked from the list
 do menu:Find_Object>Find_Object,wait:10,press:switch_1
 settle 8
 step switch 1 seen from orbit, selected
-do orbit:switch_1:45:360:8000:135
+do orbit:switch_1:45:360:2500:135
 picture
 step Edit Strategy: switch 1 is a Multiple Target Switch, with the two door track objects as targets
 do rclick:640:360,wait:5,popup:Edit_Strategy

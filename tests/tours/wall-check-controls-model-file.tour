@@ -1,0 +1,12 @@
+# The wall check's control on a file of model objects (2026-12-20): MelPyth_MarHUD.RIF holds the weapons' hierarchies and has one module with no vertices, so no camera is ever
+# "in a room". The check must not turn a stop away for that: light 1 is seen from a stop that reads clear. (Its two siblings, on Stranded: wall-check-controls.tour.)
+screen   Light Sourcing (with Hierarchy)
+level    MelPyth_MarHUD.RIF
+subject  light_1
+wiki     Light Sourcing
+
+part     a file with no rooms
+# from: the light of this HUD file is a weapon in a small room: at 135 round the stop is outside the level; 315 round at 1783 mm is the first stop that reads clear
+step     light 1 is seen from a clear stop
+do       orbit:light_1:45:360:1783:315
+expect   log has orbit light 1: stop 1: clear

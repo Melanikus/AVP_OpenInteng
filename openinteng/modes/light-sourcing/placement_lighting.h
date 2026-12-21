@@ -17,6 +17,9 @@ bool PlacementLighting_Flip(char const **words);
 // DAT_008f4f0c: the placed objects with baked colours lit, the item's tick (editor_panels.cpp)
 bool PlacementLightingOn();
 
+// The mode's look is on (Object Placement started and not left): the modules plain, the objects as Lighting says. For the -keys run's view line
+bool PlacementLighting_LookOn();
+
 // Each frame before the level is drawn, with the screen's name: off the mode's own screens the look ends (the level drawn as the file has it again); only what changed since the last frame
 // is done (the look's start or end, a flip, a level opened again)
 void PlacementLighting_Frame(char const *screen);

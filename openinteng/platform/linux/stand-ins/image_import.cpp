@@ -9,7 +9,7 @@
 //   4. each side is read from the header and held to 1 .. kImageImportMostSide and kImageImportMostPixels in all BEFORE any pixel is decoded (ImageDecode_* does this itself, first);
 //   5. the whole picture is decoded to 32-bit BGRA, then scaled down (area average, every pixel counted) to at most mostPixels, its own size kept for the words.
 // Every refusal says why, for the status line, and gives nothing back.
-// NOT YET: JPEG (.jpg, .jpeg). A JPEG is refused in words that say so, until the decoder for it is here; its name is still known as a picture's.
+// A JPEG (.jpg, .jpeg) is taken when it is a baseline or a progressive one (image_decode_jpeg.cpp); a four-colour, 12-bit, arithmetic-coded or lossless one is refused in words that say so.
 #include <ctype.h>
 #include <stdint.h>
 #include <string.h>
@@ -149,9 +149,10 @@ namespace host
 				"bytes aren't a BMP's" : "its name ends in .jpg or .jpeg, but its bytes aren't a JPEG's", why);
 		}
 
-		if (kind == 3)
+		// A JPEG ends with its end marker (FF D9): one cut short, or with something after it, is refused as a PNG that does not end with its IEND is (the Windows read does the same)
+		if (kind == 3 && (bytes.size() < 4 || bytes[bytes.size() - 2] != 0xFF || bytes[bytes.size() - 1] != 0xD9))
 		{
-			return Refuse(ImageImportResult::BadPicture, "a JPEG can't be read on Linux yet: save it as a PNG or a BMP", why);
+			return Refuse(ImageImportResult::BadPicture, "it doesn't end as a JPEG ends (its end marker): cut short, or something added after it", why);
 		}
 
 		// A PNG ends with its IEND chunk (no data, and its CRC: twelve fixed bytes): one that doesn't is cut short, or has something after it (the Windows read refuses the same)
@@ -166,7 +167,8 @@ namespace host
 		ImagePixels picture;
 		std::string decodeWhy;
 		ImageDecodeResult const decoded = kind == 1 ? ImageDecode_Png(bytes.data(), bytes.size(), kImageImportMostSide, kImageImportMostPixels, &picture, &decodeWhy) :
-			ImageDecode_Bmp(bytes.data(), bytes.size(), kImageImportMostSide, kImageImportMostPixels, &picture, &decodeWhy);
+			kind == 2 ? ImageDecode_Bmp(bytes.data(), bytes.size(), kImageImportMostSide, kImageImportMostPixels, &picture, &decodeWhy) :
+			ImageDecode_Jpeg(bytes.data(), bytes.size(), kImageImportMostSide, kImageImportMostPixels, &picture, &decodeWhy);
 
 		if (decoded != ImageDecodeResult::Done)
 		{

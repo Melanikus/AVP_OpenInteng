@@ -16,3 +16,4 @@ openinteng/renderer/d3d9/draw_chain_stand_in.cpp   # R_DrawScreenToChain on Open
 openinteng/modes/video/smk_encoder.cpp   # the Smacker film encoder's calls (the Windows build has it in videomake_static), over the encoder library built here as smackerenc
 openinteng/modes/video/video_make.cpp   # Video mode's cut, level and film put in place (the Windows build has it in videomake_static): plain sums and the game's file calls
 openinteng/modes/shared/file_picker.cpp   # the editor's own file picker: the Windows build has Windows' common dialogs and the shell's folder dialog (file_picker.h)
+openinteng/platform/linux/stand-ins/sound_device.cpp   # the editor's part of "no sound device": the game's own choice of sound system (already in the game's Linux files the editor links), and one line of the editor's own about it (platform/shared/sound_device.h)

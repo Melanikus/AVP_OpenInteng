@@ -23,6 +23,9 @@ wait 1500
 expect-field-has skyshiphome Testship
 expect-field insetground off
 expect-screen-text HOME: Testship, round
+# the ship's words alone: three frames on, the planet's words about the ground view are not added after them (the 3 frame wait is the planet's only)
+expect-status the ground view looks from the ship
+expect-status-not looks from there
 picture 1
 chord Ctrl Z
 wait 1500

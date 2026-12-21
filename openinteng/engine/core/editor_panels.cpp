@@ -1690,7 +1690,8 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 	}
 
 	// Sky Map's ground inset, its words over its box (ground_proof_view.h)
-	if (host::GroundInset_Shown() && LevelObjects_Level() && !textPanelText && !MenuLoopUp())
+	// not while one of inteng's windows is open: the ground words stood under its labels (added 2026-12-20, found on Sky > Where on home... and Pace of the system...)
+	if (host::GroundInset_Shown() && LevelObjects_Level() && !textPanelText && !MenuLoopUp() && !host::Dialogs_IsOpen())
 	{
 		int insetX = 0, insetY = 0;
 		std::vector<std::string> const insetLines = host::GroundInset_Lines(&insetX, &insetY);

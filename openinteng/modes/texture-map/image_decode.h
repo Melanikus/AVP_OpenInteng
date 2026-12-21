@@ -16,6 +16,9 @@
 // WHAT IT TAKES: PNG: every colour type (grey, grey and alpha, colour, colour and alpha, palette) at every depth the format has (1, 2, 4, 8, 16), with a palette's see-through (tRNS) and a grey or
 // colour's one see-through colour, interlaced (Adam7) or not, one picture only (an animated PNG is refused). BMP: 1, 4, 8, 16, 24 and 32 bits, with a palette, with bit masks (16 and 32 bits),
 // run-length coded (RLE4, RLE8), bottom-up or top-down, the old OS/2 header and the Windows ones of 40, 52, 56, 108 and 124 bytes; a BMP that holds a JPEG or a PNG inside is refused.
+// JPEG (image_decode_jpeg.cpp): baseline and extended sequential (SOF0, SOF1) and progressive (SOF2), 8 bits, Huffman, grey or three components (YCbCr, or RGB when an Adobe part says so), any sampling the format allows,
+// restart intervals, one scan or one a component. REFUSED IN WORDS: CMYK and YCCK, 12 bits, arithmetic-coded, lossless, hierarchical. Its pixels are those of Windows' own decoder, every channel of every
+// pixel (5,512 pictures compared, 5,302 of them real files of one machine and 173 progressive: tests/host_image_decode_jpeg_wic_test.cpp); the memory it asks for is at most 7 bytes a pixel besides the file (the planes, then the pixels).
 #pragma once
 
 #include <stddef.h>
@@ -45,10 +48,12 @@ namespace host
 	// The picture's sides as its header says them, with nothing decoded. False with *why when the header is not a picture's.
 	bool ImageDecode_PngSides(uint8_t const *bytes, size_t size, uint32_t *width, uint32_t *height, std::string *why);
 	bool ImageDecode_BmpSides(uint8_t const *bytes, size_t size, uint32_t *width, uint32_t *height, std::string *why);
+	bool ImageDecode_JpegSides(uint8_t const *bytes, size_t size, uint32_t *width, uint32_t *height, std::string *why);   // image_decode_jpeg.cpp
 
 	// The picture decoded, all of it, as 32-bit BGRA. mostSide and mostPixels hold as above.
 	ImageDecodeResult ImageDecode_Png(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);
 	ImageDecodeResult ImageDecode_Bmp(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);
+	ImageDecodeResult ImageDecode_Jpeg(uint8_t const *bytes, size_t size, uint32_t mostSide, uint64_t mostPixels, ImagePixels *out, std::string *why);   // image_decode_jpeg.cpp: sequential and progressive
 
 	// A picture of more than mostPixels made smaller in proportion (each new pixel the average of the old ones it covers, every old pixel counted once), to
 	// (width x scale) by (height x scale) with scale = sqrt(mostPixels / (width x height)), each side at least 1; fileWidth and fileHeight stay as they were. A picture within mostPixels (or

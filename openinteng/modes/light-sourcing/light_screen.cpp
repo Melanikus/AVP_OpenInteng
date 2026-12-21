@@ -363,7 +363,10 @@ static void SaveTheIntensities(bool toolsSave)
 		GiveTheViewTheseColours(written);
 		LoadTheObjectListAgain();
 		trackDirty = true;
-		lightWords = std::string("Intensities saved for the ") + (toolsSave ? "tools" : "game") + " (doors " + (lightState.DoorsClosed() ? "closed" : "open") + "): " + std::to_string(counts.written) + " modules, " +
+		// the doors are the Doors bar's: the Hierarchy bar has no Doors rows, so its words say nothing of them
+		bool const doorsBar = barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].table, "0x5e1750") != 0;
+
+		lightWords = std::string("Intensities saved for the ") + (toolsSave ? "tools" : "game") + (doorsBar ? std::string(" (doors ") + (lightState.DoorsClosed() ? "closed" : "open") + ")" : std::string()) + ": " + std::to_string(counts.written) + " modules, " +
 			std::to_string(counts.vertices) + " vertices, " + std::to_string(counts.lightsOff) + " lights off" +
 			(counts.placedLeftOut ? ", " + std::to_string(counts.placedLeftOut) + " placed lights that follow a parent (AvPx) left out" : std::string()) +
 			"; Mode > Exit writes it to a file";

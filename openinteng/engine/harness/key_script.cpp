@@ -114,11 +114,11 @@ namespace host
 			return false;
 		}
 
-		// A letter a menu's or a pop-up's words can hold (letters, digits, _ for a space, . - ( ) / + ' and the colon: Texture Map's items are "Polys Shown: Textured")
+		// A letter a menu's or a pop-up's words can hold (letters, digits, _ for a space, . - ( ) / + ' # and the colon: Texture Map's items are "Polys Shown: Textured"; Set Parent's list rows are "bunky0 #98, carries riders")
 		bool MenuLetterAllowed(char letter)
 		{
 			return (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') || (letter >= '0' && letter <= '9') || letter == '_' || letter == '.' || letter == '-' || letter == '(' ||
-				letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':' || letter == '^';
+				letter == ')' || letter == '/' || letter == '+' || letter == '\'' || letter == ':' || letter == '^' || letter == '#';
 		}
 
 		// A letter of a menu's, a pop-up's or a window part's words as the step keeps it: _ is a space, ^ is a COMMA (a comma ends a step, and rows such as "Lighting: AvPx, all lit" have one),
@@ -183,7 +183,7 @@ namespace host
 
 				if (!MenuLetterAllowed(letter))
 				{
-					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
+					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' : # in each part, which '" + letter + "' is not";
 					return false;
 				}
 
@@ -234,7 +234,7 @@ namespace host
 
 				if (!MenuLetterAllowed(letter))
 				{
-					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' : in each part, which '" + letter + "' is not";
+					*why = verb + " takes letters, digits, _ for a space, ^ for a comma, and . - ( ) / + ' : # in each part, which '" + letter + "' is not";
 					return false;
 				}
 
@@ -262,6 +262,13 @@ namespace host
 		{
 			std::string name;
 			int frames = 1;
+
+			if (word == "reopen")
+			{
+				step->kind = KeyStepKind::Reopen;
+				step->frames = 1;
+				return true;
+			}
 
 			if (word == "shot")
 			{
