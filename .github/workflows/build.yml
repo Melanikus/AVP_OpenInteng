@@ -227,12 +227,13 @@ jobs:
         run: node projects/linux/make-sources.js --check
 
       - name: Install the packages the build needs, each at its pinned version
+        # the system's FFmpeg 6.1.1 (Ubuntu 24.04's own, from its signed archive): ONLY our video library is built against it (headers, and the four libraries it asks for by name); nothing of FFmpeg is built here or shipped
+        # (a comment is written here, never inside the folded list below: its words would be handed to apt-get as package names)
         env:
           PACKAGES: >-
             libx11-dev=2:1.8.7-1ubuntu0.1
             libgl-dev=1.7.0-1build1
             libasound2-dev=1.2.11-1ubuntu0.6
-            # the system's FFmpeg 6.1.1 (Ubuntu 24.04's own, from its signed archive): ONLY our video library is built against it (headers, and the four libraries it asks for by name); nothing of FFmpeg is built here or shipped
             libavformat-dev=7:6.1.1-3ubuntu5
             libavcodec-dev=7:6.1.1-3ubuntu5
             libavutil-dev=7:6.1.1-3ubuntu5
