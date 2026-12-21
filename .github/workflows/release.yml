@@ -671,11 +671,19 @@ jobs:
             echo "Put this folder's files in the Tools folder of your Aliens versus Predator Classic folder (the editor finds the game's folder as the one above its own), then run ./open_inteng."
             echo "The first time, it asks where the game is."
             echo "libopenal.so.1 (OpenAL Soft, built from its pinned source for this release) must stay beside open_inteng."
-            echo "oi_video_system.so (ours; it holds no FFmpeg) must stay beside open_inteng. Video mode reads an MP4 with YOUR system's FFmpeg libraries, which it loads when it needs them: on Ubuntu 24.04, sudo apt install libavformat60 libavcodec60 libavutil58 libswresample4. Without them the editor works as before and Video mode says what to install."
             echo "It needs your system's libX11.so.6 and libGL.so.1, and the C and C++ runtime of a current distribution (built on Ubuntu 24.04); they are not in this package."
             echo "shaders/glsl/ holds the game's GLSL shaders (text) and must stay beside open_inteng."
             echo "licences/README.txt was written for the Windows package: where it says AVP_OpenInteng.exe or openal32.dll, read open_inteng or libopenal.so.1. The libraries and how they are linked are the same."
             echo "BUILD.txt says how this package was built."
+            echo
+            echo "MP4 FILMS IN VIDEO MODE (.mp4, .m4v, .mov)"
+            echo "The editor reads the game's own films (.smk, .bik) by itself. An MP4 is read with your computer's own FFmpeg libraries, which this package does not include: oi_video_system.so (our code, beside open_inteng) loads them when you switch it on. On Ubuntu 24.04:"
+            echo "  1. Install FFmpeg's libraries (you have them already if the ffmpeg command is installed):"
+            echo "       sudo apt install libavformat60 libavcodec60 libavutil58 libswresample4"
+            echo "  2. Switch the video library on: open AVP_OpenInteng.ini, beside open_inteng (make it if it is not there), and put this line under [Editor] (write the [Editor] line too if the file has none):"
+            echo "       VideoLibrary=1"
+            echo "  3. Start the editor again."
+            echo "Without step 1 or step 2 the editor works as before, and Video mode says in its status line which step is missing."
           } > "$stage/README.txt"
           # The list of the files and their hashes is made BEFORE BUILD.txt exists (the shell makes the file the moment the redirect opens, so a list made inside it would hash a half-written
           # BUILD.txt and be a hash that can never match), and after README.txt, so that no file but BUILD.txt itself is left out.
