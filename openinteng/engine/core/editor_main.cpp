@@ -16929,6 +16929,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			static host::PlatformFloorPicture platformPicture;
 			static std::string platformRefusal;
 			static std::string platformWords;
+			static bool platformNoFile = false;   // the last Toggle on found no Platform.rim at all
 			static std::string platformLogged;   // the words last written to the log: one line for a file, not one for every Toggle on
 			static int32_t platformOffsetMm = 0;
 			static ULONGLONG platformTick = 0;
@@ -16941,6 +16942,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				host::PlatformFloorFile platformFile = host::PlatformFloorFile::NoFile;
 
 				platformPictureUsed = false;
+				platformNoFile = false;
 				platformRefusal.clear();
 				platformWords.clear();
 
@@ -16961,6 +16963,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				else
 				{
 					// no Platform.rim: inteng's white floor, said in words, so the white is no mystery (the file goes in the folder this program is in)
+					platformNoFile = true;
 					platformWords = "no Platform.rim beside the editor: the floor is drawn white";
 				}
 
@@ -16971,7 +16974,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 						LogString(platformWords);
 					}
 
-					statusWords = platformWords.c_str();
+					statusWords = ("Platform: on; " + platformWords).c_str();   // beside the toggle's own words, not instead of them
 				}
 				else
 				{
@@ -16997,6 +17000,9 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 
 			StateLine_Add("platformfloor", host::PlatformFloor_Words(platformWanted, platformPictureUsed, platformPicture.width, platformPicture.height, platformOffsetMm, platformRefusal));
+			// the Hierarchy screen draws no status line, so the floor says what it is in the screen's own text, beside the platform's speed (hierarchy_screen.cpp)
+			hierarchyMode.platformFloorWords = !platformWanted ? std::string() : platformPictureUsed ? "picture " + std::to_string((long long)platformPicture.width) + " x " + std::to_string((long long)platformPicture.height) :
+				!platformRefusal.empty() ? "white (" + platformRefusal + ")" : platformNoFile ? std::string("white (no Platform.rim beside the editor)") : std::string("white");
 			StateLine_Add("platformoffset", platformWanted ? std::to_string((long long)platformOffsetMm) : std::string());   // the offset alone, mm, for the harness to measure how far and which way the floor ran
 			std::vector<LevelViewTriangle> mergeTriangles;
 			bool const mergeWanted = TextureMergeFrame(&mergeTriangles);   // Texture Map's Merge viewing: the shape's polygons in their colours (texture_submodes.cpp)

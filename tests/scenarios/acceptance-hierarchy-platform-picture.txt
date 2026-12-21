@@ -4,10 +4,11 @@
 # made by hierarchy-platform/make-platform-rim.js into the editor's own folder, the repository holds no picture) is put beside the editor's program, and the floor must:
 #   (1) wear it, not be white, and stand BEHIND the model: the marine of the file ShotgunBot (hierarchy "Marine with Shotgun", sequence MarineStand_Standard) stands on the floor, its legs are the same
 #       pixels with the floor on as with it off (a floor drawn over the model would change them);
-#   (2) run at the SET speed, 200 mm a second here, slow enough that two pictures show WHICH WAY and HOW FAR: the offset (the state line's platformoffset) grows 120 to 320 mm between two pictures
-#       about a second apart, and the bands run DOWN the screen, toward a camera at -z (inteng: a positive speed lowers every v, platform_floor.h): in the first picture the rows 620 to 624 are in the
-#       yellow band, in the second the band that was above it, blue (the bands go red green blue yellow cyan magenta orange purple down the screen). The speed is set BEFORE the platform is put on, so the
-#       offset starts at 0 and the first picture is near 120 mm: the rows are chosen for the offsets 60 to 180 and a move of 170 to 260 mm (read from a run: the bands are 33 px tall there);
+#   (2) run at the SET speed, 200 mm a second here, slow enough that two pictures show WHICH WAY and HOW FAR. The speed is 0 until the first picture, so the offset STARTS at exactly 0 and that picture is
+#       the same at every run; then Platform > Set speed 200, and about a second later the second picture: the offset (the state line's platformoffset) has grown by 60 to 450 mm since the speed was set,
+#       and the bands have run DOWN the screen, toward a camera at -z (inteng: a positive speed lowers every v, platform_floor.h): the rows 612 to 616 are in the blue band in the first picture and in the
+#       band that was above it, green, in the second (the bands go red green blue yellow down the screen, 500 mm of floor and about 58 px each there, and 0.12 px a mm, read from a run: so a move of
+#       100 to 600 mm gives green in those rows, and a floor that ran the other way would give yellow);
 #   (3) stand still at speed 0: the offset and two pictures apart are the same; (4) be gone when the platform is off.
 # The camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower part of the view, the marine stands on it.
 make-level cmd /c cd /d "{exedir}" && node "{scenariodir}hierarchy-platform\make-platform-rim.js" good
@@ -26,7 +27,28 @@ expect-no-dialog
 wait 600
 expect-field-empty platformfloor
 expect-field-empty platformoffset
-# the speed first, with the platform off: 200 mm a second
+# the speed first, with the platform off: 0, so the offset STARTS at exactly 0 and the first picture is the same at every run
+click-bar Platform > Set speed
+expect-dialog Platform speed in mm/s
+key Back
+key Back
+key Back
+key Back
+key Back
+type 0
+key Enter
+expect-no-dialog
+picture 1
+# Platform > Toggle on/off: the floor, and it wears the picture
+click-bar Platform > Toggle on/off
+wait 400
+expect-field-has platformfloor picture 128 x 128, offset
+expect-hierarchy-text Platform floor: picture 128 x 128
+expect-hierarchy-text Platform speed
+picture 2
+# the band the rows 612 to 616 are in (blue), the offset 0: the same at every run
+expect-colour picture 290 612 20 5 0000ff 0.9 8
+# Platform > Set speed 200: it RUNS, from here; which way and how far: the offset has grown, and the band that was above (green) is now in those rows
 click-bar Platform > Set speed
 expect-dialog Platform speed in mm/s
 key Back
@@ -37,25 +59,16 @@ key Back
 type 200
 key Enter
 expect-no-dialog
-picture 1
-# Platform > Toggle on/off: the floor, and it wears the picture
-click-bar Platform > Toggle on/off
+remember-field platformoffset
 wait 400
-expect-field-has platformfloor picture 128 x 128, offset
-picture 2
+picture 3
+expect-field-grew platformoffset 60 450
+expect-colour picture 290 612 20 5 00ff00 0.9 8
+# the floor wears the picture: not white; and it is not the picture the platform was off in
 expect-colour-at-most picture 320 560 360 160 ffffff 0.05 8
 expect-pixels-changed-since 1 picture 320 560 360 160 0.05
 # the model is not covered: inside the marine's left leg (x 476 to 482, rows 430 to 509), the same pixels with the floor on as with it off
 expect-pixels-same-since 1 picture 476 430 7 80 0.01
-# the band the rows 620 to 624 are in
-expect-colour picture 290 620 20 5 ffff00 0.9 8
-# it runs, and which way and how far: the offset grew, and the band that was above is now there
-remember-field platformoffset
-wait 700
-picture 3
-expect-field-grew platformoffset 120 320
-expect-pixels-changed-since 2 picture 320 560 360 160 0.05
-expect-colour picture 290 620 20 5 0000ff 0.9 8
 # Platform > Set speed 0: it stands still
 click-bar Platform > Set speed
 expect-dialog Platform speed in mm/s

@@ -80,6 +80,7 @@ namespace host
 		int32_t collection = 0;              // the current collection's number
 		model::PlatformState platform = { 3000, 0 };   // the last speed (the exe's data: 3000) and last angle (0)
 		bool platformOn = false;             // Toggle on/off (DAT_00637118)
+		std::string platformFloorWords;      // what the floor is (set each frame by the editor while the platform is on, platform_floor.h): drawn by the screen beside the platform's speed; empty: nothing to say
 		std::vector<int32_t> applied;        // the shape sets applied to the view (inteng's view +0x28): a collection's members, one set (Select Single Set), or none
 		std::vector<std::string> models;     // the model files the editor found (avp_huds, names without .rif): the caller fills it when the mode is entered
 		std::string modelName;               // the model the mode works on ("" = the open level); set by the caller after it opened the file

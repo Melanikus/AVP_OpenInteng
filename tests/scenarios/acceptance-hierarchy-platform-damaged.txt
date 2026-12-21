@@ -22,6 +22,10 @@ click-bar Platform > Toggle on/off
 wait 400
 expect-field-has platformfloor white (Platform.rim is not used:
 expect-status Platform.rim is not used: its colour table runs past the end of the file; the plain white floor is shown
+expect-status Platform: on;
+# the screen draws no status line: the refusal is in its own text, beside the speed
+expect-hierarchy-text Platform floor: white (Platform.rim is not used: its colour table runs past the end of the file)
+expect-hierarchy-text Platform speed
 picture 1
 expect-colour picture 320 560 360 160 ffffff 0.50 8
 # off and on again: refused again, nothing breaks, and the log still holds ONE line of it

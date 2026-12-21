@@ -24,6 +24,10 @@ click-bar Platform > Toggle on/off
 wait 400
 expect-field-has platformfloor white
 expect-status no Platform.rim beside the editor: the floor is drawn white
+expect-status Platform: on;
+# this screen draws no status line, so the words are ALSO in its own text lines (hierarchy_screen.cpp), beside the speed, which stays
+expect-hierarchy-text Platform floor: white (no Platform.rim beside the editor)
+expect-hierarchy-text Platform speed
 picture 2
 expect-colour picture 0 420 1000 300 ffffff 0.20 8
 # and off again: gone
@@ -31,6 +35,7 @@ click-bar Platform > Toggle on/off
 wait 400
 picture 3
 expect-colour-at-most picture 0 420 1000 300 ffffff 0.05 8
+expect-hierarchy-count 0 Platform floor
 # on and off again twice more: the log holds the words once
 click-bar Platform > Toggle on/off
 wait 300

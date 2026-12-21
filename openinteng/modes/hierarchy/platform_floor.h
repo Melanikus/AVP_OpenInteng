@@ -57,6 +57,8 @@ namespace host
 
 	// true when `words` are news for the log: not empty and not the words last logged (kept in *lastLogged). Empty words clear it, so a refusal that comes back after a good or missing file is logged again.
 	// A held key, or a button pressed ten times, so writes one line for the same file, not one each time.
+	// THE WORDS HOLD NO FILE IDENTITY: the same words are the same problem, so a DIFFERENT damaged file refused with the same words is not logged again until something else (a good file, no file)
+	// has come between. That is meant: the log says what is wrong, once; the screen and the status line say it at every toggle.
 	bool PlatformFloor_IsNewWords(std::string *lastLogged, std::string const &words);
 
 	// the words the state line says of the floor: none/white/picture and the offset

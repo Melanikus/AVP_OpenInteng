@@ -1,7 +1,7 @@
 // make-platform-rim.js <recipe>, run IN the folder the file goes to (the scenarios cd to the editor's own folder first, as the water scenes cd to their data folder): a Platform.rim for the
 // acceptance scenarios of Hierarchy's platform floor (issue #205). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// The repository holds no picture, so the scenario makes one: a 128 x 128 RIM in the stock form (IFF ILBM, 8 planes, 256 colours: openinteng/engine/model/rim_write.h) of horizontal bands in eight
-// bright colours (none white), 16 rows each (250 mm of floor), so that a floor running along them shows. THE ARGUMENT IS A RECIPE'S NAME, found among the table's own names below: the file written
+// The repository holds no picture, so the scenario makes one: a 128 x 128 RIM in the stock form (IFF ILBM, 8 planes, 256 colours: openinteng/engine/model/rim_write.h) of horizontal bands in four
+// bright colours (red, green, blue, yellow; none white), 32 rows each (500 mm of floor), so that a floor running along them shows. THE ARGUMENT IS A RECIPE'S NAME, found among the table's own names below: the file written
 // is the table's (the name Platform.rim in the folder the program runs in); none of it comes from the command line.
 //   good       the picture
 //   truncated  the first 100 bytes of it
@@ -42,7 +42,7 @@ id('CMAP'); u32(768);
 for (let i = 0; i < 256; i++) { const c = i < palette.length ? palette[i] : [0, 0, 0]; bytes.push(c[0], c[1], c[2]); }
 id('BODY'); u32((width / 8) * planes * height);
 for (let y = 0; y < height; y++) {
-  const colour = Math.floor(y / 16) % palette.length;   // eight bands, 16 rows each
+  const colour = Math.floor(y / 32) % 4;   // four bands, 32 rows each: red, green, blue, yellow
   for (let plane = 0; plane < planes; plane++) {
     for (let b = 0; b < width / 8; b++) { bytes.push(((colour >> plane) & 1) ? 255 : 0); }
   }
