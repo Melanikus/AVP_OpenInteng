@@ -313,7 +313,7 @@ namespace host
 		}
 
 		// One count or size of the dialog: its label's name, its range and default, the help lines under it (plain words, each at most kAlienAutoWaypointHelpLetters
-		// letters: what it is, what more and what less do, with the scored runs' numbers), and the reason a refusal of it gives (none for the counts)
+		// letters: what it is, what more and what less do, in plain words with no test numbers), and the reason a refusal of it gives (none for the counts)
 		struct PlotField
 		{
 			char const *name;
@@ -329,19 +329,19 @@ namespace host
 		{
 			static std::vector<PlotField> const fields = {
 				{ "Climb-ins", kAutoPlotLeastClimbIns, kAutoPlotMostClimbIns, kAutoPlotDefaultClimbIns, false,
-					{ "The most floor-to-ceiling climbs per AI module; 0: each floor goes straight up." }, nullptr },
+					{ "The most floor-to-ceiling climbs in each AI module. 0: it has none of its own." }, nullptr },
 				{ "Get-outs", kAutoPlotLeastGetOuts, kAutoPlotMostGetOuts, kAutoPlotDefaultGetOuts, false,
-					{ "The most ceiling-to-floor attack drops per AI module; 0: drop where lanes end." }, nullptr },
+					{ "The most attack drops per AI module. 0: none: aliens drop where their way ends." }, nullptr },
 				{ "Corridor aim along (mm)", kAutoPlotLeastHighAlong, kAutoPlotMostHighAlong, kAutoPlotVolumeHighAlong, true,
-					{ "How far along a corridor a climber aims after a sloped side. Less: it wedges in",
-						"the crease (600: 1,636 stalled frames, 2500: 26); more slides it to the far end." }, "under 2500 every value tried broke the climb" },
+					{ "How far along the corridor, from the middle of the climb, a climbing alien's",
+						"waypoint is put. Less: it can stick in the corner; more: it goes farther on." }, "under 2500 a climbing alien can get stuck in the corner" },
 				{ "Upper-face aim, up (mm)", kAutoPlotLeastHighUp, kAutoPlotMostHighUp, kAutoPlotVolumeHighUp, true,
-					{ "How far up the sloped ceiling face the aim sits. More turns the climber into",
-						"the face (it backs off). Less, or a face shorter than up + under: the edge.",
-						"Scored only as 1000 with 300 and 1200 with 550: better on stretch 1, worse on 2." }, "only 1000 with 300 and 1200 with 550 were tested" },
+					{ "How far up the sloped ceiling face, from the wall, the waypoint is put. More:",
+						"the alien is turned into the face and backs off. Less, or a face shorter than",
+						"up and under together: the waypoint goes at the face's edge instead." }, nullptr },
 				{ "Upper-face aim, under (mm)", kAutoPlotLeastHighUnder, kAutoPlotMostHighUnder, kAutoPlotVolumeHighUnder, true,
-					{ "How far under that face the aim sits (tested only with up). More: the body may",
-						"never hold it; less nears the face, where no box holds it (the gencor01 loop)." }, "only 1000 with 300 and 1200 with 550 were tested" },
+					{ "How far under that face the waypoint is put. More: a hanging alien's body may",
+						"not hold it; less: it sits against the face, where no alien's box holds it." }, nullptr },
 			};
 
 			return fields;
@@ -405,10 +405,10 @@ namespace host
 		// take the Modules dialog past inteng's 480: the two box rows are a line each, 0x12, where the Airduct row alone was 0x18)
 		DialogWidget overwrite = Part(DialogWidgetType::Check, { 0x1e, y, 12, 12 }, std::string());
 
-		overwrite.checked = false;   // off: the modules that have alien waypoints, most likely Rebellion's own, are kept
+		overwrite.checked = false;   // off: the modules that have alien waypoints are kept as they are
 		spec.widgets.push_back(overwrite);
 		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x1e + 0x10, y, 0xe0, 0x12 }, "Overwrite already linked modules"));
-		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x118, y, 0x150, 0x12 }, "unticked: kept, most likely Rebellion's own"));
+		spec.widgets.push_back(Part(DialogWidgetType::Label, { 0x118, y, 0x150, 0x12 }, "unticked: modules with alien waypoints are kept"));
 		y += 0x12;
 
 		// THE OWNER'S SIZES (autoplot_volumes.h): where a climber aims after a sloped side

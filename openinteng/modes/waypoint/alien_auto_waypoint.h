@@ -58,7 +58,7 @@ namespace host
 	// THE PLOT DIALOG, from inteng's own parts: its TEXT dialog's window (FUN_00474350, dialog_box.h) with its words at (0x12, 0x12), Ok a quarter and Cancel half way across
 	// under the last field. 620 wide (inteng's is 400: the help lines need the room) and as tall as its fields, inside inteng's 640 x 480 screen. Modules' names go in Write
 	// asc file's long edit (300 wide). Then, each a TEXT field (0x96 x 0x12) started with its default, its label to the right at x 0xbe naming its range and its default,
-	// and its plain help lines under it (what it does, what more and less do, with the scored runs' numbers; at most kAlienAutoWaypointHelpLetters letters a line):
+	// and its plain help lines under it (what it does, what more and less do, in plain words with no test numbers; at most kAlienAutoWaypointHelpLetters letters a line):
 	//   - the two COUNTS, climb-ins and get-outs (the owner 11-20);
 	//   - the AIRDUCT TICK BOX (the owner 11-20 night; unticked by default since his 19:06): inteng's own check box (FUN_0057d670, 12 x 12) at the fields' x, with its label
 	//     to its right, as Path's Loop box has (path_screen.cpp); UNTICKED as the dialog opens (AutoPlotVolumeCounts().airduct);
@@ -97,8 +97,8 @@ namespace host
 	std::string AlienAutoWaypoint_LinkedKeptWords(size_t kept);
 
 	// The answers' two counts and three sizes (AlienAutoWaypoint_ParseCount, in the planner's ranges, empty is the default) and the tick, into the planner's counts. False,
-	// with *why naming the field and what was typed, when one is refused; a size's refusal also gives the reason for its range (along: "under 2500 every value tried broke
-	// the climb"; up and under: "only 1000 with 300 and 1200 with 550 were tested"). *counts is then not changed
+	// with *why naming the field and what was typed, when one is refused; a size's refusal may also give the reason for its range (along: "under 2500 a climbing alien can get
+	// stuck in the corner"; up and under: none). *counts is then not changed
 	bool AlienAutoWaypoint_PlotCounts(AlienAutoWaypointPlotAnswers const &answers, AutoPlotVolumeCounts *counts, std::string *why);
 
 	// THE EDITOR'S SIDE (alien_auto_waypoint_editor.cpp, not in the pure tests): Waypoint mode's command for Modules (true when it was it): the line dialog, then the run on Ok.
