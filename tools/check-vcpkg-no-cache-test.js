@@ -61,6 +61,11 @@ const refusals = [
 	{ what: 'a plain vcpkg install, in a workflow with no workflow-level env', files: { 'build.yml': ['jobs:', '  build:', '    steps:', '      - name: Build the libraries', '        run: vcpkg install --triplet x86-windows'].join('\n') }, says: 'workflow-level env' },
 	{ what: 'the workflow-level env there but set to a provider', files: { 'build.yml': build.replace('env:\n  VCPKG_BINARY_SOURCES: clear\n', 'env:\n  VCPKG_BINARY_SOURCES: clear;files,x,read\n') }, says: 'must be exactly clear' },
 	{ what: 'the setting only in a job\'s env, not the workflow\'s (a second job would not have it)', files: { 'build.yml': ['jobs:', '  build:', '    env:', '      VCPKG_BINARY_SOURCES: clear', '    steps:', '      - name: Build the libraries', '        run: vcpkg install'].join('\n') }, says: 'workflow-level env' },
+	// A step that HAS the setting clear but changes it inside its script (found by a probe of the second version of this check)
+	{ what: 'a script that adds a provider with $env: +=', files: { 'build.yml': build.replace("          & (Join-Path $root 'vcpkg.exe') install", "          $env:VCPKG_BINARY_SOURCES += ';files,D:\\kept,read'\n          & (Join-Path $root 'vcpkg.exe') install") }, says: 'set only there' },
+	{ what: 'a script that sets it with SetEnvironmentVariable', files: { 'build.yml': build.replace("          & (Join-Path $root 'vcpkg.exe') install", "          [Environment]::SetEnvironmentVariable('VCPKG_BINARY_SOURCES','files,D:\\kept,read')\n          & (Join-Path $root 'vcpkg.exe') install") }, says: 'set only there' },
+	{ what: 'a script that writes it to GITHUB_ENV', files: { 'build.yml': build.replace("          & (Join-Path $root 'vcpkg.exe') install", "          echo 'VCPKG_BINARY_SOURCES=files,x,read' >> $env:GITHUB_ENV\n          & (Join-Path $root 'vcpkg.exe') install") }, says: 'set only there' },
+	{ what: 'the name in other letters (Windows reads it the same)', files: { 'build.yml': build.replace("          & (Join-Path $root 'vcpkg.exe') install", "          $env:vcpkg_binary_sources = 'files,x,read'\n          & (Join-Path $root 'vcpkg.exe') install") }, says: 'set only there' },
 	{ what: 'no workflows at all', files: {}, says: 'there are no workflows' },
 ];
 for (const c of refusals) {

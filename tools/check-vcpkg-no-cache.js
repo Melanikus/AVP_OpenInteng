@@ -7,7 +7,8 @@
 //
 // It refuses, naming the file and the line:
 //   1. an actions/cache step (cache, cache/restore or cache/save) that has anything to do with vcpkg, or any text naming vcpkg-archives;
-//   2. a VCPKG_BINARY_SOURCES setting that is not exactly "clear", and any --binarysource that is not written exactly --binarysource=clear or --binarysource clear (files, nuget,
+//   2. any line that names VCPKG_BINARY_SOURCES other than as the YAML key line "VCPKG_BINARY_SOURCES: clear" (a different value, or a script changing it: $env: assignments and +=,
+//      SetEnvironmentVariable, a line written to GITHUB_ENV), and any --binarysource that is not written exactly --binarysource=clear or --binarysource clear (files, nuget,
 //      x-gha, http: any provider brings built code in; a quoted value, or one that goes on after clear, is refused too, so no shape of the flag hides one);
 //   3. a workflow file that mentions vcpkg and does not set VCPKG_BINARY_SOURCES: clear in its WORKFLOW-level env (every step of every job inherits it, whatever the step runs: a
 //      variable that holds vcpkg.exe, a plain "vcpkg install", a script that calls it); with none, vcpkg uses its default cache folder of the machine it runs on;
@@ -64,8 +65,9 @@ for (const file of files) {
 	for (const line of lines) {
 		if (/vcpkg-archives/i.test(line.text)) problems.push(`${where}:${line.n} names vcpkg-archives, the folder of kept vcpkg builds`);
 
-		const binary = /VCPKG_BINARY_SOURCES\s*[:=]\s*(.*?)\s*$/.exec(line.text);
-		if (binary && binary[1].replace(/^['"]|['"]$/g, '') !== 'clear') problems.push(`${where}:${line.n} sets VCPKG_BINARY_SOURCES to "${binary[1]}", and it must be exactly clear (no provider: nothing built is taken from anywhere)`);
+		// The name may appear only as the YAML key line "VCPKG_BINARY_SOURCES: clear" (the name is read whatever its letters' case: Windows reads it so): any other line that names it
+		// is a script changing it (an assignment, +=, SetEnvironmentVariable, a line written to the file GITHUB_ENV) and is refused, whatever value it gives
+		if (/VCPKG_BINARY_SOURCES/i.test(line.text) && !/^\s+VCPKG_BINARY_SOURCES: clear\s*$/.test(line.text)) problems.push(`${where}:${line.n} names VCPKG_BINARY_SOURCES other than as the key line "VCPKG_BINARY_SOURCES: clear": it must be exactly clear and set only there (no provider: nothing built is taken from anywhere), never changed by a script`);
 
 		// Every --binarysource on the line is read, and each must be followed by exactly =clear or a space and clear, and nothing that goes on after the word
 		for (const after of line.text.split(/--binarysource/i).slice(1)) {
