@@ -630,6 +630,58 @@ static void TestUsePick()
 	Check(Selection_Get().kind == SelectedKind::Object && strstr(said, "Not picked") != 0, "and the same for a module numbered below 0");
 }
 
+static bool FarStart(int32_t fx, int32_t fy, int32_t fz, int32_t dx, int32_t dy, int32_t dz, int32_t px, int32_t py, int32_t pz, int32_t radius, int32_t start[3], int32_t *moved)
+{
+	int32_t const from[3] = { fx, fy, fz };
+	int32_t const direction[3] = { dx, dy, dz };
+	int32_t const place[3] = { px, py, pz };
+
+	return PickFar_Start(from, direction, place, radius, start, moved);
+}
+
+static void TestFarStart()
+{
+	puts("The second look at a module past the game's limit of place:");
+
+	int32_t start[3] = { 7, 7, 7 };
+	int32_t moved = 7;
+
+	Check(FarStart(0, 0, 0, 65536, 0, 0, 1100000, 0, 0, 100000, start, &moved) && moved == 975000 && start[0] == -125000 && start[1] == 0 && start[2] == 0,
+		"a module 1,100,000 ahead with a radius of 100,000: the start is moved to 1.25 radii short of it, and put in the module's own world");
+
+	Check(FarStart(0, 0, 0, 0, 65536, 0, 0, 1100000, 50000, 100000, start, &moved) && moved == 975000 && start[0] == 0 && start[1] == -125000 && start[2] == -50000,
+		"and the same down the other way, with the module off the line by less than its radius");
+
+	Check(!FarStart(0, 0, 0, 65536, 0, 0, 1100000, 200000, 0, 100000, start, &moved), "a line that misses the bounding sphere makes no start");
+	Check(!FarStart(0, 0, 0, -65536, 0, 0, 1100000, 0, 0, 100000, start, &moved), "a module all behind the start makes none");
+	Check(!FarStart(0, 0, 0, 65536, 0, 0, 1100000, 0, 0, -1, start, &moved), "a radius below 0 makes none");
+	Check(!FarStart(0, 0, 0, 0, 0, 0, 1100000, 0, 0, 100000, start, &moved), "a direction with no length makes none");
+	Check(!FarStart(0, 0, 0, 65536, 0, 0, 20000000, 0, 0, 1000, start, &moved), "a module past the game's own reach (10,000,000, where its line of sight starts) makes none");
+
+	// the hostile ones (Tao 1 and 3): a level's places and radius, and a camera, as large as a whole number holds
+	int32_t const most = 2147483647;
+
+	Check(!FarStart(-2100000000, 0, 0, 65536, 0, 0, 2100000000, 0, 0, most, start, &moved), "a place of 2,100,000,000 with the camera at -2,100,000,000 and a radius of 2^31-1 makes none, and nothing wraps");
+	Check(!FarStart(2100000000, 0, 0, -65536, 0, 0, -2100000000, 0, 0, most, start, &moved), "the same from the other side");
+	Check(!FarStart(-most, -most, -most, 65536, 65536, 65536, most, most, most, most, start, &moved), "a camera and a place at the corners of what a whole number holds make none");
+	Check(!FarStart(0, 0, 0, 65536, 0, 0, 1100000, 0, 0, most, start, &moved), "a radius of 2^31-1 round a module 1,100,000 ahead: the start would be past the game's limit of place, so none");
+	Check(!FarStart(0, 0, 0, 65536, 0, 0, 1100000, 0, 0, 900000, start, &moved), "a camera inside a big module, where the start can't be moved forward, and would stay past the limit of place: none");
+
+	// the answers that are made stay small enough for the sums that follow
+	int32_t const place[3] = { 10500000, 0, 0 };
+	int32_t const from[3] = { 0, 0, 0 };
+	int32_t const direction[3] = { 65536, 0, 0 };
+
+	Check(PickFar_Start(from, direction, place, 600000, start, &moved) && moved == 9750000 && moved < kPickFarReach && start[0] == -750000,
+		"the farthest module the game's reach lets in: how far it was moved is below 10,000,000, so adding the game's own distance can't wrap");
+
+	int32_t kept[3] = { 5, 6, 7 };
+	int32_t keptMoved = 8;
+
+	FarStart(-2100000000, 0, 0, 65536, 0, 0, 2100000000, 0, 0, most, kept, &keptMoved);
+	Check(kept[0] == 5 && kept[1] == 6 && kept[2] == 7 && keptMoved == 8, "and when it makes none, it writes nothing");
+}
+
 int main()
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -641,6 +693,7 @@ int main()
 	TestSelection();
 	TestWords();
 	TestUsePick();
+	TestFarStart();
 
 	printf("%s: %d check(s) failed\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed", checksFailed);
 	return checksFailed ? 1 : 0;

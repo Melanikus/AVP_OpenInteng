@@ -169,9 +169,11 @@ struct FarHit
 	int polygon = -1;
 };
 
-static void LookAtTheFarModules(VECTORCH const &direction, VECTORCH const &from, FarHit *best)
+// leaving: the blocks the first look left out of the list on purpose (Snap To Vertex's moving copy, placement's real block): the second look leaves them out too
+static void LookAtTheFarModules(VECTORCH const &direction, VECTORCH const &from, void const *const leaving[2], FarHit *best)
 {
-	// the blocks to look at are taken first, because the list is borrowed for each look
+	// the blocks to look at are taken first, because the list is borrowed for each look. At most 64 are taken, in the list's order; stock Genshd1 has 2 past the limit, and a level with more than 64 is not a
+	// real map (every one beyond the 64th is not looked at again, which leaves it as the game's own line of sight left it: never picked)
 	DISPLAYBLOCK *beyond[64];
 	int farCount = 0;
 
@@ -179,44 +181,39 @@ static void LookAtTheFarModules(VECTORCH const &direction, VECTORCH const &from,
 	{
 		DISPLAYBLOCK *const block = OnScreenBlockList[i];
 
-		if (block && block->ObMyModule && block->ObShapeData && PlaceIsPastTheLineOfSight(block->ObWorld))
+		if (block && (void const *)block != leaving[0] && (void const *)block != leaving[1] && block->ObMyModule && block->ObShapeData && PlaceIsPastTheLineOfSight(block->ObWorld))
 		{
 			beyond[farCount++] = block;
 		}
 	}
 
-	double const length = sqrt((double)direction.vx * direction.vx + (double)direction.vy * direction.vy + (double)direction.vz * direction.vz);
-
-	if (farCount == 0 || length < 1.0)
+	if (farCount == 0)
 	{
 		return;
 	}
 
-	double const unit[3] = { direction.vx / length, direction.vy / length, direction.vz / length };
+	int32_t const lineFrom[3] = { from.vx, from.vy, from.vz };
+	int32_t const lineDirection3[3] = { direction.vx, direction.vy, direction.vz };
 
 	for (int k = 0; k < farCount; k++)
 	{
 		DISPLAYBLOCK *const block = beyond[k];
 		VECTORCH const place = block->ObWorld;
-		double const radius = (double)block->ObShapeData->shaperadius;
-		double const toModule[3] = { (double)place.vx - from.vx, (double)place.vy - from.vy, (double)place.vz - from.vz };
-		double const along = toModule[0] * unit[0] + toModule[1] * unit[1] + toModule[2] * unit[2];
-		double const squared = toModule[0] * toModule[0] + toModule[1] * toModule[1] + toModule[2] * toModule[2] - along * along;
+		int32_t const placeWhole[3] = { place.vx, place.vy, place.vz };
+		int32_t startWhole[3];
+		int32_t moved = 0;
 
-		// the line must pass through the module's bounding sphere, and not have it all behind the start
-		if (along < -radius || squared > radius * radius)
+		// where the line starts in the module's own little world, and how far it was moved: worked out and checked in pick_ray.cpp (a hostile place or radius skips the module, never wraps a sum)
+		if (!host::PickFar_Start(lineFrom, lineDirection3, placeWhole, (int32_t)block->ObShapeData->shaperadius, startWhole, &moved))
 		{
 			continue;
 		}
 
-		double const forward = along - 1.25 * radius > 0.0 ? along - 1.25 * radius : 0.0;
-		int const moved = (int)forward;
 		VECTORCH start;
 
-		// the start, in the module's own little world (its place at 0)
-		start.vx = (int)llround((double)from.vx + unit[0] * moved) - place.vx;
-		start.vy = (int)llround((double)from.vy + unit[1] * moved) - place.vy;
-		start.vz = (int)llround((double)from.vz + unit[2] * moved) - place.vz;
+		start.vx = startWhole[0];
+		start.vy = startWhole[1];
+		start.vz = startWhole[2];
 
 		VECTORCH lineDirection = direction;
 		int const savedCount = NumOnScreenBlocks;
@@ -316,7 +313,7 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 		SECTION_DATA *const firstSection = LOS_HModel_Section;
 		FarHit farHit;
 
-		LookAtTheFarModules(farDirection, farFrom, &farHit);
+		LookAtTheFarModules(farDirection, farFrom, leaving, &farHit);
 
 		if (farHit.block && (!firstBlock || farHit.lambda < firstLambda))
 		{
