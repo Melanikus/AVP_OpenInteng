@@ -245,7 +245,7 @@ if(OI_VIDEO_SYSTEM_LIBRARY)
 	# Its warnings are ON, unlike the editor's files: it is built with none (-Wall -Wextra), and a new one shows in the build's log
 	target_compile_options(oi_video_system PRIVATE ${OI_WORD_FLAG} -msse2 -mfpmath=sse -funsigned-char -ffp-contract=off -O2 -fno-strict-aliasing -fwrapv -Wall -Wextra
 		-include ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/include/editor_compat.h
-		-fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=2)
+		-fstack-protector-all -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3)   # the same checks and the same fortify level as OI_HARDENING_COMPILE gives the program
 	target_link_libraries(oi_video_system PRIVATE PkgConfig::OI_SYSTEM_FFMPEG)
 	# every name it uses must be found when it is linked (--no-undefined), only the version script's one is exported, full RELRO with immediate binding, a stack that is not executable
 	target_link_options(oi_video_system PRIVATE ${OI_WORD_FLAG} -Wl,--version-script=${OI_VIDEO_SYSTEM_MAP} -Wl,--no-undefined -Wl,-z,relro,-z,now -Wl,-z,noexecstack)
@@ -357,6 +357,11 @@ add_executable(yuv_to_bgra_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/yuv_to_b
 target_compile_options(yuv_to_bgra_test PRIVATE ${OI_WORD_FLAG})
 target_link_options(yuv_to_bgra_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME yuv_to_bgra_test COMMAND yuv_to_bgra_test)
+# video_system_versions_test (added 2026-12-21): which FFmpeg, found at run time, the video library may use (stand-ins/oi_video_system_versions.h): the same major and not older, tried on numbers. No FFmpeg in it.
+add_executable(video_system_versions_test ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_versions_test.cpp)
+target_compile_options(video_system_versions_test PRIVATE ${OI_WORD_FLAG})
+target_link_options(video_system_versions_test PRIVATE ${OI_WORD_FLAG})
+add_test(NAME video_system_versions_test COMMAND video_system_versions_test)
 
 # THE LEVEL'S SAVE ON LINUX: the Windows test of it (tests/host_level_save_test.cpp), the same file, built from the same list of sources its .args names (the Windows time file taken for its POSIX twin),
 # over the Linux stand-ins, with the Windows names it uses given by tests/linux/win_test_compat.h. It needs a stock level (the game's own, a file this machine has only where the game is), so it is NOT built with the

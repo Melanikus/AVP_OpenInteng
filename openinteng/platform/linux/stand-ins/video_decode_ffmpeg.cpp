@@ -267,7 +267,8 @@ namespace host
 
 				// THE PROBE RUNS THE DECODERS TOO (avformat_find_stream_info opens each stream's codec and decodes the first pictures to learn their shape: demux.c, try_decode_frame). They must be held to the
 				// same rules as the decoder opened below, or a hostile file's picture size is allocated and its film grain applied before any limit of ours is looked at: for every stream, the most pixels
-				// (the limit's side squared), the film grain asked as side data (so the grain code never runs), and one thread. A file with more streams than any film has is refused first.
+				// (the limit's side squared), the film grain asked as side data (so the grain code never runs), one thread, and the codec whitelist said to each one by name (h264, aac), so that
+				// no decoder but those two is opened by the probe, whatever the file names and whatever the system's FFmpeg holds. A file with more streams than any film has is refused first.
 				if (format->nb_streams > (unsigned)kMostStreams)
 				{
 					Close();
@@ -281,7 +282,7 @@ namespace host
 				for (unsigned i = 0; probeOptions && i < streamCount; i++)
 				{
 					probeOptions = av_dict_set_int(&perStream[i], "max_pixels", (int64_t)limits.mostSide * (int64_t)limits.mostSide, 0) >= 0 && av_dict_set(&perStream[i], "export_side_data", "film_grain", 0) >= 0 &&
-						av_dict_set_int(&perStream[i], "threads", 1, 0) >= 0;
+						av_dict_set_int(&perStream[i], "threads", 1, 0) >= 0 && av_dict_set(&perStream[i], "codec_whitelist", kCodecWhitelist, 0) >= 0;
 				}
 
 				int const probed = probeOptions ? avformat_find_stream_info(format, perStream) : AVERROR(ENOMEM);

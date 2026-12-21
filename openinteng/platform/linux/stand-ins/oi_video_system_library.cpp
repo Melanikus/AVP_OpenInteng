@@ -8,13 +8,15 @@
 //   - every pointer and room the editor gives, before it is used: a call with a NULL where one is needed, or a room of 0, is refused (OI_VIDEO_SYSTEM_BAD_CALL, or 0) and nothing is written;
 //   - the ending must end inside its 16 bytes;
 //   - a picture is copied only when the wrapper's is exactly width * height * 4 bytes and fits the room; a sound only when it is exactly the count asked for and fits the room;
-//   - the version check (check): the FFmpeg the library finds at run time must be the major versions it was built against, every one of the four, and must have the MOV reader and
-//     the H.264 and AAC decoders. A library that fails it is never used for a film (the editor's rule).
+//   - the version check (check): the FFmpeg the library finds at run time must be the major versions it was built against and NOT OLDER than them, every one of the four
+//     (oi_video_system_versions.h), and must have the MOV reader and the H.264 and AAC decoders. A library that fails it is never used for a film (the editor's rule). Its words have
+//     no "Import video: " of their own: the editor's loader puts it first.
 // The library's only exported name is oi_video_system_table: the build gives it -fvisibility=hidden and a version script that keeps every other name local (CMakeLists.txt).
 #ifdef OI_VIDEO_SYSTEM_LIBRARY
 
 #include "oi_video_system.h"
 
+#include "oi_video_system_versions.h"
 #include "ffmpeg_decoder.h"
 #include "video_decode.h"
 
@@ -129,15 +131,12 @@ namespace
 	{
 		try
 		{
+			// each of the four: the same major as the one this library was built against, and not older than it (oi_video_system_versions.h says why an older minor is refused: its structs
+			// are shorter than the ones this library reads)
 			for (LibraryVersion const &library : kLibraries)
 			{
-				unsigned const found = library.found();
-
-				if (AV_VERSION_MAJOR(found) != library.builtMajor)
+				if (!oi_video_system::VersionFits(library.name, library.found(), oi_video_system::VersionNumber(library.builtMajor, library.builtMinor, library.builtMicro), why, whyRoom))
 				{
-					std::string const words = std::string("Import video: this system's ") + library.name + " is version " + std::to_string(AV_VERSION_MAJOR(found)) + "." +
-						std::to_string(AV_VERSION_MINOR(found)) + ", and the video library was built for version " + std::to_string(library.builtMajor) + ": it is not used";
-					PutWords(why, whyRoom, words);
 					return 0;
 				}
 			}
@@ -145,13 +144,13 @@ namespace
 			// the reader and the two decoders the wrapper asks for by name: a system FFmpeg built without one of them cannot read the films the editor takes
 			if (!av_find_input_format("mov"))
 			{
-				PutWords(why, whyRoom, "Import video: this system's FFmpeg has no reader for MP4 and MOV files: the video library is not used");
+				PutWords(why, whyRoom, "this system's FFmpeg has no reader for MP4 and MOV files: the video library is not used");
 				return 0;
 			}
 
 			if (!avcodec_find_decoder(AV_CODEC_ID_H264) || !avcodec_find_decoder(AV_CODEC_ID_AAC))
 			{
-				PutWords(why, whyRoom, "Import video: this system's FFmpeg has no H.264 picture decoder or no AAC sound decoder: the video library is not used");
+				PutWords(why, whyRoom, "this system's FFmpeg has no H.264 picture decoder or no AAC sound decoder: the video library is not used");
 				return 0;
 			}
 
@@ -160,7 +159,7 @@ namespace
 		}
 		catch (...)
 		{
-			PutWords(why, whyRoom, "Import video: the video library's version check failed (no memory)");
+			PutWords(why, whyRoom, "the video library's version check failed (no memory)");
 			return 0;
 		}
 	}
