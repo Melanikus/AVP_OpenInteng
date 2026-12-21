@@ -57,9 +57,23 @@ fi
 required=$(grep -v -E '^[[:space:]]*(#|$)' tools/avpx-required-checks.txt || true)
 [ -n "$required" ] || fail "tools/avpx-required-checks.txt names no checks. Fill it in from AvPx's branch protection"
 while IFS= read -r name; do
-	if ! printf '%s\n' "$runs" | awk -F '\t' -v want="$name" '$1 == want && $3 == "success" { found = 1 } END { exit !found }'; then
-		fail "The required check '$name' didn't pass on the pin"
+	if printf '%s\n' "$runs" | awk -F '\t' -v want="$name" '$1 == want && $3 == "success" { found = 1 } END { exit !found }'; then
+		continue
 	fi
+
+	# SKIPPED, BUT PROVEN (2026-12-21): a push to AvPx's avpx_main skips its heavy jobs when the pull request it came from ran them on the same code (AvPx's tools/ci-proven.sh, and
+	# this repository's copy of it, the same file). A required check whose every answer on the pin is skipped passes only with that proof, which also needs a success of that name on the pull
+	# request's last commit. Said in the log, with the pull request and the commit the answer came from. Any other answer, or a proof that cannot be had, fails as before.
+	if printf '%s\n' "$runs" | awk -F '\t' -v want="$name" '$1 == want { seen = 1 } $1 == want && $3 != "skipped" { other = 1 } END { exit !(seen && !other) }'; then
+		proof=$(bash tools/ci-proven.sh "$repo" "$pin" avpx_main "$name") || true
+		if [[ "$proof" =~ ^proven\ ([0-9a-f]{40})\ ([0-9]+)$ ]]; then
+			echo "The required check '$name' was skipped on the pin, which the pull request it came from proved: took its answer from AvPx's #${BASH_REMATCH[2]}, last commit ${BASH_REMATCH[1]}, where it was a success."
+			continue
+		fi
+		fail "The required check '$name' was skipped on the pin and nothing proves it ran on this code: $proof"
+	fi
+
+	fail "The required check '$name' didn't pass on the pin"
 done <<< "$required"
 echo "Every check on the pin passed, the required ones included."
 

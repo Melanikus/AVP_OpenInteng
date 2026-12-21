@@ -50,8 +50,51 @@ env:
   SNYK_CLI_SHA256: 5f323f45885341ea1473639859271925912ece82a2f77bc146bb4468f9838840
 
 jobs:
+  # WAS THIS EXACT CODE ALREADY PROVEN BY ITS PULL REQUEST? (added 2026-12-21 for the AvP port.) On a push to main the Windows jobs below and the Linux ones that follow them skip when it did, and tools/check-pin.sh and the release's own check read the pull request's answers instead (they take the same proof). The two Snyk scans are never skipped here: their uploads keep the Security tab's alerts for main true.
+  # tools/ci-proven.sh says it, from GitHub's own records, and ONLY ON A PUSH to the branch (a pull request, the nightly run and a run by hand are never proven). Anything but "proven" (GitHub not answering,
+  # a tree that differs, a head that did not hold the branch, a check of the head that is not a success) means every job runs, as before: nothing is skipped on doubt. The line it prints goes to this run's
+  # summary either way, so the run's page says why the jobs below ran or skipped.
+  proven:
+    name: Was this code proven by its pull request?
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read   # the pull request that came into the branch with this commit
+      checks: read          # the checks of its last commit
+    outputs:
+      proven: ${{ steps.say.outputs.proven }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Say whether the pull request proved this code
+        id: say
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          proven=false
+          answer="not proven: this is not a push to main"
+          if [ "$EVENT" = "push" ]; then
+            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests (1 of 4)' 'Unit tests (2 of 4)' 'Unit tests (3 of 4)' 'Unit tests (4 of 4)' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
+              proven=true
+              set -- $answer
+              answer="proven by PR #$3, head $2: every check below that this run skips was a success there"
+            fi
+          fi
+          echo "proven=$proven" >> "$GITHUB_OUTPUT"
+          echo "$answer"
+          echo "### $answer" >> "$GITHUB_STEP_SUMMARY"
+
   build:
     name: Build the editor
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}   # skipped only when the pull request proved this code (the first job); a failed first job runs it
     runs-on: windows-2025-vs2026   # pinned: Windows Server 2025 with Visual Studio 2026, the compiler we build with
     timeout-minutes: 120           # the libraries may be built from source, so this can take a while, but it mustn't sit forever
     steps:
@@ -169,6 +212,8 @@ jobs:
 
   unit-tests:
     name: Unit tests (${{ matrix.part }} of 4)
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}   # skipped only when the pull request proved this code (the first job); a failed first job runs it
     runs-on: windows-2025-vs2026   # pinned, as above
     timeout-minutes: 45            # a test that hangs is stopped by the runner script after its own time; this is for the whole job
     strategy:

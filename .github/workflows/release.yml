@@ -50,12 +50,19 @@ jobs:
     runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
     timeout-minutes: 10
     permissions:
-      contents: read   # to read the code, and which tags there are
-      checks: read     # to read the checks of this commit
+      contents: read        # to read the code, and which tags there are
+      checks: read          # to read the checks of this commit
+      pull-requests: read   # the pull request a skipped check was proved by (tools/ci-proven.sh)
     outputs:
       tag: ${{ steps.refuse.outputs.tag }}
       prerelease: ${{ steps.refuse.outputs.prerelease }}
     steps:
+      # The code is here for the proof (tools/ci-proven.sh) that reads a check main's own run skipped because the pull request had run it on the same code
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       # The version comes in through a setting and is never written into the command, because a person types it.
       - name: Refuse anything that may not be released
         id: refuse
@@ -73,13 +80,22 @@ jobs:
           if ($tip -cne $env:GITHUB_SHA) { throw "main has moved on to $tip, so this commit is no longer its tip" }
 
           # Every check a pull request into main runs has to have passed on this very commit, by name, each once at least, and none failed.
-          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Build the editor on Linux (32-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests", "The editor says what to install when the system's FFmpeg is missing"
+          $required = 'Build the editor', 'Unit tests (1 of 4)', 'Unit tests (2 of 4)', 'Unit tests (3 of 4)', 'Unit tests (4 of 4)', 'Build the editor on Linux (64-bit) and run its tests', 'Build the editor on Linux (32-bit) and run its tests', 'Snyk Code (SAST)', 'No precompiled code, no scanner told to look away', 'The AvPx pin', "inteng's menus are what their two files make", 'Every program is built with the one compiler', "The release's own tools pass their tests", "The editor says what to install when the system's FFmpeg is missing", 'Was this code proven by its pull request?'
           $runs = gh api "repos/$env:GITHUB_REPOSITORY/commits/$env:GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | [.name, .status, .conclusion] | @tsv'
           if ($LASTEXITCODE -ne 0) { throw 'Could not read the checks of this commit' }
           $runs = @($runs | Where-Object { $_ })
           foreach ($name in $required) {
             $mine = @($runs | Where-Object { ($_ -split "`t")[0] -ceq $name })
             if ($mine.Count -eq 0) { throw "The check '$name' never ran on this commit" }
+            # SKIPPED, BUT PROVEN (2026-12-21): a push to main skips its heavy jobs when the pull request it came from ran them on the same code (tools/ci-proven.sh). Every run of this name
+            # skipped, and the same proof holding for this commit with a success of this name on the pull request's last commit: the answer is taken from there, and said. Any other skip, a failure,
+            # a cancelled run, or a proof that does not hold or cannot be had is a refusal, as before.
+            if (@($mine | Where-Object { ($_ -split "`t")[1] -ceq 'completed' -and ($_ -split "`t")[2] -ceq 'skipped' }).Count -eq $mine.Count) {
+              $proofLine = (& bash tools/ci-proven.sh $env:GITHUB_REPOSITORY $env:GITHUB_SHA main $name 2>&1 | Out-String).Trim()
+              if ($LASTEXITCODE -ne 0 -or $proofLine -cnotmatch '^proven ([0-9a-f]{40}) ([0-9]+)\z') { throw "The check '$name' was skipped on this commit and nothing proves it ran on this code: $proofLine" }
+              "The check '$name' was skipped on this commit, which the pull request it came from proved: took its answer from #$($Matches[2])'s last commit $($Matches[1]), where it was a success"
+              continue
+            }
             foreach ($run in $mine) {
               $null, $status, $conclusion = $run -split "`t"
               if ($status -cne 'completed' -or $conclusion -cne 'success') { throw "The check '$name' is $status, $conclusion on this commit" }
