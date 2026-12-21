@@ -12,7 +12,9 @@
 //  5. the written level is saved as a copy, loaded again by the game's loader and read the same; the opened file is byte for byte what it was;
 //  6. hostile: no level, a module that is none, a member that names no object: refused or harmless, never a broken level;
 //  7. TAKE OUT (DeleteAdjacencyEntries, a Yes to "modules don't touch"): one of two entries taken out leaves the other as it was; the LAST one taken out takes the chunk out, the same rule as
-//     an empty list in 4. and in Exit + New / All Adjacencies; the saved copy, read by the game's loader, has no ADJMDLEP for the module.
+//     an empty list in 4. and in Exit + New / All Adjacencies; the saved copy, read by the game's loader, has no ADJMDLEP for the module;
+//  8. both entries of a two-entry module taken out in ONE call: the chunk goes;
+//  9. two modules in one call, one emptied (its chunk goes) and one that keeps an entry (as it was): both counted, every other module as it was.
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -165,8 +167,8 @@ static Chunk *AdjacencyChunkOf(OpenLevelFile *open, int32_t index)
 	return nullptr;
 }
 
-// Every module but `except` has the adjacency it had
-static bool OthersAsTheyWere(std::vector<host::ModuleSnapshot> const &before, std::vector<host::ModuleSnapshot> const &after, int32_t except)
+// Every module but those in `except` has the adjacency it had
+static bool OthersAsTheyWere(std::vector<host::ModuleSnapshot> const &before, std::vector<host::ModuleSnapshot> const &after, std::set<int32_t> const &except)
 {
 	if (before.size() != after.size())
 	{
@@ -175,7 +177,7 @@ static bool OthersAsTheyWere(std::vector<host::ModuleSnapshot> const &before, st
 
 	for (size_t i = 0; i < before.size(); i++)
 	{
-		if (before[i].index == except)
+		if (except.count(before[i].index) != 0)
 		{
 			continue;
 		}
@@ -195,6 +197,12 @@ static bool OthersAsTheyWere(std::vector<host::ModuleSnapshot> const &before, st
 	}
 
 	return true;
+}
+
+// Every module but `except` has the adjacency it had
+static bool OthersAsTheyWere(std::vector<host::ModuleSnapshot> const &before, std::vector<host::ModuleSnapshot> const &after, int32_t except)
+{
+	return OthersAsTheyWere(before, after, std::set<int32_t>{ except });
 }
 
 int main(int argc, char **argv)
@@ -530,6 +538,79 @@ int main(int argc, char **argv)
 
 		Check(inCopy && !inCopy->hasAdjacency && OthersAsTheyWere(after, reread, -12345), "7. in the copy the module has no ADJMDLEP, and every module is what the editor held");
 		DeleteFileA(copyPath.c_str());
+	}
+
+	// 8. TAKE OUT BOTH entries of a two-entry module in ONE call (two Yes answers in one run): one write, and the chunk goes
+	{
+		std::vector<int32_t> const two(oldList.begin(), oldList.begin() + 2);
+		host::AdjacentWriteCounts counts;
+
+		Check(host::AdjacentWriteBack(&open, current, two, &counts) == host::AdjacentWriteResult::Done, "8. the module is given a list of two again");
+
+		std::vector<host::ModuleSnapshot> const before = Snapshots(&open);
+		Chunk *const chunk = AdjacencyChunkOf(&open, current);
+		std::vector<host::EntryDelete> both;
+
+		both.push_back(host::EntryDelete{ chunk, current, two[0], 0 });
+		both.push_back(host::EntryDelete{ chunk, current, two[1], 1 });
+
+		size_t deleted = 0;
+		host::AdjacentWriteResult const result = chunk ? host::DeleteAdjacencyEntries(&open, both, &deleted) : host::AdjacentWriteResult::NothingOpen;
+
+		Check(result == host::AdjacentWriteResult::Done && deleted == 2, "8. both entries are taken out in one call (" + std::to_string(deleted) + " taken out)");
+
+		std::vector<host::ModuleSnapshot> const after = Snapshots(&open);
+		host::ModuleSnapshot const *const now = Find(after, current);
+
+		Check(now && !now->hasAdjacency && AdjacencyChunkOf(&open, current) == nullptr, "8. the module has no ADJMDLEP any more");
+		Check(OthersAsTheyWere(before, after, current), "8. every other module's adjacency is as it was");
+	}
+
+	// 9. TWO MODULES in one call: one loses its only entry (its chunk goes), the other loses one of two (it keeps the other, as it was); the count is both
+	{
+		host::ModuleSnapshot const *otherModule = nullptr;
+
+		for (host::ModuleSnapshot const &one : start)
+		{
+			if (one.module && one.hasAdjacency && one.adjacency.size() >= 2 && one.index != current)
+			{
+				otherModule = &one;
+				break;
+			}
+		}
+
+		Check(otherModule != nullptr, "9. the level has a second module with at least 2 adjacent modules");
+
+		if (otherModule)
+		{
+			int32_t const other = otherModule->index;
+			std::vector<int32_t> const otherLeft(1, Members(*otherModule)[0]);
+			std::vector<int32_t> const theirs = { Members(*otherModule)[0], Members(*otherModule)[1] };
+			host::AdjacentWriteCounts counts;
+
+			Check(host::AdjacentWriteBack(&open, current, std::vector<int32_t>(1, oldList[0]), &counts) == host::AdjacentWriteResult::Done, "9. the first module is given a list of one");
+			Check(host::AdjacentWriteBack(&open, other, theirs, &counts) == host::AdjacentWriteResult::Done, "9. the second module (" + std::to_string(other) + ") is given a list of two");
+
+			std::vector<host::ModuleSnapshot> const before = Snapshots(&open);
+			host::ModuleSnapshot const *const otherWas = Find(before, other);
+			std::vector<host::EntryDelete> drops;
+
+			drops.push_back(host::EntryDelete{ AdjacencyChunkOf(&open, current), current, oldList[0], 0 });
+			drops.push_back(host::EntryDelete{ AdjacencyChunkOf(&open, other), other, theirs[1], 1 });
+
+			size_t deleted = 0;
+			host::AdjacentWriteResult const result = drops[0].adjacency && drops[1].adjacency ? host::DeleteAdjacencyEntries(&open, drops, &deleted) : host::AdjacentWriteResult::NothingOpen;
+
+			Check(result == host::AdjacentWriteResult::Done && deleted == 2, "9. both entries are taken out in one call, one of each module (" + std::to_string(deleted) + " taken out)");
+
+			std::vector<host::ModuleSnapshot> const after = Snapshots(&open);
+			host::ModuleSnapshot const *const firstNow = Find(after, current);
+			host::ModuleSnapshot const *const otherNow = Find(after, other);
+
+			Check(firstNow && !firstNow->hasAdjacency && AdjacencyChunkOf(&open, current) == nullptr, "9. the emptied module has no ADJMDLEP any more");
+			Check(otherWas && otherNow && otherNow->hasAdjacency && Members(*otherNow) == otherLeft && SameEntry(otherNow->adjacency[0], otherWas->adjacency[0]), "9. the other keeps its first entry, as it was");
+			Check(OthersAsTheyWere(before, after, std::set<int32_t>{ current, other }), "9. every other module's adjacency is as it was");
+		}
 	}
 
 	// INFO for the scenarios: modules that touch the current one although they are not on its list, found by trying them
