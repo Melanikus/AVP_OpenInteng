@@ -104,6 +104,11 @@ namespace host
 	// or nothing of the text is left to show.
 	bool PanelPaint_FitText(const std::string &text, const ui::Box &box, PaintLetterWidth widthOf, int32_t lineHeight, PaintText *out);
 
+	// The status line's words made to fit `room` pixels BEFORE the width fit cuts them at their end: the words are made safe, and while they are wider than the room the EARLIER clauses (the
+	// words before a "; ") go, whole, so the newest clause stays whole ("...; Saved a copy: Stranded-edited.rif" was drawn "...; Saved a copy: Stran"). Only a last clause wider than the room
+	// on its own is left to the width fit. With no room or no font measure the safe words come back as they are.
+	std::string PanelPaint_StatusFit(const std::string &text, int64_t room, PaintLetterWidth widthOf);
+
 	// Every line the panels show this frame, in this order: the toolbar's, the list's, the field panel's, then the status line's, which
 	// says kPaintTooSmall instead when the layout isn't roomy. The level's view shows none: the level is drawn there. Gives back how many
 	// it put in items, never more than mostItems.

@@ -288,6 +288,53 @@ static void TestCutBox()
 		"boxes at the ends of the numbers, whose edges would wrap round in 32 bits, are worked out right: both outside");
 }
 
+static void TestStatusFit()
+{
+	puts("The status line, too wide for its window: the earlier clauses go, the newest stays whole:");
+
+	// the words of Adjacent Modules' step 11 as the answer makes them (paths already cut): 201 letters, the save's clause last
+	std::string const lead = "Current module: base1b (4 adjacent modules); the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; ";
+	std::string const saved = "Saved a copy: Stranded-edited.rif";
+	std::string const words = lead + saved;
+
+	// at 1280 wide (the pretend font: 8 pixels a letter) the line does not fit whole, so the old width fit cut it at its end ("...; Saved a copy: Stran..")
+	ui::PanelLayout const wide = ui::LayOutPanels(1280, 720, ui::kPanelSizesAsBuilt);
+	int64_t const room = (int64_t)wide.status.width - 2 * kPaintMarginAcross;
+
+	Check(WidthOf(words) > room, "the words are wider than the status line (" + std::to_string(WidthOf(words)) + " of " + std::to_string(room) + ")");
+
+	std::string const fit = PanelPaint_StatusFit(words, room, PretendWidth);
+
+	Check(WidthOf(fit) <= room && fit.size() >= saved.size() && fit.compare(fit.size() - saved.size(), saved.size(), saved) == 0, "the line fits and ends with the save's clause, whole (\"" + fit + "\")");
+	Check(fit == "Entry points calculated: 4 worked out, 1 changed; " + saved || fit == "the one before: 4 adjacent modules written (4 kept as they were, 0 new); Entry points calculated: 4 worked out, 1 changed; " + saved,
+		"it starts at a clause's start, never inside one");
+	Check(PanelPaint_StatusFit(saved, room, PretendWidth) == saved, "words that fit are left as they were");
+
+	// the same through the plan, as drawn
+	PanelTexts texts;
+	texts.status = words;
+	PaintText items[8];
+	size_t const count = PanelPaint_Plan(wide, texts, PretendWidth, kPretendLine, items, 8);
+	std::string drawn;
+
+	for (size_t i = 0; i < count; i++)
+	{
+		if (items[i].y == wide.status.y + kPaintMarginDown)
+		{
+			drawn = items[i].text;
+		}
+	}
+
+	Check(drawn == fit && !EndsWithDots(drawn), "the plan draws that line: no two dots, nothing cut inside a name (\"" + drawn + "\")");
+
+	// a last clause that alone is wider than the line: it is the one thing left, and the width fit cuts its end as it did
+	std::string const narrow = PanelPaint_StatusFit(words, 100, PretendWidth);
+
+	Check(narrow == saved, "a window so narrow that even the last clause does not fit: that clause is what is left (the width fit cuts its end)");
+	Check(PanelPaint_StatusFit(lead + "; ", 200, PretendWidth).size() > 0 && PanelPaint_StatusFit("", room, PretendWidth).empty() && PanelPaint_StatusFit(words, room, nullptr) == words,
+		"words that end in \"; \", empty words and no font measure never come out empty by this rule");
+}
+
 int main()
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -296,6 +343,7 @@ int main()
 	TestFit();
 	TestHostileFonts();
 	TestPlan();
+	TestStatusFit();
 	TestCutBox();
 
 	printf("%s: %d check(s) failed\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed", checksFailed);
