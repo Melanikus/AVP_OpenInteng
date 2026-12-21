@@ -566,7 +566,13 @@ namespace host
 
 				Chunk_With_Children const *const module = AsHolder(object->lookup_single_child("MODULEDT"));
 
-				if (module && module->lookup_single_child("ADJMDLEP"))
+				// a module with an ADJMDLEP that lists at least one module is done; an ADJMDLEP with NO entries (count 0: 39 of them in 20 community levels) is listed, as
+				// having none (Show All counts it white the same way, object_edit.h). A chunk the game's reader did not make into its own kind (a damaged one, kept as
+				// raw bytes) is counted done, as before: its entries can't be counted here.
+				Chunk *const adjacency = module ? module->lookup_single_child("ADJMDLEP") : nullptr;
+				Adjacent_Module_Entry_Points_Chunk const *const entries = dynamic_cast<Adjacent_Module_Entry_Points_Chunk const *>(adjacency);
+
+				if (adjacency && (!entries || entries->adjacent_modules_list.size() > 0))
 				{
 					continue;
 				}

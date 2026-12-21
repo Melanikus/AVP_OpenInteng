@@ -96,7 +96,7 @@ static bool SameEntry(host::ModuleAdjacencyEntry const &a, host::ModuleAdjacency
 
 static bool SameAdjacency(host::ModuleSnapshot const &a, host::ModuleSnapshot const &b)
 {
-	if (a.hasAdjacency != b.hasAdjacency || a.adjacency.size() != b.adjacency.size())
+	if (a.hasAdjacency != b.hasAdjacency || a.adjacencyChunk != b.adjacencyChunk || a.adjacency.size() != b.adjacency.size())
 	{
 		return false;
 	}
