@@ -1,12 +1,17 @@
-# ACCEPTANCE (red first; 2026-12-21): HIERARCHY'S PLATFORM FLOOR WITH ITS PICTURE (platform_floor.h; inteng FUN_0048d230 / FUN_0048d5c0).
+# ACCEPTANCE (red first; 2026-12-21, issue #205): HIERARCHY'S PLATFORM FLOOR WITH ITS PICTURE (platform_floor.h; inteng FUN_0048d230 / FUN_0048d5c0).
 # inteng textures the floor with "Platform.rim" when that is in the folder it started from (Tools) and then scrolls the picture along the floor at the speed Platform > Set speed gave while Platform >
-# Toggle on/off has the platform on; with no such file the floor is flat white (acceptance-hierarchy-platform). Here a Platform.rim of eight bright bands (none white; made by
-# hierarchy-platform/make-platform-rim.js, the repository holds no picture) is put beside the editor's program, and the floor must (1) wear it, not be white, (2) run: two pictures a moment apart differ
-# (the default speed is 3000 mm a second) and the state line's offset changes, (3) stand still at speed 0: two pictures apart are the same, (4) go when the platform is off.
-# His file MelPyth_MarHUD, the Shotgun frozen at its reload's start; the camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower half.
-# RED before: the floor was always white (the editor never looked for the picture): the state line has no picture, the white test fails.
-make-level node {scenariodir}hierarchy-platform\make-platform-rim.js {exedir}Platform.rim good
-start-args C:/Users/Melanikus/source/AvP-builds-excluded/hicks-proofs/melpyth-m5/MelPyth_avp_huds/MelPyth_MarHUD.RIF
+# Toggle on/off has the platform on; with no such file the floor is flat white (acceptance-hierarchy-platform). Here a Platform.rim of eight bright bands (none white, 16 rows = 250 mm of floor each;
+# made by hierarchy-platform/make-platform-rim.js into the editor's own folder, the repository holds no picture) is put beside the editor's program, and the floor must:
+#   (1) wear it, not be white, and stand BEHIND the model: the marine of the file ShotgunBot (hierarchy "Marine with Shotgun", sequence MarineStand_Standard) stands on the floor, its legs are the same
+#       pixels with the floor on as with it off (a floor drawn over the model would change them);
+#   (2) run at the SET speed, 200 mm a second here, slow enough that two pictures show WHICH WAY and HOW FAR: the offset (the state line's platformoffset) grows 120 to 320 mm between two pictures
+#       about a second apart, and the bands run DOWN the screen, toward a camera at -z (inteng: a positive speed lowers every v, platform_floor.h): in the first picture the rows 620 to 624 are in the
+#       yellow band, in the second the band that was above it, blue (the bands go red green blue yellow cyan magenta orange purple down the screen). The speed is set BEFORE the platform is put on, so the
+#       offset starts at 0 and the first picture is near 120 mm: the rows are chosen for the offsets 60 to 180 and a move of 170 to 260 mm (read from a run: the bands are 33 px tall there);
+#   (3) stand still at speed 0: the offset and two pictures apart are the same; (4) be gone when the platform is off.
+# The camera 1 m above the floor's level (y is down) and 3 m back, looking along z: the floor is the lower part of the view, the marine stands on it.
+make-level cmd /c cd /d "{exedir}" && node "{scenariodir}hierarchy-platform\make-platform-rim.js" good
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/oi-scenario-inputs/ShotgunBot.RIF
 pictures on
 state
 expect-screen Construction
@@ -15,25 +20,42 @@ click-bar Mode > Hierarchy
 expect-screen Hierarchy
 click-win 500 300 right
 click-popup 1
-expect-dialog Select Hierarchy
-click-row 6
 expect-dialog Select Sequence
-click-row 4
+click-choice-is MarineStand_Standard
 expect-no-dialog
 wait 600
 expect-field-empty platformfloor
+expect-field-empty platformoffset
+# the speed first, with the platform off: 200 mm a second
+click-bar Platform > Set speed
+expect-dialog Platform speed in mm/s
+key Back
+key Back
+key Back
+key Back
+key Back
+type 200
+key Enter
+expect-no-dialog
+picture 1
 # Platform > Toggle on/off: the floor, and it wears the picture
 click-bar Platform > Toggle on/off
 wait 400
 expect-field-has platformfloor picture 128 x 128, offset
-picture 1
-expect-colour-at-most picture 0 420 1000 300 ffffff 0.05 8
-# it runs: the picture's bands moved by the speed, and the offset says so
-remember-field platformfloor
-wait 700
 picture 2
-expect-field-changed platformfloor
-expect-pixels-changed-since 1 picture 0 420 1000 300 0.05
+expect-colour-at-most picture 320 560 360 160 ffffff 0.05 8
+expect-pixels-changed-since 1 picture 320 560 360 160 0.05
+# the model is not covered: inside the marine's left leg (x 476 to 482, rows 430 to 509), the same pixels with the floor on as with it off
+expect-pixels-same-since 1 picture 476 430 7 80 0.01
+# the band the rows 620 to 624 are in
+expect-colour picture 290 620 20 5 ffff00 0.9 8
+# it runs, and which way and how far: the offset grew, and the band that was above is now there
+remember-field platformoffset
+wait 700
+picture 3
+expect-field-grew platformoffset 120 320
+expect-pixels-changed-since 2 picture 320 560 360 160 0.05
+expect-colour picture 290 620 20 5 0000ff 0.9 8
 # Platform > Set speed 0: it stands still
 click-bar Platform > Set speed
 expect-dialog Platform speed in mm/s
@@ -45,14 +67,19 @@ key Back
 type 0
 key Enter
 expect-no-dialog
+remember-field platformoffset
 wait 600
-picture 3
-wait 700
 picture 4
-expect-pixels-same-since 3 picture 0 420 1000 300 0.01
-# and off again: gone
+wait 700
+picture 5
+expect-field-same platformoffset
+expect-pixels-same-since 4 picture 320 560 360 160 0.01
+# and off again: gone (the floor's place is the picture the platform was off in)
 click-bar Platform > Toggle on/off
 wait 400
 expect-field-empty platformfloor
-picture 5
-expect-colour-at-most picture 0 420 1000 300 ffffff 0.05 8
+expect-field-empty platformoffset
+picture 6
+expect-pixels-same-since 1 picture 320 560 360 160 0.01
+# the file is taken away again: the next scenario in this folder starts with none
+verify cmd /c del /q "{exedir}Platform.rim" & exit 0

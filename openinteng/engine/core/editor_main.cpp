@@ -16929,6 +16929,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			static host::PlatformFloorPicture platformPicture;
 			static std::string platformRefusal;
 			static std::string platformWords;
+			static std::string platformLogged;   // the words last written to the log: one line for a file, not one for every Toggle on
 			static int32_t platformOffsetMm = 0;
 			static ULONGLONG platformTick = 0;
 			int32_t const kPlatformPictureSlot = kLevelViewMostPictures - 1;   // (Shape Mode's pictures take the first slots, and give theirs up when its screen is left)
@@ -16937,12 +16938,16 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			{
 				char folder[MAX_PATH];
 
+				host::PlatformFloorFile platformFile = host::PlatformFloorFile::NoFile;
+
 				platformPictureUsed = false;
 				platformRefusal.clear();
+				platformWords.clear();
 
 				if (ProgramFolder(folder, sizeof(folder)))
 				{
-					platformPictureUsed = host::PlatformFloor_Load(folder, &platformPicture, &platformRefusal) == host::PlatformFloorFile::Loaded;
+					platformFile = host::PlatformFloor_Load(folder, &platformPicture, &platformRefusal);
+					platformPictureUsed = platformFile == host::PlatformFloorFile::Loaded;
 				}
 
 				if (platformPictureUsed)
@@ -16952,8 +16957,25 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 				else if (!platformRefusal.empty())
 				{
 					platformWords = platformRefusal + "; the plain white floor is shown";
-					LogString(platformWords);
+				}
+				else
+				{
+					// no Platform.rim: inteng's white floor, said in words, so the white is no mystery (the file goes in the folder this program is in)
+					platformWords = "no Platform.rim beside the editor: the floor is drawn white";
+				}
+
+				if (!platformWords.empty())
+				{
+					if (host::PlatformFloor_IsNewWords(&platformLogged, platformWords))
+					{
+						LogString(platformWords);
+					}
+
 					statusWords = platformWords.c_str();
+				}
+				else
+				{
+					platformLogged.clear();
 				}
 
 				platformTick = GetTickCount64();
@@ -16975,6 +16997,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			}
 
 			StateLine_Add("platformfloor", host::PlatformFloor_Words(platformWanted, platformPictureUsed, platformPicture.width, platformPicture.height, platformOffsetMm, platformRefusal));
+			StateLine_Add("platformoffset", platformWanted ? std::to_string((long long)platformOffsetMm) : std::string());   // the offset alone, mm, for the harness to measure how far and which way the floor ran
 			std::vector<LevelViewTriangle> mergeTriangles;
 			bool const mergeWanted = TextureMergeFrame(&mergeTriangles);   // Texture Map's Merge viewing: the shape's polygons in their colours (texture_submodes.cpp)
 

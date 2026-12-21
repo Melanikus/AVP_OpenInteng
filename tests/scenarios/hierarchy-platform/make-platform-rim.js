@@ -1,14 +1,29 @@
-// make-platform-rim.js <file to write> <good | truncated | garbage | wide>: a Platform.rim for the acceptance scenarios of Hierarchy's platform floor (issue #205). Written 2026-12-21 for
-// AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code". The repository holds no picture, so the scenario makes one: a 128 x 128 RIM in the stock form
-// (IFF ILBM, 8 planes, 256 colours: openinteng/engine/model/rim_write.h) of horizontal bands in eight bright colours (none white), so that a floor running along them shows.
+// make-platform-rim.js <recipe>, run IN the folder the file goes to (the scenarios cd to the editor's own folder first, as the water scenes cd to their data folder): a Platform.rim for the
+// acceptance scenarios of Hierarchy's platform floor (issue #205). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+// The repository holds no picture, so the scenario makes one: a 128 x 128 RIM in the stock form (IFF ILBM, 8 planes, 256 colours: openinteng/engine/model/rim_write.h) of horizontal bands in eight
+// bright colours (none white), 16 rows each (250 mm of floor), so that a floor running along them shows. THE ARGUMENT IS A RECIPE'S NAME, found among the table's own names below: the file written
+// is the table's (the name Platform.rim in the folder the program runs in); none of it comes from the command line.
 //   good       the picture
 //   truncated  the first 100 bytes of it
 //   garbage    600 bytes of 0xA5
 //   wide       the picture with its width changed to 1056 (more than the 512 a floor picture takes)
 const fs = require('fs');
-const out = process.argv[2];
-const kind = process.argv[3] || 'good';
-if (!out || !['good', 'truncated', 'garbage', 'wide'].includes(kind)) { console.error('usage: make-platform-rim.js <file> <good|truncated|garbage|wide>'); process.exit(2); }
+
+const kRecipes = {
+	good: { kind: 'good', name: 'Platform.rim' },
+	truncated: { kind: 'truncated', name: 'Platform.rim' },
+	garbage: { kind: 'garbage', name: 'Platform.rim' },
+	wide: { kind: 'wide', name: 'Platform.rim' },
+};
+
+// the recipe asked for, found among the table's own names, so the file name used below is the table's and none of it comes from the command line
+const asked = process.argv[2];
+let recipe = null;
+for (const name of Object.keys(kRecipes)) {
+	if (name === asked) recipe = kRecipes[name];
+}
+if (!recipe) { console.error('make-platform-rim: no such recipe: it is one of ' + Object.keys(kRecipes).join(', ')); process.exit(2); }
+const kind = recipe.kind;
 
 const bytes = [];
 const id = (t) => { for (const c of t) { bytes.push(c.charCodeAt(0)); } };
@@ -41,4 +56,5 @@ else if (kind === 'wide') {
   const at = result.indexOf('BMHD') + 8;
   result[at] = 0x04; result[at + 1] = 0x20;   // 1056
 }
-fs.writeFileSync(out, result);
+fs.writeFileSync(recipe.name, result);
+console.log('make-platform-rim: ' + asked + ': ' + recipe.name + ', ' + result.length + ' bytes');

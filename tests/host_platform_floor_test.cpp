@@ -1,10 +1,13 @@
 // host_platform_floor_test.cpp: Hierarchy's platform floor, the textured case (openinteng/modes/hierarchy/platform_floor.h; issue #205). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own
 // code: see License.txt, "AVP_OpenInteng's own code".
-//   (1) the offset: (offset + speed x time) mod 2000 mm, a negative speed and a negative time count as 0, a frame counts for at most 250 ms, the biggest speed wraps nothing;
-//   (2) the corners' places on the picture: inteng's texels (0, 0) (127, 0) (127, 1280) (0, 1280) over the picture's size, every v moved by the offset x -128 / 2000;
+//   (1) the offset: (offset + speed x time), the remainder of 2000 mm keeping its sign as inteng's IDIV does, so a NEGATIVE speed runs backward (it is not taken as 0), a negative time counts as 0,
+//       a frame counts for at most 250 ms, the biggest speed wraps nothing; and WHICH WAY: a positive speed makes the offset grow and every v of the corners fall (the picture runs toward -z);
+//   (2) the corners' places on the picture: inteng's texels (0, 0) (127, 0) (127, 1280) (0, 1280) over the picture's size, every v moved by the offset x -128 / 2000 in whole texels (toward 0);
 //   (3) the file: none there is "no file" (the white floor); a good one is read through the game's own RIM reader, every pixel; a damaged one, a truncated one, an empty one, garbage and one
-//       whose picture is too large are REFUSED in words that name no path, and nothing is given back (never a crash);
-//   (4) the state line's words.
+//       whose picture is too large are REFUSED in words that name no path, and nothing is given back (never a crash); the side's edge: 512 taken, 513 refused (by this file's own check); a picture with
+//       no width or no height refused; 65535 x 65535 refused (by the reader's own most, 8192 a side); a wrong first word with the right length; a FOLDER named Platform.rim;
+//   (4) the state line's words;
+//   (5) the log: the same words are news once, until something else (or nothing) is said.
 // The program gives back a non-zero result if any check failed.
 #include <stdint.h>
 #include <stdio.h>
@@ -92,20 +95,51 @@ static model::RimPicture Pattern(uint32_t width, uint32_t height)
 	return picture;
 }
 
+// A stock-form RIM of any size, even one the writer would refuse (rim_write.h holds to 512): IFF ILBM, 8 planes, 256 colours, rows not packed, every pixel colour 3. For the sizes at the edge.
+static std::vector<uint8_t> AnyRim(uint32_t width, uint32_t height)
+{
+	std::vector<uint8_t> bytes;
+	auto id = [&](char const *text) { bytes.insert(bytes.end(), text, text + 4); };
+	auto u32 = [&](uint32_t n) { bytes.push_back((uint8_t)(n >> 24)); bytes.push_back((uint8_t)(n >> 16)); bytes.push_back((uint8_t)(n >> 8)); bytes.push_back((uint8_t)n); };
+	auto u16 = [&](uint32_t n) { bytes.push_back((uint8_t)(n >> 8)); bytes.push_back((uint8_t)n); };
+	auto setSize = [&](size_t at) { uint32_t const n = (uint32_t)(bytes.size() - (at + 4)); bytes[at] = (uint8_t)(n >> 24); bytes[at + 1] = (uint8_t)(n >> 16); bytes[at + 2] = (uint8_t)(n >> 8); bytes[at + 3] = (uint8_t)n; };
+	uint32_t const rowBytes = ((width + 15) / 16) * 2;
+
+	id("LIST"); size_t const listAt = bytes.size(); u32(0); id("ILBM");
+	id("PROP"); u32(20); id("ILBM"); id("TRAN"); u32(8); u32(0); u32(0);
+	id("FORM"); size_t const formAt = bytes.size(); u32(0); id("ILBM");
+	id("BMHD"); u32(20); u16(width); u16(height); u16(0); u16(0); bytes.push_back(8); bytes.push_back(0); bytes.push_back(0); bytes.push_back(0); u16(0); bytes.push_back(1); bytes.push_back(1); u16(width); u16(height);
+	id("CMAP"); u32(768);
+
+	for (int i = 0; i < 256; i++)
+	{
+		bytes.push_back((uint8_t)i); bytes.push_back((uint8_t)(255 - i)); bytes.push_back(0);
+	}
+
+	id("BODY"); u32(rowBytes * 8 * height);
+	bytes.insert(bytes.end(), (size_t)rowBytes * 8 * height, 0x55);
+	setSize(formAt); setSize(listAt);
+	return bytes;
+}
+
 int main()
 {
 	// ---- (1) THE OFFSET
 	Check(host::PlatformFloor_Advance(0, 3000, 100) == 300, "(1) 3000 mm a second for 100 ms moves the offset 300 mm");
 	Check(host::PlatformFloor_Advance(1900, 3000, 100) == 200, "(1) past 2000 it turns: 1900 + 300 is 200");
 	Check(host::PlatformFloor_Advance(500, 0, 200) == 500, "(1) speed 0: the offset stays");
-	Check(host::PlatformFloor_Advance(500, -3000, 200) == 500, "(1) a negative speed counts as 0");
+	Check(host::PlatformFloor_Advance(500, -3000, 200) == -100, "(1) a negative speed runs backward, as inteng's: 500 - 600 is -100 (the sign stays)");
+	Check(host::PlatformFloor_Advance(0, 200, 250) == 50 && host::PlatformFloor_Advance(0, 200, 100) == 20, "(1) 200 mm a second: 50 mm in a frame of 250 ms (the most counted), 20 in 100 ms: a positive speed grows the offset");
+	Check(host::PlatformFloor_Advance(-1900, -3000, 100) == -200, "(1) backward past -2000 it turns: -1900 - 300 is -200");
+	Check(host::PlatformFloor_Advance(0, -1, 1) == -1 && host::PlatformFloor_Advance(0, -1000, 1) == -1 && host::PlatformFloor_Advance(0, 1, 1) == 0, "(1) rounded down as inteng's shift is: -1 mm a second for 1 ms is -1, +1 for 1 ms is 0");
 	Check(host::PlatformFloor_Advance(500, 3000, -50) == 500, "(1) a negative time counts as 0");
 	Check(host::PlatformFloor_Advance(0, 3000, 100000) == 750, "(1) a frame counts for at most 250 ms (a stall of the machine is no jump of the floor): 750");
-	Check(host::PlatformFloor_Advance(-100, 0, 0) == 1900, "(1) an offset below 0 is brought into 0 .. 1999: -100 is 1900");
+	Check(host::PlatformFloor_Advance(-100, 0, 0) == -100, "(1) an offset below 0 stays (inteng's sign): -100");
 	Check(host::PlatformFloor_Advance(4100, 0, 0) == 100, "(1) an offset over 1999 is brought in: 4100 is 100");
 	Check(host::PlatformFloor_Advance(0, 2147483647, 250) == (int32_t)(((int64_t)2147483647 * 250 / 1000) % 2000), "(1) the biggest speed wraps nothing");
-	Check(host::PlatformFloor_Advance(2147483647, 2147483647, 9223372036854775807ll) >= 0 && host::PlatformFloor_Advance(2147483647, 2147483647, 9223372036854775807ll) < 2000,
-		"(1) the biggest everything stays in 0 .. 1999");
+	Check(host::PlatformFloor_Advance(2147483647, 2147483647, 9223372036854775807ll) > -2000 && host::PlatformFloor_Advance(2147483647, 2147483647, 9223372036854775807ll) < 2000 &&
+		host::PlatformFloor_Advance(-2147483647 - 1, -2147483647 - 1, 9223372036854775807ll) > -2000 && host::PlatformFloor_Advance(-2147483647 - 1, -2147483647 - 1, 9223372036854775807ll) < 2000,
+		"(1) the biggest and the smallest everything stay inside -1999 .. 1999");
 
 	// ---- (2) THE CORNERS
 	float u[4], v[4];
@@ -114,6 +148,15 @@ int main()
 		"(2) offset 0 on 128 x 128: u 0, 127/128, 127/128, 0; v 0, 0, 10, 10 (the picture ten times along the floor)");
 	Check(host::PlatformFloor_Corners(1000, 128, 128, u, v) && v[0] == -0.5f && v[1] == -0.5f && v[2] == 9.5f && v[3] == 9.5f, "(2) offset 1000 mm: every v moved by -64 texels (-0.5 of 128)");
 	Check(host::PlatformFloor_Corners(2000, 128, 128, u, v) && v[0] == 0.0f, "(2) offset 2000 is offset 0 (one turn)");
+	Check(host::PlatformFloor_Corners(-300, 128, 128, u, v) && v[0] == 19.0f / 128.0f && v[2] == 1299.0f / 128.0f, "(2) offset -300 (a backward run): v moves +19 texels (38400 / 2000 = 19.2, toward 0)");
+	Check(host::PlatformFloor_Corners(300, 128, 128, u, v) && v[0] == -19.0f / 128.0f, "(2) offset 300: v moves -19 texels (a whole texel, toward 0)");
+	{
+		// WHICH WAY: more offset = every v lower = the picture runs toward the far (-z) corners
+		float before[4], after[4], uu[4];
+
+		Check(host::PlatformFloor_Corners(200, 128, 128, uu, before) && host::PlatformFloor_Corners(host::PlatformFloor_Advance(200, 200, 700), 128, 128, uu, after) && after[0] < before[0] && after[2] < before[2],
+			"(2) a positive speed lowers every v: the picture runs from the +z corners toward the -z corners");
+	}
 	Check(host::PlatformFloor_Corners(0, 64, 64, u, v) && u[1] == 127.0f / 64.0f && v[2] == 20.0f, "(2) on a 64 x 64 picture inteng's texels are the same texels: u 127/64, v 20");
 	Check(!host::PlatformFloor_Corners(0, 0, 128, u, v) && !host::PlatformFloor_Corners(0, 128, 0, u, v) && !host::PlatformFloor_Corners(0, -4, 4, u, v), "(2) a picture with no size: no corners");
 
@@ -162,6 +205,24 @@ int main()
 	RimLoader_NewLevel();
 	Check(host::PlatformFloor_Load(folder, &picture, &why) == host::PlatformFloorFile::Loaded && picture.width == 512 && picture.height == 512, "(3) 512 x 512, the most, is read");
 
+	// a FOLDER named Platform.rim, a name that is there and is no file: nothing is used and nothing breaks
+	DeleteFileA(file.c_str());
+
+	if (CreateDirectoryA(file.c_str(), nullptr))
+	{
+		picture = host::PlatformFloorPicture();
+		RimLoader_NewLevel();
+
+		host::PlatformFloorFile const result = host::PlatformFloor_Load(folder, &picture, &why);
+
+		Check(result != host::PlatformFloorFile::Loaded && picture.argb.empty() && why.find(folder) == std::string::npos, "(3) HOSTILE: Platform.rim is a folder: not used, nothing given (" + std::string(result == host::PlatformFloorFile::NoFile ? "seen as no file" : "refused: " + why) + ")");
+		RemoveDirectoryA(file.c_str());
+	}
+	else
+	{
+		Check(false, "(3) the test's Platform.rim folder could not be made");
+	}
+
 	// HOSTILE FILES: each is refused in words, nothing is given back, and the words hold no path
 	model::RimPicture const tiny = Pattern(32, 16);
 
@@ -172,13 +233,14 @@ int main()
 	{
 		char const *name;
 		std::vector<uint8_t> bytes;
+		char const *saysSo;   // words the refusal must hold, so that WHICH check refused it is pinned (0: any refusal in words)
 	};
 	std::vector<Damage> damaged;
 
-	damaged.push_back({ "truncated after 100 bytes", std::vector<uint8_t>(whole.begin(), whole.begin() + 100) });
-	damaged.push_back({ "truncated in its body", std::vector<uint8_t>(whole.begin(), whole.end() - 40) });
-	damaged.push_back({ "an empty file", std::vector<uint8_t>() });
-	damaged.push_back({ "garbage", std::vector<uint8_t>(600, 0xA5) });
+	damaged.push_back({ "truncated after 100 bytes", std::vector<uint8_t>(whole.begin(), whole.begin() + 100), nullptr });
+	damaged.push_back({ "truncated in its body", std::vector<uint8_t>(whole.begin(), whole.end() - 40), nullptr });
+	damaged.push_back({ "an empty file", std::vector<uint8_t>(), nullptr });
+	damaged.push_back({ "garbage", std::vector<uint8_t>(600, 0xA5), nullptr });
 
 	{
 		std::vector<uint8_t> noPlanes = whole;
@@ -197,7 +259,7 @@ int main()
 			noPlanes[bmhd + 8] = 0;   // the planes
 		}
 
-		damaged.push_back({ "a picture with no planes", noPlanes });
+		damaged.push_back({ "a picture with no planes", noPlanes, nullptr });
 
 		std::vector<uint8_t> wide = whole;
 
@@ -207,7 +269,38 @@ int main()
 			wide[bmhd + 1] = 0x20;
 		}
 
-		damaged.push_back({ "a picture 1056 wide (more than 512)", wide });
+		damaged.push_back({ "a header saying 1056 wide over a body made for 32 (the reader finds the body too short)", wide, "too short" });
+		damaged.push_back({ "a real picture 1056 wide (more than 512): THIS FILE's check", AnyRim(1056, 16), "1056 x 16" });
+
+		[[maybe_unused]] auto headerSize = [&](uint8_t w0, uint8_t w1, uint8_t h0, uint8_t h1) {
+			std::vector<uint8_t> copy = whole;
+
+			if (bmhd && bmhd + 4 < copy.size())
+			{
+				copy[bmhd] = w0;
+				copy[bmhd + 1] = w1;
+				copy[bmhd + 2] = h0;
+				copy[bmhd + 3] = h1;
+			}
+
+			return copy;
+		};
+
+		damaged.push_back({ "a picture with no width (0 x 16): the READER refuses it, it has no size", AnyRim(0, 16), "no size" });
+		damaged.push_back({ "a picture with no height (32 x 0): the READER refuses it, it has no size", AnyRim(32, 0), "no size" });
+		damaged.push_back({ "a picture 65535 x 65535: the READER's own most (8192 a side) refuses it", headerSize(0xFF, 0xFF, 0xFF, 0xFF), "larger than a picture can be" });
+		damaged.push_back({ "a picture 513 wide, one more than the 512 taken: THIS FILE's check", AnyRim(513, 16), "513 x 16" });
+		damaged.push_back({ "a picture 513 high, one more than the 512 taken: THIS FILE's check", AnyRim(32, 513), "32 x 513" });
+		damaged.push_back({ "a picture 600 wide and 1 high (a side over 512, few pixels)", AnyRim(600, 1), "600 x 1" });
+
+		std::vector<uint8_t> wrongWord = whole;
+
+		if (wrongWord.size() > 4)
+		{
+			memcpy(wrongWord.data(), "XXXX", 4);   // the first word of the file is not one a RIM begins with, the length is right
+		}
+
+		damaged.push_back({ "a wrong first word with the right length", wrongWord, nullptr });
 	}
 
 	for (Damage const &one : damaged)
@@ -218,8 +311,19 @@ int main()
 
 		host::PlatformFloorFile const result = host::PlatformFloor_Load(folder, &picture, &why);
 
-		Check(result == host::PlatformFloorFile::Refused && why.compare(0, 26, "Platform.rim is not used: ") == 0 && picture.argb.empty() && picture.width == 0 && why.find(folder) == std::string::npos,
+		Check(result == host::PlatformFloorFile::Refused && why.compare(0, 26, "Platform.rim is not used: ") == 0 && picture.argb.empty() && picture.width == 0 && why.find(folder) == std::string::npos &&
+				(one.saysSo == nullptr || why.find(one.saysSo) != std::string::npos),
 			std::string("(3) HOSTILE: ") + one.name + ": refused in words, nothing given (" + why + ")");
+	}
+
+	// the edge: 512 taken is above; 512 x 1 and 1 x 512 are taken too
+	{
+		Check(Save(file, AnyRim(512, 1)), "(3) a 512 x 1 RIM is made and saved");
+		RimLoader_NewLevel();
+		Check(host::PlatformFloor_Load(folder, &picture, &why) == host::PlatformFloorFile::Loaded && picture.width == 512 && picture.height == 1, "(3) 512 x 1 is read");
+		Check(Save(file, AnyRim(1, 512)), "(3) a 1 x 512 RIM is made and saved");
+		RimLoader_NewLevel();
+		Check(host::PlatformFloor_Load(folder, &picture, &why) == host::PlatformFloorFile::Loaded && picture.width == 1 && picture.height == 512, "(3) 1 x 512 is read");
 	}
 
 	// the good one again after the damaged: the reader is not left in a state
@@ -235,6 +339,15 @@ int main()
 	Check(host::PlatformFloor_Words(true, false, 0, 0, 0, "") == "white", "(4) on, no picture: white");
 	Check(host::PlatformFloor_Words(true, false, 0, 0, 0, "Platform.rim is not used: x") == "white (Platform.rim is not used: x)", "(4) on, a refusal: white and why");
 	Check(host::PlatformFloor_Words(true, true, 128, 128, 700, "") == "picture 128 x 128, offset 700 of 2000 mm", "(4) on, a picture: its size and the offset");
+
+	// ---- (5) THE LOG: the same words once
+	{
+		std::string last;
+
+		Check(host::PlatformFloor_IsNewWords(&last, "a") && !host::PlatformFloor_IsNewWords(&last, "a") && !host::PlatformFloor_IsNewWords(&last, "a"), "(5) the same words, pressed three times: one line");
+		Check(host::PlatformFloor_IsNewWords(&last, "b") && !host::PlatformFloor_IsNewWords(&last, "b"), "(5) other words are news once");
+		Check(!host::PlatformFloor_IsNewWords(&last, "") && host::PlatformFloor_IsNewWords(&last, "b"), "(5) nothing said in between, and the same words come back: news again");
+	}
 
 	printf("%d failed\n", checksFailed);
 	return checksFailed ? 1 : 0;

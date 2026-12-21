@@ -60,10 +60,10 @@ namespace host
 
 	int32_t PlatformFloor_Advance(int32_t offsetMm, int32_t speedMmPerSecond, int64_t elapsedMs)
 	{
-		int64_t const speed = speedMmPerSecond < 0 ? 0 : speedMmPerSecond;
 		int64_t const time = elapsedMs < 0 ? 0 : (elapsedMs > kPlatformFloorMostFrameMs ? kPlatformFloorMostFrameMs : elapsedMs);
-		int64_t const start = ((int64_t)offsetMm % kPlatformFloorCycleMm + kPlatformFloorCycleMm) % kPlatformFloorCycleMm;
-		int64_t const moved = speed * time / 1000;
+		int64_t const start = (int64_t)offsetMm % kPlatformFloorCycleMm;   // as inteng's IDIV: the sign stays
+		int64_t const product = (int64_t)speedMmPerSecond * time;
+		int64_t const moved = product >= 0 ? product / 1000 : -((-product + 999) / 1000);   // rounded down, as inteng's shift of the 16.16 product is
 
 		return (int32_t)((start + moved) % kPlatformFloorCycleMm);
 	}
@@ -75,16 +75,33 @@ namespace host
 			return false;
 		}
 
-		int64_t const start = ((int64_t)offsetMm % kPlatformFloorCycleMm + kPlatformFloorCycleMm) % kPlatformFloorCycleMm;
-		double const nearTexels = -(double)start * kPlatformFloorCycleTexels / kPlatformFloorCycleMm;   // texels
-		double const farTexels = nearTexels + kPlatformFloorAlongTexels;
+		int64_t const offset = (int64_t)offsetMm % kPlatformFloorCycleMm;
+		int64_t const nearTexels = (-offset * kPlatformFloorCycleTexels) / kPlatformFloorCycleMm;   // whole texels, rounded toward 0, as inteng's (offset x -128) / 2000
+		int64_t const farTexels = nearTexels + kPlatformFloorAlongTexels;
 
 		u[0] = 0.0f;
 		u[1] = (float)((double)kPlatformFloorAcrossTexels / pictureWidth);
 		u[2] = u[1];
 		u[3] = 0.0f;
-		v[0] = v[1] = (float)(nearTexels / pictureHeight);
-		v[2] = v[3] = (float)(farTexels / pictureHeight);
+		v[0] = v[1] = (float)((double)nearTexels / pictureHeight);
+		v[2] = v[3] = (float)((double)farTexels / pictureHeight);
+		return true;
+	}
+
+	bool PlatformFloor_IsNewWords(std::string *lastLogged, std::string const &words)
+	{
+		if (words.empty())
+		{
+			lastLogged->clear();   // nothing to say now: the next words, even the same, are news again
+			return false;
+		}
+
+		if (*lastLogged == words)
+		{
+			return false;
+		}
+
+		*lastLogged = words;
 		return true;
 	}
 
