@@ -1175,7 +1175,7 @@ static bool OpenAsDialog(int32_t kind)
 		return true;
 	}
 
-	// Write C File (0x445867-0x4458eb, write_c_file.h): only with exactly one object selected, else nothing happens; FUN_00447bc0's "Write .c file", "Type filename for shape
+	// Write C File (0x445867-0x4458eb, write_c_file.h): only with exactly one object selected, else nothing happens (OURS: the status line says why); FUN_00447bc0's "Write .c file", "Type filename for shape
 	// (without .c extension)", an edit of 200 letters (0x447c61: 300 x 40), nothing in it at the start; Ok with a name writes the file
 	if (kind == kPromptWriteC)
 	{
@@ -1192,6 +1192,10 @@ static bool OpenAsDialog(int32_t kind)
 					RunThePrompt();
 				}
 			});
+		}
+		else if (char const *const needed = WriteC_NeedWords(host::Selection_SetCount()))
+		{
+			Answer(needed);   // inteng does nothing here; ours says why
 		}
 
 		return true;

@@ -8,6 +8,7 @@
 // game's folder, and the status line says where it went or why not (inteng says nothing). The shape is the editor's working bytes, as inteng writes the shape it holds.
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include <string>
@@ -26,4 +27,16 @@ namespace host
 
 // The editor's side: the one object of the selection (false when there isn't exactly one: the command does nothing), and the file written for what was typed
 bool WriteC_TheObject(uint8_t id[8]);
+
+// The words the status line says when Write C File finds the wrong number of objects selected (inteng says nothing; ours says why, as Set Base Module and Delete Module's Data do): none, or several. Null
+// for exactly one: the dialog opens and there is nothing to say.
+inline char const *WriteC_NeedWords(size_t selected)
+{
+	if (selected == 1)
+	{
+		return nullptr;
+	}
+
+	return selected == 0 ? "Write C File: select an object first" : "Write C File: select just one object";
+}
 void WriteTheC(std::string const &typed);
