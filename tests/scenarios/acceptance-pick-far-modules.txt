@@ -1,0 +1,62 @@
+# ACCEPTANCE (red first, 2026-12-21): the atmosphere processor of stock Genshd1, the modules proplant and proctop, can be clicked. Reported: "I cannot select the generator module from any distance"
+# (Genshd1, from ENT-03, View Distance :173). CAUSE: the game's line of sight (los.cpp CheckForRayIntersectionWithObject) returns before it casts the ray for any object with a coordinate past 1,000,000 in its
+# place; proplant is at x 1,014,378 and proctop at 1,020,969, so the editor drew them and no click could meet them. The click now looks at such modules again with the module put at the origin of its own little
+# world (pick_game.cpp LookAtTheFarModules); the game's file is not changed.
+# THE FILE: a copy of stock Genshd1 (md5 38865339152458110bee6c0e87b5d509, the same bytes as the game's own avp_rifs\Genshd1.RIF), made fresh by the person who runs this in oi-scenario-inputs, and a View Distance of 173
+# (the reported number: 173 x 500,000, the hub hides a module whose distance less its radius is past that / 100).
+# THE CAMERA stands on the straight line from ENT-03 to the module, D metres from the module's place, looking at it (turn 0 along +z, 1024 along -x, a positive look down: level_view.h); the click is the view's middle
+# for proplant, and a little below it for proctop (its middle is empty sky above its dome: 0.68 of the height from 300 m, 0.57 from 600 m).
+# RED on the editor before the change (main 855223258, exe aa6318d8): every one of these says "Nothing there to pick". CONTROL: from ENT-03 the middle of the view meets yard06 (module 178, under 1 km away) as before.
+#ini ViewDistance=86500000
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/oi-scenario-inputs/Genshd1-restored.RIF
+pictures on
+state
+expect-screen Construction
+wait 600
+# proplant from 300 m
+camera 715550 -40371 -94872 3023 0
+camera-look -30 0
+wait 500
+click-view 0.5 0.5
+wait 300
+expect-status Picked: module
+expect-status (proplant)
+# proplant from 600 m
+camera 416721 -26579 -72258 3023 0
+camera-look -30 0
+wait 500
+click-view 0.5 0.5
+wait 300
+expect-status Picked: module
+expect-status (proplant)
+# proplant from 900 m
+camera 117893 -12786 -49644 3023 0
+camera-look -30 0
+wait 500
+click-view 0.5 0.5
+wait 300
+expect-status Picked: module
+expect-status (proplant)
+# proctop from 300 m
+camera 726692 -150825 -95350 3023 0
+camera-look -118 0
+wait 500
+click-view 0.5 0.68
+wait 300
+expect-status Picked: module
+expect-status (proctop)
+# proctop from 600 m
+camera 432414 -96872 -73215 3023 0
+camera-look -118 0
+wait 500
+click-view 0.5 0.57
+wait 300
+expect-status Picked: module
+expect-status (proctop)
+# the control: from ENT-03, a module under 1 km away is met as before
+camera -74711 -3896 -35069 3023 0
+camera-look -30 0
+wait 500
+click-view 0.5 0.5
+wait 300
+expect-status Picked: module 178 (yard06)

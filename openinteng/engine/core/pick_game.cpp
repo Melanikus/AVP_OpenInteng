@@ -147,6 +147,106 @@ host::PickReport PickGame_AtClickLeavingOut(int32_t clickX, int32_t clickY, int3
 	return PickGame_AtClickLeavingOutTwo(clickX, clickY, viewWidth, viewHeight, leaveOut, nullptr);
 }
 
+// THE MODULES THE GAME'S LINE OF SIGHT NEVER MEETS (added 2026-12-21 for the AvP port; reported: "I cannot select the generator module from any distance"). los.cpp's CheckForRayIntersectionWithObject
+// returns before it casts the ray for any object with a coordinate past 1,000,000 in its place (it keeps the fixed-point sums of the ray small). Stock Genshd1's atmosphere processor, the modules proplant and
+// proctop, stands at x 1,014,378 and 1,020,969: drawn by the editor (its own hide list), never hit. The game is not touched. For each such module on the frame's list the SAME line of sight is cast again with
+// the module put at the origin of its own little world (its place made 0, the ray's start moved by the same amount) and the ray's start moved forward along the ray to just outside the module's bounding sphere,
+// so every number in the sums is no bigger than for a module of that size anywhere else in a level; what it hits is put back into the world as it was (the point moved back, the distance added to).
+// It is a second look that changes the answer only when it finds a face NEARER than the first one found (or when the first found none).
+int const kLineOfSightMostPlace = 1000000;   // los.cpp: a place past this in any coordinate is skipped
+
+static bool PlaceIsPastTheLineOfSight(VECTORCH const &place)
+{
+	return place.vx > kLineOfSightMostPlace || place.vx < -kLineOfSightMostPlace || place.vy > kLineOfSightMostPlace || place.vy < -kLineOfSightMostPlace || place.vz > kLineOfSightMostPlace || place.vz < -kLineOfSightMostPlace;
+}
+
+struct FarHit
+{
+	DISPLAYBLOCK *block = nullptr;
+	int lambda = 0;
+	VECTORCH point = { 0, 0, 0 };
+	VECTORCH normal = { 0, 0, 0 };
+	int polygon = -1;
+};
+
+static void LookAtTheFarModules(VECTORCH const &direction, VECTORCH const &from, FarHit *best)
+{
+	// the blocks to look at are taken first, because the list is borrowed for each look
+	DISPLAYBLOCK *beyond[64];
+	int farCount = 0;
+
+	for (int i = 0; i < NumOnScreenBlocks && farCount < 64; i++)
+	{
+		DISPLAYBLOCK *const block = OnScreenBlockList[i];
+
+		if (block && block->ObMyModule && block->ObShapeData && PlaceIsPastTheLineOfSight(block->ObWorld))
+		{
+			beyond[farCount++] = block;
+		}
+	}
+
+	double const length = sqrt((double)direction.vx * direction.vx + (double)direction.vy * direction.vy + (double)direction.vz * direction.vz);
+
+	if (farCount == 0 || length < 1.0)
+	{
+		return;
+	}
+
+	double const unit[3] = { direction.vx / length, direction.vy / length, direction.vz / length };
+
+	for (int k = 0; k < farCount; k++)
+	{
+		DISPLAYBLOCK *const block = beyond[k];
+		VECTORCH const place = block->ObWorld;
+		double const radius = (double)block->ObShapeData->shaperadius;
+		double const toModule[3] = { (double)place.vx - from.vx, (double)place.vy - from.vy, (double)place.vz - from.vz };
+		double const along = toModule[0] * unit[0] + toModule[1] * unit[1] + toModule[2] * unit[2];
+		double const squared = toModule[0] * toModule[0] + toModule[1] * toModule[1] + toModule[2] * toModule[2] - along * along;
+
+		// the line must pass through the module's bounding sphere, and not have it all behind the start
+		if (along < -radius || squared > radius * radius)
+		{
+			continue;
+		}
+
+		double const forward = along - 1.25 * radius > 0.0 ? along - 1.25 * radius : 0.0;
+		int const moved = (int)forward;
+		VECTORCH start;
+
+		// the start, in the module's own little world (its place at 0)
+		start.vx = (int)llround((double)from.vx + unit[0] * moved) - place.vx;
+		start.vy = (int)llround((double)from.vy + unit[1] * moved) - place.vy;
+		start.vz = (int)llround((double)from.vz + unit[2] * moved) - place.vz;
+
+		VECTORCH lineDirection = direction;
+		int const savedCount = NumOnScreenBlocks;
+		DISPLAYBLOCK *const savedFirst = OnScreenBlockList[0];
+
+		block->ObWorld.vx = 0;
+		block->ObWorld.vy = 0;
+		block->ObWorld.vz = 0;
+		OnScreenBlockList[0] = block;
+		NumOnScreenBlocks = 1;
+
+		FindDrawnPolygonInLineOfSight(&lineDirection, &start, 1, Player);
+
+		NumOnScreenBlocks = savedCount;
+		OnScreenBlockList[0] = savedFirst;
+		block->ObWorld = place;
+
+		if (LOS_ObjectHitPtr == block && LOS_Lambda >= 0 && LOS_Lambda < 10000000 && (!best->block || LOS_Lambda + moved < best->lambda))
+		{
+			best->block = block;
+			best->lambda = LOS_Lambda + moved;
+			best->point.vx = LOS_Point.vx + place.vx;
+			best->point.vy = LOS_Point.vy + place.vy;
+			best->point.vz = LOS_Point.vz + place.vz;
+			best->normal = LOS_ObjectNormal;
+			best->polygon = LOS_PolygonNumber;
+		}
+	}
+}
+
 host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, int32_t viewWidth, int32_t viewHeight, void const *leaveOut, void const *leaveOutToo)
 {
 	host::PickReport report;
@@ -190,6 +290,9 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 		}
 	}
 
+	VECTORCH const farDirection = direction;   // as the click gave them: the line of sight may change what it is handed
+	VECTORCH const farFrom = from;
+
 	FindDrawnPolygonInLineOfSight(&direction, &from, 1, Player);
 
 	for (int k = 1; k >= 0; k--)
@@ -199,6 +302,39 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 			NumOnScreenBlocks++;
 			OnScreenBlockList[NumOnScreenBlocks - 1] = OnScreenBlockList[leftOutAt[k]];
 			OnScreenBlockList[leftOutAt[k]] = (DISPLAYBLOCK *)leaving[k];
+		}
+	}
+
+	// the modules past the game's limit of place, which its line of sight does not meet (above): a second look, kept only when it is nearer
+	{
+		// the first look's answer is kept, because each look overwrites the line of sight's globals
+		DISPLAYBLOCK *const firstBlock = LOS_ObjectHitPtr;
+		int const firstLambda = LOS_Lambda;
+		VECTORCH const firstPoint = LOS_Point;
+		VECTORCH const firstNormal = LOS_ObjectNormal;
+		int const firstPolygon = LOS_PolygonNumber;
+		SECTION_DATA *const firstSection = LOS_HModel_Section;
+		FarHit farHit;
+
+		LookAtTheFarModules(farDirection, farFrom, &farHit);
+
+		if (farHit.block && (!firstBlock || farHit.lambda < firstLambda))
+		{
+			LOS_ObjectHitPtr = farHit.block;
+			LOS_Lambda = farHit.lambda;
+			LOS_Point = farHit.point;
+			LOS_ObjectNormal = farHit.normal;
+			LOS_PolygonNumber = farHit.polygon;
+			LOS_HModel_Section = 0;
+		}
+		else
+		{
+			LOS_ObjectHitPtr = firstBlock;
+			LOS_Lambda = firstLambda;
+			LOS_Point = firstPoint;
+			LOS_ObjectNormal = firstNormal;
+			LOS_PolygonNumber = firstPolygon;
+			LOS_HModel_Section = firstSection;
 		}
 	}
 
