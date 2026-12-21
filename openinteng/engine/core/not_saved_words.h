@@ -21,16 +21,57 @@ namespace host
 	// after what is kept, and *cut tells the caller to write the whole words in the log (host_not_saved_words_test has the rows: at the cap, one under, one over, 100,000)
 	size_t const kNotSavedMostLetters = 1600;
 
+	// WHERE THE CAP CUTS (2026-12-21, OURS). The words are bytes, and on Linux a path's letters are UTF-8, so byte 1,600 can fall INSIDE a letter of two to four bytes. The editor's
+	// text drawers read one byte at a time and decode nothing (a byte over 126 is drawn as a "?" or not at all), so a split letter could not make them read past the words; it would
+	// still leave half a letter in what is said and in the log's copy of it. So when the cut falls inside a letter, meaning a letter that starts before the cut and has a second byte after it, the cut moves back to where that letter starts (the bytes before the cut say where it starts; the bytes after it are only looked at for one second byte, not read to the end of the letter).
+	// It looks at most three bytes back and only at the bytes round the cut; a first byte that no second byte follows, or a run of second bytes with no first byte, is no letter, and the cut
+	// stays at the cap (it never walks back through such a run). Where a letter's bytes are single letters of a code page (Windows' own), this can move the cut back by up to three letters.
+	inline size_t NotSavedCutAt(std::string const &saved)
+	{
+		size_t cut = kNotSavedMostLetters;
+
+		if (saved.size() <= cut)
+		{
+			return saved.size();
+		}
+
+		auto const isSecondByte = [](char c) { return ((unsigned char)c & 0xC0) == 0x80; };
+
+		if (!isSecondByte(saved[cut]))
+		{
+			return cut;   // the cut falls between letters
+		}
+
+		for (size_t back = 1; back <= 3 && back <= cut; back++)
+		{
+			unsigned char const first = (unsigned char)saved[cut - back];
+
+			if (isSecondByte((char)first))
+			{
+				continue;   // still inside the letter: look one byte further back
+			}
+
+			size_t const length = first >= 0xF0 && first <= 0xF4 ? 4 : first >= 0xE0 && first <= 0xEF ? 3 : first >= 0xC2 && first <= 0xDF ? 2 : 0;
+
+			// a first byte whose letter reaches past the cut is a letter the cut splits: the cut moves to where it starts. Any other byte here (an ordinary letter, a first byte
+			// whose letter is already complete) means the second byte after the cut belongs to nothing: the cut stays
+			return length > back ? cut - back : cut;
+		}
+
+		return cut;
+	}
+
 	inline std::string StaysOpenNotSavedWords(std::string const &saved, bool *cut = nullptr)
 	{
 		bool const overTheCap = saved.size() > kNotSavedMostLetters;
+		size_t const keptLetters = overTheCap ? NotSavedCutAt(saved) : saved.size();
 
 		if (cut)
 		{
 			*cut = overTheCap;
 		}
 
-		return "The editor stays open because the level was not saved: " + (overTheCap ? saved.substr(0, kNotSavedMostLetters) + "... (the rest of the words is in the editor's log)" : saved) +
+		return "The editor stays open because the level was not saved: " + (overTheCap ? saved.substr(0, keptLetters) + "... (the rest of the words is in the editor's log)" : saved) +
 			". To leave without saving: close the window, then No";
 	}
 }

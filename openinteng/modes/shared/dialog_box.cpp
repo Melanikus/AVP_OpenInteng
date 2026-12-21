@@ -173,6 +173,9 @@ namespace host
 
 		if (area > most)
 		{
+			// A line taller than the whole area (own 0) would be swapped for the log note below, the one line there is lost. It cannot happen here: the area is 100 high (0x50 for a text
+			// box, which does not grow) and the line is the game's small font's or the menu font's, whose height menu_font.cpp holds to 1 to 32 (BadHeight), so own is 3 or more. A caller that
+			// ever gave a taller line would keep one line and lose its words to the note; nothing reads past anything then
 			int64_t const own = textArea.height / lineHeight;   // the lines inteng's own area holds: never fewer
 			int64_t const held = most / lineHeight;
 			int64_t const keep = held > own ? held : (own > 0 ? own : 1);
