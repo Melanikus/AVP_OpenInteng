@@ -157,4 +157,68 @@ namespace host
 
 		return PickRayMade::Made;
 	}
+	bool PickFar_Start(const int32_t from[3], const int32_t direction[3], const int32_t place[3], int32_t radiusWhole, int32_t start[3], int32_t *moved)
+	{
+		if (!from || !direction || !place || !start || !moved || radiusWhole < 0)
+		{
+			return false;
+		}
+
+		double const radius = (double)radiusWhole;
+		double const length = sqrt((double)direction[0] * direction[0] + (double)direction[1] * direction[1] + (double)direction[2] * direction[2]);
+
+		if (!(length >= 1.0))
+		{
+			return false;
+		}
+
+		double const unit[3] = { direction[0] / length, direction[1] / length, direction[2] / length };
+		double const toModule[3] = { (double)place[0] - from[0], (double)place[1] - from[1], (double)place[2] - from[2] };
+		double const along = toModule[0] * unit[0] + toModule[1] * unit[1] + toModule[2] * unit[2];
+		double const squared = toModule[0] * toModule[0] + toModule[1] * toModule[1] + toModule[2] * toModule[2] - along * along;
+
+		// the line must pass through the module's bounding sphere, and not have it all behind the start; and the module must be inside the game's own reach
+		if (along < -radius || squared > radius * radius || along - radius >= (double)kPickFarReach)
+		{
+			return false;
+		}
+
+		double const forward = along - 1.25 * radius > 0.0 ? along - 1.25 * radius : 0.0;
+
+		// along - radius is below the reach, so forward is below it too (1.25 radius is more than radius): it fits a whole number, and so does the sum with the game's distance
+		if (!(forward < (double)kPickFarReach))
+		{
+			return false;
+		}
+
+		int32_t const movedWhole = (int32_t)forward;
+		double const worked[3] = { (double)from[0] + unit[0] * movedWhole - place[0], (double)from[1] + unit[1] * movedWhole - place[1], (double)from[2] + unit[2] * movedWhole - place[2] };
+		int32_t made[3];
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			double held = 0.0;
+
+			// held inside the world's range first, by its bits (the one rule above), then inside the game's own limit of a place
+			if (!PickRay_Held(worked[axis], &held))
+			{
+				return false;
+			}
+
+			double const rounded = held < 0.0 ? -floor(-held + 0.5) : floor(held + 0.5);
+
+			if (rounded < -(double)kPickFarMostPlace || rounded > (double)kPickFarMostPlace)
+			{
+				return false;
+			}
+
+			made[axis] = (int32_t)rounded;
+		}
+
+		start[0] = made[0];
+		start[1] = made[1];
+		start[2] = made[2];
+		*moved = movedWhole;
+		return true;
+	}
 }

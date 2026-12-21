@@ -29,6 +29,7 @@
 #include "bitmap_edit_screen.h"      // ... or Texture Map's Replace texture..., when it waits for one
 #include "video_drop.h"
 #include "video_mode.h"
+#include "video_words.h"    // VideoWords_EmptyScreen: the empty screen's words, Linux's own
 #include "video_mode_layout.h"
 #include "video_mode_screen.h"
 
@@ -296,7 +297,11 @@ void host::VideoModeScreen_Panels(bool on, ui::Box const &view, PaintBox *boxes,
 
 	if (now.phase == VideoModePhase::Empty)
 	{
+#ifdef OPEN_INTENG_LINUX
+		emptyWords = VideoWords_EmptyScreen(true, VideoImport_TakesAnyEnding(), VideoImport_EndingsWords());   // only what this build reads, never .mkv
+#else
 		emptyWords = kVideoModeEmptyWords;
+#endif
 
 		int32_t const width = WidthOf(emptyWords);
 		int32_t const scale = width * big + 2 * kVideoLayoutMargin <= view.width ? big : 1;

@@ -87,6 +87,15 @@ namespace host
 	// The same, then made a whole number rounding down, as the callers' floor() did (add 0.5 first to round to the nearest)
 	bool PickRay_Whole(double value, int32_t *whole);
 
+	// THE SECOND LOOK AT A MODULE THE GAME'S LINE OF SIGHT SKIPS (pick_game.cpp, LookAtTheFarModules): where the line's start is put, in the module's own little world (its place made 0), and how far along the line it was moved. Every
+	// number is worked out in doubles and checked before it is made whole, because a level's places and a module's radius are hostile input (a place near +-2^31, a radius of 2^31-1, a camera far away: a cast of an out-of-range double
+	// is undefined, and the sums that follow would wrap). false (and nothing written) when the line misses the module's bounding sphere or has it all behind the start; when the module is farther than the game's own reach (its line of
+	// sight starts looking 10,000,000 along, so nothing farther can win); when the radius or the direction is no use; or when the start would not be inside +-kPickFarMostPlace (the game's own limit of a place, 1,000,000). When true,
+	// 0 <= *moved < kPickFarReach, so *moved plus the game's own distance (below 10,000,000) can never wrap.
+	int32_t const kPickFarMostPlace = 1000000;
+	int32_t const kPickFarReach = 10000000;
+	bool PickFar_Start(const int32_t from[3], const int32_t direction[3], const int32_t place[3], int32_t radius, int32_t start[3], int32_t *moved);
+
 	// Whether a float is a real number above 0 and not too small to divide by (the smallest ones, below about 1.2e-38, are refused
 	// too), judged by its bits alone, so it holds under /fp:fast
 	bool PickRay_ScaleUsable(float scale);

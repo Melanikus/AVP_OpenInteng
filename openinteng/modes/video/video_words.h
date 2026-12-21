@@ -31,6 +31,57 @@ namespace host
 		return words;
 	}
 
+	// THE EMPTY SCREEN'S WORDS, the black Video screen with nothing loaded (2026-12-21). Windows: its words as they were, byte for byte (Media Foundation reads whatever codecs a Windows has, so the list ends in "...").
+	// Linux: the same sentence with the endings THIS build reads, from the decoders' own list (`endings`, VideoImport_EndingsWords: ".smk, .bik, .mp4, .m4v, .mov"), the game's own films (.smk, .bik) last,
+	// and no "...": it lists only what it reads, so it never promises .mkv. With no decoder built (`anyEnding` false) it says so.
+	inline char const *VideoWords_EmptyScreenOnWindows()
+	{
+		return "Drag and drop a video (.mp4, .mkv, .mov, ...) or use Load -> Browse";
+	}
+
+	inline std::string VideoWords_EmptyScreen(bool onLinux, bool anyEnding, std::string const &endings)
+	{
+		if (!onLinux)
+		{
+			return VideoWords_EmptyScreenOnWindows();
+		}
+
+		if (!anyEnding)
+		{
+			return "Video import isn't on Linux yet: this build has no video decoder";
+		}
+
+		std::string others, films;
+
+		for (size_t at = 0; at < endings.size();)
+		{
+			size_t const comma = endings.find(',', at);
+			size_t const end = comma == std::string::npos ? endings.size() : comma;
+			size_t first = at;
+
+			while (first < end && endings[first] == ' ')
+			{
+				first++;
+			}
+
+			std::string const one = endings.substr(first, end - first);
+			bool const film = one == ".smk" || one == ".bik";
+
+			if (!one.empty())
+			{
+				std::string &to = film ? films : others;
+
+				to += (to.empty() ? "" : ", ") + one;
+			}
+
+			at = comma == std::string::npos ? endings.size() : comma + 1;
+		}
+
+		std::string const list = others.empty() ? films : (films.empty() ? others : others + ", " + films);
+
+		return list.empty() ? "Drag and drop a video or use Load -> Browse" : "Drag and drop a video (" + list + ") or use Load -> Browse";
+	}
+
 	// WHAT AN IMPORT COULD NOT READ (added 2026-12-21): a cut or damaged file is still imported, with all of it that could be read, and the import says what was lost.
 	// The sound of the file: all of it read (or the file has none), only part of it, or none of it.
 	enum class VideoSoundLost
