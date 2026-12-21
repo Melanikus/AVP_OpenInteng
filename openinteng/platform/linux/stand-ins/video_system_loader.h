@@ -55,6 +55,10 @@ namespace host
 	// Loads the library at `path` (a full path), checks it as above. Null with *why (a sentence) when it is refused.
 	std::shared_ptr<VideoSystem> VideoSystem_Load(std::string const &path, std::string *why);
 
+	// THE RULE THAT A FILE OTHERS MAY CHANGE IS NOT LOADED, as a function of the file's mode bits alone (st_mode, the permission bits): true when the group or anyone else may write it (0020 or 0002). The loader asks it of the
+	// mode of the file it has open, and the test asks it of mode VALUES, so no file the test makes is ever writable by everyone.
+	bool VideoSystem_ModeMayBeChangedByOthers(uint32_t mode);
+
 	// THE ONE PATH: the folder of the running editor's own file (read from /proc/self/exe, never from the current folder or the environment) and the library's name. "" when the editor's own file cannot be found.
 	std::string VideoSystem_DefaultPath();
 

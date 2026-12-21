@@ -74,7 +74,7 @@ static std::shared_ptr<VideoSystem> Load(std::string const &path, std::string *w
 	return VideoSystem_Load(path, words);
 }
 
-static std::string WriteFile(std::string const &path, char const *text, mode_t mode)
+static std::string WriteStandInFile(std::string const &path, char const *text, mode_t mode)
 {
 	FILE *const file = fopen(path.c_str(), "wb");
 
@@ -161,17 +161,20 @@ int main(int argc, char **argv)
 		if (from) fclose(from);
 		if (to) fclose(to);
 
-		chmod(loose.c_str(), 0666);
-		Check(!Load(loose, &words) && Has(words, "other users may write"), "a good library that anyone may write is refused", words);
+		// the rule is a function of the mode bits: tried on VALUES, so no file this test makes is ever writable by everyone
+		Check(VideoSystem_ModeMayBeChangedByOthers(0666) && VideoSystem_ModeMayBeChangedByOthers(0664) && VideoSystem_ModeMayBeChangedByOthers(0662) && VideoSystem_ModeMayBeChangedByOthers(0775) && VideoSystem_ModeMayBeChangedByOthers(0777) &&
+			VideoSystem_ModeMayBeChangedByOthers(0460) && VideoSystem_ModeMayBeChangedByOthers(0602) && VideoSystem_ModeMayBeChangedByOthers(0100666), "a mode that the group or anyone may write is one others may change (0666 0664 0662 0775 0777 0460 0602, with a file's type bits)");
+		Check(!VideoSystem_ModeMayBeChangedByOthers(0644) && !VideoSystem_ModeMayBeChangedByOthers(0755) && !VideoSystem_ModeMayBeChangedByOthers(0600) && !VideoSystem_ModeMayBeChangedByOthers(0555) && !VideoSystem_ModeMayBeChangedByOthers(0100644), "a mode that only the file's user may write is not (0644 0755 0600 0555)");
 
+		// and the same refusal on a real file, with the mode a group-writable file has
 		chmod(loose.c_str(), 0664);
-		Check(!Load(loose, &words) && Has(words, "other users may write"), "one that its group may write is refused too", words);
+		Check(!Load(loose, &words) && Has(words, "other users may write"), "a good library that its group may write is refused", words);
 
 		chmod(loose.c_str(), 0644);
 		Check(Load(loose, &words) != nullptr, "the same file with the writes taken off loads", words);
 	}
 	{
-		std::string const text = WriteFile(work + "text.so", "this is a letter, not a library", 0644);
+		std::string const text = WriteStandInFile(work + "text.so", "this is a letter, not a library", 0644);
 
 		Check(!Load(text, &words) && Has(words, "could not be loaded") && IsPlain(words), "a text file is no library", words);
 	}
@@ -388,25 +391,25 @@ int main(int argc, char **argv)
 
 		Check(!VideoSystem_ReadSwitch(nullptr, &why) && !VideoSystem_ReadSwitch("", &why) && !VideoSystem_ReadSwitch((work + "no.ini").c_str(), &why) && why.empty(), "no file, or no key: OFF");
 
-		WriteFile(ini, "[Editor]\nVideoLibrary=1\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=1\n", 0644);
 		Check(VideoSystem_ReadSwitch(ini.c_str(), &why) && why.empty(), "VideoLibrary=1: ON");
 
-		WriteFile(ini, "[Editor]\nVideoLibrary=0\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=0\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why.empty(), "VideoLibrary=0: OFF");
 
-		WriteFile(ini, "[Editor]\nVideoLibrary=yes\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=yes\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "VideoLibrary=yes: OFF, and the key is named", why);
 
 		why.clear();
-		WriteFile(ini, "[Editor]\nVideoLibrary=2\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=2\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "VideoLibrary=2: OFF, named");
 
 		why.clear();
-		WriteFile(ini, "[Editor]\nVideoLibrary=11111111111111111111111\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=11111111111111111111111\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "a long value is cut and is neither 0 nor 1: OFF");
 
 		why.clear();
-		WriteFile(ini, "[Other]\nVideoLibrary=1\n", 0644);
+		WriteStandInFile(ini, "[Other]\nVideoLibrary=1\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why), "the key in another section does not count");
 	}
 
