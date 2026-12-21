@@ -13,6 +13,7 @@
 #include <stdint.h>
 
 #include <string>
+#include <memory>
 #include <vector>
 
 #include "track_sections.h"
@@ -108,4 +109,25 @@ namespace host
 	// freed by the level": the game freed it with the level and this file still keeps it), the playing track's ("track none", or how many it holds and how many of those
 	// the level freed), and how many kept sounds were let go after the game had freed them ("stale let-gos")
 	std::string TrackPlay_HeldSoundsWords();
+
+	// ANOTHER TRACK PLAYING AT THE SAME TIME, with no sound: the game's controller for these sections, kept in an object of its own, so any number play together (the editor's one Play Track, with its
+	// sounds, is TrackPlay_Start and the calls beside it, which are one such player kept in the file). A rider that moves on its own track while its carrier plays is played by one. Not copyable: the
+	// game's controller points at the blocks inside it. Start's pose is the object's at the track's start; Step runs the game's Update_Track_Position for frameTime (16.16 seconds) as TrackPlay_Step does.
+	class TrackPlayer
+	{
+	public:
+		TrackPlayer();
+		~TrackPlayer();
+		TrackPlayer(TrackPlayer const &) = delete;
+		TrackPlayer &operator=(TrackPlayer const &) = delete;
+
+		bool Start(TrackData const &track, double levelScale, TrackPose *pose);   // false for no sections; any play it had before is let go
+		bool Step(int32_t frameTime, TrackPose *pose);                           // false when nothing is playing
+		void Stop();
+		bool Playing() const;
+
+	private:
+		struct Impl;
+		std::unique_ptr<Impl> impl;
+	};
 }

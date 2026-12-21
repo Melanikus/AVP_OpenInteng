@@ -68,8 +68,8 @@ step     The level opened again from its file while the track plays, a few frame
 do       reopen,wait:20
 settle   10
 expect   log has reopen: the level OpenedByEditor/Stranded opened again
+expect   log has Play Track: the level was opened again or closed during the play: the play was stopped (2 rider copies let go with it)
 step     Mode > Stop Track Edit: the editor still answers, and what was left of the play is let go
 do       menu:Mode>Stop_Track_Edit
 settle   10
-expect   log has Play Track: the level was opened again during the play: its 2 rider copies were let go with it
 picture

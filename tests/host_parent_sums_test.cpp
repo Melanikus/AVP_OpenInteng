@@ -261,6 +261,30 @@ int main()
 
 		Check(made && world[1] == 2000 && fabs(before - after) < 3.0 && (abs(world[0] - 1500) > 100 || abs(world[2] - 3800) > 100), "the carrier turned: the rider swings round it at the same distance, and is no longer where it was");
 
+		// 3b. a rider PLAYED along its own track: ParentSums_TrackRiderPoseNow with its own pose given where its track has put it now (game units). With the own place its start place times the scale it is
+		// the same as ParentSums_TrackRiderPose; with the rider moved by (400, -900, 250) on its own track and the carrier unturned and moved by (700, -300, 50), the rider is carried by the carrier's move on top
+		{
+			int32_t const scaledOwn[3] = { 1500 * 2, 2000 * 2, 3800 * 2 };
+			int32_t const movedCarrier[3] = { 2000 + 700, 4000 - 300, 6000 + 50 };
+			int32_t viaStart[3], viaNow[3], mA[9], mB[9];
+			bool const a = host::ParentSums_TrackRiderPose(startPlace, identity, movedCarrier, identity, ownPlace, identity, 2.0, viaStart, mA);
+			bool const b = host::ParentSums_TrackRiderPoseNow(startPlace, identity, movedCarrier, identity, scaledOwn, identity, 2.0, viaNow, mB);
+
+			Check(a && b && memcmp(viaStart, viaNow, sizeof(viaNow)) == 0 && memcmp(mA, mB, sizeof(mB)) == 0, "a rider whose own pose is its start pose gives the same carried either way (Now and the start-pose call)");
+
+			int32_t const playedOwn[3] = { scaledOwn[0] + 400, scaledOwn[1] - 900, scaledOwn[2] + 250 };
+			int32_t played[3], mC[9];
+
+			Check(host::ParentSums_TrackRiderPoseNow(startPlace, identity, movedCarrier, identity, playedOwn, identity, 2.0, played, mC) && played[0] == viaNow[0] + 400 && played[1] == viaNow[1] - 900 && played[2] == viaNow[2] + 250,
+				"the rider moved by (400, -900, 250) on its own track, the carrier unturned: it is carried by the carrier's move and is that far on its own as well");
+
+			int32_t const farWorld[3] = { 2000000000, 0, 0 };
+			int32_t none[3] = { 7, 7, 7 }, noneM[9];
+
+			Check(!host::ParentSums_TrackRiderPoseNow(startPlace, identity, movedCarrier, identity, farWorld, identity, 2.0, none, noneM) && !host::ParentSums_TrackRiderPoseNow(startPlace, identity, movedCarrier, identity, scaledOwn, identity, 0.0, none, noneM) && none[0] == 7,
+				"an own place past 2^30 or a scale of 0 is refused, nothing given");
+		}
+
 		// 4. hostile: a scale that is not above 0, a place past 2^30
 		int32_t const far[3] = { 2000000000, 0, 0 };
 

@@ -47,4 +47,9 @@ namespace host
 	// False, with nothing given, for a scale that is not above 0 or a place past 2^30 either way
 	bool ParentSums_TrackRiderPose(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
 		int32_t const ownPlace[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9]);
+
+	// The same for a rider whose own pose is not its start pose but where its own track has put it NOW (a track played alongside its carrier's): ownWorld in the game's units as the played
+	// track gives it (the dynamics block's Position), ownMatrix the game's 16.16. ParentSums_TrackRiderPose is this with ownWorld the own start place times the scale
+	bool ParentSums_TrackRiderPoseNow(int32_t const carrierStartPlace[3], int32_t const carrierStartMatrix[9], int32_t const carrierNowWorld[3], int32_t const carrierNowMatrix[9],
+		int32_t const ownWorld[3], int32_t const ownMatrix[9], double levelScale, int32_t world[3], int32_t matrix[9]);
 }
