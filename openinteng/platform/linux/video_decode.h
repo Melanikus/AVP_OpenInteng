@@ -62,6 +62,11 @@ namespace host
 		uint32_t soundRate = 0;      // of the sound Sound() gives: always kVideoImportSoundRate (22050) mono 16-bit when there is a sound
 		uint32_t soundChannels = 0;
 		int64_t soundSamples = 0;    // how many samples there are in all (0: none)
+		// WHAT COULD NOT BE READ (added 2026-12-21): a file whose own tables hold more than could be read, and whose reader met damage on the way, is imported with what could be read, and
+		// the import says what was lost (VideoDecode_LostWords). A decoder that reads all it is given, or refuses, leaves these at 0 and false (the game's films do)
+		int64_t declaredLengthMs = 0;      // the length the file's own picture table gives, when it is more than lengthMs: some of its pictures could not be read. 0 otherwise
+		bool soundUnread = false;          // the file has a sound whose own table holds samples, and none of them could be read (hasSound is then false)
+		int64_t declaredSoundSamples = 0;  // the samples (at kVideoImportSoundRate) the file's own sound table gives, when more than soundSamples: part of its sound could not be read. 0 otherwise
 	};
 
 	class VideoDecoder
@@ -88,4 +93,9 @@ namespace host
 	// The endings the decoder built in takes, in words for the status line ("" when none), and whether a name ends in one (capitals or not)
 	char const *VideoDecode_EndingsWords();
 	bool VideoDecode_TakesEnding(std::string const &name);
+
+	// The words for what of a film could not be read (video_words.h VideoWords_ImportLost), for the clip of picturesTaken pictures at 15 a second the importer made of it; "" when nothing
+	// was lost (stand-ins/video_import_linux.cpp). The pictures there: the declared length at 15 a second. The sound: none of it (soundUnread), or part of it (what was read ends more than one
+	// picture before the clip does)
+	std::string VideoDecode_LostWords(VideoDecodeInfo const &film, int64_t picturesTaken);
 }

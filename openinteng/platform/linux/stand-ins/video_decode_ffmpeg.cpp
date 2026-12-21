@@ -24,6 +24,7 @@
 #include "yuv_to_bgra.h"
 
 #include <errno.h>
+#include <stdarg.h>
 #include <string.h>
 
 #include <algorithm>
@@ -58,6 +59,19 @@ namespace host
 		int const kMostSoundRate = 192000;
 		int64_t const kMostSamplesOneFrame = 1 << 20;   // one frame of sound, as the codec gives it (a hostile one may claim a great deal)
 		double const kMostFramesPerSecond = 120.0;
+
+		// THE LIBRARY'S OWN ERRORS, COUNTED (added 2026-12-21). FFmpeg says nothing to the person (its words are off), but whether it met damage while it opened and walked a file tells a
+		// cut file from a whole one: a file whose own tables hold more than could be read is a LOSS only when the library also met damage on the way (a table that only claims more, with
+		// nothing damaged, is a lie the reader did not follow, and nothing was lost). Counted on the one import thread; nothing of the message is read, formatted or kept.
+		thread_local int64_t libraryErrors = 0;
+
+		void CountLibraryErrors(void *, int level, char const *, va_list)
+		{
+			if (level <= AV_LOG_ERROR)
+			{
+				libraryErrors++;
+			}
+		}
 
 		// The containers and codecs of the tier (the plan's section 2). The names are FFmpeg's: a demuxer's name list, and a codec's name.
 		char const *const kFormatWhitelist = "mov,mp4,m4a,3gp,3g2,mj2";   // the working tier (2026-12-21): MP4 and the MOV family, h264 + aac; the build compiles exactly these (tools/ffmpeg-configure-switches.txt) and these are the second lock
@@ -671,6 +685,7 @@ namespace host
 				bytes = bytesGiven;
 				size = sizeGiven;
 				limits = limitsGiven;
+				libraryErrors = 0;   // the damage met from here on is this file's (what could not be read, below)
 
 				bool found = false;
 				VideoImportResult result = videoTrack.Open(bytes, size, limits, AVMEDIA_TYPE_VIDEO, false, &found, why);
@@ -721,6 +736,8 @@ namespace host
 				firstPts = scan.firstPts == INT64_MIN ? 0 : scan.firstPts;
 				info.frames = scan.packets;
 
+				int64_t const pictureTable = videoStream->nb_frames;   // the pictures the file's own table counts (what could not be read, below)
+
 				AVRational const milliseconds = { 1, 1000 };
 				int64_t lengthMs = 0;
 
@@ -768,6 +785,8 @@ namespace host
 				// the sound: found or not; its length from the container's own packets (and bounded)
 				Track scanSound;
 				bool soundFound = false;
+				int64_t soundTable = 0;     // the samples the sound's own table counts (the container's), and the packets of it the walk could read
+				int64_t soundPacketsRead = 0;
 
 				result = scanSound.Open(bytes, size, limits, AVMEDIA_TYPE_AUDIO, false, &soundFound, why);
 
@@ -799,6 +818,9 @@ namespace host
 					AVStream const *const soundStream = scanSound.Stream();
 					AVRational const soundTime = soundStream->time_base;
 
+					soundTable = soundStream->nb_frames;
+					soundPacketsRead = soundScan.packets;
+
 					if (soundScan.packets > 0 && soundTime.num > 0 && soundTime.den > 0)
 					{
 						int64_t const ticks = soundScan.durationSum > 0 ? soundScan.durationSum : (soundScan.endPts != INT64_MIN && soundScan.firstPts != INT64_MIN ? soundScan.endPts - soundScan.firstPts : 0);
@@ -820,6 +842,36 @@ namespace host
 				}
 
 				scanSound.Close();
+
+				// WHAT COULD NOT BE READ (video_decode.h): the file's own tables (nb_frames: an MP4's sample table) hold more than the walk read, and the library met damage on the way. The
+				// length it should have is the length read stretched by the pictures it should hold, held to the bound; the sound likewise. The import says so in words (VideoDecode_LostWords).
+				if (libraryErrors > 0)
+				{
+					if (pictureTable > scan.packets && scan.packets > 0)
+					{
+						double const stretched = (double)info.lengthMs * (double)pictureTable / (double)scan.packets;
+						double const most = (double)limits.mostSeconds * 1000.0;
+						int64_t const declared = stretched >= most ? (int64_t)most : (int64_t)stretched;
+
+						info.declaredLengthMs = declared > info.lengthMs ? declared : 0;
+					}
+
+					if (soundFound && limits.needSound && soundTable > soundPacketsRead)
+					{
+						if (!info.hasSound)
+						{
+							info.soundUnread = true;   // a sound with samples in its table, and none of them could be read
+						}
+						else if (soundPacketsRead > 0)
+						{
+							double const stretched = (double)info.soundSamples * (double)soundTable / (double)soundPacketsRead;
+							double const most = (double)limits.mostSeconds * (double)kVideoImportSoundRate;
+							int64_t const declared = stretched >= most ? (int64_t)most : (int64_t)stretched;
+
+							info.declaredSoundSamples = declared > info.soundSamples ? declared : 0;
+						}
+					}
+				}
 
 				// the decoding tracks: fresh ones, opened now that the numbers are held
 				result = OpenDecoders(why);
@@ -1273,6 +1325,7 @@ namespace host
 		if (!loudnessSet.exchange(true))
 		{
 			av_log_set_level(AV_LOG_QUIET);   // the library says nothing of its own: the words for the person are this file's
+			av_log_set_callback(CountLibraryErrors);   // and its errors are only counted (see CountLibraryErrors)
 		}
 
 		std::unique_ptr<FfmpegFilm> film(new (std::nothrow) FfmpegFilm);

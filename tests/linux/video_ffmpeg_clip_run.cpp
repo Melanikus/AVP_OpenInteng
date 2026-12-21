@@ -103,7 +103,8 @@ int main(int argc, char **argv)
 	VideoImportResult const made = VideoImport_ReadBytes(bytes, contentType, VideoImportFit::Fit, &clip, &why);
 
 	Say(made == VideoImportResult::Done, "the clip is made: " + std::to_string(clip.frameCount) + " pictures, source " + std::to_string((unsigned)clip.sourceWidth) + " x " + std::to_string((unsigned)clip.sourceHeight) +
-		", sound " + std::to_string((unsigned long long)clip.sound.size()) + " samples, length " + std::to_string((long long)clip.length) + (why.empty() ? "" : " (" + why + ")"));
+		", sound " + std::to_string((unsigned long long)clip.sound.size()) + " samples, length " + std::to_string((long long)clip.length) + (why.empty() ? "" : " (" + why + ")") +
+		(clip.lostWords.empty() ? "" : "; " + clip.lostWords));
 
 	if (made != VideoImportResult::Done)
 	{

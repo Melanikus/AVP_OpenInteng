@@ -324,6 +324,70 @@ int main()
 		VideoTestCheck(VideoImport_ReadFile(VideoTestWide(videoTestFolder + "/missing.pngfilm"), &bytes, &why) != VideoImportResult::Done && !why.empty(), "a file that is not there is refused: " + why);
 	}
 
+	// WHAT COULD NOT BE READ, in words (VideoDecode_LostWords, 2026-12-21): a cut or damaged file is imported with what could be read and says what it lost. The info a decoder gives is made
+	// here by hand, in the shapes the FFmpeg decoder gives for cut MP4 files (the numbers measured on cut copies of a 6 s clip: at 15 a second it is 90 pictures)
+	{
+		VideoDecodeInfo whole;
+
+		whole.lengthMs = 6000;
+		whole.hasSound = true;
+		whole.soundSamples = 132300;
+		VideoTestCheck(VideoDecode_LostWords(whole, 90).empty(), "a file read whole: no words");
+
+		VideoDecodeInfo cut = whole;
+
+		cut.lengthMs = 1033;
+		cut.declaredLengthMs = 5998;
+		cut.hasSound = false;
+		cut.soundSamples = 0;
+		cut.soundUnread = true;
+		std::string const cutWords = VideoDecode_LostWords(cut, 16);
+		VideoTestCheck(cutWords == "Imported 16 of 90 pictures, without its sound: the rest of the file could not be read", "pictures and the sound lost: " + cutWords);
+
+		VideoDecodeInfo pictures = whole;
+
+		pictures.lengthMs = 2833;
+		pictures.declaredLengthMs = 6000;
+		pictures.soundSamples = 84992;          // the sound read runs past the pictures read: it is not "part" of the clip's sound that is missing
+		pictures.declaredSoundSamples = 132608;
+		std::string const pictureWords = VideoDecode_LostWords(pictures, 43);
+		VideoTestCheck(pictureWords == "Imported 43 of 90 pictures: the rest of the file could not be read", "pictures lost, the sound covers what was read: " + pictureWords);
+
+		VideoDecodeInfo sound = whole;
+
+		sound.soundUnread = true;
+		sound.hasSound = false;
+		sound.soundSamples = 0;
+		std::string const soundWords = VideoDecode_LostWords(sound, 90);
+		VideoTestCheck(soundWords == "Imported without its sound: the sound could not be read", "only the sound lost: " + soundWords);
+
+		VideoDecodeInfo part = whole;
+
+		part.soundSamples = 19968;
+		part.declaredSoundSamples = 132608;
+		std::string const partWords = VideoDecode_LostWords(part, 90);
+		VideoTestCheck(partWords == "Imported with only part of its sound: the rest of the sound could not be read", "part of the sound lost: " + partWords);
+
+		VideoDecodeInfo shortSound = whole;
+
+		shortSound.soundSamples = 132300 - 1470;   // a sound read in full that ends one picture early (an AAC track and its pictures are not cut to the same sample): not a loss
+		shortSound.declaredSoundSamples = 132300;
+		VideoTestCheck(VideoDecode_LostWords(shortSound, 90).empty(), "a sound one picture short of the clip is not said to be lost");
+
+		VideoDecodeInfo same = whole;
+
+		same.declaredLengthMs = 6000;   // a declared length that is not more than the length read: nothing lost
+		VideoTestCheck(VideoDecode_LostWords(same, 90).empty(), "a declared length no longer than what was read: no words");
+
+		VideoDecodeInfo hostile = whole;
+
+		hostile.lengthMs = 1000;
+		hostile.declaredLengthMs = INT64_MAX;   // a decoder that gave an unbounded number: held to the longest read, no sum overflows
+		std::string const hostileWords = VideoDecode_LostWords(hostile, 15);
+		VideoTestCheck(hostileWords == "Imported 15 of " + std::to_string((long long)(kVideoImportLongestSeconds * kVideoImportFramesPerSecond)) + " pictures: the rest of the file could not be read",
+			"an unbounded declared length is held to the longest read: " + hostileWords);
+	}
+
 	std::string const clean = std::string("rm -rf ") + videoTestFolder;
 	int const cleaned = system(clean.c_str());
 

@@ -555,9 +555,11 @@ namespace
 			view.name = host::VideoDrop_Words(slash == std::wstring::npos ? ended->path : ended->path.substr(slash + 1));
 			view.sourceWidth = heldInfo.width;
 			view.sourceHeight = heldInfo.height;
-			// (a sound there but not taken, media_parsers.h: the video comes in silent, and the status line says why)
+			// (a sound there but not taken, media_parsers.h: the video comes in silent, and the status line says why. "with sound" only when the clip holds one: a look at the file can find a
+			// sound that the read then could not read. A cut or damaged file: what could not be read is said after, 2026-12-21)
 			view.sourceWords = view.name + ": " + std::to_string(heldInfo.width) + " x " + std::to_string(heldInfo.height) + ", " + Seconds(LengthSeconds()) + ", " +
-				(heldInfo.hasSound ? "with sound" : heldInfo.soundLeftOut.empty() ? "no sound" : "silent: " + heldInfo.soundLeftOut);
+				(heldInfo.hasSound && !heldClip->sound.empty() ? "with sound" : heldInfo.soundLeftOut.empty() ? "no sound" : "silent: " + heldInfo.soundLeftOut) +
+				(heldClip->lostWords.empty() ? "" : ". " + heldClip->lostWords);
 			view.still = std::move(ended->still);
 			view.stillWidth = ended->stillWidth;
 			view.stillHeight = ended->stillHeight;
