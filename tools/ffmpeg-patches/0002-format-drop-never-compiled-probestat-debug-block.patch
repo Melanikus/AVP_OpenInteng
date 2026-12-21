@@ -1,0 +1,14 @@
+--- a/libavformat/format.c	2026-12-21 03:16:47.547097818 -0300
++++ b/libavformat/format.c	2026-12-21 03:16:47.668774609 -0300
+@@ -349,11 +349,6 @@
+                 av_log(logctx, AV_LOG_DEBUG,
+                        "Format %s probed with size=%d and score=%d\n",
+                        (*fmt)->name, probe_size, score);
+-#if 0
+-            FILE *f = fopen("probestat.tmp", "ab");
+-            fprintf(f, "probe_size:%d format:%s score:%d filename:%s\n", probe_size, (*fmt)->name, score, filename);
+-            fclose(f);
+-#endif
+         }
+     }
+ 

@@ -11,6 +11,9 @@
 #   3. fetches the tarball from the pinned address over https only (or takes --tarball <file>, for the tests and for a tarball fetched and signature-checked by hand), at most the pinned size;
 #   4. REFUSES UNLESS the file's size and SHA-256 are the pinned ones, BEFORE anything of it is opened: one changed byte stops here;
 #   5. reads the tarball's list before extracting: only files and folders, plain names, nothing outside its one top folder ffmpeg-<version>, at most 20,000 entries and 400 MB; then extracts it with no user, group or mode taken from it;
+#   5b. OUR PATCHES (added 2026-12-21): every patch in tools/ffmpeg-patches/ (0001-name.patch, 0002-..., numbered without a gap or a repeat, plain files, nothing else; a folder fallback/ is left out) is applied to the
+#      unpacked source in number order, each with: patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -r - (no fuzz: a patch that does not fit exactly stops everything), AFTER a look at the patch's own file names (a name outside
+#      the source folder, an absolute name, ".." or a git rename/binary line is refused before patch reads it). The unpacked tarball is the only thing changed. A folder with no patch, or none, is refused: the build is the scanned one.
 #   6. configures OUT OF THE SOURCE TREE (the source folder is never written), with the pinned switches, a prefix inside the work folder, and one switch of this script's own: -ffile-prefix-map, so that no folder of
 #      this machine is in the libraries and the same tarball gives the same bytes on any machine;
 #   7. builds (make, make install) with a fixed SOURCE_DATE_EPOCH and the C locale, and refuses unless exactly libavcodec.a, libavformat.a, libavutil.a and libswresample.a, and their headers, are in <work>/inst;
@@ -22,13 +25,14 @@
 #   demuxer_list.c, protocol_list.c, and bsf_list.c) and prints the enabled decoders, demuxers, parsers, protocols and bitstream filters by name with their counts. The compile list is read afterwards, by a person, from
 #   <work>/one/build with make -n (it prints the compile commands and runs none; read the Makefile's own includes first) or from the Makefiles' object lists. It cannot be given with --twice. The same script
 #   without the flag later runs the whole build in a NEW empty work folder (a work folder is never reused).
-# --twice builds a second time in a second folder from the same verified tarball and refuses unless the four libraries are the same bytes: a build that cannot be repeated cannot be audited.
+# --twice builds a second time, at the same path (the first build is moved to <work>/first), from the same verified tarball and refuses unless the four libraries are the same bytes: a build that cannot be repeated cannot be audited.
 # THE TESTS: tools/build-ffmpeg-test.sh runs every refusal above with a stand-in tarball (a configure that only writes down what it was given), never FFmpeg's own configure and never the network.
-# FFMPEG_PIN_FILE and FFMPEG_SWITCHES_FILE name other files in place of the two above: for that test only; no workflow sets them.
+# FFMPEG_PIN_FILE, FFMPEG_SWITCHES_FILE and FFMPEG_PATCHES_DIR name other files in place of the three above: for that test only; no workflow sets them.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 pinFile=${FFMPEG_PIN_FILE:-$here/ffmpeg-pin.txt}
 switchesFile=${FFMPEG_SWITCHES_FILE:-$here/ffmpeg-configure-switches.txt}
+patchesDir=${FFMPEG_PATCHES_DIR:-$here/ffmpeg-patches}
 export LC_ALL=C SOURCE_DATE_EPOCH=1700000000
 refuse() { echo "refused: $1" >&2; exit 1; }
 
@@ -117,6 +121,36 @@ src="$work/source/ffmpeg-$version"
 [ "$(ls -A -- "$work/source" | wc -l)" -eq 1 ] || refuse "the tarball made more than its one top folder"
 echo "unpacked: $entries entries, $bytes bytes"
 
+# ---- 5b. our patches, in number order, no fuzz
+[ -d "$patchesDir" ] && [ ! -L "$patchesDir" ] || refuse "no patches folder $patchesDir"
+patchFiles=()
+while IFS= read -r name; do
+	[ "$name" != fallback ] || continue   # the patches kept for a case the series names itself: never applied here
+	[[ "$name" =~ ^[0-9]{4}-[A-Za-z0-9._+-]+\.patch$ ]] || refuse "'$name' in the patches folder is not named NNNN-name.patch"
+	[ -f "$patchesDir/$name" ] && [ ! -L "$patchesDir/$name" ] || refuse "the patch $name is not a plain file"
+	patchFiles+=("$name")
+done < <(ls -A -- "$patchesDir" | LC_ALL=C sort)
+[ "${#patchFiles[@]}" -gt 0 ] || refuse "the patches folder $patchesDir holds no patch"
+number=0
+for name in "${patchFiles[@]}"; do
+	number=$((number + 1)); want=$(printf '%04d' "$number")
+	[ "${name:0:4}" = "$want" ] || refuse "the patches must be numbered $want, then the next, with no gap and no repeat: after $((number - 1)) patches comes $name"
+done
+for name in "${patchFiles[@]}"; do
+	if grep -q -E '^(diff --git |rename (from|to) |copy (from|to) |GIT binary patch|Binary files )' "$patchesDir/$name"; then refuse "the patch $name is not a plain unified patch (a git rename, copy or binary line)"; fi
+	while IFS= read -r file; do
+		[ "$file" = /dev/null ] && continue
+		[[ "$file" =~ ^[ab]/[A-Za-z0-9._+/-]+$ ]] && [[ "$file" != *..* ]] || refuse "the patch $name names a file outside the source folder, or not as a/<path> or b/<path>: $file"
+	done < <(sed -n -E 's/^(---|\+\+\+)[[:space:]]+([^[:space:]]+).*$/\2/p' "$patchesDir/$name")
+done
+patchList=$(cd "$patchesDir" && sha256sum -- "${patchFiles[@]}")
+for name in "${patchFiles[@]}"; do
+	( cd "$src" && patch -p1 --forward --fuzz=0 --no-backup-if-mismatch -r - < "$patchesDir/$name" > "$work/patch-$name.log" 2>&1 ) || { tail -n 12 "$work/patch-$name.log" >&2; refuse "the patch $name does not apply to the pinned source (no fuzz allowed); nothing was configured"; }
+done
+patchCount=${#patchFiles[@]}
+patchesSha=$(printf '%s\n' "$patchList" | sha256sum | cut -d' ' -f1)
+echo "patched: $patchCount patches applied in order, no fuzz (list SHA-256 $patchesSha)"
+
 # ---- 6 to 8. configure out of the tree, build, install, read back
 extraC="${cflags[*]:-} -ffile-prefix-map=$work=. "    # (the last is this script's own)
 extraL="${ldflags[*]:-}"
@@ -144,6 +178,8 @@ build_into() {
 		echo "tarball-size $size"
 		echo "tarball-sha256 $sha"
 		echo "switches-sha256 $(sha256sum < "$switchesFile" | cut -d' ' -f1)"
+		echo "patches $patchCount"
+		echo "patches-sha256 $patchesSha"
 		echo "libs-sha256 $(sha256sum < "$dir/inst/SHA256SUMS-libs" | cut -d' ' -f1)"
 	} > "$dir/inst/FFMPEG-FACTS.txt"
 	echo "built in $dir/inst:"; sed 's/^/  /' "$dir/inst/SHA256SUMS-libs"
@@ -174,9 +210,12 @@ if [ "$configureOnly" -eq 1 ]; then
 fi
 
 if [ "$twice" -eq 1 ]; then
+	# THE SECOND BUILD IS MADE AT THE SAME PATH AS THE FIRST (the first one is moved to $work/first): FFmpeg writes its own configure line, with the install folder in it, into libavutil (FFMPEG_CONFIGURATION, libavutil/version.c),
+	# so two folders with two names are two different libraries. The same path is the same line; what the check compares is then the compiler's, the linker's and the archiver's own repeatability.
 	build_into "$work/one"
-	build_into "$work/two"
-	cmp -s "$work/one/inst/SHA256SUMS-libs" "$work/two/inst/SHA256SUMS-libs" || { diff "$work/one/inst/SHA256SUMS-libs" "$work/two/inst/SHA256SUMS-libs" >&2 || true; refuse "two builds of the same tarball gave different libraries: a build that cannot be repeated cannot be audited"; }
+	mv -- "$work/one" "$work/first"
+	build_into "$work/one"
+	cmp -s "$work/first/inst/SHA256SUMS-libs" "$work/one/inst/SHA256SUMS-libs" || { diff "$work/first/inst/SHA256SUMS-libs" "$work/one/inst/SHA256SUMS-libs" >&2 || true; refuse "two builds of the same tarball gave different libraries: a build that cannot be repeated cannot be audited"; }
 	echo "checked: two builds gave the same four libraries, byte for byte"
 	ln -s one "$work/result"
 else

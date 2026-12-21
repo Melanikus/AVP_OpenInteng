@@ -15,7 +15,7 @@ bad() { echo "FAIL: $1" >&2; fails=$((fails + 1)); }
 run() {
 	local name=$1 want=$2 words=$3; shift 3
 	local out rc=0
-	out=$(FFMPEG_PIN_FILE=$t/pin.txt FFMPEG_SWITCHES_FILE=${SW:-$t/switches.txt} bash "$script" "$@" 2>&1) || rc=$?
+	out=$(FFMPEG_PIN_FILE=$t/pin.txt FFMPEG_SWITCHES_FILE=${SW:-$t/switches.txt} FFMPEG_PATCHES_DIR=${PD:-$t/patches} bash "$script" "$@" 2>&1) || rc=$?
 	if [ "$want" = pass ]; then
 		[ "$rc" -eq 0 ] && ok "$name" || { bad "$name (exit $rc): $out"; }
 	else
@@ -42,12 +42,13 @@ all:
 	@echo built
 install:
 	mkdir -p $prefix/lib $prefix/include/libavutil
-	for l in libavcodec libavformat libavutil libswresample; do if [ -n "\$\$STUB_TIME" ]; then date +%s%N > $prefix/lib/\$\$l.a; else echo "\$\$l" > $prefix/lib/\$\$l.a; fi; done
+	for l in libavcodec libavformat libavutil libswresample; do if [ -n "\$\$STUB_TIME" ]; then date +%s%N > $prefix/lib/\$\$l.a; else echo "\$\$l $prefix" > $prefix/lib/\$\$l.a; fi; done
 	echo "/* header */" > $prefix/include/libavutil/avutil.h
 MK
 CFG
 	chmod +x "$into/$top/configure"
 	echo "source of the stand-in" > "$into/$top/README"
+	seq 1 10 > "$into/$top/lines.txt"
 	printf 'GNU LESSER GENERAL PUBLIC LICENSE\n                       Version 2.1, February 1999\n(stand-in text)\n' > "$into/$top/COPYING.LGPLv2.1"
 }
 sha_of() { sha256sum < "$1" | cut -d' ' -f1; }
@@ -66,6 +67,16 @@ cat > "$t/switches.txt" <<'SW'
 --disable-everything
 --enable-demuxer=mov,matroska
 SW
+
+# the patches the rows below apply: one patch that changes the README line (the folder every row uses unless it sets PD)
+mkdir -p "$t/patches"
+cat > "$t/patches/0001-readme-once.patch" <<'P1'
+--- a/README
++++ b/README
+@@ -1 +1 @@
+-source of the stand-in
++source of the stand-in, patched once
+P1
 
 mkdir -p "$t/good-src"; mk_source ffmpeg-9.1 "$t/good-src"
 tar -C "$t/good-src" -cJf "$t/good.tar.xz" ffmpeg-9.1
@@ -163,6 +174,104 @@ co=$LAST
 [ -f "$t/w13/components/config_components.h" ] && ok "--configure-only: what configure wrote is copied out to read" || bad "--configure-only: no components folder"
 printf '%s' "$co" | grep -q "enabled DECODER (1): H264 " && printf '%s' "$co" | grep -q "enabled DEMUXER (1): MOV " && ok "--configure-only: the enabled decoders and demuxers are listed by name, the one set to 0 is not" || bad "--configure-only: the component list is wrong: $co"
 run "--twice with --configure-only is refused" refuse "cannot be given together" --twice --configure-only --tarball "$t/good.tar.xz" "$t/w14"
+
+# 8c. OUR PATCHES (added 2026-12-21): applied in number order, with no fuzz, to the unpacked source before configure; each refusal in words; the list's hash goes into FFMPEG-FACTS.txt
+[ "$(cat "$t/w1/source/ffmpeg-9.1/README")" = "source of the stand-in, patched once" ] && ok "the patch was applied to the unpacked source" || bad "the patch was not applied: $(cat "$t/w1/source/ffmpeg-9.1/README")"
+[ "$(tar -xJOf "$t/good.tar.xz" ffmpeg-9.1/README)" = "source of the stand-in" ] && ok "the tarball itself is not changed by the patch" || bad "the tarball changed"
+want=$(cd "$t/patches" && sha256sum 0001-readme-once.patch | sha256sum | cut -d' ' -f1)
+grep -qx "patches 1" "$facts" && grep -qx "patches-sha256 $want" "$facts" && ok "FFMPEG-FACTS.txt says how many patches and the SHA-256 of their list" || bad "FFMPEG-FACTS.txt has no right patches lines: $(cat "$facts")"
+# two patches, the second only fits after the first: applied in number order
+mkdir -p "$t/pd-two"; cp "$t/patches/0001-readme-once.patch" "$t/pd-two/"
+cat > "$t/pd-two/0002-readme-twice.patch" <<'P2'
+--- a/README
++++ b/README
+@@ -1 +1 @@
+-source of the stand-in, patched once
++source of the stand-in, patched twice
+P2
+PD="$t/pd-two" run "two patches apply in number order" pass "" --tarball "$t/good.tar.xz" "$t/wpa"
+[ "$(cat "$t/wpa/source/ffmpeg-9.1/README" 2>/dev/null)" = "source of the stand-in, patched twice" ] && ok "the second patch saw the first one's work" || bad "the patches were not applied in order"
+# a patch that does not apply stops the build before configure; a patch that would need fuzz is the same
+mkdir -p "$t/pd-miss"; cat > "$t/pd-miss/0001-wrong.patch" <<'P3'
+--- a/README
++++ b/README
+@@ -1 +1 @@
+-this line is not there
++x
+P3
+PD="$t/pd-miss" run "a patch that does not apply is refused" refuse "does not apply" --tarball "$t/good.tar.xz" "$t/wpb"
+[ ! -e "$t/wpb/one" ] && ok "no configure ran after the refused patch" || bad "configure ran after a patch was refused"
+mkdir -p "$t/pd-fuzz"; cat > "$t/pd-fuzz/0001-fuzz.patch" <<'P4'
+--- a/lines.txt
++++ b/lines.txt
+@@ -3,7 +3,7 @@
+ 3
+ 4
+ 5
+-6
++six
+ 7
+ WRONG CONTEXT
+ 9
+P4
+PD="$t/pd-fuzz" run "a patch whose context needs fuzz is refused" refuse "does not apply" --tarball "$t/good.tar.xz" "$t/wpc"
+# an offset (the lines moved by an earlier change) is allowed: our own series has one
+mkdir -p "$t/pd-off"; cat > "$t/pd-off/0001-offset.patch" <<'P5'
+--- a/lines.txt
++++ b/lines.txt
+@@ -3,5 +3,5 @@
+ 6
+ 7
+ 8
+-9
++nine
+ 10
+P5
+PD="$t/pd-off" run "a patch with an offset applies (no fuzz)" pass "" --tarball "$t/good.tar.xz" "$t/wpd"
+grep -qx nine "$t/wpd/source/ffmpeg-9.1/lines.txt" && ok "the offset patch changed the line" || bad "the offset patch did not change the line"
+# names and numbers: only 0001-name.patch, 0002-..., no gap, no repeat, no link, nothing else; the fallback/ folder is left out
+mkdir -p "$t/pd-name"; cp "$t/patches/0001-readme-once.patch" "$t/pd-name/evil.patch"
+PD="$t/pd-name" run "a file that is not NNNN-name.patch is refused" refuse "not named" --tarball "$t/good.tar.xz" "$t/wpe"
+mkdir -p "$t/pd-gap"; cp "$t/patches/0001-readme-once.patch" "$t/pd-gap/0001-a.patch"; cp "$t/pd-two/0002-readme-twice.patch" "$t/pd-gap/0003-c.patch"
+PD="$t/pd-gap" run "a gap in the numbers is refused" refuse "0002" --tarball "$t/good.tar.xz" "$t/wpf"
+mkdir -p "$t/pd-dup"; cp "$t/patches/0001-readme-once.patch" "$t/pd-dup/0001-a.patch"; cp "$t/patches/0001-readme-once.patch" "$t/pd-dup/0001-b.patch"
+PD="$t/pd-dup" run "two patches with one number are refused" refuse "0001" --tarball "$t/good.tar.xz" "$t/wpg"
+mkdir -p "$t/pd-link"; ln -s "$t/patches/0001-readme-once.patch" "$t/pd-link/0001-link.patch"
+PD="$t/pd-link" run "a patch that is a link is refused" refuse "not a plain file" --tarball "$t/good.tar.xz" "$t/wph"
+mkdir -p "$t/pd-fb/fallback"; cp "$t/patches/0001-readme-once.patch" "$t/pd-fb/"; cp "$t/pd-miss/0001-wrong.patch" "$t/pd-fb/fallback/0001-wrong.patch"
+PD="$t/pd-fb" run "the fallback folder is left out" pass "" --tarball "$t/good.tar.xz" "$t/wpi"
+mkdir -p "$t/pd-empty"
+PD="$t/pd-empty" run "a folder with no patch is refused" refuse "holds no patch" --tarball "$t/good.tar.xz" "$t/wpj"
+PD="$t/no-such-folder" run "no patches folder is refused" refuse "no patches folder" --tarball "$t/good.tar.xz" "$t/wpk"
+# a patch that names a file outside the source folder is refused before it is read by patch
+mkdir -p "$t/pd-out"; cat > "$t/pd-out/0001-out.patch" <<'P6'
+--- /dev/null
++++ b/../evil.txt
+@@ -0,0 +1 @@
++evil
+P6
+PD="$t/pd-out" run "a patch that writes outside the source folder is refused" refuse "outside" --tarball "$t/good.tar.xz" "$t/wpl"
+[ ! -e "$t/wpl/source/evil.txt" ] && [ ! -e "$t/wpl/evil.txt" ] && ok "nothing was written outside the source folder" || bad "a file was written outside the source folder"
+mkdir -p "$t/pd-abs"; cat > "$t/pd-abs/0001-abs.patch" <<'P7'
+--- /dev/null
++++ /tmp/ffmpeg-test-evil.txt
+@@ -0,0 +1 @@
++evil
+P7
+PD="$t/pd-abs" run "a patch that names an absolute path is refused" refuse "outside" --tarball "$t/good.tar.xz" "$t/wpm"
+[ ! -e /tmp/ffmpeg-test-evil.txt ] && ok "no file in /tmp" || bad "a file was written in /tmp"
+
+# 8d. the proof the CI runs on the REAL tarball (tools/ffmpeg-refusal-proof.sh), here on the stand-in: it changes one byte of a copy and wants the script's refusal by SHA-256, before anything is unpacked
+proof=$here/ffmpeg-refusal-proof.sh
+rc=0; out=$(FFMPEG_PIN_FILE=$t/pin.txt bash "$proof" "$t/good.tar.xz" "$t/wq1" 2>&1) || rc=$?
+{ [ "$rc" -eq 0 ] && printf '%s' "$out" | grep -q "was refused, by the SHA-256, before anything was unpacked"; } && ok "the refusal proof passes on the pinned tarball" || bad "the refusal proof did not pass (exit $rc): $out"
+# a tarball that is not the pinned one stops the proof at its positive control
+rc=0; out=$(FFMPEG_PIN_FILE=$t/pin.txt bash "$proof" "$t/flip.tar.xz" "$t/wq2" 2>&1) || rc=$?
+{ [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q "not the pinned"; } && ok "the refusal proof stops when the tarball it was given is not the pinned one" || bad "the proof ran on a tarball that is not the pinned one (exit $rc): $out"
+# a build script that took any tarball would FAIL the proof: a stand-in script that never checks the hash
+mkdir -p "$t/fake"; cp "$proof" "$t/fake/ffmpeg-refusal-proof.sh"; printf '#!/usr/bin/env bash\necho accepted\nexit 0\n' > "$t/fake/build-ffmpeg.sh"
+rc=0; out=$(FFMPEG_PIN_FILE=$t/pin.txt bash "$t/fake/ffmpeg-refusal-proof.sh" "$t/good.tar.xz" "$t/wq3" 2>&1) || rc=$?
+{ [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q "ACCEPTED a tarball with one byte changed"; } && ok "the refusal proof FAILS when the build script accepts a changed tarball" || bad "the proof passed a script that accepts a changed tarball (exit $rc): $out"
 
 # 9. words on the command line
 run "an unknown word is refused" refuse "unknown word" --bogus "$t/w10"
