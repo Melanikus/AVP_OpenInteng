@@ -14,6 +14,7 @@
 
 #include "editor_bar.h"
 #include "menu_paint.h"
+#include "write_c_file.h"
 
 using host::kIntengScreenCount;
 using host::kIntengScreens;
@@ -220,6 +221,9 @@ static void TestPicks()
 	host.prompt = 0;
 	Check(EditorBar_Run(0x10002, &host) && host.screen == host::kIntengHub && host.prompt == kPromptWriteC,
 		"Write C File asks the editor for the file name (kPromptWriteC; write_c_file.h decides whether one object is selected)");
+	// Write C File with the wrong number of objects selected says why, in the words the other rows use (inteng says nothing; ours does)
+	Check(Is(WriteC_NeedWords(0), "Write C File: select an object first") && Is(WriteC_NeedWords(2), "Write C File: select just one object") && Is(WriteC_NeedWords(40), "Write C File: select just one object") && WriteC_NeedWords(1) == nullptr,
+		"Write C File with none selected says to select an object first, with several to select just one, and with exactly one says nothing (the dialog opens)");
 	host.prompt = 0;
 	Check(EditorBar_Run(kActionScreenFirst + 12, &host) && host.screen == 12 && Is(host.statusWords, kIntengScreens[12].name),
 		"a Screens item opens that screen");

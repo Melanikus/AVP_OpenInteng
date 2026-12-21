@@ -1,5 +1,5 @@
 # ACCEPTANCE: Construction > File > Write C File (0xc; FUN_004452b0 0x445867-0x44595f, FUN_00447bc0, FUN_00503da0; AvP-docs\engine\inteng\write-c-file-facts.md). Only with
-# exactly ONE object selected (DAT_00631234 == 1): with none, or two, nothing happens. With one: the dialog "Write .c file", "Type filename for shape (without .c
+# exactly ONE object selected (DAT_00631234 == 1): with none, or two, no dialog opens (inteng: nothing happens; ours says why on the state line). With one: the dialog "Write .c file", "Type filename for shape (without .c
 # extension)", an empty edit; Cancel writes nothing; Ok with a name writes the object's shape as C. Ours goes to <the copies folder>\edited\<name>.c (as Write Asc
 # File), never the game's folder. Area52's CANSR01 (row 55: a textured shape two objects use, CANS01 the other). Checked on the state line and the written file
 # (verify_c_file: the level read on its own; the exact text is c_shape_text_test's).
@@ -13,10 +13,12 @@ expect-screen Construction
 item 0xc
 wait 300
 expect-no-dialog
+expect-status Write C File: select an object first
 select-rows 55 57
 item 0xc
 wait 300
 expect-no-dialog
+expect-status Write C File: select just one object
 select-row 55
 item 0xc
 expect-dialog Write .c file
