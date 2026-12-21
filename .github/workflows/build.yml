@@ -9,6 +9,7 @@
 #     counted as passed, and the team runs it where the game is installed.
 #   - Build the editor on Linux (64-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
 #     It takes the pinned sources and headers the first job fetched (the artifact), so it needs no network of its own but the distribution's package archive.
+#   - Build the editor on Linux (32-bit): the same build with -DOI_32BIT=ON (the Windows editor's word size), every target, then ctest: the tests that carry numbers that differ at 32 bits run in CI, not only by hand.
 #   - Snyk Code (SAST): this repository's own code. avpx/ is scanned in AvPx itself, and so are the libraries (its "Snyk on the vcpkg
 #     libraries"). The editor has no package list of its own, so there is nothing for Snyk Open Source here.
 # Take-outs aren't here: they run by hand before a release (the owner's ruling R-BLD-11).
@@ -272,6 +273,92 @@ jobs:
           bash tools/check-elf-hardening.sh build/open_inteng
           # and the program was made by the PINNED compiler: its own .comment section says which one (what is in the file, not what a log says)
           readelf -p .comment build/open_inteng | grep -qF 'GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0' || { echo "::error::the program was not made by the pinned g++-13 (13.3.0-6ubuntu2~24.04.2)"; exit 1; }
+
+      - name: Run the tests
+        run: ctest --test-dir build --output-on-failure
+
+  # THE 32-BIT BUILD, which the 64-bit job above does not make. The Windows editor is 32-bit and the Linux editor's tests carry numbers that differ at 32 bits (the system call number of renameat2 is 353 here and
+  # 316 on x86-64, a long is 32 bits wide, size_t wraps at 4 G, the JPEG and UTF-8 tests run their own size limits at both widths); until this job they were run at 32 bits by hand. It builds EVERYTHING the CMake
+  # file makes by default (the editor program and every test: no list of targets to fall out of step with the 64-bit job's) with -DOI_32BIT=ON, says what the program is, and runs ctest.
+  # WHAT THE FIRST RUN TAUGHT (2026-12-20): the packages installed, but every source failed with "asm/errno.h: No such file or directory": a 32-bit compile finds the kernel's asm/ headers only through the link
+  # /usr/include/asm -> x86_64-linux-gnu/asm, which the METAPACKAGE gcc-multilib makes (it holds that one link and nothing else); gcc-13-multilib and libc6-dev-i386 do not. WSL had it, the runner did not.
+  # gcc-multilib is in the list now, at its version.
+  # WHAT THE RUNNER LACKS, and how it is given, by name and version, from the distribution's own archive and nothing else: the i386 architecture (dpkg --add-architecture), gcc's and g++'s 32-bit parts
+  # (gcc-13-multilib, g++-13-multilib: lib32gcc-13-dev, lib32stdc++-13-dev), the 32-bit C library's headers (libc6-dev-i386) and the three 32-bit development libraries of the 64-bit job (libx11-dev,
+  # libgl-dev, libasound2-dev, :i386). The check that makes the program hard to attack (tools/check-elf-hardening.sh, tools/check-shipped-library.sh) reads 64-bit files only, and the release is 64-bit only
+  # (decided 2026-12-20), so it is not run here. TIME, measured in WSL on 32 cores: configure 10 s, build 165 s, ctest 18 s; on the runner's few cores the build is what takes the time (about 8 times as long as in
+  # WSL: 20 to 25 minutes expected, said again from the first run).
+  linux-editor-32:
+    name: Build the editor on Linux (32-bit) and run its tests
+    needs: build
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes what is built
+    timeout-minutes: 90     # as the 64-bit job
+    steps:
+      - name: Check out the repository and AvPx at its pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Get the pinned sources and headers
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pinned-sources
+          path: pinned-sources
+
+      - name: Install the packages the 32-bit build needs, each at its pinned version
+        env:
+          PACKAGES: >-
+            libx11-dev:i386=2:1.8.7-1ubuntu0.1
+            libgl-dev:i386=1.7.0-1build1
+            libasound2-dev:i386=1.2.11-1ubuntu0.6
+            libc6-dev-i386=2.39-0ubuntu8.13
+            gcc-multilib=4:13.2.0-7ubuntu1
+            g++-13=13.3.0-6ubuntu2~24.04.2
+            gcc-13=13.3.0-6ubuntu2~24.04.2
+            cpp-13=13.3.0-6ubuntu2~24.04.2
+            libgcc-13-dev=13.3.0-6ubuntu2~24.04.2
+            libstdc++-13-dev=13.3.0-6ubuntu2~24.04.2
+            g++-13-multilib=13.3.0-6ubuntu2~24.04.2
+            gcc-13-multilib=13.3.0-6ubuntu2~24.04.2
+            lib32gcc-13-dev=13.3.0-6ubuntu2~24.04.2
+            lib32stdc++-13-dev=13.3.0-6ubuntu2~24.04.2
+            libx11-dev=2:1.8.7-1ubuntu0.1
+            libgl-dev=1.7.0-1build1
+            libasound2-dev=1.2.11-1ubuntu0.6
+        run: |
+          set -euo pipefail
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          before="$RUNNER_TEMP/packages-before.txt"
+          dpkg-query -W -f='${binary:Package} ${Version}\n' | sort > "$before"
+          sudo apt-get install -y --no-install-recommends $PACKAGES
+          echo "Every package this step added, with its version (the named ones and what they pulled in):"
+          dpkg-query -W -f='${binary:Package} ${Version}\n' | sort | comm -13 "$before" -
+          cmake --version | head -n 1
+          ninja --version
+          g++ --version | head -n 1
+
+      - name: Configure (32-bit)
+        run: |
+          set -euo pipefail
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=ON -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include"
+
+      # every target CMake makes by default: the editor program and every test (gl_worker_context_test and gl_picture_failure_test need an X display with GLX: this machine has none, so each says so and
+      # ends with 77, which ctest counts as skipped, as in the 64-bit job)
+      - name: Build the editor and the tests
+        run: ninja -C build -k 0
+
+      # What the program is, said by what it is: a 32-bit ELF, and asking for the same libraries as the 64-bit program (libopenal.so.1 is ours, built above from the pinned source; libX11 and libGL are the system's)
+      - name: Say what was built, and what it asks for
+        run: |
+          set -euo pipefail
+          readelf -h build/open_inteng | grep -E "Class|Machine"
+          readelf -h build/open_inteng | grep -q "Class: *ELF32"
+          needed=$(readelf -d build/open_inteng | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort | tr '\n' ' ')
+          echo "open_inteng asks for: $needed"
+          allowed="libGL.so.1 libX11.so.6 libc.so.6 libgcc_s.so.1 libm.so.6 libopenal.so.1 libstdc++.so.6 "
+          [ "$needed" = "$allowed" ] || { echo "::error::the 32-bit program asks for a library that is not on the list (allowed: $allowed)"; exit 1; }
 
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure
