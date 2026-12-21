@@ -349,6 +349,11 @@ jobs:
       - name: The film-grain check fails when the grain is applied, when the SEI is not read and when its positive control fails
         run: bash tools/ffmpeg-grain-check-test.sh
 
+      # The package check that proves the Linux package ships no FFmpeg (tools/check-system-ffmpeg-package.sh): its test makes stand-in files (stubs of the four libraries, a program, our library) and refuses each way a package
+      # can hold FFmpeg or hold a library that is not ours as it should be
+      - name: The package check refuses every FFmpeg file, every FFmpeg library asked for and a library that is not ours as it should be
+        run: bash tools/check-system-ffmpeg-package-test.sh
+
       # The library that ships beside the program is checked by what is in it (tools/check-shipped-library.sh), as the program is; its test makes small libraries with the runner's gcc
       - name: The library checker refuses a run path, another soname, a library asked for that is not on the list, a 32-bit file
         run: bash tools/check-shipped-library-test.sh
