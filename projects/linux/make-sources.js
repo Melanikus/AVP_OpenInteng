@@ -1,5 +1,6 @@
 // projects/linux/make-sources.js: writes projects/linux/oi_sources.cmake, the lists of compile units of the Linux editor, from projects/windows/AVP_OpenInteng.vcxproj (the Windows build) and from the game's own
 // lists (avpx/cmake/avp_sources.cmake). Run from the top of the repository:  node projects/linux/make-sources.js
+//   node projects/linux/make-sources.js --check   writes nothing: says whether projects/linux/oi_sources.cmake is what this tool makes now, byte for byte (the Linux job runs it)
 // Written 2026-12-19 for the Open Inteng Linux proof of concept (CMake build of the editor, piece F of the Open Inteng beta.0 plan).
 //
 // WHAT IT SORTS. The project names 423 source files of the editor's own (openinteng/) and 316 of the game's (avpx/avpx/). The editor's own go to the Linux build as they are, unless
@@ -56,5 +57,21 @@ out.push('# The game\'s units the project takes that are Windows\' or Direct3D\'
 out.push('set(OI_SOURCES_GAME_NOT_ON_LINUX');
 gameOut.forEach(f => out.push('\tavpx/' + f));
 out.push(')');
-fs.writeFileSync('projects/linux/oi_sources.cmake', out.join('\n') + '\n');
+const made = out.join('\n') + '\n';
+if (process.argv.includes('--check'))
+{
+	// writes nothing: says whether projects/linux/oi_sources.cmake is what this tool makes now, byte for byte (the Linux job runs it), and ends with 1 when it is not
+	const there = fs.existsSync('projects/linux/oi_sources.cmake') ? text('projects/linux/oi_sources.cmake') : '';
+
+	if (there !== made)
+	{
+		console.error('projects/linux/oi_sources.cmake is not what projects/linux/make-sources.js makes from the Windows project and the game\'s lists: run  node projects/linux/make-sources.js  and commit the file');
+		process.exit(1);
+	}
+
+	console.log('projects/linux/oi_sources.cmake is what make-sources.js makes');
+	process.exit(0);
+}
+
+fs.writeFileSync('projects/linux/oi_sources.cmake', made);
 console.log('own', ownIn.length, 'of', own.length, '(windows only', windowsOnly.length, ', linux extra', linuxExtra.length, ')', '; game in', gameIn.length, 'out', gameOut.length);

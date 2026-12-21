@@ -6,6 +6,7 @@
 
 #include "3dc.h"
 #include "avpx_cage.h"     // Cage_IsName: the storage cube is the editor's, never a room the lists below give
+#include "close_hooks.h"   // the rule for giving a function to the level's close
 #include "rider_words.h"   // why a rider's copy was not made
 #include "module.h"
 #include "inline.h"
@@ -3298,11 +3299,30 @@ bool LevelView_CameraQuaternion(float q[4])
 	return false;
 }
 
+// One name for "a function that takes nothing and gives nothing back", so the loops below read plainly.
+typedef void (*LevelViewCloseHook)();
+
+static LevelViewCloseHook closeHooks[kLevelViewMostCloseHooks] = { nullptr, nullptr, nullptr, nullptr };
+
+bool LevelView_OnClose(void (*hook)())
+{
+	return host::CloseHooks_Give(closeHooks, (LevelViewCloseHook)hook);   // close_hooks.h: the rule, seen by its own test; false when the list is full (or the function empty)
+}
+
 void LevelView_Close()
 {
 	if (!levelIsOpen)
 	{
 		return;
+	}
+
+	// what plays on the level stops first, while the level it plays on is still there (its sounds, the game's track code reading the player's block)
+	for (LevelViewCloseHook const hook : closeHooks)
+	{
+		if (hook)
+		{
+			hook();
+		}
 	}
 
 	// what this file keeps of the level's own memory goes first: a flying object's copy, the blocks given to hide (the level is loaded again by LevelView_ShowFile, its blocks new)

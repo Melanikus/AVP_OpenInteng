@@ -293,3 +293,8 @@ void EditorWindow_BusyPointer()
 {
 	SetCursor(LoadCursor(NULL, IDC_APPSTARTING));
 }
+
+void EditorWindow_NormalPointer()
+{
+	// nothing: Windows asks the window for the pointer's picture (kMsgSetCursor) each time the pointer moves, and the busy one is only given then, while a step runs
+}

@@ -430,6 +430,11 @@ bool LevelView_FlyActive();
 // takes every copy away and shows the real ones again. At most kLevelViewMostRiders. Nothing is written to the level. Begin false when the object is not in play, is a hierarchy, has no shape, or
 // the most are up.
 size_t const kLevelViewMostRiders = 8;
+
+// WHAT RUNS ON THE LEVEL IS STOPPED BEFORE ITS MEMORY GOES: a screen that keeps something playing on the level (Track Editing's play: the game's track code, its sounds) gives the view a function;
+// LevelView_Close calls every one first, before it lets go of anything and before the memory pool is cleared. At most kLevelViewMostCloseHooks; false when full.
+int const kLevelViewMostCloseHooks = 4;
+bool LevelView_OnClose(void (*hook)());
 bool LevelView_RiderBegin(const uint8_t *id);
 char const *LevelView_RiderRefused();   // why the last LevelView_RiderBegin gave false, in words (rider_words.h); "" after one that gave true
 void LevelView_RiderPutMatrix(size_t index, const int32_t world[3], const int32_t matrix[9]);

@@ -331,6 +331,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "selection.h"
 #include "key_script.h"   // -keys: a picture run's keys, clicks and shots, from the command line
 #include "key_orbit.h"    // -keys' orbit step: the camera driven round a subject by its own keys
+#include "sound_switch.h"   // -sound: a -picture run that keeps its sound on
 #include "frame_rate.h"   // -fps, -nocap, -fpsorbit: the cap's wait, the switch's seconds, the log's lines
 #include "pick_ray.h"     // PickRay_Project: where the orbit's subject fell on its shot
 #include "view_surface.h"
@@ -2100,6 +2101,7 @@ static void DialogKey(UINT message, WPARAM key)
 }
 
 bool editorHiddenRun = false;           // a -picture run: nobody is at the screen, so nothing is played aloud
+bool editorSoundOn = false;             // -sound (with -picture only): its sounds ARE played aloud (sound_switch.h)
 FlyCamera *theCamera = nullptr;          // the editor's camera: Find moves it (S8, M-1) and the edits that put something at the view's place use it (S5). Set in main once the level is open, and null again before it goes.
 OpenLevelFile *editedLevel = nullptr;    // the level as the editor holds it, which Move and Name change
 const char *textPanelText = nullptr;      // a help text of inteng's, shown over the level until a key or a press (Keys - Mode)
@@ -6960,7 +6962,7 @@ static void PlacementFrame()
 	// THE PLACED SOUNDS (placed_sounds_game.h): made when the screen shows them (FUN_004d68e0 -> FUN_004ecd40) and when the level's objects changed, then FUN_004ed7e0 for each, every frame
 	if (open && placementRowsOpen == open && (placedSoundsOpen != open || placedSoundsFor != placementRowsFor || placedSoundsGeneration != placementRowsGeneration))
 	{
-		host::SoundGame_UseSilence(editorHiddenRun);
+		host::SoundGame_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 		host::SoundGame_UseSoundDirectory(host::TrackLevelSoundDirectory(open));
 		host::PlacedSounds_Sync(PlacedSoundsOfLevel(placementSpecials));
 		placedSoundsOpen = open;
@@ -15305,6 +15307,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		{
 			pictureShown = true;
 		}
+		else if (wcscmp(args[i], L"-sound") == 0)
+		{
+			editorSoundOn = true;
+		}
 		else if (wcscmp(args[i], L"-nocap") == 0)
 		{
 			frameCapOff = true;
@@ -15585,6 +15591,10 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 		badCommandLine = openAtWhy.c_str();   // the screen -at or the shot names, by -screen's own reader (open_at.h)
 	}
 	EditorCommandLine_Free(args);
+	if (!badCommandLine)
+	{
+		badCommandLine = host::SoundSwitch_Refusal(editorSoundOn, pictureAfter != 0);
+	}
 	if (!badCommandLine && keyScriptGiven && !pictureAfter)
 	{
 		badCommandLine = "-keys is only for a -picture run (someone at the screen presses the keys)";
@@ -15668,6 +15678,13 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 	// it the editor's log only grew: one from real use had reached 129 MB. Only one editor runs from this folder (above), so no other is
 	// writing it. Added 2026-12-14 for the AvP port.
 	ClearLog();
+
+	// -sound is said in the log here and not where the command line is read: a log line written before the settings folder above is
+	// chosen makes the game keep the folder it would have used, and the editor then stops on the settings folder (found 2026-12-20 on Linux).
+	if (editorSoundOn)
+	{
+		LogString(host::SoundSwitch_LogWords());
+	}
 
 	// The words of "no sound device" go to the status line and the log file when sound is first opened, long after the start: given here, AFTER the settings folder is chosen and the log cleared, because any line
 	// of the game's log written before that makes the game keep the folder it would have used (tests/editor_start_test.cpp reads that no LogString comes before the choice)
@@ -16348,6 +16365,24 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			tookTheKeyboard = true;
 		}
 		EditorWindow_Pump();
+#ifndef _WIN32
+		// the busy pointer while a plot runs (Windows asks for it when the window is asked for the pointer's picture, kMsgSetCursor above; X11 is told: the same pointer, given each frame, set when it changes)
+		{
+			static bool pointerWasBusy = false;
+			bool const busy = AutoPlotCommand_BusyCursor();
+
+			if (!busy)
+			{
+				EditorWindow_NormalPointer();
+			}
+
+			if (busy != pointerWasBusy)
+			{
+				LogString(busy ? "pointer: busy while a plot runs" : "pointer: the window's own again");
+				pointerWasBusy = busy;
+			}
+		}
+#endif
 		WaitWhileTheEditorCloses();
 		host::VideoModeScreen_TakeTheLeave();   // a leave that waited for a film being saved goes ahead once it has ended (video_mode_screen.h)
 		// a setting the settings file couldn't take, with Windows stopped halfway and files left beside it (put_in_place.h): said on the status line and in the

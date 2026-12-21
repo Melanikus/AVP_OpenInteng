@@ -421,6 +421,10 @@ static int32_t trackPlayFirst[3] = { 0, 0, 0 }, trackPlayLast[3] = { 0, 0, 0 };
 // to the level, and every copy goes when the play stops or the screen is left (TrackStopPlaying). A rider that has a track of its own is not moved by it here (it stands where it is carried).
 static int32_t trackPlayCarrierStartPlace[3] = { 0, 0, 0 };                        // where the playing object stands at its track's start (file units), and its turn (the game's 16.16): a rider on its own track is carried from there
 static int32_t trackPlayCarrierStartMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+// A rider on its OWN track whose track plays at the level's start is played along it while its carrier plays, as the game does (a TrackPlayer of its own, stepped with the carrier's time), and
+// carried by the carrier from there; the pose it is at now is kept beside it. Aligned with trackPlayRiders: a null player is a rider that stands at its own start pose
+static std::vector<std::unique_ptr<host::TrackPlayer>> trackPlayRiderPlayers;
+static std::vector<host::TrackPose> trackPlayRiderPoses;
 static std::vector<host::ParentRider> trackPlayRiders;   // the ones whose copies are up, in the order of LevelView_RiderPutMatrix's index
 
 // what the play says of its riders goes to the editor's log and, for a harness run (tests/tours/track-riders.tour reads it), to the line the harness reads
@@ -445,6 +449,8 @@ static void TrackPlayBeginRiders()
 	}
 
 	trackPlayRiders.clear();
+	trackPlayRiderPlayers.clear();
+	trackPlayRiderPoses.clear();
 
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
@@ -463,11 +469,25 @@ static void TrackPlayBeginRiders()
 		size_t ownMore = 0;
 		bool const hasOwn = begun && (!host::Parents_RidersOf(LevelObjects_OpenForEdit(), rider.id, 1, &ownMore).empty() || ownMore > 0);
 
-		told += (told.empty() ? "" : ", ") + rider.name + (begun ? std::string(" carried") + (hasOwn ? " (its own riders are not carried)" : "") : std::string(" not drawn (") + LevelView_RiderRefused() + ")");
+		told += (told.empty() ? "" : ", ") + rider.name + (begun ? std::string(" carried") + (rider.ownMotion ? (rider.ownPlaysAtStart ? " and played on its own track" : " (its own track does not play at start)") : "") + (hasOwn ? " (its own riders are not carried)" : "") : std::string(" not drawn (") + LevelView_RiderRefused() + ")");
 
 		if (begun)
 		{
+			extern double local_scale;
+
 			trackPlayRiders.push_back(rider);
+			trackPlayRiderPlayers.emplace_back();
+			trackPlayRiderPoses.emplace_back();
+
+			if (rider.ownMotion && rider.ownPlaysAtStart)
+			{
+				std::unique_ptr<host::TrackPlayer> player(new host::TrackPlayer());
+
+				if (player->Start(rider.ownTrack, local_scale > 0.0 ? local_scale : 1.0, &trackPlayRiderPoses.back()))
+				{
+					trackPlayRiderPlayers.back() = std::move(player);
+				}
+			}
 		}
 	}
 
@@ -489,7 +509,20 @@ static void TrackPlayPutRiders()
 
 		if (trackPlayRiders[k].ownMotion)
 		{
-			// a rider on its own track keeps its own motion: carried from where its carrier stood at the start, as the game does (not played here yet: it stands at its own start pose, carried)
+			// a rider on its own track keeps its own motion: carried from where its carrier stood at the start, as the game does; played along its own track when that plays at the start, else at its start pose
+			host::TrackPose const &own = trackPlayRiderPoses[k];
+
+			if (k < trackPlayRiderPlayers.size() && trackPlayRiderPlayers[k])
+			{
+				if (host::ParentSums_TrackRiderPoseNow(trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix, trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, own.world,
+					own.turned ? own.matrix : trackPlayRiders[k].ownMatrix, local_scale > 0.0 ? local_scale : 1.0, world, matrix))
+				{
+					LevelView_RiderPutMatrix(k, world, matrix);
+				}
+
+				continue;
+			}
+
 			if (host::ParentSums_TrackRiderPose(trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix, trackPose.world, trackPose.turned ? trackPose.matrix : trackPlayOwnMatrix, trackPlayRiders[k].ownPlace, trackPlayRiders[k].ownMatrix,
 				local_scale > 0.0 ? local_scale : 1.0, world, matrix))
 			{
@@ -537,11 +570,6 @@ static void TrackStopPlaying()
 		trackPlayFlying = false;
 	}
 
-	if (LevelView_RiderCount() == 0 && !trackPlayRiders.empty())
-	{
-		TrackRidersSay("Play Track: the level was opened again during the play: its " + std::to_string(trackPlayRiders.size()) + " rider copies were let go with it");
-	}
-
 	if (LevelView_RiderCount() > 0)
 	{
 		size_t const taken = LevelView_RiderCount();
@@ -550,13 +578,42 @@ static void TrackStopPlaying()
 
 		LevelView_RiderEnd();
 		trackPlayRiders.clear();
+		trackPlayRiderPlayers.clear();
+		trackPlayRiderPoses.clear();
 		TrackRidersSay("Play Track: " + std::to_string(taken) + " rider copies taken away; the level's edit count was " + std::to_string(trackPlayChangesAtStart) + " when they came up and " + std::to_string(changesNow) +
 			" now (" + (trackPlayLevelTouched ? "THE LEVEL CHANGED DURING THE PLAY" : "nothing written to the level during the play") + ")");
 	}
 
 	LevelView_RiderEnd();
 	trackPlayRiders.clear();
+	trackPlayRiderPlayers.clear();
+	trackPlayRiderPoses.clear();
 }
+
+// THE LEVEL GOES UNDER A PLAY (a level opened again, or closed): ONE PLACE stops everything the screen has running on the level, before the view lets go of anything and before the memory pool
+// is cleared (LevelView_OnClose): the play, its sounds, every rider copy and every rider's own player. The editor's own close paths already let the DEFAULT play go first (LetGoOfTheLevelsSounds,
+// editor_main.cpp, before LevelView_Close and before LevelView_ShowFile), and a run with a sound set on the track and the level opened again mid-play showed no crash (that a sound was loaded in it was not shown); this does not repair a bug that was seen. It makes the stop
+// certain for the parts that call knows nothing of (the riders' players, the copies) and for a close that does not come through it, and says so in the log. Whether a rider's player stepped on a gone
+// level before this was NOT seen in any run. A play that has ended (the track ran out) but still holds its copies is let go the same way, and the line then says the play had ended
+static void TrackPlayLevelGone()
+{
+	if (!trackPlaying && !trackPlayFlying && LevelView_RiderCount() == 0 && trackPlayRiders.empty())
+	{
+		return;
+	}
+
+	bool const wasPlaying = trackPlaying || trackPlayFlying;
+	size_t const copies = LevelView_RiderCount();
+
+	TrackStopPlaying();
+	TrackRidersSay(wasPlaying ? std::string("Play Track: the level was opened again or closed during the play: the play was stopped") + (copies > 0 ? " (" + std::to_string(copies) + " rider copies let go with it)" : std::string()) :
+									"Play Track: the level was opened again or closed after the play had ended: " + std::to_string(copies) + " rider copies let go");
+	trackEditWords = wasPlaying ? "Play Track: the level was opened again or closed, so its play was stopped" : "Play Track: the level was opened again or closed, so what the play had left was let go";
+	statusWords = trackEditWords.c_str();
+}
+
+static bool const trackPlayHookGiven = LevelView_OnClose(&TrackPlayLevelGone);
+// A refused hook (the view's list is full) means nothing would stop this screen's play when the level goes: so no play is started, and the screen says why (Play Track's start, below)
 
 void ShowTheScreen(size_t screen)
 {
@@ -635,13 +692,22 @@ static void TrackEditApply(host::TrackAction const &a)
 		splitCentreOn = false;
 	}
 
-	if (a.startPlay)
+	if (a.startPlay && !trackPlayHookGiven)
+	{
+		// the view has no room for this screen's close hook: a play started now would not be stopped when the level goes, so none is started
+		trackEditWords = "Play Track: not started: the view has no room for the play's close hook (level_view.h kLevelViewMostCloseHooks)";
+		statusWords = trackEditWords.c_str();
+		TrackRidersSay(trackEditWords);
+		host::TrackEdit_PlayEnded(&trackEd);
+	}
+
+	if (a.startPlay && trackPlayHookGiven)
 	{
 		extern double local_scale;
 
 		host::TrackPlay_UseLevelScale(local_scale > 0.0 ? local_scale : 1.0);
 		host::TrackPlay_UseSoundDirectory(host::TrackLevelSoundDirectory(LevelObjects_OpenForEdit()));
-		host::TrackPlay_UseSilence(editorHiddenRun);
+		host::TrackPlay_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 		trackPlaying = host::TrackPlay_Start(a.playData, local_scale > 0.0 ? local_scale : 1.0, &trackPose, &a.playSounds);
 		host::TrackPlay_PoseAtStart(a.playData, trackPlayCarrierStartPlace, trackPlayCarrierStartMatrix);   // riders on their own track are carried from here
 		trackPlayTick = GetTickCount64();
@@ -1373,6 +1439,15 @@ void TrackPlayFrame()
 	}
 
 	bool const goesOn = host::TrackPlay_Step((int32_t)(elapsed * 65536 / 1000), &trackPose);
+
+	// the riders that move on their own track, a step of the same time: the game runs every track object's controller with the frame's time
+	for (size_t k = 0; k < trackPlayRiderPlayers.size() && k < trackPlayRiderPoses.size(); k++)
+	{
+		if (trackPlayRiderPlayers[k])
+		{
+			trackPlayRiderPlayers[k]->Step((int32_t)(elapsed * 65536 / 1000), &trackPlayRiderPoses[k]);
+		}
+	}
 
 	if (!trackPlayRiders.empty() && LevelObjects_OpenForEdit() && LevelObjects_OpenForEdit()->Changes() != trackPlayChangesAtStart)
 	{

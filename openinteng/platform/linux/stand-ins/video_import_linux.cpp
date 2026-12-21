@@ -7,11 +7,16 @@
 // they do not name Windows; the file read (VideoImport_ReadPlainFile, the editor's own rule for a file a user names: stand-ins/read_plain_file.cpp); the shape of the clip (128 x 96 pictures at 15 a
 // second, 22,050 Hz 8-bit mono sound, exactly 1470 samples a picture) and the way a decoded picture takes its ticks (VideoImport_PlacePicture), so the written film is the same function of the same pictures.
 // WHAT IS NOT: the decoder, and with it the words about it; and no check of "whose code reads the file" (Windows' media_parsers): on Linux the protection is that the decoder is code WE build and review.
+#include <ctype.h>
 #include <math.h>
+#include <wchar.h>
 #include <string.h>
 
 #include <algorithm>
+#include <chrono>
+#include <mutex>
 #include <new>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -33,6 +38,13 @@ namespace
 		return !endings || !*endings;
 	}
 
+	// the most a still may take to reach its picture (VideoImport_Still has no stop of the editor's). Only video_import_linux_test can change it (OI_VIDEO_IMPORT_TEST, a test build of its own), to show
+	// the give-up for a film that makes the walk long without making such a film: in the editor it is a constant.
+#ifdef OI_VIDEO_IMPORT_TEST
+	int64_t kStillMostSeconds = 15;
+#else
+	int64_t const kStillMostSeconds = 15;
+#endif
 	VideoImportResult Refuse(VideoImportResult result, std::string const &words, std::string *why)
 	{
 		if (why)
@@ -62,7 +74,26 @@ namespace
 	}
 
 	// The film opened and its stream judged by the same bounds as Windows' (VideoImport_CheckStream: its picture's sides and its length), nothing decoded. The decoder's own refusals come with their words.
-	VideoImportResult OpenForRead(std::vector<uint8_t> const &bytes, int64_t mostSeconds, std::unique_ptr<VideoDecoder> *decoder, std::string *why)
+	// The ending a content type carries: what VideoImport_ContentType below makes is "video/taken" and then the name's ending with its dot ("video/taken.smk"); a decoder that takes more than one
+	// kind of film picks by it. Any other type (one with no ending) gives "": the decoder then looks at the bytes alone.
+	std::string EndingOfContentType(wchar_t const *contentType)
+	{
+		std::string ending;
+		std::wstring const type = contentType ? contentType : L"";
+		size_t const prefix = wcslen(L"video/taken");
+
+		if (type.size() > prefix + 1 && type.size() <= prefix + 17 && type.compare(0, prefix, L"video/taken") == 0 && type[prefix] == L'.')
+		{
+			for (size_t k = prefix; k < type.size(); k++)
+			{
+				ending.push_back(type[k] >= 32 && type[k] < 127 ? (char)type[k] : '?');
+			}
+		}
+
+		return ending;
+	}
+
+	VideoImportResult OpenForRead(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t mostSeconds, std::unique_ptr<VideoDecoder> *decoder, std::string *why, std::function<bool()> const &keepGoing = std::function<bool()>(), bool needSound = true)
 	{
 		if (bytes.empty())
 		{
@@ -84,6 +115,9 @@ namespace
 		limits.mostBytes = kVideoImportLongestBytes;
 		limits.mostSeconds = mostSeconds;
 		limits.mostSide = kVideoImportMostSide;
+		limits.ending = EndingOfContentType(contentType);
+		limits.keepGoing = keepGoing;
+		limits.needSound = needSound;
 
 		VideoImportResult const opened = VideoDecode_Open(bytes.data(), bytes.size(), limits, decoder, why);
 
@@ -145,9 +179,27 @@ char const *host::VideoImport_EndingsWords()
 // takes, null when it is not (capitals or not)
 wchar_t const *host::VideoImport_ContentType(std::wstring const &path)
 {
-	static wchar_t const kTaken[] = L"video/taken";
+	std::string const name = Narrow(path);
 
-	return VideoDecode_TakesEnding(Narrow(path)) ? kTaken : nullptr;
+	if (!VideoDecode_TakesEnding(name))
+	{
+		return nullptr;
+	}
+
+	// "video/taken" and the name's ending in small letters: one fixed string for each ending there is, kept for good so the pointer stays good (a decoder's endings are a short list)
+	size_t const dot = name.rfind('.');
+	std::wstring type = L"video/taken";
+
+	for (size_t k = dot; k < name.size(); k++)
+	{
+		type.push_back((wchar_t)tolower((unsigned char)name[k]));
+	}
+
+	static std::mutex mutex;
+	static std::set<std::wstring> kept;
+	std::lock_guard<std::mutex> lock(mutex);
+
+	return kept.insert(type).first->c_str();
 }
 
 host::VideoImportResult host::VideoImport_ReadFile(std::wstring const &path, std::vector<uint8_t> *bytes, std::string *why, uint64_t mostBytes)
@@ -178,7 +230,8 @@ host::VideoImportResult host::VideoImport_Probe(std::vector<uint8_t> const &byte
 	}
 
 	std::unique_ptr<VideoDecoder> decoder;
-	VideoImportResult const opened = OpenForRead(bytes, mostSeconds, &decoder, why);
+	// a look at the film wants no sound decoded (it would walk every picture: a hostile film could hold the editor a minute, with no stop on this path)
+	VideoImportResult const opened = OpenForRead(bytes, contentType, mostSeconds, &decoder, why, std::function<bool()>(), false);
 
 	if (opened != VideoImportResult::Done)
 	{
@@ -212,7 +265,7 @@ host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &
 	}
 
 	std::unique_ptr<VideoDecoder> decoder;
-	VideoImportResult const opened = OpenForRead(bytes, mostSeconds, &decoder, why);
+	VideoImportResult const opened = OpenForRead(bytes, contentType, mostSeconds, &decoder, why, [&progress]() { return !progress || progress(0); });
 
 	if (opened != VideoImportResult::Done)
 	{
@@ -360,6 +413,18 @@ host::VideoImportResult host::VideoImport_ReadBytes(std::vector<uint8_t> const &
 	return VideoImportResult::Done;
 }
 
+#ifdef OI_VIDEO_IMPORT_TEST
+namespace host
+{
+	void VideoImport_StillMostSecondsForTest(int64_t seconds);
+}
+
+void host::VideoImport_StillMostSecondsForTest(int64_t seconds)   // video_import_linux_test only (see kStillMostSeconds)
+{
+	kStillMostSeconds = seconds;
+}
+#endif
+
 host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &bytes, wchar_t const *contentType, int64_t at, uint32_t mostSide, std::vector<uint8_t> *rgb, uint32_t *width,
 	uint32_t *height, std::string *why)
 {
@@ -369,13 +434,15 @@ host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &byte
 	}
 
 	std::unique_ptr<VideoDecoder> decoder;
-	VideoImportResult const opened = OpenForRead(bytes, kVideoImportLongestSeconds, &decoder, why);
+	// a still wants no sound either, and its walk to the picture is bounded by time (this call has no stop of the editor's): kStillMostSeconds
+	VideoImportResult const opened = OpenForRead(bytes, contentType, kVideoImportLongestSeconds, &decoder, why, std::function<bool()>(), false);
 
 	if (opened != VideoImportResult::Done)
 	{
 		return opened;
 	}
 
+	std::chrono::steady_clock::time_point const began = std::chrono::steady_clock::now();
 	VideoDecodeInfo const &film = decoder->Info();
 	int64_t const length = film.lengthMs > 0 ? film.lengthMs * (kVideoImportTimeUnitsPerSecond / 1000) : -1;
 
@@ -393,6 +460,12 @@ host::VideoImportResult host::VideoImport_Still(std::vector<uint8_t> const &byte
 		{
 			std::string reason;
 			int64_t start = 0;
+
+			// the walk decodes every picture before the one asked for: a film that makes it long is let go, in words (every 8 pictures the clock is read)
+			if ((n & 7) == 0 && std::chrono::steady_clock::now() - began > std::chrono::seconds(kStillMostSeconds))
+			{
+				return Refuse(VideoImportResult::TooLong, "Import video: its picture at that time is too far into the film to reach in " + std::to_string((long long)kStillMostSeconds) + " seconds, so it is not shown", why);
+			}
 
 			if (!decoder->Frame(n, &picture, &start, &reason))
 			{

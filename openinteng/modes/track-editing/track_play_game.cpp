@@ -38,7 +38,18 @@ namespace host
 {
 	namespace
 	{
-		TRACK_CONTROLLER *controller = nullptr;
+		// ONE PLAY: a controller of the game's, the strategy and dynamics blocks it moves, the scale it was started at and the sounds it holds. The editor's own play (TrackPlay_Start and the calls
+		// after it) is the default player, with sounds; a TrackPlayer (track_play_game.h) is one more, made as often as wanted and silent (a rider that moves on its own track is played by one)
+		struct PlayerState
+		{
+			TRACK_CONTROLLER *controller = nullptr;
+			STRATEGYBLOCK block;
+			DYNAMICSBLOCK dynamics;
+			double scale = 1.0;
+			int soundsLoaded = 0;
+		};
+
+		PlayerState defaultPlayer;
 
 		// HELD SOUNDS ACROSS A LEVEL'S END (Frost 2026-11-24, the reload audit, Tao 1): a sound this file keeps is the game's, in its list of loaded sounds. When the
 		// level the view shows goes (a placement shows the edited level again, a screen change, a close), the game frees every sound in that list. A sound kept past
@@ -51,11 +62,8 @@ namespace host
 
 			return sound != nullptr && loaded_sounds.contains(asListed);
 		}
-		STRATEGYBLOCK block;
-		DYNAMICSBLOCK dynamics;
-		double scale = 1.0;
+		double scale = 1.0;   // the level's scale as the editor last gave it (TrackPlay_UseLevelScale, and Start): what PoseAtStart and the other asks of the game's code use
 
-		int soundsLoaded = 0;
 		std::string soundDirectory;
 		bool silent = false;
 		int keptEffectsVolume = -1;   // the effects' volume before a hidden run made it 0, given back if the silence ends; -1: none kept
@@ -97,29 +105,29 @@ namespace host
 			ts = nullptr;
 		}
 
-		void LetGo()
+		void LetGo(PlayerState &p)
 		{
-			if (controller)
+			if (p.controller)
 			{
-				LetGoOfSound(controller->sound);
-				LetGoOfSound(controller->start_sound);
-				LetGoOfSound(controller->end_sound);
-				soundsLoaded = 0;
-				free(controller->sections);
-				free(controller);
-				controller = nullptr;
+				LetGoOfSound(p.controller->sound);
+				LetGoOfSound(p.controller->start_sound);
+				LetGoOfSound(p.controller->end_sound);
+				p.soundsLoaded = 0;
+				free(p.controller->sections);
+				free(p.controller);
+				p.controller = nullptr;
 			}
 		}
 
-		void Report(TrackPose *pose)
+		void Report(PlayerState &p, TrackPose *pose)
 		{
-			if (!pose || !controller)
+			if (!pose || !p.controller)
 			{
 				return;
 			}
 
-			double const use = scale > 0.0 ? scale : 1.0;
-			int const axes[3] = { dynamics.Position.vx, dynamics.Position.vy, dynamics.Position.vz };
+			double const use = p.scale > 0.0 ? p.scale : 1.0;
+			int const axes[3] = { p.dynamics.Position.vx, p.dynamics.Position.vy, p.dynamics.Position.vz };
 
 			for (int axis = 0; axis < 3; axis++)
 			{
@@ -128,9 +136,9 @@ namespace host
 				pose->place[axis] = (int32_t)(file < 0.0 ? -floor(-file) : floor(file));
 			}
 
-			pose->section = controller->current_section;
-			pose->timer = controller->timer;
-			pose->playing = controller->playing != 0;
+			pose->section = p.controller->current_section;
+			pose->timer = p.controller->timer;
+			pose->playing = p.controller->playing != 0;
 
 			// TE-4: the place and turn the view draws the object at (Update_Track_Position writes OrientMat only when the track turns: track.cpp no_rotation)
 			for (int axis = 0; axis < 3; axis++)
@@ -138,11 +146,11 @@ namespace host
 				pose->world[axis] = axes[axis];
 			}
 
-			MATRIXCH const &m = dynamics.OrientMat;
+			MATRIXCH const &m = p.dynamics.OrientMat;
 			int32_t const each[9] = { m.mat11, m.mat12, m.mat13, m.mat21, m.mat22, m.mat23, m.mat31, m.mat32, m.mat33 };
 
 			memcpy(pose->matrix, each, sizeof(each));
-			pose->turned = !controller->no_rotation;
+			pose->turned = !p.controller->no_rotation;
 		}
 
 		TRACK_CONTROLLER *Build(TrackData const &track, double use, bool *rotates);
@@ -279,16 +287,16 @@ namespace host
 
 	int TrackPlay_SoundsLoaded()
 	{
-		return soundsLoaded;
+		return defaultPlayer.soundsLoaded;
 	}
 
 	int TrackPlay_SoundsSounding()
 	{
 		int sounding = 0;
 
-		if (controller)
+		if (defaultPlayer.controller)
 		{
-			TRACK_SOUND *const all[3] = { controller->sound, controller->start_sound, controller->end_sound };
+			TRACK_SOUND *const all[3] = { defaultPlayer.controller->sound, defaultPlayer.controller->start_sound, defaultPlayer.controller->end_sound };
 
 			for (TRACK_SOUND *const ts : all)
 			{
@@ -299,22 +307,28 @@ namespace host
 		return sounding;
 	}
 
-	bool TrackPlay_Start(TrackData const &track, double levelScale, TrackPose *pose, std::vector<TrackSound> const *sounds)
+	static bool StartPlayer(PlayerState &p, bool editorsOwn, TrackData const &track, double levelScale, TrackPose *pose, std::vector<TrackSound> const *sounds)
 	{
-		LetGo();
-		scale = levelScale > 0.0 ? levelScale : 1.0;
-		memset(&block, 0, sizeof(block));
-		memset(&dynamics, 0, sizeof(dynamics));
-		block.DynPtr = &dynamics;
-		controller = Build(track, scale, nullptr);
+		LetGo(p);
+		p.scale = levelScale > 0.0 ? levelScale : 1.0;
 
-		if (!controller)
+		// the shared level scale (what PoseAtStart and the other asks of the game's code use) is the editor's own play's to set, as it was: another player started at another scale never moves it
+		if (editorsOwn)
+		{
+			scale = p.scale;
+		}
+		memset(&p.block, 0, sizeof(p.block));
+		memset(&p.dynamics, 0, sizeof(p.dynamics));
+		p.block.DynPtr = &p.dynamics;
+		p.controller = Build(track, p.scale, nullptr);
+
+		if (!p.controller)
 		{
 			return false;
 		}
 
-		controller->sbptr = &block;
-		Update_Track_Position_Only(controller);
+		p.controller->sbptr = &p.block;
+		Update_Track_Position_Only(p.controller);
 
 		// the sounds, by the game's own way (setup_track_sound, object_setup.cpp:167-193: the sound found by its name, the ranges in the level's scale, the loop flag), then played as Start_Track_Playing plays them
 		if (sounds && !sounds->empty())
@@ -340,7 +354,7 @@ namespace host
 
 				for (TrackSound const &s : *sounds)
 				{
-					TRACK_SOUND **const slot = s.index == 0 ? &controller->sound : (s.index == 1 ? &controller->start_sound : (s.index == 2 ? &controller->end_sound : nullptr));
+					TRACK_SOUND **const slot = s.index == 0 ? &p.controller->sound : (s.index == 1 ? &p.controller->start_sound : (s.index == 2 ? &p.controller->end_sound : nullptr));
 
 					if (!slot || *slot || s.wav.empty() || s.wav == "Not Set")
 					{
@@ -371,26 +385,31 @@ namespace host
 					ts->playing = 0;
 					ts->loop = (s.flags & 1) != 0;
 					*slot = ts;
-					soundsLoaded++;
+					p.soundsLoaded++;
 				}
 
 				Rif_Sound_Directory = keptDirectory;
 
 				// Start_Track_Playing: the start sound first (the middle one begins when it has finished), or the middle one
-				if (controller->start_sound)
+				if (p.controller->start_sound)
 				{
-					controller->playing_start_sound = 1;
-					Start_Track_Sound(controller->start_sound, &dynamics.Position);
+					p.controller->playing_start_sound = 1;
+					Start_Track_Sound(p.controller->start_sound, &p.dynamics.Position);
 				}
-				else if (controller->sound)
+				else if (p.controller->sound)
 				{
-					Start_Track_Sound(controller->sound, &dynamics.Position);
+					Start_Track_Sound(p.controller->sound, &p.dynamics.Position);
 				}
 			}
 		}
 
-		Report(pose);
+		Report(p, pose);
 		return true;
+	}
+
+	bool TrackPlay_Start(TrackData const &track, double levelScale, TrackPose *pose, std::vector<TrackSound> const *sounds)
+	{
+		return StartPlayer(defaultPlayer, true, track, levelScale, pose, sounds);
 	}
 
 	namespace
@@ -711,9 +730,9 @@ namespace host
 		return true;
 	}
 
-	bool TrackPlay_Step(int32_t frameTime, TrackPose *pose)
+	static bool StepPlayer(PlayerState &p, int32_t frameTime, TrackPose *pose)
 	{
-		if (!controller)
+		if (!p.controller)
 		{
 			return false;
 		}
@@ -721,26 +740,31 @@ namespace host
 		int const kept = NormalFrameTime;
 
 		NormalFrameTime = frameTime < 0 ? 0 : frameTime;
-		Update_Track_Position(controller);
+		Update_Track_Position(p.controller);
 		NormalFrameTime = kept;
 
-		if (SoundSwitchedOn && soundsLoaded > 0)
+		if (SoundSwitchedOn && p.soundsLoaded > 0)
 		{
 			SoundSys_Management();   // the sound system's frame: sounds that have ended are let go, the listener is followed
 		}
-		Report(pose);
-		return controller->playing != 0;
+		Report(p, pose);
+		return p.controller->playing != 0;
+	}
+
+	bool TrackPlay_Step(int32_t frameTime, TrackPose *pose)
+	{
+		return StepPlayer(defaultPlayer, frameTime, pose);
 	}
 
 	void TrackPlay_Stop()
 	{
-		LetGo();
+		LetGo(defaultPlayer);
 	}
 
 	void TrackPlay_EndSounds()
 	{
 		TrackPlay_ListenStop();   // the listen's sound first: it plays on the sound system that ends below
-		LetGo();
+		LetGo(defaultPlayer);
 
 		if (SoundSwitchedOn)
 		{
@@ -750,7 +774,7 @@ namespace host
 
 	bool TrackPlay_Playing()
 	{
-		return controller != nullptr && controller->playing != 0;
+		return defaultPlayer.controller != nullptr && defaultPlayer.controller->playing != 0;
 	}
 
 	namespace
@@ -839,9 +863,9 @@ namespace host
 		std::string words = !listened ? "listen none" : (InTheGamesList(listened) ? "listen held" : "listen held, freed by the level");
 		int held = 0, freed = 0;
 
-		if (controller)
+		if (defaultPlayer.controller)
 		{
-			for (TRACK_SOUND const *const ts : { controller->sound, controller->start_sound, controller->end_sound })
+			for (TRACK_SOUND const *const ts : { defaultPlayer.controller->sound, defaultPlayer.controller->start_sound, defaultPlayer.controller->end_sound })
 			{
 				if (ts && ts->sound_loaded)
 				{
@@ -851,7 +875,42 @@ namespace host
 			}
 		}
 
-		words += controller ? "; track " + std::to_string(held) + " held, " + std::to_string(freed) + " freed by the level" : std::string("; track none");
+		words += defaultPlayer.controller ? "; track " + std::to_string(held) + " held, " + std::to_string(freed) + " freed by the level" : std::string("; track none");
 		return words + "; stale let-gos " + std::to_string(staleLetGos);
+	}
+
+	// ANOTHER TRACK PLAYING AT THE SAME TIME (track_play_game.h): its own controller and blocks, no sound; what the one default play does, made as often as wanted
+	struct TrackPlayer::Impl
+	{
+		PlayerState state;
+	};
+
+	TrackPlayer::TrackPlayer() : impl(new Impl())
+	{
+	}
+
+	TrackPlayer::~TrackPlayer()
+	{
+		LetGo(impl->state);
+	}
+
+	bool TrackPlayer::Start(TrackData const &track, double levelScale, TrackPose *pose)
+	{
+		return StartPlayer(impl->state, false, track, levelScale, pose, nullptr);
+	}
+
+	bool TrackPlayer::Step(int32_t frameTime, TrackPose *pose)
+	{
+		return StepPlayer(impl->state, frameTime, pose);
+	}
+
+	void TrackPlayer::Stop()
+	{
+		LetGo(impl->state);
+	}
+
+	bool TrackPlayer::Playing() const
+	{
+		return impl->state.controller != nullptr && impl->state.controller->playing != 0;
 	}
 }

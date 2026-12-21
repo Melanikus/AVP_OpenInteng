@@ -16,11 +16,12 @@
 // WHAT COMES FROM OUTSIDE IS NOT TRUSTED (Tao 3): platform_window_x11.cpp checked every number of an event before it was made (a key code
 // is 8 to 255, a button 1 to 9, a place within 16 bits); this file checks again before it indexes its own tables.
 //
-// NOT DONE YET (the proof of concept's, 2026-12-19): the busy pointer, the double-click and drag rules of the person's own desktop (Windows'
-// defaults are used), files dropped on the window, and a window placed by x and y.
+// NOT DONE YET (the proof of concept's, 2026-12-19): files dropped on the window, and a window placed by x and y. (The busy pointer, the double-click time and the drag distance of the person's own desktop
+// are done: 2026-12-20.)
 
 #include "editor_window.h"
 
+#include "double_click_time.h"
 #include "editor_keys.h"
 #include "editor_screen_x11.h"
 #include "platform_gl.h"
@@ -523,20 +524,32 @@ uint32_t EditorWindow_MessageTime()
 
 void EditorWindow_DoubleClickRule(uint32_t *milliseconds, int *boxWidth, int *boxHeight)
 {
-	// Windows' defaults (the person's own desktop's are not read yet)
-	*milliseconds = 500;
+	// The time is the person's desktop's where it gives one (XSETTINGS: Net/DoubleClickTime, else the X resource "multiClickTime"), held to the range Windows' own setting has (double_click_time.h: it comes from
+	// outside); the box is Windows' default
+	X11DesktopSettings desk;
+
+	X11Window_DesktopSettings(&desk);
+	*milliseconds = host::DoubleClickTime_Held(desk.doubleClickMilliseconds > 0 ? desk.doubleClickMilliseconds : X11Window_MultiClickMilliseconds());
 	*boxWidth = 4;
 	*boxHeight = 4;
 }
 
 void EditorWindow_DragRule(int *boxWidth, int *boxHeight)
 {
-	// Windows' default
-	*boxWidth = 4;
-	*boxHeight = 4;
+	// The desktop's distance (XSETTINGS: Net/DndDragThreshold) as a box round the press, held (double_click_time.h); Windows' default where the desktop gives none
+	X11DesktopSettings desk;
+
+	X11Window_DesktopSettings(&desk);
+	*boxWidth = host::DragBox_Held(desk.dragThreshold);
+	*boxHeight = *boxWidth;
 }
 
 void EditorWindow_BusyPointer()
 {
-	// not done yet on X11 (the proof of concept's): the pointer stays the arrow
+	X11Window_SetBusyPointer(true);
+}
+
+void EditorWindow_NormalPointer()
+{
+	X11Window_SetBusyPointer(false);   // does something only when the pointer was busy
 }

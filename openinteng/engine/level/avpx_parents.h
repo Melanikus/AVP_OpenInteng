@@ -40,6 +40,8 @@
 #include <string>
 #include <vector>
 
+#include "track_sections.h"   // TrackData: a rider's own track
+
 #include "avpx_parent_kind.h"   // ParentChildKind, ParentChildFacts, Parents_ChildKindOf: the rule on what follows
 
 class OpenLevelFile;
@@ -102,6 +104,10 @@ namespace host
 		bool ownMotion = false;
 		int32_t ownPlace[3] = { 0, 0, 0 };
 		int32_t ownMatrix[9] = { 65536, 0, 0, 0, 65536, 0, 0, 0, 65536 };
+		// its own track as the level holds it, and whether the track plays by itself when the level starts (its "Playing at start" flag, bit 1): the game plays such a rider along it while the
+		// carrier plays; a rider whose track does not play at start stands at its start pose. Only read for ownMotion
+		TrackData ownTrack;
+		bool ownPlaysAtStart = false;
 	};
 
 	// most: how many riders are read in full (their keys, and the tracks of those that move on their own); the links past it are only counted, into *more when it is given, and read no further

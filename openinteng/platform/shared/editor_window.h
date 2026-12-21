@@ -115,3 +115,7 @@ void EditorWindow_DragRule(int *boxWidth, int *boxHeight);
 
 // The busy pointer (the arrow with the hourglass) over the window, until the pointer moves
 void EditorWindow_BusyPointer();
+
+// The window's own pointer again, after EditorWindow_BusyPointer (asked every frame while nothing is busy: it does something only when the pointer was busy). On Windows nothing is done: the window's own
+// pointer comes back by itself, as the busy one is only given when the window asks for the pointer's picture (kMsgSetCursor)
+void EditorWindow_NormalPointer();
