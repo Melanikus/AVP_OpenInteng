@@ -276,7 +276,8 @@ namespace host
 		{
 			size_t const next = cut.find("; ", start);
 
-			if (next == std::string::npos)
+			// no further clause to go to, or only an empty one after this (words that end in "; "): what is left is kept, and cut at the limit below, never dropped to nothing
+			if (next == std::string::npos || next + 2 >= cut.size())
 			{
 				break;
 			}
