@@ -315,6 +315,33 @@ jobs:
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure
 
+      # THE HOSTILE MP4 FILES, UNDER THE SANITIZERS (a required step): a player's MP4 goes straight into FFmpeg's decoder, so 82 files made from one clip by editing its bytes (tests/ffmpeg-hostile: the generator and the clip;
+      # nothing else is stored) are each put through Video mode's import with the decoder built with AddressSanitizer and UndefinedBehaviorSanitizer (FFmpeg's own libraries are the ones built above, not sanitized:
+      # what is checked is our code and every byte it reads from them). The unbroken clip is the positive control and must import. Any crash, undefined behaviour, leak, hang or unexpected exit fails the job; a file
+      # refused in words is the right answer. The kill is 120 s a file, so a slow runner cannot turn a pass into a hang (the slowest honest file takes 23 s on a developer machine).
+      - name: Hostile MP4 files through the decoder under ASan and UBSan
+        run: |
+          set -euo pipefail
+          flags="-g -ffile-prefix-map=$PWD=. -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer"
+          cmake -S . -B build-asan -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" \
+            ${OI_FFMPEG_ARGS:?the FFmpeg step did not set the switches} "-DCMAKE_C_FLAGS=$flags" "-DCMAKE_CXX_FLAGS=$flags" "-DCMAKE_EXE_LINKER_FLAGS=-fsanitize=address,undefined"
+          ninja -C build-asan video_ffmpeg_clip_run
+          made="$RUNNER_TEMP/ffmpeg-hostile-made"
+          mkdir -p "$made"
+          cp -r tests/ffmpeg-hostile/. "$made/"
+          ( cd "$made" && node make-hostile-mp4.js )
+          [ "$(ls "$made/out" | wc -l)" -eq 82 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 82"; exit 1; }
+          bash tools/ffmpeg-hostile-run.sh build-asan/video_ffmpeg_clip_run "$made/out" "$RUNNER_TEMP/ffmpeg-hostile-reports" "$made/source/clip.mp4"
+
+      - name: Keep the hostile-file reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ffmpeg-hostile-reports
+          path: ${{ runner.temp }}/ffmpeg-hostile-reports
+          if-no-files-found: ignore
+          retention-days: 14
+
   # THE 32-BIT BUILD, which the 64-bit job above does not make. The Windows editor is 32-bit and the Linux editor's tests carry numbers that differ at 32 bits (the system call number of renameat2 is 353 here and
   # 316 on x86-64, a long is 32 bits wide, size_t wraps at 4 G, the JPEG and UTF-8 tests run their own size limits at both widths); until this job they were run at 32 bits by hand. It builds EVERYTHING the CMake
   # file makes by default (the editor program and every test: no list of targets to fall out of step with the 64-bit job's) with -DOI_32BIT=ON, says what the program is, and runs ctest.
