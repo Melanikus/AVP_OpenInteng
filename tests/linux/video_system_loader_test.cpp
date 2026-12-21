@@ -179,7 +179,7 @@ int main(int argc, char **argv)
 		Check(!Load(text, &words) && Has(words, "could not be loaded") && IsPlain(words), "a text file is no library", words);
 	}
 	{
-		Check(!Load(stubs + "stub_missingdep.so", &words) && Has(words, "libvs_nothere.so.99") && Has(words, "install FFmpeg's libraries"), "a library that needs a system library this computer lacks: the missing file is named", words);
+		Check(!Load(stubs + "stub_missingdep.so", &words) && Has(words, "libvs_nothere.so.99") && Has(words, "libraries are missing") && Has(words, "sudo apt install libavformat60 libavcodec60 libavutil58 libswresample4") && words.size() < 190, "a library that needs a system library this computer lacks: the missing file is named", words);
 	}
 	{
 		Check(!Load(stubs + "stub_noentry.so", &words) && Has(words, "not a video library of this editor") && Has(words, "oi_video_system_table"), "a library with no entry", words);
