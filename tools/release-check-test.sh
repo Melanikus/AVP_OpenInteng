@@ -14,17 +14,25 @@ set -u
 workflow="${RELEASE_WORKFLOW:-.github/workflows/release.yml}"   # the setting is only for trying the test against another copy
 [ -f "$workflow" ] || { echo "release-check-test: $workflow isn't here (run this from the top of the repository)"; exit 2; }
 
+# PowerShell on a terminal-like input writes cursor and keypad escape codes (ESC [?1h, ESC =) before each line, which a count of lines that start with "ok" never matches (found 2026-12-21 on
+# the first Ubuntu run). So: plain output is asked for, and every escape sequence is taken out of what it said before it is read or counted.
+export TERM=dumb
+ESC=$(printf '\033')
+plain() { sed "s/${ESC}\[[0-9;?]*[ -\/]*[@-~]//g; s/${ESC}[=>]//g; s/\r$//"; }
+
 shell_for_powershell=$(command -v pwsh || command -v powershell || command -v powershell.exe) || { echo "release-check-test: no pwsh or powershell on this machine"; exit 2; }
 
 # The step's script: its run: block, moved left
-step=$(tr -d '\r' < "$workflow" | awk '
+step=$(awk '
+  { sub(/\r$/, "") }
   /^      - name: Refuse anything that may not be released$/ { inStep = 1; next }
   inStep && /^        run: \|$/ { inRun = 1; next }
-  inStep && inRun { if ($0 ~ /^          / || $0 == "") { sub(/^          /, ""); print; next } exit }')
+  inStep && inRun { if ($0 ~ /^          / || $0 == "") { sub(/^          /, ""); print; next } exit }' "$workflow")
 [ -n "$step" ] || { echo "release-check-test: the step 'Refuse anything that may not be released' isn't in $workflow"; exit 2; }
 
 driver=$(cat <<'PS'
 $ErrorActionPreference = 'Stop'
+if ($PSStyle) { $PSStyle.OutputRendering = 'PlainText' }
 $sha = 'a' * 40
 $env:GITHUB_REF = 'refs/heads/main'
 $env:GITHUB_SHA = $sha
@@ -102,8 +110,16 @@ $step
 }
 $driver"
 
-out=$(printf '%s\n' "$program" | "$shell_for_powershell" -NoProfile -NonInteractive -Command - 2>&1)
+# The filter is tried first, on a line made as Ubuntu's PowerShell made them: if it did not give back "ok ..." the count below would be 0 for a reason that is not the cases
+escaped=$(printf '%s[?1h%s=ok      a line with escapes in front%s[?1l%s>\n' "$ESC" "$ESC" "$ESC" "$ESC" | plain)
+if [ "$escaped" != "ok      a line with escapes in front" ]; then echo "release-check-test: FAILED: the escape filter gave back '$escaped'"; exit 1; fi
+echo "ok      a line with escape codes in front of it is read as the line it is, once they are taken out"
+
+# Every case is one Try-It line of the program: the same number of "ok" lines must come back, not just one
+wanted=$(printf '%s\n' "$driver" | grep -c '^Try-It ')
+out=$(printf '%s\n' "$program" | "$shell_for_powershell" -NoProfile -NonInteractive -Command - 2>&1 | plain)
 printf '%s\n' "$out"
 if printf '%s\n' "$out" | grep -q '^FAILED'; then echo "release-check-test: FAILED"; exit 1; fi
-if ! printf '%s\n' "$out" | grep -q '^ok'; then echo "release-check-test: no case ran: $out"; exit 1; fi
-echo "release-check-test: all passed"
+gotten=$(printf '%s\n' "$out" | grep -c '^ok ')
+if [ "$gotten" -ne "$wanted" ]; then echo "release-check-test: FAILED: $wanted cases were asked for and $gotten said ok"; exit 1; fi
+echo "release-check-test: all $wanted cases passed"
