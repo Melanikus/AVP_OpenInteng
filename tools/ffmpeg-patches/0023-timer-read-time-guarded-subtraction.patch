@@ -1,0 +1,24 @@
+timer.h: the AV_READ_TIME STOP_TIMER guards its subtraction too
+
+A real fix, the same as 0021 for the other clock (applies after 0021). STOP_TIMER passed tend - tstart to TIMER_REPORT
+unchecked. AV_READ_TIME is a cycle counter on several machines (x86's rdtsc, for one), and on a machine whose cores' counters
+are not in step, a reading taken on another core can be lower than the start: the unsigned subtraction then wraps to a huge
+number, which TIMER_REPORT adds into its sum and its histogram. Now a reading below the start counts as 0. For every run where
+the clock counts up, the time reported is the same. The scanner did not flag this line; it is the same defect as timer.h:153,
+fixed because we know it. START_TIMER and STOP_TIMER are used by no unit we compile, so every object is the same; this branch is
+the one our build selects, so the check is a gcc -fsyntax-only of a user of the macros with our own config. timer.h has no
+__LINE__ user; the 2 lines it adds move no line number in a file that includes it.
+
+--- a/libavutil/timer.h
++++ b/libavutil/timer.h
+@@ -164,7 +164,9 @@
+ 
+ #define STOP_TIMER(id)                                                    \
+     tend = AV_READ_TIME();                                                \
+-    TIMER_REPORT(id, tend - tstart)
++    /* The clock counts up, but a cycle counter read on another core can  \
++     * read lower: that counts as 0, never as a wrapped huge number. */   \
++    TIMER_REPORT(id, tend >= tstart ? tend - tstart : 0)
+ #else
+ #define START_TIMER
+ #define STOP_TIMER(id) { }
