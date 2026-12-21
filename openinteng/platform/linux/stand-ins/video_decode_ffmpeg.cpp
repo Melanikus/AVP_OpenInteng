@@ -276,6 +276,11 @@ namespace host
 					}
 
 					codecContext->thread_count = 1;
+					// FILM GRAIN IS NOT RUN: the H.264 decoder always compiles libavcodec/h274.c and applies the file's film-grain SEI itself (h264_picture.c:218) unless the caller asks for the grain as side data.
+					// With this flag the decoder only keeps the values (h264_slice.c:533 applies the grain only when the flag is missing; h264dec.c:980 keeps the side data for the caller instead): that code, about
+					// 1000 lines of a hostile file's input path, never runs, and a game film is not missed its grain (read in 9.1, 2026-12-21).
+					codecContext->export_side_data |= AV_CODEC_EXPORT_DATA_FILM_GRAIN;
+					// ONE THREAD ONLY: the build has no threads (configure: "the libraries from this build MUST NOT be used in a multi-threaded environment"). Every call of this file comes from the one import worker thread.
 					codecContext->max_pixels = (int64_t)limits.mostSide * (int64_t)limits.mostSide;
 
 					if (avcodec_open2(codecContext, codec, nullptr) < 0)
