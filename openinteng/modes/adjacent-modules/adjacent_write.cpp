@@ -99,9 +99,10 @@ namespace host
 		}
 		else
 		{
-			counts->removed = mine->hasAdjacency;
+			// the CHUNK, entries or not: an empty list written back takes an empty ADJMDLEP out too (an edit of this module), as it always did
+			counts->removed = mine->adjacencyChunk;
 
-			if (!mine->hasAdjacency)
+			if (!mine->adjacencyChunk)
 			{
 				return AdjacentWriteResult::Done;   // nothing to take out
 			}

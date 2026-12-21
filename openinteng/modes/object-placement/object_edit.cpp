@@ -1387,7 +1387,8 @@ namespace host
 
 				snapshot.index = object.index;
 				snapshot.module = object.module && !host::Cage_IsName(object.name.c_str(), object.name.size());   // the storage cube is the editor's, never a room: Show All, Find Not Done, the AI nets and the links all read this
-				snapshot.hasAdjacency = object.hasAdj && ReadAdjacencyChunk(image, object.adj, &snapshot.adjacency);
+				snapshot.adjacencyChunk = object.hasAdj && ReadAdjacencyChunk(image, object.adj, &snapshot.adjacency);
+				snapshot.hasAdjacency = snapshot.adjacencyChunk && !snapshot.adjacency.empty();   // an empty list is NONE (object_edit.h)
 				snapshot.hasLinks = object.hasLinks && ReadLinksChunk(image, object.links, &snapshot.links);
 				snapshot.isMaster = false;
 				snapshot.masterIndex = -1;

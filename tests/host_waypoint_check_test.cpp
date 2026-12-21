@@ -299,7 +299,7 @@ static bool Run(Context const &c, std::string const &name, std::function<bool(Op
 		}
 
 		checked++;
-		others = now.module && now.index == was.index && now.hasAdjacency == was.hasAdjacency && now.hasLinks == was.hasLinks && now.isMaster == was.isMaster && now.masterIndex == was.masterIndex
+		others = now.module && now.index == was.index && now.hasAdjacency == was.hasAdjacency && now.adjacencyChunk == was.adjacencyChunk && now.hasLinks == was.hasLinks && now.isMaster == was.isMaster && now.masterIndex == was.masterIndex
 			&& now.hasWaypoint == was.hasWaypoint && now.waypoint == was.waypoint && now.adjacency.size() == was.adjacency.size() && now.links.size() == was.links.size();
 	}
 

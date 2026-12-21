@@ -235,7 +235,7 @@ static bool Run(Context const &c, std::string const &name, std::function<bool(Op
 		host::ModuleSnapshot const &was = c.snapshots[i];
 		host::ModuleSnapshot const &now = snapshots[i];
 
-		same = now.module == was.module && now.index == was.index && now.hasAdjacency == was.hasAdjacency && now.hasLinks == was.hasLinks && now.isMaster == was.isMaster
+		same = now.module == was.module && now.index == was.index && now.hasAdjacency == was.hasAdjacency && now.adjacencyChunk == was.adjacencyChunk && now.hasLinks == was.hasLinks && now.isMaster == was.isMaster
 			&& now.masterIndex == was.masterIndex && now.hasWaypoint == was.hasWaypoint && now.waypoint == was.waypoint && now.adjacency.size() == was.adjacency.size() && now.links.size() == was.links.size();
 	}
 
