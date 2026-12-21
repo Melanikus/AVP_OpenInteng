@@ -23,6 +23,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <new>
@@ -280,6 +281,7 @@ namespace
 		made.soundChannels = from.soundChannels;
 		made.hasSound = from.hasSound ? 1 : 0;
 		made.soundUnread = from.soundUnread ? 1 : 0;
+		memcpy(made.soundCodec, from.soundCodec.c_str(), std::min(from.soundCodec.size(), sizeof made.soundCodec - 1));   // memset above: the rest is 0, so it ends with a NUL
 		*info = made;
 		return 1;
 	}

@@ -28,10 +28,11 @@ extern "C"
 {
 #endif
 
-#define OI_VIDEO_SYSTEM_ABI 1u
+#define OI_VIDEO_SYSTEM_ABI 2u   /* 2: OiVideoSystemInfo has soundCodec (2026-12-21, before any release carried ABI 1) */
 #define OI_VIDEO_SYSTEM_LIBRARY_NAME "oi_video_system.so"   /* the file's name, beside the editor's own file: the editor looks at that one full path and never searches */
 #define OI_VIDEO_SYSTEM_ENTRY_NAME "oi_video_system_table"
 #define OI_VIDEO_SYSTEM_ENDING_ROOM 16                         /* the room of OiVideoSystemLimits.ending, the NUL included */
+#define OI_VIDEO_SYSTEM_CODEC_ROOM 16                          /* the room of OiVideoSystemInfo.soundCodec, the NUL included */
 
 /* What a call says about itself. The numbers are THE ABI'S OWN, in this order and never reused: the editor maps each to its VideoImportResult by name, and a number it does not know is a refusal. */
 enum
@@ -84,6 +85,7 @@ typedef struct OiVideoSystemInfo
 	uint32_t soundChannels;
 	uint32_t hasSound;                                   /* 0 or 1 */
 	uint32_t soundUnread;                                /* 0 or 1 */
+	char soundCodec[OI_VIDEO_SYSTEM_CODEC_ROOM];         /* the short name ("mp3", "opus") of a sound the file has and the library does not take, NUL-ended, or "" when there is none: the clip is then silent, and the editor says why */
 } OiVideoSystemInfo;
 
 /* THE TABLE. Every call returns 1 for done and 0 for not done (the words are then in why), except the two noted. */

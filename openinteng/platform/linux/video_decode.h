@@ -66,6 +66,10 @@ namespace host
 		// the import says what was lost (VideoDecode_LostWords). A decoder that reads all it is given, or refuses, leaves these at 0 and false (the game's films do)
 		int64_t declaredLengthMs = 0;      // the length the file's own picture table gives, when it is more than lengthMs: some of its pictures could not be read. 0 otherwise
 		bool soundUnread = false;          // the file has a sound whose own table holds samples, and none of them could be read (hasSound is then false)
+		// A SOUND THE DECODER DOES NOT TAKE (added 2026-12-21): the file has a sound, of a kind this decoder does not read (the FFmpeg one takes AAC only), so the clip comes in silent. This is
+		// the short name of that sound's codec as the decoder's library gives it ("mp3", "opus", "ac3": letters, digits, . _ and -, at most 15), "" when there is no such sound. The import says it
+		// in words (video_words.h VideoWords_SoundNotTaken), the same field and place Windows uses for a sound Media Foundation does not take (VideoImportInfo::soundLeftOut)
+		std::string soundCodec;
 		int64_t declaredSoundSamples = 0;  // the samples (at kVideoImportSoundRate) the file's own sound table gives, when more than soundSamples: part of its sound could not be read. 0 otherwise
 	};
 

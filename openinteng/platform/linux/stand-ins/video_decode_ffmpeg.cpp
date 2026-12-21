@@ -58,6 +58,7 @@ namespace host
 		int64_t const kScanAnalyzeMicroseconds = 5000000;  // and how much film (analyzeduration)
 		int const kMostStreams = 64;                   // streams a file may hold (a real film has a handful); more is refused before any is probed
 		int const kMostChannels = 8;
+		size_t const kMostCodecNameLetters = 15;     // the room of a codec's short name that crosses the seam (oi_video_system.h OI_VIDEO_SYSTEM_CODEC_ROOM, with its NUL)
 		int const kMostSoundRate = 192000;
 		int64_t const kMostSamplesOneFrame = 1 << 20;   // one frame of sound, as the codec gives it (a hostile one may claim a great deal)
 		double const kMostFramesPerSecond = 120.0;
@@ -205,9 +206,13 @@ namespace host
 			Track &operator=(Track const &) = delete;
 
 			// result/why filled on a refusal. kind: AVMEDIA_TYPE_VIDEO or AVMEDIA_TYPE_AUDIO. A sound track that is not there is not a refusal: found is false.
+			// The short name of the file's first sound stream when it has one and this track did not take it ("mp3"); "" otherwise. Set by Open, read once after it
+			std::string const &OtherCodec() const { return otherCodec; }
+
 			VideoImportResult Open(uint8_t const *bytes, size_t size, VideoDecodeLimits const &limits, AVMediaType wantedKind, bool decode, bool *found, std::string *why)
 			{
 				Close();
+				otherCodec.clear();
 				*found = false;
 				kind = wantedKind;
 				reader.bytes = bytes;
@@ -336,14 +341,43 @@ namespace host
 
 				if (best < 0 || !codec)
 				{
+					// A SOUND OF ANOTHER KIND IS NOT NOTHING: the file's first sound stream, whatever it is, is named before the tracks are closed, so the import can say why the clip is silent
+					// (otherCodec). The name is FFmpeg's own short name, cut to plain letters: it comes from the library, and the library from a file
+					std::string otherName;
+
+					if (kind == AVMEDIA_TYPE_AUDIO)
+					{
+						for (unsigned i = 0; otherName.empty() && i < format->nb_streams; i++)
+						{
+							if (format->streams[i]->codecpar->codec_type == AVMEDIA_TYPE_AUDIO)
+							{
+								char const *const name = avcodec_get_name(format->streams[i]->codecpar->codec_id);
+
+								for (size_t k = 0; name && name[k] != 0 && otherName.size() < kMostCodecNameLetters; k++)
+								{
+									char const letter = name[k];
+									bool const plain = (letter >= 'a' && letter <= 'z') || (letter >= '0' && letter <= '9') || letter == '.' || letter == '_' || letter == '-';
+
+									otherName.push_back(plain ? letter : '_');
+								}
+
+								if (otherName.empty())
+								{
+									otherName = "unknown";
+								}
+							}
+						}
+					}
+
 					Close();
+					otherCodec = otherName;
 
 					if (kind == AVMEDIA_TYPE_VIDEO)
 					{
 						return Refused(VideoImportResult::NotAVideo, "there is no picture in it that this editor reads", why);
 					}
 
-					return VideoImportResult::Done;   // no sound: not a refusal (found stays false)
+					return VideoImportResult::Done;   // no sound the editor takes: not a refusal (found stays false), and otherCodec says what the file has instead
 				}
 
 				stream = format->streams[best];
@@ -617,6 +651,7 @@ namespace host
 
 		private:
 			MemoryReader reader;
+			std::string otherCodec;
 			AVMediaType kind = AVMEDIA_TYPE_UNKNOWN;
 			AVIOContext *io = nullptr;
 			AVFormatContext *format = nullptr;
@@ -841,6 +876,11 @@ namespace host
 				if (result != VideoImportResult::Done)
 				{
 					return result;
+				}
+
+				if (!soundFound)
+				{
+					info.soundCodec = scanSound.OtherCodec();   // a sound of another kind: the clip is silent, and says why (video_decode.h)
 				}
 
 				if (soundFound && !limits.needSound)

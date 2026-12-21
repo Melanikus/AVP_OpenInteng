@@ -39,6 +39,7 @@
 StatusWords statusWords;
 char theGameFolder[MAX_PATH] = "";
 char layoutSettingsFile[MAX_PATH] = "";
+void LogString(const std::string &) {}   // the editor's log (avpx logString.cpp): video_mode.cpp writes a line to it when a film comes in silent; these tests do not read it
 
 namespace
 {
