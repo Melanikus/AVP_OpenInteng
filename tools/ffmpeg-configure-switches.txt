@@ -19,14 +19,17 @@
 --disable-bsfs                       # come back only if a decoder selects one itself (the component list says which)
 --disable-asm                        # assembly is the one thing our scanners cannot read, and a blind spot fails the gate: slower, scannable
 --disable-pthreads                   # one thread, nothing to race
---disable-zlib                       # a compressed header in an old file is refused in words instead
+--disable-iamf                       # the MP4 reader would otherwise pull in the immersive-audio (IAMF) reader: not what phones or cameras write
+--disable-error-resilience           # H.264 only suggests it: a damaged frame shows its damage instead of being patched over (less code)
+--disable-faan                       # the float DCTs are for MPEG-2/4 style decoders we do not build
+--disable-zlib                      # a compressed header in an old file is refused in words instead
 --disable-iconv
 --disable-xlib
 --disable-bzlib
 --disable-lzma
 --disable-sdl2
 --disable-debug                      # no debug information in the libraries
---enable-demuxer=mov,matroska,avi    # mp4 m4v mov 3gp; mkv webm; avi
---enable-decoder=h264,mpeg4,vp8,vp9,mjpeg,aac,mp3float,vorbis,opus,pcm_s16le   # the tier's pictures and sounds
---enable-parser=h264,aac,mpegaudio,mpeg4video,vp8,vp9,opus,vorbis              # the parsers those demuxers and decoders ask for
+--enable-demuxer=mov                 # mp4 m4v mov 3gp: the one container phones and cameras write
+--enable-decoder=h264,aac            # the pictures and the sound of almost every phone, camera and screen-recorder MP4
+# no --enable-parser: the MP4 reader hands over whole samples, so neither decoder needs one
 # NOT given, and refused by the script if they ever appear: --enable-gpl --enable-version3 --enable-nonfree (LGPL 2.1 or later only), --enable-shared (static only), --enable-libXXX (no external library)
