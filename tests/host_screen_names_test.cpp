@@ -309,6 +309,33 @@ int main()
 		Check(last.empty(), "after a short answer the kept words are empty, so the next long one goes");
 	}
 
+	printf("A CLAUSE BESIDE THE STATUS LINE'S WORDS, NOT IN THEIR PLACE (status_words.h StatusWords_WithClause: no sound device on Linux)\n");
+	{
+		// Added 2026-12-21 for the AvP port. With no sound device, the screen's first sound said "no sound device: the editor runs without sound" over the status line, the frame after
+		// Mode > Object Placement said the screen's name, and the name was gone (the Construction tour's step 70 on Linux). The sayer now adds its words as a clause
+		char const *const noSound = "no sound device: the editor runs without sound";
+		std::string const both = StatusWords_WithClause("Object Placement", noSound);
+
+		Check(both.find("Object Placement") != std::string::npos && both.find(noSound) != std::string::npos, "no sound device: the status holds the mode's name and the sound words (\"" + both + "\")");
+		Check(both == std::string("Object Placement; ") + noSound, "the sound words come after the mode's, as a clause of their own");
+		Check(StatusWords_WithClause(nullptr, noSound) == noSound && StatusWords_WithClause("", noSound) == noSound, "a status line that says nothing: the clause alone, with no \"; \" before it");
+		Check(StatusWords_WithClause("Object Placement", nullptr) == "Object Placement" && StatusWords_WithClause("Object Placement", "") == "Object Placement", "no clause: the words as they were");
+
+		// through the status line's own copy, as the sayer sets it
+		StatusWords status;
+
+		status = "Object Placement";
+		status = StatusWords_WithClause(status, noSound).c_str();
+		Check(std::string(status) == std::string("Object Placement; ") + noSound, "the status line itself, after the sayer: the mode's name, then the sound words");
+
+		// a long line: the buffer keeps the first clause and the newest (panel_paint.h), so the mode's words and the sound words both stay
+		size_t const size = 240;
+		std::string const first(150, 'a'), between(100, 'b');
+		std::string const shown = host::PanelPaint_AnswerText(StatusWords_WithClause((first + "; " + between).c_str(), noSound), size);
+
+		Check(shown == first + "; " + noSound, "a line too long for the buffer: its first clause and the sound words are what it shows (" + std::to_string(shown.size()) + " letters)");
+	}
+
 	printf("THE STATUS LINE\n");
 	{
 		StatusWords status;
