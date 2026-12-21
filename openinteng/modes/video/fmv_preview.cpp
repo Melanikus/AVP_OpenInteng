@@ -21,6 +21,7 @@
 
 #include "sound_switch.h"   // SoundSwitch_Silent (-sound)
 #include "fmv_files.h"
+#include "video_words.h"   // VideoWords_NoDecoder: a refusal always says why
 #include "fmv_preview.h"
 #include "fmv_sound_stream.h"
 #include "smacker_dll.h"
@@ -379,7 +380,7 @@ namespace host
 
 		if (!got)
 		{
-			*words = why;
+			*words = VideoWords_NoDecoder(why);   // (video_words.h: a decoder that could not start and said nothing still says why)
 			return false;
 		}
 

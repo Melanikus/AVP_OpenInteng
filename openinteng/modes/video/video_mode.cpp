@@ -26,6 +26,7 @@
 #include "smk_header.h"
 #include "video_drop.h"
 #include "video_make.h"
+#include "video_words.h"   // the words a person reads: the inside label out, a refusal always says why
 #ifndef _WIN32
 #include "../../platform/linux/stand-ins/crash_report_linux.h"   // Linux: a worker thread gives itself an alternate stack first, so a stack overflow on it is reported (CrashReport_ThisThread)
 #endif
@@ -145,7 +146,7 @@ namespace
 
 	void Say(std::string const &words)
 	{
-		sayWords = words;
+		sayWords = host::VideoWords_ForThePerson(words);   // (Import video's inside label is taken out here, the one place every status word of this mode goes through)
 		statusWords = sayWords.c_str();
 	}
 
@@ -639,11 +640,12 @@ namespace
 			}
 
 			// drawn ON THE SCREEN, under every panel, the bar and every dialog (the owner 11-22: Save pressed during a preview opened its form under the film)
+			bool const hadAPlace = (bool)previewPlace;
 			bool const playing = previewPlace && host::FmvPreview_Start(folderForPlayer, nameForPlayer, layoutSettingsFile, previewPlace, &playWords,
 				host::FmvPreviewLayer::UnderThePanels);
 
 			previewStarted = playing;
-			Say(playing ? "Previewing what the game will play: " + FilmWords(ended->smk) : "Not previewed: " + playWords);
+			Say(playing ? "Previewing what the game will play: " + FilmWords(ended->smk) : host::VideoWords_NotPreviewed(playWords, hadAPlace));
 
 			char const *const said = statusWords;   // as the status line holds them (its copy: a full path cut to its name)
 
