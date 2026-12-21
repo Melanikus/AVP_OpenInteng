@@ -28,16 +28,18 @@ library or object of the repository's, which this can't know was compiled with t
 -Part <n> -Parts <count> runs only every count-th test of the sorted list, starting at the n-th, so several machines can share the tests
 (GitHub runs 4 parts side by side). Every test is in exactly one part.
 
-Usage: tools/run-unit-tests.ps1 [-OutFolder <folder>] [-Only <test name>] [-Libraries all|without|with] [-Part <n> -Parts <count>] [-Sanitize]
+Usage: tools/run-unit-tests.ps1 [-OutFolder <folder>] [-Only <test name>[,<test name>...]] [-Libraries all|without|with] [-Part <n> -Parts <count>] [-Sanitize]
 Written 2026-11-17 by Melanikus for AVP_OpenInteng.
 Modified 2026-11-24 by Melanikus: -Sanitize, and the libraries' DLL folder on a test's path.
 Modified 2026-12-01 by Melanikus, OI #133: under -Sanitize, three times each test's seconds, and /LARGEADDRESSAWARE.
 Modified 2026-12-21 by Melanikus: under -Sanitize, every object a test's build made has to carry the sanitizer's mark (as AvPx's
 tests/takeouts/sanitize.ps1 checks), and a report on the error stream fails the test as a report file does.
+Modified 2026-12-21 by Melanikus: the object cache (each file compiled once a run with the same options, then linked by every test that
+uses it; the cache is emptied at each run's start), and -Only takes several names.
 #>
 param(
     [string]$OutFolder = (Join-Path ([IO.Path]::GetTempPath()) 'avp-openinteng-tests'),
-    [string]$Only = '',
+    [string[]]$Only = @(),
     [ValidateSet('all', 'without', 'with')]
     [string]$Libraries = 'all',
     [ValidateRange(1, 16)]
@@ -86,12 +88,25 @@ New-Item -ItemType Directory -Force $OutFolder | Out-Null
 $noInput = Join-Path $OutFolder 'no-input.txt'
 Set-Content -LiteralPath $noInput -Value '' -NoNewline
 
+# THE OBJECT CACHE (added 2026-12-21): many tests compile the same files with the same options (on 2026-12-21, 367 tests compiled 6,238 files, of 1,320 different
+# file-and-options pairs), so each pair is compiled once in a run and its object kept here, named by a hash of all that makes it: the test's compile options (its
+# .args without its sources), the file's path and bytes, the MSVC, and whether the sanitizer is on. A later test with the same pair links that object. It is made
+# EMPTY at the start of every run, so an object never outlives the headers it was compiled against (they are not in its name): this only saves work inside one run.
+# Emptied by .NET's own delete, as the scratch folders are below (Remove-Item -Recurse can follow a junction under Windows PowerShell 5.1).
+$objectCache = Join-Path $OutFolder 'object-cache'
+if (Test-Path -LiteralPath $objectCache) { [System.IO.Directory]::Delete($objectCache, $true) }
+New-Item -ItemType Directory -Force $objectCache | Out-Null
+$hasher = [System.Security.Cryptography.SHA256]::Create()
+$markedObjects = New-Object System.Collections.Generic.HashSet[string]   # cached objects whose sanitizer mark was already read
+$compiledCount = 0
+$reusedCount = 0
+
 $passed = New-Object System.Collections.Generic.List[string]
 $failed = New-Object System.Collections.Generic.List[string]
 $needsGame = New-Object System.Collections.Generic.List[string]
 $elsewhere = New-Object System.Collections.Generic.List[string]
-$tests = @(Get-ChildItem -LiteralPath (Join-Path $repository 'tests') -Filter '*.args' | Where-Object { -not $Only -or $_.BaseName -ceq $Only } | Sort-Object Name)
-if ($tests.Count -eq 0) { throw "No test found in tests/ (named '$Only')" }
+$tests = @(Get-ChildItem -LiteralPath (Join-Path $repository 'tests') -Filter '*.args' | Where-Object { $Only.Count -eq 0 -or $Only -ccontains $_.BaseName } | Sort-Object Name)
+if ($tests.Count -eq 0) { throw "No test found in tests/ (named $($Only -join ', '))" }
 $tests = @(for ($i = 0; $i -lt $tests.Count; $i++) { if ($i % $Parts -eq $Part - 1) { $tests[$i] } })
 "Part $Part of ${Parts}: $($tests.Count) tests$(if ($Sanitize) { ', each built and run with the address sanitizer' })"
 
@@ -182,18 +197,81 @@ foreach ($test in $tests) {
     # (which Windows would read as a quote). Under the sanitizer its options come first, ahead of the settings, which can end with /link:
     # everything after that goes to the linker. /Zi gives the reports their file and line; its .pdb goes to the test's folder too.
     $buildLog = Join-Path $folder 'build.txt'
+    if (Test-Path -LiteralPath $buildLog) { Remove-Item -LiteralPath $buildLog -Force }
+
+    # ITS SETTINGS, TAKEN APART: written with / and no quotes, one word at a time (tests/<name>.args). Everything after /link goes to the linker. Before
+    # it, a word ending in .c or .cpp that isn't an option is a file to compile; a .obj or .lib is something to link; every other word is a compile option.
+    $settingsPath = if ([System.IO.Path]::IsPathRooted($settingsFile)) { $settingsFile } else { Join-Path $repository $settingsFile }
+    $words = @([System.IO.File]::ReadAllText($settingsPath) -split '\s+' | Where-Object { $_ })
+    $linkAt = [Array]::FindIndex([string[]]$words, [Predicate[string]]{ param($w) $w -ieq '/link' })
+    $compileWords = if ($linkAt -gt 0) { @($words[0..($linkAt - 1)]) } elseif ($linkAt -eq 0) { @() } else { $words }
+    $linkWords = if ($linkAt -ge 0) { @($words[$linkAt..($words.Count - 1)]) } else { @() }
+    $sources = @($compileWords | Where-Object { -not $_.StartsWith('/') -and $_ -imatch '\.(c|cpp|cc)\z' })
+    $inputs = @($compileWords | Where-Object { -not $_.StartsWith('/') -and $_ -imatch '\.(obj|lib)\z' })
+    $options = @($compileWords | Where-Object { $_.StartsWith('/') -or -not ($_ -imatch '\.(c|cpp|cc|obj|lib)\z') })
+    # Under the sanitizer its options come first, ahead of the settings. /Z7 puts each object's debug information inside it (an object here is
+    # shared by many tests, so it can't write into one test's .pdb), for the reports' file and line.
+    $sanitizerWords = if ($Sanitize) { @('/fsanitize=address', '/Z7') } else { @() }
+    $optionsFile = Join-Path $folder 'compile-options.args'
+    [System.IO.File]::WriteAllText($optionsFile, (@($sanitizerWords + $options) -join "`r`n"))
+
+    # Each file's object, by its name in the cache: compiled now only when no earlier test of this run compiled the same file with the same options
+    $optionsKey = (@($options) -join "`n") + "`n" + $msvcPin + "`n" + $(if ($Sanitize) { 'sanitize' } else { 'plain' })
+    $objects = New-Object System.Collections.Generic.List[string]
+    $missing = New-Object System.Collections.Generic.List[object]
+    foreach ($source in $sources) {
+        $sourcePath = Join-Path $repository $source
+        if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) { $missing.Add(@{ source = $source; cached = '' }); continue }   # the compiler will say it is missing
+        $head = [System.Text.Encoding]::UTF8.GetBytes("$optionsKey`n$source`n")
+        $body = [System.IO.File]::ReadAllBytes($sourcePath)
+        $all = New-Object byte[] ($head.Length + $body.Length)
+        [Array]::Copy($head, 0, $all, 0, $head.Length)
+        [Array]::Copy($body, 0, $all, $head.Length, $body.Length)
+        $key = -join ($hasher.ComputeHash($all) | ForEach-Object { $_.ToString('x2') })
+        $cached = Join-Path $objectCache "$key.obj"
+        $objects.Add($cached)
+        if (Test-Path -LiteralPath $cached -PathType Leaf) { $reusedCount++ } else { $missing.Add(@{ source = $source; cached = $cached }) }
+    }
+
     # /LARGEADDRESSAWARE, given to the linker through its LINK variable for this build only: the sanitizer keeps a shadow of the program's memory
     # and needs room for it, and a 32-bit sanitizer build ran out of room on the team's PC (2026-11-24). With it, Windows gives a 32-bit
     # program 4 GB of addresses instead of 2 (as the team's run-units-asan.sh links them)
-    if ($Sanitize) {
-        $keptLink = $env:LINK
-        $env:LINK = '/LARGEADDRESSAWARE'
-        & cl /nologo /fsanitize=address /Zi "/Fd:$folder/" "@$settingsFile" "/Fe:$program" "/Fo:$folder/" > $buildLog 2>&1
-        $env:LINK = $keptLink
-    } else {
-        & cl /nologo "@$settingsFile" "/Fe:$program" "/Fo:$folder/" > $buildLog 2>&1
+    $keptLink = $env:LINK
+    if ($Sanitize) { $env:LINK = '/LARGEADDRESSAWARE' }
+    $built = $true
+
+    # THE FILES NO EARLIER TEST COMPILED, into a folder of this test's own and then into the cache. One compile for all of them when their file names
+    # differ (the compiler names each object after its file); one at a time when two share a name.
+    if ($missing.Count -gt 0) {
+        $fresh = Join-Path $folder 'fresh'
+        if (Test-Path -LiteralPath $fresh) { [System.IO.Directory]::Delete($fresh, $true) }
+        New-Item -ItemType Directory -Force $fresh | Out-Null
+        $baseNames = @($missing | ForEach-Object { [System.IO.Path]::GetFileNameWithoutExtension($_.source).ToLowerInvariant() })
+        $batches = New-Object System.Collections.Generic.List[object]
+        if (@($baseNames | Select-Object -Unique).Count -eq $baseNames.Count) { $batches.Add($missing.ToArray()) } else { foreach ($one in $missing) { $batches.Add([object[]]@($one)) } }
+        foreach ($batch in $batches) {
+            & cl /nologo /c "@$optionsFile" @($batch | ForEach-Object { $_.source }) "/Fo:$fresh/" >> $buildLog 2>&1
+            if ($LASTEXITCODE -ne 0) { $built = $false; break }
+            foreach ($one in $batch) {
+                $made = Join-Path $fresh ([System.IO.Path]::GetFileNameWithoutExtension($one.source) + '.obj')
+                if (-not $one.cached -or -not (Test-Path -LiteralPath $made -PathType Leaf)) { $built = $false; break }
+                Move-Item -LiteralPath $made -Destination $one.cached -Force
+                $compiledCount++
+            }
+            if (-not $built) { break }
+        }
     }
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $program)) {
+
+    # THE LINK, with the test's own options as before (the compiler picks the libraries the options ask for, the sanitizer's among them), its objects
+    # from the cache, what its settings link, and everything after its /link
+    if ($built) {
+        $linkFile = Join-Path $folder 'link.args'
+        [System.IO.File]::WriteAllText($linkFile, (@($sanitizerWords + $options + @($objects | ForEach-Object { "`"$_`"" }) + $inputs + @("`"/Fe:$program`"") + $linkWords) -join "`r`n"))
+        & cl /nologo "@$linkFile" >> $buildLog 2>&1
+        if ($LASTEXITCODE -ne 0) { $built = $false }
+    }
+    $env:LINK = $keptLink
+    if (-not $built -or -not (Test-Path -LiteralPath $program)) {
         $failed.Add("$name (it didn't build)")
         "BUILD FAILED  $name"
         Get-Content -LiteralPath $buildLog | Select-String -Pattern 'error' | Select-Object -First 8 | ForEach-Object { "    $($_.Line)" }
@@ -205,12 +283,12 @@ foreach ($test in $tests) {
     # built with part of its code unwatched and pass. The compiler writes the mark below among the orders to the linker of each object it
     # compiles with the sanitizer, even one that reads no memory, and into none compiled without it; dumpbin /directives shows them. No
     # object at all proves nothing either.
+    # The objects are the test's own from the cache (each read once a run: one already read and marked is not read again).
     if ($Sanitize) {
-        $objects = @(Get-ChildItem -LiteralPath $folder -Filter '*.obj' -File)
-        $unmarked = @($objects | Where-Object {
-            $directives = @(& dumpbin /nologo /directives $_.FullName 2>&1 | ForEach-Object { "$_".Trim() })
-            $directives -notcontains '/INCLUDE:___you_must_link_with_VCAsan_lib'
-        } | ForEach-Object { $_.Name })
+        $unmarked = @($objects | Select-Object -Unique | Where-Object { -not $markedObjects.Contains($_) } | Where-Object {
+            $directives = @(& dumpbin /nologo /directives $_ 2>&1 | ForEach-Object { "$_".Trim() })
+            if ($directives -contains '/INCLUDE:___you_must_link_with_VCAsan_lib') { [void]$markedObjects.Add($_); $false } else { $true }
+        } | ForEach-Object { Split-Path -Leaf $_ })
         if ($objects.Count -eq 0 -or $unmarked.Count -gt 0) {
             $why = if ($objects.Count -eq 0) { 'the build made no object to read for the sanitizer''s mark' } else { "$($unmarked -join ', ') compiled without the sanitizer: something in its settings turned it off" }
             $failed.Add("$name ($why)")
@@ -296,6 +374,7 @@ foreach ($test in $tests) {
 ''
 "Run on a machine with the game's own files ($($needsGame.Count), not counted as passed): $($needsGame -join ', ')"
 if ($Libraries -ceq 'without') { "Run where the libraries are built (-Libraries with; $($elsewhere.Count), not counted here): $($elsewhere -join ', ')" }
+"Objects: $compiledCount compiled, $reusedCount taken from an earlier test of this run"
 "$($passed.Count) passed, $($failed.Count) failed$(if ($Sanitize) { ', under the address sanitizer' })"
 foreach ($line in $failed) { "::error::$line" }
 if ($failed.Count -gt 0 -or $passed.Count -eq 0) { exit 1 }
