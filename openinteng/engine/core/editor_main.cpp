@@ -1741,7 +1741,7 @@ static void TheObjectsShown(std::vector<host::LevelObject> *rows)
 
 	for (size_t i = 0; i < rows->size(); i++)
 	{
-		if (!((*rows)[i].name && strcmp((*rows)[i].name, host::kCageName) == 0))
+		if (!((*rows)[i].name && host::Cage_IsName((*rows)[i].name, strlen((*rows)[i].name))))   // the one rule (avpx_cage.h)
 		{
 			(*rows)[kept++] = (*rows)[i];
 		}

@@ -44,17 +44,17 @@ do       camera:-4841:-637:-2361:1024:0,wait:5,click:640:360,wait:10,menu:Base>S
 expect   status has Current module: base1b (4 adjacent modules)
 step     Base, Show All: which modules have a list
 do       menu:Base>Show_All,wait:10
-expect   status has Show All: 66 modules have adjacent modules (blue), 1 has none (white)
+expect   status has Show All: 66 modules have adjacent modules (blue), 0 have none (white)
 
 part     Find Not Done, the views and the rest of the Misc menu
 # from: the start room
 step     The start room, seen from orbit
 do       orbit:module_base1b:45:360:0:135
-step     Base, Find Not Done: the modules that have no neighbours are listed
+step     Base, Find Not Done: every module of the map has neighbours (the storage cube is no module of it), the window says so
 do       menu:Base>Find_Not_Done,wait:60
-expect   window Modules without adjacent modules
+expect   window All modules have adjacent modules
 picture
-step     Escape: the list is given up, nothing chosen
+step     Escape: the message is given up
 do       escape,wait:10
 expect   window none
 step     Misc, Toggle View Distance

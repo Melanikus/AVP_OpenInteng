@@ -5,6 +5,7 @@
 // names the line it comes from, so that at a pin move a reader can hold the two side by side.
 
 #include "3dc.h"
+#include "avpx_cage.h"     // Cage_IsName: the storage cube is the editor's, never a room the lists below give
 #include "close_hooks.h"   // the rule for giving a function to the level's close
 #include "rider_words.h"   // why a rider's copy was not made
 #include "module.h"
@@ -2254,6 +2255,13 @@ void LevelView_RiderEnd()
 	SetDrawOutsideModules();
 }
 
+// THE STORAGE CUBE IS NO ROOM (avpx_cage.h Cage_IsName: the one rule): the game holds it as a module like any other, so the ACCESSORS below (name, own name, radius, world, site, box, module at a place) leave it
+// out: the one place the editor reads the game's modules from. The loops over the level FILE's objects are separate readers (level_chunks.cpp and the others named in the commit that added this). Its number stays a number of the game's (the modules after it count it), only the answers about it say "no room".
+static bool IsTheCage(MODULE const *room)
+{
+	return room && room->name && host::Cage_IsName(room->name, strnlen(room->name, 255));
+}
+
 int32_t LevelView_ModuleCount()
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
@@ -2265,7 +2273,7 @@ bool LevelView_ModuleName(int32_t moduleIndex, std::string *name)
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
 
-	if (!name || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->m_dptr || !scene->sm_marray[moduleIndex]->name)
+	if (!name || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->m_dptr || !scene->sm_marray[moduleIndex]->name || IsTheCage(scene->sm_marray[moduleIndex]))
 	{
 		return false;
 	}
@@ -2279,7 +2287,7 @@ bool LevelView_ModuleOwnName(int32_t moduleIndex, std::string *name)
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
 
-	if (!name || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->name)
+	if (!name || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->name || IsTheCage(scene->sm_marray[moduleIndex]))
 	{
 		return false;
 	}
@@ -2292,7 +2300,7 @@ bool LevelView_ModuleRadius(int32_t moduleIndex, int32_t *radius)
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
 
-	if (!radius || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex])
+	if (!radius || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || IsTheCage(scene->sm_marray[moduleIndex]))
 	{
 		return false;
 	}
@@ -2314,7 +2322,7 @@ bool LevelView_ModuleWorld(int32_t moduleIndex, int32_t world[3])
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
 
-	if (!scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex])
+	if (!scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || IsTheCage(scene->sm_marray[moduleIndex]))
 	{
 		return false;
 	}
@@ -2335,7 +2343,7 @@ int32_t LevelView_ModuleAt(const int32_t place[3])
 
 	MODULE *const room = ModuleFromPosition(&at, (MODULE *)0);
 
-	return room ? room->m_index : -1;
+	return room && !IsTheCage(room) ? room->m_index : -1;
 }
 
 void LevelView_ActiveObjectIds(std::vector<std::vector<uint8_t>> *ids)
@@ -3468,7 +3476,7 @@ bool LevelView_ModuleSite(int32_t moduleIndex, std::string *name, int32_t world[
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
 
-	if (!name || !world || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->name)
+	if (!name || !world || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->name || IsTheCage(scene->sm_marray[moduleIndex]))
 	{
 		return false;
 	}
@@ -3486,7 +3494,7 @@ bool LevelView_ModuleBox(int32_t moduleIndex, int32_t mins[3], int32_t maxs[3])
 {
 	SCENEMODULE *const scene = Global_ModulePtr ? Global_ModulePtr[Global_Scene] : nullptr;
 
-	if (!mins || !maxs || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->m_dptr || scene->sm_marray[moduleIndex]->m_dptr->ObShape < 0)
+	if (!mins || !maxs || !scene || moduleIndex < 0 || moduleIndex >= ModuleArraySize || !scene->sm_marray[moduleIndex] || !scene->sm_marray[moduleIndex]->m_dptr || scene->sm_marray[moduleIndex]->m_dptr->ObShape < 0 || IsTheCage(scene->sm_marray[moduleIndex]))
 	{
 		return false;
 	}

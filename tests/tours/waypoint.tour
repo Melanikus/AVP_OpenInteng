@@ -214,7 +214,7 @@ do       rclick:640:360,wait:5,popuplit:Delete_All_Waypoints,popup:Delete_All_Wa
 picture
 step     Yes
 do       press:Yes,wait:20
-expect   status has Deleted 183 alien waypoints of 7 AI modules; not saved yet
+expect   status has Deleted 120 alien waypoints of 6 AI modules; not saved yet
 
 part     A plain click in the 3D quarter, the three views up (Create Waypoint's sizing)
 # from: the start room. The press and the release of a click are in two spaces here (the quarter's own pixels, the window's): the code that told a click from a drag compared them once (fixed in 4362592f1). This mode picks with inteng's own rule (the box nearest the pointer) and returns before that code, so the click links nothing: the step shows the status line keeps its words (no "Link") and that the click picked the nearest waypoint, which a Delete then takes out

@@ -2,6 +2,7 @@
 // "AVP_OpenInteng's own code".
 
 #include "level_chunks.h"
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no room of the map (every list here leaves it out)
 
 #include <string.h>
 
@@ -308,8 +309,8 @@ namespace host
 		{
 			Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
 
-			// A placed object (OBJECT_FLAG_PLACED_OBJECT, 0x400) is not a module
-			return object && !(header && (header->flags & 0x400));
+			// A placed object (OBJECT_FLAG_PLACED_OBJECT, 0x400) is not a module, and the editor's storage cube (avpx_cage.h) is not one to the map maker
+			return object && !(header && (header->flags & 0x400)) && !host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name));
 		}
 	}
 
@@ -555,8 +556,8 @@ namespace host
 				Object_Chunk *const object = each();
 				Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
 
-				// A placed object (OBJECT_FLAG_PLACED_OBJECT, 0x400) is not a module
-				if (!object || (header && (header->flags & 0x400)))
+				// A placed object (OBJECT_FLAG_PLACED_OBJECT, 0x400) is not a module; nor is the storage cube (avpx_cage.h): it is no room, so it is neither counted nor listed
+				if (!object || (header && (header->flags & 0x400)) || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
 				{
 					continue;
 				}

@@ -2,6 +2,7 @@
 // "AVP_OpenInteng's own code".
 
 #include "3dc.h"
+#include "avpx_cage.h"   // Cage_IsName: a click never picks the storage cube
 #include "module.h"
 #include "inline.h"
 #include "strategy_def.h"
@@ -259,6 +260,13 @@ host::PickReport PickGame_AtClickLeavingOutTwo(int32_t clickX, int32_t clickY, i
 
 	// A module: its number is checked against the game's own list before anything uses it
 	MODULE const *const module = hit->ObMyModule;
+
+	// the storage cube is the editor's, never a room a click can pick (avpx_cage.h: the one rule)
+	if (module && module->name && host::Cage_IsName(module->name, strnlen(module->name, 255)))
+	{
+		report.found = host::PickFound::Nothing;
+		return report;
+	}
 
 	if (module)
 	{

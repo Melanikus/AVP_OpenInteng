@@ -7,6 +7,7 @@
 #include "chunk_object.hpp"   // Object_Chunk, Object_Header_Chunk
 #include "chunk_shape.hpp"
 #include "mishchnk.hpp"       // File_Chunk::list_objects
+#include "avpx_cage.h"        // Cage_IsName: the storage cube is no module to overlap
 #include "level_file.h"       // OpenLevelFile::PayloadOf
 
 #include "shape_edit.h"       // ShapeEdit_Read
@@ -135,9 +136,9 @@ namespace host
 
 			memcpy(&flags, &bytes[0], 4);
 
-			if (flags & kPlacedObjectFlag)
+			if ((flags & kPlacedObjectFlag) || host::Cage_IsName(object->object_data.o_name, sizeof(object->object_data.o_name)))
 			{
-				continue;
+				continue;   // (the storage cube, avpx_cage.h, is the editor's: it overlaps nothing of the map's)
 			}
 
 			model::ShapeModel shape;
