@@ -1,0 +1,43 @@
+timecode.c: the drop-frame adjustment is made in 64 bits (CVE-2021-28429, a signed overflow reachable from a crafted .mov)
+
+A real fix. av_timecode_adjust_ntsc_framenum2() worked in int: for a frame rate that is a multiple of 30 it made
+frames_per_10mins = fps / 30 * 17982 and drop_frames = fps / 30 * 2. The mov demuxer reads the rate of a "tmcd" (timecode)
+track from the file itself (libavformat/mov.c:3171-3172, the timescale and frame duration of the sample entry, 32 bits each),
+and with the drop-frame flag of that entry (mov.c:10817) it calls av_timecode_make_string (mov.c:10767), which calls this
+function (timecode.c:113) when the track is read at open (mov.c:12417-12418, for a seekable input, as ours is). A rate of
+3,582,990 or more (a multiple of 30) makes the first product pass INT_MAX: signed overflow, which is undefined, from a file's
+numbers. The sums are now done in int64_t (the products take 2LL and 17982LL, nothing else changes) and the result is cut back
+to int as the function's own type says. For every frame rate a timecode really has (24 to 150, any multiple of 30 for drop
+frame) every number is the same as before; for the hostile rates the numbers are defined. The scanner's finding is the reason
+(CVE-2021-28429 names av_timecode_make_string in libavutil/timecode.c and a crafted .mov file; the report's fix commit is in a
+fork the tarball does not have, so this is our own reading of the flaw, not the fork's patch).
+
+--- a/libavutil/timecode.c
++++ b/libavutil/timecode.c
+@@ -36,19 +36,21 @@
+ int av_timecode_adjust_ntsc_framenum2(int framenum, int fps)
+ {
+     /* only works for multiples of NTSC 29.97 */
+-    int drop_frames = 0;
+-    int d, m, frames_per_10mins;
++    int64_t drop_frames = 0;
++    int64_t d, m, frames_per_10mins;
+ 
+     if (fps && fps % 30 == 0) {
+-        drop_frames = fps / 30 * 2;
+-        frames_per_10mins = fps / 30 * 17982;
++        /* 64 bits: a frame rate that is a large multiple of 30 (a file may say any) made these two products
++         * pass the biggest int, which is undefined; for every rate a timecode really has the numbers are the same */
++        drop_frames = fps / 30 * 2LL;
++        frames_per_10mins = fps / 30 * 17982LL;
+     } else
+         return framenum;
+ 
+     d = framenum / frames_per_10mins;
+     m = framenum % frames_per_10mins;
+ 
+-    return framenum + 9U * drop_frames * d + drop_frames * ((m - drop_frames) / (frames_per_10mins / 10));
++    return (int)(framenum + 9 * drop_frames * d + drop_frames * ((m - drop_frames) / (frames_per_10mins / 10)));
+ }
+ 
+ uint32_t av_timecode_get_smpte_from_framenum(const AVTimecode *tc, int framenum)
