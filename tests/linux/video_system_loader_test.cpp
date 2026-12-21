@@ -243,7 +243,8 @@ int main(int argc, char **argv)
 			Check(film->Frame(1, &picture, &when, &words) && picture.size() == 256 && picture[255] == 2 && when == 666666, "picture 1 too, and its time");
 
 			words = "x";
-			Check(!film->Frame(2, &picture, &when, &words), "picture 2 is past the film (the editor holds the count)");
+			Check(!film->Frame(2, &picture, &when, &words) && words.empty(), "picture 2 is the film's end: false with NO words, as the importer walks forward until it gets that");
+			Check(!film->Frame(1000000, &picture, &when, &words) && words.empty(), "far past the end is the end too");
 			Check(!film->Frame(-1, &picture, &when, &words) && !words.empty(), "picture -1 is refused in words");
 
 			std::vector<int16_t> sound(3, 42);

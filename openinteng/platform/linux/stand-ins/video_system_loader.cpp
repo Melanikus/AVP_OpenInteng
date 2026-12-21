@@ -234,11 +234,23 @@ namespace host
 
 		bool Frame(int64_t n, std::vector<uint8_t> *bgra, int64_t *timeUnits, std::string *why) override
 		{
-			if (n < 0 || n >= info.frames)
+			// THE FILM'S END (video_decode.h): a picture number at or past the count is the end, false with NO words (the importer walks forward until it gets exactly that), and the library is not called.
+			// A number before the start is a refusal with words.
+			if (n >= info.frames)
 			{
 				if (why)
 				{
-					*why = "Import video: the picture asked for is outside the film";
+					why->clear();
+				}
+
+				return false;
+			}
+
+			if (n < 0)
+			{
+				if (why)
+				{
+					*why = "Import video: the picture asked for is before the start of the film";
 				}
 
 				return false;
