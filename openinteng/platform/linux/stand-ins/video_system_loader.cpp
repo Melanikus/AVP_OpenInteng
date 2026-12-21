@@ -205,7 +205,7 @@ namespace host
 			bool const shapeOk = raw.parWidth >= 1 && raw.parHeight >= 1;
 			bool const timeOk = raw.frames >= 1 && limits.mostSeconds >= 0 && limits.mostSeconds <= INT64_MAX / 1000 && raw.lengthMs >= 0 && raw.lengthMs <= limits.mostSeconds * 1000 && raw.framesPerSecond >= 1.0 && raw.framesPerSecond <= 120.0;
 			bool const soundOk = raw.hasSound <= 1 && raw.soundUnread <= 1 && raw.soundSamples >= 0 && raw.declaredLengthMs >= 0 && raw.declaredSoundSamples >= 0 &&
-				(raw.hasSound == 0 || (raw.soundRate == (uint32_t)kVideoImportSoundRate && raw.soundChannels == 1 && raw.soundSamples >= 1));
+				(raw.hasSound == 0 || (raw.soundRate == (uint32_t)kVideoImportSoundRate && raw.soundChannels == 1 && (raw.soundSamples >= 1 || !limits.needSound)));   // a LOOK at the film (needSound false) leaves its sound unwalked: hasSound with 0 samples is allowed then (video_decode.h)
 
 			if (!sideOk || !shapeOk || !timeOk || !soundOk)
 			{
@@ -593,6 +593,16 @@ namespace host
 			words[sizeof(words) - 1] = 0;
 			*why = VideoSystem_WordsWrongFfmpeg(Plain(words, sizeof(words)).empty() ? std::string("the FFmpeg on this computer is not one the video library was built against") : Plain(words, sizeof(words)));
 			return nullptr;
+		}
+
+		// 6. THE LIBRARY STAYS IN MEMORY FOR THE REST OF THE RUN. FFmpeg's tree (about a hundred system libraries) was never made to be unloaded: its one-time set-ups are not undone cleanly, the memory they made is then
+		// counted as lost by a leak checker at exit, and an unload while another thread is still in it would crash. So a library that has passed every check above is marked "never unload" (a library that is
+		// refused is left to be unloaded as usual, so a user can fix the missing piece and try again). The same name asked for with RTLD_NOLOAD only changes the flag on what is loaded.
+		void *const kept = dlopen(byFile.c_str(), RTLD_NOW | RTLD_NOLOAD | RTLD_NODELETE);
+
+		if (kept)
+		{
+			dlclose(kept);   // the extra count that the call above took; the flag stays
 		}
 
 		system->table = table;
