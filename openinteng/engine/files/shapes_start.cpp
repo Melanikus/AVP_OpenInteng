@@ -32,12 +32,12 @@ namespace host
 
 		std::wstring Wide(std::string const &text)
 		{
-			int const length = MultiByteToWideChar(CP_ACP, 0, text.c_str(), -1, nullptr, 0);
+			int const length = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, text.c_str(), -1, nullptr, 0);
 			std::wstring wide(length > 1 ? (size_t)length - 1 : 0, L'\0');
 
 			if (length > 1)
 			{
-				MultiByteToWideChar(CP_ACP, 0, text.c_str(), -1, &wide[0], length);
+				MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, text.c_str(), -1, &wide[0], length);
 			}
 
 			return wide;

@@ -12538,11 +12538,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				return TRUE;
 			}
 			break;
+#endif
 		case kMsgDropFiles:
-			// files dragged from Explorer and let go over the window: the Video screen's; off it a WAV is the sound import's and a picture the texture import's (video_mode_screen.h); the handle is released there
+			// files dragged from Explorer (on Linux: from a file manager, by X11's drag and drop, editor_window_x11.cpp) and let go over the window: the Video screen's; off it a WAV is the sound import's and a picture the texture import's (video_mode_screen.h); the handle is released there
 			host::VideoModeScreen_DropHandle((void *)wParam, barScreen);
 			return 0;
-#endif
 		case kHarnessCamera:
 			if (NobodyWatching() && theCamera && wParam <= 5)
 			{

@@ -103,6 +103,13 @@ std::vector<std::wstring> host::VideoDrop_FromHdrop(HDROP drop, size_t most, siz
 		UINT const got = DragQueryFileW(drop, i, &path[0], letters + 1);
 
 		path.resize(got <= letters ? got : 0);
+
+		// a zero inside a name (the look at it and the check of its ending would read different names): no name
+		if (path.find(L'\0') != std::wstring::npos)
+		{
+			path.clear();
+		}
+
 		paths.push_back(path);
 	}
 

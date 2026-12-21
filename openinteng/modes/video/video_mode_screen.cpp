@@ -492,11 +492,26 @@ void host::VideoModeScreen_DropHandle(void *drop, size_t screen)
 
 	size_t more = 0;
 	std::vector<std::wstring> const paths = VideoDrop_FromHdrop((HDROP)drop, kMostDropped, &more);
+	std::string windowWhy;   // (Linux) what the window layer refused before the list got here: a name that is not a file of this computer, a broken escape, a link ... (editor_window_x11.cpp)
+
+#ifdef __linux__
+	windowWhy = OI_DropWhy((HDROP)drop);
+#endif
 
 	DragFinish((HDROP)drop);
 
 	if (!DropTakenNow())
 	{
+		return;
+	}
+
+	// ONE NAME REFUSED STOPS THE WHOLE DROP (our rule, 2026-12-20: a drop that was partly refused is never half taken), and the words say which
+	if (!windowWhy.empty())
+	{
+		static std::string refusedWords;   // static: the status line copies it, but the words stay valid as long as the call
+
+		refusedWords = "Not taken: " + windowWhy;
+		statusWords = refusedWords.c_str();
 		return;
 	}
 

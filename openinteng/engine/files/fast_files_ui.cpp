@@ -99,10 +99,10 @@ namespace host
 			env.decode = Decode;
 			env.freeBytes = [](std::string const &folder) {
 				ULARGE_INTEGER free = {};
-				int const letters = MultiByteToWideChar(CP_ACP, 0, folder.c_str(), -1, nullptr, 0);
+				int const letters = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, folder.c_str(), -1, nullptr, 0);
 				std::wstring wide((size_t)(letters > 0 ? letters : 1), L'\0');
 
-				MultiByteToWideChar(CP_ACP, 0, folder.c_str(), -1, &wide[0], letters);
+				MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, folder.c_str(), -1, &wide[0], letters);
 				return GetDiskFreeSpaceExW(wide.c_str(), &free, nullptr, nullptr) ? (uint64_t)free.QuadPart : 0ull;
 			};
 			env.stamp = [] {
