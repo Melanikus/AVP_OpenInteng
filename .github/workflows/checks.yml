@@ -35,6 +35,10 @@ on:
 permissions:
   contents: read
 
+# No library built by another run goes into a build (Tao 1): vcpkg has no binary source at all, in every step of every job here (tools/check-vcpkg-no-cache.js)
+env:
+  VCPKG_BINARY_SOURCES: clear
+
 # One run at a time for each pull request: a newer head cancels the run it replaces. A push to main, or a run started by hand, has a group of its
 # own (its commit), so it is never queued behind another or cancelled: GitHub cancels a waiting run in a shared group even when
 # cancel-in-progress is false.
@@ -284,6 +288,18 @@ jobs:
         run: |
           node tools/check-msvc-pin.js
           node tools/check-msvc-pin-test.js
+
+      # No compiled code from another run (Tao 1, 2026-12-21): no workflow restores vcpkg's kept builds or sets a binary source but clear, and every step that builds the libraries says clear
+      - name: No workflow takes a library built by another run, and every refusal is tested
+        run: |
+          node tools/check-vcpkg-no-cache.js
+          node tools/check-vcpkg-no-cache-test.js
+
+      # GitHub refuses a workflow file with a key twice in one mapping (two env: blocks at the top, say) and runs nothing, so no required check reports; most YAML readers accept it
+      - name: No workflow has a key twice in one mapping, and every refusal is tested
+        run: |
+          node tools/check-workflow-keys.js
+          node tools/check-workflow-keys-test.js
 
   release-tools:
     name: The release's own tools pass their tests
