@@ -66,6 +66,11 @@ namespace
 	std::string previewFolderAsked;
 	std::string previewNameAsked;
 	host::VideoFilmFrom previewFromAsked = host::VideoFilmFrom::GameFmvs;
+
+	// a stand-in preview that PLAYS (section 6): while previewPlays is on, Start succeeds and the preview is on until the test says it ended or stops it
+	bool previewPlays = false;
+	bool previewIsOn = false;
+	bool previewHasEnded = false;
 }
 
 void host::Dialogs_Form(host::DialogFormSpec const &spec, std::function<void(int32_t, std::vector<host::DialogWidget> const &)> const &then)
@@ -90,6 +95,19 @@ bool host::FmvPreview_Start(std::string const &folder, std::string const &name, 
 	previewNameAsked = name;
 	previewFromAsked = from;
 
+	if (previewPlays)
+	{
+		previewIsOn = true;
+		previewHasEnded = false;
+
+		if (words)
+		{
+			*words = "Playing " + host::VideoWords_Film(from, name);
+		}
+
+		return true;
+	}
+
 	if (words)
 	{
 		*words = "Not played: the decoder would not open " + host::VideoWords_Film(from, name);
@@ -100,16 +118,17 @@ bool host::FmvPreview_Start(std::string const &folder, std::string const &name, 
 
 void host::FmvPreview_Stop()
 {
+	previewIsOn = false;
 }
 
 bool host::FmvPreview_On()
 {
-	return false;
+	return previewIsOn;
 }
 
 bool host::FmvPreview_Ended()
 {
-	return false;
+	return previewIsOn && previewHasEnded;   // (as the real one: a preview that reached its end is still on, its last picture held)
 }
 
 static void Check(bool good, std::string const &what)
@@ -554,6 +573,88 @@ int main()
 		Check(said.find("FMVs") == std::string::npos, "...and never FMVs, where it never was");
 		Check(said.find("AVP_OpenInteng-video-preview") == std::string::npos && said.find(":\\") == std::string::npos && said.find("/") == std::string::npos,
 			"...and no folder's path is said (a temp folder's path holds the user's own name)");
+		host::VideoMode_SetPreviewPlace(nullptr);
+	}
+
+	// ---- 6. A PREVIEW THAT REACHES ITS END SAYS SO (2026-12-21). It is still "on" then (its last picture is held, Preview's button reads Preview again), and the status line said "Previewing what
+	// the game will play: ..." for as long as nobody spoke, though nothing played. Now the first frame that finds it ended says "Preview ended" in the place of those words (as "Preview stopped"
+	// does for a stop), once, and never over words someone else said since
+	puts("6. A preview that reaches its end:");
+	{
+		host::VideoMode_SetPreviewPlace([](int32_t *x, int32_t *y, int32_t *width, int32_t *height)
+		{
+			*x = 0;
+			*y = 0;
+			*width = 320;
+			*height = 240;
+			return true;
+		});
+
+		previewPlays = true;
+
+		int const startsBefore = previewStarts;
+		bool const pressed = host::VideoMode_Press("Preview");
+
+		for (int waited = 0; waited < 60000 && previewStarts == startsBefore; waited += 10)
+		{
+			host::VideoMode_Frame();
+			Sleep(10);
+		}
+
+		std::string const playing = Said();
+
+		Check(pressed && previewStarts == startsBefore + 1 && playing.find("Previewing what the game will play: ") == 0, "Preview plays, and the words say so: \"" + playing + "\"");
+		Check(host::VideoMode_Previewing(), "the button reads Stop while it plays");
+
+		// frames while it plays: the words stay
+		for (int i = 0; i < 5; i++)
+		{
+			host::VideoMode_Frame();
+		}
+
+		Check(Said() == playing, "while it plays the words are not touched");
+
+		// it reaches its end: still on, ended
+		previewHasEnded = true;
+		host::VideoMode_Frame();
+
+		std::string const ended = Said();
+
+		Check(!host::VideoMode_Previewing(), "at its end the button reads Preview again");
+		Check(ended.find("Preview ended") == 0, "the words say it ended: \"" + ended + "\"");
+		Check(ended.find("Previewing") == std::string::npos, "...and no longer say it is previewing");
+
+		// once: another frame changes nothing
+		host::VideoMode_Frame();
+		Check(Said() == ended, "the words are said once, and stay");
+
+		// the preview is stopped from outside after it ended (the level opened again): the words are not turned into "stopped"
+		host::FmvPreview_Stop();
+		host::VideoMode_Frame();
+		Check(Said() == ended, "stopped from outside after its end: the words are left as they are");
+
+		// someone else spoke before the end: the words are theirs, and are left alone
+		previewStarts = 0;
+
+		bool const again = host::VideoMode_Press("Preview");
+
+		for (int waited = 0; waited < 60000 && previewStarts == 0; waited += 10)
+		{
+			host::VideoMode_Frame();
+			Sleep(10);
+		}
+
+		Check(again && Said().find("Previewing what the game will play: ") == 0, "Preview played again: \"" + Said() + "\"");
+		host::VideoMode_Press("Fit");   // a press that says something of its own
+
+		std::string const spoken = Said();
+
+		previewHasEnded = true;
+		host::VideoMode_Frame();
+		Check(Said() == spoken && spoken.find("Previewing") == std::string::npos, "words someone else said since are left alone when it ends: \"" + Said() + "\"");
+
+		host::FmvPreview_Stop();
+		previewPlays = false;
 		host::VideoMode_SetPreviewPlace(nullptr);
 	}
 
