@@ -1,0 +1,8 @@
+/* oi_video_system.map: the names oi_video_system.so exports (CMakeLists.txt, OI_VIDEO_SYSTEM_LIBRARY). Written 2026-12-21 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt.
+   ONE name, the seam's table (stand-ins/oi_video_system.h); every other name of the library, ours and the C++ library's inline ones, stays local. */
+{
+	global:
+		oi_video_system_table;
+	local:
+		*;
+};

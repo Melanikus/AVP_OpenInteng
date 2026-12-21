@@ -1,14 +1,16 @@
 // video_decode_ffmpeg.cpp: THE FFMPEG DECODER (platform/linux/video_decode.h). Written 2026-12-20 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// DRAFT, NOT YET COMPILED: it is written against the headers of FFmpeg 9.1 (read in the verified tarball, nothing built), and cannot be compiled until the library's own configure has made
-// its config.h. Every place that stands on a thing I could not check says "(check)". Built only with OI_FFMPEG_DECODER (the CMake option of the FFmpeg build); its three calls are in the namespace host::ffmpeg (ffmpeg_decoder.h), and video_decode_dispatch.cpp chooses between it and the game's films decoder.
+// WHERE IT IS BUILT (2026-12-21): into the video library oi_video_system.so (OI_VIDEO_SYSTEM_LIBRARY, with stand-ins/oi_video_system_library.cpp), linked against the FFmpeg of the user's own
+// Linux, never one we ship (the user's ruling of 2026-12-21: "we leave for user to decide"). It is built and run against FFmpeg 6.1 (Ubuntu 24.04's packages) and compiles against 9.1 as well. THE SYSTEM'S FFMPEG HOLDS
+// EVERYTHING (every protocol, container and codec its packager built): what this file asks for is held to the tier by its own locks, said where each is made (the memory reader, io_open,
+// the whitelists, the decoders taken by name). Its three calls are in the namespace host::ffmpeg (ffmpeg_decoder.h), and video_decode_dispatch.cpp chooses between it and the game's films decoder.
 //
 // WHAT IT IS. Only this file includes an FFmpeg header. The editor's import path asks four things of a decoder (video_decode.h): Open, Info, Frame, Sound. Here they are made from libavformat
-// (the container), libavcodec (the pictures and the sound) and libswresample (the sound to 22,050 Hz mono, 16 bits). libswscale is NOT built: the picture to B, G, R, A is our own sums
+// (the container), libavcodec (the pictures and the sound) and libswresample (the sound to 22,050 Hz mono, 16 bits). libswscale is NOT used: the picture to B, G, R, A is our own sums
 // (ConvertToBgra below), for the pixel shapes a film of the tier has, and any other shape is refused in words.
 //
 // THE FILE IS HOSTILE INPUT (Tao 3). Nothing is read from the file's own numbers without a check against the limits and the bytes there are:
-//   - FFmpeg reads the bytes through a memory reader that never reads or seeks past `size` and never opens a path or a socket (the build has no protocols);
-//   - the containers and the codecs it may use are named (format_whitelist, codec_whitelist: the tier of docs plan, section 2), and the build holds no others;
+//   - FFmpeg reads the bytes through a memory reader that never reads or seeks past `size` and never opens a path or a socket (no protocol is allowed, and io_open refuses every open);
+//   - the containers and the codecs it may use are named (format_whitelist, codec_whitelist: the tier of docs plan, section 2), and the two decoders are taken by name;
 //   - probesize and analyzeduration are small, one thread, max_pixels is the limits' side squared;
 //   - the open reads every packet once WITHOUT decoding (the scan) to count the pictures, find the length and the sound's length: every one of those numbers is bounded by the limits before
 //     anything is decoded; the scan itself stops at kMostPackets, and at the first packet whose time is past the limits' seconds;
@@ -17,7 +19,7 @@
 //
 // TWO DEMUXERS, ONE FILE. The picture and the sound are each read through a demuxer of their own over the same bytes, so the walk for pictures never has to hold the sound's packets (a film
 // is interleaved) and the other way round. The price is parsing the container's header twice and a scan for each; the packets of the other stream are skipped unread.
-#ifdef OI_FFMPEG_DECODER
+#ifdef OI_VIDEO_SYSTEM_LIBRARY
 
 #include "ffmpeg_decoder.h"
 #include "video_decode.h"
@@ -74,14 +76,14 @@ namespace host
 		}
 
 		// The containers and codecs of the tier (the plan's section 2). The names are FFmpeg's: a demuxer's name list, and a codec's name.
-		char const *const kFormatWhitelist = "mov,mp4,m4a,3gp,3g2,mj2";   // the working tier (2026-12-21): MP4 and the MOV family, h264 + aac; the build compiles exactly these (tools/ffmpeg-configure-switches.txt) and these are the second lock
+		char const *const kFormatWhitelist = "mov,mp4,m4a,3gp,3g2,mj2";   // the working tier (2026-12-21): MP4 and the MOV family, h264 + aac; the system's FFmpeg holds many more, so this list is the lock
 		char const *const kCodecWhitelist = "h264,aac";   // (check: the names the whitelist matches are the codecs' short names)
 		int64_t const kMostTimeUnits = INT64_C(1) << 61;   // the file's own pts, dts and duration are int64: past this they are not times, and adding two of them could overflow   // (check: the names the whitelist matches are the codecs' short names)
 		// THE ENDINGS, in one place: the words the status line says are made from this list (with their dots, as the game's films decoder's ".smk, .bik" has them, so the two lists join as one)
-		char const *const kEndings[] = { ".mp4", ".m4v", ".mov" };   // the tier that is BUILT (configure: the MOV demuxer, H.264 and AAC); .mkv, .webm and .avi are not read on Linux
+		char const *const kEndings[] = { ".mp4", ".m4v", ".mov" };   // the tier (the MOV reader, H.264 and AAC); .mkv, .webm and .avi are not read on Linux
 
-		// ONE LOCK FOR EVERY CALL INTO FFMPEG (a recursive one: Open frees its film, whose destructor takes it again). The build has no threads (configure's own warning: the libraries "MUST NOT be used in a multi-threaded environment": its one-time set-ups, the codec
-		// registry and the log level are not guarded). The editor's import runs on one worker, but a thread that is not that one (a Still or a Probe asked for by the screen) must never be in the
+		// ONE LOCK FOR EVERY CALL INTO FFMPEG (a recursive one: Open frees its film, whose destructor takes it again). A system's FFmpeg may be built with or without threads, and a build without them is not safe to call from two threads at once (FFmpeg's configure warns of it:
+		// its one-time set-ups, the codec registry and the log level are then not guarded); the lock makes either safe. The editor's import runs on one worker, but a thread that is not that one (a Still or a Probe asked for by the screen) must never be in the
 		// library with it, so Open, Frame, Sound and the destructor each hold this lock for the whole of their call.
 		std::recursive_mutex &FfmpegLock()
 		{
@@ -109,8 +111,8 @@ namespace host
 		};
 
 		// THE LIBRARY OPENS NO SECOND FILE, EVER (found by reading 9.1: libavformat/mov.c 5490 and 5496 open a MOV's "data reference" -- a file name inside the file -- through AVFormatContext.io_open
-		// (avformat.h 2024), which by default goes to the protocol layer). The build has no protocols, but this is the second lock: the callback refuses every open, so a hostile file naming another
-		// file reads nothing of the disk whatever the build holds.
+		// (avformat.h 2024), which by default goes to the protocol layer). The protocol whitelist is empty, and this is the second lock: the callback refuses every open, so a hostile file naming another
+		// file reads nothing of the disk, though the system's FFmpeg holds every protocol.
 		int RefuseEveryOpen(AVFormatContext *, AVIOContext **, char const *, int, AVDictionary **)
 		{
 			return AVERROR(EACCES);
@@ -243,7 +245,7 @@ namespace host
 
 				// every one of these is checked: an option that did not get in would leave a lock open (a whitelist missing) without a word
 				bool const optionsSet = av_dict_set(&options, "format_whitelist", kFormatWhitelist, 0) >= 0 && av_dict_set(&options, "codec_whitelist", kCodecWhitelist, 0) >= 0 &&
-					av_dict_set(&options, "protocol_whitelist", "", 0) >= 0 &&   // no protocol at all (the build has none; io_open refuses too)
+					av_dict_set(&options, "protocol_whitelist", "", 0) >= 0 &&   // no protocol at all (io_open refuses too)
 					av_dict_set_int(&options, "probesize", kScanProbeBytes, 0) >= 0 && av_dict_set_int(&options, "analyzeduration", kScanAnalyzeMicroseconds, 0) >= 0;
 
 				if (!optionsSet)
@@ -303,8 +305,32 @@ namespace host
 					return Refused(VideoImportResult::NotAVideo, "its streams could not be read", why);
 				}
 
-				AVCodec const *codec = nullptr;
-				int const best = av_find_best_stream(format, kind, -1, -1, &codec, 0);
+				// THE DECODER IS NAMED, NEVER LOOKED UP BY WHAT THE FILE SAYS (added 2026-12-21, for the system's FFmpeg). The FFmpeg of the user's Linux holds hundreds of decoders, and a MOV
+				// file names its streams' codecs itself: the decoder FFmpeg would look up for a stream (av_find_best_stream's) could be any of them. So the one decoder of the tier is taken by its
+				// name (h264 for the picture, aac for the sound), and only a stream whose codec is that one is used: the stream FFmpeg thinks best when it is one, else the first that is. A file
+				// whose pictures are another codec is refused in words, and a sound of another codec is no sound. The codec whitelist is given to the open of the decoder too (below), a third lock.
+				AVCodec const *codec = avcodec_find_decoder_by_name(kind == AVMEDIA_TYPE_VIDEO ? "h264" : "aac");
+				int best = -1;
+
+				if (codec && codec->type == kind)
+				{
+					int const preferred = av_find_best_stream(format, kind, -1, -1, nullptr, 0);
+
+					if (preferred >= 0 && (unsigned)preferred < format->nb_streams && format->streams[preferred]->codecpar->codec_id == codec->id)
+					{
+						best = preferred;
+					}
+
+					for (unsigned i = 0; best < 0 && i < format->nb_streams; i++)
+					{
+						AVCodecParameters const *const each = format->streams[i]->codecpar;
+
+						if (each->codec_type == kind && each->codec_id == codec->id)
+						{
+							best = (int)i;
+						}
+					}
+				}
 
 				if (best < 0 || !codec)
 				{
@@ -357,10 +383,23 @@ namespace host
 					// With this flag the decoder only keeps the values (h264_slice.c:533 applies the grain only when the flag is missing; h264dec.c:980 keeps the side data for the caller instead): that code, about
 					// 1000 lines of a hostile file's input path, never runs, and a game film is not missed its grain (read in 9.1, 2026-12-21).
 					codecContext->export_side_data |= AV_CODEC_EXPORT_DATA_FILM_GRAIN;
-					// ONE THREAD ONLY: the build has no threads (configure: "the libraries from this build MUST NOT be used in a multi-threaded environment"). Every call of this file comes from the one import worker thread.
+					// ONE THREAD ONLY: the decoder starts no threads of its own, so a hostile file's decode stays on the calling thread, held by the lock (FfmpegLock).
 					codecContext->max_pixels = (int64_t)limits.mostSide * (int64_t)limits.mostSide;
 
-					if (avcodec_open2(codecContext, codec, nullptr) < 0)
+					AVDictionary *decoderOptions = nullptr;
+
+					if (av_dict_set(&decoderOptions, "codec_whitelist", kCodecWhitelist, 0) < 0)
+					{
+						av_dict_free(&decoderOptions);
+						Close();
+						return Refused(VideoImportResult::CantRead, "there was no memory to decode it", why);
+					}
+
+					int const started = avcodec_open2(codecContext, codec, &decoderOptions);
+
+					av_dict_free(&decoderOptions);
+
+					if (started < 0)
 					{
 						Close();
 						return Refused(kind == AVMEDIA_TYPE_VIDEO ? VideoImportResult::BadPicture : VideoImportResult::BadSound, "its codec could not be started", why);
@@ -825,7 +864,12 @@ namespace host
 
 					if (soundScan.packets > 0 && soundTime.num > 0 && soundTime.den > 0)
 					{
-						int64_t const ticks = soundScan.durationSum > 0 ? soundScan.durationSum : (soundScan.endPts != INT64_MIN && soundScan.firstPts != INT64_MIN ? soundScan.endPts - soundScan.firstPts : 0);
+						// the sound's length is the LARGER of the packets' durations summed and the span from the first packet's time to the last one's end. Both are held to the bound
+						// already (the scan above). Why both: FFmpeg 6.1's MOV reader (the system library of Ubuntu 24.04) gives an AAC film's first packet a duration of 0, so the sum alone came
+						// out one packet short (512 samples at 22,050 Hz) of the sound the decoder gives, and the last 23 ms were made silence. The span gives the whole of it; a sum larger than
+						// the span (packets that overlap) is still taken whole. A span past the sound the decoder gives is silence at the end (Sound's rule), never a shift
+						int64_t const span = soundScan.endPts != INT64_MIN && soundScan.firstPts != INT64_MIN ? soundScan.endPts - soundScan.firstPts : 0;
+						int64_t const ticks = std::max<int64_t>(soundScan.durationSum, span);
 						int64_t const samples = ticks > 0 ? av_rescale_q(ticks, soundTime, AVRational{ 1, kVideoImportSoundRate }) : 0;
 
 						if (samples == INT64_MIN)   // (av_rescale_q's word for "it does not fit")
