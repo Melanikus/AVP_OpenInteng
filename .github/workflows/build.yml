@@ -122,8 +122,9 @@ jobs:
           restore-keys: vcpkg-x86-windows-vs2026-
 
       # The registry commit is the builtin-baseline in AvPx's vcpkg.json, so the library versions never drift, and AvPx's own
-      # vcpkg-configuration.json brings its overlay ports and triplets. bootstrap-vcpkg fetches vcpkg.exe from GitHub over HTTPS with
-      # its own downloader and runs it: it checks no hash and no signature.
+      # vcpkg-configuration.json brings its overlay ports and triplets. The vcpkg program is fetched by Install-PinnedVcpkgProgram
+      # (avpx/tools/msvc-pin-version.ps1), which runs it only if its SHA-256 is the pinned one and it carries Microsoft's valid signature; vcpkg's own bootstrap fetched vcpkg.exe with
+      # its own downloader and ran it, checking no hash and no signature. Changed 2026-12-21; needs an AvPx pin that includes that function.
       - name: Build AvPx's libraries with vcpkg, at its manifest's baseline
         shell: pwsh
         env:
@@ -138,8 +139,9 @@ jobs:
           git -C $root fetch -q --depth 1 https://github.com/microsoft/vcpkg.git $baseline
           git -C $root checkout -q FETCH_HEAD
           if ((git -C $root rev-parse HEAD) -cne $baseline) { throw 'vcpkg is not at the manifest baseline' }
-          & (Join-Path $root 'bootstrap-vcpkg.bat') -disableMetrics
-          if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $root 'vcpkg.exe'))) { throw 'vcpkg could not be set up' }
+          . ./avpx/tools/msvc-pin-version.ps1
+          Install-PinnedVcpkgProgram $root
+          if (-not (Test-Path -LiteralPath (Join-Path $root 'vcpkg.exe') -PathType Leaf)) { throw 'vcpkg could not be set up' }
           & (Join-Path $root 'vcpkg.exe') install --triplet x86-windows --x-manifest-root=avpx `
             --x-install-root="$env:GITHUB_WORKSPACE/vcpkg_installed" --x-wait-for-lock --disable-metrics
           if ($LASTEXITCODE -ne 0) { throw "vcpkg could not build the libraries (exit $LASTEXITCODE)" }
