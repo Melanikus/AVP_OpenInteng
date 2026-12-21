@@ -74,7 +74,7 @@ static std::shared_ptr<VideoSystem> Load(std::string const &path, std::string *w
 	return VideoSystem_Load(path, words);
 }
 
-static std::string WriteFile(std::string const &path, char const *text, mode_t mode)
+static std::string WriteStandInFile(std::string const &path, char const *text, mode_t mode)
 {
 	FILE *const file = fopen(path.c_str(), "wb");
 
@@ -171,7 +171,7 @@ int main(int argc, char **argv)
 		Check(Load(loose, &words) != nullptr, "the same file with the writes taken off loads", words);
 	}
 	{
-		std::string const text = WriteFile(work + "text.so", "this is a letter, not a library", 0644);
+		std::string const text = WriteStandInFile(work + "text.so", "this is a letter, not a library", 0644);
 
 		Check(!Load(text, &words) && Has(words, "could not be loaded") && IsPlain(words), "a text file is no library", words);
 	}
@@ -388,25 +388,25 @@ int main(int argc, char **argv)
 
 		Check(!VideoSystem_ReadSwitch(nullptr, &why) && !VideoSystem_ReadSwitch("", &why) && !VideoSystem_ReadSwitch((work + "no.ini").c_str(), &why) && why.empty(), "no file, or no key: OFF");
 
-		WriteFile(ini, "[Editor]\nVideoLibrary=1\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=1\n", 0644);
 		Check(VideoSystem_ReadSwitch(ini.c_str(), &why) && why.empty(), "VideoLibrary=1: ON");
 
-		WriteFile(ini, "[Editor]\nVideoLibrary=0\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=0\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why.empty(), "VideoLibrary=0: OFF");
 
-		WriteFile(ini, "[Editor]\nVideoLibrary=yes\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=yes\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "VideoLibrary=yes: OFF, and the key is named", why);
 
 		why.clear();
-		WriteFile(ini, "[Editor]\nVideoLibrary=2\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=2\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "VideoLibrary=2: OFF, named");
 
 		why.clear();
-		WriteFile(ini, "[Editor]\nVideoLibrary=11111111111111111111111\n", 0644);
+		WriteStandInFile(ini, "[Editor]\nVideoLibrary=11111111111111111111111\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why) && why == "VideoLibrary", "a long value is cut and is neither 0 nor 1: OFF");
 
 		why.clear();
-		WriteFile(ini, "[Other]\nVideoLibrary=1\n", 0644);
+		WriteStandInFile(ini, "[Other]\nVideoLibrary=1\n", 0644);
 		Check(!VideoSystem_ReadSwitch(ini.c_str(), &why), "the key in another section does not count");
 	}
 
