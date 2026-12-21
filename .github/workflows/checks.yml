@@ -310,8 +310,10 @@ jobs:
 
       - name: The checker refuses every archive that is not a plain package, and opens only the rest
         run: bash tools/check-tar-package-test.sh
-      - name: The FFmpeg hostile-file runner fails on every crash, leak, hang and a control that does not import
+      - name: The FFmpeg hostile-file runner fails on every crash, leak, hang, a lock's file that is imported and a control that does not import
         run: bash tools/ffmpeg-hostile-run-test.sh
+      - name: The FFmpeg whitelist check fails on a codec the probe did not refuse, a control that is refused and a container that is opened
+        run: bash tools/ffmpeg-whitelist-check-test.sh
 
       # The box-tree dump of the hostile-file generator takes only a folder name it holds itself and the files that folder lists: the test shows that a path, an absolute path, an odd name and a link are refused before anything is opened
       - name: The hostile-file generator's box dump reads only a plain file of its own folders

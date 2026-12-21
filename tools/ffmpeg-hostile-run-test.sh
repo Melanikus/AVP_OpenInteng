@@ -12,6 +12,8 @@ bad() { echo "FAIL: $1" >&2; fails=$((fails + 1)); }
 cat > "$t/tool" <<'T'
 #!/usr/bin/env bash
 case "$(basename "$1")" in
+	lock-ok*) echo "  ok  the clip is made: 90 pictures"; exit 0 ;;
+	lock-refuse*) echo "  FAILED  Import video: there is no picture in it that this editor reads"; exit 1 ;;
 	ok*) echo "  ok  the clip is made: 90 pictures"; exit 0 ;;
 	refuse*) echo "  FAILED  Import video: it is not a film"; exit 1 ;;
 	crash*) echo "==1==ERROR: AddressSanitizer: heap-buffer-overflow"; exit 86 ;;
@@ -33,6 +35,9 @@ go() {   # <name> <pass | words> <folder files...>: FFH_TIMEOUT=2
 	else if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -qF -- "$want"; then ok "$name"; else bad "$name (exit $rc, wanted '$want'): $out"; fi; fi
 }
 go "imported and refused files pass (the positive control)" pass ok1.mp4 refuse1.mp4 refuse2.mp4
+go "a lock file that is refused passes (the right verdict for it)" pass ok1.mp4 lock-refuse1.mp4 lock-refuse2.mp4
+go "a lock file that is IMPORTED fails: the lock did not hold" "lock-ok1.mp4 ACCEPTED" ok1.mp4 lock-refuse1.mp4 lock-ok1.mp4
+go "an ordinary file that is imported is not ACCEPTED (only lock-* files must be refused)" pass ok1.mp4 ok2.mp4
 go "an ASan report fails" "crash1.mp4 CRASH" ok1.mp4 crash1.mp4
 go "a UBSan report fails" "ub1.mp4 UB" ok1.mp4 ub1.mp4
 go "a LeakSanitizer report fails" "leak1.mp4 LEAK" ok1.mp4 leak1.mp4

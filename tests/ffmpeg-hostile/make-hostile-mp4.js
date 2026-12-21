@@ -389,6 +389,93 @@ add('zeros-1mb', 'a megabyte of zeros', '1,048,576 zero bytes', () => Buffer.all
 add('ftyp-brand-unknown', 'a valid layout whose major brand is not one a player knows', 'the ftyp\'s major brand and its compatible brands = "zzzz"', () => { const b = copy(), f = box(b, 'ftyp'); b.write('zzzz', f.at + 8, 'latin1'); for (let i = f.at + 16; i + 4 <= f.at + f.size; i += 4) b.write('zzzz', i, 'latin1'); return b; });
 add('avi-bytes-named-mp4', 'the start of an AVI under an .mp4 name', '"RIFF", a size, "AVI LIST" and zeros: 4,096 bytes', () => { const b = Buffer.alloc(4096); b.write('RIFF', 0, 'latin1'); b.writeUInt32LE(4088, 4); b.write('AVI LIST', 8, 'latin1'); return b; });
 
+// ---- THE LOCKS (added 2026-12-21, for the system's FFmpeg): the editor names the containers and codecs it takes (format_whitelist, codec_whitelist), takes the two decoders by name, and lets no data
+// reference open a second file. The system's FFmpeg holds hundreds of decoders, and a file names its streams' codecs itself, so each lock gets files that would walk through it if it were open:
+//   lock-*            the film must be REFUSED (tools/ffmpeg-hostile-run.sh fails the run when one is imported): a picture stream of another codec, or another demuxer's file under an .mp4 name
+//   swap-audio-*      the sound is of another codec: it is no sound, and the film imports without one (never refused, never a crash)
+//   probe-*           a second stream of another codec, and a data reference naming a path: the film imports through its H.264 stream; no verdict can show that the other decoder was kept out,
+//                     tools/ffmpeg-whitelist-check.sh measures that in the probe (whitelist_probe.c), and these files run under the sanitizers all the same
+// Each is the clip with ONE change, and a SELF-CHECK reads the made file back: it is the same length (or the stated one), the boxes still parse as the clip's do, and only the stated bytes changed,
+// so a refusal can only be the lock's and never damage of ours.
+const sameExcept = (made, allowed) => {
+	if (made.length !== source.length) throw new Error('the made file is not as long as the clip');
+	let changed = 0;
+	for (let i = 0; i < made.length; i++) if (made[i] !== source[i]) { if (!allowed(i)) throw new Error('a byte changed that should not have, at ' + i); changed++; }
+	if (changed === 0) throw new Error('nothing changed');
+	return made;
+};
+const entryAt = (trak, video) => sub(trak, video ? 'mdia/minf/stbl/stsd/avc1' : 'mdia/minf/stbl/stsd/mp4a');
+function swapEntry(fourcc, video) {
+	const b = copy(), tr = video ? videoTrak(b) : audioTrak(b), e = entryAt(tr, video);
+	b.write(fourcc, e.at + 4, 'latin1');
+	return sameExcept(b, (i) => i >= e.at + 4 && i < e.at + 8);
+}
+for (const [name, fourcc, what] of [['mp4v', 'mp4v', 'MPEG-4 part 2'], ['vp09', 'vp09', 'VP9'], ['hvc1', 'hvc1', 'HEVC'], ['mjpa', 'mjpa', 'Motion JPEG']]) {
+	add('lock-video-' + name, 'the picture\'s sample entry names ' + what + ' ("' + fourcc + '") over H.264 data: the editor takes H.264 only, and its decoder must never be reached', 'the video sample entry\'s four letters avc1 -> ' + fourcc, () => swapEntry(fourcc, true));
+}
+for (const [name, fourcc, what] of [['mp3', '.mp3', 'MP3'], ['alac', 'alac', 'Apple Lossless'], ['ac3', 'ac-3', 'AC-3']]) {
+	add('swap-audio-' + name, 'the sound\'s sample entry names ' + what + ' ("' + fourcc + '") over AAC data: no sound the editor takes, so the film imports silent', 'the sound sample entry\'s four letters mp4a -> ' + fourcc, () => swapEntry(fourcc, false));
+}
+
+// a second picture stream, of MPEG-4: the video trak copied whole into the moov with its sample entry swapped and a track number of its own. Its samples are the first stream's bytes (the same chunks).
+add('probe-second-video-mp4v', 'a second picture stream beside the H.264 one, naming MPEG-4: the probe is asked to open its decoder, which the whitelist must refuse; the film imports through its H.264 stream', 'the video trak copied once more into the moov, its avc1 -> mp4v and its track number = 9', () => {
+	const b = copy(), moov = box(b, 'moov'), t0 = videoTrak(b), tkhd = sub(t0, 'tkhd'), entry = entryAt(t0, true);
+	const piece = Buffer.from(b.subarray(t0.at, t0.at + t0.size));
+
+	if (b[body(tkhd)] !== 0) throw new Error('the tkhd is not version 0');
+
+	piece.write('mp4v', entry.at - t0.at + 4, 'latin1');
+	piece.writeUInt32BE(9, body(tkhd) - t0.at + 12);
+
+	const out = resize(b, moov, Buffer.concat([b.subarray(body(moov), moov.at + moov.size), piece]));
+	const traks = All(tree(out), 'trak');
+
+	if (traks.length !== 3 || out.length !== source.length + piece.length) throw new Error('the second picture stream does not read back as made');
+
+	return out;
+});
+
+// a data reference that names a path: the dref's one entry is an external "url " with a location, not the self-contained one. FFmpeg opens it only when asked to (enable_drefs), and the library opens no file at all.
+add('probe-dref-external-path', 'the picture\'s data reference names a file path outside the film ("/etc/hostname"): nothing is opened, the film reads from its own bytes', 'the video dref\'s one entry rewritten: a "url " box, flags 0, the path', () => {
+	const b = copy(), dref = st(b, 'mdia/minf/dinf/dref'), location = Buffer.from('/etc/hostname\0', 'latin1');
+	const entry = Buffer.alloc(12 + location.length);
+
+	entry.writeUInt32BE(entry.length, 0);
+	entry.write('url ', 4, 'latin1');
+	// 4 bytes of version and flags (flags 0: NOT self-contained), then the location
+	location.copy(entry, 12);
+
+	const head = Buffer.alloc(8);
+
+	head.writeUInt32BE(1, 4);
+
+	const out = resize(b, dref, Buffer.concat([head, entry]));
+
+	if (All(tree(out), 'trak').length !== 2) throw new Error('the dref file does not read back as made');
+
+	return out;
+});
+
+// another demuxer's file under an .mp4 name: the start of a Matroska file, an FLV file, an MPEG transport stream and a GIF. The format whitelist must stop each at the open.
+const padTo = (head, n) => Buffer.concat([head, Buffer.alloc(Math.max(0, n - head.length))]);
+add('lock-container-mkv', 'the start of a Matroska file (an EBML header naming "matroska") under an .mp4 name', 'the EBML header, an unknown-size Segment and zeros: 4,096 bytes', () => padTo(Buffer.concat([
+	Buffer.from([0x1a, 0x45, 0xdf, 0xa3, 0xa3, 0x42, 0x86, 0x81, 0x01, 0x42, 0xf7, 0x81, 0x01, 0x42, 0xf2, 0x81, 0x04, 0x42, 0xf3, 0x81, 0x08, 0x42, 0x82, 0x88]), Buffer.from('matroska', 'latin1'),
+	Buffer.from([0x42, 0x87, 0x81, 0x04, 0x42, 0x85, 0x81, 0x02, 0x18, 0x53, 0x80, 0x67, 0x01, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff])]), 4096));
+add('lock-container-flv', 'the start of an FLV file under an .mp4 name', '"FLV", version 1, audio and video flags, the header size 9, a first back-pointer of 0 and zeros: 4,096 bytes', () => padTo(Buffer.from([0x46, 0x4c, 0x56, 0x01, 0x05, 0x00, 0x00, 0x00, 0x09, 0x00, 0x00, 0x00, 0x00]), 4096));
+add('lock-container-ts', 'an MPEG transport stream under an .mp4 name: 40 packets of 188 bytes, each starting with the sync byte 0x47', '40 packets of the sync byte, a packet identifier of 0x100 and 0xFF fill', () => {
+	const packets = [];
+
+	for (let i = 0; i < 40; i++) {
+		const packet = Buffer.alloc(188, 0xff);
+
+		packet[0] = 0x47; packet[1] = 0x41; packet[2] = 0x00; packet[3] = 0x10 | (i & 15);
+		packets.push(packet);
+	}
+
+	return Buffer.concat(packets);
+});
+add('lock-container-gif', 'a GIF (1 x 1 picture) under an .mp4 name', 'a whole 1 x 1 GIF89a file of 35 bytes', () => Buffer.concat([Buffer.from('GIF89a', 'latin1'), Buffer.from([0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x2c, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x02, 0x02, 0x44, 0x01, 0x00, 0x3b])]));
+
 // ---- the command line: the names are the table's, never the argument -----------------------------------------------------------------------------------------------------------------------
 const asked = process.argv[2];
 let names = Object.keys(R);

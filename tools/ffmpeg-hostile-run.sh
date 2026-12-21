@@ -7,6 +7,7 @@
 # Each file goes through the tool (the same four steps as the editor's Import: read, probe, clip, still), which opens no window, with a hard kill at FFH_TIMEOUT seconds (120: the slowest honest file, a 4096 x 4096 picture of 104 KB, takes 23 s on a developer machine, and the kill must sit far enough above it that a slow or busy runner never turns a pass into HUNG: the verdict must not depend on how fast the machine is). Each is sorted by what the run gave:
 #   REFUSED   exit 1 and a FAILED line: the words of the first refusal are kept (what the user would read)
 #   IMPORTED  exit 0: every step Done (a hostile file that imports is said as it is, never hidden: it is a lead, to look at)
+#   ACCEPTED  a file named lock-* (a file one of the editor's locks must stop: another codec, another container) was IMPORTED: the lock did not hold. A lock-* file that is REFUSED is the right verdict
 #   CRASH     AddressSanitizer reported, or a signal killed it
 #   UB        UndefinedBehaviorSanitizer reported (it stops at the first)
 #   LEAK      LeakSanitizer reported: memory not freed on that path
@@ -14,7 +15,7 @@
 #   OTHER     anything else (said with its exit)
 # (the verdict is read from the report in the log, not from the exit: ASan and LSan share one exit code)
 # THE POSITIVE CONTROL, the unbroken clip, is run first and must be IMPORTED, or the whole run FAILS: a runner that refuses everything proves nothing.
-# EXIT: 0 only when the control is IMPORTED and no file is CRASH, UB, LEAK, HUNG or OTHER; else 1; 2 for a misuse. The reports are kept in <reports>: results.tsv, summary.txt, one log a file.
+# EXIT: 0 only when the control is IMPORTED and no file is ACCEPTED, CRASH, UB, LEAK, HUNG or OTHER; else 1; 2 for a misuse. The reports are kept in <reports>: results.tsv, summary.txt, one log a file.
 # FFH_TOOL_IS_PLAIN=1 is for tools/ffmpeg-hostile-run-test.sh only (its stand-in tool is not a sanitizer build).
 set -uo pipefail
 [ $# -eq 4 ] || { echo "usage: bash tools/ffmpeg-hostile-run.sh <clip-run tool, sanitizer build> <folder of video files> <reports folder> <the unbroken clip>" >&2; exit 2; }
@@ -50,6 +51,7 @@ one() {
 	elif [ $code -gt 128 ]; then verdict=CRASH; words="killed by signal $((code - 128))"
 	else verdict=OTHER; words=$(tail -n 1 "$log" | cut -c1-160)
 	fi
+	if [[ "$name" == lock-* && "$verdict" == IMPORTED ]]; then verdict=ACCEPTED; words="a file a lock must refuse was imported: $words"; fi
 	printf '%s\t%s\t%s\t%s\t%.2f\t%s\n' "$name" "$(stat -c %s "$file")" "$verdict" "$code" "$(awk -v a="$t0" -v b="$t1" 'BEGIN { print b - a }')" "$words" >> "$R/results.tsv"
 	echo "$verdict"
 }
@@ -66,13 +68,13 @@ for f in "$FOLDER"/*; do
 done
 say "files run: $count"
 [ "$count" -gt 0 ] || control_ok=no
-for v in REFUSED IMPORTED CRASH UB LEAK HUNG OTHER; do
+for v in REFUSED IMPORTED ACCEPTED CRASH UB LEAK HUNG OTHER; do
 	n=$(awk -F'\t' -v v=$v 'NR > 1 && $3 == v' "$R/results.tsv" | wc -l)
 	[ "$n" -gt 0 ] && say "  $v: $n"
 done
-bad=$(awk -F'\t' 'NR > 1 && ($3 == "CRASH" || $3 == "UB" || $3 == "LEAK" || $3 == "HUNG" || $3 == "OTHER")' "$R/results.tsv" | wc -l)
+bad=$(awk -F'\t' 'NR > 1 && ($3 == "ACCEPTED" || $3 == "CRASH" || $3 == "UB" || $3 == "LEAK" || $3 == "HUNG" || $3 == "OTHER")' "$R/results.tsv" | wc -l)
 column -t -s $'\t' "$R/results.tsv" | cut -c1-250 >> "$S" 2>/dev/null || true
 if [ "$control_ok" = yes ] && [ "$bad" -eq 0 ]; then say "HOSTILE LINE: no crash, no UB, no leak, no hang; control IMPORTED"; exit 0; fi
 say "HOSTILE LINE: FAILED ($bad bad, control $control_ok, $count files)"
-awk -F'\t' 'NR > 1 && ($3 == "CRASH" || $3 == "UB" || $3 == "LEAK" || $3 == "HUNG" || $3 == "OTHER") { print "::error::" $1 " " $3 ": " $6 }' "$R/results.tsv"
+awk -F'\t' 'NR > 1 && ($3 == "ACCEPTED" || $3 == "CRASH" || $3 == "UB" || $3 == "LEAK" || $3 == "HUNG" || $3 == "OTHER") { print "::error::" $1 " " $3 ": " $6 }' "$R/results.tsv"
 exit 1

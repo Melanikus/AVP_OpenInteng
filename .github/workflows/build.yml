@@ -303,11 +303,11 @@ jobs:
           install -m 0644 build/oi_video_system.so "$stage/oi_video_system.so"
           bash tools/check-system-ffmpeg-package.sh "$stage" oi_video_system.so
 
-      # THE HOSTILE MP4 FILES AND THE FILM GRAIN, THROUGH WHAT SHIPS: a player's MP4 goes straight into the system's FFmpeg through our library. 83 files made from one clip by editing its bytes (tests/ffmpeg-hostile: the
+      # THE HOSTILE MP4 FILES AND THE FILM GRAIN, THROUGH WHAT SHIPS: a player's MP4 goes straight into the system's FFmpeg through our library. 96 files made from one clip by editing its bytes (tests/ffmpeg-hostile: the
       # generator and the clip; nothing else is stored) are each put through Video mode's import by video_system_clip_run, which loads oi_video_system.so from beside itself as the editor does, with our code built
       # with AddressSanitizer and UndefinedBehaviorSanitizer (the system's own FFmpeg libraries are not sanitized: what is checked is our code and every byte it reads from them). The unbroken clip is the positive
       # control and must import. Any crash, undefined behaviour, leak, hang or unexpected exit fails the job; a file refused in words is the right answer. The kill is 120 s a file, so a slow runner cannot turn a
-      # pass into a hang. Then the film-grain check (tools/ffmpeg-grain-check.sh): the probe is built against the system's headers and libraries and the check shows that the grain is never applied.
+      # pass into a hang. Eight of the 96 are the LOCKS' files (lock-*: another codec in the picture's sample entry, another demuxer's file under an .mp4 name): the runner fails the job when one is imported. Then the film-grain check (tools/ffmpeg-grain-check.sh): the probe is built against the system's headers and libraries and the check shows that the grain is never applied. Then the whitelist check (tools/ffmpeg-whitelist-check.sh), built the same way: it measures, on the system's FFmpeg, that the codec whitelist refuses the swapped codecs in the probe of the streams and that no other demuxer's file is opened.
       - name: Hostile MP4 files and the film grain, through our library and the system's FFmpeg, under ASan and UBSan
         run: |
           set -euo pipefail
@@ -320,10 +320,12 @@ jobs:
           mkdir -p "$made"
           cp -r tests/ffmpeg-hostile/. "$made/"
           ( cd "$made" && node make-hostile-mp4.js )
-          [ "$(ls "$made/out" | wc -l)" -eq 83 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 83"; exit 1; }
+          [ "$(ls "$made/out" | wc -l)" -eq 96 ] || { echo "::error::the generator made $(ls "$made/out" | wc -l) files, not 96"; exit 1; }
           bash tools/ffmpeg-hostile-run.sh build-asan/video_system_clip_run "$made/out" "$RUNNER_TEMP/ffmpeg-hostile-reports" "$made/source/clip.mp4"
           gcc-13 -std=c11 -O1 -Wall -Wextra -Werror tests/ffmpeg-hostile/grain_probe.c -o "$RUNNER_TEMP/grain_probe" $(pkg-config --cflags --libs libavformat libavcodec libavutil)
           bash tools/ffmpeg-grain-check.sh "$RUNNER_TEMP/grain_probe" build-asan/video_system_clip_run "$made/out"
+          gcc-13 -std=c11 -O1 -Wall -Wextra -Werror tests/ffmpeg-hostile/whitelist_probe.c -o "$RUNNER_TEMP/whitelist_probe" $(pkg-config --cflags --libs libavformat libavcodec libavutil)
+          bash tools/ffmpeg-whitelist-check.sh "$RUNNER_TEMP/whitelist_probe" "$made/out"
 
       - name: Keep the hostile-file reports
         if: ${{ !cancelled() }}
