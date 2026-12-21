@@ -1,0 +1,46 @@
+# ACCEPTANCE (2026-12-21, a question from the review of PR 194): THE HUB'S FILE > QUIT AFTER A "NO" TO "SAVE CHANGES?", and a good save after one.
+# Sky Map's Mode > Exit with a change asks "Save changes?"; No leaves Sky Map without saving (the change stays in the editor, declined). Back on the hub, Quit with only
+# declined changes saves nothing unasked: it asks the window close's "Save changes?" (editor_main's Quit branch, OnlyDeclinedChanges). The question: after a GOOD save,
+# could the changes declined before keep LevelChangedSinceSave() true, so Quit's "did the save work?" (the same call) keeps the editor open? Run here: after the hub's
+# File > Save, the window's close asks nothing (close-editor quiet), so LevelChangedSinceSave() is false and Quit would end. The map and the steps into Sky Map are
+# acceptance-sky-map-save-changes.txt's (the giant, body 2, set as home).
+level C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/ground-proof-maps/BinaryColonyRoof-48d98632.rif
+pictures off
+state
+# ---- a change in Sky Map, declined at its Exit
+click-bar Mode > Sky Map
+expect-screen Sky Map
+camera 0 -80000 3000 0
+camera-look 1024 0
+wait 1500
+key Home
+wait 600
+click-win 503 204 twice
+wait 600
+state
+expect-status THE GIANT selected
+click-bar Sky > Set home here
+wait 800
+expect-status home set: THE GIANT
+click-bar Mode > Exit
+wait 400
+expect-dialog Save changes?
+click-button No
+wait 400
+expect-no-dialog
+expect-screen Construction
+expect-status its changes are not saved
+# ---- Quit with only that declined change: nothing saved unasked, the window close's question is asked; Cancel stays
+item 0xa
+wait 600
+expect-dialog Save changes?
+click-button Cancel
+wait 400
+expect-no-dialog
+expect-screen Construction
+# ---- a good save (the hub's File > Save): nothing is left unsaved, the declined change included, so the window's close asks nothing
+click-bar File > Save
+wait 800
+expect-status Saved
+close-editor quiet

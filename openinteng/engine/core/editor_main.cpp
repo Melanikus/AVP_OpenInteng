@@ -4851,6 +4851,36 @@ std::string SaveAtIntengsPoint()
 	return savedWords;   // the save's own words, "Not saved: ..." with the path and the reason when it was not (b3d3e16)
 }
 
+// The words when a save asked for on leaving did not work, so the editor stays open (the hub's File > Quit, and Yes to the window close's "Save changes?"). The
+// save's own reason is said once: its "Not saved: " or "Not saved (<note>): " is taken off (else the words nest: "not saved (Not saved: ...)"), and its note
+// follows the reason. Then the way out, since a save that keeps failing must never shut a person in: the window's close asks "Save changes?", and No closes
+// without saving. Shown in a message box by both callers: the hub draws no status line (status_words.h)
+static std::string StaysOpenNotSavedWords(std::string const &saved)
+{
+	static char const kPlain[] = "Not saved: ";
+	static char const kNoted[] = "Not saved (";
+	std::string reason = saved;
+	std::string note;
+
+	if (reason.compare(0, sizeof(kPlain) - 1, kPlain) == 0)
+	{
+		reason.erase(0, sizeof(kPlain) - 1);
+	}
+	else if (reason.compare(0, sizeof(kNoted) - 1, kNoted) == 0)
+	{
+		size_t const noteEnd = reason.find("): ", sizeof(kNoted) - 1);
+
+		if (noteEnd != std::string::npos)
+		{
+			note = reason.substr(sizeof(kNoted) - 1, noteEnd - (sizeof(kNoted) - 1));
+			reason.erase(0, noteEnd + 3);
+		}
+	}
+
+	return "The editor stays open because the level was not saved: " + reason + (note.empty() ? std::string() : " (" + note + ")") +
+		". To leave without saving: close the window, then No";
+}
+
 // (LIGHT SOURCING: in light_screen.cpp)
 // ---- THE SCREENSHOT KEYS (GitHub #78; the owner's addition, shot_context.h): Print Screen, and Shift+F12 where Windows keeps Print Screen for its own capture. The next frame drawn
 // is saved as it is shown (the bar, an open menu, pop-up or dialog with it) as <Documents>\AVP_OpenInteng\shots\<map>-<YYYYMMDD>-<HHMMSS>.png (a hidden test run: the folder for copies
@@ -9734,13 +9764,15 @@ void RunAction(int32_t id)
 			{
 				std::string const saved = SaveAtIntengsPoint();
 
-				// A save that did not work keeps the editor open and says why, as the window's close does (Yes on "Save changes?"): leaving would lose the changes with no word
+				// A save that did not work keeps the editor open and says why, and the way out, as the window's close does (Yes on "Save changes?"): leaving would lose the
+				// changes with no word. In a message box: the hub draws no status line (status_words.h); the state line keeps the words too
 				if (LevelChangedSinceSave())
 				{
 					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
-					notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
+					notSavedWords = StaysOpenNotSavedWords(saved);
 					statusWords = notSavedWords.c_str();
+					DialogMessage(notSavedWords);
 					return;
 				}
 			}
@@ -12760,8 +12792,10 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							{
 								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
-								notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
+								// the words Quit says for the same failed save, in a message box as there: the screen the close came from may draw no status line
+								notSavedWords = StaysOpenNotSavedWords(saved);
 								statusWords = notSavedWords.c_str();
+								DialogMessage(notSavedWords);
 								shapeCloseAnswered = false;
 								return;
 							}
