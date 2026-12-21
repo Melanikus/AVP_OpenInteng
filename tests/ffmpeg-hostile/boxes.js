@@ -29,7 +29,7 @@ function All(boxes, type, acc = []) { for (const b of boxes) { if (b.type === ty
 const fs = require('fs');
 const path = require('path');
 
-// THE ONE FILE READ OF THIS TOOL (the box-tree dump below): the argument is hostile text, so it is checked before anything is opened. It must be "out/<name>" or "source/<name>", the two folders beside this file,
+// THE ONE FILE READ OF THIS TOOL (the box-tree dump below): the name it is given is taken as hostile text, so it is checked before anything is opened (the command line gives it only names from the folder's own listing, and this checks them again). It must be "out/<name>" or "source/<name>", the two folders beside this file,
 // and the name must be plain (a letter or digit first, then A-Z a-z 0-9 . _ - only, and not a name Windows reads as a device): no "..", no absolute path, no third folder, no space or other letter. The file must be
 // a plain file of at most 64 MB in a folder that is not a link, it is not a link itself, and it is opened with O_NOFOLLOW where the system has it, so a link made after the check is not opened either.
 // Gives { bytes } or { refuse: words }.
@@ -91,13 +91,35 @@ function ReadInside(root, argument) {
 
 module.exports = { Parse, Find, All, ReadInside };
 if (require.main === module) {
-	const read = ReadInside(__dirname, process.argv.length === 3 ? process.argv[2] : undefined);
-	if (read.refuse) {
-		process.stderr.write('usage: node boxes.js out/<name> | source/<name>\nrefused: ' + read.refuse + '\n');
-		process.exitCode = 2;
+	// THE COMMAND LINE: node boxes.js out|source [<file name>]. The folder is one of the two NAMES this file holds itself (the argument is only compared with them, and never made part of a path); the files are the
+	// ones the folder's own listing gives, with plain names; a second word picks the one of them that is that name. Each is read by ReadInside, which checks it again.
+	const which = process.argv[2];
+	const folder = which === 'out' ? 'out' : which === 'source' ? 'source' : '';
+	const wanted = process.argv[3];
+	const refuse = (words) => { process.stderr.write('usage: node boxes.js out|source [file name]\nrefused: ' + words + '\n'); process.exitCode = 2; };
+	if (process.argv.length < 3 || process.argv.length > 4 || folder === '') {
+		refuse('the first word is out or source: the two folders beside this script');
 	} else {
-		const tree = Parse(read.bytes, 0, read.bytes.length, 0, []);
-		const show = (bs) => { for (const b of bs) { console.log('  '.repeat(b.depth) + b.type + ' at ' + b.at + ' size ' + b.size); show(b.kids); } };
-		show(tree);
+		let listed = [];
+		try {
+			listed = fs.readdirSync(path.join(__dirname, folder)).filter((n) => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(n)).sort();
+		} catch (e) {
+			listed = [];
+		}
+		const names = wanted === undefined ? listed : listed.filter((n) => n === wanted);
+		if (names.length === 0) {
+			refuse('there is no such file in ' + folder + ' (the generator makes out/: node make-hostile-mp4.js)');
+		}
+		for (const name of names) {
+			const read = ReadInside(__dirname, folder + '/' + name);
+			if (read.refuse) {
+				refuse(folder + '/' + name + ': ' + read.refuse);
+				continue;
+			}
+			console.log('== ' + folder + '/' + name);
+			const tree = Parse(read.bytes, 0, read.bytes.length, 0, []);
+			const show = (bs) => { for (const b of bs) { console.log('  '.repeat(b.depth) + b.type + ' at ' + b.at + ' size ' + b.size); show(b.kids); } };
+			show(tree);
+		}
 	}
 }
