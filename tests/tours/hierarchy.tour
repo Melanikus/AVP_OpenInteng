@@ -1,0 +1,368 @@
+# Hierarchy: its tour, first trial (2026-12-20), for the wiki's "Hierarchy (animation)" section. This is the Hierarchy screen of its own (Mode > Hierarchy), not Light Sourcing's Hierarchy variant.
+# HOW THE SCREEN IS DRIVEN (read from the code and from probe runs on the HUD file MelPyth_MarHUD.RIF, which holds eight weapons' hierarchies): the bar has seven menus (Mode, View mode, Hierarchy, Sound, Platform,
+# Shape Sets, Help). The second bar of inteng's screen is the right-click pop-up: Select Hierarchy, Select Sequence, Add delta, Remove delta, Flag delta (a cascade), Add keyframe flag and Remove keyframe
+# flag (a cascade of 0 to 9 each). Select Hierarchy opens a list window ("Select Hierarchy"); Enter takes its first row, and the Select Sequence window opens by itself; Enter takes its first row. A click in
+# the view selects the section under it; a miss says so. A row that opens a window is shown by its own step (the window's name is its expect), and Escape gives the window up.
+screen   Hierarchy
+level    MelPyth_MarHUD.RIF
+subject  light_1
+wiki     Hierarchy
+
+part     The basic path: choose a model, pick a section, the help
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     A click on the model selects a section
+do       click:300:500,wait:10
+expect   status has Hierarchy: section SPASHandle selected
+step     A click in the empty view says there is no section
+do       click:1000:300,wait:10
+expect   status has Hierarchy: no section under the click
+step     Help (the bar): a page of keys
+do       menu:Help>Help,wait:10
+picture
+expect   picture changes
+step     The keys page is closed by a click
+do       click:640:360,wait:10
+
+part     The pop-up: Select Sequence, deltas, flags
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     Select Sequence again (the pop-up)
+do       rclick:640:360,wait:5,popuplit:Select_Sequence,popup:Select_Sequence,wait:15
+picture
+expect   window Select Sequence
+step     Escape
+do       escape,wait:10
+step     Add delta
+do       rclick:640:360,wait:5,popuplit:Add_delta,popup:Add_delta,wait:15
+picture
+expect   window None of the sequences have been flagged as delta sequences
+step     Escape
+do       escape,wait:10
+step     Remove delta
+do       rclick:640:360,wait:5,popuplit:Remove_delta,popup:Remove_delta,wait:10
+expect   status has Remove delta: the deltas playing over the main sequence are taken away
+step     Flag delta > Not a delta sequence
+do       rclick:640:360,wait:5,popuplit:Flag_delta,popup:Flag_delta>Not_a_delta_sequence,wait:10
+expect   status has Not a delta sequence (45 sections)
+step     Flag delta > Deltas relative to first frame
+do       rclick:640:360,wait:5,popuplit:Flag_delta,popup:Flag_delta>Deltas_relative_to_first_frame,wait:10
+expect   status has Deltas relative to first frame (45 sections)
+step     Flag delta > Deltas relative to middle frame
+do       rclick:640:360,wait:5,popuplit:Flag_delta,popup:Flag_delta>Deltas_relative_to_middle_frame,wait:10
+expect   status has Deltas relative to middle frame (45 sections)
+step     Flag delta > Deltas relative to current frame
+do       rclick:640:360,wait:5,popuplit:Flag_delta,popup:Flag_delta>Deltas_relative_to_current_frame,wait:10
+expect   status has Deltas relative to current frame (45 sections)
+
+part     The pop-up: Add keyframe flag 0 to 9
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     Add keyframe flag > 0
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>0,wait:10
+expect   status has Add keyframe flag 0 Blocking (frame 1)
+step     Add keyframe flag > 1
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>1,wait:10
+expect   status has Add keyframe flag 1 Cause Damage (frame 1)
+step     Add keyframe flag > 2
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>2,wait:10
+expect   status has Add keyframe flag 2 Can Be Blocked (frame 1)
+step     Add keyframe flag > 3
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>3,wait:10
+expect   status has Add keyframe flag 3 Invincible (frame 1)
+step     Add keyframe flag > 4
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>4,wait:10
+expect   status has Add keyframe flag 4 Left Step (frame 1)
+step     Add keyframe flag > 5
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>5,wait:10
+expect   status has Add keyframe flag 5 Right Step (frame 1)
+step     Add keyframe flag > 6
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>6,wait:10
+expect   status has Add keyframe flag 6 Hit Floor Thud (frame 1)
+step     Add keyframe flag > 7
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>7,wait:10
+expect   status has Add keyframe flag 7 Hit Floor Sound (frame 1)
+step     Add keyframe flag > 8
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>8,wait:10
+expect   status has Add keyframe flag 8 Metal Chink (frame 1)
+step     Add keyframe flag > 9
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>9,wait:10
+expect   status has Add keyframe flag 9 Jump Now (frame 1)
+
+part     The pop-up: Remove keyframe flag 0 to 9
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     Remove keyframe flag > 0
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>0,wait:10
+expect   status has Remove keyframe flag 0 Blocking (frame 1)
+step     Remove keyframe flag > 1
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>1,wait:10
+expect   status has Remove keyframe flag 1 Cause Damage (frame 1)
+step     Remove keyframe flag > 2
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>2,wait:10
+expect   status has Remove keyframe flag 2 Can Be Blocked (frame 1)
+step     Remove keyframe flag > 3
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>3,wait:10
+expect   status has Remove keyframe flag 3 Invincible (frame 1)
+step     Remove keyframe flag > 4
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>4,wait:10
+expect   status has Remove keyframe flag 4 Left Step (frame 1)
+step     Remove keyframe flag > 5
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>5,wait:10
+expect   status has Remove keyframe flag 5 Right Step (frame 1)
+step     Remove keyframe flag > 6
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>6,wait:10
+expect   status has Remove keyframe flag 6 Hit Floor Thud (frame 1)
+step     Remove keyframe flag > 7
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>7,wait:10
+expect   status has Remove keyframe flag 7 Hit Floor Sound (frame 1)
+step     Remove keyframe flag > 8
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>8,wait:10
+expect   status has Remove keyframe flag 8 Metal Chink (frame 1)
+step     Remove keyframe flag > 9
+do       rclick:640:360,wait:5,popuplit:Remove_keyframe_flag,popup:Remove_keyframe_flag>9,wait:10
+expect   status has Remove keyframe flag 9 Jump Now (frame 1)
+
+part     The bar: Mode, View mode, Hierarchy
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     View mode, Adaptive Degradation
+do       menu:View_mode>Adaptive_Degradation,wait:10
+expect   status has Adaptive Degradation: on
+step     View mode, Dummy Objects
+do       menu:View_mode>Dummy_Objects,wait:10
+expect   status has Dummy Objects: on
+step     View mode, Marine
+do       menu:View_mode>Marine,wait:10
+expect   status has Marine: the view's projection scale is 320
+step     View mode, Alien
+do       menu:View_mode>Alien,wait:10
+expect   status has Alien: the view's projection scale is 160
+step     View mode, Dummy Object Size
+do       menu:View_mode>Dummy_Object_Size,wait:15
+expect   window Dummy object size in mm
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Hierarchy, Calculate Bounding Box
+do       menu:Hierarchy>Calculate_Bounding_Box,wait:15
+expect   status has Calculated bounding box (
+step     Hierarchy, Save changes to sequence times
+do       menu:Hierarchy>Save_changes_to_sequence_times,wait:10
+expect   status has Save changes to sequence times: on
+step     Hierarchy, Copy Hierarchy
+do       menu:Hierarchy>Copy_Hierarchy,wait:15
+expect   window Type name of new hierarchy
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Hierarchy, Change object for section
+do       menu:Hierarchy>Change_object_for_section,wait:15
+expect   status has Please select an object first
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Hierarchy, Attach shape to bones
+do       menu:Hierarchy>Attach_shape_to_bones,wait:15
+expect   window Select object to attach to bones
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+
+part     The bar: Sound, Platform, Shape Sets
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     New sound
+do       menu:Sound>New_sound,wait:15
+expect   window Select sound index
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Edit sound
+do       menu:Sound>Edit_sound,wait:15
+expect   window Select sound to edit      (Right click to listen to sound)
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Delete sound
+do       menu:Sound>Delete_sound,wait:15
+expect   window Delete which sound?      (Right click to listen to sound)
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Apply frame sound
+do       menu:Sound>Apply_frame_sound,wait:15
+expect   window Apply which sound?      (Right click to listen to sound)
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Clear frame sound
+do       menu:Sound>Clear_frame_sound,wait:15
+expect   status has Frame sound cleared (frame 1)
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Copy between hierarchies
+do       menu:Sound>Copy_between_hierarchies,wait:15
+expect   window Copy sounds FROM which hierarchy? (type its place, or part of its name)
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Platform, Toggle on/off
+do       menu:Platform>Toggle_on/off,wait:15
+expect   status has Platform: on
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Platform, Set speed
+do       menu:Platform>Set_speed,wait:15
+expect   window Platform speed in mm/s
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Platform, Set angle
+do       menu:Platform>Set_angle,wait:15
+expect   window Platform angle (0-360)
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Select Single Set
+do       menu:Shape_Sets>Select_Single_Set,wait:15
+expect   window none
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Set Properties
+do       menu:Shape_Sets>Set_Properties,wait:15
+expect   window Please select a single shape set
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Select Collection
+do       menu:Shape_Sets>Select_Collection,wait:15
+expect   window Select Shape Collection
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Collection Voice Index
+do       menu:Shape_Sets>Collection_Voice_Index,wait:15
+expect   status has Please select a shape set collection first
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Create Collection
+do       menu:Shape_Sets>Create_Collection,wait:15
+expect   window Name of new shape collection
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Delete Collection
+do       menu:Shape_Sets>Delete_Collection,wait:15
+expect   status has Please select a shape set collection first
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Add to Collection
+do       menu:Shape_Sets>Add_to_Collection,wait:15
+expect   window You must select a shape collection first
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Remove from Collection
+do       menu:Shape_Sets>Remove_from_Collection,wait:15
+expect   window You must select a shape collection first
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+step     Shape Sets, Rename Collection
+do       menu:Shape_Sets>Rename_Collection,wait:15
+expect   status has Please select a shape set collection first
+picture
+step     Escape gives it up (if a window is open)
+do       escape,wait:10
+
+part     Mode, Exit saves a changed model (on the tour's own copy), and says so
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy, then the first hierarchy and its first sequence
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+step     Add keyframe flag 3: a change that stays in the model
+do       rclick:640:360,wait:5,popuplit:Add_keyframe_flag,popup:Add_keyframe_flag>3,wait:10
+expect   status has Add keyframe flag 3 Invincible (frame 1)
+step     Mode, Exit: the changed model is saved without asking
+do       menu:Mode>Exit,wait:30
+expect   status has Saved a copy: MelPyth_MarHUD-edited.rif
+
+part     Mode, Exit
+# from: the HUD file's light 1
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Mode, Exit: back to Construction (a model is saved without asking, as inteng)
+do       menu:Mode>Exit,wait:15
+expect   status has Camera position saved
+
+part     Select Sequence given up with Escape: the parts stand piled
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy and its first hierarchy, then Escape on the sequence window: the parts are piled where the model's origin is
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,escape,wait:15
+picture
+
+part     Playing: the keys the wiki names
+# from: the HUD file's light 1 is a weapon in a small room: 315 round at 1783 mm is the first stop that reads clear
+step     The HUD file, seen from orbit
+do       orbit:light_1:45:360:1783:315
+step     Select Hierarchy and its first sequence (it stands at its start)
+do       rclick:640:360,wait:5,popuplit:Select_Hierarchy,popup:Select_Hierarchy,wait:15,enter,wait:10,enter,wait:15
+expect   status has Sequence 1 selected (no platform speed in it yet)
+picture
+step     P plays the sequence: the view moves
+do       p,wait:30
+expect   picture changes
+picture
+step     O stops it
+do       o,wait:10
+step     Held: the view stays as it stopped
+do       wait:20
+expect   picture stays
+step     N: the previous key frame
+do       n,wait:10
+expect   picture changes
+step     M: the next key frame
+do       m,wait:10
+step     R: every sequence back to its start
+do       r,wait:10
+expect   picture changes
+step     F: the next sequence (the pose at its start is the same: only the sequence's name in the text lines changes)
+do       f,wait:10
+picture
+step     D: the previous sequence (the same: the name in the text lines)
+do       d,wait:10
+picture
