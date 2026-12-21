@@ -1,0 +1,35 @@
+# ACCEPTANCE (red first; 2026-12-21, a review of PR 194): THE HUB'S FILE > QUIT WITH A SAVE THAT CAN'T BE WRITTEN keeps the editor open and SAYS WHY IN A MESSAGE BOX.
+# Quit writes the level when the hub changed (FUN_004476d0, editor_main's Quit branch); when that save fails, leaving would lose the changes, so the editor stays open.
+# The hub draws no status line (status_words.h), so the words go in a message box (the state line keeps them too). The save's own words are said WHOLE, as the
+# save returned them, "Not saved: " too (not_saved_words.h), and the words say the way out: close the window, then No. That way out is taken at the end:
+# the window's close asks "Save changes?", whose No closes the editor without saving.
+# The run's Documents folder is a FILE (the editor itself: -documents {exedir}AVP_OpenInteng.exe, as acceptance-save-refused.txt), so the folder for copies can't be made.
+# The change: Invasion's row 0 recentred (Shape > Recentre Shape > Move centre to top, as acceptance-hub-recentre-words.txt).
+# RED on c9c852b09: no message box after Quit (steps 13-19), and the words nested on the state line only: "The editor stays open: the level was not saved (Not saved: the
+# folder for copies can't be used: ...)".
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF -documents {exedir}AVP_OpenInteng.exe
+pictures off
+state
+expect-screen Construction
+select-row 0
+expect-selected 1
+item 0x14a
+expect-dialog Recentre selected shapes?
+click-button Yes
+expect-no-dialog
+expect-status Move centre to top: 1 shape moved
+# ---- Quit: the save fails, the editor stays open and says why in a message box, once, with the way out
+item 0xa
+wait 800
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog The editor stays open because the level was not saved: Not saved: the folder for copies can't be used
+expect-dialog To leave without saving: close the window, then No
+expect-field-not-has dialog :\
+expect-status The editor stays open because the level was not saved
+click-button Ok
+expect-no-dialog
+expect-screen Construction
+# ---- the way out the words give: the window's close asks "Save changes?" (the scenario's end answers it No, and the editor closes without saving)
+close-editor
+expect-dialog Save changes?

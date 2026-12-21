@@ -3,6 +3,7 @@
 #include "dialogs.h"
 
 #include "list_order.h"   // ListOrder: the rows' order, a stable sort (hostile counts)
+#include "logstring.h"   // LogString: the whole words of a message the screen couldn't hold
 #include "panel_pass.h"
 
 namespace host
@@ -31,6 +32,21 @@ namespace host
 			}
 
 			return w;
+		}
+
+		// The height of a line as the dialogs draw their words (Dialogs_Draw): inteng's font's, or the game's small font's
+		int32_t LineHeight()
+		{
+			return PanelPass_HasMenuFont() ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
+		}
+
+		// A message or question whose words the screen couldn't hold shows what fits and says the rest is in the log (dialog_box.h OpenMessage): the whole words go there
+		void LogWordsCut(std::string const &text)
+		{
+			if (box.WordsCut())
+			{
+				LogString("dialog: the words were longer than the screen holds; the whole words: " + text);
+			}
 		}
 
 		// the toolkit's four colours (FUN_0057d170: the dialog's +0x30, +0x33, +0x36, +0x39; DL-1)
@@ -232,14 +248,16 @@ namespace host
 
 	void Dialogs_Message(std::string const &text, std::function<void()> const &then)
 	{
-		box.OpenMessage(text, screen, TextWidth);
+		box.OpenMessage(text, screen, TextWidth, LineHeight());
+		LogWordsCut(text);
 		formDone = nullptr;
 		boxDone = [then](int32_t, std::vector<std::string> const &) { if (then) { then(); } };
 	}
 
 	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords)
 	{
-		box.OpenConfirm(text, screen, TextWidth, noWords);
+		box.OpenConfirm(text, screen, TextWidth, noWords, LineHeight());
+		LogWordsCut(text);
 		formDone = nullptr;
 		boxDone = [then](int32_t answer, std::vector<std::string> const &) { then(answer == kDialogOk); };
 	}

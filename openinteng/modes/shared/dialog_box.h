@@ -165,9 +165,14 @@ namespace host
 	{
 	public:
 		// The text, the screen's place and size (the window goes in its middle), the width of a text (the editor's own letters). Text takes up to three fields (labels and first contents).
-		void OpenMessage(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
+		// lineHeight (message and question): the height of a line as the dialogs draw it (15, kPanelPassLineHeight, when inteng's font isn't loaded). WORDS LONGER THAN THE AREA
+		// (2026-12-21, OURS: inteng's box is 400 x 200 whatever its words): the area grows to hold every line, the buttons and the window's foot move down as much, the window
+		// stays in the middle of the screen; words that fit keep inteng's box exactly. Never past the screen: the lines that don't fit are left out, the last line shown
+		// says the rest is in the log, and WordsCut() is true (the caller writes the whole words there)
+		void OpenMessage(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, int32_t lineHeight = 15);
 		// noWords: the second button's words, inteng's "No", or "Cancel" where a question is asked that way (it answers the same: kDialogNo)
-		void OpenConfirm(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, std::string const &noWords = "No");
+		void OpenConfirm(std::string const &text, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, std::string const &noWords = "No",
+			int32_t lineHeight = 15);
 		void OpenText(std::string const &text, std::vector<DialogField> const &fields, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
 		void OpenForm(DialogFormSpec const &spec, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth);
 		void Close();
@@ -177,6 +182,7 @@ namespace host
 		DialogRect Window() const { return window; }
 		DialogRect TextArea() const { return textArea; }
 		std::vector<std::string> const &Lines() const { return lines; }   // the text, broken to fit the text area
+		bool WordsCut() const { return wordsCut; }                        // a message or question whose words the screen couldn't hold: lines were left out (OpenMessage)
 		std::string const &Text() const { return text; }
 		std::vector<DialogButton> const &Buttons() const { return buttons; }
 		std::vector<DialogField> const &Fields() const { return fields; }
@@ -236,8 +242,10 @@ namespace host
 
 		int32_t wheelLeft = 0;   // the part of the wheel's turn that hasn't scrolled a row yet (a touchpad turns it a little at a time)
 		void Layout(DialogRect screen, int32_t width, int32_t height, std::function<int32_t(std::string const &)> const &textWidth);
+		int32_t GrowToItsLines(DialogRect screen, int32_t lineHeight);   // a message's or question's area grown to its lines (OpenMessage): the pixels it grew by
 
 		bool open = false;
+		bool wordsCut = false;
 		DialogKind kind = DialogKind::Message;
 		std::string text;
 		std::vector<std::string> lines;

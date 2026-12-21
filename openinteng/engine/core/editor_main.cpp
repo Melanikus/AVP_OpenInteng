@@ -218,6 +218,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "shape_mode_window.h"   // Shape Mode's slicer window
 #include "process_counters.h"   // the state line's "process": private bytes, handles, GDI and USER objects, video memory
 #include "save_changes_form.h"   // "Save changes?" when Sky Map is left, or the editor closed, with changes not saved (2026-12-08)
+#include "not_saved_words.h"   // the words when a save asked for on leaving did not work and the editor stays open (Quit, the close's Yes)
 #include "video_mode_screen.h"   // the owner's Video mode, its screen: its panels, its picture, its presses, its drops
 #include "editor_actions.h"
 #include "hidden_objects.h"
@@ -2348,6 +2349,26 @@ static void ScreenLookPass()
 	ViewToggles_SetModuleWire(screenWire);
 	ViewToggles_SetScreenNoTextures(wireScreen);
 	ViewToggles_SetStrategyData(group == "Strategy Data" || group == "Sky Map");   // where AvPx lighting works (view_toggles.h, AVPX LIGHTING): Sky Map shows the level's sky by it
+}
+
+// A draw mode CHOSEN (the 7, 8 and 9 keys, the View menu's items, the tool buttons) on a screen that starts as the white wire sets that screen's look at once: Polyline is the wire, Polygon and Filled
+// polyline leave it. inteng's View Mode items do the same on every use, whatever the mode was before (FUN_0046db20 / FUN_0046daa0 / FUN_0046dae0 on every shape). ScreenLookPass above only sees a
+// CHANGE of the draw mode, and the hub starts as the wire with the mode already Polygon, so 7 there said "the polygons solid" and drew the wire (a run of the wiki's opening, 2026-12-20).
+static void ScreenLookDrawModeChosen(int32_t id)
+{
+	if (!ScreenStartsAsWire(ScreenLookGroup(barScreen)))
+	{
+		return;
+	}
+
+	host::DrawMode const wanted = id == kActionViewPolyline ? host::DrawMode::Polyline : id == kActionViewFilledPolyline ? host::DrawMode::FilledPolyline : host::DrawMode::Polygon;
+
+	if (ViewToggles_Now().drawMode != wanted)
+	{
+		return;   // refused (the game cannot show white lines yet): the look stays as it was
+	}
+
+	screenWire = wanted == host::DrawMode::Polyline;
 }
 
 static void ModuleLinkingViewPass(bool onModuleLinking, bool onAdjacent)
@@ -8996,6 +9017,11 @@ void RunAction(int32_t id)
 		return;
 	}
 
+	if (id == kActionViewPolygon || id == kActionViewPolyline || id == kActionViewFilledPolyline)
+	{
+		ScreenLookDrawModeChosen(id);
+	}
+
 	// An Options text size (the owner's addition, text_scale.h): set at once and kept; the next frame lays the panels out again; its tick is drawn from the scale every frame
 	if (host.textScaleStep != 0) { statusWords = host::TextScale_Choose(host.textScaleStep, layoutSettingsFile); }
 
@@ -9707,7 +9733,26 @@ void RunAction(int32_t id)
 		{
 			if (barScreen == host::kIntengHub && LevelChangedSinceSave())
 			{
-				SaveAtIntengsPoint();
+				std::string const saved = SaveAtIntengsPoint();
+
+				// A save that did not work keeps the editor open and says why, and the way out, as the window's close does (Yes on "Save changes?"): leaving would lose the
+				// changes with no word. In a message box: the hub draws no status line (status_words.h); the state line keeps the words too
+				if (LevelChangedSinceSave())
+				{
+					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
+
+					bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
+					notSavedWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+
+					if (wordsCut)
+					{
+						LogString("not saved: the save's whole words, said cut on the screen: " + saved);
+					}
+
+					statusWords = notSavedWords.c_str();
+					DialogMessage(notSavedWords);
+					return;
+				}
 			}
 
 			running = false;
@@ -12725,8 +12770,17 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							{
 								static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
 
-								notSavedWords = "The editor stays open: the level was not saved (" + saved + ")";
+								// the words Quit says for the same failed save, in a message box as there: the screen the close came from may draw no status line
+								bool wordsCut = false;   // words longer than not_saved_words.h's cap are said cut: their whole words go to the log
+								notSavedWords = host::StaysOpenNotSavedWords(saved, &wordsCut);   // not_saved_words.h
+
+								if (wordsCut)
+								{
+									LogString("not saved: the save's whole words, said cut on the screen: " + saved);
+								}
+
 								statusWords = notSavedWords.c_str();
+								DialogMessage(notSavedWords);
 								shapeCloseAnswered = false;
 								return;
 							}
@@ -13710,21 +13764,61 @@ bool SelectedObjectId(uint8_t *id)
 	return true;
 }
 
-// The object Light Sourcing's Edge > Soft works on: the selected object, or the module picked in Select Object mode (a module is an object of the file too, found by its name and place)
-bool SelectedObjectOrModuleId(uint8_t *id)
+// The object a row works on: the selected object, or the module picked by a click (a module is an object of the file too, found by its name and place). A picked module's NAME is given back
+// (moduleName, empty for an object), so the row's words can say which one it changed; and when a module IS picked but no object of the file is found for it (two modules of one name and place,
+// or a name that can't be matched) *moduleNotFound is set, so the row says that and not "select an object first" about a module that is selected. A picked light, or nothing, is neither.
+bool SelectedObjectOrModule(uint8_t *id, std::string *moduleName, bool *moduleNotFound)
 {
+	if (moduleName)
+	{
+		moduleName->clear();
+	}
+
+	if (moduleNotFound)
+	{
+		*moduleNotFound = false;
+	}
+
 	if (SelectedObjectId(id))
 	{
 		return true;
 	}
 
 	host::Selected const selected = host::Selection_Get();
+
+	if (selected.kind != host::SelectedKind::Module)
+	{
+		return false;
+	}
+
 	std::string name;
 	int32_t world[3];
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
-
-	return selected.kind == host::SelectedKind::Module && open && open->Level() && LevelView_ModuleSite(selected.moduleIndex, &name, world) &&
+	bool const found = open && open->Level() && LevelView_ModuleSite(selected.moduleIndex, &name, world) &&
 		host::ModuleObjectBySite(open->Level(), name.c_str(), world, local_scale > 0.0 ? local_scale : 1.0, id);
+
+	if (!found)
+	{
+		if (moduleNotFound)
+		{
+			*moduleNotFound = true;
+		}
+
+		return false;
+	}
+
+	if (moduleName)
+	{
+		*moduleName = name;
+	}
+
+	return true;
+}
+
+// The object Light Sourcing's Edge > Soft works on: the selected object, or the module picked in Select Object mode
+bool SelectedObjectOrModuleId(uint8_t *id)
+{
+	return SelectedObjectOrModule(id, nullptr, nullptr);
 }
 
 std::string HexOf(const uint8_t *id)
