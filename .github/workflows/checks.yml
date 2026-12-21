@@ -314,6 +314,11 @@ jobs:
         run: bash tools/ffmpeg-hostile-run-test.sh
       - name: The FFmpeg whitelist check fails on a codec the probe did not refuse, a control that is refused and a container that is opened
         run: bash tools/ffmpeg-whitelist-check-test.sh
+      # A push to main skips what its pull request already ran on the same code (build.yml's first job, tools/ci-proven.sh); the pin check and the release's own check read the pull request's answers then, with the same proof
+      - name: The proof that a pull request already ran this code
+        run: bash tools/ci-proven-test.sh
+      - name: The pin check reads a skipped check only with that proof
+        run: bash tools/check-pin-test.sh
       # The check above measures FFmpeg with the codec whitelist given to each stream's probe; this holds the library to do the same, so the two cannot drift apart
       - name: The library gives each stream's probe the codec whitelist
         run: grep -qF 'av_dict_set(&perStream[i], "codec_whitelist", kCodecWhitelist, 0) >= 0' openinteng/platform/linux/stand-ins/video_decode_ffmpeg.cpp
