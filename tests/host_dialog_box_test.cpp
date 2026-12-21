@@ -441,6 +441,87 @@ int main()
 			box.Fields()[1].edit.height), "field: \"height\" is the text window's second field");
 	}
 
+	// WORDS LONGER THAN THE WORDS AREA (2026-12-21: Quit's "the level was not saved" box, whose reason holds a file's name): every line drawn, one line height apart from
+	// the area's top, ends above the buttons and inside the window, and no line is wider than the area. The line is 15 pixels (kPanelPassLineHeight, the dialogs' line
+	// when inteng's font isn't loaded), the letters 8 wide (this test's width)
+	{
+		int32_t const lineHeight = 15;
+		std::string const name(120, 'n');   // a long file name: one word, wider than the whole area
+		std::string const reason = "the level file was changed on disk by another program since it was opened, so it is not written over: " + name + ".rif (the file is as it was)";
+		std::string const quitWords = "The editor stays open because the level was not saved: " + reason + ". To leave without saving: close the window, then No";
+
+		// every line's foot against the buttons' top and the window's foot, and every line's width against the area's
+		auto const fits = [&](host::InDialog const &box, std::string *how)
+		{
+			int64_t const foot = (int64_t)box.TextArea().y + (int64_t)box.Lines().size() * lineHeight;
+			int64_t buttonsTop = (int64_t)box.Window().y + box.Window().height;
+			int32_t widest = 0;
+
+			for (host::DialogButton const &b : box.Buttons())
+			{
+				buttonsTop = b.box.y < buttonsTop ? b.box.y : buttonsTop;
+			}
+
+			for (std::string const &line : box.Lines())
+			{
+				widest = width(line) > widest ? width(line) : widest;
+			}
+
+			*how = std::to_string(box.Lines().size()) + " lines, their foot at " + std::to_string(foot) + ", the buttons' top at " + std::to_string(buttonsTop) + ", the window " +
+				Words(box.Window()) + ", the widest line " + std::to_string(widest) + " of " + std::to_string(box.TextArea().width);
+			return foot <= buttonsTop && widest <= box.TextArea().width && box.Window().y >= screen.y && (int64_t)box.Window().y + box.Window().height <= (int64_t)screen.y + screen.height;
+		};
+		std::string how;
+
+		host::InDialog message;
+		message.OpenMessage(quitWords, screen, width);
+		bool const messageFits = fits(message, &how);
+		Check(messageFits, "a message longer than its area: every line above Ok and inside the window, none wider than the area (" + how + ")");
+
+		host::InDialog question;
+		question.OpenConfirm(quitWords + " " + quitWords, screen, width);
+		bool const questionFits = fits(question, &how);
+		Check(questionFits, "a question twice as long: every line above Yes and No and inside the window (" + how + ")");
+
+		// the words inteng's own boxes hold keep inteng's box: 400 x 200, the area 100 high, Ok at 200, 0x96
+		host::InDialog shortOne;
+		shortOne.OpenMessage("Please select an object first", screen, width);
+		Check(shortOne.Window().width == 400 && shortOne.Window().height == 200 && shortOne.TextArea().height == 100 && shortOne.Buttons().size() == 1 &&
+			Is(shortOne.Buttons()[0].box, shortOne.Window().x + 200, shortOne.Window().y + 0x96, 0x32, 0x10) && !shortOne.WordsCut(),
+			"words that fit keep inteng's box (400 x 200, the area 100 high, Ok at 200, 0x96), it is " + Words(shortOne.Window()));
+
+		// words no screen can hold (HOSTILE: a name from a level's path can be of any length): the box stops at the screen, the lines that don't fit are left out, the last
+		// line shown says so, and WordsCut() tells the caller to write the whole words in the log
+		host::InDialog huge;
+		huge.OpenMessage("Not saved: " + std::string(100000, 'r') + " and more words after it", screen, width);
+		bool const hugeFits = fits(huge, &how);
+		Check(hugeFits && huge.WordsCut() && !huge.Lines().empty() && huge.Lines().back() == "(the rest of the words is in the editor's log)",
+			"words longer than the screen holds: the box stops at the screen, the last line says the rest is in the log (" + how + ")");
+
+		// THE LONGEST WORDS A REAL SAVE GIVES QUIT: a replace that failed partway names four files (level_save.cpp, AfterAFailedReplace), and the box cuts each path to its
+		// name. A level file's path is at most 243 letters (the save refuses a longer one), so in a folder like "C:\a\" its name is up to 238 letters with ".rif"
+		std::string const most = std::string(234, 'n') + ".rif";
+		std::string const replaceWords = "The editor stays open because the level was not saved: NOTHING was deleted (Windows error 1177): the level file is not there: " + most +
+			"; this save is in " + most + ".saving; the level as it was before this save is in " + most + ".bak.saving; keep the one you want as " + most +
+			" (the level file could not be replaced, and nothing was deleted). To leave without saving: close the window, then No";
+		host::InDialog longest;
+		longest.OpenMessage(replaceWords, screen, width);
+		bool const longestFits = fits(longest, &how);
+		Check(longestFits && !longest.WordsCut(), "the longest words a real save gives, on a 1008 x 729 screen: every word shown, above Ok, inside the screen (" + how + ")");
+
+		// the same words on a 640 x 480 screen: the box stops at the screen and says the rest is in the log
+		host::DialogRect const small = {0, 0, 640, 480};
+		longest.OpenMessage(replaceWords, small, width);
+		bool const smallFits = fits(longest, &how) && (int64_t)longest.Window().y + longest.Window().height <= small.height;
+		Check(smallFits && longest.WordsCut() && longest.Lines().back() == "(the rest of the words is in the editor's log)",
+			"the same words on a 640 x 480 screen: the box stops at the screen, the last line says the rest is in the log (" + how + ")");
+
+		// a message that grew, then a short one in the same box: inteng's box again, nothing cut
+		huge.OpenMessage("Done", screen, width);
+		Check(huge.Window().height == 200 && huge.Buttons().size() == 1 && huge.Buttons()[0].box.y == huge.Window().y + 0x96 && !huge.WordsCut(),
+			"the same box opened again with short words is inteng's 400 x 200 again, nothing cut, it is " + Words(huge.Window()));
+	}
+
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "ALL CHECKS PASSED");
 	return checksFailed ? 1 : 0;
 }

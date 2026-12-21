@@ -46,7 +46,12 @@ namespace host
 			return r;
 		}
 
-		// The text broken at spaces (and at the new lines in it) so that no line is wider than `width`; a word wider than the area goes on a line of its own
+		// The last line a message or question shows when the screen can't hold all its words (InDialog::GrowToItsLines)
+		char const kWordsInTheLog[] = "(the rest of the words is in the editor's log)";
+
+		// The text broken at spaces (and at the new lines in it) so that no line is wider than `width`. A word wider than the whole area (a long file's name) goes on lines of
+		// its own, broken inside itself at the last letter that fits (OURS, 2026-12-21: it was drawn whole, past the window's side); a letter wider than the area alone
+		// still takes a line, so the breaking always moves on
 		std::vector<std::string> Broken(std::string const &text, int32_t width, std::function<int32_t(std::string const &)> const &textWidth)
 		{
 			std::vector<std::string> lines;
@@ -73,6 +78,31 @@ namespace host
 				}
 
 				word.clear();
+
+				// only a word alone on its line can be wider than the area here (joined words that don't fit were put on separate lines above)
+				if (textWidth(line) > width)
+				{
+					size_t from = 0;   // where the piece not yet on a line starts
+
+					while (from < line.size())
+					{
+						size_t keep = 1;   // the piece's letters: as many as fit, at least one
+
+						while (from + keep < line.size() && textWidth(line.substr(from, keep + 1)) <= width)
+						{
+							keep++;
+						}
+
+						if (from + keep >= line.size())
+						{
+							line.erase(0, from);   // the word's last piece stays the line, so the next words can join it
+							break;
+						}
+
+						lines.push_back(line.substr(from, keep));
+						from += keep;
+					}
+				}
 			};
 
 			for (char const letter : text)
@@ -113,11 +143,61 @@ namespace host
 		window.y = screen.y + (screen.height - height) / 2;
 		textArea = Placed(window, 0x12, 0x12, 0x172, kind == DialogKind::Text ? 0x50 : 100);
 		lines = Broken(text, textArea.width, textWidth);
+		wordsCut = false;
 		open = true;
 		focus = 0;
 	}
 
-	void InDialog::OpenMessage(std::string const &message, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth)
+	// WORDS LONGER THAN THE AREA (dialog_box.h OpenMessage): the area grows to its lines, the window with it, kept in the middle of the screen; the caller moves the buttons
+	// down by what this gives back. Never past the screen: when the screen's height less the box's other parts (above and below the area) can't hold every line, the
+	// lines that don't fit are left out, the last line shown says the rest is in the log, and wordsCut is set. Words that fit (or lineHeight 0) leave inteng's box as it is
+	int32_t InDialog::GrowToItsLines(DialogRect screen, int32_t lineHeight)
+	{
+		wordsCut = false;
+
+		if (lineHeight <= 0 || lines.empty())
+		{
+			return 0;
+		}
+
+		int64_t const need = (int64_t)lines.size() * lineHeight;   // in 64 bits: a hostile text can have very many lines
+
+		if (need <= textArea.height)
+		{
+			return 0;
+		}
+
+		int64_t const others = (int64_t)window.height - textArea.height;   // the box's parts that aren't the area: above it, and the buttons' row below it
+		int64_t const most = (int64_t)screen.height - others;              // the area's height when the box takes the whole screen
+		int64_t area = need;
+
+		if (area > most)
+		{
+			int64_t const own = textArea.height / lineHeight;   // the lines inteng's own area holds: never fewer
+			int64_t const held = most / lineHeight;
+			int64_t const keep = held > own ? held : (own > 0 ? own : 1);
+
+			lines.resize((size_t)keep);
+			lines.back() = kWordsInTheLog;
+			wordsCut = true;
+			area = keep * lineHeight;
+
+			if (area <= textArea.height)
+			{
+				return 0;
+			}
+		}
+
+		int32_t const grown = (int32_t)(area - textArea.height);   // area is at most the screen's height here, so it fits
+
+		window.height += grown;
+		window.y = screen.y + (screen.height - window.height) / 2;
+		textArea.height += grown;
+		textArea.y = window.y + 0x12;
+		return grown;
+	}
+
+	void InDialog::OpenMessage(std::string const &message, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, int32_t lineHeight)
 	{
 		kind = DialogKind::Message;
 		text = ScreenNames_Cut(message);
@@ -125,15 +205,17 @@ namespace host
 		fields.clear();
 		Layout(screen, 400, 200, textWidth);
 
+		int32_t const grown = GrowToItsLines(screen, lineHeight);
 		DialogButton ok;
 
 		ok.label = "Ok";
-		ok.box = Placed(window, 200, 0x96, 0x32, 0x10);
+		ok.box = Placed(window, 200, 0x96 + grown, 0x32, 0x10);
 		ok.answer = kDialogOk;
 		buttons.push_back(ok);
 	}
 
-	void InDialog::OpenConfirm(std::string const &message, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, std::string const &noWords)
+	void InDialog::OpenConfirm(std::string const &message, DialogRect screen, std::function<int32_t(std::string const &)> const &textWidth, std::string const &noWords,
+		int32_t lineHeight)
 	{
 		kind = DialogKind::Confirm;
 		text = ScreenNames_Cut(message);
@@ -141,13 +223,14 @@ namespace host
 		fields.clear();
 		Layout(screen, 400, 200, textWidth);
 
+		int32_t const grown = GrowToItsLines(screen, lineHeight);
 		DialogButton yes, no;
 
 		yes.label = "Yes";
-		yes.box = Placed(window, 100, 0x96, 0x32, 0x10);
+		yes.box = Placed(window, 100, 0x96 + grown, 0x32, 0x10);
 		yes.answer = kDialogOk;
 		no.label = noWords;
-		no.box = Placed(window, 200, 0x96, 0x32, 0x10);
+		no.box = Placed(window, 200, 0x96 + grown, 0x32, 0x10);
 		no.answer = kDialogNo;
 		buttons.push_back(yes);
 		buttons.push_back(no);
@@ -515,6 +598,7 @@ namespace host
 		fields.clear();
 		widgets.clear();
 		lines.clear();
+		wordsCut = false;
 	}
 
 	bool InDialog::Press(int32_t x, int32_t y, int32_t *answer)
