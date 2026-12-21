@@ -26,11 +26,12 @@ namespace host
 		}
 		else if (reason.compare(0, sizeof(kNoted) - 1, kNoted) == 0)
 		{
-			size_t const noteEnd = reason.find("): ", sizeof(kNoted) - 1);
+			size_t const noteStart = sizeof(kNoted) - 1;                // right after "Not saved ("
+			size_t const noteEnd = reason.find("): ", noteStart);       // where the note's "): " starts: noteStart or later, or npos when there is none
 
 			if (noteEnd != std::string::npos)
 			{
-				note = reason.substr(sizeof(kNoted) - 1, noteEnd - (sizeof(kNoted) - 1));
+				note.assign(reason.begin() + noteStart, reason.begin() + noteEnd);   // the letters from the one place to the other
 				reason.erase(0, noteEnd + 3);
 			}
 		}
