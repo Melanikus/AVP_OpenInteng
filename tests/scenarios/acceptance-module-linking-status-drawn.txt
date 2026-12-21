@@ -1,0 +1,28 @@
+# ACCEPTANCE: Module Linking DRAWS its status line (a named difference from inteng, the choice of 2026-12-20, "Bring the status line back": status_words.h StatusWords_Drawn, a5841db0a).
+# It was the opposite until then: inteng's frame FUN_004c1a90 draws only its own rows (the legend, the picks' names, the counts, the view distance, the follow) and its link commands
+# say nothing (the Module Linking closeout notes, ML-T2 and ML-M-27), and this scene (as acceptance-module-linking-no-status, 2026-11-17) asserted that no status line was drawn.
+# Ours now draws every word said here at the foot of the view, so a pick and a refused key each say what they did. The state line has the words in its "status" (kept always) and
+# in its "statusdrawn" (what the status line draws that frame, "" for none). His path: Invasion, Mode > Module Linking, a click on a module, N with no current module.
+#ini ViewDistance=100000000
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Module Linking
+expect-screen Module Linking
+wait 400
+picture 1
+# a click on a module: picked; the status band (the bottom of the window) shows the words
+click-view 0.5 0.5
+wait 400
+picture 2
+expect-status Picked
+expect-field-has statusdrawn Picked
+expect-pixels-changed-since 1 panels 0 690 1008 39 0.0005
+# N with no current module: ours says so, and draws it
+key N
+wait 400
+picture 3
+expect-status Links
+expect-field-has statusdrawn Links
+expect-pixels-changed-since 2 panels 0 690 1008 39 0.0005
