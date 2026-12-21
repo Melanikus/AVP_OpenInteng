@@ -1,11 +1,13 @@
-// video_ffmpeg_clip_run.cpp: ONE REAL VIDEO FILE through Video mode's import on Linux, with FFmpeg's decoder behind it (stand-ins/video_decode_ffmpeg.cpp). Written 2026-12-21 for AVP_OpenInteng.
+// video_system_clip_run.cpp: ONE REAL VIDEO FILE through Video mode's import on Linux, with the video library behind it (oi_video_system.so, loaded as the editor loads it). Written 2026-12-21 for AVP_OpenInteng.
 // AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
-// It is a program of its own and opens no window: CMakeLists.txt builds it only with -DOI_FFMPEG_DECODER=ON, and it is run by hand on the file to look at (it is not in ctest, which has no video of
-// its own to give it):  video_ffmpeg_clip_run <a video file>   It does exactly what Video mode's Import does with the file, step by step, and says what each step gave: the file read
+// It is a program of its own and opens no window: CMakeLists.txt builds it only with -DOI_VIDEO_SYSTEM_LIBRARY=ON, beside the library, and it is run by hand on the file to look at (it is not in
+// ctest, which has no video of its own to give it):  video_system_clip_run <a video file>   It does exactly what Video mode's Import does with the file, step by step, and says what each step gave: the file read
 // (VideoImport_ReadFile), what the file says of itself (VideoImport_Probe), the clip (VideoImport_ReadBytes: the pictures fitted to the clip's size, the sound at 22,050 Hz, 8 bits) and the still
 // (VideoImport_Still). The file is hostile: the same refusals as in the editor, in words. It gives back 0 only if every step was Done and the clip has pictures with colour in them.
-//   video_ffmpeg_clip_run <a video file> --ppm <n>   writes the clip's n-th picture (0 is the first; one past the end gives the last) to the STANDARD OUTPUT as a P6 picture, to be looked at (redirect it);
+//   video_system_clip_run <a video file> --ppm <n>   writes the clip's n-th picture (0 is the first; one past the end gives the last) to the STANDARD OUTPUT as a P6 picture, to be looked at (redirect it);
 //   it writes no file of its own and takes no path but the one it reads.
+// THE LIBRARY. It is loaded by the editor's own loader (stand-ins/video_system_loader.cpp) from the one place the editor looks, beside this program, with every check the editor makes. This TEST
+// TOOL switches it on for itself (VideoSystem_SetOn): the editor takes the switch only from the user's settings file. When the library cannot be used, its words are what the import says.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,6 +18,7 @@
 
 #include "video_decode.h"
 #include "video_import.h"
+#include "video_system_switch.h"
 
 using namespace host;
 
@@ -36,9 +39,11 @@ int main(int argc, char **argv)
 {
 	if (argc != 2 && !(argc == 4 && strcmp(argv[2], "--ppm") == 0))
 	{
-		printf("usage: video_ffmpeg_clip_run <a video file> [--ppm <picture number>]\n");
+		printf("usage: video_system_clip_run <a video file> [--ppm <picture number>]\n");
 		return 2;
 	}
+
+	VideoSystem_SetOn(true);   // a test tool's own switch (see above)
 
 	std::wstring const path = Wide(argv[1]);
 

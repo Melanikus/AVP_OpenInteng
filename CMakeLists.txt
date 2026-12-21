@@ -250,18 +250,47 @@ endif()
 
 # THE VIDEO LIBRARY, LOADED (added 2026-12-21): the editor ships NO FFmpeg. With OI_VIDEO_SYSTEM_LOADER the Linux video import reads an MP4 through oi_video_system.so, a library of our own code linked against the
 # FFmpeg of the user's own Linux, which the editor loads with dlopen only when the user has switched it on ([Editor] VideoLibrary=1 in AVP_OpenInteng.ini; OFF otherwise). The seam is
-# stand-ins/oi_video_system.h; the loader (video_system_loader.cpp) and the three ffmpeg:: names (video_decode_system.cpp) are built into the editor and need no FFmpeg header or library. OFF unless asked, and never
-# together with OI_FFMPEG_DECODER (the static wrapper): both give the same three names.
-option(OI_VIDEO_SYSTEM_LOADER "the Linux video import reads MP4 through the video library oi_video_system.so, loaded when the user has switched it on" OFF)
-if(OI_VIDEO_SYSTEM_LOADER)
-	if(OI_FFMPEG_DECODER)
-		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER and OI_FFMPEG_DECODER give the same decoder names: build one of them")
-	endif()
-	if(NOT OI_GAMEFILMS_DECODER OR OI_PNGFILM_STANDIN)
-		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two) and not with the PNG-film test build")
+# stand-ins/oi_video_system.h; the loader (video_system_loader.cpp) and the three ffmpeg:: names (video_decode_system.cpp) are built into the editor and need no FFmpeg header or library. Never
+# built together with a second decoder of the same three names.
+# ON for a program (the loader holds no FFmpeg, and an editor without it could never be switched on), and left out of the PNG-film test build, as the game's films decoder is (changed 2026-12-21,
+# when the static wrapper left: the jobs build the editor with its defaults).
+option(OI_VIDEO_SYSTEM_LOADER "the Linux video import reads MP4 through the video library oi_video_system.so, loaded when the user has switched it on" ON)
+if(OI_VIDEO_SYSTEM_LOADER AND NOT OI_PNGFILM_STANDIN)
+	if(NOT OI_GAMEFILMS_DECODER)
+		message(FATAL_ERROR "OI_VIDEO_SYSTEM_LOADER goes with OI_GAMEFILMS_DECODER (the dispatcher chooses between the two)")
 	endif()
 	target_compile_definitions(oi_own PRIVATE OI_VIDEO_SYSTEM_LOADER)
 	target_include_directories(oi_own PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)   # video_system_switch.h, for the editor's start
+endif()
+
+# video_system_clip_run (only with OI_VIDEO_SYSTEM_LIBRARY): ONE REAL VIDEO FILE through Video mode's import (tests/linux/video_system_clip_run.cpp), with the video library loaded by the editor's own
+# loader from beside the tool, as the editor loads it; run by hand on the file to look at, and by the jobs on the hostile files and the grain clip. It opens no window and is not in ctest (which has
+# no video of its own to give it). It holds no FFmpeg: the library does.
+if(OI_VIDEO_SYSTEM_LIBRARY)
+	add_executable(video_system_clip_run
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/video_system_clip_run.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_drop.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_import_linux.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_dispatch.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_gamefilms.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_decode_system.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/video_system_loader.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_smk.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_bik.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/gamefilm_colours.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/read_plain_file.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/video/video_import_plain.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/texture-map/image_decode_jpeg.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins/windows_calls.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/file_picker_none.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/avpx/avpx/platform/linux/os_compat_posix.cpp)
+	oi_apply_settings(video_system_clip_run)
+	target_compile_definitions(video_system_clip_run PRIVATE OI_GAMEFILMS_DECODER OI_VIDEO_SYSTEM_LOADER)
+	target_include_directories(video_system_clip_run PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/openinteng/platform/linux/stand-ins)
+	target_link_libraries(video_system_clip_run PRIVATE smackerdec binkdec pthread dl m)
+	target_link_options(video_system_clip_run PRIVATE ${OI_WORD_FLAG} ${OI_HARDENING_LINK})
+	add_dependencies(video_system_clip_run oi_video_system)   # the library it loads is built with it, beside it
 endif()
 
 # The program: everything above, with OpenAL Soft and the film decoders from the game's sub-project
