@@ -141,6 +141,7 @@ function Inside(candidate) {
 // the path itself when it is one of the checked ones or inside one (never through a "..", never a NUL), else the program stops: nothing is opened that a checked path does not hold
 function Guard(candidate) {
 	const plain = NormalPath(candidate);
+	// compared in lower case because every path that reaches here is a checked folder's text and a name from a row (SplitName takes letters, digits and . _ ( ) + - and space only), never a name read off the disk
 	const low = plain.toLowerCase();
 
 	if (plain.includes('\0') || plain.split('/').includes('..') || !checkedPaths.some((root) => low === root || low.startsWith(root.endsWith('/') ? root : root + '/'))) {
@@ -429,9 +430,10 @@ function ShellPathsNamedIn(text) {
 		}
 
 		// ANOTHER SCRIPT OR TEXT READ IN, ANYWHERE ON A LINE (after then, do, { , a variable's assignment, command, builtin ...): the WORDS eval and source, and a standalone . in the place of a command (a dot that is a word
-		// of its own, as in ". ./other.sh", at the start of a line or after ; & | ( { then do else command or a variable's assignment; "find ." is an argument and is not refused). They can set X in a file or a string this check does not read. "bash ./other.sh" runs a CHILD, which cannot change this script's X: it is not refused, and what
-		// that other script reads is not read here either (its inputs are not checked).
-		if (/(^|[^A-Za-z0-9_$./-])(eval|source)(?![A-Za-z0-9_-])/.test(line) || /(^|[;&|({`!]|\b(?:then|do|else|elif|if|while|until|command|builtin)|(?<![\w-])[A-Za-z_]\w*=\S*)\s*\.(?=\s|$|;|\))/.test(line)) {
+		// of its own, as in ". ./other.sh", also written \. or "." or '.', at the start of a line or after ; & | ( ) { then do else time command or a variable's assignment, or after a case pattern's ); "find ." is an argument and is not refused). They can set X in a file or a string this check does not read. "bash ./other.sh" runs a CHILD, which cannot change this script's X: it is not refused, and what
+		// that other script reads is not read here either (its inputs are not checked). THIS IS A TRIPWIRE FOR MISTAKES, NOT A SANDBOX: a command name built at run time (s=sour; "${s}ce" f) cannot be caught by reading text, and nothing here can stop a script
+		// that means to hide where it reads from; the shell scenarios are the repository's own and are reviewed, and this check makes the ordinary ways of changing X or reading a file in a refusal.
+		if (/(^|[^A-Za-z0-9_$./-])(eval|source)(?![A-Za-z0-9_-])/.test(line) || /(^|[;&|(){`!]|\b(?:then|do|else|elif|if|while|until|time|command|builtin)|(?<![\w-])[A-Za-z_]\w*=\S*)\s*(?:\\\.|"\."|'\.'|\.)(?=\s|$|;|\))/.test(line)) {
 			found.push({ refuse: 'reads another script or text in (eval, source or a standalone .), which this check does not read: it is refused', line: at[n] });
 			continue;
 		}
@@ -965,7 +967,13 @@ function Main(argv) {
 		}
 
 		for (const a of list.absent) {
-			if (fs.existsSync(a.path)) {
+			// the list's own words are input too: the path goes through CheckedPath as the command line's do (C:/nul and the like are refused), but is only looked for, never opened
+			const absent = CheckedPath(a.path, 'either', false);
+
+			if (absent.why) {
+				bad++;
+				console.log('REFUSED absent path ' + Plain(a.path) + ': it ' + absent.why);
+			} else if (fs.existsSync(absent.path)) {
 				bad++;
 				console.log('REFUSED ' + a.path + ': it is there and the scenarios mean it NOT to be (' + Plain(a.why) + ')');
 			}

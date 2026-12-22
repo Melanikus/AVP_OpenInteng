@@ -523,6 +523,29 @@ for (const [name, line] of [['bash-child', 'bash ./o.sh'], ['find-dot', 'find . 
 	Check(!r.text.includes('reads another script or text in'), '(14) "' + line + '" is not taken for a script read in');
 }
 
+// ---- (15) THE LAST ROUND: a dot after a case pattern, a quoted or escaped dot, "time"; an absent row goes through CheckedPath
+for (const [name, line] of [['case-dot', 'case $a in a) . ./o.sh ;; esac'], ['quoted-dot', '"." ./o.sh'], ['single-dot', "'.' ./o.sh"], ['escaped-dot', '\\. ./o.sh'], ['time-dot', 'time . ./o.sh'], ['then-quoted', 'if true; then "." ./o.sh; fi'], ['case-quoted', "case $a in a) '.' ./o.sh ;; esac"], ['paren-close', '(true) . ./o.sh']]) {
+	r = RowsOn({ ['a3b-' + name + '.sh']: shellLines([line]) });
+	Check(r.code === 1 && r.text.includes('a3b-' + name + '.sh:3:') && r.text.includes('reads another script or text in'), '(15) "' + line + '" is REFUSED');
+}
+
+for (const [name, line] of [['case-echo', 'case $a in a) echo "." ;; esac'], ['find-quoted', 'find "." -type f'], ['echo-single', "echo '.' done"], ['time-plain', 'time ls ./x'], ['case-plain', 'case $a in a) ls ./x ;; esac']]) {
+	r = RowsOn({ ['a3b-ok-' + name + '.sh']: shellLines([line]) });
+	Check(!r.text.includes('reads another script or text in'), '(15) "' + line + '" is not taken for a script read in');
+}
+
+// an absent row (a folder the scenarios mean NOT to be there) is the list's own word: it goes through CheckedPath, and is only looked for, never opened
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/nul\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('REFUSED absent path C:/nul') && r.text.includes('device'), '(15) an absent row naming a device (C:/nul) is REFUSED in words');
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/Nowhere-scenario-inputs-test-x\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 0, '(15) an absent row that names a plain folder that is not there passes');
+fs.mkdirSync(temp + '/absent-here', { recursive: true });
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: ' + temp.replace(/^\/?/, '') + '/absent-here\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('it is there and the scenarios mean it NOT to be'), '(15) an absent row that names a folder that IS there is still refused');
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;
