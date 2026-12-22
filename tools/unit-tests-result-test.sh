@@ -9,7 +9,9 @@
 #
 # Run it from the top of the repository:  bash tools/unit-tests-result-test.sh [job id ...]
 #   With no job id it tries every job in the list below. With job ids it tries those only.
-#   Either way it FAILS when build.yml has a result job (a job whose "if:" is always()) that the list below doesn't name: a new result job gets its row here, so it is tested too.
+#   Either way it FAILS when build.yml has a result job (a job whose "if:" has always() in it, written plain or as ${{ always() }}) that the list below doesn't name: a new result
+#   job gets its row here, so it is tested too. Before that, it tries its own finder of those jobs on a small workflow written below (every spelling it must find, and one it
+#   must not), and fails if the finder misses one.
 set -u
 
 workflow=".github/workflows/build.yml"
@@ -29,7 +31,7 @@ script_of() {
   awk -v job="  $1:" '
     { sub(/\r$/, "") }
     $0 == job { inJob = 1; next }
-    inJob && /^  [a-z][a-z0-9-]*:$/ { exit }
+    inJob && /^  [^ #][^:]*:[ \t]*(#.*)?$/ { exit }   # the next job, whatever letters its id has
     inJob && /^        run: \|$/ { inRun = 1; next }
     inJob && inRun {
       if ($0 ~ /^          / || $0 == "") { sub(/^          /, ""); print; next }
@@ -37,20 +39,48 @@ script_of() {
     }' "$workflow"
 }
 
-# Every job of build.yml whose "if:" is always(): the jobs that answer for others, whatever happened to them
+# Every job of a workflow (build.yml when none is named) whose "if:" has always() in it, however it is written (always(), ${{ always() }}, ${{ always() && ... }}):
+# the jobs that answer for others, whatever happened to them. A job is a line two spaces in under "jobs:", with any id (letters of either case, digits, - and _).
 result_jobs() {
   awk '
     { sub(/\r$/, "") }
-    /^  [a-z][a-z0-9-]*:$/ { job = substr($1, 1, length($1) - 1); next }
-    /^    if: always\(\)/ && job != "" { print job }' "$workflow"
+    /^jobs:[ \t]*(#.*)?$/ { inJobs = 1; job = ""; next }
+    /^[^ #]/ { inJobs = 0 }   # another key at the top ends the jobs
+    inJobs && /^  [^ #][^:]*:[ \t]*(#.*)?$/ { job = $1; sub(/:$/, "", job); next }
+    inJobs && /^    if:/ && /always\(\)/ && job != "" { print job }' "${1:-$workflow}"
 }
+
+# THE FINDER'S OWN CHECK: a small workflow with a result job in each spelling, ids of each kind, and one job it must not find. A finder that misses one
+# would let a new result job go untried without a word (2026-12-22: ${{ always() }} and an id with _ were missed, or named as the job before them).
+finder_fixture=$(mktemp) || exit 2
+cat > "$finder_fixture" <<'FIXTURE'
+on:
+  push:
+jobs:
+  plain-result:
+    if: always()
+  braces_Result:   # a comment after the id
+    if: ${{ always() }}
+  Mixed2:
+    if: ${{ always() && needs.proven.outputs.proven != 'true' }}   # a comment after the if
+  not-a-result:
+    if: ${{ !cancelled() }}
+FIXTURE
+found=$(result_jobs "$finder_fixture" | tr '\n' ' ')
+rm -f -- "$finder_fixture"
+if [ "$found" = "plain-result braces_Result Mixed2 " ]; then
+  echo "ok      the finder of result jobs finds always() however it is written, and ids with _ and capitals, and nothing else"
+else
+  echo "FAILED  the finder of result jobs found: ${found:-nothing}; it should find: plain-result braces_Result Mixed2"
+  failures=$((failures + 1))
+fi
 
 # A result job in build.yml that the list doesn't name fails the test: it would be a gate nothing tries
 for job in $(result_jobs); do
   row=no
   for k in "${known[@]}"; do [ "$k" = "$job" ] && row=yes; done
   if [ "$row" = no ]; then
-    echo "FAILED  build.yml has the result job $job (its if: is always()), and this test has no row for it: add it to the list at the top"
+    echo "FAILED  build.yml has the result job $job (its if: has always() in it), and this test has no row for it: add it to the list at the top"
     failures=$((failures + 1))
   fi
 done

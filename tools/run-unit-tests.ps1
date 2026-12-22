@@ -91,13 +91,23 @@ Set-Content -LiteralPath $noInput -Value '' -NoNewline
 # fill each other's. A cache left by a run that was stopped (its process is gone) is deleted at the next run's start.
 # Deleted by .NET's own delete, as the scratch folders are below (Remove-Item -Recurse can follow a junction under Windows PowerShell 5.1).
 # TWO RUNS STARTING TOGETHER would both find the same left cache and delete it at once (measured: each was refused files the other was deleting, and one run
-# stopped). So the left caches are looked for and deleted by one run at a time, under a lock of the machine's (a named mutex): the next run waits for it, then finds
-# them gone. A run that died holding the lock leaves it "abandoned", which Windows hands to the next one, and that is fine here.
+# stopped). So the left caches are looked for and deleted by one run at a time, under a lock of this Windows SESSION's (a named mutex in Local\: runs of the same
+# signed-in user, as on GitHub's runner and the team's PC; runs in another session don't share it): the next run waits for it, then finds them gone. A run that died
+# holding the lock leaves it "abandoned", which Windows hands to the next one (tried on 2026-12-22: PowerShell 5.1 catches it by its type), and that is fine here.
+# The wait is bounded: deleting a few left caches takes seconds, so a lock held for 5 minutes means a run is stuck holding it, and this run stops, saying so.
 $cacheLock = New-Object System.Threading.Mutex($false, 'Local\AVP_OpenInteng-run-unit-tests-object-caches')
-try { [void]$cacheLock.WaitOne() } catch [System.Threading.AbandonedMutexException] { }
+$lockHeld = $false
+try { $lockHeld = $cacheLock.WaitOne([TimeSpan]::FromMinutes(5)) } catch [System.Threading.AbandonedMutexException] { $lockHeld = $true }
+if (-not $lockHeld) {
+    $cacheLock.Dispose()
+    throw "Another run of run-unit-tests.ps1 has held the lock on the left object caches for 5 minutes (it deletes them at its start, which takes seconds): it is stuck. Stop it, then run this again."
+}
 try {
     foreach ($left in @(Get-ChildItem -LiteralPath $OutFolder -Directory -Filter 'object-cache-*')) {
-        if ($left.Name -cmatch '^object-cache-([0-9]+)$' -and -not (Get-Process -Id ([int]$Matches[1]) -ErrorAction SilentlyContinue)) {
+        # The number is read with TryParse: a name whose number doesn't fit (object-cache-99999999999) is no cache of this script's and is left alone, where
+        # [int] would throw and stop every run from starting
+        $number = 0
+        if ($left.Name -cmatch '^object-cache-([0-9]+)$' -and [int]::TryParse($Matches[1], [ref]$number) -and -not (Get-Process -Id $number -ErrorAction SilentlyContinue)) {
             [System.IO.Directory]::Delete($left.FullName, $true)
         }
     }
@@ -187,11 +197,15 @@ foreach ($test in $tests) {
     # goes in (measured 2026-12-22: edge_asleep_test, the one such test a public machine runs, builds and passes with the headers alone, no library and
     # no DLL). Any other library or object named with a folder is one of the repository's, which this can't know was compiled with the sanitizer: its
     # code would run unwatched, so the test fails, naming it. One named without a folder is one of Windows' own (user32.lib), found on LIB.
+    # "LINKS" IS READ WIDELY, so it can't be dodged (2026-12-22, a review found two ways round a narrower check): the copy's \ are made / first (settings are
+    # written with / anyway; no test's .args has a \ today), and ANY word that names vcpkg_installed and isn't an include folder (/I, /external:I, /FI) counts as
+    # linking: a /LIBPATH:vcpkg_installed/... with a library named bare after it, a library named with its folder, anything else. NOT SEEN: a library a source
+    # file asks for itself (#pragma comment(lib, "...")), which no word of the .args names; reading the built program's imports (dumpbin /dependents) would see it.
     $settingsFile = "tests\$name.args"
     $sanitizedCopy = $false
     if ($Sanitize) {
-        $settings = [System.IO.File]::ReadAllText($test.FullName)
-        $linksLibraries = @($settings -split '\s+' | Where-Object { $_ -imatch '\.(obj|lib)\z' -and $_.Contains('vcpkg_installed/x86-windows/') }).Count -gt 0
+        $settings = [System.IO.File]::ReadAllText($test.FullName).Replace('\', '/')
+        $linksLibraries = @($settings -split '\s+' | Where-Object { $_.Contains('vcpkg_installed') -and $_ -cnotmatch '\A[/-](I|external:I|FI)' }).Count -gt 0
         if ($linksLibraries) {
             $sanitizedCopy = $true
             if (-not (Test-Path -LiteralPath (Join-Path $repository 'vcpkg_installed\x86-windows-asan') -PathType Container)) {
@@ -201,7 +215,12 @@ foreach ($test in $tests) {
             }
             $settings = $settings.Replace('vcpkg_installed/x86-windows/', 'vcpkg_installed/x86-windows-asan/')
         }
-        $unwatched = @($settings -split '\s+' | Where-Object { $_ -imatch '\.(obj|lib)\z' -and $_.Contains('/') -and -not $_.StartsWith('vcpkg_installed/x86-windows-asan/') })
+        # what it would link from a folder of the repository's: a library or object named with its folder, and (the same dodge as above, for this check) a
+        # /LIBPATH: to any folder but the sanitized libraries', after which a library named bare would be taken from there and not from Windows' own
+        $unwatched = @($settings -split '\s+' | Where-Object {
+            ($_ -imatch '\.(obj|lib)\z' -and $_.Contains('/') -and -not $_.StartsWith('vcpkg_installed/x86-windows-asan/')) -or
+            ($_ -imatch '\A[/-]LIBPATH:' -and $_ -inotmatch '\A[/-]LIBPATH:vcpkg_installed/x86-windows-asan/')
+        })
         if ($unwatched.Count -gt 0) {
             $failed.Add("$name (under the sanitizer it would link code not known to be built with it: $($unwatched -join ' '))")
             "FAILED        $name (it would link $($unwatched -join ' '), not known to be built with the sanitizer)"
