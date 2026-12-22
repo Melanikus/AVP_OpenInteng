@@ -458,10 +458,10 @@ copy-from: inputs:editor-scene-maps/sulaco-ship/SulacoShip-04ab75f0.rif
 used-by: acceptance-sky-map-wind-follows-remove, acceptance-sky-map-wind-only-exit, proof-sky-pace-light-sourcing-control and 3 more
 
 input: inputs:dietrich-page23/avp_rifs/Custom/xColony_a.RIF
-what: the mapper's xColony_a level (one of his 207 maps)
+what: the mapper's xColony_a level (one of the mapper's 207 maps)
 kind: copy
 sha256: 2b56e47273f3b5ac51b7b8e4f22db3570fd80c6b0826dcc8babcd8143fc6f80f
-from: a byte-identical copy of the mapper's map; the hash is the same as in his own game folder today
+from: a byte-identical copy of the mapper's map
 used-by: acceptance-rain-imported-shape
 
 input: inputs:dietrich-proofs/maps/XTRANDED-Custom-da5959d2.rif
@@ -483,7 +483,7 @@ input: inputs:dietrich-proofs/planets-512/graphics/AvPx
 what: the planet-picture set of 512: 42 planet wraps (512 x 256, DXT5) and clouds.rim (256 x 256), 7,413,336 bytes in all
 kind: made
 tree-sha256: 32a6aafa8bbef25fa6d788c0aeec20a2cdef917f3126d538565aebd67369988b
-from: the set chosen on 2026-12-14 about 03:41 as the shipped one ("7mb of texture is ok, let's do it at those sizes"); how the pictures were made is not in the lines of the record I read
+from: chosen on 2026-12-14 as the shipped set (512 x 256 planets, 256 x 256 cloud, about 7.4 MB); how the pictures were made is not in the record that was searched
 used-by: proof-sky-pictures-a-tools-copy, proof-sky-pictures-b-both-copies, proof-sky-pictures-c-game-copy
 
 input: inputs:dietrich-proofs/planets-512/graphics/AvPx/sky/clouds.rim
@@ -504,7 +504,7 @@ input: inputs:dietrich-proofs/tb3/ShotgunBot.RIF
 what: the mapper's ShotgunBot: a Marine with Shotgun hierarchy (MarineStand_Standard among its sequences)
 kind: copy
 sha256: 9db7e70a6951c6f90a0255ddbf3eeec81bc05f993af801210863900e58824937
-from: the mapper's own ShotgunBot.RIF from his MelPyth HUD set; one of the two copies was changed in a proof (the hashes differ), this row is the bytes the scenarios named it with
+from: the mapper's own ShotgunBot.RIF from the MelPyth HUD set; one of the two copies was changed in a proof (the hashes differ), this row is the bytes the scenarios named it with
 used-by: acceptance-hierarchy-bone-offsets, acceptance-hierarchy-vertex-pick
 
 input: inputs:dietrich-water-proof/Stranded.rif
@@ -519,7 +519,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
@@ -529,7 +529,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
 what: a mapper's Derelict as the plugin's round trip left it, the copy one owner-path scenario opens
 kind: copy
 sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
-from: a copy of the mapper's Derelict, which the record calls "the plugin's round trip", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-15 02:42
+from: a copy of the mapper's Derelict as the plugin's round trip left it, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-15 02:42
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
 used-by: acceptance-ownerpath-adjacent
 
@@ -537,7 +537,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
@@ -547,7 +547,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
@@ -557,7 +557,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.r
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-18 11:21
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-18 11:21
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -567,7 +567,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-light-sourcing/Genshd1.ri
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-18 12:42
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-18 12:42
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -577,7 +577,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-module-linking/Genshd1.ri
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -587,7 +587,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-object-placement/Genshd1.
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -597,7 +597,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
 what: a mapper's Derelict as the plugin's round trip left it, the copy one owner-path scenario opens
 kind: copy
 sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
-from: a copy of the mapper's Derelict, which the record calls "the plugin's round trip", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-15 02:42
+from: a copy of the mapper's Derelict as the plugin's round trip left it, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-15 02:42
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
 used-by: acceptance-ownerpath-path
 
@@ -605,7 +605,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-shape-chooser/Genshd1.rif
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -615,7 +615,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-track-editing/Genshd1.rif
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -625,7 +625,7 @@ input: inputs:drake-ownerpath/his/acceptance-ownerpath-waypoint/Genshd1.rif
 what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
+from: a copy of the mapper's Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios on a mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
@@ -636,7 +636,7 @@ what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
 kind: remade
 sha256: 2368db8aeea25fb2bf1f819ba90be641e26b033b09a4e53c2bbe1279202abd6a
 from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
-remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 2368db8a...)
+remade: on 2026-12-06 22:47 by a read-only copy from a mapper's game folder (sha256 2368db8a...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-pickfix-owner-files/crate01_tembarrl.rif
@@ -644,7 +644,7 @@ what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
 kind: remade
 sha256: 966624ee03996da846359ddbb8823370c59e64e243fe9d6f035442d7d70b001d
 from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
-remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 966624ee...)
+remade: on 2026-12-06 22:47 by a read-only copy from a mapper's game folder (sha256 966624ee...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-pickfix-owner-files/crates_fcrates.rif
@@ -652,7 +652,7 @@ what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
 kind: remade
 sha256: a359889910d876dd5f705fecc8b5594b993253ef5abe5543f6e258d7607de003
 from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
-remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 a3598899...)
+remade: on 2026-12-06 22:47 by a read-only copy from a mapper's game folder (sha256 a3598899...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-pickfix-owner-files/edlock_edlock.rif
@@ -660,7 +660,7 @@ what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
 kind: remade
 sha256: 1811a8f9242a32d654085149d7a1bd4b66a8f103157729638625a3d7500c0e24
 from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
-remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 1811a8f9...)
+remade: on 2026-12-06 22:47 by a read-only copy from a mapper's game folder (sha256 1811a8f9...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-rain-level/Stranded.rif
@@ -804,7 +804,7 @@ input: inputs:editor-scene-maps/set-parent/SetParentTrolley.rif
 what: a map for the Set Parent scenarios: a trolley track object with riders
 kind: made
 sha256: d3560c5ea2e5c62dec4bfcf0a57d5eefe8da61c8b7ccfa048e27d1cc9441e84e
-from: made on the night of 2026-12-08 to 12-09 by the map tool trolley-parent-map.js (Pboost3 to the smart gun; a SMOKE light parented to Bag11), first in a builds folder and then copied here with the same hash (the record: "data copied to editor-scene-maps")
+from: made on the night of 2026-12-08 to 12-09 by the map tool trolley-parent-map.js (Pboost3 to the smart gun; a SMOKE light parented to Bag11), first in a builds folder and then copied here with the same hash (copied to editor-scene-maps, the hash the same)
 used-by: acceptance-avpx-off-parents, acceptance-click-wait-given-up, acceptance-set-parent-in-popup and 14 more
 
 input: inputs:editor-scene-maps/shapes-sulaco
@@ -1037,7 +1037,7 @@ input: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
 what: the mapper's ShotgunBot: a Marine with Shotgun hierarchy (MarineStand_Standard among its sequences)
 kind: copy
 sha256: 864a907a6ff67cf8278704f120a96576b342f6c73c6d66b9a07467ec595d909a
-from: the mapper's own ShotgunBot.RIF from his MelPyth HUD set; one of the two copies was changed in a proof (the hashes differ), this row is the bytes the scenarios named it with
+from: the mapper's own ShotgunBot.RIF from the MelPyth HUD set; one of the two copies was changed in a proof (the hashes differ), this row is the bytes the scenarios named it with
 used-by: acceptance-hierarchy-attach, acceptance-hierarchy-exit-save, acceptance-hierarchy-shapesets and 1 more
 
 input: inputs:hicks-try-run/data/avp_huds/marwep.rif
@@ -1095,7 +1095,7 @@ input: inputs:oi-scenario-inputs/ShotgunBot.RIF
 what: the mapper's ShotgunBot: a Marine with Shotgun hierarchy, the copy the Hierarchy platform-floor scenarios open
 kind: copy
 sha256: 864a907a6ff67cf8278704f120a96576b342f6c73c6d66b9a07467ec595d909a
-from: a copy of the mapper's own ShotgunBot.RIF from his MelPyth HUD set (the same bytes as the melpyth-m5 copy)
+from: a copy of the mapper's own ShotgunBot.RIF from the MelPyth HUD set (the same bytes as the melpyth-m5 copy)
 copy-from: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
 used-by: acceptance-hierarchy-platform, acceptance-hierarchy-platform-damaged, acceptance-hierarchy-platform-picture
 
@@ -1103,21 +1103,21 @@ input: inputs:owner-films
 what: a mapper's own film message1.smk (21,844,593 bytes, sha256 2a2985c8...) and a README.txt, for the film scenarios
 kind: copy
 tree-sha256: 60dfba4deb5194a198522d1ec3d6fcb644392af1b0382c830da5e3ea73bbee21
-from: copied on 2026-11-24 from the backup of the mapper's Steam game folder (FMVs\message1.smk) made when a fresh Steam install moved it; README.txt in the folder says so
+from: copied on 2026-11-24 from a backup of the mapper's game folder; README.txt in the folder says more
 used-by: acceptance-strategy-message-fmv-long
 
 input: inputs:owner-pack-copy/Pboost.RIF
 what: a shape file of a mapper's Tools\shape_rifs pack, read-only
 kind: copy
 sha256: 61e6ee8e85f8d7f6af6baf83aac65a0dfd5d49af58f1c9d45225244cd8457819
-from: a read-only copy made on 2026-11-24 about 07:50 of the mapper's own Tools\shape_rifs pack file, for the measure of pack duplicates; a note beside it in the folder says so
+from: a read-only copy made on 2026-11-24 about 07:50 of a mapper's Tools\shape_rifs pack file, for the measure of pack duplicates; a note beside it in the folder says so
 used-by: acceptance-picker-fold, acceptance-picker-resized
 
 input: inputs:owner-pack-copy/SADAR.rif
 what: a shape file of a mapper's Tools\shape_rifs pack, read-only
 kind: copy
 sha256: 882ceac1a05deb23b1f06161c0532730aa8436cc3d6a3f81d388f5eb9e3e3684
-from: a read-only copy made on 2026-11-24 about 07:50 of the mapper's own Tools\shape_rifs pack file, for the measure of pack duplicates; a note beside it in the folder says so
+from: a read-only copy made on 2026-11-24 about 07:50 of a mapper's Tools\shape_rifs pack file, for the measure of pack duplicates; a note beside it in the folder says so
 used-by: acceptance-picker-resized
 
 input: inputs:picker-his-game

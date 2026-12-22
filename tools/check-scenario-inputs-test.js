@@ -323,6 +323,40 @@ Check(r.code === 1 && r.text.includes('up.sh:6') && r.text.includes('not a plain
 r = RowsOn({ 'nox.sh': '#!/usr/bin/env bash\nfrom="${GAME_FROM:-$X/AvP-game-copy}"\n' });
 Check(r.code === 1 && r.text.includes('nox.sh:2') && r.text.includes('no plain X= line'), '(10) a default that uses $X where the script has no plain X= line is REFUSED');
 
+// ---- (11) THE SECOND REVIEW: a network path after punctuation, and a later line that sets X
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)));
+
+r = RowsOn({ 'comma.txt': named + 'do open,\\\\server\\share\\x.rif\n' });
+Check(r.code === 1 && r.text.includes('comma.txt:2') && r.text.includes('network path'), '(11) a network path after a comma (open,\\\\server\\share) is REFUSED');
+
+r = RowsOn({ 'semi.txt': named + 'x;\\\\server\\share\\x.rif\n' });
+Check(r.code === 1 && r.text.includes('semi.txt:2') && r.text.includes('network path'), '(11) a network path after a semicolon is REFUSED');
+
+r = RowsOn({ 'semi-fwd.txt': named + 'x;//server/share/x.rif\n' });
+Check(r.code === 1 && r.text.includes('semi-fwd.txt:2') && r.text.includes('network path'), '(11) a network path with slashes after a semicolon is REFUSED');
+
+r = RowsOn({ 'equals.txt': named + '#ini DataFolder=\\\\server\\share\n' });
+Check(r.code === 1 && r.text.includes('equals.txt:2') && r.text.includes('network path'), '(11) a network path as the value of an #ini line is REFUSED');
+
+r = RowsOn({ 'js-regex.txt': named + 'make-level node -e "const k=t.split(/\\r?\\n/).filter((l)=>!/^graphics\\\\envrnmts\\\\breakout;/i.test(l));const s=/[\\\\/]Tools([\\\\/]|$)/"\n' });
+Check(!r.text.includes('network path'), '(11) the doubled backslashes of a regular expression in an inline script are not taken for a network path');
+
+r = RowsOn({ 'drive-double.txt': named + 'note C:\\\\Windows and https://example.org/x\n' });
+Check(!r.text.includes('network path'), '(11) C:\\\\ and https:// are not taken for a network path');
+
+const shellWith = (second) => '#!/usr/bin/env bash\nX=' + inputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase()) + '\n' + second + 'from="${GAME_FROM:-$X/maps/one.rif}"\n';
+
+r = RowsOn({ 'x-twice.sh': shellWith('X=/c/outside\n') });
+Check(r.code === 1 && r.text.includes('x-twice.sh:3') && r.text.includes('sets X again'), '(11) a second X= line is REFUSED (the first X is no longer the folder the default points to)');
+
+for (const [name, line] of [['x-plus', 'X+=/more'], ['x-export', 'export X=/c/outside'], ['x-readonly', 'readonly X=/c/outside'], ['x-declare', 'declare -x X=/c/outside'], ['x-local', 'local X=/c/outside'], ['x-bare-export', 'export X'], ['x-after-semi', 'cd /tmp; X=/c/outside'], ['x-typeset', 'typeset X=/c/outside']]) {
+	r = RowsOn({ [name + '.sh']: shellWith(line + '\n') });
+	Check(r.code === 1 && r.text.includes(name + '.sh:3') && r.text.includes('sets X again'), '(11) "' + line + '" is REFUSED');
+}
+
+r = RowsOn({ 'x-once.sh': shellWith('realX=$(cd "$X" && pwd -P)\n') });
+Check(r.code === 0, '(11) a name that only ends in X (realX=) is not a second X');
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;

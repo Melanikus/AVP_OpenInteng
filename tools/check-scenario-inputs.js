@@ -225,8 +225,11 @@ function PathsNamedIn(text) {
 			continue;
 		}
 
-		if (/(^|[\s"'=(])(\\\\|\/\/)[^\s"'|<>]/.test(line)) {
-			found.push({ refuse: 'names a network path (\\\\server\\share or //server/share): the editor opens those and no root places them, so it is refused', line: n + 1 });
+		// \\ or // that can START a network path: at the start of the line or after any character that is not a letter, a digit or one of _ [ ] \ / : . -
+		// (so after a space, a quote, a comma, a semicolon, = or ( it does start one; "https://", "C:\\" and "C://" are the drive or a URL; a letter before it is the middle of a word,
+		// and a [\\/] in a regular expression of an inline script is not a path)
+		if (/(^|[^A-Za-z0-9_[\]\\/:.-])(\\\\|\/\/)/.test(line)) {
+			found.push({ refuse: 'has \\\\ or // where a network path (\\\\server\\share, //server/share) could start: the editor opens those and no root places them, so it is refused', line: n + 1 });
 		}
 
 		if (/(^|[^A-Za-z0-9.])\.\.[\\/]/.test(line)) {
@@ -286,10 +289,17 @@ function ShellPathsNamedIn(text) {
 			continue;
 		}
 
+		// X's value is the one plain "X=<path>" line and no other: a second line that sets X in any way (X=, X+=, export / readonly / declare / typeset / local X, also after a ; & | or ( on a line)
+		// would change where a default points, so it is a refusal, never a skip
 		const assign = /^X=([^\s"'$`;|&<>()]+)$/.exec(line);
 
 		if (assign && x === null) {
 			x = assign[1];
+			continue;
+		}
+
+		if (/(^|[\s;&|(])X\+?=/.test(line) || /(^|[\s;&|(])(export|readonly|declare|typeset|local)\s+(-[A-Za-z]+\s+)*X(\+?=|\s|;|$)/.test(line)) {
+			found.push({ refuse: 'sets X again (or sets it in a form this check does not read): X would not be the folder it was first given, so it is refused', line: n + 1 });
 			continue;
 		}
 
