@@ -472,6 +472,9 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_rain_doors.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs.cpp
 	avpx/avpx/game/weather-water/avpx_rain_roofs_level.cpp
+	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
+	avpx/avpx/game/weather-water/flood_snow_source.cpp
+	avpx/avpx/renderer/shared/flood_snow_draw.cpp
 	avpx/avpx/game/level-objects/avpx_ride.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges_level.cpp
