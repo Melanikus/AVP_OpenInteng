@@ -40,10 +40,10 @@ from: the game folder's Tools (46 files); not in the repository
 used-by: acceptance-acoustic-mode, acceptance-all-stock-maps-disclaimer, acceptance-autolink-autosave and 54 more
 
 input: inputs:autoplot-genshd1/Genshd1.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: Genshd1 (Colony) with the auto-plot v1 waypoints
+kind: made
 sha256: 2785b0091cbe7b06a08f1c4ac1b3973958f357176bd8ead64f06ed58167fe817
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: made on 2026-11-19 about 09:45: the editor's Waypoint mode, Auto-plot all AI modules (136 alien waypoints of 9 AI modules replaced, answered Yes, then Save a copy), run on a private copy of the stock Genshd1 (AvP-play-release/avp_rifs/Genshd1.RIF, sha256 19f00eae...); REPORT.txt in the folder says so and names the program and the run
 used-by: acceptance-shapemode-colony, acceptance-shapemode-gizmo
 
 input: inputs:AvP-play-alienways/avp_rifs/Area52.RIF
@@ -337,41 +337,41 @@ copy-from: game:FMVs
 used-by: acceptance-export-map-films
 
 input: inputs:bishop-colony/openwith/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's own Genshd1 as inteng's save left it (the file that did not open in the editor)
+kind: copy
 sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1 saved with inteng, the file that did not open on 2026-11-16 (the record gives its MD5 as 60d0d30d and says the open-with fix was proved on it); this copy's file time is 2026-11-16 13:52
 copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 copy-from: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
 copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
 used-by: acceptance-open-inteng-saved
 
 input: inputs:demo-mech/Genshd1.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: the mech proof: Genshd1 with a floating three-part animated arm as track objects
+kind: made
 sha256: 5ece2a8e8d36eb76d66e4e78be181a5700e99a27b7fc8c77515a84e32186c4c3
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: made on 2026-11-19 about 17:40: the stock Genshd1 (sha256 19f00eae...) with the arm added by tools/track-import from a Blender animation; REPORT.txt in the folder (and its SHA256SUMS) say how
 used-by: acceptance-mech-tracks, acceptance-mech-view-t0
 
 input: inputs:demo-mech/pose-0.5.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: the mech proof arm at 0.5 s of its animation, for the editor's pictures
+kind: made
 sha256: 01861fbfaeddda9b9da76beaf6d2fd1a6c2be440b061a537715466b6b1a31f06
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: made on 2026-11-19 with the mech proof (inputs:demo-mech/Genshd1.RIF): a copy with the arm in its pose at 0.5 s, made only for the editor's pictures (REPORT.txt in the folder says so)
 used-by: acceptance-mech-view-t05
 
 input: inputs:demo-mech/pose-1.0.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: the mech proof arm at 1.0 s of its animation, for the editor's pictures
+kind: made
 sha256: 7e59905c5366409df148384f76b8daf6d4794d627c87f1ff5cdfd22de0016d08
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: made on 2026-11-19 with the mech proof (inputs:demo-mech/Genshd1.RIF): a copy with the arm in its pose at 1.0 s, made only for the editor's pictures (REPORT.txt in the folder says so)
 used-by: acceptance-mech-view-t10
 
 input: inputs:demo-mech/pose-1.5.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: the mech proof arm at 1.5 s of its animation, for the editor's pictures
+kind: made
 sha256: 25a0118b9c57ddc1e50008c767a1d2de62be1d08d69e2cc6e3013d2fecbfebfa
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: made on 2026-11-19 with the mech proof (inputs:demo-mech/Genshd1.RIF): a copy with the arm in its pose at 1.5 s, made only for the editor's pictures (REPORT.txt in the folder says so)
 used-by: acceptance-mech-view-t15
 
 input: inputs:demo-track-pool/Genshd1.RIF
@@ -390,10 +390,11 @@ from: the mapper's Stranded.rif.bak of 2026-12-18 (the same bytes as other copie
 used-by: acceptance-shapemode-open-caps
 
 input: inputs:dietrich-chain/Genshd1-v2d.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: Genshd1 (Colony) with the auto-plot v2d waypoints
+kind: remade
 sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: the auto-plot v2d output of 2026-11-19 20:52 (a folder autoplot-genshd1-v2, Genshd1.RIF, sha256 21f1578e), which the disk clean-up of 2026-12-04 deleted with the folders of 16 scenarios
+remade: on 2026-12-06 22:47 by a copy of autoplot-genshd1-v2/Genshd1.RIF (sha256 21f1578e...); the 16 scenarios that had lost their inputs then ran green (23:00)
 copy-from: inputs:vasquez-wpall-level/Genshd1.RIF
 used-by: acceptance-autoplot-chain-a, acceptance-autoplot-series-office
 
@@ -415,20 +416,20 @@ from: kept in the inputs folder; where the bytes came from is not recorded in th
 used-by: texture-map-anim-destroy-deselects
 
 input: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a copy of the mapper's Genshd1 saved with inteng (the same bytes as bishop-colony/openwith/Genshd1.rif)
+kind: copy
 sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: the same bytes as inputs:bishop-colony/openwith/Genshd1.rif (the mapper's Genshd1 as inteng saved it, MD5 60d0d30d); this copy was made for a scenario and its file time is 2026-11-18 18:47
 copy-from: inputs:bishop-colony/openwith/Genshd1.rif
 copy-from: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
 copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
 used-by: acceptance-film-preview-reopen, acceptance-fmv-screen-still, acceptance-strategy-message-fmv and 11 more
 
 input: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a copy of the mapper's Genshd1 saved with inteng (the same bytes as bishop-colony/openwith/Genshd1.rif)
+kind: copy
 sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: the same bytes as inputs:bishop-colony/openwith/Genshd1.rif (the mapper's Genshd1 as inteng saved it, MD5 60d0d30d); this copy was made for a scenario and its file time is 2026-11-18 20:40
 copy-from: inputs:bishop-colony/openwith/Genshd1.rif
 copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 copy-from: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
@@ -479,17 +480,17 @@ from: kept in the inputs folder; where the bytes came from is not recorded in th
 used-by: acceptance-autolink-file
 
 input: inputs:dietrich-proofs/planets-512/graphics/AvPx
-what: a folder of pictures and files kept for scenarios (43 files, 7.4 MB)
-kind: kept
+what: the planet-picture set of 512: 42 planet wraps (512 x 256, DXT5) and clouds.rim (256 x 256), 7,413,336 bytes in all
+kind: made
 tree-sha256: 32a6aafa8bbef25fa6d788c0aeec20a2cdef917f3126d538565aebd67369988b
-from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+from: the set chosen on 2026-12-14 about 03:41 as the shipped one ("7mb of texture is ok, let's do it at those sizes"); how the pictures were made is not in the lines of the record I read
 used-by: proof-sky-pictures-a-tools-copy, proof-sky-pictures-b-both-copies, proof-sky-pictures-c-game-copy
 
 input: inputs:dietrich-proofs/planets-512/graphics/AvPx/sky/clouds.rim
-what: a level or data file kept for the scenarios
-kind: kept
+what: clouds.rim (256 x 256) of the planet-picture set of 512
+kind: made
 sha256: 80228e736693c8f15b03f0602d89a0e41cfd652dac4210e2b72d83db96a894e1
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a file of the planet-picture set of 512 (see inputs:dietrich-proofs/planets-512/graphics/AvPx), chosen on 2026-12-14 about 03:41
 used-by: acceptance-sky-pulsar-no-mirror, proof-sky-inset-clouds, proof-sky-night-stars
 
 input: inputs:dietrich-proofs/ship-maps/SulacoSky15deg-ef18d5da.rif
@@ -515,162 +516,168 @@ copy-from: inputs:drake-rain-level/Stranded.rif
 used-by: acceptance-water-edit-grid, acceptance-water-look, acceptance-waterfall-snap
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
 used-by: acceptance-ownerpath-acoustic
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Derelict as the plugin's round trip left it, the copy one owner-path scenario opens
+kind: copy
 sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Derelict, which the record calls "the plugin's round trip", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-15 02:42
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
 used-by: acceptance-ownerpath-adjacent
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
 used-by: acceptance-ownerpath-autolink
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
 used-by: acceptance-ownerpath-hub-save
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-18 11:21
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-gizmo-drag-live, acceptance-gizmo-place-flip, acceptance-gizmo-place-live and 13 more
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-light-sourcing/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-18 12:42
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-light-sourcing
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-module-linking/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-module-linking
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-object-placement/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-object-placement
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Derelict as the plugin's round trip left it, the copy one owner-path scenario opens
+kind: copy
 sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Derelict, which the record calls "the plugin's round trip", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-15 02:42
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
 used-by: acceptance-ownerpath-path
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-shape-chooser/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-shape-chooser
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-track-editing/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-gizmo-track-end, acceptance-ownerpath-track-editing
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-waypoint/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Genshd1, which the record calls "our 11-17 save", made for this scenario in the owner-path hand-over (11 scenarios on the mapper's own files, one copy folder for each); file time 2026-11-17 20:46
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
 copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-waypoint
 
 input: inputs:drake-pickfix-owner-files/bcrates_fbcrates.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
+kind: remade
 sha256: 2368db8aeea25fb2bf1f819ba90be641e26b033b09a4e53c2bbe1279202abd6a
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
+remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 2368db8a...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-pickfix-owner-files/crate01_tembarrl.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
+kind: remade
 sha256: 966624ee03996da846359ddbb8823370c59e64e243fe9d6f035442d7d70b001d
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
+remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 966624ee...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-pickfix-owner-files/crates_fcrates.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
+kind: remade
 sha256: a359889910d876dd5f705fecc8b5594b993253ef5abe5543f6e258d7607de003
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
+remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 a3598899...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-pickfix-owner-files/edlock_edlock.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a shape file of a mapper's Tools\shape_rifs pack, for the picker scenarios
+kind: remade
 sha256: 1811a8f9242a32d654085149d7a1bd4b66a8f103157729638625a3d7500c0e24
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a file of the mapper's own game folder (Tools\shape_rifs); the disk clean-up of 2026-12-04 deleted this folder
+remade: on 2026-12-06 22:47 by a read-only copy from the mapper's Steam game folder (sha256 1811a8f9...)
 used-by: acceptance-picker-owner-sequence
 
 input: inputs:drake-rain-level/Stranded.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Stranded.rif for the rain scenarios
+kind: remade
 sha256: 52e925b8769fdb1dd553cbbf042d6075b8666c755ec3afa6854f7c86eba9d257
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the mapper's Stranded.rif kept in a rain-levels folder (dietrich-rain-levels/stranded); the disk clean-up of 2026-12-04 deleted this folder
+remade: on 2026-12-06 22:47 by a copy of dietrich-rain-levels/stranded/Stranded.rif (sha256 52e925b8...)
 copy-from: inputs:dietrich-water-proof/Stranded.rif
 used-by: acceptance-rain-flag, acceptance-rain-sky, acceptance-rain-sky-bar and 1 more
 
 input: inputs:drake-rain-level2/StrandedRain.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a mapper's Stranded with rain, for the rain scenarios
+kind: remade
 sha256: becd1d4b32ea915caa08b557fc55220d3ab2f66c92b232abf194d070d7b80b78
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a copy of the rain-levels folder's strandedrain/StrandedRain.rif; the disk clean-up of 2026-12-04 deleted this folder
+remade: on 2026-12-06 22:47 by a copy of dietrich-rain-levels/strandedrain/StrandedRain.rif (sha256 becd1d4b...)
 used-by: acceptance-rain-heavy, acceptance-rain-look, acceptance-rain-preview and 1 more
 
 input: inputs:drake-shield-data/Als-dm-8fd1ca20.rif
@@ -689,10 +696,10 @@ from: a community map the scenario names by the first 16 digits of this hash (02
 used-by: acceptance-adjacent-empty-list-is-none
 
 input: inputs:editor-scene-maps/click-mode-wait/Genshd1.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a copy of the mapper's Genshd1 saved with inteng (the same bytes as bishop-colony/openwith/Genshd1.rif)
+kind: copy
 sha256: 11945ded28a6956895dd216bb64eeade8699ec95d9b2243b4ac3afb5b2e3ad16
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: the same bytes as inputs:bishop-colony/openwith/Genshd1.rif (the mapper's Genshd1 as inteng saved it, MD5 60d0d30d); this copy was made for a scenario and its file time is 2026-12-12 14:55
 copy-from: inputs:bishop-colony/openwith/Genshd1.rif
 copy-from: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
 copy-from: inputs:dietrich-ownerpath/his/acceptance-waypoint-mouse/Genshd1.rif
@@ -723,10 +730,10 @@ from: kept in the inputs folder; where the bytes came from is not recorded in th
 used-by: proof-hub-plain-white-shotgun
 
 input: inputs:editor-scene-maps/planet-pictures-512
-what: a folder of pictures and files kept for scenarios (42 files, 7.3 MB)
-kind: kept
+what: the 42 planet wraps of the planet-picture set of 512
+kind: copy
 tree-sha256: 129fcc860d942561c560b99fe7c9329cc7be3c047f0351731cbe7134dc61d5d4
-from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+from: a copy of the 42 planet wraps (the folder's file time is 2026-12-14 03:53) of inputs:dietrich-proofs/planets-512/graphics/AvPx (each file has the same bytes there)
 used-by: acceptance-sky-pulsar-no-mirror, proof-sky-halo-thin-thick, proof-sky-inset and 6 more
 
 input: inputs:editor-scene-maps/pred430/chain/PredDiscNone-3-caged.rif
@@ -751,10 +758,10 @@ from: made by the editor (a save in a proof run); the level it was saved from is
 used-by: proof-predator-pickup-pistol-spear-stable
 
 input: inputs:editor-scene-maps/rain-shared-number/BreakoutB.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: the community map BreakoutB, the copy the rain scenario opens
+kind: copy
 sha256: 7d523411b838e4901980ddff408f0c3336eb61b21b56782ca3aebc7299d55deb
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: the copy of the BreakoutB of a map-pack page folder (page 23) taken on 2026-12-13 about 23:57 for the rain scenario (sha256 7d523411...), the same bytes as inputs:ground-proof-maps/breakoutb-community-7d523411.rif
 copy-from: inputs:ground-proof-maps/breakoutb-community-7d523411.rif
 used-by: acceptance-rain-shared-number
 
@@ -794,10 +801,10 @@ from: kept in the inputs folder; where the bytes came from is not recorded in th
 used-by: proof-set-parent-cage-old-save
 
 input: inputs:editor-scene-maps/set-parent/SetParentTrolley.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a map for the Set Parent scenarios: a trolley track object with riders
+kind: made
 sha256: d3560c5ea2e5c62dec4bfcf0a57d5eefe8da61c8b7ccfa048e27d1cc9441e84e
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: made on the night of 2026-12-08 to 12-09 by the map tool trolley-parent-map.js (Pboost3 to the smart gun; a SMOKE light parented to Bag11), first in a builds folder and then copied here with the same hash (the record: "data copied to editor-scene-maps")
 used-by: acceptance-avpx-off-parents, acceptance-click-wait-given-up, acceptance-set-parent-in-popup and 14 more
 
 input: inputs:editor-scene-maps/shapes-sulaco
@@ -1093,31 +1100,31 @@ copy-from: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
 used-by: acceptance-hierarchy-platform, acceptance-hierarchy-platform-damaged, acceptance-hierarchy-platform-picture
 
 input: inputs:owner-films
-what: a folder of pictures and files kept for scenarios (2 files, 21.8 MB)
-kind: kept
+what: a mapper's own film message1.smk (21,844,593 bytes, sha256 2a2985c8...) and a README.txt, for the film scenarios
+kind: copy
 tree-sha256: 60dfba4deb5194a198522d1ec3d6fcb644392af1b0382c830da5e3ea73bbee21
-from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+from: copied on 2026-11-24 from the backup of the mapper's Steam game folder (FMVs\message1.smk) made when a fresh Steam install moved it; README.txt in the folder says so
 used-by: acceptance-strategy-message-fmv-long
 
 input: inputs:owner-pack-copy/Pboost.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: a shape file of a mapper's Tools\shape_rifs pack, read-only
+kind: copy
 sha256: 61e6ee8e85f8d7f6af6baf83aac65a0dfd5d49af58f1c9d45225244cd8457819
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a read-only copy made on 2026-11-24 about 07:50 of the mapper's own Tools\shape_rifs pack file, for the measure of pack duplicates; a note beside it in the folder says so
 used-by: acceptance-picker-fold, acceptance-picker-resized
 
 input: inputs:owner-pack-copy/SADAR.rif
-what: a level or data file kept for the scenarios
-kind: kept
+what: a shape file of a mapper's Tools\shape_rifs pack, read-only
+kind: copy
 sha256: 882ceac1a05deb23b1f06161c0532730aa8436cc3d6a3f81d388f5eb9e3e3684
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: a read-only copy made on 2026-11-24 about 07:50 of the mapper's own Tools\shape_rifs pack file, for the measure of pack duplicates; a note beside it in the folder says so
 used-by: acceptance-picker-resized
 
 input: inputs:picker-his-game
-what: a folder of pictures and files kept for scenarios (866 files, 78.6 MB)
-kind: kept
+what: a copy of files of a mapper's game folder (Tools, avp_huds, avp_rifs, shape_rifs ...), for the picker data scenarios
+kind: copy
 tree-sha256: c281b96e1422aed2093beaff646241f02799bdcd238d0b677bb7c6d9677bc04b
-from: kept in the inputs folder; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+from: made on 2026-12-11 as copies of the mapper's own game files, for the data scenarios of the picker (the mapper's Tools\shape_rifs pack comes before game\shape_rifs in the lookup); the folder was named dietrich-picker-his-game and renamed picker-his-game
 used-by: proof-picker-hover-wrap, proof-picker-package-colony, proof-picker-package-control
 
 input: inputs:vasquez-try-run/data/avp_rifs/Hangar.RIF
@@ -1204,10 +1211,11 @@ copy-from: game:avp_huds/Staff_Hud.RIF
 used-by: hierarchy-dialog-staff
 
 input: inputs:vasquez-wpall-level/Genshd1.RIF
-what: a level or data file kept for the scenarios
-kind: kept
+what: Genshd1 (Colony) with the auto-plot v2d waypoints, for the waypoint scenarios
+kind: remade
 sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
-from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+from: the auto-plot v2d output of 2026-11-19 20:52 (a folder autoplot-genshd1-v2, Genshd1.RIF, sha256 21f1578e), which the disk clean-up of 2026-12-04 deleted with the folders of 16 scenarios
+remade: on 2026-12-06 22:45 from autoplot-genshd1-v2 (the same bytes as the v2d file, sha256 21f1578e...); the 16 scenarios that had lost their inputs then ran green (23:00)
 copy-from: inputs:dietrich-chain/Genshd1-v2d.RIF
 used-by: acceptance-waypoint-all-edit, acceptance-waypoint-all-gizmo, acceptance-waypoint-all-networks and 2 more
 

@@ -10,7 +10,8 @@
 //       a scenario names that no row lists, that has a ".." in it, or that is in neither root. It needs no game data and no inputs folder: only the text, so it runs anywhere.
 //       WHAT IT READS: every *.txt and *.sh scenario in the folder. A thing it cannot read is a REFUSAL in words and counted, never a skip: a line over 20,000 letters, a network path (\\server\share, //server/share),
 //       a word with ..\ or ../ in it, a scenario file with an odd name, a link or over 2 MiB. A *.sh scenario names its inputs in the defaults of its *_FROM variables (the game's folder, the program libraries
-//       it copies in and RUNS): those are read too (ShellPathsNamedIn). CI runs "rows" (checks.yml); "files" and "restore" need the real folders, so they are a by-hand check on the machine that holds them.
+//       it copies in and RUNS): those are read too (ShellPathsNamedIn). NOT READ, SO NOT CHECKED: every other default in a *.sh scenario: PLUGIN_MAPS (acceptance-plugin-map.sh: maps from the AvP-blender
+//       folder, which is in neither root) and PLUGIN_MAP_KEEP, HARNESS and DRIVE (programs), the *_WORK folders (written, not read), and acceptance-track-editing.sh's runner, lane and proofs paths. Issue #203 stays open for them. CI runs "rows" (checks.yml); "files" and "restore" need the real folders, so they are a by-hand check on the machine that holds them.
 //   node tools/check-scenario-inputs.js files   --inputs-root <folder> --game-root <folder>
 //       THE CHECK OF THE FILES THEMSELVES: every row's file (or folder) is there and its SHA-256 is the one in the list. A file whose hash differs is REFUSED, in words. A path that is a
 //       link, a device or a name Windows reads as one is refused before anything is read.
