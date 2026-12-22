@@ -340,6 +340,22 @@ int main()
 		}
 	}
 
+	// The run's folder goes when main ends, whichever way it ends (a return below that gives up early too), with what was made in it. The end of main
+	// removes it itself first, to say so if it can't; this is for every other way out.
+	struct FolderGoesAtEnd
+	{
+		std::wstring path;
+
+		~FolderGoesAtEnd()
+		{
+			if (!path.empty())
+			{
+				std::error_code ignored;
+				std::filesystem::remove_all(path, ignored);
+			}
+		}
+	} const folderGoes{ folder };
+
 	std::wstring const clip = folder + L"\\clip.mp4";
 
 	if (folder.empty() || !CreateDirectoryW((folder + L"\\FMVs").c_str(), nullptr))
