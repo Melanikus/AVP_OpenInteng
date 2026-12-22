@@ -52,6 +52,104 @@ function Same(a, b) {
 	return a.toLowerCase() === b.toLowerCase();
 }
 
+// ---- THE PATHS GIVEN ON THE COMMAND LINE ARE INPUT (Tao 3) -----------------------------------------------------------------------------------------------------------------------------
+// --inputs-root, --game-root, --list, --scenarios and the path of "hash" are checked before any use: CheckedPath refuses an empty or very long one, a control character (a NUL too), a path that is
+// not absolute (a drive and a folder, or a path from /; a relative path and a network path \\server are refused), a ".." or "." part, a device name, and (when it must be there) one that is not there,
+// is a link (the path itself is looked at WITHOUT following a link) or is not the kind of thing asked for (a plain folder, a plain file). Every path the program then opens, reads or lists goes
+// through Guard, which takes only a path inside one of the checked ones; anything else stops the program (exit 2), so no path made from a part of the command line leaves its folder.
+const kMostPathChars = 4096;
+const checkedPaths = [];   // lower-case, with / and no end slash
+
+function NormalPath(text) {
+	const plain = String(text).replace(/\\/g, '/').replace(/[/]+$/, '');
+
+	return /^[A-Za-z]:$/.test(plain) ? plain + '/' : plain;
+}
+
+// { path } (the path in one form, with /) or { why } (words for what is wrong with it); kind 'folder', 'file' or 'either'
+function CheckedPath(value, kind, mustExist) {
+	if (typeof value !== 'string' || value === '') {
+		return { why: 'is empty' };
+	}
+
+	if (value.length > kMostPathChars) {
+		return { why: 'is longer than ' + kMostPathChars + ' letters' };
+	}
+
+	if (/[\x00-\x1f\x7f]/.test(value)) {
+		return { why: 'has a control character in it (a NUL too)' };
+	}
+
+	if (!/^([A-Za-z]:[\\/]|[\\/](?![\\/]))/.test(value)) {
+		return { why: 'is not an absolute path (a drive and a folder, or a path from /): a relative path and a network path are refused' };
+	}
+
+	const parts = value.split(/[\\/]/);
+
+	if (parts.includes('..') || parts.includes('.')) {
+		return { why: 'has a "." or ".." part in it' };
+	}
+
+	if (parts.some((part, i) => (i > 0 || !/^[A-Za-z]:$/.test(part)) && kDeviceName.test(part))) {
+		return { why: 'has a part that Windows reads as a device' };
+	}
+
+	const plain = NormalPath(value);
+
+	if (mustExist) {
+		let s;
+
+		try {
+			s = fs.lstatSync(plain);
+		} catch (e) {
+			return { why: 'is not there' };
+		}
+
+		if (s.isSymbolicLink()) {
+			return { why: 'is a link, which is never followed' };
+		}
+
+		if (kind === 'folder' && !s.isDirectory()) {
+			return { why: 'is not a plain folder' };
+		}
+
+		if (kind === 'file' && !s.isFile()) {
+			return { why: 'is not a plain file' };
+		}
+
+		if (kind === 'either' && !s.isDirectory() && !s.isFile()) {
+			return { why: 'is neither a plain file nor a plain folder' };
+		}
+	}
+
+	return { path: plain };
+}
+
+function Trust(plainPath) {
+	checkedPaths.push(plainPath.toLowerCase());
+}
+
+function Inside(candidate) {
+	try {
+		Guard(candidate);
+		return true;
+	} catch (e) {
+		return false;
+	}
+}
+
+// the path itself when it is one of the checked ones or inside one (never through a "..", never a NUL), else the program stops: nothing is opened that a checked path does not hold
+function Guard(candidate) {
+	const plain = NormalPath(candidate);
+	const low = plain.toLowerCase();
+
+	if (plain.includes('\0') || plain.split('/').includes('..') || !checkedPaths.some((root) => low === root || low.startsWith(root.endsWith('/') ? root : root + '/'))) {
+		throw new Error('a path outside the checked folders was asked for: ' + Plain(candidate));
+	}
+
+	return plain;
+}
+
 // ---- THE LIST --------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 // A row's name "inputs:a/b" or "game:a/b" taken apart, or null and why
@@ -444,7 +542,7 @@ function CheckRows(list, scenarioFiles, roots) {
 
 function HashOfFile(file) {
 	const hash = crypto.createHash('sha256');
-	const fd = fs.openSync(file, 'r');
+	const fd = fs.openSync(Guard(file), 'r');
 	const buffer = Buffer.alloc(1024 * 1024);
 
 	try {
@@ -480,7 +578,7 @@ function WalkTree(folder) {
 		let names;
 
 		try {
-			names = fs.readdirSync(here.dir);
+			names = fs.readdirSync(Guard(here.dir));
 		} catch (e) {
 			return { refuse: 'a folder in it cannot be read (' + Plain(e.code) + ')' };
 		}
@@ -491,7 +589,7 @@ function WalkTree(folder) {
 			let s;
 
 			try {
-				s = fs.lstatSync(full);
+				s = fs.lstatSync(Guard(full));
 			} catch (e) {
 				return { refuse: 'an entry in it cannot be read (' + Plain(e.code) + '): ' + Plain(rel) };
 			}
@@ -544,7 +642,7 @@ function PlaceOf(name, roots) {
 		let s;
 
 		try {
-			s = fs.lstatSync(at);
+			s = fs.lstatSync(Guard(at));
 		} catch (e) {
 			return { missing: true, at };
 		}
@@ -617,16 +715,16 @@ function CheckRow(row, roots) {
 
 // the folder tree copied, verified before and after
 function CopyTree(from, to) {
-	fs.mkdirSync(to, { recursive: true });
+	fs.mkdirSync(Guard(to), { recursive: true });
 
-	for (const name of fs.readdirSync(from)) {
+	for (const name of fs.readdirSync(Guard(from))) {
 		const a = from + '/' + name;
 		const b = to + '/' + name;
 
-		if (fs.lstatSync(a).isDirectory()) {
+		if (fs.lstatSync(Guard(a)).isDirectory()) {
 			CopyTree(a, b);
 		} else {
-			fs.copyFileSync(a, b, fs.constants.COPYFILE_EXCL);
+			fs.copyFileSync(Guard(a), Guard(b), fs.constants.COPYFILE_EXCL);
 		}
 	}
 }
@@ -662,27 +760,27 @@ function RestoreRow(row, roots) {
 		// the nearest parent folder that is there is looked at without following a link (the ones below it are made new)
 		let up = parent;
 
-		while (!fs.existsSync(up)) {
+		while (Inside(up) && !fs.existsSync(up)) {
 			up = path.dirname(up);
 		}
 
-		if (fs.lstatSync(up).isSymbolicLink()) {
-			return { done: false, words: 'REFUSED ' + row.input + ': the folder it would go in is a link' };
+		if (!Inside(up) || fs.lstatSync(Guard(up)).isSymbolicLink()) {
+			return { done: false, words: 'REFUSED ' + row.input + ': the folder it would go in is a link, or is not inside its root' };
 		}
 
-		fs.mkdirSync(parent, { recursive: true });
+		fs.mkdirSync(Guard(parent), { recursive: true });
 
 		if (row.isTree) {
 			CopyTree(from.at, place.at);
 		} else {
-			fs.copyFileSync(from.at, place.at, fs.constants.COPYFILE_EXCL);
+			fs.copyFileSync(Guard(from.at), Guard(place.at), fs.constants.COPYFILE_EXCL);
 		}
 
 		const again = CheckRow(row, roots);
 
 		if (!again.good) {
 			// what restore has just written is taken out again: a put-back that does not check is not left lying where a scenario would read it
-			fs.rmSync(place.at, { recursive: true, force: true });
+			fs.rmSync(Guard(place.at), { recursive: true, force: true });
 
 			return { done: false, words: 'put back ' + row.input + ' from ' + source + ' but it did not check, so it was taken out again: ' + again.words };
 		}
@@ -701,7 +799,7 @@ function ReadScenarios(folder) {
 	const files = [];
 	const refusals = [];
 
-	for (const name of fs.readdirSync(folder).sort()) {
+	for (const name of fs.readdirSync(Guard(folder)).sort()) {
 		if (!/\.(txt|sh)$/i.test(name)) {
 			continue;
 		}
@@ -714,7 +812,7 @@ function ReadScenarios(folder) {
 		}
 
 		const full = folder + '/' + name;
-		const s = fs.lstatSync(full);
+		const s = fs.lstatSync(Guard(full));
 
 		if (!s.isFile()) {
 			refusals.push(name + ': the scenario file is a link or not a plain file: it is not read, so it is refused');
@@ -727,7 +825,7 @@ function ReadScenarios(folder) {
 		}
 
 		// between the lstat above and this read a file could be swapped for a link: the scenarios folder is the repository's own checkout and nobody else writes in it while the check runs
-		files.push({ name, sh, text: fs.readFileSync(full, 'latin1') });
+		files.push({ name, sh, text: fs.readFileSync(Guard(full), 'latin1') });
 	}
 
 	return { files, refusals };
@@ -754,21 +852,17 @@ function Main(argv) {
 	const command = positional[0];
 
 	if (command === 'hash' && positional.length === 2) {
-		let s;
+		const given = CheckedPath(positional[1], 'either', true);
 
-		try {
-			s = fs.lstatSync(positional[1]);
-		} catch (e) {
-			console.error('check-scenario-inputs: ' + Plain(positional[1]) + ' is not there');
+		if (given.why) {
+			console.error('check-scenario-inputs: ' + Plain(positional[1]) + ' ' + given.why);
 			return 2;
 		}
 
-		if (s.isSymbolicLink()) {
-			console.error('check-scenario-inputs: ' + Plain(positional[1]) + ' is a link: not followed');
-			return 2;
-		}
+		Trust(given.path);
 
-		const got = HashOfPlace({ at: positional[1].replace(/\\/g, '/'), stat: s }, s.isDirectory());
+		const s = fs.lstatSync(Guard(given.path));
+		const got = HashOfPlace({ at: given.path, stat: s }, s.isDirectory());
 
 		console.log(got.refuse ? 'REFUSED: ' + got.refuse : (s.isDirectory() ? 'tree-sha256: ' : 'sha256: ') + got.hash);
 		return got.refuse ? 1 : 0;
@@ -784,18 +878,38 @@ function Main(argv) {
 		return 2;
 	}
 
+	// every path from the command line is checked first (CheckedPath); the roots are looked at on disk only by "files" and "restore", which open them ("rows" reads text and never opens a root)
+	const mustLookAtRoots = command !== 'rows';
+	const given = { inputsRoot: CheckedPath(options.inputsRoot, 'folder', mustLookAtRoots), gameRoot: CheckedPath(options.gameRoot, 'folder', mustLookAtRoots), list: CheckedPath(options.list, 'file', true), scenarios: CheckedPath(options.scenarios, 'folder', true) };
+
+	for (const [option, flag] of [['inputsRoot', '--inputs-root'], ['gameRoot', '--game-root'], ['list', '--list'], ['scenarios', '--scenarios']]) {
+		if (given[option].why) {
+			console.error('check-scenario-inputs: ' + flag + ' ' + Plain(options[option]) + ' ' + given[option].why);
+			return 2;
+		}
+	}
+
+	options.inputsRoot = given.inputsRoot.path;
+	options.gameRoot = given.gameRoot.path;
+	options.list = given.list.path;
+	options.scenarios = given.scenarios.path;
+
+	for (const checked of [given.list.path, given.scenarios.path].concat(mustLookAtRoots ? [given.inputsRoot.path, given.gameRoot.path] : [])) {
+		Trust(checked);
+	}
+
 	const roots = { inputs: options.inputsRoot, game: options.gameRoot };
 	let listText;
 
 	try {
-		const s = fs.statSync(options.list);
+		const s = fs.statSync(Guard(options.list));
 
 		if (s.size > kMostListBytes) {
 			console.error('check-scenario-inputs: the list is bigger than ' + kMostListBytes + ' bytes');
 			return 2;
 		}
 
-		listText = fs.readFileSync(options.list, 'utf8');
+		listText = fs.readFileSync(Guard(options.list), 'utf8');
 	} catch (e) {
 		console.error('check-scenario-inputs: the list ' + Plain(options.list) + ' cannot be read');
 		return 2;
@@ -871,8 +985,13 @@ function Main(argv) {
 	return bad === 0 ? 0 : 1;
 }
 
-module.exports = { ParseList, PathsNamedIn, ShellPathsNamedIn, ReadScenarios, Classify, CheckRows, CheckRow, RestoreRow, HashOfFile, WalkTree, SplitName };
+module.exports = { ParseList, PathsNamedIn, ShellPathsNamedIn, ReadScenarios, CheckedPath, Trust, Guard, Classify, CheckRows, CheckRow, RestoreRow, HashOfFile, WalkTree, SplitName };
 
 if (require.main === module) {
-	process.exitCode = Main(process.argv.slice(2));
+	try {
+		process.exitCode = Main(process.argv.slice(2));
+	} catch (e) {
+		console.error('check-scenario-inputs: stopped: ' + Plain(e && e.message));
+		process.exitCode = 2;
+	}
 }

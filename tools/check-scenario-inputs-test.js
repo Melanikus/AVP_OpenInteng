@@ -393,6 +393,106 @@ for (const [name, text] of [['mixed-1', '\\/server/share/x.rif'], ['mixed-2', '/
 r = RowsOn({ 'file-words.txt': named + 'expect the status says file: nothing was saved\n' });
 Check(!r.text.includes('network path'), '(12) the word "file:" in a sentence is not taken for a file address');
 
+// ---- (13) THE PATHS ON THE COMMAND LINE ARE INPUT: each is checked before any use, in words, with exit 2 (the static scan found the roots and the list and the "hash" path used as they came)
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)));
+const refused = (r2, part) => r2.code === 2 && r2.text.includes(part);
+
+r = Run('rows', ['--inputs-root', 'relative/inputs']);
+Check(refused(r, 'is not an absolute path'), '(13) a relative --inputs-root is REFUSED');
+r = Run('rows', ['--game-root', 'inputs']);
+Check(refused(r, 'is not an absolute path'), '(13) a relative --game-root is REFUSED');
+r = Run('rows', ['--inputs-root', inputs + '/../elsewhere']);
+Check(refused(r, '".." part'), '(13) a --inputs-root with a .. part is REFUSED');
+r = Run('rows', ['--inputs-root', inputs + '/./maps']);
+Check(refused(r, '".." part'), '(13) a --inputs-root with a . part is REFUSED');
+r = Run('rows', ['--inputs-root', inputs + '/bad\x01name']);
+Check(refused(r, 'control character'), '(13) a --inputs-root with a control character is REFUSED');
+r = Run('rows', ['--inputs-root', '//server/share/inputs']);
+Check(refused(r, 'is not an absolute path'), '(13) a network --inputs-root is REFUSED');
+r = Run('rows', ['--inputs-root', temp + '/con']);
+Check(refused(r, 'device'), '(13) a --inputs-root named as a Windows device is REFUSED');
+r = Run('rows', ['--inputs-root', '']);
+Check(refused(r, 'is empty') || refused(r, 'roots are given'), '(13) an empty --inputs-root is REFUSED');
+r = Run('rows', ['--inputs-root', 'x'.repeat(5000)]);
+Check(refused(r, 'is longer than'), '(13) a --inputs-root of 5,000 letters is REFUSED');
+
+r = Run('files', ['--inputs-root', temp + '/no-such-folder']);
+Check(refused(r, 'is not there'), '(13) "files": a --inputs-root that is not there is REFUSED, not trusted');
+fs.mkdirSync(temp + '/s13-empty', { recursive: true });
+r = Run('rows', ['--inputs-root', temp + '/no-such-folder', '--scenarios', temp + '/s13-empty']);
+Check(r.code === 0, '(13) "rows" reads text only: a root that is not there is fine for it (CI has no folder)');
+r = Run('files', ['--inputs-root', inputs + '/maps/one.rif']);
+Check(refused(r, 'is not a plain folder'), '(13) "files": a --inputs-root that is a file is REFUSED');
+
+{
+	let linked13 = true;
+
+	try {
+		fs.symlinkSync(inputs, temp + '/inputs-link', 'junction');
+	} catch (e) {
+		linked13 = false;
+		console.log('  skipped  (13) a root that is a link: this machine cannot make a link (' + e.code + ')');
+	}
+
+	if (linked13) {
+		r = Run('files', ['--inputs-root', temp + '/inputs-link']);
+		Check(refused(r, 'is a link'), '(13) "files": a --inputs-root that is a link is REFUSED, never followed');
+		r = childProcess.spawnSync(process.execPath, [tool, 'hash', temp + '/inputs-link'], { encoding: 'utf8' });
+		Check(r.status === 2 && (r.stderr || '').includes('is a link'), '(13) "hash" of a link is REFUSED');
+		fs.rmdirSync(temp + '/inputs-link');
+	}
+}
+
+r = Run('rows', ['--list', 'list.txt']);
+Check(refused(r, 'is not an absolute path'), '(13) a relative --list is REFUSED');
+r = Run('rows', ['--list', temp + '/../list.txt']);
+Check(refused(r, '".." part'), '(13) a --list with a .. part is REFUSED');
+r = Run('rows', ['--list', inputs]);
+Check(refused(r, 'is not a plain file'), '(13) a --list that is a folder is REFUSED');
+r = Run('rows', ['--list', temp + '/no-such-list.txt']);
+Check(refused(r, 'is not there'), '(13) a --list that is not there is REFUSED');
+r = Run('rows', ['--scenarios', 'scenarios']);
+Check(refused(r, 'is not an absolute path'), '(13) a relative --scenarios is REFUSED');
+r = Run('rows', ['--scenarios', listFile]);
+Check(refused(r, 'is not a plain folder'), '(13) a --scenarios that is a file is REFUSED');
+
+for (const [what, argument] of [['a relative path', 'maps/one.rif'], ['a path with ..', inputs + '/../inputs/maps/one.rif'], ['a path that is not there', inputs + '/maps/none.rif'], ['a network path', '//server/share/x']]) {
+	r = childProcess.spawnSync(process.execPath, [tool, 'hash', argument], { encoding: 'utf8' });
+	Check(r.status === 2, '(13) "hash" of ' + what + ' is REFUSED (exit 2): ' + (r.stderr || '').trim().slice(0, 90));
+}
+
+// Guard: nothing is opened that a checked path does not hold (the module's own functions)
+{
+	const mod = require(tool);
+
+	Check(mod.CheckedPath('maps', 'folder', false).why !== undefined, '(13) CheckedPath refuses a relative path');
+	Check(mod.CheckedPath(inputs, 'folder', true).path === inputs, '(13) CheckedPath takes a plain folder and gives it back with /');
+
+	let stopped = false;
+
+	try {
+		mod.Guard(inputs + '/maps/one.rif');
+	} catch (e) {
+		stopped = true;
+	}
+
+	Check(stopped, '(13) Guard stops a path before any folder was checked');
+	mod.Trust(inputs);
+	Check(mod.Guard(inputs + '/maps/one.rif') === inputs + '/maps/one.rif', '(13) Guard lets a path inside a checked folder through');
+
+	for (const bad of [inputs + '/../outside.txt', temp + '/other/x.txt', inputs + '-sibling/x.txt', inputs.slice(0, -1)]) {
+		stopped = false;
+
+		try {
+			mod.Guard(bad);
+		} catch (e) {
+			stopped = true;
+		}
+
+		Check(stopped, '(13) Guard stops ' + bad.slice(temp.length));
+	}
+}
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;
