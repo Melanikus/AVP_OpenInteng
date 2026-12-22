@@ -84,10 +84,27 @@ Set-Content -LiteralPath $noInput -Value '' -NoNewline
 
 # THE OBJECT CACHE (added 2026-12-21): many tests compile the same files with the same options (on 2026-12-21, 367 tests compiled 6,238 files, of 1,320 different
 # file-and-options pairs), so each pair is compiled once in a run and its object kept here, named by a hash of all that makes it: the test's compile options (its
-# .args without its sources), the file's path and bytes, the MSVC, and whether the sanitizer is on. A later test with the same pair links that object. It is made
-# EMPTY at the start of every run, so an object never outlives the headers it was compiled against (they are not in its name): this only saves work inside one run.
-# Emptied by .NET's own delete, as the scratch folders are below (Remove-Item -Recurse can follow a junction under Windows PowerShell 5.1).
-$objectCache = Join-Path $OutFolder 'object-cache'
+# .args without its sources), the file's path and bytes, the MSVC, and whether the sanitizer is on. A later test with the same pair links that object.
+# ONE CACHE PER RUN: the folder is object-cache-<this run's process number>, made empty at its start and deleted at its end, so an object never outlives the headers
+# it was compiled against (they are not in its name), and two runs given the same -OutFolder at the same time (two parts, a -Only beside a full run) never empty or
+# fill each other's. A cache left by a run that was stopped (its process is gone) is deleted at the next run's start.
+# Deleted by .NET's own delete, as the scratch folders are below (Remove-Item -Recurse can follow a junction under Windows PowerShell 5.1).
+# TWO RUNS STARTING TOGETHER would both find the same left cache and delete it at once (measured: each was refused files the other was deleting, and one run
+# stopped). So the left caches are looked for and deleted by one run at a time, under a lock of the machine's (a named mutex): the next run waits for it, then finds
+# them gone. A run that died holding the lock leaves it "abandoned", which Windows hands to the next one, and that is fine here.
+$cacheLock = New-Object System.Threading.Mutex($false, 'Local\AVP_OpenInteng-run-unit-tests-object-caches')
+try { [void]$cacheLock.WaitOne() } catch [System.Threading.AbandonedMutexException] { }
+try {
+    foreach ($left in @(Get-ChildItem -LiteralPath $OutFolder -Directory -Filter 'object-cache-*')) {
+        if ($left.Name -cmatch '^object-cache-([0-9]+)$' -and -not (Get-Process -Id ([int]$Matches[1]) -ErrorAction SilentlyContinue)) {
+            [System.IO.Directory]::Delete($left.FullName, $true)
+        }
+    }
+} finally {
+    $cacheLock.ReleaseMutex()
+    $cacheLock.Dispose()
+}
+$objectCache = Join-Path $OutFolder "object-cache-$PID"
 if (Test-Path -LiteralPath $objectCache) { [System.IO.Directory]::Delete($objectCache, $true) }
 New-Item -ItemType Directory -Force $objectCache | Out-Null
 $hasher = [System.Security.Cryptography.SHA256]::Create()
@@ -187,9 +204,8 @@ foreach ($test in $tests) {
         [System.IO.File]::WriteAllText($settingsFile, $settings)
     }
 
-    # The objects go to the test's own folder. A forward slash ends the folder's name, so no backslash sits before a closing quote
-    # (which Windows would read as a quote). Under the sanitizer its options come first, ahead of the settings, which can end with /link:
-    # everything after that goes to the linker. /Zi gives the reports their file and line; its .pdb goes to the test's folder too.
+    # The test's program goes to the test's own folder; its objects go to the run's object cache (below). A forward slash
+    # ends a folder's name, so no backslash sits before a closing quote (which Windows would read as a quote).
     $buildLog = Join-Path $folder 'build.txt'
     if (Test-Path -LiteralPath $buildLog) { Remove-Item -LiteralPath $buildLog -Force }
 
@@ -369,6 +385,7 @@ foreach ($test in $tests) {
 "Run on a machine with the game's own files ($($needsGame.Count), not counted as passed): $($needsGame -join ', ')"
 if ($Libraries -ceq 'without') { "Run where the libraries are built (-Libraries with; $($elsewhere.Count), not counted here): $($elsewhere -join ', ')" }
 "Objects: $compiledCount compiled, $reusedCount taken from an earlier test of this run"
+[System.IO.Directory]::Delete($objectCache, $true)   # this run's cache goes with it (above)
 "$($passed.Count) passed, $($failed.Count) failed$(if ($Sanitize) { ', under the address sanitizer' })"
 foreach ($line in $failed) { "::error::$line" }
 if ($failed.Count -gt 0 -or $passed.Count -eq 0) { exit 1 }
