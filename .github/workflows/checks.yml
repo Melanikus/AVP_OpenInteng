@@ -354,7 +354,7 @@ jobs:
         run: bash tools/ci-proven-test.sh
       - name: The pin check reads a skipped check only with that proof
         run: bash tools/check-pin-test.sh
-      - name: The Unit tests result job passes a proven skip and nothing else that is skipped, failed or cancelled
+      - name: Each result job (Unit tests, and Unit tests under the address sanitizer) passes a proven skip and nothing else that is skipped, failed or cancelled
         run: bash tools/unit-tests-result-test.sh
       # The release's own check of a commit's checks, run against a stand-in GitHub with the answers of a proven push: a skipped matrix job is listed under its unexpanded name, so the release asks for the result job above
       - name: The release reads the checks of a proven push, and refuses the ones it must

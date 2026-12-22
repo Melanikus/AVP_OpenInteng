@@ -337,7 +337,7 @@ jobs:
 
   # THE ONE NAME THE SANITIZER'S PARTS ANSWER TO (2026-12-21), as "Unit tests" is for the plain parts: a SKIPPED matrix job never expands its name, so the
   # release and the proof read this job, whose name is the same every time, never the parts' names. "if: always()": it is never skipped (a skipped required
-  # check counts as passed); it passes when every part did, and a skip is a pass ONLY when the first job proved this exact code.
+  # check counts as passed); it passes when every part did, and a skip is a pass ONLY when the first job proved this exact code. tools/unit-tests-result-test.sh tries it as it tries "Unit tests".
   unit-tests-sanitizer-result:
     name: Unit tests under the address sanitizer
     needs: [proven, unit-tests-sanitizer]
