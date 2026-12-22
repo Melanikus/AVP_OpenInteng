@@ -225,11 +225,12 @@ function PathsNamedIn(text) {
 			continue;
 		}
 
-		// \\ or // that can START a network path: at the start of the line or after any character that is not a letter, a digit or one of _ [ ] \ / : . -
+		// THE NETWORK CHECK READS THE .txt SCENARIOS ONLY (the *.sh scenarios are read by ShellPathsNamedIn, which refuses by its own rules).
+		// Two or more separators of either kind (\\ // \/ /\) that can START a network path: at the start of the line or after any character that is not a letter, a digit or one of _ [ ] \ / : . -
 		// (so after a space, a quote, a comma, a semicolon, = or ( it does start one; "https://", "C:\\" and "C://" are the drive or a URL; a letter before it is the middle of a word,
-		// and a [\\/] in a regular expression of an inline script is not a path)
-		if (/(^|[^A-Za-z0-9_[\]\\/:.-])(\\\\|\/\/)/.test(line)) {
-			found.push({ refuse: 'has \\\\ or // where a network path (\\\\server\\share, //server/share) could start: the editor opens those and no root places them, so it is refused', line: n + 1 });
+		// and a [\\/] in a regular expression of an inline script is not a path). Windows reads the mixed pairs as a network path too (\/server/share is \\server\share). A "file:" address is refused too.
+		if (/(^|[^A-Za-z0-9_[\]\\/:.-])(\\\\|\/\/)/.test(line) || /(^|[^A-Za-z0-9_[\]\\/:.-])[\\/]{2,}[A-Za-z0-9_.$-]+[\\/]/.test(line) || /(^|[^A-Za-z0-9_])file:[\\/]/i.test(line)) {
+			found.push({ refuse: 'has \\\\ or // (or a mix of them, or "file:/") where a network path (\\\\server\\share, //server/share) could start: the editor opens those and no root places them, so it is refused', line: n + 1 });
 		}
 
 		if (/(^|[^A-Za-z0-9.])\.\.[\\/]/.test(line)) {
@@ -274,7 +275,19 @@ function PathsNamedIn(text) {
 // The /c/ spelling is the drive C: (as MSYS writes it). Nothing is run.
 function ShellPathsNamedIn(text) {
 	const found = [];
-	const lines = text.replace(/\r/g, '').split('\n');
+	// a line that ends in a backslash goes on in the next one, as the shell reads it: they are joined (the first line's number is the one printed)
+	const lines = [];
+	const at = [];
+
+	for (const raw of text.replace(/\r/g, '').split('\n')) {
+		if (lines.length > 0 && /(^|[^\\])(\\\\)*\\$/.test(lines[lines.length - 1])) {
+			lines[lines.length - 1] = lines[lines.length - 1].replace(/\\$/, '') + raw;
+		} else {
+			lines.push(raw);
+			at.push(at.length === 0 ? 1 : at[at.length - 1] + 1);
+		}
+	}
+
 	let x = null;
 
 	for (let n = 0; n < lines.length; n++) {
@@ -285,7 +298,7 @@ function ShellPathsNamedIn(text) {
 		}
 
 		if (line.length > kMostLineChars) {
-			found.push({ refuse: 'the line is longer than ' + kMostLineChars + ' letters: it is not read, so it is refused', line: n + 1 });
+			found.push({ refuse: 'the line is longer than ' + kMostLineChars + ' letters: it is not read, so it is refused', line: at[n] });
 			continue;
 		}
 
@@ -299,7 +312,21 @@ function ShellPathsNamedIn(text) {
 		}
 
 		if (/(^|[\s;&|(])X\+?=/.test(line) || /(^|[\s;&|(])(export|readonly|declare|typeset|local)\s+(-[A-Za-z]+\s+)*X(\+?=|\s|;|$)/.test(line)) {
-			found.push({ refuse: 'sets X again (or sets it in a form this check does not read): X would not be the folder it was first given, so it is refused', line: n + 1 });
+			found.push({ refuse: 'sets X again (or sets it in a form this check does not read): X would not be the folder it was first given, so it is refused', line: at[n] });
+			continue;
+		}
+
+		// THE ALLOWLIST BEHIND THE LIST ABOVE: after the one plain X= line, X may appear only as $X or ${X}. Any other X on a line (a bare word: eval "X=..", bash -c, read X, printf -v X, for X in,
+		// X[0]=, unset X, getopts, mapfile, a backtick, ...; or ${X:=...} and the like) is a form this check does not read, so it is refused. Another script read in (source, .) is refused too.
+		const rest = line.replace(/\$\{X\}/g, '').replace(/\$X(?![A-Za-z0-9_])/g, '');
+
+		if (/(?<![A-Za-z0-9_$])X(?![A-Za-z0-9_])/.test(rest) || /\$\{X/.test(rest)) {
+			found.push({ refuse: 'uses X in a form this check does not read (only $X and ${X} are read, after the one plain X= line): it is refused', line: at[n] });
+			continue;
+		}
+
+		if (/(^|[;&|(`]\s*)(source|\.)\s+\S/.test(line)) {
+			found.push({ refuse: 'reads another script in (source or .), which this check does not read: it is refused', line: at[n] });
 			continue;
 		}
 
@@ -308,7 +335,7 @@ function ShellPathsNamedIn(text) {
 
 			if (/\$\{?X\}?/.test(value)) {
 				if (x === null) {
-					found.push({ refuse: 'the default of ' + m[1] + ' names $X and the script has no plain X= line before it: not read, so it is refused', line: n + 1 });
+					found.push({ refuse: 'the default of ' + m[1] + ' names $X and the script has no plain X= line before it: not read, so it is refused', line: at[n] });
 					continue;
 				}
 
@@ -316,11 +343,11 @@ function ShellPathsNamedIn(text) {
 			}
 
 			if (/[$`"';|&<>()*?]/.test(value) || value.includes('..') || !/^(\/[A-Za-z]\/|[A-Za-z]:\/)/.test(value)) {
-				found.push({ refuse: 'the default of ' + m[1] + ' is not a plain drive path that this check can read: it is refused', line: n + 1 });
+				found.push({ refuse: 'the default of ' + m[1] + ' is not a plain drive path that this check can read: it is refused', line: at[n] });
 				continue;
 			}
 
-			found.push({ path: value.replace(/^\/([A-Za-z])\//, (all, d) => d.toUpperCase() + ':/').replace(/[/]+$/, ''), line: n + 1 });
+			found.push({ path: value.replace(/^\/([A-Za-z])\//, (all, d) => d.toUpperCase() + ':/').replace(/[/]+$/, ''), line: at[n] });
 		}
 	}
 

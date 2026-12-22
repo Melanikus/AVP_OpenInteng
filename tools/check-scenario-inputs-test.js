@@ -357,6 +357,42 @@ for (const [name, line] of [['x-plus', 'X+=/more'], ['x-export', 'export X=/c/ou
 r = RowsOn({ 'x-once.sh': shellWith('realX=$(cd "$X" && pwd -P)\n') });
 Check(r.code === 0, '(11) a name that only ends in X (realX=) is not a second X');
 
+// ---- (12) THE THIRD REVIEW: X as an ALLOWLIST (only $X and ${X} after the one plain X= line), mixed separators in a network path, file:
+// each form that used to pass with the FIRST X read is a refusal now, with the line's number
+const xForms = [
+	['x-eval', 'eval "X=/c/outside"'], ['x-bashc', 'bash -c "X=/c/outside"'], ['x-read', 'read X'], ['x-read-r', 'read -r X'], ['x-printf', 'printf -v X %s /c/outside'],
+	['x-for', 'for X in /c/outside; do :; done'], ['x-default', ': ${X:=/c/outside}'], ['x-index', 'X[0]=/c/outside'], ['x-unset', 'unset X'], ['x-getopts', 'getopts a X'],
+	['x-mapfile', 'mapfile X'], ['x-backtick', '`X=/c/outside`'], ['x-parens', '$(X=/c/outside)'], ['x-braces-length', 'echo ${#X}'], ['x-braces-sub', 'echo ${X:-/c/other}'],
+];
+
+for (const [name, line] of xForms) {
+	r = RowsOn({ [name + '.sh']: shellWith(line + '\n') });
+	Check(r.code === 1 && r.text.includes(name + '.sh:3') && (r.text.includes('sets X again') || r.text.includes('uses X in a form')), '(12) "' + line + '" is REFUSED');
+}
+
+r = RowsOn({ 'x-source.sh': shellWith('. ./other.sh\n') });
+Check(r.code === 1 && r.text.includes('x-source.sh:3') && r.text.includes('reads another script'), '(12) a sourced script (". ./other.sh") is REFUSED');
+r = RowsOn({ 'x-source2.sh': shellWith('cd /tmp && source ./other.sh\n') });
+Check(r.code === 1 && r.text.includes('x-source2.sh:3') && r.text.includes('reads another script'), '(12) "source" after && is REFUSED');
+
+r = RowsOn({ 'x-continued.sh': shellWith('Y=1 \\\nX=/c/outside\n') });
+Check(r.code === 1 && r.text.includes('x-continued.sh:3'), '(12) X set on a continuation line (Y=1 \\ <newline> X=...) is REFUSED, at the first line\'s number');
+r = RowsOn({ 'x-split-word.sh': shellWith('ex\\\nport X=/c/outside\n') });
+Check(r.code === 1 && r.text.includes('x-split-word.sh:3'), '(12) a word split by a continuation (ex\\ <newline> port X=...) is REFUSED');
+r = RowsOn({ 'x-split-assign.sh': shellWith('X\\\n=/c/outside\n') });
+Check(r.code === 1 && r.text.includes('x-split-assign.sh:3'), '(12) an assignment split by a continuation is REFUSED');
+
+r = RowsOn({ 'x-plain-uses.sh': shellWith('realX=$(cd "$X" && pwd -P)\nz="${X}/sub" w="$X/sub" v=$XY\nfrom2="${GAME_FROM:-$X/maps/one.rif}"\n') });
+Check(!r.text.includes('uses X in a form') && !r.text.includes('sets X again'), '(12) $X, ${X}, $XY and realX are not refused');
+
+for (const [name, text] of [['mixed-1', '\\/server/share/x.rif'], ['mixed-2', '/\\server\\share'], ['mixed-3', '/\\\\server\\share'], ['mixed-4', '\\//server/share/x.rif'], ['mixed-5', 'x;\\/server/share/x.rif'], ['file-url', 'file:///c:/secret.rif'], ['file-unc', 'FILE:\\\\server\\share\\x.rif']]) {
+	r = RowsOn({ [name + '.txt']: named + 'open ' + text + '\n' });
+	Check(r.code === 1 && r.text.includes(name + '.txt:2') && r.text.includes('network path'), '(12) "' + text + '" is REFUSED');
+}
+
+r = RowsOn({ 'file-words.txt': named + 'expect the status says file: nothing was saved\n' });
+Check(!r.text.includes('network path'), '(12) the word "file:" in a sentence is not taken for a file address');
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;
