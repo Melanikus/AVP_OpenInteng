@@ -546,6 +546,21 @@ fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent
 r = Run('files');
 Check(r.code === 1 && r.text.includes('it is there and the scenarios mean it NOT to be'), '(15) an absent row that names a folder that IS there is still refused');
 
+// ---- (16) THE LAST NITS: "time -p ." and a redirection in front of the dot; a refused absent path is not counted as a row
+for (const [name, line] of [['time-p', 'time -p . ./o.sh'], ['time-two', 'time -p -v . ./o.sh'], ['redirect-out', '>/dev/null . ./o.sh'], ['redirect-err', '2>&1 . ./o.sh'], ['redirect-in', '</dev/null . ./o.sh'], ['redirect-then', 'if true; then 2>/dev/null . ./o.sh; fi']]) {
+	r = RowsOn({ ['n1-' + name + '.sh']: shellLines([line]) });
+	Check(r.code === 1 && r.text.includes('n1-' + name + '.sh:3:') && r.text.includes('reads another script or text in'), '(16) "' + line + '" is REFUSED');
+}
+
+for (const [name, line] of [['cp-redirect', 'cp a.txt . 2>/dev/null'], ['time-plain', 'time ls -l ./x'], ['redirect-plain', 'ls >/dev/null ./x'], ['echo-redirect', 'echo done >/dev/null']]) {
+	r = RowsOn({ ['n1-ok-' + name + '.sh']: shellLines([line]) });
+	Check(!r.text.includes('reads another script or text in'), '(16) "' + line + '" is not taken for a script read in');
+}
+
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/nul\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('1 of 1 rows are as the list says, 1 absent path REFUSED') && !/\b-\d+ of/.test(r.text), '(16) a refused absent path is counted as itself, not against the rows ("1 of 1 rows ..., 1 absent path REFUSED")');
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;
