@@ -10,7 +10,8 @@
 #     counted as passed, and the team runs it where the game is installed.
 #   - Unit tests under the address sanitizer (1 of 4 .. 4 of 4): the same tests, each built and run with the sanitizer (run-unit-tests.ps1
 #     -Sanitize), which stops a test at its first read or write outside what it was given, a report that fails it (2026-11-24: a looping
-#     "gun reload" was a heap-use-after-free that every test passed). OI #133.
+#     "gun reload" was a heap-use-after-free that every test passed). OI #133. The result job "Unit tests under the address sanitizer" after
+#     them answers for all four, under a name that is the same every time.
 #     On Linux, the 64-bit job below builds its tests again with ASan and UBSan (-DOI_SANITIZE=ON) and runs them with ctest.
 #   - Build the editor on Linux (64-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
 #     It takes the pinned sources and headers the first job fetched (the artifact), so it needs no network of its own but the distribution's package archive.
@@ -89,7 +90,7 @@ jobs:
           proven=false
           answer="not proven: this is not a push to main"
           if [ "$EVENT" = "push" ]; then
-            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
+            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Unit tests under the address sanitizer' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
               proven=true
               set -- $answer
               answer="proven by PR #$3, head $2: every check below that this run skips was a success there"
@@ -222,12 +223,13 @@ jobs:
       # copy built with the sanitizer, and the list can't drift from the game's (a list typed in here once kept libogg and libvorbis after
       # the game dropped them).
       # They go into an install folder of their own, so the one the editor was built from is never touched, and their folder is then moved beside it
-      # as vcpkg_installed/x86-windows-asan, where run-unit-tests.ps1 -Sanitize looks. Nothing that ships is built with them. vcpkg's kept builds are
-      # shared with the step above (each build is named by a hash that includes its triplet).
+      # as vcpkg_installed/x86-windows-asan, where run-unit-tests.ps1 -Sanitize looks. Nothing that ships is built with them. They are built from
+      # source in this run, as every library is: no kept build of another run is taken.
       - name: Build the libraries the unit tests use again, with the address sanitizer
         shell: pwsh
+        # VCPKG_BINARY_SOURCES clear: built from source here, never taken from a kept build of another run (Tao 1)
         env:
-          VCPKG_BINARY_SOURCES: clear;files,${{ runner.temp }}\vcpkg-archives,readwrite
+          VCPKG_BINARY_SOURCES: clear
           VCPKG_DOWNLOADS: ${{ runner.temp }}\vcpkg-downloads
         run: |
           $vcpkg = Join-Path $env:RUNNER_TEMP 'vcpkg\vcpkg.exe'
@@ -311,6 +313,8 @@ jobs:
   # fixed in the code, never taken off the list.
   unit-tests-sanitizer:
     name: Unit tests under the address sanitizer (${{ matrix.part }} of 4)
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}   # skipped only when the pull request proved this code (the first job); a failed first job runs it
     runs-on: windows-2025-vs2026   # pinned, as above
     timeout-minutes: 60            # MEASURED (2026-11-24, the team's PC): 52 tests under the sanitizer, one after another, in 10.7 min; a quarter of 2026-12-21's 367 is about 92, about 19 min
     strategy:
@@ -330,6 +334,27 @@ jobs:
         env:
           PART: ${{ matrix.part }}
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4 -Sanitize
+
+  # THE ONE NAME THE SANITIZER'S PARTS ANSWER TO (2026-12-21), as "Unit tests" is for the plain parts: a SKIPPED matrix job never expands its name, so the
+  # release and the proof read this job, whose name is the same every time, never the parts' names. "if: always()": it is never skipped (a skipped required
+  # check counts as passed); it passes when every part did, and a skip is a pass ONLY when the first job proved this exact code.
+  unit-tests-sanitizer-result:
+    name: Unit tests under the address sanitizer
+    needs: [proven, unit-tests-sanitizer]
+    if: always()
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
+    timeout-minutes: 5
+    steps:
+      - name: Say how it went
+        env:
+          PARTS: ${{ needs.unit-tests-sanitizer.result }}
+          PROVEN: ${{ needs.proven.outputs.proven }}
+        run: |
+          echo "The four parts of the unit tests under the address sanitizer: $PARTS. Proven by the pull request: ${PROVEN:-no}."
+          # Skipped is a pass ONLY when the first job proved this exact code (tools/ci-proven.sh): every part was a success on the pull request. Skipped any other way is a failure.
+          if [ "$PROVEN" = "true" ] && [ "$PARTS" = "skipped" ]; then echo "Every unit test passed under the address sanitizer on the pull request this code came from, and this run did not repeat them (the first job's line says which pull request)"; exit 0; fi
+          if [ "$PARTS" != "success" ]; then echo "At least one part under the address sanitizer failed, didn't run or was cancelled. The part's own job says which, and why."; exit 1; fi
+          echo "Every unit test passed under the address sanitizer"
 
   # THE EDITOR ON LINUX, 64-bit only (the project's decision of 2026-12-20, "64-bit only": the Linux editor and its package are 64-bit; the 32-bit build, the Windows editor's own word size, stays a check a developer
   # makes on a machine with gcc's multilib), from projects/linux's CMake as the team builds it: the pinned
