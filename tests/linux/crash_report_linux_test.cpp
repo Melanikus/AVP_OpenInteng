@@ -52,6 +52,20 @@ static void Check(bool holds, std::string const &what)
 static volatile int zero = 0;
 static volatile char *volatile nothing = nullptr;
 
+// THE TWO CRASHES MADE ON PURPOSE, each in a function of its own that the undefined-behaviour sanitizer leaves alone (added 2026-12-21, for the tests' sanitizer build,
+// CMakeLists.txt OI_SANITIZE): a write through a null pointer and a division by zero ARE what this test is about, and the sanitizer would stop the child at them, before the
+// signal its handler is there to record. Only these two lines are left unwatched; the handler and everything else in the test are watched as always. noinline, so they stay
+// functions of their own.
+__attribute__((noinline, no_sanitize("undefined"))) static void CrashByANullWrite()
+{
+	*nothing = 1;
+}
+
+__attribute__((noinline, no_sanitize("undefined"))) static int CrashByADivisionByZero()
+{
+	return 100 / zero;
+}
+
 static volatile int recursionStops = 0;   // never set: only there so the compiler cannot see the recursion has no end
 
 static int Recurse(int depth)
@@ -96,7 +110,7 @@ static void FlusherThread(int wakeRead, int answerWrite, std::string log, bool m
 
 static void EarlierHandlerThatCrashes(int, siginfo_t *, void *)
 {
-	*nothing = 1;   // a second crash, inside the call our handler makes to the one that was set before it
+	CrashByANullWrite();   // a second crash, inside the call our handler makes to the one that was set before it
 }
 
 static void EarlierHandler(int, siginfo_t *, void *)
@@ -206,7 +220,7 @@ static int Child(char const *word)
 
 	if (what == "null" || what == "inhandler" || what == "flusher" || what == "flusher-mute" || what == "mapscut" || what == "chain" || what == "chaincrash" || what == "link" || what == "pipe" || what == "folder" || what == "hard")
 	{
-		*nothing = 1;
+		CrashByANullWrite();
 	}
 	else if (what == "nofiles")
 	{
@@ -214,7 +228,7 @@ static int Child(char const *word)
 		{
 		}   // every descriptor taken, as a leak of them would: the handler must not need a new one
 
-		*nothing = 1;
+		CrashByANullWrite();
 	}
 	else if (what == "onpurpose")
 	{
@@ -223,7 +237,7 @@ static int Child(char const *word)
 	}
 	else if (what == "fpe")
 	{
-		return 100 / zero;
+		return CrashByADivisionByZero();
 	}
 	else if (what == "abort")
 	{
@@ -238,7 +252,7 @@ static int Child(char const *word)
 		most.rlim_max = RLIM_INFINITY;
 		setrlimit(RLIMIT_AS, &most);
 
-		*nothing = 1;
+		CrashByANullWrite();
 	}
 	else if (what == "overflow")
 	{
@@ -261,7 +275,7 @@ static int Child(char const *word)
 	}
 	else if (what == "thread")
 	{
-		std::thread crasher([]() { *nothing = 1; });
+		std::thread crasher([]() { CrashByANullWrite(); });
 
 		crasher.join();
 	}

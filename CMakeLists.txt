@@ -33,6 +33,17 @@ else()
 endif()
 set(AVP_THIRD_PARTY_INCLUDE "" CACHE PATH "Folder with the third-party headers (AL/, enet/, fmt/ ...), until the libraries are built here")
 
+# THE TESTS UNDER THE SANITIZERS (-DOI_SANITIZE=ON; added 2026-12-21, for the CI job "Unit tests on Linux under ASan and UBSan"): everything this file and the game's compile is
+# built with the address sanitizer (a read or write outside what the code was given) and the undefined-behaviour sanitizer (a null or misaligned pointer, a shift too far, a
+# value out of a bool's or an enum's range, ...), and the first report stops the program (-fno-sanitize-recover=all), so ctest counts it as failed. -g gives the report its
+# file and line. A build folder of its own: never the one the package comes from (the shipped program is built without them).
+# NAMED: -fwrapv (oi_apply_settings, the game's reason) makes signed overflow defined, so UBSan does not report it here.
+option(OI_SANITIZE "Build with -fsanitize=address,undefined, for the tests (never for the package)" OFF)
+if(OI_SANITIZE)
+	add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer -g)
+	add_link_options(-fsanitize=address,undefined)
+endif()
+
 add_subdirectory(avpx EXCLUDE_FROM_ALL)   # OpenAL Soft (avp_openal), binkdec and smackerdec; its objects and programs are built only when asked for
 
 include(avpx/cmake/avp_sources.cmake)
@@ -448,6 +459,13 @@ target_compile_definitions(oom_guard_linux_test PRIVATE OI_CRASH_TEST)
 target_link_libraries(oom_guard_linux_test PRIVATE pthread)
 target_link_options(oom_guard_linux_test PRIVATE ${OI_WORD_FLAG})
 add_test(NAME oom_guard_linux_test COMMAND oom_guard_linux_test)
+# Under the sanitizers (OI_SANITIZE) these two tests crash children ON PURPOSE to test the crash record, so the address sanitizer leaves the crash signals to the record's own
+# handler (handle_segv=0 and the rest), as a program that installs its own does; it still watches every read and write, and a leak or a bad access still stops the test.
+# The crashes themselves are in functions the undefined-behaviour sanitizer leaves alone (CrashByANullWrite, CrashByADivisionByZero). Added 2026-12-21.
+if(OI_SANITIZE)
+	set_tests_properties(crash_report_linux_test oom_guard_linux_test PROPERTIES ENVIRONMENT
+		"ASAN_OPTIONS=handle_segv=0:handle_sigbus=0:handle_sigfpe=0:handle_abort=0:allow_user_segv_handler=1:detect_leaks=1:halt_on_error=1")
+endif()
 # editor_start_test (added 2026-12-20): starts the REAL editor program (open_inteng) with no display and no game, normal and with -sound, and reads its log and folders: the editor must get through its
 # choice of the settings folder (a log line written before that choice stops it), and nothing may fall back to the folder it was started in. It copies the program into a folder of its own.
 add_executable(editor_start_test

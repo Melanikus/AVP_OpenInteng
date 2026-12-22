@@ -1,12 +1,18 @@
 # Builds the editor and runs its unit tests on a clean machine, and scans its code with Snyk, for every pull request into main and every
 # push to it. A failing job stops the merge, for everyone (Tao 1: security is paramount).
 #
-# Seven jobs, side by side:
+# These jobs, side by side:
 #   - Build the editor: AvPx's libraries by vcpkg, at the commit AvPx's vcpkg.json names (as AvPx's own build does), then the editor
-#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries.
+#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries; then those libraries again,
+#     built with the address sanitizer, and those unit tests again under it.
 #   - Unit tests (1 of 4 .. 4 of 4), and the one result job named "Unit tests" after them (it is the only name anything reads): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
 #     needs the game's own levels or models can't run here (Rebellion's files never go on a public machine): it is listed by name and never
 #     counted as passed, and the team runs it where the game is installed.
+#   - Unit tests under the address sanitizer (1 of 4 .. 4 of 4): the same tests, each built and run with the sanitizer (run-unit-tests.ps1
+#     -Sanitize), which stops a test at its first read or write outside what it was given, a report that fails it (2026-11-24: a looping
+#     "gun reload" was a heap-use-after-free that every test passed). OI #133. The result job "Unit tests under the address sanitizer" after
+#     them answers for all four, under a name that is the same every time.
+#     On Linux, the 64-bit job below builds its tests again with ASan and UBSan (-DOI_SANITIZE=ON) and runs them with ctest.
 #   - Build the editor on Linux (64-bit): the Linux CMake build of projects/linux on a clean ubuntu-24.04 machine, with its distribution packages named by version, then the two tests CMake knows.
 #     It takes the pinned sources and headers the first job fetched (the artifact), so it needs no network of its own but the distribution's package archive.
 #   - Build the editor on Linux (32-bit): the same build with -DOI_32BIT=ON (the Windows editor's word size), every target, then ctest: the tests that carry numbers that differ at 32 bits run in CI, not only by hand.
@@ -84,7 +90,7 @@ jobs:
           proven=false
           answer="not proven: this is not a push to main"
           if [ "$EVENT" = "push" ]; then
-            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
+            if answer=$(bash tools/ci-proven.sh "$REPOSITORY" "$COMMIT" main 'Build the editor' 'Unit tests' 'Unit tests under the address sanitizer' 'Build the editor on Linux (64-bit) and run its tests' 'Build the editor on Linux (32-bit) and run its tests' "The editor says what to install when the system's FFmpeg is missing"); then
               proven=true
               set -- $answer
               answer="proven by PR #$3, head $2: every check below that this run skips was a success there"
@@ -210,6 +216,49 @@ jobs:
         shell: pwsh
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries with
 
+      # THE SAME LIBRARIES BUILT WITH THE ADDRESS SANITIZER, for the sanitizer's run of the tests that use them (next step), so the libraries'
+      # code is watched too: AvPx's own x86-windows-asan triplet (x86-windows plus the sanitizer: avpx/vcpkg-overlay-triplets says how), with
+      # AvPx's patched ports, at the same baseline, as AvPx's sanitizer job builds its tests' libraries.
+      # The ports are the game's own list at the pin (avpx/vcpkg.json, read below), so a test that includes or links any of them finds its
+      # copy built with the sanitizer, and the list can't drift from the game's (a list typed in here once kept libogg and libvorbis after
+      # the game dropped them).
+      # They go into an install folder of their own, so the one the editor was built from is never touched, and their folder is then moved beside it
+      # as vcpkg_installed/x86-windows-asan, where run-unit-tests.ps1 -Sanitize looks. Nothing that ships is built with them. They are built from
+      # source in this run, as every library is: no kept build of another run is taken.
+      - name: Build the libraries the unit tests use again, with the address sanitizer
+        shell: pwsh
+        # VCPKG_BINARY_SOURCES clear: built from source here, never taken from a kept build of another run (Tao 1)
+        env:
+          VCPKG_BINARY_SOURCES: clear
+          VCPKG_DOWNLOADS: ${{ runner.temp }}\vcpkg-downloads
+        run: |
+          $vcpkg = Join-Path $env:RUNNER_TEMP 'vcpkg\vcpkg.exe'
+          if (-not (Test-Path -LiteralPath $vcpkg)) { throw 'vcpkg is not set up (the libraries step sets it up at the baseline)' }
+          $own = Join-Path $env:RUNNER_TEMP 'vcpkg_installed_asan'
+          # the game's libraries at the pin: a name, or a name with its features (a feature is a name, or an object with one)
+          $manifest = Get-Content -LiteralPath 'avpx/vcpkg.json' -Raw | ConvertFrom-Json
+          $names = @($manifest.dependencies | ForEach-Object {
+            if ($_ -is [string]) { $_ }
+            elseif ($_.features) { "$($_.name)[$(@($_.features | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.name } }) -join ',')]" }
+            else { $_.name }
+          })
+          if ($names.Count -eq 0) { throw 'avpx/vcpkg.json names no library' }
+          "The libraries built again with the sanitizer: $($names -join ', ')"
+          $wanted = @($names | ForEach-Object { "$($_):x86-windows-asan" })
+          & $vcpkg install @wanted --classic --overlay-ports=avpx/vcpkg-overlay-ports --overlay-triplets=avpx/vcpkg-overlay-triplets `
+            --x-install-root="$own" --x-wait-for-lock --disable-metrics
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg could not build the libraries with the sanitizer (exit $LASTEXITCODE)" }
+          $made = Join-Path $own 'x86-windows-asan'
+          foreach ($file in 'lib\OpenAL32.lib', 'bin\OpenAL32.dll', 'include\AL\al.h') {
+            if (-not (Test-Path -LiteralPath (Join-Path $made $file) -PathType Leaf)) { throw "vcpkg gave back 0 but made no $made\$file" }
+          }
+          Move-Item -LiteralPath $made -Destination (Join-Path $env:GITHUB_WORKSPACE 'vcpkg_installed\x86-windows-asan')
+          "The libraries built with the sanitizer are in vcpkg_installed\x86-windows-asan"
+
+      - name: The unit tests that need the libraries, under the address sanitizer
+        shell: pwsh
+        run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests-asan" -Libraries with -Sanitize
+
   unit-tests:
     name: Unit tests (${{ matrix.part }} of 4)
     needs: proven
@@ -257,6 +306,55 @@ jobs:
           if [ "$PROVEN" = "true" ] && [ "$PARTS" = "skipped" ]; then echo "Every unit test passed on the pull request this code came from, and this run did not repeat them (the first job's line says which pull request)"; exit 0; fi
           if [ "$PARTS" != "success" ]; then echo "At least one part of the unit tests failed, didn't run or was cancelled. The part's own job says which, and why."; exit 1; fi
           echo "Every unit test passed"
+
+  # The same quarters of the unit tests, each built and run with the address sanitizer (run-unit-tests.ps1 -Sanitize says how: every object must
+  # carry the sanitizer's mark, /LARGEADDRESSAWARE, three times the seconds). A report from it fails the test, with its summary in the job's words.
+  # The tests that need vcpkg's libraries run under it in the build job, with their copy built with the sanitizer. A test this stops is a finding,
+  # fixed in the code, never taken off the list.
+  unit-tests-sanitizer:
+    name: Unit tests under the address sanitizer (${{ matrix.part }} of 4)
+    needs: proven
+    if: ${{ !cancelled() && needs.proven.outputs.proven != 'true' }}   # skipped only when the pull request proved this code (the first job); a failed first job runs it
+    runs-on: windows-2025-vs2026   # pinned, as above
+    timeout-minutes: 60            # MEASURED (2026-11-24, the team's PC): 52 tests under the sanitizer, one after another, in 10.7 min; a quarter of 2026-12-21's 367 is about 92, about 19 min
+    strategy:
+      fail-fast: false             # every part reports, so one red part doesn't hide another
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - name: Check out the repository and AvPx at its pinned commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+
+      # The part's number comes in as a value the script reads, never as text written into the script
+      - name: Build and run this part's unit tests under the address sanitizer
+        shell: pwsh
+        env:
+          PART: ${{ matrix.part }}
+        run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries without -Part $env:PART -Parts 4 -Sanitize
+
+  # THE ONE NAME THE SANITIZER'S PARTS ANSWER TO (2026-12-21), as "Unit tests" is for the plain parts: a SKIPPED matrix job never expands its name, so the
+  # release and the proof read this job, whose name is the same every time, never the parts' names. "if: always()": it is never skipped (a skipped required
+  # check counts as passed); it passes when every part did, and a skip is a pass ONLY when the first job proved this exact code.
+  unit-tests-sanitizer-result:
+    name: Unit tests under the address sanitizer
+    needs: [proven, unit-tests-sanitizer]
+    if: always()
+    runs-on: ubuntu-24.04   # pinned, so a runner-image migration never changes the gate
+    timeout-minutes: 5
+    steps:
+      - name: Say how it went
+        env:
+          PARTS: ${{ needs.unit-tests-sanitizer.result }}
+          PROVEN: ${{ needs.proven.outputs.proven }}
+        run: |
+          echo "The four parts of the unit tests under the address sanitizer: $PARTS. Proven by the pull request: ${PROVEN:-no}."
+          # Skipped is a pass ONLY when the first job proved this exact code (tools/ci-proven.sh): every part was a success on the pull request. Skipped any other way is a failure.
+          if [ "$PROVEN" = "true" ] && [ "$PARTS" = "skipped" ]; then echo "Every unit test passed under the address sanitizer on the pull request this code came from, and this run did not repeat them (the first job's line says which pull request)"; exit 0; fi
+          if [ "$PARTS" != "success" ]; then echo "At least one part under the address sanitizer failed, didn't run or was cancelled. The part's own job says which, and why."; exit 1; fi
+          echo "Every unit test passed under the address sanitizer"
 
   # THE EDITOR ON LINUX, 64-bit only (the project's decision of 2026-12-20, "64-bit only": the Linux editor and its package are 64-bit; the 32-bit build, the Windows editor's own word size, stays a check a developer
   # makes on a machine with gcc's multilib), from projects/linux's CMake as the team builds it: the pinned
@@ -360,6 +458,26 @@ jobs:
 
       - name: Run the tests
         run: ctest --test-dir build --output-on-failure
+
+      # THE SAME TESTS UNDER ASAN AND UBSAN (added 2026-12-21, OI #133's Linux half): everything built again in a folder of its own with -DOI_SANITIZE=ON (CMakeLists.txt says
+      # how: -fsanitize=address,undefined, the first report stops the program), every test run with ctest. A report fails its test, and a test this stops is a finding,
+      # fixed in the code, never taken off the list. The package is never built from this folder. MEASURED (2026-12-21, the team's PC under WSL): the whole build 7 min, ctest 1.5 min.
+      # Its first run here found the game's SunSums::kDotsAir broke C++'s one-definition rule (an inline function took the address of a header's array, a copy in every file):
+      # the sanitizers' build refused to link the editor until the game gave it one name for the whole program.
+      - name: Configure the tests under ASan and UBSan (64-bit)
+        run: |
+          set -euo pipefail
+          cmake -S . -B build-sanitizers -G Ninja -DCMAKE_C_COMPILER=gcc-13 -DCMAKE_CXX_COMPILER=g++-13 -DOI_32BIT=OFF -DOI_SANITIZE=ON -DAVP_DOWNLOADS="$PWD/pinned-sources/downloads" -DAVP_THIRD_PARTY_INCLUDE="$PWD/pinned-sources/include" -DOI_VIDEO_SYSTEM_LIBRARY=ON
+
+      - name: Build everything under ASan and UBSan
+        run: ninja -C build-sanitizers
+
+      # halt_on_error and print_stacktrace so a report says where; leaks are looked for at each program's end (ASan's default on Linux, written here so it is plain)
+      - name: Run the tests under ASan and UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+        run: ctest --test-dir build-sanitizers --output-on-failure
 
       # THE PACKAGE'S SHAPE, read from what the build made: the program and our video library are put in a folder the way the package will hold them, and tools/check-system-ffmpeg-package.sh proves from what
       # is in the files that no file of FFmpeg's is there, that the program asks for none of its libraries, and that our library asks for exactly the system's four (and the C and C++ runtime) and exports one symbol.
