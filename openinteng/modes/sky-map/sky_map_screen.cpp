@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "avpx_sun.h"
+#include "avpx_weather.h"
 #include "dialog_box.h"
 #include "dialogs.h"
 #include "editor_shared.h"
@@ -19,7 +20,11 @@
 
 namespace
 {
-	char const *const kSkyTitle = "Sun, air and day (AvPx)";
+	char const *const kSkyTitle = "Sun, air, day and weather (AvPx)";
+
+	// The weather's tab comes after the sun's three pages
+	int32_t const kWeatherPage = host::kSunPages;
+	int32_t const kTabCount = host::kSunPages + 1;
 
 	// THE TABS: one for each of the game's pages of the level's own sun. A part is given in the window, but the toolkit moves it onto the screen as the
 	// window opens (dialog_box.cpp Placed), so a page shown later is put where the first tab's head now is, plus the page's own distance from it
@@ -27,6 +32,7 @@ namespace
 	{
 		size_t first = 0;      // the first tab's head (the STAR page's)
 		size_t sunFirst = 0;   // the sun's parts (avpx_sun.h)
+		size_t weatherFirst = 0;   // the weather's parts (avpx_weather.h)
 		int32_t headTop = 0;   // where the heads were given, in the window
 		int32_t pageTop = 0;   // where a page's first row was given, in the window
 	};
@@ -36,6 +42,8 @@ namespace
 	{
 		host::SunRead sun;                  // the level's sun as read when the window first opened: what "changed" is measured against
 		SunSettings::Settings sunNow = {};  // the choices now, to show them again after a refusal
+		host::WeatherRead weather;                       // the level's weather, the same way
+		WeatherSettings::Settings weatherNow = {};       // the weather's choices now
 		int32_t page = 0;                   // the tab shown: the game's pages, kSunStarPage first
 		SkyTabs tabs;                       // where the window's parts are, as SkyShow made them
 	};
@@ -48,7 +56,7 @@ namespace
 	// The tab picked now
 	int32_t TabPicked(std::vector<host::DialogWidget> const &parts, SkyTabs const &tabs)
 	{
-		for (int32_t page = 0; page < host::kSunPages && tabs.first + (size_t)page < parts.size(); page++)
+		for (int32_t page = 0; page < kTabCount && tabs.first + (size_t)page < parts.size(); page++)
 		{
 			if (parts[tabs.first + (size_t)page].checked)
 			{
@@ -62,14 +70,17 @@ namespace
 	// Shows the page of the tab picked now (each shown row that applies to the picks now, avpx_sun.h)
 	void ShowTab(std::vector<host::DialogWidget> &parts, SkyTabs const &tabs)
 	{
-		if (tabs.first + (size_t)host::kSunPages > parts.size())
+		if (tabs.first + (size_t)kTabCount > parts.size())
 		{
 			return;
 		}
 
 		int32_t const shift = parts[tabs.first].box.y - tabs.headTop;   // 0 before the window opens; the window's top on the screen after
 
-		host::SunForm_Show(parts, tabs.sunFirst, TabPicked(parts, tabs), shift + tabs.pageTop);
+		int32_t const page = TabPicked(parts, tabs);
+
+		host::SunForm_Show(parts, tabs.sunFirst, page, shift + tabs.pageTop);   // the weather's page is none of the sun's: every sun part is hidden
+		host::WeatherForm_Show(parts, tabs.weatherFirst, page == kWeatherPage, shift + tabs.pageTop);
 	}
 
 	void SkyShow(SkyForm const &form);
@@ -84,9 +95,11 @@ namespace
 		// the choices and the tab shown kept, so a refusal shows the window again as left (a box that can't be read shows its last good value), then
 		// read; one that can't be read is said, and the window shown again
 		SunSettings::Settings wanted = form.sun.settings;
+		WeatherSettings::Settings weatherWanted = form.weather.settings;
 		std::string wrong;
 
 		form.sunNow = host::SunForm_Picked(widgets, form.tabs.sunFirst, form.sunNow);
+		form.weatherNow = host::WeatherForm_Picked(widgets, form.tabs.weatherFirst, form.weatherNow);
 		form.page = TabPicked(widgets, form.tabs);
 
 		if (!host::SunForm_Read(widgets, form.tabs.sunFirst, form.sun.settings, &wanted, &wrong))
@@ -96,28 +109,64 @@ namespace
 			return;
 		}
 
-		if (host::Sun_Same(wanted, form.sun.settings))
+		if (!host::WeatherForm_Read(widgets, form.tabs.weatherFirst, form.weather.settings, &weatherWanted, &wrong))
+		{
+			Say(std::string(kSkyTitle) + ": " + wrong);
+			DialogMessage(wrong, [form]() { SkyShow(form); });
+			return;
+		}
+
+		bool const sunChanged = !host::Sun_Same(wanted, form.sun.settings);
+		bool const weatherChanged = !host::Weather_Same(weatherWanted, form.weather.settings);
+
+		if (!sunChanged && !weatherChanged)
 		{
 			Say(std::string(kSkyTitle) + ": nothing changed, so nothing was written");
 			return;
 		}
 
+		std::string said;
 		std::string why;
-		host::SunResult const result = host::Sun_Write(LevelObjects_OpenForEdit(), wanted, &why);
 
-		if (result != host::SunResult::Done)
+		// each write swaps the level in whole, so the list of its objects is loaded again after each
+		if (sunChanged)
 		{
-			std::string const words = std::string(kSkyTitle) + ": the sun: " + host::SunWords(result) + (why.empty() ? std::string() : " (" + why + ")");
+			host::SunResult const result = host::Sun_Write(LevelObjects_OpenForEdit(), wanted, &why);
 
-			Say(words);
-			DialogMessage(words);
-			return;
+			if (result != host::SunResult::Done)
+			{
+				std::string const words = std::string(kSkyTitle) + ": the sun: " + host::SunWords(result) + (why.empty() ? std::string() : " (" + why + ")");
+
+				Say(words);
+				DialogMessage(words);
+				return;
+			}
+
+			SunSettings::Row const &star = SunSettings::RowOf(0);   // the table's first row is the star (sun_settings.h)
+
+			LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone
+			said = std::string("the sun written: ") + (star.pickWords ? star.pickWords(wanted.star) : "");
 		}
 
-		SunSettings::Row const &star = SunSettings::RowOf(0);   // the table's first row is the star (sun_settings.h)
+		if (weatherChanged)
+		{
+			host::WeatherResult const result = host::Weather_Write(LevelObjects_OpenForEdit(), weatherWanted, &why);
 
-		LoadTheObjectListAgain();   // the level was swapped in whole: every Chunk * held before is gone
-		Say(std::string(kSkyTitle) + ": the sun written: " + (star.pickWords ? star.pickWords(wanted.star) : ""));
+			if (result != host::WeatherResult::Done)
+			{
+				std::string const words = std::string(kSkyTitle) + ": " + (said.empty() ? "" : said + "; ") + "the weather: " + host::WeatherWords(result) +
+				                          (why.empty() ? std::string() : " (" + why + ")");
+
+				Say(words);
+				DialogMessage(words);
+				return;
+			}
+
+			LoadTheObjectListAgain();
+			said += std::string(said.empty() ? "" : "; ") + "the weather written: " + (weatherWanted.kind == WeatherSettings::kRain ? "rain" : weatherWanted.kind == WeatherSettings::kSnow ? "snow" : "none");
+		}
+
+		Say(std::string(kSkyTitle) + ": " + said);
 	}
 
 	// The window: the tabs' heads, then the sun's pages, the window as wide as their rows and as tall as the tallest page, the page left shown
@@ -135,12 +184,12 @@ namespace
 		shown.tabs.first = spec.widgets.size();
 		shown.tabs.headTop = y;
 
-		for (int32_t page = 0; page < host::kSunPages; page++)
+		for (int32_t page = 0; page < kTabCount; page++)
 		{
 			host::DialogWidget head;
 
 			head.type = host::DialogWidgetType::Tab;
-			head.text = host::SunForm_PageWords(page);
+			head.text = page == kWeatherPage ? host::WeatherForm_PageWords() : host::SunForm_PageWords(page);
 			head.group = 1;
 			head.checked = page == form.page;
 			head.box = { x, y, FormWordsWidth(head.text) + 16, 20 };
@@ -152,6 +201,8 @@ namespace
 		shown.tabs.pageTop = y;
 		shown.tabs.sunFirst = host::SunForm_Add(&spec.widgets, form.sunNow, 12, [](std::string const &words) { return FormWordsWidth(words); }, &right);
 		spec.width = right + 12 > spec.width ? right + 12 : spec.width;
+		shown.tabs.weatherFirst = host::WeatherForm_Add(&spec.widgets, form.weatherNow, 12, [](std::string const &words) { return FormWordsWidth(words); }, &right);
+		spec.width = right + 12 > spec.width ? right + 12 : spec.width;
 
 		for (int32_t page = 0; page < host::kSunPages; page++)
 		{
@@ -159,6 +210,8 @@ namespace
 
 			y = foot > y ? foot : y;
 		}
+
+		y = host::WeatherForm_Foot(shown.tabs.pageTop) > y ? host::WeatherForm_Foot(shown.tabs.pageTop) : y;
 
 		SkyTabs const tabs = shown.tabs;
 
@@ -213,8 +266,19 @@ void host::SkyMapSky_Open()
 
 	SkyForm form;
 	host::SunResult const read = host::Sun_Read(open, &form.sun);
+	host::WeatherResult const weatherRead = host::Weather_Read(open, &form.weather);
 
-	// the window only when the editor may change the level's sun (avpx_sun.h says why it may not)
+	// the window only when the editor may change the level's sun and its weather (avpx_sun.h and avpx_weather.h say why it may not)
+	if (weatherRead != host::WeatherResult::Done || form.weather.refusedWhole)
+	{
+		std::string const words = std::string(kSkyTitle) + ": this level's own weather can't be changed here: " +
+		                          (weatherRead != host::WeatherResult::Done ? host::WeatherWords(weatherRead) : "it holds a weather record this Open Inteng can't read");
+
+		Say(words);
+		DialogMessage(words);
+		return;
+	}
+
 	if (read != host::SunResult::Done || form.sun.refusedWhole)
 	{
 		std::string why;
@@ -240,6 +304,7 @@ void host::SkyMapSky_Open()
 	}
 
 	form.sunNow = form.sun.settings;
+	form.weatherNow = form.weather.settings;
 
 	if (form.sun.fellBack > 0)
 	{

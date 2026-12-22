@@ -323,6 +323,8 @@ set(OI_SOURCES_OWN
 	openinteng/modes/shared/widgets/text_field.cpp
 	openinteng/modes/sky-map/avpx_sun.cpp
 	openinteng/modes/sky-map/avpx_sun_level.cpp
+	openinteng/modes/sky-map/avpx_weather.cpp
+	openinteng/modes/sky-map/avpx_weather_level.cpp
 	openinteng/modes/sky-map/ground_proof_view.cpp
 	openinteng/modes/sky-map/sky_clock_window.cpp
 	openinteng/modes/sky-map/sky_map_balls.cpp

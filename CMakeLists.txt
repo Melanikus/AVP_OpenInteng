@@ -170,6 +170,8 @@ set_source_files_properties(
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/object-placement/water_look.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/avpx_sun.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/avpx_sun_level.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/avpx_weather.cpp
+	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/avpx_weather_level.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/ground_proof_view.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/sky_map_balls.cpp
 	${CMAKE_CURRENT_SOURCE_DIR}/openinteng/modes/sky-map/sky_map_handles.cpp
