@@ -280,10 +280,14 @@ foreach ($test in $tests) {
     }
 
     # THE LINK, with the test's own options as before (the compiler picks the libraries the options ask for, the sanitizer's among them), its objects
-    # from the cache, what its settings link, and everything after its /link
+    # from the cache, what its settings link, and everything after its /link. /LINK AND ITS WORDS ARE ONE LINE of the file: in a response file cl passes on to
+    # the linker only what follows /link on the same line, and reads a linker option on a line of its own as one of its own (measured 2026-12-22: with one word
+    # a line, host_track_player_test's /FORCE:UNRESOLVED was "D8021 invalid numeric argument", in CI and here, and a /LIBPATH: was "D9002 ignoring unknown option")
     if ($built) {
         $linkFile = Join-Path $folder 'link.args'
-        [System.IO.File]::WriteAllText($linkFile, (@($sanitizerWords + $options + @($objects | ForEach-Object { "`"$_`"" }) + $inputs + @("`"/Fe:$program`"") + $linkWords) -join "`r`n"))
+        $lines = @($sanitizerWords + $options + @($objects | ForEach-Object { "`"$_`"" }) + $inputs + @("`"/Fe:$program`""))
+        if (@($linkWords).Count -gt 0) { $lines += (@($linkWords) -join ' ') }   # @(): with no /link, $linkWords is $null
+        [System.IO.File]::WriteAllText($linkFile, ($lines -join "`r`n"))
         & cl /nologo "@$linkFile" >> $buildLog 2>&1
         if ($LASTEXITCODE -ne 0) { $built = $false }
     }
