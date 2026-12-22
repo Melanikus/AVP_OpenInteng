@@ -516,7 +516,7 @@ copy-from: inputs:drake-rain-level/Stranded.rif
 used-by: acceptance-water-edit-grid, acceptance-water-look, acceptance-waterfall-snap
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-acoustic/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -526,7 +526,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Gensh
 used-by: acceptance-ownerpath-acoustic
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
-what: a Derelict as the plugin's round trip left it, the copy one owner-path scenario opens
+what: a Derelict as the plugin's round trip left it, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
 from: a copy of Derelict as the plugin's round trip left it, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-15 02:42
@@ -534,7 +534,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
 used-by: acceptance-ownerpath-adjacent
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-autolink/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -544,7 +544,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Gensh
 used-by: acceptance-ownerpath-autolink
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -554,7 +554,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Gensh
 used-by: acceptance-ownerpath-hub-save
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-journey-genshd1/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-18 11:21
@@ -564,7 +564,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-gizmo-drag-live, acceptance-gizmo-place-flip, acceptance-gizmo-place-live and 13 more
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-light-sourcing/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-18 12:42
@@ -574,7 +574,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-light-sourcing
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-module-linking/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -584,7 +584,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-module-linking
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-object-placement/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -594,7 +594,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-object-placement
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-path/Derelict.rif
-what: a Derelict as the plugin's round trip left it, the copy one owner-path scenario opens
+what: a Derelict as the plugin's round trip left it, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: 810a03d0f1ef8d761864e30f7e68f756969cbde8186e2d06d397b77c6d6341a5
 from: a copy of Derelict as the plugin's round trip left it, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-15 02:42
@@ -602,7 +602,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-adjacent/Derelict.rif
 used-by: acceptance-ownerpath-path
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-shape-chooser/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -612,7 +612,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-ownerpath-shape-chooser
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-track-editing/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46
@@ -622,7 +622,7 @@ copy-from: inputs:drake-ownerpath/his/acceptance-ownerpath-hub-save/Genshd1.rif
 used-by: acceptance-gizmo-track-end, acceptance-ownerpath-track-editing
 
 input: inputs:drake-ownerpath/his/acceptance-ownerpath-waypoint/Genshd1.rif
-what: a Genshd1 as saved on 2026-11-17, the copy one owner-path scenario opens
+what: a Genshd1 as saved on 2026-11-17, a copy for one of the acceptance-ownerpath-* scenarios
 kind: copy
 sha256: c3a0fcac154bd31b5a9e8e3b4da512cf8c1f67d45472c3fdd6a6f61ea2694b72
 from: a copy of Genshd1 as saved on 2026-11-17, made for this scenario (the acceptance-ownerpath-* set: 11 scenarios, one copy folder for each); file time 2026-11-17 20:46

@@ -493,6 +493,36 @@ for (const [what, argument] of [['a relative path', 'maps/one.rif'], ['a path wi
 	}
 }
 
+// ---- (14) THE FOURTH REVIEW: line numbers after a joined continuation, a comment is not continued, eval / source / a standalone . anywhere on a line
+const inX = inputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase());
+const shellLines = (lines) => '#!/usr/bin/env bash\nX=' + inX + '\n' + lines.join('\n') + '\n';
+
+// A1: the number printed is the PHYSICAL line (the joined line began on line 3; the refused line is the fifth line of the file)
+r = RowsOn({ 'a1-numbers.sh': shellLines(['a=1 \\', 'b=2', 'export X=/c/outside']) });
+Check(r.code === 1 && r.text.includes('a1-numbers.sh:5:') && !r.text.includes('a1-numbers.sh:4:'), '(14) after a joined continuation the line number printed is the physical one (5, not 4)');
+r = RowsOn({ 'a1-two.sh': shellLines(['a=1 \\', 'b=2 \\', 'c=3', 'd=4', 'export X=/c/outside']) });
+Check(r.code === 1 && r.text.includes('a1-two.sh:7:'), '(14) two joined continuations: the number is still the physical line (7)');
+r = RowsOn({ 'a1-first.sh': shellLines(['a=1 \\', 'export X=/c/outside']) });
+Check(r.code === 1 && r.text.includes('a1-first.sh:3:'), '(14) the refusal inside a joined line is printed at the line it began on (3)');
+
+// A2: a comment is not continued
+r = RowsOn({ 'a2-comment.sh': shellLines(['# the copies go to C:\\', 'export X=/c/outside']) });
+Check(r.code === 1 && r.text.includes('a2-comment.sh:4:') && r.text.includes('sets X again'), '(14) a comment ending in a backslash does not swallow the next line');
+r = RowsOn({ 'a2-indented.sh': shellLines(['   # indented, ends in a backslash \\', 'export X=/c/outside']) });
+Check(r.code === 1 && r.text.includes('a2-indented.sh:4:'), '(14) an indented comment ending in a backslash does not swallow the next line');
+
+// A3: eval, source and a standalone . anywhere
+for (const [name, line] of [['then-dot', 'if true; then . ./o.sh; fi'], ['do-source', 'for i in 1; do source ./o.sh; done'], ['brace-dot', '{ . ./o.sh; }'], ['assign-dot', 'x=1 . ./o.sh'], ['command-dot', 'command . ./o.sh'],
+	['builtin-source', 'builtin source ./o.sh'], ['eval-cat', 'eval "$(cat o.sh)"'], ['eval-octal', "eval \"$'\\130=/c/outside'\""], ['eval-plain', 'eval "$text"'], ['pipe-dot', 'true | . ./o.sh'], ['paren-dot', '( . ./o.sh )'], ['semi-dot', 'true;. ./o.sh']]) {
+	r = RowsOn({ ['a3-' + name + '.sh']: shellLines([line]) });
+	Check(r.code === 1 && r.text.includes('a3-' + name + '.sh:3:') && r.text.includes('reads another script or text in'), '(14) "' + line + '" is REFUSED');
+}
+
+for (const [name, line] of [['bash-child', 'bash ./o.sh'], ['find-dot', 'find . -type f | wc -l'], ['word-evaluate', 'echo "evaluated sources"'], ['path-dots', 'ls ./x ../y/.'], ['cp-dot', 'cp -r "$tree/." "$keep/"'], ['sentence-dot', 'echo "done ."'], ['option-dot', 'git diff --stat=100 .']]) {
+	r = RowsOn({ ['a3-ok-' + name + '.sh']: shellLines([line]) });
+	Check(!r.text.includes('reads another script or text in'), '(14) "' + line + '" is not taken for a script read in');
+}
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;

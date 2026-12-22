@@ -373,17 +373,22 @@ function PathsNamedIn(text) {
 // The /c/ spelling is the drive C: (as MSYS writes it). Nothing is run.
 function ShellPathsNamedIn(text) {
 	const found = [];
-	// a line that ends in a backslash goes on in the next one, as the shell reads it: they are joined (the first line's number is the one printed)
+	// a line that ends in a backslash goes on in the next one, as the shell reads it: they are joined, and the number printed is the PHYSICAL line the joined line began on (the lines after it
+	// keep their own numbers). A comment line is not continued (bash does not continue one): a "# ... C:\" line leaves the next line a line of its own
 	const lines = [];
 	const at = [];
+	const physical = text.replace(/\r/g, '').split('\n');
 
-	for (const raw of text.replace(/\r/g, '').split('\n')) {
-		if (lines.length > 0 && /(^|[^\\])(\\\\)*\\$/.test(lines[lines.length - 1])) {
-			lines[lines.length - 1] = lines[lines.length - 1].replace(/\\$/, '') + raw;
-		} else {
-			lines.push(raw);
-			at.push(at.length === 0 ? 1 : at[at.length - 1] + 1);
+	for (let p = 0; p < physical.length; p++) {
+		let joined = physical[p];
+		const began = p + 1;
+
+		while (!joined.trim().startsWith('#') && /(^|[^\\])(\\\\)*\\$/.test(joined) && p + 1 < physical.length) {
+			joined = joined.replace(/\\$/, '') + physical[++p];
 		}
+
+		lines.push(joined);
+		at.push(began);
 	}
 
 	let x = null;
@@ -423,8 +428,11 @@ function ShellPathsNamedIn(text) {
 			continue;
 		}
 
-		if (/(^|[;&|(`]\s*)(source|\.)\s+\S/.test(line)) {
-			found.push({ refuse: 'reads another script in (source or .), which this check does not read: it is refused', line: at[n] });
+		// ANOTHER SCRIPT OR TEXT READ IN, ANYWHERE ON A LINE (after then, do, { , a variable's assignment, command, builtin ...): the WORDS eval and source, and a standalone . in the place of a command (a dot that is a word
+		// of its own, as in ". ./other.sh", at the start of a line or after ; & | ( { then do else command or a variable's assignment; "find ." is an argument and is not refused). They can set X in a file or a string this check does not read. "bash ./other.sh" runs a CHILD, which cannot change this script's X: it is not refused, and what
+		// that other script reads is not read here either (its inputs are not checked).
+		if (/(^|[^A-Za-z0-9_$./-])(eval|source)(?![A-Za-z0-9_-])/.test(line) || /(^|[;&|({`!]|\b(?:then|do|else|elif|if|while|until|command|builtin)|(?<![\w-])[A-Za-z_]\w*=\S*)\s*\.(?=\s|$|;|\))/.test(line)) {
+			found.push({ refuse: 'reads another script or text in (eval, source or a standalone .), which this check does not read: it is refused', line: at[n] });
 			continue;
 		}
 
