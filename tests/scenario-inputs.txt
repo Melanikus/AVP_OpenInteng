@@ -74,6 +74,13 @@ copy-from: inputs:AvP-play-release/avp_rifs/Sulaco_a.RIF
 copy-from: game:avp_rifs/Sulaco_a.RIF
 used-by: acceptance-leak-shapemode-play-missile, acceptance-shapemode-apply, acceptance-shapemode-delete and 19 more
 
+input: inputs:AvP-play-release
+what: the whole release folder: the game as Steam ships it (with the tester release's files laid over it), the default GAME_FROM of the shell scenarios, which copy its folders into a fake game and run the editor on it
+kind: release-file
+tree-sha256: 0d9cc6b60f8a49e09136b3d0b1d10c2c8291f21fc5ea6d40d2ded426607ff5c5
+from: made on 2026-11-08 from the game data of AvP-play-alienways with the tester release's files laid over it (its FILES-SHA256.txt lists each file); 431 MB, 429 files; not in the repository
+used-by: acceptance-all-stock-maps-save-refused.sh, acceptance-ansi-game-folder.sh, acceptance-first-launch.sh, acceptance-fresh-journey.sh, acceptance-plugin-map.sh
+
 input: inputs:AvP-play-release/avp_huds/hnpcalien.rif
 what: a level file of the release folder: avp_huds/hnpcalien.rif (the game's own or the MelPyth set's)
 kind: copy
@@ -1061,6 +1068,13 @@ kind: kept
 sha256: f173fec8f4a3d36e9664eca7f4a382f6f1a54dc3d986849be0f969374d958eba
 from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
 used-by: acceptance-shapemode-outside-file-absent, acceptance-shapemode-play-track-stranded, acceptance-shapemode-remove-stranded-bulb0 and 1 more
+
+input: inputs:libs-31c9b73c/bin
+what: the program libraries (DLLs) the shell scenarios copy in beside the editor and RUN: OpenAL, the d3dx runtime and the audio and thread libraries (13 files, 7.5 MB)
+kind: kept
+tree-sha256: 63c1529eb49921c193bf4a6d9a488947f608622a6f0bbe54b9d5576023343083
+from: kept in the inputs folder; its name libs-31c9b73c is a short commit hash of the game; how it was made is not recorded in the list (the hash is of its files as they were on 2026-12-21)
+used-by: acceptance-all-stock-maps-save-refused.sh, acceptance-ansi-game-folder.sh, acceptance-first-launch.sh, acceptance-fresh-journey.sh, acceptance-plugin-map.sh
 
 input: inputs:oi-scenario-inputs/Genshd1-restored.RIF
 what: the game's stock Genshd1 (Colony), a copy of the release folder's file kept for the far-pick scenario

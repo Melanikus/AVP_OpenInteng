@@ -215,6 +215,114 @@ Check(directTree.status === 0 && directTree.stdout.trim() === 'tree-sha256: ' + 
 const source = fs.readFileSync(tool, 'utf8');
 Check(!/require\(['"](child_process|http|https|net|dns)['"]\)/.test(source) && !/\bfetch\(/.test(source) && !/\beval\(|new Function\(/.test(source), '(8) the checker requires no network, no child process, no eval');
 
+// ---- (9) A THING "rows" CANNOT READ IS A REFUSAL, NEVER A SKIP (a reviewer's probes: each was a silent pass before)
+// Each case makes a scenarios folder of its own and a list with one row, and asks "rows". RED FIRST: the refusing cases must fail in words; the plain one beside them must pass.
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)));
+let caseNumber = 0;
+
+function RowsOn(files) {
+	const folder = temp + '/s9-' + (++caseNumber);
+
+	fs.mkdirSync(folder, { recursive: true });
+
+	for (const [name, text] of Object.entries(files)) {
+		fs.writeFileSync(folder + '/' + name, text);
+	}
+
+	return Run('rows', ['--scenarios', folder]);
+}
+
+const named = 'level ' + inputs + '/maps/one.rif\n';
+
+r = RowsOn({ 'plain.txt': named });
+Check(r.code === 0, '(9) the plain scenario beside the hostile ones passes');
+
+r = RowsOn({ 'long-line.txt': named + 'expect ' + 'a'.repeat(20500) + '\n' });
+Check(r.code === 1 && r.text.includes('long-line.txt:2') && r.text.includes('longer than') && r.text.includes('refused'), '(9) a line longer than the most is REFUSED, in words, never skipped');
+
+r = RowsOn({ 'unc-back.txt': named + 'open \\\\server\\share\\secret.rif\n' });
+Check(r.code === 1 && r.text.includes('unc-back.txt:2') && r.text.includes('network path'), '(9) a network path with backslashes (\\\\server\\share) is REFUSED');
+
+r = RowsOn({ 'unc-fwd.txt': named + 'open //server/share/secret.rif\n' });
+Check(r.code === 1 && r.text.includes('unc-fwd.txt:2') && r.text.includes('network path'), '(9) a network path with slashes (//server/share) is REFUSED');
+
+r = RowsOn({ 'unc-quoted.txt': named + 'open "\\\\server\\share\\secret.rif"\n' });
+Check(r.code === 1 && r.text.includes('network path'), '(9) a quoted network path is REFUSED');
+
+r = RowsOn({ 'url.txt': named + 'expect the page https://example.org/help says so\n' });
+Check(!r.text.includes('network path'), '(9) a web address (https://...) is not taken for a network path');
+
+r = RowsOn({ 'up-back.txt': named + 'open ..\\..\\secret.rif\n' });
+Check(r.code === 1 && r.text.includes('up-back.txt:2') && r.text.includes('..'), '(9) a relative path with ..\\ is REFUSED');
+
+r = RowsOn({ 'up-fwd.txt': named + 'open ../secret.rif\n' });
+Check(r.code === 1 && r.text.includes('up-fwd.txt:2') && r.text.includes('..'), '(9) a relative path with ../ is REFUSED');
+
+r = RowsOn({ 'up-comment.txt': named + '# the level names go "..\\..\\x" here: a comment is not read\n' });
+Check(r.code === 0, '(9) a comment line that talks about ..\\ is not read, so it is not refused');
+
+r = RowsOn({ 'bad name.txt': named });
+Check(r.code === 1 && r.text.includes('bad?name.txt') === false && r.text.includes('name has a letter other than') && r.text.includes('refused'), '(9) a scenario file whose name has a space is REFUSED, never skipped');
+
+r = RowsOn({ 'big.txt': named + '#' + 'a'.repeat(2 * 1024 * 1024 + 10) + '\n' });
+Check(r.code === 1 && r.text.includes('big.txt') && r.text.includes('bigger than'), '(9) a scenario file over 2 MiB is REFUSED, never skipped');
+
+// a link in the scenarios folder (a machine without the right to make links says so, and this one case is not run there)
+{
+	const folder = temp + '/s9-link';
+
+	fs.mkdirSync(folder, { recursive: true });
+	fs.writeFileSync(temp + '/s9-target.txt', named);
+
+	let made = true;
+
+	try {
+		fs.symlinkSync(temp + '/s9-target.txt', folder + '/linked.txt');
+	} catch (e) {
+		made = false;
+		console.log('  skipped  (9) a linked scenario file: this machine cannot make a link (' + e.code + ')');
+	}
+
+	if (made) {
+		r = Run('rows', ['--scenarios', folder]);
+		Check(r.code === 1 && r.text.includes('linked.txt') && r.text.includes('link'), '(9) a linked scenario file is REFUSED, never skipped');
+	}
+}
+
+// ---- (10) THE SHELL SCENARIOS: the inputs they copy in and run are named by the defaults of their *_FROM variables
+const shellText = (more) => '#!/usr/bin/env bash\n# a scenario\nX=' + inputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase()) + '\nfrom="${GAME_FROM:-$X/AvP-game-copy}"\ndlls="${DLLS_FROM:-$X/libs-test/bin}"\n' + (more || '');
+
+fs.mkdirSync(inputs + '/AvP-game-copy', { recursive: true });
+fs.mkdirSync(inputs + '/libs-test/bin', { recursive: true });
+fs.writeFileSync(inputs + '/AvP-game-copy/a.txt', 'g');
+fs.writeFileSync(inputs + '/libs-test/bin/x.dll', 'dll');
+const gameTree = childProcess.spawnSync(process.execPath, [tool, 'hash', inputs + '/AvP-game-copy'], { encoding: 'utf8' }).stdout.trim().replace('tree-sha256: ', '');
+const dllTree = childProcess.spawnSync(process.execPath, [tool, 'hash', inputs + '/libs-test/bin'], { encoding: 'utf8' }).stdout.trim().replace('tree-sha256: ', '');
+
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)));
+r = RowsOn({ 'first.sh': shellText(), 'plain.txt': named });
+Check(r.code === 1 && r.text.includes('first.sh:4') && r.text.includes('inputs:AvP-game-copy') && r.text.includes('first.sh:5') && r.text.includes('inputs:libs-test/bin') && r.text.includes('no row'), '(10) a shell scenario\'s GAME_FROM and DLLS_FROM defaults with no row FAIL "rows", in words');
+
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + Row('inputs:AvP-game-copy', gameTree, { tree: true }) + Row('inputs:libs-test/bin', dllTree, { tree: true }));
+r = RowsOn({ 'first.sh': shellText(), 'plain.txt': named });
+Check(r.code === 0 && r.text.includes('has a row'), '(10) the same scenario with its two tree rows passes');
+r = Run('files');
+Check(r.code === 0, '(10) and "files" checks both trees');
+
+fs.writeFileSync(inputs + '/libs-test/bin/x.dll', 'dll but not the one');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('REFUSED inputs:libs-test/bin'), '(10) a changed DLL in the libraries folder is REFUSED by "files" (the folder is read as a tree)');
+fs.writeFileSync(inputs + '/libs-test/bin/x.dll', 'dll');
+
+r = RowsOn({ 'odd.sh': shellText('other="${GAME_FROM:-$(dirname "$0")/x}"\n') });
+Check(r.code === 1 && r.text.includes('odd.sh:6') && r.text.includes('not a plain drive path'), '(10) a default built with a command is REFUSED, never skipped');
+
+r = RowsOn({ 'up.sh': shellText('up="${GAME_FROM:-$X/../elsewhere}"\n') });
+Check(r.code === 1 && r.text.includes('up.sh:6') && r.text.includes('not a plain drive path'), '(10) a default with .. in it is REFUSED');
+
+r = RowsOn({ 'nox.sh': '#!/usr/bin/env bash\nfrom="${GAME_FROM:-$X/AvP-game-copy}"\n' });
+Check(r.code === 1 && r.text.includes('nox.sh:2') && r.text.includes('no plain X= line'), '(10) a default that uses $X where the script has no plain X= line is REFUSED');
+
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
 process.exitCode = failed === 0 ? 0 : 1;

@@ -323,6 +323,11 @@ jobs:
       - name: The scenario-inputs checker fails a file with no row, refuses a changed file, and reads the scenarios as hostile text
         run: node tools/check-scenario-inputs-test.js
 
+      # "rows" reads only the scenario files and the list (no game data, no folder): it takes the two root words as the scenarios spell them, so a new scenario that names a file the list has no row for,
+      # a path it cannot read (a long line, a network path, a ..), or a shell scenario's default folder with no row, turns this check red. "files" and "restore" need the real folders: a by-hand check on the machine that holds them
+      - name: Every outside file a scenario names has a row in the list, and nothing a scenario names is left unread
+        run: node tools/check-scenario-inputs.js rows --inputs-root "C:/Users/Melanikus/source/AvP-builds-excluded" --game-root "C:/Program Files (x86)/Fox/Aliens versus Predator"
+
       # The release's Linux package is made by tools/pack-linux-package.sh and opened again by tools/check-tar-package.sh, which opens a hostile archive: each has a test of its own
       # (a refusal for every way an archive can go wrong), run here for every pull request so a refusal loosened by an edit turns this check red; the release runs them too, before it
       # makes and before it opens a package. They use the runner's own bash, tar and gzip.

@@ -8,6 +8,9 @@
 //   node tools/check-scenario-inputs.js rows    --inputs-root <folder> --game-root <folder>
 //       THE CHECK THAT EVERY OUTSIDE FILE A SCENARIO NAMES HAS A ROW. Reads tests/scenarios/*.txt as HOSTILE TEXT (nothing in them is opened or run) and fails, in words, for every path
 //       a scenario names that no row lists, that has a ".." in it, or that is in neither root. It needs no game data and no inputs folder: only the text, so it runs anywhere.
+//       WHAT IT READS: every *.txt and *.sh scenario in the folder. A thing it cannot read is a REFUSAL in words and counted, never a skip: a line over 20,000 letters, a network path (\\server\share, //server/share),
+//       a word with ..\ or ../ in it, a scenario file with an odd name, a link or over 2 MiB. A *.sh scenario names its inputs in the defaults of its *_FROM variables (the game's folder, the program libraries
+//       it copies in and RUNS): those are read too (ShellPathsNamedIn). CI runs "rows" (checks.yml); "files" and "restore" need the real folders, so they are a by-hand check on the machine that holds them.
 //   node tools/check-scenario-inputs.js files   --inputs-root <folder> --game-root <folder>
 //       THE CHECK OF THE FILES THEMSELVES: every row's file (or folder) is there and its SHA-256 is the one in the list. A file whose hash differs is REFUSED, in words. A path that is a
 //       link, a device or a name Windows reads as one is refused before anything is read.
@@ -199,6 +202,8 @@ function ParseList(text) {
 // ---- WHAT THE SCENARIOS NAME -----------------------------------------------------------------------------------------------------------------------------------------------------
 
 // every full path a scenario file names, as { path, line }: from a quoted text, from a word, and from the value of a "#ini Key=value" line. The text is hostile and is never opened.
+// A THING IT CANNOT READ IS A REFUSAL, NEVER A SKIP: it gives back { refuse: <words>, line } for a line longer than kMostLineChars, for a network path (\\server\share or //server/share: the
+// editor opens those, and no root can place them), and for any word with ..\ or ../ in it (a relative path goes up a folder: no root can place it). A comment line (# but not #ini) is not read.
 function PathsNamedIn(text) {
 	const found = [];
 	const lines = text.replace(/\r/g, '').split('\n');
@@ -206,12 +211,25 @@ function PathsNamedIn(text) {
 	for (let n = 0; n < lines.length; n++) {
 		let line = lines[n].trim();
 
-		if (line === '' || line.length > kMostLineChars) {
+		if (line === '') {
 			continue;
 		}
 
 		if (line.startsWith('#') && !/^#ini[ -]/.test(line)) {
 			continue;
+		}
+
+		if (line.length > kMostLineChars) {
+			found.push({ refuse: 'the line is longer than ' + kMostLineChars + ' letters: it is not read, so it is refused', line: n + 1 });
+			continue;
+		}
+
+		if (/(^|[\s"'=(])(\\\\|\/\/)[^\s"'|<>]/.test(line)) {
+			found.push({ refuse: 'names a network path (\\\\server\\share or //server/share): the editor opens those and no root places them, so it is refused', line: n + 1 });
+		}
+
+		if (/(^|[^A-Za-z0-9.])\.\.[\\/]/.test(line)) {
+			found.push({ refuse: 'has a word with ..\\ or ../ in it (a relative path that goes up a folder): no root places it, so it is refused', line: n + 1 });
 		}
 
 		const add = (raw, followedBy) => {
@@ -240,6 +258,58 @@ function PathsNamedIn(text) {
 
 		for (const m of line.matchAll(/[A-Za-z]:[\\/][^\s"'|<>]*/g)) {
 			add(m[0], line[m.index + m[0].length]);
+		}
+	}
+
+	return found;
+}
+
+// THE SHELL SCENARIOS (*.sh): they copy in and RUN files (the game's folders, the program libraries) from the folders that the defaults of their *_FROM variables name:
+//   X=/c/Users/.../AvP-builds-excluded     from="${GAME_FROM:-$X/AvP-play-release}"     dlls="${DLLS_FROM:-$X/libs-31c9b73c/bin}"
+// Only that form is read: X's one plain assignment, and each ${NAME_FROM:-default} with $X or ${X} and plain letters in it. A default built any other way is a refusal, never a skip.
+// The /c/ spelling is the drive C: (as MSYS writes it). Nothing is run.
+function ShellPathsNamedIn(text) {
+	const found = [];
+	const lines = text.replace(/\r/g, '').split('\n');
+	let x = null;
+
+	for (let n = 0; n < lines.length; n++) {
+		const line = lines[n].trim();
+
+		if (line === '' || line.startsWith('#')) {
+			continue;
+		}
+
+		if (line.length > kMostLineChars) {
+			found.push({ refuse: 'the line is longer than ' + kMostLineChars + ' letters: it is not read, so it is refused', line: n + 1 });
+			continue;
+		}
+
+		const assign = /^X=([^\s"'$`;|&<>()]+)$/.exec(line);
+
+		if (assign && x === null) {
+			x = assign[1];
+			continue;
+		}
+
+		for (const m of line.matchAll(/\$\{([A-Z][A-Z0-9_]*_FROM):-([^}]*)\}/g)) {
+			let value = m[2];
+
+			if (/\$\{?X\}?/.test(value)) {
+				if (x === null) {
+					found.push({ refuse: 'the default of ' + m[1] + ' names $X and the script has no plain X= line before it: not read, so it is refused', line: n + 1 });
+					continue;
+				}
+
+				value = value.replace(/\$\{X\}|\$X/g, x);
+			}
+
+			if (/[$`"';|&<>()*?]/.test(value) || value.includes('..') || !/^(\/[A-Za-z]\/|[A-Za-z]:\/)/.test(value)) {
+				found.push({ refuse: 'the default of ' + m[1] + ' is not a plain drive path that this check can read: it is refused', line: n + 1 });
+				continue;
+			}
+
+			found.push({ path: value.replace(/^\/([A-Za-z])\//, (all, d) => d.toUpperCase() + ':/').replace(/[/]+$/, ''), line: n + 1 });
 		}
 	}
 
@@ -291,7 +361,12 @@ function CheckRows(list, scenarioFiles, roots) {
 	for (const file of scenarioFiles) {
 		const refusedHere = new Set();
 
-		for (const hit of PathsNamedIn(file.text)) {
+		for (const hit of file.sh ? ShellPathsNamedIn(file.text) : PathsNamedIn(file.text)) {
+			if (hit.refuse) {
+				refusals.push(file.name + ':' + hit.line + ': ' + hit.refuse);
+				continue;
+			}
+
 			const c = Classify(hit.path, roots, list.absent);
 
 			if (c.skip) {
@@ -546,12 +621,10 @@ function RestoreRow(row, roots) {
 		const split = SplitName(row.input);
 		const parent = path.dirname(place.at);
 
-		// the parent folders are made one by one, each looked at without following a link
-		const made = [];
+		// the nearest parent folder that is there is looked at without following a link (the ones below it are made new)
 		let up = parent;
 
 		while (!fs.existsSync(up)) {
-			made.push(up);
 			up = path.dirname(up);
 		}
 
@@ -569,7 +642,14 @@ function RestoreRow(row, roots) {
 
 		const again = CheckRow(row, roots);
 
-		return again.good ? { done: true, words: 'put back ' + row.input + ' from ' + source + ' (' + split.rel + ')' } : { done: false, words: 'put back ' + row.input + ' from ' + source + ' but it does not check: ' + again.words };
+		if (!again.good) {
+			// what restore has just written is taken out again: a put-back that does not check is not left lying where a scenario would read it
+			fs.rmSync(place.at, { recursive: true, force: true });
+
+			return { done: false, words: 'put back ' + row.input + ' from ' + source + ' but it did not check, so it was taken out again: ' + again.words };
+		}
+
+		return { done: true, words: 'put back ' + row.input + ' from ' + source + ' (' + split.rel + ')' };
 	}
 
 	return { done: false, words: 'cannot put back ' + row.input + ': ' + (row.copyFrom.length > 0 ? 'no source in copy-from (' + row.copyFrom.map(Plain).join(', ') + ') holds a file with the row\'s hash' : 'the row names no source (copy-from)') + '. It comes from: ' + Plain(row.from) };
@@ -577,25 +657,42 @@ function RestoreRow(row, roots) {
 
 // ---- THE COMMAND LINE ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+// The scenario files of a folder: every *.txt and *.sh in it, as { files, refusals }. A file it cannot read is a REFUSAL, in words and counted, never a skip: a name with a letter other than
+// letters, digits and . _ -, a link or anything that is not a plain file, a file over kMostScenarioBytes. Other files in the folder (helper programs, folders) are not scenarios and are not looked at.
 function ReadScenarios(folder) {
 	const files = [];
+	const refusals = [];
 
 	for (const name of fs.readdirSync(folder).sort()) {
-		if (!/^[A-Za-z0-9._-]+\.txt$/.test(name)) {
+		if (!/\.(txt|sh)$/i.test(name)) {
+			continue;
+		}
+
+		const sh = /\.sh$/i.test(name);
+
+		if (!/^[A-Za-z0-9._-]+$/.test(name)) {
+			refusals.push(Plain(name) + ': the scenario file\'s name has a letter other than letters, digits, . _ -: it is not read, so it is refused');
 			continue;
 		}
 
 		const full = folder + '/' + name;
 		const s = fs.lstatSync(full);
 
-		if (!s.isFile() || s.size > kMostScenarioBytes) {
-			continue;   // a link or a very big file is not a scenario
+		if (!s.isFile()) {
+			refusals.push(name + ': the scenario file is a link or not a plain file: it is not read, so it is refused');
+			continue;
 		}
 
-		files.push({ name, text: fs.readFileSync(full, 'latin1') });
+		if (s.size > kMostScenarioBytes) {
+			refusals.push(name + ': the scenario file is bigger than ' + kMostScenarioBytes + ' bytes: it is not read, so it is refused');
+			continue;
+		}
+
+		// between the lstat above and this read a file could be swapped for a link: the scenarios folder is the repository's own checkout and nobody else writes in it while the check runs
+		files.push({ name, sh, text: fs.readFileSync(full, 'latin1') });
 	}
 
-	return files;
+	return { files, refusals };
 }
 
 function Main(argv) {
@@ -678,7 +775,10 @@ function Main(argv) {
 	}
 
 	if (command === 'rows') {
-		const result = CheckRows(list, ReadScenarios(options.scenarios), roots);
+		const read = ReadScenarios(options.scenarios);
+		const result = CheckRows(list, read.files, roots);
+
+		result.refusals.unshift(...read.refusals);
 
 		for (const line of result.refusals) {
 			console.log(line);
@@ -733,7 +833,7 @@ function Main(argv) {
 	return bad === 0 ? 0 : 1;
 }
 
-module.exports = { ParseList, PathsNamedIn, Classify, CheckRows, CheckRow, RestoreRow, HashOfFile, WalkTree, SplitName };
+module.exports = { ParseList, PathsNamedIn, ShellPathsNamedIn, ReadScenarios, Classify, CheckRows, CheckRow, RestoreRow, HashOfFile, WalkTree, SplitName };
 
 if (require.main === module) {
 	process.exitCode = Main(process.argv.slice(2));
