@@ -3,8 +3,8 @@
 #
 # These jobs, side by side:
 #   - Build the editor: AvPx's libraries by vcpkg, at the commit AvPx's vcpkg.json names (as AvPx's own build does), then the editor
-#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries; then those libraries again,
-#     built with the address sanitizer, and those unit tests again under it.
+#     with the same MSBuild settings the team builds with, then the unit tests that need those libraries, and those unit tests again
+#     under the address sanitizer (they take only the libraries' headers, so no library is built again for it).
 #   - Unit tests (1 of 4 .. 4 of 4), and the one result job named "Unit tests" after them (it is the only name anything reads): every other tests/<name>.args, built and run by tools/run-unit-tests.ps1, a quarter each. A test that
 #     needs the game's own levels or models can't run here (Rebellion's files never go on a public machine): it is listed by name and never
 #     counted as passed, and the team runs it where the game is installed.
@@ -216,45 +216,14 @@ jobs:
         shell: pwsh
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests" -Libraries with
 
-      # THE SAME LIBRARIES BUILT WITH THE ADDRESS SANITIZER, for the sanitizer's run of the tests that use them (next step), so the libraries'
-      # code is watched too: AvPx's own x86-windows-asan triplet (x86-windows plus the sanitizer: avpx/vcpkg-overlay-triplets says how), with
-      # AvPx's patched ports, at the same baseline, as AvPx's sanitizer job builds its tests' libraries.
-      # The ports are the game's own list at the pin (avpx/vcpkg.json, read below), so a test that includes or links any of them finds its
-      # copy built with the sanitizer, and the list can't drift from the game's (a list typed in here once kept libogg and libvorbis after
-      # the game dropped them).
-      # They go into an install folder of their own, so the one the editor was built from is never touched, and their folder is then moved beside it
-      # as vcpkg_installed/x86-windows-asan, where run-unit-tests.ps1 -Sanitize looks. Nothing that ships is built with them. They are built from
-      # source in this run, as every library is: no kept build of another run is taken.
-      - name: Build the libraries the unit tests use again, with the address sanitizer
-        shell: pwsh
-        # VCPKG_BINARY_SOURCES clear: built from source here, never taken from a kept build of another run (Tao 1)
-        env:
-          VCPKG_BINARY_SOURCES: clear
-          VCPKG_DOWNLOADS: ${{ runner.temp }}\vcpkg-downloads
-        run: |
-          $vcpkg = Join-Path $env:RUNNER_TEMP 'vcpkg\vcpkg.exe'
-          if (-not (Test-Path -LiteralPath $vcpkg)) { throw 'vcpkg is not set up (the libraries step sets it up at the baseline)' }
-          $own = Join-Path $env:RUNNER_TEMP 'vcpkg_installed_asan'
-          # the game's libraries at the pin: a name, or a name with its features (a feature is a name, or an object with one)
-          $manifest = Get-Content -LiteralPath 'avpx/vcpkg.json' -Raw | ConvertFrom-Json
-          $names = @($manifest.dependencies | ForEach-Object {
-            if ($_ -is [string]) { $_ }
-            elseif ($_.features) { "$($_.name)[$(@($_.features | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.name } }) -join ',')]" }
-            else { $_.name }
-          })
-          if ($names.Count -eq 0) { throw 'avpx/vcpkg.json names no library' }
-          "The libraries built again with the sanitizer: $($names -join ', ')"
-          $wanted = @($names | ForEach-Object { "$($_):x86-windows-asan" })
-          & $vcpkg install @wanted --classic --overlay-ports=avpx/vcpkg-overlay-ports --overlay-triplets=avpx/vcpkg-overlay-triplets `
-            --x-install-root="$own" --x-wait-for-lock --disable-metrics
-          if ($LASTEXITCODE -ne 0) { throw "vcpkg could not build the libraries with the sanitizer (exit $LASTEXITCODE)" }
-          $made = Join-Path $own 'x86-windows-asan'
-          foreach ($file in 'lib\OpenAL32.lib', 'bin\OpenAL32.dll', 'include\AL\al.h') {
-            if (-not (Test-Path -LiteralPath (Join-Path $made $file) -PathType Leaf)) { throw "vcpkg gave back 0 but made no $made\$file" }
-          }
-          Move-Item -LiteralPath $made -Destination (Join-Path $env:GITHUB_WORKSPACE 'vcpkg_installed\x86-windows-asan')
-          "The libraries built with the sanitizer are in vcpkg_installed\x86-windows-asan"
-
+      # UNDER THE ADDRESS SANITIZER, the tests above take vcpkg's HEADERS only: no test here links one of its libraries or loads its DLLs (measured
+      # 2026-12-22: edge_asleep_test, the one of them a public machine runs, builds and passes under the sanitizer with the headers alone). A header's
+      # code is compiled into the test with the sanitizer, so run-unit-tests.ps1 -Sanitize takes the headers from the ordinary folder, and no
+      # library is built again with the sanitizer: built so, its code would go into no test. (Until 2026-12-22 all six of the game's ports were
+      # built again here with AvPx's x86-windows-asan triplet, and watched nothing.) AvPx's own sanitizer job differs because its network tests
+      # LINK enet, mldsa-native and mlkem-native: it builds those three with x86-windows-asan, and takes Microsoft's D3DX as Microsoft makes it.
+      # A test of the editor's that starts to link a vcpkg library fails under -Sanitize, saying it needs their copy built with the sanitizer;
+      # the step that builds it (AvPx's x86-windows-asan triplet, as AvPx's job does) is then added back here, for the ports that test links.
       - name: The unit tests that need the libraries, under the address sanitizer
         shell: pwsh
         run: ./tools/run-unit-tests.ps1 -OutFolder "$env:RUNNER_TEMP\tests-asan" -Libraries with -Sanitize

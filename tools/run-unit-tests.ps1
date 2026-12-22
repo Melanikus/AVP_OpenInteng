@@ -20,10 +20,11 @@ Such a test runs with the libraries' own DLL folder (vcpkg_installed\x86-windows
 -Sanitize builds and runs every test with the ADDRESS SANITIZER (2026-11-24, after a looping "gun reload" sound, a
 heap-use-after-free that no test saw; AvPx runs its own tests the same way). The sanitizer watches every read and write of the code it
 was compiled into, and stops the program at the first one outside what that code was given: a test fails when it stops one, with its
-report's summary in this run's words, as when the test itself fails. As AvPx's tests/takeouts/sanitize.ps1 does, a test that uses
+report's summary in this run's words, as when the test itself fails. As AvPx's tests/takeouts/sanitize.ps1 does, a test that LINKS
 vcpkg's libraries is built from a copy of its settings that takes them from their copy built with the sanitizer
-(vcpkg_installed/x86-windows-asan, which GitHub's build job makes), so their code is watched too, and a test that would link any other
-library or object of the repository's, which this can't know was compiled with the sanitizer, fails, naming it.
+(vcpkg_installed/x86-windows-asan, AvPx's triplet), so their code is watched too; a test that takes only their headers keeps the ordinary
+folder, as no library code goes into it. A test that would link any other library or object of the repository's, which this can't know
+was compiled with the sanitizer, fails, naming it.
 
 -Part <n> -Parts <count> runs only every count-th test of the sorted list, starting at the n-th, so several machines can share the tests
 (GitHub runs 4 parts side by side). Every test is in exactly one part.
@@ -179,16 +180,22 @@ foreach ($test in $tests) {
         for ($k = 0; $k -lt $outs; $k++) { $arguments += '"' + $scratch.TrimEnd('\') + '"' }
     }
 
-    # UNDER THE SANITIZER (-Sanitize): its settings copied into its folder, vcpkg's libraries taken from their copy built with the sanitizer (the
-    # trailing / tells vcpkg_installed/x86-windows/ from vcpkg_installed/x86-windows-asan/, as AvPx's sanitize.ps1 says), and the copy built from.
-    # Any other library or object named with a folder is one of the repository's, which this can't know was compiled with the sanitizer: its
+    # UNDER THE SANITIZER (-Sanitize): its settings copied into its folder, and the copy built from. A test that LINKS one of vcpkg's libraries (a .lib
+    # or .obj in vcpkg_installed/x86-windows/) takes them all from their copy built with the sanitizer (the trailing / tells vcpkg_installed/x86-windows/
+    # from vcpkg_installed/x86-windows-asan/, as AvPx's sanitize.ps1 says), so the library's code is watched too. A test that takes only their HEADERS
+    # keeps the ordinary folder: a header's code is compiled into the test with the test's own options, the sanitizer's among them, and no library code
+    # goes in (measured 2026-12-22: edge_asleep_test, the one such test a public machine runs, builds and passes with the headers alone, no library and
+    # no DLL). Any other library or object named with a folder is one of the repository's, which this can't know was compiled with the sanitizer: its
     # code would run unwatched, so the test fails, naming it. One named without a folder is one of Windows' own (user32.lib), found on LIB.
     $settingsFile = "tests\$name.args"
+    $sanitizedCopy = $false
     if ($Sanitize) {
         $settings = [System.IO.File]::ReadAllText($test.FullName)
-        if ($settings.Contains('vcpkg_installed/x86-windows/')) {
+        $linksLibraries = @($settings -split '\s+' | Where-Object { $_ -imatch '\.(obj|lib)\z' -and $_.Contains('vcpkg_installed/x86-windows/') }).Count -gt 0
+        if ($linksLibraries) {
+            $sanitizedCopy = $true
             if (-not (Test-Path -LiteralPath (Join-Path $repository 'vcpkg_installed\x86-windows-asan') -PathType Container)) {
-                $failed.Add("$name (it uses vcpkg's libraries, and under the sanitizer it needs their copy built with it, in vcpkg_installed/x86-windows-asan, which isn't here: GitHub's build job makes it)")
+                $failed.Add("$name (it links vcpkg's libraries, and under the sanitizer it needs their copy built with it, in vcpkg_installed/x86-windows-asan, which isn't here: build them with AvPx's triplet x86-windows-asan, as AvPx's sanitizer job does)")
                 "FAILED        $name (no vcpkg_installed/x86-windows-asan)"
                 continue
             }
@@ -316,7 +323,7 @@ foreach ($test in $tests) {
     $keptPath = $env:PATH
     $keptSanitizerOptions = $env:ASAN_OPTIONS
     $firstOnPath = @()
-    if ($needsLibraries) { $firstOnPath += Join-Path $repository $(if ($Sanitize) { 'vcpkg_installed\x86-windows-asan\bin' } else { 'vcpkg_installed\x86-windows\bin' }) }
+    if ($needsLibraries) { $firstOnPath += Join-Path $repository $(if ($sanitizedCopy) { 'vcpkg_installed\x86-windows-asan\bin' } else { 'vcpkg_installed\x86-windows\bin' }) }
     if ($Sanitize) {
         $firstOnPath += $sanitizerFolder
         Get-ChildItem -LiteralPath $folder -Filter 'asan.*' -File | Remove-Item -Force
