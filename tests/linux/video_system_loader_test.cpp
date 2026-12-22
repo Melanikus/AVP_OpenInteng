@@ -47,6 +47,13 @@ static bool Has(std::string const &text, char const *part)
 	return text.find(part) != std::string::npos;
 }
 
+// EXACT WORDS: the text is `start` and then only the letter `fill` (at least one). Words that only "contain" a part can pass when a letter of them is lost, as "found" was (a hex escape in the
+// stub took its f: the words came out "FFmpeg 7  ound" and still passed Has(words, "FFmpeg 7"))
+static bool IsCut(std::string const &text, std::string const &start, char fill)
+{
+	return text.size() > start.size() && text.compare(0, start.size(), start) == 0 && text.find_first_not_of(fill, start.size()) == std::string::npos;
+}
+
 static bool IsPlain(std::string const &text)
 {
 	for (char const letter : text)
@@ -185,7 +192,7 @@ int main()
 		Check(!Load(stubs + "stub_abi2.so", &words) && Has(words, "number 3") && Has(words, "needs number 2"), "a table of another ABI number", words);
 		Check(!Load(stubs + "stub_short.so", &words) && Has(words, "incomplete") && Has(words, "16 bytes"), "a table that says it is 16 bytes", words);
 		Check(!Load(stubs + "stub_nullcall.so", &words) && Has(words, "incomplete"), "a table with a call missing", words);
-		Check(!Load(stubs + "stub_checkfails.so", &words) && Has(words, "FFmpeg 7") && IsPlain(words) && words.size() < 400, "a failing version check: its words come cut to plain characters", words);
+		Check(!Load(stubs + "stub_checkfails.so", &words) && IsCut(words, "Import video: FFmpeg 7  found, built against 6 ", 'x') && IsPlain(words) && words.size() < 400, "a failing version check: its words come cut to plain characters, exactly", words);
 	}
 
 	printf("a good library:\n");
@@ -273,7 +280,7 @@ int main()
 		// found by this test: a second library loaded while the first is still loaded must be the second (the system names a loaded library by the text it was asked for)
 		std::shared_ptr<VideoSystem> const other = Load(stubs + "stub_checkfails.so", &words);
 
-		Check(!other && Has(words, "FFmpeg 7"), "a second, different library is not mistaken for the first one that is still loaded", words);
+		Check(!other && IsCut(words, "Import video: FFmpeg 7  found, built against 6 ", 'x'), "a second, different library is not mistaken for the first one that is still loaded", words);
 	}
 
 	printf("the library's results and numbers:\n");
@@ -349,7 +356,7 @@ int main()
 			std::vector<uint8_t> picture;
 			int64_t when = 0;
 
-			Check(!film->Frame(0, &picture, &when, &words) && IsPlain(words) && words.size() <= 300 && Has(words, "bad"), "a very long picture refusal with control characters comes cut and plain", words);
+			Check(!film->Frame(0, &picture, &when, &words) && IsPlain(words) && words.size() <= 300 && IsCut(words, "bad    picture ", 'w'), "a very long picture refusal with control characters comes cut and plain, exactly", words);
 		}
 		else
 		{
@@ -378,7 +385,7 @@ int main()
 		VideoSystem_UsePathForTests(stubs + "stub_checkfails.so");
 		VideoImportResult const checkResult = ffmpeg::Open(file.data(), file.size(), limits, &film, &words);
 
-		Check(checkResult == VideoImportResult::NotAVideo && Has(words, "FFmpeg 7"), "a library whose FFmpeg check fails: its words reach the status line", words);
+		Check(checkResult == VideoImportResult::NotAVideo && IsCut(words, "Import video: FFmpeg 7  found, built against 6 ", 'x'), "a library whose FFmpeg check fails: its words reach the status line", words);
 
 		VideoSystem_UsePathForTests(work + "later.so");
 		Check(ffmpeg::Open(file.data(), file.size(), limits, &film, &words) == VideoImportResult::NotAVideo, "a library that is not there yet");
