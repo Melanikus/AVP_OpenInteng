@@ -22,6 +22,14 @@ const sha = (buffer) => crypto.createHash('sha256').update(buffer).digest('hex')
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'scenario-inputs-test-')).replace(/\\/g, '/');
 const inputs = temp + '/inputs';
 const game = temp + '/game';
+// THE TWO KINDS OF CASE. A scenario names its files by DRIVE paths (C:/...): that is how every real scenario is written, and it is the only spelling "rows" reads out of a scenario's text. So the
+// "rows" cases (they read text only and never open a root) write drive-style root words, on every system: textInputs and textGame, and "rows" is given the same words. The "files" and
+// "restore" cases open real folders: they use the temporary folders above, which are drive paths on Windows and /tmp/... on Linux (CheckedPath takes both).
+const textInputs = 'C:/Scenario-inputs-test/inputs';
+const textGame = 'C:/Scenario-inputs-test/game';
+const onWindows = process.platform === 'win32';
+// an "absent" path is a drive path by the list's own rule: a real folder of that kind can be made only where there is a drive
+const absentPath = onWindows ? temp + '/Nowhere-test' : 'C:/Scenario-inputs-test/Nowhere-test';
 const scenarios = temp + '/scenarios';
 const listFile = temp + '/list.txt';
 
@@ -30,7 +38,7 @@ for (const folder of [inputs, game, scenarios]) {
 }
 
 function Run(command, extra) {
-	const args = [tool, command, '--inputs-root', inputs, '--game-root', game, '--list', listFile, '--scenarios', scenarios].concat(extra || []);
+	const args = [tool, command, '--inputs-root', command === 'rows' ? textInputs : inputs, '--game-root', command === 'rows' ? textGame : game, '--list', listFile, '--scenarios', scenarios].concat(extra || []);
 	const result = childProcess.spawnSync(process.execPath, args, { encoding: 'utf8' });
 
 	return { code: result.status, text: (result.stdout || '') + (result.stderr || '') };
@@ -50,7 +58,7 @@ fs.writeFileSync(inputs + '/pack/a.txt', 'aaa');
 fs.writeFileSync(inputs + '/pack/sub/b.txt', 'bbb');
 fs.mkdirSync(game + '/avp_rifs', { recursive: true });
 fs.writeFileSync(game + '/avp_rifs/One.RIF', levelBytes);
-fs.writeFileSync(scenarios + '/acceptance-one.txt', '# a scene\nlevel ' + inputs + '/maps/one.rif\nstart-args ' + inputs + '/maps/one.rif\nverify ' + inputs + '/tools/verify_x.exe ' + inputs + '/maps/one.rif {copy}\n');
+fs.writeFileSync(scenarios + '/acceptance-one.txt', '# a scene\nlevel ' + textInputs + '/maps/one.rif\nstart-args ' + textInputs + '/maps/one.rif\nverify ' + textInputs + '/tools/verify_x.exe ' + textInputs + '/maps/one.rif {copy}\n');
 
 // ---- (1) RED FIRST: a scenario that names a file with no row fails, in words
 fs.writeFileSync(listFile, '# an empty list\n');
@@ -64,19 +72,19 @@ r = Run('rows');
 Check(r.code === 0 && r.text.includes('every outside file a scenario names has a row'), '(1) the same scenario with its row passes "rows"');
 
 // a second scenario with a new, unlisted file: red again, and only that one
-fs.writeFileSync(scenarios + '/acceptance-two.txt', 'level ' + inputs + '/maps/two.rif\n');
+fs.writeFileSync(scenarios + '/acceptance-two.txt', 'level ' + textInputs + '/maps/two.rif\n');
 r = Run('rows');
 Check(r.code === 1 && r.text.includes('acceptance-two.txt:1') && r.text.includes('inputs:maps/two.rif') && !r.text.includes('acceptance-one.txt'), '(1) a new scenario with a new unlisted file fails, and names only that one');
 fs.unlinkSync(scenarios + '/acceptance-two.txt');
 
 // spellings: case and slashes do not make a second name
-fs.writeFileSync(scenarios + '/acceptance-case.txt', 'level ' + (inputs + '/Maps/ONE.rif').replace(/\//g, '\\') + '\n');
+fs.writeFileSync(scenarios + '/acceptance-case.txt', 'level ' + (textInputs + '/Maps/ONE.rif').replace(/\//g, '\\') + '\n');
 r = Run('rows');
 Check(r.code === 0, '(1) the same file spelled with other capitals and backslashes is the same row');
 fs.unlinkSync(scenarios + '/acceptance-case.txt');
 
 // ---- (2) HOSTILE TEXT: a path with .., a path outside both roots, placeholders, quotes, #ini values
-fs.writeFileSync(scenarios + '/acceptance-dots.txt', 'level ' + inputs + '/maps/../../secret.rif\n');
+fs.writeFileSync(scenarios + '/acceptance-dots.txt', 'level ' + textInputs + '/maps/../../secret.rif\n');
 r = Run('rows');
 Check(r.code === 1 && r.text.includes('has ".." in it'), '(2) a path with ".." is refused in words');
 fs.unlinkSync(scenarios + '/acceptance-dots.txt');
@@ -86,31 +94,35 @@ r = Run('rows');
 Check(r.code === 1 && r.text.includes('in neither the inputs folder nor the game\'s folder') && r.text.includes('x.rif') && r.text.includes('y.rif'), '(2) a path in neither root is refused in words (a drive other than C too)');
 fs.unlinkSync(scenarios + '/acceptance-out.txt');
 
-fs.writeFileSync(scenarios + '/acceptance-holder.txt', 'make-level node {scenariodir}x.js ' + inputs + '/made/{name}.rif\nlevel {datadir}/a.rif\n');
+fs.writeFileSync(scenarios + '/acceptance-holder.txt', 'make-level node {scenariodir}x.js ' + textInputs + '/made/{name}.rif\nlevel {datadir}/a.rif\n');
 r = Run('rows');
 Check(r.code === 0, '(2) a path with a {placeholder} is made for each run, and is not an input');
 fs.unlinkSync(scenarios + '/acceptance-holder.txt');
 
-fs.writeFileSync(scenarios + '/acceptance-quoted.txt', 'make-level cmd /c x.cmd "' + game + '/Some Folder"\n#ini IntengTools=' + game + '/Tools\n# a comment naming ' + inputs + '/nothing.rif\n');
+fs.writeFileSync(scenarios + '/acceptance-quoted.txt', 'make-level cmd /c x.cmd "' + textGame + '/Some Folder"\n#ini IntengTools=' + textGame + '/Tools\n# a comment naming ' + textInputs + '/nothing.rif\n');
 r = Run('rows');
 Check(r.code === 1 && r.text.includes('game:Some Folder') && r.text.includes('game:Tools') && !r.text.includes('nothing.rif'), '(2) a quoted path with a space and an #ini value are read; a comment is not');
 fs.unlinkSync(scenarios + '/acceptance-quoted.txt');
 
-fs.writeFileSync(scenarios + '/acceptance-evil.txt', 'level ' + inputs + '/maps/\u001b[31mred.rif\nlevel ' + inputs + '/con.rif\nlevel ' + inputs + '/maps/x\n');
+fs.writeFileSync(scenarios + '/acceptance-evil.txt', 'level ' + textInputs + '/maps/\u001b[31mred.rif\nlevel ' + textInputs + '/con.rif\nlevel ' + textInputs + '/maps/x\n');
 r = Run('rows');
 Check(r.code === 1 && !r.text.includes('\u001b'), '(2) a control character in a hostile path never reaches the screen');
 Check(r.text.includes('con.rif') && r.text.includes('does not take'), '(2) a device name (con) is refused in words');
 fs.unlinkSync(scenarios + '/acceptance-evil.txt');
 
 // an "absent" folder is allowed by name, and "files" refuses it when it is there
-fs.writeFileSync(scenarios + '/acceptance-nowhere.txt', '#ini IntengTools=' + temp + '/Nowhere-test\n');
-fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: ' + temp + '/Nowhere-test\nwhy: a settings value naming a folder that is not there, on purpose\n');
+fs.writeFileSync(scenarios + '/acceptance-nowhere.txt', '#ini IntengTools=' + absentPath + '\n');
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: ' + absentPath + '\nwhy: a settings value naming a folder that is not there, on purpose\n');
 r = Run('rows');
 Check(r.code === 0, '(2) a folder the list names as absent on purpose is allowed in a scenario');
-fs.mkdirSync(temp + '/Nowhere-test');
-r = Run('files');
-Check(r.code === 1 && r.text.includes('the scenarios mean it NOT to be'), '(2) "files" refuses an absent folder that is there');
-fs.rmdirSync(temp + '/Nowhere-test');
+if (onWindows) {
+	fs.mkdirSync(temp + '/Nowhere-test');
+	r = Run('files');
+	Check(r.code === 1 && r.text.includes('the scenarios mean it NOT to be'), '(2) "files" refuses an absent folder that is there');
+} else {
+	console.log('  skipped  (2) "files" refuses an absent folder that is there: an absent path is a drive path (C:/...) and this system has no drive to make one on');
+}
+fs.rmSync(temp + '/Nowhere-test', { recursive: true, force: true });   // only made on Windows (above); nothing to remove elsewhere
 fs.unlinkSync(scenarios + '/acceptance-nowhere.txt');
 
 // ---- (3) THE LIST ITSELF is hostile text too
@@ -178,7 +190,7 @@ if (linked) {
 	fs.writeFileSync(listFile, Row('inputs:maps-link/one.rif', sha(levelBytes)));
 	r = Run('files');
 	Check(r.code === 1 && r.text.includes('is a link'), '(5) a file reached through a link is REFUSED, never read');
-	fs.rmdirSync(inputs + '/maps-link');
+	fs.rmSync(inputs + '/maps-link', { force: true });   // a link is removed as a link (rmdirSync of one is ENOTDIR on Linux)
 }
 
 // ---- (6) RESTORE: a lost file is put back from a source whose hash is the row's, never from another, never over a file that is there
@@ -232,7 +244,7 @@ function RowsOn(files) {
 	return Run('rows', ['--scenarios', folder]);
 }
 
-const named = 'level ' + inputs + '/maps/one.rif\n';
+const named = 'level ' + textInputs + '/maps/one.rif\n';
 
 r = RowsOn({ 'plain.txt': named });
 Check(r.code === 0, '(9) the plain scenario beside the hostile ones passes');
@@ -290,7 +302,7 @@ Check(r.code === 1 && r.text.includes('big.txt') && r.text.includes('bigger than
 }
 
 // ---- (10) THE SHELL SCENARIOS: the inputs they copy in and run are named by the defaults of their *_FROM variables
-const shellText = (more) => '#!/usr/bin/env bash\n# a scenario\nX=' + inputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase()) + '\nfrom="${GAME_FROM:-$X/AvP-game-copy}"\ndlls="${DLLS_FROM:-$X/libs-test/bin}"\n' + (more || '');
+const shellText = (more) => '#!/usr/bin/env bash\n# a scenario\nX=' + textInputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase()) + '\nfrom="${GAME_FROM:-$X/AvP-game-copy}"\ndlls="${DLLS_FROM:-$X/libs-test/bin}"\n' + (more || '');
 
 fs.mkdirSync(inputs + '/AvP-game-copy', { recursive: true });
 fs.mkdirSync(inputs + '/libs-test/bin', { recursive: true });
@@ -344,7 +356,7 @@ Check(!r.text.includes('network path'), '(11) the doubled backslashes of a regul
 r = RowsOn({ 'drive-double.txt': named + 'note C:\\\\Windows and https://example.org/x\n' });
 Check(!r.text.includes('network path'), '(11) C:\\\\ and https:// are not taken for a network path');
 
-const shellWith = (second) => '#!/usr/bin/env bash\nX=' + inputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase()) + '\n' + second + 'from="${GAME_FROM:-$X/maps/one.rif}"\n';
+const shellWith = (second) => '#!/usr/bin/env bash\nX=' + textInputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase()) + '\n' + second + 'from="${GAME_FROM:-$X/maps/one.rif}"\n';
 
 r = RowsOn({ 'x-twice.sh': shellWith('X=/c/outside\n') });
 Check(r.code === 1 && r.text.includes('x-twice.sh:3') && r.text.includes('sets X again'), '(11) a second X= line is REFUSED (the first X is no longer the folder the default points to)');
@@ -439,7 +451,7 @@ Check(refused(r, 'is not a plain folder'), '(13) "files": a --inputs-root that i
 		Check(refused(r, 'is a link'), '(13) "files": a --inputs-root that is a link is REFUSED, never followed');
 		r = childProcess.spawnSync(process.execPath, [tool, 'hash', temp + '/inputs-link'], { encoding: 'utf8' });
 		Check(r.status === 2 && (r.stderr || '').includes('is a link'), '(13) "hash" of a link is REFUSED');
-		fs.rmdirSync(temp + '/inputs-link');
+		fs.rmSync(temp + '/inputs-link', { force: true });
 	}
 }
 
@@ -494,7 +506,7 @@ for (const [what, argument] of [['a relative path', 'maps/one.rif'], ['a path wi
 }
 
 // ---- (14) THE FOURTH REVIEW: line numbers after a joined continuation, a comment is not continued, eval / source / a standalone . anywhere on a line
-const inX = inputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase());
+const inX = textInputs.replace(/^([A-Za-z]):/, (m, d) => '/' + d.toLowerCase());
 const shellLines = (lines) => '#!/usr/bin/env bash\nX=' + inX + '\n' + lines.join('\n') + '\n';
 
 // A1: the number printed is the PHYSICAL line (the joined line began on line 3; the refused line is the fifth line of the file)
@@ -522,6 +534,48 @@ for (const [name, line] of [['bash-child', 'bash ./o.sh'], ['find-dot', 'find . 
 	r = RowsOn({ ['a3-ok-' + name + '.sh']: shellLines([line]) });
 	Check(!r.text.includes('reads another script or text in'), '(14) "' + line + '" is not taken for a script read in');
 }
+
+// ---- (15) THE LAST ROUND: a dot after a case pattern, a quoted or escaped dot, "time"; an absent row goes through CheckedPath
+for (const [name, line] of [['case-dot', 'case $a in a) . ./o.sh ;; esac'], ['quoted-dot', '"." ./o.sh'], ['single-dot', "'.' ./o.sh"], ['escaped-dot', '\\. ./o.sh'], ['time-dot', 'time . ./o.sh'], ['then-quoted', 'if true; then "." ./o.sh; fi'], ['case-quoted', "case $a in a) '.' ./o.sh ;; esac"], ['paren-close', '(true) . ./o.sh']]) {
+	r = RowsOn({ ['a3b-' + name + '.sh']: shellLines([line]) });
+	Check(r.code === 1 && r.text.includes('a3b-' + name + '.sh:3:') && r.text.includes('reads another script or text in'), '(15) "' + line + '" is REFUSED');
+}
+
+for (const [name, line] of [['case-echo', 'case $a in a) echo "." ;; esac'], ['find-quoted', 'find "." -type f'], ['echo-single', "echo '.' done"], ['time-plain', 'time ls ./x'], ['case-plain', 'case $a in a) ls ./x ;; esac']]) {
+	r = RowsOn({ ['a3b-ok-' + name + '.sh']: shellLines([line]) });
+	Check(!r.text.includes('reads another script or text in'), '(15) "' + line + '" is not taken for a script read in');
+}
+
+// an absent row (a folder the scenarios mean NOT to be there) is the list's own word: it goes through CheckedPath, and is only looked for, never opened
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/nul\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('REFUSED absent path C:/nul') && r.text.includes('device'), '(15) an absent row naming a device (C:/nul) is REFUSED in words');
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/Nowhere-scenario-inputs-test-x\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 0, '(15) an absent row that names a plain folder that is not there passes');
+if (onWindows) {
+	fs.mkdirSync(temp + '/absent-here', { recursive: true });
+	fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: ' + temp + '/absent-here\nwhy: a test\n\n');
+	r = Run('files');
+	Check(r.code === 1 && r.text.includes('it is there and the scenarios mean it NOT to be'), '(15) an absent row that names a folder that IS there is still refused');
+} else {
+	console.log('  skipped  (15) an absent row that names a folder that IS there: an absent path is a drive path (C:/...) and this system has no drive to make one on');
+}
+
+// ---- (16) THE LAST NITS: "time -p ." and a redirection in front of the dot; a refused absent path is not counted as a row
+for (const [name, line] of [['time-p', 'time -p . ./o.sh'], ['time-two', 'time -p -v . ./o.sh'], ['redirect-out', '>/dev/null . ./o.sh'], ['redirect-err', '2>&1 . ./o.sh'], ['redirect-in', '</dev/null . ./o.sh'], ['redirect-then', 'if true; then 2>/dev/null . ./o.sh; fi']]) {
+	r = RowsOn({ ['n1-' + name + '.sh']: shellLines([line]) });
+	Check(r.code === 1 && r.text.includes('n1-' + name + '.sh:3:') && r.text.includes('reads another script or text in'), '(16) "' + line + '" is REFUSED');
+}
+
+for (const [name, line] of [['cp-redirect', 'cp a.txt . 2>/dev/null'], ['time-plain', 'time ls -l ./x'], ['redirect-plain', 'ls >/dev/null ./x'], ['echo-redirect', 'echo done >/dev/null']]) {
+	r = RowsOn({ ['n1-ok-' + name + '.sh']: shellLines([line]) });
+	Check(!r.text.includes('reads another script or text in'), '(16) "' + line + '" is not taken for a script read in');
+}
+
+fs.writeFileSync(listFile, Row('inputs:maps/one.rif', sha(levelBytes)) + 'absent: C:/nul\nwhy: a test\n\n');
+r = Run('files');
+Check(r.code === 1 && r.text.includes('1 of 1 rows are as the list says, 1 absent path REFUSED') && !/\b-\d+ of/.test(r.text), '(16) a refused absent path is counted as itself, not against the rows ("1 of 1 rows ..., 1 absent path REFUSED")');
 
 fs.rmSync(temp, { recursive: true, force: true });
 console.log(failed + ' failed');
