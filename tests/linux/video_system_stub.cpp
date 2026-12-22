@@ -32,6 +32,14 @@ namespace
 		char otherSound = 0;       // "FAKA": the file has a sound of another kind ("mp3") and none the library takes; "FAKH": the same with a name no editor should believe
 	};
 
+	// Copies a text the library holds, and only what it holds: the literal's own letters (its length less the NUL), never more than the room it is given. A copy whose length came from a
+	// number written beside the text (memcpy(to, "text", 11)) read past the end of the literal when the number was one too big: the sanitizer job found it (2026-12-21)
+	template <size_t N>
+	void CopyLiteral(char *to, size_t room, char const (&literal)[N])
+	{
+		memcpy(to, literal, N - 1 < room ? N - 1 : room);
+	}
+
 	void Say(char *why, size_t room, char const *text)
 	{
 		if (why && room > 0)
@@ -46,7 +54,8 @@ namespace
 		char text[600];
 
 		memset(text, 'x', sizeof(text));
-		memcpy(text, "FFmpeg 7\n\x01found, built against 6 ", 31);
+		// the literal is cut in two: "\x01found" would be ONE escape (\x01f, a hex escape takes every hex digit after it) and the f of "found" would be lost
+		CopyLiteral(text, sizeof(text), "FFmpeg 7\n\x01" "found, built against 6 ");
 		text[sizeof(text) - 1] = 0;
 		Say(why, room, text);
 		return 0;
@@ -131,7 +140,7 @@ namespace
 
 		if (own->otherSound == 'A')
 		{
-			memcpy(info->soundCodec, "mp3", 4);
+			CopyLiteral(info->soundCodec, sizeof(info->soundCodec), "mp3");
 		}
 		else if (own->otherSound == 'H')
 		{
@@ -139,7 +148,7 @@ namespace
 		}
 		else if (own->otherSound == 'U')
 		{
-			memcpy(info->soundCodec, "M\x01p\n3<b>\xff", 11);   // capitals, a control letter, a new line, a tag and a high byte: only the plain lower-case letters and digits stay
+			CopyLiteral(info->soundCodec, sizeof(info->soundCodec), "M\x01p\n3<b>\xff");   // capitals, a control letter, a new line, a tag and a high byte: only the plain lower-case letters and digits stay
 		}
 		return 1;
 	}
@@ -153,7 +162,7 @@ namespace
 			char text[700];
 
 			memset(text, 'w', sizeof(text));
-			memcpy(text, "bad\r\n\x07 picture ", 15);
+			CopyLiteral(text, sizeof(text), "bad\r\n\x07 picture ");
 			text[sizeof(text) - 1] = 0;
 			Say(why, whyRoom, text);
 			return 0;

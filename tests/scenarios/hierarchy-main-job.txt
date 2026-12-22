@@ -51,4 +51,4 @@ picture 3
 # the sequence the editor picks as Sequence 1 of the list is 2.9 (the file order), which verify_hierarchy is given below
 # the sequence time: item 0xd is not a menu item (the + key), so it is not in this scenario
 save-copy
-verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_hierarchy/verify_hierarchy.exe C:/Users/Melanikus/source/AvP-run/avp_huds/hnpcalien.rif {copy} alien 2 9 step.wav
+verify C:/Users/Melanikus/source/AvP-builds-excluded/apone-harness-out/verify_hierarchy/verify_hierarchy.exe C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_huds/hnpcalien.rif {copy} alien 2 9 step.wav
