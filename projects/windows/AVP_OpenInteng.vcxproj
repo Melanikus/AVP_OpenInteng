@@ -1953,6 +1953,14 @@
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\avpx_weather_buildup.cpp" />
     <ClCompile Include="..\..\avpx\avpx\game\weather-water\flood_snow_source.cpp" />
     <ClCompile Include="..\..\avpx\avpx\renderer\shared\flood_snow_draw.cpp" />
+    <!-- AvPx's weather on the card (the avpx pin move to the joined snow and water head, 2026-12-24): the height fog (height_fog_draw.cpp) and the card's step
+         of the build-up (snow_card_draw.cpp), which d3d_render.cpp and d3_func.cpp call; the folder a program's shaders are read from (shader_folder.cpp),
+         which d3_func.cpp asks; and the save file's layouts by width (save_layout_shared.cpp, save_layout_map.cpp), which savegame.cpp calls -->
+    <ClCompile Include="..\..\avpx\avpx\renderer\shared\height_fog_draw.cpp" />
+    <ClCompile Include="..\..\avpx\avpx\renderer\shared\snow_card_draw.cpp" />
+    <ClCompile Include="..\..\avpx\avpx\engine\files\shader_folder.cpp" />
+    <ClCompile Include="..\..\avpx\avpx\game\levels\save_layout_shared.cpp" />
+    <ClCompile Include="..\..\avpx\avpx\game\levels\save_layout_map.cpp" />
     <!-- AvPx's riders (the avpx pin moved to Dietrich's riders head, 2026-12-02): the carry's sub-steps (avpx_ride.cpp) and its rules (track_carry.cpp), which
          the game's dynamics.cpp calls; the editor never carries anyone, it only builds what the game's files it compiles call -->
     <ClCompile Include="..\..\avpx\avpx\game\level-objects\avpx_ride.cpp" />

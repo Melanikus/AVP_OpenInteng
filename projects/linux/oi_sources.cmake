@@ -1,5 +1,5 @@
 # Written by projects/linux/make-sources.js from projects/windows/AVP_OpenInteng.vcxproj and avpx/cmake/avp_sources.cmake: do not edit by hand, run  node projects/linux/make-sources.js
-# The editor's own compile units for Linux (452; the project names 449, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
+# The editor's own compile units for Linux (454; the project names 451, 15 are Windows' own (projects/linux/windows_only.txt) and 18 are Linux' own (projects/linux/linux_extra.txt))
 set(OI_SOURCES_OWN
 	openinteng/engine/core/all_stock_maps_host.cpp
 	openinteng/engine/core/all_stock_maps_screen.cpp
@@ -457,7 +457,7 @@ set(OI_SOURCES_OWN
 	openinteng/renderer/shared/shape_thumb_matrices.cpp
 )
 
-# The game's compile units the editor takes that the game's Linux build compiles too (292 of the project's 316)
+# The game's compile units the editor takes that the game's Linux build compiles too (300 of the project's 324)
 set(OI_SOURCES_GAME
 	avpx/avpx/testing/hudson/hudson_vision.cpp
 	avpx/avpx/game/creatures/ai_sight.cpp
@@ -475,6 +475,11 @@ set(OI_SOURCES_GAME
 	avpx/avpx/game/weather-water/avpx_weather_buildup.cpp
 	avpx/avpx/game/weather-water/flood_snow_source.cpp
 	avpx/avpx/renderer/shared/flood_snow_draw.cpp
+	avpx/avpx/renderer/shared/height_fog_draw.cpp
+	avpx/avpx/renderer/shared/snow_card_draw.cpp
+	avpx/avpx/engine/files/shader_folder.cpp
+	avpx/avpx/game/levels/save_layout_shared.cpp
+	avpx/avpx/game/levels/save_layout_map.cpp
 	avpx/avpx/game/level-objects/avpx_ride.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges.cpp
 	avpx/avpx/game/weather-water/avpx_water_edges_level.cpp
