@@ -12,11 +12,10 @@
 #include <vector>
 
 #include "picture_zero.h"
+#include "picture_zero_fixtures.h"
 #include "shape_import.h"
 
 using namespace host;
-
-typedef std::vector<char> Bytes;
 
 static int checksFailed = 0;
 
@@ -28,129 +27,6 @@ static void Check(bool good, std::string const &what)
 	{
 		checksFailed++;
 	}
-}
-
-static void Put(Bytes *bytes, int32_t value)
-{
-	char raw[sizeof(value)];
-
-	memcpy(raw, &value, sizeof(value));
-	bytes->insert(bytes->end(), raw, raw + sizeof(raw));
-}
-
-static int32_t At(Bytes const &bytes, size_t at)
-{
-	int32_t value;
-
-	memcpy(&value, bytes.data() + at, sizeof(value));
-	return value;
-}
-
-static void Set(Bytes *bytes, size_t at, int32_t value)
-{
-	memcpy(bytes->data() + at, &value, sizeof(value));
-}
-
-// One entry of a picture list: where its index lies is kept, so a check can name the very bytes
-struct ListEntry
-{
-	int32_t index;
-	char const *name;
-};
-
-// A picture list's payload as the game's reader takes it (avpx bitmap_names.cpp): the count, then for each picture five numbers (the second is its
-// index) and its name, ended by a 0 and padded to a whole 4
-static Bytes ListPayload(std::vector<ListEntry> const &entries, std::vector<size_t> *indexAt)
-{
-	Bytes out;
-
-	Put(&out, (int32_t)entries.size());
-
-	for (ListEntry const &entry : entries)
-	{
-		Put(&out, 0x100);          // flags
-
-		if (indexAt)
-		{
-			indexAt->push_back(out.size());
-		}
-
-		Put(&out, entry.index);
-		Put(&out, 1);              // a version word
-		Put(&out, 5);              // a priority
-		Put(&out, 0);              // a transparent colour
-
-		size_t const length = strlen(entry.name);
-
-		out.insert(out.end(), entry.name, entry.name + length);
-		out.insert(out.end(), 4 - length % 4, 0);
-	}
-
-	return out;
-}
-
-struct Polygon
-{
-	int32_t type;
-	int32_t colour;
-};
-
-// A SHPPOLYS payload: 36 bytes a polygon, the type at +0, the flags at +8, the colour at +12, five corner numbers
-static Bytes PolygonsPayload(std::vector<Polygon> const &polygons)
-{
-	Bytes out;
-
-	for (Polygon const &polygon : polygons)
-	{
-		Put(&out, polygon.type);
-		Put(&out, 0x11111111);     // the normal's number: a byte pattern that must come back untouched
-		Put(&out, 0x22222222);     // the flags
-		Put(&out, polygon.colour);
-
-		for (int corner = 0; corner < 5; corner++)
-		{
-			Put(&out, corner);
-		}
-	}
-
-	return out;
-}
-
-// A TEXTANIM payload of one polygon with one sequence: the game's layout (avpx animation_chunk.cpp): the count; six numbers a polygon; five a
-// sequence; then each frame's picture number, then six numbers a frame
-static Bytes AnimPayload(std::vector<int32_t> const &pictures, std::vector<size_t> *pictureAt)
-{
-	Bytes out;
-
-	Put(&out, 1);                   // one polygon
-	Put(&out, 0);                   // its number in SHPPOLYS
-	Put(&out, 7);                   // its group
-	Put(&out, 1);                   // one sequence
-	Put(&out, 3);                   // three corners
-	Put(&out, 0);                   // flags
-	Put(&out, 0);                   // its anim number
-	Put(&out, 65536);               // the sequence's speed
-	Put(&out, 0);                   // its flags
-	Put(&out, (int32_t)pictures.size());
-	Put(&out, 0);
-	Put(&out, 0);
-
-	for (int32_t const picture : pictures)
-	{
-		if (pictureAt)
-		{
-			pictureAt->push_back(out.size());
-		}
-
-		Put(&out, picture);
-	}
-
-	for (size_t i = 0; i < pictures.size() * 6; i++)
-	{
-		Put(&out, (int32_t)(i * 3));
-	}
-
-	return out;
 }
 
 // The parts put one after another, each behind 12 bytes that stand for a chunk's heading, with a span for each
@@ -200,8 +76,6 @@ static Made Make(Bytes const &list, std::vector<Bytes> const &polygons, std::vec
 	return made;
 }
 
-int32_t const kTextured = 7;     // I_3dTexturedPolygon, the type the stock files use most
-int32_t const kPlain = 1;        // a type that is not textured
 
 // U1: every kind of user at once, and nothing else changed
 static void TestTheMove()
@@ -472,29 +346,6 @@ static void TestOwnNames()
 		"the same shape with no 0 anywhere is left alone: nothing to do, not a refusal");
 }
 
-// A chunk as a level holds it: its 8-letter name, its size (which counts these 12 bytes too), its payload
-static Bytes Chunk(char const *name, Bytes const &payload)
-{
-	Bytes out(name, name + 8);
-
-	Put(&out, (int32_t)(12 + payload.size()));
-	out.insert(out.end(), payload.begin(), payload.end());
-	return out;
-}
-
-static Bytes Joined(std::vector<Bytes> const &parts)
-{
-	Bytes out;
-
-	for (Bytes const &part : parts)
-	{
-		out.insert(out.end(), part.begin(), part.end());
-	}
-
-	return out;
-}
-
-// 7: a shape's own picture space found by walking its chunks
 static void TestTheSpaceOfAShape()
 {
 	puts("7. the picture space of one shape, found in its chunks");
@@ -599,29 +450,6 @@ static Bytes FileNumberingFromZero()
 	return Chunk("REBINFF2", Joined({ shape, env }));
 }
 
-// The name the picture number `number` has in a list payload, or "" when no entry has it
-static std::string NameOfPicture(Bytes const &bytes, PictureZeroSpan const &list, int32_t number)
-{
-	int32_t const count = At(bytes, list.at) & 0xffff;
-	size_t at = list.at + 4;
-
-	for (int32_t i = 0; i < count && at + 24 <= list.at + list.size; i++)
-	{
-		int32_t const index = At(bytes, at + 4);
-		std::string const name(bytes.data() + at + 20);
-
-		if (index == number)
-		{
-			return name;
-		}
-
-		at += 20 + name.size() + (4 - name.size() % 4);
-	}
-
-	return std::string();
-}
-
-// 8: the import of a shape file that numbers a picture 0
 static void TestTheImport()
 {
 	puts("8. the import of a shape file whose list numbers a picture 0");
@@ -679,6 +507,92 @@ static void TestTheImport()
 	}
 }
 
+// 9: the repair of a whole file: the file's own list and a shape with a list of its own, both in one file; all or nothing
+static void TestTheRepair()
+{
+	puts("9. the repair of a whole file");
+
+	Bytes const ownList = ListPayload({ { 0, "zero.bmp" }, { 1, "one.bmp" } }, nullptr);
+	Bytes const outsideList = ListPayload({ { 0, "tree.bmp" } }, nullptr);
+	Bytes const plainShape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 }, { kTextured, 1 } })),
+		Chunk("TEXTANIM", AnimPayload({ 0, 1 }, nullptr)) }));
+	Bytes const outsideShape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPEXTFL", Joined({ Chunk("SHPEXTFN", Bytes(16, 0)), Chunk("BMPLSTST", outsideList) })),
+		Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })), Chunk("SHPFRAGS", Chunk("SUBSHAPE", Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })))) }));
+	Bytes const env = Chunk("REBENVDT", Joined({ Chunk("RIFFNAME", Bytes(8, 'n')), Chunk("BMPNAMES", ownList) }));
+	Bytes const file = Chunk("REBINFF2", Joined({ plainShape, outsideShape, Chunk("RBOBJECT", Bytes(8, 0)), env }));
+
+	{
+		Bytes mended = file;
+		PictureZeroRepair repair;
+		std::string why;
+
+		Check(PictureZero_RepairBytes(&mended, &repair, &why), "a file with a picture 0 in its own list and in a shape's own list is repaired");
+		Check(repair.spaces == 2 && repair.entries == 2 && repair.polygons == 3 && repair.frames == 1 && repair.lines.size() == 2,
+			"two spaces mended: two list entries, three polygons (one of them a piece's) and one animation frame");
+		Check(mended.size() == file.size() && mended != file, "no byte is added or taken away, and the bytes changed");
+
+		size_t differing = 0;
+
+		for (size_t i = 0; i < file.size() && i < mended.size(); i++)
+		{
+			differing += file[i] != mended[i] ? 1 : 0;
+		}
+
+		Check(differing == 6, "exactly six bytes differ: the low byte of each of the six numbers that were 0");
+
+		Bytes again = mended;
+		PictureZeroRepair second;
+
+		Check(PictureZero_RepairBytes(&again, &second, &why) && again == mended && second.spaces == 0 && second.lines.empty(), "repaired again: nothing to do, nothing changed");
+	}
+
+	{
+		// the second space cannot be mended (its shape keeps its own picture names): nothing of the file changes, though the first space could be
+		Bytes const namedShape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPEXTFL", Chunk("BMPLSTST", outsideList)),
+			Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })), Chunk("SHPTEXFN", Bytes(8, 0)) }));
+		Bytes half = Chunk("REBINFF2", Joined({ plainShape, namedShape, env }));
+		Bytes const before = half;
+		PictureZeroRepair repair;
+		std::string why;
+
+		Check(!PictureZero_RepairBytes(&half, &repair, &why) && half == before && !why.empty(), "a file with one space that cannot be mended: refused whole, the bytes untouched, the words name the space");
+	}
+
+	{
+		Bytes clean = Chunk("REBINFF2", Joined({ Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 1 } })) })),
+			Chunk("REBENVDT", Chunk("BMPNAMES", ListPayload({ { 1, "one.bmp" } }, nullptr))) }));
+		Bytes const before = clean;
+		PictureZeroRepair repair;
+
+		Check(PictureZero_RepairBytes(&clean, &repair, nullptr) && clean == before && repair.spaces == 0, "a file with no picture 0: true, nothing changed");
+	}
+
+	{
+		// a game mode keeps a picture list of its own for an outside shape: a shape's own list is not renumbered beside it; the file's own list alone still is
+		Bytes const modes = Chunk("REBENVDT", Joined({ Chunk("BMPNAMES", ownList), Chunk("GAMEMODE", Joined({ Chunk("GMODHEAD", Bytes(20, 0)), Chunk("SHBMPNAM", Bytes(16, 0)) })) }));
+		Bytes withShapeList = Chunk("REBINFF2", Joined({ plainShape, outsideShape, modes }));
+		Bytes const before = withShapeList;
+		PictureZeroRepair repair;
+		std::string why;
+
+		Check(!PictureZero_RepairBytes(&withShapeList, &repair, &why) && withShapeList == before && why.find("SHBMPNAM") != std::string::npos && repair.spaces == 0,
+			"a file whose game modes keep picture lists, with a shape list to renumber: refused whole, the bytes untouched");
+
+		Bytes ownOnly = Chunk("REBINFF2", Joined({ plainShape, modes }));
+		Bytes const ownBefore = ownOnly;
+
+		Check(PictureZero_RepairBytes(&ownOnly, &repair, &why) && ownOnly != ownBefore && repair.spaces == 1, "the same file with only its own list to renumber: repaired");
+	}
+
+	{
+		Bytes notAFile(40, (char)0x5a);
+		Bytes const before = notAFile;
+		std::string why;
+
+		Check(!PictureZero_RepairBytes(&notAFile, nullptr, &why) && notAFile == before && !why.empty(), "bytes that are no rif file: refused, untouched");
+	}
+}
+
 int main()
 {
 	TestTheMove();
@@ -689,6 +603,7 @@ int main()
 	TestOwnNames();
 	TestTheSpaceOfAShape();
 	TestTheImport();
+	TestTheRepair();
 
 	if (checksFailed)
 	{

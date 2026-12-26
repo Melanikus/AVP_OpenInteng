@@ -176,6 +176,12 @@ namespace host
 		std::vector<ShapeExtractPlacement> placements;   // its objects placing outside shapes, with their kinds (ShapeExtract_Placements)
 	};
 
+	// A MAP FILE'S BYTES AS THE GAME READS THEM (hostile: a stranger's file): a plain file (REBINFF2) as it is; a packed one (REBCRIF1) unpacked by the game's
+	// own checked decoder, after its heading's two sizes are held to the file (the size it unpacks to: a chunk's heading at least, 4 times
+	// kShapeExtractMostMapBytes at most; the packed bytes it counts: exactly what the file holds after the heading). Anything else, or a file past
+	// kShapeExtractMostMapBytes, is no map: false, *why says why in plain words, and *levelBytes is empty. *packed (when asked for): whether the file was packed.
+	bool ShapeExtract_MapBytes(std::vector<char> const &fileBytes, std::vector<char> *levelBytes, bool *packed, std::string *why);
+
 	// mapName: the map file's own name ("Genshd1.RIF"), for the shapes' levels and a conflict's name
 	ShapeExtractMap ShapeExtract_ScanMap(std::string const &mapName, std::vector<char> const &fileBytes);
 }

@@ -480,6 +480,156 @@ namespace host
 		return true;
 	}
 
+	namespace
+	{
+		// One space of the repair: mended in the copy, its line and its counts taken. False, with words that name the space, when it is refused
+		bool RepairOne(std::vector<char> *copy, PictureZeroSpace const &space, std::string const &which, PictureZeroRepair *repair, std::string *why)
+		{
+			PictureZeroDone done;
+			std::string oneWhy;
+			PictureZeroResult const result = PictureZero_Renumber(copy, space, &done, &oneWhy);
+
+			if (result == PictureZeroResult::Refused)
+			{
+				if (why)
+				{
+					*why = which + ": " + oneWhy;
+				}
+
+				return false;
+			}
+
+			repair->pastTwelveBits += done.pastTwelveBits;
+
+			if (result == PictureZeroResult::Done)
+			{
+				repair->spaces++;
+				repair->entries += done.entries;
+				repair->polygons += done.polygons;
+				repair->frames += done.frames;
+				repair->lines.push_back(which + ": picture 0 is numbered " + std::to_string(done.movedTo) + " (" + std::to_string((unsigned long long)done.entries) + " of the list, " +
+					std::to_string((unsigned long long)done.polygons) + " polygons, " + std::to_string((unsigned long long)done.frames) + " animation frames)");
+			}
+
+			return true;
+		}
+	}
+
+	bool PictureZero_RepairBytes(std::vector<char> *bytes, PictureZeroRepair *repair, std::string *why)
+	{
+		using namespace shape_chunks;
+
+		PictureZeroRepair none;
+		PictureZeroRepair &out = repair ? *repair : none;
+
+		out = PictureZeroRepair();
+
+		if (!bytes)
+		{
+			return Refuse(why, "there are no bytes to work on");
+		}
+
+		// every space is mended in a COPY, so a refusal half way leaves the bytes as they were
+		std::vector<char> copy = *bytes;
+		PictureZeroSpace own;
+		bool hasList = false;
+
+		if (!PictureZero_SpaceOfFile(copy, &own, &hasList, why))
+		{
+			return false;
+		}
+
+		if (hasList && !RepairOne(&copy, own, "the file's own list", &out, why))
+		{
+			return false;
+		}
+
+		// (the file was walked by PictureZero_SpaceOfFile just now, so these two walks hold)
+		std::vector<Span> top;
+		size_t total = 0;
+
+		if (!ChunkSizeAt(copy, 0, copy.size(), &total) || !Children(copy, kHeadingBytes, total, &top))
+		{
+			return Refuse(why, "the file is not a rif file whose chunks can be walked");
+		}
+
+		size_t shapeNumber = 0, modeLists = 0;
+		bool modesWalked = true;
+		size_t const spacesBeforeTheShapes = out.spaces;
+
+		for (Span const &part : top)
+		{
+			if (NameIs(copy, part.at, "REBENVDT"))
+			{
+				// the picture lists the game modes keep for outside shapes (SHBMPNAM, in a GAMEMODE), counted for the rule below
+				std::vector<Span> inside;
+
+				modesWalked = modesWalked && Children(copy, part.at + kHeadingBytes, part.at + part.size, &inside);
+
+				for (Span const &one : inside)
+				{
+					if (!NameIs(copy, one.at, "GAMEMODE"))
+					{
+						continue;
+					}
+
+					std::vector<Span> ofTheMode;
+
+					modesWalked = modesWalked && Children(copy, one.at + kHeadingBytes, one.at + one.size, &ofTheMode);
+
+					for (Span const &each : ofTheMode)
+					{
+						modeLists += NameIs(copy, each.at, "SHBMPNAM") ? 1 : 0;
+					}
+				}
+
+				continue;
+			}
+
+			if (!NameIs(copy, part.at, "REBSHAPE"))
+			{
+				continue;
+			}
+
+			shapeNumber++;
+
+			PictureZeroSpace space;
+			bool ownList = false;
+
+			if (!PictureZero_SpaceOfShape(copy, part.at, part.size, &space, &ownList, why))
+			{
+				return false;
+			}
+
+			if (ownList && !RepairOne(&copy, space, "shape " + std::to_string((unsigned long long)shapeNumber) + " of the file, with its own list", &out, why))
+			{
+				return false;
+			}
+		}
+
+		// A GAME MODE'S OWN COPY OF AN OUTSIDE SHAPE'S PICTURE LIST (SHBMPNAM) has the list's layout, index numbers included, and this function does not
+		// follow it. The game never reads it; whether another program sets its numbers against the shape's own list is not known. So a file that holds
+		// one is not given a renumbered shape list: refused whole, in words. (The file's own list has no such copy: it is mended all the same when no
+		// shape list has to move.)
+		if (out.spaces != spacesBeforeTheShapes && (modeLists != 0 || !modesWalked))
+		{
+			out = PictureZeroRepair();
+
+			std::string const words = modesWalked ? "the file holds " + std::to_string((unsigned long long)modeLists) +
+				" picture lists of game modes (SHBMPNAM), which are not renumbered: a shape's own list is not renumbered beside them" :
+				std::string("the file's game modes (GAMEMODE) can't be walked, so whether they hold picture lists is not known: a shape's own list is not renumbered");
+
+			return Refuse(why, words.c_str());
+		}
+
+		if (out.spaces != 0)
+		{
+			bytes->swap(copy);
+		}
+
+		return true;
+	}
+
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why)
 	{
 		PictureZeroDone counted;
