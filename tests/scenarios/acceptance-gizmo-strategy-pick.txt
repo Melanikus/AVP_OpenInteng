@@ -1,0 +1,45 @@
+# ACCEPTANCE (red first): while an object pick runs (a Lift's Door row, Pick 2), the gizmo's keys are not the gizmo's.
+# A Fan is dragged on page 0 (its x arrow, released: gizmolast "move x N", the take-back kept), then the loop runs, and Ctrl+Z is pressed in it: the drag is not taken back there
+# (inteng's loops read only their own input). On the unchanged build the status reads "Gizmo: the last drag was taken back" and gizmolast "undone", with the loop still up.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+wait 400
+click-win 504 364
+expect-selected 1
+click-win 504 364 right
+click-popup 4
+expect-dialog Select Strategy
+click-button Airlock
+wait 400
+expect-dialog gARAGDOR : Airlock
+key Esc
+wait 300
+expect-no-dialog
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+wait 400
+drag-gizmo move x 60 0
+wait 400
+expect-field-has gizmolast move x
+remember-field gizmolast
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is gARAGDOR
+expect-no-dialog
+wait 400
+key E
+wait 400
+expect-dialog gARAGDOR : Airlock
+click-button Pick 2
+wait 400
+expect-field-has strategyview Select door for this lift position
+key Z ctrl
+wait 300
+expect-status-not the last drag was taken back
+expect-field-same gizmolast

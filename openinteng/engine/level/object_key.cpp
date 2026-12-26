@@ -300,6 +300,13 @@ namespace host
 		return found;
 	}
 
+	bool ObjectKey_IsAModule(Object_Chunk *object)
+	{
+		Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
+
+		return object && !(header && (header->flags & OBJECT_FLAG_PLACED_OBJECT));
+	}
+
 	Object_Chunk *ObjectKey_FindOrFirst(File_Chunk *level, uint8_t const *key)
 	{
 		if (!level || !key)
