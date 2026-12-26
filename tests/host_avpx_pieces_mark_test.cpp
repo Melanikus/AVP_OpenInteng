@@ -765,14 +765,14 @@ static void TestNoPictureZero()
 	}
 
 	{
-		// the level's list holds the same names, with "zero.bmp" still numbered 0 (a level made before this rule): the update keeps the level's list
+		// the level's list holds the same names, with "zero.bmp" still numbered 0 (a level made before this rule): the made shape's list is the file's, with the flags of the level's entries of the same names
 		Bytes const same = PictureList("BMPLSTST", { { 0, "zero.bmp" }, { 1, "one.bmp" } });
 		Bytes out;
 
 		levelListForTest = &same;
 		Check(ShapeUpdate_Build(LevelShape(1.0, { "obj" }), file, false, 1, &out, &why) == ShapeUpdateResult::Done, "a level shape whose own list numbers the same picture 0 is brought up to date");
 		levelListForTest = nullptr;
-		CheckNoPictureZero(out, 1, "the level's list kept");
+		CheckNoPictureZero(out, 1, "the level's list of the same names");
 	}
 
 	{
