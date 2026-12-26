@@ -1,18 +1,293 @@
 // picture_zero.cpp: see picture_zero.h. Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt,
 // "AVP_OpenInteng's own code".
+//
+// HOW IT IS BUILT: two passes. The first only READS: it walks the list, every polygon chunk and every animation, checks each size before it reads
+// through it, and notes WHERE each number that has to change lies. Only when every part has been walked whole does the second pass write. So a
+// refusal anywhere leaves every byte as it was.
 
 #include "picture_zero.h"
 
+#include <string.h>
+
+#include <algorithm>
+
+#include "uv_model.h"   // model::EngineTypeIsTextured: the game's eight textured types, kept in one place
+
 namespace host
 {
+	namespace
+	{
+		// A polygon of SHPPOLYS (avpx chunk_shape.cpp): 36 bytes, the type first, the colour word at +12
+		size_t const kPolygonBytes = 36;
+		size_t const kPolygonColourAt = 12;
+		int32_t const kNotAPicture = 0x8000;      // a textured polygon with this bit holds no picture number (the game's own test)
+		int32_t const kPictureBits = 0x7fff;      // the game reads the number from these
+		int32_t const kTwelveBits = 0xfff;        // the original editor reads it from these
+
+		// An entry of a picture list (avpx bitmap_names.cpp, Chunk_With_BMPs): five numbers, the second its index, then its name
+		size_t const kEntryNumbersBytes = 20;
+		size_t const kEntryIndexAt = 4;
+		size_t const kSmallestEntryBytes = 24;    // the five numbers and a name of nothing but its end and its padding
+		int32_t const kMostIndex = 32767;         // the game refuses an index outside 0 to this
+
+		// A texture animation (avpx animation_chunk.cpp, animation_fits_chunk): six numbers a polygon, five a sequence, seven a frame (its
+		// picture number, then the u and v of three corners; the picture numbers of a sequence come first, all together)
+		size_t const kAnimPolygonBytes = 24;
+		size_t const kAnimSequenceBytes = 20;
+		size_t const kAnimFrameBytes = 28;
+		int32_t const kAnimCorners = 3;
+		int32_t const kMostAnimFrames = 32767;
+		int32_t const kAnimNoWayBack = (int32_t)0x80000000u;   // a sequence with this flag and one frame is refused by the game
+
+		int32_t IntAt(std::vector<char> const &bytes, size_t at)
+		{
+			int32_t value;
+
+			memcpy(&value, bytes.data() + at, sizeof(value));
+			return value;
+		}
+
+		void PutIntAt(std::vector<char> *bytes, size_t at, int32_t value)
+		{
+			memcpy(bytes->data() + at, &value, sizeof(value));
+		}
+
+		bool Refuse(std::string *why, char const *words)
+		{
+			if (why)
+			{
+				*why = words;
+			}
+
+			return false;
+		}
+
+		// Whether the span lies inside the bytes. Written so that a huge place or size cannot wrap round
+		bool Inside(std::vector<char> const &bytes, PictureZeroSpan const &span)
+		{
+			return span.at <= bytes.size() && span.size <= bytes.size() - span.at;
+		}
+
+		// THE LIST: where each entry's index lies, and what it holds. False, with words, when the bytes do not hold what they say
+		bool WalkList(std::vector<char> const &bytes, PictureZeroSpan const &list, std::vector<size_t> *indexAt, std::vector<int32_t> *indexes, std::string *why)
+		{
+			if (list.size < sizeof(int32_t))
+			{
+				return Refuse(why, "the picture list is too short to hold its count");
+			}
+
+			int32_t const count = IntAt(bytes, list.at) & 0xffff;   // the count is the low 16 bits (the high ones are an old version number)
+			size_t at = sizeof(int32_t);                            // from the list's start
+
+			for (int32_t i = 0; i < count; i++)
+			{
+				if (list.size - at < kSmallestEntryBytes)
+				{
+					return Refuse(why, "the picture list says it holds more pictures than its bytes can");
+				}
+
+				int32_t const index = IntAt(bytes, list.at + at + kEntryIndexAt);
+
+				if (index < 0 || index > kMostIndex)
+				{
+					return Refuse(why, "a picture of the list has a number outside 0 to 32767");
+				}
+
+				indexAt->push_back(list.at + at + kEntryIndexAt);
+				indexes->push_back(index);
+				at += kEntryNumbersBytes;
+
+				// the name: its end has to be inside the list
+				size_t length = 0;
+
+				while (at + length < list.size && bytes[list.at + at + length] != 0)
+				{
+					length++;
+				}
+
+				if (at + length >= list.size)
+				{
+					return Refuse(why, "a picture's name in the list has no end");
+				}
+
+				// past the name, its end and the padding to a whole 4 (the last name's padding may be cut off by the list's end)
+				at = std::min(at + length + (4 - length % 4), list.size);
+			}
+
+			return true;
+		}
+
+		// ONE SHPPOLYS: where the colour of each counted polygon that names 0 lies; the polygons counted for a number past 4095
+		bool WalkPolygons(std::vector<char> const &bytes, PictureZeroSpan const &polygons, std::vector<size_t> *colourAt, size_t *pastTwelveBits, std::string *why)
+		{
+			if (polygons.size % kPolygonBytes != 0)
+			{
+				return Refuse(why, "a shape's polygons (SHPPOLYS) are not whole 36-byte records");
+			}
+
+			for (size_t at = 0; at < polygons.size; at += kPolygonBytes)
+			{
+				int32_t const type = IntAt(bytes, polygons.at + at);
+				int32_t const colour = IntAt(bytes, polygons.at + at + kPolygonColourAt);
+
+				if (!model::EngineTypeIsTextured(type) || (colour & kNotAPicture))
+				{
+					continue;
+				}
+
+				if ((colour & kPictureBits) == 0)
+				{
+					colourAt->push_back(polygons.at + at + kPolygonColourAt);
+				}
+				else if ((colour & kTwelveBits) == 0)
+				{
+					(*pastTwelveBits)++;
+				}
+			}
+
+			return true;
+		}
+
+		// ONE TEXTANIM, walked as the game's own reader walks it: where each frame's picture number that is 0 lies. The chunk must end exactly
+		// where the walk ends
+		bool WalkAnim(std::vector<char> const &bytes, PictureZeroSpan const &anim, std::vector<size_t> *pictureAt, std::string *why)
+		{
+			char const *const cut = "a texture animation (TEXTANIM) does not fit its bytes";
+			size_t left = anim.size;
+			size_t at = anim.at;
+
+			if (left < sizeof(int32_t))
+			{
+				return Refuse(why, cut);
+			}
+
+			int32_t const polygons = IntAt(bytes, at);
+
+			at += sizeof(int32_t);
+			left -= sizeof(int32_t);
+
+			if (polygons < 0)
+			{
+				return Refuse(why, cut);
+			}
+
+			for (int32_t i = 0; i < polygons; i++)
+			{
+				if (left < kAnimPolygonBytes)
+				{
+					return Refuse(why, cut);
+				}
+
+				int32_t const sequences = IntAt(bytes, at + 8);
+				int32_t const corners = IntAt(bytes, at + 12);
+
+				at += kAnimPolygonBytes;
+				left -= kAnimPolygonBytes;
+
+				if (corners != kAnimCorners || sequences < 1)
+				{
+					return Refuse(why, "a texture animation's polygon has other than three corners, or no sequence");
+				}
+
+				for (int32_t j = 0; j < sequences; j++)
+				{
+					if (left < kAnimSequenceBytes)
+					{
+						return Refuse(why, cut);
+					}
+
+					int32_t const flags = IntAt(bytes, at + 4);
+					int32_t const frames = IntAt(bytes, at + 8);
+
+					at += kAnimSequenceBytes;
+					left -= kAnimSequenceBytes;
+
+					if (frames < 1 || frames > kMostAnimFrames || (size_t)frames > left / kAnimFrameBytes)
+					{
+						return Refuse(why, "a texture animation's sequence has no frame, too many, or more than its bytes hold");
+					}
+
+					if (frames == 1 && (flags & kAnimNoWayBack))
+					{
+						return Refuse(why, "a texture animation's sequence has one frame and no way back to it");
+					}
+
+					// the sequence's picture numbers come first, one a frame
+					for (int32_t k = 0; k < frames; k++)
+					{
+						if (IntAt(bytes, at + (size_t)k * sizeof(int32_t)) == 0)
+						{
+							pictureAt->push_back(at + (size_t)k * sizeof(int32_t));
+						}
+					}
+
+					at += (size_t)frames * kAnimFrameBytes;
+					left -= (size_t)frames * kAnimFrameBytes;
+				}
+			}
+
+			if (left != 0)
+			{
+				return Refuse(why, "a texture animation (TEXTANIM) has bytes left over");
+			}
+
+			return true;
+		}
+
+		// Whether no two of the spans share a byte. Sorted by their places, each has to end where the next begins, or before
+		bool Apart(PictureZeroSpace const &space)
+		{
+			std::vector<PictureZeroSpan> all;
+
+			all.push_back(space.list);
+			all.insert(all.end(), space.polygons.begin(), space.polygons.end());
+			all.insert(all.end(), space.anims.begin(), space.anims.end());
+			std::sort(all.begin(), all.end(), [](PictureZeroSpan const &a, PictureZeroSpan const &b) { return a.at < b.at || (a.at == b.at && a.size < b.size); });
+
+			for (size_t i = 1; i < all.size(); i++)
+			{
+				// (each span was found inside the bytes first, so at + size cannot wrap)
+				if (all[i - 1].at + all[i - 1].size > all[i].at)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		// The lowest number from kPictureZeroFirstFree to kPictureZeroLastFree that no entry has; 0 when every one is taken
+		int32_t FreeNumber(std::vector<int32_t> const &indexes)
+		{
+			std::vector<bool> taken((size_t)kPictureZeroLastFree + 1, false);
+
+			for (int32_t const index : indexes)
+			{
+				if (index >= kPictureZeroFirstFree && index <= kPictureZeroLastFree)
+				{
+					taken[(size_t)index] = true;
+				}
+			}
+
+			for (int32_t number = kPictureZeroFirstFree; number <= kPictureZeroLastFree; number++)
+			{
+				if (!taken[(size_t)number])
+				{
+					return number;
+				}
+			}
+
+			return 0;
+		}
+	}
+
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why)
 	{
-		(void)bytes;
-		(void)space;
+		PictureZeroDone counted;
 
 		if (done)
 		{
-			*done = PictureZeroDone();
+			*done = counted;
 		}
 
 		if (why)
@@ -20,6 +295,121 @@ namespace host
 			why->clear();
 		}
 
-		return PictureZeroResult::NothingToDo;
+		if (!bytes)
+		{
+			Refuse(why, "there are no bytes to work on");
+			return PictureZeroResult::Refused;
+		}
+
+		// every span inside the bytes, and no two sharing a byte, before anything is read through one
+		bool inside = Inside(*bytes, space.list);
+
+		for (PictureZeroSpan const &one : space.polygons)
+		{
+			inside = inside && Inside(*bytes, one);
+		}
+
+		for (PictureZeroSpan const &one : space.anims)
+		{
+			inside = inside && Inside(*bytes, one);
+		}
+
+		if (!inside)
+		{
+			Refuse(why, "a part of the picture space does not lie inside the bytes");
+			return PictureZeroResult::Refused;
+		}
+
+		if (!Apart(space))
+		{
+			Refuse(why, "two parts of the picture space share bytes");
+			return PictureZeroResult::Refused;
+		}
+
+		// THE FIRST PASS: read only
+		std::vector<size_t> indexAt, colourAt, pictureAt;
+		std::vector<int32_t> indexes;
+
+		if (!WalkList(*bytes, space.list, &indexAt, &indexes, why))
+		{
+			return PictureZeroResult::Refused;
+		}
+
+		for (PictureZeroSpan const &one : space.polygons)
+		{
+			if (!WalkPolygons(*bytes, one, &colourAt, &counted.pastTwelveBits, why))
+			{
+				return PictureZeroResult::Refused;
+			}
+		}
+
+		for (PictureZeroSpan const &one : space.anims)
+		{
+			if (!WalkAnim(*bytes, one, &pictureAt, why))
+			{
+				return PictureZeroResult::Refused;
+			}
+		}
+
+		for (int32_t const index : indexes)
+		{
+			counted.entries += index == 0 ? 1 : 0;
+		}
+
+		counted.polygons = colourAt.size();
+		counted.frames = pictureAt.size();
+
+		if (counted.entries == 0 && counted.polygons == 0 && counted.frames == 0)
+		{
+			if (done)
+			{
+				*done = counted;   // (a number past 4095 is still said)
+			}
+
+			return PictureZeroResult::NothingToDo;
+		}
+
+		// something has to move: now the two refusals that only matter then
+		if (space.ownNames)
+		{
+			Refuse(why, "this shape keeps its own list of picture names: not renumbered");
+			return PictureZeroResult::Refused;
+		}
+
+		int32_t const moveTo = FreeNumber(indexes);
+
+		if (moveTo == 0)
+		{
+			Refuse(why, "the picture list has no free number from 1 to 4095");
+			return PictureZeroResult::Refused;
+		}
+
+		// THE SECOND PASS: write. Every place was found inside its own checked part
+		for (size_t i = 0; i < indexAt.size(); i++)
+		{
+			if (indexes[i] == 0)
+			{
+				PutIntAt(bytes, indexAt[i], moveTo);
+			}
+		}
+
+		for (size_t const at : colourAt)
+		{
+			PutIntAt(bytes, at, (IntAt(*bytes, at) & ~kPictureBits) | moveTo);
+		}
+
+		for (size_t const at : pictureAt)
+		{
+			PutIntAt(bytes, at, moveTo);
+		}
+
+		counted.movedTo = moveTo;
+
+		if (done)
+		{
+			*done = counted;
+		}
+
+		return PictureZeroResult::Done;
 	}
 }

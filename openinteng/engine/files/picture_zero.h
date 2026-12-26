@@ -30,8 +30,9 @@
 //   - a TEXTANIM that is not exactly its size by the game's own walk (a polygon with other than 3 corners or no sequence, a sequence with no
 //     frame or more than 32767);
 //   - a span that does not lie inside the bytes, or two spans that share a byte;
+// AND TWO REFUSALS THAT ONLY MATTER WHEN SOMETHING HAS TO MOVE (a space with no 0 in it is left alone and is not refused for these):
 //   - a shape that keeps its own list of picture NAMES (SHPTEXFN): the editor's Texture Map reads a polygon's picture name there by POSITION,
-//     so moving a number would change which name is read. No stock file has one.
+//     so moving a number would change which name is read. No stock file has one;
 //   - a list with every number from 1 to 0xfff taken.
 #pragma once
 
@@ -55,7 +56,7 @@ namespace host
 		PictureZeroSpan list;                     // ONE BMPLSTST or BMPNAMES
 		std::vector<PictureZeroSpan> polygons;    // each SHPPOLYS that uses it: the shape's own and each of its pieces'
 		std::vector<PictureZeroSpan> anims;       // each TEXTANIM that uses it
-		bool ownNames = false;                    // a shape of this space holds a SHPTEXFN: the space is refused
+		bool ownNames = false;                    // a shape of this space holds a SHPTEXFN: nothing of it may be moved
 	};
 
 	enum class PictureZeroResult

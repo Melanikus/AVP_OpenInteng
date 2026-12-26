@@ -308,7 +308,14 @@ static void TestHostileBytes()
 	{
 		Bytes cut = list;
 
-		cut.resize(cut.size() - 6);   // the last name loses its end
+		cut.resize(cut.size() - 6);   // the last entry loses part of its five numbers' room
+		Refused(Make(cut, { polygons }, { anim }), "a list whose last entry is cut short");
+	}
+
+	{
+		Bytes cut = ListPayload({ { 0, "zero.bmp" }, { 1, "abcdefgh" } }, nullptr);
+
+		cut.resize(cut.size() - 4);   // the last name keeps its eight letters and loses its end
 		Refused(Make(cut, { polygons }, { anim }), "a list whose last name has no end");
 	}
 
@@ -454,7 +461,14 @@ static void TestOwnNames()
 	Made made = Make(ListPayload({ { 0, "a" } }, nullptr), { PolygonsPayload({ { kTextured, 0 } }) }, {});
 
 	made.space.ownNames = true;
-	Refused(made, "a space whose shape holds its own picture names");
+	Refused(made, "a space with a picture 0 whose shape holds its own picture names");
+
+	Made clean = Make(ListPayload({ { 1, "a" } }, nullptr), { PolygonsPayload({ { kTextured, 1 } }) }, {});
+	Bytes const before = clean.bytes;
+
+	clean.space.ownNames = true;
+	Check(PictureZero_Renumber(&clean.bytes, clean.space, nullptr, nullptr) == PictureZeroResult::NothingToDo && clean.bytes == before,
+		"the same shape with no 0 anywhere is left alone: nothing to do, not a refusal");
 }
 
 int main()
