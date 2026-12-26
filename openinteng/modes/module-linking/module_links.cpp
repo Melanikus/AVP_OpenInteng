@@ -259,6 +259,7 @@ namespace host
 	{
 		Node *held = root;
 		bool foundOrMade = false;
+		int nesting = 0;   // the branches the node held is inside: no tree nests deeper than kLinkMostNesting (a path goes in as far as it fits)
 
 		for (size_t at = path.size(); at-- > 0;)
 		{
@@ -289,6 +290,7 @@ namespace host
 				if (held->branch)
 				{
 					held = held->branch;
+					nesting++;
 				}
 				else
 				{
@@ -299,6 +301,11 @@ namespace host
 			{
 				// 0x4c6188-0x4c6239: a new node (FUN_004c41a0: the root flag [5] on), as the branch of the node held when the flag is set (0x4c61d9), else as its
 				// next (0x4c6234); it becomes the node held and the flag is set. (inteng drops an old branch it overwrites without freeing it; it is freed here.)
+				if (foundOrMade && nesting >= kLinkMostNesting)
+				{
+					return;
+				}
+
 				Node *const made = new Node(wanted);
 
 				made->root = 1;
@@ -309,6 +316,7 @@ namespace host
 
 					held->branch = made;
 					FreeChain(old);
+					nesting++;
 				}
 				else
 				{
@@ -330,21 +338,25 @@ namespace host
 		// "open" [4] set (View: 1, Hide: 0) and the walk stops; else the branch is searched while the node's "open" is on, then the next node.
 		// (The decompile drops each recursive call's register argument; the guards before the calls, `[2] != 0 && [4] != 0` and `[1] != 0`, name the
 		// branch and the next node.) Nothing else changes: not "changed", not "closed".
+		// Along the chain it is a loop (a long chain takes no more stack than a short one); it goes deeper only into a branch.
 		template <class N>
 		bool SetOpenOf(N *node, int32_t module, int value)
 		{
-			if (node->module == module && node->branch)
+			for (; node; node = node->next)
 			{
-				node->open = value;
-				return true;
+				if (node->module == module && node->branch)
+				{
+					node->open = value;
+					return true;
+				}
+
+				if (node->branch && node->open && SetOpenOf(node->branch, module, value))
+				{
+					return true;
+				}
 			}
 
-			if (node->branch && node->open && SetOpenOf(node->branch, module, value))
-			{
-				return true;
-			}
-
-			return node->next && SetOpenOf(node->next, module, value);
+			return false;
 		}
 	}
 
@@ -353,51 +365,64 @@ namespace host
 		// FUN_004c43d0 (Open Branch; FUN_004c43c0 only calls it) (row ML-V-2, verified on listing-all-2 0x4c43d0-0x4c446d), with the register arguments of FUN_004c4560 from Apone's raw listing (apone-reads-3.md,
 		// batch 2): at 0x4c4420 it is the node's NEXT, at 0x4c445c the node's BRANCH, at 0x4c43ad (Close) the node itself. The recursive calls: the branch (guard
 		// `[2] != 0 && [4] != 0`) and the next node (guard `[1] != 0`), as for View.
+		// Along the chain it is a loop (a long chain takes no more stack than a short one); it goes deeper only into a branch. The nodes the walk went past are kept, and when the module is met
+		// later in the chain each of them is dealt with last to first, as the returns of the calls along the chain were.
 		template <class N>
 		bool OpenBranchOf(N *node, int32_t module)
 		{
-			if (node->module == module && node->branch)
-			{
-				node->open = 1;
+			std::vector<N *> passed;
 
-				if (!node->closed)
+			for (;; node = node->next)
+			{
+				int met = 0;   // 0 not here, 1 met and done, 2 met and the rest of the chain is closed
+
+				if (node->module == module && node->branch)
 				{
-					return true;
+					node->open = 1;
+					met = node->closed ? 2 : 1;
 				}
-			}
-			else
-			{
-				if (!(node->branch && node->open && OpenBranchOf(node->branch, module)))
+				else if (node->branch && node->open && OpenBranchOf(node->branch, module))
 				{
-					// not in an open branch: along the chain
-					if (!node->next || !OpenBranchOf(node->next, module))
-					{
-						return false;
-					}
-
-					// met in a later node: this node's branch, when open, is closed (0x4c4440-0x4c445c)
-					if (node->branch && node->open)
-					{
-						node->open = 0;
-						node->closed = 1;
-						CloseChain(node->branch);
-					}
-
-					return true;
+					node->open = 1;   // met in this node's branch (0x4c440b)
+					met = 2;
 				}
 
-				node->open = 1;   // met in this node's branch (0x4c440b)
+				if (met == 2)
+				{
+					// 0x4c4415: this node is not closed, and every later node of its chain is
+					node->closed = 0;
+
+					if (node->next)
+					{
+						CloseChain(node->next);
+					}
+				}
+
+				if (met != 0)
+				{
+					for (size_t at = passed.size(); at > 0; at--)
+					{
+						N *const before = passed[at - 1];
+
+						// met in a later node: this node's branch, when open, is closed (0x4c4440-0x4c445c)
+						if (before->branch && before->open)
+						{
+							before->open = 0;
+							before->closed = 1;
+							CloseChain(before->branch);
+						}
+					}
+
+					return true;
+				}
+
+				if (!node->next)
+				{
+					return false;   // not in an open branch and not along the chain
+				}
+
+				passed.push_back(node);
 			}
-
-			// 0x4c4415: this node is not closed, and every later node of its chain is
-			node->closed = 0;
-
-			if (node->next)
-			{
-				CloseChain(node->next);
-			}
-
-			return true;
 		}
 	}
 
@@ -577,36 +602,42 @@ namespace host
 
 	namespace
 	{
-		// FUN_004c4590 on one node (row ML-V-7, verified on listing-all-2 0x4c4590-0x4c463f): its (open) branch is searched, then its next chain; the node found is cut out with what hangs off it
+		// FUN_004c4590 on one node (row ML-V-7, verified on listing-all-2 0x4c4590-0x4c463f): its (open) branch is searched, then its next chain; the node found is cut out with what hangs off it.
+		// Along the chain it is a loop, so a long chain takes no more stack than a short one; it goes deeper only into a branch (at most kLinkMostNesting of them)
 		template <class N, class Free>
 		bool DeleteIn(N *node, int32_t module, Free freeNode)
 		{
-			node->changed = 1;
-
-			N *const branch = node->branch;
-
-			if (branch && node->open)
+			for (;;)
 			{
-				if (branch->module == module)
-				{
-					N *const rest = branch->next;
+				node->changed = 1;
 
-					branch->next = nullptr;
-					freeNode(branch);
-					node->branch = rest;
-					return true;
+				N *const branch = node->branch;
+
+				if (branch && node->open)
+				{
+					if (branch->module == module)
+					{
+						N *const rest = branch->next;
+
+						branch->next = nullptr;
+						freeNode(branch);
+						node->branch = rest;
+						return true;
+					}
+
+					if (DeleteIn(branch, module, freeNode))
+					{
+						return true;
+					}
 				}
 
-				if (DeleteIn(branch, module, freeNode))
+				N *const next = node->next;
+
+				if (!next)
 				{
-					return true;
+					return false;
 				}
-			}
 
-			N *const next = node->next;
-
-			if (next)
-			{
 				if (next->module == module)
 				{
 					N *const rest = next->next;
@@ -614,15 +645,13 @@ namespace host
 					next->next = nullptr;
 					freeNode(next);
 					node->next = rest;
-				}
-				else if (DeleteIn(next, module, freeNode))
-				{
-					return true;
-				}
-			}
 
-			// inteng gives 0 here, also after it removed the next node (FUN_004c4590, 004c4627)
-			return false;
+					// inteng gives 0 here, also after it removed the next node (FUN_004c4590, 004c4627)
+					return false;
+				}
+
+				node = next;
+			}
 		}
 	}
 

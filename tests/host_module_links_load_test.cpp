@@ -6,6 +6,12 @@
 
 #include <stdio.h>
 
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
+
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -13,6 +19,36 @@
 #include "module_links.h"
 
 using namespace host;
+
+// Runs a function on a thread whose stack is small (64 KB): a walk that takes stack for each link of a long chain does not fit, one that takes it only for each level of branches does
+static void RunOnASmallStack(void (*work)(void *), void *argument)
+{
+#ifdef _WIN32
+	struct Start { void (*work)(void *); void *argument; } start = { work, argument };
+	auto const entry = [](LPVOID given) -> DWORD { Start *const one = (Start *)given; one->work(one->argument); return 0; };
+	HANDLE const thread = CreateThread(nullptr, 64 * 1024, entry, &start, 0x00010000 /* the stack size given is the reserved size */, nullptr);
+
+	if (thread)
+	{
+		WaitForSingleObject(thread, INFINITE);
+		CloseHandle(thread);
+	}
+#else
+	struct Start { void (*work)(void *); void *argument; } start = { work, argument };
+	pthread_attr_t attributes;
+	pthread_t thread;
+
+	pthread_attr_init(&attributes);
+	pthread_attr_setstacksize(&attributes, 64 * 1024);
+
+	if (pthread_create(&thread, &attributes, [](void *given) -> void * { Start *const one = (Start *)given; one->work(one->argument); return nullptr; }, &start) == 0)
+	{
+		pthread_join(thread, nullptr);
+	}
+
+	pthread_attr_destroy(&attributes);
+#endif
+}
 
 static int checks = 0;
 static int failures = 0;
@@ -35,6 +71,34 @@ static std::vector<LinkItem> Plain(int n)
 	}
 
 	return items;
+}
+
+struct LongChain
+{
+	bool ran = false;
+	bool opened = false, hid = false, viewed = false, notThere = false;
+	size_t left = 0;
+};
+
+// The longest list a tree takes, every module one link after the other, the last with a branch under it: View, Hide, Open and Delete walk along the chain to its end
+static void WorkOnALongChain(void *given)
+{
+	LongChain *const result = (LongChain *)given;
+	LinkTree tree(1000000);
+	std::vector<LinkItem> const items = Plain(kLinkListMostItems);
+
+	if (!tree.Load(items.data(), (int)items.size(), [](int32_t) { return true; }) || !tree.Branch(kLinkListMostItems + 5))
+	{
+		return;
+	}
+
+	result->ran = true;
+	result->hid = tree.Hide(kLinkListMostItems);
+	result->viewed = tree.View(kLinkListMostItems);
+	result->opened = tree.Open(kLinkListMostItems);
+	result->notThere = !tree.Delete(kLinkListMostItems + 77);
+	tree.Delete(kLinkListMostItems);
+	result->left = tree.Flatten().size();
 }
 
 // What Load does with a list, every module existing: whether it loaded, why not, how many looks it made at the modules, and the items the tree gives back
@@ -204,6 +268,41 @@ int main()
 
 		Check(!tree.Branch(500, &tooDeep) && tooDeep, "the 65th is refused, and says it is the depth");
 		Check(tree.Flatten().size() == before && !tree.Changed(), "the tree is as it was, and not marked changed");
+	}
+
+	puts("8. Add Reverse Links' path stops at the limit, so the list written loads again");
+	{
+		LinkTree tree(1000000);
+		std::vector<int32_t> path;
+
+		for (int k = 0; k < kLinkMostNesting + 6; k++)
+		{
+			path.push_back(2000 + k);
+		}
+
+		tree.AddReversePath(path);
+
+		std::vector<LinkItem> const items = tree.Flatten();
+		LinkTree again(1000000);
+		std::string why;
+
+		bool const loads = again.Load(items.data(), (int)items.size(), [](int32_t) { return true; }, &why);
+
+		Check(loads, "the list the tree gives back loads: " + why);
+		Check(items.size() == (size_t)kLinkMostNesting + 1, "the path went in as far as it fits: " + std::to_string((unsigned long long)items.size()) + " items");
+	}
+
+	puts("9. a chain of the most items is walked on a small stack");
+	{
+		LongChain result;
+
+		RunOnASmallStack(WorkOnALongChain, &result);
+
+		Check(result.ran, "the longest list loads and takes a branch under its last item");
+		Check(result.hid && result.viewed, "Hide and View of the last item, which has the branch, find it at the end of the chain");
+		Check(result.opened, "Open Branch of it finds it too");
+		Check(result.notThere, "Delete of a module that is not in the tree walks the whole chain and finds nothing");
+		Check(result.left == (size_t)kLinkListMostItems - 1, "Delete of the last item takes it, and its branch, out: " + std::to_string((unsigned long long)result.left) + " items are left");
 	}
 
 	printf("%d checks, %d failed\n", checks, failures);
