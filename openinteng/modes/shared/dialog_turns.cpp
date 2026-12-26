@@ -2,21 +2,51 @@
 
 #include "dialog_turns.h"
 
+#include <stddef.h>
+
 namespace host
 {
-	uint32_t DialogTurns::Ask(DialogHolder holder, std::function<void()> const &put, std::string const &)
+	uint32_t DialogTurns::Ask(DialogHolder holder, std::function<void()> const &put, std::string const &words)
 	{
-		// as the layer did it until now: every window asked for is put up at once, over whatever is open
-		uint32_t const number = ++lastNumber;
+		size_t const which = (size_t)holder;
 
-		open[(size_t)holder] = number;
-
-		if (put)
+		// its holder is free: put up at once
+		if (open[which] == 0)
 		{
-			put();
+			uint32_t const number = ++lastNumber;
+
+			open[which] = number;
+
+			if (put)
+			{
+				put();
+			}
+
+			return number;
 		}
 
-		return number;
+		// its holder is busy: it waits, unless the wait is full
+		if (waiting.size() >= kDialogTurnsMost)
+		{
+			refused = words;
+			refusedWaits = true;
+			return 0;
+		}
+
+		Asked const asked = { ++lastNumber, holder, put };
+
+		if (answering > 0 && frontAt <= waiting.size())
+		{
+			// asked for by the answer that is running: after what that answer asked for before, before what waited already
+			waiting.insert(waiting.begin() + (std::ptrdiff_t)frontAt, asked);
+			frontAt++;
+		}
+		else
+		{
+			waiting.push_back(asked);
+		}
+
+		return asked.number;
 	}
 
 	void DialogTurns::Answered(DialogHolder holder, std::function<void()> const &answer)
@@ -25,13 +55,23 @@ namespace host
 
 		if (answer)
 		{
+			// (an answer that runs inside another answer starts its own front, and gives the outer one's back after)
+			size_t const outerFront = frontAt;
+
+			answering++;
+			frontAt = 0;
 			answer();
+			answering--;
+			frontAt = answering > 0 ? (outerFront <= waiting.size() ? outerFront : waiting.size()) : 0;
 		}
+
+		PutTheNext();
 	}
 
 	void DialogTurns::Closed(DialogHolder holder)
 	{
 		open[(size_t)holder] = 0;
+		PutTheNext();
 	}
 
 	uint32_t DialogTurns::Open(DialogHolder holder) const
@@ -41,7 +81,25 @@ namespace host
 
 	bool DialogTurns::IsMine(uint32_t number) const
 	{
-		return number != 0 && (open[0] == number || open[1] == number);
+		if (number == 0)
+		{
+			return false;
+		}
+
+		if (open[0] == number || open[1] == number)
+		{
+			return true;
+		}
+
+		for (Asked const &asked : waiting)
+		{
+			if (asked.number == number)
+			{
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	size_t DialogTurns::Waiting() const
@@ -71,7 +129,38 @@ namespace host
 		return true;
 	}
 
+	// The waiting windows whose holder is free are put up, in their order: the first for each holder. A window put up may itself ask for another (it then waits, or
+	// goes up, by the same rule), so the wait is looked through again from its start after each one
 	void DialogTurns::PutTheNext()
 	{
+		bool put = true;
+
+		while (put)
+		{
+			put = false;
+
+			for (size_t i = 0; i < waiting.size(); i++)
+			{
+				size_t const which = (size_t)waiting[i].holder;
+
+				if (open[which] != 0)
+				{
+					continue;
+				}
+
+				Asked const next = waiting[i];
+
+				waiting.erase(waiting.begin() + (std::ptrdiff_t)i);
+				open[which] = next.number;
+
+				if (next.put)
+				{
+					next.put();
+				}
+
+				put = true;
+				break;
+			}
+		}
 	}
 }
