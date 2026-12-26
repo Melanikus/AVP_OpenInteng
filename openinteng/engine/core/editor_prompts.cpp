@@ -1527,7 +1527,11 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		{
 			std::string const note = "picture 0 of " + name + ".rif is numbered " + std::to_string(zero.movedTo) + " here";
 
-			outsidePictureNotes.push_back(note);
+			if (std::find(outsidePictureNotes.begin(), outsidePictureNotes.end(), note) == outsidePictureNotes.end())
+			{
+				outsidePictureNotes.push_back(note);   // once a shape file on the status line, however many of the level's shapes it gives; the log has each
+			}
+
 			LogString("outside shape " + name + ": " + note + " (" + std::to_string((unsigned long long)zero.polygons) + " polygons, " +
 				std::to_string((unsigned long long)zero.frames) + " animation frames named it)");
 		}
@@ -1687,6 +1691,61 @@ std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed)
 		words += " and " + std::to_string(named.size() - 8) + " more files";
 	}
 
+	// ... and which of them had a picture numbered 0 moved (picture_zero.h), so a save that writes the shape is never a silent change: the update these words are of
+	// is the last one run. The first 4 on the line; the log names each
+	for (size_t i = 0; i < outsidePictureNotes.size() && i < 4; i++)
+	{
+		words += "; " + outsidePictureNotes[i];
+	}
+
+	if (outsidePictureNotes.size() > 4)
+	{
+		words += "; and picture 0 of " + std::to_string((unsigned long long)(outsidePictureNotes.size() - 4)) + " more files (the log names each)";
+	}
+
+	return words;
+}
+
+// PICTURE 0 LEFT IN A LEVEL JUST OPENED (picture_zero.h). The open changes no picture number of a level that exists: what the outside-shape update mended it says itself
+// (above); what is LEFT is counted here, on the level as it is held after that update: a shape whose file is not in the shape folder, a shape that is not from a file, the
+// level's own list. The count is the repair's own, run on a copy that is thrown away, so the words name exactly what -repair-picture-zero would mend. Said once an open: the
+// status line's words are given back ("" when no picture is numbered 0), and the log gets one line a picture list. A level whose picture numbers can't be walked is said too,
+// never passed over in silence.
+std::string PictureZeroWordsAtOpen(OpenLevelFile *open)
+{
+	std::vector<char> image;
+	host::PictureZeroRepair left;
+	std::string why;
+
+	if (!open || !open->BuildLevel(image))
+	{
+		return std::string();
+	}
+
+	if (!host::PictureZero_RepairBytes(&image, &left, &why))
+	{
+		std::string const words = "Picture numbers: this level could not be checked for a picture numbered 0 (" + why + ")";
+
+		LogString("picture 0: " + words);
+		return words;
+	}
+
+	if (left.spaces == 0)
+	{
+		return std::string();
+	}
+
+	for (std::string const &line : left.lines)
+	{
+		LogString("picture 0: nothing is changed by the open; the repair would do this on a copy: " + line);
+	}
+
+	std::string const words = "Picture 0: " + std::to_string((unsigned long long)left.polygons) + (left.polygons == 1 ? " polygon" : " polygons") + " and " +
+		std::to_string((unsigned long long)left.frames) + (left.frames == 1 ? " animation frame" : " animation frames") + " of this level name a picture numbered 0, in " +
+		std::to_string((unsigned long long)left.spaces) + (left.spaces == 1 ? " picture list" : " picture lists") +
+		"; the original editor stops on such a level with No Textures on. Nothing is changed here: -repair-picture-zero mends a copy (see the user guide)";
+
+	LogString("picture 0: " + words);
 	return words;
 }
 
@@ -1717,12 +1776,6 @@ OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why)
 	{
 		result = OutsideRefresh::Changed;
 		words = OutsideShapesWordsOf(refreshed);   // OP-140 (Bishop's ruling 11-17): inteng's refresh is silent; ours says which shapes it brought up to date
-
-		// ... and which of them had a picture numbered 0 moved (picture_zero.h), so a save that writes the shape is never a silent change
-		for (std::string const &note : outsidePictureNotes)
-		{
-			words += "; " + note;
-		}
 	}
 
 	if (result != OutsideRefresh::Unchanged)

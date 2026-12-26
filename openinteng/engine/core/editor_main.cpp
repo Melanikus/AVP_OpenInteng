@@ -15013,6 +15013,21 @@ static bool OpenTheLevel(char const *levelName, FlyCamera *camera, char const *o
 		statusWords = outsideShapesWords->c_str();
 	}
 
+	// PICTURE 0 (picture_zero.h): what the open's update could not mend is counted and said, once, before whatever is on the line; the open changes none of it
+	static std::string pictureZeroWords;
+
+	pictureZeroWords = notHeldWords ? std::string() : PictureZeroWordsAtOpen(openLevel);
+
+	if (!pictureZeroWords.empty())
+	{
+		if (statusWords && statusWords[0])
+		{
+			pictureZeroWords += std::string(" - ") + (char const *)statusWords;
+		}
+
+		statusWords = pictureZeroWords.c_str();
+	}
+
 	// The words for a level the game repaired (above) lead the line, with whatever was on it after them
 	if (!repairedWords.empty())
 	{

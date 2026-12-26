@@ -1,0 +1,17 @@
+# ACCEPTANCE (2026-12-26, OI, PICTURE 0; openinteng/engine/files/picture_zero_file.h): THE REPAIR MENDS A COPY, AND THE COPY IS THE LEVEL IT WAS. The editor's own start word
+# -repair-picture-zero <in> <out> reads a level that numbers a picture 0 and writes a mended copy: no window, no level opened, the file read untouched.
+# The level is made fresh before every run by picture-zero/make-picture-zero-level.js (the stock Sulaco_a with picture 17 of its own list numbered 0 and the 619 polygons that named it), the
+# copy of the run before is taken away (the repair never writes over a file), the editor under test repairs it, and the maker's "same" compares the copy with the STOCK level by itself, with none
+# of the editor's code: the same size, the same picture NAME in every one of the places a polygon or an animation frame names a picture, no byte different outside picture numbers and list
+# indexes, and no picture 0 left. Then the copy is opened: the open says nothing of a picture 0.
+# THE POSITIVE CONTROL: "same" fails on the level as made, not repaired (it still numbers a picture 0); acceptance-picture-zero-open opens that one and reads the words this scene must not see.
+make-level node "{scenariodir}picture-zero/make-picture-zero-level.js" make C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF {exedir}Sulaco-picture-zero-in.made.rif
+make-level cmd /c if exist "{exedir}Sulaco-picture-zero-out.made.rif" del "{exedir}Sulaco-picture-zero-out.made.rif"
+make-level "{exedir}AVP_OpenInteng.exe" -picture 1 -repair-picture-zero {exedir}Sulaco-picture-zero-in.made.rif {exedir}Sulaco-picture-zero-out.made.rif
+make-level node "{scenariodir}picture-zero/make-picture-zero-level.js" same {exedir}Sulaco-picture-zero-out.made.rif C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-alienways/avp_rifs/Sulaco_a.RIF
+start-args {exedir}Sulaco-picture-zero-out.made.rif
+state
+expect-status-not Picture 0:
+expect-status-not Picture numbers:
+click-bar Mode > Object Placement
+expect-screen Object Placement

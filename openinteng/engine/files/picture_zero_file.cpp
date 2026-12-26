@@ -118,7 +118,8 @@ namespace host
 		}
 
 		*lines = repair.lines;
-		lines->push_back(std::to_string((unsigned long long)repair.spaces) + " picture lists mended: " + std::to_string((unsigned long long)repair.entries) + " list entries, " +
+		lines->push_back(std::to_string((unsigned long long)repair.spaces) + (repair.spaces == 1 ? " picture list mended: " : " picture lists mended: ") +
+			std::to_string((unsigned long long)repair.entries) + " list entries, " +
 			std::to_string((unsigned long long)repair.polygons) + " polygons and " + std::to_string((unsigned long long)repair.frames) + " animation frames named picture 0" +
 			(repair.pastTwelveBits == 0 ? std::string() : "; " + std::to_string((unsigned long long)repair.pastTwelveBits) +
 				" polygons name a picture past 4095 whose low twelve bits are 0: counted, not changed") + "; written to " + out + (packed ? " (packed, as the file was)" : ""));

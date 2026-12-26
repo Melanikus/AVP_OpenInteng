@@ -34,6 +34,7 @@
 #include "play_hold.h"        // the half second the object stands whole before Play breaks it
 #include "world_overlay.h"     // the cut lines
 #include "uv_model.h"         // model::PolygonUv
+#include "textured_types.h"   // model::TexturedType: which polygons name a picture
 
 extern std::string shapeFolderSetting;   // [Editor] ShapeFolder= as the ini writes it (editor_shared.h)
 extern char theGameFolder[260];          // the game's folder (editor_shared.h)
@@ -728,6 +729,20 @@ namespace host
 		if (!held.pictureNote.empty())
 		{
 			words += "; " + held.pictureNote + " (flat tint)";
+		}
+
+		// A PICTURE NUMBERED 0 (engine/files/picture_zero.h): this screen changes no picture number, and new pieces name what the shape names. The words say so, as the open does
+		size_t namingZero = 0;
+
+		for (model::ShapePolygon const &polygon : held.shape.polygons)
+		{
+			namingZero += model::TexturedType(polygon.engineType) && !(polygon.colour & 0x8000) && (polygon.colour & 0x7fff) == 0 ? 1 : 0;
+		}
+
+		if (namingZero > 0)
+		{
+			words += "; " + std::to_string((unsigned long long)namingZero) + (namingZero == 1 ? " polygon names" : " polygons name") +
+				" a picture numbered 0, which is not changed here: -repair-picture-zero mends a copy of the file";
 		}
 
 		if (held.flatFaces > 0)

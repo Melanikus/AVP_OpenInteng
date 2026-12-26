@@ -51,6 +51,25 @@ A run started with `-picture <frames>` opens a level, takes a picture and ends, 
 - `-keys <script>`: keys, clicks and pictures played a frame at a time (only with `-picture`; the steps are listed in `openinteng/engine/harness/key_script.h`).
 - `-sound`: a `-picture` run keeps its **sound on**: the sounds the run makes (a film's preview, a track's sounds, a sound placed in a level) are played aloud, as in a run with someone at the screen, and the log says `sound: ON in this picture run (-sound)`. It is for one job, showing that the sound leaves the program (a recording of the sound card made by a script); without `-picture` it is refused (a run with someone at the screen has its sound on already). Nothing else of the hidden run changes.
 
+## A picture numbered 0 (the repair)
+
+A textured polygon names its picture by a number, looked up in a picture list: the level's own, or the list a shape brought from its shape file. The game takes any number from 0 up. The original
+editor (inteng) does not: with **No Textures** on, it stops on a level in which a polygon names picture 0. Files made by some outside exporters number their first picture 0.
+
+- **What the editor writes never holds a picture 0.** A shape brought in from a shape file (Create > With shape, Quick create, the outside-shape update at an open) has its picture 0 given a free
+  number of its own list (from 1 up), with every polygon and animation frame that named it. The status line and the log say so: `picture 0 of <file> is numbered <n> here`. The same pictures are
+  shown; only the number changes. A shape file whose picture numbers can't be read safely is refused whole, in words.
+- **A level that already holds one is not changed by opening or saving it.** The status line says it once at the open (`Picture 0: <n> polygons ... name a picture numbered 0`), the log has one line
+  a picture list, and Shape Mode says it of the shape it shows. To mend the file, use the repair, which writes a mended **copy**:
+
+  `AVP_OpenInteng.exe -repair-picture-zero <the file> <the copy to write>`
+
+  It opens no window and no level. It reads the file (a level or a shape file, packed or not), gives picture 0 of each of its picture lists a free number, and writes the copy **as a new file**:
+  a file of that name already there is never written over, so the file you read is never touched. A packed file gives a packed copy. It prints one line a mended list and the totals (shown in a box
+  too, when it was not started by a test run). Nothing is written when the file has no picture 0, or when any part of it is refused; the words say which part and why. One limit: a file whose game
+  modes keep picture lists of their own for outside shapes is refused when such a shape's list would have to be renumbered.
+- Look at the copy (open it, and in the original editor too if you use it) before you put it in the place of your file. Replacing your file is your step, never the editor's.
+
 ## Your own videos (Mode > Video)
 
 AvP plays its in-game videos (the messages on a level's monitors) as Smacker `.smk` files. The editor makes them itself: Mode > Video.
