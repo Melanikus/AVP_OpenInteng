@@ -1,0 +1,83 @@
+// picture_zero.h: NO PICTURE NUMBERED 0. A picture that an outside file numbers 0 is given a free number of its own list, and everything that
+// named 0 names that number. Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+// WHY. A textured polygon names its picture by a NUMBER, the low bits of its colour word. The number is looked up among the `index` numbers of a
+// picture list: the shape's own list (BMPLSTST) when it came from a shape file, else the level's (BMPNAMES). The game takes any number from 0 up
+// (avpx chunk_load.cpp: its table runs from 0 to the highest index). The original editor does not: with its "No Textures" view on it loads no
+// picture table, and its shape loader lets exactly one number through to the table that is not there: 0. It stops there. So no file this editor
+// writes holds a picture 0.
+//
+// ONE PICTURE SPACE is one picture list and every chunk that names pictures by it. Three kinds of chunk name them (the game's loader reads its
+// table for these and for nothing else):
+//   - SHPPOLYS, a shape's polygons: 36 bytes each, the type at +0, the colour at +12. A polygon counts when its type is a textured one
+//     (model::EngineTypeIsTextured: the game's own eight) and its colour has bit 0x8000 clear; its picture number is the colour's low 15 bits;
+//   - the SHPPOLYS of each of the shape's pieces (a SUBSHAPE in its SHPFRAGS): a piece uses its shape's list;
+//   - TEXTANIM, the textures that change: each frame of each sequence holds a picture number (model/texture_anim.h has the layout).
+//
+// WHAT IS DONE, in place: no chunk changes its size, so every byte this does not mean to change stays as it was.
+//   - the FREE NUMBER is the lowest number from 1 up that no entry of the list has, and at most 0xfff (the original editor reads twelve bits of
+//     the colour, the game fifteen: up to 0xfff both read the same number);
+//   - every entry whose index is 0 gets it; every counted polygon naming 0 gets it in its colour's low bits (the other bits kept); every frame
+//     naming 0 gets it. A polygon or a frame that named 0 with no entry 0 in the list is moved too: it named no picture before and names none after;
+//   - a counted polygon whose low twelve bits are 0 while bits 12 to 14 are not (a number past 4095, which the original editor would read as 0)
+//     is COUNTED and not changed: the caller says it.
+//
+// EVERY BYTE IS HOSTILE (a shape file and a level are outside input). Every size is checked before a byte is read through it, and on ANY
+// refusal nothing is changed:
+//   - a list whose count its bytes cannot hold, an entry that runs past the list, a name with no end, an index outside 0 to 32767 (the game's
+//     own bounds);
+//   - a SHPPOLYS that is not whole 36-byte records;
+//   - a TEXTANIM that is not exactly its size by the game's own walk (a polygon with other than 3 corners or no sequence, a sequence with no
+//     frame or more than 32767);
+//   - a span that does not lie inside the bytes, or two spans that share a byte;
+//   - a shape that keeps its own list of picture NAMES (SHPTEXFN): the editor's Texture Map reads a polygon's picture name there by POSITION,
+//     so moving a number would change which name is read. No stock file has one.
+//   - a list with every number from 1 to 0xfff taken.
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include <string>
+#include <vector>
+
+namespace host
+{
+	// Where a chunk's PAYLOAD lies in the bytes (after its 12-byte heading)
+	struct PictureZeroSpan
+	{
+		size_t at = 0;
+		size_t size = 0;
+	};
+
+	struct PictureZeroSpace
+	{
+		PictureZeroSpan list;                     // ONE BMPLSTST or BMPNAMES
+		std::vector<PictureZeroSpan> polygons;    // each SHPPOLYS that uses it: the shape's own and each of its pieces'
+		std::vector<PictureZeroSpan> anims;       // each TEXTANIM that uses it
+		bool ownNames = false;                    // a shape of this space holds a SHPTEXFN: the space is refused
+	};
+
+	enum class PictureZeroResult
+	{
+		Done,          // something named 0 and was moved
+		NothingToDo,   // no entry had index 0 and nothing named 0: the bytes are untouched
+		Refused,       // the words say why: the bytes are untouched
+	};
+
+	struct PictureZeroDone
+	{
+		int32_t movedTo = 0;         // the free number (0 when nothing was moved)
+		size_t entries = 0;          // list entries that had index 0
+		size_t polygons = 0;         // counted polygons that named 0
+		size_t frames = 0;           // animation frames that named 0
+		size_t pastTwelveBits = 0;   // counted polygons whose low twelve bits are 0 and whose number is past 4095: not changed
+	};
+
+	// The lowest number a picture may be moved to, and the highest: what both editors and the game read alike
+	int32_t const kPictureZeroFirstFree = 1;
+	int32_t const kPictureZeroLastFree = 0xfff;
+
+	// One picture space mended in place, by the rules above. `done` and `why` may be null. The same call again on its own output has nothing to do.
+	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why);
+}
