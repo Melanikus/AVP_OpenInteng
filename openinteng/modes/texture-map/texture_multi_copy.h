@@ -26,6 +26,12 @@ namespace host
 		model::Fix3 centre;
 	};
 
-	// The frame at the reference pair (first, second): places in g's lists.
+	// The frame at the reference pair (first, second): places in g's lists. False, with nothing read, when either is not a place of the lists (from 0 up to below the size of its list, in both of g's lists) or its polygon has no corners.
 	bool TextureMultiFrameOf(TextureMultiGeometry const &g, int first, int second, TextureMultiFrame *frame);
+
+	// The two reference polygons of ONE patch are places of its list of listSize polygons (each from 0 up to below listSize) and two different ones.
+	bool TextureMultiPatchRefsAreSound(size_t listSize, int first, int second);
+
+	// All four references (from 1, from 2, to 1, to 2) are places of their lists: the first two of the first list (fromSize polygons), the last two of the second (toSize).
+	bool TextureMultiRefsAreSound(size_t fromSize, size_t toSize, int const refs[4]);
 }

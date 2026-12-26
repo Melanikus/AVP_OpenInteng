@@ -1642,7 +1642,7 @@ void TextureModeStateReset()
 	textureRectActive = false;
 	textureRectAsked = false;
 	textureRectShift = false;
-	textureMultiMode = 0;
+	TextureMultiGiveUp();
 	textureInvertPending = false;
 	textureAreaTexture = -1;   // FUN_00555cd0 (0x54bc57 at every entry): the texture area is made again for the lowest texture
 	textureAlignStage = 0;
@@ -6040,6 +6040,12 @@ static void TextureMultiCommand(int32_t command)
 		return;
 	}
 
+	if (!host::TextureMultiPatchRefsAreSound(textureMultiFrom.size(), textureMultiRef[0], textureMultiRef[1]))
+	{
+		statusWords = "Texture Map: select the polygons to copy from and their two reference polygons first";
+		return;
+	}
+
 	if (texturePolygons.size() < 2)
 	{
 		statusWords = "You must select at least 2 polygons to copy to";
@@ -6496,6 +6502,23 @@ static void TextureMultiByPosition(OpenLevelFile *open)
 	statusWords = textureWords.c_str();
 }
 
+// Escape, or leaving Texture Map, ends the copy: while the polygons to copy from are still being given their two reference polygons nothing was finished, so the list and the four places go
+void TextureMultiGiveUp()
+{
+	if (textureMultiMode == 1 || textureMultiMode == 2)
+	{
+		textureMultiFrom.clear();
+		textureMultiTo.clear();
+
+		for (int &r : textureMultiRef)
+		{
+			r = -1;
+		}
+	}
+
+	textureMultiMode = 0;
+}
+
 void TextureMultiDo(bool relative)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -6504,6 +6527,12 @@ void TextureMultiDo(bool relative)
 
 	if (!open || !open->Level())
 	{
+		return;
+	}
+
+	if (!host::TextureMultiRefsAreSound(textureMultiFrom.size(), textureMultiTo.size(), textureMultiRef))
+	{
+		statusWords = "Texture Map: the reference polygons are not all chosen: use From Multiple and To Multiple again";
 		return;
 	}
 

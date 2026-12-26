@@ -2,7 +2,8 @@
 // Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // WHAT IT CHECKS: a pair of polygons that are places of the lists gives a frame (the first's normal, the direction between the two middles, their distance: the positive control);
-// references that are not places of the lists (-1, one past the end, far past it, empty lists, a polygon with no corners) give no frame. The test is built with the standard library's
+// references that are not places of the lists (-1, one past the end, far past it, empty lists, a polygon with no corners) give no frame; the test of one patch's two references and of all
+// four (each from 0 up to below its list's size, the two of a patch different). The test is built with the standard library's
 // hardened checks, so a read past the end of a list ends the program and the test fails.
 
 #include <stdint.h>
@@ -73,6 +74,29 @@ int main()
 	host::TextureMultiGeometry noCorners = g;
 	noCorners.corners[0].clear();
 	Check(!host::TextureMultiFrameOf(noCorners, 0, 1, &frame), "a polygon with no corners");
+
+	printf("one patch's two reference polygons\n");
+	Check(host::TextureMultiPatchRefsAreSound(3, 0, 2), "0 and 2 of three are places");
+	Check(!host::TextureMultiPatchRefsAreSound(3, -1, 2), "the first is -1");
+	Check(!host::TextureMultiPatchRefsAreSound(3, 0, -1), "the second is -1");
+	Check(!host::TextureMultiPatchRefsAreSound(3, 3, 0), "the first is one past the end");
+	Check(!host::TextureMultiPatchRefsAreSound(3, 0, 3), "the second is one past the end");
+	Check(!host::TextureMultiPatchRefsAreSound(3, 1, 1), "the two are one polygon");
+	Check(!host::TextureMultiPatchRefsAreSound(0, 0, 0), "an empty list has no places");
+
+	printf("all four references\n");
+	int const sound[4] = { 0, 1, 2, 4 };
+	int const none[4] = { -1, -1, -1, -1 };
+	int const secondOnly[4] = { 0, 1, -1, -1 };
+	int const pastTo[4] = { 0, 1, 2, 5 };
+	int const sameFrom[4] = { 1, 1, 2, 4 };
+	Check(host::TextureMultiRefsAreSound(2, 5, sound), "two places of each list: sound");
+	Check(!host::TextureMultiRefsAreSound(2, 5, none), "four -1");
+	Check(!host::TextureMultiRefsAreSound(2, 5, secondOnly), "the first patch's two are set, the second's are -1");
+	Check(!host::TextureMultiRefsAreSound(2, 5, pastTo), "the last is one past the second list");
+	Check(!host::TextureMultiRefsAreSound(2, 5, sameFrom), "the first patch's two are one polygon");
+	Check(!host::TextureMultiRefsAreSound(2, 4, sound), "the second list is one short of the last");
+	Check(!host::TextureMultiRefsAreSound(0, 0, sound), "both lists empty");
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");
 	return checksFailed ? 1 : 0;
