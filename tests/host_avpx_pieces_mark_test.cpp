@@ -205,7 +205,7 @@ static Bytes LevelShape(double rescale, std::vector<std::string> const &objects,
 	ext.push_back(levelListForTest ? *levelListForTest : OldPictureList());
 	ext.push_back(Blob("RIFFNAME", 12));
 
-	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Blob("SHPMORPH", 14), Blob("MYCHUNK1", 15) });
+	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Chunk("SHPMORPH", Blob("FRMMORPH", 14)), Blob("MYCHUNK1", 15) });
 
 	return Chunk("REBSHAPE", body);
 }
@@ -230,7 +230,7 @@ static Bytes ShapeFile(int shapes, bool withScale, double scale, std::vector<std
 
 	for (int i = 0; i < shapes; i++)
 	{
-		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Blob("SHPMORPH", 22), Blob("SHPPRPRO", 23) };
+		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) };
 
 		if (fragments)
 		{
@@ -696,7 +696,7 @@ static Bytes FileNumberingFromZero()
 {
 	int32_t const box[6] = { 100, -3, 3, -50, 1001, 1 };
 	Bytes const env = Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 0, "zero.bmp" }, { 1, "one.bmp" } }) }));
-	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), Polygons(21), Blob("SHPMORPH", 22), Blob("SHPPRPRO", 23) }));
+	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), Polygons(21), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) }));
 
 	return Chunk("REBINFF2", Join({ env, shape }));
 }

@@ -56,11 +56,15 @@ A run started with `-picture <frames>` opens a level, takes a picture and ends, 
 A textured polygon names its picture by a number, looked up in a picture list: the level's own, or the list a shape brought from its shape file. The game takes any number from 0 up. The original
 editor (inteng) does not: with **No Textures** on, it stops on a level in which a polygon names picture 0. Files made by some outside exporters number their first picture 0.
 
-- **What the editor writes never holds a picture 0.** A shape brought in from a shape file (Create > With shape, Quick create, the outside-shape update at an open) has its picture 0 given a free
-  number of its own list (from 1 up), with every polygon and animation frame that named it. The status line and the log say so: `picture 0 of <file> is numbered <n> here`. The same pictures are
-  shown; only the number changes. A shape file whose picture numbers can't be read safely is refused whole, in words.
-- **A level that already holds one is not changed by opening or saving it.** The status line says it once at the open (`Picture 0: <n> polygons ... name a picture numbered 0`), the log has one line
-  a picture list, and Shape Mode says it of the shape it shows. To mend the file, use the repair, which writes a mended **copy**:
+- **What the editor brings into a level never holds a picture 0.** A shape brought in from a shape file (Create > With shape, Quick create, a Predator pick-up's weapon) has its picture 0 given a
+  free number of its own list (from 1 up, one that nothing else names), with every polygon and animation frame that named it, its pieces', skins' and morph frames' too. The status line and the log
+  say so: `picture 0 of <file> is numbered <n> here`. The same pictures are shown; only the number changes. A shape file whose picture numbers can't be read safely is refused whole, in words.
+- **An outside shape of a level is mended when the level is opened, if its shape file is in the shape folder.** The open brings such a shape up to date from its file, as it always did, and that
+  now also gives a picture 0 its free number, in the shape as the level holds it. The words above say it, once a shape file; a save then writes the shape so. Nothing else of a level is changed by
+  opening or saving it: a shape whose file is not in the shape folder, a shape that is not from a file, and the level's own picture list keep their picture 0.
+- **What is left is said, and the repair mends it.** The status line says it once at the open (`Picture 0: <n> polygons ... name a picture numbered 0`), the log has one line a picture list, and
+  Shape Mode says it of the shape it shows. A polygon that names a picture numbered past 4095 whose number the original editor would read as 0 is said too; it is not changed, here or by the
+  repair. To mend the file as it is saved, use the repair, which writes a mended **copy**:
 
   `AVP_OpenInteng.exe -repair-picture-zero <the file> <the copy to write>`
 

@@ -189,7 +189,7 @@ static Bytes LevelShape(double rescale, std::vector<std::string> const &objects,
 	ext.push_back(OldPictureList());
 	ext.push_back(Blob("RIFFNAME", 12));
 
-	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Blob("SHPMORPH", 14), Blob("MYCHUNK1", 15) });
+	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Chunk("SHPMORPH", Blob("FRMMORPH", 14)), Blob("MYCHUNK1", 15) });
 
 	return Chunk("REBSHAPE", body);
 }
@@ -214,7 +214,7 @@ static Bytes ShapeFile(int shapes, bool withScale, double scale, std::vector<std
 
 	for (int i = 0; i < shapes; i++)
 	{
-		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Blob("SHPMORPH", 22), Blob("SHPPRPRO", 23) };
+		std::vector<Bytes> parts = { Header(pointsInHeader, 1, 1004.5f, box, 42, objects), Points({ bigPoint, -50, 7, -3, 3, 1001 }), Polygons(21), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) };
 
 		if (fragments)
 		{
@@ -343,7 +343,7 @@ static void TestKeptScale()
 	Check(centre.size == 28 && IntAt(out, centre.at + 12) == 73 && IntAt(out, centre.at + 16) == -35 && IntAt(out, centre.at + 20) == 751, "the centre is worked out again, (max + min) / 2 cut toward 0 ((150 - 4) / 2, (4 - 75) / 2, (1501 + 1) / 2)");
 	Check(FloatAt(out, centre.at + 24) > 750.0f, "and the radius about it is the farthest point's distance");
 	Check(Count(parts, "SHPPRPRO") == 0, "SHPPRPRO is deleted and not copied back (FUN_0050eb20, OP-138b)");
-	Check(Count(parts, "SHPMORPH") == 1 && IntAt(out, Find(parts, "SHPMORPH").at + 12) == 22, "SHPMORPH is the file's");
+	Check(Count(parts, "SHPMORPH") == 1 && IntAt(out, Find(parts, "SHPMORPH").at + 24) == 22, "SHPMORPH is the file's");
 	Check(Count(parts, "SHPPOLYS") == 1 && IntAt(out, Find(parts, "SHPPOLYS").at + 12) == 21, "the polygons are the file's, as they are");
 	Check(Count(parts, "MYCHUNK1") == 1, "a chunk of the level's own that the update doesn't name is kept");
 
