@@ -712,13 +712,12 @@ namespace
 	// ONE STEP OF UNDO (added 2026-12-12: the team's Sky Map bug 2 of that day, "Ctrl+Z after a kept body drag changes nothing", while Ctrl+Z after
 	// a gizmo's move on the other screens takes the move back, gizmo_screen.cpp). Every Sky Map change is kept by Keep, below, so the last one is
 	// remembered there: the system before it and after it, whether the one before was in the level, the body selected before it, and the level it
-	// was made on (which open, and which swap of it: OpenLevelFile::Generation). StarEdit_TakeBack keeps the system before it again. One step, as
+	// was made on (which open, and which swap of it: its LevelIdentity, level_file.h). StarEdit_TakeBack keeps the system before it again. One step, as
 	// the gizmos' Ctrl+Z (our choice, 2026-12-12): once taken back it's gone, and the change before it isn't taken back
 	struct LastChange
 	{
 		bool ready = false;
-		OpenLevelFile *open = nullptr;
-		unsigned generation = 0;
+		LevelIdentity madeOn;
 		StarSystem::System before = {};
 		bool beforeInLevel = false;
 		int beforeSelected = -1;
@@ -733,13 +732,20 @@ namespace
 	struct LastRecords
 	{
 		bool ready = false;
-		OpenLevelFile *open = nullptr;
-		unsigned generation = 0;
+		LevelIdentity madeOn;
 		std::vector<host::AvpxRecord> before;
 		std::vector<host::AvpxRecord> after;
 	};
 
 	LastRecords lastRecords;
+
+	// A change was made on the level at hand: the same open and the same swap of it; or on no level, with none at hand now (as before, by the file's address and generation)
+	bool OnTheLevelOf(LevelIdentity const &madeOn, OpenLevelFile const *open)
+	{
+		LevelIdentity const now = open ? open->Identity() : LevelIdentity();
+
+		return SameLevel(madeOn, now) || (madeOn.open == 0 && now.open == 0);
+	}
 
 	bool SameRecords(std::vector<host::AvpxRecord> const &a, std::vector<host::AvpxRecord> const &b)
 	{
@@ -761,7 +767,7 @@ namespace
 
 		lastRecords.ready = false;   // one step, taken back or not
 
-		if (!open || open != last.open || open->Generation() != last.generation || !SameRecords(host::StarEdit_Records(), last.after))
+		if (!open || !SameLevel(open->Identity(), last.madeOn) || !SameRecords(host::StarEdit_Records(), last.after))
 		{
 			editor.say("Sky Map: the last change isn't taken back: the level was changed since, or another one opened");
 			return;
@@ -867,8 +873,7 @@ namespace
 		bool afterInLevel = false;
 
 		lastChange.ready = !takingBack;
-		lastChange.open = open;
-		lastChange.generation = open ? open->Generation() : 0;
+		lastChange.madeOn = open ? open->Identity() : LevelIdentity();
 		lastChange.before = before;
 		lastChange.beforeInLevel = beforeInLevel;
 		lastChange.beforeSelected = beforeSelected;
@@ -2040,7 +2045,7 @@ void host::StarEdit_TakeBack(StarEditHost const &editor)
 	lastChange.ready = false;   // one step, taken back or not
 
 	// Only the very change that was made: the same level, not swapped since by anything else, and its system as that change left it
-	if (open != last.open || (open && open->Generation() != last.generation) || !SameSystem(now, last.after))
+	if (!OnTheLevelOf(last.madeOn, open) || !SameSystem(now, last.after))
 	{
 		editor.say("Sky Map: the last change isn't taken back: the level was changed since, or another one opened");
 		return;
@@ -2112,8 +2117,7 @@ void host::StarEdit_RecordsChanged(std::vector<AvpxRecord> const &before)
 
 	lastChange.ready = false;
 	lastRecords.ready = open != nullptr && !before.empty();
-	lastRecords.open = open;
-	lastRecords.generation = open ? open->Generation() : 0;
+	lastRecords.madeOn = open ? open->Identity() : LevelIdentity();
 	lastRecords.before = before;
 	lastRecords.after = StarEdit_Records();
 }

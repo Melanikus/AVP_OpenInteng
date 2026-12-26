@@ -1248,7 +1248,7 @@ int main(int argc, char **argv)
 		bool const applied = host::ShapePieces_Apply(&open, number, result, true, &wayBack, &words);
 
 		Check(applied, "written: " + words);
-		Check(open.Generation() == generation + 1 && wayBack.before == before && wayBack.level == &open, "the game's loader took the level; the way back holds the level before");
+		Check(open.Generation() == generation + 1 && wayBack.before == before && wayBack.asLeft.Still(&open), "the game's loader took the level; the way back holds the level before, and the level as the write left it");
 
 		std::vector<WalkedChunk> topAfter;
 		std::vector<LevelShape> shapesAfter;

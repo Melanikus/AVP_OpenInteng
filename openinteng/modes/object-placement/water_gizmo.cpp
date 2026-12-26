@@ -87,8 +87,7 @@ namespace
 	// still the level's last edit, whatever is selected then
 	int32_t const kUndoEvery = -2;
 	std::vector<host::WaterSurface> undoEveryBefore, undoEveryAfter;
-	OpenLevelFile *undoEveryFor = nullptr;
-	unsigned undoEveryChanges = 0, undoEveryGeneration = 0;
+	LevelAsItWas undoEveryLevel;   // the level as that write left it (level_file.h): Ctrl+Z takes it back only while the level is that very one, not swapped and not edited since
 
 	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterdrawn: whether the overlay still holds them)
 	int32_t frameWidth = 0, frameHeight = 0;   // what the last WaterGizmo_Frame was given, for WaterGizmo_AfterEyes
@@ -1194,9 +1193,7 @@ namespace
 		undoIndex = kUndoEvery;
 		undoEveryBefore = before;
 		undoEveryAfter = made;
-		undoEveryFor = open;
-		undoEveryChanges = open ? open->Changes() : 0;
-		undoEveryGeneration = open ? open->Generation() : 0;
+		undoEveryLevel.Take(open);
 		last = "every picture";
 		*written = true;
 		Say(all + ": " + Look(made[0]) + " (Ctrl+Z takes it back to each one's own)");
@@ -1413,9 +1410,7 @@ bool WaterGizmo_SetEveryNumbers(int32_t const numbers[kWaterNumbers], bool const
 	undoIndex = kUndoEvery;
 	undoEveryBefore = before;
 	undoEveryAfter = made;
-	undoEveryFor = open;
-	undoEveryChanges = open ? open->Changes() : 0;
-	undoEveryGeneration = open ? open->Generation() : 0;
+	undoEveryLevel.Take(open);
 	last = "every four";
 	return true;
 }
@@ -2177,7 +2172,7 @@ bool WaterGizmo_Key(unsigned key, bool shift, bool ctrl)
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 		std::string const all = EveryWords(undoEveryBefore.size());
 
-		if (!open || open != undoEveryFor || open->Changes() != undoEveryChanges || open->Generation() != undoEveryGeneration)
+		if (!undoEveryLevel.Still(open))
 		{
 			undoReady = false;
 			return false;
