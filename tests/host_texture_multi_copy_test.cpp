@@ -5,6 +5,7 @@
 // references that are not places of the lists (-1, one past the end, far past it, empty lists, a polygon with no corners) give no frame. The test is built with the standard library's
 // hardened checks, so a read past the end of a list ends the program and the test fails.
 
+#include <stdint.h>
 #include <stdio.h>
 
 #include <vector>
@@ -59,6 +60,11 @@ int main()
 	Check(!host::TextureMultiFrameOf(g, 0, 2, &frame), "the second is one past the end");
 	Check(!host::TextureMultiFrameOf(g, 1000000, 0, &frame), "the first is far past the end");
 	Check(!host::TextureMultiFrameOf(host::TextureMultiGeometry(), 0, 1, &frame), "both lists are empty");
+
+	Check(!host::TextureMultiFrameOf(g, INT32_MIN, 1, &frame), "the first is the most negative number");
+	Check(!host::TextureMultiFrameOf(g, 0, INT32_MIN, &frame), "the second is the most negative number");
+	Check(!host::TextureMultiFrameOf(g, INT32_MAX, 0, &frame), "the first is the largest number");
+	Check(!host::TextureMultiFrameOf(g, 0, INT32_MAX, &frame), "the second is the largest number");
 
 	host::TextureMultiGeometry noNormals = g;
 	noNormals.normals.clear();
