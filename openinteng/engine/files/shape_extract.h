@@ -38,6 +38,8 @@
 #include <utility>
 #include <vector>
 
+#include "picture_zero.h"   // PictureZeroDone: what a made file's pictures needed
+
 namespace host
 {
 	enum class ShapeExtractResult
@@ -68,8 +70,10 @@ namespace host
 	// rule "call them by whatever game name we found them with"): a copy whose SHPEXTFL holds an EXTOBJNM is ONE PART of its file (a fragment file's piece:
 	// 277 of the 1,160 stock outside shapes), which the game calls "<object>@<RIFFNAME>" (chunk_shape.cpp:1914); made plain, "<object>_<file>.rif"
 	// ("ductcove01_missfrg.rif"), so no part ever takes the whole file's name (Rebellion's missfrg.rif is 19 shapes). A copy with no EXTOBJNM is the whole
-	// file: its own name ("medbox01.rif"). *why, when not null, says what was wrong.
-	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why);
+	// file: its own name ("medbox01.rif"). *why, when not null, says what was wrong. *zero, when not null: what the file's pictures needed (picture_zero.h: a
+	// picture the level's shape numbered 0 and the number it has in the file; the polygons that name a number past 4095).
+	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why,
+		PictureZeroDone *zero = nullptr);
 
 	// THE SCAN, over several levels at once (the host reads them; this part is pure).
 	//
@@ -96,6 +100,7 @@ namespace host
 		std::vector<std::string> levels;       // every level holding a copy that makes these very bytes, in the order given (the first is where it was taken from)
 		std::vector<std::string> levelSha256;  // each of those levels' SHA-256, in the same order
 		std::vector<std::pair<std::string, size_t>> copies;   // every copy that makes these bytes: its level and where its REBSHAPE starts there
+		PictureZeroDone pictures;              // what its pictures needed when the file was made (picture_zero.h): said in the log where the file is written
 	};
 
 	// A copy the scan didn't make into a file, and why (a rescaled copy, a name that isn't plain, ...)

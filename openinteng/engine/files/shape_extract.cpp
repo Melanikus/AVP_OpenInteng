@@ -254,9 +254,15 @@ namespace host
 		return true;
 	}
 
-	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why)
+	ShapeExtractResult ShapeExtract_File(std::vector<char> const &level, ShapeExtractPlaced const &shape, std::vector<char> *file, std::string *fileName, std::string *why,
+		PictureZeroDone *zero)
 	{
 		file->clear();
+
+		if (zero)
+		{
+			*zero = PictureZeroDone();
+		}
 		fileName->clear();
 
 		// the shape as given must be a REBSHAPE chunk inside the level, of that size
@@ -400,7 +406,7 @@ namespace host
 		bool hasList = false;
 		std::string zeroWhy;
 
-		if (!PictureZero_SpaceOfFile(made, &space, &hasList, &zeroWhy) || (hasList && PictureZero_Renumber(&made, space, nullptr, &zeroWhy) == PictureZeroResult::Refused))
+		if (!PictureZero_SpaceOfFile(made, &space, &hasList, &zeroWhy) || (hasList && PictureZero_Renumber(&made, space, zero, &zeroWhy) == PictureZeroResult::Refused))
 		{
 			Fail(why, zeroWhy.c_str());
 			return ShapeExtractResult::BadShape;
@@ -513,7 +519,8 @@ namespace host
 			{
 				Bytes file;
 				std::string plain;
-				ShapeExtractResult const made = ShapeExtract_File(level.bytes, one, &file, &plain, nullptr);
+				PictureZeroDone pictures;
+				ShapeExtractResult const made = ShapeExtract_File(level.bytes, one, &file, &plain, nullptr, &pictures);
 
 				if (made != ShapeExtractResult::Done)
 				{
@@ -584,6 +591,7 @@ namespace host
 				s.levels.push_back(level.name);
 				s.levelSha256.push_back(level.sha256);
 				s.copies.push_back({ level.name, one.at });
+				s.pictures = pictures;
 				names.insert(s.fileName);
 				originals[s.conflictOf.empty() ? s.fileName : s.conflictOf]++;
 				bySha256[sha256].push_back(shapes->size());

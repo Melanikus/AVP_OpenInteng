@@ -350,6 +350,15 @@ void host::ShapesStartScreen_Frame()
 		LogString("shapes: " + scanWords);
 	}
 
+	// what a shape file just written needed of its pictures (a picture numbered 0 given a free number; a number past 4095): the log keeps it
+	if (run.search)
+	{
+		for (std::string const &note : run.search->TakeNotes())
+		{
+			LogString("shapes: " + note);
+		}
+	}
+
 	// a map not by Rebellion, opened, with new shapes: the disclaimer, at the first frame no other dialog is open (the search waits for its answer)
 	if (run.trigger.Asking())
 	{

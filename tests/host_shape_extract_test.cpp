@@ -203,8 +203,16 @@ int main()
 			Bytes oldFile;
 			std::string oldName;
 
-			Check(ShapeExtract_Placed(oldLevel, &oldPlaced) && oldPlaced.size() == 1 && ShapeExtract_File(oldLevel, oldPlaced[0], &oldFile, &oldName, &why) == ShapeExtractResult::Done,
+			PictureZeroDone oldPictures;
+
+			Check(ShapeExtract_Placed(oldLevel, &oldPlaced) && oldPlaced.size() == 1 && ShapeExtract_File(oldLevel, oldPlaced[0], &oldFile, &oldName, &why, &oldPictures) == ShapeExtractResult::Done,
 				"a level whose shape numbers that picture 0 gives its file too");
+			Check(oldPictures.movedTo == 1 && oldPictures.entries == 1 && PictureZero_Words(oldPictures, oldName) == "picture 0 of " + oldName + " is numbered 1 here",
+				"and tells what the file's pictures needed, for the log (" + PictureZero_Words(oldPictures, oldName) + ")");
+
+			ShapeExtractMap const oldMap = ShapeExtract_ScanMap("Old.rif", oldLevel);
+
+			Check(oldMap.scanned && oldMap.shapes.size() == 1 && oldMap.shapes[0].pictures.movedTo == 1, "the scan of that level keeps it with the shape");
 			Check(oldFile == file, "and it is the same file, byte for byte: the picture is numbered 1 in it");
 
 			// and with a textured polygon that names it: in the file the polygon names the picture's new number, its other bits as they were

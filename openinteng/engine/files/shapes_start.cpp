@@ -373,6 +373,7 @@ namespace host
 			std::vector<char>().swap(held);   // the map's bytes let go at once (a map can be 16 MB)
 			heldPath.clear();
 			result.written = report.written.size();
+			notes.insert(notes.end(), report.notes.begin(), report.notes.end());
 			result.failed = report.failed;
 			result.why = report.why;
 			return result;
@@ -460,5 +461,13 @@ namespace host
 
 		words.swap(lastScanWords);
 		return words;
+	}
+
+	std::vector<std::string> ShapesStartSearch::TakeNotes()
+	{
+		std::vector<std::string> taken;
+
+		taken.swap(notes);
+		return taken;
 	}
 }
