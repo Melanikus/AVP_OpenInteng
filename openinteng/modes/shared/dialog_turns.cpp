@@ -68,10 +68,10 @@ namespace host
 		PutTheNext();
 	}
 
-	void DialogTurns::Closed(DialogHolder holder)
+	bool DialogTurns::LetGo(uint32_t number)
 	{
-		open[(size_t)holder] = 0;
-		PutTheNext();
+		(void)number;
+		return false;
 	}
 
 	uint32_t DialogTurns::Open(DialogHolder holder) const

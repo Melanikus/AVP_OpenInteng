@@ -415,7 +415,7 @@ namespace host
 			list.Close();
 			listDone = nullptr;
 			listRight = nullptr;
-			turns.Closed(DialogHolder::List);   // its answer is not owed (its own asker let it go); the next waiting list goes up
+			turns.LetGo(turns.Open(DialogHolder::List));   // its answer is not owed (its own asker let it go); the next waiting list goes up
 		}
 	}
 

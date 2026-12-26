@@ -8,6 +8,7 @@
 // - THE ORDER. Windows wait in the order they were asked for. When a window is answered its answer runs with its holder free, so the first window that answer
 //   asks for is put up at once; any more it asks for go to the FRONT of the wait, in the order asked, before the windows that waited already: what one answer
 //   starts is one conversation, and is not cut in two by an older wait.
+// - LET GO. Only the asker of a window lets it go, by the number it was given: no caller takes away "the open window", which may be another's.
 // - THE BOUND. At most kDialogTurnsMost windows wait. One more is refused: it is not kept, its number is 0, and its words are held for the caller to say.
 //   Whoever keeps a mark that says "my question is up" sets it only when the number is not 0.
 // This holds no window: the layer that draws them (dialogs.cpp) gives each window as a function that puts it up, and each answer as a function that runs it.
@@ -41,8 +42,10 @@ namespace host
 		// holder free. Then the waiting windows whose holder is free are put up, in their order
 		void Answered(DialogHolder holder, std::function<void()> const &answer);
 
-		// The open window of this holder was closed and owes no answer (a list its own caller dismissed): the waiting windows whose holder is free are put up
-		void Closed(DialogHolder holder);
+		// A window is LET GO BY ITS OWN ASKER, by its number: it owes no answer (a list its asker answers in its own way). The open one: the layer has closed it
+		// already, and the waiting windows whose holder is free are put up. A waiting one: it leaves the wait and is never put up. False, and nothing changes, for 0
+		// and for a number that is not open or waiting (answered already, let go already, never given)
+		bool LetGo(uint32_t number);
 
 		// The number of the holder's open window; 0: none
 		uint32_t Open(DialogHolder holder) const;

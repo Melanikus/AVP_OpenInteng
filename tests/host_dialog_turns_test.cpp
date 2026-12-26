@@ -7,7 +7,8 @@
 // - the order: windows wait in the order asked; what an ANSWER asks for goes first, in the order asked, before the windows that waited already;
 // - a window is "mine" from the asking to its answer, open or waiting;
 // - the wait holds 16; one more is refused with number 0, never put up, and its words are told once; the turns work on after it;
-// - a window closed with no answer owed lets the next one up;
+// - a window is let go only by its own number: the open one lets the next up, a waiting one leaves the wait and is never put up, and a number that is not
+//   open or waiting changes nothing (so no caller takes away another's window);
 // - while any window is open or waits, the turns are busy (a level must not go then).
 // HOW: the windows are stand-ins that write their name in a list when they are put up and when their answer runs.
 
@@ -99,9 +100,9 @@ int main()
 		turns.Answered(DialogHolder::Box, Answer("box"));
 		Check(SaidIs({ "put list", "put box", "answer box", "put box2" }) && turns.Open(DialogHolder::List) == list, "the box answered: the second box goes up; the list is as it was, and the second list still waits (" + Said() + ")");
 
-		turns.Closed(DialogHolder::List);
+		turns.LetGo(list);
 		Check(SaidIs({ "put list", "put box", "answer box", "put box2", "put list2" }) && turns.Open(DialogHolder::List) == list2 && turns.Waiting() == 0,
-			"the list closed with no answer owed: the second list goes up, and no answer was run for the first (" + Said() + ")");
+			"the list let go by its asker, no answer owed: the second list goes up, and no answer was run for the first (" + Said() + ")");
 	}
 
 	puts("3. what an answer asks for goes first");
@@ -172,13 +173,59 @@ int main()
 		said.clear();
 
 		Check(!turns.Busy(), "nothing asked: not busy");
-		turns.Ask(DialogHolder::List, Put("list"), "a list");
+		uint32_t const list = turns.Ask(DialogHolder::List, Put("list"), "a list");
 		Check(turns.Busy(), "a list open: busy");
 		turns.Ask(DialogHolder::List, Put("list2"), "a second list");
-		turns.Closed(DialogHolder::List);
+		turns.LetGo(list);
 		Check(turns.Busy() && turns.Waiting() == 0, "the waiting one is up now: still busy");
 		turns.Answered(DialogHolder::List, nullptr);
 		Check(!turns.Busy(), "answered: not busy");
+	}
+
+	puts("6. a window let go by its own asker, by its number");
+	{
+		DialogTurns turns;
+		said.clear();
+
+		uint32_t const first = turns.Ask(DialogHolder::List, Put("first"), "first");
+		uint32_t const second = turns.Ask(DialogHolder::List, Put("second"), "second");
+		uint32_t const third = turns.Ask(DialogHolder::List, Put("third"), "third");
+		uint32_t const box = turns.Ask(DialogHolder::Box, Put("box"), "box");
+
+		Check(!turns.LetGo(0) && !turns.LetGo(box + 100) && SaidIs({ "put first", "put box" }) && turns.Waiting() == 2 && turns.Open(DialogHolder::List) == first,
+			"0 and a number never given let nothing go: the open list and the wait are as they were (" + Said() + ")");
+		Check(turns.LetGo(second) && !turns.IsMine(second) && turns.Waiting() == 1 && turns.Open(DialogHolder::List) == first && turns.Open(DialogHolder::Box) == box &&
+			SaidIs({ "put first", "put box" }),
+			"a WAITING list let go leaves the wait: it is not put up, and the open list and the open box are another's and stay (" + Said() + ")");
+		Check(!turns.LetGo(second), "let go a second time: nothing to let go");
+		Check(turns.LetGo(first) && !turns.IsMine(first) && SaidIs({ "put first", "put box", "put third" }) && turns.Open(DialogHolder::List) == third && turns.Waiting() == 0,
+			"the OPEN list let go: the third goes up (the second never does), and no answer was run (" + Said() + ")");
+		turns.Answered(DialogHolder::List, Answer("third"));
+		Check(!turns.LetGo(third) && turns.Open(DialogHolder::Box) == box, "a window answered already is not let go again, and the box is untouched");
+	}
+
+	puts("7. let go inside an answer: what the answer asked for keeps its order");
+	{
+		DialogTurns turns;
+		said.clear();
+
+		turns.Ask(DialogHolder::Box, Put("open"), "open");
+		turns.Ask(DialogHolder::Box, Put("old"), "old");
+		turns.Answered(DialogHolder::Box, [&turns]()
+		{
+			said.push_back("answer open");
+			turns.Ask(DialogHolder::Box, Put("a"), "a");   // the holder is free inside the answer: up at once
+			uint32_t const b = turns.Ask(DialogHolder::Box, Put("b"), "b");
+			turns.Ask(DialogHolder::Box, Put("c"), "c");
+			turns.LetGo(b);                                  // one of its own, waiting at the front
+			turns.Ask(DialogHolder::Box, Put("d"), "d");   // still before the old wait, after c
+		});
+		turns.Answered(DialogHolder::Box, Answer("a"));
+		turns.Answered(DialogHolder::Box, Answer("c"));
+		turns.Answered(DialogHolder::Box, Answer("d"));
+		turns.Answered(DialogHolder::Box, Answer("old"));
+		Check(SaidIs({ "put open", "answer open", "put a", "answer a", "put c", "answer c", "put d", "answer d", "put old", "answer old" }) && !turns.Busy(),
+			"a, then c, then d, then the window that waited before the answer; b was let go and never put up (" + Said() + ")");
 	}
 
 	printf("%d checks, %d failed\n", checks, failures);
