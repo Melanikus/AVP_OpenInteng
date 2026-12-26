@@ -331,6 +331,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/sky-map/sky_ships.cpp
 	openinteng/modes/sky-map/sky_ships_view.cpp
 	openinteng/modes/sky-map/star_air.cpp
+	openinteng/modes/sky-map/star_draft.cpp
 	openinteng/modes/sky-map/star_edit.cpp
 	openinteng/modes/sky-map/star_home.cpp
 	openinteng/modes/sky-map/star_orbit_sums.cpp

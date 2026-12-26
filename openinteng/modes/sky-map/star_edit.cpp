@@ -17,6 +17,7 @@
 #include "level_objects.h"     // LevelObjects_OpenForEdit
 #include "level_view.h"        // FlyCamera, FlyCamera_Hold
 #include "star_air.h"          // StarAir_Choices, StarAir_Set: a planet's or a moon's air, the settings form's air section
+#include "star_draft.h"        // StarDraft: the draft, and which level it is for
 #include "star_orbit_sums.h"   // StarOrbit_TakeRecord: the record the game takes
 #include "star_home.h"         // StarHome_Get: where the map stands, to aim the ground view again after a take-back moves it
 #include "ground_proof_view.h" // GroundInset_AimAgain
@@ -155,10 +156,8 @@ namespace
 
 	size_t const kRecordHeading = 12;   // every record starts with its name and length; the body after it is the reader's
 
-	// THE DRAFT (star_edit.h, A STAR ALONE IS A DRAFT): held for the level it was made on, dropped when another is open or the system is written
-	StarSystem::System draft = {};
-	bool hasDraft = false;
-	OpenLevelFile *draftFor = nullptr;
+	// THE DRAFT (star_edit.h, A STAR ALONE IS A DRAFT): held for the level it was made on (star_draft.h has the rule), let go when the system is written
+	host::StarDraft theDraft;
 
 	// Words for the status line: a double quote in them would end the harness's quoted status field, so each is said as a single one (the game's own
 	// reasons quote names, and a body's name is the record's, hostile). As star_home.cpp's
@@ -590,9 +589,9 @@ namespace
 			}
 		}
 
-		if (hasDraft && draftFor == open)
+		if (StarSystem::System const *const held = theDraft.For(open))
 		{
-			return draft;
+			return *held;
 		}
 
 		return StarSystem::System{};
@@ -605,9 +604,15 @@ namespace
 
 	void SetDraft(StarSystem::System const *system)
 	{
-		hasDraft = system != nullptr;
-		draft = system ? *system : StarSystem::System{};
-		draftFor = system ? LevelObjects_OpenForEdit() : nullptr;
+		if (system)
+		{
+			theDraft.Set(*system, LevelObjects_OpenForEdit());
+		}
+		else
+		{
+			theDraft.Clear();
+		}
+
 		host::StarProof_SetDraft(system);
 	}
 
@@ -3421,7 +3426,9 @@ void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::AvpxBlock block;
 
-	if (open && !(hasDraft && draftFor == open) && host::AvpxData_Read(open, &block) == host::AvpxDataResult::Done && !block.damaged)
+	StarSystem::System const *const heldDraft = theDraft.For(open);   // the draft held for this level, if any
+
+	if (open && !heldDraft && host::AvpxData_Read(open, &block) == host::AvpxDataResult::Done && !block.damaged)
 	{
 		StarSystem::System taken = {};
 		bool has = false;
@@ -3439,10 +3446,10 @@ void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 			}
 		}
 	}
-	else if (open && hasDraft && draftFor == open && !SunLight_SkyBodiesUp() && !IsTheStartSun(draft))
+	else if (open && heldDraft && !SunLight_SkyBodiesUp() && !IsTheStartSun(*heldDraft))
 	{
 		// a draft the user changed, held while the level was loaded again (a mode change reads the level and takes the sky's system off): put back on
-		DraftOnTheSky(&draft);
+		DraftOnTheSky(heldDraft);
 	}
 
 	// THE START VIEW'S DISTANCE (the ask: 1.3 times the orbit Add a planet gives): the orbit a planet added now would take, read from the add
