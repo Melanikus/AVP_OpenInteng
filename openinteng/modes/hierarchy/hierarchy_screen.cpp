@@ -1621,7 +1621,7 @@ void HierarchyTypedAnswer(std::string const &typed)
 		return;
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 
 	hierarchyMode.position = HierarchyView_IsShown() ? HierarchyView_Position() : 0;
 	HierarchyShow(host::HierarchyMode_Typed(open, &hierarchyMode, typed));
@@ -1646,7 +1646,7 @@ void HierarchyTypedAnswer(std::string const &typed)
 	}
 
 	// the level was rebuilt: the object list and the picture are made again from it
-	if (open->Generation() != generation && !hierarchyModelOpen)
+	if (LevelMoved(levelBefore, open->Identity()) && !hierarchyModelOpen)
 	{
 		LoadTheObjectListAgain();
 	}

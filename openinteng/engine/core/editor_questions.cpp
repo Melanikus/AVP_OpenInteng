@@ -533,11 +533,11 @@ bool AcousticTyped(std::string const &typed, float *value)
 }
 
 // After a write: a level swapped for a new one (a record made) has its object list made again; a refusal is said
-static void AcousticAfter(host::AcousticResult result, unsigned generationBefore)
+static void AcousticAfter(host::AcousticResult result, LevelIdentity const &levelBefore)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (open && open->Generation() != generationBefore)
+	if (open && LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -557,7 +557,7 @@ static void AcousticSetPicked(host::AcousticField field, int32_t type, float rev
 		return;
 	}
 
-	unsigned const before = open->Generation();
+	LevelIdentity const before = open->Identity();
 
 	AcousticAfter(host::Acoustic_SetModules(open, acousticPicks, field, type, reverb, make, nullptr), before);
 }
@@ -571,7 +571,7 @@ static void AcousticSetLevel(host::AcousticField field, int32_t type, float reve
 		return;
 	}
 
-	unsigned const before = open->Generation();
+	LevelIdentity const before = open->Identity();
 
 	AcousticAfter(host::Acoustic_SetLevel(open, field, type, reverb), before);
 }
@@ -652,7 +652,7 @@ void AcousticCommand(int32_t command)
 	case 0xbbd:
 	{
 		// Default > Reverb (FUN_004f6560): the level's record made when missing BEFORE the window (0x4f657e), then the window at its reverb; Ok writes the kept number
-		unsigned const before = open->Generation();
+		LevelIdentity const before = open->Identity();
 		host::AcousticResult const made = host::Acoustic_MakeLevelRecord(open);
 		host::AcousticRecord record;
 

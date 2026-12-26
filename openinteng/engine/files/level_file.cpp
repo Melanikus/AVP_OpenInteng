@@ -765,9 +765,7 @@ bool SameLevel(LevelIdentity const & a, LevelIdentity const & b)
 
 bool LevelMoved(LevelIdentity const & before, LevelIdentity const & now)
 {
-	(void)before;
-	(void)now;
-	return false;
+	return before.open != now.open || before.swap != now.swap;
 }
 
 LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
