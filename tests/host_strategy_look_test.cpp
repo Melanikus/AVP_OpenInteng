@@ -28,17 +28,18 @@ struct Editor
 	StrategyLook look;
 	bool onStrategy = false;
 
-	// A bar pick of Strategy Data's Normal or No Textures row
+	// A bar pick of the hub's Strategy Data Normal or No Textures row (the only way in by a pick: no row of Strategy Data's own bar goes to Strategy Data)
 	void PickStrategy(bool noTextures)
 	{
-		StrategyLook_EntryPicked(look, noTextures, onStrategy);
+		StrategyLook_EntryPicked(look, noTextures);
+		StrategyLook_ScreenChanged(look, false, true);
+		onStrategy = true;
+		StrategyLook_PickDone(look);
+	}
 
-		if (!onStrategy)
-		{
-			StrategyLook_ScreenChanged(look, false, true);
-			onStrategy = true;
-		}
-
+	// A bar pick made on Strategy Data that stays on it (a flag page, a find, a save): its pick ends, no screen change comes
+	void PickStayingOnScreen()
+	{
 		StrategyLook_PickDone(look);
 	}
 
@@ -101,7 +102,7 @@ int main()
 		e.Exit();
 		Check(!e.White(), "No Textures, out by Exit: not white");
 		e.PickStrategy(false);
-		Check(!e.White(), "No Textures, Exit, Normal in: the textures show (the reported bug)");
+		Check(!e.White(), "No Textures, Exit, Normal in: the textures show (the fault: it stayed white)");
 	}
 	{
 		Editor e;
@@ -124,20 +125,26 @@ int main()
 		Check(!e.White(), "Tab in from a fresh start: the textures show");
 	}
 
-	puts("4. a pick of the screen already shown sets the look at once");
+	puts("4. the look stays while the screen stays");
 	{
 		Editor e;
 		e.PickStrategy(true);
+		e.PickStayingOnScreen();
+		Check(e.White(), "No Textures, then a pick that stays on the screen: still white");
+		StrategyLook_ScreenChanged(e.look, true, true);
+		Check(e.White(), "a screen change from Strategy Data to Strategy Data (a page): still white");
+	}
+	{
+		Editor e;
 		e.PickStrategy(false);
-		Check(!e.White(), "No Textures shown, Normal picked while on it: the textures show");
-		e.PickStrategy(true);
-		Check(e.White(), "Normal shown, No Textures picked while on it: white");
+		e.PickStayingOnScreen();
+		Check(!e.White(), "Normal, then a pick that stays on the screen: the textures show");
 	}
 
 	puts("5. a pick whose screen change never came leaves nothing behind");
 	{
 		Editor e;
-		StrategyLook_EntryPicked(e.look, true, false);
+		StrategyLook_EntryPicked(e.look, true);
 		StrategyLook_PickDone(e.look);
 		Check(!e.look.asked, "the answer of a pick that did not arrive is dropped");
 		e.TabIn();

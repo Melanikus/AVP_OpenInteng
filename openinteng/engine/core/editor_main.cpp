@@ -9037,15 +9037,6 @@ void RunAction(int32_t id)
 		return;
 	}
 
-	// A pick of Mode > Strategy Data (Normal or No Textures) says which item it was, before the screen change it asks for (strategy_look.h)
-	if (host::IntengItem const *const entry = host::IntengMenus_Find(id))
-	{
-		if ((entry->work == host::IntengWork::ToScreen || entry->work == host::IntengWork::ToScreenNoTextures) && entry->toScreen >= 0 && IsTheStrategyDataScreen((size_t)entry->toScreen))
-		{
-			host::StrategyLook_EntryPicked(strategyLook, entry->work == host::IntengWork::ToScreenNoTextures, IsTheStrategyDataScreen(barScreen));
-		}
-	}
-
 	if (id == kActionViewPolygon || id == kActionViewPolyline || id == kActionViewFilledPolyline)
 	{
 		ScreenLookDrawModeChosen(id);
@@ -9722,6 +9713,12 @@ void RunAction(int32_t id)
 	// A pick that went to another screen: that screen's bar is made and shown
 	if (host.screen != barScreen)
 	{
+		// the bar marked the pick as No Textures (host.paintWhite) or not: Strategy Data takes its look from that, before the screen change that arrives there (strategy_look.h)
+		if (IsTheStrategyDataScreen(host.screen))
+		{
+			host::StrategyLook_EntryPicked(strategyLook, host.paintWhite);
+		}
+
 		ChangeTheScreen(host, false);
 	}
 

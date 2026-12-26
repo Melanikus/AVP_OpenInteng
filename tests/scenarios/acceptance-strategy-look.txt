@@ -1,15 +1,20 @@
 # ACCEPTANCE (red first): Strategy Data shows the level white only when it was entered by Mode > Strategy Data: No Textures; entered any other way, and after leaving it by any way, the textures show.
-# Reported: No Textures, then Strategy Data (Normal) again, and the textures did not come back. By a count on the unchanged build (Invasion, camera -27851 -14055 85500 0 0, the whole 1008 x 729 picture, tolerance 16):
+# The fault: after No Textures and Exit, Strategy Data (Normal) stayed white and the textures did not come back. By a count on the unchanged build (Invasion, camera -27851 -14055 85500 0 0, the whole 1008 x 729 picture, tolerance 16):
 #   Normal from a fresh start:                       white 0.0055, black 0.0371 (textured)
 #   No Textures:                                     white 0.0944, black 0.8956 (the white wire: see acceptance-strategy-notextures.txt)
 #   Normal after No Textures and Exit (the bug):     white 0.0944, black 0.8956 (the same as No Textures, not as Normal)
 #   Object Placement then Tab, after No Textures:    white 0.0055, black 0.0371 (textured)
 # The wire look is read as acceptance-strategy-notextures.txt reads it (black at least half the picture, white at least 0.01); the textured look is its opposite (expect-colour-at-most).
+# The white look STAYS while the screen stays (a pick on Strategy Data that stays on it, its flag page and that page's Exit), and the hub after Exit from No Textures is drawn as the fresh hub (the same picture as at the start). These rows are green before and after.
 # RED on the unchanged build at the Normal pick after No Textures and Exit.
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
 expect-screen Construction
+# the hub as it is drawn at a fresh start (compared with the hub after Exit from No Textures, below)
+camera -27851 -14055 85500 0 0
+wait 500
+picture 5
 
 # ---- Normal from a fresh start: textured (the positive control: it fails the wire's two rows)
 click-bar Mode > Strategy Data: Normal
@@ -32,10 +37,28 @@ picture 2
 expect-colour picture 0 0 1008 729 000000 0.50 16
 expect-colour picture 0 0 1008 729 ffffff 0.01 16
 
-# ---- Exit, then Normal: the textures come back (Exit is a mode's own way out, not a bar pick)
+# ---- the white look stays while the screen stays: the flag page (Mode > Module flags), then its Exit back to page 0
+click-bar Mode > Module flags
+wait 400
+expect-screen Strategy Data
+picture 6
+expect-colour picture 0 0 1008 729 000000 0.50 16
+expect-colour picture 0 0 1008 729 ffffff 0.01 16
+click-bar Mode > Exit
+wait 400
+expect-screen Strategy Data
+picture 7
+expect-colour picture 0 0 1008 729 000000 0.50 16
+expect-colour picture 0 0 1008 729 ffffff 0.01 16
+
+# ---- Exit, then Normal: the textures come back (Exit is a mode's own way out, not a bar pick). The hub drawn after that Exit is the fresh hub
 click-bar Mode > Exit
 wait 400
 expect-screen Construction
+camera -27851 -14055 85500 0 0
+wait 500
+picture 8
+expect-pixels-same-since 5 picture 0 0 1008 729 0.001
 click-bar Mode > Strategy Data: Normal
 expect-screen Strategy Data
 camera -27851 -14055 85500 0 0

@@ -4,16 +4,8 @@
 
 namespace host
 {
-	void StrategyLook_EntryPicked(StrategyLook &look, bool noTextures, bool onStrategyNow)
+	void StrategyLook_EntryPicked(StrategyLook &look, bool noTextures)
 	{
-		if (onStrategyNow)
-		{
-			// no screen change follows a pick of the screen already shown, so the pick's own item is the look
-			look.white = noTextures;
-			look.asked = false;
-			return;
-		}
-
 		look.asked = noTextures;
 	}
 

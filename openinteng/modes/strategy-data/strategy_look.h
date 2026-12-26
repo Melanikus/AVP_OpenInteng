@@ -11,7 +11,6 @@
 //   - Every screen change is told here, whichever door made it: a bar pick, a mode's own Exit, or a key such as Tab (StrategyLook_ScreenChanged). A change with no pick before it (Tab)
 //     therefore arrives with nothing asked, and shows the textures.
 //   - A pick whose screen change never came leaves nothing behind (StrategyLook_PickDone), so the next arrival is not given its answer.
-//   - A pick of an item of the screen already shown has no change to wait for: it sets the look at once (the first call's onStrategyNow).
 // The unit holds no game header, so a unit test can run every row of it.
 #pragma once
 
@@ -24,8 +23,8 @@ namespace host
 		bool asked = false;   // true: a pick of No Textures was made and the screen change it asked for has not come yet
 	};
 
-	// A bar item that goes to Strategy Data was picked: noTextures is true for No Textures, false for Normal; onStrategyNow is true when Strategy Data is the screen already shown
-	void StrategyLook_EntryPicked(StrategyLook &look, bool noTextures, bool onStrategyNow);
+	// A bar item that goes to Strategy Data was picked: noTextures is true for No Textures, false for Normal
+	void StrategyLook_EntryPicked(StrategyLook &look, bool noTextures);
 
 	// The screen changed, by whatever door: wasStrategy and nowStrategy say whether the screen before and the screen after are Strategy Data
 	void StrategyLook_ScreenChanged(StrategyLook &look, bool wasStrategy, bool nowStrategy);
