@@ -1,5 +1,6 @@
 # ACCEPTANCE (2026-12-26, OI, PICTURE 0; openinteng/engine/files/picture_zero_file.h): THE REPAIR MENDS A COPY, AND THE COPY IS THE LEVEL IT WAS. The editor's own start word
-# -repair-picture-zero <in> <out> reads a level that numbers a picture 0 and writes a mended copy: no window, no level opened, the file read untouched.
+# -repair-picture-zero <in> <out> reads a level that numbers a picture 0 and writes a mended copy: no window, no level opened. (That the file read is untouched, and that a file there is
+# never written over, are host_picture_zero_file_test's rows.)
 # The level is made fresh before every run by picture-zero/make-picture-zero-level.js (the stock Sulaco_a with picture 17 of its own list numbered 0 and the 619 polygons that named it), the
 # copy of the run before is taken away (the repair never writes over a file), the editor under test repairs it, and the maker's "same" compares the copy with the STOCK level by itself, with none
 # of the editor's code: the same size, the same picture NAME in every one of the places a polygon or an animation frame names a picture, no byte different outside picture numbers and list

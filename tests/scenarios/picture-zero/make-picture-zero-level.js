@@ -11,7 +11,8 @@
 // file numbers them. No size changes. It stops with exit 1, saying so, when the level is not one it can do this to: a scene can never run on a level that was not changed and call
 // that a pass.
 // "same" is the scenes' compare of a repaired level with the stock one: both unpacked; the same size; every textured polygon and every animation frame of the shapes that use the
-// level's own list names a picture of the same NAME in both; the two differ in no byte outside those picture numbers and the list's own index numbers; and the repaired level
+// level's own list names a picture of the same NAME in both; the two differ in no byte outside those picture numbers (a polygon's are the two low bytes of its colour word) and
+// the list's own index numbers; and the repaired level
 // numbers no picture 0 and names none (so the level as "make" made it, not repaired, does not pass). It reads the levels by itself (none of the editor's code), and stops with
 // exit 1, saying which, when one of these does not hold.
 'use strict';
@@ -291,7 +292,7 @@ if (process.argv[2] === 'same') {
 			for (const at of found.colours) {
 				out.push(space.nameOf.get(bytes.readInt32LE(at) & 0x7fff));
 
-				for (let k = 0; k < 4; k++) numberAt.add(at + k);
+				for (let k = 0; k < 2; k++) numberAt.add(at + k);   // the picture's number is the colour word's two low bytes: the two above stay
 			}
 
 			for (const at of found.frames) {
@@ -346,6 +347,11 @@ if (process.argv[2] === 'same') {
 }
 
 const [, , , sourcePath, outPath] = process.argv;
+
+if (require('path').resolve(sourcePath).toLowerCase() === require('path').resolve(outPath).toLowerCase()) {
+	fail('the output is the source level itself: it is never written over');
+}
+
 const bytes = levelBytes(sourcePath);
 const { indexAt, uses, most } = ownSpace(bytes, sourcePath);
 
@@ -355,6 +361,12 @@ if (indexAt.has(0)) {
 
 if (!most) {
 	fail('no shape of the source level names a picture by the level\'s own list');
+}
+
+for (const found of uses) {
+	if (found.colours.some((at) => (bytes.readInt32LE(at) & 0x7fff) === 0) || found.frames.some((at) => bytes.readInt32LE(at) === 0)) {
+		fail('a polygon or a frame of the source level already names picture 0: it is not the level this tool is for');
+	}
 }
 
 const number = bytes.readInt32LE(most.found.colours[0]) & 0x7fff;

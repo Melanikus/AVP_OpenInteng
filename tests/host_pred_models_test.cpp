@@ -372,7 +372,37 @@ int main(int argc, char **argv)
 		Check(made && host::PictureZero_SpaceOfShape(shape, 0, shape.size(), &space, &ownList, nullptr) && ownList &&
 			host::PictureZero_Renumber(&again, space, nullptr, nullptr) == host::PictureZeroResult::NothingToDo && again == shape,
 			"the shape's own list numbers no picture 0, and no polygon of it names one");
-		Check(Holds(cut.extfl, Text("NPCs\\Predator\\Wrists.RIM")), "the picture keeps its name");
+		// the number the root's polygons name is the entry that holds the picture's name (the list's entries: five numbers, the second the index, then the name)
+		std::string nameOfOne;
+
+		if (made && ownList)
+		{
+			int32_t const count = 0xffff & *(int32_t const *)(shape.data() + space.list.at);
+			size_t at = space.list.at + 4;
+
+			for (int32_t i = 0; i < count && at + 24 <= space.list.at + space.list.size; i++)
+			{
+				size_t length = 0;
+
+				while (at + 20 + length < space.list.at + space.list.size && shape[at + 20 + length] != 0)
+				{
+					length++;
+				}
+
+				int32_t index;
+
+				memcpy(&index, shape.data() + at + 4, 4);
+
+				if (index == 1)
+				{
+					nameOfOne.assign(shape.data() + at + 20, length);
+				}
+
+				at += 20 + length + (4 - length % 4);
+			}
+		}
+
+		Check(nameOfOne == "NPCs\\Predator\\Wrists.RIM", "the number 1 those polygons name is the entry of the picture's own name (" + nameOfOne + ")");
 	}
 
 	// 1. THE PISTOL, unturned: one shape of the five, re-centred on its middle

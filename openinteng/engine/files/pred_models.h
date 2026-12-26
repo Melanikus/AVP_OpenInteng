@@ -26,7 +26,8 @@
 // version; the file's name) and the file's own picture list (its BMPNAMES as BMPLSTST, its BMNAMEXT, BMNAMVER and RIFFNAME), so every polygon's
 // picture number still names the right picture; then SHPCENTR (the middle of the extents and the radius about it, as Merge Objects remakes it),
 // SHPRAWVT, SHPVNORM, SHPPNORM, SHPPOLYS and SHPUVCRD (the parts' UV lists in the parts' order, each part's polygons moved up by the lists before
-// them, as MergeShapes does).
+// them, as MergeShapes does). One change of numbers (picture_zero.h): a picture the model file numbers 0 has a free number of that list in the shape, with the
+// polygons that named it; `zero` (when asked for) tells what was moved and counted.
 //
 // THE FILE IS HOSTILE (Tao 3). It comes ALREADY UNPACKED by the caller (level_file.h LevelFile_Unpack, its size bounded first): this never
 // unpacks. Every chunk's size is checked as it is walked; a hierarchy is walked at most kPredModelMostDepth deep; an OBJHEAD1 must hold at least

@@ -273,8 +273,8 @@ int main()
 
 		ShapeExtractMap const scanBefore = ShapeExtract_ScanMap("Level.rif", level), scanAfter = ShapeExtract_ScanMap("Mended.rif", made);
 
-		Check(scanBefore.scanned == scanAfter.scanned && scanBefore.why == scanAfter.why && scanBefore.shapes.size() == scanAfter.shapes.size(),
-			"the shapes scan reads the copy as it reads the file (" + (scanAfter.scanned ? std::string("scanned") : scanAfter.why) + ")");
+		Check(scanBefore.scanned && scanAfter.scanned && scanBefore.shapes.size() == scanAfter.shapes.size(),
+			"the shapes scan takes the file and takes the copy, with as many shapes (" + (scanAfter.scanned ? std::string("scanned") : scanAfter.why) + ")");
 
 		plainMended = made;
 	}

@@ -206,6 +206,38 @@ int main()
 			Check(ShapeExtract_Placed(oldLevel, &oldPlaced) && oldPlaced.size() == 1 && ShapeExtract_File(oldLevel, oldPlaced[0], &oldFile, &oldName, &why) == ShapeExtractResult::Done,
 				"a level whose shape numbers that picture 0 gives its file too");
 			Check(oldFile == file, "and it is the same file, byte for byte: the picture is numbered 1 in it");
+
+			// and with a textured polygon that names it: in the file the polygon names the picture's new number, its other bits as they were
+			size_t const polygonsAt = FirstNamed(old, shapeParts, "SHPPOLYS");
+
+			if (polygonsAt != shapeParts.size())
+			{
+				PutIntAt(&old, shapeParts[polygonsAt].at + kHeadingBytes, 7);                 // the first polygon's type: a textured one
+				PutIntAt(&old, shapeParts[polygonsAt].at + kHeadingBytes + 12, 0x00050000);   // its colour: picture 0, and the number 5 in the bits above the picture's
+
+				Bytes const texturedLevel = LevelOf({ AsAStockLevelHoldsIt(old) });
+				std::vector<ShapeExtractPlaced> texturedPlaced;
+				Bytes texturedFile;
+				std::string texturedName;
+				std::vector<Span> fileTop, fileParts;
+				int32_t colour = -1;
+				bool const made = ShapeExtract_Placed(texturedLevel, &texturedPlaced) && texturedPlaced.size() == 1 &&
+					ShapeExtract_File(texturedLevel, texturedPlaced[0], &texturedFile, &texturedName, &why) == ShapeExtractResult::Done;
+
+				if (made && Children(texturedFile, kHeadingBytes, texturedFile.size(), &fileTop))
+				{
+					for (Span const &one : fileTop)
+					{
+						if (NameIs(texturedFile, one.at, "REBSHAPE") && Children(texturedFile, one.at + kHeadingBytes, one.at + one.size, &fileParts) &&
+							FirstNamed(texturedFile, fileParts, "SHPPOLYS") != fileParts.size())
+						{
+							colour = IntAt(texturedFile, fileParts[FirstNamed(texturedFile, fileParts, "SHPPOLYS")].at + kHeadingBytes + 12);
+						}
+					}
+				}
+
+				Check(made && colour == 0x00050001, "a textured polygon of that shape that named picture 0 names 1 in its file, its other bits kept (colour " + std::to_string(colour) + ")");
+			}
 		}
 	}
 

@@ -296,6 +296,140 @@ static void TestNoEntryAndPastTwelveBits()
 	}
 }
 
+// A TEXTANIM payload of several polygons, each with several sequences, each a row of picture numbers (the game's layout, as AnimPayload's: the count; six numbers a
+// polygon; five a sequence; then one picture number a frame and six more numbers a frame). zeroAt: where each frame's number that is 0 lies
+static Bytes AnimPayloadMany(std::vector<std::vector<std::vector<int32_t> > > const &polygons, std::vector<size_t> *zeroAt)
+{
+	Bytes out;
+
+	Put(&out, (int32_t)polygons.size());
+
+	for (size_t p = 0; p < polygons.size(); p++)
+	{
+		Put(&out, (int32_t)p);                       // its number in SHPPOLYS
+		Put(&out, 7);                                // its group
+		Put(&out, (int32_t)polygons[p].size());      // its sequences
+		Put(&out, 3);                                // three corners
+		Put(&out, 0);
+		Put(&out, 0);
+
+		for (std::vector<int32_t> const &pictures : polygons[p])
+		{
+			Put(&out, 65536);
+			Put(&out, 0);
+			Put(&out, (int32_t)pictures.size());
+			Put(&out, 0);
+			Put(&out, 0);
+
+			for (int32_t const picture : pictures)
+			{
+				if (picture == 0 && zeroAt)
+				{
+					zeroAt->push_back(out.size());
+				}
+
+				Put(&out, picture);
+			}
+
+			for (size_t i = 0; i < pictures.size() * 6; i++)
+			{
+				Put(&out, (int32_t)(i * 5));
+			}
+		}
+	}
+
+	return out;
+}
+
+// 3b: the edges the rows above leave: a count one over, spans that share only a part, the last free number, the highest index, an animation of several polygons and sequences,
+// and the shapes and files that hold two of a thing of which the game takes the first
+static void TestTheEdges()
+{
+	puts("3b. the edges: one over, the last number, the second sequence, two of a kind");
+
+	Bytes const polygons = PolygonsPayload({ { kTextured, 0 }, { kTextured, 1 } });
+	std::string why;
+
+	{
+		Bytes oneOver = ListPayload({ { 0, "zero.bmp" }, { 1, "one" } }, nullptr);
+
+		Set(&oneOver, 0, 3);   // three pictures in bytes that hold two
+		Refused(Make(oneOver, { polygons }, {}), "a list whose count is one more than it holds");
+	}
+
+	{
+		Made made = Make(ListPayload({ { 0, "zero.bmp" } }, nullptr), { polygons }, {});
+
+		made.space.polygons.push_back({ made.polygonsAt[0] + 36, 36 });   // the second polygon again: the two spans share half of the first
+		Refused(made, "two spans that share only a part");
+	}
+
+	{
+		std::vector<ListEntry> every;
+
+		every.push_back({ 0, "zero.bmp" });
+
+		for (int32_t i = 1; i <= 4094; i++)
+		{
+			every.push_back({ i, "a" });
+		}
+
+		Made made = Make(ListPayload(every, nullptr), { polygons }, {});
+		PictureZeroDone done;
+		PictureZeroResult const result = PictureZero_Renumber(&made.bytes, made.space, &done, &why);
+
+		Check(result == PictureZeroResult::Done && done.movedTo == 4095, "every number from 1 to 4094 taken: picture 0 is numbered 4095, the last one (" + std::to_string(done.movedTo) + ")");
+	}
+
+	{
+		Made made = Make(ListPayload({ { 0, "zero.bmp" }, { 32767, "last.bmp" } }, nullptr), { polygons }, {});
+		PictureZeroDone done;
+		PictureZeroResult const result = PictureZero_Renumber(&made.bytes, made.space, &done, &why);
+
+		Check(result == PictureZeroResult::Done && done.movedTo == 2,
+			"a list that holds the highest index the game takes, 32767, is walked and mended (picture 0 is numbered 2: the second polygon names 1)");
+	}
+
+	{
+		// two polygons: the first has two sequences (1 2 | 2 0), the second one (0 3): a 0 in a second sequence and in a second polygon
+		std::vector<size_t> zeroAt;
+		Bytes const anim = AnimPayloadMany({ { { 1, 2 }, { 2, 0 } }, { { 0, 3 } } }, &zeroAt);
+		Made made = Make(ListPayload({ { 0, "zero.bmp" }, { 1, "one" }, { 2, "two" }, { 3, "three" } }, nullptr), {}, { anim });
+		Bytes expected = made.bytes;
+		PictureZeroDone done;
+		PictureZeroResult const result = PictureZero_Renumber(&made.bytes, made.space, &done, &why);
+
+		for (size_t const at : zeroAt)
+		{
+			Set(&expected, made.animsAt[0] + at, 4);
+		}
+
+		Set(&expected, made.listAt + 4 + 4, 4);   // the first entry's index
+
+		Check(zeroAt.size() == 2 && result == PictureZeroResult::Done && done.movedTo == 4 && done.frames == 2,
+			"an animation of two polygons, one with two sequences: the two frames naming 0 (one in a second sequence, one in a second polygon) are counted (" + why + ")");
+		Check(made.bytes == expected, "and the bytes differ from before only in those two frames and the list's entry");
+	}
+
+	{
+		Bytes const list = ListPayload({ { 0, "zero.bmp" } }, nullptr);
+		Bytes const twoOutside = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(68, 0)), Chunk("SHPEXTFL", Chunk("BMPLSTST", list)), Chunk("SHPEXTFL", Chunk("SHPEXTFN", Bytes(16, 0))),
+			Chunk("SHPPOLYS", polygons) }));
+		PictureZeroSpace space;
+		bool own = false;
+
+		Check(!PictureZero_SpaceOfShape(twoOutside, 0, twoOutside.size(), &space, &own, &why) && !why.empty(), "a shape with two SHPEXTFL: refused (" + why + ")");
+
+		Bytes const shape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(68, 0)), Chunk("SHPPOLYS", polygons) }));
+		Bytes const twoEnvironments = Chunk("REBINFF2", Joined({ shape, Chunk("REBENVDT", Chunk("BMPNAMES", list)), Chunk("REBENVDT", Chunk("RIFFNAME", Bytes(8, 'n'))) }));
+		Bytes const twoLists = Chunk("REBINFF2", Joined({ shape, Chunk("REBENVDT", Joined({ Chunk("BMPNAMES", list), Chunk("BMPNAMES", list) })) }));
+		bool hasList = false;
+
+		Check(!PictureZero_SpaceOfFile(twoEnvironments, &space, &hasList, &why) && !why.empty(), "a file with two environments: refused (" + why + ")");
+		Check(!PictureZero_SpaceOfFile(twoLists, &space, &hasList, &why) && !why.empty(), "a file whose environment holds two picture lists: refused (" + why + ")");
+	}
+}
+
 // U5: each of the game's eight textured types counts; a type that is not textured does not
 static void TestTheEightTypes()
 {
@@ -737,6 +871,7 @@ int main()
 	TestTheFreeNumberNothingNames();
 	TestTheWords();
 	TestHostileBytes();
+	TestTheEdges();
 	TestNoEntryAndPastTwelveBits();
 	TestTheEightTypes();
 	TestOwnNames();

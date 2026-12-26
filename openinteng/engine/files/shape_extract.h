@@ -20,6 +20,8 @@
 //     BYTES (after its end 0, up to a whole 4) set to 0, as the package's files have them: a level's copy holds whatever was in the old editor's memory there
 //     ("Pack\0frg" for "Pack"). Not kept by a level, so not written: ENDTHEAD, LIGHTSET, SOUNDDIR, MATCHIMG, FRAGTYPE;
 //   - RIFVERIN 0 (207 of the 211).
+//   - ONE CHANGE OF NUMBERS (picture_zero.h): a picture the level's shape numbers 0 has a free number of the list in the file, with every polygon and frame that
+//     named it: no shape file this writes numbers a picture 0. A shape whose pictures cannot be made so gives no file (BadShape, with the words).
 // So the file is not the package's byte for byte; what it must be is IMPORT-EQUAL: ShapeImport_Build of it makes the same level shape as of the package's
 // file (tests/host_shape_extract_test.cpp checks the round trip; the stock comparison is AvP-docs review/placed-shapes-vs-shape_rifs.md).
 //
