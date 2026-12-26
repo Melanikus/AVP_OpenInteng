@@ -23,13 +23,27 @@
 
 namespace host
 {
-	void Dialogs_Message(std::string const &text, std::function<void()> const &then = nullptr);
-	void Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords = "No");   // noWords: the second button's (InDialog::OpenConfirm)
-	void Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
+	// EVERY WINDOW'S ANSWER IS GIVEN EXACTLY ONCE, BY THE PERSON (dialog_turns.h; 2026-12-26). A window asked for while one of its kind is open WAITS and is put up
+	// when the open one has been answered: nothing is put up over an open window, no answer is dropped and none is made up. So after an opener returns, its
+	// window is up OR waiting: each opener gives the window's number (never 0 for a window taken; 0: refused, sixteen wait already), and Dialogs_IsMine says
+	// whether that window is still open or waiting. Whoever keeps a mark that says "my question is up" sets it only for a number that is not 0.
+	uint32_t Dialogs_Message(std::string const &text, std::function<void()> const &then = nullptr);
+	uint32_t Dialogs_Confirm(std::string const &text, std::function<void(bool)> const &then, std::string const &noWords = "No");   // noWords: the second button's (InDialog::OpenConfirm)
+	uint32_t Dialogs_Text(std::string const &text, std::vector<DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
 	// onRight (none by default): a RIGHT press on a row calls it with the row's place in the rows given, and the list stays open (inteng's list +0x6c, set by FUN_00476f70: the sound chooser's
 	// "Right click to listen to sound")
-	void Dialogs_List(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
-	void Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then);
+	uint32_t Dialogs_List(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
+	uint32_t Dialogs_Form(DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then);
+
+	// A FORM DRAWN AGAIN BY ITS OWN ASKER (new values in the same window): the one way to replace an open window. It replaces the open form only when number is
+	// that form's own; the old answer is then not run (its asker replaced it) and the number stays its. With any other number it asks for a form like any other
+	uint32_t Dialogs_ReplaceMine(uint32_t number, DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then);
+
+	// Whether this window is open or waiting (asked and not yet answered); whether any window is open or waits (a level must not go then: a waiting window was
+	// asked for on the level open at the time); and the words of a window refused since this was last asked, once
+	bool Dialogs_IsMine(uint32_t number);
+	bool Dialogs_Busy();
+	bool Dialogs_TakeRefused(std::string *words);
 
 	bool Dialogs_IsOpen();
 

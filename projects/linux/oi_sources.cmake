@@ -290,6 +290,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/shape-mode/shape_update.cpp
 	openinteng/modes/shared/colour_picker.cpp
 	openinteng/modes/shared/dialog_box.cpp
+	openinteng/modes/shared/dialog_turns.cpp
 	openinteng/modes/shared/dialogs.cpp
 	openinteng/modes/shared/fields/chunk_record.cpp
 	openinteng/modes/shared/fields/field_adapters.cpp
