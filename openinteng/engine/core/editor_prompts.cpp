@@ -1427,6 +1427,10 @@ static std::string rescaleWords;
 // Gives how many shapes changed; *before / *after get the last changed shape's rescale.
 static size_t const kOutsideMostLevelBytes = 32u << 20;   // what the game's loader takes, unpacked (OpenLevelFile's MostUnpackedBytes, level_file.cpp)
 
+// NO PICTURE NUMBERED 0 (picture_zero.h): what the last update moved, one line a shape ("picture 0 of <file>.rif is numbered <n> here"), for the words of whoever asked for the update.
+// Each line is in the log too. Emptied when an update begins.
+static std::vector<std::string> outsidePictureNotes;
+
 static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::string const &onlyObject, double *before, double *after, std::vector<std::string> *names)
 {
 	using namespace host::shape_chunks;
@@ -1435,6 +1439,8 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 	std::vector<Span> top;
 	size_t total = 0;
 	std::vector<host::ShapeSearchFolder> const order = host::ShapeSearch_RefreshOrder(shapeFolderSetting, theGameFolder);
+
+	outsidePictureNotes.clear();
 
 	if (!open || order.empty() || !open->BuildLevel(image) || image.size() < kHeadingBytes || !NameIs(image, 0, "REBINFF2") || !ChunkSizeAt(image, 0, image.size(), &total) ||
 		!Children(image, kHeadingBytes, total, &top))
@@ -1514,7 +1520,17 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		}
 
 		std::string why;
-		host::ShapeUpdateResult const result = host::ShapeUpdate_Build(chunk, bytes, forced, i < users.size() ? users[i] : 0, &made[i], &why, before, after, keepPieces);
+		host::PictureZeroDone zero;
+		host::ShapeUpdateResult const result = host::ShapeUpdate_Build(chunk, bytes, forced, i < users.size() ? users[i] : 0, &made[i], &why, before, after, keepPieces, &zero);
+
+		if (result == host::ShapeUpdateResult::Done && zero.movedTo != 0)
+		{
+			std::string const note = "picture 0 of " + name + ".rif is numbered " + std::to_string(zero.movedTo) + " here";
+
+			outsidePictureNotes.push_back(note);
+			LogString("outside shape " + name + ": " + note + " (" + std::to_string((unsigned long long)zero.polygons) + " polygons, " +
+				std::to_string((unsigned long long)zero.frames) + " animation frames named it)");
+		}
 
 		if (result == host::ShapeUpdateResult::Done || result == host::ShapeUpdateResult::NameOnly)
 		{
@@ -1701,6 +1717,12 @@ OutsideRefresh OutsideShapes_RefreshFile(const char *rifPath, std::string *why)
 	{
 		result = OutsideRefresh::Changed;
 		words = OutsideShapesWordsOf(refreshed);   // OP-140 (Bishop's ruling 11-17): inteng's refresh is silent; ours says which shapes it brought up to date
+
+		// ... and which of them had a picture numbered 0 moved (picture_zero.h), so a save that writes the shape is never a silent change
+		for (std::string const &note : outsidePictureNotes)
+		{
+			words += "; " + note;
+		}
 	}
 
 	if (result != OutsideRefresh::Unchanged)

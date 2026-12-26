@@ -654,6 +654,29 @@ static void TestTheImport()
 	PictureZeroDone done;
 
 	Check(PictureZero_Renumber(&again, space, &done, &why) == PictureZeroResult::NothingToDo && again == built, "the built shape holds no picture 0 anywhere: mending it has nothing to do");
+
+	// a file whose pictures cannot be walked is refused by the import itself, with words, and nothing comes out
+	{
+		Bytes const badList = Chunk("REBINFF2", Joined({ Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })) })),
+			Chunk("REBENVDT", Joined({ Chunk("RIFFNAME", Bytes(8, 'n')), Chunk("BMPNAMES", Bytes(4, 0x7f)) })) }));   // a list that says it holds 32,639 pictures in four bytes
+		Bytes out;
+
+		why.clear();
+		Check(ShapeImport_Build(badList, "made.rif", 12, &out, &why) == ShapeImportResult::BadFile && out.empty() && !why.empty(), "a file whose picture list does not fit its bytes is refused, with words");
+	}
+
+	{
+		Bytes polygons = PolygonsPayload({ { kTextured, 0 } });
+
+		polygons.push_back(0);   // not whole 36-byte records
+
+		Bytes const badPolygons = Chunk("REBINFF2", Joined({ Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPPOLYS", polygons) })),
+			Chunk("REBENVDT", Joined({ Chunk("RIFFNAME", Bytes(8, 'n')), Chunk("BMPNAMES", ListPayload({ { 0, "zero.bmp" } }, nullptr)) })) }));
+		Bytes out;
+
+		why.clear();
+		Check(ShapeImport_Build(badPolygons, "made.rif", 12, &out, &why) == ShapeImportResult::BadFile && out.empty() && !why.empty(), "a file whose polygons are not whole records is refused, with words");
+	}
 }
 
 int main()

@@ -400,6 +400,86 @@ namespace host
 		return true;
 	}
 
+	bool PictureZero_SpaceOfFile(std::vector<char> const &bytes, PictureZeroSpace *space, bool *hasList, std::string *why)
+	{
+		using namespace shape_chunks;
+
+		if (!space || !hasList)
+		{
+			return Refuse(why, "there is nowhere to put the picture space");
+		}
+
+		*space = PictureZeroSpace();
+		*hasList = false;
+
+		std::vector<Span> top;
+		size_t total = 0;
+
+		if (bytes.size() < kHeadingBytes || !NameIs(bytes, 0, "REBINFF2") || !ChunkSizeAt(bytes, 0, bytes.size(), &total) || !Children(bytes, kHeadingBytes, total, &top))
+		{
+			return Refuse(why, "the file is not a rif file whose chunks can be walked");
+		}
+
+		bool environment = false;
+
+		for (Span const &part : top)
+		{
+			if (NameIs(bytes, part.at, "REBSHAPE"))
+			{
+				// a shape with a list of its own names its pictures by that list, not by the file's: it is no user of this space
+				PictureZeroSpace one;
+				bool own = false;
+
+				if (!PictureZero_SpaceOfShape(bytes, part.at, part.size, &one, &own, why))
+				{
+					return false;
+				}
+
+				if (!own)
+				{
+					space->polygons.insert(space->polygons.end(), one.polygons.begin(), one.polygons.end());
+					space->anims.insert(space->anims.end(), one.anims.begin(), one.anims.end());
+					space->ownNames = space->ownNames || one.ownNames;
+				}
+			}
+			else if (NameIs(bytes, part.at, "REBENVDT"))
+			{
+				if (environment)
+				{
+					return Refuse(why, "the file holds two environments (REBENVDT): which picture list it uses is not sure");
+				}
+
+				environment = true;
+
+				std::vector<Span> inside;
+
+				if (!Children(bytes, part.at + kHeadingBytes, part.at + part.size, &inside))
+				{
+					return Refuse(why, "the file's environment data (REBENVDT) can't be walked");
+				}
+
+				for (Span const &one : inside)
+				{
+					if (!NameIs(bytes, one.at, "BMPNAMES"))
+					{
+						continue;
+					}
+
+					if (*hasList)
+					{
+						return Refuse(why, "the file holds two picture lists (BMPNAMES): which one it uses is not sure");
+					}
+
+					*hasList = true;
+					space->list.at = one.at + kHeadingBytes;
+					space->list.size = one.size - kHeadingBytes;
+				}
+			}
+		}
+
+		return true;
+	}
+
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why)
 	{
 		PictureZeroDone counted;

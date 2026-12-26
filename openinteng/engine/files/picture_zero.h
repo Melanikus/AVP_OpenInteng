@@ -88,4 +88,10 @@ namespace host
 	// shape with no list of its own (it uses the level's): such a space is not one PictureZero_Renumber can take. False, with words, when the
 	// chunks cannot be walked, or when the shape holds two SHPEXTFL or two lists (which one its polygons use would be a guess).
 	bool PictureZero_SpaceOfShape(std::vector<char> const &bytes, size_t shapeAt, size_t shapeSize, PictureZeroSpace *space, bool *ownList, std::string *why);
+
+	// THE PICTURE SPACE OF A SHAPE FILE: a whole REBINFF2. Its list is the BMPNAMES of its environment data (REBENVDT); its users are every shape of
+	// the file that has no list of its own, each with its pieces and animations (a file may hold several shapes: they share the file's list).
+	// *hasList is false, and the list left empty, for a file with no BMPNAMES. False, with words, when the chunks cannot be walked, or when the
+	// file holds two environments or two lists.
+	bool PictureZero_SpaceOfFile(std::vector<char> const &bytes, PictureZeroSpace *space, bool *hasList, std::string *why);
 }

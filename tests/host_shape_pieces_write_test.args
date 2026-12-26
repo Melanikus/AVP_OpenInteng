@@ -4,6 +4,7 @@
 tests/host_shape_pieces_write_test.cpp
 openinteng/modes/shape-mode/shape_pieces_write.cpp
 openinteng/modes/shape-mode/shape_update.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/engine/level/avpx_data.cpp
 openinteng/engine/level/avpx_pieces_mark.cpp
 avpx/avpx/game/levels/avpx_data_rules.cpp

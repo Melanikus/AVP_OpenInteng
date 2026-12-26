@@ -142,6 +142,21 @@ static Bytes Object(std::string const &name, int32_t shapeNumber)
 	return Chunk("RBOBJECT", Chunk("OBJHEAD1", p));
 }
 
+// The level shape's own picture list: one picture, "old.bmp", with the index 1 (five numbers, then the name ended by a 0 and padded to a whole 4)
+static Bytes OldPictureList()
+{
+	Bytes p;
+
+	AddInt(&p, 1);
+	AddInt(&p, 0x2);
+	AddInt(&p, 1);
+	AddInt(&p, 0);
+	AddInt(&p, 0);
+	AddInt(&p, 0);
+	p.insert(p.end(), { 'o', 'l', 'd', '.', 'b', 'm', 'p', 0 });
+	return Chunk("BMPLSTST", p);
+}
+
 // The level's shape: header (objectCount objects), SHPEXTFL { SHPEXTFN (rescale, version 3, fileName), [EXTOBJNM], BMPLSTST, RIFFNAME }, old data, an old SHPPRPRO, a chunk of its own
 static Bytes LevelShape(double rescale, std::vector<std::string> const &objects, std::string const &fileName = "C:\\shapes\\Pulse.RIF", std::string const &objectName = "", bool terminated = true)
 {
@@ -171,7 +186,7 @@ static Bytes LevelShape(double rescale, std::vector<std::string> const &objects,
 		ext.push_back(Chunk("EXTOBJNM", on));
 	}
 
-	ext.push_back(Blob("BMPLSTST", 11));
+	ext.push_back(OldPictureList());
 	ext.push_back(Blob("RIFFNAME", 12));
 
 	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Blob("SHPMORPH", 14), Blob("MYCHUNK1", 15) });

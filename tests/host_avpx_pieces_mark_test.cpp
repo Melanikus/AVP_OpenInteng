@@ -14,6 +14,7 @@
 #include "avpx_pieces_mark.h"
 #include "avpx_data.h"
 #include "shape_update.h"
+#include "picture_zero.h"   // the rows on a picture numbered 0 read the shape that comes out with it
 
 #include <math.h>
 #include <stdio.h>
@@ -23,6 +24,7 @@
 #include <limits>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 using namespace host;
@@ -152,6 +154,25 @@ static Bytes Object(std::string const &name, int32_t shapeNumber)
 	return Chunk("RBOBJECT", Chunk("OBJHEAD1", p));
 }
 
+// For the rows on a picture numbered 0: the level shape is made with this list, and with these pieces, in place of its usual ones
+static Bytes const *levelListForTest = nullptr;
+static Bytes const *levelPiecesForTest = nullptr;
+
+// The level shape's own picture list: one picture, "old.bmp", with the index 1 (five numbers, then the name ended by a 0 and padded to a whole 4)
+static Bytes OldPictureList()
+{
+	Bytes p;
+
+	AddInt(&p, 1);
+	AddInt(&p, 0x2);
+	AddInt(&p, 1);
+	AddInt(&p, 0);
+	AddInt(&p, 0);
+	AddInt(&p, 0);
+	p.insert(p.end(), { 'o', 'l', 'd', '.', 'b', 'm', 'p', 0 });
+	return Chunk("BMPLSTST", p);
+}
+
 // The level's shape: header (objectCount objects), SHPEXTFL { SHPEXTFN (rescale, version 3, fileName), [EXTOBJNM], BMPLSTST, RIFFNAME }, old data, an old SHPPRPRO, a chunk of its own
 static Bytes LevelShape(double rescale, std::vector<std::string> const &objects, std::string const &fileName = "C:\\shapes\\Pulse.RIF", std::string const &objectName = "", bool terminated = true)
 {
@@ -181,7 +202,7 @@ static Bytes LevelShape(double rescale, std::vector<std::string> const &objects,
 		ext.push_back(Chunk("EXTOBJNM", on));
 	}
 
-	ext.push_back(Blob("BMPLSTST", 11));
+	ext.push_back(levelListForTest ? *levelListForTest : OldPictureList());
 	ext.push_back(Blob("RIFFNAME", 12));
 
 	Bytes const body = Join({ Header(1, 1, 17.0f, box, 5, objects), Chunk("SHPEXTFL", Join(ext)), Points({ 1, 1, 1 }), Blob("SHPCENTR", 0), Blob("SHPPRPRO", 13), Blob("SHPMORPH", 14), Blob("MYCHUNK1", 15) });
@@ -305,7 +326,7 @@ static int Count(std::vector<Part> const &parts, char const *name)
 	return n;
 }
 
-// A level shape that also holds pieces of its own (a SHPFRAGS with two SUBSHAPEs marked 77 and 78), after its SHPMORPH: the update keeps or drops them, never reads them
+// A level shape that also holds pieces of its own (a SHPFRAGS with two SUBSHAPEs whose one chunk is marked 77 and 78), after its SHPMORPH: the update keeps or drops them, never reads them
 static Bytes LevelShapeWithPieces(double rescale, std::vector<std::string> const &objects, std::string const &fileName = "C:\\shapes\\Pulse.RIF", std::string const &objectName = "")
 {
 	Bytes const plain = LevelShape(rescale, objects, fileName, objectName);
@@ -317,7 +338,7 @@ static Bytes LevelShapeWithPieces(double rescale, std::vector<std::string> const
 		kids.push_back(Bytes(plain.begin() + (std::ptrdiff_t)part.at, plain.begin() + (std::ptrdiff_t)(part.at + part.size)));
 	}
 
-	kids.push_back(Chunk("SHPFRAGS", Join({ Blob("SUBSHAPE", 77), Blob("SUBSHAPE", 78) })));
+	kids.push_back(levelPiecesForTest ? *levelPiecesForTest : Chunk("SHPFRAGS", Join({ Chunk("SUBSHAPE", Blob("SUBSHPHD", 77)), Chunk("SUBSHAPE", Blob("SUBSHPHD", 78)) })));   // each piece holds one chunk, so its chunks can be walked
 	return Chunk("REBSHAPE", Join(kids));
 }
 
@@ -648,6 +669,127 @@ static void TestRecord()
 	Check(PiecesMark_Add(level, "ab", &three, &why) == AvpxDataResult::BadRecord && PiecesMark_Add(level, std::string(600, 'x'), &three, &why) == AvpxDataResult::BadRecord, "a key too short or too long is refused");
 }
 
+// ---- NO PICTURE NUMBERED 0 in the update (picture_zero.h): what comes out of ShapeUpdate_Build numbers no picture 0, in what came from the file and in what the level kept
+
+// A picture list (BMPNAMES or BMPLSTST): each picture's index and name
+static Bytes PictureList(char const *chunkName, std::vector<std::pair<int32_t, std::string> > const &pictures)
+{
+	Bytes p;
+
+	AddInt(&p, (int32_t)pictures.size());
+
+	for (std::pair<int32_t, std::string> const &one : pictures)
+	{
+		AddInt(&p, 0x2);
+		AddInt(&p, one.first);
+		AddInt(&p, 0);
+		AddInt(&p, 0);
+		AddInt(&p, 0);
+		AddText(&p, one.second);
+	}
+
+	return Chunk(chunkName, p);
+}
+
+// A shape file whose list numbers from 0: "zero.bmp" is 0, "one.bmp" is 1. Its one polygon is a textured one (type 21) and names picture 0
+static Bytes FileNumberingFromZero()
+{
+	int32_t const box[6] = { 100, -3, 3, -50, 1001, 1 };
+	Bytes const env = Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 0, "zero.bmp" }, { 1, "one.bmp" } }) }));
+	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), Polygons(21), Blob("SHPMORPH", 22), Blob("SHPPRPRO", 23) }));
+
+	return Chunk("REBINFF2", Join({ env, shape }));
+}
+
+// The name the picture `number` has in the shape's own list, "" when no entry has it; and the picture number its first polygon names (-1: none found)
+static std::string PictureNameIn(Bytes const &shape, host::PictureZeroSpace const &space, int32_t number)
+{
+	int32_t const count = IntAt(shape, space.list.at) & 0xffff;
+	size_t at = space.list.at + 4;
+
+	for (int32_t i = 0; i < count && at + 24 <= space.list.at + space.list.size; i++)
+	{
+		std::string const name(shape.data() + at + 20);
+
+		if (IntAt(shape, at + 4) == number)
+		{
+			return name;
+		}
+
+		at += 20 + name.size() + (4 - name.size() % 4);
+	}
+
+	return std::string();
+}
+
+static void CheckNoPictureZero(Bytes const &made, size_t polygonChunks, char const *what)
+{
+	host::PictureZeroSpace space;
+	bool ownList = false;
+	std::string why;
+	bool const walked = host::PictureZero_SpaceOfShape(made, 0, made.size(), &space, &ownList, &why) && ownList && space.polygons.size() == polygonChunks;
+
+	Check(walked, std::string(what) + ": the shape that comes out has its own list and its polygons");
+
+	if (!walked)
+	{
+		return;
+	}
+
+	bool everyOne = true;
+
+	for (host::PictureZeroSpan const &polygons : space.polygons)
+	{
+		int32_t const number = IntAt(made, polygons.at + 12) & 0x7fff;
+
+		everyOne = everyOne && number != 0 && PictureNameIn(made, space, number) == "zero.bmp";
+	}
+
+	Check(everyOne, std::string(what) + ": every polygon that named picture 0 names another number, and that number is still \"zero.bmp\"");
+	Check(PictureNameIn(made, space, 0).empty(), std::string(what) + ": no entry of its list has the number 0");
+}
+
+static void TestNoPictureZero()
+{
+	printf("the update and a picture numbered 0\n");
+
+	Bytes const file = FileNumberingFromZero();
+	std::string why;
+
+	{
+		// the level's list holds other names ("old.bmp"): the update takes the file's list
+		Bytes out;
+
+		Check(ShapeUpdate_Build(LevelShape(1.0, { "obj" }), file, false, 1, &out, &why) == ShapeUpdateResult::Done, "a level shape with another list is brought up to date from the file");
+		CheckNoPictureZero(out, 1, "the file's list taken");
+	}
+
+	{
+		// the level's list holds the same names, with "zero.bmp" still numbered 0 (a level made before this rule): the update keeps the level's list
+		Bytes const same = PictureList("BMPLSTST", { { 0, "zero.bmp" }, { 1, "one.bmp" } });
+		Bytes out;
+
+		levelListForTest = &same;
+		Check(ShapeUpdate_Build(LevelShape(1.0, { "obj" }), file, false, 1, &out, &why) == ShapeUpdateResult::Done, "a level shape whose own list numbers the same picture 0 is brought up to date");
+		levelListForTest = nullptr;
+		CheckNoPictureZero(out, 1, "the level's list kept");
+	}
+
+	{
+		// the same level shape with a piece of its own whose polygon names 0, and its pieces kept
+		Bytes const same = PictureList("BMPLSTST", { { 0, "zero.bmp" }, { 1, "one.bmp" } });
+		Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), Polygons(21) })));
+		Bytes out;
+
+		levelListForTest = &same;
+		levelPiecesForTest = &pieces;
+		Check(ShapeUpdate_Build(LevelShapeWithPieces(1.0, { "obj" }), file, false, 1, &out, &why, nullptr, nullptr, true) == ShapeUpdateResult::Done, "the same with the level's own pieces kept");
+		levelListForTest = nullptr;
+		levelPiecesForTest = nullptr;
+		CheckNoPictureZero(out, 2, "the level's pieces kept");
+	}
+}
+
 int main(int argc, char **argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -667,6 +809,7 @@ int main(int argc, char **argv)
 	TestBody();
 	TestEveryCut();
 	TestRecord();
+	TestNoPictureZero();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	printf("%s\n", checksFailed == 0 ? "All checks passed" : "SOME CHECKS FAILED");
 	return checksFailed == 0 ? 0 : 1;
