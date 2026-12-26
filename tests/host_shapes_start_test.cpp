@@ -344,6 +344,36 @@ int main()
 		std::string unread;
 		std::string const missing = hooks.read(data + "\\avp_rifs\\Gone.rif", &unread);
 		Check(!missing.empty() && unread.empty() && hooks.search(data + "\\avp_rifs\\Gone.rif").failed, "a map that can't be read: why given, no SHA-256, and no search");
+
+		// THE LINES FOR THE LOG (picture_zero.h): none from the searches above
+		size_t const before = search.TakeNotes().size();
+		Check(before == 0, "a map whose shape's pictures needed nothing, and searches that were refused: no line for the log (" + std::to_string(before) + ")");
+	}
+
+	// THE LINES FOR THE LOG (picture_zero.h): a map whose shape numbers its picture 0, searched into a folder without the file: the file is written with the picture
+	// numbered 1, and the search keeps one line saying so until it is taken, once
+	{
+		Bytes old = placed;
+		size_t const indexAt = FirstPictureIndexAt(old);   // (shape_extract_fixtures.h)
+
+		if (indexAt != 0)
+		{
+			PutIntAt(&old, indexAt, 0);
+		}
+
+		std::string const oldMap = root + "\\Old.rif";
+		std::string oldSum;
+		ShapesStartSearch search(root + "\\shapes-old");
+		ShapesTriggerHooks const hooks = search.Hooks();
+		bool const oldRead = indexAt != 0 && Write(oldMap, LevelOf({ old })) && hooks.read(oldMap, &oldSum).empty();
+		ShapesMapSearch const oldFound = oldRead ? hooks.search(oldMap) : ShapesMapSearch();
+		std::vector<std::string> const lines = search.TakeNotes();
+		size_t const again = search.TakeNotes().size();
+		std::string const said = lines.empty() ? std::string("none") : lines[0];
+		Check(oldRead && !oldFound.failed && oldFound.written == 1 && lines.size() == 1 && said == "picture 0 of medbox01.rif is numbered 1 here",
+			"a map whose shape numbers its picture 0: its file written, and one line for the log (" + said + "; " + std::to_string(lines.size()) + ") " + oldFound.why);
+		Check(again == 0, "taken once: the next call has no line (" + std::to_string(again) + ")");
+		DeleteFileA(oldMap.c_str());
 	}
 
 	// THE WHOLE OF IT with Drake's trigger, by the owner's disclaimer (2026-11-28, director/spec-shapes-disclaimer.md): none of these maps is Rebellion's, so the

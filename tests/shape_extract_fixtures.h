@@ -174,3 +174,24 @@ static Bytes AsAPart(Bytes const &shape, char const *objectName)
 	PutIntAt(&out, 8, (int32_t)out.size());
 	return out;
 }
+
+// Where a level shape made by the import keeps its first picture's index: in the BMPLSTST of its SHPEXTFL (a count, then the entry's flags, then its index).
+// 0 when the shape holds no such list. The tests write a 0 there to make the shape a level made before the rule of picture_zero.h holds.
+static size_t FirstPictureIndexAt(Bytes const &shape)
+{
+	std::vector<Span> parts, inside;
+
+	if (!Children(shape, kHeadingBytes, shape.size(), &parts) || FirstNamed(shape, parts, "SHPEXTFL") == parts.size())
+	{
+		return 0;
+	}
+
+	Span const outside = parts[FirstNamed(shape, parts, "SHPEXTFL")];
+
+	if (!Children(shape, outside.at + kHeadingBytes, outside.at + outside.size, &inside) || FirstNamed(shape, inside, "BMPLSTST") == inside.size())
+	{
+		return 0;
+	}
+
+	return inside[FirstNamed(shape, inside, "BMPLSTST")].at + kHeadingBytes + 8;
+}

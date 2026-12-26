@@ -179,18 +179,10 @@ int main()
 	// the very file above: the picture has the number 1 in it, so no shape file this writes numbers a picture 0
 	{
 		Bytes old = placedShape;
-		std::vector<Span> shapeParts, outsideParts;
-		size_t indexAt = 0;
+		std::vector<Span> shapeParts;
+		size_t const indexAt = FirstPictureIndexAt(old);   // (shape_extract_fixtures.h)
 
-		if (Children(old, kHeadingBytes, old.size(), &shapeParts) && FirstNamed(old, shapeParts, "SHPEXTFL") != shapeParts.size())
-		{
-			Span const outside = shapeParts[FirstNamed(old, shapeParts, "SHPEXTFL")];
-
-			if (Children(old, outside.at + kHeadingBytes, outside.at + outside.size, &outsideParts) && FirstNamed(old, outsideParts, "BMPLSTST") != outsideParts.size())
-			{
-				indexAt = outsideParts[FirstNamed(old, outsideParts, "BMPLSTST")].at + kHeadingBytes + 8;   // the count, the entry's flags, then its index
-			}
-		}
+		Children(old, kHeadingBytes, old.size(), &shapeParts);
 
 		Check(indexAt != 0 && IntAt(old, indexAt) == 1, "the imported shape's one picture has the index 1");
 
