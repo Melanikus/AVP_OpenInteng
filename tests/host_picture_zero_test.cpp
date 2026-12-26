@@ -508,6 +508,98 @@ static void TestTheImport()
 	}
 }
 
+// The picture number the first polygon of the first SUBSHAPE inside the shape's chunk `holder` names (-1: no such polygon)
+static int32_t SubShapePicture(Bytes const &shape, char const *holder)
+{
+	using namespace shape_chunks;
+
+	std::vector<Span> parts, subs, inside;
+
+	if (!Children(shape, kHeadingBytes, shape.size(), &parts))
+	{
+		return -1;
+	}
+
+	for (Span const &part : parts)
+	{
+		if (NameIs(shape, part.at, holder) && Children(shape, part.at + kHeadingBytes, part.at + part.size, &subs))
+		{
+			for (Span const &sub : subs)
+			{
+				if (NameIs(shape, sub.at, "SUBSHAPE") && Children(shape, sub.at + kHeadingBytes, sub.at + sub.size, &inside))
+				{
+					for (Span const &one : inside)
+					{
+						if (NameIs(shape, one.at, "SHPPOLYS") && one.size >= kHeadingBytes + 36)
+						{
+							return At(shape, one.at + kHeadingBytes + 12) & 0x7fff;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	return -1;
+}
+
+// 8b: a shape's other skins (ASALTTEX) and its morph frames (SHPMORPH) are sub-shapes that use the shape's list, as its pieces do: the game hands each of them the shape's
+// own picture table. A polygon of one that names picture 0 moves with the entry
+static void TestSkinsAndMorphFrames()
+{
+	puts("8b. a shape's skins and morph frames name pictures by the shape's list");
+
+	Bytes const list = ListPayload({ { 0, "zero.bmp" }, { 1, "one.bmp" } }, nullptr);
+	Bytes const skins = Chunk("ASALTTEX", Chunk("SUBSHAPE", Joined({ Chunk("SUBSHPHD", Bytes(44, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })) })));
+	Bytes const morph = Chunk("SHPMORPH", Joined({ Chunk("SUBSHAPE", Joined({ Chunk("SUBSHPHD", Bytes(44, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })) })),
+		Chunk("FRMMORPH", Bytes(8, 0)) }));
+	std::string why;
+
+	{
+		Bytes shape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(68, 0)), Chunk("SHPEXTFL", Chunk("BMPLSTST", list)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 1 } })),
+			Chunk("ANIMSEQU", Bytes(8, 0)), skins, morph }));
+		PictureZeroSpace space;
+		bool ownList = false;
+		PictureZeroDone done;
+
+		Check(PictureZero_SpaceOfShape(shape, 0, shape.size(), &space, &ownList, &why) && ownList && space.polygons.size() == 3,
+			"the shape's space holds its own polygons, its skin's and its morph frame's");
+		Check(PictureZero_Renumber(&shape, space, &done, &why) == PictureZeroResult::Done && done.movedTo == 2 && done.entries == 1 && done.polygons == 2,
+			"mended: the entry, the skin's polygon and the morph frame's polygon take number 2");
+		Check(SubShapePicture(shape, "ASALTTEX") == 2 && SubShapePicture(shape, "SHPMORPH") == 2 && NameOfPicture(shape, space.list, 2) == "zero.bmp",
+			"the skin's polygon and the morph frame's polygon name the number that is \"zero.bmp\" now");
+	}
+
+	{
+		// through the import, which copies a file's skins and morph frames as they are
+		Bytes const fileShape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 1 } })), Chunk("ANIMSEQU", Bytes(8, 0)), skins, morph }));
+		Bytes const file = Chunk("REBINFF2", Joined({ fileShape, Chunk("REBENVDT", Joined({ Chunk("RIFFNAME", Bytes(8, 'n')), Chunk("BMPNAMES", list) })) }));
+		Bytes built;
+		PictureZeroSpace space;
+		bool ownList = false;
+
+		Check(ShapeImport_Build(file, "made.rif", 12, &built, &why) == ShapeImportResult::Done && PictureZero_SpaceOfShape(built, 0, built.size(), &space, &ownList, &why) && ownList,
+			"a file whose shape has a skin and a morph frame naming picture 0 is imported");
+
+		int32_t const skin = SubShapePicture(built, "ASALTTEX"), frame = SubShapePicture(built, "SHPMORPH");
+
+		Check(skin > 0 && NameOfPicture(built, space.list, skin) == "zero.bmp", "the skin's polygon names the number \"zero.bmp\" has in the level's shape (" + std::to_string(skin) + ")");
+		Check(frame > 0 && NameOfPicture(built, space.list, frame) == "zero.bmp", "the morph frame's polygon too (" + std::to_string(frame) + ")");
+	}
+
+	{
+		// a skin that keeps its own list of picture names: the shape is not renumbered
+		Bytes const namedSkin = Chunk("ASALTTEX", Chunk("SUBSHAPE", Joined({ Chunk("SUBSHPHD", Bytes(44, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })), Chunk("SHPTEXFN", Bytes(8, 0)) })));
+		Bytes shape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(68, 0)), Chunk("SHPEXTFL", Chunk("BMPLSTST", list)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 1 } })), namedSkin }));
+		Bytes const before = shape;
+		PictureZeroSpace space;
+		bool ownList = false;
+
+		Check(PictureZero_SpaceOfShape(shape, 0, shape.size(), &space, &ownList, &why) && space.ownNames, "a skin with its own list of picture names is seen");
+		Check(PictureZero_Renumber(&shape, space, nullptr, &why) == PictureZeroResult::Refused && shape == before, "and the shape is refused, its bytes untouched");
+	}
+}
+
 // 9: the repair of a whole file: the file's own list and a shape with a list of its own, both in one file; all or nothing
 static void TestTheRepair()
 {
@@ -601,6 +693,7 @@ int main()
 	TestOwnNames();
 	TestTheSpaceOfAShape();
 	TestTheImport();
+	TestSkinsAndMorphFrames();
 	TestTheRepair();
 
 	if (checksFailed)

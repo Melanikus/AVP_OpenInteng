@@ -141,7 +141,8 @@ function inside(bytes, chunk) {
 
 const TEXTURED = new Set([5, 6, 7, 21, 22, 23, 24, 25]);   // the game's eight textured polygon types
 
-// Where each picture number of a shape lies: its polygons' colour words (SHPPOLYS, 36 bytes a polygon, the type at +0, the colour at +12; its pieces' too) and
+// Where each picture number of a shape lies: its polygons' colour words (SHPPOLYS, 36 bytes a polygon, the type at +0, the colour at +12; and those of its sub-shapes: the pieces
+// in its SHPFRAGS, the skins in its ASALTTEX, the morph frames in its SHPMORPH) and
 // its animations' frames (TEXTANIM: the count; 24 bytes a polygon, its sequences at +8; 20 bytes a sequence, its frames at +8; then one picture number a frame
 // and 24 more bytes a frame)
 function pictureUses(bytes, shapeKids) {
@@ -160,7 +161,7 @@ function pictureUses(bytes, shapeKids) {
 	own = colours.length;
 
 	for (const chunk of shapeKids) {
-		if (chunk.name === 'SHPFRAGS') {
+		if (chunk.name === 'SHPFRAGS' || chunk.name === 'ASALTTEX' || chunk.name === 'SHPMORPH') {
 			for (const sub of inside(bytes, chunk).filter((k) => k.name === 'SUBSHAPE')) {
 				inside(bytes, sub).filter((k) => k.name === 'SHPPOLYS').forEach(polygons);
 			}

@@ -335,14 +335,15 @@ namespace host
 
 		for (Span const &part : parts)
 		{
-			if (NameIs(bytes, part.at, "SHPFRAGS"))
+			if (NameIs(bytes, part.at, "SHPFRAGS") || NameIs(bytes, part.at, "ASALTTEX") || NameIs(bytes, part.at, "SHPMORPH"))
 			{
-				// its pieces: each SUBSHAPE's own polygons and animations use the shape's list
+				// its sub-shapes: the pieces it breaks into (SHPFRAGS), its other skins (ASALTTEX) and its morph frames (SHPMORPH). The game gives each SUBSHAPE of the three
+				// the shape's own picture table, so each one's polygons and animations use the shape's list
 				std::vector<Span> pieces;
 
 				if (!Children(bytes, part.at + kHeadingBytes, part.at + part.size, &pieces))
 				{
-					return Refuse(why, "the shape's pieces (SHPFRAGS) can't be walked");
+					return Refuse(why, "the shape's sub-shapes (its pieces, skins or morph frames) can't be walked");
 				}
 
 				for (Span const &piece : pieces)
@@ -356,7 +357,7 @@ namespace host
 
 					if (!Children(bytes, piece.at + kHeadingBytes, piece.at + piece.size, &inside))
 					{
-						return Refuse(why, "one of the shape's pieces (SUBSHAPE) can't be walked");
+						return Refuse(why, "one of the shape's sub-shapes (SUBSHAPE) can't be walked");
 					}
 
 					TakeTheUsers(bytes, inside, space);
