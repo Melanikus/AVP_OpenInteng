@@ -391,7 +391,22 @@ namespace host
 			return ShapeExtractResult::BadShape;
 		}
 
-		*file = MakeChunk("REBINFF2", whole);
+		Bytes made = MakeChunk("REBINFF2", whole);
+
+		// NO PICTURE NUMBERED 0 (picture_zero.h): no shape file this editor writes numbers a picture 0. A level's shape that still does (a stranger's level,
+		// or one made before the rule) gives a file in which that picture has a free number of the list, with every polygon and frame that named it: the
+		// very file the import would make of it. A shape whose pictures cannot be made so gives no file.
+		PictureZeroSpace space;
+		bool hasList = false;
+		std::string zeroWhy;
+
+		if (!PictureZero_SpaceOfFile(made, &space, &hasList, &zeroWhy) || (hasList && PictureZero_Renumber(&made, space, nullptr, &zeroWhy) == PictureZeroResult::Refused))
+		{
+			Fail(why, zeroWhy.c_str());
+			return ShapeExtractResult::BadShape;
+		}
+
+		*file = made;
 		return ShapeExtractResult::Done;
 	}
 

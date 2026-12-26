@@ -388,6 +388,56 @@ int main()
 		trigger.Step(hooks);
 		Check(!trigger.Asking() && trigger.Done() && trigger.List().size() == 3 && trigger.Written() == 1,
 			"Other.rif, other bytes placing only medbox01, whose bytes shape_rifs now has: no question, listed, nothing written");
+
+		// NO PICTURE NUMBERED 0 (picture_zero.h): the cache's file as an older extract would have left it, with its one picture numbered 0 where the level's
+		// shape has it at 1. It is the same shape: a map of other bytes placing it holds nothing shape_rifs lacks, and asks nothing.
+		{
+			Bytes cached;
+			FILE *const in = fopen((shapeFolder + "\\medbox01.rif").c_str(), "rb");
+
+			if (in)
+			{
+				char block[4096];
+				size_t got = 0;
+
+				while ((got = fread(block, 1, sizeof(block), in)) > 0)
+				{
+					cached.insert(cached.end(), block, block + got);
+				}
+
+				fclose(in);
+			}
+
+			// its BMPNAMES entry's index: REBINFF2 > REBENVDT > BMPNAMES, the count, then the entry's flags, then its index
+			std::vector<Span> top, env;
+			size_t indexAt = 0;
+
+			if (cached.size() > kHeadingBytes && Children(cached, kHeadingBytes, cached.size(), &top) && FirstNamed(cached, top, "REBENVDT") != top.size())
+			{
+				Span const environment = top[FirstNamed(cached, top, "REBENVDT")];
+
+				if (Children(cached, environment.at + kHeadingBytes, environment.at + environment.size, &env) && FirstNamed(cached, env, "BMPNAMES") != env.size())
+				{
+					indexAt = env[FirstNamed(cached, env, "BMPNAMES")].at + kHeadingBytes + 8;
+				}
+			}
+
+			Check(indexAt != 0 && indexAt + 4 <= cached.size() && IntAt(cached, indexAt) == 1, "the cache's medbox01.rif numbers its one picture 1");
+
+			if (indexAt != 0 && indexAt + 4 <= cached.size())
+			{
+				PutIntAt(&cached, indexAt, 0);
+				Check(Write(shapeFolder + "\\medbox01.rif", cached), "the same file with that picture numbered 0 is put in its place");
+
+				std::string const fourth = data + "\\avp_rifs\\Custom\\Fourth.rif";
+
+				Write(fourth, LevelOf({ placed, placed, placed }));
+				trigger.Add(fourth);
+				trigger.Step(hooks);
+				Check(!trigger.Asking() && trigger.Done() && trigger.Written() == 1,
+					"Fourth.rif, placing the shape whose file in shape_rifs numbers the picture 0: the same shape, no question, nothing written");
+			}
+		}
 	}
 
 	TakeAway(root);

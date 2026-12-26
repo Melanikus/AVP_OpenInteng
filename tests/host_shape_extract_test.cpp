@@ -175,6 +175,40 @@ int main()
 	Check(reimported == ShapeImportResult::Done && again == placedShape, "the extracted file imports to the same level shape as the package's, byte for byte (" +
 		std::to_string(again.size()) + " and " + std::to_string(placedShape.size()) + " bytes)");
 
+	// NO PICTURE NUMBERED 0 (picture_zero.h): the same level shape with its one picture numbered 0, as a level made before the rule holds it. Its file is
+	// the very file above: the picture has the number 1 in it, so no shape file this writes numbers a picture 0
+	{
+		Bytes old = placedShape;
+		std::vector<Span> shapeParts, outsideParts;
+		size_t indexAt = 0;
+
+		if (Children(old, kHeadingBytes, old.size(), &shapeParts) && FirstNamed(old, shapeParts, "SHPEXTFL") != shapeParts.size())
+		{
+			Span const outside = shapeParts[FirstNamed(old, shapeParts, "SHPEXTFL")];
+
+			if (Children(old, outside.at + kHeadingBytes, outside.at + outside.size, &outsideParts) && FirstNamed(old, outsideParts, "BMPLSTST") != outsideParts.size())
+			{
+				indexAt = outsideParts[FirstNamed(old, outsideParts, "BMPLSTST")].at + kHeadingBytes + 8;   // the count, the entry's flags, then its index
+			}
+		}
+
+		Check(indexAt != 0 && IntAt(old, indexAt) == 1, "the imported shape's one picture has the index 1");
+
+		if (indexAt != 0)
+		{
+			PutIntAt(&old, indexAt, 0);
+
+			Bytes const oldLevel = LevelOf({ AsAStockLevelHoldsIt(old) });
+			std::vector<ShapeExtractPlaced> oldPlaced;
+			Bytes oldFile;
+			std::string oldName;
+
+			Check(ShapeExtract_Placed(oldLevel, &oldPlaced) && oldPlaced.size() == 1 && ShapeExtract_File(oldLevel, oldPlaced[0], &oldFile, &oldName, &why) == ShapeExtractResult::Done,
+				"a level whose shape numbers that picture 0 gives its file too");
+			Check(oldFile == file, "and it is the same file, byte for byte: the picture is numbered 1 in it");
+		}
+	}
+
 	// what the file holds
 	std::vector<Span> top, parts, env;
 	bool const walks = Children(file, kHeadingBytes, file.size(), &top) && top.size() == 3 && NameIs(file, top[0].at, "RIFVERIN") && NameIs(file, top[1].at, "REBSHAPE") &&

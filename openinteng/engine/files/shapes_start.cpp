@@ -11,6 +11,7 @@
 
 #include "game_folder.h"            // GameFolder_WhyNotPlainBelow: every folder below the data folder on the way, plain
 #include "shape_extract_files.h"    // ShapeExtract_ReadMapFile, ShapeExtract_BytesToFolder, ShapeExtract_StockCheck
+#include "picture_zero.h"            // a shape file counts by its mended bytes too
 #include "shape_identity.h"         // the identity table's names (every stock outside shape)
 
 namespace host
@@ -173,6 +174,16 @@ namespace host
 				if (ShapeExtract_ReadMapFile(folder + "\\" + name, &bytes, &sum).empty())
 				{
 					sums->insert(Lower(sum));
+
+					// NO PICTURE NUMBERED 0 (picture_zero.h): a shape file that numbers a picture 0 is the same shape as the one a level holds after the import, the
+					// update or the extract moved that picture. So the file also counts by the bytes it has once mended, and such a level's shape is not "new".
+					PictureZeroSpace space;
+					bool hasList = false;
+
+					if (PictureZero_SpaceOfFile(bytes, &space, &hasList, nullptr) && hasList && PictureZero_Renumber(&bytes, space, nullptr, nullptr) == PictureZeroResult::Done)
+					{
+						sums->insert(Lower(ShapeExtract_Sha256(bytes)));
+					}
 				}
 			}
 
