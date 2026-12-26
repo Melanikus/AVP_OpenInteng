@@ -42,6 +42,8 @@
 #include <string>
 #include <vector>
 
+#include "picture_zero.h"   // PictureZeroDone: what the cut shape's pictures needed (a picture the file numbered 0)
+
 namespace host
 {
 	enum class PredWeapon
@@ -66,5 +68,5 @@ namespace host
 	// level of scale levelScale, numbered newShapeNumber: the whole REBSHAPE chunk into *shapeChunk. False, with *why in words and *shapeChunk
 	// untouched, on any refusal above
 	bool PredModel_Shape(std::vector<char> const &hnpcUnpacked, std::string const &fileName, PredWeapon weapon, double levelScale, int32_t newShapeNumber,
-		std::vector<char> *shapeChunk, std::string *why);
+		std::vector<char> *shapeChunk, std::string *why, PictureZeroDone *zero = nullptr);
 }

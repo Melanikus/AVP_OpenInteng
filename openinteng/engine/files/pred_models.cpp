@@ -258,7 +258,7 @@ namespace host
 	}
 
 	bool PredModel_Shape(std::vector<char> const &b, std::string const &fileName, PredWeapon weapon, double levelScale, int32_t newShapeNumber,
-		std::vector<char> *shapeChunk, std::string *why)
+		std::vector<char> *shapeChunk, std::string *why, PictureZeroDone *zero)
 	{
 		why->clear();
 
@@ -679,9 +679,9 @@ namespace host
 		std::string zeroWhy;
 
 		if (!PictureZero_SpaceOfShape(out, 0, out.size(), &space, &ownList, &zeroWhy) ||
-			(ownList && PictureZero_Renumber(&out, space, nullptr, &zeroWhy) == PictureZeroResult::Refused))
+			(ownList && PictureZero_Renumber(&out, space, zero, &zeroWhy) == PictureZeroResult::Refused))
 		{
-			return Say(why, "the weapon's picture numbers can't be read: " + zeroWhy);
+			return Say(why, "the weapon's pictures: " + zeroWhy);
 		}
 
 		shapeChunk->swap(out);

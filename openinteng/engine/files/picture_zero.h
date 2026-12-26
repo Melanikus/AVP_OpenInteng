@@ -83,6 +83,11 @@ namespace host
 	// One picture space mended in place, by the rules above. `done` and `why` may be null. The same call again on its own output has nothing to do.
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why);
 
+	// THE WORDS for what a renumber did to one shape or file, the same on every status line and in the log; "" when there is nothing to say. `of`: whose pictures
+	// ("barrel.rif"). A picture moved: "picture 0 of <of> is numbered <n> here". Polygons that name a number past 4095 which the original editor reads as 0
+	// (counted, never changed): "<k> polygons of <of> name a picture numbered past 4095, which the original editor reads as picture 0: not changed".
+	std::string PictureZero_Words(PictureZeroDone const &done, std::string const &of);
+
 	// THE PICTURE SPACE OF ONE SHAPE: the REBSHAPE chunk whose 12-byte heading begins at shapeAt and which is shapeSize bytes long. Found by walking
 	// its chunks, every size checked inside its parent: its SHPPOLYS and TEXTANIM, those of each SUBSHAPE in its SHPFRAGS, a SHPTEXFN in the shape
 	// or in a piece (ownNames), and its own list, the BMPLSTST inside its SHPEXTFL. *ownList is false, and the space's list is left empty, for a

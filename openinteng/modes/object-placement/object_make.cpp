@@ -846,9 +846,9 @@ namespace host
 			if (done == ObjectMakeResult::Done)
 			{
 				// a picture the file numbered 0 has another number in the level: said, so the mapper knows the level's shape and the file differ there
-				if (importWhy && movedPicture.movedTo != 0)
+				if (importWhy && !PictureZero_Words(movedPicture, movedFrom).empty())
 				{
-					*importWhy = "picture 0 of " + movedFrom + " is numbered " + std::to_string(movedPicture.movedTo) + " in the level";
+					*importWhy = PictureZero_Words(movedPicture, movedFrom);
 				}
 
 				if (newName)

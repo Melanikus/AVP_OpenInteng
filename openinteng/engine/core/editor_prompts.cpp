@@ -1442,6 +1442,8 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 
 	outsidePictureNotes.clear();
 
+	std::vector<std::pair<std::string, std::string> > pictureNotes;   // each shape's name and its note, said only once the update is taken (below)
+
 	if (!open || order.empty() || !open->BuildLevel(image) || image.size() < kHeadingBytes || !NameIs(image, 0, "REBINFF2") || !ChunkSizeAt(image, 0, image.size(), &total) ||
 		!Children(image, kHeadingBytes, total, &top))
 	{
@@ -1523,17 +1525,9 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		host::PictureZeroDone zero;
 		host::ShapeUpdateResult const result = host::ShapeUpdate_Build(chunk, bytes, forced, i < users.size() ? users[i] : 0, &made[i], &why, before, after, keepPieces, &zero);
 
-		if (result == host::ShapeUpdateResult::Done && zero.movedTo != 0)
+		if (result == host::ShapeUpdateResult::Done && !host::PictureZero_Words(zero, name + ".rif").empty())
 		{
-			std::string const note = "picture 0 of " + name + ".rif is numbered " + std::to_string(zero.movedTo) + " here";
-
-			if (std::find(outsidePictureNotes.begin(), outsidePictureNotes.end(), note) == outsidePictureNotes.end())
-			{
-				outsidePictureNotes.push_back(note);   // once a shape file on the status line, however many of the level's shapes it gives; the log has each
-			}
-
-			LogString("outside shape " + name + ": " + note + " (" + std::to_string((unsigned long long)zero.polygons) + " polygons, " +
-				std::to_string((unsigned long long)zero.frames) + " animation frames named it)");
+			pictureNotes.push_back(std::make_pair(name, host::PictureZero_Words(zero, name + ".rif")));
 		}
 
 		if (result == host::ShapeUpdateResult::Done || result == host::ShapeUpdateResult::NameOnly)
@@ -1617,6 +1611,17 @@ static int OutsideShapesUpdateUnguarded(OpenLevelFile *open, bool forced, std::s
 		return 0;
 	}
 
+	// THE UPDATE IS TAKEN: now each shape's picture note is said, in the log for every shape and once a shape file for the status line (OutsideShapesWordsOf)
+	for (std::pair<std::string, std::string> const &one : pictureNotes)
+	{
+		if (std::find(outsidePictureNotes.begin(), outsidePictureNotes.end(), one.second) == outsidePictureNotes.end())
+		{
+			outsidePictureNotes.push_back(one.second);
+		}
+
+		LogString("outside shape " + one.first + ": " + one.second);
+	}
+
 	std::string from;
 
 	for (std::string const &label : usedFolders)
@@ -1657,6 +1662,25 @@ int OutsideShapesUpdate(OpenLevelFile *open, bool forced, std::string const &onl
 
 std::string outsideShapesWords;   // OP-140: the open's refresh, for the status line (empty: nothing changed)
 
+// The picture notes of the last update that was taken (picture_zero.h: which shape files had a picture numbered 0 moved, or name one past 4095), to go after an update's
+// words, so a save that writes the shape is never a silent change: "" when there are none; the first 4, the log names each
+static std::string OutsidePictureNotesWords()
+{
+	std::string words;
+
+	for (size_t i = 0; i < outsidePictureNotes.size() && i < 4; i++)
+	{
+		words += "; " + outsidePictureNotes[i];
+	}
+
+	if (outsidePictureNotes.size() > 4)
+	{
+		words += "; and the pictures of " + std::to_string((unsigned long long)(outsidePictureNotes.size() - 4)) + " more files (the log names each)";
+	}
+
+	return words;
+}
+
 // OP-140's words for the shapes an update brought up to date (the file names OutsideShapesUpdate gives): each file once, in the level's order, with how many of its shapes when more than one;
 // at most 8, so the line stays readable
 std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed)
@@ -1691,27 +1715,15 @@ std::string OutsideShapesWordsOf(std::vector<std::string> const &refreshed)
 		words += " and " + std::to_string(named.size() - 8) + " more files";
 	}
 
-	// ... and which of them had a picture numbered 0 moved (picture_zero.h), so a save that writes the shape is never a silent change: the update these words are of
-	// is the last one run. The first 4 on the line; the log names each
-	for (size_t i = 0; i < outsidePictureNotes.size() && i < 4; i++)
-	{
-		words += "; " + outsidePictureNotes[i];
-	}
-
-	if (outsidePictureNotes.size() > 4)
-	{
-		words += "; and picture 0 of " + std::to_string((unsigned long long)(outsidePictureNotes.size() - 4)) + " more files (the log names each)";
-	}
-
-	return words;
+	return words + OutsidePictureNotesWords();
 }
 
-// PICTURE 0 LEFT IN A LEVEL JUST OPENED (picture_zero.h). The open changes no picture number of a level that exists: what the outside-shape update mended it says itself
-// (above); what is LEFT is counted here, on the level as it is held after that update: a shape whose file is not in the shape folder, a shape that is not from a file, the
-// level's own list. The count is the repair's own, run on a copy that is thrown away, so the words name exactly what -repair-picture-zero would mend. Said once an open: the
-// status line's words are given back ("" when no picture is numbered 0), and the log gets one line a picture list. A level whose picture numbers can't be walked is said too,
-// never passed over in silence.
-std::string PictureZeroWordsAtOpen(OpenLevelFile *open)
+// PICTURE 0 LEFT IN A LEVEL JUST OPENED (picture_zero.h). What the outside-shape update mended it says itself (above); what is LEFT is counted here, on the level as it is
+// held after that update: a shape whose file is not in the shape folder, a shape that is not from a file, the level's own list. The count is the repair's own, run on a copy
+// that is thrown away: nothing of the level is changed by it. (The repair itself works on a FILE as it is saved, not on the level held here.) Said once an open: the status
+// line's words are given back ("" when there is nothing to say), and the log gets one line a picture list. Said too, never passed over in silence: polygons that name a
+// number past 4095 which the original editor reads as 0, and a level whose picture numbers the count refuses (with why).
+static std::string PictureZeroWordsAtOpenUnguarded(OpenLevelFile *open)
 {
 	std::vector<char> image;
 	host::PictureZeroRepair left;
@@ -1724,15 +1736,26 @@ std::string PictureZeroWordsAtOpen(OpenLevelFile *open)
 
 	if (!host::PictureZero_RepairBytes(&image, &left, &why))
 	{
-		std::string const words = "Picture numbers: this level could not be checked for a picture numbered 0 (" + why + ")";
+		std::string const words = "Picture numbers: " + why + "; so this level was not counted for pictures numbered 0, and -repair-picture-zero refuses a file that holds this";
 
 		LogString("picture 0: " + words);
 		return words;
 	}
 
+	std::string const past = left.pastTwelveBits == 0 ? std::string() : std::to_string((unsigned long long)left.pastTwelveBits) + (left.pastTwelveBits == 1 ? " polygon names" : " polygons name") +
+		" a picture numbered past 4095, which the original editor reads as picture 0 (not changed, here or by the repair)";
+
 	if (left.spaces == 0)
 	{
-		return std::string();
+		if (past.empty())
+		{
+			return std::string();
+		}
+
+		std::string const words = "Picture numbers: " + past + "; the original editor stops on such a level with No Textures on";
+
+		LogString("picture 0: " + words);
+		return words;
 	}
 
 	for (std::string const &line : left.lines)
@@ -1740,13 +1763,38 @@ std::string PictureZeroWordsAtOpen(OpenLevelFile *open)
 		LogString("picture 0: nothing is changed by the open; the repair would do this on a copy: " + line);
 	}
 
+	// the original editor stops on a polygon or a frame that names the number, not on a list that only holds it
+	bool const somethingNamesIt = left.polygons + left.frames != 0 || !past.empty();
 	std::string const words = "Picture 0: " + std::to_string((unsigned long long)left.polygons) + (left.polygons == 1 ? " polygon" : " polygons") + " and " +
 		std::to_string((unsigned long long)left.frames) + (left.frames == 1 ? " animation frame" : " animation frames") + " of this level name a picture numbered 0, in " +
-		std::to_string((unsigned long long)left.spaces) + (left.spaces == 1 ? " picture list" : " picture lists") +
-		"; the original editor stops on such a level with No Textures on. Nothing is changed here: -repair-picture-zero mends a copy (see the user guide)";
+		std::to_string((unsigned long long)left.spaces) + (left.spaces == 1 ? " picture list" : " picture lists") + (past.empty() ? std::string() : "; " + past) +
+		(somethingNamesIt ? "; the original editor stops on such a level with No Textures on" : "") +
+		". Nothing is changed here: -repair-picture-zero mends a copy of the file as it is saved (see the user guide)";
 
 	LogString("picture 0: " + words);
 	return words;
+}
+
+// The count needs the level's bytes twice over (the image, and the repair's own copy of it). A level too big for the memory there is, is open all the same: the words say it
+// was not counted
+std::string PictureZeroWordsAtOpen(OpenLevelFile *open)
+{
+	try
+	{
+		return PictureZeroWordsAtOpenUnguarded(open);
+	}
+	catch (std::bad_alloc const &)
+	{
+		try
+		{
+			LogString("picture 0: not enough memory to count this level's pictures numbered 0; the level is open as it is");
+			return std::string("Picture numbers: not enough memory to count this level's pictures numbered 0");
+		}
+		catch (std::bad_alloc const &)
+		{
+			return std::string();
+		}
+	}
 }
 
 
@@ -1879,7 +1927,8 @@ static void RescaleShapeBox()
 			}
 
 			rescaleWords = "Take scale from shape rif: the shape is its file's again at scale " + std::to_string(after) + (result == host::ShapeRescaleResult::Done ?
-				", then " + std::to_string(factor) + " times that (new / old)" : std::string(", but the rescale by new / old was not done: ") + host::ShapeRescaleWords(result));
+				", then " + std::to_string(factor) + " times that (new / old)" : std::string(", but the rescale by new / old was not done: ") + host::ShapeRescaleWords(result)) +
+				OutsidePictureNotesWords();   // (a picture the file numbered 0: picture_zero.h)
 			Answer(rescaleWords);
 			return;
 		}

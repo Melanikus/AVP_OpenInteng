@@ -711,6 +711,11 @@ static void CreateThePickersObject()
 		(bringIn ? "; its shape " + host::ShapePicker_SafeName(createShapeName) + ".rif came from " + found.label : "") +
 		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
 
+	if (!importWhy.empty())
+	{
+		LogString("Create: " + importWhy);   // the log keeps it as the status line says it
+	}
+
 	if (!PlacementAttachStart(shownName, placedAs))
 	{
 		// it can't follow the pointer (its box couldn't be read, or the view has no frame of it yet): it stays where it was made, as before the attach

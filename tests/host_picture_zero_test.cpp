@@ -562,6 +562,34 @@ static void TestTheFreeNumberNothingNames()
 		"the polygon that named 2 and the frame that named 3 are as they were: they name no picture, as before");
 }
 
+// 2c: the words for what a renumber did, the same wherever they are shown
+static void TestTheWords()
+{
+	puts("2c. the words for what a renumber did");
+
+	PictureZeroDone nothing, moved, past, both;
+
+	moved.movedTo = 3;
+	past.pastTwelveBits = 1;
+	both.movedTo = 7;
+	both.pastTwelveBits = 2;
+
+	Check(PictureZero_Words(nothing, "a.rif").empty(), "nothing moved and nothing counted: no words");
+	Check(PictureZero_Words(moved, "a.rif") == "picture 0 of a.rif is numbered 3 here", "a picture moved: " + PictureZero_Words(moved, "a.rif"));
+	Check(PictureZero_Words(past, "a.rif") == "1 polygon of a.rif names a picture numbered past 4095, which the original editor reads as picture 0: not changed",
+		"a polygon naming a number past 4095: " + PictureZero_Words(past, "a.rif"));
+	Check(PictureZero_Words(both, "a.rif") == "picture 0 of a.rif is numbered 7 here; 2 polygons of a.rif name a picture numbered past 4095, which the original editor reads as picture 0: not changed",
+		"both, in one line");
+
+	// and the count itself: a textured polygon naming 4096 is counted, and left as it is
+	Made made = Make(ListPayload({ { 1, "one.bmp" }, { 4096, "far.bmp" } }, nullptr), { PolygonsPayload({ { kTextured, 4096 }, { kTextured, 1 } }) }, {});
+	Bytes const before = made.bytes;
+	PictureZeroDone done;
+	PictureZeroResult const result = PictureZero_Renumber(&made.bytes, made.space, &done, nullptr);
+
+	Check(result == PictureZeroResult::NothingToDo && done.pastTwelveBits == 1 && made.bytes == before, "a polygon naming picture 4096 is counted (1) and nothing is changed");
+}
+
 // 8b: a shape's other skins (ASALTTEX) and its morph frames (SHPMORPH) are sub-shapes that use the shape's list, as its pieces do: the game hands each of them the shape's
 // own picture table. A polygon of one that names picture 0 moves with the entry
 static void TestSkinsAndMorphFrames()
@@ -707,6 +735,7 @@ int main()
 	TestTheMove();
 	TestTheFreeNumber();
 	TestTheFreeNumberNothingNames();
+	TestTheWords();
 	TestHostileBytes();
 	TestNoEntryAndPastTwelveBits();
 	TestTheEightTypes();

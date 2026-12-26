@@ -1711,12 +1711,14 @@ namespace host
 
 		if (zero)
 		{
-			// what was moved: the number the picture got (the file's, else the level's), and how much named 0 in the level's shape, in the file and after
+			// what was moved: the number the picture got (the file's, else the level's), and how much of THIS shape named 0: in the level's copy and in what
+			// was made (the file's own count is of every shape the file holds, so it is not this shape's and is left out). The made shape's polygons that
+			// name a number past 4095 are the ones the last walk counted
 			zero->movedTo = inFile.movedTo != 0 ? inFile.movedTo : inLevel.movedTo != 0 ? inLevel.movedTo : inResult.movedTo;
-			zero->entries = inLevel.entries + inFile.entries + inResult.entries;
-			zero->polygons = inLevel.polygons + inFile.polygons + inResult.polygons;
-			zero->frames = inLevel.frames + inFile.frames + inResult.frames;
-			zero->pastTwelveBits = inFile.pastTwelveBits;
+			zero->entries = inLevel.entries + inResult.entries;
+			zero->polygons = inLevel.polygons + inResult.polygons;
+			zero->frames = inLevel.frames + inResult.frames;
+			zero->pastTwelveBits = inResult.pastTwelveBits;
 		}
 
 		return ShapeUpdateResult::Done;

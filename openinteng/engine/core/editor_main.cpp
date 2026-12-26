@@ -3505,6 +3505,11 @@ static void QuickCreateAtTheView(int32_t command, bool importAsked)
 	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string()) +
 		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
 	statusWords = quickCreateWords.c_str();
+
+	if (!importWhy.empty())
+	{
+		LogString("Quick-create: " + importWhy);   // the log keeps it as the status line says it
+	}
 }
 
 // PREDATOR PICK-UP (AvPx)... (AvP #430; added 2026-12-09): Object Placement's Create list of the Predator's five weapons. THE DISC is made at the
@@ -3658,7 +3663,9 @@ static bool PredatorModelMake(OpenLevelFile *open, host::PredWeapon weapon, char
 	std::vector<char> chunk;
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 
-	if (!host::ObjectMake_NextShapeNumber(open, &number, &why) || !host::PredModel_Shape(model, fileName, weapon, scale, number, &chunk, &why))
+	host::PictureZeroDone picture;   // what the weapon's pictures needed (picture_zero.h), said once it is made
+
+	if (!host::ObjectMake_NextShapeNumber(open, &number, &why) || !host::PredModel_Shape(model, fileName, weapon, scale, number, &chunk, &why, &picture))
 	{
 		*words = "Predator Pick-up (AvPx): the " + std::string(what) + "'s model couldn't be made: " + (why.empty() ? std::string("the level can't be read") : why);
 		return false;
@@ -3710,6 +3717,13 @@ static bool PredatorModelMake(OpenLevelFile *open, host::PredWeapon weapon, char
 	MakePlacedObjectCurrent(madeId);
 	memcpy(madeOut, madeId, host::kSelectionIdBytes);
 	*nameOut = name;
+
+	// a picture the model file numbered 0, or one past 4095: the log keeps it (picture_zero.h)
+	if (!host::PictureZero_Words(picture, fileName).empty())
+	{
+		LogString("Predator Pick-up (AvPx): " + host::PictureZero_Words(picture, fileName));
+	}
+
 	return true;
 }
 

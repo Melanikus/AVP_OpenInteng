@@ -632,6 +632,24 @@ namespace host
 		return true;
 	}
 
+	std::string PictureZero_Words(PictureZeroDone const &done, std::string const &of)
+	{
+		std::string words;
+
+		if (done.movedTo != 0)
+		{
+			words = "picture 0 of " + of + " is numbered " + std::to_string(done.movedTo) + " here";
+		}
+
+		if (done.pastTwelveBits != 0)
+		{
+			words += (words.empty() ? "" : "; ") + std::to_string((unsigned long long)done.pastTwelveBits) + (done.pastTwelveBits == 1 ? " polygon of " : " polygons of ") + of +
+				(done.pastTwelveBits == 1 ? " names" : " name") + " a picture numbered past 4095, which the original editor reads as picture 0: not changed";
+		}
+
+		return words;
+	}
+
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why)
 	{
 		PictureZeroDone counted;
