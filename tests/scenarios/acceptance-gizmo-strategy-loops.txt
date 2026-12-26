@@ -1,0 +1,49 @@
+# ACCEPTANCE (red first): while one of Strategy Data's own loops runs (the flag page, Stability, the volume editor, a collector, an object pick), the gizmo is not shown and takes no press.
+# inteng: each of these loops reads only its own input (Stability FUN_00527370: the click, T, Return, the right button, and the frame FUN_00529370's camera keys), so no mouse gizmo exists
+# there. Ours drew the gizmo on a placed object in Stability and took the press: a drag wrote the object's new place (828 mm along x on a Fan) with the Stability page still up.
+# On the unchanged build (Invasion, Fan1 found by Find Object) the gizmo reads "none" (shown, no handle lit) in Stability, a held drag of its x arrow shows a live copy and the release writes 828 mm.
+# Not reached by a scenario verb: the volume editor and the object pick (strategyPickField) start only from a kind's Edit view and a form's field.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+wait 400
+# the control: page 0 shows the gizmo on the placed object
+expect-field-has gizmopoints centre ball
+expect-field-empty gizmolive
+
+# ---- Stability: no gizmo, and a press where its x arrow was is no drag
+click-bar Mode > Stability flags
+wait 400
+expect-field stability gggggg
+expect-field gizmo off
+expect-field-empty gizmopoints
+click-win 549 364
+wait 300
+expect-field gizmolast none
+expect-field levelchanged 0
+# Return ends it (the question: No keeps the shape as it was), and the gizmo is back
+key Enter
+wait 300
+expect-dialog Would you like to keep the changes?
+click-button No
+expect-no-dialog
+wait 400
+expect-field-has gizmopoints centre ball
+expect-field levelchanged 0
+
+# ---- the flag page: Mode > Module flags
+click-bar Mode > Module flags
+wait 400
+expect-field gizmo off
+expect-field-empty gizmopoints
+click-win 549 364
+wait 300
+expect-field gizmolast none
+expect-field levelchanged 0
