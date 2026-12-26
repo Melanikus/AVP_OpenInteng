@@ -8681,7 +8681,10 @@ static void ParentClicked(host::PickReport const &report)
 	Answer(host::SpecialMode_SetParent(open, &specialMode, target).answer);
 }
 
-// Space plays / stops, comma and period step one keyframe back / forward, Home and End take the previous / next sequence of the hierarchy (the keys are ours). True when the key was one of these and a model is shown.
+// THE HIERARCHY SCREEN'S KEYS, after HierarchyModeKey's own (asked first): P / O start and stop the sequence, N / M take its previous / next key frame, + / - its time (with Shift the
+// delta's), K / L turn the turret, R restarts every sequence, Y makes the play keys act on all of them, Shift + T adds the turret delta, the digits and Q set and clear a key frame's flag
+// and sound, D / F take the previous / next sequence; Home and End do the same and are ours. Comma and period are HELD keys: the frame loop moves a stopped sequence while one is down
+// (HierarchyView_ScrubMain / HierarchyView_ScrubSecond), and a press does nothing more here. True when the key was one of these and a model is shown.
 static bool HierarchyKey(WPARAM key)
 {
 	if (onHierarchy && HierarchyModeKey(key))
@@ -8733,7 +8736,7 @@ static bool HierarchyKey(WPARAM key)
 	}
 	else if (key == kKeyComma || key == kKeyPeriod)
 	{
-		// , and . are HELD keys in inteng (key slots 0xd87afc / 0xd87afe read each frame, FUN_004889d0 0x489f9d-0x48a030): the frame loop scrubs (HierarchyScrubEveryFrame); a press does nothing more
+		// , and . are HELD keys in inteng (key slots 0xd87afc / 0xd87afe read each frame, FUN_004889d0 0x489f9d-0x48a030): the frame loop scrubs (HierarchyView_ScrubMain / HierarchyView_ScrubSecond); a press does nothing more
 	}
 	else if (key == 'K' || key == 'L')
 	{

@@ -1,0 +1,29 @@
+# ACCEPTANCE (2026-12-26, OI, Hierarchy's keys): H AND S, the first two keys of the screen's help ("H : Select hierarchy", "S : Select sequence"). inteng's key translator
+# (FUN_0048cde0) gives H the command 3 and S the command 4, the same two the menu's rows give: the lists open.
+# RED before the change: the screen's first key function sent both keys away before it reached their branches, and the second has none for them: the keys did nothing.
+# The file is a COPY of the stock hnpcmarine made by this scene into the run's own folder (a digit on this screen is an edit of the file: no scene of these keys opens a
+# file that is anyone's).
+# THE CONTROL: the menu's own row (item 0x3) opens the same list first, so a list that never opens is the key's fault and not the file's.
+make-level node -e "require('fs').copyFileSync(process.argv[1],process.argv[2])" {datadir}/avp_huds/hnpcmarine.RIF {exedir}hnpcmarine-keys.made.rif
+start-args {exedir}hnpcmarine-keys.made.rif
+state
+expect-screen Construction
+click-bar Mode > Hierarchy
+expect-screen Hierarchy
+item 0x3
+expect-dialog Select Hierarchy
+key Esc
+expect-no-dialog
+# H: the list of the file's hierarchies; the first is taken, and the list of its sequences opens as it does from the menu
+key H
+expect-dialog Select Hierarchy
+click-row 1
+expect-dialog Select Sequence
+click-row 1
+expect-no-dialog
+wait 400
+# S: the list of the sequences again
+key S
+expect-dialog Select Sequence
+click-row 2
+expect-no-dialog
