@@ -55,7 +55,7 @@ static Bytes PackageFile()
 	Add(&shape, MakeChunk("SHPRAWVT", Filled(48, 5)));
 	Add(&shape, MakeChunk("SHPVNORM", Filled(48, 6)));
 	Add(&shape, MakeChunk("SHPPNORM", Filled(24, 7)));
-	Add(&shape, MakeChunk("SHPPOLYS", Filled(40, 8)));
+	Add(&shape, MakeChunk("SHPPOLYS", Filled(72, 8)));           // two polygons of 36 bytes (their filler types are not textured ones)
 	Add(&shape, MakeChunk("SHPUVCRD", Filled(32, 9)));
 
 	// the name and the bitmap list as the package has them: each name ended by a 0, then 0s to a whole 4
@@ -65,6 +65,7 @@ static Bytes PackageFile()
 	AddInt(&bitmaps, 1);                               // one picture
 	Bytes numbers = Filled(20, 12);
 	PutIntAt(&numbers, 0, 0x10c);                      // its flags: the default (bitmap_names.hpp), "priority and transparency are valid" (0x100) among them
+	PutIntAt(&numbers, 4, 1);                          // its index: the package numbers its pictures from 1
 	bitmaps.insert(bitmaps.end(), numbers.begin(), numbers.end());
 	Bytes picture(12, 0);
 	memcpy(picture.data(), "medbox.bmp", 10);          // 10 letters, its end 0, a pad 0

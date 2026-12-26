@@ -10,7 +10,7 @@
 // ONE PICTURE SPACE is one picture list and every chunk that names pictures by it. Three kinds of chunk name them (the game's loader reads its
 // table for these and for nothing else):
 //   - SHPPOLYS, a shape's polygons: 36 bytes each, the type at +0, the colour at +12. A polygon counts when its type is a textured one
-//     (model::EngineTypeIsTextured: the game's own eight) and its colour has bit 0x8000 clear; its picture number is the colour's low 15 bits;
+//     (model/textured_types.h: the game's own eight) and its colour has bit 0x8000 clear; its picture number is the colour's low 15 bits;
 //   - the SHPPOLYS of each of the shape's pieces (a SUBSHAPE in its SHPFRAGS): a piece uses its shape's list;
 //   - TEXTANIM, the textures that change: each frame of each sequence holds a picture number (model/texture_anim.h has the layout).
 //

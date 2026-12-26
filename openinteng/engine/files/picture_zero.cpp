@@ -12,7 +12,7 @@
 #include <algorithm>
 
 #include "shape_import.h"   // shape_chunks: the one checked walker of a chunk's children
-#include "uv_model.h"       // model::EngineTypeIsTextured: the game's eight textured types, kept in one place
+#include "../model/textured_types.h"   // model::TexturedType: the game's eight textured types, kept in one place
 
 namespace host
 {
@@ -131,7 +131,7 @@ namespace host
 				int32_t const type = IntAt(bytes, polygons.at + at);
 				int32_t const colour = IntAt(bytes, polygons.at + at + kPolygonColourAt);
 
-				if (!model::EngineTypeIsTextured(type) || (colour & kNotAPicture))
+				if (!model::TexturedType(type) || (colour & kNotAPicture))
 				{
 					continue;
 				}

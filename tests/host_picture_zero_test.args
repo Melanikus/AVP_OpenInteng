@@ -3,4 +3,3 @@
 tests/host_picture_zero_test.cpp
 openinteng/engine/files/picture_zero.cpp
 openinteng/engine/files/shape_import.cpp
-openinteng/engine/model/uv_model.cpp

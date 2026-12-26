@@ -7,6 +7,7 @@ openinteng/engine/files/shape_extract.cpp
 openinteng/engine/files/shape_identity.cpp
 openinteng/engine/files/shape_identity_data.cpp
 openinteng/engine/files/shape_import.cpp
+openinteng/engine/files/picture_zero.cpp
 openinteng/modes/object-placement/quick_create.cpp
 openinteng/engine/files/level_file.cpp
 avpx/avpx/engine/files/chunk.cpp
