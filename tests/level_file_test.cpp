@@ -690,6 +690,71 @@ static void TestEachOpenIsANewGeneration()
 		"a refused open holds no level (its number is not asked of it)");
 }
 
+// THE LEVEL'S IDENTITY (level_file.h LevelIdentity): which open of a level this is, and which swap of it. What outlives a frame and belongs to a level keeps it
+// and compares it, never an address: here the SAME file object holds one level after another, so the address is the same by construction
+static void TestTheLevelsIdentity()
+{
+	std::string const room = Room("identity");
+	std::string const first = room + "\\first.rif", second = room + "\\second.rif";
+	BaseLevel edit;
+	edit.topMessage = 9;
+	Bytes const original = BaseLevel().Make(), edited = edit.Make();
+	Make(first, original);
+	Make(second, original);
+
+	OpenLevelFile opened;
+	LevelIdentity const none = opened.Identity();
+	Check(none.open == 0 && none.swap == 0 && !SameOpen(none, none) && !SameLevel(none, none), "no level held: no identity, and it is the same as nothing, itself included");
+
+	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened, "the first level opens");
+	LevelIdentity const a = opened.Identity();
+	Check(a.open != 0 && a.swap == 0 && SameOpen(a, opened.Identity()) && SameLevel(a, opened.Identity()), "an open level has an identity: an open number, no swap yet, the same each time it is asked");
+
+	// a swap in memory: the same open, another level
+	Check(opened.ReplaceLevel(edited) == LevelOpenResult::Opened, "a level is swapped in");
+	LevelIdentity const swapped = opened.Identity();
+	Check(SameOpen(a, swapped) && !SameLevel(a, swapped) && swapped.swap == 1, "a swap keeps the open and is another level (its swap is 1)");
+	Check(opened.PutBackLevel(original) == LevelOpenResult::Opened && SameOpen(a, opened.Identity()) && !SameLevel(a, opened.Identity()) && !SameLevel(swapped, opened.Identity()) &&
+		opened.Identity().swap == 2, "the level put back is a swap too: the same bytes as at the open, and still not the chunks a holder took then");
+
+	// another level into the SAME file object: the address is the same, the identity is not
+	Check(opened.Open(second.c_str()) == LevelOpenResult::Opened, "a second level opens into the same file object");
+	LevelIdentity const b = opened.Identity();
+	Check(b.open != 0 && b.swap == 0 && !SameOpen(a, b) && !SameLevel(a, b), "it is another open: nothing kept for the first is taken for it");
+	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened && !SameOpen(a, opened.Identity()) && !SameOpen(b, opened.Identity()),
+		"the first file opened again is a third open: the file may have changed on the disk in between");
+
+	OpenLevelFile other;
+	Check(other.Open(second.c_str()) == LevelOpenResult::Opened && !SameOpen(other.Identity(), opened.Identity()) && !SameOpen(other.Identity(), a) && !SameOpen(other.Identity(), b),
+		"another file object's open has a number of its own");
+	Check(opened.Open((room + "\\not-there.rif").c_str()) == LevelOpenResult::CantRead && opened.Identity().open == 0, "a refused open holds no level and has no identity");
+
+	// AN OPEN NUMBER NEVER COMES BACK. The editor makes file objects that hold a level for a moment all the time (a swap's own, a save's check, a prompt's read), and
+	// each one closed moves the count the old 32-bit number is made from, which comes round after 65,536 of them. `other` stays open the whole time; no later open
+	// may ever have its number. 65,000 closes of empty objects come first (they cost nothing), then real opens across the place the old count came round
+	LevelIdentity const kept = other.Identity();
+
+	for (int i = 0; i < 65000; i++)
+	{
+		OpenLevelFile temporary;
+	}
+
+	size_t cameBack = 0, opens = 0;
+
+	for (int i = 0; i < 1200; i++)
+	{
+		if (opened.Open(first.c_str()) == LevelOpenResult::Opened)
+		{
+			opens++;
+			cameBack += SameOpen(kept, opened.Identity()) ? 1 : 0;
+		}
+	}
+
+	Check(opens == 1200 && cameBack == 0, Words("after 65,000 closes and 1,200 more opens, no open has the number of the level still held open",
+		(std::to_string(opens) + " opened, " + std::to_string(cameBack) + " with the held level's number").c_str()));
+	Check(SameLevel(kept, other.Identity()), "and the level held open all the while is still itself");
+}
+
 // A save with nothing changed writes the file's very bytes and makes a .bak of them
 static void TestSaveWithNothingChanged()
 {
@@ -1856,6 +1921,7 @@ int main()
 	TestTheTestsOwnLevel();
 	TestNothingOpen();
 	TestEachOpenIsANewGeneration();
+	TestTheLevelsIdentity();
 	TestSaveWithNothingChanged();
 	TestBackupIsMadeOnce();
 	TestChangedChunkIsWrittenIntoZeros();

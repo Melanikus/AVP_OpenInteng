@@ -748,6 +748,29 @@ OpenLevelFile::OpenLevelFile()
 	memset(fileLevelSum, 0, sizeof(fileLevelSum));
 }
 
+bool SameOpen(LevelIdentity const & a, LevelIdentity const & b)
+{
+	return a.open != 0 && a.open == b.open;
+}
+
+bool SameLevel(LevelIdentity const & a, LevelIdentity const & b)
+{
+	return SameOpen(a, b) && a.swap == b.swap;
+}
+
+LevelIdentity OpenLevelFile::Identity() const
+{
+	LevelIdentity identity;
+
+	if (level)
+	{
+		identity.open = generation / kGenerationsAnOpen;
+		identity.swap = generation % kGenerationsAnOpen;
+	}
+
+	return identity;
+}
+
 OpenLevelFile::~OpenLevelFile()
 {
 	Close();

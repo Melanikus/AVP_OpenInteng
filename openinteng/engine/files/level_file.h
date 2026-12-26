@@ -29,6 +29,7 @@
 #define AVP_OPENINTENG_LEVEL_FILE_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <map>
 #include <string>
 #include <set>
@@ -101,6 +102,21 @@ LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, 
 
 // One level file, opened to be edited. It holds the game's own loaded level, the file's bytes as they were read, and where in them
 // each loaded chunk came from.
+// WHICH LEVEL THIS IS: the identity of one open of a level. A cache, a draft or a take-back that outlives a frame keeps this and compares it; it never
+// compares the address of the open file or of its chunks, because an address does not name a level: the next open can stand where the last one stood, and
+// a level swapped in memory (ReplaceLevel) keeps the file object and gets new chunks.
+struct LevelIdentity
+{
+	uint64_t open = 0;   // which open: from one count for the whole program, taken when a level is opened. Never the same twice in a run; 0 is no level
+	uint64_t swap = 0;   // how many times that open's level has been swapped in memory since (ReplaceLevel, PutBackLevel, TakeAtOpen): 0 at the open
+};
+
+// The same open of a level, whatever was swapped in since: for work that must live through its own level's edits and end with the open. False when either is no level
+bool SameOpen(LevelIdentity const & a, LevelIdentity const & b);
+
+// The same open AND the same swap, so the very chunks: for a copy of what the chunks hold, or a number that names something in them. False when either is no level
+bool SameLevel(LevelIdentity const & a, LevelIdentity const & b);
+
 class OpenLevelFile
 {
 public:
@@ -172,6 +188,9 @@ public:
 	// whole program), so a cache made for one level is never taken for the next one opened (Vasquez 11-20: it went back to 0, and the Waypoint paint's game module
 	// numbers were a first level's on a second one)
 	unsigned Generation() const { return generation; }
+
+	// The identity of the level held now (LevelIdentity, above); no level: { 0, 0 }
+	LevelIdentity Identity() const;
 
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; Generation() alone misses a same-size edit.
