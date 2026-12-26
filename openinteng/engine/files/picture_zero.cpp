@@ -118,8 +118,17 @@ namespace host
 			return true;
 		}
 
-		// ONE SHPPOLYS: where the colour of each counted polygon that names 0 lies; the polygons counted for a number past 4095
-		bool WalkPolygons(std::vector<char> const &bytes, PictureZeroSpan const &polygons, std::vector<size_t> *colourAt, size_t *pastTwelveBits, std::string *why)
+		// A number a polygon or a frame names is marked as named, when it is one the free number could be (kPictureZeroFirstFree to kPictureZeroLastFree)
+		void MarkNamed(std::vector<bool> *named, int32_t number)
+		{
+			if (number >= kPictureZeroFirstFree && number <= kPictureZeroLastFree && (size_t)number < named->size())
+			{
+				(*named)[(size_t)number] = true;
+			}
+		}
+
+		// ONE SHPPOLYS: where the colour of each counted polygon that names 0 lies; the polygons counted for a number past 4095; every number a counted polygon names
+		bool WalkPolygons(std::vector<char> const &bytes, PictureZeroSpan const &polygons, std::vector<size_t> *colourAt, size_t *pastTwelveBits, std::vector<bool> *named, std::string *why)
 		{
 			if (polygons.size % kPolygonBytes != 0)
 			{
@@ -136,6 +145,8 @@ namespace host
 					continue;
 				}
 
+				MarkNamed(named, colour & kPictureBits);
+
 				if ((colour & kPictureBits) == 0)
 				{
 					colourAt->push_back(polygons.at + at + kPolygonColourAt);
@@ -151,7 +162,7 @@ namespace host
 
 		// ONE TEXTANIM, walked as the game's own reader walks it: where each frame's picture number that is 0 lies. The chunk must end exactly
 		// where the walk ends
-		bool WalkAnim(std::vector<char> const &bytes, PictureZeroSpan const &anim, std::vector<size_t> *pictureAt, std::string *why)
+		bool WalkAnim(std::vector<char> const &bytes, PictureZeroSpan const &anim, std::vector<size_t> *pictureAt, std::vector<bool> *named, std::string *why)
 		{
 			char const *const cut = "a texture animation (TEXTANIM) does not fit its bytes";
 			size_t left = anim.size;
@@ -216,7 +227,11 @@ namespace host
 					// the sequence's picture numbers come first, one a frame
 					for (int32_t k = 0; k < frames; k++)
 					{
-						if (IntAt(bytes, at + (size_t)k * sizeof(int32_t)) == 0)
+						int32_t const picture = IntAt(bytes, at + (size_t)k * sizeof(int32_t));
+
+						MarkNamed(named, picture);
+
+						if (picture == 0)
 						{
 							pictureAt->push_back(at + (size_t)k * sizeof(int32_t));
 						}
@@ -257,10 +272,13 @@ namespace host
 			return true;
 		}
 
-		// The lowest number from kPictureZeroFirstFree to kPictureZeroLastFree that no entry has; 0 when every one is taken
-		int32_t FreeNumber(std::vector<int32_t> const &indexes)
+		// The lowest number from kPictureZeroFirstFree to kPictureZeroLastFree that no entry has AND that no polygon or frame names; 0 when every one is taken. (A number
+		// something names with no entry for it shows no picture today: were picture 0 moved onto it, that polygon would show picture 0's picture, unasked.)
+		int32_t FreeNumber(std::vector<int32_t> const &indexes, std::vector<bool> const &named)
 		{
-			std::vector<bool> taken((size_t)kPictureZeroLastFree + 1, false);
+			std::vector<bool> taken = named;
+
+			taken.resize((size_t)kPictureZeroLastFree + 1, false);
 
 			for (int32_t const index : indexes)
 			{
@@ -662,6 +680,7 @@ namespace host
 		// THE FIRST PASS: read only
 		std::vector<size_t> indexAt, colourAt, pictureAt;
 		std::vector<int32_t> indexes;
+		std::vector<bool> named((size_t)kPictureZeroLastFree + 1, false);   // the numbers some polygon or frame names
 
 		if (!WalkList(*bytes, space.list, &indexAt, &indexes, why))
 		{
@@ -670,7 +689,7 @@ namespace host
 
 		for (PictureZeroSpan const &one : space.polygons)
 		{
-			if (!WalkPolygons(*bytes, one, &colourAt, &counted.pastTwelveBits, why))
+			if (!WalkPolygons(*bytes, one, &colourAt, &counted.pastTwelveBits, &named, why))
 			{
 				return PictureZeroResult::Refused;
 			}
@@ -678,7 +697,7 @@ namespace host
 
 		for (PictureZeroSpan const &one : space.anims)
 		{
-			if (!WalkAnim(*bytes, one, &pictureAt, why))
+			if (!WalkAnim(*bytes, one, &pictureAt, &named, why))
 			{
 				return PictureZeroResult::Refused;
 			}
@@ -709,11 +728,11 @@ namespace host
 			return PictureZeroResult::Refused;
 		}
 
-		int32_t const moveTo = FreeNumber(indexes);
+		int32_t const moveTo = FreeNumber(indexes, named);
 
 		if (moveTo == 0)
 		{
-			Refuse(why, "the picture list has no free number from 1 to 4095");
+			Refuse(why, "no number from 1 to 4095 is free: each is a picture of the list, or named by a polygon or an animation frame");
 			return PictureZeroResult::Refused;
 		}
 

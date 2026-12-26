@@ -543,6 +543,25 @@ static int32_t SubShapePicture(Bytes const &shape, char const *holder)
 	return -1;
 }
 
+// 2b: the free number is one that nothing names either. A polygon that names a number the list does not hold shows no picture; were picture 0 moved onto that number, the
+// polygon would show picture 0's picture, unasked
+static void TestTheFreeNumberNothingNames()
+{
+	puts("2b. the free number is one no polygon and no frame names");
+
+	std::vector<size_t> indexAt, pictureAt;
+	Made made = Make(ListPayload({ { 0, "zero.bmp" }, { 1, "one.bmp" } }, &indexAt), { PolygonsPayload({ { kTextured, 0 }, { kTextured, 2 } }) }, { AnimPayload({ 3, 1 }, &pictureAt) });
+	PictureZeroDone done;
+	std::string why;
+
+	PictureZeroResult const result = PictureZero_Renumber(&made.bytes, made.space, &done, &why);
+
+	Check(result == PictureZeroResult::Done && done.movedTo == 4,
+		"the list holds 0 and 1, a polygon names 2 and a frame names 3 (neither is a picture of the list): picture 0 is numbered 4 (it is " + std::to_string(done.movedTo) + ")");
+	Check((At(made.bytes, made.space.polygons[0].at + 36 + 12) & 0x7fff) == 2 && At(made.bytes, made.space.anims[0].at + pictureAt[0]) == 3,
+		"the polygon that named 2 and the frame that named 3 are as they were: they name no picture, as before");
+}
+
 // 8b: a shape's other skins (ASALTTEX) and its morph frames (SHPMORPH) are sub-shapes that use the shape's list, as its pieces do: the game hands each of them the shape's
 // own picture table. A polygon of one that names picture 0 moves with the entry
 static void TestSkinsAndMorphFrames()
@@ -687,6 +706,7 @@ int main()
 {
 	TestTheMove();
 	TestTheFreeNumber();
+	TestTheFreeNumberNothingNames();
 	TestHostileBytes();
 	TestNoEntryAndPastTwelveBits();
 	TestTheEightTypes();

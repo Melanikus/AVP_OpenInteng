@@ -16,7 +16,7 @@
 //   - TEXTANIM, the textures that change: each frame of each sequence holds a picture number (model/texture_anim.h has the layout).
 //
 // WHAT IS DONE, in place: no chunk changes its size, so every byte this does not mean to change stays as it was.
-//   - the FREE NUMBER is the lowest number from 1 up that no entry of the list has, and at most 0xfff (the original editor reads twelve bits of
+//   - the FREE NUMBER is the lowest number from 1 up that no entry of the list has and no polygon or frame names, and at most 0xfff (the original editor reads twelve bits of
 //     the colour, the game fifteen: up to 0xfff both read the same number);
 //   - every entry whose index is 0 gets it; every counted polygon naming 0 gets it in its colour's low bits (the other bits kept); every frame
 //     naming 0 gets it. A polygon or a frame that named 0 with no entry 0 in the list is moved too: it named no picture before and names none after;
