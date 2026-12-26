@@ -2,6 +2,7 @@
 
 #include "shape_update.h"
 #include "shape_import.h"   // the chunk helpers (Frost's, one hardened walker for hostile bytes)
+#include "../../engine/model/textured_types.h"   // model::TexturedType: which polygons name a picture
 
 #include <math.h>
 #include <string.h>
@@ -1646,6 +1647,123 @@ namespace host
 		return ShapeUpdateResult::Done;
 	}
 
+	// THE PIECES THE LEVEL KEEPS, UNDER THE FILE'S LIST. The made shape's picture list is the file's; the pieces kept from the level (keepLevelPieces) still hold the
+	// numbers of the level's copy of the list. Where the two number a picture otherwise, each kept piece's polygon is given the number the made list has for the SAME
+	// PICTURE, found by its name (folded as the list's own merge folds it). A polygon whose number the level's list does not hold named no picture, and is left. A picture
+	// the made list does not hold has no number to take: false, with the words, and nothing changed (every number is worked out before one is written).
+	static bool RenumberKeptPieces(Bytes const &level, PictureZeroSpace const &levelSpace, Bytes *made, std::string *why)
+	{
+		PictureZeroSpace madeSpace;
+		bool madeOwnList = false;
+		std::string notSaid;
+
+		if (!PictureZero_SpaceOfShape(*made, 0, made->size(), &madeSpace, &madeOwnList, &notSaid) || !madeOwnList)
+		{
+			return true;   // the made shape has no list of its own to go by: the walk after this says what it finds
+		}
+
+		// (each span is its list's payload: the list's chunk starts a heading before it)
+		Span const wasList = { levelSpace.list.at - kHeadingBytes, levelSpace.list.size + kHeadingBytes };
+		Span const nowList = { madeSpace.list.at - kHeadingBytes, madeSpace.list.size + kHeadingBytes };
+		std::vector<BitmapEntry> was, now;
+		int32_t head = 0;
+
+		if (!ReadBitmaps(level, wasList, &head, &was) || !ReadBitmaps(*made, nowList, &head, &now))
+		{
+			Fail(why, "a picture list can't be read to keep the level's pieces on their pictures");
+			return false;
+		}
+
+		std::vector<Span> top;
+		std::vector<std::pair<size_t, int32_t> > writes;   // where a colour word lies, and the word it gets
+
+		if (!Children(*made, kHeadingBytes, made->size(), &top))
+		{
+			Fail(why, "the made shape can't be walked to keep the level's pieces on their pictures");
+			return false;
+		}
+
+		for (Span const &part : top)
+		{
+			if (!NameIs(*made, part.at, "SHPFRAGS"))
+			{
+				continue;
+			}
+
+			std::vector<Span> pieces;
+
+			if (!Children(*made, part.at + kHeadingBytes, part.at + part.size, &pieces))
+			{
+				Fail(why, "the level's pieces (SHPFRAGS) can't be walked");
+				return false;
+			}
+
+			for (Span const &piece : pieces)
+			{
+				std::vector<Span> inside;
+
+				if (!NameIs(*made, piece.at, "SUBSHAPE"))
+				{
+					continue;
+				}
+
+				if (!Children(*made, piece.at + kHeadingBytes, piece.at + piece.size, &inside))
+				{
+					Fail(why, "one of the level's pieces (SUBSHAPE) can't be walked");
+					return false;
+				}
+
+				for (Span const &one : inside)
+				{
+					if (!NameIs(*made, one.at, "SHPPOLYS"))
+					{
+						continue;
+					}
+
+					// 36 bytes a polygon: its type at +0, its colour word at +12 (the picture's number in its low 15 bits, unless bit 0x8000 says it names none)
+					for (size_t at = one.at + kHeadingBytes; at + 36 <= one.at + one.size; at += 36)
+					{
+						int32_t const colour = IntAt(*made, at + 12);
+
+						if (!model::TexturedType(IntAt(*made, at)) || (colour & 0x8000))
+						{
+							continue;
+						}
+
+						int32_t const number = colour & 0x7fff;
+						auto const old = std::find_if(was.begin(), was.end(), [number](BitmapEntry const &e) { return e.index == number; });
+
+						if (old == was.end())
+						{
+							continue;
+						}
+
+						std::string const name = Folded(old->name);
+						auto const here = std::find_if(now.begin(), now.end(), [&name](BitmapEntry const &e) { return Folded(e.name) == name; });
+
+						if (here == now.end())
+						{
+							Fail(why, ("a piece the level keeps names the picture " + old->name + ", which the shape file's list does not hold: the shape is not brought up to date").c_str());
+							return false;
+						}
+
+						if (here->index != number)
+						{
+							writes.push_back(std::make_pair(at + 12, (colour & ~0x7fff) | here->index));
+						}
+					}
+				}
+			}
+		}
+
+		for (std::pair<size_t, int32_t> const &one : writes)
+		{
+			PutIntAt(made, one.first, one.second);
+		}
+
+		return true;
+	}
+
 	// NO PICTURE NUMBERED 0 (picture_zero.h). The update brings a shape in from outside at every open: its polygons, pieces and animations come from the
 	// file, its list is the file's (each entry with the flags of the level's entry of the same name), and its pieces are the level's own when they are kept. What the
 	// level keeps names its pictures by the LEVEL's list, what the file gives by the FILE's. So each is mended on its own first, by its own list, with the
@@ -1672,8 +1790,9 @@ namespace host
 		bool levelOwnList = false, hasList = false;
 		std::string zeroWhy;
 
-		if (PictureZero_SpaceOfShape(level, 0, level.size(), &levelSpace, &levelOwnList, &zeroWhy) && levelOwnList &&
-			PictureZero_Renumber(&level, levelSpace, &inLevel, &zeroWhy) == PictureZeroResult::Refused)
+		bool const levelWalked = PictureZero_SpaceOfShape(level, 0, level.size(), &levelSpace, &levelOwnList, &zeroWhy);
+
+		if (levelWalked && levelOwnList && PictureZero_Renumber(&level, levelSpace, &inLevel, &zeroWhy) == PictureZeroResult::Refused)
 		{
 			Fail(why, zeroWhy.c_str());
 			return ShapeUpdateResult::BadShape;
@@ -1696,6 +1815,13 @@ namespace host
 		if (result != ShapeUpdateResult::Done)
 		{
 			return result;
+		}
+
+		// the pieces the level keeps go on naming their pictures, under the list the made shape holds (RenumberKeptPieces, above)
+		if (keepLevelPieces && levelWalked && levelOwnList && !RenumberKeptPieces(level, levelSpace, newShape, why))
+		{
+			newShape->clear();
+			return ShapeUpdateResult::BadFile;
 		}
 
 		PictureZeroSpace space;
