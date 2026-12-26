@@ -1060,7 +1060,15 @@ bool LinkMakeCurrent(int32_t module)
 
 	if (host::ReadModuleLinks(LevelObjects_Level(), module, &items))
 	{
-		linkTree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; });
+		std::string reason;
+
+		if (!linkTree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; }, &reason))
+		{
+			// a list that is not sound is not made current and is not written: the module keeps what the level holds
+			linkTree.reset();
+			Answer("Module " + ModuleNameOfIndex(module) + ": its list of links is not sound (" + reason + "), so it is not made current and nothing of it is written");
+			return false;
+		}
 	}
 
 	// changed = 0 (0x4c2959 / 0x4c9766, row ML-M-19). (Until 2026-11-16 this marked it changed, citing FUN_004c10c0 0x4c14df, which Set Current does not call.)
@@ -1100,7 +1108,8 @@ void LinkSetCurrent()
 // AutoLink > Add Reverse Links: Module (0x12c, FUN_004c86b0 with the picked modules) and Environment (0x12d, FUN_004c86b0(0): every module). The rules and what
 // is named are in reverse_links.h; here the current module's links are written first (the first make-current does that) and the current module is made
 // current again at the end (0x4c88e9). Then the level FILE is written (FUN_004719e0 at 0x4c8903; SaveAtIntengsPoint).
-void MakeTheCurrentModuleCurrentAgain(int32_t current)
+// Returns the words of why it could not be (a list that is not sound is not loaded), else an empty string.
+std::string MakeTheCurrentModuleCurrentAgain(int32_t current)
 {
 	// the module that was current is made current again: its tree is loaded from what was written
 	linkTree.reset();
@@ -1115,11 +1124,19 @@ void MakeTheCurrentModuleCurrentAgain(int32_t current)
 
 		if (host::ReadModuleLinks(LevelObjects_Level(), current, &items))
 		{
-			linkTree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; });
+			std::string reason;
+
+			if (!linkTree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; }, &reason))
+			{
+				linkTree.reset();
+				return "module " + ModuleNameOfIndex(current) + ": its list of links is not sound (" + reason + "), so it is not the current module";
+			}
 		}
 
 		linkTree->MarkChanged();
 	}
+
+	return std::string();
 }
 
 void AddReverseLinksCommand(bool all)
@@ -1163,13 +1180,14 @@ void AddReverseLinksCommand(bool all)
 		return;
 	}
 
-	MakeTheCurrentModuleCurrentAgain(current);
+	std::string const notCurrent = MakeTheCurrentModuleCurrentAgain(current);
 	LoadTheObjectListAgain();
 
 	std::string const saved = SaveAtIntengsPoint();   // FUN_004c86b0's end, 0x4c8903: the level FILE written
 
 	Answer("Add Reverse Links: " + std::to_string(counts.walked) + " modules walked, " + std::to_string(counts.linksAdded) + " links added in " + std::to_string(counts.changed) + " modules" +
-		(counts.skipped > 0 ? ", " + std::to_string(counts.skipped) + " with no module data skipped (inteng makes it)" : std::string()) + "; " + saved);
+		(counts.skipped > 0 ? ", " + std::to_string(counts.skipped) + " with no module data skipped (inteng makes it)" : std::string()) + "; " + saved +
+		(notCurrent.empty() ? std::string() : "; " + notCurrent));
 }
 
 // AutoLink > Module (0xa1), Environment (0xa2), Module (delete old) (0xa5), Environment (delete old) (0xa6): FUN_004c8930 (a copy of the picks, or 0 for every module; delete old 0 or 1),
@@ -1315,7 +1333,13 @@ void AutoLinkFrame()
 	AutoLinkShow_End();
 
 	// AutoLink makes the module that was current current again (FUN_004c10c0(kept, 0, 0), 0x4c8abc); Load from file does not (FUN_004c8be0 0x4c908e-0x4c90af): its last module stays
-	MakeTheCurrentModuleCurrentAgain(autoLinkFromFile ? counts.lastObject : autoLinkKept);
+	std::string const notCurrent = MakeTheCurrentModuleCurrentAgain(autoLinkFromFile ? counts.lastObject : autoLinkKept);
+
+	if (!notCurrent.empty())
+	{
+		why += (why.empty() ? std::string() : "; ") + notCurrent;
+	}
+
 	LoadTheObjectListAgain();                          // FUN_004719e0, 0x4c8acd / 0x4c909d
 	autoLinkKept = -1;
 

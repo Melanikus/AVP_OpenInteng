@@ -144,6 +144,8 @@ namespace host
 	bool LinkTree::Branch(int32_t module)
 	{
 		Node *node = root;
+		int const changedBefore = root->changed;
+		int nesting = 0;   // the branches the walk has gone into: where the new branch would nest
 
 		root->changed = 1;
 
@@ -167,7 +169,19 @@ namespace host
 				}
 			}
 
+			if (node->branch && !node->closed)
+			{
+				nesting++;
+			}
+
 			node = (!node->branch || node->closed) ? node->next : node->branch;
+		}
+
+		// no branch nests deeper than kLinkMostNesting: the tree is as it was
+		if (nesting >= kLinkMostNesting)
+		{
+			root->changed = changedBefore;
+			return false;
 		}
 
 		node->branch = new Node(module);
@@ -657,11 +671,77 @@ namespace host
 		}
 	}
 
-	void LinkTree::Load(LinkItem const *items, int count, std::function<bool(int32_t)> const &exists)
+	namespace
 	{
+		// Whether a list can be loaded (LinkTree::Load): one pass in the order LoadItems walks it, with a stack of the places the branches the walk is in end at (its bottom is the
+		// list's count). Only an item that LOADS as a branch is judged and pushed (exists says yes and its branch number is not 0), as in LoadItems; an end is dropped when the walk passes it.
+		bool ListIsSound(LinkItem const *items, int count, std::function<bool(int32_t)> const &exists, std::string *why)
+		{
+			auto const refuse = [why](std::string const &words)
+			{
+				if (why)
+				{
+					*why = words;
+				}
+
+				return false;
+			};
+
+			if (count < 0 || (count > 0 && !items))
+			{
+				return refuse("the list has no items to read");
+			}
+
+			if (count > kLinkListMostItems)
+			{
+				return refuse("the list holds " + std::to_string(count) + " items, more than the " + std::to_string(kLinkListMostItems) + " a list may hold");
+			}
+
+			std::vector<int> ends(1, count);   // the end (the place after a branch's last item, 0-based) of the list, then of each branch the walk is in
+
+			for (int place = 0; place < count; place++)
+			{
+				while (ends.size() > 1 && place >= ends.back())
+				{
+					ends.pop_back();
+				}
+
+				LinkItem const &item = items[place];
+
+				if (item.branchNo == 0 || !exists(item.objectIndex))
+				{
+					continue;
+				}
+
+				// the branch ends at its own 1-based place or after it, and not past the end of the branch it is in
+				if (item.branchNo < place + 1 || item.branchNo > ends.back())
+				{
+					return refuse("the branch of item " + std::to_string(place + 1) + " ends at " + std::to_string(item.branchNo) + ", which is not between its own place and the end of the branch it is in");
+				}
+
+				if ((int)ends.size() > kLinkMostNesting)
+				{
+					return refuse("the branches nest deeper than " + std::to_string(kLinkMostNesting));
+				}
+
+				ends.push_back(item.branchNo);
+			}
+
+			return true;
+		}
+	}
+
+	bool LinkTree::Load(LinkItem const *items, int count, std::function<bool(int32_t)> const &exists, std::string *why)
+	{
+		if (!ListIsSound(items, count, exists, why))
+		{
+			return false;
+		}
+
 		int cursor = 0;
 
 		LoadItems(*this, items, count, 0, count, 0, &cursor, exists);
+		return true;
 	}
 
 	int32_t LinkTree::RootModule() const

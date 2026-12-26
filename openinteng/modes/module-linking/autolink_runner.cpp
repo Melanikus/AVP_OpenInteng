@@ -44,6 +44,7 @@ namespace host
 		bool ended = false;
 		bool stoppedWell = true;
 		std::string stopWhy;
+		std::string listRefused;   // a module's list of links is not sound (module_links.h): the run is stopped, no module of it is written, and this says which and why
 
 		// ---- between the threads
 		struct Message
@@ -335,6 +336,12 @@ namespace host
 
 		for (Parts::Message &message : got)
 		{
+			// a refused list stops the run: what the worker went on to post about modules after it is not put in any tree
+			if (!p.listRefused.empty() && message.kind != Parts::Message::Kind::Finished)
+			{
+				continue;
+			}
+
 			if (message.kind == Parts::Message::Kind::Begun)
 			{
 				// FUN_004c10c0(i, deleteOld, 0): i's tree from its VMDARRAY, or empty with deleteOld; changed put on (0x4c14df). A module this run made current before (Load from file
@@ -349,7 +356,14 @@ namespace host
 				{
 					std::set<int32_t> const &modules = p.records.scene.moduleNumbers;
 
-					tree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; });
+					std::string reason;
+
+					if (!tree->Load(items.data(), (int)items.size(), [&modules](int32_t index) { return modules.count(index) != 0; }, &reason))
+					{
+						p.listRefused = "the list of links of module " + std::to_string((long long)object) + " is not sound (" + reason + ")";
+						p.cancel.store(true);
+						continue;
+					}
 				}
 
 				tree->MarkChanged();
@@ -415,6 +429,18 @@ namespace host
 
 		Step(&rest);
 		p.ended = true;
+
+		// a list that is not sound stops the run before anything is written
+		if (!p.listRefused.empty())
+		{
+			if (counts)
+			{
+				*counts = p.counts;
+			}
+
+			*why = p.listRefused;
+			return AutoLinkResult::ListNotSound;
+		}
 
 		std::string writeWhy;
 		AutoLinkResult const result = AutoLink_WriteTrees(open ? open : p.open, p.trees, &p.counts.written, &p.counts.skipped, &writeWhy);

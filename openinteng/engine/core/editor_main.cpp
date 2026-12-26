@@ -2192,7 +2192,7 @@ static unsigned waypointViewsSeen = ~0u;             // WaypointMode::ViewsMade 
 static bool waypointPanning = false;                 // Shift + right drag in a pane of Edit Extents (DAT_0091bf08)
 static int waypointPanPane = 0;                      // its pane (DAT_0091bf18: 0 top left, 1 top right, 2 bottom left)
 static int32_t waypointPanAt[2] = { 0, 0 };          // where the mouse was, in the 640 x 480 picture (DAT_0091bf10 / bf14)
-void MakeTheCurrentModuleCurrentAgain(int32_t current);
+std::string MakeTheCurrentModuleCurrentAgain(int32_t current);
 int32_t visibleDistance = 0;   // AutoLink > Set Visibility (DAT_00704378): metres x 100000; 0 keeps every module (inteng's start value is not on disk: 0 is assumed)
 extern double local_scale;
 void DeleteTheModuleData();
