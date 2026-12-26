@@ -8,6 +8,7 @@
 #include <string.h>
 
 #include <algorithm>
+#include <map>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -1647,35 +1648,39 @@ namespace host
 		return ShapeUpdateResult::Done;
 	}
 
-	// The entry the GAME shows for a picture number: it fills its table in the list's order and passes over an entry marked "not on this machine" (flag 0x800), so of
-	// several entries with one number the LAST one not so marked is the picture. list.size() when the number shows none.
-	static size_t ShownEntry(std::vector<BitmapEntry> const &list, int32_t number)
+	// ONE LIST AS THE GAME SHOWS IT, made once from the list. The game fills its table in the list's order and passes over an entry marked "not on this machine" (flag
+	// 0x800), so of several entries with one number the LAST one not so marked is the picture. Here: for each number the entry it shows, and for each (folded) name the
+	// number under which the list shows it (the first such entry's, in the list's order). A list is a stranger's and may hold 65,535 entries, and a shape many thousand
+	// polygons: with the table every look is one step, whatever the lengths; walking the list at every look made a long list cost its length squared.
+	struct ShownList
 	{
-		size_t shown = list.size();
+		std::vector<int32_t> entryOf;                // by number, 0 to 32767: the entry the number shows, -1 for none
+		std::map<std::string, int32_t> numberOf;     // by folded name: the number that shows the picture of that name
+	};
+
+	static ShownList ShownOf(std::vector<BitmapEntry> const &list)
+	{
+		ShownList shown;
+
+		shown.entryOf.assign(32768, -1);
 
 		for (size_t i = 0; i < list.size(); i++)
 		{
-			if (list[i].index == number && !(list[i].flags & 0x800))
+			if (list[i].index >= 0 && list[i].index < 32768 && !(list[i].flags & 0x800))
 			{
-				shown = i;
+				shown.entryOf[(size_t)list[i].index] = (int32_t)i;
+			}
+		}
+
+		for (size_t i = 0; i < list.size(); i++)
+		{
+			if (list[i].index >= 0 && list[i].index < 32768 && shown.entryOf[(size_t)list[i].index] == (int32_t)i)
+			{
+				shown.numberOf.insert(std::make_pair(Folded(list[i].name), list[i].index));   // (insert keeps the first of a name)
 			}
 		}
 
 		return shown;
-	}
-
-	// The number under which a list shows the picture of this (folded) name: an entry of that name that is the one its own number shows. -1 when none
-	static int32_t NumberShowing(std::vector<BitmapEntry> const &list, std::string const &foldedName)
-	{
-		for (size_t i = 0; i < list.size(); i++)
-		{
-			if (Folded(list[i].name) == foldedName && ShownEntry(list, list[i].index) == i)
-			{
-				return list[i].index;
-			}
-		}
-
-		return -1;
 	}
 
 	// THE PIECES THE LEVEL KEEPS, UNDER THE MADE SHAPE'S LIST. The made shape's picture list is the file's; the pieces kept from the level (keepLevelPieces) still hold the
@@ -1800,14 +1805,18 @@ namespace host
 			return false;
 		}
 
+		ShownList const wasShown = ShownOf(was), nowShown = ShownOf(now);
+
 		// do the two lists show every picture of the level's under the number it had?
 		bool sameNumbers = true;
 
-		for (size_t i = 0; i < was.size(); i++)
+		for (size_t i = 0; i < was.size() && sameNumbers; i++)
 		{
-			if (ShownEntry(was, was[i].index) == i)
+			if (was[i].index >= 0 && was[i].index < 32768 && wasShown.entryOf[(size_t)was[i].index] == (int32_t)i)
 			{
-				sameNumbers = sameNumbers && NumberShowing(now, Folded(was[i].name)) == was[i].index;
+				std::map<std::string, int32_t>::const_iterator const here = nowShown.numberOf.find(Folded(was[i].name));
+
+				sameNumbers = here != nowShown.numberOf.end() && here->second == was[i].index;
 			}
 		}
 
@@ -1822,19 +1831,20 @@ namespace host
 		for (Named const &one : named)
 		{
 			int32_t const colour = IntAt(*made, one.colourAt);
-			int32_t const number = colour & 0x7fff;
-			size_t const old = ShownEntry(was, number);
+			int32_t const number = colour & 0x7fff;   // (0 to 32767: inside the table)
+			int32_t const old = wasShown.entryOf[(size_t)number];
 
-			if (old == was.size())
+			if (old < 0)
 			{
 				continue;
 			}
 
-			int32_t const here = NumberShowing(now, Folded(was[old].name));
+			std::map<std::string, int32_t>::const_iterator const shownAs = nowShown.numberOf.find(Folded(was[(size_t)old].name));
+			int32_t const here = shownAs == nowShown.numberOf.end() ? -1 : shownAs->second;
 
 			if (here < 0)
 			{
-				Fail(why, ("a piece the level keeps names the picture " + was[old].name + ", which the shape file's list does not hold: the shape is not brought up to date").c_str());
+				Fail(why, ("a piece the level keeps names the picture " + was[(size_t)old].name + ", which the shape file's list does not hold: the shape is not brought up to date").c_str());
 				return false;
 			}
 

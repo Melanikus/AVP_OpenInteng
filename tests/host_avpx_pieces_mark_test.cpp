@@ -23,6 +23,7 @@
 #include <functional>
 #include <limits>
 #include <set>
+#include <chrono>
 #include <string>
 #include <tuple>
 #include <utility>
@@ -1059,6 +1060,88 @@ static void TestKeptPiecesEdges()
 	}
 }
 
+// The kept pieces on LONG lists: a list is a stranger's and may hold tens of thousands of entries, and a piece thousands of polygons. The work must not grow with the
+// list's length squared: a level made so must not make its open stand still
+static void TestKeptPiecesOnLongLists()
+{
+	printf("the update and the level's kept pieces: long lists are done in a short time\n");
+
+	int32_t const many = 30000, polygonCount = 2000;
+	std::vector<std::pair<int32_t, std::string> > levelPictures, filePictures;
+
+	for (int32_t i = 0; i < many; i++)
+	{
+		// the level numbers its pictures from 1, the file the same pictures from 2: every number moves by one
+		levelPictures.push_back(std::make_pair(i + 1, "p" + std::to_string(i) + ".bmp"));
+		filePictures.push_back(std::make_pair(i + 2, "p" + std::to_string(i) + ".bmp"));
+	}
+
+	Bytes polygons((size_t)polygonCount * 36, 0);
+
+	for (int32_t i = 0; i < polygonCount; i++)
+	{
+		int32_t const type = 21, colour = (i * 13) % many + 1;
+
+		memcpy(polygons.data() + (size_t)i * 36, &type, 4);
+		memcpy(polygons.data() + (size_t)i * 36 + 12, &colour, 4);
+	}
+
+	int32_t const box[6] = { 100, -3, 3, -50, 1001, 1 };
+	Bytes const shape = Chunk("REBSHAPE", Join({ Header(2, 1, 1004.5f, box, 42, {}), Points({ 100, -50, 7, -3, 3, 1001 }), PolygonNaming(2), Chunk("SHPMORPH", Blob("FRMMORPH", 22)), Blob("SHPPRPRO", 23) }));
+	Bytes const levelList = PictureList("BMPLSTST", levelPictures);
+	Bytes const file = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", filePictures) })), shape }));
+	Bytes const pieces = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), Chunk("SHPPOLYS", polygons) })));
+	Bytes out;
+	std::string why;
+	std::chrono::steady_clock::time_point const began = std::chrono::steady_clock::now();
+	ShapeUpdateResult const result = UpdateKeeping(levelList, pieces, file, &out, &why);
+	long long const took = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - began).count();
+	Part const frags = Find(PartsOf(out, 12, out.size()), "SHPFRAGS");
+	bool moved = result == ShapeUpdateResult::Done && frags.size != 0;
+
+	if (moved)
+	{
+		std::vector<Part> const inPiece = PartsOf(out, frags.at + 12, frags.at + frags.size);
+		Part const made = inPiece.empty() ? Part() : Find(PartsOf(out, inPiece[0].at + 12, inPiece[0].at + inPiece[0].size), "SHPPOLYS");
+
+		moved = made.size == 12 + (size_t)polygonCount * 36;
+
+		for (int32_t i = 0; moved && i < polygonCount; i++)
+		{
+			moved = IntAt(out, made.at + 12 + (size_t)i * 36 + 12) == (i * 13) % many + 2;
+		}
+	}
+
+	Check(moved, "two lists of 30,000 pictures that number each one otherwise, and a kept piece of 2,000 polygons: every polygon names its picture's new number (" + why + ")");
+	Check(took < 3000, "and it takes a short time: under 3 seconds (" + std::to_string(took) + " ms)");
+
+	{
+		// the case that cost the most when a list was walked at every look: the file holds the level's very list (so every entry is looked up, none ends the search early),
+		// and the kept piece holds an animation (so the two lists are compared entry by entry)
+		Bytes const sameFile = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", levelPictures) })), shape }));
+		Bytes const animated = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), Chunk("SHPPOLYS", polygons), Blob("TEXTANIM", 0) })));
+		Bytes same;
+		std::chrono::steady_clock::time_point const sameBegan = std::chrono::steady_clock::now();
+		ShapeUpdateResult const sameResult = UpdateKeeping(levelList, animated, sameFile, &same, &why);
+		long long const sameTook = (long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - sameBegan).count();
+
+		Check(sameResult == ShapeUpdateResult::Done, "the same lists in the level and the file, and a kept piece with an animation: brought up to date (" + why + ")");
+		Check(sameTook < 3000, "and it takes a short time: under 3 seconds (" + std::to_string(sameTook) + " ms; walking the list at every look took its length squared)");
+	}
+
+	{
+		// an empty list of its own in the level, and names in the file: no polygon named a picture, and each is left as it is
+		Bytes const empty = PictureList("BMPLSTST", {});
+		Bytes const fewNames = Chunk("REBINFF2", Join({ Chunk("REBENVDT", Join({ Blob("RIFFNAME", 99), PictureList("BMPNAMES", { { 1, "a.bmp" } }) })), shape }));
+		Bytes const onePiece = Chunk("SHPFRAGS", Chunk("SUBSHAPE", Join({ Blob("SUBSHPHD", 77), PolygonNaming(1) })));
+		Bytes kept;
+		ShapeUpdateResult const left = UpdateKeeping(empty, onePiece, fewNames, &kept, &why);
+		std::vector<int32_t> const colours = ColoursOfThePieces(kept);
+
+		Check(left == ShapeUpdateResult::Done && colours.size() == 1 && colours[0] == 1, "a level shape whose own list is empty: a kept piece's polygon is left as it is (" + why + ")");
+	}
+}
+
 int main(int argc, char **argv)
 {
 	setvbuf(stdout, NULL, _IONBF, 0);
@@ -1081,6 +1164,7 @@ int main(int argc, char **argv)
 	TestNoPictureZero();
 	TestKeptPiecesAndTheList();
 	TestKeptPiecesEdges();
+	TestKeptPiecesOnLongLists();
 	printf("%d checks, %d failed\n", checksRun, checksFailed);
 	printf("%s\n", checksFailed == 0 ? "All checks passed" : "SOME CHECKS FAILED");
 	return checksFailed == 0 ? 0 : 1;
