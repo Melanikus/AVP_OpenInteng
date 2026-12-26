@@ -60,8 +60,9 @@ namespace host
 
 		// Branch Link (FUN_004c42b0): a branch is begun, open, under the last node that has none, or false (the root itself, or the last node's
 		// branch is closed).
-		// A branch that would nest deeper than kLinkMostNesting is refused too (false, the tree as it was): no tree is ever deeper, so every walk down it is bounded by the tree.
-		bool Branch(int32_t module);
+		// A branch that would nest deeper than kLinkMostNesting is refused too (false, the tree as it was, *tooDeep true when asked for): no tree is ever deeper, so every walk down it is
+		// bounded by the tree.
+		bool Branch(int32_t module, bool *tooDeep = nullptr);
 
 		// ADD REVERSE LINKS (FUN_004c60a0, menu-reads-4.txt; AvP-docs\engine\inteng\drake-autolink-facts.md section 1). ReverseVisits walks THIS tree as
 		// FUN_004c60a0 does (the chain after the root, branches entered with the node's module appended to the path, the first element equal to it taken

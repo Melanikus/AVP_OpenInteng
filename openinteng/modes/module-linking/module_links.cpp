@@ -141,9 +141,15 @@ namespace host
 	}
 
 	// Branch Link (FUN_004c42b0, row ML-V-5, verified on listing-all-2 0x4c42b0-0x4c4342)
-	bool LinkTree::Branch(int32_t module)
+	bool LinkTree::Branch(int32_t module, bool *tooDeep)
 	{
 		Node *node = root;
+
+		if (tooDeep)
+		{
+			*tooDeep = false;
+		}
+
 		int const changedBefore = root->changed;
 		int nesting = 0;   // the branches the walk has gone into: where the new branch would nest
 
@@ -181,6 +187,12 @@ namespace host
 		if (nesting >= kLinkMostNesting)
 		{
 			root->changed = changedBefore;
+
+			if (tooDeep)
+			{
+				*tooDeep = true;
+			}
+
 			return false;
 		}
 

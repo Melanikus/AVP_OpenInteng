@@ -200,7 +200,9 @@ int main()
 
 		size_t const before = tree.Flatten().size();
 
-		Check(!tree.Branch(500), "the 65th is refused");
+		bool tooDeep = false;
+
+		Check(!tree.Branch(500, &tooDeep) && tooDeep, "the 65th is refused, and says it is the depth");
 		Check(tree.Flatten().size() == before && !tree.Changed(), "the tree is as it was, and not marked changed");
 	}
 
