@@ -280,7 +280,9 @@ int main()
 			path.push_back(2000 + k);
 		}
 
-		tree.AddReversePath(path);
+		bool const whole = tree.AddReversePath(path);
+
+		Check(!whole, "a path that had to be cut says so");
 
 		std::vector<LinkItem> const items = tree.Flatten();
 		LinkTree again(1000000);
@@ -290,6 +292,12 @@ int main()
 
 		Check(loads, "the list the tree gives back loads: " + why);
 		Check(items.size() == (size_t)kLinkMostNesting + 1, "the path went in as far as it fits: " + std::to_string((unsigned long long)items.size()) + " items");
+	}
+
+	{
+		LinkTree tree(1000000);
+
+		Check(tree.AddReversePath(std::vector<int32_t>{ 2000, 2001, 2002 }), "a short path goes in whole, and says so");
 	}
 
 	puts("9. a chain of the most items is walked on a small stack");

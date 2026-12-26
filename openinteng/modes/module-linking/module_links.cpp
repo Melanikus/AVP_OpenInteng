@@ -255,7 +255,7 @@ namespace host
 	// "found or made" flag: set when the element's node is found WITHOUT a branch (0x4c624f -> 0x4c6239) or a node is made (0x4c6237-0x4c6239); a node found WITH a
 	// branch moves EBP into the branch and leaves EBX as it was (0x4c6251-0x4c6253 jumps past 0x4c6239), so while it is clear the next element is looked for
 	// along the branch's own chain and a new node goes on as the next of the node held.
-	void LinkTree::AddReversePath(std::vector<int32_t> const &path)
+	bool LinkTree::AddReversePath(std::vector<int32_t> const &path)
 	{
 		Node *held = root;
 		bool foundOrMade = false;
@@ -303,7 +303,7 @@ namespace host
 				// next (0x4c6234); it becomes the node held and the flag is set. (inteng drops an old branch it overwrites without freeing it; it is freed here.)
 				if (foundOrMade && nesting >= kLinkMostNesting)
 				{
-					return;
+					return false;
 				}
 
 				Node *const made = new Node(wanted);
@@ -330,6 +330,8 @@ namespace host
 				foundOrMade = true;
 			}
 		}
+
+		return true;
 	}
 
 	namespace
