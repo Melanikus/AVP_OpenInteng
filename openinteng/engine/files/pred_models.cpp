@@ -3,6 +3,8 @@
 
 #include "pred_models.h"
 
+#include "picture_zero.h"   // no shape brought into a level numbers a picture 0
+
 #include "shape_maths.h"
 #include "shape_merge.h"
 #include "shape_model.h"
@@ -669,6 +671,18 @@ namespace host
 		}
 
 		Bytes out = Chunk("REBSHAPE", body);
+
+		// NO PICTURE NUMBERED 0 (picture_zero.h). The model file is from outside, and its picture list is now this shape's own. A picture it numbers 0 is given a
+		// free number of that list, with the polygons that named it; a shape whose picture numbers can't be walked is refused whole, as every other refusal here
+		PictureZeroSpace space;
+		bool ownList = false;
+		std::string zeroWhy;
+
+		if (!PictureZero_SpaceOfShape(out, 0, out.size(), &space, &ownList, &zeroWhy) ||
+			(ownList && PictureZero_Renumber(&out, space, nullptr, &zeroWhy) == PictureZeroResult::Refused))
+		{
+			return Say(why, "the weapon's picture numbers can't be read: " + zeroWhy);
+		}
 
 		shapeChunk->swap(out);
 		return true;
