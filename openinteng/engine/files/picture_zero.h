@@ -81,4 +81,11 @@ namespace host
 
 	// One picture space mended in place, by the rules above. `done` and `why` may be null. The same call again on its own output has nothing to do.
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why);
+
+	// THE PICTURE SPACE OF ONE SHAPE: the REBSHAPE chunk whose 12-byte heading begins at shapeAt and which is shapeSize bytes long. Found by walking
+	// its chunks, every size checked inside its parent: its SHPPOLYS and TEXTANIM, those of each SUBSHAPE in its SHPFRAGS, a SHPTEXFN in the shape
+	// or in a piece (ownNames), and its own list, the BMPLSTST inside its SHPEXTFL. *ownList is false, and the space's list is left empty, for a
+	// shape with no list of its own (it uses the level's): such a space is not one PictureZero_Renumber can take. False, with words, when the
+	// chunks cannot be walked, or when the shape holds two SHPEXTFL or two lists (which one its polygons use would be a guess).
+	bool PictureZero_SpaceOfShape(std::vector<char> const &bytes, size_t shapeAt, size_t shapeSize, PictureZeroSpace *space, bool *ownList, std::string *why);
 }

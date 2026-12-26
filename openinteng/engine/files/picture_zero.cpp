@@ -11,7 +11,8 @@
 
 #include <algorithm>
 
-#include "uv_model.h"   // model::EngineTypeIsTextured: the game's eight textured types, kept in one place
+#include "shape_import.h"   // shape_chunks: the one checked walker of a chunk's children
+#include "uv_model.h"       // model::EngineTypeIsTextured: the game's eight textured types, kept in one place
 
 namespace host
 {
@@ -279,6 +280,124 @@ namespace host
 
 			return 0;
 		}
+	}
+
+	namespace
+	{
+		// The parts of a shape, or of one of its pieces, that name pictures: its polygons, its animations, and whether it keeps picture names of its own
+		void TakeTheUsers(std::vector<char> const &bytes, std::vector<shape_chunks::Span> const &parts, PictureZeroSpace *space)
+		{
+			for (shape_chunks::Span const &part : parts)
+			{
+				PictureZeroSpan const payload = { part.at + shape_chunks::kHeadingBytes, part.size - shape_chunks::kHeadingBytes };
+
+				if (shape_chunks::NameIs(bytes, part.at, "SHPPOLYS"))
+				{
+					space->polygons.push_back(payload);
+				}
+				else if (shape_chunks::NameIs(bytes, part.at, "TEXTANIM"))
+				{
+					space->anims.push_back(payload);
+				}
+				else if (shape_chunks::NameIs(bytes, part.at, "SHPTEXFN"))
+				{
+					space->ownNames = true;
+				}
+			}
+		}
+	}
+
+	bool PictureZero_SpaceOfShape(std::vector<char> const &bytes, size_t shapeAt, size_t shapeSize, PictureZeroSpace *space, bool *ownList, std::string *why)
+	{
+		using namespace shape_chunks;
+
+		if (!space || !ownList)
+		{
+			return Refuse(why, "there is nowhere to put the picture space");
+		}
+
+		*space = PictureZeroSpace();
+		*ownList = false;
+
+		std::vector<Span> parts;
+		size_t size = 0;
+
+		// (the first two tests keep shapeAt + shapeSize from wrapping round)
+		if (shapeAt > bytes.size() || shapeSize > bytes.size() - shapeAt || !ChunkSizeAt(bytes, shapeAt, shapeAt + shapeSize, &size) || size != shapeSize || !NameIs(bytes, shapeAt, "REBSHAPE") ||
+			!Children(bytes, shapeAt + kHeadingBytes, shapeAt + size, &parts))
+		{
+			return Refuse(why, "the shape's chunks can't be walked");
+		}
+
+		TakeTheUsers(bytes, parts, space);
+
+		bool outside = false;
+
+		for (Span const &part : parts)
+		{
+			if (NameIs(bytes, part.at, "SHPFRAGS"))
+			{
+				// its pieces: each SUBSHAPE's own polygons and animations use the shape's list
+				std::vector<Span> pieces;
+
+				if (!Children(bytes, part.at + kHeadingBytes, part.at + part.size, &pieces))
+				{
+					return Refuse(why, "the shape's pieces (SHPFRAGS) can't be walked");
+				}
+
+				for (Span const &piece : pieces)
+				{
+					if (!NameIs(bytes, piece.at, "SUBSHAPE"))
+					{
+						continue;
+					}
+
+					std::vector<Span> inside;
+
+					if (!Children(bytes, piece.at + kHeadingBytes, piece.at + piece.size, &inside))
+					{
+						return Refuse(why, "one of the shape's pieces (SUBSHAPE) can't be walked");
+					}
+
+					TakeTheUsers(bytes, inside, space);
+				}
+			}
+			else if (NameIs(bytes, part.at, "SHPEXTFL"))
+			{
+				if (outside)
+				{
+					return Refuse(why, "the shape holds two SHPEXTFL: which picture list it uses is not sure");
+				}
+
+				outside = true;
+
+				std::vector<Span> inside;
+
+				if (!Children(bytes, part.at + kHeadingBytes, part.at + part.size, &inside))
+				{
+					return Refuse(why, "the shape's outside file data (SHPEXTFL) can't be walked");
+				}
+
+				for (Span const &one : inside)
+				{
+					if (!NameIs(bytes, one.at, "BMPLSTST"))
+					{
+						continue;
+					}
+
+					if (*ownList)
+					{
+						return Refuse(why, "the shape holds two picture lists (BMPLSTST): which one it uses is not sure");
+					}
+
+					*ownList = true;
+					space->list.at = one.at + kHeadingBytes;
+					space->list.size = one.size - kHeadingBytes;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	PictureZeroResult PictureZero_Renumber(std::vector<char> *bytes, PictureZeroSpace const &space, PictureZeroDone *done, std::string *why)

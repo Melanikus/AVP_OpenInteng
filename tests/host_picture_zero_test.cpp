@@ -471,6 +471,120 @@ static void TestOwnNames()
 		"the same shape with no 0 anywhere is left alone: nothing to do, not a refusal");
 }
 
+// A chunk as a level holds it: its 8-letter name, its size (which counts these 12 bytes too), its payload
+static Bytes Chunk(char const *name, Bytes const &payload)
+{
+	Bytes out(name, name + 8);
+
+	Put(&out, (int32_t)(12 + payload.size()));
+	out.insert(out.end(), payload.begin(), payload.end());
+	return out;
+}
+
+static Bytes Joined(std::vector<Bytes> const &parts)
+{
+	Bytes out;
+
+	for (Bytes const &part : parts)
+	{
+		out.insert(out.end(), part.begin(), part.end());
+	}
+
+	return out;
+}
+
+// 7: a shape's own picture space found by walking its chunks
+static void TestTheSpaceOfAShape()
+{
+	puts("7. the picture space of one shape, found in its chunks");
+
+	Bytes const list = ListPayload({ { 0, "zero.bmp" }, { 1, "one" } }, nullptr);
+	Bytes const polygons = PolygonsPayload({ { kTextured, 0 }, { kTextured, 1 } });
+	Bytes const piecePolygons = PolygonsPayload({ { kTextured, 0 } });
+	Bytes const anim = AnimPayload({ 0, 1 }, nullptr);
+	Bytes const outside = Chunk("SHPEXTFL", Joined({ Chunk("SHPEXTFN", Bytes(16, 0)), Chunk("BMPLSTST", list), Chunk("RIFFNAME", Bytes(8, 0)) }));
+	Bytes const pieces = Chunk("SHPFRAGS", Joined({ Chunk("SUBSHAPE", Joined({ Chunk("SUBSHHED", Bytes(8, 0)), Chunk("SHPPOLYS", piecePolygons) })), Chunk("FRGSOUND", Bytes(8, 0)) }));
+	Bytes const shape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(68, 0)), outside, Chunk("SHPPOLYS", polygons), Chunk("TEXTANIM", anim), pieces }));
+	size_t const shapeAt = 20;
+	Bytes bytes(shapeAt, (char)0x5a);
+
+	bytes.insert(bytes.end(), shape.begin(), shape.end());
+	bytes.insert(bytes.end(), 12, (char)0x5a);
+
+	PictureZeroSpace space;
+	bool ownList = false;
+	std::string why;
+
+	Check(PictureZero_SpaceOfShape(bytes, shapeAt, shape.size(), &space, &ownList, &why) && ownList, "the shape is walked, and it has a list of its own");
+	Check(space.list.size == list.size() && space.polygons.size() == 2 && space.anims.size() == 1 && !space.ownNames,
+		"the space holds the list, the shape's polygons, its piece's polygons and its animation");
+	Check(space.list.size == list.size() && memcmp(bytes.data() + space.list.at, list.data(), list.size()) == 0, "the list's span is the BMPLSTST's payload");
+
+	PictureZeroDone done;
+
+	Check(PictureZero_Renumber(&bytes, space, &done, &why) == PictureZeroResult::Done && done.movedTo == 2 && done.entries == 1 && done.polygons == 2 && done.frames == 1,
+		"mended through that space: one entry, the shape's polygon, the piece's polygon and one frame take number 2");
+
+	{
+		Bytes const plain = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(68, 0)), Chunk("SHPPOLYS", polygons) }));
+		PictureZeroSpace found;
+		bool own = true;
+
+		Check(PictureZero_SpaceOfShape(plain, 0, plain.size(), &found, &own, &why) && !own && found.polygons.size() == 1 && found.list.size == 0,
+			"a shape with no SHPEXTFL is walked and has no list of its own");
+	}
+
+	{
+		Bytes const named = Chunk("REBSHAPE", Joined({ outside, Chunk("SHPPOLYS", polygons),
+			Chunk("SHPFRAGS", Chunk("SUBSHAPE", Joined({ Chunk("SHPPOLYS", piecePolygons), Chunk("SHPTEXFN", Bytes(8, 0)) }))) }));
+		PictureZeroSpace found;
+		bool own = false;
+
+		Check(PictureZero_SpaceOfShape(named, 0, named.size(), &found, &own, &why) && own && found.ownNames, "a piece with its own picture names marks the space");
+	}
+
+	{
+		PictureZeroSpace found;
+		bool own = false;
+
+		why.clear();
+		Check(!PictureZero_SpaceOfShape(bytes, shapeAt, shape.size() - 1, &found, &own, &why) && !why.empty(), "a shape said to be one byte shorter than its chunk: refused, with words");
+		why.clear();
+		Check(!PictureZero_SpaceOfShape(bytes, bytes.size() + 5, 12, &found, &own, &why) && !why.empty(), "a shape said to begin past the bytes: refused");
+		why.clear();
+		Check(!PictureZero_SpaceOfShape(bytes, shapeAt, (size_t)-4, &found, &own, &why) && !why.empty(), "a size that wraps round: refused");
+	}
+
+	{
+		Bytes broken = shape;
+
+		Set(&broken, 12 + 8, 1000000);   // the first child says it is far bigger than its parent
+		PictureZeroSpace found;
+		bool own = false;
+
+		why.clear();
+		Check(!PictureZero_SpaceOfShape(broken, 0, broken.size(), &found, &own, &why) && !why.empty(), "a child chunk bigger than the shape: refused");
+	}
+
+	{
+		Bytes const two = Chunk("REBSHAPE", Chunk("SHPEXTFL", Joined({ Chunk("BMPLSTST", list), Chunk("BMPLSTST", list) })));
+		PictureZeroSpace found;
+		bool own = false;
+
+		why.clear();
+		Check(!PictureZero_SpaceOfShape(two, 0, two.size(), &found, &own, &why) && !why.empty(), "a shape with two picture lists: refused");
+	}
+
+	{
+		Bytes const other = Chunk("RBOBJECT", Bytes(8, 0));
+		PictureZeroSpace found;
+		bool own = false;
+
+		why.clear();
+		Check(!PictureZero_SpaceOfShape(other, 0, other.size(), &found, &own, &why) && !why.empty(), "a chunk that is not a shape: refused");
+	}
+}
+
 int main()
 {
 	TestTheMove();
@@ -479,6 +593,7 @@ int main()
 	TestNoEntryAndPastTwelveBits();
 	TestTheEightTypes();
 	TestOwnNames();
+	TestTheSpaceOfAShape();
 
 	if (checksFailed)
 	{
