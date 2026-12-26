@@ -511,7 +511,7 @@ jobs:
             libx11-dev:i386=2:1.8.7-1ubuntu0.1
             libgl-dev:i386=1.7.0-1build1
             libasound2-dev:i386=1.2.11-1ubuntu0.6
-            libc6-dev-i386=2.39-0ubuntu8.13
+            libc6-dev-i386=2.39-0ubuntu8.14
             gcc-multilib=4:13.2.0-7ubuntu1
             g++-13=13.3.0-6ubuntu2~24.04.2
             gcc-13=13.3.0-6ubuntu2~24.04.2
