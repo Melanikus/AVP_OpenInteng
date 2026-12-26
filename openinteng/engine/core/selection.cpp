@@ -166,6 +166,24 @@ namespace host
 		return true;
 	}
 
+	bool Selection_Add(const Selected &picked)
+	{
+		if (picked.kind != SelectedKind::Object || IdIsNull(picked.objectId))
+		{
+			return false;
+		}
+
+		for (size_t i = 0; i < memberCount; i++)
+		{
+			if (memcmp(members[i], picked.objectId, kSelectionIdBytes) == 0)
+			{
+				return true;   // already in the set: it stays, and nothing changes
+			}
+		}
+
+		return Selection_Toggle(picked);   // not in the set: added
+	}
+
 	size_t Selection_SetCount()
 	{
 		return memberCount;
@@ -279,6 +297,29 @@ namespace host
 		memcpy(picked.objectId, report.objectId, kSelectionIdBytes);
 
 		if (!Selection_Toggle(picked))
+		{
+			_snprintf(pickWords, sizeof(pickWords) - 1, "Not selected (the set holds %d objects at most, and an object needs a name)", (int)kSelectionSetMost);
+		}
+		else
+		{
+			_snprintf(pickWords, sizeof(pickWords) - 1, "%d object%s selected", (int)memberCount, memberCount == 1 ? "" : "s");
+		}
+
+		pickWords[sizeof(pickWords) - 1] = '\0';
+		return pickWords;
+	}
+
+	const char *Selection_UsePickAdding(const PickReport &report)
+	{
+		if (report.found != PickFound::Object)
+		{
+			return Selection_UsePick(report);
+		}
+
+		Selected picked = { SelectedKind::Object, 0, { 0 } };
+		memcpy(picked.objectId, report.objectId, kSelectionIdBytes);
+
+		if (!Selection_Add(picked))
 		{
 			_snprintf(pickWords, sizeof(pickWords) - 1, "Not selected (the set holds %d objects at most, and an object needs a name)", (int)kSelectionSetMost);
 		}

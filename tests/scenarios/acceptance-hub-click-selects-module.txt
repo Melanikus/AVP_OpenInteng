@@ -23,4 +23,4 @@ expect-status Picked: module
 expect-selected 2
 item 0x5a
 expect-dialog-kind form
-expect-dialog Fixing tears for selected objects
+expect-dialog-text 5

@@ -64,6 +64,10 @@ namespace host
 	// when the set is full.
 	bool Selection_Toggle(const Selected &picked);
 
+	// Shift+click on the hub (inteng's FUN_00444750, d-f-1:53613-53636): an object not in the set is ADDED, and becomes the one Selection_Get gives; one already in the set STAYS (nothing changes).
+	// Gives back false, changing nothing, for anything but an object with an ID that isn't all 0, or when the set is full and the object is not in it.
+	bool Selection_Add(const Selected &picked);
+
 	// How many objects are selected, and the ID of the one at index (0 first), into id (kSelectionIdBytes); false for an index past the end
 	size_t Selection_SetCount();
 	bool Selection_SetMember(size_t index, uint8_t *id);
@@ -121,4 +125,7 @@ namespace host
 	// Like Selection_UsePick, for a Shift+click: an object found is added or taken out; anything else leaves the selection as it was. The words
 	// say how many are selected.
 	const char *Selection_UsePickToggling(const PickReport &report);
+
+	// Like Selection_UsePickToggling, but a Shift+click only ADDS (Selection_Add): the hub's click. The words say how many are selected.
+	const char *Selection_UsePickAdding(const PickReport &report);
 }

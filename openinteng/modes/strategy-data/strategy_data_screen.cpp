@@ -1433,6 +1433,17 @@ static void WorkOutModuleOverlaps(OpenLevelFile *open)
 	statusWords = textureWords.c_str();
 }
 
+// Module Overlaps OFF, as inteng's FUN_00448440 does it: the switch down, the overlapping modules' colours and the picked module forgotten. No words and no camera: the hub's leave and its
+// start are what call it (LeaveTheHub, StartTheHub), and a level read again (LevelReopen_Open).
+void ModuleOverlapsOff()
+{
+	moduleOverlapsOn = false;
+	overlapObjects.clear();
+	overlapColours.clear();
+	overlapsFor = ~0u;
+	overlapsPicked = -1;
+}
+
 void ToggleModuleOverlaps()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
@@ -1443,9 +1454,7 @@ void ToggleModuleOverlaps()
 
 	if (!moduleOverlapsOn)
 	{
-		overlapObjects.clear();
-		overlapColours.clear();
-		overlapsFor = ~0u;
+		ModuleOverlapsOff();
 		statusWords = "Module Overlaps off";
 		RotationCentreDefault();   // FUN_00445270 sets the hub up again (FUN_004476d0, FUN_00447550 0x445275), which puts the rotation centre back on the objects' average (0x447652, CAM-7)
 		return;

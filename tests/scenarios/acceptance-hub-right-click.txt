@@ -15,12 +15,12 @@ expect-selected 0
 click-view 0.5 0.5
 wait 300
 expect-status Picked: module
-expect-field-has selection module
+remember-field selection
 click-win 504 364 right
 wait 300
 expect-field-empty popup
 expect-no-dialog
 expect-screen Construction
 # the right click does not let go of what is picked
-expect-field-has selection module
+expect-field-same selection
 expect-status Picked: module

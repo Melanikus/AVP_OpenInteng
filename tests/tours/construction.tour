@@ -35,10 +35,13 @@ expect  status has Saved a copy: Stranded-edited.rif
 step  File > Export map...
 do  menu:File>Export_map...,wait:15
 expect  status has Stranded
-step  File > Write C File with nothing selected: nothing happens
+step  File > Write C File with nothing selected: a message says so
 do  menu:File>Write_C_File,wait:8
-expect  window none
+expect  window Write C File: select an object first
 picture
+step  Enter puts the message away
+do  enter,wait:5
+expect  window none
 step  Object > Find Object lists every object by name
 do  menu:Object>Find_Object,wait:5
 expect  window Select Object
@@ -76,11 +79,11 @@ expect  status has Found base1b
 picture
 step  Object > Set Base Module
 do  orbit:base1b:45:360:4000:135,menu:Object>Set_Base_Module,wait:8
-expect  status has The selected object is the base module now
+expect  status has The module base1b is the base module now
 picture
 step  Object > Delete Module's Data
 do  menu:Object>Delete_Module's_Data,wait:8
-expect  status has Module's data deleted: 1 adjacency array
+expect  status has Module's data deleted from base1b: 1 adjacency array
 picture
 step  Object > Find Small Modules
 do  orbit:base1b:45:360:4000:135,menu:Object>Find_Small_Modules,wait:5

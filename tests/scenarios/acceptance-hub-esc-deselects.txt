@@ -1,0 +1,55 @@
+# ACCEPTANCE (red first; the lead's answer): ON THE HUB ESC LETS GO OF THE SELECTION, AS L DOES ("Deselected all objects"), BUT ONLY WHEN NOTHING ELSE TAKES THE KEY FIRST. What takes Esc first: an open
+# window or question, the zoom wait, a help text, Scroll Lock's pick, the field panel's typing and a panel to close (a click wait and Set Parent's pick belong to screens that have them; the hub has none).
+# The field panel opens by itself when something is selected: its Esc is the first, and the next lets go of the selection, so the plain case presses Esc twice (with no panel open the first lets go
+# and the second does nothing).
+# RED on a07358c5a3 for the plain case (Esc never let go); the cases where something else takes Esc first are GREEN today and must stay so.
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-view 0.5 0.5
+wait 300
+expect-status Picked: module
+expect-selected 1
+key Esc
+wait 200
+key Esc
+wait 200
+expect-selected 0
+expect-status Deselected all objects
+# ---- a window takes Esc: the selection is still there after
+click-view 0.5 0.5
+wait 300
+expect-selected 1
+item 0x5b
+expect-dialog-kind form
+key Esc
+wait 200
+expect-no-dialog
+expect-selected 1
+# ---- the zoom wait takes Esc
+key Insert
+wait 200
+expect-field-has zoom stage 1
+key Esc
+wait 200
+expect-field-has zoom stage 0
+expect-selected 1
+# ---- a help text takes Esc
+item 0x2bf
+expect-text-screen Mouse Controls
+key Esc
+wait 200
+expect-selected 1
+# (Esc does not close the text screen: a press does; the key chain then never reached the selection)
+click-win 500 300 left
+wait 200
+expect-text-screen none
+expect-selected 1
+# ---- Scroll Lock's pick takes Esc (it waits on, as acceptance-camera-scroll-lock-texture-map shows)
+key ScrollLock
+wait 200
+expect-number rotcentre waiting 1 1
+key Esc
+wait 200
+expect-selected 1
