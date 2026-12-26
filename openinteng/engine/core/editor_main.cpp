@@ -14231,6 +14231,28 @@ static void StrategyViewDistanceEveryFrame()
 // each frame H is held (slot 0xd87a88, 0x446ada-0x446ae3) and takes 500,000 away for N (0xd87a8e, 0x446af3-0x446af7, never below 0); then EVERY frame, with no switch, FUN_00444b70
 // (LAB_00446c46) hides each record whose distance from the camera, less its radius, is at least the distance (the same rule as Module Linking's FUN_004c36f0; 100 to the millimetre,
 // row ML-E-7): 1,000,000 = 10 m. (Until 2026-11-16 ours' hub drew every module at any distance and had no H / N: going hub -> Module Linking looked as if the map vanished.)
+// SHAPE MODE'S SHAPE BELONGS TO ONE OPEN OF A LEVEL (shape_mode.h ShapeMode_LetGoOfAnotherOpens): when the level was opened again under the screen, what Shape Mode held is let go,
+// with the words, and the screen is left as its Exit leaves it (back to Object Placement when it was entered from there). Once a frame
+static void ShapeModeLevelWentEveryFrame()
+{
+	static std::string words;   // (the status line keeps a pointer to its words)
+	std::string said;
+
+	if (!host::ShapeMode_LetGoOfAnotherOpens(&said))
+	{
+		return;
+	}
+
+	words = said;
+
+	if (host::ShapeModeScreen_Is(barScreen))
+	{
+		LeaveTheMode(words.c_str(), false, host::ShapeMode_CameFromPlacement() ? ScreenOfTable("0x5e51b8") : host::kIntengHub);
+	}
+
+	statusWords = words.c_str();
+}
+
 static bool hubDistanceApplied = false;
 
 static void HubViewDistanceEveryFrame()
@@ -17071,6 +17093,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			{
 				StrategyViewDistanceEveryFrame();
 				HubViewDistanceEveryFrame();
+				ShapeModeLevelWentEveryFrame();
 			}
 
 			// Path mode's H and N (FUN_004f9d10 0x4f9e74: slots 0xd87a88 / 0xd87a8e): the view distance +500000 for each frame H is held, -500000 for N (never below 0)
