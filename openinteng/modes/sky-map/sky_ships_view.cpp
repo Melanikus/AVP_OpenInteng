@@ -2186,14 +2186,13 @@ namespace
 	std::vector<host::TrackLine> roomLines;
 	bool roomBoxKnown = false;
 	int32_t roomMins[3] = {}, roomMaxs[3] = {};
-	OpenLevelFile const *roomLinesFor = nullptr;
-	unsigned roomLinesAt = 0;
+	LevelIdentity roomLinesOn;   // which open, and which swap of it (level_file.h), the room's lines were read from
 
 	void ReadRoomLines()
 	{
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-		if (open == roomLinesFor && open && open->Generation() == roomLinesAt)
+		if (open && SameLevel(roomLinesOn, open->Identity()))
 		{
 			return;
 		}
@@ -2201,8 +2200,7 @@ namespace
 		roomLines.clear();
 		LevelView_RoomLines(kRoomLineColour, kLineUpMostRoomLines, &roomLines);
 		roomBoxKnown = LevelView_LevelBox(roomMins, roomMaxs);
-		roomLinesFor = open;
-		roomLinesAt = open ? open->Generation() : 0;
+		roomLinesOn = open ? open->Identity() : LevelIdentity();
 	}
 
 	// the middle of the hull's box, in the model's millimetres at its size (its points as drawn): halfway between its least and its most

@@ -901,7 +901,7 @@ void RunStrategyFans(std::string const &typed)
 
 	if (result == host::StrategyModeResult::Done && wasClean)
 	{
-		strategyCleanGeneration = open->Generation();
+		strategyCleanOn = open->Identity();
 	}
 
 	if (result == host::StrategyModeResult::NoStrategy)

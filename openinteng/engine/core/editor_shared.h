@@ -37,6 +37,7 @@
 #include "tool_buttons.h"           // host::kToolButtonMost (an array's size); host::ToolButton
 
 class OpenLevelFile;        // openinteng/engine/files/level_file.h
+struct LevelIdentity;       // level_file.h
 struct EditorHostState;     // editor_actions.h
 struct FlyCamera;           // level_view.h
 struct LevelViewTriangle;   // level_view.h
@@ -1095,7 +1096,7 @@ extern bool tearAll;
 extern bool splitCentreOn;
 extern bool placementGravity;
 extern std::string shapeFolderSetting;   // [Editor] ShapeFolder= as the ini writes it: the lookup orders (shape_search.h) judge it each time they look
-extern unsigned strategyCleanGeneration;
+extern LevelIdentity strategyCleanOn;
 void StrategyCleanNow();
 bool StrategyChanged();
 extern std::string hierarchyWords;

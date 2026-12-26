@@ -185,23 +185,21 @@
 static std::vector<host::SpecialObject> const &StrategySpecialObjects()
 {
 	static std::vector<host::SpecialObject> held;
-	static OpenLevelFile *heldOpen = nullptr;
-	static unsigned heldFor = ~0u;
+	static LevelIdentity heldOn;   // which open, and which swap of it (level_file.h), the list was read from
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level())
 	{
 		held.clear();
-		heldOpen = nullptr;
+		heldOn = LevelIdentity();
 		return held;
 	}
 
-	if (heldOpen != open || heldFor != open->Generation())
+	if (!SameLevel(heldOn, open->Identity()))
 	{
 		held.clear();
 		host::SpecialObjects_Read(open, &held);
-		heldOpen = open;
-		heldFor = open->Generation();
+		heldOn = open->Identity();
 	}
 
 	return held;
@@ -2398,14 +2396,13 @@ int32_t EnemySpeciesOf(uint8_t const *id)
 
 // The level's paths (SPECLOBJ > AVPPATH2), read again when the level changes: FUN_004fbaf0 finds the one whose number (+0x34) is asked
 static std::vector<host::PathInfo> levelPaths;
-static unsigned levelPathsFor = ~0u;
-static OpenLevelFile *levelPathsOpen = nullptr;
+static LevelIdentity levelPathsOn;   // which open, and which swap of it (level_file.h), the paths were read from
 
 static std::vector<host::PathInfo> const &LevelPaths()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (open && (levelPathsOpen != open || levelPathsFor != open->Generation()))
+	if (open && !SameLevel(levelPathsOn, open->Identity()))
 	{
 		levelPaths.clear();
 
@@ -2414,8 +2411,7 @@ static std::vector<host::PathInfo> const &LevelPaths()
 			levelPaths.clear();
 		}
 
-		levelPathsOpen = open;
-		levelPathsFor = open->Generation();
+		levelPathsOn = open->Identity();
 	}
 
 	return levelPaths;

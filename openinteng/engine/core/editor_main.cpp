@@ -4472,14 +4472,14 @@ host::LevelSaveSitting &EditorSaveSitting()
 
 // STRATEGY DATA'S "CHANGED" (strategy-data.md S-10, S-5; reassess/strategy-data-verify-frost.md W-3): inteng's mark DAT_00914950 is cleared on EVERY entry of the mode (FUN_00522ab0 0x522ae2,
 // Object Placement's Tab included) and by its Save (FUN_005282d0 0x52831b), and set only by the mode's own edits (its 30 writers, all in 0x5286b0-0x53b7a9). So a change made before the mode
-// was entered (Object Placement's, carried in by Tab) does not make Exit ask. Ours: the level's generation at the entry or the last Save, and strategyMarkedChanged for the marks that change no bytes.
-unsigned strategyCleanGeneration = ~0u;
+// was entered (Object Placement's, carried in by Tab) does not make Exit ask. Ours: the level's identity (which open, which swap: level_file.h) at the entry or the last Save, and strategyMarkedChanged for the marks that change no bytes.
+LevelIdentity strategyCleanOn;   // none: no level then
 
 void StrategyCleanNow()   // W-3: the entry (FUN_00522ab0 0x522ae2) and Save (0x52831b)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	strategyCleanGeneration = open ? open->Generation() : ~0u;
+	strategyCleanOn = open ? open->Identity() : LevelIdentity();
 	strategyMarkedChanged = false;
 }
 
@@ -4487,7 +4487,7 @@ bool StrategyChanged()   // W-3: DAT_00914950 as FUN_00524d00 0x524d1d reads it
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	return strategyMarkedChanged || (open && strategyCleanGeneration != ~0u && open->Generation() != strategyCleanGeneration);
+	return strategyMarkedChanged || (open && strategyCleanOn.open != 0 && !SameLevel(strategyCleanOn, open->Identity()));
 }
 
 void TextureAnimFlush();
