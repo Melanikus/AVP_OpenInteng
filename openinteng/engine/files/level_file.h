@@ -223,6 +223,10 @@ public:
 	static FileTransformFn FileTransform();
 	std::string const & FileTransformWords() const { return fileTransformWords; }
 
+	// WHY THE LAST OPEN DID NOT PAIR (DoesntPair): the first chunk that could not be paired with its bytes, by its name and its place in the level, and why. Empty after an
+	// open that paired, and when the open never came to the pairing
+	std::string const & WhyNotPaired() const { return whyNotPaired; }
+
 	// THE LEVEL HALF-MADE (added 2026-12-11, Tao 1). An edit of several steps puts the level back as it was when a later step fails (its
 	// SetPayloads, or PutBackLevel). That put-back fails only when there is no memory for it, and then the level open is half-made: it must
 	// never be saved. Each such place calls CantPutBack, naming the edit, and it never returns. The host's handler, given once at its start,
@@ -263,6 +267,7 @@ private:
 	bool tooManyChunks;
 	std::string savingMade;          // the ".saving" file this save made, while it's there and this save's own; otherwise empty
 	std::string fileTransformWords;  // why the file transform refused the last save (FileTransformRefused); otherwise empty
+	std::string whyNotPaired;        // WhyNotPaired
 
 	// The file the level stands for: the one it was opened from, or last saved to. Its whole path, and which file it is on its disk
 	// (FILE_ID_INFO, when that could be read), so a save over it can first ask whether it's still as it was. (Added 2026-11-14 by
