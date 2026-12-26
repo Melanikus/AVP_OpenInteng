@@ -249,7 +249,7 @@ static bool ModuleObjectInPlayOrNot(OpenLevelFile *open, int32_t moduleIndex, ui
 int32_t GameModuleOfNumber(int32_t number)
 {
 	static std::map<int32_t, int32_t> known;
-	static unsigned seen = 0xFFFFFFFFu;
+	static LevelIdentity seenOn;   // which open, and which swap of it (level_file.h), the numbers were read from
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	if (!open || !open->Level())
@@ -257,9 +257,9 @@ int32_t GameModuleOfNumber(int32_t number)
 		return -1;
 	}
 
-	if (seen != open->Generation())
+	if (!SameLevel(seenOn, open->Identity()))
 	{
-		seen = open->Generation();
+		seenOn = open->Identity();
 		known.clear();
 
 		for (int32_t m = 0; m < LevelView_ModuleCount(); m++)

@@ -1564,19 +1564,14 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 			// THE HUB'S OWN LINES (TB-C7, hub_text.h): "Polygon count : %d / %d" at 0x32 and each selected object's name / radius line and Location line. The counts are FUN_00472720's, made
 			// at the hub's start (0x4475ed): here whenever the level's bytes are made again (NAMED: inteng keeps the start's numbers until the hub starts again; every hub command
 			// that changes a shape's polygons, Merge Objects, leaves and starts the hub, so the two agree)
-			static bool hubCountsMade = false;
-			static unsigned hubCountsGeneration = 0;
-			static File_Chunk *hubCountsLevel = nullptr;
+			static LevelSeen hubCountsSeen;   // counted again when the level is another or has changed (level_file.h)
 			static int64_t hubShapes = 0;
 			static int64_t hubPlaced = 0;
 			OpenLevelFile *const hubOpen = LevelObjects_OpenForEdit();
 
-			if (hubOpen && (!hubCountsMade || hubOpen->Generation() != hubCountsGeneration || LevelObjects_Level() != hubCountsLevel))
+			if (hubOpen && hubCountsSeen.Look(hubOpen) != LevelSeenAs::TheSame)
 			{
 				host::PolyCounts_Level(LevelObjects_Level(), &hubShapes, &hubPlaced);
-				hubCountsGeneration = hubOpen->Generation();
-				hubCountsLevel = LevelObjects_Level();
-				hubCountsMade = true;
 			}
 
 			std::vector<std::array<uint8_t, 8>> hubSelected;
