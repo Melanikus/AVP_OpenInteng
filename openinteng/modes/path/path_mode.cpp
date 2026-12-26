@@ -86,9 +86,47 @@ namespace host
 		case PathModeResult::TooMany: return "too many nodes";
 		case PathModeResult::CantBuild: return "the level couldn't be put together from its bytes";
 		case PathModeResult::LoaderRefused: return "the game's own loader wouldn't take the changed level, so nothing was changed";
+		case PathModeResult::AnotherOpen: return "the level was opened again; the path you were working on is let go, and nothing of it is written";
 		}
 
 		return "unknown answer";
+	}
+
+	void PathMode_Hold(WorkingPath *path, OpenLevelFile const *file, int32_t number, std::string const &name, int32_t flags, int32_t spare, std::vector<PathNode> const &nodes)
+	{
+		path->number = number;
+		path->name = name;
+		path->flags = flags;
+		path->spare = spare;
+		path->nodes = nodes;
+		path->madeOn = file ? file->Identity() : LevelIdentity();
+	}
+
+	void PathMode_LetGo(WorkingPath *path)
+	{
+		*path = WorkingPath();
+	}
+
+	bool PathMode_LetGoOfAnotherOpens(OpenLevelFile const *file, WorkingPath *path)
+	{
+		(void)file;
+		(void)path;
+		return false;
+	}
+
+	PathModeResult PathMode_WriteWorking(OpenLevelFile *file, WorkingPath *path)
+	{
+		if (PathMode_LetGoOfAnotherOpens(file, path))
+		{
+			return PathModeResult::AnotherOpen;
+		}
+
+		if (path->number < 0)
+		{
+			return PathModeResult::NothingToDo;   // inteng does nothing without a number
+		}
+
+		return PathMode_Write(file, path->number, path->name.c_str(), path->flags, path->spare, path->nodes.data(), path->nodes.size());
 	}
 
 	bool PathMode_NextNumber(OpenLevelFile *file, int32_t *number)
