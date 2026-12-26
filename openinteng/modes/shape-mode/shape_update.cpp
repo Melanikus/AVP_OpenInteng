@@ -1647,35 +1647,56 @@ namespace host
 		return ShapeUpdateResult::Done;
 	}
 
-	// THE PIECES THE LEVEL KEEPS, UNDER THE FILE'S LIST. The made shape's picture list is the file's; the pieces kept from the level (keepLevelPieces) still hold the
-	// numbers of the level's copy of the list. Where the two number a picture otherwise, each kept piece's polygon is given the number the made list has for the SAME
-	// PICTURE, found by its name (folded as the list's own merge folds it). A polygon whose number the level's list does not hold named no picture, and is left. A picture
-	// the made list does not hold has no number to take: false, with the words, and nothing changed (every number is worked out before one is written).
-	static bool RenumberKeptPieces(Bytes const &level, PictureZeroSpace const &levelSpace, Bytes *made, std::string *why)
+	// The entry the GAME shows for a picture number: it fills its table in the list's order and passes over an entry marked "not on this machine" (flag 0x800), so of
+	// several entries with one number the LAST one not so marked is the picture. list.size() when the number shows none.
+	static size_t ShownEntry(std::vector<BitmapEntry> const &list, int32_t number)
 	{
-		PictureZeroSpace madeSpace;
-		bool madeOwnList = false;
-		std::string notSaid;
+		size_t shown = list.size();
 
-		if (!PictureZero_SpaceOfShape(*made, 0, made->size(), &madeSpace, &madeOwnList, &notSaid) || !madeOwnList)
+		for (size_t i = 0; i < list.size(); i++)
 		{
-			return true;   // the made shape has no list of its own to go by: the walk after this says what it finds
+			if (list[i].index == number && !(list[i].flags & 0x800))
+			{
+				shown = i;
+			}
 		}
 
-		// (each span is its list's payload: the list's chunk starts a heading before it)
-		Span const wasList = { levelSpace.list.at - kHeadingBytes, levelSpace.list.size + kHeadingBytes };
-		Span const nowList = { madeSpace.list.at - kHeadingBytes, madeSpace.list.size + kHeadingBytes };
-		std::vector<BitmapEntry> was, now;
-		int32_t head = 0;
+		return shown;
+	}
 
-		if (!ReadBitmaps(level, wasList, &head, &was) || !ReadBitmaps(*made, nowList, &head, &now))
+	// The number under which a list shows the picture of this (folded) name: an entry of that name that is the one its own number shows. -1 when none
+	static int32_t NumberShowing(std::vector<BitmapEntry> const &list, std::string const &foldedName)
+	{
+		for (size_t i = 0; i < list.size(); i++)
 		{
-			Fail(why, "a picture list can't be read to keep the level's pieces on their pictures");
-			return false;
+			if (Folded(list[i].name) == foldedName && ShownEntry(list, list[i].index) == i)
+			{
+				return list[i].index;
+			}
 		}
 
+		return -1;
+	}
+
+	// THE PIECES THE LEVEL KEEPS, UNDER THE MADE SHAPE'S LIST. The made shape's picture list is the file's; the pieces kept from the level (keepLevelPieces) still hold the
+	// numbers of the list the level's shape had. The game reads a piece's pictures by its shape's list, so:
+	//   - where both shapes have a list of their own, each kept piece's polygon is given the number the made list shows the SAME PICTURE under, found by its name (folded
+	//     as the list's own merge folds it). A polygon whose number the level's list showed no picture for is left: it named none (and may name one now, if the file's
+	//     list holds that number);
+	//   - REFUSED, in words, nothing changed (every number is worked out before one is written):
+	//       a picture a kept piece names that the made list does not show;
+	//       a kept piece that holds a texture animation (TEXTANIM) while the two lists show any picture under another number (its frames are not followed here);
+	//       a kept piece that keeps its own picture names (SHPTEXFN) while one of its polygons would have to move (the names are read by position);
+	//       a kept piece that names a picture while only ONE of the two shapes has a list of its own (the pieces were numbered by one list and would be read by the
+	//       other, and the other is not at hand here).
+	static bool KeepThePiecesOnTheirPictures(Bytes const &level, PictureZeroSpace const &levelSpace, bool levelOwnList, Bytes *made, std::string *why)
+	{
+		// the kept pieces of the made shape: where each polygon that names a picture holds its colour, with its piece; which pieces hold an animation or their own names
+		struct Named { size_t colourAt; size_t piece; };
 		std::vector<Span> top;
-		std::vector<std::pair<size_t, int32_t> > writes;   // where a colour word lies, and the word it gets
+		std::vector<Named> named;
+		std::vector<bool> ownNames;
+		bool anAnimation = false;
 
 		if (!Children(*made, kHeadingBytes, made->size(), &top))
 		{
@@ -1713,8 +1734,17 @@ namespace host
 					return false;
 				}
 
+				ownNames.push_back(false);
+
 				for (Span const &one : inside)
 				{
+					anAnimation = anAnimation || NameIs(*made, one.at, "TEXTANIM");
+
+					if (NameIs(*made, one.at, "SHPTEXFN"))
+					{
+						ownNames.back() = true;
+					}
+
 					if (!NameIs(*made, one.at, "SHPPOLYS"))
 					{
 						continue;
@@ -1723,36 +1753,100 @@ namespace host
 					// 36 bytes a polygon: its type at +0, its colour word at +12 (the picture's number in its low 15 bits, unless bit 0x8000 says it names none)
 					for (size_t at = one.at + kHeadingBytes; at + 36 <= one.at + one.size; at += 36)
 					{
-						int32_t const colour = IntAt(*made, at + 12);
-
-						if (!model::TexturedType(IntAt(*made, at)) || (colour & 0x8000))
+						if (model::TexturedType(IntAt(*made, at)) && !(IntAt(*made, at + 12) & 0x8000))
 						{
-							continue;
-						}
-
-						int32_t const number = colour & 0x7fff;
-						auto const old = std::find_if(was.begin(), was.end(), [number](BitmapEntry const &e) { return e.index == number; });
-
-						if (old == was.end())
-						{
-							continue;
-						}
-
-						std::string const name = Folded(old->name);
-						auto const here = std::find_if(now.begin(), now.end(), [&name](BitmapEntry const &e) { return Folded(e.name) == name; });
-
-						if (here == now.end())
-						{
-							Fail(why, ("a piece the level keeps names the picture " + old->name + ", which the shape file's list does not hold: the shape is not brought up to date").c_str());
-							return false;
-						}
-
-						if (here->index != number)
-						{
-							writes.push_back(std::make_pair(at + 12, (colour & ~0x7fff) | here->index));
+							named.push_back({ at + 12, ownNames.size() - 1 });
 						}
 					}
 				}
+			}
+		}
+
+		if (named.empty() && !anAnimation)
+		{
+			return true;   // no kept piece names a picture
+		}
+
+		PictureZeroSpace madeSpace;
+		bool madeOwnList = false;
+		std::string notSaid;
+
+		if (!PictureZero_SpaceOfShape(*made, 0, made->size(), &madeSpace, &madeOwnList, &notSaid))
+		{
+			return true;   // the walk after this says what it finds
+		}
+
+		if (levelOwnList != madeOwnList)
+		{
+			Fail(why, levelOwnList ? "the pieces the level keeps name their pictures by the shape's own list, and the shape file gives the shape none: the shape is not brought up to date" :
+				"the pieces the level keeps name their pictures by the level's list, and the shape file gives the shape a list of its own: the shape is not brought up to date");
+			return false;
+		}
+
+		if (!levelOwnList)
+		{
+			return true;   // before and after, the pieces are read by the level's list
+		}
+
+		// (each span is its list's payload: the list's chunk starts a heading before it)
+		Span const wasList = { levelSpace.list.at - kHeadingBytes, levelSpace.list.size + kHeadingBytes };
+		Span const nowList = { madeSpace.list.at - kHeadingBytes, madeSpace.list.size + kHeadingBytes };
+		std::vector<BitmapEntry> was, now;
+		int32_t head = 0;
+
+		if (!ReadBitmaps(level, wasList, &head, &was) || !ReadBitmaps(*made, nowList, &head, &now))
+		{
+			Fail(why, "a picture list can't be read to keep the level's pieces on their pictures");
+			return false;
+		}
+
+		// do the two lists show every picture of the level's under the number it had?
+		bool sameNumbers = true;
+
+		for (size_t i = 0; i < was.size(); i++)
+		{
+			if (ShownEntry(was, was[i].index) == i)
+			{
+				sameNumbers = sameNumbers && NumberShowing(now, Folded(was[i].name)) == was[i].index;
+			}
+		}
+
+		if (anAnimation && !sameNumbers)
+		{
+			Fail(why, "a piece the level keeps holds a texture animation (TEXTANIM), and the shape file numbers a picture otherwise than the level's copy: its frames can't be kept on their pictures, so the shape is not brought up to date");
+			return false;
+		}
+
+		std::vector<std::pair<size_t, int32_t> > writes;   // where a colour word lies, and the word it gets
+
+		for (Named const &one : named)
+		{
+			int32_t const colour = IntAt(*made, one.colourAt);
+			int32_t const number = colour & 0x7fff;
+			size_t const old = ShownEntry(was, number);
+
+			if (old == was.size())
+			{
+				continue;
+			}
+
+			int32_t const here = NumberShowing(now, Folded(was[old].name));
+
+			if (here < 0)
+			{
+				Fail(why, ("a piece the level keeps names the picture " + was[old].name + ", which the shape file's list does not hold: the shape is not brought up to date").c_str());
+				return false;
+			}
+
+			if (here != number)
+			{
+				if (ownNames[one.piece])
+				{
+					Fail(why, "a piece the level keeps holds its own list of picture names (SHPTEXFN) and would have to be renumbered: the shape is not brought up to date");
+					return false;
+				}
+
+				writes.push_back(std::make_pair(one.colourAt, (colour & ~0x7fff) | here));
 			}
 		}
 
@@ -1817,8 +1911,8 @@ namespace host
 			return result;
 		}
 
-		// the pieces the level keeps go on naming their pictures, under the list the made shape holds (RenumberKeptPieces, above)
-		if (keepLevelPieces && levelWalked && levelOwnList && !RenumberKeptPieces(level, levelSpace, newShape, why))
+		// the pieces the level keeps go on naming their pictures, under the list the made shape holds (KeepThePiecesOnTheirPictures, above)
+		if (keepLevelPieces && levelWalked && !KeepThePiecesOnTheirPictures(level, levelSpace, levelOwnList, newShape, why))
 		{
 			newShape->clear();
 			return ShapeUpdateResult::BadFile;
