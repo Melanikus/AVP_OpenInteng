@@ -158,6 +158,24 @@ namespace
 
 	// THE DRAFT (star_edit.h, A STAR ALONE IS A DRAFT): held for the level it was made on (star_draft.h has the rule), let go when the system is written
 	host::StarDraft theDraft;
+	StarSystem::System draftLetGo = {};   // a draft let go because its level had gone, until the editor has said so (StarEdit_DraftLetGo)
+	bool draftLetGoWaits = false;
+
+	// The draft for the level open now. A draft made on another level is let go by this (star_draft.h): the star view is told, and it is kept to be said
+	StarSystem::System const *DraftNow(OpenLevelFile const *open)
+	{
+		StarSystem::System const *const held = theDraft.For(open);
+		StarSystem::System gone = {};
+
+		if (theDraft.TakeLetGo(&gone))
+		{
+			draftLetGo = gone;
+			draftLetGoWaits = true;
+			host::StarProof_DraftChanged();
+		}
+
+		return held;
+	}
 
 	// Words for the status line: a double quote in them would end the harness's quoted status field, so each is said as a single one (the game's own
 	// reasons quote names, and a body's name is the record's, hostile). As star_home.cpp's
@@ -589,7 +607,7 @@ namespace
 			}
 		}
 
-		if (StarSystem::System const *const held = theDraft.For(open))
+		if (StarSystem::System const *const held = DraftNow(open))
 		{
 			return *held;
 		}
@@ -613,7 +631,7 @@ namespace
 			theDraft.Clear();
 		}
 
-		host::StarProof_SetDraft(system);
+		host::StarProof_DraftChanged();
 	}
 
 	// THE WRITE (star_edit.h, WRITING): the system's bytes made, read again by the game's own reader as the gate, put in place of the record the game
@@ -3397,6 +3415,39 @@ namespace
 	bool levelCameraKept = false;
 }
 
+StarSystem::System const *host::StarEdit_Draft()
+{
+	return DraftNow(LevelObjects_OpenForEdit());
+}
+
+bool host::StarEdit_DraftLetGo(std::string *words)
+{
+	DraftNow(LevelObjects_OpenForEdit());   // (so a level opened under any screen is noticed here, not only when Sky Map next asks for the system)
+
+	if (!draftLetGoWaits)
+	{
+		return false;
+	}
+
+	StarSystem::System const gone = draftLetGo;
+
+	draftLetGo = StarSystem::System{};
+	draftLetGoWaits = false;
+
+	// the start's lone sun is the editor's own, made again for every level with no system: nothing of the user's went with it
+	if (IsTheStartSun(gone))
+	{
+		return false;
+	}
+
+	if (words)
+	{
+		*words = "Sky Map: the stars made on the level that was open before are let go: they were never written into a level";
+	}
+
+	return true;
+}
+
 void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 {
 	if (!camera)
@@ -3426,7 +3477,7 @@ void host::StarEdit_EnteredSkyMap(FlyCamera *camera)
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::AvpxBlock block;
 
-	StarSystem::System const *const heldDraft = theDraft.For(open);   // the draft held for this level, if any
+	StarSystem::System const *const heldDraft = DraftNow(open);   // the draft held for this level, if any
 
 	if (open && !heldDraft && host::AvpxData_Read(open, &block) == host::AvpxDataResult::Done && !block.damaged)
 	{

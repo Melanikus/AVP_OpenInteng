@@ -236,10 +236,8 @@ namespace
 	std::vector<host::StarOrbitMark> marks;   // where each body was drawn in the last frame (empty off the orbits)
 	int32_t const kStarProofClickSlack = 8;  // pixels round a body's drawn disc that a click still takes it
 	uint32_t const kSelectedBoxColour = 0xFFFFFFFFu;
-	// THE DRAFT (star_proof_view.h StarProof_SetDraft): the system the editor holds while the level has none, whether this frame draws it, and its own
+	// THE DRAFT (star_edit.h StarEdit_Draft: the editor holds it, for one open of a level, and is asked for it): whether this frame draws it, and its own
 	// selected body
-	bool draftSet = false;
-	StarSystem::System draftSystem = {};
 	bool drawingDraft = false;
 	int draftPicked = -1;
 	// THE SYSTEM'S MIDDLE, marked with a cross on the orbits (the empty view's too, so Sky Map opens pointing at it): magenta, as no orbit is drawn,
@@ -538,9 +536,11 @@ namespace
 		reading = host::StarOrbit_TakeRecord(block.records, &sys, &hasRecord);
 
 		// THE DRAFT, in the record's place while the level has no system the game takes (the record wins as soon as it has one)
-		if (!reading.read && draftSet)
+		StarSystem::System const *const draft = host::StarEdit_Draft();   // the draft of the level open now, if any (the editor holds it, not this view)
+
+		if (!reading.read && draft)
 		{
-			sys = draftSystem;
+			sys = *draft;
 			reading = { true, "", 0 };
 			drawingDraft = true;
 		}
@@ -2059,10 +2059,8 @@ std::string host::StarProof_NodeLabel(bool descending, int32_t viewWidth, int32_
 	return words;
 }
 
-void host::StarProof_SetDraft(StarSystem::System const *draft)
+void host::StarProof_DraftChanged()
 {
-	draftSet = draft != nullptr;
-	draftSystem = draft ? *draft : StarSystem::System{};
 	draftPicked = -1;
 	readFor = nullptr;   // read again at the next frame: the draft, or the record, in its place
 	readAtGeneration = 0;

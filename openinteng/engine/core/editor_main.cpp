@@ -17836,6 +17836,15 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+		{
+			// a draft of stars belongs to one open of a level: one the user had changed is let go when another level is open, and that is said, once (star_edit.h)
+			static std::string draftGone;   // a copy: the status line never points into a temporary
+
+			if (host::StarEdit_DraftLetGo(&draftGone))
+			{
+				statusWords.Say(draftGone.c_str(), StatusSayer::Other);
+			}
+		}
 		if (host::ShapeModeScreen_Is(barScreen))
 		{
 			static std::string playSaid;   // a copy: the status line never points into a temporary

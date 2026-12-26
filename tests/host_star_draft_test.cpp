@@ -8,7 +8,8 @@
 //   of its file object would be shown on the second level, and written into it with the first planet;
 // - the same when the first file itself is opened again (it may have changed on the disk in between);
 // - a level swapped in memory (an edit) is still the open the draft was made on: Sky Map's own mode changes swap the level, and the draft lives through them;
-// - with no level open there is no draft to give.
+// - with no level open there is no draft to give;
+// - a draft let go because its level has gone is told, once, with the draft it was (the star editor then says so on the status line).
 // HOW: the game's real chunk library and loader are built in (the .args lists them); the test's files go in a folder named by its process number, removed at the end.
 
 #include <stdio.h>
@@ -147,11 +148,16 @@ int main()
 		Check(file.Open(second.c_str()) == LevelOpenResult::Opened, "a second level opens into the same file object");
 		Check(draft.For(&file) == nullptr, "the draft made on the first level is NOT the draft for the second (it would be shown on it, and written into it)");
 
+		StarSystem::System gone = {};
+		Check(draft.TakeLetGo(&gone) && gone.count == 2, "it was let go, and that is told with the draft it was");
+		Check(!draft.TakeLetGo(&gone) && draft.For(&file) == nullptr, "told once; and it stays gone");
+
 		// the first file opened again is another open too
 		draft.Set(SystemOf(3), &file);
 		Check(draft.For(&file) != nullptr && draft.For(&file)->count == 3, "a draft made on the second level is its draft");
 		Check(file.Open(first.c_str()) == LevelOpenResult::Opened, "the first file is opened again into the same file object");
 		Check(draft.For(&file) == nullptr, "and the second level's draft is not the draft for it");
+		Check(draft.TakeLetGo(&gone) && gone.count == 3, "it was let go too, and told");
 
 		// let go
 		draft.Set(SystemOf(1), &file);
@@ -162,6 +168,14 @@ int main()
 		draft.Set(SystemOf(1), &file);
 		Check(file.Open((folder + "\\not-there.rif").c_str()) == LevelOpenResult::CantRead && file.Level() == 0, "an open that is refused leaves no level held");
 		Check(draft.For(&file) == nullptr && draft.For(nullptr) == nullptr, "with no level held, or no file at all, there is no draft to give");
+		Check(!draft.TakeLetGo(nullptr), "and it was not let go for that: only another level open lets a draft go");
+
+		// made with no level open: the draft while none is, let go by the first level opened
+		host::StarDraft alone;
+		alone.Set(SystemOf(4), nullptr);
+		Check(alone.For(nullptr) != nullptr && alone.For(nullptr)->count == 4 && alone.For(&file) != nullptr, "a draft made with no level open is the draft while none is");
+		Check(file.Open(second.c_str()) == LevelOpenResult::Opened && alone.For(&file) == nullptr && alone.TakeLetGo(&gone) && gone.count == 4,
+			"and the first level opened lets it go");
 	}
 
 	DeleteFileA(first.c_str());
