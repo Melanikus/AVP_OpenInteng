@@ -1577,7 +1577,7 @@ void WaterGizmo_AddOutlines(host::PickCamera const &view, std::vector<host::Trac
 	// THE SELECTED SURFACE'S WIRE with the window closed too (added 2026-12-05 for the AvP port; asked for as "clicking the water surface selects it and
 	// displays the wireframe"): a surface selected on Object Placement, with the water shown, has AvPx's wire drawn on it, however it was selected (a
 	// click on its water, its outline or its cross). Leaving Object Placement takes it back (WaterGizmo_Frame)
-	bool const windowGrid = gridAsked && host::Dialogs_IsOpen();
+	bool const windowGrid = gridAsked && WaterOptions_WindowUp();   // (its own window, not any window: one that waits its turn draws no grid yet)
 	bool const oneCurrent = current >= 0 && current < (int32_t)surfaces.size() && !SomethingElseIsCurrent();
 	bool const selectionWire = !windowGrid && oneCurrent && host::WaterLook_Shown() && OnPlacement();
 
