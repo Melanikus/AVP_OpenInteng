@@ -1309,7 +1309,7 @@ void AutoLinkFrame()
 
 	host::AutoLinkRunner::Frame frame;
 
-	autoLinkRun.Step(&frame);
+	autoLinkRun.Step(LevelObjects_OpenForEdit(), &frame);
 
 	for (int32_t const record : frame.counters)
 	{
