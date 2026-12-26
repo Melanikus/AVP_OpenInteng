@@ -172,6 +172,7 @@
 #include "texture_window.h"   // the texture window's layout and Texture Resize (TM-B T)
 #include "texture_shared.h"
 #include "state_line.h"       // texwin: the window's layout on the scenario line
+#include "texture_multi_copy.h"
 #include "texture_nodes.h"   // O / V: cycle / reverse nodes (TM-C H5, Drake)
 #include "bitmap_add.h"          // BitmapList_Entries: the level's own pictures, by the names its list gives them
 #include "panel_paint.h"         // PanelPaint_SafeText: a picture's name is hostile text
@@ -769,6 +770,8 @@ bool textureAnimPick = false;
 static void TexturePolyVertexClicked(OpenLevelFile *open, uint8_t const *target, int32_t polygon, bool shift);
 int const kTopologyEdgesMost = 4;
 int textureMultiMode = 0;   // Copy Texturing > From Multiple / To Multiple: 1 the first reference polygon of the polygons to copy from, 2 the second, 3 and 4 the same for the polygons to copy to, 5 waiting for T (topology) or P (relative position)
+static std::vector<TexturePolygon> textureMultiFrom, textureMultiTo;
+static int textureMultiRef[4] = { -1, -1, -1, -1 };   // positions in the two lists: from 1, from 2, to 1, to 2
 static void TextureMultiClicked(uint8_t const *id, int32_t polygon);
 static void TextureMultiCommand(int32_t command);
 void TextureMultiDo(bool relative);
@@ -1589,6 +1592,7 @@ void TextureMapViewPass(bool here)
 {
 	if (here)
 	{
+		StateLine_Add("texturemulti", "mode " + std::to_string(textureMultiMode) + " from " + std::to_string(textureMultiFrom.size()) + " to " + std::to_string(textureMultiTo.size()) + " refs " + std::to_string(textureMultiRef[0]) + " " + std::to_string(textureMultiRef[1]) + " " + std::to_string(textureMultiRef[2]) + " " + std::to_string(textureMultiRef[3]));   // Copy Texturing > From Multiple / To Multiple: its wait, the two lists, the four reference places
 		StateLine_Add("textureoutline", std::to_string(textureOutlineOff.size()) + " hidden");   // I (0x105): the selected polygons whose outline is hidden
 		StateLine_Add("textureshapesnotdrawn", std::to_string(textureShapesNotDrawn));   // the selected polygons' shapes whose highlight can't be drawn (ShowTheTexturePolygons)
 	}
@@ -6006,8 +6010,6 @@ void TextureArrowSelect(int direction, int steps, int viewW, int viewH)
 // them; then the same for the polygons to copy to (at least 2); then "T : Copy polygons based on topology / P : Copy polygons based on relative position / Escape : Cancel". T matches the two patches by how their polygons are joined (model/topology_match.h) and gives each polygon of the second the texturing (picture and coordinates, rotated by the match) of the
 // one it was matched with (FUN_00575da0). NAMED: P (relative position, FUN_00577fe0) is not read yet and says so; a polygon that is a pair of triangles merged into a quad of the file's merge data is a quad here (its four coordinates are copied, which is what FUN_00575da0 does for two quads, but a quad matched with a pair of triangles is not); the 150 ms and the dialog texts of
 // the original are not copied.
-static std::vector<TexturePolygon> textureMultiFrom, textureMultiTo;
-static int textureMultiRef[4] = { -1, -1, -1, -1 };   // positions in the two lists: from 1, from 2, to 1, to 2
 
 static void TextureMultiCommand(int32_t command)
 {
@@ -6213,13 +6215,7 @@ static bool TextureMultiNodes(OpenLevelFile *open, std::vector<TexturePolygon> c
 // 1's middle to reference 2's, and their cross products), and the first patch's corners are carried into the second's space - minus its reference 1's middle, turned from the first frame to the second, scaled by the ratio of the two reference distances, plus the second's reference 1's middle, every number cut towards zero. A polygon of the first
 // whose corners then lie on those of a polygon of the second (within 1000 of inteng's unit, the same count of corners, one corner of the second on its first and the rest in order) gives it its texturing; the rotation found is the corner it starts at. Done twice, the second time with the FIRST patch mirrored (corners the other way round, places and normals
 // negated); the one that found more polygons is used (the first when equal). The copy per pair is FUN_00575da0's: triangles use the rotation as found, quads 4 minus it when not mirrored.
-struct TextureMultiGeometry
-{
-	std::vector<std::vector<model::Fix3>> corners;   // each polygon's corners in inteng's unit, in the order of the pass
-	std::vector<model::Fix3> normals;
-};
-
-static bool TextureMultiPositions(OpenLevelFile *open, std::vector<TexturePolygon> const &set, bool mirrored, TextureMultiGeometry *out)
+static bool TextureMultiPositions(OpenLevelFile *open, std::vector<TexturePolygon> const &set, bool mirrored, host::TextureMultiGeometry *out)
 {
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
 	std::map<std::string, std::tuple<model::ShapeModel, std::vector<int32_t>, std::vector<int32_t>>> cache;
@@ -6300,77 +6296,12 @@ static bool TextureMultiPositions(OpenLevelFile *open, std::vector<TexturePolygo
 	return true;
 }
 
-static model::Fix3 TextureMultiCentre(std::vector<model::Fix3> const &corners)
-{
-	int64_t x = 0, y = 0, z = 0;
-
-	for (model::Fix3 const &c : corners)
-	{
-		x += c.x;
-		y += c.y;
-		z += c.z;
-	}
-
-	int64_t const n = (int64_t)corners.size();
-
-	return model::Fix3{ (int32_t)(x / n), (int32_t)(y / n), (int32_t)(z / n) };
-}
-
-// FUN_005789c0: the frame at a reference pair: the normal of the first, the direction between the two middles (cross products), and the distance between the middles
-struct TextureMultiFrame
-{
-	double axis[3][3];   // normal, across, along (unit vectors)
-	double length;
-	model::Fix3 centre;
-};
-
-static bool TextureMultiFrameOf(TextureMultiGeometry const &g, int first, int second, TextureMultiFrame *frame)
-{
-	model::Fix3 const c1 = TextureMultiCentre(g.corners[(size_t)first]), c2 = TextureMultiCentre(g.corners[(size_t)second]);
-	model::Fix3 direction = { c2.x - c1.x, c2.y - c1.y, c2.z - c1.z };
-	double const length = sqrt((double)direction.x * direction.x + (double)direction.y * direction.y + (double)direction.z * direction.z);
-	model::Fix3 normal = g.normals[(size_t)first];
-
-	frame->centre = c1;
-	frame->length = length;
-
-	if (!(length > 0.0) || !model::FixedNormalise(&direction) || !model::FixedNormalise(&normal))
-	{
-		return false;
-	}
-
-	model::Fix3 across = model::FixedCross(direction, normal);
-
-	if (!model::FixedNormalise(&across))
-	{
-		return false;
-	}
-
-	model::Fix3 along = model::FixedCross(normal, across);
-
-	if (!model::FixedNormalise(&along))
-	{
-		return false;
-	}
-
-	model::Fix3 const rows[3] = { normal, across, along };
-
-	for (int r = 0; r < 3; r++)
-	{
-		frame->axis[r][0] = rows[r].x / 65536.0;
-		frame->axis[r][1] = rows[r].y / 65536.0;
-		frame->axis[r][2] = rows[r].z / 65536.0;
-	}
-
-	return true;
-}
-
 // the first patch's corners carried into the second's space (FUN_00576180), then which polygons of the second they lie on (FUN_00576200): for each polygon of the first, the polygon of the second and the corner it starts at, or -1
-static bool TextureMultiLay(TextureMultiGeometry const &from, int from1, int from2, TextureMultiGeometry const &to, int to1, int to2, std::vector<std::pair<int, int>> *found)
+static bool TextureMultiLay(host::TextureMultiGeometry const &from, int from1, int from2, host::TextureMultiGeometry const &to, int to1, int to2, std::vector<std::pair<int, int>> *found)
 {
-	TextureMultiFrame a, b;
+	host::TextureMultiFrame a, b;
 
-	if (!TextureMultiFrameOf(from, from1, from2, &a) || !TextureMultiFrameOf(to, to1, to2, &b))
+	if (!host::TextureMultiFrameOf(from, from1, from2, &a) || !host::TextureMultiFrameOf(to, to1, to2, &b))
 	{
 		return false;
 	}
@@ -6441,7 +6372,7 @@ static bool TextureMultiLay(TextureMultiGeometry const &from, int from1, int fro
 
 static void TextureMultiByPosition(OpenLevelFile *open)
 {
-	TextureMultiGeometry fromPlain, fromMirrored, to;
+	host::TextureMultiGeometry fromPlain, fromMirrored, to;
 
 	if (!TextureMultiPositions(open, textureMultiFrom, false, &fromPlain) || !TextureMultiPositions(open, textureMultiFrom, true, &fromMirrored) || !TextureMultiPositions(open, textureMultiTo, false, &to))
 	{

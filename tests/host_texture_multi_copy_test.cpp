@@ -1,0 +1,73 @@
+// The test for host::TextureMultiFrameOf (openinteng/modes/texture-map/texture_multi_copy.cpp): the frame the Texture Map's P copy builds at a pair of reference polygons.
+// Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
+//
+// WHAT IT CHECKS: a pair of polygons that are places of the lists gives a frame (the first's normal, the direction between the two middles, their distance: the positive control);
+// references that are not places of the lists (-1, one past the end, far past it, empty lists, a polygon with no corners) give no frame. The test is built with the standard library's
+// hardened checks, so a read past the end of a list ends the program and the test fails.
+
+#include <stdio.h>
+
+#include <vector>
+
+#include "texture_multi_copy.h"
+
+static int checksFailed = 0;
+
+static void Check(bool good, char const *what)
+{
+	printf("  %s  %s\n", good ? "ok" : "FAILED", what);
+
+	if (!good)
+	{
+		checksFailed++;
+	}
+}
+
+// two unit squares in the plane z = 0, the second three units along x, both with the normal along z (inteng's unit is 65536 to one)
+static host::TextureMultiGeometry TwoSquares()
+{
+	host::TextureMultiGeometry g;
+	int32_t const one = 65536;
+
+	for (int square = 0; square < 2; square++)
+	{
+		int32_t const x = square * 3 * one;
+
+		g.corners.push_back({ { x, 0, 0 }, { x + one, 0, 0 }, { x + one, one, 0 }, { x, one, 0 } });
+		g.normals.push_back({ 0, 0, one });
+	}
+
+	return g;
+}
+
+int main()
+{
+	setvbuf(stdout, nullptr, _IONBF, 0);   // each line shows at once: a row that ends the program must not take the earlier lines with it
+
+	host::TextureMultiGeometry const g = TwoSquares();
+	host::TextureMultiFrame frame;
+
+	printf("the frame at a pair of reference polygons\n");
+	Check(host::TextureMultiFrameOf(g, 0, 1, &frame), "polygons 0 and 1 of two give a frame");
+	Check(frame.length == 3.0 * 65536.0, "its length is the distance between the two middles");
+	Check(frame.axis[0][2] == 1.0, "its first axis is the first polygon's normal");
+
+	printf("a reference that is not a place of the lists gives no frame\n");
+	Check(!host::TextureMultiFrameOf(g, -1, 1, &frame), "the first is -1");
+	Check(!host::TextureMultiFrameOf(g, 0, -1, &frame), "the second is -1");
+	Check(!host::TextureMultiFrameOf(g, 2, 1, &frame), "the first is one past the end");
+	Check(!host::TextureMultiFrameOf(g, 0, 2, &frame), "the second is one past the end");
+	Check(!host::TextureMultiFrameOf(g, 1000000, 0, &frame), "the first is far past the end");
+	Check(!host::TextureMultiFrameOf(host::TextureMultiGeometry(), 0, 1, &frame), "both lists are empty");
+
+	host::TextureMultiGeometry noNormals = g;
+	noNormals.normals.clear();
+	Check(!host::TextureMultiFrameOf(noNormals, 0, 1, &frame), "the corners have no normals");
+
+	host::TextureMultiGeometry noCorners = g;
+	noCorners.corners[0].clear();
+	Check(!host::TextureMultiFrameOf(noCorners, 0, 1, &frame), "a polygon with no corners");
+
+	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");
+	return checksFailed ? 1 : 0;
+}
