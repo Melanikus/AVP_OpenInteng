@@ -1647,7 +1647,7 @@ namespace host
 	}
 
 	// NO PICTURE NUMBERED 0 (picture_zero.h). The update brings a shape in from outside at every open: its polygons, pieces and animations come from the
-	// file, its list is the level's own when that holds the same names, else the file's, and its pieces are the level's own when they are kept. What the
+	// file, its list is the file's (each entry with the flags of the level's entry of the same name), and its pieces are the level's own when they are kept. What the
 	// level keeps names its pictures by the LEVEL's list, what the file gives by the FILE's. So each is mended on its own first, by its own list, with the
 	// one function; the same list gives the same free number at both ends:
 	//   - the level's shape, in a copy: a picture its own list numbers 0 (a level made before this rule) gets a free number, with its polygons and pieces;
