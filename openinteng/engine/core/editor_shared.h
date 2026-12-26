@@ -120,8 +120,8 @@ extern int32_t promptFor;
 extern std::string promptText;
 extern int32_t barPointerY;
 extern int32_t barPointerX;
-void DialogMessage(std::string const &text, std::function<void()> const &then = nullptr);
-void DialogConfirm(std::string const &text, std::function<void(bool)> const &then);
+uint32_t DialogMessage(std::string const &text, std::function<void()> const &then = nullptr);   // (the window's number, dialogs.h: 0 = refused)
+uint32_t DialogConfirm(std::string const &text, std::function<void(bool)> const &then);
 void DialogText(std::string const &text, std::vector<host::DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
 void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
 #include "sound_switch.h"   // SoundSwitch_Silent: whether a hidden run's sounds are silent (-sound)

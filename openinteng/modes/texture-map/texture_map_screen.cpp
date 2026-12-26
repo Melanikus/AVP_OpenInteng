@@ -1493,10 +1493,15 @@ void TextureLeaveQuestion()
 	}
 
 	textureLeaveAsking = true;
-	DialogConfirm("Would you like to save the changes\nyou have made?.\nIf you don't the changes will be lost.", [](bool yes)
+	uint32_t const asked = DialogConfirm("Would you like to save the changes\nyou have made?.\nIf you don't the changes will be lost.", [](bool yes)
 	{
 		TextureLeaveAnswer(yes);
 	});
+	
+	if (asked == 0)
+	{
+		textureLeaveAsking = false;   // the question could not be asked: no mark is left behind
+	}
 }
 
 // TEXTURE ALIGNMENT (I, 0x34: FUN_0055eeb0): 1 = waiting for the polygon to be altered, 2 = for the polygon to align it with; 0 = off. The altered polygon (and its partner with Select As

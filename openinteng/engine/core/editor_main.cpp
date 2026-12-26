@@ -1102,14 +1102,15 @@ bool ADialogHoldsTheView()
 	return host::Dialogs_IsOpen() && !host::Dialogs_ViewLive();
 }
 
-void DialogMessage(std::string const &text, std::function<void()> const &then)
+// (each gives the window's number, dialogs.h: 0 when the window was refused, so an asker that keeps a mark sets it only for a window that was taken)
+uint32_t DialogMessage(std::string const &text, std::function<void()> const &then)
 {
-	host::Dialogs_Message(text, then);
+	return host::Dialogs_Message(text, then);
 }
 
-void DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
+uint32_t DialogConfirm(std::string const &text, std::function<void(bool)> const &then)
 {
-	host::Dialogs_Confirm(text, then);
+	return host::Dialogs_Confirm(text, then);
 }
 
 // Added 2026-12-08 (Sky Map's HOME, star_home.h): the words a home command leaves on the status line (a copy it owns)
@@ -5472,12 +5473,12 @@ static std::string AfterThePlacedSave(std::string const &refused, std::string co
 
 // "SAVE CHANGES?" (save_changes_form.h; asked for on 2026-12-08): the form, in the dialogs' own letters, and what is done with its answer (kDialogOk Yes,
 // kDialogNo No, anything else Cancel)
-static void AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
+static uint32_t AskSaveChanges(host::SaveChangesWhen when, std::function<void(int32_t)> const &then)
 {
 	bool const ownLetters = PanelPass_HasMenuFont();
 	int32_t const letterHeight = ownLetters ? PanelPass_MenuFontHeight() : kPanelPassLineHeight;
 
-	host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
+	return host::Dialogs_Form(host::SaveChanges_Form(when, [](unsigned char letter) { return (int32_t)PanelPass_MenuWidth(letter); }, letterHeight),
 		[then](int32_t answer, std::vector<host::DialogWidget> const &) { then(answer); });
 }
 
@@ -12760,7 +12761,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				if (!shapeCloseAsking)
 				{
 					shapeCloseAsking = true;
-					host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
+					bool const asked = host::ShapeModeWindow_AskUnapplied(host::ShapeModeWhen::ClosingTheEditor, [](bool go)
 					{
 						shapeCloseAsking = false;
 
@@ -12774,6 +12775,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 							statusWords = "The editor stays open: the cut pieces are not applied yet";
 						}
 					});
+					
+					if (!asked)
+					{
+						shapeCloseAsking = false;   // the question could not be asked: no mark is left behind
+					}
 				}
 
 				return 0;
@@ -12787,7 +12793,7 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 				if (!closeAsking)
 				{
 					closeAsking = true;
-					AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
+					uint32_t const asked = AskSaveChanges(host::SaveChangesWhen::ClosingTheEditor, [](int32_t answer)
 					{
 						closeAsking = false;
 
@@ -12825,6 +12831,11 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 						running = false;
 						bRunning = false;
 					});
+					
+					if (asked == 0)
+					{
+						closeAsking = false;   // the question could not be asked (dialogs.h: sixteen windows wait): no mark is left behind, and the next close asks again
+					}
 				}
 
 				return 0;

@@ -605,7 +605,7 @@ bool host::VideoModeScreen_HoldTheLeave(std::function<void()> const &leave)
 	holdAsked = true;
 	askedLeave = leave;
 
-	Dialogs_Form(spec, [kStop](int32_t answer, std::vector<DialogWidget> const &)
+	uint32_t const asked = Dialogs_Form(spec, [kStop](int32_t answer, std::vector<DialogWidget> const &)
 	{
 		std::function<void()> const asked = askedLeave;
 
@@ -624,6 +624,12 @@ bool host::VideoModeScreen_HoldTheLeave(std::function<void()> const &leave)
 		}
 		// Escape: nothing; the save goes on, and the Video screen stays
 	});
+	
+	if (asked == 0)
+	{
+		holdAsked = false;   // the question could not be asked: no mark is left behind (the leave stays held, and the next one asks again)
+		askedLeave = nullptr;
+	}
 	return true;
 }
 

@@ -125,7 +125,7 @@ namespace
 
 		run.stage = Stage::Disclaimer;
 		LogString("shapes: " + file + " is not by Rebellion and holds " + std::to_string((unsigned long long)fresh) + " shapes shape_rifs lacks: the disclaimer asks");
-		host::Dialogs_Form(spec, [file](int32_t answer, std::vector<host::DialogWidget> const &)
+		uint32_t const asked = host::Dialogs_Form(spec, [file](int32_t answer, std::vector<host::DialogWidget> const &)
 		{
 			run.trigger.Answer(answer, run.hooks);
 			run.stage = Stage::Searching;
@@ -143,6 +143,11 @@ namespace
 				Say("Shapes: " + file + ": its shapes are not loaded this time; it asks again when it is next opened");
 			}
 		});
+		
+		if (asked == 0)
+		{
+			run.stage = Stage::Searching;   // the disclaimer could not be asked: the map still asks, and the next frame tries again
+		}
 	}
 
 	void BeginSearch()
@@ -215,7 +220,7 @@ namespace
 		}, fontHeight, host::Dialogs_ScreenWidth());
 
 		run.stage = Stage::FormOpen;
-		host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &)
+		uint32_t const asked = host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &)
 		{
 			if (answer != host::kFirstLaunchYes)
 			{
@@ -229,6 +234,11 @@ namespace
 			BeginSearch();
 			Say("Shapes: searching " + std::to_string((unsigned long long)run.found) + " maps for object shapes, one a frame");
 		});
+		
+		if (asked == 0)
+		{
+			run.stage = Stage::Asking;   // the form could not be asked: the next frame tries again
+		}
 	}
 }
 
