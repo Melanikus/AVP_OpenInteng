@@ -1,0 +1,41 @@
+# ACCEPTANCE (red first): while one of Strategy Data's own loops runs, the gizmo's keys are not the gizmo's: Ctrl+Z does not take a drag back and G does not switch the axes.
+# inteng's Stability loop (FUN_00527370) reads Return, T, the click and the right button, and the shared frame's camera keys; no gizmo exists there.
+# A Fan found by Find Object is dragged on page 0 (its x arrow, released: gizmolast "move x N", levelchanged 1); Stability is entered; Ctrl+Z and G are pressed in it.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+click-bar Mode > Strategy Data: Normal
+expect-screen Strategy Data
+click-bar Find Object
+expect-dialog Select Object
+click-choice-is Fan1
+expect-no-dialog
+wait 400
+drag-gizmo move x 60 0
+wait 400
+expect-field-has gizmolast move x
+expect-field levelchanged 1
+remember-field gizmolast
+
+# ---- Stability: Ctrl+Z takes nothing back, G switches nothing
+click-bar Mode > Stability flags
+wait 400
+expect-field stability gggggg
+key Z ctrl
+wait 300
+expect-status-not the last drag was taken back
+expect-field-same gizmolast
+key G
+wait 300
+expect-status-not Gizmo axes
+# Return ends it (No keeps the shape as it was); the gizmo and its Ctrl+Z are back, the drag still waiting to be taken back
+key Enter
+wait 300
+expect-dialog Would you like to keep the changes?
+click-button No
+expect-no-dialog
+wait 400
+key Z ctrl
+wait 300
+expect-status the last drag was taken back

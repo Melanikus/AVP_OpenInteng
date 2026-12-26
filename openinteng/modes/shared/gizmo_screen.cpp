@@ -302,7 +302,7 @@ namespace
 	// wait (V's Snap To Vertex on a special object, Q's generator parent, click_mode.h) waits for its click (added 2026-12-12: a press on the gizmo slid or
 	// moved the object, and the wait went on)
 	// Nor while one of Strategy Data's own loops runs (the flag page, Stability, the volume editor, a collector, the object pick) or a kind's Edit view is up: inteng's loops read only their own input,
-	// so the mouse is theirs (a press on the gizmo wrote the object's place with the Stability page still up)
+	// so the mouse and the gizmo's keys are theirs: the gizmo neither shows nor takes a press or a key there
 	bool StrategyLoopHoldsTheMouse()
 	{
 		return OnStrategyScreen() && (StrategyInASubLoop() || strategyEditFan);
