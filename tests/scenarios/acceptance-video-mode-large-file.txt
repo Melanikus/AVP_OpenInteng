@@ -1,5 +1,5 @@
 # ACCEPTANCE (Drake 2026-11-29, Bishop's order after Vasquez's MEDIUM on b6956a3d): THE WORST CASE THE 600 s BOUND LETS IN, on his path, in the 32-bit editor (2 GB,
-# no /LARGEADDRESSAWARE then; 4 GB since it, 2026-12-12): a video file of 250 MiB (the read takes at most 256 MiB, kVideoImportMostBytes), 599 s long, with sound. The editor keeps the file's bytes
+# no /LARGEADDRESSAWARE then; 4 GB since it, 2026-12-12): a video file of 250 MiB (the size is no rule of its own since 2026-12-26: the rule is the length, 10 minutes; kVideoImportMostBytes is what a read can take), 599 s long, with sound. The editor keeps the file's bytes
 # while it holds the clip (another fit reads them again), and the clip is 8,985 frames of 128 x 96 (331 MB) and its sound in 16 and 8 bits (39 MB). Preview and Save
 # then make the film from that clip where it is held (d86b3bf4: before, each made it from a whole copy, 370 MB more, asked for on the editor's own thread outside
 # every catch). The clip is made fresh by the run (verify_videomake make: the repository holds no game video; its only video is our own test clip in tests/ffmpeg-hostile): 640 x 360 at 15 a second with its 440 Hz tone, 10 MB,
