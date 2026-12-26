@@ -49,12 +49,12 @@
 
 namespace
 {
-	// THE LEVEL'S SURFACES as last read (again on every change of the level: Changes() and Generation(), as the special markers are)
+	// THE LEVEL'S SURFACES as last read (again on every change of the level: its identity and Changes(), as the special markers are)
 	std::vector<host::WaterSurface> surfaces;
 	host::WaterRead lastRead;
 	host::WaterResult lastReadResult = host::WaterResult::NothingOpen;
-	OpenLevelFile *readFor = nullptr;
-	unsigned readChanges = ~0u, readGeneration = 0;
+	LevelIdentity readOn;          // which open, and which swap of it (level_file.h), the records were read from; none: read again
+	unsigned readChanges = ~0u;    // and its count of edits then
 
 	int32_t current = -1;    // the current surface's number in the list, -1 for none
 	bool ownWrite = false;   // the level was swapped by this file's own write (WriteAll): the current surface stays current through it
@@ -95,9 +95,8 @@ namespace
 	// THE LEVEL'S BOX (the owner, 11-29: "have the check in Open Inteng too"; "So I can open and save map and it'll fix it/auto-resize/auto trim"): AvPx cuts a
 	// surface's x and z to the box round every module (Drake's trim, AvPx), so the editor keeps every surface inside it: Create trims a new one, a side's drag stops
 	// at the edge, a move that would cross it stays where it was, every surface is drawn as AvPx draws it, and a level read with one past the edge has it trimmed IN
-	// THE RECORD (a Save keeps it). trimmedFor: the level and its swap last checked for that
-	OpenLevelFile *trimmedFor = nullptr;
-	unsigned trimmedGeneration = 0;
+	// THE RECORD (a Save keeps it). trimmedOn: the level and its swap last checked for that
+	LevelIdentity trimmedOn;
 	std::string words;            // the status line's words (statusWords copies them)
 	std::string last = "none";    // waterlast: the last edit written
 	// THE GRID WHILE WATER OPTIONS IS OPEN (WaterGizmo_ShowGrid; added 2026-12-04 for the AvP port): asked for or not. What a frame drew of it, the state
@@ -277,18 +276,18 @@ namespace
 			surfaces.clear();
 			lastRead = host::WaterRead();
 			lastReadResult = host::WaterResult::NothingOpen;
-			readFor = nullptr;
+			readOn = LevelIdentity();
 			current = -1;
 			return;
 		}
 
-		if (readFor == open && readChanges == open->Changes() && readGeneration == open->Generation())
+		if (SameLevel(readOn, open->Identity()) && readChanges == open->Changes())
 		{
 			return;
 		}
 
 		// another level, or a level swapped by any edit but this file's own (Vasquez's NIT 1 on 5c1b5865): the number would name another surface, so none is current
-		if (!ownWrite && (readFor != open || readGeneration != open->Generation()))
+		if (!ownWrite && !SameLevel(readOn, open->Identity()))
 		{
 			current = -1;
 			undoReady = false;
@@ -297,9 +296,8 @@ namespace
 		lastRead = host::WaterRead();
 		lastReadResult = host::WaterSurfaces_Read(open, &lastRead);
 		surfaces = lastRead.surfaces;
-		readFor = open;
+		readOn = open->Identity();
 		readChanges = open->Changes();
-		readGeneration = open->Generation();
 
 		if (current >= (int32_t)surfaces.size())
 		{
@@ -1677,14 +1675,13 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 	OpenLevelFile *const level = LevelObjects_OpenForEdit();
 
 	// AvPx=0 (avpx_switch.h): nothing is trimmed, so a save keeps the level's AVPXDATA byte for byte (AvPx cuts the surface itself as it loads)
-	if (host::AvPx_Shown() && !dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !surfaces.empty())
+	if (host::AvPx_Shown() && !dragging && level && level->Level() && !SameLevel(trimmedOn, level->Identity()) && !surfaces.empty())
 	{
 		int32_t lo[3], hi[3];
 
 		if (LevelView_LevelBox(lo, hi))
 		{
-			trimmedFor = level;
-			trimmedGeneration = level->Generation();
+			trimmedOn = level->Identity();
 
 			std::vector<host::WaterSurface> all = surfaces;
 			std::string which;
@@ -1699,7 +1696,7 @@ void WaterGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 			if (!which.empty() && WriteAll(all, "Trimming the water to the level's edge"))
 			{
-				trimmedGeneration = level->Generation();   // its own swap: checked already
+				trimmedOn = level->Identity();   // its own swap: checked already
 				last = "trimmed";
 				Say("Water surface " + which + " trimmed to the level's edge (x " + std::to_string((long long)lo[0]) + ".." + std::to_string((long long)hi[0]) + ", z " +
 					std::to_string((long long)lo[2]) + ".." + std::to_string((long long)hi[2]) + "), as AvPx draws it: Save keeps it");
