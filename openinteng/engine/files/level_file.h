@@ -117,6 +117,34 @@ bool SameOpen(LevelIdentity const & a, LevelIdentity const & b);
 // The same open AND the same swap, so the very chunks: for a copy of what the chunks hold, or a number that names something in them. False when either is no level
 bool SameLevel(LevelIdentity const & a, LevelIdentity const & b);
 
+class OpenLevelFile;
+
+// WHAT A CACHE ASKS OF THE LEVEL EACH TIME IT IS USED. A cache of a level (a list read from its records, the game's numbers for its modules) is made again when the
+// level's chunks are others. What belongs to the user's work on that level (a selection) is let go only when it is another open of a level: an edit swaps the level
+// in memory, and the selection must live through the edits of its own level. One small helper, so no cache writes the two compares its own way.
+enum class LevelSeenAs
+{
+	TheSame,        // the very level looked at last: the cache holds
+	SwappedSince,   // the same open, its level swapped in memory since (an edit): read the level again, keep what is the user's
+	AnotherOpen,    // another open of a level, or a level where there was none, or none where there was one: read again, and let go of what belonged to the old one
+};
+
+class LevelSeen
+{
+public:
+	// How the level this file holds now compares with the one looked at last; and this one is the one looked at from now on. No file, or a file that holds no level,
+	// is "no level": TheSame when the last look saw none either
+	LevelSeenAs Look(OpenLevelFile const * file);
+
+	// As before the first look
+	void Forget();
+
+private:
+	OpenLevelFile const * lastFile = nullptr;
+	unsigned lastGeneration = 0;
+	bool lastHadLevel = false;
+};
+
 class OpenLevelFile
 {
 public:

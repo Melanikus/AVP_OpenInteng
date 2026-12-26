@@ -755,6 +755,42 @@ static void TestTheLevelsIdentity()
 	Check(SameLevel(kept, other.Identity()), "and the level held open all the while is still itself");
 }
 
+// WHAT A CACHE SEES (level_file.h LevelSeen): the same level, the same open with its level swapped, or another open. A cache reads the level again for the last two;
+// a selection is let go only for the last
+static void TestWhatACacheSees()
+{
+	std::string const room = Room("seen");
+	std::string const first = room + "\\first.rif", second = room + "\\second.rif";
+	BaseLevel edit;
+	edit.topMessage = 9;
+	Make(first, BaseLevel().Make());
+	Make(second, BaseLevel().Make());
+
+	OpenLevelFile opened;
+	LevelSeen seen;
+	Check(seen.Look(nullptr) == LevelSeenAs::TheSame && seen.Look(&opened) == LevelSeenAs::TheSame, "no file, and a file with no level, before anything was seen: the same nothing");
+
+	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened && seen.Look(&opened) == LevelSeenAs::AnotherOpen, "a level where there was none: another open");
+	Check(seen.Look(&opened) == LevelSeenAs::TheSame && seen.Look(&opened) == LevelSeenAs::TheSame, "looked at again: the same");
+	Check(opened.ReplaceLevel(edit.Make()) == LevelOpenResult::Opened && seen.Look(&opened) == LevelSeenAs::SwappedSince, "its level swapped in memory, as an edit does: the same open, swapped since");
+	Check(seen.Look(&opened) == LevelSeenAs::TheSame, "and then the same again");
+
+	// ANOTHER LEVEL INTO THE SAME FILE OBJECT: the address is the same, and it is another open
+	Check(opened.Open(second.c_str()) == LevelOpenResult::Opened, "a second level opens into the same file object");
+	Check(seen.Look(&opened) == LevelSeenAs::AnotherOpen, "it is seen as ANOTHER OPEN, not as the first level swapped: what was selected on the first is let go");
+	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened && seen.Look(&opened) == LevelSeenAs::AnotherOpen, "the first file opened again is another open too");
+
+	OpenLevelFile other;
+	Check(other.Open(second.c_str()) == LevelOpenResult::Opened && seen.Look(&other) == LevelSeenAs::AnotherOpen && seen.Look(&opened) == LevelSeenAs::AnotherOpen,
+		"another file object's level, and back: another open each way");
+	Check(opened.Open((room + "\\not-there.rif").c_str()) == LevelOpenResult::CantRead && seen.Look(&opened) == LevelSeenAs::AnotherOpen && seen.Look(&opened) == LevelSeenAs::TheSame,
+		"no level where there was one: another open, then the same nothing");
+
+	seen.Look(&other);
+	seen.Forget();
+	Check(seen.Look(&other) == LevelSeenAs::AnotherOpen, "forgotten: the next look is as the first");
+}
+
 // A save with nothing changed writes the file's very bytes and makes a .bak of them
 static void TestSaveWithNothingChanged()
 {
@@ -1922,6 +1958,7 @@ int main()
 	TestNothingOpen();
 	TestEachOpenIsANewGeneration();
 	TestTheLevelsIdentity();
+	TestWhatACacheSees();
 	TestSaveWithNothingChanged();
 	TestBackupIsMadeOnce();
 	TestChangedChunkIsWrittenIntoZeros();

@@ -249,23 +249,26 @@ namespace
 	std::vector<ShipRecord::Ship> &Ships()
 	{
 		static std::vector<ShipRecord::Ship> ships;   // a ring's drag turns one here until the release writes it
-		static OpenLevelFile const *readFor = nullptr;
-		static unsigned readAt = 0;
+		static LevelSeen seen;   // the level the list was read from (level_file.h)
 		OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-		if (open == readFor && open && open->Generation() == readAt)
+		switch (seen.Look(open))
 		{
-			return ships;
+			case LevelSeenAs::TheSame:
+				if (open)
+				{
+					return ships;
+				}
+
+				break;   // (no level: the empty list, made again below, as it always was)
+			case LevelSeenAs::AnotherOpen:
+				shipSelected = -1;   // another level: its ships are others
+				liningUp = false;
+				break;
+			case LevelSeenAs::SwappedSince:
+				break;   // the same level, edited: read again, the selection kept
 		}
 
-		if (open != readFor)
-		{
-			shipSelected = -1;   // another level: its ships are others
-			liningUp = false;
-		}
-
-		readFor = open;
-		readAt = open ? open->Generation() : 0;
 		ships.clear();
 		host::AvpxBlock block;
 
