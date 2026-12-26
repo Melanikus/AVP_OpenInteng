@@ -65,7 +65,7 @@ namespace host
 		}
 
 		// 4. packed again when the file was, as the editor's own save packs a level: by the game's packer. Its package is memory of its own (malloc),
-		// held here so it is given back on every way out. (The packer never gives back nothing: when it can't have its memory it stops the program.)
+		// held here so it is given back on every way out. A packer that gave back nothing, or a size under 0, writes no file.
 		// The package is then unpacked by the checked decoder and compared, before anything is written: a file is only made of bytes the game reads
 		// back as the mended level.
 		std::vector<uint8_t> toWrite;
@@ -73,6 +73,13 @@ namespace host
 		if (packed)
 		{
 			std::unique_ptr<HuffmanPackage, void (*)(void *)> const package(HuffmanCompression((unsigned char *)level.data(), (int)level.size()), free);
+
+			if (!package || package->CompressedDataSize < 0)
+			{
+				*why = "not repaired: the mended file could not be packed again";
+				return PictureZeroFileResult::Refused;
+			}
+
 			size_t const packageBytes = (size_t)package->CompressedDataSize + sizeof(HuffmanPackage);
 			std::vector<char> const packedBytes((char const *)package.get(), (char const *)package.get() + packageBytes);
 			std::vector<char> back;
