@@ -362,6 +362,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/texture-map/texture_map_screen.cpp
 	openinteng/modes/texture-map/texture_nodes.cpp
 	openinteng/modes/texture-map/texture_shared.cpp
+	openinteng/modes/texture-map/merge_numbers.cpp
 	openinteng/modes/texture-map/texture_submodes.cpp
 	openinteng/modes/texture-map/texture_window_paint.cpp
 	openinteng/modes/texture-map/uv_edit.cpp
