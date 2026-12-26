@@ -14236,15 +14236,31 @@ static bool hubDistanceApplied = false;
 static void HubViewDistanceEveryFrame()
 {
 	// THE HUB'S START (FUN_00447550: the editor's first screen, and every mode's way back to it): the read-only box (TB-C10) once each time the hub begins with a level
+	// A start is the screen becoming the hub, or ANOTHER OPEN of a level under it (level_file.h LevelSeen). An edit swaps the level in memory and is the same open: no start
 	static size_t hubStartScreen = (size_t)-1;
-	static File_Chunk *hubStartLevel = nullptr;
-	bool const hubStarts = barScreen == host::kIntengHub && LevelObjects_Level() && (hubStartScreen != host::kIntengHub || hubStartLevel != LevelObjects_Level());
+	static LevelSeen hubStartSeen;
+	static bool hubStartOwed = false;   // another open was seen and the hub has not started on it yet
+
+	// (asked every frame: it remembers the level it looked at. A frame can come in the middle of an open, when the new level is held and the hub cannot start
+	// yet: the start is then owed, and made at the first frame it can be)
+	if (hubStartSeen.Look(LevelObjects_OpenForEdit()) == LevelSeenAs::AnotherOpen)
+	{
+		hubStartOwed = true;
+	}
+
+	bool const hubWithLevel = barScreen == host::kIntengHub && LevelObjects_Level();
+	bool const hubStarts = hubWithLevel && (hubStartScreen != host::kIntengHub || hubStartOwed);
+
+	if (hubWithLevel)
+	{
+		hubStartOwed = false;
+	}
 
 	hubStartScreen = barScreen;
-	hubStartLevel = LevelObjects_Level();
 
 	if (hubStarts)
 	{
+		LogString("hub: the hub starts on the level");   // (a hidden run counts the starts by this line)
 		HubReadOnlyBox();
 	}
 
