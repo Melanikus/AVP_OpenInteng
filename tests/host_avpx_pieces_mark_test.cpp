@@ -878,8 +878,8 @@ static void TestKeptPiecesAndTheList()
 		levelListForTest = nullptr;
 		levelPiecesForTest = nullptr;
 
-		Check(result != ShapeUpdateResult::Done && out.empty() && why.find("b.bmp") != std::string::npos,
-			"a kept piece names a picture the file's list does not hold: the update of the shape is refused, and the words name the picture (" + why + ")");
+		Check(result != ShapeUpdateResult::Done && out.empty() && why.find("b.bmp") != std::string::npos && why.find("Remove the pieces") != std::string::npos,
+			"a kept piece names a picture the file's list does not hold: the update of the shape is refused, and the words name the picture and the step that lets it be brought up to date (" + why + ")");
 	}
 
 	{

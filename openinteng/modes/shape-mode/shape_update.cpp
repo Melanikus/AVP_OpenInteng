@@ -1694,6 +1694,10 @@ namespace host
 	//       a kept piece that keeps its own picture names (SHPTEXFN) while one of its polygons would have to move (the names are read by position);
 	//       a kept piece that names a picture while only ONE of the two shapes has a list of its own (the pieces were numbered by one list and would be read by the
 	//       other, and the other is not at hand here).
+	// WHAT THE PERSON CAN DO about a shape refused here, said after each refusal: the one step the editor has. Shape Mode's "Remove the pieces..." takes the kept pieces
+	// out of the level (the level remembers the removal); with no kept piece the next open brings the shape up to date, and the pieces can be cut again from it.
+	static char const kKeptPiecesWayOut[] = "; to bring it up to date, take its pieces out in Shape Mode (Shape > Remove the pieces), open the level again, and cut them again";
+
 	static bool KeepThePiecesOnTheirPictures(Bytes const &level, PictureZeroSpace const &levelSpace, bool levelOwnList, Bytes *made, std::string *why)
 	{
 		// the kept pieces of the made shape: where each polygon that names a picture holds its colour, with its piece; which pieces hold an animation or their own names
@@ -1783,8 +1787,8 @@ namespace host
 
 		if (levelOwnList != madeOwnList)
 		{
-			Fail(why, levelOwnList ? "the pieces the level keeps name their pictures by the shape's own list, and the shape file gives the shape none: the shape is not brought up to date" :
-				"the pieces the level keeps name their pictures by the level's list, and the shape file gives the shape a list of its own: the shape is not brought up to date");
+			Fail(why, (std::string(levelOwnList ? "the pieces the level keeps name their pictures by the shape's own list, and the shape file gives the shape none: the shape is not brought up to date" :
+				"the pieces the level keeps name their pictures by the level's list, and the shape file gives the shape a list of its own: the shape is not brought up to date") + kKeptPiecesWayOut).c_str());
 			return false;
 		}
 
@@ -1822,7 +1826,8 @@ namespace host
 
 		if (anAnimation && !sameNumbers)
 		{
-			Fail(why, "a piece the level keeps holds a texture animation (TEXTANIM), and the shape file numbers a picture otherwise than the level's copy: its frames can't be kept on their pictures, so the shape is not brought up to date");
+			Fail(why, (std::string("a piece the level keeps holds a texture animation (TEXTANIM), and the shape file numbers a picture otherwise than the level's copy: its frames can't be kept on their pictures, so the shape is not brought up to date") +
+				kKeptPiecesWayOut).c_str());
 			return false;
 		}
 
@@ -1844,7 +1849,7 @@ namespace host
 
 			if (here < 0)
 			{
-				Fail(why, ("a piece the level keeps names the picture " + was[(size_t)old].name + ", which the shape file's list does not hold: the shape is not brought up to date").c_str());
+				Fail(why, ("a piece the level keeps names the picture " + was[(size_t)old].name + ", which the shape file's list does not hold: the shape is not brought up to date" + kKeptPiecesWayOut).c_str());
 				return false;
 			}
 
@@ -1852,7 +1857,7 @@ namespace host
 			{
 				if (ownNames[one.piece])
 				{
-					Fail(why, "a piece the level keeps holds its own list of picture names (SHPTEXFN) and would have to be renumbered: the shape is not brought up to date");
+					Fail(why, (std::string("a piece the level keeps holds its own list of picture names (SHPTEXFN) and would have to be renumbered: the shape is not brought up to date") + kKeptPiecesWayOut).c_str());
 					return false;
 				}
 
