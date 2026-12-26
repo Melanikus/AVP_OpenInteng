@@ -376,6 +376,9 @@ namespace host
 				importWhy->clear();
 			}
 
+			PictureZeroDone movedPicture;   // what the import of a shape file moved (picture_zero.h), said when the object is made
+			std::string movedFrom;
+
 			if (!file || !file->Level())
 			{
 				return ObjectMakeResult::NothingOpen;
@@ -590,7 +593,8 @@ namespace host
 
 				if (step == ShapeImportResult::Done)
 				{
-					step = ShapeImport_Build(rif, fileName, highest + 1, &chunk, &why);
+					step = ShapeImport_Build(rif, fileName, highest + 1, &chunk, &why, &movedPicture);
+					movedFrom = fileName;
 				}
 
 				if (step != ShapeImportResult::Done)
@@ -841,6 +845,12 @@ namespace host
 
 			if (done == ObjectMakeResult::Done)
 			{
+				// a picture the file numbered 0 has another number in the level: said, so the mapper knows the level's shape and the file differ there
+				if (importWhy && movedPicture.movedTo != 0)
+				{
+					*importWhy = "picture 0 of " + movedFrom + " is numbered " + std::to_string(movedPicture.movedTo) + " in the level";
+				}
+
 				if (newName)
 				{
 					*newName = made;

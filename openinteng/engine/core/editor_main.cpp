@@ -3501,7 +3501,8 @@ static void QuickCreateAtTheView(int32_t command, bool importAsked)
 	LoadTheObjectListAgain();
 	PutTheNewObjectInPlay();   // OP-26c: in the game's view at once
 	MakePlacedObjectCurrent(newId);
-	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string());
+	quickCreateWords = "Object " + name + " made at the view" + (importAsked ? "; its shape " + std::string(shape) + ".rif came from " + found.label : std::string()) +
+		(importWhy.empty() ? std::string() : "; " + importWhy);   // (a picture the file numbered 0: picture_zero.h)
 	statusWords = quickCreateWords.c_str();
 }
 
