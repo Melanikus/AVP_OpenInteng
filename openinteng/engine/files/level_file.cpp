@@ -766,9 +766,11 @@ bool SameLevel(LevelIdentity const & a, LevelIdentity const & b)
 LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
 {
 	LevelIdentity const now = file ? file->Identity() : LevelIdentity();
+	unsigned const nowChanges = now.open != 0 ? file->Changes() : 0;
 	LevelSeenAs seen = LevelSeenAs::AnotherOpen;
 
-	if (SameLevel(last, now) || (last.open == 0 && now.open == 0))
+	// (the count of edits tells an edit in place, which swaps nothing: a chunk marked changed, a payload set)
+	if ((SameLevel(last, now) && lastChanges == nowChanges) || (last.open == 0 && now.open == 0))
 	{
 		seen = LevelSeenAs::TheSame;
 	}
@@ -778,6 +780,7 @@ LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
 	}
 
 	last = now;
+	lastChanges = nowChanges;
 	return seen;
 }
 
@@ -806,7 +809,7 @@ bool LevelAsItWas::Holds() const
 
 bool LevelAsItWas::Still(OpenLevelFile const * file) const
 {
-	return SameOpenAs(file);
+	return file && SameLevel(identity, file->Identity()) && file->Changes() == changes;
 }
 
 bool LevelAsItWas::SameOpenAs(OpenLevelFile const * file) const
