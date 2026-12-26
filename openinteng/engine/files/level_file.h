@@ -312,6 +312,8 @@ private:
 
 	bool restructured;                                     // ReplaceLevel has made the level different from the file's: a save writes levelBytes
 	unsigned generation;                                   // ReplaceLevel's count
+	uint64_t openNumber;                                   // Identity(): this open's number, 0 while no level is held
+	uint64_t swapCount;                                    // Identity(): the swaps since the open
 	unsigned changes;                                      // Changes(): NoteChange's count and ReplaceLevel's
 	unsigned char fileLevelSum[32];                        // the SHA-256 of the level of the file it stands for (levelBytes as opened, or as last saved),
 	size_t fileLevelSize;                                  // and its size (0: not known), so PutBackLevel knows that level when it's put back
