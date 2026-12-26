@@ -2,7 +2,7 @@
 // (strategy_look.h). Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
 // Each row plays what the editor does, in its order: a bar pick (EntryPicked, then the screen change if there is one, then PickDone), a mode's own Exit (a screen change with no pick)
-// and Tab from Object Placement (a screen change with no pick).
+// and a way in that shows Strategy Data at once (a screen change with no pick; the plain Tab from Object Placement is a bar pick of the hub's Normal row).
 
 #include <stdio.h>
 
@@ -65,7 +65,7 @@ struct Editor
 		}
 	}
 
-	// Tab from Object Placement into Strategy Data: a screen change with no pick before it
+	// A way into Strategy Data that shows the screen at once: a screen change with no pick before it
 	void TabIn()
 	{
 		if (!onStrategy)
@@ -111,18 +111,18 @@ int main()
 		Check(!e.White(), "No Textures, out by another bar pick: not white");
 	}
 
-	puts("3. entered with no pick (Tab)");
+	puts("3. entered with no pick");
 	{
 		Editor e;
 		e.PickStrategy(true);
 		e.Exit();
 		e.TabIn();
-		Check(!e.White(), "No Textures, out, in by Tab: the textures show");
+		Check(!e.White(), "No Textures, out, in with no pick: the textures show");
 	}
 	{
 		Editor e;
 		e.TabIn();
-		Check(!e.White(), "Tab in from a fresh start: the textures show");
+		Check(!e.White(), "in with no pick from a fresh start: the textures show");
 	}
 
 	puts("4. the look stays while the screen stays");
@@ -132,7 +132,7 @@ int main()
 		e.PickStayingOnScreen();
 		Check(e.White(), "No Textures, then a pick that stays on the screen: still white");
 		StrategyLook_ScreenChanged(e.look, true, true);
-		Check(e.White(), "a screen change from Strategy Data to Strategy Data (a page): still white");
+		Check(e.White(), "a screen change from Strategy Data to Strategy Data: still white");
 	}
 	{
 		Editor e;
