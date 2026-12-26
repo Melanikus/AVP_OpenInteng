@@ -62,7 +62,7 @@ struct EditorHostState
 	bool showLinkHelp;         // true: Module Linking's Help text is shown over the level (inteng_help.h)
 	int32_t waypointCommand;   // an item of Waypoint mode's code-built menus was chosen: its inteng command number (waypoint_mode.h), or 0
 	bool waypointAsked;        // true: waypointCommand is to be done
-	bool paintWhite;           // true: every polygon is painted white (Mode > No Textures: Strategy Data entered with flag 0x80, inteng's FUN_00522ab0)
+	bool paintWhite;           // true: every polygon is painted white (Mode > No Textures: Strategy Data entered with flag 0x80, inteng's FUN_00522ab0); the bar sets it for that pick only, RunAction hands it to StrategyLook_EntryPicked
 	bool copyTrack;            // true: Copy Track (track_edit.h). (Added 2026-11-15 by Melanikus (Dietrich), P10.)
 	bool exitMode;             // true: the mode's Exit (inteng: the mode's write-back, the level saved, "Camera position saved", then the hub; Strategy asks "Would you like to save first?")
 	bool pasteTrackAbsolute;   // true: Paste Track Absolute (track_edit.h)
