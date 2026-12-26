@@ -1531,7 +1531,7 @@ static void SetParentTo(uint8_t const *parentId)
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	std::string words = "Set Parent (AvPx): no level is open";
-	unsigned const generation = open ? open->Generation() : 0;
+	LevelIdentity const levelBefore = open ? open->Identity() : LevelIdentity();
 	bool written = false;
 
 	if (open && setParentChildIsASound)
@@ -1553,7 +1553,7 @@ static void SetParentTo(uint8_t const *parentId)
 		written = host::Parents_Set(open, setParentChild, parentId, &words);
 	}
 
-	if (open && open->Generation() != generation)
+	if (open && LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -1674,12 +1674,12 @@ static void ClearParentNow()
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::Selected const now = host::Selection_Get();
 	std::string words = "Clear Parent (AvPx): select a placed object first";
-	unsigned const generation = open ? open->Generation() : 0;
+	LevelIdentity const levelBefore = open ? open->Identity() : LevelIdentity();
 	host::ParentSound sound;
 	bool const written = CurrentPlacedSound(open, &sound) ? host::Parents_ClearSound(open, sound.name, &words) :
 		open && now.kind == host::SelectedKind::Object && host::Parents_Clear(open, now.objectId, &words);
 
-	if (open && open->Generation() != generation)
+	if (open && LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -5439,11 +5439,11 @@ static std::string SaveEveryPlacedShape()
 		return std::string();
 	}
 
-	unsigned const generation = open->Generation();
+	LevelIdentity const levelBefore = open->Identity();
 	size_t saved = 0, changed = 0;
 	host::SimpleObjectResult const result = host::SimpleObject_SaveAll(open, &saved, &changed);
 
-	if (open->Generation() != generation)
+	if (LevelMoved(levelBefore, open->Identity()))
 	{
 		LoadTheObjectListAgain();
 	}
@@ -6776,10 +6776,10 @@ static void ScaleKeysFrame(bool up, bool down)
 		}
 
 		std::string why;
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 		host::ShapeRescaleResult const result = host::ShapeRescale_ByFactor(open, LevelObjects_Level(), current.objectId, factors[k], &why);
 
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();   // V-30b: the SHPCENTR was made by putting the level together again (the first frame of a shape that had none)
 		}
