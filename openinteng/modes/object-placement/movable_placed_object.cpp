@@ -28,15 +28,12 @@ namespace host
 			return false;
 		}
 
-		// A module is no placed object: the level's own mark, the header's module flag without the placed one (the test Change Object Type makes its two kinds by), says what the ref names.
-		// A module gets no pose here, read or written, whatever turn its header holds.
+		// A module is no placed object (ObjectKey_IsAModule: the level's one rule, no placed flag): it gets no pose here, read or written, whatever turn its header holds
 		bool NamesAModule(OpenLevelFile *file, MovableRef const &ref)
 		{
 			File_Chunk *const level = file ? file->Level() : nullptr;
-			Object_Chunk *const object = level ? ObjectKey_FindOrFirst(level, ref.id) : nullptr;
-			Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
 
-			return header && (header->flags & OBJECT_FLAG_MODULE_OBJECT) != 0 && (header->flags & OBJECT_FLAG_PLACED_OBJECT) == 0;
+			return level && ObjectKey_IsAModule(ObjectKey_FindOrFirst(level, ref.id));
 		}
 	}
 

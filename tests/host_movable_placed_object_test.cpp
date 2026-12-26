@@ -214,7 +214,7 @@ static std::vector<uint8_t> IdOfObject(Object_Chunk *object)
 // turn) answers like a placed object when nothing asks what it is; one with no turn is refused by the pose check alone (movable.cpp Movable_CheckPose)
 static void TestMadeModules()
 {
-	puts("a level made here: a placed object and two modules");
+	puts("a level made here: a placed object, modules, and objects with neither flag and with both");
 
 	char const *const folder = "host_movable_placed_object_test_files";
 	std::string const path = std::string(folder) + "\\made.rif";
@@ -224,7 +224,9 @@ static void TestMadeModules()
 	std::vector<MadeObject> const objects = {
 		{ "PlacedTurn", 0x400, { 1000, 2000, 3000 }, { 0.0f, 0.0f, 0.0f, 1.0f } },
 		{ "ModuleTurn", 0x200, { 4000, 5000, 6000 }, { 0.0f, 0.0f, 0.0f, 1.0f } },
-		{ "ModuleNoTurn", 0x200, { 7000, 8000, 9000 }, { 0.0f, 0.0f, 0.0f, 0.0f } } };
+		{ "ModuleNoTurn", 0x200, { 7000, 8000, 9000 }, { 0.0f, 0.0f, 0.0f, 0.0f } },
+		{ "NeitherFlag", 0, { 1100, 1200, 1300 }, { 0.0f, 0.0f, 0.0f, 1.0f } },
+		{ "BothFlags", 0x600, { 2100, 2200, 2300 }, { 0.0f, 0.0f, 0.0f, 1.0f } } };
 	Bytes const bytes = MadeLevel(objects);
 	HANDLE const made = CreateFileA(path.c_str(), GENERIC_WRITE, 0, 0, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, 0);
 	DWORD written = 0;
@@ -303,6 +305,28 @@ static void TestMadeModules()
 	Check(host::MovablePlacedObject_Get(&f, RefOf(unturnedId), &unusedPose) == host::MovableResult::NoSuchThing && host::MovablePlacedObject_Set(&f, RefOf(unturnedId), wanted) ==
 		host::MovableResult::NoSuchThing, "a module with no turn is refused by the adapter itself, whatever the turn holds");
 	Check(f.Generation() == generation && f.Changes() == changes, "and the level is as it was");
+
+	// the game's rule is every object without the placed flag: the editor itself takes the module flag off a module in normal use (WriteTheLinks), so such a module has neither flag
+	Object_Chunk *const neither = ObjectNamed(f, "NeitherFlag"), *const both = ObjectNamed(f, "BothFlags");
+
+	Check(neither && both, "the objects with neither flag and with both are in the made level");
+
+	if (!neither || !both)
+	{
+		return;
+	}
+
+	std::vector<uint8_t> const neitherId = IdOfObject(neither), bothId = IdOfObject(both);
+
+	Check(host::MovablePlacedObject_Get(&f, RefOf(neitherId), &unusedPose) == host::MovableResult::NoSuchThing && host::MovablePlacedObject_Set(&f, RefOf(neitherId), wanted) ==
+		host::MovableResult::NoSuchThing, "an object with neither flag is a module (no placed flag): not read, not written");
+	Check(f.Generation() == generation && f.Changes() == changes, "and the level is as it was");
+	Check(host::MovablePlacedObject_Get(&f, RefOf(bothId), &pose) == host::MovableResult::Done && pose.place[0] == 2100, "an object with both flags is a placed object: its place is read");
+
+	host::MovablePose bothMoved = pose;
+
+	bothMoved.place[0] += 100;
+	Check(host::MovablePlacedObject_Set(&f, RefOf(bothId), bothMoved) == host::MovableResult::Done, "and written");
 }
 
 int main(int argc, char **argv)
