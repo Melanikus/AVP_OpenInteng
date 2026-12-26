@@ -881,6 +881,38 @@ static void TestWhatCanBeMarked()
 	Check(opened.MarkChanged(NameIn(opened.Level())) && opened.HasChanges(), "a name chunk of this level can be marked");
 }
 
+// EVERY SAVE PACKS, as the original editor's does: a level read from a file that was NOT packed is saved packed, with nothing changed and with a change, and the package
+// unpacks to the level as inteng writes it
+static void TestEverySavePacks()
+{
+	std::string const room = Room("every-save-packs");
+	std::string const path = room + "\\level.rif";
+	Bytes const original = BaseLevel().Make();
+	Make(path, original);
+
+	OpenLevelFile opened;
+	Check(opened.Open(path.c_str()) == LevelOpenResult::Opened, "a level that is not packed opens");
+
+	LevelSaveResult result = opened.SaveAs(path.c_str());
+	Bytes file = Read(path);
+	Check(result == LevelSaveResult::Saved && file.size() >= 8 && memcmp(file.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0,
+		Words("saved with nothing changed, the file is packed", Said(result)));
+	Check(Unpacked(file) == AsIntengWritesIt(original), "and it unpacks to the level as inteng writes it");
+	Check(Read(path + ".bak") == original, "and the .bak is the file as it was, not packed");
+
+	RIF_Name_Chunk * const name = NameIn(opened.Level());
+	Check(name != 0 && opened.MarkChanged(name), "a chunk is marked changed");
+
+	std::string const changedPath = room + "\\changed.rif";
+	result = opened.SaveAs(changedPath.c_str());
+	file = Read(changedPath);
+	Check(result == LevelSaveResult::Saved && file.size() >= 8 && memcmp(file.data(), COMPRESSED_RIF_IDENTIFIER, 8) == 0,
+		Words("saved with a change, to a new name: packed too", Said(result)));
+
+	OpenLevelFile again;
+	Check(again.Open(changedPath.c_str()) == LevelOpenResult::Opened, "and the packed file opens again");
+}
+
 // A packed level: with nothing changed it's saved as its own bytes; a changed one is packed again, and loads back
 static void TestPackedLevel()
 {
@@ -1861,6 +1893,7 @@ int main()
 	TestChangedChunkIsWrittenIntoZeros();
 	TestHoldersGetNewSizes();
 	TestWhatCanBeMarked();
+	TestEverySavePacks();
 	TestPackedLevel();
 	TestSaveTheGameWouldRefuse();
 	TestSavingFileInTheWay();
