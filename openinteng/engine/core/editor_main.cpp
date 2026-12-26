@@ -830,6 +830,10 @@ static UINT const kHarnessInsetGround = kMsgOwn + 17;
 // - kHarnessSkyDistance (kMsgOwn + 18), lParam a whole number of kilometres: Sky Map's orbit camera that far from what it goes round (the scenario's "sky-distance"), so a
 //   scene zooms to the same place on a busy machine, which a zoom key held for a time does not. Answered with "sky-distance: <km> km", or "sky-distance: no orbit camera"
 static UINT const kHarnessSkyDistance = kMsgOwn + 18;
+// - kHarnessWindowOver (kMsgOwn + 19), wParam a number: a message box "Harness window <number>" is asked for, as any part of the editor asks for one, whatever is open.
+//   It is up at once, or it waits its turn behind the open window (dialogs.h: every answer is given once, by the person). For the proofs that a window asked for over
+//   an open question never takes its place. Answered with "window-over: ...". Only in a -picture run.
+static UINT const kHarnessWindowOver = kMsgOwn + 19;
 void HarnessPickModule(int32_t index);
 void LinkClick(host::PickReport const &used, bool shift, bool held);
 static bool harnessScenarioAsked = false;
@@ -12566,9 +12570,26 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 					why = running;
 				}
 
-				bool const reopened = !running && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
+				// and while a window WAITS its turn (dialogs.h): it was asked for on this level and would be shown on the next one
+				if (!running && host::Dialogs_Waiting() > 0)
+				{
+					why = "a window waits its turn";
+				}
+
+				bool const reopened = !running && host::Dialogs_Waiting() == 0 && !name.empty() && (LevelReopen_Open(name.c_str(), &why) || LevelReopen_Open(name.c_str(), &why));
 
 				printf("AVP_OpenInteng: reopen: %s\n", reopened ? ("the level " + name + " opened again").c_str() : ("not opened again: " + (name.empty() ? std::string("no level is open") : why)).c_str());
+				fflush(stdout);
+				harnessScenarioAsked = true;
+			}
+			return 0;
+		case kHarnessWindowOver:
+			if (NobodyWatching())
+			{
+				std::string const words = "Harness window " + std::to_string((unsigned long long)wParam);
+				uint32_t const number = host::Dialogs_Message(words);
+
+				printf("AVP_OpenInteng: window-over: %s\n", number == 0 ? "refused" : (words + " asked for").c_str());
 				fflush(stdout);
 				harnessScenarioAsked = true;
 			}
@@ -17836,6 +17857,17 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			// shown or hidden, flat), a drag's ripple, and the game's ripples moved on (water_look.h)
 		host::SkyClockWindow_Frame();   // the clock window's top line keeps the hour (sky_clock_window.h)
 		host::StarProof_Frame(host::SkyMapScreen_Is(barScreen));   // Sky Map's main view, the orbits (or the level: star_proof_view.h)
+		{
+			// a window that could not even wait (sixteen wait already: dialogs.h) is never dropped unsaid
+			static std::string windowRefused;   // a copy: the status line never points into a temporary
+			std::string words;
+
+			if (host::Dialogs_TakeRefused(&words))
+			{
+				windowRefused = "A window could not be shown, too many wait already: " + words.substr(0, 80);
+				statusWords.Say(windowRefused.c_str(), StatusSayer::Other);
+			}
+		}
 		if (host::ShapeModeScreen_Is(barScreen))
 		{
 			static std::string playSaid;   // a copy: the status line never points into a temporary

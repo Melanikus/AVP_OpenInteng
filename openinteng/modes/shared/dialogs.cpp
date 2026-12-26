@@ -398,6 +398,11 @@ namespace host
 		return turns.Busy();
 	}
 
+	size_t Dialogs_Waiting()
+	{
+		return turns.Waiting();
+	}
+
 	bool Dialogs_TakeRefused(std::string *words)
 	{
 		return turns.TakeRefused(words);

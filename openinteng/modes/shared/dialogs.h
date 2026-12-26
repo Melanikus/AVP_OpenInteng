@@ -43,6 +43,7 @@ namespace host
 	// asked for on the level open at the time); and the words of a window refused since this was last asked, once
 	bool Dialogs_IsMine(uint32_t number);
 	bool Dialogs_Busy();
+	size_t Dialogs_Waiting();   // how many windows wait their turn
 	bool Dialogs_TakeRefused(std::string *words);
 
 	bool Dialogs_IsOpen();

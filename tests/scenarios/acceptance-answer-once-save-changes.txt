@@ -1,0 +1,46 @@
+# ACCEPTANCE (red first): EVERY WINDOW'S ANSWER IS GIVEN ONCE, BY THE PERSON: "Save changes?". The close asks "Save changes?" for a level with a change not saved, and keeps a
+# mark that its question is up until the answer comes. A window asked for while the question is up used to be put up OVER it: the question was gone with its answer, the mark stayed
+# set, and every later close did nothing for the rest of the sitting. Now the window waits its turn behind the question.
+# HERE: a change (Change Object Type on a module), the close's question, a harness window asked for over it (window-over), then Cancel, the window's Ok, and the close again.
+# On the build before the fix the question is no longer the open window after window-over (the first expect-dialog after it fails), and the second close asks nothing.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+state
+expect-screen Construction
+item 0x52
+expect-dialog Select Object
+click-choice-is TopLiftS01
+expect-no-dialog
+item 0x12e
+expect-dialog-kind confirm
+click-button Yes
+wait 600
+state
+expect-no-dialog
+expect-field levelchanged 1
+
+# ---- the close asks; a window is asked for over the question
+close-editor
+expect-dialog Save changes?
+window-over 1
+expect-dialog Save changes?
+expect-log-lines 1 dialog: waits behind the open one: Harness window 1
+
+# ---- the question answered by the person: Cancel. Only then is the window up
+click-button Cancel
+wait 400
+state
+expect-dialog Harness window 1
+expect-status The editor stays open
+click-button Ok
+wait 400
+state
+expect-no-dialog
+
+# ---- the close again: it asks again (its mark was cleared by the answer it got)
+close-editor
+expect-dialog Save changes?
+click-button Cancel
+wait 400
+state
+expect-no-dialog
+expect-screen Construction

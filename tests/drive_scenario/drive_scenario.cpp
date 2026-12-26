@@ -112,6 +112,8 @@
 //   save-copy                   Save a copy, as File > Save a copy does; the copy's path is {copy} from here on
 //   reopen-level                the open level opened again from its file, as the shapes search's reopen does (the editor's kHarnessReopen): its answer "reopen: ...";
 //                               FAILED unless it says the level opened again (Dietrich 2026-11-23: the proofs of what a level change does to what is open)
+//   window-over <number>        a message box "Harness window <number>" asked for over whatever is open (the editor's kHarnessWindowOver): up at once, or waiting behind the open
+//                               window, never in its place (dialogs.h: every answer is given once, by the person)
 //   reopen-level refused        the same ask, which must be REFUSED: FAILED unless the answer is "reopen: not opened again: ..." (the editor won't open the level
 //                               again while something runs on it: a plot, AutoLink, a links delete, All stock maps; Vasquez's MUST 1 on 5422d4f3)
 //   verify <program> [arguments]   runs a program (its path, then its words; {orig}, {prev} (the copy before the last one, or the level), {copy}, {exedir} (the editor's folder, with its closing backslash), {scenariodir} (the scenario file's own folder, likewise: a check script that travels with it), {record} (the run's record folder, its pictures, likewise) and {save1} to {save9} (the first to the ninth Save a copy of the run) are replaced by the level's and the copies' paths); its exit code 0 is a pass, and its lines are shown
@@ -4994,6 +4996,20 @@ static bool DoStep(Scenario *s, std::string const &line, int number)
 
 		sprintf_s(words, " (picture-%d: %.3f of it is not the background)", s->lastPicture, share);
 		Check(share >= limit, label + words);
+		return true;
+	}
+
+	// window-over <number>: a message box "Harness window <number>" is asked for, whatever is open (the editor's kHarnessWindowOver): it is up at once, or it waits behind the
+	// open window. FAILED unless the editor says it was asked for (it was not refused)
+	if (verb == "window-over" && w.size() >= 2)
+	{
+		Drain(s);
+		PostMessageW(s->editor.window, WM_APP + 19, (WPARAM)atoi(w[1].c_str()), 0);
+
+		std::string const said = WaitForLine(&s->editor, "AVP_OpenInteng: window-over: ", 20000);
+
+		Check(said.find("asked for") != std::string::npos, label + " -> " + (said.empty() ? "no answer" : said));
+		AskState(s);
 		return true;
 	}
 
