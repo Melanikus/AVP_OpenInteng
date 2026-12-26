@@ -38,12 +38,16 @@ wait 400
 expect-field-has gizmopoints centre ball
 expect-field levelchanged 0
 
-# ---- the flag page: Mode > Module flags
+# ---- the flag page: Mode > Module flags. A drag is made first (released, the take-back kept); inside the page the gizmo is off and Ctrl+Z does not take that drag back
+drag-gizmo move x 60 0
+wait 400
+expect-field-has gizmolast move x
+remember-field gizmolast
 click-bar Mode > Module flags
 wait 400
 expect-field gizmo off
 expect-field-empty gizmopoints
-click-win 549 364
+key Z ctrl
 wait 300
-expect-field gizmolast none
-expect-field levelchanged 0
+expect-status-not the last drag was taken back
+expect-field-same gizmolast

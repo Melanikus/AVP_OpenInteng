@@ -3,7 +3,8 @@
 # The module is made here: chair1 (Invasion, a placed object, its turn real) first picked as it is (the control: its gizmo shows), then made a module by Object > Change Object Type > Module
 # (item 0x12d) on the hub, then picked the same way.
 # On the unchanged build the module shows the gizmo, a held drag of its x arrow says "the placed object moved 275 mm along x" with gizmolive "none: the object has no display block in play"
-# (nothing drawn follows it), and the release writes the place (gizmolast "move x 275", levelchanged 1).
+# (nothing drawn follows it), and the release writes the place (gizmolast "move x 275", levelchanged 1). A drag made on chair1 while it was a placed object is taken back after it is a module: on
+# the unchanged build Ctrl+Z writes the module's place (status "the last drag was taken back", gizmolast "undone").
 start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
 pictures on
 state
@@ -20,6 +21,11 @@ wait 400
 expect-status Picked: chair1
 expect-field-has gizmopoints centre ball
 expect-field levelchanged 0
+# the placed object is dragged (released: its take-back is kept) before it is made a module
+drag-gizmo move x 60 0
+wait 400
+expect-field-has gizmolast move x
+remember-field gizmolast
 click-bar Mode > Exit
 wait 600
 expect-screen Construction
@@ -46,4 +52,9 @@ expect-status Picked: chair1
 expect-field gizmo off
 expect-field-empty gizmopoints
 expect-field-empty gizmolive
-expect-field gizmolast none
+expect-field-same gizmolast
+# the drag made on chair1 while it was a placed object: Ctrl+Z writes nothing for it now (it is a module)
+key Z ctrl
+wait 300
+expect-status the last drag was not taken back
+expect-field-same gizmolast
