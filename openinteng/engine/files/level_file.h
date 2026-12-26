@@ -140,9 +140,7 @@ public:
 	void Forget();
 
 private:
-	OpenLevelFile const * lastFile = nullptr;
-	unsigned lastGeneration = 0;
-	bool lastHadLevel = false;
+	LevelIdentity last;   // the level looked at last; { 0, 0 }: none
 };
 
 class OpenLevelFile

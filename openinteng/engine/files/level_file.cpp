@@ -765,30 +765,25 @@ bool SameLevel(LevelIdentity const & a, LevelIdentity const & b)
 
 LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
 {
-	bool const hasLevel = file && file->Level();
-	unsigned const generation = hasLevel ? file->Generation() : 0;
+	LevelIdentity const now = file ? file->Identity() : LevelIdentity();
 	LevelSeenAs seen = LevelSeenAs::AnotherOpen;
 
-	if (!hasLevel && !lastHadLevel)
+	if (SameLevel(last, now) || (last.open == 0 && now.open == 0))
 	{
 		seen = LevelSeenAs::TheSame;
 	}
-	else if (hasLevel && lastHadLevel && file == lastFile)
+	else if (SameOpen(last, now))
 	{
-		seen = generation == lastGeneration ? LevelSeenAs::TheSame : LevelSeenAs::SwappedSince;
+		seen = LevelSeenAs::SwappedSince;
 	}
 
-	lastFile = hasLevel ? file : nullptr;
-	lastGeneration = generation;
-	lastHadLevel = hasLevel;
+	last = now;
 	return seen;
 }
 
 void LevelSeen::Forget()
 {
-	lastFile = nullptr;
-	lastGeneration = 0;
-	lastHadLevel = false;
+	last = LevelIdentity();
 }
 
 LevelIdentity OpenLevelFile::Identity() const
