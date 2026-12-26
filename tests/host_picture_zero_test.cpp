@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -568,20 +569,17 @@ static void TestTheRepair()
 	}
 
 	{
-		// a game mode keeps a picture list of its own for an outside shape: a shape's own list is not renumbered beside it; the file's own list alone still is
+		// a game mode keeps a picture list of its own for an outside shape: it is counted and left as it is, and the shape's own list is renumbered all the same
 		Bytes const modes = Chunk("REBENVDT", Joined({ Chunk("BMPNAMES", ownList), Chunk("GAMEMODE", Joined({ Chunk("GMODHEAD", Bytes(20, 0)), Chunk("SHBMPNAM", Bytes(16, 0)) })) }));
 		Bytes withShapeList = Chunk("REBINFF2", Joined({ plainShape, outsideShape, modes }));
 		Bytes const before = withShapeList;
 		PictureZeroRepair repair;
 		std::string why;
 
-		Check(!PictureZero_RepairBytes(&withShapeList, &repair, &why) && withShapeList == before && why.find("SHBMPNAM") != std::string::npos && repair.spaces == 0,
-			"a file whose game modes keep picture lists, with a shape list to renumber: refused whole, the bytes untouched");
-
-		Bytes ownOnly = Chunk("REBINFF2", Joined({ plainShape, modes }));
-		Bytes const ownBefore = ownOnly;
-
-		Check(PictureZero_RepairBytes(&ownOnly, &repair, &why) && ownOnly != ownBefore && repair.spaces == 1, "the same file with only its own list to renumber: repaired");
+		Check(PictureZero_RepairBytes(&withShapeList, &repair, &why) && withShapeList != before && repair.spaces == 2 && repair.modeLists == 1,
+			"a file whose game mode keeps a picture list, with a shape list to renumber: repaired, both lists, and the game mode's list counted");
+		Check(withShapeList.size() == before.size() && std::equal(withShapeList.end() - 28, withShapeList.end(), before.end() - 28),
+			"and the game mode's list (the file's last 28 bytes: the chunk and its 16 bytes) is byte for byte as it was");
 	}
 
 	{

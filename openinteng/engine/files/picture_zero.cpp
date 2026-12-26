@@ -553,33 +553,31 @@ namespace host
 			return Refuse(why, "the file is not a rif file whose chunks can be walked");
 		}
 
-		size_t shapeNumber = 0, modeLists = 0;
-		bool modesWalked = true;
-		size_t const spacesBeforeTheShapes = out.spaces;
+		size_t shapeNumber = 0;
 
 		for (Span const &part : top)
 		{
 			if (NameIs(copy, part.at, "REBENVDT"))
 			{
-				// the picture lists the game modes keep for outside shapes (SHBMPNAM, in a GAMEMODE), counted for the rule below
+				// THE PICTURE LISTS THE GAME MODES KEEP FOR OUTSIDE SHAPES (SHBMPNAM, in a GAMEMODE) are counted and left as they are. They have a list's layout, index
+				// numbers included, but they are no copies of the shapes' own lists: the game never reads them, and in the game's own levels not one of them holds
+				// its shape's names under its shape's numbers (714 counted, 2026-12-26). So no number of theirs has to move with a shape's. A game mode whose chunks
+				// can't be walked is passed over: nothing of it is read or changed
 				std::vector<Span> inside;
 
-				modesWalked = modesWalked && Children(copy, part.at + kHeadingBytes, part.at + part.size, &inside);
-
-				for (Span const &one : inside)
+				if (Children(copy, part.at + kHeadingBytes, part.at + part.size, &inside))
 				{
-					if (!NameIs(copy, one.at, "GAMEMODE"))
+					for (Span const &one : inside)
 					{
-						continue;
-					}
+						std::vector<Span> ofTheMode;
 
-					std::vector<Span> ofTheMode;
-
-					modesWalked = modesWalked && Children(copy, one.at + kHeadingBytes, one.at + one.size, &ofTheMode);
-
-					for (Span const &each : ofTheMode)
-					{
-						modeLists += NameIs(copy, each.at, "SHBMPNAM") ? 1 : 0;
+						if (NameIs(copy, one.at, "GAMEMODE") && Children(copy, one.at + kHeadingBytes, one.at + one.size, &ofTheMode))
+						{
+							for (Span const &each : ofTheMode)
+							{
+								out.modeLists += NameIs(copy, each.at, "SHBMPNAM") ? 1 : 0;
+							}
+						}
 					}
 				}
 
@@ -605,21 +603,6 @@ namespace host
 			{
 				return false;
 			}
-		}
-
-		// A GAME MODE'S OWN COPY OF AN OUTSIDE SHAPE'S PICTURE LIST (SHBMPNAM) has the list's layout, index numbers included, and this function does not
-		// follow it. The game never reads it; whether another program sets its numbers against the shape's own list is not known. So a file that holds
-		// one is not given a renumbered shape list: refused whole, in words. (The file's own list has no such copy: it is mended all the same when no
-		// shape list has to move.)
-		if (out.spaces != spacesBeforeTheShapes && (modeLists != 0 || !modesWalked))
-		{
-			out = PictureZeroRepair();
-
-			std::string const words = modesWalked ? "the file holds " + std::to_string((unsigned long long)modeLists) +
-				" picture lists of game modes (SHBMPNAM), which are not renumbered: a shape's own list is not renumbered beside them" :
-				std::string("the file's game modes (GAMEMODE) can't be walked, so whether they hold picture lists is not known: a shape's own list is not renumbered");
-
-			return Refuse(why, words.c_str());
 		}
 
 		if (out.spaces != 0)

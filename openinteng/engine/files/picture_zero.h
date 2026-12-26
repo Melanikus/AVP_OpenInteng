@@ -99,14 +99,14 @@ namespace host
 	// BMPNAMES with every shape that has no list of its own), then each shape that has a list of its own. One line of words a space that was mended
 	// (which space, the number the picture got, how many entries, polygons and frames named 0), and the totals. All or nothing: when any space is
 	// refused the bytes are untouched and *why says which space and why. True with nothing changed when no space had a picture 0.
-	// ONE LIMIT: a file whose game modes keep picture lists of their own for outside shapes (SHBMPNAM in a GAMEMODE) is refused when a shape's own list
-	// would be renumbered: those lists are not followed.
+	// The picture lists that game modes keep for outside shapes (SHBMPNAM in a GAMEMODE) are counted and left as they are: the game never reads them.
 	struct PictureZeroRepair
 	{
 		std::vector<std::string> lines;   // one a mended space, in the file's order
 		size_t spaces = 0;                // spaces mended
 		size_t entries = 0, polygons = 0, frames = 0;   // what named 0, over all of them
 		size_t pastTwelveBits = 0;        // polygons counted and not changed (a number past 4095)
+		size_t modeLists = 0;             // the game modes' own picture lists for outside shapes (SHBMPNAM) the file holds: left as they are
 	};
 
 	bool PictureZero_RepairBytes(std::vector<char> *bytes, PictureZeroRepair *repair, std::string *why);

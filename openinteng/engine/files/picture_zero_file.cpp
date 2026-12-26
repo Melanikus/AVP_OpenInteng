@@ -129,7 +129,10 @@ namespace host
 			std::to_string((unsigned long long)repair.entries) + " list entries, " +
 			std::to_string((unsigned long long)repair.polygons) + " polygons and " + std::to_string((unsigned long long)repair.frames) + " animation frames named picture 0" +
 			(repair.pastTwelveBits == 0 ? std::string() : "; " + std::to_string((unsigned long long)repair.pastTwelveBits) +
-				" polygons name a picture past 4095 whose low twelve bits are 0: counted, not changed") + "; written to " + out + (packed ? " (packed, as the file was)" : ""));
+				" polygons name a picture past 4095 whose low twelve bits are 0: counted, not changed") +
+			(repair.modeLists == 0 ? std::string() : "; " + std::to_string((unsigned long long)repair.modeLists) +
+				(repair.modeLists == 1 ? " picture list of a game mode (SHBMPNAM) is left as it is" : " picture lists of game modes (SHBMPNAM) are left as they are")) +
+			"; written to " + out + (packed ? " (packed, as the file was)" : ""));
 
 		return PictureZeroFileResult::Written;
 	}

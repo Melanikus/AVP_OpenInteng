@@ -66,8 +66,8 @@ editor (inteng) does not: with **No Textures** on, it stops on a level in which 
 
   It opens no window and no level. It reads the file (a level or a shape file, packed or not), gives picture 0 of each of its picture lists a free number, and writes the copy **as a new file**:
   a file of that name already there is never written over, so the file you read is never touched. A packed file gives a packed copy. It prints one line a mended list and the totals (shown in a box
-  too, when it was not started by a test run). Nothing is written when the file has no picture 0, or when any part of it is refused; the words say which part and why. One limit: a file whose game
-  modes keep picture lists of their own for outside shapes is refused when such a shape's list would have to be renumbered.
+  too, when it was not started by a test run). Nothing is written when the file has no picture 0, or when any part of it is refused; the words say which part and why. The picture lists
+  that some files' game modes keep for outside shapes are left as they are (the game does not read them); the totals say how many the file holds.
 - Look at the copy (open it, and in the original editor too if you use it) before you put it in the place of your file. Replacing your file is your step, never the editor's.
 
 ## Your own videos (Mode > Video)

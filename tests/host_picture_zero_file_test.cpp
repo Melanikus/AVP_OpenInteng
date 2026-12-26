@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
@@ -208,7 +209,7 @@ int main()
 	std::string const root = std::string(temp) + "picture_zero_file_test_" + std::to_string((unsigned long)GetCurrentProcessId());
 	std::string const in = root + "\\Level.rif", out = root + "\\Mended.rif", other = root + "\\Other.rif", packedIn = root + "\\Packed.rif";
 	std::string const packedOut = root + "\\PackedMended.rif", cleanIn = root + "\\Clean.rif", namedIn = root + "\\Named.rif", cutIn = root + "\\Cut.rif";
-	std::string const never = root + "\\Never.rif";
+	std::string const never = root + "\\Never.rif", modesIn = root + "\\Modes.rif", modesOut = root + "\\ModesMended.rif";
 	Bytes const level = LevelWithPictureZero();
 	Bytes const otherBytes = { 'k', 'e', 'p', 't' };
 
@@ -307,6 +308,23 @@ int main()
 		Check(ReadAll(packedIn, &inAfter) && inAfter == Packed(level), "the packed file that was read is as it was");
 	}
 
+	puts("3b. a game mode's own picture list is left as it is, and the words say so");
+	{
+		// the level again, with a game mode that keeps a picture list for an outside shape (SHBMPNAM): the last chunk of the file's environment
+		Bytes const withModes = Chunk("REBINFF2", Joined({ Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)),
+			Chunk("SHPEXTFL", Chunk("BMPLSTST", ListPayload({ { 0, "tree.bmp" } }, nullptr))), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 } })) })),
+			Chunk("REBENVDT", Joined({ Chunk("BMPNAMES", ListPayload({ { 1, "one.bmp" } }, nullptr)),
+				Chunk("GAMEMODE", Joined({ Chunk("GMODHEAD", Bytes(20, 0)), Chunk("SHBMPNAM", Bytes(16, 0)) })) })) }));
+		std::vector<std::string> lines;
+		std::string why;
+		Bytes made;
+
+		Check(WriteNew(modesIn, withModes) && PictureZero_RepairFile(modesIn, modesOut, &lines, &why) == PictureZeroFileResult::Written && ReadAll(modesOut, &made) && made.size() == withModes.size(),
+			"a level whose game mode keeps a picture list, with a shape list to mend: a copy is written");
+		Check(!lines.empty() && lines.back().find("1 picture list of a game mode (SHBMPNAM) is left as it is") != std::string::npos, "the totals say the game mode's list is left as it is");
+		Check(made.size() == withModes.size() && made.size() >= 28 && std::equal(made.end() - 28, made.end(), withModes.end() - 28), "and that list is byte for byte as it was in the copy");
+	}
+
 	puts("4. nothing is written when there is nothing to mend, or when the file is refused");
 	{
 		std::vector<std::string> lines;
@@ -323,7 +341,7 @@ int main()
 			"a copy named in a folder that is not there: refused, no folder made");
 	}
 
-	for (std::string const &file : { in, out, other, packedIn, packedOut, cleanIn, namedIn, cutIn, never })
+	for (std::string const &file : { in, out, other, packedIn, packedOut, cleanIn, namedIn, cutIn, never, modesIn, modesOut })
 	{
 		DeleteFileA(file.c_str());
 	}
