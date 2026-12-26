@@ -70,7 +70,38 @@ namespace host
 
 	bool DialogTurns::LetGo(uint32_t number)
 	{
-		(void)number;
+		if (number == 0)
+		{
+			return false;
+		}
+
+		// the open one: its holder is free, and the next goes up
+		for (size_t which = 0; which < 2; which++)
+		{
+			if (open[which] == number)
+			{
+				open[which] = 0;
+				PutTheNext();
+				return true;
+			}
+		}
+
+		// a waiting one: it leaves the wait. One that the running answer asked for stood before the place the answer's next window goes: that place moves up with it
+		for (size_t i = 0; i < waiting.size(); i++)
+		{
+			if (waiting[i].number == number)
+			{
+				waiting.erase(waiting.begin() + (std::ptrdiff_t)i);
+
+				if (answering > 0 && i < frontAt)
+				{
+					frontAt--;
+				}
+
+				return true;
+			}
+		}
+
 		return false;
 	}
 
@@ -152,6 +183,12 @@ namespace host
 
 				waiting.erase(waiting.begin() + (std::ptrdiff_t)i);
 				open[which] = next.number;
+
+				// (put up while an answer runs, from before the place that answer's next window goes: the place moves up with it)
+				if (answering > 0 && i < frontAt)
+				{
+					frontAt--;
+				}
 
 				if (next.put)
 				{

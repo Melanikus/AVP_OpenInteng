@@ -228,6 +228,30 @@ int main()
 			"a, then c, then d, then the window that waited before the answer; b was let go and never put up (" + Said() + ")");
 	}
 
+	puts("8. the open window let go inside an answer: the answer's next window is still before the old wait");
+	{
+		DialogTurns turns;
+		said.clear();
+
+		turns.Ask(DialogHolder::Box, Put("open"), "open");
+		turns.Ask(DialogHolder::Box, Put("old"), "old");
+		turns.Answered(DialogHolder::Box, [&turns]()
+		{
+			said.push_back("answer open");
+
+			uint32_t const a = turns.Ask(DialogHolder::Box, Put("a"), "a");   // up at once
+
+			turns.Ask(DialogHolder::Box, Put("b"), "b");   // waits at the front
+			turns.LetGo(a);                                  // the open one, its own: b goes up
+			turns.Ask(DialogHolder::Box, Put("c"), "c");   // before the old wait
+		});
+		turns.Answered(DialogHolder::Box, Answer("b"));
+		turns.Answered(DialogHolder::Box, Answer("c"));
+		turns.Answered(DialogHolder::Box, Answer("old"));
+		Check(SaidIs({ "put open", "answer open", "put a", "put b", "answer b", "put c", "answer c", "put old", "answer old" }) && !turns.Busy(),
+			"a let go, b up, then c, then the window that waited before the answer (" + Said() + ")");
+	}
+
 	printf("%d checks, %d failed\n", checks, failures);
 	return failures == 0 ? 0 : 1;
 }
