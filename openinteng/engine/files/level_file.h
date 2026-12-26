@@ -254,6 +254,7 @@ private:
 	void Close();
 	bool PairLevel();
 	bool Pair(Chunk_With_Children * holder, size_t from, size_t to);
+	bool NotPaired(size_t at, std::string const & why);   // keeps the first chunk that could not be paired, for WhyNotPaired; always false
 	void NoteChange(Chunk * chunk);
 	bool Write(size_t from, size_t to, std::vector<char> & out);
 	bool TreeIsAsPaired(Chunk_With_Children * holder, size_t from, size_t to, size_t * bytesNow);
@@ -268,6 +269,7 @@ private:
 	std::string savingMade;          // the ".saving" file this save made, while it's there and this save's own; otherwise empty
 	std::string fileTransformWords;  // why the file transform refused the last save (FileTransformRefused); otherwise empty
 	std::string whyNotPaired;        // WhyNotPaired
+	bool pairAcrossPadding = false;  // set by PairLevel: the game's loader left out and repaired nothing, so a chunk may pair across padding (Pair)
 
 	// The file the level stands for: the one it was opened from, or last saved to. Its whole path, and which file it is on its disk
 	// (FILE_ID_INFO, when that could be read), so a save over it can first ask whether it's still as it was. (Added 2026-11-14 by

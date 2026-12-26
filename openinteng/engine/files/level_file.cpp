@@ -27,6 +27,11 @@ namespace
 // Every chunk starts with a heading of 12 bytes: an 8-letter name, then its size, which counts the heading too
 size_t const HeadingBytes = 12;
 
+// PADDING: the most a numbers chunk's size in the file may differ from the size the library would write it as, for the two to be the same chunk (Pair). The library
+// lays chunks on 4-byte bounds, and for some it adds a full 4 when the size is on one already (a placed sound, chunk_sound.hpp); another program's writer adds none
+// there, and the game reads both.
+size_t const MostPaddingApart = 4;
+
 // The largest a level may be once it's unpacked: 32 MiB, the same as the largest file the game reads (level_file_sum.h). A package's
 // heading says how big its level is, and the decoder sets that much memory aside, so this is asked before anything is unpacked. The
 // largest of the game's own levels is 5,061,672 bytes unpacked (Vaults), and the largest community map 24,987,708 (Refinery, in the
@@ -903,6 +908,7 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 	}
 
 	paired = true;
+	whyNotPaired.clear();   // (a level the game repaired did not pair as read, and is held as the game made it: it is held)
 	KeepTheFileLevelSum();
 	loading.Keep();
 	return LevelOpenResult::Opened;
@@ -1126,8 +1132,39 @@ bool OpenLevelFile::PairLevel()
 	placeOf.clear();
 	chunksSeen = 0;
 	tooManyChunks = false;
+	whyNotPaired.clear();
+
+	// A level the game's loader repaired as it read it (a chunk read short, with numbers it made up) keeps the strict rule, so it is held as the game made it, as before
+	// (TakeTheRepairedLevel): a chunk short of a number is not one that only lacks padding
+	pairAcrossPadding = level && PiecesLeftOutOrRepaired(level) == 0;
 
 	return levelBytes.size() >= HeadingBytes && Pair(level, HeadingBytes, levelBytes.size());
+}
+
+// The first chunk that could not be paired, for the words of a level that is not held (WhyNotPaired): its name and where it lies in the level, and why. The name is the
+// file's own 8 bytes, a stranger's: only its letters, digits and '_' are said, anything else as '?'.
+bool OpenLevelFile::NotPaired(size_t at, std::string const & why)
+{
+	if (whyNotPaired.empty())
+	{
+		std::string name;
+
+		for (size_t i = 0; i < 8 && at + i < levelBytes.size(); i++)
+		{
+			char const c = levelBytes[at + i];
+
+			if (c == 0)
+			{
+				break;
+			}
+
+			name += ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_') ? c : '?';
+		}
+
+		whyNotPaired = "the chunk " + name + " at byte " + std::to_string((unsigned long long)at) + " of the level " + why;
+	}
+
+	return false;
 }
 
 // Pairs the chunks a holder holds with the bytes they were read from, from "from" up to "to" in levelBytes, and then the chunks inside
@@ -1147,14 +1184,14 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 	{
 		if (to - at < HeadingBytes)
 		{
-			return false;
+			return NotPaired(at, "has no room for its heading in the chunk that holds it");
 		}
 
 		int const size = SizeAt(levelBytes, at);
 
 		if (size < (int)HeadingBytes || (size_t)size > to - at)
 		{
-			return false;
+			return NotPaired(at, "gives a size that does not fit the chunk that holds it");
 		}
 
 		if (++chunksSeen > MostChunks)
@@ -1188,7 +1225,8 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 
 		if (inOrder.size() != name.second.size())
 		{
-			return false;
+			return NotPaired(name.second[0], "is one of " + std::to_string((unsigned long long)name.second.size()) + " of its name in the chunk that holds it, and the game's loader kept " +
+				std::to_string((unsigned long long)inOrder.size()) + " of them");
 		}
 
 		for (size_t n = 0; n < inOrder.size(); n++)
@@ -1198,7 +1236,7 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 
 			if (memcmp(chunk->identifier, name.first.data(), 8) != 0 || holderOf.count(chunk) != 0 || chunkAt.count(at) != 0)
 			{
-				return false;
+				return NotPaired(at, "is not the chunk the game's loader holds in its place");
 			}
 
 			// Its size was checked as the bytes were walked, above: at least a heading, and inside the holder
@@ -1217,9 +1255,24 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 			// A chunk that holds only numbers has to be the size in the file that the library would write it as, so that a change to it
 			// writes back all of what the file held, and nothing else. Every one in the game's own levels is. (Added 2026-11-14 by Melanikus
 			// (Drake), F7 L3.)
-			if (holders.count(chunk) == 0 && chunk->size_chunk() != bytes)
+			// SINCE 2026-12-26, OR A SIZE THAT DIFFERS BY PADDING ALONE (MostPaddingApart): at most 4 bytes, and where the file is the longer one, its extra bytes are
+			// zeros. Unchanged, such a chunk is still written back as its own bytes; changed, as the library writes it. Only in a level the game's loader read
+			// whole (pairAcrossPadding). For a level another program wrote and the game loads: the editor holds every level the game's loader takes.
+			if (holders.count(chunk) == 0)
 			{
-				return false;
+				size_t const asTheLibrary = chunk->size_chunk();
+				bool padding = asTheLibrary == bytes || (pairAcrossPadding && (asTheLibrary > bytes ? asTheLibrary - bytes : bytes - asTheLibrary) <= MostPaddingApart);
+
+				for (size_t i = asTheLibrary; padding && i < bytes; i++)   // (the file the longer: the bytes the library would not write)
+				{
+					padding = levelBytes[at + i] == 0;
+				}
+
+				if (!padding)
+				{
+					return NotPaired(at, "is " + std::to_string((unsigned long long)bytes) + " bytes in the file, and the game's chunk library would write it as " +
+						std::to_string((unsigned long long)asTheLibrary) + ": further apart than padding (at most 4 bytes, zeros where the file is the longer), so a change to it could not write back what the file held");
+				}
 			}
 		}
 	}
@@ -1239,7 +1292,21 @@ bool OpenLevelFile::Pair(Chunk_With_Children * holder, size_t from, size_t to)
 	// only for those of a name, so it's asked for the holder's size instead: its 12-byte heading and the size of every chunk it holds
 	// (Chunk_With_Children::size_chunk, chunk.cpp), worked out from what it holds. A chunk it holds that the file doesn't would make that
 	// larger than the holder's bytes, as every chunk is at least its 12-byte heading. (Added 2026-11-14 by Melanikus (Drake), F7 L2.)
-	return holder->size_chunk() == (to - from) + HeadingBytes;
+	// SINCE 2026-12-26 the sizes added up below are the library's own for each paired chunk, not the holder's bytes in the file: a chunk paired across padding has
+	// another size in the file, and the proof is the same (a chunk the library holds that the file doesn't makes the library's holder larger than the paired chunks' sum).
+	size_t asTheLibrary = HeadingBytes;
+
+	for (size_t const at : inFileOrder)
+	{
+		asTheLibrary += chunkAt[at].chunk->size_chunk();
+	}
+
+	if (holder->size_chunk() != asTheLibrary)
+	{
+		return NotPaired(from >= HeadingBytes ? from - HeadingBytes : 0, "holds, as the game's loader made it, a chunk its bytes in the file do not");
+	}
+
+	return true;
 }
 
 // The chunk handed in is never used, only looked up: whether it's paired (holderOf) and whether it holds others (holders) were both
@@ -1499,11 +1566,14 @@ bool OpenLevelFile::TreeIsAsPaired(Chunk_With_Children * holder, size_t from, si
 	// Every paired chunk is still held, so each can be asked its size now: a chunk that holds others from what's inside it, a changed
 	// one as the library works it out, and any other its size as it was paired
 	size_t total = HeadingBytes;
+	size_t asTheLibrary = HeadingBytes;   // the same chunks at the library's own sizes, which is what the holder's size_chunk adds up (Pair)
 
 	for (size_t const at : inFileOrder)
 	{
 		ChunkPlace const & place = chunkAt.find(at)->second;
 		size_t bytes = place.bytes;
+
+		asTheLibrary += place.chunk->size_chunk();
 
 		if (holders.count(place.chunk))
 		{
@@ -1521,7 +1591,7 @@ bool OpenLevelFile::TreeIsAsPaired(Chunk_With_Children * holder, size_t from, si
 	}
 
 	*bytesNow = total;
-	return holder->size_chunk() == total;
+	return holder->size_chunk() == asTheLibrary;
 }
 
 unsigned OpenLevelFile::ImagesMade()
