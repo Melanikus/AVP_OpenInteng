@@ -1642,7 +1642,7 @@ void TextureModeStateReset()
 	textureRectActive = false;
 	textureRectAsked = false;
 	textureRectShift = false;
-	TextureMultiGiveUp();
+	TextureMultiGiveUp(true);
 	textureInvertPending = false;
 	textureAreaTexture = -1;   // FUN_00555cd0 (0x54bc57 at every entry): the texture area is made again for the lowest texture
 	textureAlignStage = 0;
@@ -6502,10 +6502,11 @@ static void TextureMultiByPosition(OpenLevelFile *open)
 	statusWords = textureWords.c_str();
 }
 
-// Escape, or leaving Texture Map, ends the copy: while the polygons to copy from are still being given their two reference polygons nothing was finished, so the list and the four places go
-void TextureMultiGiveUp()
+// Escape ends the copy: while the polygons to copy from are still being given their two reference polygons nothing was finished, so the list and the four places go. LEAVING Texture Map ends
+// it whatever it was doing: a finished first patch does not outlive the visit (a level opened again has other polygons by those numbers)
+void TextureMultiGiveUp(bool leaving)
 {
-	if (textureMultiMode == 1 || textureMultiMode == 2)
+	if (leaving || textureMultiMode == 1 || textureMultiMode == 2)
 	{
 		textureMultiFrom.clear();
 		textureMultiTo.clear();

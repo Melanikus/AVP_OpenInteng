@@ -9,15 +9,16 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#include <string>
 #include <vector>
 
 #include "texture_multi_copy.h"
 
 static int checksFailed = 0;
 
-static void Check(bool good, char const *what)
+static void Check(bool good, std::string const &what)
 {
-	printf("  %s  %s\n", good ? "ok" : "FAILED", what);
+	printf("  %s  %s\n", good ? "ok" : "FAILED", what.c_str());
 
 	if (!good)
 	{
@@ -83,6 +84,10 @@ int main()
 	Check(!host::TextureMultiPatchRefsAreSound(3, 0, 3), "the second is one past the end");
 	Check(!host::TextureMultiPatchRefsAreSound(3, 1, 1), "the two are one polygon");
 	Check(!host::TextureMultiPatchRefsAreSound(0, 0, 0), "an empty list has no places");
+	Check(!host::TextureMultiPatchRefsAreSound(3, INT32_MIN, 0), "the first is the most negative number");
+	Check(!host::TextureMultiPatchRefsAreSound(3, 0, INT32_MIN), "the second is the most negative number");
+	Check(!host::TextureMultiPatchRefsAreSound(3, INT32_MAX, 0), "the first is the largest number");
+	Check(!host::TextureMultiPatchRefsAreSound(3, 0, INT32_MAX), "the second is the largest number");
 
 	printf("all four references\n");
 	int const sound[4] = { 0, 1, 2, 4 };
@@ -97,6 +102,17 @@ int main()
 	Check(!host::TextureMultiRefsAreSound(2, 5, sameFrom), "the first patch's two are one polygon");
 	Check(!host::TextureMultiRefsAreSound(2, 4, sound), "the second list is one short of the last");
 	Check(!host::TextureMultiRefsAreSound(0, 0, sound), "both lists empty");
+
+	for (int slot = 0; slot < 4; slot++)
+	{
+		int low[4] = { 0, 1, 2, 4 };
+		int high[4] = { 0, 1, 2, 4 };
+
+		low[slot] = INT32_MIN;
+		high[slot] = INT32_MAX;
+		Check(!host::TextureMultiRefsAreSound(2, 5, low), "reference " + std::to_string(slot) + " is the most negative number");
+		Check(!host::TextureMultiRefsAreSound(2, 5, high), "reference " + std::to_string(slot) + " is the largest number");
+	}
 
 	printf("%s\n", checksFailed ? "SOME CHECKS FAILED" : "All checks passed");
 	return checksFailed ? 1 : 0;

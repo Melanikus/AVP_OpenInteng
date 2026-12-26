@@ -394,7 +394,7 @@ std::string TextureAnimTitle(int ask);
 extern bool textureAnimPick;
 extern int textureMultiMode;
 void TextureMultiDo(bool relative);
-void TextureMultiGiveUp();
+void TextureMultiGiveUp(bool leaving = false);
 extern double textureGotoDistance;
 void TextureMapEdit(int32_t command);
 void TextureMapStepPicture(int step);
