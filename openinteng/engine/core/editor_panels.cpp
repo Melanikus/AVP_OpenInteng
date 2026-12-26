@@ -1469,12 +1469,12 @@ PanelExtras PlanThePanels(const ui::PanelLayout &layout, host::PaintText *lines,
 
 		say("View Distance :" + std::to_string(viewDistance / 500000));
 
-		if (pathNumber >= 0)
+		if (pathWorking.number >= 0)
 		{
-			say("Path :" + std::to_string(pathNumber) + "  " + pathName);
+			say("Path :" + std::to_string(pathWorking.number) + "  " + pathWorking.name);
 		}
 
-		for (host::PathNode const &node : pathNodes)
+		for (host::PathNode const &node : pathWorking.nodes)
 		{
 			if ((node.flags & 1) == 0)
 			{

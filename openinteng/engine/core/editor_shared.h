@@ -61,6 +61,7 @@ namespace host
 	struct PaintBox;            // panel_paint.h
 	struct PaintText;           // panel_paint.h
 	struct PathNode;            // path_mode.h
+	struct WorkingPath;         // path_mode.h
 	struct PickCamera;          // pick_ray.h
 	struct RainAsk;             // avpx_rain.h
 	struct PlacedSoundIn;       // placed_sounds_game.h
@@ -1045,9 +1046,7 @@ bool RainPreviewPass();     // and then sends where each ticked module's rain la
 void WriteTheAsc(std::string const &typed, bool doorsClosed);
 
 // made in path_screen.cpp
-extern int32_t pathNumber;
-extern std::string pathName;
-extern std::vector<host::PathNode> pathNodes;
+extern host::WorkingPath pathWorking;   // the Path screen's working path (path_screen.cpp)
 void PathTintsEveryFrame();
 
 // made in editor_main.cpp

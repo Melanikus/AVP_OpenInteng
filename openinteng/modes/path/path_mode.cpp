@@ -109,9 +109,13 @@ namespace host
 
 	bool PathMode_LetGoOfAnotherOpens(OpenLevelFile const *file, WorkingPath *path)
 	{
-		(void)file;
-		(void)path;
-		return false;
+		if (path->number < 0 || (file && SameOpen(path->madeOn, file->Identity())))
+		{
+			return false;
+		}
+
+		PathMode_LetGo(path);
+		return true;
 	}
 
 	PathModeResult PathMode_WriteWorking(OpenLevelFile *file, WorkingPath *path)
