@@ -361,7 +361,7 @@ namespace
 
 			mergeNumbersRefused = false;
 
-			if (!hasChunk || numbers->size() != mergeModel.polygons.size())
+			if (!hasChunk)
 			{
 				// a shape with no SHPMRGDT: inteng's start gave every level shape one of -1s (FUN_00544510 0x54489b)
 				numbers->assign(mergeModel.polygons.size(), -1);
