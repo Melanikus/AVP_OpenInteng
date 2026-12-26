@@ -123,7 +123,7 @@ extern int32_t barPointerX;
 uint32_t DialogMessage(std::string const &text, std::function<void()> const &then = nullptr);   // (the window's number, dialogs.h: 0 = refused)
 uint32_t DialogConfirm(std::string const &text, std::function<void(bool)> const &then);
 void DialogText(std::string const &text, std::vector<host::DialogField> const &fields, std::function<void(int32_t, std::vector<std::string> const &)> const &then);
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight = nullptr);   // (the list's number)
 #include "sound_switch.h"   // SoundSwitch_Silent: whether a hidden run's sounds are silent (-sound)
 extern bool editorHiddenRun;
 extern bool editorSoundOn;   // -sound: a -picture run keeps its sound on (sound_switch.h)
@@ -606,7 +606,7 @@ extern int32_t barPointerX;
 extern bool barVisible;
 bool MenuLoopUp();
 extern std::string adjacentBoo;
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight);
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight);
 extern FlyCamera *theCamera;
 extern OpenLevelFile *editedLevel;
 extern const char *textPanelText;

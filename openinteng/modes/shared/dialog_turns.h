@@ -42,10 +42,10 @@ namespace host
 		// holder free. Then the waiting windows whose holder is free are put up, in their order
 		void Answered(DialogHolder holder, std::function<void()> const &answer);
 
-		// A window is LET GO BY ITS OWN ASKER, by its number: it owes no answer (a list its asker answers in its own way). The open one: the layer has closed it
-		// already, and the waiting windows whose holder is free are put up. A waiting one: it leaves the wait and is never put up. False, and nothing changes, for 0
-		// and for a number that is not open or waiting (answered already, let go already, never given)
-		bool LetGo(uint32_t number);
+		// A window is LET GO BY ITS OWN ASKER, by its holder and its number: it owes no answer (a list its asker answers in its own way). The open one: the layer has
+		// closed it already, and the waiting windows whose holder is free are put up. A waiting one: it leaves the wait and is never put up. False, and nothing
+		// changes, for 0, for a number that is not open or waiting (answered already, let go already, never given), and for a window of the other holder
+		bool LetGo(DialogHolder holder, uint32_t number);
 
 		// The number of the holder's open window; 0: none
 		uint32_t Open(DialogHolder holder) const;

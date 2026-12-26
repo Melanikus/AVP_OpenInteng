@@ -2095,9 +2095,9 @@ void DialogText(std::string const &text, std::vector<host::DialogField> const &f
 	host::Dialogs_Text(text, fields, then);
 }
 
-void DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
+uint32_t DialogList(std::string const &title, std::vector<std::string> const &rows, std::function<void(int32_t)> const &then, std::function<void(int32_t)> const &onRight)
 {
-	host::Dialogs_List(title, rows, then, onRight);
+	return host::Dialogs_List(title, rows, then, onRight);
 }
 
 static void DialogPress(int32_t x, int32_t y)

@@ -68,7 +68,7 @@ namespace host
 		PutTheNext();
 	}
 
-	bool DialogTurns::LetGo(uint32_t number)
+	bool DialogTurns::LetGo(DialogHolder holder, uint32_t number)
 	{
 		if (number == 0)
 		{
@@ -76,20 +76,17 @@ namespace host
 		}
 
 		// the open one: its holder is free, and the next goes up
-		for (size_t which = 0; which < 2; which++)
+		if (open[(size_t)holder] == number)
 		{
-			if (open[which] == number)
-			{
-				open[which] = 0;
-				PutTheNext();
-				return true;
-			}
+			open[(size_t)holder] = 0;
+			PutTheNext();
+			return true;
 		}
 
 		// a waiting one: it leaves the wait. One that the running answer asked for stood before the place the answer's next window goes: that place moves up with it
 		for (size_t i = 0; i < waiting.size(); i++)
 		{
-			if (waiting[i].number == number)
+			if (waiting[i].number == number && waiting[i].holder == holder)
 			{
 				waiting.erase(waiting.begin() + (std::ptrdiff_t)i);
 

@@ -20,7 +20,7 @@ namespace
 	int32_t const kResetAnswer = 11;   // Reset
 
 	std::string said;
-	bool windowOpen = false;     // the window is open: its top line is kept (SkyClockWindow_Frame)
+	uint32_t clockWindow = 0;    // the window's number while it is asked for and not answered (dialogs.h; 0: none): its top line is kept while it is the one up
 	std::string lineShown;       // the words that line has now
 
 	void Say(std::string const &text)
@@ -70,7 +70,6 @@ namespace
 	void OpenWindow(std::string const &speedText, std::string const &told)
 	{
 		host::DialogFormSpec spec;
-		windowOpen = true;
 		host::DialogWidget clock, speedLabel, speed, playButton, resetButton, closeButton, hint, toldLabel;
 		bool const playing = host::StarProof_ClockPlaying();
 
@@ -112,11 +111,11 @@ namespace
 		spec.viewStaysLive = true;   // the view and the clock go on behind it
 		spec.widgets = { clock, speedLabel, speed, playButton, resetButton, closeButton, hint, toldLabel };
 
-		host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+		clockWindow = host::Dialogs_Form(spec, [](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 		{
 			std::string const typed = (widgets.size() > 2) ? widgets[2].text : std::string();
 
-			windowOpen = false;   // it closed, or opens again below
+			clockWindow = 0;   // it closed, or opens again below
 
 			if (answer == kPlayAnswer)
 			{
@@ -161,14 +160,15 @@ namespace
 
 void host::SkyClockWindow_Frame()
 {
-	if (!windowOpen || !host::Dialogs_IsOpen())
+	if (clockWindow == 0)
 	{
 		return;
 	}
 
 	std::string const now = ClockWords();
 
-	if (now != lineShown && host::Dialogs_SetFormLabel(0, now))
+	// (only while the clock's own window is the one up: one that waits its turn, or another asker's form, is not written on)
+	if (now != lineShown && host::Dialogs_SetFormLabel(clockWindow, 0, now))
 	{
 		lineShown = now;
 	}

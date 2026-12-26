@@ -75,6 +75,7 @@ namespace host
 			std::string result;
 			std::string words;
 			std::vector<Row> rows;    // as the list was given them
+			uint32_t list = 0;        // the number of the list asked for last (dialogs.h; 0: refused)
 		};
 
 		State state;
@@ -393,7 +394,7 @@ namespace host
 
 			std::string const title = (state.request.title.empty() ? std::string("Pick") : state.request.title) + ": " + FolderWords(state.folder);
 
-			Dialogs_List(title, shown, [](int32_t place) { Chosen(place); });
+			state.list = Dialogs_List(title, shown, [](int32_t place) { Chosen(place); });
 		}
 	}
 
@@ -692,7 +693,7 @@ namespace host
 		{
 			if (!frameToRun(frameContext))
 			{
-				Dialogs_DismissList();
+				Dialogs_LetGoList(state.list);   // its own list, up or waiting; never another asker's
 				state.done = true;
 				state.picked = false;
 			}

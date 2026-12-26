@@ -100,7 +100,7 @@ int main()
 		turns.Answered(DialogHolder::Box, Answer("box"));
 		Check(SaidIs({ "put list", "put box", "answer box", "put box2" }) && turns.Open(DialogHolder::List) == list, "the box answered: the second box goes up; the list is as it was, and the second list still waits (" + Said() + ")");
 
-		turns.LetGo(list);
+		turns.LetGo(DialogHolder::List, list);
 		Check(SaidIs({ "put list", "put box", "answer box", "put box2", "put list2" }) && turns.Open(DialogHolder::List) == list2 && turns.Waiting() == 0,
 			"the list let go by its asker, no answer owed: the second list goes up, and no answer was run for the first (" + Said() + ")");
 	}
@@ -176,7 +176,7 @@ int main()
 		uint32_t const list = turns.Ask(DialogHolder::List, Put("list"), "a list");
 		Check(turns.Busy(), "a list open: busy");
 		turns.Ask(DialogHolder::List, Put("list2"), "a second list");
-		turns.LetGo(list);
+		turns.LetGo(DialogHolder::List, list);
 		Check(turns.Busy() && turns.Waiting() == 0, "the waiting one is up now: still busy");
 		turns.Answered(DialogHolder::List, nullptr);
 		Check(!turns.Busy(), "answered: not busy");
@@ -192,16 +192,22 @@ int main()
 		uint32_t const third = turns.Ask(DialogHolder::List, Put("third"), "third");
 		uint32_t const box = turns.Ask(DialogHolder::Box, Put("box"), "box");
 
-		Check(!turns.LetGo(0) && !turns.LetGo(box + 100) && SaidIs({ "put first", "put box" }) && turns.Waiting() == 2 && turns.Open(DialogHolder::List) == first,
+		Check(!turns.LetGo(DialogHolder::List, 0) && !turns.LetGo(DialogHolder::List, box + 100) && SaidIs({ "put first", "put box" }) && turns.Waiting() == 2 && turns.Open(DialogHolder::List) == first,
 			"0 and a number never given let nothing go: the open list and the wait are as they were (" + Said() + ")");
-		Check(turns.LetGo(second) && !turns.IsMine(second) && turns.Waiting() == 1 && turns.Open(DialogHolder::List) == first && turns.Open(DialogHolder::Box) == box &&
+		uint32_t const box2 = turns.Ask(DialogHolder::Box, Put("box2"), "box2");
+
+		Check(!turns.LetGo(DialogHolder::List, box) && !turns.LetGo(DialogHolder::List, box2) && !turns.LetGo(DialogHolder::Box, first) && !turns.LetGo(DialogHolder::Box, second) &&
+			turns.IsMine(box2) && turns.IsMine(second) && turns.Waiting() == 3 && turns.Open(DialogHolder::Box) == box && turns.Open(DialogHolder::List) == first,
+			"a box, open or waiting, is not let go as a list, nor a list as a box: all four are as they were");
+		Check(turns.LetGo(DialogHolder::Box, box2) && turns.Waiting() == 2, "the waiting box let go as a box leaves the wait");
+		Check(turns.LetGo(DialogHolder::List, second) && !turns.IsMine(second) && turns.Waiting() == 1 && turns.Open(DialogHolder::List) == first && turns.Open(DialogHolder::Box) == box &&
 			SaidIs({ "put first", "put box" }),
 			"a WAITING list let go leaves the wait: it is not put up, and the open list and the open box are another's and stay (" + Said() + ")");
-		Check(!turns.LetGo(second), "let go a second time: nothing to let go");
-		Check(turns.LetGo(first) && !turns.IsMine(first) && SaidIs({ "put first", "put box", "put third" }) && turns.Open(DialogHolder::List) == third && turns.Waiting() == 0,
+		Check(!turns.LetGo(DialogHolder::List, second), "let go a second time: nothing to let go");
+		Check(turns.LetGo(DialogHolder::List, first) && !turns.IsMine(first) && SaidIs({ "put first", "put box", "put third" }) && turns.Open(DialogHolder::List) == third && turns.Waiting() == 0,
 			"the OPEN list let go: the third goes up (the second never does), and no answer was run (" + Said() + ")");
 		turns.Answered(DialogHolder::List, Answer("third"));
-		Check(!turns.LetGo(third) && turns.Open(DialogHolder::Box) == box, "a window answered already is not let go again, and the box is untouched");
+		Check(!turns.LetGo(DialogHolder::List, third) && turns.Open(DialogHolder::Box) == box, "a window answered already is not let go again, and the box is untouched");
 	}
 
 	puts("7. let go inside an answer: what the answer asked for keeps its order");
@@ -217,7 +223,7 @@ int main()
 			turns.Ask(DialogHolder::Box, Put("a"), "a");   // the holder is free inside the answer: up at once
 			uint32_t const b = turns.Ask(DialogHolder::Box, Put("b"), "b");
 			turns.Ask(DialogHolder::Box, Put("c"), "c");
-			turns.LetGo(b);                                  // one of its own, waiting at the front
+			turns.LetGo(DialogHolder::Box, b);                                  // one of its own, waiting at the front
 			turns.Ask(DialogHolder::Box, Put("d"), "d");   // still before the old wait, after c
 		});
 		turns.Answered(DialogHolder::Box, Answer("a"));
@@ -242,7 +248,7 @@ int main()
 			uint32_t const a = turns.Ask(DialogHolder::Box, Put("a"), "a");   // up at once
 
 			turns.Ask(DialogHolder::Box, Put("b"), "b");   // waits at the front
-			turns.LetGo(a);                                  // the open one, its own: b goes up
+			turns.LetGo(DialogHolder::Box, a);                                  // the open one, its own: b goes up
 			turns.Ask(DialogHolder::Box, Put("c"), "c");   // before the old wait
 		});
 		turns.Answered(DialogHolder::Box, Answer("b"));

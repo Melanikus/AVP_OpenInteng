@@ -374,25 +374,6 @@ namespace host
 		return Asked(DialogHolder::List, [title, rows, then, onRight]() { PutList(title, rows, then, onRight); }, title);
 	}
 
-	// A FORM DRAWN AGAIN BY ITS OWN ASKER (dialogs.h): only the open box's own number replaces it; any other number asks for a window like any other
-	uint32_t Dialogs_ReplaceMine(uint32_t number, DialogFormSpec const &spec, std::function<void(int32_t, std::vector<DialogWidget> const &)> const &then)
-	{
-		OnTheLayersThread();
-
-		if (number != 0 && box.IsOpen() && turns.Open(DialogHolder::Box) == number)
-		{
-			PutForm(spec, then);   // in its place: the old form's answer is not run (its asker replaced it), and the number stays its
-			return number;
-		}
-
-		return Dialogs_Form(spec, then);
-	}
-
-	bool Dialogs_IsMine(uint32_t number)
-	{
-		return turns.IsMine(number);
-	}
-
 	bool Dialogs_Busy()
 	{
 		return turns.Busy();
@@ -408,15 +389,32 @@ namespace host
 		return turns.TakeRefused(words);
 	}
 
-	void Dialogs_DismissList()
+	// A LIST LET GO BY ITS OWN ASKER (dialogs.h): the open list only when the number is its own; a waiting window of that number leaves the wait
+	bool Dialogs_LetGoList(uint32_t number)
 	{
-		if (list.IsOpen())
+		OnTheLayersThread();
+
+		if (turns.Open(DialogHolder::List) == number)
 		{
 			list.Close();
 			listDone = nullptr;
 			listRight = nullptr;
-			turns.LetGo(turns.Open(DialogHolder::List));   // its answer is not owed (its own asker let it go); the next waiting list goes up
 		}
+
+		return turns.LetGo(DialogHolder::List, number);   // its answer is not owed; open, the next waiting list goes up
+	}
+
+	void Dialogs_DismissList()
+	{
+		if (list.IsOpen())
+		{
+			Dialogs_LetGoList(turns.Open(DialogHolder::List));
+		}
+	}
+
+	uint32_t Dialogs_OpenBox()
+	{
+		return box.IsOpen() ? turns.Open(DialogHolder::Box) : 0;
 	}
 
 	bool Dialogs_IsOpen()
@@ -1005,9 +1003,9 @@ namespace host
 		return over;
 	}
 
-	bool Dialogs_SetFormLabel(size_t index, std::string const &words)
+	bool Dialogs_SetFormLabel(uint32_t number, size_t index, std::string const &words)
 	{
-		return box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
+		return number != 0 && turns.Open(DialogHolder::Box) == number && box.IsOpen() && box.Kind() == DialogKind::Form && box.SetLabelText(index, words);
 	}
 
 	bool Dialogs_FindPart(DialogPartKind kind, std::string const &words, DialogFoundPart *found, std::string *why)
@@ -1053,9 +1051,9 @@ namespace host
 		return name.size() > 120 ? name.substr(0, 120) : name;
 	}
 
-	bool Dialogs_FormWidgetBox(size_t index, DialogRect *out)
+	bool Dialogs_FormWidgetBox(uint32_t number, size_t index, DialogRect *out)
 	{
-		if (!out || !box.IsOpen() || box.Kind() != DialogKind::Form || index >= box.Widgets().size())
+		if (!out || number == 0 || turns.Open(DialogHolder::Box) != number || !box.IsOpen() || box.Kind() != DialogKind::Form || index >= box.Widgets().size())
 		{
 			return false;
 		}
