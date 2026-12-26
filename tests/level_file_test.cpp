@@ -772,7 +772,7 @@ static void TestWhatACacheSees()
 
 	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened && seen.Look(&opened) == LevelSeenAs::AnotherOpen, "a level where there was none: another open");
 	Check(seen.Look(&opened) == LevelSeenAs::TheSame && seen.Look(&opened) == LevelSeenAs::TheSame, "looked at again: the same");
-	Check(opened.ReplaceLevel(edit.Make()) == LevelOpenResult::Opened && seen.Look(&opened) == LevelSeenAs::SwappedSince, "its level swapped in memory, as an edit does: the same open, swapped since");
+	Check(opened.ReplaceLevel(edit.Make()) == LevelOpenResult::Opened && seen.Look(&opened) == LevelSeenAs::ChangedSince, "its level swapped in memory, as an edit does: the same open, changed since");
 	Check(seen.Look(&opened) == LevelSeenAs::TheSame, "and then the same again");
 
 	// ANOTHER LEVEL INTO THE SAME FILE OBJECT: the address is the same, and it is another open
@@ -789,6 +789,44 @@ static void TestWhatACacheSees()
 	seen.Look(&other);
 	seen.Forget();
 	Check(seen.Look(&other) == LevelSeenAs::AnotherOpen, "forgotten: the next look is as the first");
+
+	// AN EDIT IN PLACE (a chunk marked changed, a payload set: no swap) changes what the chunks hold: a cache sees it as it sees a swap
+	Check(seen.Look(&other) == LevelSeenAs::TheSame && other.MarkChanged(NameIn(other.Level())) && seen.Look(&other) == LevelSeenAs::ChangedSince,
+		"a chunk marked changed, with no swap: the same open, changed since");
+	Check(seen.Look(&other) == LevelSeenAs::TheSame, "and then the same again");
+}
+
+// THE LEVEL AS IT WAS (level_file.h LevelAsItWas): a run or a take-back keeps the level its numbers came from; it is still that level only with no swap and no edit since
+static void TestTheLevelAsItWas()
+{
+	std::string const room = Room("asitwas");
+	std::string const first = room + "\\first.rif";
+	BaseLevel edit;
+	edit.topMessage = 9;
+	Make(first, BaseLevel().Make());
+
+	OpenLevelFile opened, empty;
+	LevelAsItWas kept;
+
+	Check(!kept.Holds() && !kept.Still(nullptr) && !kept.Still(&empty) && !kept.SameOpenAs(&empty), "nothing taken: nothing kept, and no level is still it");
+	kept.Take(&empty);
+	Check(!kept.Holds() && !kept.Still(&empty), "a file with no level taken: nothing kept");
+
+	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened && !kept.Still(&opened), "a level opened is not a level kept");
+	kept.Take(&opened);
+	Check(kept.Holds() && kept.Still(&opened) && kept.Still(&opened) && kept.SameOpenAs(&opened) && !kept.Still(nullptr) && !kept.Still(&empty), "taken: it is still that level, asked twice; no file and an empty file are not");
+
+	Check(opened.MarkChanged(NameIn(opened.Level())) && !kept.Still(&opened) && kept.SameOpenAs(&opened), "a chunk marked changed (no swap): not the level as it was, though the same open");
+	kept.Take(&opened);
+	Check(kept.Still(&opened), "taken again after the keeper's own write: still");
+
+	Check(opened.ReplaceLevel(edit.Make()) == LevelOpenResult::Opened && !kept.Still(&opened) && kept.SameOpenAs(&opened), "its level swapped in memory: not the level as it was, though the same open");
+	kept.Take(&opened);
+
+	Check(opened.Open(first.c_str()) == LevelOpenResult::Opened && !kept.Still(&opened) && !kept.SameOpenAs(&opened), "the same file opened again, into the same file object: another open");
+	kept.Take(&opened);
+	kept.Forget();
+	Check(!kept.Holds() && !kept.Still(&opened), "forgotten: nothing kept");
 }
 
 // A save with nothing changed writes the file's very bytes and makes a .bak of them
@@ -1958,6 +1996,7 @@ int main()
 	TestNothingOpen();
 	TestEachOpenIsANewGeneration();
 	TestTheLevelsIdentity();
+	TestTheLevelAsItWas();
 	TestWhatACacheSees();
 	TestSaveWithNothingChanged();
 	TestBackupIsMadeOnce();

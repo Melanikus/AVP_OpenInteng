@@ -774,7 +774,7 @@ LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
 	}
 	else if (SameOpen(last, now))
 	{
-		seen = LevelSeenAs::SwappedSince;
+		seen = LevelSeenAs::ChangedSince;
 	}
 
 	last = now;
@@ -784,6 +784,34 @@ LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
 void LevelSeen::Forget()
 {
 	last = LevelIdentity();
+	lastChanges = 0;
+}
+
+void LevelAsItWas::Take(OpenLevelFile const * file)
+{
+	identity = file ? file->Identity() : LevelIdentity();
+	changes = file ? file->Changes() : 0;
+}
+
+void LevelAsItWas::Forget()
+{
+	identity = LevelIdentity();
+	changes = 0;
+}
+
+bool LevelAsItWas::Holds() const
+{
+	return identity.open != 0;
+}
+
+bool LevelAsItWas::Still(OpenLevelFile const * file) const
+{
+	return SameOpenAs(file);
+}
+
+bool LevelAsItWas::SameOpenAs(OpenLevelFile const * file) const
+{
+	return file && SameOpen(identity, file->Identity());
 }
 
 LevelIdentity OpenLevelFile::Identity() const

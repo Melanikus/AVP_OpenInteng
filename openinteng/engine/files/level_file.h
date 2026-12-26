@@ -125,7 +125,7 @@ class OpenLevelFile;
 enum class LevelSeenAs
 {
 	TheSame,        // the very level looked at last: the cache holds
-	SwappedSince,   // the same open, its level swapped in memory since (an edit): read the level again, keep what is the user's
+	ChangedSince,   // the same open, its level changed since: swapped in memory, or edited in place (a chunk marked changed, a payload set): read the level again, keep what is the user's
 	AnotherOpen,    // another open of a level, or a level where there was none, or none where there was one: read again, and let go of what belonged to the old one
 };
 
@@ -141,6 +141,33 @@ public:
 
 private:
 	LevelIdentity last;   // the level looked at last; { 0, 0 }: none
+	unsigned lastChanges = 0;   // its count of edits then (OpenLevelFile::Changes)
+};
+
+// THE LEVEL AS IT WAS: what a run, a take-back or a question keeps of the level its NUMBERS were taken from (object indexes, module numbers, bytes to put back): the
+// identity and the count of edits (OpenLevelFile::Changes) at that moment. Still() is true only for that very level with no swap and no edit since: then the numbers
+// still name what they named. A keeper that writes the level itself takes it again after its own write (Take), as a take-back does. It never keeps the file's address:
+// the file at hand is asked for each time.
+class LevelAsItWas
+{
+public:
+	// The level this file holds now is the one kept from here on. No file, or a file that holds no level: nothing is kept
+	void Take(OpenLevelFile const * file);
+
+	// Nothing is kept
+	void Forget();
+
+	bool Holds() const;
+
+	// The file holds the very level that was taken, not swapped and not edited since. False when nothing is kept
+	bool Still(OpenLevelFile const * file) const;
+
+	// The file holds the open that was taken, whatever was changed in it since: so the words can tell "the level was changed" from "another level was opened"
+	bool SameOpenAs(OpenLevelFile const * file) const;
+
+private:
+	LevelIdentity identity;
+	unsigned changes = 0;
 };
 
 class OpenLevelFile

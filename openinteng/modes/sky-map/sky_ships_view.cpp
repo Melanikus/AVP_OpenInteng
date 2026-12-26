@@ -265,7 +265,7 @@ namespace
 				shipSelected = -1;   // another level: its ships are others
 				liningUp = false;
 				break;
-			case LevelSeenAs::SwappedSince:
+			case LevelSeenAs::ChangedSince:
 				break;   // the same level, edited: read again, the selection kept
 		}
 
