@@ -203,7 +203,7 @@ static int Child(char const *word)
 
 	if (which == "changed")
 	{
-		host::OomGuard_RefusedNow("Save", &level, nullptr, 5, 0);   // the counters read 0 and 0 now: they have moved since the action began (5)
+		host::OomGuard_RefusedNow("Save", &level, nullptr, 0, 5, 0);   // the counters read 0, 0 and 0 now: one has moved since the action began (5)
 		return 0;   // not reached: the close ends the program
 	}
 
