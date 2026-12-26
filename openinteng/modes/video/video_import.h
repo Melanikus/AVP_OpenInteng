@@ -36,10 +36,10 @@ namespace host
 	int32_t const kVideoImportFramesPerSecond = 15;
 	int32_t const kVideoImportSoundRate = 22050;
 
-	// The bounds on a user's file (the owner's or Bishop's to change): its length, its picture's sides as the file has them, and the bytes a read can hold
+	// The bounds on a user's file: its length, its picture's sides as the file has them, and the bytes a read can hold
 	uint64_t const kVideoImportLongestBytes = 2048ull * 1024 * 1024;  // the most any read takes (a 32-bit program may still not find the memory: refused, not a crash)
-	// A FILE'S SIZE IS NO RULE OF ITS OWN: the rule is the length, 10 minutes (kVideoImportMostSeconds below; the owner, 2026-12-26: "IT IS BY TIME NOT FILE SIZE,
-	// 10 MINS!"). A read still holds the whole file, so the default is only what a read can take: a file the editor cannot find the memory for is refused in words.
+	// A FILE'S SIZE IS NO RULE OF ITS OWN: the rule is the length, 10 minutes (kVideoImportMostSeconds below). A read still holds the whole file, so the default
+	// is only what a read can take: a file the editor cannot find the memory for is refused in words.
 	uint64_t const kVideoImportMostBytes = kVideoImportLongestBytes;
 	// The default length, 10 minutes: the 32-bit editor's own ceiling below (the owner, 2026-11-29: "remove the 180s limit now"; it was 180 s). A length is still
 	// held to a bound (Tao 1): a longer video is refused in words, and is never read without one. It is written out, not taken from the ceiling, so a 64-bit
