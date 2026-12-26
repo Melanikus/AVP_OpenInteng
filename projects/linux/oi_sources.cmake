@@ -346,6 +346,7 @@ set(OI_SOURCES_OWN
 	openinteng/modes/strategy-data/strategy_forms_paths.cpp
 	openinteng/modes/strategy-data/strategy_forms_paths_editor.cpp
 	openinteng/modes/strategy-data/strategy_forms_switches.cpp
+	openinteng/modes/strategy-data/strategy_look.cpp
 	openinteng/modes/strategy-data/strategy_mode.cpp
 	openinteng/modes/strategy-data/strategy_repair.cpp
 	openinteng/modes/strategy-data/strategy_screen.cpp

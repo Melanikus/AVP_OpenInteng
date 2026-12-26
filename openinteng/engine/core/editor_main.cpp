@@ -175,6 +175,7 @@ int R_SunLabelFramesDrawn();   // avpx renderer.h: the frames the game drew the 
 #include "object_base.h"
 #include "object_type_edit.h"
 #include "strategy_mode.h"
+#include "strategy_look.h"   // Strategy Data's look: white lines only when No Textures entered it
 #include "strategy_views.h"
 #include "small_modules.h"
 #include "alt_locations_edit.h"
@@ -2321,6 +2322,15 @@ static std::string ScreenLookGroup(size_t screen)
 	return strncmp(name, "Module Linking", 14) == 0 ? std::string("Module Linking") : std::string(name);
 }
 
+// STRATEGY DATA'S LOOK: white lines only when the screen was entered by Mode > Strategy Data: No Textures (strategy_look.h). A bar pick tells it which item it was (RunAction), every screen
+// change tells it where the screen went (OnScreenChanged: the bar's picks, a mode's own Exit, Tab), and ScreenLookPass hands the answer to the view every frame.
+static host::StrategyLook strategyLook;
+
+static bool IsTheStrategyDataScreen(size_t screen)
+{
+	return screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[screen].name, "Strategy Data") == 0;
+}
+
 static bool ScreenStartsAsWire(std::string const &group)
 {
 	return group == "Construction" || group == "Module Linking" || group == "Adjacent Modules" || group == "Path" || group == "Waypoint";
@@ -2350,6 +2360,7 @@ static void ScreenLookPass()
 	ViewToggles_SetModuleWire(screenWire);
 	ViewToggles_SetScreenNoTextures(wireScreen);
 	ViewToggles_SetStrategyData(group == "Strategy Data" || group == "Sky Map");   // where AvPx lighting works (view_toggles.h, AVPX LIGHTING): Sky Map shows the level's sky by it
+	ViewToggles_SetPaintWhite(host::StrategyLook_White(strategyLook) && group == "Strategy Data");   // No Textures: the white wire, on Strategy Data only (strategy_look.h)
 }
 
 // A draw mode CHOSEN (the 7, 8 and 9 keys, the View menu's items, the tool buttons) on a screen that starts as the white wire sets that screen's look at once: Polyline is the wire, Polygon and Filled
@@ -6635,6 +6646,8 @@ void OnScreenChanged(size_t was, size_t now)
 	// a click wait left waiting is given up: its click would land on another screen's view, and no gizmo shows while one waits (GiveUpTheClickWaits)
 	GiveUpTheClickWaits();
 
+	host::StrategyLook_ScreenChanged(strategyLook, IsTheStrategyDataScreen(was), IsTheStrategyDataScreen(now));   // Strategy Data entered (white only if No Textures was picked) or left (the textures back)
+
 	if (!host::SkyMapScreen_Is(was) && host::SkyMapScreen_Is(now))
 	{
 		host::StarEdit_EnteredSkyMap(theCamera);   // the level's camera kept, the camera from above the system's middle (star_edit.h)
@@ -9006,6 +9019,12 @@ void RunAction(int32_t id)
 		}
 	}
 
+	// Whatever this pick asked of Strategy Data's look is dropped when the pick ends, its screen change come or not (strategy_look.h)
+	struct PickEnds
+	{
+		~PickEnds() { host::StrategyLook_PickDone(strategyLook); }
+	} const pickEnds;
+
 	EditorHostState host = {};
 
 	host.running = running;
@@ -9016,6 +9035,15 @@ void RunAction(int32_t id)
 	if (!EditorBar_Run(id, &host))
 	{
 		return;
+	}
+
+	// A pick of Mode > Strategy Data (Normal or No Textures) says which item it was, before the screen change it asks for (strategy_look.h)
+	if (host::IntengItem const *const entry = host::IntengMenus_Find(id))
+	{
+		if ((entry->work == host::IntengWork::ToScreen || entry->work == host::IntengWork::ToScreenNoTextures) && entry->toScreen >= 0 && IsTheStrategyDataScreen((size_t)entry->toScreen))
+		{
+			host::StrategyLook_EntryPicked(strategyLook, entry->work == host::IntengWork::ToScreenNoTextures, IsTheStrategyDataScreen(barScreen));
+		}
 	}
 
 	if (id == kActionViewPolygon || id == kActionViewPolyline || id == kActionViewFilledPolyline)
@@ -9681,24 +9709,6 @@ void RunAction(int32_t id)
 		{
 			DoWaypointCommand(host.waypointCommand, host);
 		}
-	}
-
-	// Mode > Strategy Data: No Textures draws the level as a white wireframe while the Strategy Data screen is the one in use (a screen change away from it puts the look back: ours,
-	// inteng reloads the level at each screen's start); Mode > Normal and the others leave it as it is
-	{
-		static bool paintWhite = false;
-		bool const toStrategy = host.screen < host::kIntengScreenCount && strcmp(host::kIntengScreens[host.screen].name, "Strategy Data") == 0;
-
-		if (host.paintWhite)
-		{
-			paintWhite = true;
-		}
-		else if (host.screen != barScreen && !toStrategy)
-		{
-			paintWhite = false;
-		}
-
-		ViewToggles_SetPaintWhite(paintWhite);
 	}
 
 	// LIGHT SOURCING'S BAR IS THE LEVEL'S CHOICE, NOT THE USER'S (FUN_004aa440 0x4aa4d7-0x4aa59b): the start looks for OBJCHIER chunks in the level (FUN_004316e0 with "OBJCHIER" 0x5ccbe0); with none it registers the table at 0x5e1360 (the Doors
