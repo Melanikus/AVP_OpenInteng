@@ -794,7 +794,7 @@ bool HierarchyModeKey(WPARAM key)
 		// Return (key code 6 -> 0x47, FUN_004889d0 0x488a37-0x488a80; row C-47): only when the hierarchy code marked the file changed (DAT_00637134; ours: the model differs from its last
 		// save), the words "Saving" (0x5d5730) at (200, 100) (FUN_0057bd40(200, 100, 0, words)), then the save (FUN_00481b60 the sounds, FUN_004719e0 the file) and the collections' text
 		// (FUN_0048cac0). Ours saves a COPY, never his file (SaveTheCopy: the model and its ".txt", as Exit does, HP-1 / HP-29). Not changed: nothing at all.
-		if (hierarchyModelOpen && hierarchyModelFile.Generation() != hierarchyModelSavedGeneration && hierarchySaveAsked == 0)
+		if (hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, hierarchyModelFile.Identity()) && hierarchySaveAsked == 0)
 		{
 			hierarchySaveAsked = 2;
 		}
@@ -1257,7 +1257,7 @@ static void HierarchyOpenRequestedModel()
 	}
 
 	hierarchyModelOpen = true;
-	hierarchyModelSavedGeneration = hierarchyModelFile.Generation();
+	hierarchyModelSavedOn = hierarchyModelFile.Identity();
 	hierarchyMode.modelName = name;
 	hierarchyMode.hierarchy.clear();
 	hierarchyMode.sequenceSelected = false;
@@ -1470,7 +1470,7 @@ static void HierarchyOpenTheLevelAsTheFile()
 	}
 
 	hierarchyModelOpen = true;
-	hierarchyModelSavedGeneration = hierarchyModelFile.Generation();
+	hierarchyModelSavedOn = hierarchyModelFile.Identity();
 	hierarchyMode.modelName = "avp_rifs/" + openLevelName;
 	hierarchyMode.hierarchy.clear();
 	hierarchyMode.sequenceSelected = false;

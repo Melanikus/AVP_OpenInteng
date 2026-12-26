@@ -781,7 +781,7 @@ static bool AltListOf(OpenLevelFile *open, uint8_t const *id, model::AltLocation
 model::AltLocations const *PlacementAltShown(OpenLevelFile *open, uint8_t const *id)
 {
 	static std::string failedKey;
-	static unsigned failedFor = 0;
+	static LevelIdentity failedOn;   // which open, and which swap of it (level_file.h), the load failed on
 	std::string const key = HexOf(id);
 	const std::map<std::string, model::AltLocations>::const_iterator found = altLists.find(key);
 
@@ -790,7 +790,7 @@ model::AltLocations const *PlacementAltShown(OpenLevelFile *open, uint8_t const 
 		return &found->second;
 	}
 
-	if (!open || (key == failedKey && failedFor == open->Generation()))
+	if (!open || (key == failedKey && SameLevel(failedOn, open->Identity())))
 	{
 		return nullptr;
 	}
@@ -800,7 +800,7 @@ model::AltLocations const *PlacementAltShown(OpenLevelFile *open, uint8_t const 
 	if (host::AlternateLocations_Load(open, id, &loaded) != host::AltLocationsResult::Done)
 	{
 		failedKey = key;
-		failedFor = open->Generation();
+		failedOn = open->Identity();
 		return nullptr;
 	}
 
@@ -877,9 +877,7 @@ struct ShownLocation
 };
 
 static std::vector<ShownLocation> shownLocations;
-static OpenLevelFile *shownLocationsOpen = nullptr;   // the level, its Changes() and its Generation() the list was made for
-static unsigned shownLocationsFor = 0;
-static unsigned shownLocationsGeneration = 0;
+static LevelAsItWas shownLocationsLevel;   // the level as it stood when the list was made (level_file.h)
 
 static bool NearPlace(int32_t const a[3], int32_t const b[3])
 {
@@ -897,14 +895,12 @@ void KeepTheShownLocationsInPlay()
 		return;
 	}
 
-	if (open != shownLocationsOpen || open->Changes() != shownLocationsFor || open->Generation() != shownLocationsGeneration)
+	if (!shownLocationsLevel.Still(open))
 	{
 		std::vector<uint8_t> ids;
 
 		shownLocations.clear();
-		shownLocationsOpen = open;
-		shownLocationsFor = open->Changes();
-		shownLocationsGeneration = open->Generation();
+		shownLocationsLevel.Take(open);
 
 		if (host::AlternateLocations_ObjectsWithLocations(open, &ids) == host::AltLocationsResult::Done)
 		{
@@ -2813,18 +2809,15 @@ void PromptKey(UINT message, WPARAM key)
 // shapes inteng's own, in our source: editor_icon_shapes.inc; object-placement.md section 8b V-25), and the owner's addition, its short name beside it while the shape is seen (the label pass below; the panel pass
 // holds 64 boxes and lines in all, the nearest ones in front of the camera first). (Added 2026-11-15 by Melanikus (Vasquez); the comment corrected 2026-11-16: the 2D boxes are long gone.)
 std::vector<host::SpecialObject> specialMarkers;
-unsigned specialMarkersFor = ~0u;
-unsigned specialMarkersGeneration = 0;   // and which open of it (Generation(): a level opened in the same sitting may get the same address and Changes() count)
-OpenLevelFile *specialMarkersOpen = nullptr;
+LevelAsItWas specialMarkersLevel;   // the level as it stood when they were read (level_file.h): which open, which swap of it and its count of edits
 
 // An enemy's or a generator's ID by its name (the game's own, AVP_Generator_Chunk::CalculateID: the first of a name, as the game's lookups take the first), read again when the level changes
 std::map<std::string, std::array<uint8_t, 8>> generatorIdsByName;
-static unsigned generatorIdsFor = ~0u;
-static OpenLevelFile *generatorIdsOpen = nullptr;
+static LevelIdentity generatorIdsOn;   // which open, and which swap of it (level_file.h), they were read from
 
 void GeneratorIdsRefresh(OpenLevelFile *open)
 {
-	if (!open || !open->Level() || (generatorIdsOpen == open && generatorIdsFor == open->Generation()))
+	if (!open || !open->Level() || SameLevel(generatorIdsOn, open->Identity()))
 	{
 		return;
 	}
@@ -2845,8 +2838,7 @@ void GeneratorIdsRefresh(OpenLevelFile *open)
 		}
 	}
 
-	generatorIdsOpen = open;
-	generatorIdsFor = open->Generation();
+	generatorIdsOn = open->Identity();
 }
 
 // THE VIEW'S BAD GUYS, for the harness only (with viewobjects, ViewObjectsProbe=1; OI #172): each bad guy of the level and the game's block for it in the view (its model, found by the game's own ID,

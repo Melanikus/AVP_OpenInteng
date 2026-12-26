@@ -38,6 +38,7 @@
 
 class OpenLevelFile;        // openinteng/engine/files/level_file.h
 struct LevelIdentity;       // level_file.h
+class LevelAsItWas;         // level_file.h
 struct EditorHostState;     // editor_actions.h
 struct FlyCamera;           // level_view.h
 struct LevelViewTriangle;   // level_view.h
@@ -1070,7 +1071,7 @@ const char *NotHeldWords(LevelOpenResult result);
 bool ADialogIsOpen();
 bool ADialogHoldsTheView();   // a window open that holds the 3D view: any but one whose view stays live (Water Options; added 2026-12-04 for the AvP port)
 extern OpenLevelFile hierarchyModelFile;
-extern unsigned hierarchyModelSavedGeneration;
+extern LevelIdentity hierarchyModelSavedOn;
 extern DWORD hierarchyAnswerUntil;
 extern bool hierarchyPromptFresh;
 extern std::string hierarchyShownModel;
@@ -1163,12 +1164,8 @@ void HierarchyTypedAnswer(std::string const &typed);
 void HierarchyOpenOnSelectedObject();
 
 // made in placed_hierarchy_screen.cpp
-extern OpenLevelFile *placementRowsOpen;
-extern unsigned placementRowsGeneration;
-extern unsigned placementRowsFor;
-extern OpenLevelFile *placedSoundsOpen;
-extern unsigned placedSoundsFor;
-extern unsigned placedSoundsGeneration;
+extern LevelAsItWas placementRowsLevel;
+extern LevelAsItWas placedSoundsLevel;
 std::vector<host::PlacedSoundIn> PlacedSoundsOfLevel(std::vector<host::SpecialObject> const &specials);
 int32_t PlacementHideDistance();
 extern bool placementHideOn;
@@ -1270,9 +1267,7 @@ void AcousticPointerFrame(int32_t viewWidth, int32_t viewHeight);
 
 // made in editor_questions.cpp
 extern std::vector<host::SpecialObject> specialMarkers;
-extern OpenLevelFile *specialMarkersOpen;
-extern unsigned specialMarkersGeneration;
-extern unsigned specialMarkersFor;
+extern LevelAsItWas specialMarkersLevel;
 extern bool viewObjectsProbe;
 extern std::vector<host::TrackLine> specialWorldLines;
 extern std::map<std::string, std::array<uint8_t, 8>> generatorIdsByName;

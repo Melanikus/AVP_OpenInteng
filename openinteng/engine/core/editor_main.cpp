@@ -954,7 +954,7 @@ static void SelectTheChosenObject()
 // (Dietrich), F3.)
 host::FieldPanelHost fieldHost;
 static host::FieldRecord shownRecord;
-static unsigned fieldsGeneration = 0;   // V-30b: the level generation (OpenLevelFile::Generation) the field panel's record, and the chunks it holds, are of
+static LevelIdentity fieldsOn;   // V-30b: which open of the level, and which swap of it (level_file.h), the field panel's record, and the chunks it holds, are of
 uint32_t fieldsSawChanges = 0;
 
 // What the shown record writes to when a field is changed (S3d): the chunk and its kind, empty when the record has nothing to edit. And whether
@@ -1039,7 +1039,7 @@ void ShowTheSelected(const host::Selected &selected)
 	}
 
 	shownRecord = std::move(next);
-	fieldsGeneration = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Generation() : 0;   // V-30b
+	fieldsOn = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Identity() : LevelIdentity();   // V-30b
 
 	ui::FieldListProblem problem = { 0, ui::FieldListRefusal::None };
 
@@ -2117,7 +2117,7 @@ void OpenAPrompt(int32_t kind);
 bool onHierarchy = false;                // the Hierarchy screen is the one shown (hierarchy_mode.h)
 OpenLevelFile hierarchyModelFile;         // the model file (avp_huds\<name>.rif) Hierarchy mode works on once one is opened: hierarchies live in models, not levels
 bool hierarchyModelOpen = false;
-unsigned hierarchyModelSavedGeneration = ~0u;   // the model's generation when it was opened or last saved as a copy: inteng's "changed" DAT_00637134 is the model differing from it
+LevelIdentity hierarchyModelSavedOn;   // the model file's identity (which open, which swap: level_file.h) when it was opened or last saved as a copy: inteng's "changed" DAT_00637134 is the model differing from it
 int hierarchySaveAsked = 0;   // Return (C-47): 2 = "Saving" is drawn this frame, 1 = the frame with it was drawn, so the save runs now (HierarchySaveIfAsked); 0 = none
 std::string openLevelName;   // the level the editor opened (its file is avp_rifs\<name>.rif in the data folder): inteng's Hierarchy mode works on the OPENED FILE
 // The model and hierarchy the view shows now (so a change of either shows it again, and a change of sequence only switches it)
@@ -2569,7 +2569,7 @@ static void ShowTheLevelSettings()
 	}
 
 	shownRecord = std::move(next);
-	fieldsGeneration = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Generation() : 0;   // V-30b
+	fieldsOn = LevelObjects_OpenForEdit() ? LevelObjects_OpenForEdit()->Identity() : LevelIdentity();   // V-30b
 
 	ui::FieldListProblem problem = { 0, ui::FieldListRefusal::None };
 
@@ -2606,7 +2606,7 @@ static bool FieldsFresh()
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	return (shownRecord.title.empty() && shownRecord.list.empty()) || !open || fieldsGeneration == open->Generation();
+	return (shownRecord.title.empty() && shownRecord.list.empty()) || !open || SameLevel(fieldsOn, open->Identity());
 }
 
 void LoadTheObjectListAgain()
@@ -4841,7 +4841,7 @@ void SaveTheCopy()
 
 	if (saveTheModel)
 	{
-		hierarchyModelSavedGeneration = open->Generation();
+		hierarchyModelSavedOn = open->Identity();
 
 		if (copyFolderUsable)
 		{
@@ -5544,7 +5544,7 @@ void ExitTheMode()
 
 	bool const strategy = strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0;
 	// Hierarchy: inteng's Exit (FUN_004888d0 0x488967) saves when the hierarchy code marked the file changed (DAT_00637134): ours, the model differing from its last save
-	bool const hierarchyChanged = IsTheHierarchyScreen(barScreen) && hierarchyModelOpen && hierarchyModelFile.Generation() != hierarchyModelSavedGeneration;
+	bool const hierarchyChanged = IsTheHierarchyScreen(barScreen) && hierarchyModelOpen && LevelMoved(hierarchyModelSavedOn, hierarchyModelFile.Identity());
 	// Strategy Data: ONLY its own mark (FUN_00524d00 0x524d1d: DAT_00914950, W-3): a change carried in from Object Placement is not asked about, and the mode's Exit writes nothing
 	// silently (FUN_00524d80 calls no FUN_004719e0). The other modes: the level changed since the last save (their Exits write the level).
 	bool const changed = strategy ? StrategyChanged() : (LevelChangedSinceSave() || hierarchyChanged);
@@ -6478,9 +6478,8 @@ static bool attachedWasChanged = false;       // and whether it was changed sinc
 static unsigned attachedSavedChanges = ~0u;   // and the count of the last save then (copySavedChanges): a save while it follows moves it, and the level put back is a change then
 static host::Selected attachedSelection = {}; // what was selected then, and whether a special object was current (MakePlacedObjectCurrent lets it go)
 static bool attachedSpecialCurrent = false;
-static OpenLevelFile *attachedLevel = nullptr;  // the level it was made in, which swap of it (Generation) and its count of edits (Changes) once it was made: the level is put
-static unsigned attachedGeneration = 0;         // back only while all three are the same, so another level, or an edit made while it follows, is never undone by a give-up
-static unsigned attachedChanges = 0;
+static LevelAsItWas attachedAsLeft;            // the level as the making left it (level_file.h: which open, which swap of it, its count of edits): the level is put back only
+                                               // while it is that very level, so another level, or an edit made while it follows, is never undone by a give-up
 static std::string attachedName;              // the new object's name (its automatic one)
 static std::string attachedPlacedAs;          // which game object it was made as (shape_identity.h ShapeIdentity_PlacedAsWords), and where its shape came from when brought in
 static std::string attachedWords;             // the status line's words while it follows, and after
@@ -6865,11 +6864,11 @@ static void PlacementFrame()
 		}
 
 		// the screen left: its sounds stop and are let go (placed_sounds_game.h)
-		if (placedSoundsOpen)
+		if (placedSoundsLevel.Holds())
 		{
 			host::PlacedSounds_LetGo();
 			host::HierarchySounds_LetGo();
-			placedSoundsOpen = nullptr;
+			placedSoundsLevel.Forget();
 		}
 
 		return;
@@ -6979,7 +6978,7 @@ static void PlacementFrame()
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
 	// read again on every change of the level (Changes(): Generation() misses a same-size edit, as a moved special object or placed hierarchy is)
-	if (open && (placementRowsOpen != open || placementRowsFor != open->Changes() || placementRowsGeneration != open->Generation()))
+	if (open && !placementRowsLevel.Still(open))
 	{
 		placementRows.clear();
 		placementSpecials.clear();
@@ -6991,20 +6990,16 @@ static void PlacementFrame()
 
 		host::SpecialObjects_Read(open, &placementSpecials);
 		host::PlacedHierarchies_Read(open, &placementHierarchies);
-		placementRowsOpen = open;
-		placementRowsFor = open->Changes();
-		placementRowsGeneration = open->Generation();
+		placementRowsLevel.Take(open);
 	}
 
 	// THE PLACED SOUNDS (placed_sounds_game.h): made when the screen shows them (FUN_004d68e0 -> FUN_004ecd40) and when the level's objects changed, then FUN_004ed7e0 for each, every frame
-	if (open && placementRowsOpen == open && (placedSoundsOpen != open || placedSoundsFor != placementRowsFor || placedSoundsGeneration != placementRowsGeneration))
+	if (open && placementRowsLevel.Still(open) && !placedSoundsLevel.Still(open))
 	{
 		host::SoundGame_UseSilence(host::SoundSwitch_Silent(editorHiddenRun, editorSoundOn));
 		host::SoundGame_UseSoundDirectory(host::TrackLevelSoundDirectory(open));
 		host::PlacedSounds_Sync(PlacedSoundsOfLevel(placementSpecials));
-		placedSoundsOpen = open;
-		placedSoundsFor = placementRowsFor;
-		placedSoundsGeneration = placementRowsGeneration;
+		placedSoundsLevel = placementRowsLevel;
 	}
 
 	int32_t eye[3];
@@ -7743,7 +7738,7 @@ static void SnapLiveEnd(bool keep)
 	// given up: the level put back, only if it is still the one the object was made in, with no edit made since (another level, or an edit made while it followed, is never undone)
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (!open || open != attachedLevel || open->Generation() != attachedGeneration || open->Changes() != attachedChanges || before.empty())
+	if (!attachedAsLeft.Still(open) || before.empty())
 	{
 		attachedWords = "Placement: given up, but the level was edited while " + attachedName + " followed the pointer, so it is left as it is now (nothing put back)";
 		statusWords = attachedWords.c_str();
@@ -8170,9 +8165,7 @@ bool PlacementAttachStart(std::string const &shownName, std::string const &place
 	}
 
 	attachedNew = true;
-	attachedLevel = open;
-	attachedGeneration = open->Generation();
-	attachedChanges = open->Changes();
+	attachedAsLeft.Take(open);
 	attachedWords = "Placing " + shownName + ": it follows the surface under the pointer; left click puts it down, right click or Esc gives it up";
 	statusWords = attachedWords.c_str();
 	return true;
@@ -12862,7 +12855,8 @@ static bool Held(EditorMove move)
 // place, / 100: mm) becomes the level (FUN_00477fb0); none: no change. The table is read again only when the model's bytes changed (Shift+D writes it).
 static void HierarchyAdaptivePick()
 {
-	static unsigned readGeneration = ~0u;
+	static LevelIdentity readOn;   // the model file's identity (level_file.h) the distances were read from
+	static bool readOnce = false;
 	static std::string readModel;
 	static int32_t distances[10] = { 0, 10000, 20000, 30000, 40000, 50000, 60000, 70000, 80000, 90000 };
 
@@ -12871,7 +12865,7 @@ static void HierarchyAdaptivePick()
 		return;
 	}
 
-	if (hierarchyModelFile.Generation() != readGeneration || hierarchyMode.modelName != readModel)
+	if (!readOnce || LevelMoved(readOn, hierarchyModelFile.Identity()) || hierarchyMode.modelName != readModel)
 	{
 		bool present = false;
 
@@ -12880,7 +12874,8 @@ static void HierarchyAdaptivePick()
 			return;
 		}
 
-		readGeneration = hierarchyModelFile.Generation();
+		readOn = hierarchyModelFile.Identity();
+		readOnce = true;
 		readModel = hierarchyMode.modelName;
 	}
 
@@ -13938,7 +13933,7 @@ struct EntryRecalcRun
 	std::vector<size_t> asks;                 // the changes whose modules don't touch, in the run's order
 	std::vector<bool> takeOut;                // per change: the mapper answered Yes
 	host::EntryRecalcCounts counts;
-	unsigned generation;                      // the level's swap count when the run was worked out: the chunks it names are still the level's
+	LevelIdentity level;                      // which open, and which swap of it (level_file.h), the run was worked out on: the chunks it names are still the level's
 	std::string who;                          // the command, for the words when the run cannot be written
 	std::function<void(std::string const &)> done;   // the caller's way on, with the run's words (AD-6)
 };
@@ -13947,7 +13942,7 @@ static void RecalculateEntryPointsFinish(std::shared_ptr<EntryRecalcRun> const &
 {
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 
-	if (!open || !LevelObjects_Level() || open->Generation() != run->generation)
+	if (!open || !LevelObjects_Level() || !SameLevel(run->level, open->Identity()))
 	{
 		Answer(run->who + ": the level changed while it asked; nothing was written");
 		return;
@@ -14154,7 +14149,7 @@ bool StartEntryRecalc(std::string const &who, std::function<void(std::string con
 		return false;
 	}
 
-	run->generation = open->Generation();
+	run->level = open->Identity();
 	run->takeOut.assign(run->changes.size(), false);
 	run->who = who;
 	run->done = done;
@@ -14326,13 +14321,11 @@ void SpecialIconTriangles(std::vector<LevelViewTriangle> *triangles, uint32_t fr
 	}
 
 	// read again on every change of the level (Changes(): Generation() misses a same-size edit, and a moved place is one: the icon stayed where it was until a save)
-	if (specialMarkersOpen != open || specialMarkersFor != open->Changes() || specialMarkersGeneration != open->Generation())
+	if (!specialMarkersLevel.Still(open))
 	{
 		specialMarkers.clear();
 		host::SpecialObjects_Read(open, &specialMarkers);
-		specialMarkersOpen = open;
-		specialMarkersFor = open->Changes();
-		specialMarkersGeneration = open->Generation();
+		specialMarkersLevel.Take(open);
 	}
 
 	double const scale = local_scale > 0.0 ? local_scale : 1.0;
@@ -14673,13 +14666,11 @@ void AddSpecialMarkers(const ui::PanelLayout &layout, host::PaintText *lines, si
 	WaterfallGizmo_AddOutlines(camera, &specialWorldLines);   // the waterfalls' outlines, pour arrows and crosses (waterfall_gizmo.h)
 
 	// read again on every change of the level (Changes(): Generation() misses a same-size edit, and a moved place is one: the icon stayed where it was until a save)
-	if (specialMarkersOpen != open || specialMarkersFor != open->Changes() || specialMarkersGeneration != open->Generation())
+	if (!specialMarkersLevel.Still(open))
 	{
 		specialMarkers.clear();
 		host::SpecialObjects_Read(open, &specialMarkers);
-		specialMarkersOpen = open;
-		specialMarkersFor = open->Changes();
-		specialMarkersGeneration = open->Generation();
+		specialMarkersLevel.Take(open);
 	}
 
 	struct Seen
@@ -15138,7 +15129,7 @@ void LetGoOfTheLevelsSounds()
 	host::PlacedSounds_LetGo();
 	host::HierarchySounds_LetGo();   // (they play only while the hierarchy view is shown, when the view never reloads, and are synced each frame then)
 	host::TrackPlay_EndSounds();
-	placedSoundsOpen = nullptr;      // made again on the new table the next frame
+	placedSoundsLevel.Forget();      // made again on the new table the next frame
 }
 
 // main()'s leaving, as it was, the order kept: the camera file written, the editor's hold of the level let go before the game's level, the sounds
