@@ -242,10 +242,11 @@ static void ValuesAreChecked()
 	Field const *const blue = light ? FindChunkField(*light, "colour_blue") : 0;
 	Field const *const engine = light ? FindChunkField(*light, "engine_light_flags") : 0;
 	Field const *const placedRange = placed ? FindChunkField(*placed, "range") : 0;
+	Field const *const placedBrightness = placed ? FindChunkField(*placed, "brightness") : 0;
 	Field const *const fadeUp = placed ? FindChunkField(*placed, "fade_up_time") : 0;
 	Field const *const lightType = placed ? FindChunkField(*placed, "light_type") : 0;
 
-	if (!range || !spread || !brightness || !location || !blue || !engine || !placedRange || !fadeUp || !lightType)
+	if (!range || !spread || !brightness || !location || !blue || !engine || !placedRange || !placedBrightness || !fadeUp || !lightType)
 	{
 		Check(false, "the fields these checks use are in the tables");
 		return;
@@ -261,6 +262,30 @@ static void ValuesAreChecked()
 	Check(Verdict(*brightness, -1) == brightness->why && strcmp(Verdict(*brightness, 131072), "") == 0 &&
 	      Verdict(*brightness, 131073) == brightness->why,
 	      "a light's brightness is kept to 0-200%");
+
+	// A PLACED light's brightness: the game holds it to 0 to 2^17 as it loads (131072, 200%: FixLightBrightness, avpx engine/files/chunk_light.cpp), puts a
+	// number outside at the nearer end and says so in its log. So a number outside is one the game will not keep, and the field says so in words: a made
+	// placed light at 131073 reads as 131073 (a level's value is shown as the file holds it) and is not allowed.
+	{
+		std::vector<uint8_t> made(64, 0);
+		int32_t const tooBright = 131073;
+		double read = 0;
+		char const *why = 0;
+
+		memcpy(made.data(), &tooBright, sizeof(tooBright));
+
+		Check(ReadChunkField(*placed, *placedBrightness, made.data(), made.size(), &read, &why) && read == 131073.0,
+		      "a made placed light of brightness 131073 reads as 131073");
+		Check(placedBrightness->why[0] != 0 && Verdict(*placedBrightness, read) == placedBrightness->why,
+		      "a placed light's brightness of 131073, which the game will not keep, is out of range, in the field's own words");
+		Check(strcmp(Verdict(*placedBrightness, 131072), "") == 0 && strcmp(Verdict(*placedBrightness, 0), "") == 0,
+		      "a placed light's brightness of 0 or 131072 (200%) is allowed");
+		Check(placedBrightness->why[0] != 0 && Verdict(*placedBrightness, -1) == placedBrightness->why,
+		      "a placed light's brightness below 0 is out of range too");
+		Check(placedBrightness->limit == Limit::GameMeaning,
+		      "the range is the game's own meaning (it holds the number, it does not refuse the level)");
+	}
+
 	Check(strcmp(Verdict(*location, 16777216), "") == 0 && Verdict(*location, 16777217) == location->why &&
 	      Verdict(*location, -16777217) == location->why,
 	      "a light's position is kept within 2^24 of the middle on each axis");
