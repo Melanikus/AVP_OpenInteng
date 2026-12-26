@@ -18352,6 +18352,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("gravity", std::string("toggle ") + (placementGravity ? "1 " : "0 ") + LevelView_GravityWords());   // Object Placement's Gravity: the toggle, and whether the game's engine runs it
 			StateLine_Add("chooserpreview", ShapePreview_StateWords());   // the Shape Chooser's preview block: none, ok, or stale (hierarchy_view.h)
 			StateLine_Add("zoom", "stage " + std::to_string(zoomStage) + " scale " + std::to_string((long long)(zoomScale * 1000.0f + 0.5f)));   // Insert's zoom: stage 0 none, 1 the centre, 2 the rectangle; its scale x 1000 (Home's: 1000)
+			StateLine_Add("overlaps", moduleOverlapsOn ? "on" : "off");   // Construction's Module Overlaps switch (the harness reads it after a way out of the hub: acceptance-hub-overlaps-left)
 			GizmoScreen_StateLine();   // gizmo, gizmospace, gizmolast, gizmopoints
 			host::MovableLive_StateLine();   // currenticon: where the current thing was drawn (movable_live.h)
 			WaypointGizmo_StateLine();   // boxgizmo, boxgizmopoints, boxgizmolast, waypointbox

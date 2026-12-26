@@ -1,0 +1,22 @@
+# ACCEPTANCE (red first; construction-audit.md H-3): FIX TEARS (ALL) ENDS AS inteng'S DOES: THE HUB IS LEFT AND STARTED AGAIN. FUN_0044b1f0 marks the level changed and ends with the hub's
+# leave (FUN_004476d0: the level FILE written, the found list and the selection let go, Module Overlaps off, the camera saved) and its start (FUN_00447550) (d-f-1:58721-58724). Ours kept the
+# welded bytes in the editor, wrote no file, and left the selection standing.
+# Here a row of the object list is selected, Fix tears (All) is answered with Enter (the tolerance 5), and the level file (ours: the copy, Hangar-edited.rif) is written and nothing is selected.
+# RED on a07358c5a3 at the last two expectations (no file named in the words, one object still selected).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Hangar.RIF
+verify cmd /c del /q "{exedir}AVP_OpenInteng\edited\Hangar-edited.rif" "{exedir}AVP_OpenInteng\edited\Hangar-edited.rif.bak" 2>nul & exit 0
+pictures on
+state
+expect-screen Construction
+expect-no-dialog
+select-row 0
+expect-selected 1
+item 0x5b
+expect-dialog-kind form
+key Enter
+expect-no-dialog
+expect-status Fixing tears for all objects
+expect-status Hangar-edited.rif
+expect-status-not Not saved
+expect-selected 0
+verify cmd /c if exist "{exedir}AVP_OpenInteng\edited\Hangar-edited.rif" (exit 0) else (exit 1)
