@@ -301,9 +301,16 @@ namespace
 	// the switch's target click landed on the gizmo, a placement started and the door was never picked). Nor while Set Parent's Pick or a click-mode's
 	// wait (V's Snap To Vertex on a special object, Q's generator parent, click_mode.h) waits for its click (added 2026-12-12: a press on the gizmo slid or
 	// moved the object, and the wait went on)
+	// Nor while one of Strategy Data's own loops runs (the flag page, Stability, the volume editor, a collector, the object pick) or a kind's Edit view is up: inteng's loops read only their own input,
+	// so the mouse and the gizmo's keys are theirs: the gizmo neither shows nor takes a press or a key there
+	bool StrategyLoopHoldsTheMouse()
+	{
+		return OnStrategyScreen() && (StrategyInASubLoop() || strategyEditFan);
+	}
+
 	bool Usable(char const *screen)
 	{
-		return GizmoScreen(screen) && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() && promptFor == kPromptNone &&
+		return GizmoScreen(screen) && !StrategyLoopHoldsTheMouse() && !PlacementFlyHoldsTheCopy() && !ThreeViewsOn() && !ADialogIsOpen() && promptFor == kPromptNone &&
 			!AMenuIsOpen() && !popupBar.IsOpen() && zoomStage == 0 && !rotationPickWaiting && !moveRelWaiting && !copyCollecting && !setParentPicking &&
 			!host::ClickMode_Waiting();
 	}
@@ -779,7 +786,7 @@ bool GizmoScreen_Key(unsigned key, bool shift, bool ctrl)
 		return true;
 	}
 
-	if (!onGizmoScreen || dragging)
+	if (!onGizmoScreen || dragging || StrategyLoopHoldsTheMouse())
 	{
 		return false;
 	}

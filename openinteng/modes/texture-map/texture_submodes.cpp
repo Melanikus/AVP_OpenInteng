@@ -176,6 +176,7 @@
 #include "mishchnk.hpp"        // File_Chunk::list_objects
 #include "chunk_object.hpp"
 #include "shape_model.h"
+#include "merge_numbers.h"   // a partner number names a polygon of the shape, or none
 
 #include "editor_shared.h"
 
@@ -195,6 +196,7 @@ namespace
 	bool mergeViewing = false;               // DAT_005fd688
 	int32_t mergeFirst = -1;                 // DAT_005fd680
 	int32_t mergeSecond = -1;                // DAT_005fd684
+	bool mergeNumbersRefused = false;        // the shape's merge numbers were not sound when read: it is shown as unpaired, and the status line says so
 	std::vector<int32_t> mergeWorking;       // DAT_00914d3c[shape] while viewing: per polygon its partner, or -1
 	std::vector<int32_t> mergeOld;           // DAT_00914d40: the numbers when M was pressed
 	bool mergeHadChunk = false;              // the shape has its SHPMRGDT
@@ -243,9 +245,19 @@ namespace
 		return shared;
 	}
 
+	// a partner number names a polygon of the shape, or none (merge_numbers.h)
 	int32_t MergePartner(int32_t polygon)
 	{
-		return polygon >= 0 && (size_t)polygon < mergeWorking.size() ? mergeWorking[(size_t)polygon] : -1;
+		return host::MergePartnerOf(mergeWorking, polygon);
+	}
+
+	// a polygon's colour set only where the shape has that polygon
+	void MergeColourSet(int32_t polygon, uint32_t colour)
+	{
+		if (polygon >= 0 && (size_t)polygon < mergeColours.size())
+		{
+			mergeColours[(size_t)polygon] = colour;
+		}
 	}
 
 	// FUN_00559dd0(shape, p): the first colour of the table no NEIGHBOUR of p or of its partner has (a polygon sharing at least two corners with either, 0x559e33-0x559f07): blue, else the first free
@@ -347,10 +359,18 @@ namespace
 
 			mergeHadChunk = hasChunk;
 
-			if (!hasChunk || numbers->size() != mergeModel.polygons.size())
+			mergeNumbersRefused = false;
+
+			if (!hasChunk)
 			{
 				// a shape with no SHPMRGDT: inteng's start gave every level shape one of -1s (FUN_00544510 0x54489b)
 				numbers->assign(mergeModel.polygons.size(), -1);
+			}
+			else if (!host::MergeNumbersAreSound(*numbers, mergeModel.polygons.size()))
+			{
+				// numbers that are not sound are not used (merge_numbers.h): the shape is shown as unpaired
+				numbers->assign(mergeModel.polygons.size(), -1);
+				mergeNumbersRefused = true;
 			}
 		}
 
@@ -708,6 +728,11 @@ bool TextureMergeKey(uint8_t key)
 			mergeFirst = mergeSecond = -1;
 			MergeStartViewing();
 			MergeSay();
+
+			if (mergeNumbersRefused)
+			{
+				statusWords = "Texture Map: Merge: the shape's merge numbers are not sound, so its polygons are shown as unpaired";
+			}
 		}
 
 		return true;
@@ -800,12 +825,12 @@ void TextureMergeClicked(uint8_t const *id, bool isModule, int32_t moduleIndex, 
 	{
 		// 0x55157e: the first pick, and its partner with it
 		mergeFirst = polygon;
-		mergeColours[(size_t)mergeFirst] = kMergePicked;
+		MergeColourSet(mergeFirst, kMergePicked);
 		mergeSecond = MergePartner(mergeFirst);
 
 		if (mergeSecond != -1)
 		{
-			mergeColours[(size_t)mergeSecond] = kMergePicked;
+			MergeColourSet(mergeSecond, kMergePicked);
 		}
 	}
 	else if (mergeSecond == -1)
@@ -814,7 +839,7 @@ void TextureMergeClicked(uint8_t const *id, bool isModule, int32_t moduleIndex, 
 		if (polygon != mergeFirst)
 		{
 			mergeSecond = polygon;
-			mergeColours[(size_t)mergeSecond] = kMergePicked;
+			MergeColourSet(mergeSecond, kMergePicked);
 
 			if (MergePartner(mergeSecond) == -1)
 			{
@@ -831,7 +856,7 @@ void TextureMergeClicked(uint8_t const *id, bool isModule, int32_t moduleIndex, 
 				// 0x5516a2: the clicked one is paired: the first recoloured, the clicked one's partner is the first (so the pair is picked)
 				MergeColourOne(mergeFirst);
 				mergeFirst = MergePartner(mergeSecond);
-				mergeColours[(size_t)mergeFirst] = kMergePicked;
+				MergeColourSet(mergeFirst, kMergePicked);
 			}
 		}
 	}
@@ -842,12 +867,12 @@ void TextureMergeClicked(uint8_t const *id, bool isModule, int32_t moduleIndex, 
 		MergeColourOne(mergeSecond);
 		mergeFirst = polygon;
 		mergeSecond = -1;
-		mergeColours[(size_t)mergeFirst] = kMergePicked;
+		MergeColourSet(mergeFirst, kMergePicked);
 
 		if (MergePartner(mergeFirst) != -1)
 		{
 			mergeSecond = MergePartner(mergeFirst);
-			mergeColours[(size_t)mergeSecond] = kMergePicked;
+			MergeColourSet(mergeSecond, kMergePicked);
 		}
 	}
 

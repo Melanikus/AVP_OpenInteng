@@ -22,6 +22,7 @@ The ones other folders include most, each in its own words (the first sentence o
 - `strategy_views` (.cpp, .h): Strategy Data's Edit Strategy views, one per strategy kind, as inteng draws them
 - `generator_strategy` (.cpp, .h): an ENEMY's or a GENERATOR's strategy, written into the level's bytes
 - `strategy_mode` (.cpp, .h): inteng's Strategy mode commands that change the level's data, one function each, keyed by the command number of the menu record that runs them
+- `strategy_look` (.cpp, .h): how Strategy Data's level is drawn, white lines or textured, and who decides it: white only when Mode > Strategy Data: No Textures entered the screen, the textures otherwise
 - `strategy_repair` (.cpp, .h): Strategy Data's REPAIR PASS and DELETE MULTIPLE's "Obsolete Switches", both read from inteng.exe
 - `virtual_object` (.cpp, .h): Strategy mode's Create Virtual Object, as plain functions
 - `movable_virtual_object` (.cpp): movable.h's adapter for a Strategy VIRTUAL OBJECT: its place read with VirtualObject_List and written with the new VirtualObject_SetPlace
