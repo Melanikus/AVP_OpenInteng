@@ -1,0 +1,49 @@
+# ACCEPTANCE (red first): a module gets no gizmo and no write. The gizmo moves what the level view can show moving; a module is not a placed object.
+# Light Sourcing's Select > Object picks the object whose centre is nearest the pointer, a module included, and Light Sourcing is a gizmo screen, so a module can be the gizmo's thing there.
+# The module is made here: chair1 (Invasion, a placed object, its turn real) first picked as it is (the control: its gizmo shows), then made a module by Object > Change Object Type > Module
+# (item 0x12d) on the hub, then picked the same way.
+# On the unchanged build the module shows the gizmo, a held drag of its x arrow says "the placed object moved 275 mm along x" with gizmolive "none: the object has no display block in play"
+# (nothing drawn follows it), and the release writes the place (gizmolast "move x 275", levelchanged 1).
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+
+# ---- the control: chair1 as the placed object it is
+click-bar Mode > Light Sourcing
+wait 600
+camera-orbit chair1
+wait 600
+item 0x48
+click-view 0.5 0.5
+wait 400
+expect-status Picked: chair1
+expect-field-has gizmopoints centre ball
+expect-field levelchanged 0
+click-bar Mode > Exit
+wait 600
+expect-screen Construction
+
+# ---- chair1 made a module
+item 0x52
+expect-dialog Select Object
+click-choice-is chair1
+expect-no-dialog
+expect-selected 1
+item 0x12d
+wait 400
+expect-status are modules now
+
+# ---- the module picked on Light Sourcing: no gizmo, and nothing a drag could write
+click-bar Mode > Light Sourcing
+wait 600
+camera-orbit chair1
+wait 600
+item 0x48
+click-view 0.5 0.5
+wait 400
+expect-status Picked: chair1
+expect-field gizmo off
+expect-field-empty gizmopoints
+expect-field-empty gizmolive
+expect-field gizmolast none

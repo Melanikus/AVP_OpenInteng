@@ -5,6 +5,10 @@
 
 #include "movable.h"
 
+#include "chunk_object.hpp"   // Object_Chunk, OBJECT_FLAG_MODULE_OBJECT, OBJECT_FLAG_PLACED_OBJECT
+#include "level_file.h"
+#include "mishchnk.hpp"       // File_Chunk
+#include "object_key.h"
 #include "track_edit.h"
 
 namespace host
@@ -23,11 +27,22 @@ namespace host
 
 			return false;
 		}
+
+		// A module is no placed object: the level's own mark, the header's module flag without the placed one (the test Change Object Type makes its two kinds by), says what the ref names.
+		// A module gets no pose here, read or written, whatever turn its header holds.
+		bool NamesAModule(OpenLevelFile *file, MovableRef const &ref)
+		{
+			File_Chunk *const level = file ? file->Level() : nullptr;
+			Object_Chunk *const object = level ? ObjectKey_FindOrFirst(level, ref.id) : nullptr;
+			Object_Header_Chunk *const header = object ? object->get_header() : nullptr;
+
+			return header && (header->flags & OBJECT_FLAG_MODULE_OBJECT) != 0 && (header->flags & OBJECT_FLAG_PLACED_OBJECT) == 0;
+		}
 	}
 
 	MovableResult MovablePlacedObject_Get(OpenLevelFile *file, MovableRef const &ref, MovablePose *pose)
 	{
-		if (!NamesSomething(ref))
+		if (!NamesSomething(ref) || NamesAModule(file, ref))
 		{
 			return MovableResult::NoSuchThing;
 		}
@@ -45,7 +60,7 @@ namespace host
 
 	MovableResult MovablePlacedObject_Set(OpenLevelFile *file, MovableRef const &ref, MovablePose const &pose)
 	{
-		if (!NamesSomething(ref))
+		if (!NamesSomething(ref) || NamesAModule(file, ref))
 		{
 			return MovableResult::NoSuchThing;
 		}
