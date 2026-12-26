@@ -76,18 +76,19 @@ inline Bytes ListPayload(std::vector<ListEntry> const &entries, std::vector<size
 	return out;
 }
 
-struct Polygon
+// (not named Polygon: Windows has a function of that name)
+struct MadePolygon
 {
 	int32_t type;
 	int32_t colour;
 };
 
 // A SHPPOLYS payload: 36 bytes a polygon, the type at +0, the flags at +8, the colour at +12, five corner numbers
-inline Bytes PolygonsPayload(std::vector<Polygon> const &polygons)
+inline Bytes PolygonsPayload(std::vector<MadePolygon> const &polygons)
 {
 	Bytes out;
 
-	for (Polygon const &polygon : polygons)
+	for (MadePolygon const &polygon : polygons)
 	{
 		Put(&out, polygon.type);
 		Put(&out, 0x11111111);     // the normal's number: a byte pattern that must come back untouched

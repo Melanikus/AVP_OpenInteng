@@ -301,7 +301,7 @@ static void TestTheEightTypes()
 	puts("5. the game's eight textured types");
 
 	int32_t const types[8] = { 5, 6, 7, 21, 22, 23, 24, 25 };
-	std::vector<Polygon> polygons;
+	std::vector<MadePolygon> polygons;
 
 	for (int32_t const type : types)
 	{

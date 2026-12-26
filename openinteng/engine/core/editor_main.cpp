@@ -226,6 +226,7 @@ extern std::string logFilename;   // logString.cpp: avp_log.txt, in the save fol
 #include "hidden_objects.h"
 #include "poly_counts.h"
 #include "path_mode.h"
+#include "picture_zero_file.h"   // the start word -repair-picture-zero: a file's picture 0 mended in a copy
 #include "virtual_object.h"
 #include "strategy_edit.h"
 #include "strategy_lookup.h"
@@ -15327,6 +15328,71 @@ int main(int argc, char **argv)
 	}
 }
 
+// THE REPAIR OF PICTURE 0, a start word of its own (picture_zero_file.h): "-repair-picture-zero <in> <out>". No window is made and no level is opened:
+// <in> is read as hostile input and a mended copy is written as <out>, which must not be there. Nothing else is taken on the line but -picture <frames>,
+// which here only says that nobody is at the screen (as on every run). The words go to the output, one line a mended picture list and the totals; with
+// someone at the screen the totals are shown in a box too, as a refusal is. The result is 0 when a copy was written or there was nothing to mend, and 1
+// when the file was refused or the line is not in this form.
+static int RepairPictureZeroWord(wchar_t **args, int argCount)
+{
+	std::string paths[2];
+	bool given = false, bad = false;
+
+	for (int i = 1; i < argCount && !bad; i++)
+	{
+		if (wcscmp(args[i], L"-repair-picture-zero") == 0 && !given && i + 2 < argCount)
+		{
+			for (int which = 0; which < 2; which++)
+			{
+				char narrow[MAX_PATH] = "";
+				BOOL lost = FALSE;
+				int const length = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, args[i + 1 + which], -1, narrow, sizeof(narrow), NULL, &lost);
+
+				bad = bad || length <= 1 || lost;   // a name this program can't write as it is given, or one too long
+				paths[which] = narrow;
+			}
+
+			given = true;
+			i += 2;
+		}
+		else if (wcscmp(args[i], L"-picture") == 0 && i + 1 < argCount)
+		{
+			i++;
+		}
+		else
+		{
+			bad = true;
+		}
+	}
+
+	if (bad || !given)
+	{
+		return Stop("-repair-picture-zero takes two file names, the file to repair and the copy to write (which must not be there yet), and nothing else on the line");
+	}
+
+	std::vector<std::string> lines;
+	std::string why;
+
+	if (host::PictureZero_RepairFile(paths[0], paths[1], &lines, &why) == host::PictureZeroFileResult::Refused)
+	{
+		return Stop(why.c_str());
+	}
+
+	for (std::string const &line : lines)
+	{
+		printf("AVP_OpenInteng: %s\n", line.c_str());
+	}
+
+	fflush(stdout);
+
+	if (!NobodyWatching() && !lines.empty())
+	{
+		MessageBoxA(NULL, host::ScreenNames_Cut(lines.back()).c_str(), "AVP_OpenInteng", MB_OK | MB_ICONINFORMATION);   // on the screen: no full path (screen_names.h)
+	}
+
+	return 0;
+}
+
 static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux only: editor_command_line.h)
 {
 	SunLight_NeverShowLabel();   // the game's sun caption is a film's, never the editor's: before anything reads a level (see the declaration's note)
@@ -15361,6 +15427,18 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			NobodyWatching_Set();
 			host::OomGuard_NobodyWatching(true);   // a close on purpose shows no box either, only its line
 			break;
+		}
+	}
+
+	// -repair-picture-zero <in> <out>: a run of its own, which opens no window and no level (RepairPictureZeroWord)
+	for (int i = 1; i < argCount; i++)
+	{
+		if (wcscmp(args[i], L"-repair-picture-zero") == 0)
+		{
+			int const repaired = RepairPictureZeroWord(args, argCount);
+
+			EditorCommandLine_Free(args);
+			return repaired;
 		}
 	}
 
