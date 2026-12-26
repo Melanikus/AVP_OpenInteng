@@ -17,7 +17,7 @@ The camera keys work as on every screen (Miscellaneous > Keys - Movement lists t
 - With **Options > Select by polygons** switched off, a click selects the object whose centre is nearest the pointer instead.
 - **Shift + click** adds one more to the selection, a module or a placed object. One that is already selected stays selected: Shift + click never takes one out. The status line says how many are selected (for a module it says what the click found).
 - **L** lets go of everything: `Deselected all objects`.
-- **Esc** does the same, when nothing else needs it: an open window or question, the zoom wait, Scroll Lock's wait, a help text, the field panel's typing and a panel to close each take the key first. The field panel opens by itself when something is selected, so the first Esc may only close it.
+- **Esc** does the same, when nothing else needs it: an open window or question, the zoom wait, Scroll Lock's wait, a help text, the field panel's typing and a panel to close each take the key first. An open object list is closed first.
 - **Object > Find Object** lists every object of the level by name. **Enter** or a press on a name selects that one alone and puts the camera at its place: `Found <name>`.
 - The right button on the view does nothing on this screen: there is no pop-up menu.
 
@@ -27,7 +27,7 @@ The text at the top left shows, for each selected object, its name, its radius, 
 
 | Row | What it does | What it says when it cannot |
 |---|---|---|
-| File > Write C File | With one object selected, asks for a file name and writes its shape as C: `Written <name>.c (the shape of one object: <n> points, <n> polygons)` | With none or several selected: nothing happens |
+| File > Write C File | With one object selected, asks for a file name and writes its shape as C: `Written <name>.c (the shape of one object: <n> points, <n> polygons)` | With none selected: a message window, `Write C File: select an object first`; with several: `Write C File: select just one object` (inteng itself does nothing there) |
 | Object > Set Base Module | The selected module becomes the level's base module | `Set Base Module: select one object first`; a placed object: `a placed object can't be the base module` |
 | Object > Change Object Type > Module / Placed | Every selected object becomes a module, or a placed object. Placed asks, for each one that has module linking data, whether to delete it; No leaves that object as it was | `Change Object Type: select an object first` |
 | Object > Delete Module's Data | The selected module's adjacency data is destroyed: `Module's data deleted from <name>: <n> adjacency array(s)` | `select an object first`; `select just one object`; `the object has no module data to delete` |

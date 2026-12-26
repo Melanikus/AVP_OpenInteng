@@ -8,7 +8,6 @@ expect-screen Construction
 click-view 0.5 0.5
 wait 300
 expect-status Picked: module
-remember-field status
 item 0x1f4
 expect-status Select by polygons: off
 click-view 0.5 0.5

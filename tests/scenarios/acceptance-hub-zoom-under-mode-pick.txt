@@ -11,6 +11,8 @@ expect-field-has zoom stage 1
 click-bar Mode
 wait 300
 expect-field-empty dropboxes
+# the press went to the zoom, not to the bar: in inteng's wait any button chooses the centre, so the zoom is at its next stage
+expect-field-has zoom stage 2
 expect-screen Construction
 key Esc
 wait 200
