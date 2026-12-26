@@ -753,6 +753,16 @@ static void TestTheLevelsIdentity()
 	Check(opens == 1200 && cameBack == 0, Words("after 65,000 closes and 1,200 more opens, no open has the number of the level still held open",
 		(std::to_string(opens) + " opened, " + std::to_string(cameBack) + " with the held level's number").c_str()));
 	Check(SameLevel(kept, other.Identity()), "and the level held open all the while is still itself");
+
+	// BETWEEN TWO LOOKS (LevelMoved): a step that swapped the level, or left another open, or opened or closed one, moved it; two looks at no level did not
+	{
+		LevelIdentity const none;
+		LevelIdentity const before = other.Identity();
+
+		Check(!LevelMoved(before, other.Identity()) && !LevelMoved(none, none), "looked at twice with nothing between: not moved; and no level both times is not a move");
+		Check(other.ReplaceLevel(original) == LevelOpenResult::Opened && LevelMoved(before, other.Identity()), "a swap between the looks: moved");
+		Check(LevelMoved(before, opened.Identity()) && LevelMoved(none, before) && LevelMoved(before, none), "another open, a level where there was none, none where there was one: moved");
+	}
 }
 
 // WHAT A CACHE SEES (level_file.h LevelSeen): the same level, the same open with its level swapped, or another open. A cache reads the level again for the last two;

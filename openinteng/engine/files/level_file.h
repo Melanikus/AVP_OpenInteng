@@ -117,6 +117,10 @@ bool SameOpen(LevelIdentity const & a, LevelIdentity const & b);
 // The same open AND the same swap, so the very chunks: for a copy of what the chunks hold, or a number that names something in them. False when either is no level
 bool SameLevel(LevelIdentity const & a, LevelIdentity const & b);
 
+// BETWEEN TWO LOOKS OF ONE CALLER (the identity before a step and after it): the level was swapped in memory, or is another open, or came or went. Two looks that both saw
+// no level saw no move (SameLevel is false for those, by its own rule, so it cannot be asked this)
+bool LevelMoved(LevelIdentity const & before, LevelIdentity const & now);
+
 class OpenLevelFile;
 
 // WHAT A CACHE ASKS OF THE LEVEL EACH TIME IT IS USED. A cache of a level (a list read from its records, the game's numbers for its modules) is made again when the
