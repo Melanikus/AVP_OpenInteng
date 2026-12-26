@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "picture_zero.h"
+#include "shape_import.h"
 
 using namespace host;
 
@@ -585,6 +586,76 @@ static void TestTheSpaceOfAShape()
 	}
 }
 
+// A shape file as the import takes one (shape_import.h): REBINFF2 holding the one shape and the environment data with the file's name and its picture
+// list. The list numbers its pictures FROM 0, as an outside exporter's files do: "zero.bmp" is 0 and "one.bmp" is 1. The shape's first polygon names 0,
+// its second 1, and its animation's two frames name 0 and 1
+static Bytes FileNumberingFromZero()
+{
+	Bytes const list = ListPayload({ { 0, "zero.bmp" }, { 1, "one.bmp" } }, nullptr);
+	Bytes const shape = Chunk("REBSHAPE", Joined({ Chunk("SHPHEAD1", Bytes(72, 0)), Chunk("SHPPOLYS", PolygonsPayload({ { kTextured, 0 }, { kTextured, 1 } })),
+		Chunk("TEXTANIM", AnimPayload({ 0, 1 }, nullptr)) }));
+	Bytes const env = Chunk("REBENVDT", Joined({ Chunk("RIFFNAME", Bytes(8, 'n')), Chunk("BMPNAMES", list) }));
+
+	return Chunk("REBINFF2", Joined({ shape, env }));
+}
+
+// The name the picture number `number` has in a list payload, or "" when no entry has it
+static std::string NameOfPicture(Bytes const &bytes, PictureZeroSpan const &list, int32_t number)
+{
+	int32_t const count = At(bytes, list.at) & 0xffff;
+	size_t at = list.at + 4;
+
+	for (int32_t i = 0; i < count && at + 24 <= list.at + list.size; i++)
+	{
+		int32_t const index = At(bytes, at + 4);
+		std::string const name(bytes.data() + at + 20);
+
+		if (index == number)
+		{
+			return name;
+		}
+
+		at += 20 + name.size() + (4 - name.size() % 4);
+	}
+
+	return std::string();
+}
+
+// 8: the import of a shape file that numbers a picture 0
+static void TestTheImport()
+{
+	puts("8. the import of a shape file whose list numbers a picture 0");
+
+	Bytes const file = FileNumberingFromZero();
+	Bytes built;
+	std::string why;
+
+	Check(ShapeImport_Build(file, "made.rif", 12, &built, &why) == ShapeImportResult::Done, "the file is imported");
+
+	PictureZeroSpace space;
+	bool ownList = false;
+
+	Check(PictureZero_SpaceOfShape(built, 0, built.size(), &space, &ownList, &why) && ownList && space.polygons.size() == 1 && space.anims.size() == 1,
+		"the built shape has its own list, its polygons and its animation");
+
+	if (!ownList || space.polygons.size() != 1 || space.anims.size() != 1)
+	{
+		return;
+	}
+
+	int32_t const first = At(built, space.polygons[0].at + 12) & 0x7fff, second = At(built, space.polygons[0].at + 36 + 12) & 0x7fff;
+
+	Check(first != 0, "the polygon that named picture 0 in the file names another number in the level's shape");
+	Check(NameOfPicture(built, space.list, first) == "zero.bmp", "and that number is still the picture \"zero.bmp\"");
+	Check(second == 1 && NameOfPicture(built, space.list, second) == "one.bmp", "the polygon that named picture 1 is as it was");
+	Check(NameOfPicture(built, space.list, 0).empty(), "no entry of the built shape's list has the number 0");
+
+	Bytes again = built;
+	PictureZeroDone done;
+
+	Check(PictureZero_Renumber(&again, space, &done, &why) == PictureZeroResult::NothingToDo && again == built, "the built shape holds no picture 0 anywhere: mending it has nothing to do");
+}
+
 int main()
 {
 	TestTheMove();
@@ -594,6 +665,7 @@ int main()
 	TestTheEightTypes();
 	TestOwnNames();
 	TestTheSpaceOfAShape();
+	TestTheImport();
 
 	if (checksFailed)
 	{
