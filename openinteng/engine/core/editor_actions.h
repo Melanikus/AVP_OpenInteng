@@ -182,7 +182,6 @@ int32_t const kPromptSmallLimit = 8;  // Find Small Modules: the limit, in metre
 int32_t const kPromptSmallPick = 9;   // Find Small Modules: which of the small modules to go to (a number from the list)
 int32_t const kPromptVisibility = 17;   // AutoLink > Set Visibility (0xa4): the visible distance in whole metres (0 keeps every module) (registry number 17)
 int32_t const kPromptWaypointExtents = 31;   // Waypoint mode, Edit Extents (0x14): the current waypoint's box, or its aim point, or reset (registry number 31; Drake wrote 19, which is Frost's)
-int32_t const kPromptRegenAdjacency = 18;   // Mode > Exit + All Adjacencies (0x65): "Do you want to regenerate adjacent module data?" and a typed yes
 int32_t const kPromptDestroyPick = 34;      // Strategy mode, Destroy Virtual Object (0x40): which virtual object (a number from the list)
 int32_t const kPromptDestroyAsk = 35;       // Destroy Virtual Object: "Delete this object?" (yes or no)
 int32_t const kPromptAssignKind = 32;       // Strategy mode, Assign Strategy (0x8): the number of the strategy kind in the list
