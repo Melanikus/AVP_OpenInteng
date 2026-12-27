@@ -913,7 +913,7 @@ static void TestEverySavePacks()
 	Check(again.Open(changedPath.c_str()) == LevelOpenResult::Opened, "and the packed file opens again");
 }
 
-// THE ONE PLACE A LEVEL IS PACKED (level_file.h LevelFile_Pack, which a save and an exported map both use): its package is the very one the game's packer makes,
+// THE ONE PLACE A LEVEL IS PACKED (level_pack.h LevelFile_Pack, which level_file.h includes, and which a save and an exported map both use): its package is the very one the game's packer makes,
 // it unpacks to the level, a save's file is that package of the level as inteng writes it, and what can't be packed is a no with nothing given
 static void TestTheOnePacker()
 {
