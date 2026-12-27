@@ -250,8 +250,20 @@ public:
 	// caller takes its own "saved" mark after it.
 	LevelOpenResult TakeAtOpen(std::vector<char> const & image);
 
-	// The identity of the level held now (LevelIdentity, above); no level: { 0, 0 }
-	LevelIdentity Identity() const;
+	// The identity of the level held now (LevelIdentity, above); no level: { 0, 0 }. Written here, in the class, as Changes() is: a file that only asks a level's counters
+	// (the Linux memory guard, stand-ins/oom_guard_linux.cpp, and its test) needs none of the level's code to be built with it
+	LevelIdentity Identity() const
+	{
+		LevelIdentity identity;
+
+		if (level)
+		{
+			identity.open = openNumber;
+			identity.swap = swapCount;
+		}
+
+		return identity;
+	}
 
 	// How many edits the level has taken since it was opened: every chunk marked changed (MarkChanged, SetPayload: the same size) and every level swapped in (ReplaceLevel). The view of the
 	// level (editor_main.cpp ShowTheWorkingBytes, the view gap) loads the working bytes again when it differs from the count it last loaded at; the identity alone misses a same-size edit.

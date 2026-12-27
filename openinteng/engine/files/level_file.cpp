@@ -818,19 +818,6 @@ bool LevelAsItWas::SameOpenAs(OpenLevelFile const * file) const
 	return file && SameOpen(identity, file->Identity());
 }
 
-LevelIdentity OpenLevelFile::Identity() const
-{
-	LevelIdentity identity;
-
-	if (level)
-	{
-		identity.open = openNumber;
-		identity.swap = swapCount;
-	}
-
-	return identity;
-}
-
 OpenLevelFile::~OpenLevelFile()
 {
 	Close();
