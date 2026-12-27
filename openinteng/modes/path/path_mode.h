@@ -31,7 +31,7 @@
 #include <string>
 #include <vector>
 
-class OpenLevelFile;
+#include "level_file.h"   // LevelIdentity: which open of a level the working path belongs to
 
 namespace host
 {
@@ -53,7 +53,35 @@ namespace host
 		TooMany,        // more nodes than a chunk can hold
 		CantBuild,      // the level couldn't be put together from its bytes
 		LoaderRefused,  // the game's own loader wouldn't take the changed level, so nothing was changed
+		AnotherOpen,    // the working path belongs to another open of a level than the one at hand: nothing was written, and the path was let go
 	};
+
+	// THE WORKING PATH: the one path the Path screen works on (its number, -1 = none; its name, flags, spare number and nodes), and THE OPEN OF A LEVEL IT BELONGS TO
+	// (level_file.h LevelIdentity): the open it was read from or made in. Its nodes name modules by their NUMBERS, which mean other modules in another level, so it is
+	// written only into that open. Compared by SameOpen: every write of the path swaps the level in memory, and the path must live through its own writes.
+	struct WorkingPath
+	{
+		int32_t number = -1;
+		std::string name;
+		int32_t flags = 0;
+		int32_t spare = 0;
+		std::vector<PathNode> nodes;
+		LevelIdentity madeOn;
+	};
+
+	// This path is the working one from now on, of the level `file` holds now (Create Path, Select Path)
+	void PathMode_Hold(WorkingPath *path, OpenLevelFile const *file, int32_t number, std::string const &name, int32_t flags, int32_t spare, std::vector<PathNode> const &nodes);
+
+	// No path is the working one (the screen is left, the path was deleted)
+	void PathMode_LetGo(WorkingPath *path);
+
+	// THE LEVEL WAS OPENED AGAIN UNDER THE SCREEN. True when a path is held and `file` is not the open it belongs to (or is no level at all): the path is LET GO and nothing
+	// is written. False, with nothing done, when no path is held or the level is the path's own. The write below asks this first; the screen asks it once a frame.
+	bool PathMode_LetGoOfAnotherOpens(OpenLevelFile const *file, WorkingPath *path);
+
+	// The working path written into the level (PathMode_Write, below). With no path held: NothingToDo. AnotherOpen when the level at hand is not the path's own: nothing is
+	// written and the path is let go
+	PathModeResult PathMode_WriteWorking(OpenLevelFile *file, WorkingPath *path);
 
 	// What an answer means, in plain words for the editor's status line: static text, never null
 	char const *PathModeWords(PathModeResult result);

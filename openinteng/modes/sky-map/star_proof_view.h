@@ -147,8 +147,9 @@ namespace host
 
 	// THE DRAFT (star_edit.h, A STAR ALONE IS A DRAFT; added 2026-12-08): a system the editor holds for a level with none, drawn in the
 	// record's place until the level has one (then the record wins): its bodies and orbits as a read system's, at its own start (P plays it), with no
-	// HOME (it has none yet). nullptr: none. Only star_edit.cpp sets it, with a system it has checked against the game's reader (StarEdit_DraftIsGood)
-	void StarProof_SetDraft(StarSystem::System const *draft);
+	// HOME (it has none yet). The view keeps no copy of it: it asks the editor for the draft of the level open now (star_edit.h StarEdit_Draft) each time
+	// it reads the level. This says the draft was set, changed or let go, so the view reads again and its selection in the draft starts afresh
+	void StarProof_DraftChanged();
 
 	// Sky Map's selected body: its own since 2026-12-14 (it was the ground inset's aim; now a double click selects and a single click only turns the
 	// ground view, ground_proof_view.h GroundInset_AimAt), or, while a draft is drawn, the draft's own, which a click on it chooses and

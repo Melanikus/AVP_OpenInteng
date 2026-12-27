@@ -165,12 +165,12 @@ int main(int argc, char **argv)
 	host::ListStrategyRecords(level.Level(), &recordsBefore);
 
 	// the refusals first, each for its reason, the level as it was after them
-	unsigned const generation = level.Generation();
+	unsigned const generation = (unsigned)level.Identity().swap;
 
 	Check(host::VirtualObject_DeleteStrategy(nullptr, before.id) == host::VirtualObjectResult::BadCall, "no level: BadCall");
 	Check(host::VirtualObject_DeleteStrategy(&level, nullptr) == host::VirtualObjectResult::BadCall, "no ID: BadCall");
 	Check(host::VirtualObject_DeleteStrategy(&level, unknown) == host::VirtualObjectResult::NotFound, "an ID no virtual object has: NotFound");
-	Check(level.Generation() == generation, "the refusals changed nothing (the level was not made again)");
+	Check((unsigned)level.Identity().swap == generation, "the refusals changed nothing (the level was not made again)");
 
 	// the delete
 	Check(host::VirtualObject_DeleteStrategy(&level, before.id) == host::VirtualObjectResult::Done, "Vmessage077's strategy is deleted");
@@ -188,9 +188,9 @@ int main(int argc, char **argv)
 	Check(OthersSame(recordsBefore, recordsAfter, before.id), "every other holder's strategy is as it was, in the same order (" + std::to_string(recordsBefore.size()) + " holders)");
 
 	// a second delete has no strategy to take: NoStrategy, the level not made again
-	unsigned const deleted = level.Generation();
+	unsigned const deleted = (unsigned)level.Identity().swap;
 
-	Check(host::VirtualObject_DeleteStrategy(&level, before.id) == host::VirtualObjectResult::NoStrategy && level.Generation() == deleted, "a second delete: NoStrategy, nothing changed");
+	Check(host::VirtualObject_DeleteStrategy(&level, before.id) == host::VirtualObjectResult::NoStrategy && (unsigned)level.Identity().swap == deleted, "a second delete: NoStrategy, nothing changed");
 
 	// the copy, through the game's loader
 	std::string const folder = argv[2];

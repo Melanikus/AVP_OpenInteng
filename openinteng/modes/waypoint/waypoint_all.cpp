@@ -16,14 +16,11 @@ namespace host
 {
 	namespace
 	{
-		// The state of the level the list was read from: a different open, a different level (a new Open), a level swapped in, or a same-size edit reads it again. A new Open
-		// starts Generation() and Changes() at 0 again and its level may be made where the last one was, so the objects' fingerprint is part of it too
+		// The state of the level the list was read from (level_file.h LevelAsItWas): another open, a level swapped in, or an edit in place reads it again. The objects'
+		// fingerprint is kept beside it, as it was
 		struct ReadFrom
 		{
-			OpenLevelFile const *open = nullptr;
-			File_Chunk const *level = nullptr;
-			unsigned generation = 0;
-			unsigned changes = 0;
+			LevelAsItWas level;
 			uint64_t objects = 0;
 			bool valid = false;
 		};
@@ -166,14 +163,10 @@ namespace host
 		{
 			uint64_t const objects = ObjectsFingerprint(open);
 
-			if (!readFrom.valid || readFrom.open != open || readFrom.level != open->Level() || readFrom.generation != open->Generation() || readFrom.changes != open->Changes() ||
-				readFrom.objects != objects)
+			if (!readFrom.valid || !readFrom.level.Still(open) || readFrom.objects != objects)
 			{
 				Read(open);
-				readFrom.open = open;
-				readFrom.level = open->Level();
-				readFrom.generation = open->Generation();
-				readFrom.changes = open->Changes();
+				readFrom.level.Take(open);
 				readFrom.objects = objects;
 				readFrom.valid = true;
 			}

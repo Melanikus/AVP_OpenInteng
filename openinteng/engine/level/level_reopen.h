@@ -15,5 +15,14 @@
 
 #include <string>
 
-// False with *why when the next level can't be opened: the editor then holds NO level, and the caller opens the one before again, or stops.
+// MAY THE LEVEL GO NOW? False, with *why, while a window WAITS its turn or a BOX is open (dialogs.h: a message, a question, a form): either was asked for on the level
+// that is open, and its answer would come on the next one, still holding this one's numbers. The open LIST is not asked: the reopen lets it go itself, unanswered.
+// LevelReopen_Open asks this itself, first, so no caller can forget it; a caller asks it too when it has something better to do with a no than to fail (wait a frame,
+// or say how to see the change later).
+bool LevelReopen_MayGo(std::string *why);
+
+// False with *why when the next level can't be opened. Two kinds:
+//  - REFUSED, nothing let go: LevelReopen_MayGo said no. The level before is still held, as it was.
+//  - the open failed: the editor then holds NO level, and the caller opens the one before again, or stops.
+// A caller that must tell the two apart asks LevelReopen_MayGo before it calls.
 bool LevelReopen_Open(char const *levelName, std::string *why);

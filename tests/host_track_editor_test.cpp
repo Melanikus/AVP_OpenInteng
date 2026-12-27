@@ -440,6 +440,77 @@ static void JumpTurn(char const *path, std::string const &where)
 	}
 }
 
+// THE OPEN TRACK BELONGS TO ONE OPEN OF A LEVEL (level_file.h LevelIdentity). A track is loaded and changed in memory, then the level is opened again as a reopen under the screen
+// does it (the open it was loaded from is closed, another begins). The object's ID may name another object in the level open now, so Stop Track Edit must write NOTHING into it,
+// let the track go and say so. The control: with no reopen the same Stop writes the change.
+static void AnotherOpen(char const *path, std::string const &where)
+{
+	std::unique_ptr<OpenLevelFile> first(new OpenLevelFile);   // (its own, so it can be closed before the level is opened again)
+	OpenLevelFile &f = *first;
+
+	if (f.Open(path) != LevelOpenResult::Opened)
+	{
+		Check(false, where + ": the level opens afresh for the open track and another open");
+		return;
+	}
+
+	std::vector<host::TrackObjectId> const tracked = host::TrackObjectsWithTracks(&f);
+
+	if (tracked.empty())
+	{
+		return;   // (a level with no track)
+	}
+
+	host::TrackEditor ed;
+	host::TrackAction act;
+	int32_t const place[3] = { 0, 0, 0 };
+
+	if (!host::TrackEdit_Enter(&f, tracked[0].bytes, &ed, &act, false) || !ed.working || ed.working->track.sections.empty())
+	{
+		Check(false, where + ": Edit Track on the first object with a track");
+		return;
+	}
+
+	ed.working->track.sections[0].time += 65536;   // one second more: a change in memory only
+
+	first.reset();   // the open the track was loaded from is over
+
+	OpenLevelFile again;
+
+	if (again.Open(path) != LevelOpenResult::Opened)
+	{
+		Check(false, where + ": the level opens again");
+		return;
+	}
+
+	std::vector<std::vector<uint8_t> > const before = TracksOf(&again, tracked);
+
+	host::TrackEdit_Command(&again, &ed, 0x51c, place, &act);
+	Check(TracksOf(&again, tracked) == before && !act.changed, where + ": Stop Track Edit after the level was opened again writes nothing into the level open now");
+	Check(ed.state == host::TrackState::Off && !ed.working && act.leave, where + ": the track is let go and the editing is over");
+	Check(act.words.find("opened again") != std::string::npos, where + ": and the words say why (" + act.words + ")");
+
+	// the control: the same change and the same Stop on the open it was loaded from: written
+	host::TrackEditor control;
+
+	if (!host::TrackEdit_Enter(&again, tracked[0].bytes, &control, &act, false) || !control.working || control.working->track.sections.empty())
+	{
+		Check(false, where + ": Edit Track for the control");
+		return;
+	}
+
+	std::vector<std::vector<uint8_t> > const beforeControl = TracksOf(&again, tracked);
+	std::vector<uint8_t> changed;
+
+	control.working->track.sections[0].time += 65536;
+	host::TrackData_Bytes(control.working->track, &changed);
+	host::TrackEdit_Command(&again, &control, 0x51c, place, &act);
+
+	std::vector<std::vector<uint8_t> > const after = TracksOf(&again, tracked);
+
+	Check(act.changed && !after.empty() && after[0] == changed && after[0] != beforeControl[0], where + ": the control: with no reopen the same Stop writes the changed track (" + act.words + ")");
+}
+
 // SHIFT+T, "Updating track positions" (T-2, FUN_004efd50), on a level opened afresh. This test passes no re-base and no pose function (the game's track code is the editor's), so every track
 // is written back as it was read: the same objects hold tracks, in the same order, with the same numbers. And TB-T2: a track being edited is written first, in whatever state its editing is
 // (an end position being placed is not taken), and the editing is over.
@@ -521,7 +592,7 @@ static void ShiftT(char const *path, std::string const &where)
 
 int main(int argc, char **argv)
 {
-	int levels = 0, tracks = 0, edited = 0, offsets = 0;
+	int levels = 0, tracks = 0, edited = 0, offsets = 0, anotherOpens = 0;
 
 	// The folder of a level's loose sounds: every separator the system's own, the level's directory's ("env\kens-co-op", as the file keeps it) too
 #ifdef _WIN32
@@ -614,6 +685,12 @@ int main(int argc, char **argv)
 		edited += doneHere;
 		ShiftT(argv[a], name.substr(name.find_last_of("\\/") + 1));
 		JumpTurn(argv[a], name.substr(name.find_last_of("\\/") + 1));
+
+		if (anotherOpens < 2 && !host::TrackObjectsWithTracks(&f).empty())
+		{
+			anotherOpens++;   // (each case opens the level twice and writes it once: the first two levels that hold a track)
+			AnotherOpen(argv[a], name.substr(name.find_last_of("\\/") + 1));
+		}
 	}
 
 	Check(levels > 0 && tracks > 0, "levels were given and held tracks (a test that tests nothing is not a pass)");

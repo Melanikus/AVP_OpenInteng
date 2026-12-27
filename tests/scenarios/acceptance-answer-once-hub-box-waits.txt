@@ -1,0 +1,61 @@
+# ACCEPTANCE (red first): EVERY WINDOW'S ANSWER IS GIVEN ONCE, BY THE PERSON: a window asked for BY A FRAME, not by a key, while another is up. The hub's read-only box is
+# asked for by the first frame of every start of the hub (TB-C10), whatever is on screen. Here the hub starts while another window is up: Texture Map's Exit leaves the
+# screen and then asks its question (LeaveTextureMap's hook asks as the screen is left, as inteng's does), so the hub's first frame comes while the question is still up.
+# The box waits its turn behind the question and is asked for ONCE (not once a frame); a window asked for after it waits behind it. Each comes up in its turn, in the
+# order they were asked for, and once all are answered nothing is left.
+# The level is a READ-ONLY COPY of Invasion that make-level makes in the editor's folder (its read-only mark taken off first, so the next run can copy over it).
+# On the build before the fix the box is put up over the question, or asked again on every frame.
+make-level cmd /c "attrib -r {exedir}ReadOnlyInvasionTurns.rif >nul 2>nul & copy /y C:\Users\Melanikus\source\AvP-builds-excluded\AvP-play-release\avp_rifs\Invasion.RIF {exedir}ReadOnlyInvasionTurns.rif >nul && attrib +r {exedir}ReadOnlyInvasionTurns.rif"
+start-args -viewmode headlight
+start-args {exedir}ReadOnlyInvasionTurns.rif
+pictures off
+state
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog This file is read only
+click-button Ok
+expect-no-dialog
+expect-log-lines 1 is read only: the box says so
+
+# ---- Texture Map, a shift, and its Exit: the hub starts under the leave's question, and its box waits behind it
+item 0x46
+expect-screen Texture Map
+click-view 0.50 0.60
+expect-status 1 selected
+item 0x133
+expect-dialog-kind text
+type 7
+key Tab
+type 3
+click-button Ok
+expect-no-dialog
+expect-status were shifted
+item 0x5
+wait 1500
+state
+expect-dialog-kind confirm
+expect-dialog save the changes
+expect-log-lines 2 is read only: the box says so
+expect-log-lines 1 dialog: waits behind the open one: This file is read only
+
+# ---- a window asked for now waits behind both
+window-over 1
+expect-dialog save the changes
+expect-log-lines 1 dialog: waits behind the open one: Harness window 1
+
+# ---- No: the box comes up, in its turn; then the window asked for after it
+click-button No
+wait 400
+state
+expect-screen Construction
+expect-dialog-kind message
+expect-dialog This file is read only
+click-button Ok
+wait 400
+state
+expect-dialog Harness window 1
+click-button Ok
+wait 400
+state
+expect-no-dialog
+expect-log-lines 2 is read only: the box says so

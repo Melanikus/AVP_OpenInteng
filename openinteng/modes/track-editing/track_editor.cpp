@@ -473,6 +473,7 @@ namespace host
 		TrackLoaded loaded;
 
 		memcpy(now.id, objectId, 8);
+		now.loadedOn = file->Identity();
 		now.state = TrackState::Loaded;
 		now.current = 0;
 
@@ -514,6 +515,22 @@ namespace host
 		return true;
 	}
 
+	bool TrackEdit_LetGoOfAnotherOpens(OpenLevelFile *file, TrackEditor *ed, TrackAction *action)
+	{
+		if (!ed || !ed->working || (file && SameOpen(ed->loadedOn, file->Identity())))
+		{
+			return false;
+		}
+
+		*action = TrackAction();
+		action->stopPlay = ed->state == TrackState::Playing;
+		action->leave = true;
+		action->words = "Track Editing: the level was opened again; the track you were editing is let go, and nothing of it is written";
+		ed->state = TrackState::Off;
+		ed->working.reset();
+		return true;
+	}
+
 	void TrackEdit_Command(OpenLevelFile *file, TrackEditor *ed, int32_t command, int32_t const cursor[3], TrackAction *action)
 	{
 		*action = TrackAction();
@@ -522,6 +539,11 @@ namespace host
 		{
 			action->words = "Not editing a track: choose Edit Track on Object Placement first";
 			return;
+		}
+
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
 		}
 
 		if (!OnPage(ed->state, command))
@@ -799,6 +821,11 @@ namespace host
 	{
 		*action = TrackAction();
 
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
+		}
+
 		TrackLoaded loaded;
 
 		if (!ed || ed->state == TrackState::Off || !Load(file, ed, &loaded, action))
@@ -837,6 +864,11 @@ namespace host
 	void TrackEdit_AnswerFlags(OpenLevelFile *file, TrackEditor *ed, std::string const &typed, TrackAction *action)
 	{
 		*action = TrackAction();
+
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
+		}
 
 		TrackLoaded loaded;
 
@@ -890,6 +922,11 @@ namespace host
 	void TrackEdit_AnswerSound(OpenLevelFile *file, TrackEditor *ed, int soundIndex, std::string const &typed, TrackAction *action)
 	{
 		*action = TrackAction();
+
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
+		}
 
 		TrackLoaded loaded;
 
@@ -1000,6 +1037,11 @@ namespace host
 	{
 		*action = TrackAction();
 
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
+		}
+
 		TrackLoaded loaded;
 
 		if (!ed || ed->state == TrackState::Off || soundIndex < 0 || soundIndex > 2 || !Load(file, ed, &loaded, action))
@@ -1045,6 +1087,11 @@ namespace host
 	void TrackEdit_AnswerDelete(OpenLevelFile *file, TrackEditor *ed, std::string const &typed, TrackAction *action)
 	{
 		*action = TrackAction();
+
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
+		}
 
 		if (!ed || ed->state == TrackState::Off)
 		{
@@ -1097,6 +1144,11 @@ namespace host
 		{
 			action->words = "Updating track positions: no level is open";
 			return;
+		}
+
+		if (TrackEdit_LetGoOfAnotherOpens(file, ed, action))
+		{
+			return;   // the level was opened again: the track is let go, nothing is written
 		}
 
 		std::string notWritten;

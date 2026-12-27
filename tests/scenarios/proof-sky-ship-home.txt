@@ -85,7 +85,9 @@ expect-status (N), height
 picture 5
 # 3. saved: the ship's record is layout 3 with the home mark
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&(b.readInt32LE(i+12)&65535)===3&&b.readInt32LE(i+12+140)===1?0:1)" {copy}
+# (each check of the saved copy reads its ship as the game does: verify_ship.exe opens the copy with the game's loader, packed as every save is,
+# walks its AvPx records and reads each ship with the game's own reader; a refused ship fails)
+verify verify_ship.exe {copy} layout=3 home=1
 # 4. Set home on a body again
 # the planet again, where the first click found it (it and its moons stand on one pixel: the first of them is taken)
 double-view 0.499 0.316
@@ -101,4 +103,4 @@ expect-status (it was the ship Testship)
 expect-field-has skyshiphome none
 expect-field insetground on
 save-copy
-verify node -e "const b=require('fs').readFileSync(process.argv[1]);const i=b.indexOf('AVPXSHIP');process.exit(i>0&&b.readInt32LE(i+12+140)===0?0:1)" {copy}
+verify verify_ship.exe {copy} home=0

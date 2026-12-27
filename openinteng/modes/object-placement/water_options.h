@@ -64,3 +64,6 @@ void WaterOptions_Open();
 // open, its Floor box's whole number, the record's way (0 for AvPx's 800); false when the window isn't open, or the box holds no whole number from 0 to
 // 2^24 ("mixed", a letter, half typed)
 bool WaterOptions_TypedFloor(int32_t *floor);
+
+// Whether Water Options' own window is the one up now: not when it waits its turn behind another window, and not when another asker's window is up
+bool WaterOptions_WindowUp();

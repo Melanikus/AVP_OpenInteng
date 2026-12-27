@@ -152,7 +152,7 @@ namespace host
 		// Each ask walked the level's whole list of objects, and each guess of a type from the shape listed every shape of the level, so N objects cost N x N steps: 20,000
 		// made objects took 208 s at Object Placement's Exit, and 40,000 took 1,118 s. This holds, for each ID, the first object of the level with it (as ObjectWithId finds it),
 		// and for each shape number the file name ShapeFileName gives (the first shape of the list with that number). They are made at the first ask, and made again only when
-		// the level is made again: a rebuild lets go of every chunk, and the store's Generation() counts the rebuilds.
+		// the level is made again: a rebuild lets go of every chunk, and the store's identity counts the rebuilds (LevelIdentity::swap).
 		class SaveIndex
 		{
 		public:
@@ -199,7 +199,7 @@ namespace host
 		private:
 			void MakeAgainIfOld()
 			{
-				if (made && generation == store->Generation() && level == store->Level())
+				if (made && SameLevel(madeOn, store->Identity()))
 				{
 					return;
 				}
@@ -208,7 +208,7 @@ namespace host
 				shapeFiles.clear();
 				shapesListed = false;
 				level = store->Level();
-				generation = store->Generation();
+				madeOn = store->Identity();
 				made = true;
 
 				if (!level)
@@ -234,7 +234,7 @@ namespace host
 
 			OpenLevelFile *store;
 			File_Chunk *level = nullptr;
-			unsigned generation = 0;
+			LevelIdentity madeOn;   // which open, and which swap of it (level_file.h), this was made from
 			bool made = false;
 			bool shapesListed = false;
 			std::map<std::array<uint8_t, 8>, Object_Chunk *> objects;

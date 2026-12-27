@@ -901,7 +901,7 @@ void RunStrategyFans(std::string const &typed)
 
 	if (result == host::StrategyModeResult::Done && wasClean)
 	{
-		strategyCleanGeneration = open->Generation();
+		strategyCleanOn = open->Identity();
 	}
 
 	if (result == host::StrategyModeResult::NoStrategy)
@@ -1904,10 +1904,10 @@ static void RescaleShapeBox()
 			OpenLevelFile *const open = LevelObjects_OpenForEdit();
 			double const factor = before > 0.0 ? after / before : 0.0;
 			std::string reason;
-			unsigned const generation = open ? open->Generation() : 0;
+			LevelIdentity const levelBefore = open ? open->Identity() : LevelIdentity();
 			host::ShapeRescaleResult const result = before > 0.0 && open ? host::ShapeRescale_ByFactor(open, LevelObjects_Level(), object.data(), factor, &reason) : host::ShapeRescaleResult::BadShape;
 
-			if (open && open->Generation() != generation)
+			if (open && LevelMoved(levelBefore, open->Identity()))
 			{
 				LoadTheObjectListAgain();   // the rescale made a SHPCENTR by putting the level together again (V-30a)
 			}
@@ -1950,12 +1950,12 @@ static void RescaleShapeBox()
 			return;
 		}
 
-		unsigned const generation = open->Generation();
+		LevelIdentity const levelBefore = open->Identity();
 		host::ShapeRescaleResult const result = host::ShapeRescale_ByValue(open, LevelObjects_Level(), object.data(), value, local_scale > 0.0 ? local_scale : 1.0, &factor, &reason);
 
 		// V-30b: a shape with no SHPCENTR gets one by the level being put together again (V-30a's ReplaceLevel): every Chunk * of the old level is gone, so the list and the field panel
 		// let go of them, as every other edit that swaps the level does
-		if (open->Generation() != generation)
+		if (LevelMoved(levelBefore, open->Identity()))
 		{
 			LoadTheObjectListAgain();
 		}

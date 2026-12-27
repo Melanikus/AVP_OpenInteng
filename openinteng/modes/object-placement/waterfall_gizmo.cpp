@@ -45,12 +45,12 @@
 
 namespace
 {
-	// THE LEVEL'S WATERFALLS as last read (again on every change of the level: Changes() and Generation())
+	// THE LEVEL'S WATERFALLS as last read (again on every change of the level: its identity and Changes())
 	std::vector<host::Waterfall> falls;
 	host::WaterfallRead lastRead;
 	host::WaterfallResult lastReadResult = host::WaterfallResult::NothingOpen;
-	OpenLevelFile *readFor = nullptr;
-	unsigned readChanges = ~0u, readGeneration = 0;
+	LevelIdentity readOn;          // which open, and which swap of it (level_file.h), the records were read from; none: read again
+	unsigned readChanges = ~0u;    // and its count of edits then
 
 	int32_t current = -1;    // the current waterfall's number in the list, -1 for none
 	bool ownWrite = false;   // the level was swapped by this file's own write (WriteAll): the current waterfall stays current through it
@@ -82,8 +82,7 @@ namespace
 	std::vector<host::TrackLine> sent;   // the gizmo's lines as the frame last sent them (waterfalldrawn)
 	int32_t frameWidth = 0, frameHeight = 0;
 	bool frameCalled = false;
-	OpenLevelFile *trimmedFor = nullptr;   // the level and its swap last checked for a waterfall past the box
-	unsigned trimmedGeneration = 0;
+	LevelIdentity trimmedOn;   // the level and its swap last checked for a waterfall past the box
 	std::string words;
 	std::string last = "none";    // waterfalllast: the last edit written
 
@@ -169,18 +168,18 @@ namespace
 			falls.clear();
 			lastRead = host::WaterfallRead();
 			lastReadResult = host::WaterfallResult::NothingOpen;
-			readFor = nullptr;
+			readOn = LevelIdentity();
 			current = -1;
 			return;
 		}
 
-		if (readFor == open && readChanges == open->Changes() && readGeneration == open->Generation())
+		if (SameLevel(readOn, open->Identity()) && readChanges == open->Changes())
 		{
 			return;
 		}
 
 		// another level, or a level swapped by any edit but this file's own: the number would name another waterfall, so none is current
-		if (!ownWrite && (readFor != open || readGeneration != open->Generation()))
+		if (!ownWrite && !SameLevel(readOn, open->Identity()))
 		{
 			current = -1;
 			undoReady = false;
@@ -189,9 +188,8 @@ namespace
 		lastRead = host::WaterfallRead();
 		lastReadResult = host::Waterfalls_Read(open, &lastRead);
 		falls = lastRead.falls;
-		readFor = open;
+		readOn = open->Identity();
 		readChanges = open->Changes();
-		readGeneration = open->Generation();
 
 		if (current >= (int32_t)falls.size())
 		{
@@ -1117,14 +1115,13 @@ void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 	OpenLevelFile *const level = LevelObjects_OpenForEdit();
 
 	// AvPx=0 (avpx_switch.h): nothing is trimmed, so a save keeps the level's AVPXDATA byte for byte (AvPx cuts the waterfall itself as it loads)
-	if (host::AvPx_Shown() && !dragging && level && level->Level() && (trimmedFor != level || trimmedGeneration != level->Generation()) && !falls.empty())
+	if (host::AvPx_Shown() && !dragging && level && level->Level() && !SameLevel(trimmedOn, level->Identity()) && !falls.empty())
 	{
 		int32_t lo[3], hi[3];
 
 		if (LevelView_LevelBox(lo, hi))
 		{
-			trimmedFor = level;
-			trimmedGeneration = level->Generation();
+			trimmedOn = level->Identity();
 
 			std::vector<host::Waterfall> all = falls;
 			std::string which;
@@ -1139,7 +1136,7 @@ void WaterfallGizmo_Frame(int32_t viewWidth, int32_t viewHeight)
 
 			if (!which.empty() && WriteAll(all, "Trimming the waterfalls to the level's edge"))
 			{
-				trimmedGeneration = level->Generation();
+				trimmedOn = level->Identity();
 				last = "trimmed";
 				Say("Waterfall " + which + " trimmed to the level's edge, as AvPx takes it: Save keeps it");
 			}

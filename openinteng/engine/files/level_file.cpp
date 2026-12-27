@@ -46,17 +46,13 @@ size_t const MostChunks = 1u << 18;
 // Bytes of zeros after the memory a changed chunk is written into: if the library writes past the size it gave, it shows here
 size_t const GuardBytes = 256;
 
-// GENERATIONS (level_file.h Generation(); Vasquez 11-20): each open of a level, in any file object, starts at a number of its own, this far from the last open's, from
-// one count for the whole program. ReplaceLevel adds one within it. No editing session swaps a level 65,536 times in one open, and the count wraps only after 65,536 opens.
-// The count is atomic, because the planner may open levels away from the editor's own thread
-unsigned const kGenerationsAnOpen = 1u << 16;
-std::atomic<unsigned> theOpensCount(0);
 std::atomic<unsigned> theImagesMade(0);   // OpenLevelFile::ImagesMade (level_file.h)
 
-unsigned NextOpensGeneration()
-{
-	return (theOpensCount.fetch_add(1) + 1) * kGenerationsAnOpen;
-}
+// THE OPEN NUMBERS (level_file.h LevelIdentity): one count for the whole program, taken once for each level that is opened, in any file object. It is 64 bits, so it
+// does not come round: at a thousand opens a second it lasts longer than the machine. It is taken where a level is OPENED, not where a file object is closed: the
+// editor closes file objects that held a level for a moment all the time, and they must not use numbers up. Atomic, because the planner may open levels away from the
+// editor's own thread
+std::atomic<uint64_t> theOpenNumbers(0);
 
 // A chunk's size, from the 4 bytes after its name
 int SizeAt(std::vector<char> const & bytes, size_t at)
@@ -746,11 +742,80 @@ LevelUnpackResult LevelFile_Unpack(std::vector<char> const & file, size_t most, 
 }
 
 OpenLevelFile::OpenLevelFile()
-: level(0), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), generation(0), changes(0),
+: level(0), paired(false), chunksSeen(0), tooManyChunks(false), standsForKnown(false), restructured(false), openNumber(0), swapCount(0), changes(0),
   fileLevelSize(0), repairedAtOpen(0)
 {
 	memset(standsForIdentity, 0, sizeof(standsForIdentity));
 	memset(fileLevelSum, 0, sizeof(fileLevelSum));
+}
+
+bool SameOpen(LevelIdentity const & a, LevelIdentity const & b)
+{
+	return a.open != 0 && a.open == b.open;
+}
+
+bool SameLevel(LevelIdentity const & a, LevelIdentity const & b)
+{
+	return SameOpen(a, b) && a.swap == b.swap;
+}
+
+bool LevelMoved(LevelIdentity const & before, LevelIdentity const & now)
+{
+	return before.open != now.open || before.swap != now.swap;
+}
+
+LevelSeenAs LevelSeen::Look(OpenLevelFile const * file)
+{
+	LevelIdentity const now = file ? file->Identity() : LevelIdentity();
+	unsigned const nowChanges = now.open != 0 ? file->Changes() : 0;
+	LevelSeenAs seen = LevelSeenAs::AnotherOpen;
+
+	// (the count of edits tells an edit in place, which swaps nothing: a chunk marked changed, a payload set)
+	if ((SameLevel(last, now) && lastChanges == nowChanges) || (last.open == 0 && now.open == 0))
+	{
+		seen = LevelSeenAs::TheSame;
+	}
+	else if (SameOpen(last, now))
+	{
+		seen = LevelSeenAs::ChangedSince;
+	}
+
+	last = now;
+	lastChanges = nowChanges;
+	return seen;
+}
+
+void LevelSeen::Forget()
+{
+	last = LevelIdentity();
+	lastChanges = 0;
+}
+
+void LevelAsItWas::Take(OpenLevelFile const * file)
+{
+	identity = file ? file->Identity() : LevelIdentity();
+	changes = file ? file->Changes() : 0;
+}
+
+void LevelAsItWas::Forget()
+{
+	identity = LevelIdentity();
+	changes = 0;
+}
+
+bool LevelAsItWas::Holds() const
+{
+	return identity.open != 0;
+}
+
+bool LevelAsItWas::Still(OpenLevelFile const * file) const
+{
+	return file && SameLevel(identity, file->Identity()) && file->Changes() == changes;
+}
+
+bool LevelAsItWas::SameOpenAs(OpenLevelFile const * file) const
+{
+	return file && SameOpen(identity, file->Identity());
 }
 
 OpenLevelFile::~OpenLevelFile()
@@ -783,8 +848,9 @@ void OpenLevelFile::Close()
 	standsForPath.clear();
 	standsForKnown = false;
 	restructured = false;
-	generation = NextOpensGeneration();   // the next open's own number, never the one before (GENERATIONS above)
 	changes = 0;
+	openNumber = 0;   // no level: no identity (LevelIdentity); the next open takes a number of its own
+	swapCount = 0;
 	memset(fileLevelSum, 0, sizeof(fileLevelSum));
 	fileLevelSize = 0;
 	repairedAtOpen = 0;
@@ -910,6 +976,8 @@ LevelOpenResult OpenLevelFile::OpenUnguarded(const char * path)
 	whyNotPaired.clear();   // (a level the game repaired did not pair as read, and is held as the game made it: it is held)
 	KeepTheFileLevelSum();
 	loading.Keep();
+	openNumber = theOpenNumbers.fetch_add(1) + 1;   // this open's own number (LevelIdentity): taken only now, when the level is open for good
+	swapCount = 0;
 	return LevelOpenResult::Opened;
 }
 
@@ -1117,7 +1185,7 @@ LevelOpenResult OpenLevelFile::ReplaceLevelUnguarded(std::vector<char> const & i
 	std::swap(tooManyChunks, next.tooManyChunks);
 	paired = true;
 	restructured = true;
-	generation++;
+	swapCount++;   // the same open, another level (LevelIdentity)
 	changes++;
 	return LevelOpenResult::Opened;
 }

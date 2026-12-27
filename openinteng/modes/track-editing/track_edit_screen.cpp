@@ -1026,6 +1026,49 @@ void TrackEditLeftByOtherWay()
 	}
 }
 
+// WHAT TRACK EDITING HOLDS FOR THE WINDOW'S CLOSE (level_holders.h): the track being edited is in memory only (trackEd.working) until Stop Track Edit writes it, so the
+// close asks for it. Its write is Stop Track Edit itself (the item 0x51c, run as the bar's pick runs it), never a second way to write a track: a track the game's loader
+// refuses keeps the editing on (LetTheTrackGo), and its words say why, so the editor stays open with the track still there. The pivot point's own edit takes no Stop
+// Track Edit (track_editor.cpp OnPage): it is ended first, by its own items, and the close says so
+// It holds whenever a track is open for editing, changed or not: the editor keeps no mark of the track in memory being changed since Edit Track loaded it (a
+// TrackAction's changed is the level's bytes, per command), and Stop Track Edit writes it either way, so the close names it whenever editing is on
+host::LevelHolder TrackEditing_Holder()
+{
+	host::LevelHolder row;
+
+	row.who = "Track Editing";
+	row.holds = [](std::string *what)
+	{
+		if (trackEd.state == host::TrackState::Off)
+		{
+			return false;
+		}
+
+		if (what)
+		{
+			*what = "the track you are editing";
+		}
+
+		return true;
+	};
+	row.write = [](host::LevelHolderDone const &then)
+	{
+		if (trackEd.state == host::TrackState::PivotEdit)
+		{
+			then(false, "Track Editing: the pivot point is being edited; end that edit first, then close the editor");
+			return;
+		}
+
+		TrackEditCommand(0x51c);
+
+		bool const stopped = trackEd.state == host::TrackState::Off;
+
+		then(stopped, stopped ? std::string() : trackEditWords.empty() ? std::string("Stop Track Edit did not end the editing") : trackEditWords);
+	};
+
+	return row;
+}
+
 // The prompts of the track items: Enter
 void RunTrackPrompt(int32_t kind, std::string const &typed)
 {
@@ -1422,6 +1465,18 @@ void TrackPlayFrame()
 		std::to_string(trackPlayFirst[2]) + " to " + std::to_string(trackPlayLast[0]) + " " + std::to_string(trackPlayLast[1]) + " " + std::to_string(trackPlayLast[2]) : std::string());   // TE-4
 	StateLine_Add("trackriders", trackPlayRiders.empty() ? std::string() : std::to_string(trackPlayRiders.size()) + " carried, " + std::to_string(LevelView_RiderCount()) + " copies up");   // the riders
 	StateLine_Add("tracklines", trackLinesWords);   // the track's lines as the last frame drew them (TrackWorldLines); empty off the screen
+
+	// THE LEVEL WAS OPENED AGAIN UNDER THE EDITING (track_editor.h TrackEdit_LetGoOfAnotherOpens): the track in memory is another open's, and is let go now, with the
+	// words, before a key or a frame of drawing uses it on the level open now
+	if (trackEd.state != host::TrackState::Off)
+	{
+		host::TrackAction gone;
+
+		if (host::TrackEdit_LetGoOfAnotherOpens(TrackLevel(), &trackEd, &gone))
+		{
+			TrackEditApply(gone);
+		}
+	}
 
 	if (!trackPlaying)
 	{

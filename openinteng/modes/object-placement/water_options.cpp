@@ -85,7 +85,11 @@ namespace
 		{ "the view distance", "View distance (mm)", " mm", AvPxRules::kWaterLeastViewDistance, AvPxRules::kWaterMostViewDistance, AvPxRules::kWaterViewDistance, 14 },
 	};
 
-	char const kTitle[] = "Water Options (AvPx)";   // the window's title, by which WaterOptions_TypedFloor knows it is the one open (added 2026-12-05)
+	char const kTitle[] = "Water Options (AvPx)";   // the window's title
+
+	// THE WINDOW'S NUMBER while it is asked for and not answered (dialogs.h; 0: none, or it was refused). "The open window" may be another asker's, and this one may
+	// wait its turn behind it: the typed Floor box is read, and the grid drawn, only while the window of this number is the one up (WaterOptions_WindowUp)
+	uint32_t optionsWindow = 0;
 	size_t const kFloorBox = 5;                      // the Floor box's place among the boxes (added 2026-12-05 for the AvP port)
 
 	// THE WATER'S COLOUR (AVPXWATR layout 6, avpx_water.h WaterColour; added 2026-12-05 for the AvP port): its three numbers' places among the surface's,
@@ -302,18 +306,23 @@ namespace
 // why it opened again, one line in the window under what AvPx draws (applied, a refusal, the defaults typed in; "" for none)
 static void OpenWindow(std::vector<std::string> const *typed, std::string const &told);
 
+bool WaterOptions_WindowUp()
+{
+	return optionsWindow != 0 && host::Dialogs_OpenBox() == optionsWindow;
+}
+
 // THE FLOOR AS TYPED (water_options.h; added 2026-12-05 for the AvP port): the open window's Floor box, from what the dialogs say of the open form (its
 // boxes' words, "|" between, in their order). The words are what was typed, so they are read as hostile input: a window that isn't this one, any number of
 // boxes but this window's, or anything in the Floor box but a whole number Apply would take (WholeNumber: "mixed", a letter, a "|" typed, too many digits),
 // and it is false: the plane then stays at the floor the level holds
 bool WaterOptions_TypedFloor(int32_t *floor)
 {
-	host::DialogsState const open = host::Dialogs_State();
-
-	if (open.title != kTitle)
+	if (!WaterOptions_WindowUp())
 	{
 		return false;
 	}
+
+	host::DialogsState const open = host::Dialogs_State();
 
 	std::vector<std::string> words(1);
 
@@ -743,8 +752,9 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 
 	std::vector<size_t> const ticks(tickAt, tickAt + kTicks);
 
-	host::Dialogs_Form(spec, [sets, own, shownText, shownColour, every, count, ticks](int32_t answer, std::vector<host::DialogWidget> const &widgets)
+	optionsWindow = host::Dialogs_Form(spec, [sets, own, shownText, shownColour, every, count, ticks](int32_t answer, std::vector<host::DialogWidget> const &widgets)
 	{
+		optionsWindow = 0;
 		WaterGizmo_ShowGrid(false);   // the window has closed; it is on again if the window opens again below
 
 		// what was typed: the typed boxes in their order, then the colour's three ticks, "1" or "0" (added 2026-12-05 for the AvP port)
@@ -1031,4 +1041,9 @@ static void OpenWindow(std::vector<std::string> const *typed, std::string const 
 		Say(name + " applied (Ctrl+Z takes it back): " + status);
 		OpenWindow(nullptr, "Applied: Close keeps it; Ctrl+Z, once it is closed, takes it back");   // the window stays open, showing the numbers in use
 	});
+
+	if (optionsWindow == 0)
+	{
+		WaterGizmo_ShowGrid(false);   // the window could not be asked for (dialogs.h: refused): no grid is left asked for behind it
+	}
 }

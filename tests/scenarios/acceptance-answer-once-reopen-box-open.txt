@@ -1,0 +1,23 @@
+# ACCEPTANCE (red first): THE LEVEL DOES NOT GO WHILE A BOX IS OPEN (level_reopen.h LevelReopen_MayGo). A box (a message, a question, a form) asked for on the level
+# that is open is answered on that level: opened again under it, the level would go first, and the box's answer would come on the next one, still holding the old one's
+# numbers. A window WAITING its turn already held the reopen; an OPEN box did not. Now the reopen is refused while one is open, and says why; once it is answered, the
+# reopen is taken.
+# The harness's own window (window-over) stands for any box asked for on the level.
+# RED on the build before: the reopen is taken under the open box.
+start-args C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures off
+state
+expect-screen Construction
+window-over 1
+expect-dialog Harness window 1
+
+# ---- a box open: the reopen is refused (its words, "a window is open", are in the step's line), and the box is still the open one
+reopen-level refused
+expect-dialog Harness window 1
+
+# ---- the box answered: the reopen is taken
+click-button Ok
+wait 400
+expect-no-dialog
+reopen-level
+expect-field-has level Invasion

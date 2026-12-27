@@ -67,6 +67,7 @@ namespace host
 	// Generation() is one more. The name is not judged here (ObjectEdit_Rename does). Gives its new ID in newId (8 bytes), if newId isn't null. (Added 2026-11-17 by Drake:
 	// the rename wrote the name into the old header's room, so the header's bytes and the library's chunk were of different sizes and the level stopped pairing after a
 	// save, strategy-data.md S-35a.)
+	// (Generation() was the level's count of swaps until 2026-12-26; the identity's swap is that count now (level_file.h Identity()): a rename is one swap more.)
 	ObjectEditResult RenameObject(OpenLevelFile *file, uint8_t const *id, char const *name, uint8_t *newId);
 
 	// THE STRATEGY OF AN OBJECT (strategy mode: Assign, Copy and Delete Strategy; F). The same way as above, on the bytes of the whole level:
