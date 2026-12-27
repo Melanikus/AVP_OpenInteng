@@ -1822,7 +1822,7 @@ namespace host
 		{
 			if (was[i].index >= 0 && was[i].index < 32768 && wasShown.entryOf[(size_t)was[i].index] == (int32_t)i)
 			{
-				std::map<std::string, int32_t>::const_iterator const here = nowShown.numberOf.find(Folded(was[i].name));
+				const std::map<std::string, int32_t>::const_iterator here = nowShown.numberOf.find(Folded(was[i].name));
 
 				sameNumbers = here != nowShown.numberOf.end() && here->second == was[i].index;
 			}
@@ -1885,7 +1885,7 @@ namespace host
 			}
 			else
 			{
-				std::map<std::string, int32_t>::const_iterator const shownAs = nowShown.numberOf.find(Folded(was[(size_t)old].name));
+				const std::map<std::string, int32_t>::const_iterator shownAs = nowShown.numberOf.find(Folded(was[(size_t)old].name));
 
 				here = shownAs == nowShown.numberOf.end() ? -1 : shownAs->second;
 			}
