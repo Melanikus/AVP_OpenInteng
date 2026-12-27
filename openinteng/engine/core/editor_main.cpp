@@ -3340,20 +3340,20 @@ static void DeleteTheSelectedObject()
 	OpenLevelFile *const open = LevelObjects_OpenForEdit();
 	host::Selected const selected = host::Selection_Get();
 
-	// OP-47 / OP-119 (V-21): Delete (0x16) needs Gravity off (0x4dc1fe) and does nothing while an object flies (0x4dc343): nothing happens, as in inteng
-	if (PlacementGravityOn() || PlacementIsFlying())
-	{
-		return;
-	}
-
+	// the Weather screen holds only the taps: Delete takes the current one, or says there is none (Gravity and a flight are Object Placement's, and do not hold it)
 	if (WaterTapGizmo_OnWeather())
 	{
-		// the Weather screen holds only the taps: Delete takes the current one, or says there is none
 		if (!WaterTapGizmo_Delete())
 		{
 			Answer("Delete: pick a water source or drain first");
 		}
 
+		return;
+	}
+
+	// OP-47 / OP-119 (V-21): Delete (0x16) needs Gravity off (0x4dc1fe) and does nothing while an object flies (0x4dc343): nothing happens, as in inteng
+	if (PlacementGravityOn() || PlacementIsFlying())
+	{
 		return;
 	}
 
