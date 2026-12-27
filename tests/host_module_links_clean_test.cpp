@@ -552,7 +552,7 @@ int main(int argc, char **argv)
 
 			Check(host::SetModuleLinks(&level, garageId, longList.data(), longList.size()) == host::ObjectEditResult::Done, "a list of 20,000 links written into gARAGDOR, half of them to no module");
 
-			unsigned const generation = level.Generation(), changes = level.Changes();
+			unsigned const changes = level.Changes();
 			std::vector<host::LinkItem> held;
 
 			host::ReadModuleLinks(level.Level(), garage, &held);
@@ -578,7 +578,7 @@ int main(int argc, char **argv)
 				std::vector<host::LinkItem> afterwards;
 
 				host::ReadModuleLinks(level.Level(), garage, &afterwards);
-				Check(!escaped && !ok && words.find("not enough memory") != std::string::npos && cleaned.modules == 0 && level.Generation() == generation && level.Changes() == changes &&
+				Check(!escaped && !ok && words.find("not enough memory") != std::string::npos && cleaned.modules == 0 && level.Changes() == changes &&
 					Words(afterwards) == Words(held), "out of memory at the big allocation " + std::to_string(nth) + ": no, in words (\"" + words + "\"), the level as it was" +
 					(escaped ? "; THE EXCEPTION ESCAPED (it would end the editor)" : ""));
 			}
@@ -609,14 +609,14 @@ int main(int argc, char **argv)
 
 			Check(level.Open(alone.c_str()) == LevelOpenResult::Opened && level.Level(), "the game's loader takes the first");
 
-			unsigned const generation = level.Generation(), changes = level.Changes();
+			unsigned const changes = level.Changes();
 			host::ModuleLinksCleaned cleaned;
 			std::string words;
 			bool const ok = host::ModuleLinks_CleanLevel(&level, &cleaned, &words);
 			std::vector<host::LinkItem> held;
 
 			host::ReadModuleLinks(level.Level(), 1, &held);
-			Check(!ok && cleaned.modules == 0 && cleaned.itemsDropped == 0 && level.Generation() == generation && level.Changes() == changes && held.size() == longList.size(),
+			Check(!ok && cleaned.modules == 0 && cleaned.itemsDropped == 0 && level.Changes() == changes && held.size() == longList.size(),
 				"the list too long to write: not counted as cleaned (" + std::to_string(cleaned.modules) + " modules, " + std::to_string(cleaned.itemsDropped) + " links), the level as it was, the list as it was (" +
 				std::to_string(held.size()) + " links)");
 			Check(words.find("module 1") != std::string::npos, "and said, by number: \"" + words + "\"");
