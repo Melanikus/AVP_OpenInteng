@@ -1,9 +1,9 @@
 // make-picture-zero-level.js: a stock level with ONE picture of its own list renumbered 0, for the scenes of the picture-0 repair (tests/scenarios/acceptance-picture-zero-*.txt).
 // Written 2026-12-26 for AVP_OpenInteng. AVP_OpenInteng's own code: see License.txt, "AVP_OpenInteng's own code".
 //
-// USE (a scene):  make-level node "{scenariodir}picture-zero/make-picture-zero-level.js" make <the stock level> {exedir}<name>.made.rif
-//                 verify node "{scenariodir}picture-zero/make-picture-zero-level.js" same <the repaired level> <the stock level>
-//   The output goes where the scene says (its run folder), never into the game's folder or anyone's map folder. The repository holds no level.
+// USE (a scene), in the scene's run folder, the stock Sulaco_a copied there first:
+//   make-level cmd /c copy /y "<the stock Sulaco_a.RIF>" "{exedir}Sulaco_a.RIF" >nul && cd /d "{exedir}" && node "{scenariodir}picture-zero\make-picture-zero-level.js" <recipe>
+//   The output goes into that working folder, never into the game's folder or anyone's map folder. The repository holds no level.
 //
 // WHY. A file made by an outside exporter can number its first picture 0, which the game takes and the original editor does not (openinteng/engine/files/picture_zero.h). No stock
 // level does, so the scenes need one that does. "make" takes the picture named by the first textured polygon of the shape with the most pieces (its own polygons, not a piece's; among the shapes that use the
@@ -15,14 +15,23 @@
 // the list's own index numbers; and the repaired level
 // numbers no picture 0 and names none (so the level as "make" made it, not repaired, does not pass). It reads the levels by itself (none of the editor's code), and stops with
 // exit 1, saying which, when one of these does not hold.
-// THE ARGUMENTS ARE CHECKED BEFORE ANY FILE IS OPENED, and only these are taken (anything else stops it with exit 1, in words):
-//   a STOCK level: a file named by letters, digits and _ with .rif (any case), in a folder named avp_rifs: a copy of the game's own levels, only ever read;
-//   a MADE level: a file named by letters, digits, _ and - ending .made.rif, in any folder but one named avp_rifs: the scene's own output, in its run folder.
-// "make" takes a stock level, then a made one (written); "same" takes a made one, then a stock one (both read). No part of either may be "..".
+// THE RECIPES (kRecipes): the command line names one recipe and nothing else. Every file read or written is the recipe's own, by a fixed name in the folder the
+// scene runs this in: the stock level (Sulaco_a.RIF, its SHA-256 checked before it is used) and the made one. No path comes from the command line.
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
-const pathOf = require('path');
+
+// the stock level every recipe starts from or compares with, as the scenes copy it into their run folder
+const kStock = { file: 'Sulaco_a.RIF', sha256: '7457a9837839001ebb7ac57ec45a86a703b810150fe3b12329647e955fcab778' };
+
+// open: the level acceptance-picture-zero-open opens; repair-in: the one acceptance-picture-zero-repair repairs; repair-same: that scene's compare of the
+// editor's repaired copy with the stock level
+const kRecipes = {
+	open: { make: 'Sulaco-picture-zero.made.rif' },
+	'repair-in': { make: 'Sulaco-picture-zero-in.made.rif' },
+	'repair-same': { same: 'Sulaco-picture-zero-out.made.rif' },
+};
 
 const kFileMost = 64 * 1024 * 1024;
 const kUnpackedMost = 256 * 1024 * 1024;
@@ -207,34 +216,31 @@ function pictureUses(bytes, shapeKids) {
 	return { colours, frames, own };
 }
 
-if (process.argv.length !== 5 || !['make', 'same'].includes(process.argv[2])) {
-	console.log('make-picture-zero-level make <stock level> <made level> | same <made level> <stock level>');
+// the recipe asked for, found among the table's own names, so every file name used below is the table's and none comes from the command line
+let recipeName = null;
+
+for (const name of Object.keys(kRecipes)) {
+	if (process.argv.length === 3 && name === process.argv[2]) {
+		recipeName = name;
+	}
+}
+
+if (!recipeName) {
+	console.log('make-picture-zero-level <recipe>: one of ' + Object.keys(kRecipes).join(', ') + ', in the folder the stock ' + kStock.file + ' was copied into');
 	process.exit(process.argv.length === 2 ? 0 : 1);
 }
 
-// ONE ARGUMENT, held to what it may be (the head's THE ARGUMENTS): its whole path, made again from its checked folder and its checked name, or exit 1
-function argumentPath(word, kind) {
-	const stock = kind === 'stock';
-	const name = stock ? /^[A-Za-z0-9_]{1,64}\.rif$/i : /^[A-Za-z0-9_-]{1,64}\.made\.rif$/;
+const recipe = kRecipes[recipeName];
 
-	if (typeof word !== 'string' || word.length === 0 || word.length > 1024 || word.split(/[\\/]/).includes('..')) {
-		fail('the ' + kind + ' level is no path of a file (a part of it is "..", or it is empty or too long)');
+// the stock level, held to its own sum before it is used: a scene can never run on another level and call that a pass
+function stockBytes() {
+	const raw = fs.existsSync(kStock.file) && fs.statSync(kStock.file).isFile() ? fs.readFileSync(kStock.file) : null;
+
+	if (!raw || crypto.createHash('sha256').update(raw).digest('hex') !== kStock.sha256) {
+		fail(kStock.file + ' in the working folder is not the stock level (its SHA-256 is not ' + kStock.sha256.slice(0, 16) + '...)');
 	}
 
-	const whole = pathOf.resolve(word);
-	const folder = pathOf.dirname(whole), base = pathOf.basename(whole);
-
-	if (!name.test(base)) {
-		fail('the ' + kind + ' level\'s file is named "' + base + '": ' + (stock ? 'letters, digits and _ with .rif' : 'letters, digits, _ and - ending .made.rif'));
-	}
-
-	const inGameFolder = pathOf.basename(folder).toLowerCase() === 'avp_rifs';
-
-	if (stock !== inGameFolder) {
-		fail('the ' + kind + ' level must be ' + (stock ? 'in a folder named avp_rifs' : 'in a folder that is not the game\'s avp_rifs'));
-	}
-
-	return pathOf.join(folder, base);
+	return levelBytes(kStock.file);
 }
 
 // A level's own picture space: its list (each picture number: where its index lies, and its name), and where the shapes that use that list name pictures
@@ -303,9 +309,9 @@ function ownSpace(bytes, path) {
 	return { indexAt, nameOf, uses, most };
 }
 
-if (process.argv[2] === 'same') {
-	const pathA = argumentPath(process.argv[3], 'made'), pathB = argumentPath(process.argv[4], 'stock');
-	const a = levelBytes(pathA), b = levelBytes(pathB);
+if (recipe.same) {
+	const pathA = recipe.same, pathB = kStock.file;
+	const b = stockBytes(), a = levelBytes(pathA);
 
 	if (a.length !== b.length) {
 		fail('the two levels are not of one size unpacked: ' + a.length + ' and ' + b.length + ' bytes');
@@ -376,9 +382,9 @@ if (process.argv[2] === 'same') {
 	process.exit(0);
 }
 
-const sourcePath = argumentPath(process.argv[3], 'stock'), outPath = argumentPath(process.argv[4], 'made');
+const sourcePath = kStock.file, outPath = recipe.make;
 
-const bytes = levelBytes(sourcePath);
+const bytes = stockBytes();
 const { indexAt, uses, most } = ownSpace(bytes, sourcePath);
 
 if (indexAt.has(0)) {
