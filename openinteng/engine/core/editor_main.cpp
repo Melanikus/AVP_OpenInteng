@@ -4837,11 +4837,11 @@ void SaveTheCopy()
 
 	statusWords = savedWords.c_str();
 
-	// the saved bytes carry the map's shapes answer over to the file written (a decline is kept: shapes_start_screen.h); the save has their SHA-256 already
+	// the saved bytes carry the map's shapes answer over to the file written (a decline is kept: shapes_start_screen.h): the SHA-256 of the bytes the save wrote, as the next start reads the file
 	{
 		std::string savedSum;
 
-		if (open->FileLevelSumHex(&savedSum))
+		if (host::ShapesStartScreen_WantsSavedSum(opened) && open->FileBytesSumHex(&savedSum))
 		{
 			host::ShapesStartScreen_LevelSaved(opened, savedSum);
 		}
@@ -15246,7 +15246,7 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	return true;
 }
 
-// THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no key or mouse button is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
+// THE HUB IS QUIET: the Construction hub is the screen, no menu is open, no key is held, and nothing runs on the level (All stock maps, a plot, AutoLink, a links delete).
 // The shapes questions open only then (shapes_start_screen.h), and anything else that waits for the hub asks the same
 bool TheHubIsQuiet()
 {

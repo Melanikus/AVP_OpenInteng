@@ -90,6 +90,9 @@ namespace host
 		// known for the sitting by its saved bytes too. A path the trigger never read, or a SHA-256 that is not 64 hex letters, changes nothing.
 		void Saved(std::string const &openedPath, std::string const &savedSha256);
 
+		// Whether a path was read (so a save of it has an old SHA-256 to carry over)
+		bool Knows(std::string const &path) const;
+
 		// The player's answer (shapes_disclaimer_ui.h kShapesDisclaimerContinue / kShapesDisclaimerDontLoad; any other is Escape); nothing when not Asking.
 		// Continue searches the map with hooks.search: the map Step read last, as nothing else is read while it asks
 		void Answer(int32_t answer, ShapesTriggerHooks const &hooks);

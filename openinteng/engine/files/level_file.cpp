@@ -795,21 +795,22 @@ void OpenLevelFile::KeepTheFileLevelSum()
 	fileLevelSize = levelBytes.size();
 }
 
-bool OpenLevelFile::FileLevelSumHex(std::string *out) const
+bool OpenLevelFile::FileBytesSumHex(std::string *out) const
 {
-	if (!out || fileLevelSize == 0)
+	if (!out || fileBytes.empty())
 	{
 		return false;
 	}
 
 	static char const digits[] = "0123456789abcdef";
+	Sha256 const sum = Sha256Of(fileBytes);
 
 	out->clear();
 
-	for (size_t i = 0; i < sizeof(fileLevelSum); i++)
+	for (size_t i = 0; i < sizeof(sum.sum); i++)
 	{
-		out->push_back(digits[fileLevelSum[i] >> 4]);
-		out->push_back(digits[fileLevelSum[i] & 15]);
+		out->push_back(digits[sum.sum[i] >> 4]);
+		out->push_back(digits[sum.sum[i] & 15]);
 	}
 
 	return true;

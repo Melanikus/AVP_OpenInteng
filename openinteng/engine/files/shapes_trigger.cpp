@@ -301,6 +301,11 @@ namespace host
 		return changed;
 	}
 
+	bool ShapesTrigger::Knows(std::string const &path) const
+	{
+		return keyOfPath.count(Lower(path)) != 0;
+	}
+
 	size_t ShapesTrigger::DeclinedReplaced() const
 	{
 		return declinedReplaced;

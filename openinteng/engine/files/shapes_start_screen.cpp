@@ -424,6 +424,11 @@ void host::ShapesStartScreen_LevelSaved(std::string const &path, std::string con
 	run.trigger.Saved(path, savedSha256);
 }
 
+bool host::ShapesStartScreen_WantsSavedSum(std::string const &path)
+{
+	return run.consented && !path.empty() && run.trigger.Knows(path);
+}
+
 void host::ShapesStartScreen_AtClose()
 {
 	if (!run.consented || !ListsChanged())
