@@ -824,6 +824,15 @@ static bool AltSave(OpenLevelFile *open, uint8_t const *id, model::AltLocations 
 	return true;
 }
 
+// The name of the module that the object with this ID is, or nothing when it is no module: a module that a click or Find Object selected is held by its object ID, and the rows that change a module
+// (Set Base Module, Delete Module's Data) say WHICH one in their words
+std::string ModuleNameOfObjectId(uint8_t const *id)
+{
+	int32_t index = -1;
+
+	return LevelObjects_Level() && host::ModuleIndexOfId(LevelObjects_Level(), id, &index) ? ModuleNameOfIndex(index) : std::string();
+}
+
 std::string ModuleNameOfIndex(int32_t index)
 {
 	uint8_t id[host::kSelectionIdBytes];
@@ -1500,6 +1509,11 @@ void SetTheBaseModule()
 	{
 		statusWords = moduleNotFound ? "Set Base Module: the picked module is not found as an object of the file" : "Set Base Module: select one object first";
 		return;
+	}
+
+	if (moduleName.empty())
+	{
+		moduleName = ModuleNameOfObjectId(id);
 	}
 
 	int changed = 0;

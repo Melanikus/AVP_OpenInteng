@@ -2875,10 +2875,14 @@ void FixTearsDo(std::string const &typed)
 		words = "Fixing tears for the selected objects: " + std::to_string((unsigned long long)welded) + " points of the first welded onto the second within " + std::to_string((int)tearTolerance) + " mm";
 	}
 
-	Answer(words);
 	LoadTheObjectListAgain();
-	CameraPositionSaved(10);   // then the hub is left and entered again: FUN_004476d0 (FUN_0044ad20 0x44b189, FUN_0044b1f0 0x44ba69; camera-saved-vasquez.md CS-2)
-	RotationCentreDefault();   // and its set-up FUN_00447550 (0x44b18e, 0x44ba6e) puts the rotation centre back on the objects' average (0x447652, CAM-7)
+
+	// the end of both: the level is marked changed and the hub is left and started again (FUN_0044ad20 0x44b189, FUN_0044b1f0 0x44ba69; d-f-1:58310-58313, 58721-58724): the level FILE written, the
+	// found list, Module Overlaps and the selection let go of, the camera slot saved (LeaveTheHub), then the start (StartTheHub)
+	std::string const saved = LeaveTheHub(false);
+
+	StartTheHub();
+	Answer(saved.empty() ? words : words + "; " + saved);
 }
 
 // Texture Map > Recentre Shape (0xd6, FUN_00565bd0): "Recentre object: Select polygon in object to recentre that object to the centre of the polygon". The click names the object and the file polygon; the
@@ -4710,11 +4714,9 @@ static void HubReadOnlyBox()
 // (ToggleModuleOverlaps) and looks at the file again: the read-only box (FUN_00444be0). Gives the save's words when the level was written, else none (acceptance-hub-overlaps-off).
 static std::string ModuleOverlapsOffLeavesTheHub()
 {
-	std::string const saved = LevelChangedSinceSave() ? SaveAtIntengsPoint() : std::string();
+	std::string const saved = LeaveTheHub(false);
 
-	SmallModulesForget();
-	host::Selection_Clear();
-	HubReadOnlyBox();
+	StartTheHub();
 	return saved;
 }
 
@@ -5417,8 +5419,102 @@ static void LeaveTheMode(char const *saved, bool cameraSaved = true, size_t targ
 
 	if (target == host::kIntengHub)
 	{
-		RotationCentreDefault();   // the hub's start (FUN_00447550 0x447652): a Scroll Lock pick lasts until then
+		StartTheHub();   // the hub's start (FUN_00447550): a Scroll Lock pick lasts until then
 	}
+}
+
+// ---- THE HUB'S LEAVE AND ITS START (construction-audit.md section 5; inteng's FUN_004476d0 d-f-1:55521-55598 and FUN_00447550 :55449-55519). One function each, called by every way out and every way in the hub has:
+// a Mode row (ChangeTheScreen), Module Overlaps off, the end of Merge Objects and of Fix tears (Selected and All), and Quit (the leave only); a mode's own Exit comes in by LeaveTheMode, which ends in the start.
+
+// The leave, in inteng's order: the level FILE written when the hub changed it (FUN_004719e0; not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h; a
+// program's start, atStart, saves nothing), Find Small Modules' list forgotten (0x4476f1), Module Overlaps off (FUN_00448440 at 0x44777b), the selection let go of (SEL-2: the mode entered builds its own), and
+// the camera slot 10 saved (0x447804, CS-2; not at a program's start). Gives the save's words when the level was written, else none.
+static std::string LeaveTheHubSave(bool atStart)
+{
+	std::string saved;
+
+	if (!atStart && LevelChangedSinceSave() && !OnlyDeclinedChanges())
+	{
+		saved = SaveAtIntengsPoint();
+	}
+
+	return saved;
+}
+
+// The rest of the leave: the lists, the selection and the camera slot let go of. Quit runs the save alone first (LeaveTheHubSave) and this only when the save left nothing unsaved, so a Quit whose save is
+// refused leaves the person on the hub with their selection and lists as they were
+static void LeaveTheHubLetGo(bool atStart)
+{
+	SmallModulesForget();
+	ModuleOverlapsOff();
+	host::Selection_Clear();
+
+	if (!atStart)
+	{
+		CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand)
+	}
+}
+
+std::string LeaveTheHub(bool atStart)
+{
+	std::string const saved = LeaveTheHubSave(atStart);
+
+	LeaveTheHubLetGo(atStart);
+	return saved;
+}
+
+// The read-only box ONCE IN A RUN (TB-C10, H-5): inteng's start shows "This file is read only" only while DAT_005cf514 is set; it starts as 1 (data-words.txt:36238) and the first start clears it (0x4476c2,
+// d-f-1:55515-55517), nothing else writes it. Ours: the first start with a level open shows the box (when the file can't be written); no later start does.
+static bool hubReadOnlyBoxPending = true;
+
+static void HubReadOnlyBoxOnce()
+{
+	if (hubReadOnlyBoxPending)
+	{
+		hubReadOnlyBoxPending = false;
+		HubReadOnlyBox();
+	}
+}
+
+// The start: both overlap marks 0 (55464-55465), the rotation centre on the objects' average (55493, CAM-7), the look white Polyline (every shape; ScreenLookPass sees only a change of screen), and the read-only
+// box the first time only. The level loaded again and the camera slot 10 put back are the arrival's own (ShowTheWorkingBytes, the mode's Exit).
+void StartTheHub()
+{
+	ModuleOverlapsOff();
+	RotationCentreDefault();
+	screenWire = true;
+	HubReadOnlyBoxOnce();
+}
+
+// THE HUB'S CLICK (FUN_00444750, d-f-1:53613-53636): the record under the pointer goes into the hub's selection list, a module too, as Object > Find Object selects it (by its object ID: ModuleObject), and
+// Shift only ADDS it (one already in the list STAYS: inteng's FUN_00444750 returns, d-f-1:53613-53636; Selection_UsePickAdding). The words stay what the click found: "Picked: module N (name)". A module the
+// file has no object for (two of one name and place) stays a module outside the set, as before. Off the hub nothing changes (a Shift + click there adds or takes out).
+static const char *TheClickSelects(host::PickReport const &used, bool shift, bool onTheHub)
+{
+	static char words[host::kSelectionMostWords];
+	uint8_t id[host::kSelectionIdBytes];
+	OpenLevelFile *const open = LevelObjects_OpenForEdit();
+
+	if (onTheHub && used.found == host::PickFound::Module && open && open->Level() && ModuleObject(open, used.moduleIndex, id))
+	{
+		host::PickReport asObject = used;
+
+		asObject.found = host::PickFound::Object;
+		memcpy(asObject.objectId, id, host::kSelectionIdBytes);
+
+		char const *const selecting = shift ? host::Selection_UsePickAdding(asObject) : host::Selection_UsePick(asObject);
+
+		if (strncmp(selecting, "Not ", 4) == 0)
+		{
+			return selecting;   // refused: the selection's own words
+		}
+
+		host::Selection_Words(used, words, sizeof(words));
+		return words;
+	}
+
+	// on the hub Shift only adds (inteng leaves one already selected as it is); every other screen's Shift + click adds or takes out
+	return shift ? (onTheHub ? host::Selection_UsePickAdding(used) : host::Selection_UsePickToggling(used)) : host::Selection_UsePick(used);
 }
 
 // Strategy Data's Module flags mode (command 0x2, FUN_00525700): bar page 1 of both sets is shown (+0x18(1) at 0x525725): bar A = Mode > Exit, Help; bar B = the flag menus (Add Flag, Remove Flag, View Flag, Save); its Exit (0x5) gives page 0 back (+0x18(0) at 0x5267e3) and does not leave the screen
@@ -9003,15 +9099,12 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 
 	size_t const wasScreen = barScreen;
 
-	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (camera-saved-vasquez.md CS-2)
-	if (wasScreen == host::kIntengHub && host.screen != host::kIntengHub)
+	// Construction left for a mode: the hub's leave FUN_004476d0 runs FUN_004704d0(10) (0x447804) before the mode's start (CS-2). Both callers see to it that the screen changes: the run-time one
+	// changes screens only when host.screen differs from barScreen, and the start returns for the hub, so the hub is never left for the hub (that would save and clear the selection unasked)
+	if (wasScreen == host::kIntengHub)
 	{
-		if (!atStart)
-		{
-			CameraPositionSaved(10);   // (writes the camera file: a program's start is no leave of Construction by the person's hand, so it saves nothing)
-		}
-
-		SmallModulesForget();   // and its first loop empties Find Small Modules' list (DAT_00631250, 0x4476f1; TB-C4)
+		// the hub's whole leave, in inteng's order (LeaveTheHub): the level file when the hub changed it, the found list, Module Overlaps, the selection, the camera slot. A program's start (atStart) writes nothing
+		LeaveTheHub(atStart);
 	}
 	else if (host.screen == host::kIntengHub && wasScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[wasScreen].name, "Shape Morph") != 0)
 	{
@@ -9023,7 +9116,7 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 	// every arrival at Construction is the hub's set-up FUN_00447550, which puts the rotation centre back on the objects' average (0x447652, CAM-7), Shape Morph's way back too
 	if (host.screen == host::kIntengHub && wasScreen != host::kIntengHub)
 	{
-		RotationCentreDefault();
+		StartTheHub();
 	}
 
 	if (intoLight)
@@ -9039,19 +9132,6 @@ static void ChangeTheScreen(EditorHostState &host, bool atStart)
 	barScreen = host.screen;
 
 	OnScreenChanged(wasScreen, barScreen);   // every mode's start and leave hooks (also run by ShowTheScreen, a mode's own Exit or Tab)
-
-	// leaving the hub for a mode: the hub's selection lists are freed (FUN_004476d0) and the mode builds its own (SEL-2): nothing selected in the hub is current in the mode. First, with the
-	// hub's changes not yet in the file (DAT_00631264), the level FILE is written (FUN_004719e0 at 0x4476e3)
-	if (wasScreen == host::kIntengHub)
-	{
-		// (not changes "Save changes?" was answered No for, while they are the only ones: save_changes_form.h)
-		if (!atStart && LevelChangedSinceSave() && !OnlyDeclinedChanges())
-		{
-			SaveAtIntengsPoint();
-		}
-
-		host::Selection_Clear();
-	}
 
 	if (barScreen < host::kIntengScreenCount && strcmp(host::kIntengScreens[barScreen].name, "Strategy Data") == 0)
 	{
@@ -9315,11 +9395,16 @@ void RunAction(int32_t id)
 
 	if (host.moduleOverlaps)
 	{
-		ToggleModuleOverlaps();
+		bool const wasOn = moduleOverlapsOn;
 
-		if (!moduleOverlapsOn)
+		if (!wasOn)
 		{
-			std::string const saved = ModuleOverlapsOffLeavesTheHub();   // FUN_00445270: the hub left and started again
+			ToggleModuleOverlaps();   // On: the camera is saved first, the selection let go of, every module against every other
+		}
+		else
+		{
+			// Off is FUN_00445270: the hub left (which turns the overlaps off) and started again
+			std::string const saved = ModuleOverlapsOffLeavesTheHub();
 			std::string const offWords = "Module Overlaps off" + (saved.empty() ? std::string() : "; " + saved);
 
 			statusWords = offWords.c_str();   // statusWords keeps a copy (status_words.h)
@@ -9880,12 +9965,13 @@ void RunAction(int32_t id)
 		}
 		else
 		{
-			if (barScreen == host::kIntengHub && LevelChangedSinceSave())
+			if (barScreen == host::kIntengHub)
 			{
-				std::string const saved = SaveAtIntengsPoint();
+				std::string const saved = LeaveTheHubSave(false);   // the hub's leave (FUN_004476d0), its save first: the level written when it changed
 
 				// A save that did not work keeps the editor open and says why, and the way out, as the window's close does (Yes on "Save changes?"): leaving would lose the
-				// changes with no word. In a message box: the hub draws no status line (status_words.h); the state line keeps the words too
+				// changes with no word. Nothing else of the leave has run: the selection, the lists and the camera slot stay as they were. In a message box: the hub draws no
+				// status line (status_words.h); the state line keeps the words too
 				if (LevelChangedSinceSave())
 				{
 					static std::string notSavedWords;   // built here, before the line that sets them, never in a temporary (status_words.h copies them)
@@ -9902,6 +9988,8 @@ void RunAction(int32_t id)
 					DialogMessage(notSavedWords);
 					return;
 				}
+
+				LeaveTheHubLetGo(false);   // the save left nothing unsaved: the rest of the leave (the lists, the selection, the camera slot)
 			}
 
 			running = false;
@@ -11391,7 +11479,23 @@ static LRESULT EditorWindowProcAsItWas(HWND window, UINT message, WPARAM wParam,
 			}
 			else if (message == kMsgKeyDown && wParam == kKeyEscape && !menuWasOpen && !(lParam & (1 << 30)))
 			{
-				CloseTheTopPanel();
+				if (fieldsOpenedAt != 0 || listOpenedAt != 0)
+				{
+					CloseTheTopPanel();   // a panel to close takes the key first
+				}
+				else if (barScreen == host::kIntengHub && host::Selection_Get().kind != host::SelectedKind::Nothing && !ADialogIsOpen() && promptFor == kPromptNone && zoomStage == 0 &&
+					!rotationPickWaiting && !textPanelText)
+				{
+					// ON THE HUB, Esc lets go of the selection as L does, when nothing else took it (a window or question, a click wait, the zoom wait, Scroll Lock's pick, a help text, the field
+					// panel's typing and a panel to close all take it first, above): "Deselected all objects", and with Module Overlaps on every module against every other again (0x446acc)
+					host::Selection_Clear();
+					statusWords = "Deselected all objects";
+
+					if (moduleOverlapsOn)
+					{
+						ModuleOverlapsAll();
+					}
+				}
 			}
 
 			// A key of the layout in use does its action (editor_actions.h), read as the key itself, never as the letter it types. Not while
@@ -14618,7 +14722,7 @@ static void HubViewDistanceEveryFrame()
 	if (hubStarts)
 	{
 		LogString("hub: the hub starts on the level");   // (a hidden run counts the starts by this line)
-		HubReadOnlyBox();
+		HubReadOnlyBoxOnce();
 	}
 
 	if (barScreen != host::kIntengHub || !LevelObjects_Level())
@@ -15627,6 +15731,8 @@ bool LevelReopen_Open(char const *levelName, std::string *why)
 	linkPicks.clear();
 	AutoLink_ForgetLevel();
 	DeleteLinks_ForgetLevel();
+	SmallModulesForget();   // Find Small Modules' list holds modules of the level let go of
+	ModuleOverlapsOff();   // and so do Module Overlaps' colours and its picked module
 	host::Selection_Clear();
 	levelSourcePath.clear();
 	host::Dialogs_DismissList();   // (no window waits, by the test above: no waiting list comes up in its place)
@@ -18754,7 +18860,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 						// module's overlaps only (TB-C11)
 						bool const overlapsClick = barScreen == host::kIntengHub && moduleOverlapsOn;
 
-						statusWords = pickShift && !overlapsClick ? host::Selection_UsePickToggling(used) : host::Selection_UsePick(used);
+						statusWords = TheClickSelects(used, pickShift && !overlapsClick, barScreen == host::kIntengHub);
 
 						if (overlapsClick)
 						{
@@ -18879,6 +18985,7 @@ static int MainAsItWas(int argc, char **argv)   // (argc and argv read on Linux 
 			StateLine_Add("gravity", std::string("toggle ") + (placementGravity ? "1 " : "0 ") + LevelView_GravityWords());   // Object Placement's Gravity: the toggle, and whether the game's engine runs it
 			StateLine_Add("chooserpreview", ShapePreview_StateWords());   // the Shape Chooser's preview block: none, ok, or stale (hierarchy_view.h)
 			StateLine_Add("zoom", "stage " + std::to_string(zoomStage) + " scale " + std::to_string((long long)(zoomScale * 1000.0f + 0.5f)));   // Insert's zoom: stage 0 none, 1 the centre, 2 the rectangle; its scale x 1000 (Home's: 1000)
+			StateLine_Add("overlaps", moduleOverlapsOn ? "on" : "off");   // Construction's Module Overlaps switch (the harness reads it after a way out of the hub: acceptance-hub-overlaps-left)
 			GizmoScreen_StateLine();   // gizmo, gizmospace, gizmolast, gizmopoints
 			host::MovableLive_StateLine();   // currenticon: where the current thing was drawn (movable_live.h)
 			WaypointGizmo_StateLine();   // boxgizmo, boxgizmopoints, boxgizmolast, waypointbox

@@ -1,0 +1,32 @@
+# ACCEPTANCE (red first; construction-audit.md H-2, low): A LEVEL OPENED AGAIN LETS GO OF FIND SMALL MODULES' LIST. The list holds modules of the level that was open; a level read again from its file
+# is another set of records, so G must not take the camera to a module of the old list. (inteng has no such path from the hub's frame but File > Open, which leaves and starts the hub, FUN_004476d0
+# freeing the list: d-f-1:55848.) The harness's reopen-level is the shapes search's own reopen (kHarnessReopen).
+# RED on a07358c5a3: after the reopen G still goes to a small module of the old list ("Small module" in the status line).
+level C:/Users/Melanikus/source/AvP-builds-excluded/AvP-play-release/avp_rifs/Invasion.RIF
+pictures on
+state
+expect-screen Construction
+expect-no-dialog
+item 0x2bd
+expect-dialog-kind form
+expect-dialog-text 0.5
+key Back
+key Back
+key Back
+type 4
+key Enter
+expect-dialog-kind list
+expect-dialog Small Modules : Select one to go to
+click-row 1
+expect-no-dialog
+expect-selected 1
+expect-status Small module
+reopen-level
+expect-screen Construction
+key L
+wait 200
+expect-selected 0
+key G
+wait 300
+expect-selected 0
+expect-status-not Small module
