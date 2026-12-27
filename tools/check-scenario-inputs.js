@@ -655,7 +655,9 @@ function PlaceOf(name, roots) {
 		try {
 			s = fs.lstatSync(Guard(at));
 		} catch (e) {
-			return { missing: true, at };
+			// not there: the place is the ROW's whole path, not this part of it. The first part that is missing may be a folder (a clean-up takes whole folders), and restore
+			// writes at the place it is given: given the folder's path it wrote the file under the folder's own name, which then failed its check.
+			return { missing: true, at: [at].concat(parts.slice(i + 1)).join('/') };
 		}
 
 		if (s.isSymbolicLink()) {

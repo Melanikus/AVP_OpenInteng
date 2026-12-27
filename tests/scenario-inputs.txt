@@ -396,6 +396,7 @@ sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
 from: the auto-plot v2d output of 2026-11-19 20:52 (a folder autoplot-genshd1-v2, Genshd1.RIF, sha256 21f1578e), which the disk clean-up of 2026-12-04 deleted with the folders of 16 scenarios
 remade: on 2026-12-06 22:47 by a copy of autoplot-genshd1-v2/Genshd1.RIF (sha256 21f1578e...); the 16 scenarios that had lost their inputs then ran green (23:00)
 copy-from: inputs:vasquez-wpall-level/Genshd1.RIF
+copy-from: inputs:oi-scenario-inputs/Genshd1-v2d-21f1578e.RIF
 used-by: acceptance-autoplot-chain-a, acceptance-autoplot-series-office
 
 input: inputs:dietrich-harness-out/openwith/Derelict.rif
@@ -413,6 +414,7 @@ what: a level or data file kept for the scenarios
 kind: kept
 sha256: fcef8dd17e47560f7a6e9419974bd38b8241102919b122e7c6de3a93fb3864b5
 from: kept in the inputs folder; where the bytes came from is not recorded in the list (the hash is of the file as it was on 2026-12-21)
+copy-from: inputs:oi-scenario-inputs/XTRANDED-opened-1614-fcef8dd1.rif
 used-by: texture-map-anim-destroy-deselects
 
 input: inputs:dietrich-ownerpath/his/acceptance-strategy-message-fmv/Genshd1.rif
@@ -678,6 +680,7 @@ kind: remade
 sha256: becd1d4b32ea915caa08b557fc55220d3ab2f66c92b232abf194d070d7b80b78
 from: a copy of the rain-levels folder's strandedrain/StrandedRain.rif; the disk clean-up of 2026-12-04 deleted this folder
 remade: on 2026-12-06 22:47 by a copy of dietrich-rain-levels/strandedrain/StrandedRain.rif (sha256 becd1d4b...)
+copy-from: inputs:oi-scenario-inputs/StrandedRain-becd1d4b.rif
 used-by: acceptance-rain-heavy, acceptance-rain-look, acceptance-rain-preview and 1 more
 
 input: inputs:drake-shield-data/Als-dm-8fd1ca20.rif
@@ -1091,6 +1094,13 @@ from: a copy of the release folder's avp_rifs/Genshd1.RIF (the same bytes)
 copy-from: inputs:AvP-play-release/avp_rifs/Genshd1.RIF
 used-by: acceptance-pick-far-modules
 
+input: inputs:oi-scenario-inputs/Genshd1-v2d-21f1578e.RIF
+what: Genshd1 (Colony) with the auto-plot v2d waypoints: the kept copy the two rows the scenarios name are put back from
+kind: copy
+sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
+from: a copy of dietrich-chain/Genshd1-v2d.RIF (the same bytes), put in the folder of kept inputs on 2026-12-26, after a clean-up took the folder the scenarios name and nothing the row named could put it back
+copy-from: inputs:dietrich-chain/Genshd1-v2d.RIF
+
 input: inputs:oi-scenario-inputs/ShotgunBot.RIF
 what: ShotgunBot: a Marine with Shotgun hierarchy, the copy the Hierarchy platform-floor scenarios open
 kind: copy
@@ -1098,6 +1108,20 @@ sha256: 864a907a6ff67cf8278704f120a96576b342f6c73c6d66b9a07467ec595d909a
 from: a copy of the ShotgunBot.RIF from the MelPyth HUD set (the same bytes as the melpyth-m5 copy)
 copy-from: inputs:hicks-proofs/melpyth-m5/MelPyth_avp_huds/ShotgunBot.RIF
 used-by: acceptance-hierarchy-platform, acceptance-hierarchy-platform-damaged, acceptance-hierarchy-platform-picture
+
+input: inputs:oi-scenario-inputs/StrandedRain-becd1d4b.rif
+what: a Stranded with rain: the kept copy the rain scenarios' level is put back from
+kind: copy
+sha256: becd1d4b32ea915caa08b557fc55220d3ab2f66c92b232abf194d070d7b80b78
+from: a copy of drake-rain-level2/StrandedRain.rif (the same bytes), put in the folder of kept inputs on 2026-12-26, after a clean-up took the folder the scenarios name and nothing the row named could put it back
+copy-from: inputs:drake-rain-level2/StrandedRain.rif
+
+input: inputs:oi-scenario-inputs/XTRANDED-opened-1614-fcef8dd1.rif
+what: the level texture-map-anim-destroy-deselects opens: the kept copy it is put back from
+kind: copy
+sha256: fcef8dd17e47560f7a6e9419974bd38b8241102919b122e7c6de3a93fb3864b5
+from: a copy of dietrich-oi73/xtranded/XTRANDED-opened-1614.rif (the same bytes), put in the folder of kept inputs on 2026-12-26, after a clean-up took the folder the scenarios name and nothing the row named could put it back
+copy-from: inputs:dietrich-oi73/xtranded/XTRANDED-opened-1614.rif
 
 input: inputs:owner-films
 what: a film, message1.smk (21,844,593 bytes, sha256 2a2985c8...) and a README.txt, for the film scenarios
@@ -1217,6 +1241,7 @@ sha256: 21f1578efc23e1f6e114984359db9827b6d15e804b3c2a5f5001a6c21caec98f
 from: the auto-plot v2d output of 2026-11-19 20:52 (a folder autoplot-genshd1-v2, Genshd1.RIF, sha256 21f1578e), which the disk clean-up of 2026-12-04 deleted with the folders of 16 scenarios
 remade: on 2026-12-06 22:45 from autoplot-genshd1-v2 (the same bytes as the v2d file, sha256 21f1578e...); the 16 scenarios that had lost their inputs then ran green (23:00)
 copy-from: inputs:dietrich-chain/Genshd1-v2d.RIF
+copy-from: inputs:oi-scenario-inputs/Genshd1-v2d-21f1578e.RIF
 used-by: acceptance-waypoint-all-edit, acceptance-waypoint-all-gizmo, acceptance-waypoint-all-networks and 2 more
 
 # Folders and files the scenarios mean NOT to be there (the check "files" refuses one that is)
